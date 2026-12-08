@@ -1532,7 +1532,7 @@ local function buildLot(
 	sign(plaque, tostring(number), "Front", Color3.fromRGB(226, 190, 112)).LightInfluence = 0.4
 
 	-- Curbside mailbox: a round-topped metal box on a wooden post, door facing the street, red
-	-- flag on the side, and the house number on both sides like real stick-on mailbox numbers.
+	-- flag on the side, and the address on both sides like real stick-on mailbox numbers.
 	local mailbox = model(lot, "Mailbox")
 	local mx, mz0, mz1 = X(4), Z(1.6), Z(4.2) -- box runs from the street end (mz0) back
 	local my = 3.4 -- bottom of the box
@@ -1602,19 +1602,19 @@ local function buildLot(
 		flagRed,
 		Enum.Material.Metal
 	)
-	-- House number on both sides
+	-- Address on both sides (the longest, "9 Birch Ct", fits on one line)
 	for _, side in { -1, 1 } do
 		local face = mx + side * (mw / 2 + 0.01)
 		local label = box(
 			mailbox,
-			"Number",
+			"Address",
 			{ math.min(face, face + side * 0.02), my + 0.04, mz0 + 0.85 },
-			{ math.max(face, face + side * 0.02), my + 0.58, mz1 - 0.2 },
+			{ math.max(face, face + side * 0.02), my + 0.58, mz1 - 0.08 },
 			metal
 		)
 		label.Transparency = 1
 		noCollide(label)
-		sign(label, tostring(number), if side == 1 then "Right" else "Left", COLORS.White).LightInfluence = 1
+		sign(label, address, if side == 1 then "Right" else "Left", COLORS.White).LightInfluence = 1
 	end
 
 	-- Tree in the side yard between this house and its western neighbor
