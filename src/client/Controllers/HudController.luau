@@ -719,7 +719,7 @@ function HudController.Start()
 			local working = current.phase == "Working"
 			hud.progressBack.Visible = working
 			if working then
-				local cleared = if type(current.cleared) == "table" then #current.cleared else 0
+				local cleared = tonumber(current.clearedCount) or 0
 				setProgress(cleared, tonumber(current.needed) or 0)
 			else
 				hud.trackerStatus.Text = `📍 Head to {current.address}`

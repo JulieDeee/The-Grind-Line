@@ -1,5 +1,5 @@
--- The work at a job site, on this player's screen only (other players see the yard as usual,
--- and the player's equipment, which the server adds: see EquipmentService):
+-- The work at every job site: tall grass, weeds, mud. Everyone sees it (the server sends each
+-- job's work to all players), and each player's equipment comes from the server (EquipmentService).
 --   * Lawn mowing: tall grass over the whole lawn. Grass under the mower is cut short, in light and
 --     dark stripes, and the terrain grass blades under it go away (a 4-stud terrain cell at a time,
 --     once all the grass on it is cut).
@@ -33,6 +33,7 @@ local WEED = Color3.fromRGB(70, 110, 40)
 local MUD = Color3.fromRGB(96, 70, 46)
 
 type Work = {
+	owner: number, -- user id of the player doing the job
 	callId: string,
 	jobId: string,
 	def: Jobs.JobDef,
@@ -47,7 +48,7 @@ type Work = {
 	bladesOff: { [string]: Region3 },
 }
 
-local work: Work? = nil
+local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
 local random = Random.new()
 
 local function rootPart(): BasePart?
@@ -118,16 +119,17 @@ end
 
 -- The mower --------------------------------------------------------------------------------------
 -- The server puts the mower on the character (EquipmentService) so everyone sees it. Here we only
--- throw grass clippings out of it, and make the engine work harder while the player is walking.
+-- throw grass clippings out of it (for anyone's mower), and make the engine of this player's own
+-- mower work harder while they walk.
 
-local function mowerDeck(): BasePart?
-	local character = player.Character
+local function mowerDeck(owner: Player?): BasePart?
+	local character = owner and owner.Character
 	local equipment = character and character:FindFirstChild("JobEquipment")
 	return equipment and equipment:FindFirstChild("Deck") :: BasePart?
 end
 
-local function throwClippings()
-	local deck = mowerDeck()
+local function throwClippings(w: Work)
+	local deck = mowerDeck(Players:GetPlayerByUserId(w.owner))
 	local emitter = deck and deck:FindFirstChild("Clippings") :: ParticleEmitter?
 	if emitter then
 		emitter:Emit(2)
@@ -222,7 +224,7 @@ local function showCleared(w: Work, index: number)
 		if w.uncutIn[key] <= 0 then
 			setBlades(w, key, false)
 		end
-		throwClippings()
+		throwClippings(w)
 	elseif w.jobId == "Gardening" then
 		w.visuals[index] = nil
 		fadeAway(visual, 1.6, 0.35)
@@ -270,8 +272,8 @@ end
 -- Start and end ---------------------------------------------------------------------------------
 
 local function cleanup(w: Work, delay: number)
-	if work == w then
-		work = nil
+	if works[w.owner] == w then
+		works[w.owner] = nil
 	end
 	task.delay(delay, function()
 		for key in w.bladesOff do
@@ -286,15 +288,16 @@ local function cleanup(w: Work, delay: number)
 	end)
 end
 
-local function begin(info: { [string]: any })
+local function begin(owner: number, info: { [string]: any })
 	local def = Jobs[info.jobId]
-	if not def then
+	if not def or type(info.spots) ~= "table" then
 		return
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "JobWork"
 	folder.Parent = Workspace
 	local w: Work = {
+		owner = owner,
 		callId = info.callId,
 		jobId = info.jobId,
 		def = def,
@@ -333,7 +336,7 @@ local function begin(info: { [string]: any })
 			end
 		end
 	end
-	work = w
+	works[owner] = w
 end
 
 -- The job is finished: everything left is tidied up in a quick sweep.
@@ -351,33 +354,42 @@ local function sweep(w: Work)
 	end
 end
 
+-- A job's work started (info) or ended (nil) for the player with this user id.
+local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
+	if type(owner) ~= "number" then
+		return
+	end
+	local old = works[owner]
+	if old then
+		if finished == true then
+			sweep(old)
+		end
+		cleanup(old, if finished == true then KEEP_AFTER else 0)
+	end
+	if type(info) == "table" then
+		begin(owner, info :: any)
+	end
+end
+
 function WorkController.Start()
-	local finishedCall: string? = nil
+	Net.event("WorkUpdate").OnClientEvent:Connect(onWorkUpdate)
 
-	Net.event("JobReward").OnClientEvent:Connect(function()
-		local w = work
-		if w then
-			finishedCall = w.callId
-			sweep(w)
+	-- Spots the server accepted. This player's own were already cleared on their screen.
+	Net.event("WorkCleared").OnClientEvent:Connect(function(owner: unknown, indices: unknown)
+		local w = if type(owner) == "number" then works[owner] else nil
+		if not w or owner == player.UserId or type(indices) ~= "table" then
+			return
 		end
-	end)
-
-	Net.event("JobUpdate").OnClientEvent:Connect(function(info: unknown)
-		local w = work
-		local data = if type(info) == "table" then info :: { [string]: any } else nil
-		local working = data ~= nil and data.phase == "Working" and type(data.spots) == "table"
-		if w and (not working or (data :: any).callId ~= w.callId) then
-			cleanup(w, if finishedCall == w.callId then KEEP_AFTER else 0)
-			w = nil
-		end
-		if working and not w then
-			begin(data :: any)
+		for _, index in indices :: { unknown } do
+			if type(index) == "number" and w.spots[index] then
+				clear(w, index, false)
+			end
 		end
 	end)
 
 	Net.event("JobProgress").OnClientEvent
 		:Connect(function(_cleared: unknown, _needed: unknown, refused: unknown)
-			local w = work
+			local w = works[player.UserId]
 			if w and type(refused) == "table" then
 				for _, index in refused :: { unknown } do
 					if type(index) == "number" and w.spots[index] then
@@ -387,17 +399,32 @@ function WorkController.Start()
 			end
 		end)
 
+	-- Work already going on when this player joined.
+	task.spawn(function()
+		local ok, list = pcall(function()
+			return Net.func("GetWork"):InvokeServer()
+		end)
+		if ok and type(list) == "table" then
+			for owner, info in list do
+				local id = tonumber(owner)
+				if id and not works[id] then
+					onWorkUpdate(id, info, nil)
+				end
+			end
+		end
+	end)
+
 	-- Clear what the tool touches; send the list to the server a few times a second.
 	local sinceSend = 0
 	RunService.Heartbeat:Connect(function(dt)
-		local w = work
+		local w = works[player.UserId]
 		local root = rootPart()
 		if not w or not root then
 			return
 		end
 		local tool = w.def.work
 		if w.jobId == "LawnMowing" then
-			local deck = mowerDeck()
+			local deck = mowerDeck(player)
 			local engine = deck and deck:FindFirstChild("Engine") :: Sound?
 			if engine then
 				-- Idle when standing, working harder while pushing.

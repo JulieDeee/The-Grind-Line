@@ -8,6 +8,8 @@
 --     -> finished or not finished. The server decides when the player has arrived.
 --   * The client only says which spots it cleared (JobAction); the server checks each one and
 --     decides when the job is done. Pay and XP come from Config/Jobs, never from the client.
+--   * Every player sees every job's work (WorkUpdate, WorkCleared): the tall grass going down as
+--     someone mows, weeds being pulled.
 --   * Leaving the game ends the job with no penalty.
 
 local Players = game:GetService("Players")
@@ -162,10 +164,6 @@ local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
-		local cleared = {}
-		for index in job.cleared do
-			table.insert(cleared, index)
-		end
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
 			npcId = job.npcId,
@@ -173,13 +171,21 @@ local function send(player: Player, message: string?)
 			address = site.address,
 			target = site.target,
 			phase = job.phase,
-			spots = if job.phase == "Working" then job.spots else nil,
-			cleared = cleared,
+			clearedCount = job.clearedCount,
 			needed = job.needed,
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
 	end
+end
+
+-- What everyone's screen needs to show a job's work (the spots and which are cleared).
+local function workInfo(job: Job)
+	local cleared = {}
+	for index in job.cleared do
+		table.insert(cleared, index)
+	end
+	return { callId = job.callId, jobId = job.jobId, spots = job.spots, cleared = cleared }
 end
 
 local function finish(player: Player, finished: boolean, message: string?)
@@ -190,6 +196,9 @@ local function finish(player: Player, finished: boolean, message: string?)
 	jobs[player] = nil
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
+	if job.phase == "Working" then
+		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)
+	end
 	send(player, message)
 	for _, callback in endedCallbacks do
 		task.spawn(callback, player, finished)
@@ -322,6 +331,7 @@ local function clearSpots(player: Player, indices: unknown)
 	local elapsed = os.clock() - job.startedAt
 	local reach = work.reach + work.ahead + REACH_SLACK
 	local refused = {}
+	local accepted = {}
 	for _, value in list do
 		if type(value) ~= "number" or value ~= math.floor(value) or not job.spots[value] then
 			continue
@@ -336,11 +346,15 @@ local function clearSpots(player: Player, indices: unknown)
 		if near and Grid.fastEnough(job.clearedCount + 1, elapsed, work.maxPerSecond) then
 			job.cleared[index] = true
 			job.clearedCount += 1
+			table.insert(accepted, index)
 		else
 			table.insert(refused, index)
 		end
 	end
 	Net.event("JobProgress"):FireClient(player, job.clearedCount, job.needed, refused)
+	if #accepted > 0 then
+		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
+	end
 	finishIfDone(player, job)
 end
 
@@ -355,6 +369,9 @@ function JobService.Start()
 		jobs[player] = nil
 		if job then
 			JobService.release(player, job.siteId)
+			if job.phase == "Working" then
+				Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, false)
+			end
 		end
 		for _, site in sites do
 			if site.reservedBy == player then
@@ -362,6 +379,20 @@ function JobService.Start()
 			end
 		end
 	end)
+
+	-- A player who joins sees the work already going on (user id -> work).
+	local askLimiter = RateLimiter.new(3, 0.5)
+	Net.func("GetWork").OnServerInvoke = function(player: Player)
+		local list = {}
+		if askLimiter:allow(player) then
+			for owner, job in jobs do
+				if job.phase == "Working" then
+					list[tostring(owner.UserId)] = workInfo(job)
+				end
+			end
+		end
+		return list
+	end
 
 	local limiter = RateLimiter.new(20, 10)
 	Net.event("JobAction").OnServerEvent:Connect(function(player: Player, indices: unknown)
@@ -380,6 +411,7 @@ function JobService.Start()
 				if job.phase == "Travel" and site and hasArrived(player, site) then
 					startWork(job, site)
 					EquipmentService.give(player, job.jobId)
+					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 					send(player)
 				elseif job.phase == "Working" then
 					finishIfDone(player, job)

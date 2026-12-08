@@ -26,16 +26,23 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetCalls = "RemoteFunction",
 	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
 	CallAction = "RemoteEvent",
-	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, spots?, cleared,
+	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, clearedCount,
 	-- needed }) or nil, plus an optional message to show.
 	JobUpdate = "RemoteEvent",
 	-- Client -> server: ({ number }) the spots the player just cleared (indices into the spots list
-	-- JobUpdate sent when the work started).
+	-- WorkUpdate sent when the work started).
 	JobAction = "RemoteEvent",
 	-- Server -> client: (cleared, needed, refused: { number }) after each JobAction.
 	JobProgress = "RemoteEvent",
 	-- Server -> client: a finished job's reward ({ npcId, jobId, pay, xp, stars, level, leveledUp }).
 	JobReward = "RemoteEvent",
+	-- Server -> every client: (ownerUserId, work | nil, finished?) a job's work started
+	-- ({ callId, jobId, spots, cleared }) or ended. Everyone sees the tall grass, weeds and mud.
+	WorkUpdate = "RemoteEvent",
+	-- Server -> every client: (ownerUserId, { number }) spots the server accepted as cleared.
+	WorkCleared = "RemoteEvent",
+	-- Client asks once on join for the work already going on: { [ownerUserId as string]: work }.
+	GetWork = "RemoteFunction",
 }
 
 local function getFolder(): Folder
