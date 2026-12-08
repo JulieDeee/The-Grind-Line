@@ -8,6 +8,7 @@ export type NPCDef = {
 	jobs: { string }, -- job ids this customer offers
 	starsRequired: number, -- reputation stars needed before they call
 	unlockedByReferralFrom: string?,
+	callLine: string, -- what they say on the incoming call screen
 }
 
 local NPCs: { [string]: NPCDef } = {
@@ -16,6 +17,7 @@ local NPCs: { [string]: NPCDef } = {
 		displayName = "Mrs. Henderson",
 		address = "16 Oak Ln",
 		jobs = { "Gardening" },
+		callLine = "Hi! My garden is getting out of control. Could you come over and help me clean it up?",
 		starsRequired = 0,
 	},
 	Alvarez = {
@@ -23,6 +25,7 @@ local NPCs: { [string]: NPCDef } = {
 		displayName = "Mr. Alvarez",
 		address = "12 Oak Ln",
 		jobs = { "LawnMowing" },
+		callLine = "Hey there! My lawn has gotten way too long. Any chance you could mow it today?",
 		starsRequired = 1,
 	},
 	Priya = {
@@ -30,6 +33,7 @@ local NPCs: { [string]: NPCDef } = {
 		displayName = "Priya Shah",
 		address = "14 Oak Ln",
 		jobs = { "CarWash" },
+		callLine = "Hi! My car is covered in dust and pollen. Could you give it a good wash?",
 		starsRequired = 3,
 		unlockedByReferralFrom = "Henderson",
 	},

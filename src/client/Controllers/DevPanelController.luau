@@ -13,7 +13,8 @@ local C = Theme.Colors
 local DevPanelController = {}
 
 local BUTTONS = {
-	{ action = "FinishJob", text = "Finish job  (+$50, +25 XP, +1 ★)", color = C.Emerald },
+	{ action = "RingNow", text = "Ring now  (next job call)", color = C.Navy3 },
+	{ action = "FinishJob", text = "Finish job  (pay, XP, +1 ★)", color = C.Emerald },
 	{ action = "NotFinished", text = "Job not finished  (−1 ★)", color = C.Danger },
 	{ action = "Reset", text = "Reset my data", color = C.Navy3 },
 }

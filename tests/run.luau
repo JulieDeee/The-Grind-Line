@@ -4,6 +4,9 @@
 local Levels = require("../src/shared/Config/Levels")
 local Reputation = require("../src/shared/Config/Reputation")
 local Apps = require("../src/shared/Config/Apps")
+local Calls = require("../src/shared/Config/Calls")
+local Jobs = require("../src/shared/Config/Jobs")
+local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
@@ -218,6 +221,55 @@ test("how long ago", function()
 	eq(Format.ago(86399), "23 hr ago", "23 hr")
 	eq(Format.ago(86400), "Yesterday", "1 day")
 	eq(Format.ago(2 * 86400), "2 days ago", "2 days")
+end)
+
+-- Calls ----------------------------------------------------------------------
+test("every customer has a call line and real jobs", function()
+	for id, npc in NPCs do
+		eq(npc.id, id, `{id} id`)
+		eq(type(npc.callLine) == "string" and #npc.callLine > 0, true, `{id} call line`)
+		eq(#npc.jobs > 0, true, `{id} has jobs`)
+		for _, jobId in npc.jobs do
+			eq(Jobs[jobId] ~= nil, true, `{id} job {jobId} exists`)
+		end
+	end
+	eq(NPCs[Calls.FIRST_CALLER] ~= nil, true, "first caller exists")
+	eq(NPCs[Calls.FIRST_CALLER].starsRequired, 0, "first caller needs no stars")
+end)
+
+test("who calls next", function()
+	local first = function(_n)
+		return 1
+	end
+	local last = function(n)
+		return n
+	end
+	-- Sorted by id: Alvarez (1 star), Henderson (0), Priya (3)
+	eq(Calls.pickCaller(NPCs, 0, nil, first), "Henderson", "0 stars: only Henderson")
+	eq(Calls.pickCaller(NPCs, 0, "Henderson", first), "Henderson", "only caller may repeat")
+	eq(Calls.pickCaller(NPCs, 1, nil, first), "Alvarez", "1 star unlocks Alvarez")
+	eq(Calls.pickCaller(NPCs, 1, "Alvarez", first), "Henderson", "avoid repeating the last caller")
+	eq(Calls.pickCaller(NPCs, 2, nil, last), "Henderson", "Priya still locked at 2 stars")
+	eq(Calls.pickCaller(NPCs, 3, nil, last), "Priya", "3 stars unlocks Priya")
+	eq(Calls.pickCaller({}, 5, nil, first), nil, "nobody to call")
+	eq(Calls.pickCaller({ A = { starsRequired = 4 } }, 1, nil, first), nil, "nobody eligible")
+end)
+
+test("call back and status labels", function()
+	local call: Calls.CallInfo =
+		{ id = "1", npcId = "Henderson", jobId = "Gardening", status = "Missed", time = 0 }
+	eq(Calls.canCallBack(call), true, "missed")
+	call.status = "Declined"
+	eq(Calls.canCallBack(call), true, "declined")
+	call.calledBack = true
+	eq(Calls.canCallBack(call), false, "only once")
+	call.calledBack = nil
+	call.status = "Finished"
+	eq(Calls.canCallBack(call), false, "finished")
+	eq(Calls.statusLabel("Missed"), "Missed")
+	eq(Calls.statusLabel("Accepted"), "In progress")
+	eq(Calls.statusLabel("Finished"), "Done")
+	eq(Calls.statusLabel("NotFinished"), "Not finished")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

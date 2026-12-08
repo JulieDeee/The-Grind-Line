@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local CallService = require(script.Parent.CallService)
 local EconomyService = require(script.Parent.EconomyService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -15,15 +16,21 @@ local ReputationService = require(script.Parent.ReputationService)
 local DevService = {}
 
 local ACTIONS: { [string]: (player: Player) -> () } = {
-	-- Simulates finishing Mrs. Henderson's garden job.
+	-- Simulates finishing the accepted job (or Mrs. Henderson's garden if none was accepted).
 	FinishJob = function(player)
-		local job = Jobs.Gardening
+		local active = CallService.getActive(player)
+		local job = Jobs[if active then active.jobId else "Gardening"]
 		EconomyService.addCash(player, job.pay, `Job: {job.displayName}`)
 		ProgressionService.addXp(player, job.xp)
 		ReputationService.recordJobFinished(player)
+		CallService.endAssignment(player, true)
 	end,
 	NotFinished = function(player)
 		ReputationService.recordJobNotFinished(player)
+		CallService.endAssignment(player, false)
+	end,
+	RingNow = function(player)
+		CallService.ringSoon(player)
 	end,
 	Reset = function(player)
 		PlayerDataService.update(player, function(data)

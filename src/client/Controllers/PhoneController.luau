@@ -18,7 +18,11 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -56,6 +60,34 @@ local badges: { [string]: number } = {}
 -- Bank payments from the server, newest first (see EconomyService).
 type Payment = { amount: number, reason: string, time: number }
 local payments: { Payment } = {}
+
+-- Job calls from the server (see CallService): the ringing call, the accepted job, recent calls.
+type CallInfo = Calls.CallInfo
+local calls: Calls.CallState = { recent = {} }
+local seenMissed: { [string]: boolean } = {} -- missed calls the player has looked at
+local ring = { id = nil :: string?, autoOpened = false } -- the call on screen right now
+
+-- The Grind Line app's badge counts missed calls the player hasn't looked at yet.
+local function refreshCallBadge()
+	local n = 0
+	for _, c in calls.recent do
+		if c.status == "Missed" and not c.calledBack and not seenMissed[c.id] then
+			n += 1
+		end
+	end
+	if (badges.GrindLine or 0) ~= n then
+		PhoneController.SetBadge("GrindLine", n)
+	end
+end
+
+local function markCallsSeen()
+	for _, c in calls.recent do
+		if c.status == "Missed" then
+			seenMissed[c.id] = true
+		end
+	end
+	refreshCallBadge()
+end
 
 ----------------------------------------------------------------------------------------------------
 -- Small UI helpers
@@ -301,23 +333,127 @@ local function paymentRow(parent: Instance, order: number, payment: Payment, now
 	})
 end
 
+-- Dark card with a gold title (current job, reputation).
+local function darkCard(parent: Instance, order: number, title: string, subtitle: string): Frame
+	local c = card(parent, order, title, subtitle)
+	c.BackgroundColor3 = C.Navy
+	for _, child in c:GetChildren() do
+		if child:IsA("TextLabel") then
+			child.TextColor3 = if child.LayoutOrder == 1 then C.Gold else C.OffWhite
+		end
+	end
+	return c
+end
+
+-- One recent call: who and when on the left; "Call back" (missed or declined) or the pay on the right.
+local function callRow(parent: Instance, order: number, call: CallInfo, now: number, busy: boolean)
+	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
+	if not npc or not job then
+		return
+	end
+	local row = make("Frame", {
+		Name = "Call",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 52),
+		BackgroundColor3 = C.White,
+		Parent = parent,
+	}, {
+		corner(14),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 10) }),
+	})
+	text({
+		Position = UDim2.fromOffset(0, 9),
+		Size = UDim2.new(1, -96, 0, 18),
+		Text = npc.displayName,
+		TextColor3 = if call.status == "Missed" then C.Danger else C.Navy,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	text({
+		Position = UDim2.fromOffset(0, 28),
+		Size = UDim2.new(1, -96, 0, 14),
+		Text = `{Calls.statusLabel(call.status)} · {Format.ago(now - call.time)}`,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	if Calls.canCallBack(call) and not busy then
+		local button = make("TextButton", {
+			Name = "CallBack",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.fromScale(1, 0.5),
+			Size = UDim2.fromOffset(86, 30),
+			BackgroundColor3 = C.Emerald,
+			Text = "📞 Call back",
+			TextColor3 = C.White,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+			Parent = row,
+		}, { corner(15) })
+		button.Activated:Connect(function()
+			button.Active = false
+			button.Text = "Calling…"
+			Net.event("CallAction"):FireServer("CallBack", call.id)
+		end)
+	else
+		text({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.fromScale(1, 0.5),
+			Size = UDim2.fromOffset(80, 20),
+			Text = Format.cash(job.pay),
+			TextColor3 = if call.status == "Finished" then C.EmeraldDark else INK_MUTED,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 15,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Parent = row,
+		})
+	end
+end
+
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	GrindLine = function(body)
-		sectionTitle(body, 1, "Recent & available jobs")
-		card(
-			body,
-			2,
-			"No calls yet",
-			"Customers in Maplewood will call you here when they need a hand. Keep your phone handy."
-		)
-		local bar =
-			card(body, 3, `Reputation  {stars()} ★`, "Finish jobs to earn stars. Quitting a job costs one.")
-		bar.BackgroundColor3 = C.Navy
-		for _, child in bar:GetChildren() do
-			if child:IsA("TextLabel") then
-				child.TextColor3 = if child.LayoutOrder == 1 then C.Gold else C.OffWhite
+		local order = 0
+		local function nextOrder(): number
+			order += 1
+			return order
+		end
+		local active = calls.active
+		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
+		if activeNpc and activeJob then
+			sectionTitle(body, nextOrder(), "Current job")
+			darkCard(
+				body,
+				nextOrder(),
+				`{activeJob.displayName}  ·  {Format.cash(activeJob.pay)}`,
+				`{activeNpc.displayName} is expecting you at {activeNpc.address}.`
+			)
+		end
+		sectionTitle(body, nextOrder(), "Recent calls")
+		if #calls.recent == 0 then
+			card(
+				body,
+				nextOrder(),
+				"No calls yet",
+				"Customers in Maplewood will call you here when they need a hand. Keep your phone handy."
+			)
+		else
+			local now = Workspace:GetServerTimeNow()
+			local busy = calls.ringing ~= nil or calls.active ~= nil
+			for _, call in calls.recent do
+				callRow(body, nextOrder(), call, now, busy)
 			end
 		end
+		darkCard(
+			body,
+			nextOrder(),
+			`Reputation  {stars()} ★`,
+			"Finish jobs to earn stars. Quitting a job costs one."
+		)
 	end,
 
 	Bank = function(body)
@@ -480,6 +616,9 @@ local function openApp(id: string)
 		return
 	end
 	state.appId = id
+	if id == "GrindLine" then
+		markCallsSeen()
+	end
 	ui.appTitle.Text = app.name
 	ui.appIcon.Text = app.icon
 	ui.appIcon.BackgroundColor3 = rgb(app.color)
@@ -595,6 +734,377 @@ local function refreshClock()
 end
 
 ----------------------------------------------------------------------------------------------------
+-- Incoming calls (mockups/index.html section 7)
+----------------------------------------------------------------------------------------------------
+
+-- Placeholder portraits until the real ones (Day 10): initials on a soft color.
+local PORTRAIT_COLORS = {
+	Color3.fromRGB(253, 226, 200),
+	Color3.fromRGB(204, 228, 250),
+	Color3.fromRGB(226, 216, 250),
+	Color3.fromRGB(214, 240, 222),
+}
+
+local function initials(name: string): string
+	local out = ""
+	for word in string.gmatch(name, "%S+") do
+		if not string.find(word, ".", 1, true) then -- skip "Mrs." and "Mr."
+			out ..= string.sub(word, 1, 1)
+		end
+	end
+	return string.upper(string.sub(out, 1, 2))
+end
+
+local function portraitColor(npcId: string): Color3
+	local sum = 0
+	for i = 1, #npcId do
+		sum += string.byte(npcId, i)
+	end
+	return PORTRAIT_COLORS[sum % #PORTRAIT_COLORS + 1]
+end
+
+local function jobTime(seconds: number): string
+	return if seconds < 120 then `{seconds} s` else `{seconds // 60} min`
+end
+
+local function gearText(job: Jobs.JobDef): string
+	local item = job.requiredItem and Items[job.requiredItem]
+	return if item then item.displayName else "No gear"
+end
+
+local function hideCall()
+	ring.id = nil
+	if ui.callView then
+		ui.callView.Visible = false
+		ui.ringtone:Stop()
+	end
+end
+
+-- The player tapped Answer/Accept or Decline.
+local function respond(action: "Accept" | "Decline")
+	local call = calls.ringing
+	if not call or ring.id ~= call.id then
+		return
+	end
+	Net.event("CallAction"):FireServer(action, call.id)
+	local autoOpened = ring.autoOpened
+	hideCall()
+	if action == "Accept" then
+		openApp("GrindLine") -- the current job shows at the top
+	elseif autoOpened and state.appId == nil then
+		setOpen(false)
+	end
+end
+
+local function showCall(call: CallInfo)
+	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
+	if not npc or not job or not ui.callView then
+		return
+	end
+	ring.id = call.id
+	ui.callLabel.Text = if call.isCallBack then "ON THE LINE" else "INCOMING CALL"
+	ui.callFace.Text = initials(npc.displayName)
+	ui.callFace.BackgroundColor3 = portraitColor(npc.id)
+	ui.callName.Text = npc.displayName
+	ui.callPlace.Text = `📍 Maplewood · {npc.address}`
+	ui.callQuote.Text = `“{npc.callLine}”`
+	ui.callJob.Text = job.displayName
+	ui.callPay.Text = Format.cash(job.pay)
+	ui.callStats.Text = `⚡ {job.xp} XP     ⏱ {jobTime(job.estimatedSeconds)}     🧤 {gearText(job)}`
+	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"
+	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
+	ui.callView.Visible = true
+	ring.autoOpened = not state.open
+	if not state.open then
+		setOpen(true)
+	end
+	if not call.isCallBack and ui.ringtone.SoundId ~= "" then
+		ui.ringtone.TimePosition = 0
+		ui.ringtone:Play()
+	end
+
+	-- While it rings: pulsing rings round the portrait, a wiggling Answer button, and a little
+	-- buzz of the whole phone every two seconds.
+	local id = call.id
+	task.spawn(function()
+		local start = os.clock()
+		while ring.id == id do
+			local t = os.clock() - start
+			for i, stroke in ui.callRingStrokes do
+				local p = (t / 1.6 + (i - 1) * 0.5) % 1
+				local s = 1 + 0.45 * p
+				stroke.Parent.Size = UDim2.fromScale(s, s)
+				stroke.Transparency = 0.3 + 0.7 * p
+			end
+			ui.answerButton.Rotation = if t % 1.2 < 0.5 then math.sin(t * 20) * 10 else 0
+			local buzz = not call.isCallBack and t % 2 < 0.35
+			ui.body.Position = if buzz then UDim2.fromOffset(math.sin(t * 70) * 3, 0) else UDim2.new()
+			task.wait()
+		end
+		for _, stroke in ui.callRingStrokes do
+			stroke.Transparency = 1
+		end
+		ui.answerButton.Rotation = 0
+		ui.body.Position = UDim2.new()
+	end)
+end
+
+-- New call state from the server.
+local function setCalls(newState: unknown)
+	if type(newState) ~= "table" then
+		return
+	end
+	local st = newState :: any
+	calls = {
+		ringing = st.ringing,
+		active = st.active,
+		recent = if type(st.recent) == "table" then st.recent else {},
+	}
+	local ringing = calls.ringing
+	if ringing and ring.id ~= ringing.id then
+		showCall(ringing)
+	elseif not ringing and ring.id ~= nil then
+		-- Rang out before the player answered: a missed call.
+		local autoOpened = ring.autoOpened
+		hideCall()
+		if autoOpened and state.appId == nil then
+			setOpen(false)
+		end
+	end
+	if state.open and state.appId == "GrindLine" then
+		markCallsSeen()
+	else
+		refreshCallBadge()
+	end
+	if state.appId == "GrindLine" then
+		renderApp()
+	end
+end
+
+local function buildCallView(screen: Instance)
+	local view = make("Frame", {
+		Name = "CallView",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C.White,
+		Visible = false,
+		ZIndex = 3,
+		Parent = screen,
+	}, {
+		make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, C.Navy),
+				ColorSequenceKeypoint.new(0.6, Color3.fromRGB(18, 58, 55)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 122, 91)),
+			}),
+		}),
+	})
+	ui.callView = view
+	statusBar(view, C.White)
+	ui.callLabel = text({
+		Name = "Label",
+		Size = UDim2.new(1, 0, 0, 16),
+		Text = "INCOMING CALL",
+		TextColor3 = C.Emerald,
+		TextSize = 12,
+		Parent = view,
+	})
+
+	-- Portrait with two rings that pulse outwards
+	ui.callPortrait = make("Frame", {
+		Name = "Portrait",
+		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 1,
+		Parent = view,
+	})
+	ui.callRingStrokes = {}
+	for _ = 1, 2 do
+		local ringFrame = make("Frame", {
+			Name = "Ring",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Parent = ui.callPortrait,
+		}, { make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+		table.insert(
+			ui.callRingStrokes,
+			make("UIStroke", { Color = C.Emerald, Thickness = 2, Transparency = 1, Parent = ringFrame })
+		)
+	end
+	ui.callFace = text({
+		Name = "Face",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 0,
+		Text = "",
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Heavy,
+		Parent = ui.callPortrait,
+	})
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = ui.callFace })
+
+	ui.callName = text({
+		Name = "Caller",
+		Size = UDim2.new(1, 0, 0, 30),
+		Text = "",
+		Font = Theme.Fonts.Heavy,
+		TextSize = 24,
+		Parent = view,
+	})
+	ui.callPlace = text({
+		Name = "Place",
+		Size = UDim2.new(1, 0, 0, 18),
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 13,
+		TextTransparency = 0.25,
+		Parent = view,
+	})
+	ui.callQuote = text({
+		Name = "Quote",
+		Size = UDim2.new(1, -48, 0, 54),
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 13,
+		TextWrapped = true,
+		TextTransparency = 0.1,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Parent = view,
+	})
+
+	-- Job card: name and tier tag, the pay (biggest number on screen), XP / time / gear
+	ui.callCard = make("Frame", {
+		Name = "JobCard",
+		Size = UDim2.new(1, -32, 0, 104),
+		BackgroundColor3 = C.White,
+		BackgroundTransparency = 0.9,
+		Parent = view,
+	}, {
+		corner(16),
+		make("UIStroke", { Color = C.White, Transparency = 0.8, Thickness = 1 }),
+	})
+	ui.callJob = text({
+		Position = UDim2.fromOffset(14, 10),
+		Size = UDim2.new(1, -110, 0, 20),
+		Text = "",
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = ui.callCard,
+	})
+	make("Frame", {
+		Name = "Tag",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 10),
+		Size = UDim2.fromOffset(76, 20),
+		BackgroundColor3 = C.Emerald,
+		BackgroundTransparency = 0.75,
+		Parent = ui.callCard,
+	}, {
+		corner(10),
+		text({ Size = UDim2.fromScale(1, 1), Text = "STANDARD", TextColor3 = C.Emerald, TextSize = 10 }),
+	})
+	ui.callPay = text({
+		Position = UDim2.fromOffset(14, 32),
+		Size = UDim2.new(1, -28, 0, 36),
+		Text = "",
+		TextColor3 = C.Gold,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 32,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = ui.callCard,
+	})
+	ui.callStats = text({
+		Position = UDim2.fromOffset(14, 74),
+		Size = UDim2.new(1, -28, 0, 18),
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextTransparency = 0.15,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = ui.callCard,
+	})
+
+	-- Decline and Answer
+	local function callButton(
+		name: string,
+		x: number,
+		color: Color3,
+		icon: string,
+		label: string,
+		onTap: () -> ()
+	)
+		local holder = make("Frame", {
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(x, 0, 1, -40),
+			Size = UDim2.fromOffset(80, 92),
+			BackgroundTransparency = 1,
+			Parent = view,
+		})
+		local button = make("TextButton", {
+			Name = "Button",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromScale(0.5, 0),
+			Size = UDim2.fromOffset(64, 64),
+			BackgroundColor3 = color,
+			Text = icon,
+			TextColor3 = C.White,
+			Font = Theme.Fonts.Bold,
+			TextSize = 26,
+			Parent = holder,
+		}, { make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+		local caption = text({
+			Position = UDim2.fromOffset(0, 70),
+			Size = UDim2.new(1, 0, 0, 18),
+			Text = label,
+			TextSize = 13,
+			Parent = holder,
+		})
+		if icon == "" then
+			-- An X drawn from two bars (the UI font has no ✕ glyph)
+			for _, angle in { 45, -45 } do
+				make("Frame", {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(26, 4),
+					Rotation = angle,
+					BackgroundColor3 = C.White,
+					Parent = button,
+				}, { corner(2) })
+			end
+		end
+		button.Activated:Connect(onTap)
+		return button, caption
+	end
+	ui.declineButton = callButton("Decline", 0.27, C.Danger, "", "Decline", function()
+		respond("Decline")
+	end)
+	ui.answerButton, ui.answerLabel = callButton("Answer", 0.73, C.Emerald, "📞", "Answer", function()
+		respond("Accept")
+	end)
+end
+
+-- Places the call screen's pieces; the compact phone drops the quote and shrinks the portrait.
+local function layoutCall(compact: boolean)
+	local portrait = if compact then 64 else 96
+	local top = if compact then 40 else 46
+	ui.callLabel.Position = UDim2.fromOffset(0, top)
+	ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
+	ui.callPortrait.Size = UDim2.fromOffset(portrait, portrait)
+	ui.callFace.TextSize = if compact then 24 else 34
+	local y = top + 24 + portrait + 10
+	ui.callName.Position = UDim2.fromOffset(0, y)
+	ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
+	ui.callQuote.Visible = not compact
+	ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
+	ui.callCard.Position = UDim2.fromOffset(16, if compact then y + 56 else y + 120)
+	for _, b in { ui.declineButton, ui.answerButton } do
+		b.Parent.Position = UDim2.new(b.Parent.Position.X.Scale, 0, 1, if compact then -26 else -40)
+	end
+end
+
+----------------------------------------------------------------------------------------------------
 -- Build
 ----------------------------------------------------------------------------------------------------
 
@@ -626,6 +1136,14 @@ local function build()
 	}, {
 		corner(44),
 		make("UIStroke", { Color = Color3.fromRGB(43, 58, 82), Thickness = 2 }),
+	})
+	ui.body = body
+	ui.ringtone = make("Sound", {
+		Name = "Ringtone",
+		SoundId = Sounds.Ringtone,
+		Looped = true,
+		Volume = 0.5,
+		Parent = gui,
 	})
 
 	-- The screen clips to its rounded corners (CanvasGroup), so sliding app screens stay inside.
@@ -827,6 +1345,9 @@ local function build()
 		}),
 	})
 	homeBar(appView, C.Navy, goHome)
+
+	-- Incoming call screen, over everything else on the phone
+	buildCallView(screen)
 
 	-- Toast for messages like "Messages unlocks at Level 5"
 	ui.toast = make("Frame", {
@@ -1063,6 +1584,7 @@ local function fit()
 	ui.date.Visible = not compact
 	ui.widget.Position = UDim2.fromOffset(18, if compact then 44 else 140)
 	ui.grid.Position = UDim2.fromOffset(12, if compact then 134 else 234)
+	layoutCall(compact)
 	if state.touch then
 		state.scale = math.min((size.Y - 16) / state.h, (size.X - 2 * MARGIN) / W)
 		ui.holder.AnchorPoint = Vector2.new(0.5, 0)
@@ -1157,6 +1679,7 @@ function PhoneController.Start()
 		end
 	end
 	Net.event("BankHistory").OnClientEvent:Connect(setPayments)
+	Net.event("CallUpdate").OnClientEvent:Connect(setCalls)
 	local askedForPayments = false
 
 	local function showWhenLoaded()
@@ -1175,6 +1698,14 @@ function PhoneController.Start()
 				end)
 				if ok then
 					setPayments(list)
+				end
+			end)
+			task.spawn(function()
+				local ok, callState = pcall(function()
+					return Net.func("GetCalls"):InvokeServer()
+				end)
+				if ok and callState then
+					setCalls(callState)
 				end
 			end)
 		end
@@ -1199,8 +1730,15 @@ function PhoneController.Start()
 		while true do
 			refreshClock()
 			ticks += 1
-			-- Keep "5 min ago" on Bank payments current while the app is on screen.
-			if ticks % 30 == 0 and state.open and state.appId == "Bank" and #payments > 0 then
+			-- Keep "5 min ago" on Bank payments and recent calls current while the app is on screen.
+			if
+				ticks % 30 == 0
+				and state.open
+				and (
+					state.appId == "Bank" and #payments > 0
+					or state.appId == "GrindLine" and #calls.recent > 0
+				)
+			then
 				renderApp()
 			end
 			task.wait(1)

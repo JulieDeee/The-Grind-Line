@@ -96,15 +96,19 @@ The trees are real 3D meshes grown from code (trunk, branches, thousands of leav
 
 To look at a tree mesh without Studio, `lune run tools/preview-mesh Maple` writes `build/mesh-Maple.bmp`.
 
+### Sounds
+
+The ringtone is a placeholder made from code: `lune run tools/make-ringtone` writes `build/upload/Ringtone.wav`, which is uploaded to Roblox as audio. Its ID is in `src/shared/Config/Sounds.luau`. Redo this only if you change the tune.
+
 Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarWash`) and an `Address` attribute. Don't hand-edit the map in Studio; changes there are overwritten the next time the map is generated.
 
 ## Layout
 
 | Folder | Becomes in Studio | Contents |
 |---|---|---|
-| `src/server` | ServerScriptService.Server | Services (data, economy, XP, stars), save template and migrations |
-| `src/client` | StarterPlayerScripts.Client | Controllers (HUD, Studio dev panel) |
-| `src/shared` | ReplicatedStorage.Shared | Config (jobs, NPCs, items, levels, reputation), Net, Theme, utils |
+| `src/server` | ServerScriptService.Server | Services (data, economy, XP, stars, job calls), save template and migrations |
+| `src/client` | StarterPlayerScripts.Client | Controllers (HUD, phone, Studio dev panel) |
+| `src/shared` | ReplicatedStorage.Shared | Config (jobs, NPCs, calls, apps, items, levels, reputation, sounds), Net, Theme, utils |
 | `ServerPackages` | ServerStorage.ServerPackages | Wally packages (ProfileStore). Not committed; run `wally install` |
 | `tests` | — | Lune unit tests for pure Luau modules |
 

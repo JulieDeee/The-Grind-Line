@@ -20,6 +20,12 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	BankHistory = "RemoteEvent",
 	-- Client asks once on join for the same list. No arguments.
 	GetBankHistory = "RemoteFunction",
+	-- Server -> client: the player's calls (ringing, active job, recent), sent after every change.
+	CallUpdate = "RemoteEvent",
+	-- Client asks once on join for the same state. No arguments.
+	GetCalls = "RemoteFunction",
+	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
+	CallAction = "RemoteEvent",
 }
 
 local function getFolder(): Folder
