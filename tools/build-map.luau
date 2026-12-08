@@ -1006,8 +1006,110 @@ section("Apartment", function()
 	end
 
 	box(f, "Desk", { -60, floorTop, -61 }, { -48, floorTop + 3.5, -57 }, COLORS.Wood, Enum.Material.Wood)
-	box(f, "Kitchenette", { -97, floorTop, -44 }, { -94, floorTop + 4, -30 }, COLORS.White)
-	box(f, "Counter", { -97.2, floorTop + 4, -44 }, { -93.8, floorTop + 4.4, -30 }, COLORS.Navy)
+	-- Dresser against the west wall, in the same wood as the bed: short legs, an overhanging top,
+	-- two small drawers over two wide ones (the darker body shows through the gaps between them),
+	-- brass bar pulls, a lamp and a photo on top, and a mirror on the wall above.
+	do
+		local dresser = model(f, "Dresser")
+		local xb, xf = -96.6, -94.2 -- back (clear of the baseboard) and front of the body
+		local z0, z1 = -41, -33
+		local y = floorTop
+		local wood = Color3.fromRGB(104, 74, 52) -- matches the bed frame
+		local shadow = Color3.fromRGB(62, 43, 30)
+		local brass = Color3.fromRGB(196, 160, 92)
+		local legH, topY = 0.5, y + 4.35
+		for _, c in { { xb, z0 }, { xf - 0.4, z0 }, { xb, z1 - 0.4 }, { xf - 0.4, z1 - 0.4 } } do
+			box(
+				dresser,
+				"Leg",
+				{ c[1] + 0.05, y, c[2] + 0.05 },
+				{ c[1] + 0.35, y + legH, c[2] + 0.35 },
+				wood,
+				Enum.Material.Wood
+			)
+		end
+		box(dresser, "Body", { xb, y + legH, z0 }, { xf, topY, z1 }, shadow, Enum.Material.Wood)
+		box(
+			dresser,
+			"Top",
+			{ xb - 0.05, topY, z0 - 0.15 },
+			{ xf + 0.15, topY + 0.25, z1 + 0.15 },
+			wood,
+			Enum.Material.Wood
+		)
+		-- Side panels in the light wood, so only the front gaps look dark
+		box(dresser, "Side", { xb, y + legH, z0 }, { xf, topY, z0 + 0.15 }, wood, Enum.Material.Wood)
+		box(dresser, "Side", { xb, y + legH, z1 - 0.15 }, { xf, topY, z1 }, wood, Enum.Material.Wood)
+		box(dresser, "Kick", { xf - 0.1, y + legH, z0 }, { xf, y + legH + 0.2, z1 }, wood, Enum.Material.Wood)
+
+		local gap = 0.12
+		local fz0, fz1 = z0 + 0.15 + gap, z1 - 0.15 - gap -- drawer area across the front
+		local function pull(zc: number, yc: number, length: number)
+			noCollide(
+				box(
+					dresser,
+					"Pull",
+					{ xf + 0.1, yc - 0.06, zc - length / 2 },
+					{ xf + 0.22, yc + 0.06, zc + length / 2 },
+					brass,
+					Enum.Material.Metal
+				)
+			)
+		end
+		local function drawer(za: number, zb: number, ya: number, yb: number, pulls: { number })
+			box(dresser, "Drawer", { xf, ya, za }, { xf + 0.1, yb, zb }, wood, Enum.Material.Wood)
+			for _, frac in pulls do
+				pull(za + (zb - za) * frac, (ya + yb) / 2, if #pulls == 1 then 0.8 else 1.0)
+			end
+		end
+		local yRow = y + legH + 0.2 + gap
+		for row, h in { 1.15, 1.15, 0.85 } do
+			if row < 3 then
+				drawer(fz0, fz1, yRow, yRow + h, { 0.25, 0.75 })
+			else
+				local zm = (fz0 + fz1) / 2
+				drawer(fz0, zm - gap / 2, yRow, yRow + h, { 0.5 })
+				drawer(zm + gap / 2, fz1, yRow, yRow + h, { 0.5 })
+			end
+			yRow += h + gap
+		end
+
+		-- On top: a small lamp with a warm glow, and a framed photo
+		local onTop = topY + 0.25
+		local lx, lz = -95.5, z1 - 1.2
+		noCollide(cylinder(dresser, "LampBase", lx, lz, onTop, 0.9, 0.8, Color3.fromRGB(222, 214, 200)))
+		noCollide(cylinder(dresser, "LampStem", lx, lz, onTop + 0.9, 0.5, 0.12, brass, Enum.Material.Metal))
+		local shade = noCollide(
+			cylinder(dresser, "LampShade", lx, lz, onTop + 1.3, 0.9, 1.4, Color3.fromRGB(246, 238, 220))
+		)
+		new("PointLight", shade, { Color = Color3.fromRGB(255, 214, 160), Brightness = 0.6, Range = 10 })
+		local photoCf = CFrame.new(-96.2, onTop + 0.6, z0 + 2) * CFrame.Angles(0, 0, math.rad(12)) -- leans back against the wall
+		noCollide(basePart("Part", dresser, "PhotoFrame", Vector3.new(0.12, 1.2, 1.5), photoCf, COLORS.Navy))
+		noCollide(
+			basePart(
+				"Part",
+				dresser,
+				"Photo",
+				Vector3.new(0.02, 0.9, 1.2),
+				photoCf * CFrame.new(0.07, 0, 0),
+				Color3.fromRGB(126, 168, 196)
+			)
+		)
+
+		-- Mirror on the wall above, in a wooden frame
+		local zm, mw = (z0 + z1) / 2, 2.6 -- center and half-width
+		local my0, my1 = topY + 1.2, topY + 5.6
+		box(dresser, "MirrorFrame", { -97, my0, zm - mw }, { -96.8, my1, zm + mw }, wood, Enum.Material.Wood)
+		local glass = box(
+			dresser,
+			"Mirror",
+			{ -96.8, my0 + 0.3, zm - mw + 0.3 },
+			{ -96.75, my1 - 0.3, zm + mw - 0.3 },
+			Color3.fromRGB(196, 210, 218),
+			Enum.Material.Glass
+		)
+		glass.Reflectance = 0.35
+	end
 	box(f, "Rug", { -80, floorTop, -48 }, { -64, floorTop + 0.1, -38 }, COLORS.Gold, Enum.Material.Fabric)
 	-- Houseplant: a snake plant in a ceramic pot. Tall pointed leaves fan out from the soil, each a
 	-- flat blade with a two-wedge tip, in two greens.
