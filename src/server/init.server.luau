@@ -34,4 +34,4 @@ for _, name in SERVICE_ORDER do
 	end
 end
 
-print("[Pocket Empire] Server ready")
+print("[The Grind Line] Server ready")

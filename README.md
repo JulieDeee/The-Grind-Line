@@ -1,4 +1,4 @@
-# Pocket Empire
+# The Grind Line
 
 *From pocket change to an empire.* A Roblox career and lifestyle sim. Code is in Luau and synced into Roblox Studio with Rojo.
 
@@ -40,7 +40,7 @@ stylua src tests
 Build a standalone place file (no Studio connection needed):
 
 ```powershell
-rojo build -o build/PocketEmpire.rbxl
+rojo build -o build/TheGrindLine.rbxl
 ```
 
 ## Layout

@@ -25,7 +25,7 @@ local STORE_NAME = "PlayerData"
 local KEY_PREFIX = "Player_"
 
 local MSG_LOAD_FAILED =
-	"We couldn't load your Pocket Empire save. Your progress is safe — please rejoin in a moment."
+	"We couldn't load your Grind Line save. Your progress is safe — please rejoin in a moment."
 local MSG_SESSION_TAKEN = "Your save was opened on another server. Please rejoin."
 local MSG_NEWER_DATA = "This server is out of date. Please rejoin to get the latest version."
 

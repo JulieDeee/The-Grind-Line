@@ -1,4 +1,4 @@
-# Pocket Empire — Pre-Production Response
+# The Grind Line — Pre-Production Response
 
 > Status: **planning only.** No Roblox code, place file or assets exist yet. The visual mockups in `mockups/index.html` are **browser concept mockups (HTML/SVG)**, not the Roblox implementation. The playable game will be built in Roblox Studio with Luau.
 
@@ -23,7 +23,7 @@ This is a complete professional Roblox toolchain, so the recommended workflow is
 
 ## 1. Interpretation of the concept
 
-Pocket Empire is a **phone-driven career sim**. The phone is not a menu — it is the *source of play*. Every session is a stream of small, well-paced decisions: *who's calling, is it worth it, can I do it well?* Money is the visible score; the city is the visible progress bar.
+The Grind Line is a **phone-driven career sim**. The phone is not a menu — it is the *source of play*. Every session is a stream of small, well-paced decisions: *who's calling, is it worth it, can I do it well?* Money is the visible score; the city is the visible progress bar.
 
 The three pillars I'd protect above everything else:
 
@@ -106,7 +106,7 @@ Rules:
 ### 3.1 Workflow
 - **Code lives on disk** (`src/`), synced into Studio live with Rojo. Edited in VS Code (Luau LSP extension), linted with Selene, formatted with StyLua, versioned with Git/GitHub.
 - **The world (map, models, UI art) lives in the place file**, built in Studio. Rojo manages only code containers, so builders and scripters never overwrite each other.
-- Commit the place file periodically as `place/PocketEmpire.rbxl` (or keep it published on Roblox and back it up via File → Save Copy). Optionally use Team Create for multiple builders.
+- Commit the place file periodically as `place/TheGrindLine.rbxl` (or keep it published on Roblox and back it up via File → Save Copy). Optionally use Team Create for multiple builders.
 - Branch per feature (`feature/lawn-mowing`), PR to `main`.
 
 Day-to-day:
@@ -124,7 +124,7 @@ Pocket Empire/
 ├─ selene.toml / stylua.toml
 ├─ docs/
 ├─ mockups/                    # browser concept mockups (not the game)
-├─ place/PocketEmpire.rbxl     # world geometry (Studio-owned)
+├─ place/TheGrindLine.rbxl     # world geometry (Studio-owned)
 └─ src/
    ├─ server/                  -> ServerScriptService.Server
    │  ├─ init.server.luau      # boots services
