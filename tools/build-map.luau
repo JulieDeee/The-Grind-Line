@@ -888,23 +888,183 @@ section("Apartment", function()
 	)
 	sign(unitNumber, "1A", "Back", COLORS.White)
 
-	-- Furniture (greybox blocks; replaced with meshes later)
+	-- Furniture
 	local f = folder(unit, "Furniture")
-	box(
-		f,
-		"Bed",
-		{ -96, floorTop, -60 },
-		{ -88, floorTop + 2.5, -48 },
-		Color3.fromRGB(176, 186, 196),
-		Enum.Material.Fabric
-	)
-	box(f, "Pillow", { -95.5, floorTop + 2.5, -59.5 }, { -88.5, floorTop + 3.3, -57 }, COLORS.White)
+
+	-- Bed: wooden frame with a headboard against the north wall, a mattress, a duvet that drapes
+	-- over the sides and foot with its top turned down, and two soft pillows.
+	do
+		local bed = model(f, "Bed")
+		local x0, x1, zHead, zFoot = -96, -88, -61, -48
+		local frameWood = Color3.fromRGB(104, 74, 52)
+		local sheet = Color3.fromRGB(242, 240, 234)
+		local duvet = Color3.fromRGB(122, 146, 172)
+		local duvetFold = Color3.fromRGB(226, 224, 216)
+		local y = floorTop
+		-- Legs and frame rails
+		for _, c in
+			{ { x0, zHead + 0.4 }, { x1 - 0.5, zHead + 0.4 }, { x0, zFoot - 0.5 }, { x1 - 0.5, zFoot - 0.5 } }
+		do
+			box(
+				bed,
+				"Leg",
+				{ c[1], y, c[2] },
+				{ c[1] + 0.5, y + 0.6, c[2] + 0.5 },
+				frameWood,
+				Enum.Material.Wood
+			)
+		end
+		box(bed, "Frame", { x0, y + 0.6, zHead + 0.4 }, { x1, y + 1.3, zFoot }, frameWood, Enum.Material.Wood)
+		box(
+			bed,
+			"Headboard",
+			{ x0 - 0.2, y, zHead },
+			{ x1 + 0.2, y + 5, zHead + 0.4 },
+			frameWood,
+			Enum.Material.Wood
+		)
+		box(
+			bed,
+			"HeadboardCap",
+			{ x0 - 0.35, y + 5, zHead - 0.05 },
+			{ x1 + 0.35, y + 5.25, zHead + 0.55 },
+			frameWood,
+			Enum.Material.Wood
+		)
+		-- Mattress with a fitted sheet. Smooth finishes: the Fabric texture reads as carpet.
+		local top = y + 2.5
+		box(bed, "Mattress", { x0 + 0.15, y + 1.3, zHead + 0.45 }, { x1 - 0.15, top, zFoot - 0.15 }, sheet)
+		-- Duvet: a thick top layer with rounded edges, hanging over both sides and the foot, turned
+		-- down below the pillows.
+		local zTurn = zHead + 4.6
+		local rd = 0.3 -- radius of the duvet's rounded edges
+		local dTop = top + 0.4
+		local dx0, dx1, dz1 = x0 - 0.1, x1 + 0.1, zFoot + 0.1 -- outer surface of the drapes
+		local function soft(name: string, size: any, cf: any, shape: any)
+			local p = basePart("Part", bed, name, size, cf, duvet)
+			p.Shape = shape
+			return p
+		end
+		box(bed, "Duvet", { dx0 + rd, top, zTurn }, { dx1 - rd, dTop, dz1 - rd }, duvet)
+		for _, ex in { dx0 + rd, dx1 - rd } do
+			-- Rounded side edges (cylinders lying along the bed)
+			soft(
+				"DuvetEdge",
+				Vector3.new(dz1 - rd - zTurn, rd * 2, rd * 2),
+				CFrame.new(ex, dTop - rd, (zTurn + dz1 - rd) / 2) * CFrame.Angles(0, math.rad(90), 0),
+				Enum.PartType.Cylinder
+			)
+			-- Rounded foot corners
+			soft(
+				"DuvetCorner",
+				Vector3.new(rd * 2, rd * 2, rd * 2),
+				CFrame.new(ex, dTop - rd, dz1 - rd),
+				Enum.PartType.Ball
+			)
+		end
+		soft(
+			"DuvetEdge",
+			Vector3.new(dx1 - dx0 - rd * 2, rd * 2, rd * 2),
+			CFrame.new((dx0 + dx1) / 2, dTop - rd, dz1 - rd),
+			Enum.PartType.Cylinder
+		)
+		-- Drapes hanging down the sides and foot, under the rounded edges
+		box(bed, "DuvetSide", { dx0, y + 1.5, zTurn }, { dx0 + 0.15, dTop - rd, dz1 - rd }, duvet)
+		box(bed, "DuvetSide", { dx1 - 0.15, y + 1.5, zTurn }, { dx1, dTop - rd, dz1 - rd }, duvet)
+		box(bed, "DuvetFoot", { dx0 + rd, y + 1.5, dz1 - 0.15 }, { dx1 - rd, dTop - rd, dz1 }, duvet)
+		for _, ex in { dx0 + rd, dx1 - rd } do
+			soft(
+				"DuvetCorner",
+				Vector3.new(dTop - rd - (y + 1.5), rd * 2, rd * 2),
+				CFrame.new(ex, (dTop - rd + y + 1.5) / 2, dz1 - rd) * CFrame.Angles(0, 0, math.rad(90)),
+				Enum.PartType.Cylinder
+			)
+		end
+		-- The turned-down edge: a soft roll of the duvet's lighter underside
+		local fold = basePart(
+			"Part",
+			bed,
+			"DuvetFold",
+			Vector3.new(dx1 - dx0, 0.6, 0.6),
+			CFrame.new((dx0 + dx1) / 2, dTop - 0.1, zTurn + 0.15),
+			duvetFold
+		)
+		fold.Shape = Enum.PartType.Cylinder
+		-- Pillows: soft rounded shapes, leaning slightly back against the headboard
+		for i, px in { x0 + 2.05, x1 - 2.05 } do
+			local pillow = basePart(
+				"Part",
+				bed,
+				"Pillow",
+				Vector3.new(3.5, 1.0, 2.3),
+				CFrame.new(px, top + 0.45, zHead + 1.85)
+					* CFrame.Angles(math.rad(-14), math.rad(if i == 1 then 2 else -3), 0),
+				COLORS.White
+			)
+			new("SpecialMesh", pillow, { MeshType = Enum.MeshType.Sphere })
+		end
+	end
+
 	box(f, "Desk", { -60, floorTop, -61 }, { -48, floorTop + 3.5, -57 }, COLORS.Wood, Enum.Material.Wood)
 	box(f, "Kitchenette", { -97, floorTop, -44 }, { -94, floorTop + 4, -30 }, COLORS.White)
 	box(f, "Counter", { -97.2, floorTop + 4, -44 }, { -93.8, floorTop + 4.4, -30 }, COLORS.Navy)
 	box(f, "Rug", { -80, floorTop, -48 }, { -64, floorTop + 0.1, -38 }, COLORS.Gold, Enum.Material.Fabric)
-	cylinder(f, "PlantPot", -46, -58, floorTop, 2, 2, COLORS.White)
-	ball(f, "Plant", -46, floorTop + 3.5, -58, 3.5, COLORS.Leaves)
+	-- Houseplant: a snake plant in a ceramic pot. Tall pointed leaves fan out from the soil, each a
+	-- flat blade with a two-wedge tip, in two greens.
+	do
+		local plant = model(f, "Plant")
+		local px, pz = -46, -58
+		local y = floorTop
+		local potColor = Color3.fromRGB(222, 214, 200)
+		cylinder(plant, "Saucer", px, pz, y, 0.15, 2.5, potColor, Enum.Material.SmoothPlastic)
+		cylinder(plant, "Pot", px, pz, y + 0.15, 1.8, 2.1, potColor, Enum.Material.SmoothPlastic)
+		cylinder(plant, "PotRim", px, pz, y + 1.75, 0.35, 2.4, potColor, Enum.Material.SmoothPlastic)
+		local soilTop = y + 1.95
+		cylinder(
+			plant,
+			"Soil",
+			px,
+			pz,
+			soilTop - 0.1,
+			0.1,
+			1.95,
+			Color3.fromRGB(58, 44, 34),
+			Enum.Material.Ground
+		)
+		local r = rng(px, pz)
+		local dark, light = Color3.fromRGB(46, 84, 50), Color3.fromRGB(88, 128, 62)
+		local LEAVES = 11
+		for i = 1, LEAVES do
+			local angle = (i / LEAVES) * math.pi * 2 + r(-0.25, 0.25)
+			local inner = i % 3 == 0 -- a few short upright leaves in the middle
+			local h = if inner then r(2.2, 2.9) else r(3.0, 4.4)
+			local w = r(0.45, 0.6)
+			local tipH = w * 1.3
+			local tilt = math.rad(if inner then r(2, 6) else r(8, 18))
+			local base = CFrame.new(px, soilTop - 0.05, pz)
+				* CFrame.Angles(0, angle, 0)
+				* CFrame.new(0, 0, if inner then 0.15 else r(0.3, 0.55))
+				* CFrame.Angles(tilt, r(-0.4, 0.4), 0)
+			local color = if i % 2 == 0 then dark else light
+			local blade =
+				basePart("Part", plant, "Leaf", Vector3.new(w, h, 0.1), base * CFrame.new(0, h / 2, 0), color)
+			noCollide(blade)
+			-- Pointed tip: two wedges, tall edges meeting in the middle of the blade
+			for side = -1, 1, 2 do
+				local tip = basePart(
+					"WedgePart",
+					plant,
+					"LeafTip",
+					Vector3.new(0.1, tipH, w / 2),
+					base
+						* CFrame.new(side * w / 4, h + tipH / 2, 0)
+						* CFrame.Angles(0, -side * math.pi / 2, 0),
+					color
+				)
+				noCollide(tip)
+			end
+		end
+	end
 	-- Empty furniture slots (future purchases), outlined on the floor
 	local slots = folder(unit, "FurnitureSlots")
 	for _, s in { { "TV", -84, -40, -76, -36 }, { "Sofa", -56, -40, -46, -32 } } do
