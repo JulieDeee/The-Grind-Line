@@ -4,8 +4,10 @@
 --     type may be several parts (the two flower beds), grouped by the lot.
 --   * A site is reserved for one player from the moment its customer calls until the job ends,
 --     so two players never get the same lawn. CallService skips customers whose site is taken.
---   * Phases: "Travel" (heading to the site) -> "Working" (arrived; the mini-game runs from Day 6)
+--   * Phases: "Travel" (heading to the site) -> "Working" (arrived: clear the spots, see Config/Jobs)
 --     -> finished or not finished. The server decides when the player has arrived.
+--   * The client only says which spots it cleared (JobAction); the server checks each one and
+--     decides when the job is done. Pay and XP come from Config/Jobs, never from the client.
 --   * Leaving the game ends the job with no penalty.
 
 local Players = game:GetService("Players")
@@ -15,14 +17,25 @@ local Workspace = game:GetService("Workspace")
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
+local Grid = require(ReplicatedStorage.Shared.Util.Grid)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
+local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
+-- Extra room on the "is the player near that spot" check, for lag between client and server.
+local REACH_SLACK = 6
+-- Most spots one JobAction message may clear (the client sends a few times a second).
+local MAX_PER_MESSAGE = 40
+
+local random = Random.new()
 
 type Site = {
 	id: string,
@@ -42,7 +55,12 @@ type Job = {
 	siteId: string,
 	phase: Phase,
 	acceptedAt: number,
+	-- Set when the player arrives (Working):
 	startedAt: number?,
+	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
+	cleared: { [number]: true },
+	clearedCount: number,
+	needed: number, -- spots to clear to finish
 }
 
 local JobService = {}
@@ -111,10 +129,42 @@ local function hasArrived(player: Player, site: Site): boolean
 	return false
 end
 
+-- Lays a grid over each site part and picks which cells get a spot (all of them for a lawn).
+local function layoutSpots(site: Site, work: Jobs.Work): { Vector3 }
+	local cells = {}
+	for _, part in site.parts do
+		local cols, rows = Grid.layout(part.Size.X, part.Size.Z, work.cellSize)
+		for row = 1, rows do
+			for col = 1, cols do
+				local x, z = Grid.cellOffset(col, row, cols, rows, part.Size.X, part.Size.Z)
+				table.insert(cells, part.CFrame:PointToWorldSpace(Vector3.new(x, part.Size.Y / 2, z)))
+			end
+		end
+	end
+	local spots = {}
+	for _, index in Grid.pick(#cells, work.coverage, random) do
+		table.insert(spots, cells[index])
+	end
+	return spots
+end
+
+-- The player got to the site: lay out the work and start the clock.
+local function startWork(job: Job, site: Site)
+	local def = Jobs[job.jobId]
+	job.phase = "Working"
+	job.startedAt = os.clock()
+	job.spots = layoutSpots(site, def.work)
+	job.needed = Grid.needed(#job.spots, def.completionThreshold)
+end
+
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
+		local cleared = {}
+		for index in job.cleared do
+			table.insert(cleared, index)
+		end
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
 			npcId = job.npcId,
@@ -122,6 +172,9 @@ local function send(player: Player, message: string?)
 			address = site.address,
 			target = site.target,
 			phase = job.phase,
+			spots = if job.phase == "Working" then job.spots else nil,
+			cleared = cleared,
+			needed = job.needed,
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
@@ -182,6 +235,10 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		siteId = siteId,
 		phase = "Travel",
 		acceptedAt = os.clock(),
+		spots = {},
+		cleared = {},
+		clearedCount = 0,
+		needed = 0,
 	}
 	send(player)
 end
@@ -190,22 +247,31 @@ function JobService.getJob(player: Player): Job?
 	return jobs[player]
 end
 
--- Job done: pay, XP and +1 star, then the next call comes. (Day 6: only after the mini-game.)
+-- Job done: pay, XP and +1 star, then the next call comes. The player's screen shows a reward
+-- card (JobReward), sent before the money so the card is up when the cash starts counting.
 function JobService.complete(player: Player)
 	local job = jobs[player]
-	if not job then
+	local data = PlayerDataService.get(player)
+	if not job or not data then
 		return
 	end
 	local def = Jobs[job.jobId]
-	local npc = NPCs[job.npcId]
+	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
+	local levelAfter = Levels.fromTotalXp(data.TotalXP + def.xp).level
+	local starsBefore = data.Stars
+	Net.event("JobReward"):FireClient(player, {
+		npcId = job.npcId,
+		jobId = job.jobId,
+		pay = def.pay,
+		xp = def.xp,
+		level = levelAfter,
+		leveledUp = levelAfter > levelBefore,
+		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
+	})
 	EconomyService.addCash(player, def.pay, `Job: {def.displayName}`)
 	ProgressionService.addXp(player, def.xp)
 	ReputationService.recordJobFinished(player)
-	finish(
-		player,
-		true,
-		if npc then `+1 ★  ·  {npc.displayName}'s {string.lower(def.displayName)} is done` else nil
-	)
+	finish(player, true)
 end
 
 -- Accepted but not finished (quit or out of time): −1 star.
@@ -220,6 +286,60 @@ end
 -- Runs callback(player, finished) whenever a job ends (CallService uses it to time the next call).
 function JobService.onEnded(callback: (player: Player, finished: boolean) -> ())
 	table.insert(endedCallbacks, callback)
+end
+
+-- Finishes the job once enough spots are cleared and enough time has passed.
+local function finishIfDone(player: Player, job: Job)
+	local def = Jobs[job.jobId]
+	if
+		job.phase == "Working"
+		and job.startedAt
+		and job.clearedCount >= job.needed
+		and os.clock() - job.startedAt >= def.minSeconds
+	then
+		JobService.complete(player)
+	end
+end
+
+-- The client says it cleared these spots (indices into job.spots). Each one is checked: it exists,
+-- isn't already cleared, the player is near it, and the player isn't clearing faster than the job
+-- allows. Refused spots are sent back so the client puts them back.
+local function clearSpots(player: Player, indices: unknown)
+	local job = jobs[player]
+	if not job or job.phase ~= "Working" or not job.startedAt or type(indices) ~= "table" then
+		return
+	end
+	local list = indices :: { unknown }
+	if #list == 0 or #list > MAX_PER_MESSAGE then
+		return
+	end
+	local def = Jobs[job.jobId]
+	local work = def.work
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local elapsed = os.clock() - job.startedAt
+	local reach = work.reach + work.ahead + REACH_SLACK
+	local refused = {}
+	for _, value in list do
+		if type(value) ~= "number" or value ~= math.floor(value) or not job.spots[value] then
+			continue
+		end
+		local index = value :: number
+		if job.cleared[index] then
+			continue
+		end
+		local spot = job.spots[index]
+		local near = root ~= nil
+			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
+		if near and Grid.fastEnough(job.clearedCount + 1, elapsed, work.maxPerSecond) then
+			job.cleared[index] = true
+			job.clearedCount += 1
+		else
+			table.insert(refused, index)
+		end
+	end
+	Net.event("JobProgress"):FireClient(player, job.clearedCount, job.needed, refused)
+	finishIfDone(player, job)
 end
 
 function JobService.Init()
@@ -241,16 +361,25 @@ function JobService.Start()
 		end
 	end)
 
-	-- Watch players heading to a job; the job starts when they reach the site.
+	local limiter = RateLimiter.new(20, 10)
+	Net.event("JobAction").OnServerEvent:Connect(function(player: Player, indices: unknown)
+		if limiter:allow(player) then
+			clearSpots(player, indices)
+		end
+	end)
+
+	-- Watch players heading to a job (the work starts when they reach the site), and finish jobs
+	-- that were waiting on the minimum time.
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
 			for player, job in jobs do
 				local site = sites[job.siteId]
 				if job.phase == "Travel" and site and hasArrived(player, site) then
-					job.phase = "Working"
-					job.startedAt = os.clock()
+					startWork(job, site)
 					send(player)
+				elseif job.phase == "Working" then
+					finishIfDone(player, job)
 				end
 			end
 		end

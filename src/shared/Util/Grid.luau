@@ -1,0 +1,56 @@
+--!strict
+-- Laying out job spots on a site part, and the server's checks on clearing them.
+-- Pure Luau (no Roblox APIs) so it can be tested with Lune.
+
+local Grid = {}
+
+-- How many columns and rows of cellSize fit on a part of sizeX by sizeZ (at least 1 each).
+function Grid.layout(sizeX: number, sizeZ: number, cellSize: number): (number, number)
+	return math.max(1, math.floor(sizeX / cellSize + 0.5)), math.max(1, math.floor(sizeZ / cellSize + 0.5))
+end
+
+-- The middle of cell (col, row), counted from 1, as an offset from the middle of the part.
+function Grid.cellOffset(
+	col: number,
+	row: number,
+	cols: number,
+	rows: number,
+	sizeX: number,
+	sizeZ: number
+): (number, number)
+	return (col - 0.5) / cols * sizeX - sizeX / 2, (row - 0.5) / rows * sizeZ - sizeZ / 2
+end
+
+-- Picks round(count * fraction) different numbers from 1..count (at least 1), in order.
+function Grid.pick(count: number, fraction: number, random: Random): { number }
+	local all = table.create(count)
+	for i = 1, count do
+		all[i] = i
+	end
+	if fraction >= 1 then
+		return all
+	end
+	local want = math.clamp(math.floor(count * fraction + 0.5), 1, count)
+	for i = 1, want do
+		local j = random:NextInteger(i, count)
+		all[i], all[j] = all[j], all[i]
+	end
+	local chosen = table.move(all, 1, want, 1, table.create(want))
+	table.sort(chosen)
+	return chosen
+end
+
+-- How many spots must be cleared to finish.
+function Grid.needed(total: number, threshold: number): number
+	return math.clamp(math.ceil(total * threshold - 1e-9), 1, total)
+end
+
+-- Grace for the speed check: a burst of this many spots is always allowed.
+Grid.BURST = 12
+
+-- True if clearing `count` spots in `elapsed` seconds is humanly possible.
+function Grid.fastEnough(count: number, elapsed: number, maxPerSecond: number): boolean
+	return count <= math.max(0, elapsed) * maxPerSecond + Grid.BURST
+end
+
+return Grid

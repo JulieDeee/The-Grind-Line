@@ -9,6 +9,7 @@ local Jobs = require("../src/shared/Config/Jobs")
 local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
+local Grid = require("../src/shared/Util/Grid")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 
@@ -288,6 +289,72 @@ test("distance labels", function()
 	eq(Format.distance(1), "Here", "one stud")
 	eq(Format.distance(150), "42 m", "150 studs")
 	eq(Format.distance(-10), "Here", "negative")
+end)
+
+-- Job work -------------------------------------------------------------------
+-- A stand-in for Roblox's Random (Lune has none): counts up so picks are repeatable.
+local function fakeRandom()
+	local n = 0
+	return {
+		NextInteger = function(_self, lo: number, hi: number): number
+			n += 1
+			return lo + n % (hi - lo + 1)
+		end,
+	}
+end
+
+test("a lawn becomes a grid of about 2-stud cells", function()
+	local cols, rows = Grid.layout(44, 33, 2)
+	eq(cols, 22, "cols")
+	eq(rows, 17, "rows (16.5 rounds up)")
+	local x, z = Grid.cellOffset(1, 1, cols, rows, 44, 33)
+	eq(x, -21, "first cell x")
+	eq(math.abs(z + 33 / 2 - 33 / 34) < 1e-9, true, "first cell z")
+	local lastX = Grid.cellOffset(cols, rows, cols, rows, 44, 33)
+	eq(lastX, 21, "last cell x")
+	local oneCols, oneRows = Grid.layout(0.5, 0.5, 2)
+	eq(oneCols + oneRows, 2, "a tiny part still gets one cell")
+end)
+
+test("every job site has work, and lawns are fully covered", function()
+	for id, job in Jobs do
+		local w = job.work
+		eq(type(w.label), "string", `{id} label`)
+		eq(w.coverage > 0 and w.coverage <= 1, true, `{id} coverage`)
+		eq(w.maxPerSecond > 0, true, `{id} speed limit`)
+	end
+	eq(Jobs.LawnMowing.work.coverage, 1, "the whole lawn gets mowed")
+end)
+
+test("picking spots", function()
+	local all = Grid.pick(10, 1, fakeRandom())
+	eq(#all, 10, "coverage 1 takes all")
+	local some = Grid.pick(10, 0.3, fakeRandom())
+	eq(#some, 3, "30% of 10")
+	local seen = {}
+	for i, v in some do
+		eq(seen[v], nil, "no repeats")
+		seen[v] = true
+		eq(v >= 1 and v <= 10, true, "in range")
+		if i > 1 then
+			eq(v > some[i - 1], true, "in order")
+		end
+	end
+	eq(#Grid.pick(3, 0.01, fakeRandom()), 1, "always at least one")
+end)
+
+test("spots needed to finish", function()
+	eq(Grid.needed(374, 0.85), 318, "lawn")
+	eq(Grid.needed(20, 0.85), 17, "garden")
+	eq(Grid.needed(20, 1), 20, "all")
+	eq(Grid.needed(1, 0.1), 1, "at least one")
+end)
+
+test("server speed check", function()
+	eq(Grid.fastEnough(Grid.BURST, 0, 25), true, "a first burst is fine")
+	eq(Grid.fastEnough(Grid.BURST + 1, 0, 25), false, "but no more at once")
+	eq(Grid.fastEnough(260, 10, 25), true, "25 a second for 10 s")
+	eq(Grid.fastEnough(300, 10, 25), false, "too fast")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

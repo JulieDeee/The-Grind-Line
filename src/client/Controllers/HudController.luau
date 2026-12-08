@@ -1,5 +1,6 @@
 -- HUD: cash pill, level badge with XP bar and reputation stars (top-left); the active job
--- tracker and short messages like "job finished" (top-center).
+-- tracker with work progress, short messages, the job-finished card with coins flying to the cash,
+-- and the level-up banner.
 -- Reads the attributes PlayerDataService sets on the local Player; the client never changes them.
 
 local Players = game:GetService("Players")
@@ -310,7 +311,123 @@ local function buildHud()
 	corner(toast, Theme.CornerPill)
 	padding(toast, 18, 0)
 
+	-- Job finished card (middle of the screen): who it was for, the pay, XP and stars.
+	local reward = Instance.new("Frame")
+	reward.Name = "JobReward"
+	reward.AnchorPoint = Vector2.new(0.5, 0.5)
+	reward.Position = UDim2.fromScale(0.5, 0.36)
+	reward.Size = UDim2.fromOffset(300, 0)
+	reward.AutomaticSize = Enum.AutomaticSize.Y
+	reward.BackgroundColor3 = C.Navy
+	reward.BackgroundTransparency = 0.04
+	reward.Visible = false
+	corner(reward, UDim.new(0, 18))
+	padding(reward, 18, 16)
+	local rewardStroke = Instance.new("UIStroke")
+	rewardStroke.Color = C.Gold
+	rewardStroke.Thickness = 2
+	rewardStroke.Transparency = 0.3
+	rewardStroke.Parent = reward
+	local rewardLayout = Instance.new("UIListLayout")
+	rewardLayout.Padding = UDim.new(0, 4)
+	rewardLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	rewardLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rewardLayout.Parent = reward
+	local rewardPop = Instance.new("UIScale")
+	rewardPop.Name = "Pop"
+	rewardPop.Parent = reward
+	reward.Parent = gui
+	local function centered(order: number, height: number, props: { [string]: any }): TextLabel
+		local l = label(props)
+		l.LayoutOrder = order
+		l.Size = UDim2.new(1, 0, 0, height)
+		l.TextXAlignment = Enum.TextXAlignment.Center
+		l.Parent = reward
+		return l
+	end
+	centered(
+		1,
+		16,
+		{ Text = "JOB COMPLETE", TextColor3 = C.Emerald, TextSize = 13, Font = Theme.Fonts.Heavy }
+	)
+	local rewardTitle = centered(2, 22, { Text = "", TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd })
+	local rewardPay =
+		centered(3, 52, { Text = "", TextColor3 = C.Gold, TextSize = 46, Font = Theme.Fonts.Heavy })
+	local rewardExtras = Instance.new("Frame")
+	rewardExtras.LayoutOrder = 4
+	rewardExtras.BackgroundTransparency = 1
+	rewardExtras.Size = UDim2.new(1, 0, 0, 30)
+	rewardExtras.Parent = reward
+	local extrasLayout = Instance.new("UIListLayout")
+	extrasLayout.FillDirection = Enum.FillDirection.Horizontal
+	extrasLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	extrasLayout.Padding = UDim.new(0, 8)
+	extrasLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	extrasLayout.Parent = rewardExtras
+	local function chip(order: number, color: Color3): TextLabel
+		local l = label({
+			LayoutOrder = order,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 30),
+			BackgroundColor3 = color,
+			BackgroundTransparency = 0,
+			TextColor3 = C.Navy,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 16,
+			Text = "",
+			Parent = rewardExtras,
+		})
+		corner(l, Theme.CornerPill)
+		padding(l, 12, 0)
+		return l
+	end
+	local rewardXp = chip(1, C.Emerald)
+	local rewardStars = chip(2, C.Gold)
+
+	-- Level up banner (shown after the job card when the job's XP levels the player up)
+	local levelUp = Instance.new("Frame")
+	levelUp.Name = "LevelUp"
+	levelUp.AnchorPoint = Vector2.new(0.5, 0.5)
+	levelUp.Position = UDim2.fromScale(0.5, 0.36)
+	levelUp.Size = UDim2.fromOffset(260, 120)
+	levelUp.BackgroundColor3 = C.Gold
+	levelUp.Visible = false
+	corner(levelUp, UDim.new(0, 18))
+	local levelUpPop = Instance.new("UIScale")
+	levelUpPop.Name = "Pop"
+	levelUpPop.Parent = levelUp
+	levelUp.Parent = gui
+	label({
+		Position = UDim2.fromOffset(0, 14),
+		Size = UDim2.new(1, 0, 0, 22),
+		Text = "LEVEL UP!",
+		TextColor3 = C.Navy,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 20,
+		Parent = levelUp,
+	})
+	local levelUpText = label({
+		Position = UDim2.fromOffset(0, 40),
+		Size = UDim2.new(1, 0, 0, 64),
+		Text = "",
+		TextColor3 = C.Navy,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 54,
+		Parent = levelUp,
+	})
+
 	gui.Parent = player:WaitForChild("PlayerGui")
+
+	-- Coins fly from the job card to the cash pill. Their own ScreenGui (no UIScale), so screen
+	-- positions can be used as they are.
+	local coins = Instance.new("ScreenGui")
+	coins.Name = "Coins"
+	coins.ResetOnSpawn = false
+	coins.DisplayOrder = 5
+	coins.Parent = player:WaitForChild("PlayerGui")
 
 	rescale()
 	local camera = Workspace.CurrentCamera
@@ -335,7 +452,80 @@ local function buildHud()
 		progressBack = progressBack,
 		progressFill = progressFill,
 		toast = toast,
+		reward = reward,
+		rewardTitle = rewardTitle,
+		rewardPay = rewardPay,
+		rewardXp = rewardXp,
+		rewardStars = rewardStars,
+		levelUp = levelUp,
+		levelUpText = levelUpText,
+		coins = coins,
 	}
+end
+
+-- Pops a frame in from nothing, holds it, then shrinks it away.
+local function showFor(frame: GuiObject, seconds: number)
+	local scale = frame:FindFirstChild("Pop") :: UIScale
+	scale.Scale = 0.2
+	frame.Visible = true
+	TweenService
+		:Create(scale, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Play()
+	task.delay(seconds, function()
+		local out =
+			TweenService:Create(scale, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Scale = 0,
+			})
+		out:Play()
+		out.Completed:Wait()
+		frame.Visible = false
+	end)
+end
+
+local COIN_COUNT = 8
+
+-- Coins burst out of `from` and fly to `to`; onArrive runs as each lands.
+local function flyCoins(layer: ScreenGui, from: GuiObject, to: GuiObject, onArrive: () -> ())
+	local start = from.AbsolutePosition + from.AbsoluteSize / 2
+	local finish = to.AbsolutePosition + Vector2.new(22, to.AbsoluteSize.Y / 2)
+	for i = 1, COIN_COUNT do
+		local coin = Instance.new("TextLabel")
+		coin.AnchorPoint = Vector2.new(0.5, 0.5)
+		coin.Size = UDim2.fromOffset(26, 26)
+		coin.Position = UDim2.fromOffset(start.X, start.Y)
+		coin.BackgroundColor3 = C.Gold
+		coin.Text = "$"
+		coin.TextColor3 = C.Navy
+		coin.Font = Theme.Fonts.Heavy
+		coin.TextSize = 16
+		corner(coin, Theme.CornerPill)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = C.GoldDark
+		stroke.Thickness = 2
+		stroke.Parent = coin
+		coin.Parent = layer
+		local angle = (i / COIN_COUNT) * math.pi * 2
+		local burst = start + Vector2.new(math.cos(angle), math.sin(angle)) * 60
+		local out =
+			TweenService:Create(coin, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(burst.X, burst.Y),
+			})
+		out:Play()
+		task.delay(0.3 + i * 0.06, function()
+			local fly = TweenService:Create(
+				coin,
+				TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{
+					Position = UDim2.fromOffset(finish.X, finish.Y),
+					Size = UDim2.fromOffset(16, 16),
+				}
+			)
+			fly:Play()
+			fly.Completed:Wait()
+			coin:Destroy()
+			onArrive()
+		end)
+	end
 end
 
 function HudController.Start()
@@ -346,8 +536,22 @@ function HudController.Start()
 	shownCash.Changed:Connect(function(v)
 		hud.cashText.Text = Format.cash(v)
 	end)
+	-- After a job, the cash waits for the reward coins to land before it counts up.
+	local cashHoldUntil = 0
+	local cashWaiting = false
 	local function refreshCash(animate: boolean)
 		local target = player:GetAttribute("Cash") or 0
+		local wait = cashHoldUntil - os.clock()
+		if animate and wait > 0 then
+			if not cashWaiting then
+				cashWaiting = true
+				task.delay(wait, function()
+					cashWaiting = false
+					refreshCash(true)
+				end)
+			end
+			return
+		end
 		if animate and target ~= shownCash.Value then
 			popAnim(hud.cash, if target > shownCash.Value then C.EmeraldDark else C.Danger)
 			TweenService:Create(shownCash, TweenInfo.new(0.8, Enum.EasingStyle.Quad), { Value = target })
@@ -434,6 +638,63 @@ function HudController.Start()
 	toastPop.Name = "Pop"
 	toastPop.Parent = hud.toast
 
+	-- Work progress: the bar fills as spots are cleared (counted by the server).
+	local function setProgress(cleared: number, needed: number)
+		local current = job
+		local def = current and Jobs[current.jobId]
+		local fraction = if needed > 0 then math.clamp(cleared / needed, 0, 1) else 0
+		TweenService:Create(hud.progressFill, TweenInfo.new(0.15), { Size = UDim2.fromScale(fraction, 1) })
+			:Play()
+		hud.trackerStatus.Text = if fraction >= 1
+			then "Finishing up…"
+			else `{if def then def.work.label else "Get to work"}  ·  {math.floor(fraction * 100)}%`
+	end
+	Net.event("JobProgress").OnClientEvent:Connect(function(cleared: unknown, needed: unknown)
+		if job and job.phase == "Working" and type(cleared) == "number" and type(needed) == "number" then
+			setProgress(cleared, needed)
+		end
+	end)
+
+	-- Job finished: the reward card, coins flying to the cash, and a level-up banner.
+	Net.event("JobReward").OnClientEvent:Connect(function(info: unknown)
+		if type(info) ~= "table" then
+			return
+		end
+		local r = info :: { [string]: any }
+		local def, npc = Jobs[r.jobId], NPCs[r.npcId]
+		if not def then
+			return
+		end
+		hud.tracker.Visible = false
+		hud.rewardTitle.Text = if npc
+			then `{npc.displayName}'s {string.lower(def.displayName)} is done`
+			else `{def.displayName} is done`
+		hud.rewardPay.Text = `+{Format.cash(r.pay)}`
+		hud.rewardXp.Text = `+{r.xp} XP`
+		local stars = tonumber(r.stars) or 0
+		hud.rewardStars.Visible = stars > 0
+		hud.rewardStars.Text = `+{stars} ★`
+		cashHoldUntil = os.clock() + 0.9
+		showFor(hud.reward, 2.6)
+		task.delay(0.35, function()
+			local landed = 0
+			flyCoins(hud.coins, hud.rewardPay, hud.cash, function()
+				landed += 1
+				if landed == 1 then
+					refreshCash(true)
+				end
+				popAnim(hud.cash, nil)
+			end)
+		end)
+		if r.leveledUp then
+			task.delay(3.1, function()
+				hud.levelUpText.Text = `Level {r.level}`
+				showFor(hud.levelUp, 2)
+				popAnim(hud.levelCard :: Frame, C.GoldDark)
+			end)
+		end
+	end)
+
 	Net.event("JobUpdate").OnClientEvent:Connect(function(info: unknown, message: unknown)
 		local previous = job
 		job = if type(info) == "table" and typeof((info :: any).target) == "Vector3" then info :: any else nil
@@ -445,10 +706,12 @@ function HudController.Start()
 				`{if def then def.displayName else "Job"} · {if npc then npc.displayName else ""}`
 			local working = current.phase == "Working"
 			hud.progressBack.Visible = working
-			hud.progressFill.Size = UDim2.fromScale(0, 1)
-			hud.trackerStatus.Text = if working
-				then `You're at {current.address}. Time to get to work!`
-				else `📍 Head to {current.address}`
+			if working then
+				local cleared = if type(current.cleared) == "table" then #current.cleared else 0
+				setProgress(cleared, tonumber(current.needed) or 0)
+			else
+				hud.trackerStatus.Text = `📍 Head to {current.address}`
+			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
 			if not previous or previous.phase ~= current.phase then
