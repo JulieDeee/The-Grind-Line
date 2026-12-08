@@ -200,7 +200,7 @@ local function growTree(sp: Species)
 		local along
 		if sp.needles then
 			-- Needles splay out from the twig, slightly forward
-			along = norm(add(add(randomUnit(r), mul(branchDir, 0.8)), vec(0, -0.15, 0)))
+			along = norm(add(add(mul(randomUnit(r), 0.55), mul(branchDir, 1)), vec(0, -0.3, 0)))
 		else
 			-- Leaves hang outward and a little down from the twig
 			along = norm(add(add(randomUnit(r), mul(branchDir, 0.4)), vec(0, -0.35, 0)))
@@ -609,8 +609,8 @@ local SPECIES: { Species } = {
 		end,
 		leafFromDepth = 2,
 		leafDensity = 40,
-		leafSize = { 1.5, 0.28 },
-		leafSpread = 0.75,
+		leafSize = { 1.05, 0.3 },
+		leafSpread = 0.6,
 		needles = true,
 		maxLeaves = 16000,
 		topTuft = 0.22,

@@ -8,6 +8,7 @@
       <Properties>
         <string name="Name">Lawn</string>
         <bool name="Anchored">true</bool>
+        <BinaryString name="AttributesSerialize">AQAAAAwAAABUZXJyYWluR3Jhc3MCBwAAAFJlcGxhY2U=</BinaryString>
         <token name="BottomSurface">0</token>
         <CoordinateFrame name="CFrame">
           <X>-150</X>

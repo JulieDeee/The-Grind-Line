@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local SERVICE_ORDER = {
+	"GrassService",
 	"PlayerDataService",
 	"EconomyService",
 	"ProgressionService",

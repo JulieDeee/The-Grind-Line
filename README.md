@@ -65,6 +65,12 @@ To check a facade or wall up close, render a flat front view (writes `build/elev
 lune run tools/preview-elevation Houses OakLn16 fromNorth
 ```
 
+### Grass
+
+Lawns and fields get real grass blades. Roblox only grows blades on Terrain, which Rojo can't sync, so the map's `Grass` folder marks where blades go and `GrassService` turns those spots into terrain grass when the game starts. In edit mode you see the plain part ground; press **Play** to see the blades. `lune run tools/build-map` also writes `build/grass-mask.svg` (green = blades, gray = none).
+
+Blades need **Workspace → Terrain → Decoration** ticked. `rojo build` sets it; in a place made before this, tick it once in the Properties window and save.
+
 ### Tree meshes
 
 The trees are real 3D meshes grown from code (trunk, branches, thousands of leaves). They have to be uploaded to Roblox once through Studio; until then the map uses simpler part-built trees.

@@ -28,6 +28,12 @@
     "Workspace": {
       "Map": {
         "$path": "map"
+      },
+      "Terrain": {
+        "$properties": {
+          "Decoration": true,
+          "GrassLength": 0.7
+        }
       }
     },
     "Lighting": {

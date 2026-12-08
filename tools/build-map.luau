@@ -25,6 +25,8 @@ local Font = roblox.Font
 local OUT_DIR = process.env.MAP_DIR or "map" -- MAP_DIR: write somewhere else for testing
 local WALK_SPEED = 16 -- Roblox default studs per second
 local MAX_WALK_SECONDS = 25
+local GRASS_AREA = 216 -- half-size of the terrain-grass area; a multiple of 4 (terrain voxel size)
+local GRASS_CELL = 4 -- one terrain voxel
 
 ----------------------------------------------------------------------------------------------------
 -- Palette: muted, real-world colors. Realism comes mostly from Lighting (Future + Atmosphere,
@@ -591,7 +593,15 @@ end
 
 section("Ground", function()
 	local root = folder(nil, "Ground")
-	box(root, "Grass", { -700, -2, -640 }, { 700, 0, 320 }, COLORS.Grass, Enum.Material.Grass)
+	-- The neighborhood ("Area") is replaced by terrain grass when the game runs (see the Grass section
+	-- and GrassService); the land around it stays as parts.
+	local A = GRASS_AREA
+	local area = box(root, "Area", { -A, -2, -A }, { A, 0, A }, COLORS.Grass, Enum.Material.Grass)
+	area:SetAttribute("TerrainGrass", "Replace")
+	box(root, "North", { -700, -2, -640 }, { 700, 0, -A }, COLORS.Grass, Enum.Material.Grass)
+	box(root, "South", { -700, -2, A }, { 700, 0, 320 }, COLORS.Grass, Enum.Material.Grass)
+	box(root, "West", { -700, -2, -A }, { -A, 0, A }, COLORS.Grass, Enum.Material.Grass)
+	box(root, "East", { A, -2, -A }, { 700, 0, A }, COLORS.Grass, Enum.Material.Grass)
 	-- Invisible walls keep players inside the Phase 1 neighborhood.
 	local walls = folder(root, "Boundary")
 	local H = 80
@@ -1008,6 +1018,7 @@ local function buildLot(
 	)
 	lawn:SetAttribute("JobType", "LawnMowing")
 	lawn:SetAttribute("Address", address)
+	lawn:SetAttribute("TerrainGrass", "Replace")
 
 	-- Flower beds either side of the front walk (gardening job site, two parts)
 	for i, span in { { 4, 14 }, { 31, 44 } } do
@@ -1482,7 +1493,10 @@ end)
 section("Park", function()
 	local root = model(nil, "MaplewoodPark", { PlaceId = "Park" })
 	local x0, x1, z0, z1 = -190, -110, -190, -30
-	box(root, "Lawn", { x0, 0, z0 }, { x1, 0.25, z1 }, COLORS.ParkGrass, Enum.Material.Grass)
+	box(root, "Lawn", { x0, 0, z0 }, { x1, 0.25, z1 }, COLORS.ParkGrass, Enum.Material.Grass):SetAttribute(
+		"TerrainGrass",
+		"Replace"
+	)
 	-- Loop path
 	local p = 0.3
 	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x1 - 10, p, z0 + 16 }, COLORS.Gravel, Enum.Material.Pebble)
@@ -1829,6 +1843,168 @@ section("Skyline", function()
 			x += w + r(row.gap[1], row.gap[2])
 		end
 	end
+	return root
+end)
+
+section("Grass", function()
+	-- Where real terrain grass (with blades) grows. Roblox only grows grass blades on Terrain, and Rojo
+	-- can't sync terrain, so this section only marks the spots; GrassService fills them with terrain
+	-- when the game starts. The neighborhood is split into 4-stud cells (one terrain voxel, so terrain
+	-- edges stay crisp). A cell gets bladed Grass if nothing hard sits on the ground there (roads,
+	-- sidewalks, driveways, paths, flower beds, buildings, water), with a margin so blades don't poke
+	-- through edges. The rest of the area gets bladeless LeafyGrass terrain.
+	local root = folder(nil, "Grass")
+	local A, C = GRASS_AREA, GRASS_CELL
+	root:SetAttribute("AreaHalfSize", A)
+	local n = (2 * A) // C
+	local MARGIN = 0.5
+	local blocked: { [number]: boolean } = {}
+
+	local function inTree(p: any): boolean
+		local node = p.Parent
+		while node do
+			if node.Name == "Tree" then
+				return true
+			end
+			node = node.Parent
+		end
+		return false
+	end
+
+	local blockers = {}
+	for _, name in { "Roads", "Apartment", "Houses", "Shops", "Park" } do
+		for _, p in sections[name]():GetDescendants() do
+			if
+				p:IsA("BasePart")
+				and p.Transparency < 0.95
+				and p:GetAttribute("TerrainGrass") == nil
+				and not inTree(p)
+			then
+				local cf, s = p.CFrame, p.Size
+				local x0, x1, y0, y1, z0, z1 =
+					math.huge, -math.huge, math.huge, -math.huge, math.huge, -math.huge
+				for _, sx in { -0.5, 0.5 } do
+					for _, sy in { -0.5, 0.5 } do
+						for _, sz in { -0.5, 0.5 } do
+							local w = cf:PointToWorldSpace(Vector3.new(sx * s.X, sy * s.Y, sz * s.Z))
+							x0, x1 = math.min(x0, w.X), math.max(x1, w.X)
+							y0, y1 = math.min(y0, w.Y), math.max(y1, w.Y)
+							z0, z1 = math.min(z0, w.Z), math.max(z1, w.Z)
+						end
+					end
+				end
+				-- Only things on the ground; thin posts (signs, mailboxes, lamp poles) can stand in grass.
+				local thin = (x1 - x0) < 1.2 and (z1 - z0) < 1.2
+				if y0 < 1 and y1 > -0.5 and not thin then
+					table.insert(blockers, { x0, x1, z0, z1 })
+					local i0 = math.max(0, math.floor((x0 - MARGIN + A) / C))
+					local i1 = math.min(n - 1, math.ceil((x1 + MARGIN + A) / C) - 1)
+					local j0 = math.max(0, math.floor((z0 - MARGIN + A) / C))
+					local j1 = math.min(n - 1, math.ceil((z1 + MARGIN + A) / C) - 1)
+					for i = i0, i1 do
+						for j = j0, j1 do
+							blocked[i * n + j] = true
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- Merge free cells into as few rectangles as possible (greedy: run along X, then grow along Z).
+	local used: { [number]: boolean } = {}
+	local function free(i: number, j: number): boolean
+		local k = i * n + j
+		return not blocked[k] and not used[k]
+	end
+	local zones, grassCells = {}, 0
+	for j = 0, n - 1 do
+		for i = 0, n - 1 do
+			if free(i, j) then
+				local i2 = i
+				while i2 + 1 < n and free(i2 + 1, j) do
+					i2 += 1
+				end
+				local j2 = j
+				local function rowFree(jj: number): boolean
+					for ii = i, i2 do
+						if not free(ii, jj) then
+							return false
+						end
+					end
+					return true
+				end
+				while j2 + 1 < n and rowFree(j2 + 1) do
+					j2 += 1
+				end
+				for ii = i, i2 do
+					for jj = j, j2 do
+						used[ii * n + jj] = true
+					end
+				end
+				grassCells += (i2 - i + 1) * (j2 - j + 1)
+				local zone = box(
+					root,
+					"Zone",
+					{ -A + i * C, -1, -A + j * C },
+					{ -A + (i2 + 1) * C, 0, -A + (j2 + 1) * C },
+					COLORS.Grass,
+					Enum.Material.Grass
+				)
+				zone.Transparency = 1
+				zone.CastShadow = false
+				noCollide(zone)
+				table.insert(zones, { -A + i * C, -A + j * C, (i2 - i + 1) * C, (j2 - j + 1) * C })
+			end
+		end
+	end
+	print(
+		string.format(
+			"grass: %d zones, %.0f%% of the neighborhood has grass blades",
+			#zones,
+			grassCells / (n * n) * 100
+		)
+	)
+
+	-- Debug view: build/grass-mask.svg (green = blades, gray = no blades, outlines = what blocked it)
+	local S = 2
+	local svg = {
+		string.format(
+			'<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">',
+			2 * A * S,
+			2 * A * S
+		),
+		string.format('<rect width="%d" height="%d" fill="rgb(150,150,150)"/>', 2 * A * S, 2 * A * S),
+	}
+	for _, z in zones do
+		table.insert(
+			svg,
+			string.format(
+				'<rect x="%d" y="%d" width="%d" height="%d" fill="rgb(96,150,70)" stroke="rgb(70,120,50)" stroke-width="0.5"/>',
+				(z[1] + A) * S,
+				(z[2] + A) * S,
+				z[3] * S,
+				z[4] * S
+			)
+		)
+	end
+	for _, b in blockers do
+		table.insert(
+			svg,
+			string.format(
+				'<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="rgb(60,60,60)" stroke-width="0.6"/>',
+				(b[1] + A) * S,
+				(b[3] + A) * S,
+				(b[2] - b[1]) * S,
+				(b[4] - b[3]) * S
+			)
+		)
+	end
+	table.insert(svg, "</svg>")
+	if not fs.isDir("build") then
+		fs.writeDir("build")
+	end
+	fs.writeFile("build/grass-mask.svg", table.concat(svg, "\n"))
 	return root
 end)
 ----------------------------------------------------------------------------------------------------
