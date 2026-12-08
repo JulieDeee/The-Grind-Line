@@ -20,6 +20,7 @@ export type CallInfo = {
 	id: string,
 	npcId: string,
 	jobId: string,
+	siteId: string?, -- the job site reserved for this call (see JobService)
 	status: Status,
 	time: number, -- os.time() when the call came in
 	ringEndsAt: number?, -- server time (Workspace:GetServerTimeNow) when an unanswered call is missed

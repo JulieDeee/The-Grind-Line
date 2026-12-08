@@ -790,7 +790,10 @@ local function respond(action: "Accept" | "Decline")
 	local autoOpened = ring.autoOpened
 	hideCall()
 	if action == "Accept" then
-		openApp("GrindLine") -- the current job shows at the top
+		-- Put the phone away so the trail and pin to the job are in view. Opening it again shows
+		-- the Grind Line app with the current job at the top.
+		openApp("GrindLine")
+		setOpen(false)
 	elseif autoOpened and state.appId == nil then
 		setOpen(false)
 	end

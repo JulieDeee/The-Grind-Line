@@ -1,0 +1,302 @@
+-- Guides the player to their accepted job (mockups/index.html section 9):
+--   * a dotted gold trail on the ground along the walking route (PathfindingService), redrawn as
+--     the player moves, with a straight beam as a fallback when no route is found;
+--   * a gold pin over the job site with the customer's name and the distance, and a ring on the
+--     ground where the job is.
+-- Everything here is local to this player. The server decides when they have arrived.
+
+local PathfindingService = game:GetService("PathfindingService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Theme = require(ReplicatedStorage.Shared.Theme)
+
+local player = Players.LocalPlayer
+local C = Theme.Colors
+
+local NavigationController = {}
+
+local DOT_SPACING = 3 -- studs between trail dots
+local MAX_DOTS = 70 -- trail shown at most this far ahead (~210 studs)
+local REPATH_SECONDS = 0.6 -- how often to check whether the route needs redrawing
+local REPATH_MOVED = 5 -- with no route: try again once the player has moved this far
+local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
+local PIN_HEIGHT = 9
+
+type JobInfo = { npcId: string, jobId: string, address: string, target: Vector3, phase: string }
+
+local job: JobInfo? = nil
+local guide: { [string]: any }? = nil -- the trail, pin and ring while heading to a job
+local route: { Vector3 } = {}
+local routeFrom: Vector3? = nil
+local routeStart = 1 -- first route point still ahead of the player
+local offRoute = 0 -- how far the player is from the nearest trail point
+
+local function rootPart(): BasePart?
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function localPart(parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3): BasePart
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = Enum.Material.Neon
+	p.Parent = parent
+	return p
+end
+
+local function flat(pos: Vector3): CFrame
+	return CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90))
+end
+
+local function clearGuide()
+	if guide then
+		guide.folder:Destroy()
+		guide = nil
+	end
+	route = {}
+	routeFrom = nil
+end
+
+local function buildGuide(info: JobInfo)
+	clearGuide()
+	local folder = Instance.new("Folder")
+	folder.Name = "JobGuide"
+	local target = info.target
+
+	-- Ring on the ground where the job is
+	local ring =
+		localPart(folder, "Ring", Vector3.new(0.2, 10, 10), flat(target + Vector3.new(0, 0.15, 0)), C.Gold)
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Transparency = 0.55
+
+	-- Pin above it: a gold circle with a point, and a label with the customer and distance
+	local anchor = localPart(
+		folder,
+		"PinAnchor",
+		Vector3.one,
+		CFrame.new(target + Vector3.new(0, PIN_HEIGHT, 0)),
+		C.Gold
+	)
+	anchor.Transparency = 1
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "Pin"
+	billboard.Size = UDim2.fromOffset(220, 90)
+	billboard.AlwaysOnTop = true
+	billboard.LightInfluence = 0
+	billboard.MaxDistance = 5000
+	billboard.Adornee = anchor
+	billboard.Parent = anchor
+
+	local point = Instance.new("Frame")
+	point.AnchorPoint = Vector2.new(0.5, 0.5)
+	point.Position = UDim2.fromOffset(110, 34)
+	point.Size = UDim2.fromOffset(18, 18)
+	point.Rotation = 45
+	point.BackgroundColor3 = C.Gold
+	point.BorderSizePixel = 0
+	point.Parent = billboard
+	local head = Instance.new("Frame")
+	head.AnchorPoint = Vector2.new(0.5, 0)
+	head.Position = UDim2.fromOffset(110, 0)
+	head.Size = UDim2.fromOffset(36, 36)
+	head.BackgroundColor3 = C.Gold
+	head.Parent = billboard
+	local headCorner = Instance.new("UICorner")
+	headCorner.CornerRadius = UDim.new(0.5, 0)
+	headCorner.Parent = head
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = C.White
+	stroke.Thickness = 3
+	stroke.Parent = head
+	local dot = Instance.new("Frame")
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.fromScale(0.5, 0.5)
+	dot.Size = UDim2.fromOffset(12, 12)
+	dot.BackgroundColor3 = C.White
+	dot.Parent = head
+	local dotCorner = headCorner:Clone()
+	dotCorner.Parent = dot
+
+	local tag = Instance.new("TextLabel")
+	tag.Name = "Label"
+	tag.AnchorPoint = Vector2.new(0.5, 0)
+	tag.Position = UDim2.fromOffset(110, 50)
+	tag.Size = UDim2.fromOffset(0, 26)
+	tag.AutomaticSize = Enum.AutomaticSize.X
+	tag.BackgroundColor3 = C.Navy
+	tag.BackgroundTransparency = 0.15
+	tag.TextColor3 = C.White
+	tag.Font = Theme.Fonts.Bold
+	tag.TextSize = 15
+	tag.Text = ""
+	tag.Parent = billboard
+	local tagCorner = Instance.new("UICorner")
+	tagCorner.CornerRadius = UDim.new(0.5, 0)
+	tagCorner.Parent = tag
+	local tagPad = Instance.new("UIPadding")
+	tagPad.PaddingLeft = UDim.new(0, 10)
+	tagPad.PaddingRight = UDim.new(0, 10)
+	tagPad.Parent = tag
+
+	-- Trail dots (reused every frame; hidden until placed)
+	local dots = {}
+	for i = 1, MAX_DOTS do
+		local d = localPart(folder, "TrailDot", Vector3.new(0.12, 0.9, 0.9), flat(target), C.Gold)
+		d.Shape = Enum.PartType.Cylinder
+		d.Transparency = 1
+		dots[i] = d
+	end
+
+	-- Fallback: a straight beam from the player to the site when no walking route is found
+	local endPart =
+		localPart(folder, "BeamEnd", Vector3.one, CFrame.new(target + Vector3.new(0, 1, 0)), C.Gold)
+	endPart.Transparency = 1
+	local a1 = Instance.new("Attachment")
+	a1.Parent = endPart
+	local a0 = Instance.new("Attachment")
+	a0.Name = "JobGuideAttachment"
+	local beam = Instance.new("Beam")
+	beam.Attachment0 = a0
+	beam.Attachment1 = a1
+	beam.Color = ColorSequence.new(C.Gold)
+	beam.Width0, beam.Width1 = 0.5, 0.5
+	beam.FaceCamera = true
+	beam.Transparency = NumberSequence.new(0.35)
+	beam.LightInfluence = 0
+	beam.Enabled = false
+	beam.Parent = endPart
+
+	folder.Parent = Workspace
+	guide = { folder = folder, ring = ring, label = tag, dots = dots, beam = beam, a0 = a0 }
+end
+
+-- Works out the walking route from the player to the job and turns it into trail points.
+local function computeRoute(from: Vector3, target: Vector3)
+	local path = PathfindingService:CreatePath({
+		AgentRadius = 2,
+		AgentHeight = 5,
+		AgentCanJump = true,
+		WaypointSpacing = DOT_SPACING,
+	})
+	local ok = pcall(function()
+		path:ComputeAsync(from, target)
+	end)
+	if not guide or not job then
+		return
+	end
+	routeFrom = from
+	routeStart = 1
+	if ok and path.Status == Enum.PathStatus.Success then
+		route = {}
+		for i, waypoint in path:GetWaypoints() do
+			if i > 1 then -- the first waypoint is where the player stands
+				table.insert(route, waypoint.Position)
+			end
+		end
+		guide.beam.Enabled = false
+	else
+		route = {}
+		guide.beam.Enabled = true
+	end
+end
+
+local function setJob(info: unknown, message: unknown)
+	local nextJob = if type(info) == "table" then info :: any else nil
+	if nextJob and (typeof(nextJob.target) ~= "Vector3" or type(nextJob.npcId) ~= "string") then
+		nextJob = nil
+	end
+	local wasHeading = job ~= nil and job.phase == "Travel"
+	job = nextJob
+	if nextJob and nextJob.phase == "Travel" then
+		if not wasHeading or not guide then
+			buildGuide(nextJob)
+		end
+	else
+		clearGuide()
+	end
+	local _ = message -- shown by the HUD
+end
+
+local function update()
+	local g = guide
+	local current = job
+	if not g or not current then
+		return
+	end
+	local root = rootPart()
+	if not root then
+		return
+	end
+	local pos = root.Position
+	local t = os.clock()
+
+	-- Pin label and ring pulse
+	local flatDistance = Vector3.new(current.target.X - pos.X, 0, current.target.Z - pos.Z).Magnitude
+	local npc = NPCs[current.npcId]
+	g.label.Text = `{if npc then npc.displayName else current.address}  ·  {Format.distance(flatDistance)}`
+	local pulse = 10 + math.sin(t * 3) * 0.8
+	g.ring.Size = Vector3.new(0.2, pulse, pulse)
+
+	-- Fallback beam follows the player
+	if g.a0.Parent ~= root then
+		g.a0.Parent = root
+	end
+
+	-- Skip route points the player has already passed, then lay the dots on the rest. The dots
+	-- shimmer in a wave that runs toward the job.
+	local best, bestDist = routeStart, math.huge
+	for i = routeStart, math.min(#route, routeStart + 12) do
+		local d = (route[i] - pos).Magnitude
+		if d < bestDist then
+			best, bestDist = i, d
+		end
+	end
+	routeStart = best
+	offRoute = if #route > 0 then bestDist else 0
+	for i, d in g.dots do
+		local p = route[routeStart + i - 1]
+		if p then
+			d.CFrame = flat(p + Vector3.new(0, 0.12, 0))
+			d.Transparency = 0.15 + 0.45 * (0.5 + 0.5 * math.sin(t * 6 - i * 0.7))
+		else
+			d.Transparency = 1
+		end
+	end
+end
+
+function NavigationController.Start()
+	Net.event("JobUpdate").OnClientEvent:Connect(setJob)
+	RunService.Heartbeat:Connect(update)
+
+	-- Redraw the route when the player has moved away from where it was drawn (or it failed).
+	task.spawn(function()
+		while true do
+			task.wait(REPATH_SECONDS)
+			local current = job
+			local root = rootPart()
+			if guide and current and current.phase == "Travel" and root then
+				local pos = root.Position
+				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
+				if routeFrom == nil or (#route == 0 and moved > REPATH_MOVED) or offRoute > OFF_ROUTE then
+					computeRoute(pos, current.target)
+				end
+			end
+		end
+	end)
+end
+
+return NavigationController

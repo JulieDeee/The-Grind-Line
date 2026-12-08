@@ -39,4 +39,11 @@ function Format.ago(seconds: number): string
 	return `{s // 86400} days ago`
 end
 
+-- Studs to a short distance for the job marker, using Roblox's usual 1 stud = 0.28 m:
+-- 150 -> "42 m". Very close reads "Here".
+function Format.distance(studs: number): string
+	local metres = math.floor(math.max(0, studs) * 0.28 + 0.5)
+	return if metres < 1 then "Here" else `{metres} m`
+end
+
 return Format

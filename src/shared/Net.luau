@@ -26,6 +26,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetCalls = "RemoteFunction",
 	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
 	CallAction = "RemoteEvent",
+	-- Server -> client: the active job ({ npcId, jobId, address, target, phase }) or nil, plus an
+	-- optional message to show (e.g. when a job is finished).
+	JobUpdate = "RemoteEvent",
 }
 
 local function getFolder(): Folder

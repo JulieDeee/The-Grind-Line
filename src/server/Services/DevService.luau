@@ -9,6 +9,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CallService = require(script.Parent.CallService)
 local EconomyService = require(script.Parent.EconomyService)
+local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
@@ -16,18 +17,23 @@ local ReputationService = require(script.Parent.ReputationService)
 local DevService = {}
 
 local ACTIONS: { [string]: (player: Player) -> () } = {
-	-- Simulates finishing the accepted job (or Mrs. Henderson's garden if none was accepted).
+	-- Finishes the accepted job (pay, XP, +1 star). With no job, pays for Mrs. Henderson's garden.
 	FinishJob = function(player)
-		local active = CallService.getActive(player)
-		local job = Jobs[if active then active.jobId else "Gardening"]
+		if JobService.getJob(player) then
+			JobService.complete(player)
+			return
+		end
+		local job = Jobs.Gardening
 		EconomyService.addCash(player, job.pay, `Job: {job.displayName}`)
 		ProgressionService.addXp(player, job.xp)
 		ReputationService.recordJobFinished(player)
-		CallService.endAssignment(player, true)
 	end,
 	NotFinished = function(player)
-		ReputationService.recordJobNotFinished(player)
-		CallService.endAssignment(player, false)
+		if JobService.getJob(player) then
+			JobService.abandon(player)
+		else
+			ReputationService.recordJobNotFinished(player)
+		end
 	end,
 	RingNow = function(player)
 		CallService.ringSoon(player)

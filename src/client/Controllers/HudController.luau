@@ -1,11 +1,16 @@
--- Top-left HUD: cash pill, level badge with XP bar, reputation stars.
+-- HUD: cash pill, level badge with XP bar and reputation stars (top-left); the active job
+-- tracker and short messages like "job finished" (top-center).
 -- Reads the attributes PlayerDataService sets on the local Player; the client never changes them.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -213,6 +218,98 @@ local function buildHud()
 	local starsEndPad = cashEndPad:Clone()
 	starsEndPad.Parent = stars
 
+	-- Active job tracker (top-center, hidden with no job)
+	local tracker = Instance.new("Frame")
+	tracker.Name = "JobTracker"
+	tracker.AnchorPoint = Vector2.new(0.5, 0)
+	tracker.Position = UDim2.new(0.5, 0, 0, 12)
+	tracker.Size = UDim2.fromOffset(320, 0)
+	tracker.AutomaticSize = Enum.AutomaticSize.Y
+	tracker.BackgroundColor3 = C.Navy
+	tracker.BackgroundTransparency = Theme.PanelTransparency
+	tracker.Visible = false
+	corner(tracker, Theme.CornerCard)
+	padding(tracker, 14, 10)
+	local trackerLayout = Instance.new("UIListLayout")
+	trackerLayout.Padding = UDim.new(0, 3)
+	trackerLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	trackerLayout.Parent = tracker
+	local trackerPop = Instance.new("UIScale")
+	trackerPop.Name = "Pop"
+	trackerPop.Parent = tracker
+	tracker.Parent = gui
+
+	local header = Instance.new("Frame")
+	header.BackgroundTransparency = 1
+	header.Size = UDim2.new(1, 0, 0, 16)
+	header.LayoutOrder = 1
+	header.Parent = tracker
+	label({
+		Size = UDim2.fromScale(1, 1),
+		Text = "ACTIVE ASSIGNMENT",
+		TextColor3 = C.Emerald,
+		TextSize = 11,
+		Parent = header,
+	})
+	local trackerPay = label({
+		Size = UDim2.fromScale(1, 1),
+		Text = "",
+		TextColor3 = C.Gold,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 16,
+		Parent = header,
+	})
+	local trackerName = label({
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 20),
+		Text = "",
+		TextSize = 16,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = tracker,
+	})
+	local trackerStatus = label({
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 18),
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 13,
+		TextColor3 = C.OffWhite,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = tracker,
+	})
+	local progressBack = Instance.new("Frame")
+	progressBack.LayoutOrder = 4
+	progressBack.Size = UDim2.new(1, 0, 0, 8)
+	progressBack.BackgroundColor3 = C.White
+	progressBack.BackgroundTransparency = 0.85
+	progressBack.Visible = false
+	corner(progressBack, Theme.CornerPill)
+	progressBack.Parent = tracker
+	local progressFill = Instance.new("Frame")
+	progressFill.Size = UDim2.fromScale(0, 1)
+	progressFill.BackgroundColor3 = C.Emerald
+	corner(progressFill, Theme.CornerPill)
+	progressFill.Parent = progressBack
+
+	-- Short message (top-center), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
+	local toast = label({
+		Name = "Toast",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(0, 40),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = C.Navy,
+		BackgroundTransparency = Theme.PanelTransparency,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Text = "",
+		TextSize = 16,
+		Visible = false,
+		Parent = gui,
+	})
+	corner(toast, Theme.CornerPill)
+	padding(toast, 18, 0)
+
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	rescale()
@@ -231,6 +328,13 @@ local function buildHud()
 		barFill = barFill,
 		stars = stars,
 		starsText = starsText,
+		tracker = tracker,
+		trackerPay = trackerPay,
+		trackerName = trackerName,
+		trackerStatus = trackerStatus,
+		progressBack = progressBack,
+		progressFill = progressFill,
+		toast = toast,
 	}
 end
 
@@ -309,6 +413,71 @@ function HudController.Start()
 		refreshStars(true)
 	end)
 	showWhenLoaded()
+
+	-- Active job tracker and messages
+	local job: { [string]: any }? = nil
+	local toastToken = 0
+	local function showToast(message: string)
+		toastToken += 1
+		local token = toastToken
+		hud.toast.Text = message
+		hud.toast.Visible = true
+		popAnim(hud.toast :: any, nil)
+		task.delay(3.5, function()
+			if toastToken == token then
+				hud.toast.Visible = false
+			end
+		end)
+	end
+	-- The toast needs a Pop scale like the pills
+	local toastPop = Instance.new("UIScale")
+	toastPop.Name = "Pop"
+	toastPop.Parent = hud.toast
+
+	Net.event("JobUpdate").OnClientEvent:Connect(function(info: unknown, message: unknown)
+		local previous = job
+		job = if type(info) == "table" and typeof((info :: any).target) == "Vector3" then info :: any else nil
+		local current = job
+		if current then
+			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
+			hud.trackerPay.Text = if def then Format.cash(def.pay) else ""
+			hud.trackerName.Text =
+				`{if def then def.displayName else "Job"} · {if npc then npc.displayName else ""}`
+			local working = current.phase == "Working"
+			hud.progressBack.Visible = working
+			hud.progressFill.Size = UDim2.fromScale(0, 1)
+			hud.trackerStatus.Text = if working
+				then `You're at {current.address}. Time to get to work!`
+				else `📍 Head to {current.address}`
+			hud.tracker.Visible = true
+			hud.toast.Visible = false
+			if not previous or previous.phase ~= current.phase then
+				popAnim(hud.tracker :: any, if working then C.EmeraldDark else nil)
+			end
+		else
+			hud.tracker.Visible = false
+		end
+		if type(message) == "string" then
+			showToast(message)
+		end
+	end)
+
+	-- While heading to the job, keep the distance current.
+	local elapsed = 0
+	RunService.Heartbeat:Connect(function(dt)
+		elapsed += dt
+		local current = job
+		if elapsed < 0.2 or not current or current.phase ~= "Travel" then
+			return
+		end
+		elapsed = 0
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local distance = if root
+			then Vector3.new(current.target.X - root.Position.X, 0, current.target.Z - root.Position.Z).Magnitude
+			else 0
+		hud.trackerStatus.Text = `📍 Head to {current.address}  ·  {Format.distance(distance)}`
+	end)
 end
 
 return HudController
