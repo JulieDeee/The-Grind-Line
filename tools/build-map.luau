@@ -938,45 +938,45 @@ section("Apartment", function()
 		-- down below the pillows.
 		local zTurn = zHead + 4.6
 		local rd = 0.3 -- radius of the duvet's rounded edges
-		local dTop = top + 0.4
+		local duvetTop = top + 0.4
 		local dx0, dx1, dz1 = x0 - 0.1, x1 + 0.1, zFoot + 0.1 -- outer surface of the drapes
 		local function soft(name: string, size: any, cf: any, shape: any)
 			local p = basePart("Part", bed, name, size, cf, duvet)
 			p.Shape = shape
 			return p
 		end
-		box(bed, "Duvet", { dx0 + rd, top, zTurn }, { dx1 - rd, dTop, dz1 - rd }, duvet)
+		box(bed, "Duvet", { dx0 + rd, top, zTurn }, { dx1 - rd, duvetTop, dz1 - rd }, duvet)
 		for _, ex in { dx0 + rd, dx1 - rd } do
 			-- Rounded side edges (cylinders lying along the bed)
 			soft(
 				"DuvetEdge",
 				Vector3.new(dz1 - rd - zTurn, rd * 2, rd * 2),
-				CFrame.new(ex, dTop - rd, (zTurn + dz1 - rd) / 2) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(ex, duvetTop - rd, (zTurn + dz1 - rd) / 2) * CFrame.Angles(0, math.rad(90), 0),
 				Enum.PartType.Cylinder
 			)
 			-- Rounded foot corners
 			soft(
 				"DuvetCorner",
 				Vector3.new(rd * 2, rd * 2, rd * 2),
-				CFrame.new(ex, dTop - rd, dz1 - rd),
+				CFrame.new(ex, duvetTop - rd, dz1 - rd),
 				Enum.PartType.Ball
 			)
 		end
 		soft(
 			"DuvetEdge",
 			Vector3.new(dx1 - dx0 - rd * 2, rd * 2, rd * 2),
-			CFrame.new((dx0 + dx1) / 2, dTop - rd, dz1 - rd),
+			CFrame.new((dx0 + dx1) / 2, duvetTop - rd, dz1 - rd),
 			Enum.PartType.Cylinder
 		)
 		-- Drapes hanging down the sides and foot, under the rounded edges
-		box(bed, "DuvetSide", { dx0, y + 1.5, zTurn }, { dx0 + 0.15, dTop - rd, dz1 - rd }, duvet)
-		box(bed, "DuvetSide", { dx1 - 0.15, y + 1.5, zTurn }, { dx1, dTop - rd, dz1 - rd }, duvet)
-		box(bed, "DuvetFoot", { dx0 + rd, y + 1.5, dz1 - 0.15 }, { dx1 - rd, dTop - rd, dz1 }, duvet)
+		box(bed, "DuvetSide", { dx0, y + 1.5, zTurn }, { dx0 + 0.15, duvetTop - rd, dz1 - rd }, duvet)
+		box(bed, "DuvetSide", { dx1 - 0.15, y + 1.5, zTurn }, { dx1, duvetTop - rd, dz1 - rd }, duvet)
+		box(bed, "DuvetFoot", { dx0 + rd, y + 1.5, dz1 - 0.15 }, { dx1 - rd, duvetTop - rd, dz1 }, duvet)
 		for _, ex in { dx0 + rd, dx1 - rd } do
 			soft(
 				"DuvetCorner",
-				Vector3.new(dTop - rd - (y + 1.5), rd * 2, rd * 2),
-				CFrame.new(ex, (dTop - rd + y + 1.5) / 2, dz1 - rd) * CFrame.Angles(0, 0, math.rad(90)),
+				Vector3.new(duvetTop - rd - (y + 1.5), rd * 2, rd * 2),
+				CFrame.new(ex, (duvetTop - rd + y + 1.5) / 2, dz1 - rd) * CFrame.Angles(0, 0, math.rad(90)),
 				Enum.PartType.Cylinder
 			)
 		end
@@ -986,7 +986,7 @@ section("Apartment", function()
 			bed,
 			"DuvetFold",
 			Vector3.new(dx1 - dx0, 0.6, 0.6),
-			CFrame.new((dx0 + dx1) / 2, dTop - 0.1, zTurn + 0.15),
+			CFrame.new((dx0 + dx1) / 2, duvetTop - 0.1, zTurn + 0.15),
 			duvetFold
 		)
 		fold.Shape = Enum.PartType.Cylinder
@@ -1520,20 +1520,102 @@ local function buildLot(
 	end
 	casing(garage, X(49), X(61), 0.35, 9, gz, -1, { width = 0.8 })
 
-	-- Mailbox with house number
-	cylinder(lot, "MailboxPost", X(4), Z(3), 0, 3.5, 0.5, COLORS.Navy, Enum.Material.Metal)
-	local box1 = box(
-		lot,
-		"Mailbox",
-		{ X(3), 3.5, Z(1.5) },
-		{ X(5), 5, Z(4.5) },
-		Color3.fromRGB(30, 30, 32),
+	-- House number beside the door, to the right of the porch light: brass digits on a dark plaque
+	local plaque = box(
+		house,
+		"HouseNumber",
+		{ X(27.4), stepTop + 5.4, hz0 - 0.12 },
+		{ X(29.6), stepTop + 6.7, hz0 },
+		COLORS.Navy,
 		Enum.Material.Metal
 	)
-	sign(box1, tostring(number), "Front", COLORS.White)
-	-- Address sign at the lot front
-	local plate = box(lot, "AddressSign", { X(6), 0.3, Z(1) }, { X(14), 3.3, Z(1.3) }, COLORS.White)
-	sign(plate, address, "Front", COLORS.Navy)
+	sign(plaque, tostring(number), "Front", Color3.fromRGB(226, 190, 112)).LightInfluence = 0.4
+
+	-- Curbside mailbox: a round-topped metal box on a wooden post, door facing the street, red
+	-- flag on the side, and the house number on both sides like real stick-on mailbox numbers.
+	local mailbox = model(lot, "Mailbox")
+	local mx, mz0, mz1 = X(4), Z(1.6), Z(4.2) -- box runs from the street end (mz0) back
+	local my = 3.4 -- bottom of the box
+	local mw, mh = 1.3, 0.75 -- width, height of the straight sides
+	local metal = Color3.fromRGB(34, 34, 36)
+	box(
+		mailbox,
+		"Post",
+		{ mx - 0.22, 0, mz0 + 1.3 - 0.22 },
+		{ mx + 0.22, my, mz0 + 1.3 + 0.22 },
+		COLORS.White,
+		Enum.Material.Wood
+	)
+	box(mailbox, "Body", { mx - mw / 2, my, mz0 }, { mx + mw / 2, my + mh, mz1 }, metal, Enum.Material.Metal)
+	local dome = basePart(
+		"Part",
+		mailbox,
+		"Top",
+		Vector3.new(mz1 - mz0, mw, mw),
+		CFrame.new(mx, my + mh, (mz0 + mz1) / 2) * CFrame.Angles(0, math.rad(90), 0),
+		metal,
+		Enum.Material.Metal
+	)
+	dome.Shape = Enum.PartType.Cylinder
+	-- Door at the street end, with a small latch
+	box(
+		mailbox,
+		"Door",
+		{ mx - mw / 2 - 0.03, my - 0.03, mz0 - 0.08 },
+		{ mx + mw / 2 + 0.03, my + mh, mz0 },
+		metal,
+		Enum.Material.Metal
+	)
+	local doorTop = basePart(
+		"Part",
+		mailbox,
+		"DoorTop",
+		Vector3.new(0.08, mw + 0.06, mw + 0.06),
+		CFrame.new(mx, my + mh, mz0 - 0.04) * CFrame.Angles(0, math.rad(90), 0),
+		metal,
+		Enum.Material.Metal
+	)
+	doorTop.Shape = Enum.PartType.Cylinder
+	box(
+		mailbox,
+		"Latch",
+		{ mx - 0.12, my + mh + 0.25, mz0 - 0.16 },
+		{ mx + 0.12, my + mh + 0.4, mz0 - 0.08 },
+		COLORS.Knob,
+		Enum.Material.Metal
+	)
+	-- Flag (down) on the house-side face
+	local flagRed = Color3.fromRGB(178, 40, 36)
+	box(
+		mailbox,
+		"FlagArm",
+		{ mx + mw / 2, my + 0.6, mz0 + 0.5 },
+		{ mx + mw / 2 + 0.06, my + 0.72, mz1 - 0.3 },
+		flagRed,
+		Enum.Material.Metal
+	)
+	box(
+		mailbox,
+		"Flag",
+		{ mx + mw / 2, my + 0.35, mz0 + 0.3 },
+		{ mx + mw / 2 + 0.06, my + 0.85, mz0 + 0.8 },
+		flagRed,
+		Enum.Material.Metal
+	)
+	-- House number on both sides
+	for _, side in { -1, 1 } do
+		local face = mx + side * (mw / 2 + 0.01)
+		local label = box(
+			mailbox,
+			"Number",
+			{ math.min(face, face + side * 0.02), my + 0.04, mz0 + 0.85 },
+			{ math.max(face, face + side * 0.02), my + 0.58, mz1 - 0.2 },
+			metal
+		)
+		label.Transparency = 1
+		noCollide(label)
+		sign(label, tostring(number), if side == 1 then "Right" else "Left", COLORS.White).LightInfluence = 1
+	end
 
 	-- Tree in the side yard between this house and its western neighbor
 	tree(lot, X(-4), Z(54), 0.9)
