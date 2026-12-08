@@ -39,13 +39,22 @@ local function fill(
 	terrain:FillBlock(CFrame.new(x, top - DEPTH / 2, z), Vector3.new(sizeX, DEPTH, sizeZ), material)
 end
 
--- Height of the terrain surface at (x, z), ignoring every part.
+local SETTLE_FRAMES = 30
+
+-- Height of the terrain surface at (x, z), ignoring every part. Freshly filled terrain isn't
+-- solid to raycasts until the next frame, so this waits (up to SETTLE_FRAMES) for a hit.
 local function surfaceAt(terrain: Terrain, x: number, z: number): number?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { terrain }
-	local hit = Workspace:Raycast(Vector3.new(x, 50, z), Vector3.new(0, -100, 0), params)
-	return if hit then hit.Position.Y else nil
+	for _ = 1, SETTLE_FRAMES do
+		task.wait()
+		local hit = Workspace:Raycast(Vector3.new(x, 50, z), Vector3.new(0, -100, 0), params)
+		if hit then
+			return hit.Position.Y
+		end
+	end
+	return nil
 end
 
 function GrassService.Start()
