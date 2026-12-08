@@ -25,6 +25,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
+local EquipmentService = require(script.Parent.EquipmentService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 
@@ -188,6 +189,7 @@ local function finish(player: Player, finished: boolean, message: string?)
 	end
 	jobs[player] = nil
 	JobService.release(player, job.siteId)
+	EquipmentService.take(player)
 	send(player, message)
 	for _, callback in endedCallbacks do
 		task.spawn(callback, player, finished)
@@ -377,6 +379,7 @@ function JobService.Start()
 				local site = sites[job.siteId]
 				if job.phase == "Travel" and site and hasArrived(player, site) then
 					startWork(job, site)
+					EquipmentService.give(player, job.jobId)
 					send(player)
 				elseif job.phase == "Working" then
 					finishIfDone(player, job)

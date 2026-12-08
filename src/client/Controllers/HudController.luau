@@ -7,12 +7,14 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local player = Players.LocalPlayer
@@ -655,6 +657,13 @@ function HudController.Start()
 		end
 	end)
 
+	-- "Cha-ching" when a job pays (only this player hears it).
+	local chaChing = Instance.new("Sound")
+	chaChing.Name = "CashSound"
+	chaChing.SoundId = Sounds.Cash
+	chaChing.Volume = 0.7
+	chaChing.Parent = SoundService
+
 	-- Job finished: the reward card, coins flying to the cash, and a level-up banner.
 	Net.event("JobReward").OnClientEvent:Connect(function(info: unknown)
 		if type(info) ~= "table" then
@@ -676,6 +685,9 @@ function HudController.Start()
 		hud.rewardStars.Text = `+{stars} ★`
 		cashHoldUntil = os.clock() + 0.9
 		showFor(hud.reward, 2.6)
+		if Sounds.Cash ~= "" then
+			SoundService:PlayLocalSound(chaChing)
+		end
 		task.delay(0.35, function()
 			local landed = 0
 			flyCoins(hud.coins, hud.rewardPay, hud.cash, function()

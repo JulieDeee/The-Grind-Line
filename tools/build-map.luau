@@ -2306,9 +2306,10 @@ end)
 
 section("Trees", function()
 	local root = folder(nil, "StreetTrees")
-	-- Along Main Street, both sides, skipping driveways and shop fronts
-	for _, x in { -190, -166, -150, -92, -70, 40, 92, 110, 166, 190 } do
-		tree(root, x, ROAD_HALF + WALK - 3, 0.8)
+	-- Along Main Street, just behind the sidewalk (not on it): between the lots and past the ends of
+	-- the block. Never on a front lawn, which is a mowing job.
+	for _, x in { -190, -168, -90, 90, 168, 190 } do
+		tree(root, x, ROAD_HALF + WALK + 5, 0.8)
 	end
 	-- North of the apartment, east side fill, and the corners of the map
 	for _, t in

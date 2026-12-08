@@ -1,7 +1,8 @@
--- The work at a job site, on this player's screen only (other players see the yard as usual):
---   * Lawn mowing: tall grass over the whole lawn and a push mower in front of the player. Grass
---     under the mower is cut short, in light and dark stripes, and the terrain grass blades under
---     it go away (a 4-stud terrain cell at a time, once all the grass on it is cut).
+-- The work at a job site, on this player's screen only (other players see the yard as usual,
+-- and the player's equipment, which the server adds: see EquipmentService):
+--   * Lawn mowing: tall grass over the whole lawn. Grass under the mower is cut short, in light and
+--     dark stripes, and the terrain grass blades under it go away (a 4-stud terrain cell at a time,
+--     once all the grass on it is cut).
 --   * Gardening (stand-in until Day 8): weeds on the flower beds; walk up to one to pull it.
 --   * Car wash (stand-in until Day 9): mud on the driveway; walk over it to hose it off.
 -- The client clears spots right away so it feels instant, then tells the server which ones
@@ -44,8 +45,6 @@ type Work = {
 	voxelOf: { [number]: string },
 	uncutIn: { [string]: number },
 	bladesOff: { [string]: Region3 },
-	mower: Model?,
-	clippings: ParticleEmitter?,
 }
 
 local work: Work? = nil
@@ -114,6 +113,24 @@ local function setBlades(w: Work, key: string, on: boolean)
 		local region = voxelRegion(key)
 		terrain:ReplaceMaterial(region, VOXEL, Enum.Material.Grass, Enum.Material.LeafyGrass)
 		w.bladesOff[key] = region
+	end
+end
+
+-- The mower --------------------------------------------------------------------------------------
+-- The server puts the mower on the character (EquipmentService) so everyone sees it. Here we only
+-- throw grass clippings out of it, and make the engine work harder while the player is walking.
+
+local function mowerDeck(): BasePart?
+	local character = player.Character
+	local equipment = character and character:FindFirstChild("JobEquipment")
+	return equipment and equipment:FindFirstChild("Deck") :: BasePart?
+end
+
+local function throwClippings()
+	local deck = mowerDeck()
+	local emitter = deck and deck:FindFirstChild("Clippings") :: ParticleEmitter?
+	if emitter then
+		emitter:Emit(2)
 	end
 end
 
@@ -205,9 +222,7 @@ local function showCleared(w: Work, index: number)
 		if w.uncutIn[key] <= 0 then
 			setBlades(w, key, false)
 		end
-		if w.clippings then
-			w.clippings:Emit(2)
-		end
+		throwClippings()
 	elseif w.jobId == "Gardening" then
 		w.visuals[index] = nil
 		fadeAway(visual, 1.6, 0.35)
@@ -252,108 +267,12 @@ local function restore(w: Work, index: number)
 	end
 end
 
--- The mower -------------------------------------------------------------------------------------
-
-local function removeMower(w: Work)
-	if w.mower then
-		w.mower:Destroy()
-		w.mower = nil
-		w.clippings = nil
-	end
-end
-
--- A push mower welded in front of the character, deck on the ground, handle up to the hands.
-local function attachMower(w: Work)
-	removeMower(w)
-	local character = player.Character
-	local root = rootPart()
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not root or not humanoid then
-		return
-	end
-	local model = Instance.new("Model")
-	model.Name = "Mower"
-	local ahead = w.def.work.ahead
-	local feet = humanoid.HipHeight + root.Size.Y / 2
-	local at = root.CFrame
-	local deckCf = at * CFrame.new(0, -feet + 0.55, -ahead)
-
-	local red = Color3.fromRGB(205, 52, 44)
-	local dark = Color3.fromRGB(38, 40, 44)
-	local deck = part(model, Vector3.new(2.6, 0.45, 2.4), deckCf, red)
-	part(model, Vector3.new(2.7, 0.12, 2.5), deckCf * CFrame.new(0, -0.24, 0), dark)
-	local engine = part(
-		model,
-		Vector3.new(0.9, 1.3, 1.3),
-		deckCf * CFrame.new(0, 0.6, 0.1) * CFrame.Angles(0, 0, math.pi / 2),
-		dark,
-		Enum.Material.Metal
-	)
-	engine.Shape = Enum.PartType.Cylinder
-	part(model, Vector3.new(0.5, 0.25, 0.5), deckCf * CFrame.new(0, 1.1, 0.1), red)
-	for _, x in { -1.25, 1.25 } do
-		for _, z in { -0.95, 0.95 } do
-			-- A cylinder's axis is its X, so the axle runs across the mower.
-			local wheel = part(model, Vector3.new(0.3, 0.75, 0.75), deckCf * CFrame.new(x, -0.18, z), dark)
-			wheel.Shape = Enum.PartType.Cylinder
-		end
-	end
-	-- Handle: two bars from the back of the deck up to a grip at hand height.
-	local grip = at * CFrame.new(0, -0.9, -1.1)
-	for _, x in { -0.85, 0.85 } do
-		local from = (deckCf * CFrame.new(x, 0.2, 1.1)).Position
-		local to = (grip * CFrame.new(x, 0, 0)).Position
-		local length = (to - from).Magnitude
-		part(
-			model,
-			Vector3.new(0.12, 0.12, length),
-			CFrame.lookAt((from + to) / 2, to),
-			Color3.fromRGB(190, 194, 200),
-			Enum.Material.Metal
-		)
-	end
-	part(model, Vector3.new(1.9, 0.2, 0.2), grip, dark)
-
-	for _, p in model:GetChildren() do
-		local bp = p :: BasePart
-		bp.Anchored = false
-		bp.Massless = true
-		if bp ~= deck then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = deck
-			weld.Part1 = bp
-			weld.Parent = bp
-		end
-	end
-	local toRoot = Instance.new("WeldConstraint")
-	toRoot.Part0 = root
-	toRoot.Part1 = deck
-	toRoot.Parent = deck
-
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Rate = 0
-	emitter.Lifetime = NumberRange.new(0.4, 0.7)
-	emitter.Speed = NumberRange.new(4, 7)
-	emitter.SpreadAngle = Vector2.new(35, 35)
-	emitter.Acceleration = Vector3.new(0, -25, 0)
-	emitter.Size = NumberSequence.new(0.18)
-	emitter.Color = ColorSequence.new(STRIPE_LIGHT, TALL)
-	emitter.EmissionDirection = Enum.NormalId.Right
-	emitter.Parent = deck
-
-	model.PrimaryPart = deck
-	model.Parent = w.folder
-	w.mower = model
-	w.clippings = emitter
-end
-
 -- Start and end ---------------------------------------------------------------------------------
 
 local function cleanup(w: Work, delay: number)
 	if work == w then
 		work = nil
 	end
-	removeMower(w)
 	task.delay(delay, function()
 		for key in w.bladesOff do
 			setBlades(w, key, true)
@@ -415,9 +334,6 @@ local function begin(info: { [string]: any })
 		end
 	end
 	work = w
-	if def.id == "LawnMowing" then
-		attachMower(w)
-	end
 end
 
 -- The job is finished: everything left is tidied up in a quick sweep.
@@ -471,14 +387,6 @@ function WorkController.Start()
 			end
 		end)
 
-	player.CharacterAdded:Connect(function(character)
-		character:WaitForChild("HumanoidRootPart", 10)
-		local w = work
-		if w and w.jobId == "LawnMowing" then
-			attachMower(w)
-		end
-	end)
-
 	-- Clear what the tool touches; send the list to the server a few times a second.
 	local sinceSend = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -488,6 +396,18 @@ function WorkController.Start()
 			return
 		end
 		local tool = w.def.work
+		if w.jobId == "LawnMowing" then
+			local deck = mowerDeck()
+			local engine = deck and deck:FindFirstChild("Engine") :: Sound?
+			if engine then
+				-- Idle when standing, working harder while pushing.
+				local v = root.AssemblyLinearVelocity
+				local push = math.clamp(Vector3.new(v.X, 0, v.Z).Magnitude / 16, 0, 1)
+				local ease = math.min(1, dt * 4)
+				engine.PlaybackSpeed += (0.92 + 0.2 * push - engine.PlaybackSpeed) * ease
+				engine.Volume += (0.3 + 0.25 * push - engine.Volume) * ease
+			end
+		end
 		local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
 		local feetY = root.Position.Y - 3
 		for i, spot in w.spots do
