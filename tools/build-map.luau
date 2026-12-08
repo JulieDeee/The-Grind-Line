@@ -33,7 +33,7 @@ local COLORS = {
 	TallGrass = Color3.fromRGB(92, 158, 70),
 	ParkGrass = Color3.fromRGB(108, 182, 92),
 	Road = Color3.fromRGB(88, 94, 106),
-	Sidewalk = Color3.fromRGB(214, 219, 226),
+	Sidewalk = Color3.fromRGB(163, 167, 174),
 	Dash = Color3.fromRGB(245, 211, 107),
 	Crosswalk = Color3.fromRGB(240, 240, 240),
 	Driveway = Color3.fromRGB(196, 201, 208),
@@ -477,23 +477,31 @@ section("Roads", function()
 	walk({ -HALF - 10, b1 }, { -R, b1 + W })
 	walk({ R, b1 }, { HALF + 10, b1 + W })
 
-	-- Street name signs at the corners
 	local signs = folder(root, "StreetSigns")
-	local function streetSign(x, z, text)
-		cylinder(signs, "Post", x, z, CURB, 10, 0.5, COLORS.Navy, Enum.Material.Metal)
-		local plate = box(
+	-- Street name signs at the corners. The post stands behind the plate, so the text is only on
+	-- the side facing the street. facing = -1: text faces -Z (north), +1: text faces +Z (south).
+	local function streetSign(x, z, text, facing)
+		cylinder(signs, "Post", x, z, CURB, 11.5, 0.5, COLORS.Navy, Enum.Material.Metal)
+		local za, zb = zSpan(z + facing * 0.3, facing, 0.3) -- plate just in front of the post
+		local plate = box(signs, "Plate", { x - 4, CURB + 9, za }, { x + 4, CURB + 11, zb }, COLORS.Emerald)
+		sign(plate, text, if facing < 0 then "Front" else "Back", COLORS.White)
+		-- Brackets tying the plate to the post
+		local ba, bb = zSpan(z, facing, 0.35)
+		box(signs, "Bracket", { x - 0.3, CURB + 9.3, ba }, { x + 0.3, CURB + 9.6, bb }, COLORS.Navy).Material =
+			Enum.Material.Metal
+		box(signs, "Bracket", { x - 0.3, CURB + 10.4, ba }, { x + 0.3, CURB + 10.7, bb }, COLORS.Navy).Material =
+			Enum.Material.Metal
+		box(
 			signs,
-			"Plate",
-			{ x - 4, CURB + 9, z - 0.15 },
-			{ x + 4, CURB + 11, z + 0.15 },
-			COLORS.Emerald
+			"PostCap",
+			{ x - 0.4, CURB + 11.5, z - 0.4 },
+			{ x + 0.4, CURB + 11.8, z + 0.4 },
+			COLORS.Navy
 		)
-		sign(plate, text, "Front", COLORS.White)
-		sign(plate, text, "Back", COLORS.White)
 	end
-	streetSign(-R - 3, -R - 3, "Main St  /  Maple Ave")
-	streetSign(R + 3, R + 3, "Oak Ln")
-	streetSign(R + 3, b0 - 3, "Birch Ct")
+	streetSign(-R - 3, -R - 3, "Main St  /  Maple Ave", 1) -- NW corner, faces the intersection
+	streetSign(R + 3, R + 3, "Oak Ln", -1) -- SE corner, faces Main St
+	streetSign(R + 3, b0 - 3, "Birch Ct", 1) -- faces Birch Ct
 	return root
 end)
 
