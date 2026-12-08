@@ -2,6 +2,7 @@
 --   lune run tools/preview-map      -> build/map-preview.svg
 
 local fs = require("@lune/fs")
+local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
 local MIN, MAX = -260, 260
@@ -9,9 +10,10 @@ local SCALE = 2
 local size = (MAX - MIN) * SCALE
 
 local parts = {}
-for _, file in fs.readDir("map") do
+local MAP_DIR = process.env.MAP_DIR or "map"
+for _, file in fs.readDir(MAP_DIR) do
 	if file:match("%.rbxmx$") then
-		for _, root in roblox.deserializeModel(fs.readFile("map/" .. file)) do
+		for _, root in roblox.deserializeModel(fs.readFile(MAP_DIR .. "/" .. file)) do
 			for _, inst in root:GetDescendants() do
 				if inst:IsA("BasePart") and inst.Transparency < 0.95 then
 					table.insert(parts, inst)

@@ -12,6 +12,7 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 
 local Instance = roblox.Instance
 local Vector3 = roblox.Vector3
@@ -21,7 +22,7 @@ local Enum = roblox.Enum
 local UDim2 = roblox.UDim2
 local Font = roblox.Font
 
-local OUT_DIR = "map"
+local OUT_DIR = process.env.MAP_DIR or "map" -- MAP_DIR: write somewhere else for testing
 local WALK_SPEED = 16 -- Roblox default studs per second
 local MAX_WALK_SECONDS = 25
 
@@ -234,12 +235,120 @@ local function limb(
 	return p, start + dir * length
 end
 
+----------------------------------------------------------------------------------------------------
+-- Mesh trees. tools/build-trees grows the meshes (assets/trees/*.obj); once they're imported into
+-- Studio and their IDs saved with tools/import-tree-ids, every tree uses them. Until then the
+-- part-built trees below are used. Each piece is a Part + SpecialMesh rather than a MeshPart,
+-- because Rojo can live-sync SpecialMesh.MeshId but not MeshPart.MeshId.
+----------------------------------------------------------------------------------------------------
+local TREE_BOUNDS = serde.decode("json", fs.readFile("assets/trees/bounds.json"))
+local TREE_IDS_FILE = process.env.TREE_IDS or "assets/trees/mesh-ids.json"
+local TREE_IDS = if fs.isFile(TREE_IDS_FILE) then serde.decode("json", fs.readFile(TREE_IDS_FILE)) else nil
+local MESH_TREE_SCALE = 0.8 -- in-game size relative to the generated mesh at scale 1
+
+-- Color per species and piece. SpecialMeshes render plain (no material texture), so color does the work.
+local TREE_LOOK = {
+	Maple = {
+		Bark = Color3.fromRGB(78, 62, 50),
+		LeavesSun = Color3.fromRGB(96, 128, 58),
+		LeavesShade = Color3.fromRGB(60, 92, 42),
+	},
+	Oak = {
+		Bark = Color3.fromRGB(86, 74, 62),
+		LeavesSun = Color3.fromRGB(86, 116, 54),
+		LeavesShade = Color3.fromRGB(52, 82, 40),
+	},
+	Birch = {
+		Bark = Color3.fromRGB(226, 222, 212),
+		BarkMarks = Color3.fromRGB(44, 42, 40),
+		LeavesSun = Color3.fromRGB(122, 150, 68),
+		LeavesShade = Color3.fromRGB(82, 112, 50),
+	},
+	Pine = {
+		Bark = Color3.fromRGB(80, 60, 46),
+		LeavesSun = Color3.fromRGB(52, 86, 56),
+		LeavesShade = Color3.fromRGB(32, 58, 40),
+	},
+}
+
+local function shiftColor(c: any, amount: number): any
+	return Color3.new(
+		math.clamp(c.R + amount, 0, 1),
+		math.clamp(c.G + amount, 0, 1),
+		math.clamp(c.B + amount, 0, 1)
+	)
+end
+
+-- Species for a tree spot. kind: "Birch" (narrow spots), "Woods" (tree line; includes pines),
+-- or nil for a yard/street mix of maples, oaks and birches.
+local function pickSpecies(r: (number, number) -> number, kind: string?): string
+	local roll = r(0, 1)
+	if kind == "Birch" then
+		return "Birch"
+	elseif kind == "Woods" then
+		return if roll < 0.45
+			then "Pine"
+			elseif roll < 0.65 then "Oak"
+			elseif roll < 0.85 then "Maple"
+			else "Birch"
+	end
+	return if roll < 0.4 then "Maple" elseif roll < 0.78 then "Oak" else "Birch"
+end
+
+local function meshTree(parent: any, x: number, z: number, scale: number, species: string)
+	local r = rng(x * 3 + 1, z * 5 + 2)
+	local m = model(parent, "Tree", { Kind = species })
+	local k = scale * MESH_TREE_SCALE * r(0.92, 1.08)
+	local base = CFrame.new(x, 0, z) * CFrame.Angles(0, r(0, math.pi * 2), 0)
+	local tint = r(-0.035, 0.035)
+	local look = TREE_LOOK[species]
+	for group, b in TREE_BOUNDS[species].groups do
+		local entry = TREE_IDS[species] and TREE_IDS[species][group]
+		if entry then
+			local p = basePart(
+				"Part",
+				m,
+				group,
+				Vector3.new(b.size[1], b.size[2], b.size[3]) * k,
+				base * CFrame.new(b.center[1] * k, b.center[2] * k, b.center[3] * k),
+				if group == "BarkMarks" then look[group] else shiftColor(look[group], tint)
+			)
+			noCollide(p)
+			new("SpecialMesh", p, {
+				MeshType = Enum.MeshType.FileMesh,
+				MeshId = `rbxassetid://{entry.id}`,
+				Scale = Vector3.new(1, 1, 1) * (k * entry.nativeScale),
+			})
+		end
+	end
+	-- The mesh pieces don't collide; an invisible post stops players walking through the trunk.
+	local trunk = cylinder(
+		m,
+		"TrunkCollider",
+		x,
+		z,
+		0,
+		8,
+		TREE_BOUNDS[species].trunkRadius * 2 * k,
+		look.Bark,
+		Enum.Material.Wood
+	)
+	trunk.Transparency = 1
+	trunk.CanQuery = false
+	trunk.CastShadow = false
+	return m
+end
+
 -- Natural-looking tree from parts: tapered trunk, angled branches, and a canopy of overlapping
--- leaf clusters in three greens. kind = "Broadleaf" (oak/maple) or "Birch"; random if omitted.
+-- leaf clusters in three greens. Used until the mesh trees are imported (see meshTree above).
+-- kind = "Birch", "Woods" (tree line) or nil (yard/street mix).
 local function tree(parent: any, x: number, z: number, scale: number?, kind: string?)
 	local s = scale or 1
 	local r = rng(x, z)
-	local k = kind or (if r(0, 1) < 0.22 then "Birch" else "Broadleaf")
+	if TREE_IDS then
+		return meshTree(parent, x, z, s, pickSpecies(r, kind))
+	end
+	local k = if kind == "Birch" then "Birch" elseif r(0, 1) < 0.22 then "Birch" else "Broadleaf"
 	local birch = k == "Birch"
 	local m = model(parent, "Tree", { Kind = k })
 	local bark = if birch then COLORS.BirchBark else COLORS.Trunk
@@ -1483,15 +1592,15 @@ section("TreeLine", function()
 	local r = rng(3, 17)
 	for _, row in { -218, -234 } do
 		for x = -300, 300, 16 do
-			tree(root, x + r(-5, 5) + (if row == -234 then 8 else 0), row + r(-4, 4), r(0.95, 1.45))
+			tree(root, x + r(-5, 5) + (if row == -234 then 8 else 0), row + r(-4, 4), r(0.95, 1.45), "Woods")
 		end
 	end
 	for x = -300, 300, 20 do
-		tree(root, x + r(-5, 5), 220 + r(-4, 4), r(0.9, 1.3))
+		tree(root, x + r(-5, 5), 220 + r(-4, 4), r(0.9, 1.3), "Woods")
 	end
 	for z = -200, 200, 20 do
-		tree(root, -220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3))
-		tree(root, 220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3))
+		tree(root, -220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
+		tree(root, 220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
 	end
 	return root
 end)
@@ -1502,20 +1611,79 @@ section("Skyline", function()
 	-- Not reachable; no collision or shadows.
 	local root = folder(nil, "Skyline")
 	local r = rng(11, 29)
-	local GLASS = {
-		Color3.fromRGB(52, 70, 84),
-		Color3.fromRGB(70, 86, 96),
-		Color3.fromRGB(44, 58, 66),
-		Color3.fromRGB(86, 98, 104),
+	-- Facade finishes. Glass curtain walls in several tints, plus solid facades (stone, concrete,
+	-- brick, metal panel) that get punched window bands. Weighted so no one color dominates.
+	local DARK_WINDOW = Color3.fromRGB(32, 36, 40)
+	local FINISHES = {
+		{ name = "blue glass", color = Color3.fromRGB(58, 76, 90), glass = true, weight = 2 },
+		{ name = "black glass", color = Color3.fromRGB(26, 28, 32), glass = true, weight = 1 },
+		{ name = "bronze glass", color = Color3.fromRGB(84, 68, 54), glass = true, weight = 2 },
+		{ name = "silver glass", color = Color3.fromRGB(148, 154, 158), glass = true, weight = 2 },
+		{ name = "green-gray glass", color = Color3.fromRGB(78, 92, 86), glass = true, weight = 1 },
+		{
+			name = "dark gray concrete",
+			color = Color3.fromRGB(92, 94, 96),
+			material = Enum.Material.Concrete,
+			weight = 2,
+		},
+		{
+			name = "light gray stone",
+			color = Color3.fromRGB(198, 196, 190),
+			material = Enum.Material.Limestone,
+			weight = 2,
+		},
+		{
+			name = "white concrete",
+			color = Color3.fromRGB(222, 220, 214),
+			material = Enum.Material.Concrete,
+			weight = 1,
+		},
+		{
+			name = "brown brick",
+			color = Color3.fromRGB(118, 78, 60),
+			material = Enum.Material.Brick,
+			weight = 2,
+		},
+		{
+			name = "tan stone",
+			color = Color3.fromRGB(178, 160, 134),
+			material = Enum.Material.Sandstone,
+			weight = 2,
+		},
+		{
+			name = "charcoal panel",
+			color = Color3.fromRGB(56, 58, 62),
+			material = Enum.Material.Metal,
+			weight = 1,
+		},
+		{
+			name = "warm gray panel",
+			color = Color3.fromRGB(132, 126, 118),
+			material = Enum.Material.Metal,
+			weight = 1,
+		},
 	}
-	local STONE = {
-		Color3.fromRGB(176, 170, 158),
-		Color3.fromRGB(150, 146, 138),
-		Color3.fromRGB(196, 190, 178),
-		Color3.fromRGB(140, 110, 96),
-	}
-	local function pick(list)
-		return list[math.floor(r(1, #list + 0.999))]
+	local totalWeight = 0
+	for _, f in FINISHES do
+		totalWeight += f.weight
+	end
+	local function pickFinish()
+		local roll = r(0, totalWeight)
+		for _, f in FINISHES do
+			roll -= f.weight
+			if roll <= 0 then
+				return f
+			end
+		end
+		return FINISHES[#FINISHES]
+	end
+	-- Slight per-building shade shift so two towers with the same finish still differ a little.
+	local function shade(c: Color3, amount: number): Color3
+		return Color3.new(
+			math.clamp(c.R + amount, 0, 1),
+			math.clamp(c.G + amount, 0, 1),
+			math.clamp(c.B + amount, 0, 1)
+		)
 	end
 	local function deco(p)
 		noCollide(p)
@@ -1525,9 +1693,13 @@ section("Skyline", function()
 
 	local function tower(x: number, z: number, w: number, d: number, h: number)
 		local m = model(root, "Tower")
-		local glassy = r(0, 1) < 0.6
-		local color = if glassy then pick(GLASS) else pick(STONE)
-		local material = if glassy then Enum.Material.Glass else Enum.Material.Concrete
+		local finish = pickFinish()
+		local glassy = finish.glass == true
+		local color = shade(finish.color, r(-0.03, 0.03))
+		local material = if glassy then Enum.Material.Glass else finish.material
+		-- Trim (floor lines, mullions) is a little lighter than dark facades and darker than light ones.
+		local lum = color.R * 0.3 + color.G * 0.59 + color.B * 0.11
+		local trim = shade(color, if lum < 0.45 then 0.12 else -0.14)
 		local tiers = if h > 140 then 3 elseif h > 70 then 2 else 1
 		local y, tw, td = 0, w, d
 		for i = 1, tiers do
@@ -1546,7 +1718,7 @@ section("Skyline", function()
 				body.Reflectance = 0.25
 			end
 			-- Floor lines (every 6 studs ~ one story)
-			local lineColor = if glassy then Color3.fromRGB(110, 116, 120) else Color3.fromRGB(120, 116, 108)
+			local lineColor = trim
 			for fy = y + 6, y + th - 2, 6 do
 				deco(
 					box(
@@ -1559,7 +1731,8 @@ section("Skyline", function()
 					)
 				)
 			end
-			-- Stone towers: vertical window bands on the city-facing (south) side
+			-- City-facing (south) side: solid facades get vertical window bands; glass curtain walls
+			-- get thin mullions so they read as panels, not one sheet.
 			if not glassy then
 				local cols = math.max(2, math.floor(tw / 5))
 				for c = 0, cols - 1 do
@@ -1571,11 +1744,26 @@ section("Skyline", function()
 							"WindowBand",
 							{ cx - half, y + 1.5, z + td / 2 },
 							{ cx + half, y + th - 1, z + td / 2 + 0.15 },
-							GLASS[3],
+							DARK_WINDOW,
 							Enum.Material.Glass
 						)
 					)
 					strip.Reflectance = 0.2
+				end
+			else
+				local cols = math.max(2, math.floor(tw / 4))
+				for c = 1, cols - 1 do
+					local cx = x - tw / 2 + c * tw / cols
+					deco(
+						box(
+							m,
+							"Mullion",
+							{ cx - 0.2, y, z + td / 2 },
+							{ cx + 0.2, y + th, z + td / 2 + 0.2 },
+							trim,
+							Enum.Material.Metal
+						)
+					)
 				end
 			end
 			deco(

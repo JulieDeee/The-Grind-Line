@@ -4,6 +4,9 @@
 
 # Build output
 /build/
+
+# Tree meshes (rebuilt exactly by `lune run tools/build-trees`)
+/assets/trees/*.obj
 *.rbxl.lock
 *.rbxlx.lock
 

@@ -23,7 +23,7 @@ Install the **Rojo** plugin in Roblox Studio (Plugins → Manage Plugins, or `ro
    rojo serve
    ```
 2. In Studio, open `build/TheGrindLine.rbxl` (never another game), then in the Plugins tab open **Rojo**, set the port to **34880**, and click **Connect**. Check the confirmation shows **TheGrindLine** before accepting.
-3. Edit code in `src/`; Studio updates live. Build the map and models in Studio itself.
+3. Edit code in `src/`; Studio updates live. The map is generated from code too (see **Map** below).
 
 ## Checks
 
@@ -64,6 +64,27 @@ To check a facade or wall up close, render a flat front view (writes `build/elev
 ```powershell
 lune run tools/preview-elevation Houses OakLn16 fromNorth
 ```
+
+### Tree meshes
+
+The trees are real 3D meshes grown from code (trunk, branches, thousands of leaves). They have to be uploaded to Roblox once through Studio; until then the map uses simpler part-built trees.
+
+1. Make the mesh files (already done if `assets/trees/*.obj` exist):
+   ```powershell
+   lune run tools/build-trees
+   ```
+2. In Studio, **Home → Import 3D**, pick `assets/trees/Maple.obj`, leave the settings as they are, and click **Import**. Do the same for `Oak.obj`, `Birch.obj` and `Pine.obj`. Each appears in Workspace as a model.
+3. In the Explorer, select those four models, right-click → **Save to File…**, and save as `assets/TreeModels.rbxm` in this project folder.
+4. Read the mesh IDs from that file, then regenerate the map:
+   ```powershell
+   lune run tools/import-tree-ids
+   ```
+   ```powershell
+   lune run tools/build-map
+   ```
+5. Delete the four imported models from Workspace (the map now has its own copies).
+
+To look at a tree mesh without Studio, `lune run tools/preview-mesh Maple` writes `build/mesh-Maple.bmp`.
 
 Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarWash`) and an `Address` attribute. Don't hand-edit the map in Studio; changes there are overwritten the next time the map is generated.
 
