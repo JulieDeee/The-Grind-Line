@@ -1,6 +1,6 @@
 # The Grind Line
 
-*From pocket change to an empire.* A Roblox career and lifestyle sim. Code is in Luau and synced into Roblox Studio with Rojo.
+*Grind today. Own the city tomorrow.* A Roblox career and lifestyle sim. Code is in Luau and synced into Roblox Studio with Rojo.
 
 - Design plan: [docs/DESIGN_BRIEF_RESPONSE.md](docs/DESIGN_BRIEF_RESPONSE.md)
 - Concept mockups (browser only, not the game): [mockups/index.html](mockups/index.html)
