@@ -73,7 +73,11 @@ Blades need **Workspace → Terrain → Decoration** ticked. `rojo build` sets i
 
 ### Tree meshes
 
-The trees are real 3D meshes grown from code (trunk, branches, thousands of leaves). They have to be uploaded to Roblox once through Studio; until then the map uses simpler part-built trees.
+The trees are real 3D meshes grown from code (trunk, branches, thousands of leaves). They have to be uploaded to Roblox once; until then the map uses simpler part-built trees. They are uploaded already, and their IDs are in `assets/trees/mesh-ids.json`. Redo this only if you change `tools/build-trees.luau`.
+
+**With Claude and the Studio MCP:** `lune run tools/trees-to-glb` writes `build/upload/<Tree>.glb`. Claude uploads those as models, reads each piece's mesh ID, size and position, and writes `mesh-ids.json` (Studio needs `build/upload` approved and the asset read/write permissions in Assistant Settings → MCP Permissions). The upload turns each tree half a turn, which is why `mesh-ids.json` stores each piece's `center`.
+
+**By hand:**
 
 1. Make the mesh files (already done if `assets/trees/*.obj` exist):
    ```powershell

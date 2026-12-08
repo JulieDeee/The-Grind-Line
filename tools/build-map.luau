@@ -307,19 +307,24 @@ local function meshTree(parent: any, x: number, z: number, scale: number, specie
 	for group, b in TREE_BOUNDS[species].groups do
 		local entry = TREE_IDS[species] and TREE_IDS[species][group]
 		if entry then
+			-- Where the piece sits in the uploaded tree. Uploading a .glb turns the whole tree half a turn,
+			-- so mesh-ids.json records each piece's measured center; older files fall back to the OBJ's.
+			local c = entry.center or b.center
 			local p = basePart(
 				"Part",
 				m,
 				group,
 				Vector3.new(b.size[1], b.size[2], b.size[3]) * k,
-				base * CFrame.new(b.center[1] * k, b.center[2] * k, b.center[3] * k),
+				base * CFrame.new(c[1] * k, c[2] * k, c[3] * k),
 				if group == "BarkMarks" then look[group] else shiftColor(look[group], tint)
 			)
 			noCollide(p)
 			new("SpecialMesh", p, {
 				MeshType = Enum.MeshType.FileMesh,
 				MeshId = `rbxassetid://{entry.id}`,
-				Scale = Vector3.new(1, 1, 1) * (k * entry.nativeScale),
+				-- A SpecialMesh draws the mesh at its uploaded size times Scale, and the uploaded size is
+				-- nativeScale times the OBJ size, so divide to get k times the OBJ size.
+				Scale = Vector3.new(1, 1, 1) * (k / entry.nativeScale),
 			})
 		end
 	end
