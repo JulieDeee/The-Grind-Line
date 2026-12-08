@@ -32,11 +32,50 @@
     },
     "Lighting": {
       "$properties": {
+        "Technology": "Future",
         "ClockTime": 14.5,
         "GeographicLatitude": 35,
         "Brightness": 3,
+        "ShadowSoftness": 0.2,
+        "OutdoorAmbient": [0.45, 0.46, 0.5],
+        "Ambient": [0.18, 0.18, 0.2],
         "EnvironmentDiffuseScale": 1,
         "EnvironmentSpecularScale": 1
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.3,
+          "Offset": 0.15,
+          "Color": [0.78, 0.82, 0.87],
+          "Decay": [0.45, 0.5, 0.58],
+          "Glare": 0.15,
+          "Haze": 1.6
+        }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.01,
+          "Contrast": 0.1,
+          "Saturation": -0.1,
+          "TintColor": [1.0, 0.98, 0.95]
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.3,
+          "Size": 24,
+          "Threshold": 1.8
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.03,
+          "Spread": 0.5
+        }
       }
     },
     "Players": {

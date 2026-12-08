@@ -26,56 +26,64 @@ local WALK_SPEED = 16 -- Roblox default studs per second
 local MAX_WALK_SECONDS = 25
 
 ----------------------------------------------------------------------------------------------------
--- Palette (greybox, but already in the brand direction)
+-- Palette: muted, real-world colors. Realism comes mostly from Lighting (Future + Atmosphere,
+-- see default.project.json) plus Roblox's PBR materials, so every surface names a material.
 ----------------------------------------------------------------------------------------------------
 local COLORS = {
-	Grass = Color3.fromRGB(122, 190, 98),
-	TallGrass = Color3.fromRGB(92, 158, 70),
-	ParkGrass = Color3.fromRGB(108, 182, 92),
-	Road = Color3.fromRGB(88, 94, 106),
+	Grass = Color3.fromRGB(96, 138, 66),
+	TallGrass = Color3.fromRGB(82, 122, 54),
+	ParkGrass = Color3.fromRGB(92, 134, 62),
+	Road = Color3.fromRGB(70, 72, 76),
 	Sidewalk = Color3.fromRGB(163, 167, 174),
-	Dash = Color3.fromRGB(245, 211, 107),
-	Crosswalk = Color3.fromRGB(240, 240, 240),
-	Driveway = Color3.fromRGB(196, 201, 208),
-	Soil = Color3.fromRGB(139, 107, 74),
-	Water = Color3.fromRGB(124, 200, 242),
-	Trunk = Color3.fromRGB(122, 92, 62),
-	Leaves = Color3.fromRGB(63, 145, 70),
-	LeavesDark = Color3.fromRGB(47, 125, 42),
-	White = Color3.fromRGB(245, 243, 238),
-	Navy = Color3.fromRGB(15, 27, 45),
-	Emerald = Color3.fromRGB(16, 185, 129),
-	Gold = Color3.fromRGB(245, 184, 61),
-	Wood = Color3.fromRGB(201, 167, 124),
-	Glass = Color3.fromRGB(168, 220, 247),
-	Skyline = Color3.fromRGB(138, 165, 196),
-	SkylineDark = Color3.fromRGB(111, 143, 179),
-	RoofA = Color3.fromRGB(70, 82, 104),
-	RoofB = Color3.fromRGB(181, 83, 60),
-	Trim = Color3.fromRGB(252, 251, 248),
-	AptWall = Color3.fromRGB(233, 225, 211),
-	Foundation = Color3.fromRGB(150, 150, 146),
-	Brick = Color3.fromRGB(150, 78, 60),
-	Knob = Color3.fromRGB(212, 170, 60),
+	Dash = Color3.fromRGB(214, 176, 62),
+	Crosswalk = Color3.fromRGB(225, 225, 220),
+	Driveway = Color3.fromRGB(176, 174, 168),
+	Soil = Color3.fromRGB(84, 60, 42),
+	Water = Color3.fromRGB(52, 88, 96),
+	Trunk = Color3.fromRGB(86, 68, 54),
+	BirchBark = Color3.fromRGB(222, 218, 208),
+	Leaves = Color3.fromRGB(70, 104, 48),
+	LeavesDark = Color3.fromRGB(52, 84, 38),
+	LeavesLight = Color3.fromRGB(98, 128, 60),
+	White = Color3.fromRGB(236, 234, 228),
+	Navy = Color3.fromRGB(38, 42, 48), -- used as charcoal / dark metal
+	Emerald = Color3.fromRGB(30, 86, 62), -- deep green (street signs, trims)
+	Gold = Color3.fromRGB(156, 118, 66), -- muted mustard (rug)
+	Wood = Color3.fromRGB(150, 112, 76),
+	Gravel = Color3.fromRGB(168, 154, 128),
+	Glass = Color3.fromRGB(58, 72, 82), -- reflective glass on solid walls
+	ClearGlass = Color3.fromRGB(170, 190, 200), -- see-through windows
+	RoofA = Color3.fromRGB(60, 60, 62),
+	RoofB = Color3.fromRGB(92, 72, 60),
+	Trim = Color3.fromRGB(238, 236, 230),
+	AptWall = Color3.fromRGB(214, 204, 188),
+	Foundation = Color3.fromRGB(140, 138, 132),
+	Brick = Color3.fromRGB(128, 70, 54),
+	Knob = Color3.fromRGB(176, 140, 78),
+	Coping = Color3.fromRGB(120, 118, 112),
+	AwningGreen = Color3.fromRGB(36, 78, 58),
+	AwningRed = Color3.fromRGB(108, 40, 40),
+	AwningNavy = Color3.fromRGB(42, 50, 66),
 }
 
 -- Shutter / front-door accent per house
 local ACCENTS = {
-	Color3.fromRGB(34, 57, 92), -- navy
-	Color3.fromRGB(5, 120, 90), -- deep emerald
-	Color3.fromRGB(140, 45, 45), -- barn red
-	Color3.fromRGB(96, 120, 96), -- sage
+	Color3.fromRGB(36, 50, 72), -- navy
+	Color3.fromRGB(38, 66, 48), -- hunter green
+	Color3.fromRGB(100, 36, 34), -- oxblood
+	Color3.fromRGB(84, 94, 100), -- slate
 }
 
-local HOUSE_COLORS = {
-	Color3.fromRGB(244, 199, 161),
-	Color3.fromRGB(188, 217, 242),
-	Color3.fromRGB(246, 227, 166),
-	Color3.fromRGB(215, 198, 240),
-	Color3.fromRGB(198, 230, 207),
-	Color3.fromRGB(242, 193, 193),
-	Color3.fromRGB(191, 227, 234),
-	Color3.fromRGB(240, 217, 184),
+-- Exterior finish per house: siding, brick or stucco
+local HOUSE_FINISHES = {
+	{ color = Color3.fromRGB(224, 218, 204), material = Enum.Material.WoodPlanks },
+	{ color = Color3.fromRGB(128, 70, 54), material = Enum.Material.Brick },
+	{ color = Color3.fromRGB(170, 180, 182), material = Enum.Material.WoodPlanks },
+	{ color = Color3.fromRGB(206, 196, 174), material = Enum.Material.Plaster },
+	{ color = Color3.fromRGB(150, 160, 142), material = Enum.Material.WoodPlanks },
+	{ color = Color3.fromRGB(140, 82, 62), material = Enum.Material.Brick },
+	{ color = Color3.fromRGB(232, 230, 224), material = Enum.Material.WoodPlanks },
+	{ color = Color3.fromRGB(192, 176, 152), material = Enum.Material.Plaster },
 }
 
 ----------------------------------------------------------------------------------------------------
@@ -196,15 +204,109 @@ local function sign(p: any, text: string, face: string, textColor: any?, bg: any
 	return gui
 end
 
-local function tree(parent: any, x: number, z: number, scale: number?)
-	local s = scale or 1
-	local m = model(parent, "Tree")
-	cylinder(m, "Trunk", x, z, 0, 8 * s, 2.2 * s, COLORS.Trunk, Enum.Material.Wood)
-	ball(m, "Canopy", x, 11 * s, z, 12 * s, COLORS.Leaves)
-	ball(m, "Canopy2", x + 2.5 * s, 9.5 * s, z - 1.5 * s, 8 * s, COLORS.LeavesDark)
-	return m
+-- Deterministic pseudo-random numbers seeded by position, so trees vary but rebuild identically.
+local function rng(seedA: number, seedB: number): (lo: number, hi: number) -> number
+	local state = math.floor(math.abs(seedA * 7919 + seedB * 104729 + 12345)) % 2147483646 + 1
+	return function(lo: number, hi: number): number
+		state = (state * 16807) % 2147483647
+		return lo + (state / 2147483647) * (hi - lo)
+	end
 end
 
+-- A cylinder limb from a start point: yaw turns it around Y, tilt raises it from horizontal.
+-- Returns the part and the limb's end point.
+local function limb(
+	parent: any,
+	name: string,
+	start: any,
+	yaw: number,
+	tilt: number,
+	length: number,
+	diameter: number,
+	color: any
+)
+	local dir = Vector3.new(math.cos(yaw) * math.cos(tilt), math.sin(tilt), -math.sin(yaw) * math.cos(tilt))
+	local mid = start + dir * (length / 2)
+	local cf = CFrame.new(mid.X, mid.Y, mid.Z) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(0, 0, tilt)
+	local p =
+		basePart("Part", parent, name, Vector3.new(length, diameter, diameter), cf, color, Enum.Material.Wood)
+	p.Shape = Enum.PartType.Cylinder
+	return p, start + dir * length
+end
+
+-- Natural-looking tree from parts: tapered trunk, angled branches, and a canopy of overlapping
+-- leaf clusters in three greens. kind = "Broadleaf" (oak/maple) or "Birch"; random if omitted.
+local function tree(parent: any, x: number, z: number, scale: number?, kind: string?)
+	local s = scale or 1
+	local r = rng(x, z)
+	local k = kind or (if r(0, 1) < 0.22 then "Birch" else "Broadleaf")
+	local birch = k == "Birch"
+	local m = model(parent, "Tree", { Kind = k })
+	local bark = if birch then COLORS.BirchBark else COLORS.Trunk
+
+	-- Trunk: three tapering segments with a slight lean
+	local height = (if birch then 13 else 9) * s * r(0.85, 1.15)
+	local diameter = (if birch then 1.2 else 2.3) * s
+	local leanYaw, leanTilt = r(0, math.pi * 2), math.rad(90 - r(0, 6))
+	local point = Vector3.new(x, 0, z)
+	for i = 1, 3 do
+		local _, top = limb(
+			m,
+			"Trunk",
+			point,
+			leanYaw,
+			leanTilt,
+			height / 3 + 0.3,
+			diameter * (1 - (i - 1) * 0.18),
+			bark
+		)
+		point = top - Vector3.new(0, 0.3, 0)
+	end
+	local top = point
+
+	-- Branches
+	local ends = {}
+	local branches = if birch then 3 else math.floor(r(4, 6))
+	for i = 1, branches do
+		local h = height * r(0.55, 0.9)
+		local start = Vector3.new(x + (top.X - x) * h / height, h, z + (top.Z - z) * h / height)
+		local yaw = (i / branches) * math.pi * 2 + r(-0.5, 0.5)
+		local _, tip = limb(
+			m,
+			"Branch",
+			start,
+			yaw,
+			math.rad(r(30, 55)),
+			(if birch then 3 else 4.5) * s * r(0.8, 1.2),
+			diameter * 0.35,
+			bark
+		)
+		table.insert(ends, tip)
+	end
+
+	-- Canopy: clusters around the crown and at each branch tip
+	local radius = (if birch then 4.2 else 6.5) * s
+	local center = top + Vector3.new(0, radius * 0.35, 0)
+	local greens = { COLORS.Leaves, COLORS.LeavesDark, COLORS.LeavesLight, COLORS.Leaves }
+	local function cluster(pos, size)
+		local leaf = ball(m, "Leaves", pos.X, pos.Y, pos.Z, size, greens[math.floor(r(1, #greens + 0.999))])
+		leaf.Material = Enum.Material.LeafyGrass
+		return leaf
+	end
+	cluster(center, radius * 1.3)
+	for _ = 1, (if birch then 5 else 7) do
+		local a = r(0, math.pi * 2)
+		local d = radius * r(0.3, 0.75)
+		cluster(
+			center + Vector3.new(math.cos(a) * d, r(-0.4, 0.5) * radius, math.sin(a) * d),
+			radius * r(0.7, 1.05)
+		)
+	end
+	for _, tip in ends do
+		cluster(tip + Vector3.new(0, radius * 0.15, 0), radius * r(0.6, 0.9))
+	end
+	return m
+end
 ----------------------------------------------------------------------------------------------------
 -- Trim helpers. All of these are for walls whose surface faces along Z.
 --   zFace = Z of the wall surface, out = -1 if the trim sticks out toward -Z, +1 toward +Z.
@@ -267,8 +369,17 @@ local function glassPane(
 	transparency: number?
 )
 	local ga, gb = zSpan(zFace, out, 0.1)
-	local g = box(parent, "Glass", { x0, y0, ga }, { x1, y1, gb }, COLORS.Glass, Enum.Material.Glass)
-	g.Transparency = transparency or 0.25
+	local clear = (transparency or 0) > 0.3
+	local g = box(
+		parent,
+		"Glass",
+		{ x0, y0, ga },
+		{ x1, y1, gb },
+		if clear then COLORS.ClearGlass else COLORS.Glass,
+		Enum.Material.Glass
+	)
+	g.Transparency = transparency or 0
+	g.Reflectance = if clear then 0.05 else 0.2
 	local ma, mb = zSpan(zFace, out, 0.2)
 	local mx, my = (x0 + x1) / 2, (y0 + y1) / 2
 	box(parent, "Muntin", { mx - 0.12, y0, ma }, { mx + 0.12, y1, mb }, COLORS.Trim)
@@ -333,7 +444,7 @@ local function frontDoor(
 		COLORS.Glass,
 		Enum.Material.Glass
 	)
-	top.Transparency = 0.3
+	top.Reflectance = 0.2
 	local ka, kb = zSpan(zFace, out, 0.5)
 	box(m, "Knob", { x1 - 1.0, y0 + 3.4, ka }, { x1 - 0.6, y0 + 3.8, kb }, COLORS.Knob, Enum.Material.Metal)
 	casing(m, x0, x1, y0, y1, zFace, out, { width = 0.8 })
@@ -371,7 +482,7 @@ end
 
 section("Ground", function()
 	local root = folder(nil, "Ground")
-	box(root, "Grass", { -260, -2, -260 }, { 260, 0, 260 }, COLORS.Grass, Enum.Material.Grass)
+	box(root, "Grass", { -700, -2, -640 }, { 700, 0, 320 }, COLORS.Grass, Enum.Material.Grass)
 	-- Invisible walls keep players inside the Phase 1 neighborhood.
 	local walls = folder(root, "Boundary")
 	local H = 80
@@ -535,27 +646,48 @@ section("Apartment", function()
 	local wallColor = COLORS.AptWall
 	local wb, wt = floorTop + 4, floorTop + 10 -- window bottom / top
 	-- West / east walls
-	box(unit, "WallWest", { a.minX, floorTop, a.minZ }, { a.minX + t, H, a.maxZ }, wallColor)
-	box(unit, "WallEast", { a.maxX - t, floorTop, a.minZ }, { a.maxX, H, a.maxZ }, wallColor)
+	box(
+		unit,
+		"WallWest",
+		{ a.minX, floorTop, a.minZ },
+		{ a.minX + t, H, a.maxZ },
+		wallColor,
+		Enum.Material.Plaster
+	)
+	box(
+		unit,
+		"WallEast",
+		{ a.maxX - t, floorTop, a.minZ },
+		{ a.maxX, H, a.maxZ },
+		wallColor,
+		Enum.Material.Plaster
+	)
 
 	-- South (front) wall: door opening 6 x 9, plus a window east of the door
 	local d0, d1, dTop = DOOR.x - 3, DOOR.x + 3, floorTop + 9
 	local fw0, fw1 = -58, -50
 	local zf0, zf1 = a.maxZ - t, a.maxZ -- inner / outer surface
-	box(unit, "WallFrontLeft", { a.minX, floorTop, zf0 }, { d0, H, zf1 }, wallColor)
-	box(unit, "WallFrontAboveDoor", { d0, dTop, zf0 }, { d1, H, zf1 }, wallColor)
-	box(unit, "WallFrontMid", { d1, floorTop, zf0 }, { fw0, H, zf1 }, wallColor)
-	box(unit, "WallFrontBelowWindow", { fw0, floorTop, zf0 }, { fw1, wb, zf1 }, wallColor)
-	box(unit, "WallFrontAboveWindow", { fw0, wt, zf0 }, { fw1, H, zf1 }, wallColor)
-	box(unit, "WallFrontRight", { fw1, floorTop, zf0 }, { a.maxX, H, zf1 }, wallColor)
+	box(unit, "WallFrontLeft", { a.minX, floorTop, zf0 }, { d0, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallFrontAboveDoor", { d0, dTop, zf0 }, { d1, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallFrontMid", { d1, floorTop, zf0 }, { fw0, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(
+		unit,
+		"WallFrontBelowWindow",
+		{ fw0, floorTop, zf0 },
+		{ fw1, wb, zf1 },
+		wallColor,
+		Enum.Material.Plaster
+	)
+	box(unit, "WallFrontAboveWindow", { fw0, wt, zf0 }, { fw1, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallFrontRight", { fw1, floorTop, zf0 }, { a.maxX, H, zf1 }, wallColor, Enum.Material.Plaster)
 
 	-- North (back) wall with a window looking toward the skyline
 	local w0, w1 = -76, -64
 	local zb0, zb1 = a.minZ, a.minZ + t -- outer / inner surface
-	box(unit, "WallBackLeft", { a.minX, floorTop, zb0 }, { w0, H, zb1 }, wallColor)
-	box(unit, "WallBackRight", { w1, floorTop, zb0 }, { a.maxX, H, zb1 }, wallColor)
-	box(unit, "WallBackBelow", { w0, floorTop, zb0 }, { w1, wb, zb1 }, wallColor)
-	box(unit, "WallBackAbove", { w0, wt, zb0 }, { w1, H, zb1 }, wallColor)
+	box(unit, "WallBackLeft", { a.minX, floorTop, zb0 }, { w0, H, zb1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallBackRight", { w1, floorTop, zb0 }, { a.maxX, H, zb1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallBackBelow", { w0, floorTop, zb0 }, { w1, wb, zb1 }, wallColor, Enum.Material.Plaster)
+	box(unit, "WallBackAbove", { w0, wt, zb0 }, { w1, H, zb1 }, wallColor, Enum.Material.Plaster)
 
 	-- Trim: jamb linings, casings both sides, sills and aprons
 	local trim = folder(unit, "Trim")
@@ -634,7 +766,14 @@ section("Apartment", function()
 
 	-- Furniture (greybox blocks; replaced with meshes later)
 	local f = folder(unit, "Furniture")
-	box(f, "Bed", { -96, floorTop, -60 }, { -88, floorTop + 2.5, -48 }, COLORS.Emerald)
+	box(
+		f,
+		"Bed",
+		{ -96, floorTop, -60 },
+		{ -88, floorTop + 2.5, -48 },
+		Color3.fromRGB(176, 186, 196),
+		Enum.Material.Fabric
+	)
 	box(f, "Pillow", { -95.5, floorTop + 2.5, -59.5 }, { -88.5, floorTop + 3.3, -57 }, COLORS.White)
 	box(f, "Desk", { -60, floorTop, -61 }, { -48, floorTop + 3.5, -57 }, COLORS.Wood, Enum.Material.Wood)
 	box(f, "Kitchenette", { -97, floorTop, -44 }, { -94, floorTop + 4, -30 }, COLORS.White)
@@ -682,7 +821,14 @@ section("Apartment", function()
 	spawn.TopSurface = Enum.SurfaceType.Smooth
 
 	-- Upper floors (other residents) and roof trim
-	box(root, "UpperFloors", { a.minX, H, a.minZ }, { a.maxX, H + 18, a.maxZ }, COLORS.AptWall)
+	box(
+		root,
+		"UpperFloors",
+		{ a.minX, H, a.minZ },
+		{ a.maxX, H + 18, a.maxZ },
+		COLORS.AptWall,
+		Enum.Material.Plaster
+	)
 	box(
 		root,
 		"FloorBand",
@@ -700,7 +846,7 @@ section("Apartment", function()
 	for i = 0, 5 do
 		local x = a.minX + 5 + i * 8.6
 		local m = model(root, "UpperWindow")
-		glassPane(m, x, x + 5, H + 5, H + 12, a.maxZ, 1, 0.3)
+		glassPane(m, x, x + 5, H + 5, H + 12, a.maxZ, 1)
 		casing(m, x, x + 5, H + 5, H + 12, a.maxZ, 1, { sill = true })
 	end
 	for _, cx4 in { a.minX, a.maxX } do
@@ -792,14 +938,15 @@ local function buildLot(
 
 	-- House style alternates: 1 = one-story with covered porch, 2 = two-story with portico
 	local style = if colorIndex % 2 == 1 then 1 else 2
-	local houseColor = HOUSE_COLORS[(colorIndex - 1) % #HOUSE_COLORS + 1]
+	local finish = HOUSE_FINISHES[(colorIndex - 1) % #HOUSE_FINISHES + 1]
+	local houseColor, houseMat = finish.color, finish.material
 	local accent = ACCENTS[(colorIndex - 1) % #ACCENTS + 1]
 	local roofColor = if colorIndex % 4 < 2 then COLORS.RoofA else COLORS.RoofB
 	local hx0, hx1, hz0, hz1 = X(4), X(46), Z(42), Z(62)
 	local hH = if style == 1 then 13 else 22
 	local house = model(lot, "House", { Style = style })
 
-	box(house, "Walls", { hx0, 0, hz0 }, { hx1, hH, hz1 }, houseColor)
+	box(house, "Walls", { hx0, 0, hz0 }, { hx1, hH, hz1 }, houseColor, houseMat)
 	box(
 		house,
 		"Foundation",
@@ -849,7 +996,7 @@ local function buildLot(
 			COLORS.Glass,
 			Enum.Material.Glass
 		)
-		g.Transparency = 0.25
+		g.Reflectance = 0.2
 	end
 
 	-- Front walk, porch / portico and door
@@ -916,7 +1063,14 @@ local function buildLot(
 				)
 			end
 		end
-		box(porch, "Roof", { X(14.5), 10.4, hz0 - 6.6 }, { X(30.5), 11.0, hz0 }, roofColor)
+		box(
+			porch,
+			"Roof",
+			{ X(14.5), 10.4, hz0 - 6.6 },
+			{ X(30.5), 11.0, hz0 },
+			roofColor,
+			Enum.Material.Slate
+		)
 		box(porch, "Fascia", { X(14.5), 9.9, hz0 - 6.8 }, { X(30.5), 10.6, hz0 - 6.5 }, COLORS.Trim)
 	else
 		local portico = model(house, "Portico")
@@ -937,7 +1091,7 @@ local function buildLot(
 				COLORS.Trim
 			)
 		end
-		box(portico, "Roof", { X(18), 10.0, hz0 - 3.4 }, { X(27), 10.6, hz0 }, roofColor)
+		box(portico, "Roof", { X(18), 10.0, hz0 - 3.4 }, { X(27), 10.6, hz0 }, roofColor, Enum.Material.Slate)
 		box(portico, "Fascia", { X(18), 9.5, hz0 - 3.6 }, { X(27), 10.2, hz0 - 3.3 }, COLORS.Trim)
 	end
 	frontDoor(house, X(20), X(25), stepTop, stepTop + 8, hz0, -1, accent)
@@ -964,14 +1118,15 @@ local function buildLot(
 		-- side -1 = front slope (rises toward +Z), side 1 = back slope
 		local offset = side * (slab / 2) * math.cos(angle)
 		local cf = CFrame.new(cx2, slabY, ridgeZ + offset) * CFrame.Angles(side * angle, 0, 0)
-		basePart("Part", house, "Roof", Vector3.new(width, 1, slab), cf, roofColor)
+		basePart("Part", house, "Roof", Vector3.new(width, 1, slab), cf, roofColor, Enum.Material.Slate)
 	end
 	box(
 		house,
 		"RidgeCap",
 		{ cx2 - width / 2, hH + rise + 0.6, ridgeZ - 0.7 },
 		{ cx2 + width / 2, hH + rise + 1.3, ridgeZ + 0.7 },
-		roofColor
+		roofColor,
+		Enum.Material.Slate
 	)
 	-- Fascia boards along both eaves
 	local eaveY = slabY - (slab / 2) * math.sin(angle)
@@ -1001,7 +1156,8 @@ local function buildLot(
 				"Gable",
 				{ ex, y, ridgeZ - half },
 				{ ex + 0.6, y + rise / 6, ridgeZ + half },
-				houseColor
+				houseColor,
+				houseMat
 			)
 		end
 	end
@@ -1036,7 +1192,7 @@ local function buildLot(
 
 	-- Garage with a panelled door
 	local garage = model(lot, "Garage")
-	box(garage, "Walls", { X(47), 0, Z(46) }, { X(63), 11, Z(62) }, houseColor)
+	box(garage, "Walls", { X(47), 0, Z(46) }, { X(63), 11, Z(62) }, houseColor, houseMat)
 	box(
 		garage,
 		"Foundation",
@@ -1045,7 +1201,14 @@ local function buildLot(
 		COLORS.Foundation,
 		Enum.Material.Concrete
 	)
-	box(garage, "RoofCap", { X(46.5), 11, Z(45.5) }, { X(63.5), 11.8, Z(62.5) }, roofColor)
+	box(
+		garage,
+		"RoofCap",
+		{ X(46.5), 11, Z(45.5) },
+		{ X(63.5), 11.8, Z(62.5) },
+		roofColor,
+		Enum.Material.Slate
+	)
 	box(garage, "Fascia", { X(46.5), 10.5, Z(45.3) }, { X(63.5), 11.2, Z(45.6) }, COLORS.Trim)
 	local gz = Z(46)
 	box(garage, "Door", { X(49), 0.35, gz - 0.15 }, { X(61), 9, gz }, COLORS.Trim)
@@ -1068,13 +1231,20 @@ local function buildLot(
 			COLORS.Glass,
 			Enum.Material.Glass
 		)
-		g.Transparency = 0.2
+		g.Reflectance = 0.2
 	end
 	casing(garage, X(49), X(61), 0.35, 9, gz, -1, { width = 0.8 })
 
 	-- Mailbox with house number
 	cylinder(lot, "MailboxPost", X(4), Z(3), 0, 3.5, 0.5, COLORS.Navy, Enum.Material.Metal)
-	local box1 = box(lot, "Mailbox", { X(3), 3.5, Z(1.5) }, { X(5), 5, Z(4.5) }, COLORS.Emerald)
+	local box1 = box(
+		lot,
+		"Mailbox",
+		{ X(3), 3.5, Z(1.5) },
+		{ X(5), 5, Z(4.5) },
+		Color3.fromRGB(30, 30, 32),
+		Enum.Material.Metal
+	)
 	sign(box1, tostring(number), "Front", COLORS.White)
 	-- Address sign at the lot front
 	local plate = box(lot, "AddressSign", { X(6), 0.3, Z(1) }, { X(14), 3.3, Z(1.3) }, COLORS.White)
@@ -1115,30 +1285,33 @@ section("Shops", function()
 			name = "MAPLE MARKET",
 			x0 = 26,
 			x1 = 72,
-			color = Color3.fromRGB(253, 231, 196),
-			awning = COLORS.Gold,
+			color = COLORS.Brick,
+			awning = COLORS.AwningGreen,
+			material = Enum.Material.Brick,
 		},
 		{
 			id = "BikeShop",
 			name = "SPOKE & PEDAL",
 			x0 = 80,
 			x1 = 120,
-			color = Color3.fromRGB(209, 250, 229),
-			awning = COLORS.Emerald,
+			color = Color3.fromRGB(214, 204, 184),
+			awning = COLORS.AwningRed,
+			material = Enum.Material.Plaster,
 		},
 		{
 			id = "Clothing",
 			name = "THREADS",
 			x0 = 128,
 			x1 = 168,
-			color = Color3.fromRGB(227, 232, 251),
-			awning = COLORS.Navy,
+			color = Color3.fromRGB(200, 192, 176),
+			awning = COLORS.AwningNavy,
+			material = Enum.Material.Limestone,
 		},
 	}
 	for _, s in shops do
 		local m = model(root, s.id, { ShopId = s.id })
 		local z0, z1, H = -64, -34, 16
-		box(m, "Building", { s.x0, 0, z0 }, { s.x1, H, z1 }, s.color)
+		box(m, "Building", { s.x0, 0, z0 }, { s.x1, H, z1 }, s.color, s.material)
 		box(
 			m,
 			"Storefront",
@@ -1146,13 +1319,13 @@ section("Shops", function()
 			{ s.x1 - 4, 10, z1 + 0.2 },
 			COLORS.Glass,
 			Enum.Material.Glass
-		).Transparency =
-			0.35
+		).Reflectance =
+			0.2
 		local doorX = (s.x0 + s.x1) / 2
 		box(m, "Door", { doorX - 3, CURB, z1 }, { doorX + 3, 9, z1 + 0.3 }, COLORS.Navy)
 		-- Awning tilted out over the sidewalk
 		local cf = CFrame.new((s.x0 + s.x1) / 2, 11.2, z1 + 2.6) * CFrame.Angles(math.rad(-18), 0, 0)
-		basePart("Part", m, "Awning", Vector3.new(s.x1 - s.x0, 0.5, 5.6), cf, s.awning)
+		basePart("Part", m, "Awning", Vector3.new(s.x1 - s.x0, 0.5, 5.6), cf, s.awning, Enum.Material.Fabric)
 		local signPart = box(
 			m,
 			"SignBoard",
@@ -1161,7 +1334,14 @@ section("Shops", function()
 			COLORS.White
 		)
 		sign(signPart, s.name, "Back", COLORS.Navy)
-		box(m, "RoofCap", { s.x0 - 0.5, H, z0 - 0.5 }, { s.x1 + 0.5, H + 1.2, z1 + 0.5 }, s.awning)
+		box(
+			m,
+			"RoofCap",
+			{ s.x0 - 0.5, H, z0 - 0.5 },
+			{ s.x1 + 0.5, H + 1.2, z1 + 0.5 },
+			COLORS.Coping,
+			Enum.Material.Concrete
+		)
 	end
 	-- Bike rack in front of Spoke & Pedal (bicycle purchase spot, Day 11)
 	local rack = model(root, "BikeRack", { ShopId = "BikeShop" })
@@ -1174,10 +1354,16 @@ section("Shops", function()
 
 	-- Community center
 	local cc = model(root, "CommunityCenter", { PlaceId = "CommunityCenter" })
-	box(cc, "Building", { 40, 0, -150 }, { 120, 18, -104 }, Color3.fromRGB(249, 241, 216))
-	box(cc, "RoofCap", { 39, 18, -151 }, { 121, 19.5, -103 }, COLORS.Emerald)
-	box(cc, "Doors", { 74, 0, -104 }, { 86, 10, -103.7 }, COLORS.Glass, Enum.Material.Glass).Transparency =
-		0.3
+	box(
+		cc,
+		"Building",
+		{ 40, 0, -150 },
+		{ 120, 18, -104 },
+		Color3.fromRGB(196, 188, 170),
+		Enum.Material.Limestone
+	)
+	box(cc, "RoofCap", { 39, 18, -151 }, { 121, 19.5, -103 }, COLORS.Coping, Enum.Material.Concrete)
+	box(cc, "Doors", { 74, 0, -104 }, { 86, 10, -103.7 }, COLORS.Glass, Enum.Material.Glass).Reflectance = 0.2
 	local ccSign = box(cc, "SignBoard", { 60, 12, -104 }, { 100, 16, -103.7 }, COLORS.White)
 	sign(ccSign, "MAPLEWOOD COMMUNITY CENTER", "Back", COLORS.Navy)
 	box(cc, "Path", { 73, 0, -103 }, { 79, CURB, -34 }, COLORS.Sidewalk, Enum.Material.Concrete)
@@ -1190,11 +1376,11 @@ section("Park", function()
 	box(root, "Lawn", { x0, 0, z0 }, { x1, 0.25, z1 }, COLORS.ParkGrass, Enum.Material.Grass)
 	-- Loop path
 	local p = 0.3
-	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x1 - 10, p, z0 + 16 }, COLORS.Wood, Enum.Material.Sand)
-	box(root, "Path", { x0 + 10, 0, z1 - 16 }, { x1 - 10, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
-	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x0 + 16, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
-	box(root, "Path", { x1 - 16, 0, z0 + 10 }, { x1 - 10, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
-	box(root, "Path", { x1 - 10, 0, -58 }, { -98, p, -52 }, COLORS.Wood, Enum.Material.Sand) -- to the apartment side
+	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x1 - 10, p, z0 + 16 }, COLORS.Gravel, Enum.Material.Pebble)
+	box(root, "Path", { x0 + 10, 0, z1 - 16 }, { x1 - 10, p, z1 - 10 }, COLORS.Gravel, Enum.Material.Pebble)
+	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x0 + 16, p, z1 - 10 }, COLORS.Gravel, Enum.Material.Pebble)
+	box(root, "Path", { x1 - 16, 0, z0 + 10 }, { x1 - 10, p, z1 - 10 }, COLORS.Gravel, Enum.Material.Pebble)
+	box(root, "Path", { x1 - 10, 0, -58 }, { -98, p, -52 }, COLORS.Gravel, Enum.Material.Pebble) -- to the apartment side
 	-- Pond and fountain
 	cylinder(root, "PondEdge", -150, -110, 0, 0.6, 34, COLORS.Sidewalk, Enum.Material.Concrete)
 	local pond = cylinder(root, "Pond", -150, -110, 0, 0.7, 30, COLORS.Water, Enum.Material.Glass)
@@ -1290,28 +1476,173 @@ section("Trees", function()
 	return root
 end)
 
-section("Skyline", function()
-	-- Distant city backdrop (future districts). Not reachable; no collision or shadows.
-	local root = folder(nil, "Skyline")
-	local seed = 7
-	local function rand(a, b)
-		seed = (seed * 1103515245 + 12345) % 2147483648
-		return a + (seed % 1000) / 1000 * (b - a)
+section("TreeLine", function()
+	-- Woods around the edge of the neighborhood: frames the area and hides the open ground
+	-- between Maplewood and the city.
+	local root = folder(nil, "TreeLine")
+	local r = rng(3, 17)
+	for _, row in { -218, -234 } do
+		for x = -300, 300, 16 do
+			tree(root, x + r(-5, 5) + (if row == -234 then 8 else 0), row + r(-4, 4), r(0.95, 1.45))
+		end
 	end
-	local x = -300
-	while x < 300 do
-		local w = rand(18, 40)
-		local h = rand(60, 210)
-		local z = rand(-460, -380)
-		local color = if rand(0, 1) > 0.5 then COLORS.Skyline else COLORS.SkylineDark
-		local p = box(root, "Tower", { x, 0, z - w / 2 }, { x + w, h, z + w / 2 }, color)
-		noCollide(p)
-		p.CastShadow = false
-		x += w + rand(2, 14)
+	for x = -300, 300, 20 do
+		tree(root, x + r(-5, 5), 220 + r(-4, 4), r(0.9, 1.3))
+	end
+	for z = -200, 200, 20 do
+		tree(root, -220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3))
+		tree(root, 220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3))
 	end
 	return root
 end)
 
+section("Skyline", function()
+	-- Distant downtown (future districts): glass and stone towers with setbacks, floor lines,
+	-- window strips, parapets and rooftop equipment. The Atmosphere haze in Lighting softens it.
+	-- Not reachable; no collision or shadows.
+	local root = folder(nil, "Skyline")
+	local r = rng(11, 29)
+	local GLASS = {
+		Color3.fromRGB(52, 70, 84),
+		Color3.fromRGB(70, 86, 96),
+		Color3.fromRGB(44, 58, 66),
+		Color3.fromRGB(86, 98, 104),
+	}
+	local STONE = {
+		Color3.fromRGB(176, 170, 158),
+		Color3.fromRGB(150, 146, 138),
+		Color3.fromRGB(196, 190, 178),
+		Color3.fromRGB(140, 110, 96),
+	}
+	local function pick(list)
+		return list[math.floor(r(1, #list + 0.999))]
+	end
+	local function deco(p)
+		noCollide(p)
+		p.CastShadow = false
+		return p
+	end
+
+	local function tower(x: number, z: number, w: number, d: number, h: number)
+		local m = model(root, "Tower")
+		local glassy = r(0, 1) < 0.6
+		local color = if glassy then pick(GLASS) else pick(STONE)
+		local material = if glassy then Enum.Material.Glass else Enum.Material.Concrete
+		local tiers = if h > 140 then 3 elseif h > 70 then 2 else 1
+		local y, tw, td = 0, w, d
+		for i = 1, tiers do
+			local th = if i == tiers then h - y else h * (if i == 1 then 0.55 else 0.25)
+			local body = deco(
+				box(
+					m,
+					"Body",
+					{ x - tw / 2, y, z - td / 2 },
+					{ x + tw / 2, y + th, z + td / 2 },
+					color,
+					material
+				)
+			)
+			if glassy then
+				body.Reflectance = 0.25
+			end
+			-- Floor lines (every 6 studs ~ one story)
+			local lineColor = if glassy then Color3.fromRGB(110, 116, 120) else Color3.fromRGB(120, 116, 108)
+			for fy = y + 6, y + th - 2, 6 do
+				deco(
+					box(
+						m,
+						"FloorLine",
+						{ x - tw / 2 - 0.2, fy, z - td / 2 - 0.2 },
+						{ x + tw / 2 + 0.2, fy + 0.5, z + td / 2 + 0.2 },
+						lineColor,
+						Enum.Material.Metal
+					)
+				)
+			end
+			-- Stone towers: vertical window bands on the city-facing (south) side
+			if not glassy then
+				local cols = math.max(2, math.floor(tw / 5))
+				for c = 0, cols - 1 do
+					local cx = x - tw / 2 + (c + 0.5) * tw / cols
+					local half = tw / cols * 0.3
+					local strip = deco(
+						box(
+							m,
+							"WindowBand",
+							{ cx - half, y + 1.5, z + td / 2 },
+							{ cx + half, y + th - 1, z + td / 2 + 0.15 },
+							GLASS[3],
+							Enum.Material.Glass
+						)
+					)
+					strip.Reflectance = 0.2
+				end
+			end
+			deco(
+				box(
+					m,
+					"Parapet",
+					{ x - tw / 2 - 0.3, y + th, z - td / 2 - 0.3 },
+					{ x + tw / 2 + 0.3, y + th + 1.2, z + td / 2 + 0.3 },
+					Color3.fromRGB(118, 118, 116),
+					Enum.Material.Concrete
+				)
+			)
+			y += th
+			if i < tiers then
+				tw *= 0.78
+				td *= 0.78
+			end
+		end
+		-- Rooftop equipment
+		for _ = 1, 2 do
+			local mw = tw * r(0.2, 0.35)
+			local ox, oz = r(-tw / 4, tw / 4), r(-td / 4, td / 4)
+			deco(
+				box(
+					m,
+					"Mechanical",
+					{ x + ox - mw / 2, y + 1.2, z + oz - mw / 2 },
+					{ x + ox + mw / 2, y + 1.2 + r(3, 6), z + oz + mw / 2 },
+					Color3.fromRGB(150, 150, 146),
+					Enum.Material.Metal
+				)
+			)
+		end
+		if h > 170 then
+			deco(
+				cylinder(
+					m,
+					"Spire",
+					x,
+					z,
+					y + 1.2,
+					r(20, 40),
+					1.2,
+					Color3.fromRGB(170, 170, 170),
+					Enum.Material.Metal
+				)
+			)
+		end
+	end
+
+	-- Three rows: low-rise edge of town, mid-rise, then the tall downtown core
+	local rows = {
+		{ z = -300, depth = 10, w = { 22, 38 }, h = { 18, 40 }, gap = { 6, 18 } },
+		{ z = -390, depth = 20, w = { 20, 38 }, h = { 50, 130 }, gap = { 4, 14 } },
+		{ z = -490, depth = 25, w = { 28, 50 }, h = { 100, 230 }, gap = { 6, 16 } },
+	}
+	for _, row in rows do
+		local x = -360
+		while x < 360 do
+			local w = r(row.w[1], row.w[2])
+			local d = w * r(0.8, 1.2)
+			tower(x + w / 2, row.z + r(-row.depth, row.depth), w, d, r(row.h[1], row.h[2]))
+			x += w + r(row.gap[1], row.gap[2])
+		end
+	end
+	return root
+end)
 ----------------------------------------------------------------------------------------------------
 -- Walk-distance check: every job site must be within MAX_WALK_SECONDS of the spawn.
 -- "Walk" = spawn -> door, then straight line from the door x DETOUR (lawns are open, but houses
