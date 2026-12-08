@@ -6,7 +6,12 @@
 --     roads, sidewalks or driveways),
 --   * parts tagged TerrainGrass = "Replace" (the ground, lawns) are hidden so the terrain shows.
 --     Lawns stay as invisible job-site parts.
--- Terrain top sits at Y = 0, the same height as the ground parts it replaces.
+--
+-- The terrain surface must end up at Y = 0, level with the roads and sidewalks that sit on it. How
+-- high a filled block's surface lands depends on Roblox's voxel smoothing, so after filling, the
+-- service measures the surface with a raycast and refills lower or higher until it is within
+-- TOLERANCE of Y = 0. If it can't get there, it clears the terrain and keeps the part ground, so
+-- terrain never buries the streets.
 --
 -- The blades themselves are switched on by Terrain.Decoration in default.project.json; scripts
 -- can't change that property.
@@ -17,17 +22,30 @@ local GrassService = {}
 
 local GRASS = Color3.fromRGB(92, 130, 62)
 local SHORT_GRASS = Color3.fromRGB(88, 124, 60)
-local DEPTH = 4 -- one voxel layer, from Y = -4 up to Y = 0
+local DEPTH = 4 -- one voxel layer of terrain
+local TARGET_Y = 0
+local TOLERANCE = 0.1
+local MAX_TRIES = 5
 
 local function fill(
 	terrain: Terrain,
+	top: number,
 	x: number,
 	z: number,
 	sizeX: number,
 	sizeZ: number,
 	material: Enum.Material
 )
-	terrain:FillBlock(CFrame.new(x, -DEPTH / 2, z), Vector3.new(sizeX, DEPTH, sizeZ), material)
+	terrain:FillBlock(CFrame.new(x, top - DEPTH / 2, z), Vector3.new(sizeX, DEPTH, sizeZ), material)
+end
+
+-- Height of the terrain surface at (x, z), ignoring every part.
+local function surfaceAt(terrain: Terrain, x: number, z: number): number?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { terrain }
+	local hit = Workspace:Raycast(Vector3.new(x, 50, z), Vector3.new(0, -100, 0), params)
+	return if hit then hit.Position.Y else nil
 end
 
 function GrassService.Start()
@@ -43,21 +61,54 @@ function GrassService.Start()
 		return
 	end
 
+	local zones = {}
+	local probe: BasePart? = nil
+	for _, zone in marks:GetChildren() do
+		if zone:IsA("BasePart") then
+			table.insert(zones, zone)
+			-- Measure in the middle of the biggest zone, far from any edge.
+			if not probe or zone.Size.X * zone.Size.Z > probe.Size.X * probe.Size.Z then
+				probe = zone
+			end
+		end
+	end
+	if not probe then
+		warn("[GrassService] no grass zones; keeping part ground")
+		return
+	end
+
 	local terrain = Workspace.Terrain
 	terrain:SetMaterialColor(Enum.Material.Grass, GRASS)
 	terrain:SetMaterialColor(Enum.Material.LeafyGrass, SHORT_GRASS)
 
-	fill(terrain, 0, 0, half * 2, half * 2, Enum.Material.LeafyGrass)
-	local zones = 0
-	for _, zone in marks:GetChildren() do
-		if zone:IsA("BasePart") then
+	local function grow(top: number)
+		terrain:Clear()
+		fill(terrain, top, 0, 0, half * 2, half * 2, Enum.Material.LeafyGrass)
+		for _, zone in zones do
 			local p, s = zone.Position, zone.Size
-			fill(terrain, p.X, p.Z, s.X, s.Z, Enum.Material.Grass)
-			zones += 1
+			fill(terrain, top, p.X, p.Z, s.X, s.Z, Enum.Material.Grass)
 		end
 	end
 
-	-- Terrain is in place; hide the part ground it replaces.
+	local top, surface = TARGET_Y, nil
+	for try = 1, MAX_TRIES do
+		grow(top)
+		surface = surfaceAt(terrain, probe.Position.X, probe.Position.Z)
+		print(
+			string.format("[GrassService] try %d: filled to %.2f, surface at %s", try, top, tostring(surface))
+		)
+		if not surface or math.abs(surface - TARGET_Y) <= TOLERANCE then
+			break
+		end
+		top -= surface - TARGET_Y
+	end
+	if not surface or math.abs(surface - TARGET_Y) > TOLERANCE then
+		terrain:Clear()
+		warn("[GrassService] couldn't level the terrain at Y = 0; keeping part ground")
+		return
+	end
+
+	-- Terrain is in place and level; hide the part ground it replaces.
 	for _, part in map:GetDescendants() do
 		if part:IsA("BasePart") and part:GetAttribute("TerrainGrass") == "Replace" then
 			part.Transparency = 1
@@ -65,7 +116,7 @@ function GrassService.Start()
 			part.CastShadow = false
 		end
 	end
-	print(`[GrassService] grew grass in {zones} zones`)
+	print(`[GrassService] grew grass in {#zones} zones, surface at {string.format("%.2f", surface)}`)
 end
 
 return GrassService
