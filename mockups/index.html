@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Empire — Concept Mockups</title>
+<style>
+  :root{
+    --emerald:#10b981; --emerald-d:#059669; --emerald-l:#d1fae5;
+    --navy:#0f1b2d; --navy-2:#172a45; --navy-3:#22395c;
+    --gold:#f5b83d; --gold-d:#d99a1c;
+    --white:#ffffff; --off:#f4f6f8; --muted:#8a99ad; --line:#e3e8ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--off);color:var(--navy)}
+  .disclaimer{background:#fff4d6;border-bottom:2px solid var(--gold);padding:10px 24px;font-size:14px;text-align:center}
+  header{background:var(--navy);color:#fff;padding:36px 24px 28px;text-align:center}
+  header h1{margin:0;font-size:40px;letter-spacing:2px}
+  header h1 span{color:var(--emerald)}
+  header p{margin:6px 0 0;color:var(--gold);font-weight:600}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px;background:var(--navy-2);position:sticky;top:0;z-index:5}
+  nav a{color:#cfe;text-decoration:none;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--navy-3)}
+  nav a:hover{background:var(--emerald-d);color:#fff}
+  section{max-width:1180px;margin:0 auto;padding:44px 24px}
+  section h2{margin:0 0 4px;font-size:26px}
+  section .sub{margin:0 0 22px;color:#51627a}
+  .card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(15,27,45,.08);padding:20px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+  .note{font-size:13px;color:#51627a;max-width:360px;line-height:1.55}
+  .note h4{margin:0 0 6px;color:var(--navy);font-size:15px}
+  .note ul{padding-left:18px;margin:6px 0}
+
+  /* ---------- Logo ---------- */
+  .logo{display:flex;align-items:center;gap:14px;justify-content:center}
+  .title-screen{position:relative;border-radius:18px;overflow:hidden;height:420px;
+    background:linear-gradient(180deg,#7cc8f2 0%,#bfe6fb 55%,#9bd98a 55%,#6cc36a 100%)}
+  .title-screen .sky{position:absolute;left:0;right:0;bottom:45%;height:160px}
+  .title-screen .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  .title-panel{background:rgba(15,27,45,.86);backdrop-filter:blur(6px);padding:26px 40px;border-radius:22px;text-align:center;color:#fff}
+  .title-panel h3{margin:0;font-size:46px;letter-spacing:3px}
+  .title-panel h3 span{color:var(--emerald)}
+  .title-panel p{margin:4px 0 16px;color:var(--gold);font-weight:600}
+  .btn{display:inline-block;border:none;border-radius:14px;padding:12px 30px;font-weight:700;font-size:16px;cursor:pointer}
+  .btn.primary{background:var(--emerald);color:#fff;box-shadow:0 4px 0 var(--emerald-d)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+  .btn.gold{background:var(--gold);color:var(--navy);box-shadow:0 4px 0 var(--gold-d)}
+  .btn.red{background:#ef4444;color:#fff;box-shadow:0 4px 0 #b91c1c}
+
+  /* ---------- Phone ---------- */
+  .phone{width:300px;height:620px;border-radius:44px;background:#0b1320;padding:12px;box-shadow:0 18px 40px rgba(15,27,45,.35), inset 0 0 0 2px #2b3a52;position:relative;flex:none}
+  .screen{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;color:#fff}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#0b1320;border-radius:12px;z-index:3}
+  .status{display:flex;justify-content:space-between;padding:12px 22px 0;font-size:12px;font-weight:600;position:relative;z-index:2}
+  .wall{background:radial-gradient(circle at 30% 10%,#1fd19b 0%,#0e7a5b 35%,#0f1b2d 80%)}
+  .clock{text-align:center;margin-top:26px}
+  .clock .t{font-size:54px;font-weight:300}
+  .clock .d{font-size:13px;opacity:.8}
+  .widget{margin:18px 18px 0;background:rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;backdrop-filter:blur(8px)}
+  .widget small{opacity:.75;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+  .widget .big{font-size:26px;font-weight:700;color:var(--gold)}
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:20px 18px}
+  .app{text-align:center;font-size:10.5px}
+  .icon{width:52px;height:52px;border-radius:15px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .icon.locked{background:rgba(255,255,255,.1)!important;color:rgba(255,255,255,.45);font-size:18px}
+  .app.lockedlbl{opacity:.5}
+  .dock{position:absolute;bottom:14px;left:14px;right:14px;background:rgba(255,255,255,.14);border-radius:24px;padding:10px;display:flex;justify-content:space-around}
+  .badge{position:absolute;margin-left:38px;margin-top:-6px;background:#ef4444;border-radius:999px;font-size:10px;padding:1px 6px;font-weight:700}
+
+  /* incoming call */
+  .call{background:linear-gradient(180deg,#0f1b2d 0%,#123a37 60%,#0e7a5b 100%);display:flex;flex-direction:column;align-items:center}
+  .call .label{margin-top:40px;letter-spacing:3px;font-size:12px;color:var(--emerald);font-weight:700}
+  .ring{position:relative;margin-top:18px;width:120px;height:120px}
+  .ring::before,.ring::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(16,185,129,.55);animation:pulse 1.6s infinite}
+  .ring::after{animation-delay:.8s}
+  @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+  .portrait{width:120px;height:120px;border-radius:50%;background:#f3d7c0;border:4px solid #fff;overflow:hidden}
+  .call h3{margin:14px 0 0;font-size:24px}
+  .call .loc{font-size:13px;opacity:.75}
+  .quote{margin:14px 18px 0;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;font-size:13px;font-style:italic;line-height:1.4}
+  .jobcard{margin:12px 18px 0;background:#fff;color:var(--navy);border-radius:16px;padding:12px 14px;width:calc(100% - 36px)}
+  .jobcard .jt{display:flex;justify-content:space-between;align-items:center}
+  .tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--emerald-l);color:var(--emerald-d);letter-spacing:.5px}
+  .jobcard .pay{font-size:30px;font-weight:800;color:var(--emerald-d);margin:4px 0}
+  .stats{display:flex;gap:10px;font-size:11.5px;color:#51627a}
+  .callbtns{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:space-around}
+  .cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px}
+  .cb .circle{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .cb .accept{background:var(--emerald);box-shadow:0 0 0 6px rgba(16,185,129,.25);animation:wiggle 1.2s infinite}
+  .cb .decline{background:#ef4444}
+  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+
+  /* completion */
+  .complete{width:420px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(15,27,45,.25);text-align:center}
+  .complete .top{background:linear-gradient(135deg,var(--emerald) 0%,var(--emerald-d) 100%);color:#fff;padding:24px 20px 52px;position:relative}
+  .complete .top h3{margin:6px 0 0;font-size:26px;letter-spacing:1px}
+  .complete .top .sub2{opacity:.9;font-size:14px}
+  .ba{display:flex;gap:10px;justify-content:center;margin-top:-38px;position:relative}
+  .ba div{width:150px;height:90px;border-radius:14px;border:4px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.15);position:relative;overflow:hidden}
+  .ba span{position:absolute;bottom:4px;left:6px;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);padding:1px 6px;border-radius:6px}
+  .money{font-size:52px;font-weight:900;color:var(--emerald-d);margin:14px 0 0}
+  .rewards{display:flex;justify-content:center;gap:12px;margin:8px 0 6px}
+  .pill{background:var(--off);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
+  .stars{font-size:30px;color:var(--gold);letter-spacing:4px}
+  .review{font-size:13px;color:#51627a;font-style:italic;margin:4px 30px 10px}
+  .referral{margin:0 22px 14px;background:#fff7e6;border:1px dashed var(--gold);border-radius:14px;padding:10px;font-size:13px;text-align:left;display:flex;gap:10px;align-items:center}
+  .xpbar{margin:0 22px 18px;text-align:left;font-size:12px;font-weight:700}
+  .bar{height:12px;border-radius:999px;background:#e8edf2;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),#34d399);border-radius:999px}
+  .coins{position:absolute;inset:0;pointer-events:none}
+  .coins b{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,var(--gold) 60%,var(--gold-d));box-shadow:0 1px 2px rgba(0,0,0,.2);animation:fall 2.4s infinite ease-in}
+  @keyframes fall{0%{transform:translateY(-30px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(200px) rotate(360deg);opacity:0}}
+
+  /* HUD */
+  .viewport{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#8fd0f4 0%,#cdeefc 46%,#86cf73 46%,#5fb65c 100%)}
+  .hud-cash{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:8px}
+  .cashpill{background:rgba(15,27,45,.85);color:#fff;border-radius:999px;padding:8px 16px 8px 8px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .cashpill .c{width:30px;height:30px;border-radius:50%;background:var(--emerald);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .lvl{background:rgba(15,27,45,.85);color:#fff;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;width:230px}
+  .lvl .b{width:34px;height:34px;border-radius:10px;background:var(--gold);color:var(--navy);font-weight:900;display:flex;align-items:center;justify-content:center}
+  .lvl .bar{flex:1;margin:0;background:rgba(255,255,255,.15)}
+  .tracker{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.15);min-width:280px}
+  .tracker .h{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--emerald-d);letter-spacing:1px}
+  .tracker .n{font-weight:800;font-size:15px;margin:2px 0 6px}
+  .tracker .steps{font-size:12px;color:#51627a;display:flex;gap:10px}
+  .tracker .steps .done{color:var(--emerald-d);font-weight:700}
+  .marker{position:absolute;display:flex;flex-direction:column;align-items:center;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);font-size:13px}
+  .marker .pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--gold);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .mini-phone{position:absolute;right:16px;bottom:16px;width:118px;height:200px;border-radius:20px;background:#0b1320;padding:5px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  .mini-phone .s{width:100%;height:100%;border-radius:16px;background:radial-gradient(circle at 30% 10%,#1fd19b 0%,#0e7a5b 40%,#0f1b2d 85%);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:26px 12px;align-content:start}
+  .mini-phone .s div{height:36px;border-radius:10px}
+  .keyhint{position:absolute;right:140px;bottom:18px;background:rgba(15,27,45,.8);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px}
+  .keyhint kbd{background:#fff;color:var(--navy);border-radius:4px;padding:0 5px;font-weight:700}
+  .toast{position:absolute;right:16px;top:14px;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);display:flex;gap:8px;align-items:center;max-width:240px}
+  .mobile{width:300px;height:560px;border-radius:34px;border:10px solid #0b1320;flex:none}
+  .joystick{position:absolute;left:22px;bottom:30px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.5)}
+  .joystick::after{content:"";position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7)}
+  .jump{position:absolute;right:22px;bottom:40px;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px}
+  .phonebtn{position:absolute;right:28px;bottom:122px;width:54px;height:54px;border-radius:16px;background:var(--emerald);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 var(--emerald-d)}
+  .phonebtn .badge{margin:0;top:-6px;right:-6px}
+  .action{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;background:var(--gold);color:var(--navy);border-radius:999px;padding:12px 18px;font-weight:800;font-size:13px;box-shadow:0 4px 0 var(--gold-d)}
+  footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="disclaimer">
+  <b>Browser concept mockup</b> — HTML/SVG illustrations for visual direction only. This is <b>not</b> the Roblox implementation; the game will be built in Roblox Studio with Luau.
+</div>
+
+<header>
+  <div class="logo">
+    <svg width="54" height="72" viewBox="0 0 54 72" aria-hidden="true">
+      <rect x="2" y="2" width="50" height="68" rx="10" fill="#10b981"/>
+      <rect x="7" y="9" width="40" height="52" rx="4" fill="#0f1b2d"/>
+      <rect x="11" y="42" width="5" height="15" fill="#10b981"/><rect x="18" y="35" width="5" height="22" fill="#10b981"/>
+      <rect x="25" y="28" width="5" height="29" fill="#34d399"/><rect x="32" y="20" width="5" height="37" fill="#34d399"/>
+      <rect x="39" y="14" width="5" height="43" fill="#f5b83d"/>
+      <polyline points="12,40 20,33 27,30 34,20 42,12" fill="none" stroke="#f5b83d" stroke-width="2.5"/>
+    </svg>
+    <h1>POCKET <span>EMPIRE</span></h1>
+  </div>
+  <p>From pocket change to an empire.</p>
+</header>
+
+<nav>
+  <a href="#title">Title screen</a><a href="#hood">4 · Neighborhood</a><a href="#apt">5 · Apartment</a>
+  <a href="#home">6 · Phone home</a><a href="#call">7 · Incoming call</a><a href="#done">8 · Job complete</a><a href="#hud">9 · HUD</a>
+</nav>
+
+<!-- TITLE -->
+<section id="title">
+  <h2>Title screen</h2>
+  <p class="sub">Camera slowly pans over Maplewood with the city skyline in the distance. One big “Play” button.</p>
+  <div class="title-screen">
+    <svg class="sky" viewBox="0 0 1100 160" preserveAspectRatio="none">
+      <g fill="#6f8fb3" opacity=".55">
+        <rect x="620" y="40" width="40" height="120"/><rect x="665" y="10" width="34" height="150"/><rect x="704" y="55" width="46" height="105"/>
+        <rect x="755" y="25" width="30" height="135"/><rect x="790" y="70" width="50" height="90"/><rect x="845" y="0" width="26" height="160"/>
+        <rect x="876" y="45" width="44" height="115"/><rect x="925" y="80" width="60" height="80"/>
+      </g>
+      <g fill="#4a9a4c"><ellipse cx="80" cy="160" rx="160" ry="40"/><ellipse cx="420" cy="165" rx="220" ry="45"/><ellipse cx="1000" cy="165" rx="200" ry="40"/></g>
+    </svg>
+    <div class="center">
+      <div class="title-panel">
+        <h3>POCKET <span>EMPIRE</span></h3>
+        <p>Your empire is one call away.</p>
+        <button class="btn primary">▶ PLAY</button>&nbsp;
+        <button class="btn ghost">Settings</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEIGHBORHOOD -->
+<section id="hood">
+  <h2>4 · Starter neighborhood — Maplewood (Phase 1)</h2>
+  <p class="sub">Top-down plan, ~350 × 350 studs. Every job site is ≤ ~25 s on foot from the apartment.</p>
+  <div class="row">
+    <div class="card" style="flex:1;min-width:620px">
+      <svg viewBox="0 0 700 560" width="100%">
+        <defs>
+          <pattern id="grass" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#8fd17b"/><circle cx="3" cy="3" r="1" fill="#7fc46c"/></pattern>
+          <pattern id="tall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#5ea84a"/><path d="M1 8 L2 2 M5 8 L6 1" stroke="#4b9438" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="700" height="560" fill="url(#grass)"/>
+        <!-- distant skyline band -->
+        <rect x="0" y="0" width="700" height="38" fill="#cfe3f3"/>
+        <g fill="#8aa5c4"><rect x="430" y="8" width="18" height="30"/><rect x="452" y="2" width="14" height="36"/><rect x="470" y="12" width="22" height="26"/><rect x="496" y="4" width="12" height="34"/><rect x="512" y="14" width="26" height="24"/></g>
+        <text x="548" y="26" font-size="11" fill="#51627a">← skyline backdrop (future districts)</text>
+        <!-- roads -->
+        <g fill="#5b6472">
+          <rect x="0" y="250" width="700" height="44" rx="4"/><rect x="330" y="38" width="44" height="522"/>
+        </g>
+        <g stroke="#f5d36b" stroke-width="2" stroke-dasharray="12 10"><line x1="0" y1="272" x2="700" y2="272"/><line x1="352" y1="38" x2="352" y2="560"/></g>
+        <g fill="#d9dee5"><rect x="0" y="242" width="700" height="8"/><rect x="0" y="294" width="700" height="8"/><rect x="322" y="38" width="8" height="522"/><rect x="374" y="38" width="8" height="522"/></g>
+
+        <!-- Apartment -->
+        <rect x="200" y="160" width="110" height="74" rx="8" fill="#f2efe8" stroke="#0f1b2d" stroke-width="2"/>
+        <rect x="200" y="160" width="110" height="16" rx="8" fill="#10b981"/>
+        <text x="255" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#0f1b2d">Maplewood Apts</text>
+        <text x="255" y="219" text-anchor="middle" font-size="10" fill="#51627a">SPAWN ★</text>
+
+        <!-- Shops strip -->
+        <g>
+          <rect x="400" y="170" width="90" height="62" rx="6" fill="#fde7c4" stroke="#0f1b2d" stroke-width="1.5"/><text x="445" y="206" text-anchor="middle" font-size="11" font-weight="700">Grocery</text>
+          <rect x="496" y="170" width="90" height="62" rx="6" fill="#d1fae5" stroke="#0f1b2d" stroke-width="1.5"/><text x="541" y="200" text-anchor="middle" font-size="11" font-weight="700">Spoke &amp; Pedal</text><text x="541" y="214" text-anchor="middle" font-size="9">Bike shop 🚲</text>
+          <rect x="592" y="170" width="90" height="62" rx="6" fill="#e3e8fb" stroke="#0f1b2d" stroke-width="1.5"/><text x="637" y="206" text-anchor="middle" font-size="11" font-weight="700">Threads</text>
+          <rect x="400" y="140" width="282" height="24" rx="4" fill="#b6bfca"/><text x="541" y="156" text-anchor="middle" font-size="10" fill="#0f1b2d">parking</text>
+        </g>
+
+        <!-- Park -->
+        <rect x="20" y="60" width="160" height="170" rx="22" fill="#6fc260" stroke="#3e8e35" stroke-width="2"/>
+        <circle cx="100" cy="145" r="24" fill="#7cc8f2" stroke="#fff" stroke-width="3"/>
+        <path d="M30 145 Q100 90 170 145" fill="none" stroke="#e8dcc0" stroke-width="7"/>
+        <g fill="#2f7d2a"><circle cx="45" cy="80" r="12"/><circle cx="155" cy="85" r="13"/><circle cx="50" cy="205" r="12"/><circle cx="150" cy="205" r="12"/></g>
+        <text x="100" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Maplewood Park</text>
+
+        <!-- Community center -->
+        <rect x="400" y="60" width="140" height="70" rx="8" fill="#f9f1d8" stroke="#0f1b2d" stroke-width="1.5"/><text x="470" y="100" text-anchor="middle" font-size="11" font-weight="700">Community Center</text>
+
+        <!-- Houses south side -->
+        <g font-size="10" font-weight="700" text-anchor="middle">
+          <!-- house template: lot, house, driveway -->
+          <g transform="translate(20,315)"><rect width="140" height="110" rx="6" fill="url(#tall)" stroke="#f5b83d" stroke-width="3" stroke-dasharray="6 4"/><rect x="20" y="10" width="70" height="48" rx="6" fill="#f4c7a1" stroke="#0f1b2d"/><rect x="100" y="10" width="28" height="96" fill="#c9ced6"/><text x="55" y="80">12 Oak Ln</text><text x="55" y="96" fill="#d99a1c">🌿 LAWN</text></g>
+          <g transform="translate(175,315)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="10" width="70" height="48" rx="6" fill="#bcd9f2" stroke="#0f1b2d"/><rect x="100" y="10" width="28" height="96" fill="#c9ced6"/><rect x="99" y="66" width="30" height="34" rx="6" fill="#ef6b5b" stroke="#f5b83d" stroke-width="3"/><text x="55" y="80">14 Oak Ln</text><text x="55" y="96" fill="#d99a1c">🚗 CAR WASH</text></g>
+          <g transform="translate(390,315)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="10" width="70" height="48" rx="6" fill="#f6e3a6" stroke="#0f1b2d"/><rect x="10" y="66" width="100" height="36" rx="10" fill="#8b6b4a" stroke="#f5b83d" stroke-width="3"/><g fill="#e05a9a"><circle cx="30" cy="80" r="4"/><circle cx="60" cy="88" r="4"/></g><g fill="#3f7b2d"><circle cx="45" cy="78" r="4"/><circle cx="85" cy="86" r="5"/></g><text x="55" y="70" fill="#fff">Henderson</text><text x="120" y="96" fill="#d99a1c">🌷</text></g>
+          <g transform="translate(545,315)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="10" width="70" height="48" rx="6" fill="#d7c6f0" stroke="#0f1b2d"/><rect x="100" y="10" width="28" height="96" fill="#c9ced6"/><text x="55" y="80">18 Oak Ln</text></g>
+          <g transform="translate(20,440)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="52" width="70" height="48" rx="6" fill="#c6e6cf" stroke="#0f1b2d"/><text x="55" y="30">3 Birch Ct</text></g>
+          <g transform="translate(175,440)"><rect width="140" height="110" rx="6" fill="url(#tall)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="52" width="70" height="48" rx="6" fill="#f2c1c1" stroke="#0f1b2d"/><text x="55" y="30" fill="#fff">5 Birch Ct</text></g>
+          <g transform="translate(390,440)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="52" width="70" height="48" rx="6" fill="#bfe3ea" stroke="#0f1b2d"/><text x="55" y="30">7 Birch Ct</text></g>
+          <g transform="translate(545,440)"><rect width="140" height="110" rx="6" fill="url(#grass)" stroke="#0f1b2d" stroke-width=".6"/><rect x="20" y="52" width="70" height="48" rx="6" fill="#f0d9b8" stroke="#0f1b2d"/><text x="55" y="30">9 Birch Ct</text></g>
+        </g>
+        <!-- path from apartment to Henderson -->
+        <path d="M255 236 L255 300 L460 300 L460 330" fill="none" stroke="#f5b83d" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+        <circle cx="460" cy="345" r="9" fill="#f5b83d" stroke="#fff" stroke-width="3"/>
+      </svg>
+    </div>
+    <div class="note">
+      <h4>Layout intent</h4>
+      <ul>
+        <li><b>Spawn</b> in Maplewood Apts, center of map.</li>
+        <li><b>8 houses</b> on Oak Ln / Birch Ct with 3 job-ready lots per type (dashed gold = active job site).</li>
+        <li><b>Shops</b> across the street: grocery, <b>Spoke &amp; Pedal</b> bike shop, clothing.</li>
+        <li><b>Park</b> + community center as social spaces.</li>
+        <li><b>Skyline</b> visible to the north — future districts are seen before they unlock.</li>
+        <li>Gold dotted line = navigation beam to Mrs. Henderson's garden.</li>
+      </ul>
+      <h4>Style</h4>
+      <p>Rounded roofs, pastel siding, white trim, beveled curbs, lush trees. Bright daytime lighting with soft shadows (Future lighting, Atmosphere, warm ColorCorrection).</p>
+    </div>
+  </div>
+</section>
+
+<!-- APARTMENT -->
+<section id="apt">
+  <h2>5 · Starter apartment</h2>
+  <p class="sub">Cozy studio cutaway. Small but warm — it should feel like a real first place, with obvious empty spots for future furniture.</p>
+  <div class="row">
+    <div class="card" style="flex:1;min-width:620px">
+      <svg viewBox="0 0 700 420" width="100%">
+        <!-- isometric-ish room -->
+        <polygon points="350,40 660,170 660,360 350,230" fill="#eae3d6"/>
+        <polygon points="350,40 40,170 40,360 350,230" fill="#f4efe6"/>
+        <polygon points="40,360 350,230 660,360 350,410" fill="#c9a77c"/>
+        <g stroke="#b8946a" stroke-width="1" opacity=".6">
+          <line x1="117" y1="328" x2="427" y2="397"/><line x1="195" y1="296" x2="505" y2="378"/><line x1="272" y1="263" x2="582" y2="374"/>
+        </g>
+        <!-- window on right wall -->
+        <polygon points="470,110 600,165 600,250 470,195" fill="#a8dcf7" stroke="#fff" stroke-width="6"/>
+        <g fill="#8aa5c4" opacity=".7"><polygon points="500,170 515,176 515,210 500,204"/><polygon points="525,150 540,156 540,220 525,214"/><polygon points="548,168 566,176 566,228 548,220"/></g>
+        <text x="535" y="275" text-anchor="middle" font-size="11" fill="#51627a">window → skyline view</text>
+        <!-- bed left wall -->
+        <polygon points="90,300 210,250 290,285 170,335" fill="#10b981"/>
+        <polygon points="90,300 170,335 170,350 90,315" fill="#059669"/>
+        <polygon points="170,335 290,285 290,300 170,350" fill="#047857"/>
+        <polygon points="100,293 140,276 170,289 130,306" fill="#fff"/>
+        <text x="190" y="372" text-anchor="middle" font-size="11" fill="#51627a">bed</text>
+        <!-- desk with laptop/phone charger -->
+        <polygon points="380,250 470,288 470,300 380,262" fill="#7a5a3a"/>
+        <polygon points="380,240 470,278 500,265 410,227" fill="#a77b50"/>
+        <polygon points="415,236 445,248 458,242 428,230" fill="#0f1b2d"/>
+        <text x="455" y="320" text-anchor="middle" font-size="11" fill="#51627a">desk · phone dock</text>
+        <!-- rug -->
+        <ellipse cx="330" cy="320" rx="80" ry="28" fill="#f5b83d" opacity=".75"/>
+        <!-- plant -->
+        <rect x="610" y="300" width="22" height="26" rx="4" fill="#d1d5db"/><circle cx="621" cy="288" r="18" fill="#3f9b47"/>
+        <!-- kitchenette left wall -->
+        <polygon points="60,200 150,162 150,222 60,260" fill="#fff" stroke="#cfd6df"/>
+        <polygon points="70,212 140,182 140,200 70,230" fill="#22395c"/>
+        <text x="100" y="275" text-anchor="middle" font-size="11" fill="#51627a">kitchenette</text>
+        <!-- empty slots -->
+        <g fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6 5">
+          <polygon points="240,215 300,190 330,203 270,228"/><polygon points="540,320 590,300 615,312 565,332"/>
+        </g>
+        <text x="285" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">+ TV slot</text>
+        <text x="575" y="350" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">+ sofa slot</text>
+        <!-- door -->
+        <polygon points="250,145 300,124 300,212 250,233" fill="#8b6b4a"/><circle cx="292" cy="172" r="3" fill="#f5b83d"/>
+        <text x="270" y="110" text-anchor="middle" font-size="11" fill="#51627a">front door → Maplewood</text>
+      </svg>
+    </div>
+    <div class="note">
+      <h4>Intent</h4>
+      <ul>
+        <li>Player spawns by the bed; the phone rings ~10 s later.</li>
+        <li>Window frames the distant skyline (aspiration from second one).</li>
+        <li>Dashed green outlines = <b>empty furniture slots</b> that later purchases fill — a visible reason to earn.</li>
+        <li>Door opens straight onto the street; first job is visible from the stoop.</li>
+      </ul>
+      <h4>Build</h4>
+      <p>Room shell from rounded Parts; furniture as custom MeshParts. Warm interior PointLights.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PHONE HOME -->
+<section id="home">
+  <h2>6 · Smartphone home screen</h2>
+  <p class="sub">Phase 1 apps unlocked; future apps visible but locked with the level that unlocks them.</p>
+  <div class="row">
+    <div class="phone"><div class="screen wall">
+      <div class="notch"></div>
+      <div class="status"><span>9:41</span><span>▮▮▮ ◔ 100%</span></div>
+      <div class="clock"><div class="t">9:41</div><div class="d">Saturday · Maplewood · ☀ 72°</div></div>
+      <div class="widget"><small>Bank</small><div class="big">$1,275</div><div style="font-size:11px;opacity:.8">+$75 today · Level 4</div></div>
+      <div class="apps">
+        <div class="app"><div class="icon" style="background:var(--emerald)">📞</div><span class="badge">1</span>Grind Line</div>
+        <div class="app"><div class="icon" style="background:var(--gold)">💰</div>Bank</div>
+        <div class="app"><div class="icon" style="background:#3b82f6">🗺️</div>Maps</div>
+        <div class="app"><div class="icon" style="background:#8b5cf6">👥</div>Contacts</div>
+        <div class="app lockedlbl"><div class="icon locked">🔒</div>Messages<br>Lv 5</div>
+        <div class="app lockedlbl"><div class="icon locked">🔒</div>Shopping<br>Lv 6</div>
+        <div class="app lockedlbl"><div class="icon locked">🔒</div>Garage<br>Lv 8</div>
+        <div class="app lockedlbl"><div class="icon locked">🔒</div>Skills<br>Lv 10</div>
+      </div>
+      <div class="dock">
+        <div class="icon" style="background:var(--emerald);width:44px;height:44px">📞</div>
+        <div class="icon" style="background:var(--gold);width:44px;height:44px">💰</div>
+        <div class="icon" style="background:#3b82f6;width:44px;height:44px">🗺️</div>
+        <div class="icon" style="background:#8b5cf6;width:44px;height:44px">👥</div>
+      </div>
+    </div></div>
+
+    <div class="phone"><div class="screen" style="background:#f4f6f8;color:var(--navy)">
+      <div class="notch"></div>
+      <div class="status" style="color:var(--navy)"><span>9:41</span><span>▮▮▮ ◔</span></div>
+      <div style="padding:16px 18px 6px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">The Grind Line</b><span class="tag">ON SHIFT</span></div>
+      <div style="padding:0 18px;font-size:12px;color:#51627a">Recent &amp; available opportunities</div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div style="background:#fff;border-radius:14px;padding:10px 12px;border-left:5px solid var(--emerald)"><div style="display:flex;justify-content:space-between"><b>Lawn Mowing</b><b style="color:var(--emerald-d)">$75</b></div><div style="font-size:11px;color:#51627a">Mr. Alvarez · 12 Oak Ln · 35 XP</div></div>
+        <div style="background:#fff;border-radius:14px;padding:10px 12px;border-left:5px solid #3b82f6"><div style="display:flex;justify-content:space-between"><b>Car Wash <span class="tag" style="background:#dbeafe;color:#1d4ed8">RARE</span></b><b style="color:var(--emerald-d)">$140</b></div><div style="font-size:11px;color:#51627a">Priya Shah · 14 Oak Ln · referral</div></div>
+        <div style="background:#fff;border-radius:14px;padding:10px 12px;opacity:.6"><div style="display:flex;justify-content:space-between"><b>Garden Cleanup</b><span style="font-size:11px">✓ Done</span></div><div style="font-size:11px;color:#51627a">Mrs. Henderson · ★★★★★</div></div>
+        <div style="background:#fff;border-radius:14px;padding:10px 12px;opacity:.6"><div style="display:flex;justify-content:space-between"><b>Missed call</b><span style="font-size:11px;color:#ef4444">↩ Call back</span></div><div style="font-size:11px;color:#51627a">Mr. Alvarez · 2 min ago</div></div>
+      </div>
+      <div style="position:absolute;bottom:18px;left:18px;right:18px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 12px;font-size:12px">Reputation <b style="color:var(--gold)">12 ★</b> · Trusted Helper · next caller at 15 ★</div>
+    </div></div>
+
+    <div class="note">
+      <h4>Desktop</h4><p>Phone docks on the right edge (~30% height when collapsed). <kbd>P</kbd> or click to raise it. Game keeps running behind it.</p>
+      <h4>Mobile</h4><p>A phone button sits above the jump button; tapping slides the phone up full-height with large touch targets. Swipe down to dismiss.</p>
+      <h4>Progressive unlock</h4><p>Locked icons show the unlock level — the phone itself becomes a progression map.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INCOMING CALL -->
+<section id="call">
+  <h2>7 · Incoming job call</h2>
+  <p class="sub">The signature moment. Phone slides up automatically, ringtone plays, the Answer button wiggles.</p>
+  <div class="row">
+    <div class="phone"><div class="screen call">
+      <div class="notch"></div>
+      <div class="status" style="width:100%"><span>9:41</span><span>▮▮▮ ◔</span></div>
+      <div class="label">INCOMING CALL</div>
+      <div class="ring"><div class="portrait">
+        <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fde2c8"/><circle cx="60" cy="48" r="30" fill="#c7c9cf"/><circle cx="60" cy="58" r="24" fill="#f3c9a5"/><circle cx="51" cy="56" r="3" fill="#2b2b2b"/><circle cx="69" cy="56" r="3" fill="#2b2b2b"/><path d="M50 68 Q60 76 70 68" stroke="#b5533c" stroke-width="3" fill="none"/><path d="M20 120 Q60 82 100 120" fill="#10b981"/><circle cx="46" cy="64" r="4" fill="#f7a6a0" opacity=".6"/><circle cx="74" cy="64" r="4" fill="#f7a6a0" opacity=".6"/></svg>
+      </div></div>
+      <h3>Mrs. Henderson</h3>
+      <div class="loc">📍 Maplewood · 16 Oak Ln</div>
+      <div class="quote">“Hi! My garden is getting out of control. Could you come over and help me clean it up?”</div>
+      <div class="jobcard">
+        <div class="jt"><b>Garden Cleanup</b><span class="tag">STANDARD</span></div>
+        <div class="pay">$50</div>
+        <div class="stats"><span>⚡ 25 XP</span><span>⏱ 60–90 s</span><span>🧤 No gear</span></div>
+      </div>
+      <div class="callbtns">
+        <div class="cb"><div class="circle decline">✕</div>Decline</div>
+        <div class="cb"><div class="circle accept">📞</div>Answer</div>
+      </div>
+    </div></div>
+    <div class="note">
+      <h4>Card contents (per brief)</h4>
+      <ul><li>Caller name, portrait, location</li><li>Quote / assignment description</li><li>Payment (gold-green, largest number on screen)</li><li>XP, estimated time, required equipment</li><li>Category tag: Standard / <span style="color:#1d4ed8">Rare</span> / <span style="color:#7c3aed">Epic</span> / <span style="color:#d99a1c">Legendary</span> — card border and ring color change per tier</li></ul>
+      <h4>Behavior</h4>
+      <ul><li>Rings ~12 s; unanswered → “Missed call” in Grind Line, callable back.</li><li>Decline = no penalty; next call in ~20 s.</li><li>Answer → phone collapses, beam + marker appear, tracker card shows.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- JOB COMPLETE -->
+<section id="done">
+  <h2>8 · Job completion screen</h2>
+  <p class="sub">Before/after, payment burst, rating, referral, XP bar fill. Auto-dismisses after ~5 s or on tap.</p>
+  <div class="row">
+    <div class="complete">
+      <div class="top">
+        <div class="coins"><b style="left:12%;animation-delay:0s"></b><b style="left:30%;animation-delay:.6s"></b><b style="left:52%;animation-delay:.2s"></b><b style="left:70%;animation-delay:1s"></b><b style="left:88%;animation-delay:.4s"></b></div>
+        <div style="font-size:12px;letter-spacing:3px;font-weight:700">JOB COMPLETE</div>
+        <h3>Garden Cleanup</h3>
+        <div class="sub2">for Mrs. Henderson · 1:12</div>
+      </div>
+      <div class="ba">
+        <div style="background:repeating-linear-gradient(45deg,#6b8f3a 0 6px,#5a7d2e 6px 12px)"><svg width="150" height="90"><g fill="#8b6b4a"><circle cx="30" cy="60" r="10"/><circle cx="110" cy="40" r="8"/></g><g fill="#c48a2c"><circle cx="70" cy="70" r="6"/><circle cx="90" cy="25" r="5"/></g></svg><span>BEFORE</span></div>
+        <div style="background:#8b6b4a"><svg width="150" height="90"><g fill="#e05a9a"><circle cx="25" cy="30" r="7"/><circle cx="75" cy="30" r="7"/><circle cx="125" cy="30" r="7"/></g><g fill="#f5b83d"><circle cx="50" cy="62" r="7"/><circle cx="100" cy="62" r="7"/></g><g fill="#3f9b47"><circle cx="25" cy="42" r="4"/><circle cx="75" cy="42" r="4"/><circle cx="125" cy="42" r="4"/><circle cx="50" cy="74" r="4"/><circle cx="100" cy="74" r="4"/></g></svg><span>AFTER</span></div>
+      </div>
+      <div class="money">+$50</div>
+      <div class="rewards"><span class="pill">⚡ +25 XP</span><span class="pill" style="background:#fff4d6;color:var(--gold-d)">★ +1 Reputation</span><span class="pill">🏆 Bonus +$10 (100%)</span></div>
+      <div style="font-size:11px;color:#51627a;font-weight:700;letter-spacing:1px">CUSTOMER REVIEW</div>
+      <div class="stars">★★★★★</div>
+      <div class="review">“Oh my, it looks wonderful! I'll tell my neighbor Priya about you.”</div>
+      <div class="referral"><span style="font-size:22px">🤝</span><div><b>New contact unlocked:</b> Priya Shah<br><span style="color:#51627a">Expect a call about her car soon.</span></div></div>
+      <div class="xpbar">Level 1 → <span style="color:var(--emerald-d)">Level 2!</span><div class="bar"><i style="width:100%"></i></div></div>
+      <div style="padding:0 22px 22px"><button class="btn primary" style="width:100%">Collect</button></div>
+    </div>
+    <div class="note">
+      <h4>Sequence (≈ 3 s)</h4>
+      <ol><li>Panel pops with a bounce; before/after slide in.</li><li>Cash counts up $0 → $50 with coin sound; coins fly to the HUD cash pill.</li><li>Stars fill one at a time (chime per star).</li><li>XP bar fills; level-up fanfare if crossed.</li><li>Referral card slides in when applicable.</li></ol>
+      <h4>Reputation stars</h4><p><b>Finish a job: +1 ★.</b> Accept a job and quit or run out of time: <b>−1 ★</b>. Declining or missing a call costs nothing.</p>
+      <h4>Customer review (separate)</h4><p>The 1–5 star review reflects quality (e.g., 85% → 100% grass cut) and sets the tip. It doesn't change reputation stars.</p>
+    </div>
+
+    <div class="complete" style="width:340px;align-self:center">
+      <div class="top" style="background:linear-gradient(135deg,#64748b 0%,#334155 100%);padding-bottom:24px">
+        <div style="font-size:12px;letter-spacing:3px;font-weight:700">JOB NOT FINISHED</div>
+        <h3>Lawn Mowing</h3>
+        <div class="sub2">for Mr. Alvarez · time ran out</div>
+      </div>
+      <div class="money" style="color:#ef4444;font-size:40px">−1 ★</div>
+      <div style="font-size:13px;color:#51627a;margin:4px 24px 6px">Reputation 12 ★ → 11 ★</div>
+      <div class="review">“Oh… I was counting on you. Maybe next time.”</div>
+      <div style="margin:0 22px 14px;background:var(--off);border-radius:12px;padding:10px;font-size:12px;color:#51627a">No cash or XP for unfinished jobs. Finish your next job to earn the star back.</div>
+      <div style="padding:0 22px 22px"><button class="btn primary" style="width:100%">OK</button></div>
+    </div>
+
+    <div class="complete" style="width:300px;align-self:center;padding:22px">
+      <div style="font-size:30px">⚠️</div>
+      <b style="font-size:18px">Quit this job?</b>
+      <p style="font-size:13px;color:#51627a;margin:8px 0 16px">Quitting will cost you <b style="color:#ef4444">1 ★</b> reputation. Mr. Alvarez's lawn is 62% done.</p>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn primary">Keep working</button><button class="btn red">Quit (−1 ★)</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- HUD -->
+<section id="hud">
+  <h2>9 · Gameplay HUD — desktop &amp; mobile</h2>
+  <p class="sub">Minimal, glanceable. Cash + level top-left, active assignment top-center, phone bottom-right.</p>
+  <div class="row">
+    <div class="viewport" style="width:760px;height:430px;flex:none">
+      <!-- scene sketch -->
+      <svg viewBox="0 0 760 430" width="760" height="430" style="position:absolute;inset:0">
+        <g fill="#8aa5c4" opacity=".5"><rect x="520" y="120" width="26" height="78"/><rect x="550" y="96" width="20" height="102"/><rect x="574" y="130" width="34" height="68"/></g>
+        <polygon points="0,430 260,198 500,198 760,430" fill="#6b7280"/>
+        <polygon points="370,198 390,198 420,430 340,430" fill="#f5d36b" opacity=".35"/>
+        <rect x="80" y="140" width="130" height="80" rx="10" fill="#f4c7a1"/><polygon points="70,145 145,95 220,145" fill="#b5533c"/>
+        <rect x="560" y="210" width="150" height="90" rx="10" fill="#f6e3a6"/><polygon points="550,215 635,160 720,215" fill="#22395c"/>
+        <ellipse cx="610" cy="330" rx="90" ry="30" fill="#5a7d2e"/>
+        <g fill="#3f9b47"><circle cx="40" cy="250" r="34"/><circle cx="730" cy="190" r="28"/></g>
+        <!-- player -->
+        <g transform="translate(360,310)"><rect x="-12" y="-34" width="24" height="34" rx="6" fill="#10b981"/><circle cx="0" cy="-44" r="11" fill="#f3c9a5"/><rect x="-12" y="0" width="10" height="24" rx="4" fill="#22395c"/><rect x="2" y="0" width="10" height="24" rx="4" fill="#22395c"/></g>
+        <!-- beam -->
+        <path d="M372 300 Q480 280 600 300" stroke="#f5b83d" stroke-width="4" fill="none" stroke-dasharray="3 9" stroke-linecap="round"/>
+      </svg>
+      <div class="marker" style="left:590px;top:245px"><div class="pin"></div><div style="margin-top:10px">Henderson · 42m</div></div>
+      <div class="hud-cash">
+        <div class="cashpill"><div class="c">$</div>$1,275</div>
+        <div class="lvl"><div class="b">4</div><div style="flex:1"><div style="font-size:11px;font-weight:700">Level 4 · 180/260 XP</div><div class="bar" style="background:rgba(255,255,255,.15)"><i style="width:69%"></i></div></div></div>
+        <div class="cashpill" style="font-size:15px;align-self:flex-start;padding:6px 14px"><span style="color:var(--gold)">★</span> 12</div>
+      </div>
+      <div class="tracker">
+        <div class="h"><span>ACTIVE ASSIGNMENT</span><span>$50</span></div>
+        <div class="n">Garden Cleanup · Mrs. Henderson</div>
+        <div class="steps"><span class="done">✓ Weeds 8/8</span><span>Leaves 3/6</span><span>Plant 0/5</span><span>Water</span></div>
+        <div class="bar" style="margin-top:7px"><i style="width:45%"></i></div>
+        <div style="text-align:right;margin-top:6px"><span style="font-size:11px;font-weight:700;color:#ef4444;border:1px solid #fca5a5;border-radius:999px;padding:2px 10px">Quit job (−1 ★)</span></div>
+      </div>
+      <div class="toast">⭐ <span><b>+1 ★</b> — Mr. Alvarez's lawn finished</span></div>
+      <div class="keyhint"><kbd>P</kbd> Phone &nbsp; <kbd>E</kbd> Interact</div>
+      <div class="mini-phone"><div class="s"><div style="background:var(--emerald)"></div><div style="background:var(--gold)"></div><div style="background:#3b82f6"></div><div style="background:#8b5cf6"></div></div></div>
+    </div>
+
+    <div class="viewport mobile">
+      <svg viewBox="0 0 280 540" width="280" height="540" style="position:absolute;inset:0">
+        <polygon points="0,540 100,230 180,230 280,540" fill="#6b7280"/>
+        <rect x="10" y="170" width="80" height="60" rx="8" fill="#f4c7a1"/><polygon points="4,174 50,140 96,174" fill="#b5533c"/>
+        <g transform="translate(140,380)"><rect x="-12" y="-34" width="24" height="34" rx="6" fill="#10b981"/><circle cx="0" cy="-44" r="11" fill="#f3c9a5"/><rect x="-12" y="0" width="10" height="24" rx="4" fill="#22395c"/><rect x="2" y="0" width="10" height="24" rx="4" fill="#22395c"/></g>
+      </svg>
+      <div class="hud-cash" style="top:10px;left:10px">
+        <div class="cashpill" style="font-size:15px;padding:6px 12px 6px 6px"><div class="c" style="width:24px;height:24px;font-size:12px">$</div>$1,275</div>
+        <div class="lvl" style="width:150px;padding:6px 8px"><div class="b" style="width:26px;height:26px;font-size:13px">4</div><div class="bar"><i style="width:69%"></i></div></div>
+      </div>
+      <div class="tracker" style="top:auto;bottom:auto;top:100px;min-width:0;width:250px;padding:8px 12px">
+        <div class="h"><span>ACTIVE</span><span>$50</span></div>
+        <div class="n" style="font-size:13px">Garden Cleanup</div>
+        <div class="bar"><i style="width:45%"></i></div>
+      </div>
+      <div class="marker" style="left:40px;top:190px;font-size:11px"><div class="pin" style="width:26px;height:26px"></div><div style="margin-top:8px">42m</div></div>
+      <div class="joystick"></div>
+      <div class="phonebtn">📱<span class="badge" style="position:absolute">1</span></div>
+      <div class="jump">JUMP</div>
+      <div class="action">🌿 PULL WEED</div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:22px">
+    <div class="note" style="max-width:none">
+      <h4>HUD rules</h4>
+      <ul>
+        <li>Top-left: cash pill (animates on change) + level badge with XP bar.</li>
+        <li>Top-center: active assignment tracker with sub-task checklist and progress bar; hidden when no job.</li>
+        <li>World: gold pin above destination with distance; dotted ground beam from player.</li>
+        <li>Desktop: phone peeks bottom-right, key hints beside it. Mobile: phone button above Jump; a large context <b>action button</b> appears near the bottom during mini-games (thumb-reachable).</li>
+        <li>All UI built with Scale + UIAspectRatioConstraint and safe-area insets; tested at 16:9, 19.5:9 phone, 4:3 tablet.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Pocket Empire · concept mockups · not game code · 2026-12-07</footer>
+</body>
+</html>

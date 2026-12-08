@@ -1,0 +1,164 @@
+-- Unit tests for pure Luau modules (no Roblox APIs). Run from the project root:
+--   lune run tests/run
+
+local Levels = require("../src/shared/Config/Levels")
+local Reputation = require("../src/shared/Config/Reputation")
+local Format = require("../src/shared/Util/Format")
+local RateLimiter = require("../src/shared/Util/RateLimiter")
+local Migrations = require("../src/server/Data/Migrations")
+
+local passed, failed = 0, 0
+
+local function test(name: string, fn: () -> ())
+	local ok, err = pcall(fn)
+	if ok then
+		passed += 1
+	else
+		failed += 1
+		print(`FAIL  {name}\n      {err}`)
+	end
+end
+
+local function eq(actual: any, expected: any, what: string?)
+	if actual ~= expected then
+		error(`{what or "value"}: expected {tostring(expected)}, got {tostring(actual)}`, 2)
+	end
+end
+
+-- Levels ---------------------------------------------------------------------
+test("new player is level 1 with 0/25 XP", function()
+	local info = Levels.fromTotalXp(0)
+	eq(info.level, 1, "level")
+	eq(info.xpIntoLevel, 0, "into")
+	eq(info.xpForNext, 25, "forNext")
+	eq(info.isMax, false, "isMax")
+end)
+
+test("first job (25 XP) levels up to 2", function()
+	local info = Levels.fromTotalXp(25)
+	eq(info.level, 2, "level")
+	eq(info.xpIntoLevel, 0, "into")
+	eq(info.xpForNext, 60, "forNext")
+end)
+
+test("level boundaries are exact", function()
+	eq(Levels.fromTotalXp(24).level, 1)
+	eq(Levels.fromTotalXp(84).level, 2)
+	eq(Levels.fromTotalXp(85).level, 3)
+end)
+
+test("max level caps at 10 and keeps extra XP", function()
+	local total = 0
+	for _, n in Levels.XP_TO_NEXT do
+		total += n
+	end
+	local info = Levels.fromTotalXp(total + 99)
+	eq(info.level, 10, "level")
+	eq(info.isMax, true, "isMax")
+	eq(info.xpForNext, 0, "forNext")
+	eq(info.xpIntoLevel, 99, "into")
+end)
+
+test("curve has an entry for every level below max", function()
+	eq(#Levels.XP_TO_NEXT, Levels.MAX_LEVEL - 1)
+end)
+
+test("negative or fractional XP is handled", function()
+	eq(Levels.fromTotalXp(-50).level, 1)
+	eq(Levels.fromTotalXp(24.9).xpIntoLevel, 24)
+end)
+
+-- Reputation -----------------------------------------------------------------
+test("finish +1, not finished -1, never below 0", function()
+	eq(Reputation.apply(0, Reputation.FINISHED), 1)
+	eq(Reputation.apply(5, Reputation.NOT_FINISHED), 4)
+	eq(Reputation.apply(0, Reputation.NOT_FINISHED), 0)
+end)
+
+test("declines and disconnects are free", function()
+	eq(Reputation.DECLINED, 0)
+	eq(Reputation.DISCONNECTED, 0)
+end)
+
+-- Format ---------------------------------------------------------------------
+test("cash formatting", function()
+	eq(Format.cash(0), "$0")
+	eq(Format.cash(50), "$50")
+	eq(Format.cash(999), "$999")
+	eq(Format.cash(1000), "$1,000")
+	eq(Format.cash(1275), "$1,275")
+	eq(Format.cash(1234567), "$1,234,567")
+	eq(Format.cash(-300), "-$300")
+	eq(Format.cash(49.6), "$50")
+end)
+
+-- RateLimiter ----------------------------------------------------------------
+test("rate limiter allows a burst then blocks, then refills", function()
+	local now = 0
+	local limiter = RateLimiter.new(3, 1, function()
+		return now
+	end)
+	eq(limiter:allow("p"), true)
+	eq(limiter:allow("p"), true)
+	eq(limiter:allow("p"), true)
+	eq(limiter:allow("p"), false, "4th call")
+	eq(limiter:allow("other"), true, "separate key")
+	now = 1
+	eq(limiter:allow("p"), true, "after 1s refill")
+	eq(limiter:allow("p"), false)
+end)
+
+-- Migrations -----------------------------------------------------------------
+test("current-version data passes unchanged", function()
+	local data = { DataVersion = Migrations.CURRENT_VERSION, Cash = 10 }
+	local ok = Migrations.run(data)
+	eq(ok, true)
+	eq(data.Cash, 10)
+end)
+
+test("missing DataVersion is treated as version 1", function()
+	local data = { Cash = 10 }
+	local ok = Migrations.run(data, {}, 1)
+	eq(ok, true)
+	eq(data.DataVersion, 1)
+end)
+
+test("steps run in order up to current", function()
+	local steps = {
+		[1] = function(d)
+			d.Money = d.Cash
+			d.Cash = nil
+		end,
+		[2] = function(d)
+			d.Money *= 2
+		end,
+	}
+	local data = { DataVersion = 1, Cash = 10 }
+	local ok = Migrations.run(data, steps, 3)
+	eq(ok, true)
+	eq(data.DataVersion, 3)
+	eq(data.Money, 20)
+	eq(data.Cash, nil)
+end)
+
+test("newer data is refused and left untouched", function()
+	local data = { DataVersion = 5, Cash = 10 }
+	local ok, msg = Migrations.run(data, {}, 2)
+	eq(ok, false)
+	assert(msg and msg:find("newer"), "message mentions newer")
+	eq(data.DataVersion, 5)
+end)
+
+test("missing step is refused", function()
+	local ok = Migrations.run({ DataVersion = 1 }, {}, 2)
+	eq(ok, false)
+end)
+
+test("non-table data is refused", function()
+	eq((Migrations.run(nil)), false)
+end)
+
+print(`\n{passed} passed, {failed} failed`)
+if failed > 0 then
+	error("tests failed")
+end

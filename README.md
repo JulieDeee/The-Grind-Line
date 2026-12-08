@@ -1,0 +1,58 @@
+# Pocket Empire
+
+*From pocket change to an empire.* A Roblox career and lifestyle sim. Code is in Luau and synced into Roblox Studio with Rojo.
+
+- Design plan: [docs/DESIGN_BRIEF_RESPONSE.md](docs/DESIGN_BRIEF_RESPONSE.md)
+- Concept mockups (browser only, not the game): [mockups/index.html](mockups/index.html)
+
+## Setup (once)
+
+```powershell
+rokit install
+```
+```powershell
+wally install
+```
+
+Install the **Rojo** plugin in Roblox Studio (Plugins → Manage Plugins, or `rojo plugin install`).
+
+## Daily workflow
+
+1. Start the sync server:
+   ```powershell
+   rojo serve
+   ```
+2. In Studio, open the place, then click **Rojo → Connect** in the Plugins tab.
+3. Edit code in `src/`; Studio updates live. Build the map and models in Studio itself.
+
+## Checks
+
+```powershell
+lune run tests/run
+```
+```powershell
+selene src
+```
+```powershell
+stylua src tests
+```
+
+Build a standalone place file (no Studio connection needed):
+
+```powershell
+rojo build -o build/PocketEmpire.rbxl
+```
+
+## Layout
+
+| Folder | Becomes in Studio | Contents |
+|---|---|---|
+| `src/server` | ServerScriptService.Server | Services (data, economy, XP, stars), save template and migrations |
+| `src/client` | StarterPlayerScripts.Client | Controllers (HUD, Studio dev panel) |
+| `src/shared` | ReplicatedStorage.Shared | Config (jobs, NPCs, items, levels, reputation), Net, Theme, utils |
+| `ServerPackages` | ServerStorage.ServerPackages | Wally packages (ProfileStore). Not committed; run `wally install` |
+| `tests` | — | Lune unit tests for pure Luau modules |
+
+## Saving in Studio
+
+Without **Game Settings → Security → Enable Studio Access to API Services**, saves use an in-memory mock and reset each play session. To test real saving, publish the place to Roblox and turn that setting on.

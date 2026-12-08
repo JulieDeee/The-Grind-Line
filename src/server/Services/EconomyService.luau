@@ -1,0 +1,50 @@
+-- Cash in and cash out. Amounts always come from server config, never from the client.
+-- Every change is logged to the player's Bank transaction history.
+
+local PlayerDataService = require(script.Parent.PlayerDataService)
+
+local MAX_TRANSACTIONS = 25
+
+local EconomyService = {}
+
+local function isValidAmount(amount: number): boolean
+	return type(amount) == "number" and amount > 0 and amount == math.floor(amount) and amount < 1e12
+end
+
+local function logTransaction(data, amount: number, reason: string)
+	local list = data.Bank.Transactions
+	table.insert(list, 1, { amount = amount, reason = reason, time = os.time() })
+	while #list > MAX_TRANSACTIONS do
+		table.remove(list)
+	end
+end
+
+function EconomyService.addCash(player: Player, amount: number, reason: string): boolean
+	assert(isValidAmount(amount), `EconomyService.addCash: bad amount {amount}`)
+	return PlayerDataService.update(player, function(data)
+		data.Cash += amount
+		data.Stats.LifetimeEarnings += amount
+		logTransaction(data, amount, reason)
+	end)
+end
+
+-- Returns true only if the player had enough cash and it was taken.
+function EconomyService.trySpend(player: Player, amount: number, reason: string): boolean
+	assert(isValidAmount(amount), `EconomyService.trySpend: bad amount {amount}`)
+	local spent = false
+	PlayerDataService.update(player, function(data)
+		if data.Cash >= amount then
+			data.Cash -= amount
+			logTransaction(data, -amount, reason)
+			spent = true
+		end
+	end)
+	return spent
+end
+
+function EconomyService.getCash(player: Player): number
+	local data = PlayerDataService.get(player)
+	return data and data.Cash or 0
+end
+
+return EconomyService

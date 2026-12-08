@@ -1,0 +1,158 @@
+-- Loads, saves and exposes player data using ProfileStore (session-locked, auto-saving).
+--
+-- Other services must change data only through PlayerDataService.update(), which also
+-- republishes the HUD attributes (Cash, Level, Stars...) that replicate to the client.
+--
+-- Safety rules:
+--   * If a profile can't be loaded, the player is kicked. We never let them play on
+--     default data, because that could later overwrite their real save.
+--   * Data saved by a newer server version is never touched by an older server.
+--   * In Studio without "Enable Studio Access to API Services", ProfileStore uses an
+--     in-memory mock store automatically (data resets when the test session ends).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Migrations = require(script.Parent.Parent.Data.Migrations)
+local Template = require(script.Parent.Parent.Data.Template)
+
+export type PlayerData = Template.PlayerData
+
+local STORE_NAME = "PlayerData"
+local KEY_PREFIX = "Player_"
+
+local MSG_LOAD_FAILED =
+	"We couldn't load your Pocket Empire save. Your progress is safe — please rejoin in a moment."
+local MSG_SESSION_TAKEN = "Your save was opened on another server. Please rejoin."
+local MSG_NEWER_DATA = "This server is out of date. Please rejoin to get the latest version."
+
+local PlayerDataService = {}
+
+local store
+local profiles: { [Player]: any } = {}
+local loadedCallbacks: { (player: Player, data: PlayerData) -> () } = {}
+
+local function publishAttributes(player: Player, data: PlayerData)
+	local info = Levels.fromTotalXp(data.TotalXP)
+	player:SetAttribute("Cash", data.Cash)
+	player:SetAttribute("Level", info.level)
+	player:SetAttribute("XPIntoLevel", info.xpIntoLevel)
+	player:SetAttribute("XPForNext", info.xpForNext)
+	-- Set last: the client HUD refreshes the level display when TotalXP changes.
+	player:SetAttribute("TotalXP", data.TotalXP)
+	player:SetAttribute("Stars", data.Stars)
+end
+
+local function onPlayerAdded(player: Player)
+	local profile = store:StartSessionAsync(KEY_PREFIX .. player.UserId, {
+		-- Stop retrying if the player leaves while we're waiting for the session lock.
+		Cancel = function()
+			return player.Parent ~= Players
+		end,
+	})
+
+	if profile == nil then
+		if player.Parent == Players then
+			player:Kick(MSG_LOAD_FAILED)
+		end
+		return
+	end
+
+	profile:AddUserId(player.UserId) -- GDPR / right-to-erasure support
+
+	local ok, message = Migrations.run(profile.Data)
+	if not ok then
+		warn(`[PlayerDataService] Refusing to use data for {player.UserId}: {message}`)
+		profile:EndSession()
+		player:Kick(MSG_NEWER_DATA)
+		return
+	end
+	profile:Reconcile() -- fills in any fields added to Template since this save was made
+
+	profile.OnSessionEnd:Connect(function()
+		profiles[player] = nil
+		if player.Parent == Players then
+			player:Kick(MSG_SESSION_TAKEN)
+		end
+	end)
+
+	if player.Parent ~= Players then
+		-- Left while loading.
+		profile:EndSession()
+		return
+	end
+
+	profiles[player] = profile
+
+	local data: PlayerData = profile.Data
+	local now = os.time()
+	if data.FirstJoinTime == 0 then
+		data.FirstJoinTime = now
+	end
+	data.LastJoinTime = now
+
+	publishAttributes(player, data)
+	player:SetAttribute("DataLoaded", true)
+
+	for _, callback in loadedCallbacks do
+		task.spawn(callback, player, data)
+	end
+end
+
+local function onPlayerRemoving(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile:EndSession() -- saves and releases the session lock
+	end
+end
+
+function PlayerDataService.Init()
+	store = ProfileStore.New(STORE_NAME, Template)
+
+	ProfileStore.OnError:Connect(function(message, storeName, key)
+		warn(`[PlayerDataService] DataStore error ({storeName}/{key}): {message}`)
+	end)
+end
+
+function PlayerDataService.Start()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	-- Players who joined before this script ran (common in Studio).
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+end
+
+-- Read-only view of a player's data, or nil if it isn't loaded. Do not mutate it directly.
+function PlayerDataService.get(player: Player): PlayerData?
+	local profile = profiles[player]
+	return profile and profile.Data or nil
+end
+
+function PlayerDataService.isLoaded(player: Player): boolean
+	return profiles[player] ~= nil
+end
+
+-- The only way to change player data. Returns false if the player's data isn't loaded.
+function PlayerDataService.update(player: Player, mutator: (data: PlayerData) -> ()): boolean
+	local profile = profiles[player]
+	if not profile or not profile:IsActive() then
+		return false
+	end
+	mutator(profile.Data)
+	publishAttributes(player, profile.Data)
+	return true
+end
+
+-- Runs callback for each player whose data finishes loading (including ones already loaded).
+function PlayerDataService.onLoaded(callback: (player: Player, data: PlayerData) -> ())
+	table.insert(loadedCallbacks, callback)
+	for player, profile in profiles do
+		task.spawn(callback, player, profile.Data)
+	end
+end
+
+return PlayerDataService

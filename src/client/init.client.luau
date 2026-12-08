@@ -1,0 +1,13 @@
+-- Client entry point. Starts each controller in order.
+
+local CONTROLLER_ORDER = {
+	"HudController",
+	"DevPanelController",
+}
+
+for _, name in CONTROLLER_ORDER do
+	local controller = require(script.Controllers:WaitForChild(name))
+	if controller.Start then
+		task.spawn(controller.Start)
+	end
+end

@@ -1,0 +1,69 @@
+--!strict
+-- Single place where every RemoteEvent / RemoteFunction is declared.
+-- The server creates them; clients wait for them. Unknown names error immediately.
+--
+-- Rule: clients send intents ("I pulled weed #12"), never results ("pay me $50").
+-- Every server handler must type-check its arguments and be rate-limited.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local FOLDER_NAME = "Remotes"
+
+local Net = {}
+
+-- name -> class
+local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
+	-- Studio-only test helper (server ignores it outside Studio).
+	DevAction = "RemoteEvent",
+}
+
+local function getFolder(): Folder
+	if RunService:IsServer() then
+		local folder = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+		if not folder then
+			folder = Instance.new("Folder")
+			folder.Name = FOLDER_NAME
+			folder.Parent = ReplicatedStorage
+		end
+		return folder :: Folder
+	end
+	return ReplicatedStorage:WaitForChild(FOLDER_NAME) :: Folder
+end
+
+local function get(name: string, expectedClass: string): Instance
+	local class = DEFINITIONS[name]
+	assert(class ~= nil, `Net: unknown remote "{name}"`)
+	assert(class == expectedClass, `Net: "{name}" is a {class}, not a {expectedClass}`)
+
+	local folder = getFolder()
+	if RunService:IsServer() then
+		local existing = folder:FindFirstChild(name)
+		if existing then
+			return existing
+		end
+		local remote = Instance.new(class)
+		remote.Name = name
+		remote.Parent = folder
+		return remote
+	end
+	return folder:WaitForChild(name)
+end
+
+function Net.event(name: string): RemoteEvent
+	return get(name, "RemoteEvent") :: RemoteEvent
+end
+
+function Net.func(name: string): RemoteFunction
+	return get(name, "RemoteFunction") :: RemoteFunction
+end
+
+-- Server: create every declared remote up front so clients never wait forever.
+function Net.createAll()
+	assert(RunService:IsServer(), "Net.createAll is server-only")
+	for name, class in DEFINITIONS do
+		get(name, class)
+	end
+end
+
+return Net
