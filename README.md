@@ -74,3 +74,10 @@ Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarW
 ## Saving in Studio
 
 Without **Game Settings → Security → Enable Studio Access to API Services**, saves use an in-memory mock and reset each play session. To test real saving, publish the place to Roblox and turn that setting on.
+
+To check a facade or wall up close, render a flat front view, for example:
+
+```powershell
+lune run tools/preview-elevation Houses OakLn16 fromNorth
+```
+

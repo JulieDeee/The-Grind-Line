@@ -24,7 +24,9 @@ end
 -- Draw low parts first so taller things sit on top.
 local function topY(p)
 	local cf, s = p.CFrame, p.Size
-	local up = math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z
+	local up = math.abs(cf.RightVector.Y) * s.X
+		+ math.abs(cf.UpVector.Y) * s.Y
+		+ math.abs(cf.LookVector.Y) * s.Z
 	return cf.Position.Y + up / 2
 end
 table.sort(parts, function(a, b)
@@ -32,7 +34,13 @@ table.sort(parts, function(a, b)
 end)
 
 local out = {
-	string.format('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">', size, size, size, size),
+	string.format(
+		'<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">',
+		size,
+		size,
+		size,
+		size
+	),
 }
 for _, p in parts do
 	local pos = p.CFrame.Position
