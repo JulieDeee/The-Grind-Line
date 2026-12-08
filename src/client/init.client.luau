@@ -2,6 +2,7 @@
 
 local CONTROLLER_ORDER = {
 	"HudController",
+	"PhoneController",
 	"DevPanelController",
 }
 

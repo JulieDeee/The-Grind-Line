@@ -3,6 +3,7 @@
 
 local Levels = require("../src/shared/Config/Levels")
 local Reputation = require("../src/shared/Config/Reputation")
+local Apps = require("../src/shared/Config/Apps")
 local Format = require("../src/shared/Util/Format")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
@@ -156,6 +157,55 @@ end)
 
 test("non-table data is refused", function()
 	eq((Migrations.run(nil)), false)
+end)
+
+-- Phone apps -----------------------------------------------------------------
+test("phone app ids are unique and lookups work", function()
+	local seen = {}
+	for _, app in Apps.LIST do
+		assert(not seen[app.id], `duplicate app id {app.id}`)
+		seen[app.id] = true
+		eq(Apps.get(app.id), app, app.id)
+	end
+	eq(Apps.get("Nope"), nil, "unknown id")
+end)
+
+test("phone apps unlock within the level range", function()
+	for _, app in Apps.LIST do
+		assert(
+			app.unlockLevel >= 1 and app.unlockLevel <= Levels.MAX_LEVEL,
+			`{app.id} unlockLevel out of range`
+		)
+	end
+end)
+
+test("dock apps are open from the start", function()
+	local docked = 0
+	for _, app in Apps.LIST do
+		if app.dock then
+			docked += 1
+			eq(app.unlockLevel, 1, app.id)
+		end
+	end
+	assert(docked >= 1 and docked <= 4, "dock holds 1 to 4 apps")
+end)
+
+test("locked apps show their unlock level", function()
+	local messages = Apps.get("Messages") :: any
+	eq(Apps.isUnlocked(messages, 4), false, "level 4")
+	eq(Apps.isUnlocked(messages, 5), true, "level 5")
+	eq(Apps.label(messages, 1), "Messages\nLv 5", "locked label")
+	eq(Apps.label(messages, 5), "Messages", "unlocked label")
+end)
+
+-- Phone clock ----------------------------------------------------------------
+test("phone clock is 12-hour", function()
+	eq(Format.clock(0), "12:00", "midnight")
+	eq(Format.clock(581), "9:41", "9:41")
+	eq(Format.clock(12 * 60), "12:00", "noon")
+	eq(Format.clock(14.5 * 60), "2:30", "2:30 pm")
+	eq(Format.clock(23 * 60 + 59.9), "11:59", "rounds down")
+	eq(Format.clock(24 * 60 + 5), "12:05", "wraps")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

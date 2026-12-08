@@ -1,0 +1,65 @@
+--!strict
+-- Phone apps, in home-screen order. Locked apps still show on the home screen with the level
+-- that unlocks them, so the phone doubles as a map of what's coming.
+-- This module has no requires and no Roblox APIs, so it can be unit-tested with Lune.
+
+export type AppDef = {
+	id: string,
+	name: string,
+	icon: string, -- emoji shown on the icon
+	color: { number }, -- icon background, RGB 0-255
+	unlockLevel: number, -- player level that opens the app (1 = from the start)
+	dock: boolean?, -- also shown in the dock at the bottom of the home screen
+}
+
+local Apps = {}
+
+local LIST: { AppDef } = {
+	{
+		id = "GrindLine",
+		name = "Grind Line",
+		icon = "📞",
+		color = { 16, 185, 129 },
+		unlockLevel = 1,
+		dock = true,
+	},
+	{ id = "Bank", name = "Bank", icon = "💰", color = { 245, 184, 61 }, unlockLevel = 1, dock = true },
+	{ id = "Maps", name = "Maps", icon = "🗺️", color = { 59, 130, 246 }, unlockLevel = 1, dock = true },
+	{
+		id = "Contacts",
+		name = "Contacts",
+		icon = "👥",
+		color = { 139, 92, 246 },
+		unlockLevel = 1,
+		dock = true,
+	},
+	{ id = "Messages", name = "Messages", icon = "💬", color = { 14, 165, 233 }, unlockLevel = 5 },
+	{ id = "Shopping", name = "Shopping", icon = "🛒", color = { 236, 72, 153 }, unlockLevel = 6 },
+	{ id = "Garage", name = "Garage", icon = "🚲", color = { 100, 116, 139 }, unlockLevel = 8 },
+	{ id = "Skills", name = "Skills", icon = "🎓", color = { 234, 88, 12 }, unlockLevel = 10 },
+}
+
+Apps.LIST = LIST
+
+function Apps.get(id: string): AppDef?
+	for _, app in Apps.LIST do
+		if app.id == id then
+			return app
+		end
+	end
+	return nil
+end
+
+function Apps.isUnlocked(app: AppDef, level: number): boolean
+	return level >= app.unlockLevel
+end
+
+-- Text under a home-screen icon: the name, plus "Lv N" while the app is locked.
+function Apps.label(app: AppDef, level: number): string
+	if Apps.isUnlocked(app, level) then
+		return app.name
+	end
+	return `{app.name}\nLv {app.unlockLevel}`
+end
+
+return Apps
