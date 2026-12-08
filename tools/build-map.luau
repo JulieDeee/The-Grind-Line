@@ -19,6 +19,7 @@ local Vector3 = roblox.Vector3
 local CFrame = roblox.CFrame
 local Color3 = roblox.Color3
 local Enum = roblox.Enum
+local Vector2 = roblox.Vector2
 local UDim2 = roblox.UDim2
 local Font = roblox.Font
 
@@ -1005,7 +1006,372 @@ section("Apartment", function()
 		end
 	end
 
-	box(f, "Desk", { -60, floorTop, -61 }, { -48, floorTop + 3.5, -57 }, COLORS.Wood, Enum.Material.Wood)
+	-- Desk beside the bed, against the north wall: a wooden top on slim dark metal legs, an open
+	-- laptop, a phone standing in its charging dock, and an office chair pulled up to it.
+	do
+		local desk = model(f, "Desk")
+		local x0, x1, zb, zf = -86.5, -79.5, -60.6, -57.6
+		local y = floorTop
+		local top = y + 3.6
+		local metal = COLORS.Navy
+		box(desk, "Top", { x0, top - 0.25, zb }, { x1, top, zf }, COLORS.Wood, Enum.Material.Wood)
+		for _, lx in { x0 + 0.15, x1 - 0.45 } do
+			for _, lz in { zb + 0.15, zf - 0.45 } do
+				box(
+					desk,
+					"Leg",
+					{ lx, y, lz },
+					{ lx + 0.3, top - 0.25, lz + 0.3 },
+					metal,
+					Enum.Material.Metal
+				)
+			end
+		end
+		box(
+			desk,
+			"BackRail",
+			{ x0 + 0.15, top - 0.6, zb + 0.15 },
+			{ x1 - 0.15, top - 0.25, zb + 0.35 },
+			metal,
+			Enum.Material.Metal
+		)
+
+		-- Laptop: silver base with a dark keyboard, screen hinged at the back and tilted away
+		local silver = Color3.fromRGB(186, 190, 196)
+		local lx, lzBack = -83.6, -59.6
+		noCollide(
+			box(
+				desk,
+				"LaptopBase",
+				{ lx - 0.95, top, lzBack },
+				{ lx + 0.95, top + 0.08, lzBack + 1.3 },
+				silver,
+				Enum.Material.Metal
+			)
+		)
+		noCollide(
+			box(
+				desk,
+				"LaptopKeys",
+				{ lx - 0.8, top + 0.08, lzBack + 0.2 },
+				{ lx + 0.8, top + 0.09, lzBack + 0.8 },
+				Color3.fromRGB(44, 46, 52)
+			)
+		)
+		local hinge = CFrame.new(lx, top + 0.08, lzBack) * CFrame.Angles(math.rad(-15), 0, 0)
+		local lid = hinge * CFrame.new(0, 0.62, 0.03)
+		noCollide(
+			basePart(
+				"Part",
+				desk,
+				"LaptopScreen",
+				Vector3.new(1.9, 1.24, 0.06),
+				lid,
+				silver,
+				Enum.Material.Metal
+			)
+		)
+		noCollide(
+			basePart(
+				"Part",
+				desk,
+				"LaptopDisplay",
+				Vector3.new(1.74, 1.08, 0.01),
+				lid * CFrame.new(0, 0, 0.035),
+				Color3.fromRGB(30, 72, 128),
+				Enum.Material.Neon
+			)
+		)
+
+		-- Phone dock: a small dark stand with the phone leaning back in it, screen lit
+		local px, pz = -81.2, -59.3
+		noCollide(
+			box(
+				desk,
+				"PhoneDock",
+				{ px - 0.35, top, pz - 0.3 },
+				{ px + 0.35, top + 0.15, pz + 0.3 },
+				Color3.fromRGB(36, 38, 44)
+			)
+		)
+		local phoneCf = CFrame.new(px, top + 0.12, pz - 0.05)
+			* CFrame.Angles(math.rad(-15), 0, 0)
+			* CFrame.new(0, 0.45, 0)
+		noCollide(
+			basePart("Part", desk, "Phone", Vector3.new(0.46, 0.9, 0.07), phoneCf, Color3.fromRGB(20, 22, 26))
+		)
+		noCollide(
+			basePart(
+				"Part",
+				desk,
+				"PhoneScreen",
+				Vector3.new(0.4, 0.8, 0.01),
+				phoneCf * CFrame.new(0, 0, 0.04),
+				Color3.fromRGB(16, 185, 129),
+				Enum.Material.Neon
+			)
+		)
+
+		-- Office chair facing the desk: five-spoke base on casters, a gas column, seat and backrest
+		local cx, cz = -83, -55.6
+		local fabric = Color3.fromRGB(52, 56, 64)
+		for i = 0, 4 do
+			local angle = math.rad(i * 72 + 18)
+			local spoke = CFrame.new(cx, y + 0.3, cz) * CFrame.Angles(0, angle, 0)
+			basePart(
+				"Part",
+				desk,
+				"ChairSpoke",
+				Vector3.new(0.18, 0.15, 1.1),
+				spoke * CFrame.new(0, 0, 0.55),
+				metal,
+				Enum.Material.Metal
+			)
+			local tip = (spoke * CFrame.new(0, 0, 1.05)).Position
+			noCollide(ball(desk, "ChairCaster", tip.X, y + 0.14, tip.Z, 0.28, metal))
+		end
+		cylinder(desk, "ChairColumn", cx, cz, y + 0.35, 1.5, 0.25, metal, Enum.Material.Metal)
+		box(desk, "ChairSeat", { cx - 1, y + 1.85, cz - 1 }, { cx + 1, y + 2.25, cz + 1 }, fabric)
+		box(
+			desk,
+			"ChairPost",
+			{ cx - 0.15, y + 2.0, cz + 0.9 },
+			{ cx + 0.15, y + 2.9, cz + 1.1 },
+			metal,
+			Enum.Material.Metal
+		)
+		basePart(
+			"Part",
+			desk,
+			"ChairBack",
+			Vector3.new(1.9, 1.8, 0.3),
+			CFrame.new(cx, y + 3.6, cz + 1.1) * CFrame.Angles(math.rad(8), 0, 0),
+			fabric
+		)
+	end
+
+	-- Kitchenette in the north-east corner: sage cabinets with brass pulls under a light stone
+	-- counter, a sink, a small oven with a cooktop and hood, upper cabinets, a tiled backsplash,
+	-- and a fridge in the corner.
+	do
+		local kit = model(f, "Kitchenette")
+		local x0, x1 = -58, -47 -- counter run; the fridge stands from x1 to the east wall
+		local zb, zf = -60.6, -58.25 -- back (clear of the baseboard) and cabinet fronts
+		local y = floorTop
+		local counterY = y + 3.9
+		local sage = Color3.fromRGB(126, 150, 130)
+		local sageDark = Color3.fromRGB(92, 112, 96)
+		local brass = Color3.fromRGB(196, 160, 92)
+		local steel = Color3.fromRGB(190, 194, 198)
+		local stone = Color3.fromRGB(232, 229, 222)
+		local gap = 0.12
+
+		box(kit, "Cabinets", { x0, y + 0.35, zb }, { x1, counterY, zf - 0.02 }, sageDark)
+		box(kit, "Kick", { x0, y, zb }, { x1, y + 0.35, zf - 0.2 }, Color3.fromRGB(40, 42, 46))
+		box(
+			kit,
+			"Counter",
+			{ x0 - 0.1, counterY, zb - 0.05 },
+			{ x1, counterY + 0.25, zf + 0.2 },
+			stone,
+			Enum.Material.Marble
+		)
+		local top = counterY + 0.25
+		local function barPull(cf: any, length: number, vertical: boolean)
+			noCollide(
+				basePart(
+					"Part",
+					kit,
+					"Pull",
+					if vertical then Vector3.new(0.12, length, 0.12) else Vector3.new(length, 0.12, 0.12),
+					cf,
+					brass,
+					Enum.Material.Metal
+				)
+			)
+		end
+
+		-- Cabinet doors and drawers (west of the oven)
+		local ovenX0 = x1 - 3.5
+		local doors = 3
+		local dw = (ovenX0 - x0 - gap * (doors + 1)) / doors
+		for i = 0, doors - 1 do
+			local dx0 = x0 + gap + i * (dw + gap)
+			local dx1 = dx0 + dw
+			box(kit, "Door", { dx0, y + 0.35 + gap, zf - 0.02 }, { dx1, y + 2.85, zf + 0.08 }, sage)
+			box(kit, "Drawer", { dx0, y + 2.85 + gap, zf - 0.02 }, { dx1, counterY - gap, zf + 0.08 }, sage)
+			local handleX = if i % 2 == 0 then dx1 - 0.3 else dx0 + 0.3
+			barPull(CFrame.new(handleX, y + 2.3, zf + 0.14), 0.7, true)
+			barPull(CFrame.new((dx0 + dx1) / 2, (y + 2.85 + counterY) / 2, zf + 0.14), 0.8, false)
+		end
+
+		-- Oven under the cooktop: dark door with a window, steel handle and a knob strip
+		local ox0, ox1 = ovenX0 + gap, x1 - gap
+		box(
+			kit,
+			"OvenDoor",
+			{ ox0, y + 0.35 + gap, zf - 0.02 },
+			{ ox1, y + 3.0, zf + 0.08 },
+			Color3.fromRGB(34, 34, 38)
+		)
+		noCollide(
+			box(
+				kit,
+				"OvenWindow",
+				{ ox0 + 0.45, y + 0.9, zf + 0.08 },
+				{ ox1 - 0.45, y + 2.3, zf + 0.1 },
+				Color3.fromRGB(58, 60, 66),
+				Enum.Material.Glass
+			)
+		)
+		barPull(CFrame.new((ox0 + ox1) / 2, y + 2.65, zf + 0.2), ox1 - ox0 - 0.6, false)
+		box(
+			kit,
+			"OvenControls",
+			{ ox0, y + 3.0 + gap, zf - 0.02 },
+			{ ox1, counterY - gap, zf + 0.06 },
+			steel,
+			Enum.Material.Metal
+		)
+		for k = 1, 4 do
+			local kx = ox0 + (ox1 - ox0) * k / 5
+			local knob = basePart(
+				"Part",
+				kit,
+				"Knob",
+				Vector3.new(0.12, 0.26, 0.26),
+				CFrame.new(kx, (y + 3.0 + counterY) / 2, zf + 0.12) * CFrame.Angles(0, math.rad(90), 0),
+				Color3.fromRGB(40, 40, 44)
+			)
+			knob.Shape = Enum.PartType.Cylinder
+			noCollide(knob)
+		end
+		-- Cooktop: black glass with two burner rings
+		local cookX = (ox0 + ox1) / 2
+		noCollide(
+			box(
+				kit,
+				"Cooktop",
+				{ ox0 + 0.1, top, zb + 0.3 },
+				{ ox1 - 0.1, top + 0.04, zf - 0.1 },
+				Color3.fromRGB(22, 22, 26),
+				Enum.Material.Glass
+			)
+		)
+		for _, bz in { zb + 0.95, zf - 0.75 } do
+			local burner = basePart(
+				"Part",
+				kit,
+				"Burner",
+				Vector3.new(0.02, 0.9, 0.9),
+				CFrame.new(cookX, top + 0.05, bz) * CFrame.Angles(0, 0, math.rad(90)),
+				Color3.fromRGB(70, 72, 78)
+			)
+			burner.Shape = Enum.PartType.Cylinder
+			noCollide(burner)
+		end
+
+		-- Sink: a steel basin rim with a darker bowl, and a gooseneck faucet at the back
+		local sx0, sx1 = x0 + 1.6, x0 + 4.4
+		noCollide(
+			box(
+				kit,
+				"SinkRim",
+				{ sx0, top, zb + 0.35 },
+				{ sx1, top + 0.03, zf - 0.15 },
+				steel,
+				Enum.Material.Metal
+			)
+		)
+		noCollide(
+			box(
+				kit,
+				"SinkBowl",
+				{ sx0 + 0.2, top + 0.03, zb + 0.55 },
+				{ sx1 - 0.2, top + 0.04, zf - 0.35 },
+				Color3.fromRGB(120, 124, 130),
+				Enum.Material.Metal
+			)
+		)
+		local fx = (sx0 + sx1) / 2
+		noCollide(cylinder(kit, "Faucet", fx, zb + 0.2, top, 1.3, 0.16, steel, Enum.Material.Metal))
+		noCollide(
+			box(
+				kit,
+				"Spout",
+				{ fx - 0.07, top + 1.2, zb + 0.2 },
+				{ fx + 0.07, top + 1.34, zb + 1.0 },
+				steel,
+				Enum.Material.Metal
+			)
+		)
+		noCollide(
+			box(
+				kit,
+				"SpoutTip",
+				{ fx - 0.07, top + 1.0, zb + 0.88 },
+				{ fx + 0.07, top + 1.2, zb + 1.0 },
+				steel,
+				Enum.Material.Metal
+			)
+		)
+
+		-- Backsplash (white tile), upper cabinets, and a steel hood over the cooktop
+		box(
+			kit,
+			"Backsplash",
+			{ x0, top, -61 },
+			{ x1, y + 7.0, -60.9 },
+			Color3.fromRGB(240, 238, 232),
+			Enum.Material.Brick
+		)
+		local uy0, uy1 = y + 7.0, y + 10.2
+		local uzf = -59.3
+		box(kit, "UpperCabinets", { x0, uy0, -60.95 }, { ovenX0, uy1, uzf - 0.02 }, sageDark)
+		local uw = (ovenX0 - x0 - gap * 3) / 2
+		for i = 0, 1 do
+			local ux0 = x0 + gap + i * (uw + gap)
+			box(kit, "UpperDoor", { ux0, uy0 + gap, uzf - 0.02 }, { ux0 + uw, uy1 - gap, uzf + 0.08 }, sage)
+			barPull(
+				CFrame.new(if i == 0 then ux0 + uw - 0.3 else ux0 + 0.3, uy0 + 0.6, uzf + 0.14),
+				0.7,
+				true
+			)
+		end
+		box(
+			kit,
+			"Hood",
+			{ ovenX0 + 0.05, y + 7.6, -60.95 },
+			{ x1 - 0.05, y + 8.2, -59.0 },
+			steel,
+			Enum.Material.Metal
+		)
+		box(
+			kit,
+			"HoodChimney",
+			{ cookX - 0.6, y + 8.2, -60.95 },
+			{ cookX + 0.6, uy1, -60.0 },
+			steel,
+			Enum.Material.Metal
+		)
+
+		-- Fridge in the corner: stainless, freezer on top, long handles
+		local rx0, rx1 = x1 + 0.1, -43.4
+		local rzf = -57.7
+		box(kit, "Fridge", { rx0, y + 0.1, zb }, { rx1, y + 7.6, rzf }, steel, Enum.Material.Metal)
+		noCollide(
+			box(
+				kit,
+				"FridgeSeam",
+				{ rx0, y + 5.15, rzf },
+				{ rx1, y + 5.25, rzf + 0.02 },
+				Color3.fromRGB(110, 114, 120)
+			)
+		)
+		local hx = rx0 + 0.35
+		barPull(CFrame.new(hx, y + 3.4, rzf + 0.15), 2.6, true)
+		barPull(CFrame.new(hx, y + 6.2, rzf + 0.15), 1.4, true)
+	end
 	-- Dresser against the west wall, in the same wood as the bed: short legs, an overhanging top,
 	-- two small drawers over two wide ones (the darker body shows through the gaps between them),
 	-- brass bar pulls, a lamp and a photo on top, and a mirror on the wall above.
@@ -1110,12 +1476,13 @@ section("Apartment", function()
 		)
 		glass.Reflectance = 0.35
 	end
-	box(f, "Rug", { -80, floorTop, -48 }, { -64, floorTop + 0.1, -38 }, COLORS.Gold, Enum.Material.Fabric)
+	-- Rug in the living area, between the sofa spot and the TV spot
+	box(f, "Rug", { -58, floorTop, -47 }, { -47, floorTop + 0.1, -35 }, COLORS.Gold, Enum.Material.Fabric)
 	-- Houseplant: a snake plant in a ceramic pot. Tall pointed leaves fan out from the soil, each a
 	-- flat blade with a two-wedge tip, in two greens.
 	do
 		local plant = model(f, "Plant")
-		local px, pz = -46, -58
+		local px, pz = -61, -58.6 -- between the window and the kitchenette
 		local y = floorTop
 		local potColor = Color3.fromRGB(222, 214, 200)
 		cylinder(plant, "Saucer", px, pz, y, 0.15, 2.5, potColor, Enum.Material.SmoothPlastic)
@@ -1167,19 +1534,38 @@ section("Apartment", function()
 			end
 		end
 	end
-	-- Empty furniture slots (future purchases), outlined on the floor
+	-- Empty furniture slots (future purchases), shaded on the floor with a label. The TV stands
+	-- against the east wall and the sofa faces it across the rug, both centered on z = -41.
 	local slots = folder(unit, "FurnitureSlots")
-	for _, s in { { "TV", -84, -40, -76, -36 }, { "Sofa", -56, -40, -46, -32 } } do
+	for _, s in { { "TV", -45.5, -45, -43.4, -37 }, { "Sofa", -61, -45.5, -57, -36.5 } } do
 		local slot = box(
 			slots,
 			s[1] .. "Slot",
-			{ s[2], floorTop, s[3] },
-			{ s[4], floorTop + 0.05, s[5] },
+			{ s[2], floorTop + 0.1, s[3] },
+			{ s[4], floorTop + 0.15, s[5] },
 			COLORS.Emerald
 		)
 		slot.Transparency = 0.6
 		noCollide(slot)
 		slot:SetAttribute("FurnitureSlot", s[1])
+		local gui = new("SurfaceGui", slot, {
+			Name = "Label",
+			Face = Enum.NormalId.Top,
+			SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+			PixelsPerStud = 40,
+			LightInfluence = 0,
+		})
+		new("TextLabel", gui, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(60, 200),
+			BackgroundTransparency = 1,
+			Rotation = 90,
+			Text = "+ " .. s[1],
+			TextSize = 44,
+			TextColor3 = COLORS.White,
+			FontFace = Font.fromEnum(Enum.Font.BuilderSansBold),
+		})
 	end
 
 	-- Ceiling light
