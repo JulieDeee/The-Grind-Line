@@ -16,6 +16,10 @@ local Net = {}
 local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Studio-only test helper (server ignores it outside Studio).
 	DevAction = "RemoteEvent",
+	-- Server -> client: the player's Bank payments (newest first), sent after every change.
+	BankHistory = "RemoteEvent",
+	-- Client asks once on join for the same list. No arguments.
+	GetBankHistory = "RemoteFunction",
 }
 
 local function getFolder(): Folder

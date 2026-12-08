@@ -35,6 +35,7 @@ local ACTIONS: { [string]: (player: Player) -> () } = {
 			data.Stats.LifetimeEarnings = 0
 			table.clear(data.Bank.Transactions)
 		end)
+		EconomyService.sendHistory(player)
 	end,
 }
 

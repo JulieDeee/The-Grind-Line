@@ -23,4 +23,20 @@ function Format.clock(minutesAfterMidnight: number): string
 	return string.format("%d:%02d", h12, minutes)
 end
 
+-- How long ago something happened, for lists like Bank payments: 30 -> "Just now",
+-- 300 -> "5 min ago", 7200 -> "2 hr ago", 100000 -> "Yesterday", 300000 -> "3 days ago".
+function Format.ago(seconds: number): string
+	local s = math.max(0, math.floor(seconds))
+	if s < 60 then
+		return "Just now"
+	elseif s < 3600 then
+		return `{s // 60} min ago`
+	elseif s < 86400 then
+		return `{s // 3600} hr ago`
+	elseif s < 2 * 86400 then
+		return "Yesterday"
+	end
+	return `{s // 86400} days ago`
+end
+
 return Format

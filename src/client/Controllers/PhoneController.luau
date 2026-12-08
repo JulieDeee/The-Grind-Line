@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -51,6 +52,10 @@ local state = {
 local ui: { [string]: any } = {}
 local clockLabels: { TextLabel } = {}
 local badges: { [string]: number } = {}
+
+-- Bank payments from the server, newest first (see EconomyService).
+type Payment = { amount: number, reason: string, time: number }
+local payments: { Payment } = {}
 
 ----------------------------------------------------------------------------------------------------
 -- Small UI helpers
@@ -247,6 +252,55 @@ local function sectionTitle(parent: Instance, order: number, title: string)
 	})
 end
 
+-- One Bank payment: what it was for and when on the left, the amount on the right.
+-- Reasons look like "Job: Lawn Mowing"; the part before the colon goes under the name.
+local function paymentRow(parent: Instance, order: number, payment: Payment, now: number)
+	local kind, detail = string.match(payment.reason, "^([^:]+):%s*(.+)$")
+	local when = Format.ago(now - payment.time)
+	local row = make("Frame", {
+		Name = "Payment",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 52),
+		BackgroundColor3 = C.White,
+		Parent = parent,
+	}, {
+		corner(14),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
+	})
+	text({
+		Position = UDim2.fromOffset(0, 9),
+		Size = UDim2.new(1, -84, 0, 18),
+		Text = detail or payment.reason,
+		TextColor3 = C.Navy,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	text({
+		Position = UDim2.fromOffset(0, 28),
+		Size = UDim2.new(1, -84, 0, 14),
+		Text = if kind then `{kind} · {when}` else when,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	local deposit = payment.amount > 0
+	text({
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(1, 0.5),
+		Size = UDim2.fromOffset(80, 20),
+		Text = (if deposit then "+" else "-") .. Format.cash(math.abs(payment.amount)),
+		TextColor3 = if deposit then C.EmeraldDark else C.Navy,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 15,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = row,
+	})
+end
+
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	GrindLine = function(body)
 		sectionTitle(body, 1, "Recent & available jobs")
@@ -279,7 +333,14 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 			Parent = balance,
 		})
 		sectionTitle(body, 2, "Recent activity")
-		card(body, 3, "No payments yet", "Money you earn from jobs will show up here.")
+		if #payments == 0 then
+			card(body, 3, "No payments yet", "Money you earn from jobs will show up here.")
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		for i, payment in payments do
+			paymentRow(body, i + 2, payment, now)
+		end
 	end,
 
 	Maps = function(body)
@@ -1079,6 +1140,25 @@ function PhoneController.Start()
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.P, Enum.KeyCode.ButtonY)
 
+	-- Bank payments: the server sends the list after every change; we ask once on join.
+	local function setPayments(list: unknown)
+		if type(list) ~= "table" then
+			return
+		end
+		local clean = {}
+		for _, p in list :: { any } do
+			if type(p) == "table" and type(p.amount) == "number" and type(p.time) == "number" then
+				table.insert(clean, { amount = p.amount, reason = tostring(p.reason or ""), time = p.time })
+			end
+		end
+		payments = clean
+		if state.appId == "Bank" then
+			renderApp()
+		end
+	end
+	Net.event("BankHistory").OnClientEvent:Connect(setPayments)
+	local askedForPayments = false
+
 	local function showWhenLoaded()
 		if player:GetAttribute("DataLoaded") ~= true then
 			return
@@ -1087,6 +1167,17 @@ function PhoneController.Start()
 		refreshWidget()
 		ui.gui.Enabled = true
 		fit()
+		if not askedForPayments then
+			askedForPayments = true
+			task.spawn(function()
+				local ok, list = pcall(function()
+					return Net.func("GetBankHistory"):InvokeServer()
+				end)
+				if ok then
+					setPayments(list)
+				end
+			end)
+		end
 	end
 	player:GetAttributeChangedSignal("DataLoaded"):Connect(showWhenLoaded)
 	local function refreshData()
@@ -1104,8 +1195,14 @@ function PhoneController.Start()
 	showWhenLoaded()
 
 	task.spawn(function()
+		local ticks = 0
 		while true do
 			refreshClock()
+			ticks += 1
+			-- Keep "5 min ago" on Bank payments current while the app is on screen.
+			if ticks % 30 == 0 and state.open and state.appId == "Bank" and #payments > 0 then
+				renderApp()
+			end
 			task.wait(1)
 		end
 	end)

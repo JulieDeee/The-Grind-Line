@@ -208,6 +208,18 @@ test("phone clock is 12-hour", function()
 	eq(Format.clock(24 * 60 + 5), "12:05", "wraps")
 end)
 
+test("how long ago", function()
+	eq(Format.ago(0), "Just now", "now")
+	eq(Format.ago(59), "Just now", "59 s")
+	eq(Format.ago(-5), "Just now", "clock skew")
+	eq(Format.ago(60), "1 min ago", "1 min")
+	eq(Format.ago(3599), "59 min ago", "59 min")
+	eq(Format.ago(3600), "1 hr ago", "1 hr")
+	eq(Format.ago(86399), "23 hr ago", "23 hr")
+	eq(Format.ago(86400), "Yesterday", "1 day")
+	eq(Format.ago(2 * 86400), "2 days ago", "2 days")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
