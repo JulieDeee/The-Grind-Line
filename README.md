@@ -22,7 +22,7 @@ Install the **Rojo** plugin in Roblox Studio (Plugins → Manage Plugins, or `ro
    ```powershell
    rojo serve
    ```
-2. In Studio, open the place, then click **Rojo → Connect** in the Plugins tab.
+2. In Studio, open `build/TheGrindLine.rbxl` (never another game), then in the Plugins tab open **Rojo**, set the port to **34880**, and click **Connect**. Check the confirmation shows **TheGrindLine** before accepting.
 3. Edit code in `src/`; Studio updates live. Build the map and models in Studio itself.
 
 ## Checks
