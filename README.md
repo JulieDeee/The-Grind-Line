@@ -43,6 +43,24 @@ Build a standalone place file (no Studio connection needed):
 rojo build -o build/TheGrindLine.rbxl
 ```
 
+## Map (Maplewood greybox)
+
+The map is generated from code so it stays in Git. Edit `tools/build-map.luau`, then:
+
+```powershell
+lune run tools/build-map
+```
+
+This rewrites `map/*.rbxmx` (Rojo syncs them into `Workspace.Map` live) and checks that every job site is within 25 seconds' walk of the spawn. To preview the layout from above without Studio:
+
+```powershell
+lune run tools/preview-map
+```
+
+That writes `build/map-preview.svg`; open it in a browser.
+
+Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarWash`) and an `Address` attribute. Don't hand-edit the map in Studio; changes there are overwritten the next time the map is generated.
+
 ## Layout
 
 | Folder | Becomes in Studio | Contents |

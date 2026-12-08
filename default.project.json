@@ -25,6 +25,20 @@
         }
       }
     },
+    "Workspace": {
+      "Map": {
+        "$path": "map"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 14.5,
+        "GeographicLatitude": 35,
+        "Brightness": 3,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1
+      }
+    },
     "Players": {
       "$properties": {
         "CharacterAutoLoads": true

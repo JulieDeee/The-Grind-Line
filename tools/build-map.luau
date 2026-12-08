@@ -1,0 +1,688 @@
+-- Generates the Maplewood greybox map as Rojo model files in map/.
+-- Rojo syncs each file into Workspace.Map live, so Studio updates as soon as a file is written.
+--
+--   lune run tools/build-map            -- all sections
+--   lune run tools/build-map Roads      -- one section
+--   lune run tools/build-map check      -- walk-distance report only
+--
+-- Coordinates: studs, Y up, ground top at Y = 0. North is -Z (toward the skyline).
+-- Main Street runs east-west along Z = 0, Maple Ave runs north-south along X = 0.
+-- Job sites are parts with a "JobType" attribute (LawnMowing / Gardening / CarWash).
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+
+local Instance = roblox.Instance
+local Vector3 = roblox.Vector3
+local CFrame = roblox.CFrame
+local Color3 = roblox.Color3
+local Enum = roblox.Enum
+local UDim2 = roblox.UDim2
+local Font = roblox.Font
+
+local OUT_DIR = "map"
+local WALK_SPEED = 16 -- Roblox default studs per second
+local MAX_WALK_SECONDS = 25
+
+----------------------------------------------------------------------------------------------------
+-- Palette (greybox, but already in the brand direction)
+----------------------------------------------------------------------------------------------------
+local COLORS = {
+	Grass = Color3.fromRGB(122, 190, 98),
+	TallGrass = Color3.fromRGB(92, 158, 70),
+	ParkGrass = Color3.fromRGB(108, 182, 92),
+	Road = Color3.fromRGB(88, 94, 106),
+	Sidewalk = Color3.fromRGB(214, 219, 226),
+	Dash = Color3.fromRGB(245, 211, 107),
+	Crosswalk = Color3.fromRGB(240, 240, 240),
+	Driveway = Color3.fromRGB(196, 201, 208),
+	Soil = Color3.fromRGB(139, 107, 74),
+	Water = Color3.fromRGB(124, 200, 242),
+	Trunk = Color3.fromRGB(122, 92, 62),
+	Leaves = Color3.fromRGB(63, 145, 70),
+	LeavesDark = Color3.fromRGB(47, 125, 42),
+	White = Color3.fromRGB(245, 243, 238),
+	Navy = Color3.fromRGB(15, 27, 45),
+	Emerald = Color3.fromRGB(16, 185, 129),
+	Gold = Color3.fromRGB(245, 184, 61),
+	Wood = Color3.fromRGB(201, 167, 124),
+	Glass = Color3.fromRGB(168, 220, 247),
+	Skyline = Color3.fromRGB(138, 165, 196),
+	SkylineDark = Color3.fromRGB(111, 143, 179),
+	RoofA = Color3.fromRGB(70, 82, 104),
+	RoofB = Color3.fromRGB(181, 83, 60),
+}
+
+local HOUSE_COLORS = {
+	Color3.fromRGB(244, 199, 161),
+	Color3.fromRGB(188, 217, 242),
+	Color3.fromRGB(246, 227, 166),
+	Color3.fromRGB(215, 198, 240),
+	Color3.fromRGB(198, 230, 207),
+	Color3.fromRGB(242, 193, 193),
+	Color3.fromRGB(191, 227, 234),
+	Color3.fromRGB(240, 217, 184),
+}
+
+----------------------------------------------------------------------------------------------------
+-- Helpers
+----------------------------------------------------------------------------------------------------
+type Props = { [string]: any }
+
+local function new(className: string, parent: any?, props: Props?): any
+	local inst = Instance.new(className)
+	for k, v in props or {} do
+		inst[k] = v
+	end
+	if parent then
+		inst.Parent = parent
+	end
+	return inst
+end
+
+local function basePart(className: string, parent: any, name: string, size: any, cf: any, color: any, material: any?)
+	local p = new(className, parent, {
+		Name = name,
+		Anchored = true,
+		Size = size,
+		CFrame = cf,
+		Color = color,
+		Material = material or Enum.Material.SmoothPlastic,
+		TopSurface = Enum.SurfaceType.Smooth,
+		BottomSurface = Enum.SurfaceType.Smooth,
+	})
+	return p
+end
+
+-- Axis-aligned box from min/max corners: {x, y, z}.
+local function box(parent: any, name: string, min: { number }, max: { number }, color: any, material: any?): any
+	local size = Vector3.new(max[1] - min[1], max[2] - min[2], max[3] - min[3])
+	local center = CFrame.new((min[1] + max[1]) / 2, (min[2] + max[2]) / 2, (min[3] + max[3]) / 2)
+	return basePart("Part", parent, name, size, center, color, material)
+end
+
+local function model(parent: any?, name: string, attributes: Props?): any
+	local m = new("Model", parent, { Name = name })
+	for k, v in attributes or {} do
+		m:SetAttribute(k, v)
+	end
+	return m
+end
+
+local function folder(parent: any?, name: string): any
+	return new("Folder", parent, { Name = name })
+end
+
+local function noCollide(p: any): any
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	return p
+end
+
+-- Upright cylinder (Roblox cylinders lie along X, so rotate 90 degrees about Z).
+local function cylinder(parent: any, name: string, x: number, z: number, y0: number, height: number, diameter: number, color: any, material: any?)
+	local cf = CFrame.new(x, y0 + height / 2, z) * CFrame.Angles(0, 0, math.rad(90))
+	local p = basePart("Part", parent, name, Vector3.new(height, diameter, diameter), cf, color, material)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+local function ball(parent: any, name: string, x: number, y: number, z: number, diameter: number, color: any)
+	local p = basePart("Part", parent, name, Vector3.new(diameter, diameter, diameter), CFrame.new(x, y, z), color)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+
+-- Sign text on one face of a part. Face "Front" is the part's -Z side.
+local function sign(p: any, text: string, face: string, textColor: any?, bg: any?)
+	local gui = new("SurfaceGui", p, {
+		Name = "Sign",
+		Face = Enum.NormalId[face],
+		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+		PixelsPerStud = 40,
+		LightInfluence = 0,
+	})
+	new("TextLabel", gui, {
+		Name = "Text",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = if bg then 0 else 1,
+		BackgroundColor3 = bg or Color3.new(1, 1, 1),
+		Text = text,
+		TextScaled = true,
+		TextColor3 = textColor or COLORS.Navy,
+		FontFace = Font.fromEnum(Enum.Font.BuilderSansBold),
+	})
+	return gui
+end
+
+local function tree(parent: any, x: number, z: number, scale: number?)
+	local s = scale or 1
+	local m = model(parent, "Tree")
+	cylinder(m, "Trunk", x, z, 0, 8 * s, 2.2 * s, COLORS.Trunk, Enum.Material.Wood)
+	ball(m, "Canopy", x, 11 * s, z, 12 * s, COLORS.Leaves)
+	ball(m, "Canopy2", x + 2.5 * s, 9.5 * s, z - 1.5 * s, 8 * s, COLORS.LeavesDark)
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
+-- Layout constants
+----------------------------------------------------------------------------------------------------
+local HALF = 200 -- playable area is -200..200 on X and Z
+local ROAD_HALF = 14 -- main roads are 28 wide
+local WALK = 8 -- sidewalk width
+local CURB = 0.8 -- sidewalk height
+local BIRCH_Z = 110 -- Birch Ct center line
+local BIRCH_HALF = 10
+
+local LOT_W, LOT_D = 64, 64
+local LOT_CENTERS_X = { -126, -54, 54, 126 }
+local OAK_FRONT_Z = ROAD_HALF + WALK -- 22
+local BIRCH_FRONT_Z = BIRCH_Z + BIRCH_HALF + WALK -- 128
+
+local APT = { minX = -98, maxX = -42, minZ = -62, maxZ = -26, height = 14 }
+local DOOR = { x = -70, z = APT.maxZ } -- front door, faces the road (south)
+local SPAWN = { x = -82, z = -45 }
+
+----------------------------------------------------------------------------------------------------
+-- Sections
+----------------------------------------------------------------------------------------------------
+local sections = {}
+local sectionOrder = {}
+local function section(name: string, build: () -> any)
+	sections[name] = build
+	table.insert(sectionOrder, name)
+end
+
+section("Ground", function()
+	local root = folder(nil, "Ground")
+	box(root, "Grass", { -260, -2, -260 }, { 260, 0, 260 }, COLORS.Grass, Enum.Material.Grass)
+	-- Invisible walls keep players inside the Phase 1 neighborhood.
+	local walls = folder(root, "Boundary")
+	local H = 80
+	for _, w in
+		{
+			{ { -HALF - 12, 0, -HALF - 12 }, { HALF + 12, H, -HALF - 10 } },
+			{ { -HALF - 12, 0, HALF + 10 }, { HALF + 12, H, HALF + 12 } },
+			{ { -HALF - 12, 0, -HALF - 12 }, { -HALF - 10, H, HALF + 12 } },
+			{ { HALF + 10, 0, -HALF - 12 }, { HALF + 12, H, HALF + 12 } },
+		}
+	do
+		local p = box(walls, "Wall", w[1], w[2], COLORS.White)
+		p.Transparency = 1
+		p.CastShadow = false
+	end
+	return root
+end)
+
+section("Roads", function()
+	local root = folder(nil, "Roads")
+	local y0, y1 = 0, 0.2
+
+	-- Main Street (east-west) and Maple Ave (north-south)
+	box(root, "MainStreet", { -HALF - 10, y0, -ROAD_HALF }, { HALF + 10, y1, ROAD_HALF }, COLORS.Road, Enum.Material.Asphalt)
+	box(root, "MapleAve", { -ROAD_HALF, y0, -HALF - 10 }, { ROAD_HALF, y1, HALF + 10 }, COLORS.Road, Enum.Material.Asphalt)
+	box(root, "BirchCt", { -HALF - 10, y0, BIRCH_Z - BIRCH_HALF }, { HALF + 10, y1, BIRCH_Z + BIRCH_HALF }, COLORS.Road, Enum.Material.Asphalt)
+
+	-- Center dashes
+	local dashes = folder(root, "Dashes")
+	for x = -HALF, HALF - 1, 16 do
+		if math.abs(x + 4) > ROAD_HALF + 4 then
+			box(dashes, "Dash", { x, y1, -0.4 }, { x + 8, y1 + 0.05, 0.4 }, COLORS.Dash)
+		end
+	end
+	for z = -HALF, HALF - 1, 16 do
+		local zc = z + 4
+		local inMain = math.abs(zc) < ROAD_HALF + 4
+		local inBirch = math.abs(zc - BIRCH_Z) < BIRCH_HALF + 4
+		if not inMain and not inBirch then
+			box(dashes, "Dash", { -0.4, y1, z }, { 0.4, y1 + 0.05, z + 8 }, COLORS.Dash)
+		end
+	end
+
+	-- Crosswalk stripes on all four sides of the main intersection
+	local cross = folder(root, "Crosswalks")
+	for i = -12, 10, 4 do
+		box(cross, "Stripe", { i, y1, -ROAD_HALF }, { i + 2, y1 + 0.05, -ROAD_HALF + 6 }, COLORS.Crosswalk)
+		box(cross, "Stripe", { i, y1, ROAD_HALF - 6 }, { i + 2, y1 + 0.05, ROAD_HALF }, COLORS.Crosswalk)
+		box(cross, "Stripe", { -ROAD_HALF, y1, i }, { -ROAD_HALF + 6, y1 + 0.05, i + 2 }, COLORS.Crosswalk)
+		box(cross, "Stripe", { ROAD_HALF - 6, y1, i }, { ROAD_HALF, y1 + 0.05, i + 2 }, COLORS.Crosswalk)
+	end
+
+	-- Sidewalks (raised curbs)
+	local walks = folder(root, "Sidewalks")
+	local function walk(min, max)
+		box(walks, "Sidewalk", { min[1], 0, min[2] }, { max[1], CURB, max[2] }, COLORS.Sidewalk, Enum.Material.Concrete)
+	end
+	local R, W = ROAD_HALF, WALK
+	-- along Main Street
+	walk({ -HALF - 10, -R - W }, { -R, -R })
+	walk({ R, -R - W }, { HALF + 10, -R })
+	walk({ -HALF - 10, R }, { -R, R + W })
+	walk({ R, R }, { HALF + 10, R + W })
+	-- along Maple Ave
+	walk({ -R - W, -HALF - 10 }, { -R, -R - W })
+	walk({ R, -HALF - 10 }, { R + W, -R - W })
+	walk({ -R - W, R + W }, { -R, BIRCH_Z - BIRCH_HALF - W })
+	walk({ R, R + W }, { R + W, BIRCH_Z - BIRCH_HALF - W })
+	walk({ -R - W, BIRCH_Z + BIRCH_HALF + W }, { -R, HALF + 10 })
+	walk({ R, BIRCH_Z + BIRCH_HALF + W }, { R + W, HALF + 10 })
+	-- along Birch Ct
+	local b0, b1 = BIRCH_Z - BIRCH_HALF, BIRCH_Z + BIRCH_HALF
+	walk({ -HALF - 10, b0 - W }, { -R, b0 })
+	walk({ R, b0 - W }, { HALF + 10, b0 })
+	walk({ -HALF - 10, b1 }, { -R, b1 + W })
+	walk({ R, b1 }, { HALF + 10, b1 + W })
+
+	-- Street name signs at the corners
+	local signs = folder(root, "StreetSigns")
+	local function streetSign(x, z, text)
+		cylinder(signs, "Post", x, z, CURB, 10, 0.5, COLORS.Navy, Enum.Material.Metal)
+		local plate = box(signs, "Plate", { x - 4, CURB + 9, z - 0.15 }, { x + 4, CURB + 11, z + 0.15 }, COLORS.Emerald)
+		sign(plate, text, "Front", COLORS.White)
+		sign(plate, text, "Back", COLORS.White)
+	end
+	streetSign(-R - 3, -R - 3, "Main St  /  Maple Ave")
+	streetSign(R + 3, R + 3, "Oak Ln")
+	streetSign(R + 3, b0 - 3, "Birch Ct")
+	return root
+end)
+
+section("Apartment", function()
+	local root = model(nil, "MaplewoodApartments", { PlaceId = "StarterApartment" })
+	local a = APT
+	local floorTop = CURB
+	local t = 1 -- wall thickness
+	local H = a.height
+
+	-- Front plaza between building and sidewalk
+	box(root, "Plaza", { a.minX, 0, a.maxZ }, { a.maxX, floorTop, -ROAD_HALF - WALK }, COLORS.Sidewalk, Enum.Material.Concrete)
+
+	-- Ground-floor studio (the player's unit)
+	local unit = model(root, "StudioUnit")
+	box(unit, "Floor", { a.minX, 0, a.minZ }, { a.maxX, floorTop, a.maxZ }, COLORS.Wood, Enum.Material.WoodPlanks)
+	-- West / east walls
+	box(unit, "WallWest", { a.minX, floorTop, a.minZ }, { a.minX + t, H, a.maxZ }, COLORS.White)
+	box(unit, "WallEast", { a.maxX - t, floorTop, a.minZ }, { a.maxX, H, a.maxZ }, COLORS.White)
+	-- South (front) wall with a door opening 6 wide x 9 tall
+	local d0, d1, dTop = DOOR.x - 3, DOOR.x + 3, floorTop + 9
+	box(unit, "WallFrontLeft", { a.minX, floorTop, a.maxZ - t }, { d0, H, a.maxZ }, COLORS.White)
+	box(unit, "WallFrontRight", { d1, floorTop, a.maxZ - t }, { a.maxX, H, a.maxZ }, COLORS.White)
+	box(unit, "WallFrontAboveDoor", { d0, dTop, a.maxZ - t }, { d1, H, a.maxZ }, COLORS.White)
+	box(unit, "DoorFrame", { d0 - 0.5, floorTop, a.maxZ - t - 0.2 }, { d0, dTop, a.maxZ + 0.2 }, COLORS.Emerald)
+	box(unit, "DoorFrame", { d1, floorTop, a.maxZ - t - 0.2 }, { d1 + 0.5, dTop, a.maxZ + 0.2 }, COLORS.Emerald)
+	-- North (back) wall with a window looking toward the skyline
+	local w0, w1, wb, wt = -76, -64, floorTop + 4, floorTop + 10
+	box(unit, "WallBackLeft", { a.minX, floorTop, a.minZ }, { w0, H, a.minZ + t }, COLORS.White)
+	box(unit, "WallBackRight", { w1, floorTop, a.minZ }, { a.maxX, H, a.minZ + t }, COLORS.White)
+	box(unit, "WallBackBelow", { w0, floorTop, a.minZ }, { w1, wb, a.minZ + t }, COLORS.White)
+	box(unit, "WallBackAbove", { w0, wt, a.minZ }, { w1, H, a.minZ + t }, COLORS.White)
+	local glass = box(unit, "Window", { w0, wb, a.minZ + 0.4 }, { w1, wt, a.minZ + 0.6 }, COLORS.Glass, Enum.Material.Glass)
+	glass.Transparency = 0.6
+
+	-- Furniture (greybox blocks; replaced with meshes later)
+	local f = folder(unit, "Furniture")
+	box(f, "Bed", { -96, floorTop, -60 }, { -88, floorTop + 2.5, -48 }, COLORS.Emerald)
+	box(f, "Pillow", { -95.5, floorTop + 2.5, -59.5 }, { -88.5, floorTop + 3.3, -57 }, COLORS.White)
+	box(f, "Desk", { -60, floorTop, -61 }, { -48, floorTop + 3.5, -57 }, COLORS.Wood, Enum.Material.Wood)
+	box(f, "Kitchenette", { -97, floorTop, -44 }, { -94, floorTop + 4, -30 }, COLORS.White)
+	box(f, "Counter", { -97.2, floorTop + 4, -44 }, { -93.8, floorTop + 4.4, -30 }, COLORS.Navy)
+	box(f, "Rug", { -80, floorTop, -48 }, { -64, floorTop + 0.1, -38 }, COLORS.Gold, Enum.Material.Fabric)
+	cylinder(f, "PlantPot", -46, -58, floorTop, 2, 2, COLORS.White)
+	ball(f, "Plant", -46, floorTop + 3.5, -58, 3.5, COLORS.Leaves)
+	-- Empty furniture slots (future purchases), outlined on the floor
+	local slots = folder(unit, "FurnitureSlots")
+	for _, s in { { "TV", -84, -40, -76, -36 }, { "Sofa", -56, -40, -46, -32 } } do
+		local slot = box(slots, s[1] .. "Slot", { s[2], floorTop, s[3] }, { s[4], floorTop + 0.05, s[5] }, COLORS.Emerald)
+		slot.Transparency = 0.6
+		noCollide(slot)
+		slot:SetAttribute("FurnitureSlot", s[1])
+	end
+
+	-- Ceiling light
+	local lamp = box(unit, "CeilingLamp", { -72, H - 0.6, -46 }, { -68, H, -42 }, COLORS.White, Enum.Material.Neon)
+	new("PointLight", lamp, { Range = 30, Brightness = 1.5, Color = Color3.fromRGB(255, 236, 210) })
+
+	-- Spawn: by the bed, facing the door
+	local spawn = new("SpawnLocation", unit, {
+		Name = "PlayerSpawn",
+		Anchored = true,
+		Size = Vector3.new(6, 1, 6),
+		CFrame = CFrame.new(SPAWN.x, floorTop + 0.5, SPAWN.z) * CFrame.Angles(0, math.rad(180), 0),
+		Transparency = 1,
+		CanCollide = false,
+		Neutral = true,
+		Duration = 0,
+	})
+	spawn.TopSurface = Enum.SurfaceType.Smooth
+
+	-- Upper floors (other residents) and roof trim
+	box(root, "UpperFloors", { a.minX, H, a.minZ }, { a.maxX, H + 18, a.maxZ }, COLORS.White)
+	box(root, "RoofTrim", { a.minX - 1, H + 18, a.minZ - 1 }, { a.maxX + 1, H + 19.5, a.maxZ + 1 }, COLORS.Emerald)
+	for i = 0, 5 do
+		local x = a.minX + 6 + i * 8.5
+		local win = box(root, "UpperWindow", { x, H + 5, a.maxZ - 0.1 }, { x + 5, H + 12, a.maxZ + 0.2 }, COLORS.Glass, Enum.Material.Glass)
+		win.Transparency = 0.3
+	end
+	local nameplate = box(root, "Nameplate", { -82, H + 13, a.maxZ }, { -58, H + 17, a.maxZ + 0.3 }, COLORS.Navy)
+	sign(nameplate, "MAPLEWOOD APARTMENTS", "Back", COLORS.White)
+	return root
+end)
+
+local function buildLot(parent: any, street: string, number: number, cx: number, frontZ: number, colorIndex: number)
+	local address = `{number} {street}`
+	local lotId = (street:gsub(" ", "")) .. tostring(number)
+	local lot = model(parent, lotId, { Address = address, LotId = lotId })
+	local x0 = cx - LOT_W / 2
+	local function X(lx)
+		return x0 + lx
+	end
+	local function Z(lz)
+		return frontZ + lz
+	end
+
+	-- Front lawn (lawn mowing job site)
+	local lawn = box(lot, "Lawn", { X(2), 0, Z(1) }, { X(46), 0.3, Z(34) }, COLORS.TallGrass, Enum.Material.Grass)
+	lawn:SetAttribute("JobType", "LawnMowing")
+	lawn:SetAttribute("Address", address)
+
+	-- Flower bed along the house front (gardening job site)
+	local bed = box(lot, "GardenBed", { X(4), 0, Z(36) }, { X(44), 0.6, Z(40) }, COLORS.Soil, Enum.Material.Ground)
+	bed:SetAttribute("JobType", "Gardening")
+	bed:SetAttribute("Address", address)
+
+	-- Driveway (car wash job site)
+	local drive = box(lot, "Driveway", { X(48), 0, Z(0) }, { X(62), 0.35, Z(46) }, COLORS.Driveway, Enum.Material.Concrete)
+	drive:SetAttribute("JobType", "CarWash")
+	drive:SetAttribute("Address", address)
+
+	-- House body, garage and a pitched roof
+	local houseColor = HOUSE_COLORS[(colorIndex - 1) % #HOUSE_COLORS + 1]
+	local roofColor = if colorIndex % 2 == 0 then COLORS.RoofA else COLORS.RoofB
+	local hx0, hx1, hz0, hz1, hH = X(4), X(46), Z(42), Z(62), 14
+	box(lot, "House", { hx0, 0, hz0 }, { hx1, hH, hz1 }, houseColor)
+	box(lot, "Garage", { X(47), 0, Z(46) }, { X(63), 11, Z(62) }, houseColor)
+	box(lot, "GarageDoor", { X(49), 0.35, Z(45.8) }, { X(61), 9, Z(46) }, COLORS.White)
+	box(lot, "FrontDoor", { X(20), 0, hz0 - 0.2 }, { X(25), 8, hz0 }, COLORS.Navy)
+	for _, wx in { 8, 31 } do
+		local win = box(lot, "Window", { X(wx), 5, hz0 - 0.2 }, { X(wx + 7), 10, hz0 }, COLORS.Glass, Enum.Material.Glass)
+		win.Transparency = 0.2
+	end
+	-- Roof: two tilted slabs meeting at a ridge running east-west
+	local depth = hz1 - hz0
+	local angle = math.rad(28)
+	local slab = (depth / 2 + 1.5) / math.cos(angle)
+	local ridgeZ = (hz0 + hz1) / 2
+	local rise = (depth / 2) * math.tan(angle)
+	local width = hx1 - hx0 + 3
+	local cx2 = (hx0 + hx1) / 2
+	for _, side in { -1, 1 } do
+		-- side -1 = front slope (rises toward +Z), side 1 = back slope
+		local offset = side * (slab / 2) * math.cos(angle)
+		local cf = CFrame.new(cx2, hH + rise / 2 + 0.5, ridgeZ + offset) * CFrame.Angles(side * angle, 0, 0)
+		basePart("Part", lot, "Roof", Vector3.new(width, 1, slab), cf, roofColor)
+	end
+	-- Gable ends (fill the triangle with a stack of thin boxes)
+	for i = 0, 5 do
+		local frac = i / 6
+		local half = (depth / 2) * (1 - frac)
+		local y = hH + rise * frac
+		for _, ex in { hx0, hx1 - 0.6 } do
+			box(lot, "Gable", { ex, y, ridgeZ - half }, { ex + 0.6, y + rise / 6, ridgeZ + half }, houseColor)
+		end
+	end
+
+	-- Mailbox with house number
+	cylinder(lot, "MailboxPost", X(4), Z(3), 0, 3.5, 0.5, COLORS.Navy, Enum.Material.Metal)
+	local box1 = box(lot, "Mailbox", { X(3), 3.5, Z(1.5) }, { X(5), 5, Z(4.5) }, COLORS.Emerald)
+	sign(box1, tostring(number), "Front", COLORS.White)
+	-- Address sign at the lot front
+	local plate = box(lot, "AddressSign", { X(6), 0.3, Z(1) }, { X(14), 3.3, Z(1.3) }, COLORS.White)
+	sign(plate, address, "Front", COLORS.Navy)
+
+	-- Backyard tree
+	tree(lot, X(12), Z(58), 0.9)
+	return lot
+end
+
+section("Houses", function()
+	local root = folder(nil, "Houses")
+	local oak = folder(root, "OakLn")
+	local birch = folder(root, "BirchCt")
+	local oakNumbers = { 12, 14, 16, 18 }
+	local birchNumbers = { 3, 5, 7, 9 }
+	for i, cx in LOT_CENTERS_X do
+		buildLot(oak, "Oak Ln", oakNumbers[i], cx, OAK_FRONT_Z, i)
+		buildLot(birch, "Birch Ct", birchNumbers[i], cx, BIRCH_FRONT_Z, i + 4)
+	end
+	return root
+end)
+
+section("Shops", function()
+	local root = folder(nil, "Shops")
+	local front = -ROAD_HALF - WALK -- -22
+	box(root, "Plaza", { ROAD_HALF + WALK, 0, -34 }, { 176, CURB, front }, COLORS.Sidewalk, Enum.Material.Concrete)
+	local shops = {
+		{ id = "Grocery", name = "MAPLE MARKET", x0 = 26, x1 = 72, color = Color3.fromRGB(253, 231, 196), awning = COLORS.Gold },
+		{ id = "BikeShop", name = "SPOKE & PEDAL", x0 = 80, x1 = 120, color = Color3.fromRGB(209, 250, 229), awning = COLORS.Emerald },
+		{ id = "Clothing", name = "THREADS", x0 = 128, x1 = 168, color = Color3.fromRGB(227, 232, 251), awning = COLORS.Navy },
+	}
+	for _, s in shops do
+		local m = model(root, s.id, { ShopId = s.id })
+		local z0, z1, H = -64, -34, 16
+		box(m, "Building", { s.x0, 0, z0 }, { s.x1, H, z1 }, s.color)
+		box(m, "Storefront", { s.x0 + 4, CURB, z1 - 0.1 }, { s.x1 - 4, 10, z1 + 0.2 }, COLORS.Glass, Enum.Material.Glass).Transparency =
+			0.35
+		local doorX = (s.x0 + s.x1) / 2
+		box(m, "Door", { doorX - 3, CURB, z1 }, { doorX + 3, 9, z1 + 0.3 }, COLORS.Navy)
+		-- Awning tilted out over the sidewalk
+		local cf = CFrame.new((s.x0 + s.x1) / 2, 11.2, z1 + 2.6) * CFrame.Angles(math.rad(-18), 0, 0)
+		basePart("Part", m, "Awning", Vector3.new(s.x1 - s.x0, 0.5, 5.6), cf, s.awning)
+		local signPart = box(m, "SignBoard", { s.x0 + 4, 12.5, z1 }, { s.x1 - 4, 15.5, z1 + 0.3 }, COLORS.White)
+		sign(signPart, s.name, "Back", COLORS.Navy)
+		box(m, "RoofCap", { s.x0 - 0.5, H, z0 - 0.5 }, { s.x1 + 0.5, H + 1.2, z1 + 0.5 }, s.awning)
+	end
+	-- Bike rack in front of Spoke & Pedal (bicycle purchase spot, Day 11)
+	local rack = model(root, "BikeRack", { ShopId = "BikeShop" })
+	for i = 0, 3 do
+		box(rack, "Hoop", { 92 + i * 4, CURB, -27.2 }, { 92.4 + i * 4, CURB + 3, -26.8 }, COLORS.Navy).Material =
+			Enum.Material.Metal
+	end
+	box(rack, "Rail", { 92, CURB + 2.6, -27.2 }, { 104.4, CURB + 3, -26.8 }, COLORS.Navy).Material = Enum.Material.Metal
+
+	-- Community center
+	local cc = model(root, "CommunityCenter", { PlaceId = "CommunityCenter" })
+	box(cc, "Building", { 40, 0, -150 }, { 120, 18, -104 }, Color3.fromRGB(249, 241, 216))
+	box(cc, "RoofCap", { 39, 18, -151 }, { 121, 19.5, -103 }, COLORS.Emerald)
+	box(cc, "Doors", { 74, 0, -104 }, { 86, 10, -103.7 }, COLORS.Glass, Enum.Material.Glass).Transparency = 0.3
+	local ccSign = box(cc, "SignBoard", { 60, 12, -104 }, { 100, 16, -103.7 }, COLORS.White)
+	sign(ccSign, "MAPLEWOOD COMMUNITY CENTER", "Back", COLORS.Navy)
+	box(cc, "Path", { 73, 0, -103 }, { 79, CURB, -34 }, COLORS.Sidewalk, Enum.Material.Concrete)
+	return root
+end)
+
+section("Park", function()
+	local root = model(nil, "MaplewoodPark", { PlaceId = "Park" })
+	local x0, x1, z0, z1 = -190, -110, -190, -30
+	box(root, "Lawn", { x0, 0, z0 }, { x1, 0.25, z1 }, COLORS.ParkGrass, Enum.Material.Grass)
+	-- Loop path
+	local p = 0.3
+	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x1 - 10, p, z0 + 16 }, COLORS.Wood, Enum.Material.Sand)
+	box(root, "Path", { x0 + 10, 0, z1 - 16 }, { x1 - 10, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
+	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x0 + 16, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
+	box(root, "Path", { x1 - 16, 0, z0 + 10 }, { x1 - 10, p, z1 - 10 }, COLORS.Wood, Enum.Material.Sand)
+	box(root, "Path", { x1 - 10, 0, -58 }, { -98, p, -52 }, COLORS.Wood, Enum.Material.Sand) -- to the apartment side
+	-- Pond and fountain
+	cylinder(root, "PondEdge", -150, -110, 0, 0.6, 34, COLORS.Sidewalk, Enum.Material.Concrete)
+	local pond = cylinder(root, "Pond", -150, -110, 0, 0.7, 30, COLORS.Water, Enum.Material.Glass)
+	pond.Transparency = 0.15
+	cylinder(root, "Fountain", -150, -110, 0, 4, 3, COLORS.White, Enum.Material.Marble)
+	-- Benches
+	for _, b in { { -172, -70 }, { -128, -70 }, { -172, -150 }, { -128, -150 } } do
+		local m = model(root, "Bench")
+		box(m, "Seat", { b[1] - 4, 1.6, b[2] - 1 }, { b[1] + 4, 2, b[2] + 1 }, COLORS.Wood, Enum.Material.Wood)
+		box(m, "Back", { b[1] - 4, 2, b[2] + 0.6 }, { b[1] + 4, 4, b[2] + 1 }, COLORS.Wood, Enum.Material.Wood)
+		box(m, "LegL", { b[1] - 3.6, 0, b[2] - 0.8 }, { b[1] - 3, 1.6, b[2] + 0.8 }, COLORS.Navy, Enum.Material.Metal)
+		box(m, "LegR", { b[1] + 3, 0, b[2] - 0.8 }, { b[1] + 3.6, 1.6, b[2] + 0.8 }, COLORS.Navy, Enum.Material.Metal)
+	end
+	-- Park sign by the street
+	local plate = box(root, "Sign", { -160, 0.3, -30.5 }, { -140, 4.3, -30 }, COLORS.Emerald)
+	sign(plate, "MAPLEWOOD PARK", "Back", COLORS.White)
+	-- Trees
+	local trees = folder(root, "Trees")
+	for _, t in
+		{
+			{ -182, -182 },
+			{ -118, -182 },
+			{ -182, -38 },
+			{ -118, -38 },
+			{ -182, -110 },
+			{ -118, -110 },
+			{ -150, -182 },
+			{ -150, -40 },
+			{ -170, -95 },
+			{ -130, -128 },
+		}
+	do
+		tree(trees, t[1], t[2], 1.1)
+	end
+	return root
+end)
+
+section("Trees", function()
+	local root = folder(nil, "StreetTrees")
+	-- Along Main Street, both sides, skipping driveways and shop fronts
+	for _, x in { -190, -166, -150, -92, -70, 40, 92, 110, 166, 190 } do
+		tree(root, x, ROAD_HALF + WALK - 3, 0.8)
+	end
+	-- North of the apartment, east side fill, and the corners of the map
+	for _, t in
+		{
+			{ -90, -80 },
+			{ -60, -90 },
+			{ -36, -120 },
+			{ -80, -150 },
+			{ -50, -180 },
+			{ 30, -180 },
+			{ 140, -120 },
+			{ 170, -160 },
+			{ 185, -90 },
+			{ 140, -180 },
+			{ -190, 190 },
+			{ 190, 190 },
+			{ 0 - 40, 195 },
+			{ 40, 195 },
+		}
+	do
+		tree(root, t[1], t[2], 1)
+	end
+	return root
+end)
+
+section("Skyline", function()
+	-- Distant city backdrop (future districts). Not reachable; no collision or shadows.
+	local root = folder(nil, "Skyline")
+	local seed = 7
+	local function rand(a, b)
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return a + (seed % 1000) / 1000 * (b - a)
+	end
+	local x = -300
+	while x < 300 do
+		local w = rand(18, 40)
+		local h = rand(60, 210)
+		local z = rand(-460, -380)
+		local color = if rand(0, 1) > 0.5 then COLORS.Skyline else COLORS.SkylineDark
+		local p = box(root, "Tower", { x, 0, z - w / 2 }, { x + w, h, z + w / 2 }, color)
+		noCollide(p)
+		p.CastShadow = false
+		x += w + rand(2, 14)
+	end
+	return root
+end)
+
+----------------------------------------------------------------------------------------------------
+-- Walk-distance check: every job site must be within MAX_WALK_SECONDS of the spawn.
+-- "Walk" = spawn -> door, then straight line from the door x DETOUR (lawns are open, but houses
+-- are in the way). "Sidewalk" = door -> site along the street grid only, the slowest sensible route.
+-- The check passes on "walk"; "sidewalk" is printed for comparison.
+----------------------------------------------------------------------------------------------------
+local DETOUR = 1.2
+
+local function centerOf(p: any)
+	local pos = p.CFrame.Position
+	return pos.X, pos.Z
+end
+
+local function checkDistances(houses: any): boolean
+	local maxStuds = WALK_SPEED * MAX_WALK_SECONDS
+	local spawnToDoor = math.abs(DOOR.x - SPAWN.x) + math.abs(DOOR.z - SPAWN.z)
+	local worst, worstGrid, ok = 0, 0, true
+	print(string.format("%-12s %-11s %9s %13s", "Address", "Job", "walk (s)", "sidewalk (s)"))
+	for _, p in houses:GetDescendants() do
+		local job = p:GetAttribute("JobType")
+		if job then
+			local x, z = centerOf(p)
+			local dx, dz = x - DOOR.x, z - DOOR.z
+			local walk = spawnToDoor + math.sqrt(dx * dx + dz * dz) * DETOUR
+			local grid = spawnToDoor + math.abs(dx) + math.abs(dz)
+			worst = math.max(worst, walk / WALK_SPEED)
+			worstGrid = math.max(worstGrid, grid / WALK_SPEED)
+			if walk > maxStuds then
+				ok = false
+			end
+			print(
+				string.format(
+					"%-12s %-11s %9.1f %13.1f%s",
+					p:GetAttribute("Address"),
+					job,
+					walk / WALK_SPEED,
+					grid / WALK_SPEED,
+					if walk > maxStuds then "  TOO FAR" else ""
+				)
+			)
+		end
+	end
+	print(
+		string.format(
+			"Farthest job site: %.1f s walking (%.1f s on sidewalks only), limit %d s -> %s",
+			worst,
+			worstGrid,
+			MAX_WALK_SECONDS,
+			if ok then "OK" else "FAIL"
+		)
+	)
+	return ok
+end
+
+----------------------------------------------------------------------------------------------------
+-- Main
+----------------------------------------------------------------------------------------------------
+local function write(name: string, root: any)
+	root.Name = name
+	if not fs.isDir(OUT_DIR) then
+		fs.writeDir(OUT_DIR)
+	end
+	fs.writeFile(`{OUT_DIR}/{name}.rbxmx`, roblox.serializeModel({ root }, true))
+	local count = #root:GetDescendants() + 1
+	print(`wrote {OUT_DIR}/{name}.rbxmx ({count} instances)`)
+end
+
+local arg = process.args[1] or "all"
+if arg == "check" then
+	if not checkDistances(sections.Houses()) then
+		process.exit(1)
+	end
+elseif arg == "all" then
+	for _, name in sectionOrder do
+		write(name, sections[name]())
+	end
+	if not checkDistances(sections.Houses()) then
+		process.exit(1)
+	end
+elseif sections[arg] then
+	write(arg, sections[arg]())
+else
+	error(`unknown section "{arg}". Sections: {table.concat(sectionOrder, ", ")}, all, check`)
+end
