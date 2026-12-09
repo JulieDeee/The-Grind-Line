@@ -11,6 +11,9 @@ local Sounds = {
 	Mower = "rbxassetid://14004711586",
 	-- Cash register "cha-ching" when a job pays.
 	Cash = "rbxassetid://121112282882768",
+	-- Birdsong (51 s), played a few seconds at a time now and then (AmbienceController). It came
+	-- with the Creator Store maple tree as a non-stop loop.
+	Birds = "rbxassetid://4915214793",
 }
 
 return Sounds

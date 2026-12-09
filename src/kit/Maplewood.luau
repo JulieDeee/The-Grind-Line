@@ -53,7 +53,7 @@ local SCALE = {
 	StoreOak = { 0.6, 0.8 },
 	StoreBlossom = { 0.65, 0.85 },
 	StoreBirch = { 0.85, 1.05 },
-	StoreDogwood = { 0.55, 0.75 },
+	StoreDogwood = { 0.44, 0.57 }, -- small (about 9 studs) to medium (about 12); no large ones
 	StorePine = { 0.9, 1.15 },
 	StorePine2 = { 0.85, 1.1 },
 }

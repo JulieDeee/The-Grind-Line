@@ -32,7 +32,8 @@ Scene.Origin = CFrame.new(3000, 0, 0) * CFrame.Angles(0, math.rad(90), 0) -- fro
 -- MapMaple and MapBirch are copies of the neighborhood's own trees (tools/build-trees), so the
 -- benchmark and the neighborhood share one tree style.
 -- sink: how far to set it into the ground, as a share of its height (hides tree roots)
-type AssetInfo = { height: number, turn: number?, collide: string?, sink: number? }
+-- maxHeight: the tallest it may be made, whatever scale a caller asks for
+type AssetInfo = { height: number, turn: number?, collide: string?, sink: number?, maxHeight: number? }
 local ASSETS: { [string]: AssetInfo } = {
 	-- yard trees: realistic leaf trees from the Creator Store (birch, maple, a spreading shade
 	-- tree, ponderosa pines), set upright with their base at the pivot
@@ -41,7 +42,7 @@ local ASSETS: { [string]: AssetInfo } = {
 	StoreOak = { height = 25, collide = "trunk", sink = 0.03 },
 	StorePine = { height = 28, collide = "trunk" },
 	StorePine2 = { height = 26, collide = "trunk" },
-	StoreDogwood = { height = 21, collide = "trunk", sink = 0.065 }, -- the store maple with generated white and pink dogwood flowers
+	StoreDogwood = { height = 21, collide = "trunk", sink = 0.065, maxHeight = 12 }, -- the store maple with generated white and pink dogwood flowers
 	StoreBlossom = { height = 22, collide = "trunk", sink = 0.03 }, -- the spreading tree with pale pink blossom clusters
 	MapMaple = { height = 0, collide = "own" },
 	MapBirch = { height = 0, collide = "own" },
@@ -117,7 +118,12 @@ function Scene.place(parent: Instance, name: string, cf: CFrame, heightScale: nu
 	end
 	local _, size = m:GetBoundingBox()
 	if info.height > 0 then
-		m:ScaleTo(m:GetScale() * info.height * (heightScale or 1) / size.Y)
+		-- Some trees have a size cap (the dogwood comes only small or medium).
+		local height = info.height * (heightScale or 1)
+		if info.maxHeight then
+			height = math.min(height, info.maxHeight)
+		end
+		m:ScaleTo(m:GetScale() * height / size.Y)
 	end
 	local boxCF, boxSize = m:GetBoundingBox()
 	local pivotInBox = boxCF:ToObjectSpace(m:GetPivot())
