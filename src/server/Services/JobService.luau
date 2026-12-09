@@ -133,14 +133,39 @@ local function hasArrived(player: Player, site: Site): boolean
 end
 
 -- Lays a grid over each site part and picks which cells get a spot (all of them for a lawn).
+-- Cells with something solid on them get no spot: the front walk and porch step across a lawn,
+-- the mailbox post in its corner. (Players standing there don't count.)
 local function layoutSpots(site: Site, work: Jobs.Work): { Vector3 }
+	local ignore: { Instance } = table.clone(site.parts)
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local function blocked(at: CFrame, size: Vector3): boolean
+		for _, hit in Workspace:GetPartBoundsInBox(at, size, params) do
+			if hit.CanCollide and hit.Transparency < 1 then
+				return true
+			end
+		end
+		return false
+	end
+
 	local cells = {}
 	for _, part in site.parts do
 		local cols, rows = Grid.layout(part.Size.X, part.Size.Z, work.cellSize)
+		-- Looks just above the part's top, over most of the cell.
+		local probe = Vector3.new(part.Size.X / cols * 0.7, 0.8, part.Size.Z / rows * 0.7)
 		for row = 1, rows do
 			for col = 1, cols do
 				local x, z = Grid.cellOffset(col, row, cols, rows, part.Size.X, part.Size.Z)
-				table.insert(cells, part.CFrame:PointToWorldSpace(Vector3.new(x, part.Size.Y / 2, z)))
+				local top = part.CFrame * CFrame.new(x, part.Size.Y / 2, z)
+				if not blocked(top * CFrame.new(0, 0.45, 0), probe) then
+					table.insert(cells, top.Position)
+				end
 			end
 		end
 	end
