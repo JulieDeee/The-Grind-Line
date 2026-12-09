@@ -609,6 +609,37 @@ local function fadePatch(patch: Instance, seconds: number)
 	end)
 end
 
+-- Grocery delivery ------------------------------------------------------------------------------
+-- The bag the player carried, set down on the doorstep when the order is handed over. It stays a
+-- while after the job ends (the job's own folder goes at once), then fades.
+
+local DOORSTEP_SECONDS = 40
+
+local function leaveBag(w: Work, index: number)
+	if w.owner == 0 then
+		return -- a finished job replayed for a player who joined later
+	end
+	local template = meshTemplate("GroceryBag")
+	if not template then
+		return
+	end
+	local bag = template:Clone()
+	bag.Anchored = true
+	bag.CanCollide = false
+	bag.CanQuery = false
+	bag.CanTouch = false
+	bag.Size *= 1.2
+	local spot = w.spots[index]
+	bag.CFrame = CFrame.new(spot + Vector3.new(0, bag.Size.Y / 2, 0))
+		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	bag.Parent = Workspace
+	task.delay(DOORSTEP_SECONDS, function()
+		TweenService:Create(bag, TweenInfo.new(1.5), { Transparency = 1 }):Play()
+		task.wait(1.6)
+		bag:Destroy()
+	end)
+end
+
 local function sharedSpot(w: Work, index: number): number?
 	local s = w.stepOf[index]
 	local from = w.def.steps[s].sameSpotsAs
@@ -743,7 +774,10 @@ local function showCleared(w: Work, index: number)
 	local kind = kindOf(w, index)
 	local visual = w.visuals[index]
 	local spot = w.spots[index]
-	if kind == "Grass" then
+	if kind == "Drop" then
+		-- Delivered: the bag is left on the doorstep for a while (everyone sees it).
+		leaveBag(w, index)
+	elseif kind == "Grass" then
 		w.visuals[index] = nil
 		if visual and visual:IsA("BasePart") then
 			cutTuft(visual)

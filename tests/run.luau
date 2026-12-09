@@ -9,6 +9,7 @@ local Jobs = require("../src/shared/Config/Jobs")
 local Quality = require("../src/shared/Config/Quality")
 local ToolMotion = require("../src/shared/Config/ToolMotion")
 local Windows = require("../src/shared/Config/Windows")
+local Groceries = require("../src/shared/Config/Groceries")
 local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
@@ -266,6 +267,36 @@ test("window cleaning", function()
 	end
 end)
 
+test("grocery delivery", function()
+	local job = Jobs.GroceryDelivery
+	eq(#job.steps, 1, "one step: deliver")
+	local step = job.steps[1]
+	eq(`{step.kind}/{step.tool}/{step.route}`, "Drop/Bags/Delivery", "carry the bags to the door")
+	eq(job.tipFrom, "Time", "the tip comes from how quickly it got there")
+	eq(job.pickupName ~= nil, true, "the pin names the counter on the way")
+	-- On time: 20%; up to half as long again: 10%; later: just the pay.
+	eq(Groceries.quality(30, 40), 1, "on time")
+	eq(Groceries.quality(55, 40), 0.95, "a bit late")
+	eq(Groceries.quality(61, 40), 0.85, "late")
+	-- A walk of 160 studs is 10 s at walking pace; the target allows a quarter more plus 8 s.
+	eq(Groceries.targetSeconds(160), 21, "target time")
+	eq(Groceries.minSeconds(240), 10, "nobody gets 240 studs away in under 10 s")
+	-- Where each customer's order goes.
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "GroceryDelivery") then
+			local drop = Groceries.dropOffKind(npc.kind, npc.address)
+			if npc.kind == "Apartment" then
+				eq(drop, "Apartment", `{id}: the apartment building's door`)
+			elseif npc.kind == "Business" then
+				eq(drop, nil, `{id}: a market order goes to a house`)
+			else
+				eq(drop, npc.address, `{id}: their own door`)
+			end
+		end
+	end
+	eq(#Groceries.MARKET_ORDERS >= 4, true, "market orders go to several houses")
+end)
+
 test("dog walks", function()
 	local job = Jobs.DogWalking
 	local parts = {}
@@ -417,7 +448,8 @@ test("calls vary", function()
 	end
 	local recentJobs, last = {}, nil
 	local byJob, byNpc, repeats = {}, {}, 0
-	for _ = 1, 600 do
+	-- Enough calls that a customer with only one job (of several kinds) still comes up.
+	for _ = 1, 1500 do
 		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
 		if pick.npcId == last then
 			repeats += 1
@@ -430,8 +462,8 @@ test("calls vary", function()
 	end
 	eq(repeats, 0, "the same customer never calls twice in a row")
 	for _, offer in offers do
-		eq((byJob[offer.jobId] or 0) > 60, true, `{offer.jobId} comes up often enough`)
-		eq((byNpc[offer.npcId] or 0) > 10, true, `{offer.npcId} calls sometimes`)
+		eq((byJob[offer.jobId] or 0) > 150, true, `{offer.jobId} comes up often enough`)
+		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
 
@@ -534,6 +566,9 @@ test("the approved job table", function()
 		CarWash = { 2, 100, 45, 35 },
 		DogWalking = { 3, 100, 45, 45 },
 		WindowCleaning = { 4, 125, 55, 45 },
+		-- The spec's 60 s target is the trip itself here: each delivery gets its own target and
+		-- minimum from the distance (Config/Groceries), so the job-wide floor is small.
+		GroceryDelivery = { 4, 125, 55, 5 },
 	}
 	for id, w in want do
 		local job = Jobs[id]
@@ -658,6 +693,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Leash = true,
 		Washer = true,
 		Squeegee = true,
+		Bags = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)

@@ -61,6 +61,8 @@ local TOOLS: { [string]: Motion } = {
 	-- side to side, the squeegee pulled down the glass in strokes.
 	Washer = { wave = "Wipe", size = 0.45, rate = 0.9 },
 	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75 },
+	-- A grocery bag hugged in front, bobbing a little with each step.
+	Bags = { wave = "Bob", size = 0.05, rate = 1.8 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },

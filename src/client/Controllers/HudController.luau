@@ -846,13 +846,17 @@ function HudController.Start()
 		-- "Walk {dog}": the dog's name from the customer.
 		local npc = current and NPCs[current.npcId]
 		what = string.gsub(what, "{dog}", if npc and npc.dog then npc.dog.name else "the dog")
+		-- "Deliver to {place}": where the grocery order goes.
+		what =
+			string.gsub(what, "{place}", if current and current.place then current.place else "the customer")
 		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
 		if #steps > 1 then
 			what = `Step {step} of {#steps}  ·  {what}`
 		end
-		-- A walk counts stops, not a percentage.
-		local done = if stepDef and stepDef.kind == "Stop"
-			then (if canMoveOn
+		-- A walk counts stops, not a percentage; a delivery just says where to.
+		local done = if stepDef and stepDef.kind == "Drop"
+			then "carry the bag to the front door"
+			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			else `{math.floor(fraction * 100)}%`
@@ -965,6 +969,11 @@ function HudController.Start()
 		local previous = job
 		job = if type(info) == "table" and typeof((info :: any).target) == "Vector3" then info :: any else nil
 		local current = job
+		if current and type(current.dueIn) == "number" then
+			-- A delivery: when the full tip runs out, and when the smaller one does.
+			current.dueAt = os.clock() + current.dueIn
+			current.lateAt = current.dueAt + (tonumber(current.targetSeconds) or 0) * 0.5
+		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
 			hud.trackerPay.Text = if def then Format.cash(def.pay) else ""
@@ -983,7 +992,7 @@ function HudController.Start()
 			else
 				lastStep = 0
 				hud.moveOnButton.Visible = false
-				hud.trackerStatus.Text = `📍 Head to {current.address}`
+				hud.trackerStatus.Text = `📍 Head to {current.stopName or current.address}`
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
@@ -1000,21 +1009,38 @@ function HudController.Start()
 		end
 	end)
 
-	-- While heading to the job, keep the distance current.
+	-- While heading to the job, keep the distance current; on a delivery, the time left for a tip.
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt
 		local current = job
-		if elapsed < 0.2 or not current or current.phase ~= "Travel" then
+		if elapsed < 0.2 or not current then
 			return
 		end
 		elapsed = 0
+		if current.phase == "Working" and current.dueAt and current.place then
+			local now = os.clock()
+			local left = current.dueAt - now
+			local function clock(seconds: number): string
+				local s = math.max(0, math.ceil(seconds))
+				return string.format("%d:%02d", s // 60, s % 60)
+			end
+			local tip = if left > 0
+				then `{clock(left)} for the full tip`
+				elseif now < current.lateAt then `{clock(current.lateAt - now)} for a small tip`
+				else "no tip now, but they still need it"
+			hud.trackerStatus.Text = `Deliver to {current.place}  ·  {tip}`
+			return
+		elseif current.phase ~= "Travel" then
+			return
+		end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local distance = if root
 			then Vector3.new(current.target.X - root.Position.X, 0, current.target.Z - root.Position.Z).Magnitude
 			else 0
-		hud.trackerStatus.Text = `📍 Head to {current.address}  ·  {Format.distance(distance)}`
+		hud.trackerStatus.Text =
+			`📍 Head to {current.stopName or current.address}  ·  {Format.distance(distance)}`
 	end)
 end
 

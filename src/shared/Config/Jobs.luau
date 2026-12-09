@@ -14,6 +14,9 @@
 --   * Window cleaning (Milestone 3): the customer's ground-floor windows are dirty. Wash them with a
 --     strip washer on a pole (the grime turns to a soapy film), then squeegee them dry
 --     (Config/Windows).
+--   * Grocery delivery (Milestone 3): pick the customer's order up at the Maple Market counter, carry
+--     the bags to their front door and hand them over; quicker deliveries earn a tip
+--     (Config/Groceries).
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -25,6 +28,7 @@
 --   Stop = a stop on a dog walk, reached by walking the dog there (one at a time, in order)
 --   Grime = dirt on a window pane, washed into a soapy film
 --   Squeegee = the soapy film, wiped off the glass (uses the Grime step's spots)
+--   Drop = a front door, where the grocery bags are handed over
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -37,6 +41,7 @@ export type Kind =
 	| "Stop"
 	| "Grime"
 	| "Squeegee"
+	| "Drop"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -50,6 +55,7 @@ export type Tool =
 	| "Leash"
 	| "Washer"
 	| "Squeegee"
+	| "Bags"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -64,9 +70,9 @@ export type Step = {
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
-	-- walk's stops (`route`: which part).
+	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door).
 	surface: ("Car" | "Window" | "Route")?,
-	route: ("Out" | "Extras" | "Back")?,
+	route: ("Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
@@ -91,9 +97,13 @@ export type JobDef = {
 	-- Clearing all of them moves on by itself. See Config/Quality.
 	completionThreshold: number,
 	requiredItem: string?,
-	-- How the tip is worked out: the share of the spots cleared (default), or the extra stops
-	-- done on a dog walk (Config/DogWalks.quality).
-	tipFrom: "Extras"?,
+	-- How the tip is worked out: the share of the spots cleared (default), the extra stops done on
+	-- a dog walk (Config/DogWalks.quality), or how quickly a delivery got there
+	-- (Config/Groceries.quality).
+	tipFrom: ("Extras" | "Time")?,
+	-- Shown on the pin on the way to the site, instead of the customer (a grocery order is picked
+	-- up at the market first).
+	pickupName: string?,
 	lasting: boolean?, -- false: nothing stays at the site when the job ends (default true)
 	steps: { Step },
 }
@@ -328,6 +338,39 @@ local Jobs: { [string]: JobDef } = {
 				ahead = 1.5,
 				maxPerSecond = 9,
 				pace = 6,
+			},
+		},
+	},
+	GroceryDelivery = {
+		id = "GroceryDelivery",
+		displayName = "Grocery Delivery",
+		work = "grocery delivery",
+		done = "the delivery",
+		order = 6,
+		unlockLevel = 4,
+		pay = 125,
+		xp = 55,
+		estimatedSeconds = 60,
+		-- Each trip also has its own minimum from the distance (Config/Groceries.minSeconds).
+		minSeconds = 5,
+		completionThreshold = 1,
+		tipFrom = "Time",
+		lasting = false,
+		pickupName = "Maple Market counter",
+		steps = {
+			{
+				label = "Deliver to {place}",
+				kind = "Drop",
+				tool = "Bags",
+				surface = "Route",
+				route = "Delivery",
+				inOrder = true,
+				hint = "On time earns a tip",
+				cellSize = 0,
+				coverage = 0,
+				reach = 5,
+				ahead = 0,
+				maxPerSecond = 1,
 			},
 		},
 	},

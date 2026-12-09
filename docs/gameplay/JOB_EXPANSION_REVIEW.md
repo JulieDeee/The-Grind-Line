@@ -274,3 +274,30 @@ Tested in Studio, with a test player walking pane to pane: 16 Oak Ln, Spoke & Pe
 Community Center each paid $125 + $25 (100%) and 55 XP with nothing refused. The test player took
 about 45 s (22 s a step), which is quicker than a person aiming at the windows will be, so expect
 about 70 to 100 s. Car wash and gardening still work after the shared changes.
+
+### Stage C, job 3: grocery delivery (done)
+
+- **Job** (Config/Jobs `GroceryDelivery`): level 4, $125, 55 XP. The call sends the player to the
+  Maple Market counter (the pin says "Maple Market counter"), where the order is waiting: a paper bag
+  of groceries on the counter. Reaching the counter picks it up. The player carries it, hugged in
+  both arms, to the customer's front door. Arriving there (checked by distance, so a bicycle or car
+  later needs no change) hands it over: pay, XP, and the customer's thanks on screen.
+- **Where it goes** (Config/Groceries): apartment residents (Mr. Okafor, Mrs. Delgado, Mrs.
+  Lindqvist) get theirs at the Maplewood Apartments front door; Mr. Russo's market orders go to one
+  of eight houses on Oak Ln and Birch Ct, chosen at random.
+- **Tips from time** (the review's rule): each drop-off gets its own target time, measured once by
+  pathfinding when the server starts (walking pace plus a quarter, plus 8 s for the shop door).
+  On time earns 20%; up to half as long again, 10%; later, just the pay. The job card counts down
+  ("0:10 for the full tip", then "for a small tip").
+- **Balancing change:** the spec's 60 s target doesn't fit here, because the real trips take 10 to
+  25 s on foot. Instead of making the player wait, the job-wide minimum is 5 s and each trip has its
+  own minimum from the straight-line distance at 24 studs a second (faster than walking, so only a
+  teleport is refused). Raising that speed is all a bicycle will need.
+- **The look:** the order bag (a Studio-generated mesh, Config/Props `GroceryBag`) waits on the
+  counter, is carried in both arms with a slight bob, and is left on the doorstep for 40 s after
+  delivery, then fades.
+
+Tested in Studio: Mr. Okafor's order went from the counter to the apartment door in 10.6 s
+(target 21 s) and paid $125 + $25 (100%) and 55 XP. Mr. Russo's order to 18 Oak Ln (target 24 s)
+paid $125 with no tip when the test walker got held up for 95 s. Dog walking, gardening and window
+cleaning still start with the right tools and pay. Not tested with two players.

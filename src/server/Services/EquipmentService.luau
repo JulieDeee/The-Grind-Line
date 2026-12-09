@@ -319,6 +319,36 @@ local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool
 	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(top, 0.18)))
 end
 
+-- A grocery bag hugged in front with both arms, hands at its lower sides. Like the rake it hangs
+-- on a joint each screen moves (a little bob with each step), and the hands follow it.
+local function groceryBag(model: Model, root: BasePart, humanoid: Humanoid)
+	local at = root.CFrame * CFrame.new(0, 0.1, -1.05)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	local scale = 1.2
+	local bag = heldMesh(model, "GroceryBag", scale, at)
+	if not bag then
+		-- Plain paper bag if the mesh won't load.
+		bag = part(model, "Bag", Vector3.new(0.93, 1.45, 0.7), at, Color3.fromRGB(196, 160, 112))
+		bag.Material = Enum.Material.Cardboard
+	end
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	local half = 0.774 * scale / 2
+	armTo(
+		character,
+		humanoid,
+		"Right",
+		gripPoint(holder, "RightGrip", (at * CFrame.new(half, -0.35, 0.05)).Position)
+	)
+	armTo(
+		character,
+		humanoid,
+		"Left",
+		gripPoint(holder, "LeftGrip", (at * CFrame.new(-half, -0.35, 0.05)).Position)
+	)
+end
+
 local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
 	local feet = humanoid.HipHeight + root.Size.Y / 2
 	local at = root.CFrame
@@ -648,6 +678,8 @@ local function build(player: Player)
 		rake(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
 		windowPole(model, root, humanoid, holding.tool)
+	elseif holding.tool == "Bags" then
+		groceryBag(model, root, humanoid)
 	else
 		inHand(model, character, holding.tool)
 	end

@@ -244,6 +244,21 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- Grocery delivery: a brown paper bag full of groceries (a baguette, celery, fruit), carried
+	-- hugged in front (EquipmentService) and waiting on the Maple Market counter (JobService).
+	GroceryBag = {
+		size = Vector3.new(0.774, 1.237, 0.6),
+		forClients = true, -- left on the doorstep when an order is delivered (WorkController)
+		pieces = {
+			{
+				name = "GroceryBag",
+				mesh = "rbxassetid://130260343191988",
+				texture = "rbxassetid://87257505407105",
+				size = Vector3.new(0.774, 1.237, 0.6),
+				offset = CFrame.new(),
+			},
+		},
+	},
 	-- A strip washer: a microfiber sleeve on a T-bar.
 	Washer = {
 		size = Vector3.new(0.497, 0.5, 0.179),

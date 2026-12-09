@@ -29,13 +29,18 @@
 --   * Window cleaning (Config/Windows): the site is the customer's building, found here; its
 --     marker is in front of the front window. The spots are on the glass of the ground-floor panes
 --     a player can stand in front of.
+--   * Grocery delivery (Config/Groceries): the site is the Maple Market counter, where the order
+--     waits in bags; arriving hands them over. The one spot is the customer's front door (an
+--     apartment resident's is the building's; Mr. Russo's orders go to a house). It pays there.
 
+local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
+local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
@@ -104,6 +109,11 @@ type Job = {
 	-- Dog walks: the route walked and each stop's name (by spot index).
 	routeId: string?,
 	stopNames: { string }?,
+	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
+	-- possible trip (seconds from the pickup).
+	dropOff: string?,
+	targetSeconds: number?,
+	minSeconds: number?,
 }
 
 local JobService = {}
@@ -294,6 +304,153 @@ local function addWindowSites(markers: Folder)
 	end
 end
 
+-- Grocery delivery -------------------------------------------------------------------------------
+
+local function findPath(path: { string }): Instance?
+	local at: Instance? = Workspace
+	for _, name in path do
+		at = if at then at:FindFirstChild(name) else nil
+	end
+	return at
+end
+
+-- Where the bags are handed over for a drop-off ("Apartment" or a house address): on the ground
+-- just outside the front door, and what the pin calls it. nil if the door isn't in the place.
+local function doorstep(drop: string): (Vector3?, string)
+	local door: Instance?, building: Instance?, name
+	if drop == "Apartment" then
+		door = findPath(Groceries.APARTMENT_DOOR)
+		building = findPath({ Groceries.APARTMENT_DOOR[1] })
+		name = Groceries.APARTMENT_NAME
+	else
+		building = buildingFor(drop)
+		local wall = building and building:FindFirstChild("FrontWall", true)
+		door = wall and wall:FindFirstChild("Door")
+		name = drop
+	end
+	if not (door and door:IsA("Model") and building and building:IsA("Model")) then
+		return nil, name
+	end
+	-- Out of the door, away from the middle of the building.
+	local at = door:GetPivot()
+	local out = at.LookVector
+	local middle = building:GetPivot().Position
+	if out:Dot(at.Position - middle) < 0 then
+		out = -out
+	end
+	local step = at.Position + Vector3.new(out.X, 0, out.Z).Unit * 2.5
+	return Vector3.new(step.X, groundAt(step.X, step.Z), step.Z), `{name} front door`
+end
+
+local counterMarker: BasePart? = nil
+-- Target seconds for each drop-off ("Apartment" or a house address), from the walk there.
+local deliveryTargets: { [string]: number } = {}
+
+-- A grocery delivery site for each customer who orders groceries: the Maple Market counter (an
+-- invisible marker on the floor in front of it, shared by every order).
+local function addGrocerySites(markers: Folder)
+	local point = findPath(Groceries.COUNTER)
+	if not (point and point:IsA("BasePart")) then
+		return
+	end
+	local marker = Instance.new("Part")
+	marker.Name = "GroceryPickup"
+	marker.Anchored = true
+	marker.CanCollide = false
+	marker.CanQuery = false
+	marker.CanTouch = false
+	marker.Transparency = 1
+	marker.Size = Vector3.new(4, 0.2, 4)
+	local bottom = point.Position.Y - point.Size.Y / 2
+	marker.Position = Vector3.new(point.Position.X, bottom, point.Position.Z)
+	marker.Parent = markers
+	counterMarker = marker
+	for _, npc in NPCs do
+		local key = `{npc.address}|GroceryDelivery`
+		if not table.find(npc.jobs, "GroceryDelivery") or siteByAddress[key] then
+			continue
+		end
+		local id = `{npc.address}:GroceryDelivery`
+		sites[id] = {
+			id = id,
+			jobType = "GroceryDelivery",
+			address = npc.address,
+			property = npc.address,
+			parts = { marker },
+			target = Vector3.zero,
+		}
+		siteByAddress[key] = id
+	end
+end
+
+-- Measures the walk from the counter to every drop-off (pathfinding, once, in the background)
+-- for the delivery target times. Until then (or if there's no path) the straight line is used,
+-- stretched a little for the corners.
+local function measureDeliveries()
+	local from = counterMarker
+	if not from then
+		return
+	end
+	local drops = { "Apartment" }
+	for _, address in Groceries.MARKET_ORDERS do
+		table.insert(drops, address)
+	end
+	for _, npc in NPCs do
+		local drop = Groceries.dropOffKind(npc.kind, npc.address)
+		if drop and table.find(npc.jobs, "GroceryDelivery") and not table.find(drops, drop) then
+			table.insert(drops, drop)
+		end
+	end
+	for _, drop in drops do
+		local to = doorstep(drop)
+		if not to then
+			continue
+		end
+		local length = (to - from.Position).Magnitude * 1.4
+		local path =
+			PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true })
+		local ok = pcall(function()
+			path:ComputeAsync(from.Position + Vector3.new(0, 3, 0), to + Vector3.new(0, 3, 0))
+		end)
+		if ok and path.Status == Enum.PathStatus.Success then
+			local points = path:GetWaypoints()
+			length = 0
+			for i = 2, #points do
+				length += (points[i].Position - points[i - 1].Position).Magnitude
+			end
+		end
+		deliveryTargets[drop] = Groceries.targetSeconds(length)
+	end
+end
+
+-- The order waiting in bags on the counter while the player heads to the market (taken away when
+-- they pick it up). Loads in the background; dropped if the job has moved on by then.
+local function setOutOrder(player: Player, job: Job)
+	local point = findPath(Groceries.COUNTER)
+	local counter = point and point.Parent
+	local top = counter and counter:FindFirstChild("Top")
+	if not (top and top:IsA("BasePart")) then
+		return
+	end
+	-- Along the counter (its long side), a different place for each order.
+	local along = if top.Size.X > top.Size.Z then top.CFrame.RightVector else top.CFrame.LookVector
+	local long = math.max(top.Size.X, top.Size.Z)
+	local at = top.Position
+		+ Vector3.new(0, top.Size.Y / 2, 0)
+		+ along * random:NextNumber(-long * 0.35, long * 0.1)
+	local bag = PropService.build("GroceryBag", CFrame.new(at) * top.CFrame.Rotation, 1.2, nil)
+	if not bag then
+		return
+	elseif jobs[player] ~= job or job.phase ~= "Travel" then
+		bag:Destroy()
+		return
+	end
+	bag.Name = "GroceryOrder"
+	bag:PivotTo(bag:GetPivot() + Vector3.new(0, bag:GetExtentsSize().Y / 2, 0))
+	bag.Parent = Workspace
+	table.insert(job.extras, bag)
+end
+
 local function scanSites()
 	local map = Workspace:WaitForChild("Map", 30)
 	if not map then
@@ -355,6 +512,7 @@ local function scanSites()
 		end
 	end
 	addWindowSites(markers)
+	addGrocerySites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -555,6 +713,13 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 	return spots, normals
 end
 
+local function removeExtras(job: Job)
+	for _, extra in job.extras do
+		extra:Destroy()
+	end
+	table.clear(job.extras)
+end
+
 -- The player got to the site: lay out every step's spots and start the clock.
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
@@ -565,7 +730,27 @@ local function startWork(job: Job, site: Site)
 	job.earned, job.measured = {}, {}
 	-- A dog walk: one of the pickup's routes, its stops in three parts (Config/DogWalks).
 	local legs: { [string]: { DogWalks.Stop } } = {}
-	if def.steps[1] and def.steps[1].surface == "Route" then
+	if def.steps[1] and def.steps[1].route == "Delivery" then
+		-- A grocery order: picked up now, taken to the customer's front door (Config/Groceries).
+		local npc = NPCs[job.npcId]
+		local drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
+		if not drop then
+			drop = Groceries.MARKET_ORDERS[random:NextInteger(1, #Groceries.MARKET_ORDERS)]
+		end
+		local at, name = doorstep(drop)
+		if at then
+			legs = { Delivery = { { name = name, x = at.X, z = at.Z } } }
+			local from = site.parts[1].Position
+			job.dropOff = if drop == "Apartment" then Groceries.APARTMENT_NAME else drop
+			job.targetSeconds = deliveryTargets[drop]
+				or Groceries.targetSeconds(
+					(Vector3.new(at.X, 0, at.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude * 1.4
+				)
+			job.minSeconds = Groceries.minSeconds((at - from).Magnitude)
+		end
+		job.stopNames = {}
+		removeExtras(job) -- the bags on the counter are in the player's hands now
+	elseif def.steps[1] and def.steps[1].surface == "Route" then
 		local pickup = DogWalks.PICKUPS[site.address]
 		local ids = if pickup then pickup.routes else {}
 		local routeId = ids[random:NextInteger(1, math.max(#ids, 1))]
@@ -622,13 +807,6 @@ local function startWork(job: Job, site: Site)
 	end
 end
 
-local function removeExtras(job: Job)
-	for _, extra in job.extras do
-		extra:Destroy()
-	end
-	table.clear(job.extras)
-end
-
 -- The current step's progress: step, spots cleared, spots in the step, the minimum to move on.
 -- After the last step: the last step, full.
 local function progress(job: Job): (number, number, number, number)
@@ -666,8 +844,10 @@ local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
-		-- On a walk the guide leads to the next stop, named on its pin.
+		-- On a walk the guide leads to the next stop, named on its pin. On the way to a grocery
+		-- order the pin names the counter.
 		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
+		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
 		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
@@ -676,7 +856,16 @@ local function send(player: Player, message: string?)
 			address = site.address,
 			target = if stop then job.spots[stop] else site.target,
 			leading = stop ~= nil,
-			stopName = if stop and job.stopNames then job.stopNames[stop] else nil,
+			stopName = if stop and job.stopNames then job.stopNames[stop] else pickupName,
+			-- A grocery order: where it goes, and the seconds left for the full tip (the job card
+			-- counts down).
+			place = if job.phase == "Working" then job.dropOff else nil,
+			targetSeconds = job.targetSeconds,
+			dueIn = if job.phase == "Working"
+					and job.targetSeconds
+					and job.startedAt
+				then job.targetSeconds - (os.clock() - job.startedAt)
+				else nil,
 			phase = job.phase,
 			step = step,
 			clearedCount = cleared,
@@ -793,6 +982,9 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		stepStartedAt = 0,
 		cleared = {},
 	}
+	if Jobs[call.jobId].pickupName then
+		task.spawn(setOutOrder, player, jobs[player])
+	end
 	send(player)
 end
 
@@ -813,6 +1005,10 @@ function JobService.quality(job: Job): number
 			end
 		end
 		return 1
+	elseif def.tipFrom == "Time" then
+		-- A delivery's tip comes from how quickly it got there (from the pickup).
+		local seconds = if job.startedAt then os.clock() - job.startedAt else math.huge
+		return Groceries.quality(seconds, job.targetSeconds or math.huge)
 	end
 	local totals = {}
 	for s, range in job.steps do
@@ -869,7 +1065,13 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		end
 	end)
 	ContactService.recordJob(player, job.npcId, job.jobId, def.pay + tip)
-	finish(player, true) -- the job is gone after this, so it can never pay twice
+	-- A delivery ends with the customer's thanks.
+	local thanks: string? = nil
+	if def.tipFrom == "Time" and npc then
+		local lines = if npc.kind == "Business" then Groceries.MARKET_THANKS else Groceries.THANKS
+		thanks = `{npc.displayName}: "{lines[random:NextInteger(1, #lines)]}"`
+	end
+	finish(player, true, thanks) -- the job is gone after this, so it can never pay twice
 end
 
 -- The player confirmed they are abandoning the accepted job: −1 star (never below 0), no pay, no
@@ -935,7 +1137,7 @@ local function finishIfDone(player: Player, job: Job)
 		job.phase == "Working"
 		and job.startedAt
 		and job.step > #job.steps
-		and os.clock() - job.startedAt >= def.minSeconds
+		and os.clock() - job.startedAt >= math.max(def.minSeconds, job.minSeconds or 0)
 	then
 		JobService.complete(player)
 	end
@@ -1055,6 +1257,8 @@ end
 
 function JobService.Start()
 	Players.PlayerRemoving:Connect(JobService.dropFor)
+	-- How long each grocery delivery should take (walks measured once, in the background).
+	task.spawn(measureDeliveries)
 
 	-- A player who joins sees the work already going on (user id -> work), and finished work that
 	-- is still done (site id -> work).
