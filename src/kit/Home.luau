@@ -285,6 +285,7 @@ local function lightFixture(parent: Instance, cf: CFrame, range: number)
 	light.Shadows = true
 	light.Parent = source
 end
+Home.lightFixture = lightFixture
 
 -- Covered porch on the front face frame `f`: deck on a brick base, columns, railings beside the
 -- steps, a low shed roof from the wall out past the beam, a ceiling light and concrete steps.

@@ -334,6 +334,39 @@ test("leaf blowing", function()
 	end
 end)
 
+test("house cleaning", function()
+	local job = Jobs.HouseCleaning
+	eq(
+		`{job.unlockLevel}/{job.pay}/{job.xp}/{job.estimatedSeconds}`,
+		"6/175/75/60",
+		"level 6, $175, 75 XP, 60 s"
+	)
+	local kinds = {}
+	for _, step in job.steps do
+		table.insert(kinds, `{step.kind}/{step.tool}/{step.surface}`)
+	end
+	eq(
+		table.concat(kinds, " "),
+		"Trash/TrashBag/Room Wipe/DustCloth/Furniture Dust/Vacuum/Room",
+		"pick up the trash, dust the furniture, vacuum the floor"
+	)
+	-- All the trash must go (it isn't counted in the tip); the dusting and vacuuming are measured.
+	eq(job.steps[1].threshold, 1, "every piece of trash")
+	eq(Quality.isMeasured(job.steps[1].threshold, job.completionThreshold), false, "trash not in the tip")
+	eq(Quality.isMeasured(job.steps[2].threshold, job.completionThreshold), true, "dusting in the tip")
+	eq(Quality.isMeasured(job.steps[3].threshold, job.completionThreshold), true, "vacuuming in the tip")
+	-- Only the upstairs apartments (the building kit's units 2A and 2B) have it.
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "HouseCleaning") then
+			eq(
+				npc.address == "Maplewood Apts 2A" or npc.address == "Maplewood Apts 2B",
+				true,
+				`{id}: upstairs`
+			)
+		end
+	end
+end)
+
 test("dog walks", function()
 	local job = Jobs.DogWalking
 	local parts = {}
@@ -732,6 +765,9 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Squeegee = true,
 		Bags = true,
 		Blower = true,
+		TrashBag = true,
+		DustCloth = true,
+		Vacuum = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)

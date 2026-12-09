@@ -36,6 +36,9 @@
 --     the Community Center's walks, the park path). The spots are fallen leaves; each one cleared is
 --     blown into the nearest pile. When the job is done the piles are bagged (lawn bags left there
 --     for a while).
+--   * House cleaning: the site is an upstairs apartment's living room (src/kit/Apartment.luau), up the
+--     outside stair. The spots are trash on the floor, dust on the furniture tops and dust on the
+--     floor (not under the furniture). Arriving means being upstairs, not underneath.
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -89,6 +92,8 @@ type Site = {
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
+	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
+	floorY: number?, -- a site upstairs: the floor height (arriving means being up there)
 }
 
 export type Phase = "Travel" | "Working"
@@ -460,6 +465,31 @@ local function addLeafSites(markers: Folder)
 	end
 end
 
+-- House cleaning: an upstairs apartment (the building kit's Unit models, src/kit/Apartment.luau).
+-- The site is the unit's living room floor ("LivingArea"); its dusty furniture is wiped.
+local function addCleaningSites()
+	local building = Workspace:FindFirstChild("Apartment")
+	for _, unit in if building then building:GetDescendants() else {} do
+		local address = unit:GetAttribute("Address")
+		local area = unit:FindFirstChild("LivingArea")
+		if not (unit:IsA("Model") and type(address) == "string" and area and area:IsA("BasePart")) then
+			continue
+		end
+		local id = `{address}:HouseCleaning`
+		sites[id] = {
+			id = id,
+			jobType = "HouseCleaning",
+			address = address,
+			property = address,
+			parts = { area },
+			target = Vector3.zero,
+			unit = unit,
+			floorY = area.Position.Y - area.Size.Y / 2,
+		}
+		siteByAddress[`{address}|HouseCleaning`] = id
+	end
+end
+
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
 -- go after a while.
 local BAGS_STAY = 90
@@ -619,6 +649,7 @@ local function scanSites()
 	addWindowSites(markers)
 	addGrocerySites(markers)
 	addLeafSites(markers)
+	addCleaningSites()
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -645,12 +676,17 @@ local function hasArrived(player: Player, site: Site): boolean
 		return false
 	end
 	local pos = root.Position
+	-- Upstairs: standing on the ground floor underneath isn't there.
+	if site.floorY and math.abs(pos.Y - 3 - site.floorY) > 4 then
+		return false
+	end
 	for _, p in site.parts do
 		local half = p.Size / 2
 		local c = p.Position
 		local d =
 			Geometry.distanceToRect(pos.X, pos.Z, c.X - half.X, c.Z - half.Z, c.X + half.X, c.Z + half.Z)
-		if d <= ARRIVE_DISTANCE then
+		-- (in an apartment: in the living room itself, not the hall outside its wall)
+		if d <= (if site.floorY then 1.5 else ARRIVE_DISTANCE) then
 			return true
 		end
 	end
@@ -839,6 +875,53 @@ local function layoutYardSpots(site: Site, step: Jobs.Step): { Vector3 }
 	return spots
 end
 
+-- House cleaning: spots of dust on the tops of the unit's dusty furniture (placeholders marked
+-- "Dusty" with the height of the top; PropService put the furniture in them). Nothing where
+-- something stands on the top (the TV on its stand).
+local function layoutFurnitureSpots(site: Site, step: Jobs.Step): { Vector3 }
+	local spots = {}
+	local unit = site.unit
+	if not unit then
+		return spots
+	end
+	for _, holder in unit:GetDescendants() do
+		local height = holder:GetAttribute("Dusty")
+		if not (holder:IsA("BasePart") and type(height) == "number") then
+			continue
+		end
+		-- the furniture itself (the prop fitted into this placeholder) doesn't count as in the way
+		local own: { Instance } = { holder }
+		for _, model in (holder.Parent :: Instance):GetChildren() do
+			if model:IsA("Model") and (model:GetPivot().Position - holder.Position).Magnitude < 0.05 then
+				table.insert(own, model)
+			end
+		end
+		local params = OverlapParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = own
+		local top = holder.CFrame * CFrame.new(0, height - holder.Size.Y / 2, 0)
+		local cols, rows = Grid.layout(holder.Size.X, holder.Size.Z, step.cellSize)
+		local probe = Vector3.new(holder.Size.X / cols * 0.8, 0.6, holder.Size.Z / rows * 0.8)
+		for row = 1, rows do
+			for col = 1, cols do
+				local x, z = Grid.cellOffset(col, row, cols, rows, holder.Size.X, holder.Size.Z)
+				local at = top * CFrame.new(x, 0, z)
+				local inWay = false
+				for _, hit in Workspace:GetPartBoundsInBox(at * CFrame.new(0, 0.4, 0), probe, params) do
+					if hit.CanCollide and hit.Transparency < 1 then
+						inWay = true
+						break
+					end
+				end
+				if not inWay then
+					table.insert(spots, at.Position)
+				end
+			end
+		end
+	end
+	return spots
+end
+
 local function removeExtras(job: Job)
 	for _, extra in job.extras do
 		extra:Destroy()
@@ -898,7 +981,11 @@ local function startWork(job: Job, site: Site)
 			positions, faces = layoutCarSpots(site, step)
 		elseif step.surface == "Window" then
 			positions, faces = layoutWindowSpots(site, step)
-		elseif step.surface == "Yard" then
+		elseif step.surface == "Furniture" then
+			positions = layoutFurnitureSpots(site, step)
+			faces = table.create(#positions, Vector3.yAxis)
+		elseif step.surface == "Yard" or step.surface == "Room" then
+			-- on the ground (a room: on the floor), not under what stands there
 			positions = layoutYardSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Route" then
@@ -1380,6 +1467,7 @@ local function clearSpots(player: Player, indices: unknown)
 		local reach = step.reach + step.ahead + REACH_SLACK
 		local near = root ~= nil
 			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
+			and (not sites[job.siteId].floorY or math.abs(root.Position.Y - spot.Y) < 8) -- same floor
 		local elapsed = os.clock() - job.stepStartedAt
 		if near and Grid.fastEnough(job.counts[s] + 1, elapsed, step.maxPerSecond) then
 			job.cleared[index] = true

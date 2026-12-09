@@ -17,6 +17,9 @@ local Sounds = {
 	-- Leaf blower motor, loops while the blower is out (Creator Store, Pro Sound Effects "Leaf
 	-- Blower 4", 58 s).
 	Blower = "rbxassetid://9116247758",
+	-- Vacuum cleaner motor, loops (its running part) while vacuuming (Creator Store, Pro Sound
+	-- Effects "Vacuum Cleaner 1", 16 s: on, running, off).
+	Vacuum = "rbxassetid://9120360676",
 }
 
 return Sounds

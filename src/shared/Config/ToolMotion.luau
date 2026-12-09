@@ -72,6 +72,11 @@ local TOOLS: { [string]: Motion } = {
 	Blower = { wave = "Sweep", size = 0.35, rate = 0.6 },
 	-- A grocery bag hugged in front, bobbing a little with each step.
 	Bags = { wave = "Bob", size = 0.05, rate = 1.8 },
+	-- House cleaning: a trash bag hanging from the left hand, swinging a little; the dust cloth
+	-- wiped side to side low over a tabletop; the vacuum brush pushed out and pulled back.
+	TrashBag = { wave = "Bob", size = 0.06, rate = 1.6 },
+	DustCloth = { hand = { 0.5, -1.25, -1.75 }, wave = "Wipe", size = 0.5, rate = 1.1, turn = 55 },
+	Vacuum = { wave = "Push", size = 0.55, rate = 0.9 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },

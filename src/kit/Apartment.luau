@@ -3,9 +3,11 @@
 -- side-gabled roof with a small front gable over the middle, a band between the floors, a
 -- gabled entrance porch three steps up, the building sign, window boxes and flower beds.
 --
--- It is the shell only. The player's studio inside (floor, furniture, furniture slots, light and
--- spawn) comes from the map (tools/build-map.luau "Apartment", GREYBOX_APARTMENT = false), and
--- this building fits around it: same footprint, the studio floor at FLOOR, its ceiling at UP.
+-- Upstairs are apartments 2A and 2B (furnished living rooms, for house cleaning), reached by a
+-- wooden stair up the back wall to a back door. Downstairs it is the shell only: the player's
+-- studio inside (floor, furniture, furniture slots, light and spawn) comes from the map
+-- (tools/build-map.luau "Apartment", GREYBOX_APARTMENT = false), and this building fits around
+-- it: same footprint, the studio floor at FLOOR, its ceiling at UP.
 --
 -- Rebuild in Studio (Edit mode), then save the place:
 --   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.Apartment).build(); kit:Destroy()
@@ -32,6 +34,9 @@ local FLOOR = 2.4 -- the studio floor (APT.floor)
 local UP = 15.6 -- the studio ceiling and the upstairs floor (APT.height)
 local UPPER_Y = 18.4 -- upstairs window sills
 local GROUND_Y = 5.4 -- ground floor window sills
+local TOP = UP + 0.5 -- the upstairs floor (hardwood laid on the studio ceiling)
+local CEIL = TOP + 10 -- the upstairs ceiling
+local IZ_UP = 18 - 1 -- the upstairs room reaches this far front and back (inside the walls)
 
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -64,7 +69,14 @@ Apartment.Plan = {
 		upper(12.5),
 		upper(19.5),
 	},
-	back = { win(0, FLOOR + 4, 12, 6), upper(-19.5), upper(-9), upper(9), upper(19.5) },
+	back = {
+		win(0, FLOOR + 4, 12, 6),
+		upper(-19.5),
+		upper(-9),
+		upper(9),
+		upper(19.5),
+		{ kind = "door", x = 0, y = TOP, w = 3.6, h = 7.6 }, -- upstairs, from the outside stair
+	},
 	sides = { upper(-8), upper(8) },
 	inside = rgb(214, 204, 188), -- the studio's wall color
 } :: Home.Plan
@@ -184,6 +196,171 @@ local function bed(m: Instance, f: CFrame, x0: number, x1: number, seed: number)
 	return b
 end
 
+-- Upstairs: apartments 2A (west) and 2B (east), reached by a wooden stair up the back wall to a
+-- landing at the back door. A short hall runs in from the back door between the two units' doors;
+-- each unit is one open room with a living room by the front windows. The living room furniture
+-- goes in placeholders (PropService fits the realistic meshes when the server starts), and the
+-- unit's "LivingArea" part marks the floor house cleaning works on (JobService).
+local WOOD = rgb(132, 96, 64)
+local WOOD_DARK = rgb(96, 68, 46)
+
+-- A placeholder for a prop (Config/Props, at the size it was generated), standing on the upstairs
+-- floor at (x, z), its front facing `face`. `dusty`: the height of its top, which house cleaning
+-- dusts.
+local function furniture(
+	parent: Instance,
+	origin: CFrame,
+	name: string,
+	size: Vector3,
+	x: number,
+	z: number,
+	face: Vector3,
+	dusty: number?
+)
+	local at = origin * Vector3.new(x, TOP + size.Y / 2, z)
+	local look = origin:VectorToWorldSpace(face)
+	local p = Build.part(parent, name, size, CFrame.lookAt(at, at + look), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	p.CanQuery = false
+	p:SetAttribute("Prop", name)
+	if dusty then
+		p:SetAttribute("Dusty", dusty)
+	end
+	return p
+end
+
+local function unit(m: Instance, origin: CFrame, s: number, name: string, address: string)
+	local u = Build.model(m, "Unit" .. name, { Address = address, Unit = name })
+	-- the hall wall with the unit's door, and the brass unit number beside it in the hall
+	local wall = box(u, "HallWall", origin, V(s * 3, TOP, 3.5), V(s * 3.5, CEIL, IZ_UP), {
+		color = P.Plaster,
+		finish = F.Plaster,
+	})
+	local door = Home.faceFrame(origin, V(s * 3.5, 0, 10), V(s, 0, 0))
+	Build.cut(wall, { Build.hole(door, V(-1.8, TOP, -2), V(1.8, TOP + 7.6, 1)) })
+	Pieces.door(u, door * CFrame.new(0, TOP, 0), { w = 3.6, h = 7.6, wall = 0.5 })
+	Home.number(u, Home.faceFrame(origin, V(s * 3, 0, 10), V(-s, 0, 0)), -2.9, TOP + 5.4, name)
+	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, -9), 22)
+	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, 9), 20)
+
+	-- the living room, by the front windows: a sofa facing the TV across a coffee table, an
+	-- armchair, a side table with a lamp and a bookshelf between the windows
+	local f = Build.model(u, "Furniture")
+	local X, Z = V(s, 0, 0), V(0, 0, 1)
+	furniture(f, origin, "TVStand", V(5, 1.792, 1.511), s * 1.1, -8, X, 1.79)
+	local tv = furniture(f, origin, "Television", V(3.595, 2.6, 0.775), s * 1.1, -8, X)
+	tv.CFrame += Vector3.new(0, 1.792, 0)
+	furniture(f, origin, "CoffeeTable", V(3.602, 1.182, 2.2), s * 5.6, -8, X, 1.16)
+	furniture(f, origin, "Sofa", V(7, 2.462, 2.613), s * 9.6, -8, -X)
+	furniture(f, origin, "SideTable", V(1.6, 2.414, 1.596), s * 9.8, -12.6, -X, 1.3)
+	furniture(f, origin, "Armchair", V(2.571, 2.771, 3), s * 5.2, -13.6, Z)
+	furniture(f, origin, "Bookshelf", V(3.444, 4.885, 1.3), s * 7.4, -IZ_UP + 0.7, Z)
+
+	-- the floor house cleaning vacuums (the living room)
+	local area = box(u, "LivingArea", origin, V(s * 0.8, TOP, -IZ_UP + 1.6), V(s * 13, TOP + 0.2, 3.2), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	area.CanQuery = false
+	area.CanTouch = false
+end
+
+local function upstairs(house: Instance, origin: CFrame, back: CFrame)
+	local m = Build.model(house, "Upstairs")
+	box(m, "Floor", origin, V(-28 + 1, UP + 0.3, -IZ_UP), V(28 - 1, TOP, IZ_UP), {
+		color = P.Floor,
+		finish = F.Hardwood,
+	})
+	box(m, "Ceiling", origin, V(-28 + 1, CEIL, -IZ_UP), V(28 - 1, CEIL + 0.2, IZ_UP), {
+		color = P.Plaster,
+		finish = F.Plaster,
+	})
+	-- the hall's end wall, and the wall between the two units (in the gap between the two windows
+	-- over the porch)
+	box(m, "HallEnd", origin, V(-3.5, TOP, 3.5), V(3.5, CEIL, 4), { color = P.Plaster, finish = F.Plaster })
+	box(
+		m,
+		"UnitWall",
+		origin,
+		V(-0.2, TOP, -IZ_UP),
+		V(0.2, CEIL, 3.5),
+		{ color = P.Plaster, finish = F.Plaster }
+	)
+	Home.lightFixture(m, origin * CFrame.new(0, CEIL - 0.15, 11), 14)
+	unit(m, origin, 1, "2A", "Maplewood Apts 2A")
+	unit(m, origin, -1, "2B", "Maplewood Apts 2B")
+
+	-- the outside stair: a landing at the back door on posts, and a straight run down along the
+	-- wall. Players walk up an invisible ramp; the treads are for looks.
+	local s = Build.model(m, "BackStair")
+	local deck = { color = WOOD, finish = F.Wood }
+	local dark = { color = WOOD_DARK, finish = F.Wood }
+	local L0, L1, D = -2.8, 3.2, 4.4 -- the landing, along the wall and out from it
+	box(s, "Landing", back, V(L0, TOP - 0.4, 0.05), V(L1, TOP, D), deck)
+	box(s, "Joist", back, V(L0, TOP - 1.2, D - 0.4), V(L1, TOP - 0.4, D), dark)
+	for _, x in { L0 + 0.3, L1 - 0.3 } do
+		box(s, "Post", back, V(x - 0.3, 0, D - 0.65), V(x + 0.3, TOP - 0.4, D - 0.05), dark)
+	end
+	local steps, run = 20, 1.0
+	local rise = TOP / steps
+	local W0, W1 = 0.3, 4.0 -- the stair's width, out from the wall
+	for i = 1, steps - 1 do
+		local x = L1 + (i - 1) * run
+		local y = TOP - i * rise
+		box(s, "Tread", back, V(x, y - 0.2, W0), V(x + run + 0.05, y, W1), {
+			color = WOOD,
+			finish = F.Wood,
+			collide = false,
+		})
+	end
+	local length = steps * run
+	local angle = math.atan2(TOP, length)
+	local slope = math.sqrt(length * length + TOP * TOP)
+	local mid = back * CFrame.new(L1 + length / 2, TOP / 2, 0) * CFrame.Angles(0, 0, -angle)
+	local ramp = Build.part(
+		s,
+		"Ramp",
+		V(slope, 1, W1 - W0),
+		mid * CFrame.new(0, -0.5 - rise * 0.5 * math.cos(angle), (W0 + W1) / 2),
+		{
+			transparency = 1,
+			shadow = false,
+		}
+	)
+	ramp.CanQuery = true
+	for _, z in { W0 + 0.1, W1 - 0.1 } do
+		Build.part(s, "Stringer", V(slope, 1.1, 0.2), mid * CFrame.new(0, -0.6, z), dark)
+	end
+	-- railings: on the open side of the stair, and round the landing
+	local railH = 3
+	local over = back * CFrame.new(L1 + length / 2, TOP / 2 + railH, W1 - 0.1) * CFrame.Angles(0, 0, -angle)
+	Build.part(s, "Handrail", V(slope, 0.25, 0.25), over, dark)
+	for i = 0, 4 do
+		local x = L1 + i * length / 4
+		local y = TOP - (x - L1) / length * TOP
+		box(s, "RailPost", back, V(x - 0.12, y, W1 - 0.22), V(x + 0.12, y + railH, W1 + 0.02), dark)
+	end
+	box(s, "LandingRail", back, V(L0, TOP + railH - 0.25, D - 0.25), V(L1, TOP + railH, D), dark)
+	box(s, "LandingRail", back, V(L0, TOP + railH - 0.25, 0.05), V(L0 + 0.25, TOP + railH, D), dark)
+	box(s, "LandingRailLow", back, V(L0, TOP, D - 0.25), V(L0 + 0.25, TOP + railH, D), dark)
+	for x = L0 + 0.6, L1 - 0.3, 0.55 do
+		box(s, "Baluster", back, V(x - 0.06, TOP, D - 0.18), V(x + 0.06, TOP + railH, D - 0.06), dark)
+	end
+	for z = 0.5, D - 0.4, 0.55 do
+		box(s, "Baluster", back, V(L0 + 0.06, TOP, z - 0.06), V(L0 + 0.18, TOP + railH, z + 0.06), dark)
+	end
+	-- an invisible wall along the open edges so nobody walks off the landing
+	for _, r in
+		{ { V(L0, TOP, D - 0.25), V(L1, TOP + 4, D) }, { V(L0, TOP, 0.05), V(L0 + 0.25, TOP + 4, D) } }
+	do
+		box(s, "Guard", back, r[1], r[2], { transparency = 1, shadow = false })
+	end
+end
+
 function Apartment.build(): Model
 	local old = Workspace:FindFirstChild("Apartment")
 	if old then
@@ -212,7 +389,25 @@ function Apartment.build(): Model
 			Storefront.solidWall(wall, face[1], face[2], plan.wallTop, face[3])
 		end
 		local half = face[2] + (if name:find("Side") then 0 else 0.25)
-		box(house, "FloorBand", face[1], V(-half, UP, 0), V(half, UP + 0.9, 0.25), { color = c.trim })
+		-- the band stops either side of a door it would cross (the upstairs back door)
+		local cuts = { -half }
+		for _, o in face[3] do
+			if o.kind == "door" and o.y < UP + 0.9 and o.y + o.h > UP then
+				table.insert(cuts, o.x - o.w / 2 - 0.3)
+				table.insert(cuts, o.x + o.w / 2 + 0.3)
+			end
+		end
+		table.insert(cuts, half)
+		for i = 1, #cuts, 2 do
+			box(
+				house,
+				"FloorBand",
+				face[1],
+				V(cuts[i], UP, 0),
+				V(cuts[i + 1], UP + 0.9, 0.25),
+				{ color = c.trim }
+			)
+		end
 		for _, o in face[3] do
 			if o.y > UP then
 				box(
@@ -236,6 +431,8 @@ function Apartment.build(): Model
 		color = plan.inside or P.Plaster,
 		finish = F.Plaster,
 	})
+
+	upstairs(house, origin, faces.BackWall[1])
 
 	-- the small front gable over the middle, and the building sign under it
 	Storefront.crossGable(m, origin, plan, c, 12, 18, 42)

@@ -425,6 +425,75 @@ local function groceryBag(model: Model, root: BasePart, humanoid: Humanoid)
 	)
 end
 
+-- A canister vacuum (one mesh: the canister on its wheels, the wand and the floor brush at -Z as
+-- generated): rolled along in front, the brush `ahead` studs out, the right hand on the handle at
+-- the top of the wand. It hangs on a joint each screen moves, so the brush is pushed in and out.
+local function vacuum(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local scale = 2
+	local size = Vector3.new(0.674, 1.827, 1.2) * scale
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local at = root.CFrame * CFrame.new(0.35, -feet + size.Y / 2, -(ahead - size.Z / 2))
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	local body = heldMesh(model, "Vacuum", scale, at)
+	if not body then
+		-- A plain vacuum if the mesh won't load: a red canister and a grey wand.
+		part(
+			model,
+			"Canister",
+			Vector3.new(1.1, 1.2, 1.4),
+			at * CFrame.new(0, -1.2, 0.4),
+			Color3.fromRGB(196, 40, 36)
+		)
+		part(model, "Wand", Vector3.new(0.15, 3, 0.15), at * CFrame.Angles(math.rad(-30), 0, 0), STEEL)
+	end
+	if Sounds.Vacuum ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "Engine"
+		sound.SoundId = Sounds.Vacuum
+		sound.Looped = true
+		sound.PlaybackRegionsEnabled = true
+		sound.LoopRegion = NumberRange.new(3, 12) -- the motor running (not switching on and off)
+		sound.Volume = 0.35
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = 6
+		sound.RollOffMaxDistance = 60
+		sound.Parent = holder
+		sound:Play()
+	end
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	armTo(
+		character,
+		humanoid,
+		"Right",
+		gripPoint(holder, "RightGrip", (at * CFrame.new(0, 0.42 * size.Y, 0.22 * size.Z)).Position)
+	)
+end
+
+-- A black trash bag carried in the left hand, hanging at the side (bobbing a little as the player
+-- walks); the trash picked up goes in it.
+local function trashBag(model: Model, root: BasePart, humanoid: Humanoid)
+	local scale = 1.3
+	local at = root.CFrame * CFrame.new(-1.25, -1.45, -0.15)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	local bag = heldMesh(model, "TrashBag", scale, at)
+	if not bag then
+		bag = part(model, "Bag", Vector3.new(1.1, 1.5, 1), at, Color3.fromRGB(26, 26, 28))
+		bag.Material = Enum.Material.Plastic
+	end
+	bag.Name = "Bag"
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	armTo(
+		character,
+		humanoid,
+		"Left",
+		gripPoint(holder, "LeftGrip", (at * CFrame.new(0, 1.261 * scale / 2, 0)).Position)
+	)
+end
+
 local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
 	local feet = humanoid.HipHeight + root.Size.Y / 2
 	local at = root.CFrame
@@ -597,9 +666,15 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		grip.Name = "LeashGrip"
 		grip.Position = Vector3.new(0, -0.3, 0)
 		grip.Parent = base
-	elseif tool == "Sponge" or tool == "Cloth" then
+	elseif tool == "Sponge" or tool == "Cloth" or tool == "DustCloth" then
 		-- Realistic meshes (Config/Props), held flat under the hand.
-		local held = heldMesh(model, tool, 1.15, at * CFrame.new(0, -0.15, -0.15))
+		-- (The dust cloth is the polishing cloth, held low over tabletops.)
+		local held = heldMesh(
+			model,
+			if tool == "DustCloth" then "Cloth" else tool,
+			1.15,
+			at * CFrame.new(0, -0.15, -0.15)
+		)
 		if not held then
 			return
 		end
@@ -758,6 +833,10 @@ local function build(player: Player)
 		groceryBag(model, root, humanoid)
 	elseif holding.tool == "Blower" then
 		blower(model, root, humanoid)
+	elseif holding.tool == "Vacuum" then
+		vacuum(model, root, humanoid, holding.ahead)
+	elseif holding.tool == "TrashBag" then
+		trashBag(model, root, humanoid)
 	else
 		inHand(model, character, holding.tool)
 	end
@@ -797,7 +876,7 @@ function EquipmentService.Start()
 	end
 	-- Load the tool meshes now, so handing one over later doesn't wait on the download.
 	task.spawn(function()
-		for _, name in { "Nozzle", "Sponge", "Cloth", "Blower" } do
+		for _, name in { "Nozzle", "Sponge", "Cloth", "Blower", "Vacuum", "TrashBag" } do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)
 			if warm then
 				warm:Destroy()

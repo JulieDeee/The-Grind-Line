@@ -349,3 +349,40 @@ each at the right ground height. Walking 16 Oak Ln's lawn in rows reached the 85
 and left four bags of leaves on a clear lawn. Window cleaning, car wash, gardening, dog walking,
 mowing and grocery delivery still start with the right tools and pay. Not tested with two
 players.
+
+### Stage C, job 5: house cleaning (done)
+
+- **Where**: Mr. Davis (2A) and Miss Reed (2B), the two customers who want it, live upstairs in
+  Maplewood Apartments, which had no upstairs inside. The building kit (src/kit/Apartment.luau)
+  now builds it: a wooden stair up the back wall to a landing and a working back door, a short hall
+  with a working door and a brass number to each unit, and two open-plan units with ceiling lights.
+  Each unit has a living room by the front windows: a sofa facing a TV on its stand across a
+  coffee table, an armchair, a side table with a lamp and a bookshelf. The furniture is
+  Studio-generated meshes (Config/Props) that PropService puts into placeholders the kit lays out,
+  so both units (and any later one) are furnished from the same kit. The rest of each unit is
+  left empty for now. Paths can go through closed doors (the guide's trail leads up the stair and
+  in), and arriving means standing in the living room: not in the hall, not in the player's studio
+  underneath.
+- **Job** (Config/Jobs `HouseCleaning`): level 6, $175, 75 XP, 60 s on the call card, 30 s
+  minimum. Three steps:
+  1. Pick up the trash (a trash bag in the left hand): about six pieces (a pizza box, soda cans,
+     paper balls) on the floor; every piece must go. Each flies into the bag.
+  2. Dust the furniture (a cloth, wiped side to side low over the top): a dust film on the coffee
+     table, the TV stand (not under the TV) and the side table.
+  3. Vacuum the floor (a canister vacuum rolled in front, the brush pushed in and out, the motor
+     running): dark dust and crumbs on the floor, not under the furniture.
+  Dusting and vacuuming need 85% each and set the tip (95% +10%, 100% +20%); the trash doesn't
+  count toward the tip because all of it is required.
+- **The look**: the dust is soft see-through patches (tools/textures/make-ground-dirt.luau) a
+  little wider than a spot, so they blend into one dusty floor or tabletop with no tiles, and
+  fade as the vacuum or cloth goes over them. Before: a grey, crumb-strewn floor, dusty tabletops
+  and trash. After: clean wood.
+
+Tested in Studio: both units ring. Walking from the foot of the stair, up, through the back door,
+down the hall and through 2B's door works; standing in the hall or in the studio below doesn't
+start the work. A run in 2A: trash 6 pieces, dusting 12 spots in about 7 s, vacuuming 46 spots
+in about 19 s; with walking, about 40 s of work in all. It paid $175 + $35 (100%); an earlier
+run at 98% paid $175 + $18. Gardening, mowing, car wash, window cleaning, leaf blowing, grocery
+delivery and dog walking still start with the right tools. Not tested with two players.
+Limitations: the bedrooms are empty, a piece of trash can land behind the sofa (reachable, but
+easy to miss), and the vacuum sound loops a stretch of a recording chosen without listening.

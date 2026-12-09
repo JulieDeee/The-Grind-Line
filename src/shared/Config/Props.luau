@@ -14,6 +14,8 @@ export type Piece = {
 	size: Vector3, -- as generated
 	offset: CFrame, -- from the middle of the prop
 	look: ("Glass" | "Glow")?, -- see-through glass, or a glowing bulb
+	-- Painted one plain color instead of its generated picture (a black TV, a black trash bag).
+	color: Color3?,
 }
 
 export type Light = {
@@ -34,12 +36,23 @@ export type Prop = {
 }
 
 -- Pictures (not meshes): mud splashed on a car, laid on the paint as a decal.
-export type Images = { MudSplatter: string, WindowGrime: string, WindowSoap: string }
+export type Images = {
+	MudSplatter: string,
+	WindowGrime: string,
+	WindowSoap: string,
+	FloorDust: string,
+	SurfaceDust: string,
+	DriveGrime: string,
+}
 local Images: Images = {
 	MudSplatter = "rbxassetid://96077765093233",
 	-- Window cleaning (tools/textures/make-window-dirt.luau): see-through patches on the glass.
 	WindowGrime = "rbxassetid://105790346779063",
 	WindowSoap = "rbxassetid://72251260995685",
+	-- Ground dirt (tools/textures/make-ground-dirt.luau): soft patches laid flat that blend together.
+	FloorDust = "rbxassetid://70457139445851", -- an apartment floor, vacuumed up
+	SurfaceDust = "rbxassetid://97217143765972", -- furniture tops, wiped off
+	DriveGrime = "rbxassetid://134290733566072", -- driveways and sidewalks, pressure washed
 }
 
 -- A prop that is one mesh. `turn` turns it from how it was generated to how it's used (a leaf
@@ -299,6 +312,168 @@ local Props: { [string]: Prop } = {
 				offset = CFrame.new(),
 			},
 		},
+	},
+	-- House cleaning (Milestone 3): the living room kit in the upstairs apartments (the kit places
+	-- placeholders, src/kit/Apartment.luau), fronts facing -Z as generated.
+	Sofa = {
+		size = Vector3.new(7, 2.462, 2.613),
+		pieces = {
+			{
+				name = "Sofa",
+				mesh = "rbxassetid://71203710916872",
+				texture = "rbxassetid://71373363127004",
+				size = Vector3.new(7, 2.462, 2.613),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	CoffeeTable = {
+		size = Vector3.new(3.602, 1.182, 2.2),
+		pieces = {
+			{
+				name = "CoffeeTable",
+				mesh = "rbxassetid://82092635034891",
+				texture = "rbxassetid://111170112287347",
+				size = Vector3.new(3.602, 1.182, 2.2),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	TVStand = {
+		size = Vector3.new(5, 1.792, 1.511),
+		pieces = {
+			{
+				name = "TVStand",
+				mesh = "rbxassetid://126903436446361",
+				texture = "rbxassetid://135224256480501",
+				size = Vector3.new(5, 1.792, 1.511),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	Television = {
+		size = Vector3.new(3.595, 2.6, 0.775),
+		pieces = {
+			{
+				name = "Television",
+				mesh = "rbxassetid://85778222240574",
+				texture = "rbxassetid://71302720937233",
+				size = Vector3.new(3.595, 2.6, 0.775),
+				offset = CFrame.new(),
+				color = Color3.fromRGB(22, 22, 24), -- generated pale grey all over
+			},
+		},
+		solid = "Box",
+	},
+	Armchair = {
+		size = Vector3.new(2.571, 2.771, 3),
+		pieces = {
+			{
+				name = "Armchair",
+				mesh = "rbxassetid://124318739788110",
+				texture = "rbxassetid://100088923847943",
+				size = Vector3.new(2.571, 2.771, 3),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	SideTable = {
+		size = Vector3.new(1.6, 2.414, 1.596),
+		pieces = {
+			{
+				name = "SideTable",
+				mesh = "rbxassetid://125935919715564",
+				texture = "rbxassetid://107857899346285",
+				size = Vector3.new(1.6, 2.414, 1.596),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	Bookshelf = {
+		size = Vector3.new(3.444, 4.885, 1.3),
+		pieces = {
+			{
+				name = "Bookshelf",
+				mesh = "rbxassetid://130389077773301",
+				texture = "rbxassetid://110896258037380",
+				size = Vector3.new(3.444, 4.885, 1.3),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
+	Vacuum = {
+		size = Vector3.new(0.674, 1.827, 1.2),
+		pieces = {
+			{
+				name = "Vacuum",
+				mesh = "rbxassetid://85833803867743",
+				texture = "rbxassetid://84218882315090",
+				size = Vector3.new(0.674, 1.827, 1.2),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- Trash on an apartment floor, picked up during house cleaning (WorkController), and the bag
+	-- it goes in.
+	PizzaBox = {
+		size = Vector3.new(1.174, 0.25, 1.194),
+		pieces = {
+			{
+				name = "PizzaBox",
+				mesh = "rbxassetid://139470558923637",
+				texture = "rbxassetid://78455788457137",
+				size = Vector3.new(1.174, 0.25, 1.194),
+				offset = CFrame.new(),
+			},
+		},
+		forClients = true,
+	},
+	SodaCan = {
+		size = Vector3.new(0.228, 0.223, 0.3),
+		pieces = {
+			{
+				name = "SodaCan",
+				mesh = "rbxassetid://82202905723560",
+				texture = "rbxassetid://110637063014025",
+				size = Vector3.new(0.228, 0.223, 0.3),
+				offset = CFrame.new(),
+			},
+		},
+		forClients = true,
+	},
+	PaperBall = {
+		size = Vector3.new(0.436, 0.45, 0.441),
+		pieces = {
+			{
+				name = "PaperBall",
+				mesh = "rbxassetid://132719930989345",
+				texture = "rbxassetid://123868368642054",
+				size = Vector3.new(0.436, 0.45, 0.441),
+				offset = CFrame.new(),
+			},
+		},
+		forClients = true,
+	},
+	TrashBag = {
+		size = Vector3.new(1.2, 1.261, 0.835),
+		pieces = {
+			{
+				name = "TrashBag",
+				mesh = "rbxassetid://87281970058755",
+				texture = "rbxassetid://131346278166748",
+				size = Vector3.new(1.2, 1.261, 0.835),
+				offset = CFrame.new(),
+				color = Color3.fromRGB(28, 28, 30), -- generated white
+			},
+		},
+		forClients = true,
 	},
 }
 

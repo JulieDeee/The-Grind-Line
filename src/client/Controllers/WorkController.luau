@@ -72,7 +72,17 @@ local FLOWER_SIZE = 1.9 -- planted flowers grow to this scale: about 2 studs acr
 
 -- Kinds of spot that are on the site from the start (the mess). The others appear when their
 -- step starts: the holes to plant in.
-local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true, Grime = true, Blow = true }
+local SHOWN_FROM_START = {
+	Grass = true,
+	Weed = true,
+	Leaves = true,
+	Mud = true,
+	Grime = true,
+	Blow = true,
+	Trash = true,
+	Wipe = true,
+	Dust = true,
+}
 
 type Work = {
 	owner: number, -- user id of the player doing the job
@@ -851,6 +861,68 @@ local function cutTuft(tuft: BasePart)
 end
 
 -- The not-yet-done look of a spot (nil if it has none of its own: watering uses the flower).
+-- House cleaning ----------------------------------------------------------------------------------
+-- Dust lies in soft patches (a little wider than a spot, so neighbors blend into one dusty floor
+-- or tabletop) that fade as the vacuum or the cloth goes over them. Trash is realistic meshes that
+-- fly into the bag when picked up.
+
+local TRASH = {
+	{ name = "PizzaBox", width = 1.25 },
+	{ name = "SodaCan", width = 0.42 },
+	{ name = "PaperBall", width = 0.5 },
+}
+
+local function makeDust(w: Work, index: number, image: string, spread: number): BasePart
+	local size = w.def.steps[w.stepOf[index]].cellSize * spread * random:NextNumber(0.9, 1.15)
+	local holder = part(w.folder, Vector3.new(size, size, 0.02), onPaint(w, index, 0.03), Color3.new())
+	holder.Name = "Dust"
+	holder.Transparency = 1
+	local decal = Instance.new("Decal")
+	decal.Texture = image
+	decal.Face = Enum.NormalId.Front
+	decal.Parent = holder
+	return holder
+end
+
+local function makeTrash(w: Work, index: number): Instance
+	local pick = TRASH[(index % #TRASH) + 1]
+	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local mesh = meshAt(w.folder, pick.name, pick.width * random:NextNumber(0.9, 1.1), at)
+	if mesh then
+		return mesh
+	end
+	-- A crumpled paper ball if the meshes haven't loaded.
+	return part(
+		w.folder,
+		Vector3.new(0.45, 0.45, 0.45),
+		at + Vector3.new(0, 0.22, 0),
+		Color3.fromRGB(236, 234, 226)
+	)
+end
+
+-- Picked up: the piece of trash flies into the worker's bag (or just goes, if they have none).
+local function intoBag(w: Work, visual: Instance)
+	local bag = equipmentPart(w.owner, "Bag")
+	if not (bag and visual:IsA("BasePart")) then
+		visual:Destroy()
+		return
+	end
+	local start = visual.CFrame
+	local size = visual.Size
+	animate(0.35, Enum.EasingStyle.Quad, function(t)
+		if not visual.Parent then
+			return
+		end
+		local target = bag.Position + Vector3.new(0, 0.6, 0)
+		local lift = math.sin(t * math.pi) * 1.2
+		visual.CFrame = (start.Rotation + start.Position:Lerp(target, t) + Vector3.new(0, lift, 0))
+		visual.Size = size * (1 - 0.7 * t)
+	end)
+	task.delay(0.36, function()
+		visual:Destroy()
+	end)
+end
+
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
@@ -868,6 +940,12 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeMud(w, index)
 	elseif kind == "Grime" then
 		return makeGlassPatch(w, index, "Grime")
+	elseif kind == "Trash" then
+		return makeTrash(w, index)
+	elseif kind == "Dust" then
+		return makeDust(w, index, Images.FloorDust, 1.9)
+	elseif kind == "Wipe" then
+		return makeDust(w, index, Images.SurfaceDust, 1.6)
 	end
 	return nil
 end
@@ -1001,6 +1079,20 @@ local function showCleared(w: Work, index: number)
 		-- A fine mist of soapy water off the sleeve now and then.
 		if index % 2 == 0 then
 			burst(w, index, "Splash")
+		end
+	elseif kind == "Trash" then
+		w.visuals[index] = nil
+		if visual then
+			intoBag(w, visual)
+		end
+	elseif kind == "Dust" or kind == "Wipe" then
+		-- Vacuumed up / wiped off: the dust fades, and a clean tabletop glints now and then.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, if kind == "Dust" then 0.25 else 0.35)
+		end
+		if kind == "Wipe" and index % 3 == 0 then
+			burst(w, index, "Sparkle")
 		end
 	elseif kind == "Squeegee" then
 		-- Wiped: the film comes off, leaving clean glass with a glint now and then.
@@ -1207,7 +1299,10 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		if typeof(spot) == "Vector3" and step then
 			-- Spots on the car's paint or a window's glass stay where they are; the rest sit on the
 			-- ground.
-			w.spots[i] = if step.surface == "Car" or step.surface == "Window"
+			w.spots[i] = if step.surface == "Car"
+					or step.surface == "Window"
+					or step.surface == "Room"
+					or step.surface == "Furniture"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]

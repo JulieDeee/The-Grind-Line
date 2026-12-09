@@ -76,6 +76,12 @@ function PropService.build(name: string, cframe: CFrame, scale: number, parent: 
 		if piece.texture then
 			part.TextureID = piece.texture
 		end
+		if piece.color then
+			part.TextureID = ""
+			part.Color = piece.color
+			part.Material = Enum.Material.SmoothPlastic
+			part.Reflectance = 0.06
+		end
 		if piece.look == "Glass" then
 			part.Material = Enum.Material.Glass
 			part.Transparency = 0.55
@@ -251,14 +257,13 @@ function PropService.Start()
 			end
 		end
 
-		local map = Workspace:WaitForChild("Map", 30)
-		if map then
-			for _, placeholder in map:GetDescendants() do
-				local name = placeholder:GetAttribute("Prop")
-				if placeholder:IsA("BasePart") and type(name) == "string" then
-					if not (name == "Car" and parkStoreCar(placeholder)) then
-						PropService.fit(name, placeholder, placeholder.Parent)
-					end
+		-- Placeholders on the map, and in buildings made by the kit (the upstairs apartments' furniture).
+		Workspace:WaitForChild("Map", 30)
+		for _, placeholder in Workspace:GetDescendants() do
+			local name = placeholder:GetAttribute("Prop")
+			if placeholder:IsA("BasePart") and type(name) == "string" then
+				if not (name == "Car" and parkStoreCar(placeholder)) then
+					PropService.fit(name, placeholder, placeholder.Parent)
 				end
 			end
 		end

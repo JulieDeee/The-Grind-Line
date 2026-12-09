@@ -20,6 +20,8 @@
 --   * Leaf blowing (Milestone 3): fallen leaves cover the lawn (or a shop's sidewalk, the park path).
 --     Blow them into the piles with a leaf blower; the piles are bagged when the job is done
 --     (Config/Leaves).
+--   * House cleaning (Milestone 3): an upstairs apartment (up the outside stair at the back) is a
+--     mess. Pick up the trash, dust the furniture, then vacuum the floor.
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -33,6 +35,9 @@
 --   Squeegee = the soapy film, wiped off the glass (uses the Grime step's spots)
 --   Drop = a front door, where the grocery bags are handed over
 --   Blow = fallen leaves, blown along the ground into the nearest pile
+--   Trash = a piece of trash on an apartment floor, picked up into the bag
+--   Wipe = dust on a tabletop, wiped off with a cloth
+--   Dust = dust and crumbs on the floor, vacuumed up
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -47,6 +52,9 @@ export type Kind =
 	| "Squeegee"
 	| "Drop"
 	| "Blow"
+	| "Trash"
+	| "Wipe"
+	| "Dust"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -62,6 +70,9 @@ export type Tool =
 	| "Squeegee"
 	| "Bags"
 	| "Blower"
+	| "TrashBag"
+	| "DustCloth"
+	| "Vacuum"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -78,7 +89,9 @@ export type Step = {
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door).
 	-- "Yard": fallen leaves over the lawn or a place's area (Config/Leaves), on the ground there.
-	surface: ("Car" | "Window" | "Route" | "Yard")?,
+	-- "Room": the floor of an apartment's living room (not under the furniture). "Furniture": the tops
+	-- of its dusty furniture.
+	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture")?,
 	route: ("Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
@@ -406,6 +419,56 @@ local Jobs: { [string]: JobDef } = {
 				ahead = 3.4, -- where the air hits the ground, in front of the nozzle
 				maxPerSecond = 14,
 				pace = 10,
+			},
+		},
+	},
+	HouseCleaning = {
+		id = "HouseCleaning",
+		displayName = "House Cleaning",
+		work = "house cleaning",
+		done = "the cleaning",
+		order = 8,
+		unlockLevel = 6,
+		pay = 175,
+		xp = 75,
+		estimatedSeconds = 60,
+		minSeconds = 30,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Pick up the trash",
+				kind = "Trash",
+				tool = "TrashBag",
+				surface = "Room",
+				cellSize = 2.5,
+				coverage = 0.3,
+				reach = 2.4,
+				ahead = 0,
+				maxPerSecond = 3,
+				threshold = 1, -- every piece of trash goes in the bag
+			},
+			{
+				label = "Dust the furniture",
+				kind = "Wipe",
+				tool = "DustCloth",
+				surface = "Furniture",
+				cellSize = 0.9,
+				coverage = 1,
+				reach = 1.6,
+				ahead = 1.6, -- the cloth, at arm's length over the tabletop (reaches a table's middle)
+				maxPerSecond = 8,
+				pace = 7,
+			},
+			{
+				label = "Vacuum the floor",
+				kind = "Dust",
+				tool = "Vacuum",
+				surface = "Room",
+				cellSize = 1.6,
+				coverage = 0.65,
+				reach = 1.5,
+				ahead = 2.6, -- the floor brush, pushed out in front (past the canister)
+				maxPerSecond = 12,
 			},
 		},
 	},
