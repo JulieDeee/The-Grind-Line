@@ -246,15 +246,32 @@ test("who calls next", function()
 	local last = function(n)
 		return n
 	end
-	-- Sorted by id: Alvarez (1 star), Henderson (0), Priya (3)
-	eq(Calls.pickCaller(NPCs, 0, nil, first), "Henderson", "0 stars: only Henderson")
-	eq(Calls.pickCaller(NPCs, 0, "Henderson", first), "Henderson", "only caller may repeat")
-	eq(Calls.pickCaller(NPCs, 1, nil, first), "Alvarez", "1 star unlocks Alvarez")
-	eq(Calls.pickCaller(NPCs, 1, "Alvarez", first), "Henderson", "avoid repeating the last caller")
-	eq(Calls.pickCaller(NPCs, 2, nil, last), "Henderson", "Priya still locked at 2 stars")
-	eq(Calls.pickCaller(NPCs, 3, nil, last), "Priya", "3 stars unlocks Priya")
+	-- A small fixed set (sorted by id): Alvarez (1 star), Henderson (0), Priya (3)
+	local three = {
+		Alvarez = { starsRequired = 1 },
+		Henderson = { starsRequired = 0 },
+		Priya = { starsRequired = 3 },
+	}
+	eq(Calls.pickCaller(three, 0, nil, first), "Henderson", "0 stars: only Henderson")
+	eq(Calls.pickCaller(three, 0, "Henderson", first), "Henderson", "only caller may repeat")
+	eq(Calls.pickCaller(three, 1, nil, first), "Alvarez", "1 star unlocks Alvarez")
+	eq(Calls.pickCaller(three, 1, "Alvarez", first), "Henderson", "avoid repeating the last caller")
+	eq(Calls.pickCaller(three, 2, nil, last), "Henderson", "Priya still locked at 2 stars")
+	eq(Calls.pickCaller(three, 3, nil, last), "Priya", "3 stars unlocks Priya")
 	eq(Calls.pickCaller({}, 5, nil, first), nil, "nobody to call")
 	eq(Calls.pickCaller({ A = { starsRequired = 4 } }, 1, nil, first), nil, "nobody eligible")
+end)
+
+test("several customers call brand-new players, one customer per house", function()
+	local newbie, houses = 0, {}
+	for id, npc in NPCs do
+		if npc.starsRequired == 0 then
+			newbie += 1
+		end
+		eq(houses[npc.address], nil, `{id} shares {npc.address}`)
+		houses[npc.address] = id
+	end
+	eq(newbie >= 3, true, "at least 3 customers for new players")
 end)
 
 test("call back and status labels", function()
