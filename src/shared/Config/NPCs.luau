@@ -1,84 +1,574 @@
 --!strict
--- Fictional Maplewood customers for Phase 1.
+-- Maplewood's customers (all fictional). 16 of them, met gradually from level 1 to 9:
+--   * 8 homeowners on Oak Ln and Birch Ct (the original customers),
+--   * 3 apartment residents in Maplewood Apartments (units 1B, 2A, 2B; the player's own studio is
+--     1A and is never a job site),
+--   * 3 business owners on Main St (Maple Market, Spoke & Pedal, Threads),
+--   * 2 community representatives (the Community Center and Maplewood Park).
+--
+-- `jobs` lists every job type a customer wants. A job only gets offered once it exists in
+-- Config/Jobs, the player's level unlocks it, and the customer's property has a site for it
+-- (Workspace.Map parts with JobType and Address), so a customer can list jobs that come later.
+-- `levelRequired` and `starsRequired` decide when they start calling: level is the main gate,
+-- stars stand for reliability. At least one 0-star, level-1 customer must always offer a
+-- level-1 job, so a player with no stars always has starter work (tested).
+--
+-- What they say on a call is built from their `lines` and `needs` (Util/Dialogue): a first-call
+-- line, a returning line (they've had work done before) or a regular's line, with:
+--   {work} the kind of work ("garden work"; Config/Jobs `work`)
+--   {need} what they need done this time (their `needs` for that job)
+--   {last} what was done for them last time ("the garden"; Config/Jobs `done`)
+--
+-- Prepared but not built yet: referrals (`referredBy`), recurring contracts (`recurring`),
+-- premium customers (`premium`).
+
+export type Kind = "Homeowner" | "Apartment" | "Business" | "Community"
+
+export type Lines = {
+	first: { string },
+	returning: { string },
+	regular: { string },
+}
 
 export type NPCDef = {
 	id: string,
 	displayName: string,
-	address: string,
-	jobs: { string }, -- job ids this customer offers
-	starsRequired: number, -- reputation stars needed before they call (reliability, not progress)
-	levelRequired: number?, -- player level before they call (default 1); jobs also have their own level
-	unlockedByReferralFrom: string?,
-	callLine: string, -- what they say on the incoming call screen
+	kind: Kind,
+	address: string, -- where the job sites are (matches the site parts' Address attribute)
+	place: string, -- how the phone describes where they are
+	personality: string, -- for writing their lines; not shown in the game
+	jobs: { string }, -- job ids they want, in the order they'd ask for them
+	levelRequired: number, -- player level before they call
+	starsRequired: number, -- reputation stars before they call
+	lines: Lines,
+	needs: { [string]: { string } }, -- job id -> what they need done (one is picked)
+	portrait: string?, -- image asset id, when the portraits are in (initials until then)
+	referredBy: string?, -- future: met through another customer's referral
+	recurring: boolean?, -- future: offers a standing weekly job
+	premium: boolean?, -- future: pays more, expects more
 }
 
 local NPCs: { [string]: NPCDef } = {
+	----------------------------------------------------------------------------------------------
+	-- Homeowners
+	----------------------------------------------------------------------------------------------
 	Henderson = {
 		id = "Henderson",
 		displayName = "Mrs. Henderson",
+		kind = "Homeowner",
 		address = "16 Oak Ln",
-		jobs = { "Gardening" },
-		callLine = "Hi! My garden is getting out of control. Could you come over and help me clean it up?",
+		place = "16 Oak Ln",
+		personality = "Warm retired schoolteacher, proud of her roses, chatty, the first to give a newcomer a chance.",
+		jobs = { "Gardening", "WindowCleaning", "LeafBlowing" },
+		levelRequired = 1,
 		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! I heard you're available for some {work}. {need} Would you be interested in helping me out?",
+				"Hello, dear! This is Mrs. Henderson on Oak Lane. Someone told me you do {work}. {need} Could you lend a hand?",
+			},
+			returning = {
+				"Hello again! You did such a wonderful job on {last}. {need} I could use your help again.",
+				"Oh good, you picked up! The neighbors keep asking who did {last}. {need}",
+			},
+			regular = {
+				"I'm glad I still have your number. You're always so reliable. {need}",
+				"It's Mrs. Henderson, dear. I wouldn't trust anyone else with this. {need}",
+			},
+		},
+		needs = {
+			Gardening = {
+				"My garden is getting out of control: weeds everywhere and leaves all over the beds.",
+				"The flower beds need weeding and some fresh flowers before my book club comes over.",
+			},
+			WindowCleaning = { "My front windows are so streaky I can hardly see the street." },
+			LeafBlowing = { "The maple out front dropped its leaves all over the lawn and the walk." },
+		},
 	},
 	Alvarez = {
 		id = "Alvarez",
 		displayName = "Mr. Alvarez",
+		kind = "Homeowner",
 		address = "12 Oak Ln",
-		jobs = { "LawnMowing" },
-		callLine = "Hey there! My lawn has gotten way too long. Any chance you could mow it today?",
+		place = "12 Oak Ln",
+		personality = "Busy dad who coaches youth soccer on weekends; friendly, talks fast, always in a hurry.",
+		jobs = { "LawnMowing", "LeafBlowing", "FencePainting" },
+		levelRequired = 2,
 		starsRequired = 1,
+		lines = {
+			first = {
+				"Hey there! Mrs. Henderson says you do good {work}. {need} Any chance you could help me out today?",
+				"Hi, it's Mr. Alvarez from Oak Lane. I hear you do {work}. {need} Interested?",
+			},
+			returning = {
+				"Hey, it's Alvarez again! {last} looked great last time. {need}",
+				"Hey! You helped me with {last} before, right? {need} Can you swing by?",
+			},
+			regular = {
+				"Hey, my go-to helper! {need} You know the drill.",
+				"Alvarez here. Between soccer practice and work, I'd be lost without you. {need}",
+			},
+		},
+		needs = {
+			LawnMowing = {
+				"My lawn has gotten way too long.",
+				"The grass is so tall the kids lost a soccer ball in it.",
+			},
+			LeafBlowing = { "The leaves are piling up on the lawn and the walk." },
+			FencePainting = { "My fence is gray and peeling. It needs a fresh coat of paint." },
+		},
 	},
 	Priya = {
 		id = "Priya",
 		displayName = "Priya Shah",
+		kind = "Homeowner",
 		address = "14 Oak Ln",
-		jobs = { "CarWash" },
-		callLine = "Hi! My car is covered in dust and pollen. Could you give it a good wash?",
+		place = "14 Oak Ln",
+		personality = "Young architect, precise and polite, notices every detail, loves her car.",
+		jobs = { "CarWash", "PressureWashing" },
+		levelRequired = 2,
 		starsRequired = 1,
-		unlockedByReferralFrom = "Henderson",
+		referredBy = "Henderson",
+		lines = {
+			first = {
+				"Hi! Mrs. Henderson gave me your number. She says you do careful {work}. {need}",
+				"Hello, this is Priya on Oak Lane. Do you do {work}? {need}",
+			},
+			returning = {
+				"Hi, it's Priya! {last} still looks spotless from last time. {need}",
+				"Hello again! I was really happy with {last}. {need}",
+			},
+			regular = {
+				"Hi! You're the only one I call now. {need}",
+				"Priya here. I know you'll do it right. {need}",
+			},
+		},
+		needs = {
+			CarWash = {
+				"My car is covered in dust and pollen. Could you give it a good wash?",
+				"I have a client meeting tomorrow and my car is filthy.",
+			},
+			PressureWashing = { "My driveway has oil stains and moss in the cracks." },
+		},
 	},
-	-- Neighbors (Day 7): with only Mrs. Henderson calling new players, a second new player had
-	-- no work while she was taken. Mr. Brooks and Ms. Rivera also call brand-new players.
 	Brooks = {
 		id = "Brooks",
 		displayName = "Mr. Brooks",
+		kind = "Homeowner",
 		address = "18 Oak Ln",
-		jobs = { "Gardening" },
-		callLine = "Hi there! Weeds have taken over my flower beds. Could you come pull them?",
+		place = "18 Oak Ln",
+		personality = "Retired mail carrier with a bad knee; gruff on the phone but kind, likes things tidy.",
+		jobs = { "Gardening", "FencePainting" },
+		levelRequired = 1,
 		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi there. This is Mr. Brooks on Oak Lane. I hear you do {work}. {need} My knee won't let me do it anymore.",
+				"Hello. I was told you're looking for {work}. {need} Could you come by?",
+			},
+			returning = {
+				"Brooks again. You did a fine job on {last}. {need}",
+				"It's Mr. Brooks. {last} still looks good. {need} Same deal as before?",
+			},
+			regular = {
+				"Brooks here. You're the most dependable kid on the block. {need}",
+				"It's me again. Wouldn't call anybody else. {need}",
+			},
+		},
+		needs = {
+			Gardening = {
+				"Weeds have taken over my flower beds.",
+				"The beds by the porch are a mess of weeds and dead leaves.",
+			},
+			FencePainting = { "The fence needs paint before winter, or the wood will rot." },
+		},
 	},
 	Rivera = {
 		id = "Rivera",
 		displayName = "Ms. Rivera",
+		kind = "Homeowner",
 		address = "3 Birch Ct",
-		jobs = { "Gardening" },
-		callLine = "Hello! My flower beds could use some love. Are you free to tidy them up?",
+		place = "3 Birch Ct",
+		personality = "Cheerful nurse on night shifts, loves bright flowers, apologizes for calling.",
+		jobs = { "Gardening", "WindowCleaning" },
+		levelRequired = 1,
 		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello! Sorry to call out of the blue. I heard you do {work}. {need}",
+				"Hi! This is Ms. Rivera on Birch Court. A neighbor said you're available for {work}. {need}",
+			},
+			returning = {
+				"Hi, it's Ms. Rivera again! I still smile every time I see {last}. {need}",
+				"Hello again! {last} still looks lovely. {need}",
+			},
+			regular = {
+				"It's Ms. Rivera! You always make my week easier. {need}",
+				"Hi, it's me again. I knew I could count on you. {need}",
+			},
+		},
+		needs = {
+			Gardening = {
+				"My flower beds could use some love. Are you free to tidy them up?",
+				"I work nights and haven't touched the garden in weeks.",
+			},
+			WindowCleaning = { "The windows facing the street are covered in dust." },
+		},
 	},
 	Nguyen = {
 		id = "Nguyen",
 		displayName = "Mr. Nguyen",
+		kind = "Homeowner",
 		address = "5 Birch Ct",
-		jobs = { "LawnMowing" },
-		callLine = "Hi! The grass out front is getting tall. Could you give it a mow?",
+		place = "5 Birch Ct",
+		personality = "Engineer, calm and methodical, likes straight mowing lines and a plan.",
+		jobs = { "LawnMowing", "PressureWashing", "FencePainting" },
+		levelRequired = 3,
 		starsRequired = 1,
+		lines = {
+			first = {
+				"Hello. This is Mr. Nguyen on Birch Court. I'm told you do {work}. {need}",
+				"Hi. I'm looking for someone dependable for {work}. {need}",
+			},
+			returning = {
+				"Mr. Nguyen again. {last} was done properly last time. {need}",
+				"Hello again. I was pleased with {last}. {need}",
+			},
+			regular = {
+				"Mr. Nguyen here. Same standard as always, please. {need}",
+				"Hello. You've never let me down. {need}",
+			},
+		},
+		needs = {
+			LawnMowing = {
+				"The grass out front is getting tall. Could you give it a mow?",
+				"The lawn needs mowing before the weekend.",
+			},
+			PressureWashing = { "The driveway and the front walk need a proper wash." },
+			FencePainting = { "The fence boards have faded. They need a new coat." },
+		},
 	},
 	Grant = {
 		id = "Grant",
 		displayName = "Mrs. Grant",
+		kind = "Homeowner",
 		address = "7 Birch Ct",
-		jobs = { "LawnMowing", "Gardening" },
-		callLine = "Hello, dear! The yard needs some work before my grandkids visit. Can you help?",
+		place = "7 Birch Ct",
+		personality = "Grandmother with high standards and a soft heart; calls everyone 'dear'.",
+		jobs = { "LawnMowing", "Gardening", "WindowCleaning", "FencePainting" },
+		levelRequired = 4,
 		starsRequired = 2,
+		lines = {
+			first = {
+				"Hello, dear! I'm Mrs. Grant on Birch Court. Everyone says you do lovely {work}. {need}",
+				"Hello, dear. I'm told you're very reliable with {work}. {need}",
+			},
+			returning = {
+				"Hello again, dear! My grandkids loved {last}. {need}",
+				"It's Mrs. Grant, dear. You did {last} beautifully. {need}",
+			},
+			regular = {
+				"Hello, dear! I'm so glad I still have your number. {need}",
+				"It's Mrs. Grant. I tell all my friends about you, dear. {need}",
+			},
+		},
+		needs = {
+			LawnMowing = { "The yard needs some work before my grandkids visit." },
+			Gardening = { "My flower beds need weeding and new flowers before the family comes." },
+			WindowCleaning = { "The windows need a good shine before the holidays." },
+			FencePainting = { "The picket fence needs repainting. It's been years." },
+		},
 	},
 	Kim = {
 		id = "Kim",
 		displayName = "Ms. Kim",
+		kind = "Homeowner",
 		address = "9 Birch Ct",
-		jobs = { "CarWash" },
-		callLine = "Hey! I just got back from a road trip and my car is a mess. Could you wash it?",
+		place = "9 Birch Ct",
+		personality = "Travel blogger, upbeat and casual, always just back from somewhere.",
+		jobs = { "CarWash", "LeafBlowing", "PressureWashing" },
+		levelRequired = 3,
 		starsRequired = 1,
+		lines = {
+			first = {
+				"Hey! I'm Ms. Kim on Birch Court. A friend said you do {work}. {need}",
+				"Hi! Do you do {work}? {need}",
+			},
+			returning = {
+				"Hey, it's Kim! {last} looked amazing in my photos. {need}",
+				"Hey again! {last} still looks great. {need}",
+			},
+			regular = {
+				"Hey! My favorite helper. {need}",
+				"It's Kim, back from another trip! {need}",
+			},
+		},
+		needs = {
+			CarWash = {
+				"I just got back from a road trip and my car is a mess. Could you wash it?",
+				"My car is covered in bugs and road dust from the trip.",
+			},
+			LeafBlowing = { "I was away for two weeks and the yard is buried in leaves." },
+			PressureWashing = { "The driveway is grimy from all the road trips." },
+		},
+	},
+
+	----------------------------------------------------------------------------------------------
+	-- Apartment residents (Maplewood Apartments; the player's studio is 1A)
+	----------------------------------------------------------------------------------------------
+	Okafor = {
+		id = "Okafor",
+		displayName = "Mr. Okafor",
+		kind = "Apartment",
+		address = "Maplewood Apts 1B",
+		place = "Maplewood Apartments, unit 1B",
+		personality = "Retired science teacher, gentle and funny, devoted to his old beagle Biscuit.",
+		jobs = { "DogWalking", "GroceryDelivery" },
+		levelRequired = 3,
+		starsRequired = 1,
+		lines = {
+			first = {
+				"Hello, neighbor! This is Mr. Okafor down the hall in 1B. I hear you do {work}. {need}",
+				"Hi there! I'm Mr. Okafor from the apartments. Are you available for {work}? {need}",
+			},
+			returning = {
+				"Mr. Okafor again! Biscuit still talks about {last}. Well, she wags about it. {need}",
+				"Hello again, neighbor! You did such a nice job with {last}. {need}",
+			},
+			regular = {
+				"It's Mr. Okafor. Biscuit hears your name and runs to the door. {need}",
+				"Hello, my friend. You're a lifesaver. {need}",
+			},
+		},
+		needs = {
+			DogWalking = {
+				"My beagle Biscuit needs her walk and my back is acting up.",
+				"Biscuit is pacing by the door. Could you take her out?",
+			},
+			GroceryDelivery = { "I need a few groceries from Maple Market and it's a long walk for me." },
+		},
+	},
+	Delgado = {
+		id = "Delgado",
+		displayName = "Ms. Delgado",
+		kind = "Apartment",
+		address = "Maplewood Apts 2A",
+		place = "Maplewood Apartments, unit 2A",
+		personality = "ER nurse working double shifts; tired, grateful, very direct.",
+		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning" },
+		levelRequired = 4,
+		starsRequired = 1,
+		lines = {
+			first = {
+				"Hi, Ms. Delgado in 2A. I'm between shifts and I heard you do {work}. {need}",
+				"Hi! Quick call from the hospital. Do you do {work}? {need}",
+			},
+			returning = {
+				"It's Ms. Delgado. {last} saved me last time. {need}",
+				"Hi again! You did {last} so fast. {need}",
+			},
+			regular = {
+				"Delgado here, on another double. You're the best. {need}",
+				"It's me. I don't know what I'd do without you. {need}",
+			},
+		},
+		needs = {
+			DogWalking = { "My dog Pepper has been inside all day. She needs a good walk." },
+			GroceryDelivery = { "My fridge is empty and I'm stuck at work. Could you bring groceries up?" },
+			HouseCleaning = { "My apartment is a disaster after this week. It needs a real clean." },
+		},
+	},
+	Lindqvist = {
+		id = "Lindqvist",
+		displayName = "Mrs. Lindqvist",
+		kind = "Apartment",
+		address = "Maplewood Apts 2B",
+		place = "Maplewood Apartments, unit 2B",
+		personality = "Elderly former librarian, very proper, keeps a spotless home, bakes for helpers.",
+		jobs = { "HouseCleaning", "WindowCleaning", "GroceryDelivery" },
+		levelRequired = 6,
+		starsRequired = 2,
+		lines = {
+			first = {
+				"Good afternoon. This is Mrs. Lindqvist in 2B. I understand you do {work}. {need}",
+				"Hello. I was given your name for {work}. {need} I'll have cookies ready.",
+			},
+			returning = {
+				"Mrs. Lindqvist here. {last} was done very nicely. {need}",
+				"Hello again. I was pleased with {last}. {need}",
+			},
+			regular = {
+				"Good afternoon. I saved you some cardamom buns. {need}",
+				"It's Mrs. Lindqvist. You are always so thorough. {need}",
+			},
+		},
+		needs = {
+			HouseCleaning = { "My apartment needs vacuuming and dusting before my sister visits." },
+			WindowCleaning = { "My windows are smudged and I can't reach them anymore." },
+			GroceryDelivery = { "I need a few things from Maple Market. My list is short." },
+		},
+	},
+
+	----------------------------------------------------------------------------------------------
+	-- Business owners (Main St)
+	----------------------------------------------------------------------------------------------
+	Russo = {
+		id = "Russo",
+		displayName = "Mr. Russo",
+		kind = "Business",
+		address = "Maple Market",
+		place = "Maple Market, Main St",
+		personality = "Third-generation grocer, loud and cheerful, knows every customer by name.",
+		jobs = { "WindowCleaning", "GroceryDelivery", "PressureWashing", "LeafBlowing" },
+		levelRequired = 4,
+		starsRequired = 2,
+		lines = {
+			first = {
+				"Hello! Russo here, from Maple Market. Everybody says you do good {work}. {need}",
+				"Hi, this is Mr. Russo at the market. I need help with some {work}. {need}",
+			},
+			returning = {
+				"Russo again! My customers noticed {last}. {need}",
+				"Hey, it's Russo! Great work on {last}. {need}",
+			},
+			regular = {
+				"My favorite helper! Russo here. {need} There's a peach in it for you.",
+				"It's Russo. You're practically staff now! {need}",
+			},
+		},
+		needs = {
+			WindowCleaning = { "The shop windows are covered in fingerprints and street dust." },
+			GroceryDelivery = { "I've got an order to deliver and my driver called in sick." },
+			PressureWashing = { "The sidewalk out front is sticky and stained." },
+			LeafBlowing = { "Leaves keep blowing up against the produce stands." },
+		},
+	},
+	Cole = {
+		id = "Cole",
+		displayName = "Jamie Cole",
+		kind = "Business",
+		address = "Spoke & Pedal",
+		place = "Spoke & Pedal, Main St",
+		personality = "Laid-back bike shop owner and trail rider; relaxed, encouraging.",
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		levelRequired = 5,
+		starsRequired = 2,
+		lines = {
+			first = {
+				"Hey! Jamie from Spoke & Pedal. I heard you're the one to call for {work}. {need}",
+				"Yo, it's Jamie at the bike shop. You do {work}, right? {need}",
+			},
+			returning = {
+				"Jamie again! {last} looked sharp. {need}",
+				"Hey! {last} still looks great. {need}",
+			},
+			regular = {
+				"Hey, it's Jamie. You're the best on the block. {need}",
+				"Jamie here. You know the shop by now. {need}",
+			},
+		},
+		needs = {
+			WindowCleaning = { "The display windows are dusty and the bikes don't shine." },
+			PressureWashing = { "The bike rack area is caked with mud from the trails." },
+			LeafBlowing = { "Leaves are piling up around the bike racks." },
+		},
+	},
+	Laurent = {
+		id = "Laurent",
+		displayName = "Ms. Laurent",
+		kind = "Business",
+		address = "Threads",
+		place = "Threads, Main St",
+		personality = "Stylish boutique owner, particular about first impressions, generous when pleased.",
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		levelRequired = 8,
+		starsRequired = 3,
+		lines = {
+			first = {
+				"Bonjour! This is Ms. Laurent at Threads. I'm told your {work} is excellent. {need}",
+				"Hello, Ms. Laurent from Threads. I need someone careful for {work}. {need}",
+			},
+			returning = {
+				"Ms. Laurent again. Customers complimented {last}. {need}",
+				"Hello again! {last} was just right. {need}",
+			},
+			regular = {
+				"It's Ms. Laurent. I won't trust anyone else with the shop now. {need}",
+				"Bonjour, my dear! {need}",
+			},
+		},
+		needs = {
+			WindowCleaning = { "My display windows must be perfect for the new collection." },
+			PressureWashing = { "The entrance and sidewalk need to look spotless." },
+			LeafBlowing = { "Leaves keep blowing into my doorway." },
+		},
+	},
+
+	----------------------------------------------------------------------------------------------
+	-- Community representatives
+	----------------------------------------------------------------------------------------------
+	Washington = {
+		id = "Washington",
+		displayName = "Mrs. Washington",
+		kind = "Community",
+		address = "Community Center",
+		place = "Maplewood Community Center",
+		personality = "Community Center director; organized, upbeat, thinks of everyone.",
+		jobs = { "Gardening", "LeafBlowing", "WindowCleaning", "PressureWashing", "LawnMowing" },
+		levelRequired = 7,
+		starsRequired = 3,
+		lines = {
+			first = {
+				"Hello! This is Mrs. Washington at the Community Center. Your name keeps coming up for {work}. {need}",
+				"Hi! Mrs. Washington, Community Center director. We could use help with {work}. {need}",
+			},
+			returning = {
+				"Mrs. Washington again! Everyone loved {last}. {need}",
+				"Hello again! The volunteers noticed {last}. {need}",
+			},
+			regular = {
+				"Hi, it's Mrs. Washington. The center is lucky to have you. {need}",
+				"Hello, friend of the center! {need}",
+			},
+		},
+		needs = {
+			Gardening = { "The planters by the entrance need weeding and new flowers." },
+			LeafBlowing = { "The front lawn and walks are covered in leaves before our event." },
+			WindowCleaning = { "The big front windows need cleaning before the open house." },
+			PressureWashing = { "The front steps and forecourt need a good wash." },
+			LawnMowing = { "The lawn needs mowing before the weekend fair." },
+		},
+	},
+	Haddad = {
+		id = "Haddad",
+		displayName = "Mr. Haddad",
+		kind = "Community",
+		address = "Maplewood Park",
+		place = "Maplewood Park",
+		personality = "Volunteer who leads the park's friends group; outdoorsy, patient, proud of the park.",
+		jobs = { "Gardening", "LeafBlowing", "PressureWashing", "LawnMowing" },
+		levelRequired = 9,
+		starsRequired = 3,
+		lines = {
+			first = {
+				"Hi! Mr. Haddad from the Friends of Maplewood Park. I hear you're great at {work}. {need}",
+				"Hello! I look after the park with our volunteers. We need help with {work}. {need}",
+			},
+			returning = {
+				"Mr. Haddad again! Families noticed {last}. {need}",
+				"Hello again! The park looked wonderful after {last}. {need}",
+			},
+			regular = {
+				"Hi, it's Mr. Haddad. You're an honorary park volunteer now. {need}",
+				"Hello, friend of the park! {need}",
+			},
+		},
+		needs = {
+			Gardening = { "The park flower beds need weeding and replanting." },
+			LeafBlowing = { "The paths are covered in leaves and people are slipping." },
+			PressureWashing = { "The plaza and the benches need a good wash." },
+			LawnMowing = { "The open lawn by the playground needs mowing." },
+		},
 	},
 }
 

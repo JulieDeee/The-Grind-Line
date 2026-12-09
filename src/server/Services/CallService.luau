@@ -1,11 +1,14 @@
 -- Incoming job calls (docs/DESIGN_BRIEF_RESPONSE.md section 2.6).
 --
---   * First call ~10 s after the player's data loads (Mrs. Henderson for a brand-new player).
+--   * First call 10 s after the player's character first spawns (Mrs. Henderson for a brand-new
+--     player), or as soon as their data loads if that takes longer.
 --   * A call rings for 12 s; unanswered it becomes a missed call (next call ~45 s later).
 --   * Decline: no penalty, next call ~20 s later.
 --   * Accept: the job becomes the player's one active assignment; no calls ring until it ends.
 --     JobService runs the job; when it ends, the next call comes 5-12 s later.
 --   * A missed or declined call can be called back once from Recent calls.
+--   * What the customer says depends on their history with the player (Util/Dialogue): an
+--     introduction, a returning customer, or a regular.
 --   * Job-first: a job type is picked from the ones the player's level unlocks (the last two offered
 --     less often), then a customer who wants it: their level and star requirements met and their
 --     property free (JobService reserves it while ringing). See Calls.pickOffer.
@@ -14,6 +17,7 @@
 -- Recent calls last for the session only. Timings and caller choice live in Config/Calls.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -21,7 +25,9 @@ local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local ContactService = require(script.Parent.ContactService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local JobService = require(script.Parent.JobService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -44,6 +50,7 @@ type State = {
 local CallService = {}
 
 local states: { [Player]: State } = {}
+local firstSpawn: { [Player]: number } = {} -- os.clock() when each player's character first spawned
 local nextId = 0
 local rng = Random.new()
 
@@ -85,7 +92,9 @@ local function ring(
 		time = os.time(),
 		ringEndsAt = Workspace:GetServerTimeNow() + Calls.RING_SECONDS,
 		isCallBack = if isCallBack then true else nil,
-		line = NPCs[npcId].callLine,
+		line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
+			return rng:NextInteger(1, n)
+		end),
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
@@ -93,19 +102,15 @@ local function ring(
 	while #s.recentJobs > #Calls.RECENT_JOB_WEIGHTS do
 		table.remove(s.recentJobs)
 	end
-	PlayerDataService.update(player, function(data)
-		-- The customer is in the player's Contacts from their first call on.
-		if not data.Contacts[npcId] then
-			data.Contacts[npcId] = { unlocked = true, jobsDone = 0, byJob = {}, metAt = os.time() }
-		end
-	end)
+	-- The customer is in the player's Contacts from their first call on.
+	ContactService.introduce(player, npcId)
 	send(player)
 end
 
 -- True if this customer will call this player now: level and stars high enough.
 local function customerReady(npcId: string, level: number, stars: number): boolean
 	local npc = NPCs[npcId]
-	return npc ~= nil and level >= (npc.levelRequired or 1) and stars >= npc.starsRequired
+	return npc ~= nil and level >= npc.levelRequired and stars >= npc.starsRequired
 end
 
 -- Every call the player could get right now: each job their level unlocks, from each customer
@@ -133,6 +138,15 @@ local function offerNext(player: Player, s: State)
 	local pick: Calls.Offer? = nil
 	if s.firstCall then
 		s.firstCall = false
+		if RunService:IsStudio() and firstSpawn[player] then
+			print(
+				string.format(
+					"[CallService] first call %.2f s after %s spawned",
+					os.clock() - firstSpawn[player],
+					player.Name
+				)
+			)
+		end
 		local data = PlayerDataService.get(player)
 		if data and data.Stats.JobsCompleted == 0 then
 			for _, offer in offers do
@@ -276,13 +290,35 @@ function CallService.Start()
 			recent = {},
 			recentJobs = {},
 			quitTimes = {},
-			nextAt = os.clock() + Calls.FIRST_CALL_SECONDS,
+			-- Waits for the first spawn if it hasn't happened yet (see below).
+			nextAt = if firstSpawn[player] then firstSpawn[player] + Calls.FIRST_CALL_SECONDS else math.huge,
 			firstCall = true,
 		}
 		send(player)
 	end)
+	local function watchSpawn(player: Player)
+		local function spawned()
+			if firstSpawn[player] then
+				return
+			end
+			firstSpawn[player] = os.clock()
+			local s = states[player]
+			if s and s.nextAt == math.huge then
+				s.nextAt = firstSpawn[player] + Calls.FIRST_CALL_SECONDS
+			end
+		end
+		if player.Character then
+			spawned()
+		end
+		player.CharacterAdded:Once(spawned)
+	end
+	for _, player in Players:GetPlayers() do
+		watchSpawn(player)
+	end
+	Players.PlayerAdded:Connect(watchSpawn)
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
+		firstSpawn[player] = nil
 	end)
 
 	local getLimiter = RateLimiter.new(3, 0.5)

@@ -22,6 +22,7 @@ local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -70,6 +71,17 @@ local payments: { Payment } = {}
 type CallInfo = Calls.CallInfo
 local calls: Calls.CallState = { recent = {} }
 local seenMissed: { [string]: boolean } = {} -- missed calls the player has looked at
+
+-- The player's Contacts from the server (see ContactService): customers they've met.
+type ContactRecord = {
+	jobsDone: number,
+	byJob: { [string]: number },
+	lastJob: string?,
+	lastJobAt: number?,
+	metAt: number?,
+	earned: number,
+}
+local contacts: { [string]: ContactRecord } = {}
 local ring = { id = nil :: string?, autoOpened = false } -- the call on screen right now
 
 -- The Grind Line app's badge counts missed calls the player hasn't looked at yet.
@@ -367,6 +379,155 @@ local function darkCard(parent: Instance, order: number, title: string, subtitle
 	return c
 end
 
+-- Customer portraits: their picture (Config/NPCs `portrait`) once it's in, until then their
+-- initials on a soft color.
+local PORTRAIT_COLORS = {
+	Color3.fromRGB(253, 226, 200),
+	Color3.fromRGB(204, 228, 250),
+	Color3.fromRGB(226, 216, 250),
+	Color3.fromRGB(214, 240, 222),
+}
+
+local function initials(name: string): string
+	local out = ""
+	for word in string.gmatch(name, "%S+") do
+		if not string.find(word, ".", 1, true) then -- skip "Mrs." and "Mr."
+			out ..= string.sub(word, 1, 1)
+		end
+	end
+	return string.upper(string.sub(out, 1, 2))
+end
+
+local function portraitColor(npcId: string): Color3
+	local sum = 0
+	for i = 1, #npcId do
+		sum += string.byte(npcId, i)
+	end
+	return PORTRAIT_COLORS[sum % #PORTRAIT_COLORS + 1]
+end
+
+-- A round portrait of `npc`, `size` pixels across.
+local function portrait(
+	parent: Instance,
+	npc: NPCs.NPCDef,
+	size: number,
+	props: { [string]: any }?
+): TextLabel
+	local face = text({
+		Name = "Portrait",
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = portraitColor(npc.id),
+		Text = initials(npc.displayName),
+		TextColor3 = C.Navy,
+		TextSize = math.floor(size * 0.36),
+		Parent = parent,
+	})
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = face })
+	if npc.portrait and npc.portrait ~= "" then
+		face.Text = ""
+		make("ImageLabel", {
+			Name = "Photo",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = npc.portrait,
+			ScaleType = Enum.ScaleType.Crop,
+			Parent = face,
+		}, { make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+	end
+	for key, value in props or {} do
+		(face :: any)[key] = value
+	end
+	return face
+end
+
+-- One contact: portrait, name and where they are; the work done for them underneath; what
+-- they've paid on the right.
+local TIER_LABEL = { first = "New customer", returning = "Returning", regular = "Regular" }
+local function contactRow(
+	parent: Instance,
+	order: number,
+	npc: NPCs.NPCDef,
+	record: ContactRecord,
+	now: number
+)
+	local row = make("Frame", {
+		Name = "Contact",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 68),
+		BackgroundColor3 = C.White,
+		Parent = parent,
+	}, {
+		corner(14),
+		make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 12) }),
+	})
+	portrait(row, npc, 46, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5) })
+	local left = 56
+	text({
+		Position = UDim2.fromOffset(left, 8),
+		Size = UDim2.new(1, -left - 70, 0, 18),
+		Text = npc.displayName,
+		TextColor3 = C.Navy,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	text({
+		Position = UDim2.fromOffset(left, 26),
+		Size = UDim2.new(1, -left - 70, 0, 14),
+		Text = npc.place,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	local lastJob = record.lastJob and Jobs[record.lastJob]
+	local history = if record.jobsDone == 0
+		then "No jobs done yet"
+		else `{record.jobsDone} job{if record.jobsDone == 1 then "" else "s"}` .. (if lastJob
+				and record.lastJobAt
+			then `  ·  {lastJob.displayName}, {string.lower(Format.ago(now - record.lastJobAt))}`
+			else "")
+	text({
+		Position = UDim2.fromOffset(left, 43),
+		Size = UDim2.new(1, -left, 0, 14),
+		Text = history,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = row,
+	})
+	local tier = Dialogue.tierFor(record.jobsDone)
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 0, 0, 9),
+		Size = UDim2.fromOffset(70, 16),
+		Text = TIER_LABEL[tier],
+		TextColor3 = if tier == "regular" then C.EmeraldDark else INK_MUTED,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = row,
+	})
+	if record.earned > 0 then
+		text({
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 25),
+			Size = UDim2.fromOffset(70, 16),
+			Text = Format.cash(record.earned),
+			TextColor3 = C.EmeraldDark,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Parent = row,
+		})
+	end
+end
+
 -- One recent call: who and when on the left; "Call back" (missed or declined) or the pay on the right.
 local function callRow(parent: Instance, order: number, call: CallInfo, now: number, busy: boolean)
 	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
@@ -452,7 +613,7 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 				body,
 				nextOrder(),
 				`{activeJob.displayName}  ·  {Format.cash(activeJob.pay)}`,
-				`{activeNpc.displayName} is expecting you at {activeNpc.address}.`
+				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
 			)
 		end
 		sectionTitle(body, nextOrder(), "Recent calls")
@@ -522,25 +683,36 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	end,
 
 	Contacts = function(body)
-		sectionTitle(body, 1, "Customers")
 		local list = {}
-		for _, npc in NPCs do
-			table.insert(list, npc)
+		for npcId, record in contacts do
+			local npc = NPCs[npcId]
+			if npc then
+				table.insert(list, { npc = npc, record = record })
+			end
 		end
 		table.sort(list, function(a, b)
-			if a.starsRequired ~= b.starsRequired then
-				return a.starsRequired < b.starsRequired
-			end
-			return a.displayName < b.displayName
+			return a.npc.displayName < b.npc.displayName
 		end)
-		for i, npc in list do
-			local note = if stars() >= npc.starsRequired
-				then npc.address
-				else `{npc.address} · calls at {npc.starsRequired} ★`
-			local c = card(body, i + 1, npc.displayName, note)
-			if stars() < npc.starsRequired then
-				c.BackgroundTransparency = 0.4
-			end
+		local total = 0
+		for _ in NPCs do
+			total += 1
+		end
+		sectionTitle(body, 1, `Customers  ·  {#list} of {total} met`)
+		if #list == 0 then
+			card(body, 2, "No contacts yet", "Customers are added here after their first call.")
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		for i, entry in list do
+			contactRow(body, i + 1, entry.npc, entry.record, now)
+		end
+		if #list < total then
+			card(
+				body,
+				#list + 2,
+				"More customers",
+				"New customers start calling as you level up and earn stars."
+			)
 		end
 	end,
 }
@@ -785,32 +957,6 @@ end
 -- Incoming calls (mockups/index.html section 7)
 ----------------------------------------------------------------------------------------------------
 
--- Placeholder portraits until the real ones (Day 10): initials on a soft color.
-local PORTRAIT_COLORS = {
-	Color3.fromRGB(253, 226, 200),
-	Color3.fromRGB(204, 228, 250),
-	Color3.fromRGB(226, 216, 250),
-	Color3.fromRGB(214, 240, 222),
-}
-
-local function initials(name: string): string
-	local out = ""
-	for word in string.gmatch(name, "%S+") do
-		if not string.find(word, ".", 1, true) then -- skip "Mrs." and "Mr."
-			out ..= string.sub(word, 1, 1)
-		end
-	end
-	return string.upper(string.sub(out, 1, 2))
-end
-
-local function portraitColor(npcId: string): Color3
-	local sum = 0
-	for i = 1, #npcId do
-		sum += string.byte(npcId, i)
-	end
-	return PORTRAIT_COLORS[sum % #PORTRAIT_COLORS + 1]
-end
-
 local function jobTime(seconds: number): string
 	return if seconds < 120 then `{seconds} s` else `{seconds // 60} min`
 end
@@ -856,9 +1002,27 @@ local function showCall(call: CallInfo)
 	ui.callLabel.Text = if call.isCallBack then "ON THE LINE" else "INCOMING CALL"
 	ui.callFace.Text = initials(npc.displayName)
 	ui.callFace.BackgroundColor3 = portraitColor(npc.id)
+	local photo = ui.callFace:FindFirstChild("Photo") :: ImageLabel?
+	if npc.portrait and npc.portrait ~= "" then
+		ui.callFace.Text = ""
+		if not photo then
+			photo = make("ImageLabel", {
+				Name = "Photo",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				ScaleType = Enum.ScaleType.Crop,
+				Parent = ui.callFace,
+			}, { make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+		end
+		local image = photo :: ImageLabel
+		image.Image = npc.portrait
+		image.Visible = true
+	elseif photo then
+		photo.Visible = false
+	end
 	ui.callName.Text = npc.displayName
-	ui.callPlace.Text = `📍 Maplewood · {npc.address}`
-	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else npc.callLine}”`
+	ui.callPlace.Text = `📍 {npc.place}`
+	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else ""}”`
 	ui.callJob.Text = job.displayName
 	ui.callPay.Text = Format.cash(job.pay)
 	ui.callStats.Text = `⚡ {job.xp} XP     ⏱ {jobTime(job.estimatedSeconds)}     🧤 {gearText(job)}`
@@ -1140,13 +1304,13 @@ end
 
 -- Places the call screen's pieces; the compact phone drops the quote and shrinks the portrait.
 local function layoutCall(compact: boolean)
-	local portrait = if compact then 64 else 96
+	local faceSize = if compact then 64 else 96
 	local top = if compact then 40 else 46
 	ui.callLabel.Position = UDim2.fromOffset(0, top)
 	ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
-	ui.callPortrait.Size = UDim2.fromOffset(portrait, portrait)
+	ui.callPortrait.Size = UDim2.fromOffset(faceSize, faceSize)
 	ui.callFace.TextSize = if compact then 24 else 34
-	local y = top + 24 + portrait + 10
+	local y = top + 24 + faceSize + 10
 	ui.callName.Position = UDim2.fromOffset(0, y)
 	ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
 	ui.callQuote.Visible = not compact
@@ -1754,7 +1918,35 @@ function PhoneController.Start()
 			renderApp()
 		end
 	end
+	local function setContacts(list: unknown)
+		if type(list) ~= "table" then
+			return
+		end
+		local clean = {}
+		for npcId, r in list :: { [any]: any } do
+			if
+				type(npcId) == "string"
+				and NPCs[npcId]
+				and type(r) == "table"
+				and type(r.jobsDone) == "number"
+			then
+				clean[npcId] = {
+					jobsDone = r.jobsDone,
+					byJob = if type(r.byJob) == "table" then r.byJob else {},
+					lastJob = if type(r.lastJob) == "string" then r.lastJob else nil,
+					lastJobAt = if type(r.lastJobAt) == "number" then r.lastJobAt else nil,
+					metAt = if type(r.metAt) == "number" then r.metAt else nil,
+					earned = if type(r.earned) == "number" then r.earned else 0,
+				}
+			end
+		end
+		contacts = clean
+		if state.appId == "Contacts" then
+			renderApp()
+		end
+	end
 	Net.event("BankHistory").OnClientEvent:Connect(setPayments)
+	Net.event("ContactsUpdate").OnClientEvent:Connect(setContacts)
 	Net.event("CallUpdate").OnClientEvent:Connect(setCalls)
 	local askedForPayments = false
 
@@ -1774,6 +1966,14 @@ function PhoneController.Start()
 				end)
 				if ok then
 					setPayments(list)
+				end
+			end)
+			task.spawn(function()
+				local ok, list = pcall(function()
+					return Net.func("GetContacts"):InvokeServer()
+				end)
+				if ok then
+					setContacts(list)
 				end
 			end)
 			task.spawn(function()

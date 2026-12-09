@@ -13,6 +13,7 @@ local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
 local Grid = require("../src/shared/Util/Grid")
 local Steps = require("../src/shared/Util/Steps")
+local Dialogue = require("../src/shared/Util/Dialogue")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 
@@ -229,17 +230,160 @@ test("how long ago", function()
 end)
 
 -- Calls ----------------------------------------------------------------------
-test("every customer has a call line and real jobs", function()
+test("the 16 customers", function()
+	-- Job types that come in Stage C (customers may list them before they exist).
+	local PLANNED = {
+		DogWalking = true,
+		WindowCleaning = true,
+		GroceryDelivery = true,
+		LeafBlowing = true,
+		HouseCleaning = true,
+		FencePainting = true,
+		PressureWashing = true,
+	}
+	local kinds, names, count = {}, {}, 0
 	for id, npc in NPCs do
+		count += 1
 		eq(npc.id, id, `{id} id`)
-		eq(type(npc.callLine) == "string" and #npc.callLine > 0, true, `{id} call line`)
+		eq(names[npc.displayName], nil, `{id} has a unique name`)
+		names[npc.displayName] = true
+		kinds[npc.kind] = (kinds[npc.kind] or 0) + 1
 		eq(#npc.jobs > 0, true, `{id} has jobs`)
 		for _, jobId in npc.jobs do
-			eq(Jobs[jobId] ~= nil, true, `{id} job {jobId} exists`)
+			eq(Jobs[jobId] ~= nil or PLANNED[jobId] == true, true, `{id} job {jobId} is known`)
+			eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{id} says what {jobId} they need`)
+		end
+		for _, tier in { "first", "returning", "regular" } do
+			local lines = (npc.lines :: any)[tier]
+			eq(#lines >= 2, true, `{id} has 2+ {tier} lines`)
+			for _, line in lines do
+				eq(line:find("{need}", 1, true) ~= nil, true, `{id} {tier} line says what they need`)
+			end
+		end
+		eq(npc.levelRequired >= 1 and npc.levelRequired <= 10, true, `{id} level in 1-10`)
+		eq(npc.starsRequired >= 0, true, `{id} stars`)
+		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
+	end
+	eq(count, 16, "16 customers")
+	eq(kinds.Homeowner, 8, "8 homeowners")
+	eq(kinds.Apartment, 3, "3 apartment residents")
+	eq(kinds.Business, 3, "3 business owners")
+	eq(kinds.Community, 2, "2 community representatives")
+	for _, id in { "Henderson", "Alvarez", "Priya", "Brooks", "Rivera", "Nguyen", "Grant", "Kim" } do
+		eq(NPCs[id] and NPCs[id].kind, "Homeowner", `{id} is kept`)
+	end
+	-- Met gradually: no level brings in more than 4 new customers.
+	local perLevel = {}
+	for _, npc in NPCs do
+		perLevel[npc.levelRequired] = (perLevel[npc.levelRequired] or 0) + 1
+	end
+	for level, n in perLevel do
+		eq(n <= 4, true, `level {level} brings {n} customers`)
+	end
+	local first = NPCs[Calls.FIRST_CALLER]
+	eq(first.levelRequired == 1 and first.starsRequired == 0, true, "the first caller calls new players")
+	eq(table.find(first.jobs, "Gardening") ~= nil, true, "the first caller wants garden work")
+end)
+
+-- Who could call a player of this level and stars, with jobs that exist (sites aside).
+local function offersAt(level: number, stars: number): { Calls.Offer }
+	local out = {}
+	for npcId, npc in NPCs do
+		if level >= npc.levelRequired and stars >= npc.starsRequired then
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				if job and level >= job.unlockLevel then
+					table.insert(out, { jobId = jobId, npcId = npcId, siteId = npc.address })
+				end
+			end
 		end
 	end
-	eq(NPCs[Calls.FIRST_CALLER] ~= nil, true, "first caller exists")
-	eq(NPCs[Calls.FIRST_CALLER].starsRequired, 0, "first caller needs no stars")
+	return out
+end
+
+test("starter work at 0 stars", function()
+	for level = 1, Levels.MAX_LEVEL do
+		local n = 0
+		for _, offer in offersAt(level, 0) do
+			if Jobs[offer.jobId].unlockLevel == 1 then
+				n += 1
+			end
+		end
+		-- Several, so other players taking some still leaves work.
+		eq(n >= 3, true, `level {level} at 0 stars has starter work ({n})`)
+	end
+end)
+
+test("calls vary", function()
+	local offers = offersAt(Levels.MAX_LEVEL, 20)
+	local seed = 7
+	local function random(): number
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return seed / 2147483648
+	end
+	local recentJobs, last = {}, nil
+	local byJob, byNpc, repeats = {}, {}, 0
+	for _ = 1, 600 do
+		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
+		if pick.npcId == last then
+			repeats += 1
+		end
+		byJob[pick.jobId] = (byJob[pick.jobId] or 0) + 1
+		byNpc[pick.npcId] = (byNpc[pick.npcId] or 0) + 1
+		table.insert(recentJobs, 1, pick.jobId)
+		recentJobs[3] = nil
+		last = pick.npcId
+	end
+	eq(repeats, 0, "the same customer never calls twice in a row")
+	for _, offer in offers do
+		eq((byJob[offer.jobId] or 0) > 60, true, `{offer.jobId} comes up often enough`)
+		eq((byNpc[offer.npcId] or 0) > 10, true, `{offer.npcId} calls sometimes`)
+	end
+end)
+
+test("what customers say", function()
+	local first = function(_n: number)
+		return 1
+	end
+	eq(Dialogue.tierFor(0), "first", "no jobs yet: introduction")
+	eq(Dialogue.tierFor(1), "returning", "1 job: returning")
+	eq(Dialogue.tierFor(Dialogue.REGULAR_AFTER - 1), "returning", "just under regular")
+	eq(Dialogue.tierFor(Dialogue.REGULAR_AFTER), "regular", "regular")
+	eq(
+		Dialogue.lineFor(NPCs.Henderson, "Gardening", { jobsDone = 0 }, Jobs, first),
+		"Hi! I heard you're available for some garden work. My garden is getting out of control: "
+			.. "weeds everywhere and leaves all over the beds. Would you be interested in helping me out?",
+		"Mrs. Henderson's first call"
+	)
+	eq(
+		Dialogue.lineFor(NPCs.Henderson, "Gardening", { jobsDone = 1, lastJob = "Gardening" }, Jobs, first),
+		"Hello again! You did such a wonderful job on the garden. My garden is getting out of control: "
+			.. "weeds everywhere and leaves all over the beds. I could use your help again.",
+		"returning"
+	)
+	eq(
+		Dialogue.lineFor(NPCs.Rivera, "Gardening", { jobsDone = 2, lastJob = "Gardening" }, Jobs, function(n)
+			return n
+		end):sub(1, 40),
+		"Hello again! The garden still looks love",
+		"{last} starting a sentence gets a capital"
+	)
+	-- Every customer, job and history fills in completely.
+	for id, npc in NPCs do
+		for _, jobId in npc.jobs do
+			if Jobs[jobId] then
+				for _, history in { { jobsDone = 0 }, { jobsDone = 1, lastJob = jobId }, { jobsDone = 5 } } do
+					for pickAt = 1, 2 do
+						local line = Dialogue.lineFor(npc, jobId, history :: any, Jobs, function(n)
+							return math.min(pickAt, n)
+						end)
+						eq(line:find("{", 1, true), nil, `{id} {jobId} line is filled in: {line}`)
+						eq(line:sub(1, 1) == line:sub(1, 1):upper(), true, `{id} line starts with a capital`)
+					end
+				end
+			end
+		end
+	end
 end)
 
 test("job-first calls", function()

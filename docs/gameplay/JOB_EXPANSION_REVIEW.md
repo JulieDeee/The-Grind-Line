@@ -170,3 +170,30 @@ quitting at 0 ★ stayed at 0; the disconnect cleanup and a cancel left stars al
 job sites (gardens, lawns and cars on all eight lots, 3,479 spots) has somewhere a character fits
 within reach and a walking path to it. After moving the colonial porch beds, those three lots were
 checked again: 0 unreachable.
+
+### Stage B: customers (done)
+
+- **16 customers** (Config/NPCs): the 8 homeowners, 3 apartment residents (1B, 2A, 2B; the
+  player's 1A is never a customer), 3 business owners (Maple Market, Spoke & Pedal, Threads) and
+  2 community reps (Community Center, Park). Each has a name, place, personality, the jobs they
+  want, a level and star requirement, and a portrait field for the pictures still to come. They
+  come in from level 1 to 9, no more than 4 new at any level; at least 3 starter jobs at 0 ★ at
+  every level.
+- **What they say** (Util/Dialogue): several lines each for a first call, a returning customer
+  (1–2 jobs done) and a regular (3+), plus what they need for each job. Lines can mention the last
+  job ("the garden still looks lovely"). Mrs. Henderson's first call uses the approved line.
+- **Contacts** (ContactService): a customer is saved the moment they first call, and every
+  finished job adds to their record (jobs by type, the last job and when, what they've paid). The
+  phone's Contacts app lists only customers you've met: portrait (initials until the pictures
+  arrive), place, jobs done and last job, New / Returning / Regular, and earnings.
+- **First call** now counts from the character's first spawn: 10.09 s in the playtest.
+- Listed jobs that don't exist yet (Stage C) are skipped for calls and don't warn.
+
+Tested in Studio: Mrs. Henderson's introduction came first; three garden jobs for Mr. Brooks went
+first call → returning → returning ("the garden still looks good"), and Contacts showed him as a
+Regular with 3 jobs and $180. 41 Lune tests pass (16 customers, lines fill in fully, starter
+work at 0 ★, 600 calls with no customer twice in a row).
+
+**Waiting on Stage C:** the Community Center and the Park have no garden or lawn job sites yet, so
+Ms. Washington and Mr. Haddad (and the apartment and business customers, whose jobs are all new)
+won't call until those jobs and sites are added.

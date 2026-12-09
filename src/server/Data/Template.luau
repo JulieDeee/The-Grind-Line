@@ -12,7 +12,9 @@ export type Contact = {
 	jobsDone: number,
 	byJob: { [string]: number }?,
 	metAt: number?,
+	lastJob: string?, -- job id of the last finished job for them
 	lastJobAt: number?,
+	earned: number?, -- pay and tips from them in all
 }
 
 export type PlayerData = {

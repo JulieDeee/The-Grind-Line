@@ -4,7 +4,7 @@
 
 local Calls = {}
 
-Calls.FIRST_CALL_SECONDS = 10 -- after the player's data loads
+Calls.FIRST_CALL_SECONDS = 10 -- after the player's character first spawns
 Calls.RING_SECONDS = 12 -- unanswered after this -> missed
 Calls.IDLE_GAP_SECONDS = 45 -- after a missed call
 Calls.DECLINE_GAP_SECONDS = 20

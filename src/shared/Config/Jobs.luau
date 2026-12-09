@@ -41,6 +41,9 @@ export type Step = {
 export type JobDef = {
 	id: string,
 	displayName: string,
+	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
+	work: string,
+	done: string,
 	order: number, -- where the job comes in the game (1 = the first job), for lists and the dev panel
 	unlockLevel: number, -- customers only offer it from this player level on
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
@@ -58,6 +61,8 @@ local Jobs: { [string]: JobDef } = {
 	Gardening = {
 		id = "Gardening",
 		displayName = "Garden Cleanup",
+		work = "garden work",
+		done = "the garden",
 		order = 1,
 		unlockLevel = 1,
 		pay = 50,
@@ -114,6 +119,8 @@ local Jobs: { [string]: JobDef } = {
 	LawnMowing = {
 		id = "LawnMowing",
 		displayName = "Lawn Mowing",
+		work = "lawn mowing",
+		done = "the lawn",
 		order = 2,
 		unlockLevel = 2,
 		pay = 75,
@@ -137,6 +144,8 @@ local Jobs: { [string]: JobDef } = {
 	CarWash = {
 		id = "CarWash",
 		displayName = "Car Wash",
+		work = "car washing",
+		done = "the car",
 		order = 3,
 		unlockLevel = 2,
 		pay = 100,

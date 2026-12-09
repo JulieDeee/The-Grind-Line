@@ -59,6 +59,10 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- finished work that still shows (planted beds, a mowed lawn, a clean car): { [siteId]: work }
 	-- (every spot cleared).
 	GetWork = "RemoteFunction",
+	-- Server -> client: the player's Contacts, whenever they change (see ContactService).
+	ContactsUpdate = "RemoteEvent",
+	-- Client asks once: the same list.
+	GetContacts = "RemoteFunction",
 }
 
 local function getFolder(): Folder

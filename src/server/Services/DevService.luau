@@ -12,6 +12,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CallService = require(script.Parent.CallService)
+local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -132,6 +133,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			table.clear(data.Bank.Transactions)
 		end)
 		EconomyService.sendHistory(player)
+		ContactService.send(player)
 	end,
 }
 

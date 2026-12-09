@@ -40,6 +40,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
+local ContactService = require(script.Parent.ContactService)
 local EquipmentService = require(script.Parent.EquipmentService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local PropService = require(script.Parent.PropService)
@@ -138,10 +139,10 @@ local function scanSites()
 		local first = site.parts[1]
 		site.target = first.Position + Vector3.new(0, first.Size.Y / 2, 0)
 	end
-	-- Every customer's jobs must have a site at their address.
+	-- Every customer's jobs must have a site at their address (job types still to come don't).
 	for id, npc in NPCs do
 		for _, jobId in npc.jobs do
-			if not siteByAddress[`{npc.address}|{jobId}`] then
+			if Jobs[jobId] and not siteByAddress[`{npc.address}|{jobId}`] then
 				warn(`[JobService] {id} offers {jobId} but {npc.address} has no {jobId} site`)
 			end
 		end
@@ -551,15 +552,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		if quality >= 1 then
 			stats.PerfectJobs += 1
 		end
-		local contact = d.Contacts[job.npcId] or { unlocked = true, jobsDone = 0, metAt = os.time() }
-		contact.unlocked = true
-		contact.jobsDone += 1
-		contact.byJob = contact.byJob or {}
-		local byJob = contact.byJob :: { [string]: number }
-		byJob[job.jobId] = (byJob[job.jobId] or 0) + 1
-		contact.lastJobAt = os.time()
-		d.Contacts[job.npcId] = contact
 	end)
+	ContactService.recordJob(player, job.npcId, job.jobId, def.pay + tip)
 	finish(player, true) -- the job is gone after this, so it can never pay twice
 end
 
