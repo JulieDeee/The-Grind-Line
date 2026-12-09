@@ -310,7 +310,7 @@ local function makeHole(w: Work, spot: Vector3): Model
 	disc(hole, 1.1, spot + Vector3.new(0, 0.04, 0), HOLE, Enum.Material.Ground)
 	local side = CFrame.new(spot)
 		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
-		* CFrame.new(0.9, 0, 0)
+		* CFrame.new(0.75, 0, 0) -- close, so it stays on the bed with the holes 2 studs apart
 	if meshAt(hole, "Seedling", 0.62, side) then
 		hole.Parent = w.folder
 		return hole
