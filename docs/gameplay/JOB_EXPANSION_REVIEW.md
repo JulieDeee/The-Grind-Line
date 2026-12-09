@@ -195,7 +195,7 @@ Regular with 3 jobs and $180. 41 Lune tests pass (16 customers, lines fill in fu
 work at 0 ★, 600 calls with no customer twice in a row).
 
 **Waiting on Stage C:** the Community Center and the Park have no garden or lawn job sites yet, so
-Ms. Washington and Mr. Haddad (and the apartment and business customers, whose jobs are all new)
+Mr. Collins and Mrs. Foster (and the apartment and business customers, whose jobs are all new)
 won't call until those jobs and sites are added.
 
 ### Stage C, job 1: dog walking (done)
@@ -203,7 +203,7 @@ won't call until those jobs and sites are added.
 - **Job** (Config/Jobs `DogWalking`): level 3, $100, 45 XP, 45 s minimum. Three steps: walk the
   dog past the route's stops in order, two optional extra stops (one = 10% tip, both = 20%,
   "Head home" skips them), then bring the dog home. It only pays at the front door.
-- **Customers with dogs** (Config/NPCs `dog`): Mr. Okafor (Biscuit) and Ms. Delgado (Pepper) at the
+- **Customers with dogs** (Config/NPCs `dog`): Mrs. Morgan (Biscuit) and Mr. Davis (Pepper) at the
   apartments, and now Mr. Alvarez (Rocco, 12 Oak Ln) and Ms. Rivera (Sunny, 3 Birch Ct).
 - **Routes** (Config/DogWalks, data only): Park loop from Maple Ave, Park loop from Main Street,
   and Birch Ct and Main Street. Pickups list which routes they use, so routes can be added later.
@@ -251,7 +251,7 @@ walking speed back; a respawn mid-walk brought the dog back; cancel removes it w
   windows are left out. Patches a bench or produce stand blocks are dropped; one a step to the side
   is fine. Whole panes are taken nearest the front first, up to 90 patches. The pin is on the ground
   in front of the front window.
-- **Apartment residents:** Mrs. Lindqvist (2B) no longer offers window cleaning, because all of 2B's
+- **Apartment residents:** Miss Reed (2B) no longer offers window cleaning, because all of 2B's
   windows are upstairs. No apartment customer gets a window job (a test checks this).
 - **The look** (WorkController): see-through dirt patches drawn by tools/textures/make-window-dirt.luau
   (a grey-brown haze with rain streaks, and a milky soap film with bubbles), overlapping so a pane
@@ -282,8 +282,8 @@ about 70 to 100 s. Car wash and gardening still work after the shared changes.
   of groceries on the counter. Reaching the counter picks it up. The player carries it, hugged in
   both arms, to the customer's front door. Arriving there (checked by distance, so a bicycle or car
   later needs no change) hands it over: pay, XP, and the customer's thanks on screen.
-- **Where it goes** (Config/Groceries): apartment residents (Mr. Okafor, Mrs. Delgado, Mrs.
-  Lindqvist) get theirs at the Maplewood Apartments front door; Mr. Russo's market orders go to one
+- **Where it goes** (Config/Groceries): apartment residents (Mrs. Morgan, Mr. Davis, Miss
+  Reed) get theirs at the Maplewood Apartments front door; Mr. Russo's market orders go to one
   of eight houses on Oak Ln and Birch Ct, chosen at random.
 - **Tips from time** (the review's rule): each drop-off gets its own target time, measured once by
   pathfinding when the server starts (walking pace plus a quarter, plus 8 s for the shop door).
@@ -297,7 +297,15 @@ about 70 to 100 s. Car wash and gardening still work after the shared changes.
   counter, is carried in both arms with a slight bob, and is left on the doorstep for 40 s after
   delivery, then fades.
 
-Tested in Studio: Mr. Okafor's order went from the counter to the apartment door in 10.6 s
+Tested in Studio: Mrs. Morgan's order went from the counter to the apartment door in 10.6 s
 (target 21 s) and paid $125 + $25 (100%) and 55 XP. Mr. Russo's order to 18 Oak Ln (target 24 s)
 paid $125 with no tip when the test walker got held up for 95 s. Dog walking, gardening and window
 cleaning still start with the right tools and pay. Not tested with two players.
+
+### Customer roster update
+
+The last eight customers now follow the final roster (with portraits in `customers/`): Mrs. Morgan
+(Apts 1B, Biscuit), Mr. Davis (Apts 2A, Pepper), Miss Reed (Apts 2B), Mr. Russo (Maple Market),
+Mr. Cooper (Spoke & Pedal), Miss Harper (Threads), Mr. Collins (Community Center) and Mrs. Foster
+(Maplewood Park). They replace Mr. Okafor, Ms. Delgado, Mrs. Lindqvist, Jamie Cole, Ms. Laurent,
+Mrs. Washington and Mr. Haddad, keeping the same units, jobs, dogs and unlock levels.

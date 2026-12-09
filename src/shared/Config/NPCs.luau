@@ -330,28 +330,28 @@ local NPCs: { [string]: NPCDef } = {
 	----------------------------------------------------------------------------------------------
 	-- Apartment residents (Maplewood Apartments; the player's studio is 1A)
 	----------------------------------------------------------------------------------------------
-	Okafor = {
-		id = "Okafor",
-		displayName = "Mr. Okafor",
+	Morgan = {
+		id = "Morgan",
+		displayName = "Mrs. Morgan",
 		kind = "Apartment",
 		address = "Maplewood Apts 1B",
 		place = "Maplewood Apartments, unit 1B",
-		personality = "Retired science teacher, gentle and funny, devoted to his old golden retriever Biscuit.",
+		personality = "Retired science teacher, gentle and funny, devoted to her old golden retriever Biscuit.",
 		jobs = { "DogWalking", "GroceryDelivery" },
 		dog = { name = "Biscuit", breed = "GoldenRetriever", coat = "Cream", size = 0.95 },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
 			first = {
-				"Hello, neighbor! This is Mr. Okafor down the hall in 1B. I hear you do {work}. {need}",
-				"Hi there! I'm Mr. Okafor from the apartments. Are you available for {work}? {need}",
+				"Hello, neighbor! This is Mrs. Morgan down the hall in 1B. I hear you do {work}. {need}",
+				"Hi there! I'm Mrs. Morgan from the apartments. Are you available for {work}? {need}",
 			},
 			returning = {
-				"Mr. Okafor again! Biscuit still talks about {last}. Well, she wags about it. {need}",
+				"Mrs. Morgan again! Biscuit still talks about {last}. Well, she wags about it. {need}",
 				"Hello again, neighbor! You did such a nice job with {last}. {need}",
 			},
 			regular = {
-				"It's Mr. Okafor. Biscuit hears your name and runs to the door. {need}",
+				"It's Mrs. Morgan. Biscuit hears your name and runs to the door. {need}",
 				"Hello, my friend. You're a lifesaver. {need}",
 			},
 		},
@@ -363,28 +363,28 @@ local NPCs: { [string]: NPCDef } = {
 			GroceryDelivery = { "I need a few groceries from Maple Market and it's a long walk for me." },
 		},
 	},
-	Delgado = {
-		id = "Delgado",
-		displayName = "Ms. Delgado",
+	Davis = {
+		id = "Davis",
+		displayName = "Mr. Davis",
 		kind = "Apartment",
 		address = "Maplewood Apts 2A",
 		place = "Maplewood Apartments, unit 2A",
-		personality = "ER nurse working double shifts; tired, grateful, very direct.",
+		personality = "Young ER nurse working double shifts; tired, grateful, very direct.",
 		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning" },
 		dog = { name = "Pepper", breed = "BlackLabrador", coat = "Black" },
 		levelRequired = 4,
 		starsRequired = 1,
 		lines = {
 			first = {
-				"Hi, Ms. Delgado in 2A. I'm between shifts and I heard you do {work}. {need}",
-				"Hi! Quick call from the hospital. Do you do {work}? {need}",
+				"Hi, Mr. Davis in 2A. I'm between shifts and I heard you do {work}. {need}",
+				"Hey! Quick call from the hospital. Do you do {work}? {need}",
 			},
 			returning = {
-				"It's Ms. Delgado. {last} saved me last time. {need}",
-				"Hi again! You did {last} so fast. {need}",
+				"It's Davis. {last} saved me last time. {need}",
+				"Hey again! You did {last} so fast. {need}",
 			},
 			regular = {
-				"Delgado here, on another double. You're the best. {need}",
+				"Davis here, on another double. You're the best. {need}",
 				"It's me. I don't know what I'd do without you. {need}",
 			},
 		},
@@ -394,34 +394,36 @@ local NPCs: { [string]: NPCDef } = {
 			HouseCleaning = { "My apartment is a disaster after this week. It needs a real clean." },
 		},
 	},
-	Lindqvist = {
-		id = "Lindqvist",
-		displayName = "Mrs. Lindqvist",
+	Reed = {
+		id = "Reed",
+		displayName = "Miss Reed",
 		kind = "Apartment",
 		address = "Maplewood Apts 2B",
 		place = "Maplewood Apartments, unit 2B",
-		personality = "Elderly former librarian, very proper, keeps a spotless home, bakes for helpers.",
+		personality = "Graphic designer who works from home; warm, chatty, fills her place with plants, bakes for helpers.",
 		-- No window cleaning: 2B's windows are all on the second floor, out of reach from the ground.
 		jobs = { "HouseCleaning", "GroceryDelivery" },
 		levelRequired = 6,
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Good afternoon. This is Mrs. Lindqvist in 2B. I understand you do {work}. {need}",
-				"Hello. I was given your name for {work}. {need} I'll have cookies ready.",
+				"Hi! This is Miss Reed in 2B. A neighbor said you do {work}. {need}",
+				"Hello! I got your name for {work}. {need} I'll have cookies ready.",
 			},
 			returning = {
-				"Mrs. Lindqvist here. {last} was done very nicely. {need}",
-				"Hello again. I was pleased with {last}. {need}",
+				"Miss Reed again! {last} came out so nice. {need}",
+				"Hi again! I was really happy with {last}. {need}",
 			},
 			regular = {
-				"Good afternoon. I saved you some cardamom buns. {need}",
-				"It's Mrs. Lindqvist. You are always so thorough. {need}",
+				"Hi! I baked banana bread and saved you some. {need}",
+				"It's Miss Reed. You're always so thorough. {need}",
 			},
 		},
 		needs = {
 			HouseCleaning = { "My apartment needs vacuuming and dusting before my sister visits." },
-			GroceryDelivery = { "I need a few things from Maple Market. My list is short." },
+			GroceryDelivery = {
+				"I'm on a deadline and need a few things from Maple Market. My list is short.",
+			},
 		},
 	},
 
@@ -459,9 +461,9 @@ local NPCs: { [string]: NPCDef } = {
 			LeafBlowing = { "Leaves keep blowing up against the produce stands." },
 		},
 	},
-	Cole = {
-		id = "Cole",
-		displayName = "Jamie Cole",
+	Cooper = {
+		id = "Cooper",
+		displayName = "Mr. Cooper",
 		kind = "Business",
 		address = "Spoke & Pedal",
 		place = "Spoke & Pedal, Main St",
@@ -471,16 +473,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hey! Jamie from Spoke & Pedal. I heard you're the one to call for {work}. {need}",
-				"Yo, it's Jamie at the bike shop. You do {work}, right? {need}",
+				"Hey! Cooper from Spoke & Pedal. I heard you're the one to call for {work}. {need}",
+				"Hey, it's Mr. Cooper at the bike shop. You do {work}, right? {need}",
 			},
 			returning = {
-				"Jamie again! {last} looked sharp. {need}",
+				"Cooper again! {last} looked sharp. {need}",
 				"Hey! {last} still looks great. {need}",
 			},
 			regular = {
-				"Hey, it's Jamie. You're the best on the block. {need}",
-				"Jamie here. You know the shop by now. {need}",
+				"Hey, it's Cooper. You're the best on the block. {need}",
+				"Cooper here. You know the shop by now. {need}",
 			},
 		},
 		needs = {
@@ -489,9 +491,9 @@ local NPCs: { [string]: NPCDef } = {
 			LeafBlowing = { "Leaves are piling up around the bike racks." },
 		},
 	},
-	Laurent = {
-		id = "Laurent",
-		displayName = "Ms. Laurent",
+	Harper = {
+		id = "Harper",
+		displayName = "Miss Harper",
 		kind = "Business",
 		address = "Threads",
 		place = "Threads, Main St",
@@ -501,16 +503,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 3,
 		lines = {
 			first = {
-				"Bonjour! This is Ms. Laurent at Threads. I'm told your {work} is excellent. {need}",
-				"Hello, Ms. Laurent from Threads. I need someone careful for {work}. {need}",
+				"Hello! This is Miss Harper at Threads. I'm told your {work} is excellent. {need}",
+				"Hi, Miss Harper from Threads. I need someone careful for {work}. {need}",
 			},
 			returning = {
-				"Ms. Laurent again. Customers complimented {last}. {need}",
+				"Miss Harper again. Customers complimented {last}. {need}",
 				"Hello again! {last} was just right. {need}",
 			},
 			regular = {
-				"It's Ms. Laurent. I won't trust anyone else with the shop now. {need}",
-				"Bonjour, my dear! {need}",
+				"It's Miss Harper. I won't trust anyone else with the shop now. {need}",
+				"Hi, it's me! You always make the shop look its best. {need}",
 			},
 		},
 		needs = {
@@ -523,9 +525,9 @@ local NPCs: { [string]: NPCDef } = {
 	----------------------------------------------------------------------------------------------
 	-- Community representatives
 	----------------------------------------------------------------------------------------------
-	Washington = {
-		id = "Washington",
-		displayName = "Mrs. Washington",
+	Collins = {
+		id = "Collins",
+		displayName = "Mr. Collins",
 		kind = "Community",
 		address = "Community Center",
 		place = "Maplewood Community Center",
@@ -535,15 +537,15 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 3,
 		lines = {
 			first = {
-				"Hello! This is Mrs. Washington at the Community Center. Your name keeps coming up for {work}. {need}",
-				"Hi! Mrs. Washington, Community Center director. We could use help with {work}. {need}",
+				"Hello! This is Mr. Collins at the Community Center. Your name keeps coming up for {work}. {need}",
+				"Hi! Mr. Collins, Community Center director. We could use help with {work}. {need}",
 			},
 			returning = {
-				"Mrs. Washington again! Everyone loved {last}. {need}",
+				"Mr. Collins again! Everyone loved {last}. {need}",
 				"Hello again! The volunteers noticed {last}. {need}",
 			},
 			regular = {
-				"Hi, it's Mrs. Washington. The center is lucky to have you. {need}",
+				"Hi, it's Mr. Collins. The center is lucky to have you. {need}",
 				"Hello, friend of the center! {need}",
 			},
 		},
@@ -555,9 +557,9 @@ local NPCs: { [string]: NPCDef } = {
 			LawnMowing = { "The lawn needs mowing before the weekend fair." },
 		},
 	},
-	Haddad = {
-		id = "Haddad",
-		displayName = "Mr. Haddad",
+	Foster = {
+		id = "Foster",
+		displayName = "Mrs. Foster",
 		kind = "Community",
 		address = "Maplewood Park",
 		place = "Maplewood Park",
@@ -567,15 +569,15 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 3,
 		lines = {
 			first = {
-				"Hi! Mr. Haddad from the Friends of Maplewood Park. I hear you're great at {work}. {need}",
+				"Hi! Mrs. Foster from the Friends of Maplewood Park. I hear you're great at {work}. {need}",
 				"Hello! I look after the park with our volunteers. We need help with {work}. {need}",
 			},
 			returning = {
-				"Mr. Haddad again! Families noticed {last}. {need}",
+				"Mrs. Foster again! Families noticed {last}. {need}",
 				"Hello again! The park looked wonderful after {last}. {need}",
 			},
 			regular = {
-				"Hi, it's Mr. Haddad. You're an honorary park volunteer now. {need}",
+				"Hi, it's Mrs. Foster. You're an honorary park volunteer now. {need}",
 				"Hello, friend of the park! {need}",
 			},
 		},
