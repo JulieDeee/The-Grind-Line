@@ -120,3 +120,9 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - Silhouettes come from setbacks, chamfered corners, crowns (slanted, stepped, screened, copper pyramids, spires), round and slab towers, and water tanks on the mid-rises, not from more detail.
 - Mobile: every piece is non-colliding, shadowless and not raycastable, and each building's pieces are merged by color and material into one solid (`UnionAsync`, automatic render detail). 89 buildings come to 354 parts, where the old greybox was 1,475.
 - The signature tower ends the view straight up Maple Ave from the Main Street intersection.
+
+## Gardening job flowers (house beds)
+
+- The house beds are the gardening job's site, so they stay bare soil; the flowers are the ones the player plants (`WorkController`, meshes from `Props`).
+- Planted like a cottage border: tall salvia and phlox along the back row, by the house; low petunias, pansies, alyssum, catmint and marigolds in front. A spot is in the back row if the nearest wall along Z (house or porch, rays at two heights, up to 7 studs) has no other spot of the bed between it and the spot. That handles the colonial's bed, which sits 3.6 studs out from its porch.
+- Each flower grows to about 2 studs across (`FLOWER_SIZE` 1.9, back row 20% larger), so a finished bed is full on the 2-stud planting grid.

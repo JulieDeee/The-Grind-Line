@@ -68,6 +68,12 @@ local Props: { [string]: Prop } = {
 	Petunia = single("Petunia", 135890248997149, 88536361198935, Vector3.new(0.992, 0.602, 1)),
 	Marigold = single("Marigold", 102694295765799, 99626620241579, Vector3.new(0.929, 1.1, 0.905)),
 	Pansy = single("Pansy", 110987910445922, 112703901516150, Vector3.new(0.995, 0.812, 1)),
+	-- realistic cottage-bed clumps (the same as Maplewood Park's): tall salvia and phlox for the back of a
+	-- bed, low catmint and alyssum for the front
+	Salvia = single("Salvia", 101656223458119, 127605967343018, Vector3.new(1, 0.646, 0.992)),
+	Phlox = single("Phlox", 95114310321972, 110077220461153, Vector3.new(0.978, 0.981, 1)),
+	Catmint = single("Catmint", 105375706435107, 76936880916735, Vector3.new(0.997, 0.707, 1)),
+	Alyssum = single("Alyssum", 80248309788312, 94782559637073, Vector3.new(0.967, 0.586, 1)),
 	Seedling = single("Seedling", 125755020455289, 134162723240655, Vector3.new(0.643, 1, 0.646)),
 	MapleLeaf = single("MapleLeaf", 135338627393578, 97587744667331, Vector3.new(0.0698, 0.08, 0.0104), FLAT),
 	OakLeaf = single("OakLeaf", 134293911062689, 85266245797042, Vector3.new(0.0424, 0.06, 0.00715), FLAT),

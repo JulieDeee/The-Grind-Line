@@ -47,7 +47,8 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 
 ## Park and skyline (2026-12-09)
 
-- **House flower beds** still use the older, chunkier flower models. Swap in the realistic park clumps (ParkAlyssum, ParkCatmint, ParkPhlox, ParkSalvia, ParkGrass) where they fit each bed's colors.
+- **House beds** are bare soil between gardening jobs, and planted flowers stay only 20 seconds after a finished job (`KEEP_GARDEN`). Decide whether planted flowers should stay until the next gardening call.
+- **Shop and apartment beds** (Main Street gap beds, window boxes, the apartment's beds) still use the older, chunkier flower models. Swap in the realistic clumps.
 - **ParkHydrangea** came out chunky; regenerate it or keep it rare.
 - **Park playground** was on the original wish list; leave room for it on the east lawn if it is still wanted.
 - **Skyline at night:** no lit windows yet (only the signature tower's crown glows). Add a few warm window bands that turn on after dark.

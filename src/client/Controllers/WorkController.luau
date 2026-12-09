@@ -58,7 +58,7 @@ local PETALS = {
 }
 local WILTED = Color3.fromRGB(130, 116, 78) -- a thirsty flower fades toward this
 local WILT_TILT = 1.0 -- how far a thirsty flower droops (radians)
-local FLOWER_SIZE = 1.35 -- planted flowers grow to this scale
+local FLOWER_SIZE = 1.9 -- planted flowers grow to this scale: about 2 studs across, so a finished bed is full
 
 -- Kinds of spot that are on the site from the start (the mess). The others appear when their
 -- step starts: the holes to plant in.
@@ -306,6 +306,46 @@ local function makeHole(w: Work, spot: Vector3): Model
 	return hole
 end
 
+-- Planted like a cottage border (the house beds' reference): tall spikes along the back of the bed,
+-- by the house, and low mounded and spilling flowers along the front.
+local TALL_FLOWERS = { "Salvia", "Phlox", "Salvia", "Petunia", "Phlox" }
+local LOW_FLOWERS = { "Petunia", "Alyssum", "Pansy", "Catmint", "Marigold", "Alyssum", "Pansy" }
+
+-- True if a spot is in the back row of its bed: the house (or the porch) is the nearest thing
+-- behind it along Z, and no other spot of the bed sits between it and that wall.
+local function backRow(w: Work, index: number, spot: Vector3): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = { w.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local wall: Vector3?, nearest = nil, math.huge
+	for _, dir in { Vector3.zAxis, -Vector3.zAxis } do
+		for _, up in { 1.2, 2.5 } do -- low enough for a porch's brick base, high enough for a wall
+			local hit = Workspace:Raycast(spot + Vector3.new(0, up, 0), dir * 7, params)
+			if hit and hit.Distance < nearest then
+				wall, nearest = dir, hit.Distance
+			end
+		end
+	end
+	if not wall then
+		return false
+	end
+	local behind = spot + wall * 2
+	local range = w.ranges[w.stepOf[index]]
+	for j = range.first, range.last do
+		local q = w.spots[j]
+		if q and j ~= index and Vector2.new(q.X - behind.X, q.Z - behind.Z).Magnitude < 0.8 then
+			return false
+		end
+	end
+	return true
+end
+
 -- A flower in a patch of dug soil. Its "Plant" part bends and fades when thirsty (setBloom).
 local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	local flower = Instance.new("Model")
@@ -315,9 +355,11 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	soil.Name = "Soil"
 	local plant = Instance.new("Model")
 	plant.Name = "Plant"
-	-- A realistic flowering plant: petunias, marigolds and pansies, in turn along the bed.
-	local kinds = { "Petunia", "Marigold", "Pansy" }
-	if meshAt(plant, kinds[index % #kinds + 1], random:NextNumber(0.85, 1), base) then
+	-- A realistic flowering plant: tall ones at the back, low ones in front, in turn along the bed.
+	local tall = backRow(w, index, spot)
+	local kinds = if tall then TALL_FLOWERS else LOW_FLOWERS
+	local width = random:NextNumber(0.85, 1) * (if tall then 1.2 else 1) -- the back row stands a little taller
+	if meshAt(plant, kinds[index % #kinds + 1], width, base) then
 		plant:SetAttribute("Mesh", true)
 		plant.WorldPivot = base
 		plant.Parent = flower
