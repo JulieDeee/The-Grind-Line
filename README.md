@@ -99,9 +99,9 @@ To look at a tree mesh without Studio, `lune run tools/preview-mesh Maple` write
 
 ### Sounds
 
-The ringtone is a placeholder made from code: `lune run tools/make-ringtone` writes `build/upload/Ringtone.wav`, which is uploaded to Roblox as audio. Its ID is in `src/shared/Config/Sounds.luau`. Redo this only if you change the tune.
+The ringtone is a placeholder made from code: `lune run tools/make-ringtone` writes `build/upload/Ringtone.wav`, which is uploaded to Roblox as audio. Its ID is in `src/shared/Config/Sounds.luau`. Redo this only if you change the tune. The job sounds (mower, blower, vacuum, pressure washer, water spray, squeegee and brush) are Creator Store recordings; see the Sounds section of [docs/gameplay/JOB_EXPANSION_REVIEW.md](docs/gameplay/JOB_EXPANSION_REVIEW.md).
 
-Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarWash`) and an `Address` attribute. Don't hand-edit the map in Studio; changes there are overwritten the next time the map is generated.
+Job sites are parts with a `JobType` attribute (`LawnMowing`, `Gardening`, `CarWash`) and an `Address` attribute. The newer jobs find their sites in the kit buildings instead (`Workspace.Maplewood`, `Workspace.MainStreet` and the apartment): windows, fences, rooms, driveways and paving. `JobService` lists them all when the server starts. Don't hand-edit the map in Studio; changes there are overwritten the next time the map is generated.
 
 ## Layout
 

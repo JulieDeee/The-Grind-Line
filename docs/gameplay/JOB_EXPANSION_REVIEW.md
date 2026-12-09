@@ -440,3 +440,27 @@ cleaning, leaf blowing, grocery delivery, dog walking, house cleaning and fence 
 start with their spots. Not tested with two players. Limitations: no hose between the machine
 and the gun, the washer sound is a short (2.6 s) loop, and at the shops the work is quicker
 than the 45 s minimum (the job waits out the minimum).
+
+### Sounds
+
+All from the Creator Store, made by Roblox's partner Pro Sound Effects or another public upload,
+so the experience is allowed to play them (Config/Sounds):
+
+| Sound | Where | Recording |
+|---|---|---|
+| Mower | the mower engine, looped | "LawnMowerEngineRunningLoop" |
+| Blower | the leaf blower motor, looped | "Leaf Blower 4" (58 s) |
+| Vacuum | the vacuum's running part, looped | "Vacuum Cleaner 1" (16 s) |
+| PressureWasher | the washer's engine, looped | "Pressure Washer Sound" (2.6 s) |
+| Spray (new) | water hitting the ground, looped, at the car wash hose's nozzle and where the pressure washer's jet lands | "Rain Very Hard Splattery Rain Fall 1", a sprinkler (41 s) |
+| Squeegee (new) | a short squeak each time the squeegee clears a pane spot, at most one every 0.3 s, from a random part of the recording | "Rubber Scrapes Squeaks Rubs 2" (10 s) |
+| Brush (new) | a soft rasp as each picket or post is painted, at most one every 0.3 s | "Sand Paper Rubbing Course Sheet On Wood 1" (1.2 s) |
+
+Looped sounds are on the tool, so everyone nearby hears them. The squeegee and brush sounds play at
+the spot on every player's screen, at slightly different pitches, and never while work that was
+already done is being put back for someone who joins.
+
+Tested in Studio: the washer's engine and the spray both play during pressure washing; the hose
+nozzle has its spray loop playing; painting along 12 Oak Ln's fence played 21 brush strokes in
+8 s. The squeegee sound wasn't heard in a test (the test couldn't reach the wiping step) but runs
+the same code as the brush. No sound was listened to by a person: the volumes are a first guess.

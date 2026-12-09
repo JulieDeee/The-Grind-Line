@@ -148,6 +148,23 @@ local function waterFrom(spout: BasePart)
 	water.Parent = spout
 end
 
+-- Water spraying, looped (the car wash hose, the pressure washer's jet); everyone nearby hears it.
+local function spraySound(parent: BasePart, volume: number)
+	if Sounds.Spray == "" then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "Spray"
+	sound.SoundId = Sounds.Spray
+	sound.Looped = true
+	sound.Volume = volume
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = 6
+	sound.RollOffMaxDistance = 50
+	sound.Parent = parent
+	sound:Play()
+end
+
 -- A realistic mesh prop (Config/Props) made into a part of `model`, unanchored and weightless,
 -- ready to weld. nil if its mesh won't load.
 local function heldMesh(model: Model, propName: string, scale: number, cf: CFrame): BasePart?
@@ -533,6 +550,7 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 	mist.Color = ColorSequence.new(Color3.fromRGB(225, 238, 250))
 	mist.EmissionDirection = Enum.NormalId.Top
 	mist.Parent = ground
+	spraySound(ground, 0.25)
 	if Sounds.PressureWasher ~= "" then
 		local sound = Instance.new("Sound")
 		sound.Name = "Engine"
@@ -854,6 +872,7 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		spray.LightEmission = 0.5
 		spray.EmissionDirection = Enum.NormalId.Front
 		spray.Parent = nozzle
+		spraySound(nozzle, 0.22)
 	end
 	-- The hand works at a point in front of the body that each screen moves (ToolMotion); the tool
 	-- is turned in the hand to suit that pose.

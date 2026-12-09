@@ -22,6 +22,15 @@ local Sounds = {
 	Vacuum = "rbxassetid://9120360676",
 	-- Pressure washer spraying, looped while washing (Creator Store "Pressure Washer Sound", 2.6 s).
 	PressureWasher = "rbxassetid://119728299806064",
+	-- Water spraying and splattering, looped at the car wash hose and under the pressure washer
+	-- (Creator Store, Pro Sound Effects "Rain Very Hard Splattery Rain Fall 1", a sprinkler, 41 s).
+	Spray = "rbxassetid://9112858837",
+	-- Short stretches of rubber squeaking, as the squeegee wipes the glass (Pro Sound Effects "Rubber
+	-- Scrapes Squeaks Rubs 2", 10 s).
+	Squeegee = "rbxassetid://9118738608",
+	-- A soft rasp as each picket is painted (Pro Sound Effects "Sand Paper Rubbing Course Sheet On
+	-- Wood 1", 1.2 s, played quietly).
+	Brush = "rbxassetid://9118768776",
 }
 
 return Sounds

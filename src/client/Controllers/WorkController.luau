@@ -34,6 +34,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 
@@ -114,6 +115,7 @@ type Work = {
 	bagged: boolean?, -- the leaf job is done: no more piles (the server leaves bags)
 	-- Fence painting: the picket or post each spot paints (spot i, boards[i]).
 	boards: { [number]: Instance }?,
+	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -928,6 +930,37 @@ local function intoBag(w: Work, visual: Instance)
 	end)
 end
 
+-- A short sound where a spot is cleared (a squeegee squeak, a brush stroke): at most one every
+-- STROKE_GAP seconds for each job, and none while putting in work that was already done. With a
+-- `length`, a stretch that long from somewhere in a longer recording.
+local STROKE_GAP = 0.3
+local function stroke(w: Work, index: number, id: string, volume: number, length: number?)
+	local now = os.clock()
+	local spot = w.spots[index]
+	if id == "" or w.loading or not spot or now - (w.lastStroke or 0) < STROKE_GAP then
+		return
+	end
+	w.lastStroke = now
+	local holder = Instance.new("Attachment")
+	holder.Parent = Workspace.Terrain
+	holder.WorldPosition = spot
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = volume
+	sound.PlaybackSpeed = random:NextNumber(0.92, 1.08)
+	sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	sound.RollOffMinDistance = 5
+	sound.RollOffMaxDistance = 40
+	sound.Parent = holder
+	if length then
+		sound.TimePosition = random:NextNumber(0, math.max(0, sound.TimeLength - length))
+	end
+	sound:Play()
+	task.delay(length or 2, function()
+		holder:Destroy()
+	end)
+end
+
 -- Fence painting: the fence itself is the mess. Each spot's picket (or post) turns from weathered
 -- grey to white as the brush goes over it, on every screen; a finished fence stays white (kept
 -- work) until the next fence job there. Which work last coloured a board, so tidying up old work
@@ -1142,6 +1175,7 @@ local function showCleared(w: Work, index: number)
 		end
 	elseif kind == "Paint" then
 		paintBoard(w, index, true, if w.loading then 0 else 0.4)
+		stroke(w, index, Sounds.Brush, 0.18)
 	elseif kind == "Dust" or kind == "Wipe" then
 		-- Vacuumed up / wiped off: the dust fades, and a clean tabletop glints now and then.
 		w.visuals[index] = nil
@@ -1159,6 +1193,7 @@ local function showCleared(w: Work, index: number)
 			w.visuals[at] = nil
 			fadePatch(soap, 0.25)
 		end
+		stroke(w, index, Sounds.Squeegee, 0.3, 0.45)
 		if index % 3 == 0 then
 			burst(w, index, "Sparkle")
 		end

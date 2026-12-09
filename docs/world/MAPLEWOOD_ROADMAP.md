@@ -38,16 +38,19 @@ Found in the gameplay audit ([docs/gameplay/AUDIT.md](../gameplay/AUDIT.md), 202
 
 The owner is writing the full gameplay progression and economy plan: new job types and mechanics, pay and XP, level unlocks, equipment and transport prices, ratings, tips and referrals, the phone apps, clothing and apartment customization, reward frequency, career progression and monetization. No new economic values or progression changes go in until that plan is approved. The prices and bonuses in the milestones below are the old draft values.
 
+The job and economy part of that plan was approved on 2026-12-09 and built as Milestone 3, the job expansion (below). The shop prices and upgrade bonuses in Milestones 4 and on are still the old draft values.
+
 ## Milestones
 
 | # | Milestone | Done when | Checkpoint |
 |---|---|---|---|
 | 1 | **Maplewood houses.** The 8 lots on Oak Ln and Birch Ct rebuilt with the kit, as a repeating pattern of **3 house designs** (the two-story colonial, a one-story ranch with a garage, and a Cape Cod with dormers). A design that repeats gets a different color each time, so no two houses match. Planting: a random 2 to 5 trees per property, front and back yard together, plus one small bed or a few shrubs. Not the benchmark's full garden. They keep the job sites, driveways, mailboxes and house numbers. | Every job still works on every lot, and the street matches the benchmark from a three-quarter view. | `checkpoint-maplewood-houses` |
 | 2 | **Streets and public spaces.** Curbs, crosswalks, streetlights and street trees. Real storefronts for the Grocery and Bike Shop. The park (paths, fountain, playground; the fountain is the park's water feature, so no pond). The apartment exterior. The Community Center. A backdrop skyline. | You can walk the whole neighborhood with no greybox in view. | `checkpoint-maplewood-world` |
-| 3 | **Shopping and upgrades (Day 11).** The Shopping app sells the bicycle, garden gloves, the better mower and the detail kit. Each upgrade speeds its job by about 20%, and the Garage app shows what you own. | A first purchase lands around 10–15 minutes in, and you can feel the upgrade during the job. | `checkpoint-upgrades` |
-| 4 | **Bicycle.** Buy it at the Bike Shop, then ride it (idle and pedaling), park it, and use it to get to jobs faster. | The trip to a far lot is clearly quicker by bike. | `checkpoint-bicycle` |
-| 5 | **Lifestyle gains.** The apartment's empty furniture spots can be bought and filled. A level-up or reward every ~10 minutes, with Messages (L5) and Skills (L10) given something to do. | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
-| 6 | **Polish and test (Days 13–14).** Exploit tests (remote spam, teleporting, wrong job IDs), save and migration tests, a mobile check, a balance pass and a "first 15 minutes" playtest. | The test checklist passes, and the first 15 minutes feel good. | `maplewood-v1` |
+| 3 | **Job expansion.** Ten jobs instead of three (dog walking, window cleaning, grocery delivery, leaf blowing, house cleaning, fence painting and pressure washing join garden cleanup, mowing and the car wash), level gates, job-first calls, quality and tips, quitting, reservations, the reward card and job sounds. See [docs/gameplay/JOB_EXPANSION_REVIEW.md](../gameplay/JOB_EXPANSION_REVIEW.md). | Every job can be called, worked, paid and tipped, and the first three still work. | `checkpoint-maplewood-job-expansion` |
+| 4 | **Shopping and upgrades (Day 11).** The Shopping app sells the bicycle, garden gloves, the better mower and the detail kit. Each upgrade speeds its job by about 20%, and the Garage app shows what you own. | A first purchase lands around 10–15 minutes in, and you can feel the upgrade during the job. | `checkpoint-upgrades` |
+| 5 | **Bicycle.** Buy it at the Bike Shop, then ride it (idle and pedaling), park it, and use it to get to jobs faster. | The trip to a far lot is clearly quicker by bike. | `checkpoint-bicycle` |
+| 6 | **Lifestyle gains.** The apartment's empty furniture spots can be bought and filled. A level-up or reward every ~10 minutes, with Messages (L5) and Skills (L10) given something to do. | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
+| 7 | **Polish and test (Days 13–14).** Exploit tests (remote spam, teleporting, wrong job IDs), save and migration tests, a mobile check, a balance pass and a "first 15 minutes" playtest. | The test checklist passes, and the first 15 minutes feel good. | `maplewood-v1` |
 
 After `maplewood-v1`: start district 2 using the kit, then work through the upgrade backlog for Maplewood.
 
