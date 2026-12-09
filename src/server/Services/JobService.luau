@@ -39,6 +39,8 @@
 --   * House cleaning: the site is an upstairs apartment's living room (src/kit/Apartment.luau), up the
 --     outside stair. The spots are trash on the floor, dust on the furniture tops and dust on the
 --     floor (not under the furniture). Arriving means being upstairs, not underneath.
+--   * Fence painting: the site is the picket fence along the front of the lot (src/kit/Fences.luau).
+--     Each picket and post is a spot; the screens paint it white (WorkController).
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -94,6 +96,7 @@ type Site = {
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- a site upstairs: the floor height (arriving means being up there)
+	fence: Instance?, -- fence painting: the lot's picket fence
 }
 
 export type Phase = "Travel" | "Working"
@@ -121,6 +124,8 @@ type Job = {
 	-- Dog walks: the route walked and each stop's name (by spot index).
 	routeId: string?,
 	stopNames: { string }?,
+	-- Fence painting: the picket or post each spot paints (spot i, pieces[i]).
+	boards: { Instance }?,
 	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
 	-- possible trip (seconds from the pickup).
 	dropOff: string?,
@@ -490,6 +495,35 @@ local function addCleaningSites()
 	end
 end
 
+-- Fence painting: a lot's picket fence (src/kit/Fences.luau), along the front by the sidewalk.
+-- The site is the strip in front of it (its runs' "Line" parts); each picket and post is a spot.
+local function addFenceSites()
+	local maplewood = Workspace:FindFirstChild("Maplewood")
+	for _, fence in if maplewood then maplewood:GetDescendants() else {} do
+		local address = fence:GetAttribute("Address")
+		if not (fence:IsA("Model") and fence.Name == "PicketFence" and type(address) == "string") then
+			continue
+		end
+		local parts: { BasePart } = {}
+		for _, line in fence:GetDescendants() do
+			if line:IsA("BasePart") and line.Name == "Line" then
+				table.insert(parts, line)
+			end
+		end
+		local id = `{address}:FencePainting`
+		sites[id] = {
+			id = id,
+			jobType = "FencePainting",
+			address = address,
+			property = address,
+			parts = parts,
+			target = Vector3.zero,
+			fence = fence,
+		}
+		siteByAddress[`{address}|FencePainting`] = id
+	end
+end
+
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
 -- go after a while.
 local BAGS_STAY = 90
@@ -650,6 +684,7 @@ local function scanSites()
 	addGrocerySites(markers)
 	addLeafSites(markers)
 	addCleaningSites()
+	addFenceSites()
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -922,6 +957,33 @@ local function layoutFurnitureSpots(site: Site, step: Jobs.Step): { Vector3 }
 	return spots
 end
 
+-- Fence painting: one spot on the street face of each picket and post, along the fence (west to
+-- east), and the picket (or post) each spot paints, for the screens.
+local function layoutFenceSpots(site: Site): ({ Vector3 }, { Vector3 }, { Instance })
+	local found = {}
+	for _, piece in if site.fence then site.fence:GetDescendants() else {} do
+		local board = piece:FindFirstChild("Board") or piece:FindFirstChild("Shaft")
+		if piece:IsA("Model") and board and board:IsA("BasePart") then
+			local out = board.CFrame.LookVector -- the street side
+			table.insert(found, {
+				at = board.Position + out * (board.Size.Z / 2),
+				normal = out,
+				piece = piece,
+			})
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.at.X < b.at.X
+	end)
+	local spots, normals, pieces = {}, {}, {}
+	for _, f in found do
+		table.insert(spots, f.at)
+		table.insert(normals, f.normal)
+		table.insert(pieces, f.piece)
+	end
+	return spots, normals, pieces
+end
+
 local function removeExtras(job: Job)
 	for _, extra in job.extras do
 		extra:Destroy()
@@ -981,6 +1043,10 @@ local function startWork(job: Job, site: Site)
 			positions, faces = layoutCarSpots(site, step)
 		elseif step.surface == "Window" then
 			positions, faces = layoutWindowSpots(site, step)
+		elseif step.surface == "Fence" then
+			local pieces
+			positions, faces, pieces = layoutFenceSpots(site)
+			job.boards = pieces -- (the fence is the only step: spot i paints pieces[i])
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -1150,6 +1216,7 @@ local function workInfo(job: Job)
 		steps = job.steps,
 		cleared = cleared,
 		piles = sites[job.siteId] and sites[job.siteId].piles,
+		boards = job.boards,
 	}
 end
 

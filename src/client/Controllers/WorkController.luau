@@ -33,6 +33,7 @@ local Workspace = game:GetService("Workspace")
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
+local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 
@@ -82,6 +83,7 @@ local SHOWN_FROM_START = {
 	Trash = true,
 	Wipe = true,
 	Dust = true,
+	Paint = true,
 }
 
 type Work = {
@@ -109,6 +111,8 @@ type Work = {
 	pileSize: { [number]: number },
 	loading: boolean?, -- putting in what was already cleared (a player joining): no animation
 	bagged: boolean?, -- the leaf job is done: no more piles (the server leaves bags)
+	-- Fence painting: the picket or post each spot paints (spot i, boards[i]).
+	boards: { [number]: Instance }?,
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -923,6 +927,42 @@ local function intoBag(w: Work, visual: Instance)
 	end)
 end
 
+-- Fence painting: the fence itself is the mess. Each spot's picket (or post) turns from weathered
+-- grey to white as the brush goes over it, on every screen; a finished fence stays white (kept
+-- work) until the next fence job there. Which work last coloured a board, so tidying up old work
+-- never undoes newer paint.
+local boardPainter: { [Instance]: Work } = setmetatable({}, { __mode = "k" }) :: any
+
+local function paintBoard(w: Work, index: number, painted: boolean, seconds: number)
+	local board = w.boards and w.boards[index]
+	if not board then
+		return
+	end
+	boardPainter[board] = w
+	local color = if painted then FenceColors.PAINTED else FenceColors.WEATHERED
+	for _, p in board:GetDescendants() do
+		if p:IsA("BasePart") then
+			if seconds > 0 then
+				TweenService:Create(p, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { Color = color })
+					:Play()
+			else
+				p.Color = color
+			end
+		end
+	end
+end
+
+-- Old fence work going away (cancelled, or replaced): its boards go back to weathered, unless
+-- newer work has coloured them since.
+local function unpaint(w: Work)
+	for index, board in w.boards or {} do
+		if boardPainter[board] == w then
+			paintBoard(w, index, false, 1)
+			boardPainter[board] = nil
+		end
+	end
+end
+
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
@@ -946,6 +986,9 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeDust(w, index, Images.FloorDust, 1.9)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
+	elseif kind == "Paint" then
+		paintBoard(w, index, false, 0)
+		return nil
 	end
 	return nil
 end
@@ -1085,6 +1128,8 @@ local function showCleared(w: Work, index: number)
 		if visual then
 			intoBag(w, visual)
 		end
+	elseif kind == "Paint" then
+		paintBoard(w, index, true, if w.loading then 0 else 0.4)
 	elseif kind == "Dust" or kind == "Wipe" then
 		-- Vacuumed up / wiped off: the dust fades, and a clean tabletop glints now and then.
 		w.visuals[index] = nil
@@ -1203,6 +1248,7 @@ local function cleanup(w: Work, delay: number)
 		works[w.owner] = nil
 	end
 	task.delay(delay, function()
+		unpaint(w)
 		for _, visual in w.visuals do
 			fadeAway(visual, 0, 1)
 		end
@@ -1285,6 +1331,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 			w.stepOf[i] = s
 		end
 	end
+	if type(info.boards) == "table" then
+		local boards = {}
+		for i, board in info.boards do
+			if type(i) == "number" and typeof(board) == "Instance" then
+				boards[i] = board
+			end
+		end
+		w.boards = boards
+	end
 	if type(info.piles) == "table" then
 		w.piles = {}
 		for _, pile in info.piles do
@@ -1303,6 +1358,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 					or step.surface == "Window"
 					or step.surface == "Room"
 					or step.surface == "Furniture"
+					or step.surface == "Fence"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]

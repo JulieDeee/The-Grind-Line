@@ -77,6 +77,9 @@ local TOOLS: { [string]: Motion } = {
 	TrashBag = { wave = "Bob", size = 0.06, rate = 1.6 },
 	DustCloth = { hand = { 0.5, -1.25, -1.75 }, wave = "Wipe", size = 0.5, rate = 1.1, turn = 55 },
 	Vacuum = { wave = "Push", size = 0.55, rate = 0.9 },
+	-- Fence painting: the brush stroked up and down a picket, held out with the fingers forward so
+	-- the bristles meet the wood.
+	Brush = { hand = { 0.5, -1.15, -1.3 }, wave = "Stroke", size = 0.45, rate = 1.4, turn = 80 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },

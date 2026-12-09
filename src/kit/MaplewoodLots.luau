@@ -36,6 +36,10 @@ MaplewoodLots.Beds = {
 	CapeCod = { { x0 = 8, x1 = 18, z0 = 42.55 }, { x0 = 27, x1 = 40, z0 = 42.55 } },
 } :: { [string]: { Bed } }
 
+-- Lots with a picket fence along the front (the fence painting job): the owners who want their
+-- fence painted (Config/NPCs). Built by src/kit/Fences.luau.
+MaplewoodLots.Fences = { "OakLn12", "OakLn18", "BirchCt5", "BirchCt7" }
+
 -- How far back each design's front lawn reaches (the colonial's stops short of its porch bed).
 MaplewoodLots.LawnEnd = { Colonial = 35.8, Ranch = 34, CapeCod = 34 } :: { [string]: number }
 

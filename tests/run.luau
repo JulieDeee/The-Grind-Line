@@ -12,6 +12,7 @@ local Windows = require("../src/shared/Config/Windows")
 local Groceries = require("../src/shared/Config/Groceries")
 local Leaves = require("../src/shared/Config/Leaves")
 local NPCs = require("../src/shared/Config/NPCs")
+local MaplewoodLots = require("../src/kit/MaplewoodLots")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
 local Grid = require("../src/shared/Util/Grid")
@@ -365,6 +366,30 @@ test("house cleaning", function()
 			)
 		end
 	end
+end)
+
+test("fence painting", function()
+	local job = Jobs.FencePainting
+	eq(
+		`{job.unlockLevel}/{job.pay}/{job.xp}/{job.estimatedSeconds}`,
+		"7/200/85/60",
+		"level 7, $200, 85 XP, 60 s"
+	)
+	eq(#job.steps, 1, "one step")
+	local step = job.steps[1]
+	eq(`{step.kind}/{step.tool}/{step.surface}`, "Paint/Brush/Fence", "paint the fence with a brush")
+	eq(type(step.pace), "number", "painted picket by picket")
+	-- Every customer who wants it has a picket fence (src/kit/Fences.luau builds these lots').
+	local fenced = {}
+	for _, id in MaplewoodLots.Fences do
+		fenced[(string.gsub(id, "^(%a-)(%u%l+)(%d+)$", "%3 %1 %2"))] = true -- OakLn12 -> 12 Oak Ln
+	end
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "FencePainting") then
+			eq(fenced[npc.address] ~= nil, true, `{id}: {npc.address} has a fence`)
+		end
+	end
+	eq(#MaplewoodLots.Fences, 4, "four fenced lots")
 end)
 
 test("dog walks", function()
@@ -766,6 +791,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Bags = true,
 		Blower = true,
 		TrashBag = true,
+		Brush = true,
 		DustCloth = true,
 		Vacuum = true,
 	}

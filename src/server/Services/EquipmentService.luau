@@ -658,6 +658,19 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 			Enum.Material.Metal
 		)
 		waterFrom(spout)
+	elseif tool == "Brush" then
+		-- A paintbrush (Config/Props, generated bristles up): turned over so the handle is in the fist
+		-- and the bristles stick out past the fingers, toward what is being painted.
+		local brush = heldMesh(
+			model,
+			"PaintBrush",
+			1.4,
+			at * CFrame.new(0, -0.25, -0.05) * CFrame.Angles(math.pi, 0, 0)
+		)
+		if not brush then
+			return
+		end
+		base = brush
 	elseif tool == "Leash" then
 		-- The leash's hand loop, hanging from the fist; the leash leaves from its bottom.
 		base = part(model, "Handle", Vector3.new(0.12, 0.6, 0.28), at * CFrame.new(0, -0.15, 0), LEASH)
@@ -775,6 +788,30 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	end
 end
 
+-- A paint can hanging from the left hand by its wire handle (fence painting, with the brush).
+local function paintCan(model: Model, character: Model)
+	local hand = (character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")) :: BasePart?
+	if not hand then
+		return
+	end
+	local scale = 0.85
+	local can = heldMesh(
+		model,
+		"PaintCan",
+		scale,
+		hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 1.014 * scale / 2 + 0.2, 0)
+	)
+	if not can then
+		return
+	end
+	can.Name = "Can"
+	local weld = Instance.new("Weld")
+	weld.Part0 = hand
+	weld.Part1 = can
+	weld.C0 = hand.CFrame:ToObjectSpace(can.CFrame)
+	weld.Parent = can
+end
+
 local function remove(player: Player)
 	local character = player.Character
 	if not character then
@@ -839,6 +876,9 @@ local function build(player: Player)
 		trashBag(model, root, humanoid)
 	else
 		inHand(model, character, holding.tool)
+		if holding.tool == "Brush" then
+			paintCan(model, character) -- (after the brush is welded: the can goes in the other hand)
+		end
 	end
 	model.Parent = character
 	applyDog(player)
@@ -876,7 +916,9 @@ function EquipmentService.Start()
 	end
 	-- Load the tool meshes now, so handing one over later doesn't wait on the download.
 	task.spawn(function()
-		for _, name in { "Nozzle", "Sponge", "Cloth", "Blower", "Vacuum", "TrashBag" } do
+		for _, name in
+			{ "Nozzle", "Sponge", "Cloth", "Blower", "Vacuum", "TrashBag", "PaintBrush", "PaintCan" }
+		do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)
 			if warm then
 				warm:Destroy()

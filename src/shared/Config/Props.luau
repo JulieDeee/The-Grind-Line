@@ -475,6 +475,32 @@ local Props: { [string]: Prop } = {
 		},
 		forClients = true,
 	},
+	-- Fence painting (EquipmentService): a paintbrush (bristles up as generated) and an open can of
+	-- white paint with a wire handle.
+	PaintBrush = {
+		size = Vector3.new(0.34, 0.932, 0.12),
+		pieces = {
+			{
+				name = "PaintBrush",
+				mesh = "rbxassetid://106937203807982",
+				texture = "rbxassetid://85948651236612",
+				size = Vector3.new(0.34, 0.932, 0.12),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	PaintCan = {
+		size = Vector3.new(0.8, 1.014, 0.738),
+		pieces = {
+			{
+				name = "PaintCan",
+				mesh = "rbxassetid://76406941198950",
+				texture = "rbxassetid://112213050799891",
+				size = Vector3.new(0.8, 1.014, 0.738),
+				offset = CFrame.new(),
+			},
+		},
+	},
 }
 
 -- Parked cars: real-looking free cars from the Roblox Creator Store, loaded when the server starts

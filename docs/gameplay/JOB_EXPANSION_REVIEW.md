@@ -386,3 +386,29 @@ run at 98% paid $175 + $18. Gardening, mowing, car wash, window cleaning, leaf b
 delivery and dog walking still start with the right tools. Not tested with two players.
 Limitations: the bedrooms are empty, a piece of trash can land behind the sofa (reachable, but
 easy to miss), and the vacuum sound loops a stretch of a recording chosen without listening.
+
+### Stage C, job 6: fence painting (done)
+
+- **Where**: a white picket fence now runs along the sidewalk in front of 12 Oak Ln (Mr. Alvarez),
+  18 Oak Ln (Mr. Brooks), 5 Birch Ct (Mr. Nguyen) and 7 Birch Ct (Mrs. Grant), the customers who
+  want it painted (src/kit/Fences.luau, lots listed in MaplewoodLots.Fences). Two runs per lot,
+  leaving the front walk and the driveway open: pickets with pointed tops facing the street, and
+  posts with caps and two rails behind them. It is built weathered (grey, Config/Fences).
+- **Job** (Config/Jobs `FencePainting`): level 7, $200, 85 XP, 60 s on the call card, 40 s
+  minimum. One step: paint the fence. Each picket and each post (with the rails to the next
+  post) is a spot, 62 in all. 85% to finish; 95% and 100% earn the usual tips.
+- **The tool** (EquipmentService): a paintbrush (Studio-generated mesh) held out at the pickets
+  and stroked up and down, and an open can of white paint hanging from the other hand by its
+  handle.
+- **The look** (WorkController): the brush paints the pickets in reach a couple a second; each
+  one turns from grey to white as it is painted, on every screen. A finished fence stays white
+  (until the next fence job there); a cancelled job's fence goes back to grey.
+
+Tested in Studio: walking the length of 7 Birch Ct's fence painted all 62 pieces in about 28 s;
+the job finished at the 40 s minimum and paid $200 + $40 (100%), 85 XP and +1 ★. A faster walk
+at 12 Oak Ln left 5 pieces and paid $200 at 91% (the pace was raised after that run). The
+finished fence stayed white; a cancelled one went back to grey. Gardening, mowing, car wash,
+window cleaning, leaf blowing, grocery delivery, dog walking and house cleaning still start with
+their spots. Not tested with two players. Limitations: one coat of flat white (the wood grain
+shows through), the brush has no paint-stroke sound yet, and painting is sideways along the
+fence only (the inside faces are not painted).

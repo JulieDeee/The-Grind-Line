@@ -22,6 +22,8 @@
 --     (Config/Leaves).
 --   * House cleaning (Milestone 3): an upstairs apartment (up the outside stair at the back) is a
 --     mess. Pick up the trash, dust the furniture, then vacuum the floor.
+--   * Fence painting (Milestone 3): the picket fence along the front of the lot is grey and
+--     weathered. Paint it white, picket by picket, with a brush.
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -38,6 +40,7 @@
 --   Trash = a piece of trash on an apartment floor, picked up into the bag
 --   Wipe = dust on a tabletop, wiped off with a cloth
 --   Dust = dust and crumbs on the floor, vacuumed up
+--   Paint = a weathered fence picket (or post), painted white with a brush
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -55,6 +58,7 @@ export type Kind =
 	| "Trash"
 	| "Wipe"
 	| "Dust"
+	| "Paint"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -73,6 +77,7 @@ export type Tool =
 	| "TrashBag"
 	| "DustCloth"
 	| "Vacuum"
+	| "Brush"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -91,7 +96,8 @@ export type Step = {
 	-- "Yard": fallen leaves over the lawn or a place's area (Config/Leaves), on the ground there.
 	-- "Room": the floor of an apartment's living room (not under the furniture). "Furniture": the tops
 	-- of its dusty furniture.
-	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture")?,
+	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
+	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence")?,
 	route: ("Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
@@ -469,6 +475,33 @@ local Jobs: { [string]: JobDef } = {
 				reach = 1.5,
 				ahead = 2.6, -- the floor brush, pushed out in front (past the canister)
 				maxPerSecond = 12,
+			},
+		},
+	},
+	FencePainting = {
+		id = "FencePainting",
+		displayName = "Fence Painting",
+		work = "fence painting",
+		done = "the fence",
+		order = 9,
+		unlockLevel = 7,
+		pay = 200,
+		xp = 85,
+		estimatedSeconds = 60,
+		minSeconds = 40,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Paint the fence",
+				kind = "Paint",
+				tool = "Brush",
+				surface = "Fence",
+				cellSize = 0.75,
+				coverage = 1,
+				reach = 1.4,
+				ahead = 1.1, -- the brush, at arm's length on the pickets
+				maxPerSecond = 6,
+				pace = 2.6, -- pickets a second: one coat, top to bottom, board by board
 			},
 		},
 	},
