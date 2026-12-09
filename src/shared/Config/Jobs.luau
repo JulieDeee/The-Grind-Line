@@ -7,17 +7,20 @@
 -- that step is tidied up and the next step starts.
 --   * Lawn mowing (Day 6): mow the lawn.
 --   * Gardening (Day 8): pull the weeds, rake the leaves, plant the flowers, water them.
---   * Car wash: hose off the mud (a stand-in until its own steps arrive on Day 9).
+--   * Car wash (Day 9): the car parked in the driveway is muddy. Scrub the mud off with a soapy
+--     sponge, rinse the suds off with the hose, then polish it dry with a cloth.
 
 -- What the spots look like and what clearing them does:
 --   Grass = tall grass, cut into stripes      Weed = a weed, pulled out
 --   Leaves = a pile of leaves, raked away      Plant = a dug hole, a flower goes in
 --   Water = a planted flower, watered so it perks up (uses the Plant step's spots)
---   Mud = mud on the driveway, hosed off
-export type Kind = "Grass" | "Weed" | "Leaves" | "Plant" | "Water" | "Mud"
+--   Mud = mud on the car, scrubbed into soap suds
+--   Rinse = the suds, hosed off (uses the Mud step's spots)
+--   Polish = a wet clean spot, polished till it sparkles (uses the Mud step's spots)
+export type Kind = "Grass" | "Weed" | "Leaves" | "Plant" | "Water" | "Mud" | "Rinse" | "Polish"
 
 -- What the player holds (EquipmentService builds it).
-export type Tool = "Mower" | "Trowel" | "Rake" | "WateringCan" | "Hose"
+export type Tool = "Mower" | "Trowel" | "Rake" | "WateringCan" | "Hose" | "Sponge" | "Cloth"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -30,6 +33,9 @@ export type Step = {
 	maxPerSecond: number, -- the server refuses spots cleared faster than this
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
+	-- Where the spots go: on the site's parts (default), or on the car parked at the site. Car
+	-- spots are on its sides and top, at the height they are.
+	surface: "Car"?,
 }
 
 export type JobDef = {
@@ -126,18 +132,43 @@ local Jobs: { [string]: JobDef } = {
 		pay = 100,
 		xp = 45,
 		estimatedSeconds = 120,
-		minSeconds = 15,
+		minSeconds = 35,
 		completionThreshold = 0.85,
 		steps = {
 			{
-				label = "Hose off the mud",
+				label = "Scrub off the mud",
 				kind = "Mud",
-				tool = "Hose",
-				cellSize = 2.5,
+				tool = "Sponge",
+				surface = "Car",
+				cellSize = 1.8,
 				coverage = 0.3,
 				reach = 3.2,
-				ahead = 0,
-				maxPerSecond = 10,
+				ahead = 0.8,
+				maxPerSecond = 6,
+			},
+			{
+				label = "Rinse off the soap",
+				kind = "Rinse",
+				tool = "Hose",
+				surface = "Car",
+				sameSpotsAs = 1,
+				cellSize = 1.8,
+				coverage = 1,
+				reach = 3.6,
+				ahead = 2.2,
+				maxPerSecond = 12,
+			},
+			{
+				label = "Polish it dry",
+				kind = "Polish",
+				tool = "Cloth",
+				surface = "Car",
+				sameSpotsAs = 1,
+				cellSize = 1.8,
+				coverage = 1,
+				reach = 3.2,
+				ahead = 0.8,
+				maxPerSecond = 8,
 			},
 		},
 	},

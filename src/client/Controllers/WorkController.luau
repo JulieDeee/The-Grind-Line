@@ -6,7 +6,8 @@
 --     once all the grass on it is cut).
 --   * Gardening, in four steps: pull the weeds, rake the leaves, plant flowers in the holes, then
 --     water the flowers so they perk up.
---   * Car wash (stand-in until Day 9): mud on the driveway; walk over it to hose it off.
+--   * Car wash, in three steps on the car in the driveway: scrub the mud off with a sponge (it
+--     turns to soap suds), rinse the suds off with the hose, then polish the wet paint dry.
 -- Only the current step's spots can be cleared. The client clears spots right away so it feels
 -- instant, then tells the server which ones (JobAction). The server checks each one; any it
 -- refuses come back and are put back.
@@ -18,6 +19,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local Net = require(ReplicatedStorage.Shared.Net)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 
@@ -35,7 +37,6 @@ local TALL = Color3.fromRGB(78, 118, 50)
 local STRIPE_LIGHT = Color3.fromRGB(128, 172, 84)
 local STRIPE_DARK = Color3.fromRGB(100, 146, 64)
 local WEED = Color3.fromRGB(70, 110, 40)
-local MUD = Color3.fromRGB(96, 70, 46)
 local LEAF_COLORS = {
 	Color3.fromRGB(214, 120, 40),
 	Color3.fromRGB(184, 70, 42),
@@ -68,7 +69,8 @@ type Work = {
 	callId: string,
 	jobId: string,
 	def: Jobs.JobDef,
-	spots: { Vector3 }, -- on the ground (y = ground height)
+	spots: { Vector3 }, -- on the ground (y = ground height), or on the car's paint
+	normals: { Vector3 }, -- which way the surface faces at each spot
 	ranges: { Steps.Range }, -- which spots belong to each step
 	stepOf: { number },
 	counts: { number }, -- spots cleared in each step
@@ -356,6 +358,125 @@ local function flowerFor(w: Work, index: number): Model?
 	return if visual and visual:IsA("Model") and visual.Name == "Flower" then visual else nil
 end
 
+-- Car wash --------------------------------------------------------------------------------------
+-- Mud is a realistic splatter picture on the paint; scrubbing turns it into a puff of soap suds
+-- (a realistic generated mesh, ReplicatedStorage.PropMeshes.Foam); rinsing washes the suds off;
+-- polishing makes the spot sparkle.
+
+-- Lying on the car's paint at a spot, `lift` studs out, facing out (a random turn on the paint).
+local function onPaint(w: Work, index: number, lift: number): CFrame
+	local n = w.normals[index] or Vector3.yAxis
+	local spot = w.spots[index]
+	local up = if math.abs(n.Y) > 0.9 then Vector3.zAxis else Vector3.yAxis
+	return CFrame.lookAt(spot + n * lift, spot + n * (lift + 1), up)
+		* CFrame.Angles(0, 0, random:NextNumber(0, math.pi * 2))
+end
+
+local function makeMud(w: Work, index: number): BasePart
+	local size = random:NextNumber(1.5, 2.3)
+	local holder = part(w.folder, Vector3.new(size, size, 0.02), onPaint(w, index, 0.05), Color3.new())
+	holder.Name = "Mud"
+	holder.Transparency = 1
+	local decal = Instance.new("Decal")
+	decal.Texture = Images.MudSplatter
+	decal.Face = Enum.NormalId.Front
+	decal.Parent = holder
+	return holder
+end
+
+local function makeFoam(w: Work, index: number): BasePart
+	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
+	local model = shared and shared:FindFirstChild("Foam")
+	local template = model and model:FindFirstChild("Foam") :: BasePart?
+	local foam: BasePart
+	if template then
+		foam = template:Clone()
+		foam.CanCollide = false
+		foam.CanQuery = false
+		foam.CanTouch = false
+		foam.CastShadow = false
+	else
+		foam = part(w.folder, Vector3.one, CFrame.new(), Color3.fromRGB(250, 252, 255))
+		foam.Shape = Enum.PartType.Ball
+	end
+	local width = random:NextNumber(1.4, 1.9)
+	foam.Name = "Foam"
+	foam.Size = Vector3.new(width, 0.5, width * random:NextNumber(0.85, 1.1))
+	foam.CFrame = onPaint(w, index, 0.15) * CFrame.Angles(-math.pi / 2, 0, 0)
+	foam.Parent = w.folder
+	return foam
+end
+
+-- Water drops beaded on the paint where the suds were rinsed off (polished dry in the last step).
+local function makeWet(w: Work, index: number): Model
+	local n = w.normals[index] or Vector3.yAxis
+	local spot = w.spots[index]
+	local up = if math.abs(n.Y) > 0.9 then Vector3.zAxis else Vector3.yAxis
+	local face = CFrame.lookAt(spot, spot + n, up)
+	local wet = Instance.new("Model")
+	wet.Name = "Wet"
+	for _ = 1, 16 do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local out = random:NextNumber(0, 0.8)
+		local d = random:NextNumber(0.05, 0.12)
+		local drop = part(
+			wet,
+			Vector3.new(d, d, d),
+			face * CFrame.new(math.cos(angle) * out, math.sin(angle) * out, -d * 0.05),
+			Color3.fromRGB(225, 238, 250),
+			Enum.Material.Glass
+		)
+		drop.Shape = Enum.PartType.Ball
+		drop.Transparency = 0.5
+		drop.Reflectance = 0.3
+	end
+	wet.Parent = w.folder
+	return wet
+end
+
+-- A short burst at a spot: water splashing off, or a polish sparkle.
+local function burst(w: Work, index: number, style: "Splash" | "Sparkle")
+	local n = w.normals[index] or Vector3.yAxis
+	local spot = w.spots[index]
+	local holder =
+		part(w.folder, Vector3.new(0.2, 0.2, 0.2), CFrame.lookAt(spot + n * 0.2, spot + n), Color3.new())
+	holder.Transparency = 1
+	local e = Instance.new("ParticleEmitter")
+	e.Rate = 0
+	e.EmissionDirection = Enum.NormalId.Front
+	if style == "Sparkle" then
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.LightEmission = 1
+		e.Lifetime = NumberRange.new(0.4, 0.8)
+		e.Speed = NumberRange.new(0.5, 2)
+		e.SpreadAngle = Vector2.new(70, 70)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
+		e.RotSpeed = NumberRange.new(-120, 120)
+	else
+		e.Color = ColorSequence.new(Color3.fromRGB(200, 228, 255))
+		e.LightEmission = 0.3
+		e.Lifetime = NumberRange.new(0.3, 0.5)
+		e.Speed = NumberRange.new(3, 6)
+		e.SpreadAngle = Vector2.new(50, 50)
+		e.Acceleration = Vector3.new(0, -30, 0)
+		e.Size = NumberSequence.new(0.14)
+		e.Transparency =
+			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	end
+	e.Parent = holder
+	e:Emit(if style == "Sparkle" then 8 else 14)
+	task.delay(1.2, function()
+		holder:Destroy()
+	end)
+end
+
+-- The spot of the step this one reuses (the mud spot a rinse or polish spot sits on).
+local function sharedSpot(w: Work, index: number): number?
+	local s = w.stepOf[index]
+	local from = w.def.steps[s].sameSpotsAs
+	return from and Steps.matching(w.ranges, index, s, from)
+end
+
 -- The not-yet-done look of a spot (nil if it has none of its own: watering uses the flower).
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
@@ -379,25 +500,23 @@ local function makeSpot(w: Work, index: number): Instance?
 	elseif kind == "Plant" then
 		return makeHole(w, spot)
 	elseif kind == "Mud" then
-		local d = random:NextNumber(1.6, 2.4)
-		return disc(
-			w.folder,
-			d,
-			spot + Vector3.new(0, 0.03, 0),
-			MUD:Lerp(Color3.fromRGB(70, 50, 34), random:NextNumber(0, 1)),
-			Enum.Material.Mud
-		)
+		return makeMud(w, index)
 	end
 	return nil
 end
 
 local function fadeAway(visual: Instance, rise: number, seconds: number)
 	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	local list = if visual:IsA("BasePart") then { visual } else visual:GetDescendants()
+	local list = visual:GetDescendants()
+	if visual:IsA("BasePart") then
+		table.insert(list, visual)
+	end
 	for _, p in list do
 		if p:IsA("BasePart") then
 			TweenService:Create(p, info, { Transparency = 1, CFrame = p.CFrame + Vector3.new(0, rise, 0) })
 				:Play()
+		elseif p:IsA("Decal") then
+			TweenService:Create(p, info, { Transparency = 1 }):Play()
 		end
 	end
 	task.delay(seconds, function()
@@ -477,6 +596,35 @@ local function showCleared(w: Work, index: number)
 				end)
 			end)
 		end
+	elseif kind == "Mud" then
+		-- Scrubbed: the mud fades under a puff of suds (kept on the mud spot for the next steps).
+		if visual then
+			fadeAway(visual, 0, 0.35)
+		end
+		local foam = makeFoam(w, index)
+		local full = foam.Size
+		foam.Size = full * 0.2
+		TweenService:Create(foam, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = full }):Play()
+		w.visuals[index] = foam
+		emit(w.owner, "Sponge", "Suds", 6)
+	elseif kind == "Rinse" then
+		-- Rinsed: the suds wash away, leaving wet, shiny paint to polish.
+		local at = sharedSpot(w, index)
+		local foam = at and w.visuals[at]
+		if at and foam then
+			fadeAway(foam, -0.4, 0.4)
+			w.visuals[at] = makeWet(w, at)
+		end
+		burst(w, index, "Splash")
+	elseif kind == "Polish" then
+		-- Polished: the wet patch dries off and the paint sparkles.
+		local at = sharedSpot(w, index)
+		local wet = at and w.visuals[at]
+		if at and wet then
+			w.visuals[at] = nil
+			fadeAway(wet, 0, 0.3)
+		end
+		burst(w, index, "Sparkle")
 	elseif visual and visual:IsA("BasePart") then
 		w.visuals[index] = nil
 		TweenService:Create(
@@ -536,6 +684,17 @@ local function restore(w: Work, index: number)
 		local flower = flowerFor(w, index)
 		if flower then
 			setBloom(flower, 0)
+		end
+	elseif kind == "Rinse" or kind == "Polish" then
+		-- Back to how the mud spot looked before this step: suds to rinse, or wet paint to polish.
+		local at = sharedSpot(w, index)
+		if at then
+			local old = w.visuals[at]
+			if old then
+				old:Destroy()
+			end
+			w.visuals[at] = nil
+			w.visuals[at] = if kind == "Rinse" then makeFoam(w, at) else makeWet(w, at)
 		end
 	else
 		local old = w.visuals[index]
@@ -601,6 +760,7 @@ local function begin(owner: number, info: { [string]: any })
 		jobId = info.jobId,
 		def = def,
 		spots = {},
+		normals = {},
 		ranges = {},
 		stepOf = {},
 		counts = {},
@@ -620,16 +780,23 @@ local function begin(owner: number, info: { [string]: any })
 			table.insert(ignore, other.Character)
 		end
 	end
-	for i, spot in info.spots do
-		if typeof(spot) == "Vector3" then
-			w.spots[i] = Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
-		end
-	end
-	w.ranges = readRanges(info, #w.spots)
+	w.ranges = readRanges(info, #info.spots)
 	for s, range in w.ranges do
 		w.counts[s] = 0
 		for i = range.first, range.last do
 			w.stepOf[i] = s
+		end
+	end
+	local normals = if type(info.normals) == "table" then info.normals else {}
+	for i, spot in info.spots do
+		local step = w.stepOf[i] and def.steps[w.stepOf[i]]
+		if typeof(spot) == "Vector3" and step then
+			-- Spots on the car stay where they are on its paint; the rest sit on the ground.
+			w.spots[i] = if step.surface == "Car"
+				then spot
+				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
+			local n = normals[i]
+			w.normals[i] = if typeof(n) == "Vector3" then n else Vector3.yAxis
 		end
 	end
 	-- Spots outside every step (shouldn't happen) are dropped.
@@ -768,10 +935,15 @@ function WorkController.Start()
 		if step and range then
 			local at = (root.CFrame * CFrame.new(0, 0, -step.ahead)).Position
 			local feetY = root.Position.Y - 3
+			-- Ground spots are at the feet; car spots go from the sills up to the roof.
+			local below, above = 4, 4
+			if step.surface == "Car" then
+				below, above = 1.5, 7
+			end
 			local reach2 = step.reach * step.reach
 			for i = range.first, range.last do
 				local spot = w.spots[i]
-				if spot and not w.cleared[i] and math.abs(spot.Y - feetY) < 4 then
+				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z
 					if dx * dx + dz * dz <= reach2 then
 						clear(w, i, true)

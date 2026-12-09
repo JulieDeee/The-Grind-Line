@@ -7,6 +7,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 
 local SERVICE_ORDER = {
 	"GrassService",
+	"PropService",
 	"PlayerDataService",
 	"EconomyService",
 	"ProgressionService",

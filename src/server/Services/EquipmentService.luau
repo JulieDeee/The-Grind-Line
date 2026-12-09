@@ -4,7 +4,9 @@
 --   * Trowel: a hand trowel in the right hand (pulling weeds, planting).
 --   * Rake: a leaf rake held across the body, its head on the ground in front.
 --   * WateringCan: a watering can in the right hand.
---   * Hose: a hose nozzle in the right hand, spraying water.
+--   * Hose: a pistol-grip hose nozzle in the right hand, spraying water.
+--   * Sponge: a soapy sponge in the right hand.  * Cloth: a polishing cloth in the right hand.
+-- The nozzle, sponge and cloth are realistic generated meshes (Config/Props, PropService).
 -- It lives in a "JobEquipment" model inside the character, welded to it and weightless, so it
 -- moves with the player and never changes how they walk. It is put back after a respawn, swapped
 -- when a step needs a different tool, and removed when the job ends.
@@ -18,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local PropService = require(script.Parent.PropService)
 
 local EquipmentService = {}
 
@@ -186,6 +189,24 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 	weldAll(model, head, root)
 end
 
+-- A realistic mesh prop (Config/Props) made into a part of `model`, unanchored and weightless,
+-- ready to weld. nil if its mesh won't load.
+local function heldMesh(model: Model, propName: string, scale: number, cf: CFrame): BasePart?
+	local built = PropService.build(propName, cf, scale, nil)
+	local mesh = built and built:FindFirstChildWhichIsA("BasePart")
+	if not built or not mesh then
+		return nil
+	end
+	mesh.Anchored = false
+	mesh.Massless = true
+	mesh.CanCollide = false
+	mesh.CanQuery = false
+	mesh.CanTouch = false
+	mesh.Parent = model
+	built:Destroy()
+	return mesh
+end
+
 -- Something held in the right hand, pointing forward.
 local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
@@ -272,17 +293,57 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		water.LightEmission = 0.3
 		water.EmissionDirection = Enum.NormalId.Front
 		water.Parent = spout
+	elseif tool == "Sponge" or tool == "Cloth" then
+		-- Realistic meshes (Config/Props), held flat under the hand.
+		local held = heldMesh(model, tool, 1.15, at * CFrame.new(0, -0.15, -0.15))
+		if not held then
+			return
+		end
+		base = held
+		if tool == "Sponge" then
+			-- Soapy water dripping off it.
+			local drips = Instance.new("ParticleEmitter")
+			drips.Name = "Suds"
+			drips.Rate = 5
+			drips.Lifetime = NumberRange.new(0.5, 0.9)
+			drips.Speed = NumberRange.new(0.5, 1.5)
+			drips.SpreadAngle = Vector2.new(30, 30)
+			drips.Acceleration = Vector3.new(0, -12, 0)
+			drips.Size = NumberSequence.new(0.12)
+			drips.Transparency = NumberSequence.new(0.2)
+			drips.Color = ColorSequence.new(Color3.fromRGB(250, 252, 255))
+			drips.EmissionDirection = Enum.NormalId.Bottom
+			drips.Parent = held
+		end
 	else
 		local green = Color3.fromRGB(46, 140, 70)
-		base = part(model, "Grip", Vector3.new(0.3, 0.55, 0.3), at * CFrame.new(0, 0.1, -0.1), green)
-		local nozzle = part(
-			model,
-			"Nozzle",
-			Vector3.new(0.18, 0.18, 0.8),
-			at * CFrame.new(0, 0.3, -0.6),
-			STEEL,
-			Enum.Material.Metal
-		)
+		-- A realistic pistol-grip nozzle (Config/Props "Nozzle"): grip in the hand, head forward.
+		-- The water comes out of the "Nozzle" point at the front of its head.
+		local scale = 1.25
+		local grip = heldMesh(model, "Nozzle", scale, at * CFrame.new(0, 0.2, -0.2))
+		local nozzle: BasePart
+		if grip then
+			grip.Name = "Grip"
+			base = grip
+			nozzle = part(
+				model,
+				"Nozzle",
+				Vector3.new(0.1, 0.1, 0.1),
+				grip.CFrame * CFrame.new(0, 0.25 * scale, -0.32 * scale),
+				STEEL
+			)
+			nozzle.Transparency = 1
+		else
+			base = part(model, "Grip", Vector3.new(0.3, 0.55, 0.3), at * CFrame.new(0, 0.1, -0.1), green)
+			nozzle = part(
+				model,
+				"Nozzle",
+				Vector3.new(0.18, 0.18, 0.8),
+				at * CFrame.new(0, 0.3, -0.6),
+				STEEL,
+				Enum.Material.Metal
+			)
+		end
 		-- Hose: drops from the grip down to the ground behind the player.
 		local from = (at * CFrame.new(0, -0.15, 0)).Position
 		local to = (at * CFrame.new(0, -1.9, 1.4)).Position
@@ -365,6 +426,15 @@ function EquipmentService.Start()
 			end
 		end)
 	end
+	-- Load the tool meshes now, so handing one over later doesn't wait on the download.
+	task.spawn(function()
+		for _, name in { "Nozzle", "Sponge", "Cloth" } do
+			local warm = PropService.build(name, CFrame.new(), 1, nil)
+			if warm then
+				warm:Destroy()
+			end
+		end
+	end)
 	for _, player in Players:GetPlayers() do
 		watch(player)
 	end

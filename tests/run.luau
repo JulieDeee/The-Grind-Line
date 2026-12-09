@@ -335,7 +335,15 @@ test("a lawn becomes a grid of about 2-stud cells", function()
 end)
 
 test("every job's steps make sense, and lawns are fully covered", function()
-	local tools = { Mower = true, Trowel = true, Rake = true, WateringCan = true, Hose = true }
+	local tools = {
+		Mower = true,
+		Trowel = true,
+		Rake = true,
+		WateringCan = true,
+		Hose = true,
+		Sponge = true,
+		Cloth = true,
+	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)
 		for s, step in job.steps do
@@ -358,6 +366,15 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		table.insert(garden, step.kind)
 	end
 	eq(table.concat(garden, ","), "Weed,Leaves,Plant,Water", "gardening: weeds, leaves, plant, water")
+	local wash = {}
+	for s, step in Jobs.CarWash.steps do
+		table.insert(wash, `{step.kind}/{step.tool}`)
+		eq(step.surface, "Car", `car wash step {s} is on the car`)
+		if s > 1 then
+			eq(step.sameSpotsAs, 1, `car wash step {s} works where the mud was`)
+		end
+	end
+	eq(table.concat(wash, ","), "Mud/Sponge,Rinse/Hose,Polish/Cloth", "car wash: scrub, rinse, polish")
 end)
 
 test("job steps", function()

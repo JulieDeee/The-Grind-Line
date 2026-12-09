@@ -1709,6 +1709,20 @@ local function buildLot(
 	drive:SetAttribute("JobType", "CarWash")
 	drive:SetAttribute("Address", address)
 
+	-- The family car, parked nose-in toward the garage: a realistic sedan (Config/Props "Car", put in
+	-- by PropService when the game runs; it's what gets washed). This invisible box marks where.
+	local carBox = box(
+		lot,
+		"ParkedCar",
+		{ X(51.85), 0.35, Z(24.2) },
+		{ X(58.15), 4.71, Z(35.8) },
+		COLORS.Driveway
+	)
+	carBox.CFrame = carBox.CFrame * CFrame.Angles(0, math.pi, 0)
+	carBox.Transparency = 1
+	carBox.CanCollide = false
+	carBox:SetAttribute("Prop", "Car")
+
 	-- House style alternates: 1 = one-story with covered porch, 2 = two-story with portico
 	local style = if colorIndex % 2 == 1 then 1 else 2
 	local finish = HOUSE_FINISHES[(colorIndex - 1) % #HOUSE_FINISHES + 1]
@@ -1868,15 +1882,18 @@ local function buildLot(
 		box(portico, "Fascia", { X(18), 9.5, hz0 - 3.6 }, { X(27), 10.2, hz0 - 3.3 }, COLORS.Trim)
 	end
 	frontDoor(house, X(20), X(25), stepTop, stepTop + 8, hz0, -1, accent)
+	-- Porch light: a realistic black wall lantern (Config/Props "PorchLantern", put in by PropService
+	-- when the game runs). This box marks where it goes; its back faces the wall.
 	local lampBox = box(
 		house,
 		"PorchLight",
-		{ X(26.2), stepTop + 5.5, hz0 - 0.5 },
-		{ X(26.9), stepTop + 6.6, hz0 },
+		{ X(25.9), stepTop + 5.2, hz0 - 1.3 },
+		{ X(27.2), stepTop + 7, hz0 },
 		COLORS.Knob,
 		Enum.Material.Neon
 	)
-	lampBox.Name = "PorchLight"
+	lampBox.CFrame = lampBox.CFrame * CFrame.Angles(0, math.pi, 0)
+	lampBox:SetAttribute("Prop", "PorchLantern")
 
 	-- Roof: two tilted slabs meeting at a ridge running east-west
 	local depth = hz1 - hz0

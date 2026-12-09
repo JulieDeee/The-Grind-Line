@@ -34,6 +34,7 @@ local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
 local EquipmentService = require(script.Parent.EquipmentService)
 local ProgressionService = require(script.Parent.ProgressionService)
+local PropService = require(script.Parent.PropService)
 local ReputationService = require(script.Parent.ReputationService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
@@ -66,6 +67,8 @@ type Job = {
 	-- Set when the player arrives (Working):
 	startedAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
+	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
+	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
 	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
 	counts: { number }, -- spots cleared in each step
 	step: number, -- the step being worked on (one past the last when all are done)
@@ -183,20 +186,117 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 	return spots
 end
 
+-- The car parked at a car-wash site (PropService puts it in the lot when the server starts).
+local function carAt(site: Site): Model?
+	local lot = site.parts[1] and site.parts[1].Parent
+	local car = lot and lot:FindFirstChild("Car")
+	return if car and car:IsA("Model") then car else nil
+end
+
+-- Spots on the car's sides and top. Rays from outside the car find its real surface, so the mud
+-- sits on the paint; each spot also gets the way the surface faces there.
+local function layoutCarSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vector3 })
+	PropService.waitUntilReady()
+	local car = carAt(site)
+	if not car then
+		warn(`[JobService] no car at {site.address}`)
+		return {}, {}
+	end
+	local cf, size = car:GetBoundingBox()
+	local body = {}
+	for _, p in car:GetChildren() do
+		if p:IsA("BasePart") and p.Name ~= "Lights" then
+			table.insert(body, p)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = body
+	local cells, normals = {}, {}
+	local gap = work.cellSize
+	local function cast(from: Vector3, direction: Vector3)
+		local hit = Workspace:Raycast(from, direction, params)
+		if not hit or hit.Normal.Y < -0.3 then
+			return
+		end
+		for _, other in cells do
+			if (other - hit.Position).Magnitude < gap * 0.6 then
+				return -- the top and side rays can land close together on a curved edge
+			end
+		end
+		table.insert(cells, hit.Position)
+		table.insert(normals, hit.Normal)
+	end
+	local hx, hy, hz = size.X / 2, size.Y / 2, size.Z / 2
+	-- Both sides, from above the wheels' middle up to the windows.
+	for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
+		for y = -hy + 1, hy - 0.6, gap * 0.8 do
+			for _, side in { -1, 1 } do
+				cast(
+					cf * Vector3.new(side * (hx + 2), y, z),
+					cf:VectorToWorldSpace(Vector3.new(-side * (hx + 2), 0, 0))
+				)
+			end
+		end
+	end
+	-- The top: hood, roof and trunk.
+	for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
+		for x = -hx + 0.8, hx - 0.8, gap do
+			cast(cf * Vector3.new(x, hy + 2, z), cf:VectorToWorldSpace(Vector3.new(0, -(size.Y + 2), 0)))
+		end
+	end
+	local spots, faces = {}, {}
+	for _, index in Grid.pick(#cells, work.coverage, random) do
+		table.insert(spots, cells[index])
+		table.insert(faces, normals[index])
+	end
+	return spots, faces
+end
+
+-- A soap bucket set down on the driveway beside the car (gone when the job ends).
+local function setOutBucket(job: Job, site: Site)
+	local car = carAt(site)
+	if not car then
+		return
+	end
+	local cf, size = car:GetBoundingBox()
+	local scale = 0.9
+	local ground = cf.Position.Y - size.Y / 2
+	local at = cf * CFrame.new(size.X / 2 + 1.5, 0, -size.Z * 0.2)
+	local bucket = PropService.build(
+		"Bucket",
+		CFrame.new(at.X, ground + 1.431 * scale / 2, at.Z)
+			* CFrame.Angles(0, math.rad(random:NextNumber(0, 360)), 0),
+		scale,
+		car.Parent
+	)
+	if bucket then
+		table.insert(job.extras, bucket)
+	end
+end
+
 -- The player got to the site: lay out every step's spots and start the clock.
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
 	job.phase = "Working"
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
-	job.spots, job.steps, job.counts = {}, {}, {}
+	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}
 	for s, step in def.steps do
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
-		local positions = if same
-			then table.move(job.spots, same.first, same.last, 1, {})
-			else layoutSpots(site, step)
+		local positions: { Vector3 }, faces: { Vector3 }
+		if same then
+			positions = table.move(job.spots, same.first, same.last, 1, {})
+			faces = table.move(job.normals, same.first, same.last, 1, {})
+		elseif step.surface == "Car" then
+			positions, faces = layoutCarSpots(site, step)
+		else
+			positions = layoutSpots(site, step)
+			faces = table.create(#positions, Vector3.yAxis)
+		end
 		local first = #job.spots + 1
 		table.move(positions, 1, #positions, first, job.spots)
+		table.move(faces, 1, #faces, first, job.normals)
 		job.steps[s] = {
 			first = first,
 			last = #job.spots,
@@ -205,6 +305,16 @@ local function startWork(job: Job, site: Site)
 		job.counts[s] = 0
 	end
 	job.step = Steps.current(job.steps, job.counts)
+	if def.steps[1] and def.steps[1].surface == "Car" then
+		setOutBucket(job, site)
+	end
+end
+
+local function removeExtras(job: Job)
+	for _, extra in job.extras do
+		extra:Destroy()
+	end
+	table.clear(job.extras)
 end
 
 -- The current step's progress: step, spots cleared, spots needed. After the last step: the last
@@ -246,7 +356,14 @@ local function workInfo(job: Job)
 	for index in job.cleared do
 		table.insert(cleared, index)
 	end
-	return { callId = job.callId, jobId = job.jobId, spots = job.spots, steps = job.steps, cleared = cleared }
+	return {
+		callId = job.callId,
+		jobId = job.jobId,
+		spots = job.spots,
+		normals = job.normals,
+		steps = job.steps,
+		cleared = cleared,
+	}
 end
 
 local function finish(player: Player, finished: boolean, message: string?)
@@ -257,6 +374,7 @@ local function finish(player: Player, finished: boolean, message: string?)
 	jobs[player] = nil
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
+	removeExtras(job)
 	if job.phase == "Working" then
 		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)
 	end
@@ -308,6 +426,8 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		phase = "Travel",
 		acceptedAt = os.clock(),
 		spots = {},
+		normals = {},
+		extras = {},
 		steps = {},
 		counts = {},
 		step = 1,
@@ -462,6 +582,7 @@ function JobService.Start()
 		jobs[player] = nil
 		if job then
 			JobService.release(player, job.siteId)
+			removeExtras(job)
 			if job.phase == "Working" then
 				Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, false)
 			end
