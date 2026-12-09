@@ -81,6 +81,9 @@ local JobService = {}
 local sites: { [string]: Site } = {}
 local siteByAddress: { [string]: string } = {} -- "16 Oak Ln|Gardening" -> site id
 local jobs: { [Player]: Job } = {}
+-- Finished gardens whose flowers are still planted, by site id: the work as it was when finished
+-- (every spot cleared), so a player who joins later sees the flowers too.
+local gardens: { [string]: { [string]: any } } = {}
 local endedCallbacks: { (player: Player, finished: boolean) -> () } = {}
 
 local function scanSites()
@@ -358,6 +361,7 @@ local function workInfo(job: Job)
 	end
 	return {
 		callId = job.callId,
+		siteId = job.siteId,
 		jobId = job.jobId,
 		spots = job.spots,
 		normals = job.normals,
@@ -375,6 +379,15 @@ local function finish(player: Player, finished: boolean, message: string?)
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
+	if job.phase == "Working" and finished and job.jobId == "Gardening" then
+		-- The flowers stay planted (everyone sees them) until the next gardening job there starts.
+		local garden = workInfo(job)
+		garden.cleared = {}
+		for index in job.spots do
+			table.insert(garden.cleared, index)
+		end
+		gardens[job.siteId] = garden
+	end
 	if job.phase == "Working" then
 		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)
 	end
@@ -594,18 +607,23 @@ function JobService.Start()
 		end
 	end)
 
-	-- A player who joins sees the work already going on (user id -> work).
+	-- A player who joins sees the work already going on (user id -> work), and the finished gardens
+	-- whose flowers are still planted (site id -> work).
 	local askLimiter = RateLimiter.new(3, 0.5)
 	Net.func("GetWork").OnServerInvoke = function(player: Player)
 		local list = {}
+		local kept = {}
 		if askLimiter:allow(player) then
 			for owner, job in jobs do
 				if job.phase == "Working" then
 					list[tostring(owner.UserId)] = workInfo(job)
 				end
 			end
+			for siteId, garden in gardens do
+				kept[siteId] = garden
+			end
 		end
-		return list
+		return list, kept
 	end
 
 	local limiter = RateLimiter.new(20, 10)
@@ -624,6 +642,7 @@ function JobService.Start()
 				local site = sites[job.siteId]
 				if job.phase == "Travel" and site and hasArrived(player, site) then
 					startWork(job, site)
+					gardens[job.siteId] = nil -- clients take the old flowers away when this work starts
 					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
 					EquipmentService.give(player, first.tool, first.ahead)
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))

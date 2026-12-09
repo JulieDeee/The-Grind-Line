@@ -41,13 +41,14 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Server -> client: a finished job's reward ({ npcId, jobId, pay, xp, stars, level, leveledUp }).
 	JobReward = "RemoteEvent",
 	-- Server -> every client: (ownerUserId, work | nil, finished?) a job's work started
-	-- ({ callId, jobId, spots, normals, steps, cleared }) or ended (normals: which way each spot
+	-- ({ callId, siteId, jobId, spots, normals, steps, cleared }) or ended (normals: which way each spot
 	-- faces). Everyone sees the tall grass, weeds, flowers...
 	WorkUpdate = "RemoteEvent",
 	-- Server -> every client: (ownerUserId, { number }) spots the server accepted as cleared, and the
 	-- leftovers it tidied away when a step was done.
 	WorkCleared = "RemoteEvent",
-	-- Client asks once on join for the work already going on: { [ownerUserId as string]: work }.
+	-- Client asks once on join for the work already going on: { [ownerUserId as string]: work }, and
+	-- the finished gardens whose flowers are still planted: { [siteId]: work } (every spot cleared).
 	GetWork = "RemoteFunction",
 }
 

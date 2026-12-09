@@ -31,7 +31,6 @@ local WorkController = {}
 local SEND_EVERY = 0.15 -- seconds between JobAction messages
 local MAX_PER_MESSAGE = 40 -- matches the server's limit
 local KEEP_AFTER = 8 -- seconds a finished lawn or driveway stays done before it's reset
-local KEEP_GARDEN = 20 -- a finished garden's flowers stay longer, to be admired
 local TUFT_SPREAD = { 1.3, 1.55 } -- a tuft is this many spots wide (random), so tufts overlap
 local TUFT_HEIGHT = { 1.0, 1.35 } -- studs
 local EDGE_SPREAD = { 0.85, 0.95 } -- tufts on the edge of a lawn stay inside it, off walks and driveways
@@ -67,6 +66,7 @@ local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true 
 type Work = {
 	owner: number, -- user id of the player doing the job
 	callId: string,
+	siteId: string?, -- the job site (a finished garden is kept by it)
 	jobId: string,
 	def: Jobs.JobDef,
 	spots: { Vector3 }, -- on the ground (y = ground height), or on the car's paint
@@ -84,6 +84,8 @@ type Work = {
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
+-- Finished gardens, by site id: their flowers stay planted until the next gardening job there starts.
+local gardens: { [string]: Work } = {}
 local random = Random.new()
 
 local function rootPart(): BasePart?
@@ -869,10 +871,17 @@ local function readRanges(info: { [string]: any }, spotCount: number): { Steps.R
 	return ranges
 end
 
-local function begin(owner: number, info: { [string]: any })
+local function begin(owner: number, info: { [string]: any }): Work?
 	local def = Jobs[info.jobId]
 	if not def or type(info.spots) ~= "table" then
-		return
+		return nil
+	end
+	local siteId = if type(info.siteId) == "string" then info.siteId else nil
+	-- New work at a finished garden: its flowers make way for the weeds.
+	local kept = siteId and gardens[siteId]
+	if kept then
+		gardens[siteId :: string] = nil
+		cleanup(kept, 0)
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "JobWork"
@@ -880,6 +889,7 @@ local function begin(owner: number, info: { [string]: any })
 	local w: Work = {
 		owner = owner,
 		callId = info.callId,
+		siteId = siteId,
 		jobId = info.jobId,
 		def = def,
 		spots = {},
@@ -943,7 +953,7 @@ local function begin(owner: number, info: { [string]: any })
 			clear(w, index, false)
 		end
 	end
-	works[owner] = w
+	return w
 end
 
 -- The job is finished: everything left is tidied up in a quick sweep.
@@ -961,6 +971,19 @@ local function sweep(w: Work)
 	end
 end
 
+-- A finished garden stays planted: it's no longer anyone's work, just flowers in the beds.
+local function keepGarden(w: Work)
+	if works[w.owner] == w then
+		works[w.owner] = nil
+	end
+	local siteId = w.siteId :: string
+	local older = gardens[siteId]
+	if older and older ~= w then
+		cleanup(older, 0)
+	end
+	gardens[siteId] = w
+end
+
 -- A job's work started (info) or ended (nil) for the player with this user id.
 local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
 	if type(owner) ~= "number" then
@@ -971,11 +994,14 @@ local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
 		if finished == true then
 			sweep(old)
 		end
-		local keep = if old.jobId == "Gardening" then KEEP_GARDEN else KEEP_AFTER
-		cleanup(old, if finished == true then keep else 0)
+		if finished == true and old.jobId == "Gardening" and old.siteId then
+			keepGarden(old)
+		else
+			cleanup(old, if finished == true then KEEP_AFTER else 0)
+		end
 	end
 	if type(info) == "table" then
-		begin(owner, info :: any)
+		works[owner] = begin(owner, info :: any)
 	end
 end
 
@@ -1010,10 +1036,24 @@ function WorkController.Start()
 
 	-- Work already going on when this player joined.
 	task.spawn(function()
-		local ok, list = pcall(function()
+		local ok, list, kept = pcall(function()
 			return Net.func("GetWork"):InvokeServer()
 		end)
-		if ok and type(list) == "table" then
+		if not ok then
+			return
+		end
+		-- Finished gardens first, so work already going on at one of them replaces its flowers.
+		if type(kept) == "table" then
+			for siteId, info in kept do
+				if type(siteId) == "string" and type(info) == "table" and not gardens[siteId] then
+					local w = begin(0, info)
+					if w then
+						keepGarden(w)
+					end
+				end
+			end
+		end
+		if type(list) == "table" then
 			for owner, info in list do
 				local id = tonumber(owner)
 				if id and not works[id] then
