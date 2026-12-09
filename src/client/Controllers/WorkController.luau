@@ -84,6 +84,7 @@ local SHOWN_FROM_START = {
 	Wipe = true,
 	Dust = true,
 	Paint = true,
+	Stain = true,
 }
 
 type Work = {
@@ -986,6 +987,8 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeDust(w, index, Images.FloorDust, 1.9)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
+	elseif kind == "Stain" then
+		return makeDust(w, index, Images.DriveGrime, 2.1)
 	elseif kind == "Paint" then
 		paintBoard(w, index, false, 0)
 		return nil
@@ -1127,6 +1130,15 @@ local function showCleared(w: Work, index: number)
 		w.visuals[index] = nil
 		if visual then
 			intoBag(w, visual)
+		end
+	elseif kind == "Stain" then
+		-- Washed off: the grime fades under the jet, with a splash now and then.
+		w.visuals[index] = nil
+		if visual then
+			fadePatch(visual, 0.3)
+		end
+		if index % 4 == 0 and not w.loading then
+			burst(w, index, "Splash")
 		end
 	elseif kind == "Paint" then
 		paintBoard(w, index, true, if w.loading then 0 else 0.4)

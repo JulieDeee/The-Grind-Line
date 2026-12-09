@@ -41,6 +41,9 @@
 --     floor (not under the furniture). Arriving means being upstairs, not underneath.
 --   * Fence painting: the site is the picket fence along the front of the lot (src/kit/Fences.luau).
 --     Each picket and post is a spot; the screens paint it white (WorkController).
+--   * Pressure washing: the site is a house's driveway and front walk, or a place's paving (the
+--     leaf blowing areas). The spots are grime patches; the washer machine is set down beside
+--     the player when they arrive.
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -524,6 +527,66 @@ local function addFenceSites()
 	end
 end
 
+-- Pressure washing: at a house the driveway and front walk (the map lot's parts); elsewhere the
+-- leaf blowing places' areas (Config/Leaves: a shop's sidewalk, the Community Center's walks, the
+-- park path), as invisible markers.
+local function addWashSites(markers: Folder)
+	local map = Workspace:FindFirstChild("Map")
+	local houses = map and map:FindFirstChild("Houses")
+	for _, npc in NPCs do
+		local key = `{npc.address}|PressureWashing`
+		if not table.find(npc.jobs, "PressureWashing") or siteByAddress[key] then
+			continue
+		end
+		local parts: { BasePart } = {}
+		local property = npc.address
+		local place = Leaves.PLACES[npc.address]
+		if place then
+			for i, area in place.areas do
+				local marker = Instance.new("Part")
+				marker.Name = `Wash {npc.address} {i}`
+				marker.Anchored = true
+				marker.CanCollide = false
+				marker.CanQuery = false
+				marker.CanTouch = false
+				marker.Transparency = 1
+				marker.Size = Vector3.new(area.w, 0.2, area.d)
+				marker.Position = Vector3.new(area.x, groundAt(area.x, area.z) - 0.1, area.z)
+				marker.Parent = markers
+				table.insert(parts, marker)
+			end
+		else
+			for _, lot in if houses then houses:GetDescendants() else {} do
+				if lot:IsA("Model") and lot:GetAttribute("Address") == npc.address then
+					for _, name in { "Driveway", "FrontWalk" } do
+						local paving = lot:FindFirstChild(name)
+						if paving and paving:IsA("BasePart") then
+							table.insert(parts, paving)
+						end
+					end
+				end
+			end
+			local lawn = sites[siteByAddress[`{npc.address}|LawnMowing`] or ""]
+			if lawn then
+				property = lawn.property
+			end
+		end
+		if #parts == 0 then
+			continue
+		end
+		local id = `{npc.address}:PressureWashing`
+		sites[id] = {
+			id = id,
+			jobType = "PressureWashing",
+			address = npc.address,
+			property = property,
+			parts = parts,
+			target = Vector3.zero,
+		}
+		siteByAddress[key] = id
+	end
+end
+
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
 -- go after a while.
 local BAGS_STAY = 90
@@ -685,6 +748,7 @@ local function scanSites()
 	addLeafSites(markers)
 	addCleaningSites()
 	addFenceSites()
+	addWashSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -859,6 +923,37 @@ local function setOutBucket(job: Job, site: Site)
 	if bucket then
 		table.insert(job.extras, bucket)
 	end
+end
+
+-- The pressure washer machine, set down beside the player where they start (gone when the job
+-- ends). Loads in the background; dropped if the job has ended by then.
+local function setOutWasher(player: Player, job: Job)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local beside = (root.CFrame * CFrame.new(-2.5, 0, 0.5)).Position
+	local ground = groundAt(beside.X, beside.Z)
+	local scale = 1.15
+	local at = Vector3.new(beside.X, ground + 2.4 * scale / 2, beside.Z)
+	local face = Vector3.new(root.Position.X, at.Y, root.Position.Z)
+	local machine = PropService.build("WasherMachine", CFrame.lookAt(at, face), scale, nil)
+	if not machine then
+		return
+	elseif jobs[player] ~= job then
+		machine:Destroy()
+		return
+	end
+	machine.Name = "PressureWasherMachine"
+	for _, p in machine:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide = false
+		end
+	end
+	machine.Parent = Workspace
+	table.insert(job.extras, machine)
 end
 
 -- Spots on the glass of the building's panes (just outside it), whole panes, front ones first,
@@ -1050,7 +1145,7 @@ local function startWork(job: Job, site: Site)
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
-		elseif step.surface == "Yard" or step.surface == "Room" then
+		elseif step.surface == "Yard" or step.surface == "Room" or step.surface == "Paving" then
 			-- on the ground (a room: on the floor), not under what stands there
 			positions = layoutYardSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -1648,6 +1743,9 @@ function JobService.Start()
 					if first.tool == "Leash" then
 						local npc = NPCs[job.npcId]
 						EquipmentService.walkDog(player, npc and npc.dog)
+					end
+					if first.tool == "PressureWasher" then
+						task.spawn(setOutWasher, player, job)
 					end
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 					send(player)

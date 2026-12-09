@@ -20,6 +20,8 @@ local Sounds = {
 	-- Vacuum cleaner motor, loops (its running part) while vacuuming (Creator Store, Pro Sound
 	-- Effects "Vacuum Cleaner 1", 16 s: on, running, off).
 	Vacuum = "rbxassetid://9120360676",
+	-- Pressure washer spraying, looped while washing (Creator Store "Pressure Washer Sound", 2.6 s).
+	PressureWasher = "rbxassetid://119728299806064",
 }
 
 return Sounds

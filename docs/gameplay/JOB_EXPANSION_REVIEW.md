@@ -412,3 +412,31 @@ window cleaning, leaf blowing, grocery delivery, dog walking and house cleaning 
 their spots. Not tested with two players. Limitations: one coat of flat white (the wood grain
 shows through), the brush has no paint-stroke sound yet, and painting is sideways along the
 fence only (the inside faces are not painted).
+
+### Stage C, job 7: pressure washing (done)
+
+- **Where**: at a house the driveway and the front walk (Priya Shah at 14 Oak Ln, Mr. Nguyen at
+  5 Birch Ct, Ms. Kim at 9 Birch Ct); elsewhere the paving the leaf blowing job uses
+  (Config/Leaves): Maple Market's, Spoke & Pedal's and Threads' sidewalks (Mr. Russo, Mr. Cooper,
+  Miss Harper), the Community Center's forecourt and side walk (Mr. Collins) and the park's main
+  path (Mrs. Foster). Nothing under a parked car.
+- **Job** (Config/Jobs `PressureWashing`): level 8, $250, 100 XP, 75 s on the call card, 45 s
+  minimum. One step: wash off the grime. 85% to finish; 95% and 100% earn the usual tips.
+- **The look**: dark oil-and-dirt patches (tools/textures/make-ground-dirt.luau, `DriveGrime`)
+  over about half the paving, running together into a grimy driveway or sidewalk (88 to 131
+  patches a site). The jet washes the patches in front of it a few a second; each fades, with a
+  splash now and then. Washed paving stays clean (until the next washing job there).
+- **The tool** (EquipmentService): a spray gun with a long lance (Studio-generated mesh) held low
+  in both hands and swept side to side, a jet of water from the nozzle to the ground about 3
+  studs ahead, and spray rising where it lands; the washer runs (Creator Store "Pressure Washer
+  Sound", looped). The machine itself (Studio-generated mesh, on wheels) is set down beside the
+  player when they arrive, and taken away when the job ends.
+
+Tested in Studio: all eight sites ring and lay out (Maple Market 88, Spoke & Pedal 52, Threads
+76, Community Center 70, the park 98, each house 131). Washing 14 Oak Ln's driveway in five
+lanes and then the front walk took 75 s and cleared 129 of 131 patches; finishing paid $250 +
+$25 (98%), 100 XP and +1 ★, and the paving stayed clean. Gardening, mowing, car wash, window
+cleaning, leaf blowing, grocery delivery, dog walking, house cleaning and fence painting still
+start with their spots. Not tested with two players. Limitations: no hose between the machine
+and the gun, the washer sound is a short (2.6 s) loop, and at the shops the work is quicker
+than the 45 s minimum (the job waits out the minimum).

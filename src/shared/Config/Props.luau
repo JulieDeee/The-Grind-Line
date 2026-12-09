@@ -501,6 +501,32 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- Pressure washing (EquipmentService, JobService): the spray gun with its lance, and the
+	-- machine on wheels set down beside the work.
+	WasherGun = {
+		size = Vector3.new(0.184, 0.7, 1.049),
+		pieces = {
+			{
+				name = "WasherGun",
+				mesh = "rbxassetid://104856193046780",
+				texture = "rbxassetid://78243409050584",
+				size = Vector3.new(0.184, 0.7, 1.049),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	WasherMachine = {
+		size = Vector3.new(0.891, 2.4, 1),
+		pieces = {
+			{
+				name = "WasherMachine",
+				mesh = "rbxassetid://118431840877208",
+				texture = "rbxassetid://93123694826068",
+				size = Vector3.new(0.891, 2.4, 1),
+				offset = CFrame.new(),
+			},
+		},
+	},
 }
 
 -- Parked cars: real-looking free cars from the Roblox Creator Store, loaded when the server starts

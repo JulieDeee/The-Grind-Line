@@ -392,6 +392,25 @@ test("fence painting", function()
 	eq(#MaplewoodLots.Fences, 4, "four fenced lots")
 end)
 
+test("pressure washing", function()
+	local job = Jobs.PressureWashing
+	eq(
+		`{job.unlockLevel}/{job.pay}/{job.xp}/{job.estimatedSeconds}`,
+		"8/250/100/75",
+		"level 8, $250, 100 XP, 75 s"
+	)
+	eq(#job.steps, 1, "one step")
+	local step = job.steps[1]
+	eq(`{step.kind}/{step.tool}/{step.surface}`, "Stain/PressureWasher/Paving", "wash the paving")
+	-- Every customer who wants it has paving: a house's driveway, or a leaf blowing place.
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "PressureWashing") then
+			local house = string.match(npc.address, "^%d+ %a+ %a+$") ~= nil
+			eq(house or Leaves.PLACES[npc.address] ~= nil, true, `{id}: {npc.address} has paving`)
+		end
+	end
+end)
+
 test("dog walks", function()
 	local job = Jobs.DogWalking
 	local parts = {}
@@ -556,8 +575,12 @@ test("calls vary", function()
 		last = pick.npcId
 	end
 	eq(repeats, 0, "the same customer never calls twice in a row")
+	local kinds = 0 -- job types offered: each should get at least 3/4 of an even share
+	for _ in byJob do
+		kinds += 1
+	end
 	for _, offer in offers do
-		eq((byJob[offer.jobId] or 0) > 150, true, `{offer.jobId} comes up often enough`)
+		eq((byJob[offer.jobId] or 0) > 1500 / kinds * 0.75, true, `{offer.jobId} comes up often enough`)
 		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
@@ -792,6 +815,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Blower = true,
 		TrashBag = true,
 		Brush = true,
+		PressureWasher = true,
 		DustCloth = true,
 		Vacuum = true,
 	}

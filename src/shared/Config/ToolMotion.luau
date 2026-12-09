@@ -80,6 +80,8 @@ local TOOLS: { [string]: Motion } = {
 	-- Fence painting: the brush stroked up and down a picket, held out with the fingers forward so
 	-- the bristles meet the wood.
 	Brush = { hand = { 0.5, -1.15, -1.3 }, wave = "Stroke", size = 0.45, rate = 1.4, turn = 80 },
+	-- Pressure washing: the gun held low in both hands, the jet swept side to side.
+	PressureWasher = { wave = "Sweep", size = 0.4, rate = 0.7 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },

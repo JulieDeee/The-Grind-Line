@@ -471,6 +471,96 @@ local function vacuum(model: Model, root: BasePart, humanoid: Humanoid, ahead: n
 	)
 end
 
+-- A pressure washer's spray gun held low in both hands, the lance angled down so the jet hits the
+-- ground `ahead` studs in front, where a cloud of spray rises. Swept side to side (ToolMotion).
+local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local scale = 2.2
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local at = root.CFrame * CFrame.new(0.55, -0.85, -0.95) * CFrame.Angles(math.rad(-32), 0, 0)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	if not heldMesh(model, "WasherGun", scale, at) then
+		-- A plain gun if the mesh won't load: a yellow grip and a steel lance.
+		part(
+			model,
+			"Grip",
+			Vector3.new(0.3, 0.7, 0.5),
+			at * CFrame.new(0, -0.3, 0.5),
+			Color3.fromRGB(230, 180, 40)
+		)
+		part(model, "Lance", Vector3.new(0.1, 0.1, 2), at * CFrame.new(0, 0.1, -0.6), STEEL)
+	end
+	-- The jet, from the nozzle at the end of the lance to the ground in front.
+	local tip = (at * CFrame.new(0, 0.2 * scale, -0.52 * scale)).Position
+	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1, -ahead)).Position
+	local nozzle = part(model, "Nozzle", Vector3.new(0.1, 0.1, 0.1), CFrame.lookAt(tip, hit), STEEL)
+	nozzle.Transparency = 1
+	local jet = Instance.new("ParticleEmitter")
+	jet.Name = "Jet"
+	jet.Rate = 110
+	jet.Lifetime = NumberRange.new(0.08, 0.12)
+	jet.Speed = NumberRange.new((hit - tip).Magnitude / 0.1)
+	jet.SpreadAngle = Vector2.new(3, 3)
+	jet.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(1, 0.32),
+	})
+	jet.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(1, 0.6),
+	})
+	jet.Color = ColorSequence.new(Color3.fromRGB(215, 235, 255))
+	jet.LightEmission = 0.2
+	jet.EmissionDirection = Enum.NormalId.Front
+	jet.Parent = nozzle
+	local ground = part(model, "Spray", Vector3.new(0.2, 0.2, 0.2), CFrame.new(hit), STEEL)
+	ground.Transparency = 1
+	local mist = Instance.new("ParticleEmitter")
+	mist.Name = "Mist"
+	mist.Rate = 45
+	mist.Lifetime = NumberRange.new(0.35, 0.7)
+	mist.Speed = NumberRange.new(2, 5)
+	mist.SpreadAngle = Vector2.new(70, 70)
+	mist.Acceleration = Vector3.new(0, -6, 0)
+	mist.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.3),
+		NumberSequenceKeypoint.new(1, 1.1),
+	})
+	mist.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	mist.Color = ColorSequence.new(Color3.fromRGB(225, 238, 250))
+	mist.EmissionDirection = Enum.NormalId.Top
+	mist.Parent = ground
+	if Sounds.PressureWasher ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "Engine"
+		sound.SoundId = Sounds.PressureWasher
+		sound.Looped = true
+		sound.Volume = 0.35
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = 8
+		sound.RollOffMaxDistance = 70
+		sound.Parent = holder
+		sound:Play()
+	end
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	armTo(
+		character,
+		humanoid,
+		"Right",
+		gripPoint(holder, "RightGrip", (at * CFrame.new(0, -0.1 * scale, 0.25 * scale)).Position)
+	)
+	armTo(
+		character,
+		humanoid,
+		"Left",
+		gripPoint(holder, "LeftGrip", (at * CFrame.new(0, 0.12 * scale, -0.12 * scale)).Position)
+	)
+end
+
 -- A black trash bag carried in the left hand, hanging at the side (bobbing a little as the player
 -- walks); the trash picked up goes in it.
 local function trashBag(model: Model, root: BasePart, humanoid: Humanoid)
@@ -872,6 +962,8 @@ local function build(player: Player)
 		blower(model, root, humanoid)
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
+	elseif holding.tool == "PressureWasher" then
+		pressureWasher(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "TrashBag" then
 		trashBag(model, root, humanoid)
 	else
@@ -917,7 +1009,18 @@ function EquipmentService.Start()
 	-- Load the tool meshes now, so handing one over later doesn't wait on the download.
 	task.spawn(function()
 		for _, name in
-			{ "Nozzle", "Sponge", "Cloth", "Blower", "Vacuum", "TrashBag", "PaintBrush", "PaintCan" }
+			{
+				"Nozzle",
+				"Sponge",
+				"Cloth",
+				"Blower",
+				"Vacuum",
+				"TrashBag",
+				"PaintBrush",
+				"PaintCan",
+				"WasherGun",
+				"WasherMachine",
+			}
 		do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)
 			if warm then

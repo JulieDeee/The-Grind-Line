@@ -24,6 +24,8 @@
 --     mess. Pick up the trash, dust the furniture, then vacuum the floor.
 --   * Fence painting (Milestone 3): the picket fence along the front of the lot is grey and
 --     weathered. Paint it white, picket by picket, with a brush.
+--   * Pressure washing (Milestone 3): grime and stains on a driveway and front walk, a shop's
+--     sidewalk or a path. Wash them off with a pressure washer.
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -41,6 +43,7 @@
 --   Wipe = dust on a tabletop, wiped off with a cloth
 --   Dust = dust and crumbs on the floor, vacuumed up
 --   Paint = a weathered fence picket (or post), painted white with a brush
+--   Stain = grime on paving, washed off with a pressure washer
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -59,6 +62,7 @@ export type Kind =
 	| "Wipe"
 	| "Dust"
 	| "Paint"
+	| "Stain"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -78,6 +82,7 @@ export type Tool =
 	| "DustCloth"
 	| "Vacuum"
 	| "Brush"
+	| "PressureWasher"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -97,7 +102,8 @@ export type Step = {
 	-- "Room": the floor of an apartment's living room (not under the furniture). "Furniture": the tops
 	-- of its dusty furniture.
 	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
-	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence")?,
+	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
+	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving")?,
 	route: ("Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
@@ -502,6 +508,33 @@ local Jobs: { [string]: JobDef } = {
 				ahead = 1.1, -- the brush, at arm's length on the pickets
 				maxPerSecond = 6,
 				pace = 2.6, -- pickets a second: one coat, top to bottom, board by board
+			},
+		},
+	},
+	PressureWashing = {
+		id = "PressureWashing",
+		displayName = "Pressure Washing",
+		work = "pressure washing",
+		done = "the paving",
+		order = 10,
+		unlockLevel = 8,
+		pay = 250,
+		xp = 100,
+		estimatedSeconds = 75,
+		minSeconds = 45,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Wash off the grime",
+				kind = "Stain",
+				tool = "PressureWasher",
+				surface = "Paving",
+				cellSize = 1.6,
+				coverage = 0.45,
+				reach = 1.6,
+				ahead = 3.2, -- where the jet hits the ground
+				maxPerSecond = 8,
+				pace = 3.2, -- patches a second: the jet works through the grime in front of it
 			},
 		},
 	},
