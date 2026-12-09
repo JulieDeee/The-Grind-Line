@@ -91,3 +91,13 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - Everything inside was placed relative to the floor and ceiling heights, so raising the studio floor 1.6 studs (for three front steps) was a one-line change in the map (`APT.floor`, `APT.height`).
 - Upstairs windows get blinds half drawn, so the empty upper floor doesn't show.
 - Walls with many openings get `Storefront.solidWall`: it splits the wall into columns at every opening edge and fills each column around its openings, so stacked windows on two floors work.
+
+## Porch steps meet the front walk
+
+- Steps are counted from the porch floor down to the top of the front walk (`WALK_TOP`, 0.4), not down to the ground. The last rise ends on the walk itself, so the bottom step never sinks into the lawn and the walk runs right under it (0.3 studs of overlap).
+- The house kit returns how far the steps reach (`stepsFront`), and Maplewood extends the front walk to exactly that point. `Colonial.build(..., walkTop)` and `Colonial.stepsFront(walkTop)` do the same for the colonial; without `walkTop` (the benchmark scene) it keeps three steps to the ground.
+
+## Tall grass stays on the lawn
+
+- Mowing spots sit on a 2-stud grid, and the server leaves out cells covered by walks, steps or the mailbox. A spot with fewer than four neighbors a cell away is on the edge of the lawn.
+- Edge tufts are drawn 0.85–0.95 of a cell wide instead of 1.3–1.55, so they stay inside the lawn and off the walk, driveway and curb; inside tufts still overlap for a full look. On the eight Maplewood lawns this took the tufts reaching over paving or past the lawn's edge from 655 to none.

@@ -85,7 +85,7 @@ local function porch(m: Instance, f: CFrame, c: Home.Colors)
 	})
 	local steps = 3
 	local rise = (FLOOR - PLAZA) / steps
-	for i = 1, steps do
+	for i = 1, steps - 1 do -- the last rise ends on the plaza
 		box(p, "Step", f, V(-2.6, PLAZA - 0.3, depth), V(2.6, FLOOR - i * rise, depth + i * 0.55), brick)
 	end
 	-- columns, beam and ceiling

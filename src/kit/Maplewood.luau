@@ -25,6 +25,7 @@ local P = Build.Palette
 -- tools/build-map.luau buildLot: lawn x 2-46 from z 1, front walk x 20-25 z 1-34, driveway x 48-62
 -- z 0-46. Which house goes where, and its flower beds, are in MaplewoodLots (shared with the map). The lot frame is read from each lot's Lawn part.
 local WALK_X0, WALK_X1, WALK_END = 20, 25, 34
+local WALK_TOP = 0.4 -- the front walk's top; porch steps come down to it
 local DOOR_X = 22.5 -- every house's front door lines up with the walk
 local GARAGE_X, GARAGE_Z = 55, 54.4 -- garage front (and its door trim) just behind the driveway end (z 46)
 
@@ -124,13 +125,13 @@ local function buildLot(root: Instance, lot: Model, info: HouseInfo)
 		local D = Colonial.Dimensions
 		-- the colonial's door is at local x -1.0
 		local origin = at(DOOR_X + 1.0, frontWall + D.halfDepth)
-		local house = Colonial.build(m, origin, colors)
+		local house = Colonial.build(m, origin, colors, WALK_TOP)
 		house:SetAttribute("NoGrass", true) -- GrassService grows no blades under it
 		local face = Home.faceFrame(origin, V(0, 0, -D.halfDepth), V(0, 0, -1))
 		Home.number(house, face, 1.0, D.floor0 + 8.6 + 0.55, number, D.porchFront - 0.62 + 0.7)
 		Shade.house(shade, origin, D.halfWidth + 0.1, D.halfDepth + 0.1, 24, { { -15.2, 2.7 } })
 		Shade.porch(shade, origin, -15, 2.6, -D.halfDepth, D.floor0 + 8.6 + 1.0)
-		stepsFront = D.stepsFront
+		stepsFront = Colonial.stepsFront(WALK_TOP)
 	else
 		local plan = if info.design == "Ranch" then Home.Ranch else Home.CapeCod
 		local origin = at(DOOR_X, frontWall + plan.hd)
@@ -149,10 +150,18 @@ local function buildLot(root: Instance, lot: Model, info: HouseInfo)
 	-- walk from the end of the map's front walk up to the steps
 	local walkTo = frontWall - stepsFront
 	if walkTo > WALK_END then
-		Build.box(m, "FrontWalk", at(0, 0), V(WALK_X0, 0, WALK_END - 0.05), V(WALK_X1, 0.4, walkTo + 0.3), {
-			color = P.Concrete,
-			finish = Build.Finish.Concrete,
-		}):SetAttribute("NoGrass", true)
+		Build.box(
+			m,
+			"FrontWalk",
+			at(0, 0),
+			V(WALK_X0, 0, WALK_END - 0.05),
+			V(WALK_X1, WALK_TOP, walkTo + 0.3),
+			{
+				color = P.Concrete,
+				finish = Build.Finish.Concrete,
+			}
+		)
+			:SetAttribute("NoGrass", true)
 	end
 
 	-- garage at the end of the driveway, in the house's colors

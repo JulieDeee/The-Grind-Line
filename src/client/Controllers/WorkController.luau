@@ -34,6 +34,7 @@ local KEEP_AFTER = 8 -- seconds a finished lawn or driveway stays done before it
 local KEEP_GARDEN = 20 -- a finished garden's flowers stay longer, to be admired
 local TUFT_SPREAD = { 1.3, 1.55 } -- a tuft is this many spots wide (random), so tufts overlap
 local TUFT_HEIGHT = { 1.0, 1.35 } -- studs
+local EDGE_SPREAD = { 0.85, 0.95 } -- tufts on the edge of a lawn stay inside it, off walks and driveways
 local CUT_SECONDS = 0.18 -- how long a tuft takes to shrink away under the mower
 local WEED = Color3.fromRGB(70, 110, 40)
 local LEAF_COLORS = {
@@ -79,6 +80,7 @@ type Work = {
 	visuals: { [number]: Instance },
 	folder: Folder,
 	queue: { number },
+	edge: { [number]: boolean }?, -- spots on the edge of their site (fewer than four neighbors)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -524,13 +526,40 @@ end
 -- A tuft of tall grass on a mowing spot, turned and sized at random so the lawn has no pattern.
 -- One mesh per spot, with no collision, queries or shadows, so a whole lawn stays light on phones.
 -- If the mesh hasn't loaded the spot shows nothing (the short lawn), never a block.
+-- True if a spot is on the edge of its site: spots sit on a grid, so one inside has four neighbors a
+-- cell away; one by a walk, the driveway, a bed or anything blocking the lawn has fewer.
+local function onEdge(w: Work, index: number, cell: number): boolean
+	local edge = w.edge or {}
+	w.edge = edge
+	local known = edge[index]
+	if known ~= nil then
+		return known
+	end
+	local p = w.spots[index]
+	local range = w.ranges[w.stepOf[index]]
+	local near = 0
+	for j = range.first, range.last do
+		local q = w.spots[j]
+		if q and j ~= index then
+			local dx, dz = q.X - p.X, q.Z - p.Z
+			local d2 = dx * dx + dz * dz
+			if d2 > (cell * 0.5) ^ 2 and d2 < (cell * 1.2) ^ 2 then
+				near += 1
+			end
+		end
+	end
+	edge[index] = near < 4
+	return edge[index]
+end
+
 local function makeTuft(w: Work, index: number): BasePart?
 	local template = meshTemplate("GrassTuft")
 	if not template then
 		return nil
 	end
 	local cell = w.def.steps[w.stepOf[index]].cellSize
-	local width = cell * random:NextNumber(TUFT_SPREAD[1], TUFT_SPREAD[2])
+	local spread = if onEdge(w, index, cell) then EDGE_SPREAD else TUFT_SPREAD
+	local width = cell * random:NextNumber(spread[1], spread[2])
 	local h = random:NextNumber(TUFT_HEIGHT[1], TUFT_HEIGHT[2])
 	local tuft = template:Clone()
 	tuft.Anchored = true

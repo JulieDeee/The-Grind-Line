@@ -288,6 +288,8 @@ end
 
 -- Covered porch on the front face frame `f`: deck on a brick base, columns, railings beside the
 -- steps, a low shed roof from the wall out past the beam, a ceiling light and concrete steps.
+local WALK_TOP = 0.4 -- the front walk the porch steps come down to (Maplewood)
+
 local function porch(
 	house: Model,
 	f: CFrame,
@@ -425,17 +427,18 @@ local function porch(
 	glow.Shadows = true
 	glow.Parent = light
 
-	-- concrete steps down to the walk
-	local steps = math.max(1, math.floor(floor / 0.6 + 0.5))
-	local rise = floor / steps
-	for i = 1, steps do
+	-- concrete steps down to the front walk, which is WALK_TOP high: the last rise ends on the walk
+	-- itself, so no step is buried in the ground
+	local steps = math.max(1, math.floor((floor - WALK_TOP) / 0.6 + 0.5))
+	local rise = (floor - WALK_TOP) / steps
+	for i = 1, steps - 1 do
 		local z0 = o.depth + (i - 1) * 1.1
 		box(m, "Step", f, V(stepsX0, -0.3, o.depth - 0.05), V(stepsX1, floor - i * rise, z0 + 1.1), {
 			color = P.Concrete,
 			finish = F.Concrete,
 		})
 	end
-	return o.depth + steps * 1.1
+	return o.depth + (steps - 1) * 1.1
 end
 
 -- A front dormer on a side-gabled roof: a small sided box with a window and its own gable roof.

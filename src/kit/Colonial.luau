@@ -116,7 +116,19 @@ end
 
 -- Front porch on the front face frame `f` (x across the front as seen from the street).
 local PORCH_X0, PORCH_X1, PORCH_D = -2.6, 15.0, 7.0
-local function porch(house: Model, f: CFrame, style: Style)
+
+-- How many risers from the porch floor down to a front walk walkTop high (about 0.6 each).
+function Colonial.stepCount(walkTop: number): number
+	return math.max(1, math.floor((FLOOR0 - walkTop) / 0.6 + 0.5))
+end
+
+-- How far in front of the front wall the steps reach, coming down to a walk walkTop high.
+function Colonial.stepsFront(walkTop: number): number
+	return PORCH_D + (Colonial.stepCount(walkTop) - 1) * 1.1
+end
+-- walkTop: the height of the front walk the steps come down to. Without it there are three steps
+-- down to the ground (the benchmark scene).
+local function porch(house: Model, f: CFrame, style: Style, walkTop: number?)
 	local m = Build.model(house, "Porch")
 	-- brick base and painted deck
 	box(
@@ -253,9 +265,11 @@ local function porch(house: Model, f: CFrame, style: Style)
 	glow.Shadows = true
 	glow.Parent = light
 
-	-- concrete steps down to the walk
-	local stepRise = FLOOR0 / 3
-	for i = 1, 3 do
+	-- concrete steps down to the walk (the last rise ends on the walk itself)
+	local base = walkTop or 0
+	local count = if walkTop then Colonial.stepCount(walkTop) else 3
+	local stepRise = (FLOOR0 - base) / count
+	for i = 1, if walkTop then count - 1 else count do
 		local z0 = PORCH_D + (i - 1) * 1.1
 		box(
 			m,
@@ -507,7 +521,7 @@ local function interior(house: Model, origin: CFrame)
 	lightFixture(m, origin * CFrame.new(-12.3, 22.85, 10.5), 12)
 end
 
-function Colonial.build(parent: Instance, origin: CFrame, style: Style?): Model
+function Colonial.build(parent: Instance, origin: CFrame, style: Style?, walkTop: number?): Model
 	local s = style or Colonial.Styles.Cream
 	Pieces.resetCache()
 	local house = Build.model(parent, "House", { Style = "Colonial" })
@@ -642,7 +656,7 @@ function Colonial.build(parent: Instance, origin: CFrame, style: Style?): Model
 		)
 	end
 
-	porch(house, front, s)
+	porch(house, front, s, walkTop)
 	interior(house, origin)
 	return house
 end
@@ -677,7 +691,7 @@ Colonial.Dimensions = {
 	floor0 = FLOOR0,
 	floor1 = FLOOR1,
 	porchFront = PORCH_D, -- the porch reaches this far in front of the front wall
-	stepsFront = PORCH_D + 3.3,
+	stepsFront = PORCH_D + 3.3, -- three steps to the ground (the benchmark); see Colonial.stepsFront
 	walkX = 1.0, -- front walk centered on the door (front-face x, = -local X)
 }
 
