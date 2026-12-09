@@ -21,9 +21,10 @@ local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 
 local DogController = {}
 
-local BEHIND = 3.2 -- studs along the walker's path the dog stays behind them
-local SIDE = 1.6 -- studs to the walker's left
-local LEASH_LENGTH = 6.5 -- with less distance than this the leash sags
+local BEHIND = 2.4 -- studs along the walker's path the dog stays behind them
+-- Studs to the walker's right, the leash hand's side, so the leash runs out clear of their legs.
+local SIDE = 2.4
+local LEASH_LENGTH = 5.4 -- with less distance than this the leash sags
 local TRAIL_STEP = 0.4 -- studs between remembered points of the walker's path
 local TRAIL_KEEP = 40 -- studs of path remembered
 local CATCH_UP = 1.6 -- the dog can go this much faster than its walker to catch up
@@ -241,8 +242,8 @@ local function add(owner: Model)
 	leash.Transparency = NumberSequence.new(0)
 	leash.Parent = endPart
 
-	-- Start just behind the walker (at the front door).
-	local start = root.Position - root.CFrame.LookVector * BEHIND
+	-- Start just behind the walker, on the leash side (at the front door).
+	local start = root.Position - root.CFrame.LookVector * BEHIND + root.CFrame.RightVector * SIDE
 	local ground = groundBelow(start, { owner, model }) or (root.Position.Y - 3)
 	local look3 = root.CFrame.LookVector
 	model.Parent = Workspace
@@ -298,13 +299,13 @@ local function step(dog: Dog, dt: number)
 		end
 	end
 
-	-- Where it should be: behind on the path, a little to the left.
+	-- Where it should be: a little behind on the path, out to the right (the leash hand).
 	local spot = alongTrail(trail, BEHIND)
 	local ahead = here - spot
 	local flatAhead = Vector3.new(ahead.X, 0, ahead.Z)
 	local side = if flatAhead.Magnitude > 0.1
-		then flatAhead.Unit:Cross(Vector3.yAxis) * -SIDE
-		else root.CFrame.RightVector * -SIDE
+		then flatAhead.Unit:Cross(Vector3.yAxis) * SIDE
+		else root.CFrame.RightVector * SIDE
 	local goal = spot + side
 	local pos = dog.position
 	local toGoal = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)

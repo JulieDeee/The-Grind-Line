@@ -56,6 +56,33 @@ DogWalks.BREEDS = {
 			Red = { tint = { 214, 150, 112 } },
 		},
 	},
+	-- Same maker and rig as the retriever, with the same walk: one coat each (dark fur can't be tinted).
+	BlackLabrador = {
+		displayName = "Black Labrador",
+		model = "BlackLabrador",
+		walkName = "LabradorBlack_Animated_Walk_Loop",
+		idleName = "LabradorBlack_Animated_Idle_Breathing",
+		walkSpeed = 3.1,
+		stride = 1.3,
+		height = 1.17,
+		collar = "DEF-spine.009",
+		coats = {
+			Black = { tint = { 255, 255, 255 } },
+		},
+	},
+	BorderCollie = {
+		displayName = "Border Collie",
+		model = "BorderCollie",
+		walkName = "BorderCollieMattie_Animated_Walk_Loop",
+		idleName = "BorderCollieMattie_Animated_Idle_Breathing",
+		walkSpeed = 3.1,
+		stride = 1.3,
+		height = 1.16,
+		collar = "DEF-spine.009",
+		coats = {
+			BlackAndWhite = { tint = { 255, 255, 255 } },
+		},
+	},
 } :: { [string]: Breed }
 
 local stops: { [string]: Stop } = {

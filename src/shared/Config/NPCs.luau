@@ -97,7 +97,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "12 Oak Ln",
 		personality = "Busy dad who coaches youth soccer on weekends; friendly, talks fast, always in a hurry.",
 		jobs = { "LawnMowing", "LeafBlowing", "DogWalking", "FencePainting" },
-		dog = { name = "Rocco", breed = "GoldenRetriever", coat = "Red", size = 1.05 },
+		dog = { name = "Rocco", breed = "BorderCollie", coat = "BlackAndWhite", size = 1.05 },
 		levelRequired = 2,
 		starsRequired = 1,
 		lines = {
@@ -371,7 +371,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Maplewood Apartments, unit 2A",
 		personality = "ER nurse working double shifts; tired, grateful, very direct.",
 		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning" },
-		dog = { name = "Pepper", breed = "GoldenRetriever", coat = "Red" },
+		dog = { name = "Pepper", breed = "BlackLabrador", coat = "Black" },
 		levelRequired = 4,
 		starsRequired = 1,
 		lines = {

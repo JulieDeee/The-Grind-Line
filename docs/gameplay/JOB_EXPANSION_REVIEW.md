@@ -208,12 +208,16 @@ won't call until those jobs and sites are added.
 - **Routes** (Config/DogWalks, data only): Park loop from Maple Ave, Park loop from Main Street,
   and Birch Ct and Main Street. Pickups list which routes they use, so routes can be added later.
   Maplewood Park is on two of them, and on the extras of the third.
-- **The dog** (DogController): a rigged Golden Retriever from the Creator Store (free, no scripts,
-  RSG_Ukraine, asset 72361172511972), kept in the place at ReplicatedStorage.Dogs. Its own walk
-  and idle keyframes are played on its bones from code (no uploaded animations). It follows its
-  walker's path a few studs behind and to the side, turns smoothly, stays on the ground and
-  catches up after a respawn; three coats (golden, cream, red) and sizes. A red leash runs from
-  the loop in the hand to the collar and sags with slack. Every player sees every dog.
+- **The dogs** (DogController): three rigged breeds from the same Creator Store maker (RSG_Ukraine,
+  free, no scripts), kept in the place at ReplicatedStorage.Dogs: Golden Retriever (72361172511972;
+  Biscuit and Sunny), Border Collie (83794163005051; Rocco) and Black Labrador (115260609288950;
+  Pepper). They share one rig and walk, so a breed is a few lines of data. Their own walk and idle
+  keyframes are played on their bones from code (no uploaded animations). The dog follows its
+  walker's path a little behind and out to the right, on the leash hand's side so the leash stays
+  clear of the walker's legs; it turns smoothly, stays on the ground and catches up after a
+  respawn. Retriever coats (golden, cream, red) and sizes vary. A red leash runs from the loop in
+  the hand to the collar and sags a little with slack. The same maker sells rigged Beagle, Cocker
+  Spaniel, Papillon, Sheltie and Terrier dogs ($7.99 each) that would drop in the same way. Every player sees every dog.
 - **Walking pace:** 10 studs/s while the leash is on (players otherwise walk at 16), so the dog's
   walk can keep up without its legs blurring. One setting (`DogWalks.WALK_SPEED`).
 - **Guide:** the trail and pin lead from stop to stop, with the stop's name on the pin. The job
