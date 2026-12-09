@@ -28,14 +28,15 @@ MaplewoodLots.FrontWall = { Colonial = 47.5, Ranch = 46.5, CapeCod = 47.0 } :: {
 
 -- The two flower beds (the gardening job site) for each design: 10 and 13 wide (10 and 14
 -- flowers), 4 deep, set 0.3 off the house. They sit either side of the porch; the colonial's porch
--- runs along most of its front, so its west bed lines the front of the porch instead.
+-- runs along most of its front, so its west bed lines the front of the porch instead, 0.3 off
+-- the porch's brick base like the others are off the wall.
 MaplewoodLots.Beds = {
-	Colonial = { { x0 = 8.5, x1 = 18.5, z0 = 32.9 }, { x0 = 26.4, x1 = 39.4, z0 = 43.05 } },
+	Colonial = { { x0 = 8.5, x1 = 18.5, z0 = 36.1 }, { x0 = 26.4, x1 = 39.4, z0 = 43.05 } },
 	Ranch = { { x0 = 4, x1 = 14, z0 = 42.05 }, { x0 = 29.5, x1 = 42.5, z0 = 42.05 } },
 	CapeCod = { { x0 = 8, x1 = 18, z0 = 42.55 }, { x0 = 27, x1 = 40, z0 = 42.55 } },
 } :: { [string]: { Bed } }
 
 -- How far back each design's front lawn reaches (the colonial's stops short of its porch bed).
-MaplewoodLots.LawnEnd = { Colonial = 32.6, Ranch = 34, CapeCod = 34 } :: { [string]: number }
+MaplewoodLots.LawnEnd = { Colonial = 35.8, Ranch = 34, CapeCod = 34 } :: { [string]: number }
 
 return MaplewoodLots
