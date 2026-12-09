@@ -16,6 +16,9 @@
     "ServerStorage": {
       "ServerPackages": {
         "$path": "ServerPackages"
+      },
+      "GrindLineKit": {
+        "$path": "src/kit"
       }
     },
     "StarterPlayer": {
@@ -33,53 +36,133 @@
         "$properties": {
           "Decoration": true,
           "GrassLength": 0.7
+        },
+        "Clouds": {
+          "$className": "Clouds",
+          "$properties": {
+            "Cover": 0.42,
+            "Density": 0.75,
+            "Color": [1.0, 1.0, 1.0]
+          }
+        }
+      }
+    },
+    "MaterialService": {
+      "GrindLine": {
+        "$className": "Folder",
+        "GL_Siding": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "WoodPlanks",
+            "ColorMap": "rbxassetid://130408006865341",
+            "NormalMap": "rbxassetid://71502749427940",
+            "RoughnessMap": "rbxassetid://103296258012083",
+            "StudsPerTile": 7
+          }
+        },
+        "GL_RoofShingles": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "RoofShingles",
+            "ColorMap": "rbxassetid://122963167944138",
+            "NormalMap": "rbxassetid://120988758966103",
+            "RoughnessMap": "rbxassetid://109344714944539",
+            "StudsPerTile": 5
+          }
+        },
+        "GL_Lawn": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Grass",
+            "ColorMap": "rbxassetid://124085679517378",
+            "NormalMap": "rbxassetid://82600990023499",
+            "RoughnessMap": "rbxassetid://117904542821657",
+            "StudsPerTile": 14
+          }
+        },
+        "GL_CleanConcrete": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Concrete",
+            "ColorMap": "rbxassetid://124034366289822",
+            "NormalMap": "rbxassetid://135030510322889",
+            "RoughnessMap": "rbxassetid://109344714944539",
+            "StudsPerTile": 10
+          }
+        },
+        "GL_FoundationBrick": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Brick",
+            "ColorMap": "rbxassetid://119635140999639",
+            "NormalMap": "rbxassetid://112386946663901",
+            "RoughnessMap": "rbxassetid://96238173318354",
+            "StudsPerTile": 6.5
+          }
         }
       }
     },
     "Lighting": {
       "$properties": {
         "Technology": "Future",
-        "ClockTime": 14.5,
+        "GlobalShadows": true,
+        "ClockTime": 15.6,
         "GeographicLatitude": 35,
-        "Brightness": 3,
-        "ShadowSoftness": 0.2,
-        "OutdoorAmbient": [0.45, 0.46, 0.5],
-        "Ambient": [0.18, 0.18, 0.2],
-        "EnvironmentDiffuseScale": 1,
-        "EnvironmentSpecularScale": 1
+        "Brightness": 2.3,
+        "ExposureCompensation": -0.15,
+        "ColorShift_Top": [1.0, 0.839, 0.627],
+        "ShadowSoftness": 0.75,
+        "OutdoorAmbient": [0.478, 0.494, 0.549],
+        "Ambient": [0.282, 0.267, 0.251],
+        "EnvironmentDiffuseScale": 0.45,
+        "EnvironmentSpecularScale": 0.6
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SkyboxBk": "rbxassetid://127682675751881",
+          "SkyboxFt": "rbxassetid://127682675751881",
+          "SkyboxLf": "rbxassetid://127682675751881",
+          "SkyboxRt": "rbxassetid://127682675751881",
+          "SkyboxUp": "rbxassetid://125533969520055",
+          "SkyboxDn": "rbxassetid://88845401125371",
+          "CelestialBodiesShown": true,
+          "SunAngularSize": 12,
+          "StarCount": 0
+        }
       },
       "Atmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.3,
-          "Offset": 0.15,
-          "Color": [0.78, 0.82, 0.87],
-          "Decay": [0.45, 0.5, 0.58],
-          "Glare": 0.15,
-          "Haze": 1.6
+          "Density": 0.22,
+          "Offset": 0.05,
+          "Color": [0.69, 0.8, 0.925],
+          "Decay": [0.463, 0.588, 0.769],
+          "Glare": 0,
+          "Haze": 0.25
         }
       },
       "ColorCorrection": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Brightness": 0.01,
-          "Contrast": 0.1,
-          "Saturation": -0.1,
-          "TintColor": [1.0, 0.98, 0.95]
+          "Brightness": -0.03,
+          "Contrast": 0.12,
+          "Saturation": 0.06,
+          "TintColor": [1.0, 0.973, 0.925]
         }
       },
       "Bloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.3,
-          "Size": 24,
-          "Threshold": 1.8
+          "Intensity": 0.12,
+          "Size": 20,
+          "Threshold": 2.4
         }
       },
       "SunRays": {
         "$className": "SunRaysEffect",
         "$properties": {
-          "Intensity": 0.03,
+          "Intensity": 0.01,
           "Spread": 0.5
         }
       }

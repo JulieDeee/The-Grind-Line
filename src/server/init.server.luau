@@ -16,6 +16,7 @@ local SERVICE_ORDER = {
 	"JobService",
 	"CallService",
 	"DevService",
+	"DoorService",
 }
 
 Net.createAll()
