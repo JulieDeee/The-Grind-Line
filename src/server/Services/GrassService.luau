@@ -6,6 +6,9 @@
 --     roads, sidewalks or driveways),
 --   * parts tagged TerrainGrass = "Replace" (the ground, lawns) are hidden so the terrain shows.
 --     Lawns stay as invisible job-site parts.
+--   * anything with the attribute NoGrass = true (the Studio-built houses, garages and walks in
+--     Workspace.Maplewood) gets bladeless terrain under its footprint, so no blades poke through
+--     low floors and steps.
 --
 -- The terrain surface must end up at Y = 0, level with the roads and sidewalks that sit on it. How
 -- high a filled block's surface lands depends on Roblox's voxel smoothing, so after filling, the
@@ -96,6 +99,27 @@ function GrassService.Start()
 		for _, zone in zones do
 			local p, s = zone.Position, zone.Size
 			fill(terrain, top, p.X, p.Z, s.X, s.Z, Enum.Material.Grass)
+		end
+		for _, item in Workspace:GetDescendants() do
+			if item:GetAttribute("NoGrass") == true then
+				local cf, s
+				if item:IsA("Model") then
+					cf, s = item:GetBoundingBox()
+				elseif item:IsA("BasePart") then
+					cf, s = item.CFrame, item.Size
+				end
+				if cf and s then
+					fill(
+						terrain,
+						top,
+						cf.Position.X,
+						cf.Position.Z,
+						s.X + 1,
+						s.Z + 1,
+						Enum.Material.LeafyGrass
+					)
+				end
+			end
 		end
 	end
 

@@ -45,3 +45,12 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - Compare from the same three-quarter camera each time: `[2948, 6.5, -24]` looking at `[2994, 12.5, 1]` for the benchmark house.
 - `screen_capture` sometimes returns the previous image. Move the camera a fraction of a stud to force a fresh capture.
 - Pictures the user sends as `.webp` must be converted to JPG (PowerShell PresentationCore) before `store_image` will take them.
+
+## Putting kit houses on the code-built map
+
+- The map generator (`tools/build-map.luau`) keeps every lot's job sites (lawn, beds, driveway, parked car), the front walk and the mailbox. Its greybox houses are switched off (`GREYBOX_HOUSES = false`).
+- The kit reads each lot's position from its `Lawn` part, so the two never disagree. It builds the houses in Studio into `Workspace.Maplewood`, which is saved in the place.
+- Every front door lines up with the lot's walk (lot x 22.5). Each design's front wall is set so its porch clears the flower beds.
+- **Job spots are worked out live:** any solid, visible part on a lawn, bed or driveway blocks spots. After building, check with `GetPartBoundsInBox` over each job part; the garage door trim once poked 0.2 studs over the driveway.
+- **Grass blades:** terrain grass with blades grows from the map's mask, which doesn't know about Studio-built things. Mark houses, garages and walks with the attribute `NoGrass = true`, and GrassService gives them bladeless terrain.
+- **Lots got deeper** (Birch Ct moved from z 110 to 126, map half-size from 200 to 232) to fit full-size houses with backyards. `lune run tools/build-map` checks walking times still fit (farthest job 23.8 s of 25).

@@ -26,7 +26,7 @@ local Font = roblox.Font
 local OUT_DIR = process.env.MAP_DIR or "map" -- MAP_DIR: write somewhere else for testing
 local WALK_SPEED = 16 -- Roblox default studs per second
 local MAX_WALK_SECONDS = 25
-local GRASS_AREA = 216 -- half-size of the terrain-grass area; a multiple of 4 (terrain voxel size)
+local GRASS_AREA = 248 -- half-size of the terrain-grass area; a multiple of 4 (terrain voxel size)
 local GRASS_CELL = 4 -- one terrain voxel
 
 ----------------------------------------------------------------------------------------------------
@@ -571,11 +571,11 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Layout constants
 ----------------------------------------------------------------------------------------------------
-local HALF = 200 -- playable area is -200..200 on X and Z
+local HALF = 232 -- playable area is -232..232 on X and Z (deepened from 200 for full-size houses with backyards)
 local ROAD_HALF = 14 -- main roads are 28 wide
 local WALK = 8 -- sidewalk width
 local CURB = 0.8 -- sidewalk height
-local BIRCH_Z = 110 -- Birch Ct center line
+local BIRCH_Z = 126 -- Birch Ct center line (Oak Ln lots are 86 deep, Birch Ct lots 88)
 local BIRCH_HALF = 10
 
 local LOT_W = 64
@@ -586,6 +586,11 @@ local BIRCH_FRONT_Z = BIRCH_Z + BIRCH_HALF + WALK -- 128
 local APT = { minX = -98, maxX = -42, minZ = -62, maxZ = -26, height = 14 }
 local DOOR = { x = -70, z = APT.maxZ } -- front door, faces the road (south)
 local SPAWN = { x = -82, z = -45 }
+
+-- The houses themselves are built in Studio from the kit (src/kit/Maplewood.luau) and saved in the
+-- place. The map keeps each lot's job sites (lawn, beds, driveway, parked car), the front walk and the
+-- mailbox. Set this to true to bring back the old code-built greybox houses.
+local GREYBOX_HOUSES = false
 
 ----------------------------------------------------------------------------------------------------
 -- Sections
@@ -1692,8 +1697,8 @@ local function buildLot(
 			"BedEdging",
 			{ X(span[1]) - 0.3, 0, Z(35.7) },
 			{ X(span[2]) + 0.3, 0.8, Z(36) },
-			COLORS.Sidewalk,
-			Enum.Material.Concrete
+			Color3.fromRGB(198, 164, 124), -- warm sandstone, like the benchmark beds
+			Enum.Material.Cobblestone
 		)
 	end
 
@@ -1723,318 +1728,343 @@ local function buildLot(
 	carBox.CanCollide = false
 	carBox:SetAttribute("Prop", "Car")
 
-	-- House style alternates: 1 = one-story with covered porch, 2 = two-story with portico
-	local style = if colorIndex % 2 == 1 then 1 else 2
-	local finish = HOUSE_FINISHES[(colorIndex - 1) % #HOUSE_FINISHES + 1]
-	local houseColor, houseMat = finish.color, finish.material
-	local accent = ACCENTS[(colorIndex - 1) % #ACCENTS + 1]
-	local roofColor = if colorIndex % 4 < 2 then COLORS.RoofA else COLORS.RoofB
-	local hx0, hx1, hz0, hz1 = X(4), X(46), Z(42), Z(62)
-	local hH = if style == 1 then 13 else 22
-	local house = model(lot, "House", { Style = style })
-
-	box(house, "Walls", { hx0, 0, hz0 }, { hx1, hH, hz1 }, houseColor, houseMat)
-	box(
-		house,
-		"Foundation",
-		{ hx0 - 0.3, 0, hz0 - 0.3 },
-		{ hx1 + 0.3, 1.2, hz1 + 0.3 },
-		COLORS.Foundation,
-		Enum.Material.Concrete
-	)
-	-- Corner boards
-	for _, cx3 in { hx0, hx1 } do
+	if not GREYBOX_HOUSES then
 		box(
-			house,
-			"CornerBoard",
-			{ cx3 - 0.35, 1.2, hz0 - 0.35 },
-			{ cx3 + 0.35, hH, hz0 + 0.35 },
-			COLORS.Trim
-		)
-		box(
-			house,
-			"CornerBoard",
-			{ cx3 - 0.35, 1.2, hz1 - 0.35 },
-			{ cx3 + 0.35, hH, hz1 + 0.35 },
-			COLORS.Trim
-		)
-	end
-	if style == 2 then
-		-- Band board between floors
-		box(house, "BandBoard", { hx0 - 0.3, 11, hz0 - 0.3 }, { hx1 + 0.3, 11.6, hz0 }, COLORS.Trim)
-	end
-
-	-- Front windows (with sills, aprons and shutters)
-	local winLow, winHigh = 4.5, 9.5
-	framedWindow(house, X(8), X(14), winLow, winHigh, hz0, -1, accent)
-	framedWindow(house, X(33), X(39), winLow, winHigh, hz0, -1, accent)
-	if style == 2 then
-		framedWindow(house, X(8), X(14), 13.5, 18.5, hz0, -1, accent)
-		framedWindow(house, X(19.5), X(25.5), 13.5, 18.5, hz0, -1, nil)
-		framedWindow(house, X(33), X(39), 13.5, 18.5, hz0, -1, accent)
-	end
-	-- Side windows (plain glass with a sill; trim helpers are front-facing only)
-	for _, side in { { hx0 - 0.1, hx0 }, { hx1, hx1 + 0.1 } } do
-		local g = box(
-			house,
-			"SideWindow",
-			{ side[1], winLow, hz0 + 7 },
-			{ side[2], winHigh, hz0 + 13 },
-			COLORS.Glass,
-			Enum.Material.Glass
-		)
-		g.Reflectance = 0.2
-	end
-
-	-- Front walk, porch / portico and door
-	local stepTop = if style == 1 then 1.4 else 0.7
-	local walkEnd = if style == 1 then 34 else 39
-	box(
-		lot,
-		"FrontWalk",
-		{ X(20), 0, Z(1) },
-		{ X(25), 0.4, Z(walkEnd) },
-		COLORS.Sidewalk,
-		Enum.Material.Concrete
-	)
-	if style == 1 then
-		local porch = model(house, "Porch")
-		box(
-			porch,
-			"Deck",
-			{ X(15), 0, hz0 - 6 },
-			{ X(30), stepTop, hz0 },
-			COLORS.Wood,
-			Enum.Material.WoodPlanks
-		)
-		box(
-			porch,
-			"Step",
-			{ X(19), 0, Z(34) },
-			{ X(26), 0.7, hz0 - 6 },
-			COLORS.Wood,
-			Enum.Material.WoodPlanks
-		)
-		for _, colX in { 15.2, 29.0 } do
-			box(
-				porch,
-				"Column",
-				{ X(colX), stepTop, hz0 - 6 },
-				{ X(colX + 0.8), 10.4, hz0 - 5.2 },
-				COLORS.Trim
-			)
-			box(
-				porch,
-				"ColumnBase",
-				{ X(colX) - 0.2, stepTop, hz0 - 6.2 },
-				{ X(colX + 0.8) + 0.2, stepTop + 0.6, hz0 - 5 },
-				COLORS.Trim
-			)
-		end
-		-- Railings between columns and house, leaving the steps open
-		for _, span in { { 15.2, 19 }, { 26, 29.8 } } do
-			box(
-				porch,
-				"Rail",
-				{ X(span[1]), stepTop + 2.6, hz0 - 5.9 },
-				{ X(span[2]), stepTop + 2.9, hz0 - 5.5 },
-				COLORS.Trim
-			)
-			for bx = span[1] + 0.6, span[2] - 0.3, 0.9 do
-				box(
-					porch,
-					"Baluster",
-					{ X(bx), stepTop, hz0 - 5.8 },
-					{ X(bx + 0.2), stepTop + 2.6, hz0 - 5.6 },
-					COLORS.Trim
-				)
-			end
-		end
-		box(
-			porch,
-			"Roof",
-			{ X(14.5), 10.4, hz0 - 6.6 },
-			{ X(30.5), 11.0, hz0 },
-			roofColor,
-			Enum.Material.Slate
-		)
-		box(porch, "Fascia", { X(14.5), 9.9, hz0 - 6.8 }, { X(30.5), 10.6, hz0 - 6.5 }, COLORS.Trim)
-	else
-		local portico = model(house, "Portico")
-		box(
-			portico,
-			"Step",
-			{ X(18), 0, hz0 - 3 },
-			{ X(27), stepTop, hz0 },
+			lot,
+			"FrontWalk",
+			{ X(20), 0, Z(1) },
+			{ X(25), 0.4, Z(34) },
 			COLORS.Sidewalk,
 			Enum.Material.Concrete
 		)
-		for _, colX in { 18.6, 25.8 } do
+	end
+	if GREYBOX_HOUSES then
+		-- House style alternates: 1 = one-story with covered porch, 2 = two-story with portico
+		local style = if colorIndex % 2 == 1 then 1 else 2
+		local finish = HOUSE_FINISHES[(colorIndex - 1) % #HOUSE_FINISHES + 1]
+		local houseColor, houseMat = finish.color, finish.material
+		local accent = ACCENTS[(colorIndex - 1) % #ACCENTS + 1]
+		local roofColor = if colorIndex % 4 < 2 then COLORS.RoofA else COLORS.RoofB
+		local hx0, hx1, hz0, hz1 = X(4), X(46), Z(42), Z(62)
+		local hH = if style == 1 then 13 else 22
+		local house = model(lot, "House", { Style = style })
+
+		box(house, "Walls", { hx0, 0, hz0 }, { hx1, hH, hz1 }, houseColor, houseMat)
+		box(
+			house,
+			"Foundation",
+			{ hx0 - 0.3, 0, hz0 - 0.3 },
+			{ hx1 + 0.3, 1.2, hz1 + 0.3 },
+			COLORS.Foundation,
+			Enum.Material.Concrete
+		)
+		-- Corner boards
+		for _, cx3 in { hx0, hx1 } do
 			box(
-				portico,
-				"Column",
-				{ X(colX), stepTop, hz0 - 2.8 },
-				{ X(colX + 0.6), 10.0, hz0 - 2.2 },
+				house,
+				"CornerBoard",
+				{ cx3 - 0.35, 1.2, hz0 - 0.35 },
+				{ cx3 + 0.35, hH, hz0 + 0.35 },
+				COLORS.Trim
+			)
+			box(
+				house,
+				"CornerBoard",
+				{ cx3 - 0.35, 1.2, hz1 - 0.35 },
+				{ cx3 + 0.35, hH, hz1 + 0.35 },
 				COLORS.Trim
 			)
 		end
-		box(portico, "Roof", { X(18), 10.0, hz0 - 3.4 }, { X(27), 10.6, hz0 }, roofColor, Enum.Material.Slate)
-		box(portico, "Fascia", { X(18), 9.5, hz0 - 3.6 }, { X(27), 10.2, hz0 - 3.3 }, COLORS.Trim)
-	end
-	frontDoor(house, X(20), X(25), stepTop, stepTop + 8, hz0, -1, accent)
-	-- Porch light: a realistic black wall lantern (Config/Props "PorchLantern", put in by PropService
-	-- when the game runs). This box marks where it goes; its back faces the wall.
-	local lampBox = box(
-		house,
-		"PorchLight",
-		{ X(25.9), stepTop + 5.2, hz0 - 1.3 },
-		{ X(27.2), stepTop + 7, hz0 },
-		COLORS.Knob,
-		Enum.Material.Neon
-	)
-	lampBox.CFrame = lampBox.CFrame * CFrame.Angles(0, math.pi, 0)
-	lampBox:SetAttribute("Prop", "PorchLantern")
-
-	-- Roof: two tilted slabs meeting at a ridge running east-west
-	local depth = hz1 - hz0
-	local angle = math.rad(28)
-	local slab = (depth / 2 + 1.5) / math.cos(angle)
-	local ridgeZ = (hz0 + hz1) / 2
-	local rise = (depth / 2) * math.tan(angle)
-	local width = hx1 - hx0 + 3
-	local cx2 = (hx0 + hx1) / 2
-	local slabY = hH + rise / 2 + 0.5
-	for _, side in { -1, 1 } do
-		-- side -1 = front slope (rises toward +Z), side 1 = back slope
-		local offset = side * (slab / 2) * math.cos(angle)
-		local cf = CFrame.new(cx2, slabY, ridgeZ + offset) * CFrame.Angles(side * angle, 0, 0)
-		basePart("Part", house, "Roof", Vector3.new(width, 1, slab), cf, roofColor, Enum.Material.Slate)
-	end
-	box(
-		house,
-		"RidgeCap",
-		{ cx2 - width / 2, hH + rise + 0.6, ridgeZ - 0.7 },
-		{ cx2 + width / 2, hH + rise + 1.3, ridgeZ + 0.7 },
-		roofColor,
-		Enum.Material.Slate
-	)
-	-- Fascia boards along both eaves
-	local eaveY = slabY - (slab / 2) * math.sin(angle)
-	box(
-		house,
-		"Fascia",
-		{ hx0 - 1.5, eaveY - 1.2, hz0 - 1.9 },
-		{ hx1 + 1.5, eaveY - 0.1, hz0 - 1.4 },
-		COLORS.Trim
-	)
-	box(
-		house,
-		"Fascia",
-		{ hx0 - 1.5, eaveY - 1.2, hz1 + 1.4 },
-		{ hx1 + 1.5, eaveY - 0.1, hz1 + 1.9 },
-		COLORS.Trim
-	)
-	box(house, "Soffit", { hx0 - 1.5, eaveY - 1.2, hz0 - 1.5 }, { hx1 + 1.5, eaveY - 0.9, hz0 }, COLORS.Trim)
-	-- Gable ends (stacked boards fill the triangle) with a rake trim board
-	for i = 0, 5 do
-		local frac = i / 6
-		local half = (depth / 2) * (1 - frac)
-		local y = hH + rise * frac
-		for _, ex in { hx0, hx1 - 0.6 } do
-			box(
-				house,
-				"Gable",
-				{ ex, y, ridgeZ - half },
-				{ ex + 0.6, y + rise / 6, ridgeZ + half },
-				houseColor,
-				houseMat
-			)
+		if style == 2 then
+			-- Band board between floors
+			box(house, "BandBoard", { hx0 - 0.3, 11, hz0 - 0.3 }, { hx1 + 0.3, 11.6, hz0 }, COLORS.Trim)
 		end
-	end
-	-- Gable vent
-	for _, ex in { hx0 - 0.15, hx1 } do
+
+		-- Front windows (with sills, aprons and shutters)
+		local winLow, winHigh = 4.5, 9.5
+		framedWindow(house, X(8), X(14), winLow, winHigh, hz0, -1, accent)
+		framedWindow(house, X(33), X(39), winLow, winHigh, hz0, -1, accent)
+		if style == 2 then
+			framedWindow(house, X(8), X(14), 13.5, 18.5, hz0, -1, accent)
+			framedWindow(house, X(19.5), X(25.5), 13.5, 18.5, hz0, -1, nil)
+			framedWindow(house, X(33), X(39), 13.5, 18.5, hz0, -1, accent)
+		end
+		-- Side windows (plain glass with a sill; trim helpers are front-facing only)
+		for _, side in { { hx0 - 0.1, hx0 }, { hx1, hx1 + 0.1 } } do
+			local g = box(
+				house,
+				"SideWindow",
+				{ side[1], winLow, hz0 + 7 },
+				{ side[2], winHigh, hz0 + 13 },
+				COLORS.Glass,
+				Enum.Material.Glass
+			)
+			g.Reflectance = 0.2
+		end
+
+		-- Front walk, porch / portico and door
+		local stepTop = if style == 1 then 1.4 else 0.7
+		local walkEnd = if style == 1 then 34 else 39
+		box(
+			lot,
+			"FrontWalk",
+			{ X(20), 0, Z(1) },
+			{ X(25), 0.4, Z(walkEnd) },
+			COLORS.Sidewalk,
+			Enum.Material.Concrete
+		)
+		if style == 1 then
+			local porch = model(house, "Porch")
+			box(
+				porch,
+				"Deck",
+				{ X(15), 0, hz0 - 6 },
+				{ X(30), stepTop, hz0 },
+				COLORS.Wood,
+				Enum.Material.WoodPlanks
+			)
+			box(
+				porch,
+				"Step",
+				{ X(19), 0, Z(34) },
+				{ X(26), 0.7, hz0 - 6 },
+				COLORS.Wood,
+				Enum.Material.WoodPlanks
+			)
+			for _, colX in { 15.2, 29.0 } do
+				box(
+					porch,
+					"Column",
+					{ X(colX), stepTop, hz0 - 6 },
+					{ X(colX + 0.8), 10.4, hz0 - 5.2 },
+					COLORS.Trim
+				)
+				box(
+					porch,
+					"ColumnBase",
+					{ X(colX) - 0.2, stepTop, hz0 - 6.2 },
+					{ X(colX + 0.8) + 0.2, stepTop + 0.6, hz0 - 5 },
+					COLORS.Trim
+				)
+			end
+			-- Railings between columns and house, leaving the steps open
+			for _, span in { { 15.2, 19 }, { 26, 29.8 } } do
+				box(
+					porch,
+					"Rail",
+					{ X(span[1]), stepTop + 2.6, hz0 - 5.9 },
+					{ X(span[2]), stepTop + 2.9, hz0 - 5.5 },
+					COLORS.Trim
+				)
+				for bx = span[1] + 0.6, span[2] - 0.3, 0.9 do
+					box(
+						porch,
+						"Baluster",
+						{ X(bx), stepTop, hz0 - 5.8 },
+						{ X(bx + 0.2), stepTop + 2.6, hz0 - 5.6 },
+						COLORS.Trim
+					)
+				end
+			end
+			box(
+				porch,
+				"Roof",
+				{ X(14.5), 10.4, hz0 - 6.6 },
+				{ X(30.5), 11.0, hz0 },
+				roofColor,
+				Enum.Material.Slate
+			)
+			box(porch, "Fascia", { X(14.5), 9.9, hz0 - 6.8 }, { X(30.5), 10.6, hz0 - 6.5 }, COLORS.Trim)
+		else
+			local portico = model(house, "Portico")
+			box(
+				portico,
+				"Step",
+				{ X(18), 0, hz0 - 3 },
+				{ X(27), stepTop, hz0 },
+				COLORS.Sidewalk,
+				Enum.Material.Concrete
+			)
+			for _, colX in { 18.6, 25.8 } do
+				box(
+					portico,
+					"Column",
+					{ X(colX), stepTop, hz0 - 2.8 },
+					{ X(colX + 0.6), 10.0, hz0 - 2.2 },
+					COLORS.Trim
+				)
+			end
+			box(
+				portico,
+				"Roof",
+				{ X(18), 10.0, hz0 - 3.4 },
+				{ X(27), 10.6, hz0 },
+				roofColor,
+				Enum.Material.Slate
+			)
+			box(portico, "Fascia", { X(18), 9.5, hz0 - 3.6 }, { X(27), 10.2, hz0 - 3.3 }, COLORS.Trim)
+		end
+		frontDoor(house, X(20), X(25), stepTop, stepTop + 8, hz0, -1, accent)
+		-- Porch light: a realistic black wall lantern (Config/Props "PorchLantern", put in by PropService
+		-- when the game runs). This box marks where it goes; its back faces the wall.
+		local lampBox = box(
+			house,
+			"PorchLight",
+			{ X(25.9), stepTop + 5.2, hz0 - 1.3 },
+			{ X(27.2), stepTop + 7, hz0 },
+			COLORS.Knob,
+			Enum.Material.Neon
+		)
+		lampBox.CFrame = lampBox.CFrame * CFrame.Angles(0, math.pi, 0)
+		lampBox:SetAttribute("Prop", "PorchLantern")
+
+		-- Roof: two tilted slabs meeting at a ridge running east-west
+		local depth = hz1 - hz0
+		local angle = math.rad(28)
+		local slab = (depth / 2 + 1.5) / math.cos(angle)
+		local ridgeZ = (hz0 + hz1) / 2
+		local rise = (depth / 2) * math.tan(angle)
+		local width = hx1 - hx0 + 3
+		local cx2 = (hx0 + hx1) / 2
+		local slabY = hH + rise / 2 + 0.5
+		for _, side in { -1, 1 } do
+			-- side -1 = front slope (rises toward +Z), side 1 = back slope
+			local offset = side * (slab / 2) * math.cos(angle)
+			local cf = CFrame.new(cx2, slabY, ridgeZ + offset) * CFrame.Angles(side * angle, 0, 0)
+			basePart("Part", house, "Roof", Vector3.new(width, 1, slab), cf, roofColor, Enum.Material.Slate)
+		end
 		box(
 			house,
-			"GableVent",
-			{ ex, hH + rise * 0.35, ridgeZ - 1.5 },
-			{ ex + 0.15, hH + rise * 0.65, ridgeZ + 1.5 },
+			"RidgeCap",
+			{ cx2 - width / 2, hH + rise + 0.6, ridgeZ - 0.7 },
+			{ cx2 + width / 2, hH + rise + 1.3, ridgeZ + 0.7 },
+			roofColor,
+			Enum.Material.Slate
+		)
+		-- Fascia boards along both eaves
+		local eaveY = slabY - (slab / 2) * math.sin(angle)
+		box(
+			house,
+			"Fascia",
+			{ hx0 - 1.5, eaveY - 1.2, hz0 - 1.9 },
+			{ hx1 + 1.5, eaveY - 0.1, hz0 - 1.4 },
 			COLORS.Trim
 		)
-	end
-	-- Chimney through the back slope
-	local chX = hx1 - 9
-	box(
-		house,
-		"Chimney",
-		{ chX, hH - 2, ridgeZ + 2 },
-		{ chX + 3.4, hH + rise + 4, ridgeZ + 5.4 },
-		COLORS.Brick,
-		Enum.Material.Brick
-	)
-	box(
-		house,
-		"ChimneyCap",
-		{ chX - 0.3, hH + rise + 4, ridgeZ + 1.7 },
-		{ chX + 3.7, hH + rise + 4.5, ridgeZ + 5.7 },
-		COLORS.Foundation,
-		Enum.Material.Concrete
-	)
+		box(
+			house,
+			"Fascia",
+			{ hx0 - 1.5, eaveY - 1.2, hz1 + 1.4 },
+			{ hx1 + 1.5, eaveY - 0.1, hz1 + 1.9 },
+			COLORS.Trim
+		)
+		box(
+			house,
+			"Soffit",
+			{ hx0 - 1.5, eaveY - 1.2, hz0 - 1.5 },
+			{ hx1 + 1.5, eaveY - 0.9, hz0 },
+			COLORS.Trim
+		)
+		-- Gable ends (stacked boards fill the triangle) with a rake trim board
+		for i = 0, 5 do
+			local frac = i / 6
+			local half = (depth / 2) * (1 - frac)
+			local y = hH + rise * frac
+			for _, ex in { hx0, hx1 - 0.6 } do
+				box(
+					house,
+					"Gable",
+					{ ex, y, ridgeZ - half },
+					{ ex + 0.6, y + rise / 6, ridgeZ + half },
+					houseColor,
+					houseMat
+				)
+			end
+		end
+		-- Gable vent
+		for _, ex in { hx0 - 0.15, hx1 } do
+			box(
+				house,
+				"GableVent",
+				{ ex, hH + rise * 0.35, ridgeZ - 1.5 },
+				{ ex + 0.15, hH + rise * 0.65, ridgeZ + 1.5 },
+				COLORS.Trim
+			)
+		end
+		-- Chimney through the back slope
+		local chX = hx1 - 9
+		box(
+			house,
+			"Chimney",
+			{ chX, hH - 2, ridgeZ + 2 },
+			{ chX + 3.4, hH + rise + 4, ridgeZ + 5.4 },
+			COLORS.Brick,
+			Enum.Material.Brick
+		)
+		box(
+			house,
+			"ChimneyCap",
+			{ chX - 0.3, hH + rise + 4, ridgeZ + 1.7 },
+			{ chX + 3.7, hH + rise + 4.5, ridgeZ + 5.7 },
+			COLORS.Foundation,
+			Enum.Material.Concrete
+		)
 
-	-- Garage with a panelled door
-	local garage = model(lot, "Garage")
-	box(garage, "Walls", { X(47), 0, Z(46) }, { X(63), 11, Z(62) }, houseColor, houseMat)
-	box(
-		garage,
-		"Foundation",
-		{ X(47) - 0.3, 0, Z(46) - 0.3 },
-		{ X(63) + 0.3, 1.2, Z(62) + 0.3 },
-		COLORS.Foundation,
-		Enum.Material.Concrete
-	)
-	box(
-		garage,
-		"RoofCap",
-		{ X(46.5), 11, Z(45.5) },
-		{ X(63.5), 11.8, Z(62.5) },
-		roofColor,
-		Enum.Material.Slate
-	)
-	box(garage, "Fascia", { X(46.5), 10.5, Z(45.3) }, { X(63.5), 11.2, Z(45.6) }, COLORS.Trim)
-	local gz = Z(46)
-	box(garage, "Door", { X(49), 0.35, gz - 0.15 }, { X(61), 9, gz }, COLORS.Trim)
-	for _, gy in { 2.5, 4.6, 6.7 } do
+		-- Garage with a panelled door
+		local garage = model(lot, "Garage")
+		box(garage, "Walls", { X(47), 0, Z(46) }, { X(63), 11, Z(62) }, houseColor, houseMat)
 		box(
 			garage,
-			"PanelGroove",
-			{ X(49.3), gy - 0.08, gz - 0.25 },
-			{ X(60.7), gy + 0.08, gz - 0.15 },
-			COLORS.Sidewalk
+			"Foundation",
+			{ X(47) - 0.3, 0, Z(46) - 0.3 },
+			{ X(63) + 0.3, 1.2, Z(62) + 0.3 },
+			COLORS.Foundation,
+			Enum.Material.Concrete
 		)
-	end
-	for i = 0, 3 do
-		local wx = 49.8 + i * 2.85
-		local g = box(
+		box(
 			garage,
-			"DoorWindow",
-			{ X(wx), 7.2, gz - 0.25 },
-			{ X(wx + 2.2), 8.4, gz - 0.15 },
-			COLORS.Glass,
-			Enum.Material.Glass
+			"RoofCap",
+			{ X(46.5), 11, Z(45.5) },
+			{ X(63.5), 11.8, Z(62.5) },
+			roofColor,
+			Enum.Material.Slate
 		)
-		g.Reflectance = 0.2
-	end
-	casing(garage, X(49), X(61), 0.35, 9, gz, -1, { width = 0.8 })
+		box(garage, "Fascia", { X(46.5), 10.5, Z(45.3) }, { X(63.5), 11.2, Z(45.6) }, COLORS.Trim)
+		local gz = Z(46)
+		box(garage, "Door", { X(49), 0.35, gz - 0.15 }, { X(61), 9, gz }, COLORS.Trim)
+		for _, gy in { 2.5, 4.6, 6.7 } do
+			box(
+				garage,
+				"PanelGroove",
+				{ X(49.3), gy - 0.08, gz - 0.25 },
+				{ X(60.7), gy + 0.08, gz - 0.15 },
+				COLORS.Sidewalk
+			)
+		end
+		for i = 0, 3 do
+			local wx = 49.8 + i * 2.85
+			local g = box(
+				garage,
+				"DoorWindow",
+				{ X(wx), 7.2, gz - 0.25 },
+				{ X(wx + 2.2), 8.4, gz - 0.15 },
+				COLORS.Glass,
+				Enum.Material.Glass
+			)
+			g.Reflectance = 0.2
+		end
+		casing(garage, X(49), X(61), 0.35, 9, gz, -1, { width = 0.8 })
 
-	-- House number beside the door, to the right of the porch light: brass digits on a dark plaque
-	local plaque = box(
-		house,
-		"HouseNumber",
-		{ X(27.4), stepTop + 5.4, hz0 - 0.12 },
-		{ X(29.6), stepTop + 6.7, hz0 },
-		COLORS.Navy,
-		Enum.Material.Metal
-	)
-	sign(plaque, tostring(number), "Front", Color3.fromRGB(226, 190, 112)).LightInfluence = 0.4
+		-- House number beside the door, to the right of the porch light: brass digits on a dark plaque
+		local plaque = box(
+			house,
+			"HouseNumber",
+			{ X(27.4), stepTop + 5.4, hz0 - 0.12 },
+			{ X(29.6), stepTop + 6.7, hz0 },
+			COLORS.Navy,
+			Enum.Material.Metal
+		)
+		sign(plaque, tostring(number), "Front", Color3.fromRGB(226, 190, 112)).LightInfluence = 0.4
+	end
 
 	-- Curbside mailbox: a round-topped metal box on a wooden post, door facing the street, red
 	-- flag on the side, and the address on both sides like real stick-on mailbox numbers.
@@ -2123,7 +2153,9 @@ local function buildLot(
 	end
 
 	-- Tree in the side yard between this house and its western neighbor
-	tree(lot, X(-4), Z(54), 0.9)
+	if GREYBOX_HOUSES then
+		tree(lot, X(-4), Z(54), 0.9)
+	end
 	return lot
 end
 
@@ -2341,10 +2373,10 @@ section("Trees", function()
 			{ 170, -160 },
 			{ 185, -90 },
 			{ 140, -180 },
-			{ -190, 190 },
-			{ 190, 190 },
-			{ 0 - 40, 195 },
-			{ 40, 195 },
+			{ -190, HALF - 10 },
+			{ 190, HALF - 10 },
+			{ 0 - 40, HALF - 5 },
+			{ 40, HALF - 5 },
 		}
 	do
 		tree(root, t[1], t[2], 1)
@@ -2357,17 +2389,23 @@ section("TreeLine", function()
 	-- between Maplewood and the city.
 	local root = folder(nil, "TreeLine")
 	local r = rng(3, 17)
-	for _, row in { -218, -234 } do
+	for _, row in { -HALF - 18, -HALF - 34 } do
 		for x = -300, 300, 16 do
-			tree(root, x + r(-5, 5) + (if row == -234 then 8 else 0), row + r(-4, 4), r(0.95, 1.45), "Woods")
+			tree(
+				root,
+				x + r(-5, 5) + (if row == -HALF - 34 then 8 else 0),
+				row + r(-4, 4),
+				r(0.95, 1.45),
+				"Woods"
+			)
 		end
 	end
 	for x = -300, 300, 20 do
-		tree(root, x + r(-5, 5), 220 + r(-4, 4), r(0.9, 1.3), "Woods")
+		tree(root, x + r(-5, 5), HALF + 20 + r(-4, 4), r(0.9, 1.3), "Woods")
 	end
-	for z = -200, 200, 20 do
-		tree(root, -220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
-		tree(root, 220 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
+	for z = -HALF, HALF, 20 do
+		tree(root, -HALF - 20 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
+		tree(root, HALF + 20 + r(-4, 4), z + r(-5, 5), r(0.9, 1.3), "Woods")
 	end
 	return root
 end)

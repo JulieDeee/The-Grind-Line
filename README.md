@@ -44,9 +44,9 @@ Build a standalone place file (no Studio connection needed):
 rojo build -o build/TheGrindLine.rbxl
 ```
 
-## Map (Maplewood greybox)
+## Map (Maplewood)
 
-The map is generated from code so it stays in Git. Edit `tools/build-map.luau`, then:
+The streets, lots and job sites are generated from code so they stay in Git. The houses, garages and yard trees are built in Studio from the kit (`src/kit/Maplewood.luau`) and saved in the place; see [docs/world/ASSET_LIBRARY.md](docs/world/ASSET_LIBRARY.md) for the rebuild line. Regenerate the map first if lots move. Edit `tools/build-map.luau`, then:
 
 ```powershell
 lune run tools/build-map

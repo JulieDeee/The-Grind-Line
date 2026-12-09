@@ -18,6 +18,7 @@ How we work:
 - Reputation stars, with time limits and a penalty for quitting.
 - Visible job equipment.
 - The benchmark house, as the art standard. Checkpoint `checkpoint-benchmark-house`.
+- Milestone 1 done (2026-12-09): the 8 Maplewood houses, as three designs in eight colors, with garages and 2 to 5 trees each. Checkpoint `checkpoint-maplewood-houses`.
 
 ## Milestones
 

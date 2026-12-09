@@ -14,9 +14,17 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Gardening job vs. decorative flowers:** the job's planting spots overlap the bed's flowers. Keep the job strip of each bed open, or have the job replace decorative plants.
 - **Interior:** furnished, but plain walls and floors. Add trim, rugs, lamps and art.
 
+## Maplewood houses (2026-12-09)
+
+- **Part count:** about 5,300 parts for 8 houses, mostly window muntins, shutter louvers and railings. Merge the small trim into fewer parts, or swap far-away detail for simpler versions, before adding more streets.
+- **Interiors:** the ranch and Cape Cod have rooms and lights but no furniture, and the Cape Cod has no upstairs (the dormers look into the attic). The colonials are unfurnished too. Furniture comes with the lifestyle milestone.
+- **Colonial module** still has its own builder. Move it onto `Home` so all designs share one code path.
+- **Flower beds** are bare soil until a player does the gardening job. Add a few permanent shrubs at each end so they never look empty.
+- **Front yards:** the lawn part shows a dark outline edge in Edit mode (Play replaces it with terrain grass).
+- A runtime asset (`rbxassetid://203785492`) fails with "Asset type does not match". It is not in the saved place, so something loads it at runtime. Trace it.
+
 ## Maplewood greybox (until it is rebuilt)
 
-- **Houses (Oak Ln, Birch Ct):** code-built boxes. Rebuild with the kit.
 - **Apartment:** greybox shell with furniture. Give it a real exterior and better interior materials.
 - **Shops (Grocery, Bike Shop):** flat facades. Use real storefronts with signage.
 - **Park:** simple paths and benches. Add a fountain, a playground, a pond and real trees.

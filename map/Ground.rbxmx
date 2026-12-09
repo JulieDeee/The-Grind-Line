@@ -26,9 +26,9 @@
         <Color3uint8 name="Color3uint8">6326850</Color3uint8>
         <token name="Material">1280</token>
         <Vector3 name="size">
-          <X>432</X>
+          <X>496</X>
           <Y>2</Y>
-          <Z>432</Z>
+          <Z>496</Z>
         </Vector3>
         <token name="TopSurface">0</token>
       </Properties>
@@ -41,7 +41,7 @@
         <CoordinateFrame name="CFrame">
           <X>0</X>
           <Y>-1</Y>
-          <Z>-428</Z>
+          <Z>-444</Z>
           <R00>1</R00>
           <R01>0</R01>
           <R02>0</R02>
@@ -57,7 +57,7 @@
         <Vector3 name="size">
           <X>1400</X>
           <Y>2</Y>
-          <Z>424</Z>
+          <Z>392</Z>
         </Vector3>
         <token name="TopSurface">0</token>
       </Properties>
@@ -70,7 +70,7 @@
         <CoordinateFrame name="CFrame">
           <X>0</X>
           <Y>-1</Y>
-          <Z>268</Z>
+          <Z>284</Z>
           <R00>1</R00>
           <R01>0</R01>
           <R02>0</R02>
@@ -86,7 +86,7 @@
         <Vector3 name="size">
           <X>1400</X>
           <Y>2</Y>
-          <Z>104</Z>
+          <Z>72</Z>
         </Vector3>
         <token name="TopSurface">0</token>
       </Properties>
@@ -97,7 +97,7 @@
         <bool name="Anchored">true</bool>
         <token name="BottomSurface">0</token>
         <CoordinateFrame name="CFrame">
-          <X>-458</X>
+          <X>-474</X>
           <Y>-1</Y>
           <Z>0</Z>
           <R00>1</R00>
@@ -113,9 +113,9 @@
         <Color3uint8 name="Color3uint8">6326850</Color3uint8>
         <token name="Material">1280</token>
         <Vector3 name="size">
-          <X>484</X>
+          <X>452</X>
           <Y>2</Y>
-          <Z>432</Z>
+          <Z>496</Z>
         </Vector3>
         <token name="TopSurface">0</token>
       </Properties>
@@ -126,7 +126,7 @@
         <bool name="Anchored">true</bool>
         <token name="BottomSurface">0</token>
         <CoordinateFrame name="CFrame">
-          <X>458</X>
+          <X>474</X>
           <Y>-1</Y>
           <Z>0</Z>
           <R00>1</R00>
@@ -142,9 +142,9 @@
         <Color3uint8 name="Color3uint8">6326850</Color3uint8>
         <token name="Material">1280</token>
         <Vector3 name="size">
-          <X>484</X>
+          <X>452</X>
           <Y>2</Y>
-          <Z>432</Z>
+          <Z>496</Z>
         </Vector3>
         <token name="TopSurface">0</token>
       </Properties>
@@ -161,7 +161,7 @@
           <CoordinateFrame name="CFrame">
             <X>0</X>
             <Y>40</Y>
-            <Z>-211</Z>
+            <Z>-243</Z>
             <R00>1</R00>
             <R01>0</R01>
             <R02>0</R02>
@@ -176,7 +176,7 @@
           <Color3uint8 name="Color3uint8">15526628</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>424</X>
+            <X>488</X>
             <Y>80</Y>
             <Z>2</Z>
           </Vector3>
@@ -192,7 +192,7 @@
           <CoordinateFrame name="CFrame">
             <X>0</X>
             <Y>40</Y>
-            <Z>211</Z>
+            <Z>243</Z>
             <R00>1</R00>
             <R01>0</R01>
             <R02>0</R02>
@@ -207,7 +207,7 @@
           <Color3uint8 name="Color3uint8">15526628</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>424</X>
+            <X>488</X>
             <Y>80</Y>
             <Z>2</Z>
           </Vector3>
@@ -221,7 +221,7 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-211</X>
+            <X>-243</X>
             <Y>40</Y>
             <Z>0</Z>
             <R00>1</R00>
@@ -240,7 +240,7 @@
           <Vector3 name="size">
             <X>2</X>
             <Y>80</Y>
-            <Z>424</Z>
+            <Z>488</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">1</float>
@@ -252,7 +252,7 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>211</X>
+            <X>243</X>
             <Y>40</Y>
             <Z>0</Z>
             <R00>1</R00>
@@ -271,7 +271,7 @@
           <Vector3 name="size">
             <X>2</X>
             <Y>80</Y>
-            <Z>424</Z>
+            <Z>488</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">1</float>

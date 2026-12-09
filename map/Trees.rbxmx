@@ -2984,28 +2984,28 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-190.70132</X>
-            <Y>10.692398</Y>
-            <Z>190.56831</Z>
-            <R00>0.9995575</R00>
+            <X>-189.09093</X>
+            <Y>10.953339</Y>
+            <Z>222.16928</Z>
+            <R00>-0.67108154</R00>
             <R01>0</R01>
-            <R02>0.02999878</R02>
+            <R02>0.7413788</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.02999878</R20>
+            <R20>-0.7413788</R20>
             <R21>0</R21>
-            <R22>0.9995575</R22>
+            <R22>-0.67108154</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">6061110</Color3uint8>
+          <Color3uint8 name="Color3uint8">6455868</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>20.113708</X>
-            <Y>16.771332</Y>
-            <Z>22.552658</Z>
+            <X>20.604553</X>
+            <Y>17.180634</Y>
+            <Z>23.103043</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3017,9 +3017,9 @@
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.75346375</X>
-              <Y>0.75346375</Y>
-              <Z>0.75346375</Z>
+              <X>0.7718506</X>
+              <Y>0.7718506</Y>
+              <Z>0.7718506</Z>
             </Vector3>
           </Properties>
         </Item>
@@ -3030,28 +3030,28 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-190.61711</X>
-            <Y>9.070938</Y>
-            <Z>190.35999</Z>
-            <R00>0.9995575</R00>
+            <X>-189.3093</X>
+            <Y>9.292313</Y>
+            <Z>222.24202</Z>
+            <R00>-0.67108154</R00>
             <R01>0</R01>
-            <R02>0.02999878</R02>
+            <R02>0.7413788</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.02999878</R20>
+            <R20>-0.7413788</R20>
             <R21>0</R21>
-            <R22>0.9995575</R22>
+            <R22>-0.67108154</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">4864558</Color3uint8>
+          <Color3uint8 name="Color3uint8">5259316</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>18.107986</X>
-            <Y>19.046051</Y>
-            <Z>20.743591</Z>
+            <X>18.549896</X>
+            <Y>19.510849</Y>
+            <Z>21.249817</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3063,9 +3063,9 @@
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.75346375</X>
-              <Y>0.75346375</Y>
-              <Z>0.75346375</Z>
+              <X>0.7718506</X>
+              <Y>0.7718506</Y>
+              <Z>0.7718506</Z>
             </Vector3>
           </Properties>
         </Item>
@@ -3076,28 +3076,28 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-190.03706</X>
-            <Y>9.293976</Y>
-            <Z>189.74481</Z>
-            <R00>0.9995575</R00>
+            <X>-190.17436</X>
+            <Y>9.520782</Y>
+            <Z>222.19843</Z>
+            <R00>-0.67108154</R00>
             <R01>0</R01>
-            <R02>0.02999878</R02>
+            <R02>0.7413788</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.02999878</R20>
+            <R20>-0.7413788</R20>
             <R21>0</R21>
-            <R22>0.9995575</R22>
+            <R22>-0.67108154</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">3692582</Color3uint8>
+          <Color3uint8 name="Color3uint8">4087340</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>15.682587</X>
-            <Y>12.565506</Y>
-            <Z>17.503708</Z>
+            <X>16.065308</X>
+            <Y>12.872162</Y>
+            <Z>17.930862</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3109,9 +3109,9 @@
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.75346375</X>
-              <Y>0.75346375</Y>
-              <Z>0.75346375</Z>
+              <X>0.7718506</X>
+              <Y>0.7718506</Y>
+              <Z>0.7718506</Z>
             </Vector3>
           </Properties>
         </Item>
@@ -3124,7 +3124,7 @@
           <CoordinateFrame name="CFrame">
             <X>-190</X>
             <Y>4</Y>
-            <Z>190</Z>
+            <Z>222</Z>
             <R00>-0</R00>
             <R01>-1</R01>
             <R02>0</R02>
@@ -3142,8 +3142,8 @@
           <token name="shape">2</token>
           <Vector3 name="size">
             <X>8</X>
-            <Y>1.2808838</Y>
-            <Z>1.2808838</Z>
+            <Y>1.312149</Y>
+            <Z>1.312149</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">1</float>
@@ -3153,36 +3153,36 @@
     <Item class="Model" referent="143">
       <Properties>
         <string name="Name">Tree</string>
-        <BinaryString name="AttributesSerialize">AQAAAAQAAABLaW5kAgMAAABPYWs=</BinaryString>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABLaW5kAgUAAABCaXJjaA==</BinaryString>
       </Properties>
       <Item class="Part" referent="144">
         <Properties>
-          <string name="Name">LeavesSun</string>
+          <string name="Name">BarkMarks</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>193.77466</X>
-            <Y>11.961197</Y>
-            <Z>191.85614</Z>
-            <R00>-0.91342163</R00>
+            <X>190.03809</X>
+            <Y>8.442444</Y>
+            <Z>221.987</Z>
+            <R00>0.2825775</R00>
             <R01>0</R01>
-            <R02>0.4070282</R02>
+            <R02>-0.9592438</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.4070282</R20>
+            <R20>0.9592438</R20>
             <R21>0</R21>
-            <R22>-0.91342163</R22>
+            <R22>0.2825775</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">5271088</Color3uint8>
+          <Color3uint8 name="Color3uint8">2894376</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>20.524399</X>
-            <Y>15.389328</Y>
-            <Z>20.72197</Z>
+            <X>1.1036377</X>
+            <Y>16.32109</Y>
+            <Z>1.2294006</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3190,13 +3190,13 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://72929752905966</uri>
+              <uri>rbxassetid://89909603660863</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.83714294</X>
-              <Y>0.83714294</Y>
-              <Z>0.83714294</Z>
+              <X>0.8555298</X>
+              <Y>0.8555298</Y>
+              <Z>0.8555298</Z>
             </Vector3>
           </Properties>
         </Item>
@@ -3207,28 +3207,28 @@
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>193.55838</X>
-            <Y>9.183533</Y>
-            <Z>191.80467</Z>
-            <R00>-0.91342163</R00>
+            <X>189.67125</X>
+            <Y>13.919586</Y>
+            <Z>222.78539</Z>
+            <R00>0.2825775</R00>
             <R01>0</R01>
-            <R02>0.4070282</R02>
+            <R02>-0.9592438</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.4070282</R20>
+            <R20>0.9592438</R20>
             <R21>0</R21>
-            <R22>-0.91342163</R22>
+            <R22>0.2825775</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">5260344</Color3uint8>
+          <Color3uint8 name="Color3uint8">14933973</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>18.46669</X>
-            <Y>19.371643</Y>
-            <Z>19.164032</Z>
+            <X>10.522247</X>
+            <Y>28.864975</Y>
+            <Z>10.8832855</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3236,45 +3236,45 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://85734063685808</uri>
+              <uri>rbxassetid://128385934967018</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.83714294</X>
-              <Y>0.83714294</Y>
-              <Z>0.83714294</Z>
+              <X>0.8555298</X>
+              <Y>0.8555298</Y>
+              <Z>0.8555298</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="148">
         <Properties>
-          <string name="Name">LeavesShade</string>
+          <string name="Name">LeavesSun</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>193.21489</X>
-            <Y>10.371445</Y>
-            <Z>191.19337</Z>
-            <R00>-0.91342163</R00>
+            <X>189.92245</X>
+            <Y>18.755081</Y>
+            <Z>222.89333</Z>
+            <R00>0.2825775</R00>
             <R01>0</R01>
-            <R02>0.4070282</R02>
+            <R02>-0.9592438</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.4070282</R20>
+            <R20>0.9592438</R20>
             <R21>0</R21>
-            <R22>-0.91342163</R22>
+            <R22>0.2825775</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">3034146</Color3uint8>
+          <Color3uint8 name="Color3uint8">8099653</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>17.055252</X>
-            <Y>13.940216</Y>
-            <Z>19.151474</Z>
+            <X>11.636169</X>
+            <Y>20.729675</Y>
+            <Z>11.903946</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3282,74 +3282,35 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://72642701352759</uri>
+              <uri>rbxassetid://80481043730842</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.83714294</X>
-              <Y>0.83714294</Y>
-              <Z>0.83714294</Z>
+              <X>0.8555298</X>
+              <Y>0.8555298</Y>
+              <Z>0.8555298</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="150">
         <Properties>
-          <string name="Name">TrunkCollider</string>
+          <string name="Name">LeavesShade</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>190</X>
-            <Y>4</Y>
-            <Z>190</Z>
-            <R00>-0</R00>
-            <R01>-1</R01>
-            <R02>0</R02>
-            <R10>1</R10>
-            <R11>-0</R11>
-            <R12>0</R12>
-            <R20>0</R20>
-            <R21>0</R21>
-            <R22>1</R22>
-          </CoordinateFrame>
-          <bool name="CanQuery">false</bool>
-          <bool name="CastShadow">false</bool>
-          <Color3uint8 name="Color3uint8">5655102</Color3uint8>
-          <token name="Material">512</token>
-          <token name="shape">2</token>
-          <Vector3 name="size">
-            <X>8</X>
-            <Y>1.6743011</Y>
-            <Z>1.6743011</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-          <float name="Transparency">1</float>
-        </Properties>
-      </Item>
-    </Item>
-    <Item class="Model" referent="151">
-      <Properties>
-        <string name="Name">Tree</string>
-        <BinaryString name="AttributesSerialize">AQAAAAQAAABLaW5kAgMAAABPYWs=</BinaryString>
-      </Properties>
-      <Item class="Part" referent="152">
-        <Properties>
-          <string name="Name">LeavesSun</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <CoordinateFrame name="CFrame">
-            <X>-44.024277</X>
-            <Y>11.462006</Y>
-            <Z>195.22917</Z>
-            <R00>0.9955139</R00>
+            <X>189.56535</X>
+            <Y>14.852127</Y>
+            <Z>222.28055</Z>
+            <R00>0.2825775</R00>
             <R01>0</R01>
-            <R02>0.094573975</R02>
+            <R02>-0.9592438</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.094573975</R20>
+            <R20>0.9592438</R20>
             <R21>0</R21>
-            <R22>0.9955139</R22>
+            <R22>0.2825775</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
@@ -3357,55 +3318,94 @@
           <Color3uint8 name="Color3uint8">5468467</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>19.667847</X>
-            <Y>14.74707</Y>
-            <Z>19.857162</Z>
+            <X>10.310074</X>
+            <Y>13.502945</Y>
+            <Z>10.7087555</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
-        <Item class="SpecialMesh" referent="153">
+        <Item class="SpecialMesh" referent="151">
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://72929752905966</uri>
+              <uri>rbxassetid://126962309893110</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.8022156</X>
-              <Y>0.8022156</Y>
-              <Z>0.8022156</Z>
+              <X>0.8555298</X>
+              <Y>0.8555298</Y>
+              <Z>0.8555298</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
-      <Item class="Part" referent="154">
+      <Item class="Part" referent="152">
         <Properties>
-          <string name="Name">Bark</string>
+          <string name="Name">TrunkCollider</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-43.81955</X>
-            <Y>8.800278</Y>
-            <Z>195.17024</Z>
-            <R00>0.9955139</R00>
+            <X>190</X>
+            <Y>4</Y>
+            <Z>222</Z>
+            <R00>-0</R00>
+            <R01>-1</R01>
+            <R02>0</R02>
+            <R10>1</R10>
+            <R11>-0</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanQuery">false</bool>
+          <bool name="CastShadow">false</bool>
+          <Color3uint8 name="Color3uint8">14868180</Color3uint8>
+          <token name="Material">512</token>
+          <token name="shape">2</token>
+          <Vector3 name="size">
+            <X>8</X>
+            <Y>0.8555298</Y>
+            <Z>0.8555298</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+          <float name="Transparency">1</float>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="153">
+      <Properties>
+        <string name="Name">Tree</string>
+        <BinaryString name="AttributesSerialize">AQAAAAQAAABLaW5kAgMAAABPYWs=</BinaryString>
+      </Properties>
+      <Item class="Part" referent="154">
+        <Properties>
+          <string name="Name">LeavesSun</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>-37.15181</X>
+            <Y>11.724731</Y>
+            <Z>229.98135</Z>
+            <R00>-0.71762085</R00>
             <R01>0</R01>
-            <R02>0.094573975</R02>
+            <R02>0.6964264</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.094573975</R20>
+            <R20>-0.6964264</R20>
             <R21>0</R21>
-            <R22>0.9955139</R22>
+            <R22>-0.71762085</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">5457723</Color3uint8>
+          <Color3uint8 name="Color3uint8">5929018</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>17.696014</X>
-            <Y>18.563202</Y>
-            <Z>18.364258</Z>
+            <X>20.118652</X>
+            <Y>15.085083</Y>
+            <Z>20.312317</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3413,45 +3413,45 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://85734063685808</uri>
+              <uri>rbxassetid://72929752905966</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.8022156</X>
-              <Y>0.8022156</Y>
-              <Z>0.8022156</Z>
+              <X>0.8206024</X>
+              <Y>0.8206024</Y>
+              <Z>0.8206024</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="156">
         <Properties>
-          <string name="Name">LeavesShade</string>
+          <string name="Name">Bark</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>-43.24495</X>
-            <Y>9.938614</Y>
-            <Z>195.51857</Z>
-            <R00>0.9955139</R00>
+            <X>-37.33351</X>
+            <Y>9.001984</Y>
+            <Z>229.86105</Z>
+            <R00>-0.71762085</R00>
             <R01>0</R01>
-            <R02>0.094573975</R02>
+            <R02>0.6964264</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.094573975</R20>
+            <R20>-0.6964264</R20>
             <R21>0</R21>
-            <R22>0.9955139</R22>
+            <R22>-0.71762085</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">3231525</Color3uint8>
+          <Color3uint8 name="Color3uint8">5918274</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>16.343475</X>
-            <Y>13.358444</Y>
-            <Z>18.352219</Z>
+            <X>18.101624</X>
+            <Y>18.988678</Y>
+            <Z>18.785172</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3459,18 +3459,64 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://72642701352759</uri>
+              <uri>rbxassetid://85734063685808</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.8022156</X>
-              <Y>0.8022156</Y>
-              <Z>0.8022156</Z>
+              <X>0.8206024</X>
+              <Y>0.8206024</Y>
+              <Z>0.8206024</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="158">
+        <Properties>
+          <string name="Name">LeavesShade</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>-37.443497</X>
+            <Y>10.166412</Y>
+            <Z>229.18256</Z>
+            <R00>-0.71762085</R00>
+            <R01>0</R01>
+            <R02>0.6964264</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-0.6964264</R20>
+            <R21>0</R21>
+            <R22>-0.71762085</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3692076</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="size">
+            <X>16.718079</X>
+            <Y>13.664627</Y>
+            <Z>18.772873</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+        <Item class="SpecialMesh" referent="159">
+          <Properties>
+            <string name="Name">SpecialMesh</string>
+            <Content name="MeshContent">
+              <uri>rbxassetid://72642701352759</uri>
+            </Content>
+            <token name="MeshType">5</token>
+            <Vector3 name="Scale">
+              <X>0.8206024</X>
+              <Y>0.8206024</Y>
+              <Z>0.8206024</Z>
+            </Vector3>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Part" referent="160">
         <Properties>
           <string name="Name">TrunkCollider</string>
           <bool name="Anchored">true</bool>
@@ -3478,7 +3524,7 @@
           <CoordinateFrame name="CFrame">
             <X>-40</X>
             <Y>4</Y>
-            <Z>195</Z>
+            <Z>227</Z>
             <R00>-0</R00>
             <R01>-1</R01>
             <R02>0</R02>
@@ -3496,93 +3542,47 @@
           <token name="shape">2</token>
           <Vector3 name="size">
             <X>8</X>
-            <Y>1.6044312</Y>
-            <Z>1.6044312</Z>
+            <Y>1.6412048</Y>
+            <Z>1.6412048</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">1</float>
         </Properties>
       </Item>
     </Item>
-    <Item class="Model" referent="159">
+    <Item class="Model" referent="161">
       <Properties>
         <string name="Name">Tree</string>
         <BinaryString name="AttributesSerialize">AQAAAAQAAABLaW5kAgMAAABPYWs=</BinaryString>
       </Properties>
-      <Item class="Part" referent="160">
+      <Item class="Part" referent="162">
         <Properties>
           <string name="Name">LeavesSun</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>43.868942</X>
-            <Y>11.232468</Y>
-            <Z>195.79648</Z>
-            <R00>-0.98638916</R00>
+            <X>38.052567</X>
+            <Y>11.495178</Y>
+            <Z>223.45755</Z>
+            <R00>0.5145416</R00>
             <R01>0</R01>
-            <R02>0.16445923</R02>
+            <R02>-0.85746765</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.16445923</R20>
+            <R20>0.85746765</R20>
             <R21>0</R21>
-            <R22>-0.98638916</R22>
+            <R22>0.5145416</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">5797432</Color3uint8>
+          <Color3uint8 name="Color3uint8">6192190</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>19.273956</X>
-            <Y>14.451736</Y>
-            <Z>19.459488</Z>
-          </Vector3>
-          <token name="TopSurface">0</token>
-        </Properties>
-        <Item class="SpecialMesh" referent="161">
-          <Properties>
-            <string name="Name">SpecialMesh</string>
-            <Content name="MeshContent">
-              <uri>rbxassetid://72929752905966</uri>
-            </Content>
-            <token name="MeshType">5</token>
-            <Vector3 name="Scale">
-              <X>0.7861481</X>
-              <Y>0.7861481</Y>
-              <Z>0.7861481</Z>
-            </Vector3>
-          </Properties>
-        </Item>
-      </Item>
-      <Item class="Part" referent="162">
-        <Properties>
-          <string name="Name">Bark</string>
-          <bool name="Anchored">true</bool>
-          <token name="BottomSurface">0</token>
-          <CoordinateFrame name="CFrame">
-            <X>43.660217</X>
-            <Y>8.624023</Y>
-            <Z>195.80074</Z>
-            <R00>-0.98638916</R00>
-            <R01>0</R01>
-            <R02>0.16445923</R02>
-            <R10>0</R10>
-            <R11>1</R11>
-            <R12>0</R12>
-            <R20>-0.16445923</R20>
-            <R21>0</R21>
-            <R22>-0.98638916</R22>
-          </CoordinateFrame>
-          <bool name="CanCollide">false</bool>
-          <bool name="CanQuery">false</bool>
-          <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">5786688</Color3uint8>
-          <token name="Material">272</token>
-          <Vector3 name="size">
-            <X>17.341614</X>
-            <Y>18.191437</Y>
-            <Z>17.99646</Z>
+            <X>19.724762</X>
+            <Y>14.789749</Y>
+            <Z>19.914627</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3590,45 +3590,45 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://85734063685808</uri>
+              <uri>rbxassetid://72929752905966</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.7861481</X>
-              <Y>0.7861481</Y>
-              <Z>0.7861481</Z>
+              <X>0.8045349</X>
+              <Y>0.8045349</Y>
+              <Z>0.8045349</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="164">
         <Properties>
-          <string name="Name">LeavesShade</string>
+          <string name="Name">Bark</string>
           <bool name="Anchored">true</bool>
           <token name="BottomSurface">0</token>
           <CoordinateFrame name="CFrame">
-            <X>43.20375</X>
-            <Y>9.739563</Y>
-            <Z>195.32613</Z>
-            <R00>-0.98638916</R00>
+            <X>38.194412</X>
+            <Y>8.825745</Y>
+            <Z>223.61732</Z>
+            <R00>0.5145416</R00>
             <R01>0</R01>
-            <R02>0.16445923</R02>
+            <R02>-0.85746765</R02>
             <R10>0</R10>
             <R11>1</R11>
             <R12>0</R12>
-            <R20>-0.16445923</R20>
+            <R20>0.85746765</R20>
             <R21>0</R21>
-            <R22>-0.98638916</R22>
+            <R22>0.5145416</R22>
           </CoordinateFrame>
           <bool name="CanCollide">false</bool>
           <bool name="CanQuery">false</bool>
           <bool name="CanTouch">false</bool>
-          <Color3uint8 name="Color3uint8">3560490</Color3uint8>
+          <Color3uint8 name="Color3uint8">6181446</Color3uint8>
           <token name="Material">272</token>
           <Vector3 name="size">
-            <X>16.01616</X>
-            <Y>13.090912</Y>
-            <Z>17.98468</Z>
+            <X>17.747223</X>
+            <Y>18.616913</Y>
+            <Z>18.417389</Z>
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
@@ -3636,18 +3636,64 @@
           <Properties>
             <string name="Name">SpecialMesh</string>
             <Content name="MeshContent">
-              <uri>rbxassetid://72642701352759</uri>
+              <uri>rbxassetid://85734063685808</uri>
             </Content>
             <token name="MeshType">5</token>
             <Vector3 name="Scale">
-              <X>0.7861481</X>
-              <Y>0.7861481</Y>
-              <Z>0.7861481</Z>
+              <X>0.8045349</X>
+              <Y>0.8045349</Y>
+              <Z>0.8045349</Z>
             </Vector3>
           </Properties>
         </Item>
       </Item>
       <Item class="Part" referent="166">
+        <Properties>
+          <string name="Name">LeavesShade</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>38.12767</X>
+            <Y>9.967377</Y>
+            <Z>224.28789</Z>
+            <R00>0.5145416</R00>
+            <R01>0</R01>
+            <R02>-0.85746765</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0.85746765</R20>
+            <R21>0</R21>
+            <R22>0.5145416</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+          <Color3uint8 name="Color3uint8">3955248</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="size">
+            <X>16.390778</X>
+            <Y>13.397095</Y>
+            <Z>18.40532</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+        <Item class="SpecialMesh" referent="167">
+          <Properties>
+            <string name="Name">SpecialMesh</string>
+            <Content name="MeshContent">
+              <uri>rbxassetid://72642701352759</uri>
+            </Content>
+            <token name="MeshType">5</token>
+            <Vector3 name="Scale">
+              <X>0.8045349</X>
+              <Y>0.8045349</Y>
+              <Z>0.8045349</Z>
+            </Vector3>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Part" referent="168">
         <Properties>
           <string name="Name">TrunkCollider</string>
           <bool name="Anchored">true</bool>
@@ -3655,7 +3701,7 @@
           <CoordinateFrame name="CFrame">
             <X>40</X>
             <Y>4</Y>
-            <Z>195</Z>
+            <Z>227</Z>
             <R00>-0</R00>
             <R01>-1</R01>
             <R02>0</R02>
@@ -3673,8 +3719,8 @@
           <token name="shape">2</token>
           <Vector3 name="size">
             <X>8</X>
-            <Y>1.5722961</Y>
-            <Z>1.5722961</Z>
+            <Y>1.6090698</Y>
+            <Z>1.6090698</Z>
           </Vector3>
           <token name="TopSurface">0</token>
           <float name="Transparency">1</float>
