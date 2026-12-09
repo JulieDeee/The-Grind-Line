@@ -10,7 +10,7 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Birch crown** reads as blotchy leaf balls up close. Look for a birch with leaf cards, or retexture the leaf balls.
 - **Oak:** the store oak rendered almost black, so a spreading tree stands in. Find a real oak.
 - **Salvia** rendered as solid blue posts and was left out of the beds. Regenerate it, or find a store salvia.
-- **Blossom petals** are plain colors with no center detail. Make a small petal texture with a yellow center.
+- **Blossom petals** (dogwood flowers made 28% smaller and fewer white ones on 2026-12-08, as asked) are plain colors with no center detail. Make a small petal texture with a yellow center.
 - **Gardening job vs. decorative flowers:** the job's planting spots overlap the bed's flowers. Keep the job strip of each bed open, or have the job replace decorative plants.
 - **Interior:** furnished, but plain walls and floors. Add trim, rugs, lamps and art.
 
