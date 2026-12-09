@@ -309,3 +309,43 @@ The last eight customers now follow the final roster (with portraits in `custome
 Mr. Cooper (Spoke & Pedal), Miss Harper (Threads), Mr. Collins (Community Center) and Mrs. Foster
 (Maplewood Park). They replace Mr. Okafor, Ms. Delgado, Mrs. Lindqvist, Jamie Cole, Ms. Laurent,
 Mrs. Washington and Mr. Haddad, keeping the same units, jobs, dogs and unlock levels.
+
+### Window cleaning fixes and the duty switch
+
+- **Window pole:** standing close to the house, the pole now slides back on every screen so the
+  washer rests on the glass and stays in the player's hands (Config/ToolMotion `wall`). Tool
+  pieces use fixed-offset welds, so a tool handed over while walking can't land out of place.
+- **The last few panes:** once the minimum is washed, the trail and pin lead to the nearest dirty
+  patch left ("Dirty glass"), and turn off when none is left.
+- **On duty / off duty:** a switch at the top of the Grind Line app. Off duty, no calls ring; a
+  call ringing when the player switches off is declined with no penalty, and a job already taken
+  carries on. Back on duty, a call comes 5 to 12 s later. It lasts for the session.
+
+### Stage C, job 4: leaf blowing (done)
+
+- **Job** (Config/Jobs `LeafBlowing`): level 5, $150, 65 XP, 50 s minimum (the spec's target).
+  One step: blow the leaves into the piles. 85% to finish; 95% and 100% earn the usual tips.
+- **Where** (Config/Leaves, data and pure helpers): at a house, the front lawn (the lawn mowing
+  site), with two piles on the lawn's street edge, one each side of the front walk. Maple Market,
+  Spoke & Pedal and Threads have the sidewalk in front of the shop; the Community Center its
+  forecourt and side walk; Maplewood Park its main path in from Maple Ave. Each place lists its
+  own piles. Customers: Mrs. Henderson, Mr. Alvarez, Ms. Kim, Mr. Russo, Mr. Cooper, Miss Harper,
+  Mr. Collins and Mrs. Foster (the first jobs the Community Center and the Park can offer).
+- **The look** (WorkController): fallen maple and oak leaves (the garden's leaf meshes) lie loose
+  and flat over the area, about six to a patch, so patches run together into a natural scatter
+  with no tiles. The blower works through the nearest leaves in front of it, 10 patches a second;
+  each patch hops up and tumbles along the ground into the nearest pile, which grows into a mound.
+  When the job is done the piles are bagged: two paper lawn bags full of leaves (a Studio-generated
+  mesh, Config/Props `LeafBag`) stand where each pile was for 90 s, on a clear lawn.
+- **The tool** (EquipmentService): a handheld leaf blower (Studio-generated mesh, Config/Props
+  `Blower`) held at the right hip by its top handle, the tube aimed at the ground in front. It is
+  swept side to side, a faint stream of air comes out of the nozzle, and the motor runs (Creator
+  Store, Pro Sound Effects "Leaf Blower 4", looped; everyone nearby hears it).
+
+Tested in Studio: all eight leaf sites ring and lay out (16 Oak Ln 178 patches, 12 Oak Ln and
+9 Birch Ct 178, Maple Market 73, Spoke & Pedal 40, Threads 63, Community Center 57, the Park 66),
+each at the right ground height. Walking 16 Oak Ln's lawn in rows reached the 85% minimum in
+29 s; finishing every leaf and waiting out the minimum paid $150 + $30 (100%), 65 XP and +1 ★,
+and left four bags of leaves on a clear lawn. Window cleaning, car wash, gardening, dog walking,
+mowing and grocery delivery still start with the right tools and pay. Not tested with two
+players.

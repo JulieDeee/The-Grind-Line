@@ -32,6 +32,10 @@
 --   * Grocery delivery (Config/Groceries): the site is the Maple Market counter, where the order
 --     waits in bags; arriving hands them over. The one spot is the customer's front door (an
 --     apartment resident's is the building's; Mr. Russo's orders go to a house). It pays there.
+--   * Leaf blowing (Config/Leaves): the site is the customer's front lawn (or a shop's sidewalk,
+--     the Community Center's walks, the park path). The spots are fallen leaves; each one cleared is
+--     blown into the nearest pile. When the job is done the piles are bagged (lawn bags left there
+--     for a while).
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -43,6 +47,7 @@ local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
@@ -83,6 +88,7 @@ type Site = {
 	parts: { BasePart },
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
+	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 }
 
 export type Phase = "Travel" | "Working"
@@ -384,6 +390,104 @@ local function addGrocerySites(markers: Folder)
 	end
 end
 
+-- Leaf blowing (Config/Leaves) ------------------------------------------------------------------
+
+-- Each customer who wants their leaves blown gets a site: at a house its front lawn (the lawn
+-- mowing site's parts), elsewhere invisible markers over the place's areas. Either way with the
+-- piles the leaves go to.
+local function addLeafSites(markers: Folder)
+	for _, npc in NPCs do
+		local key = `{npc.address}|LeafBlowing`
+		if not table.find(npc.jobs, "LeafBlowing") or siteByAddress[key] then
+			continue
+		end
+		local parts: { BasePart } = {}
+		local piles: { Vector3 } = {}
+		local property = npc.address
+		local place = Leaves.PLACES[npc.address]
+		if place then
+			for i, area in place.areas do
+				local marker = Instance.new("Part")
+				marker.Name = `Leaves {npc.address} {i}`
+				marker.Anchored = true
+				marker.CanCollide = false
+				marker.CanQuery = false
+				marker.CanTouch = false
+				marker.Transparency = 1
+				marker.Size = Vector3.new(area.w, 0.2, area.d)
+				marker.Position = Vector3.new(area.x, groundAt(area.x, area.z) - 0.1, area.z)
+				marker.Parent = markers
+				table.insert(parts, marker)
+			end
+			for _, pile in place.piles do
+				table.insert(piles, Vector3.new(pile[1], groundAt(pile[1], pile[2]), pile[2]))
+			end
+		else
+			local lawn = sites[siteByAddress[`{npc.address}|LawnMowing`] or ""]
+			local house = buildingFor(npc.address)
+			if not lawn or not house then
+				continue
+			end
+			parts = table.clone(lawn.parts)
+			property = lawn.property
+			-- The biggest lawn part is the front lawn; its box across the ground (it may be turned).
+			local main = parts[1]
+			for _, p in parts do
+				if p.Size.X * p.Size.Z > main.Size.X * main.Size.Z then
+					main = p
+				end
+			end
+			local r = main.CFrame
+			local sx = math.abs(r.RightVector.X) * main.Size.X + math.abs(r.LookVector.X) * main.Size.Z
+			local sz = math.abs(r.RightVector.Z) * main.Size.X + math.abs(r.LookVector.Z) * main.Size.Z
+			local houseAt = (house :: Model):GetPivot().Position
+			local top = main.Position.Y + main.Size.Y / 2
+			for _, pile in Leaves.lawnPiles(main.Position.X, main.Position.Z, sx, sz, houseAt.X, houseAt.Z) do
+				table.insert(piles, Vector3.new(pile[1], top, pile[2]))
+			end
+		end
+		local id = `{npc.address}:LeafBlowing`
+		sites[id] = {
+			id = id,
+			jobType = "LeafBlowing",
+			address = npc.address,
+			property = property,
+			parts = parts,
+			target = Vector3.zero,
+			piles = piles,
+		}
+		siteByAddress[key] = id
+	end
+end
+
+-- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
+-- go after a while.
+local BAGS_STAY = 90
+local function bagLeaves(site: Site)
+	for i, pile in site.piles or {} do
+		for n = 1, 2 do
+			local side = Vector3.new(if n == 1 then -0.9 else 0.9, 0, (i % 2) * 0.4 - 0.2)
+			local at = CFrame.new(pile + side) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+			local bag = PropService.build("LeafBag", at, random:NextNumber(1.3, 1.45), Workspace)
+			if bag then
+				bag.Name = "LeafBag"
+				for _, p in bag:GetDescendants() do
+					if p:IsA("BasePart") then
+						p.Anchored = true
+						p.CanCollide = false
+					end
+				end
+				-- Standing on the ground.
+				local cf, size = bag:GetBoundingBox()
+				bag:PivotTo(bag:GetPivot() + Vector3.new(0, pile.Y - (cf.Position.Y - size.Y / 2), 0))
+				task.delay(BAGS_STAY, function()
+					bag:Destroy()
+				end)
+			end
+		end
+	end
+end
+
 -- Measures the walk from the counter to every drop-off (pathfinding, once, in the background)
 -- for the delivery target times. Until then (or if there's no path) the straight line is used,
 -- stretched a little for the corners.
@@ -514,6 +618,7 @@ local function scanSites()
 	end
 	addWindowSites(markers)
 	addGrocerySites(markers)
+	addLeafSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -714,6 +819,26 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 	return spots, normals
 end
 
+-- Lays the fallen leaves over the site, like a lawn's grass (blocked cells left out), each on the
+-- ground where it is (a sidewalk is higher than the street edge).
+local function layoutYardSpots(site: Site, step: Jobs.Step): { Vector3 }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = table.clone(site.parts)
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local spots = {}
+	for _, spot in layoutSpots(site, step) do
+		local hit = Workspace:Raycast(spot + Vector3.new(0, 2.5, 0), Vector3.new(0, -5, 0), params)
+		table.insert(spots, if hit then hit.Position else spot)
+	end
+	return spots
+end
+
 local function removeExtras(job: Job)
 	for _, extra in job.extras do
 		extra:Destroy()
@@ -773,6 +898,9 @@ local function startWork(job: Job, site: Site)
 			positions, faces = layoutCarSpots(site, step)
 		elseif step.surface == "Window" then
 			positions, faces = layoutWindowSpots(site, step)
+		elseif step.surface == "Yard" then
+			positions = layoutYardSpots(site, step)
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Route" then
 			positions = {}
 			for _, stop in legs[step.route or "Out"] or {} do
@@ -934,6 +1062,7 @@ local function workInfo(job: Job)
 		normals = job.normals,
 		steps = job.steps,
 		cleared = cleared,
+		piles = sites[job.siteId] and sites[job.siteId].piles,
 	}
 end
 
@@ -954,6 +1083,9 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 			table.insert(done.cleared, index)
 		end
 		kept[job.siteId] = done
+	end
+	if job.phase == "Working" and finished and sites[job.siteId] and sites[job.siteId].piles then
+		bagLeaves(sites[job.siteId])
 	end
 	if job.phase == "Working" then
 		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)

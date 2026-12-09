@@ -17,6 +17,9 @@
 --   * Grocery delivery (Milestone 3): pick the customer's order up at the Maple Market counter, carry
 --     the bags to their front door and hand them over; quicker deliveries earn a tip
 --     (Config/Groceries).
+--   * Leaf blowing (Milestone 3): fallen leaves cover the lawn (or a shop's sidewalk, the park path).
+--     Blow them into the piles with a leaf blower; the piles are bagged when the job is done
+--     (Config/Leaves).
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -29,6 +32,7 @@
 --   Grime = dirt on a window pane, washed into a soapy film
 --   Squeegee = the soapy film, wiped off the glass (uses the Grime step's spots)
 --   Drop = a front door, where the grocery bags are handed over
+--   Blow = fallen leaves, blown along the ground into the nearest pile
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -42,6 +46,7 @@ export type Kind =
 	| "Grime"
 	| "Squeegee"
 	| "Drop"
+	| "Blow"
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -56,6 +61,7 @@ export type Tool =
 	| "Washer"
 	| "Squeegee"
 	| "Bags"
+	| "Blower"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -71,13 +77,15 @@ export type Step = {
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door).
-	surface: ("Car" | "Window" | "Route")?,
+	-- "Yard": fallen leaves over the lawn or a place's area (Config/Leaves), on the ground there.
+	surface: ("Car" | "Window" | "Route" | "Yard")?,
 	route: ("Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
 	-- Spots a second the tool works through what it reaches (window strokes, top to bottom), so
-	-- walking along a window doesn't wipe it all at once. Nil: everything in reach at once.
+	-- walking along a window doesn't wipe it all at once (top first; the blower: nearest first).
+	-- Nil: everything in reach at once.
 	pace: number?,
 }
 
@@ -371,6 +379,33 @@ local Jobs: { [string]: JobDef } = {
 				reach = 5,
 				ahead = 0,
 				maxPerSecond = 1,
+			},
+		},
+	},
+	LeafBlowing = {
+		id = "LeafBlowing",
+		displayName = "Leaf Blowing",
+		work = "leaf blowing",
+		done = "the leaves",
+		order = 7,
+		unlockLevel = 5,
+		pay = 150,
+		xp = 65,
+		estimatedSeconds = 90,
+		minSeconds = 50,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Blow the leaves into the piles",
+				kind = "Blow",
+				tool = "Blower",
+				surface = "Yard",
+				cellSize = 2,
+				coverage = 0.55,
+				reach = 2.6, -- the air spreads out from the nozzle
+				ahead = 3.4, -- where the air hits the ground, in front of the nozzle
+				maxPerSecond = 14,
+				pace = 10,
 			},
 		},
 	},

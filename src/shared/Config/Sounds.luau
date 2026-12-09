@@ -14,6 +14,9 @@ local Sounds = {
 	-- Birdsong (51 s), played a few seconds at a time now and then (AmbienceController). It came
 	-- with the Creator Store maple tree as a non-stop loop.
 	Birds = "rbxassetid://4915214793",
+	-- Leaf blower motor, loops while the blower is out (Creator Store, Pro Sound Effects "Leaf
+	-- Blower 4", 58 s).
+	Blower = "rbxassetid://9116247758",
 }
 
 return Sounds

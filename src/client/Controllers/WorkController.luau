@@ -14,6 +14,10 @@
 --   * Window cleaning, in two steps on the building's ground-floor panes: wash the grime off with
 --     the strip washer (it turns to a soapy film), then squeegee the film off. The pole tools work
 --     a few patches a second, top to bottom, through whatever glass they reach (the step's pace).
+--   * Leaf blowing: fallen leaves lie scattered over the lawn (or the sidewalk, the park path).
+--     The blower works through the nearest leaves in front of it a few at a time; each patch
+--     tumbles along the ground into the nearest pile, which grows. When the job is done the piles
+--     go (the server leaves paper lawn bags there).
 --   * Finished work stays done (Milestone 3): flowers stay planted, the lawn stays mowed, the car
 --     stays clean, until the next job of that type at that site starts.
 -- Only the current step's spots can be cleared. The client clears spots right away so it feels
@@ -27,6 +31,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
 local Net = require(ReplicatedStorage.Shared.Net)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
@@ -67,7 +72,7 @@ local FLOWER_SIZE = 1.9 -- planted flowers grow to this scale: about 2 studs acr
 
 -- Kinds of spot that are on the site from the start (the mess). The others appear when their
 -- step starts: the holes to plant in.
-local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true, Grime = true }
+local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true, Grime = true, Blow = true }
 
 type Work = {
 	owner: number, -- user id of the player doing the job
@@ -88,6 +93,12 @@ type Work = {
 	queue: { number },
 	edge: { [number]: boolean }?, -- spots on the edge of their site (fewer than four neighbors)
 	paceBudget: number, -- paced tools: spots the tool may clear now (it builds up at the step's pace)
+	-- Leaf blowing: where the leaves are blown to, and the piles growing there (not kept work's).
+	piles: { Vector3 }?,
+	pileModels: { [number]: Model },
+	pileSize: { [number]: number },
+	loading: boolean?, -- putting in what was already cleared (a player joining): no animation
+	bagged: boolean?, -- the leaf job is done: no more piles (the server leaves bags)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -280,6 +291,135 @@ local function makeLeaves(w: Work, spot: Vector3): Model
 	end
 	pile.Parent = w.folder
 	return pile
+end
+
+-- Fallen leaves for the blower: a few lying flat and loose over a patch a little wider than a
+-- spot, so neighbouring patches run together into one natural scatter.
+local function makeFallen(w: Work, spot: Vector3): Model
+	local patch = Instance.new("Model")
+	for _ = 1, 6 do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local r = random:NextNumber(0, 1.2)
+		local at = spot + Vector3.new(math.cos(angle) * r, 0.03, math.sin(angle) * r)
+		local lying = CFrame.new(at)
+			* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+			* CFrame.Angles(random:NextNumber(-0.15, 0.15), 0, random:NextNumber(-0.15, 0.15))
+		local kind = if random:NextNumber() < 0.65 then "MapleLeaf" else "OakLeaf"
+		if not meshAt(patch, kind, random:NextNumber(0.5, 0.75), lying - Vector3.new(0, 0.03, 0)) then
+			part(
+				patch,
+				Vector3.new(0.55, 0.05, 0.38),
+				lying,
+				LEAF_COLORS[random:NextInteger(1, #LEAF_COLORS)]
+			)
+		end
+	end
+	patch.Parent = w.folder
+	return patch
+end
+
+-- How big a leaf pile is (studs across the middle, and high) with this many patches blown in.
+local function pileShape(count: number): (number, number)
+	return 0.9 + 0.17 * math.sqrt(count), 0.25 + 0.06 * math.sqrt(count)
+end
+
+-- Where one more leaf lands on pile `p`: somewhere on its mound.
+local function onPile(w: Work, p: number): CFrame
+	local pile = (w.piles :: { Vector3 })[p]
+	local radius, height = pileShape(w.pileSize[p] or 0)
+	local angle = random:NextNumber(0, math.pi * 2)
+	local d = math.sqrt(random:NextNumber()) * radius
+	local y = height * (1 - (d / radius) ^ 2)
+	return CFrame.new(pile + Vector3.new(math.cos(angle) * d, y, math.sin(angle) * d))
+		* CFrame.Angles(
+			random:NextNumber(-0.6, 0.6),
+			random:NextNumber(0, math.pi * 2),
+			random:NextNumber(-0.6, 0.6)
+		)
+end
+
+-- A patch of leaves blown in: pile `p` gets a little bigger (a couple more leaves on top).
+local function growPile(w: Work, p: number)
+	local model = w.pileModels[p]
+	if not model then
+		model = Instance.new("Model")
+		model.Name = "LeafPile"
+		model.Parent = w.folder
+		w.pileModels[p] = model
+	end
+	w.pileSize[p] = (w.pileSize[p] or 0) + 1
+	for _ = 1, 2 do
+		local kind = if random:NextNumber() < 0.65 then "MapleLeaf" else "OakLeaf"
+		if not meshAt(model, kind, random:NextNumber(0.5, 0.75), onPile(w, p)) then
+			part(
+				model,
+				Vector3.new(0.55, 0.05, 0.38),
+				onPile(w, p),
+				LEAF_COLORS[random:NextInteger(1, #LEAF_COLORS)]
+			)
+		end
+	end
+end
+
+-- The blower hit these leaves: they tumble along the ground into the nearest pile, which grows
+-- as they get there. Kept work (a finished job) has no piles: the leaves just go.
+local function blowToPile(w: Work, index: number, visual: Instance?, instant: boolean)
+	local piles = w.piles
+	if not piles or #piles == 0 or w.owner == 0 then
+		if visual then
+			visual:Destroy()
+		end
+		return
+	end
+	local spot = w.spots[index]
+	local flat = {}
+	for i, pile in piles do
+		flat[i] = { pile.X, pile.Z }
+	end
+	local p = Leaves.nearestPile(flat, spot.X, spot.Z)
+	if instant or not visual then
+		if visual then
+			visual:Destroy()
+		end
+		growPile(w, p)
+		return
+	end
+	local longest = 0
+	for _, leaf in visual:GetChildren() do
+		if leaf:IsA("BasePart") then
+			local goal = onPile(w, p)
+			local distance = (goal.Position - leaf.Position).Magnitude
+			local seconds = math.clamp(distance / random:NextNumber(16, 24), 0.3, 1.6)
+			longest = math.max(longest, seconds)
+			-- A quick hop up as the air catches it, then along the ground, tumbling.
+			local hop = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(leaf, hop, {
+				CFrame = leaf.CFrame + Vector3.new(0, random:NextNumber(0.3, 0.8), 0) + (
+					goal.Position - leaf.Position
+				).Unit * 0.6,
+			}):Play()
+			task.delay(0.12, function()
+				if leaf.Parent then
+					TweenService
+						:Create(
+							leaf,
+							TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+							{
+								CFrame = goal
+									* CFrame.Angles(random:NextNumber(-3, 3), 0, random:NextNumber(-3, 3)),
+							}
+						)
+						:Play()
+				end
+			end)
+		end
+	end
+	task.delay(longest + 0.15, function()
+		visual:Destroy()
+		if w.folder.Parent and not w.bagged then
+			growPile(w, p)
+		end
+	end)
 end
 
 -- A dug hole with a flower in a clay pot waiting beside it: plant it here. (The pot makes the
@@ -720,6 +860,8 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeWeed(w, spot)
 	elseif kind == "Leaves" then
 		return makeLeaves(w, spot)
+	elseif kind == "Blow" then
+		return makeFallen(w, spot)
 	elseif kind == "Plant" then
 		return makeHole(w, spot)
 	elseif kind == "Mud" then
@@ -793,6 +935,9 @@ local function showCleared(w: Work, index: number)
 		if visual then
 			scatter(visual)
 		end
+	elseif kind == "Blow" then
+		w.visuals[index] = nil
+		blowToPile(w, index, visual, w.loading == true)
 	elseif kind == "Plant" then
 		if visual then
 			visual:Destroy()
@@ -969,6 +1114,9 @@ local function cleanup(w: Work, delay: number)
 		for _, visual in w.visuals do
 			fadeAway(visual, 0, 1)
 		end
+		for _, pile in w.pileModels do
+			fadeAway(pile, 0, 1)
+		end
 		task.delay(1.1, function()
 			w.folder:Destroy()
 		end)
@@ -1029,6 +1177,8 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		folder = folder,
 		queue = {},
 		paceBudget = 0,
+		pileModels = {},
+		pileSize = {},
 	}
 	local ignore: { Instance } = { folder }
 	for _, other in Players:GetPlayers() do
@@ -1041,6 +1191,14 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		w.counts[s] = 0
 		for i = range.first, range.last do
 			w.stepOf[i] = s
+		end
+	end
+	if type(info.piles) == "table" then
+		w.piles = {}
+		for _, pile in info.piles do
+			if typeof(pile) == "Vector3" then
+				table.insert(w.piles :: { Vector3 }, Vector3.new(pile.X, groundAt(pile, ignore), pile.Z))
+			end
 		end
 	end
 	local normals = if type(info.normals) == "table" then info.normals else {}
@@ -1076,9 +1234,11 @@ local function begin(owner: number, info: { [string]: any }): Work?
 			end
 		end
 		table.sort(done) -- earlier steps first: a flower is planted before it's watered
+		w.loading = true
 		for _, index in done do
 			clear(w, index, false)
 		end
+		w.loading = nil
 	end
 	return w
 end
@@ -1120,6 +1280,17 @@ local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
 	if old then
 		if finished == true then
 			sweep(old)
+		end
+		if finished == true and next(old.pileModels) then
+			-- The leaves are bagged (the server puts the bags there): the piles go.
+			local piles = old.pileModels
+			old.pileModels = {}
+			old.bagged = true
+			task.delay(1.2, function()
+				for _, pile in piles do
+					fadeAway(pile, 0, 0.6)
+				end
+			end)
 		end
 		if finished == true and old.siteId then
 			keepWork(old)
@@ -1237,10 +1408,17 @@ function WorkController.Start()
 				-- at once.
 				w.paceBudget += dt * step.pace
 				while w.paceBudget >= 1 do
-					local best, bestY = nil, -math.huge
+					-- Windows top first; the blower the nearest leaves first.
+					local best, bestScore = nil, -math.huge
 					for i = range.first, range.last do
-						if canReach(i) and w.spots[i].Y > bestY then
-							best, bestY = i, w.spots[i].Y
+						if canReach(i) then
+							local spot = w.spots[i]
+							local score = if step.surface == "Window"
+								then spot.Y
+								else -((spot.X - at.X) ^ 2 + (spot.Z - at.Z) ^ 2)
+							if score > bestScore then
+								best, bestScore = i, score
+							end
 						end
 					end
 					if not best then

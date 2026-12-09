@@ -68,6 +68,8 @@ local TOOLS: { [string]: Motion } = {
 	-- Standing close to the house, the pole slides back so its head rests on the glass.
 	Washer = { wave = "Wipe", size = 0.45, rate = 0.9, wall = POLE },
 	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75, wall = POLE },
+	-- The leaf blower, held at the hip: swept side to side across the ground in front.
+	Blower = { wave = "Sweep", size = 0.35, rate = 0.6 },
 	-- A grocery bag hugged in front, bobbing a little with each step.
 	Bags = { wave = "Bob", size = 0.05, rate = 1.8 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the

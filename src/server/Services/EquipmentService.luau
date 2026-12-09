@@ -324,6 +324,77 @@ local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool
 	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(top, 0.18)))
 end
 
+-- A leaf blower held at the right hip by its top handle, the tube pointing forward and down at
+-- the ground in front. Like the rake it hangs on a joint each screen moves (swept side to side).
+-- Air and bits of leaf blow out of the nozzle, and the motor runs (everyone nearby hears it).
+local function blower(model: Model, root: BasePart, humanoid: Humanoid)
+	local scale = 1.6
+	local at = root.CFrame * CFrame.new(0.95, -1.7, -0.6)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	-- Generated with the tube to +Z: turned round so it points forward.
+	local facing = at * CFrame.Angles(0, math.pi, 0)
+	local body = heldMesh(model, "Blower", scale, facing)
+	if not body then
+		-- A plain blower if the mesh won't load: an orange motor and a black tube.
+		part(model, "Motor", Vector3.new(0.8, 0.9, 1), at, Color3.fromRGB(226, 110, 30))
+		part(
+			model,
+			"Tube",
+			Vector3.new(0.3, 0.3, 2.2),
+			at * CFrame.new(0, -0.5, -1.4) * CFrame.Angles(math.rad(-25), 0, 0),
+			DARK
+		)
+	end
+	-- The nozzle at the end of the tube: the air comes out of it.
+	local tip = (facing * CFrame.new(0, -0.55 * scale, 0.97 * scale)).Position
+	local nozzle = part(
+		model,
+		"Nozzle",
+		Vector3.new(0.2, 0.2, 0.1),
+		CFrame.lookAt(tip, tip + at.LookVector * 2 + Vector3.new(0, -1.1, 0)),
+		STEEL
+	)
+	nozzle.Transparency = 1
+	local air = Instance.new("ParticleEmitter")
+	air.Name = "Air"
+	air.Rate = 14
+	air.Lifetime = NumberRange.new(0.25, 0.45)
+	air.Speed = NumberRange.new(14, 20)
+	air.SpreadAngle = Vector2.new(12, 12)
+	air.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(1, 0.7),
+	})
+	air.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.82),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	air.Color = ColorSequence.new(Color3.fromRGB(205, 196, 176))
+	air.EmissionDirection = Enum.NormalId.Front
+	air.Parent = nozzle
+	if Sounds.Blower ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "Engine"
+		sound.SoundId = Sounds.Blower
+		sound.Looped = true
+		sound.Volume = 0.3
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = 8
+		sound.RollOffMaxDistance = 90
+		sound.Parent = holder
+		sound:Play()
+	end
+	weldAll(model, holder, root, true)
+	local character = humanoid.Parent :: Model
+	armTo(
+		character,
+		humanoid,
+		"Right",
+		gripPoint(holder, "RightGrip", (facing * CFrame.new(0, 0.53 * scale, -0.33 * scale)).Position)
+	)
+end
+
 -- A grocery bag hugged in front with both arms, hands at its lower sides. Like the rake it hangs
 -- on a joint each screen moves (a little bob with each step), and the hands follow it.
 local function groceryBag(model: Model, root: BasePart, humanoid: Humanoid)
@@ -685,6 +756,8 @@ local function build(player: Player)
 		windowPole(model, root, humanoid, holding.tool)
 	elseif holding.tool == "Bags" then
 		groceryBag(model, root, humanoid)
+	elseif holding.tool == "Blower" then
+		blower(model, root, humanoid)
 	else
 		inHand(model, character, holding.tool)
 	end
@@ -724,7 +797,7 @@ function EquipmentService.Start()
 	end
 	-- Load the tool meshes now, so handing one over later doesn't wait on the download.
 	task.spawn(function()
-		for _, name in { "Nozzle", "Sponge", "Cloth" } do
+		for _, name in { "Nozzle", "Sponge", "Cloth", "Blower" } do
 			local warm = PropService.build(name, CFrame.new(), 1, nil)
 			if warm then
 				warm:Destroy()

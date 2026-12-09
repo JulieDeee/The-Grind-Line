@@ -259,6 +259,34 @@ local Props: { [string]: Prop } = {
 			},
 		},
 	},
+	-- A paper lawn bag full of leaves, left where a leaf pile was when a leaf job is done
+	-- (JobService).
+	LeafBag = {
+		size = Vector3.new(1.415, 1.943, 1.2),
+		pieces = {
+			{
+				name = "LeafBag",
+				mesh = "rbxassetid://134042583881180",
+				texture = "rbxassetid://81954048322994",
+				size = Vector3.new(1.415, 1.943, 1.2),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- A handheld leaf blower (EquipmentService): top handle in the right hand, the tube pointing
+	-- forward and down (+Z as generated).
+	Blower = {
+		size = Vector3.new(0.571, 1.4, 1.945),
+		pieces = {
+			{
+				name = "Blower",
+				mesh = "rbxassetid://99681124387311",
+				texture = "rbxassetid://130956357106602",
+				size = Vector3.new(0.571, 1.4, 1.945),
+				offset = CFrame.new(),
+			},
+		},
+	},
 	-- A strip washer: a microfiber sleeve on a T-bar.
 	Washer = {
 		size = Vector3.new(0.497, 0.5, 0.179),

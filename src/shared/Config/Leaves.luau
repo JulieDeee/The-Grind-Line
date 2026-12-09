@@ -1,0 +1,81 @@
+--!strict
+-- Leaf blowing (Milestone 3): where the fallen leaves lie and where they get blown to. Data and
+-- pure helpers only, so it can be tested with Lune. JobService lays the leaves out.
+--
+-- At a house the leaves cover the front lawn (the lawn mowing site), and they are blown into two
+-- piles near the street edge of the lawn, one each side of the front walk. Shops, the Community
+-- Center and the Park have their own areas below: the sidewalk in front of the shop, the
+-- forecourt and side walk, the park's main path. Each area lists its piles too.
+--
+-- Leaves always go to the pile nearest to where they were. When the job is finished each pile is
+-- bagged: paper lawn bags are left there for a while.
+
+local Leaves = {}
+
+export type Area = { x: number, z: number, w: number, d: number } -- middle, width (x), depth (z)
+export type Place = { areas: { Area }, piles: { { number } } } -- piles: { x, z }
+
+-- How far in from the lawn's street edge the piles go (studs).
+Leaves.PILE_INSET = 3
+
+-- Places that aren't houses, by the customer's address (measured from the place).
+Leaves.PLACES = {
+	-- The sidewalk in front of each shop, from the shop front to just short of the planters.
+	["Maple Market"] = {
+		areas = { { x = 49, z = -22.5, w = 44, d = 11 } },
+		piles = { { 29, -19 }, { 69, -19 } },
+	},
+	["Spoke & Pedal"] = {
+		areas = { { x = 100, z = -21, w = 36, d = 8 } },
+		piles = { { 84, -19 }, { 116, -19 } },
+	},
+	["Threads"] = {
+		areas = { { x = 148, z = -22.5, w = 38, d = 11 } },
+		piles = { { 131, -19 }, { 165, -19 } },
+	},
+	-- The brick forecourt at the front door and the walk down the south side.
+	["Community Center"] = {
+		areas = { { x = 28, z = -118, w = 10, d = 30 }, { x = 28, z = -86, w = 5, d = 36 } },
+		piles = { { 28, -132 }, { 28, -70 } },
+	},
+	-- The main path in from Maple Ave, with a strip of lawn either side.
+	["Maplewood Park"] = {
+		areas = { { x = -150, z = -62, w = 12, d = 60 } },
+		piles = { { -141, -84 }, { -141, -48 } },
+	},
+} :: { [string]: Place }
+
+-- The two piles on a house's lawn: on its street edge (the side away from the house), a quarter
+-- of the way in from each end, so they sit either side of the front walk. The lawn is the box
+-- centred at cx, cz, sx wide and sz deep (not turned); the house is at hx, hz.
+function Leaves.lawnPiles(
+	cx: number,
+	cz: number,
+	sx: number,
+	sz: number,
+	hx: number,
+	hz: number
+): { { number } }
+	local inset = Leaves.PILE_INSET
+	if math.abs(hz - cz) / sz >= math.abs(hx - cx) / sx then
+		local edge = cz - (if hz > cz then 1 else -1) * (sz / 2 - inset)
+		return { { cx - sx / 4, edge }, { cx + sx / 4, edge } }
+	end
+	local edge = cx - (if hx > cx then 1 else -1) * (sx / 2 - inset)
+	return { { edge, cz - sz / 4 }, { edge, cz + sz / 4 } }
+end
+
+-- Which pile (index) is nearest to x, z.
+function Leaves.nearestPile(piles: { { number } }, x: number, z: number): number
+	local best, bestDistance = 1, math.huge
+	for i, pile in piles do
+		local dx, dz = pile[1] - x, pile[2] - z
+		local distance = dx * dx + dz * dz
+		if distance < bestDistance then
+			best, bestDistance = i, distance
+		end
+	end
+	return best
+end
+
+return Leaves

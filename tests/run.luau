@@ -10,6 +10,7 @@ local Quality = require("../src/shared/Config/Quality")
 local ToolMotion = require("../src/shared/Config/ToolMotion")
 local Windows = require("../src/shared/Config/Windows")
 local Groceries = require("../src/shared/Config/Groceries")
+local Leaves = require("../src/shared/Config/Leaves")
 local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
@@ -295,6 +296,42 @@ test("grocery delivery", function()
 		end
 	end
 	eq(#Groceries.MARKET_ORDERS >= 4, true, "market orders go to several houses")
+end)
+
+test("leaf blowing", function()
+	local job = Jobs.LeafBlowing
+	eq(`{job.unlockLevel}/{job.pay}/{job.xp}`, "5/150/65", "level 5, , 65 XP (the spec)")
+	eq(job.minSeconds, 50, "the spec's 50 s target is the shortest it can take")
+	eq(#job.steps, 1, "one step: blow the leaves into the piles")
+	local step = job.steps[1]
+	eq(`{step.kind}/{step.tool}/{step.surface}`, "Blow/Blower/Yard", "fallen leaves, the blower")
+	eq(
+		step.pace ~= nil and step.pace <= step.maxPerSecond,
+		true,
+		"the blower works within the server's speed limit"
+	)
+	-- A house's lawn (the house behind it, +z): two piles on the street edge, either side of the walk.
+	local piles = Leaves.lawnPiles(46, 39.5, 44, 33, 46, 80)
+	eq(#piles, 2, "two piles")
+	eq(
+		`{piles[1][1]},{piles[1][2]} {piles[2][1]},{piles[2][2]}`,
+		"35,26 57,26",
+		"a quarter in from each end, 3 in from the street"
+	)
+	-- A lawn beside its house (the house to the -x side): the piles go on the far +x edge.
+	piles = Leaves.lawnPiles(0, 0, 20, 40, -30, 0)
+	eq(`{piles[1][1]},{piles[2][1]}`, "7,7", "the edge away from the house")
+	eq(Leaves.nearestPile({ { 0, 0 }, { 10, 0 } }, 7, 1), 2, "leaves go to the nearest pile")
+	-- Every customer who wants leaves blown has somewhere for them: a house lawn or a listed place.
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "LeafBlowing") then
+			local place = Leaves.PLACES[npc.address]
+			eq(place ~= nil or npc.kind == "Homeowner", true, `{id}: has leaves to blow`)
+			if place then
+				eq(#place.areas > 0 and #place.piles > 0, true, `{id}: areas and piles`)
+			end
+		end
+	end
 end)
 
 test("dog walks", function()
@@ -694,6 +731,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Washer = true,
 		Squeegee = true,
 		Bags = true,
+		Blower = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)
