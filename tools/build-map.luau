@@ -38,7 +38,7 @@ local COLORS = {
 	Grass = Color3.fromRGB(96, 138, 66),
 	TallGrass = Color3.fromRGB(82, 122, 54),
 	ParkGrass = Color3.fromRGB(92, 134, 62),
-	Road = Color3.fromRGB(70, 72, 76),
+	Road = Color3.fromRGB(128, 128, 130), -- tints the GL_Asphalt texture (dark on its own)
 	Sidewalk = Color3.fromRGB(163, 167, 174),
 	Dash = Color3.fromRGB(214, 176, 62),
 	Crosswalk = Color3.fromRGB(225, 225, 220),
@@ -664,30 +664,99 @@ section("Roads", function()
 		COLORS.Road,
 		Enum.Material.Asphalt
 	)
+	for _, road in root:GetChildren() do
+		road.MaterialVariant = "GL_Asphalt" -- weathered asphalt (MaterialService, default.project.json)
+	end
 
-	-- Center dashes
-	local dashes = folder(root, "Dashes")
+	-- Road paint: thin, no collision or shadow, a little rough so it reads as paint on asphalt.
+	local function paint(parent: any, name: string, a: { number }, b: { number }, color: any)
+		local p = noCollide(
+			box(parent, name, { a[1], y1, a[2] }, { b[1], y1 + 0.03, b[2] }, color, Enum.Material.Concrete)
+		)
+		p.CastShadow = false
+		return p
+	end
+	local R = ROAD_HALF
+	local XWALK = 6 -- crosswalk width
+	local STOP = R + XWALK + 1.5 -- stop lines sit 1.5 studs before a crosswalk
+	local SOLID = 48 -- double yellow center line from the stop lines out to here
+
+	-- Mid-block crosswalk on Main Street in front of the shops, lined up with the path to the
+	-- Community Center (x 73 to 79)
+	local SHOP_X = 76
+
+	-- Center lines: dashed yellow, with a double solid line near the intersection and the shop
+	-- crosswalk, where passing isn't allowed
+	local lines = folder(root, "CenterLines")
+	local function clear(c: number, near: { number }, half: number): boolean
+		for _, n in near do
+			if math.abs(c - n) < half then
+				return false
+			end
+		end
+		return true
+	end
 	for x = -HALF, HALF - 1, 16 do
-		if math.abs(x + 4) > ROAD_HALF + 4 then
-			box(dashes, "Dash", { x, y1, -0.4 }, { x + 8, y1 + 0.05, 0.4 }, COLORS.Dash)
+		if clear(x + 4, { 0 }, SOLID + 4) and clear(x + 4, { SHOP_X }, 22) then
+			paint(lines, "Dash", { x, -0.3 }, { x + 8, 0.3 }, COLORS.Dash)
 		end
 	end
 	for z = -HALF, HALF - 1, 16 do
-		local zc = z + 4
-		local inMain = math.abs(zc) < ROAD_HALF + 4
-		local inBirch = math.abs(zc - BIRCH_Z) < BIRCH_HALF + 4
-		if not inMain and not inBirch then
-			box(dashes, "Dash", { -0.4, y1, z }, { 0.4, y1 + 0.05, z + 8 }, COLORS.Dash)
+		if clear(z + 4, { 0 }, SOLID + 4) and clear(z + 4, { BIRCH_Z }, BIRCH_HALF + 4) then
+			paint(lines, "Dash", { -0.3, z }, { 0.3, z + 8 }, COLORS.Dash)
 		end
 	end
+	local function double(alongX: boolean, from: number, to: number)
+		for _, o in { -0.45, 0.45 } do
+			if alongX then
+				paint(lines, "DoubleYellow", { from, o - 0.15 }, { to, o + 0.15 }, COLORS.Dash)
+			else
+				paint(lines, "DoubleYellow", { o - 0.15, from }, { o + 0.15, to }, COLORS.Dash)
+			end
+		end
+	end
+	double(true, STOP, SOLID)
+	double(true, -SOLID, -STOP)
+	double(false, STOP, SOLID)
+	double(false, -SOLID, -STOP)
+	double(true, SHOP_X - 18, SHOP_X - XWALK / 2 - 3)
+	double(true, SHOP_X + XWALK / 2 + 3, SHOP_X + 18)
 
-	-- Crosswalk stripes on all four sides of the main intersection
+	-- Crosswalks: wide bars running with the traffic, on each street leaving the intersection
 	local cross = folder(root, "Crosswalks")
 	for i = -12, 10, 4 do
-		box(cross, "Stripe", { i, y1, -ROAD_HALF }, { i + 2, y1 + 0.05, -ROAD_HALF + 6 }, COLORS.Crosswalk)
-		box(cross, "Stripe", { i, y1, ROAD_HALF - 6 }, { i + 2, y1 + 0.05, ROAD_HALF }, COLORS.Crosswalk)
-		box(cross, "Stripe", { -ROAD_HALF, y1, i }, { -ROAD_HALF + 6, y1 + 0.05, i + 2 }, COLORS.Crosswalk)
-		box(cross, "Stripe", { ROAD_HALF - 6, y1, i }, { ROAD_HALF, y1 + 0.05, i + 2 }, COLORS.Crosswalk)
+		paint(cross, "Stripe", { i, -R - XWALK }, { i + 2, -R }, COLORS.Crosswalk) -- across Maple Ave, north
+		paint(cross, "Stripe", { i, R }, { i + 2, R + XWALK }, COLORS.Crosswalk) -- across Maple Ave, south
+		paint(cross, "Stripe", { -R - XWALK, i }, { -R, i + 2 }, COLORS.Crosswalk) -- across Main St, west
+		paint(cross, "Stripe", { R, i }, { R + XWALK, i + 2 }, COLORS.Crosswalk) -- across Main St, east
+		paint(cross, "Stripe", { SHOP_X - XWALK / 2, i }, { SHOP_X + XWALK / 2, i + 2 }, COLORS.Crosswalk) -- at the shops
+	end
+	-- Stop lines across the lane coming toward each crosswalk (traffic keeps right)
+	local stops = folder(root, "StopLines")
+	paint(stops, "StopLine", { -R + 0.6, -STOP - 0.8 }, { -0.9, -STOP }, COLORS.Crosswalk) -- southbound, from the north
+	paint(stops, "StopLine", { 0.9, STOP }, { R - 0.6, STOP + 0.8 }, COLORS.Crosswalk) -- northbound, from the south
+	paint(stops, "StopLine", { STOP, -R + 0.6 }, { STOP + 0.8, -0.9 }, COLORS.Crosswalk) -- westbound, from the east
+	paint(stops, "StopLine", { -STOP - 0.8, 0.9 }, { -STOP, R - 0.6 }, COLORS.Crosswalk) -- eastbound, from the west
+	local shopStop = SHOP_X + XWALK / 2 + 3
+	paint(stops, "StopLine", { shopStop, -R + 0.6 }, { shopStop + 0.8, -0.9 }, COLORS.Crosswalk)
+	paint(
+		stops,
+		"StopLine",
+		{ 2 * SHOP_X - shopStop - 0.8, 0.9 },
+		{ 2 * SHOP_X - shopStop, R - 0.6 },
+		COLORS.Crosswalk
+	)
+
+	-- Parallel parking in front of the shops: a lane line and bay dividers every 20 studs
+	local parking = folder(root, "Parking")
+	local LANE = -R + 8
+	for _, run in { { 24, SHOP_X - XWALK / 2 - 4 }, { SHOP_X + XWALK / 2 + 4, 172 } } do
+		paint(parking, "LaneLine", { run[1], LANE - 0.15 }, { run[2], LANE + 0.15 }, COLORS.Crosswalk)
+		local bays = math.max(1, math.floor((run[2] - run[1]) / 20 + 0.5))
+		for i = 0, bays do
+			local x = run[1] + (run[2] - run[1]) * i / bays
+			paint(parking, "BayLine", { x - 0.15, -R + 0.6 }, { x + 0.15, LANE }, COLORS.Crosswalk)
+		end
 	end
 
 	-- Sidewalks (raised curbs)
@@ -702,7 +771,7 @@ section("Roads", function()
 			Enum.Material.Concrete
 		)
 	end
-	local R, W = ROAD_HALF, WALK
+	local W = WALK
 	-- along Main Street
 	walk({ -HALF - 10, -R - W }, { -R, -R })
 	walk({ R, -R - W }, { HALF + 10, -R })
@@ -1670,8 +1739,8 @@ local function buildLot(
 	end
 
 	-- Front lawn (lawn mowing job site). It reaches back to the house's flower beds.
-	local house = MaplewoodLots.Houses[lotId]
-	local design = if house then house.design else "Ranch"
+	local planned = MaplewoodLots.Houses[lotId]
+	local design = if planned then planned.design else "Ranch"
 	local lawn = box(
 		lot,
 		"Lawn",

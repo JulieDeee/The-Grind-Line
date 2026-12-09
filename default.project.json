@@ -90,6 +90,17 @@
             "StudsPerTile": 10
           }
         },
+        "GL_Asphalt": {
+          "$className": "MaterialVariant",
+          "$properties": {
+            "BaseMaterial": "Asphalt",
+            "ColorMap": "rbxassetid://108176815638990",
+            "NormalMap": "rbxassetid://127057791651053",
+            "RoughnessMap": "rbxassetid://133807359050265",
+            "MetalnessMap": "rbxassetid://138631567283380",
+            "StudsPerTile": 12
+          }
+        },
         "GL_FoundationBrick": {
           "$className": "MaterialVariant",
           "$properties": {

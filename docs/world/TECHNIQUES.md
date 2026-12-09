@@ -76,3 +76,10 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - **Sign text in screenshots** can be blank for a moment right after a rebuild while fonts load. Take the shot again before judging it.
 - **Streetlights** stand in line with the gaps between shops and the block ends, never in front of a sign. Low planters go in front of the shops.
 - **Gaps between buildings** get a planted strip (stone border, mulch, shrubs, flowers, a small dogwood where it fits, a fence across the back) so they look planned. A gap that carries a path gets a hedge along the path instead.
+
+## Roads
+
+- **Asphalt texture:** `GL_Asphalt` (made with Studio's material generator, maps stored in `default.project.json`). The texture is dark on its own, so road parts are a mid gray (128, 128, 130) that it tints; the original dark road color turned it nearly black.
+- **Paint** is a thin part (0.03 tall) with a Concrete finish so it reads as paint, not plastic. No collision, queries or shadows.
+- **Layout** (all in `tools/build-map.luau`, Roads section): crosswalks sit on the streets leaving an intersection, not inside it; a stop line 1.5 studs before each crosswalk across the incoming lane (traffic keeps right); a double yellow line from the stop lines out 48 studs, then dashes. Mid-block crosswalks get the same treatment. The shop crosswalk lines up with the path to the Community Center.
+- **Parallel parking** in front of the shops: a lane line 8 studs out from the curb and bay lines every 20 studs.
