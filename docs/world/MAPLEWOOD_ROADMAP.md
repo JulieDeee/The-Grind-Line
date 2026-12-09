@@ -21,6 +21,7 @@ How we work:
 - Milestone 1 done (2026-12-09): the 8 Maplewood houses, as three designs in eight colors, with garages and 2 to 5 trees each. Checkpoint `checkpoint-maplewood-houses`.
 - Milestone 2 started (2026-12-09): Main Street storefronts (Maple Market, Spoke & Pedal, Threads) with working doors, lit interiors and a purchase point at each counter. Checkpoint `checkpoint-maplewood-storefronts`.
 - Main Street dressing and road (2026-12-09): window glow, larger signs, sidewalk joints, streetlights, gardens between shops, textured asphalt, crosswalks, stop lines, double yellow lines and parking bays. Checkpoints `checkpoint-mainstreet-dressing`, `checkpoint-maplewood-road`.
+- Apartment exterior (2026-12-09): two-story sage building with a front gable, gabled porch three steps up, sign, window boxes and flower beds, around the existing studio. Checkpoint `checkpoint-maplewood-apartment`.
 
 ## Milestones
 

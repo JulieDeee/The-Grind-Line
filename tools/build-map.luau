@@ -584,8 +584,9 @@ local LOT_CENTERS_X = { -126, -54, 54, 126 }
 local OAK_FRONT_Z = ROAD_HALF + WALK -- 22
 local BIRCH_FRONT_Z = BIRCH_Z + BIRCH_HALF + WALK -- 128
 
-local APT = { minX = -98, maxX = -42, minZ = -62, maxZ = -26, height = 14 }
-local DOOR = { x = -70, z = APT.maxZ } -- front door, faces the road (south)
+-- The studio floor sits 1.6 above the plaza, three steps up (the building is in src/kit/Apartment.luau).
+local APT = { minX = -98, maxX = -42, minZ = -62, maxZ = -26, height = 15.6, floor = 2.4 }
+local DOOR = { x = -70, z = APT.maxZ, w = 4.2, h = 8.4 } -- front door, faces the road (south)
 local SPAWN = { x = -82, z = -45 }
 
 -- The houses themselves are built in Studio from the kit (src/kit/Maplewood.luau) and saved in the
@@ -595,6 +596,10 @@ local GREYBOX_HOUSES = false
 -- The shops are built in Studio from the kit too (src/kit/MainStreet.luau -> Workspace.MainStreet).
 -- With this off the map keeps the plaza and an invisible ShopId marker on each shop's site.
 local GREYBOX_SHOPS = false
+-- The apartment building (walls, windows, roof, porch, sign) is built in Studio from the kit too
+-- (src/kit/Apartment.luau -> Workspace.Apartment). With this off the map keeps only the plaza and
+-- the studio inside: floor, trim, furniture, furniture slots, light and spawn.
+local GREYBOX_APARTMENT = false
 
 ----------------------------------------------------------------------------------------------------
 -- Sections
@@ -822,7 +827,8 @@ end)
 section("Apartment", function()
 	local root = model(nil, "MaplewoodApartments", { PlaceId = "StarterApartment" })
 	local a = APT
-	local floorTop = CURB
+	local floorTop = APT.floor
+	local shellRoot = if GREYBOX_APARTMENT then root else nil -- nil: the kit builds it instead
 	local t = 1 -- wall thickness
 	local H = a.height
 
@@ -831,13 +837,14 @@ section("Apartment", function()
 		root,
 		"Plaza",
 		{ a.minX, 0, a.maxZ },
-		{ a.maxX, floorTop, -ROAD_HALF - WALK },
+		{ a.maxX, CURB, -ROAD_HALF - WALK },
 		COLORS.Sidewalk,
 		Enum.Material.Concrete
 	)
 
 	-- Ground-floor studio (the player's unit)
 	local unit = model(root, "StudioUnit")
+	local shell = if GREYBOX_APARTMENT then unit else nil
 	box(
 		unit,
 		"Floor",
@@ -850,7 +857,7 @@ section("Apartment", function()
 	local wb, wt = floorTop + 4, floorTop + 10 -- window bottom / top
 	-- West / east walls
 	box(
-		unit,
+		shell,
 		"WallWest",
 		{ a.minX, floorTop, a.minZ },
 		{ a.minX + t, H, a.maxZ },
@@ -858,7 +865,7 @@ section("Apartment", function()
 		Enum.Material.Plaster
 	)
 	box(
-		unit,
+		shell,
 		"WallEast",
 		{ a.maxX - t, floorTop, a.minZ },
 		{ a.maxX, H, a.maxZ },
@@ -867,57 +874,58 @@ section("Apartment", function()
 	)
 
 	-- South (front) wall: door opening 6 x 9, plus a window east of the door
-	local d0, d1, dTop = DOOR.x - 3, DOOR.x + 3, floorTop + 9
+	local d0, d1, dTop = DOOR.x - DOOR.w / 2, DOOR.x + DOOR.w / 2, floorTop + DOOR.h
 	local fw0, fw1 = -58, -50
 	local zf0, zf1 = a.maxZ - t, a.maxZ -- inner / outer surface
-	box(unit, "WallFrontLeft", { a.minX, floorTop, zf0 }, { d0, H, zf1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallFrontAboveDoor", { d0, dTop, zf0 }, { d1, H, zf1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallFrontMid", { d1, floorTop, zf0 }, { fw0, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallFrontLeft", { a.minX, floorTop, zf0 }, { d0, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallFrontAboveDoor", { d0, dTop, zf0 }, { d1, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallFrontMid", { d1, floorTop, zf0 }, { fw0, H, zf1 }, wallColor, Enum.Material.Plaster)
 	box(
-		unit,
+		shell,
 		"WallFrontBelowWindow",
 		{ fw0, floorTop, zf0 },
 		{ fw1, wb, zf1 },
 		wallColor,
 		Enum.Material.Plaster
 	)
-	box(unit, "WallFrontAboveWindow", { fw0, wt, zf0 }, { fw1, H, zf1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallFrontRight", { fw1, floorTop, zf0 }, { a.maxX, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallFrontAboveWindow", { fw0, wt, zf0 }, { fw1, H, zf1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallFrontRight", { fw1, floorTop, zf0 }, { a.maxX, H, zf1 }, wallColor, Enum.Material.Plaster)
 
 	-- North (back) wall with a window looking toward the skyline
 	local w0, w1 = -76, -64
 	local zb0, zb1 = a.minZ, a.minZ + t -- outer / inner surface
-	box(unit, "WallBackLeft", { a.minX, floorTop, zb0 }, { w0, H, zb1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallBackRight", { w1, floorTop, zb0 }, { a.maxX, H, zb1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallBackBelow", { w0, floorTop, zb0 }, { w1, wb, zb1 }, wallColor, Enum.Material.Plaster)
-	box(unit, "WallBackAbove", { w0, wt, zb0 }, { w1, H, zb1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallBackLeft", { a.minX, floorTop, zb0 }, { w0, H, zb1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallBackRight", { w1, floorTop, zb0 }, { a.maxX, H, zb1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallBackBelow", { w0, floorTop, zb0 }, { w1, wb, zb1 }, wallColor, Enum.Material.Plaster)
+	box(shell, "WallBackAbove", { w0, wt, zb0 }, { w1, H, zb1 }, wallColor, Enum.Material.Plaster)
 
 	-- Trim: jamb linings, casings both sides, sills and aprons
 	local trim = folder(unit, "Trim")
+	local shellTrim = if GREYBOX_APARTMENT then trim else nil
 	local function jambs(x0, x1, y0, y1, zIn, zOut, withSill)
-		box(trim, "Jamb", { x0, y0, zIn }, { x0 + 0.25, y1, zOut }, COLORS.Trim)
-		box(trim, "Jamb", { x1 - 0.25, y0, zIn }, { x1, y1, zOut }, COLORS.Trim)
-		box(trim, "HeadJamb", { x0, y1 - 0.25, zIn }, { x1, y1, zOut }, COLORS.Trim)
+		box(shellTrim, "Jamb", { x0, y0, zIn }, { x0 + 0.25, y1, zOut }, COLORS.Trim)
+		box(shellTrim, "Jamb", { x1 - 0.25, y0, zIn }, { x1, y1, zOut }, COLORS.Trim)
+		box(shellTrim, "HeadJamb", { x0, y1 - 0.25, zIn }, { x1, y1, zOut }, COLORS.Trim)
 		if withSill then
-			box(trim, "SillJamb", { x0, y0, zIn }, { x1, y0 + 0.25, zOut }, COLORS.Trim)
+			box(shellTrim, "SillJamb", { x0, y0, zIn }, { x1, y0 + 0.25, zOut }, COLORS.Trim)
 		end
 	end
 	-- Front door
 	jambs(d0, d1, floorTop, dTop, zf0, zf1, false)
-	casing(trim, d0, d1, floorTop, dTop, zf0, -1, { width = 0.8 }) -- inside
-	casing(trim, d0, d1, floorTop, dTop, zf1, 1, { width = 0.8 }) -- outside
+	casing(shellTrim, d0, d1, floorTop, dTop, zf0, -1, { width = 0.8 }) -- inside
+	casing(shellTrim, d0, d1, floorTop, dTop, zf1, 1, { width = 0.8 }) -- outside
 	-- Front window
 	jambs(fw0, fw1, wb, wt, zf0, zf1, true)
-	glassPane(trim, fw0 + 0.25, fw1 - 0.25, wb + 0.25, wt - 0.25, (zf0 + zf1) / 2, 1, 0.6)
-	glassPane(trim, fw0 + 0.25, fw1 - 0.25, wb + 0.25, wt - 0.25, (zf0 + zf1) / 2, -1, 0.6)
-	casing(trim, fw0, fw1, wb, wt, zf0, -1, { sill = true, apron = true }) -- inside
-	casing(trim, fw0, fw1, wb, wt, zf1, 1, { sill = true }) -- outside
+	glassPane(shellTrim, fw0 + 0.25, fw1 - 0.25, wb + 0.25, wt - 0.25, (zf0 + zf1) / 2, 1, 0.6)
+	glassPane(shellTrim, fw0 + 0.25, fw1 - 0.25, wb + 0.25, wt - 0.25, (zf0 + zf1) / 2, -1, 0.6)
+	casing(shellTrim, fw0, fw1, wb, wt, zf0, -1, { sill = true, apron = true }) -- inside
+	casing(shellTrim, fw0, fw1, wb, wt, zf1, 1, { sill = true }) -- outside
 	-- Back window
 	jambs(w0, w1, wb, wt, zb0, zb1, true)
-	glassPane(trim, w0 + 0.25, w1 - 0.25, wb + 0.25, wt - 0.25, (zb0 + zb1) / 2, 1, 0.6)
-	glassPane(trim, w0 + 0.25, w1 - 0.25, wb + 0.25, wt - 0.25, (zb0 + zb1) / 2, -1, 0.6)
-	casing(trim, w0, w1, wb, wt, zb1, 1, { sill = true, apron = true }) -- inside
-	casing(trim, w0, w1, wb, wt, zb0, -1, { sill = true }) -- outside
+	glassPane(shellTrim, w0 + 0.25, w1 - 0.25, wb + 0.25, wt - 0.25, (zb0 + zb1) / 2, 1, 0.6)
+	glassPane(shellTrim, w0 + 0.25, w1 - 0.25, wb + 0.25, wt - 0.25, (zb0 + zb1) / 2, -1, 0.6)
+	casing(shellTrim, w0, w1, wb, wt, zb1, 1, { sill = true, apron = true }) -- inside
+	casing(shellTrim, w0, w1, wb, wt, zb0, -1, { sill = true }) -- outside
 
 	-- Baseboards and crown molding around the room (gap at the door)
 	local ix0, ix1, iz0, iz1 = a.minX + t, a.maxX - t, a.minZ + t, a.maxZ - t -- inner faces
@@ -939,7 +947,7 @@ section("Apartment", function()
 	ring("CrownLower", H - 0.9, H - 0.5, 0.18, false)
 
 	-- Interior door, standing open against the wall
-	local door = model(unit, "Door")
+	local door = model(shell, "Door")
 	box(door, "Slab", { d0 + 0.3, floorTop, zf0 - 5.6 }, { d0 + 0.7, dTop - 0.3, zf0 }, ACCENTS[1])
 	box(
 		door,
@@ -952,14 +960,14 @@ section("Apartment", function()
 
 	-- Entrance canopy outside
 	box(
-		root,
+		shellRoot,
 		"DoorCanopy",
 		{ d0 - 2.5, dTop + 1.6, zf1 },
 		{ d1 + 2.5, dTop + 2.2, zf1 + 3.5 },
 		COLORS.Emerald
 	)
 	local unitNumber = box(
-		root,
+		shellRoot,
 		"UnitNumber",
 		{ d1 + 1.2, dTop - 3, zf1 },
 		{ d1 + 3.2, dTop - 1, zf1 + 0.2 },
@@ -1672,7 +1680,7 @@ section("Apartment", function()
 
 	-- Upper floors (other residents) and roof trim
 	box(
-		root,
+		shellRoot,
 		"UpperFloors",
 		{ a.minX, H, a.minZ },
 		{ a.maxX, H + 18, a.maxZ },
@@ -1680,14 +1688,14 @@ section("Apartment", function()
 		Enum.Material.Plaster
 	)
 	box(
-		root,
+		shellRoot,
 		"FloorBand",
 		{ a.minX - 0.3, H - 0.4, a.maxZ - 0.1 },
 		{ a.maxX + 0.3, H + 0.6, a.maxZ + 0.35 },
 		COLORS.Trim
 	)
 	box(
-		root,
+		shellRoot,
 		"RoofTrim",
 		{ a.minX - 1, H + 18, a.minZ - 1 },
 		{ a.maxX + 1, H + 19.5, a.maxZ + 1 },
@@ -1695,13 +1703,13 @@ section("Apartment", function()
 	)
 	for i = 0, 5 do
 		local x = a.minX + 5 + i * 8.6
-		local m = model(root, "UpperWindow")
+		local m = model(shellRoot, "UpperWindow")
 		glassPane(m, x, x + 5, H + 5, H + 12, a.maxZ, 1)
 		casing(m, x, x + 5, H + 5, H + 12, a.maxZ, 1, { sill = true })
 	end
 	for _, cx4 in { a.minX, a.maxX } do
 		box(
-			root,
+			shellRoot,
 			"CornerBoard",
 			{ cx4 - 0.4, 0, a.maxZ - 0.4 },
 			{ cx4 + 0.4, H + 18, a.maxZ + 0.4 },
@@ -1709,7 +1717,7 @@ section("Apartment", function()
 		)
 	end
 	local nameplate = box(
-		root,
+		shellRoot,
 		"Nameplate",
 		{ -82, H + 13, a.maxZ },
 		{ -58, H + 17, a.maxZ + 0.3 },

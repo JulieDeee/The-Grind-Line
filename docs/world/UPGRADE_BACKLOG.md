@@ -38,9 +38,15 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **The Community Center** next door is still greybox.
 - **Streetlights** only run along the shop block. Extend them along the rest of Main Street and Maple Ave, and add a night look (the lamps have warm lights that only show in the dark).
 
+## Apartment (2026-12-09)
+
+- **Upstairs** is an empty shell behind half-drawn blinds. Give a few windows a lit room or curtains.
+- **Front door** is a plain panel door; the reference has a small window in it. Add a glass-lite door option to `Pieces.door`.
+- **Ground floor sides** have no windows (furniture stands against those walls). Add one small window per side if the layout allows.
+- **Studio interior** still has the older materials and furniture from the greybox. Bring it up to the kit look.
+
 ## Maplewood greybox (until it is rebuilt)
 
-- **Apartment:** greybox shell with furniture. Give it a real exterior and better interior materials.
 - **Park:** simple paths and benches. Add a fountain, a playground, a pond and real trees.
 - **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.
 - **Skyline:** box towers. Replace with backdrop buildings.

@@ -83,3 +83,11 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - **Paint** is a thin part (0.03 tall) with a Concrete finish so it reads as paint, not plastic. No collision, queries or shadows.
 - **Layout** (all in `tools/build-map.luau`, Roads section): crosswalks sit on the streets leaving an intersection, not inside it; a stop line 1.5 studs before each crosswalk across the incoming lane (traffic keeps right); a double yellow line from the stop lines out 48 studs, then dashes. Mid-block crosswalks get the same treatment. The shop crosswalk lines up with the path to the Community Center.
 - **Parallel parking** in front of the shops: a lane line 8 studs out from the curb and bay lines every 20 studs.
+
+## Putting a kit shell around a map interior (the apartment)
+
+- The studio unit stays in the map generator (its furniture, purchase slots and spawn are code the game relies on). `GREYBOX_APARTMENT = false` sends the old walls, roof, windows and signs to a nil parent, so they are never written, and the kit builds the shell in Studio on the same footprint.
+- Make the kit's walls meet the map's room exactly: same outer footprint and 1-stud walls, so the map's baseboards and crown molding still sit on the inner faces. The kit adds the ceiling, since the old upper-floor box used to be it.
+- Everything inside was placed relative to the floor and ceiling heights, so raising the studio floor 1.6 studs (for three front steps) was a one-line change in the map (`APT.floor`, `APT.height`).
+- Upstairs windows get blinds half drawn, so the empty upper floor doesn't show.
+- Walls with many openings get `Storefront.solidWall`: it splits the wall into columns at every opening edge and fills each column around its openings, so stacked windows on two floors work.

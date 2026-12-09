@@ -301,37 +301,63 @@ Home.Openings.shopdoor = function(parent: Model, f: CFrame, o: Home.Opening, c: 
 end
 
 -- A cut-out wall's collision shape is simplified, and with several big openings it can fill a
--- doorway. So a shop's front wall is visual only, and plain invisible blocks stand between and
--- above the openings instead. f: the front face frame.
-function Storefront.solidFront(house: Model, f: CFrame, plan: Home.Plan)
-	local wall = house:FindFirstChild("FrontWall")
-	if not wall then
-		return
-	end
+-- doorway. So the cut wall is made visual only, and plain invisible blocks fill the solid parts
+-- around its openings instead (below, between and above them, any number of floors).
+--   wall: the wall model (Home names them FrontWall, BackWall, SideWallA, SideWallB)
+--   f: its face frame; half: half its width; top: the wall top
+function Storefront.solidWall(
+	wall: Instance,
+	f: CFrame,
+	half: number,
+	top: number,
+	openings: { Home.Opening }
+)
 	for _, p in wall:GetChildren() do
 		if p:IsA("BasePart") then
 			p.CanCollide = false
 		end
 	end
-	local spans = {}
-	for _, o in plan.front do
-		table.insert(spans, { o.x - o.w / 2, o.x + o.w / 2, o.y + o.h })
+	-- split the wall into columns at every opening edge, then fill each column around the
+	-- openings in it
+	local edges = { -half, half }
+	for _, o in openings do
+		table.insert(edges, math.clamp(o.x - o.w / 2, -half, half))
+		table.insert(edges, math.clamp(o.x + o.w / 2, -half, half))
 	end
-	table.sort(spans, function(a, b)
-		return a[1] < b[1]
-	end)
+	table.sort(edges)
 	local m = Build.model(wall, "Collision")
 	local hidden = { transparency = 1, shadow = false }
-	local x = -plan.hw
-	for _, s in spans do
-		if s[1] > x then
-			box(m, "Block", f, V(x, 0, -WALL), V(s[1], plan.wallTop, 0), hidden)
+	for i = 1, #edges - 1 do
+		local x0, x1 = edges[i], edges[i + 1]
+		if x1 - x0 > 0.01 then
+			local gaps = {}
+			for _, o in openings do
+				if o.x - o.w / 2 < x1 - 0.01 and o.x + o.w / 2 > x0 + 0.01 then
+					table.insert(gaps, { o.y, o.y + o.h })
+				end
+			end
+			table.sort(gaps, function(a, b)
+				return a[1] < b[1]
+			end)
+			local y = 0
+			for _, g in gaps do
+				if g[1] > y + 0.01 then
+					box(m, "Block", f, V(x0, y, -WALL), V(x1, g[1], 0), hidden)
+				end
+				y = math.max(y, g[2])
+			end
+			if top > y + 0.01 then
+				box(m, "Block", f, V(x0, y, -WALL), V(x1, top, 0), hidden)
+			end
 		end
-		box(m, "Block", f, V(s[1], s[3], -WALL), V(s[2], plan.wallTop, 0), hidden)
-		x = s[2]
 	end
-	if x < plan.hw then
-		box(m, "Block", f, V(x, 0, -WALL), V(plan.hw, plan.wallTop, 0), hidden)
+end
+
+-- The same for a shop's front wall. f: the front face frame.
+function Storefront.solidFront(house: Model, f: CFrame, plan: Home.Plan)
+	local wall = house:FindFirstChild("FrontWall")
+	if wall then
+		Storefront.solidWall(wall, f, plan.hw, plan.wallTop, plan.front)
 	end
 end
 
