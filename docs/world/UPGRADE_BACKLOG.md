@@ -28,10 +28,16 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Front yards:** the lawn part shows a dark outline edge in Edit mode (Play replaces it with terrain grass).
 - A runtime asset (`rbxassetid://203785492`) fails with "Asset type does not match". It is not in the saved place, so something loads it at runtime. Trace it.
 
+## Main Street shops (2026-12-09)
+
+- **Interiors:** shelves, racks and bikes, but bare walls and one flat ceiling. Add wall shelving, price signs, baskets, a rug in Threads and a fitting room.
+- **Shelf goods** in Maple Market are one generated shelf model repeated. Add varied products (bread, dairy case, bins).
+- **Side and back walls** are plain siding. Add a back door, side windows and a dumpster or crates behind.
+- **The Community Center** next door is still greybox.
+
 ## Maplewood greybox (until it is rebuilt)
 
 - **Apartment:** greybox shell with furniture. Give it a real exterior and better interior materials.
-- **Shops (Grocery, Bike Shop):** flat facades. Use real storefronts with signage.
 - **Park:** simple paths and benches. Add a fountain, a playground, a pond and real trees.
 - **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.
 - **Skyline:** box towers. Replace with backdrop buildings.

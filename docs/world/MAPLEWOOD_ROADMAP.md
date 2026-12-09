@@ -19,6 +19,7 @@ How we work:
 - Visible job equipment.
 - The benchmark house, as the art standard. Checkpoint `checkpoint-benchmark-house`.
 - Milestone 1 done (2026-12-09): the 8 Maplewood houses, as three designs in eight colors, with garages and 2 to 5 trees each. Checkpoint `checkpoint-maplewood-houses`.
+- Milestone 2 started (2026-12-09): Main Street storefronts (Maple Market, Spoke & Pedal, Threads) with working doors, lit interiors and a purchase point at each counter. Checkpoint `checkpoint-maplewood-storefronts`.
 
 ## Milestones
 

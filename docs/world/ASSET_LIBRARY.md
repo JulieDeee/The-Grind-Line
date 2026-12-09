@@ -24,6 +24,9 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 | `Colonial` | The two-story colonial house: walls with openings, a porch with columns, railing, rake trim and lights, a roof, and a furnished interior. Working doors use `DoorService` (tag `Door` plus a `Hinge` part). `Colonial.build(parent, origin, style?)`. |
 | `Home` | One builder for plan-based designs: `Home.Ranch` (one story, picture window, covered porch, chimney), `Home.CapeCod` (steep roof, two dormers, small porch, chimney) and `Home.Garage` (one car, paneled overhead door). Eight color schemes in `Home.Colors` (Cream, Sage, Sky, Gray, White, Butter, Tan, Rose). `Home.build(parent, origin, plan, colors, number?)`. Also `Home.number` (brass house number plaque) and `Home.faceFrame`. |
 | `Maplewood` | Builds `Workspace.Maplewood` on the map's lots: house, garage, walk to the steps, shading and 2 to 5 trees per lot. Design and colors per lot are in `Maplewood.Houses`. Rebuild: `local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.Maplewood).build(); kit:Destroy()`, then save the place. |
+| `MaplewoodLots` | Plain data shared by the kit and the map generator: each lot's design and colors, each design's front wall, flower beds (set against the house) and where the lawn ends. |
+| `Storefront` | Shop fronts on the `Home` builder. Adds two opening kinds: `display` (big shop window: paneled bulkhead, sill, mullions, transom lights, warm display light) and `shopdoor` (recessed entrance: glass side lights, tiled floor, soffit downlight, glass door that opens). Also `sign`, `stripedAwning`, `canopy`, `portico`, `crossGable`, `gableWindow`, `windowBox`, `planter`, `interior` (lit sales floor), `counter` (with an invisible `PurchasePoint`) and `solidFront` (plain collision for a cut-out front wall). |
+| `MainStreet` | Builds `Workspace.MainStreet`: Maple Market, Spoke & Pedal and Threads on the map's shop sites, dressed inside and out. Each shop is a model with `ShopId`; its counter has a `PurchasePoint` part (`ShopId`, `Purpose`) for the Shopping app. Rebuild: `local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.MainStreet).build(); kit:Destroy()`, then save the place. |
 | `Lot` | A yard around a house: lawn, walk, driveway, raised flower beds with a sandstone border, and named spots for trees, the mailbox and lanterns. Job sites carry `JobType`, `Address` and `SitePart` attributes, so `JobService` picks them up. |
 | `Shade` | Soft shading that adds depth (Roblox has no ambient occlusion): `Shade.strip`, `Shade.house` (foundation, ground and eaves) and `Shade.porch`. |
 | `Scene` | Places store assets. `Scene.place(parent, name, cframe, scale?)` sizes a model by height, sets it on the ground, sinks it (to hide roots) and adds collision. Each asset's settings are in its `ASSETS` table. |
@@ -38,6 +41,7 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 | Shrubs | `Boxwood`, `Hydrangea` | |
 | Yard | `Mailbox`, `Lantern` | |
 | Furniture | `Sofa`, `Armchair`, `DiningSet`, `HousePlant` | |
+| Shops | `CrateApples`, `CrateOranges`, `CrateGreens`, `CrateLemons`, `GroceryShelf`, `Bicycle` (cream cruiser), `BikeSport` (black and orange road bike), `Mannequin`, `ClothingRack`, `Bench` | AI-generated for Main Street. Bikes are long along Z. |
 | Not used | `TreeRound`, `TreeOval`, `RefMaple`, `RefBirch`, `RefOak`, `RefPine`, the `TreeCandidates` folder | Kept for reference. Ask before deleting. |
 
 ## Game props (`src/shared/Config/Props.luau`)
@@ -47,3 +51,4 @@ Job and street props loaded by asset ID when the game starts (`PropService`): mo
 ## Screenshots
 
 `docs/visual-benchmark/` holds the benchmark house from each angle. They are the reference for what "current quality" means when we upgrade older areas.
+`docs/mainstreet/` holds Main Street, the standard for commercial buildings.

@@ -38,8 +38,15 @@ export type Plan = {
 	dormers: { number }?, -- front-face x of each front dormer
 	chimney: number?, -- +1 / -1: brick chimney outside that end wall (local X side)
 	interior: boolean?,
+	inside: Color3?, -- color of the inner wall layer when there is no house interior (shops)
+	frontVent: boolean?, -- false: no vent in the front gable (a window goes there instead)
 }
 export type Info = { doorX: number?, stepsFront: number, porch: Porch? }
+
+-- Builders for extra kinds of opening (the storefront kit adds display windows and shop doors).
+-- Each gets the wall model, the wall's face frame (+Z outward), the opening, the colors and the plan.
+export type OpeningBuilder = (parent: Model, f: CFrame, o: Opening, c: Colors, plan: Plan) -> ()
+Home.Openings = {} :: { [string]: OpeningBuilder }
 
 -- Color schemes: siding, trim, shutters and door, roof. Every Maplewood house gets its own.
 Home.Colors = {
@@ -227,7 +234,7 @@ local function wall(
 		f,
 		V(-plasterHalf, plan.floor0, -WALL),
 		V(plasterHalf, plan.wallTop, -SIDING),
-		{ color = if plan.interior then P.Plaster else c.siding, finish = F.Plaster }
+		{ color = if plan.interior then P.Plaster else plan.inside or c.siding, finish = F.Plaster }
 	)
 	local holesA, holesB = {}, {}
 	for _, o in openings do
@@ -251,6 +258,8 @@ local function wall(
 			Pieces.door(m, of, { w = o.w, h = o.h, wall = WALL, trim = c.trim, accent = c.accent })
 		elseif o.kind == "garage" then
 			garageDoor(m, f, o, c)
+		elseif Home.Openings[o.kind] then
+			Home.Openings[o.kind](m, f, o, c, plan)
 		end
 	end
 	return f
@@ -685,6 +694,9 @@ function Home.build(parent: Instance, origin: CFrame, plan: Plan, c: Colors, num
 		downspoutTo = 0,
 	})
 	for _, s in { -1, 1 } do
+		if not side and s == -1 and plan.frontVent == false then
+			continue
+		end
 		local vf = if side
 			then faceFrame(origin, V(s * hw, plan.wallTop + ridge * 0.42, 0), V(s, 0, 0))
 			else faceFrame(origin, V(0, plan.wallTop + ridge * 0.42, s * hd), V(0, 0, s))

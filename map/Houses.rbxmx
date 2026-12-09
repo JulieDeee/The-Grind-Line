@@ -21,7 +21,7 @@
             <CoordinateFrame name="CFrame">
               <X>-134</X>
               <Y>0.1499939</Y>
-              <Z>39.5</Z>
+              <Z>38.800003</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -37,7 +37,7 @@
             <Vector3 name="size">
               <X>44</X>
               <Y>0.30000305</Y>
-              <Z>33</Z>
+              <Z>31.600006</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
@@ -49,9 +49,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxMiBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAgD8=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-149</X>
+              <X>-144.5</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>56.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -78,9 +78,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-149</X>
+              <X>-144.5</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>54.75</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -108,9 +108,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxMiBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAAEA=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-120.5</X>
+              <X>-125.100006</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>67.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -137,9 +137,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-120.5</X>
+              <X>-125.100006</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>64.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -681,7 +681,7 @@
             <CoordinateFrame name="CFrame">
               <X>-77</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>66.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -710,7 +710,7 @@
             <CoordinateFrame name="CFrame">
               <X>-77</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>63.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -738,9 +738,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxNCBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAAEA=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-48.5</X>
+              <X>-50</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>66.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -767,9 +767,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-48.5</X>
+              <X>-50</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>63.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1309,9 +1309,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxNiBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAgD8=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>31</X>
+              <X>35</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>66.55</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1338,9 +1338,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>31</X>
+              <X>35</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>64.40001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1368,9 +1368,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxNiBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAAEA=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>59.5</X>
+              <X>55.5</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>66.55</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1397,9 +1397,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>59.5</X>
+              <X>55.5</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>64.40001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1911,7 +1911,7 @@
             <CoordinateFrame name="CFrame">
               <X>118</X>
               <Y>0.1499939</Y>
-              <Z>39.5</Z>
+              <Z>38.800003</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1927,7 +1927,7 @@
             <Vector3 name="size">
               <X>44</X>
               <Y>0.30000305</Y>
-              <Z>33</Z>
+              <Z>31.600006</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
@@ -1939,9 +1939,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxOCBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAgD8=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>103</X>
+              <X>107.5</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>56.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1968,9 +1968,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>103</X>
+              <X>107.5</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>54.75</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1998,9 +1998,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgkAAAAxOCBPYWsgTG4HAAAASm9iVHlwZQIJAAAAR2FyZGVuaW5nCAAAAFNpdGVQYXJ0BQAAAEA=</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>131.5</X>
+              <X>126.90001</X>
               <Y>0.30000305</Y>
-              <Z>60</Z>
+              <Z>67.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2027,9 +2027,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>131.5</X>
+              <X>126.90001</X>
               <Y>0.3999939</Y>
-              <Z>57.850006</Z>
+              <Z>64.90001</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2576,7 +2576,7 @@
             <CoordinateFrame name="CFrame">
               <X>-149</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2605,7 +2605,7 @@
             <CoordinateFrame name="CFrame">
               <X>-149</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>185.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2633,9 +2633,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAAzIEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAABA</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-120.5</X>
+              <X>-122</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2662,9 +2662,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-120.5</X>
+              <X>-122</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>185.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3204,9 +3204,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAA1IEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAIA/</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-77</X>
+              <X>-73</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.55</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3233,9 +3233,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-77</X>
+              <X>-73</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>186.4</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3263,9 +3263,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAA1IEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAABA</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-48.5</X>
+              <X>-52.5</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.55</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3292,9 +3292,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-48.5</X>
+              <X>-52.5</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>186.4</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3806,7 +3806,7 @@
             <CoordinateFrame name="CFrame">
               <X>46</X>
               <Y>0.1499939</Y>
-              <Z>161.5</Z>
+              <Z>160.8</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3822,7 +3822,7 @@
             <Vector3 name="size">
               <X>44</X>
               <Y>0.30000305</Y>
-              <Z>33</Z>
+              <Z>31.600006</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
@@ -3834,9 +3834,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAA3IEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAIA/</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>31</X>
+              <X>35.5</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>178.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3863,9 +3863,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>31</X>
+              <X>35.5</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>176.75</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3893,9 +3893,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAA3IEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAABA</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>59.5</X>
+              <X>54.90001</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>189.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3922,9 +3922,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>59.5</X>
+              <X>54.90001</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>186.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4466,7 +4466,7 @@
             <CoordinateFrame name="CFrame">
               <X>103</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4495,7 +4495,7 @@
             <CoordinateFrame name="CFrame">
               <X>103</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>185.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4523,9 +4523,9 @@
             <BinaryString name="AttributesSerialize">AwAAAAcAAABBZGRyZXNzAgoAAAA5IEJpcmNoIEN0BwAAAEpvYlR5cGUCCQAAAEdhcmRlbmluZwgAAABTaXRlUGFydAUAAABA</BinaryString>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>131.5</X>
+              <X>130</X>
               <Y>0.30000305</Y>
-              <Z>182</Z>
+              <Z>188.05</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4552,9 +4552,9 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>131.5</X>
+              <X>130</X>
               <Y>0.3999939</Y>
-              <Z>179.85</Z>
+              <Z>185.9</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>

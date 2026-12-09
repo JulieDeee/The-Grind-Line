@@ -13,6 +13,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
+local MaplewoodLots = require("../src/kit/MaplewoodLots")
 
 local Instance = roblox.Instance
 local Vector3 = roblox.Vector3
@@ -591,6 +592,9 @@ local SPAWN = { x = -82, z = -45 }
 -- place. The map keeps each lot's job sites (lawn, beds, driveway, parked car), the front walk and the
 -- mailbox. Set this to true to bring back the old code-built greybox houses.
 local GREYBOX_HOUSES = false
+-- The shops are built in Studio from the kit too (src/kit/MainStreet.luau -> Workspace.MainStreet).
+-- With this off the map keeps the plaza and an invisible ShopId marker on each shop's site.
+local GREYBOX_SHOPS = false
 
 ----------------------------------------------------------------------------------------------------
 -- Sections
@@ -1665,12 +1669,14 @@ local function buildLot(
 		return frontZ + lz
 	end
 
-	-- Front lawn (lawn mowing job site)
+	-- Front lawn (lawn mowing job site). It reaches back to the house's flower beds.
+	local house = MaplewoodLots.Houses[lotId]
+	local design = if house then house.design else "Ranch"
 	local lawn = box(
 		lot,
 		"Lawn",
 		{ X(2), 0, Z(1) },
-		{ X(46), 0.3, Z(34) },
+		{ X(46), 0.3, Z(MaplewoodLots.LawnEnd[design]) },
 		COLORS.TallGrass,
 		Enum.Material.Grass
 	)
@@ -1678,13 +1684,14 @@ local function buildLot(
 	lawn:SetAttribute("Address", address)
 	lawn:SetAttribute("TerrainGrass", "Replace")
 
-	-- Flower beds either side of the front walk (gardening job site, two parts)
-	for i, span in { { 4, 14 }, { 31, 44 } } do
+	-- Flower beds against the front of the house, either side of the porch (gardening job site,
+	-- two parts). Where they go depends on the house design (src/kit/MaplewoodLots.luau).
+	for i, b in MaplewoodLots.Beds[design] do
 		local bed = box(
 			lot,
 			"GardenBed",
-			{ X(span[1]), 0, Z(36) },
-			{ X(span[2]), 0.6, Z(40) },
+			{ X(b.x0), 0, Z(b.z0) },
+			{ X(b.x1), 0.6, Z(b.z0 + 4) },
 			COLORS.Soil,
 			Enum.Material.Ground
 		)
@@ -1695,8 +1702,8 @@ local function buildLot(
 		box(
 			lot,
 			"BedEdging",
-			{ X(span[1]) - 0.3, 0, Z(35.7) },
-			{ X(span[2]) + 0.3, 0.8, Z(36) },
+			{ X(b.x0) - 0.3, 0, Z(b.z0 - 0.3) },
+			{ X(b.x1) + 0.3, 0.8, Z(b.z0) },
 			Color3.fromRGB(198, 164, 124), -- warm sandstone, like the benchmark beds
 			Enum.Material.Cobblestone
 		)
@@ -2215,6 +2222,15 @@ section("Shops", function()
 	for _, s in shops do
 		local m = model(root, s.id, { ShopId = s.id })
 		local z0, z1, H = -64, -34, 16
+		if not GREYBOX_SHOPS then
+			local site = box(m, "Site", { s.x0, 0, z0 }, { s.x1, H, z1 }, s.color, s.material)
+			site.Transparency = 1
+			site.CanCollide = false
+			site.CanQuery = false
+			site.CanTouch = false
+			site.CastShadow = false
+			continue
+		end
 		box(m, "Building", { s.x0, 0, z0 }, { s.x1, H, z1 }, s.color, s.material)
 		box(
 			m,
@@ -2248,13 +2264,15 @@ section("Shops", function()
 		)
 	end
 	-- Bike rack in front of Spoke & Pedal (bicycle purchase spot, Day 11)
-	local rack = model(root, "BikeRack", { ShopId = "BikeShop" })
-	for i = 0, 3 do
-		box(rack, "Hoop", { 92 + i * 4, CURB, -27.2 }, { 92.4 + i * 4, CURB + 3, -26.8 }, COLORS.Navy).Material =
+	if GREYBOX_SHOPS then
+		local rack = model(root, "BikeRack", { ShopId = "BikeShop" })
+		for i = 0, 3 do
+			box(rack, "Hoop", { 92 + i * 4, CURB, -27.2 }, { 92.4 + i * 4, CURB + 3, -26.8 }, COLORS.Navy).Material =
+				Enum.Material.Metal
+		end
+		box(rack, "Rail", { 92, CURB + 2.6, -27.2 }, { 104.4, CURB + 3, -26.8 }, COLORS.Navy).Material =
 			Enum.Material.Metal
 	end
-	box(rack, "Rail", { 92, CURB + 2.6, -27.2 }, { 104.4, CURB + 3, -26.8 }, COLORS.Navy).Material =
-		Enum.Material.Metal
 
 	-- Community center
 	local cc = model(root, "CommunityCenter", { PlaceId = "CommunityCenter" })

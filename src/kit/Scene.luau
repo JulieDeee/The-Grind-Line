@@ -64,6 +64,17 @@ local ASSETS: { [string]: AssetInfo } = {
 	Armchair = { height = 3.1, collide = "solid" },
 	DiningSet = { height = 3.4, collide = "solid" },
 	HousePlant = { height = 5.0 },
+	-- Main Street shop props (AI-generated)
+	CrateApples = { height = 1.4, collide = "solid" },
+	CrateOranges = { height = 1.4, collide = "solid" },
+	CrateGreens = { height = 1.4, collide = "solid" },
+	CrateLemons = { height = 1.4, collide = "solid" },
+	Bicycle = { height = 3.4, collide = "solid" },
+	BikeSport = { height = 3.4, collide = "solid" },
+	Bench = { height = 2.6, collide = "solid" },
+	Mannequin = { height = 5.6, collide = "solid" },
+	ClothingRack = { height = 5.4, collide = "solid" },
+	GroceryShelf = { height = 6.4, collide = "solid" },
 }
 
 local function asset(name: string): Model?

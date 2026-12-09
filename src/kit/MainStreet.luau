@@ -1,0 +1,411 @@
+--!strict
+-- Main Street's shops, built in Studio from the kit and saved in the place (Workspace.MainStreet):
+-- Maple Market (grocery), Spoke & Pedal (bikes) and Threads (clothing). They stand where the map's
+-- shop sites are (tools/build-map.luau "Shops": the plaza in front, z -34 to -22, and a ShopId
+-- marker for each), and set the look for commercial buildings: the Maplewood house style (lap
+-- siding, shingle roofs, the same trim) over a lit shop front.
+--
+-- Each shop has a working glass door, a lit sales floor and a counter with an invisible
+-- "PurchasePoint" (attributes ShopId, Purpose) where buying will hook in.
+--
+-- Rebuild in Studio (Edit mode), then save the place:
+--   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.MainStreet).build(); kit:Destroy()
+
+local Workspace = game:GetService("Workspace")
+
+local Build = require(script.Parent.Build)
+local Home = require(script.Parent.Home)
+local Scene = require(script.Parent.Scene)
+local Storefront = require(script.Parent.Storefront)
+
+local MainStreet = {}
+
+local F = Build.Finish
+local box = Build.box
+local V = Vector3.new
+
+local FRONT_Z = -34 -- the shops' front walls (the plaza runs from here to the street)
+local FLOOR = 0.8 -- plaza and shop floor height
+local DEPTH = 30
+
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+local function font(family: string, weight: Enum.FontWeight): Font
+	return Font.new(`rbxasset://fonts/families/{family}.json`, weight)
+end
+
+local function opening(kind: string, x: number, w: number, h: number): Home.Opening
+	return { kind = kind, x = x, y = FLOOR, w = w, h = h }
+end
+
+export type Shop = {
+	id: string,
+	centerX: number,
+	colors: Home.Colors,
+	plan: Home.Plan,
+	sign: Storefront.SignStyle,
+	signAt: { x: number, y: number, w: number, h: number },
+	floor: Color3,
+	floorFinish: Build.Finish,
+	ceiling: number,
+	dress: (m: Model, f: CFrame, origin: CFrame, shop: Shop, house: Model) -> (),
+}
+
+-- Helpers for dressing, in the shop's front face frame (x across, z out of the wall, y from the
+-- ground). Inside the shop z runs from -1 (front wall) to -(DEPTH - 1). `origin` is the Home frame.
+local function place(
+	m: Instance,
+	name: string,
+	f: CFrame,
+	x: number,
+	y: number,
+	z: number,
+	turn: number?,
+	scale: number?
+)
+	return Scene.place(m, name, f * CFrame.new(x, y, z) * CFrame.Angles(0, turn or 0, 0), scale)
+end
+
+local CRATES = { "CrateApples", "CrateOranges", "CrateGreens", "CrateLemons" }
+
+-- A two-tier wooden stand on the sidewalk, crates of produce along both tiers.
+local function produceStand(m: Instance, f: CFrame, x0: number, x1: number, seed: number)
+	local wood = { color = rgb(150, 104, 66), finish = F.Wood }
+	box(m, "StandLow", f, V(x0, FLOOR, 1.5), V(x1, FLOOR + 0.8, 2.9), wood)
+	box(m, "StandHigh", f, V(x0, FLOOR, 0.3), V(x1, FLOOR + 1.6, 1.5), wood)
+	local n = math.max(2, math.floor((x1 - x0) / 2.2))
+	for i = 0, n - 1 do
+		local x = x0 + (x1 - x0) * (i + 0.5) / n
+		place(m, CRATES[(i + seed) % #CRATES + 1], f, x, FLOOR + 0.8, 2.2, (i % 2) * math.pi)
+		place(m, CRATES[(i + seed + 2) % #CRATES + 1], f, x, FLOOR + 1.6, 0.9, ((i + 1) % 2) * math.pi)
+	end
+end
+
+-- A low display platform just inside a shop window.
+local function platform(m: Instance, f: CFrame, x0: number, x1: number, h: number, color: Color3)
+	box(
+		m,
+		"DisplayPlatform",
+		f,
+		V(x0, FLOOR, -4.4),
+		V(x1, FLOOR + h, -1.4),
+		{ color = color, finish = F.Wood }
+	)
+end
+
+-- An A-frame chalkboard sign on the sidewalk.
+local function chalkboard(m: Instance, f: CFrame, x: number, z: number, text: string)
+	local s = Build.model(m, "Chalkboard")
+	local wood = { color = rgb(120, 84, 54), finish = F.Wood }
+	for _, side in { -1, 1 } do
+		local cf = f
+			* CFrame.new(x, FLOOR + 1.75, z + side * 0.45)
+			* CFrame.Angles(side * math.rad(-14), 0, 0)
+		box(s, "Leg", cf, V(-1.05, -1.75, -0.08), V(1.05, 1.75, 0.08), wood)
+		local slate =
+			box(s, "Slate", cf, V(-0.85, -1.25, 0.11 * side - 0.03), V(0.85, 1.45, 0.11 * side + 0.03), {
+				color = rgb(38, 42, 40),
+				finish = { material = Enum.Material.Slate },
+			})
+		if side == 1 then
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Back
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 60
+			gui.LightInfluence = 0.8
+			gui.Parent = slate
+			local label = Instance.new("TextLabel")
+			label.BackgroundTransparency = 1
+			label.Size = UDim2.fromScale(1, 1)
+			label.FontFace = font("PatrickHand", Enum.FontWeight.Regular)
+			label.TextScaled = true
+			label.Text = text
+			label.TextColor3 = rgb(244, 240, 228)
+			label.Parent = gui
+			local pad = Instance.new("UIPadding")
+			pad.PaddingTop = UDim.new(0.08, 0)
+			pad.PaddingBottom = UDim.new(0.08, 0)
+			pad.PaddingLeft = UDim.new(0.1, 0)
+			pad.PaddingRight = UDim.new(0.1, 0)
+			pad.Parent = label
+		end
+	end
+end
+
+-- A row of inverted-U bike hoops on the sidewalk, each square to the wall.
+local function bikeRack(m: Instance, f: CFrame, x0: number, count: number, z: number): Model
+	local rack = Build.model(m, "BikeRack", { ShopId = "BikeShop" })
+	local metal = { color = rgb(36, 40, 50), finish = F.Metal }
+	for i = 0, count - 1 do
+		local x = x0 + i * 3
+		box(rack, "Post", f, V(x - 0.12, FLOOR, z - 0.12), V(x + 0.12, FLOOR + 2.8, z + 0.12), metal)
+		box(rack, "Post", f, V(x - 0.12, FLOOR, z + 2.08), V(x + 0.12, FLOOR + 2.8, z + 2.32), metal)
+		box(rack, "Bar", f, V(x - 0.12, FLOOR + 2.8, z - 0.12), V(x + 0.12, FLOOR + 3.04, z + 2.32), metal)
+	end
+	return rack
+end
+
+local MAPLE_GREEN = rgb(56, 92, 62)
+local SAGE = rgb(150, 174, 128)
+local CREAM = rgb(244, 236, 214)
+
+MainStreet.Shops = {
+	{
+		id = "Grocery",
+		centerX = 49,
+		colors = { siding = SAGE, trim = CREAM, accent = MAPLE_GREEN, roof = rgb(70, 72, 78) },
+		plan = {
+			hw = 23,
+			hd = DEPTH / 2,
+			floor0 = FLOOR,
+			wallTop = 17,
+			roof = { side = true, pitch = 34, eave = 1.2, rake = 1.0 },
+			front = {
+				opening("display", -13, 15.5, 10.4),
+				opening("shopdoor", 0, 6.4, 10.4),
+				opening("display", 13, 15.5, 10.4),
+			},
+			back = {},
+			sides = {},
+			dormers = { -11, 11 },
+			inside = rgb(246, 240, 226),
+		},
+		sign = {
+			text = "MAPLE MARKET",
+			board = CREAM,
+			frame = MAPLE_GREEN,
+			ink = rgb(40, 74, 48),
+			font = font("Merriweather", Enum.FontWeight.Bold),
+		},
+		signAt = { x = 0, y = 12.85, w = 26, h = 2.65 },
+		floor = rgb(232, 226, 212),
+		floorFinish = { material = Enum.Material.Marble },
+		ceiling = 12.4,
+		dress = function(m, f, _origin, shop, _house)
+			Storefront.stripedAwning(m, f, -21.4, 21.4, 12.2, 4.6, 2.3, { MAPLE_GREEN, CREAM })
+			produceStand(m, f, -20.4, -5.8, 0)
+			produceStand(m, f, 5.8, 20.4, 1)
+			chalkboard(m, f, 4.6, 4.2, "FRESH\nPRODUCE\nDAILY")
+			Storefront.planter(m, f * CFrame.new(-22.2, FLOOR, 1.5), 2.2, rgb(70, 74, 72))
+			Storefront.planter(m, f * CFrame.new(22.2, FLOOR, 1.5), 2.2, rgb(70, 74, 72), "Hydrangea")
+			-- inside: produce tables in the windows, shelves along the back wall, two aisles, the till
+			local wood = { color = rgb(150, 104, 66), finish = F.Wood }
+			for _, span in { { -19.6, -6.4 }, { 6.4, 19.6 } } do
+				box(m, "ProduceTable", f, V(span[1], FLOOR, -4.6), V(span[2], FLOOR + 2.2, -2.0), wood)
+				for i = 0, 4 do
+					local x = span[1] + (span[2] - span[1]) * (i + 0.5) / 5
+					place(m, CRATES[i % #CRATES + 1], f, x, FLOOR + 2.2, -3.3, math.pi * (i % 2), 0.9)
+				end
+			end
+			for i = -2, 2 do
+				place(m, "GroceryShelf", f, i * 7.4, FLOOR, -27.9, math.pi)
+			end
+			for _, x in { -9.5, 9.5 } do
+				place(m, "GroceryShelf", f, x, FLOOR, -15.6, math.pi)
+				place(m, "GroceryShelf", f, x, FLOOR, -17.7, 0)
+			end
+			Storefront.counter(
+				m,
+				f * CFrame.new(-15.5, FLOOR, -9.5) * CFrame.Angles(0, -math.pi / 2, 0),
+				7,
+				MAPLE_GREEN,
+				shop.id,
+				"Checkout"
+			)
+		end,
+	},
+	{
+		id = "BikeShop",
+		centerX = 100,
+		colors = {
+			siding = rgb(152, 172, 192),
+			trim = rgb(248, 248, 244),
+			accent = rgb(32, 44, 74),
+			roof = rgb(62, 64, 72),
+		},
+		plan = {
+			hw = 18,
+			hd = DEPTH / 2,
+			floor0 = FLOOR,
+			wallTop = 16,
+			roof = { side = false, pitch = 32, eave = 1.0, rake = 1.2 },
+			front = {
+				opening("display", -4, 22, 10.2),
+				opening("shopdoor", 11.5, 6.2, 10.2),
+			},
+			back = {},
+			sides = {},
+			frontVent = false,
+			inside = rgb(242, 242, 238),
+		},
+		sign = {
+			text = "SPOKE & PEDAL",
+			board = rgb(36, 50, 82),
+			frame = rgb(230, 124, 52),
+			ink = rgb(246, 240, 226),
+			font = font("Montserrat", Enum.FontWeight.ExtraBold),
+		},
+		signAt = { x = -3, y = 13.2, w = 17, h = 2.3 },
+		floor = rgb(168, 128, 92),
+		floorFinish = F.Hardwood,
+		ceiling = 12.4,
+		dress = function(m, f, _origin, shop, house)
+			local c = shop.colors
+			Storefront.canopy(m, f, -15.8, 7.8, 11.4, 3.2, c.accent, rgb(230, 124, 52))
+			Storefront.portico(m, f, 11.5, 7.8, 12.5, 3.0, c)
+			local roof = house:FindFirstChild("Roof")
+			if roof then
+				Storefront.gableWindow(m, roof, f, 18.2, 3.4, 4.2, c)
+			end
+			bikeRack(m, f, -13, 4, 4.2)
+			place(m, "BikeSport", f, -10, FLOOR, 5.3)
+			place(m, "Bicycle", f, 16.4, FLOOR, 3.4)
+			Storefront.planter(m, f * CFrame.new(-17.2, FLOOR, 1.4), 1.8, rgb(178, 98, 62))
+			-- inside: bikes in the window, more on the floor and on the back wall, the sales desk
+			platform(m, f, -14.8, 6.8, 0.9, rgb(70, 74, 82))
+			for i, x in { -10.5, -4, 2.5 } do
+				place(m, if i == 2 then "Bicycle" else "BikeSport", f, x, FLOOR + 0.9, -2.9, math.pi / 2)
+			end
+			for i, x in { -12, -6, 0 } do
+				place(m, if i % 2 == 0 then "Bicycle" else "BikeSport", f, x, FLOOR, -13, 0)
+			end
+			box(m, "SlatWall", f, V(-16.6, FLOOR + 2.5, -28.95), V(16.6, FLOOR + 10.5, -28.8), {
+				color = rgb(196, 176, 150),
+				finish = F.Wood,
+			})
+			for i, x in { -13, -6.5, 0, 6.5 } do
+				place(m, if i % 2 == 0 then "BikeSport" else "Bicycle", f, x, FLOOR + 5.0, -28.2, math.pi / 2)
+			end
+			Storefront.counter(
+				m,
+				f * CFrame.new(10, FLOOR, -21) * CFrame.Angles(0, math.pi, 0),
+				8,
+				c.accent,
+				shop.id,
+				"BuyBike"
+			)
+		end,
+	},
+	{
+		id = "Clothing",
+		centerX = 148,
+		colors = {
+			siding = rgb(150, 124, 168),
+			trim = rgb(244, 238, 226),
+			accent = rgb(196, 126, 138),
+			roof = rgb(68, 66, 76),
+		},
+		plan = {
+			hw = 20,
+			hd = DEPTH / 2,
+			floor0 = FLOOR,
+			wallTop = 16,
+			roof = { side = true, pitch = 30, eave = 1.2, rake = 1.0 },
+			front = {
+				opening("shopdoor", -13, 6.4, 10.2),
+				opening("display", 4, 24, 10.2),
+			},
+			back = {},
+			sides = {},
+			inside = rgb(248, 240, 236),
+		},
+		sign = {
+			text = "THREADS",
+			board = rgb(206, 132, 142),
+			frame = rgb(244, 238, 226),
+			ink = rgb(255, 255, 255),
+			font = font("Montserrat", Enum.FontWeight.Bold),
+		},
+		signAt = { x = 0, y = 12.35, w = 16, h = 2.1 },
+		floor = rgb(196, 160, 124),
+		floorFinish = F.Hardwood,
+		ceiling = 12.4,
+		dress = function(m, f, origin, shop, _house)
+			local c = shop.colors
+			local cross = Storefront.crossGable(m, origin, shop.plan, c, 7, 14, 40)
+			Storefront.gableWindow(m, cross, f, 17.5, 2.6, 2.8, c)
+			Storefront.stripedAwning(
+				m,
+				f,
+				-17.4,
+				17.4,
+				11.75,
+				4.4,
+				2.2,
+				{ rgb(222, 130, 140), rgb(248, 238, 228) }
+			)
+			place(m, "Bench", f, 4, FLOOR, 2.2, math.pi)
+			Storefront.planter(m, f * CFrame.new(-18.4, FLOOR, 1.4), 1.8, rgb(238, 234, 226), "Hydrangea")
+			Storefront.planter(m, f * CFrame.new(18.2, FLOOR, 1.4), 1.8, rgb(238, 234, 226))
+			-- inside: mannequins and a rack in the window, racks on the floor, a mirror, the till
+			platform(m, f, -7.4, 15.4, 0.7, rgb(236, 226, 218))
+			place(m, "Mannequin", f, -3, FLOOR + 0.7, -2.9, math.pi)
+			place(m, "ClothingRack", f, 4, FLOOR + 0.7, -3.0, math.pi)
+			place(m, "Mannequin", f, 11, FLOOR + 0.7, -2.9, math.pi)
+			for _, x in { -10, 0, 10 } do
+				place(m, "ClothingRack", f, x, FLOOR, -13, math.pi)
+				place(m, "ClothingRack", f, x, FLOOR, -19, 0)
+			end
+			box(
+				m,
+				"MirrorFrame",
+				f,
+				V(18.7, FLOOR + 0.5, -9.6),
+				V(18.95, FLOOR + 7.5, -6.4),
+				{ color = rgb(214, 170, 72), finish = F.Metal }
+			)
+			box(m, "Mirror", f, V(18.6, FLOOR + 0.8, -9.3), V(18.7, FLOOR + 7.2, -6.7), {
+				color = rgb(220, 226, 230),
+				finish = F.Glass,
+				reflectance = 0.6,
+			})
+			Storefront.counter(
+				m,
+				f * CFrame.new(-10, FLOOR, -24) * CFrame.Angles(0, math.pi, 0),
+				8,
+				c.accent,
+				shop.id,
+				"Checkout"
+			)
+		end,
+	},
+} :: { Shop }
+
+-- Builds one shop into `parent`.
+function MainStreet.buildShop(parent: Instance, shop: Shop): Model
+	local m = Build.model(parent, shop.id, { ShopId = shop.id })
+	-- Home frame: the building's middle at the ground, front (-Z) facing the street (+Z).
+	local origin = CFrame.new(shop.centerX, 0, FRONT_Z - shop.plan.hd) * CFrame.Angles(0, math.pi, 0)
+	local house = Home.build(m, origin, shop.plan, shop.colors)
+	house.Name = "Building"
+	local f = Home.faceFrame(origin, V(0, 0, -shop.plan.hd), V(0, 0, -1))
+	Storefront.solidFront(house, f, shop.plan)
+	Storefront.interior(
+		m,
+		origin,
+		shop.plan,
+		{ floor = shop.floor, finish = shop.floorFinish, ceiling = shop.ceiling }
+	)
+	local s = shop.signAt
+	Storefront.sign(m, f, s.x, s.y, s.w, s.h, shop.sign)
+	shop.dress(m, f, origin, shop, house)
+	m:SetAttribute("NoGrass", true)
+	return m
+end
+
+function MainStreet.build(): Model
+	local old = Workspace:FindFirstChild("MainStreet")
+	if old then
+		old:Destroy()
+	end
+	local root = Build.model(Workspace, "MainStreet")
+	for _, shop in MainStreet.Shops do
+		MainStreet.buildShop(root, shop)
+		task.wait()
+	end
+	return root
+end
+
+return MainStreet

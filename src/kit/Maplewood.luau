@@ -12,6 +12,7 @@
 local Build = require(script.Parent.Build)
 local Colonial = require(script.Parent.Colonial)
 local Home = require(script.Parent.Home)
+local MaplewoodLots = require(script.Parent.MaplewoodLots)
 local Scene = require(script.Parent.Scene)
 local Shade = require(script.Parent.Shade)
 
@@ -21,28 +22,16 @@ local V = Vector3.new
 local P = Build.Palette
 
 -- Lot-local coordinates: x across the lot from its west edge, z back from the sidewalk. They match
--- tools/build-map.luau buildLot: lawn x 2-46 z 1-34, flower beds z 36-40, front walk x 20-25 z 1-34,
--- driveway x 48-62 z 0-46. The lot frame is read from each lot's Lawn part.
+-- tools/build-map.luau buildLot: lawn x 2-46 from z 1, front walk x 20-25 z 1-34, driveway x 48-62
+-- z 0-46. Which house goes where, and its flower beds, are in MaplewoodLots (shared with the map). The lot frame is read from each lot's Lawn part.
 local WALK_X0, WALK_X1, WALK_END = 20, 25, 34
 local DOOR_X = 22.5 -- every house's front door lines up with the walk
 local GARAGE_X, GARAGE_Z = 55, 54.4 -- garage front (and its door trim) just behind the driveway end (z 46)
 
-export type HouseInfo = { design: string, colors: string }
+export type HouseInfo = MaplewoodLots.HouseInfo
 
--- Pattern along each street: colonial, ranch, Cape Cod, repeating. No two houses share colors.
-Maplewood.Houses = {
-	OakLn12 = { design = "Colonial", colors = "Cream" },
-	OakLn14 = { design = "Ranch", colors = "Sage" },
-	OakLn16 = { design = "CapeCod", colors = "Sky" },
-	OakLn18 = { design = "Colonial", colors = "Gray" },
-	BirchCt3 = { design = "Ranch", colors = "Butter" },
-	BirchCt5 = { design = "CapeCod", colors = "White" },
-	BirchCt7 = { design = "Colonial", colors = "Rose" },
-	BirchCt9 = { design = "Ranch", colors = "Tan" },
-} :: { [string]: HouseInfo }
-
--- Where each design's front wall stands (lot z): the porch clears the flower beds (z 36-40).
-local FRONT_WALL = { Colonial = 47.5, Ranch = 46.5, CapeCod = 47.0 }
+Maplewood.Houses = MaplewoodLots.Houses
+local FRONT_WALL = MaplewoodLots.FrontWall
 
 -- Tree spots (lot x, z). Front spots sit on the strip west of the lawn; the rest are behind the
 -- garage and across the backyard. None is on the lawn, beds, walk, driveway or house.

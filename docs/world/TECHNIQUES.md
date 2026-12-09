@@ -62,3 +62,12 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - Cutting shrinks the tuft into the ground from its base (0.18 s), then deletes it. The ground and terrain are never touched, so there are no holes, steps or seams.
 - Clippings are stretched, spinning square flecks (`rbxasset://textures/particles/SquareParticle.png`) thrown out behind the deck, 4 per spot cut.
 - Comparing grass meshes: the generated "bushy clump of tall green lawn grass blades" tuft beat a generated flat patch (it came out as a slab) and free store tufts (too sparse). Screenshots in `docs/mowing/`.
+
+## Commercial buildings (Main Street)
+
+- **Shops are houses with a shop front.** They use the `Home` builder (lap siding, shingle roofs, corner boards, dormers, gables), so they sit naturally next to the houses. `Storefront` adds the shop-only openings through `Home.Openings`, so any new design can use `display` and `shopdoor` in its plan.
+- **What makes a front read as real:** trim that stands proud of the wall (casings, head caps, sills), a paneled bulkhead under the glass, glass split by mullions with a row of transom lights, an entrance set back about 3.4 studs with a tiled floor and a downlight, a framed sign, and an awning or canopy. Screenshots in `docs/mainstreet/`.
+- **Awnings:** use the plain finish. The Fabric texture turned cream and white stripes gray.
+- **Interior light:** with light walls, ceiling lights at brightness 0.3 and range 16 (shadows off) look warm without washing out. Display windows get a strip light in the head so the window glows from the street.
+- **Collision on cut walls:** a wall with three big openings got a simplified collision shape that covered the doorway. `Storefront.solidFront` makes the cut front wall visual only and adds plain invisible blocks between and above the openings. Test by walking a character in with `Humanoid:MoveTo`: closed door blocks, open door passes, walls and windows block.
+- **Buying hooks in at the counter:** each counter has an invisible `PurchasePoint` (`ShopId`, `Purpose`). The map keeps an invisible `Site` part with `ShopId` on each shop site (`GREYBOX_SHOPS = false`).
