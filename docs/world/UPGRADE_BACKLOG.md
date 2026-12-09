@@ -45,10 +45,17 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Ground floor sides** have no windows (furniture stands against those walls). Add one small window per side if the layout allows.
 - **Studio interior** still has the older materials and furniture from the greybox. Bring it up to the kit look.
 
+## Park and skyline (2026-12-09)
+
+- **House flower beds** still use the older, chunkier flower models. Swap in the realistic park clumps (ParkAlyssum, ParkCatmint, ParkPhlox, ParkSalvia, ParkGrass) where they fit each bed's colors.
+- **ParkHydrangea** came out chunky; regenerate it or keep it rare.
+- **Park playground** was on the original wish list; leave room for it on the east lawn if it is still wanted.
+- **Skyline at night:** no lit windows yet (only the signature tower's crown glows). Add a few warm window bands that turn on after dark.
+- **Stone towers** repeat one shape; give the old financial district two or three crown styles.
+- **Signature tower** has no name or sign yet; name it when its career or ownership milestone is designed.
+
 ## Maplewood greybox (until it is rebuilt)
 
-- **Park:** simple paths and benches. Add a fountain, a playground, a pond and real trees.
 - **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.
-- **Skyline:** box towers. Replace with backdrop buildings.
 - **Trees:** the older code-grown mesh trees. Swap in the store trees with `Scene.place`.
 - **Grass:** terrain blades only appear in Play. Check that they match the muted lawn color of the benchmark.

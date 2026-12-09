@@ -101,3 +101,22 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 
 - Mowing spots sit on a 2-stud grid, and the server leaves out cells covered by walks, steps or the mailbox. A spot with fewer than four neighbors a cell away is on the edge of the lawn.
 - Edge tufts are drawn 0.85–0.95 of a cell wide instead of 1.3–1.55, so they stay inside the lawn and off the walk, driveway and curb; inside tufts still overlap for a full look. On the eight Maplewood lawns this took the tufts reaching over paving or past the lawn's edge from 655 to none.
+
+## Park (Maplewood Park)
+
+- The map keeps only the park lawn (`GREYBOX_PARK = false`); `src/kit/Park.luau` builds everything on it in Studio.
+- Curved paths are short straight paver strips along an oval, each overlapping the next by 0.3 studs. Round paving is flat cylinders; a slightly larger brick disc under the pavers shows as a brick band around the edge.
+- GrassService keeps blades off the *world-aligned* box of anything marked NoGrass, ignoring rotation. Turned or round pieces get an invisible world-aligned `NoGrass` marker over them instead.
+- Natural beds are overlapping mulch discs. Plants go on a jittered grid every 1.25 studs, chosen by how deep inside the bed each point is: low spilling flowers at the edge, mid-height behind, grasses and shrubs in the middle. Packed this tight, little mulch shows.
+- Restrained palette: white, lavender, soft pink and green. No yellow or red.
+- Flowers that read as real come from generated clumps with natural wording ("many slender spikes covered in tiny blossoms", "a carpet of hundreds of tiny flowers"), not from big single blooms.
+- Generated buildings that players walk into (the gazebo) get simple invisible collision: floor, posts and railings, with the entrances open. Their own collision can fill doorways.
+
+## Skyline
+
+- `src/kit/Skyline.luau` builds the distant city in Studio; the map's Skyline folder is empty (`GREYBOX_SKYLINE = false`).
+- Distance sells scale: the city sits 700 to 1150 studs out, behind the tree line, so the tree line hides the bases and only the upper floors and crowns show.
+- Atmospheric perspective: every color is blended toward the horizon haze, more for farther rows (0.22 at 700 studs, about 0.5 at 1150). The signature tower is hazed a little less so it stands out.
+- Silhouettes come from setbacks, chamfered corners, crowns (slanted, stepped, screened, copper pyramids, spires), round and slab towers, and water tanks on the mid-rises, not from more detail.
+- Mobile: every piece is non-colliding, shadowless and not raycastable, and each building's pieces are merged by color and material into one solid (`UnionAsync`, automatic render detail). 89 buildings come to 354 parts, where the old greybox was 1,475.
+- The signature tower ends the view straight up Maple Ave from the Main Street intersection.

@@ -600,6 +600,12 @@ local GREYBOX_SHOPS = false
 -- (src/kit/Apartment.luau -> Workspace.Apartment). With this off the map keeps only the plaza and
 -- the studio inside: floor, trim, furniture, furniture slots, light and spawn.
 local GREYBOX_APARTMENT = false
+-- Maplewood Park (paths, fountain, beds, trees, benches, lamps, gazebo, sign) is built in Studio from
+-- the kit too (src/kit/Park.luau -> Workspace.Park). With this off the map keeps only the lawn.
+local GREYBOX_PARK = false
+-- The distant city is built in Studio from the kit too (src/kit/Skyline.luau -> Workspace.Skyline).
+-- With this off the map's Skyline folder is empty.
+local GREYBOX_SKYLINE = false
 
 ----------------------------------------------------------------------------------------------------
 -- Sections
@@ -2376,6 +2382,9 @@ section("Park", function()
 		"TerrainGrass",
 		"Replace"
 	)
+	if not GREYBOX_PARK then
+		return root
+	end
 	-- Loop path
 	local p = 0.3
 	box(root, "Path", { x0 + 10, 0, z0 + 10 }, { x1 - 10, p, z0 + 16 }, COLORS.Gravel, Enum.Material.Pebble)
@@ -2510,6 +2519,9 @@ section("Skyline", function()
 	-- window strips, parapets and rooftop equipment. The Atmosphere haze in Lighting softens it.
 	-- Not reachable; no collision or shadows.
 	local root = folder(nil, "Skyline")
+	if not GREYBOX_SKYLINE then
+		return root
+	end
 	local r = rng(11, 29)
 	-- Facade finishes. Glass curtain walls in several tints, plus solid facades (stone, concrete,
 	-- brick, metal panel) that get punched window bands. Weighted so no one color dominates.

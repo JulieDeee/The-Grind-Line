@@ -73,6 +73,16 @@ local ASSETS: { [string]: AssetInfo } = {
 	BikeSport = { height = 3.4, collide = "solid" },
 	Bench = { height = 2.6, collide = "solid" },
 	StreetLamp = { height = 13, collide = "solid" },
+	-- Maplewood Park (AI-generated; their own precise collision, so players walk into the gazebo)
+	Gazebo = { height = 17, collide = "solid" },
+	ParkFountain = { height = 9.1, collide = "solid" },
+	-- park planting: realistic clumps in a quiet palette (AI-generated, about 4,000 triangles each)
+	ParkAlyssum = { height = 0.8 },
+	ParkCatmint = { height = 1.5 },
+	ParkPhlox = { height = 1.8 },
+	ParkSalvia = { height = 2.0 },
+	ParkGrass = { height = 2.6 },
+	ParkHydrangea = { height = 2.6 },
 	Mannequin = { height = 5.6, collide = "solid" },
 	ClothingRack = { height = 5.4, collide = "solid" },
 	GroceryShelf = { height = 6.4, collide = "solid" },
