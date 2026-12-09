@@ -55,6 +55,8 @@ local TOOLS: { [string]: Motion } = {
 		turn = 70,
 		grip = -70,
 	},
+	-- Holding a dog's leash: the hand a little forward and low, bobbing as the dog tugs.
+	Leash = { hand = { 0.75, -0.95, -0.9 }, wave = "Bob", size = 0.06, rate = 0.9, turn = 20 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },

@@ -9,6 +9,8 @@
 --   * Gardening (Day 8): pull the weeds, rake the leaves, plant the flowers, water them.
 --   * Car wash (Day 9): the car parked in the driveway is muddy. Scrub the mud off with a soapy
 --     sponge, rinse the suds off with the hose, then polish it dry with a cloth.
+--   * Dog walking (Milestone 3): pick the dog up at the customer's door, walk it past the route's
+--     stops in order, optionally on to two extra stops for a tip, then bring it home (Config/DogWalks).
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -17,10 +19,11 @@
 --   Mud = mud on the car, scrubbed into soap suds
 --   Rinse = the suds, hosed off (uses the Mud step's spots)
 --   Polish = a wet clean spot, polished till it sparkles (uses the Mud step's spots)
-export type Kind = "Grass" | "Weed" | "Leaves" | "Plant" | "Water" | "Mud" | "Rinse" | "Polish"
+--   Stop = a stop on a dog walk, reached by walking the dog there (one at a time, in order)
+export type Kind = "Grass" | "Weed" | "Leaves" | "Plant" | "Water" | "Mud" | "Rinse" | "Polish" | "Stop"
 
 -- What the player holds (EquipmentService builds it).
-export type Tool = "Mower" | "Trowel" | "Rake" | "WateringCan" | "Hose" | "Sponge" | "Cloth"
+export type Tool = "Mower" | "Trowel" | "Rake" | "WateringCan" | "Hose" | "Sponge" | "Cloth" | "Leash"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -33,9 +36,13 @@ export type Step = {
 	maxPerSecond: number, -- the server refuses spots cleared faster than this
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
-	-- Where the spots go: on the site's parts (default), or on the car parked at the site. Car
-	-- spots are on its sides and top, at the height they are.
-	surface: "Car"?,
+	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
+	-- sides and top, at the height they are), or a dog walk's stops (`route`: which part).
+	surface: ("Car" | "Route")?,
+	route: ("Out" | "Extras" | "Back")?,
+	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
+	moveOnLabel: string?, -- the Next step button's text for this step
+	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
 }
 
 export type JobDef = {
@@ -54,6 +61,10 @@ export type JobDef = {
 	-- Clearing all of them moves on by itself. See Config/Quality.
 	completionThreshold: number,
 	requiredItem: string?,
+	-- How the tip is worked out: the share of the spots cleared (default), or the extra stops
+	-- done on a dog walk (Config/DogWalks.quality).
+	tipFrom: "Extras"?,
+	lasting: boolean?, -- false: nothing stays at the site when the job ends (default true)
 	steps: { Step },
 }
 
@@ -188,6 +199,65 @@ local Jobs: { [string]: JobDef } = {
 				reach = 3.2,
 				ahead = 0.8,
 				maxPerSecond = 8,
+			},
+		},
+	},
+	DogWalking = {
+		id = "DogWalking",
+		displayName = "Dog Walking",
+		work = "dog walking",
+		done = "the walk",
+		order = 4,
+		unlockLevel = 3,
+		pay = 100,
+		xp = 45,
+		estimatedSeconds = 90,
+		minSeconds = 45,
+		completionThreshold = 1,
+		tipFrom = "Extras",
+		lasting = false,
+		steps = {
+			{
+				label = "Walk {dog}",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Out",
+				inOrder = true,
+				cellSize = 0,
+				coverage = 0,
+				reach = 7,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+			{
+				label = "Extra stops for a tip",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Extras",
+				inOrder = true,
+				threshold = 0,
+				moveOnLabel = "Head home  ▸",
+				hint = "1 extra stop: 10% tip  ·  both: 20%",
+				cellSize = 0,
+				coverage = 0,
+				reach = 7,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+			{
+				label = "Bring {dog} home",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Back",
+				inOrder = true,
+				cellSize = 0,
+				coverage = 0,
+				reach = 6,
+				ahead = 0,
+				maxPerSecond = 1,
 			},
 		},
 	},

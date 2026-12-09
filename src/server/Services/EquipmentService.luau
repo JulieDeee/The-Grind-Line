@@ -6,6 +6,9 @@
 --   * WateringCan: a watering can in the right hand.
 --   * Hose: a pistol-grip hose nozzle in the right hand, spraying water.
 --   * Sponge: a soapy sponge in the right hand.  * Cloth: a polishing cloth in the right hand.
+--   * Leash: the loop of a dog's leash in the right hand. The dog itself is drawn by every
+--     screen (DogController) from the character's "Dog" attributes, which walkDog sets; the leash
+--     runs from the "LeashGrip" point to the dog's collar. The player walks at the dog's pace.
 -- The nozzle, sponge and cloth are realistic generated meshes (Config/Props, PropService).
 -- It lives in a "JobEquipment" model inside the character, welded to it and weightless, so it
 -- moves with the player and never changes how they walk. It is put back after a respawn, swapped
@@ -16,9 +19,12 @@
 -- how fast its player is walking.
 
 local Players = game:GetService("Players")
+local StarterPlayer = game:GetService("StarterPlayer")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 local PropService = require(script.Parent.PropService)
@@ -36,6 +42,9 @@ local CAN = Color3.fromRGB(64, 150, 120)
 
 type Holding = { tool: Jobs.Tool, ahead: number }
 local current: { [Player]: Holding } = {}
+type Dog = NPCs.Dog?
+local dogs: { [Player]: Dog } = {} -- the dog each player is walking
+local LEASH = Color3.fromRGB(150, 36, 40)
 
 local function part(
 	parent: Instance,
@@ -425,6 +434,14 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 			Enum.Material.Metal
 		)
 		waterFrom(spout)
+	elseif tool == "Leash" then
+		-- The leash's hand loop, hanging from the fist; the leash leaves from its bottom.
+		base = part(model, "Handle", Vector3.new(0.12, 0.6, 0.28), at * CFrame.new(0, -0.15, 0), LEASH)
+		base.Material = Enum.Material.Fabric
+		local grip = Instance.new("Attachment")
+		grip.Name = "LeashGrip"
+		grip.Position = Vector3.new(0, -0.3, 0)
+		grip.Parent = base
 	elseif tool == "Sponge" or tool == "Cloth" then
 		-- Realistic meshes (Config/Props), held flat under the hand.
 		local held = heldMesh(model, tool, 1.15, at * CFrame.new(0, -0.15, -0.15))
@@ -547,6 +564,23 @@ local function remove(player: Player)
 	end
 end
 
+-- Puts the dog on the character (every screen draws it) and sets the walking pace.
+local function applyDog(player: Player)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local dog = dogs[player]
+	character:SetAttribute("Dog", if dog then dog.breed else nil)
+	character:SetAttribute("DogName", if dog then dog.name else nil)
+	character:SetAttribute("DogCoat", if dog then dog.coat else nil)
+	character:SetAttribute("DogSize", if dog then dog.size else nil)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.WalkSpeed = if dog then DogWalks.WALK_SPEED else StarterPlayer.CharacterWalkSpeed
+	end
+end
+
 local function build(player: Player)
 	remove(player)
 	local holding = current[player]
@@ -567,6 +601,7 @@ local function build(player: Player)
 		inHand(model, character, holding.tool)
 	end
 	model.Parent = character
+	applyDog(player)
 end
 
 -- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake).
@@ -575,10 +610,20 @@ function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number)
 	build(player)
 end
 
+-- The player is walking this dog (until the equipment is taken away).
+function EquipmentService.walkDog(player: Player, dog: Dog)
+	dogs[player] = dog
+	applyDog(player)
+end
+
 -- Takes the equipment away (the job ended).
 function EquipmentService.take(player: Player)
 	current[player] = nil
 	remove(player)
+	if dogs[player] then
+		dogs[player] = nil
+		applyDog(player)
+	end
 end
 
 function EquipmentService.Start()
@@ -604,6 +649,7 @@ function EquipmentService.Start()
 	Players.PlayerAdded:Connect(watch)
 	Players.PlayerRemoving:Connect(function(player)
 		current[player] = nil
+		dogs[player] = nil
 	end)
 end
 

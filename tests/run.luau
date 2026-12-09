@@ -14,6 +14,7 @@ local Geometry = require("../src/shared/Util/Geometry")
 local Grid = require("../src/shared/Util/Grid")
 local Steps = require("../src/shared/Util/Steps")
 local Dialogue = require("../src/shared/Util/Dialogue")
+local DogWalks = require("../src/shared/Config/DogWalks")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 
@@ -229,6 +230,64 @@ test("how long ago", function()
 	eq(Format.ago(2 * 86400), "2 days ago", "2 days")
 end)
 
+-- Dog walking -----------------------------------------------------------------
+test("dog walks", function()
+	local job = Jobs.DogWalking
+	local parts = {}
+	for s, step in job.steps do
+		table.insert(parts, `{step.route}`)
+		eq(step.surface, "Route", `walk step {s} is on the route`)
+		eq(step.tool, "Leash", `walk step {s} holds the leash`)
+		eq(step.inOrder, true, `walk step {s} goes in order`)
+	end
+	eq(table.concat(parts, ","), "Out,Extras,Back", "out, extras, home")
+	eq(job.steps[2].threshold, 0, "the extra stops can be skipped")
+	eq(job.tipFrom, "Extras", "the tip comes from the extra stops")
+	eq(job.lasting, false, "nothing stays after a walk")
+	eq(DogWalks.MIN_SECONDS, job.minSeconds, "route check uses the job's minimum time")
+
+	-- Tips: no extras = base pay, one = 10%, both = 20%.
+	eq(Quality.tip(job.pay, DogWalks.quality(0, 2)), 0, "no extra stops: base pay")
+	eq(Quality.tip(job.pay, DogWalks.quality(1, 2)), 10, "one extra stop: 10%")
+	eq(Quality.tip(job.pay, DogWalks.quality(2, 2)), 20, "both extra stops: 20%")
+
+	-- Every dog-walking customer has a dog of a known breed and coat, and a pickup with routes.
+	local walkers = 0
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "DogWalking") then
+			walkers += 1
+			local dog = npc.dog
+			eq(dog ~= nil, true, `{id} has a dog`)
+			local breed = dog and DogWalks.BREEDS[dog.breed]
+			eq(breed ~= nil, true, `{id}'s dog's breed is known`)
+			if dog and breed and dog.coat then
+				eq(breed.coats[dog.coat] ~= nil, true, `{id}'s dog's coat is known`)
+			end
+			local pickup = DogWalks.PICKUPS[npc.address]
+			eq(pickup ~= nil and #pickup.routes > 0, true, `{id} has a pickup with routes`)
+			for _, routeId in if pickup then pickup.routes else {} do
+				local route = DogWalks.ROUTES[routeId]
+				eq(route ~= nil, true, `{id} route {routeId} exists`)
+				if route then
+					eq(#route.out > 0 and #route.extras == 2, true, `{routeId}: stops and 2 extras`)
+					-- Long enough that walking it takes the minimum time, even skipping the extras.
+					local base = DogWalks.length(route, pickup, false)
+					local full = DogWalks.length(route, pickup, true)
+					eq(
+						base / DogWalks.WALK_SPEED >= job.minSeconds,
+						true,
+						`{id} {routeId}: {math.floor(base)} studs takes the minimum time`
+					)
+					eq(full > base, true, `{id} {routeId}: the extras are extra walking`)
+				end
+			end
+		end
+	end
+	eq(walkers >= 4, true, "several customers want dog walks")
+	-- The player's own apartment is never a pickup.
+	eq(DogWalks.PICKUPS["Maplewood Apts 1A"], nil, "no dog at the player's studio")
+end)
+
 -- Calls ----------------------------------------------------------------------
 test("the 16 customers", function()
 	-- Job types that come in Stage C (customers may list them before they exist).
@@ -438,6 +497,7 @@ test("the approved job table", function()
 		Gardening = { 1, 50, 25, 30 },
 		LawnMowing = { 2, 75, 35, 30 },
 		CarWash = { 2, 100, 45, 35 },
+		DogWalking = { 3, 100, 45, 45 },
 	}
 	for id, w in want do
 		local job = Jobs[id]
@@ -559,12 +619,15 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Hose = true,
 		Sponge = true,
 		Cloth = true,
+		Leash = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)
 		for s, step in job.steps do
 			eq(type(step.label), "string", `{id} step {s} label`)
-			eq(step.coverage > 0 and step.coverage <= 1, true, `{id} step {s} coverage`)
+			if step.surface ~= "Route" then -- a walk's stops come from Config/DogWalks, not a grid
+				eq(step.coverage > 0 and step.coverage <= 1, true, `{id} step {s} coverage`)
+			end
 			eq(step.maxPerSecond > 0, true, `{id} step {s} speed limit`)
 			eq(tools[step.tool], true, `{id} step {s} tool`)
 			if step.sameSpotsAs then

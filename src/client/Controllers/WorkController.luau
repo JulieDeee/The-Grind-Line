@@ -9,6 +9,8 @@
 --     water the flowers so they perk up.
 --   * Car wash, in three steps on the car in the driveway: scrub the mud off with a sponge (it
 --     turns to soap suds), rinse the suds off with the hose, then polish the wet paint dry.
+--   * Dog walking: the stops are only points to reach, in order (the guide shows the next one);
+--     nothing is put on the ground. The dog is DogController's.
 --   * Finished work stays done (Milestone 3): flowers stay planted, the lawn stays mowed, the car
 --     stays clean, until the next job of that type at that site starts.
 -- Only the current step's spots can be cleared. The client clears spots right away so it feels
@@ -1111,6 +1113,10 @@ function WorkController.Start()
 					if dx * dx + dz * dz <= reach2 then
 						clear(w, i, true)
 					end
+				end
+				-- A walk's stops count one at a time, in order.
+				if step.inOrder and not w.cleared[i] then
+					break
 				end
 			end
 		end

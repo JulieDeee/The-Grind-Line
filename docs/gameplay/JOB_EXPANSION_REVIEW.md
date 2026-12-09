@@ -197,3 +197,39 @@ work at 0 ★, 600 calls with no customer twice in a row).
 **Waiting on Stage C:** the Community Center and the Park have no garden or lawn job sites yet, so
 Ms. Washington and Mr. Haddad (and the apartment and business customers, whose jobs are all new)
 won't call until those jobs and sites are added.
+
+### Stage C, job 1: dog walking (done)
+
+- **Job** (Config/Jobs `DogWalking`): level 3, $100, 45 XP, 45 s minimum. Three steps: walk the
+  dog past the route's stops in order, two optional extra stops (one = 10% tip, both = 20%,
+  "Head home" skips them), then bring the dog home. It only pays at the front door.
+- **Customers with dogs** (Config/NPCs `dog`): Mr. Okafor (Biscuit) and Ms. Delgado (Pepper) at the
+  apartments, and now Mr. Alvarez (Rocco, 12 Oak Ln) and Ms. Rivera (Sunny, 3 Birch Ct).
+- **Routes** (Config/DogWalks, data only): Park loop from Maple Ave, Park loop from Main Street,
+  and Birch Ct and Main Street. Pickups list which routes they use, so routes can be added later.
+  Maplewood Park is on two of them, and on the extras of the third.
+- **The dog** (DogController): a rigged Golden Retriever from the Creator Store (free, no scripts,
+  RSG_Ukraine, asset 72361172511972), kept in the place at ReplicatedStorage.Dogs. Its own walk
+  and idle keyframes are played on its bones from code (no uploaded animations). It follows its
+  walker's path a few studs behind and to the side, turns smoothly, stays on the ground and
+  catches up after a respawn; three coats (golden, cream, red) and sizes. A red leash runs from
+  the loop in the hand to the collar and sags with slack. Every player sees every dog.
+- **Walking pace:** 10 studs/s while the leash is on (players otherwise walk at 16), so the dog's
+  walk can keep up without its legs blurring. One setting (`DogWalks.WALK_SPEED`).
+- **Guide:** the trail and pin lead from stop to stop, with the stop's name on the pin. The job
+  card shows "Walk Rocco · stop 2 of 5".
+
+**Route check** (tools/studio/route-check.luau, pathfinding in a playtest): every walk is
+walkable. Real walking times at the leash pace, without / with the extra stops:
+
+| Pickup | Route | Base | With extras |
+|---|---|---|---|
+| Maplewood Apts (1B, 2A) | Park loop from Maple Ave | 48 s | 66 s |
+| Maplewood Apts (1B, 2A) | Park loop from Main Street | 54 s | 66 s |
+| 12 Oak Ln | Park loop from Maple Ave | 57 s | 76 s |
+| 12 Oak Ln | Park loop from Main Street | 70 s | 82 s |
+| 3 Birch Ct | Birch Ct and Main Street | 68 s | 98 s |
+
+Tested in Studio: Rocco's walk with both extra stops took 95 s and paid $100 + $20; with one
+extra stop and Head home, $100 + $10; quitting mid-walk took 1 ★, removed the dog and put the
+walking speed back; a respawn mid-walk brought the dog back; cancel removes it with no penalty.

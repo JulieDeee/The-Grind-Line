@@ -30,6 +30,9 @@ export type Lines = {
 	regular: { string },
 }
 
+-- A customer's dog: its name, breed and coat (Config/DogWalks), and size (1 = as modeled).
+export type Dog = { name: string, breed: string, coat: string?, size: number? }
+
 export type NPCDef = {
 	id: string,
 	displayName: string,
@@ -46,6 +49,7 @@ export type NPCDef = {
 	referredBy: string?, -- future: met through another customer's referral
 	recurring: boolean?, -- future: offers a standing weekly job
 	premium: boolean?, -- future: pays more, expects more
+	dog: Dog?, -- their dog, for dog walking
 }
 
 local NPCs: { [string]: NPCDef } = {
@@ -92,7 +96,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "12 Oak Ln",
 		place = "12 Oak Ln",
 		personality = "Busy dad who coaches youth soccer on weekends; friendly, talks fast, always in a hurry.",
-		jobs = { "LawnMowing", "LeafBlowing", "FencePainting" },
+		jobs = { "LawnMowing", "LeafBlowing", "DogWalking", "FencePainting" },
+		dog = { name = "Rocco", breed = "GoldenRetriever", coat = "Red", size = 1.05 },
 		levelRequired = 2,
 		starsRequired = 1,
 		lines = {
@@ -115,6 +120,10 @@ local NPCs: { [string]: NPCDef } = {
 				"The grass is so tall the kids lost a soccer ball in it.",
 			},
 			LeafBlowing = { "The leaves are piling up on the lawn and the walk." },
+			DogWalking = {
+				"Rocco has been cooped up all week and he's bouncing off the walls.",
+				"I'm stuck at practice and Rocco needs his walk.",
+			},
 			FencePainting = { "My fence is gray and peeling. It needs a fresh coat of paint." },
 		},
 	},
@@ -190,7 +199,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "3 Birch Ct",
 		place = "3 Birch Ct",
 		personality = "Cheerful nurse on night shifts, loves bright flowers, apologizes for calling.",
-		jobs = { "Gardening", "WindowCleaning" },
+		jobs = { "Gardening", "WindowCleaning", "DogWalking" },
+		dog = { name = "Sunny", breed = "GoldenRetriever", coat = "Golden", size = 0.95 },
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -213,6 +223,10 @@ local NPCs: { [string]: NPCDef } = {
 				"I work nights and haven't touched the garden in weeks.",
 			},
 			WindowCleaning = { "The windows facing the street are covered in dust." },
+			DogWalking = {
+				"I'm heading into a night shift and Sunny hasn't had her walk.",
+				"Sunny keeps bringing me her leash and I'm running late.",
+			},
 		},
 	},
 	Nguyen = {
@@ -322,8 +336,9 @@ local NPCs: { [string]: NPCDef } = {
 		kind = "Apartment",
 		address = "Maplewood Apts 1B",
 		place = "Maplewood Apartments, unit 1B",
-		personality = "Retired science teacher, gentle and funny, devoted to his old beagle Biscuit.",
+		personality = "Retired science teacher, gentle and funny, devoted to his old golden retriever Biscuit.",
 		jobs = { "DogWalking", "GroceryDelivery" },
+		dog = { name = "Biscuit", breed = "GoldenRetriever", coat = "Cream", size = 0.95 },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
@@ -342,7 +357,7 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			DogWalking = {
-				"My beagle Biscuit needs her walk and my back is acting up.",
+				"Biscuit needs her walk and my back is acting up.",
 				"Biscuit is pacing by the door. Could you take her out?",
 			},
 			GroceryDelivery = { "I need a few groceries from Maple Market and it's a long walk for me." },
@@ -356,6 +371,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Maplewood Apartments, unit 2A",
 		personality = "ER nurse working double shifts; tired, grateful, very direct.",
 		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning" },
+		dog = { name = "Pepper", breed = "GoldenRetriever", coat = "Red" },
 		levelRequired = 4,
 		starsRequired = 1,
 		lines = {

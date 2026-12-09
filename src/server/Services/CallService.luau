@@ -181,7 +181,10 @@ function CallService.ringJob(player: Player, jobId: string): boolean
 		end
 	end
 	table.sort(ids)
-	for _, npcId in ids do
+	-- Take turns: start after whoever called last, so each customer can be tried.
+	local last = table.find(ids, s.lastCaller or "") or 0
+	for n = 1, #ids do
+		local npcId = ids[(last + n - 1) % #ids + 1]
 		local siteId = JobService.siteFor(npcId, jobId)
 		if siteId and JobService.isFree(siteId, player) then
 			ring(player, s, npcId, jobId, siteId, false)

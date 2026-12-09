@@ -22,12 +22,17 @@
 --     the game cancels. Only a quit the player confirmed costs a star (once per job).
 --   * Finished work stays done (mowed lawn, clean car, planted flowers) until the next job of that
 --     type at that site starts.
+--   * Dog walking (Config/DogWalks): the site is the customer's front walk (an invisible marker
+--     made here). Arriving hands over the dog and leash; the spots are the route's stops, reached
+--     in order, with the guide leading from stop to stop. The extra stops set the tip, and the job
+--     pays at the front door once the dog is home.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
@@ -85,6 +90,9 @@ type Job = {
 	step: number, -- the step being worked on (one past the last when all are done)
 	stepStartedAt: number,
 	cleared: { [number]: true },
+	-- Dog walks: the route walked and each stop's name (by spot index).
+	routeId: string?,
+	stopNames: { string }?,
 }
 
 local JobService = {}
@@ -100,6 +108,21 @@ local kept: { [string]: { [string]: any } } = {}
 -- How a job ended: finished, quit (the player confirmed), cancelled by the game, or the player left.
 export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left"
 local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -> () } = {}
+
+-- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs.
+local function groundAt(x: number, z: number): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(Vector3.new(x, 8, z), Vector3.new(0, -40, 0), params)
+	return if hit then hit.Position.Y else 0
+end
 
 local function scanSites()
 	local map = Workspace:WaitForChild("Map", 30)
@@ -128,6 +151,37 @@ local function scanSites()
 				siteByAddress[`{address}|{jobType}`] = id
 			end
 			table.insert(site.parts, part)
+		end
+	end
+	-- Dog walks (Config/DogWalks): a small invisible marker where each customer's dog is picked
+	-- up (their front walk), so the walk starts and ends there.
+	local markers = Instance.new("Folder")
+	markers.Name = "JobMarkers"
+	markers.Parent = Workspace
+	for _, npc in NPCs do
+		local pickup = DogWalks.PICKUPS[npc.address]
+		local key = `{npc.address}|DogWalking`
+		if pickup and npc.dog and table.find(npc.jobs, "DogWalking") and not siteByAddress[key] then
+			local marker = Instance.new("Part")
+			marker.Name = `DogPickup {npc.address}`
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker.Transparency = 1
+			marker.Size = Vector3.new(4, 0.2, 4)
+			marker.Position = Vector3.new(pickup.x, groundAt(pickup.x, pickup.z), pickup.z)
+			marker.Parent = markers
+			local id = `{npc.address}:DogWalking`
+			sites[id] = {
+				id = id,
+				jobType = "DogWalking",
+				address = npc.address,
+				property = npc.address,
+				parts = { marker },
+				target = Vector3.zero,
+			}
+			siteByAddress[key] = id
 		end
 	end
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
@@ -309,6 +363,20 @@ local function startWork(job: Job, site: Site)
 	job.stepStartedAt = os.clock()
 	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}
 	job.earned, job.measured = {}, {}
+	-- A dog walk: one of the pickup's routes, its stops in three parts (Config/DogWalks).
+	local legs: { [string]: { DogWalks.Stop } } = {}
+	if def.steps[1] and def.steps[1].surface == "Route" then
+		local pickup = DogWalks.PICKUPS[site.address]
+		local ids = if pickup then pickup.routes else {}
+		local routeId = ids[random:NextInteger(1, math.max(#ids, 1))]
+		local route = routeId and DogWalks.ROUTES[routeId]
+		if route and pickup then
+			local out, extras, back = DogWalks.legs(route, pickup)
+			legs = { Out = out, Extras = extras, Back = back }
+			job.routeId = routeId
+		end
+		job.stopNames = {}
+	end
 	for s, step in def.steps do
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
 		local positions: { Vector3 }, faces: { Vector3 }
@@ -317,6 +385,13 @@ local function startWork(job: Job, site: Site)
 			faces = table.move(job.normals, same.first, same.last, 1, {})
 		elseif step.surface == "Car" then
 			positions, faces = layoutCarSpots(site, step)
+		elseif step.surface == "Route" then
+			positions = {}
+			for _, stop in legs[step.route or "Out"] or {} do
+				table.insert(positions, Vector3.new(stop.x, groundAt(stop.x, stop.z), stop.z))
+				table.insert(job.stopNames :: { string }, stop.name)
+			end
+			faces = table.create(#positions, Vector3.yAxis)
 		else
 			positions = layoutSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -330,7 +405,10 @@ local function startWork(job: Job, site: Site)
 			first = first,
 			last = #job.spots,
 			needed = #positions,
-			minimum = Grid.needed(#positions, step.threshold or def.completionThreshold),
+			-- A step with no minimum (a walk's extra stops) can be skipped straight away.
+			minimum = if (step.threshold or def.completionThreshold) <= 0
+				then 0
+				else Grid.needed(#positions, step.threshold or def.completionThreshold),
 		}
 		job.counts[s] = 0
 		job.earned[s] = 0
@@ -362,17 +440,41 @@ local function progress(job: Job): (number, number, number, number)
 	return s, if job.step > last then total else job.counts[s], total, minimum
 end
 
+-- True for a dog walk (its spots are the route's stops).
+local function isWalk(job: Job): boolean
+	local first = Jobs[job.jobId].steps[1]
+	return first ~= nil and first.surface == "Route"
+end
+
+-- The next stop to reach in the current step (a walk's stops go in order), if any is left.
+local function nextStop(job: Job): number?
+	local range = job.steps[job.step]
+	if not range then
+		return nil
+	end
+	for i = range.first, range.last do
+		if not job.cleared[i] then
+			return i
+		end
+	end
+	return nil
+end
+
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
+		-- On a walk the guide leads to the next stop, named on its pin.
+		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
 		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
 			npcId = job.npcId,
 			jobId = job.jobId,
 			address = site.address,
-			target = site.target,
+			target = if stop then job.spots[stop] else site.target,
+			leading = stop ~= nil,
+			stopName = if stop and job.stopNames then job.stopNames[stop] else nil,
 			phase = job.phase,
 			step = step,
 			clearedCount = cleared,
@@ -410,7 +512,7 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
-	if job.phase == "Working" and finished then
+	if job.phase == "Working" and finished and Jobs[job.jobId].lasting ~= false then
 		-- The finished work stays done (everyone sees it) until the next job of this type here.
 		local done = workInfo(job)
 		done.cleared = {}
@@ -499,6 +601,17 @@ end
 -- How well the job was done, 0 to 1: the average share of each measured step the player cleared
 -- themselves (leftovers tidied away when they moved on don't count).
 function JobService.quality(job: Job): number
+	-- A dog walk's tip comes from the extra stops it took in.
+	local def = Jobs[job.jobId]
+	if def.tipFrom == "Extras" then
+		for s, step in def.steps do
+			local range = job.steps[s]
+			if step.route == "Extras" and range then
+				return DogWalks.quality(job.earned[s], range.needed)
+			end
+		end
+		return 1
+	end
 	local totals = {}
 	for s, range in job.steps do
 		totals[s] = range.needed
@@ -603,6 +716,9 @@ local function moveOn(player: Player, job: Job)
 	if #tidied > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, tidied)
 	end
+	if isWalk(job) then
+		send(player)
+	end
 end
 
 -- Runs callback(player, finished, reason) whenever a job ends (CallService times the next call).
@@ -677,6 +793,10 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(refused, index) -- not this step's spot
 			continue
 		end
+		if step.inOrder and index ~= nextStop(job) then
+			table.insert(refused, index) -- not the next stop yet
+			continue
+		end
 		local spot = job.spots[index]
 		local reach = step.reach + step.ahead + REACH_SLACK
 		local near = root ~= nil
@@ -696,6 +816,9 @@ local function clearSpots(player: Player, indices: unknown)
 	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum)
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
+		if isWalk(job) then
+			send(player) -- on to the next stop
+		end
 	end
 	finishIfDone(player, job)
 end
@@ -783,6 +906,10 @@ function JobService.Start()
 					kept[job.siteId] = nil -- clients take the old finished work away when this starts
 					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
 					EquipmentService.give(player, first.tool, first.ahead)
+					if first.tool == "Leash" then
+						local npc = NPCs[job.npcId]
+						EquipmentService.walkDog(player, npc and npc.dog)
+					end
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 					send(player)
 				elseif job.phase == "Working" then

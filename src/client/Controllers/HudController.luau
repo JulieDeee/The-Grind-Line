@@ -825,7 +825,10 @@ function HudController.Start()
 		hud.minTick.Position = UDim2.fromScale(if needed > 0 then least / needed else 1, 0.5)
 		local wasShown = hud.moveOnButton.Visible
 		hud.moveOnButton.Visible = canMoveOn
-		hud.moveOnButton.Text = if step >= #steps then "Finish job  ✓" else "Next step  ▸"
+		hud.moveOnButton.Text = if stepDef and stepDef.moveOnLabel
+			then stepDef.moveOnLabel
+			elseif step >= #steps then "Finish job  ✓"
+			else "Next step  ▸"
 		if canMoveOn and not wasShown then
 			popAnim(hud.tracker :: any, C.EmeraldDark)
 		end
@@ -840,13 +843,23 @@ function HudController.Start()
 		TweenService:Create(hud.progressFill, TweenInfo.new(0.15), { Size = UDim2.fromScale(fraction, 1) })
 			:Play()
 		local what = if stepDef then stepDef.label else "Get to work"
+		-- "Walk {dog}": the dog's name from the customer.
+		local npc = current and NPCs[current.npcId]
+		what = string.gsub(what, "{dog}", if npc and npc.dog then npc.dog.name else "the dog")
+		local hint = if stepDef and stepDef.hint then stepDef.hint else "100% earns a bigger tip"
 		if #steps > 1 then
 			what = `Step {step} of {#steps}  ·  {what}`
 		end
+		-- A walk counts stops, not a percentage.
+		local done = if stepDef and stepDef.kind == "Stop"
+			then (if canMoveOn
+				then `{cleared} of {needed}`
+				else `stop {math.min(cleared + 1, needed)} of {needed}`)
+			else `{math.floor(fraction * 100)}%`
 		hud.trackerStatus.Text = if fraction >= 1 and step >= #steps
 			then "Finishing up…"
-			elseif canMoveOn then `{what}  ·  {math.floor(fraction * 100)}%  ·  100% earns a bigger tip`
-			else `{what}  ·  {math.floor(fraction * 100)}%`
+			elseif canMoveOn then `{what}  ·  {done}  ·  {hint}`
+			else `{what}  ·  {done}`
 	end
 	Net.event("JobProgress").OnClientEvent
 		:Connect(

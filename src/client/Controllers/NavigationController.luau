@@ -28,7 +28,16 @@ local REPATH_MOVED = 5 -- with no route: try again once the player has moved thi
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
 local PIN_HEIGHT = 9
 
-type JobInfo = { npcId: string, jobId: string, address: string, target: Vector3, phase: string }
+-- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
+type JobInfo = {
+	npcId: string,
+	jobId: string,
+	address: string,
+	target: Vector3,
+	phase: string,
+	leading: boolean?,
+	stopName: string?,
+}
 
 local job: JobInfo? = nil
 local guide: { [string]: any }? = nil -- the trail, pin and ring while heading to a job
@@ -219,10 +228,12 @@ local function setJob(info: unknown, message: unknown)
 	if nextJob and (typeof(nextJob.target) ~= "Vector3" or type(nextJob.npcId) ~= "string") then
 		nextJob = nil
 	end
-	local wasHeading = job ~= nil and job.phase == "Travel"
+	local previous = job
+	local wasHeading = previous ~= nil and (previous.phase == "Travel" or previous.leading == true)
 	job = nextJob
-	if nextJob and nextJob.phase == "Travel" then
-		if not wasHeading or not guide then
+	if nextJob and (nextJob.phase == "Travel" or nextJob.leading == true) then
+		local moved = previous ~= nil and (previous.target - nextJob.target).Magnitude > 0.5
+		if not wasHeading or not guide or moved then
 			buildGuide(nextJob)
 		end
 	else
@@ -247,7 +258,8 @@ local function update()
 	-- Pin label and ring pulse
 	local flatDistance = Vector3.new(current.target.X - pos.X, 0, current.target.Z - pos.Z).Magnitude
 	local npc = NPCs[current.npcId]
-	g.label.Text = `{if npc then npc.displayName else current.address}  ·  {Format.distance(flatDistance)}`
+	local name = current.stopName or (if npc then npc.displayName else current.address)
+	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`
 	local pulse = 10 + math.sin(t * 3) * 0.8
 	g.ring.Size = Vector3.new(0.2, pulse, pulse)
 
@@ -288,7 +300,7 @@ function NavigationController.Start()
 			task.wait(REPATH_SECONDS)
 			local current = job
 			local root = rootPart()
-			if guide and current and current.phase == "Travel" and root then
+			if guide and current and (current.phase == "Travel" or current.leading == true) and root then
 				local pos = root.Position
 				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
 				if routeFrom == nil or (#route == 0 and moved > REPATH_MOVED) or offRoute > OFF_ROUTE then
