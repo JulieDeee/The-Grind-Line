@@ -35,7 +35,6 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Interiors:** shelves, racks and bikes, but bare walls and one flat ceiling. Add wall shelving, price signs, baskets, a rug in Threads and a fitting room.
 - **Shelf goods** in Maple Market are one generated shelf model repeated. Add varied products (bread, dairy case, bins).
 - **Side and back walls** are plain siding. Add a back door, side windows and a dumpster or crates behind.
-- **The Community Center** next door is still greybox.
 - **Streetlights** only run along the shop block. Extend them along the rest of Main Street and Maple Ave, and add a night look (the lamps have warm lights that only show in the dark).
 
 ## Apartment (2026-12-09)
@@ -49,10 +48,17 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 
 - **Shop and apartment beds** (Main Street gap beds, window boxes, the apartment's beds) still use the older, chunkier flower models. Swap in the realistic clumps.
 - **ParkHydrangea** came out chunky; regenerate it or keep it rare.
-- **Park playground** was on the original wish list; leave room for it on the east lawn if it is still wanted.
 - **Skyline at night:** no lit windows yet (only the signature tower's crown glows). Add a few warm window bands that turn on after dark.
 - **Stone towers** repeat one shape; give the old financial district two or three crown styles.
 - **Signature tower** has no name or sign yet; name it when its career or ownership milestone is designed.
+
+## Community Center and playground (2026-12-09)
+
+- **Upstairs:** the center block has a second row of windows but no upper floor; the lobby is open to a 23-stud ceiling. Add a mezzanine or offices when a career needs them.
+- **Furniture** is simple blocks (desks, chairs, monitors, boards). Swap in generated office furniture and computers.
+- **Service spots** (`MunicipalContracts`, `CareerOpportunities`, `CareerTraining`, `Certifications`) are invisible parts with no prompt yet; they wait for the progression plan.
+- **Back of the building** has plain brick walls and no back door or parking.
+- **Playground** has no kids or sounds, and the swings do not move.
 
 ## Maplewood greybox (until it is rebuilt)
 

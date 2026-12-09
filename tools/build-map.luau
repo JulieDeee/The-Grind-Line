@@ -606,6 +606,10 @@ local GREYBOX_PARK = false
 -- The distant city is built in Studio from the kit too (src/kit/Skyline.luau -> Workspace.Skyline).
 -- With this off the map's Skyline folder is empty.
 local GREYBOX_SKYLINE = false
+-- The Community Center (brick hall facing Maple Ave, its lawn, flagpole and sign) is built in Studio
+-- from the kit too (src/kit/CommunityCenter.luau -> Workspace.CommunityCenter). With this off the
+-- map keeps only the path from Main Street, which ends at the center's south walk.
+local GREYBOX_COMMUNITY_CENTER = false
 
 ----------------------------------------------------------------------------------------------------
 -- Sections
@@ -2358,20 +2362,33 @@ section("Shops", function()
 	end
 
 	-- Community center
-	local cc = model(root, "CommunityCenter", { PlaceId = "CommunityCenter" })
-	box(
-		cc,
-		"Building",
-		{ 40, 0, -150 },
-		{ 120, 18, -104 },
-		Color3.fromRGB(196, 188, 170),
-		Enum.Material.Limestone
-	)
-	box(cc, "RoofCap", { 39, 18, -151 }, { 121, 19.5, -103 }, COLORS.Coping, Enum.Material.Concrete)
-	box(cc, "Doors", { 74, 0, -104 }, { 86, 10, -103.7 }, COLORS.Glass, Enum.Material.Glass).Reflectance = 0.2
-	local ccSign = box(cc, "SignBoard", { 60, 12, -104 }, { 100, 16, -103.7 }, COLORS.White)
-	sign(ccSign, "MAPLEWOOD COMMUNITY CENTER", "Back", COLORS.Navy)
-	box(cc, "Path", { 73, 0, -103 }, { 79, CURB, -34 }, COLORS.Sidewalk, Enum.Material.Concrete)
+	if GREYBOX_COMMUNITY_CENTER then
+		local cc = model(root, "CommunityCenter", { PlaceId = "CommunityCenter" })
+		box(
+			cc,
+			"Building",
+			{ 40, 0, -150 },
+			{ 120, 18, -104 },
+			Color3.fromRGB(196, 188, 170),
+			Enum.Material.Limestone
+		)
+		box(cc, "RoofCap", { 39, 18, -151 }, { 121, 19.5, -103 }, COLORS.Coping, Enum.Material.Concrete)
+		box(cc, "Doors", { 74, 0, -104 }, { 86, 10, -103.7 }, COLORS.Glass, Enum.Material.Glass).Reflectance =
+			0.2
+		local ccSign = box(cc, "SignBoard", { 60, 12, -104 }, { 100, 16, -103.7 }, COLORS.White)
+		sign(ccSign, "MAPLEWOOD COMMUNITY CENTER", "Back", COLORS.Navy)
+		box(cc, "Path", { 73, 0, -103 }, { 79, CURB, -34 }, COLORS.Sidewalk, Enum.Material.Concrete)
+	else
+		-- the path from Main Street to the center's south walk (z -66.3)
+		box(
+			root,
+			"CommunityCenterPath",
+			{ 73, 0, -66.3 },
+			{ 79, CURB, -34 },
+			COLORS.Sidewalk,
+			Enum.Material.Concrete
+		)
+	end
 	return root
 end)
 

@@ -127,3 +127,20 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - Planted like a cottage border: tall salvia and phlox along the back row, by the house; low petunias, pansies, alyssum, catmint and marigolds in front. A spot is in the back row if the nearest wall along Z (house or porch, rays at two heights, up to 7 studs) has no other spot of the bed between it and the spot. That handles the colonial's bed, which sits 3.6 studs out from its porch.
 - Each flower grows to about 2 studs across (`FLOWER_SIZE` 1.9, back row 20% larger), so a finished bed is full on the 2-stud planting grid.
 - A finished garden stays planted until the next gardening job at that house starts (when the player arrives). The server keeps the finished work by site (`JobService` `gardens`, all spots cleared) and hands it to players who join later (`GetWork`'s second result). Clients keep it by site (`WorkController` `gardens`) and take it away when new work starts there. Gardens are not saved, so a new server starts with bare beds.
+
+## Community Center (civic building)
+
+- Built with the `Home` builder like the houses, then turned to brick: the siding and gables are switched to `GL_FoundationBrick` with a near-white part color (realistic red brick at about 6.5 studs per tile; `GL_StyleBrick` tiles too large for a big wall). Corner boards are removed. The pediment and trim stay white.
+- Traditional American civic style: a tall two-story center block with a front gable, a projecting portico on four round columns (plinth, shaft, capital) under a full entablature and pediment with an oculus, lower side wings, a cupola with clock and weathervane on the ridge, a flagpole and a brick-pier monument sign.
+- A building that faces the street on the X axis uses `TURN = CFrame.Angles(0, math.pi/2, 0)` on the `Home` origin, so the plan's front (-Z) faces world -X.
+- Openings between blocks are cased passages: lining boards inside the jambs and head, casings on both room faces and a wooden threshold that covers the foundation's top edge.
+- Keep the aisles clear: walk every passage in a playtest. Furniture near a passage moves aside rather than the passage.
+- Screens face whoever uses them: clerks' and instructors' monitors face behind the desk (the public sees the backs); carrel monitors face their chairs. Desks show their front panel to the room.
+- Future services are marked now with invisible parts (`PlaceId`, `Service` attributes) at each desk or board, so the features can hook in later without moving furniture.
+- Doors are the usual `DoorService` doors (tag `Door`, Open prompt). A walk test has to open them first.
+
+## Playground (Maplewood Park)
+
+- On the open lawn east of the loop, beside the side path, so it does not crowd the fountain, loop or gazebo, and the existing tree shades it.
+- A wood-chip safety surface (`GL_Mulch`) inside a timber border, a black picket fence (merged into one solid per run) with a gap for the gate, benches for parents inside the fence, a lamp at the gate and a short paver path from the side path.
+- The equipment is generated meshes placed with `Scene.place` and solid collision.

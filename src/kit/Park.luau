@@ -528,6 +528,88 @@ end
 
 ----------------------------------------------------------------------------------------------------
 
+-- The playground, on the open lawn east of the park beside the side path (toward the apartment):
+-- a fenced square of wood-chip safety surface with a timber border, a play tower with a slide, a
+-- swing set and two spring riders, benches for parents and a lamp at the gate. A short path runs
+-- north from the side path's corner to the gate on the west side. The equipment is realistic
+-- generated meshes (GrindLineAssets PlayStructure, SwingSet, SpringRider).
+local PLAY = { x0 = -100, x1 = -74, z0 = -114, z1 = -88 }
+local PLAY_TOP = 0.3 -- the safety surface
+local function playground(m: Instance)
+	local p = Build.model(m, "Playground")
+	local cx, cz = (PLAY.x0 + PLAY.x1) / 2, (PLAY.z0 + PLAY.z1) / 2
+	local gateZ = cz
+	-- the path from the side path's corner (x -103, z -70) north to the gate
+	strip(p, "Path", V(-104.5, 0, -70), V(-104.5, 0, gateZ), 4, PATH_TOP, PAVERS) -- clear of the fence (x -101.3)
+	strip(p, "Path", V(-106.5, 0, gateZ), V(PLAY.x0, 0, gateZ), 4, PATH_TOP, PAVERS)
+	noGrass(p, -107.1, gateZ - 2.6, -99.9, -70)
+	-- safety surface (wood chips) inside a timber border
+	box(p, "SafetySurface", CFrame.new(), V(PLAY.x0, 0, PLAY.z0), V(PLAY.x1, PLAY_TOP, PLAY.z1), {
+		color = rgb(168, 124, 84),
+		finish = { material = Enum.Material.Ground, variant = "GL_Mulch" },
+	})
+	local timber = { color = rgb(120, 92, 66), finish = { material = Enum.Material.Wood } }
+	for _, r in
+		{
+			{ V(PLAY.x0 - 0.8, 0, PLAY.z0 - 0.8), V(PLAY.x1 + 0.8, 0.6, PLAY.z0) },
+			{ V(PLAY.x0 - 0.8, 0, PLAY.z1), V(PLAY.x1 + 0.8, 0.6, PLAY.z1 + 0.8) },
+			{ V(PLAY.x0 - 0.8, 0, PLAY.z0), V(PLAY.x0, 0.6, PLAY.z1) },
+			{ V(PLAY.x1, 0, PLAY.z0), V(PLAY.x1 + 0.8, 0.6, PLAY.z1) },
+		}
+	do
+		box(p, "Timber", CFrame.new(), r[1], r[2], timber)
+	end
+	noGrass(p, PLAY.x0 - 2.2, PLAY.z0 - 2.2, PLAY.x1 + 2.2, PLAY.z1 + 2.2)
+	-- black picket fence just outside the border, open at the gate (west side, 4 wide)
+	local black = { color = rgb(30, 32, 34), finish = { material = Enum.Material.Metal } }
+	local function fence(a: Vector3, b: Vector3)
+		local d = b - a
+		local len = d.Magnitude
+		local f = CFrame.lookAt(a, b) -- -Z along the run
+		local parts = {}
+		for _, y in { 0.5, 3.1 } do
+			table.insert(parts, box(nil, "Rail", f, V(-0.08, y, 0), V(0.08, y + 0.16, -len), black))
+		end
+		local n = math.max(1, math.floor(len / 0.55))
+		for i = 0, n do
+			local z = -len * i / n
+			table.insert(parts, box(nil, "Picket", f, V(-0.05, 0.2, z - 0.05), V(0.05, 3.5, z + 0.05), black))
+		end
+		for _, z in { 0, -len } do
+			table.insert(parts, box(nil, "Post", f, V(-0.16, 0, z - 0.16), V(0.16, 3.8, z + 0.16), black))
+		end
+		Build.merge(p, "Fence", parts, true)
+	end
+	local x0, x1, z0, z1 = PLAY.x0 - 1.3, PLAY.x1 + 1.3, PLAY.z0 - 1.3, PLAY.z1 + 1.3
+	fence(V(x0, 0, z0), V(x1, 0, z0))
+	fence(V(x1, 0, z0), V(x1, 0, z1))
+	fence(V(x1, 0, z1), V(x0, 0, z1))
+	fence(V(x0, 0, z1), V(x0, 0, gateZ + 2))
+	fence(V(x0, 0, gateZ - 2), V(x0, 0, z0))
+	-- equipment
+	Scene.place(
+		p,
+		"PlayStructure",
+		CFrame.new(cx + 3, PLAY_TOP, PLAY.z0 + 7) * CFrame.Angles(0, math.rad(-90), 0)
+	)
+	Scene.place(p, "SwingSet", CFrame.new(cx + 4, PLAY_TOP, PLAY.z1 - 6) * CFrame.Angles(0, 0, 0))
+	Scene.place(
+		p,
+		"SpringRider",
+		CFrame.new(PLAY.x0 + 6, PLAY_TOP, PLAY.z0 + 6) * CFrame.Angles(0, math.rad(60), 0)
+	)
+	Scene.place(
+		p,
+		"SpringRider",
+		CFrame.new(PLAY.x0 + 6, PLAY_TOP, PLAY.z1 - 6) * CFrame.Angles(0, math.rad(-30), 0)
+	)
+	-- benches for parents, inside along the west fence, facing the equipment
+	for _, z in { PLAY.z0 + 13.5 - 8, PLAY.z1 - 13.5 + 8 } do
+		bench(p, V(PLAY.x0 + 1.6, 0, z), V(cx, 0, z), PLAY_TOP)
+	end
+	lamp(p, V(PLAY.x0 - 3.4, 0, gateZ - 3.6))
+end
+
 function Park.build(): Model
 	local old = Workspace:FindFirstChild("Park")
 	if old then
@@ -539,6 +621,7 @@ function Park.build(): Model
 	planting(m)
 	furnishings(m)
 	parkSign(m)
+	playground(m)
 	-- grass may grow right up to the gazebo; under it, nothing pokes through the floor
 	local g = Scene.place(m, "Gazebo", CFrame.new(GAZEBO.X, PATH_TOP, GAZEBO.Z))
 	if g then

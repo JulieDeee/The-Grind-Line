@@ -11,11 +11,11 @@ How we work:
 
 - Saving player data.
 - The phone with the Grind Line, Bank, Maps and Contacts apps.
-- Job calls from eight neighbors, with referrals.
+- Job calls from eight neighbors. Who can call depends on reputation stars (0 to 3). Referrals are not built: Priya Shah has a "referred by Mrs. Henderson" field, but nothing reads it.
 - Directions to the job.
 - Three jobs: lawn mowing, gardening and the car wash.
 - Pay, XP and levels.
-- Reputation stars, with time limits and a penalty for quitting.
+- Reputation stars: +1 for each finished job; declined, missed and disconnected jobs cost nothing. The -1 star rule for quitting or running out of time is in the config, but players have no quit button (only the Studio dev panel can end a job unfinished) and no job time limit is enforced, so stars only go up.
 - Visible job equipment.
 - The benchmark house, as the art standard. Checkpoint `checkpoint-benchmark-house`.
 - Milestone 1 done (2026-12-09): the 8 Maplewood houses, as three designs in eight colors, with garages and 2 to 5 trees each. Checkpoint `checkpoint-maplewood-houses`.
@@ -23,13 +23,27 @@ How we work:
 - Main Street dressing and road (2026-12-09): window glow, larger signs, sidewalk joints, streetlights, gardens between shops, textured asphalt, crosswalks, stop lines, double yellow lines and parking bays. Checkpoints `checkpoint-mainstreet-dressing`, `checkpoint-maplewood-road`.
 - Apartment exterior (2026-12-09): two-story sage building with a front gable, gabled porch three steps up, sign, window boxes and flower beds, around the existing studio. Checkpoint `checkpoint-maplewood-apartment`.
 - Park and skyline (2026-12-09): Maplewood Park rebuilt (paved promenade, stone fountain plaza, loop path, gazebo, natural beds of realistic flowers, benches, black lamps, framed sign) and a new distant city of 89 varied buildings with a signature tower at the end of Maple Ave. Checkpoint `checkpoint-maplewood-park-skyline`.
+- Milestone 2 done (2026-12-09): the Community Center (a brick civic building facing Maple Ave with a white columned portico, cupola and clock, a lobby with the City Contracts & Permits desk and a Career Opportunities board, a Training Center and a Certification Office, all with marked spots for those future services) and a small fenced playground in Maplewood Park. Checkpoint `checkpoint-maplewood-world`.
+
+## Planned for Days 1–10 but not built yet
+
+Found in the gameplay audit ([docs/gameplay/AUDIT.md](../gameplay/AUDIT.md), 2026-12-09). These wait for the progression and economy plan:
+
+- **Job time limit:** `Reputation.TIME_LIMIT_MULTIPLIER` (3 times the estimated time) and the 60-second countdown setting exist in the config, but nothing enforces or shows them.
+- **Quitting a job:** the phone says quitting costs a star, but there is no quit button or quit confirmation for players.
+- **Customer reviews:** not built.
+- **Referrals:** `unlockedByReferralFrom` is in the customer data but unused; customers unlock by stars only.
+
+## Before Milestone 3
+
+The owner is writing the full gameplay progression and economy plan: new job types and mechanics, pay and XP, level unlocks, equipment and transport prices, ratings, tips and referrals, the phone apps, clothing and apartment customization, reward frequency, career progression and monetization. No new economic values or progression changes go in until that plan is approved. The prices and bonuses in the milestones below are the old draft values.
 
 ## Milestones
 
 | # | Milestone | Done when | Checkpoint |
 |---|---|---|---|
 | 1 | **Maplewood houses.** The 8 lots on Oak Ln and Birch Ct rebuilt with the kit, as a repeating pattern of **3 house designs** (the two-story colonial, a one-story ranch with a garage, and a Cape Cod with dormers). A design that repeats gets a different color each time, so no two houses match. Planting: a random 2 to 5 trees per property, front and back yard together, plus one small bed or a few shrubs. Not the benchmark's full garden. They keep the job sites, driveways, mailboxes and house numbers. | Every job still works on every lot, and the street matches the benchmark from a three-quarter view. | `checkpoint-maplewood-houses` |
-| 2 | **Streets and public spaces.** Curbs, crosswalks, streetlights and street trees. Real storefronts for the Grocery and Bike Shop. The park (paths, fountain, playground, pond). The apartment exterior. A backdrop skyline. | You can walk the whole neighborhood with no greybox in view. | `checkpoint-maplewood-world` |
+| 2 | **Streets and public spaces.** Curbs, crosswalks, streetlights and street trees. Real storefronts for the Grocery and Bike Shop. The park (paths, fountain, playground; the fountain is the park's water feature, so no pond). The apartment exterior. The Community Center. A backdrop skyline. | You can walk the whole neighborhood with no greybox in view. | `checkpoint-maplewood-world` |
 | 3 | **Shopping and upgrades (Day 11).** The Shopping app sells the bicycle, garden gloves, the better mower and the detail kit. Each upgrade speeds its job by about 20%, and the Garage app shows what you own. | A first purchase lands around 10–15 minutes in, and you can feel the upgrade during the job. | `checkpoint-upgrades` |
 | 4 | **Bicycle.** Buy it at the Bike Shop, then ride it (idle and pedaling), park it, and use it to get to jobs faster. | The trip to a far lot is clearly quicker by bike. | `checkpoint-bicycle` |
 | 5 | **Lifestyle gains.** The apartment's empty furniture spots can be bought and filled. A level-up or reward every ~10 minutes, with Messages (L5) and Skills (L10) given something to do. | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
