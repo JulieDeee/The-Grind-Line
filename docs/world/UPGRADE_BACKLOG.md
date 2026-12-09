@@ -1,0 +1,26 @@
+# Graphics upgrade backlog
+
+Improvements to come back for once newer areas have better techniques and assets. Keep moving forward; these wait. Add an item whenever we accept "good enough for now".
+
+Each entry: **area**, what's wrong or could be better, and an idea for fixing it.
+
+## Benchmark house (2026-12-08)
+
+- **Pines** are sparser than the reference picture. Find a fuller store pine, or add generated needle clusters the way the blossoms were added.
+- **Birch crown** reads as blotchy leaf balls up close. Look for a birch with leaf cards, or retexture the leaf balls.
+- **Oak:** the store oak rendered almost black, so a spreading tree stands in. Find a real oak.
+- **Salvia** rendered as solid blue posts and was left out of the beds. Regenerate it, or find a store salvia.
+- **Blossom petals** are plain colors with no center detail. Make a small petal texture with a yellow center.
+- **Gardening job vs. decorative flowers:** the job's planting spots overlap the bed's flowers. Keep the job strip of each bed open, or have the job replace decorative plants.
+- **Interior:** furnished, but plain walls and floors. Add trim, rugs, lamps and art.
+
+## Maplewood greybox (until it is rebuilt)
+
+- **Houses (Oak Ln, Birch Ct):** code-built boxes. Rebuild with the kit.
+- **Apartment:** greybox shell with furniture. Give it a real exterior and better interior materials.
+- **Shops (Grocery, Bike Shop):** flat facades. Use real storefronts with signage.
+- **Park:** simple paths and benches. Add a fountain, a playground, a pond and real trees.
+- **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.
+- **Skyline:** box towers. Replace with backdrop buildings.
+- **Trees:** the older code-grown mesh trees. Swap in the store trees with `Scene.place`.
+- **Grass:** terrain blades only appear in Play. Check that they match the muted lawn color of the benchmark.

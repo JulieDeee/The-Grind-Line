@@ -1,0 +1,47 @@
+# Techniques that worked
+
+Notes on how we got each look, so the next district starts from our best methods. Add to this as we learn.
+
+## Lighting and color (the house benchmark)
+
+The settings live in `default.project.json`. Rojo overwrites Lighting from there, so change them there and not only in Studio.
+
+- **Warm afternoon:** ClockTime 15.6, Brightness 2.3, ExposureCompensation -0.15, ColorShift_Top 255,214,160.
+- **Soft shadows:** ShadowSoftness 0.75. OutdoorAmbient 122,126,140 lifts the shade without washing it out.
+- **Atmosphere:** Density 0.22, Haze 0.25, Glare 0, Color 176,204,236, Decay 118,150,196. This gives a richer sky.
+- **Color correction:** Contrast 0.12, Saturation 0.06, Brightness -0.03, Tint 255,248,236.
+- **Bloom:** kept low (Intensity 0.12, Threshold 2.4), so white trim doesn't glow.
+- **Muted lawn:** tint the lawn texture 186,158,255. That pulls its green toward real grass, about 35% less saturated.
+
+## Depth without ambient occlusion
+
+`Shade.strip` adds a thin invisible part with a dark-to-clear gradient decal (`tools/textures/make-shade.luau` makes the PNG). Strips go along the foundation, on the ground at the base of walls, under eaves, under the porch ceiling and at the top of each window recess. Strength 0.35–0.45 looks natural; more looks like dirt.
+
+## Store models (trees, props)
+
+1. Insert into `ServerStorage` and never into Workspace. Search every descendant for `LuaSourceContainer` and delete them. Free models hide scripts in odd places, even inside a `SurfaceAppearance` (we found `PoseLink`, `CoreSkyboxSystem` and `BloomDefect` there).
+2. Measure with a **world** bounding box over all parts. A model's own `GetBoundingBox` can be rotated and wrong.
+3. Normalize: a new Model with its pivot at the base center and no rotation. After that, `Scene.place` can size it by height.
+4. Roots: set `sink` in the asset's `ASSETS` entry (a share of its height) to push spidery roots under the lawn. Find the right value with horizontal raycasts at heights 0–4 studs and look for where the trunk narrows.
+5. Collision: tree crowns don't collide. A `TrunkCollider` cylinder gives the trunk a solid hit box.
+6. Free "realistic" store trees vary a lot. Line candidates up on open lawn and screenshot them side by side before choosing. Some render almost black under our lighting.
+
+## Studio AI mesh generation
+
+- Good for small things: flower clumps, single blossoms, props. Poor for whole trees: the leaves come out smeared.
+- `generate_mesh` drops a copy into Workspace near the camera. Remove copies named after the prompt text, or they turn up on roofs.
+- Generated textures are often grayish. For petals, clear `TextureID` and use a plain bright color with SmoothPlastic; they then stay white on the shaded side. Neon looks flat and cartoonish.
+
+## Flowering trees
+
+Take a leaf tree and cast rays at its leaf mesh from all around, mostly from the sides and above. At each hit, place a blossom facing outward, upward and a little toward the sun. About 260 flowers at 7.5% of the tree's height looks full without hiding the leaves.
+
+## Flower beds
+
+One raised bed per side, with a single sandstone border (Cobblestone, 198,164,124) and mulch just below its top. Plant in rows by height: foxglove and cosmos at the back, daisies, geraniums and asters in the middle, petunias and alyssum spilling over the front. Two separate strips read as a "double planter".
+
+## Checking the look
+
+- Compare from the same three-quarter camera each time: `[2948, 6.5, -24]` looking at `[2994, 12.5, 1]` for the benchmark house.
+- `screen_capture` sometimes returns the previous image. Move the camera a fraction of a stud to force a fresh capture.
+- Pictures the user sends as `.webp` must be converted to JPG (PowerShell PresentationCore) before `store_image` will take them.

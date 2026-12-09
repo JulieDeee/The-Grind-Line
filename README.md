@@ -4,6 +4,7 @@
 
 - Design plan: [docs/DESIGN_BRIEF_RESPONSE.md](docs/DESIGN_BRIEF_RESPONSE.md)
 - Concept mockups (browser only, not the game): [mockups/index.html](mockups/index.html)
+- World building: [roadmap](docs/world/MAPLEWOOD_ROADMAP.md), [asset library](docs/world/ASSET_LIBRARY.md), [techniques](docs/world/TECHNIQUES.md), [graphics upgrade backlog](docs/world/UPGRADE_BACKLOG.md)
 
 ## Setup (once)
 

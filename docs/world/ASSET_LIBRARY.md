@@ -1,0 +1,47 @@
+# Asset library
+
+Everything we can reuse when building a new area. Update this list whenever something new proves itself.
+
+There are two places things live:
+
+- **The kit** (`src/kit`, in Git). Rojo syncs it to `ServerStorage.GrindLineKit`. It is code that builds houses, yards and placements.
+- **The asset store** (`ServerStorage.GrindLineAssets`, in the place file only, not in Git). It holds meshes from the Creator Store and from Studio's AI generator. It is backed up by place versions. Before anything risky, also save a local `.rbxl` copy in `backups/`.
+
+Rebuild the benchmark scene in Studio (Edit mode, command bar or MCP):
+
+```lua
+local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.Scene).build(); kit:Destroy()
+```
+
+Cloning the kit gets around Roblox's module cache, so edits show up straight away.
+
+## The kit (`src/kit`)
+
+| Module | What it gives you |
+|---|---|
+| `Build` | The shared palette (cream siding, white trim, navy shutters, glass, warm gray concrete, mulch, asphalt) and finishes (siding, brick, shingles, plaster, hardwood). `Build.part` makes an anchored part with a color and finish in one call. |
+| `Pieces` | Windows (recessed, with casing, sill, muntins, louvered shutters and a soft shade strip in the recess), paneled doors and railings. |
+| `Colonial` | The two-story colonial house: walls with openings, a porch with columns, railing, rake trim and lights, a roof, and a furnished interior. Working doors use `DoorService` (tag `Door` plus a `Hinge` part). `Colonial.build(parent, origin, style?)`. |
+| `Lot` | A yard around a house: lawn, walk, driveway, raised flower beds with a sandstone border, and named spots for trees, the mailbox and lanterns. Job sites carry `JobType`, `Address` and `SitePart` attributes, so `JobService` picks them up. |
+| `Shade` | Soft shading that adds depth (Roblox has no ambient occlusion): `Shade.strip`, `Shade.house` (foundation, ground and eaves) and `Shade.porch`. |
+| `Scene` | Places store assets. `Scene.place(parent, name, cframe, scale?)` sizes a model by height, sets it on the ground, sinks it (to hide roots) and adds collision. Each asset's settings are in its `ASSETS` table. |
+| `Trees` | Older part-built round trees. These are not used any more; keep them for low-graphics fallbacks. |
+
+## Asset store (`ServerStorage.GrindLineAssets`)
+
+| Group | Assets | Notes |
+|---|---|---|
+| Trees | `StoreBirch`, `StoreMaple`, `StoreOak` (a spreading tree), `StorePine`, `StorePine2`, `StoreDogwood`, `StoreBlossom` | Creator Store leaf trees, normalized: pivot at the base center, no scripts. Dogwood and Blossom are the maple and spreading tree with generated flowers added. `MapMaple` and `MapBirch` are the older code-grown trees. |
+| Flowers | `Foxglove`, `Cosmos`, `Daisies`, `Geraniums`, `Asters`, `Petunias`, `Alyssum`; `BlossomWhite`, `BlossomPink`, `BlossomCluster` | AI-generated clumps for beds; the blossoms are for trees. `Salvia` is in `TreeCandidates` because it renders badly. |
+| Shrubs | `Boxwood`, `Hydrangea` | |
+| Yard | `Mailbox`, `Lantern` | |
+| Furniture | `Sofa`, `Armchair`, `DiningSet`, `HousePlant` | |
+| Not used | `TreeRound`, `TreeOval`, `RefMaple`, `RefBirch`, `RefOak`, `RefPine`, the `TreeCandidates` folder | Kept for reference. Ask before deleting. |
+
+## Game props (`src/shared/Config/Props.luau`)
+
+Job and street props loaded by asset ID when the game starts (`PropService`): mowers, garden tools, car-wash gear, parked cars (the store sedan in six colors), lanterns and more. Map parts with a `Prop` attribute are placeholders that become these props.
+
+## Screenshots
+
+`docs/visual-benchmark/` holds the benchmark house from each angle. They are the reference for what "current quality" means when we upgrade older areas.
