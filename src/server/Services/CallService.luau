@@ -13,6 +13,9 @@
 --     less often), then a customer who wants it: their level and star requirements met and their
 --     property free (JobService reserves it while ringing). See Calls.pickOffer.
 --   * Quitting a job: the normal wait, longer when the player keeps quitting (Calls.gapAfterQuit).
+--   * Off duty (the switch in the Grind Line app): no calls ring. Going off duty while a call rings
+--     declines it (no penalty); a job already taken carries on. Back on duty, a call comes a few
+--     seconds later. Off duty lasts for the session.
 --
 -- Recent calls last for the session only. Timings and caller choice live in Config/Calls.
 
@@ -45,6 +48,7 @@ type State = {
 	recentJobs: { string }, -- job types offered, newest first (the last two)
 	quitTimes: { number }, -- os.clock() of recent quits, newest first
 	firstCall: boolean,
+	offDuty: boolean,
 }
 
 local CallService = {}
@@ -55,7 +59,7 @@ local nextId = 0
 local rng = Random.new()
 
 local function stateOf(s: State): Calls.CallState
-	return { ringing = s.ringing, active = s.active, recent = s.recent }
+	return { ringing = s.ringing, active = s.active, recent = s.recent, offDuty = s.offDuty }
 end
 
 local function send(player: Player)
@@ -296,6 +300,7 @@ function CallService.Start()
 			-- Waits for the first spawn if it hasn't happened yet (see below).
 			nextAt = if firstSpawn[player] then firstSpawn[player] + Calls.FIRST_CALL_SECONDS else math.huge,
 			firstCall = true,
+			offDuty = false,
 		}
 		send(player)
 	end)
@@ -356,6 +361,23 @@ function CallService.Start()
 			end
 		elseif action == "CallBack" then
 			callBack(player, s, callId)
+		elseif action == "Duty" then
+			local off = callId == "Off"
+			if off == s.offDuty then
+				return
+			end
+			s.offDuty = off
+			if off then
+				if s.ringing then
+					answer(player, s, "Declined", 0)
+				end
+			else
+				s.nextAt = math.max(
+					s.nextAt,
+					os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+				)
+			end
+			send(player)
 		end
 	end)
 
@@ -369,7 +391,7 @@ function CallService.Start()
 					if clock >= s.ringEnds then
 						answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
 					end
-				elseif not s.active and clock >= s.nextAt then
+				elseif not s.active and not s.offDuty and clock >= s.nextAt then
 					offerNext(player, s)
 				end
 			end

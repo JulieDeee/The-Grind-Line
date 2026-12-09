@@ -65,7 +65,7 @@ local function step(dt: number)
 				state.restC0 = state.weld and state.weld.C0
 			end
 			-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
-			local want = 0
+			local pullTo = 0
 			if motion.wall then
 				local params = RaycastParams.new()
 				params.FilterType = Enum.RaycastFilterType.Exclude
@@ -82,12 +82,12 @@ local function step(dt: number)
 					local from = root.Position + Vector3.new(0, point[1], 0)
 					local hit = Workspace:Raycast(from, ahead * (point[2] + WALL_GAP + 0.5), params)
 					if hit then
-						want = math.max(want, point[2] + WALL_GAP - (hit.Position - from).Magnitude)
+						pullTo = math.max(pullTo, point[2] + WALL_GAP - (hit.Position - from).Magnitude)
 					end
 				end
-				want = math.clamp(want, 0, MAX_PULL)
+				pullTo = math.clamp(pullTo, 0, MAX_PULL)
 			end
-			state.pull += (want - state.pull) * math.min(1, dt * 12)
+			state.pull += (pullTo - state.pull) * math.min(1, dt * 12)
 			if state.weld and state.restC0 then
 				state.weld.C0 = state.restC0 * CFrame.new(offset + Vector3.new(0, 0, state.pull))
 			end

@@ -598,6 +598,66 @@ local function callRow(parent: Instance, order: number, call: CallInfo, now: num
 	end
 end
 
+-- Defined further down (the duty switch uses them).
+local showToast: (message: string) -> ()
+local renderApp: () -> ()
+
+-- On duty / off duty: a card with a switch at the top of the Grind Line app. Off duty, no calls
+-- ring (CallService); a job already taken carries on.
+local function dutyCard(parent: Instance, order: number)
+	local off = calls.offDuty == true
+	local c = card(
+		parent,
+		order,
+		if off then "Off duty" else "On duty",
+		if off
+			then "No new calls until you switch back on. A job you have taken carries on."
+			else "Customers can call you with jobs. Switch off to take a break."
+	)
+	for _, child in c:GetChildren() do
+		if child:IsA("TextLabel") then
+			child.Size = UDim2.new(1, -58, child.Size.Y.Scale, child.Size.Y.Offset)
+		end
+		if child:IsA("TextLabel") and child.LayoutOrder == 1 then
+			child.TextColor3 = if off then INK_MUTED else C.EmeraldDark
+		end
+	end
+	-- The card stacks its text in a list; the switch rides on a zero-height row at the top, so it
+	-- sits on the right beside the text.
+	local row = make("Frame", {
+		Name = "SwitchRow",
+		LayoutOrder = 0,
+		Size = UDim2.fromScale(1, 0),
+		BackgroundTransparency = 1,
+		Parent = c,
+	})
+	local switch = make("TextButton", {
+		Name = "DutySwitch",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 0, 0, 8),
+		Size = UDim2.fromOffset(48, 28),
+		BackgroundColor3 = if off then Color3.fromRGB(196, 204, 216) else C.Emerald,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = row,
+	}, { corner(14) })
+	make("Frame", {
+		Name = "Knob",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(if off then 0 else 1, if off then 14 else -14, 0.5, 0),
+		Size = UDim2.fromOffset(22, 22),
+		BackgroundColor3 = C.White,
+		Parent = switch,
+	}, { corner(11) })
+	switch.Activated:Connect(function()
+		local goingOff = not (calls.offDuty == true)
+		calls.offDuty = goingOff
+		Net.event("CallAction"):FireServer("Duty", if goingOff then "Off" else "On")
+		showToast(if goingOff then "Off duty: no new calls" else "On duty: customers can call you")
+		renderApp()
+	end)
+end
+
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	GrindLine = function(body)
 		local order = 0
@@ -605,6 +665,7 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 			order += 1
 			return order
 		end
+		dutyCard(body, nextOrder())
 		local active = calls.active
 		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
 		if activeNpc and activeJob then
@@ -730,7 +791,7 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
-local function showToast(message: string)
+function showToast(message: string)
 	ui.toastText.Text = message
 	ui.toast.Visible = true
 	local token = {}
@@ -809,7 +870,7 @@ local function goHome()
 end
 
 -- (Re)draw the open app's content, e.g. after cash or stars change while it's on screen.
-local function renderApp()
+function renderApp()
 	for _, child in ui.appBody:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -1076,6 +1137,7 @@ local function setCalls(newState: unknown)
 		ringing = st.ringing,
 		active = st.active,
 		recent = if type(st.recent) == "table" then st.recent else {},
+		offDuty = st.offDuty == true,
 	}
 	local ringing = calls.ringing
 	if ringing and ring.id ~= ringing.id then
