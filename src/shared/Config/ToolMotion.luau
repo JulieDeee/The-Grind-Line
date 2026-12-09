@@ -21,7 +21,13 @@ export type Motion = {
 	rate: number,
 	turn: number?,
 	grip: number?,
+	-- A long tool that must not poke into a wall: points on it at rest, { height above the root,
+	-- how far in front }. Each screen slides the tool back until those points stay clear of a wall.
+	wall: { { number } }?,
 }
+
+-- The window pole (EquipmentService.windowPole): its foot, its middle and the front of its head.
+local POLE = { { -1.0, 0.85 }, { 1.5, 1.21 }, { 4.5, 1.85 } }
 
 local TOOLS: { [string]: Motion } = {
 	-- Digging: down into the bed and back up.
@@ -59,8 +65,9 @@ local TOOLS: { [string]: Motion } = {
 	Leash = { hand = { 0.75, -0.95, -0.9 }, wave = "Bob", size = 0.06, rate = 0.9, turn = 20 },
 	-- Window tools on a pole, moved whole like the rake (EquipmentService): the strip washer wiped
 	-- side to side, the squeegee pulled down the glass in strokes.
-	Washer = { wave = "Wipe", size = 0.45, rate = 0.9 },
-	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75 },
+	-- Standing close to the house, the pole slides back so its head rests on the glass.
+	Washer = { wave = "Wipe", size = 0.45, rate = 0.9, wall = POLE },
+	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75, wall = POLE },
 	-- A grocery bag hugged in front, bobbing a little with each step.
 	Bags = { wave = "Bob", size = 0.05, rate = 1.8 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the

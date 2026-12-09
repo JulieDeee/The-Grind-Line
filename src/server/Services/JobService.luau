@@ -98,6 +98,7 @@ type Job = {
 	startedAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
+	guiding: boolean?, -- the guide is leading to dirty glass left (window cleaning)
 	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
 	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
 	counts: { number }, -- spots cleared in each step (with leftovers tidied away when moving on)
@@ -840,6 +841,41 @@ local function nextStop(job: Job): number?
 	return nil
 end
 
+-- Window cleaning: once the minimum is washed (and some glass is still dirty), the guide leads to
+-- the nearest dirty patch left, so the last few are easy to find. nil otherwise.
+local function missedGlass(player: Player, job: Job): number?
+	local stepDef = Jobs[job.jobId].steps[job.step]
+	local range = job.steps[job.step]
+	if job.phase ~= "Working" or not stepDef or stepDef.surface ~= "Window" or not range then
+		return nil
+	end
+	local _, cleared, total, minimum = progress(job)
+	if cleared < minimum or cleared >= total then
+		return nil
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local best, bestDistance = nil, math.huge
+	for i = range.first, range.last do
+		if not job.cleared[i] then
+			local distance = if root then (job.spots[i] - root.Position).Magnitude else 0
+			if distance < bestDistance then
+				best, bestDistance = i, distance
+			end
+		end
+	end
+	return best
+end
+
+-- Where to stand to clean the glass patch `index`: out from the glass, on the ground.
+local function standingPlace(job: Job, index: number): Vector3
+	local spot = job.spots[index]
+	local normal = job.normals and job.normals[index] or Vector3.zero
+	local out = Vector3.new(normal.X, 0, normal.Z)
+	local at = if out.Magnitude > 0.01 then spot + out.Unit * 2.5 else spot
+	return Vector3.new(at.X, groundAt(at.X, at.Z), at.Z)
+end
+
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
@@ -847,6 +883,7 @@ local function send(player: Player, message: string?)
 		-- On a walk the guide leads to the next stop, named on its pin. On the way to a grocery
 		-- order the pin names the counter.
 		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
+		local missed = if stop then nil else missedGlass(player, job)
 		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
 		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
@@ -854,9 +891,15 @@ local function send(player: Player, message: string?)
 			npcId = job.npcId,
 			jobId = job.jobId,
 			address = site.address,
-			target = if stop then job.spots[stop] else site.target,
-			leading = stop ~= nil,
-			stopName = if stop and job.stopNames then job.stopNames[stop] else pickupName,
+			target = if stop
+				then job.spots[stop]
+				elseif missed then standingPlace(job, missed)
+				else site.target,
+			leading = stop ~= nil or missed ~= nil,
+			stopName = if stop and job.stopNames
+				then job.stopNames[stop]
+				elseif missed then "Dirty glass"
+				else pickupName,
 			-- A grocery order: where it goes, and the seconds left for the full tip (the job card
 			-- counts down).
 			place = if job.phase == "Working" then job.dropOff else nil,
@@ -1220,9 +1263,12 @@ local function clearSpots(player: Player, indices: unknown)
 	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum)
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
-		if isWalk(job) then
-			send(player) -- on to the next stop
+		-- On to the next stop, or the next dirty glass left (and the guide off once there's none).
+		local guiding = missedGlass(player, job) ~= nil
+		if isWalk(job) or guiding or job.guiding then
+			send(player)
 		end
+		job.guiding = guiding
 	end
 	finishIfDone(player, job)
 end

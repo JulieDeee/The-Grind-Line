@@ -40,8 +40,9 @@ local ASSETS: { [string]: AssetInfo } = {
 	StoreBirch = { height = 24, collide = "trunk", sink = 0.15 },
 	StoreMaple = { height = 21, collide = "trunk", sink = 0.065 },
 	StoreOak = { height = 25, collide = "trunk", sink = 0.03 },
-	StorePine = { height = 28, collide = "trunk" },
-	StorePine2 = { height = 26, collide = "trunk" },
+	-- The pines are set 30% into the ground: their lowest branches are bare brown twigs.
+	StorePine = { height = 28, collide = "trunk", sink = 0.3 },
+	StorePine2 = { height = 26, collide = "trunk", sink = 0.3 },
 	StoreDogwood = { height = 21, collide = "trunk", sink = 0.065, maxHeight = 12 }, -- the store maple with generated white and pink dogwood flowers
 	StoreBlossom = { height = 22, collide = "trunk", sink = 0.03 }, -- the spreading tree with pale pink blossom clusters
 	MapMaple = { height = 0, collide = "own" },

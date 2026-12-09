@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 
@@ -15,9 +16,12 @@ local ToolMotionController = {}
 local HAND_TARGET = "JobHandTarget"
 -- How fast a player must move for the work motion to ease off (they're walking, not working).
 local WALKING = 6
+-- A long tool stays this far off a wall (studs), and slides back at most this far.
+local WALL_GAP = 0.15
+local MAX_PULL = 1.7
 
 -- Per character: the rake's resting joint, and how strongly the motion plays (eases in and out).
-type State = { restC0: CFrame?, weld: Weld?, strength: number }
+type State = { restC0: CFrame?, weld: Weld?, strength: number, pull: number }
 local states: { [Model]: State } = {}
 
 local function step(dt: number)
@@ -37,7 +41,7 @@ local function step(dt: number)
 		seen[character] = true
 		local state = states[character]
 		if not state then
-			state = { strength = 0 }
+			state = { strength = 0, pull = 0 }
 			states[character] = state
 		end
 		-- Work while standing or shuffling; while walking the tool is just carried (the mower
@@ -60,8 +64,32 @@ local function step(dt: number)
 				state.weld = if weld and weld:IsA("Weld") then weld else nil
 				state.restC0 = state.weld and state.weld.C0
 			end
+			-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
+			local want = 0
+			if motion.wall then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.RespectCanCollide = true
+				local ignore = {}
+				for _, other in Players:GetPlayers() do
+					if other.Character then
+						table.insert(ignore, other.Character)
+					end
+				end
+				params.FilterDescendantsInstances = ignore
+				local ahead = root.CFrame.LookVector
+				for _, point in motion.wall do
+					local from = root.Position + Vector3.new(0, point[1], 0)
+					local hit = Workspace:Raycast(from, ahead * (point[2] + WALL_GAP + 0.5), params)
+					if hit then
+						want = math.max(want, point[2] + WALL_GAP - (hit.Position - from).Magnitude)
+					end
+				end
+				want = math.clamp(want, 0, MAX_PULL)
+			end
+			state.pull += (want - state.pull) * math.min(1, dt * 12)
 			if state.weld and state.restC0 then
-				state.weld.C0 = state.restC0 * CFrame.new(offset)
+				state.weld.C0 = state.restC0 * CFrame.new(offset + Vector3.new(0, 0, state.pull))
 			end
 		end
 	end

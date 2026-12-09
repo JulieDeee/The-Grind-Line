@@ -72,12 +72,16 @@ end
 
 -- Welds every part of the model to `base`, and `base` to the character part `to`. A `movable`
 -- tool is joined by a Weld named "Attach" whose C0 each screen moves (the rake's strokes).
+-- The tool's own pieces use Welds with their offsets written in, not WeldConstraints: a
+-- WeldConstraint works its offset out on each screen from where the pieces are when it arrives,
+-- and a player who is still walking when the tool is handed over could get it out of place.
 local function weldAll(model: Model, base: BasePart, to: BasePart, movable: boolean?)
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") and p ~= base then
-			local weld = Instance.new("WeldConstraint")
+			local weld = Instance.new("Weld")
 			weld.Part0 = base
 			weld.Part1 = p
+			weld.C0 = base.CFrame:ToObjectSpace(p.CFrame)
 			weld.Parent = p
 		end
 	end
@@ -90,9 +94,10 @@ local function weldAll(model: Model, base: BasePart, to: BasePart, movable: bool
 		weld.Parent = base
 		return
 	end
-	local weld = Instance.new("WeldConstraint")
+	local weld = Instance.new("Weld")
 	weld.Part0 = to
 	weld.Part1 = base
+	weld.C0 = to.CFrame:ToObjectSpace(base.CFrame)
 	weld.Parent = base
 end
 
