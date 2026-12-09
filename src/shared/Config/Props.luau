@@ -59,14 +59,6 @@ end
 
 local FLAT = CFrame.Angles(-math.pi / 2, 0, 0) -- generated standing up (in X and Y): lay it down
 
--- A parked car: one mesh, nose to -Z, solid to its real shape (the car-wash spots are found on it).
-local function car(mesh: number, texture: number, size: Vector3): Prop
-	local prop = single("Body", mesh, texture, size)
-	prop.forClients = nil
-	prop.solid = "Precise"
-	return prop
-end
-
 local Props: { [string]: Prop } = {
 	-- Garden job (WorkController clones these): a dandelion weed, flowers to plant (one of each kind
 	-- per spot), a potted seedling waiting by each hole, and fallen leaves (generated standing up).
@@ -97,10 +89,6 @@ local Props: { [string]: Prop } = {
 	Rake = single("Rake", 131307081452462, 73619639211034, Vector3.new(0.1663, 0.3, 0.5216)),
 	-- A red push mower: engine and deck forward (-Z), grass bag and handle at the back (+Z).
 	Mower = single("Mower", 84357864586700, 125853617160084, Vector3.new(2.067, 3, 3.569)),
-	-- More cars, so the driveways don't all have the same one (see Choices).
-	SUV = car(133270164596095, 107074008083989, Vector3.new(6.8, 5.4, 11.445)),
-	RedSedan = car(125427370173919, 94725596289313, Vector3.new(7, 4.148, 11.921)),
-	Pickup = car(90295795309264, 81884869645969, Vector3.new(6.821, 5.6, 12.183)),
 	-- A black metal wall lantern with glass panes and a bulb. Its wall plate is on its back (-Z).
 	PorchLantern = {
 		size = Vector3.new(1, 1.377, 0.995),
@@ -130,7 +118,7 @@ local Props: { [string]: Prop } = {
 		},
 		light = { piece = "Bulb", color = Color3.fromRGB(255, 204, 140), brightness = 2.2, range = 12 },
 	},
-	-- A dark blue family sedan. Its nose points -Z.
+	-- A dark blue family sedan, nose to -Z. Parked only if none of the StoreCars below will load.
 	Car = {
 		size = Vector3.new(7, 4.848, 12.88),
 		solid = "Precise",
@@ -233,14 +221,31 @@ local Props: { [string]: Prop } = {
 	},
 }
 
--- A placeholder whose "Prop" is one of these gets one of the listed props instead, taking turns
--- around the map (PropService), so neighbors' driveways have different cars.
-local Choices: { [string]: { string } } = {
-	Car = { "Car", "SUV", "RedSedan", "Pickup" },
+-- Parked cars: real-looking free cars from the Roblox Creator Store, loaded when the server starts
+-- (PropService). Their scripts, lights, seats and effects are taken out, and the driveways take
+-- turns between the paint colors (and the cars, if there are more), so neighbors' cars differ. Only
+-- some store cars can be loaded by a running game; these can.
+export type StoreCar = {
+	asset: number,
+	rear: string, -- a part at the back of the car (its tail lights), to tell which way it faces
+	paint: string, -- the parts painted the car's color
+}
+local StoreCars: { StoreCar } = {
+	{ asset = 77713543355518, rear = "Tail", paint = "Color" }, -- a four-door family sedan
+}
+
+local CarColors: { Color3 } = {
+	Color3.fromRGB(236, 236, 232), -- white
+	Color3.fromRGB(28, 44, 82), -- dark blue
+	Color3.fromRGB(160, 163, 168), -- silver
+	Color3.fromRGB(80, 10, 16), -- dark red
+	Color3.fromRGB(24, 24, 27), -- black
+	Color3.fromRGB(86, 90, 92), -- gray
 }
 
 return {
 	Props = Props,
 	Images = Images,
-	Choices = Choices,
+	StoreCars = StoreCars,
+	CarColors = CarColors,
 }

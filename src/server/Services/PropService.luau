@@ -5,14 +5,18 @@
 --   * Other scripts build props with PropService.build (the soap bucket at a car wash, the tools).
 --   * Props clients need (the mud and foam on a car) are copied into ReplicatedStorage.PropMeshes,
 --     one Model per prop, for the clients to clone.
+--   * Parked cars ("Car" placeholders) are real-looking store cars instead (Config/Props StoreCars).
 
 local AssetService = game:GetService("AssetService")
+local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
 local Props = PropConfig.Props
-local Choices = PropConfig.Choices
+
+-- A parked car may be this much longer than its placeholder (the driveways have room for it).
+local CAR_LONGER = 1.15
 
 local PropService = {}
 
@@ -104,6 +108,19 @@ function PropService.build(name: string, cframe: CFrame, scale: number, parent: 
 	return model
 end
 
+-- A placeholder whose prop is in: hidden, and out of the way.
+local function hide(placeholder: BasePart)
+	placeholder.Transparency = 1
+	placeholder.CanCollide = false
+	placeholder.CanQuery = false
+	placeholder.CastShadow = false
+	for _, child in placeholder:GetChildren() do
+		if child:IsA("Light") then
+			child.Enabled = false
+		end
+	end
+end
+
 -- A prop fitted into a placeholder part's box, facing the way the placeholder faces.
 function PropService.fit(name: string, placeholder: BasePart, parent: Instance?): Model?
 	local prop = Props[name]
@@ -114,17 +131,98 @@ function PropService.fit(name: string, placeholder: BasePart, parent: Instance?)
 	local scale = math.min(ratio.X, ratio.Y, ratio.Z)
 	local model = PropService.build(name, placeholder.CFrame, scale, parent)
 	if model then
-		placeholder.Transparency = 1
-		placeholder.CanCollide = false
-		placeholder.CanQuery = false
-		placeholder.CastShadow = false
-		for _, child in placeholder:GetChildren() do
-			if child:IsA("Light") then
-				child.Enabled = false
-			end
-		end
+		hide(placeholder)
 	end
 	return model
+end
+
+-- A store car, cleaned up into a plain parked car: just its visible parts, anchored, in one Model
+-- whose pivot is the middle of the car with the nose to -Z. Nil if it won't load.
+local function loadStoreCar(info: PropConfig.StoreCar): Model?
+	local ok, container = pcall(InsertService.LoadAsset, InsertService, info.asset)
+	if not ok then
+		warn(`[PropService] car {info.asset} won't load: {container}`)
+		return nil
+	end
+	local car = Instance.new("Model")
+	local parts: { BasePart } = {}
+	for _, d in container:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	local rear, rears = Vector3.zero, 0
+	for _, part in parts do
+		-- Seats and invisible parts (wheel holders, hit boxes) stay behind and are thrown away.
+		if part:IsA("Seat") or part:IsA("VehicleSeat") or part.Transparency >= 0.99 then
+			continue
+		end
+		-- Keep only how it looks: no scripts, lights, sounds, effects, welds or signs. The number
+		-- plate keeps its picture; other pictures (badges) go.
+		for _, child in part:GetChildren() do
+			local keep = child:IsA("DataModelMesh")
+				or child:IsA("SurfaceAppearance")
+				or child:IsA("BasePart")
+				or (child:IsA("Decal") and string.find(part.Name, "Plate") ~= nil)
+			if not keep then
+				child:Destroy()
+			end
+		end
+		part.Anchored = true
+		part.CanCollide = true
+		part.CanTouch = false
+		part.Parent = car
+		if part.Name == info.rear then
+			rear += part.Position
+			rears += 1
+		end
+	end
+	container:Destroy()
+	if rears == 0 then
+		warn(`[PropService] car {info.asset} has no "{info.rear}" part`)
+		car:Destroy()
+		return nil
+	end
+	-- Point the pivot's -Z at the nose: away from the tail lights, along the car's long side.
+	car.WorldPivot = CFrame.new()
+	local box = car:GetBoundingBox()
+	local back = rear / rears - box.Position
+	local nose = if math.abs(back.X) > math.abs(back.Z)
+		then Vector3.new(-math.sign(back.X), 0, 0)
+		else Vector3.new(0, 0, -math.sign(back.Z))
+	car.WorldPivot = CFrame.lookAt(box.Position, box.Position + nose)
+	car.WorldPivot = car:GetBoundingBox()
+	return car
+end
+
+local storeCars: { { car: Model, info: PropConfig.StoreCar } } = {}
+
+-- The next parked car: the driveways take turns between the cars and between the paint colors.
+-- Nil if no store car loaded.
+local carsParked = 0
+local function parkStoreCar(placeholder: BasePart): Model?
+	if #storeCars == 0 then
+		return nil
+	end
+	carsParked += 1
+	local pick = storeCars[(carsParked - 1) % #storeCars + 1]
+	local color = PropConfig.CarColors[(carsParked - 1) % #PropConfig.CarColors + 1]
+	local car = pick.car:Clone()
+	local _, size = car:GetBoundingBox()
+	local scale = math.min(placeholder.Size.X * 1.05 / size.X, placeholder.Size.Z * CAR_LONGER / size.Z)
+	car:ScaleTo(scale)
+	-- Wheels on the ground where the placeholder's bottom is.
+	car:PivotTo(placeholder.CFrame * CFrame.new(0, (size.Y * scale - placeholder.Size.Y) / 2, 0))
+	for _, part in car:GetChildren() do
+		if part:IsA("BasePart") and part.Name == pick.info.paint then
+			part.Color = color
+		end
+	end
+	car.Name = "Car"
+	car:SetAttribute("Prop", "Car")
+	car.Parent = placeholder.Parent
+	hide(placeholder)
+	return car
 end
 
 -- Waits until the map props are in and the client props are published.
@@ -146,22 +244,20 @@ function PropService.Start()
 		end
 		shared.Parent = ReplicatedStorage
 
+		for _, info in PropConfig.StoreCars do
+			local car = loadStoreCar(info)
+			if car then
+				table.insert(storeCars, { car = car, info = info })
+			end
+		end
+
 		local map = Workspace:WaitForChild("Map", 30)
 		if map then
-			local turns: { [string]: number } = {} -- how many of each choice have been placed
 			for _, placeholder in map:GetDescendants() do
 				local name = placeholder:GetAttribute("Prop")
 				if placeholder:IsA("BasePart") and type(name) == "string" then
-					-- "Car" takes turns between the cars, so the driveways have different ones.
-					local list = Choices[name]
-					local pick = name
-					if list then
-						turns[name] = (turns[name] or 0) + 1
-						pick = list[(turns[name] - 1) % #list + 1]
-					end
-					local model = PropService.fit(pick, placeholder, placeholder.Parent)
-					if model then
-						model.Name = name -- scripts find the car as "Car", whichever one it is
+					if not (name == "Car" and parkStoreCar(placeholder)) then
+						PropService.fit(name, placeholder, placeholder.Parent)
 					end
 				end
 			end
