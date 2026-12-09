@@ -34,6 +34,8 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Shelf goods** in Maple Market are one generated shelf model repeated. Add varied products (bread, dairy case, bins).
 - **Side and back walls** are plain siding. Add a back door, side windows and a dumpster or crates behind.
 - **The Community Center** next door is still greybox.
+- **Road (asked for, later):** subtle asphalt texture, crosswalks at the Main Street and Maple Ave corner and in front of the shops, and street markings (stop lines, edge lines, parking bays). Part of Milestone 2.
+- **Streetlights** only run along the shop block. Extend them along the rest of Main Street and Maple Ave, and add a night look (the lamps have warm lights that only show in the dark).
 
 ## Maplewood greybox (until it is rebuilt)
 

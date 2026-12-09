@@ -16,10 +16,12 @@ local Workspace = game:GetService("Workspace")
 local Build = require(script.Parent.Build)
 local Home = require(script.Parent.Home)
 local Scene = require(script.Parent.Scene)
+local Lot = require(script.Parent.Lot)
 local Storefront = require(script.Parent.Storefront)
 
 local MainStreet = {}
 
+local P = Build.Palette
 local F = Build.Finish
 local box = Build.box
 local V = Vector3.new
@@ -50,6 +52,7 @@ export type Shop = {
 	floor: Color3,
 	floorFinish: Build.Finish,
 	ceiling: number,
+	glow: boolean?, -- extra warm glow behind the display windows
 	dress: (m: Model, f: CFrame, origin: CFrame, shop: Shop, house: Model) -> (),
 }
 
@@ -179,7 +182,8 @@ MainStreet.Shops = {
 			ink = rgb(40, 74, 48),
 			font = font("Merriweather", Enum.FontWeight.Bold),
 		},
-		signAt = { x = 0, y = 12.85, w = 26, h = 2.65 },
+		signAt = { x = 0, y = 12.75, w = 27, h = 3.1 },
+		glow = true,
 		floor = rgb(232, 226, 212),
 		floorFinish = { material = Enum.Material.Marble },
 		ceiling = 12.4,
@@ -247,7 +251,7 @@ MainStreet.Shops = {
 			ink = rgb(246, 240, 226),
 			font = font("Montserrat", Enum.FontWeight.ExtraBold),
 		},
-		signAt = { x = -3, y = 13.2, w = 17, h = 2.3 },
+		signAt = { x = -3, y = 12.95, w = 18, h = 2.7 },
 		floor = rgb(168, 128, 92),
 		floorFinish = F.Hardwood,
 		ceiling = 12.4,
@@ -318,7 +322,8 @@ MainStreet.Shops = {
 			ink = rgb(255, 255, 255),
 			font = font("Montserrat", Enum.FontWeight.Bold),
 		},
-		signAt = { x = 0, y = 12.35, w = 16, h = 2.1 },
+		signAt = { x = 0, y = 12.2, w = 18, h = 2.7 },
+		glow = true,
 		floor = rgb(196, 160, 124),
 		floorFinish = F.Hardwood,
 		ceiling = 12.4,
@@ -391,10 +396,148 @@ function MainStreet.buildShop(parent: Instance, shop: Shop): Model
 	local s = shop.signAt
 	Storefront.sign(m, f, s.x, s.y, s.w, s.h, shop.sign)
 	shop.dress(m, f, origin, shop, house)
+	if shop.glow then
+		Storefront.warmWindows(m)
+	end
 	m:SetAttribute("NoGrass", true)
 	return m
 end
 
+-- The street in front of the shops (world frame): the plaza runs from the shop fronts (z -34) to
+-- the sidewalk (z -22), and the sidewalk to the curb (z -14), from x 22 to 176.
+local STREET = { x0 = 22, x1 = 176, back = -34, walk = -22, curb = -14 }
+
+-- Planted strips in the gaps between shops (x from, x to). The gap between Maple Market and
+-- Spoke & Pedal carries the path to the Community Center (x 73 to 79), so it is planted along the
+-- path's east side only.
+local GAP_BEDS = {
+	{ x0 = 79.4, x1 = 81.6, tree = false },
+	{ x0 = 118.6, x1 = 127.4, tree = true },
+}
+local BED_BACK = -56
+
+local function joints(m: Instance)
+	local s = STREET
+	local line = {
+		color = rgb(128, 130, 134),
+		finish = F.Concrete,
+		collide = false,
+		shadow = false,
+	}
+	local parts = {}
+	local n = math.floor((s.x1 - s.x0) / 6 + 0.5)
+	for i = 1, n - 1 do
+		local x = s.x0 + (s.x1 - s.x0) * i / n
+		table.insert(
+			parts,
+			box(
+				nil,
+				"Joint",
+				CFrame.new(),
+				V(x - 0.06, FLOOR, s.back + 0.05),
+				V(x + 0.06, FLOOR + 0.015, s.curb - 0.3),
+				line
+			)
+		)
+	end
+	for _, z in { (s.back + s.walk) / 2, s.walk, (s.walk + s.curb) / 2 } do
+		table.insert(
+			parts,
+			box(
+				nil,
+				"Joint",
+				CFrame.new(),
+				V(s.x0 + 0.3, FLOOR, z - 0.06),
+				V(s.x1, FLOOR + 0.015, z + 0.06),
+				line
+			)
+		)
+	end
+	Build.merge(m, "Joints", parts)
+end
+
+local function lamp(m: Instance, x: number, z: number)
+	local post = Scene.place(m, "StreetLamp", CFrame.new(x, FLOOR, z) * CFrame.Angles(0, math.pi / 2, 0))
+	if not post then
+		return
+	end
+	local bulb = Build.part(post, "Bulb", V(0.5, 0.5, 0.5), CFrame.new(x, FLOOR + 11.6, z), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	local light = Instance.new("PointLight")
+	light.Color = rgb(255, 206, 150)
+	light.Brightness = 1.2
+	light.Range = 22
+	light.Shadows = false
+	light.Parent = bulb
+end
+
+-- A mulch bed between two shops with a stone border, shrubs, flowers along the front and,
+-- where there is room, a small flowering tree and a fence across the back.
+local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean })
+	local bed = Build.model(m, "GapBed")
+	local z0, z1 = BED_BACK, STREET.back - 0.4
+	local e = 0.45
+	box(bed, "Mulch", CFrame.new(), V(g.x0, 0, z0), V(g.x1, 0.85, z1), { color = P.Mulch, finish = F.Mulch })
+	local stone = { color = rgb(198, 164, 124), finish = { material = Enum.Material.Cobblestone } }
+	local edge = {
+		box(nil, "Edging", CFrame.new(), V(g.x0 - e, 0, z1), V(g.x1 + e, 1.1, z1 + e), stone),
+		box(nil, "Edging", CFrame.new(), V(g.x0 - e, 0, z0), V(g.x0, 1.1, z1), stone),
+		box(nil, "Edging", CFrame.new(), V(g.x1, 0, z0), V(g.x1 + e, 1.1, z1), stone),
+	}
+	Build.merge(bed, "Border", edge, true)
+	local cx = (g.x0 + g.x1) / 2
+	local w = g.x1 - g.x0
+	-- flowers along the front
+	local kinds = { "Petunias", "Alyssum", "Geraniums", "Alyssum" }
+	local count = math.max(2, math.floor(w / 1.3))
+	for i = 0, count - 1 do
+		local x = g.x0 + 0.6 + (w - 1.2) * i / math.max(1, count - 1)
+		Scene.place(
+			bed,
+			kinds[i % #kinds + 1],
+			CFrame.new(x, 0.8, z1 - 0.8) * CFrame.Angles(0, i * 1.3, 0),
+			0.8
+		)
+	end
+	if g.tree then
+		Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z1 - 2.6), 0.9)
+		Scene.place(bed, "Hydrangea", CFrame.new(cx, 0.8, z1 - 3.0))
+		Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z1 - 2.6), 0.9)
+		Scene.place(bed, "StoreDogwood", CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0), 0.42)
+		for _, z in { -50.5, -53.5 } do
+			Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z), 0.9)
+			Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z), 0.9)
+		end
+		Lot.fence(bed, CFrame.new(g.x0 - e, 0, z0 - 0.4), w + 2 * e, 5)
+	else
+		for z = z1 - 2.4, z0 + 1.5, -3.2 do
+			Scene.place(bed, "Boxwood", CFrame.new(cx, 0.8, z) * CFrame.Angles(0, z, 0), 0.85)
+		end
+	end
+	bed:SetAttribute("NoGrass", true)
+end
+
+-- Sidewalk dressing: expansion joints in the concrete, streetlights along the curb, a few planters
+-- and the planted strips between the shops.
+function MainStreet.street(root: Instance): Model
+	local m = Build.model(root, "Street", { NoGrass = true })
+	joints(m)
+	-- lamps line up with the gaps between shops and the ends of the block, so none stands in front
+	-- of a sign; the low planters go in front of each shop
+	for _, x in { 24, 77, 123, 172 } do
+		lamp(m, x, STREET.curb - 1.6)
+	end
+	for _, x in { 49, 100, 148 } do
+		Storefront.planter(m, CFrame.new(x, FLOOR, STREET.curb - 1.8), 2.0, rgb(84, 88, 90), "Hydrangea")
+	end
+	for _, g in GAP_BEDS do
+		gapBed(m, g)
+	end
+	return m
+end
 function MainStreet.build(): Model
 	local old = Workspace:FindFirstChild("MainStreet")
 	if old then
@@ -405,6 +548,7 @@ function MainStreet.build(): Model
 		MainStreet.buildShop(root, shop)
 		task.wait()
 	end
+	MainStreet.street(root)
 	return root
 end
 

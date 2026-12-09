@@ -41,6 +41,14 @@ local glassProps: Build.Props = {
 	reflectance = 0.1,
 	shadow = false,
 }
+-- Shop window glass: clearer and a touch warm, so the lit display shows from across the street.
+local displayGlass: Build.Props = {
+	color = Color3.fromRGB(214, 206, 188),
+	finish = F.Glass,
+	transparency = 0.7,
+	reflectance = 0.08,
+	shadow = false,
+}
 
 -- Casing around an opening on the wall face: a board up each side and a head with a cap.
 local function casing(
@@ -112,6 +120,27 @@ local function displayLight(m: Instance, f: CFrame, x0: number, x1: number, y: n
 	light.Parent = lamp
 end
 
+-- A warm glow behind a shop's display windows: brighter window lights plus a soft fill that
+-- spills onto the display, so the shop looks lit and open in daylight.
+function Storefront.warmWindows(shop: Instance)
+	for _, lamp in shop:GetDescendants() do
+		if lamp:IsA("BasePart") and lamp.Name == "DisplayLight" then
+			local strip = lamp:FindFirstChildOfClass("SurfaceLight")
+			if strip then
+				strip.Brightness = 3
+				strip.Range = 14
+			end
+			local glow = Instance.new("PointLight")
+			glow.Name = "WindowGlow"
+			glow.Color = Color3.fromRGB(255, 196, 130)
+			glow.Brightness = 1.6
+			glow.Range = 16
+			glow.Shadows = false
+			glow.Parent = lamp
+		end
+	end
+end
+
 -- "display": a shop window filling the opening.
 Home.Openings.display = function(parent: Model, f: CFrame, o: Home.Opening, c: Home.Colors, _plan: Home.Plan)
 	local m = Build.model(parent, "DisplayWindow")
@@ -143,8 +172,8 @@ Home.Openings.display = function(parent: Model, f: CFrame, o: Home.Opening, c: H
 	Build.merge(m, "Frame", parts)
 	bulkhead(m, f, x0 + 0.15, x1 - 0.15, y0, -0.4, panes, c.accent)
 	box(m, "Sill", f, V(x0 + 0.1, y0 + KICK, -0.95), V(x1 - 0.1, y0 + KICK + 0.25, 0.2), { color = c.trim })
-	box(m, "Glass", f, V(gx0, gy0, -0.58), V(gx1, tr, -0.52), glassProps)
-	box(m, "TransomGlass", f, V(gx0, tr + 0.3, -0.58), V(gx1, y1 - 0.45, -0.52), glassProps)
+	box(m, "Glass", f, V(gx0, gy0, -0.58), V(gx1, tr, -0.52), displayGlass)
+	box(m, "TransomGlass", f, V(gx0, tr + 0.3, -0.58), V(gx1, y1 - 0.45, -0.52), displayGlass)
 	displayLight(m, f, x0 + 0.6, x1 - 0.6, y1 - 0.1, -1.6)
 end
 
@@ -336,7 +365,7 @@ function Storefront.sign(
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Back -- the face frame's +Z
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 50
+	gui.PixelsPerStud = 32 -- scaled text tops out at 100 px, so fewer pixels per stud lets letters grow past 2 studs
 	gui.LightInfluence = 0.7
 	gui.Parent = board
 	local label = Instance.new("TextLabel")
@@ -348,10 +377,10 @@ function Storefront.sign(
 	label.TextColor3 = s.ink
 	label.Parent = gui
 	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0.17, 0)
-	pad.PaddingBottom = UDim.new(0.13, 0)
-	pad.PaddingLeft = UDim.new(0.05, 0)
-	pad.PaddingRight = UDim.new(0.05, 0)
+	pad.PaddingTop = UDim.new(0.1, 0)
+	pad.PaddingBottom = UDim.new(0.07, 0)
+	pad.PaddingLeft = UDim.new(0.035, 0)
+	pad.PaddingRight = UDim.new(0.035, 0)
 	pad.Parent = label
 	return m
 end

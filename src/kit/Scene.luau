@@ -72,6 +72,7 @@ local ASSETS: { [string]: AssetInfo } = {
 	Bicycle = { height = 3.4, collide = "solid" },
 	BikeSport = { height = 3.4, collide = "solid" },
 	Bench = { height = 2.6, collide = "solid" },
+	StreetLamp = { height = 13, collide = "solid" },
 	Mannequin = { height = 5.6, collide = "solid" },
 	ClothingRack = { height = 5.4, collide = "solid" },
 	GroceryShelf = { height = 6.4, collide = "solid" },
