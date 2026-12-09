@@ -5,7 +5,9 @@
 
 local Steps = {}
 
-export type Range = { first: number, last: number, needed: number }
+-- `needed`: spots to clear before the step moves on by itself (all of them). `minimum`: spots to
+-- clear before the player may move on (Next step / Finish job). The same for mandatory steps.
+export type Range = { first: number, last: number, needed: number, minimum: number? }
 
 -- The step being worked on: the first one that still needs spots cleared.
 -- One past the last step when every step is done.
@@ -16,6 +18,11 @@ function Steps.current(ranges: { Range }, counts: { number }): number
 		end
 	end
 	return #ranges + 1
+end
+
+-- True once enough of a step is done that the player may move on.
+function Steps.canMoveOn(range: Range, count: number): boolean
+	return count >= (range.minimum or range.needed)
 end
 
 -- Which step a spot belongs to (nil if it's not in any).

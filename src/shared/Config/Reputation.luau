@@ -4,12 +4,13 @@
 local Reputation = {}
 
 Reputation.FINISHED = 1 -- job completed
-Reputation.NOT_FINISHED = -1 -- accepted, then quit or timed out
+Reputation.NOT_FINISHED = -1 -- accepted, then the player chose to quit (confirmed). Once per job.
 Reputation.DECLINED = 0 -- declined or missed call
-Reputation.DISCONNECTED = 0 -- left the game / server shutdown mid-job (owner decision: keep it free)
+Reputation.DISCONNECTED = 0 -- left the game, crash, server shutdown mid-job (owner decision: keep it free)
+Reputation.CANCELLED = 0 -- the game cancelled the job (a site went missing, a dev reset)
 Reputation.MIN_STARS = 0
 
--- A job's time limit is its estimated duration times this.
+-- Not used yet: a job time limit (its estimated duration times this), a later milestone.
 Reputation.TIME_LIMIT_MULTIPLIER = 3
 -- The tracker only shows the countdown in the last N seconds.
 Reputation.SHOW_TIMER_LAST_SECONDS = 60

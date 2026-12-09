@@ -1,0 +1,172 @@
+# Job expansion: review against the code (2026-12-09)
+
+A check of the "Maplewood Job Economy & Expansion" spec against the code as it is at `checkpoint-maplewood-world`. Nothing has been built yet. Section 1 is what fits as is. Section 2 lists conflicts that need a decision. Section 3 lists what has to be built or changed. Section 4 is the order of work.
+
+## 1. Already fits
+
+- Starting cash $0, studio spawn, first call at 10 s, Mrs. Henderson first: all as specified, nothing to change.
+- Pay and XP for the three existing jobs already match the table: $50 / 25, $75 / 35, $100 / 45.
+- Pay and XP come only from config (`src/shared/Config/Jobs.luau`). The server checks every cleared spot for step, distance and speed. A job pays once (`JobService.complete` ends the job before the next call can ring). These carry over to new jobs.
+- Declining or missing a call costs nothing.
+- Site reservation, tools other players can see, and "everyone sees the work" all carry over.
+- Saves: new fields can be added to `Template.luau` freely, and ProfileStore fills them in for old saves. No migration is needed unless an existing field is reshaped.
+- Equipment speed upgrades: `Items.luau` already has `jobSpeedBonus`, and every step has `maxPerSecond`, `reach` and `minSeconds` to scale.
+- Max level is 10, and the highest unlock is level 8, so the level curve needs no change.
+- Every house has a working front door (`DoorService`) and an interior shell.
+
+## 2. Conflicts that need a decision
+
+### 2.1 "Target work time" vs the existing timing values
+Each job has two timing values today:
+- `minSeconds`: the job can't finish sooner (anti-cheat). Garden 30, mowing 30, car wash 35.
+- `estimatedSeconds`: shown on the call card. Garden 90, mowing 90, car wash 120.
+
+The spec's targets for the existing jobs (30 / 30 / 35) equal `minSeconds`, but real play takes about 60–120 s.
+**Proposal:** treat the spec's target as the minimum time (anti-cheat floor), keep `estimatedSeconds` as the realistic estimate on the call card, and tune both by playtest.
+
+### 2.2 Tips need a change to how steps end
+Today a step ends by itself the moment it reaches its threshold (85%). Its leftovers are tidied away and the next tool is handed over. The job pays as soon as the last step does the same. So nobody can go past 85%, and the 95% / 100% tips could never happen. To let players keep working for a tip:
+- Each step finishes by itself at 100%. From the threshold on, the job card shows a **Next step** button (or **Finish job** on the last step).
+- Quality = the average cleared share of the steps that are measured. Steps that must reach 100% already (planting and watering) don't count toward the average, because they can't vary.
+- This changes how the three existing jobs feel: they no longer jump ahead at 85%. That is the only way the tips can work for them.
+
+**Spot reachability:** 100% must be reachable. Some lawn and car spots may sit in awkward places (against walls, under the car). Each site needs a test that every spot can be cleared, or "100%" should mean "everything reachable."
+
+### 2.3 Tip rules for jobs that just finish or don't
+Dog walking and grocery delivery have no coverage to measure.
+**Proposal:**
+- **Dog walking:** the base pay needs every required checkpoint. Each route has two optional extra checkpoints (for example a lap of the park loop): one gives the 10% tip, both give 20%.
+- **Grocery delivery:** delivery within the target time gives 20%, within 1.5 times the target gives 10%, later gives base pay only.
+- **House cleaning:** coverage of the vacuum and wipe areas, measured like the yard jobs. All the trash must be picked up.
+
+### 2.4 Level gates and customer star gates
+Today jobs are gated only by **customer stars**. Stars are, in practice, jobs finished. Each customer offers one or two job types.
+
+Adding level gates:
+- **Lawn mowing (level 2):** fine. Level 2 comes after the first job, and the mowing customers need 1 star.
+- **Car wash (level 2):** conflict. Priya and Ms. Kim need **3 stars**, so car washes still won't ring until about the 3rd job, which is level 3. **Choose:**
+  - (a) lower them to 1 star, so level 2 is the real gate; or
+  - (b) keep 3 stars, and treat the level 2 in the table as nominal.
+- **New jobs:** they should be offered by the existing 8 customers, with level as the only real gate. A fast player reaches each level after about:
+
+  | Level | Jobs finished |
+  |---|---|
+  | 3 | 3 |
+  | 4 | 5 |
+  | 5 | 7 |
+  | 6 | 10 |
+  | 7 | 12 |
+  | 8 | 15 |
+
+  With the current star requirements (0–3), stars never block a job the player's level has unlocked. Keep it that way.
+
+### 2.5 Two jobs can share the same ground
+A site is reserved per house **and job type** (`lotId:JobType`). With the new jobs, different job types use the same ground:
+- Car wash and pressure washing both use the driveway.
+- Lawn mowing, leaf blowing and gardening share the yard.
+- Window cleaning, gardening and fence painting happen at the same house.
+
+So two players could be at one house at once, one blowing leaves across a lawn someone else is mowing.
+**Proposal:** reserve per house (one active job per customer). It's simpler and matches "the customer called you."
+
+### 2.6 No quit button
+The spec asks for cleanup "after completion or abandonment." Today the only abandonment is leaving the game, which costs nothing. The phone text says quitting costs a star, but there is no quit button.
+**Choose:**
+- (a) add a **Quit job** button with a confirmation, at −1 star as the config says; or
+- (b) add it with no penalty; or
+- (c) leave it out for now. Cleanup on leaving the game already works.
+
+### 2.7 Animations
+There are **no character animations in the game yet**. Tools are welded to the hand and don't move with the arms. Dogs, carrying bags, wiping, painting and spraying all need animation. There are two ways:
+- **Uploaded animations** (made with Studio's animation generator or the Animation Editor). They must be owned by the experience's owner, or they won't play. Creator Store dogs and animations owned by others also won't play.
+- **Code-driven motion** (recommended): arm and tool motion from code on the character's joints, and dog legs and tail moved by code. No asset ownership issues, light on mobile, and it works the same for every rig.
+
+### 2.8 Sounds
+Only the mower has a recorded sound. The leaf blower and pressure washer need loops from the Creator Store that this experience is allowed to play (public or Roblox-made audio). Optional: spray, squeegee and vacuum.
+
+### 2.9 Fences don't exist
+No lot has a fence. Fence painting needs new fences on some lots. That is an environment change to Maplewood (style, color, which lots). **Proposal:** a weathered picket fence across the back yard of 4 of the 8 lots, painted white by the job.
+
+### 2.10 How long finished work stays
+Grass, mud and suds come back 8 s after a job. Finished gardens stay until the next gardening job there. Clean windows, painted fences and a washed driveway snapping back after 8 s would look wrong.
+**Proposal:** use the garden rule for windows, fences, driveways and house interiors. The work stays done until the next job of that type at that house starts.
+
+## 3. What has to be built or changed
+
+| Area | Change |
+|---|---|
+| `Config/Jobs.luau` | Add `unlockLevel`, the tip tiers, and new step kinds. **Surface** (windows, fence boards, driveway grime) generalizes today's car-surface spots. **Route** is a checkpoint list for the dog. **Carry** is pickup then drop-off for groceries. **Pickup** is for trash. |
+| `JobService` | Read sites from the kit buildings (`Workspace.Maplewood`, `Workspace.MainStreet`) as well as `Workspace.Map`, or have the map generator place invisible site markers. Add travel in legs (market, then house), route checkpoints with a server check that the dog is with the player, the **Next step / Finish** action, the quality calculation, tips, and per-house reservation. |
+| `CallService` and `Calls.pickCaller` | Pick the **job type first**: unlocked by level, weighted away from the last two jobs offered. Then pick a free customer who offers that job. The first call stays Mrs. Henderson's garden. |
+| `NPCs.luau` | Each customer offers several jobs, with a call line per job (today it's one line per customer). |
+| Dog | A realistic dog model (generated, or from the Creator Store without its own scripts), with code-driven walk and idle. Owned by the player's physics so it follows smoothly, and seen by everyone. A leash rope from the hand to the collar. Breeds and routes are data. |
+| Windows | Dirt and streak overlays on each window's glass that fade as it is cleaned, plus spray mist. The glass parts are already there (14–18 per house). |
+| Grocery | The pickup point at the Maple Market counter (its purchase point is already there), bags in the hands, and a drop-off marker at the front door. Arrival is checked by distance, so a bicycle will work later. |
+| Leaves | Scattered leaf meshes on the lawn that slide (tweened, not physics) toward a pile spot when the blower is near, plus a blower tool with an airflow effect and sound. |
+| House cleaning | A small reusable interior kit for one or two rooms (floor dirt patches, dusty surfaces, trash pieces) on top of the existing shells, plus vacuum and cloth tools. |
+| Fence | A fence kit with weathered boards that change color one board at a time, plus a roller or brush tool. |
+| Pressure washing | Grime overlays on the driveway in soft, irregular patches (no square tiles) that fade under the spray, plus a washer tool, spray and mist, and sound. |
+| Phone and HUD | Call card: the level gate is already shown by the pay and job; add a tip hint. Job card: the Next step / Finish button. Reward card: base pay, tip, total and XP. Bank: the tip as its own line. |
+| Save | Optional per-job counts (`Stats.ByJob`). This is a new field, so no migration. |
+| Dev panel | "Ring job…" for each job type, so each job can be tested on its own. |
+| Tests (Lune) | The job-first picker, level gates, the quality and tip math, and the no-double-pay rule. |
+| Map walk check | Add the market-to-house leg and the dog routes. |
+
+## 4. Order of work (as in the spec)
+
+**Shared groundwork, first:**
+- level gates
+- job-first calls
+- Next step / Finish
+- quality and tips
+- per-house reservation
+- reward card
+- dev panel
+
+The three existing jobs are retested after this groundwork. Then each new job is built, tested, committed and reported on its own, in this order:
+1. Dog walking
+2. Window cleaning
+3. Grocery delivery
+4. Leaf blowing
+5. House cleaning
+6. Fence painting
+7. Pressure washing
+
+The roadmap gets this milestone before Shopping and upgrades.
+
+## 5. Progress (Milestone 3 approved 2026-12-09)
+
+### Stage A: shared rules (done)
+
+- **Config**: each job has `unlockLevel`, `order`, `minSeconds` and a realistic `estimatedSeconds`
+  (Config/Jobs). Tips live in Config/Quality (85% base, 95% +10%, 100% +20%). Calls pick a job type
+  first, with the last two job types offered weighted 0.25 and 0.5 (Config/Calls). Car wash
+  customers now call from 1 ★.
+- **Quality**: measured only on steps that don't need every spot; mandatory steps don't count.
+  At the minimum the job card shows **Next step ▸ / Finish job ✓**; 100% moves on by itself.
+  The server checks every spot (distance, speed) and works out the quality and tip.
+- **Reward card**: base pay, customer tip, quality and tier, XP, +1 ★. The Bank gets two entries
+  ("Job: …" and "Tip: <customer>").
+- **Reservations**: one assignment per property (`Property` attribute, else the address), freed on
+  finish, quit, cancel and when the player leaves.
+- **Quit**: the job card's Quit button opens "Abandon Assignment?" (Continue Working / Abandon Job).
+  Abandoning costs 1 ★ once (never below 0), no pay or XP, and is counted in `JobsAbandoned`.
+  Leaving the game, a crash, the server closing or a game cancel cost nothing. Quitting again soon
+  makes the next call wait 30, 60 then 90 s (within 5 minutes).
+- **Stats** saved: jobs by type and by customer (Contacts), base earnings, tips, abandons, perfect
+  jobs.
+- **Arms and tools** (Config/ToolMotion, ToolMotionController): Roblox IK puts both hands on the
+  mower and rake handles (the rake strokes in and out); a tool in the hand is held out and moved
+  (trowel digs, can pours, sponge scrubs in circles, cloth wipes, hose sweeps). Runs on every
+  player's screen, phone or computer; no animation assets.
+- **Dev panel** (Studio only): ring any job, level ±, stars ±, finish at 85/95/100%, quit, cancel,
+  a disconnect's cleanup, who can call now and which properties are reserved.
+
+Tested in Studio: garden cleanup at 95% paid $50 + $5 tip in 30 s; mowing at 100% paid $75 + $15;
+car wash at exactly 85% paid $100, no tip, in 35 s; quit took 1 ★ once (a second quit did nothing),
+quitting at 0 ★ stayed at 0; the disconnect cleanup and a cancel left stars alone.
+
+**Reachability** (tools/studio/reach-check.luau, run in a playtest): every possible spot at all 24
+job sites (gardens, lawns and cars on all eight lots, 3,479 spots) has somewhere a character fits
+within reach and a walking path to it. After moving the colonial porch beds, those three lots were
+checked again: 0 unreachable.

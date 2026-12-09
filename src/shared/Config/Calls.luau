@@ -12,6 +12,13 @@ Calls.AFTER_JOB_MIN_SECONDS = 5 -- next call after a job ends (finished or not)
 Calls.AFTER_JOB_MAX_SECONDS = 12
 Calls.MAX_RECENT = 20
 Calls.FIRST_CALLER = "Henderson" -- a brand-new player's first call is always her garden
+-- Job-first calls: the job types offered last and second to last are picked less often (this share
+-- of a normal chance) when other jobs can be offered.
+Calls.RECENT_JOB_WEIGHTS = { 0.25, 0.5 }
+-- Quitting an accepted job: the next call waits the normal gap, but quitting again soon after makes
+-- the wait longer, so quitting can't be used to flick through jobs looking for a better one.
+Calls.QUIT_WINDOW_SECONDS = 300 -- quits this close together count as repeated
+Calls.REPEAT_QUIT_GAP_SECONDS = { 30, 60, 90 } -- the wait after the 2nd, 3rd, 4th+ quit in the window
 
 export type Status = "Ringing" | "Missed" | "Declined" | "Accepted" | "Finished" | "NotFinished"
 
@@ -26,6 +33,7 @@ export type CallInfo = {
 	ringEndsAt: number?, -- server time (Workspace:GetServerTimeNow) when an unanswered call is missed
 	isCallBack: boolean?, -- the player called this customer back, so the phone doesn't ring
 	calledBack: boolean?, -- on a missed/declined call: already called back
+	line: string?, -- what the customer says (picked by the server: first call, returning, regular)
 }
 
 export type CallState = {
@@ -34,35 +42,85 @@ export type CallState = {
 	recent: { CallInfo }, -- newest first
 }
 
-type Caller = { starsRequired: number }
+-- One call the player could be offered: a job type, the customer who wants it and the site.
+export type Offer = { jobId: string, npcId: string, siteId: string }
 
--- Who calls next: a customer whose star requirement is met, avoiding a repeat of the last caller
--- when anyone else can call. `random(n)` returns a whole number from 1 to n.
-function Calls.pickCaller(
-	npcs: { [string]: Caller },
-	stars: number,
+-- Job-first: picks a job type, then a customer who wants it. Job types offered in the last two
+-- calls (`recentJobs`, newest first) get a smaller chance when there are others; the last caller is
+-- skipped when another customer wants the same job. `random()` returns a number in [0, 1).
+function Calls.pickOffer(
+	offers: { Offer },
+	recentJobs: { string },
 	lastCallerId: string?,
-	random: (n: number) -> number
-): string?
-	local eligible = {}
-	for id, npc in npcs do
-		if stars >= npc.starsRequired and id ~= lastCallerId then
-			table.insert(eligible, id)
-		end
-	end
-	if
-		#eligible == 0
-		and lastCallerId
-		and npcs[lastCallerId]
-		and stars >= npcs[lastCallerId].starsRequired
-	then
-		return lastCallerId
-	end
-	if #eligible == 0 then
+	random: () -> number
+): Offer?
+	if #offers == 0 then
 		return nil
 	end
-	table.sort(eligible) -- stable order, so the same random number always picks the same caller
-	return eligible[random(#eligible)]
+	local byJob: { [string]: { Offer } } = {}
+	local jobIds = {}
+	for _, offer in offers do
+		if not byJob[offer.jobId] then
+			byJob[offer.jobId] = {}
+			table.insert(jobIds, offer.jobId)
+		end
+		table.insert(byJob[offer.jobId], offer)
+	end
+	table.sort(jobIds) -- stable order, so the same random numbers always pick the same offer
+	local weights, total = {}, 0
+	for i, jobId in jobIds do
+		local w = 1
+		if #jobIds > 1 then
+			for n, recent in recentJobs do
+				if recent == jobId and Calls.RECENT_JOB_WEIGHTS[n] then
+					w = math.min(w, Calls.RECENT_JOB_WEIGHTS[n])
+				end
+			end
+		end
+		weights[i] = w
+		total += w
+	end
+	local roll = random() * total
+	local chosen = jobIds[#jobIds]
+	for i, jobId in jobIds do
+		roll -= weights[i]
+		if roll < 0 then
+			chosen = jobId
+			break
+		end
+	end
+	local candidates = byJob[chosen]
+	table.sort(candidates, function(a, b)
+		return a.npcId < b.npcId
+	end)
+	if #candidates > 1 and lastCallerId then
+		local others = {}
+		for _, offer in candidates do
+			if offer.npcId ~= lastCallerId then
+				table.insert(others, offer)
+			end
+		end
+		if #others > 0 then
+			candidates = others
+		end
+	end
+	return candidates[math.clamp(math.floor(random() * #candidates) + 1, 1, #candidates)]
+end
+
+-- How long to wait for the next call after a quit. `quitTimes` are when the player quit (os.clock
+-- times, this one included).
+function Calls.gapAfterQuit(quitTimes: { number }, now: number, normalGap: number): number
+	local recent = 0
+	for _, t in quitTimes do
+		if now - t <= Calls.QUIT_WINDOW_SECONDS then
+			recent += 1
+		end
+	end
+	if recent <= 1 then
+		return normalGap
+	end
+	local list = Calls.REPEAT_QUIT_GAP_SECONDS
+	return math.max(normalGap, list[math.min(recent - 1, #list)])
 end
 
 -- A missed or declined call can be called back once, if nothing else is going on.

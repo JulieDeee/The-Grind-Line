@@ -858,7 +858,7 @@ local function showCall(call: CallInfo)
 	ui.callFace.BackgroundColor3 = portraitColor(npc.id)
 	ui.callName.Text = npc.displayName
 	ui.callPlace.Text = `📍 Maplewood · {npc.address}`
-	ui.callQuote.Text = `“{npc.callLine}”`
+	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else npc.callLine}”`
 	ui.callJob.Text = job.displayName
 	ui.callPay.Text = Format.cash(job.pay)
 	ui.callStats.Text = `⚡ {job.xp} XP     ⏱ {jobTime(job.estimatedSeconds)}     🧤 {gearText(job)}`

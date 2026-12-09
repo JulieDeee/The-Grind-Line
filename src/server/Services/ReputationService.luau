@@ -1,5 +1,6 @@
--- Reputation stars: +1 for a finished job, -1 for an accepted job that was quit or timed out.
--- Declined/missed calls and disconnects cost nothing. Rules live in Config/Reputation.
+-- Reputation stars: +1 for a finished job, -1 for an accepted job the player chose to quit (after
+-- confirming). Declined and missed calls, disconnects, crashes, server shutdowns and jobs the
+-- game cancels cost nothing. Never below 0. Rules live in Config/Reputation.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -25,8 +26,9 @@ function ReputationService.recordJobFinished(player: Player): number?
 	return change(player, Reputation.FINISHED, "JobsCompleted")
 end
 
-function ReputationService.recordJobNotFinished(player: Player): number?
-	return change(player, Reputation.NOT_FINISHED, "JobsNotFinished")
+-- The player confirmed they are abandoning an accepted job.
+function ReputationService.recordJobAbandoned(player: Player): number?
+	return change(player, Reputation.NOT_FINISHED, "JobsAbandoned")
 end
 
 function ReputationService.getStars(player: Player): number

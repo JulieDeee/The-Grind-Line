@@ -9,6 +9,8 @@
 --     water the flowers so they perk up.
 --   * Car wash, in three steps on the car in the driveway: scrub the mud off with a sponge (it
 --     turns to soap suds), rinse the suds off with the hose, then polish the wet paint dry.
+--   * Finished work stays done (Milestone 3): flowers stay planted, the lawn stays mowed, the car
+--     stays clean, until the next job of that type at that site starts.
 -- Only the current step's spots can be cleared. The client clears spots right away so it feels
 -- instant, then tells the server which ones (JobAction). The server checks each one; any it
 -- refuses come back and are put back.
@@ -30,7 +32,6 @@ local WorkController = {}
 
 local SEND_EVERY = 0.15 -- seconds between JobAction messages
 local MAX_PER_MESSAGE = 40 -- matches the server's limit
-local KEEP_AFTER = 8 -- seconds a finished lawn or driveway stays done before it's reset
 local TUFT_SPREAD = { 1.3, 1.55 } -- a tuft is this many spots wide (random), so tufts overlap
 local TUFT_HEIGHT = { 1.0, 1.35 } -- studs
 local EDGE_SPREAD = { 0.85, 0.95 } -- tufts on the edge of a lawn stay inside it, off walks and driveways
@@ -84,8 +85,9 @@ type Work = {
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
--- Finished gardens, by site id: their flowers stay planted until the next gardening job there starts.
-local gardens: { [string]: Work } = {}
+-- Finished work, by site id: it stays done (flowers planted, lawn mowed, car clean) until the next
+-- job of that type there starts.
+local kept: { [string]: Work } = {}
 local random = Random.new()
 
 local function rootPart(): BasePart?
@@ -526,6 +528,9 @@ end
 
 -- A short burst at a spot: water splashing off, or a polish sparkle.
 local function burst(w: Work, index: number, style: "Splash" | "Sparkle")
+	if w.owner == 0 then
+		return -- finished work replayed for a player who joined later: no splashes
+	end
 	local n = w.normals[index] or Vector3.yAxis
 	local spot = w.spots[index]
 	local holder =
@@ -861,7 +866,12 @@ local function readRanges(info: { [string]: any }, spotCount: number): { Steps.R
 	if type(info.steps) == "table" then
 		for _, r in info.steps do
 			if type(r) == "table" and type(r.first) == "number" and type(r.last) == "number" then
-				table.insert(ranges, { first = r.first, last = r.last, needed = tonumber(r.needed) or 0 })
+				table.insert(ranges, {
+					first = r.first,
+					last = r.last,
+					needed = tonumber(r.needed) or 0,
+					minimum = tonumber(r.minimum),
+				})
 			end
 		end
 	end
@@ -877,11 +887,11 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		return nil
 	end
 	local siteId = if type(info.siteId) == "string" then info.siteId else nil
-	-- New work at a finished garden: its flowers make way for the weeds.
-	local kept = siteId and gardens[siteId]
-	if kept then
-		gardens[siteId :: string] = nil
-		cleanup(kept, 0)
+	-- New work where finished work was kept: the old makes way (the flowers for the weeds).
+	local old = siteId and kept[siteId]
+	if old then
+		kept[siteId :: string] = nil
+		cleanup(old, 0)
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "JobWork"
@@ -971,17 +981,17 @@ local function sweep(w: Work)
 	end
 end
 
--- A finished garden stays planted: it's no longer anyone's work, just flowers in the beds.
-local function keepGarden(w: Work)
+-- Finished work stays done: it's no longer anyone's work, just flowers in the beds, a mowed lawn.
+local function keepWork(w: Work)
 	if works[w.owner] == w then
 		works[w.owner] = nil
 	end
 	local siteId = w.siteId :: string
-	local older = gardens[siteId]
+	local older = kept[siteId]
 	if older and older ~= w then
 		cleanup(older, 0)
 	end
-	gardens[siteId] = w
+	kept[siteId] = w
 end
 
 -- A job's work started (info) or ended (nil) for the player with this user id.
@@ -994,10 +1004,10 @@ local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
 		if finished == true then
 			sweep(old)
 		end
-		if finished == true and old.jobId == "Gardening" and old.siteId then
-			keepGarden(old)
+		if finished == true and old.siteId then
+			keepWork(old)
 		else
-			cleanup(old, if finished == true then KEEP_AFTER else 0)
+			cleanup(old, 0)
 		end
 	end
 	if type(info) == "table" then
@@ -1036,19 +1046,19 @@ function WorkController.Start()
 
 	-- Work already going on when this player joined.
 	task.spawn(function()
-		local ok, list, kept = pcall(function()
+		local ok, list, done = pcall(function()
 			return Net.func("GetWork"):InvokeServer()
 		end)
 		if not ok then
 			return
 		end
-		-- Finished gardens first, so work already going on at one of them replaces its flowers.
-		if type(kept) == "table" then
-			for siteId, info in kept do
-				if type(siteId) == "string" and type(info) == "table" and not gardens[siteId] then
+		-- Finished work first, so work already going on at one of those sites replaces it.
+		if type(done) == "table" then
+			for siteId, info in done do
+				if type(siteId) == "string" and type(info) == "table" and not kept[siteId] then
 					local w = begin(0, info)
 					if w then
-						keepGarden(w)
+						keepWork(w)
 					end
 				end
 			end

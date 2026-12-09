@@ -1,10 +1,14 @@
--- Studio-only test buttons (see client DevPanelController). Does nothing in a live server.
--- Lets us check rewards, levels, stars and saving before real jobs exist.
+-- Studio-only test buttons (see client DevPanelController). Does nothing in a live server: the
+-- handler is only connected when RunService:IsStudio(), so ordinary players can't reach it.
+-- Lets us test each job, level and star gates, quality and tips, quitting, disconnects, which
+-- customers can call and property reservations.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CallService = require(script.Parent.CallService)
@@ -16,36 +20,115 @@ local ReputationService = require(script.Parent.ReputationService)
 
 local DevService = {}
 
-local ACTIONS: { [string]: (player: Player) -> () } = {
-	-- Finishes the accepted job (pay, XP, +1 star). With no job, pays for Mrs. Henderson's garden.
-	FinishJob = function(player)
-		if JobService.getJob(player) then
-			JobService.complete(player)
-			return
-		end
-		local job = Jobs.Gardening
-		EconomyService.addCash(player, job.pay, `Job: {job.displayName}`)
-		ProgressionService.addXp(player, job.xp)
-		ReputationService.recordJobFinished(player)
-	end,
-	NotFinished = function(player)
-		if JobService.getJob(player) then
-			JobService.abandon(player)
-		else
-			ReputationService.recordJobNotFinished(player)
-		end
-	end,
+local function report(player: Player, text: string)
+	Net.event("DevReport"):FireClient(player, text)
+	print(`[Dev] {player.Name}: {text}`)
+end
+
+-- Total XP at the start of a level.
+local function xpForLevel(level: number): number
+	local total = 0
+	for n = 1, math.clamp(level, 1, Levels.MAX_LEVEL) - 1 do
+		total += Levels.XP_TO_NEXT[n]
+	end
+	return total
+end
+
+local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 	RingNow = function(player)
 		CallService.ringSoon(player)
 	end,
+	-- Ring now with one job type (any customer who wants it; level and stars not checked).
+	RingJob = function(player, jobId)
+		if type(jobId) ~= "string" or not Jobs[jobId] then
+			return
+		end
+		if not CallService.ringJob(player, jobId) then
+			report(player, `Can't ring {jobId}: a call or job is on, or no free property offers it`)
+		end
+	end,
+	-- Finishes the accepted job at a set quality (0.85, 0.95 or 1), or at the real quality (no arg).
+	FinishJob = function(player, quality)
+		if not JobService.getJob(player) then
+			report(player, "No job to finish")
+			return
+		end
+		local q = if type(quality) == "number" then math.clamp(quality, 0, 1) else nil
+		JobService.complete(player, q)
+	end,
+	-- The same as the player confirming Quit (−1 star once).
+	Quit = function(player)
+		JobService.abandon(player)
+	end,
+	-- The game cancels the job: no penalty.
+	Cancel = function(player)
+		JobService.cancel(player, "Job cancelled (dev)  ·  no penalty")
+	end,
+	-- What a disconnect does to the job, without leaving: no penalty, property freed.
+	Disconnect = function(player)
+		local stars = ReputationService.getStars(player)
+		JobService.dropFor(player)
+		report(
+			player,
+			`Disconnect cleanup ran. Stars before {stars}, after {ReputationService.getStars(player)}`
+		)
+	end,
+	SetLevel = function(player, level)
+		if type(level) ~= "number" then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			data.TotalXP = xpForLevel(math.floor(level))
+		end)
+	end,
+	SetStars = function(player, stars)
+		if type(stars) ~= "number" then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			data.Stars = math.max(0, math.floor(stars))
+		end)
+	end,
+	-- Which calls the player could get right now, and who holds which property.
+	Offers = function(player)
+		local lines = {}
+		local level, stars = ProgressionService.getLevel(player), ReputationService.getStars(player)
+		table.insert(lines, `Level {level}, {stars} ★. Calls possible now:`)
+		local offers = CallService.offersFor(player)
+		table.sort(offers, function(a, b)
+			return if a.jobId == b.jobId then a.npcId < b.npcId else a.jobId < b.jobId
+		end)
+		for _, offer in offers do
+			local npc = NPCs[offer.npcId]
+			table.insert(lines, `  {Jobs[offer.jobId].displayName} · {npc.displayName} ({npc.address})`)
+		end
+		if #offers == 0 then
+			table.insert(lines, "  none")
+		end
+		table.insert(lines, "Reserved properties:")
+		local any = false
+		for property, holder in JobService.reservations() do
+			any = true
+			table.insert(lines, `  {property} · {holder.Name}`)
+		end
+		if not any then
+			table.insert(lines, "  none")
+		end
+		report(player, table.concat(lines, "\n"))
+	end,
 	Reset = function(player)
+		JobService.cancel(player)
 		PlayerDataService.update(player, function(data)
 			data.Cash = 0
 			data.TotalXP = 0
 			data.Stars = 0
-			data.Stats.JobsCompleted = 0
-			data.Stats.JobsNotFinished = 0
-			data.Stats.LifetimeEarnings = 0
+			for key, value in data.Stats do
+				if type(value) == "number" then
+					data.Stats[key] = 0
+				end
+			end
+			data.Stats.ByJob = {}
+			data.Contacts = {}
 			table.clear(data.Bank.Transactions)
 		end)
 		EconomyService.sendHistory(player)
@@ -57,14 +140,14 @@ function DevService.Start()
 		return
 	end
 
-	local limiter = RateLimiter.new(5, 2)
-	Net.event("DevAction").OnServerEvent:Connect(function(player: Player, action: unknown)
-		if type(action) ~= "string" or not limiter:allow(player) then
+	local limiter = RateLimiter.new(6, 2)
+	Net.event("DevAction").OnServerEvent:Connect(function(player: Player, action: unknown, arg: unknown)
+		if type(action) ~= "string" or not limiter:allow(player) or not RunService:IsStudio() then
 			return
 		end
 		local handler = ACTIONS[action]
 		if handler then
-			handler(player)
+			handler(player, arg)
 		end
 	end)
 end

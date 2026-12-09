@@ -41,11 +41,15 @@ export type Step = {
 export type JobDef = {
 	id: string,
 	displayName: string,
-	pay: number,
+	order: number, -- where the job comes in the game (1 = the first job), for lists and the dev panel
+	unlockLevel: number, -- customers only offer it from this player level on
+	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
-	estimatedSeconds: number, -- shown on the call card
-	minSeconds: number, -- the job can't finish sooner than this after the work starts
-	completionThreshold: number, -- fraction of each step's spots that must be cleared (0–1)
+	estimatedSeconds: number, -- a realistic time for the work, shown on the call card
+	minSeconds: number, -- the job can't finish sooner than this after the work starts (anti-cheat)
+	-- Share of each measured step's spots that must be cleared before the player may move on (0–1).
+	-- Clearing all of them moves on by itself. See Config/Quality.
+	completionThreshold: number,
 	requiredItem: string?,
 	steps: { Step },
 }
@@ -54,6 +58,8 @@ local Jobs: { [string]: JobDef } = {
 	Gardening = {
 		id = "Gardening",
 		displayName = "Garden Cleanup",
+		order = 1,
+		unlockLevel = 1,
 		pay = 50,
 		xp = 25,
 		estimatedSeconds = 90,
@@ -108,6 +114,8 @@ local Jobs: { [string]: JobDef } = {
 	LawnMowing = {
 		id = "LawnMowing",
 		displayName = "Lawn Mowing",
+		order = 2,
+		unlockLevel = 2,
 		pay = 75,
 		xp = 35,
 		estimatedSeconds = 90,
@@ -129,6 +137,8 @@ local Jobs: { [string]: JobDef } = {
 	CarWash = {
 		id = "CarWash",
 		displayName = "Car Wash",
+		order = 3,
+		unlockLevel = 2,
 		pay = 100,
 		xp = 45,
 		estimatedSeconds = 120,

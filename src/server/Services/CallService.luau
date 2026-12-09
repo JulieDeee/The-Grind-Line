@@ -6,7 +6,10 @@
 --   * Accept: the job becomes the player's one active assignment; no calls ring until it ends.
 --     JobService runs the job; when it ends, the next call comes 5-12 s later.
 --   * A missed or declined call can be called back once from Recent calls.
---   * Only customers whose job site is free can call (JobService reserves it while ringing).
+--   * Job-first: a job type is picked from the ones the player's level unlocks (the last two offered
+--     less often), then a customer who wants it: their level and star requirements met and their
+--     property free (JobService reserves it while ringing). See Calls.pickOffer.
+--   * Quitting a job: the normal wait, longer when the player keeps quitting (Calls.gapAfterQuit).
 --
 -- Recent calls last for the session only. Timings and caller choice live in Config/Calls.
 
@@ -15,11 +18,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local JobService = require(script.Parent.JobService)
+local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 
 type CallInfo = Calls.CallInfo
@@ -31,6 +36,8 @@ type State = {
 	recent: { CallInfo },
 	nextAt: number, -- os.clock() when the next call may ring
 	lastCaller: string?,
+	recentJobs: { string }, -- job types offered, newest first (the last two)
+	quitTimes: { number }, -- os.clock() of recent quits, newest first
 	firstCall: boolean,
 }
 
@@ -78,52 +85,96 @@ local function ring(
 		time = os.time(),
 		ringEndsAt = Workspace:GetServerTimeNow() + Calls.RING_SECONDS,
 		isCallBack = if isCallBack then true else nil,
+		line = NPCs[npcId].callLine,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
+	table.insert(s.recentJobs, 1, jobId)
+	while #s.recentJobs > #Calls.RECENT_JOB_WEIGHTS do
+		table.remove(s.recentJobs)
+	end
+	PlayerDataService.update(player, function(data)
+		-- The customer is in the player's Contacts from their first call on.
+		if not data.Contacts[npcId] then
+			data.Contacts[npcId] = { unlocked = true, jobsDone = 0, byJob = {}, metAt = os.time() }
+		end
+	end)
 	send(player)
 end
 
--- A customer's jobs whose site exists and isn't taken by another player.
-local function freeJobs(player: Player, npcId: string): { { jobId: string, siteId: string } }
+-- True if this customer will call this player now: level and stars high enough.
+local function customerReady(npcId: string, level: number, stars: number): boolean
+	local npc = NPCs[npcId]
+	return npc ~= nil and level >= (npc.levelRequired or 1) and stars >= npc.starsRequired
+end
+
+-- Every call the player could get right now: each job their level unlocks, from each customer
+-- who wants it and will call them, at a property nobody else has.
+function CallService.offersFor(player: Player): { Calls.Offer }
+	local level = ProgressionService.getLevel(player)
+	local stars = ReputationService.getStars(player)
 	local out = {}
-	for _, jobId in NPCs[npcId].jobs do
-		local siteId = JobService.siteFor(npcId, jobId)
-		if siteId and JobService.isFree(siteId, player) then
-			table.insert(out, { jobId = jobId, siteId = siteId })
+	for npcId, npc in NPCs do
+		if customerReady(npcId, level, stars) then
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId)
+				if siteId and JobService.isFree(siteId, player) then
+					table.insert(out, { jobId = jobId, npcId = npcId, siteId = siteId })
+				end
+			end
 		end
 	end
 	return out
 end
 
 local function offerNext(player: Player, s: State)
-	-- Customers who can call: enough stars, and at least one of their job sites is free.
-	local stars = ReputationService.getStars(player)
-	local available = {}
-	for id, npc in NPCs do
-		if stars >= npc.starsRequired and #freeJobs(player, id) > 0 then
-			available[id] = npc
-		end
-	end
-	local npcId: string? = nil
+	local offers = CallService.offersFor(player)
+	local pick: Calls.Offer? = nil
 	if s.firstCall then
 		s.firstCall = false
 		local data = PlayerDataService.get(player)
-		if data and data.Stats.JobsCompleted == 0 and available[Calls.FIRST_CALLER] then
-			npcId = Calls.FIRST_CALLER
+		if data and data.Stats.JobsCompleted == 0 then
+			for _, offer in offers do
+				if offer.npcId == Calls.FIRST_CALLER then
+					pick = offer
+				end
+			end
 		end
 	end
-	npcId = npcId
-		or Calls.pickCaller(available, stars, s.lastCaller, function(n)
-			return rng:NextInteger(1, n)
+	pick = pick
+		or Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
+			return rng:NextNumber()
 		end)
-	if not npcId then
+	if not pick then
 		s.nextAt = os.clock() + Calls.IDLE_GAP_SECONDS
 		return
 	end
-	local options = freeJobs(player, npcId)
-	local pick = options[rng:NextInteger(1, #options)]
-	ring(player, s, npcId, pick.jobId, pick.siteId, false)
+	ring(player, s, pick.npcId, pick.jobId, pick.siteId, false)
+end
+
+-- Studio dev panel: ring now with this job, from any customer who wants it and whose property is
+-- free (level and stars are not checked, so any job can be tested). False if nobody can.
+function CallService.ringJob(player: Player, jobId: string): boolean
+	local s = states[player]
+	if not s or s.ringing or s.active then
+		return false
+	end
+	local ids = {}
+	for npcId, npc in NPCs do
+		if table.find(npc.jobs, jobId) then
+			table.insert(ids, npcId)
+		end
+	end
+	table.sort(ids)
+	for _, npcId in ids do
+		local siteId = JobService.siteFor(npcId, jobId)
+		if siteId and JobService.isFree(siteId, player) then
+			ring(player, s, npcId, jobId, siteId, false)
+			return true
+		end
+	end
+	return false
 end
 
 -- Ends the ringing call as "Accepted", "Declined" or "Missed".
@@ -161,7 +212,12 @@ local function callBack(player: Player, s: State, callId: string)
 				and npc
 				and siteId
 				and JobService.isFree(siteId, player)
-				and ReputationService.getStars(player) >= npc.starsRequired
+				and customerReady(
+					call.npcId,
+					ProgressionService.getLevel(player),
+					ReputationService.getStars(player)
+				)
+				and ProgressionService.getLevel(player) >= Jobs[call.jobId].unlockLevel
 			then
 				call.calledBack = true
 				ring(player, s, call.npcId, call.jobId, siteId, true)
@@ -179,15 +235,25 @@ function CallService.getActive(player: Player): CallInfo?
 	return s and s.active
 end
 
--- Called (through JobService.onEnded) when the active job ends. The next call rings a few seconds later.
-local function endAssignment(player: Player, finished: boolean)
+-- Called (through JobService.onEnded) when the active job ends. The next call rings a few seconds
+-- later; after a quit, longer if the player keeps quitting.
+local function endAssignment(player: Player, finished: boolean, reason: string)
 	local s = states[player]
 	if not s or not s.active then
 		return
 	end
 	s.active.status = if finished then "Finished" else "NotFinished"
 	s.active = nil
-	s.nextAt = os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+	local now = os.clock()
+	local gap = rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+	if reason == "Quit" then
+		table.insert(s.quitTimes, 1, now)
+		while #s.quitTimes > 5 do
+			table.remove(s.quitTimes)
+		end
+		gap = Calls.gapAfterQuit(s.quitTimes, now, gap)
+	end
+	s.nextAt = now + gap
 	send(player)
 end
 
@@ -208,6 +274,8 @@ function CallService.Start()
 		states[player] = {
 			ringEnds = 0,
 			recent = {},
+			recentJobs = {},
+			quitTimes = {},
 			nextAt = os.clock() + Calls.FIRST_CALL_SECONDS,
 			firstCall = true,
 		}

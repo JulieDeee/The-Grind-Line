@@ -6,7 +6,8 @@ export type NPCDef = {
 	displayName: string,
 	address: string,
 	jobs: { string }, -- job ids this customer offers
-	starsRequired: number, -- reputation stars needed before they call
+	starsRequired: number, -- reputation stars needed before they call (reliability, not progress)
+	levelRequired: number?, -- player level before they call (default 1); jobs also have their own level
 	unlockedByReferralFrom: string?,
 	callLine: string, -- what they say on the incoming call screen
 }
@@ -34,7 +35,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "14 Oak Ln",
 		jobs = { "CarWash" },
 		callLine = "Hi! My car is covered in dust and pollen. Could you give it a good wash?",
-		starsRequired = 3,
+		starsRequired = 1,
 		unlockedByReferralFrom = "Henderson",
 	},
 	-- Neighbors (Day 7): with only Mrs. Henderson calling new players, a second new player had
@@ -77,7 +78,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "9 Birch Ct",
 		jobs = { "CarWash" },
 		callLine = "Hey! I just got back from a road trip and my car is a mess. Could you wash it?",
-		starsRequired = 3,
+		starsRequired = 1,
 	},
 }
 

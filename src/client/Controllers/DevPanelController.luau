@@ -1,23 +1,29 @@
--- Studio-only test buttons (bottom-left). Never shown in a live game, and the server
--- ignores these requests outside Studio anyway (see DevService).
+-- Studio-only test buttons (bottom-left). Never shown in a live game, and the server ignores
+-- these requests outside Studio anyway (see DevService).
+--   * Ring a chosen job type (◀ ▶ to pick), or ring the next normal call.
+--   * Set the level and stars, to test the gates.
+--   * Finish the job at 85% / 95% / 100% quality, to test tips; Quit (−1 ★), Cancel (no penalty)
+--     and a disconnect's cleanup (no penalty).
+--   * Who can call me now, and which properties are reserved (shown here and in the output).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Theme.Colors
+local player = Players.LocalPlayer
 
 local DevPanelController = {}
 
-local BUTTONS = {
-	{ action = "RingNow", text = "Ring now  (next job call)", color = C.Navy3 },
-	{ action = "FinishJob", text = "Finish job  (pay, XP, +1 ★)", color = C.Emerald },
-	{ action = "NotFinished", text = "Job not finished  (−1 ★)", color = C.Danger },
-	{ action = "Reset", text = "Reset my data", color = C.Navy3 },
-}
+local function corner(parent: Instance, radius: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius)
+	c.Parent = parent
+end
 
 function DevPanelController.Start()
 	if not RunService:IsStudio() then
@@ -25,6 +31,15 @@ function DevPanelController.Start()
 	end
 
 	local remote = Net.event("DevAction")
+
+	local jobIds = {}
+	for id in Jobs do
+		table.insert(jobIds, id)
+	end
+	table.sort(jobIds, function(a, b)
+		return Jobs[a].order < Jobs[b].order
+	end)
+	local chosen = 1
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "DevPanel"
@@ -34,54 +49,197 @@ function DevPanelController.Start()
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0, 1)
 	frame.Position = UDim2.new(0, 16, 1, -16)
-	frame.Size = UDim2.fromOffset(250, 0)
+	frame.Size = UDim2.fromOffset(270, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.BackgroundColor3 = C.Navy
 	frame.BackgroundTransparency = 0.2
 	frame.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 10)
-	corner.Parent = frame
+	corner(frame, 10)
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 8)
 	pad.Parent = frame
 	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
+	layout.Padding = UDim.new(0, 5)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 
-	local title = Instance.new("TextLabel")
+	local order = 0
+	local function nextOrder(): number
+		order += 1
+		return order
+	end
+
+	local title = Instance.new("TextButton")
+	title.LayoutOrder = nextOrder()
 	title.BackgroundTransparency = 1
 	title.Size = UDim2.new(1, 0, 0, 16)
 	title.Font = Theme.Fonts.Bold
 	title.TextSize = 13
 	title.TextColor3 = C.Gold
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Text = "DEV (Studio only)"
-	title.LayoutOrder = 0
+	title.Text = "DEV (Studio only)  ·  tap to hide"
 	title.Parent = frame
 
-	for i, def in BUTTONS do
-		local button = Instance.new("TextButton")
-		button.LayoutOrder = i
-		button.Size = UDim2.new(1, 0, 0, 30)
-		button.BackgroundColor3 = def.color
-		button.Font = Theme.Fonts.Bold
-		button.TextSize = 14
-		button.TextColor3 = C.White
-		button.Text = def.text
-		button.AutoButtonColor = true
-		local bc = Instance.new("UICorner")
-		bc.CornerRadius = UDim.new(0, 8)
-		bc.Parent = button
-		button.Activated:Connect(function()
-			remote:FireServer(def.action)
-		end)
-		button.Parent = frame
+	local body = Instance.new("Frame")
+	body.LayoutOrder = nextOrder()
+	body.BackgroundTransparency = 1
+	body.Size = UDim2.fromScale(1, 0)
+	body.AutomaticSize = Enum.AutomaticSize.Y
+	body.Parent = frame
+	local bodyLayout = layout:Clone()
+	bodyLayout.Parent = body
+	title.Activated:Connect(function()
+		body.Visible = not body.Visible
+		title.Text = if body.Visible then "DEV (Studio only)  ·  tap to hide" else "DEV  ·  tap to show"
+	end)
+
+	-- A row of buttons sharing the width.
+	local function row(buttons: { { text: string, color: Color3, onTap: () -> () } }): { TextButton }
+		local r = Instance.new("Frame")
+		r.LayoutOrder = nextOrder()
+		r.BackgroundTransparency = 1
+		r.Size = UDim2.new(1, 0, 0, 28)
+		r.Parent = body
+		local rl = Instance.new("UIListLayout")
+		rl.FillDirection = Enum.FillDirection.Horizontal
+		rl.Padding = UDim.new(0, 4)
+		rl.SortOrder = Enum.SortOrder.LayoutOrder
+		rl.Parent = r
+		local made = {}
+		local n = #buttons
+		for i, def in buttons do
+			local b = Instance.new("TextButton")
+			b.LayoutOrder = i
+			b.Size = UDim2.new(1 / n, -4 * (n - 1) / n, 1, 0)
+			b.BackgroundColor3 = def.color
+			b.Font = Theme.Fonts.Bold
+			b.TextSize = 13
+			b.TextColor3 = C.White
+			b.Text = def.text
+			b.AutoButtonColor = true
+			corner(b, 7)
+			b.Activated:Connect(def.onTap)
+			b.Parent = r
+			table.insert(made, b)
+		end
+		return made
+	end
+	local function send(action: string, arg: any?)
+		return function()
+			remote:FireServer(action, arg)
+		end
+	end
+	local function attr(name: string): number
+		return tonumber(player:GetAttribute(name)) or 0
 	end
 
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Job picker and ring
+	local jobRow = row({
+		{
+			text = "◀",
+			color = C.Navy3,
+			onTap = function() end,
+		},
+		{ text = "", color = C.Navy3, onTap = function() end },
+		{ text = "▶", color = C.Navy3, onTap = function() end },
+	})
+	jobRow[1].Size = UDim2.new(0, 30, 1, 0)
+	jobRow[3].Size = UDim2.new(0, 30, 1, 0)
+	jobRow[2].Size = UDim2.new(1, -68, 1, 0)
+	local function showJob()
+		local def = Jobs[jobIds[chosen]]
+		jobRow[2].Text = `{def.displayName}  (L{def.unlockLevel})`
+	end
+	jobRow[1].Activated:Connect(function()
+		chosen = (chosen - 2) % #jobIds + 1
+		showJob()
+	end)
+	jobRow[3].Activated:Connect(function()
+		chosen = chosen % #jobIds + 1
+		showJob()
+	end)
+	showJob()
+	row({
+		{
+			text = "Ring this job",
+			color = C.Emerald,
+			onTap = function()
+				remote:FireServer("RingJob", jobIds[chosen])
+			end,
+		},
+		{ text = "Ring next call", color = C.Navy3, onTap = send("RingNow") },
+	})
+
+	-- Level and stars
+	row({
+		{
+			text = "Level −",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetLevel", attr("Level") - 1)
+			end,
+		},
+		{
+			text = "Level +",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetLevel", attr("Level") + 1)
+			end,
+		},
+		{
+			text = "★ −",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetStars", attr("Stars") - 1)
+			end,
+		},
+		{
+			text = "★ +",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetStars", attr("Stars") + 1)
+			end,
+		},
+	})
+
+	-- Finishing at a set quality
+	row({
+		{ text = "Finish 85%", color = C.Emerald, onTap = send("FinishJob", 0.85) },
+		{ text = "95%", color = C.Emerald, onTap = send("FinishJob", 0.95) },
+		{ text = "100%", color = C.Emerald, onTap = send("FinishJob", 1) },
+	})
+	row({
+		{ text = "Quit (−1 ★)", color = C.Danger, onTap = send("Quit") },
+		{ text = "Cancel", color = C.Navy3, onTap = send("Cancel") },
+		{ text = "Disconnect", color = C.Navy3, onTap = send("Disconnect") },
+	})
+	row({
+		{ text = "Who can call?", color = C.Navy3, onTap = send("Offers") },
+		{ text = "Reset my data", color = C.Navy3, onTap = send("Reset") },
+	})
+
+	local reportLabel = Instance.new("TextLabel")
+	reportLabel.LayoutOrder = nextOrder()
+	reportLabel.BackgroundTransparency = 1
+	reportLabel.Size = UDim2.fromScale(1, 0)
+	reportLabel.AutomaticSize = Enum.AutomaticSize.Y
+	reportLabel.Font = Theme.Fonts.Medium
+	reportLabel.TextSize = 12
+	reportLabel.TextColor3 = C.OffWhite
+	reportLabel.TextXAlignment = Enum.TextXAlignment.Left
+	reportLabel.TextWrapped = true
+	reportLabel.Text = ""
+	reportLabel.Visible = false
+	reportLabel.Parent = body
+	Net.event("DevReport").OnClientEvent:Connect(function(text: unknown)
+		if type(text) == "string" then
+			reportLabel.Text = text
+			reportLabel.Visible = true
+		end
+	end)
+
+	gui.Parent = player:WaitForChild("PlayerGui")
 end
 
 return DevPanelController

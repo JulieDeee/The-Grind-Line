@@ -6,6 +6,8 @@ local Reputation = require("../src/shared/Config/Reputation")
 local Apps = require("../src/shared/Config/Apps")
 local Calls = require("../src/shared/Config/Calls")
 local Jobs = require("../src/shared/Config/Jobs")
+local Quality = require("../src/shared/Config/Quality")
+local ToolMotion = require("../src/shared/Config/ToolMotion")
 local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
@@ -240,27 +242,97 @@ test("every customer has a call line and real jobs", function()
 	eq(NPCs[Calls.FIRST_CALLER].starsRequired, 0, "first caller needs no stars")
 end)
 
-test("who calls next", function()
-	local first = function(_n)
-		return 1
+test("job-first calls", function()
+	local function fixed(...)
+		local values = { ... }
+		local i = 0
+		return function()
+			i += 1
+			return values[(i - 1) % #values + 1]
+		end
 	end
-	local last = function(n)
-		return n
-	end
-	-- A small fixed set (sorted by id): Alvarez (1 star), Henderson (0), Priya (3)
-	local three = {
-		Alvarez = { starsRequired = 1 },
-		Henderson = { starsRequired = 0 },
-		Priya = { starsRequired = 3 },
+	local offers: { Calls.Offer } = {
+		{ jobId = "Gardening", npcId = "Henderson", siteId = "a" },
+		{ jobId = "Gardening", npcId = "Brooks", siteId = "b" },
+		{ jobId = "LawnMowing", npcId = "Alvarez", siteId = "c" },
 	}
-	eq(Calls.pickCaller(three, 0, nil, first), "Henderson", "0 stars: only Henderson")
-	eq(Calls.pickCaller(three, 0, "Henderson", first), "Henderson", "only caller may repeat")
-	eq(Calls.pickCaller(three, 1, nil, first), "Alvarez", "1 star unlocks Alvarez")
-	eq(Calls.pickCaller(three, 1, "Alvarez", first), "Henderson", "avoid repeating the last caller")
-	eq(Calls.pickCaller(three, 2, nil, last), "Henderson", "Priya still locked at 2 stars")
-	eq(Calls.pickCaller(three, 3, nil, last), "Priya", "3 stars unlocks Priya")
-	eq(Calls.pickCaller({}, 5, nil, first), nil, "nobody to call")
-	eq(Calls.pickCaller({ A = { starsRequired = 4 } }, 1, nil, first), nil, "nobody eligible")
+	eq(Calls.pickOffer({}, {}, nil, fixed(0)), nil, "nothing to offer")
+	-- Sorted job ids: Gardening, LawnMowing. A low roll picks Gardening, a high one mowing.
+	eq(Calls.pickOffer(offers, {}, nil, fixed(0.1, 0)).jobId, "Gardening", "low roll")
+	eq(Calls.pickOffer(offers, {}, nil, fixed(0.9, 0)).jobId, "LawnMowing", "high roll")
+	-- Gardening was just offered: its weight drops to 0.25 of 1.25, so a 0.3 roll is mowing.
+	eq(
+		Calls.pickOffer(offers, { "Gardening" }, nil, fixed(0.3, 0)).jobId,
+		"LawnMowing",
+		"recent job less likely"
+	)
+	eq(Calls.pickOffer(offers, { "Gardening" }, nil, fixed(0.1, 0)).jobId, "Gardening", "but still possible")
+	-- Second to last: weight 0.5 of 1.5, so a 0.4 roll is mowing.
+	eq(
+		Calls.pickOffer(offers, { "CarWash", "Gardening" }, nil, fixed(0.4, 0)).jobId,
+		"LawnMowing",
+		"2nd last"
+	)
+	-- Only one job type: offered even though it was just offered.
+	local one = { offers[1], offers[2] }
+	eq(Calls.pickOffer(one, { "Gardening" }, nil, fixed(0.99, 0)).jobId, "Gardening", "only job type repeats")
+	-- The last caller is skipped when someone else wants the job (sorted: Brooks, Henderson).
+	eq(Calls.pickOffer(one, {}, "Brooks", fixed(0, 0)).npcId, "Henderson", "skip the last caller")
+	eq(Calls.pickOffer({ offers[1] }, {}, "Henderson", fixed(0, 0)).npcId, "Henderson", "unless nobody else")
+end)
+
+test("quitting again soon waits longer", function()
+	eq(Calls.gapAfterQuit({ 100 }, 100, 8), 8, "a first quit: the normal wait")
+	eq(Calls.gapAfterQuit({ 200, 100 }, 200, 8), 30, "a second within 5 minutes")
+	eq(Calls.gapAfterQuit({ 300, 200, 100 }, 300, 8), 60, "a third")
+	eq(Calls.gapAfterQuit({ 400, 300, 200, 100 }, 400, 8), 90, "a fourth or more")
+	eq(Calls.gapAfterQuit({ 1000, 100 }, 1000, 8), 8, "an old quit doesn't count")
+end)
+
+test("the approved job table", function()
+	local want = {
+		Gardening = { 1, 50, 25, 30 },
+		LawnMowing = { 2, 75, 35, 30 },
+		CarWash = { 2, 100, 45, 35 },
+	}
+	for id, w in want do
+		local job = Jobs[id]
+		eq(job.unlockLevel, w[1], `{id} level`)
+		eq(job.pay, w[2], `{id} pay`)
+		eq(job.xp, w[3], `{id} XP`)
+		eq(job.minSeconds, w[4], `{id} minimum time`)
+		eq(job.estimatedSeconds >= job.minSeconds, true, `{id} estimate is realistic`)
+	end
+	local orders = {}
+	for id, job in Jobs do
+		eq(orders[job.order], nil, `{id} order is unique`)
+		orders[job.order] = id
+		eq(job.unlockLevel >= 1 and job.unlockLevel <= Levels.MAX_LEVEL, true, `{id} level in range`)
+	end
+	eq(NPCs.Priya.starsRequired, 1, "car wash customers call from 1 star")
+	eq(NPCs.Kim.starsRequired, 1, "car wash customers call from 1 star")
+end)
+
+test("quality and tips", function()
+	eq(Quality.tip(100, 0.85), 0, "85%: base pay only")
+	eq(Quality.tip(100, 0.9499), 0, "just under 95%")
+	eq(Quality.tip(100, 19 / 20), 10, "95%: 10% tip")
+	eq(Quality.tip(75, 0.99), 8, "99%: 10%, rounded")
+	eq(Quality.tip(75, 1), 15, "100%: 20% tip")
+	eq(select(2, Quality.tierFor(1)), "Perfect", "perfect label")
+	eq(select(2, Quality.tierFor(0.9)), nil, "no label below 95%")
+	eq(Quality.isMeasured(nil, 0.85), true, "a normal step is measured")
+	eq(Quality.isMeasured(1, 0.85), false, "a must-do-all step is not")
+	-- Gardening: weeds 18/20, leaves 20/20, planting and watering (mandatory) don't count.
+	local q = Quality.average({ true, true, false, false }, { 18, 20, 10, 10 }, { 20, 20, 10, 10 })
+	eq(q, 0.95, "average of the measured steps")
+	eq(Quality.average({ false }, { 3 }, { 3 }), 1, "nothing measured: full quality")
+	eq(Quality.average({ true }, { 0 }, { 0 }), 1, "an empty step doesn't count")
+	eq(Quality.percent(0.996), 99, "99.6% is not shown as 100%")
+	eq(Quality.percent(1), 100, "100%")
+	eq(Steps.canMoveOn({ first = 1, last = 20, needed = 20, minimum = 17 }, 16), false, "under the minimum")
+	eq(Steps.canMoveOn({ first = 1, last = 20, needed = 20, minimum = 17 }, 17), true, "at the minimum")
+	eq(Steps.canMoveOn({ first = 1, last = 6, needed = 6 }, 5), false, "mandatory: all of it")
 end)
 
 test("several customers call brand-new players, one customer per house", function()
@@ -433,6 +505,26 @@ test("server speed check", function()
 	eq(Grid.fastEnough(Grid.BURST + 1, 0, 25), false, "but no more at once")
 	eq(Grid.fastEnough(260, 10, 25), true, "25 a second for 10 s")
 	eq(Grid.fastEnough(300, 10, 25), false, "too fast")
+end)
+
+test("tool motion", function()
+	for name, motion in ToolMotion.TOOLS do
+		for i = 0, 40 do
+			local x, y, z = ToolMotion.offset(motion, i * 0.037)
+			local far = math.sqrt(x * x + y * y + z * z)
+			eq(far <= motion.size * 1.05 + 1e-9, true, `{name} stays within its size`)
+		end
+		if motion.hand then
+			eq(#motion.hand, 3, `{name} hand is x, y, z`)
+			eq(motion.hand[3] < 0, true, `{name} works in front of the body`)
+			-- Within an arm's reach of the right shoulder (about 1, 1.3, 0 from the root).
+			local dx, dy, dz = motion.hand[1] - 1, motion.hand[2] - 1.3, motion.hand[3]
+			eq(math.sqrt(dx * dx + dy * dy + dz * dz) < 3.2, true, `{name} is within reach`)
+		end
+	end
+	local x, y, z = ToolMotion.offset(ToolMotion.TOOLS.Sponge, 0)
+	eq(x, ToolMotion.TOOLS.Sponge.size, "a circle starts at its right edge")
+	eq(y == 0 and z == 0, true, "a circle stays in its plane")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

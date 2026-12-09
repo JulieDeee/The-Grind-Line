@@ -20,11 +20,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 local PropService = require(script.Parent.PropService)
 
 local EquipmentService = {}
 
 local NAME = "JobEquipment"
+local ARM = "JobArm" -- the IKControls that put the hands on the tool
+local HAND_TARGET = "JobHandTarget" -- where the right hand goes, moved by each screen
 local RED = Color3.fromRGB(205, 52, 44)
 local DARK = Color3.fromRGB(38, 40, 44)
 local STEEL = Color3.fromRGB(190, 194, 200)
@@ -58,8 +61,9 @@ local function part(
 	return p
 end
 
--- Welds every part of the model to `base`, and `base` to the character part `to`.
-local function weldAll(model: Model, base: BasePart, to: BasePart)
+-- Welds every part of the model to `base`, and `base` to the character part `to`. A `movable`
+-- tool is joined by a Weld named "Attach" whose C0 each screen moves (the rake's strokes).
+local function weldAll(model: Model, base: BasePart, to: BasePart, movable: boolean?)
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") and p ~= base then
 			local weld = Instance.new("WeldConstraint")
@@ -68,10 +72,46 @@ local function weldAll(model: Model, base: BasePart, to: BasePart)
 			weld.Parent = p
 		end
 	end
+	if movable then
+		local weld = Instance.new("Weld")
+		weld.Name = "Attach"
+		weld.Part0 = to
+		weld.Part1 = base
+		weld.C0 = to.CFrame:ToObjectSpace(base.CFrame)
+		weld.Parent = base
+		return
+	end
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = to
 	weld.Part1 = base
 	weld.Parent = base
+end
+
+-- A point on `holder` at the world position `at`, for a hand to hold.
+local function gripPoint(holder: BasePart, name: string, at: Vector3): Attachment
+	local attachment = Instance.new("Attachment")
+	attachment.Name = name
+	attachment.Parent = holder
+	attachment.WorldPosition = at
+	return attachment
+end
+
+-- Puts one arm on IK: its hand reaches for `target` (the elbow bends naturally). A `turned` hand
+-- also takes the target's angle (a tool held in the hand); otherwise only its place (a handle).
+local function armTo(character: Model, humanoid: Humanoid, side: string, target: Attachment, turned: boolean?)
+	local upper = character:FindFirstChild(`{side}UpperArm`)
+	local hand = character:FindFirstChild(`{side}Hand`)
+	if not (upper and upper:IsA("BasePart") and hand and hand:IsA("BasePart")) then
+		return -- not an R15 body: the tool is still held, the arm just doesn't follow it
+	end
+	local ik = Instance.new("IKControl")
+	ik.Name = ARM
+	ik.Type = if turned then Enum.IKControlType.Transform else Enum.IKControlType.Position
+	ik.ChainRoot = upper
+	ik.EndEffector = hand
+	ik.Target = target
+	ik.SmoothTime = 0.05
+	ik.Parent = humanoid
 end
 
 -- Water sprinkling from a watering can's spout (the client emits bursts from it: "Water").
@@ -211,6 +251,12 @@ local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	end
 
 	weldAll(model, deck, root)
+	-- Both hands on the grip bar.
+	local character = humanoid.Parent :: Model
+	for _, side in { "Left", "Right" } do
+		local x = if side == "Left" then -0.55 else 0.55
+		armTo(character, humanoid, side, gripPoint(deck, `{side}Grip`, (grip * CFrame.new(x, 0, 0)).Position))
+	end
 end
 
 -- A leaf rake held across the body: the head on the ground `ahead` studs in front, the handle up
@@ -272,7 +318,11 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 			end
 		end
 	end
-	weldAll(model, head, root)
+	weldAll(model, head, root, true)
+	-- Right hand near the top of the handle, left hand lower down it.
+	local character = humanoid.Parent :: Model
+	armTo(character, humanoid, "Right", gripPoint(head, "RightGrip", grip))
+	armTo(character, humanoid, "Left", gripPoint(head, "LeftGrip", grip:Lerp(neck, 0.35)))
 end
 
 -- Something held in the right hand, pointing forward.
@@ -455,14 +505,45 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		spray.EmissionDirection = Enum.NormalId.Front
 		spray.Parent = nozzle
 	end
+	-- The hand works at a point in front of the body that each screen moves (ToolMotion); the tool
+	-- is turned in the hand to suit that pose.
+	local motion = ToolMotion.TOOLS[tool]
+	if motion and motion.grip then
+		local turn = at * CFrame.Angles(math.rad(motion.grip), 0, 0) * at:Inverse()
+		for _, p in model:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.CFrame = turn * p.CFrame
+			end
+		end
+	end
 	weldAll(model, base, hand)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if motion and motion.hand and root and humanoid then
+		local target = Instance.new("Attachment")
+		target.Name = HAND_TARGET
+		target.CFrame = ToolMotion.handAt(motion, 0, 0)
+		target.Parent = root
+		armTo(character, humanoid, "Right", target, true)
+	end
 end
 
 local function remove(player: Player)
 	local character = player.Character
-	local old = character and character:FindFirstChild(NAME)
+	if not character then
+		return
+	end
+	local old = character:FindFirstChild(NAME)
 	if old then
 		old:Destroy()
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	for _, holder in { humanoid, character:FindFirstChild("HumanoidRootPart") } do
+		for _, child in (holder :: Instance):GetChildren() do
+			if child.Name == ARM or child.Name == HAND_TARGET then
+				child:Destroy()
+			end
+		end
 	end
 end
 

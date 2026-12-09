@@ -5,6 +5,7 @@ local CONTROLLER_ORDER = {
 	"PhoneController",
 	"NavigationController",
 	"WorkController",
+	"ToolMotionController",
 	"DevPanelController",
 }
 

@@ -14,8 +14,10 @@ local Net = {}
 
 -- name -> class
 local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
-	-- Studio-only test helper (server ignores it outside Studio).
+	-- Studio-only test helper: (action: string, arg: any?). The server ignores it outside Studio.
 	DevAction = "RemoteEvent",
+	-- Server -> client: (text: string) a Studio dev panel report (who can call, reservations...).
+	DevReport = "RemoteEvent",
 	-- Server -> client: the player's Bank payments (newest first), sent after every change.
 	BankHistory = "RemoteEvent",
 	-- Client asks once on join for the same list. No arguments.
@@ -30,15 +32,21 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- attribute shows the saved value.
 	SetSetting = "RemoteEvent",
 	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, step, clearedCount,
-	-- needed }; the counts are for the current step) or nil, plus an optional message to show.
+	-- needed, minimum }; the counts are for the current step: needed is all its spots, minimum what
+	-- lets the player move on) or nil, plus an optional message to show.
 	JobUpdate = "RemoteEvent",
 	-- Client -> server: ({ number }) the spots the player just cleared (indices into the spots list
 	-- WorkUpdate sent when the work started).
 	JobAction = "RemoteEvent",
-	-- Server -> client: (step, cleared, needed, refused: { number }) after each JobAction. The
-	-- counts are for the step being worked on (it may have just moved on to the next one).
+	-- Server -> client: (step, cleared, total, refused: { number }, minimum) after each JobAction or
+	-- JobCommand. The counts are for the step being worked on (it may have just moved on); from
+	-- `minimum` on, the player may move on (Next step / Finish job).
 	JobProgress = "RemoteEvent",
-	-- Server -> client: a finished job's reward ({ npcId, jobId, pay, xp, stars, level, leveledUp }).
+	-- Client -> server: ("MoveOn" | "Quit"). MoveOn: Next step / Finish job once the current step has
+	-- its minimum. Quit: abandon the job (the player confirmed it; −1 star).
+	JobCommand = "RemoteEvent",
+	-- Server -> client: a finished job's reward ({ npcId, jobId, pay, tip, tipShare, total, quality
+	-- (0-100), tier, xp, stars, level, leveledUp }). pay is the base pay; total = pay + tip.
 	JobReward = "RemoteEvent",
 	-- Server -> every client: (ownerUserId, work | nil, finished?) a job's work started
 	-- ({ callId, siteId, jobId, spots, normals, steps, cleared }) or ended (normals: which way each spot
@@ -48,7 +56,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- leftovers it tidied away when a step was done.
 	WorkCleared = "RemoteEvent",
 	-- Client asks once on join for the work already going on: { [ownerUserId as string]: work }, and
-	-- the finished gardens whose flowers are still planted: { [siteId]: work } (every spot cleared).
+	-- finished work that still shows (planted beds, a mowed lawn, a clean car): { [siteId]: work }
+	-- (every spot cleared).
 	GetWork = "RemoteFunction",
 }
 

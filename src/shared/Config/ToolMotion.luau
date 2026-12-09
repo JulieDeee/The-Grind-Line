@@ -1,0 +1,100 @@
+--!strict
+-- How the arms and tools move while working (code-driven, no animation assets).
+-- The server puts IKControls on the character (EquipmentService):
+--   * two-handed tools (mower, rake): each hand goes to a grip on the tool's handle.
+--   * a tool in the right hand: the hand goes to a target point near the body, which every
+--     player's screen moves along the tool's motion below (ToolMotionController).
+-- `hand` is where the right hand works, from the character's root: x right, y up, z back
+-- (so −z is in front). `wave` is the motion around it, `size` how far (studs), `rate` how fast
+-- (times a second). `turn` tips the hand (degrees, fingers forward when positive) to suit how far
+-- the arm reaches out, and `grip` turns the tool in the hand (degrees, tip down when negative):
+-- tools are built for a hand hanging at the side. A new tool only needs an entry here.
+-- Plain numbers (no Roblox types until handAt), so Lune can test it.
+
+local ToolMotion = {}
+
+export type Wave = "Stab" | "Circle" | "Wipe" | "Sweep" | "Bob" | "Push"
+export type Motion = {
+	hand: { number }?, -- x, y, z; nil: two-handed, the hands hold the handle
+	wave: Wave,
+	size: number,
+	rate: number,
+	turn: number?,
+	grip: number?,
+}
+
+local TOOLS: { [string]: Motion } = {
+	-- Digging: down into the bed and back up.
+	Trowel = {
+		hand = { 0.7, -1.15, -1.35 },
+		wave = "Stab",
+		size = 0.35,
+		rate = 1.6,
+		turn = 25,
+		grip = -80,
+	},
+	-- Held out over the bed, rocking gently as it pours.
+	WateringCan = {
+		hand = { 0.95, -0.35, -1.35 },
+		wave = "Bob",
+		size = 0.1,
+		rate = 0.7,
+		turn = 40,
+		grip = -70,
+	},
+	-- Scrubbing in small circles.
+	Sponge = { hand = { 0.55, 0.1, -1.75 }, wave = "Circle", size = 0.3, rate = 1.3, turn = 70 },
+	-- Wiping side to side.
+	Cloth = { hand = { 0.45, 0.2, -1.75 }, wave = "Wipe", size = 0.45, rate = 1, turn = 70 },
+	-- Aiming the spray back and forth.
+	Hose = {
+		hand = { 0.6, 0.35, -1.75 },
+		wave = "Sweep",
+		size = 0.4,
+		rate = 0.55,
+		turn = 70,
+		grip = -70,
+	},
+	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
+	-- player; its hands stay on the grip without an entry here.)
+	Rake = { wave = "Push", size = 0.45, rate = 0.85 },
+}
+
+ToolMotion.TOOLS = TOOLS
+
+-- Where the motion is at time t (seconds), as x, y, z away from its resting place.
+function ToolMotion.offset(motion: Motion, t: number): (number, number, number)
+	local a = t * motion.rate * 2 * math.pi
+	local s = motion.size
+	if motion.wave == "Stab" then
+		-- Down into the soil and back up, the blade pushing forward a little as it goes in.
+		local dip = math.abs(math.sin(a / 2))
+		return 0, -s * dip ^ 0.6, -s * 0.3 * dip
+	elseif motion.wave == "Circle" then
+		return math.cos(a) * s, math.sin(a) * s, 0
+	elseif motion.wave == "Wipe" then
+		return math.sin(a) * s, math.abs(math.cos(a)) * s * 0.15, 0
+	elseif motion.wave == "Sweep" then
+		return math.sin(a) * s, math.sin(a * 2) * s * 0.1, 0
+	elseif motion.wave == "Push" then
+		return 0, 0, math.sin(a) * s
+	end
+	return 0, math.sin(a) * s, 0
+end
+
+-- In the game: where the right hand goes (from the root), turned as the tool needs, at time t.
+-- `strength` (0 to 1) scales the motion.
+function ToolMotion.handAt(motion: Motion, t: number, strength: number): CFrame
+	local hand = motion.hand or { 0, 0, 0 }
+	local x, y, z = ToolMotion.offset(motion, t)
+	local at = Vector3.new(hand[1] + x * strength, hand[2] + y * strength, hand[3] + z * strength)
+	return CFrame.new(at) * CFrame.Angles(math.rad(motion.turn or 0), 0, 0)
+end
+
+-- In the game: the offset as a Vector3, scaled by `strength`.
+function ToolMotion.offsetVector(motion: Motion, t: number, strength: number): Vector3
+	local x, y, z = ToolMotion.offset(motion, t)
+	return Vector3.new(x, y, z) * strength
+end
+
+return ToolMotion

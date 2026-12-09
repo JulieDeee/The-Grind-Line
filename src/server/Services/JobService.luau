@@ -2,25 +2,33 @@
 --
 --   * Job sites are map parts with "JobType" and "Address" attributes. A house's site for one job
 --     type may be several parts (the two flower beds), grouped by the lot.
---   * A site is reserved for one player from the moment its customer calls until the job ends,
---     so two players never get the same lawn. CallService skips customers whose site is taken.
+--   * A property (a house, a shop, an apartment unit: the site's "Property" attribute, else its
+--     address) is reserved for one player from the moment its customer calls until the job ends,
+--     whatever the job: nobody blows leaves across a lawn someone else is mowing. CallService skips
+--     customers whose property is taken.
 --   * Phases: "Travel" (heading to the site) -> "Working" (arrived: clear the spots, see Config/Jobs)
 --     -> finished or not finished. The server decides when the player has arrived.
 --   * A job's work is one or more steps (gardening: weeds, leaves, plant, water). All the spots of
 --     every step are laid out when the work starts; only the current step's spots can be cleared.
---     When a step has enough, its leftovers are tidied away, the player gets the next step's tool,
---     and the next step starts.
+--     Once a measured step has its minimum (85%), the player may move on (Next step / Finish job,
+--     JobCommand) or keep going for a better tip; clearing every spot moves on by itself. Moving on
+--     tidies the step's leftovers away and hands over the next step's tool. Quality (the share the
+--     player cleared themselves) sets the tip (Config/Quality).
 --   * The client only says which spots it cleared (JobAction); the server checks each one and
 --     decides when the job is done. Pay and XP come from Config/Jobs, never from the client.
 --   * Every player sees every job's work (WorkUpdate, WorkCleared): the tall grass going down as
 --     someone mows, weeds being pulled.
---   * Leaving the game ends the job with no penalty.
+--   * Leaving the game, a crash or a server shutdown ends the job with no penalty, and so does a job
+--     the game cancels. Only a quit the player confirmed costs a star (once per job).
+--   * Finished work stays done (mowed lawn, clean car, planted flowers) until the next job of that
+--     type at that site starts.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
@@ -50,9 +58,9 @@ type Site = {
 	id: string,
 	jobType: string,
 	address: string,
+	property: string, -- what gets reserved: one job at a time per property
 	parts: { BasePart },
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
-	reservedBy: Player?,
 }
 
 export type Phase = "Travel" | "Working"
@@ -70,7 +78,9 @@ type Job = {
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
 	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
-	counts: { number }, -- spots cleared in each step
+	counts: { number }, -- spots cleared in each step (with leftovers tidied away when moving on)
+	earned: { number }, -- spots the player cleared themselves in each step (the quality)
+	measured: { boolean }, -- steps that count toward quality (threshold under 100%)
 	step: number, -- the step being worked on (one past the last when all are done)
 	stepStartedAt: number,
 	cleared: { [number]: true },
@@ -80,11 +90,15 @@ local JobService = {}
 
 local sites: { [string]: Site } = {}
 local siteByAddress: { [string]: string } = {} -- "16 Oak Ln|Gardening" -> site id
+local reservedBy: { [string]: Player } = {} -- property -> the player it is reserved for
 local jobs: { [Player]: Job } = {}
--- Finished gardens whose flowers are still planted, by site id: the work as it was when finished
--- (every spot cleared), so a player who joins later sees the flowers too.
-local gardens: { [string]: { [string]: any } } = {}
-local endedCallbacks: { (player: Player, finished: boolean) -> () } = {}
+-- Finished work that stays done (planted flowers, a mowed lawn, a clean car), by site id: the work
+-- as it was when finished (every spot cleared), so a player who joins later sees it too. Taken
+-- away when the next job of that type at that site starts.
+local kept: { [string]: { [string]: any } } = {}
+-- How a job ended: finished, quit (the player confirmed), cancelled by the game, or the player left.
+export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left"
+local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -> () } = {}
 
 local function scanSites()
 	local map = Workspace:WaitForChild("Map", 30)
@@ -100,7 +114,15 @@ local function scanSites()
 			local id = `{lotId}:{jobType}`
 			local site = sites[id]
 			if not site then
-				site = { id = id, jobType = jobType, address = address, parts = {}, target = Vector3.zero }
+				local property = part:GetAttribute("Property")
+				site = {
+					id = id,
+					jobType = jobType,
+					address = address,
+					property = if type(property) == "string" then property else address,
+					parts = {},
+					target = Vector3.zero,
+				}
 				sites[id] = site
 				siteByAddress[`{address}|{jobType}`] = id
 			end
@@ -285,6 +307,7 @@ local function startWork(job: Job, site: Site)
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
 	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}
+	job.earned, job.measured = {}, {}
 	for s, step in def.steps do
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
 		local positions: { Vector3 }, faces: { Vector3 }
@@ -300,12 +323,17 @@ local function startWork(job: Job, site: Site)
 		local first = #job.spots + 1
 		table.move(positions, 1, #positions, first, job.spots)
 		table.move(faces, 1, #faces, first, job.normals)
+		-- The step moves on by itself once every spot is cleared; the player may move it on sooner,
+		-- once its minimum is cleared.
 		job.steps[s] = {
 			first = first,
 			last = #job.spots,
-			needed = Grid.needed(#positions, step.threshold or def.completionThreshold),
+			needed = #positions,
+			minimum = Grid.needed(#positions, step.threshold or def.completionThreshold),
 		}
 		job.counts[s] = 0
+		job.earned[s] = 0
+		job.measured[s] = Quality.isMeasured(step.threshold, def.completionThreshold)
 	end
 	job.step = Steps.current(job.steps, job.counts)
 	if def.steps[1] and def.steps[1].surface == "Car" then
@@ -320,23 +348,24 @@ local function removeExtras(job: Job)
 	table.clear(job.extras)
 end
 
--- The current step's progress: step, spots cleared, spots needed. After the last step: the last
--- step, full.
-local function progress(job: Job): (number, number, number)
+-- The current step's progress: step, spots cleared, spots in the step, the minimum to move on.
+-- After the last step: the last step, full.
+local function progress(job: Job): (number, number, number, number)
 	local last = #job.steps
 	if last == 0 then
-		return 1, 0, 0
+		return 1, 0, 0, 0
 	end
 	local s = math.min(job.step, last)
-	local needed = job.steps[s].needed
-	return s, if job.step > last then needed else job.counts[s], needed
+	local range = job.steps[s]
+	local total, minimum = range.needed, range.minimum or range.needed
+	return s, if job.step > last then total else job.counts[s], total, minimum
 end
 
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
-		local step, cleared, needed = progress(job)
+		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
 			npcId = job.npcId,
@@ -346,7 +375,8 @@ local function send(player: Player, message: string?)
 			phase = job.phase,
 			step = step,
 			clearedCount = cleared,
-			needed = needed,
+			needed = total,
+			minimum = minimum,
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
@@ -370,7 +400,7 @@ local function workInfo(job: Job)
 	}
 end
 
-local function finish(player: Player, finished: boolean, message: string?)
+local function finish(player: Player, finished: boolean, message: string?, reason: EndReason?)
 	local job = jobs[player]
 	if not job then
 		return
@@ -379,21 +409,21 @@ local function finish(player: Player, finished: boolean, message: string?)
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
-	if job.phase == "Working" and finished and job.jobId == "Gardening" then
-		-- The flowers stay planted (everyone sees them) until the next gardening job there starts.
-		local garden = workInfo(job)
-		garden.cleared = {}
+	if job.phase == "Working" and finished then
+		-- The finished work stays done (everyone sees it) until the next job of this type here.
+		local done = workInfo(job)
+		done.cleared = {}
 		for index in job.spots do
-			table.insert(garden.cleared, index)
+			table.insert(done.cleared, index)
 		end
-		gardens[job.siteId] = garden
+		kept[job.siteId] = done
 	end
 	if job.phase == "Working" then
 		Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, finished)
 	end
 	send(player, message)
 	for _, callback in endedCallbacks do
-		task.spawn(callback, player, finished)
+		task.spawn(callback, player, finished, reason or (if finished then "Finished" else "Cancelled"))
 	end
 end
 
@@ -403,25 +433,34 @@ function JobService.siteFor(npcId: string, jobId: string): string?
 	return npc and siteByAddress[`{npc.address}|{jobId}`]
 end
 
--- True if nobody else has the site reserved.
+-- True if nobody else has the site's property reserved (one job per property at a time).
 function JobService.isFree(siteId: string, player: Player?): boolean
 	local site = sites[siteId]
-	return site ~= nil and (site.reservedBy == nil or site.reservedBy == player)
+	if not site then
+		return false
+	end
+	local holder = reservedBy[site.property]
+	return holder == nil or holder == player
 end
 
 function JobService.reserve(player: Player, siteId: string): boolean
 	if not JobService.isFree(siteId, player) then
 		return false
 	end
-	sites[siteId].reservedBy = player
+	reservedBy[sites[siteId].property] = player
 	return true
 end
 
 function JobService.release(player: Player, siteId: string?)
 	local site = siteId and sites[siteId]
-	if site and site.reservedBy == player then
-		site.reservedBy = nil
+	if site and reservedBy[site.property] == player then
+		reservedBy[site.property] = nil
 	end
+end
+
+-- Every property and who has it (the Studio dev panel lists them).
+function JobService.reservations(): { [string]: Player }
+	return table.clone(reservedBy)
 end
 
 -- The player accepted a call: the job starts with the walk there. The site must already be
@@ -443,6 +482,8 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		extras = {},
 		steps = {},
 		counts = {},
+		earned = {},
+		measured = {},
 		step = 1,
 		stepStartedAt = 0,
 		cleared = {},
@@ -454,15 +495,31 @@ function JobService.getJob(player: Player): Job?
 	return jobs[player]
 end
 
--- Job done: pay, XP and +1 star, then the next call comes. The player's screen shows a reward
--- card (JobReward), sent before the money so the card is up when the cash starts counting.
-function JobService.complete(player: Player)
+-- How well the job was done, 0 to 1: the average share of each measured step the player cleared
+-- themselves (leftovers tidied away when they moved on don't count).
+function JobService.quality(job: Job): number
+	local totals = {}
+	for s, range in job.steps do
+		totals[s] = range.needed
+	end
+	return Quality.average(job.measured, job.earned, totals)
+end
+
+-- Job done: base pay, a tip for excellent work, XP and +1 star, then the next call comes. The
+-- player's screen shows a reward card (JobReward), sent before the money so the card is up when
+-- the cash starts counting. Base pay and the tip go to the Bank as two payments.
+-- `qualityOverride` is for the Studio dev panel only.
+function JobService.complete(player: Player, qualityOverride: number?)
 	local job = jobs[player]
 	local data = PlayerDataService.get(player)
 	if not job or not data then
 		return
 	end
 	local def = Jobs[job.jobId]
+	local npc = NPCs[job.npcId]
+	local quality = math.clamp(qualityOverride or JobService.quality(job), 0, 1)
+	local tipShare, tier = Quality.tierFor(quality)
+	local tip = Quality.tip(def.pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
 	local levelAfter = Levels.fromTotalXp(data.TotalXP + def.xp).level
 	local starsBefore = data.Stars
@@ -470,28 +527,92 @@ function JobService.complete(player: Player)
 		npcId = job.npcId,
 		jobId = job.jobId,
 		pay = def.pay,
+		tip = tip,
+		tipShare = tipShare,
+		total = def.pay + tip,
+		quality = Quality.percent(quality),
+		tier = tier,
 		xp = def.xp,
 		level = levelAfter,
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
 	EconomyService.addCash(player, def.pay, `Job: {def.displayName}`)
+	if tip > 0 then
+		EconomyService.addCash(player, tip, `Tip: {if npc then npc.displayName else def.displayName}`)
+	end
 	ProgressionService.addXp(player, def.xp)
 	ReputationService.recordJobFinished(player)
-	finish(player, true)
+	PlayerDataService.update(player, function(d)
+		local stats = d.Stats
+		stats.BaseEarnings += def.pay
+		stats.TipsEarned += tip
+		stats.ByJob[job.jobId] = (stats.ByJob[job.jobId] or 0) + 1
+		if quality >= 1 then
+			stats.PerfectJobs += 1
+		end
+		local contact = d.Contacts[job.npcId] or { unlocked = true, jobsDone = 0, metAt = os.time() }
+		contact.unlocked = true
+		contact.jobsDone += 1
+		contact.byJob = contact.byJob or {}
+		local byJob = contact.byJob :: { [string]: number }
+		byJob[job.jobId] = (byJob[job.jobId] or 0) + 1
+		contact.lastJobAt = os.time()
+		d.Contacts[job.npcId] = contact
+	end)
+	finish(player, true) -- the job is gone after this, so it can never pay twice
 end
 
--- Accepted but not finished (quit or out of time): −1 star.
+-- The player confirmed they are abandoning the accepted job: −1 star (never below 0), no pay, no
+-- XP. Once per job: the job is gone after the first call.
 function JobService.abandon(player: Player)
 	if not jobs[player] then
 		return
 	end
-	ReputationService.recordJobNotFinished(player)
-	finish(player, false)
+	ReputationService.recordJobAbandoned(player)
+	finish(player, false, "Assignment abandoned  ·  −1 ★", "Quit")
 end
 
--- Runs callback(player, finished) whenever a job ends (CallService uses it to time the next call).
-function JobService.onEnded(callback: (player: Player, finished: boolean) -> ())
+-- The game ends the job (a site went missing, a dev reset): no penalty.
+function JobService.cancel(player: Player, message: string?)
+	if jobs[player] then
+		finish(player, false, message)
+	end
+end
+
+-- Next step / Finish job: once the current step has its minimum, tidy its leftovers away and move
+-- on (finishing the job after the last step, once its minimum time has passed).
+local function moveOn(player: Player, job: Job)
+	local s = job.step
+	local range = job.steps[s]
+	if job.phase ~= "Working" or not range or not Steps.canMoveOn(range, job.counts[s]) then
+		return
+	end
+	local tidied = {}
+	for index = range.first, range.last do
+		if not job.cleared[index] then
+			job.cleared[index] = true
+			job.counts[s] += 1
+			table.insert(tidied, index)
+		end
+	end
+	local before = s
+	local def = Jobs[job.jobId]
+	job.step = Steps.current(job.steps, job.counts)
+	job.stepStartedAt = os.clock()
+	local nextStep = def.steps[job.step]
+	if nextStep and nextStep.tool ~= def.steps[before].tool then
+		EquipmentService.give(player, nextStep.tool, nextStep.ahead)
+	end
+	local step, cleared, total, minimum = progress(job)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum)
+	if #tidied > 0 then
+		Net.event("WorkCleared"):FireAllClients(player.UserId, tidied)
+	end
+end
+
+-- Runs callback(player, finished, reason) whenever a job ends (CallService times the next call).
+function JobService.onEnded(callback: (player: Player, finished: boolean, reason: EndReason) -> ())
 	table.insert(endedCallbacks, callback)
 end
 
@@ -570,18 +691,43 @@ local function clearSpots(player: Player, indices: unknown)
 		if near and Grid.fastEnough(job.counts[s] + 1, elapsed, step.maxPerSecond) then
 			job.cleared[index] = true
 			job.counts[s] += 1
+			job.earned[s] += 1
 			table.insert(accepted, index)
 			advance(player, job, accepted)
 		else
 			table.insert(refused, index)
 		end
 	end
-	local step, cleared, needed = progress(job)
-	Net.event("JobProgress"):FireClient(player, step, cleared, needed, refused)
+	local step, cleared, total, minimum = progress(job)
+	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum)
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
 	end
 	finishIfDone(player, job)
+end
+
+-- The player left (a disconnect, a crash, the server closing): no penalty, just free the property
+-- and take the work away. The Studio dev panel runs it too, to test that.
+function JobService.dropFor(player: Player)
+	local job = jobs[player]
+	jobs[player] = nil
+	if job then
+		JobService.release(player, job.siteId)
+		EquipmentService.take(player)
+		removeExtras(job)
+		if job.phase == "Working" then
+			Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, false)
+		end
+		send(player)
+		for _, callback in endedCallbacks do
+			task.spawn(callback, player, false, "Left")
+		end
+	end
+	for property, holder in reservedBy do
+		if holder == player then
+			reservedBy[property] = nil
+		end
+	end
 end
 
 function JobService.Init()
@@ -589,42 +735,40 @@ function JobService.Init()
 end
 
 function JobService.Start()
-	Players.PlayerRemoving:Connect(function(player)
-		-- No penalty for leaving; just free the site.
-		local job = jobs[player]
-		jobs[player] = nil
-		if job then
-			JobService.release(player, job.siteId)
-			removeExtras(job)
-			if job.phase == "Working" then
-				Net.event("WorkUpdate"):FireAllClients(player.UserId, nil, false)
-			end
-		end
-		for _, site in sites do
-			if site.reservedBy == player then
-				site.reservedBy = nil
-			end
-		end
-	end)
+	Players.PlayerRemoving:Connect(JobService.dropFor)
 
-	-- A player who joins sees the work already going on (user id -> work), and the finished gardens
-	-- whose flowers are still planted (site id -> work).
+	-- A player who joins sees the work already going on (user id -> work), and finished work that
+	-- is still done (site id -> work).
 	local askLimiter = RateLimiter.new(3, 0.5)
 	Net.func("GetWork").OnServerInvoke = function(player: Player)
 		local list = {}
-		local kept = {}
+		local done = {}
 		if askLimiter:allow(player) then
 			for owner, job in jobs do
 				if job.phase == "Working" then
 					list[tostring(owner.UserId)] = workInfo(job)
 				end
 			end
-			for siteId, garden in gardens do
-				kept[siteId] = garden
+			for siteId, work in kept do
+				done[siteId] = work
 			end
 		end
-		return list, kept
+		return list, done
 	end
+
+	-- Next step / Finish job, and Quit (after the player confirmed it on the job card).
+	local commandLimiter = RateLimiter.new(4, 1)
+	Net.event("JobCommand").OnServerEvent:Connect(function(player: Player, command: unknown)
+		local job = jobs[player]
+		if not job or type(command) ~= "string" or not commandLimiter:allow(player) then
+			return
+		end
+		if command == "MoveOn" then
+			moveOn(player, job)
+		elseif command == "Quit" then
+			JobService.abandon(player)
+		end
+	end)
 
 	local limiter = RateLimiter.new(20, 10)
 	Net.event("JobAction").OnServerEvent:Connect(function(player: Player, indices: unknown)
@@ -642,7 +786,7 @@ function JobService.Start()
 				local site = sites[job.siteId]
 				if job.phase == "Travel" and site and hasArrived(player, site) then
 					startWork(job, site)
-					gardens[job.siteId] = nil -- clients take the old flowers away when this work starts
+					kept[job.siteId] = nil -- clients take the old finished work away when this starts
 					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
 					EquipmentService.give(player, first.tool, first.ahead)
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))

@@ -7,6 +7,14 @@ local Migrations = require(script.Parent.Migrations)
 
 export type Transaction = { amount: number, reason: string, time: number }
 
+export type Contact = {
+	unlocked: boolean,
+	jobsDone: number,
+	byJob: { [string]: number }?,
+	metAt: number?,
+	lastJobAt: number?,
+}
+
 export type PlayerData = {
 	DataVersion: number,
 	Cash: number,
@@ -14,8 +22,13 @@ export type PlayerData = {
 	Stars: number,
 	Stats: {
 		JobsCompleted: number,
-		JobsNotFinished: number,
-		LifetimeEarnings: number,
+		JobsNotFinished: number, -- before Milestone 3: jobs ended unfinished from the Studio dev panel
+		JobsAbandoned: number, -- accepted jobs the player chose to quit (disconnects never count)
+		LifetimeEarnings: number, -- all cash earned: base pay and tips
+		BaseEarnings: number, -- base job pay (from Milestone 3 on)
+		TipsEarned: number,
+		PerfectJobs: number, -- finished at 100% quality
+		ByJob: { [string]: number }, -- jobs finished, by job id
 	},
 	Bank: {
 		Transactions: { Transaction }, -- newest first, capped
@@ -23,7 +36,9 @@ export type PlayerData = {
 	Inventory: {
 		Items: { [string]: boolean }, -- itemId -> owned
 	},
-	Contacts: { [string]: { unlocked: boolean, jobsDone: number } },
+	-- Customers the player has met (a first call rang), by customer id. jobsDone counts finished jobs
+	-- for them; byJob splits that by job id. Times are os.time().
+	Contacts: { [string]: Contact },
 	Settings: {
 		Vibrate: boolean, -- the phone buzzes instead of ringing
 	},
@@ -39,7 +54,12 @@ local Template: PlayerData = {
 	Stats = {
 		JobsCompleted = 0,
 		JobsNotFinished = 0,
+		JobsAbandoned = 0,
 		LifetimeEarnings = 0,
+		BaseEarnings = 0,
+		TipsEarned = 0,
+		PerfectJobs = 0,
+		ByJob = {},
 	},
 	Bank = {
 		Transactions = {},

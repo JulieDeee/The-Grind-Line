@@ -294,6 +294,120 @@ local function buildHud()
 	progressFill.BackgroundColor3 = C.Emerald
 	corner(progressFill, Theme.CornerPill)
 	progressFill.Parent = progressBack
+	-- A small gold tick where the minimum is (85%): past it the player may move on.
+	local minTick = Instance.new("Frame")
+	minTick.Name = "Minimum"
+	minTick.AnchorPoint = Vector2.new(0.5, 0.5)
+	minTick.Position = UDim2.fromScale(0.85, 0.5)
+	minTick.Size = UDim2.new(0, 3, 1, 6)
+	minTick.BackgroundColor3 = C.Gold
+	minTick.BorderSizePixel = 0
+	minTick.ZIndex = 2
+	minTick.Parent = progressBack
+
+	-- Next step / Finish job (once the step's minimum is cleared) and Quit.
+	local actions = Instance.new("Frame")
+	actions.Name = "Actions"
+	actions.LayoutOrder = 5
+	actions.BackgroundTransparency = 1
+	actions.Size = UDim2.new(1, 0, 0, 34)
+	actions.Parent = tracker
+	local function button(name: string, text: string, color: Color3): TextButton
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.AutoButtonColor = true
+		b.BackgroundColor3 = color
+		b.Font = Theme.Fonts.Heavy
+		b.TextSize = 14
+		b.TextColor3 = C.White
+		b.Text = text
+		corner(b, Theme.CornerPill)
+		return b
+	end
+	local moveOnButton = button("MoveOn", "Next step  ▸", C.Emerald)
+	moveOnButton.AnchorPoint = Vector2.new(0, 0.5)
+	moveOnButton.Position = UDim2.fromScale(0, 0.5)
+	moveOnButton.Size = UDim2.new(1, -86, 0, 32)
+	moveOnButton.Visible = false
+	moveOnButton.Parent = actions
+	local quitButton = button("Quit", "Quit", C.Navy3)
+	quitButton.AnchorPoint = Vector2.new(1, 0.5)
+	quitButton.Position = UDim2.fromScale(1, 0.5)
+	quitButton.Size = UDim2.fromOffset(78, 32)
+	quitButton.TextColor3 = C.OffWhite
+	quitButton.Parent = actions
+	local quitStroke = Instance.new("UIStroke")
+	quitStroke.Color = C.Danger
+	quitStroke.Transparency = 0.4
+	quitStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	quitStroke.Parent = quitButton
+
+	-- "Abandon Assignment?" (middle of the screen), before a quit goes to the server.
+	local confirm = Instance.new("Frame")
+	confirm.Name = "AbandonConfirm"
+	confirm.AnchorPoint = Vector2.new(0.5, 0.5)
+	confirm.Position = UDim2.fromScale(0.5, 0.42)
+	confirm.Size = UDim2.fromOffset(340, 0)
+	confirm.AutomaticSize = Enum.AutomaticSize.Y
+	confirm.BackgroundColor3 = C.Navy
+	confirm.BackgroundTransparency = 0.02
+	confirm.Visible = false
+	confirm.ZIndex = 20
+	corner(confirm, UDim.new(0, 18))
+	padding(confirm, 20, 18)
+	local confirmStroke = Instance.new("UIStroke")
+	confirmStroke.Color = C.Danger
+	confirmStroke.Thickness = 2
+	confirmStroke.Transparency = 0.3
+	confirmStroke.Parent = confirm
+	local confirmLayout = Instance.new("UIListLayout")
+	confirmLayout.Padding = UDim.new(0, 10)
+	confirmLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	confirmLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	confirmLayout.Parent = confirm
+	local confirmPop = Instance.new("UIScale")
+	confirmPop.Name = "Pop"
+	confirmPop.Parent = confirm
+	label({
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 26),
+		Text = "Abandon Assignment?",
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 22,
+		ZIndex = 21,
+		Parent = confirm,
+	})
+	label({
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = "Abandoning this assignment will negatively affect your reputation. You will lose 1 reputation star and will not receive payment or XP.",
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Font = Theme.Fonts.Medium,
+		TextSize = 15,
+		TextColor3 = C.OffWhite,
+		ZIndex = 21,
+		Parent = confirm,
+	})
+	local confirmButtons = Instance.new("Frame")
+	confirmButtons.LayoutOrder = 3
+	confirmButtons.BackgroundTransparency = 1
+	confirmButtons.Size = UDim2.new(1, 0, 0, 40)
+	confirmButtons.ZIndex = 21
+	confirmButtons.Parent = confirm
+	local keepButton = button("ContinueWorking", "Continue Working", C.Emerald)
+	keepButton.Size = UDim2.new(0.5, -5, 1, 0)
+	keepButton.ZIndex = 22
+	keepButton.Parent = confirmButtons
+	local abandonButton = button("AbandonJob", "Abandon Job", C.Danger)
+	abandonButton.AnchorPoint = Vector2.new(1, 0)
+	abandonButton.Position = UDim2.fromScale(1, 0)
+	abandonButton.Size = UDim2.new(0.5, -5, 1, 0)
+	abandonButton.ZIndex = 22
+	abandonButton.Parent = confirmButtons
+	confirm.Parent = gui
 
 	-- Short message (top-center), e.g. "+1 ★ · Mrs. Henderson's garden cleanup is done"
 	local toast = label({
@@ -355,8 +469,52 @@ local function buildHud()
 	local rewardTitle = centered(2, 22, { Text = "", TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd })
 	local rewardPay =
 		centered(3, 52, { Text = "", TextColor3 = C.Gold, TextSize = 46, Font = Theme.Fonts.Heavy })
+	-- Base pay, customer tip and quality, one line each (label left, amount right).
+	local breakdown = Instance.new("Frame")
+	breakdown.Name = "Breakdown"
+	breakdown.LayoutOrder = 4
+	breakdown.BackgroundColor3 = C.Navy3
+	breakdown.BackgroundTransparency = 0.2
+	breakdown.Size = UDim2.fromScale(1, 0)
+	breakdown.AutomaticSize = Enum.AutomaticSize.Y
+	corner(breakdown, UDim.new(0, 10))
+	padding(breakdown, 12, 8)
+	local breakdownLayout = Instance.new("UIListLayout")
+	breakdownLayout.Padding = UDim.new(0, 2)
+	breakdownLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	breakdownLayout.Parent = breakdown
+	breakdown.Parent = reward
+	local function line(order: number, name: string): (TextLabel, TextLabel)
+		local row = Instance.new("Frame")
+		row.LayoutOrder = order
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, 20)
+		row.Parent = breakdown
+		local left = label({
+			Size = UDim2.fromScale(0.7, 1),
+			Text = name,
+			Font = Theme.Fonts.Medium,
+			TextSize = 15,
+			TextColor3 = C.OffWhite,
+			Parent = row,
+		})
+		local right = label({
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			Size = UDim2.fromScale(0.5, 1),
+			Text = "",
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 15,
+			Parent = row,
+		})
+		return left, right
+	end
+	local _, rewardBase = line(1, "Base pay")
+	local rewardTipName, rewardTip = line(2, "Customer tip")
+	local _, rewardQuality = line(3, "Quality")
 	local rewardExtras = Instance.new("Frame")
-	rewardExtras.LayoutOrder = 4
+	rewardExtras.LayoutOrder = 5
 	rewardExtras.BackgroundTransparency = 1
 	rewardExtras.Size = UDim2.new(1, 0, 0, 30)
 	rewardExtras.Parent = reward
@@ -453,6 +611,17 @@ local function buildHud()
 		trackerStatus = trackerStatus,
 		progressBack = progressBack,
 		progressFill = progressFill,
+		minTick = minTick,
+		actions = actions,
+		moveOnButton = moveOnButton,
+		quitButton = quitButton,
+		confirm = confirm,
+		keepButton = keepButton,
+		abandonButton = abandonButton,
+		rewardBase = rewardBase,
+		rewardTipName = rewardTipName,
+		rewardTip = rewardTip,
+		rewardQuality = rewardQuality,
 		toast = toast,
 		reward = reward,
 		rewardTitle = rewardTitle,
@@ -643,12 +812,23 @@ function HudController.Start()
 	-- Work progress: the bar fills as the current step's spots are cleared (counted by the
 	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
 	local lastStep = 0
-	local function setProgress(step: number, cleared: number, needed: number)
+	local function setProgress(step: number, cleared: number, needed: number, minimum: number?)
 		local current = job
 		local def = current and Jobs[current.jobId]
 		local steps = if def then def.steps else {}
 		local stepDef = steps[step]
 		local fraction = if needed > 0 then math.clamp(cleared / needed, 0, 1) else 0
+		-- Past the minimum (but not all done) the player may move on, or keep going for a tip.
+		local least = minimum or needed
+		local canMoveOn = needed > 0 and cleared >= least and cleared < needed
+		hud.minTick.Visible = needed > 0 and least < needed
+		hud.minTick.Position = UDim2.fromScale(if needed > 0 then least / needed else 1, 0.5)
+		local wasShown = hud.moveOnButton.Visible
+		hud.moveOnButton.Visible = canMoveOn
+		hud.moveOnButton.Text = if step >= #steps then "Finish job  ✓" else "Next step  ▸"
+		if canMoveOn and not wasShown then
+			popAnim(hud.tracker :: any, C.EmeraldDark)
+		end
 		-- A new step starts the bar from empty instead of sliding back.
 		if step ~= lastStep then
 			hud.progressFill.Size = UDim2.fromScale(0, 1)
@@ -665,17 +845,45 @@ function HudController.Start()
 		end
 		hud.trackerStatus.Text = if fraction >= 1 and step >= #steps
 			then "Finishing up…"
+			elseif canMoveOn then `{what}  ·  {math.floor(fraction * 100)}%  ·  100% earns a bigger tip`
 			else `{what}  ·  {math.floor(fraction * 100)}%`
 	end
-	Net.event("JobProgress").OnClientEvent:Connect(function(step: unknown, cleared: unknown, needed: unknown)
-		if
-			job
-			and job.phase == "Working"
-			and type(step) == "number"
-			and type(cleared) == "number"
-			and type(needed) == "number"
-		then
-			setProgress(step, cleared, needed)
+	Net.event("JobProgress").OnClientEvent
+		:Connect(
+			function(step: unknown, cleared: unknown, needed: unknown, _refused: unknown, minimum: unknown)
+				if
+					job
+					and job.phase == "Working"
+					and type(step) == "number"
+					and type(cleared) == "number"
+					and type(needed) == "number"
+				then
+					setProgress(step, cleared, needed, tonumber(minimum))
+				end
+			end
+		)
+
+	-- Next step / Finish job: the server checks the minimum again.
+	hud.moveOnButton.Activated:Connect(function()
+		if job and hud.moveOnButton.Visible then
+			hud.moveOnButton.Visible = false
+			Net.event("JobCommand"):FireServer("MoveOn")
+		end
+	end)
+	-- Quit: ask first. Only "Abandon Job" sends the quit (the server takes the star once).
+	hud.quitButton.Activated:Connect(function()
+		if job then
+			hud.confirm.Visible = true
+			popAnim(hud.confirm :: any, nil)
+		end
+	end)
+	hud.keepButton.Activated:Connect(function()
+		hud.confirm.Visible = false
+	end)
+	hud.abandonButton.Activated:Connect(function()
+		hud.confirm.Visible = false
+		if job then
+			Net.event("JobCommand"):FireServer("Quit")
 		end
 	end)
 
@@ -700,13 +908,24 @@ function HudController.Start()
 		hud.rewardTitle.Text = if npc
 			then `{npc.displayName}'s {string.lower(def.displayName)} is done`
 			else `{def.displayName} is done`
-		hud.rewardPay.Text = `+{Format.cash(r.pay)}`
+		local pay = tonumber(r.pay) or 0
+		local tip = tonumber(r.tip) or 0
+		hud.rewardPay.Text = `+{Format.cash(tonumber(r.total) or pay + tip)}`
+		hud.rewardBase.Text = Format.cash(pay)
+		local share = math.floor((tonumber(r.tipShare) or 0) * 100 + 0.5)
+		hud.rewardTipName.Text = if share > 0 then `Customer tip  ({share}%)` else "Customer tip"
+		hud.rewardTip.Text = if tip > 0 then `+{Format.cash(tip)}` else "—"
+		hud.rewardTip.TextColor3 = if tip > 0 then C.Gold else C.OffWhite
+		local quality = tonumber(r.quality) or 0
+		hud.rewardQuality.Text = if type(r.tier) == "string" then `{quality}%  ·  {r.tier}` else `{quality}%`
+		hud.rewardQuality.TextColor3 = if quality >= 100 then C.Emerald else C.White
 		hud.rewardXp.Text = `+{r.xp} XP`
 		local stars = tonumber(r.stars) or 0
 		hud.rewardStars.Visible = stars > 0
 		hud.rewardStars.Text = `+{stars} ★`
 		cashHoldUntil = os.clock() + 0.9
-		showFor(hud.reward, 2.6)
+		hud.confirm.Visible = false
+		showFor(hud.reward, 3.4)
 		if Sounds.Cash ~= "" then
 			SoundService:PlayLocalSound(chaChing)
 		end
@@ -721,7 +940,7 @@ function HudController.Start()
 			end)
 		end)
 		if r.leveledUp then
-			task.delay(3.1, function()
+			task.delay(3.9, function()
 				hud.levelUpText.Text = `Level {r.level}`
 				showFor(hud.levelUp, 2)
 				popAnim(hud.levelCard :: Frame, C.GoldDark)
@@ -742,9 +961,15 @@ function HudController.Start()
 			hud.progressBack.Visible = working
 			if working then
 				local cleared = tonumber(current.clearedCount) or 0
-				setProgress(tonumber(current.step) or 1, cleared, tonumber(current.needed) or 0)
+				setProgress(
+					tonumber(current.step) or 1,
+					cleared,
+					tonumber(current.needed) or 0,
+					tonumber(current.minimum)
+				)
 			else
 				lastStep = 0
+				hud.moveOnButton.Visible = false
 				hud.trackerStatus.Text = `📍 Head to {current.address}`
 			end
 			hud.tracker.Visible = true
@@ -755,6 +980,7 @@ function HudController.Start()
 		else
 			lastStep = 0
 			hud.tracker.Visible = false
+			hud.confirm.Visible = false
 		end
 		if type(message) == "string" then
 			showToast(message)
