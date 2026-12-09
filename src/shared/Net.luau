@@ -26,20 +26,22 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetCalls = "RemoteFunction",
 	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
 	CallAction = "RemoteEvent",
-	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, clearedCount,
-	-- needed }) or nil, plus an optional message to show.
+	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, step, clearedCount,
+	-- needed }; the counts are for the current step) or nil, plus an optional message to show.
 	JobUpdate = "RemoteEvent",
 	-- Client -> server: ({ number }) the spots the player just cleared (indices into the spots list
 	-- WorkUpdate sent when the work started).
 	JobAction = "RemoteEvent",
-	-- Server -> client: (cleared, needed, refused: { number }) after each JobAction.
+	-- Server -> client: (step, cleared, needed, refused: { number }) after each JobAction. The
+	-- counts are for the step being worked on (it may have just moved on to the next one).
 	JobProgress = "RemoteEvent",
 	-- Server -> client: a finished job's reward ({ npcId, jobId, pay, xp, stars, level, leveledUp }).
 	JobReward = "RemoteEvent",
 	-- Server -> every client: (ownerUserId, work | nil, finished?) a job's work started
-	-- ({ callId, jobId, spots, cleared }) or ended. Everyone sees the tall grass, weeds and mud.
+	-- ({ callId, jobId, spots, steps, cleared }) or ended. Everyone sees the tall grass, weeds, flowers...
 	WorkUpdate = "RemoteEvent",
-	-- Server -> every client: (ownerUserId, { number }) spots the server accepted as cleared.
+	-- Server -> every client: (ownerUserId, { number }) spots the server accepted as cleared, and the
+	-- leftovers it tidied away when a step was done.
 	WorkCleared = "RemoteEvent",
 	-- Client asks once on join for the work already going on: { [ownerUserId as string]: work }.
 	GetWork = "RemoteFunction",

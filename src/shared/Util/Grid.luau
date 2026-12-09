@@ -21,8 +21,11 @@ function Grid.cellOffset(
 	return (col - 0.5) / cols * sizeX - sizeX / 2, (row - 0.5) / rows * sizeZ - sizeZ / 2
 end
 
--- Picks round(count * fraction) different numbers from 1..count (at least 1), in order.
+-- Picks round(count * fraction) different numbers from 1..count (at least 1 if count > 0), in order.
 function Grid.pick(count: number, fraction: number, random: Random): { number }
+	if count <= 0 then
+		return {}
+	end
 	local all = table.create(count)
 	for i = 1, count do
 		all[i] = i
@@ -40,8 +43,11 @@ function Grid.pick(count: number, fraction: number, random: Random): { number }
 	return chosen
 end
 
--- How many spots must be cleared to finish.
+-- How many spots must be cleared to finish (0 when there are none).
 function Grid.needed(total: number, threshold: number): number
+	if total <= 0 then
+		return 0
+	end
 	return math.clamp(math.ceil(total * threshold - 1e-9), 1, total)
 end
 

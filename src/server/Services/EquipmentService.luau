@@ -1,13 +1,17 @@
--- What the player works with during a job, made on the server so every player sees it:
---   * Lawn mowing: a push mower in front of the player, with the engine running.
---   * Gardening: a trowel in the right hand.
---   * Car wash: a hose nozzle in the right hand, spraying water.
+-- What the player works with during a job step (Config/Jobs "tool"), made on the server so every
+-- player sees it:
+--   * Mower: a push mower in front of the player, with the engine running.
+--   * Trowel: a hand trowel in the right hand (pulling weeds, planting).
+--   * Rake: a leaf rake held across the body, its head on the ground in front.
+--   * WateringCan: a watering can in the right hand.
+--   * Hose: a hose nozzle in the right hand, spraying water.
 -- It lives in a "JobEquipment" model inside the character, welded to it and weightless, so it
--- moves with the player and never changes how they walk. It is put back after a respawn and
--- removed when the job ends.
+-- moves with the player and never changes how they walk. It is put back after a respawn, swapped
+-- when a step needs a different tool, and removed when the job ends.
 --
--- The mower's "Clippings" particles are only fired by the mowing player's own screen
--- (WorkController), which also matches the engine sound to how fast they're walking.
+-- The mower's "Clippings" and the watering can's "Water" particles are fired by each player's
+-- screen as the work happens (WorkController), which also matches the mower's engine sound to
+-- how fast its player is walking.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,8 +25,11 @@ local NAME = "JobEquipment"
 local RED = Color3.fromRGB(205, 52, 44)
 local DARK = Color3.fromRGB(38, 40, 44)
 local STEEL = Color3.fromRGB(190, 194, 200)
+local WOOD = Color3.fromRGB(150, 98, 52)
+local CAN = Color3.fromRGB(64, 150, 120)
 
-local current: { [Player]: string } = {} -- player -> job id
+type Holding = { tool: Jobs.Tool, ahead: number }
+local current: { [Player]: Holding } = {}
 
 local function part(
 	parent: Instance,
@@ -134,8 +141,53 @@ local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	weldAll(model, deck, root)
 end
 
+-- A leaf rake held across the body: the head on the ground `ahead` studs in front, the handle up
+-- to the right hand. Welded to the body (not the hand) so it sweeps steadily while walking.
+local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	local at = root.CFrame
+	-- A little above the ground, so it shows over the raised flower beds (0.6 studs tall).
+	local headCf = at * CFrame.new(0.2, -feet + 0.75, -ahead)
+	local head = part(model, "Head", Vector3.new(2, 0.12, 0.16), headCf, STEEL, Enum.Material.Metal)
+	-- Tines fan forward from the head bar, lying on the ground.
+	for n = 0, 8 do
+		local x = -0.9 + n * 0.225
+		part(
+			model,
+			"Tine",
+			Vector3.new(0.06, 0.05, 0.55),
+			headCf * CFrame.new(x, -0.03, -0.3) * CFrame.Angles(0, x * -0.15, 0),
+			STEEL,
+			Enum.Material.Metal
+		)
+	end
+	-- Two braces from the ends of the head to where the handle meets it.
+	local neck = (headCf * CFrame.new(0, 0.05, 0.7)).Position
+	for _, x in { -0.95, 0.95 } do
+		local from = (headCf * CFrame.new(x, 0, 0)).Position
+		part(
+			model,
+			"Brace",
+			Vector3.new(0.05, 0.05, (neck - from).Magnitude),
+			CFrame.lookAt((from + neck) / 2, neck),
+			STEEL,
+			Enum.Material.Metal
+		)
+	end
+	local grip = (at * CFrame.new(0.75, -0.5, -0.8)).Position
+	part(
+		model,
+		"Handle",
+		Vector3.new(0.14, 0.14, (grip - neck).Magnitude),
+		CFrame.lookAt((grip + neck) / 2, grip),
+		WOOD,
+		Enum.Material.Wood
+	)
+	weldAll(model, head, root)
+end
+
 -- Something held in the right hand, pointing forward.
-local function inHand(model: Model, character: Model, jobId: string)
+local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
 	if not hand then
 		return
@@ -143,13 +195,13 @@ local function inHand(model: Model, character: Model, jobId: string)
 	-- The bottom of the hand, facing where the hand faces.
 	local at = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, 0)
 	local base: BasePart
-	if jobId == "Gardening" then
+	if tool == "Trowel" then
 		base = part(
 			model,
 			"Handle",
 			Vector3.new(0.25, 0.25, 0.9),
 			at * CFrame.new(0, 0, -0.2),
-			Color3.fromRGB(150, 98, 52),
+			WOOD,
 			Enum.Material.Wood
 		)
 		part(
@@ -169,6 +221,57 @@ local function inHand(model: Model, character: Model, jobId: string)
 			Enum.Material.Metal
 		)
 		blade.Reflectance = 0.15
+	elseif tool == "WateringCan" then
+		-- Carried by the handle on top; the body hangs below the hand, the spout points forward.
+		base = part(model, "Handle", Vector3.new(0.12, 0.12, 0.7), at, CAN)
+		for _, z in { -0.3, 0.3 } do
+			part(model, "Post", Vector3.new(0.1, 0.25, 0.1), at * CFrame.new(0, -0.12, z), CAN)
+		end
+		local body = part(
+			model,
+			"Body",
+			Vector3.new(0.8, 0.8, 0.8),
+			at * CFrame.new(0, -0.65, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			CAN,
+			Enum.Material.Metal
+		)
+		body.Shape = Enum.PartType.Cylinder
+		local from = (at * CFrame.new(0, -0.85, -0.35)).Position
+		local tip = (at * CFrame.new(0, -0.35, -1.25)).Position
+		part(
+			model,
+			"Neck",
+			Vector3.new(0.12, 0.12, (tip - from).Magnitude),
+			CFrame.lookAt((from + tip) / 2, tip),
+			CAN,
+			Enum.Material.Metal
+		)
+		-- The sprinkler head, facing forward and down, where the water comes out.
+		local forward = at.LookVector
+		local spout = part(
+			model,
+			"Spout",
+			Vector3.new(0.3, 0.3, 0.12),
+			CFrame.lookAt(tip, tip + forward + Vector3.new(0, -1.2, 0)),
+			STEEL,
+			Enum.Material.Metal
+		)
+		local water = Instance.new("ParticleEmitter")
+		water.Name = "Water"
+		water.Rate = 0
+		water.Lifetime = NumberRange.new(0.35, 0.55)
+		water.Speed = NumberRange.new(5, 8)
+		water.SpreadAngle = Vector2.new(14, 14)
+		water.Acceleration = Vector3.new(0, -35, 0)
+		water.Size = NumberSequence.new(0.14)
+		water.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.15),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		water.Color = ColorSequence.new(Color3.fromRGB(170, 215, 255))
+		water.LightEmission = 0.3
+		water.EmissionDirection = Enum.NormalId.Front
+		water.Parent = spout
 	else
 		local green = Color3.fromRGB(46, 140, 70)
 		base = part(model, "Grip", Vector3.new(0.3, 0.55, 0.3), at * CFrame.new(0, 0.1, -0.1), green)
@@ -222,28 +325,29 @@ end
 
 local function build(player: Player)
 	remove(player)
-	local jobId = current[player]
+	local holding = current[player]
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local def = jobId and Jobs[jobId]
-	if not jobId or not character or not root or not humanoid or not def then
+	if not holding or not character or not root or not humanoid then
 		return
 	end
 	local model = Instance.new("Model")
 	model.Name = NAME
-	model:SetAttribute("JobId", jobId)
-	if jobId == "LawnMowing" then
-		mower(model, root, humanoid, def.work.ahead)
+	model:SetAttribute("Tool", holding.tool)
+	if holding.tool == "Mower" then
+		mower(model, root, humanoid, holding.ahead)
+	elseif holding.tool == "Rake" then
+		rake(model, root, humanoid, holding.ahead)
 	else
-		inHand(model, character, jobId)
+		inHand(model, character, holding.tool)
 	end
 	model.Parent = character
 end
 
--- Hands the player the equipment for this job.
-function EquipmentService.give(player: Player, jobId: string)
-	current[player] = jobId
+-- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake).
+function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number)
+	current[player] = { tool = tool, ahead = ahead }
 	build(player)
 end
 

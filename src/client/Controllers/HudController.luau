@@ -640,20 +640,42 @@ function HudController.Start()
 	toastPop.Name = "Pop"
 	toastPop.Parent = hud.toast
 
-	-- Work progress: the bar fills as spots are cleared (counted by the server).
-	local function setProgress(cleared: number, needed: number)
+	-- Work progress: the bar fills as the current step's spots are cleared (counted by the
+	-- server). Jobs with several steps say which step: "Step 2 of 4 · Rake the leaves · 40%".
+	local lastStep = 0
+	local function setProgress(step: number, cleared: number, needed: number)
 		local current = job
 		local def = current and Jobs[current.jobId]
+		local steps = if def then def.steps else {}
+		local stepDef = steps[step]
 		local fraction = if needed > 0 then math.clamp(cleared / needed, 0, 1) else 0
+		-- A new step starts the bar from empty instead of sliding back.
+		if step ~= lastStep then
+			hud.progressFill.Size = UDim2.fromScale(0, 1)
+			if lastStep ~= 0 and hud.tracker.Visible then
+				popAnim(hud.tracker :: any, C.EmeraldDark)
+			end
+			lastStep = step
+		end
 		TweenService:Create(hud.progressFill, TweenInfo.new(0.15), { Size = UDim2.fromScale(fraction, 1) })
 			:Play()
-		hud.trackerStatus.Text = if fraction >= 1
+		local what = if stepDef then stepDef.label else "Get to work"
+		if #steps > 1 then
+			what = `Step {step} of {#steps}  ·  {what}`
+		end
+		hud.trackerStatus.Text = if fraction >= 1 and step >= #steps
 			then "Finishing up…"
-			else `{if def then def.work.label else "Get to work"}  ·  {math.floor(fraction * 100)}%`
+			else `{what}  ·  {math.floor(fraction * 100)}%`
 	end
-	Net.event("JobProgress").OnClientEvent:Connect(function(cleared: unknown, needed: unknown)
-		if job and job.phase == "Working" and type(cleared) == "number" and type(needed) == "number" then
-			setProgress(cleared, needed)
+	Net.event("JobProgress").OnClientEvent:Connect(function(step: unknown, cleared: unknown, needed: unknown)
+		if
+			job
+			and job.phase == "Working"
+			and type(step) == "number"
+			and type(cleared) == "number"
+			and type(needed) == "number"
+		then
+			setProgress(step, cleared, needed)
 		end
 	end)
 
@@ -720,8 +742,9 @@ function HudController.Start()
 			hud.progressBack.Visible = working
 			if working then
 				local cleared = tonumber(current.clearedCount) or 0
-				setProgress(cleared, tonumber(current.needed) or 0)
+				setProgress(tonumber(current.step) or 1, cleared, tonumber(current.needed) or 0)
 			else
+				lastStep = 0
 				hud.trackerStatus.Text = `📍 Head to {current.address}`
 			end
 			hud.tracker.Visible = true
@@ -730,6 +753,7 @@ function HudController.Start()
 				popAnim(hud.tracker :: any, if working then C.EmeraldDark else nil)
 			end
 		else
+			lastStep = 0
 			hud.tracker.Visible = false
 		end
 		if type(message) == "string" then

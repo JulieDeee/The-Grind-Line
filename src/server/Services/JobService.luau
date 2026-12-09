@@ -6,6 +6,10 @@
 --     so two players never get the same lawn. CallService skips customers whose site is taken.
 --   * Phases: "Travel" (heading to the site) -> "Working" (arrived: clear the spots, see Config/Jobs)
 --     -> finished or not finished. The server decides when the player has arrived.
+--   * A job's work is one or more steps (gardening: weeds, leaves, plant, water). All the spots of
+--     every step are laid out when the work starts; only the current step's spots can be cleared.
+--     When a step has enough, its leftovers are tidied away, the player gets the next step's tool,
+--     and the next step starts.
 --   * The client only says which spots it cleared (JobAction); the server checks each one and
 --     decides when the job is done. Pay and XP come from Config/Jobs, never from the client.
 --   * Every player sees every job's work (WorkUpdate, WorkCleared): the tall grass going down as
@@ -23,6 +27,7 @@ local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
+local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -61,9 +66,11 @@ type Job = {
 	-- Set when the player arrives (Working):
 	startedAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
+	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
+	counts: { number }, -- spots cleared in each step
+	step: number, -- the step being worked on (one past the last when all are done)
+	stepStartedAt: number,
 	cleared: { [number]: true },
-	clearedCount: number,
-	needed: number, -- spots to clear to finish
 }
 
 local JobService = {}
@@ -135,7 +142,7 @@ end
 -- Lays a grid over each site part and picks which cells get a spot (all of them for a lawn).
 -- Cells with something solid on them get no spot: the front walk and porch step across a lawn,
 -- the mailbox post in its corner. (Players standing there don't count.)
-local function layoutSpots(site: Site, work: Jobs.Work): { Vector3 }
+local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 	local ignore: { Instance } = table.clone(site.parts)
 	for _, player in Players:GetPlayers() do
 		if player.Character then
@@ -176,19 +183,47 @@ local function layoutSpots(site: Site, work: Jobs.Work): { Vector3 }
 	return spots
 end
 
--- The player got to the site: lay out the work and start the clock.
+-- The player got to the site: lay out every step's spots and start the clock.
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
 	job.phase = "Working"
 	job.startedAt = os.clock()
-	job.spots = layoutSpots(site, def.work)
-	job.needed = Grid.needed(#job.spots, def.completionThreshold)
+	job.stepStartedAt = os.clock()
+	job.spots, job.steps, job.counts = {}, {}, {}
+	for s, step in def.steps do
+		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
+		local positions = if same
+			then table.move(job.spots, same.first, same.last, 1, {})
+			else layoutSpots(site, step)
+		local first = #job.spots + 1
+		table.move(positions, 1, #positions, first, job.spots)
+		job.steps[s] = {
+			first = first,
+			last = #job.spots,
+			needed = Grid.needed(#positions, step.threshold or def.completionThreshold),
+		}
+		job.counts[s] = 0
+	end
+	job.step = Steps.current(job.steps, job.counts)
+end
+
+-- The current step's progress: step, spots cleared, spots needed. After the last step: the last
+-- step, full.
+local function progress(job: Job): (number, number, number)
+	local last = #job.steps
+	if last == 0 then
+		return 1, 0, 0
+	end
+	local s = math.min(job.step, last)
+	local needed = job.steps[s].needed
+	return s, if job.step > last then needed else job.counts[s], needed
 end
 
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
+		local step, cleared, needed = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
 			npcId = job.npcId,
@@ -196,8 +231,9 @@ local function send(player: Player, message: string?)
 			address = site.address,
 			target = site.target,
 			phase = job.phase,
-			clearedCount = job.clearedCount,
-			needed = job.needed,
+			step = step,
+			clearedCount = cleared,
+			needed = needed,
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
@@ -210,7 +246,7 @@ local function workInfo(job: Job)
 	for index in job.cleared do
 		table.insert(cleared, index)
 	end
-	return { callId = job.callId, jobId = job.jobId, spots = job.spots, cleared = cleared }
+	return { callId = job.callId, jobId = job.jobId, spots = job.spots, steps = job.steps, cleared = cleared }
 end
 
 local function finish(player: Player, finished: boolean, message: string?)
@@ -272,9 +308,11 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		phase = "Travel",
 		acceptedAt = os.clock(),
 		spots = {},
+		steps = {},
+		counts = {},
+		step = 1,
+		stepStartedAt = 0,
 		cleared = {},
-		clearedCount = 0,
-		needed = 0,
 	}
 	send(player)
 end
@@ -324,22 +362,45 @@ function JobService.onEnded(callback: (player: Player, finished: boolean) -> ())
 	table.insert(endedCallbacks, callback)
 end
 
--- Finishes the job once enough spots are cleared and enough time has passed.
+-- Finishes the job once every step is done and enough time has passed.
 local function finishIfDone(player: Player, job: Job)
 	local def = Jobs[job.jobId]
 	if
 		job.phase == "Working"
 		and job.startedAt
-		and job.clearedCount >= job.needed
+		and job.step > #job.steps
 		and os.clock() - job.startedAt >= def.minSeconds
 	then
 		JobService.complete(player)
 	end
 end
 
+-- The current step has enough: tidy away its leftovers (added to `tidied`) and move on to the
+-- next step, handing the player its tool. Repeats if the next step needs nothing.
+local function advance(player: Player, job: Job, tidied: { number })
+	local def = Jobs[job.jobId]
+	while job.step <= #job.steps and job.counts[job.step] >= job.steps[job.step].needed do
+		local range = job.steps[job.step]
+		for index = range.first, range.last do
+			if not job.cleared[index] then
+				job.cleared[index] = true
+				job.counts[job.step] += 1
+				table.insert(tidied, index)
+			end
+		end
+		local previous = def.steps[job.step]
+		job.step = Steps.current(job.steps, job.counts)
+		job.stepStartedAt = os.clock()
+		local nextStep = def.steps[job.step]
+		if nextStep and nextStep.tool ~= previous.tool then
+			EquipmentService.give(player, nextStep.tool, nextStep.ahead)
+		end
+	end
+end
+
 -- The client says it cleared these spots (indices into job.spots). Each one is checked: it exists,
--- isn't already cleared, the player is near it, and the player isn't clearing faster than the job
--- allows. Refused spots are sent back so the client puts them back.
+-- belongs to the current step, isn't already cleared, the player is near it, and the player isn't
+-- clearing faster than the step allows. Refused spots are sent back so the client puts them back.
 local function clearSpots(player: Player, indices: unknown)
 	local job = jobs[player]
 	if not job or job.phase ~= "Working" or not job.startedAt or type(indices) ~= "table" then
@@ -350,11 +411,8 @@ local function clearSpots(player: Player, indices: unknown)
 		return
 	end
 	local def = Jobs[job.jobId]
-	local work = def.work
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local elapsed = os.clock() - job.startedAt
-	local reach = work.reach + work.ahead + REACH_SLACK
 	local refused = {}
 	local accepted = {}
 	for _, value in list do
@@ -365,18 +423,28 @@ local function clearSpots(player: Player, indices: unknown)
 		if job.cleared[index] then
 			continue
 		end
+		local s = job.step
+		local step, range = def.steps[s], job.steps[s]
+		if not step or not range or index < range.first or index > range.last then
+			table.insert(refused, index) -- not this step's spot
+			continue
+		end
 		local spot = job.spots[index]
+		local reach = step.reach + step.ahead + REACH_SLACK
 		local near = root ~= nil
 			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
-		if near and Grid.fastEnough(job.clearedCount + 1, elapsed, work.maxPerSecond) then
+		local elapsed = os.clock() - job.stepStartedAt
+		if near and Grid.fastEnough(job.counts[s] + 1, elapsed, step.maxPerSecond) then
 			job.cleared[index] = true
-			job.clearedCount += 1
+			job.counts[s] += 1
 			table.insert(accepted, index)
+			advance(player, job, accepted)
 		else
 			table.insert(refused, index)
 		end
 	end
-	Net.event("JobProgress"):FireClient(player, job.clearedCount, job.needed, refused)
+	local step, cleared, needed = progress(job)
+	Net.event("JobProgress"):FireClient(player, step, cleared, needed, refused)
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
 	end
@@ -435,7 +503,8 @@ function JobService.Start()
 				local site = sites[job.siteId]
 				if job.phase == "Travel" and site and hasArrived(player, site) then
 					startWork(job, site)
-					EquipmentService.give(player, job.jobId)
+					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
+					EquipmentService.give(player, first.tool, first.ahead)
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 					send(player)
 				elseif job.phase == "Working" then

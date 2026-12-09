@@ -10,6 +10,7 @@ local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
 local Grid = require("../src/shared/Util/Grid")
+local Steps = require("../src/shared/Util/Steps")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 
@@ -333,14 +334,57 @@ test("a lawn becomes a grid of about 2-stud cells", function()
 	eq(oneCols + oneRows, 2, "a tiny part still gets one cell")
 end)
 
-test("every job site has work, and lawns are fully covered", function()
+test("every job's steps make sense, and lawns are fully covered", function()
+	local tools = { Mower = true, Trowel = true, Rake = true, WateringCan = true, Hose = true }
 	for id, job in Jobs do
-		local w = job.work
-		eq(type(w.label), "string", `{id} label`)
-		eq(w.coverage > 0 and w.coverage <= 1, true, `{id} coverage`)
-		eq(w.maxPerSecond > 0, true, `{id} speed limit`)
+		eq(#job.steps >= 1, true, `{id} has steps`)
+		for s, step in job.steps do
+			eq(type(step.label), "string", `{id} step {s} label`)
+			eq(step.coverage > 0 and step.coverage <= 1, true, `{id} step {s} coverage`)
+			eq(step.maxPerSecond > 0, true, `{id} step {s} speed limit`)
+			eq(tools[step.tool], true, `{id} step {s} tool`)
+			if step.sameSpotsAs then
+				eq(step.sameSpotsAs < s, true, `{id} step {s} reuses an earlier step`)
+			end
+			if step.kind == "Water" then
+				local from = step.sameSpotsAs and job.steps[step.sameSpotsAs]
+				eq(from and from.kind, "Plant", `{id} step {s} waters planted flowers`)
+			end
+		end
 	end
-	eq(Jobs.LawnMowing.work.coverage, 1, "the whole lawn gets mowed")
+	eq(Jobs.LawnMowing.steps[1].coverage, 1, "the whole lawn gets mowed")
+	local garden = {}
+	for _, step in Jobs.Gardening.steps do
+		table.insert(garden, step.kind)
+	end
+	eq(table.concat(garden, ","), "Weed,Leaves,Plant,Water", "gardening: weeds, leaves, plant, water")
+end)
+
+test("job steps", function()
+	-- 10 weeds (need 9), 6 holes (need all 6), 6 waterings (need all 6)
+	local ranges = {
+		{ first = 1, last = 10, needed = 9 },
+		{ first = 11, last = 16, needed = 6 },
+		{ first = 17, last = 22, needed = 6 },
+	}
+	eq(Steps.current(ranges, { 0, 0, 0 }), 1, "starts on step 1")
+	eq(Steps.current(ranges, { 8, 0, 0 }), 1, "8 of 9 weeds")
+	eq(Steps.current(ranges, { 9, 0, 0 }), 2, "enough weeds: step 2")
+	eq(Steps.current(ranges, { 10, 6, 5 }), 3, "one flower left to water")
+	eq(Steps.current(ranges, { 10, 6, 6 }), 4, "all done")
+	eq(
+		Steps.current({ { first = 1, last = 0, needed = 0 }, ranges[2] }, { 0, 0 }),
+		2,
+		"an empty step is skipped"
+	)
+	eq(Steps.of(ranges, 1), 1, "first spot")
+	eq(Steps.of(ranges, 16), 2, "last of step 2")
+	eq(Steps.of(ranges, 23), nil, "past the end")
+	eq(Steps.matching(ranges, 17, 3, 2), 11, "watering spot 17 is flower 11")
+	eq(Steps.matching(ranges, 22, 3, 2), 16, "last flower")
+	eq(Steps.matching(ranges, 16, 2, 1), 6, "same place in the other step")
+	eq(Grid.needed(0, 0.85), 0, "no spots, none needed")
+	eq(#Grid.pick(0, 0.5, fakeRandom()), 0, "no cells, no spots")
 end)
 
 test("picking spots", function()

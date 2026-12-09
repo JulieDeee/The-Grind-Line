@@ -1,12 +1,15 @@
--- The work at every job site: tall grass, weeds, mud. Everyone sees it (the server sends each
--- job's work to all players), and each player's equipment comes from the server (EquipmentService).
+-- The work at every job site: tall grass, weeds, leaves, flowers, mud. Everyone sees it (the
+-- server sends each job's work to all players), and each player's equipment comes from the server
+-- (EquipmentService).
 --   * Lawn mowing: tall grass over the whole lawn. Grass under the mower is cut short, in light and
 --     dark stripes, and the terrain grass blades under it go away (a 4-stud terrain cell at a time,
 --     once all the grass on it is cut).
---   * Gardening (stand-in until Day 8): weeds on the flower beds; walk up to one to pull it.
+--   * Gardening, in four steps: pull the weeds, rake the leaves, plant flowers in the holes, then
+--     water the flowers so they perk up.
 --   * Car wash (stand-in until Day 9): mud on the driveway; walk over it to hose it off.
--- The client clears spots right away so it feels instant, then tells the server which ones
--- (JobAction). The server checks each one; any it refuses come back and are put back.
+-- Only the current step's spots can be cleared. The client clears spots right away so it feels
+-- instant, then tells the server which ones (JobAction). The server checks each one; any it
+-- refuses come back and are put back.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 
 local player = Players.LocalPlayer
 
@@ -23,7 +27,8 @@ local WorkController = {}
 
 local SEND_EVERY = 0.15 -- seconds between JobAction messages
 local MAX_PER_MESSAGE = 40 -- matches the server's limit
-local KEEP_AFTER = 8 -- seconds a finished lawn stays mowed before it grows back
+local KEEP_AFTER = 8 -- seconds a finished lawn or driveway stays done before it's reset
+local KEEP_GARDEN = 20 -- a finished garden's flowers stay longer, to be admired
 local VOXEL = 4 -- terrain cell size
 
 local TALL = Color3.fromRGB(78, 118, 50)
@@ -31,6 +36,32 @@ local STRIPE_LIGHT = Color3.fromRGB(128, 172, 84)
 local STRIPE_DARK = Color3.fromRGB(100, 146, 64)
 local WEED = Color3.fromRGB(70, 110, 40)
 local MUD = Color3.fromRGB(96, 70, 46)
+local LEAF_COLORS = {
+	Color3.fromRGB(214, 120, 40),
+	Color3.fromRGB(184, 70, 42),
+	Color3.fromRGB(226, 176, 60),
+	Color3.fromRGB(150, 96, 50),
+}
+local HOLE = Color3.fromRGB(52, 36, 24)
+local DUG_SOIL = Color3.fromRGB(104, 74, 50)
+local POT = Color3.fromRGB(204, 112, 70) -- clay flower pot
+local WET_SOIL = Color3.fromRGB(58, 40, 28)
+local STEM = Color3.fromRGB(72, 140, 58)
+local FLOWER_MIDDLE = Color3.fromRGB(248, 204, 64)
+local PETALS = {
+	Color3.fromRGB(240, 96, 140),
+	Color3.fromRGB(250, 250, 250),
+	Color3.fromRGB(150, 100, 220),
+	Color3.fromRGB(240, 70, 60),
+	Color3.fromRGB(250, 150, 50),
+}
+local WILTED = Color3.fromRGB(130, 116, 78) -- a thirsty flower fades toward this
+local WILT_TILT = 1.0 -- how far a thirsty flower droops (radians)
+local FLOWER_SIZE = 1.35 -- planted flowers grow to this scale
+
+-- Kinds of spot that are on the site from the start (the mess). The others appear when their
+-- step starts: the holes to plant in.
+local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true }
 
 type Work = {
 	owner: number, -- user id of the player doing the job
@@ -38,8 +69,13 @@ type Work = {
 	jobId: string,
 	def: Jobs.JobDef,
 	spots: { Vector3 }, -- on the ground (y = ground height)
+	ranges: { Steps.Range }, -- which spots belong to each step
+	stepOf: { number },
+	counts: { number }, -- spots cleared in each step
+	step: number, -- the step being worked on (one past the last when all are done)
+	built: { [number]: boolean }, -- steps whose spots have been put in the world
 	cleared: { [number]: boolean },
-	visuals: { [number]: BasePart | Model },
+	visuals: { [number]: Instance },
 	folder: Folder,
 	queue: { number },
 	-- lawn only: terrain cells and how many uncut spots are on each
@@ -77,6 +113,37 @@ local function part(
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = parent
 	return p
+end
+
+-- A flat disc lying on the ground.
+local function disc(
+	parent: Instance,
+	diameter: number,
+	at: Vector3,
+	color: Color3,
+	material: Enum.Material
+): Part
+	local d = part(
+		parent,
+		Vector3.new(0.06, diameter, diameter),
+		CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2),
+		color,
+		material
+	)
+	d.Shape = Enum.PartType.Cylinder
+	return d
+end
+
+-- Runs onStep(0..1) over `seconds`.
+local function animate(seconds: number, style: Enum.EasingStyle, onStep: (number) -> ())
+	local value = Instance.new("NumberValue")
+	value.Changed:Connect(onStep)
+	local tween =
+		TweenService:Create(value, TweenInfo.new(seconds, style, Enum.EasingDirection.Out), { Value = 1 })
+	tween.Completed:Connect(function()
+		value:Destroy()
+	end)
+	tween:Play()
 end
 
 -- Height of the walkable ground under (x, z): terrain or solid parts, not hidden lawn parts.
@@ -117,36 +184,185 @@ local function setBlades(w: Work, key: string, on: boolean)
 	end
 end
 
--- The mower --------------------------------------------------------------------------------------
--- The server puts the mower on the character (EquipmentService) so everyone sees it. Here we only
--- throw grass clippings out of it (for anyone's mower), and make the engine of this player's own
--- mower work harder while they walk.
+-- Equipment ---------------------------------------------------------------------------------------
+-- The server puts the tools on the characters (EquipmentService) so everyone sees them. Here we
+-- fire their particles as the work happens (for anyone's tools), and make the engine of this
+-- player's own mower work harder while they walk.
 
-local function mowerDeck(owner: Player?): BasePart?
-	local character = owner and owner.Character
+local function equipmentPart(owner: number, name: string): BasePart?
+	local who = Players:GetPlayerByUserId(owner)
+	local character = who and who.Character
 	local equipment = character and character:FindFirstChild("JobEquipment")
-	return equipment and equipment:FindFirstChild("Deck") :: BasePart?
+	return equipment and equipment:FindFirstChild(name) :: BasePart?
 end
 
-local function throwClippings(w: Work)
-	local deck = mowerDeck(Players:GetPlayerByUserId(w.owner))
-	local emitter = deck and deck:FindFirstChild("Clippings") :: ParticleEmitter?
+local function emit(owner: number, partName: string, emitterName: string, count: number)
+	local holder = equipmentPart(owner, partName)
+	local emitter = holder and holder:FindFirstChild(emitterName) :: ParticleEmitter?
 	if emitter then
-		emitter:Emit(2)
+		emitter:Emit(count)
 	end
 end
 
--- Spot visuals --------------------------------------------------------------------------------
+-- Spot visuals ------------------------------------------------------------------------------------
 
-local function cellSize(w: Work): number
-	return w.def.work.cellSize * 1.04
+local function kindOf(w: Work, index: number): Jobs.Kind
+	return w.def.steps[w.stepOf[index]].kind
 end
 
-local function makeSpot(w: Work, index: number): BasePart | Model
+local function makeWeed(w: Work, spot: Vector3): Model
+	local weed = Instance.new("Model")
+	local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local heart =
+		part(weed, Vector3.new(0.6, 0.6, 0.6), base * CFrame.new(0, 0.2, 0), WEED, Enum.Material.Grass)
+	heart.Shape = Enum.PartType.Ball
+	for leaf = 1, 4 do
+		local angle = leaf * math.pi / 2 + random:NextNumber(-0.3, 0.3)
+		local tilt = random:NextNumber(0.35, 0.6)
+		part(
+			weed,
+			Vector3.new(0.35, 1.3, 0.12),
+			base * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.55, 0.3) * CFrame.Angles(tilt, 0, 0),
+			WEED:Lerp(Color3.fromRGB(120, 150, 60), random:NextNumber(0, 0.5)),
+			Enum.Material.Grass
+		)
+	end
+	weed.PrimaryPart = heart
+	weed.Parent = w.folder
+	return weed
+end
+
+local function makeLeaves(w: Work, spot: Vector3): Model
+	local pile = Instance.new("Model")
+	for n = 1, 8 do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local r = random:NextNumber(0, 0.8)
+		local at = spot + Vector3.new(math.cos(angle) * r, 0.04 + n * 0.03, math.sin(angle) * r)
+		part(
+			pile,
+			Vector3.new(0.55, 0.05, 0.38),
+			CFrame.new(at)
+				* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+				* CFrame.Angles(random:NextNumber(-0.3, 0.3), 0, random:NextNumber(-0.3, 0.3)),
+			LEAF_COLORS[random:NextInteger(1, #LEAF_COLORS)]
+		)
+	end
+	pile.Parent = w.folder
+	return pile
+end
+
+-- A dug hole with a flower in a clay pot waiting beside it: plant it here. (The pot makes the
+-- spot easy to see; a hole alone is dark on dark soil.)
+local function makeHole(w: Work, spot: Vector3): Model
+	local hole = Instance.new("Model")
+	disc(hole, 1.1, spot + Vector3.new(0, 0.04, 0), HOLE, Enum.Material.Ground)
+	local side = CFrame.new(spot)
+		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+		* CFrame.new(0.9, 0, 0)
+	local pot = part(
+		hole,
+		Vector3.new(0.6, 0.6, 0.6),
+		side * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		POT
+	)
+	pot.Shape = Enum.PartType.Cylinder
+	pot.Material = Enum.Material.Slate
+	disc(
+		hole,
+		0.66,
+		(side * CFrame.new(0, 0.62, 0)).Position,
+		POT:Lerp(Color3.new(0, 0, 0), 0.2),
+		Enum.Material.Slate
+	)
+	local sprout =
+		part(hole, Vector3.new(0.5, 0.5, 0.5), side * CFrame.new(0, 0.8, 0), STEM, Enum.Material.Grass)
+	sprout.Shape = Enum.PartType.Ball
+	hole.Parent = w.folder
+	return hole
+end
+
+-- A flower in a patch of dug soil. Its "Plant" part bends and fades when thirsty (setBloom).
+local function makeFlower(w: Work, index: number, spot: Vector3): Model
+	local flower = Instance.new("Model")
+	flower.Name = "Flower"
+	local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local soil = disc(flower, 1.2, spot + Vector3.new(0, 0.04, 0), DUG_SOIL, Enum.Material.Ground)
+	soil.Name = "Soil"
+	local plant = Instance.new("Model")
+	plant.Name = "Plant"
+	part(plant, Vector3.new(0.14, 1.3, 0.14), base * CFrame.new(0, 0.65, 0), STEM)
+	for _, side in { -1, 1 } do
+		part(
+			plant,
+			Vector3.new(0.45, 0.05, 0.22),
+			base * CFrame.new(side * 0.22, 0.45, 0) * CFrame.Angles(0, 0, side * 0.5),
+			STEM
+		)
+	end
+	local middle = part(plant, Vector3.new(0.36, 0.36, 0.36), base * CFrame.new(0, 1.36, 0), FLOWER_MIDDLE)
+	middle.Shape = Enum.PartType.Ball
+	local petal = PETALS[index % #PETALS + 1]
+	for k = 1, 6 do
+		part(
+			plant,
+			Vector3.new(0.42, 0.06, 0.24),
+			base
+				* CFrame.new(0, 1.33, 0)
+				* CFrame.Angles(0, k * math.pi / 3, 0)
+				* CFrame.new(0.3, 0, 0)
+				* CFrame.Angles(0, 0, 0.3),
+			petal
+		)
+	end
+	for _, p in plant:GetChildren() do
+		p:SetAttribute("Bright", (p :: BasePart).Color)
+	end
+	plant.WorldPivot = base
+	plant.Parent = flower
+	flower:SetAttribute("Base", base)
+	flower.Parent = w.folder
+	return flower
+end
+
+-- bloom 0 = thirsty (drooping, faded), 1 = watered (upright, bright). size: how grown it is.
+local function setBloom(flower: Model, bloom: number, size: number?)
+	local plant = flower:FindFirstChild("Plant") :: Model?
+	local base = flower:GetAttribute("Base")
+	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
+		return
+	end
+	if size then
+		plant:ScaleTo(math.max(0.05, size))
+	end
+	plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
+	for _, p in plant:GetChildren() do
+		local bright = p:GetAttribute("Bright")
+		if p:IsA("BasePart") and typeof(bright) == "Color3" then
+			p.Color = WILTED:Lerp(bright, 0.35 + 0.65 * bloom)
+		end
+	end
+	local soil = flower:FindFirstChild("Soil") :: BasePart?
+	if soil then
+		soil.Color = DUG_SOIL:Lerp(WET_SOIL, bloom)
+	end
+end
+
+-- The flower planted at the spot this watering spot belongs to.
+local function flowerFor(w: Work, index: number): Model?
+	local s = w.stepOf[index]
+	local from = w.def.steps[s].sameSpotsAs
+	local planted = from and Steps.matching(w.ranges, index, s, from)
+	local visual = planted and w.visuals[planted]
+	return if visual and visual:IsA("Model") and visual.Name == "Flower" then visual else nil
+end
+
+-- The not-yet-done look of a spot (nil if it has none of its own: watering uses the flower).
+local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
-	if w.jobId == "LawnMowing" then
+	local kind = kindOf(w, index)
+	if kind == "Grass" then
 		local h = random:NextNumber(0.75, 1.1)
-		local s = cellSize(w)
+		local s = w.def.steps[w.stepOf[index]].cellSize * 1.04
 		local shade = random:NextNumber(-0.06, 0.06)
 		local color = Color3.new(TALL.R + shade, TALL.G + shade, TALL.B + shade * 0.5)
 		return part(
@@ -156,43 +372,28 @@ local function makeSpot(w: Work, index: number): BasePart | Model
 			color,
 			Enum.Material.Grass
 		)
-	elseif w.jobId == "Gardening" then
-		local weed = Instance.new("Model")
-		local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
-		local heart =
-			part(weed, Vector3.new(0.6, 0.6, 0.6), base * CFrame.new(0, 0.2, 0), WEED, Enum.Material.Grass)
-		heart.Shape = Enum.PartType.Ball
-		for leaf = 1, 4 do
-			local angle = leaf * math.pi / 2 + random:NextNumber(-0.3, 0.3)
-			local tilt = random:NextNumber(0.35, 0.6)
-			part(
-				weed,
-				Vector3.new(0.35, 1.3, 0.12),
-				base * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.55, 0.3) * CFrame.Angles(tilt, 0, 0),
-				WEED:Lerp(Color3.fromRGB(120, 150, 60), random:NextNumber(0, 0.5)),
-				Enum.Material.Grass
-			)
-		end
-		weed.PrimaryPart = heart
-		weed.Parent = w.folder
-		return weed
-	else
+	elseif kind == "Weed" then
+		return makeWeed(w, spot)
+	elseif kind == "Leaves" then
+		return makeLeaves(w, spot)
+	elseif kind == "Plant" then
+		return makeHole(w, spot)
+	elseif kind == "Mud" then
 		local d = random:NextNumber(1.6, 2.4)
-		local mud = part(
+		return disc(
 			w.folder,
-			Vector3.new(0.05, d, d),
-			CFrame.new(spot + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+			d,
+			spot + Vector3.new(0, 0.03, 0),
 			MUD:Lerp(Color3.fromRGB(70, 50, 34), random:NextNumber(0, 1)),
 			Enum.Material.Mud
 		)
-		mud.Shape = Enum.PartType.Cylinder
-		return mud
 	end
+	return nil
 end
 
-local function fadeAway(visual: BasePart | Model, rise: number, seconds: number)
+local function fadeAway(visual: Instance, rise: number, seconds: number)
 	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	local list = if visual:IsA("Model") then visual:GetChildren() else { visual }
+	local list = if visual:IsA("BasePart") then { visual } else visual:GetDescendants()
 	for _, p in list do
 		if p:IsA("BasePart") then
 			TweenService:Create(p, info, { Transparency = 1, CFrame = p.CFrame + Vector3.new(0, rise, 0) })
@@ -204,15 +405,36 @@ local function fadeAway(visual: BasePart | Model, rise: number, seconds: number)
 	end)
 end
 
--- Shows a spot as done: grass cut into a stripe, a weed pulled, mud washed off.
-local function showCleared(w: Work, index: number)
-	local visual = w.visuals[index]
-	if not visual then
-		return
+-- Leaves scatter up and away from the rake.
+local function scatter(pile: Instance)
+	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	for _, leaf in pile:GetChildren() do
+		if leaf:IsA("BasePart") then
+			local angle = random:NextNumber(0, math.pi * 2)
+			local away = Vector3.new(math.cos(angle), 0, math.sin(angle)) * random:NextNumber(0.8, 1.8)
+			TweenService:Create(leaf, info, {
+				Transparency = 1,
+				CFrame = (leaf.CFrame + away + Vector3.new(0, random:NextNumber(0.6, 1.2), 0))
+					* CFrame.Angles(random:NextNumber(-1, 1), random:NextNumber(-2, 2), 0),
+			}):Play()
+		end
 	end
-	if w.jobId == "LawnMowing" and visual:IsA("BasePart") then
-		local spot = w.spots[index]
-		local lane = math.floor(spot.X / w.def.work.cellSize + 0.5) % 2
+	task.delay(0.5, function()
+		pile:Destroy()
+	end)
+end
+
+-- Shows a spot as done: grass cut into a stripe, a weed pulled, leaves raked, a flower planted
+-- or watered, mud washed off.
+local function showCleared(w: Work, index: number)
+	local kind = kindOf(w, index)
+	local visual = w.visuals[index]
+	local spot = w.spots[index]
+	if kind == "Grass" then
+		if not visual or not visual:IsA("BasePart") then
+			return
+		end
+		local lane = math.floor(spot.X / w.def.steps[w.stepOf[index]].cellSize + 0.5) % 2
 		local h = 0.12
 		TweenService:Create(visual, TweenInfo.new(0.12), {
 			Size = Vector3.new(visual.Size.X, h, visual.Size.Z),
@@ -224,20 +446,68 @@ local function showCleared(w: Work, index: number)
 		if w.uncutIn[key] <= 0 then
 			setBlades(w, key, false)
 		end
-		throwClippings(w)
-	elseif w.jobId == "Gardening" then
+		emit(w.owner, "Deck", "Clippings", 2)
+	elseif kind == "Weed" then
 		w.visuals[index] = nil
-		fadeAway(visual, 1.6, 0.35)
-	else
+		if visual then
+			fadeAway(visual, 1.6, 0.35)
+		end
+	elseif kind == "Leaves" then
 		w.visuals[index] = nil
-		local mud = visual :: BasePart
-		TweenService
-			:Create(mud, TweenInfo.new(0.4), { Transparency = 1, Size = mud.Size * Vector3.new(1, 0.3, 0.3) })
-			:Play()
+		if visual then
+			scatter(visual)
+		end
+	elseif kind == "Plant" then
+		if visual then
+			visual:Destroy()
+		end
+		local flower = makeFlower(w, index, spot)
+		w.visuals[index] = flower
+		setBloom(flower, 0, 0.05)
+		animate(0.35, Enum.EasingStyle.Back, function(grown)
+			setBloom(flower, 0, grown * FLOWER_SIZE)
+		end)
+	elseif kind == "Water" then
+		local flower = flowerFor(w, index)
+		if flower then
+			emit(w.owner, "Spout", "Water", 30)
+			task.delay(0.15, function()
+				animate(0.7, Enum.EasingStyle.Back, function(bloom)
+					setBloom(flower, bloom)
+				end)
+			end)
+		end
+	elseif visual and visual:IsA("BasePart") then
+		w.visuals[index] = nil
+		TweenService:Create(
+			visual,
+			TweenInfo.new(0.4),
+			{ Transparency = 1, Size = visual.Size * Vector3.new(1, 0.3, 0.3) }
+		):Play()
 		task.delay(0.4, function()
-			mud:Destroy()
+			visual:Destroy()
 		end)
 	end
+end
+
+-- Puts a step's spots in the world (once).
+local function build(w: Work, s: number)
+	local range = w.ranges[s]
+	if w.built[s] or not range then
+		return
+	end
+	w.built[s] = true
+	for i = range.first, range.last do
+		if not w.visuals[i] and not w.cleared[i] then
+			w.visuals[i] = makeSpot(w, i)
+		end
+	end
+end
+
+-- Moves on to whichever step now needs work, putting its spots out.
+local function refreshStep(w: Work)
+	w.step = Steps.current(w.ranges, w.counts)
+	build(w, w.step)
 end
 
 local function clear(w: Work, index: number, tell: boolean)
@@ -245,10 +515,13 @@ local function clear(w: Work, index: number, tell: boolean)
 		return
 	end
 	w.cleared[index] = true
+	local s = w.stepOf[index]
+	w.counts[s] += 1
 	showCleared(w, index)
 	if tell then
 		table.insert(w.queue, index)
 	end
+	refreshStep(w)
 end
 
 -- The server refused a spot: put it back.
@@ -257,16 +530,26 @@ local function restore(w: Work, index: number)
 		return
 	end
 	w.cleared[index] = false
-	local old = w.visuals[index]
-	if old then
-		old:Destroy()
+	w.counts[w.stepOf[index]] -= 1
+	local kind = kindOf(w, index)
+	if kind == "Water" then
+		local flower = flowerFor(w, index)
+		if flower then
+			setBloom(flower, 0)
+		end
+	else
+		local old = w.visuals[index]
+		if old then
+			old:Destroy()
+		end
+		w.visuals[index] = makeSpot(w, index)
+		if kind == "Grass" then
+			local key = w.voxelOf[index]
+			w.uncutIn[key] += 1
+			setBlades(w, key, true)
+		end
 	end
-	w.visuals[index] = makeSpot(w, index)
-	if w.jobId == "LawnMowing" then
-		local key = w.voxelOf[index]
-		w.uncutIn[key] += 1
-		setBlades(w, key, true)
-	end
+	refreshStep(w)
 end
 
 -- Start and end ---------------------------------------------------------------------------------
@@ -288,6 +571,22 @@ local function cleanup(w: Work, delay: number)
 	end)
 end
 
+-- Reads the steps the server sent ({ first, last, needed } each).
+local function readRanges(info: { [string]: any }, spotCount: number): { Steps.Range }
+	local ranges = {}
+	if type(info.steps) == "table" then
+		for _, r in info.steps do
+			if type(r) == "table" and type(r.first) == "number" and type(r.last) == "number" then
+				table.insert(ranges, { first = r.first, last = r.last, needed = tonumber(r.needed) or 0 })
+			end
+		end
+	end
+	if #ranges == 0 then
+		ranges[1] = { first = 1, last = spotCount, needed = spotCount }
+	end
+	return ranges
+end
+
 local function begin(owner: number, info: { [string]: any })
 	local def = Jobs[info.jobId]
 	if not def or type(info.spots) ~= "table" then
@@ -302,6 +601,11 @@ local function begin(owner: number, info: { [string]: any })
 		jobId = info.jobId,
 		def = def,
 		spots = {},
+		ranges = {},
+		stepOf = {},
+		counts = {},
+		step = 1,
+		built = {},
 		cleared = {},
 		visuals = {},
 		folder = folder,
@@ -321,19 +625,42 @@ local function begin(owner: number, info: { [string]: any })
 			w.spots[i] = Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 		end
 	end
+	w.ranges = readRanges(info, #w.spots)
+	for s, range in w.ranges do
+		w.counts[s] = 0
+		for i = range.first, range.last do
+			w.stepOf[i] = s
+		end
+	end
+	-- Spots outside every step (shouldn't happen) are dropped.
+	for i in w.spots do
+		if not w.stepOf[i] or not def.steps[w.stepOf[i]] then
+			w.spots[i] = nil
+		end
+	end
 	for i, spot in w.spots do
-		w.visuals[i] = makeSpot(w, i)
-		if def.id == "LawnMowing" then
+		if kindOf(w, i) == "Grass" then
 			local key = voxelKey(spot)
 			w.voxelOf[i] = key
 			w.uncutIn[key] = (w.uncutIn[key] or 0) + 1
 		end
 	end
+	for s, step in def.steps do
+		if SHOWN_FROM_START[step.kind] then
+			build(w, s)
+		end
+	end
+	refreshStep(w)
 	if type(info.cleared) == "table" then
+		local done = {}
 		for _, index in info.cleared do
 			if type(index) == "number" and w.spots[index] then
-				clear(w, index, false)
+				table.insert(done, index)
 			end
+		end
+		table.sort(done) -- earlier steps first: a flower is planted before it's watered
+		for _, index in done do
+			clear(w, index, false)
 		end
 	end
 	works[owner] = w
@@ -342,8 +669,8 @@ end
 -- The job is finished: everything left is tidied up in a quick sweep.
 local function sweep(w: Work)
 	local left = {}
-	for i in w.spots do
-		if not w.cleared[i] then
+	for i = 1, #w.spots do
+		if w.spots[i] and not w.cleared[i] then
 			table.insert(left, i)
 		end
 	end
@@ -364,7 +691,8 @@ local function onWorkUpdate(owner: unknown, info: unknown, finished: unknown)
 		if finished == true then
 			sweep(old)
 		end
-		cleanup(old, if finished == true then KEEP_AFTER else 0)
+		local keep = if old.jobId == "Gardening" then KEEP_GARDEN else KEEP_AFTER
+		cleanup(old, if finished == true then keep else 0)
 	end
 	if type(info) == "table" then
 		begin(owner, info :: any)
@@ -374,10 +702,11 @@ end
 function WorkController.Start()
 	Net.event("WorkUpdate").OnClientEvent:Connect(onWorkUpdate)
 
-	-- Spots the server accepted. This player's own were already cleared on their screen.
+	-- Spots the server accepted or tidied away. This player's own were mostly cleared on their
+	-- screen already (clearing twice does nothing).
 	Net.event("WorkCleared").OnClientEvent:Connect(function(owner: unknown, indices: unknown)
 		local w = if type(owner) == "number" then works[owner] else nil
-		if not w or owner == player.UserId or type(indices) ~= "table" then
+		if not w or type(indices) ~= "table" then
 			return
 		end
 		for _, index in indices :: { unknown } do
@@ -388,7 +717,7 @@ function WorkController.Start()
 	end)
 
 	Net.event("JobProgress").OnClientEvent
-		:Connect(function(_cleared: unknown, _needed: unknown, refused: unknown)
+		:Connect(function(_step: unknown, _cleared: unknown, _needed: unknown, refused: unknown)
 			local w = works[player.UserId]
 			if w and type(refused) == "table" then
 				for _, index in refused :: { unknown } do
@@ -422,9 +751,10 @@ function WorkController.Start()
 		if not w or not root then
 			return
 		end
-		local tool = w.def.work
-		if w.jobId == "LawnMowing" then
-			local deck = mowerDeck(player)
+		local step = w.def.steps[w.step]
+		local range = w.ranges[w.step]
+		if step and step.tool == "Mower" then
+			local deck = equipmentPart(player.UserId, "Deck")
 			local engine = deck and deck:FindFirstChild("Engine") :: Sound?
 			if engine then
 				-- Idle when standing, working harder while pushing.
@@ -435,13 +765,17 @@ function WorkController.Start()
 				engine.Volume += (0.3 + 0.25 * push - engine.Volume) * ease
 			end
 		end
-		local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
-		local feetY = root.Position.Y - 3
-		for i, spot in w.spots do
-			if not w.cleared[i] and math.abs(spot.Y - feetY) < 4 then
-				local dx, dz = spot.X - at.X, spot.Z - at.Z
-				if dx * dx + dz * dz <= tool.reach * tool.reach then
-					clear(w, i, true)
+		if step and range then
+			local at = (root.CFrame * CFrame.new(0, 0, -step.ahead)).Position
+			local feetY = root.Position.Y - 3
+			local reach2 = step.reach * step.reach
+			for i = range.first, range.last do
+				local spot = w.spots[i]
+				if spot and not w.cleared[i] and math.abs(spot.Y - feetY) < 4 then
+					local dx, dz = spot.X - at.X, spot.Z - at.Z
+					if dx * dx + dz * dz <= reach2 then
+						clear(w, i, true)
+					end
 				end
 			end
 		end
