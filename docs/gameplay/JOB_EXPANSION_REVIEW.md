@@ -277,7 +277,8 @@ about 70 to 100 s. Car wash and gardening still work after the shared changes.
 
 ### Stage C, job 3: grocery delivery (done)
 
-- **Job** (Config/Jobs `GroceryDelivery`): level 4, $125, 55 XP. The call sends the player to the
+- **Job** (Config/Jobs `GroceryDelivery`): level 4, $125, 55 XP (since made a starter job: level 1,
+  $45, 20 XP; see "Grocery delivery as a starter job" below). The call sends the player to the
   Maple Market counter (the pin says "Maple Market counter"), where the order is waiting: a paper bag
   of groceries on the counter. Reaching the counter picks it up. The player carries it, hugged in
   both arms, to the customer's front door. Arriving there (checked by distance, so a bicycle or car
@@ -495,3 +496,25 @@ Run in a Studio playtest on 2026-12-09, with the scripts synced by Rojo:
 Not covered: two players at once (only one test player), and listening to the sounds.
 
 Checkpoint: `checkpoint-maplewood-job-expansion`.
+
+### Grocery delivery as a starter job (2026-12-09)
+
+The owner found grocery delivery paid a lot for very little work, so it is now a starter job:
+**level 1, $45, 20 XP** (was level 4, $125, 55 XP). Garden cleanup ($50, 25 XP) is the other
+level 1 job.
+
+- **Starter jobs** (Config/Jobs `starter`): every customer who wants the job calls for it from the
+  start, at level 1 and 0 stars, whatever their own level and stars. Their other jobs keep the usual
+  gates. So Mrs. Morgan (1B), Mr. Davis (2A), Miss Reed (2B) and Mr. Russo (Maple Market) can order
+  groceries from a new player's first minutes, and still only call about dog walking, house
+  cleaning, window cleaning and the rest once the player's level and stars allow. A customer who
+  first calls about groceries is added to Contacts then, so a new player meets them earlier than
+  before.
+- Calling back about a missed grocery call works the same way.
+- The first call is still always Mrs. Henderson's garden.
+- With two job types at level 1, the calls go back and forth between garden cleanup and groceries
+  (job-first calls, Config/Calls).
+
+Tested in Studio as a new player (level 1, 0 stars): ten calls were garden cleanup (Mrs.
+Henderson, Mr. Brooks) and groceries from all four grocery customers; nothing else rang. A
+delivery finished at 100% paid $45 + $9, 20 XP and +1 ★.

@@ -122,6 +122,9 @@ export type JobDef = {
 	done: string,
 	order: number, -- where the job comes in the game (1 = the first job), for lists and the dev panel
 	unlockLevel: number, -- customers only offer it from this player level on
+	-- A starter job: every customer who wants it calls for it from level 1 and 0 stars, before their
+	-- own level and stars would let them call about anything else.
+	starter: boolean?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
 	estimatedSeconds: number, -- a realistic time for the work, shown on the call card
@@ -380,9 +383,11 @@ local Jobs: { [string]: JobDef } = {
 		work = "grocery delivery",
 		done = "the delivery",
 		order = 6,
-		unlockLevel = 4,
-		pay = 125,
-		xp = 55,
+		-- A starter job (2026-12-09): a quick walk for little pay, from the start.
+		unlockLevel = 1,
+		starter = true,
+		pay = 45,
+		xp = 20,
 		estimatedSeconds = 60,
 		-- Each trip also has its own minimum from the distance (Config/Groceries.minSeconds).
 		minSeconds = 5,

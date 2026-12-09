@@ -528,12 +528,11 @@ end)
 local function offersAt(level: number, stars: number): { Calls.Offer }
 	local out = {}
 	for npcId, npc in NPCs do
-		if level >= npc.levelRequired and stars >= npc.starsRequired then
-			for _, jobId in npc.jobs do
-				local job = Jobs[jobId]
-				if job and level >= job.unlockLevel then
-					table.insert(out, { jobId = jobId, npcId = npcId, siteId = npc.address })
-				end
+		local ready = level >= npc.levelRequired and stars >= npc.starsRequired
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			if job and (ready or job.starter) and level >= job.unlockLevel then
+				table.insert(out, { jobId = jobId, npcId = npcId, siteId = npc.address })
 			end
 		end
 	end
@@ -551,6 +550,31 @@ test("starter work at 0 stars", function()
 		-- Several, so other players taking some still leaves work.
 		eq(n >= 3, true, `level {level} at 0 stars has starter work ({n})`)
 	end
+end)
+
+test("grocery delivery is a starter job", function()
+	local grocers, other = {}, 0
+	for _, offer in offersAt(1, 0) do
+		if offer.jobId == "GroceryDelivery" then
+			grocers[offer.npcId] = true
+		elseif Jobs[offer.jobId].unlockLevel > 1 then
+			other += 1
+		end
+		local npc = NPCs[offer.npcId]
+		if offer.jobId ~= "GroceryDelivery" then
+			eq(
+				npc.levelRequired <= 1 and npc.starsRequired == 0,
+				true,
+				`{offer.npcId} calls about {offer.jobId} early`
+			)
+		end
+	end
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "GroceryDelivery") then
+			eq(grocers[id], true, `{id} orders groceries from the start`)
+		end
+	end
+	eq(other, 0, "only level 1 jobs at level 1")
 end)
 
 test("calls vary", function()
@@ -684,9 +708,10 @@ test("the approved job table", function()
 		CarWash = { 2, 100, 45, 35 },
 		DogWalking = { 3, 100, 45, 45 },
 		WindowCleaning = { 4, 125, 55, 45 },
-		-- The spec's 60 s target is the trip itself here: each delivery gets its own target and
-		-- minimum from the distance (Config/Groceries), so the job-wide floor is small.
-		GroceryDelivery = { 4, 125, 55, 5 },
+		-- A starter job since 2026-12-09 (the spec had level 4, $125, 55 XP). The 60 s target is the
+		-- trip itself: each delivery gets its own target and minimum from the distance
+		-- (Config/Groceries), so the job-wide floor is small.
+		GroceryDelivery = { 1, 45, 20, 5 },
 	}
 	for id, w in want do
 		local job = Jobs[id]

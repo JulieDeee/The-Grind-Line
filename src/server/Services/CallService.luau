@@ -117,6 +117,13 @@ local function customerReady(npcId: string, level: number, stars: number): boole
 	return npc ~= nil and level >= npc.levelRequired and stars >= npc.starsRequired
 end
 
+-- True if this customer will call this player about this job now: their own level and stars, or
+-- any time for a starter job (Config/Jobs `starter`).
+local function customerCalls(npcId: string, jobId: string, level: number, stars: number): boolean
+	local job = Jobs[jobId]
+	return (job ~= nil and job.starter == true and NPCs[npcId] ~= nil) or customerReady(npcId, level, stars)
+end
+
 -- Every call the player could get right now: each job their level unlocks, from each customer
 -- who wants it and will call them, at a property nobody else has.
 function CallService.offersFor(player: Player): { Calls.Offer }
@@ -124,8 +131,8 @@ function CallService.offersFor(player: Player): { Calls.Offer }
 	local stars = ReputationService.getStars(player)
 	local out = {}
 	for npcId, npc in NPCs do
-		if customerReady(npcId, level, stars) then
-			for _, jobId in npc.jobs do
+		for _, jobId in npc.jobs do
+			if customerCalls(npcId, jobId, level, stars) then
 				local job = Jobs[jobId]
 				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId)
 				if siteId and JobService.isFree(siteId, player) then
@@ -233,8 +240,9 @@ local function callBack(player: Player, s: State, callId: string)
 				and npc
 				and siteId
 				and JobService.isFree(siteId, player)
-				and customerReady(
+				and customerCalls(
 					call.npcId,
+					call.jobId,
 					ProgressionService.getLevel(player),
 					ReputationService.getStars(player)
 				)
