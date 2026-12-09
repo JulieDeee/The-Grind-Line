@@ -1,9 +1,10 @@
 -- The work at every job site: tall grass, weeds, leaves, flowers, mud. Everyone sees it (the
 -- server sends each job's work to all players), and each player's equipment comes from the server
 -- (EquipmentService).
---   * Lawn mowing: tall grass over the whole lawn. Grass under the mower is cut short, in light and
---     dark stripes, and the terrain grass blades under it go away (a 4-stud terrain cell at a time,
---     once all the grass on it is cut).
+--   * Lawn mowing: a tuft of tall grass (a small textured mesh, Config/Props "GrassTuft") on every
+--     mowing spot. Tufts are wider than a spot, so neighbors overlap into one continuous lawn. The
+--     mower shrinks each tuft it passes into the ground, with a puff of clippings, and the short
+--     terrain grass underneath shows through. The ground itself is never changed.
 --   * Gardening, in four steps: pull the weeds, rake the leaves, plant flowers in the holes, then
 --     water the flowers so they perk up.
 --   * Car wash, in three steps on the car in the driveway: scrub the mud off with a sponge (it
@@ -31,11 +32,9 @@ local SEND_EVERY = 0.15 -- seconds between JobAction messages
 local MAX_PER_MESSAGE = 40 -- matches the server's limit
 local KEEP_AFTER = 8 -- seconds a finished lawn or driveway stays done before it's reset
 local KEEP_GARDEN = 20 -- a finished garden's flowers stay longer, to be admired
-local VOXEL = 4 -- terrain cell size
-
-local TALL = Color3.fromRGB(78, 118, 50)
-local STRIPE_LIGHT = Color3.fromRGB(128, 172, 84)
-local STRIPE_DARK = Color3.fromRGB(100, 146, 64)
+local TUFT_SPREAD = { 1.3, 1.55 } -- a tuft is this many spots wide (random), so tufts overlap
+local TUFT_HEIGHT = { 1.0, 1.35 } -- studs
+local CUT_SECONDS = 0.18 -- how long a tuft takes to shrink away under the mower
 local WEED = Color3.fromRGB(70, 110, 40)
 local LEAF_COLORS = {
 	Color3.fromRGB(214, 120, 40),
@@ -80,10 +79,6 @@ type Work = {
 	visuals: { [number]: Instance },
 	folder: Folder,
 	queue: { number },
-	-- lawn only: terrain cells and how many uncut spots are on each
-	voxelOf: { [number]: string },
-	uncutIn: { [string]: number },
-	bladesOff: { [string]: Region3 },
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -156,34 +151,6 @@ local function groundAt(position: Vector3, ignore: { Instance }): number
 	params.RespectCanCollide = true
 	local hit = Workspace:Raycast(position + Vector3.new(0, 4, 0), Vector3.new(0, -10, 0), params)
 	return if hit then hit.Position.Y else position.Y
-end
-
-local function voxelKey(position: Vector3): string
-	return `{math.floor(position.X / VOXEL)},{math.floor(position.Z / VOXEL)}`
-end
-
-local function voxelRegion(key: string): Region3
-	local parts = string.split(key, ",")
-	local vx, vz = tonumber(parts[1]) :: number, tonumber(parts[2]) :: number
-	return Region3.new(
-		Vector3.new(vx * VOXEL, -2 * VOXEL, vz * VOXEL),
-		Vector3.new((vx + 1) * VOXEL, VOXEL, (vz + 1) * VOXEL)
-	)
-end
-
-local function setBlades(w: Work, key: string, on: boolean)
-	local terrain = Workspace.Terrain
-	if on then
-		local region = w.bladesOff[key]
-		if region then
-			terrain:ReplaceMaterial(region, VOXEL, Enum.Material.LeafyGrass, Enum.Material.Grass)
-			w.bladesOff[key] = nil
-		end
-	elseif not w.bladesOff[key] then
-		local region = voxelRegion(key)
-		terrain:ReplaceMaterial(region, VOXEL, Enum.Material.Grass, Enum.Material.LeafyGrass)
-		w.bladesOff[key] = region
-	end
 end
 
 -- Equipment ---------------------------------------------------------------------------------------
@@ -554,22 +521,49 @@ local function sharedSpot(w: Work, index: number): number?
 	return from and Steps.matching(w.ranges, index, s, from)
 end
 
+-- A tuft of tall grass on a mowing spot, turned and sized at random so the lawn has no pattern.
+-- One mesh per spot, with no collision, queries or shadows, so a whole lawn stays light on phones.
+-- If the mesh hasn't loaded the spot shows nothing (the short lawn), never a block.
+local function makeTuft(w: Work, index: number): BasePart?
+	local template = meshTemplate("GrassTuft")
+	if not template then
+		return nil
+	end
+	local cell = w.def.steps[w.stepOf[index]].cellSize
+	local width = cell * random:NextNumber(TUFT_SPREAD[1], TUFT_SPREAD[2])
+	local h = random:NextNumber(TUFT_HEIGHT[1], TUFT_HEIGHT[2])
+	local tuft = template:Clone()
+	tuft.Anchored = true
+	tuft.CanCollide = false
+	tuft.CanQuery = false
+	tuft.CanTouch = false
+	tuft.CastShadow = false
+	tuft.Size = Vector3.new(width, h, width * template.Size.Z / template.Size.X)
+	tuft.CFrame = CFrame.new(w.spots[index] + Vector3.new(0, h / 2 - 0.05, 0))
+		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	tuft.Parent = w.folder
+	return tuft
+end
+
+-- Cut: the tuft drops into the ground (its base never moves), then goes.
+local function cutTuft(tuft: BasePart)
+	local base = tuft.Position.Y - tuft.Size.Y / 2
+	local stub = 0.05
+	TweenService:Create(tuft, TweenInfo.new(CUT_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Size = Vector3.new(tuft.Size.X, stub, tuft.Size.Z),
+		CFrame = tuft.CFrame.Rotation + Vector3.new(tuft.Position.X, base + stub / 2, tuft.Position.Z),
+	}):Play()
+	task.delay(CUT_SECONDS, function()
+		tuft:Destroy()
+	end)
+end
+
 -- The not-yet-done look of a spot (nil if it has none of its own: watering uses the flower).
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
 	if kind == "Grass" then
-		local h = random:NextNumber(0.75, 1.1)
-		local s = w.def.steps[w.stepOf[index]].cellSize * 1.04
-		local shade = random:NextNumber(-0.06, 0.06)
-		local color = Color3.new(TALL.R + shade, TALL.G + shade, TALL.B + shade * 0.5)
-		return part(
-			w.folder,
-			Vector3.new(s, h, s),
-			CFrame.new(spot + Vector3.new(0, h / 2, 0)),
-			color,
-			Enum.Material.Grass
-		)
+		return makeTuft(w, index)
 	elseif kind == "Weed" then
 		return makeWeed(w, spot)
 	elseif kind == "Leaves" then
@@ -627,22 +621,11 @@ local function showCleared(w: Work, index: number)
 	local visual = w.visuals[index]
 	local spot = w.spots[index]
 	if kind == "Grass" then
-		if not visual or not visual:IsA("BasePart") then
-			return
+		w.visuals[index] = nil
+		if visual and visual:IsA("BasePart") then
+			cutTuft(visual)
 		end
-		local lane = math.floor(spot.X / w.def.steps[w.stepOf[index]].cellSize + 0.5) % 2
-		local h = 0.12
-		TweenService:Create(visual, TweenInfo.new(0.12), {
-			Size = Vector3.new(visual.Size.X, h, visual.Size.Z),
-			CFrame = CFrame.new(spot + Vector3.new(0, h / 2, 0)),
-			Color = if lane == 0 then STRIPE_LIGHT else STRIPE_DARK,
-		}):Play()
-		local key = w.voxelOf[index]
-		w.uncutIn[key] -= 1
-		if w.uncutIn[key] <= 0 then
-			setBlades(w, key, false)
-		end
-		emit(w.owner, "Deck", "Clippings", 2)
+		emit(w.owner, "Deck", "Clippings", 4)
 	elseif kind == "Weed" then
 		w.visuals[index] = nil
 		if visual then
@@ -779,11 +762,6 @@ local function restore(w: Work, index: number)
 			old:Destroy()
 		end
 		w.visuals[index] = makeSpot(w, index)
-		if kind == "Grass" then
-			local key = w.voxelOf[index]
-			w.uncutIn[key] += 1
-			setBlades(w, key, true)
-		end
 	end
 	refreshStep(w)
 end
@@ -795,9 +773,6 @@ local function cleanup(w: Work, delay: number)
 		works[w.owner] = nil
 	end
 	task.delay(delay, function()
-		for key in w.bladesOff do
-			setBlades(w, key, true)
-		end
 		for _, visual in w.visuals do
 			fadeAway(visual, 0, 1)
 		end
@@ -847,9 +822,6 @@ local function begin(owner: number, info: { [string]: any })
 		visuals = {},
 		folder = folder,
 		queue = {},
-		voxelOf = {},
-		uncutIn = {},
-		bladesOff = {},
 	}
 	local ignore: { Instance } = { folder }
 	for _, other in Players:GetPlayers() do
@@ -880,13 +852,6 @@ local function begin(owner: number, info: { [string]: any })
 	for i in w.spots do
 		if not w.stepOf[i] or not def.steps[w.stepOf[i]] then
 			w.spots[i] = nil
-		end
-	end
-	for i, spot in w.spots do
-		if kindOf(w, i) == "Grass" then
-			local key = voxelKey(spot)
-			w.voxelOf[i] = key
-			w.uncutIn[key] = (w.uncutIn[key] or 0) + 1
 		end
 	end
 	for s, step in def.steps do

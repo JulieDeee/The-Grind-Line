@@ -54,3 +54,11 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - **Job spots are worked out live:** any solid, visible part on a lawn, bed or driveway blocks spots. After building, check with `GetPartBoundsInBox` over each job part; the garage door trim once poked 0.2 studs over the driveway.
 - **Grass blades:** terrain grass with blades grows from the map's mask, which doesn't know about Studio-built things. Mark houses, garages and walks with the attribute `NoGrass = true`, and GrassService gives them bladeless terrain.
 - **Lots got deeper** (Birch Ct moved from z 110 to 126, map half-size from 200 to 232) to fit full-size houses with backyards. `lune run tools/build-map` checks walking times still fit (farthest job 23.8 s of 25).
+
+## Mowing
+
+- **Tall grass is a mesh, not terrain.** Terrain blade length is one setting for the whole map (`Terrain.GrassLength`, set in `default.project.json`), so it can't be tall on one lawn. All terrain grass is kept short (0.1, a freshly mowed lawn), and an uncut lawn gets a tuft of tall grass (`GrassTuft`, an AI-generated textured mesh in `Config/Props`) on every 2-stud mowing spot.
+- Each tuft is 1.3 to 1.55 spots wide, turned and sized at random, so neighbors overlap into one lawn with no grid showing. One mesh per spot, with no collision, queries or shadows, keeps a 44 by 33 lawn (about 350 tufts) light on phones.
+- Cutting shrinks the tuft into the ground from its base (0.18 s), then deletes it. The ground and terrain are never touched, so there are no holes, steps or seams.
+- Clippings are stretched, spinning square flecks (`rbxasset://textures/particles/SquareParticle.png`) thrown out behind the deck, 4 per spot cut.
+- Comparing grass meshes: the generated "bushy clump of tall green lawn grass blades" tuft beat a generated flat patch (it came out as a slab) and free store tufts (too sparse). Screenshots in `docs/mowing/`.

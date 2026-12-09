@@ -14,6 +14,11 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Gardening job vs. decorative flowers:** the job's planting spots overlap the bed's flowers. Keep the job strip of each bed open, or have the job replace decorative plants.
 - **Interior:** furnished, but plain walls and floors. Add trim, rugs, lamps and art.
 
+## Mowing (2026-12-09)
+
+- **Mowing stripes:** the old light and dark stripes went with the blocks. Bring them back as a seamless effect (for example a decal laid along each finished row), not per-spot squares.
+- **Garden beds and the park** use the same short terrain grass; check the park still looks right.
+
 ## Maplewood houses (2026-12-09)
 
 - **Part count:** about 5,300 parts for 8 houses, mostly window muntins, shutter louvers and railings. Merge the small trim into fewer parts, or swap far-away detail for simpler versions, before adding more streets.

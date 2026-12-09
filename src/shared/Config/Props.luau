@@ -63,6 +63,8 @@ local Props: { [string]: Prop } = {
 	-- Garden job (WorkController clones these): a dandelion weed, flowers to plant (one of each kind
 	-- per spot), a potted seedling waiting by each hole, and fallen leaves (generated standing up).
 	Weed = single("Weed", 94368704938662, 94564824671096, Vector3.new(1.171, 1, 1.066)),
+	-- Lawn job: a tuft of tall uncut grass on each mowing spot (shrunk into the ground when cut).
+	GrassTuft = single("GrassTuft", 92194967443786, 122174539430901, Vector3.new(1.236, 1.1, 1.195)),
 	Petunia = single("Petunia", 135890248997149, 88536361198935, Vector3.new(0.992, 0.602, 1)),
 	Marigold = single("Marigold", 102694295765799, 99626620241579, Vector3.new(0.929, 1.1, 0.905)),
 	Pansy = single("Pansy", 110987910445922, 112703901516150, Vector3.new(0.995, 0.812, 1)),

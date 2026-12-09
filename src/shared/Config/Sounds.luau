@@ -1,13 +1,14 @@
 --!strict
 -- Sound asset ids. An empty id means "no sound yet" (the game works without it).
--- All three are original placeholders made in code: tools/make-ringtone.luau and
--- tools/make-sounds.luau.
+-- The ringtone and cash sound are original placeholders made in code (tools/make-ringtone.luau,
+-- tools/make-sounds.luau). The mower is a recorded engine loop from the Creator Store
+-- ("LawnMowerEngineRunningLoop"); the old made-in-code one was rbxassetid://123849829517597.
 
 local Sounds = {
 	-- A short two-tone ring, loops while a call rings.
 	Ringtone = "rbxassetid://99147671762922",
 	-- Push mower engine, loops while mowing (everyone nearby hears it).
-	Mower = "rbxassetid://123849829517597",
+	Mower = "rbxassetid://14004711586",
 	-- Cash register "cha-ching" when a job pays.
 	Cash = "rbxassetid://121112282882768",
 }

@@ -169,16 +169,32 @@ local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 		end
 	end
 
+	-- Grass clippings thrown out behind the deck as each spot is cut (fired by WorkController):
+	-- small green flecks that tumble and drop.
 	local clippings = Instance.new("ParticleEmitter")
 	clippings.Name = "Clippings"
+	clippings.Texture = "rbxasset://textures/particles/SquareParticle.png"
 	clippings.Rate = 0
-	clippings.Lifetime = NumberRange.new(0.4, 0.7)
-	clippings.Speed = NumberRange.new(4, 7)
-	clippings.SpreadAngle = Vector2.new(35, 35)
-	clippings.Acceleration = Vector3.new(0, -25, 0)
-	clippings.Size = NumberSequence.new(0.18)
-	clippings.Color = ColorSequence.new(Color3.fromRGB(128, 172, 84), Color3.fromRGB(78, 118, 50))
-	clippings.EmissionDirection = Enum.NormalId.Right
+	clippings.Lifetime = NumberRange.new(0.35, 0.65)
+	clippings.Speed = NumberRange.new(3, 6)
+	clippings.SpreadAngle = Vector2.new(30, 50)
+	clippings.Acceleration = Vector3.new(0, -24, 0)
+	clippings.Drag = 2
+	clippings.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1, 0.03),
+		NumberSequenceKeypoint.new(1, 0.07, 0.02),
+	})
+	clippings.Squash = NumberSequence.new(1.6) -- long and thin, like cut blades
+	clippings.Rotation = NumberRange.new(0, 360)
+	clippings.RotSpeed = NumberRange.new(-400, 400)
+	clippings.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.75, 0.1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	clippings.LightInfluence = 1
+	clippings.Color = ColorSequence.new(Color3.fromRGB(122, 164, 72), Color3.fromRGB(80, 118, 48))
+	clippings.EmissionDirection = Enum.NormalId.Back
 	clippings.Parent = deck
 
 	if Sounds.Mower ~= "" then

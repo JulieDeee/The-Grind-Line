@@ -11,7 +11,7 @@
 --     sponge, rinse the suds off with the hose, then polish it dry with a cloth.
 
 -- What the spots look like and what clearing them does:
---   Grass = tall grass, cut into stripes      Weed = a weed, pulled out
+--   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
 --   Leaves = a pile of leaves, raked away      Plant = a dug hole, a flower goes in
 --   Water = a planted flower, watered so it perks up (uses the Plant step's spots)
 --   Mud = mud on the car, scrubbed into soap suds
