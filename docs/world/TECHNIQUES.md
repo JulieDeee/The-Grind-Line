@@ -142,5 +142,5 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 ## Playground (Maplewood Park)
 
 - On the open lawn east of the loop, beside the side path, so it does not crowd the fountain, loop or gazebo, and the existing tree shades it.
-- A wood-chip safety surface (`GL_Mulch`) inside a timber border, a black picket fence (merged into one solid per run) with a gap for the gate, benches for parents inside the fence, a lamp at the gate and a short paver path from the side path.
+- A safety surface of natural, undyed playground wood fiber (`GL_WoodChips`, a generated material at 4 studs per tile on a near-white part, so the chips read small and light tan; the red garden mulch looked dyed and its chips were huge) inside a timber border, a black picket fence (merged into one solid per run) with a gap for the gate, benches for parents inside the fence, a lamp at the gate and a short paver path from the side path.
 - The equipment is generated meshes placed with `Scene.place` and solid collision.

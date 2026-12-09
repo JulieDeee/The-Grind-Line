@@ -543,10 +543,11 @@ local function playground(m: Instance)
 	strip(p, "Path", V(-104.5, 0, -70), V(-104.5, 0, gateZ), 4, PATH_TOP, PAVERS) -- clear of the fence (x -101.3)
 	strip(p, "Path", V(-106.5, 0, gateZ), V(PLAY.x0, 0, gateZ), 4, PATH_TOP, PAVERS)
 	noGrass(p, -107.1, gateZ - 2.6, -99.9, -70)
-	-- safety surface (wood chips) inside a timber border
+	-- safety surface inside a timber border: natural, undyed playground wood fiber (GL_WoodChips,
+	-- 4 studs per tile, so the chips read small; a near-white color keeps the texture's own tan)
 	box(p, "SafetySurface", CFrame.new(), V(PLAY.x0, 0, PLAY.z0), V(PLAY.x1, PLAY_TOP, PLAY.z1), {
-		color = rgb(168, 124, 84),
-		finish = { material = Enum.Material.Ground, variant = "GL_Mulch" },
+		color = rgb(228, 218, 204),
+		finish = { material = Enum.Material.Ground, variant = "GL_WoodChips" },
 	})
 	local timber = { color = rgb(120, 92, 66), finish = { material = Enum.Material.Wood } }
 	for _, r in
