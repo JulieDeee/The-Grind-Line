@@ -237,3 +237,40 @@ walkable. Real walking times at the leash pace, without / with the extra stops:
 Tested in Studio: Rocco's walk with both extra stops took 95 s and paid $100 + $20; with one
 extra stop and Head home, $100 + $10; quitting mid-walk took 1 ★, removed the dog and put the
 walking speed back; a respawn mid-walk brought the dog back; cancel removes it with no penalty.
+
+### Stage C, job 2: window cleaning (done)
+
+- **Job** (Config/Jobs `WindowCleaning`): level 4, $125, 55 XP, 45 s minimum. Two steps on the
+  same patches of glass: wash the windows with a strip washer (the grime turns to a soapy film),
+  then squeegee them dry (the film comes off, with a glint now and then). 85% to finish; 95% and
+  100% earn the usual tips.
+- **Which windows** (Config/Windows, data and pure helpers): the customer's building is their house
+  (by its Address) or one of the listed buildings (Maple Market, Spoke & Pedal, Threads, Community
+  Center). JobService finds its glass panes (Glass and TransomGlass, not mirrors, door slabs or
+  garage lites) whose top is at most 12 studs up and that a player can stand in front of. Upstairs
+  windows are left out. Patches a bench or produce stand blocks are dropped; one a step to the side
+  is fine. Whole panes are taken nearest the front first, up to 90 patches. The pin is on the ground
+  in front of the front window.
+- **Apartment residents:** Mrs. Lindqvist (2B) no longer offers window cleaning, because all of 2B's
+  windows are upstairs. No apartment customer gets a window job (a test checks this).
+- **The look** (WorkController): see-through dirt patches drawn by tools/textures/make-window-dirt.luau
+  (a grey-brown haze with rain streaks, and a milky soap film with bubbles), overlapping so a pane
+  looks evenly dirty. Washing fades the dirt into soap with a fine mist of spray; the squeegee fades
+  the soap off, leaving clear glass. Clean windows stay clean until that customer's next window job.
+- **The tools** (EquipmentService): a realistic strip washer and squeegee head (Studio-generated
+  meshes, Config/Props) on an aluminium pole, held up in both hands and leaning toward the glass.
+  Like the rake, the pole hangs on a joint every screen moves (Config/ToolMotion): the washer is
+  wiped side to side, the squeegee pulled down in strokes. Soapy water drips off the washer.
+- **Pace:** the pole works 6 patches a second through whatever glass it reaches, top first
+  (the step's `pace`), so walking past a shop window doesn't wipe it all at once. The server's
+  speed limit is 9 a second.
+
+**Reach check** (pathfinding in a playtest, from the front marker to a standing place for every
+patch): all seven window sites, 0 unreachable. 16 Oak Ln has 78 patches on 13 panes (house and
+garage), 3 Birch Ct 84, 7 Birch Ct 70, Maple Market 50, Spoke & Pedal 70, Threads 75 and the
+Community Center 90.
+
+Tested in Studio, with a test player walking pane to pane: 16 Oak Ln, Spoke & Pedal and the
+Community Center each paid $125 + $25 (100%) and 55 XP with nothing refused. The test player took
+about 45 s (22 s a step), which is quicker than a person aiming at the windows will be, so expect
+about 70 to 100 s. Car wash and gardening still work after the shared changes.

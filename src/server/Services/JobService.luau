@@ -26,6 +26,9 @@
 --     made here). Arriving hands over the dog and leash; the spots are the route's stops, reached
 --     in order, with the guide leading from stop to stop. The extra stops set the tip, and the job
 --     pays at the front door once the dog is home.
+--   * Window cleaning (Config/Windows): the site is the customer's building, found here; its
+--     marker is in front of the front window. The spots are on the glass of the ground-floor panes
+--     a player can stand in front of.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,6 +44,7 @@ local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
+local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -60,6 +64,12 @@ local MAX_PER_MESSAGE = 40
 
 local random = Random.new()
 
+type Pane = {
+	part: BasePart, -- the glass
+	normal: Vector3, -- out of the building, across the ground
+	stand: Vector3, -- where a player stands to clean it (on the ground)
+}
+
 type Site = {
 	id: string,
 	jobType: string,
@@ -67,6 +77,7 @@ type Site = {
 	property: string, -- what gets reserved: one job at a time per property
 	parts: { BasePart },
 	target: Vector3, -- where the marker goes: the middle of the site, on top of it
+	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 }
 
 export type Phase = "Travel" | "Working"
@@ -122,6 +133,165 @@ local function groundAt(x: number, z: number): number
 	params.FilterDescendantsInstances = ignore
 	local hit = Workspace:Raycast(Vector3.new(x, 8, z), Vector3.new(0, -40, 0), params)
 	return if hit then hit.Position.Y else 0
+end
+
+-- Window cleaning --------------------------------------------------------------------------------
+
+-- The building a customer's windows are on: a house (by its Address) or one in Config/Windows.
+local function buildingFor(address: string): Instance?
+	local path = Windows.BUILDINGS[address]
+	if path then
+		local at: Instance? = Workspace
+		for _, name in path do
+			at = if at then at:FindFirstChild(name) else nil
+		end
+		return at
+	end
+	local houses = Workspace:FindFirstChild("Maplewood")
+	for _, house in if houses then houses:GetChildren() else {} do
+		if house:GetAttribute("Address") == address then
+			return house
+		end
+	end
+	return nil
+end
+
+-- True if a player fits standing here: nothing solid from the ground up to head height.
+local function standable(x: number, ground: number, z: number): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	for _, hit in
+		Workspace:GetPartBoundsInBox(CFrame.new(x, ground + 2.9, z), Vector3.new(1.6, 4.4, 1.6), params)
+	do
+		if hit.CanCollide and hit.Transparency < 1 then
+			return false
+		end
+	end
+	return true
+end
+
+-- Where a player stands to clean the glass `across` studs from a pane's middle: straight out from
+-- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
+local function standFor(part: BasePart, normal: Vector3, across: number): Vector3?
+	for _, out in Windows.STAND do
+		for _, side in { 0, -1.2, 1.2 } do
+			local at = (part.CFrame * Vector3.new(across + side, 0, 0)) + normal * out
+			local ground = groundAt(at.X, at.Z)
+			if standable(at.X, ground, at.Z) then
+				return Vector3.new(at.X, ground, at.Z)
+			end
+		end
+	end
+	return nil
+end
+
+-- The building's panes a player can clean from the ground (Config/Windows).
+local function windowPanes(building: Instance): { Pane }
+	local found = {}
+	for _, part in building:GetDescendants() do
+		if
+			not part:IsA("BasePart")
+			or not Windows.PANES[part.Name]
+			or part.Material ~= Enum.Material.Glass
+			or part.Size.Z > math.min(part.Size.X, part.Size.Y)
+		then
+			continue
+		end
+		-- The back of the glass faces outdoors (the shutters and trim sit there).
+		local back = -part.CFrame.LookVector
+		local flat = Vector3.new(back.X, 0, back.Z)
+		if flat.Magnitude < 0.9 then
+			continue -- not upright
+		end
+		local normal = flat.Unit
+		-- Somewhere along the pane a player can stand, nearest its middle first.
+		local half = math.max(0, part.Size.X / 2 - 0.75)
+		local stand: Vector3? = nil
+		for n = 0, math.ceil(half / 1.5) * 2 do
+			local across = math.clamp(math.ceil(n / 2) * 1.5 * (if n % 2 == 0 then 1 else -1), -half, half)
+			stand = standFor(part, normal, across)
+			if stand then
+				break
+			end
+		end
+		if not stand then
+			continue
+		end
+		local top = part.Position.Y + part.Size.Y / 2 - stand.Y
+		local middle = part.Position.Y - stand.Y
+		if top <= Windows.MAX_TOP and middle >= Windows.MIN_MIDDLE then
+			table.insert(found, { part = part, normal = normal, stand = stand })
+		end
+	end
+	return found
+end
+
+-- Where the front of a customer's building is: their other job sites (the front garden), else
+-- the building's entrance, else its middle.
+local function frontOf(building: Instance, address: string): Vector3
+	for _, site in sites do
+		if site.address == address and site.jobType ~= "WindowCleaning" and site.parts[1] then
+			return site.parts[1].Position
+		end
+	end
+	for _, d in building:GetDescendants() do
+		if d.Name == "Entrance" or d.Name == "Portico" or d.Name == "FrontDoor" or d.Name == "Door" then
+			if d:IsA("Model") then
+				return d:GetPivot().Position
+			elseif d:IsA("BasePart") then
+				return d.Position
+			end
+		end
+	end
+	return if building:IsA("Model") then building:GetPivot().Position else Vector3.zero
+end
+
+-- A window cleaning site for each customer who wants one: a marker on the ground in front of the
+-- building's front window (the pin and the arrival point), and the panes to clean.
+local function addWindowSites(markers: Folder)
+	for _, npc in NPCs do
+		local key = `{npc.address}|WindowCleaning`
+		local building = buildingFor(npc.address)
+		if not table.find(npc.jobs, "WindowCleaning") or siteByAddress[key] or not building then
+			continue
+		end
+		local panes = windowPanes(building)
+		if #panes == 0 then
+			continue
+		end
+		local front = frontOf(building, npc.address)
+		table.sort(panes, function(a, b)
+			return (a.stand - front).Magnitude < (b.stand - front).Magnitude
+		end)
+		local marker = Instance.new("Part")
+		marker.Name = `Windows {npc.address}`
+		marker.Anchored = true
+		marker.CanCollide = false
+		marker.CanQuery = false
+		marker.CanTouch = false
+		marker.Transparency = 1
+		marker.Size = Vector3.new(4, 0.2, 4)
+		marker.Position = panes[1].stand
+		marker.Parent = markers
+		local id = `{npc.address}:WindowCleaning`
+		sites[id] = {
+			id = id,
+			jobType = "WindowCleaning",
+			address = npc.address,
+			property = npc.address,
+			parts = { marker },
+			target = Vector3.zero,
+			panes = panes,
+		}
+		siteByAddress[key] = id
+	end
 end
 
 local function scanSites()
@@ -184,6 +354,7 @@ local function scanSites()
 			siteByAddress[key] = id
 		end
 	end
+	addWindowSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -355,6 +526,35 @@ local function setOutBucket(job: Job, site: Site)
 	end
 end
 
+-- Spots on the glass of the building's panes (just outside it), whole panes, front ones first,
+-- up to Windows.MAX_SPOTS. Each spot faces out of the building.
+local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { Vector3 })
+	local panes = site.panes or {}
+	local front = site.parts[1].Position
+	local cellsOf, counts, distances = {}, {}, {}
+	for i, pane in panes do
+		-- Only the patches a player can stand in front of (or close beside).
+		cellsOf[i] = {}
+		for _, cell in Windows.cells(pane.part.Size.X, pane.part.Size.Y, step.cellSize) do
+			if standFor(pane.part, pane.normal, cell[1]) then
+				table.insert(cellsOf[i], cell)
+			end
+		end
+		counts[i] = #cellsOf[i]
+		distances[i] = (pane.stand - front).Magnitude
+	end
+	local spots, normals = {}, {}
+	for _, i in Windows.choose(counts, distances, Windows.MAX_SPOTS) do
+		local pane = panes[i]
+		for _, cell in cellsOf[i] do
+			local at = pane.part.CFrame * Vector3.new(cell[1], cell[2], 0)
+			table.insert(spots, at + pane.normal * 0.05)
+			table.insert(normals, pane.normal)
+		end
+	end
+	return spots, normals
+end
+
 -- The player got to the site: lay out every step's spots and start the clock.
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
@@ -385,6 +585,8 @@ local function startWork(job: Job, site: Site)
 			faces = table.move(job.normals, same.first, same.last, 1, {})
 		elseif step.surface == "Car" then
 			positions, faces = layoutCarSpots(site, step)
+		elseif step.surface == "Window" then
+			positions, faces = layoutWindowSpots(site, step)
 		elseif step.surface == "Route" then
 			positions = {}
 			for _, stop in legs[step.route or "Out"] or {} do

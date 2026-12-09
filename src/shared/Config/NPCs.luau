@@ -401,7 +401,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Apts 2B",
 		place = "Maplewood Apartments, unit 2B",
 		personality = "Elderly former librarian, very proper, keeps a spotless home, bakes for helpers.",
-		jobs = { "HouseCleaning", "WindowCleaning", "GroceryDelivery" },
+		-- No window cleaning: 2B's windows are all on the second floor, out of reach from the ground.
+		jobs = { "HouseCleaning", "GroceryDelivery" },
 		levelRequired = 6,
 		starsRequired = 2,
 		lines = {
@@ -420,7 +421,6 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			HouseCleaning = { "My apartment needs vacuuming and dusting before my sister visits." },
-			WindowCleaning = { "My windows are smudged and I can't reach them anymore." },
 			GroceryDelivery = { "I need a few things from Maple Market. My list is short." },
 		},
 	},

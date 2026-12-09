@@ -8,6 +8,7 @@ local Calls = require("../src/shared/Config/Calls")
 local Jobs = require("../src/shared/Config/Jobs")
 local Quality = require("../src/shared/Config/Quality")
 local ToolMotion = require("../src/shared/Config/ToolMotion")
+local Windows = require("../src/shared/Config/Windows")
 local NPCs = require("../src/shared/Config/NPCs")
 local Format = require("../src/shared/Util/Format")
 local Geometry = require("../src/shared/Util/Geometry")
@@ -231,6 +232,40 @@ test("how long ago", function()
 end)
 
 -- Dog walking -----------------------------------------------------------------
+test("window cleaning", function()
+	local job = Jobs.WindowCleaning
+	local kinds = {}
+	for _, step in job.steps do
+		table.insert(kinds, `{step.kind}/{step.tool}`)
+		eq(step.surface, "Window", "on the glass")
+		eq(
+			step.pace ~= nil and step.pace < step.maxPerSecond,
+			true,
+			"the stroke pace stays under the speed limit"
+		)
+	end
+	eq(table.concat(kinds, ","), "Grime/Washer,Squeegee/Squeegee", "wash, then squeegee")
+	eq(job.steps[2].sameSpotsAs, 1, "the squeegee wipes the washed spots")
+	-- A house pane (3 x 4.9 studs) gets a few spots; a shop window a row of them.
+	eq(#Windows.cells(3, 4.9, 1.5), 6, "2 across, 3 up")
+	eq(#Windows.cells(23.1, 6.3, 1.5), 15 * 4, "a display window")
+	local first = Windows.cells(3, 4.9, 1.5)[1]
+	eq(math.abs(first[1] + 0.75) < 1e-9 and first[2] < 0, true, "cells start bottom left")
+	-- Panes are taken nearest the front first, whole, up to the most spots a job has.
+	local chosen = Windows.choose({ 6, 6, 40, 6 }, { 5, 1, 3, 9 }, 20)
+	eq(table.concat(chosen, ","), "2,1,4", "the near panes that fit, the big one skipped")
+	eq(#Windows.choose({ 120 }, { 1 }, 90), 1, "always at least one pane")
+	-- Every window customer's building is a house or listed; nobody in a second-floor unit.
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "WindowCleaning") then
+			eq(npc.kind ~= "Apartment", true, `{id}: no apartment window jobs (2B is upstairs)`)
+			if npc.kind ~= "Homeowner" then
+				eq(Windows.BUILDINGS[npc.address] ~= nil, true, `{id}'s building is listed`)
+			end
+		end
+	end
+end)
+
 test("dog walks", function()
 	local job = Jobs.DogWalking
 	local parts = {}
@@ -498,6 +533,7 @@ test("the approved job table", function()
 		LawnMowing = { 2, 75, 35, 30 },
 		CarWash = { 2, 100, 45, 35 },
 		DogWalking = { 3, 100, 45, 45 },
+		WindowCleaning = { 4, 125, 55, 45 },
 	}
 	for id, w in want do
 		local job = Jobs[id]
@@ -620,6 +656,8 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		Sponge = true,
 		Cloth = true,
 		Leash = true,
+		Washer = true,
+		Squeegee = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)

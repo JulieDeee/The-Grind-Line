@@ -11,6 +11,9 @@
 --     sponge, rinse the suds off with the hose, then polish it dry with a cloth.
 --   * Dog walking (Milestone 3): pick the dog up at the customer's door, walk it past the route's
 --     stops in order, optionally on to two extra stops for a tip, then bring it home (Config/DogWalks).
+--   * Window cleaning (Milestone 3): the customer's ground-floor windows are dirty. Wash them with a
+--     strip washer on a pole (the grime turns to a soapy film), then squeegee them dry
+--     (Config/Windows).
 
 -- What the spots look like and what clearing them does:
 --   Grass = a tuft of tall grass, cut short    Weed = a weed, pulled out
@@ -20,10 +23,33 @@
 --   Rinse = the suds, hosed off (uses the Mud step's spots)
 --   Polish = a wet clean spot, polished till it sparkles (uses the Mud step's spots)
 --   Stop = a stop on a dog walk, reached by walking the dog there (one at a time, in order)
-export type Kind = "Grass" | "Weed" | "Leaves" | "Plant" | "Water" | "Mud" | "Rinse" | "Polish" | "Stop"
+--   Grime = dirt on a window pane, washed into a soapy film
+--   Squeegee = the soapy film, wiped off the glass (uses the Grime step's spots)
+export type Kind =
+	"Grass"
+	| "Weed"
+	| "Leaves"
+	| "Plant"
+	| "Water"
+	| "Mud"
+	| "Rinse"
+	| "Polish"
+	| "Stop"
+	| "Grime"
+	| "Squeegee"
 
 -- What the player holds (EquipmentService builds it).
-export type Tool = "Mower" | "Trowel" | "Rake" | "WateringCan" | "Hose" | "Sponge" | "Cloth" | "Leash"
+export type Tool =
+	"Mower"
+	| "Trowel"
+	| "Rake"
+	| "WateringCan"
+	| "Hose"
+	| "Sponge"
+	| "Cloth"
+	| "Leash"
+	| "Washer"
+	| "Squeegee"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -37,12 +63,16 @@ export type Step = {
 	threshold: number?, -- fraction of this step's spots to clear (default: the job's)
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
-	-- sides and top, at the height they are), or a dog walk's stops (`route`: which part).
-	surface: ("Car" | "Route")?,
+	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
+	-- walk's stops (`route`: which part).
+	surface: ("Car" | "Window" | "Route")?,
 	route: ("Out" | "Extras" | "Back")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
+	-- Spots a second the tool works through what it reaches (window strokes, top to bottom), so
+	-- walking along a window doesn't wipe it all at once. Nil: everything in reach at once.
+	pace: number?,
 }
 
 export type JobDef = {
@@ -258,6 +288,46 @@ local Jobs: { [string]: JobDef } = {
 				reach = 6,
 				ahead = 0,
 				maxPerSecond = 1,
+			},
+		},
+	},
+	WindowCleaning = {
+		id = "WindowCleaning",
+		displayName = "Window Cleaning",
+		work = "window cleaning",
+		done = "the windows",
+		order = 5,
+		unlockLevel = 4,
+		pay = 125,
+		xp = 55,
+		estimatedSeconds = 100,
+		minSeconds = 45,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Wash the windows",
+				kind = "Grime",
+				tool = "Washer",
+				surface = "Window",
+				cellSize = 1.5,
+				coverage = 1,
+				reach = 2.4,
+				ahead = 1.5,
+				maxPerSecond = 9,
+				pace = 6,
+			},
+			{
+				label = "Squeegee them dry",
+				kind = "Squeegee",
+				tool = "Squeegee",
+				surface = "Window",
+				sameSpotsAs = 1,
+				cellSize = 1.5,
+				coverage = 1,
+				reach = 2.4,
+				ahead = 1.5,
+				maxPerSecond = 9,
+				pace = 6,
 			},
 		},
 	},

@@ -34,9 +34,12 @@ export type Prop = {
 }
 
 -- Pictures (not meshes): mud splashed on a car, laid on the paint as a decal.
-export type Images = { MudSplatter: string }
+export type Images = { MudSplatter: string, WindowGrime: string, WindowSoap: string }
 local Images: Images = {
 	MudSplatter = "rbxassetid://96077765093233",
+	-- Window cleaning (tools/textures/make-window-dirt.luau): see-through patches on the glass.
+	WindowGrime = "rbxassetid://105790346779063",
+	WindowSoap = "rbxassetid://72251260995685",
 }
 
 -- A prop that is one mesh. `turn` turns it from how it was generated to how it's used (a leaf
@@ -223,6 +226,33 @@ local Props: { [string]: Prop } = {
 				mesh = "rbxassetid://77656966282388",
 				texture = "rbxassetid://125703462239739",
 				size = Vector3.new(0.782, 0.132, 0.8),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- Window cleaning tools, on a pole (EquipmentService): the head across the top, its handle socket
+	-- pointing down (-Y) to the pole, facing forward (-Z).
+	Squeegee = {
+		size = Vector3.new(0.512, 0.45, 0.073),
+		pieces = {
+			{
+				name = "Squeegee",
+				mesh = "rbxassetid://117999745804723",
+				texture = "rbxassetid://123544937223412",
+				size = Vector3.new(0.512, 0.45, 0.073),
+				offset = CFrame.new(),
+			},
+		},
+	},
+	-- A strip washer: a microfiber sleeve on a T-bar.
+	Washer = {
+		size = Vector3.new(0.497, 0.5, 0.179),
+		pieces = {
+			{
+				name = "Washer",
+				mesh = "rbxassetid://83042803524463",
+				texture = "rbxassetid://131547677321395",
+				size = Vector3.new(0.497, 0.5, 0.179),
 				offset = CFrame.new(),
 			},
 		},

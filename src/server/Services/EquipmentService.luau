@@ -270,6 +270,55 @@ end
 
 -- A leaf rake held across the body: the head on the ground `ahead` studs in front, the handle up
 -- to the right hand. Welded to the body (not the hand) so it sweeps steadily while walking.
+-- A window tool on an aluminium extension pole, held up in front in both hands and leaning a
+-- little toward the glass, with a realistic strip washer or squeegee head (Config/Props) on top
+-- at window height. Like the rake it hangs on a joint each screen moves (ToolMotion), and the
+-- hands follow grips on the pole, so the pole stays upright whatever the wrists do.
+local function windowPole(model: Model, root: BasePart, humanoid: Humanoid, tool: Jobs.Tool)
+	local at = root.CFrame
+	local bottom = (at * CFrame.new(0.45, -1.7, -0.75)).Position
+	local top = (at * CFrame.new(0.45, 3.9, -1.55)).Position
+	local up = (top - bottom).Unit
+	-- The joint's holder: at the top of the pole, turned like the body (so the motion's side to
+	-- side and up and down are the player's).
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), CFrame.new(top) * at.Rotation, STEEL)
+	holder.Transparency = 1
+	local pole = part(
+		model,
+		"Pole",
+		Vector3.new((top - bottom).Magnitude, 0.13, 0.13),
+		CFrame.fromMatrix((top + bottom) / 2, up, at.RightVector:Cross(up)),
+		STEEL,
+		Enum.Material.Metal
+	)
+	pole.Shape = Enum.PartType.Cylinder
+	-- The head: across the top of the pole, facing the glass.
+	local scale = 2.4
+	local size = if tool == "Washer" then 0.5 else 0.45
+	local facing = CFrame.fromMatrix(top, at.RightVector, up)
+	local head = heldMesh(model, tool, scale, facing * CFrame.new(0, size * scale / 2 - 0.08, 0))
+	if head and tool == "Washer" then
+		-- Soapy water dripping off the sleeve.
+		local drips = Instance.new("ParticleEmitter")
+		drips.Name = "Drips"
+		drips.Rate = 4
+		drips.Lifetime = NumberRange.new(0.6, 1)
+		drips.Speed = NumberRange.new(0.3, 1)
+		drips.SpreadAngle = Vector2.new(20, 20)
+		drips.Acceleration = Vector3.new(0, -20, 0)
+		drips.Size = NumberSequence.new(0.1)
+		drips.Transparency = NumberSequence.new(0.25)
+		drips.Color = ColorSequence.new(Color3.fromRGB(235, 245, 255))
+		drips.EmissionDirection = Enum.NormalId.Bottom
+		drips.Parent = head
+	end
+	weldAll(model, holder, root, true)
+	-- Right hand at chest height on the pole, left hand lower down it.
+	local character = humanoid.Parent :: Model
+	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", bottom:Lerp(top, 0.36)))
+	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", bottom:Lerp(top, 0.18)))
+end
+
 local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
 	local feet = humanoid.HipHeight + root.Size.Y / 2
 	local at = root.CFrame
@@ -597,6 +646,8 @@ local function build(player: Player)
 		mower(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Rake" then
 		rake(model, root, humanoid, holding.ahead)
+	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
+		windowPole(model, root, humanoid, holding.tool)
 	else
 		inHand(model, character, holding.tool)
 	end

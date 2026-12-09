@@ -11,6 +11,9 @@
 --     turns to soap suds), rinse the suds off with the hose, then polish the wet paint dry.
 --   * Dog walking: the stops are only points to reach, in order (the guide shows the next one);
 --     nothing is put on the ground. The dog is DogController's.
+--   * Window cleaning, in two steps on the building's ground-floor panes: wash the grime off with
+--     the strip washer (it turns to a soapy film), then squeegee the film off. The pole tools work
+--     a few patches a second, top to bottom, through whatever glass they reach (the step's pace).
 --   * Finished work stays done (Milestone 3): flowers stay planted, the lawn stays mowed, the car
 --     stays clean, until the next job of that type at that site starts.
 -- Only the current step's spots can be cleared. The client clears spots right away so it feels
@@ -64,7 +67,7 @@ local FLOWER_SIZE = 1.9 -- planted flowers grow to this scale: about 2 studs acr
 
 -- Kinds of spot that are on the site from the start (the mess). The others appear when their
 -- step starts: the holes to plant in.
-local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true }
+local SHOWN_FROM_START = { Grass = true, Weed = true, Leaves = true, Mud = true, Grime = true }
 
 type Work = {
 	owner: number, -- user id of the player doing the job
@@ -84,6 +87,7 @@ type Work = {
 	folder: Folder,
 	queue: { number },
 	edge: { [number]: boolean }?, -- spots on the edge of their site (fewer than four neighbors)
+	paceBudget: number, -- paced tools: spots the tool may clear now (it builds up at the step's pace)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -568,6 +572,43 @@ local function burst(w: Work, index: number, style: "Splash" | "Sparkle")
 end
 
 -- The spot of the step this one reuses (the mud spot a rinse or polish spot sits on).
+-- Window cleaning -------------------------------------------------------------------------------
+-- Grime is a see-through dusty patch on the glass (Config/Props Images, drawn by
+-- tools/textures/make-window-dirt.luau); patches overlap so a pane looks evenly dirty. Washing
+-- turns a patch into a soapy film; the squeegee wipes the film off, leaving clean glass.
+
+local GLASS_PATCH = 1.7 -- a patch is this many spots wide, so neighbors overlap
+local GLASS_LOOK = {
+	Grime = { lift = 0.03, transparency = 0 },
+	Soap = { lift = 0.05, transparency = 0 },
+}
+
+local function makeGlassPatch(w: Work, index: number, look: "Grime" | "Soap"): BasePart
+	local style = GLASS_LOOK[look]
+	local size = w.def.steps[w.stepOf[index]].cellSize * GLASS_PATCH * random:NextNumber(0.9, 1.1)
+	local holder = part(w.folder, Vector3.new(size, size, 0.02), onPaint(w, index, style.lift), Color3.new())
+	holder.Name = look
+	holder.Transparency = 1
+	holder.CastShadow = false
+	local decal = Instance.new("Decal")
+	decal.Texture = if look == "Grime" then Images.WindowGrime else Images.WindowSoap
+	decal.Transparency = style.transparency
+	decal.Face = Enum.NormalId.Front
+	decal.Parent = holder
+	return holder
+end
+
+-- Fades a glass patch's picture out (the holder part is invisible, so fading it does nothing).
+local function fadePatch(patch: Instance, seconds: number)
+	local decal = patch:FindFirstChildOfClass("Decal")
+	if decal then
+		TweenService:Create(decal, TweenInfo.new(seconds), { Transparency = 1 }):Play()
+	end
+	task.delay(seconds, function()
+		patch:Destroy()
+	end)
+end
+
 local function sharedSpot(w: Work, index: number): number?
 	local s = w.stepOf[index]
 	local from = w.def.steps[s].sameSpotsAs
@@ -652,6 +693,8 @@ local function makeSpot(w: Work, index: number): Instance?
 		return makeHole(w, spot)
 	elseif kind == "Mud" then
 		return makeMud(w, index)
+	elseif kind == "Grime" then
+		return makeGlassPatch(w, index, "Grime")
 	end
 	return nil
 end
@@ -765,6 +808,32 @@ local function showCleared(w: Work, index: number)
 			fadeAway(wet, 0, 0.3)
 		end
 		burst(w, index, "Sparkle")
+	elseif kind == "Grime" then
+		-- Washed: the grime gives way to a soapy film (kept on the spot for the squeegee).
+		if visual then
+			fadePatch(visual, 0.3)
+		end
+		local soap = makeGlassPatch(w, index, "Soap")
+		local decal = soap:FindFirstChildOfClass("Decal") :: Decal
+		local full = decal.Transparency
+		decal.Transparency = 1
+		TweenService:Create(decal, TweenInfo.new(0.25), { Transparency = full }):Play()
+		w.visuals[index] = soap
+		-- A fine mist of soapy water off the sleeve now and then.
+		if index % 2 == 0 then
+			burst(w, index, "Splash")
+		end
+	elseif kind == "Squeegee" then
+		-- Wiped: the film comes off, leaving clean glass with a glint now and then.
+		local at = sharedSpot(w, index)
+		local soap = at and w.visuals[at]
+		if at and soap then
+			w.visuals[at] = nil
+			fadePatch(soap, 0.25)
+		end
+		if index % 3 == 0 then
+			burst(w, index, "Sparkle")
+		end
 	elseif visual and visual:IsA("BasePart") then
 		w.visuals[index] = nil
 		TweenService:Create(
@@ -835,6 +904,16 @@ local function restore(w: Work, index: number)
 			end
 			w.visuals[at] = nil
 			w.visuals[at] = if kind == "Rinse" then makeFoam(w, at) else makeWet(w, at)
+		end
+	elseif kind == "Squeegee" then
+		-- Back to soap on the glass.
+		local at = sharedSpot(w, index)
+		if at then
+			local old = w.visuals[at]
+			if old then
+				old:Destroy()
+			end
+			w.visuals[at] = makeGlassPatch(w, at, "Soap")
 		end
 	else
 		local old = w.visuals[index]
@@ -915,6 +994,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		visuals = {},
 		folder = folder,
 		queue = {},
+		paceBudget = 0,
 	}
 	local ignore: { Instance } = { folder }
 	for _, other in Players:GetPlayers() do
@@ -933,8 +1013,9 @@ local function begin(owner: number, info: { [string]: any }): Work?
 	for i, spot in info.spots do
 		local step = w.stepOf[i] and def.steps[w.stepOf[i]]
 		if typeof(spot) == "Vector3" and step then
-			-- Spots on the car stay where they are on its paint; the rest sit on the ground.
-			w.spots[i] = if step.surface == "Car"
+			-- Spots on the car's paint or a window's glass stay where they are; the rest sit on the
+			-- ground.
+			w.spots[i] = if step.surface == "Car" or step.surface == "Window"
 				then spot
 				else Vector3.new(spot.X, groundAt(spot, ignore), spot.Z)
 			local n = normals[i]
@@ -1104,9 +1185,39 @@ function WorkController.Start()
 			local below, above = 4, 4
 			if step.surface == "Car" then
 				below, above = 1.5, 7
+			elseif step.surface == "Window" then
+				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			end
 			local reach2 = step.reach * step.reach
-			for i = range.first, range.last do
+			local function canReach(i: number): boolean
+				local spot = w.spots[i]
+				if not spot or w.cleared[i] or spot.Y - feetY <= -below or spot.Y - feetY >= above then
+					return false
+				end
+				local dx, dz = spot.X - at.X, spot.Z - at.Z
+				return dx * dx + dz * dz <= reach2
+			end
+			if step.pace then
+				-- Strokes: the tool works through what it reaches a few spots a second, top first.
+				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
+				-- at once.
+				w.paceBudget += dt * step.pace
+				while w.paceBudget >= 1 do
+					local best, bestY = nil, -math.huge
+					for i = range.first, range.last do
+						if canReach(i) and w.spots[i].Y > bestY then
+							best, bestY = i, w.spots[i].Y
+						end
+					end
+					if not best then
+						w.paceBudget = math.min(w.paceBudget, 1)
+						break
+					end
+					w.paceBudget -= 1
+					clear(w, best, true)
+				end
+			end
+			for i = if step.pace then range.last + 1 else range.first, range.last do
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z

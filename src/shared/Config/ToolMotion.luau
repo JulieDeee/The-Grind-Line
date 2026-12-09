@@ -13,7 +13,7 @@
 
 local ToolMotion = {}
 
-export type Wave = "Stab" | "Circle" | "Wipe" | "Sweep" | "Bob" | "Push"
+export type Wave = "Stab" | "Circle" | "Wipe" | "Sweep" | "Bob" | "Push" | "Stroke"
 export type Motion = {
 	hand: { number }?, -- x, y, z; nil: two-handed, the hands hold the handle
 	wave: Wave,
@@ -57,6 +57,10 @@ local TOOLS: { [string]: Motion } = {
 	},
 	-- Holding a dog's leash: the hand a little forward and low, bobbing as the dog tugs.
 	Leash = { hand = { 0.75, -0.95, -0.9 }, wave = "Bob", size = 0.06, rate = 0.9, turn = 20 },
+	-- Window tools on a pole, moved whole like the rake (EquipmentService): the strip washer wiped
+	-- side to side, the squeegee pulled down the glass in strokes.
+	Washer = { wave = "Wipe", size = 0.45, rate = 0.9 },
+	Squeegee = { wave = "Stroke", size = 0.55, rate = 0.75 },
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },
@@ -80,6 +84,9 @@ function ToolMotion.offset(motion: Motion, t: number): (number, number, number)
 		return math.sin(a) * s, math.sin(a * 2) * s * 0.1, 0
 	elseif motion.wave == "Push" then
 		return 0, 0, math.sin(a) * s
+	elseif motion.wave == "Stroke" then
+		-- Down the glass and back up, drifting a little sideways between strokes.
+		return math.sin(a * 0.5) * s * 0.3, math.sin(a) * s, 0
 	end
 	return 0, math.sin(a) * s, 0
 end
