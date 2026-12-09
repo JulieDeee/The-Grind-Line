@@ -55,6 +55,11 @@ local state = {
 }
 local ui: { [string]: any } = {}
 local clockLabels: { TextLabel } = {}
+-- Vibrate mode: calls buzz the phone instead of playing the ringtone. Saved with the player's data
+-- (the "Vibrate" attribute); changed from the switch on the side of the phone or the bell at the top.
+local vibrate = false
+local ringModeIcons: { TextButton } = {}
+local toggleVibrate: () -> () -- set below, once the pieces it uses exist
 local badges: { [string]: number } = {}
 
 -- Bank payments from the server, newest first (see EconomyService).
@@ -154,6 +159,23 @@ local function statusBar(parent: Instance, color: Color3)
 		Parent = parent,
 	})
 	table.insert(clockLabels, clock)
+	-- Bell / vibrate icon: tap to switch.
+	local mode = make("TextButton", {
+		Name = "RingMode",
+		Position = UDim2.fromOffset(62, 8),
+		Size = UDim2.fromOffset(24, 24),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = if vibrate then "📳" else "🔔",
+		TextColor3 = color,
+		TextSize = 13,
+		Font = Theme.Fonts.Medium,
+		Parent = parent,
+	})
+	mode.Activated:Connect(function()
+		toggleVibrate()
+	end)
+	table.insert(ringModeIcons, mode)
 	text({
 		Name = "Signal",
 		AnchorPoint = Vector2.new(1, 0),
@@ -557,6 +579,32 @@ local function shake(target: GuiObject)
 	target.Position = home
 end
 
+-- Shows the ring mode on the bell icons and the side switch.
+local function refreshRingMode()
+	for _, icon in ringModeIcons do
+		icon.Text = if vibrate then "📳" else "🔔"
+	end
+	if ui.switchStripe then
+		ui.switchStripe.Visible = vibrate
+	end
+end
+
+toggleVibrate = function()
+	vibrate = not vibrate
+	refreshRingMode()
+	Net.event("SetSetting"):FireServer("Vibrate", vibrate)
+	showToast(if vibrate then "📳  Vibrate on: calls buzz instead of ringing" else "🔔  Ringer on")
+	-- A call ringing right now switches too.
+	if ring.id and ui.ringtone then
+		local ringing = calls.ringing
+		if vibrate then
+			ui.ringtone:Stop()
+		elseif ringing and not ringing.isCallBack and ui.ringtone.SoundId ~= "" then
+			ui.ringtone:Play()
+		end
+	end
+end
+
 local function setOpen(open: boolean)
 	if not ui.gui then
 		return
@@ -821,7 +869,7 @@ local function showCall(call: CallInfo)
 	if not state.open then
 		setOpen(true)
 	end
-	if not call.isCallBack and ui.ringtone.SoundId ~= "" then
+	if not call.isCallBack and not vibrate and ui.ringtone.SoundId ~= "" then
 		ui.ringtone.TimePosition = 0
 		ui.ringtone:Play()
 	end
@@ -840,8 +888,10 @@ local function showCall(call: CallInfo)
 				stroke.Transparency = 0.3 + 0.7 * p
 			end
 			ui.answerButton.Rotation = if t % 1.2 < 0.5 then math.sin(t * 20) * 10 else 0
-			local buzz = not call.isCallBack and t % 2 < 0.35
-			ui.body.Position = if buzz then UDim2.fromOffset(math.sin(t * 70) * 3, 0) else UDim2.new()
+			-- On vibrate the buzz is longer and stronger, like a real phone on silent.
+			local buzz = not call.isCallBack and (if vibrate then t % 1.4 < 0.6 else t % 2 < 0.35)
+			local strength = if vibrate then 4 else 3
+			ui.body.Position = if buzz then UDim2.fromOffset(math.sin(t * 70) * strength, 0) else UDim2.new()
 			task.wait()
 		end
 		for _, stroke in ui.callRingStrokes do
@@ -1141,6 +1191,29 @@ local function build()
 		make("UIStroke", { Color = Color3.fromRGB(43, 58, 82), Thickness = 2 }),
 	})
 	ui.body = body
+	-- Ring/vibrate switch on the side of the phone (orange when on vibrate). Click it to switch.
+	local switch = make("TextButton", {
+		Name = "RingSwitch",
+		Position = UDim2.fromOffset(-5, 96),
+		Size = UDim2.fromOffset(8, 30),
+		BackgroundColor3 = Color3.fromRGB(43, 58, 82),
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 0,
+		Parent = body,
+	}, { corner(3) })
+	ui.switchStripe = make("Frame", {
+		Name = "Stripe",
+		Position = UDim2.fromOffset(1, 9),
+		Size = UDim2.fromOffset(4, 12),
+		BackgroundColor3 = Color3.fromRGB(249, 115, 22),
+		Visible = vibrate,
+		Parent = switch,
+	}, { corner(2) })
+	switch.Activated:Connect(function()
+		toggleVibrate()
+		shake(ui.body)
+	end)
 	ui.ringtone = make("Sound", {
 		Name = "Ringtone",
 		SoundId = Sounds.Ringtone,
@@ -1714,6 +1787,12 @@ function PhoneController.Start()
 		end
 	end
 	player:GetAttributeChangedSignal("DataLoaded"):Connect(showWhenLoaded)
+	local function readRingMode()
+		vibrate = player:GetAttribute("Vibrate") == true
+		refreshRingMode()
+	end
+	player:GetAttributeChangedSignal("Vibrate"):Connect(readRingMode)
+	readRingMode()
 	local function refreshData()
 		refreshWidget()
 		if state.appId then

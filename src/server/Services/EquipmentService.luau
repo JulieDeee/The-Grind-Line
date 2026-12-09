@@ -74,6 +74,44 @@ local function weldAll(model: Model, base: BasePart, to: BasePart)
 	weld.Parent = base
 end
 
+-- Water sprinkling from a watering can's spout (the client emits bursts from it: "Water").
+local function waterFrom(spout: BasePart)
+	local water = Instance.new("ParticleEmitter")
+	water.Name = "Water"
+	water.Rate = 0
+	water.Lifetime = NumberRange.new(0.35, 0.55)
+	water.Speed = NumberRange.new(5, 8)
+	water.SpreadAngle = Vector2.new(14, 14)
+	water.Acceleration = Vector3.new(0, -35, 0)
+	water.Size = NumberSequence.new(0.14)
+	water.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	water.Color = ColorSequence.new(Color3.fromRGB(170, 215, 255))
+	water.LightEmission = 0.3
+	water.EmissionDirection = Enum.NormalId.Front
+	water.Parent = spout
+end
+
+-- A realistic mesh prop (Config/Props) made into a part of `model`, unanchored and weightless,
+-- ready to weld. nil if its mesh won't load.
+local function heldMesh(model: Model, propName: string, scale: number, cf: CFrame): BasePart?
+	local built = PropService.build(propName, cf, scale, nil)
+	local mesh = built and built:FindFirstChildWhichIsA("BasePart")
+	if not built or not mesh then
+		return nil
+	end
+	mesh.Anchored = false
+	mesh.Massless = true
+	mesh.CanCollide = false
+	mesh.CanQuery = false
+	mesh.CanTouch = false
+	mesh.Parent = model
+	built:Destroy()
+	return mesh
+end
+
 -- A push mower: deck on the ground `ahead` studs in front, handle up to the player's hands.
 local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
 	local feet = humanoid.HipHeight + root.Size.Y / 2
@@ -81,6 +119,13 @@ local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 	local deckCf = at * CFrame.new(0, -feet + 0.55, -ahead)
 
 	local deck = part(model, "Deck", Vector3.new(2.6, 0.45, 2.4), deckCf, RED)
+	-- A realistic mower (Config/Props): wheels on the ground, deck where the grass gets cut,
+	-- handle reaching back to the player's hands. The "Deck" part stays as an invisible holder
+	-- for the clippings and the engine sound.
+	local real = heldMesh(model, "Mower", 1, at * CFrame.new(0, -feet + 1.5 + 0.02, -ahead + 0.2))
+	if real then
+		deck.Transparency = 1
+	end
 	part(model, "Skirt", Vector3.new(2.7, 0.12, 2.5), deckCf * CFrame.new(0, -0.24, 0), DARK)
 	local engine = part(
 		model,
@@ -115,6 +160,14 @@ local function mower(model: Model, root: BasePart, humanoid: Humanoid, ahead: nu
 		)
 	end
 	part(model, "Grip", Vector3.new(1.9, 0.2, 0.2), grip, DARK)
+	if real then
+		-- The realistic mower replaces the block-built one.
+		for _, p in model:GetChildren() do
+			if p:IsA("BasePart") and p ~= deck and p ~= real then
+				p:Destroy()
+			end
+		end
+	end
 
 	local clippings = Instance.new("ParticleEmitter")
 	clippings.Name = "Clippings"
@@ -152,6 +205,15 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 	-- A little above the ground, so it shows over the raised flower beds (0.6 studs tall).
 	local headCf = at * CFrame.new(0.2, -feet + 0.75, -ahead)
 	local head = part(model, "Head", Vector3.new(2, 0.12, 0.16), headCf, STEEL, Enum.Material.Metal)
+	-- A realistic rake (Config/Props): its head lies at `ahead`, the handle rises back to the hands.
+	-- "Head" stays as an invisible holder it's welded to.
+	local scale = 5.5
+	local real = heldMesh(
+		model,
+		"Rake",
+		scale,
+		headCf * CFrame.new(-0.2, 0.3 * scale / 2 - 0.13, 0.5216 * scale / 2 - 0.1)
+	)
 	-- Tines fan forward from the head bar, lying on the ground.
 	for n = 0, 8 do
 		local x = -0.9 + n * 0.225
@@ -186,25 +248,15 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 		WOOD,
 		Enum.Material.Wood
 	)
-	weldAll(model, head, root)
-end
-
--- A realistic mesh prop (Config/Props) made into a part of `model`, unanchored and weightless,
--- ready to weld. nil if its mesh won't load.
-local function heldMesh(model: Model, propName: string, scale: number, cf: CFrame): BasePart?
-	local built = PropService.build(propName, cf, scale, nil)
-	local mesh = built and built:FindFirstChildWhichIsA("BasePart")
-	if not built or not mesh then
-		return nil
+	if real then
+		head.Transparency = 1
+		for _, p in model:GetChildren() do
+			if p:IsA("BasePart") and p ~= head and p ~= real then
+				p:Destroy()
+			end
+		end
 	end
-	mesh.Anchored = false
-	mesh.Massless = true
-	mesh.CanCollide = false
-	mesh.CanQuery = false
-	mesh.CanTouch = false
-	mesh.Parent = model
-	built:Destroy()
-	return mesh
+	weldAll(model, head, root)
 end
 
 -- Something held in the right hand, pointing forward.
@@ -216,7 +268,36 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	-- The bottom of the hand, facing where the hand faces.
 	local at = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, 0)
 	local base: BasePart
-	if tool == "Trowel" then
+	-- Realistic trowel (Config/Props): blade forward, handle in the hand.
+	local realTrowel = if tool == "Trowel"
+		then heldMesh(
+			model,
+			"Trowel",
+			8,
+			at * CFrame.new(0, -0.05, -0.5) * CFrame.Angles(math.rad(-12), 0, 0)
+		)
+		else nil
+	-- Realistic watering can, hanging from its top handle, spout forward.
+	local canScale = 1.75
+	local realCan = if tool == "WateringCan"
+		then heldMesh(model, "WateringCan", canScale, at * CFrame.new(0, -0.657 * canScale / 2 - 0.05, -0.1))
+		else nil
+	if realTrowel then
+		base = realTrowel
+	elseif realCan then
+		base = realCan
+		-- The water comes out of the sprinkler head at the end of the spout.
+		local tip = (realCan.CFrame * CFrame.new(-0.39 * canScale, 0.19 * canScale, 0)).Position -- spout: -X as generated
+		local spout = part(
+			model,
+			"Spout",
+			Vector3.new(0.2, 0.2, 0.1),
+			CFrame.lookAt(tip, tip + at.LookVector + Vector3.new(0, -1.2, 0)),
+			STEEL
+		)
+		spout.Transparency = 1
+		waterFrom(spout)
+	elseif tool == "Trowel" then
 		base = part(
 			model,
 			"Handle",
@@ -277,22 +358,7 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 			STEEL,
 			Enum.Material.Metal
 		)
-		local water = Instance.new("ParticleEmitter")
-		water.Name = "Water"
-		water.Rate = 0
-		water.Lifetime = NumberRange.new(0.35, 0.55)
-		water.Speed = NumberRange.new(5, 8)
-		water.SpreadAngle = Vector2.new(14, 14)
-		water.Acceleration = Vector3.new(0, -35, 0)
-		water.Size = NumberSequence.new(0.14)
-		water.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.15),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		water.Color = ColorSequence.new(Color3.fromRGB(170, 215, 255))
-		water.LightEmission = 0.3
-		water.EmissionDirection = Enum.NormalId.Front
-		water.Parent = spout
+		waterFrom(spout)
 	elseif tool == "Sponge" or tool == "Cloth" then
 		-- Realistic meshes (Config/Props), held flat under the hand.
 		local held = heldMesh(model, tool, 1.15, at * CFrame.new(0, -0.15, -0.15))

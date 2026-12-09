@@ -77,7 +77,7 @@ local Jobs: { [string]: JobDef } = {
 				cellSize = 2,
 				coverage = 0.6,
 				reach = 2.4,
-				ahead = 2.2,
+				ahead = 2.8, -- the rake head, out in front at the end of its handle
 				maxPerSecond = 8,
 			},
 			{

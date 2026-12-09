@@ -212,9 +212,52 @@ local function kindOf(w: Work, index: number): Jobs.Kind
 	return w.def.steps[w.stepOf[index]].kind
 end
 
+-- Realistic meshes ------------------------------------------------------------------------------
+-- The garden and car-wash pieces are AI-generated meshes (Config/Props), which the server puts in
+-- ReplicatedStorage.PropMeshes. If one hasn't loaded, the older block-built look is used instead.
+
+local function meshTemplate(name: string): BasePart?
+	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
+	local model = shared and shared:FindFirstChild(name)
+	return model and model:FindFirstChildWhichIsA("BasePart")
+end
+
+-- A copy of a prop mesh `width` studs across, standing with its bottom at `at` (turned as the
+-- prop is turned, then by `at`).
+local function meshAt(parent: Instance, name: string, width: number, at: CFrame): BasePart?
+	local template = meshTemplate(name)
+	if not template then
+		return nil
+	end
+	local turn = template.CFrame.Rotation
+	local function across(size: Vector3, axis: Vector3): number
+		local r, u, b = turn.RightVector, turn.UpVector, turn.LookVector
+		return math.abs(r:Dot(axis)) * size.X
+			+ math.abs(u:Dot(axis)) * size.Y
+			+ math.abs(b:Dot(axis)) * size.Z
+	end
+	local size = template.Size
+		* (width / math.max(across(template.Size, Vector3.xAxis), across(template.Size, Vector3.zAxis)))
+	local copy = template:Clone()
+	copy.Anchored = true
+	copy.CanCollide = false
+	copy.CanQuery = false
+	copy.CanTouch = false
+	copy.Size = size
+	copy.CFrame = at * CFrame.new(0, across(size, Vector3.yAxis) / 2, 0) * turn
+	copy.Parent = parent
+	return copy
+end
+
 local function makeWeed(w: Work, spot: Vector3): Model
 	local weed = Instance.new("Model")
 	local base = CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+	local real = meshAt(weed, "Weed", random:NextNumber(1.1, 1.5), base)
+	if real then
+		weed.PrimaryPart = real
+		weed.Parent = w.folder
+		return weed
+	end
 	local heart =
 		part(weed, Vector3.new(0.6, 0.6, 0.6), base * CFrame.new(0, 0.2, 0), WEED, Enum.Material.Grass)
 	heart.Shape = Enum.PartType.Ball
@@ -236,10 +279,17 @@ end
 
 local function makeLeaves(w: Work, spot: Vector3): Model
 	local pile = Instance.new("Model")
-	for n = 1, 8 do
+	for n = 1, 9 do
 		local angle = random:NextNumber(0, math.pi * 2)
 		local r = random:NextNumber(0, 0.8)
 		local at = spot + Vector3.new(math.cos(angle) * r, 0.04 + n * 0.03, math.sin(angle) * r)
+		local lying = CFrame.new(at)
+			* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
+			* CFrame.Angles(random:NextNumber(-0.25, 0.25), 0, random:NextNumber(-0.25, 0.25))
+		local kind = if random:NextNumber() < 0.6 then "MapleLeaf" else "OakLeaf"
+		if meshAt(pile, kind, random:NextNumber(0.5, 0.75), lying - Vector3.new(0, 0.03, 0)) then
+			continue
+		end
 		part(
 			pile,
 			Vector3.new(0.55, 0.05, 0.38),
@@ -261,6 +311,10 @@ local function makeHole(w: Work, spot: Vector3): Model
 	local side = CFrame.new(spot)
 		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
 		* CFrame.new(0.9, 0, 0)
+	if meshAt(hole, "Seedling", 0.62, side) then
+		hole.Parent = w.folder
+		return hole
+	end
 	local pot = part(
 		hole,
 		Vector3.new(0.6, 0.6, 0.6),
@@ -292,6 +346,16 @@ local function makeFlower(w: Work, index: number, spot: Vector3): Model
 	soil.Name = "Soil"
 	local plant = Instance.new("Model")
 	plant.Name = "Plant"
+	-- A realistic flowering plant: petunias, marigolds and pansies, in turn along the bed.
+	local kinds = { "Petunia", "Marigold", "Pansy" }
+	if meshAt(plant, kinds[index % #kinds + 1], random:NextNumber(0.85, 1), base) then
+		plant:SetAttribute("Mesh", true)
+		plant.WorldPivot = base
+		plant.Parent = flower
+		flower:SetAttribute("Base", base)
+		flower.Parent = w.folder
+		return flower
+	end
 	part(plant, Vector3.new(0.14, 1.3, 0.14), base * CFrame.new(0, 0.65, 0), STEM)
 	for _, side in { -1, 1 } do
 		part(
@@ -333,10 +397,23 @@ local function setBloom(flower: Model, bloom: number, size: number?)
 	if not plant or typeof(base) ~= "CFrame" or not flower.Parent then
 		return
 	end
-	if size then
-		plant:ScaleTo(math.max(0.05, size))
+	if plant:GetAttribute("Mesh") then
+		-- A realistic plant can't change colour (its picture is baked in): a thirsty one sags a
+		-- little and shrinks back, and perks up and fills out when watered.
+		if size then
+			flower:SetAttribute("Grown", size)
+		end
+		local grown = flower:GetAttribute("Grown")
+		if type(grown) == "number" then
+			plant:ScaleTo(math.max(0.05, grown * (0.82 + 0.18 * bloom)))
+		end
+		plant:PivotTo(base * CFrame.Angles(0.3 * (1 - bloom), 0, 0.15 * (1 - bloom)))
+	else
+		if size then
+			plant:ScaleTo(math.max(0.05, size))
+		end
+		plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
 	end
-	plant:PivotTo(base * CFrame.Angles(WILT_TILT * (1 - bloom), 0, 0))
 	for _, p in plant:GetChildren() do
 		local bright = p:GetAttribute("Bright")
 		if p:IsA("BasePart") and typeof(bright) == "Color3" then

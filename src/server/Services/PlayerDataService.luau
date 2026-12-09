@@ -16,6 +16,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
 local Template = require(script.Parent.Parent.Data.Template)
 
@@ -44,6 +46,7 @@ local function publishAttributes(player: Player, data: PlayerData)
 	-- Set last: the client HUD refreshes the level display when TotalXP changes.
 	player:SetAttribute("TotalXP", data.TotalXP)
 	player:SetAttribute("Stars", data.Stars)
+	player:SetAttribute("Vibrate", data.Settings.Vibrate)
 end
 
 local function onPlayerAdded(player: Player)
@@ -124,6 +127,17 @@ function PlayerDataService.Start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
+
+	-- Phone settings the player changes (saved with their data).
+	local settingsLimiter = RateLimiter.new(4, 1)
+	Net.event("SetSetting").OnServerEvent:Connect(function(player: Player, name: unknown, value: unknown)
+		if name ~= "Vibrate" or type(value) ~= "boolean" or not settingsLimiter:allow(player) then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			data.Settings.Vibrate = value
+		end)
+	end)
 end
 
 -- Read-only view of a player's data, or nil if it isn't loaded. Do not mutate it directly.

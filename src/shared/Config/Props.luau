@@ -39,7 +39,68 @@ local Images: Images = {
 	MudSplatter = "rbxassetid://96077765093233",
 }
 
+-- A prop that is one mesh. `turn` turns it from how it was generated to how it's used (a leaf
+-- generated standing up is laid flat).
+local function single(name: string, mesh: number, texture: number, size: Vector3, turn: CFrame?): Prop
+	return {
+		size = size,
+		forClients = true,
+		pieces = {
+			{
+				name = name,
+				mesh = `rbxassetid://{mesh}`,
+				texture = `rbxassetid://{texture}`,
+				size = size,
+				offset = turn or CFrame.new(),
+			},
+		},
+	}
+end
+
+local FLAT = CFrame.Angles(-math.pi / 2, 0, 0) -- generated standing up (in X and Y): lay it down
+
+-- A parked car: one mesh, nose to -Z, solid to its real shape (the car-wash spots are found on it).
+local function car(mesh: number, texture: number, size: Vector3): Prop
+	local prop = single("Body", mesh, texture, size)
+	prop.forClients = nil
+	prop.solid = "Precise"
+	return prop
+end
+
 local Props: { [string]: Prop } = {
+	-- Garden job (WorkController clones these): a dandelion weed, flowers to plant (one of each kind
+	-- per spot), a potted seedling waiting by each hole, and fallen leaves (generated standing up).
+	Weed = single("Weed", 94368704938662, 94564824671096, Vector3.new(1.171, 1, 1.066)),
+	Petunia = single("Petunia", 135890248997149, 88536361198935, Vector3.new(0.992, 0.602, 1)),
+	Marigold = single("Marigold", 102694295765799, 99626620241579, Vector3.new(0.929, 1.1, 0.905)),
+	Pansy = single("Pansy", 110987910445922, 112703901516150, Vector3.new(0.995, 0.812, 1)),
+	Seedling = single("Seedling", 125755020455289, 134162723240655, Vector3.new(0.643, 1, 0.646)),
+	MapleLeaf = single("MapleLeaf", 135338627393578, 97587744667331, Vector3.new(0.0698, 0.08, 0.0104), FLAT),
+	OakLeaf = single("OakLeaf", 134293911062689, 85266245797042, Vector3.new(0.0424, 0.06, 0.00715), FLAT),
+	-- Garden tools, held in the hand (EquipmentService). Turned so they point forward (-Z): the
+	-- trowel was generated standing up, blade on top; the watering can with its spout to -X.
+	Trowel = single(
+		"Trowel",
+		125090551232734,
+		133581815063769,
+		Vector3.new(0.0456, 0.2, 0.02),
+		CFrame.Angles(-math.pi / 2, 0, 0)
+	),
+	WateringCan = single(
+		"WateringCan",
+		135506746974017,
+		93052423565625,
+		Vector3.new(0.8, 0.657, 0.392),
+		CFrame.Angles(0, -math.pi / 2, 0)
+	),
+	-- A steel rake on a wooden handle: head forward and down (-Z), handle rising back (+Z).
+	Rake = single("Rake", 131307081452462, 73619639211034, Vector3.new(0.1663, 0.3, 0.5216)),
+	-- A red push mower: engine and deck forward (-Z), grass bag and handle at the back (+Z).
+	Mower = single("Mower", 84357864586700, 125853617160084, Vector3.new(2.067, 3, 3.569)),
+	-- More cars, so the driveways don't all have the same one (see Choices).
+	SUV = car(133270164596095, 107074008083989, Vector3.new(6.8, 5.4, 11.445)),
+	RedSedan = car(125427370173919, 94725596289313, Vector3.new(7, 4.148, 11.921)),
+	Pickup = car(90295795309264, 81884869645969, Vector3.new(6.821, 5.6, 12.183)),
 	-- A black metal wall lantern with glass panes and a bulb. Its wall plate is on its back (-Z).
 	PorchLantern = {
 		size = Vector3.new(1, 1.377, 0.995),
@@ -172,7 +233,14 @@ local Props: { [string]: Prop } = {
 	},
 }
 
+-- A placeholder whose "Prop" is one of these gets one of the listed props instead, taking turns
+-- around the map (PropService), so neighbors' driveways have different cars.
+local Choices: { [string]: { string } } = {
+	Car = { "Car", "SUV", "RedSedan", "Pickup" },
+}
+
 return {
 	Props = Props,
 	Images = Images,
+	Choices = Choices,
 }

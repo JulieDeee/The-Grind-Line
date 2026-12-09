@@ -24,6 +24,9 @@ export type PlayerData = {
 		Items: { [string]: boolean }, -- itemId -> owned
 	},
 	Contacts: { [string]: { unlocked: boolean, jobsDone: number } },
+	Settings: {
+		Vibrate: boolean, -- the phone buzzes instead of ringing
+	},
 	FirstJoinTime: number,
 	LastJoinTime: number,
 }
@@ -45,6 +48,9 @@ local Template: PlayerData = {
 		Items = {},
 	},
 	Contacts = {},
+	Settings = {
+		Vibrate = false,
+	},
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

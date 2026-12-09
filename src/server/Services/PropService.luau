@@ -10,7 +10,9 @@ local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Props = require(ReplicatedStorage.Shared.Config.Props).Props
+local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
+local Props = PropConfig.Props
+local Choices = PropConfig.Choices
 
 local PropService = {}
 
@@ -146,10 +148,21 @@ function PropService.Start()
 
 		local map = Workspace:WaitForChild("Map", 30)
 		if map then
+			local turns: { [string]: number } = {} -- how many of each choice have been placed
 			for _, placeholder in map:GetDescendants() do
 				local name = placeholder:GetAttribute("Prop")
 				if placeholder:IsA("BasePart") and type(name) == "string" then
-					PropService.fit(name, placeholder, placeholder.Parent)
+					-- "Car" takes turns between the cars, so the driveways have different ones.
+					local list = Choices[name]
+					local pick = name
+					if list then
+						turns[name] = (turns[name] or 0) + 1
+						pick = list[(turns[name] - 1) % #list + 1]
+					end
+					local model = PropService.fit(pick, placeholder, placeholder.Parent)
+					if model then
+						model.Name = name -- scripts find the car as "Car", whichever one it is
+					end
 				end
 			end
 		end
