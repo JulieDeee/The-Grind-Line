@@ -464,3 +464,34 @@ Tested in Studio: the washer's engine and the spray both play during pressure wa
 nozzle has its spray loop playing; painting along 12 Oak Ln's fence played 21 brush strokes in
 8 s. The squeegee sound wasn't heard in a test (the test couldn't reach the wiping step) but runs
 the same code as the brush. No sound was listened to by a person: the volumes are a first guess.
+
+### Stage D: the whole milestone, checked again (done)
+
+Run in a Studio playtest on 2026-12-09, with the scripts synced by Rojo:
+
+- **Level gates**: at level 1, eight calls in a row were all garden cleanup. At level 4 the calls
+  were garden cleanup, dog walking and window cleaning; nothing above level 4 rang.
+- **Every job, called, worked and paid** (the dev panel's finish at 85%, 95% or 100%):
+
+| Job | Site | Quality | Pay + tip | XP |
+|---|---|---|---|---|
+| Garden cleanup | 18 Oak Ln | 95% | $50 + $5 | 25 |
+| Mowing | 12 Oak Ln | 100% | $75 + $15 | 35 |
+| Car wash | 9 Birch Ct | 85% | $100 + $0 | 45 |
+| Window cleaning | Community Center | 95% | $125 + $13 | 55 |
+| Leaf blowing | Spoke & Pedal | 100% | $150 + $30 | 65 |
+| Grocery delivery | Apartment 2A | 95% | $125 + $13 | 55 |
+| Dog walking | Apartment 1B | 100% | $100 + $20 | 45 |
+| House cleaning | Apartment 2A | 85% | $175 + $0 | 75 |
+| Fence painting | 12 Oak Ln | 95% | $200 + $20 | 85 |
+| Pressure washing | Community Center | 100% | $250 + $50 | 100 |
+
+  Each added +1 ★, and the cash went up by exactly the pay and tip.
+- `lune run tests/run`: 48 passed. selene, stylua and `rojo build` clean. No script errors in the
+  output. The only warnings were known ones: the park and Community Center customers offer
+  gardening and mowing but have no such sites yet (see Stage B), and some assets were still
+  being processed by Roblox.
+
+Not covered: two players at once (only one test player), and listening to the sounds.
+
+Checkpoint: `checkpoint-maplewood-job-expansion`.
