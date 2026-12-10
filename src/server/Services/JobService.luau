@@ -1544,6 +1544,18 @@ function JobService.packHomes(pack: { string }?): { string }?
 	return homes
 end
 
+-- The job id of an accepted job at this property (an address), if anyone has one; read by
+-- ResidentService so the people who live there keep clear of it. Changes nothing.
+function JobService.activeAt(property: string): string?
+	for _, job in jobs do
+		local site = sites[job.siteId]
+		if site and site.property == property then
+			return job.jobId
+		end
+	end
+	return nil
+end
+
 -- Every property and who has it (the Studio dev panel lists them).
 function JobService.reservations(): { [string]: Player }
 	return table.clone(reservedBy)

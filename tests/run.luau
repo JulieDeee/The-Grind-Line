@@ -22,6 +22,8 @@ local DogWalks = require("../src/shared/Config/DogWalks")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 local Skills = require("../src/shared/Config/Skills")
+local Residents = require("../src/shared/Config/Residents")
+local Routine = require("../src/shared/Util/Routine")
 
 local passed, failed = 0, 0
 
@@ -1270,6 +1272,90 @@ test("the window pole reaches the glass from every stand distance", function()
 			eq(math.abs(out - step.ahead) <= step.reach, true, `{step.label} from {out} studs out`)
 		end
 	end
+end)
+
+test("residents are customers' bodies, not new customers", function()
+	local n = 0
+	for id, def in Residents.list do
+		n += 1
+		local npc = NPCs[id]
+		eq(npc ~= nil, true, `{id} is a customer`)
+		eq(def.npcId, id, `{id} keyed by its customer id`)
+		eq(def.property, npc.address, `{id} keeps clear of jobs at their own address`)
+		eq(def.animations.Walk ~= nil and def.animations.Idle ~= nil, true, `{id} can walk and idle`)
+		-- every spot used is a node, every link joins nodes, and every node can be reached
+		for _, l in def.links do
+			eq(def.nodes[l[1]] ~= nil and def.nodes[l[2]] ~= nil, true, `{id} link {l[1]}-{l[2]}`)
+		end
+		local first = next(def.nodes)
+		for name in def.nodes do
+			eq(Routine.path(def.nodes, def.links, first, name) ~= nil, true, `{id} can walk to {name}`)
+		end
+		local seen = {}
+		for _, a in def.activities do
+			eq(def.nodes[a.at] ~= nil, true, `{id} {a.id} is at a node`)
+			eq(def.animations[a.pose] ~= nil, true, `{id} {a.id} has its animation`)
+			eq(a.seconds[1] > 0 and a.seconds[2] >= a.seconds[1], true, `{id} {a.id} lasts a while`)
+			eq(seen[a.id], nil, `{id} {a.id} listed once`)
+			seen[a.id] = true
+		end
+		eq(#def.activities >= 4, true, `{id} has a varied routine`)
+		eq(def.safe.default ~= nil, true, `{id} has somewhere to wait during a job`)
+		for jobId, a in def.safe do
+			eq(def.nodes[a.at] ~= nil, true, `{id} waits at a node during {jobId}`)
+		end
+		eq(def.walkSpeed > 0 and def.walkSpeed < 16, true, `{id} walks slower than a player`)
+	end
+	eq(n >= 1, true, "Mrs. Henderson is built")
+	eq(Residents.list.Henderson.npcId, "Henderson", "the prototype is Mrs. Henderson")
+end)
+
+test("a resident's plan: walks and holds over time", function()
+	local plan: Routine.Plan = {
+		t0 = 100,
+		activity = "Test",
+		legs = {
+			{ seconds = 2, pose = "Idle" },
+			{ walk = { { 0, 0 }, { 0, -8 }, { 6, -8 } }, speed = 4 },
+			{ seconds = 5, pose = "Tend", face = 1.5 },
+		},
+	}
+	eq(Routine.duration(plan), 2 + 14 / 4 + 5, "duration")
+	local s = Routine.at(plan, 101)
+	eq(s.moving, false, "settling first")
+	eq(s.pose, "Idle", "settle pose")
+	s = Routine.at(plan, 103)
+	eq(s.moving, true, "walking")
+	eq(s.x, 0, "on the first stretch")
+	eq(s.z, -4, "4 studs along")
+	eq(math.abs(s.yaw) < 1e-9, true, "facing -Z")
+	s = Routine.at(plan, 104.5)
+	eq(s.z, -8, "round the corner")
+	eq(math.abs(s.x - 2) < 1e-9, true, "2 studs into the second stretch")
+	eq(math.abs(s.yaw - Routine.yaw(0, -8, 6, -8)) < 1e-9, true, "facing +X")
+	s = Routine.at(plan, 108)
+	eq(s.moving, false, "arrived")
+	eq(s.pose, "Tend", "doing the activity")
+	eq(s.yaw, 1.5, "facing the activity")
+	eq(s.x, 6, "at the end of the walk")
+	s = Routine.at(plan, 200)
+	eq(s.done, true, "plan over")
+	eq(s.pose, "Tend", "holds the last pose")
+	eq(Routine.at(plan, 50).pose, "Idle", "before the start: where it begins")
+end)
+
+test("a resident's walks follow the links, by the shortest way", function()
+	local nodes = { A = { 0, 0 }, B = { 10, 0 }, C = { 10, 10 }, D = { 0, 10 } }
+	local links = { { "A", "B" }, { "B", "C" }, { "C", "D" } }
+	local p = Routine.path(nodes, links, "A", "D")
+	eq(p and table.concat(p, ""), "ABCD", "around, not across")
+	-- starting partway along B-C, heading for D: on to C, not back to B
+	local r = Routine.route(nodes, links, 10, 6, "D")
+	eq(#r, 3, "here, C, D")
+	eq(r[2][1] == 10 and r[2][2] == 10, true, "via C")
+	-- already there
+	eq(#Routine.route(nodes, links, 0, 10, "D"), 1, "no walk")
+	eq(Routine.path(nodes, { { "A", "B" } }, "A", "D"), nil, "no way")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

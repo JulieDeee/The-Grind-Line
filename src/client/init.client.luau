@@ -8,6 +8,7 @@ local CONTROLLER_ORDER = {
 	"ToolMotionController",
 	"HoseController",
 	"DogController",
+	"ResidentController",
 	"AmbienceController",
 	"DevPanelController",
 }
