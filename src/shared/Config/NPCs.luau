@@ -569,8 +569,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Community Center",
 		place = "Maplewood Community Center",
 		personality = "Community Center director; organized, upbeat, thinks of everyone.",
-		jobs = { "Gardening", "LeafBlowing", "WindowCleaning", "PressureWashing", "LawnMowing" },
-		levelRequired = 7,
+		jobs = { "GroundsGardening", "LeafBlowing", "WindowCleaning", "PressureWashing", "GroundsMowing" },
+		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
 			first = {
@@ -587,11 +587,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
-			Gardening = { "The planters by the entrance need weeding and new flowers." },
+			GroundsGardening = { "The two long beds out front need weeding and new flowers." },
 			LeafBlowing = { "The front lawn and walks are covered in leaves before our event." },
 			WindowCleaning = { "The big front windows need cleaning before the open house." },
 			PressureWashing = { "The front steps and forecourt need a good wash." },
-			LawnMowing = { "The lawn needs mowing before the weekend fair." },
+			GroundsMowing = { "The front lawn and the side lawn need mowing before the weekend fair." },
 		},
 	},
 	Foster = {
@@ -602,8 +602,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Park",
 		place = "Maplewood Park",
 		personality = "Volunteer who leads the park's friends group; outdoorsy, patient, proud of the park.",
-		jobs = { "Gardening", "LeafBlowing", "PressureWashing", "LawnMowing" },
-		levelRequired = 9,
+		jobs = { "GroundsGardening", "LeafBlowing", "PressureWashing", "GroundsMowing" },
+		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
 			first = {
@@ -620,10 +620,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
-			Gardening = { "The park flower beds need weeding and replanting." },
+			GroundsGardening = { "The long beds along the main path need weeding and replanting." },
 			LeafBlowing = { "The paths are covered in leaves and people are slipping." },
 			PressureWashing = { "The plaza and the benches need a good wash." },
-			LawnMowing = { "The open lawn by the playground needs mowing." },
+			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
 		},
 	},
 }

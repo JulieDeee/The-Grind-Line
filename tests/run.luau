@@ -712,6 +712,9 @@ test("the approved job table", function()
 		-- trip itself: each delivery gets its own target and minimum from the distance
 		-- (Config/Groceries), so the job-wide floor is small.
 		GroceryDelivery = { 1, 45, 20, 5 },
+		-- The park and the Community Center (2026-12-09): bigger beds and lawns, levels 6 and 7.
+		GroundsGardening = { 6, 175, 75, 60 },
+		GroundsMowing = { 7, 225, 95, 70 },
 	}
 	for id, w in want do
 		local job = Jobs[id]

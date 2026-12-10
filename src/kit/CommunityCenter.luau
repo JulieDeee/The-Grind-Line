@@ -918,6 +918,68 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 	sign(g, sideFrame(originS, CommunityCenter.Wing, -1), 0, 14.4, 9, 1.6, "COMMUNITY CENTER")
 end
 
+----------------------------------------------------------------------------------------------------
+-- Job sites (JobService): Mr. Collins's grounds work
+----------------------------------------------------------------------------------------------------
+
+-- Grounds Gardening: two long beds of bare soil, stone-edged, on the front lawn in front of each
+-- wing (weeded, raked, then planted and watered). Grounds Mowing: the front lawn and the side lawn
+-- past the north wing, as invisible areas; JobService leaves out anything on them marked NoGrass
+-- (the beds, the walks, the forecourt).
+-- Add them to the building as it is, without rebuilding the rest:
+--   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.CommunityCenter).jobSites(workspace.CommunityCenter); kit:Destroy()
+local ADDRESS = "Community Center"
+
+local function jobSite(part: BasePart, jobType: string, n: number)
+	part:SetAttribute("JobType", jobType)
+	part:SetAttribute("Address", ADDRESS)
+	part:SetAttribute("SitePart", n)
+end
+
+local function mowArea(parent: Instance, x0: number, z0: number, x1: number, z1: number): BasePart
+	local p = box(parent, "MowArea", CFrame.new(), V(x0, -0.2, z0), V(x1, 0, z1), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	p.CanQuery = false
+	p.CanTouch = false
+	p:SetAttribute("AvoidNoGrass", true)
+	return p
+end
+
+function CommunityCenter.jobSites(root: Instance): Model
+	local old = root:FindFirstChild("JobSites")
+	if old then
+		old:Destroy()
+	end
+	local sites = Build.model(root, "JobSites")
+	local soil = { color = rgb(84, 60, 42), finish = { material = Enum.Material.Ground } }
+	-- clear of the small beds either side of the portico (x 42.6 on)
+	local x0, x1 = 38, 42
+	for i, z in { NORTH_Z, SOUTH_Z } do
+		local z0, z1 = z - 13, z + 13
+		local bed = Build.model(sites, "GardenBed", { NoGrass = true })
+		jobSite(box(bed, "Soil", CFrame.new(), V(x0, 0, z0), V(x1, 0.6, z1), soil), "GroundsGardening", i)
+		box(bed, "Edging", CFrame.new(), V(x0 - 0.4, 0, z0 - 0.4), V(x0, 0.8, z1 + 0.4), STONE)
+		box(bed, "Edging", CFrame.new(), V(x1, 0, z0 - 0.4), V(x1 + 0.4, 0.8, z1 + 0.4), STONE)
+		box(bed, "Edging", CFrame.new(), V(x0, 0, z0 - 0.4), V(x1, 0.8, z0), STONE)
+		box(bed, "Edging", CFrame.new(), V(x0, 0, z1), V(x1, 0.8, z1 + 0.4), STONE)
+	end
+	-- the front lawn first: the pin goes there (on the forecourt)
+	jobSite(
+		mowArea(sites, SIDEWALK_X + 1, NORTH_Z - WING_HW, FRONT_X + 10, SOUTH_Z + WING_HW + 6),
+		"GroundsMowing",
+		1
+	)
+	jobSite(
+		mowArea(sites, SIDEWALK_X + 1, NORTH_Z - WING_HW - 26, WING_X + WING_HD + 2, NORTH_Z - WING_HW),
+		"GroundsMowing",
+		2
+	)
+	return sites
+end
+
 function CommunityCenter.build(): Model
 	local old = Workspace:FindFirstChild("CommunityCenter")
 	if old then
@@ -951,6 +1013,7 @@ function CommunityCenter.build(): Model
 	trainingRoom(north, originN)
 	certificationOffice(south, originS)
 	grounds(root, originS, originN, { south, north })
+	CommunityCenter.jobSites(root)
 	return root
 end
 

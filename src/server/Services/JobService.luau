@@ -44,6 +44,9 @@
 --   * Pressure washing: the site is a house's driveway and front walk, or a place's paving (the
 --     leaf blowing areas). The spots are grime patches; the washer machine is set down beside
 --     the player when they arrive.
+--   * Grounds gardening and grounds mowing (levels 6 and 7): the park's and the Community Center's
+--     own beds and lawns, built with them in Studio (src/kit/Park.luau, CommunityCenter.luau). The
+--     same work as at a house, over more ground; the lawns leave out anything marked NoGrass.
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -695,7 +698,17 @@ local function scanSites()
 		warn("[JobService] No Workspace.Map; there are no job sites")
 		return
 	end
-	for _, part in map:GetDescendants() do
+	-- The map, and the Studio-built park and Community Center (their grounds jobs: src/kit/Park.luau,
+	-- src/kit/CommunityCenter.luau).
+	local parts = map:GetDescendants()
+	for _, name in { "Park", "CommunityCenter" } do
+		local place = Workspace:FindFirstChild(name)
+		if place then
+			local more = place:GetDescendants()
+			table.move(more, 1, #more, #parts + 1, parts)
+		end
+	end
+	for _, part in parts do
 		local jobType = part:GetAttribute("JobType")
 		local address = part:GetAttribute("Address")
 		if part:IsA("BasePart") and type(jobType) == "string" and type(address) == "string" then
@@ -814,6 +827,37 @@ end
 -- Lays a grid over each site part and picks which cells get a spot (all of them for a lawn).
 -- Cells with something solid on them get no spot: the front walk and porch step across a lawn,
 -- the mailbox post in its corner. (Players standing there don't count.)
+-- The park's and the Community Center's lawns (parts marked AvoidNoGrass) also leave out anything
+-- marked NoGrass, as GrassService does: flower beds, walks, the plaza. An "Oval" part's cells keep
+-- to the oval inside it (the lawn inside the park's loop path).
+local noGrassBoxes: { { number } }? = nil
+local function inNoGrass(p: Vector3): boolean
+	if not noGrassBoxes then
+		local boxes = {}
+		for _, item in Workspace:GetDescendants() do
+			if item:GetAttribute("NoGrass") == true then
+				local cf, s
+				if item:IsA("Model") then
+					cf, s = item:GetBoundingBox()
+				elseif item:IsA("BasePart") then
+					cf, s = item.CFrame, item.Size
+				end
+				if cf and s then
+					local c = cf.Position
+					table.insert(boxes, { c.X - s.X / 2, c.Z - s.Z / 2, c.X + s.X / 2, c.Z + s.Z / 2 })
+				end
+			end
+		end
+		noGrassBoxes = boxes
+	end
+	for _, b in noGrassBoxes :: { { number } } do
+		if p.X > b[1] and p.X < b[3] and p.Z > b[2] and p.Z < b[4] then
+			return true
+		end
+	end
+	return false
+end
+
 local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 	local ignore: { Instance } = table.clone(site.parts)
 	for _, player in Players:GetPlayers() do
@@ -838,10 +882,18 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 		local cols, rows = Grid.layout(part.Size.X, part.Size.Z, work.cellSize)
 		-- Looks just above the part's top, over most of the cell.
 		local probe = Vector3.new(part.Size.X / cols * 0.7, 0.8, part.Size.Z / rows * 0.7)
+		local avoid = part:GetAttribute("AvoidNoGrass") == true
+		local oval = part:GetAttribute("Oval") == true
 		for row = 1, rows do
 			for col = 1, cols do
 				local x, z = Grid.cellOffset(col, row, cols, rows, part.Size.X, part.Size.Z)
 				local top = part.CFrame * CFrame.new(x, part.Size.Y / 2, z)
+				if oval and (x / (part.Size.X / 2)) ^ 2 + (z / (part.Size.Z / 2)) ^ 2 > 1 then
+					continue
+				end
+				if avoid and inNoGrass(top.Position) then
+					continue
+				end
 				if not blocked(top * CFrame.new(0, 0.45, 0), probe) then
 					table.insert(cells, top.Position)
 				end

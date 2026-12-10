@@ -611,6 +611,61 @@ local function playground(m: Instance)
 	lamp(p, V(PLAY.x0 - 3.4, 0, gateZ - 3.6))
 end
 
+----------------------------------------------------------------------------------------------------
+-- Job sites (JobService): Mrs. Foster's grounds work
+----------------------------------------------------------------------------------------------------
+
+-- Grounds Gardening: two long beds of bare soil, brick-edged, either side of the promenade inside
+-- the loop (weeded, raked, then planted and watered). Grounds Mowing: the lawn inside the loop
+-- (an oval, inside the path) and the front lawn by the sidewalk, as invisible areas; JobService
+-- leaves out anything on them marked NoGrass (the beds, the walks, the plaza).
+-- Add them to the park as it is, without rebuilding the rest:
+--   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.Park).jobSites(workspace.Park); kit:Destroy()
+local ADDRESS = "Maplewood Park"
+local SOIL = { color = rgb(84, 60, 42), finish = { material = Enum.Material.Ground } }
+local GROUND = 0.25 -- the park lawn's top
+
+local function jobSite(part: BasePart, jobType: string, n: number)
+	part:SetAttribute("JobType", jobType)
+	part:SetAttribute("Address", ADDRESS)
+	part:SetAttribute("SitePart", n)
+end
+
+local function area(parent: Instance, x0: number, z0: number, x1: number, z1: number): BasePart
+	local p = box(parent, "MowArea", CFrame.new(), V(x0, 0, z0), V(x1, GROUND, z1), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	p.CanQuery = false
+	p.CanTouch = false
+	p:SetAttribute("AvoidNoGrass", true)
+	return p
+end
+
+function Park.jobSites(m: Instance): Model
+	local old = m:FindFirstChild("JobSites")
+	if old then
+		old:Destroy()
+	end
+	local sites = Build.model(m, "JobSites")
+	for i, x in { C.X - 9.5, C.X + 9.5 } do
+		local x0, x1, z0, z1 = x - 2, x + 2, -86, -59
+		local plot = Build.model(sites, "GardenBed", { NoGrass = true })
+		jobSite(box(plot, "Soil", CFrame.new(), V(x0, 0, z0), V(x1, 0.6, z1), SOIL), "GroundsGardening", i)
+		box(plot, "Edging", CFrame.new(), V(x0 - 0.4, 0, z0 - 0.4), V(x0, 0.8, z1 + 0.4), BRICK)
+		box(plot, "Edging", CFrame.new(), V(x1, 0, z0 - 0.4), V(x1 + 0.4, 0.8, z1 + 0.4), BRICK)
+		box(plot, "Edging", CFrame.new(), V(x0, 0, z0 - 0.4), V(x1, 0.8, z0), BRICK)
+		box(plot, "Edging", CFrame.new(), V(x0, 0, z1), V(x1, 0.8, z1 + 0.4), BRICK)
+	end
+	-- the front lawn first: the pin goes there, by the entrance
+	jobSite(area(sites, -190, -52, -110, -30), "GroundsMowing", 1)
+	local loop = area(sites, C.X - LOOP_A + 2.5, C.Z - LOOP_B + 2.5, C.X + LOOP_A - 2.5, C.Z + LOOP_B - 2.5)
+	loop:SetAttribute("Oval", true)
+	jobSite(loop, "GroundsMowing", 2)
+	return sites
+end
+
 function Park.build(): Model
 	local old = Workspace:FindFirstChild("Park")
 	if old then
@@ -623,6 +678,7 @@ function Park.build(): Model
 	furnishings(m)
 	parkSign(m)
 	playground(m)
+	Park.jobSites(m)
 	-- grass may grow right up to the gazebo; under it, nothing pokes through the floor
 	local g = Scene.place(m, "Gazebo", CFrame.new(GAZEBO.X, PATH_TOP, GAZEBO.Z))
 	if g then

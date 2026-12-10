@@ -669,3 +669,30 @@ end turned toward the TV (the user asked for it near the couch, facing the TV), 
 by the front window. The cleaning area (LivingArea) reaches 5 studs further, up to the bed, to
 make up for the floor the bigger furniture covers. A run of Miss Reed's house cleaning: trash 5,
 dusting 39 spots (was about 12 to 17), vacuuming 37.
+
+### Grounds gardening and grounds mowing: the park and the Community Center (2026-12-09)
+
+Mrs. Foster (Maplewood Park) and Mr. Collins (Community Center) never called for garden or lawn
+work, because neither place had a site. They now have two jobs of their own, bigger and better
+paid than a house's (the user chose new jobs at levels 6 and 7 over house-sized sites):
+
+- **Grounds Gardening** (Config/Jobs `GroundsGardening`): level 6, $175, 75 XP, about 3 minutes
+  (60 s minimum). The same four steps as at a house (weeds, leaves, plant, water) on two long
+  beds of bare soil: at the park, brick-edged either side of the promenade inside the loop
+  (56 flowers); at the Community Center, stone-edged on the front lawn in front of each wing
+  (52). A house has 23.
+- **Grounds Mowing** (`GroundsMowing`): level 7, $225, 95 XP, about 3.5 minutes (70 s minimum).
+  The park's front lawn by the sidewalk and the lawn inside the loop path (661 spots), and the
+  Community Center's front lawn and the side lawn past the north wing (745). A house lawn has 304.
+- **Customers**: both now call from level 6 (Mr. Collins was 7, Mrs. Foster 9), with new lines
+  for the work. Their other jobs keep their own levels.
+- **Sites**: built with the places in Studio (`Park.jobSites`, `CommunityCenter.jobSites`, a
+  "JobSites" model in each); JobService now looks in Workspace.Park and Workspace.CommunityCenter
+  as well as the map. The mowing areas are invisible parts marked `AvoidNoGrass`: no tall grass
+  on anything marked NoGrass (beds, walks, the plaza). The park's inner lawn is marked `Oval` and
+  keeps inside the loop.
+
+Tested in Studio: both jobs rang from both customers, the spots laid out as above (no tall grass
+in beds or on walks), and finishing paid $175 / $225 plus the tip, with the flowers left in the
+beds. Not played through by hand, so the times on the call card are estimates from the house
+jobs. The equipment in Config/Items (garden gloves, wide-deck mower) names only the house jobs.
