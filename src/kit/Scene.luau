@@ -43,7 +43,7 @@ local ASSETS: { [string]: AssetInfo } = {
 	-- The pines are set 30% into the ground: their lowest branches are bare brown twigs.
 	StorePine = { height = 28, collide = "trunk", sink = 0.3 },
 	StorePine2 = { height = 26, collide = "trunk", sink = 0.3 },
-	StoreDogwood = { height = 21, collide = "trunk", sink = 0.065, maxHeight = 12 }, -- the store maple with generated white and pink dogwood flowers
+	StoreDogwood = { height = 21, collide = "trunk", maxHeight = 15 }, -- the store maple with generated white and pink dogwood flowers; not sunk, so its trunk shows under the blossoms (its leaves start about a sixth of the way up)
 	StoreBlossom = { height = 22, collide = "trunk", sink = 0.03 }, -- the spreading tree with pale pink blossom clusters
 	MapMaple = { height = 0, collide = "own" },
 	MapBirch = { height = 0, collide = "own" },
@@ -348,7 +348,7 @@ function Scene.build(options: Options?): Model
 	Scene.place(yard, "StorePine", origin * Lot.Spots.BackTreeB * CFrame.Angles(0, 0.6, 0))
 	Scene.place(yard, "StorePine2", origin * Lot.Spots.FarTreeA * CFrame.Angles(0, 4.0, 0), 1.1)
 	Scene.place(yard, "StoreBlossom", origin * Lot.Spots.FarTreeB * CFrame.Angles(0, 5.1, 0), 0.9)
-	Scene.place(yard, "StoreDogwood", origin * Lot.Spots.Dogwood * CFrame.Angles(0, 0.8, 0), 0.6)
+	Scene.place(yard, "StoreDogwood", origin * Lot.Spots.Dogwood * CFrame.Angles(0, 0.8, 0), 0.7)
 	-- flower beds, planted like a cottage border: tall spikes at the back, mounded flowers in the
 	-- middle, low spilling flowers along the front edge, packed so no mulch shows between them
 	local rows: { { kinds: { string }, depth: number, spacing: number } } = {

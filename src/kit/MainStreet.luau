@@ -17,6 +17,7 @@ local Build = require(script.Parent.Build)
 local Home = require(script.Parent.Home)
 local Scene = require(script.Parent.Scene)
 local Lot = require(script.Parent.Lot)
+local Market = require(script.Parent.Market)
 local Storefront = require(script.Parent.Storefront)
 
 local MainStreet = {}
@@ -194,7 +195,7 @@ MainStreet.Shops = {
 			chalkboard(m, f, 4.6, 4.2, "FRESH\nPRODUCE\nDAILY")
 			Storefront.planter(m, f * CFrame.new(-22.2, FLOOR, 1.5), 2.2, rgb(70, 74, 72))
 			Storefront.planter(m, f * CFrame.new(22.2, FLOOR, 1.5), 2.2, rgb(70, 74, 72), "Hydrangea")
-			-- inside: produce tables in the windows, shelves along the back wall, two aisles, the till
+			-- inside: produce tables in the windows, two aisles, the till, and the departments
 			local wood = { color = rgb(150, 104, 66), finish = F.Wood }
 			for _, span in { { -19.6, -6.4 }, { 6.4, 19.6 } } do
 				box(m, "ProduceTable", f, V(span[1], FLOOR, -4.6), V(span[2], FLOOR + 2.2, -2.0), wood)
@@ -203,9 +204,13 @@ MainStreet.Shops = {
 					place(m, CRATES[i % #CRATES + 1], f, x, FLOOR + 2.2, -3.3, math.pi * (i % 2), 0.9)
 				end
 			end
-			for i = -2, 2 do
-				place(m, "GroceryShelf", f, i * 7.4, FLOOR, -27.9, math.pi)
-			end
+			-- the departments along the walls and the shop's signs (src/kit/Market.luau)
+			Market.dress(m, f, {
+				floor = FLOOR,
+				board = MAPLE_GREEN,
+				ink = CREAM,
+				font = font("Merriweather", Enum.FontWeight.Bold),
+			})
 			for _, x in { -9.5, 9.5 } do
 				place(m, "GroceryShelf", f, x, FLOOR, -15.6, math.pi)
 				place(m, "GroceryShelf", f, x, FLOOR, -17.7, 0)
@@ -506,7 +511,7 @@ local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean })
 		Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z1 - 2.6), 0.9)
 		Scene.place(bed, "Hydrangea", CFrame.new(cx, 0.8, z1 - 3.0))
 		Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z1 - 2.6), 0.9)
-		Scene.place(bed, "StoreDogwood", CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0), 0.42)
+		Scene.place(bed, "StoreDogwood", CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0), 0.6)
 		for _, z in { -50.5, -53.5 } do
 			Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z), 0.9)
 			Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z), 0.9)

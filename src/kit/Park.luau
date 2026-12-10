@@ -319,7 +319,7 @@ local function bed(
 		end
 	end
 	if tree then
-		Scene.place(b, tree, CFrame.new(at.X, 0.3, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6), 0), 0.45)
+		Scene.place(b, tree, CFrame.new(at.X, 0.3, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6), 0), 0.65)
 	end
 	return b
 end
@@ -359,7 +359,8 @@ local function planting(m: Instance)
 		"StoreDogwood"
 	)
 
-	-- shade trees and a few birches (trunks on the lawn, canopies over the paths)
+	-- shade trees and a few birches (trunks on the lawn at least 7 studs from a path's middle,
+	-- canopies over the paths)
 	local trees = Build.model(m, "Trees")
 	local r = Random.new(7)
 	for _, t in
@@ -368,10 +369,10 @@ local function planting(m: Instance)
 			{ "StoreMaple", -121, -45, 0.95 },
 			{ "StoreOak", -121, -174, 0.95 },
 			{ "StoreMaple", -180, -176, 1.0 },
-			{ "StoreMaple", -166, -64, 0.85 },
-			{ "StoreOak", -134, -64, 0.8 },
-			{ "StoreBlossom", -166, -152, 0.75 },
-			{ "StoreMaple", -134, -152, 0.85 },
+			{ "StoreMaple", -175, -60, 0.85 },
+			{ "StoreOak", -125, -60, 0.8 },
+			{ "StoreBlossom", -176, -156, 0.75 },
+			{ "StoreMaple", -124, -156, 0.85 },
 			{ "StoreBirch", -186.5, -100, 0.8 },
 			{ "StoreBirch", -187, -112, 0.72 },
 			{ "StoreBirch", -185.5, -123, 0.85 },
@@ -486,8 +487,9 @@ local function parkSign(m: Instance)
 	}, 51, true)
 end
 
--- The gazebo mesh's own collision fills its entrances, so it gets none and simple invisible pieces
--- instead: the floor, the eight posts and the railings on six sides, open to the north and south.
+-- The gazebo mesh's own collision is one rough block, so it gets none and simple invisible pieces
+-- instead: the floor, the eight posts and the railings. The mesh has a railing on all eight sides
+-- (no way in), so the collision does too: nobody walks through a railing they can see.
 local GAZEBO_FLOOR = 0.52 -- the mesh's deck, above its base
 local GAZEBO_SIDE = 8 -- center to the middle of a railing
 local function gazeboCollision(g: Model)
@@ -503,17 +505,15 @@ local function gazeboCollision(g: Model)
 	local side = 2 * GAZEBO_SIDE * math.tan(math.rad(22.5))
 	for k = 0, 7 do
 		local a = math.rad(k * 45)
-		if k ~= 0 and k ~= 4 then -- the entrances face +Z and -Z
-			Build.part(
-				c,
-				"Railing",
-				V(side, 3.2, 0.6),
-				CFrame.new(GAZEBO.X, floor + 1.6, GAZEBO.Z)
-					* CFrame.Angles(0, a, 0)
-					* CFrame.new(0, 0, GAZEBO_SIDE),
-				hidden
-			)
-		end
+		Build.part(
+			c,
+			"Railing",
+			V(side, 3.2, 0.6),
+			CFrame.new(GAZEBO.X, floor + 1.6, GAZEBO.Z)
+				* CFrame.Angles(0, a, 0)
+				* CFrame.new(0, 0, GAZEBO_SIDE),
+			hidden
+		)
 		Build.part(
 			c,
 			"Post",
