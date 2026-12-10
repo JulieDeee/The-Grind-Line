@@ -1,6 +1,6 @@
 # Professional skill experience: technical review (2026-12-09)
 
-A proposal, not built yet. It lays the foundation for careers and business ownership (see the
+Approved and built on 2026-12-09 (see "As built" at the end). It lays the foundation for careers and business ownership (see the
 long-term section of [MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md)): every finished job
 earns experience in one or more professional skills, separate from player XP. Nothing here
 changes job pay, player XP or levels.
@@ -191,3 +191,31 @@ No change to pay, player XP, levels, stars, calls, or any screen.
 Certifications, choosing a career, owning a business, employees, contracts, skill levels on
 screen, and Community Center services. The design leaves room for each: they read `SkillXP` and
 add their own save fields.
+
+## As built (2026-12-09)
+
+Built as proposed, with the suggested values and the backfill skipping jobs from before
+`Stats.ByJob` existed. Differences from the proposal:
+
+- **No separate `SkillService`.** `PlayerDataService` already republishes attributes after every
+  change, so it now also sets one attribute per skill (`SkillXP_Landscaping`, and so on) for the
+  Skills app to read. The award itself is in `JobService.complete`.
+- **`Skills.add`** adds an award to the saved totals, and **`Skills.isValidAward`** checks one
+  (used by the tests).
+- **The backfill amounts are copied into `Migrations.SKILL_BACKFILL`**, not read from
+  `Config/Jobs`. A shipped migration step must never change, so a later rebalance of the job awards
+  can't change what the backfill gave.
+- **The reward message** (`JobReward`) carries the skill gains as `skills`, for the reward card to
+  show later. The card itself is unchanged.
+
+Files: `src/shared/Config/Skills.luau` (new), `Config/Jobs.luau` (`skills` on every job and walk
+size), `src/server/Data/Template.luau` (`SkillXP`), `Data/Migrations.luau` (version 2 and the
+backfill), `JobService.complete`, `PlayerDataService` (attributes), `DevService` (reset clears
+`SkillXP`), and 9 new Lune tests (59 pass).
+
+Tested in Studio: a finished lawn mowing job gave Landscaping 35 and Customer Service 5, with the
+same pay ($75 + $15 tip) and XP (35) as before. A quit car wash and a cancelled house cleaning gave
+nothing. A 4-dog group walk at level 6 gave Animal Care 75 and Customer Service 5 ($175, 75 XP as
+before). The backfill is covered by the Lune tests (Studio test saves start fresh at version 2):
+it credits by job, counts group walks at the 2-dog award, ignores unknown jobs, leaves XP and job
+counts alone, and doesn't credit again on the next load.

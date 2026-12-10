@@ -16,6 +16,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
@@ -47,6 +48,11 @@ local function publishAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("TotalXP", data.TotalXP)
 	player:SetAttribute("Stars", data.Stars)
 	player:SetAttribute("Vibrate", data.Settings.Vibrate)
+	-- Professional skill experience, one attribute per skill (SkillXP_Landscaping ...), for the
+	-- Skills app. Unknown ids in a save are kept in the save but not shown.
+	for _, skill in Skills.LIST do
+		player:SetAttribute(`SkillXP_{skill.id}`, data.SkillXP[skill.id] or 0)
+	end
 end
 
 local function onPlayerAdded(player: Player)

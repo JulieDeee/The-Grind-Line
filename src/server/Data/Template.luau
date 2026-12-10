@@ -21,6 +21,9 @@ export type PlayerData = {
 	DataVersion: number,
 	Cash: number,
 	TotalXP: number,
+	-- Professional skill experience (Config/Skills): skill id -> total, from finished jobs. Separate
+	-- from TotalXP; a skill appears the first time it is earned.
+	SkillXP: { [string]: number },
 	Stars: number,
 	Stats: {
 		JobsCompleted: number,
@@ -52,6 +55,7 @@ local Template: PlayerData = {
 	DataVersion = Migrations.CURRENT_VERSION,
 	Cash = 0,
 	TotalXP = 0,
+	SkillXP = {},
 	Stars = 0,
 	Stats = {
 		JobsCompleted = 0,

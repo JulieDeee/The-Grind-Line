@@ -21,6 +21,7 @@ local Dialogue = require("../src/shared/Util/Dialogue")
 local DogWalks = require("../src/shared/Config/DogWalks")
 local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
+local Skills = require("../src/shared/Config/Skills")
 
 local passed, failed = 0, 0
 
@@ -1027,6 +1028,122 @@ test("group dog walk", function()
 				)
 			end
 		end
+	end
+end)
+
+-- Professional skills -----------------------------------------------------------
+test("the seven skills, each once", function()
+	local seen = {}
+	for _, skill in Skills.LIST do
+		eq(seen[skill.id], nil, `{skill.id} twice`)
+		seen[skill.id] = true
+		eq(Skills.isSkill(skill.id), true, skill.id)
+	end
+	eq(#Skills.LIST, 7, "skills")
+	eq(Skills.isSkill("Juggling"), false, "unknown skill")
+	eq(Skills.isSkill(nil), false, "nil")
+end)
+
+test("every job awards known skills, in whole amounts", function()
+	for id, job in Jobs do
+		local award = job.skills
+		assert(award and next(award), `{id} awards no skill experience`)
+		eq(Skills.isValidAward(award), true, `{id} award`)
+		for _, size in job.pack or {} do
+			assert(size.skills, `{id} {size.dogs} dogs has no award`)
+			eq(Skills.isValidAward(size.skills), true, `{id} {size.dogs} dogs award`)
+		end
+	end
+end)
+
+test("skill experience doesn't change pay or XP", function()
+	-- The approved job table test checks pay and XP; here, the award is only read, never added to them.
+	local job = Jobs.LawnMowing
+	local award = Skills.awardFor(job)
+	eq(award.Landscaping, 35, "Landscaping")
+	eq(award.CustomerService, 5, "Customer Service")
+	eq(job.pay, 75, "pay")
+	eq(job.xp, 35, "XP")
+	award.Landscaping = 999
+	eq(Jobs.LawnMowing.skills.Landscaping, 35, "the config is never changed through an award")
+end)
+
+test("a group dog walk awards by how many dogs went", function()
+	local walk = Jobs.GroupDogWalk
+	eq(Skills.awardFor(walk, 2).AnimalCare, 55, "2 dogs")
+	eq(Skills.awardFor(walk, 3).AnimalCare, 65, "3 dogs")
+	eq(Skills.awardFor(walk, 4).AnimalCare, 75, "4 dogs")
+	eq(Skills.awardFor(walk, 4).CustomerService, 5, "4 dogs, customer service")
+	eq(Skills.awardFor(walk, 7).AnimalCare, 55, "an unknown size: the job's own award")
+	eq(Skills.awardFor(Jobs.DogWalking, 3).AnimalCare, 45, "a single walk ignores a dog count")
+end)
+
+test("a bad award in the config never reaches a save", function()
+	local award = Skills.awardFor({
+		skills = { Landscaping = 10, Juggling = 5, Cleaning = -3, Logistics = 2.5, AnimalCare = 0 },
+	})
+	eq(award.Landscaping, 10, "good entry")
+	eq(award.Juggling, nil, "unknown skill")
+	eq(award.Cleaning, nil, "negative")
+	eq(award.Logistics, nil, "fraction")
+	eq(award.AnimalCare, nil, "zero")
+	eq(next(Skills.awardFor({})), nil, "no award: nothing")
+end)
+
+test("awards add up in the saved totals", function()
+	local totals = { Landscaping = 10 }
+	Skills.add(totals, { Landscaping = 25, CustomerService = 5 })
+	Skills.add(totals, { CustomerService = 5 })
+	eq(totals.Landscaping, 35, "Landscaping")
+	eq(totals.CustomerService, 10, "Customer Service")
+end)
+
+test("the skill backfill credits finished jobs once", function()
+	local data = {
+		DataVersion = 1,
+		TotalXP = 500,
+		Stats = {
+			JobsCompleted = 12, -- 2 from before ByJob existed: not credited
+			ByJob = { Gardening = 3, LawnMowing = 1, GroupDogWalk = 2, FencePainting = 4, OldJob = 9 },
+		},
+	}
+	eq((Migrations.run(data)), true, "migrated")
+	eq(data.DataVersion, 2, "version")
+	local s = data.SkillXP
+	eq(s.Landscaping, 3 * 25 + 35, "Landscaping")
+	eq(s.AnimalCare, 2 * 55, "group walks at the 2-dog award")
+	eq(s.PropertyMaintenance, 4 * 85, "Property Maintenance")
+	eq(s.CustomerService, (3 + 1 + 2 + 4) * 5, "Customer Service")
+	eq(s.Cleaning, nil, "nothing for skills not earned")
+	eq(data.TotalXP, 500, "player XP untouched")
+	eq(data.Stats.ByJob.Gardening, 3, "job counts untouched")
+	-- Loading the save again: already version 2, so nothing more.
+	eq((Migrations.run(data)), true, "loads again")
+	eq(s.Landscaping, 3 * 25 + 35, "not credited twice")
+	eq(s.CustomerService, 50, "not credited twice")
+end)
+
+test("the skill backfill handles saves with no job counts", function()
+	local old = { DataVersion = 1, Stats = { JobsCompleted = 3 } }
+	eq((Migrations.run(old)), true, "migrated")
+	eq(next(old.SkillXP), nil, "nothing to credit")
+	local ancient = { Cash = 5 } -- from before versions existed
+	eq((Migrations.run(ancient)), true, "migrated")
+	eq(type(ancient.SkillXP), "table", "SkillXP made")
+	-- A new player's save is already at the current version: never backfilled.
+	local new =
+		{ DataVersion = Migrations.CURRENT_VERSION, SkillXP = {}, Stats = { ByJob = { Gardening = 5 } } }
+	eq((Migrations.run(new)), true, "new player")
+	eq(new.SkillXP.Landscaping, nil, "new players aren't backfilled")
+end)
+
+test("the backfill only names real jobs and skills", function()
+	for jobId, award in Migrations.SKILL_BACKFILL do
+		assert(Jobs[jobId], `{jobId} is not a job`)
+		eq(Skills.isValidAward(award), true, `{jobId} backfill award`)
+	end
+	for jobId in Jobs do
+		assert(Migrations.SKILL_BACKFILL[jobId], `{jobId} has no backfill award`)
 	end
 end)
 

@@ -9,10 +9,53 @@
 
 local Migrations = {}
 
-Migrations.CURRENT_VERSION = 1
+Migrations.CURRENT_VERSION = 2
+
+-- What each job gave in professional skill experience on 2026-12-09, when SkillXP was added
+-- (Config/Jobs `skills`), for the backfill below. Copied here on purpose: a shipped step must
+-- never change, so later changes to the job awards don't change what it gave. Group walks are
+-- at the 2-dog award, because how many dogs went was never saved.
+Migrations.SKILL_BACKFILL = {
+	Gardening = { Landscaping = 25, CustomerService = 5 },
+	LawnMowing = { Landscaping = 35, CustomerService = 5 },
+	CarWash = { AutomotiveCare = 45, CustomerService = 5 },
+	DogWalking = { AnimalCare = 45, CustomerService = 5 },
+	GroupDogWalk = { AnimalCare = 55, CustomerService = 5 },
+	WindowCleaning = { Cleaning = 30, PropertyMaintenance = 25, CustomerService = 5 },
+	GroceryDelivery = { Logistics = 20, CustomerService = 10 },
+	LeafBlowing = { Landscaping = 65, CustomerService = 5 },
+	HouseCleaning = { Cleaning = 75, CustomerService = 5 },
+	FencePainting = { PropertyMaintenance = 85, CustomerService = 5 },
+	PressureWashing = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 5 },
+	GroundsGardening = { Landscaping = 75, CustomerService = 10 },
+	GroundsMowing = { Landscaping = 95, CustomerService = 10 },
+} :: { [string]: { [string]: number } }
 
 -- STEPS[n] upgrades data from version n to version n + 1.
 Migrations.STEPS = {} :: { [number]: (data: any) -> () }
+
+-- 1 -> 2 (2026-12-09): professional skill experience (SkillXP: skill id -> total). Credits the jobs
+-- a player already finished, once: Stats.ByJob (jobs finished, by job) times SKILL_BACKFILL. It
+-- runs once per save, and the new version is saved together with the experience, so it can never
+-- credit twice; new players start at version 2 and are never backfilled. Jobs finished before
+-- Stats.ByJob existed only count in Stats.JobsCompleted and can't be told apart, so they get
+-- nothing (never more than was earned). Runs before Reconcile, so it makes SkillXP itself.
+Migrations.STEPS[1] = function(data: any)
+	local totals = if type(data.SkillXP) == "table" then data.SkillXP else {}
+	data.SkillXP = totals
+	local byJob = if type(data.Stats) == "table" then data.Stats.ByJob else nil
+	if type(byJob) ~= "table" then
+		return
+	end
+	for jobId, count in byJob do
+		local award = Migrations.SKILL_BACKFILL[jobId]
+		if award and type(count) == "number" and count >= 1 then
+			for skill, amount in award do
+				totals[skill] = (totals[skill] or 0) + amount * math.floor(count)
+			end
+		end
+	end
+end
 
 -- Returns ok, message. Not ok means the data must not be used (e.g. it was saved by a newer
 -- server version than this one); the caller should end the session and kick the player.

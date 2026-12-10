@@ -62,6 +62,7 @@ local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
@@ -1625,6 +1626,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local tipShare, tier = Quality.tierFor(quality)
 	-- (A group walk pays by how many dogs came along.)
 	local pay, xp = DogWalks.terms(def, if job.pack then #job.pack else nil)
+	-- Professional skill experience (Config/Skills), from the server's own job record: once, here.
+	local skills = Skills.awardFor(def, if job.pack then #job.pack else nil)
 	local tip = Quality.tip(pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
 	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
@@ -1640,6 +1643,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		tier = tier,
 		xp = xp,
 		level = levelAfter,
+		skills = skills,
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
@@ -1654,6 +1658,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		stats.BaseEarnings += pay
 		stats.TipsEarned += tip
 		stats.ByJob[job.jobId] = (stats.ByJob[job.jobId] or 0) + 1
+		-- in the same update as the job count, so the two are always saved together
+		Skills.add(d.SkillXP, skills)
 		if quality >= 1 then
 			stats.PerfectJobs += 1
 		end

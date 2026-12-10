@@ -124,6 +124,7 @@ export type PackSize = {
 	pay: number,
 	xp: number,
 	estimatedSeconds: number,
+	skills: { [string]: number }?, -- this walk size's professional skill experience (Config/Skills)
 }
 
 export type JobDef = {
@@ -139,6 +140,9 @@ export type JobDef = {
 	starter: boolean?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
+	-- Professional skill experience for finishing it (Config/Skills): skill id -> amount. Separate
+	-- from XP; a group dog walk's comes from its walk size (`pack`).
+	skills: { [string]: number }?,
 	estimatedSeconds: number, -- a realistic time for the work, shown on the call card
 	minSeconds: number, -- the job can't finish sooner than this after the work starts (anti-cheat)
 	-- Share of each measured step's spots that must be cleared before the player may move on (0–1).
@@ -169,6 +173,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 1,
 		pay = 50,
 		xp = 25,
+		skills = { Landscaping = 25, CustomerService = 5 },
 		estimatedSeconds = 90,
 		minSeconds = 30,
 		completionThreshold = 0.85,
@@ -227,6 +232,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 2,
 		pay = 75,
 		xp = 35,
+		skills = { Landscaping = 35, CustomerService = 5 },
 		estimatedSeconds = 90,
 		minSeconds = 30,
 		completionThreshold = 0.85,
@@ -255,6 +261,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 6,
 		pay = 175,
 		xp = 75,
+		skills = { Landscaping = 75, CustomerService = 10 },
 		estimatedSeconds = 180,
 		minSeconds = 60,
 		completionThreshold = 0.85,
@@ -313,6 +320,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 7,
 		pay = 225,
 		xp = 95,
+		skills = { Landscaping = 95, CustomerService = 10 },
 		estimatedSeconds = 210,
 		minSeconds = 70,
 		completionThreshold = 0.85,
@@ -338,6 +346,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 2,
 		pay = 100,
 		xp = 45,
+		skills = { AutomotiveCare = 45, CustomerService = 5 },
 		estimatedSeconds = 120,
 		minSeconds = 35,
 		completionThreshold = 0.85,
@@ -388,6 +397,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 3,
 		pay = 100,
 		xp = 45,
+		skills = { AnimalCare = 45, CustomerService = 5 },
 		estimatedSeconds = 115,
 		minSeconds = 45,
 		completionThreshold = 1,
@@ -448,6 +458,7 @@ local Jobs: { [string]: JobDef } = {
 		-- The pay, XP and time below are for two dogs; `pack` has them for each size.
 		pay = 125,
 		xp = 55,
+		skills = { AnimalCare = 55, CustomerService = 5 },
 		estimatedSeconds = 130,
 		minSeconds = 40,
 		completionThreshold = 1,
@@ -455,9 +466,30 @@ local Jobs: { [string]: JobDef } = {
 		lasting = false,
 		-- How many dogs by the player's level: 2 at level 4, 3 at level 5, all 4 at level 6.
 		pack = {
-			{ level = 4, dogs = 2, pay = 125, xp = 55, estimatedSeconds = 130 },
-			{ level = 5, dogs = 3, pay = 150, xp = 65, estimatedSeconds = 150 },
-			{ level = 6, dogs = 4, pay = 175, xp = 75, estimatedSeconds = 190 },
+			{
+				level = 4,
+				dogs = 2,
+				pay = 125,
+				xp = 55,
+				estimatedSeconds = 130,
+				skills = { AnimalCare = 55, CustomerService = 5 },
+			},
+			{
+				level = 5,
+				dogs = 3,
+				pay = 150,
+				xp = 65,
+				estimatedSeconds = 150,
+				skills = { AnimalCare = 65, CustomerService = 5 },
+			},
+			{
+				level = 6,
+				dogs = 4,
+				pay = 175,
+				xp = 75,
+				estimatedSeconds = 190,
+				skills = { AnimalCare = 75, CustomerService = 5 },
+			},
 		},
 		steps = {
 			{
@@ -526,6 +558,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 4,
 		pay = 125,
 		xp = 55,
+		skills = { Cleaning = 30, PropertyMaintenance = 25, CustomerService = 5 },
 		estimatedSeconds = 100,
 		minSeconds = 45,
 		completionThreshold = 0.85,
@@ -568,6 +601,7 @@ local Jobs: { [string]: JobDef } = {
 		starter = true,
 		pay = 45,
 		xp = 20,
+		skills = { Logistics = 20, CustomerService = 10 },
 		estimatedSeconds = 60,
 		-- Each trip also has its own minimum from the distance (Config/Groceries.minSeconds).
 		minSeconds = 5,
@@ -601,6 +635,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 5,
 		pay = 150,
 		xp = 65,
+		skills = { Landscaping = 65, CustomerService = 5 },
 		estimatedSeconds = 90,
 		minSeconds = 50,
 		completionThreshold = 0.85,
@@ -628,6 +663,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 6,
 		pay = 175,
 		xp = 75,
+		skills = { Cleaning = 75, CustomerService = 5 },
 		estimatedSeconds = 60,
 		minSeconds = 30,
 		completionThreshold = 0.85,
@@ -678,6 +714,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 7,
 		pay = 200,
 		xp = 85,
+		skills = { PropertyMaintenance = 85, CustomerService = 5 },
 		estimatedSeconds = 60,
 		minSeconds = 40,
 		completionThreshold = 0.85,
@@ -705,6 +742,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 8,
 		pay = 250,
 		xp = 100,
+		skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 5 },
 		estimatedSeconds = 75,
 		minSeconds = 45,
 		completionThreshold = 0.85,

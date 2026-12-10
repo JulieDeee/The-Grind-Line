@@ -83,7 +83,7 @@ another and switch, and their experience in each stays.
 
 | # | Stage | What it adds |
 |---|---|---|
-| C1 | **Professional skill experience** | Every finished job earns experience in one or more skills (Landscaping, Property Maintenance, Cleaning, Automotive Care, Animal Care, Logistics, Customer Service), separate from player XP and saved. A one-time backfill credits jobs players already finished. Technical review: [PROFESSIONAL_SKILLS_REVIEW.md](../gameplay/PROFESSIONAL_SKILLS_REVIEW.md). **Waiting for approval.** |
+| C1 | **Professional skill experience** | Every finished job earns experience in one or more skills (Landscaping, Property Maintenance, Cleaning, Automotive Care, Animal Care, Logistics, Customer Service), separate from player XP and saved. A one-time backfill credits jobs players already finished. Technical review: [PROFESSIONAL_SKILLS_REVIEW.md](../gameplay/PROFESSIONAL_SKILLS_REVIEW.md). **Built 2026-12-09.** |
 | C2 | **Skills app** | The phone app shows each skill's experience and level. |
 | C3 | **Certifications** | Courses and tests at the Community Center, gated by skill experience and paid for. They unlock better-paid work in that field. |
 | C4 | **Career opportunities** | Special calls, referrals and messages offer career steps once a player qualifies; the Career Opportunities board lists them. Choosing a career path, and switching later. |
