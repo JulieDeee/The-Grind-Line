@@ -298,6 +298,18 @@ test("grocery delivery", function()
 		end
 	end
 	eq(#Groceries.MARKET_ORDERS >= 4, true, "market orders go to several houses")
+	-- More orders go to houses than to the apartment building's one door.
+	local toHouses, toApartments = 0, 0
+	for _, npc in NPCs do
+		if table.find(npc.jobs, "GroceryDelivery") then
+			if npc.kind == "Apartment" then
+				toApartments += 1
+			else
+				toHouses += 1
+			end
+		end
+	end
+	eq(toHouses > toApartments, true, `grocery customers: {toHouses} to houses, {toApartments} to apartments`)
 end)
 
 test("leaf blowing", function()
@@ -522,7 +534,8 @@ test("the 16 customers", function()
 	end
 	local first = NPCs[Calls.FIRST_CALLER]
 	eq(first.levelRequired == 1 and first.starsRequired == 0, true, "the first caller calls new players")
-	eq(table.find(first.jobs, "Gardening") ~= nil, true, "the first caller wants garden work")
+	eq(table.find(first.jobs, Calls.FIRST_JOB) ~= nil, true, "the first caller wants garden work")
+	eq(Calls.FIRST_JOB, "Gardening", "the first call is garden work")
 end)
 
 -- Who could call a player of this level and stars, with jobs that exist (sites aside).

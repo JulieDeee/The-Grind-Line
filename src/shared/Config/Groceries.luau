@@ -5,7 +5,8 @@
 --
 -- The customer's order waits in bags on the Maple Market counter. The player picks it up there
 -- (the job's site), carries the bags to the customer's front door and hands them over. Apartment
--- residents get theirs at the apartment building's front door. Mr. Russo's orders are for his market's customers: a house in Maplewood.
+-- residents get theirs at the apartment building's front door, homeowners at their own front
+-- door. Mr. Russo's orders are for his market's customers: a house in Maplewood.
 --
 -- The trip is timed from the pickup. Each drop-off's target time comes from the walk there
 -- (measured by pathfinding when the server starts): on time earns the 20% tip, within 1.5 times

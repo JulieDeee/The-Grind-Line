@@ -183,7 +183,7 @@ local function offerNext(player: Player, s: State)
 		local data = PlayerDataService.get(player)
 		if data and data.Stats.JobsCompleted == 0 then
 			for _, offer in offers do
-				if offer.npcId == Calls.FIRST_CALLER then
+				if offer.npcId == Calls.FIRST_CALLER and offer.jobId == Calls.FIRST_JOB then
 					pick = offer
 				end
 			end

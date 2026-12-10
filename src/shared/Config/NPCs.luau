@@ -65,7 +65,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "16 Oak Ln",
 		place = "16 Oak Ln",
 		personality = "Warm retired schoolteacher, proud of her roses, chatty, the first to give a newcomer a chance.",
-		jobs = { "Gardening", "WindowCleaning", "LeafBlowing" },
+		jobs = { "Gardening", "WindowCleaning", "LeafBlowing", "GroceryDelivery" },
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -89,6 +89,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			WindowCleaning = { "My front windows are so streaky I can hardly see the street." },
 			LeafBlowing = { "The maple out front dropped its leaves all over the lawn and the walk." },
+			GroceryDelivery = {
+				"My book club is coming over and I'm out of tea and biscuits. Could you pick up my order at Maple Market?",
+			},
 		},
 	},
 	Alvarez = {
@@ -181,7 +184,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "18 Oak Ln",
 		place = "18 Oak Ln",
 		personality = "Retired mail carrier with a bad knee; gruff on the phone but kind, likes things tidy.",
-		jobs = { "Gardening", "FencePainting" },
+		jobs = { "Gardening", "FencePainting", "GroceryDelivery" },
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -204,6 +207,9 @@ local NPCs: { [string]: NPCDef } = {
 				"The beds by the porch are a mess of weeds and dead leaves.",
 			},
 			FencePainting = { "The fence needs paint before winter, or the wood will rot." },
+			GroceryDelivery = {
+				"I've got groceries waiting at Maple Market and this knee won't carry them home.",
+			},
 		},
 	},
 	Rivera = {
@@ -214,7 +220,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "3 Birch Ct",
 		place = "3 Birch Ct",
 		personality = "Cheerful nurse on night shifts, loves bright flowers, apologizes for calling.",
-		jobs = { "Gardening", "WindowCleaning", "DogWalking", "GroupDogWalk" },
+		jobs = { "Gardening", "WindowCleaning", "DogWalking", "GroupDogWalk", "GroceryDelivery" },
 		dog = { name = "Sunny", breed = "GoldenRetriever", coat = "Golden", size = 0.95, nature = "Playful" },
 		levelRequired = 1,
 		starsRequired = 0,
@@ -244,6 +250,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			GroupDogWalk = {
 				"I'm on nights all week. Could you take Sunny out with some of the other dogs in the neighborhood?",
+			},
+			GroceryDelivery = {
+				"I just got off a night shift and my fridge is empty. My order's at Maple Market. Could you bring it by?",
 			},
 		},
 	},
@@ -321,7 +330,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "9 Birch Ct",
 		place = "9 Birch Ct",
 		personality = "Travel blogger, upbeat and casual, always just back from somewhere.",
-		jobs = { "CarWash", "LeafBlowing", "PressureWashing" },
+		jobs = { "CarWash", "LeafBlowing", "PressureWashing", "GroceryDelivery" },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
@@ -345,6 +354,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			LeafBlowing = { "I was away for two weeks and the yard is buried in leaves." },
 			PressureWashing = { "The driveway is grimy from all the road trips." },
+			GroceryDelivery = {
+				"I just flew home and there's nothing in the fridge. I ordered from Maple Market. Could you bring it over?",
+			},
 		},
 	},
 
