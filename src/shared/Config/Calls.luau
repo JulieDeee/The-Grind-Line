@@ -51,7 +51,8 @@ export type Offer = { jobId: string, npcId: string, siteId: string }
 
 -- Job-first: picks a job type, then a customer who wants it. Job types offered in the last two
 -- calls (`recentJobs`, newest first) get a smaller chance when there are others; the last caller is
--- skipped when another customer wants the same job. `random()` returns a number in [0, 1).
+-- skipped when another customer wants the same job, and a job only the last caller wants is skipped
+-- when there are other jobs (so nobody calls twice in a row while someone else could call). `random()` returns a number in [0, 1).
 function Calls.pickOffer(
 	offers: { Offer },
 	recentJobs: { string },
@@ -71,9 +72,31 @@ function Calls.pickOffer(
 		table.insert(byJob[offer.jobId], offer)
 	end
 	table.sort(jobIds) -- stable order, so the same random numbers always pick the same offer
+	local function onlyLastCaller(jobId: string): boolean
+		if not lastCallerId then
+			return false
+		end
+		for _, offer in byJob[jobId] do
+			if offer.npcId ~= lastCallerId then
+				return false
+			end
+		end
+		return true
+	end
+	local skip = {}
+	local kept = 0
+	for _, jobId in jobIds do
+		skip[jobId] = onlyLastCaller(jobId)
+		if not skip[jobId] then
+			kept += 1
+		end
+	end
+	if kept == 0 then
+		skip = {} -- only the last caller has work: they may call again
+	end
 	local weights, total = {}, 0
 	for i, jobId in jobIds do
-		local w = 1
+		local w = if skip[jobId] then 0 else 1
 		if #jobIds > 1 then
 			for n, recent in recentJobs do
 				if recent == jobId and Calls.RECENT_JOB_WEIGHTS[n] then
@@ -86,6 +109,12 @@ function Calls.pickOffer(
 	end
 	local roll = random() * total
 	local chosen = jobIds[#jobIds]
+	for i = #jobIds, 1, -1 do -- if rounding runs the roll past the end: the last one with a chance
+		if weights[i] > 0 then
+			chosen = jobIds[i]
+			break
+		end
+	end
 	for i, jobId in jobIds do
 		roll -= weights[i]
 		if roll < 0 then

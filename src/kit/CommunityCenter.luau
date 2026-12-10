@@ -44,6 +44,9 @@ local WING_X, WING_HW, WING_HD = 76, 12, 16 -- x 60 to 92
 local SOUTH_Z, NORTH_Z = ZC + CENTER_HW + WING_HW, ZC - CENTER_HW - WING_HW -- -89 and -147
 local FRONT_X = CENTER_X - CENTER_HD -- 46
 local PORTICO_X = FRONT_X - 10 -- the portico's front edge
+-- The strip of bare soil in front of each wing's foundation bed (Full Grounds Gardening): from x0
+-- to x1, where the bed's mulch and shrubs start; it runs the bed's length.
+local WING_BED = { x0 = WING_X - WING_HD - 7.6, x1 = WING_X - WING_HD - 3.6 } -- x 52.4 to 56.4
 local WALK_TOP = 0.4
 local STOOP = 6.7 -- a side door's stoop (3.4) and three steps (1.1 each) out from the wall
 local TURN = CFrame.Angles(0, math.pi / 2, 0) -- a Home frame's front (-Z) faces -X
@@ -845,10 +848,12 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 			CFrame.lookAt(V(PORTICO_X - 9, WALK_TOP, ZC + z), V(PORTICO_X - 9, WALK_TOP, ZC))
 		)
 	end
-	-- foundation beds along the front of each wing and either side of the portico
+	-- foundation beds along the front of each wing and either side of the portico: shrubs and
+	-- perennials at the back, a row of small flowers in front. The wings' beds have no front row:
+	-- a strip of bare soil runs along their front instead (a Full Grounds Gardening site, jobSites).
 	local r = Random.new(23)
 	local kinds = { "Boxwood", "ParkCatmint", "Boxwood", "ParkSalvia", "Boxwood", "ParkPhlox" }
-	local function bed(x0: number, x1: number, z0: number, z1: number)
+	local function bed(x0: number, x1: number, z0: number, z1: number, frontRow: boolean)
 		noGrass(
 			g,
 			"Mulch",
@@ -865,22 +870,25 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 				CFrame.new(x1 - 1.2, 0.3, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0),
 				r:NextNumber(0.95, 1.2)
 			)
-			Scene.place(
-				g,
-				if n % 2 == 0 then "ParkAlyssum" else "ParkCatmint",
-				CFrame.new(x0 + 1.0, 0.3, z + 1.1) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0),
-				1.3
-			)
+			if frontRow then
+				Scene.place(
+					g,
+					if n % 2 == 0 then "ParkAlyssum" else "ParkCatmint",
+					CFrame.new(x0 + 1.0, 0.3, z + 1.1) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0),
+					1.3
+				)
+			end
 		end
 	end
 	for _, s2 in { -1, 1 } do
 		local wz = if s2 == 1 then SOUTH_Z else NORTH_Z
-		bed(WING_X - WING_HD - 3.6, WING_X - WING_HD - 0.2, wz - WING_HW + 1, wz + WING_HW - 1)
+		bed(WING_BED.x1, WING_X - WING_HD - 0.2, wz - WING_HW + 1, wz + WING_HW - 1, false)
 		bed(
 			FRONT_X - 3.4,
 			FRONT_X - 0.2,
 			if s2 == 1 then ZC + 14.8 else ZC - CENTER_HW,
-			if s2 == 1 then ZC + CENTER_HW else ZC - 14.8
+			if s2 == 1 then ZC + CENTER_HW else ZC - 14.8,
+			true
 		)
 	end
 	-- shade trees at the lawn's corners
@@ -926,7 +934,11 @@ end
 -- wing (weeded, raked, then planted and watered). Grounds Mowing: the front lawn and the side lawn
 -- past the north wing, as invisible areas; JobService leaves out anything on them marked NoGrass
 -- (the beds, the walks, the forecourt).
--- Add them to the building as it is, without rebuilding the rest:
+-- Full Grounds Gardening: all four beds, the two out front and a strip of bare soil along the front
+-- of each wing's foundation bed, stone-edged the same way. A part has one job, so over the front
+-- beds it gets thin invisible parts of its own, flush with their soil.
+-- Add them to the building as it is, without rebuilding the rest (the wings' beds lost their front
+-- row of flowers to the soil strips on 2026-12-10: a place built before then needs a full build):
 --   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.CommunityCenter).jobSites(workspace.CommunityCenter); kit:Destroy()
 local ADDRESS = "Community Center"
 
@@ -961,10 +973,27 @@ function CommunityCenter.jobSites(root: Instance): Model
 		local z0, z1 = z - 13, z + 13
 		local bed = Build.model(sites, "GardenBed", { NoGrass = true })
 		jobSite(box(bed, "Soil", CFrame.new(), V(x0, 0, z0), V(x1, 0.6, z1), soil), "GroundsGardening", i)
+		local all = box(bed, "FullGardenSite", CFrame.new(), V(x0, 0.5, z0), V(x1, 0.6, z1), {
+			transparency = 1,
+			collide = false,
+			shadow = false,
+		})
+		all.CanTouch = false
+		jobSite(all, "CenterGardening", i)
 		box(bed, "Edging", CFrame.new(), V(x0 - 0.4, 0, z0 - 0.4), V(x0, 0.8, z1 + 0.4), STONE)
 		box(bed, "Edging", CFrame.new(), V(x1, 0, z0 - 0.4), V(x1 + 0.4, 0.8, z1 + 0.4), STONE)
 		box(bed, "Edging", CFrame.new(), V(x0, 0, z0 - 0.4), V(x1, 0.8, z0), STONE)
 		box(bed, "Edging", CFrame.new(), V(x0, 0, z1), V(x1, 0.8, z1 + 0.4), STONE)
+	end
+	-- the wings' strips (their shrubs are behind, in the grounds' foundation beds)
+	for i, z in { NORTH_Z, SOUTH_Z } do
+		local z0, z1 = z - WING_HW + 1, z + WING_HW - 1
+		local w0, w1 = WING_BED.x0, WING_BED.x1
+		local bed = Build.model(sites, "WingBed", { NoGrass = true })
+		jobSite(box(bed, "Soil", CFrame.new(), V(w0, 0, z0), V(w1, 0.6, z1), soil), "CenterGardening", 2 + i)
+		box(bed, "Edging", CFrame.new(), V(w0 - 0.4, 0, z0 - 0.4), V(w0, 0.8, z1 + 0.4), STONE)
+		box(bed, "Edging", CFrame.new(), V(w0, 0, z0 - 0.4), V(w1, 0.8, z0), STONE)
+		box(bed, "Edging", CFrame.new(), V(w0, 0, z1), V(w1, 0.8, z1 + 0.4), STONE)
 	end
 	-- the front lawn first: the pin goes there (on the forecourt)
 	jobSite(

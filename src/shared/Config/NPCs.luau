@@ -569,7 +569,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Community Center",
 		place = "Maplewood Community Center",
 		personality = "Community Center director; organized, upbeat, thinks of everyone.",
-		jobs = { "GroundsGardening", "LeafBlowing", "WindowCleaning", "PressureWashing", "GroundsMowing" },
+		jobs = {
+			"GroundsGardening",
+			"LeafBlowing",
+			"WindowCleaning",
+			"PressureWashing",
+			"GroundsMowing",
+			"CenterGardening",
+		},
 		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
@@ -592,6 +599,9 @@ local NPCs: { [string]: NPCDef } = {
 			WindowCleaning = { "The big front windows need cleaning before the open house." },
 			PressureWashing = { "The front steps and forecourt need a good wash." },
 			GroundsMowing = { "The front lawn and the side lawn need mowing before the weekend fair." },
+			CenterGardening = {
+				"All the beds need work: the two out front and the ones along both wings. Weeding, raking and new flowers.",
+			},
 		},
 	},
 	Foster = {

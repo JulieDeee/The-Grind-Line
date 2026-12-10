@@ -692,6 +692,14 @@ test("job-first calls", function()
 	-- The last caller is skipped when someone else wants the job (sorted: Brooks, Henderson).
 	eq(Calls.pickOffer(one, {}, "Brooks", fixed(0, 0)).npcId, "Henderson", "skip the last caller")
 	eq(Calls.pickOffer({ offers[1] }, {}, "Henderson", fixed(0, 0)).npcId, "Henderson", "unless nobody else")
+	-- A job only the last caller wants is skipped while someone else has work.
+	local solo = {
+		{ jobId = "A", npcId = "X", siteId = "x" },
+		{ jobId = "B", npcId = "Y", siteId = "y" },
+	}
+	eq(Calls.pickOffer(solo, {}, "X", fixed(0, 0)).npcId, "Y", "no second call in a row")
+	eq(Calls.pickOffer(solo, {}, "X", fixed(0.99, 0)).npcId, "Y", "whatever the roll")
+	eq(Calls.pickOffer({ solo[1] }, {}, "X", fixed(0, 0)).npcId, "X", "unless only they have work")
 end)
 
 test("quitting again soon waits longer", function()
@@ -716,6 +724,8 @@ test("the approved job table", function()
 		-- The park and the Community Center (2026-12-09): bigger beds and lawns, levels 6 and 7.
 		GroundsGardening = { 6, 175, 75, 60 },
 		GroundsMowing = { 7, 225, 95, 70 },
+		-- The Community Center's whole garden (2026-12-10): four beds, level 9.
+		CenterGardening = { 9, 400, 160, 100 },
 	}
 	for id, w in want do
 		local job = Jobs[id]
@@ -1142,8 +1152,15 @@ test("the backfill only names real jobs and skills", function()
 		assert(Jobs[jobId], `{jobId} is not a job`)
 		eq(Skills.isValidAward(award), true, `{jobId} backfill award`)
 	end
+	-- Jobs added after the backfill shipped (2026-12-09) could not have been finished before it, so
+	-- they are never in it; every older job is.
+	local added = { CenterGardening = true }
 	for jobId in Jobs do
-		assert(Migrations.SKILL_BACKFILL[jobId], `{jobId} has no backfill award`)
+		if added[jobId] then
+			eq(Migrations.SKILL_BACKFILL[jobId], nil, `{jobId} came after the backfill`)
+		else
+			assert(Migrations.SKILL_BACKFILL[jobId], `{jobId} has no backfill award`)
+		end
 	end
 end)
 

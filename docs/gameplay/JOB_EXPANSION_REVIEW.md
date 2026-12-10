@@ -684,6 +684,11 @@ paid than a house's (the user chose new jobs at levels 6 and 7 over house-sized 
 - **Grounds Mowing** (`GroundsMowing`): level 7, $225, 95 XP, about 3.5 minutes (70 s minimum).
   The park's front lawn by the sidewalk and the lawn inside the loop path (661 spots), and the
   Community Center's front lawn and the side lawn past the north wing (745). A house lawn has 304.
+- **Full Grounds Gardening** (`CenterGardening`, added 2026-12-10 at the user's request): level 9,
+  $400, 160 XP, about 5 minutes (100 s minimum). Mr. Collins only: the Community Center's two
+  front beds and a strip of bare soil along the front of each wing's foundation bed, in front of
+  its boxwoods (four beds, about twice Grounds Gardening's work). Not in the skill-experience
+  backfill: nobody could have done it before the backfill shipped.
 - **Customers**: both now call from level 6 (Mr. Collins was 7, Mrs. Foster 9), with new lines
   for the work. Their other jobs keep their own levels.
 - **Sites**: built with the places in Studio (`Park.jobSites`, `CommunityCenter.jobSites`, a
