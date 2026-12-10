@@ -219,3 +219,131 @@ nothing. A 4-dog group walk at level 6 gave Animal Care 75 and Customer Service 
 before). The backfill is covered by the Lune tests (Studio test saves start fresh at version 2):
 it credits by job, counts group walks at the 2-dog award, ignores unknown jobs, leaves XP and job
 counts alone, and doesn't credit again on the next load.
+
+## Quality multipliers: review (2026-12-09, waiting for approval)
+
+Proposal: finished-job quality multiplies the skill experience. Player XP, pay, tips and stars
+don't change.
+
+| Quality (the reward card's whole percent) | Skill experience |
+|---|---|
+| 85–89% | 1.00× |
+| 90–94% | 1.10× |
+| 95–99% | 1.25× |
+| 100% | 1.50× |
+
+### How quality is decided today (all on the server)
+
+- **Jobs with spots** (mowing, weeds, leaves, mud, paint, windows...): the share of spots the
+  player cleared, averaged over the measured steps. The job can be finished from 85%, so every
+  value from 85% to 100% happens.
+- **Dog walks and group walks:** 100% with both optional stops, 95% with one, 85% with none.
+- **Grocery deliveries:** 100% within the target time, 95% within 1.5× of it, 85% slower.
+
+Walks and deliveries only ever give 85, 95 or 100, so the 90–94% tier never applies to them.
+
+### Skill experience per minute
+
+A job's total time = about 45 seconds between jobs (the next call, answering, getting there) +
+the work. For spot jobs, the work time at 85% is somewhere between 85% of the full time
+(clearing evenly) and 75% (the last spots are the slowest to find); both are shown.
+
+| Job | Award at 1.00× | 85% | 90% | 95% | 100% | 100% vs 85% |
+|---|---|---|---|---|---|---|
+| Garden Cleanup | 30 | 15–16 | 16–17 | 17–18 | 20 | 1.25–1.35× |
+| Lawn Mowing | 40 | 20–21 | 21–22 | 23–24 | 27 | 1.25–1.35× |
+| Car Wash | 50 | 20–22 | 22–23 | 24–25 | 27 | 1.25–1.35× |
+| Window Cleaning | 60 | 28–30 | 29–31 | 32–33 | 37 | 1.25–1.35× |
+| Leaf Blowing | 70 | 35–37 | 37–39 | 40–42 | 47 | 1.25–1.35× |
+| House Cleaning | 80 | 50–53 | 53–56 | 59–61 | 69 | 1.3–1.35× |
+| Fence Painting | 90 | 56–60 | 60–63 | 66–68 | 77 | 1.3–1.35× |
+| Pressure Washing | 105 | 58–62 | 62–65 | 68–70 | 79 | 1.25–1.35× |
+| Grounds Gardening | 85 | 26–28 | 27–29 | 29–31 | 34 | 1.2–1.3× |
+| Grounds Mowing | 105 | 28–31 | 30–32 | 32–34 | 37 | 1.2–1.3× |
+| Dog Walking (the stops make the walk 1.3× longer) | 50 | 22 | – | 25 | 28 | 1.3× |
+| Group Dog Walk, 2 dogs | 60 | 23 | – | 26 | 29 | 1.25× |
+| Grocery Delivery | 30 | 13 (slow) | – | 21 | 26 | about 2× |
+
+(Skill experience per minute, all skills of the job together.)
+
+**What this means:**
+- **Perfect players move up 25–35% faster in time, not 50%.** Finishing every spot takes longer,
+  which eats about a third of the bonus. A player who always stops at 85% still progresses at a
+  good rate, but someone aiming for 100% reaches a skill goal in about three-quarters of the time.
+  That matches the request (better work, faster growth) without making 85% feel pointless.
+- **90% barely changes anything** (+5–8% per minute) and **95% gives +15%**. A smooth ladder; the
+  big step is at 100%, the same place the 20% tip is.
+- **The long Grounds jobs gain less** (1.2–1.3×), because their last spots are a smaller part of a
+  long job. Fine as it is.
+- **Walks and deliveries are easy to do perfectly** (take the two optional stops; walk straight to
+  the door), so most players will get 1.50× on them, and their quality averages will sit near
+  100%. That's fair (the stops cost 30% more walking, and being slow on a delivery is the only way
+  to miss), but quality averages should only ever be compared within one skill.
+- The multipliers stack with nothing else and can't be farmed: quality comes from the server's
+  own count of cleared spots, stops and times, and the job's minimum time still applies.
+
+**Recommendation: use the proposed multipliers as they are.** They are in the config, so a
+balance pass can change them later without touching saves (the multiplier is applied when the
+job finishes; totals stay as earned).
+
+### Details
+
+- **Tier boundaries** use the same small rounding allowance as the tips, so the multiplier always
+  matches the percent on the reward card (99.6% shows 99% and gets 1.25×, the same as it gets the
+  10% tip, not the 20%).
+- **Rounding:** each skill's amount is rounded to a whole number (Customer Service 5 becomes 6 at
+  1.10× and at 1.25×, 8 at 1.50×). Saved totals stay whole.
+- **Below 85%** (only possible through the Studio dev panel): 1.00×.
+- **Config:** `Skills.QUALITY_BONUS`, the same shape as the tip tiers:
+  `{ { at = 1, multiplier = 1.5 }, { at = 0.95, multiplier = 1.25 }, { at = 0.90, multiplier = 1.10 } }`,
+  1.00× below the last. Tests check the order and that no multiplier is under 1.
+- **The backfill** stays at 1.00× (quality was never recorded, and 1.00× never over-awards).
+
+### Quality records per skill
+
+A job counts toward each skill it awards (a window cleaning counts for Cleaning, Property
+Maintenance and Customer Service). Customer Service is in every job, so its record is the
+player's overall work record, which suits referrals and luxury clients later.
+
+New save field, beside `SkillXP` (which stays the total skill experience, so there is one source
+of truth for it):
+
+```lua
+SkillStats = {} :: { [string]: {
+	jobs: number,         -- finished assignments that awarded this skill (backfilled)
+	rated: number,        -- of those, finished since quality was recorded
+	qualityTotal: number, -- sum of their whole percents (lifetime average = qualityTotal / rated)
+	perfect: number,      -- finished at 100%
+	recent: { number },   -- the last 20 whole percents, oldest first (the rolling average)
+} },
+```
+
+- **Small and fixed in size:** whole percents only, at most 20 recent ones per skill (about 170
+  numbers for all seven).
+- **The rolling 20 is what lets players improve:** after 20 good jobs, the old ones are gone from
+  it. Future requirements should read the rolling average (plus a minimum number of jobs), never
+  the lifetime average alone, so no one is held back for good by how they started.
+- **Server-side, once:** recorded in `JobService.complete`, in the same save update as the skill
+  experience and the job count, from the same quality that sets the tip. Quitting and cancelling
+  never get there.
+- **Old saves:** `Reconcile` adds the empty table. A one-time step (data version 2 → 3) fills
+  `jobs` from `Stats.ByJob`, like the skill experience backfill. Quality was never recorded per
+  job, so `rated`, `qualityTotal`, `perfect` and `recent` start at zero for everyone; the Skills
+  app shows "not rated yet" until the first job. (`Stats.PerfectJobs` exists, but not by job, so
+  it can't be split between skills.)
+
+### Size
+
+Small, about half a day with a Studio test:
+
+| Change | Size |
+|---|---|
+| `Config/Skills`: `QUALITY_BONUS`, `multiplierFor`, awards with quality, `record` (updates a skill's record) | about 60 lines |
+| `Template`: `SkillStats` | 3 lines |
+| `Migrations`: step 2 (job counts), version 3 | about 20 lines |
+| `JobService.complete`: pass the quality; record the stats in the same update | about 8 lines |
+| `DevService` reset clears `SkillStats` | 1 line |
+| The reward message carries the multiplier (the card itself unchanged for now) | 1 line |
+| Lune tests: every tier and boundary, rounding, the rolling 20, averages, the backfill step, saves already at version 3 | about 100 lines |
+
+No change to pay, tips, player XP, levels or stars.

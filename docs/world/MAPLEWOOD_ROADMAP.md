@@ -91,6 +91,13 @@ another and switch, and their experience in each stays.
 | C6 | **Business ownership** | Start a business in a profession: name, premises, equipment, customers of its own. |
 | C7 | **Employees** | Hire helpers to take jobs, with wages and quality to manage. |
 
+**Quality and standing (planned with C1, waiting for approval):** better work grows skills faster
+(1.00× at 85–89% up to 1.50× at 100%, set in the config), and each skill keeps a work record:
+jobs finished, lifetime and recent (last 20 jobs) average quality, and perfect jobs. Later stages
+may use these records as requirements: premium contracts, customer referrals, luxury clients and
+professional opportunities. Those requirements read the recent average, so players can always
+improve their standing; no career path is ever closed for good by past work.
+
 Not started: certifications, career choice, businesses, employees and contracts all wait for
 their own plan. Skill experience (C1) is the only stage that touches saved data early, so that
 players' work counts from the start.
