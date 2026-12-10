@@ -488,8 +488,9 @@ local function parkSign(m: Instance)
 end
 
 -- The gazebo mesh's own collision is one rough block, so it gets none and simple invisible pieces
--- instead: the floor, the eight posts and the railings. The mesh has a railing on all eight sides
--- (no way in), so the collision does too: nobody walks through a railing they can see.
+-- instead: the floor, the eight posts and the railings. The mesh has railings on seven sides and an
+-- open side, its way in; it is turned (Park.build) so the opening faces the path from the fountain
+-- (+Z), and the collision leaves that side open too.
 local GAZEBO_FLOOR = 0.52 -- the mesh's deck, above its base
 local GAZEBO_SIDE = 8 -- center to the middle of a railing
 local function gazeboCollision(g: Model)
@@ -505,15 +506,17 @@ local function gazeboCollision(g: Model)
 	local side = 2 * GAZEBO_SIDE * math.tan(math.rad(22.5))
 	for k = 0, 7 do
 		local a = math.rad(k * 45)
-		Build.part(
-			c,
-			"Railing",
-			V(side, 3.2, 0.6),
-			CFrame.new(GAZEBO.X, floor + 1.6, GAZEBO.Z)
-				* CFrame.Angles(0, a, 0)
-				* CFrame.new(0, 0, GAZEBO_SIDE),
-			hidden
-		)
+		if k ~= 0 then -- k 0 is the +Z side, the way in
+			Build.part(
+				c,
+				"Railing",
+				V(side, 3.2, 0.6),
+				CFrame.new(GAZEBO.X, floor + 1.6, GAZEBO.Z)
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(0, 0, GAZEBO_SIDE),
+				hidden
+			)
+		end
 		Build.part(
 			c,
 			"Post",
@@ -680,7 +683,9 @@ function Park.build(): Model
 	playground(m)
 	Park.jobSites(m)
 	-- grass may grow right up to the gazebo; under it, nothing pokes through the floor
-	local g = Scene.place(m, "Gazebo", CFrame.new(GAZEBO.X, PATH_TOP, GAZEBO.Z))
+	-- turned half round: the mesh's open side faces -Z, and the path comes in from +Z
+	local g =
+		Scene.place(m, "Gazebo", CFrame.new(GAZEBO.X, PATH_TOP, GAZEBO.Z) * CFrame.Angles(0, math.pi, 0))
 	if g then
 		g:SetAttribute("NoGrass", true)
 		gazeboCollision(g)
