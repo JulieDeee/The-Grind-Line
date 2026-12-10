@@ -809,6 +809,16 @@ section("Roads", function()
 	walk({ R, b0 - W }, { HALF + 10, b0 })
 	walk({ -HALF - 10, b1 }, { -R, b1 + W })
 	walk({ R, b1 }, { HALF + 10, b1 + W })
+	-- A footpath across the green at the west end of the block, from Main Street's south sidewalk
+	-- to Birch Ct's north one (the dog walks around the block take it). Low, like the park paths.
+	box(
+		walks,
+		"GreenPath",
+		{ -203, 0, R + W },
+		{ -197, 0.3, b0 - W },
+		COLORS.Sidewalk,
+		Enum.Material.Concrete
+	)
 
 	local signs = folder(root, "StreetSigns")
 	-- Street name signs at the corners. The post stands behind the plate, so the text is only on

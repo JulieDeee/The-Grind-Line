@@ -29,8 +29,10 @@ Windows.PANES = { Glass = true, TransomGlass = true } :: { [string]: boolean }
 Windows.MAX_TOP = 12
 Windows.MIN_MIDDLE = 2
 
--- Where the player stands to clean a pane: this far out from the glass (tried in order).
-Windows.STAND = { 2.5, 3.5 }
+-- Where the player stands to clean a pane: this far out from the glass (tried in order). The far
+-- ones reach over a shop's produce stand or bench with the pole (Config/Jobs WindowCleaning
+-- `ahead` + `reach` covers up to 5.4 studs out).
+Windows.STAND = { 2.5, 3.5, 4.5, 5 }
 
 -- Most spots one job cleans.
 Windows.MAX_SPOTS = 90

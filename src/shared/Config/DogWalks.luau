@@ -116,62 +116,90 @@ DogWalks.NATURES = {
 -- A dog with no nature given walks like this.
 DogWalks.NATURES.Steady = { lead = 0, pace = 1, stride = 1, weave = 0, idleRate = 1, lookAround = 0.3 }
 
+-- Stops sit on the sidewalks and park paths, at the corners a walk turns, so the trail (which
+-- prefers paths and sidewalks over grass, NavigationController) follows them. Main Street's north
+-- sidewalk is z -18, its south one z 18; Maple Ave's west sidewalk x -18, its east one x 18; Birch
+-- Ct's north sidewalk z 112, its south one z 140. The park: the promenade from the gate (x -150)
+-- to the fountain plaza (-150, -108), the oval loop path around it (x -180 to -120, z -164 to
+-- -52), the side path from the loop (z -70) out to Main Street (x -103), the playground path off
+-- it, and the gazebo at the loop's far end.
 local stops: { [string]: Stop } = {
-	MainStreet = { name = "Main Street", x = -110, z = -18 },
-	MainWestEnd = { name = "West end of Main Street", x = -225, z = -18 },
-	MapleCorner = { name = "Corner of Maple Ave", x = -18, z = -27 }, -- just past the street sign
-	MapleNorth = { name = "Maple Ave", x = -18, z = -120 },
-	MapleMid = { name = "Maple Ave", x = -18, z = -60 },
-	Playground = { name = "The playground", x = -66, z = -95 },
-	ParkEastPath = { name = "Park path", x = -112, z = -70 },
-	Fountain = { name = "The fountain", x = -136, z = -108 },
+	-- the park
 	ParkGate = { name = "Park gate", x = -150, z = -26 },
-	LoopTop = { name = "Park loop", x = -150, z = -52 },
-	LoopWest = { name = "West side of the park loop", x = -179, z = -104 },
+	LoopSouth = { name = "Park loop", x = -150, z = -52 },
 	LoopEast = { name = "East side of the park loop", x = -120, z = -108 },
-	Gazebo = { name = "The gazebo", x = -150, z = -165 },
-	BirchWest = { name = "Birch Ct", x = -200, z = 140 },
-	WestGreen = { name = "The green", x = -215, z = 70 },
-	MainWest = { name = "Main Street", x = -200, z = 20 },
-	MainMaple = { name = "Corner of Maple Ave", x = -22, z = 20 },
-	MapleSouth = { name = "Maple Ave", x = -18, z = 70 },
-	BirchCorner = { name = "Corner of Birch Ct", x = -20, z = 138 },
+	LoopWest = { name = "West side of the park loop", x = -180, z = -108 },
+	Gazebo = { name = "The gazebo", x = -150, z = -164 },
+	PlaygroundPath = { name = "Playground path", x = -104.5, z = -72 },
+	FountainWest = { name = "The fountain", x = -166, z = -108 },
+	SideGate = { name = "Park side gate", x = -103, z = -26 },
+	Playground = { name = "The playground", x = -104.5, z = -100 },
+	-- Main Street and Maple Ave
+	MapleCorner = { name = "Corner of Maple Ave", x = -18, z = -26 }, -- by the crosswalk
+	MapleCrossing = { name = "Across Maple Ave", x = 18, z = -26 },
+	CommunityCenter = { name = "The Community Center", x = 23, z = -118 },
+	CenterSideWalk = { name = "Community Center side walk", x = 50, z = -68.3 },
+	CenterPath = { name = "Path to Main Street", x = 76, z = -45 },
+	MapleMain = { name = "Corner of Maple Ave", x = -18, z = 18 },
+	-- Birch Ct and the green at the west end of the block
+	BirchCorner = { name = "Corner of Birch Ct", x = -18, z = 112 },
+	BirchWest = { name = "West end of Birch Ct", x = -200, z = 112 },
+	Green = { name = "The green", x = -200, z = 64 },
+	MainWest = { name = "West end of Main Street", x = -200, z = 18 },
 }
 DogWalks.STOPS = stops
 
+-- Every route is a loop: home a different way than out, or around the park.
 DogWalks.ROUTES = {
-	-- Up Maple Ave, past the playground, into the park to the fountain. Extras: around the far
-	-- side of the park loop to the gazebo.
-	ParkEast = {
-		name = "Park loop from Maple Ave",
-		out = { stops.MapleCorner, stops.MapleNorth, stops.Playground, stops.ParkEastPath, stops.Fountain },
-		extras = { stops.LoopWest, stops.Gazebo },
-		back = { stops.ParkGate },
+	-- In at the park gate, a full lap of the loop (west side, round the gazebo end, down the east
+	-- side), out by the side path. Extras: down the playground path to the playground and back.
+	ParkLoop = {
+		name = "A lap of the park",
+		out = { stops.ParkGate, stops.LoopSouth, stops.LoopWest, stops.Gazebo, stops.LoopEast },
+		extras = { stops.PlaygroundPath, stops.Playground },
+		back = { stops.SideGate },
 	},
-	-- West along Main Street, into the park from the far side, to the fountain. Extras: down to the
-	-- gazebo and round the east side of the loop. Home by Maple Ave.
-	ParkWest = {
-		name = "Park loop from Main Street",
-		out = { stops.MainStreet, stops.MainWestEnd, stops.LoopWest, stops.Fountain },
-		extras = { stops.Gazebo, stops.LoopEast },
-		back = { stops.ParkEastPath, stops.MapleMid },
+	-- In by the side path to the playground, along the loop to its west side, across the fountain
+	-- plaza and out by the gate. Extras: up the east side and round the gazebo end instead.
+	Playground = {
+		name = "The playground and the park",
+		out = { stops.SideGate, stops.PlaygroundPath, stops.Playground },
+		extras = { stops.LoopEast, stops.Gazebo },
+		back = { stops.LoopWest, stops.FountainWest, stops.ParkGate },
 	},
-	-- Around Birch Ct and the west green to Main Street. Extras: across to the park.
-	BirchLoop = {
-		name = "Birch Ct and Main Street",
-		out = { stops.BirchWest, stops.WestGreen, stops.MainWest, stops.MainMaple },
-		extras = { stops.ParkGate, stops.LoopTop },
-		back = { stops.MapleSouth, stops.BirchCorner },
+	-- Across Maple Ave and up its sidewalk to the Community Center. Extras: on around the center's
+	-- side walk and down its path to Main Street (home along Main Street instead of the same way).
+	CommunityCenter = {
+		name = "The Community Center",
+		out = { stops.MapleCorner, stops.MapleCrossing, stops.CommunityCenter },
+		extras = { stops.CenterSideWalk, stops.CenterPath },
+		back = { stops.MapleCrossing },
+	},
+	-- Oak Ln: around the block (west along Main Street, down the green, east along Birch Ct, up
+	-- Maple Ave). Extras: across Main Street into the park before heading home.
+	OakBlock = {
+		name = "Around the block",
+		out = { stops.MainWest, stops.Green, stops.BirchWest, stops.BirchCorner },
+		extras = { stops.ParkGate, stops.LoopSouth },
+		back = {},
+	},
+	-- Birch Ct: around the block (west along Birch Ct, up the green, east along Main Street).
+	-- Extras: across Main Street into the park before heading home.
+	BirchBlock = {
+		name = "Around the block",
+		out = { stops.BirchWest, stops.Green, stops.MainWest, stops.MapleMain },
+		extras = { stops.ParkGate, stops.LoopSouth },
+		back = {},
 	},
 } :: { [string]: Route }
 
 -- Where each customer's dog is picked up and brought back (by customer address): on the front
 -- walk, or the sidewalk outside the apartment porch.
 DogWalks.PICKUPS = {
-	["Maplewood Apts 1B"] = { x = -70, z = -19, routes = { "ParkEast", "ParkWest" } },
-	["Maplewood Apts 2A"] = { x = -70, z = -19, routes = { "ParkWest", "ParkEast" } },
-	["12 Oak Ln"] = { x = -135.5, z = 55, routes = { "ParkEast", "ParkWest" } },
-	["3 Birch Ct"] = { x = -135.5, z = 177, routes = { "BirchLoop" } },
+	["Maplewood Apts 1B"] = { x = -70, z = -19, routes = { "ParkLoop", "Playground", "CommunityCenter" } },
+	["Maplewood Apts 2A"] = { x = -70, z = -19, routes = { "Playground", "ParkLoop", "CommunityCenter" } },
+	["12 Oak Ln"] = { x = -135.5, z = 55, routes = { "OakBlock", "ParkLoop" } },
+	["3 Birch Ct"] = { x = -135.5, z = 177, routes = { "BirchBlock" } },
 } :: { [string]: Pickup }
 
 -- The walk's three parts as stop lists, the last part ending at the pickup ("Home").
@@ -217,8 +245,8 @@ end
 -- with another player. The walker picks the others up at their doors (nearest first), walks the
 -- route with all of them, then takes each home in the opposite order, the caller's dog last.
 
--- The routes a group walk can take (the park loops: room for a pack).
-DogWalks.GROUP_ROUTES = { "ParkEast", "ParkWest" }
+-- The routes a group walk can take (the park: room for a pack).
+DogWalks.GROUP_ROUTES = { "ParkLoop", "Playground" }
 
 export type PackDog = { name: string, address: string } -- a dog's name and where it lives
 type PackSize = { level: number, dogs: number, pay: number, xp: number, estimatedSeconds: number }

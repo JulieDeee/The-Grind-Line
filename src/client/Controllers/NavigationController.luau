@@ -27,6 +27,8 @@ local REPATH_SECONDS = 0.6 -- how often to check whether the route needs redrawi
 local REPATH_MOVED = 5 -- with no route: try again once the player has moved this far
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
 local PIN_HEIGHT = 9
+-- PathfindingService costs per material (1 = normal): see computeRoute.
+local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5 }
 
 -- `leading`: on a dog walk the guide leads from stop to stop (`target`, named `stopName`).
 type JobInfo = {
@@ -230,6 +232,10 @@ local function computeRoute(from: Vector3, target: Vector3)
 		AgentHeight = 5,
 		AgentCanJump = true,
 		WaypointSpacing = DOT_SPACING,
+		-- Stay on sidewalks and paths: grass and roads cost more, so the trail only crosses a lawn
+		-- or a street where it has to (the job is on the lawn, the crossing at a corner), the way a
+		-- person walks, not a straight line through the flower beds and past tree trunks.
+		Costs = PATH_COSTS,
 	})
 	local ok = pcall(function()
 		path:ComputeAsync(from, target)

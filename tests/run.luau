@@ -1232,6 +1232,16 @@ test("work records start from the job counts, without made-up quality", function
 	eq(Skills.lifetimeAverage(data.SkillStats.Landscaping), 100, "average of rated jobs only")
 end)
 
+test("the window pole reaches the glass from every stand distance", function()
+	local job = Jobs.WindowCleaning
+	for _, step in job.steps do
+		for _, out in Windows.STAND do
+			-- the tool works `ahead` in front of the player; the glass must be within `reach` of it
+			eq(math.abs(out - step.ahead) <= step.reach, true, `{step.label} from {out} studs out`)
+		end
+	end
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

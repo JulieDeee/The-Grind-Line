@@ -571,7 +571,7 @@ local Jobs: { [string]: JobDef } = {
 				cellSize = 1.5,
 				coverage = 1,
 				reach = 2.4,
-				ahead = 1.5,
+				ahead = 3, -- the pole: reaches the glass from up to 5.4 studs out (over a produce stand)
 				maxPerSecond = 9,
 				pace = 6,
 			},
@@ -584,7 +584,7 @@ local Jobs: { [string]: JobDef } = {
 				cellSize = 1.5,
 				coverage = 1,
 				reach = 2.4,
-				ahead = 1.5,
+				ahead = 3,
 				maxPerSecond = 9,
 				pace = 6,
 			},

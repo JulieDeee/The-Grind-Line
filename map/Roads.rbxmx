@@ -3823,12 +3823,41 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
+      <Item class="Part" referent="123">
+        <Properties>
+          <string name="Name">GreenPath</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>-200</X>
+            <Y>0.1499939</Y>
+            <Z>65</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+          <token name="Material">816</token>
+          <Vector3 name="size">
+            <X>6</X>
+            <Y>0.30000305</Y>
+            <Z>86</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
     </Item>
-    <Item class="Folder" referent="123">
+    <Item class="Folder" referent="124">
       <Properties>
         <string name="Name">StreetSigns</string>
       </Properties>
-      <Item class="Part" referent="124">
+      <Item class="Part" referent="125">
         <Properties>
           <string name="Name">Post</string>
           <bool name="Anchored">true</bool>
@@ -3858,7 +3887,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="125">
+      <Item class="Part" referent="126">
         <Properties>
           <string name="Name">Plate</string>
           <bool name="Anchored">true</bool>
@@ -3886,7 +3915,7 @@
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
-        <Item class="SurfaceGui" referent="126">
+        <Item class="SurfaceGui" referent="127">
           <Properties>
             <string name="Name">Sign</string>
             <token name="Face">2</token>
@@ -3894,7 +3923,7 @@
             <float name="PixelsPerStud">40</float>
             <token name="SizingMode">1</token>
           </Properties>
-          <Item class="TextLabel" referent="127">
+          <Item class="TextLabel" referent="128">
             <Properties>
               <string name="Name">Text</string>
               <Color3 name="BackgroundColor3">
@@ -3927,7 +3956,7 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Part" referent="128">
+      <Item class="Part" referent="129">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -3956,7 +3985,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="129">
+      <Item class="Part" referent="130">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -3985,7 +4014,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="130">
+      <Item class="Part" referent="131">
         <Properties>
           <string name="Name">PostCap</string>
           <bool name="Anchored">true</bool>
@@ -4014,7 +4043,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="131">
+      <Item class="Part" referent="132">
         <Properties>
           <string name="Name">Post</string>
           <bool name="Anchored">true</bool>
@@ -4044,7 +4073,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="132">
+      <Item class="Part" referent="133">
         <Properties>
           <string name="Name">Plate</string>
           <bool name="Anchored">true</bool>
@@ -4072,7 +4101,7 @@
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
-        <Item class="SurfaceGui" referent="133">
+        <Item class="SurfaceGui" referent="134">
           <Properties>
             <string name="Name">Sign</string>
             <token name="Face">5</token>
@@ -4080,7 +4109,7 @@
             <float name="PixelsPerStud">40</float>
             <token name="SizingMode">1</token>
           </Properties>
-          <Item class="TextLabel" referent="134">
+          <Item class="TextLabel" referent="135">
             <Properties>
               <string name="Name">Text</string>
               <Color3 name="BackgroundColor3">
@@ -4113,7 +4142,7 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Part" referent="135">
+      <Item class="Part" referent="136">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -4142,7 +4171,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="136">
+      <Item class="Part" referent="137">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -4171,7 +4200,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="137">
+      <Item class="Part" referent="138">
         <Properties>
           <string name="Name">PostCap</string>
           <bool name="Anchored">true</bool>
@@ -4200,7 +4229,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="138">
+      <Item class="Part" referent="139">
         <Properties>
           <string name="Name">Post</string>
           <bool name="Anchored">true</bool>
@@ -4230,7 +4259,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="139">
+      <Item class="Part" referent="140">
         <Properties>
           <string name="Name">Plate</string>
           <bool name="Anchored">true</bool>
@@ -4258,7 +4287,7 @@
           </Vector3>
           <token name="TopSurface">0</token>
         </Properties>
-        <Item class="SurfaceGui" referent="140">
+        <Item class="SurfaceGui" referent="141">
           <Properties>
             <string name="Name">Sign</string>
             <token name="Face">2</token>
@@ -4266,7 +4295,7 @@
             <float name="PixelsPerStud">40</float>
             <token name="SizingMode">1</token>
           </Properties>
-          <Item class="TextLabel" referent="141">
+          <Item class="TextLabel" referent="142">
             <Properties>
               <string name="Name">Text</string>
               <Color3 name="BackgroundColor3">
@@ -4299,7 +4328,7 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Part" referent="142">
+      <Item class="Part" referent="143">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -4328,7 +4357,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="143">
+      <Item class="Part" referent="144">
         <Properties>
           <string name="Name">Bracket</string>
           <bool name="Anchored">true</bool>
@@ -4357,7 +4386,7 @@
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="144">
+      <Item class="Part" referent="145">
         <Properties>
           <string name="Name">PostCap</string>
           <bool name="Anchored">true</bool>
