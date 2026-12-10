@@ -193,10 +193,40 @@ local function buildGuide(info: JobInfo)
 	guide = { folder = folder, ring = ring, label = tag, dots = dots, beam = beam, a0 = a0 }
 end
 
+-- The route's points are coarse on slopes (a few studs above the apartment's back stair), so each
+-- one is dropped onto what's under it: the ground, a floor or a stair tread (treads don't collide,
+-- so anything visible counts; invisible parts count only if they're solid, like the stair's ramp).
+local DROP_UP, DROP_DOWN = 2.5, 6
+local function onGround(p: Vector3, ignore: { Instance }): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = false
+	local skip = table.clone(ignore)
+	for _ = 1, 4 do
+		params.FilterDescendantsInstances = skip
+		local hit = Workspace:Raycast(
+			p + Vector3.new(0, DROP_UP, 0),
+			Vector3.new(0, -(DROP_UP + DROP_DOWN), 0),
+			params
+		)
+		if not hit then
+			return p
+		end
+		local part = hit.Instance
+		if not part:IsA("BasePart") or part.CanCollide or part.Transparency < 0.95 then
+			return hit.Position
+		end
+		table.insert(skip, part)
+	end
+	return p
+end
+
 -- Works out the walking route from the player to the job and turns it into trail points.
 local function computeRoute(from: Vector3, target: Vector3)
 	local path = PathfindingService:CreatePath({
-		AgentRadius = 2,
+		-- 1.75, not 2: the apartment's back stair is 3.7 studs wide, and a 4-stud figure only
+		-- squeezes up it on short searches (routes from the street to 1B and 2B failed)
+		AgentRadius = 1.75,
 		AgentHeight = 5,
 		AgentCanJump = true,
 		WaypointSpacing = DOT_SPACING,
@@ -211,9 +241,15 @@ local function computeRoute(from: Vector3, target: Vector3)
 	routeStart = 1
 	if ok and path.Status == Enum.PathStatus.Success then
 		route = {}
+		local ignore: { Instance } = { guide.folder }
+		for _, other in Players:GetPlayers() do
+			if other.Character then
+				table.insert(ignore, other.Character)
+			end
+		end
 		for i, waypoint in path:GetWaypoints() do
 			if i > 1 then -- the first waypoint is where the player stands
-				table.insert(route, waypoint.Position)
+				table.insert(route, onGround(waypoint.Position, ignore))
 			end
 		end
 		guide.beam.Enabled = false

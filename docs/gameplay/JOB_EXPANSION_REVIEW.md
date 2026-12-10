@@ -627,5 +627,14 @@ model, where it's ignored. The doors moved to x -74 and -66 (the porch widened t
 columns clear them, the front windows moved out to 14 and 21 from the middle), and DoorService
 now puts the setting inside each part of every door. Routes from 1A to Oak Ln, from 2A out and
 from the street into 2A all work; a playtest showed dots from the bed to 1A's door. The plant in
-both studios moved to the front corner beside the dresser. Still open: no route climbs the back
-stairs, so jobs at 1B and 2B get the straight line.
+both studios moved to the front corner beside the dresser.
+
+**Dots up the back stairs (2026-12-09).** Jobs at 1B and 2B now get dots too. Three things
+blocked the route: the upstairs back door and the 1B/2B doors were 3.6 wide, short of a whole
+4-stud route cell (now 4.2, the unit numbers moved out to clear the frames); and the 3.7-wide stair
+is narrower than the guide's 4-stud figure, which only squeezed up it on short searches (the guide
+now plans for a 3.5-stud figure, AgentRadius 1.75). The route's points also floated about 3 studs
+above the stair, so each is now dropped onto the ground or tread under it. A blind meant for the
+upstairs windows hung inside the back door (the kit put one in every upstairs opening); doors
+now get none. Tested: from the street, Oak Ln, Main Street and 1A to the 1B and 2B living rooms
+all find routes, and a playtest of Miss Reed's house cleaning showed dots on the treads.

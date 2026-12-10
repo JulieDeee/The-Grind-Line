@@ -88,7 +88,8 @@ Apartment.Plan = {
 		upper(-9),
 		upper(9),
 		upper(19.5),
-		{ kind = "door", x = 0, y = TOP, w = 3.6, h = 7.6 }, -- upstairs, from the outside stair
+		{ kind = "door", x = 0, y = TOP, w = 4.2, h = 7.6 }, -- upstairs, from the outside stair (wide
+		-- enough to cover a whole cell of the walking-route grid, or no route climbs the stair)
 	},
 	sides = { upper(-8), upper(8) },
 	inside = rgb(214, 204, 188), -- the studio's wall color
@@ -256,10 +257,10 @@ local function unit(m: Instance, origin: CFrame, s: number, name: string, addres
 		finish = F.Plaster,
 	})
 	local door = Home.faceFrame(origin, V(s * 3.5, 0, 10), V(s, 0, 0))
-	Build.cut(wall, { Build.hole(door, V(-1.8, TOP, -2), V(1.8, TOP + 7.6, 1)) })
-	-- it opens into the room, not the narrow hall
-	Pieces.door(u, door * CFrame.new(0, TOP, 0), { w = 3.6, h = 7.6, wall = 0.5, openAngle = -95 })
-	Home.number(u, Home.faceFrame(origin, V(s * 3, 0, 10), V(-s, 0, 0)), -2.9, TOP + 5.4, name)
+	Build.cut(wall, { Build.hole(door, V(-2.1, TOP, -2), V(2.1, TOP + 7.6, 1)) })
+	-- it opens into the room, not the narrow hall; 4.2 wide so the job guide's route fits through
+	Pieces.door(u, door * CFrame.new(0, TOP, 0), { w = 4.2, h = 7.6, wall = 0.5, openAngle = -95 })
+	Home.number(u, Home.faceFrame(origin, V(s * 3, 0, 10), V(-s, 0, 0)), -3.8, TOP + 5.4, name)
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, -9), 22)
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, 9), 20)
 
@@ -449,7 +450,7 @@ function Apartment.build(): Model
 			)
 		end
 		for _, o in face[3] do
-			if o.y > UP then
+			if o.y > UP and o.kind ~= "door" then -- windows only, not the back door
 				box(
 					house,
 					"Blind",
