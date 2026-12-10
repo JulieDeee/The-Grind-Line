@@ -18,7 +18,7 @@
 local DogWalks = {}
 
 -- Studs per second while walking a dog (players otherwise walk at 16).
-DogWalks.WALK_SPEED = 6
+DogWalks.WALK_SPEED = 8
 
 -- The job's minimum time (Config/Jobs DogWalking minSeconds) must fit in the shortest walk home
 -- without the extras, at WALK_SPEED, measured in straight lines (tested). Real paths are longer.

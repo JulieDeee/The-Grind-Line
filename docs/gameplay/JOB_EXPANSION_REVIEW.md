@@ -218,14 +218,14 @@ won't call until those jobs and sites are added.
   respawn. Retriever coats (golden, cream, red) and sizes vary. A red leash runs from the loop in
   the hand to the collar and sags a little with slack. The same maker sells rigged Beagle, Cocker
   Spaniel, Papillon, Sheltie and Terrier dogs ($7.99 each) that would drop in the same way. Every player sees every dog.
-- **Walking pace:** 6 studs/s while the leash is on (players otherwise walk at 16), chosen by eye
-  so the dogs truly walk. One setting (`DogWalks.WALK_SPEED`). (It was 10 until 2026-12-09.)
+- **Walking pace:** 8 studs/s while the leash is on (players otherwise walk at 16), chosen by eye
+  so the dogs truly walk. One setting (`DogWalks.WALK_SPEED`). (It was 10, then 6, on 2026-12-09.)
 - **Guide:** the trail and pin lead from stop to stop, with the stop's name on the pin. The job
   card shows "Walk Rocco · stop 2 of 5".
 
 **Route check** (tools/studio/route-check.luau, pathfinding in a playtest): every walk is
 walkable. Real walking times at the first leash pace of 10 studs/s, without / with the extra
-stops (at today's pace of 6, each takes 1.7 times as long):
+stops (at today's pace of 8, each takes 1.25 times as long):
 
 | Pickup | Route | Base | With extras |
 |---|---|---|---|
@@ -533,7 +533,7 @@ The owner's dog walking progression, filling the mid-game gap grocery delivery l
 
 - **Job** (Config/Jobs `GroupDogWalk`, `pack`): from level 4. The dog's owner calls (Mr. Alvarez,
   Ms. Rivera, Mrs. Morgan or Mr. Davis); the call card says how many dogs and shows that size's
-  pay, XP and time (170, 200 or 250 s). The size is set when the call rings, by the player's level.
+  pay, XP and time (130, 150 or 190 s). The size is set when the call rings, by the player's level.
 - **The pack** (Config/DogWalks `choosePack`): the caller's dog and the nearest other dogs whose
   homes nobody else has reserved. Their homes are held for the player from the ring until the job
   ends (JobService `reserve`, `heldWith`), so nobody else walks those dogs meanwhile. With fewer
@@ -576,8 +576,9 @@ jittery and shaking rather than walking. Measured in playtests and fixed one cau
   which looked rubbery and still let the paws slide. Now the legs keep time with how fast the dog
   really moves (the walk loop carries a dog 3.1 studs a second, measured from its paws), so a paw
   on the ground stays put. The natures' stride differences are small (0.96 and 1.05).
-- **Pace:** picked by eye from 2 to 10 with the dogs on screen: 6 studs a second. Dog walk times
-  went up to match (one dog 150 s; groups 170, 200 and 250 s); pay and XP are unchanged.
+- **Pace:** picked by eye from 2 to 10 with the dogs on screen: 6 studs a second at first, then 8
+  once the shaking was fixed (8 looked right with the dogs moving properly). Dog walk times match
+  (one dog 115 s; groups 130, 150 and 190 s); pay and XP are unchanged.
 - **Jitter:** the dog's place was measured from the last point of the walker's path it remembered,
   not from where the walker was, so it jumped forward 0.4 studs every frame or two. Now it's
   measured from the walker and glides. Turning is capped (no 51-degree swing in one frame) and
@@ -606,4 +607,5 @@ steering with the keyboard: a scripted MoveTo walk hid the uneven steps.
 
 Checked by the user walking 2 and 4 dogs by keyboard (no shaking), and with plain dogs and dogs
 with their natures side by side. Every walk size uses the pace and fixes: 1, 2, 3 and 4 dogs each
-walked at 6, paid right and put the walking speed back afterwards.
+walked at 6, paid right and put the walking speed back afterwards; the user then chose 8 in a
+playtest with 4 dogs.
