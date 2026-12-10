@@ -130,6 +130,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			end
 			data.Stats.ByJob = {}
 			data.SkillXP = {}
+			data.SkillStats = {}
 			data.Contacts = {}
 			table.clear(data.Bank.Transactions)
 		end)

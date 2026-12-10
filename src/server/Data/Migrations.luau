@@ -9,7 +9,7 @@
 
 local Migrations = {}
 
-Migrations.CURRENT_VERSION = 2
+Migrations.CURRENT_VERSION = 3
 
 -- What each job gave in professional skill experience on 2026-12-09, when SkillXP was added
 -- (Config/Jobs `skills`), for the backfill below. Copied here on purpose: a shipped step must
@@ -93,6 +93,32 @@ function Migrations.run(
 
 	data.DataVersion = version
 	return true, nil
+end
+
+-- 2 -> 3 (2026-12-10): each skill's work record (SkillStats, Config/Skills). Fills in how many
+-- finished jobs awarded each skill, from Stats.ByJob and the same SKILL_BACKFILL table, once.
+-- Quality was never saved per job, so the quality fields start at zero (`rated` = 0), and
+-- averages start with the next job. Runs before Reconcile, so it makes SkillStats itself.
+Migrations.STEPS[2] = function(data: any)
+	local stats = if type(data.SkillStats) == "table" then data.SkillStats else {}
+	data.SkillStats = stats
+	local byJob = if type(data.Stats) == "table" then data.Stats.ByJob else nil
+	if type(byJob) ~= "table" then
+		return
+	end
+	for jobId, count in byJob do
+		local award = Migrations.SKILL_BACKFILL[jobId]
+		if award and type(count) == "number" and count >= 1 then
+			for skill in award do
+				local rec = stats[skill]
+				if type(rec) ~= "table" then
+					rec = { jobs = 0, rated = 0, qualityTotal = 0, perfect = 0, recent = {} }
+					stats[skill] = rec
+				end
+				rec.jobs += math.floor(count)
+			end
+		end
+	end
 end
 
 return Migrations

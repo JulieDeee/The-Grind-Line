@@ -1627,7 +1627,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	-- (A group walk pays by how many dogs came along.)
 	local pay, xp = DogWalks.terms(def, if job.pack then #job.pack else nil)
 	-- Professional skill experience (Config/Skills), from the server's own job record: once, here.
-	local skills = Skills.awardFor(def, if job.pack then #job.pack else nil)
+	-- Better work grows skills faster (Skills.QUALITY_BONUS); pay, tips and XP are not affected.
+	local skills = Skills.awardFor(def, if job.pack then #job.pack else nil, quality)
 	local tip = Quality.tip(pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
 	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
@@ -1644,6 +1645,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		xp = xp,
 		level = levelAfter,
 		skills = skills,
+		skillMultiplier = Skills.multiplierFor(quality),
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
@@ -1660,6 +1662,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		stats.ByJob[job.jobId] = (stats.ByJob[job.jobId] or 0) + 1
 		-- in the same update as the job count, so the two are always saved together
 		Skills.add(d.SkillXP, skills)
+		Skills.record(d.SkillStats, skills, Quality.percent(quality))
 		if quality >= 1 then
 			stats.PerfectJobs += 1
 		end

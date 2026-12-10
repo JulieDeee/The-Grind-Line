@@ -1108,7 +1108,7 @@ test("the skill backfill credits finished jobs once", function()
 		},
 	}
 	eq((Migrations.run(data)), true, "migrated")
-	eq(data.DataVersion, 2, "version")
+	eq(data.DataVersion, Migrations.CURRENT_VERSION, "version")
 	local s = data.SkillXP
 	eq(s.Landscaping, 3 * 25 + 35, "Landscaping")
 	eq(s.AnimalCare, 2 * 55, "group walks at the 2-dog award")
@@ -1117,7 +1117,7 @@ test("the skill backfill credits finished jobs once", function()
 	eq(s.Cleaning, nil, "nothing for skills not earned")
 	eq(data.TotalXP, 500, "player XP untouched")
 	eq(data.Stats.ByJob.Gardening, 3, "job counts untouched")
-	-- Loading the save again: already version 2, so nothing more.
+	-- Loading the save again: already up to date, so nothing more.
 	eq((Migrations.run(data)), true, "loads again")
 	eq(s.Landscaping, 3 * 25 + 35, "not credited twice")
 	eq(s.CustomerService, 50, "not credited twice")
@@ -1145,6 +1145,91 @@ test("the backfill only names real jobs and skills", function()
 	for jobId in Jobs do
 		assert(Migrations.SKILL_BACKFILL[jobId], `{jobId} has no backfill award`)
 	end
+end)
+
+test("skill experience grows with job quality", function()
+	eq(Skills.multiplierFor(0.85), 1, "85%")
+	eq(Skills.multiplierFor(0.8999), 1, "89.99% is 89% on the card")
+	eq(Skills.multiplierFor(0.90), 1.10, "90%")
+	eq(Skills.multiplierFor(0.94), 1.10, "94%")
+	eq(Skills.multiplierFor(0.95), 1.25, "95%")
+	eq(Skills.multiplierFor(0.996), 1.25, "99.6% is 99% on the card")
+	eq(Skills.multiplierFor(1), 1.5, "100%")
+	eq(Skills.multiplierFor(0.5), 1, "below 85% (dev panel only)")
+	local mow = Jobs.LawnMowing
+	eq(Skills.awardFor(mow, nil, 0.85).Landscaping, 35, "85%")
+	eq(Skills.awardFor(mow, nil, 0.92).Landscaping, 39, "90%: 38.5 rounds up")
+	eq(Skills.awardFor(mow, nil, 0.97).Landscaping, 44, "95%: 43.75 rounds up")
+	eq(Skills.awardFor(mow, nil, 1).Landscaping, 53, "100%: 52.5 rounds up")
+	eq(Skills.awardFor(mow, nil, 0.92).CustomerService, 6, "5 x 1.10")
+	eq(Skills.awardFor(mow, nil, 1).CustomerService, 8, "5 x 1.50")
+	eq(Skills.awardFor(Jobs.GroupDogWalk, 4, 1).AnimalCare, 113, "4-dog walk at 100%: 112.5")
+	eq(Skills.awardFor(mow).Landscaping, 35, "no quality given: 1.00x")
+	eq(mow.pay, 75, "pay unchanged")
+	eq(mow.xp, 35, "XP unchanged")
+end)
+
+test("the quality bonus tiers are in order and never below 1x", function()
+	local last = math.huge
+	for _, tier in Skills.QUALITY_BONUS do
+		assert(tier.at < last, "tiers go from highest to lowest")
+		assert(tier.multiplier >= 1, "no tier takes experience away")
+		last = tier.at
+	end
+end)
+
+test("each skill keeps a work record", function()
+	local stats = {}
+	local award = Skills.awardFor(Jobs.WindowCleaning, nil, 1)
+	Skills.record(stats, award, 100)
+	Skills.record(stats, Skills.awardFor(Jobs.HouseCleaning, nil, 0.9), 90)
+	local cleaning = stats.Cleaning
+	eq(cleaning.jobs, 2, "Cleaning jobs")
+	eq(cleaning.perfect, 1, "perfect")
+	eq(Skills.lifetimeAverage(cleaning), 95, "lifetime average")
+	eq(Skills.recentAverage(cleaning), 95, "recent average")
+	eq(stats.PropertyMaintenance.jobs, 1, "window cleaning only")
+	eq(stats.CustomerService.jobs, 2, "every job")
+	eq(stats.Logistics, nil, "skills not earned have no record")
+	eq(Skills.lifetimeAverage(nil), nil, "no record: no average")
+end)
+
+test("the recent average covers the last 20 jobs, so standing can improve", function()
+	local stats = {}
+	local award = { Landscaping = 35 }
+	for _ = 1, 30 do
+		Skills.record(stats, award, 85)
+	end
+	for _ = 1, 20 do
+		Skills.record(stats, award, 100)
+	end
+	local rec = stats.Landscaping
+	eq(#rec.recent, 20, "only 20 kept")
+	eq(Skills.recentAverage(rec), 100, "the last 20 were perfect")
+	eq(Skills.lifetimeAverage(rec), (30 * 85 + 20 * 100) / 50, "lifetime keeps everything")
+	eq(rec.jobs, 50, "jobs")
+	eq(rec.perfect, 20, "perfect")
+end)
+
+test("work records start from the job counts, without made-up quality", function()
+	local data = {
+		DataVersion = 2,
+		SkillXP = { Landscaping = 110 },
+		Stats = { ByJob = { Gardening = 3, LawnMowing = 1, WindowCleaning = 2 } },
+	}
+	eq((Migrations.run(data)), true, "migrated")
+	eq(data.SkillStats.Landscaping.jobs, 4, "Landscaping jobs")
+	eq(data.SkillStats.CustomerService.jobs, 6, "Customer Service jobs")
+	eq(data.SkillStats.Cleaning.jobs, 2, "Cleaning jobs")
+	eq(data.SkillStats.Landscaping.rated, 0, "no quality yet")
+	eq(Skills.recentAverage(data.SkillStats.Landscaping), nil, "not rated yet")
+	eq(data.SkillXP.Landscaping, 110, "skill experience untouched")
+	eq((Migrations.run(data)), true, "loads again")
+	eq(data.SkillStats.Landscaping.jobs, 4, "not counted twice")
+	-- a job afterwards adds to the backfilled record
+	Skills.record(data.SkillStats, { Landscaping = 35 }, 100)
+	eq(data.SkillStats.Landscaping.jobs, 5, "jobs")
+	eq(Skills.lifetimeAverage(data.SkillStats.Landscaping), 100, "average of rated jobs only")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

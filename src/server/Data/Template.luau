@@ -24,6 +24,8 @@ export type PlayerData = {
 	-- Professional skill experience (Config/Skills): skill id -> total, from finished jobs. Separate
 	-- from TotalXP; a skill appears the first time it is earned.
 	SkillXP: { [string]: number },
+	-- Each skill's work record (Config/Skills Record): jobs, quality averages, perfect jobs.
+	SkillStats: { [string]: any },
 	Stars: number,
 	Stats: {
 		JobsCompleted: number,
@@ -56,6 +58,7 @@ local Template: PlayerData = {
 	Cash = 0,
 	TotalXP = 0,
 	SkillXP = {},
+	SkillStats = {},
 	Stars = 0,
 	Stats = {
 		JobsCompleted = 0,
