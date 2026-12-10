@@ -658,3 +658,14 @@ SideWallB its own windows). The round dining table is in front of the kitchenett
 chair in the middle of the room turned toward the TV, and the bed's headboard against the front
 wall under the outer front window. The generated counter, fridge and wall cabinets are out of
 Config/Props. The units are still large (about 23 by 34 studs each).
+
+**Upstairs furniture 1.5 times bigger (2026-12-09).** The generated furniture was life-size next
+to a player, while the copied kitchenette is built about 1.6 times bigger (a 4.2-stud counter),
+so the rooms looked empty. Every upstairs piece is now 1.5 times its generated size (`BIG` in
+the kit; the dusty heights scale with it) and the living room is re-placed around it: the TV on
+its stand against the wall between the units, the bookshelf beside it, the coffee table, the
+sofa facing the TV with the side table and lamp at its front end, the lounge chair at its back
+end turned toward the TV (the user asked for it near the couch, facing the TV), and the armchair
+by the front window. The cleaning area (LivingArea) reaches 5 studs further, up to the bed, to
+make up for the floor the bigger furniture covers. A run of Miss Reed's house cleaning: trash 5,
+dusting 39 spots (was about 12 to 17), vacuuming 37.

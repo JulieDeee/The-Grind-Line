@@ -224,6 +224,8 @@ end
 local WOOD = rgb(132, 96, 64)
 local WOOD_DARK = rgb(96, 68, 46)
 
+local BIG = 1.5 -- upstairs furniture, times the size it was generated at
+
 -- A placeholder for a prop (Config/Props, at the size it was generated), standing on the upstairs
 -- floor at (x, z), its front facing `face`. `dusty`: the height of its top, which house cleaning
 -- dusts.
@@ -309,30 +311,38 @@ local function unit(m: Instance, origin: CFrame, s: number, name: string, addres
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, -9), 22)
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, 9), 20)
 
-	-- the living room, by the front windows: a sofa facing the TV across a coffee table, an
-	-- armchair, a side table with a lamp and a bookshelf between the windows
+	-- The furniture is 1.5 times the size it was generated at, to match the downstairs kitchenette
+	-- (built about that much bigger than life next to a player) and to fill the big room.
+	-- (x, z) is the middle of each piece in the unit's frame; sizes and dusty heights scale.
 	local f = Build.model(u, "Furniture")
 	local X, Z = V(s, 0, 0), V(0, 0, 1)
-	furniture(f, origin, "TVStand", V(5, 1.792, 1.511), s * 1.1, -8, X, 1.79)
-	local tv = furniture(f, origin, "Television", V(3.595, 2.6, 0.775), s * 1.1, -8, X)
-	tv.CFrame += Vector3.new(0, 1.792, 0)
-	furniture(f, origin, "CoffeeTable", V(3.602, 1.182, 2.2), s * 5.6, -8, X, 1.16)
-	furniture(f, origin, "Sofa", V(7, 2.462, 2.613), s * 9.6, -8, -X)
-	furniture(f, origin, "SideTable", V(1.6, 2.414, 1.596), s * 9.8, -12.6, -X, 1.3)
-	furniture(f, origin, "Armchair", V(2.571, 2.771, 3), s * 5.2, -13.6, Z)
-	furniture(f, origin, "Bookshelf", V(3.444, 4.885, 1.3), s * 7.4, -IZ_UP + 0.7, Z)
+	local function piece(name: string, size: Vector3, x: number, z: number, face: Vector3, dusty: number?)
+		return furniture(f, origin, name, size * BIG, s * x, z, face, if dusty then dusty * BIG else nil)
+	end
+	-- the living room, by the front windows: the TV on its stand against the wall between the
+	-- units, a coffee table, the sofa facing the TV with a side table and lamp at its front end and
+	-- the lounge chair at its back end turned toward the TV, an armchair by the front window, and
+	-- the bookshelf on the wall beside the TV
+	piece("TVStand", V(5, 1.792, 1.511), 1.4, -8, X, 1.79)
+	local tv = piece("Television", V(3.595, 2.6, 0.775), 1.4, -8, X)
+	tv.CFrame += Vector3.new(0, 1.792 * BIG, 0)
+	piece("CoffeeTable", V(3.602, 1.182, 2.2), 7.4, -8, X, 1.16)
+	piece("Sofa", V(7, 2.462, 2.613), 12.6, -8, -X)
+	piece("SideTable", V(1.6, 2.414, 1.596), 12.6, -14.8, -X, 1.3)
+	piece("LoungeChair", V(2.644, 3.2, 3.983), 11, 1.2, V(-s * 9.6, 0, -9.2))
+	piece("Armchair", V(2.571, 2.771, 3), 5.6, -14.4, Z)
+	piece("Bookshelf", V(3.444, 4.885, 1.3), 1.2, -14.4, X)
 
 	-- the rest of the home, out of the living room (house cleaning doesn't reach it): the
-	-- downstairs kitchenette along the back half of the end wall, a round dining table in front of
-	-- it, a lounge chair in the middle of the room turned toward the TV, and the bed with its
-	-- headboard against the front wall under the outer front window
+	-- downstairs kitchenette along the back half of the end wall, the round dining table in front
+	-- of it, and the bed with its headboard against the front wall under the outer front window
 	kitchenette(f, s)
-	furniture(f, origin, "DiningSet", V(5.224, 3.2, 4.949), s * 18, 9, -X)
-	furniture(f, origin, "LoungeChair", V(2.644, 3.2, 3.983), s * 15.5, 1, V(-s * 14.4, 0, -9))
-	furniture(f, origin, "Bed", V(5.2, 3.386, 7), s * FRONT_FAR, -IZ_UP + 3.6, Z)
+	piece("DiningSet", V(5.224, 3.2, 4.949), 17.5, 9.6, -X)
+	piece("Bed", V(5.2, 3.386, 7), FRONT_FAR, -IZ_UP + 7 * BIG / 2 + 0.05, Z)
 
-	-- the floor house cleaning vacuums (the living room)
-	local area = box(u, "LivingArea", origin, V(s * 0.8, TOP, -IZ_UP + 1.6), V(s * 13, TOP + 0.2, 3.2), {
+	-- the floor house cleaning vacuums: the living room and the open floor beside it, up to the
+	-- bed (the bigger furniture covers more of the living room's floor)
+	local area = box(u, "LivingArea", origin, V(s * 0.8, TOP, -IZ_UP + 1.6), V(s * 18, TOP + 0.2, 3.2), {
 		transparency = 1,
 		collide = false,
 		shadow = false,
