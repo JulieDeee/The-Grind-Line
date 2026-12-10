@@ -18,7 +18,7 @@
 local DogWalks = {}
 
 -- Studs per second while walking a dog (players otherwise walk at 16).
-DogWalks.WALK_SPEED = 10
+DogWalks.WALK_SPEED = 6
 
 -- The job's minimum time (Config/Jobs DogWalking minSeconds) must fit in the shortest walk home
 -- without the extras, at WALK_SPEED, measured in straight lines (tested). Real paths are longer.
@@ -33,8 +33,8 @@ export type Breed = {
 	model: string, -- a Model in ReplicatedStorage.Dogs: one skinned MeshPart and its keyframes
 	walkName: string, -- the KeyframeSequence of the walk loop
 	idleName: string, -- the KeyframeSequence of standing still (breathing, tail wag)
-	walkSpeed: number, -- studs per second the walk loop moves at, played at 1x
-	stride: number, -- how much to stretch the leg swing at full walking pace (1 = as made)
+	walkSpeed: number, -- studs per second the walk loop moves at, played at 1x (its paws
+	-- keep pace with the ground: measured from the loop, 3.1 for these three)
 	height: number, -- studs from the ground to the middle of the model at size 1
 	collar: string, -- the bone the leash clips to
 	coats: { [string]: Coat },
@@ -47,7 +47,6 @@ DogWalks.BREEDS = {
 		walkName = "GoldenRetriever_Animated_Walk_Loop",
 		idleName = "GoldenRetriever_Animated_Idle_Breathing",
 		walkSpeed = 3.1,
-		stride = 1.3,
 		height = 1.19,
 		collar = "DEF-spine.009",
 		coats = {
@@ -63,7 +62,6 @@ DogWalks.BREEDS = {
 		walkName = "LabradorBlack_Animated_Walk_Loop",
 		idleName = "LabradorBlack_Animated_Idle_Breathing",
 		walkSpeed = 3.1,
-		stride = 1.3,
 		height = 1.17,
 		collar = "DEF-spine.009",
 		coats = {
@@ -76,7 +74,6 @@ DogWalks.BREEDS = {
 		walkName = "BorderCollieMattie_Animated_Walk_Loop",
 		idleName = "BorderCollieMattie_Animated_Idle_Breathing",
 		walkSpeed = 3.1,
-		stride = 1.3,
 		height = 1.16,
 		collar = "DEF-spine.009",
 		coats = {
@@ -99,11 +96,11 @@ export type Nature = {
 
 DogWalks.NATURES = {
 	-- Out in front, quick little steps, fidgety when it has to wait.
-	Eager = { lead = 1.3, pace = 1.2, stride = 0.92, weave = 0.15, idleRate = 1.4, lookAround = 0.45 },
+	Eager = { lead = 1.3, pace = 1.2, stride = 0.96, weave = 0.15, idleRate = 1.4, lookAround = 0.45 },
 	-- Weaves about and looks around at everything.
 	Playful = { lead = 0.4, pace = 1.1, stride = 1, weave = 0.9, idleRate = 1.2, lookAround = 0.8 },
 	-- An older dog: ambles a little behind with long, slow steps and breathes slowly when stopped.
-	Calm = { lead = -0.9, pace = 0.9, stride = 1.1, weave = 0, idleRate = 0.7, lookAround = 0.15 },
+	Calm = { lead = -0.9, pace = 0.9, stride = 1.05, weave = 0, idleRate = 0.7, lookAround = 0.15 },
 	-- Stops now and then to sniff something, then trots to catch up.
 	Sniffer = {
 		lead = -0.2,

@@ -5,7 +5,7 @@
 --   * The dog is a rigged model from ReplicatedStorage.Dogs (one skinned MeshPart). Its own walk
 --     and idle keyframes are read and played on its bones from code: no animation assets, so
 --     nothing to own or upload. Walk and idle blend by how fast the dog is going, and the walk
---     plays faster (with a longer stride) the faster it goes.
+--     plays at exactly the speed it moves, so its paws stay put on the ground instead of sliding.
 --   * It follows the path its walker took, a few studs behind and to one side, so it goes around
 --     corners and walls the way they did instead of cutting through. It turns smoothly, stays on
 --     the ground, and catches up if it falls behind (after a respawn it simply appears there).
@@ -32,14 +32,16 @@ local CATCH_UP = 1.6 -- the dog can go this much faster than its walker to catch
 local SNAP = 30 -- further than this from where it should be, it just appears there
 local MAX_LAG = 5 -- a dog stopped to sniff moves on once it's this far from its place
 local TURN_RATE = 6 -- how quickly it turns to face where it's going (per second)
+local MAX_TURN = 4 -- but never faster than this (radians per second), so it never swings round in a jerk
 local LEASH_COLOR = Color3.fromRGB(150, 36, 40)
 -- Where each dog walks (a group walk has up to four): studs behind along the path and out to the
--- right. Slot 1 is the customer's dog; the others spread out around it.
+-- right. Slot 1 is the customer's dog; the second walks beside it, a little back, and the third and
+-- fourth behind those two, with a clear gap between noses and tails (a dog is about 3.7 studs long).
 local PLACES = {
 	{ behind = BEHIND, side = SIDE },
-	{ behind = 4.8, side = 0.9 },
-	{ behind = 3.9, side = 4.3 },
-	{ behind = 6.4, side = 3.1 },
+	{ behind = 3.6, side = 4.4 },
+	{ behind = 6.6, side = 1.4 },
+	{ behind = 7.6, side = 3.6 },
 }
 local MAX_DOGS = #PLACES
 
@@ -60,7 +62,8 @@ type Dog = {
 	trail: { Vector3 },
 	position: Vector3,
 	heading: number, -- yaw, radians
-	speed: number,
+	speed: number, -- how fast it's trying to go
+	gait: number, -- how fast it's really going (smoothed): the legs keep time with this
 	phase: number, -- 0-1 through the walk loop
 	idleTime: number,
 	nature: DogWalks.Nature, -- how it walks and idles
@@ -293,6 +296,7 @@ local function add(owner: Model, slot: number)
 		position = Vector3.new(start.X, ground, start.Z),
 		heading = math.atan2(-look3.X, -look3.Z),
 		speed = 0,
+		gait = 0,
 		phase = 0,
 		idleTime = math.random() * anim.idle.length,
 		nature = nature,
@@ -308,18 +312,22 @@ local function add(owner: Model, slot: number)
 	}
 end
 
--- The point `back` studs behind the walker along their path.
-local function alongTrail(trail: { Vector3 }, back: number): Vector3
+-- The point `back` studs behind the walker along their path. Measured from where they are now, not
+-- from the last point remembered, so it slides along smoothly instead of jumping a step forward
+-- each time a point is remembered (which made the dog jitter).
+local function alongTrail(here: Vector3, trail: { Vector3 }, back: number): Vector3
 	local left = back
-	for i = #trail, 2, -1 do
-		local a, b = trail[i], trail[i - 1]
+	local a = here
+	for i = #trail, 1, -1 do
+		local b = trail[i]
 		local d = (a - b).Magnitude
-		if d >= left then
+		if d >= left and d > 1e-3 then
 			return a:Lerp(b, left / d)
 		end
 		left -= d
+		a = b
 	end
-	return trail[1]
+	return a
 end
 
 local function step(dog: Dog, dt: number)
@@ -344,8 +352,9 @@ local function step(dog: Dog, dt: number)
 	local nature = dog.nature
 	local now = os.clock()
 	local walkerSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
-	-- Its nature: a little ahead or behind, weaving side to side as it goes.
-	local spot = alongTrail(trail, math.max(0.8, place.behind - nature.lead))
+	-- Its nature: a little ahead or behind, weaving side to side as it goes. (Never drifting forward
+	-- and back while walking: that reads as rocking.)
+	local spot = alongTrail(here, trail, math.max(0.8, place.behind - nature.lead))
 	local sideBy = place.side + (if walkerSpeed > 1 then math.sin(now * 1.4 + dog.seed) * nature.weave else 0)
 	local ahead = here - spot
 	local flatAhead = Vector3.new(ahead.X, 0, ahead.Z)
@@ -360,26 +369,42 @@ local function step(dog: Dog, dt: number)
 		pos = Vector3.new(goal.X, pos.Y, goal.Z)
 		distance = 0
 	end
-	-- Move toward it: at the walker's pace, faster when behind, easing in when close.
+	-- Move toward it at the walker's own pace, quicker to close any gap: an even gait that never
+	-- stops and starts while they walk, and that keeps its place as they set off instead of falling
+	-- back and creeping up again. It only stops once its walker has stopped and it's there.
 	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP * nature.pace
-	local wanted = math.min(walkerSpeed * 0.9 + distance * 3 * nature.pace, maxSpeed)
+	local wanted = math.min(walkerSpeed + distance * 3 * nature.pace, maxSpeed)
+	if walkerSpeed < 0.5 and distance < 0.35 then
+		wanted = 0
+	end
 	-- A Sniffer stops now and then to sniff something, but never once it's fallen behind.
 	if nature.sniffEvery and walkerSpeed > 2 and now >= dog.nextSniff and distance < 3 then
 		dog.sniffUntil = now + 1.3
 		dog.nextSniff = now + nature.sniffEvery * (0.7 + math.random() * 0.6)
 	end
 	local sniffing = now < dog.sniffUntil and distance < MAX_LAG
-	if distance < 0.35 or sniffing then
+	if sniffing then
 		wanted = 0
 	end
 	dog.tilt += ((if sniffing then 0.14 else 0) - dog.tilt) * math.min(1, dt * 5)
-	dog.speed += (wanted - dog.speed) * math.min(1, dt * 6)
-	dog.stillFor = if dog.speed < 0.5 then dog.stillFor + dt else 0
-	local move = if distance > 1e-3 then toGoal.Unit * math.min(dog.speed * dt, distance) else Vector3.zero
+	dog.speed += (wanted - dog.speed) * math.min(1, dt * 10)
+	-- Once it's all but there, it sits exactly in its place every frame. The walker moves in uneven
+	-- physics steps (one some frames, two others); a dog moving an even amount each frame would land
+	-- a hair ahead or behind each time, and with the camera following the walker that reads as a
+	-- shimmer.
+	local reach = dog.speed * dt
+	local move = if distance <= 1e-3
+		then Vector3.zero
+		elseif not sniffing and distance <= reach + 0.25 then toGoal
+		else toGoal.Unit * math.min(reach, distance)
 	pos += move
+	-- How fast it really went (it never passes its place), smoothed: its legs keep time with this,
+	-- so its paws don't slide.
+	dog.gait += (move.Magnitude / math.max(dt, 1e-3) - dog.gait) * math.min(1, dt * 8)
+	dog.stillFor = if dog.gait < 0.5 then dog.stillFor + dt else 0
 
 	-- Turn smoothly toward where it's going (or toward its walker when standing).
-	local face = if dog.speed > 0.5 and move.Magnitude > 1e-4 then move else Vector3.new(ahead.X, 0, ahead.Z)
+	local face = if dog.gait > 0.5 and move.Magnitude > 1e-4 then move else Vector3.new(ahead.X, 0, ahead.Z)
 	if face.Magnitude > 0.05 then
 		local wantHeading = math.atan2(-face.X, -face.Z)
 		if dog.stillFor > 1.2 then
@@ -387,13 +412,13 @@ local function step(dog: Dog, dt: number)
 			wantHeading += math.sin(now * 0.55 + dog.seed) * nature.lookAround
 		end
 		local diff = (wantHeading - dog.heading + math.pi) % (2 * math.pi) - math.pi
-		dog.heading += diff * math.min(1, dt * TURN_RATE)
+		dog.heading += math.clamp(diff * math.min(1, dt * TURN_RATE), -MAX_TURN * dt, MAX_TURN * dt)
 	end
 
 	-- Stay on the ground.
 	local ground = groundBelow(pos, { owner, dog.model })
 	if ground then
-		pos = Vector3.new(pos.X, pos.Y + (ground - pos.Y) * math.min(1, dt * 12), pos.Z)
+		pos = Vector3.new(pos.X, pos.Y + (ground - pos.Y) * math.min(1, dt * 7), pos.Z)
 	end
 	dog.position = pos
 	local height = dog.breed.height * dog.size
@@ -401,14 +426,14 @@ local function step(dog: Dog, dt: number)
 		* CFrame.Angles(0, dog.heading, 0)
 		* CFrame.Angles(-dog.tilt, 0, 0)
 
-	-- Animate: walk and idle blended by speed; the walk plays at the pace it's going.
-	local breed = dog.breed
-	local pace = math.clamp(dog.speed / DogWalks.WALK_SPEED, 0, 1.5)
-	local stride = (1 + (breed.stride - 1) * math.clamp(pace, 0, 1)) * nature.stride
-	local walkRate = dog.speed / (breed.walkSpeed * dog.size * stride)
+	-- Animate: the walk plays at exactly the pace it's going, so each paw stays put on the ground
+	-- while it's down (a bigger stride by nature plays a little slower). It eases into its standing
+	-- pose only as it comes to a stop.
+	local stride = nature.stride
+	local walkRate = dog.gait / (dog.breed.walkSpeed * dog.size * stride)
 	dog.phase = (dog.phase + dt * walkRate / dog.anim.walk.length) % 1
 	dog.idleTime = (dog.idleTime + dt * nature.idleRate) % dog.anim.idle.length
-	local blend = math.clamp(dog.speed / 2.5, 0, 1)
+	local blend = math.clamp(dog.gait / 1.2, 0, 1)
 	local walkT = dog.phase * dog.anim.walk.length
 	for name, bone in dog.bones do
 		local walkTrack = dog.anim.walk.tracks[name]
@@ -454,10 +479,13 @@ end
 local function watch(character: Model)
 	local function update(slot: number)
 		if character:GetAttribute(attr("Dog", slot)) then
-			local walking = dogs[character]
-			if not (walking and walking[slot]) then
-				add(character, slot)
-			end
+			-- A moment later, so its name, coat, size and nature have all arrived too.
+			task.defer(function()
+				local walking = dogs[character]
+				if character:GetAttribute(attr("Dog", slot)) and not (walking and walking[slot]) then
+					add(character, slot)
+				end
+			end)
 		else
 			remove(character, slot)
 		end

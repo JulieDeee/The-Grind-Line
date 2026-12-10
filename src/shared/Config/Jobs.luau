@@ -302,7 +302,7 @@ local Jobs: { [string]: JobDef } = {
 		unlockLevel = 3,
 		pay = 100,
 		xp = 45,
-		estimatedSeconds = 90,
+		estimatedSeconds = 150,
 		minSeconds = 45,
 		completionThreshold = 1,
 		tipFrom = "Extras",
@@ -362,16 +362,16 @@ local Jobs: { [string]: JobDef } = {
 		-- The pay, XP and time below are for two dogs; `pack` has them for each size.
 		pay = 125,
 		xp = 55,
-		estimatedSeconds = 100,
+		estimatedSeconds = 170,
 		minSeconds = 40,
 		completionThreshold = 1,
 		tipFrom = "Extras",
 		lasting = false,
 		-- How many dogs by the player's level: 2 at level 4, 3 at level 5, all 4 at level 6.
 		pack = {
-			{ level = 4, dogs = 2, pay = 125, xp = 55, estimatedSeconds = 100 },
-			{ level = 5, dogs = 3, pay = 150, xp = 65, estimatedSeconds = 120 },
-			{ level = 6, dogs = 4, pay = 175, xp = 75, estimatedSeconds = 150 },
+			{ level = 4, dogs = 2, pay = 125, xp = 55, estimatedSeconds = 170 },
+			{ level = 5, dogs = 3, pay = 150, xp = 65, estimatedSeconds = 200 },
+			{ level = 6, dogs = 4, pay = 175, xp = 75, estimatedSeconds = 250 },
 		},
 		steps = {
 			{

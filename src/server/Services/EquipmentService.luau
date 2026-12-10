@@ -953,11 +953,19 @@ local function applyDog(player: Player)
 	for slot = 1, MAX_DOGS do
 		local dog = walking[slot]
 		local suffix = if slot == 1 then "" else tostring(slot)
-		character:SetAttribute(`Dog{suffix}`, if dog then dog.breed else nil)
+		-- Which dog goes last when one arrives and first when it leaves: a screen draws the dog as
+		-- soon as it sees which one, so its name, coat, size and nature must already be there (or it
+		-- walks as a plain dog with no nature).
+		if not dog then
+			character:SetAttribute(`Dog{suffix}`, nil)
+		end
 		character:SetAttribute(`DogName{suffix}`, if dog then dog.name else nil)
 		character:SetAttribute(`DogCoat{suffix}`, if dog then dog.coat else nil)
 		character:SetAttribute(`DogSize{suffix}`, if dog then dog.size else nil)
 		character:SetAttribute(`DogNature{suffix}`, if dog then dog.nature else nil)
+		if dog then
+			character:SetAttribute(`Dog{suffix}`, dog.breed)
+		end
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then

@@ -218,13 +218,14 @@ won't call until those jobs and sites are added.
   respawn. Retriever coats (golden, cream, red) and sizes vary. A red leash runs from the loop in
   the hand to the collar and sags a little with slack. The same maker sells rigged Beagle, Cocker
   Spaniel, Papillon, Sheltie and Terrier dogs ($7.99 each) that would drop in the same way. Every player sees every dog.
-- **Walking pace:** 10 studs/s while the leash is on (players otherwise walk at 16), so the dog's
-  walk can keep up without its legs blurring. One setting (`DogWalks.WALK_SPEED`).
+- **Walking pace:** 6 studs/s while the leash is on (players otherwise walk at 16), chosen by eye
+  so the dogs truly walk. One setting (`DogWalks.WALK_SPEED`). (It was 10 until 2026-12-09.)
 - **Guide:** the trail and pin lead from stop to stop, with the stop's name on the pin. The job
   card shows "Walk Rocco · stop 2 of 5".
 
 **Route check** (tools/studio/route-check.luau, pathfinding in a playtest): every walk is
-walkable. Real walking times at the leash pace, without / with the extra stops:
+walkable. Real walking times at the first leash pace of 10 studs/s, without / with the extra
+stops (at today's pace of 6, each takes 1.7 times as long):
 
 | Pickup | Route | Base | With extras |
 |---|---|---|---|
@@ -532,7 +533,7 @@ The owner's dog walking progression, filling the mid-game gap grocery delivery l
 
 - **Job** (Config/Jobs `GroupDogWalk`, `pack`): from level 4. The dog's owner calls (Mr. Alvarez,
   Ms. Rivera, Mrs. Morgan or Mr. Davis); the call card says how many dogs and shows that size's
-  pay, XP and time (100, 120 or 150 s). The size is set when the call rings, by the player's level.
+  pay, XP and time (170, 200 or 250 s). The size is set when the call rings, by the player's level.
 - **The pack** (Config/DogWalks `choosePack`): the caller's dog and the nearest other dogs whose
   homes nobody else has reserved. Their homes are held for the player from the ring until the job
   ends (JobService `reserve`, `heldWith`), so nobody else walks those dogs meanwhile. With fewer
@@ -563,3 +564,36 @@ walk took 2 dogs ($125 + $13 at 95%, 55 XP), a level 5 walk 3 ($150 + $15, 65 XP
 still pays $100. Over 14 s of walking Pepper stopped once to sniff and was never more than 3.7
 studs away. After a group walk all four owners could call again. Every other job still rings,
 starts and pays. Not tested with two players.
+
+**How the dogs walk (fixed 2026-12-09).** Playtesting showed the dogs looking pushed along,
+jittery and shaking rather than walking. Measured in playtests and fixed one cause at a time:
+
+- **Stopping and starting:** each dog stopped dead whenever it reached its place, so at a steady
+  walk it braked and surged several times a second (at a pace of 5 its speed swung between 3.4 and
+  6.1), and each surge mixed in the standing pose so the legs jittered. Now it keeps the walker's
+  own pace plus a little to close any gap, and stops only once the walker has stopped.
+- **Sliding paws and stretched legs:** at pace the leg swing was bent 30% past the animation's own,
+  which looked rubbery and still let the paws slide. Now the legs keep time with how fast the dog
+  really moves (the walk loop carries a dog 3.1 studs a second, measured from its paws), so a paw
+  on the ground stays put. The natures' stride differences are small (0.96 and 1.05).
+- **Pace:** picked by eye from 2 to 10 with the dogs on screen: 6 studs a second. Dog walk times
+  went up to match (one dog 150 s; groups 170, 200 and 250 s); pay and XP are unchanged.
+- **Jitter:** the dog's place was measured from the last point of the walker's path it remembered,
+  not from where the walker was, so it jumped forward 0.4 studs every frame or two. Now it's
+  measured from the walker and glides. Turning is capped (no 51-degree swing in one frame) and
+  steps up and down curbs are eased.
+- **Every dog walked as a plain dog:** the server sent which dog before its name, coat, size and
+  nature, and the screen drew it straight away, so in a group no dog had its nature. Now which dog
+  goes last, and the screen waits a moment before drawing it.
+- **Crowding:** the second dog walked nose to tail behind the first. Now the second walks beside
+  the first and a little back, and the third and fourth behind those two, with clear gaps.
+- **Falling back and creeping up:** setting off, the dogs eased up to speed over a quarter second,
+  fell a stud behind and crept up again, which looked like rocking. Now they match the walker's
+  speed almost at once.
+- **Shimmer:** the walker moves in uneven physics steps (one some frames, two others) while a dog
+  moved an even amount each frame, so it landed a hair off its place every frame; with the camera
+  on the walker that read as shaking. Now a dog that's all but in its place sits exactly in it.
+
+Checked with a side-by-side test (plain dogs and dogs with their natures, switching every 12 s):
+both look right. Every walk size uses the pace and fixes: 1, 2, 3 and 4 dogs each walked at 6,
+paid right and put the walking speed back afterwards.
