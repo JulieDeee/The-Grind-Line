@@ -648,3 +648,13 @@ lounge chair with a footrest angled out of the front corner. A one-piece kitchen
 blank lump, so it's three pieces. The bed was generated 5.5 long and the fridge 4.3 tall; their
 prop entries stretch them to 7 and 5.8. None of it is in the living room house cleaning works on,
 and routes from the street still reach both living rooms.
+
+**1B and 2B re-laid out from the user's sketch (2026-12-09).** The generated kitchenette was
+the wall's color and the layout was wrong. Each unit now has the downstairs kitchenette (the kit
+copies 1A's from Workspace.Map; 2B's faces west like 1A's, 1B's is its mirror image) along the
+back half of the end wall, sink in the back corner and fridge toward the front. Its counter is
+4.2 tall and 14.7 long, so the back window on each end wall is gone (Home.Plan `sidesB` gives
+SideWallB its own windows). The round dining table is in front of the kitchenette, the lounge
+chair in the middle of the room turned toward the TV, and the bed's headboard against the front
+wall under the outer front window. The generated counter, fridge and wall cabinets are out of
+Config/Props. The units are still large (about 23 by 34 studs each).

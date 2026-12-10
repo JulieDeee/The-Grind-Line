@@ -91,7 +91,10 @@ Apartment.Plan = {
 		{ kind = "door", x = 0, y = TOP, w = 4.2, h = 7.6 }, -- upstairs, from the outside stair (wide
 		-- enough to cover a whole cell of the walking-route grid, or no route climbs the stair)
 	},
-	sides = { upper(-8), upper(8) },
+	-- one upstairs window on each end wall, toward the front: the back half of each end wall holds
+	-- the kitchenette (1B's on the west, SideWallA; 2B's on the east, SideWallB)
+	sides = { upper(8) },
+	sidesB = { upper(-8) },
 	inside = rgb(214, 204, 188), -- the studio's wall color
 } :: Home.Plan
 
@@ -249,6 +252,48 @@ local function furniture(
 	return p
 end
 
+-- The same kitchenette as the studios downstairs (tools/build-map builds 1A's), copied into an
+-- upstairs unit: its back against the end wall, from the back wall toward the front, the sink at
+-- the back and the fridge at the front end. 2B's (s = -1, the east wall) faces west like 1A's; 1B's
+-- is its mirror image on the west wall.
+local function mirrorX(cf: CFrame, c: number): CFrame
+	local function m(v: Vector3): Vector3
+		return Vector3.new(-v.X, v.Y, v.Z)
+	end
+	local p = cf.Position
+	return CFrame.fromMatrix(Vector3.new(2 * c - p.X, p.Y, p.Z), -m(cf.XVector), m(cf.YVector), m(cf.ZVector))
+end
+
+local function kitchenette(parent: Instance, s: number)
+	local map = Workspace:FindFirstChild("Map")
+	local studio = map and map:FindFirstChild("Apartment")
+	local source = studio and studio:FindFirstChild("Kitchenette", true)
+	if not source then
+		warn("[Apartment] no downstairs kitchenette to copy (Workspace.Map.Apartment)")
+		return
+	end
+	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, p in source:GetDescendants() do
+		if p:IsA("BasePart") then
+			local half = (p.CFrame.XVector * p.Size.X / 2):Abs()
+				+ (p.CFrame.YVector * p.Size.Y / 2):Abs()
+				+ (p.CFrame.ZVector * p.Size.Z / 2):Abs()
+			low = low:Min(p.Position - half)
+			high = high:Max(p.Position + half)
+		end
+	end
+	local copy = source:Clone()
+	local eastWall = CENTER.X + 27 -- 2B's end wall, inside
+	local shift = Vector3.new(eastWall - 0.02 - high.X, TOP - low.Y, 0)
+	for _, p in copy:GetDescendants() do
+		if p:IsA("BasePart") then
+			local moved = p.CFrame + shift
+			p.CFrame = if s == 1 then mirrorX(moved, CENTER.X) else moved
+		end
+	end
+	copy.Parent = parent
+end
+
 local function unit(m: Instance, origin: CFrame, s: number, name: string, address: string)
 	local u = Build.model(m, "Unit" .. name, { Address = address, Unit = name })
 	-- the hall wall with the unit's door, and the brass unit number beside it in the hall
@@ -277,19 +322,14 @@ local function unit(m: Instance, origin: CFrame, s: number, name: string, addres
 	furniture(f, origin, "Armchair", V(2.571, 2.771, 3), s * 5.2, -13.6, Z)
 	furniture(f, origin, "Bookshelf", V(3.444, 4.885, 1.3), s * 7.4, -IZ_UP + 0.7, Z)
 
-	-- the rest of the home, out of the living room (house cleaning doesn't reach it): the bed's
-	-- headboard against the back wall between the two back windows; a kitchenette along the side
-	-- wall between its windows (fridge, then the counter with wall cabinets over it); the dining
-	-- table in front of the kitchenette; and a lounge chair angled out of the front corner
-	furniture(f, origin, "Bed", V(5.2, 3.386, 7), s * 14.25, IZ_UP - 3.6, -Z)
-	furniture(f, origin, "Fridge", V(2.6, 5.8, 2.2), s * 25.8, 3.3, -X)
-	furniture(f, origin, "KitchenCounter", V(5.8, 3, 2.24), s * 25.83, -0.9, -X)
-	for _, z in { 0.55, -2.35 } do
-		local cabinet = furniture(f, origin, "WallCabinet", V(2.9, 2.4, 1), s * 26.45, z, -X)
-		cabinet.CFrame += Vector3.new(0, 4.9, 0) -- 1.9 above the counter
-	end
-	furniture(f, origin, "DiningSet", V(5.224, 3.2, 4.949), s * 19.5, 0.4, -X)
-	furniture(f, origin, "LoungeChair", V(2.644, 3.2, 3.983), s * 23.6, -13.2, V(-s, 0, 1))
+	-- the rest of the home, out of the living room (house cleaning doesn't reach it): the
+	-- downstairs kitchenette along the back half of the end wall, a round dining table in front of
+	-- it, a lounge chair in the middle of the room turned toward the TV, and the bed with its
+	-- headboard against the front wall under the outer front window
+	kitchenette(f, s)
+	furniture(f, origin, "DiningSet", V(5.224, 3.2, 4.949), s * 18, 9, -X)
+	furniture(f, origin, "LoungeChair", V(2.644, 3.2, 3.983), s * 15.5, 1, V(-s * 14.4, 0, -9))
+	furniture(f, origin, "Bed", V(5.2, 3.386, 7), s * FRONT_FAR, -IZ_UP + 3.6, Z)
 
 	-- the floor house cleaning vacuums (the living room)
 	local area = box(u, "LivingArea", origin, V(s * 0.8, TOP, -IZ_UP + 1.6), V(s * 13, TOP + 0.2, 3.2), {
@@ -432,7 +472,7 @@ function Apartment.build(): Model
 		FrontWall = { Home.faceFrame(origin, V(0, 0, -hd), V(0, 0, -1)), hw, plan.front },
 		BackWall = { Home.faceFrame(origin, V(0, 0, hd), V(0, 0, 1)), hw, plan.back },
 		SideWallA = { Home.faceFrame(origin, V(hw, 0, 0), V(1, 0, 0)), hd, plan.sides },
-		SideWallB = { Home.faceFrame(origin, V(-hw, 0, 0), V(-1, 0, 0)), hd, plan.sides },
+		SideWallB = { Home.faceFrame(origin, V(-hw, 0, 0), V(-1, 0, 0)), hd, plan.sidesB or plan.sides },
 	}
 	local f = faces.FrontWall[1]
 

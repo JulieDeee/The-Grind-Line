@@ -407,10 +407,9 @@ local Props: { [string]: Prop } = {
 		},
 		solid = "Box",
 	},
-	-- The rest of each upstairs apartment (2026-12-09): a bed, a kitchenette (counter with sink and
-	-- stove, fridge, wall cabinets), a dining table with four chairs and a lounge chair with its
-	-- footrest. Fronts facing -Z as generated. The bed is stretched from 5.6 by 5.5 to a full
-	-- length and the fridge from 4.3 tall, so they suit the player's size.
+	-- The rest of each upstairs apartment (2026-12-09): a bed, a dining table with four chairs and a
+	-- lounge chair with its footrest (the kitchenette is the downstairs one, copied by the kit).
+	-- Fronts facing -Z as generated. The bed is stretched from 5.6 by 5.5 to a full length.
 	Bed = {
 		size = Vector3.new(5.2, 3.386, 7),
 		pieces = {
@@ -419,45 +418,6 @@ local Props: { [string]: Prop } = {
 				mesh = "rbxassetid://106748151490413",
 				texture = "rbxassetid://71875660598080",
 				size = Vector3.new(5.2, 3.386, 7),
-				offset = CFrame.new(),
-			},
-		},
-		solid = "Box",
-	},
-	KitchenCounter = {
-		size = Vector3.new(5.8, 3, 2.24),
-		pieces = {
-			{
-				name = "KitchenCounter",
-				mesh = "rbxassetid://94243516639603",
-				texture = "rbxassetid://87718110695852",
-				size = Vector3.new(5.8, 3, 2.24),
-				offset = CFrame.new(),
-			},
-		},
-		solid = "Box",
-	},
-	Fridge = {
-		size = Vector3.new(2.6, 5.8, 2.2),
-		pieces = {
-			{
-				name = "Fridge",
-				mesh = "rbxassetid://79919156652171",
-				texture = "rbxassetid://114006831408388",
-				size = Vector3.new(2.6, 5.8, 2.2),
-				offset = CFrame.new(),
-			},
-		},
-		solid = "Box",
-	},
-	WallCabinet = {
-		size = Vector3.new(2.9, 2.4, 1),
-		pieces = {
-			{
-				name = "WallCabinet",
-				mesh = "rbxassetid://122551607889055",
-				texture = "rbxassetid://104613531175266",
-				size = Vector3.new(2.9, 2.4, 1),
 				offset = CFrame.new(),
 			},
 		},

@@ -34,6 +34,7 @@ export type Plan = {
 	front: { Opening },
 	back: { Opening },
 	sides: { Opening },
+	sidesB: { Opening }?, -- the other end wall (SideWallB), if it differs from `sides`
 	porch: Porch?,
 	dormers: { number }?, -- front-face x of each front dormer
 	chimney: number?, -- +1 / -1: brick chimney outside that end wall (local X side)
@@ -612,7 +613,7 @@ function Home.build(parent: Instance, origin: CFrame, plan: Plan, c: Colors, num
 			V(side, 0, 0),
 			hd - SIDING,
 			hd - WALL,
-			plan.sides,
+			if side == 1 then plan.sides else plan.sidesB or plan.sides,
 			c
 		)
 	end
