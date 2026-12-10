@@ -60,10 +60,6 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Back of the building** has plain brick walls and no back door or parking.
 - **Playground** has no kids or sounds, and the swings do not move.
 
-## Job tools (2026-12-09)
-
-- **Pressure washer hose:** nothing joins the washer machine to the spray gun, so the gun looks unconnected. Draw a hose from the machine's outlet to the gun's handle that follows the player: a visible RopeConstraint (dark rubber color, about 0.25 thick) between attachments on the two, or a Beam with a hose texture that sags. Keep the slack so it lies on the ground near the machine.
-
 ## Maplewood greybox (until it is rebuilt)
 
 - **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.

@@ -1017,6 +1017,8 @@ local function setOutWasher(player: Player, job: Job)
 		return
 	end
 	machine.Name = "PressureWasherMachine"
+	-- whose it is: their screens draw its hose to that player's spray gun (HoseController)
+	machine:SetAttribute("Owner", player.UserId)
 	for _, p in machine:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.Anchored = true

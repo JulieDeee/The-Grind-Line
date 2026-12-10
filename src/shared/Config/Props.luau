@@ -43,6 +43,7 @@ export type Images = {
 	FloorDust: string,
 	SurfaceDust: string,
 	DriveGrime: string,
+	Hose: string,
 }
 local Images: Images = {
 	MudSplatter = "rbxassetid://96077765093233",
@@ -53,6 +54,8 @@ local Images: Images = {
 	FloorDust = "rbxassetid://70457139445851", -- an apartment floor, vacuumed up
 	SurfaceDust = "rbxassetid://97217143765972", -- furniture tops, wiped off
 	DriveGrime = "rbxassetid://134290733566072", -- driveways and sidewalks, pressure washed
+	-- The pressure washer's hose (tools/textures/make-hose.luau): black rubber, round, drawn along a Beam.
+	Hose = "rbxassetid://75803606568511",
 }
 
 -- A prop that is one mesh. `turn` turns it from how it was generated to how it's used (a leaf

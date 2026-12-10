@@ -696,3 +696,19 @@ Tested in Studio: both jobs rang from both customers, the spots laid out as abov
 in beds or on walks), and finishing paid $175 / $225 plus the tip, with the flowers left in the
 beds. Not played through by hand, so the times on the call card are estimates from the house
 jobs. The equipment in Config/Items (garden gloves, wide-deck mower) names only the house jobs.
+
+### The pressure washer's hose (2026-12-09)
+
+The washer machine and the spray gun are now joined by a hose (it was on the upgrade backlog;
+the user picked a sagging hose over a stiff rope). HoseController draws it on every screen as
+three curved Beams with a black rubber texture (tools/textures/make-hose.luau, Config/Props
+`Images.Hose`): it drops from a low outlet on the machine's side to the ground, lies along the
+ground with a gentle bow, and rises beside the player to hang from under the right hand on the
+gun's grip. It is redrawn every frame, so it follows the player and the gun's sweep, and it goes
+when the machine is taken away. JobService marks the machine with its player (`Owner`).
+
+Tested in Studio at the Community Center: walking 25 studs from the machine, the hose ran from
+the machine along the walk to the player's hand, with no stripes and no floating. Finishing the
+job took the hose away with the machine. Not tested with two players. Limitations: the hose
+lies in a straight bowed line (it doesn't wrap around posts or benches, and can pass under a
+bench or through a lamp post), and the length has no limit.
