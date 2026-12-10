@@ -190,7 +190,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="9">
+        <Item class="WedgePart" referent="9">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-103</X>
+              <Y>0.57499695</Y>
+              <Z>24</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="10">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-103</X>
+              <Y>0.5</Y>
+              <Z>13</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="11">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -222,7 +280,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="10">
+        <Item class="WedgePart" referent="12">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-135.5</X>
+              <Y>0.6000061</Y>
+              <Z>23.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="13">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -230,7 +317,7 @@
             <CoordinateFrame name="CFrame">
               <X>-135.5</X>
               <Y>0.19999695</Y>
-              <Z>39.5</Z>
+              <Z>39</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -246,16 +333,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="11">
+        <Item class="Model" referent="14">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="12">
+          <Item class="Part" referent="15">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -284,7 +371,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="13">
+          <Item class="Part" referent="16">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -313,7 +400,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="14">
+          <Item class="Part" referent="17">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -343,7 +430,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="15">
+          <Item class="Part" referent="18">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -372,7 +459,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="16">
+          <Item class="Part" referent="19">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -402,7 +489,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="17">
+          <Item class="Part" referent="20">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -431,7 +518,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="18">
+          <Item class="Part" referent="21">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -460,7 +547,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="19">
+          <Item class="Part" referent="22">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -489,7 +576,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="20">
+          <Item class="Part" referent="23">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -521,83 +608,10 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="21">
-              <Properties>
-                <string name="Name">Sign</string>
-                <token name="Face">3</token>
-                <float name="LightInfluence">1</float>
-                <float name="PixelsPerStud">40</float>
-                <token name="SizingMode">1</token>
-              </Properties>
-              <Item class="TextLabel" referent="22">
-                <Properties>
-                  <string name="Name">Text</string>
-                  <Color3 name="BackgroundColor3">
-                    <R>1</R>
-                    <G>1</G>
-                    <B>1</B>
-                  </Color3>
-                  <float name="BackgroundTransparency">1</float>
-                  <Font name="FontFace">
-                    <Family>
-                      <url>rbxasset://fonts/families/BuilderSans.json</url>
-                    </Family>
-                    <Weight>700</Weight>
-                    <Style>Normal</Style>
-                  </Font>
-                  <UDim2 name="Size">
-                    <XS>1</XS>
-                    <XO>0</XO>
-                    <YS>1</YS>
-                    <YO>0</YO>
-                  </UDim2>
-                  <string name="Text">12 Oak Ln</string>
-                  <Color3 name="TextColor3">
-                    <R>0.9254902</R>
-                    <G>0.91764706</G>
-                    <B>0.89411765</B>
-                  </Color3>
-                  <bool name="TextScaled">true</bool>
-                </Properties>
-              </Item>
-            </Item>
-          </Item>
-          <Item class="Part" referent="23">
-            <Properties>
-              <string name="Name">Address</string>
-              <bool name="Anchored">true</bool>
-              <token name="BottomSurface">0</token>
-              <CoordinateFrame name="CFrame">
-                <X>-153.33</X>
-                <Y>3.7100067</Y>
-                <Z>25.285004</Z>
-                <R00>1</R00>
-                <R01>0</R01>
-                <R02>0</R02>
-                <R10>0</R10>
-                <R11>1</R11>
-                <R12>0</R12>
-                <R20>0</R20>
-                <R21>0</R21>
-                <R22>1</R22>
-              </CoordinateFrame>
-              <bool name="CanCollide">false</bool>
-              <bool name="CanQuery">false</bool>
-              <bool name="CanTouch">false</bool>
-              <Color3uint8 name="Color3uint8">2236964</Color3uint8>
-              <token name="Material">272</token>
-              <Vector3 name="size">
-                <X>0.020004272</X>
-                <Y>0.5399933</Y>
-                <Z>1.6699982</Z>
-              </Vector3>
-              <token name="TopSurface">0</token>
-              <float name="Transparency">1</float>
-            </Properties>
             <Item class="SurfaceGui" referent="24">
               <Properties>
                 <string name="Name">Sign</string>
-                <token name="Face">0</token>
+                <token name="Face">3</token>
                 <float name="LightInfluence">1</float>
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
@@ -635,14 +649,87 @@
               </Item>
             </Item>
           </Item>
+          <Item class="Part" referent="26">
+            <Properties>
+              <string name="Name">Address</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>-153.33</X>
+                <Y>3.7100067</Y>
+                <Z>25.285004</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">false</bool>
+              <bool name="CanQuery">false</bool>
+              <bool name="CanTouch">false</bool>
+              <Color3uint8 name="Color3uint8">2236964</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>0.020004272</X>
+                <Y>0.5399933</Y>
+                <Z>1.6699982</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+              <float name="Transparency">1</float>
+            </Properties>
+            <Item class="SurfaceGui" referent="27">
+              <Properties>
+                <string name="Name">Sign</string>
+                <token name="Face">0</token>
+                <float name="LightInfluence">1</float>
+                <float name="PixelsPerStud">40</float>
+                <token name="SizingMode">1</token>
+              </Properties>
+              <Item class="TextLabel" referent="28">
+                <Properties>
+                  <string name="Name">Text</string>
+                  <Color3 name="BackgroundColor3">
+                    <R>1</R>
+                    <G>1</G>
+                    <B>1</B>
+                  </Color3>
+                  <float name="BackgroundTransparency">1</float>
+                  <Font name="FontFace">
+                    <Family>
+                      <url>rbxasset://fonts/families/BuilderSans.json</url>
+                    </Family>
+                    <Weight>700</Weight>
+                    <Style>Normal</Style>
+                  </Font>
+                  <UDim2 name="Size">
+                    <XS>1</XS>
+                    <XO>0</XO>
+                    <YS>1</YS>
+                    <YO>0</YO>
+                  </UDim2>
+                  <string name="Text">12 Oak Ln</string>
+                  <Color3 name="TextColor3">
+                    <R>0.9254902</R>
+                    <G>0.91764706</G>
+                    <B>0.89411765</B>
+                  </Color3>
+                  <bool name="TextScaled">true</bool>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="26">
+      <Item class="Model" referent="29">
         <Properties>
           <string name="Name">OakLn14</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgkAAAAxNCBPYWsgTG4FAAAATG90SWQCBwAAAE9ha0xuMTQ=</BinaryString>
         </Properties>
-        <Item class="Part" referent="27">
+        <Item class="Part" referent="30">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -672,7 +759,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="28">
+        <Item class="Part" referent="31">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -702,7 +789,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="29">
+        <Item class="Part" referent="32">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -731,7 +818,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="30">
+        <Item class="Part" referent="33">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -761,7 +848,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="31">
+        <Item class="Part" referent="34">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -790,7 +877,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="32">
+        <Item class="Part" referent="35">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -820,7 +907,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="33">
+        <Item class="WedgePart" referent="36">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>0.57499695</Y>
+              <Z>24</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="37">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>0.5</Y>
+              <Z>13</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="38">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -852,7 +997,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="34">
+        <Item class="WedgePart" referent="39">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-63.5</X>
+              <Y>0.6000061</Y>
+              <Z>23.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="40">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -860,7 +1034,7 @@
             <CoordinateFrame name="CFrame">
               <X>-63.5</X>
               <Y>0.19999695</Y>
-              <Z>39.5</Z>
+              <Z>39</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -876,16 +1050,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="35">
+        <Item class="Model" referent="41">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="36">
+          <Item class="Part" referent="42">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -914,7 +1088,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="37">
+          <Item class="Part" referent="43">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -943,7 +1117,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="38">
+          <Item class="Part" referent="44">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -973,7 +1147,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="39">
+          <Item class="Part" referent="45">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -1002,7 +1176,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="40">
+          <Item class="Part" referent="46">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -1032,7 +1206,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="41">
+          <Item class="Part" referent="47">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -1061,7 +1235,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="42">
+          <Item class="Part" referent="48">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -1090,7 +1264,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="43">
+          <Item class="Part" referent="49">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -1119,7 +1293,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="44">
+          <Item class="Part" referent="50">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -1151,7 +1325,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="45">
+            <Item class="SurfaceGui" referent="51">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -1159,7 +1333,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="46">
+              <Item class="TextLabel" referent="52">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -1192,7 +1366,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="47">
+          <Item class="Part" referent="53">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -1224,7 +1398,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="48">
+            <Item class="SurfaceGui" referent="54">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -1232,7 +1406,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="49">
+              <Item class="TextLabel" referent="55">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -1267,12 +1441,12 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="50">
+      <Item class="Model" referent="56">
         <Properties>
           <string name="Name">OakLn16</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgkAAAAxNiBPYWsgTG4FAAAATG90SWQCBwAAAE9ha0xuMTY=</BinaryString>
         </Properties>
-        <Item class="Part" referent="51">
+        <Item class="Part" referent="57">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -1302,7 +1476,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="52">
+        <Item class="Part" referent="58">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -1332,7 +1506,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="53">
+        <Item class="Part" referent="59">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -1361,7 +1535,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="54">
+        <Item class="Part" referent="60">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -1391,7 +1565,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="55">
+        <Item class="Part" referent="61">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -1420,7 +1594,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="56">
+        <Item class="Part" referent="62">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -1450,7 +1624,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="57">
+        <Item class="WedgePart" referent="63">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>77</X>
+              <Y>0.57499695</Y>
+              <Z>24</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="64">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>77</X>
+              <Y>0.5</Y>
+              <Z>13</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="65">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -1482,7 +1714,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="58">
+        <Item class="WedgePart" referent="66">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>44.5</X>
+              <Y>0.6000061</Y>
+              <Z>23.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="67">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -1490,7 +1751,7 @@
             <CoordinateFrame name="CFrame">
               <X>44.5</X>
               <Y>0.19999695</Y>
-              <Z>39.5</Z>
+              <Z>39</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -1506,16 +1767,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="59">
+        <Item class="Model" referent="68">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="60">
+          <Item class="Part" referent="69">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -1544,7 +1805,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="61">
+          <Item class="Part" referent="70">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -1573,7 +1834,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="62">
+          <Item class="Part" referent="71">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -1603,7 +1864,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="63">
+          <Item class="Part" referent="72">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -1632,7 +1893,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="64">
+          <Item class="Part" referent="73">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -1662,7 +1923,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="65">
+          <Item class="Part" referent="74">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -1691,7 +1952,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="66">
+          <Item class="Part" referent="75">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -1720,7 +1981,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="67">
+          <Item class="Part" referent="76">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -1749,7 +2010,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="68">
+          <Item class="Part" referent="77">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -1781,7 +2042,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="69">
+            <Item class="SurfaceGui" referent="78">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -1789,7 +2050,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="70">
+              <Item class="TextLabel" referent="79">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -1822,7 +2083,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="71">
+          <Item class="Part" referent="80">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -1854,7 +2115,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="72">
+            <Item class="SurfaceGui" referent="81">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -1862,7 +2123,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="73">
+              <Item class="TextLabel" referent="82">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -1897,12 +2158,12 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="74">
+      <Item class="Model" referent="83">
         <Properties>
           <string name="Name">OakLn18</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgkAAAAxOCBPYWsgTG4FAAAATG90SWQCBwAAAE9ha0xuMTg=</BinaryString>
         </Properties>
-        <Item class="Part" referent="75">
+        <Item class="Part" referent="84">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -1932,7 +2193,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="76">
+        <Item class="Part" referent="85">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -1962,7 +2223,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="77">
+        <Item class="Part" referent="86">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -1991,7 +2252,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="78">
+        <Item class="Part" referent="87">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -2021,7 +2282,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="79">
+        <Item class="Part" referent="88">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -2050,7 +2311,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="80">
+        <Item class="Part" referent="89">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -2080,7 +2341,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="81">
+        <Item class="WedgePart" referent="90">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>149</X>
+              <Y>0.57499695</Y>
+              <Z>24</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="91">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>149</X>
+              <Y>0.5</Y>
+              <Z>13</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="92">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -2112,7 +2431,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="82">
+        <Item class="WedgePart" referent="93">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>116.5</X>
+              <Y>0.6000061</Y>
+              <Z>23.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="94">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -2120,7 +2468,7 @@
             <CoordinateFrame name="CFrame">
               <X>116.5</X>
               <Y>0.19999695</Y>
-              <Z>39.5</Z>
+              <Z>39</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2136,16 +2484,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="83">
+        <Item class="Model" referent="95">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="84">
+          <Item class="Part" referent="96">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -2174,7 +2522,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="85">
+          <Item class="Part" referent="97">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -2203,7 +2551,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="86">
+          <Item class="Part" referent="98">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -2233,7 +2581,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="87">
+          <Item class="Part" referent="99">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -2262,7 +2610,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="88">
+          <Item class="Part" referent="100">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -2292,7 +2640,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="89">
+          <Item class="Part" referent="101">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -2321,7 +2669,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="90">
+          <Item class="Part" referent="102">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -2350,7 +2698,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="91">
+          <Item class="Part" referent="103">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -2379,7 +2727,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="92">
+          <Item class="Part" referent="104">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -2411,7 +2759,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="93">
+            <Item class="SurfaceGui" referent="105">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -2419,7 +2767,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="94">
+              <Item class="TextLabel" referent="106">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -2452,7 +2800,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="95">
+          <Item class="Part" referent="107">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -2484,7 +2832,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="96">
+            <Item class="SurfaceGui" referent="108">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -2492,7 +2840,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="97">
+              <Item class="TextLabel" referent="109">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -2528,16 +2876,16 @@
         </Item>
       </Item>
     </Item>
-    <Item class="Folder" referent="98">
+    <Item class="Folder" referent="110">
       <Properties>
         <string name="Name">BirchCt</string>
       </Properties>
-      <Item class="Model" referent="99">
+      <Item class="Model" referent="111">
         <Properties>
           <string name="Name">BirchCt3</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgoAAAAzIEJpcmNoIEN0BQAAAExvdElkAggAAABCaXJjaEN0Mw==</BinaryString>
         </Properties>
-        <Item class="Part" referent="100">
+        <Item class="Part" referent="112">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -2567,7 +2915,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="101">
+        <Item class="Part" referent="113">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -2597,7 +2945,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="102">
+        <Item class="Part" referent="114">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -2626,7 +2974,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="103">
+        <Item class="Part" referent="115">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -2656,7 +3004,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="104">
+        <Item class="Part" referent="116">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -2685,7 +3033,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="105">
+        <Item class="Part" referent="117">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -2715,7 +3063,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="106">
+        <Item class="WedgePart" referent="118">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-103</X>
+              <Y>0.57499695</Y>
+              <Z>146</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="119">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-103</X>
+              <Y>0.5</Y>
+              <Z>135</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="120">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -2747,7 +3153,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="107">
+        <Item class="WedgePart" referent="121">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-135.5</X>
+              <Y>0.6000061</Y>
+              <Z>145.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="122">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -2755,7 +3190,7 @@
             <CoordinateFrame name="CFrame">
               <X>-135.5</X>
               <Y>0.19999695</Y>
-              <Z>161.5</Z>
+              <Z>161</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -2771,16 +3206,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="108">
+        <Item class="Model" referent="123">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="109">
+          <Item class="Part" referent="124">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -2809,7 +3244,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="110">
+          <Item class="Part" referent="125">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -2838,7 +3273,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="111">
+          <Item class="Part" referent="126">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -2868,7 +3303,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="112">
+          <Item class="Part" referent="127">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -2897,7 +3332,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="113">
+          <Item class="Part" referent="128">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -2927,7 +3362,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="114">
+          <Item class="Part" referent="129">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -2956,7 +3391,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="115">
+          <Item class="Part" referent="130">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -2985,7 +3420,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="116">
+          <Item class="Part" referent="131">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -3014,7 +3449,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="117">
+          <Item class="Part" referent="132">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -3046,7 +3481,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="118">
+            <Item class="SurfaceGui" referent="133">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -3054,7 +3489,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="119">
+              <Item class="TextLabel" referent="134">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -3087,7 +3522,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="120">
+          <Item class="Part" referent="135">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -3119,7 +3554,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="121">
+            <Item class="SurfaceGui" referent="136">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -3127,7 +3562,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="122">
+              <Item class="TextLabel" referent="137">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -3162,12 +3597,12 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="123">
+      <Item class="Model" referent="138">
         <Properties>
           <string name="Name">BirchCt5</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgoAAAA1IEJpcmNoIEN0BQAAAExvdElkAggAAABCaXJjaEN0NQ==</BinaryString>
         </Properties>
-        <Item class="Part" referent="124">
+        <Item class="Part" referent="139">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -3197,7 +3632,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="125">
+        <Item class="Part" referent="140">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -3227,7 +3662,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="126">
+        <Item class="Part" referent="141">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -3256,7 +3691,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="127">
+        <Item class="Part" referent="142">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -3286,7 +3721,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="128">
+        <Item class="Part" referent="143">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -3315,7 +3750,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="129">
+        <Item class="Part" referent="144">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -3345,7 +3780,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="130">
+        <Item class="WedgePart" referent="145">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>0.57499695</Y>
+              <Z>146</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="146">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>0.5</Y>
+              <Z>135</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="147">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -3377,7 +3870,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="131">
+        <Item class="WedgePart" referent="148">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-63.5</X>
+              <Y>0.6000061</Y>
+              <Z>145.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="149">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -3385,7 +3907,7 @@
             <CoordinateFrame name="CFrame">
               <X>-63.5</X>
               <Y>0.19999695</Y>
-              <Z>161.5</Z>
+              <Z>161</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -3401,16 +3923,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="132">
+        <Item class="Model" referent="150">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="133">
+          <Item class="Part" referent="151">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -3439,7 +3961,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="134">
+          <Item class="Part" referent="152">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -3468,7 +3990,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="135">
+          <Item class="Part" referent="153">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -3498,7 +4020,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="136">
+          <Item class="Part" referent="154">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -3527,7 +4049,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="137">
+          <Item class="Part" referent="155">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -3557,7 +4079,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="138">
+          <Item class="Part" referent="156">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -3586,7 +4108,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="139">
+          <Item class="Part" referent="157">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -3615,7 +4137,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="140">
+          <Item class="Part" referent="158">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -3644,7 +4166,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="141">
+          <Item class="Part" referent="159">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -3676,7 +4198,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="142">
+            <Item class="SurfaceGui" referent="160">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -3684,7 +4206,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="143">
+              <Item class="TextLabel" referent="161">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -3717,7 +4239,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="144">
+          <Item class="Part" referent="162">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -3749,7 +4271,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="145">
+            <Item class="SurfaceGui" referent="163">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -3757,7 +4279,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="146">
+              <Item class="TextLabel" referent="164">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -3792,12 +4314,12 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="147">
+      <Item class="Model" referent="165">
         <Properties>
           <string name="Name">BirchCt7</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgoAAAA3IEJpcmNoIEN0BQAAAExvdElkAggAAABCaXJjaEN0Nw==</BinaryString>
         </Properties>
-        <Item class="Part" referent="148">
+        <Item class="Part" referent="166">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -3827,7 +4349,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="149">
+        <Item class="Part" referent="167">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -3857,7 +4379,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="150">
+        <Item class="Part" referent="168">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -3886,7 +4408,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="151">
+        <Item class="Part" referent="169">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -3916,7 +4438,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="152">
+        <Item class="Part" referent="170">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -3945,7 +4467,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="153">
+        <Item class="Part" referent="171">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -3975,7 +4497,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="154">
+        <Item class="WedgePart" referent="172">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>77</X>
+              <Y>0.57499695</Y>
+              <Z>146</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="173">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>77</X>
+              <Y>0.5</Y>
+              <Z>135</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="174">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -4007,7 +4587,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="155">
+        <Item class="WedgePart" referent="175">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>44.5</X>
+              <Y>0.6000061</Y>
+              <Z>145.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="176">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -4015,7 +4624,7 @@
             <CoordinateFrame name="CFrame">
               <X>44.5</X>
               <Y>0.19999695</Y>
-              <Z>161.5</Z>
+              <Z>161</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4031,16 +4640,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="156">
+        <Item class="Model" referent="177">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="157">
+          <Item class="Part" referent="178">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -4069,7 +4678,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="158">
+          <Item class="Part" referent="179">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -4098,7 +4707,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="159">
+          <Item class="Part" referent="180">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -4128,7 +4737,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="160">
+          <Item class="Part" referent="181">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -4157,7 +4766,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="161">
+          <Item class="Part" referent="182">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -4187,7 +4796,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="162">
+          <Item class="Part" referent="183">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -4216,7 +4825,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="163">
+          <Item class="Part" referent="184">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -4245,7 +4854,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="164">
+          <Item class="Part" referent="185">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -4274,7 +4883,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="165">
+          <Item class="Part" referent="186">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -4306,7 +4915,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="166">
+            <Item class="SurfaceGui" referent="187">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -4314,7 +4923,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="167">
+              <Item class="TextLabel" referent="188">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -4347,7 +4956,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="168">
+          <Item class="Part" referent="189">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -4379,7 +4988,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="169">
+            <Item class="SurfaceGui" referent="190">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -4387,7 +4996,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="170">
+              <Item class="TextLabel" referent="191">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -4422,12 +5031,12 @@
           </Item>
         </Item>
       </Item>
-      <Item class="Model" referent="171">
+      <Item class="Model" referent="192">
         <Properties>
           <string name="Name">BirchCt9</string>
           <BinaryString name="AttributesSerialize">AgAAAAcAAABBZGRyZXNzAgoAAAA5IEJpcmNoIEN0BQAAAExvdElkAggAAABCaXJjaEN0OQ==</BinaryString>
         </Properties>
-        <Item class="Part" referent="172">
+        <Item class="Part" referent="193">
           <Properties>
             <string name="Name">Lawn</string>
             <bool name="Anchored">true</bool>
@@ -4457,7 +5066,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="173">
+        <Item class="Part" referent="194">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -4487,7 +5096,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="174">
+        <Item class="Part" referent="195">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -4516,7 +5125,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="175">
+        <Item class="Part" referent="196">
           <Properties>
             <string name="Name">GardenBed</string>
             <bool name="Anchored">true</bool>
@@ -4546,7 +5155,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="176">
+        <Item class="Part" referent="197">
           <Properties>
             <string name="Name">BedEdging</string>
             <bool name="Anchored">true</bool>
@@ -4575,7 +5184,7 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="177">
+        <Item class="Part" referent="198">
           <Properties>
             <string name="Name">Driveway</string>
             <bool name="Anchored">true</bool>
@@ -4605,7 +5214,65 @@
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Part" referent="178">
+        <Item class="WedgePart" referent="199">
+          <Properties>
+            <string name="Name">DriveRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>149</X>
+              <Y>0.57499695</Y>
+              <Z>146</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.44999695</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="WedgePart" referent="200">
+          <Properties>
+            <string name="Name">DriveApron</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>149</X>
+              <Y>0.5</Y>
+              <Z>135</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">11579048</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>14</X>
+              <Y>0.6000061</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="201">
           <Properties>
             <string name="Name">ParkedCar</string>
             <bool name="Anchored">true</bool>
@@ -4637,7 +5304,36 @@
             <float name="Transparency">1</float>
           </Properties>
         </Item>
-        <Item class="Part" referent="179">
+        <Item class="WedgePart" referent="202">
+          <Properties>
+            <string name="Name">WalkRamp</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>116.5</X>
+              <Y>0.6000061</Y>
+              <Z>145.5</Z>
+              <R00>-1</R00>
+              <R01>0</R01>
+              <R02>-0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>-1</R22>
+            </CoordinateFrame>
+            <Color3uint8 name="Color3uint8">10725294</Color3uint8>
+            <token name="Material">816</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>0.3999939</Y>
+              <Z>3</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="203">
           <Properties>
             <string name="Name">FrontWalk</string>
             <bool name="Anchored">true</bool>
@@ -4645,7 +5341,7 @@
             <CoordinateFrame name="CFrame">
               <X>116.5</X>
               <Y>0.19999695</Y>
-              <Z>161.5</Z>
+              <Z>161</Z>
               <R00>1</R00>
               <R01>0</R01>
               <R02>0</R02>
@@ -4661,16 +5357,16 @@
             <Vector3 name="size">
               <X>5</X>
               <Y>0.3999939</Y>
-              <Z>33</Z>
+              <Z>34</Z>
             </Vector3>
             <token name="TopSurface">0</token>
           </Properties>
         </Item>
-        <Item class="Model" referent="180">
+        <Item class="Model" referent="204">
           <Properties>
             <string name="Name">Mailbox</string>
           </Properties>
-          <Item class="Part" referent="181">
+          <Item class="Part" referent="205">
             <Properties>
               <string name="Name">Post</string>
               <bool name="Anchored">true</bool>
@@ -4699,7 +5395,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="182">
+          <Item class="Part" referent="206">
             <Properties>
               <string name="Name">Body</string>
               <bool name="Anchored">true</bool>
@@ -4728,7 +5424,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="183">
+          <Item class="Part" referent="207">
             <Properties>
               <string name="Name">Top</string>
               <bool name="Anchored">true</bool>
@@ -4758,7 +5454,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="184">
+          <Item class="Part" referent="208">
             <Properties>
               <string name="Name">Door</string>
               <bool name="Anchored">true</bool>
@@ -4787,7 +5483,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="185">
+          <Item class="Part" referent="209">
             <Properties>
               <string name="Name">DoorTop</string>
               <bool name="Anchored">true</bool>
@@ -4817,7 +5513,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="186">
+          <Item class="Part" referent="210">
             <Properties>
               <string name="Name">Latch</string>
               <bool name="Anchored">true</bool>
@@ -4846,7 +5542,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="187">
+          <Item class="Part" referent="211">
             <Properties>
               <string name="Name">FlagArm</string>
               <bool name="Anchored">true</bool>
@@ -4875,7 +5571,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="188">
+          <Item class="Part" referent="212">
             <Properties>
               <string name="Name">Flag</string>
               <bool name="Anchored">true</bool>
@@ -4904,7 +5600,7 @@
               <token name="TopSurface">0</token>
             </Properties>
           </Item>
-          <Item class="Part" referent="189">
+          <Item class="Part" referent="213">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -4936,7 +5632,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="190">
+            <Item class="SurfaceGui" referent="214">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">3</token>
@@ -4944,7 +5640,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="191">
+              <Item class="TextLabel" referent="215">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">
@@ -4977,7 +5673,7 @@
               </Item>
             </Item>
           </Item>
-          <Item class="Part" referent="192">
+          <Item class="Part" referent="216">
             <Properties>
               <string name="Name">Address</string>
               <bool name="Anchored">true</bool>
@@ -5009,7 +5705,7 @@
               <token name="TopSurface">0</token>
               <float name="Transparency">1</float>
             </Properties>
-            <Item class="SurfaceGui" referent="193">
+            <Item class="SurfaceGui" referent="217">
               <Properties>
                 <string name="Name">Sign</string>
                 <token name="Face">0</token>
@@ -5017,7 +5713,7 @@
                 <float name="PixelsPerStud">40</float>
                 <token name="SizingMode">1</token>
               </Properties>
-              <Item class="TextLabel" referent="194">
+              <Item class="TextLabel" referent="218">
                 <Properties>
                   <string name="Name">Text</string>
                   <Color3 name="BackgroundColor3">

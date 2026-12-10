@@ -143,6 +143,34 @@ local function box(
 	return basePart("Part", parent, name, size, center, color, material)
 end
 
+-- A ramp so paving meets a raised sidewalk (or drops to the street) without a step: a wedge from
+-- `low` up to `high`, lying along `axis` ("x" or "z") from `loAt` (its low end) to `hiAt` (its high
+-- end), and from a0 to a1 across. Its bottom is at `low`.
+local function ramp(
+	parent: any,
+	name: string,
+	axis: string,
+	a0: number,
+	a1: number,
+	hiAt: number,
+	loAt: number,
+	low: number,
+	high: number,
+	color: any,
+	material: any?
+): any
+	local len, mid, y = math.abs(hiAt - loAt), (hiAt + loAt) / 2, (low + high) / 2
+	-- a wedge is high at its local +Z end
+	local cf
+	if axis == "z" then
+		cf = CFrame.new((a0 + a1) / 2, y, mid) * CFrame.Angles(0, if hiAt > loAt then 0 else math.pi, 0)
+	else
+		cf = CFrame.new(mid, y, (a0 + a1) / 2)
+			* CFrame.Angles(0, if hiAt > loAt then math.pi / 2 else -math.pi / 2, 0)
+	end
+	return basePart("WedgePart", parent, name, Vector3.new(a1 - a0, high - low, len), cf, color, material)
+end
+
 local function model(parent: any?, name: string, attributes: Props?): any
 	local m = new("Model", parent, { Name = name })
 	for k, v in attributes or {} do
@@ -816,6 +844,33 @@ section("Roads", function()
 		"GreenPath",
 		{ -203, 0, R + W },
 		{ -197, 0.3, b0 - W },
+		COLORS.Sidewalk,
+		Enum.Material.Concrete
+	)
+	-- sloping up to each sidewalk at its ends
+	ramp(
+		walks,
+		"GreenPathRamp",
+		"z",
+		-203,
+		-197,
+		R + W,
+		R + W + 3,
+		0.3,
+		CURB,
+		COLORS.Sidewalk,
+		Enum.Material.Concrete
+	)
+	ramp(
+		walks,
+		"GreenPathRamp",
+		"z",
+		-203,
+		-197,
+		b0 - W,
+		b0 - W - 3,
+		0.3,
+		CURB,
 		COLORS.Sidewalk,
 		Enum.Material.Concrete
 	)
@@ -1946,6 +2001,21 @@ local function buildLot(
 	)
 	drive:SetAttribute("JobType", "CarWash")
 	drive:SetAttribute("Address", address)
+	-- The drive slopes up to the sidewalk, and a curb cut takes it down into the street.
+	ramp(lot, "DriveRamp", "z", X(48), X(62), Z(0), Z(4), 0.35, CURB, COLORS.Driveway, Enum.Material.Concrete)
+	ramp(
+		lot,
+		"DriveApron",
+		"z",
+		X(48),
+		X(62),
+		Z(-WALK),
+		Z(-WALK - 2),
+		0.2, -- the street's top
+		CURB,
+		COLORS.Driveway,
+		Enum.Material.Concrete
+	)
 
 	-- The family car, parked nose-in toward the garage: a realistic sedan (Config/Props "Car", put in
 	-- by PropService when the game runs; it's what gets washed). This invisible box marks where.
@@ -1961,11 +2031,13 @@ local function buildLot(
 	carBox.CanCollide = false
 	carBox:SetAttribute("Prop", "Car")
 
+	-- The front walk runs right up to the sidewalk and slopes up to meet it.
+	ramp(lot, "WalkRamp", "z", X(20), X(25), Z(0), Z(3), 0.4, CURB, COLORS.Sidewalk, Enum.Material.Concrete)
 	if not GREYBOX_HOUSES then
 		box(
 			lot,
 			"FrontWalk",
-			{ X(20), 0, Z(1) },
+			{ X(20), 0, Z(0) },
 			{ X(25), 0.4, Z(34) },
 			COLORS.Sidewalk,
 			Enum.Material.Concrete
@@ -2041,7 +2113,7 @@ local function buildLot(
 		box(
 			lot,
 			"FrontWalk",
-			{ X(20), 0, Z(1) },
+			{ X(20), 0, Z(0) },
 			{ X(25), 0.4, Z(walkEnd) },
 			COLORS.Sidewalk,
 			Enum.Material.Concrete

@@ -27,6 +27,7 @@ local function rgb(r: number, g: number, b: number): Color3
 end
 
 local SIDEWALK = -22 -- the Main Street sidewalk's park side
+local SIDEWALK_TOP = 0.8
 local C = V(-150, 0, -108) -- the fountain
 local PLAZA_R = 15
 local LOOP_A, LOOP_B = 30, 56 -- the loop path's half-widths across (x) and along (z)
@@ -178,6 +179,17 @@ local function paths(m: Instance)
 	local start = loopAt(t)
 	walk(start, V(-103, 0, tz), 5)
 	walk(V(-103, 0, tz - 2.5), V(-103, 0, SIDEWALK), 5)
+
+	-- both paths slope up to the raised sidewalk (a wedge is high at its +Z end, the sidewalk's side)
+	for _, at in { { x = C.X, w = 8 }, { x = -103, w = 5 } } do
+		Build.part(
+			walks,
+			"PathRamp",
+			V(at.w, SIDEWALK_TOP - PATH_TOP, 3),
+			CFrame.new(at.x, PATH_TOP + (SIDEWALK_TOP - PATH_TOP) / 2, SIDEWALK - 1.5),
+			{ class = "WedgePart", color = PAVERS.color, finish = PAVERS.finish }
+		)
+	end
 
 	-- the fountain plaza: pavers with a brick band at the edge and around the basin
 	local plaza = Build.model(m, "Plaza")

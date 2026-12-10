@@ -742,6 +742,15 @@ local function grounds(m: Instance, originS: CFrame, originN: CFrame, wings: { M
 		STONE
 	)
 	noGrass(g, "FrontWalk", V(SIDEWALK_X, 0, ZC - 4), V(PORTICO_X - 11, WALK_TOP, ZC + 4), CONCRETE)
+	-- sloping up to the raised sidewalk (0.8); a wedge is high at its +Z end, turned here to face -X
+	local rampLen = PORTICO_X - 11 - SIDEWALK_X
+	Build.part(
+		g,
+		"WalkRamp",
+		V(8, 0.8 - WALK_TOP, rampLen),
+		CFrame.new(SIDEWALK_X + rampLen / 2, (0.8 + WALK_TOP) / 2, ZC) * CFrame.Angles(0, -math.pi / 2, 0),
+		{ class = "WedgePart", color = CONCRETE.color, finish = CONCRETE.finish }
+	)
 	-- a walk along the south side, from the forecourt to the side door and the Main Street path
 	local southDoorZ = SOUTH_Z + WING_HW + STOOP
 	noGrass(
