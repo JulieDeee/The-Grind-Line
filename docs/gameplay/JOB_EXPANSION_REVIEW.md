@@ -638,3 +638,13 @@ above the stair, so each is now dropped onto the ground or tread under it. A bli
 upstairs windows hung inside the back door (the kit put one in every upstairs opening); doors
 now get none. Tested: from the street, Oak Ln, Main Street and 1A to the 1B and 2B living rooms
 all find routes, and a playtest of Miss Reed's house cleaning showed dots on the treads.
+
+**1B and 2B furnished (2026-12-09).** Each upstairs apartment now has the rest of a home, all
+realistic meshes from Studio's AI generator (Config/Props), mirrored in 2B: a bed with its
+headboard against the back wall between the two back windows; a kitchenette along the side wall
+between its windows (a French-door fridge, a counter with sink, cooktop, oven and drawers, and two
+wall cabinets over it); a round dining table with four chairs in front of the kitchenette; and a
+lounge chair with a footrest angled out of the front corner. A one-piece kitchenette came out as a
+blank lump, so it's three pieces. The bed was generated 5.5 long and the fridge 4.3 tall; their
+prop entries stretch them to 7 and 5.8. None of it is in the living room house cleaning works on,
+and routes from the street still reach both living rooms.

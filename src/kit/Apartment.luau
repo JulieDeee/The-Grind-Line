@@ -277,6 +277,20 @@ local function unit(m: Instance, origin: CFrame, s: number, name: string, addres
 	furniture(f, origin, "Armchair", V(2.571, 2.771, 3), s * 5.2, -13.6, Z)
 	furniture(f, origin, "Bookshelf", V(3.444, 4.885, 1.3), s * 7.4, -IZ_UP + 0.7, Z)
 
+	-- the rest of the home, out of the living room (house cleaning doesn't reach it): the bed's
+	-- headboard against the back wall between the two back windows; a kitchenette along the side
+	-- wall between its windows (fridge, then the counter with wall cabinets over it); the dining
+	-- table in front of the kitchenette; and a lounge chair angled out of the front corner
+	furniture(f, origin, "Bed", V(5.2, 3.386, 7), s * 14.25, IZ_UP - 3.6, -Z)
+	furniture(f, origin, "Fridge", V(2.6, 5.8, 2.2), s * 25.8, 3.3, -X)
+	furniture(f, origin, "KitchenCounter", V(5.8, 3, 2.24), s * 25.83, -0.9, -X)
+	for _, z in { 0.55, -2.35 } do
+		local cabinet = furniture(f, origin, "WallCabinet", V(2.9, 2.4, 1), s * 26.45, z, -X)
+		cabinet.CFrame += Vector3.new(0, 4.9, 0) -- 1.9 above the counter
+	end
+	furniture(f, origin, "DiningSet", V(5.224, 3.2, 4.949), s * 19.5, 0.4, -X)
+	furniture(f, origin, "LoungeChair", V(2.644, 3.2, 3.983), s * 23.6, -13.2, V(-s, 0, 1))
+
 	-- the floor house cleaning vacuums (the living room)
 	local area = box(u, "LivingArea", origin, V(s * 0.8, TOP, -IZ_UP + 1.6), V(s * 13, TOP + 0.2, 3.2), {
 		transparency = 1,

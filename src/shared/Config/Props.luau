@@ -407,6 +407,88 @@ local Props: { [string]: Prop } = {
 		},
 		solid = "Box",
 	},
+	-- The rest of each upstairs apartment (2026-12-09): a bed, a kitchenette (counter with sink and
+	-- stove, fridge, wall cabinets), a dining table with four chairs and a lounge chair with its
+	-- footrest. Fronts facing -Z as generated. The bed is stretched from 5.6 by 5.5 to a full
+	-- length and the fridge from 4.3 tall, so they suit the player's size.
+	Bed = {
+		size = Vector3.new(5.2, 3.386, 7),
+		pieces = {
+			{
+				name = "Bed",
+				mesh = "rbxassetid://106748151490413",
+				texture = "rbxassetid://71875660598080",
+				size = Vector3.new(5.2, 3.386, 7),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	KitchenCounter = {
+		size = Vector3.new(5.8, 3, 2.24),
+		pieces = {
+			{
+				name = "KitchenCounter",
+				mesh = "rbxassetid://94243516639603",
+				texture = "rbxassetid://87718110695852",
+				size = Vector3.new(5.8, 3, 2.24),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	Fridge = {
+		size = Vector3.new(2.6, 5.8, 2.2),
+		pieces = {
+			{
+				name = "Fridge",
+				mesh = "rbxassetid://79919156652171",
+				texture = "rbxassetid://114006831408388",
+				size = Vector3.new(2.6, 5.8, 2.2),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	WallCabinet = {
+		size = Vector3.new(2.9, 2.4, 1),
+		pieces = {
+			{
+				name = "WallCabinet",
+				mesh = "rbxassetid://122551607889055",
+				texture = "rbxassetid://104613531175266",
+				size = Vector3.new(2.9, 2.4, 1),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	DiningSet = {
+		size = Vector3.new(5.224, 3.2, 4.949),
+		pieces = {
+			{
+				name = "DiningSet",
+				mesh = "rbxassetid://136735859190051",
+				texture = "rbxassetid://73417789074364",
+				size = Vector3.new(5.224, 3.2, 4.949),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
+	LoungeChair = {
+		size = Vector3.new(2.644, 3.2, 3.983),
+		pieces = {
+			{
+				name = "LoungeChair",
+				mesh = "rbxassetid://93167568664004",
+				texture = "rbxassetid://138324670751365",
+				size = Vector3.new(2.644, 3.2, 3.983),
+				offset = CFrame.new(),
+			},
+		},
+		solid = "Box",
+	},
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {
 		size = Vector3.new(0.674, 1.827, 1.2),
