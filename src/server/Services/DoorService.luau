@@ -26,10 +26,15 @@ local function setup(door: Instance)
 	local angle = door:GetAttribute("OpenAngle")
 	local opened = closed * CFrame.Angles(0, math.rad(if type(angle) == "number" then angle else 95), 0)
 
-	-- The guide's route may go through a closed door (the player opens it on the way).
-	local through = Instance.new("PathfindingModifier")
-	through.PassThrough = true
-	through.Parent = door
+	-- The guide's route may go through a closed door (the player opens it on the way). The modifier
+	-- only counts inside each part (on the door model itself it's ignored and the door blocks it).
+	for _, part in door:GetDescendants() do
+		if part:IsA("BasePart") then
+			local through = Instance.new("PathfindingModifier")
+			through.PassThrough = true
+			through.Parent = part
+		end
+	end
 
 	local attachment = Instance.new("Attachment")
 	attachment.Name = "PromptAttachment"

@@ -589,8 +589,8 @@ local BIRCH_FRONT_Z = BIRCH_Z + BIRCH_HALF + WALK -- 128
 -- Mr. Davis's, on the east, the same studio mirrored, so their front doors are side by side.
 local APT = { minX = -98, maxX = -42, minZ = -62, maxZ = -26, height = 15.6, floor = 2.4 }
 local PARTY_X = -70 -- the wall between 1A and 2A (0.5 thick, built by the kit)
-local DOOR = { x = -73.4, z = APT.maxZ, w = 4.2, h = 8.4 } -- 1A's front door, faces the road (south)
-local DOOR_2A = { x = -66.6, z = APT.maxZ, w = 4.2, h = 8.4 } -- 2A's, beside it
+local DOOR = { x = -74, z = APT.maxZ, w = 4.2, h = 8.4 } -- 1A's front door, faces the road (south)
+local DOOR_2A = { x = -66, z = APT.maxZ, w = 4.2, h = 8.4 } -- 2A's, beside it
 local SPAWN = { x = -83, z = -51 }
 
 -- The houses themselves are built in Studio from the kit (src/kit/Maplewood.luau) and saved in the
@@ -1710,8 +1710,8 @@ section("Apartment", function()
 
 	-- Each studio gets the same furniture (built where it stood when the studio filled the whole
 	-- ground floor, then moved to its spot in the half). 1A: the bed and desk along the back wall,
-	-- the kitchenette along the wall to 2A, a plant between them, the dresser on the west wall and
-	-- the living area (rug, sofa and TV slots) by the front windows. 2A is 1A mirrored, so its door
+	-- the kitchenette along the wall to 2A, the dresser on the west wall with a plant in the
+	-- front corner beside it, and the living area (rug, sofa and TV slots) by the front windows. 2A is 1A mirrored, so its door
 	-- is beside 1A's; Mr. Davis lives there (house cleaning: the kit's Unit2A, src/kit/Apartment.luau).
 	local FROM = {
 		Bed = { -92, -54.5, 0 },
@@ -1744,16 +1744,16 @@ section("Apartment", function()
 		Bed = { -92, -54.5, 0 },
 		Desk = { -83, -57.4, 0 },
 		Kitchenette = { -72, -53.65, -90 },
-		Plant = { -76.6, -57.55, 90 },
-		Dresser = { -95.5, -37, 0 },
+		Plant = { -95.3, -30.4, 90 },
+		Dresser = { -95.5, -38, 0 },
 		Rug = { -79.4, -38, 0 },
 	})
 	furnishAt(unit2, {
 		Bed = { -48, -54.5, 0 },
 		Desk = { -57, -57.4, 0 },
 		Kitchenette = { -68, -53.65, 90 },
-		Plant = { -63.4, -57.55, -90 },
-		Dresser = { -44.5, -37, 180 },
+		Plant = { -44.7, -30.4, -90 },
+		Dresser = { -44.5, -38, 180 },
 		Rug = { -60.6, -38, 0 },
 	})
 

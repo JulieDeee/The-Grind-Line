@@ -619,3 +619,13 @@ and their hall doors open into the rooms instead of into the narrow hall. The pl
 half as wide as before (about 27 by 34 studs inside); the sofa and TV slots and the spawn stay in
 1A. Tested in a playtest: the player spawns in 1A, and a house cleaning job for Mr. Davis starts
 in 2A with trash on the floor. The notes above that put Mr. Davis upstairs predate this.
+
+**Guide dots out of the split studios (2026-12-09).** After the split the job guide showed its
+straight gold line instead of the dotted trail, because no walking route left either studio: the
+doors sat off the route grid's 4-stud cells, and the door's "walk through" setting was on the door
+model, where it's ignored. The doors moved to x -74 and -66 (the porch widened to 16.8 so its
+columns clear them, the front windows moved out to 14 and 21 from the middle), and DoorService
+now puts the setting inside each part of every door. Routes from 1A to Oak Ln, from 2A out and
+from the street into 2A all work; a playtest showed dots from the bed to 1A's door. The plant in
+both studios moved to the front corner beside the dresser. Still open: no route climbs the back
+stairs, so jobs at 1B and 2B get the straight line.

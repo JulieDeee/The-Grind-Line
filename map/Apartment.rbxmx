@@ -163,7 +163,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-86.65001</X>
+              <X>-86.95</X>
               <Y>2.800003</Y>
               <Z>-27.125</Z>
               <R00>1</R00>
@@ -179,7 +179,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>20.699997</X>
+              <X>20.100006</X>
               <Y>0.80000305</Y>
               <Z>0.25</Z>
             </Vector3>
@@ -192,7 +192,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-70.375</X>
+              <X>-70.675</X>
               <Y>2.800003</Y>
               <Z>-27.125</Z>
               <R00>1</R00>
@@ -208,7 +208,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>0.25</X>
+              <X>0.8500061</X>
               <Y>0.80000305</Y>
               <Z>0.25</Z>
             </Vector3>
@@ -308,7 +308,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-86.65001</X>
+              <X>-86.95</X>
               <Y>3.274994</Y>
               <Z>-27.175003</Z>
               <R00>1</R00>
@@ -324,7 +324,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>20.699997</X>
+              <X>20.100006</X>
               <Y>0.1499939</Y>
               <Z>0.3500061</Z>
             </Vector3>
@@ -337,7 +337,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-70.375</X>
+              <X>-70.675</X>
               <Y>3.274994</Y>
               <Z>-27.175003</Z>
               <R00>1</R00>
@@ -353,7 +353,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>0.25</X>
+              <X>0.8500061</X>
               <Y>0.1499939</Y>
               <Z>0.3500061</Z>
             </Vector3>
@@ -3436,7 +3436,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.40001</X>
                 <Y>2.649994</Y>
-                <Z>-40.800003</Z>
+                <Z>-41.800003</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3465,7 +3465,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.40001</X>
                 <Y>2.649994</Y>
-                <Z>-40.800003</Z>
+                <Z>-41.800003</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3494,7 +3494,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.40001</X>
                 <Y>2.649994</Y>
-                <Z>-33.199997</Z>
+                <Z>-34.199997</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3523,7 +3523,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.40001</X>
                 <Y>2.649994</Y>
-                <Z>-33.199997</Z>
+                <Z>-34.199997</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3552,7 +3552,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.40001</X>
                 <Y>4.824997</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3581,7 +3581,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.350006</X>
                 <Y>6.875</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3610,7 +3610,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.40001</X>
                 <Y>4.824997</Y>
-                <Z>-40.925003</Z>
+                <Z>-41.925003</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3639,7 +3639,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.40001</X>
                 <Y>4.824997</Y>
-                <Z>-33.074997</Z>
+                <Z>-34.074997</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3668,7 +3668,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.25</X>
                 <Y>3</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3697,7 +3697,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.15001</X>
                 <Y>3.7949982</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3726,7 +3726,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>3.7949982</Y>
-                <Z>-38.865005</Z>
+                <Z>-39.865005</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3758,7 +3758,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>3.7949982</Y>
-                <Z>-35.134995</Z>
+                <Z>-36.134995</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3790,7 +3790,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.15001</X>
                 <Y>5.0650024</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3819,7 +3819,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>5.0650024</Y>
-                <Z>-38.865005</Z>
+                <Z>-39.865005</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3851,7 +3851,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>5.0650024</Y>
-                <Z>-35.134995</Z>
+                <Z>-36.134995</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3883,7 +3883,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.15001</X>
                 <Y>6.1849976</Y>
-                <Z>-38.895004</Z>
+                <Z>-39.895004</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3912,7 +3912,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>6.1849976</Y>
-                <Z>-38.895004</Z>
+                <Z>-39.895004</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3944,7 +3944,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.15001</X>
                 <Y>6.1849976</Y>
-                <Z>-35.104996</Z>
+                <Z>-36.104996</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -3973,7 +3973,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-94.04001</X>
                 <Y>6.1849976</Y>
-                <Z>-35.104996</Z>
+                <Z>-36.104996</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -4005,7 +4005,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.5</X>
                 <Y>7.449997</Y>
-                <Z>-34.199997</Z>
+                <Z>-35.199997</Z>
                 <R00>0</R00>
                 <R01>-1</R01>
                 <R02>0</R02>
@@ -4038,7 +4038,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.5</X>
                 <Y>8.149994</Y>
-                <Z>-34.199997</Z>
+                <Z>-35.199997</Z>
                 <R00>0</R00>
                 <R01>-1</R01>
                 <R02>0</R02>
@@ -4071,7 +4071,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-95.5</X>
                 <Y>8.75</Y>
-                <Z>-34.199997</Z>
+                <Z>-35.199997</Z>
                 <R00>0</R00>
                 <R01>-1</R01>
                 <R02>0</R02>
@@ -4116,7 +4116,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.2</X>
                 <Y>7.600006</Y>
-                <Z>-39</Z>
+                <Z>-40</Z>
                 <R00>0.9781494</R00>
                 <R01>-0.20791626</R01>
                 <R02>0</R02>
@@ -4148,7 +4148,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.13153</X>
                 <Y>7.6145477</Y>
-                <Z>-39</Z>
+                <Z>-40</Z>
                 <R00>0.9781494</R00>
                 <R01>-0.20791626</R01>
                 <R02>0</R02>
@@ -4180,7 +4180,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.90001</X>
                 <Y>10.149994</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -4209,7 +4209,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-96.77501</X>
                 <Y>10.149994</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>1</R00>
                 <R01>0</R01>
                 <R02>0</R02>
@@ -4271,9 +4271,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.600006</X>
+                <X>-95.30002</X>
                 <Y>2.475006</Y>
-                <Z>-57.699997</Z>
+                <Z>-30.550003</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>1</R02>
@@ -4301,9 +4301,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.600006</X>
+                <X>-95.30002</X>
                 <Y>3.449997</Y>
-                <Z>-57.699997</Z>
+                <Z>-30.550003</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>1</R02>
@@ -4331,9 +4331,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.600006</X>
+                <X>-95.30002</X>
                 <Y>4.324997</Y>
-                <Z>-57.699997</Z>
+                <Z>-30.550003</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>1</R02>
@@ -4361,9 +4361,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.600006</X>
+                <X>-95.30002</X>
                 <Y>4.300003</Y>
-                <Z>-57.699997</Z>
+                <Z>-30.550003</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>1</R02>
@@ -4391,9 +4391,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.78645</X>
+                <X>-94.486465</X>
                 <Y>6.312134</Y>
-                <Z>-58.35637</Z>
+                <Z>-31.206375</Z>
                 <R00>-0.85162354</R00>
                 <R01>0.232193</R01>
                 <R02>0.46990967</R02>
@@ -4423,9 +4423,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.10382</X>
+                <X>-93.80383</X>
                 <Y>8.63945</Y>
-                <Z>-58.747833</Z>
+                <Z>-31.59784</Z>
                 <R00>-0.46990967</R00>
                 <R01>0.232193</R01>
                 <R02>-0.85162354</R02>
@@ -4455,9 +4455,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.329834</X>
+                <X>-94.02985</X>
                 <Y>8.667694</Y>
-                <Z>-58.884033</Z>
+                <Z>-31.73404</Z>
                 <R00>0.46990967</R00>
                 <R01>0.232193</R01>
                 <R02>0.85162354</R02>
@@ -4487,9 +4487,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.15871</X>
+                <X>-94.85872</X>
                 <Y>6.0055847</Y>
-                <Z>-58.255707</Z>
+                <Z>-31.105713</Z>
                 <R00>-0.59375</R00>
                 <R01>0.13961792</R01>
                 <R02>0.79244995</R02>
@@ -4519,9 +4519,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.77492</X>
+                <X>-94.47493</X>
                 <Y>8.089142</Y>
-                <Z>-58.513092</Z>
+                <Z>-31.363098</Z>
                 <R00>-0.79244995</R00>
                 <R01>0.13961792</R01>
                 <R02>-0.59375</R02>
@@ -4551,9 +4551,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.94798</X>
+                <X>-94.647995</X>
                 <Y>8.071747</Y>
-                <Z>-58.746994</Z>
+                <Z>-31.597</Z>
                 <R00>0.79244995</R00>
                 <R01>0.13961792</R01>
                 <R02>0.59375</R02>
@@ -4583,9 +4583,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.578766</X>
+                <X>-95.27878</X>
                 <Y>5.661606</Y>
-                <Z>-57.98726</Z>
+                <Z>-30.837265</Z>
                 <R00>-0.9947815</R00>
                 <R01>0.0074310303</R01>
                 <R02>-0.10177612</R02>
@@ -4615,9 +4615,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.43132</X>
+                <X>-95.13133</X>
                 <Y>7.370987</Y>
-                <Z>-58.17395</Z>
+                <Z>-31.023956</Z>
                 <R00>0.10177612</R00>
                 <R01>0.0074310303</R01>
                 <R02>-0.9947815</R02>
@@ -4647,9 +4647,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.70064</X>
+                <X>-95.40065</X>
                 <Y>7.3757477</Y>
-                <Z>-58.146744</Z>
+                <Z>-30.99675</Z>
                 <R00>-0.10177612</R00>
                 <R01>0.0074310303</R01>
                 <R02>0.9947815</R02>
@@ -4679,9 +4679,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.97206</X>
+                <X>-95.67207</X>
                 <Y>6.4591217</Y>
-                <Z>-58.20784</Z>
+                <Z>-31.057846</Z>
                 <R00>-0.59080505</R00>
                 <R01>-0.0839386</R01>
                 <R02>-0.8024292</R02>
@@ -4711,9 +4711,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.10753</X>
+                <X>-95.80754</X>
                 <Y>8.941803</Y>
-                <Z>-58.59886</Z>
+                <Z>-31.448868</Z>
                 <R00>0.8024292</R00>
                 <R01>-0.0839386</R01>
                 <R02>-0.59080505</R02>
@@ -4743,9 +4743,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.258606</X>
+                <X>-95.95862</X>
                 <Y>8.952835</Y>
-                <Z>-58.392822</Z>
+                <Z>-31.242828</Z>
                 <R00>-0.8024292</R00>
                 <R01>-0.0839386</R01>
                 <R02>0.59080505</R02>
@@ -4775,9 +4775,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.59543</X>
+                <X>-96.29544</X>
                 <Y>5.9821777</Y>
-                <Z>-57.78305</Z>
+                <Z>-30.633057</Z>
                 <R00>0.06655884</R00>
                 <R01>-0.2632904</R01>
                 <R02>-0.9624176</R02>
@@ -4807,9 +4807,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-78.16426</X>
+                <X>-96.86427</X>
                 <Y>8.024368</Y>
-                <Z>-57.97522</Z>
+                <Z>-30.825226</Z>
                 <R00>0.9624176</R00>
                 <R01>-0.2632904</R01>
                 <R02>0.06655884</R02>
@@ -4839,9 +4839,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-78.14484</X>
+                <X>-96.84485</X>
                 <Y>8.036301</Y>
-                <Z>-57.684204</Z>
+                <Z>-30.53421</Z>
                 <R00>-0.9624176</R00>
                 <R01>-0.2632904</R01>
                 <R02>-0.06655884</R02>
@@ -4871,9 +4871,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.88031</X>
+                <X>-95.58032</X>
                 <Y>5.721115</Y>
-                <Z>-57.682922</Z>
+                <Z>-30.532928</Z>
                 <R00>0.16165161</R00>
                 <R01>-0.09150696</R01>
                 <R02>-0.9825897</R02>
@@ -4903,9 +4903,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.05766</X>
+                <X>-95.757675</X>
                 <Y>7.444168</Y>
-                <Z>-57.788788</Z>
+                <Z>-30.638794</Z>
                 <R00>0.9825897</R00>
                 <R01>-0.09150696</R01>
                 <R02>0.16165161</R02>
@@ -4935,9 +4935,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.01982</X>
+                <X>-95.71983</X>
                 <Y>7.4463654</Y>
-                <Z>-57.55777</Z>
+                <Z>-30.407776</Z>
                 <R00>-0.9825897</R00>
                 <R01>-0.09150696</R01>
                 <R02>-0.16165161</R02>
@@ -4967,9 +4967,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.05878</X>
+                <X>-95.75879</X>
                 <Y>5.9191284</Y>
-                <Z>-56.88388</Z>
+                <Z>-29.733887</Z>
                 <R00>0.78115845</R00>
                 <R01>-0.1454773</R01>
                 <R02>-0.6071472</R02>
@@ -4999,9 +4999,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.46365</X>
+                <X>-96.163666</X>
                 <Y>7.883789</Y>
-                <Z>-56.438187</Z>
+                <Z>-29.288193</Z>
                 <R00>0.6071472</R00>
                 <R01>-0.1454773</R01>
                 <R02>0.78115845</R02>
@@ -5031,9 +5031,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-77.25047</X>
+                <X>-95.950485</X>
                 <Y>7.8702393</Y>
-                <Z>-56.268356</Z>
+                <Z>-29.118362</Z>
                 <R00>-0.6071472</R00>
                 <R01>-0.1454773</R01>
                 <R02>-0.78115845</R02>
@@ -5063,9 +5063,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.53859</X>
+                <X>-95.2386</X>
                 <Y>5.9015656</Y>
-                <Z>-56.943558</Z>
+                <Z>-29.793564</Z>
                 <R00>0.99250793</R00>
                 <R01>0.0154418945</R01>
                 <R02>-0.12123108</R02>
@@ -5095,9 +5095,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.65506</X>
+                <X>-95.35507</X>
                 <Y>7.888443</Y>
-                <Z>-56.576797</Z>
+                <Z>-29.426804</Z>
                 <R00>0.12123108</R00>
                 <R01>0.0154418945</R01>
                 <R02>0.99250793</R02>
@@ -5127,9 +5127,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.35979</X>
+                <X>-95.0598</X>
                 <Y>7.8771057</Y>
-                <Z>-56.54225</Z>
+                <Z>-29.392258</Z>
                 <R00>-0.12123108</R00>
                 <R01>0.0154418945</R01>
                 <R02>-0.99250793</R02>
@@ -5159,9 +5159,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.52548</X>
+                <X>-95.225494</X>
                 <Y>5.694168</Y>
-                <Z>-57.502808</Z>
+                <Z>-30.352814</Z>
                 <R00>0.9864197</R00>
                 <R01>0.015396118</R01>
                 <R02>0.16351318</R02>
@@ -5191,9 +5191,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.61722</X>
+                <X>-95.31723</X>
                 <Y>7.400116</Y>
-                <Z>-57.413635</Z>
+                <Z>-30.263641</Z>
                 <R00>-0.16351318</R00>
                 <R01>0.015396118</R01>
                 <R02>0.9864197</R02>
@@ -5223,9 +5223,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-76.38118</X>
+                <X>-95.08119</X>
                 <Y>7.3980865</Y>
-                <Z>-57.45288</Z>
+                <Z>-30.302887</Z>
                 <R00>0.16351318</R00>
                 <R01>0.015396118</R01>
                 <R02>-0.9864197</R02>
@@ -5255,9 +5255,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.87155</X>
+                <X>-94.57156</X>
                 <Y>6.447418</Y>
-                <Z>-57.05934</Z>
+                <Z>-29.909348</Z>
                 <R00>0.85639954</R00>
                 <R01>0.14909363</R01>
                 <R02>0.49432373</R02>
@@ -5287,9 +5287,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.61107</X>
+                <X>-94.31108</X>
                 <Y>8.963425</Y>
-                <Z>-56.65149</Z>
+                <Z>-29.501495</Z>
                 <R00>-0.49432373</R00>
                 <R01>0.14909363</R01>
                 <R02>0.85639954</R02>
@@ -5319,9 +5319,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.36917</X>
+                <X>-94.06918</X>
                 <Y>8.945999</Y>
-                <Z>-56.79628</Z>
+                <Z>-29.646286</Z>
                 <R00>0.49432373</R00>
                 <R01>0.14909363</R01>
                 <R02>-0.85639954</R02>
@@ -5351,9 +5351,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.81152</X>
+                <X>-94.511536</X>
                 <Y>5.905258</Y>
-                <Z>-57.791306</Z>
+                <Z>-30.641312</Z>
                 <R00>-0.18547058</R00>
                 <R01>0.21699524</R01>
                 <R02>0.9583893</R02>
@@ -5383,9 +5383,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.3696</X>
+                <X>-94.06961</X>
                 <Y>7.7963104</Y>
-                <Z>-57.728683</Z>
+                <Z>-30.57869</Z>
                 <R00>-0.9583893</R00>
                 <R01>0.21699524</R01>
                 <R02>-0.18547058</R02>
@@ -5415,9 +5415,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-75.41165</X>
+                <X>-94.111664</X>
                 <Y>7.7999268</Y>
-                <Z>-57.95143</Z>
+                <Z>-30.801437</Z>
                 <R00>0.9583893</R00>
                 <R01>0.21699524</R01>
                 <R02>0.18547058</R02>
@@ -5781,7 +5781,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-69.625</X>
+              <X>-69.325</X>
               <Y>2.800003</Y>
               <Z>-27.125</Z>
               <R00>1</R00>
@@ -5797,7 +5797,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>0.25</X>
+              <X>0.8500061</X>
               <Y>0.80000305</Y>
               <Z>0.25</Z>
             </Vector3>
@@ -5810,7 +5810,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-53.350006</X>
+              <X>-53.050003</X>
               <Y>2.800003</Y>
               <Z>-27.125</Z>
               <R00>1</R00>
@@ -5826,7 +5826,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>20.699997</X>
+              <X>20.100006</X>
               <Y>0.80000305</Y>
               <Z>0.25</Z>
             </Vector3>
@@ -5926,7 +5926,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-69.625</X>
+              <X>-69.325</X>
               <Y>3.274994</Y>
               <Z>-27.175003</Z>
               <R00>1</R00>
@@ -5942,7 +5942,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>0.25</X>
+              <X>0.8500061</X>
               <Y>0.1499939</Y>
               <Z>0.3500061</Z>
             </Vector3>
@@ -5955,7 +5955,7 @@
             <bool name="Anchored">true</bool>
             <token name="BottomSurface">0</token>
             <CoordinateFrame name="CFrame">
-              <X>-53.350006</X>
+              <X>-53.050003</X>
               <Y>3.274994</Y>
               <Z>-27.175003</Z>
               <R00>1</R00>
@@ -5971,7 +5971,7 @@
             <Color3uint8 name="Color3uint8">15658214</Color3uint8>
             <token name="Material">272</token>
             <Vector3 name="size">
-              <X>20.699997</X>
+              <X>20.100006</X>
               <Y>0.1499939</Y>
               <Z>0.3500061</Z>
             </Vector3>
@@ -9054,7 +9054,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.59999</X>
                 <Y>2.649994</Y>
-                <Z>-33.199997</Z>
+                <Z>-34.199997</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9083,7 +9083,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.59999</X>
                 <Y>2.649994</Y>
-                <Z>-33.199997</Z>
+                <Z>-34.199997</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9112,7 +9112,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.59999</X>
                 <Y>2.649994</Y>
-                <Z>-40.800003</Z>
+                <Z>-41.800003</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9141,7 +9141,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.59999</X>
                 <Y>2.649994</Y>
-                <Z>-40.800003</Z>
+                <Z>-41.800003</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9170,7 +9170,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.59999</X>
                 <Y>4.824997</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9199,7 +9199,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.649994</X>
                 <Y>6.875</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9228,7 +9228,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.59999</X>
                 <Y>4.824997</Y>
-                <Z>-33.074997</Z>
+                <Z>-34.074997</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9257,7 +9257,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.59999</X>
                 <Y>4.824997</Y>
-                <Z>-40.925003</Z>
+                <Z>-41.925003</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9286,7 +9286,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.75</X>
                 <Y>3</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9315,7 +9315,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.84999</X>
                 <Y>3.7949982</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9344,7 +9344,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>3.7949982</Y>
-                <Z>-35.134995</Z>
+                <Z>-36.134995</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9376,7 +9376,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>3.7949982</Y>
-                <Z>-38.865005</Z>
+                <Z>-39.865005</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9408,7 +9408,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.84999</X>
                 <Y>5.0650024</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9437,7 +9437,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>5.0650024</Y>
-                <Z>-35.134995</Z>
+                <Z>-36.134995</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9469,7 +9469,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>5.0650024</Y>
-                <Z>-38.865005</Z>
+                <Z>-39.865005</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9501,7 +9501,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.84999</X>
                 <Y>6.1849976</Y>
-                <Z>-35.104996</Z>
+                <Z>-36.104996</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9530,7 +9530,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>6.1849976</Y>
-                <Z>-35.104996</Z>
+                <Z>-36.104996</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9562,7 +9562,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.84999</X>
                 <Y>6.1849976</Y>
-                <Z>-38.895004</Z>
+                <Z>-39.895004</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9591,7 +9591,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-45.95999</X>
                 <Y>6.1849976</Y>
-                <Z>-38.895004</Z>
+                <Z>-39.895004</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9623,7 +9623,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.5</X>
                 <Y>7.449997</Y>
-                <Z>-39.800003</Z>
+                <Z>-40.800003</Z>
                 <R00>0</R00>
                 <R01>1</R01>
                 <R02>-0</R02>
@@ -9656,7 +9656,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.5</X>
                 <Y>8.149994</Y>
-                <Z>-39.800003</Z>
+                <Z>-40.800003</Z>
                 <R00>0</R00>
                 <R01>1</R01>
                 <R02>-0</R02>
@@ -9689,7 +9689,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-44.5</X>
                 <Y>8.75</Y>
-                <Z>-39.800003</Z>
+                <Z>-40.800003</Z>
                 <R00>0</R00>
                 <R01>1</R01>
                 <R02>-0</R02>
@@ -9734,7 +9734,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.800003</X>
                 <Y>7.600006</Y>
-                <Z>-35</Z>
+                <Z>-36</Z>
                 <R00>-0.9781494</R00>
                 <R01>0.20791626</R01>
                 <R02>-0</R02>
@@ -9766,7 +9766,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.86847</X>
                 <Y>7.6145477</Y>
-                <Z>-35</Z>
+                <Z>-36</Z>
                 <R00>-0.9781494</R00>
                 <R01>0.20791626</R01>
                 <R02>-0</R02>
@@ -9798,7 +9798,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.09999</X>
                 <Y>10.149994</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9827,7 +9827,7 @@
               <CoordinateFrame name="CFrame">
                 <X>-43.22499</X>
                 <Y>10.149994</Y>
-                <Z>-37</Z>
+                <Z>-38</Z>
                 <R00>-1</R00>
                 <R01>0</R01>
                 <R02>-0</R02>
@@ -9889,9 +9889,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.399994</X>
+                <X>-44.699997</X>
                 <Y>2.475006</Y>
-                <Z>-57.399994</Z>
+                <Z>-30.25</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>-1</R02>
@@ -9919,9 +9919,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.399994</X>
+                <X>-44.699997</X>
                 <Y>3.449997</Y>
-                <Z>-57.399994</Z>
+                <Z>-30.25</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>-1</R02>
@@ -9949,9 +9949,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.399994</X>
+                <X>-44.699997</X>
                 <Y>4.324997</Y>
-                <Z>-57.399994</Z>
+                <Z>-30.25</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>-1</R02>
@@ -9979,9 +9979,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.399994</X>
+                <X>-44.699997</X>
                 <Y>4.300003</Y>
-                <Z>-57.399994</Z>
+                <Z>-30.25</Z>
                 <R00>0</R00>
                 <R01>0</R01>
                 <R02>-1</R02>
@@ -10009,9 +10009,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.21355</X>
+                <X>-45.51355</X>
                 <Y>6.312134</Y>
-                <Z>-56.74362</Z>
+                <Z>-29.593628</Z>
                 <R00>0.85162354</R00>
                 <R01>-0.232193</R01>
                 <R02>-0.46990967</R02>
@@ -10041,9 +10041,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.89618</X>
+                <X>-46.196182</X>
                 <Y>8.63945</Y>
-                <Z>-56.352158</Z>
+                <Z>-29.202164</Z>
                 <R00>0.46990967</R00>
                 <R01>-0.232193</R01>
                 <R02>0.85162354</R02>
@@ -10073,9 +10073,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.670166</X>
+                <X>-45.97017</X>
                 <Y>8.667694</Y>
-                <Z>-56.215958</Z>
+                <Z>-29.065964</Z>
                 <R00>-0.46990967</R00>
                 <R01>-0.232193</R01>
                 <R02>-0.85162354</R02>
@@ -10105,9 +10105,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.841293</X>
+                <X>-45.141296</X>
                 <Y>6.0055847</Y>
-                <Z>-56.844284</Z>
+                <Z>-29.69429</Z>
                 <R00>0.59375</R00>
                 <R01>-0.13961792</R01>
                 <R02>-0.79244995</R02>
@@ -10137,9 +10137,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.22508</X>
+                <X>-45.525085</X>
                 <Y>8.089142</Y>
-                <Z>-56.5869</Z>
+                <Z>-29.436905</Z>
                 <R00>0.79244995</R00>
                 <R01>-0.13961792</R01>
                 <R02>0.59375</R02>
@@ -10169,9 +10169,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.05202</X>
+                <X>-45.35202</X>
                 <Y>8.071747</Y>
-                <Z>-56.352997</Z>
+                <Z>-29.203003</Z>
                 <R00>-0.79244995</R00>
                 <R01>-0.13961792</R01>
                 <R02>-0.59375</R02>
@@ -10201,9 +10201,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.421234</X>
+                <X>-44.721237</X>
                 <Y>5.661606</Y>
-                <Z>-57.112732</Z>
+                <Z>-29.962738</Z>
                 <R00>0.9947815</R00>
                 <R01>-0.0074310303</R01>
                 <R02>0.10177612</R02>
@@ -10233,9 +10233,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.56868</X>
+                <X>-44.868683</X>
                 <Y>7.370987</Y>
-                <Z>-56.92604</Z>
+                <Z>-29.776047</Z>
                 <R00>-0.10177612</R00>
                 <R01>-0.0074310303</R01>
                 <R02>0.9947815</R02>
@@ -10265,9 +10265,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.299362</X>
+                <X>-44.599365</X>
                 <Y>7.3757477</Y>
-                <Z>-56.953247</Z>
+                <Z>-29.803253</Z>
                 <R00>0.10177612</R00>
                 <R01>-0.0074310303</R01>
                 <R02>-0.9947815</R02>
@@ -10297,9 +10297,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.02794</X>
+                <X>-44.32794</X>
                 <Y>6.4591217</Y>
-                <Z>-56.89215</Z>
+                <Z>-29.742157</Z>
                 <R00>0.59080505</R00>
                 <R01>0.0839386</R01>
                 <R02>0.8024292</R02>
@@ -10329,9 +10329,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.89247</X>
+                <X>-44.192474</X>
                 <Y>8.941803</Y>
-                <Z>-56.50113</Z>
+                <Z>-29.351135</Z>
                 <R00>-0.8024292</R00>
                 <R01>0.0839386</R01>
                 <R02>0.59080505</R02>
@@ -10361,9 +10361,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.741394</X>
+                <X>-44.041397</X>
                 <Y>8.952835</Y>
-                <Z>-56.70717</Z>
+                <Z>-29.557175</Z>
                 <R00>0.8024292</R00>
                 <R01>0.0839386</R01>
                 <R02>-0.59080505</R02>
@@ -10393,9 +10393,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.40457</X>
+                <X>-43.704575</X>
                 <Y>5.9821777</Y>
-                <Z>-57.31694</Z>
+                <Z>-30.166946</Z>
                 <R00>-0.06655884</R00>
                 <R01>0.2632904</R01>
                 <R02>0.9624176</R02>
@@ -10425,9 +10425,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-61.83574</X>
+                <X>-43.135742</X>
                 <Y>8.024368</Y>
-                <Z>-57.12477</Z>
+                <Z>-29.974777</Z>
                 <R00>-0.9624176</R00>
                 <R01>0.2632904</R01>
                 <R02>-0.06655884</R02>
@@ -10457,9 +10457,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-61.855164</X>
+                <X>-43.155167</X>
                 <Y>8.036301</Y>
-                <Z>-57.415787</Z>
+                <Z>-30.265793</Z>
                 <R00>0.9624176</R00>
                 <R01>0.2632904</R01>
                 <R02>0.06655884</R02>
@@ -10489,9 +10489,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.11969</X>
+                <X>-44.419693</X>
                 <Y>5.721115</Y>
-                <Z>-57.41707</Z>
+                <Z>-30.267075</Z>
                 <R00>-0.16165161</R00>
                 <R01>0.09150696</R01>
                 <R02>0.9825897</R02>
@@ -10521,9 +10521,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.942337</X>
+                <X>-44.24234</X>
                 <Y>7.444168</Y>
-                <Z>-57.311203</Z>
+                <Z>-30.16121</Z>
                 <R00>-0.9825897</R00>
                 <R01>0.09150696</R01>
                 <R02>-0.16165161</R02>
@@ -10553,9 +10553,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.98018</X>
+                <X>-44.28018</X>
                 <Y>7.4463654</Y>
-                <Z>-57.54222</Z>
+                <Z>-30.392227</Z>
                 <R00>0.9825897</R00>
                 <R01>0.09150696</R01>
                 <R02>0.16165161</R02>
@@ -10585,9 +10585,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.941223</X>
+                <X>-44.241226</X>
                 <Y>5.9191284</Y>
-                <Z>-58.21611</Z>
+                <Z>-31.066116</Z>
                 <R00>-0.78115845</R00>
                 <R01>0.1454773</R01>
                 <R02>0.6071472</R02>
@@ -10617,9 +10617,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.536346</X>
+                <X>-43.83635</X>
                 <Y>7.883789</Y>
-                <Z>-58.661804</Z>
+                <Z>-31.51181</Z>
                 <R00>-0.6071472</R00>
                 <R01>0.1454773</R01>
                 <R02>-0.78115845</R02>
@@ -10649,9 +10649,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-62.749527</X>
+                <X>-44.04953</X>
                 <Y>7.8702393</Y>
-                <Z>-58.831635</Z>
+                <Z>-31.68164</Z>
                 <R00>0.6071472</R00>
                 <R01>0.1454773</R01>
                 <R02>0.78115845</R02>
@@ -10681,9 +10681,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.46141</X>
+                <X>-44.761414</X>
                 <Y>5.9015656</Y>
-                <Z>-58.156433</Z>
+                <Z>-31.00644</Z>
                 <R00>-0.99250793</R00>
                 <R01>-0.0154418945</R01>
                 <R02>0.12123108</R02>
@@ -10713,9 +10713,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.34494</X>
+                <X>-44.644943</X>
                 <Y>7.888443</Y>
-                <Z>-58.523193</Z>
+                <Z>-31.3732</Z>
                 <R00>-0.12123108</R00>
                 <R01>-0.0154418945</R01>
                 <R02>-0.99250793</R02>
@@ -10745,9 +10745,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.640213</X>
+                <X>-44.940216</X>
                 <Y>7.8771057</Y>
-                <Z>-58.55774</Z>
+                <Z>-31.407745</Z>
                 <R00>0.12123108</R00>
                 <R01>-0.0154418945</R01>
                 <R02>0.99250793</R02>
@@ -10777,9 +10777,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.474518</X>
+                <X>-44.77452</X>
                 <Y>5.694168</Y>
-                <Z>-57.597183</Z>
+                <Z>-30.44719</Z>
                 <R00>-0.9864197</R00>
                 <R01>-0.015396118</R01>
                 <R02>-0.16351318</R02>
@@ -10809,9 +10809,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.382782</X>
+                <X>-44.682785</X>
                 <Y>7.400116</Y>
-                <Z>-57.686356</Z>
+                <Z>-30.536362</Z>
                 <R00>0.16351318</R00>
                 <R01>-0.015396118</R01>
                 <R02>-0.9864197</R02>
@@ -10841,9 +10841,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-63.61882</X>
+                <X>-44.918823</X>
                 <Y>7.3980865</Y>
-                <Z>-57.64711</Z>
+                <Z>-30.497116</Z>
                 <R00>-0.16351318</R00>
                 <R01>-0.015396118</R01>
                 <R02>0.9864197</R02>
@@ -10873,9 +10873,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.12845</X>
+                <X>-45.42845</X>
                 <Y>6.447418</Y>
-                <Z>-58.04065</Z>
+                <Z>-30.890656</Z>
                 <R00>-0.85639954</R00>
                 <R01>-0.14909363</R01>
                 <R02>-0.49432373</R02>
@@ -10905,9 +10905,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.38893</X>
+                <X>-45.688934</X>
                 <Y>8.963425</Y>
-                <Z>-58.4485</Z>
+                <Z>-31.298508</Z>
                 <R00>0.49432373</R00>
                 <R01>-0.14909363</R01>
                 <R02>-0.85639954</R02>
@@ -10937,9 +10937,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.63083</X>
+                <X>-45.930832</X>
                 <Y>8.945999</Y>
-                <Z>-58.30371</Z>
+                <Z>-31.153717</Z>
                 <R00>-0.49432373</R00>
                 <R01>-0.14909363</R01>
                 <R02>0.85639954</R02>
@@ -10969,9 +10969,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.18848</X>
+                <X>-45.48848</X>
                 <Y>5.905258</Y>
-                <Z>-57.308685</Z>
+                <Z>-30.158691</Z>
                 <R00>0.18547058</R00>
                 <R01>-0.21699524</R01>
                 <R02>-0.9583893</R02>
@@ -11001,9 +11001,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.6304</X>
+                <X>-45.930405</X>
                 <Y>7.7963104</Y>
-                <Z>-57.371307</Z>
+                <Z>-30.221313</Z>
                 <R00>0.9583893</R00>
                 <R01>-0.21699524</R01>
                 <R02>0.18547058</R02>
@@ -11033,9 +11033,9 @@
               <bool name="Anchored">true</bool>
               <token name="BottomSurface">0</token>
               <CoordinateFrame name="CFrame">
-                <X>-64.58835</X>
+                <X>-45.88835</X>
                 <Y>7.7999268</Y>
-                <Z>-57.14856</Z>
+                <Z>-29.998566</Z>
                 <R00>-0.9583893</R00>
                 <R01>-0.21699524</R01>
                 <R02>-0.18547058</R02>

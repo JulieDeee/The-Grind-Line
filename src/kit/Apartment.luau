@@ -33,10 +33,13 @@ local box = Build.box
 local V = Vector3.new
 
 -- Matches the map's APT, DOOR and DOOR_2A: x -98 to -42, z -62 to -26, the wall between the
--- studios at x -70, their doors at x -73.4 (1A) and -66.6 (2A) facing the street.
+-- studios at x -70, their doors at x -74 (1A) and -66 (2A) facing the street. Each doorway spans a
+-- whole 4-stud cell of the walking-route grid (PathfindingService), or the job guide finds no way
+-- out of the studio: keep DOOR_X a multiple of 4 from a grid line.
 local CENTER = V(-70, 0, -44)
-local DOOR_X = 3.4 -- each front door's distance from the middle (1A west, 2A east)
-local PORCH_W = 14.6
+local DOOR_X = 4 -- each front door's distance from the middle (1A west, 2A east)
+local PORCH_W = 16.8 -- its columns clear both door frames
+local FRONT_NEAR, FRONT_FAR = 14, 21 -- the front windows either side (clear of the unit numbers)
 local PLAZA = 0.8 -- the paving in front (the map's plaza, from the wall out 4 studs)
 local FLOOR = 2.4 -- the studio floor (APT.floor)
 local UP = 15.6 -- the studio ceiling and the upstairs floor (APT.height)
@@ -67,16 +70,16 @@ Apartment.Plan = {
 	front = {
 		{ kind = "door", x = -DOOR_X, y = FLOOR, w = 4.2, h = 8.4 }, -- 1A
 		{ kind = "door", x = DOOR_X, y = FLOOR, w = 4.2, h = 8.4 }, -- 2A
-		win(-19.5, GROUND_Y, 4.4, 6.6),
-		win(-12.5, GROUND_Y, 4.4, 6.6),
-		win(12.5, GROUND_Y, 4.4, 6.6),
-		win(19.5, GROUND_Y, 4.4, 6.6),
-		upper(-19.5),
-		upper(-12.5),
+		win(-FRONT_FAR, GROUND_Y, 4.4, 6.6),
+		win(-FRONT_NEAR, GROUND_Y, 4.4, 6.6),
+		win(FRONT_NEAR, GROUND_Y, 4.4, 6.6),
+		win(FRONT_FAR, GROUND_Y, 4.4, 6.6),
+		upper(-FRONT_FAR),
+		upper(-FRONT_NEAR),
 		win(-2.35, UPPER_Y, 4.3, 6.0), -- the pair over the porch
 		win(2.35, UPPER_Y, 4.3, 6.0),
-		upper(12.5),
-		upper(19.5),
+		upper(FRONT_NEAR),
+		upper(FRONT_FAR),
 	},
 	back = {
 		win(-6.6, FLOOR + 4, 4.4, 6), -- one each for 1A and 2A, between the desk and kitchenette
@@ -157,7 +160,7 @@ local function porch(m: Instance, f: CFrame, c: Home.Colors)
 	glow.Shadows = false
 	glow.Parent = lamp
 	-- unit numbers: a small black plaque each side of the porch, by its door
-	for _, u in { { x0 - 1.5, "1A" }, { x1 + 1.5, "2A" } } do
+	for _, u in { { x0 - 1.2, "1A" }, { x1 + 1.2, "2A" } } do
 		Storefront.sign(m, f, u[1], FLOOR + 4.6, 1.8, 1.6, {
 			text = u[2],
 			board = rgb(30, 32, 34),
@@ -394,7 +397,7 @@ local function studio2A(house: Instance)
 		return p
 	end
 	mark("DeskTop", -60.5, -60.6, -53.5, -57.6, 3.6):SetAttribute("Dusty", 3.6)
-	mark("DresserTop", -45.9, -41.2, -43.3, -32.8, 4.6):SetAttribute("Dusty", 4.6)
+	mark("DresserTop", -45.9, -42.2, -43.3, -33.8, 4.6):SetAttribute("Dusty", 4.6)
 	mark("LivingArea", -66, -46, -47, -28.5, 0.2)
 end
 
@@ -491,7 +494,7 @@ function Apartment.build(): Model
 
 	-- wooden window boxes under the two ground floor windows east of the door
 	local wood = { siding = c.siding, trim = rgb(150, 96, 60), accent = c.accent, roof = c.roof }
-	for _, x in { 12.5, 19.5 } do
+	for _, x in { FRONT_NEAR, FRONT_FAR } do
 		Storefront.windowBox(m, f, x, GROUND_Y - 0.25, 5.0, wood)
 	end
 
