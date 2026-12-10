@@ -585,15 +585,25 @@ jittery and shaking rather than walking. Measured in playtests and fixed one cau
 - **Every dog walked as a plain dog:** the server sent which dog before its name, coat, size and
   nature, and the screen drew it straight away, so in a group no dog had its nature. Now which dog
   goes last, and the screen waits a moment before drawing it.
-- **Crowding:** the second dog walked nose to tail behind the first. Now the second walks beside
-  the first and a little back, and the third and fourth behind those two, with clear gaps.
+- **Crowding:** the second dog walked nose to tail behind the first, and with four the weaving
+  dogs bumped. Now the pack walks in two lanes 2.3 studs apart: the customer's dog and the third in
+  the inner lane, the second and fourth in the outer one a little back, 4.6 studs nose to nose. In
+  a group the natures show less (lead, weave) and a Sniffer doesn't stop, so each keeps its lane.
 - **Falling back and creeping up:** setting off, the dogs eased up to speed over a quarter second,
-  fell a stud behind and crept up again, which looked like rocking. Now they match the walker's
-  speed almost at once.
-- **Shimmer:** the walker moves in uneven physics steps (one some frames, two others) while a dog
-  moved an even amount each frame, so it landed a hair off its place every frame; with the camera
-  on the walker that read as shaking. Now a dog that's all but in its place sits exactly in it.
+  fell a stud behind and crept up again, which looked like rocking. Now they keep pace from the
+  first step.
+- **Shaking:** walking by keyboard, the walker moves unevenly from frame to frame (about 0.30 studs,
+  then 0.05), and the camera follows exactly that. A dog moving evenly slid forward and back
+  against them on screen. Now each dog moves exactly as its place moves every frame (within a
+  hundredth of a stud, measured when the frame is drawn) and closes any gap at an even pace on top;
+  its legs keep time with the walker's steady speed, not the uneven steps.
+- **Sniff stop-and-go:** a Sniffer that fell too far behind gave up its sniff for one frame, then
+  sniffed again the next, many times a second. Now it gives up that sniff for good.
 
-Checked with a side-by-side test (plain dogs and dogs with their natures, switching every 12 s):
-both look right. Every walk size uses the pace and fixes: 1, 2, 3 and 4 dogs each walked at 6,
-paid right and put the walking speed back afterwards.
+Measuring tip: read positions after the frame is drawn (PreAnimation), not in RenderStepped; a
+script there can run before the dogs move and show a one-frame lag that isn't on screen. Test by
+steering with the keyboard: a scripted MoveTo walk hid the uneven steps.
+
+Checked by the user walking 2 and 4 dogs by keyboard (no shaking), and with plain dogs and dogs
+with their natures side by side. Every walk size uses the pace and fixes: 1, 2, 3 and 4 dogs each
+walked at 6, paid right and put the walking speed back afterwards.

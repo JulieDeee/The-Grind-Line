@@ -35,14 +35,20 @@ local TURN_RATE = 6 -- how quickly it turns to face where it's going (per second
 local MAX_TURN = 4 -- but never faster than this (radians per second), so it never swings round in a jerk
 local LEASH_COLOR = Color3.fromRGB(150, 36, 40)
 -- Where each dog walks (a group walk has up to four): studs behind along the path and out to the
--- right. Slot 1 is the customer's dog; the second walks beside it, a little back, and the third and
--- fourth behind those two, with a clear gap between noses and tails (a dog is about 3.7 studs long).
+-- right. Two lanes, 2.3 studs apart: slot 1 (the customer's dog) and the third in the inner lane,
+-- the second and fourth in the outer one, a little back. In each lane the two are 4.6 studs apart
+-- nose to nose, a clear gap for a dog about 3.7 studs long.
 local PLACES = {
 	{ behind = BEHIND, side = SIDE },
-	{ behind = 3.6, side = 4.4 },
-	{ behind = 6.6, side = 1.4 },
-	{ behind = 7.6, side = 3.6 },
+	{ behind = 3.4, side = 4.7 },
+	{ behind = 7.0, side = SIDE },
+	{ behind = 8.0, side = 4.7 },
 }
+-- In a group each dog's nature shows less (how far ahead or behind it walks, how much it weaves,
+-- and a Sniffer never stops to sniff: it would fall into the dog behind), so it keeps to its own
+-- lane and gap.
+local PACK_LEAD = 0.4
+local PACK_WEAVE = 0.35
 local MAX_DOGS = #PLACES
 
 type Track = { times: { number }, poses: { CFrame } }
@@ -60,10 +66,11 @@ type Dog = {
 	collar: Bone?,
 	anim: Anim,
 	trail: { Vector3 },
+	lastGoal: Vector3?, -- where its place was last frame
 	position: Vector3,
 	heading: number, -- yaw, radians
-	speed: number, -- how fast it's trying to go
-	gait: number, -- how fast it's really going (smoothed): the legs keep time with this
+	speed: number, -- how fast it's closing any gap to its place (on top of moving with it)
+	gait: number, -- how fast it's walking (smoothed): the legs keep time with this
 	phase: number, -- 0-1 through the walk loop
 	idleTime: number,
 	nature: DogWalks.Nature, -- how it walks and idles
@@ -336,8 +343,8 @@ local function step(dog: Dog, dt: number)
 	if not root or not owner.Parent then
 		return
 	end
-	-- Remember where the walker has been.
 	local here = root.Position
+	-- Remember where the walker has been.
 	local trail = dog.trail
 	if (here - trail[#trail]).Magnitude >= TRAIL_STEP then
 		table.insert(trail, here)
@@ -354,8 +361,11 @@ local function step(dog: Dog, dt: number)
 	local walkerSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 	-- Its nature: a little ahead or behind, weaving side to side as it goes. (Never drifting forward
 	-- and back while walking: that reads as rocking.)
-	local spot = alongTrail(here, trail, math.max(0.8, place.behind - nature.lead))
-	local sideBy = place.side + (if walkerSpeed > 1 then math.sin(now * 1.4 + dog.seed) * nature.weave else 0)
+	local inPack = dogs[owner] ~= nil and next(dogs[owner], next(dogs[owner])) ~= nil
+	local lead = nature.lead * (if inPack then PACK_LEAD else 1)
+	local weave = nature.weave * (if inPack then PACK_WEAVE else 1)
+	local spot = alongTrail(here, trail, math.max(0.8, place.behind - lead))
+	local sideBy = place.side + (if walkerSpeed > 1 then math.sin(now * 1.4 + dog.seed) * weave else 0)
 	local ahead = here - spot
 	local flatAhead = Vector3.new(ahead.X, 0, ahead.Z)
 	local side = if flatAhead.Magnitude > 0.1
@@ -369,38 +379,48 @@ local function step(dog: Dog, dt: number)
 		pos = Vector3.new(goal.X, pos.Y, goal.Z)
 		distance = 0
 	end
-	-- Move toward it at the walker's own pace, quicker to close any gap: an even gait that never
-	-- stops and starts while they walk, and that keeps its place as they set off instead of falling
-	-- back and creeping up again. It only stops once its walker has stopped and it's there.
-	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP * nature.pace
-	local wanted = math.min(walkerSpeed + distance * 3 * nature.pace, maxSpeed)
-	if walkerSpeed < 0.5 and distance < 0.35 then
-		wanted = 0
-	end
-	-- A Sniffer stops now and then to sniff something, but never once it's fallen behind.
-	if nature.sniffEvery and walkerSpeed > 2 and now >= dog.nextSniff and distance < 3 then
+	-- A Sniffer walking alone stops now and then to sniff something. Once it's fallen too far behind
+	-- it gives up that sniff for good (not just for a frame, or it would stop and go every frame).
+	if nature.sniffEvery and not inPack and walkerSpeed > 2 and now >= dog.nextSniff and distance < 3 then
 		dog.sniffUntil = now + 1.3
 		dog.nextSniff = now + nature.sniffEvery * (0.7 + math.random() * 0.6)
 	end
-	local sniffing = now < dog.sniffUntil and distance < MAX_LAG
-	if sniffing then
+	if distance >= MAX_LAG then
+		dog.sniffUntil = 0
+	end
+	local sniffing = now < dog.sniffUntil
+	dog.tilt += ((if sniffing then 0.14 else 0) - dog.tilt) * math.min(1, dt * 5)
+	-- It moves exactly as its place moves each frame, so it stays locked beside its walker on screen.
+	-- (The walker, and the camera on them, move in uneven steps, about 0.3 studs one frame and 0.05
+	-- the next; a dog moving evenly slides forward and back against them, which reads as shaking.)
+	-- A sniffing dog stays put.
+	local carried = Vector3.zero
+	if dog.lastGoal and not sniffing then
+		local shift = goal - dog.lastGoal
+		carried = Vector3.new(shift.X, 0, shift.Z)
+		if carried.Magnitude > 3 then
+			carried = Vector3.zero -- a jump (a teleport): it walks over instead
+		end
+	end
+	dog.lastGoal = goal
+	pos += carried
+	toGoal = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+	distance = toGoal.Magnitude
+	-- On top of that it closes any gap at an even pace (after a sniff, say), up to its top speed. It
+	-- doesn't creep the last bit once its walker has stopped.
+	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP * nature.pace
+	local wanted = math.min(distance * 3 * nature.pace, math.max(0, maxSpeed - walkerSpeed))
+	if sniffing or (walkerSpeed < 0.5 and distance < 0.35) then
 		wanted = 0
 	end
-	dog.tilt += ((if sniffing then 0.14 else 0) - dog.tilt) * math.min(1, dt * 5)
 	dog.speed += (wanted - dog.speed) * math.min(1, dt * 10)
-	-- Once it's all but there, it sits exactly in its place every frame. The walker moves in uneven
-	-- physics steps (one some frames, two others); a dog moving an even amount each frame would land
-	-- a hair ahead or behind each time, and with the camera following the walker that reads as a
-	-- shimmer.
-	local reach = dog.speed * dt
-	local move = if distance <= 1e-3
-		then Vector3.zero
-		elseif not sniffing and distance <= reach + 0.25 then toGoal
-		else toGoal.Unit * math.min(reach, distance)
-	pos += move
-	-- How fast it really went (it never passes its place), smoothed: its legs keep time with this,
-	-- so its paws don't slide.
-	dog.gait += (move.Magnitude / math.max(dt, 1e-3) - dog.gait) * math.min(1, dt * 8)
+	local closing = if distance > 1e-3 then toGoal.Unit * math.min(dog.speed * dt, distance) else Vector3.zero
+	pos += closing
+	local move = carried + closing
+	-- Its legs keep time with its walker's steady speed (not the uneven steps) plus any closing, so
+	-- its paws don't slide and its stride doesn't flicker.
+	local pace = (if carried.Magnitude > 1e-4 then walkerSpeed else 0) + dog.speed
+	dog.gait += (pace - dog.gait) * math.min(1, dt * 8)
 	dog.stillFor = if dog.gait < 0.5 then dog.stillFor + dt else 0
 
 	-- Turn smoothly toward where it's going (or toward its walker when standing).
