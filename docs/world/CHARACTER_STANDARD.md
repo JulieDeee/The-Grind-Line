@@ -29,11 +29,17 @@ the worked example.
 1. **Write the description** from the portrait using the template below.
 2. **Generate** with `generate_avatar`: pipeline `npc` (clothing baked into one body), static head
    (`dynamicHead` false), standard R15 (`r15Plus` false), `async` true. Never start a playtest while
-   a generation runs: the job loses Studio and fails.
+   a generation runs: the job loses Studio and fails. **Run two at a time:** the generator refuses
+   a third ("submit job failed" or "INTERNAL_ERROR"), so start the next one as each finishes. Each
+   takes about 20 minutes; the odd one fails on the generator's side and simply needs a retry.
 3. **Check** it in Edit mode beside the portrait and a standard player avatar: face, hair, skin,
    colors, proportions, height. Measure the triangles (see "Budget"). If it isn't close, adjust the
    description and generate again. Keep each try in the doc, with what changed.
-4. **Add missing details** (glasses) as a welded accessory part.
+4. **Add missing details** (glasses) as a welded accessory part. The generator left glasses off
+   every customer whose portrait has them, so they are built from thin parts: lens centers at eye
+   height, the front just ahead of the nose bridge (found by casting a ray at the face), arms back
+   to the ears. Eye height differs from face to face (Mrs. Morgan's eyes sit 0.15 below the
+   `FaceFrontAttachment`, Mr. Brooks's level with it), so check a close-up and adjust.
 5. **Put the chosen model** in `ReplicatedStorage.Residents.<CustomerId>` with the attribute
    `NpcId` set to the customer id from `Config/NPCs.luau`. Delete the unused tries from Workspace.
 6. **Animations** (see below), then add the resident to `Config/Residents.luau`.
@@ -62,8 +68,10 @@ Premium stylized realism, like a high-quality modern 3D animated film, not chibi
 - **Check the arms.** The generator can deliver the body in an A-pose (arms 45 degrees out).
   Roblox animations expect arms hanging down, so every pose then holds the arms out. Fix it once in
   Edit: turn each arm (upper arm, lower arm, hand) down about its shoulder joint, then square the
-  shoulder, elbow and wrist joint frames to the world. Keep the untouched body in
-  `ServerStorage.ResidentDrafts`.
+  shoulder, elbow and wrist joint frames to the world. **Anchor every part and disable the joints
+  first**, then place each part from its parent joint (root outward), and re-enable them: in Edit
+  mode, moving one part of a jointed body drags the whole body with it and scrambles the pose.
+  Keep the untouched body in `ServerStorage.ResidentDrafts`.
 - The body is drawn on each player's screen by `ResidentController`, cloned from
   `ReplicatedStorage.Residents`. Every part: `CanCollide`, `CanQuery`, `CanTouch` false,
   `Massless` true. The root is anchored and moved by the controller. The Humanoid's state machine is
@@ -82,14 +90,20 @@ Premium stylized realism, like a high-quality modern 3D animated film, not chibi
   blend between them.
 - **Walking speed** is set per resident (`walkSpeed`, studs per second; players walk at 16). The
   walk animation's natural pace is `walkAnimationPace`; the animation plays at
-  `walkSpeed / walkAnimationPace` so feet don't slide. Older residents walk at about 3.5 to 4.5.
+  `walkSpeed / walkAnimationPace` so feet don't slide. Older residents walk at 3.4 to 3.8 studs a
+  second (3.8 for long legs like Mrs. Grant's, so her steps don't drag); adults at 5 (about
+  1.4 m/s).
 - **The walk:** the generator's walks take steps far too short and slide their feet, so residents
   use Roblox's default R15 walk (507777826, free for any game), tuned per person:
   - `walkWeight` (0-1) shows the walk over the standing pose, for shorter, calmer steps (0.6 for an
     older person; 1 for a brisk adult).
   - `walkUpright` (degrees) straightens the back if the walk leans more than suits them.
   - Measure `walkAnimationPace` on the body at that weight: the speed at which a planted foot
-    stays still.
+    stays still. In Edit: play Idle and the walk (at its weight) on a clone, step the Animator with
+    `StepAnimations`, follow the feet through the joints (`Attachment0 * Transform *
+    Attachment1:Inverse()`), and take the median backward speed of the lower foot. That method reads
+    15% high against Mrs. Henderson's measured 4.9, so multiply by 0.867. Legs differ, so measure
+    every body.
 - Some animations move the hips forward over the loop and snap back. The controller removes that
   movement, so the body always stays on its route.
 - Check the idle on the fixed body: the arms should hang relaxed, not held in front.
@@ -107,6 +121,10 @@ Written in `Config/Residents.luau` per resident:
 - **Safe spots:** where they go while a player has an active job at their property, by job type,
   with a default. They walk there; they never vanish or teleport. Keep safe spots off the path the
   player takes to the job (not on the front walk).
+- **Check the routes in the world:** every spot must have room to stand (nothing solid within
+  0.7 studs, up to head height) and every link a clear straight walk (a body-sized box cast along
+  it). Low tree branches, fountain rims, door frames and bike racks all caught routes on the first
+  pass. Several residents sharing a front (the apartment) each get their own spots.
 
 ## Budget
 
@@ -114,8 +132,15 @@ Written in `Config/Residents.luau` per resident:
 - **What the generator makes today:** about 49,000 to 50,000 triangles across 15 parts, each part
   with its own 1024 texture. This is over the target; see the resident's doc for the measured
   numbers and the plan.
-- Bodies are hidden beyond `DRAW_DISTANCE` (160 studs) from the camera, and Roblox lowers detail
-  with distance automatically, so a phone only draws the few residents near the player.
+- Each screen draws only the nearest residents: within 160 studs and 16 at most, stepping down to
+  110 and 10, then 80 and 6, while its frames run slow (median frame time over 3 s above 1/30 s),
+  and back up when they're quick (below 1/45 s). At most one body is built or brought back per
+  frame; a body that goes out of range is kept for 2 minutes and reused. Beyond 60 studs a resident
+  updates 20 times a second, beyond 110 ten times, and a far resident who is standing holds still.
+  Positions always come from the server's plan and clock, so every player sees the same thing.
+- Texture memory: one unique body adds 1 to 3 MB at a time (measured with Mr. Alvarez; Roblox
+  streams lower texture levels for small or distant bodies), so 16 unique bodies stay under about
+  50 MB.
 - Measure triangles in Edit mode with `AssetService:CreateEditableMeshAsync` on each MeshPart's
   `MeshId` and count `GetFaces()`.
 

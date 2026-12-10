@@ -65,3 +65,40 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Roads:** flat parts. Add curbs, crosswalk paint, manholes and street furniture.
 - **Trees:** the older code-grown mesh trees. Swap in the store trees with `Scene.place`.
 - **Grass:** terrain blades only appear in Play. Check that they match the muted lawn color of the benchmark.
+
+## Customers as residents (2026-12-10)
+
+Noncritical, accepted to keep Living Maplewood moving. Each customer's own notes are in
+[characters/CUSTOMERS.md](characters/CUSTOMERS.md).
+
+- **Faces:** close to the portraits in age, hair and clothing, not exact likenesses (accepted).
+  Regenerate one with a portrait image as reference if the generator gains image input.
+- **Glasses** (Mrs. Henderson, Mr. Brooks and anyone else whose portrait has them) are thin parts
+  welded to the head: they read as flat wire at close range. Replace them with a modeled glasses
+  mesh shared by all of them.
+- **Mrs. Henderson:** the skirt came out charcoal rather than the portrait's color and her skin a
+  little warm.
+- **Mr. Alvarez:** his polo came out nearly black instead of the portrait's deep burgundy.
+- **Colors and details that drifted** (regenerate with plainer color words when there's time):
+  Ms. Rivera's hair and skin are darker than her portrait and her hat band is plain; Mr. Nguyen
+  looks younger than 50 with no gray at the sides; Mrs. Grant's hair is light brown, not
+  honey-blonde; Miss Reed's expression reads worried rather than a big smile; Mr. Cooper's shirt is
+  dark navy, not denim; Mr. Russo's apron bib is white with only the lower half green, and his beard
+  is dark, not salt-and-pepper; Miss Harper's hair is pulled back, not loose at the shoulders;
+  Mr. Collins's nose has a slight purple tint.
+- **Shared animations:** everyone uses the idle, gardening, mail and looking-around animations
+  made for Mrs. Henderson, so younger customers move a little gently. Generate a set per age group
+  (adult, older) with livelier idles.
+- **Neighbors on the stoop:** the three apartment neighbors can all be on their shared stoop at
+  once, side by side facing the street. Turn them toward each other there, as if chatting.
+- **Soft faces at first:** a newly generated body's face can look blurry for a while after
+  upload, until Roblox finishes processing its textures (Mr. Nguyen's on 2026-12-10). Check again
+  in a later playtest.
+- **No sitting:** nobody sits on porch chairs or the park and Community Center benches yet. Add a
+  sit animation and seat spots.
+- **Mrs. Foster** keeps off the park's loop path (low branches over it) and the fountain circle
+  (benches close to the rim). Raise the canopies or widen the circle, then give her those walks.
+- **Indoors:** residents stay outside: the apartment neighbors use the front, shop owners the
+  sidewalk. Add doorway walk-ins (fade at the door) for believable comings and goings.
+- **Walk pace** is measured by a joint calculation (CHARACTER_STANDARD.md), not in play. Watch
+  for slight foot sliding and fine-tune `PACE` per customer.

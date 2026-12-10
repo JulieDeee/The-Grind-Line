@@ -1306,8 +1306,37 @@ test("residents are customers' bodies, not new customers", function()
 		end
 		eq(def.walkSpeed > 0 and def.walkSpeed < 16, true, `{id} walks slower than a player`)
 	end
-	eq(n >= 1, true, "Mrs. Henderson is built")
 	eq(Residents.list.Henderson.npcId, "Henderson", "the prototype is Mrs. Henderson")
+	-- every customer lives in Maplewood
+	local customers = 0
+	for id in NPCs do
+		customers += 1
+		eq(Residents.list[id] ~= nil, true, `{id} has a body`)
+	end
+	eq(n, customers, "one resident per customer")
+	-- neighbors who share a front (the apartment building) never stand in the same spot
+	local taken: { [string]: string } = {}
+	for id, def in Residents.list do
+		for name, p in def.nodes do
+			local key = `{p[1]},{p[2]}`
+			eq(taken[key] == nil or taken[key] == id, true, `{id} {name} is their own spot`)
+			taken[key] = id
+		end
+	end
+end)
+
+test("residents are drawn nearest first, fewer and closer when frames run slow", function()
+	local levels = Residents.DRAW_LEVELS
+	eq(#levels >= 2, true, "more than one drawing level")
+	eq(levels[1].distance, Residents.DRAW_DISTANCE, "the first level draws as far as before")
+	for i = 2, #levels do
+		eq(levels[i].distance < levels[i - 1].distance, true, `level {i} draws closer`)
+		eq(levels[i].count < levels[i - 1].count, true, `level {i} draws fewer`)
+	end
+	eq(levels[1].count >= 16, true, "a quick screen can draw every customer")
+	eq(Residents.SLOW_FRAME > Residents.QUICK_FRAME, true, "a gap between stepping down and back up")
+	eq(Residents.NEAR < Residents.FAR and Residents.FAR <= Residents.DRAW_DISTANCE, true, "update bands")
+	eq(Residents.MID_RATE > Residents.FAR_RATE, true, "farther residents update less often")
 end)
 
 test("a resident's plan: walks and holds over time", function()
