@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
@@ -976,7 +977,9 @@ function HudController.Start()
 		end
 		if current then
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
-			hud.trackerPay.Text = if def then Format.cash(def.pay) else ""
+			hud.trackerPay.Text = if def
+				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
+				else ""
 			hud.trackerName.Text =
 				`{if def then def.displayName else "Job"} · {if npc then npc.displayName else ""}`
 			local working = current.phase == "Working"

@@ -22,6 +22,7 @@ local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -588,7 +589,7 @@ local function callRow(parent: Instance, order: number, call: CallInfo, now: num
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.fromScale(1, 0.5),
 			Size = UDim2.fromOffset(80, 20),
-			Text = Format.cash(job.pay),
+			Text = Format.cash((DogWalks.terms(job, if call.pack then #call.pack else nil))),
 			TextColor3 = if call.status == "Finished" then C.EmeraldDark else INK_MUTED,
 			Font = Theme.Fonts.Heavy,
 			TextSize = 15,
@@ -673,7 +674,9 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 			darkCard(
 				body,
 				nextOrder(),
-				`{activeJob.displayName}  ·  {Format.cash(activeJob.pay)}`,
+				`{activeJob.displayName}  ·  {Format.cash(
+					(DogWalks.terms(activeJob, if active.pack then #active.pack else nil))
+				)}`,
 				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
 			)
 		end
@@ -1084,9 +1087,12 @@ local function showCall(call: CallInfo)
 	ui.callName.Text = npc.displayName
 	ui.callPlace.Text = `📍 {npc.place}`
 	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else ""}”`
-	ui.callJob.Text = job.displayName
-	ui.callPay.Text = Format.cash(job.pay)
-	ui.callStats.Text = `⚡ {job.xp} XP     ⏱ {jobTime(job.estimatedSeconds)}     🧤 {gearText(job)}`
+	-- (A group dog walk: how many dogs, and the pay, XP and time for that many.)
+	local dogs = if call.pack then #call.pack else nil
+	local pay, xp, seconds = DogWalks.terms(job, dogs)
+	ui.callJob.Text = if dogs then `{job.displayName} · {dogs} dogs` else job.displayName
+	ui.callPay.Text = Format.cash(pay)
+	ui.callStats.Text = `⚡ {xp} XP     ⏱ {jobTime(seconds)}     🧤 {gearText(job)}`
 	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"
 	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
 	ui.callView.Visible = true

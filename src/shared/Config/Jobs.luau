@@ -11,6 +11,9 @@
 --     sponge, rinse the suds off with the hose, then polish it dry with a cloth.
 --   * Dog walking (Milestone 3): pick the dog up at the customer's door, walk it past the route's
 --     stops in order, optionally on to two extra stops for a tip, then bring it home (Config/DogWalks).
+--   * Group dog walk (Milestone 3): a dog owner calls; pick up their dog and the nearest other dogs
+--     (2 dogs at level 4, 3 at level 5, 4 at level 6), walk them together past the route's stops,
+--     then bring each one home.
 --   * Window cleaning (Milestone 3): the customer's ground-floor windows are dirty. Wash them with a
 --     strip washer on a pole (the grime turns to a soapy film), then squeegee them dry
 --     (Config/Windows).
@@ -97,14 +100,15 @@ export type Step = {
 	sameSpotsAs: number?, -- use the spots of an earlier step (water the flowers just planted)
 	-- Where the spots go: on the site's parts (default), on the car parked at the site (on its
 	-- sides and top, at the height they are), on the building's ground-floor window panes, or a dog
-	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door).
+	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door; "Collect" is
+	-- a group walk's other dogs, picked up at their doors).
 	-- "Yard": fallen leaves over the lawn or a place's area (Config/Leaves), on the ground there.
 	-- "Room": the floor of an apartment's living room (not under the furniture). "Furniture": the tops
 	-- of its dusty furniture.
 	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
 	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
 	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving")?,
-	route: ("Out" | "Extras" | "Back" | "Delivery")?,
+	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
 	hint: string?, -- what the job card says once the player may move on ("100% earns a bigger tip")
@@ -112,6 +116,14 @@ export type Step = {
 	-- walking along a window doesn't wipe it all at once (top first; the blower: nearest first).
 	-- Nil: everything in reach at once.
 	pace: number?,
+}
+
+export type PackSize = {
+	level: number,
+	dogs: number,
+	pay: number,
+	xp: number,
+	estimatedSeconds: number,
 }
 
 export type JobDef = {
@@ -141,6 +153,9 @@ export type JobDef = {
 	-- up at the market first).
 	pickupName: string?,
 	lasting: boolean?, -- false: nothing stays at the site when the job ends (default true)
+	-- A group dog walk: how many dogs from which player level, and the pay, XP and time for each
+	-- size (Config/DogWalks.terms). The job's own pay, XP and time are the smallest size's.
+	pack: { PackSize }?,
 	steps: { Step },
 }
 
@@ -324,6 +339,85 @@ local Jobs: { [string]: JobDef } = {
 			},
 			{
 				label = "Bring {dog} home",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Back",
+				inOrder = true,
+				cellSize = 0,
+				coverage = 0,
+				reach = 6,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+		},
+	},
+	GroupDogWalk = {
+		id = "GroupDogWalk",
+		displayName = "Group Dog Walk",
+		work = "group dog walks",
+		done = "the group walk",
+		order = 11,
+		unlockLevel = 4,
+		-- The pay, XP and time below are for two dogs; `pack` has them for each size.
+		pay = 125,
+		xp = 55,
+		estimatedSeconds = 100,
+		minSeconds = 40,
+		completionThreshold = 1,
+		tipFrom = "Extras",
+		lasting = false,
+		-- How many dogs by the player's level: 2 at level 4, 3 at level 5, all 4 at level 6.
+		pack = {
+			{ level = 4, dogs = 2, pay = 125, xp = 55, estimatedSeconds = 100 },
+			{ level = 5, dogs = 3, pay = 150, xp = 65, estimatedSeconds = 120 },
+			{ level = 6, dogs = 4, pay = 175, xp = 75, estimatedSeconds = 150 },
+		},
+		steps = {
+			{
+				label = "Pick up the dogs",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Collect",
+				inOrder = true,
+				cellSize = 0,
+				coverage = 0,
+				reach = 7,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+			{
+				label = "Walk the dogs",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Out",
+				inOrder = true,
+				cellSize = 0,
+				coverage = 0,
+				reach = 7,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+			{
+				label = "Extra stops for a tip",
+				kind = "Stop",
+				tool = "Leash",
+				surface = "Route",
+				route = "Extras",
+				inOrder = true,
+				threshold = 0,
+				moveOnLabel = "Head home  ▸",
+				hint = "1 extra stop: 10% tip  ·  both: 20%",
+				cellSize = 0,
+				coverage = 0,
+				reach = 7,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+			{
+				label = "Bring the dogs home",
 				kind = "Stop",
 				tool = "Leash",
 				surface = "Route",

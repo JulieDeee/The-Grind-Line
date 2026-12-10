@@ -1,6 +1,7 @@
 -- The dogs on walks (Config/DogWalks), drawn on every player's screen for every player walking
--- one. The server only says who has which dog (the character's "Dog", "DogName", "DogCoat" and
--- "DogSize" attributes, see EquipmentService); each screen does the rest:
+-- one or more (a group walk has up to four: "Dog2", "DogName2"... for the second, and so on). The
+-- server only says who has which dog (the character's "Dog", "DogName", "DogCoat" and "DogSize"
+-- attributes, see EquipmentService); each screen does the rest:
 --   * The dog is a rigged model from ReplicatedStorage.Dogs (one skinned MeshPart). Its own walk
 --     and idle keyframes are read and played on its bones from code: no animation assets, so
 --     nothing to own or upload. Walk and idle blend by how fast the dog is going, and the walk
@@ -29,8 +30,18 @@ local TRAIL_STEP = 0.4 -- studs between remembered points of the walker's path
 local TRAIL_KEEP = 40 -- studs of path remembered
 local CATCH_UP = 1.6 -- the dog can go this much faster than its walker to catch up
 local SNAP = 30 -- further than this from where it should be, it just appears there
+local MAX_LAG = 5 -- a dog stopped to sniff moves on once it's this far from its place
 local TURN_RATE = 6 -- how quickly it turns to face where it's going (per second)
 local LEASH_COLOR = Color3.fromRGB(150, 36, 40)
+-- Where each dog walks (a group walk has up to four): studs behind along the path and out to the
+-- right. Slot 1 is the customer's dog; the others spread out around it.
+local PLACES = {
+	{ behind = BEHIND, side = SIDE },
+	{ behind = 4.8, side = 0.9 },
+	{ behind = 3.9, side = 4.3 },
+	{ behind = 6.4, side = 3.1 },
+}
+local MAX_DOGS = #PLACES
 
 type Track = { times: { number }, poses: { CFrame } }
 type Clip = { length: number, tracks: { [string]: Track } }
@@ -38,6 +49,7 @@ type Anim = { walk: Clip, idle: Clip }
 
 type Dog = {
 	owner: Model,
+	slot: number,
 	breed: DogWalks.Breed,
 	size: number,
 	model: Model,
@@ -51,13 +63,19 @@ type Dog = {
 	speed: number,
 	phase: number, -- 0-1 through the walk loop
 	idleTime: number,
+	nature: DogWalks.Nature, -- how it walks and idles
+	seed: number, -- so its weaving and looking about isn't in step with the others
+	nextSniff: number, -- os.clock() of its next stop to sniff (a Sniffer)
+	sniffUntil: number,
+	tilt: number, -- nose down while sniffing (radians)
+	stillFor: number, -- seconds it has been standing
 	leash: Beam,
 	leashStart: Attachment,
 	leashEnd: Attachment,
 	leashEndPart: BasePart,
 }
 
-local dogs: { [Model]: Dog } = {}
+local dogs: { [Model]: { [number]: Dog } } = {} -- by walker, then slot
 local clips: { [string]: Anim } = {} -- by model name, read once
 
 -- A KeyframeSequence as per-bone lists of (time, pose).
@@ -137,12 +155,16 @@ local function isLeg(name: string): boolean
 		or string.find(name, "foot") ~= nil
 end
 
-local function remove(owner: Model)
-	local dog = dogs[owner]
-	if not dog then
+local function remove(owner: Model, slot: number)
+	local walking = dogs[owner]
+	local dog = walking and walking[slot]
+	if not walking or not dog then
 		return
 	end
-	dogs[owner] = nil
+	walking[slot] = nil
+	if next(walking) == nil then
+		dogs[owner] = nil
+	end
 	dog.leash:Destroy()
 	dog.leashStart:Destroy()
 	dog.leashEndPart:Destroy()
@@ -157,9 +179,14 @@ local function remove(owner: Model)
 	end)
 end
 
-local function add(owner: Model)
-	remove(owner)
-	local breedId = owner:GetAttribute("Dog")
+-- The attribute names for a slot: "Dog", "DogName"... for 1; "Dog2", "DogName2"... for 2.
+local function attr(name: string, slot: number): string
+	return if slot == 1 then name else `{name}{slot}`
+end
+
+local function add(owner: Model, slot: number)
+	remove(owner, slot)
+	local breedId = owner:GetAttribute(attr("Dog", slot))
 	local breed = if type(breedId) == "string" then DogWalks.BREEDS[breedId] else nil
 	local folder = ReplicatedStorage:FindFirstChild("Dogs")
 	local template = breed and folder and folder:FindFirstChild(breed.model)
@@ -175,7 +202,7 @@ local function add(owner: Model)
 		return
 	end
 	local model = Instance.new("Model")
-	model.Name = `Dog {owner.Name}`
+	model.Name = `Dog {owner.Name} {slot}`
 	local body: BasePart? = nil
 	for _, child in template:GetChildren() do
 		if child:IsA("MeshPart") then
@@ -194,15 +221,18 @@ local function add(owner: Model)
 		model:Destroy()
 		return
 	end
-	local sizeValue = owner:GetAttribute("DogSize")
+	local sizeValue = owner:GetAttribute(attr("DogSize", slot))
 	local size = if type(sizeValue) == "number" then math.clamp(sizeValue, 0.6, 1.4) else 1
 	model.PrimaryPart = body
 	if size ~= 1 then
 		model:ScaleTo(size)
 	end
 	-- The coat: the fur's colors tinted.
-	local coatName = owner:GetAttribute("DogCoat")
+	local coatName = owner:GetAttribute(attr("DogCoat", slot))
 	local coat = if type(coatName) == "string" then breed.coats[coatName] else nil
+	local natureName = owner:GetAttribute(attr("DogNature", slot))
+	local nature = (if type(natureName) == "string" then DogWalks.NATURES[natureName] else nil)
+		or DogWalks.NATURES.Steady
 	local look = body:FindFirstChildOfClass("SurfaceAppearance")
 	if coat and look then
 		pcall(function()
@@ -242,13 +272,16 @@ local function add(owner: Model)
 	leash.Transparency = NumberSequence.new(0)
 	leash.Parent = endPart
 
-	-- Start just behind the walker, on the leash side (at the front door).
-	local start = root.Position - root.CFrame.LookVector * BEHIND + root.CFrame.RightVector * SIDE
+	-- Start just behind the walker, in its place (at its front door).
+	local place = PLACES[slot]
+	local start = root.Position - root.CFrame.LookVector * place.behind + root.CFrame.RightVector * place.side
 	local ground = groundBelow(start, { owner, model }) or (root.Position.Y - 3)
 	local look3 = root.CFrame.LookVector
 	model.Parent = Workspace
-	dogs[owner] = {
+	dogs[owner] = dogs[owner] or {}
+	(dogs[owner] :: { [number]: Dog })[slot] = {
 		owner = owner,
+		slot = slot,
 		breed = breed,
 		size = size,
 		model = model,
@@ -262,6 +295,12 @@ local function add(owner: Model)
 		speed = 0,
 		phase = 0,
 		idleTime = math.random() * anim.idle.length,
+		nature = nature,
+		seed = math.random() * 100,
+		nextSniff = os.clock() + (nature.sniffEvery or 0) * (0.5 + math.random()),
+		sniffUntil = 0,
+		tilt = 0,
+		stillFor = 0,
 		leash = leash,
 		leashStart = leashStart,
 		leashEnd = leashEnd,
@@ -299,29 +338,43 @@ local function step(dog: Dog, dt: number)
 		end
 	end
 
-	-- Where it should be: a little behind on the path, out to the right (the leash hand).
-	local spot = alongTrail(trail, BEHIND)
+	-- Where it should be: a little behind on the path, out to the right (the leash hand); in a group,
+	-- in its own place.
+	local place = PLACES[dog.slot]
+	local nature = dog.nature
+	local now = os.clock()
+	local walkerSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
+	-- Its nature: a little ahead or behind, weaving side to side as it goes.
+	local spot = alongTrail(trail, math.max(0.8, place.behind - nature.lead))
+	local sideBy = place.side + (if walkerSpeed > 1 then math.sin(now * 1.4 + dog.seed) * nature.weave else 0)
 	local ahead = here - spot
 	local flatAhead = Vector3.new(ahead.X, 0, ahead.Z)
 	local side = if flatAhead.Magnitude > 0.1
-		then flatAhead.Unit:Cross(Vector3.yAxis) * SIDE
-		else root.CFrame.RightVector * SIDE
+		then flatAhead.Unit:Cross(Vector3.yAxis) * sideBy
+		else root.CFrame.RightVector * sideBy
 	local goal = spot + side
 	local pos = dog.position
 	local toGoal = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 	local distance = toGoal.Magnitude
-	local walkerSpeed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 	if distance > SNAP then
 		pos = Vector3.new(goal.X, pos.Y, goal.Z)
 		distance = 0
 	end
 	-- Move toward it: at the walker's pace, faster when behind, easing in when close.
-	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP
-	local wanted = math.min(walkerSpeed * 0.9 + distance * 3, maxSpeed)
-	if distance < 0.35 then
+	local maxSpeed = math.max(walkerSpeed, DogWalks.WALK_SPEED) * CATCH_UP * nature.pace
+	local wanted = math.min(walkerSpeed * 0.9 + distance * 3 * nature.pace, maxSpeed)
+	-- A Sniffer stops now and then to sniff something, but never once it's fallen behind.
+	if nature.sniffEvery and walkerSpeed > 2 and now >= dog.nextSniff and distance < 3 then
+		dog.sniffUntil = now + 1.3
+		dog.nextSniff = now + nature.sniffEvery * (0.7 + math.random() * 0.6)
+	end
+	local sniffing = now < dog.sniffUntil and distance < MAX_LAG
+	if distance < 0.35 or sniffing then
 		wanted = 0
 	end
+	dog.tilt += ((if sniffing then 0.14 else 0) - dog.tilt) * math.min(1, dt * 5)
 	dog.speed += (wanted - dog.speed) * math.min(1, dt * 6)
+	dog.stillFor = if dog.speed < 0.5 then dog.stillFor + dt else 0
 	local move = if distance > 1e-3 then toGoal.Unit * math.min(dog.speed * dt, distance) else Vector3.zero
 	pos += move
 
@@ -329,6 +382,10 @@ local function step(dog: Dog, dt: number)
 	local face = if dog.speed > 0.5 and move.Magnitude > 1e-4 then move else Vector3.new(ahead.X, 0, ahead.Z)
 	if face.Magnitude > 0.05 then
 		local wantHeading = math.atan2(-face.X, -face.Z)
+		if dog.stillFor > 1.2 then
+			-- Standing about: it looks around (how much is its nature).
+			wantHeading += math.sin(now * 0.55 + dog.seed) * nature.lookAround
+		end
 		local diff = (wantHeading - dog.heading + math.pi) % (2 * math.pi) - math.pi
 		dog.heading += diff * math.min(1, dt * TURN_RATE)
 	end
@@ -340,15 +397,17 @@ local function step(dog: Dog, dt: number)
 	end
 	dog.position = pos
 	local height = dog.breed.height * dog.size
-	dog.body.CFrame = CFrame.new(pos + Vector3.new(0, height, 0)) * CFrame.Angles(0, dog.heading, 0)
+	dog.body.CFrame = CFrame.new(pos + Vector3.new(0, height, 0))
+		* CFrame.Angles(0, dog.heading, 0)
+		* CFrame.Angles(-dog.tilt, 0, 0)
 
 	-- Animate: walk and idle blended by speed; the walk plays at the pace it's going.
 	local breed = dog.breed
 	local pace = math.clamp(dog.speed / DogWalks.WALK_SPEED, 0, 1.5)
-	local stride = 1 + (breed.stride - 1) * math.clamp(pace, 0, 1)
+	local stride = (1 + (breed.stride - 1) * math.clamp(pace, 0, 1)) * nature.stride
 	local walkRate = dog.speed / (breed.walkSpeed * dog.size * stride)
 	dog.phase = (dog.phase + dt * walkRate / dog.anim.walk.length) % 1
-	dog.idleTime = (dog.idleTime + dt) % dog.anim.idle.length
+	dog.idleTime = (dog.idleTime + dt * nature.idleRate) % dog.anim.idle.length
 	local blend = math.clamp(dog.speed / 2.5, 0, 1)
 	local walkT = dog.phase * dog.anim.walk.length
 	for name, bone in dog.bones do
@@ -393,25 +452,34 @@ local function step(dog: Dog, dt: number)
 end
 
 local function watch(character: Model)
-	local function update()
-		if character:GetAttribute("Dog") then
-			if not dogs[character] then
-				add(character)
+	local function update(slot: number)
+		if character:GetAttribute(attr("Dog", slot)) then
+			local walking = dogs[character]
+			if not (walking and walking[slot]) then
+				add(character, slot)
 			end
 		else
-			remove(character)
+			remove(character, slot)
 		end
 	end
-	character:GetAttributeChangedSignal("Dog"):Connect(update)
+	for slot = 1, MAX_DOGS do
+		character:GetAttributeChangedSignal(attr("Dog", slot)):Connect(function()
+			update(slot)
+		end)
+	end
 	character.AncestryChanged:Connect(function(_, parent)
 		if not parent then
-			remove(character)
+			for slot = 1, MAX_DOGS do
+				remove(character, slot)
+			end
 		end
 	end)
 	-- A character that just arrived may not have its parts yet (a respawn mid-walk).
 	task.spawn(function()
 		character:WaitForChild("HumanoidRootPart", 10)
-		update()
+		for slot = 1, MAX_DOGS do
+			update(slot)
+		end
 	end)
 end
 
@@ -427,8 +495,10 @@ function DogController.Start()
 	end
 	Players.PlayerAdded:Connect(watchPlayer)
 	RunService.RenderStepped:Connect(function(dt)
-		for _, dog in dogs do
-			step(dog, math.min(dt, 0.1))
+		for _, walking in dogs do
+			for _, dog in walking do
+				step(dog, math.min(dt, 0.1))
+			end
 		end
 	end)
 end

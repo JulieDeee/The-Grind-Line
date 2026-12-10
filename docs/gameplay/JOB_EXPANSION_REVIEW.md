@@ -518,3 +518,48 @@ level 1 job.
 Tested in Studio as a new player (level 1, 0 stars): ten calls were garden cleanup (Mrs.
 Henderson, Mr. Brooks) and groceries from all four grocery customers; nothing else rang. A
 delivery finished at 100% paid $45 + $9, 20 XP and +1 ★.
+
+### Group dog walk (2026-12-09)
+
+The owner's dog walking progression, filling the mid-game gap grocery delivery left:
+
+| Level | Dogs | Base pay | Biggest tip (20%) | Total | XP |
+|---|---|---|---|---|---|
+| 3 | 1 (Dog Walking) | $100 | $20 | $120 | 45 |
+| 4 | 2 | $125 | $25 | $150 | 55 |
+| 5 | 3 | $150 | $30 | $180 | 65 |
+| 6 | 4 | $175 | $35 | $210 | 75 |
+
+- **Job** (Config/Jobs `GroupDogWalk`, `pack`): from level 4. The dog's owner calls (Mr. Alvarez,
+  Ms. Rivera, Mrs. Morgan or Mr. Davis); the call card says how many dogs and shows that size's
+  pay, XP and time (100, 120 or 150 s). The size is set when the call rings, by the player's level.
+- **The pack** (Config/DogWalks `choosePack`): the caller's dog and the nearest other dogs whose
+  homes nobody else has reserved. Their homes are held for the player from the ring until the job
+  ends (JobService `reserve`, `heldWith`), so nobody else walks those dogs meanwhile. With fewer
+  than 2 dogs free, no group walk is offered.
+- **Four steps** (Config/DogWalks `groupLegs`): pick up the other dogs (the guide goes to each door,
+  nearest first: "Rocco at 12 Oak Ln"); walk a park loop (the dog walk's ParkEast or ParkWest
+  route); the two optional extra stops for the 10% and 20% tips; then the route home and each
+  dog's own door ("Sunny's home"), the opposite way round, the caller's dog last. Each dog joins the
+  pack, on its own leash, at its door, and fades away at its door when it's home. Pay comes at the
+  end, as for every job.
+- **Several dogs at once** (EquipmentService, DogController): up to four, each in its own place
+  behind and beside the walker, each with its own leash to the hand. The character carries
+  "Dog"/"DogName"/"DogCoat"/"DogSize"/"DogNature" for the first dog, "Dog2"... for the second and
+  so on.
+- **Natures** (Config/DogWalks `NATURES`, NPCs `dog.nature`), so a pack doesn't move as one:
+  Rocco is **Eager** (out in front, quick little steps, fidgety when stopped), Sunny **Playful**
+  (weaves side to side, looks around at everything), Biscuit **Calm** (an older dog: ambles a
+  little behind with long slow steps, breathes slowly when stopped), Pepper a **Sniffer** (stops
+  now and then to sniff, nose down, then trots to catch up). They differ in pace, stride, weaving,
+  idle speed and how much they look about. Every dog stays manageable: a sniffing dog moves on once
+  it is 5 studs out of place, and any dog trots back to its place when it falls behind.
+
+Tested in Studio: at level 6 Mr. Davis's call was "Group Dog Walk · 4 dogs", 75 XP, 2 min.
+Arriving gave Pepper and Biscuit (the same building), then Rocco at 12 Oak Ln and Sunny at 3 Birch
+Ct joined; the park loop and both extra stops; then Sunny, Rocco, Biscuit and Pepper were each
+taken home. It paid $175 + $35 (100%) and 75 XP, and the walking pace went back to normal. A level 4
+walk took 2 dogs ($125 + $13 at 95%, 55 XP), a level 5 walk 3 ($150 + $15, 65 XP); the one-dog walk
+still pays $100. Over 14 s of walking Pepper stopped once to sniff and was never more than 3.7
+studs away. After a group walk all four owners could call again. Every other job still rings,
+starts and pays. Not tested with two players.

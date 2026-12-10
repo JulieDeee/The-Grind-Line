@@ -43,7 +43,9 @@ local CAN = Color3.fromRGB(64, 150, 120)
 type Holding = { tool: Jobs.Tool, ahead: number }
 local current: { [Player]: Holding } = {}
 type Dog = NPCs.Dog?
-local dogs: { [Player]: Dog } = {} -- the dog each player is walking
+-- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
+local dogs: { [Player]: { [number]: NPCs.Dog } } = {}
+local MAX_DOGS = 4
 local LEASH = Color3.fromRGB(150, 36, 40)
 
 local function part(
@@ -940,20 +942,26 @@ local function remove(player: Player)
 	end
 end
 
--- Puts the dog on the character (every screen draws it) and sets the walking pace.
+-- Puts the dogs on the character (every screen draws them) and sets the walking pace. Slot 1's
+-- attributes are "Dog", "DogName", "DogCoat" and "DogSize"; slot 2's "Dog2", "DogName2" and so on.
 local function applyDog(player: Player)
 	local character = player.Character
 	if not character then
 		return
 	end
-	local dog = dogs[player]
-	character:SetAttribute("Dog", if dog then dog.breed else nil)
-	character:SetAttribute("DogName", if dog then dog.name else nil)
-	character:SetAttribute("DogCoat", if dog then dog.coat else nil)
-	character:SetAttribute("DogSize", if dog then dog.size else nil)
+	local walking = dogs[player] or {}
+	for slot = 1, MAX_DOGS do
+		local dog = walking[slot]
+		local suffix = if slot == 1 then "" else tostring(slot)
+		character:SetAttribute(`Dog{suffix}`, if dog then dog.breed else nil)
+		character:SetAttribute(`DogName{suffix}`, if dog then dog.name else nil)
+		character:SetAttribute(`DogCoat{suffix}`, if dog then dog.coat else nil)
+		character:SetAttribute(`DogSize{suffix}`, if dog then dog.size else nil)
+		character:SetAttribute(`DogNature{suffix}`, if dog then dog.nature else nil)
+	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.WalkSpeed = if dog then DogWalks.WALK_SPEED else StarterPlayer.CharacterWalkSpeed
+		humanoid.WalkSpeed = if next(walking) then DogWalks.WALK_SPEED else StarterPlayer.CharacterWalkSpeed
 	end
 end
 
@@ -1003,8 +1011,27 @@ end
 
 -- The player is walking this dog (until the equipment is taken away).
 function EquipmentService.walkDog(player: Player, dog: Dog)
-	dogs[player] = dog
+	dogs[player] = if dog then { [1] = dog } else nil
 	applyDog(player)
+end
+
+-- A group walk: one more dog on the leash, in this slot (2 to 4).
+function EquipmentService.addDog(player: Player, slot: number, dog: Dog)
+	if not dog or slot < 1 or slot > MAX_DOGS then
+		return
+	end
+	dogs[player] = dogs[player] or {}
+	(dogs[player] :: { [number]: NPCs.Dog })[slot] = dog
+	applyDog(player)
+end
+
+-- A group walk: the dog in this slot is home (it fades away at its door).
+function EquipmentService.dropDog(player: Player, slot: number)
+	local walking = dogs[player]
+	if walking and walking[slot] then
+		walking[slot] = nil
+		applyDog(player)
+	end
 end
 
 -- Takes the equipment away (the job ended).

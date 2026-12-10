@@ -85,6 +85,40 @@ DogWalks.BREEDS = {
 	},
 } :: { [string]: Breed }
 
+-- How a dog walks and idles, so a group of them doesn't move as one. Every dog still keeps up: it
+-- never lags more than a few studs, however it's built.
+export type Nature = {
+	lead: number, -- studs ahead of (+) or behind (-) its usual place by the walker
+	pace: number, -- how quickly it trots back to its place when it falls behind (1 = usual)
+	stride: number, -- how big its steps are (1 = the walk as made)
+	weave: number, -- studs it drifts side to side as it walks
+	sniffEvery: number?, -- seconds between stops to sniff something (none: it doesn't)
+	idleRate: number, -- how fast it breathes and wags standing still (1 = as made)
+	lookAround: number, -- how far it turns to look about while standing (radians)
+}
+
+DogWalks.NATURES = {
+	-- Out in front, quick little steps, fidgety when it has to wait.
+	Eager = { lead = 1.3, pace = 1.2, stride = 0.92, weave = 0.15, idleRate = 1.4, lookAround = 0.45 },
+	-- Weaves about and looks around at everything.
+	Playful = { lead = 0.4, pace = 1.1, stride = 1, weave = 0.9, idleRate = 1.2, lookAround = 0.8 },
+	-- An older dog: ambles a little behind with long, slow steps and breathes slowly when stopped.
+	Calm = { lead = -0.9, pace = 0.9, stride = 1.1, weave = 0, idleRate = 0.7, lookAround = 0.15 },
+	-- Stops now and then to sniff something, then trots to catch up.
+	Sniffer = {
+		lead = -0.2,
+		pace = 1.15,
+		stride = 1,
+		weave = 0.3,
+		sniffEvery = 6,
+		idleRate = 1,
+		lookAround = 0.35,
+	},
+} :: { [string]: Nature }
+
+-- A dog with no nature given walks like this.
+DogWalks.NATURES.Steady = { lead = 0, pace = 1, stride = 1, weave = 0, idleRate = 1, lookAround = 0.3 }
+
 local stops: { [string]: Stop } = {
 	MainStreet = { name = "Main Street", x = -110, z = -18 },
 	MainWestEnd = { name = "West end of Main Street", x = -225, z = -18 },
@@ -179,6 +213,130 @@ function DogWalks.quality(extrasDone: number, extrasTotal: number): number
 		return 0.95
 	end
 	return 0.85
+end
+
+-- Group dog walks (Config/Jobs GroupDogWalk) --------------------------------------------------
+-- A dog owner calls; the walk takes their dog and the nearest other dogs whose owners aren't busy
+-- with another player. The walker picks the others up at their doors (nearest first), walks the
+-- route with all of them, then takes each home in the opposite order, the caller's dog last.
+
+-- The routes a group walk can take (the park loops: room for a pack).
+DogWalks.GROUP_ROUTES = { "ParkEast", "ParkWest" }
+
+export type PackDog = { name: string, address: string } -- a dog's name and where it lives
+type PackSize = { level: number, dogs: number, pay: number, xp: number, estimatedSeconds: number }
+type HasPack = { pay: number, xp: number, estimatedSeconds: number, pack: { PackSize }? }
+
+-- The pack size for a player of this level: the biggest one their level has reached, if any.
+function DogWalks.packFor(job: HasPack, level: number): PackSize?
+	local best: PackSize? = nil
+	for _, size in job.pack or {} do
+		if level >= size.level and (not best or size.dogs > best.dogs) then
+			best = size
+		end
+	end
+	return best
+end
+
+-- Pay, XP and estimated seconds for a job: a group walk's by how many dogs, else the job's own.
+function DogWalks.terms(job: HasPack, dogs: number?): (number, number, number)
+	for _, size in job.pack or {} do
+		if size.dogs == dogs then
+			return size.pay, size.xp, size.estimatedSeconds
+		end
+	end
+	return job.pay, job.xp, job.estimatedSeconds
+end
+
+-- Which addresses' dogs go on a walk called from `caller`: the caller first, then the nearest of
+-- `others` (their pickups), `count` in all (fewer if there aren't enough).
+function DogWalks.choosePack(caller: string, others: { string }, count: number): { string }
+	local home = DogWalks.PICKUPS[caller]
+	local out = { caller }
+	if not home then
+		return out
+	end
+	local left = {}
+	for _, address in others do
+		if address ~= caller and DogWalks.PICKUPS[address] then
+			table.insert(left, address)
+		end
+	end
+	table.sort(left, function(a, b)
+		local pa, pb = DogWalks.PICKUPS[a], DogWalks.PICKUPS[b]
+		local da = (pa.x - home.x) ^ 2 + (pa.z - home.z) ^ 2
+		local db = (pb.x - home.x) ^ 2 + (pb.z - home.z) ^ 2
+		return if da == db then a < b else da < db
+	end)
+	for i = 1, math.min(count - 1, #left) do
+		table.insert(out, left[i])
+	end
+	return out
+end
+
+-- A group walk's four parts as stop lists: the other dogs' doors (nearest next each time, from the
+-- caller's), the route out, its extras, then the route back and each dog's door in the opposite
+-- order, the caller's last. Also, for each stop of the first and last parts, which dog (its index
+-- in `pack`) is picked up or brought home there.
+function DogWalks.groupLegs(
+	route: Route,
+	pack: { PackDog }
+): ({ Stop }, { Stop }, { Stop }, { Stop }, { number }, { number })
+	local collect, collectDogs = {}, {}
+	local order = { 1 }
+	local at = DogWalks.PICKUPS[pack[1].address]
+	local left = {}
+	for i = 2, #pack do
+		table.insert(left, i)
+	end
+	while #left > 0 and at do
+		local bestIndex, bestDistance = 1, math.huge
+		for k, i in left do
+			local p = DogWalks.PICKUPS[pack[i].address]
+			local d = if p then (p.x - at.x) ^ 2 + (p.z - at.z) ^ 2 else math.huge
+			if d < bestDistance then
+				bestIndex, bestDistance = k, d
+			end
+		end
+		local i = table.remove(left, bestIndex) :: number
+		local p = DogWalks.PICKUPS[pack[i].address]
+		if p then
+			table.insert(collect, { name = `{pack[i].name} at {pack[i].address}`, x = p.x, z = p.z })
+			table.insert(collectDogs, i)
+			table.insert(order, i)
+			at = p
+		end
+	end
+	local back, backDogs = table.clone(route.back), {}
+	for _ in route.back do
+		table.insert(backDogs, 0) -- (no dog changes hands on the way)
+	end
+	for k = #order, 1, -1 do
+		local i = order[k]
+		local p = DogWalks.PICKUPS[pack[i].address]
+		if p then
+			table.insert(back, { name = `{pack[i].name}'s home`, x = p.x, z = p.z })
+			table.insert(backDogs, i)
+		end
+	end
+	return collect, route.out, route.extras, back, collectDogs, backDogs
+end
+
+-- Straight-line length of a whole group walk from the caller's door, with or without the extras.
+function DogWalks.groupLength(route: Route, pack: { PackDog }, withExtras: boolean): number
+	local collect, out, extras, back = DogWalks.groupLegs(route, pack)
+	local start = DogWalks.PICKUPS[pack[1].address]
+	local path: { { x: number, z: number } } = { start }
+	for _, list in { collect, out, if withExtras then extras else {}, back } do
+		for _, stop in list do
+			table.insert(path, stop)
+		end
+	end
+	local total = 0
+	for i = 2, #path do
+		total += distance(path[i - 1], path[i])
+	end
+	return total
 end
 
 return DogWalks

@@ -34,6 +34,9 @@ export type CallInfo = {
 	isCallBack: boolean?, -- the player called this customer back, so the phone doesn't ring
 	calledBack: boolean?, -- on a missed/declined call: already called back
 	line: string?, -- what the customer says (picked by the server: first call, returning, regular)
+	-- A group dog walk: the customers whose dogs come along, the caller first (its pay goes by how
+	-- many, Config/DogWalks.terms).
+	pack: { string }?,
 }
 
 export type CallState = {

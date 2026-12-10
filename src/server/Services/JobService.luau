@@ -127,6 +127,10 @@ type Job = {
 	-- Dog walks: the route walked and each stop's name (by spot index).
 	routeId: string?,
 	stopNames: { string }?,
+	-- Group dog walks: the customers whose dogs come along (the caller first; their dog is slot 1),
+	-- and the dog picked up (positive slot) or brought home (negative) at a stop, by spot index.
+	pack: { string }?,
+	handOver: { [number]: number }?,
 	-- Fence painting: the picket or post each spot paints (spot i, pieces[i]).
 	boards: { Instance }?,
 	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
@@ -141,6 +145,8 @@ local JobService = {}
 local sites: { [string]: Site } = {}
 local siteByAddress: { [string]: string } = {} -- "16 Oak Ln|Gardening" -> site id
 local reservedBy: { [string]: Player } = {} -- property -> the player it is reserved for
+-- A group dog walk also holds the other dogs' homes: property -> the other properties held with it.
+local heldWith: { [string]: { string } } = {}
 local jobs: { [Player]: Job } = {}
 -- Finished work that stays done (planted flowers, a mowed lawn, a clean car), by site id: the work
 -- as it was when finished (every spot cleared), so a player who joins later sees it too. Taken
@@ -741,6 +747,19 @@ local function scanSites()
 				target = Vector3.zero,
 			}
 			siteByAddress[key] = id
+			-- A group walk starts and ends at the same door.
+			if table.find(npc.jobs, "GroupDogWalk") then
+				local groupId = `{npc.address}:GroupDogWalk`
+				sites[groupId] = {
+					id = groupId,
+					jobType = "GroupDogWalk",
+					address = npc.address,
+					property = npc.address,
+					parts = { marker },
+					target = Vector3.zero,
+				}
+				siteByAddress[`{npc.address}|GroupDogWalk`] = groupId
+			end
 		end
 	end
 	addWindowSites(markers)
@@ -1096,6 +1115,8 @@ local function startWork(job: Job, site: Site)
 	job.earned, job.measured = {}, {}
 	-- A dog walk: one of the pickup's routes, its stops in three parts (Config/DogWalks).
 	local legs: { [string]: { DogWalks.Stop } } = {}
+	-- A group walk: which dog (its slot in job.pack) changes hands at each stop of a part.
+	local handDogs: { [string]: { number } } = {}
 	if def.steps[1] and def.steps[1].route == "Delivery" then
 		-- A grocery order: picked up now, taken to the customer's front door (Config/Groceries).
 		local npc = NPCs[job.npcId]
@@ -1117,16 +1138,38 @@ local function startWork(job: Job, site: Site)
 		job.stopNames = {}
 		removeExtras(job) -- the bags on the counter are in the player's hands now
 	elseif def.steps[1] and def.steps[1].surface == "Route" then
-		local pickup = DogWalks.PICKUPS[site.address]
-		local ids = if pickup then pickup.routes else {}
-		local routeId = ids[random:NextInteger(1, math.max(#ids, 1))]
-		local route = routeId and DogWalks.ROUTES[routeId]
-		if route and pickup then
-			local out, extras, back = DogWalks.legs(route, pickup)
-			legs = { Out = out, Extras = extras, Back = back }
+		if job.pack and #job.pack > 0 then
+			-- A group walk: collect the other dogs, walk a park loop, take each one home.
+			local ids = DogWalks.GROUP_ROUTES
+			local routeId = ids[random:NextInteger(1, #ids)]
+			local pack = {}
+			for _, id in job.pack do
+				local npc = NPCs[id]
+				table.insert(pack, {
+					name = if npc and npc.dog then npc.dog.name else "the dog",
+					address = if npc then npc.address else site.address,
+				})
+			end
+			local collect, out, extras, back, collectDogs, backDogs =
+				DogWalks.groupLegs(DogWalks.ROUTES[routeId], pack)
+			legs = { Collect = collect, Out = out, Extras = extras, Back = back }
+			handDogs = { Collect = collectDogs, Back = backDogs }
 			job.routeId = routeId
+			job.handOver = {}
+			job.stopNames = {}
 		end
-		job.stopNames = {}
+		if not job.handOver then
+			local pickup = DogWalks.PICKUPS[site.address]
+			local ids = if pickup then pickup.routes else {}
+			local routeId = ids[random:NextInteger(1, math.max(#ids, 1))]
+			local route = routeId and DogWalks.ROUTES[routeId]
+			if route and pickup then
+				local out, extras, back = DogWalks.legs(route, pickup)
+				legs = { Out = out, Extras = extras, Back = back }
+				job.routeId = routeId
+			end
+			job.stopNames = {}
+		end
 	end
 	for s, step in def.steps do
 		local same = step.sameSpotsAs and job.steps[step.sameSpotsAs]
@@ -1163,6 +1206,15 @@ local function startWork(job: Job, site: Site)
 		local first = #job.spots + 1
 		table.move(positions, 1, #positions, first, job.spots)
 		table.move(faces, 1, #faces, first, job.normals)
+		-- A group walk: the dogs picked up (slot) and brought home (minus the slot) at these stops.
+		local changes = step.route and handDogs[step.route]
+		if changes and job.handOver then
+			for k, slot in changes do
+				if slot > 0 then
+					job.handOver[first + k - 1] = if step.route == "Collect" then slot else -slot
+				end
+			end
+		end
 		-- The step moves on by itself once every spot is cleared; the player may move it on sooner,
 		-- once its minimum is cleared.
 		job.steps[s] = {
@@ -1290,6 +1342,7 @@ local function send(player: Player, message: string?)
 			clearedCount = cleared,
 			needed = total,
 			minimum = minimum,
+			dogs = if job.pack then #job.pack else nil, -- a group walk: its pay goes by this
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
@@ -1361,11 +1414,24 @@ function JobService.isFree(siteId: string, player: Player?): boolean
 	return holder == nil or holder == player
 end
 
-function JobService.reserve(player: Player, siteId: string): boolean
+function JobService.reserve(player: Player, siteId: string, alsoHold: { string }?): boolean
 	if not JobService.isFree(siteId, player) then
 		return false
 	end
-	reservedBy[sites[siteId].property] = player
+	local property = sites[siteId].property
+	-- A group walk: the other dogs' homes are held too, so nobody else walks those dogs.
+	for _, other in alsoHold or {} do
+		if reservedBy[other] ~= nil and reservedBy[other] ~= player then
+			return false
+		end
+	end
+	reservedBy[property] = player
+	if alsoHold then
+		for _, other in alsoHold do
+			reservedBy[other] = player
+		end
+		heldWith[property] = alsoHold
+	end
 	return true
 end
 
@@ -1373,7 +1439,54 @@ function JobService.release(player: Player, siteId: string?)
 	local site = siteId and sites[siteId]
 	if site and reservedBy[site.property] == player then
 		reservedBy[site.property] = nil
+		for _, other in heldWith[site.property] or {} do
+			if reservedBy[other] == player then
+				reservedBy[other] = nil
+			end
+		end
+		heldWith[site.property] = nil
 	end
+end
+
+-- A group dog walk called by this customer: them first, then up to `count` - 1 of the customers
+-- with the nearest other dogs whose homes nobody else has reserved (Config/DogWalks.choosePack).
+function JobService.packFor(player: Player, npcId: string, count: number): { string }
+	local caller = NPCs[npcId]
+	if not caller or not caller.dog then
+		return {}
+	end
+	local others = {}
+	for _, npc in NPCs do
+		local holder = reservedBy[npc.address]
+		if npc.dog and npc.address ~= caller.address and (holder == nil or holder == player) then
+			table.insert(others, npc.address)
+		end
+	end
+	local ids = {}
+	for _, address in DogWalks.choosePack(caller.address, others, count) do
+		for id, npc in NPCs do
+			if npc.address == address and npc.dog then
+				table.insert(ids, id)
+				break
+			end
+		end
+	end
+	return ids
+end
+
+-- The homes a group walk holds besides the caller's (the other dogs' owners' addresses).
+function JobService.packHomes(pack: { string }?): { string }?
+	if not pack or #pack < 2 then
+		return nil
+	end
+	local homes = {}
+	for i = 2, #pack do
+		local npc = NPCs[pack[i]]
+		if npc then
+			table.insert(homes, npc.address)
+		end
+	end
+	return homes
 end
 
 -- Every property and who has it (the Studio dev panel lists them).
@@ -1405,6 +1518,7 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		step = 1,
 		stepStartedAt = 0,
 		cleared = {},
+		pack = call.pack,
 	}
 	if Jobs[call.jobId].pickupName then
 		task.spawn(setOutOrder, player, jobs[player])
@@ -1455,40 +1569,42 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local npc = NPCs[job.npcId]
 	local quality = math.clamp(qualityOverride or JobService.quality(job), 0, 1)
 	local tipShare, tier = Quality.tierFor(quality)
-	local tip = Quality.tip(def.pay, quality)
+	-- (A group walk pays by how many dogs came along.)
+	local pay, xp = DogWalks.terms(def, if job.pack then #job.pack else nil)
+	local tip = Quality.tip(pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
-	local levelAfter = Levels.fromTotalXp(data.TotalXP + def.xp).level
+	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
 	local starsBefore = data.Stars
 	Net.event("JobReward"):FireClient(player, {
 		npcId = job.npcId,
 		jobId = job.jobId,
-		pay = def.pay,
+		pay = pay,
 		tip = tip,
 		tipShare = tipShare,
-		total = def.pay + tip,
+		total = pay + tip,
 		quality = Quality.percent(quality),
 		tier = tier,
-		xp = def.xp,
+		xp = xp,
 		level = levelAfter,
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
-	EconomyService.addCash(player, def.pay, `Job: {def.displayName}`)
+	EconomyService.addCash(player, pay, `Job: {def.displayName}`)
 	if tip > 0 then
 		EconomyService.addCash(player, tip, `Tip: {if npc then npc.displayName else def.displayName}`)
 	end
-	ProgressionService.addXp(player, def.xp)
+	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	PlayerDataService.update(player, function(d)
 		local stats = d.Stats
-		stats.BaseEarnings += def.pay
+		stats.BaseEarnings += pay
 		stats.TipsEarned += tip
 		stats.ByJob[job.jobId] = (stats.ByJob[job.jobId] or 0) + 1
 		if quality >= 1 then
 			stats.PerfectJobs += 1
 		end
 	end)
-	ContactService.recordJob(player, job.npcId, job.jobId, def.pay + tip)
+	ContactService.recordJob(player, job.npcId, job.jobId, pay + tip)
 	-- A delivery ends with the customer's thanks.
 	local thanks: string? = nil
 	if def.tipFrom == "Time" and npc then
@@ -1590,6 +1706,17 @@ local function advance(player: Player, job: Job, tidied: { number })
 	end
 end
 
+-- A group walk: the dog in this slot (job.pack) goes on the leash (slot) or home (minus the slot).
+local function handDog(player: Player, job: Job, change: number)
+	local slot = math.abs(change)
+	local npc = job.pack and NPCs[job.pack[slot]]
+	if change > 0 then
+		EquipmentService.addDog(player, slot, npc and npc.dog)
+	else
+		EquipmentService.dropDog(player, slot)
+	end
+end
+
 -- The client says it cleared these spots (indices into job.spots). Each one is checked: it exists,
 -- belongs to the current step, isn't already cleared, the player is near it, and the player isn't
 -- clearing faster than the step allows. Refused spots are sent back so the client puts them back.
@@ -1636,6 +1763,9 @@ local function clearSpots(player: Player, indices: unknown)
 			job.counts[s] += 1
 			job.earned[s] += 1
 			table.insert(accepted, index)
+			if job.handOver and job.handOver[index] then
+				handDog(player, job, job.handOver[index])
+			end
 			advance(player, job, accepted)
 		else
 			table.insert(refused, index)

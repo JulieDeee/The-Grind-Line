@@ -957,6 +957,76 @@ test("tool motion", function()
 	eq(y == 0 and z == 0, true, "a circle stays in its plane")
 end)
 
+test("group dog walk", function()
+	local job = Jobs.GroupDogWalk
+	eq(#job.steps, 4, "collect, walk, extras, home")
+	eq(
+		`{job.steps[1].route}/{job.steps[2].route}/{job.steps[3].route}/{job.steps[4].route}`,
+		"Collect/Out/Extras/Back",
+		"the parts"
+	)
+	eq(job.tipFrom, "Extras", "the tip comes from the extra stops")
+	-- The owner's table: 1 dog at level 3 is the dog walk; 2, 3 and 4 dogs at levels 4, 5 and 6.
+	eq(`{Jobs.DogWalking.unlockLevel}/{Jobs.DogWalking.pay}/{Jobs.DogWalking.xp}`, "3/100/45", "one dog")
+	for _, w in { { 4, 2, 125, 55 }, { 5, 3, 150, 65 }, { 6, 4, 175, 75 }, { 9, 4, 175, 75 } } do
+		local size = DogWalks.packFor(job, w[1])
+		eq(size and size.dogs, w[2], `level {w[1]}: {w[2]} dogs`)
+		local pay, xp = DogWalks.terms(job, w[2])
+		eq(`{pay}/{xp}`, `{w[3]}/{w[4]}`, `{w[2]} dogs pay and XP`)
+		eq(Quality.tip(pay, 1), math.floor(w[3] * 0.2 + 0.5), `{w[2]} dogs: the biggest tip is 20%`)
+	end
+	eq(DogWalks.packFor(job, 3), nil, "no group walks before level 4")
+	eq(`{DogWalks.terms(Jobs.Gardening, nil)}`, "50", "other jobs keep their own pay")
+	-- Every dog owner offers it, has something to say about it, and their dog has a nature.
+	local owners = {}
+	for id, npc in NPCs do
+		if npc.dog then
+			table.insert(owners, npc.address)
+			eq(table.find(npc.jobs, "GroupDogWalk") ~= nil, true, `{id} offers group walks`)
+			eq(npc.needs.GroupDogWalk ~= nil and #npc.needs.GroupDogWalk > 0, true, `{id} says why`)
+			eq(DogWalks.NATURES[npc.dog.nature or ""] ~= nil, true, `{npc.dog.name} has a nature`)
+			eq(npc.levelRequired <= job.unlockLevel, true, `{id} calls by level 4`)
+		end
+	end
+	eq(#owners >= 4, true, "enough dogs for a group of 4")
+	-- The pack: the caller first, then the nearest dogs.
+	for _, caller in owners do
+		for n = 2, 4 do
+			local pack = DogWalks.choosePack(caller, owners, n)
+			eq(#pack, n, `{caller}: {n} dogs`)
+			eq(pack[1], caller, "the caller's dog first")
+			local dogs = {}
+			for _, address in pack do
+				table.insert(dogs, { name = address, address = address })
+			end
+			for _, routeId in DogWalks.GROUP_ROUTES do
+				local route = DogWalks.ROUTES[routeId]
+				local collect, _, _, back, collectDogs, backDogs = DogWalks.groupLegs(route, dogs)
+				eq(#collect, n - 1, "a stop for each other dog")
+				-- Every dog goes home, the caller's last, at its own door.
+				local home = {}
+				for k, slot in backDogs do
+					if slot > 0 then
+						table.insert(home, slot)
+						local p = DogWalks.PICKUPS[pack[slot]]
+						eq(back[k].x == p.x and back[k].z == p.z, true, "taken to its own door")
+					end
+				end
+				eq(#home, n, "every dog goes home")
+				eq(home[#home], 1, "the caller's dog last")
+				eq(#collectDogs, n - 1, "every other dog is picked up")
+				-- The shortest walk can't beat the minimum time at walking pace.
+				local seconds = DogWalks.groupLength(route, dogs, false) / DogWalks.WALK_SPEED
+				eq(
+					seconds >= job.minSeconds,
+					true,
+					`{caller} {n} dogs {routeId}: {math.floor(seconds)} s walk`
+				)
+			end
+		end
+	end
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

@@ -26,6 +26,7 @@ local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
@@ -76,7 +77,20 @@ local function addRecent(s: State, call: CallInfo)
 	end
 end
 
+-- A group dog walk for this player: the customers whose dogs come (the caller first), sized by
+-- the player's level (the smallest size below its level, for the Studio dev panel). Nil if it
+-- isn't a group walk; fewer than 2 means there aren't enough free dogs for one.
+local function packFor(player: Player, npcId: string, jobId: string): { string }?
+	local job = Jobs[jobId]
+	if not job or not job.pack then
+		return nil
+	end
+	local size = DogWalks.packFor(job, ProgressionService.getLevel(player)) or job.pack[1]
+	return JobService.packFor(player, npcId, size.dogs)
+end
+
 -- Rings with a customer's job. Their job site is reserved for this player while it rings.
+-- A group dog walk also holds the other dogs' homes.
 local function ring(
 	player: Player,
 	s: State,
@@ -85,7 +99,8 @@ local function ring(
 	siteId: string,
 	isCallBack: boolean
 )
-	JobService.reserve(player, siteId)
+	local pack = packFor(player, npcId, jobId)
+	JobService.reserve(player, siteId, JobService.packHomes(pack))
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -96,6 +111,7 @@ local function ring(
 		time = os.time(),
 		ringEndsAt = Workspace:GetServerTimeNow() + Calls.RING_SECONDS,
 		isCallBack = if isCallBack then true else nil,
+		pack = pack,
 		line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
 			return rng:NextInteger(1, n)
 		end),
@@ -124,6 +140,12 @@ local function customerCalls(npcId: string, jobId: string, level: number, stars:
 	return (job ~= nil and job.starter == true and NPCs[npcId] ~= nil) or customerReady(npcId, level, stars)
 end
 
+-- False for a group dog walk with fewer than 2 dogs free to go on it.
+local function enoughDogs(player: Player, npcId: string, jobId: string): boolean
+	local pack = packFor(player, npcId, jobId)
+	return pack == nil or #pack >= 2
+end
+
 -- Every call the player could get right now: each job their level unlocks, from each customer
 -- who wants it and will call them, at a property nobody else has.
 function CallService.offersFor(player: Player): { Calls.Offer }
@@ -135,7 +157,7 @@ function CallService.offersFor(player: Player): { Calls.Offer }
 			if customerCalls(npcId, jobId, level, stars) then
 				local job = Jobs[jobId]
 				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId)
-				if siteId and JobService.isFree(siteId, player) then
+				if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
 					table.insert(out, { jobId = jobId, npcId = npcId, siteId = siteId })
 				end
 			end
@@ -197,7 +219,7 @@ function CallService.ringJob(player: Player, jobId: string): boolean
 	for n = 1, #ids do
 		local npcId = ids[(last + n - 1) % #ids + 1]
 		local siteId = JobService.siteFor(npcId, jobId)
-		if siteId and JobService.isFree(siteId, player) then
+		if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
 			ring(player, s, npcId, jobId, siteId, false)
 			return true
 		end

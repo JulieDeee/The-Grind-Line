@@ -31,7 +31,8 @@ export type Lines = {
 }
 
 -- A customer's dog: its name, breed and coat (Config/DogWalks), and size (1 = as modeled).
-export type Dog = { name: string, breed: string, coat: string?, size: number? }
+-- A customer's dog. `nature`: how it walks and idles (Config/DogWalks NATURES).
+export type Dog = { name: string, breed: string, coat: string?, size: number?, nature: string? }
 
 export type NPCDef = {
 	id: string,
@@ -98,8 +99,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "12 Oak Ln",
 		place = "12 Oak Ln",
 		personality = "Busy dad who coaches youth soccer on weekends; friendly, talks fast, always in a hurry.",
-		jobs = { "LawnMowing", "LeafBlowing", "DogWalking", "FencePainting" },
-		dog = { name = "Rocco", breed = "BorderCollie", coat = "BlackAndWhite", size = 1.05 },
+		jobs = { "LawnMowing", "LeafBlowing", "DogWalking", "FencePainting", "GroupDogWalk" },
+		dog = {
+			name = "Rocco",
+			breed = "BorderCollie",
+			coat = "BlackAndWhite",
+			size = 1.05,
+			nature = "Eager",
+		},
 		levelRequired = 2,
 		starsRequired = 1,
 		lines = {
@@ -125,6 +132,9 @@ local NPCs: { [string]: NPCDef } = {
 			DogWalking = {
 				"Rocco has been cooped up all week and he's bouncing off the walls.",
 				"I'm stuck at practice and Rocco needs his walk.",
+			},
+			GroupDogWalk = {
+				"Rocco needs a long walk, and a couple of neighbors asked about their dogs too. Can you take them together?",
 			},
 			FencePainting = { "My fence is gray and peeling. It needs a fresh coat of paint." },
 		},
@@ -204,8 +214,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "3 Birch Ct",
 		place = "3 Birch Ct",
 		personality = "Cheerful nurse on night shifts, loves bright flowers, apologizes for calling.",
-		jobs = { "Gardening", "WindowCleaning", "DogWalking" },
-		dog = { name = "Sunny", breed = "GoldenRetriever", coat = "Golden", size = 0.95 },
+		jobs = { "Gardening", "WindowCleaning", "DogWalking", "GroupDogWalk" },
+		dog = { name = "Sunny", breed = "GoldenRetriever", coat = "Golden", size = 0.95, nature = "Playful" },
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -231,6 +241,9 @@ local NPCs: { [string]: NPCDef } = {
 			DogWalking = {
 				"I'm heading into a night shift and Sunny hasn't had her walk.",
 				"Sunny keeps bringing me her leash and I'm running late.",
+			},
+			GroupDogWalk = {
+				"I'm on nights all week. Could you take Sunny out with some of the other dogs in the neighborhood?",
 			},
 		},
 	},
@@ -346,8 +359,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Apts 1B",
 		place = "Maplewood Apartments, unit 1B",
 		personality = "Retired science teacher, gentle and funny, devoted to her old golden retriever Biscuit.",
-		jobs = { "DogWalking", "GroceryDelivery" },
-		dog = { name = "Biscuit", breed = "GoldenRetriever", coat = "Cream", size = 0.95 },
+		jobs = { "DogWalking", "GroceryDelivery", "GroupDogWalk" },
+		dog = { name = "Biscuit", breed = "GoldenRetriever", coat = "Cream", size = 0.95, nature = "Calm" },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
@@ -369,6 +382,9 @@ local NPCs: { [string]: NPCDef } = {
 				"Biscuit needs her walk and my back is acting up.",
 				"Biscuit is pacing by the door. Could you take her out?",
 			},
+			GroupDogWalk = {
+				"Biscuit loves walking with her friends. Could you take her out with the other dogs around here?",
+			},
 			GroceryDelivery = { "I need a few groceries from Maple Market and it's a long walk for me." },
 		},
 	},
@@ -380,8 +396,8 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Apts 2A",
 		place = "Maplewood Apartments, unit 2A",
 		personality = "Young ER nurse working double shifts; tired, grateful, very direct.",
-		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning" },
-		dog = { name = "Pepper", breed = "BlackLabrador", coat = "Black" },
+		jobs = { "DogWalking", "GroceryDelivery", "HouseCleaning", "GroupDogWalk" },
+		dog = { name = "Pepper", breed = "BlackLabrador", coat = "Black", nature = "Sniffer" },
 		levelRequired = 4,
 		starsRequired = 1,
 		lines = {
@@ -400,6 +416,9 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			DogWalking = { "My dog Pepper has been inside all day. She needs a good walk." },
+			GroupDogWalk = {
+				"Pepper needs a walk, and the neighbors' dogs do too. Can you take them all at once?",
+			},
 			GroceryDelivery = { "My fridge is empty and I'm stuck at work. Could you bring groceries up?" },
 			HouseCleaning = { "My apartment is a disaster after this week. It needs a real clean." },
 		},
