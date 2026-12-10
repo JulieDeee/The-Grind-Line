@@ -609,3 +609,13 @@ Checked by the user walking 2 and 4 dogs by keyboard (no shaking), and with plai
 with their natures side by side. Every walk size uses the pace and fixes: 1, 2, 3 and 4 dogs each
 walked at 6, paid right and put the walking speed back afterwards; the user then chose 8 in a
 playtest with 4 dogs.
+
+**Maplewood Apartments split (2026-12-09).** The ground floor is now two studios side by side,
+each with its own front door under one wider porch: 1A, the player's, on the left (west) and 2A on
+the right, the same furniture mirrored so the doors sit together. Mr. Davis moved down to 2A; his
+house cleaning is there now (the kit's Unit2A marks the living area and the dusty desk and
+dresser tops). Upstairs the units are 1B (Mrs. Morgan, west, over 1A) and 2B (Miss Reed, east),
+and their hall doors open into the rooms instead of into the narrow hall. The player's studio is
+half as wide as before (about 27 by 34 studs inside); the sofa and TV slots and the spawn stay in
+1A. Tested in a playtest: the player spawns in 1A, and a house cleaning job for Mr. Davis starts
+in 2A with trash on the floor. The notes above that put Mr. Davis upstairs predate this.

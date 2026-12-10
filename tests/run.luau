@@ -356,13 +356,13 @@ test("house cleaning", function()
 	eq(Quality.isMeasured(job.steps[1].threshold, job.completionThreshold), false, "trash not in the tip")
 	eq(Quality.isMeasured(job.steps[2].threshold, job.completionThreshold), true, "dusting in the tip")
 	eq(Quality.isMeasured(job.steps[3].threshold, job.completionThreshold), true, "vacuuming in the tip")
-	-- Only the upstairs apartments (the building kit's units 2A and 2B) have it.
+	-- Only the apartments with a cleaning site in the building kit (2A downstairs, 2B upstairs) have it.
 	for id, npc in NPCs do
 		if table.find(npc.jobs, "HouseCleaning") then
 			eq(
 				npc.address == "Maplewood Apts 2A" or npc.address == "Maplewood Apts 2B",
 				true,
-				`{id}: upstairs`
+				`{id}: an apartment with a cleaning site`
 			)
 		end
 	end

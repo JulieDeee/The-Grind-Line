@@ -1,8 +1,8 @@
 --!strict
 -- Maplewood's customers (all fictional). 16 of them, met gradually from level 1 to 9:
 --   * 8 homeowners on Oak Ln and Birch Ct (the original customers),
---   * 3 apartment residents in Maplewood Apartments (units 1B, 2A, 2B; the player's own studio is
---     1A and is never a job site),
+--   * 3 apartment residents in Maplewood Apartments (2A downstairs beside the player's studio 1A,
+--     which is never a job site; 1B and 2B upstairs),
 --   * 3 business owners on Main St (Maple Market, Spoke & Pedal, Threads),
 --   * 2 community representatives (the Community Center and Maplewood Park).
 --
@@ -349,7 +349,8 @@ local NPCs: { [string]: NPCDef } = {
 	},
 
 	----------------------------------------------------------------------------------------------
-	-- Apartment residents (Maplewood Apartments; the player's studio is 1A)
+	-- Apartment residents (Maplewood Apartments; the player's studio is 1A, 2A is beside it
+	-- downstairs, 1B and 2B are upstairs)
 	----------------------------------------------------------------------------------------------
 	Morgan = {
 		id = "Morgan",
@@ -365,7 +366,7 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 1,
 		lines = {
 			first = {
-				"Hello, neighbor! This is Mrs. Morgan down the hall in 1B. I hear you do {work}. {need}",
+				"Hello, neighbor! This is Mrs. Morgan upstairs in 1B. I hear you do {work}. {need}",
 				"Hi there! I'm Mrs. Morgan from the apartments. Are you available for {work}? {need}",
 			},
 			returning = {
@@ -402,7 +403,7 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 1,
 		lines = {
 			first = {
-				"Hi, Mr. Davis in 2A. I'm between shifts and I heard you do {work}. {need}",
+				"Hi, Mr. Davis next door in 2A. I'm between shifts and I heard you do {work}. {need}",
 				"Hey! Quick call from the hospital. Do you do {work}? {need}",
 			},
 			returning = {
@@ -419,7 +420,9 @@ local NPCs: { [string]: NPCDef } = {
 			GroupDogWalk = {
 				"Pepper needs a walk, and the neighbors' dogs do too. Can you take them all at once?",
 			},
-			GroceryDelivery = { "My fridge is empty and I'm stuck at work. Could you bring groceries up?" },
+			GroceryDelivery = {
+				"My fridge is empty and I'm stuck at work. Could you bring some groceries by?",
+			},
 			HouseCleaning = { "My apartment is a disaster after this week. It needs a real clean." },
 		},
 	},

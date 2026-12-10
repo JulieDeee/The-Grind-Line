@@ -3,11 +3,16 @@
 -- side-gabled roof with a small front gable over the middle, a band between the floors, a
 -- gabled entrance porch three steps up, the building sign, window boxes and flower beds.
 --
--- Upstairs are apartments 2A and 2B (furnished living rooms, for house cleaning), reached by a
--- wooden stair up the back wall to a back door. Downstairs it is the shell only: the player's
--- studio inside (floor, furniture, furniture slots, light and spawn) comes from the map
--- (tools/build-map.luau "Apartment", GREYBOX_APARTMENT = false), and this building fits around
--- it: same footprint, the studio floor at FLOOR, its ceiling at UP.
+-- Downstairs it is split down the middle into two studios with their front doors side by side
+-- under the porch: 1A, the player's, on the west (left from the street) and 2A, Mr. Davis's, on
+-- the east, the same studio mirrored. Their insides (floor, furniture, furniture slots, lights and
+-- spawn) come from the map (tools/build-map.luau "Apartment", GREYBOX_APARTMENT = false); this
+-- building fits around them: same footprint, the floor at FLOOR, the ceiling at UP, the wall
+-- between them here. 2A's house cleaning site is here too (Unit2A).
+--
+-- Upstairs are apartments 1B (west, over 1A) and 2B (east, over 2A): furnished living rooms
+-- reached by a wooden stair up the back wall to a back door. Their doors open into the rooms,
+-- not the small hall.
 --
 -- Rebuild in Studio (Edit mode), then save the place:
 --   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.Apartment).build(); kit:Destroy()
@@ -27,8 +32,11 @@ local F = Build.Finish
 local box = Build.box
 local V = Vector3.new
 
--- Matches the map's APT and DOOR: x -98 to -42, z -62 to -26, door at x -70 facing the street.
+-- Matches the map's APT, DOOR and DOOR_2A: x -98 to -42, z -62 to -26, the wall between the
+-- studios at x -70, their doors at x -73.4 (1A) and -66.6 (2A) facing the street.
 local CENTER = V(-70, 0, -44)
+local DOOR_X = 3.4 -- each front door's distance from the middle (1A west, 2A east)
+local PORCH_W = 14.6
 local PLAZA = 0.8 -- the paving in front (the map's plaza, from the wall out 4 studs)
 local FLOOR = 2.4 -- the studio floor (APT.floor)
 local UP = 15.6 -- the studio ceiling and the upstairs floor (APT.height)
@@ -57,7 +65,8 @@ Apartment.Plan = {
 	wallTop = 29,
 	roof = { side = true, pitch = 38, eave = 1.2, rake = 1.0 },
 	front = {
-		{ kind = "door", x = 0, y = FLOOR, w = 4.2, h = 8.4 },
+		{ kind = "door", x = -DOOR_X, y = FLOOR, w = 4.2, h = 8.4 }, -- 1A
+		{ kind = "door", x = DOOR_X, y = FLOOR, w = 4.2, h = 8.4 }, -- 2A
 		win(-19.5, GROUND_Y, 4.4, 6.6),
 		win(-12.5, GROUND_Y, 4.4, 6.6),
 		win(12.5, GROUND_Y, 4.4, 6.6),
@@ -70,7 +79,8 @@ Apartment.Plan = {
 		upper(19.5),
 	},
 	back = {
-		win(0, FLOOR + 4, 12, 6),
+		win(-6.6, FLOOR + 4, 4.4, 6), -- one each for 1A and 2A, between the desk and kitchenette
+		win(6.6, FLOOR + 4, 4.4, 6),
 		upper(-19.5),
 		upper(-9),
 		upper(9),
@@ -83,11 +93,12 @@ Apartment.Plan = {
 
 Apartment.Colors = Home.Colors.Sage
 
--- The gabled entrance porch: a stoop three steps up, two columns, a little pediment roof and a
--- light, with the unit number beside it. Front face frame (z out from the wall).
+-- The gabled entrance porch over both front doors: a stoop three steps up, two columns, a little
+-- pediment roof and a light, with each unit's number beside its door. Front face frame (z out
+-- from the wall).
 local function porch(m: Instance, f: CFrame, c: Home.Colors)
 	local p = Build.model(m, "Porch")
-	local w, depth = 8.6, 2.3
+	local w, depth = PORCH_W, 2.3
 	local x0, x1 = -w / 2, w / 2
 	local brick = { color = Color3.new(1, 1, 1), finish = F.Brick }
 	box(p, "StoopBase", f, V(x0, PLAZA - 0.3, 0), V(x1, FLOOR - 0.25, depth), brick)
@@ -98,7 +109,7 @@ local function porch(m: Instance, f: CFrame, c: Home.Colors)
 	local steps = 3
 	local rise = (FLOOR - PLAZA) / steps
 	for i = 1, steps - 1 do -- the last rise ends on the plaza
-		box(p, "Step", f, V(-2.6, PLAZA - 0.3, depth), V(2.6, FLOOR - i * rise, depth + i * 0.55), brick)
+		box(p, "Step", f, V(x0 + 1, PLAZA - 0.3, depth), V(x1 - 1, FLOOR - i * rise, depth + i * 0.55), brick)
 	end
 	-- columns, beam and ceiling
 	local colH = 8.9
@@ -145,14 +156,16 @@ local function porch(m: Instance, f: CFrame, c: Home.Colors)
 	glow.Range = 14
 	glow.Shadows = false
 	glow.Parent = lamp
-	-- unit number: a small black plaque beside the porch
-	Storefront.sign(m, f, x1 + 1.5, FLOOR + 4.6, 1.8, 1.6, {
-		text = "1A",
-		board = rgb(30, 32, 34),
-		frame = rgb(30, 32, 34),
-		ink = rgb(250, 250, 248),
-		font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
-	})
+	-- unit numbers: a small black plaque each side of the porch, by its door
+	for _, u in { { x0 - 1.5, "1A" }, { x1 + 1.5, "2A" } } do
+		Storefront.sign(m, f, u[1], FLOOR + 4.6, 1.8, 1.6, {
+			text = u[2],
+			board = rgb(30, 32, 34),
+			frame = rgb(30, 32, 34),
+			ink = rgb(250, 250, 248),
+			font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
+		})
+	end
 end
 
 -- A raised bed on the plaza against the front wall: stone border, mulch, boxwood and flowers.
@@ -196,7 +209,7 @@ local function bed(m: Instance, f: CFrame, x0: number, x1: number, seed: number)
 	return b
 end
 
--- Upstairs: apartments 2A (west) and 2B (east), reached by a wooden stair up the back wall to a
+-- Upstairs: apartments 1B (west) and 2B (east), reached by a wooden stair up the back wall to a
 -- landing at the back door. A short hall runs in from the back door between the two units' doors;
 -- each unit is one open room with a living room by the front windows. The living room furniture
 -- goes in placeholders (PropService fits the realistic meshes when the server starts), and the
@@ -241,7 +254,8 @@ local function unit(m: Instance, origin: CFrame, s: number, name: string, addres
 	})
 	local door = Home.faceFrame(origin, V(s * 3.5, 0, 10), V(s, 0, 0))
 	Build.cut(wall, { Build.hole(door, V(-1.8, TOP, -2), V(1.8, TOP + 7.6, 1)) })
-	Pieces.door(u, door * CFrame.new(0, TOP, 0), { w = 3.6, h = 7.6, wall = 0.5 })
+	-- it opens into the room, not the narrow hall
+	Pieces.door(u, door * CFrame.new(0, TOP, 0), { w = 3.6, h = 7.6, wall = 0.5, openAngle = -95 })
 	Home.number(u, Home.faceFrame(origin, V(s * 3, 0, 10), V(-s, 0, 0)), -2.9, TOP + 5.4, name)
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, -9), 22)
 	Home.lightFixture(u, origin * CFrame.new(s * 14, CEIL - 0.15, 9), 20)
@@ -291,7 +305,7 @@ local function upstairs(house: Instance, origin: CFrame, back: CFrame)
 		{ color = P.Plaster, finish = F.Plaster }
 	)
 	Home.lightFixture(m, origin * CFrame.new(0, CEIL - 0.15, 11), 14)
-	unit(m, origin, 1, "2A", "Maplewood Apts 2A")
+	unit(m, origin, 1, "1B", "Maplewood Apts 1B")
 	unit(m, origin, -1, "2B", "Maplewood Apts 2B")
 
 	-- the outside stair: a landing at the back door on posts, and a straight run down along the
@@ -361,6 +375,29 @@ local function upstairs(house: Instance, origin: CFrame, back: CFrame)
 	end
 end
 
+-- Downstairs 2A (Mr. Davis's): its house cleaning site. The studio itself (the same furniture as
+-- 1A, mirrored) comes from the map (tools/build-map.luau furnishAt); this marks, in world
+-- coordinates, the floor house cleaning vacuums (the living area) and the dusty tops: the desk and
+-- the dresser (heights above the floor, as the map builds them).
+local function studio2A(house: Instance)
+	local u = Build.model(house, "Unit2A", { Address = "Maplewood Apts 2A", Unit = "2A" })
+	local function mark(name: string, x0: number, z0: number, x1: number, z1: number, height: number)
+		local p = Build.part(
+			u,
+			name,
+			V(x1 - x0, height, z1 - z0),
+			CFrame.new((x0 + x1) / 2, FLOOR + height / 2, (z0 + z1) / 2),
+			{ transparency = 1, collide = false, shadow = false }
+		)
+		p.CanQuery = false
+		p.CanTouch = false
+		return p
+	end
+	mark("DeskTop", -60.5, -60.6, -53.5, -57.6, 3.6):SetAttribute("Dusty", 3.6)
+	mark("DresserTop", -45.9, -41.2, -43.3, -32.8, 4.6):SetAttribute("Dusty", 4.6)
+	mark("LivingArea", -66, -46, -47, -28.5, 0.2)
+end
+
 function Apartment.build(): Model
 	local old = Workspace:FindFirstChild("Apartment")
 	if old then
@@ -426,11 +463,17 @@ function Apartment.build(): Model
 		end
 	end
 
-	-- the studio's ceiling (the upstairs floor)
+	-- the studios' ceiling (the upstairs floor)
 	box(house, "StudioCeiling", origin, V(-hw + 1, UP, -hd + 1), V(hw - 1, UP + 0.3, hd - 1), {
 		color = plan.inside or P.Plaster,
 		finish = F.Plaster,
 	})
+	-- the wall between the two studios (between their front doors)
+	box(house, "PartyWall", origin, V(-0.25, FLOOR, -hd + 0.5), V(0.25, UP, hd - 0.5), {
+		color = plan.inside or P.Plaster,
+		finish = F.Plaster,
+	})
+	studio2A(house)
 
 	upstairs(house, origin, faces.BackWall[1])
 
@@ -453,8 +496,8 @@ function Apartment.build(): Model
 	end
 
 	-- flower beds either side of the porch
-	bed(m, f, -27.4, -5.2, 1)
-	bed(m, f, 5.2, 27.4, 2)
+	bed(m, f, -27.4, -PORCH_W / 2 - 0.6, 1)
+	bed(m, f, PORCH_W / 2 + 0.6, 27.4, 2)
 	return m
 end
 

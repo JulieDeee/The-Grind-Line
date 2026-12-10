@@ -36,9 +36,9 @@
 --     the Community Center's walks, the park path). The spots are fallen leaves; each one cleared is
 --     blown into the nearest pile. When the job is done the piles are bagged (lawn bags left there
 --     for a while).
---   * House cleaning: the site is an upstairs apartment's living room (src/kit/Apartment.luau), up the
---     outside stair. The spots are trash on the floor, dust on the furniture tops and dust on the
---     floor (not under the furniture). Arriving means being upstairs, not underneath.
+--   * House cleaning: the site is an apartment's living room (src/kit/Apartment.luau): 2A downstairs, or
+--     1B or 2B up the outside stair. The spots are trash on the floor, dust on the furniture tops and
+--     dust on the floor (not under the furniture). Arriving means being on that floor, not under it.
 --   * Fence painting: the site is the picket fence along the front of the lot (src/kit/Fences.luau).
 --     Each picket and post is a spot; the screens paint it white (WorkController).
 --   * Pressure washing: the site is a house's driveway and front walk, or a place's paving (the
@@ -98,7 +98,7 @@ type Site = {
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
-	floorY: number?, -- a site upstairs: the floor height (arriving means being up there)
+	floorY: number?, -- an apartment: the floor height (arriving means being on that floor)
 	fence: Instance?, -- fence painting: the lot's picket fence
 }
 
@@ -479,7 +479,7 @@ local function addLeafSites(markers: Folder)
 	end
 end
 
--- House cleaning: an upstairs apartment (the building kit's Unit models, src/kit/Apartment.luau).
+-- House cleaning: an apartment (the building kit's Unit models, src/kit/Apartment.luau).
 -- The site is the unit's living room floor ("LivingArea"); its dusty furniture is wiped.
 local function addCleaningSites()
 	local building = Workspace:FindFirstChild("Apartment")
@@ -794,7 +794,7 @@ local function hasArrived(player: Player, site: Site): boolean
 		return false
 	end
 	local pos = root.Position
-	-- Upstairs: standing on the ground floor underneath isn't there.
+	-- An apartment: standing on the floor below (or above) isn't there.
 	if site.floorY and math.abs(pos.Y - 3 - site.floorY) > 4 then
 		return false
 	end
