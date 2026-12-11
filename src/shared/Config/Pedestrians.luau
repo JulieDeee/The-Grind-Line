@@ -20,7 +20,7 @@ local Pedestrians = {}
 
 ----------------------------------------------------------------------------------------------------
 -- How many are out at once, by role, and how long before someone new walks in after one leaves:
--- set per district in Config/Districts (Maplewood: 9 at once).
+-- set per district in Config/Districts (Maplewood: 6 at once).
 ----------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------

@@ -177,7 +177,8 @@ Home.Openings.display = function(parent: Model, f: CFrame, o: Home.Opening, c: H
 	displayLight(m, f, x0 + 0.6, x1 - 0.6, y1 - 0.1, -1.6)
 end
 
--- "shopdoor": a recessed entrance with a glass door that opens inward.
+-- "shopdoor": a recessed entrance with a glass door that opens inward, or out into the recess
+-- (`opensOut`, Maple Market's).
 Home.Openings.shopdoor = function(parent: Model, f: CFrame, o: Home.Opening, c: Home.Colors, _plan: Home.Plan)
 	local m = Build.model(parent, "Entrance")
 	local x0, x1 = o.x - o.w / 2, o.x + o.w / 2
@@ -265,7 +266,9 @@ Home.Openings.shopdoor = function(parent: Model, f: CFrame, o: Home.Opening, c: 
 	Build.merge(m, "Frame", parts)
 
 	-- the door: a glass leaf in a painted frame with a brass push bar, hinged on the left
-	local door = Build.model(m, "Door", { OpenAngle = 95 })
+	-- +95 swings it into the shop; -95 out into the recess, where it stands clear of the side
+	-- light (the hinge is 2 studs in from it)
+	local door = Build.model(m, "Door", { OpenAngle = if o.opensOut then -95 else 95 })
 	door:AddTag("Door")
 	local lx0, lx1 = xd0 + 0.06, xd1 - 0.06
 	local ly0, ly1 = y0 + 0.06, y0 + DOOR_H - 0.06

@@ -22,7 +22,7 @@ local Traffic = {}
 
 ----------------------------------------------------------------------------------------------------
 -- How many are on the road at once, and how long before the next comes in after one leaves: set
--- per district in Config/Districts (Maplewood: 4).
+-- per district in Config/Districts (Maplewood: 3).
 ----------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------

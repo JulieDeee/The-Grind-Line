@@ -168,7 +168,12 @@ MainStreet.Shops = {
 			roof = { side = true, pitch = 34, eave = 1.2, rake = 1.0 },
 			front = {
 				opening("display", -13, 15.5, 10.4),
-				opening("shopdoor", 0, 6.4, 10.4),
+				-- the market's door opens out, to the street
+				(function()
+					local o = opening("shopdoor", 0, 6.4, 10.4)
+					o.opensOut = true
+					return o
+				end)(),
 				opening("display", 13, 15.5, 10.4),
 			},
 			back = {},
