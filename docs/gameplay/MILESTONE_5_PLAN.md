@@ -62,13 +62,16 @@ Milestone 6, the Garage and the bicycle.
 The catalog and save data are built for five tiers from the start. **Only Standard and Professional
 are built in Maplewood.**
 
-| Tier | Name | Color band | Requirements (future) |
+| Tier | Name | Hartwell colors | Requirements (future) |
 |---|---|---|---|
-| 1 | Standard | none (the current tools) | free, always owned |
-| 2 | Professional | orange | player level |
-| 3 | Commercial | blue | level plus professional skill |
-| 4 | Industrial | yellow and black | plus a certification |
-| 5 | Elite | black and gold | plus business level |
+| 1 | Standard | gray and black | free, always owned |
+| 2 | Professional | orange and black | player level |
+| 3 | Commercial | royal blue and black | level plus professional skill |
+| 4 | Industrial | industrial green and black | plus a certification |
+| 5 | Elite | metallic gold and matte black | plus business level |
+
+Colors revised 2026-12-11. Every tier pairs its color with black. **Gold is reserved for Elite:** no
+other tier, item, badge or trim uses gold.
 
 - **Requirements are a list,** checked by one function: `level` now; `skill`, `certification` and
   `businessLevel` later. The Shopping card lists every requirement and which are met.
@@ -77,13 +80,15 @@ are built in Maplewood.**
 
 ## Branding and looks
 
-- **One fictional brand: Hartwell.** Every tool carries the Hartwell name and its tier's color band,
-  so the tier can be read at a glance in every district later. Standard tools stay as they are.
-  Professional tools get:
-  - an orange band and a small "PRO" plate;
-  - a visible change matching the benefit: a wider mower deck, a wider squeegee blade, a wider vacuum
-    head, a longer lance, a bigger blower nozzle, a wider brush, a padded double leash, gloves on
-    the hands.
+- **One fictional brand: Hartwell.** Every tool carries the Hartwell name and its tier's colors (the
+  table above), so the tier can be read at a glance in every district later.
+  - **Standard tools** keep their models. Only the band changes: gray and black with the Hartwell
+    name.
+  - **Professional tools** get:
+    - an orange-and-black band and a small black "PRO" plate with orange lettering;
+    - a visible change matching the benefit: a wider mower deck, a wider squeegee blade, a wider
+      vacuum head, a longer lance, a bigger blower nozzle, a wider brush, a padded double leash,
+      gloves on the hands.
 - **How:** clone the current prop from `Config/Props`, then rescale or recolor its parts in the
   item's `look` table. No new meshes and no generation, so no extra cost on screen.
 - Each look is shown to you in a screenshot before the phase is committed.
