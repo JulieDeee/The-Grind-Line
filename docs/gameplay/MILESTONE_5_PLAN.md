@@ -284,13 +284,12 @@ Design approved 2026-12-11 from the check-in screenshots in [docs/shopping](../s
   - Standard tools aren't listed as owned; a footnote says the customer provides them free.
 - **Pictures:** the shop draws the tool models themselves (`PropMeshes`), preloaded when the game
   starts. These are temporary until the pro looks in 5.4.
-- **Robux-ready:** items can have `currency = "Robux"`. The shop shows "R$ N", and the server
-  refuses to sell them for cash. No Robux items yet; they need a developer product or game pass
-  when you choose them.
+- **Robux purchases: partly built.** See "Robux purchases (partly built)" below.
 - **Choosing Standard or Pro for every job** now also clears the one-job choices for that tool, so
   "every job" means every job.
 - **Touch:** every button in both apps is at least 44 px (tabs 44, switches 44, Buy and sheet
-  buttons 46, product cards 119 × 204). The phone's own back button (34 × 38) is unchanged.
+  buttons 46, product cards 119 × 204). The phone's back button tap area went from 34 × 38 to
+  44 × 44 after 5.2, centered on the same arrow, so it looks the same.
 
 **Tests:**
 - Lune: 122 passed, 0 failed (3 new): the shop's tabs and lists, a Robux item can't be bought with
@@ -329,6 +328,32 @@ Design approved 2026-12-11 from the check-in screenshots in [docs/shopping](../s
   5.2.
 
 **Place:** saved as version 314.
+
+## Robux purchases (partly built)
+
+You plan to sell some Shopping items for Robux only; which ones isn't decided yet. Status:
+**partly built. No Robux item can be bought yet.**
+
+**Built in 5.2:**
+- **Catalog:** an item can be marked `currency = "Robux"` in `Config/Items`, with its price in
+  Robux.
+- **Shopping:** such an item shows "R$ N" in place of a cash price (`Items.priceText`).
+- **Server:** `BuyItem` refuses Robux items as not for sale, so they can never be bought with cash
+  (`Data/Inventory.canBuy`, covered by a Lune test).
+
+**Still to build, once you choose what to sell:**
+- **Roblox products:** a developer product or game pass for each item, created on the Creator
+  Dashboard. Its id goes in the item's entry.
+- **Buying:** the Buy button opens Roblox's own purchase prompt (`MarketplaceService`) in place of
+  the cash confirmation.
+- **Fulfillment:** the server's `ProcessReceipt` handler grants the item to the save. It must grant
+  it exactly once per receipt, even if the player leaves or the server closes mid-purchase, and
+  only confirm the receipt after the save is written. Game passes are checked with
+  `UserOwnsGamePassAsync` when the player joins.
+- **Records:** what a Robux purchase shows in the Bank and Inventory (no cash leaves the Bank).
+- **Rules:** paid random items aren't planned. If any are added, they must show their odds and
+  respect `PolicyService`.
+- **Tests:** a purchase in the published game, a rejoin, and a server shutdown during a purchase.
 
 ## Files
 

@@ -1613,8 +1613,8 @@ local function build()
 	statusBar(appView, C.Navy)
 	local back = make("TextButton", {
 		Name = "Back",
-		Position = UDim2.fromOffset(8, 40),
-		Size = UDim2.fromOffset(34, 38),
+		Position = UDim2.fromOffset(3, 37),
+		Size = UDim2.fromOffset(44, 44),
 		BackgroundTransparency = 1,
 		Text = "‹",
 		TextColor3 = C.Navy,
