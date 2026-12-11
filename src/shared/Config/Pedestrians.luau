@@ -19,16 +19,9 @@
 local Pedestrians = {}
 
 ----------------------------------------------------------------------------------------------------
--- How many are out at once, by role. Raise these to fill the streets more.
+-- How many are out at once, by role, and how long before someone new walks in after one leaves:
+-- set per district in Config/Districts (Maplewood: 9 at once).
 ----------------------------------------------------------------------------------------------------
-Pedestrians.POPULATION = {
-	casual = 4, -- strolling between the park, the shops, the corners and the green
-	dog = 2, -- walking a dog (their own dog, nothing to do with the dog-walking job)
-	jogger = 2, -- running laps of the park and the block
-	-- shopping on Main Street: the windows and, since Milestone 4D, inside the shops (one of the
-	-- strollers became a shopper, so the crowd is the same size)
-	shopper = 3,
-}
 
 ----------------------------------------------------------------------------------------------------
 -- The body library: ReplicatedStorage.Pedestrians.<model>. A pedestrian takes one whose `roles`
@@ -462,8 +455,16 @@ Pedestrians.PARK = PARK
 
 -- Where pedestrians leave and come into the neighborhood (off the ends of the streets).
 Pedestrians.EDGES = { "N_W", "N_E", "S_W", "S_E", "W_N", "E_N", "B_W", "B_E" }
--- Seconds away before coming back in (as someone else), at least and at most.
-Pedestrians.AWAY_SECONDS = { 6, 20 }
+-- (How long they're away before coming back in as someone else: Config/Districts pedestrianAway.)
+
+-- Someone with nowhere to go next (no way there from where they stand): they look around where
+-- they are for a moment and try again (WAIT seconds). After TRIES goes they head off out of the
+-- neighborhood, out of sight: only once no player is within SEEN studs, so nobody sees them
+-- vanish. Someone holding still at a stop, on a bench or at a curb is waiting on purpose, not
+-- stuck.
+Pedestrians.STUCK = { WAIT = { 3, 6 }, TRIES = 3, SEEN = 90 }
+-- A plan that ran out this long ago (seconds) without a next one counts as stuck too.
+Pedestrians.OVERDUE = 3
 
 -- Studs to the right of a path's middle they keep to, so people walking opposite ways pass each
 -- other instead of walking through each other. On crosswalks a little less, to stay on the paint.

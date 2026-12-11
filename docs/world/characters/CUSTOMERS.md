@@ -22,7 +22,14 @@ portrait's age, build, hair and clothing so the customer is recognizable.
 - **Homeowners** share one layout, as every lot on Oak Ln and Birch Ct is laid out alike: porch,
   front walk, sidewalk, mailbox, both beds, a lawn spot, the driveway and the house corner by it.
   During a job they wait on the lawn facing the house, or by the driveway corner for mowing and
-  leaf blowing.
+  leaf blowing, moving over to the driveway now and then (the driveway is never mowed or blown).
+- **Waiting during a job** (since 2026-12-10, after Mr. Alvarez was seen standing still through a
+  whole mowing job): nobody holds one pose for the whole job. The wait comes in short moments of 3
+  to 10 seconds, never the same kind twice running: turning to watch the player work (when they're
+  within 70 studs), standing at ease, looking around, a small step of about a stud (only on open
+  ground: not behind a counter, on the apartment porch or by the curb), or a walk to their other
+  waiting spot. They use only the animations they already have and stay off the work
+  (`WAITING` in `Config/Residents.luau`).
 - Every spot and walk was checked in the world for room (trees, fences, walls, the fountain rim,
   door frames, the bike rack).
 

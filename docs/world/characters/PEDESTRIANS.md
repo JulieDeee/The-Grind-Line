@@ -11,11 +11,19 @@ and `src/client/Controllers/PedestrianDogs.luau` (their dogs).
 
 ## Who is out
 
-`POPULATION` in the config, 11 at once by default: 4 out for a stroll, 2 walking a dog, 2 joggers
-and 3 shoppers (since 4D, who mostly go into the shops: [BUSINESSES.md](../BUSINESSES.md)). Raise
-or lower any of them there. Someone who heads off out of the
-neighborhood comes back 6 to 20 seconds later as a different body from the library (same role),
+Set per district in `Config/Districts.luau`. Maplewood is a quiet suburb: 9 at once (since
+2026-12-10, down from 11): 3 out for a stroll, 2 walking a dog, 2 joggers and 2 shoppers (since
+4D, who mostly go into the shops: [BUSINESSES.md](../BUSINESSES.md)). A later downtown district gets
+its own, higher numbers there. Someone who heads off out of the
+neighborhood comes back 10 to 28 seconds later as a different body from the library (same role),
 walking in from whichever street end is farthest from every player, so nobody sees them appear.
+
+**Stuck or waiting:** standing at a stop, sitting on a bench or looking both ways at a curb is
+waiting on purpose. Someone is stuck only when they have nowhere to go next (no way there from
+where they stand) or their plan ran out without a next one. Then they look around where they are
+for 3 to 6 seconds and try again from the nearest point of the walking network. After 3 tries they
+head off out of the neighborhood, but only once no player is within 90 studs, so nobody sees them
+vanish (`STUCK` and `OVERDUE` in the config). Each case is logged with a warning.
 
 ## The body library
 

@@ -18,6 +18,10 @@ export type Activity = {
 	seconds: { number }, -- how long, at least and at most
 	weight: number, -- how likely it's picked next (never the same one twice in a row)
 	face: { number }?, -- a point to face while doing it (x, z)
+	-- Waiting spots (`safe`) only: another spot off the work they move over to now and then, and
+	-- whether there's room for a small step about (open ground: not behind a counter or on a porch).
+	also: string?,
+	roam: boolean?,
 }
 
 export type Resident = {
@@ -159,6 +163,7 @@ local HENDERSON: Resident = {
 			seconds = { 3600, 3600 },
 			weight = 0,
 			face = { 44.5, 64 },
+			roam = true,
 		},
 		-- leaf blowing covers the lawn and the walk: she waits by the driveway corner
 		LeafBlowing = {
@@ -168,6 +173,7 @@ local HENDERSON: Resident = {
 			seconds = { 3600, 3600 },
 			weight = 0,
 			face = { 44.5, 40 },
+			roam = true,
 		},
 	},
 }
@@ -195,9 +201,20 @@ local function hold(
 	return { id = id, at = at, pose = pose, seconds = seconds, weight = weight, face = face }
 end
 
--- Waiting out of the way while a player works at their property (ResidentService).
-local function waitAt(at: string, face: { number }): Activity
-	return { id = "Safe", at = at, pose = "Idle", seconds = { 3600, 3600 }, weight = 0, face = face }
+-- Waiting out of the way while a player works at their property (ResidentService breaks the wait
+-- into short moments, Residents.WAITING). `also`: another spot off the work to move over to now
+-- and then; `roam`: room for a small step about.
+local function waitAt(at: string, face: { number }, also: string?, roam: boolean?): Activity
+	return {
+		id = "Safe",
+		at = at,
+		pose = "Idle",
+		seconds = { 3600, 3600 },
+		weight = 0,
+		face = face,
+		also = also,
+		roam = roam,
+	}
 end
 
 -- How a customer walks (the walk settings above). Adults walk at 5 studs a second (about 1.4 m/s)
@@ -265,11 +282,12 @@ local function houseFront(walkX: number, endZ: number, westBed: { number }, east
 		lawn = { x - 4, z - 24 },
 		driveway = { x + 32, z + 2 },
 	}
-	-- waiting during a job: on the lawn facing the house; for lawn work, by the driveway corner
+	-- waiting during a job: on the lawn facing the house; for lawn work, by the driveway corner and
+	-- now and then out on the driveway (lot x 48-62: never mowed or blown, the lawn is x 2-46)
 	local safe = {
-		default = waitAt("GardenView", face.house),
-		LawnMowing = waitAt("SideFront", { x, z - 16 }),
-		LeafBlowing = waitAt("SideFront", { x, z - 16 }),
+		default = waitAt("GardenView", face.house, nil, true),
+		LawnMowing = waitAt("SideFront", { x, z - 16 }, "Driveway", true),
+		LeafBlowing = waitAt("SideFront", { x, z - 16 }, "Driveway", true),
 	}
 	return nodes, links, face, safe
 end
@@ -557,7 +575,7 @@ OTHERS.Reed = apartment("Reed", "Maplewood Apts 2B", adult(PACE.Reed), {
 	hold("WestBed", "BedWest", "Tend", { 15, 30 }, 2, { -86, -26 }),
 	hold("Street", "WalkEast", "Look", { 8, 14 }, 1.5, { -46, ACROSS_OAK }),
 	hold("Sidewalk", "WalkWest", "Look", { 8, 14 }, 1, { -94, ACROSS_OAK }),
-}, waitAt("WalkWest", { -70, -25 }))
+}, waitAt("WalkWest", { -70, -25 }, nil, true))
 
 -- Maple Market: the counter stands by the west wall just inside the door (the purchase point on its
 -- east side, x 34.9-37.7), with the till behind it. Two aisles of shelves (x 36-43 and 55-62),
@@ -749,9 +767,9 @@ OTHERS.Foster = {
 	safe = {
 		-- garden work on the beds, leaves and washing on the main path (z -92 to -32): she waits
 		-- at the fountain
-		default = waitAt("FountainNorth", { -150, -80 }),
+		default = waitAt("FountainNorth", { -150, -80 }, nil, true),
 		-- mowing covers the lawns from z -30 south: she waits at the entrance
-		GroundsMowing = waitAt("Entrance", { -150, -60 }),
+		GroundsMowing = waitAt("Entrance", { -150, -60 }, nil, true),
 	},
 }
 
@@ -789,6 +807,20 @@ local Residents = {
 	KEEP_SECONDS = 120,
 	-- How often the server checks whether a job has started or ended at a resident's property.
 	CHECK_SECONDS = 1,
+	-- Waiting out of the way during a job at their property (their `safe` spot): short moments
+	-- one after another, never the same kind twice running, so nobody stands frozen for a whole
+	-- job. All of them use the animations they already have.
+	WAITING = {
+		watch = { weight = 3, pose = "Idle", seconds = { 5, 9 } }, -- turned to watch the player work
+		lookAround = { weight = 2, pose = "Look", seconds = { 3, 5 } }, -- looking about them
+		rest = { weight = 2, pose = "Idle", seconds = { 5, 9 } }, -- at ease, facing their usual way
+		step = { weight = 2, pose = "Idle", seconds = { 4, 8 } }, -- a small step about first (`roam`)
+		move = { weight = 1, pose = "Idle", seconds = { 6, 10 } }, -- over to their `also` spot and back
+	},
+	STEP = { 0.6, 1.3 }, -- how far a small step takes them from their waiting spot (studs)
+	WATCH_RANGE = 70, -- they only turn to watch a player who is this near (studs)
+	-- A plan that ran out this long ago (seconds) without a next one: moved on (a lost timer).
+	OVERDUE = 3,
 }
 
 return Residents

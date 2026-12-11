@@ -1556,6 +1556,19 @@ function JobService.activeAt(property: string): string?
 	return nil
 end
 
+-- The player with an accepted job at this property (an address), if anyone has one; read by
+-- ResidentService so the people who live there turn to watch them work now and then. Changes
+-- nothing.
+function JobService.workerAt(property: string): Player?
+	for player, job in jobs do
+		local site = sites[job.siteId]
+		if site and site.property == property then
+			return player
+		end
+	end
+	return nil
+end
+
 -- Whether anyone has a job of this type (Config/Jobs id) running anywhere: shoppers keep off the
 -- Maple Market counter while a grocery order waits there (Milestone 4D).
 function JobService.running(jobId: string): boolean

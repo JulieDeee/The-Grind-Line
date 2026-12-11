@@ -21,9 +21,9 @@
 local Traffic = {}
 
 ----------------------------------------------------------------------------------------------------
--- How many are on the road at once. Maplewood's streets suit 4 to 6.
+-- How many are on the road at once, and how long before the next comes in after one leaves: set
+-- per district in Config/Districts (Maplewood: 4).
 ----------------------------------------------------------------------------------------------------
-Traffic.POPULATION = 5
 
 ----------------------------------------------------------------------------------------------------
 -- The vehicle library: ReplicatedStorage.Vehicles.<model>, each built from a Roblox vehicle at 75%
@@ -115,14 +115,14 @@ Traffic.SIGNAL_AHEAD = 45 -- studs before a turn that the turn signal goes on
 Traffic.PLAYER_WAIT = 5
 Traffic.PERSON_WAIT = 8 -- the neighborhood's own people (customers, pedestrians)
 Traffic.EASE_SECONDS = 6
--- A vehicle that hasn't moved for this long (seconds) leaves and comes back in elsewhere: when no
--- player is within STUCK_SEEN studs of it, or after STUCK_LIMIT whatever.
+-- Waiting on purpose (at a stop line for its turn, for people on a crosswalk, in a queue behind a
+-- vehicle that's waiting too) takes seconds. A vehicle that hasn't moved for STUCK_SECONDS, far
+-- longer than any of those, is stuck: first it's let through the junction it's held at, if that's
+-- what holds it (a standing player is already eased past after PLAYER_WAIT). If it still
+-- hasn't moved after STUCK_SECONDS more, it leaves and another comes in elsewhere, but only once
+-- no player is within STUCK_SEEN studs of it, so nobody sees it vanish.
 Traffic.STUCK_SECONDS = 25
 Traffic.STUCK_SEEN = 90
-Traffic.STUCK_LIMIT = 60
-
--- Between leaving at the end of a street and the next one coming in (seconds).
-Traffic.RESPAWN = { 2, 8 }
 -- Come in at the end of a street no player is within this many studs of, if there is one, and
 -- never within ENTRY_CLEAR studs of another vehicle.
 Traffic.ENTRY_UNSEEN = 110

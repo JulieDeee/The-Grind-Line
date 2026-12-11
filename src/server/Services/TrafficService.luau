@@ -17,7 +17,8 @@
 --   * whatever is on the road ahead in its way: another vehicle (it follows, keeping a gap),
 --     a player, or one of the neighborhood's people. Someone who stays in the way is eased past
 --     slowly after a wait (PLAYER_WAIT, PERSON_WAIT);
---   * stuck for long (STUCK_SECONDS): it leaves and another comes in elsewhere.
+--   * stuck for long (STUCK_SECONDS): let through the junction holding it, then if still stuck it
+--     leaves (once no player is near) and another comes in elsewhere.
 -- At the end of its route (the end of a street) it leaves; after a moment another comes in at the
 -- end of a street nobody is near.
 
@@ -26,6 +27,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Residents = require(ReplicatedStorage.Shared.Config.Residents)
 local Traffic = require(ReplicatedStorage.Shared.Config.Traffic)
 local Drive = require(ReplicatedStorage.Shared.Util.Drive)
@@ -37,6 +39,7 @@ local TrafficService = {}
 local MUST_BRAKE = 0.9 -- of BRAKING: brake now, to a stop or a speed, when it takes this much
 local APART = 8.5 -- two ways through a junction this far apart (studs) can be taken at once
 local YIELD_LOOK = 30 -- how near a give-way junction a vehicle asks for its turn
+local DISTRICT = Districts.Maplewood -- the streets this drives (Config/Traffic) are Maplewood's
 
 type Vehicle = {
 	name: string,
@@ -64,6 +67,7 @@ type Vehicle = {
 	blockedSince: number?,
 	easing: { [string]: number }, -- person key -> until when it eases past them
 	stillSince: number?,
+	nudged: boolean?, -- already let through a junction for being stuck, this time it stopped
 	backAt: number?, -- off the road until then
 }
 
@@ -112,7 +116,7 @@ end
 local function takeOff(v: Vehicle, t: number)
 	leaveJunctions(v)
 	v.route = nil
-	v.backAt = t + random:NextNumber(Traffic.RESPAWN[1], Traffic.RESPAWN[2])
+	v.backAt = t + random:NextNumber(DISTRICT.vehicleRespawn[1], DISTRICT.vehicleRespawn[2])
 	v.state:SetAttribute("Route", "")
 	v.state:SetAttribute("Motion", "")
 end
@@ -215,6 +219,7 @@ local function comeIn(v: Vehicle, t: number, anywhere: boolean): boolean
 		v.blockedSince = nil
 		v.easing = {}
 		v.stillSince = nil
+		v.nudged = nil
 		v.backAt = nil
 		v.s = s
 		v.v = Traffic.SPEED
@@ -574,20 +579,31 @@ local function decide(v: Vehicle, t: number, everyone: { Person })
 		setMotion(v, t, 0, speed)
 	end
 
-	-- stuck: leave, when nobody is watching or after a long while
+	-- stuck (still far longer than any wait on purpose): first let it through the junction that
+	-- holds it; if it still doesn't move, it leaves, but only out of every player's sight
 	if v.v < 0.3 then
 		v.stillSince = v.stillSince or t
 		local still = t - v.stillSince
-		if
-			still >= Traffic.STUCK_SECONDS
-			and (still >= Traffic.STUCK_LIMIT or not playerNear(v.x, v.z, Traffic.STUCK_SEEN))
-		then
+		local route = v.route
+		local box = route and route.boxes[v.nextBox]
+		if still >= Traffic.STUCK_SECONDS and not v.nudged then
+			v.nudged = true
+			if binding and binding.kind == "line" and box then
+				v.granted[v.nextBox] = true
+				holders[box.id][v] = v.nextBox
+				waiting[box.id][v] = nil
+				warn(
+					`[TrafficService] {v.name} was held {math.floor(still)} s at the {box.id} junction; let through`
+				)
+			end
+		elseif still >= Traffic.STUCK_SECONDS * 2 and not playerNear(v.x, v.z, Traffic.STUCK_SEEN) then
 			local at = `{math.floor(v.x)}, {math.floor(v.z)}`
-			warn(`[TrafficService] {v.name} was stuck {math.floor(still)} s at {at}; taken off`)
+			warn(`[TrafficService] {v.name} was stuck {math.floor(still)} s at {at}; taken off out of sight`)
 			takeOff(v, t)
 		end
 	else
 		v.stillSince = nil
+		v.nudged = nil
 	end
 end
 
@@ -645,7 +661,7 @@ function TrafficService.Start()
 	local folder = Instance.new("Folder")
 	folder.Name = "TrafficStates"
 	local t = now()
-	for i = 1, Traffic.POPULATION do
+	for i = 1, DISTRICT.vehicles do
 		local state = Instance.new("Configuration")
 		state.Name = `Vehicle{i}`
 		state.Parent = folder

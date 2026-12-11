@@ -44,7 +44,8 @@ These two folders exist only in the place (Studio), not in the repo.
   decimal places.
 - **Shared math:** `Util/Drive.luau` builds routes (straight lanes with curved turns), positions,
   steering and speed plans. Both sides use the same code, and the unit tests cover it.
-- **Settings:** `Config/Traffic.luau` holds the vehicle count (`POPULATION`), types, colors,
+- **Settings:** `Config/Districts.luau` holds each district's vehicle count and how often new ones
+  come in (Maplewood: 4 at once since 2026-12-10, down from 5). `Config/Traffic.luau` holds the types, colors,
   speeds, waits, lanes, junctions, crosswalks and draw distances. It describes the streets as
   data, so a larger district only needs new lanes and junctions there.
 
@@ -71,10 +72,13 @@ These two folders exist only in the place (Studio), not in the repo.
     star losses or job effects.
 - **Turn signals** come on 45 studs before a turn. Brake lights come on whenever the vehicle slows.
 - **Entering and leaving:** vehicles come in at the street ends (out of sight of players when
-  possible, and only with 40 studs clear). They leave at the far end, then a new one comes in 2 to
-  8 s later.
-- **Stuck check:** a vehicle that hasn't moved for 25 s (60 s if a player is within 90 studs) is
-  taken off and replaced, with a warning in the output. This never happened in testing.
+  possible, and only with 40 studs clear). They leave at the far end, then a new one comes in 4 to
+  12 s later (2 to 8 s before 2026-12-10).
+- **Stuck check:** waiting at a stop line, for a crosswalk or in a queue takes seconds. A vehicle
+  that hasn't moved for 25 s is stuck: if a junction is holding it, it's let through. If it still
+  hasn't moved 25 s later, it's taken off and replaced, but only once no player is within 90
+  studs, so nobody sees it vanish. Each step is logged with a warning. This never happened in
+  testing.
 
 ## Cost
 

@@ -25,6 +25,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Pedestrians = require(ReplicatedStorage.Shared.Config.Pedestrians)
 local Routine = require(ReplicatedStorage.Shared.Util.Routine)
@@ -32,7 +33,8 @@ local JobService = require(script.Parent.JobService)
 
 local PedestrianService = {}
 
-local CHECK_SECONDS = 1 -- how often jobs at the places they stop are checked
+local CHECK_SECONDS = 1 -- how often jobs at the places they stop (and plans run out) are checked
+local DISTRICT = Districts.Maplewood -- the walking network here (Config/Pedestrians) is Maplewood's
 
 type Crossing = { id: string, from: number, to: number }
 
@@ -48,6 +50,7 @@ type Walker = {
 	crossings: { Crossing },
 	token: number, -- bumped by every new plan, so an older plan's timer does nothing
 	random: Random,
+	failures: number, -- goes in a row with nowhere to go next (Pedestrians.STUCK)
 }
 
 local walkers: { [string]: Walker } = {}
@@ -248,6 +251,7 @@ local function walkLegs(
 end
 
 local nextPlan: (w: Walker) -> ()
+local advance: (w: Walker) -> ()
 
 local function publish(w: Walker, plan: Routine.Plan, crossings: { Crossing })
 	w.plan = plan
@@ -259,7 +263,7 @@ local function publish(w: Walker, plan: Routine.Plan, crossings: { Crossing })
 	local left = Routine.duration(plan) - (now() - plan.t0)
 	task.delay(math.max(left, 0.1), function()
 		if w.token == token then
-			nextPlan(w)
+			advance(w)
 		end
 	end)
 end
@@ -484,7 +488,7 @@ nextPlan = function(w: Walker)
 		publish(w, {
 			t0 = now(),
 			activity = "Away",
-			legs = { { walk = { { edge[1], edge[2] } } }, { seconds = between(r, Pedestrians.AWAY_SECONDS) } },
+			legs = { { walk = { { edge[1], edge[2] } } }, { seconds = between(r, DISTRICT.pedestrianAway) } },
 		}, {})
 		return
 	end
@@ -571,8 +575,73 @@ local function checkJobs()
 					planTo(w, here.x, here.z, { nearest }, "MovingOn", false, {})
 				end
 			else
-				nextPlan(w)
+				advance(w)
 			end
+		end
+	end
+end
+
+-- How far (studs) the nearest player is from (x, z); math.huge when nobody is here.
+local function playerDistance(x: number, z: number): number
+	local nearest = math.huge
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			nearest = math.min(nearest, math.sqrt((root.Position.X - x) ^ 2 + (root.Position.Z - z) ^ 2))
+		end
+	end
+	return nearest
+end
+
+-- Someone with nowhere to go next (Pedestrians.STUCK): a moment looking around where they stand,
+-- then another try from the nearest point of the walking network. After a few tries they head off
+-- out of the neighborhood, but only while no player is near enough to see them go.
+local function stuck(w: Walker)
+	local r = w.random
+	local here = Routine.at(w.plan, now())
+	free(w)
+	w.failures += 1
+	local nearest = Routine.nearest(nodes, here.x, here.z)
+	if nearest then
+		w.node = nearest
+	end
+	local standing = { walk = { { here.x, here.z } } }
+	local unseen = playerDistance(here.x, here.z) > Pedestrians.STUCK.SEEN
+	if w.failures >= Pedestrians.STUCK.TRIES and unseen then
+		warn(`[PedestrianService] {w.id} had nowhere to go from {w.node}; off out of the neighborhood`)
+		w.failures = 0
+		publish(w, {
+			t0 = now(),
+			activity = "Away",
+			legs = { standing, { seconds = between(r, DISTRICT.pedestrianAway) } },
+		}, {})
+	else
+		publish(w, {
+			t0 = now(),
+			activity = "LookAround",
+			legs = { standing, { seconds = between(r, Pedestrians.STUCK.WAIT), pose = "Look" } },
+		}, {})
+	end
+end
+
+-- On to their next plan. Nothing to go on to counts as stuck.
+advance = function(w: Walker)
+	local token = w.token
+	nextPlan(w)
+	if w.token == token then
+		stuck(w)
+	else
+		w.failures = 0
+	end
+end
+
+-- A plan that ran out a while ago without a next one (its timer lost): moved on now.
+local function checkOverdue()
+	local t = now()
+	for _, w in walkers do
+		if t - w.plan.t0 - Routine.duration(w.plan) > Pedestrians.OVERDUE then
+			warn(`[PedestrianService] {w.id}'s plan ran out without a next one; moving them on`)
+			advance(w)
 		end
 	end
 end
@@ -625,7 +694,7 @@ function PedestrianService.Start()
 		end
 	end
 	local roles = {}
-	for role in Pedestrians.POPULATION do
+	for role in DISTRICT.pedestrians do
 		table.insert(roles, role)
 	end
 	table.sort(roles)
@@ -639,7 +708,7 @@ function PedestrianService.Start()
 			warn(`[PedestrianService] no body for {role}s`)
 			continue
 		end
-		for _ = 1, Pedestrians.POPULATION[role] do
+		for _ = 1, DISTRICT.pedestrians[role] do
 			n += 1
 			local id = string.format("Ped%02d", n)
 			local state = Instance.new("Configuration")
@@ -657,6 +726,7 @@ function PedestrianService.Start()
 				crossings = {},
 				token = 0,
 				random = Random.new(),
+				failures = 0,
 			}
 			walkers[id] = w
 			dress(w)
@@ -690,6 +760,7 @@ function PedestrianService.Start()
 		while true do
 			task.wait(CHECK_SECONDS)
 			checkJobs()
+			checkOverdue()
 		end
 	end)
 end

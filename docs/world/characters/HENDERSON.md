@@ -181,7 +181,8 @@ of the walk watching the street. Longer walks sometimes stop partway for
 through beds or the house.
 
 **When her property has an accepted job:** she finishes the step she's on, then walks to a safe
-spot and waits there, idle:
+spot and waits there, in short moments (since 2026-12-10): watching the player work, at ease,
+looking around, or a small step (see "Waiting during a job" in [CUSTOMERS.md](CUSTOMERS.md)):
 
 - Garden, window and grocery jobs: on the lawn west of the front walk (`GardenView`), facing the
   porch. Moved off the walk itself after the first recording showed her standing on the path to the

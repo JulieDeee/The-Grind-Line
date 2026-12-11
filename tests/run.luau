@@ -28,6 +28,7 @@ local Routine = require("../src/shared/Util/Routine")
 local Traffic = require("../src/shared/Config/Traffic")
 local Drive = require("../src/shared/Util/Drive")
 local Ambience = require("../src/shared/Config/Ambience")
+local Districts = require("../src/shared/Config/Districts")
 local Scenery = require("../src/shared/Config/Scenery")
 
 local passed, failed = 0, 0
@@ -1452,7 +1453,7 @@ test("pedestrians: a library of bodies and a small, adjustable crowd", function(
 	eq(kinds.teen, 2, "two teenagers")
 	eq(kinds.senior, 2, "two seniors")
 	local total = 0
-	for role, count in Pedestrians.POPULATION do
+	for role, count in Districts.Maplewood.pedestrians do
 		total += count
 		eq(Pedestrians.MANNERS[role] ~= nil, true, `{role} has manners`)
 		local bodies = 0
@@ -1463,19 +1464,12 @@ test("pedestrians: a library of bodies and a small, adjustable crowd", function(
 		end
 		eq(bodies >= math.min(count, 2), true, `enough bodies for {role}s`)
 	end
-	eq(total >= 8 and total <= 12, true, "8 to 12 out at once")
-	eq(Pedestrians.POPULATION.dog, 2, "two dog walkers")
-	eq(Pedestrians.POPULATION.jogger >= 1 and Pedestrians.POPULATION.jogger <= 2, true, "one or two joggers")
-	eq(
-		Pedestrians.POPULATION.shopper >= 1 and Pedestrians.POPULATION.shopper <= 3,
-		true,
-		"one to three shoppers"
-	)
-	eq(
-		Pedestrians.POPULATION.casual >= 4 and Pedestrians.POPULATION.casual <= 6,
-		true,
-		"four to six strolling"
-	)
+	eq(total, 9, "9 out at once in Maplewood")
+	eq(Districts.Maplewood.pedestrians.dog, 2, "two dog walkers")
+	local roleCounts = Districts.Maplewood.pedestrians
+	eq(roleCounts.jogger >= 1 and roleCounts.jogger <= 2, true, "one or two joggers")
+	eq(roleCounts.shopper >= 1 and roleCounts.shopper <= 3, true, "one to three shoppers")
+	eq(roleCounts.casual >= 2 and roleCounts.casual <= 5, true, "two to five strolling")
 	for _, pose in { "Walk", "Run", "Idle", "Look" } do
 		eq(Pedestrians.ANIMATIONS[pose] ~= nil, true, `{pose} animation`)
 	end
@@ -1547,7 +1541,7 @@ test("pedestrians keep to sidewalks and paths, and cross only at crosswalks", fu
 		end
 	end
 	-- stops, joggers' points and the edges are all on the network
-	local roles = Pedestrians.POPULATION
+	local roles = Districts.Maplewood.pedestrians
 	local seen = {}
 	for _, s in Pedestrians.STOPS do
 		eq(nodes[s.at] ~= nil, true, `stop {s.at} is a node`)
@@ -1956,7 +1950,7 @@ test("ways through a junction that cross can't be taken at once; opposite ways c
 end)
 
 test("traffic settings hang together", function()
-	eq(Traffic.POPULATION >= 4 and Traffic.POPULATION <= 6, true, "4 to 6 vehicles")
+	eq(Districts.Maplewood.vehicles, 4, "4 vehicles in Maplewood")
 	local walkways = {}
 	for _, c in Pedestrians.CROSSWALKS do
 		walkways[c.id] = true
@@ -2135,6 +2129,88 @@ test("trees sway gently and butterflies stay over the park's beds", function()
 	end
 	eq(count >= 3 and count <= 12, true, "a few butterflies")
 	eq(b.HEIGHT[1] < b.HEIGHT[2] and b.REST[1] < b.REST[2], true, "ranges")
+end)
+
+test("Maplewood stays a quiet neighborhood, set by district", function()
+	for name, d in Districts do
+		eq(d.name, name, `{name} is named`)
+		eq(d.vehicles >= 0 and d.pedestrianAway[1] <= d.pedestrianAway[2], true, `{name} settings`)
+		eq(d.vehicleRespawn[1] <= d.vehicleRespawn[2], true, `{name} respawn range`)
+		for role in d.pedestrians do
+			eq(Pedestrians.MANNERS[role] ~= nil, true, `{name} {role}s are a known role`)
+		end
+	end
+	local m = Districts.Maplewood
+	eq(m.kind, "Residential", "Maplewood is residential")
+	local people = 0
+	for _, n in m.pedestrians do
+		people += n
+	end
+	-- about 15% quieter than the first 11 people and 5 vehicles
+	eq(people, 9, "9 people out walking")
+	eq(m.vehicles, 4, "4 vehicles")
+	-- a little longer between arrivals than at first (6-20 s and 2-8 s)
+	eq(m.pedestrianAway[1] > 6 and m.pedestrianAway[2] > 20, true, "people arrive less often")
+	eq(m.vehicleRespawn[1] > 2 and m.vehicleRespawn[2] > 8, true, "vehicles arrive less often")
+	-- the 16 named customers aren't part of these numbers: every one is still placed
+	local customers = 0
+	for _ in Residents.list do
+		customers += 1
+	end
+	eq(customers, 16, "all 16 customers")
+end)
+
+test("customers keep moving a little while they wait out a job", function()
+	local kinds = 0
+	for kind, w in Residents.WAITING do
+		kinds += 1
+		eq(w.weight > 0, true, `{kind} happens`)
+		eq(w.seconds[1] >= 2 and w.seconds[2] <= 12, true, `{kind} is a short moment, not a long freeze`)
+		eq(Residents.list.Henderson.animations[w.pose] ~= nil, true, `{kind} uses an existing animation`)
+	end
+	eq(kinds, 5, "watch, look around, rest, step, move")
+	eq(Residents.STEP[1] > 0 and Residents.STEP[2] <= 1.5, true, "small steps only")
+	eq(Residents.WATCH_RANGE >= 30, true, "they watch a player working nearby")
+	for id, def in Residents.list do
+		for jobId, a in def.safe do
+			eq(a.seconds[1] >= 60, true, `{id} waits as long as {jobId} takes`)
+			local also = a.also
+			if also then
+				eq(def.nodes[also] ~= nil, true, `{id}'s other spot for {jobId} is a node`)
+				eq(Routine.path(def.nodes, def.links, a.at, also) ~= nil, true, `{id} can walk between spots`)
+			end
+		end
+	end
+	-- homeowners: during lawn work, by the driveway corner and out on the driveway, never the lawn
+	-- (each lot: the walk at lot x 22.5, the lawn x 2-46, the driveway x 48-62)
+	for id, def in Residents.list do
+		local mow = def.safe.LawnMowing
+		if mow and mow.also then
+			local lotX = def.nodes.Driveway[1] - (def.nodes.WalkMid[1] - 22.5)
+			eq(lotX >= 48 and lotX <= 62, true, `{id}'s driveway spot is on the driveway`)
+			eq(
+				#(Routine.path(def.nodes, def.links, mow.at, mow.also) :: { string }),
+				2,
+				`{id} goes straight over`
+			)
+			eq(def.safe.LeafBlowing.also, mow.also, `{id} uses the same spots for leaf blowing`)
+		end
+	end
+	eq(Residents.list.Alvarez.safe.LawnMowing.also, "Driveway", "Mr. Alvarez moves between two spots")
+	-- no small steps where there's no room (behind a counter, on the apartment porch, by the curb)
+	eq(Residents.list.Morgan.safe.default.roam, nil, "Mrs. Morgan stays put on the porch")
+	eq(Residents.list.Davis.safe.default.roam, nil, "Mr. Davis keeps off the street")
+	eq(Residents.OVERDUE > 0 and Residents.OVERDUE <= 10, true, "a lost plan is noticed")
+end)
+
+test("stuck people and vehicles recover out of sight", function()
+	local s = Pedestrians.STUCK
+	eq(s.TRIES >= 2 and s.WAIT[1] > 0 and s.WAIT[2] <= 10, true, "a few looks around first")
+	eq(s.SEEN >= 60, true, "they only head off where nobody sees")
+	eq(Pedestrians.OVERDUE > 0 and Pedestrians.OVERDUE <= 10, true, "a lost plan is noticed")
+	eq(Traffic.STUCK_SECONDS >= 15, true, "waiting at a junction or crosswalk isn't stuck")
+	eq(Traffic.STUCK_SEEN >= 60, true, "vehicles only leave where nobody sees")
+	eq((Traffic :: any).STUCK_LIMIT, nil, "no vehicle is taken off in sight")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
