@@ -17,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -1453,6 +1454,7 @@ local function build()
 		Volume = 0.5,
 		Parent = gui,
 	})
+	ui.ringtone:AddTag(Ambience.KEEP_AUDIBLE_TAG) -- the background sounds dip while it rings
 
 	-- The screen clips to its rounded corners (CanvasGroup), so sliding app screens stay inside.
 	local screen = make("CanvasGroup", {

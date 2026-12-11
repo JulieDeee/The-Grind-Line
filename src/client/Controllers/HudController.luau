@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
+local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
@@ -911,6 +912,8 @@ function HudController.Start()
 	chaChing.SoundId = Sounds.Cash
 	chaChing.Volume = 0.7
 	chaChing.Parent = SoundService
+	-- the background sounds dip while it plays (it plays as a copy, so it says when it started)
+	chaChing:AddTag(Ambience.KEEP_AUDIBLE_TAG)
 
 	-- Job finished: the reward card, coins flying to the cash, and a level-up banner.
 	Net.event("JobReward").OnClientEvent:Connect(function(info: unknown)
@@ -945,6 +948,7 @@ function HudController.Start()
 		hud.confirm.Visible = false
 		showFor(hud.reward, 3.4)
 		if Sounds.Cash ~= "" then
+			chaChing:SetAttribute("PlayedAt", os.clock())
 			SoundService:PlayLocalSound(chaChing)
 		end
 		task.delay(0.35, function()

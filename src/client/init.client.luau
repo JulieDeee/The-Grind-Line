@@ -11,6 +11,7 @@ local CONTROLLER_ORDER = {
 	"ResidentController",
 	"TrafficController",
 	"AmbienceController",
+	"SceneryController",
 	"DevPanelController",
 }
 

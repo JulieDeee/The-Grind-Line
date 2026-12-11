@@ -27,6 +27,8 @@ local Pedestrians = require("../src/shared/Config/Pedestrians")
 local Routine = require("../src/shared/Util/Routine")
 local Traffic = require("../src/shared/Config/Traffic")
 local Drive = require("../src/shared/Util/Drive")
+local Ambience = require("../src/shared/Config/Ambience")
+local Scenery = require("../src/shared/Config/Scenery")
 
 local passed, failed = 0, 0
 
@@ -1969,6 +1971,127 @@ test("traffic settings hang together", function()
 		end
 	end
 	eq(Traffic.HARD_BRAKING > Traffic.BRAKING, true, "hard braking is harder")
+end)
+
+-- Atmosphere -------------------------------------------------------------------
+local function soundId(id: string, what: string)
+	eq(string.match(id, "^rbxassetid://%d+$") ~= nil, true, `{what} id`)
+end
+
+local function fadeCurve(curve: { [number]: number }, what: string)
+	local far, last = -1, 1
+	for distance, share in curve do
+		eq(share >= 0 and share <= 1, true, `{what} share at {distance}`)
+		if distance > far then
+			far, last = distance, share
+		end
+	end
+	eq(last, 0, `{what} is silent at its far end`)
+end
+
+test("background sounds are quiet layers with real recordings", function()
+	for name, layer in { Town = Ambience.Town, Wind = Ambience.Wind } do
+		soundId(layer.id, name)
+		eq(layer.volume > 0 and layer.volume <= 1, true, `{name} volume`)
+	end
+	soundId(Ambience.Fountain.id, "fountain")
+	fadeCurve(Ambience.Fountain.fade, "fountain")
+	eq(Ambience.PARK_WIND > Ambience.Wind.volume and Ambience.PARK_WIND <= 1, true, "more wind in the park")
+	for _, id in Ambience.Birds.ids do
+		soundId(id, "birds")
+	end
+	fadeCurve(Ambience.Birds.fade, "birds")
+	for _, range in
+		{ Ambience.Birds.FIRST_WAIT, Ambience.Birds.GAP, Ambience.Birds.LENGTH, Ambience.Birds.SPEED }
+	do
+		eq(range[1] > 0 and range[1] <= range[2], true, "bird timing")
+	end
+	eq(Ambience.Birds.GAP[1] > Ambience.Birds.LENGTH[2] + 3, true, "birds rest between songs")
+	eq(Ambience.Birds.NEAR < Ambience.Birds.FAR, true, "bird distance")
+	eq(Ambience.DUCK > 0 and Ambience.DUCK < 1, true, "ambience dips under important sounds")
+	eq(Ambience.INDOOR_OUTSIDE > 0 and Ambience.INDOOR_OUTSIDE < 1, true, "outdoors is quieter indoors")
+	eq(
+		Ambience.INDOOR_HIGH_GAIN < Ambience.INDOOR_MID_GAIN and Ambience.INDOOR_MID_GAIN <= 0,
+		true,
+		"muffled"
+	)
+end)
+
+test("every room has a sound, and homes are the default", function()
+	eq(Ambience.RoomSounds.Home ~= nil, true, "home sound")
+	for building, kind in Ambience.ROOMS do
+		eq((Ambience.RoomSounds :: any)[kind] ~= nil, true, `{building} -> {kind}`)
+	end
+	for kind, layer in Ambience.RoomSounds :: any do
+		soundId(layer.id, kind)
+		eq(layer.volume > 0 and layer.volume <= 1, true, `{kind} volume`)
+	end
+end)
+
+test("footsteps: every ground has a walking loop at walking pace and natural pitch", function()
+	for material, kind in Ambience.FLOORS do
+		eq((Ambience.Footsteps :: any)[kind] ~= nil, true, `{material} -> {kind}`)
+	end
+	for kind, step in Ambience.Footsteps :: any do
+		soundId(step.id, kind)
+		-- the pitch shift that undoes the speed-up must be within what Roblox allows (0.5-2)
+		eq(1 / step.speed >= 0.5 and 1 / step.speed <= 2, true, `{kind} pitch`)
+		eq(step.volume > 0 and step.volume <= 1, true, `{kind} volume`)
+	end
+	eq(Ambience.FLOORS.Grass, "Grass", "grass")
+	eq(Ambience.FLOORS.Concrete, "Pavement", "sidewalk")
+	eq(Ambience.FLOORS.WoodPlanks, "Wood", "shop floors")
+	eq(Ambience.FLOORS.Marble, "Hard", "grocery floor")
+end)
+
+test("fountain water falls from each rim into the water below", function()
+	local f = Scenery.Fountain
+	eq(Ambience.Fountain.x == f.x and Ambience.Fountain.z == f.z, true, "sound comes from the fountain")
+	local park = Ambience.PARK
+	eq(
+		math.abs(f.x - park.x) < park.width / 2 and math.abs(f.z - park.z) < park.depth / 2,
+		true,
+		"in the park"
+	)
+	for i, fall in f.falls do
+		eq(fall.fromY > fall.toY, true, `fall {i} goes down`)
+		eq(fall.toRadius >= fall.fromRadius, true, `fall {i} spills outward`)
+		eq(fall.streams >= 8 and fall.streams <= 40, true, `fall {i} streams`)
+		if i > 1 then
+			-- lands in the pool below the previous bowl, outside it
+			eq(fall.fromY <= f.falls[i - 1].toY, true, `fall {i} is below fall {i - 1}`)
+			eq(fall.fromRadius > f.falls[i - 1].toRadius, true, `fall {i} is the wider bowl`)
+		end
+	end
+	for _, r in f.ripples do
+		local landing = false
+		for _, fall in f.falls do
+			if math.abs(fall.toY - r.y) < 0.05 and r.radius >= fall.toRadius then
+				landing = true
+			end
+		end
+		eq(landing, true, `ripples at {r.y} are where water lands`)
+	end
+end)
+
+test("trees sway gently and butterflies stay over the park's beds", function()
+	local s = Scenery.Sway
+	eq(s.LEAN > 0 and s.LEAN <= 1.5, true, "a gentle lean")
+	eq(s.MAX_TREES <= 30 and s.RANGE <= 120 and s.UPDATES <= 30, true, "only nearby trees")
+	eq(s.BREEZE > 0 and s.BREEZE <= 8, true, "a light breeze")
+	local b = Scenery.Butterflies
+	local park = Ambience.PARK
+	local count = 0
+	for _, bed in b.beds do
+		count += bed.count
+		eq(
+			math.abs(bed.x - park.x) < park.width / 2 and math.abs(bed.z - park.z) < park.depth / 2,
+			true,
+			"bed in park"
+		)
+	end
+	eq(count >= 3 and count <= 12, true, "a few butterflies")
+	eq(b.HEIGHT[1] < b.HEIGHT[2] and b.REST[1] < b.REST[2], true, "ranges")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

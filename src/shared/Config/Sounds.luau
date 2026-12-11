@@ -11,8 +11,8 @@ local Sounds = {
 	Mower = "rbxassetid://14004711586",
 	-- Cash register "cha-ching" when a job pays.
 	Cash = "rbxassetid://121112282882768",
-	-- Birdsong (51 s), played a few seconds at a time now and then (AmbienceController). It came
-	-- with the Creator Store maple tree as a non-stop loop.
+	-- Birdsong (51 s). It came with the Creator Store maple tree as a non-stop loop. The background
+	-- sounds (birds, town, wind, fountain, rooms, footsteps) now live in Config/Ambience.
 	Birds = "rbxassetid://4915214793",
 	-- Leaf blower motor, loops while the blower is out (Creator Store, Pro Sound Effects "Leaf
 	-- Blower 4", 58 s).

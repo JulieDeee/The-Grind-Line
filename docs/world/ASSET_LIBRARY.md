@@ -48,6 +48,7 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 | Shops | `CrateApples`, `CrateOranges`, `CrateGreens`, `CrateLemons`, `GroceryShelf`, `Bicycle` (cream cruiser), `BikeSport` (black and orange road bike), `Mannequin`, `ClothingRack`, `Bench`, `StreetLamp` (black cast iron, 13 studs) | AI-generated for Main Street. Bikes are long along Z. |
 | Park | `Gazebo` (white octagonal, 17 studs), `ParkFountain` (two-tier stone, 9 studs), `ParkAlyssum`, `ParkCatmint`, `ParkPhlox`, `ParkSalvia`, `ParkGrass` (fountain grass), `ParkHydrangea` (white) | AI-generated for Maplewood Park. The flowers are realistic clumps of about 4,000 triangles in a quiet palette. The gazebo uses invisible collision from `Park.luau`, not its own. |
 | Playground | `PlayStructure` (wooden tower, green roof and slide, 12 studs), `SwingSet` (green A-frame, two swings), `SpringRider` (ladybug) | AI-generated for the Maplewood Park playground. |
+| Scenery (`ReplicatedStorage.Scenery`) | `Butterfly` (monarch, 0.9 studs across) | AI-generated, with `LeftWing`, `RightWing` and `Body` as separate pieces so the wings can beat. Used by `SceneryController`; kept in ReplicatedStorage because every screen clones it. |
 | Not used | `TreeRound`, `TreeOval`, `RefMaple`, `RefBirch`, `RefOak`, `RefPine`, the `TreeCandidates` folder | Kept for reference. Ask before deleting. |
 
 ## Game props (`src/shared/Config/Props.luau`)

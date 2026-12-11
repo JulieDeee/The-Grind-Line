@@ -169,3 +169,28 @@ Noncritical, accepted to keep Living Maplewood moving ([BUSINESSES.md](BUSINESSE
 - **Counter visits** are standing only. A short hand-over gesture at the till would read better.
 - **The Community Center** has visitors only in the lobby; the meeting rooms and offices aren't
   used.
+
+## Environmental atmosphere (2026-12-10)
+
+Noncritical, accepted to keep Living Maplewood moving ([ATMOSPHERE.md](ATMOSPHERE.md)).
+
+- **Volumes by ear:** every level was set from the recordings' measured loudness, not by
+  listening. Tune them in `Config/Ambience.luau` after a listen on speakers and on a phone.
+- **Footsteps for people and dogs:** residents and pedestrians walk silently; only players'
+  characters have footsteps. Quiet, nearby-only steps for them would add a lot.
+- **Plastic and odd floors:** benches, the gazebo floor and anything else not listed keep Roblox's
+  own footsteps. Give the gazebo a wood sound if it reads oddly.
+- **Room shapes:** each room is its building's interior box. Porches, the shop doorways and the
+  Community Center passages count as outdoors; fine for now.
+- **No sound through walls:** the fountain and birds are heard the same through walls (Roblox's
+  sound blocking is off). Rarely noticeable since they're outdoors and the room sound covers it.
+- **More birds and places:** birds only sing from trees; the garden beds in Maplewood's yards and
+  the Community Center grounds have no butterflies. Add a few if the yards feel still.
+- **Shop accents:** a cooler hum by the grocery's drinks, a ticking wheel in the bike shop,
+  hangers sliding in Threads, each heard only near it.
+- **Tree sway** moves whole trees a little; leaves don't flutter on their own. A per-leaf flutter
+  would need trees built with bones, which ours aren't.
+- **The fountain** streams are flat beams; up close at a low angle they can look thin. A water
+  curtain mesh on the middle bowl would hold up better at close range.
+- **Day and night (4F):** the birds should quiet down, crickets come in, and the town bed change
+  in the evening.
