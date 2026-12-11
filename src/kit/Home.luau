@@ -22,15 +22,7 @@ local WALL = 1.0 -- wall thickness (siding layer + plaster layer)
 local SIDING = 0.6
 
 export type Colors = { siding: Color3, trim: Color3, accent: Color3, roof: Color3 }
-export type Opening = {
-	kind: string,
-	x: number,
-	y: number,
-	w: number,
-	h: number,
-	shutters: boolean?,
-	opensOut: boolean?, -- a "shopdoor" that swings out to the street instead of into the shop
-}
+export type Opening = { kind: string, x: number, y: number, w: number, h: number, shutters: boolean? }
 export type Porch = { x0: number, x1: number, depth: number, topY: number, colH: number }
 export type Plan = {
 	hw: number, -- half width (X) and half depth (Z) of the outer walls
