@@ -262,7 +262,9 @@ local function porch(house: Model, f: CFrame, style: Style, walkTop: number?)
 	glow.Color = Color3.fromRGB(255, 214, 160)
 	glow.Brightness = 0.6
 	glow.Range = 14
-	glow.Shadows = true
+	-- No shadow: in daylight a porch light does nothing visible, and each shadowed light costs a
+	-- shadow map every frame (Milestone 4G).
+	glow.Shadows = false
 	glow.Parent = light
 
 	-- concrete steps down to the walk (the last rise ends on the walk itself)

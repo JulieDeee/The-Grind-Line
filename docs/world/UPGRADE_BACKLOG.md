@@ -26,7 +26,7 @@ Each entry: **area**, what's wrong or could be better, and an idea for fixing it
 - **Colonial module** still has its own builder. Move it onto `Home` so all designs share one code path.
 - **Flower beds** are bare soil until a player does the gardening job. Add a few permanent shrubs at each end so they never look empty.
 - **Front yards:** the lawn part shows a dark outline edge in Edit mode (Play replaces it with terrain grass).
-- A runtime asset (`rbxassetid://203785492`) fails with "Asset type does not match". It is not in the saved place, so something loads it at runtime. Trace it.
+- A runtime asset (`rbxassetid://203785492`) fails with "Asset type does not match". Traced on 2026-12-10 (4G): it is "Pop Close Sound", a 2015 audio asset, being asked for as some other type. It is not in the game: not in any script, not in any property or attribute of the place, and not in anything the game loads while running (the store car, the avatar). That held across about 95,000 instances on the server and 51,000 on the player's side during a playtest. It appears three times about 10 s after start. That points to something outside the game (a Studio plugin or Roblox's own interface). Harmless. To confirm, open the developer console (F9) in the published game: if it isn't there, it's Studio-only.
 
 ## Main Street shops (2026-12-09)
 
@@ -194,3 +194,19 @@ Noncritical, accepted to keep Living Maplewood moving ([ATMOSPHERE.md](ATMOSPHER
   curtain mesh on the middle bowl would hold up better at close range.
 - **Day and night (4F):** the birds should quiet down, crickets come in, and the town bed change
   in the evening.
+
+## Day and night (deferred 2026-12-10, was Milestone 4F)
+
+Deferred: Maplewood keeps its fixed afternoon daylight. Lighting, sky, fog and colour settings
+stay exactly as they are until this is approved. When it comes back, the plan is:
+
+- **Sky:** the sun crosses the sky over a set day length (for example 20 to 30 real minutes),
+  with sunrise and sunset colors, and a short, gentle night that stays bright enough to play.
+- **Lights:** shop windows, porch lights, streetlamps and the Community Center come on at dusk
+  (their lights are already in the place, mostly off or dim in daylight).
+- **People:** fewer pedestrians and vehicles at night (Config/Districts can carry day and
+  night numbers); vehicles get headlights; customers' routines get an evening part (indoors, porch
+  lights on). Routines are already driven by the server's clock, so they take a time of day.
+- **Sound:** birds quiet down at dusk, crickets come in, the town sound drops (Config/Ambience).
+- **Jobs:** decide whether jobs run at night, or which ones (no job rules change until then).
+- **Cost:** moving shadows cost more on phones than the fixed sun; test on a device first.

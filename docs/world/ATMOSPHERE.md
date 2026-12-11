@@ -4,7 +4,7 @@ Built 2026-12-10. Maplewood now sounds like a small town, and the park moves: wa
 the fountain's bowls, the lawn grass bends in a light breeze, the trees nearby sway a little, and
 butterflies flutter over the flower beds. Everything here runs on each player's own screen; the
 server does nothing new, and no job, pay, XP or customer rule changes. The lighting is unchanged
-(day and night is Milestone 4F).
+(day and night was deferred as a future enhancement: UPGRADE_BACKLOG.md, "Day and night").
 
 Screenshots: `captures/atmosphere/` (not committed).
 

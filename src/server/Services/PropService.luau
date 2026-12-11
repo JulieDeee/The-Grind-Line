@@ -10,6 +10,7 @@
 local AssetService = game:GetService("AssetService")
 local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
@@ -145,7 +146,17 @@ end
 -- A store car, cleaned up into a plain parked car: just its visible parts, anchored, in one Model
 -- whose pivot is the middle of the car with the nose to -Z. Nil if it won't load.
 local function loadStoreCar(info: PropConfig.StoreCar): Model?
-	local ok, container = pcall(InsertService.LoadAsset, InsertService, info.asset)
+	-- A copy saved in the place (ServerStorage.StoreCars.<asset id>) comes first: it's set up in
+	-- Studio to draw lighter versions of itself further off (RenderFidelity Automatic, which only
+	-- Studio can set; Milestone 4G). Otherwise the store's own copy, which always draws in full.
+	local saved = ServerStorage:FindFirstChild("StoreCars")
+	local copy = saved and saved:FindFirstChild(tostring(info.asset))
+	local ok, container
+	if copy then
+		ok, container = true, copy:Clone()
+	else
+		ok, container = pcall(InsertService.LoadAsset, InsertService, info.asset)
+	end
 	if not ok then
 		warn(`[PropService] car {info.asset} won't load: {container}`)
 		return nil
