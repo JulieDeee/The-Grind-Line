@@ -163,6 +163,10 @@ saving.
 
 ### 1. Real phone (most important)
 
+**Passed (2026-12-11, your report):** you played the published game on your phone and it works
+fine. No frame-rate or memory numbers were recorded. If a spot ever feels slow, the steps below
+say what to note.
+
 1. Publish the current version (File > Publish to Roblox). The game must be published for a phone to
    load it.
 2. On a typical phone (not the newest), open the Roblox app and join the game. If it isn't public,
