@@ -73,9 +73,15 @@ leaves across a lawn someone is mowing:
 |---|---|---:|---:|
 | Community Center (level 6) | the lawns (mowing); the flower beds (both gardening jobs); the building's windows; the forecourt and side walk (leaves, pressure washing) | 1 | 4 |
 | Maplewood Park (level 6) | the lawns and main path (mowing, leaves, pressure washing: they overlap); the flower beds (gardening) | 1 | 2 |
-| Maple Market, Spoke & Pedal, Threads (levels 4–8) | the shop windows; the sidewalk (leaves, pressure washing) | 1 each | 2 each |
+| Maple Market, Spoke & Pedal, Threads (levels 4–8) | the shop windows; leaf blowing on the sidewalk; pressure washing on the sidewalk | 1 each | 3 each |
 
-**Adds:** +7 at level 8, +6 at levels 6–7, +2 at levels 4–5.
+**The shops (your idea, 2026-12-11):** each shop can have all three going at once, with
+different players. Leaf blowing and pressure washing share the sidewalk, because a shop has no
+other paving (grass behind, the street in front). That's fine on wide paving: each player clears
+only their own leaves or stains, and both show for everyone. Houses keep one yard job at a time,
+where a mower and a leaf blower would really be on the same grass.
+
+**Adds:** +9 at level 8, +8 at levels 6–7, +4 at level 5, +2 at level 4.
 
 The customer can then call two players at once for different areas. That fits: Mr. Collins runs
 the Community Center, Mrs. Foster the park.
@@ -96,9 +102,9 @@ customers are all booked. Someone will call soon.", and the next try comes soone
 | 1 | 3 | 6 | **10** | 10 |
 | 2 | 5 | 8 | 12 | 12 |
 | 3 | 8 | 13 | 17 | 17 |
-| 4–5 | 12 | 18 | 22 | 24 |
-| 6–7 | 15 | 22 | 26 | 32 |
-| 8–10 | 16 | 23 | 27 | **34** |
+| 4–5 | 12 | 18 | 22 | 26 |
+| 6–7 | 15 | 22 | 26 | 34 |
+| 8–10 | 16 | 23 | 27 | **36** |
 
 (Groceries counted for every customer who orders them: Henderson, Brooks, Rivera, Kim, Morgan,
 Davis and Reed, as their levels open.)
