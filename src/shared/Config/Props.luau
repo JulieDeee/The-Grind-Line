@@ -218,6 +218,7 @@ local Props: { [string]: Prop } = {
 	-- Car-wash tools, held in the hand (EquipmentService).
 	Sponge = {
 		size = Vector3.new(0.719, 0.252, 0.55),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "Sponge",
@@ -257,6 +258,7 @@ local Props: { [string]: Prop } = {
 	-- pointing down (-Y) to the pole, facing forward (-Z).
 	Squeegee = {
 		size = Vector3.new(0.512, 0.45, 0.073),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "Squeegee",
@@ -300,6 +302,7 @@ local Props: { [string]: Prop } = {
 	-- forward and down (+Z as generated).
 	Blower = {
 		size = Vector3.new(0.571, 1.4, 1.945),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "Blower",
@@ -462,6 +465,7 @@ local Props: { [string]: Prop } = {
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {
 		size = Vector3.new(0.674, 1.827, 1.2),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "Vacuum",
@@ -531,6 +535,7 @@ local Props: { [string]: Prop } = {
 	-- white paint with a wire handle.
 	PaintBrush = {
 		size = Vector3.new(0.34, 0.932, 0.12),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "PaintBrush",
@@ -557,6 +562,7 @@ local Props: { [string]: Prop } = {
 	-- machine on wheels set down beside the work.
 	WasherGun = {
 		size = Vector3.new(0.184, 0.7, 1.049),
+		forClients = true, -- the Shopping app's product picture (PhoneController)
 		pieces = {
 			{
 				name = "WasherGun",

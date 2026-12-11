@@ -1,0 +1,1283 @@
+-- The phone's Shopping and Inventory apps (Milestone 5.2; docs/gameplay/MILESTONE_5_PLAN.md).
+--
+-- Shopping: a catalog by category, a product screen, and a confirm sheet. Inventory: the
+-- equipment the player owns and which tool each job uses. PhoneController draws these inside its
+-- app view (ShopApps.screens) and asks ShopApps.back() when its back button is pressed.
+--
+-- Nothing is decided here: buying and choosing tools go to the server (InventoryService, through
+-- the BuyItem and SelectItem remotes), which checks everything again. This only shows the catalog
+-- (Config/Items), the cash and level attributes, and the inventory the server sends.
+--
+-- Equipment does nothing different on the job until Phase 5.3, so benefits are shown as what the
+-- item will do, not as active.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ContentProvider = game:GetService("ContentProvider")
+local SoundService = game:GetService("SoundService")
+
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Theme = require(ReplicatedStorage.Shared.Theme)
+
+local C = Theme.Colors
+local INK_MUTED = Color3.fromRGB(81, 98, 122)
+local TILE = Color3.fromRGB(233, 237, 242) -- behind product pictures
+local LINE = Color3.fromRGB(226, 232, 240)
+local AMBER_BG = Color3.fromRGB(255, 237, 213)
+local AMBER_INK = Color3.fromRGB(194, 65, 12)
+local SHEET_Z = 30
+
+local ShopApps = {}
+
+-- Set by ShopApps.init (PhoneController's helpers and the pieces of its app view).
+local ctx: { [string]: any } = {}
+
+-- What Shopping shows: the catalog or one product, and the confirm sheet when it's up.
+-- doneAt: when the success screen came up (a fast double tap on Confirm must not also press Done).
+type Sheet = { itemId: string, stage: "confirm" | "busy" | "done", balance: number, doneAt: number? }
+local shop = {
+	view = "catalog" :: "catalog" | "product",
+	category = "Equipment",
+	itemId = nil :: string?,
+	sheet = nil :: Sheet?,
+}
+local sheetFrame: GuiObject? = nil
+
+-- The player's inventory as the server last sent it (InventoryService.snapshot).
+local inv = {
+	loaded = false,
+	owned = {} :: { [string]: { boughtAt: number?, price: number? } },
+	equipped = {} :: { [string]: string },
+	jobEquipped = {} :: { [string]: { [string]: string } },
+}
+local selecting = false -- a SelectItem request is on its way
+
+-- Pictures for items with no prop to show (or before the prop has loaded), by slot.
+local SLOT_ICON = {
+	GardenHands = "🧤",
+	Mower = "🌱",
+	CarCare = "🧽",
+	Leash = "🦮",
+	Transport = "🚲",
+	WindowTools = "🪟",
+	Blower = "🍂",
+	Vacuum = "🧹",
+	Paintbrush = "🖌️",
+	PressureWasher = "💦",
+	Broom = "🧹",
+	TrashBag = "🗑️",
+}
+local CATEGORY_ICON =
+	{ Clothing = "👕", Accessory = "🧢", Furniture = "🛋️", Vehicle = "🚲", Equipment = "🧰" }
+-- Short tier names for the small Hartwell badge on pictures.
+local TIER_SHORT = { "STANDARD", "PRO", "COMMERCIAL", "INDUSTRIAL", "ELITE" }
+
+----------------------------------------------------------------------------------------------------
+-- Helpers
+----------------------------------------------------------------------------------------------------
+
+local function make(...)
+	return ctx.make(...)
+end
+
+local function text(props)
+	return ctx.text(props)
+end
+
+local function corner(r: number)
+	return ctx.corner(r)
+end
+
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function cash(): number
+	return ctx.player:GetAttribute("Cash") or 0
+end
+
+local function setZ(root: GuiObject, z: number)
+	root.ZIndex = z
+	for _, d in root:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = z
+		end
+	end
+end
+
+local function padding(px: number, py: number?)
+	local y = py or px
+	return make("UIPadding", {
+		PaddingLeft = UDim.new(0, px),
+		PaddingRight = UDim.new(0, px),
+		PaddingTop = UDim.new(0, y),
+		PaddingBottom = UDim.new(0, y),
+	})
+end
+
+local function list(gap: number, horizontal: boolean?)
+	return make("UIListLayout", {
+		Padding = UDim.new(0, gap),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		FillDirection = if horizontal then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical,
+		VerticalAlignment = if horizontal then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Top,
+	})
+end
+
+local function owns(item: Items.ItemDef): boolean
+	return Items.isStandard(item) or inv.owned[item.id] ~= nil
+end
+
+local function jobName(jobId: string): string
+	local job = Jobs[jobId]
+	return if job then job.displayName else jobId
+end
+
+-- "Garden Cleanup, Grounds Gardening and Center Gardening"
+local function joinNames(names: { string }): string
+	if #names <= 1 then
+		return names[1] or ""
+	end
+	return table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names]
+end
+
+local function jobNames(item: Items.ItemDef): { string }
+	local names = {}
+	for _, jobId in item.jobs do
+		table.insert(names, jobName(jobId))
+	end
+	return names
+end
+
+-- Where a product stands for this player, and the words for it.
+type Status = "Owned" | "ComingSoon" | "Locked" | "Funds" | "Available"
+local function statusOf(item: Items.ItemDef): (Status, string)
+	if owns(item) then
+		return "Owned", "✓ Owned"
+	end
+	if not item.available or Items.isRobux(item) then
+		return "ComingSoon", item.availableNote or "Coming soon"
+	end
+	local met, why = Items.requirementsMet(item, { level = ctx.level() })
+	if not met then
+		return "Locked", `🔒 {why or "Not unlocked yet"}`
+	end
+	if cash() < item.price then
+		return "Funds", `Need {Format.cash(item.price - cash())} more`
+	end
+	return "Available", "Available"
+end
+
+local STATUS_COLORS: { [Status]: { Color3 } } = {
+	Owned = { C.Navy, C.White },
+	ComingSoon = { LINE, INK_MUTED },
+	Locked = { LINE, INK_MUTED },
+	Funds = { AMBER_BG, AMBER_INK },
+	Available = { C.EmeraldLight, C.EmeraldDark },
+}
+
+-- The tool a job uses in a slot: the job's own choice, else the slot's, else Standard.
+local function inUse(slot: string, jobId: string): string?
+	local choice = inv.jobEquipped[jobId]
+	local id = choice and choice[slot]
+	local item = id and Items.get(id)
+	if item and item.slot == slot and owns(item) then
+		return id
+	end
+	local standard = Items.standardFor(slot)
+	return inv.equipped[slot] or (standard and standard.id)
+end
+
+-- How many of an item's jobs use it.
+local function jobsUsing(item: Items.ItemDef): number
+	local n = 0
+	for _, jobId in item.jobs do
+		if inUse(item.slot, jobId) == item.id then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function playCash()
+	local sound = SoundService:FindFirstChild("CashSound")
+	if sound and sound:IsA("Sound") then
+		sound:SetAttribute("PlayedAt", os.clock())
+		SoundService:PlayLocalSound(sound)
+	end
+end
+
+----------------------------------------------------------------------------------------------------
+-- Product pictures: the tool's realistic prop in a little 3D view, until the Hartwell models
+-- (Phase 5.4). Items with no prop get an emoji on the same tile.
+----------------------------------------------------------------------------------------------------
+
+-- Which way the camera looks at each prop (from the prop's middle), so the tool reads well.
+local VIEW_FROM = {
+	Mower = Vector3.new(1.1, 0.9, -1),
+	Blower = Vector3.new(1.3, 0.5, 0.8),
+	Vacuum = Vector3.new(1.3, 0.6, 0.9),
+	WasherGun = Vector3.new(1.4, 0.4, 0.3),
+	Squeegee = Vector3.new(0.3, 0.3, 1),
+	PaintBrush = Vector3.new(0.4, 0.3, 1),
+	Trowel = Vector3.new(0.6, 0.4, 1),
+}
+
+local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boolean)
+	local tier = Items.tier(item)
+	local badge = make("Frame", {
+		Name = "Hartwell",
+		Position = UDim2.fromOffset(6, 6),
+		Size = UDim2.fromOffset(0, if small then 18 else 22),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = rgb(tier.colors.secondary),
+		Parent = parent,
+	}, { corner(if small then 9 else 11), padding(if small then 7 else 9, 0), list(4, true) })
+	text({
+		LayoutOrder = 1,
+		Size = UDim2.fromScale(0, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = "HARTWELL",
+		TextColor3 = C.White,
+		Font = Theme.Fonts.Heavy,
+		TextSize = if small then 9 else 11,
+		Parent = badge,
+	})
+	text({
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(0, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = TIER_SHORT[item.tier] or tier.name,
+		TextColor3 = rgb(tier.colors.primary),
+		Font = Theme.Fonts.Heavy,
+		TextSize = if small then 9 else 11,
+		Parent = badge,
+	})
+end
+
+local function picture(
+	parent: Instance,
+	item: Items.ItemDef,
+	size: UDim2,
+	opts: { badge: boolean?, order: number? }?
+)
+	local o = opts or {}
+	local tier = Items.tier(item)
+	local tile = make("Frame", {
+		Name = "Picture",
+		LayoutOrder = o.order or 0,
+		Size = size,
+		BackgroundColor3 = TILE,
+		ClipsDescendants = true,
+		Parent = parent,
+	}, { corner(12) })
+	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
+	local model = item.model and shared and shared:FindFirstChild(item.model)
+	if model then
+		local view = make("ViewportFrame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Ambient = Color3.fromRGB(165, 168, 175),
+			LightColor = Color3.fromRGB(255, 252, 245),
+			LightDirection = Vector3.new(-0.6, -1, -0.8),
+			Parent = tile,
+		})
+		local copy = model:Clone()
+		local _, extents = copy:GetBoundingBox()
+		local biggest = math.max(extents.X, extents.Y, extents.Z)
+		if biggest > 0 then
+			copy:ScaleTo(copy:GetScale() * 2 / biggest) -- the same size on screen, whatever the tool
+		end
+		copy:PivotTo(CFrame.new())
+		copy.Parent = view
+		local middle, box = copy:GetBoundingBox()
+		local camera = Instance.new("Camera")
+		camera.FieldOfView = 30
+		local from = (VIEW_FROM[item.model] or Vector3.new(1, 0.6, 1)).Unit
+		local radius = box.Magnitude / 2
+		camera.CFrame =
+			CFrame.lookAt(middle.Position + from * (radius / math.sin(math.rad(15)) * 0.92), middle.Position)
+		camera.Parent = view
+		view.CurrentCamera = camera
+	else
+		text({
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.52),
+			Size = UDim2.fromScale(1, 0.6),
+			Text = SLOT_ICON[item.slot] or "🧰",
+			TextScaled = true,
+			Parent = tile,
+		})
+	end
+	-- The tier's band along the bottom: its color over black.
+	make("Frame", {
+		Name = "Band",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 5),
+		BackgroundColor3 = rgb(tier.colors.primary),
+		BorderSizePixel = 0,
+		Parent = tile,
+	})
+	if o.badge ~= false then
+		hartwellBadge(tile, item, size.Y.Offset < 120)
+	end
+	return tile
+end
+
+-- A full-width button. Disabled buttons are gray and can't be pressed.
+local function bigButton(
+	parent: Instance,
+	order: number,
+	label: string,
+	style: "primary" | "outline" | "disabled",
+	onTap: (() -> ())?
+)
+	local colors = {
+		primary = { C.Emerald, C.White },
+		outline = { C.White, C.Navy },
+		disabled = { LINE, INK_MUTED },
+	}
+	local b = make("TextButton", {
+		Name = "Button",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 46),
+		BackgroundColor3 = colors[style][1],
+		AutoButtonColor = style ~= "disabled",
+		Text = label,
+		TextColor3 = colors[style][2],
+		Font = Theme.Fonts.Heavy,
+		TextSize = 15,
+		Active = style ~= "disabled",
+		Parent = parent,
+	}, { corner(14) })
+	if style == "outline" then
+		make(
+			"UIStroke",
+			{ Color = C.Navy, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b }
+		)
+	end
+	if onTap and style ~= "disabled" then
+		b.Activated:Connect(onTap)
+	end
+	return b
+end
+
+local function pill(parent: Instance, order: number, label: string, status: Status, height: number)
+	local colors = STATUS_COLORS[status]
+	return make("Frame", {
+		Name = "Status",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, height),
+		BackgroundColor3 = colors[1],
+		Parent = parent,
+	}, {
+		corner(height // 2),
+		text({
+			Size = UDim2.new(1, -10, 1, 0),
+			Position = UDim2.fromOffset(5, 0),
+			Text = label,
+			TextColor3 = colors[2],
+			TextSize = 12,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}),
+	})
+end
+
+-- A white card that stacks what's put in it.
+local function stack(parent: Instance, order: number, gap: number?)
+	return make("Frame", {
+		Name = "Card",
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C.White,
+		Parent = parent,
+	}, { corner(14), padding(12, 12), list(gap or 6) })
+end
+
+local function line(parent: Instance, order: number, label: string, props: { [string]: any }?)
+	local base = {
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = label,
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Medium,
+		TextSize = 13,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = parent,
+	}
+	for k, v in props or {} do
+		base[k] = v
+	end
+	return text(base)
+end
+
+-- Two-way switch: Standard | Pro. Used on every job, or on one job. Each half is a 44 px target.
+local function segmented(
+	parent: Instance,
+	order: number,
+	proOn: boolean,
+	onPick: (pro: boolean) -> (),
+	widthPx: number?
+)
+	local holder = make("Frame", {
+		Name = "Switch",
+		LayoutOrder = order,
+		Size = if widthPx then UDim2.fromOffset(widthPx, 50) else UDim2.new(1, 0, 0, 50),
+		BackgroundColor3 = C.OffWhite,
+		Parent = parent,
+	}, { corner(12), padding(3, 3), list(3, true) })
+	for i, choice in { { false, "Standard" }, { true, "Pro" } } do
+		local on = choice[1] == proOn
+		local b = make("TextButton", {
+			LayoutOrder = i,
+			Size = UDim2.new(0.5, -2, 1, 0),
+			BackgroundColor3 = if on then C.Navy else C.OffWhite,
+			BackgroundTransparency = if on then 0 else 1,
+			AutoButtonColor = not on,
+			Text = choice[2],
+			TextColor3 = if on then C.White else C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 13,
+			Parent = holder,
+		}, { corner(10) })
+		if not on then
+			b.Activated:Connect(function()
+				onPick(choice[1])
+			end)
+		end
+	end
+	return holder
+end
+
+----------------------------------------------------------------------------------------------------
+-- Buying
+----------------------------------------------------------------------------------------------------
+
+local function closeSheet()
+	shop.sheet = nil
+	if sheetFrame then
+		sheetFrame:Destroy()
+		sheetFrame = nil
+	end
+end
+
+local drawSheet: () -> ()
+
+local function buy()
+	local sheet = shop.sheet
+	if not sheet or sheet.stage ~= "confirm" then
+		return -- already on its way (a second tap) or finished
+	end
+	sheet.stage = "busy"
+	drawSheet()
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Net.func("BuyItem"):InvokeServer(sheet.itemId)
+		end)
+		if shop.sheet ~= sheet then
+			return -- the phone went home meanwhile
+		end
+		local item = Items.get(sheet.itemId)
+		if ok and type(result) == "table" and result.ok == true and item then
+			sheet.stage = "done"
+			sheet.doneAt = os.clock()
+			inv.owned[item.id] = inv.owned[item.id] or { boughtAt = os.time(), price = item.price }
+			playCash()
+			-- The success screen is the notice; a toast on top would cover it.
+			ctx.renderApp()
+		else
+			closeSheet()
+			local message = if ok
+					and type(result) == "table"
+					and type(result.message) == "string"
+				then result.message
+				else "Couldn't buy that. Try again."
+			ctx.showToast(message)
+			ctx.renderApp()
+		end
+	end)
+end
+
+local function sheetRow(parent: Instance, order: number, label: string, value: string, strong: boolean?)
+	local row = make("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 24),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	text({
+		Size = UDim2.fromScale(0.6, 1),
+		Text = label,
+		TextColor3 = if strong then C.Navy else INK_MUTED,
+		Font = if strong then Theme.Fonts.Bold else Theme.Fonts.Medium,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(0.4, 1),
+		Text = value,
+		TextColor3 = if strong then C.EmeraldDark else C.Navy,
+		Font = if strong then Theme.Fonts.Heavy else Theme.Fonts.Bold,
+		TextSize = if strong then 16 else 14,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = row,
+	})
+end
+
+drawSheet = function()
+	if sheetFrame then
+		sheetFrame:Destroy()
+		sheetFrame = nil
+	end
+	local sheet = shop.sheet
+	local item = sheet and Items.get(sheet.itemId)
+	if not sheet or not item then
+		shop.sheet = nil
+		return
+	end
+	local busy = sheet.stage == "busy"
+	local overlay = make("TextButton", {
+		Name = "PurchaseSheet",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C.Navy,
+		BackgroundTransparency = 0.45,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = ctx.appView,
+	})
+	overlay.Activated:Connect(function()
+		if shop.sheet and shop.sheet.stage == "confirm" then
+			closeSheet() -- tapping outside cancels; nothing was bought
+		end
+	end)
+	local panel = make("TextButton", { -- a button so taps on it don't fall through to the overlay
+		Name = "Panel",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -30),
+		Size = UDim2.new(1, -20, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C.White,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = overlay,
+	}, { corner(18), padding(16, 16), list(8) })
+
+	if sheet.stage == "done" then
+		local mark = make("Frame", {
+			LayoutOrder = 1,
+			Size = UDim2.fromOffset(52, 52),
+			BackgroundColor3 = C.EmeraldLight,
+			Parent = panel,
+		}, { corner(26) })
+		text({
+			Size = UDim2.fromScale(1, 1),
+			Text = "✓",
+			TextColor3 = C.EmeraldDark,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 28,
+			Parent = mark,
+		})
+		line(panel, 2, "Purchase complete", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		local names = jobNames(item)
+		line(
+			panel,
+			3,
+			if #names > 0
+				then `{Items.fullName(item)} is yours. It's now selected for {joinNames(names)}.`
+				else `{Items.fullName(item)} is yours.`,
+			{ TextColor3 = INK_MUTED }
+		)
+		line(panel, 4, "Your Bank shows the payment.", { TextColor3 = INK_MUTED, TextSize = 12 })
+		local buttons = make("Frame", {
+			LayoutOrder = 5,
+			Size = UDim2.new(1, 0, 0, 46),
+			BackgroundTransparency = 1,
+			Parent = panel,
+		}, { list(8, true) })
+		local toInventory = bigButton(buttons, 1, "View Inventory", "outline", function()
+			if os.clock() - (sheet.doneAt or 0) < 0.6 then
+				return
+			end
+			closeSheet()
+			ctx.openApp("Inventory")
+		end)
+		toInventory.Size = UDim2.new(0.5, -4, 1, 0)
+		toInventory.TextSize = 14
+		local done = bigButton(buttons, 2, "Done", "primary", function()
+			if os.clock() - (sheet.doneAt or 0) < 0.6 then
+				return
+			end
+			closeSheet()
+			ctx.renderApp()
+		end)
+		done.Size = UDim2.new(0.5, -4, 1, 0)
+	else
+		line(panel, 1, "Confirm purchase", { Font = Theme.Fonts.Heavy, TextSize = 19 })
+		local head = make("Frame", {
+			LayoutOrder = 2,
+			Size = UDim2.new(1, 0, 0, 60),
+			BackgroundTransparency = 1,
+			Parent = panel,
+		})
+		picture(head, item, UDim2.fromOffset(60, 60), { badge = false })
+		text({
+			Position = UDim2.fromOffset(72, 8),
+			Size = UDim2.new(1, -72, 0, 22),
+			Text = item.name,
+			TextColor3 = C.Navy,
+			TextSize = 16,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Parent = head,
+		})
+		text({
+			Position = UDim2.fromOffset(72, 32),
+			Size = UDim2.new(1, -72, 0, 18),
+			Text = `{item.brand} · {Items.tier(item).name}`,
+			TextColor3 = INK_MUTED,
+			Font = Theme.Fonts.Medium,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = head,
+		})
+		make("Frame", {
+			LayoutOrder = 3,
+			Size = UDim2.new(1, 0, 0, 1),
+			BackgroundColor3 = LINE,
+			BorderSizePixel = 0,
+			Parent = panel,
+		})
+		sheetRow(panel, 4, "Price", Items.priceText(item))
+		sheetRow(panel, 5, "Your balance", Format.cash(sheet.balance))
+		sheetRow(panel, 6, "After purchase", Format.cash(sheet.balance - item.price), true)
+		local buttons = make("Frame", {
+			LayoutOrder = 7,
+			Size = UDim2.new(1, 0, 0, 46),
+			BackgroundTransparency = 1,
+			Parent = panel,
+		}, { list(8, true) })
+		local cancel = bigButton(buttons, 1, "Cancel", if busy then "disabled" else "outline", function()
+			closeSheet()
+		end)
+		cancel.Size = UDim2.new(0.5, -4, 1, 0)
+		local confirm = bigButton(
+			buttons,
+			2,
+			if busy then "Buying…" else "Confirm",
+			if busy then "disabled" else "primary",
+			buy
+		)
+		confirm.Size = UDim2.new(0.5, -4, 1, 0)
+	end
+	setZ(overlay, SHEET_Z)
+	sheetFrame = overlay
+end
+
+local function askToBuy(item: Items.ItemDef)
+	if shop.sheet then
+		return
+	end
+	shop.sheet = { itemId = item.id, stage = "confirm", balance = cash() }
+	drawSheet()
+end
+
+----------------------------------------------------------------------------------------------------
+-- Shopping: the catalog
+----------------------------------------------------------------------------------------------------
+
+local function openProduct(item: Items.ItemDef)
+	shop.view = "product"
+	shop.itemId = item.id
+	ctx.renderApp()
+	ctx.scrollTop()
+end
+
+local function productCard(parent: Instance, order: number, item: Items.ItemDef)
+	local status, label = statusOf(item)
+	local b = make("TextButton", {
+		Name = item.id,
+		LayoutOrder = order,
+		BackgroundColor3 = C.White,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = parent,
+	}, { corner(14), padding(6, 6), list(4) })
+	picture(b, item, UDim2.new(1, 0, 0, 100), { order = 1 })
+	text({
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 34),
+		Text = item.name,
+		TextColor3 = C.Navy,
+		TextSize = 14,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Parent = b,
+	})
+	local row = make("Frame", {
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Parent = b,
+	})
+	text({
+		Size = UDim2.fromScale(0.6, 1),
+		Text = Items.priceText(item),
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	local need = item.requires.level
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(0.4, 1),
+		Text = if need then `Lv {need}` else "",
+		TextColor3 = if need and ctx.level() >= need then C.EmeraldDark else INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = row,
+	})
+	-- A coming-soon note is too long for a card ("Coming with the Garage (level 5)"): the product
+	-- screen shows it in full.
+	pill(b, 4, if status == "ComingSoon" then "Coming soon" else label, status, 26)
+	b.Activated:Connect(function()
+		openProduct(item)
+	end)
+end
+
+local function categoryTabs(parent: Instance, order: number)
+	local bar = make("ScrollingFrame", {
+		Name = "Categories",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 46),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 0,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		Parent = parent,
+	}, { list(6, true) })
+	for i, category in Items.SHOP_CATEGORIES do
+		local on = shop.category == category.id
+		local count = #Items.shopList(category.id)
+		local b = make("TextButton", {
+			Name = category.id,
+			LayoutOrder = i,
+			Size = UDim2.fromOffset(0, 44),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = if on then C.Navy else C.White,
+			AutoButtonColor = not on,
+			Text = if count > 0 then `{category.name}  {count}` else category.name,
+			TextColor3 = if on then C.White else C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 13,
+			Parent = bar,
+		}, { corner(22), padding(14, 0) })
+		b.Activated:Connect(function()
+			if shop.category ~= category.id then
+				shop.category = category.id
+				ctx.renderApp()
+			end
+		end)
+	end
+end
+
+local function balanceCard(parent: Instance, order: number)
+	local f = make("Frame", {
+		Name = "Balance",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 66),
+		BackgroundColor3 = C.Navy,
+		Parent = parent,
+	}, { corner(14), padding(14, 10) })
+	text({
+		Size = UDim2.new(1, -90, 0, 16),
+		Text = "Available cash",
+		TextColor3 = C.Muted,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = f,
+	})
+	text({
+		Name = "Cash",
+		Position = UDim2.fromOffset(0, 16),
+		Size = UDim2.new(1, -90, 0, 30),
+		Text = Format.cash(cash()),
+		TextColor3 = C.White,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 26,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = f,
+	})
+	make("Frame", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(1, 0.5),
+		Size = UDim2.fromOffset(76, 28),
+		BackgroundColor3 = C.Navy3,
+		Parent = f,
+	}, {
+		corner(14),
+		text({
+			Size = UDim2.fromScale(1, 1),
+			Text = `Level {ctx.level()}`,
+			TextColor3 = C.White,
+			TextSize = 13,
+		}),
+	})
+end
+
+local function catalog(body: Instance)
+	balanceCard(body, 1)
+	categoryTabs(body, 2)
+	local items = Items.shopList(shop.category :: any)
+	if #items == 0 then
+		local name = shop.category
+		for _, c in Items.SHOP_CATEGORIES do
+			if c.id == shop.category then
+				name = c.name
+			end
+		end
+		local f = stack(body, 3, 4)
+		text({
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 40),
+			Text = CATEGORY_ICON[shop.category] or "🛍️",
+			TextSize = 30,
+			Parent = f,
+		})
+		line(
+			f,
+			2,
+			`{name} is coming soon`,
+			{ Font = Theme.Fonts.Heavy, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center }
+		)
+		line(
+			f,
+			3,
+			"New things to buy arrive in later updates. Check back as Maplewood grows.",
+			{ TextColor3 = INK_MUTED, TextXAlignment = Enum.TextXAlignment.Center }
+		)
+		return
+	end
+	local grid = make("Frame", {
+		Name = "Products",
+		LayoutOrder = 3,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = body,
+	}, {
+		make("UIGridLayout", {
+			CellSize = UDim2.new(0.5, -5, 0, 204),
+			CellPadding = UDim2.fromOffset(10, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	for i, item in items do
+		productCard(grid, i, item)
+	end
+	if shop.category == "Equipment" then
+		line(
+			body,
+			4,
+			"Standard Hartwell tools are free on every job, so you never have to buy anything to work.",
+			{ TextColor3 = INK_MUTED, TextSize = 12 }
+		)
+	end
+end
+
+----------------------------------------------------------------------------------------------------
+-- Shopping: one product
+----------------------------------------------------------------------------------------------------
+
+local function product(body: Instance)
+	local item = shop.itemId and Items.get(shop.itemId)
+	if not item then
+		shop.view = "catalog"
+		catalog(body)
+		return
+	end
+	local status, label = statusOf(item)
+	local tier = Items.tier(item)
+	picture(body, item, UDim2.new(1, 0, 0, 180), { order = 1 })
+
+	local head = make("Frame", {
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = body,
+	}, { list(2) })
+	line(head, 1, `{item.brand} · {tier.name}`, {
+		TextColor3 = if item.tier == 1 then INK_MUTED else rgb(tier.colors.primary),
+		Font = Theme.Fonts.Heavy,
+		TextSize = 12,
+	})
+	line(head, 2, item.name, { Font = Theme.Fonts.Heavy, TextSize = 22 })
+	line(head, 3, item.description, { TextColor3 = INK_MUTED })
+
+	-- Price and level, then the one thing to do.
+	local priceCard = stack(body, 3, 10)
+	local row = make("Frame", {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 30),
+		BackgroundTransparency = 1,
+		Parent = priceCard,
+	})
+	text({
+		Size = UDim2.fromScale(0.5, 1),
+		Text = Items.priceText(item),
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 26,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	local need = item.requires.level
+	local levelOk = not need or ctx.level() >= need
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(0.5, 1),
+		Text = if not need
+			then ""
+			elseif levelOk then `✓ Level {need}`
+			else `🔒 Level {need}  (you're {ctx.level()})`,
+		TextColor3 = if levelOk then C.EmeraldDark else INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextWrapped = true,
+		Parent = row,
+	})
+	if status == "Available" then
+		bigButton(priceCard, 2, `Buy for {Items.priceText(item)}`, "primary", function()
+			askToBuy(item)
+		end)
+	elseif status == "Owned" then
+		local using = jobsUsing(item)
+		pill(priceCard, 2, label, status, 32)
+		if #item.jobs > 0 then
+			line(
+				priceCard,
+				3,
+				if using == #item.jobs
+					then "In use on every job it fits."
+					elseif using == 0 then "Not in use: you chose Standard tools."
+					else `In use on {using} of {#item.jobs} jobs.`,
+				{ TextColor3 = INK_MUTED }
+			)
+		end
+		bigButton(priceCard, 4, "Manage in Inventory", "outline", function()
+			ctx.openApp("Inventory")
+		end)
+	else
+		bigButton(priceCard, 2, label, "disabled")
+	end
+
+	-- What it's for.
+	local uses = stack(body, 4, 4)
+	line(uses, 1, "USED ON", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	if #item.jobs == 0 then
+		line(uses, 2, if item.category == "Vehicle" then "Getting around Maplewood" else "Everyday use")
+	else
+		for i, jobId in item.jobs do
+			line(uses, i + 1, `• {jobName(jobId)}`, { Font = Theme.Fonts.Bold })
+		end
+	end
+
+	local gains = stack(body, 5, 4)
+	line(gains, 1, "WHAT IT WILL DO", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(gains, 2, item.benefits.summary, { Font = Theme.Fonts.Bold })
+	line(
+		gains,
+		3,
+		if item.category == "Vehicle"
+			then "Riding arrives with the Garage."
+			else "Equipment starts making a difference on the job in an upcoming update. Anything you buy now is yours to keep.",
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Inventory
+----------------------------------------------------------------------------------------------------
+
+local function choose(item: Items.ItemDef, pro: boolean, jobId: string?)
+	if selecting then
+		return
+	end
+	local standard = Items.standardFor(item.slot)
+	local pick = if pro then item else standard
+	if not pick then
+		return
+	end
+	selecting = true
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Net.func("SelectItem"):InvokeServer(pick.id, jobId)
+		end)
+		selecting = false
+		if ok and type(result) == "table" and result.ok == true then
+			local where = if jobId then jobName(jobId) else "every job"
+			ctx.showToast(if pro then `{item.name} on {where}` else `Standard tools on {where}`)
+		else
+			ctx.showToast(
+				if ok
+						and type(result) == "table"
+						and type(result.message) == "string"
+					then result.message
+					else "Couldn't change that. Try again."
+			)
+		end
+	end)
+end
+
+local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
+	local f = stack(parent, order, 8)
+	local head = make("Frame", {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 72),
+		BackgroundTransparency = 1,
+		Parent = f,
+	})
+	picture(head, item, UDim2.fromOffset(72, 72), { badge = false })
+	local info = make("Frame", {
+		Position = UDim2.fromOffset(82, 0),
+		Size = UDim2.new(1, -82, 1, 0),
+		BackgroundTransparency = 1,
+		Parent = head,
+	}, { list(2) })
+	line(info, 1, item.name, { Font = Theme.Fonts.Heavy, TextSize = 15 })
+	local badgeRow = make("Frame", {
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Parent = info,
+	})
+	hartwellBadge(badgeRow, item, true)
+	local badge = badgeRow:FindFirstChild("Hartwell") :: Frame
+	badge.Position = UDim2.fromOffset(0, 1)
+	local using = jobsUsing(item)
+	line(
+		info,
+		3,
+		if using == #item.jobs
+			then "✓ In use on every job"
+			elseif using == 0 then "Not in use"
+			else `In use on {using} of {#item.jobs} jobs`,
+		{
+			TextColor3 = if using > 0 then C.EmeraldDark else INK_MUTED,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+		}
+	)
+	line(f, 2, `Used on {joinNames(jobNames(item))}.`, { TextColor3 = INK_MUTED, TextSize = 12 })
+
+	line(f, 3, "EVERY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	segmented(f, 4, inv.equipped[item.slot] == item.id, function(pro)
+		choose(item, pro, nil)
+	end)
+	if #item.jobs > 1 then
+		line(f, 5, "BY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+		for i, jobId in item.jobs do
+			local row = make("Frame", {
+				LayoutOrder = 5 + i,
+				Size = UDim2.new(1, 0, 0, 52),
+				BackgroundTransparency = 1,
+				Parent = f,
+			})
+			text({
+				Size = UDim2.new(1, -136, 1, 0),
+				Text = jobName(jobId),
+				TextColor3 = C.Navy,
+				Font = Theme.Fonts.Bold,
+				TextSize = 13,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Parent = row,
+			})
+			local switch = segmented(row, 0, inUse(item.slot, jobId) == item.id, function(pro)
+				choose(item, pro, jobId)
+			end, 132)
+			switch.AnchorPoint = Vector2.new(1, 0.5)
+			switch.Position = UDim2.fromScale(1, 0.5)
+		end
+	end
+end
+
+local function inventory(body: Instance)
+	if not inv.loaded then
+		ctx.card(body, 1, "Loading your gear…", nil)
+		return
+	end
+	local owned = {}
+	for _, category in Items.SHOP_CATEGORIES do
+		for _, item in Items.shopList(category.id) do
+			if inv.owned[item.id] then
+				table.insert(owned, item)
+			end
+		end
+	end
+	if #owned == 0 then
+		local f = stack(body, 1, 6)
+		text({
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 48),
+			Text = "🧰",
+			TextSize = 38,
+			Parent = f,
+		})
+		line(f, 2, "Your gear lives here", {
+			Font = Theme.Fonts.Heavy,
+			TextSize = 18,
+			TextXAlignment = Enum.TextXAlignment.Center,
+		})
+		line(
+			f,
+			3,
+			"Buy professional Hartwell equipment in Shopping and it shows up here, ready for your jobs.",
+			{ TextColor3 = INK_MUTED, TextXAlignment = Enum.TextXAlignment.Center }
+		)
+		bigButton(f, 4, "Browse Shopping", "primary", function()
+			ctx.openApp("Shopping")
+		end)
+	else
+		ctx.sectionTitle(body, 1, `My equipment  ·  {#owned}`)
+		for i, item in owned do
+			ownedCard(body, i + 1, item)
+		end
+	end
+	line(
+		body,
+		100,
+		"Standard Hartwell tools are provided free on every job by the customer. You don't need to buy anything to work.",
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Connections to PhoneController
+----------------------------------------------------------------------------------------------------
+
+ShopApps.screens = {
+	Shopping = function(body: Instance)
+		if shop.view == "product" then
+			product(body)
+		else
+			catalog(body)
+		end
+		drawSheet() -- redrawn with the rest (the cash may have changed), at the stage it's at
+	end,
+	Inventory = inventory,
+}
+
+-- The app was opened (or the phone went home): start Shopping at its catalog.
+function ShopApps.reset()
+	shop.view = "catalog"
+	shop.itemId = nil
+	closeSheet()
+end
+
+-- The back button: true if it was handled here (product → catalog), false to go home.
+function ShopApps.back(appId: string?): boolean
+	if appId == "Shopping" then
+		if shop.sheet then
+			if shop.sheet.stage ~= "busy" then
+				closeSheet()
+			end
+			return true
+		end
+		if shop.view == "product" then
+			shop.view = "catalog"
+			shop.itemId = nil
+			return true
+		end
+	end
+	return false
+end
+
+-- The inventory from the server (InventoryUpdate, GetInventory). Checked before it's used.
+function ShopApps.setInventory(snapshot: unknown): boolean
+	if type(snapshot) ~= "table" then
+		return false
+	end
+	local s = snapshot :: { [string]: any }
+	local owned, equipped, jobEquipped = {}, {}, {}
+	if type(s.owned) == "table" then
+		for id, record in s.owned do
+			if type(id) == "string" and Items.get(id) then
+				owned[id] = if type(record) == "table" then record else {}
+			end
+		end
+	end
+	if type(s.equipped) == "table" then
+		for slot, id in s.equipped do
+			if type(slot) == "string" and type(id) == "string" then
+				equipped[slot] = id
+			end
+		end
+	end
+	if type(s.jobEquipped) == "table" then
+		for jobId, choice in s.jobEquipped do
+			if type(jobId) == "string" and type(choice) == "table" then
+				local clean = {}
+				for slot, id in choice do
+					if type(slot) == "string" and type(id) == "string" then
+						clean[slot] = id
+					end
+				end
+				jobEquipped[jobId] = clean
+			end
+		end
+	end
+	inv.owned, inv.equipped, inv.jobEquipped, inv.loaded = owned, equipped, jobEquipped, true
+	return true
+end
+
+function ShopApps.init(context: { [string]: any })
+	ctx = context
+	-- The tool models load in the background; a picture drawn before its model arrived stays
+	-- empty, so load them once and redraw Shopping or Inventory if it's on screen.
+	task.spawn(function()
+		local shared = ReplicatedStorage:WaitForChild("PropMeshes", 60)
+		if not shared then
+			return
+		end
+		local parts = {}
+		for _, item in Items.LIST do
+			local model = item.model and shared:FindFirstChild(item.model)
+			if model then
+				for _, d in model:GetDescendants() do
+					if d:IsA("MeshPart") then
+						table.insert(parts, d)
+					end
+				end
+			end
+		end
+		pcall(function()
+			ContentProvider:PreloadAsync(parts)
+		end)
+		local open = ctx.appId()
+		if open == "Shopping" or open == "Inventory" then
+			ctx.renderApp()
+		end
+	end)
+end
+
+return ShopApps

@@ -2727,6 +2727,68 @@ test("a new purchase replaces older per-job choices of that slot", function()
 	eq(data.Inventory.JobEquipped.GroundsMowing.Mower, "StandardMower", "other slots kept")
 end)
 
+test("choosing a tool for every job drops the one-job choices for it", function()
+	-- Phase 5.2: the Inventory app's "Every job" switch really means every job.
+	local data = newSave(1000)
+	local gloves = Items.get("ProGardenGloves") :: any
+	Inventory.buy(data, gloves, true, 1)
+	Inventory.select(data, Items.get("StandardGardenHands"), "CenterGardening")
+	Inventory.select(data, Items.get("StandardMower"), "CenterGardening") -- refused: wrong job
+	Inventory.select(data, Items.get("StandardMower"), "LawnMowing")
+	eq(
+		Inventory.equipped(data, "GardenHands", "CenterGardening", lookupItem, nil),
+		"StandardGardenHands",
+		"one job"
+	)
+	eq((Inventory.select(data, gloves, nil)), true, "every job")
+	for _, jobId in gloves.jobs do
+		eq(Inventory.equipped(data, "GardenHands", jobId, lookupItem, nil), "ProGardenGloves", jobId)
+	end
+	eq(data.Inventory.JobEquipped.CenterGardening, nil, "empty choice removed")
+	eq(data.Inventory.JobEquipped.LawnMowing.Mower, "StandardMower", "other slots kept")
+end)
+
+test("the Shopping app's tabs and lists", function()
+	local ids = {}
+	for _, c in Items.SHOP_CATEGORIES do
+		table.insert(ids, c.id)
+	end
+	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
+	local equipment = Items.shopList("Equipment")
+	eq(#equipment, 9, "9 pro tools")
+	eq(equipment[1].id, "ProGardenGloves", "cheapest first")
+	eq(equipment[#equipment].id, "ProPressureWasher", "level 9 last")
+	for i = 2, #equipment do
+		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
+	end
+	for _, item in equipment do
+		assert(not Items.isStandard(item), `{item.id} is free`)
+	end
+	local vehicles = Items.shopList("Vehicle")
+	eq(#vehicles, 1, "the bicycle only")
+	eq(vehicles[1].available, false, "not for sale")
+	for _, empty in { "Clothing", "Accessory", "Furniture" } do
+		eq(#Items.shopList(empty :: any), 0, `{empty} has no items yet`)
+	end
+	eq(Items.priceText(Items.get("ProPressureWasher") :: any), "$600", "price")
+	eq(Items.priceText(Items.get("StandardMower") :: any), "Free", "free")
+end)
+
+test("a Robux item can't be bought with cash", function()
+	-- None are listed yet; the user plans some (2026-12-11).
+	local robux = table.clone(Items.get("ProGardenGloves") :: any)
+	robux.currency = "Robux"
+	eq(Items.priceText(robux), "R$ 150", "shown in Robux")
+	local data = newSave(1000)
+	local ok, reason = Inventory.buy(data, robux, true, 1)
+	eq(ok, false, "refused")
+	eq(reason, "NotForSale", "reason")
+	eq(data.Cash, 1000, "cash kept")
+	for _, item in Items.LIST do
+		eq(Items.isRobux(item), false, `{item.id} is a cash item`)
+	end
+end)
+
 test("two players' inventories never mix", function()
 	local a, b = newSave(500), newSave(500)
 	Inventory.buy(a, Items.get("ProGardenGloves"), true, 1)

@@ -40,6 +40,9 @@ export type ItemDef = {
 	tier: number, -- Items.TIERS
 	slot: string, -- the kind of tool or vehicle; one in use per slot
 	price: number, -- whole dollars; 0 = free, owned by everyone
+	-- What the price is in: in-game cash (the default) or Robux. Robux items are bought through
+	-- Roblox (MarketplaceService), never with cash; none are listed yet (see Items.priceText).
+	currency: ("Cash" | "Robux")?,
 	requires: Requirements,
 	jobs: { string }, -- Config/Jobs ids it helps (empty for travel)
 	benefits: Benefits,
@@ -107,6 +110,16 @@ Items.PURCHASE_LABEL = {
 	Furniture = "Furniture Purchase",
 	BusinessAsset = "Business Purchase",
 } :: { [Category]: string }
+
+-- The Shopping app's tabs, in order (approved 2026-12-11). Only Equipment and Vehicles have items;
+-- the others show "Coming soon" until their items are approved.
+Items.SHOP_CATEGORIES = {
+	{ id = "Equipment", name = "Equipment" },
+	{ id = "Vehicle", name = "Vehicles" },
+	{ id = "Clothing", name = "Clothing" },
+	{ id = "Accessory", name = "Accessories" },
+	{ id = "Furniture", name = "Home" },
+} :: { { id: Category, name: string } }
 
 local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
 local MOW_JOBS = { "LawnMowing", "GroundsMowing" }
@@ -350,6 +363,29 @@ function Items.fullName(item: ItemDef): string
 	return `{item.brand} {item.name}`
 end
 
+-- Items sold for Robux instead of cash (none yet; the user plans some, 2026-12-11).
+function Items.isRobux(item: ItemDef): boolean
+	return item.currency == "Robux"
+end
+
+-- The price as shown in Shopping: "$150", "Free", or "R$ 99" for a Robux item.
+function Items.priceText(item: ItemDef): string
+	if item.price == 0 then
+		return "Free"
+	elseif Items.isRobux(item) then
+		return `R$ {item.price}`
+	end
+	local s = tostring(math.floor(item.price))
+	while true do
+		local n
+		s, n = string.gsub(s, "^(%d+)(%d%d%d)", "%1,%2")
+		if n == 0 then
+			break
+		end
+	end
+	return `${s}`
+end
+
 -- Free items everyone owns.
 function Items.isStandard(item: ItemDef): boolean
 	return item.price == 0
@@ -392,6 +428,28 @@ function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, str
 		return false, `Needs a level {req.businessLevel} business`
 	end
 	return true, nil
+end
+
+-- What Shopping lists in a category: everything with a price (free Standard tools aren't sold),
+-- by level, then price.
+function Items.shopList(category: Category): { ItemDef }
+	local list = {}
+	for _, item in LIST do
+		if item.category == category and not Items.isStandard(item) then
+			table.insert(list, item)
+		end
+	end
+	table.sort(list, function(a, b)
+		local la, lb = a.requires.level or 0, b.requires.level or 0
+		if la ~= lb then
+			return la < lb
+		end
+		if a.price ~= b.price then
+			return a.price < b.price
+		end
+		return a.id < b.id
+	end)
+	return list
 end
 
 -- Items that a job can use, one list per slot: { [slot]: { ItemDef } }, Standard first.

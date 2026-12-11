@@ -17,6 +17,7 @@ export type ItemLike = {
 	price: number,
 	jobs: { string },
 	available: boolean,
+	currency: string?, -- "Robux": bought through Roblox, never with cash
 }
 
 export type Lookup = (id: string) -> ItemLike?
@@ -53,7 +54,7 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	if item.price <= 0 or item.price ~= math.floor(item.price) then
 		return false, Inventory.REASONS.Owned -- free items are already everyone's
 	end
-	if not item.available then
+	if not item.available or item.currency == "Robux" then
 		return false, Inventory.REASONS.NotForSale
 	end
 	if Inventory.owns(data, item) then
@@ -92,7 +93,8 @@ function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now
 	return true, nil
 end
 
--- Chooses an owned item for its slot: on every job (jobId nil), or on one job it helps.
+-- Chooses an owned item for its slot: on every job (jobId nil: any one-job choice for that slot is
+-- dropped, so it really is every job), or on one job it helps.
 function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean, string?)
 	if not item then
 		return false, Inventory.REASONS.Unknown
@@ -103,6 +105,14 @@ function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean,
 	local inventory = inv(data)
 	if jobId == nil then
 		inventory.Equipped[item.slot] = item.id
+		for jobId2, choice in inventory.JobEquipped do
+			if choice[item.slot] ~= nil then
+				choice[item.slot] = nil
+				if next(choice) == nil then
+					inventory.JobEquipped[jobId2] = nil
+				end
+			end
+		end
 		return true, nil
 	end
 	if not table.find(item.jobs, jobId) then

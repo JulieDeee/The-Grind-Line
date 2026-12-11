@@ -1,7 +1,8 @@
 # Milestone 5: Shopping, inventory and equipment (technical plan)
 
-Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation) done 2026-12-11**;
-see "Phase 5.1 report" below. Next: Phase 5.2, the Shopping and Inventory apps.
+Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation) and Phase 5.2
+(Shopping and Inventory apps) done 2026-12-11**; see the reports below. 5.2's published-game tests
+are still open. Next: Phase 5.3, job benefits.
 `checkpoint-living-maplewood` still waits for the four Milestone 4 verification tests.
 
 Goal: the phone's Shopping app sells professional equipment for every applicable Maplewood job, and
@@ -136,7 +137,8 @@ other tier, item, badge or trim uses gold.
   - Every item is visible, even locked ones: picture, name, tier band, price, the jobs it helps and
     what it does.
   - States: Buy, "Reach level N", "Need $X more", Owned, and "Coming with the Garage" (the bicycle).
-  - Buying asks once to confirm; then a toast, the cash sound, and the purchase in the Bank.
+  - Buying asks once to confirm; then a "Purchase complete" card, the cash sound, and the purchase
+    in the Bank.
 - **Inventory (L2).** Grouped by slot. Each slot shows the standard tool and any pro one, the one in
   use, and a switch to use the other. It's "best owned" by default, so a new purchase is used right
   away.
@@ -157,7 +159,7 @@ purchases).
 | Phase | What | Checks |
 |---|---|---|
 | 5.1 ✅ | **Purchasing and inventory foundation:** `Config/Items` (all tiers' fields, 10 pro items, standard entries, bicycle not for sale), `Config/Apps` (Shopping and Inventory L2, Community L3, Messages and Garage L5, Skills L10), the save upgrade, `InventoryService`, remotes, Bank entries, dev buttons. | See the report below. |
-| 5.2 | **Shopping and Inventory apps.** | Every state shows right, on a phone-sized screen. |
+| 5.2 ✅ | **Shopping and Inventory apps.** | See the report below; published-game tests open. |
 | 5.3 | **Job benefits:** tuning in `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | Time each job with and without its item; no server rejections; unaffected jobs, pay, XP and stars unchanged. |
 | 5.4 | **Pro looks:** Hartwell band, PRO plate and each tool's visible change. | Screenshots to you; triangle count about the same as the standard tool. |
 | 5.5 | **Full test and checkpoint:** all 14 jobs with and without gear, two players, rejoin in the published game. | `checkpoint-upgrades`. |
@@ -254,10 +256,88 @@ Attributes `Equip_<slot>` show other players which pro tool someone uses (for Ph
 
 **Place:** saved as version 282.
 
+## Phase 5.2 report (2026-12-11)
+
+Design approved 2026-12-11 from the check-in screenshots in [docs/shopping](../shopping).
+
+**Built:**
+- **Shopping (L2)** (`src/client/Controllers/ShopApps.luau`):
+  - Catalog: your cash and level, then tabs for Equipment, Vehicles, Clothing, Accessories and Home.
+    Products show two to a row with the item's picture, the Hartwell tier badge and color band, the
+    price and the level.
+  - Each card's status is Available, ✓ Owned, 🔒 Reach level N, Need $X more, or Coming soon.
+  - Locked items stay visible. Empty tabs say "Clothing is coming soon".
+  - Product screen: big picture, "Hartwell · Professional", name, description, price, the level
+    needed (✓ or 🔒), "Buy for $X" or why not, the jobs it's used on, and what it will do. A note
+    says benefits arrive in an upcoming update.
+  - Confirmation: price, balance and balance after, with Cancel and Confirm. Confirm shows
+    "Buying…" and ignores repeat taps.
+  - Purchase complete: ✓, the jobs it's now used on, "Your Bank shows the payment", and View
+    Inventory / Done. Taps within 0.6 s of it appearing are ignored, so a double tap on Confirm
+    doesn't close it.
+  - The cash sound plays; the HUD, catalog, product and Inventory update straight away.
+- **Inventory (L2):**
+  - Owned items with picture, name, badge, "✓ In use on every job" / "In use on N of M jobs" / "Not
+    in use", and the jobs.
+  - A Standard | Pro switch for every job, and one per job when an item has more than one.
+  - Empty state: "Your gear lives here" and a Browse Shopping button.
+  - Standard tools aren't listed as owned; a footnote says the customer provides them free.
+- **Pictures:** the shop draws the tool models themselves (`PropMeshes`), preloaded when the game
+  starts. These are temporary until the pro looks in 5.4.
+- **Robux-ready:** items can have `currency = "Robux"`. The shop shows "R$ N", and the server
+  refuses to sell them for cash. No Robux items yet; they need a developer product or game pass
+  when you choose them.
+- **Choosing Standard or Pro for every job** now also clears the one-job choices for that tool, so
+  "every job" means every job.
+- **Touch:** every button in both apps is at least 44 px (tabs 44, switches 44, Buy and sheet
+  buttons 46, product cards 119 × 204). The phone's own back button (34 × 38) is unchanged.
+
+**Tests:**
+- Lune: 122 passed, 0 failed (3 new): the shop's tabs and lists, a Robux item can't be bought with
+  cash, and the every-job choice clearing the one-job ones. stylua clean; selene 0 errors (1 old
+  warning).
+- Studio playtest, through the real screens and remotes:
+
+  | Check | Result |
+  |---|---|
+  | Level 1 | Shopping and Inventory locked "Lv 2"; tapping says "Shopping unlocks at Level 2". |
+  | Locked items | "🔒 Reach level 5", "Reach level 6"; product screen shows the level needed. |
+  | Not enough cash | "Need $50 more", "Need $100 more" at $100. |
+  | Cancel | Cash $400 kept, nothing owned. |
+  | Buy | $400 → $150; mower owned and in use on both jobs; Bank "Hartwell Wide-Deck Mower, Equipment Purchase, -$250"; all screens updated. |
+  | Fast double and triple taps on Confirm | Charged once, one Bank entry. |
+  | Already owned | "✓ Owned", "Manage in Inventory"; no Buy button. |
+  | Bicycle | "Coming soon" on its card; the server refuses it even when asked directly; cash kept. |
+  | Per-job switch | Grounds Mowing → Standard: "In use on 1 of 2 jobs". |
+  | Choice kept | Center Gardening on Standard, the rest on Pro: still so after a respawn. |
+  | Empty Inventory | Empty state; Browse Shopping opens the catalog. |
+  | Scrolling | Catalog and Inventory scroll; pictures show on the first open. |
+  | Other apps | The Grind Line, Bank, Maps and Contacts open and work. |
+  | Errors | None in the output. |
+
+**Still to test in the published game (you):**
+1. Buy something, leave, rejoin: still owned, still in use, Bank entry there, cash right.
+2. Switch a job to Standard, leave, rejoin: still Standard on that job.
+3. Two players at once (or Test › Clients and Servers with 2 players): each buys a different item;
+   each sees only their own in Inventory and Bank.
+4. On a phone: tabs, cards, switches and the confirmation are easy to tap; the catalog scrolls.
+
+**Known limits:**
+- Items don't change jobs yet (5.3), and pro tools look like the standard ones (5.4). Pictures are
+  the current models.
+- The Garage, the bicycle, Running Club, Fitness, clothing and furniture purchases aren't part of
+  5.2.
+
+**Place:** saved as version 314.
+
 ## Files
 
-- **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1).
-- **Changed:**
+- **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1);
+  `src/client/Controllers/ShopApps.luau`, `docs/shopping/` screenshots (5.2).
+- **Changed in 5.2:** `Config/Items` (shop tabs, price text, Robux field), `Config/Props` (tool
+  models sent to players for the pictures), `Data/Inventory` (Robux refusal, every-job choice),
+  `PhoneController` (opens the two apps), `tests/run.luau`.
+- **Changed in 5.1:**
   - Config: `Items`, `Apps`, `DogWalks`, `Props`;
   - `Net`, `Data/Template`;
   - Services: `JobService`, `EquipmentService`, `DevService`;

@@ -29,6 +29,7 @@ local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local ShopApps = require(script.Parent.ShopApps)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -869,6 +870,7 @@ end
 
 local function goHome()
 	state.appId = nil
+	ShopApps.reset()
 	local view = ui.appView
 	TweenService:Create(view, SLIDE, { Position = UDim2.fromScale(1, 0) }):Play()
 	task.delay(SLIDE.Time, function()
@@ -889,7 +891,7 @@ function renderApp()
 	if build then
 		build(ui.appBody)
 	elseif state.appId then
-		-- An app whose screen comes in a later milestone (Shopping and Inventory: Milestone 5.2).
+		-- An app whose screen comes in a later milestone (Community: 5A, the Garage: Milestone 6).
 		card(ui.appBody, 1, "Coming soon", "This app is being built. Check back after the next update.")
 	end
 end
@@ -909,6 +911,7 @@ local function openApp(id: string)
 		return
 	end
 	state.appId = id
+	ShopApps.reset()
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1619,7 +1622,14 @@ local function build()
 		TextSize = 36,
 		Parent = appView,
 	})
-	back.Activated:Connect(goHome)
+	back.Activated:Connect(function()
+		-- Shopping goes back from a product to the catalog; everything else goes home.
+		if ShopApps.back(state.appId) then
+			renderApp()
+		else
+			goHome()
+		end
+	end)
 	ui.appIcon = text({
 		Name = "AppIcon",
 		Position = UDim2.fromOffset(44, 44),
@@ -1963,6 +1973,29 @@ end
 
 function PhoneController.Start()
 	build()
+	-- Shopping and Inventory (Milestone 5.2) live in their own module and draw with these helpers.
+	ShopApps.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		openApp = openApp,
+		level = level,
+		player = player,
+		appView = ui.appView,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	for appId, screen in ShopApps.screens do
+		APP_SCREENS[appId] = screen
+	end
 	refreshHome()
 	refreshWidget()
 	refreshClock()
@@ -2032,6 +2065,12 @@ function PhoneController.Start()
 	Net.event("BankHistory").OnClientEvent:Connect(setPayments)
 	Net.event("ContactsUpdate").OnClientEvent:Connect(setContacts)
 	Net.event("CallUpdate").OnClientEvent:Connect(setCalls)
+	local function setInventory(snapshot: unknown)
+		if ShopApps.setInventory(snapshot) and (state.appId == "Shopping" or state.appId == "Inventory") then
+			renderApp()
+		end
+	end
+	Net.event("InventoryUpdate").OnClientEvent:Connect(setInventory)
 	local askedForPayments = false
 
 	local function showWhenLoaded()
@@ -2044,6 +2083,14 @@ function PhoneController.Start()
 		fit()
 		if not askedForPayments then
 			askedForPayments = true
+			task.spawn(function()
+				local ok, snapshot = pcall(function()
+					return Net.func("GetInventory"):InvokeServer()
+				end)
+				if ok then
+					setInventory(snapshot)
+				end
+			end)
 			task.spawn(function()
 				local ok, list = pcall(function()
 					return Net.func("GetBankHistory"):InvokeServer()
@@ -2088,6 +2135,9 @@ function PhoneController.Start()
 	player:GetAttributeChangedSignal("Level"):Connect(function()
 		refreshWidget()
 		refreshHome() -- new apps may have unlocked
+		if state.appId then
+			renderApp() -- Shopping's locked items open up
+		end
 	end)
 	showWhenLoaded()
 
