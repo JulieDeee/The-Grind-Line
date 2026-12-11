@@ -466,6 +466,35 @@ local function studio2A(house: Instance)
 	mark("LivingArea", -66, -46, -47, -28.5, 0.2)
 end
 
+-- Rebuilds a wall's windows and doors (as Home builds them) from plain parts instead of CSG
+-- solids, so they show the moment a player joins in the studio (see Build.plain). Works on a wall
+-- already built: its old Window, DoorFrame and Door models are replaced, in the same order.
+function Apartment.plainOpenings(wall: Instance, f: CFrame, openings: { Home.Opening }, c: Home.Colors)
+	for _, child in wall:GetChildren() do
+		if child.Name == "Window" or child.Name == "DoorFrame" or child.Name == "Door" then
+			child:Destroy()
+		end
+	end
+	local was = Build.plain
+	Build.plain = true
+	for _, o in openings do
+		local of = f * CFrame.new(o.x, o.y, 0)
+		if o.kind == "window" then
+			Pieces.window(wall, of, {
+				w = o.w,
+				h = o.h,
+				wall = 1.0, -- Home's wall thickness
+				shutters = o.shutters,
+				trim = c.trim,
+				accent = c.accent,
+			})
+		elseif o.kind == "door" then
+			Pieces.door(wall, of, { w = o.w, h = o.h, wall = 1.0, trim = c.trim, accent = c.accent })
+		end
+	end
+	Build.plain = was
+end
+
 function Apartment.build(): Model
 	local old = Workspace:FindFirstChild("Apartment")
 	if old then
@@ -492,6 +521,9 @@ function Apartment.build(): Model
 		local wall = house:FindFirstChild(name)
 		if wall then
 			Storefront.solidWall(wall, face[1], face[2], plan.wallTop, face[3])
+			-- players start inside, so the walls must show at once: plain parts, not unions
+			Storefront.plainWall(wall, face[1], face[3])
+			Apartment.plainOpenings(wall, face[1], face[3], c)
 		end
 		local half = face[2] + (if name:find("Side") then 0 else 0.25)
 		-- the band stops either side of a door it would cross (the upstairs back door)

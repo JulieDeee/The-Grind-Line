@@ -325,7 +325,7 @@ end)
 test("leaf blowing", function()
 	local job = Jobs.LeafBlowing
 	eq(`{job.unlockLevel}/{job.pay}/{job.xp}`, "5/150/65", "level 5, , 65 XP (the spec)")
-	eq(job.minSeconds, 50, "the spec's 50 s target is the shortest it can take")
+	eq(job.minSeconds, 30, "30 s minimum (approved 2026-12-11; was the spec's 50 s)")
 	eq(#job.steps, 1, "one step: blow the leaves into the piles")
 	local step = job.steps[1]
 	eq(`{step.kind}/{step.tool}/{step.surface}`, "Blow/Blower/Yard", "fallen leaves, the blower")

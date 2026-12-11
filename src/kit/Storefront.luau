@@ -355,6 +355,95 @@ function Storefront.solidWall(
 	end
 end
 
+-- Fills the rectangle x0..x1, y0..y1 (in face frame f, depth z0..z1) with plain parts around the
+-- openings: split into columns at every opening edge, then each column filled below, between and
+-- above the openings in it. Returns the parts.
+local function panels(
+	parent: Instance,
+	name: string,
+	f: CFrame,
+	x0: number,
+	x1: number,
+	y0: number,
+	y1: number,
+	z0: number,
+	z1: number,
+	openings: { Home.Opening },
+	props: Build.Props
+): { BasePart }
+	local made = {}
+	local edges = { x0, x1 }
+	for _, o in openings do
+		table.insert(edges, math.clamp(o.x - o.w / 2, x0, x1))
+		table.insert(edges, math.clamp(o.x + o.w / 2, x0, x1))
+	end
+	table.sort(edges)
+	for i = 1, #edges - 1 do
+		local a, b = edges[i], edges[i + 1]
+		if b - a > 0.01 then
+			local gaps = {}
+			for _, o in openings do
+				if o.x - o.w / 2 < b - 0.01 and o.x + o.w / 2 > a + 0.01 then
+					table.insert(gaps, { o.y, o.y + o.h })
+				end
+			end
+			table.sort(gaps, function(p, q)
+				return p[1] < q[1]
+			end)
+			local y = y0
+			for _, g in gaps do
+				if g[1] > y + 0.01 then
+					table.insert(made, box(parent, name, f, V(a, y, z0), V(b, math.min(g[1], y1), z1), props))
+				end
+				y = math.max(y, g[2])
+				if y >= y1 then
+					break
+				end
+			end
+			if y1 > y + 0.01 then
+				table.insert(made, box(parent, name, f, V(a, y, z0), V(b, y1, z1), props))
+			end
+		end
+	end
+	return made
+end
+
+-- Swaps a cut wall's Siding and Plaster (CSG unions) for plain parts of the same size, color and
+-- finish, tiled around the openings. A union's shape loads on each player's device in the
+-- background after joining, which can take minutes, so a wall the player starts beside showed as
+-- a hole; plain parts show at once. The wall's extent is read from each union, so it works on a
+-- wall already built. The parts are solid, so the camera stays inside the room (the camera passes
+-- through parts that don't collide, and through the invisible Collision blocks).
+--   wall: the wall model; f: its face frame; openings: its doors and windows
+function Storefront.plainWall(wall: Instance, f: CFrame, openings: { Home.Opening })
+	for _, layer in { "Siding", "Plaster" } do
+		local union = wall:FindFirstChild(layer)
+		if union and union:IsA("UnionOperation") then
+			local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
+			local h = union.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = f:PointToObjectSpace(
+							union.CFrame:PointToWorldSpace(V(sx * h.X, sy * h.Y, sz * h.Z))
+						)
+						lo, hi = lo:Min(p), hi:Max(p)
+					end
+				end
+			end
+			local made = panels(wall, layer, f, lo.X, hi.X, lo.Y, hi.Y, lo.Z, hi.Z, openings, {
+				color = union.Color,
+				finish = { material = union.Material, variant = union.MaterialVariant },
+				collide = true,
+				shadow = union.CastShadow,
+			})
+			if #made > 0 then
+				union:Destroy()
+			end
+		end
+	end
+end
+
 -- The same for a shop's front wall. f: the front face frame.
 function Storefront.solidFront(house: Model, f: CFrame, plan: Home.Plan)
 	local wall = house:FindFirstChild("FrontWall")

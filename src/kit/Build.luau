@@ -100,9 +100,32 @@ function Build.box(
 	return Build.part(parent, name, hi - lo, cf * CFrame.new((lo + hi) / 2), props)
 end
 
+-- While true, Build.merge keeps the parts as plain parts instead of one CSG solid: the first part
+-- takes the name and the rest are parented to it and welded to it. A union's shape loads on each
+-- player's device in the background after joining (sometimes minutes later); plain parts show at
+-- once. Used where players start (Apartment.plainOpenings).
+Build.plain = false
+
 -- Merges parts into one solid (they keep the first part's color and finish). Falls back to
 -- grouping them in a Model if the merge fails.
 function Build.merge(parent: Instance, name: string, parts: { BasePart }, collide: boolean?): Instance
+	if Build.plain and #parts > 1 then
+		local first = parts[1]
+		first.Name = name
+		first.CanCollide = collide == true
+		for i = 2, #parts do
+			local p = parts[i]
+			p.CanCollide = collide == true
+			p.Parent = first
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = first
+			weld.Part1 = p
+			weld.Parent = p
+			p.Anchored = false
+		end
+		first.Parent = parent
+		return first
+	end
 	if #parts == 0 then
 		local empty = Instance.new("Model")
 		empty.Name = name

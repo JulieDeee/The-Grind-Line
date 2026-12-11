@@ -699,7 +699,9 @@ local Jobs: { [string]: JobDef } = {
 		xp = 65,
 		skills = { Landscaping = 65, CustomerService = 5 },
 		estimatedSeconds = 90,
-		minSeconds = 50,
+		-- 30 s since 2026-12-11 (was the spec's 50 s): players cleared the leaves well before 50 s
+		-- and then sat waiting at "Finishing up…". A third of the estimate, like gardening and mowing.
+		minSeconds = 30,
 		completionThreshold = 0.85,
 		steps = {
 			{

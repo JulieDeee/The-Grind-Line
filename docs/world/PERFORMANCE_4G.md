@@ -209,13 +209,16 @@ Noticed during that play, and followed up:
   about a minute after joining. They had appeared several minutes later. A loading screen can't
   cover this.
 
-  Proposed fix, awaiting your OK: build the apartment's wall surfaces from plain parts. Plain
-  parts appear as soon as the player arrives. Each wall already has invisible blocks that exactly
-  fill its shape around the doors and windows; these would get the same siding and plaster.
-  Same look; the window and door trim stay as they are.
-- **Leaf blowing finishes early, then waits:** players clear the leaves well before the job's
-  50-second minimum, so they wait at "Finishing up…". The 85% Finish button shows only briefly,
-  because the blower clears the last 15% in a second or two. Your decision is needed.
+  **Fixed (approved 2026-12-11):** the apartment's four outer walls are now plain parts: siding
+  and plaster tiled around the openings, plus the window frames and doors. They show the moment a
+  player joins, with the same look. The wall parts are also solid now. Before, the camera
+  started just outside the back wall, because the camera passes through parts that don't collide
+  and through invisible ones. That was why you saw the outside. In a Studio test the room was
+  complete at join, the doors still swing, and walking out and back in works. Kit:
+  `Storefront.plainWall`, `Apartment.plainOpenings`, `Build.plain`.
+- **Leaf blowing finishes early, then waits:** **fixed (approved 2026-12-11)**, the minimum is now
+  30 s instead of 50 s, a third of the 90 s estimate like gardening and mowing. Pay, XP and tips
+  are unchanged.
 
 Studio can't save player data for this place: Studio's API access is off, and I haven't changed that.
 
