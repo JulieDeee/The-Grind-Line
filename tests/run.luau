@@ -609,6 +609,27 @@ test("grocery delivery is a starter job", function()
 	eq(other, 0, "only level 1 jobs at level 1")
 end)
 
+test("house cleaning in two big homes", function()
+	-- 2026-12-11: Mrs. Grant and Mr. Alvarez, from level 9; the same steps as an apartment's.
+	local job = Jobs.HomeCleaning
+	eq(job.displayName, "House Cleaning", "name")
+	eq(job.unlockLevel, 9, "level 9")
+	for i, step in Jobs.HouseCleaning.steps do
+		eq(job.steps[i].kind, step.kind, `step {i}`)
+		eq(job.steps[i].tool, step.tool, `step {i} tool`)
+	end
+	local callers = {}
+	for _, offer in offersAt(9, 5) do
+		if offer.jobId == "HomeCleaning" then
+			callers[offer.npcId] = true
+		end
+	end
+	eq(callers.Grant and callers.Alvarez, true, "Mrs. Grant and Mr. Alvarez call")
+	for _, offer in offersAt(8, 5) do
+		assert(offer.jobId ~= "HomeCleaning", "not before level 9")
+	end
+end)
+
 test("every house has mowing, gardening, groceries and driveway washing", function()
 	-- All eight homeowners offer them (2026-12-11), each from their own level and stars; groceries
 	-- from level 1 (a starter job).
@@ -737,15 +758,16 @@ end)
 
 test("calls vary", function()
 	local offers = offersAt(Levels.MAX_LEVEL, 20)
-	local seed = 7
+	-- Luau's own generator, seeded so the test always runs the same (a hand-rolled LCG here had
+	-- consecutive numbers that leaned on some jobs: Fence Painting came up a third less).
+	math.randomseed(7)
 	local function random(): number
-		seed = (seed * 1103515245 + 12345) % 2147483648
-		return seed / 2147483648
+		return math.random()
 	end
 	local recentJobs, last = {}, nil
 	local byJob, byNpc, repeats = {}, {}, 0
 	-- Enough calls that a customer with only one job (of several kinds) still comes up.
-	for _ = 1, 1500 do
+	for _ = 1, 3000 do
 		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
 		if pick.npcId == last then
 			repeats += 1
@@ -762,7 +784,7 @@ test("calls vary", function()
 		kinds += 1
 	end
 	for _, offer in offers do
-		eq((byJob[offer.jobId] or 0) > 1500 / kinds * 0.75, true, `{offer.jobId} comes up often enough`)
+		eq((byJob[offer.jobId] or 0) > 3000 / kinds * 0.75, true, `{offer.jobId} comes up often enough`)
 		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
@@ -1320,6 +1342,7 @@ test("the backfill only names real jobs and skills", function()
 		HardwareDelivery = true,
 		ThreadsDelivery = true,
 		GroundsCleanup = true,
+		HomeCleaning = true,
 	}
 	for jobId in Jobs do
 		if added[jobId] then

@@ -519,28 +519,40 @@ local function addLeafSites(markers: Folder)
 	end
 end
 
--- House cleaning: an apartment (the building kit's Unit models, src/kit/Apartment.luau).
--- The site is the unit's living room floor ("LivingArea"); its dusty furniture is wiped.
+-- Apartment cleaning (id HouseCleaning): an apartment (the building kit's Unit models,
+-- src/kit/Apartment.luau). House cleaning (HomeCleaning): a big home's living room
+-- (src/kit/Colonial.luau furnish, marked CleaningJob). The site is the living room floor
+-- ("LivingArea"); its dusty furniture is wiped.
 local function addCleaningSites()
-	local building = Workspace:FindFirstChild("Apartment")
-	for _, unit in if building then building:GetDescendants() else {} do
-		local address = unit:GetAttribute("Address")
-		local area = unit:FindFirstChild("LivingArea")
-		if not (unit:IsA("Model") and type(address) == "string" and area and area:IsA("BasePart")) then
-			continue
+	local places: { Instance } = {}
+	for _, name in { "Apartment", "Maplewood" } do
+		local at = Workspace:FindFirstChild(name)
+		if at then
+			table.insert(places, at)
 		end
-		local id = `{address}:HouseCleaning`
-		sites[id] = {
-			id = id,
-			jobType = "HouseCleaning",
-			address = address,
-			property = address,
-			parts = { area },
-			target = Vector3.zero,
-			unit = unit,
-			floorY = area.Position.Y - area.Size.Y / 2,
-		}
-		siteByAddress[`{address}|HouseCleaning`] = id
+	end
+	for _, place in places do
+		for _, unit in place:GetDescendants() do
+			local address = unit:GetAttribute("Address")
+			local area = unit:FindFirstChild("LivingArea")
+			if not (unit:IsA("Model") and type(address) == "string" and area and area:IsA("BasePart")) then
+				continue
+			end
+			local jobType = unit:GetAttribute("CleaningJob")
+			jobType = if type(jobType) == "string" then jobType else "HouseCleaning"
+			local id = `{address}:{jobType}`
+			sites[id] = {
+				id = id,
+				jobType = jobType,
+				address = address,
+				property = address,
+				parts = { area },
+				target = Vector3.zero,
+				unit = unit,
+				floorY = area.Position.Y - area.Size.Y / 2,
+			}
+			siteByAddress[`{address}|{jobType}`] = id
+		end
 	end
 end
 

@@ -970,6 +970,60 @@ local Jobs: { [string]: JobDef } = {
 			},
 		},
 	},
+	-- House cleaning in a big home (2026-12-11, docs/gameplay/HOUSE_JOBS_PLAN.md part 2): the living
+	-- room of 7 Birch Ct or 12 Oak Ln (Colonial.furnish), the same three steps as an apartment's
+	-- (Apartment Cleaning, id HouseCleaning) over a bigger room.
+	HomeCleaning = {
+		id = "HomeCleaning",
+		displayName = "House Cleaning",
+		work = "house cleaning",
+		done = "the cleaning",
+		order = 19,
+		unlockLevel = 9,
+		pay = 300,
+		xp = 120,
+		skills = { Cleaning = 120, CustomerService = 5 },
+		estimatedSeconds = 90,
+		minSeconds = 45,
+		completionThreshold = 0.85,
+		steps = {
+			{
+				label = "Pick up the trash",
+				kind = "Trash",
+				tool = "TrashBag",
+				surface = "Room",
+				cellSize = 2.5,
+				coverage = 0.3,
+				reach = 2.4,
+				ahead = 0,
+				maxPerSecond = 3,
+				threshold = 1, -- every piece of trash goes in the bag
+			},
+			{
+				label = "Dust the furniture",
+				kind = "Wipe",
+				tool = "DustCloth",
+				surface = "Furniture",
+				cellSize = 0.9,
+				coverage = 1,
+				reach = 1.6,
+				ahead = 1.6,
+				maxPerSecond = 8,
+				pace = 7,
+			},
+			{
+				label = "Vacuum the floor",
+				kind = "Dust",
+				tool = "Vacuum",
+				surface = "Room",
+				cellSize = 1.6,
+				coverage = 0.65,
+				reach = 1.5,
+				ahead = 2.6,
+				maxPerSecond = 12,
+			},
+		},
+	},
 }
 
 return Jobs

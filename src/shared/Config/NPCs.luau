@@ -120,6 +120,7 @@ local NPCs: { [string]: NPCDef } = {
 			"Gardening",
 			"GroceryDelivery",
 			"PressureWashing",
+			"HomeCleaning",
 		},
 		dog = {
 			name = "Rocco",
@@ -145,6 +146,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			HomeCleaning = {
+				"With the kids and the dog, the living room is a disaster. It needs a real clean.",
+			},
 			Gardening = { "The flower beds are all weeds. I haven't had a free weekend all season." },
 			GroceryDelivery = {
 				"Practice runs late tonight and the fridge is empty. Can you grab a few things from Maple Market?",
@@ -349,6 +353,7 @@ local NPCs: { [string]: NPCDef } = {
 			"FencePainting",
 			"GroceryDelivery",
 			"PressureWashing",
+			"HomeCleaning",
 		},
 		levelRequired = 4,
 		starsRequired = 2,
@@ -367,6 +372,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			HomeCleaning = {
+				"The family's coming for the holidays, dear, and the living room needs a proper clean.",
+			},
 			GroceryDelivery = { "The grandkids are coming, dear, and I need a few things from Maple Market." },
 			PressureWashing = { "The driveway needs a good wash before the family arrives, dear." },
 			LawnMowing = { "The yard needs some work before my grandkids visit." },

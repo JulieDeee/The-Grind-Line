@@ -687,6 +687,72 @@ Colonial.Rugs = {
 	},
 }
 
+-- A furnished living room for House Cleaning (2026-12-11, docs/gameplay/HOUSE_JOBS_PLAN.md), in a
+-- house already built: placeholders for the same realistic furniture as the upstairs apartments
+-- (PropService fits the meshes when the server starts), and the floor the cleaning works on. The
+-- house is "House" in its lot (its GroundFloor gives the frame). In the house's frame: the TV on
+-- its stand against the kitchen wall, the coffee table and the sofa facing it with its back to the
+-- front windows, a side table at the sofa's end, the bookshelf on the side wall between its
+-- windows, and a lounge chair with a side table in the front corner by the stair. The front door
+-- swings in on the hinge at x 0.6 (to z -9), so that corner and the way from the door to the
+-- kitchen opening stay clear.
+--
+-- In Studio (Edit mode), then save the place:
+--   local kit = game.ServerStorage.GrindLineKit:Clone()
+--   require(kit.Colonial).furnish(workspace.Maplewood.BirchCt7.House, "7 Birch Ct"); kit:Destroy()
+local FURNITURE_SCALE = 1.3 -- times the size it was generated at (the apartments use 1.5)
+function Colonial.furnish(house: Model, address: string): Model
+	local old = house:FindFirstChild("LivingRoom")
+	if old then
+		old:Destroy()
+	end
+	local floor = house:FindFirstChild("GroundFloor", true) :: BasePart
+	local origin = CFrame.new(
+		floor.Position.X,
+		floor.Position.Y + floor.Size.Y / 2 - FLOOR0,
+		floor.Position.Z
+	) * floor.CFrame.Rotation
+	local m = Build.model(house, "LivingRoom", { Address = address, CleaningJob = "HomeCleaning" })
+	local function piece(name: string, size: Vector3, x: number, z: number, face: Vector3, dusty: number?)
+		local s = size * FURNITURE_SCALE
+		local at = origin * V(x, FLOOR0 + s.Y / 2, z)
+		local look = origin:VectorToWorldSpace(face.Unit)
+		local p = Build.part(m, name, s, CFrame.lookAt(at, at + look), {
+			transparency = 1,
+			collide = false,
+			shadow = false,
+		})
+		p.CanQuery = false
+		p:SetAttribute("Prop", name)
+		if dusty then
+			p:SetAttribute("Dusty", dusty * FURNITURE_SCALE)
+		end
+		return p
+	end
+	local X, Z = V(1, 0, 0), V(0, 0, 1)
+	piece("TVStand", V(5, 1.792, 1.511), 7.5, 1.0 - 1.511 * FURNITURE_SCALE / 2, -Z, 1.79)
+	local tv = piece("Television", V(3.595, 2.6, 0.775), 7.5, 1.0 - 1.511 * FURNITURE_SCALE / 2, -Z)
+	tv.CFrame += Vector3.new(0, 1.792 * FURNITURE_SCALE, 0)
+	piece("CoffeeTable", V(3.602, 1.182, 2.2), 7.5, -4.3, Z, 1.16)
+	piece("Sofa", V(7, 2.462, 2.613), 7.3, -9.0, Z)
+	piece("SideTable", V(1.6, 2.414, 1.596), 12.95, -9.2, Z, 1.3)
+	piece("Bookshelf", V(3.444, 4.885, 1.3), HW - WALL - 0.05 - 1.3 * FURNITURE_SCALE / 2, -1.5, -X)
+	piece("LoungeChair", V(2.644, 3.2, 3.983), -9.3, -8.6, V(1, 0, 0.6))
+	piece("SideTable", V(1.6, 2.414, 1.596), -12.6, -5.9, Z, 1.3)
+	-- the floor the cleaning works on: the living room, from the front wall to the kitchen wall
+	-- (the stair's foot and the furniture are left out where the spots are laid)
+	local IX, IZ = HW - WALL, HD - WALL
+	local area =
+		box(m, "LivingArea", origin, V(-IX + 0.2, FLOOR0, -IZ + 0.2), V(IX - 0.2, FLOOR0 + 0.2, 0.8), {
+			transparency = 1,
+			collide = false,
+			shadow = false,
+		})
+	area.CanQuery = false
+	area.CanTouch = false
+	return m
+end
+
 Colonial.Dimensions = {
 	halfWidth = HW,
 	halfDepth = HD,

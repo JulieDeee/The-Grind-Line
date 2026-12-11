@@ -138,7 +138,7 @@ local LIST: { ItemDef } = {
 	standard("Leash", "Standard Leash", DOG_JOBS),
 	standard("WindowTools", "Standard Squeegee", { "WindowCleaning" }, "Squeegee"),
 	standard("Blower", "Standard Leaf Blower", { "LeafBlowing" }, "Blower"),
-	standard("Vacuum", "Standard Vacuum", { "HouseCleaning" }, "Vacuum"),
+	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "Vacuum"),
 	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrush"),
 	standard("PressureWasher", "Standard Pressure Washer", { "PressureWashing" }, "WasherGun"),
 	standard("Broom", "Standard Push Broom", { "FloorSweeping" }, "Broom"),
@@ -281,7 +281,7 @@ local LIST: { ItemDef } = {
 		slot = "Vacuum",
 		price = 400,
 		requires = { level = 7 },
-		jobs = { "HouseCleaning" },
+		jobs = { "HouseCleaning", "HomeCleaning" },
 		benefits = {
 			summary = "Each pass cleans a wider strip with a longer reach.",
 			steps = { Dust = { reach = 2.1, ahead = 3.4 } },

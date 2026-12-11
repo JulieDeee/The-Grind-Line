@@ -33,6 +33,8 @@ export type HouseInfo = MaplewoodLots.HouseInfo
 
 Maplewood.Houses = MaplewoodLots.Houses
 local FRONT_WALL = MaplewoodLots.FrontWall
+-- The two big Colonials with a furnished living room for House Cleaning (Colonial.furnish).
+local FURNISHED = { ["7 Birch Ct"] = true, ["12 Oak Ln"] = true }
 
 -- Tree spots (lot x, z). Front spots sit on the strip west of the lawn; the rest are behind the
 -- garage and across the backyard. None is on the lawn, beds, walk, driveway or house.
@@ -126,6 +128,9 @@ local function buildLot(root: Instance, lot: Model, info: HouseInfo)
 		-- the colonial's door is at local x -1.0
 		local origin = at(DOOR_X + 1.0, frontWall + D.halfDepth)
 		local house = Colonial.build(m, origin, colors, WALK_TOP)
+		if FURNISHED[address] then
+			Colonial.furnish(house, address)
+		end
 		house:SetAttribute("NoGrass", true) -- GrassService grows no blades under it
 		local face = Home.faceFrame(origin, V(0, 0, -D.halfDepth), V(0, 0, -1))
 		Home.number(house, face, 1.0, D.floor0 + 8.6 + 0.55, number, D.porchFront - 0.62 + 0.7)

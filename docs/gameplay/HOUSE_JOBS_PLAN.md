@@ -1,11 +1,10 @@
 # House jobs plan: every house gets the yard jobs, and House Cleaning in two big homes
 
-Status: **part 1 built** (2026-12-11). Part 2 (House Cleaning in the homes) is a proposal, not
-built yet.
+Status: **built** (2026-12-11): both parts.
 
 All eight houses already have a homeowner, and every house already had a lawn, two flower beds, a
 driveway and front walk, and a doorstep. So part 1 only gives the homeowners more jobs; part 2
-needs the two houses opened up inside.
+furnished the living room in two of the houses.
 
 ## Part 1: every house mows, gardens, orders groceries and washes the driveway (built)
 
@@ -29,13 +28,29 @@ needs the two houses opened up inside.
 - Checked in a Studio playtest: all 8 houses offer all four jobs; the five new driveways each get
   about 114 grime patches over the driveway and front walk.
 
-## Part 2: House Cleaning in two big homes (proposal)
+## Part 2: House Cleaning in two big homes (built)
 
 - **Where:** 7 Birch Ct (Mrs. Grant) and 12 Oak Ln (Mr. Alvarez), the two largest Colonials.
 - **Level 9.** Proposed pay $300 and 120 XP, about 90 seconds (between Pressure Washing, $250 at
   level 8, and Full Grounds Gardening, $400 at level 9). A new job, **House Cleaning**, with the
   same three steps as Apartment Cleaning: pick up the trash, dust the furniture, vacuum the floor.
-- **What needs building:** the houses are shut today (a solid front door; inside, only a kitchen
-  and stairs seen through the windows). Each needs a front door that opens for the cleaner, a
-  furnished living room (the apartment furniture: sofa, tables, TV, rug) and the work area inside.
-- Needs approval: the pay, and the change to the two houses.
+- **What needed building:** inside, the houses had only a kitchen and stairs (seen through the
+  windows), with an empty living room. Each needed a furnished living room and the work area.
+- Approved 2026-12-11 as proposed.
+
+**Built 2026-12-11.** What it ended up as:
+
+- **The job:** House Cleaning (id `HomeCleaning`), level 9, $300 and 120 XP, Cleaning skill, about
+  90 seconds with a 45 s minimum. Mrs. Grant and Mr. Alvarez call about it.
+- **The living rooms** (src/kit/Colonial.luau `furnish`, kept by a neighborhood rebuild): the
+  apartment furniture at 1.3 times its generated size. The TV on its stand against the kitchen
+  wall, a coffee table, the sofa with its back to the front windows and a side table at its end,
+  the bookshelf between the side windows, and a lounge chair with a side table in the front corner
+  by the stair. The door's swing and the way from the door to the kitchen stay clear.
+- **The door:** the houses' front doors already opened with a prompt (DoorService), like the
+  apartment doors, so nothing changed there.
+- **The mess:** about 7 pieces of trash, 4 dusty tabletops (the TV stand, the coffee table and the
+  two side tables) and the floor dust.
+- **Tools:** the Standard and Pro Vacuum work for it too.
+- **Checked in play:** both houses, start to finish; each paid $360 at 100% ($300 and the tip).
+  Apartment Cleaning is still offered as before.
