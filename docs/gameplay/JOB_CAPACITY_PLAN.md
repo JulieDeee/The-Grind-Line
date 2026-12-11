@@ -1,0 +1,138 @@
+# Job capacity plan: enough work for a full server
+
+Status: **proposal, waiting for your approval** (2026-12-11). Nothing here is built yet. Every
+part changes a job rule, so each needs your OK.
+
+## The problem
+
+Roblox puts up to 50 players in one server (this place's setting says 60). Maplewood has 16
+customers. Each customer's **property** (a house, a shop, an apartment, the Park, the Community
+Center) holds **one job at a time**, so two players never mow the same lawn. That means at most
+16 players can be working at once, and far fewer at low levels:
+
+| Player level | Customers who can call | Most players working at once |
+|---|---|---:|
+| 1 | Mrs. Henderson, Brooks, Rivera | **3** |
+| 2 | + Alvarez, Priya | 5 |
+| 3 | + Nguyen, Kim, Morgan | 8 |
+| 4 | + Grant, Davis, Maple Market | 11 |
+| 5 | + Spoke & Pedal | 12 |
+| 6–7 | + Reed, Community Center, Park | 15 |
+| 8–10 | + Threads | 16 |
+
+It's worse in practice:
+- Higher-level players can still take the low-level customers.
+- A group dog walk holds 2 or 3 homes at once.
+- A player with no free customer gets no call. The game tries again every 45 seconds, and the
+  phone doesn't say why it's quiet.
+
+A new server fills mostly with new players, so levels 1 to 3 matter most. The first job already
+takes a player to level 2, and level 3 comes about two jobs later.
+
+## The plan, in four parts
+
+### Part A: smaller servers now (your setting, no code)
+
+Set **Max Players** to **8** in Game Settings → Places → (this place) → Server Fill / Max Players.
+Raise it as the parts below land (the targets are at the end). This changes no gameplay; Roblox
+just opens more servers.
+
+### Part B: grocery orders don't hold the yard (biggest help for new players)
+
+**Now:** a grocery order holds the customer's whole property, as if the delivery were yard work.
+While someone delivers Mrs. Henderson's groceries, nobody can weed her garden, and the other way
+round.
+
+**Proposed:** a delivery only goes to the front door, so it holds the **order**, not the property.
+Each customer can have one order and one yard job going at the same time, with different players.
+
+**Adds at level 1:** +3 (Henderson, Brooks, Rivera each get a delivery and a yard job at once).
+
+### Part C: Maple Market orders open at level 1, several at once
+
+**Now:**
+- Mr. Russo's market orders (delivered to Maplewood's houses for his customers) start at
+  level 4.
+- Only one order runs at a time, because the order holds Maple Market.
+
+**Proposed:**
+- His market orders start at **level 1**. His other jobs (windows, pressure washing, leaves) stay
+  at level 4.
+- Up to **4 market orders** can be out at once, each to a different house, with different players.
+- The market's front window and sidewalk jobs aren't held by the orders.
+
+**Adds at level 1:** +4. Delivering for the market becomes the natural "always something to do"
+starter job.
+
+### Part D: the big places become several work areas
+
+Each area holds its own job. Jobs that cover the same ground stay together, so nobody blows
+leaves across a lawn someone is mowing:
+
+| Place | Areas (one job at a time in each) | Now | After |
+|---|---|---:|---:|
+| Community Center (level 6) | the lawns (mowing); the flower beds (both gardening jobs); the building's windows; the forecourt and side walk (leaves, pressure washing) | 1 | 4 |
+| Maplewood Park (level 6) | the lawns and main path (mowing, leaves, pressure washing: they overlap); the flower beds (gardening) | 1 | 2 |
+| Maple Market, Spoke & Pedal, Threads (levels 4–8) | the shop windows; the sidewalk (leaves, pressure washing) | 1 each | 2 each |
+
+**Adds:** +7 at level 8, +6 at levels 6–7, +2 at levels 4–5.
+
+The customer can then call two players at once for different areas. That fits: Mr. Collins runs
+the Community Center, Mrs. Foster the park.
+
+To check in Studio when built: the Community Center's lawn doesn't cover its brick walks. Mowing
+already skips paving, so this should hold, but it needs confirming.
+
+### Part E: say why the phone is quiet
+
+When every customer the player can work for is busy, the phone shows a line like "Maplewood's
+customers are all booked. Someone will call soon.", and the next try comes sooner (20 s instead of
+45 s). This needs no rule change. It just stops the wait feeling broken.
+
+## Capacity after each part (most players working at once)
+
+| Player level | Now | + B (groceries) | + C (market orders) | + D (work areas) |
+|---|---:|---:|---:|---:|
+| 1 | 3 | 6 | **10** | 10 |
+| 2 | 5 | 8 | 12 | 12 |
+| 3 | 8 | 13 | 17 | 17 |
+| 4–5 | 12 | 18 | 22 | 24 |
+| 6–7 | 15 | 22 | 26 | 32 |
+| 8–10 | 16 | 23 | 27 | **34** |
+
+(Groceries counted for every customer who orders them: Henderson, Brooks, Rivera, Kim, Morgan,
+Davis and Reed, as their levels open.)
+
+## How full a server can be
+
+Players aren't on a job every second: they walk, shop, check the phone. A server can hold about
+**one and a half times** the level 2 number above (most players are level 2 after their first
+job) before new players wait too long:
+
+| After | Level 2 capacity | Suggested Max Players |
+|---|---:|---:|
+| Now | 5 | 8 |
+| B | 8 | 12 |
+| B + C | 12 | 18 |
+| B + C + D | 12 | 18 (D helps players at level 4 and up, not new ones) |
+
+**Reaching 50** needs more neighborhood: roughly three times today's customers, with many of them
+for levels 1–3. The roadmap already adds areas in later milestones. Proposed rule for those: every
+new street brings at least **4 customers who call from level 1–3**, then Max Players goes up with
+the new level 2 number.
+
+## What doesn't change
+
+Pay, XP, skill XP, tips, stars and reputation; each job's own rules and minimum times; customers'
+portraits and records; one job per player at a time; the world layout.
+
+## Order and size
+
+1. **Part A** (you, today).
+2. **Parts B, C and E** together, as one small phase: server-side job rules, the call picker,
+   one phone line, tests. About one session's work.
+3. **Part D**: splitting the places into areas, Studio checks at each place, tests. About one
+   session.
+4. **More neighborhood**: with the roadmap's new areas.
+
+Parts 2 and 3 can come before or after Phase 5.2 (the Shopping and Inventory apps): your call.
