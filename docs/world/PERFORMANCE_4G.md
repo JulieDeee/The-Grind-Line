@@ -199,6 +199,24 @@ saving.
 
 ### 3. Saving, leaving and coming back
 
+**Passed (2026-12-11, your test in the published game):** cash and stats were all there after
+leaving and rejoining.
+
+Noticed during that play, and followed up:
+- **The apartment's walls appear late after joining:** the outside walls (siding and plaster) are
+  CSG unions. Each device loads a union's shape in the background after joining, and a script
+  can't wait for it or speed it up. In a Studio test the front and side walls were still missing
+  about a minute after joining. They had appeared several minutes later. A loading screen can't
+  cover this.
+
+  Proposed fix, awaiting your OK: build the apartment's wall surfaces from plain parts. Plain
+  parts appear as soon as the player arrives. Each wall already has invisible blocks that exactly
+  fill its shape around the doors and windows; these would get the same siding and plaster.
+  Same look; the window and door trim stay as they are.
+- **Leaf blowing finishes early, then waits:** players clear the leaves well before the job's
+  50-second minimum, so they wait at "Finishing up…". The 85% Finish button shows only briefly,
+  because the blower clears the last 15% in a second or two. Your decision is needed.
+
 Studio can't save player data for this place: Studio's API access is off, and I haven't changed that.
 
 1. In the published game, do a job and note your cash, level, stars and skills.
