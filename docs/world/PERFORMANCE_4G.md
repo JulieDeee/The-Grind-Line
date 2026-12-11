@@ -193,6 +193,18 @@ say what to note.
 
 ### 2. Multiplayer
 
+**Passed (2026-12-11, Studio test with 2 players, run through the dev tools):**
+- **One house, one player:** while Player 1 held a mowing job at 12 Oak Ln, Player 2 asked for 25
+  calls across all five jobs that house offers and never got it. After Player 1 cancelled, it came
+  up for Player 2 on the first call.
+- **Park and Community Center at the same time:** Player 1 mowed the Park while Player 2 gardened
+  at the Community Center. The Park wasn't offered to Player 2 meanwhile: like a house, each place
+  holds one job at a time. Player 2's game received Player 1's work updates, and both were paid
+  (Player 1 $248, Player 2 $193, both Excellent).
+- **Leaving mid-job:** Player 1 was removed from the server halfway through mowing 12 Oak Ln. At
+  that moment Player 2's game got the update that clears Player 1's work, and 12 Oak Ln came up for
+  Player 2 on the first call. No errors in the server log.
+
 1. In Studio, open the Test tab. Set "Clients and Servers" to 2 players and press Start.
 2. In player 1, accept a job at a house. In player 2, try to get a call for the same house: it should
    not be offered while player 1 holds it.
