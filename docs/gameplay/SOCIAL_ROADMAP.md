@@ -3,6 +3,15 @@
 Added 2026-12-11, updated the same day with your approved rules. Community activities players
 join together, starting with the Maplewood Running Club and a permanent Fitness skill.
 
+**Approved 2026-12-11:**
+- the run on the hour, with an optional reminder at :55;
+- the two existing ambient joggers;
+- checkpoint completion checked by the server;
+- the movement-speed order;
+- the rewards;
+- Fitness levels by Fitness XP;
+- achievements by completed runs.
+
 **When:** Milestone 5A, right after Milestone 5 (shopping and equipment) and before Milestone 6
 (the Garage and the bicycle). Running is the first way a player gets faster; the bicycle is the next
 step. **Before 5A starts,** a technical plan for the Running Club, the Community app, Fitness and the
@@ -39,8 +48,8 @@ movement-speed system is presented for approval.
 ## S2: Maplewood Running Club
 
 - **Unlock:** level 3, with the Community app.
-- **Schedule:** once every real-world hour, the same minute on every server (proposed: on the hour,
-  reminder at :55).
+- **Schedule:** once every real-world hour, on the hour, the same on every server (approved).
+- **Reminder:** optional, at :55 (approved).
 - **Gathering:** 60 seconds at the Maplewood Park fountain. A ring marks where to stand. Players
   inside it when the run starts are signed in.
 - **The run:**
@@ -63,10 +72,18 @@ movement-speed system is presented for approval.
 - **Finishing:** reaching every checkpoint in order before the run ends. The server checks each one
   (position, order, and a time no faster than the fastest possible speed), so skipping, teleporting
   or repeating a checkpoint doesn't count. One completion per player per run.
-- **Rewards:** one completed run toward Fitness, Fitness XP, the distance run, and achievements.
-  **No money and no player XP.**
+- **Rewards for each completed run (approved 2026-12-11):**
+  - **100 Fitness XP;**
+  - **25 player XP;**
+  - one completed run, which counts toward the Running Club achievements;
+  - the distance run, saved.
+
+  No money, no reputation stars and no professional skill XP.
 
 ### Achievements
+
+Based only on **completed group runs**, never on Fitness XP. So Fitness XP from future gym,
+swimming or cycling activities never awards a Running Club achievement.
 
 | Completed runs | Achievement |
 |---:|---|
@@ -84,27 +101,26 @@ Saved, shown in the Community app, and never lost.
 
 - **A personal skill of its own,** separate from player level, player XP and the professional
   skills.
-- **Saved:** completed runs, distance run and Fitness XP.
+- **Saved:** Fitness XP, completed runs and distance run.
 - **Earned only** from activities the server confirmed the player completed.
 - **Never lost:** no decay, nothing mandatory, no hunger, fatigue or recovery time, and no
   purchasable permanent boosts.
+- **The level comes from total Fitness XP** (approved 2026-12-11). Each activity adds its own
+  amount: a group run adds 100. Later, gym, swimming, cycling and other activities add theirs to
+  the same total.
 
-| Fitness level | Completed runs | Walking speed |
-|---:|---:|---:|
-| 1 | 0 | 16 |
-| 2 | 1 | 16.5 |
-| 3 | 5 | 17 |
-| 4 | 10 | 17.5 |
-| 5 | 20 | 18 |
-| 6 | 35 | 18.5 |
-| 7 | 50 | 19 |
-| 8 | 75 | 19.5 |
-| 9 | 100 | 20 |
-| 10 | 150 | 21 |
-
-- **Fitness XP (proposed):** 100 per completed run, so the table reads the same in XP (level 3 =
-  500). Future activities (gym, cycling, swimming) add their own amounts of Fitness XP, and the
-  level comes from the XP total.
+| Fitness level | Fitness XP | Group runs, if only running | Walking speed |
+|---:|---:|---:|---:|
+| 1 | 0 | 0 | 16 |
+| 2 | 100 | 1 | 16.5 |
+| 3 | 500 | 5 | 17 |
+| 4 | 1,000 | 10 | 17.5 |
+| 5 | 2,000 | 20 | 18 |
+| 6 | 3,500 | 35 | 18.5 |
+| 7 | 5,000 | 50 | 19 |
+| 8 | 7,500 | 75 | 19.5 |
+| 9 | 10,000 | 100 | 20 |
+| 10 | 15,000 | 150 | 21 |
 
 ### Movement speed (one server system)
 
@@ -143,7 +159,9 @@ markets and car meets. Each one is:
 ## Checks for 5A
 
 - The start time works out the same for any clock time.
-- The Fitness table, Fitness XP and the speed order.
+- The Fitness XP thresholds, the speed table and the speed order.
+- A completed run gives exactly 100 Fitness XP and 25 player XP, with no cash, stars or skill XP.
+- Achievements count completed runs only: Fitness XP added any other way awards none.
 - No reward without a confirmed finish; a run can't be rewarded twice; skipped or repeated
   checkpoints don't count.
 - Missing, declining or leaving a run changes nothing.
