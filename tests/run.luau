@@ -501,7 +501,7 @@ test("dog walks", function()
 end)
 
 -- Calls ----------------------------------------------------------------------
-test("the 16 customers", function()
+test("the 17 customers", function()
 	-- Job types that come in Stage C (customers may list them before they exist).
 	local PLANNED = {
 		DogWalking = true,
@@ -535,21 +535,22 @@ test("the 16 customers", function()
 		eq(npc.starsRequired >= 0, true, `{id} stars`)
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
-	eq(count, 16, "16 customers")
+	eq(count, 17, "17 customers")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
-	eq(kinds.Business, 3, "3 business owners")
+	eq(kinds.Business, 4, "4 business owners")
 	eq(kinds.Community, 2, "2 community representatives")
 	for _, id in { "Henderson", "Alvarez", "Priya", "Brooks", "Rivera", "Nguyen", "Grant", "Kim" } do
 		eq(NPCs[id] and NPCs[id].kind, "Homeowner", `{id} is kept`)
 	end
-	-- Met gradually: no level brings in more than 4 new customers.
+	-- Met gradually: no level brings in more than 5 new customers (5 at level 4 since
+	-- Hartwell Hardware and Threads joined it, 2026-12-11).
 	local perLevel = {}
 	for _, npc in NPCs do
 		perLevel[npc.levelRequired] = (perLevel[npc.levelRequired] or 0) + 1
 	end
 	for level, n in perLevel do
-		eq(n <= 4, true, `level {level} brings {n} customers`)
+		eq(n <= 5, true, `level {level} brings {n} customers`)
 	end
 	local first = NPCs[Calls.FIRST_CALLER]
 	eq(first.levelRequired == 1 and first.starsRequired == 0, true, "the first caller calls new players")
@@ -1630,6 +1631,11 @@ local FIXTURES = {
 	{ 85.2, -38.4, 106.8, -35.4 }, -- the window platform
 	{ 86.9, -29.9, 96.1, -27.5 }, -- the bike rack out front
 	{ 140.6, -38.4, 163.4, -35.4 }, -- Threads: the window platform
+	{ 181.5, -38.4, 204.5, -35.4 }, -- Hartwell Hardware: the window platform
+	{ 181, -46.8, 194, -44.2 }, -- the two rows of shelving
+	{ 181, -53.8, 194, -51.2 },
+	{ 197, -50, 203, -43 }, -- the stand of mowers and pressure washers
+	{ 179.2, -62.95, 201, -60.8 }, -- the wall shelves at the back
 	{ 54, -104.5, 59, -102.7 }, -- the Community Center lobby bench
 }
 for _, x in { 138, 148, 158 } do
@@ -1751,7 +1757,9 @@ test("inside: shops to browse, a counter before leaving, and the lobby", functio
 	eq(Pedestrians.STAY > 0 and Pedestrians.STAY < 1, true, "they leave in the end")
 	eq(Pedestrians.TO_COUNTER > 0 and Pedestrians.TO_COUNTER < 1, true, "the counter now and then")
 	-- the shop owners work inside, mostly at the till, and wait there during a job
-	for id, shop in { Russo = "Maple Market", Cooper = "Spoke & Pedal", Harper = "Threads" } do
+	for id, shop in
+		{ Russo = "Maple Market", Cooper = "Spoke & Pedal", Harper = "Threads", Wilson = "Hartwell Hardware" }
+	do
 		local def = Residents.list[id]
 		eq(def.property, shop, `{id} keeps {shop}`)
 		for name, p in def.nodes do
@@ -2163,12 +2171,12 @@ test("Maplewood stays a quiet neighborhood, set by district", function()
 	-- much longer between arrivals than at first (6-20 s and 2-8 s)
 	eq(m.pedestrianAway[1] >= 20 and m.pedestrianAway[2] >= 45, true, "people arrive now and then")
 	eq(m.vehicleRespawn[1] >= 10 and m.vehicleRespawn[2] >= 30, true, "vehicles arrive now and then")
-	-- the 16 named customers aren't part of these numbers: every one is still placed
+	-- the 17 named customers aren't part of these numbers: every one is still placed
 	local customers = 0
 	for _ in Residents.list do
 		customers += 1
 	end
-	eq(customers, 16, "all 16 customers")
+	eq(customers, 17, "all 17 customers")
 end)
 
 test("customers keep moving a little while they wait out a job", function()

@@ -78,6 +78,7 @@ Ambience.ROOMS = {
 	Grocery = "Market",
 	BikeShop = "Shop",
 	Clothing = "Shop",
+	Hardware = "Shop",
 	CommunityCenter = "Hall",
 } :: { [string]: string }
 Ambience.ROOM_MODELS = { "Interior", "StudioUnit", "Unit2A" }

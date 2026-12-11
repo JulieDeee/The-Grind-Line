@@ -2484,7 +2484,7 @@ section("Shops", function()
 		root,
 		"Plaza",
 		{ ROAD_HALF + WALK, 0, -34 },
-		{ 176, CURB, front },
+		{ 226, CURB, front },
 		COLORS.Sidewalk,
 		Enum.Material.Concrete
 	)
@@ -2515,6 +2515,15 @@ section("Shops", function()
 			color = Color3.fromRGB(200, 192, 176),
 			awning = COLORS.AwningNavy,
 			material = Enum.Material.Limestone,
+		},
+		{
+			id = "Hardware",
+			name = "HARTWELL HARDWARE",
+			x0 = 178,
+			x1 = 218,
+			color = Color3.fromRGB(150, 58, 48),
+			awning = COLORS.AwningNavy,
+			material = Enum.Material.WoodPlanks,
 		},
 	}
 	for _, s in shops do

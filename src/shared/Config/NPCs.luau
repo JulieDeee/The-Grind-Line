@@ -1,9 +1,9 @@
 --!strict
--- Maplewood's customers (all fictional). 16 of them, met gradually from level 1 to 9:
+-- Maplewood's customers (all fictional). 17 of them, met gradually from level 1 to 9:
 --   * 8 homeowners on Oak Ln and Birch Ct (the original customers),
 --   * 3 apartment residents in Maplewood Apartments (2A downstairs beside the player's studio 1A,
 --     which is never a job site; 1B and 2B upstairs),
---   * 3 business owners on Main St (Maple Market, Spoke & Pedal, Threads),
+--   * 4 business owners on Main St (Maple Market, Spoke & Pedal, Threads, Hartwell Hardware),
 --   * 2 community representatives (the Community Center and Maplewood Park).
 --
 -- `jobs` lists every job type a customer wants. A job only gets offered once it exists in
@@ -547,8 +547,8 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Threads, Main St",
 		personality = "Stylish boutique owner, particular about first impressions, generous when pleased.",
 		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
-		levelRequired = 8,
-		starsRequired = 3,
+		levelRequired = 4,
+		starsRequired = 2,
 		lines = {
 			first = {
 				"Hello! This is Miss Harper at Threads. I'm told your {work} is excellent. {need}",
@@ -567,6 +567,38 @@ local NPCs: { [string]: NPCDef } = {
 			WindowCleaning = { "My display windows must be perfect for the new collection." },
 			PressureWashing = { "The entrance and sidewalk need to look spotless." },
 			LeafBlowing = { "Leaves keep blowing into my doorway." },
+		},
+	},
+	-- Hartwell Hardware (added 2026-12-11): the store east of Threads that sells Hartwell gear.
+	Wilson = {
+		id = "Wilson",
+		displayName = "Mr. Wilson",
+		portrait = "rbxassetid://124819602655831",
+		kind = "Business",
+		address = "Hartwell Hardware",
+		place = "Hartwell Hardware, Main St",
+		personality = "Retired contractor who runs the hardware store; patient and practical, likes a job done right.",
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		levelRequired = 4,
+		starsRequired = 2,
+		lines = {
+			first = {
+				"Hello there. Wilson, from Hartwell Hardware. I hear you do good {work}. {need}",
+				"Hi, this is Mr. Wilson at the hardware store. I could use a hand with some {work}. {need}",
+			},
+			returning = {
+				"Wilson again. {last} held up nicely. {need}",
+				"Hello again. Folks noticed {last}. {need}",
+			},
+			regular = {
+				"It's Wilson. You work like a pro, so I call you first. {need}",
+				"Wilson here. You know how I like it by now. {need}",
+			},
+		},
+		needs = {
+			WindowCleaning = { "Sawdust and street grime are all over my display windows." },
+			PressureWashing = { "Oil and paint drips have stained the sidewalk out front." },
+			LeafBlowing = { "Leaves are blowing in around the mowers out front." },
 		},
 	},
 

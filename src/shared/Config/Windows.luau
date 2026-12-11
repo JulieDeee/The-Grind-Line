@@ -18,6 +18,7 @@ Windows.BUILDINGS = {
 	["Maple Market"] = { "MainStreet", "Grocery" },
 	["Spoke & Pedal"] = { "MainStreet", "BikeShop" },
 	["Threads"] = { "MainStreet", "Clothing" },
+	["Hartwell Hardware"] = { "MainStreet", "Hardware" },
 	["Community Center"] = { "CommunityCenter" },
 } :: { [string]: { string } }
 

@@ -82,6 +82,7 @@ from the portraits are also listed in [UPGRADE_BACKLOG.md](../UPGRADE_BACKLOG.md
 | Miss Harper | 50,768 | adult | 8.0 | Auburn hair, black blazer, beige top, black trousers, ankle boots; hair pulled back rather than shoulder-length. |
 | Mr. Collins | 50,838 | adult | 7.3 | Gray hair and beard, navy blazer, light blue shirt; nose has a slight purple tint; no glasses from generator: thin dark frames added (wire parts). |
 | Mrs. Foster | 40,376 | adult | 7.6 | Good match: curly hair pulled back, olive utility shirt, white tee, khakis, hiking boots. |
+| Mr. Wilson | not measured | adult | 7.6 (estimate) | Added 2026-12-11 for Hartwell Hardware. Try 3 of 4: maroon polo front and back, khakis, brown work boots, grey beard. Try 2 had a light grey shirt back; tries 2 and 4 are in `ServerStorage.ResidentDrafts`. Prompts are in [../BUSINESSES.md](../BUSINESSES.md). |
 
 All 16 together: about 783,000 triangles if every one were drawn at once. In play, at most 16 are
 drawn (10 or 6 when frames run slow), nearest first, and distant ones update less often.

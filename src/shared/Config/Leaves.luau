@@ -41,6 +41,11 @@ Leaves.PLACES = {
 		piles = { { 131, -19 }, { 165, -19 } },
 		minSeconds = 15,
 	},
+	["Hartwell Hardware"] = {
+		areas = { { x = 198, z = -22.5, w = 38, d = 11 } },
+		piles = { { 181, -19 }, { 215, -19 } },
+		minSeconds = 15,
+	},
 	-- The brick forecourt at the front door and the walk down the south side.
 	["Community Center"] = {
 		areas = { { x = 28, z = -118, w = 10, d = 30 }, { x = 28, z = -86, w = 5, d = 36 } },

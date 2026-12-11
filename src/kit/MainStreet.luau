@@ -1,9 +1,9 @@
 --!strict
 -- Main Street's shops, built in Studio from the kit and saved in the place (Workspace.MainStreet):
--- Maple Market (grocery), Spoke & Pedal (bikes) and Threads (clothing). They stand where the map's
--- shop sites are (tools/build-map.luau "Shops": the plaza in front, z -34 to -22, and a ShopId
--- marker for each), and set the look for commercial buildings: the Maplewood house style (lap
--- siding, shingle roofs, the same trim) over a lit shop front.
+-- Maple Market (grocery), Spoke & Pedal (bikes), Threads (clothing) and Hartwell Hardware (Hartwell
+-- gear). They stand where the map's shop sites are (tools/build-map.luau "Shops": the plaza in
+-- front, z -34 to -22, and a ShopId marker for each), and set the look for commercial buildings:
+-- the Maplewood house style (lap siding, shingle roofs, the same trim) over a lit shop front.
 --
 -- Each shop has a working glass door, a lit sales floor and a counter with an invisible
 -- "PurchasePoint" (attributes ShopId, Purpose) where buying will hook in.
@@ -154,6 +154,122 @@ end
 local MAPLE_GREEN = rgb(56, 92, 62)
 local SAGE = rgb(150, 174, 128)
 local CREAM = rgb(244, 236, 214)
+
+-- Hartwell's colors (Config/Items tiers): Pro orange with black, the store's red siding.
+local HARTWELL_ORANGE = rgb(240, 120, 24)
+local HARTWELL_BLACK = rgb(30, 30, 32)
+local BARN_RED = rgb(150, 58, 48)
+
+-- Hartwell gear on show: placeholders for realistic props (Config/Props, sizes as generated) that
+-- PropService fits when the server starts, the same meshes players work with.
+local GEAR_SIZE = {
+	Mower = V(2.067, 3, 3.569),
+	WasherMachine = V(0.891, 2.4, 1),
+	Blower = V(0.571, 1.4, 1.945),
+	LeafBag = V(1.415, 1.943, 1.2),
+	PaintCan = V(0.8, 1.014, 0.738),
+	Bucket = V(1.4, 1.431, 1.02),
+	WateringCan = V(0.8, 0.657, 0.392),
+} :: { [string]: Vector3 }
+
+-- One piece of gear standing at (x, y, z) in the face frame, its front (-Z as generated) turned by
+-- `turn` from facing into the shop (turn pi faces the street).
+local function gear(
+	m: Instance,
+	f: CFrame,
+	name: string,
+	scale: number,
+	x: number,
+	y: number,
+	z: number,
+	turn: number
+)
+	local size = GEAR_SIZE[name] * scale
+	local p = Build.part(m, name, size, f * CFrame.new(x, y + size.Y / 2, z) * CFrame.Angles(0, turn, 0), {
+		transparency = 1,
+		collide = false,
+		shadow = false,
+	})
+	p.CanQuery = false
+	p.CanTouch = false
+	p:SetAttribute("Prop", name)
+	return p
+end
+
+-- A row of gear along a shelf from x0 to x1 at height y, spaced `gap` apart.
+local function gearRow(
+	m: Instance,
+	f: CFrame,
+	name: string,
+	scale: number,
+	x0: number,
+	x1: number,
+	y: number,
+	z: number,
+	gap: number,
+	turn: number
+)
+	local n = math.max(1, math.floor((x1 - x0) / gap))
+	for i = 0, n - 1 do
+		gear(m, f, name, scale, x0 + (x1 - x0) * (i + 0.5) / n, y, z, turn)
+	end
+end
+
+local SHELF_METAL = { color = rgb(214, 216, 212), finish = F.Metal }
+local PEGBOARD = { color = rgb(186, 150, 108), finish = F.Wood }
+
+-- A double-sided shelving unit (a gondola) from x0 to x1, centered at z, with a pegboard spine and
+-- three shelves each side. `stock[side][shelf]` is the gear on it (side 1 faces the street).
+local function gondola(m: Instance, f: CFrame, x0: number, x1: number, z: number, stock: { { string } })
+	local g = Build.model(m, "Gondola")
+	local d = 1.3
+	box(
+		g,
+		"Base",
+		f,
+		V(x0, FLOOR, z - d),
+		V(x1, FLOOR + 0.5, z + d),
+		{ color = HARTWELL_BLACK, finish = F.Metal }
+	)
+	box(g, "Spine", f, V(x0, FLOOR + 0.5, z - 0.08), V(x1, FLOOR + 5.8, z + 0.08), PEGBOARD)
+	for _, x in { x0, x1 - 0.2 } do
+		box(g, "Upright", f, V(x, FLOOR, z - d), V(x + 0.2, FLOOR + 5.9, z + d), SHELF_METAL)
+	end
+	box(g, "Header", f, V(x0, FLOOR + 5.8, z - 0.3), V(x1, FLOOR + 6.4, z + 0.3), { color = HARTWELL_ORANGE })
+	local heights = { FLOOR + 0.5, FLOOR + 2.3, FLOOR + 4.1 }
+	for side, shelves in stock do
+		local s = if side == 1 then 1 else -1
+		for i, name in shelves do
+			local y = heights[i]
+			if i > 1 then
+				local a, b = z + s * 0.08, z + s * d
+				box(
+					g,
+					"Shelf",
+					f,
+					V(x0 + 0.2, y - 0.12, math.min(a, b)),
+					V(x1 - 0.2, y, math.max(a, b)),
+					SHELF_METAL
+				)
+			end
+			local scale = if name == "WateringCan" then 1.6 else 1
+			local gap = if name == "PaintCan" then 1.4 else 2.0
+			gearRow(
+				g,
+				f,
+				name,
+				scale,
+				x0 + 0.4,
+				x1 - 0.4,
+				y,
+				z + s * 0.7,
+				gap,
+				if side == 1 then math.pi else 0
+			)
+		end
+	end
+	return g
+end
 
 MainStreet.Shops = {
 	{
@@ -381,6 +497,113 @@ MainStreet.Shops = {
 			)
 		end,
 	},
+	-- Hartwell Hardware (2026-12-11): Mr. Wilson's store, east of Threads, selling Hartwell gear.
+	-- Inside: gear in the window, two aisles of shelving on the west side, mowers and pressure
+	-- washers on a low stand in the middle, wall shelves at the back, the counter at the back right.
+	{
+		id = "Hardware",
+		centerX = 198,
+		colors = { siding = BARN_RED, trim = CREAM, accent = HARTWELL_BLACK, roof = rgb(58, 58, 62) },
+		plan = {
+			hw = 20,
+			hd = DEPTH / 2,
+			floor0 = FLOOR,
+			wallTop = 16,
+			roof = { side = true, pitch = 30, eave = 1.2, rake = 1.0 },
+			front = {
+				opening("display", -5, 24, 10.2),
+				opening("shopdoor", 13, 6.4, 10.2),
+			},
+			back = {},
+			sides = {},
+			dormers = { -10, 10 },
+			inside = rgb(240, 236, 226),
+		},
+		sign = {
+			text = "HARTWELL HARDWARE",
+			board = HARTWELL_BLACK,
+			frame = HARTWELL_ORANGE,
+			ink = rgb(250, 246, 238),
+			font = font("Montserrat", Enum.FontWeight.ExtraBold),
+		},
+		signAt = { x = -5, y = 12.7, w = 22, h = 2.7 },
+		floor = rgb(150, 150, 146),
+		floorFinish = F.Concrete,
+		ceiling = 12.4,
+		dress = function(m, f, _origin, shop, _house)
+			local c = shop.colors
+			Storefront.canopy(m, f, -18.2, 8.2, 11.2, 3.4, HARTWELL_BLACK, HARTWELL_ORANGE)
+			Storefront.portico(m, f, 13, 7.8, 12.5, 3.0, c)
+			Storefront.planter(m, f * CFrame.new(-19.2, FLOOR, 1.4), 1.8, rgb(84, 88, 90), "Hydrangea")
+			Storefront.planter(m, f * CFrame.new(18.8, FLOOR, 1.4), 1.8, rgb(84, 88, 90))
+			-- out front, against the wall under the canopy: a mower, a pressure washer, leaf bags
+			local out = Build.model(m, "SidewalkDisplay")
+			box(out, "Pallet", f, V(-16.5, FLOOR, 0.4), V(-8.5, FLOOR + 0.45, 3.0), {
+				color = rgb(170, 128, 84),
+				finish = F.Wood,
+			})
+			gear(out, f, "Mower", 1, -14, FLOOR + 0.45, 1.7, math.pi / 2)
+			gear(out, f, "WasherMachine", 1, -10.8, FLOOR + 0.45, 1.7, math.pi)
+			gear(out, f, "LeafBag", 1, -9.4, FLOOR + 0.45, 1.3, math.pi)
+			chalkboard(m, f, 3.5, 3.4, "HARTWELL\nPRO GEAR\nIN STOCK")
+			-- inside: gear in the window
+			platform(m, f, -16.5, 6.5, 0.9, rgb(70, 72, 76))
+			local y = FLOOR + 0.9
+			gear(m, f, "Mower", 1, -13.5, y, -2.9, math.pi / 2)
+			gear(m, f, "WasherMachine", 1, -9, y, -2.9, math.pi)
+			gear(m, f, "Blower", 1.4, -6, y, -2.9, math.pi / 2)
+			gear(m, f, "LeafBag", 1, -2.5, y, -2.9, math.pi)
+			gear(m, f, "Mower", 1, 2.5, y, -2.9, -math.pi / 2)
+			-- two aisles of shelving on the west side
+			gondola(m, f, -17, -4, -11.5, {
+				{ "Bucket", "PaintCan", "WateringCan" },
+				{ "LeafBag", "PaintCan", "Bucket" },
+			})
+			gondola(m, f, -17, -4, -18.5, {
+				{ "Bucket", "WateringCan", "PaintCan" },
+				{ "LeafBag", "Bucket", "PaintCan" },
+			})
+			-- mowers and pressure washers on a low stand in the middle
+			box(m, "GearStand", f, V(-1, FLOOR, -16), V(5, FLOOR + 0.5, -9), {
+				color = HARTWELL_BLACK,
+				finish = F.Metal,
+			})
+			gear(m, f, "Mower", 1, 0.6, FLOOR + 0.5, -10.9, math.pi)
+			gear(m, f, "Mower", 1, 3.4, FLOOR + 0.5, -10.9, math.pi)
+			for _, x in { 0.4, 2, 3.6 } do
+				gear(m, f, "WasherMachine", 1, x, FLOOR + 0.5, -14.4, math.pi)
+			end
+			-- wall shelves along the back, west of the counter, under a Hartwell sign
+			local wall = Build.model(m, "WallShelves")
+			box(wall, "Back", f, V(-18.8, FLOOR, -28.95), V(3, FLOOR + 7.4, -28.8), PEGBOARD)
+			for _, x in { -18.8, -11.6, -4.4, 2.8 } do
+				box(wall, "Upright", f, V(x, FLOOR, -28.8), V(x + 0.2, FLOOR + 7.4, -26.8), SHELF_METAL)
+			end
+			local rows = { "LeafBag", "Bucket", "PaintCan", "WateringCan" }
+			for i, name in rows do
+				local h = FLOOR + 0.2 + (i - 1) * 1.8
+				box(wall, "Shelf", f, V(-18.6, h - 0.12, -28.8), V(2.8, h, -26.8), SHELF_METAL)
+				local scale = if name == "WateringCan" then 1.6 else 1
+				local gap = if name == "PaintCan" then 1.4 else 2.0
+				gearRow(wall, f, name, scale, -18.2, 2.4, h, -27.8, gap, math.pi)
+			end
+			Storefront.sign(m, f * CFrame.new(0, 0, -28.8), -8, 8.8, 14, 2.2, {
+				text = "HARTWELL",
+				board = HARTWELL_ORANGE,
+				frame = HARTWELL_BLACK,
+				ink = HARTWELL_BLACK,
+				font = font("Montserrat", Enum.FontWeight.ExtraBold),
+			})
+			Storefront.counter(
+				m,
+				f * CFrame.new(13.5, FLOOR, -22) * CFrame.Angles(0, math.pi, 0),
+				7,
+				HARTWELL_BLACK,
+				shop.id,
+				"Equipment"
+			)
+		end,
+	},
 } :: { Shop }
 
 -- Builds one shop into `parent`.
@@ -409,8 +632,8 @@ function MainStreet.buildShop(parent: Instance, shop: Shop): Model
 end
 
 -- The street in front of the shops (world frame): the plaza runs from the shop fronts (z -34) to
--- the sidewalk (z -22), and the sidewalk to the curb (z -14), from x 22 to 176.
-local STREET = { x0 = 22, x1 = 176, back = -34, walk = -22, curb = -14 }
+-- the sidewalk (z -22), and the sidewalk to the curb (z -14), from x 22 to 226.
+local STREET = { x0 = 22, x1 = 226, back = -34, walk = -22, curb = -14 }
 
 -- Planted strips in the gaps between shops (x from, x to). The gap between Maple Market and
 -- Spoke & Pedal carries the path to the Community Center (x 73 to 79), so it is planted along the
@@ -418,6 +641,8 @@ local STREET = { x0 = 22, x1 = 176, back = -34, walk = -22, curb = -14 }
 local GAP_BEDS = {
 	{ x0 = 79.4, x1 = 81.6, tree = false },
 	{ x0 = 118.6, x1 = 127.4, tree = true },
+	-- a smaller tree here: the gap is narrow for its crown, which would reach into the store
+	{ x0 = 168.6, x1 = 177.4, tree = true, treeScale = 0.42 }, -- Threads and Hartwell Hardware
 }
 local BED_BACK = -56
 
@@ -481,7 +706,7 @@ end
 
 -- A mulch bed between two shops with a stone border, shrubs, flowers along the front and,
 -- where there is room, a small flowering tree and a fence across the back.
-local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean })
+local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean, treeScale: number? })
 	local bed = Build.model(m, "GapBed")
 	local z0, z1 = BED_BACK, STREET.back - 0.4
 	local e = 0.45
@@ -511,7 +736,12 @@ local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean })
 		Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z1 - 2.6), 0.9)
 		Scene.place(bed, "Hydrangea", CFrame.new(cx, 0.8, z1 - 3.0))
 		Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z1 - 2.6), 0.9)
-		Scene.place(bed, "StoreDogwood", CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0), 0.6)
+		Scene.place(
+			bed,
+			"StoreDogwood",
+			CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0),
+			g.treeScale or 0.6
+		)
 		for _, z in { -50.5, -53.5 } do
 			Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z), 0.9)
 			Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z), 0.9)
@@ -532,10 +762,10 @@ function MainStreet.street(root: Instance): Model
 	joints(m)
 	-- lamps line up with the gaps between shops and the ends of the block, so none stands in front
 	-- of a sign; the low planters go in front of each shop
-	for _, x in { 24, 77, 123, 172 } do
+	for _, x in { 24, 77, 123, 172, 222 } do
 		lamp(m, x, STREET.curb - 1.6)
 	end
-	for _, x in { 49, 100, 148 } do
+	for _, x in { 49, 100, 148, 198 } do
 		Storefront.planter(m, CFrame.new(x, FLOOR, STREET.curb - 1.8), 2.0, rgb(84, 88, 90), "Hydrangea")
 	end
 	for _, g in GAP_BEDS do

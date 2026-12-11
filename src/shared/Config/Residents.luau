@@ -9,7 +9,7 @@
 -- (Util/Routine); every player's screen draws them from it (ResidentController). Places are world
 -- x and z; the screen finds the ground. Facing is a point to look toward.
 --
--- All 16 customers. Mrs. Henderson was the prototype and set the standard for the rest.
+-- All 17 customers. Mrs. Henderson was the prototype and set the standard for the rest.
 
 export type Activity = {
 	id: string,
@@ -336,6 +336,7 @@ local PACE = {
 	Russo = 6.8,
 	Cooper = 7.3,
 	Harper = 8,
+	Wilson = 7.6, -- set from his body once generated
 	Collins = 7.3,
 	Foster = 7.6,
 }
@@ -667,6 +668,39 @@ OTHERS.Harper = shop("Harper", "Threads", adult(PACE.Harper), {
 	hold("Window", "Window", "Look", { 10, 16 }, 1.5, { 152, -37 }),
 	hold("Doorway", "Doorway", "Idle", { 8, 14 }, 1, { 135, -30 }),
 }, { 138, -50 })
+
+-- Hartwell Hardware (2026-12-11): the counter at the back right (the purchase point on its north
+-- side, x 208-215), the till behind it, two aisles of shelving on the west side (rows at z -45.5
+-- and -52.5), mowers and pressure washers on a low stand in the middle (x 197-203) and gear in the
+-- window. He goes round the counter's west end, past the stand, to the aisles and the window.
+OTHERS.Wilson = shop("Wilson", "Hartwell Hardware", adult(PACE.Wilson), {
+	Till = { 211.5, -59.5 },
+	Behind = { 205.5, -59.5 },
+	Side = { 205.5, -52.5 },
+	Gear = { 205.5, -46.5 },
+	Front = { 205.5, -41.5 },
+	Doorway = { 211, -42.5 },
+	AisleMouth = { 195.5, -41.5 },
+	AisleEnd = { 195.5, -49 },
+	Shelves = { 189, -49 },
+	Window = { 192, -40.5 },
+}, {
+	{ "Till", "Behind" },
+	{ "Behind", "Side" },
+	{ "Side", "Gear" },
+	{ "Gear", "Front" },
+	{ "Front", "Doorway" },
+	{ "Front", "AisleMouth" },
+	{ "AisleMouth", "Window" },
+	{ "AisleMouth", "AisleEnd" },
+	{ "AisleEnd", "Shelves" },
+}, {
+	hold("Till", "Till", "Idle", { 25, 50 }, 5, { 211.5, -50 }),
+	hold("Gear", "Gear", "Tend", { 12, 22 }, 1.5, { 201, -46.5 }),
+	hold("Shelves", "Shelves", "Look", { 10, 18 }, 1.5, { 189, -46 }),
+	hold("Window", "Window", "Look", { 8, 14 }, 1, { 192, -37 }),
+	hold("Doorway", "Doorway", "Idle", { 8, 14 }, 1, { 211, -30 }),
+}, { 211.5, -50 })
 
 -- The Community Center faces west: the portico (y 1.4) and its steps, the brick forecourt with a
 -- bench either side and the flagpole, the walk down the south side to the south garden. Inside the

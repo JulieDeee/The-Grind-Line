@@ -108,3 +108,45 @@ Checked in play: the 11 bodies near the player were within 0.06 studs of the ser
   their feet.
 - No errors in the output from this work.
 - Tests: 86 passed. Formatting and lint clean.
+
+## Hartwell Hardware (added 2026-12-11)
+
+A fourth shop on Main Street, east of Threads (x 178 to 218), built with the same shop kit
+(`src/kit/MainStreet.luau`, shop id `Hardware`). The map's plaza now runs to x 226, with a gap bed
+between Threads and the store (a smaller flowering tree, so its crown stays out of both shops), a
+fifth streetlight at the east end and a planter at the curb.
+
+- **Look:** red lap siding, cream trim, two dormers, a black canopy with an orange edge, and a
+  black sign with an orange frame: "HARTWELL HARDWARE", in the Hartwell Pro colors.
+- **Gear on show:** the real Hartwell meshes players work with (mowers, pressure washers, leaf
+  blowers, leaf bags, buckets, paint cans, watering cans), placed as `Prop` placeholders that
+  PropService fills when the server starts: out front on a pallet, in the window, on two aisles of
+  shelving, on a low stand in the middle and on the wall shelves at the back, under a "HARTWELL"
+  sign.
+- **Counter:** at the back right, with a purchase point (`ShopId` Hardware, `Purpose` Equipment)
+  for the Shopping app (Phase 5.2) to use.
+- **Owner:** Mr. Wilson (portrait reserved 2026-12-09). He calls for window cleaning, leaf blowing
+  and pressure washing from level 4 with 2 stars, like Mr. Russo. His routine: mostly the till,
+  then the mower stand, the aisles, the window and inside the door. The store's sidewalk is its
+  leaf blowing and pressure washing site (`Config/Leaves`), its front windows the window site
+  (`Config/Windows`), and inside it has the same quiet shop sound as the others.
+- **Not yet:** no shoppers browse it (the pedestrians' shop stops are unchanged).
+
+Threads changed the same day: Miss Harper now calls from level 4 with 2 stars (was level 8, 3
+stars), like Maple Market, so level 4 brings 5 new customers (the limit is now 5 a level).
+
+### Mr. Wilson's body (2026-12-11)
+
+Generated with `generate_avatar` (npc pipeline, static head, standard R15) from his portrait and an
+approved lower half (khaki work trousers, brown leather work boots). Try 1 failed on the
+generator's side. Try 2 matched from the front but the back of the polo came out light grey, so it
+was regenerated with plainer color words. Try 3 ("one solid dark maroon polo shirt ... the front,
+the back, the sleeves and the collar are all the same dark maroon, with no white, grey or light
+panel anywhere") was chosen over try 4 (a lighter skin tone than the portrait). Like 14 of the
+other customers, he is stored as generated in `ReplicatedStorage.Residents.Wilson` (NpcId Wilson).
+His walk pace (7.6) is an adult estimate, not yet measured.
+
+Checked in play: all 137 pieces of gear load; he works at the till behind the counter; a window
+cleaning call from him lays 75 grime spots on the display window and pays $138 at 95%; a leaf
+blowing call lays 378 leaves on the store's sidewalk, the same as at Threads. Not yet seen by the
+user: a real phone, and his walk between spots.

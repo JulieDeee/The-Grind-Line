@@ -400,6 +400,7 @@ Pedestrians.KEEP_CLEAR = {
 	{ 32.1, -47.2, 37.7, -39.8 }, -- Maple Market: the counter and its checkout point
 	{ 105.8, -56.4, 114.2, -50.8 }, -- Spoke & Pedal: the counter and the bicycle purchase point
 	{ 133.8, -59.4, 142.2, -53.8 }, -- Threads: the counter and its checkout point
+	{ 207.8, -57.4, 215.2, -51.8 }, -- Hartwell Hardware: the counter and its purchase point
 	{ 72.4, -125, 78.3, -111 }, -- the City Contracts desk and its service point
 	{ 52, -134, 61, -130.5 }, -- the job board's service point
 }
