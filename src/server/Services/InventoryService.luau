@@ -1,0 +1,238 @@
+-- Owned items and the tools each job uses (Milestone 5; docs/gameplay/MILESTONE_5_PLAN.md).
+--
+-- Purchases are decided here, never on the client: the client sends only an item id. Price,
+-- level, availability and ownership come from Config/Items and the saved data. The checks, the
+-- payment, the new item, the choice of tool and the Bank entry all happen inside one
+-- PlayerDataService.update (no yielding), so a purchase lands whole or not at all, and a second
+-- tap finds the item already owned. A refused purchase changes nothing.
+--
+-- Standard tools are free and owned by everyone, so no job ever needs a purchase. A new item is
+-- used straight away on every job it helps; players can switch back in Inventory (Phase 5.2).
+-- What each item does on the job comes in Phase 5.3: JobService will ask equippedFor().
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local Inventory = require(script.Parent.Parent.Data.Inventory)
+local EconomyService = require(script.Parent.EconomyService)
+local PlayerDataService = require(script.Parent.PlayerDataService)
+
+local InventoryService = {}
+
+export type Result = { ok: boolean, reason: string?, message: string? }
+
+local function lookup(id: string): Inventory.ItemLike?
+	return Items.get(id)
+end
+
+local function standingOf(data): Items.Standing
+	return { level = Levels.fromTotalXp(data.TotalXP).level, skillXP = data.SkillXP }
+end
+
+-- Every slot that has items, once.
+local SLOTS: { string } = {}
+for _, item in Items.LIST do
+	if not table.find(SLOTS, item.slot) then
+		table.insert(SLOTS, item.slot)
+	end
+end
+
+local function standardId(slot: string): string?
+	local item = Items.standardFor(slot)
+	return item and item.id
+end
+
+-- What the player's phone gets: owned items, the tool in use per slot and per-job choices.
+function InventoryService.snapshot(player: Player)
+	local data = PlayerDataService.get(player)
+	if not data then
+		return nil
+	end
+	local owned = {}
+	for id, record in data.Inventory.Items do
+		owned[id] = { boughtAt = record.boughtAt, price = record.price }
+	end
+	local equipped = {}
+	for _, slot in SLOTS do
+		equipped[slot] = Inventory.equipped(data, slot, nil, lookup, standardId(slot))
+	end
+	local jobEquipped = {}
+	for jobId, choice in data.Inventory.JobEquipped do
+		jobEquipped[jobId] = table.clone(choice)
+	end
+	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped }
+end
+
+-- Other players' screens draw the right tool from these (Phase 5.4): Equip_<slot> = item id,
+-- set only when it isn't the Standard one.
+local function publish(player: Player)
+	local data = PlayerDataService.get(player)
+	if not data then
+		return
+	end
+	for _, slot in SLOTS do
+		local id = Inventory.equipped(data, slot, nil, lookup, standardId(slot))
+		local item = id and Items.get(id)
+		player:SetAttribute(`Equip_{slot}`, if item and not Items.isStandard(item) then id else nil)
+	end
+end
+
+local function send(player: Player)
+	publish(player)
+	Net.event("InventoryUpdate"):FireClient(player, InventoryService.snapshot(player))
+end
+
+local function message(reason: string?, item: Items.ItemDef?, data): string
+	if reason == Inventory.REASONS.Funds and item and data then
+		return `Need {Format.cash(item.price - data.Cash)} more`
+	elseif reason == Inventory.REASONS.Requirements and item and data then
+		local _, text = Items.requirementsMet(item, standingOf(data))
+		return text or "Not unlocked yet"
+	elseif reason == Inventory.REASONS.NotForSale then
+		return item and item.availableNote or "Not for sale yet"
+	elseif reason == Inventory.REASONS.Owned then
+		return "You already own this"
+	elseif reason == Inventory.REASONS.NotOwned then
+		return "You don't own this"
+	elseif reason == Inventory.REASONS.WrongJob then
+		return "That isn't used on this job"
+	end
+	return "Unknown item"
+end
+
+-- Buys an item for the player. Returns { ok, reason, message }.
+function InventoryService.buy(player: Player, itemId: unknown): Result
+	local item = Items.get(itemId)
+	local ok, reason = false, Inventory.REASONS.Unknown :: string?
+	local updated = PlayerDataService.update(player, function(data)
+		local met = item ~= nil and (Items.requirementsMet(item, standingOf(data)))
+		ok, reason = Inventory.buy(data, item, met, os.time())
+		if ok and item then
+			EconomyService.logTransaction(
+				data,
+				-item.price,
+				`{Items.PURCHASE_LABEL[item.category]}: {Items.fullName(item)}`,
+				Items.PURCHASE_LABEL[item.category],
+				item.id
+			)
+		end
+	end)
+	if not updated then
+		return { ok = false, reason = "NotLoaded", message = "Your save is still loading" }
+	end
+	if not ok then
+		return { ok = false, reason = reason, message = message(reason, item, PlayerDataService.get(player)) }
+	end
+	EconomyService.sendHistory(player)
+	send(player)
+	return { ok = true }
+end
+
+-- Chooses an owned item for its slot on every job (jobId nil) or one job.
+function InventoryService.select(player: Player, itemId: unknown, jobId: string?): Result
+	local item = Items.get(itemId)
+	local ok, reason = false, Inventory.REASONS.Unknown :: string?
+	local updated = PlayerDataService.update(player, function(data)
+		ok, reason = Inventory.select(data, item, jobId)
+	end)
+	if not updated then
+		return { ok = false, reason = "NotLoaded", message = "Your save is still loading" }
+	end
+	if not ok then
+		return { ok = false, reason = reason, message = message(reason, item, nil) }
+	end
+	send(player)
+	return { ok = true }
+end
+
+function InventoryService.owns(player: Player, itemId: string): boolean
+	local data = PlayerDataService.get(player)
+	local item = Items.get(itemId)
+	return data ~= nil and item ~= nil and Inventory.owns(data, item)
+end
+
+-- The items a job uses, by slot: { [slot]: ItemDef } (the player's choice, else Standard).
+function InventoryService.equippedFor(player: Player, jobId: string): { [string]: Items.ItemDef }
+	local result = {}
+	local data = PlayerDataService.get(player)
+	for slot in Items.forJob(jobId) do
+		local id = if data
+			then Inventory.equipped(data, slot, jobId, lookup, standardId(slot))
+			else standardId(slot)
+		local item = id and Items.get(id)
+		if item then
+			result[slot] = item
+		end
+	end
+	return result
+end
+
+-- Studio dev panel only (DevService): own an item without paying, or own nothing again.
+function InventoryService.devGive(player: Player, itemId: unknown): boolean
+	local item = Items.get(itemId)
+	if not item or Items.isStandard(item) then
+		return false
+	end
+	PlayerDataService.update(player, function(data)
+		data.Inventory.Items[item.id] = { boughtAt = os.time(), price = 0 }
+		data.Inventory.Equipped[item.slot] = item.id
+	end)
+	send(player)
+	return true
+end
+
+function InventoryService.devClear(player: Player)
+	PlayerDataService.update(player, function(data)
+		table.clear(data.Inventory.Items)
+		table.clear(data.Inventory.Equipped)
+		table.clear(data.Inventory.JobEquipped)
+	end)
+	send(player)
+end
+
+function InventoryService.Start()
+	local buyLimiter = RateLimiter.new(3, 1)
+	local selectLimiter = RateLimiter.new(6, 2)
+	local getLimiter = RateLimiter.new(3, 0.5)
+
+	Net.func("BuyItem").OnServerInvoke = function(player: Player, itemId: unknown)
+		if type(itemId) ~= "string" or #itemId > 64 then
+			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
+		end
+		if not buyLimiter:allow(player) then
+			return { ok = false, reason = "Busy", message = "One moment" }
+		end
+		return InventoryService.buy(player, itemId)
+	end
+
+	Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown, jobId: unknown)
+		if type(itemId) ~= "string" or #itemId > 64 then
+			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
+		end
+		if jobId ~= nil and (type(jobId) ~= "string" or not Jobs[jobId]) then
+			return { ok = false, reason = Inventory.REASONS.WrongJob, message = "Unknown job" }
+		end
+		if not selectLimiter:allow(player) then
+			return { ok = false, reason = "Busy", message = "One moment" }
+		end
+		return InventoryService.select(player, itemId, jobId :: string?)
+	end
+
+	Net.func("GetInventory").OnServerInvoke = function(player: Player)
+		if not getLimiter:allow(player) then
+			return nil
+		end
+		return InventoryService.snapshot(player)
+	end
+
+	PlayerDataService.onLoaded(function(player)
+		publish(player)
+	end)
+end
+
+return InventoryService

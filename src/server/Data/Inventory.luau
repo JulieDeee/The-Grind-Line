@@ -1,0 +1,150 @@
+--!strict
+-- Owning, buying and choosing items, on a player's saved data. InventoryService calls these
+-- inside one PlayerDataService.update, so a purchase's checks, the payment and the ownership
+-- happen together or not at all.
+-- No requires and no Roblox APIs (items come in as arguments), so it can be unit-tested with Lune.
+--
+-- Saved shape (Template.Inventory):
+--   Items       = { [itemId] = { boughtAt, price } }  owned items (free Standard ones aren't listed)
+--   Equipped    = { [slot] = itemId }                 the tool used for that slot on every job
+--   JobEquipped = { [jobId] = { [slot] = itemId } }   a different choice for one job (optional)
+
+export type Owned = { boughtAt: number, price: number, migrated: boolean? }
+
+export type ItemLike = {
+	id: string,
+	slot: string,
+	price: number,
+	jobs: { string },
+	available: boolean,
+}
+
+export type Lookup = (id: string) -> ItemLike?
+
+local Inventory = {}
+
+-- Why a purchase or a choice was refused. The client shows its own text for each.
+Inventory.REASONS = {
+	Unknown = "Unknown", -- no such item
+	NotForSale = "NotForSale",
+	Owned = "Owned",
+	Requirements = "Requirements",
+	Funds = "Funds",
+	NotOwned = "NotOwned",
+	WrongJob = "WrongJob",
+}
+
+local function inv(data: any): any
+	return data.Inventory
+end
+
+function Inventory.owns(data: any, item: ItemLike): boolean
+	if item.price == 0 then
+		return true -- Standard: free for everyone
+	end
+	return inv(data).Items[item.id] ~= nil
+end
+
+-- Checks a purchase without changing anything. requirementsMet comes from Items.requirementsMet.
+function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean): (boolean, string?)
+	if not item then
+		return false, Inventory.REASONS.Unknown
+	end
+	if item.price <= 0 or item.price ~= math.floor(item.price) then
+		return false, Inventory.REASONS.Owned -- free items are already everyone's
+	end
+	if not item.available then
+		return false, Inventory.REASONS.NotForSale
+	end
+	if Inventory.owns(data, item) then
+		return false, Inventory.REASONS.Owned
+	end
+	if not requirementsMet then
+		return false, Inventory.REASONS.Requirements
+	end
+	-- Written as "not >=" so a broken (NaN) balance is refused too.
+	if type(data.Cash) ~= "number" or not (data.Cash >= item.price) then
+		return false, Inventory.REASONS.Funds
+	end
+	return true, nil
+end
+
+-- Buys: takes the price, records the item and starts using it for its slot on every job it helps
+-- (clearing any per-job choice of another tool in that slot). Changes nothing if refused.
+function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now: number): (boolean, string?)
+	local ok, reason = Inventory.canBuy(data, item, requirementsMet)
+	if not ok or not item then
+		return false, reason
+	end
+	data.Cash -= item.price
+	local inventory = inv(data)
+	inventory.Items[item.id] = { boughtAt = now, price = item.price }
+	inventory.Equipped[item.slot] = item.id
+	for _, jobId in item.jobs do
+		local choice = inventory.JobEquipped[jobId]
+		if choice then
+			choice[item.slot] = nil
+			if next(choice) == nil then
+				inventory.JobEquipped[jobId] = nil
+			end
+		end
+	end
+	return true, nil
+end
+
+-- Chooses an owned item for its slot: on every job (jobId nil), or on one job it helps.
+function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean, string?)
+	if not item then
+		return false, Inventory.REASONS.Unknown
+	end
+	if not Inventory.owns(data, item) then
+		return false, Inventory.REASONS.NotOwned
+	end
+	local inventory = inv(data)
+	if jobId == nil then
+		inventory.Equipped[item.slot] = item.id
+		return true, nil
+	end
+	if not table.find(item.jobs, jobId) then
+		return false, Inventory.REASONS.WrongJob
+	end
+	local choice = inventory.JobEquipped[jobId]
+	if not choice then
+		choice = {}
+		inventory.JobEquipped[jobId] = choice
+	end
+	choice[item.slot] = item.id
+	return true, nil
+end
+
+-- The item id in use for a slot (on a job, if given): the job's own choice, else the slot's,
+-- else the free Standard one (standardId; nil when the slot has none). A choice of something no
+-- longer owned or unknown is skipped.
+function Inventory.equipped(
+	data: any,
+	slot: string,
+	jobId: string?,
+	lookup: Lookup,
+	standardId: string?
+): string?
+	local inventory = inv(data)
+	local function usable(id: unknown): boolean
+		if type(id) ~= "string" then
+			return false
+		end
+		local item = lookup(id)
+		return item ~= nil and item.slot == slot and Inventory.owns(data, item)
+	end
+	if jobId then
+		local choice = inventory.JobEquipped[jobId]
+		if choice and usable(choice[slot]) then
+			return choice[slot]
+		end
+	end
+	if usable(inventory.Equipped[slot]) then
+		return inventory.Equipped[slot]
+	end
+	return standardId
+end
+
+return Inventory

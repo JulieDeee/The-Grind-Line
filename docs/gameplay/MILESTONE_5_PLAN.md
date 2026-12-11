@@ -1,7 +1,8 @@
 # Milestone 5: Shopping, inventory and equipment (technical plan)
 
-Status: **approved 2026-12-11. Not started:** building begins once the four Milestone 4
-verification tests pass and `checkpoint-living-maplewood` is tagged.
+Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation) done 2026-12-11**;
+see "Phase 5.1 report" below. Next: Phase 5.2, the Shopping and Inventory apps.
+`checkpoint-living-maplewood` still waits for the four Milestone 4 verification tests.
 
 Goal: the phone's Shopping app sells professional equipment for every applicable Maplewood job, and
 the Inventory app shows what you own and which gear each job uses. Each item gives its own benefit,
@@ -16,7 +17,7 @@ Milestone 6, the Garage and the bicycle.
 
 | # | Decision | Approved |
 |---|---|---|
-| 1 | Phone app unlocks | Shopping L2, Inventory L2, Community L3 (added in 5A), Garage L5 (built in Milestone 6), Skills L10. Messages stays at L5. |
+| 1 | Phone app unlocks | Shopping L2, Inventory L2, Community L3 (icon from 5.1, screen in 5A), Garage L5 (screen in Milestone 6), Skills L10. Messages stays at L5. |
 | 2 | Job coverage | Every applicable job, as in the catalog. Grocery Delivery has no item. |
 | 3 | The bicycle | Part of the catalog and purchase system now. **Not for sale until Milestone 6**, when riding works. Shown in Shopping as "Coming with the Garage (level 5)". |
 | 4 | Prices and levels | The catalog below: $3,200 in all. |
@@ -150,16 +151,112 @@ Each phase is tested in Studio, documented, saved, committed and pushed before t
 
 | Phase | What | Checks |
 |---|---|---|
-| 5.1 | **Catalog and unlocks:** `Config/Items` (all tiers' fields, 10 pro items, standard entries, bicycle not for sale), `Config/Apps` (Shopping L2, Inventory L2, Garage L5), the save field. | Lune: items name real jobs and steps; tuned values beat the originals; leash speeds within the dogs' catch-up; first item ≤ 3 early payouts; every job has a free standard tool. |
-| 5.2 | **Purchases:** `InventoryService`, remotes, Bank log, dev buttons (give item, clear items). | Buy every item; refusals (level, cash, owned, not for sale); a double tap buys once; rejoin keeps everything. |
-| 5.3 | **Shopping and Inventory apps.** | Every state shows right, on a phone-sized screen. |
-| 5.4 | **Job benefits:** tuning in `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | Time each job with and without its item; no server rejections; unaffected jobs, pay, XP and stars unchanged. |
-| 5.5 | **Pro looks:** Hartwell band, PRO plate and each tool's visible change. | Screenshots to you; triangle count about the same as the standard tool. |
-| 5.6 | **Full test and checkpoint:** all 14 jobs with and without gear, two players, rejoin in the published game. | `checkpoint-upgrades`. |
+Renumbered 2026-12-11: your Phase 5.1 covered the first two planned phases (catalog and
+purchases).
+
+| Phase | What | Checks |
+|---|---|---|
+| 5.1 ✅ | **Purchasing and inventory foundation:** `Config/Items` (all tiers' fields, 10 pro items, standard entries, bicycle not for sale), `Config/Apps` (Shopping and Inventory L2, Community L3, Messages and Garage L5, Skills L10), the save upgrade, `InventoryService`, remotes, Bank entries, dev buttons. | See the report below. |
+| 5.2 | **Shopping and Inventory apps.** | Every state shows right, on a phone-sized screen. |
+| 5.3 | **Job benefits:** tuning in `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | Time each job with and without its item; no server rejections; unaffected jobs, pay, XP and stars unchanged. |
+| 5.4 | **Pro looks:** Hartwell band, PRO plate and each tool's visible change. | Screenshots to you; triangle count about the same as the standard tool. |
+| 5.5 | **Full test and checkpoint:** all 14 jobs with and without gear, two players, rejoin in the published game. | `checkpoint-upgrades`. |
+
+## Phase 5.1 report (2026-12-11)
+
+**Built:**
+- **Catalog** (`src/shared/Config/Items.luau`): the 10 approved items and 9 free Standard tools,
+  one per job tool. Each item has id, name, description, brand, category, tier, slot, price,
+  requirements (level now; skill, certification and business level ready), jobs, benefits, model,
+  picture, and availability. Categories are ready for vehicles, clothing, accessories, furniture
+  and business assets. The bicycle is listed, not for sale ("Coming with the Garage (level 5)").
+- **Tiers:** all five Hartwell tiers with the approved colors; Standard and Professional active.
+- **Purchases** (`InventoryService` and `Data/Inventory.luau`): the client sends only an item id.
+  The server checks it exists, is for sale, isn't owned, the requirements and the cash, then takes
+  the money, records the item, starts using it and writes the Bank entry, all in one save update.
+  Refused purchases change nothing.
+- **Choosing tools:** a new item is used straight away on every job it helps. Players can switch
+  back to Standard or between owned items, for every job or one job; they can't choose items they
+  don't own. Choices are saved.
+- **Bank:** "Hartwell Pro Garden Gloves · Equipment Purchase · -$150", with the time, the category
+  and the item id saved. Long names wrap onto two lines.
+- **Phone:** the 10 apps at the approved levels. Apps without a screen yet (Shopping, Inventory,
+  Community, Messages, Garage, Skills) show "Coming soon". On short touch screens the rows are a
+  little shorter, so the third row clears the dock.
+- **Studio dev actions:** `SetCash`, `GiveItem`, `ClearItems`; "Reset my data" also clears items.
+
+**Save data (version 3 → 4):**
+
+| Field | Before | Now |
+|---|---|---|
+| `Inventory.Items` | item id → `true` | item id → `{ boughtAt, price }` (free Standard tools aren't listed) |
+| `Inventory.Equipped` | none | slot → item id, the tool used on every job |
+| `Inventory.JobEquipped` | none | job id → slot → item id, a choice for one job |
+| `Bank.Transactions[n]` | `{ amount, reason, time }` | adds `category` and `itemId` for purchases |
+
+The upgrade step only touches `Inventory`. Old draft item ids (`GardenGloves`, `PushMower2`,
+`DetailKit`, `Bicycle`) are renamed to the new ones and kept. Live saves had no items, since no
+shop existed.
+
+**Remotes:** `BuyItem(itemId)`, `SelectItem(itemId, jobId?)` and `GetInventory()` (all
+RemoteFunctions, type-checked and rate limited), and `InventoryUpdate` (server to client).
+Attributes `Equip_<slot>` show other players which pro tool someone uses (for Phase 5.4).
+
+**Tests:**
+- Lune: 114 passed, 0 failed (18 new):
+  - the catalog, prices, levels and the $3,200 total;
+  - tiers and colors (gold only for Elite);
+  - a free tool for every job;
+  - item values beat the standard ones;
+  - leash speeds;
+  - the first purchase's cost;
+  - app levels;
+  - requirements;
+  - buying, refusals and the double tap;
+  - cash never below zero;
+  - choosing tools;
+  - two players' inventories apart;
+  - the save upgrade.
+
+  stylua clean; selene 0 errors (1 old warning).
+- Studio, through the real remotes:
+
+  | Check | Result |
+  |---|---|
+  | Enough cash | Bought; $500 → $350. |
+  | Not enough cash | Refused, "Need $50 more"; cash kept. |
+  | Below the level | Refused, "Reach level 2"; cash kept. |
+  | Already owned | Refused. |
+  | Two buys at once | One bought, one refused; charged once. |
+  | Bicycle | Refused as not for sale; cash kept. |
+  | Bad requests | Refused, nothing changed: a number, a table, an unknown or 200-character id, a Standard item. |
+  | Request spam | 12 rapid requests: 8 refused by the rate limit, the rest checked. |
+  | Choosing tools | An unowned item refused, back to Standard, a choice for one job, a wrong or unknown job refused. |
+  | Bank | Entries correct. |
+  | Respawn | Items kept. |
+  | Jobs | Garden Cleanup, Lawn Mowing and Fence Painting paid exactly as before ($50 + $5, $75 + $8, $200 + $20), with and without pro gear. |
+  | Errors | None in the output. |
+
+**Not testable in Studio:**
+- Studio has no data store access here (mock store), so keeping items after rejoining and changing
+  servers needs the published game. It uses the same save as cash and XP. Players can only buy once
+  the Shopping screen exists, so this check is part of Phase 5.2: buy something in the published
+  game, leave, rejoin, and check it's still owned and still chosen.
+- A true two-player test needs Test › Clients and Servers (Milestone 4 test 2). By design, each
+  player's items live only in their own save; the Lune test covers this.
+
+**Known limits:**
+- No Shopping or Inventory screens yet (5.2).
+- Items don't change jobs yet (5.3).
+- Pro tools look like the standard ones (5.4).
+- The Bank keeps the last 25 entries, as before. The owned list keeps every purchase's time and
+  price for good.
+
+**Place:** saved as version 282.
 
 ## Files
 
-- **New:** `src/server/Services/InventoryService.luau`.
+- **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1).
 - **Changed:**
   - Config: `Items`, `Apps`, `DogWalks`, `Props`;
   - `Net`, `Data/Template`;

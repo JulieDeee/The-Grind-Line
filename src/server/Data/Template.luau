@@ -5,7 +5,15 @@
 
 local Migrations = require(script.Parent.Migrations)
 
-export type Transaction = { amount: number, reason: string, time: number }
+-- reason reads "Kind: detail" ("Job: Lawn Mowing", "Equipment Purchase: Hartwell Pro Squeegee").
+-- Purchases also keep the category and item id.
+export type Transaction = {
+	amount: number,
+	reason: string,
+	time: number,
+	category: string?,
+	itemId: string?,
+}
 
 export type Contact = {
 	unlocked: boolean,
@@ -40,8 +48,11 @@ export type PlayerData = {
 	Bank: {
 		Transactions: { Transaction }, -- newest first, capped
 	},
+	-- Milestone 5 (Data/Inventory.luau, Config/Items). Free Standard items aren't listed.
 	Inventory: {
-		Items: { [string]: boolean }, -- itemId -> owned
+		Items: { [string]: { boughtAt: number, price: number, migrated: boolean? } }, -- owned
+		Equipped: { [string]: string }, -- slot -> item id used on every job
+		JobEquipped: { [string]: { [string]: string } }, -- job id -> slot -> item id (overrides)
 	},
 	-- Customers the player has met (a first call rang), by customer id. jobsDone counts finished jobs
 	-- for them; byJob splits that by job id. Times are os.time().
@@ -75,6 +86,8 @@ local Template: PlayerData = {
 	},
 	Inventory = {
 		Items = {},
+		Equipped = {},
+		JobEquipped = {},
 	},
 	Contacts = {},
 	Settings = {

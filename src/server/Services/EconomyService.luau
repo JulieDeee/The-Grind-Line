@@ -16,13 +16,21 @@ local function isValidAmount(amount: number): boolean
 	return type(amount) == "number" and amount > 0 and amount == math.floor(amount) and amount < 1e12
 end
 
-local function logTransaction(data, amount: number, reason: string)
+local function logTransaction(data, amount: number, reason: string, category: string?, itemId: string?)
 	local list = data.Bank.Transactions
-	table.insert(list, 1, { amount = amount, reason = reason, time = os.time() })
+	table.insert(
+		list,
+		1,
+		{ amount = amount, reason = reason, time = os.time(), category = category, itemId = itemId }
+	)
 	while #list > MAX_TRANSACTIONS do
 		table.remove(list)
 	end
 end
+
+-- For a change made inside another service's PlayerDataService.update (a purchase: the payment,
+-- the item and this entry together). Call sendHistory afterwards.
+EconomyService.logTransaction = logTransaction
 
 -- Sends the player's payment list to their phone's Bank app.
 function EconomyService.sendHistory(player: Player)

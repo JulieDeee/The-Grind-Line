@@ -9,7 +9,7 @@
 
 local Migrations = {}
 
-Migrations.CURRENT_VERSION = 3
+Migrations.CURRENT_VERSION = 4
 
 -- What each job gave in professional skill experience on 2026-12-09, when SkillXP was added
 -- (Config/Jobs `skills`), for the backfill below. Copied here on purpose: a shipped step must
@@ -118,6 +118,44 @@ Migrations.STEPS[2] = function(data: any)
 				rec.jobs += math.floor(count)
 			end
 		end
+	end
+end
+
+-- The Phase 1 draft item ids (Config/Items before Milestone 5), and what they became. Copied here
+-- on purpose, like SKILL_BACKFILL: a shipped step must never change.
+Migrations.ITEM_RENAMES = {
+	GardenGloves = "ProGardenGloves",
+	PushMower2 = "WideDeckMower",
+	DetailKit = "CarDetailingKit",
+	Bicycle = "CruiserBicycle",
+} :: { [string]: string }
+
+-- 3 -> 4 (2026-12-11, Milestone 5.1): inventory. Inventory.Items was item id -> true; each owned
+-- item becomes { boughtAt, price } (0 and 0 for anything owned before, marked migrated), under
+-- its Milestone 5 id. Adds Equipped and JobEquipped (empty: everyone uses the free Standard
+-- tools until they buy). Nothing outside Inventory is touched. No shop existed before, so live
+-- saves have no items; this keeps any Studio test items safe all the same.
+Migrations.STEPS[3] = function(data: any)
+	local inventory = if type(data.Inventory) == "table" then data.Inventory else {}
+	data.Inventory = inventory
+	local old = if type(inventory.Items) == "table" then inventory.Items else {}
+	local items = {}
+	for id, value in old do
+		if type(id) == "string" then
+			local newId = Migrations.ITEM_RENAMES[id] or id
+			if type(value) == "table" then
+				items[newId] = value
+			elseif value == true then
+				items[newId] = { boughtAt = 0, price = 0, migrated = true }
+			end
+		end
+	end
+	inventory.Items = items
+	if type(inventory.Equipped) ~= "table" then
+		inventory.Equipped = {}
+	end
+	if type(inventory.JobEquipped) ~= "table" then
+		inventory.JobEquipped = {}
 	end
 end
 

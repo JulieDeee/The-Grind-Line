@@ -1,53 +1,416 @@
 --!strict
--- Purchasable items for Phase 1 (data only; shop arrives on Day 11).
+-- The item catalog: everything a player can own. Milestone 5 (docs/gameplay/MILESTONE_5_PLAN.md).
+-- Only Maplewood's equipment is listed for now, but the same fields serve clothing, accessories,
+-- furniture, vehicles and business assets later: add a category and its entries.
+--
+-- Every job tool has a free Standard entry (price 0, owned by everyone), so no job ever needs a
+-- purchase. A slot is one kind of tool (Mower, Leash, ...): a player uses one item per slot.
+-- Buying is checked on the server (InventoryService); the client only ever sends an item id.
+-- No requires and no Roblox APIs, so it can be unit-tested with Lune.
+
+export type Category = "Equipment" | "Vehicle" | "Clothing" | "Accessory" | "Furniture" | "BusinessAsset"
+
+-- What must be true to buy an item. Only `level` is checked against real data today; the others
+-- are for later tiers (Commercial and up) and count as unmet until their systems exist.
+export type Requirements = {
+	level: number?,
+	skill: { id: string, xp: number }?, -- professional skill experience (Config/Skills)
+	certification: string?, -- a certification id (Community Center, later)
+	businessLevel: number?, -- a business's level (later)
+}
+
+-- A job step's values with the item, by the step's `kind` (Config/Jobs): replaces the step's own
+-- value. Applied from Milestone 5.3; here they're data, checked by the tests.
+export type StepTune = { reach: number?, ahead: number?, pace: number? }
+
+export type Benefits = {
+	summary: string, -- one line for the Shopping card
+	steps: { [string]: StepTune }?, -- by step kind
+	walkSpeedByDogs: { number }?, -- dog walks: walking speed for 1, 2, 3, 4 dogs
+	sniffScale: number?, -- dog walks: how often dogs stop to sniff (0.5 = half as often)
+	travelSpeed: number?, -- vehicles: studs a second
+}
 
 export type ItemDef = {
-	id: string,
-	displayName: string,
-	price: number,
-	category: "Vehicle" | "Equipment",
-	levelRequired: number,
-	speedMultiplier: number?, -- vehicles: walk speed multiplier
-	jobSpeedBonus: number?, -- equipment: fraction faster (0.2 = 20%)
-	forJob: string?,
+	id: string, -- unique, never reused or renamed once shipped (it's the key in saves)
+	name: string,
+	description: string,
+	brand: string,
+	category: Category,
+	tier: number, -- Items.TIERS
+	slot: string, -- the kind of tool or vehicle; one in use per slot
+	price: number, -- whole dollars; 0 = free, owned by everyone
+	requires: Requirements,
+	jobs: { string }, -- Config/Jobs ids it helps (empty for travel)
+	benefits: Benefits,
+	image: string?, -- a picture for the Shopping card (rbxassetid), when there is one
+	model: string?, -- the prop it's drawn from (Config/Props name)
+	available: boolean, -- on sale now (free Standard items: always "owned")
+	availableNote: string?, -- why not yet, shown instead of Buy
 }
 
-local Items: { [string]: ItemDef } = {
-	Bicycle = {
-		id = "Bicycle",
-		displayName = "Cruiser Bicycle",
-		price = 300,
-		category = "Vehicle",
-		levelRequired = 3,
-		speedMultiplier = 1.6,
+export type Tier = {
+	id: number,
+	name: string,
+	active: boolean, -- built in Maplewood
+	colors: { primary: { number }, secondary: { number } }, -- RGB 0-255
+	metallic: boolean?, -- the primary color is metal (Elite gold)
+}
+
+local Items = {}
+
+Items.BRAND = "Hartwell"
+
+local BLACK = { 24, 24, 24 }
+
+-- Hartwell tiers (approved 2026-12-11). Each pairs a color with black. Gold is only for Elite.
+Items.TIERS = {
+	{
+		id = 1,
+		name = "Standard",
+		active = true,
+		colors = { primary = { 128, 132, 138 }, secondary = BLACK },
 	},
-	GardenGloves = {
-		id = "GardenGloves",
-		displayName = "Pro Garden Gloves",
+	{
+		id = 2,
+		name = "Professional",
+		active = true,
+		colors = { primary = { 240, 120, 24 }, secondary = BLACK },
+	},
+	{
+		id = 3,
+		name = "Commercial",
+		active = false,
+		colors = { primary = { 40, 80, 200 }, secondary = BLACK },
+	},
+	{
+		id = 4,
+		name = "Industrial",
+		active = false,
+		colors = { primary = { 46, 110, 58 }, secondary = BLACK },
+	},
+	{
+		id = 5,
+		name = "Elite",
+		active = false,
+		colors = { primary = { 212, 175, 55 }, secondary = { 20, 20, 20 } },
+		metallic = true,
+	},
+} :: { Tier }
+
+-- What a purchase is called in the Bank app: "Equipment Purchase: Hartwell Pro Garden Gloves".
+Items.PURCHASE_LABEL = {
+	Equipment = "Equipment Purchase",
+	Vehicle = "Vehicle Purchase",
+	Clothing = "Clothing Purchase",
+	Accessory = "Accessory Purchase",
+	Furniture = "Furniture Purchase",
+	BusinessAsset = "Business Purchase",
+} :: { [Category]: string }
+
+local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
+local MOW_JOBS = { "LawnMowing", "GroundsMowing" }
+local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
+
+local function standard(slot: string, name: string, jobs: { string }, model: string?): ItemDef
+	return {
+		id = `Standard{slot}`,
+		name = name,
+		description = "Provided free on every job.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 1,
+		slot = slot,
+		price = 0,
+		requires = {},
+		jobs = jobs,
+		benefits = { summary = "The standard tool for the job." },
+		model = model,
+		available = true,
+	}
+end
+
+local LIST: { ItemDef } = {
+	-- Standard (free, always owned) ------------------------------------------------------------
+	standard("GardenHands", "Standard Garden Tools", GARDEN_JOBS, "Trowel"),
+	standard("Mower", "Standard Mower", MOW_JOBS, "Mower"),
+	standard("CarCare", "Standard Car Wash Kit", { "CarWash" }, "Sponge"),
+	standard("Leash", "Standard Leash", DOG_JOBS),
+	standard("WindowTools", "Standard Squeegee", { "WindowCleaning" }, "Squeegee"),
+	standard("Blower", "Standard Leaf Blower", { "LeafBlowing" }, "Blower"),
+	standard("Vacuum", "Standard Vacuum", { "HouseCleaning" }, "Vacuum"),
+	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrush"),
+	standard("PressureWasher", "Standard Pressure Washer", { "PressureWashing" }, "WasherGun"),
+
+	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
+	{
+		id = "ProGardenGloves",
+		name = "Pro Garden Gloves",
+		description = "Padded work gloves for faster hand work in the beds.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "GardenHands",
 		price = 150,
-		category = "Equipment",
-		levelRequired = 2,
-		jobSpeedBonus = 0.2,
-		forJob = "Gardening",
+		requires = { level = 2 },
+		jobs = GARDEN_JOBS,
+		benefits = {
+			summary = "Weeding and planting clear a wider patch.",
+			steps = { Weed = { reach = 3.2 }, Plant = { reach = 3.0 } },
+		},
+		model = "Trowel",
+		available = true,
 	},
-	PushMower2 = {
-		id = "PushMower2",
-		displayName = "Wide-Deck Mower",
+	{
+		id = "WideDeckMower",
+		name = "Wide-Deck Mower",
+		description = "A wider cutting deck: fewer rows across every lawn.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Mower",
 		price = 250,
-		category = "Equipment",
-		levelRequired = 3,
-		jobSpeedBonus = 0.2,
-		forJob = "LawnMowing",
+		requires = { level = 3 },
+		jobs = MOW_JOBS,
+		benefits = {
+			summary = "Cuts a stripe about a third wider.",
+			steps = { Grass = { reach = 2.5 } },
+		},
+		model = "Mower",
+		available = true,
 	},
-	DetailKit = {
-		id = "DetailKit",
-		displayName = "Detailing Kit",
-		price = 200,
+	{
+		id = "CarDetailingKit",
+		name = "Car Detailing Kit",
+		description = "A big wash mitt, a wide drying towel and a long-throw nozzle.",
+		brand = Items.BRAND,
 		category = "Equipment",
-		levelRequired = 4,
-		jobSpeedBonus = 0.2,
-		forJob = "CarWash",
+		tier = 2,
+		slot = "CarCare",
+		price = 200,
+		requires = { level = 3 },
+		jobs = { "CarWash" },
+		benefits = {
+			summary = "Wider sponge and cloth, and a rinse that reaches farther.",
+			steps = { Mud = { reach = 4.0 }, Rinse = { reach = 4.6 }, Polish = { reach = 4.0 } },
+		},
+		model = "Sponge",
+		available = true,
+	},
+	{
+		id = "MultiDogLeash",
+		name = "Multi-Dog Leash",
+		description = "A padded coupler leash that keeps a pack walking together.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Leash",
+		price = 250,
+		requires = { level = 4 },
+		jobs = DOG_JOBS,
+		benefits = {
+			summary = "Walk faster (up to 10 with 4 dogs); dogs stop to sniff half as often.",
+			walkSpeedByDogs = { 9, 9, 9.5, 10 },
+			sniffScale = 0.5,
+		},
+		available = true,
+	},
+	{
+		id = "CruiserBicycle",
+		name = "Cruiser Bicycle",
+		description = "A comfortable town bike for getting to jobs quickly.",
+		brand = Items.BRAND,
+		category = "Vehicle",
+		tier = 2,
+		slot = "Transport",
+		price = 300,
+		requires = { level = 5 },
+		jobs = {},
+		benefits = {
+			summary = "About 26 studs a second to get around. Off during dog walks, mowing and deliveries.",
+			travelSpeed = 26,
+		},
+		available = false,
+		availableNote = "Coming with the Garage (level 5)",
+	},
+	{
+		id = "ProSqueegee",
+		name = "Pro Squeegee",
+		description = "A wider blade and a better scrubber for shop windows.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "WindowTools",
+		price = 250,
+		requires = { level = 5 },
+		jobs = { "WindowCleaning" },
+		benefits = {
+			summary = "Washes and squeegees faster on a wider blade.",
+			steps = { Grime = { reach = 3.0, pace = 8 }, Squeegee = { reach = 3.0, pace = 8 } },
+		},
+		model = "Squeegee",
+		available = true,
+	},
+	{
+		id = "ProLeafBlower",
+		name = "Pro Leaf Blower",
+		description = "More air, pushed farther.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Blower",
+		price = 350,
+		requires = { level = 6 },
+		jobs = { "LeafBlowing" },
+		benefits = {
+			summary = "Clears leaves faster, from farther ahead.",
+			steps = { Blow = { pace = 13, ahead = 4.8 } },
+		},
+		model = "Blower",
+		available = true,
+	},
+	{
+		id = "ProVacuum",
+		name = "Pro Vacuum",
+		description = "A wide floor head on a longer wand.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Vacuum",
+		price = 400,
+		requires = { level = 7 },
+		jobs = { "HouseCleaning" },
+		benefits = {
+			summary = "Each pass cleans a wider strip with a longer reach.",
+			steps = { Dust = { reach = 2.1, ahead = 3.4 } },
+		},
+		model = "Vacuum",
+		available = true,
+	},
+	{
+		id = "ProPaintbrush",
+		name = "Pro Paintbrush",
+		description = "A wide, soft brush that holds more paint.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "Paintbrush",
+		price = 450,
+		requires = { level = 8 },
+		jobs = { "FencePainting" },
+		benefits = {
+			summary = "A wider stroke that lays paint faster.",
+			steps = { Paint = { reach = 1.8, pace = 3.4 } },
+		},
+		model = "PaintBrush",
+		available = true,
+	},
+	{
+		id = "ProPressureWasher",
+		name = "Pro Pressure Washer",
+		description = "A turbo nozzle on a longer lance.",
+		brand = Items.BRAND,
+		category = "Equipment",
+		tier = 2,
+		slot = "PressureWasher",
+		price = 600,
+		requires = { level = 9 },
+		jobs = { "PressureWashing" },
+		benefits = {
+			summary = "A wider jet with a longer reach, cleaning faster.",
+			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 } },
+		},
+		model = "WasherGun",
+		available = true,
 	},
 }
+
+Items.LIST = LIST
+
+local byId: { [string]: ItemDef } = {}
+for _, item in LIST do
+	byId[item.id] = item
+end
+
+function Items.get(id: unknown): ItemDef?
+	if type(id) ~= "string" then
+		return nil
+	end
+	return byId[id]
+end
+
+function Items.tier(item: ItemDef): Tier
+	return Items.TIERS[item.tier]
+end
+
+-- "Hartwell Pro Garden Gloves"
+function Items.fullName(item: ItemDef): string
+	return `{item.brand} {item.name}`
+end
+
+-- Free items everyone owns.
+function Items.isStandard(item: ItemDef): boolean
+	return item.price == 0
+end
+
+-- The free Standard item for a slot, or nil (Transport has none: you walk).
+function Items.standardFor(slot: string): ItemDef?
+	for _, item in LIST do
+		if item.slot == slot and Items.isStandard(item) then
+			return item
+		end
+	end
+	return nil
+end
+
+-- What the player has, for checking requirements. Only `level` exists today.
+export type Standing = {
+	level: number,
+	skillXP: { [string]: number }?,
+	certifications: { [string]: boolean }?,
+	businessLevel: number?,
+}
+
+-- Returns met, and the first unmet requirement as text ("Reach level 5").
+function Items.requirementsMet(item: ItemDef, standing: Standing): (boolean, string?)
+	local req = item.requires
+	if req.level and standing.level < req.level then
+		return false, `Reach level {req.level}`
+	end
+	if req.skill then
+		local have = standing.skillXP and standing.skillXP[req.skill.id] or 0
+		if have < req.skill.xp then
+			return false, `Needs {req.skill.xp} {req.skill.id} experience`
+		end
+	end
+	if req.certification and not (standing.certifications and standing.certifications[req.certification]) then
+		return false, `Needs the {req.certification} certification`
+	end
+	if req.businessLevel and (standing.businessLevel or 0) < req.businessLevel then
+		return false, `Needs a level {req.businessLevel} business`
+	end
+	return true, nil
+end
+
+-- Items that a job can use, one list per slot: { [slot]: { ItemDef } }, Standard first.
+function Items.forJob(jobId: string): { [string]: { ItemDef } }
+	local slots: { [string]: { ItemDef } } = {}
+	for _, item in LIST do
+		if table.find(item.jobs, jobId) then
+			local list = slots[item.slot]
+			if not list then
+				list = {}
+				slots[item.slot] = list
+			end
+			table.insert(list, item)
+		end
+	end
+	for _, list in slots do
+		table.sort(list, function(a, b)
+			return a.tier < b.tier
+		end)
+	end
+	return slots
+end
 
 return Items

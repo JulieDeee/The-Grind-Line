@@ -325,10 +325,13 @@ end
 local function paymentRow(parent: Instance, order: number, payment: Payment, now: number)
 	local kind, detail = string.match(payment.reason, "^([^:]+):%s*(.+)$")
 	local when = Format.ago(now - payment.time)
+	local title = detail or payment.reason
+	-- Long names (a purchase: "Hartwell Pro Pressure Washer") get two lines instead of being cut.
+	local twoLines = #title > 20
 	local row = make("Frame", {
 		Name = "Payment",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 52),
+		Size = UDim2.new(1, 0, 0, if twoLines then 68 else 52),
 		BackgroundColor3 = C.White,
 		Parent = parent,
 	}, {
@@ -337,16 +340,18 @@ local function paymentRow(parent: Instance, order: number, payment: Payment, now
 	})
 	text({
 		Position = UDim2.fromOffset(0, 9),
-		Size = UDim2.new(1, -84, 0, 18),
-		Text = detail or payment.reason,
+		Size = UDim2.new(1, -84, 0, if twoLines then 34 else 18),
+		Text = title,
 		TextColor3 = C.Navy,
 		TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextWrapped = twoLines,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = row,
 	})
 	text({
-		Position = UDim2.fromOffset(0, 28),
+		Position = UDim2.fromOffset(0, if twoLines then 44 else 28),
 		Size = UDim2.new(1, -84, 0, 14),
 		Text = if kind then `{kind} · {when}` else when,
 		TextColor3 = INK_MUTED,
@@ -883,6 +888,9 @@ function renderApp()
 	local build = state.appId and APP_SCREENS[state.appId]
 	if build then
 		build(ui.appBody)
+	elseif state.appId then
+		-- An app whose screen comes in a later milestone (Shopping and Inventory: Milestone 5.2).
+		card(ui.appBody, 1, "Coming soon", "This app is being built. Check back after the next update.")
 	end
 end
 
@@ -1027,8 +1035,8 @@ local function jobTime(seconds: number): string
 end
 
 local function gearText(job: Jobs.JobDef): string
-	local item = job.requiredItem and Items[job.requiredItem]
-	return if item then item.displayName else "No gear"
+	local item = job.requiredItem and Items.get(job.requiredItem)
+	return if item then item.name else "No gear"
 end
 
 local function hideCall()
@@ -1552,7 +1560,7 @@ local function build()
 	ui.grid = make("Frame", {
 		Name = "Apps",
 		Position = UDim2.fromOffset(12, 234),
-		Size = UDim2.new(1, -24, 0, 200),
+		Size = UDim2.new(1, -24, 0, 280),
 		BackgroundTransparency = 1,
 		Parent = home,
 	}, {
@@ -1893,7 +1901,13 @@ local function fit()
 	ui.bigClock.Visible = not compact
 	ui.date.Visible = not compact
 	ui.widget.Position = UDim2.fromOffset(18, if compact then 44 else 140)
-	ui.grid.Position = UDim2.fromOffset(12, if compact then 134 else 234)
+	-- Compact: shorter rows, so three rows of apps (10 apps from Milestone 5) clear the dock.
+	ui.grid.Position = UDim2.fromOffset(12, if compact then 128 else 234)
+	local gridLayout = ui.grid:FindFirstChildOfClass("UIGridLayout")
+	if gridLayout then
+		gridLayout.CellSize = UDim2.fromOffset(60, if compact then 80 else 86)
+		gridLayout.CellPadding = UDim2.fromOffset(4, if compact then 2 else 6)
+	end
 	layoutCall(compact)
 	if state.touch then
 		state.scale = math.min((size.Y - 16) / state.h, (size.X - 2 * MARGIN) / W)

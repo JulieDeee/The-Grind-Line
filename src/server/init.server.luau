@@ -10,6 +10,7 @@ local SERVICE_ORDER = {
 	"PropService",
 	"PlayerDataService",
 	"EconomyService",
+	"InventoryService",
 	"ProgressionService",
 	"ReputationService",
 	"EquipmentService",

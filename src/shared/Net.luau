@@ -63,6 +63,17 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	ContactsUpdate = "RemoteEvent",
 	-- Client asks once: the same list.
 	GetContacts = "RemoteFunction",
+	-- Client -> server: (itemId: string) buy an item (InventoryService). Returns { ok, reason?,
+	-- message? }. Price, level and availability come from the server's Config/Items, never the client.
+	BuyItem = "RemoteFunction",
+	-- Client -> server: (itemId: string, jobId: string?) use an owned item for its slot, on every job
+	-- or on one job. Returns { ok, reason?, message? }.
+	SelectItem = "RemoteFunction",
+	-- Client asks once on join: { owned = { [itemId] = { boughtAt, price } }, equipped = { [slot] =
+	-- itemId }, jobEquipped = { [jobId] = { [slot] = itemId } } }.
+	GetInventory = "RemoteFunction",
+	-- Server -> client: the same, after every change.
+	InventoryUpdate = "RemoteEvent",
 }
 
 local function getFolder(): Folder

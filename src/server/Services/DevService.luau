@@ -14,6 +14,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CallService = require(script.Parent.CallService)
 local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
+local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -82,6 +83,24 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			data.TotalXP = xpForLevel(math.floor(level))
 		end)
 	end,
+	-- Sets cash directly (no Bank entry), for testing purchases.
+	SetCash = function(player, cash)
+		if type(cash) ~= "number" then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			data.Cash = math.max(0, math.floor(cash))
+		end)
+	end,
+	-- Own an item without paying (a Config/Items id), or own none again.
+	GiveItem = function(player, itemId)
+		if not InventoryService.devGive(player, itemId) then
+			report(player, `Can't give {tostring(itemId)}`)
+		end
+	end,
+	ClearItems = function(player)
+		InventoryService.devClear(player)
+	end,
 	SetStars = function(player, stars)
 		if type(stars) ~= "number" then
 			return
@@ -134,6 +153,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			data.Contacts = {}
 			table.clear(data.Bank.Transactions)
 		end)
+		InventoryService.devClear(player)
 		EconomyService.sendHistory(player)
 		ContactService.send(player)
 	end,

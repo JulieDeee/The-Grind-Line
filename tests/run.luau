@@ -30,6 +30,8 @@ local Drive = require("../src/shared/Util/Drive")
 local Ambience = require("../src/shared/Config/Ambience")
 local Districts = require("../src/shared/Config/Districts")
 local Scenery = require("../src/shared/Config/Scenery")
+local Items = require("../src/shared/Config/Items")
+local Inventory = require("../src/server/Data/Inventory")
 
 local passed, failed = 0, 0
 
@@ -2211,6 +2213,388 @@ test("stuck people and vehicles recover out of sight", function()
 	eq(Traffic.STUCK_SECONDS >= 15, true, "waiting at a junction or crosswalk isn't stuck")
 	eq(Traffic.STUCK_SEEN >= 60, true, "vehicles only leave where nobody sees")
 	eq((Traffic :: any).STUCK_LIMIT, nil, "no vehicle is taken off in sight")
+end)
+
+-- Milestone 5.1: item catalog, purchases, choosing tools, inventory save -----------------------
+local APPROVED_ITEMS = {
+	{ "ProGardenGloves", "Pro Garden Gloves", 150, 2 },
+	{ "WideDeckMower", "Wide-Deck Mower", 250, 3 },
+	{ "CarDetailingKit", "Car Detailing Kit", 200, 3 },
+	{ "MultiDogLeash", "Multi-Dog Leash", 250, 4 },
+	{ "ProSqueegee", "Pro Squeegee", 250, 5 },
+	{ "CruiserBicycle", "Cruiser Bicycle", 300, 5 },
+	{ "ProLeafBlower", "Pro Leaf Blower", 350, 6 },
+	{ "ProVacuum", "Pro Vacuum", 400, 7 },
+	{ "ProPaintbrush", "Pro Paintbrush", 450, 8 },
+	{ "ProPressureWasher", "Pro Pressure Washer", 600, 9 },
+}
+
+test("the approved catalog: names, prices and levels, $3,200 in all", function()
+	local total, paid = 0, 0
+	for _, row in APPROVED_ITEMS do
+		local item = Items.get(row[1])
+		assert(item, `missing {row[1]}`)
+		eq(item.name, row[2], row[1])
+		eq(item.price, row[3], `{row[1]} price`)
+		eq(item.requires.level, row[4], `{row[1]} level`)
+		eq(item.brand, "Hartwell", `{row[1]} brand`)
+		eq(item.tier, 2, `{row[1]} is Professional`)
+		total += item.price
+	end
+	eq(total, 3200, "catalog total")
+	for _, item in Items.LIST do
+		paid += if item.price > 0 then 1 else 0
+	end
+	eq(paid, #APPROVED_ITEMS, "nothing else for sale")
+end)
+
+test("item ids are unique and every item has what the shop needs", function()
+	local seen = {}
+	for _, item in Items.LIST do
+		assert(not seen[item.id], `duplicate {item.id}`)
+		seen[item.id] = true
+		eq(Items.get(item.id), item, item.id)
+		assert(#item.name > 0 and #item.description > 0 and #item.benefits.summary > 0, item.id)
+		assert(Items.PURCHASE_LABEL[item.category], `{item.id} category label`)
+		assert(Items.TIERS[item.tier] and Items.TIERS[item.tier].active, `{item.id} tier is active`)
+		assert(item.price >= 0 and item.price == math.floor(item.price), `{item.id} whole price`)
+		for _, jobId in item.jobs do
+			assert(Jobs[jobId], `{item.id}: unknown job {jobId}`)
+		end
+		if item.model then
+			assert(item.slot ~= "", item.id)
+		end
+	end
+	eq(Items.get("Nope"), nil, "unknown id")
+	eq(Items.get(42), nil, "not a string")
+	eq(Items.fullName(Items.get("ProGardenGloves") :: any), "Hartwell Pro Garden Gloves", "full name")
+end)
+
+test("the bicycle is listed but not for sale until Milestone 6", function()
+	local bike = Items.get("CruiserBicycle") :: any
+	eq(bike.category, "Vehicle", "category")
+	eq(bike.available, false, "not for sale")
+	assert(bike.availableNote, "says when")
+	eq(bike.benefits.travelSpeed, 26, "speed")
+	for _, item in Items.LIST do
+		if item.id ~= "CruiserBicycle" then
+			eq(item.available, true, item.id)
+		end
+	end
+end)
+
+test("five Hartwell tiers, Standard and Professional active, gold only for Elite", function()
+	eq(#Items.TIERS, 5, "tiers")
+	local names = { "Standard", "Professional", "Commercial", "Industrial", "Elite" }
+	for i, tier in Items.TIERS do
+		eq(tier.id, i, "id")
+		eq(tier.name, names[i], "name")
+		eq(tier.active, i <= 2, `{tier.name} active`)
+		local s = tier.colors.secondary
+		assert(s[1] <= 30 and s[2] <= 30 and s[3] <= 30, `{tier.name} pairs with black`)
+	end
+	local gold = Items.TIERS[5].colors.primary
+	eq(Items.TIERS[5].metallic, true, "Elite is metallic")
+	for i = 1, 4 do
+		local c = Items.TIERS[i].colors.primary
+		local isGold = c[1] > 180 and c[2] > 140 and c[3] < 100 and math.abs(c[1] - gold[1]) < 40
+		assert(not isGold, `{Items.TIERS[i].name} must not be gold`)
+		assert(not Items.TIERS[i].metallic, `{Items.TIERS[i].name} isn't metallic`)
+	end
+end)
+
+test("every job but grocery delivery has a free Standard tool", function()
+	for jobId in Jobs do
+		local slots = Items.forJob(jobId)
+		local any = false
+		for slot, list in slots do
+			any = true
+			eq(list[1].price, 0, `{jobId} {slot}: Standard first and free`)
+			eq(list[1].tier, 1, `{jobId} {slot}: tier`)
+		end
+		if jobId == "GroceryDelivery" then
+			eq(any, false, "no tools for deliveries")
+		else
+			assert(any, `{jobId} has a Standard tool`)
+		end
+	end
+	eq(Items.standardFor("Transport"), nil, "no standard vehicle: you walk")
+end)
+
+test("each item's job values name real steps and beat the standard ones", function()
+	for _, item in Items.LIST do
+		local steps = item.benefits.steps
+		if steps then
+			for kind, tune in steps do
+				local found = false
+				for _, jobId in item.jobs do
+					for _, step in Jobs[jobId].steps do
+						if step.kind == kind then
+							found = true
+							local better = false
+							for field, value in tune do
+								local base = (step :: any)[field]
+								assert(base, `{item.id} {kind}.{field}: the step has no {field}`)
+								assert(value >= base, `{item.id} {jobId} {kind}.{field} {value} < {base}`)
+								better = better or value > base
+							end
+							assert(better, `{item.id} {jobId} {kind}: no improvement`)
+						end
+					end
+				end
+				assert(found, `{item.id}: no step of kind {kind} in its jobs`)
+			end
+		end
+	end
+end)
+
+test("the multi-dog leash speeds are the approved ones, and the dogs keep up", function()
+	local leash = Items.get("MultiDogLeash") :: any
+	local speeds = leash.benefits.walkSpeedByDogs
+	eq(#speeds, 4, "1 to 4 dogs")
+	eq(speeds[1], 9, "1 dog")
+	eq(speeds[2], 9, "2 dogs")
+	eq(speeds[3], 9.5, "3 dogs")
+	eq(speeds[4], 10, "4 dogs")
+	eq(leash.benefits.sniffScale, 0.5, "half the sniffs")
+	local slowest = math.huge
+	for _, nature in DogWalks.NATURES do
+		slowest = math.min(slowest, nature.pace)
+	end
+	for _, speed in speeds do
+		assert(speed > DogWalks.WALK_SPEED, "faster than the standard leash")
+		assert(1.6 * speed * slowest > speed, "the slowest dog can catch up")
+	end
+end)
+
+test("a first purchase takes about 3 early jobs, and the shop opens in time", function()
+	local cheapest = math.huge
+	local earliest = math.huge
+	for _, item in Items.LIST do
+		if item.price > 0 and item.available then
+			cheapest = math.min(cheapest, item.price)
+			earliest = math.min(earliest, item.requires.level or 1)
+		end
+	end
+	local earlyPay = Jobs.Gardening.pay * 1.1
+	assert(cheapest <= 3 * earlyPay, `cheapest {cheapest} vs 3 jobs {3 * earlyPay}`)
+	assert((Apps.get("Shopping") :: any).unlockLevel <= earliest, "Shopping open by the first item's level")
+end)
+
+test("phone apps unlock at the approved levels", function()
+	local want = { Shopping = 2, Inventory = 2, Community = 3, Messages = 5, Garage = 5, Skills = 10 }
+	for id, lv in want do
+		local app = Apps.get(id)
+		assert(app, `missing app {id}`)
+		eq(app.unlockLevel, lv, id)
+	end
+	eq(#Apps.LIST, 10, "10 apps")
+end)
+
+test("requirements: level now, skill, certification and business later", function()
+	local item = table.clone(Items.get("ProSqueegee") :: any)
+	eq((Items.requirementsMet(item, { level = 4 })), false, "level 4")
+	local _, text = Items.requirementsMet(item, { level = 4 })
+	eq(text, "Reach level 5", "text")
+	eq((Items.requirementsMet(item, { level = 5 })), true, "level 5")
+	item.requires = { level = 1, certification = "WindowPro" }
+	eq((Items.requirementsMet(item, { level = 10 })), false, "no certification")
+	eq(
+		(Items.requirementsMet(item, { level = 10, certifications = { WindowPro = true } })),
+		true,
+		"certified"
+	)
+	item.requires = { skill = { id = "Cleaning", xp = 500 }, businessLevel = 2 }
+	eq(
+		(Items.requirementsMet(item, { level = 10, skillXP = { Cleaning = 499 }, businessLevel = 2 })),
+		false,
+		"skill"
+	)
+	eq(
+		(Items.requirementsMet(item, { level = 10, skillXP = { Cleaning = 500 }, businessLevel = 1 })),
+		false,
+		"business"
+	)
+	eq(
+		(Items.requirementsMet(item, { level = 10, skillXP = { Cleaning = 500 }, businessLevel = 2 })),
+		true,
+		"all met"
+	)
+end)
+
+local function newSave(cash: number): any
+	return {
+		Cash = cash,
+		TotalXP = 0,
+		Inventory = { Items = {}, Equipped = {}, JobEquipped = {} },
+	}
+end
+
+local function lookupItem(id: string): any
+	return Items.get(id)
+end
+
+test("buying with enough cash: paid once, owned and used straight away", function()
+	local data = newSave(200)
+	local gloves = Items.get("ProGardenGloves") :: any
+	local ok, reason = Inventory.buy(data, gloves, true, 1000)
+	eq(ok, true, reason)
+	eq(data.Cash, 50, "paid 150")
+	eq(data.Inventory.Items.ProGardenGloves.price, 150, "price kept")
+	eq(data.Inventory.Items.ProGardenGloves.boughtAt, 1000, "time kept")
+	eq(Inventory.owns(data, gloves), true, "owned")
+	eq(
+		Inventory.equipped(data, "GardenHands", "Gardening", lookupItem, "StandardGardenHands"),
+		"ProGardenGloves",
+		"in use"
+	)
+	eq(
+		Inventory.equipped(data, "GardenHands", "CenterGardening", lookupItem, "StandardGardenHands"),
+		"ProGardenGloves",
+		"every garden job"
+	)
+end)
+
+test("refused purchases change nothing", function()
+	local gloves = Items.get("ProGardenGloves") :: any
+	local poor = newSave(149)
+	local ok, reason = Inventory.buy(poor, gloves, true, 1)
+	eq(ok, false)
+	eq(reason, "Funds")
+	eq(poor.Cash, 149, "cash kept")
+	eq(next(poor.Inventory.Items), nil, "nothing owned")
+	eq(next(poor.Inventory.Equipped), nil, "nothing chosen")
+
+	local young = newSave(1000)
+	ok, reason = Inventory.buy(young, gloves, false, 1)
+	eq(reason, "Requirements")
+	eq(young.Cash, 1000, "level: cash kept")
+	eq(next(young.Inventory.Items), nil, "level: nothing owned")
+
+	local rider = newSave(1000)
+	ok, reason = Inventory.buy(rider, Items.get("CruiserBicycle"), true, 1)
+	eq(reason, "NotForSale")
+	eq(rider.Cash, 1000, "bike: cash kept")
+	eq(rider.Inventory.Items.CruiserBicycle, nil, "bike: not owned")
+
+	ok, reason = Inventory.buy(rider, nil, true, 1)
+	eq(reason, "Unknown")
+	ok, reason = Inventory.buy(rider, Items.get("StandardMower"), true, 1)
+	eq(ok, false, "standard tools aren't sold")
+	eq(rider.Cash, 1000, "standard: cash kept")
+end)
+
+test("buying twice (a double tap) charges once", function()
+	local data = newSave(1000)
+	local mower = Items.get("WideDeckMower") :: any
+	eq((Inventory.buy(data, mower, true, 1)), true, "first")
+	local ok, reason = Inventory.buy(data, mower, true, 2)
+	eq(ok, false, "second")
+	eq(reason, "Owned")
+	eq(data.Cash, 750, "charged once")
+	eq(data.Inventory.Items.WideDeckMower.boughtAt, 1, "first purchase kept")
+end)
+
+test("cash never goes below zero", function()
+	local data = newSave(600)
+	eq((Inventory.buy(data, Items.get("ProPressureWasher"), true, 1)), true, "exact cash")
+	eq(data.Cash, 0, "to zero")
+	eq((Inventory.buy(data, Items.get("ProGardenGloves"), true, 1)), false, "then nothing")
+	eq(data.Cash, 0, "still zero")
+	local odd = newSave(0 / 0) -- NaN cash is refused, never spent
+	eq((Inventory.buy(odd, Items.get("ProGardenGloves"), true, 1)), false, "bad cash")
+end)
+
+test("switching between pro and standard tools, and per-job choices", function()
+	local data = newSave(1000)
+	local gloves = Items.get("ProGardenGloves") :: any
+	local std = Items.get("StandardGardenHands") :: any
+	local function using(jobId)
+		return Inventory.equipped(data, "GardenHands", jobId, lookupItem, "StandardGardenHands")
+	end
+	eq(using("Gardening"), "StandardGardenHands", "standard before buying")
+	eq((Inventory.select(data, gloves, nil)), false, "can't use what you don't own")
+	local _, reason = Inventory.select(data, gloves, nil)
+	eq(reason, "NotOwned")
+	Inventory.buy(data, gloves, true, 1)
+	eq((Inventory.select(data, std, nil)), true, "back to standard")
+	eq(using("Gardening"), "StandardGardenHands", "standard everywhere")
+	eq((Inventory.select(data, gloves, "CenterGardening")), true, "pro on one job")
+	eq(using("CenterGardening"), "ProGardenGloves", "that job")
+	eq(using("Gardening"), "StandardGardenHands", "other jobs keep standard")
+	eq((Inventory.select(data, gloves, "LawnMowing")), false, "gloves don't fit mowing")
+	eq((Inventory.select(data, nil, nil)), false, "unknown item")
+	-- A choice pointing at something not owned (or unknown) falls back to Standard.
+	data.Inventory.Equipped.Mower = "WideDeckMower"
+	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "not owned")
+	data.Inventory.Equipped.Mower = "Nope"
+	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "unknown")
+	data.Inventory.Equipped.Mower = "ProGardenGloves"
+	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "wrong slot")
+end)
+
+test("a new purchase replaces older per-job choices of that slot", function()
+	local data = newSave(1000)
+	Inventory.select(data, Items.get("StandardLeash"), "GroupDogWalk")
+	Inventory.select(data, Items.get("StandardMower"), "GroundsMowing")
+	Inventory.buy(data, Items.get("MultiDogLeash"), true, 1)
+	eq(
+		Inventory.equipped(data, "Leash", "GroupDogWalk", lookupItem, "StandardLeash"),
+		"MultiDogLeash",
+		"new leash used"
+	)
+	eq(data.Inventory.JobEquipped.GroupDogWalk, nil, "old choice cleared")
+	eq(data.Inventory.JobEquipped.GroundsMowing.Mower, "StandardMower", "other slots kept")
+end)
+
+test("two players' inventories never mix", function()
+	local a, b = newSave(500), newSave(500)
+	Inventory.buy(a, Items.get("ProGardenGloves"), true, 1)
+	eq(b.Cash, 500, "b's cash")
+	eq(next(b.Inventory.Items), nil, "b owns nothing")
+	eq(Inventory.owns(b, Items.get("ProGardenGloves") :: any), false, "b doesn't own a's gloves")
+end)
+
+test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
+	eq(Migrations.CURRENT_VERSION, 4, "version")
+	local data = {
+		DataVersion = 3,
+		Cash = 1234,
+		TotalXP = 2500,
+		Stars = 7,
+		SkillXP = { Landscaping = 300 },
+		SkillStats = { Landscaping = { jobs = 4 } },
+		Contacts = { Henderson = { unlocked = true, jobsDone = 3 } },
+		Bank = { Transactions = { { amount = 50, reason = "Job: Lawn Mowing", time = 1 } } },
+		Inventory = { Items = { GardenGloves = true, ProVacuum = true, Broken = false, [5] = true } },
+	}
+	local ok, msg = Migrations.run(data)
+	eq(ok, true, msg)
+	eq(data.DataVersion, 4, "version")
+	eq(data.Cash, 1234, "cash")
+	eq(data.TotalXP, 2500, "xp")
+	eq(data.Stars, 7, "stars")
+	eq(data.SkillXP.Landscaping, 300, "skill xp")
+	eq(data.SkillStats.Landscaping.jobs, 4, "skill record")
+	eq(data.Contacts.Henderson.jobsDone, 3, "contacts")
+	eq(#data.Bank.Transactions, 1, "bank")
+	eq(data.Inventory.Items.GardenGloves, nil, "old id gone")
+	eq(data.Inventory.Items.ProGardenGloves.migrated, true, "renamed and kept")
+	eq(data.Inventory.Items.ProVacuum.price, 0, "kept")
+	eq(data.Inventory.Items.Broken, nil, "false isn't owned")
+	eq(data.Inventory.Items[5], nil, "bad keys dropped")
+	eq(type(data.Inventory.Equipped), "table", "Equipped")
+	eq(type(data.Inventory.JobEquipped), "table", "JobEquipped")
+
+	local bare = { DataVersion = 3, Cash = 5 }
+	eq((Migrations.run(bare)), true, "no inventory at all")
+	eq(type(bare.Inventory.Items), "table", "made")
+	eq(bare.Cash, 5, "cash")
+
+	local oldest = { Cash = 10, Stats = { ByJob = { Gardening = 2 } }, Inventory = { Items = {} } }
+	eq((Migrations.run(oldest)), true, "version 1 runs every step")
+	eq(oldest.DataVersion, 4, "to 4")
+	eq(oldest.SkillXP.Landscaping, 50, "earlier steps still run")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
