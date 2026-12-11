@@ -11,8 +11,6 @@ Calls.DECLINE_GAP_SECONDS = 20
 Calls.AFTER_JOB_MIN_SECONDS = 5 -- next call after a job ends (finished or not)
 Calls.AFTER_JOB_MAX_SECONDS = 12
 Calls.MAX_RECENT = 20
-Calls.FIRST_CALLER = "Henderson" -- a brand-new player's first call is always her garden
-Calls.FIRST_JOB = "Gardening"
 -- Job-first calls: the job types offered last and second to last are picked less often (this share
 -- of a normal chance) when other jobs can be offered.
 Calls.RECENT_JOB_WEIGHTS = { 0.25, 0.5 }

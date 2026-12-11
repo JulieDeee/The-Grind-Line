@@ -168,7 +168,6 @@ end
 
 local function offerNext(player: Player, s: State)
 	local offers = CallService.offersFor(player)
-	local pick: Calls.Offer? = nil
 	if s.firstCall then
 		s.firstCall = false
 		if RunService:IsStudio() and firstSpawn[player] then
@@ -180,19 +179,12 @@ local function offerNext(player: Player, s: State)
 				)
 			)
 		end
-		local data = PlayerDataService.get(player)
-		if data and data.Stats.JobsCompleted == 0 then
-			for _, offer in offers do
-				if offer.npcId == Calls.FIRST_CALLER and offer.jobId == Calls.FIRST_JOB then
-					pick = offer
-				end
-			end
-		end
 	end
-	pick = pick
-		or Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
-			return rng:NextNumber()
-		end)
+	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
+	-- it used to always be Mrs. Henderson's garden.
+	local pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
+		return rng:NextNumber()
+	end)
 	if not pick then
 		s.nextAt = os.clock() + Calls.IDLE_GAP_SECONDS
 		return

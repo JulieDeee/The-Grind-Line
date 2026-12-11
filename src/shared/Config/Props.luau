@@ -114,6 +114,9 @@ local Props: { [string]: Prop } = {
 	),
 	-- A steel rake on a wooden handle: head forward and down (-Z), handle rising back (+Z).
 	Rake = single("Rake", 131307081452462, 73619639211034, Vector3.new(0.1663, 0.3, 0.5216)),
+	-- A shop push broom (2026-12-11, floor sweeping), standing up: the block head and its black
+	-- bristles at the bottom, the wooden handle straight up the middle (+Y).
+	Broom = single("Broom", 134363068506362, 87387429912233, Vector3.new(1.5, 2.972, 0.328)),
 	-- A red push mower: engine and deck forward (-Z), grass bag and handle at the back (+Z).
 	Mower = single("Mower", 84357864586700, 125853617160084, Vector3.new(2.067, 3, 3.569)),
 	-- A black metal wall lantern with glass panes and a bulb. Its wall plate is on its back (-Z).

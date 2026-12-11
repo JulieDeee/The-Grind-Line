@@ -3,6 +3,7 @@
 --   * Mower: a push mower in front of the player, with the engine running.
 --   * Trowel: a hand trowel in the right hand (pulling weeds, planting).
 --   * Rake: a leaf rake held across the body, its head on the ground in front.
+--   * Broom: a push broom, its head on the floor in front and the handle in both hands.
 --   * WateringCan: a watering can in the right hand.
 --   * Hose: a pistol-grip hose nozzle in the right hand, spraying water.
 --   * Sponge: a soapy sponge in the right hand.  * Cloth: a polishing cloth in the right hand.
@@ -668,6 +669,55 @@ local function rake(model: Model, root: BasePart, humanoid: Humanoid, ahead: num
 	armTo(character, humanoid, "Left", gripPoint(head, "LeftGrip", grip:Lerp(neck, 0.35)))
 end
 
+-- A push broom (floor sweeping): the head flat on the floor `ahead` in front, the handle leaning
+-- back to the hands. A realistic mesh (Config/Props), or a plain broom if it won't load.
+local BROOM_SCALE = 1.4
+local BROOM_SIZE = Vector3.new(1.5, 2.972, 0.328) * BROOM_SCALE
+local BROOM_TILT = math.rad(35) -- the handle leans back toward the player
+
+local function broom(model: Model, root: BasePart, humanoid: Humanoid, ahead: number)
+	local feet = humanoid.HipHeight + root.Size.Y / 2
+	-- the middle of the bristles' bottom edge, on the floor in front; the handle rises from it
+	local foot = root.CFrame * CFrame.new(0.15, -feet + 0.03, -ahead) * CFrame.Angles(BROOM_TILT, 0, 0)
+	local at = foot * CFrame.new(0, BROOM_SIZE.Y / 2, 0)
+	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
+	holder.Transparency = 1
+	if not heldMesh(model, "Broom", BROOM_SCALE, at) then
+		part(
+			model,
+			"Head",
+			Vector3.new(2.1, 0.35, 0.45),
+			foot * CFrame.new(0, 0.5, 0),
+			WOOD,
+			Enum.Material.Wood
+		)
+		part(
+			model,
+			"Bristles",
+			Vector3.new(2, 0.4, 0.4),
+			foot * CFrame.new(0, 0.2, 0),
+			Color3.fromRGB(30, 30, 30),
+			Enum.Material.Fabric
+		)
+		part(
+			model,
+			"Handle",
+			Vector3.new(0.14, BROOM_SIZE.Y - 0.6, 0.14),
+			foot * CFrame.new(0, 0.6 + (BROOM_SIZE.Y - 0.6) / 2, 0),
+			WOOD,
+			Enum.Material.Wood
+		)
+	end
+	weldAll(model, holder, root, true)
+	-- Right hand near the top of the handle, left hand lower down it.
+	local character = humanoid.Parent :: Model
+	local function onHandle(share: number): Vector3
+		return (foot * CFrame.new(0, BROOM_SIZE.Y * share, 0)).Position
+	end
+	armTo(character, humanoid, "Right", gripPoint(holder, "RightGrip", onHandle(0.9)))
+	armTo(character, humanoid, "Left", gripPoint(holder, "LeftGrip", onHandle(0.7)))
+end
+
 -- Something held in the right hand, pointing forward.
 local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
@@ -995,6 +1045,8 @@ local function build(player: Player)
 		groceryBag(model, root, humanoid)
 	elseif holding.tool == "Blower" then
 		blower(model, root, humanoid)
+	elseif holding.tool == "Broom" then
+		broom(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Vacuum" then
 		vacuum(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "PressureWasher" then
@@ -1069,6 +1121,7 @@ function EquipmentService.Start()
 				"Cloth",
 				"Blower",
 				"Vacuum",
+				"Broom",
 				"TrashBag",
 				"PaintBrush",
 				"PaintCan",

@@ -86,6 +86,7 @@ export type Tool =
 	| "Vacuum"
 	| "Brush"
 	| "PressureWasher"
+	| "Broom"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -103,7 +104,8 @@ export type Step = {
 	-- walk's stops (`route`: which part; "Delivery" is a grocery order's front door; "Collect" is
 	-- a group walk's other dogs, picked up at their doors).
 	-- "Yard": fallen leaves over the lawn or a place's area (Config/Leaves), on the ground there.
-	-- "Room": the floor of an apartment's living room (not under the furniture). "Furniture": the tops
+	-- "Room": the floor of an apartment's living room, a shop or the Community Center lobby
+	-- (Config/Floors), not under the furniture or the shelves. "Furniture": the tops
 	-- of its dusty furniture.
 	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
 	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
@@ -824,6 +826,38 @@ local Jobs: { [string]: JobDef } = {
 				ahead = 3.2, -- where the jet hits the ground
 				maxPerSecond = 8,
 				pace = 3.2, -- patches a second: the jet works through the grime in front of it
+			},
+		},
+	},
+	-- Floor sweeping (2026-12-11, docs/gameplay/STARTER_JOBS_PLAN.md): sweep the dust and dirt off a
+	-- shop floor or the Community Center lobby with a push broom. A starter job; the floor is its own
+	-- work area (Config/Floors), so the windows and sidewalk outside can be worked at the same time.
+	FloorSweeping = {
+		id = "FloorSweeping",
+		displayName = "Floor Sweeping",
+		work = "floor sweeping",
+		done = "the floor",
+		order = 15,
+		unlockLevel = 1,
+		starter = true,
+		pay = 45,
+		xp = 20,
+		skills = { Cleaning = 20, CustomerService = 5 },
+		estimatedSeconds = 45,
+		minSeconds = 20,
+		completionThreshold = 0.85,
+		lasting = false,
+		steps = {
+			{
+				label = "Sweep the floor",
+				kind = "Dust",
+				tool = "Broom",
+				surface = "Room",
+				cellSize = 2.4,
+				coverage = 0.4,
+				reach = 1.7,
+				ahead = 3.2, -- the broom head, pushed out in front
+				maxPerSecond = 10,
 			},
 		},
 	},

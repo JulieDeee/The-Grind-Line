@@ -58,6 +58,7 @@ local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
@@ -102,8 +103,12 @@ type Site = {
 	panes: { Pane }?, -- window cleaning: the building's reachable panes, front ones first
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
-	floorY: number?, -- an apartment: the floor height (arriving means being on that floor)
+	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
 	fence: Instance?, -- fence painting: the lot's picket fence
+	-- A work area inside a customer's place (a shop floor): the property the people there keep clear
+	-- of while it's worked, as if the job were at their property.
+	around: string?,
+	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
 }
 
 export type Phase = "Travel" | "Working"
@@ -508,6 +513,46 @@ local function addCleaningSites()
 	end
 end
 
+-- Floor sweeping: a shop floor or the Community Center lobby (Config/Floors), as invisible markers
+-- at the floor's height. The floor is its own work area (`property`), inside the customer's place
+-- (`around`), so the people there still keep clear of it.
+local function addFloorSites(markers: Folder)
+	for _, npc in NPCs do
+		local place = Floors.PLACES[npc.address]
+		local key = `{npc.address}|FloorSweeping`
+		if not (place and table.find(npc.jobs, "FloorSweeping")) or siteByAddress[key] then
+			continue
+		end
+		local parts: { BasePart } = {}
+		for i, area in place.areas do
+			local marker = Instance.new("Part")
+			marker.Name = `Floor {npc.address} {i}`
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker.Transparency = 1
+			marker.Size = Vector3.new(area.x1 - area.x0, 0.2, area.z1 - area.z0)
+			marker.Position = Vector3.new((area.x0 + area.x1) / 2, place.y - 0.1, (area.z0 + area.z1) / 2)
+			marker.Parent = markers
+			table.insert(parts, marker)
+		end
+		local id = `{npc.address}:FloorSweeping`
+		sites[id] = {
+			id = id,
+			jobType = "FloorSweeping",
+			address = npc.address,
+			property = Floors.property(npc.address),
+			around = npc.address,
+			parts = parts,
+			target = Vector3.zero,
+			floorY = place.y,
+			keepOut = place.keepOut,
+		}
+		siteByAddress[key] = id
+	end
+end
+
 -- Fence painting: a lot's picket fence (src/kit/Fences.luau), along the front by the sidewalk.
 -- The site is the strip in front of it (its runs' "Line" parts); each picket and post is a spot.
 local function addFenceSites()
@@ -780,6 +825,7 @@ local function scanSites()
 	addGrocerySites(markers)
 	addLeafSites(markers)
 	addCleaningSites()
+	addFloorSites(markers)
 	addFenceSites()
 	addWashSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
@@ -890,6 +936,9 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 				local x, z = Grid.cellOffset(col, row, cols, rows, part.Size.X, part.Size.Z)
 				local top = part.CFrame * CFrame.new(x, part.Size.Y / 2, z)
 				if oval and (x / (part.Size.X / 2)) ^ 2 + (z / (part.Size.Z / 2)) ^ 2 > 1 then
+					continue
+				end
+				if site.keepOut and Floors.within(site.keepOut, top.Position.X, top.Position.Z) then
 					continue
 				end
 				if avoid and inNoGrass(top.Position) then
@@ -1550,12 +1599,13 @@ function JobService.packHomes(pack: { string }?): { string }?
 	return homes
 end
 
--- The job id of an accepted job at this property (an address), if anyone has one; read by
+-- The job id of an accepted job at this property (an address, or a work area inside it such as
+-- its floor), if anyone has one; read by
 -- ResidentService so the people who live there keep clear of it. Changes nothing.
 function JobService.activeAt(property: string): string?
 	for _, job in jobs do
 		local site = sites[job.siteId]
-		if site and site.property == property then
+		if site and (site.property == property or site.around == property) then
 			return job.jobId
 		end
 	end
@@ -1568,7 +1618,7 @@ end
 function JobService.workerAt(property: string): Player?
 	for player, job in jobs do
 		local site = sites[job.siteId]
-		if site and site.property == property then
+		if site and (site.property == property or site.around == property) then
 			return player
 		end
 	end

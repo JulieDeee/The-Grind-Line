@@ -1,7 +1,7 @@
 # Starter jobs plan: more work for new players
 
-Status: **proposal, waiting for your approval** (2026-12-11). Your ideas from 2026-12-11. Nothing
-here is built yet. New jobs, their pay and XP, and changes to who calls need your OK.
+Status: **step 1 built** (2026-12-11): the first call from whoever is free, and Floor Sweeping.
+Steps 2 and 3 (the shop deliveries, Grounds Cleanup) are still proposals, not built yet.
 
 ## Today: what a player with zero stars can do
 
@@ -29,6 +29,20 @@ there, the first call is just whatever comes up.
 garden, a delivery, a sweep), picked at random. Nothing else about calls changes.
 
 ### 2. Floor Sweeping (new job, level 1, 0 stars)
+
+**Built 2026-12-11** as proposed. What it ended up as:
+
+- **Dust:** 44 to 46 patches on a shop floor, 58 in the lobby, laid on open floor only: not under
+  the shelves, displays and counters, and none behind a counter (where the owner works) or round
+  Mr. Collins' reception spot (Config/Floors `keepOut`).
+- **The work area** is reserved as `<address> floor` ("Threads floor"). The owner still counts it
+  as a job at their place, so they wait at the till (Mr. Collins at reception) while it's swept.
+- **The broom:** a generated push broom (Props `Broom`), its head on the floor 3.2 studs out and the
+  handle in both hands, pushed out and drawn back as the player works.
+- **Checked in play:** all five floors ring at level 1 with 0 stars; a sweep at Hartwell Hardware
+  finished at 86% and paid $45; the first call for a new player came from Mr. Russo.
+- **Not yet:** nobody has swept a whole floor by hand to check the 45-second estimate, and the
+  broom makes no sound yet.
 
 Sweep the floor inside a shop with a broom: dust and dirt on the floor, swept the way house
 cleaning vacuums.

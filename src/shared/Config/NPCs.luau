@@ -483,7 +483,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maple Market",
 		place = "Maple Market, Main St",
 		personality = "Third-generation grocer, loud and cheerful, knows every customer by name.",
-		jobs = { "WindowCleaning", "GroceryDelivery", "PressureWashing", "LeafBlowing" },
+		jobs = { "WindowCleaning", "GroceryDelivery", "PressureWashing", "LeafBlowing", "FloorSweeping" },
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -501,6 +501,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			FloorSweeping = {
+				"Customers track mud and sand down the aisles all day. The floor needs a good sweep.",
+			},
 			WindowCleaning = { "The shop windows are covered in fingerprints and street dust." },
 			GroceryDelivery = { "I've got an order to deliver and my driver called in sick." },
 			PressureWashing = { "The sidewalk out front is sticky and stained." },
@@ -515,7 +518,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Spoke & Pedal",
 		place = "Spoke & Pedal, Main St",
 		personality = "Laid-back bike shop owner and trail rider; relaxed, encouraging.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping" },
 		levelRequired = 5,
 		starsRequired = 2,
 		lines = {
@@ -533,6 +536,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			FloorSweeping = { "Bike tires track dirt and grit all over the shop floor." },
 			WindowCleaning = { "The display windows are dusty and the bikes don't shine." },
 			PressureWashing = { "The bike rack area is caked with mud from the trails." },
 			LeafBlowing = { "Leaves are piling up around the bike racks." },
@@ -546,7 +550,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Threads",
 		place = "Threads, Main St",
 		personality = "Stylish boutique owner, particular about first impressions, generous when pleased.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping" },
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -564,6 +568,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			FloorSweeping = { "Dust and loose threads have built up all over the shop floor." },
 			WindowCleaning = { "My display windows must be perfect for the new collection." },
 			PressureWashing = { "The entrance and sidewalk need to look spotless." },
 			LeafBlowing = { "Leaves keep blowing into my doorway." },
@@ -578,7 +583,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Hartwell Hardware",
 		place = "Hartwell Hardware, Main St",
 		personality = "Retired contractor who runs the hardware store; patient and practical, likes a job done right.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing" },
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping" },
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -596,6 +601,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			FloorSweeping = { "Sawdust from the key cutter and the lumber is all over my floor." },
 			WindowCleaning = { "Sawdust and street grime are all over my display windows." },
 			PressureWashing = { "Oil and paint drips have stained the sidewalk out front." },
 			LeafBlowing = { "Leaves are blowing in around the mowers out front." },
@@ -620,6 +626,7 @@ local NPCs: { [string]: NPCDef } = {
 			"PressureWashing",
 			"GroundsMowing",
 			"CenterGardening",
+			"FloorSweeping",
 		},
 		levelRequired = 6,
 		starsRequired = 3,
@@ -638,6 +645,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			FloorSweeping = { "Muddy footprints are all through the lobby after the morning programs." },
 			GroundsGardening = { "The two long beds out front need weeding and new flowers." },
 			LeafBlowing = { "The front lawn and walks are covered in leaves before our event." },
 			WindowCleaning = { "The big front windows need cleaning before the open house." },

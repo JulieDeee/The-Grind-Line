@@ -117,7 +117,7 @@ Priya has a "referred by Henderson" field that nothing reads; she unlocks by sta
 
 ### How calls come in (`CallService`, `src/shared/Config/Calls.luau`): Working
 
-- First call 10 s after joining. A brand-new player's first call is always Mrs. Henderson (if her garden is free).
+- First call 10 s after joining. Since 2026-12-11 even a brand-new player's first call is picked like any other, from whoever has starter work free (it used to always be Mrs. Henderson's garden).
 - A call rings for 12 s. Accept → the job starts. Decline → next call in 20 s, no penalty. Missed → next call in 45 s.
 - After a job ends (finished or not), the next call comes 5–12 s later.
 - Who calls: a random customer whose star requirement you meet and whose job site is free, never the same caller twice in a row if anyone else can call. If a customer offers two jobs (Mrs. Grant), one is picked at random.

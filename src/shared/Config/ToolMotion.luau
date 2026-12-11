@@ -85,6 +85,8 @@ local TOOLS: { [string]: Motion } = {
 	-- Two-handed: the rake head is pulled in and pushed out. (The mower just rolls along with the
 	-- player; its hands stay on the grip without an entry here.)
 	Rake = { wave = "Push", size = 0.45, rate = 0.85 },
+	-- Floor sweeping: the push broom pushed out along the floor and drawn back.
+	Broom = { wave = "Push", size = 0.4, rate = 0.9, wall = { { -2.5, 3.6 } } }, -- head kept off the shelves
 }
 
 ToolMotion.TOOLS = TOOLS

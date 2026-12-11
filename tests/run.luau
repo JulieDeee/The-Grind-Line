@@ -11,6 +11,7 @@ local ToolMotion = require("../src/shared/Config/ToolMotion")
 local Windows = require("../src/shared/Config/Windows")
 local Groceries = require("../src/shared/Config/Groceries")
 local Leaves = require("../src/shared/Config/Leaves")
+local Floors = require("../src/shared/Config/Floors")
 local NPCs = require("../src/shared/Config/NPCs")
 local MaplewoodLots = require("../src/kit/MaplewoodLots")
 local Format = require("../src/shared/Util/Format")
@@ -552,10 +553,6 @@ test("the 17 customers", function()
 	for level, n in perLevel do
 		eq(n <= 5, true, `level {level} brings {n} customers`)
 	end
-	local first = NPCs[Calls.FIRST_CALLER]
-	eq(first.levelRequired == 1 and first.starsRequired == 0, true, "the first caller calls new players")
-	eq(table.find(first.jobs, Calls.FIRST_JOB) ~= nil, true, "the first caller wants garden work")
-	eq(Calls.FIRST_JOB, "Gardening", "the first call is garden work")
 end)
 
 -- Who could call a player of this level and stars, with jobs that exist (sites aside).
@@ -595,7 +592,7 @@ test("grocery delivery is a starter job", function()
 			other += 1
 		end
 		local npc = NPCs[offer.npcId]
-		if offer.jobId ~= "GroceryDelivery" then
+		if not Jobs[offer.jobId].starter then
 			eq(
 				npc.levelRequired <= 1 and npc.starsRequired == 0,
 				true,
@@ -609,6 +606,38 @@ test("grocery delivery is a starter job", function()
 		end
 	end
 	eq(other, 0, "only level 1 jobs at level 1")
+end)
+
+test("floor sweeping in the shops and the lobby", function()
+	-- A starter job: all five call about it from level 1 with 0 stars (2026-12-11).
+	local sweepers = {}
+	for _, offer in offersAt(1, 0) do
+		if offer.jobId == "FloorSweeping" then
+			sweepers[offer.npcId] = true
+		end
+	end
+	for _, id in { "Russo", "Cooper", "Harper", "Wilson", "Collins" } do
+		eq(sweepers[id], true, `{id} calls about sweeping from the start`)
+	end
+	-- Every customer who wants it has a floor, and every floor has a customer.
+	local wanted = {}
+	for id, npc in NPCs do
+		if table.find(npc.jobs, "FloorSweeping") then
+			wanted[npc.address] = true
+			eq(Floors.PLACES[npc.address] ~= nil, true, `{id} has a floor to sweep`)
+		end
+	end
+	for address, place in Floors.PLACES do
+		eq(wanted[address], true, `someone at {address} wants it swept`)
+		eq(Floors.property(address) ~= address, true, `{address} floor is its own work area`)
+		for _, a in place.areas do
+			eq(a.x0 < a.x1 and a.z0 < a.z1, true, `{address} area has a size`)
+			if address ~= "Community Center" then
+				-- inside the shop (floors z -35 to -63), a stud in from the front wall
+				eq(a.z1 <= -36 and a.z0 >= -63, true, `{address} area is inside`)
+			end
+		end
+	end
 end)
 
 test("calls vary", function()
@@ -890,6 +919,7 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		PressureWasher = true,
 		DustCloth = true,
 		Vacuum = true,
+		Broom = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)
@@ -1187,7 +1217,7 @@ test("the backfill only names real jobs and skills", function()
 	end
 	-- Jobs added after the backfill shipped (2026-12-09) could not have been finished before it, so
 	-- they are never in it; every older job is.
-	local added = { CenterGardening = true }
+	local added = { CenterGardening = true, FloorSweeping = true }
 	for jobId in Jobs do
 		if added[jobId] then
 			eq(Migrations.SKILL_BACKFILL[jobId], nil, `{jobId} came after the backfill`)
@@ -1774,6 +1804,13 @@ test("inside: shops to browse, a counter before leaving, and the lobby", functio
 		end
 		eq(till / total >= 0.45, true, `{id} is mostly at the till`)
 		eq(def.safe.default.at, "Till", `{id} waits at the till during a job`)
+		-- no dust to sweep where they work (Config/Floors)
+		local tillAt = def.nodes.Till
+		eq(
+			Floors.within(Floors.PLACES[shop].keepOut, tillAt[1], tillAt[2]),
+			true,
+			`no sweeping at {id}'s till`
+		)
 	end
 	-- Mr. Collins greets visitors in the lobby, and waits there during a job
 	local collins = Residents.list.Collins
