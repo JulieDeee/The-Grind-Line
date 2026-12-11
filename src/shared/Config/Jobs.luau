@@ -729,8 +729,8 @@ local Jobs: { [string]: JobDef } = {
 	},
 	HouseCleaning = {
 		id = "HouseCleaning",
-		displayName = "House Cleaning",
-		work = "house cleaning",
+		displayName = "Apartment Cleaning",
+		work = "apartment cleaning",
 		done = "the cleaning",
 		order = 8,
 		unlockLevel = 6,

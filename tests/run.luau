@@ -609,6 +609,23 @@ test("grocery delivery is a starter job", function()
 	eq(other, 0, "only level 1 jobs at level 1")
 end)
 
+test("every house has mowing, gardening, groceries and driveway washing", function()
+	-- All eight homeowners offer them (2026-12-11), each from their own level and stars; groceries
+	-- from level 1 (a starter job).
+	local homes = 0
+	for _, npc in NPCs do
+		if npc.kind == "Homeowner" then
+			homes += 1
+			for _, jobId in { "LawnMowing", "Gardening", "GroceryDelivery", "PressureWashing" } do
+				assert(table.find(npc.jobs, jobId), `{npc.displayName} offers {jobId}`)
+				assert(npc.needs[jobId] and #npc.needs[jobId] >= 1, `{npc.displayName} says why ({jobId})`)
+			end
+		end
+	end
+	eq(homes, 8, "eight houses")
+	eq(Jobs.HouseCleaning.displayName, "Apartment Cleaning", "the apartment job's name")
+end)
+
 test("grounds cleanup in the park and at the center", function()
 	-- A starter job from Mrs. Foster and Mr. Collins (2026-12-11).
 	local callers = {}

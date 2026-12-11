@@ -65,7 +65,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "16 Oak Ln",
 		place = "16 Oak Ln",
 		personality = "Warm retired schoolteacher, proud of her roses, chatty, the first to give a newcomer a chance.",
-		jobs = { "Gardening", "WindowCleaning", "LeafBlowing", "GroceryDelivery" },
+		jobs = {
+			"Gardening",
+			"WindowCleaning",
+			"LeafBlowing",
+			"GroceryDelivery",
+			"LawnMowing",
+			"PressureWashing",
+		},
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -83,6 +90,8 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			LawnMowing = { "The grass has grown right up over the edge of my rose beds." },
+			PressureWashing = { "The front walk has gone green with moss, and I'm afraid I'll slip on it." },
 			Gardening = {
 				"My garden is getting out of control: weeds everywhere and leaves all over the beds.",
 				"The flower beds need weeding and some fresh flowers before my book club comes over.",
@@ -102,7 +111,16 @@ local NPCs: { [string]: NPCDef } = {
 		address = "12 Oak Ln",
 		place = "12 Oak Ln",
 		personality = "Busy dad who coaches youth soccer on weekends; friendly, talks fast, always in a hurry.",
-		jobs = { "LawnMowing", "LeafBlowing", "DogWalking", "FencePainting", "GroupDogWalk" },
+		jobs = {
+			"LawnMowing",
+			"LeafBlowing",
+			"DogWalking",
+			"FencePainting",
+			"GroupDogWalk",
+			"Gardening",
+			"GroceryDelivery",
+			"PressureWashing",
+		},
 		dog = {
 			name = "Rocco",
 			breed = "BorderCollie",
@@ -127,6 +145,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			Gardening = { "The flower beds are all weeds. I haven't had a free weekend all season." },
+			GroceryDelivery = {
+				"Practice runs late tonight and the fridge is empty. Can you grab a few things from Maple Market?",
+			},
+			PressureWashing = { "The driveway's caked in mud from everybody's soccer cleats." },
 			LawnMowing = {
 				"My lawn has gotten way too long.",
 				"The grass is so tall the kids lost a soccer ball in it.",
@@ -150,7 +173,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "14 Oak Ln",
 		place = "14 Oak Ln",
 		personality = "Young architect, precise and polite, notices every detail, loves her car.",
-		jobs = { "CarWash", "PressureWashing" },
+		jobs = { "CarWash", "PressureWashing", "LawnMowing", "Gardening", "GroceryDelivery" },
 		levelRequired = 2,
 		starsRequired = 1,
 		referredBy = "Henderson",
@@ -169,6 +192,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			LawnMowing = { "The lawn is uneven, and it spoils the look of the whole house." },
+			Gardening = { "The beds out front are overgrown. I'd like them neat and freshly planted." },
+			GroceryDelivery = {
+				"I'm stuck at the office finishing drawings. Could you bring my groceries from Maple Market?",
+			},
 			CarWash = {
 				"My car is covered in dust and pollen. Could you give it a good wash?",
 				"I have a client meeting tomorrow and my car is filthy.",
@@ -184,7 +212,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "18 Oak Ln",
 		place = "18 Oak Ln",
 		personality = "Retired mail carrier with a bad knee; gruff on the phone but kind, likes things tidy.",
-		jobs = { "Gardening", "FencePainting", "GroceryDelivery" },
+		jobs = { "Gardening", "FencePainting", "GroceryDelivery", "LawnMowing", "PressureWashing" },
 		levelRequired = 1,
 		starsRequired = 0,
 		lines = {
@@ -202,6 +230,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			LawnMowing = { "My knee won't let me push the mower this week, and the grass is getting long." },
+			PressureWashing = {
+				"The driveway's got oil spots and the walk's gone green. I like things tidy.",
+			},
 			Gardening = {
 				"Weeds have taken over my flower beds.",
 				"The beds by the porch are a mess of weeds and dead leaves.",
@@ -220,7 +252,15 @@ local NPCs: { [string]: NPCDef } = {
 		address = "3 Birch Ct",
 		place = "3 Birch Ct",
 		personality = "Cheerful nurse on night shifts, loves bright flowers, apologizes for calling.",
-		jobs = { "Gardening", "WindowCleaning", "DogWalking", "GroupDogWalk", "GroceryDelivery" },
+		jobs = {
+			"Gardening",
+			"WindowCleaning",
+			"DogWalking",
+			"GroupDogWalk",
+			"GroceryDelivery",
+			"LawnMowing",
+			"PressureWashing",
+		},
 		dog = { name = "Sunny", breed = "GoldenRetriever", coat = "Golden", size = 0.95, nature = "Playful" },
 		levelRequired = 1,
 		starsRequired = 0,
@@ -239,6 +279,8 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			LawnMowing = { "I've been on nights all week and the lawn got away from me. Sorry!" },
+			PressureWashing = { "The front walk and driveway are grimy and slippery. Sorry to ask!" },
 			Gardening = {
 				"My flower beds could use some love. Are you free to tidy them up?",
 				"I work nights and haven't touched the garden in weeks.",
@@ -264,7 +306,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "5 Birch Ct",
 		place = "5 Birch Ct",
 		personality = "Engineer, calm and methodical, likes straight mowing lines and a plan.",
-		jobs = { "LawnMowing", "PressureWashing", "FencePainting" },
+		jobs = { "LawnMowing", "PressureWashing", "FencePainting", "Gardening", "GroceryDelivery" },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
@@ -282,6 +324,8 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			Gardening = { "The beds need weeding and replanting. I've planned which flowers go where." },
+			GroceryDelivery = { "I have a short list from Maple Market, written in the order of the aisles." },
 			LawnMowing = {
 				"The grass out front is getting tall. Could you give it a mow?",
 				"The lawn needs mowing before the weekend.",
@@ -298,7 +342,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "7 Birch Ct",
 		place = "7 Birch Ct",
 		personality = "Grandmother with high standards and a soft heart; calls everyone 'dear'.",
-		jobs = { "LawnMowing", "Gardening", "WindowCleaning", "FencePainting" },
+		jobs = {
+			"LawnMowing",
+			"Gardening",
+			"WindowCleaning",
+			"FencePainting",
+			"GroceryDelivery",
+			"PressureWashing",
+		},
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -316,6 +367,8 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			GroceryDelivery = { "The grandkids are coming, dear, and I need a few things from Maple Market." },
+			PressureWashing = { "The driveway needs a good wash before the family arrives, dear." },
 			LawnMowing = { "The yard needs some work before my grandkids visit." },
 			Gardening = { "My flower beds need weeding and new flowers before the family comes." },
 			WindowCleaning = { "The windows need a good shine before the holidays." },
@@ -330,7 +383,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "9 Birch Ct",
 		place = "9 Birch Ct",
 		personality = "Travel blogger, upbeat and casual, always just back from somewhere.",
-		jobs = { "CarWash", "LeafBlowing", "PressureWashing", "GroceryDelivery" },
+		jobs = { "CarWash", "LeafBlowing", "PressureWashing", "GroceryDelivery", "LawnMowing", "Gardening" },
 		levelRequired = 3,
 		starsRequired = 1,
 		lines = {
@@ -348,6 +401,8 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			LawnMowing = { "I just got back from a trip and the grass is up to my ankles!" },
+			Gardening = { "My flower beds went completely wild while I was away." },
 			CarWash = {
 				"I just got back from a road trip and my car is a mess. Could you wash it?",
 				"My car is covered in bugs and road dust from the trip.",
