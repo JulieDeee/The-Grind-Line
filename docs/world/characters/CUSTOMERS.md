@@ -37,14 +37,14 @@ portrait's age, build, hair and clothing so the customer is recognizable.
 | Mr. Nguyen | 5 Birch Ct | Methodical engineer: studies his lawn's lines and the driveway, porch, mail, street. | same |
 | Mrs. Grant | 7 Birch Ct | Grandmother: porch, both beds, looks over the house, mail (on the street side, as her tree stands behind the mailbox). Older walk. | same |
 | Ms. Kim | 9 Birch Ct | Travel blogger: porch, takes in the street, "photos" of the house, mail, driveway. | same |
-| Mrs. Morgan | Maplewood Apts 1B | West side of the stoop, the west flower bed, looks toward the park, the curb. Older walk. | On the stoop |
-| Mr. Davis | Maplewood Apts 2A | Night-shift nurse on a break: east side of the stoop, the curb, the corner, the east bed. | At the curb |
-| Miss Reed | Maplewood Apts 2B | Plant lover: tends both raised beds, the stoop, the sidewalk. | West end of the front |
+| Mrs. Morgan | Maplewood Apts 1B | The east end of the stoop (the only one who spends time there, clear of both doors), the west flower bed, looks toward the park, the curb. Older walk. | On the stoop |
+| Mr. Davis | Maplewood Apts 2A | Night-shift nurse on a break: by the curb looking down Oak Ln, the curb, the corner, the east bed. | At the curb |
+| Miss Reed | Maplewood Apts 2B | Plant lover: tends both raised beds, the sidewalk at either end of the front. | West end of the front |
 | Mr. Russo | Maple Market | Inside since 4D: mostly at the till behind the counter; the shelves, produce, dairy, bakery, inside the door. | At the till |
 | Mr. Cooper | Spoke & Pedal | Inside since 4D: mostly at the till behind the counter; looking over the floor bicycles, the window, inside the door. | At the till |
 | Miss Harper | Threads | Inside since 4D: mostly at the till behind the counter; the clothing racks, the window, inside the door. | At the till |
 | Mr. Collins | Community Center | Greets visitors at reception in the lobby (since 4D), the job board, the portico door and forecourt, the flag, the south garden, the street. | At reception |
-| Mrs. Foster | Maplewood Park | The entrance, tends both flower beds, the fountain, looks over the lawns, the playground path. | At the fountain; at the entrance for mowing |
+| Mrs. Foster | Maplewood Park | The entrance, tends the two planted beds by the entrance (10 to 18 s at a time), the fountain, looks over the lawns, the playground path. | At the fountain; at the entrance for mowing |
 
 The three apartment neighbors each have their own spots, so two of them never stand in the same
 place.

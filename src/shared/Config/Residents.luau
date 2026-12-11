@@ -438,9 +438,12 @@ local OTHERS: { [string]: Resident } = {
 	),
 }
 
--- Maplewood Apartments. The front faces Oak Ln: a stoop three steps up (y 2.4) between the two
--- front doors, raised beds along the wall either side and the plaza and sidewalk to the street
--- (z -22 to -14). Each of the three has their own spots, so they never stand in the same place.
+-- Maplewood Apartments. The front faces Oak Ln: a stoop three steps up (y 2.4; its deck x -78.5
+-- to -61.5, only 2.4 studs deep, z -26 to -23.6) with the two front doors in its back wall
+-- (x -75.9 and -67.9), raised beds along the wall either side and the plaza and sidewalk to the
+-- street (z -22 to -14). Each of the three has their own spots, so they never stand in the same
+-- place. Only Mrs. Morgan spends time on the stoop, at its east end by the column, clear of both
+-- doors: anyone else standing there blocked the doors players walk out of.
 local APARTMENT_LINKS = {
 	{ "Stoop", "Steps" },
 	{ "Steps", "Curb" },
@@ -512,22 +515,22 @@ local function shop(
 end
 
 OTHERS.Morgan = apartment("Morgan", "Maplewood Apts 1B", older(PACE.Morgan), {
-	Stoop = { -73, -24.3 },
-	Steps = { -73, -20 },
+	Stoop = { -64.4, -24.6 }, -- east end, between the east door (edge -66.4) and the column (-62.9)
+	Steps = { -64.4, -20 },
 	Curb = { -75, -15.5 },
 	BedWest = { -93, -20.5 },
 	BedEast = { -58, -20.5 },
 	WalkWest = { -97, -17.5 },
 	WalkEast = { -44, -17.5 },
 }, {
-	hold("Stoop", "Stoop", "Idle", { 20, 40 }, 2.5, { -73, ACROSS_OAK }),
+	hold("Stoop", "Stoop", "Idle", { 20, 40 }, 2.5, { -64.4, ACROSS_OAK }),
 	hold("Flowers", "BedWest", "Look", { 10, 18 }, 2, { -93, -26 }),
 	hold("Park", "WalkWest", "Look", { 10, 18 }, 1.5, { -130, -30 }),
 	hold("Street", "Curb", "Idle", { 8, 14 }, 1, { -75, ACROSS_OAK }),
-}, waitAt("Stoop", { -73, ACROSS_OAK }))
+}, waitAt("Stoop", { -64.4, ACROSS_OAK }))
 
 OTHERS.Davis = apartment("Davis", "Maplewood Apts 2A", adult(PACE.Davis), {
-	Stoop = { -67, -24.3 },
+	Stoop = { -70.8, -24.6 }, -- not used (the stoop is Mrs. Morgan's); between the doors
 	Steps = { -67, -20 },
 	Curb = { -65, -15.5 },
 	BedWest = { -82, -20.5 },
@@ -535,14 +538,14 @@ OTHERS.Davis = apartment("Davis", "Maplewood Apts 2A", adult(PACE.Davis), {
 	WalkWest = { -90, -17.5 },
 	WalkEast = { -41, -17.5 },
 }, {
-	hold("Break", "Stoop", "Idle", { 18, 35 }, 3, { -67, ACROSS_OAK }),
+	hold("Break", "Curb", "Idle", { 18, 35 }, 3, { -20, -15.5 }), -- looking down Oak Ln
 	hold("Street", "Curb", "Look", { 8, 14 }, 1.5, { -65, ACROSS_OAK }),
 	hold("Corner", "WalkEast", "Idle", { 8, 14 }, 1.5, { -20, -17.5 }),
 	hold("Flowers", "BedEast", "Look", { 6, 10 }, 1, { -48, -26 }),
 }, waitAt("Curb", { -67, -25 }))
 
 OTHERS.Reed = apartment("Reed", "Maplewood Apts 2B", adult(PACE.Reed), {
-	Stoop = { -70, -24.3 },
+	Stoop = { -73, -24.6 }, -- not used (the stoop is Mrs. Morgan's); between the doors
 	Steps = { -70, -20 },
 	Curb = { -70, -15.5 },
 	BedWest = { -86, -20.5 },
@@ -552,8 +555,8 @@ OTHERS.Reed = apartment("Reed", "Maplewood Apts 2B", adult(PACE.Reed), {
 }, {
 	hold("EastBed", "BedEast", "Tend", { 18, 35 }, 3, { -54, -26 }),
 	hold("WestBed", "BedWest", "Tend", { 15, 30 }, 2, { -86, -26 }),
-	hold("Stoop", "Stoop", "Idle", { 12, 24 }, 1.5, { -70, ACROSS_OAK }),
-	hold("Street", "WalkEast", "Look", { 8, 14 }, 1, { -46, ACROSS_OAK }),
+	hold("Street", "WalkEast", "Look", { 8, 14 }, 1.5, { -46, ACROSS_OAK }),
+	hold("Sidewalk", "WalkWest", "Look", { 8, 14 }, 1, { -94, ACROSS_OAK }),
 }, waitAt("WalkWest", { -70, -25 }))
 
 -- Maple Market: the counter stands by the west wall just inside the door (the purchase point on its
@@ -698,9 +701,12 @@ OTHERS.Collins = {
 	safe = { default = waitAt("Reception", { 46, -118 }) },
 }
 
--- Maplewood Park: the main path in from the street past the two flower beds (x -160 and -140) to
--- the fountain, and the side path from the street to the playground. Low tree branches over the
--- loop path and the benches round the fountain leave those out of her walks.
+-- Maplewood Park: the main path in from the street, between the two planted flower beds by the
+-- entrance (x -175 to -155 and -145 to -125, z -42 to -32), on past the two bare garden beds (the
+-- park's garden-job sites, x -160 and -140 at z -68) to the fountain, and the side path from the
+-- street to the playground. She tends the planted beds, standing on the path at their edge; she
+-- used to tend the bare job-site soil, which looked like bending over nothing. Low tree branches
+-- over the loop path and the benches round the fountain leave those out of her walks.
 OTHERS.Foster = {
 	npcId = "Foster",
 	model = "Foster",
@@ -714,27 +720,27 @@ OTHERS.Foster = {
 		Sidewalk = { -150, -20 },
 		SidewalkEast = { -103, -20 },
 		Entrance = { -150, -28 },
+		BedsMid = { -150, -37 }, -- on the path between the planted beds
+		WestBed = { -153.5, -37 }, -- at the west bed's edge (it ends at x -155.1)
+		EastBed = { -146.5, -37 }, -- at the east bed's edge (it starts at x -145.4)
 		PathTop = { -150, -52 },
-		BedPath = { -150, -68 },
-		WestBed = { -155, -68 }, -- on the lawn strip at the west bed
-		EastBed = { -145, -68 },
 		FountainNorth = { -150, -96 },
 		Playground = { -103, -66 }, -- on the side path, by the playground
 	},
 	links = {
 		{ "Sidewalk", "Entrance" },
-		{ "Entrance", "PathTop" },
-		{ "PathTop", "BedPath" },
-		{ "BedPath", "WestBed" },
-		{ "BedPath", "EastBed" },
-		{ "BedPath", "FountainNorth" },
+		{ "Entrance", "BedsMid" },
+		{ "BedsMid", "WestBed" },
+		{ "BedsMid", "EastBed" },
+		{ "BedsMid", "PathTop" },
+		{ "PathTop", "FountainNorth" },
 		{ "Sidewalk", "SidewalkEast" },
 		{ "SidewalkEast", "Playground" },
 	},
 	activities = {
 		hold("Entrance", "Entrance", "Idle", { 10, 20 }, 1.5, { -150, 0 }),
-		hold("WestBed", "WestBed", "Tend", { 18, 35 }, 2, { -160, -68 }),
-		hold("EastBed", "EastBed", "Tend", { 18, 35 }, 2, { -140, -68 }),
+		hold("WestBed", "WestBed", "Tend", { 10, 18 }, 2, { -160, -37 }),
+		hold("EastBed", "EastBed", "Tend", { 10, 18 }, 2, { -140, -37 }),
 		hold("Fountain", "FountainNorth", "Look", { 10, 18 }, 2, { -150, -108 }),
 		hold("Lawns", "PathTop", "Look", { 8, 14 }, 1.5, { -175, -60 }),
 		hold("Playground", "Playground", "Look", { 8, 14 }, 1, { -89, -85 }),

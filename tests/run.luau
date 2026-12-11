@@ -1973,6 +1973,49 @@ test("traffic settings hang together", function()
 	eq(Traffic.HARD_BRAKING > Traffic.BRAKING, true, "hard braking is harder")
 end)
 
+test("the apartment stoop: one resident, never in front of a door", function()
+	-- the stoop deck (x -78.5 to -61.5, z -26 to -23.6) and its two front doors (3 wide)
+	local doors = { -75.9, -67.9 }
+	local users = {}
+	for id, def in Residents.list do
+		local spots = table.clone(def.activities)
+		for _, a in def.safe do
+			table.insert(spots, a)
+		end
+		for _, a in spots do
+			local p = def.nodes[a.at]
+			if p[1] >= -78.5 and p[1] <= -61.5 and p[2] >= -26 and p[2] <= -23.6 then
+				users[id] = true
+				for _, x in doors do
+					-- half a door plus a body's half-width
+					eq(math.abs(p[1] - x) >= 2.5, true, `{id} {a.id} stands clear of the door at x {x}`)
+				end
+			end
+		end
+	end
+	local count = 0
+	for _ in users do
+		count += 1
+	end
+	eq(count <= 1, true, "at most one resident spends time on the stoop")
+end)
+
+test("Mrs. Foster tends the planted flower beds, not the bare garden-job beds", function()
+	local foster = Residents.list.Foster
+	local tends = 0
+	for _, a in foster.activities do
+		if a.pose == "Tend" then
+			tends += 1
+			-- the planted beds by the entrance run z -42 to -32; the job-site soil is at z -68
+			eq(a.face[2] >= -42 and a.face[2] <= -32, true, `{a.id} faces a planted bed`)
+			local p = foster.nodes[a.at]
+			eq(p[2] >= -42 and p[2] <= -32, true, `{a.id} stands beside it`)
+			eq(a.seconds[2] <= 20, true, `{a.id} isn't bent over for long`)
+		end
+	end
+	eq(tends, 2, "both beds")
+end)
+
 -- Atmosphere -------------------------------------------------------------------
 local function soundId(id: string, what: string)
 	eq(string.match(id, "^rbxassetid://%d+$") ~= nil, true, `{what} id`)
