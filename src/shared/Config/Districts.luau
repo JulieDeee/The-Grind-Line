@@ -22,20 +22,20 @@ export type District = {
 }
 
 local Districts: { [string]: District } = {
-	-- 9 people and 4 vehicles: about 15% quieter than at first (11 and 5), with a little longer
-	-- between arrivals, so the streets feel peaceful rather than busy.
+	-- A quiet suburb: 6 people and 3 vehicles (at first 11 and 5; 9 and 4 still felt busy), with
+	-- long gaps before someone new arrives, so the streets are often empty for a while.
 	Maplewood = {
 		name = "Maplewood",
 		kind = "Residential",
 		pedestrians = {
-			casual = 3, -- strolling between the park, the shops, the corners and the green
+			casual = 2, -- strolling between the park, the shops, the corners and the green
 			dog = 2, -- walking their own dog (nothing to do with the dog-walking job)
-			jogger = 2, -- running laps of the park and the block
-			shopper = 2, -- on Main Street: the windows and inside the shops
+			jogger = 1, -- running laps of the park and the block
+			shopper = 1, -- on Main Street: the windows and inside the shops
 		},
-		pedestrianAway = { 10, 28 },
-		vehicles = 4,
-		vehicleRespawn = { 4, 12 },
+		pedestrianAway = { 25, 60 },
+		vehicles = 3,
+		vehicleRespawn = { 15, 40 },
 	},
 }
 

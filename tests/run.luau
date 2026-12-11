@@ -1464,7 +1464,7 @@ test("pedestrians: a library of bodies and a small, adjustable crowd", function(
 		end
 		eq(bodies >= math.min(count, 2), true, `enough bodies for {role}s`)
 	end
-	eq(total, 9, "9 out at once in Maplewood")
+	eq(total, 6, "6 out at once in Maplewood")
 	eq(Districts.Maplewood.pedestrians.dog, 2, "two dog walkers")
 	local roleCounts = Districts.Maplewood.pedestrians
 	eq(roleCounts.jogger >= 1 and roleCounts.jogger <= 2, true, "one or two joggers")
@@ -1950,7 +1950,7 @@ test("ways through a junction that cross can't be taken at once; opposite ways c
 end)
 
 test("traffic settings hang together", function()
-	eq(Districts.Maplewood.vehicles, 4, "4 vehicles in Maplewood")
+	eq(Districts.Maplewood.vehicles, 3, "3 vehicles in Maplewood")
 	local walkways = {}
 	for _, c in Pedestrians.CROSSWALKS do
 		walkways[c.id] = true
@@ -2146,12 +2146,12 @@ test("Maplewood stays a quiet neighborhood, set by district", function()
 	for _, n in m.pedestrians do
 		people += n
 	end
-	-- about 15% quieter than the first 11 people and 5 vehicles
-	eq(people, 9, "9 people out walking")
-	eq(m.vehicles, 4, "4 vehicles")
-	-- a little longer between arrivals than at first (6-20 s and 2-8 s)
-	eq(m.pedestrianAway[1] > 6 and m.pedestrianAway[2] > 20, true, "people arrive less often")
-	eq(m.vehicleRespawn[1] > 2 and m.vehicleRespawn[2] > 8, true, "vehicles arrive less often")
+	-- a quiet suburb: well under the first 11 people and 5 vehicles (and the 9 and 4 after)
+	eq(people, 6, "6 people out walking")
+	eq(m.vehicles, 3, "3 vehicles")
+	-- much longer between arrivals than at first (6-20 s and 2-8 s)
+	eq(m.pedestrianAway[1] >= 20 and m.pedestrianAway[2] >= 45, true, "people arrive now and then")
+	eq(m.vehicleRespawn[1] >= 10 and m.vehicleRespawn[2] >= 30, true, "vehicles arrive now and then")
 	-- the 16 named customers aren't part of these numbers: every one is still placed
 	local customers = 0
 	for _ in Residents.list do

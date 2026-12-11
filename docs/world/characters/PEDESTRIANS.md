@@ -11,11 +11,12 @@ and `src/client/Controllers/PedestrianDogs.luau` (their dogs).
 
 ## Who is out
 
-Set per district in `Config/Districts.luau`. Maplewood is a quiet suburb: 9 at once (since
-2026-12-10, down from 11): 3 out for a stroll, 2 walking a dog, 2 joggers and 2 shoppers (since
-4D, who mostly go into the shops: [BUSINESSES.md](../BUSINESSES.md)). A later downtown district gets
-its own, higher numbers there. Someone who heads off out of the
-neighborhood comes back 10 to 28 seconds later as a different body from the library (same role),
+Set per district in `Config/Districts.luau`. Maplewood is a quiet suburb: 6 at once (since
+2026-12-10, down from 11, then 9, which still felt busy): 2 out for a stroll, 2 walking a dog, 1
+jogger and 1 shopper (since 4D, shoppers mostly go into the shops:
+[BUSINESSES.md](../BUSINESSES.md)). A later downtown district gets its own, higher numbers there.
+Someone who heads off out of the neighborhood comes back 25 to 60 seconds later as a different
+body from the library (same role),
 walking in from whichever street end is farthest from every player, so nobody sees them appear.
 
 **Stuck or waiting:** standing at a stop, sitting on a bench or looking both ways at a curb is
