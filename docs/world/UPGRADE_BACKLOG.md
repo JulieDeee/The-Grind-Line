@@ -129,3 +129,24 @@ Noncritical, accepted to keep Living Maplewood moving ([characters/PEDESTRIANS.m
   shoulder bag and the tote bag barely show. Regenerate with plainer color words when there's time.
 - **Park view in Studio** renders slowly (about 200 ms of render time a frame in a playtest, with
   or without anyone drawn). Look at it with the other world tests in Milestone 4G.
+
+## Vehicle traffic (2026-12-10)
+
+Noncritical, accepted to keep Living Maplewood moving ([TRAFFIC.md](TRAFFIC.md)).
+
+- **Tire sounds:** only a quiet engine sound that rises with speed. Add a soft tire roll and a
+  light brake squeal at stops if it feels too quiet.
+- **Street ends:** vehicles appear and vanish at the edge of the map (out of sight when they can).
+  A fade, or a road that bends out of view, would hide it better.
+- **Pedestrians don't watch for cars:** they cross after looking both ways but don't wait for an
+  approaching vehicle; the vehicle always waits for them instead. Let them hold back when a vehicle
+  is close so it looks mutual.
+- **Parked cars:** no vehicles park in the Main St bays or on driveways yet. A few parked (never in
+  job driveways) would make the streets feel fuller.
+- **Headlights and night driving:** only the brake and signal lights light up. Add lit
+  headlights with day and night (Milestone 4F).
+- **Body detail:** 35 to 55 parts a vehicle from Roblox's own packs. Fine for 5 vehicles; check on
+  phones in Milestone 4G, and use simpler bodies for distant vehicles if needed.
+- **Easing past a player** drives through them at walking pace (traffic has no collisions). A short
+  horn tap first would make it read better.
+- **More variety:** more colors per type (two-tone, roof racks) or a fifth type (a small hatchback).

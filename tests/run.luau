@@ -25,6 +25,8 @@ local Skills = require("../src/shared/Config/Skills")
 local Residents = require("../src/shared/Config/Residents")
 local Pedestrians = require("../src/shared/Config/Pedestrians")
 local Routine = require("../src/shared/Util/Routine")
+local Traffic = require("../src/shared/Config/Traffic")
+local Drive = require("../src/shared/Util/Drive")
 
 local passed, failed = 0, 0
 
@@ -1581,6 +1583,182 @@ test("pedestrians keep to sidewalks and paths, and cross only at crosswalks", fu
 		eq(nodes[name] ~= nil, true, `edge {name}`)
 	end
 end)
+
+-- Traffic (Milestone 4C) -----------------------------------------------------
+-- A seeded stand-in for Roblox's Random, for routes.
+local function seeded(seed: number)
+	local x = seed
+	local function nextNumber(): number
+		x = (x * 1103515245 + 12345) % 2147483648
+		return x / 2147483648
+	end
+	return {
+		NextNumber = function(_self, lo: number?, hi: number?): number
+			local f = nextNumber()
+			if lo and hi then
+				return lo + (hi - lo) * f
+			end
+			return f
+		end,
+		NextInteger = function(_self, lo: number, hi: number): number
+			return math.min(hi, lo + math.floor(nextNumber() * (hi - lo + 1)))
+		end,
+	}
+end
+
+local function near(a: number, b: number, what: string, within: number?)
+	if math.abs(a - b) > (within or 1e-6) then
+		error(`{what}: expected {b}, got {a}`, 2)
+	end
+end
+
+test("a vehicle speeds up to its speed and holds it", function()
+	local m = { t0 = 10, s0 = 5, v0 = 0, a = 6, vT = 24 }
+	local s, v = Drive.motion(m, 12)
+	near(v, 12, "speed after 2 s")
+	near(s, 5 + 12, "distance after 2 s")
+	s, v = Drive.motion(m, 20)
+	near(v, 24, "held speed")
+	near(s, 5 + 48 + 24 * 6, "distance: 4 s speeding up, 6 s at 24")
+	s, v = Drive.motion(m, 9)
+	near(s, 5, "before it starts, where it was")
+end)
+
+test("braking to a stop stops exactly where it was planned to", function()
+	local v0, d = 26, 40
+	local m = { t0 = 0, s0 = 100, v0 = v0, a = -(v0 * v0) / (2 * d), vT = 0 }
+	local s, v = Drive.motion(m, 60)
+	near(v, 0, "stopped")
+	near(s, 140, "stopped at the line", 1e-6)
+end)
+
+test("a speed plan survives being sent", function()
+	local m = { t0 = 1796950000.125, s0 = 12.5, v0 = 26, a = -7.25, vT = 0 }
+	local serial, back = Drive.decode(Drive.encode(42, m))
+	eq(serial, 42, "route serial")
+	local b = back :: any
+	near(b.t0, m.t0, "t0", 1e-3)
+	near(b.a, m.a, "a", 1e-3)
+	eq(Drive.decode("nonsense"), nil, "bad text is ignored")
+end)
+
+test("paths carry straight on past their ends", function()
+	local p = Drive.path({ { 0, 0 }, { 10, 0 }, { 10, 10 } })
+	eq(p.length, 20, "length")
+	local x, z = Drive.at(p, 15)
+	near(x, 10, "x")
+	near(z, 5, "z")
+	x, z = Drive.at(p, -3)
+	near(x, -3, "before the start")
+	x, z = Drive.at(p, 23)
+	near(z, 13, "past the end")
+end)
+
+test("a body faces its way along the road and steers into a turn", function()
+	local straight = Drive.path({ { -100, 4.5 }, { 100, 4.5 } })
+	local x, z, yaw, steer = Drive.pose(straight, 50, 4.67, 4.6)
+	near(x, -50, "middle x")
+	near(z, 4.5, "keeps its lane")
+	near(yaw, -math.pi / 2, "faces east (+x)")
+	near(steer, 0, "wheels straight")
+	local route = Drive.route(Traffic, seeded(1), "MainEast", { "R" })
+	local turn = route.turns[1]
+	local _, _, _, s2 = Drive.pose(route.path, (turn.s0 + turn.s1) / 2, 4.67, 4.6)
+	eq(s2 < -0.05, true, "right turn steers right")
+end)
+
+test("going straight along Main Street keeps right and meets its crosswalks in order", function()
+	local route = Drive.route(Traffic, seeded(1), "MainEast", { "S" })
+	near(route.path.length, 484, "end to end")
+	eq(#route.turns, 0, "no turns")
+	eq(#route.boxes, 1, "one junction")
+	eq(route.boxes[1].id, "MainMaple", "Main and Maple")
+	local ids = {}
+	for _, c in route.crossings do
+		table.insert(ids, c.id)
+	end
+	eq(table.concat(ids, " "), "MainWest MainEast Shops", "crosswalks")
+	-- stopping short of the crosswalks puts the front behind the painted stop lines (-21.9, 69.6)
+	local x = Drive.at(route.path, route.crossings[1].sEnter - route.crossings[1].stopGap)
+	near(x, -22.3, "behind the line at Maple", 0.3)
+	x = Drive.at(route.path, route.crossings[3].sEnter - route.crossings[3].stopGap)
+	near(x, 69.2, "behind the line at the shops", 0.3)
+	x = Drive.at(route.path, route.boxes[1].sEnter - route.boxes[1].stopBack)
+	near(x, -22.3, "the all-way stop at the same line", 0.3)
+end)
+
+test("every route keeps to its side of the road and ends at the end of a street", function()
+	local r = seeded(7)
+	local turned = { L = 0, R = 0 }
+	for _ = 1, 200 do
+		local route = Drive.route(Traffic, r)
+		for _, t in route.turns do
+			turned[t.dir] += 1
+		end
+		local path = route.path
+		local ex, ez = Drive.at(path, path.length)
+		eq(math.abs(ex) == Traffic.EDGE or math.abs(ez) == Traffic.EDGE, true, "ends at an edge")
+		local s = 0
+		while s <= path.length do
+			local x, z = Drive.at(path, s)
+			local dx, dz = Drive.direction(path, s)
+			-- on asphalt: Main (|z|<14), Maple (|x|<14) or Birch (116..136), kept 3.2 from the edge
+			local margin = math.max(14 - math.abs(z), 14 - math.abs(x), 10 - math.abs(z - 126))
+			if margin < 3.2 then
+				error(`off the road at {x}, {z} (margin {margin})`)
+			end
+			-- outside the junctions, to the right of the road's middle
+			local inJunction = math.abs(x) < 14 and (math.abs(z) < 14 or math.abs(z - 126) < 10)
+			if not inJunction then
+				local cx = if dz ~= 0 then 0 else x
+				local cz = if dx ~= 0 then (if math.abs(z - 126) < 10 then 126 else 0) else z
+				local rightX, rightZ = -dz, dx
+				if (x - cx) * rightX + (z - cz) * rightZ <= 0 then
+					error(`on the wrong side at {x}, {z}`)
+				end
+			end
+			s += 3
+		end
+	end
+	eq(turned.L > 20 and turned.R > 20, true, "turns both ways")
+end)
+
+test("ways through a junction that cross can't be taken at once; opposite ways can", function()
+	local function box(lane: string, choice: string)
+		-- its way through Main and Maple (northbound on Maple meets Birch Court first)
+		for _, b in Drive.route(Traffic, seeded(3), lane, { choice, choice }).boxes do
+			if b.id == "MainMaple" then
+				return b
+			end
+		end
+		error("no Main and Maple")
+	end
+	local east, west = box("MainEast", "S"), box("MainWest", "S")
+	local north = box("MapleNorth", "S")
+	eq(Drive.apart(east.points, west.points) > 8.5, true, "east and west straight on")
+	eq(Drive.apart(east.points, north.points) < 1, true, "east crosses north")
+	eq(Drive.apart(box("MainEast", "R").points, west.points) > 8.5, true, "a right turn and the far lane")
+	eq(Drive.apart(box("MainEast", "L").points, box("MainWest", "L").points) < 8.5, true, "two left turns")
+end)
+
+test("traffic settings hang together", function()
+	eq(Traffic.POPULATION >= 4 and Traffic.POPULATION <= 6, true, "4 to 6 vehicles")
+	local walkways = {}
+	for _, c in Pedestrians.CROSSWALKS do
+		walkways[c.id] = true
+	end
+	for _, c in Traffic.CROSSWALKS do
+		eq(walkways[c.id], true, `crosswalk {c.id} is the pedestrians'`)
+	end
+	for name, t in Traffic.TYPES do
+		eq(t.length > t.width and t.width > 5, true, `{name} size`)
+		for _, color in t.colors do
+			eq(Traffic.COLORS[color] ~= nil, true, `{name} color {color}`)
+		end
+	end
+	eq(Traffic.HARD_BRAKING > Traffic.BRAKING, true, "hard braking is harder")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

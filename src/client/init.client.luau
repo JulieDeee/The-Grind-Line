@@ -9,6 +9,7 @@ local CONTROLLER_ORDER = {
 	"HoseController",
 	"DogController",
 	"ResidentController",
+	"TrafficController",
 	"AmbienceController",
 	"DevPanelController",
 }

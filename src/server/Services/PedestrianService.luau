@@ -510,6 +510,16 @@ function PedestrianService.where(id: string): Routine.State?
 	return w and Routine.at(w.plan, now())
 end
 
+-- Every pedestrian's id (for traffic to look out for them).
+function PedestrianService.ids(): { string }
+	local out = {}
+	for id in walkers do
+		table.insert(out, id)
+	end
+	table.sort(out)
+	return out
+end
+
 -- Who is on a crosswalk (Config/Pedestrians CROSSWALKS id) right now, or stood at its curb about
 -- to step onto it. For traffic to stop for (Milestone 4C).
 function PedestrianService.crossing(crosswalkId: string): { string }
