@@ -64,6 +64,45 @@ Things tried on my test screen only, not kept:
   the backlog.
 - **Shadows off for the 44 interior ceiling lights:** no clear gain, so left on.
 
+## Cleanup of test assets (2026-12-11, approved)
+
+Moved out of Workspace into `ServerStorage.ArchivedDevAssets`. Things in ServerStorage stay in the
+place but are never drawn or sent to players. To restore, drag them back into Workspace. Place
+version 275 also has them in Workspace, as a second backup. What moved:
+
+- `EnvironmentTest` (the benchmark lot at x 3000, 4,063 parts);
+- `Folder/WomanCardigan` (a loose copy; the pedestrian's own copy stays in
+  `ReplicatedStorage.Pedestrians`);
+- `GunLook`;
+- the four generated models: paint brush, pressure washer spray gun, paint can and pressure washer
+  machine.
+
+Checked before moving:
+
+- **No script finds them by name.** The kit's benchmark builder makes `EnvironmentTest` only when
+  run by hand, and the ambience skip list just finds nothing.
+- **The game's own tools don't use these copies.** They load the same meshes by asset id from
+  `Config/Props.luau`. After the move, the brush, can, spray gun and washer machine all built
+  normally, and a Pressure Washing and a Fence Painting job ran and paid.
+- **Shared meshes are unaffected.** The car, the trees and the lanterns use separate copies.
+
+| View | Triangles before | Triangles after | Draw calls before | Draw calls after |
+|---|---|---|---|---|
+| Oak Ln houses | 27.7M | 24.7M | 3,841 | 3,049 |
+| Main Street | 21.1M | 21.2M | 1,876 | 1,906 |
+| Park | 22.3M | 22.1M | 1,146 | 1,089 |
+| Overview | 27.7M | 27.7M | 2,486 | 2,902 |
+
+On the player's side:
+
+- **Instances:** 49,231 → 44,004.
+- **Texture memory:** 170 MB → 151 MB.
+- **Mesh memory:** 66 MB → 50 MB.
+- **Part memory:** 144 MB → 135 MB.
+
+The biggest gain is at Oak Ln, about 11% fewer triangles. Studio's total memory reading includes
+the server and Studio itself, so it isn't comparable. Lighting and all tree shadows are unchanged.
+
 ## How the place was changed
 
 - `ServerStorage.StoreCars.77713543355518`: a saved copy of the store sedan with automatic detail.
@@ -187,8 +226,8 @@ break things that expect the whole world to be there. Steps:
 
 1. **Run the phone test first.** On phones Roblox lowers shadow quality and distance by itself. The
    phone numbers decide whether more is needed.
-2. **Remove or move the benchmark leftovers** (`EnvironmentTest` and the loose generated models),
-   with your OK. It saves about 4,000 parts and their shadows, and nothing in the game uses them.
+2. **Done 2026-12-11:** the benchmark leftovers were archived, with your OK (see "Cleanup of test
+   assets").
 3. **If phones still run slow:** the tree line and street trees as automatic-detail meshes (about 25%
    fewer triangles in testing). It needs a careful visual match first.
 4. **Before adding more streets:** merge the house trim (muntins, louvers and railings: about 5,300

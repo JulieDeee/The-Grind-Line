@@ -55,6 +55,24 @@ The job and economy part of that plan was approved on 2026-12-09 and built as Mi
 
 After `maplewood-v1`: start district 2 using the kit, then work through the upgrade backlog for Maplewood.
 
+## Long term: community activities and fitness
+
+Added 2026-12-11. Details: [SOCIAL_ROADMAP.md](../gameplay/SOCIAL_ROADMAP.md). Not built until
+Milestone 4 is complete, and not during Milestone 5 (proposed: after Milestone 6, the bicycle).
+
+- **S1, event scheduler:** one shared clock, the same on every server, with a separate schedule for
+  each activity, so more activities can be added later.
+- **S2, Maplewood Running Club:**
+  - unlocks at level 4;
+  - once every hour, with an optional phone reminder 5 minutes before;
+  - meet for 60 seconds at the park fountain, then a 2–3 minute group run (not a race) with the
+    existing NPC joggers;
+  - always optional, and never a penalty for missing it.
+- **S3, Fitness:** a permanent skill of its own, earned from completed runs, that raises normal
+  walking speed from 16 to 21 (at 150 runs). Saved and checked by the server, with no decay. It
+  never overrides a job's speed, the bicycle or dog walking.
+- **S4:** gym, cycling, swimming and other activities on the same scheduler and Fitness skill.
+
 ## Long term: careers and business ownership
 
 Added 2026-12-09. The direction for after the odd-jobs start: players grow from doing jobs for
