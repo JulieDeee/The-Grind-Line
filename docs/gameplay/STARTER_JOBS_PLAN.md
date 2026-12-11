@@ -1,7 +1,7 @@
 # Starter jobs plan: more work for new players
 
-Status: **step 1 built** (2026-12-11): the first call from whoever is free, and Floor Sweeping.
-Steps 2 and 3 (the shop deliveries, Grounds Cleanup) are still proposals, not built yet.
+Status: **steps 1 and 2 built** (2026-12-11): the first call from whoever is free, Floor Sweeping,
+and the Hartwell and Threads deliveries. Step 3 (Grounds Cleanup) is still a proposal, not built.
 
 ## Today: what a player with zero stars can do
 
@@ -69,6 +69,23 @@ Maplewood, and hand it over at the front door.
   different houses, and they don't block the shop's other jobs.
 - **Proposed pay:** $45 and 20 XP each (like a grocery delivery), Logistics skill.
 - **New props:** a cardboard box with the Hartwell logo, and a Threads shopping bag.
+
+**Built 2026-12-11** as proposed. What it ended up as:
+
+- **How it works:** grocery delivery was generalized (Config/Groceries `ORDERS`): each kind of
+  delivery names its counter, what it's carried in, and how many orders can be out at once. The
+  orders go to the same eight houses as Mr. Russo's, picking one no other delivery is heading to.
+  Groceries are unchanged (one order per customer at a time).
+- **Work areas:** a shop order holds only its own slot ("Threads order 1" to "order 3"), so the
+  shop's floor, windows and sidewalk stay open. Shoppers keep off the Threads counter while an
+  order waits there, as they do at the market.
+- **Props:** a taped cardboard box with an orange-and-black stripe (`HartwellBox`) and a purple
+  Threads shopping bag with pink handles and tissue (`ThreadsBag`), both carried in both arms and
+  left on the doorstep when delivered.
+- **Checked in play:** both ring at level 1 with 0 stars; a Hartwell box went to 5 Birch Ct and a
+  Threads bag to 12 Oak Ln, each paying $54 ($45 and the on-time tip) with the shop owner's
+  thanks; a grocery order still works the same.
+- **Not yet:** three players taking orders from one shop at once (only one player was tested).
 
 ### 4. Grounds Cleanup (new job, level 1, 0 stars)
 

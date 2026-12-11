@@ -87,6 +87,8 @@ export type Tool =
 	| "Brush"
 	| "PressureWasher"
 	| "Broom"
+	| "Box"
+	| "ShoppingBag"
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -858,6 +860,77 @@ local Jobs: { [string]: JobDef } = {
 				reach = 1.7,
 				ahead = 3.2, -- the broom head, pushed out in front
 				maxPerSecond = 10,
+			},
+		},
+	},
+	-- Shop deliveries (2026-12-11, docs/gameplay/STARTER_JOBS_PLAN.md step 2): like a market order,
+	-- picked up at the shop's counter and taken to a house in Maplewood (Config/Groceries.ORDERS).
+	-- Starter jobs; up to 3 orders from each shop can be out at once.
+	HardwareDelivery = {
+		id = "HardwareDelivery",
+		displayName = "Hardware Delivery",
+		work = "hardware delivery",
+		done = "the delivery",
+		order = 16,
+		unlockLevel = 1,
+		starter = true,
+		pay = 45,
+		xp = 20,
+		skills = { Logistics = 20, CustomerService = 10 },
+		estimatedSeconds = 60,
+		minSeconds = 5, -- each trip has its own minimum from the distance, as groceries do
+		completionThreshold = 1,
+		tipFrom = "Time",
+		lasting = false,
+		pickupName = "Hartwell Hardware counter",
+		steps = {
+			{
+				label = "Deliver to {place}",
+				kind = "Drop",
+				tool = "Box",
+				surface = "Route",
+				route = "Delivery",
+				inOrder = true,
+				hint = "On time earns a tip",
+				cellSize = 0,
+				coverage = 0,
+				reach = 5,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+		},
+	},
+	ThreadsDelivery = {
+		id = "ThreadsDelivery",
+		displayName = "Threads Delivery",
+		work = "clothing delivery",
+		done = "the delivery",
+		order = 17,
+		unlockLevel = 1,
+		starter = true,
+		pay = 45,
+		xp = 20,
+		skills = { Logistics = 20, CustomerService = 10 },
+		estimatedSeconds = 60,
+		minSeconds = 5,
+		completionThreshold = 1,
+		tipFrom = "Time",
+		lasting = false,
+		pickupName = "Threads counter",
+		steps = {
+			{
+				label = "Deliver to {place}",
+				kind = "Drop",
+				tool = "ShoppingBag",
+				surface = "Route",
+				route = "Delivery",
+				inOrder = true,
+				hint = "On time earns a tip",
+				cellSize = 0,
+				coverage = 0,
+				reach = 5,
+				ahead = 0,
+				maxPerSecond = 1,
 			},
 		},
 	},

@@ -377,44 +377,73 @@ local function doorstep(drop: string): (Vector3?, string)
 	return Vector3.new(step.X, groundAt(step.X, step.Z), step.Z), `{name} front door`
 end
 
-local counterMarker: BasePart? = nil
--- Target seconds for each drop-off ("Apartment" or a house address), from the walk there.
+-- The pickup: an invisible marker on the floor in front of each delivery's counter
+-- (Config/Groceries.ORDERS), by job.
+local counterMarkers: { [string]: BasePart } = {}
+-- Target seconds for each delivery to each drop-off ("Apartment" or a house address), from the
+-- walk there from its counter, by "<job>|<drop>".
 local deliveryTargets: { [string]: number } = {}
+-- A shop's order slots (several orders out at once), by "<address>|<job>": JobService.siteFor
+-- hands out a free one.
+local slotsByKey: { [string]: { string } } = {}
 
--- A grocery delivery site for each customer who orders groceries: the Maple Market counter (an
--- invisible marker on the floor in front of it, shared by every order).
-local function addGrocerySites(markers: Folder)
-	local point = findPath(Groceries.COUNTER)
-	if not (point and point:IsA("BasePart")) then
-		return
-	end
-	local marker = Instance.new("Part")
-	marker.Name = "GroceryPickup"
-	marker.Anchored = true
-	marker.CanCollide = false
-	marker.CanQuery = false
-	marker.CanTouch = false
-	marker.Transparency = 1
-	marker.Size = Vector3.new(4, 0.2, 4)
-	local bottom = point.Position.Y - point.Size.Y / 2
-	marker.Position = Vector3.new(point.Position.X, bottom, point.Position.Z)
-	marker.Parent = markers
-	counterMarker = marker
-	for _, npc in NPCs do
-		local key = `{npc.address}|GroceryDelivery`
-		if not table.find(npc.jobs, "GroceryDelivery") or siteByAddress[key] then
+-- A delivery site for each customer who sends or gets orders (Config/Groceries.ORDERS), at the
+-- counter's marker (shared by every order from it). A grocery order holds the customer's property,
+-- one at a time; a shop's order holds only its own slot, so several can be out at once and the
+-- shop's other jobs aren't held.
+local function addDeliverySites(markers: Folder)
+	for jobId, order in Groceries.ORDERS do
+		local point = findPath(order.counter)
+		if not (point and point:IsA("BasePart")) then
+			warn(`[JobService] no counter for {jobId}`)
 			continue
 		end
-		local id = `{npc.address}:GroceryDelivery`
-		sites[id] = {
-			id = id,
-			jobType = "GroceryDelivery",
-			address = npc.address,
-			property = npc.address,
-			parts = { marker },
-			target = Vector3.zero,
-		}
-		siteByAddress[key] = id
+		local marker = Instance.new("Part")
+		marker.Name = if jobId == "GroceryDelivery" then "GroceryPickup" else `{jobId} Pickup`
+		marker.Anchored = true
+		marker.CanCollide = false
+		marker.CanQuery = false
+		marker.CanTouch = false
+		marker.Transparency = 1
+		marker.Size = Vector3.new(4, 0.2, 4)
+		local bottom = point.Position.Y - point.Size.Y / 2
+		marker.Position = Vector3.new(point.Position.X, bottom, point.Position.Z)
+		marker.Parent = markers
+		counterMarkers[jobId] = marker
+		for _, npc in NPCs do
+			local key = `{npc.address}|{jobId}`
+			if not table.find(npc.jobs, jobId) or siteByAddress[key] then
+				continue
+			end
+			if order.slots <= 1 then
+				local id = `{npc.address}:{jobId}`
+				sites[id] = {
+					id = id,
+					jobType = jobId,
+					address = npc.address,
+					property = npc.address,
+					parts = { marker },
+					target = Vector3.zero,
+				}
+				siteByAddress[key] = id
+			else
+				local ids = {}
+				for n = 1, order.slots do
+					local id = `{npc.address}:{jobId}:{n}`
+					sites[id] = {
+						id = id,
+						jobType = jobId,
+						address = npc.address,
+						property = Groceries.slotProperty(npc.address, n),
+						parts = { marker },
+						target = Vector3.zero,
+					}
+					table.insert(ids, id)
+				end
+				siteByAddress[key] = ids[1]
+				slotsByKey[key] = ids
+			end
+		end
 	end
 end
 
@@ -670,53 +699,55 @@ local function bagLeaves(site: Site)
 	end
 end
 
--- Measures the walk from the counter to every drop-off (pathfinding, once, in the background)
--- for the delivery target times. Until then (or if there's no path) the straight line is used,
--- stretched a little for the corners.
+-- Measures the walk from each delivery's counter to each of its drop-offs (pathfinding, once, in
+-- the background) for the delivery target times. Until then (or if there's no path) the straight
+-- line is used, stretched a little for the corners.
 local function measureDeliveries()
-	local from = counterMarker
-	if not from then
-		return
-	end
-	local drops = { "Apartment" }
-	for _, address in Groceries.MARKET_ORDERS do
-		table.insert(drops, address)
-	end
-	for _, npc in NPCs do
-		local drop = Groceries.dropOffKind(npc.kind, npc.address)
-		if drop and table.find(npc.jobs, "GroceryDelivery") and not table.find(drops, drop) then
-			table.insert(drops, drop)
+	for jobId, from in counterMarkers do
+		local drops = {}
+		if jobId == "GroceryDelivery" then
+			table.insert(drops, "Apartment")
 		end
-	end
-	for _, drop in drops do
-		local to = doorstep(drop)
-		if not to then
-			continue
+		for _, address in Groceries.MARKET_ORDERS do
+			table.insert(drops, address)
 		end
-		local length = (to - from.Position).Magnitude * 1.4
-		local path =
-			PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true })
-		local ok = pcall(function()
-			path:ComputeAsync(from.Position + Vector3.new(0, 3, 0), to + Vector3.new(0, 3, 0))
-		end)
-		if ok and path.Status == Enum.PathStatus.Success then
-			local points = path:GetWaypoints()
-			length = 0
-			for i = 2, #points do
-				length += (points[i].Position - points[i - 1].Position).Magnitude
+		for _, npc in NPCs do
+			local drop = Groceries.dropOffKind(npc.kind, npc.address)
+			if drop and table.find(npc.jobs, jobId) and not table.find(drops, drop) then
+				table.insert(drops, drop)
 			end
 		end
-		deliveryTargets[drop] = Groceries.targetSeconds(length)
+		for _, drop in drops do
+			local to = doorstep(drop)
+			if not to then
+				continue
+			end
+			local length = (to - from.Position).Magnitude * 1.4
+			local path =
+				PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true })
+			local ok = pcall(function()
+				path:ComputeAsync(from.Position + Vector3.new(0, 3, 0), to + Vector3.new(0, 3, 0))
+			end)
+			if ok and path.Status == Enum.PathStatus.Success then
+				local points = path:GetWaypoints()
+				length = 0
+				for i = 2, #points do
+					length += (points[i].Position - points[i - 1].Position).Magnitude
+				end
+			end
+			deliveryTargets[`{jobId}|{drop}`] = Groceries.targetSeconds(length)
+		end
 	end
 end
 
--- The order waiting in bags on the counter while the player heads to the market (taken away when
--- they pick it up). Loads in the background; dropped if the job has moved on by then.
+-- The order waiting on the counter (bags, a box) while the player heads to the shop (taken away
+-- when they pick it up). Loads in the background; dropped if the job has moved on by then.
 local function setOutOrder(player: Player, job: Job)
-	local point = findPath(Groceries.COUNTER)
+	local order = Groceries.ORDERS[job.jobId]
+	local point = order and findPath(order.counter)
 	local counter = point and point.Parent
 	local top = counter and counter:FindFirstChild("Top")
-	if not (top and top:IsA("BasePart")) then
+	if not (order and top and top:IsA("BasePart")) then
 		return
 	end
 	-- Along the counter (its long side), a different place for each order.
@@ -725,14 +756,14 @@ local function setOutOrder(player: Player, job: Job)
 	local at = top.Position
 		+ Vector3.new(0, top.Size.Y / 2, 0)
 		+ along * random:NextNumber(-long * 0.35, long * 0.1)
-	local bag = PropService.build("GroceryBag", CFrame.new(at) * top.CFrame.Rotation, 1.2, nil)
+	local bag = PropService.build(order.carry, CFrame.new(at) * top.CFrame.Rotation, order.scale, nil)
 	if not bag then
 		return
 	elseif jobs[player] ~= job or job.phase ~= "Travel" then
 		bag:Destroy()
 		return
 	end
-	bag.Name = "GroceryOrder"
+	bag.Name = "DeliveryOrder"
 	bag:PivotTo(bag:GetPivot() + Vector3.new(0, bag:GetExtentsSize().Y / 2, 0))
 	bag.Parent = Workspace
 	table.insert(job.extras, bag)
@@ -822,7 +853,7 @@ local function scanSites()
 		end
 	end
 	addWindowSites(markers)
-	addGrocerySites(markers)
+	addDeliverySites(markers)
 	addLeafSites(markers)
 	addCleaningSites()
 	addFloorSites(markers)
@@ -1228,18 +1259,27 @@ local function startWork(job: Job, site: Site)
 	-- A group walk: which dog (its slot in job.pack) changes hands at each stop of a part.
 	local handDogs: { [string]: { number } } = {}
 	if def.steps[1] and def.steps[1].route == "Delivery" then
-		-- A grocery order: picked up now, taken to the customer's front door (Config/Groceries).
+		-- An order: picked up now, taken to the customer's front door, or for a shop's order to a
+		-- house no other delivery is heading to (Config/Groceries).
 		local npc = NPCs[job.npcId]
 		local drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
 		if not drop then
-			drop = Groceries.MARKET_ORDERS[random:NextInteger(1, #Groceries.MARKET_ORDERS)]
+			local busy = {}
+			for _, other in jobs do
+				if other ~= job and other.dropOff then
+					busy[other.dropOff] = true
+				end
+			end
+			drop = Groceries.pickHouse(busy, function(n)
+				return random:NextInteger(1, n)
+			end)
 		end
 		local at, name = doorstep(drop)
 		if at then
 			legs = { Delivery = { { name = name, x = at.X, z = at.Z } } }
 			local from = site.parts[1].Position
 			job.dropOff = if drop == "Apartment" then Groceries.APARTMENT_NAME else drop
-			job.targetSeconds = deliveryTargets[drop]
+			job.targetSeconds = deliveryTargets[`{job.jobId}|{drop}`]
 				or Groceries.targetSeconds(
 					(Vector3.new(at.X, 0, at.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude * 1.4
 				)
@@ -1508,10 +1548,20 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	end
 end
 
--- The site where this customer wants this job done, if the map has one.
-function JobService.siteFor(npcId: string, jobId: string): string?
+-- The site where this customer wants this job done, if the map has one. A shop's orders: the
+-- first order slot free for this player.
+function JobService.siteFor(npcId: string, jobId: string, player: Player?): string?
 	local npc = NPCs[npcId]
-	return npc and siteByAddress[`{npc.address}|{jobId}`]
+	if not npc then
+		return nil
+	end
+	local key = `{npc.address}|{jobId}`
+	for _, id in slotsByKey[key] or {} do
+		if JobService.isFree(id, player) then
+			return id
+		end
+	end
+	return siteByAddress[key]
 end
 
 -- True if nobody else has the site's property reserved (one job per property at a time).

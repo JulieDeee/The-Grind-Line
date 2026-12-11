@@ -587,12 +587,13 @@ do
 	table.insert(Pedestrians.STOPS, s)
 end
 -- The shop counters: after browsing, they often step up to the counter for a moment, then leave.
--- (Nobody buys anything yet.) The market's stays free while a grocery order waits there.
+-- (Nobody buys anything yet.) The market's stays free while a grocery order waits there, and
+-- Threads' while one of its orders does.
 for _, c in
 	{
 		{ "Market", "Maple Market", "M_Checkout", { 33, -43.5 }, "GroceryDelivery" },
 		{ "Bikes", "Spoke & Pedal", "K_Counter", { 110, -52.2 } },
-		{ "Clothes", "Threads", "T_Counter", { 138, -55.2 } },
+		{ "Clothes", "Threads", "T_Counter", { 138, -55.2 }, "ThreadsDelivery" },
 	}
 do
 	local s = stop(c[3], "Idle", { 5, 10 }, c[4], c[2], { shopper = 0.1 })

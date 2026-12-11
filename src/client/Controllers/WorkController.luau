@@ -30,6 +30,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local Images = require(ReplicatedStorage.Shared.Config.Props).Images
@@ -766,9 +767,9 @@ local function fadePatch(patch: Instance, seconds: number)
 	end)
 end
 
--- Grocery delivery ------------------------------------------------------------------------------
--- The bag the player carried, set down on the doorstep when the order is handed over. It stays a
--- while after the job ends (the job's own folder goes at once), then fades.
+-- Deliveries ------------------------------------------------------------------------------------
+-- The bag (or box) the player carried, set down on the doorstep when the order is handed over. It
+-- stays a while after the job ends (the job's own folder goes at once), then fades.
 
 local DOORSTEP_SECONDS = 40
 
@@ -776,7 +777,8 @@ local function leaveBag(w: Work, index: number)
 	if w.owner == 0 then
 		return -- a finished job replayed for a player who joined later
 	end
-	local template = meshTemplate("GroceryBag")
+	local order = Groceries.ORDERS[w.def.id] or Groceries.ORDERS.GroceryDelivery
+	local template = meshTemplate(order.carry)
 	if not template then
 		return
 	end
@@ -785,7 +787,7 @@ local function leaveBag(w: Work, index: number)
 	bag.CanCollide = false
 	bag.CanQuery = false
 	bag.CanTouch = false
-	bag.Size *= 1.2
+	bag.Size *= order.scale
 	local spot = w.spots[index]
 	bag.CFrame = CFrame.new(spot + Vector3.new(0, bag.Size.Y / 2, 0))
 		* CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)

@@ -24,8 +24,10 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
+local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Props = require(ReplicatedStorage.Shared.Config.Props).Props
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
 local PropService = require(script.Parent.PropService)
@@ -415,33 +417,38 @@ local function blower(model: Model, root: BasePart, humanoid: Humanoid)
 	)
 end
 
--- A grocery bag hugged in front with both arms, hands at its lower sides. Like the rake it hangs
--- on a joint each screen moves (a little bob with each step), and the hands follow it.
-local function groceryBag(model: Model, root: BasePart, humanoid: Humanoid)
-	local at = root.CFrame * CFrame.new(0, 0.1, -1.05)
+-- An order carried in front with both arms, hands at its lower sides: a grocery bag, a Hartwell
+-- box or a Threads bag (Config/Groceries.ORDERS, by the step's tool). Like the rake it hangs on a
+-- joint each screen moves (a little bob with each step), and the hands follow it.
+local CARRIED = { Bags = "GroceryDelivery", Box = "HardwareDelivery", ShoppingBag = "ThreadsDelivery" }
+
+local function carryOrder(model: Model, root: BasePart, humanoid: Humanoid, tool: string)
+	local order = Groceries.ORDERS[CARRIED[tool] or "GroceryDelivery"]
+	local size = Props[order.carry].size * order.scale
+	local at = root.CFrame * CFrame.new(0, 0.1, -(0.75 + size.Z / 2))
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
 	holder.Transparency = 1
-	local scale = 1.2
-	local bag = heldMesh(model, "GroceryBag", scale, at)
+	local bag = heldMesh(model, order.carry, order.scale, at)
 	if not bag then
-		-- Plain paper bag if the mesh won't load.
-		bag = part(model, "Bag", Vector3.new(0.93, 1.45, 0.7), at, Color3.fromRGB(196, 160, 112))
+		-- A plain paper bag if the mesh won't load.
+		bag = part(model, "Bag", size, at, Color3.fromRGB(196, 160, 112))
 		bag.Material = Enum.Material.Cardboard
 	end
 	weldAll(model, holder, root, true)
 	local character = humanoid.Parent :: Model
-	local half = 0.774 * scale / 2
+	local half = size.X / 2
+	local low = -math.min(0.35, size.Y * 0.3)
 	armTo(
 		character,
 		humanoid,
 		"Right",
-		gripPoint(holder, "RightGrip", (at * CFrame.new(half, -0.35, 0.05)).Position)
+		gripPoint(holder, "RightGrip", (at * CFrame.new(half, low, 0.05)).Position)
 	)
 	armTo(
 		character,
 		humanoid,
 		"Left",
-		gripPoint(holder, "LeftGrip", (at * CFrame.new(-half, -0.35, 0.05)).Position)
+		gripPoint(holder, "LeftGrip", (at * CFrame.new(-half, low, 0.05)).Position)
 	)
 end
 
@@ -1041,8 +1048,8 @@ local function build(player: Player)
 		rake(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
 		windowPole(model, root, humanoid, holding.tool)
-	elseif holding.tool == "Bags" then
-		groceryBag(model, root, humanoid)
+	elseif CARRIED[holding.tool] then
+		carryOrder(model, root, humanoid, holding.tool)
 	elseif holding.tool == "Blower" then
 		blower(model, root, humanoid)
 	elseif holding.tool == "Broom" then

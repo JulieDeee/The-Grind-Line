@@ -1,7 +1,7 @@
 -- Incoming job calls (docs/DESIGN_BRIEF_RESPONSE.md section 2.6).
 --
---   * First call 10 s after the player's character first spawns (Mrs. Henderson for a brand-new
---     player), or as soon as their data loads if that takes longer.
+--   * First call 10 s after the player's character first spawns (from whoever has work free,
+--     even for a brand-new player), or as soon as their data loads if that takes longer.
 --   * A call rings for 12 s; unanswered it becomes a missed call (next call ~45 s later).
 --   * Decline: no penalty, next call ~20 s later.
 --   * Accept: the job becomes the player's one active assignment; no calls ring until it ends.
@@ -156,7 +156,7 @@ function CallService.offersFor(player: Player): { Calls.Offer }
 		for _, jobId in npc.jobs do
 			if customerCalls(npcId, jobId, level, stars) then
 				local job = Jobs[jobId]
-				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId)
+				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId, player)
 				if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
 					table.insert(out, { jobId = jobId, npcId = npcId, siteId = siteId })
 				end
@@ -210,7 +210,7 @@ function CallService.ringJob(player: Player, jobId: string): boolean
 	local last = table.find(ids, s.lastCaller or "") or 0
 	for n = 1, #ids do
 		local npcId = ids[(last + n - 1) % #ids + 1]
-		local siteId = JobService.siteFor(npcId, jobId)
+		local siteId = JobService.siteFor(npcId, jobId, player)
 		if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
 			ring(player, s, npcId, jobId, siteId, false)
 			return true
@@ -248,7 +248,7 @@ local function callBack(player: Player, s: State, callId: string)
 	for _, call in s.recent do
 		if call.id == callId then
 			local npc = NPCs[call.npcId]
-			local siteId = JobService.siteFor(call.npcId, call.jobId)
+			local siteId = JobService.siteFor(call.npcId, call.jobId, player)
 			if
 				Calls.canCallBack(call)
 				and npc

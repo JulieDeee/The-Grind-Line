@@ -640,6 +640,52 @@ test("floor sweeping in the shops and the lobby", function()
 	end
 end)
 
+test("hardware and Threads deliveries", function()
+	-- Starter jobs from Mr. Wilson and Miss Harper (2026-12-11), each picked up at its own counter.
+	local callers = {}
+	for _, offer in offersAt(1, 0) do
+		callers[offer.jobId .. "|" .. offer.npcId] = true
+	end
+	eq(callers["HardwareDelivery|Wilson"], true, "Mr. Wilson sends orders from the start")
+	eq(callers["ThreadsDelivery|Harper"], true, "Miss Harper sends orders from the start")
+	-- Every delivery job has its counter and what it's carried in; the shops send several at once.
+	for id, job in Jobs do
+		if job.steps[1].route == "Delivery" then
+			local order = Groceries.ORDERS[id]
+			eq(order ~= nil, true, `{id} has a counter`)
+			eq(type(order.carry) == "string" and order.scale > 0, true, `{id} carry prop`)
+			eq(job.pickupName ~= nil and job.starter, true, `{id} is a starter job with a pickup`)
+		end
+	end
+	eq(Groceries.ORDERS.HardwareDelivery.slots, 3, "3 hardware orders at once")
+	eq(Groceries.ORDERS.ThreadsDelivery.slots, 3, "3 Threads orders at once")
+	eq(Groceries.ORDERS.GroceryDelivery.slots, 1, "groceries unchanged")
+	eq(Groceries.slotProperty("Threads", 2) ~= "Threads", true, "an order holds only itself")
+	-- A shop's order goes to a house nobody else is delivering to, while one is free.
+	local busy = {}
+	for i = 1, #Groceries.MARKET_ORDERS - 1 do
+		busy[Groceries.MARKET_ORDERS[i]] = true
+	end
+	for _ = 1, 5 do
+		eq(
+			Groceries.pickHouse(busy, function(n)
+				return n
+			end),
+			Groceries.MARKET_ORDERS[#Groceries.MARKET_ORDERS],
+			"the free house"
+		)
+	end
+	for _, address in Groceries.MARKET_ORDERS do
+		busy[address] = true
+	end
+	eq(table.find(
+		Groceries.MARKET_ORDERS,
+		Groceries.pickHouse(busy, function(_n)
+			return 1
+		end)
+	) ~= nil, true, "all busy: still a house")
+end)
+
 test("calls vary", function()
 	local offers = offersAt(Levels.MAX_LEVEL, 20)
 	local seed = 7
@@ -920,6 +966,8 @@ test("every job's steps make sense, and lawns are fully covered", function()
 		DustCloth = true,
 		Vacuum = true,
 		Broom = true,
+		Box = true,
+		ShoppingBag = true,
 	}
 	for id, job in Jobs do
 		eq(#job.steps >= 1, true, `{id} has steps`)
@@ -1217,7 +1265,8 @@ test("the backfill only names real jobs and skills", function()
 	end
 	-- Jobs added after the backfill shipped (2026-12-09) could not have been finished before it, so
 	-- they are never in it; every older job is.
-	local added = { CenterGardening = true, FloorSweeping = true }
+	local added =
+		{ CenterGardening = true, FloorSweeping = true, HardwareDelivery = true, ThreadsDelivery = true }
 	for jobId in Jobs do
 		if added[jobId] then
 			eq(Migrations.SKILL_BACKFILL[jobId], nil, `{jobId} came after the backfill`)
@@ -2357,7 +2406,7 @@ test("five Hartwell tiers, Standard and Professional active, gold only for Elite
 	end
 end)
 
-test("every job but grocery delivery has a free Standard tool", function()
+test("every job but the deliveries has a free Standard tool", function()
 	for jobId in Jobs do
 		local slots = Items.forJob(jobId)
 		local any = false
@@ -2366,7 +2415,7 @@ test("every job but grocery delivery has a free Standard tool", function()
 			eq(list[1].price, 0, `{jobId} {slot}: Standard first and free`)
 			eq(list[1].tier, 1, `{jobId} {slot}: tier`)
 		end
-		if jobId == "GroceryDelivery" then
+		if Jobs[jobId].steps[1].route == "Delivery" then
 			eq(any, false, "no tools for deliveries")
 		else
 			assert(any, `{jobId} has a Standard tool`)

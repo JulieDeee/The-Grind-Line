@@ -72,6 +72,8 @@ local TOOLS: { [string]: Motion } = {
 	Blower = { wave = "Sweep", size = 0.35, rate = 0.6 },
 	-- A grocery bag hugged in front, bobbing a little with each step.
 	Bags = { wave = "Bob", size = 0.05, rate = 1.8 },
+	Box = { wave = "Bob", size = 0.05, rate = 1.8 }, -- a Hartwell order
+	ShoppingBag = { wave = "Bob", size = 0.05, rate = 1.8 }, -- a Threads order
 	-- House cleaning: a trash bag hanging from the left hand, swinging a little; the dust cloth
 	-- wiped side to side low over a tabletop; the vacuum brush pushed out and pulled back.
 	TrashBag = { wave = "Bob", size = 0.06, rate = 1.6 },

@@ -18,11 +18,41 @@ local Groceries = {}
 -- The pickup: the Maple Market counter's purchase point (a path under Workspace).
 Groceries.COUNTER = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }
 
+-- Every kind of delivery (2026-12-11, docs/gameplay/STARTER_JOBS_PLAN.md step 2), by job: the
+-- counter the order waits on, what it's carried in (a Config/Props prop, at this scale), and how
+-- many orders from one shop can be out at once. Each order holds only itself (its own "order n"
+-- work area), so a shop's windows and sidewalk can still be worked; a grocery order still holds
+-- the customer's whole property (one at a time).
+--   * Hartwell Hardware: Mr. Wilson's orders, a taped cardboard box, to a house in Maplewood.
+--   * Threads: Miss Harper's orders, a boutique shopping bag, to a house in Maplewood.
+export type Order = { counter: { string }, carry: string, scale: number, slots: number }
+Groceries.ORDERS = {
+	GroceryDelivery = { counter = Groceries.COUNTER, carry = "GroceryBag", scale = 1.2, slots = 1 },
+	HardwareDelivery = {
+		counter = { "MainStreet", "Hardware", "Counter", "PurchasePoint" },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+	},
+	ThreadsDelivery = {
+		counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" },
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 3,
+	},
+} :: { [string]: Order }
+
+-- What an order from a shop holds while it's out (the shop's own orders, not its whole property).
+function Groceries.slotProperty(address: string, n: number): string
+	return `{address} order {n}`
+end
+
 -- The apartment building's front door, for every apartment resident.
 Groceries.APARTMENT_DOOR = { "Apartment", "Building", "FrontWall", "Door" }
 Groceries.APARTMENT_NAME = "Maplewood Apartments"
 
--- Where Mr. Russo's orders go (his market's customers), by house address.
+-- Where Mr. Russo's orders go (his market's customers), by house address; the hardware and
+-- Threads orders go to these houses too.
 Groceries.MARKET_ORDERS = {
 	"12 Oak Ln",
 	"14 Oak Ln",
@@ -83,6 +113,19 @@ function Groceries.quality(seconds: number, target: number): number
 		return 0.95
 	end
 	return 0.85
+end
+
+-- A house for a shop's order: one no other delivery is heading to, if any is free (`random(n)`
+-- gives 1 to n).
+function Groceries.pickHouse(busy: { [string]: boolean }, random: (n: number) -> number): string
+	local free = {}
+	for _, address in Groceries.MARKET_ORDERS do
+		if not busy[address] then
+			table.insert(free, address)
+		end
+	end
+	local from = if #free > 0 then free else Groceries.MARKET_ORDERS
+	return from[random(#from)]
 end
 
 return Groceries

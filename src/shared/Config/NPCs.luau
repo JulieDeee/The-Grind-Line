@@ -550,7 +550,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Threads",
 		place = "Threads, Main St",
 		personality = "Stylish boutique owner, particular about first impressions, generous when pleased.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping" },
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping", "ThreadsDelivery" },
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -568,6 +568,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			ThreadsDelivery = {
+				"A customer's new outfit is ready, and I can't leave the shop to drop it off.",
+			},
 			FloorSweeping = { "Dust and loose threads have built up all over the shop floor." },
 			WindowCleaning = { "My display windows must be perfect for the new collection." },
 			PressureWashing = { "The entrance and sidewalk need to look spotless." },
@@ -583,7 +586,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Hartwell Hardware",
 		place = "Hartwell Hardware, Main St",
 		personality = "Retired contractor who runs the hardware store; patient and practical, likes a job done right.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping" },
+		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping", "HardwareDelivery" },
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -601,6 +604,9 @@ local NPCs: { [string]: NPCDef } = {
 			},
 		},
 		needs = {
+			HardwareDelivery = {
+				"A customer ordered a toolbox and some paint, and I can't leave the counter.",
+			},
 			FloorSweeping = { "Sawdust from the key cutter and the lumber is all over my floor." },
 			WindowCleaning = { "Sawdust and street grime are all over my display windows." },
 			PressureWashing = { "Oil and paint drips have stained the sidewalk out front." },
