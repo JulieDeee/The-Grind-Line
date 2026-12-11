@@ -23,6 +23,7 @@ local RateLimiter = require("../src/shared/Util/RateLimiter")
 local Migrations = require("../src/server/Data/Migrations")
 local Skills = require("../src/shared/Config/Skills")
 local Residents = require("../src/shared/Config/Residents")
+local Pedestrians = require("../src/shared/Config/Pedestrians")
 local Routine = require("../src/shared/Util/Routine")
 
 local passed, failed = 0, 0
@@ -1387,6 +1388,199 @@ test("a resident's walks follow the links, by the shortest way", function()
 	eq(Routine.path(nodes, { { "A", "B" } }, "A", "D"), nil, "no way")
 end)
 
+test("a walk leg can be a jog, and says how fast it goes", function()
+	local plan: Routine.Plan = {
+		t0 = 0,
+		activity = "Jog",
+		legs = {
+			{ walk = { { 0, 0 }, { 0, -20 } }, speed = 10, pose = "Run" },
+			{ seconds = 3, pose = "Idle" },
+		},
+	}
+	local s = Routine.at(plan, 1)
+	eq(s.moving, true, "running")
+	eq(s.pose, "Run", "the leg's pose")
+	eq(s.speed, 10, "the leg's speed")
+	s = Routine.at(plan, 2.5)
+	eq(s.moving and 0 or s.speed, 0, "standing: no speed")
+	eq(s.pose, "Idle", "then standing")
+	-- an ordinary walk is still "Walk"
+	local walk =
+		Routine.at({ t0 = 0, activity = "", legs = { { walk = { { 0, 0 }, { 8, 0 } }, speed = 4 } } }, 1)
+	eq(walk.pose, "Walk", "default walk pose")
+	eq(walk.speed, 4, "walk speed")
+end)
+
+test("a pause before setting off stands where the walk starts, not at the map's center", function()
+	local plan: Routine.Plan = {
+		t0 = 100,
+		activity = "Door",
+		legs = {
+			{ seconds = 2, pose = "Look" },
+			{ walk = { { 64, -28.5 }, { 49, -26 } }, speed = 5 },
+		},
+	}
+	for _, t in { 99, 100, 101.5 } do
+		local s = Routine.at(plan, t)
+		eq(s.x, 64, `x at {t}`)
+		eq(s.z, -28.5, `z at {t}`)
+		eq(s.moving, false, `standing at {t}`)
+		eq(s.pose, "Look", `pose at {t}`)
+	end
+	-- facing the way they'll set off (west, a little south)
+	local s = Routine.at(plan, 101)
+	eq(math.abs(s.yaw - Routine.yaw(64, -28.5, 49, -26)) < 1e-9, true, "facing along the walk")
+end)
+
+test("pedestrians: a library of bodies and a small, adjustable crowd", function()
+	local kinds = {}
+	local n = 0
+	for name, t in Pedestrians.TEMPLATES do
+		n += 1
+		eq(t.model, name, `{name} model name`)
+		kinds[t.kind] = (kinds[t.kind] or 0) + 1
+		eq(Pedestrians.SPEEDS[t.kind] ~= nil, true, `{name} has a walking speed`)
+		eq(t.walkAnimationPace > 0 and t.runAnimationPace > 0, true, `{name} has paces`)
+	end
+	eq(n, 10, "ten bodies")
+	eq(kinds.man, 3, "three men")
+	eq(kinds.woman, 3, "three women")
+	eq(kinds.teen, 2, "two teenagers")
+	eq(kinds.senior, 2, "two seniors")
+	local total = 0
+	for role, count in Pedestrians.POPULATION do
+		total += count
+		eq(Pedestrians.MANNERS[role] ~= nil, true, `{role} has manners`)
+		local bodies = 0
+		for _, t in Pedestrians.TEMPLATES do
+			if t.roles[role] then
+				bodies += 1
+			end
+		end
+		eq(bodies >= math.min(count, 2), true, `enough bodies for {role}s`)
+	end
+	eq(total >= 8 and total <= 12, true, "8 to 12 out at once")
+	eq(Pedestrians.POPULATION.dog, 2, "two dog walkers")
+	eq(Pedestrians.POPULATION.jogger >= 1 and Pedestrians.POPULATION.jogger <= 2, true, "one or two joggers")
+	eq(
+		Pedestrians.POPULATION.shopper >= 1 and Pedestrians.POPULATION.shopper <= 2,
+		true,
+		"one or two shoppers"
+	)
+	eq(
+		Pedestrians.POPULATION.casual >= 4 and Pedestrians.POPULATION.casual <= 6,
+		true,
+		"four to six strolling"
+	)
+	for _, pose in { "Walk", "Run", "Idle", "Look" } do
+		eq(Pedestrians.ANIMATIONS[pose] ~= nil, true, `{pose} animation`)
+	end
+	-- each dog walker's dog is one of the job's breeds (their own copy)
+	eq(next(DogWalks.BREEDS) ~= nil, true, "dog breeds to choose from")
+	-- drawing levels match the customers' (stepped down together)
+	eq(#Pedestrians.DRAW_LEVELS, #Residents.DRAW_LEVELS, "same number of levels")
+	for i = 2, #Pedestrians.DRAW_LEVELS do
+		local a, b = Pedestrians.DRAW_LEVELS[i - 1], Pedestrians.DRAW_LEVELS[i]
+		eq(b.distance < a.distance and b.count < a.count, true, `level {i} draws fewer, closer`)
+	end
+	eq(Pedestrians.DRAW_LEVELS[1].count >= total, true, "a quick screen can draw everyone")
+end)
+
+test("pedestrians keep to sidewalks and paths, and cross only at crosswalks", function()
+	local nodes, links = Pedestrians.nodes, Pedestrians.links
+	for _, l in links do
+		eq(nodes[l[1]] ~= nil and nodes[l[2]] ~= nil, true, `link {l[1]}-{l[2]}`)
+	end
+	for name in nodes do
+		eq(Routine.path(nodes, links, "N_Park", name) ~= nil, true, `can walk to {name}`)
+	end
+	local crossing = {}
+	for _, c in Pedestrians.CROSSWALKS do
+		crossing[`{c.a}|{c.b}`] = c.id
+		crossing[`{c.b}|{c.a}`] = c.id
+	end
+	-- the streets (tools/build-map.luau): Main St |z| < 14, Maple Ave |x| < 14, Birch Ct z 116-136
+	local function onRoad(x: number, z: number): boolean
+		return math.abs(z) < 14 or math.abs(x) < 14 or (z > 116 and z < 136)
+	end
+	-- the crosswalks' painted bars (6 wide), where crossing is allowed
+	local function onCrosswalk(x: number, z: number): boolean
+		return (math.abs(x) < 14 and z >= -20 and z <= -14)
+			or (math.abs(x) < 14 and z >= 14 and z <= 20)
+			or (math.abs(z) < 14 and x >= -20 and x <= -14)
+			or (math.abs(z) < 14 and x >= 14 and x <= 20)
+			or (math.abs(z) < 14 and x >= 73 and x <= 79)
+	end
+	-- the house lots: x 64 wide around -126, -54, 54, 126; Oak Ln z 22-108, Birch Ct z 144-232
+	local function onLot(x: number, z: number): boolean
+		for _, cx in { -126, -54, 54, 126 } do
+			if math.abs(x - cx) < 32 and ((z > 22 and z < 108) or (z > 144 and z < 232)) then
+				return true
+			end
+		end
+		return false
+	end
+	-- each way along a link: its lane to the right of the middle
+	for _, l in links do
+		local a, b = nodes[l[1]], nodes[l[2]]
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local ux, uz = (b[1] - a[1]) / len, (b[2] - a[2]) / len
+		local lane = (if crossing[`{l[1]}|{l[2]}`] then Pedestrians.CROSS_LANE else Pedestrians.LANE)
+		for i = 0, math.ceil(len * 2) do
+			local f = math.min(1, i / (len * 2))
+			for _, side in { -lane, 0, lane } do
+				local x = a[1] + (b[1] - a[1]) * f - uz * side
+				local z = a[2] + (b[2] - a[2]) * f + ux * side
+				if crossing[`{l[1]}|{l[2]}`] then
+					if onRoad(x, z) then
+						eq(onCrosswalk(x, z), true, `{l[1]}-{l[2]} stays on the crosswalk at {x},{z}`)
+					end
+				else
+					eq(onRoad(x, z), false, `{l[1]}-{l[2]} keeps off the street at {x},{z}`)
+				end
+				eq(onLot(x, z), false, `{l[1]}-{l[2]} keeps off the lots at {x},{z}`)
+			end
+		end
+	end
+	-- stops, joggers' points and the edges are all on the network
+	local roles = Pedestrians.POPULATION
+	local seen = {}
+	for _, s in Pedestrians.STOPS do
+		eq(nodes[s.at] ~= nil, true, `stop {s.at} is a node`)
+		eq(seen[s.at], nil, `one stop at {s.at}`)
+		seen[s.at] = true
+		eq(Pedestrians.ANIMATIONS[s.pose] ~= nil, true, `stop {s.at} pose`)
+		eq(s.seconds[1] > 0 and s.seconds[2] >= s.seconds[1], true, `stop {s.at} lasts a while`)
+		for role in s.weights do
+			eq(roles[role] ~= nil, true, `stop {s.at}: {role} is a role`)
+		end
+		eq(s.property == nil or (function()
+			for _, npc in NPCs do
+				if npc.address == s.property then
+					return true
+				end
+			end
+			return false
+		end)(), true, `stop {s.at}: its property is a customer's address`)
+	end
+	for role in roles do
+		if role ~= "jogger" then
+			local n = 0
+			for _, s in Pedestrians.STOPS do
+				if (s.weights[role] or 0) > 0 then
+					n += 1
+				end
+			end
+			eq(n >= 4, true, `{role}s have places to go`)
+		end
+	end
+	for _, name in Pedestrians.JOG_TO do
+		eq(nodes[name] ~= nil, true, `jog point {name}`)
+	end
+	for _, name in Pedestrians.EDGES do
+		eq(nodes[name] ~= nil, true, `edge {name}`)
+	end
+end)
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

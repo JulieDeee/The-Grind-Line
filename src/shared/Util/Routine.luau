@@ -11,8 +11,9 @@ local Routine = {}
 -- A point on the ground: x and z (the screen finds the height).
 export type Point = { number }
 
--- Walk along `points` at `speed` studs a second, or stand at the end of the last walk for
--- `seconds` facing `face` (yaw, radians; 0 faces -Z) with `pose` (an animation name, Config/Residents).
+-- Walk along `points` at `speed` studs a second (moving with `pose`, "Walk" unless it says
+-- otherwise: "Run" for a jogger), or stand at the end of the last walk for `seconds` facing `face`
+-- (yaw, radians; 0 faces -Z) with `pose` (an animation name, Config/Residents).
 export type Leg = {
 	walk: { Point }?,
 	speed: number?,
@@ -33,7 +34,8 @@ export type State = {
 	z: number,
 	yaw: number, -- which way they face (0 = -Z)
 	moving: boolean,
-	pose: string, -- "Walk" while moving
+	pose: string, -- the walk's pose while moving ("Walk" unless the leg says otherwise)
+	speed: number, -- studs a second while moving, 0 standing
 	leg: number, -- which leg (past the end: the last)
 	done: boolean, -- the plan is over (they hold the last pose)
 }
@@ -71,6 +73,21 @@ end
 -- Where the resident is `t` (server time) into the plan.
 function Routine.at(plan: Plan, t: number): State
 	local x, z, yaw, pose = 0, 0, 0, "Idle"
+	-- Standing before their first walk (a moment's pause before setting off): where that walk
+	-- starts, which is where they already are, facing the way it goes.
+	for _, leg in plan.legs do
+		local pts = leg.walk
+		if pts and #pts > 0 then
+			x, z = pts[1][1], pts[1][2]
+			for s = 2, #pts do
+				if math.abs(pts[s][1] - x) + math.abs(pts[s][2] - z) > 1e-3 then
+					yaw = Routine.yaw(x, z, pts[s][1], pts[s][2])
+					break
+				end
+			end
+			break
+		end
+	end
 	local elapsed = math.max(0, t - plan.t0)
 	for i, leg in plan.legs do
 		local secs = Routine.legSeconds(leg)
@@ -97,7 +114,8 @@ function Routine.at(plan: Plan, t: number): State
 						z = a[2] + (b[2] - a[2]) * f,
 						yaw = yaw,
 						moving = true,
-						pose = "Walk",
+						pose = leg.pose or "Walk",
+						speed = leg.speed or 4,
 						leg = i,
 						done = false,
 					}
@@ -112,12 +130,21 @@ function Routine.at(plan: Plan, t: number): State
 			end
 			pose = leg.pose or "Idle"
 			if elapsed < secs then
-				return { x = x, z = z, yaw = yaw, moving = false, pose = pose, leg = i, done = false }
+				return {
+					x = x,
+					z = z,
+					yaw = yaw,
+					moving = false,
+					pose = pose,
+					speed = 0,
+					leg = i,
+					done = false,
+				}
 			end
 		end
 		elapsed -= secs
 	end
-	return { x = x, z = z, yaw = yaw, moving = false, pose = pose, leg = #plan.legs, done = true }
+	return { x = x, z = z, yaw = yaw, moving = false, pose = pose, speed = 0, leg = #plan.legs, done = true }
 end
 
 -- The node nearest a point.

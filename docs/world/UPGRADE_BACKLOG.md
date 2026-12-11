@@ -102,3 +102,30 @@ Noncritical, accepted to keep Living Maplewood moving. Each customer's own notes
   sidewalk. Add doorway walk-ins (fade at the door) for believable comings and goings.
 - **Walk pace** is measured by a joint calculation (CHARACTER_STANDARD.md), not in play. Watch
   for slight foot sliding and fine-tune `PACE` per customer.
+
+## Neighborhood pedestrians (2026-12-10)
+
+Noncritical, accepted to keep Living Maplewood moving ([characters/PEDESTRIANS.md](characters/PEDESTRIANS.md)).
+
+- **Body detail:** each generated body is about 50,000 triangles, as heavy as a customer; the
+  generator has no lower-detail option. Make simpler versions for pedestrians (or for anyone far
+  off) if phones struggle in the Milestone 4G tests.
+- **Clothing colors:** the generator bakes clothes into one texture per body, so outfits can't be
+  recolored per pedestrian. Variety comes from 10 bodies, size, walking speed and the dogs. Generate
+  a few more bodies, or use separate layered clothing, for more variety.
+- **Birch Ct:** there's no crosswalk across it, so pedestrians only use its north sidewalk and
+  never walk the south side. Paint one (with the curb ramps above) and link it.
+- **Community Center walks:** pedestrians go no farther than the end of the path from Main Street;
+  a big maple's low branches hang over the walks round the building. Raise its canopy, then add
+  those walks.
+- **Park loop leaves:** a few park trees' leaves hang into the loop path at head height, so a
+  walker's head can pass through them (trunks are well clear). Raise those canopies (the same fix
+  as Mrs. Foster's walks above).
+- **Shared animations:** everyone walks and runs with Roblox's default R15 walk and run and stands
+  with the customers' idle and look-around animations. Livelier idles per age group and a phone
+  check or wave now and then would make them feel more natural.
+- **Dog leash** is a straight beam from hand to collar. A slight sag would look more natural.
+- **Colors that drifted:** the teenage girl's lavender sweatshirt came out pink; the senior woman's
+  shoulder bag and the tote bag barely show. Regenerate with plainer color words when there's time.
+- **Park view in Studio** renders slowly (about 200 ms of render time a frame in a playtest, with
+  or without anyone drawn). Look at it with the other world tests in Milestone 4G.

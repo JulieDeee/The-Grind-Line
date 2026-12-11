@@ -1,0 +1,614 @@
+-- Neighborhood pedestrians (Milestone 4B, Config/Pedestrians): people out walking, dog walking,
+-- jogging and window shopping around Maplewood. Built the same way as the customers' bodies
+-- (ResidentService): one plan at a time per pedestrian (Util/Routine), written as a JSON attribute
+-- on ReplicatedStorage.PedestrianStates.<id> only when it changes, and drawn on every player's
+-- screen from it (ResidentController). Everyone in the server sees the same people in the same
+-- places; nothing is sent or moved on the server while they walk.
+--
+-- Each pedestrian heads for a place their role likes (Config/Pedestrians STOPS; joggers just run
+-- on), along the walking network, keeping to the right so people pass each other. At a crosswalk
+-- they stop at the curb and look both ways, then cross. Sometimes they pause partway, and now and
+-- then they head off out of the neighborhood; a little later someone else (another body from the
+-- library, same role) comes in from the far end of another street. A place where a player has a
+-- job running is skipped, and anyone stopped there moves on.
+--
+-- Ready for traffic (Milestone 4C): `crossing(id)` says who is on a crosswalk, or about to step
+-- onto it, right now; and `where(id)` where any pedestrian is.
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
+local Pedestrians = require(ReplicatedStorage.Shared.Config.Pedestrians)
+local Routine = require(ReplicatedStorage.Shared.Util.Routine)
+local JobService = require(script.Parent.JobService)
+
+local PedestrianService = {}
+
+local CHECK_SECONDS = 1 -- how often jobs at the places they stop are checked
+
+type Crossing = { id: string, from: number, to: number }
+
+type Walker = {
+	id: string,
+	role: string,
+	template: string,
+	state: Configuration,
+	plan: Routine.Plan,
+	node: string, -- where the current plan ends
+	stop: Pedestrians.Stop?, -- the place they're headed for or stopped at
+	speed: number, -- walking (or running) speed, studs a second
+	crossings: { Crossing },
+	token: number, -- bumped by every new plan, so an older plan's timer does nothing
+	random: Random,
+}
+
+local walkers: { [string]: Walker } = {}
+local taken: { [Pedestrians.Stop]: string } = {} -- stop -> the pedestrian using it
+local crosswalkOf: { [string]: string } = {} -- "a|b" -> crosswalk id
+for _, c in Pedestrians.CROSSWALKS do
+	crosswalkOf[`{c.a}|{c.b}`] = c.id
+	crosswalkOf[`{c.b}|{c.a}`] = c.id
+end
+
+local nodes = Pedestrians.nodes
+
+local function now(): number
+	return Workspace:GetServerTimeNow()
+end
+
+local function between(r: Random, range: { number }): number
+	return range[1] + r:NextNumber() * (range[2] - range[1])
+end
+
+local function distance(a: Routine.Point, b: Routine.Point): number
+	return math.sqrt((a[1] - b[1]) ^ 2 + (a[2] - b[2]) ^ 2)
+end
+
+local function walkLength(points: { Routine.Point }): number
+	local n = 0
+	for i = 2, #points do
+		n += distance(points[i - 1], points[i])
+	end
+	return n
+end
+
+-- The points of a walk kept to the right of the path's middle: `lanes[i]` studs for the stretch
+-- from point i to i + 1 (the first and last points stay where they are). At each corner the walk
+-- turns where the two kept-right lines meet, so it stays parallel to each stretch.
+local function keepRight(points: { Routine.Point }, lanes: { number }): { Routine.Point }
+	local out: { Routine.Point } = {}
+	local function right(a: Routine.Point, b: Routine.Point): (number, number)
+		local dx, dz = b[1] - a[1], b[2] - a[2]
+		local len = math.sqrt(dx * dx + dz * dz)
+		if len < 1e-6 then
+			return 0, 0
+		end
+		return -dz / len, dx / len
+	end
+	for i, p in points do
+		if i == 1 or i == #points then
+			table.insert(out, { p[1], p[2] })
+			continue
+		end
+		local ax, az = right(points[i - 1], p)
+		local bx, bz = right(p, points[i + 1])
+		local la, lb = lanes[i - 1], lanes[i]
+		-- where the line `la` to the right of the stretch in meets the line `lb` right of the one out
+		local det = ax * bz - az * bx
+		if math.abs(det) < 0.05 then
+			-- (nearly) straight on, or a turn back: step to the right of the way in
+			table.insert(out, { p[1] + ax * la, p[2] + az * la })
+		else
+			local ca, cb = la, lb -- q . a = p . a + la, q . b = p . b + lb, relative to p
+			local qx = (ca * bz - az * cb) / det
+			local qz = (ax * cb - ca * bx) / det
+			local reach = math.sqrt(qx * qx + qz * qz)
+			local most = 2.5 * math.max(la, lb) -- a sharp corner: don't swing wide
+			if reach > most then
+				qx, qz = qx * most / reach, qz * most / reach
+			end
+			table.insert(out, { p[1] + qx, p[2] + qz })
+		end
+	end
+	return out
+end
+
+-- The legs of a walk from (x, z) through `route` (node names) at `speed`, splitting it at the
+-- crosswalks (a look both ways at the curb, then across) and maybe pausing once partway. Returns
+-- the legs and the crosswalk times, starting from server time `t`.
+local function walkLegs(
+	w: Walker,
+	x: number,
+	z: number,
+	route: { string },
+	pose: string,
+	t: number
+): ({ Routine.Leg }, { Crossing })
+	local manner = Pedestrians.MANNERS[w.role]
+	local r = w.random
+	-- the first point: the node they're at, or a spot partway along a link
+	local first = route[1] and nodes[route[1]]
+	local names = { if first and distance(first, { x, z }) <= 0.5 then route[1] else "" }
+	local center: { Routine.Point } = { { x, z } }
+	for _, name in route do
+		local p = nodes[name]
+		if distance(center[#center], p) > 0.5 then
+			table.insert(center, { p[1], p[2] })
+			table.insert(names, name)
+		end
+	end
+	local lanes = {}
+	for i = 2, #center do
+		lanes[i - 1] = if crosswalkOf[`{names[i - 1]}|{names[i]}`]
+			then Pedestrians.CROSS_LANE
+			else Pedestrians.LANE
+	end
+	local points = keepRight(center, lanes)
+	-- Split into stretches: crosswalks on their own.
+	type Stretch = { points: { Routine.Point }, cross: string? }
+	local stretches: { Stretch } = {}
+	local current: { Routine.Point } = { points[1] }
+	for i = 2, #points do
+		local cross = crosswalkOf[`{names[i - 1]}|{names[i]}`]
+		if cross then
+			if #current > 1 then
+				table.insert(stretches, { points = current })
+			end
+			table.insert(stretches, { points = { points[i - 1], points[i] }, cross = cross })
+			current = { points[i] }
+		else
+			table.insert(current, points[i])
+		end
+	end
+	if #current > 1 then
+		table.insert(stretches, { points = current })
+	end
+	-- Maybe one pause partway along a longer walk (never on a crosswalk).
+	local pauseIn: number? = nil
+	if walkLength(points) >= Pedestrians.PAUSE_MIN_WALK and r:NextNumber() < manner.pause then
+		local candidates = {}
+		for i, s in stretches do
+			if not s.cross and walkLength(s.points) >= 12 then
+				table.insert(candidates, i)
+			end
+		end
+		if #candidates > 0 then
+			pauseIn = candidates[r:NextInteger(1, #candidates)]
+		end
+	end
+	local legs: { Routine.Leg } = {}
+	local crossings: { Crossing } = {}
+	local function walk(pts: { Routine.Point })
+		local leg: Routine.Leg = { walk = pts, speed = w.speed, pose = if pose == "Walk" then nil else pose }
+		table.insert(legs, leg)
+		t += Routine.legSeconds(leg)
+	end
+	local function hold(seconds: number, holdPose: string, face: number?)
+		table.insert(legs, { seconds = seconds, pose = holdPose, face = face })
+		t += seconds
+	end
+	for i, s in stretches do
+		if s.cross then
+			local a, b = s.points[1], s.points[2]
+			-- At the curb: look both ways (facing across), then cross.
+			local look = between(r, manner.lookBothWays)
+			local from = t
+			hold(look, if w.role == "jogger" then "Idle" else "Look", Routine.yaw(a[1], a[2], b[1], b[2]))
+			walk(s.points)
+			table.insert(crossings, { id = s.cross, from = from, to = t })
+		elseif i == pauseIn then
+			-- stop somewhere along it: 30-70% of the way
+			local pts = s.points
+			local total = walkLength(pts)
+			local at = total * (0.3 + 0.4 * r:NextNumber())
+			local before: { Routine.Point } = { pts[1] }
+			local rest: { Routine.Point } = {}
+			local gone = 0
+			for k = 2, #pts do
+				local d = distance(pts[k - 1], pts[k])
+				if #rest == 0 and gone + d >= at then
+					local f = (at - gone) / d
+					local mid = {
+						pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f,
+						pts[k - 1][2] + (pts[k][2] - pts[k - 1][2]) * f,
+					}
+					table.insert(before, mid)
+					table.insert(rest, mid)
+				end
+				gone += d
+				table.insert(if #rest > 0 then rest else before, pts[k])
+			end
+			walk(before)
+			hold(between(r, manner.pauseSeconds), manner.pausePose)
+			walk(rest)
+		else
+			walk(s.points)
+		end
+	end
+	return legs, crossings
+end
+
+local nextPlan: (w: Walker) -> ()
+
+local function publish(w: Walker, plan: Routine.Plan, crossings: { Crossing })
+	w.plan = plan
+	w.crossings = crossings
+	w.token += 1
+	local token = w.token
+	w.state:SetAttribute("Plan", HttpService:JSONEncode(plan))
+	w.state:SetAttribute("Activity", plan.activity)
+	local left = Routine.duration(plan) - (now() - plan.t0)
+	task.delay(math.max(left, 0.1), function()
+		if w.token == token then
+			nextPlan(w)
+		end
+	end)
+end
+
+local function free(w: Walker)
+	if w.stop and taken[w.stop] == w.id then
+		taken[w.stop] = nil
+	end
+	w.stop = nil
+end
+
+local function jobAt(stop: Pedestrians.Stop): boolean
+	return stop.property ~= nil and JobService.activeAt(stop.property) ~= nil
+end
+
+local function isEdge(name: string): boolean
+	return table.find(Pedestrians.EDGES, name) ~= nil
+end
+
+-- A walk from where they are (`x`, `z`, at or near node `from`) to `to`, then `after` legs.
+local function planTo(
+	w: Walker,
+	x: number,
+	z: number,
+	route: { string },
+	activity: string,
+	settle: boolean,
+	after: { Routine.Leg }
+)
+	local t = now()
+	local legs: { Routine.Leg } = {}
+	local r = w.random
+	if settle then
+		table.insert(legs, { seconds = between(r, { 0.4, 1.4 }), pose = "Idle" })
+	end
+	local pose = if w.role == "jogger" then "Run" else "Walk"
+	local start = t + Routine.duration({ t0 = 0, activity = "", legs = legs })
+	local walk, crossings = walkLegs(w, x, z, route, pose, start)
+	table.move(walk, 1, #walk, #legs + 1, legs)
+	table.move(after, 1, #after, #legs + 1, legs)
+	w.node = route[#route] or w.node
+	publish(w, { t0 = t, activity = activity, legs = legs }, crossings)
+end
+
+-- Picks where a (non-jogging) pedestrian goes next: a stop their role likes, free, with no job
+-- running there and not where they are; or now and then, off out of the neighborhood.
+local function pickStop(w: Walker): Pedestrians.Stop?
+	local total = 0
+	local options: { { stop: Pedestrians.Stop, weight: number } } = {}
+	for _, s in Pedestrians.STOPS do
+		local weight = s.weights[w.role] or 0
+		if weight > 0 and s.at ~= w.node and (taken[s] == nil or taken[s] == w.id) and not jobAt(s) then
+			table.insert(options, { stop = s, weight = weight })
+			total += weight
+		end
+	end
+	local roll = w.random:NextNumber() * total
+	for _, o in options do
+		roll -= o.weight
+		if roll <= 0 then
+			return o.stop
+		end
+	end
+	return if #options > 0 then options[#options].stop else nil
+end
+
+-- The edge farthest from every player, for someone coming in (so nobody sees them appear).
+local function quietEdge(r: Random): string
+	local best, bestD = Pedestrians.EDGES[r:NextInteger(1, #Pedestrians.EDGES)], -1
+	for _, name in Pedestrians.EDGES do
+		local p = nodes[name]
+		local nearest = math.huge
+		for _, player in Players:GetPlayers() do
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				nearest =
+					math.min(nearest, math.sqrt((root.Position.X - p[1]) ^ 2 + (root.Position.Z - p[2]) ^ 2))
+			end
+		end
+		-- some variety when nobody's close to any edge (or nobody's here)
+		nearest = math.min(nearest, 1000) + r:NextNumber() * 40
+		if nearest > bestD then
+			best, bestD = name, nearest
+		end
+	end
+	return best
+end
+
+local function usedTemplates(): { [string]: number }
+	local used = {}
+	for _, other in walkers do
+		used[other.template] = (used[other.template] or 0) + 1
+	end
+	return used
+end
+
+-- A body from the library for this role: one nobody's using if there is one.
+local function chooseTemplate(role: string, r: Random, except: string?): string
+	local used = usedTemplates()
+	local best, bestUse = nil, math.huge
+	local names = {}
+	for name, t in Pedestrians.TEMPLATES do
+		if t.roles[role] then
+			table.insert(names, name)
+		end
+	end
+	table.sort(names)
+	-- shuffle, so ties go to a random one
+	for i = #names, 2, -1 do
+		local j = r:NextInteger(1, i)
+		names[i], names[j] = names[j], names[i]
+	end
+	for _, name in names do
+		local use = (used[name] or 0) + (if name == except then 0.5 else 0)
+		if use < bestUse then
+			best, bestUse = name, use
+		end
+	end
+	assert(best, `a body for {role}`)
+	return best
+end
+
+-- Gives a pedestrian a (new) body, pace and dog.
+local function dress(w: Walker, except: string?)
+	local r = w.random
+	w.template = chooseTemplate(w.role, r, except)
+	local t = Pedestrians.TEMPLATES[w.template]
+	if w.role == "jogger" then
+		w.speed = between(r, Pedestrians.RUN_SPEED)
+	else
+		w.speed = between(r, Pedestrians.SPEEDS[t.kind])
+		if w.role == "dog" then
+			w.speed *= Pedestrians.DOG_PACE
+		elseif w.role == "shopper" then
+			w.speed *= Pedestrians.SHOP_PACE
+		end
+	end
+	w.speed = math.floor(w.speed * 100 + 0.5) / 100
+	local s = w.state
+	s:SetAttribute("Template", w.template)
+	s:SetAttribute("Scale", math.floor(between(r, Pedestrians.SCALE) * t.size * 1000 + 0.5) / 1000)
+	if w.role == "dog" then
+		local breeds = {}
+		for name in DogWalks.BREEDS do
+			table.insert(breeds, name)
+		end
+		table.sort(breeds)
+		local breed = breeds[r:NextInteger(1, #breeds)]
+		local coats = {}
+		for name in DogWalks.BREEDS[breed].coats do
+			table.insert(coats, name)
+		end
+		table.sort(coats)
+		s:SetAttribute("DogBreed", breed)
+		s:SetAttribute("DogCoat", coats[r:NextInteger(1, #coats)])
+		s:SetAttribute("DogSize", math.floor(between(r, Pedestrians.DOG_SIZE) * 100 + 0.5) / 100)
+	end
+end
+
+nextPlan = function(w: Walker)
+	local r = w.random
+	local here = Routine.at(w.plan, now())
+	-- Off out of the neighborhood: away a while, then back in as someone else at another edge.
+	if w.plan.activity == "Leaving" then
+		free(w)
+		local edge = nodes[w.node]
+		publish(w, {
+			t0 = now(),
+			activity = "Away",
+			legs = { { walk = { { edge[1], edge[2] } } }, { seconds = between(r, Pedestrians.AWAY_SECONDS) } },
+		}, {})
+		return
+	end
+	if w.plan.activity == "Away" then
+		dress(w, w.template)
+		w.node = quietEdge(r)
+		local p = nodes[w.node]
+		w.plan = { t0 = now(), activity = "Arriving", legs = { { walk = { { p[1], p[2] } } } } }
+		here = Routine.at(w.plan, now())
+	end
+	free(w)
+	local route: { string }?
+	-- Joggers run on to another point of their loop, now and then stopping for a breather.
+	if w.role == "jogger" then
+		local options = {}
+		for _, name in Pedestrians.JOG_TO do
+			if name ~= w.node then
+				table.insert(options, name)
+			end
+		end
+		local exit = r:NextNumber() < Pedestrians.MANNERS.jogger.exit and not isEdge(w.node)
+		local to = if exit
+			then Pedestrians.EDGES[r:NextInteger(1, #Pedestrians.EDGES)]
+			else options[r:NextInteger(1, #options)]
+		route = Routine.path(nodes, Pedestrians.links, w.node, to)
+		if not route then
+			return
+		end
+		local after = {}
+		local breather = Pedestrians.JOG_BREATHER
+		if not exit and r:NextNumber() < breather.chance then
+			after = { { seconds = between(r, breather.seconds), pose = "Idle" } }
+		end
+		planTo(w, here.x, here.z, route, if exit then "Leaving" else "Jog", false, after)
+		return
+	end
+	-- Everyone else: a stop, or now and then off home.
+	local manner = Pedestrians.MANNERS[w.role]
+	local stop = if r:NextNumber() < manner.exit and not isEdge(w.node) then nil else pickStop(w)
+	if not stop then
+		local to = Pedestrians.EDGES[r:NextInteger(1, #Pedestrians.EDGES)]
+		route = Routine.path(nodes, Pedestrians.links, w.node, to)
+		if route then
+			planTo(w, here.x, here.z, route, "Leaving", not here.moving, {})
+		end
+		return
+	end
+	route = Routine.path(nodes, Pedestrians.links, w.node, stop.at)
+	if not route then
+		return
+	end
+	w.stop = stop
+	taken[stop] = w.id
+	local at = nodes[stop.at]
+	local face = stop.face
+	planTo(w, here.x, here.z, route, stop.at, not here.moving, {
+		{
+			seconds = between(r, stop.seconds),
+			pose = stop.pose,
+			face = if face then Routine.yaw(at[1], at[2], face[1], face[2]) else nil,
+		},
+	})
+end
+
+-- A job started where someone is stopped (or headed): they move on.
+local function checkJobs()
+	for _, w in walkers do
+		local stop = w.stop
+		if stop and jobAt(stop) then
+			local here = Routine.at(w.plan, now())
+			if here.moving then
+				-- partway there: head on from where they are to the nearest node, then elsewhere
+				free(w)
+				local points = Routine.route(nodes, Pedestrians.links, here.x, here.z, w.node)
+				local nearest = Routine.nearest(
+					nodes,
+					points[2] and points[2][1] or here.x,
+					points[2] and points[2][2] or here.z
+				)
+				if nearest then
+					w.node = nearest
+					planTo(w, here.x, here.z, { nearest }, "MovingOn", false, {})
+				end
+			else
+				nextPlan(w)
+			end
+		end
+	end
+end
+
+-- Where a pedestrian is right now; nil if there's no such pedestrian.
+function PedestrianService.where(id: string): Routine.State?
+	local w = walkers[id]
+	return w and Routine.at(w.plan, now())
+end
+
+-- Who is on a crosswalk (Config/Pedestrians CROSSWALKS id) right now, or stood at its curb about
+-- to step onto it. For traffic to stop for (Milestone 4C).
+function PedestrianService.crossing(crosswalkId: string): { string }
+	local t = now()
+	local out = {}
+	for id, w in walkers do
+		for _, c in w.crossings do
+			if c.id == crosswalkId and t >= c.from and t <= c.to then
+				table.insert(out, id)
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+function PedestrianService.Start()
+	local folder = Instance.new("Folder")
+	folder.Name = "PedestrianStates"
+	local library = ReplicatedStorage:FindFirstChild("Pedestrians")
+	if not library then
+		warn("[PedestrianService] no ReplicatedStorage.Pedestrians; no pedestrians")
+		return
+	end
+	-- Only bodies that are in the place.
+	for name, t in Pedestrians.TEMPLATES do
+		if not library:FindFirstChild(t.model) then
+			warn(`[PedestrianService] no body {t.model}; {name} left out`)
+			Pedestrians.TEMPLATES[name] = nil
+		end
+	end
+	local roles = {}
+	for role in Pedestrians.POPULATION do
+		table.insert(roles, role)
+	end
+	table.sort(roles)
+	local n = 0
+	for _, role in roles do
+		local hasBody = false
+		for _, t in Pedestrians.TEMPLATES do
+			hasBody = hasBody or t.roles[role] == true
+		end
+		if not hasBody then
+			warn(`[PedestrianService] no body for {role}s`)
+			continue
+		end
+		for _ = 1, Pedestrians.POPULATION[role] do
+			n += 1
+			local id = string.format("Ped%02d", n)
+			local state = Instance.new("Configuration")
+			state.Name = id
+			state:SetAttribute("Role", role)
+			state.Parent = folder
+			local w: Walker = {
+				id = id,
+				role = role,
+				template = "",
+				state = state,
+				plan = { t0 = now(), activity = "Start", legs = {} },
+				node = "",
+				speed = 4,
+				crossings = {},
+				token = 0,
+				random = Random.new(),
+			}
+			walkers[id] = w
+			dress(w)
+			-- Start somewhere along their way: a free place their role uses.
+			local starts = {}
+			if role == "jogger" then
+				starts = table.clone(Pedestrians.JOG_TO)
+			else
+				for _, s in Pedestrians.STOPS do
+					if (s.weights[role] or 0) > 0 and taken[s] == nil then
+						table.insert(starts, s.at)
+					end
+				end
+			end
+			w.node = starts[w.random:NextInteger(1, #starts)]
+			local p = nodes[w.node]
+			w.plan = { t0 = now(), activity = "Start", legs = { { walk = { { p[1], p[2] } } } } }
+			nextPlan(w)
+			-- already partway along
+			local back = w.random:NextNumber() * Routine.duration(w.plan) * 0.6
+			w.plan.t0 -= back
+			for _, c in w.crossings do
+				c.from -= back
+				c.to -= back
+			end
+			publish(w, w.plan, w.crossings)
+		end
+	end
+	folder.Parent = ReplicatedStorage
+	task.spawn(function()
+		while true do
+			task.wait(CHECK_SECONDS)
+			checkJobs()
+		end
+	end)
+end
+
+return PedestrianService
