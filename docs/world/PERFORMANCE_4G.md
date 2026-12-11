@@ -234,6 +234,10 @@ Studio can't save player data for this place: Studio's API access is off, and I 
 
 ### 4. StreamingEnabled, in a copy only
 
+**Skipped for now (2026-12-11, your decision):** the game runs fine on your phone with streaming
+off, so there's no need yet. Come back to it if players on older phones report lag or slow
+loading, or once Maplewood grows (the Garage and new areas). StreamingEnabled stays off.
+
 Streaming loads only the part of the world near each player. It can help phones, but it can also
 break things that expect the whole world to be there. Steps:
 
