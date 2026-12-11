@@ -217,8 +217,9 @@ Noticed during that play, and followed up:
   complete at join, the doors still swing, and walking out and back in works. Kit:
   `Storefront.plainWall`, `Apartment.plainOpenings`, `Build.plain`.
 - **Leaf blowing finishes early, then waits:** **fixed (approved 2026-12-11)**, the minimum is now
-  30 s instead of 50 s, a third of the 90 s estimate like gardening and mowing. Pay, XP and tips
-  are unchanged.
+  30 s at a house lawn instead of 50 s. After your timing (about 20 s at the shops, 30 to 40 s at
+  houses) each place got its own minimum: 15 s at the shops, 18 s at the Community Center, 20 s at
+  the Park. Pay, XP and tips are unchanged.
 
 Studio can't save player data for this place: Studio's API access is off, and I haven't changed that.
 

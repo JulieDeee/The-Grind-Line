@@ -325,8 +325,10 @@ Mrs. Washington and Mr. Haddad, keeping the same units, jobs, dogs and unlock le
 
 ### Stage C, job 4: leaf blowing (done)
 
-- **Job** (Config/Jobs `LeafBlowing`): level 5, $150, 65 XP, 30 s minimum (the spec's 50 s until 2026-12-11, lowered with
-  your approval because players finished well before it and had to wait).
+- **Job** (Config/Jobs `LeafBlowing`): level 5, $150, 65 XP. Minimum time by place (2026-12-11, was the
+  spec's 50 s): 30 s at a house lawn (about 200 leaves, 30 to 40 s to blow), 15 s at the shops
+  (about 20 s), 18 s at the Community Center, 20 s at the Park (`Leaves.HOUSE_MIN_SECONDS` and each
+  place's `minSeconds`; the last two are estimates from their size, not timed yet).
   One step: blow the leaves into the piles. 85% to finish; 95% and 100% earn the usual tips.
 - **Where** (Config/Leaves, data and pure helpers): at a house, the front lawn (the lawn mowing
   site), with two piles on the lawn's street edge, one each side of the front walk. Maple Market,

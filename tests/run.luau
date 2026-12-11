@@ -325,7 +325,16 @@ end)
 test("leaf blowing", function()
 	local job = Jobs.LeafBlowing
 	eq(`{job.unlockLevel}/{job.pay}/{job.xp}`, "5/150/65", "level 5, , 65 XP (the spec)")
-	eq(job.minSeconds, 30, "30 s minimum (approved 2026-12-11; was the spec's 50 s)")
+	-- The minimum by place (2026-12-11; was the spec's 50 s): 30 s at a house, less where there
+	-- are fewer leaves. The job's own minSeconds is the smallest, so no place is held longer.
+	eq(Leaves.HOUSE_MIN_SECONDS, 30, "30 s at a house lawn")
+	local smallest = Leaves.HOUSE_MIN_SECONDS
+	for name, place in Leaves.PLACES do
+		eq(place.minSeconds >= 10 and place.minSeconds <= Leaves.HOUSE_MIN_SECONDS, true, `{name} minimum`)
+		smallest = math.min(smallest, place.minSeconds)
+	end
+	eq(job.minSeconds, smallest, "the job's minimum is the smallest place's")
+	eq(Leaves.PLACES["Maple Market"].minSeconds, 15, "a shop sidewalk: 15 s (about 20 s to blow)")
 	eq(#job.steps, 1, "one step: blow the leaves into the piles")
 	local step = job.steps[1]
 	eq(`{step.kind}/{step.tool}/{step.surface}`, "Blow/Blower/Yard", "fallen leaves, the blower")

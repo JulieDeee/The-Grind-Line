@@ -1164,6 +1164,12 @@ end
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
 	job.phase = "Working"
+	if job.jobId == "LeafBlowing" then
+		-- Leaf blowing's minimum depends on the place: a shop sidewalk has far fewer leaves than a
+		-- house lawn (Config/Leaves). The job's own minSeconds is the smallest of them.
+		local place = Leaves.PLACES[site.address]
+		job.minSeconds = if place then place.minSeconds else Leaves.HOUSE_MIN_SECONDS
+	end
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
 	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}

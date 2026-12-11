@@ -13,7 +13,12 @@
 local Leaves = {}
 
 export type Area = { x: number, z: number, w: number, d: number } -- middle, width (x), depth (z)
-export type Place = { areas: { Area }, piles: { { number } } } -- piles: { x, z }
+export type Place = { areas: { Area }, piles: { { number } }, minSeconds: number } -- piles: { x, z }
+
+-- The shortest a job can take (s), by place: a house lawn has about 200 leaves and takes 30 to 40 s;
+-- a shop sidewalk has about 40 to 70 and takes about 20 s (play-tested 2026-12-11). Each place
+-- below has its own minimum, about three quarters of a quick job there.
+Leaves.HOUSE_MIN_SECONDS = 30
 
 -- How far in from the lawn's street edge the piles go (studs).
 Leaves.PILE_INSET = 3
@@ -24,24 +29,29 @@ Leaves.PLACES = {
 	["Maple Market"] = {
 		areas = { { x = 49, z = -22.5, w = 44, d = 11 } },
 		piles = { { 29, -19 }, { 69, -19 } },
+		minSeconds = 15,
 	},
 	["Spoke & Pedal"] = {
 		areas = { { x = 100, z = -21, w = 36, d = 8 } },
 		piles = { { 84, -19 }, { 116, -19 } },
+		minSeconds = 15,
 	},
 	["Threads"] = {
 		areas = { { x = 148, z = -22.5, w = 38, d = 11 } },
 		piles = { { 131, -19 }, { 165, -19 } },
+		minSeconds = 15,
 	},
 	-- The brick forecourt at the front door and the walk down the south side.
 	["Community Center"] = {
 		areas = { { x = 28, z = -118, w = 10, d = 30 }, { x = 28, z = -86, w = 5, d = 36 } },
 		piles = { { 28, -132 }, { 28, -70 } },
+		minSeconds = 18,
 	},
 	-- The main path in from Maple Ave, with a strip of lawn either side.
 	["Maplewood Park"] = {
 		areas = { { x = -150, z = -62, w = 12, d = 60 } },
 		piles = { { -141, -84 }, { -141, -48 } },
+		minSeconds = 20,
 	},
 } :: { [string]: Place }
 

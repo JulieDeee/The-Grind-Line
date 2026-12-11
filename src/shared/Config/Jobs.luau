@@ -699,9 +699,11 @@ local Jobs: { [string]: JobDef } = {
 		xp = 65,
 		skills = { Landscaping = 65, CustomerService = 5 },
 		estimatedSeconds = 90,
-		-- 30 s since 2026-12-11 (was the spec's 50 s): players cleared the leaves well before 50 s
-		-- and then sat waiting at "Finishing up…". A third of the estimate, like gardening and mowing.
-		minSeconds = 30,
+		-- The smallest minimum of any place (was the spec's 50 s until 2026-12-11: players cleared
+		-- the leaves well before it and sat waiting at "Finishing up…"). Each job's own minimum comes
+		-- from its place: 30 s at a house, 15 to 20 s at the shops, the Community Center and the
+		-- Park (Config/Leaves).
+		minSeconds = 15,
 		completionThreshold = 0.85,
 		steps = {
 			{
