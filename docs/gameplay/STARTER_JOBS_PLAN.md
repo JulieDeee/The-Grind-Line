@@ -1,7 +1,7 @@
 # Starter jobs plan: more work for new players
 
-Status: **steps 1 and 2 built** (2026-12-11): the first call from whoever is free, Floor Sweeping,
-and the Hartwell and Threads deliveries. Step 3 (Grounds Cleanup) is still a proposal, not built.
+Status: **built** (2026-12-11): the first call from whoever is free, Floor Sweeping, the Hartwell
+and Threads deliveries, and Grounds Cleanup. The capacity plan's Parts B and C are still proposals.
 
 ## Today: what a player with zero stars can do
 
@@ -101,6 +101,20 @@ around a public place, into a trash bag.
 - **A starter job.** Proposed pay: $50 and 25 XP, Cleaning skill. About 60 seconds; minimum
   25 s.
 - **Props:** the house-cleaning trash that's already made (cans, paper, pizza boxes, trash bags).
+
+**Built 2026-12-11** as proposed. What it ended up as:
+
+- **The places** (Config/Grounds): the park's promenade and the fountain plaza; the playground
+  inside its fence and the path to its gate; the Community Center's front lawn, forecourt and
+  the side lawn past the north wing (the front lawn is mostly flower beds and the portico, so the
+  side lawn was added to give it room). Nothing lands under the benches, the fountain, the play
+  equipment or in the beds.
+- **About a dozen pieces each** (11 to 13 in play): each place sets how much of it gets litter.
+- **Mrs. Foster's two places:** she offers the park's paths first and the playground when the
+  paths are taken, so two players can work for her at once.
+- **Finishing:** 85% of the litter picked up, like sweeping. A trash bag is a free Standard tool.
+- **Checked in play:** all three places, each done in about 30 seconds and paying $60 ($50 and
+  the full-quality bonus). The playground was tried by putting it first for one test.
 
 ## New players working at once (level 1)
 

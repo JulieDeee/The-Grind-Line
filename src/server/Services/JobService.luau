@@ -59,6 +59,7 @@ local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Floors = require(ReplicatedStorage.Shared.Config.Floors)
+local Grounds = require(ReplicatedStorage.Shared.Config.Grounds)
 local Leaves = require(ReplicatedStorage.Shared.Config.Leaves)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
@@ -109,6 +110,7 @@ type Site = {
 	-- of while it's worked, as if the job were at their property.
 	around: string?,
 	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
+	coverage: number?, -- litter (Config/Grounds): how much of the place gets a spot, instead of the step's
 }
 
 export type Phase = "Travel" | "Working"
@@ -582,6 +584,49 @@ local function addFloorSites(markers: Folder)
 	end
 end
 
+-- Grounds cleanup (Config/Grounds): litter over a public place's paths and lawn, as invisible
+-- markers there. Each place is its own work area (Mrs. Foster's park paths and playground are two),
+-- so it doesn't hold the leaf blowing, mowing or washing there; the first free one is offered.
+local function addGroundsSites(markers: Folder)
+	for _, npc in NPCs do
+		local places = Grounds.PLACES[npc.address]
+		local key = `{npc.address}|GroundsCleanup`
+		if not (places and table.find(npc.jobs, "GroundsCleanup")) or siteByAddress[key] then
+			continue
+		end
+		local ids = {}
+		for n, place in places do
+			local parts: { BasePart } = {}
+			for i, area in place.areas do
+				local marker = Instance.new("Part")
+				marker.Name = `Litter {place.name} {i}`
+				marker.Anchored = true
+				marker.CanCollide = false
+				marker.CanQuery = false
+				marker.CanTouch = false
+				marker.Transparency = 1
+				marker.Size = Vector3.new(area.x1 - area.x0, 0.2, area.z1 - area.z0)
+				marker.Position = Vector3.new((area.x0 + area.x1) / 2, area.y - 0.1, (area.z0 + area.z1) / 2)
+				marker.Parent = markers
+				table.insert(parts, marker)
+			end
+			local id = `{npc.address}:GroundsCleanup:{n}`
+			sites[id] = {
+				id = id,
+				jobType = "GroundsCleanup",
+				address = npc.address,
+				property = place.name,
+				coverage = place.coverage,
+				parts = parts,
+				target = Vector3.zero,
+			}
+			table.insert(ids, id)
+		end
+		siteByAddress[key] = ids[1]
+		slotsByKey[key] = ids
+	end
+end
+
 -- Fence painting: a lot's picket fence (src/kit/Fences.luau), along the front by the sidewalk.
 -- The site is the strip in front of it (its runs' "Line" parts); each picket and post is a spot.
 local function addFenceSites()
@@ -857,6 +902,7 @@ local function scanSites()
 	addLeafSites(markers)
 	addCleaningSites()
 	addFloorSites(markers)
+	addGroundsSites(markers)
 	addFenceSites()
 	addWashSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
@@ -982,7 +1028,7 @@ local function layoutSpots(site: Site, work: Jobs.Step): { Vector3 }
 		end
 	end
 	local spots = {}
-	for _, index in Grid.pick(#cells, work.coverage, random) do
+	for _, index in Grid.pick(#cells, site.coverage or work.coverage, random) do
 		table.insert(spots, cells[index])
 	end
 	return spots

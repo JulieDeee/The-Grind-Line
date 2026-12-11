@@ -42,7 +42,7 @@
 --   Squeegee = the soapy film, wiped off the glass (uses the Grime step's spots)
 --   Drop = a front door, where the grocery bags are handed over
 --   Blow = fallen leaves, blown along the ground into the nearest pile
---   Trash = a piece of trash on an apartment floor, picked up into the bag
+--   Trash = a piece of trash on an apartment floor (or litter in the park), picked up into the bag
 --   Wipe = dust on a tabletop, wiped off with a cloth
 --   Dust = dust and crumbs on the floor, vacuumed up
 --   Paint = a weathered fence picket (or post), painted white with a brush
@@ -931,6 +931,38 @@ local Jobs: { [string]: JobDef } = {
 				reach = 5,
 				ahead = 0,
 				maxPerSecond = 1,
+			},
+		},
+	},
+	-- Grounds cleanup (2026-12-11, docs/gameplay/STARTER_JOBS_PLAN.md step 3): litter over the park's
+	-- paths, the playground or the Community Center's front lawn (Config/Grounds), picked up into a
+	-- trash bag. A starter job.
+	GroundsCleanup = {
+		id = "GroundsCleanup",
+		displayName = "Grounds Cleanup",
+		work = "litter pickup",
+		done = "the cleanup",
+		order = 18,
+		unlockLevel = 1,
+		starter = true,
+		pay = 50,
+		xp = 25,
+		skills = { Cleaning = 25, CustomerService = 5 },
+		estimatedSeconds = 60,
+		minSeconds = 25,
+		completionThreshold = 0.85,
+		lasting = false,
+		steps = {
+			{
+				label = "Pick up the litter",
+				kind = "Trash",
+				tool = "TrashBag",
+				surface = "Yard",
+				cellSize = 4,
+				coverage = 0.2, -- each place sets its own (Config/Grounds)
+				reach = 2.4,
+				ahead = 0,
+				maxPerSecond = 3,
 			},
 		},
 	},

@@ -142,6 +142,7 @@ local LIST: { ItemDef } = {
 	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrush"),
 	standard("PressureWasher", "Standard Pressure Washer", { "PressureWashing" }, "WasherGun"),
 	standard("Broom", "Standard Push Broom", { "FloorSweeping" }, "Broom"),
+	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup" }, "TrashBag"),
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
 	{

@@ -12,6 +12,7 @@ local Windows = require("../src/shared/Config/Windows")
 local Groceries = require("../src/shared/Config/Groceries")
 local Leaves = require("../src/shared/Config/Leaves")
 local Floors = require("../src/shared/Config/Floors")
+local Grounds = require("../src/shared/Config/Grounds")
 local NPCs = require("../src/shared/Config/NPCs")
 local MaplewoodLots = require("../src/kit/MaplewoodLots")
 local Format = require("../src/shared/Util/Format")
@@ -606,6 +607,37 @@ test("grocery delivery is a starter job", function()
 		end
 	end
 	eq(other, 0, "only level 1 jobs at level 1")
+end)
+
+test("grounds cleanup in the park and at the center", function()
+	-- A starter job from Mrs. Foster and Mr. Collins (2026-12-11).
+	local callers = {}
+	for _, offer in offersAt(1, 0) do
+		callers[offer.jobId .. "|" .. offer.npcId] = true
+	end
+	eq(callers["GroundsCleanup|Foster"], true, "Mrs. Foster calls about litter from the start")
+	eq(callers["GroundsCleanup|Collins"], true, "Mr. Collins calls about litter from the start")
+	eq(#Grounds.PLACES["Maplewood Park"], 2, "the park's paths and the playground")
+	local names = {}
+	for address, places in Grounds.PLACES do
+		local npcAt = false
+		for _, npc in NPCs do
+			if npc.address == address and table.find(npc.jobs, "GroundsCleanup") then
+				npcAt = true
+			end
+		end
+		eq(npcAt, true, `someone at {address} wants the litter picked up`)
+		for _, place in places do
+			-- its own work area: not the place's (leaves, mowing, washing) or its floor's
+			eq(place.name ~= address and place.name ~= Floors.property(address), true, place.name)
+			eq(names[place.name], nil, `{place.name} named once`)
+			names[place.name] = true
+			assert(#place.areas >= 1, place.name)
+			for _, a in place.areas do
+				eq(a.x1 > a.x0 and a.z1 > a.z0 and a.y >= 0 and a.y < 1, true, `{place.name} area`)
+			end
+		end
+	end
 end)
 
 test("floor sweeping in the shops and the lobby", function()
@@ -1265,8 +1297,13 @@ test("the backfill only names real jobs and skills", function()
 	end
 	-- Jobs added after the backfill shipped (2026-12-09) could not have been finished before it, so
 	-- they are never in it; every older job is.
-	local added =
-		{ CenterGardening = true, FloorSweeping = true, HardwareDelivery = true, ThreadsDelivery = true }
+	local added = {
+		CenterGardening = true,
+		FloorSweeping = true,
+		HardwareDelivery = true,
+		ThreadsDelivery = true,
+		GroundsCleanup = true,
+	}
 	for jobId in Jobs do
 		if added[jobId] then
 			eq(Migrations.SKILL_BACKFILL[jobId], nil, `{jobId} came after the backfill`)

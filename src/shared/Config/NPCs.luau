@@ -633,6 +633,7 @@ local NPCs: { [string]: NPCDef } = {
 			"GroundsMowing",
 			"CenterGardening",
 			"FloorSweeping",
+			"GroundsCleanup",
 		},
 		levelRequired = 6,
 		starsRequired = 3,
@@ -652,6 +653,9 @@ local NPCs: { [string]: NPCDef } = {
 		},
 		needs = {
 			FloorSweeping = { "Muddy footprints are all through the lobby after the morning programs." },
+			GroundsCleanup = {
+				"After last night's event there's litter all over the front lawn and the forecourt.",
+			},
 			GroundsGardening = { "The two long beds out front need weeding and new flowers." },
 			LeafBlowing = { "The front lawn and walks are covered in leaves before our event." },
 			WindowCleaning = { "The big front windows need cleaning before the open house." },
@@ -670,7 +674,7 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maplewood Park",
 		place = "Maplewood Park",
 		personality = "Volunteer who leads the park's friends group; outdoorsy, patient, proud of the park.",
-		jobs = { "GroundsGardening", "LeafBlowing", "PressureWashing", "GroundsMowing" },
+		jobs = { "GroundsGardening", "LeafBlowing", "PressureWashing", "GroundsMowing", "GroundsCleanup" },
 		levelRequired = 6,
 		starsRequired = 3,
 		lines = {
@@ -692,6 +696,7 @@ local NPCs: { [string]: NPCDef } = {
 			LeafBlowing = { "The paths are covered in leaves and people are slipping." },
 			PressureWashing = { "The plaza and the benches need a good wash." },
 			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
+			GroundsCleanup = { "After the weekend there's litter along the paths and round the playground." },
 		},
 	},
 }
