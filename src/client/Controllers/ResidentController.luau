@@ -49,6 +49,7 @@ type Def = {
 	walkWeight: number?,
 	walkUpright: number?,
 	animationSpeeds: { [string]: number }?,
+	sitLift: number?, -- a pedestrian's root above a seat while sitting (Config/Pedestrians)
 }
 
 type Group = {
@@ -308,7 +309,9 @@ end
 local function step(b: Body, dt: number, s: Routine.State, now: number)
 	local root = b.root :: BasePart
 	local x, z = s.x, s.z
-	if b.group == PEDESTRIANS then
+	local def = b.def :: Def
+	local sitting = s.pose == "Sit" and def.sitLift ~= nil
+	if b.group == PEDESTRIANS and not sitting then
 		local ax, az = asideFrom(b, s)
 		local k = math.min(1, STEP_ASIDE_RATE * dt)
 		b.asideX += (ax - b.asideX) * k
@@ -327,7 +330,9 @@ local function step(b: Body, dt: number, s: Routine.State, now: number)
 	turn = math.clamp(turn, -MAX_TURN * dt, MAX_TURN * dt)
 	yaw += turn
 	b.yaw = yaw
-	local place = CFrame.new(x, (b.groundY :: number) + b.lift, z) * CFrame.Angles(0, yaw, 0)
+	-- sitting: on the seat (the ground found under them is the seat), the backs of the thighs on it
+	local lift = if sitting then (def.sitLift :: number) * b.scale else b.lift
+	local place = CFrame.new(x, (b.groundY :: number) + lift, z) * CFrame.Angles(0, yaw, 0)
 	-- Some animations move the hips forward over the loop and jump back at its end. Take that
 	-- sideways and forward movement back out, so the body stays where the routine puts it.
 	local hip = b.hip
@@ -336,8 +341,8 @@ local function step(b: Body, dt: number, s: Routine.State, now: number)
 		place *= CFrame.new(-moved.X, 0, -moved.Z)
 	end
 	root.CFrame = place
-	if b.distance > Residents.FAR and not s.moving then
-		-- far off and standing: resting pose, no animation
+	if b.distance > Residents.FAR and not s.moving and not sitting then
+		-- far off and standing: resting pose, no animation (someone sitting keeps their pose)
 		if b.playing then
 			stopAll(b, FADE)
 		end
@@ -412,6 +417,7 @@ local function pedestrianDef(state: Instance): Def?
 		walkAnimationPace = t.walkAnimationPace,
 		runAnimationPace = t.runAnimationPace,
 		walkWeight = t.walkWeight,
+		sitLift = t.sitLift,
 	}
 end
 

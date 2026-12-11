@@ -21,6 +21,7 @@ local SERVICE_ORDER = {
 	"ResidentService",
 	"PedestrianService",
 	"TrafficService",
+	"DoorwayService",
 }
 
 Net.createAll()

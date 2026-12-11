@@ -40,10 +40,10 @@ portrait's age, build, hair and clothing so the customer is recognizable.
 | Mrs. Morgan | Maplewood Apts 1B | West side of the stoop, the west flower bed, looks toward the park, the curb. Older walk. | On the stoop |
 | Mr. Davis | Maplewood Apts 2A | Night-shift nurse on a break: east side of the stoop, the curb, the corner, the east bed. | At the curb |
 | Miss Reed | Maplewood Apts 2B | Plant lover: tends both raised beds, the stoop, the sidewalk. | West end of the front |
-| Mr. Russo | Maple Market | At his door greeting, checking both produce stands, at the curb. | By his door |
-| Mr. Cooper | Spoke & Pedal | At his door, tinkering at the bike rack, his window, the curb. | By his door |
-| Miss Harper | Threads | At her door, her window display, the planter, the curb, the bench. | By her door |
-| Mr. Collins | Community Center | Greets at the portico door and on the forecourt, the flag, the south garden, the street. | On the portico |
+| Mr. Russo | Maple Market | Inside since 4D: mostly at the till behind the counter; the shelves, produce, dairy, bakery, inside the door. | At the till |
+| Mr. Cooper | Spoke & Pedal | Inside since 4D: mostly at the till behind the counter; looking over the floor bicycles, the window, inside the door. | At the till |
+| Miss Harper | Threads | Inside since 4D: mostly at the till behind the counter; the clothing racks, the window, inside the door. | At the till |
+| Mr. Collins | Community Center | Greets visitors at reception in the lobby (since 4D), the job board, the portico door and forecourt, the flag, the south garden, the street. | At reception |
 | Mrs. Foster | Maplewood Park | The entrance, tends both flower beds, the fountain, looks over the lawns, the playground path. | At the fountain; at the entrance for mowing |
 
 The three apartment neighbors each have their own spots, so two of them never stand in the same

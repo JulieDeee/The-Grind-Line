@@ -479,19 +479,21 @@ end
 -- z of a point across Oak Ln (north of the apartment front), to face the street
 local ACROSS_OAK = 40
 
--- Main Street's shops: each owner keeps to the sidewalk in front of their own shop (z -34 to
--- -18), and waits by their door during a job (window cleaning works the shop windows; pressure
--- washing and leaf blowing the sidewalk from z -28 out, Config/Leaves).
+-- Main Street's shops (Milestone 4D): each owner works inside their own shop, mostly at the till
+-- behind the counter (the side away from the customers' purchase point), now and then out on the
+-- floor at the displays. The sales floors run from just inside the glass front doors (z -38.5)
+-- back to z -63; the owners never go out, so their doors stay shut for them. Their spots and walks
+-- keep clear of the counters' purchase points and of the doorway. During a job at the shop
+-- (window cleaning, pressure washing and leaf blowing all work outside) they stay at the till.
 local function shop(
 	id: string,
 	property: string,
 	gait: Gait,
-	doorX: number,
 	spots: { [string]: { number } },
 	links: { { string } },
-	activities: { Activity }
+	activities: { Activity },
+	tillFace: { number }
 ): Resident
-	spots.Door = { doorX, -31.5 }
 	return {
 		npcId = id,
 		model = id,
@@ -505,7 +507,7 @@ local function shop(
 		links = links,
 		activities = activities,
 		pause = LOOK_ABOUT,
-		safe = { default = waitAt("Door", { doorX, 0 }) },
+		safe = { default = waitAt("Till", tillFace) },
 	}
 end
 
@@ -554,62 +556,102 @@ OTHERS.Reed = apartment("Reed", "Maplewood Apts 2B", adult(PACE.Reed), {
 	hold("Street", "WalkEast", "Look", { 8, 14 }, 1, { -46, ACROSS_OAK }),
 }, waitAt("WalkWest", { -70, -25 }))
 
--- Maple Market: the door is in the middle, produce stands either side.
-OTHERS.Russo = shop("Russo", "Maple Market", adult(PACE.Russo), 49, {
-	ProduceWest = { 35, -28.5 },
-	ProduceEast = { 64, -28.5 },
-	Greet = { 49, -26 },
-	Curb = { 49, -20 },
+-- Maple Market: the counter stands by the west wall just inside the door (the purchase point on its
+-- east side, x 34.9-37.7), with the till behind it. Two aisles of shelves (x 36-43 and 55-62),
+-- canned goods on the west wall, cereal on the east, the dairy case, bakery and drinks cooler
+-- along the back, produce tables in the windows. He reaches the floor round the counter's south
+-- end and down the canned-goods aisle.
+OTHERS.Russo = shop("Russo", "Maple Market", adult(PACE.Russo), {
+	Till = { 30, -43.5 },
+	TillSouth = { 30.5, -48.3 },
+	CannedAisle = { 31.8, -56.5 },
+	Dairy = { 35, -57.5 },
+	BackAisle = { 49, -56.5 }, -- in front of the bakery
+	Center = { 49, -46 },
+	Shelves = { 52.5, -50.5 },
+	Doorway = { 49, -42.5 }, -- just inside the door
+	Produce = { 62, -41.5 }, -- the east produce table
 }, {
-	{ "Door", "Greet" },
-	{ "Greet", "ProduceWest" },
-	{ "Greet", "ProduceEast" },
-	{ "Greet", "Curb" },
+	{ "Till", "TillSouth" },
+	{ "TillSouth", "CannedAisle" },
+	{ "CannedAisle", "Dairy" },
+	{ "Dairy", "BackAisle" },
+	{ "BackAisle", "Center" },
+	{ "Center", "Shelves" },
+	{ "Center", "Doorway" },
+	{ "Doorway", "Produce" },
 }, {
-	hold("Door", "Door", "Idle", { 15, 30 }, 2.5, { 49, 0 }),
-	hold("ProduceWest", "ProduceWest", "Look", { 10, 20 }, 2, { 35, -34 }),
-	hold("ProduceEast", "ProduceEast", "Look", { 10, 20 }, 2, { 64, -34 }),
-	hold("Street", "Curb", "Idle", { 8, 14 }, 1.5, { 49, 0 }),
-})
+	hold("Till", "Till", "Idle", { 25, 50 }, 5, { 40, -43.5 }),
+	hold("Shelves", "Shelves", "Look", { 10, 18 }, 1.5, { 57, -50.5 }),
+	hold("Produce", "Produce", "Look", { 10, 16 }, 1.2, { 62, -37 }),
+	hold("Dairy", "Dairy", "Look", { 8, 14 }, 1, { 35, -63 }),
+	hold("Bakery", "BackAisle", "Look", { 8, 14 }, 1, { 49, -63 }),
+	hold("Doorway", "Doorway", "Idle", { 8, 14 }, 1, { 49, -30 }),
+}, { 40, -43.5 })
 
--- Spoke & Pedal: the bike rack out front, the door at the east end.
-OTHERS.Cooper = shop("Cooper", "Spoke & Pedal", adult(PACE.Cooper), 111.5, {
-	Rack = { 92, -25 },
-	Window = { 100, -30 },
-	Curb = { 100, -20 },
+-- Spoke & Pedal: the counter across the back right (the purchase point for bicycles on its north
+-- side, x 106-114), the till behind it, bicycles on the floor (x 88, 94 and 100) and more in the
+-- window. He goes round the counter's west end to inspect the floor bikes from their west side
+-- (shoppers look from the east) and to tidy the window.
+OTHERS.Cooper = shop("Cooper", "Spoke & Pedal", adult(PACE.Cooper), {
+	Till = { 110, -58.8 },
+	Behind = { 103.5, -58.8 },
+	Side = { 103.5, -51.5 },
+	Floor = { 97.5, -51.5 },
+	InspectNear = { 97.5, -47 }, -- beside the bike at x 100
+	FloorWest = { 85.5, -51.5 },
+	InspectFar = { 85.5, -47 }, -- beside the bike at x 88
+	Front = { 103.5, -42 },
+	Window = { 92, -41.5 },
+	Doorway = { 111.5, -42.5 },
 }, {
-	{ "Door", "Window" },
-	{ "Window", "Curb" }, -- round the bike rack, not through it
-	{ "Curb", "Rack" },
-	{ "Door", "Curb" },
+	{ "Till", "Behind" },
+	{ "Behind", "Side" },
+	{ "Side", "Floor" },
+	{ "Floor", "InspectNear" },
+	{ "Floor", "FloorWest" },
+	{ "FloorWest", "InspectFar" },
+	{ "Side", "Front" },
+	{ "Front", "Window" },
+	{ "Front", "Doorway" },
 }, {
-	hold("Door", "Door", "Idle", { 15, 30 }, 2.5, { 111.5, 0 }),
-	hold("Rack", "Rack", "Tend", { 12, 22 }, 2, { 92, -28 }),
-	hold("Window", "Window", "Look", { 8, 14 }, 1.5, { 100, -34 }),
-	hold("Street", "Curb", "Idle", { 8, 14 }, 1.5, { 100, 0 }),
-})
+	hold("Till", "Till", "Idle", { 25, 50 }, 5, { 110, -45 }),
+	hold("InspectNear", "InspectNear", "Tend", { 12, 22 }, 1.5, { 100, -47 }),
+	hold("InspectFar", "InspectFar", "Tend", { 12, 22 }, 1.5, { 88, -47 }),
+	hold("Window", "Window", "Look", { 8, 14 }, 1, { 92, -37 }),
+	hold("Doorway", "Doorway", "Idle", { 8, 14 }, 1, { 111.5, -30 }),
+}, { 110, -45 })
 
--- Threads: the door at the west end, the window display, the bench and planter to the east.
-OTHERS.Harper = shop("Harper", "Threads", adult(PACE.Harper), 135, {
-	Window = { 143, -30 },
-	Bench = { 152, -28.5 },
-	Planter = { 163, -28.5 },
-	Curb = { 148, -20 },
+-- Threads: the counter at the back left (the purchase point on its north side, x 134-142), the
+-- till behind it, two rows of three clothing racks (z -46.5 and -52.5) and the mannequins in the
+-- window. She goes round the counter's east end, up between the racks.
+OTHERS.Harper = shop("Harper", "Threads", adult(PACE.Harper), {
+	Till = { 138, -61.2 },
+	Behind = { 145.5, -61.2 },
+	Side = { 143, -49.5 },
+	Racks = { 147.5, -49.5 },
+	Front = { 143, -42 },
+	Window = { 152, -41 },
+	Doorway = { 135.5, -42.5 },
 }, {
-	{ "Door", "Window" },
-	{ "Window", "Bench" },
-	{ "Bench", "Planter" },
-	{ "Window", "Curb" },
+	{ "Till", "Behind" },
+	{ "Behind", "Side" },
+	{ "Side", "Racks" },
+	{ "Side", "Front" },
+	{ "Front", "Window" },
+	{ "Front", "Doorway" },
 }, {
-	hold("Door", "Door", "Idle", { 15, 30 }, 2.5, { 135, 0 }),
-	hold("Window", "Window", "Look", { 10, 18 }, 2.5, { 143, -34 }),
-	hold("Planter", "Planter", "Tend", { 8, 14 }, 1, { 166.5, -31 }),
-	hold("Street", "Curb", "Idle", { 8, 14 }, 1, { 148, 0 }),
-	hold("Bench", "Bench", "Look", { 8, 14 }, 1, { 152, 0 }),
-})
+	hold("Till", "Till", "Idle", { 25, 50 }, 5, { 138, -50 }),
+	hold("Racks", "Racks", "Look", { 10, 18 }, 2, { 147.5, -47 }),
+	hold("Window", "Window", "Look", { 10, 16 }, 1.5, { 152, -37 }),
+	hold("Doorway", "Doorway", "Idle", { 8, 14 }, 1, { 135, -30 }),
+}, { 138, -50 })
 
 -- The Community Center faces west: the portico (y 1.4) and its steps, the brick forecourt with a
--- bench either side and the flagpole, the walk down the south side to the south garden.
+-- bench either side and the flagpole, the walk down the south side to the south garden. Inside the
+-- front door, the lobby (Milestone 4D): his reception spot just inside, beside the way in, where he
+-- greets visitors, and the job board on the north wall (he stands back from its service point,
+-- which the career milestones will use). The front door opens for him (DoorwayService).
 OTHERS.Collins = {
 	npcId = "Collins",
 	model = "Collins",
@@ -627,6 +669,9 @@ OTHERS.Collins = {
 		Street = { 21, -118 },
 		SouthWalk = { 29.5, -100 },
 		SouthGarden = { 34.5, -97 }, -- on the lawn by the south garden bed, clear of the maple
+		Lobby = { 51, -118 }, -- just inside the front door
+		Reception = { 51.5, -112.5 }, -- beside the way in, facing the door
+		Board = { 56.5, -129.5 }, -- in front of the job board
 	},
 	links = {
 		{ "Portico", "Steps" },
@@ -635,17 +680,22 @@ OTHERS.Collins = {
 		{ "Steps", "Street" },
 		{ "Greet", "SouthWalk" },
 		{ "SouthWalk", "SouthGarden" },
+		{ "Portico", "Lobby" },
+		{ "Lobby", "Reception" },
+		{ "Lobby", "Board" },
 	},
 	activities = {
-		hold("Door", "Portico", "Idle", { 15, 30 }, 2, { 20, -118 }),
-		hold("Greet", "Greet", "Idle", { 12, 24 }, 2, { 10, -113 }),
+		hold("Reception", "Reception", "Idle", { 20, 40 }, 4, { 46, -118 }),
+		hold("Board", "Board", "Look", { 8, 14 }, 1, { 56.5, -134 }),
+		hold("Door", "Portico", "Idle", { 12, 24 }, 1.5, { 20, -118 }),
+		hold("Greet", "Greet", "Idle", { 10, 20 }, 1, { 10, -113 }),
 		hold("Flag", "Flag", "Look", { 6, 12 }, 1, { 29, -128 }),
-		hold("Garden", "SouthGarden", "Look", { 10, 18 }, 1.5, { 40, -97 }),
-		hold("Street", "Street", "Idle", { 8, 14 }, 1, { 0, -118 }),
+		hold("Garden", "SouthGarden", "Look", { 10, 18 }, 1, { 40, -97 }),
+		hold("Street", "Street", "Idle", { 8, 14 }, 0.7, { 0, -118 }),
 	},
 	pause = LOOK_ABOUT,
-	-- every job there works the gardens, lawns, forecourt or windows: he waits on the portico
-	safe = { default = waitAt("Portico", { 20, -118 }) },
+	-- every job there works the gardens, lawns, forecourt or windows: he waits at reception
+	safe = { default = waitAt("Reception", { 46, -118 }) },
 }
 
 -- Maplewood Park: the main path in from the street past the two flower beds (x -160 and -140) to

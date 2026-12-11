@@ -12,6 +12,8 @@ local DoorService = {}
 local SWING = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local AUTO_CLOSE = 12 -- seconds
 
+local held: { [Instance]: (seconds: number) -> () } = {} -- each working door's hold-open
+
 local function setup(door: Instance)
 	if not door:IsA("Model") then
 		return
@@ -48,23 +50,52 @@ local function setup(door: Instance)
 
 	local isOpen = false
 	local generation = 0
-	local function swing(open: boolean)
+	local heldUntil = 0 -- someone walking through keeps it open until then (DoorService.hold)
+	local swing: (open: boolean, after: number?) -> ()
+	swing = function(open: boolean, after: number?)
 		isOpen = open
 		generation += 1
 		prompt.ActionText = if open then "Close" else "Open"
 		TweenService:Create(hinge, SWING, { CFrame = if open then opened else closed }):Play()
 		if open then
 			local mine = generation
-			task.delay(AUTO_CLOSE, function()
-				if isOpen and generation == mine then
-					swing(false)
-				end
-			end)
+			local function closeLater(delay: number)
+				task.delay(delay, function()
+					if isOpen and generation == mine then
+						-- not while someone is still walking through
+						local left = heldUntil - os.clock()
+						if left > 0 then
+							closeLater(left)
+						else
+							swing(false)
+						end
+					end
+				end)
+			end
+			closeLater(after or AUTO_CLOSE)
 		end
 	end
 	prompt.Triggered:Connect(function()
 		swing(not isOpen)
 	end)
+	held[door] = function(seconds: number)
+		heldUntil = math.max(heldUntil, os.clock() + seconds)
+		if not isOpen then
+			-- opened for someone passing: it closes soon after they're through
+			swing(true, seconds)
+		end
+	end
+end
+
+-- Opens a door (a "Door" model) for someone walking through it, and keeps it open for `seconds`
+-- more (Milestone 4D: residents and pedestrians, DoorwayService). A door a player opened stays on
+-- its own timer, but doesn't close on anyone. Returns false if it isn't a working door.
+function DoorService.hold(door: Instance, seconds: number): boolean
+	local f = held[door]
+	if f then
+		f(seconds)
+	end
+	return f ~= nil
 end
 
 function DoorService.Start()

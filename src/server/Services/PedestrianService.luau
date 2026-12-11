@@ -14,6 +14,11 @@
 --
 -- Ready for traffic (Milestone 4C): `crossing(id)` says who is on a crosswalk, or about to step
 -- onto it, right now; and `where(id)` where any pedestrian is.
+--
+-- Milestone 4D: they go into the shops and the Community Center lobby (through the doors, walked
+-- down the middle; DoorwayService opens them). Inside, they often go on to another display, and
+-- in a shop now and then up to the counter, after which they leave the building. The market's
+-- counter stays free while anyone has a grocery order to pick up. At a bench they sit a while.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -51,6 +56,15 @@ local crosswalkOf: { [string]: string } = {} -- "a|b" -> crosswalk id
 for _, c in Pedestrians.CROSSWALKS do
 	crosswalkOf[`{c.a}|{c.b}`] = c.id
 	crosswalkOf[`{c.b}|{c.a}`] = c.id
+end
+local middle: { [string]: boolean } = {} -- "a|b" -> walked down the middle (a door, a tight way)
+for _, d in Pedestrians.DOORWAYS do
+	middle[`{d.a}|{d.b}`] = true
+	middle[`{d.b}|{d.a}`] = true
+end
+for _, l in Pedestrians.NARROW do
+	middle[`{l[1]}|{l[2]}`] = true
+	middle[`{l[2]}|{l[1]}`] = true
 end
 
 local nodes = Pedestrians.nodes
@@ -142,8 +156,10 @@ local function walkLegs(
 	end
 	local lanes = {}
 	for i = 2, #center do
-		lanes[i - 1] = if crosswalkOf[`{names[i - 1]}|{names[i]}`]
+		local key = `{names[i - 1]}|{names[i]}`
+		lanes[i - 1] = if crosswalkOf[key]
 			then Pedestrians.CROSS_LANE
+			elseif middle[key] then 0 -- through a door or a tight way: down the middle
 			else Pedestrians.LANE
 	end
 	local points = keepRight(center, lanes)
@@ -256,7 +272,12 @@ local function free(w: Walker)
 end
 
 local function jobAt(stop: Pedestrians.Stop): boolean
-	return stop.property ~= nil and JobService.activeAt(stop.property) ~= nil
+	return (stop.property ~= nil and JobService.activeAt(stop.property) ~= nil)
+		or (stop.busyWith ~= nil and JobService.running(stop.busyWith))
+end
+
+local function usable(w: Walker, s: Pedestrians.Stop): boolean
+	return s.at ~= w.node and (taken[s] == nil or taken[s] == w.id) and not jobAt(s)
 end
 
 local function isEdge(name: string): boolean
@@ -289,13 +310,14 @@ local function planTo(
 end
 
 -- Picks where a (non-jogging) pedestrian goes next: a stop their role likes, free, with no job
--- running there and not where they are; or now and then, off out of the neighborhood.
-local function pickStop(w: Walker): Pedestrians.Stop?
+-- running there and not where they are (and not in the building `leaving`, if they've just been to
+-- its counter); or now and then, off out of the neighborhood.
+local function pickStop(w: Walker, leaving: string?): Pedestrians.Stop?
 	local total = 0
 	local options: { { stop: Pedestrians.Stop, weight: number } } = {}
 	for _, s in Pedestrians.STOPS do
 		local weight = s.weights[w.role] or 0
-		if weight > 0 and s.at ~= w.node and (taken[s] == nil or taken[s] == w.id) and not jobAt(s) then
+		if weight > 0 and usable(w, s) and (leaving == nil or s.area ~= leaving) then
 			table.insert(options, { stop = s, weight = weight })
 			total += weight
 		end
@@ -308,6 +330,55 @@ local function pickStop(w: Walker): Pedestrians.Stop?
 		end
 	end
 	return if #options > 0 then options[#options].stop else nil
+end
+
+-- Another stop in the same building as `prev` (Milestone 4D): its counter now and then (when it
+-- has one, and it's free), otherwise another display. Nil if there's nowhere free.
+local function pickInside(w: Walker, prev: Pedestrians.Stop): Pedestrians.Stop?
+	local counter: Pedestrians.Stop? = nil
+	local total = 0
+	local options: { { stop: Pedestrians.Stop, weight: number } } = {}
+	for _, s in Pedestrians.STOPS do
+		if s.area ~= prev.area or s == prev or not usable(w, s) then
+			continue
+		end
+		if s.checkout then
+			counter = s
+		else
+			local weight = math.max(s.weights[w.role] or 0, 0.05)
+			table.insert(options, { stop = s, weight = weight })
+			total += weight
+		end
+	end
+	if counter and (#options == 0 or w.random:NextNumber() < Pedestrians.TO_COUNTER) then
+		return counter
+	end
+	local roll = w.random:NextNumber() * total
+	for _, o in options do
+		roll -= o.weight
+		if roll <= 0 then
+			return o.stop
+		end
+	end
+	return if #options > 0 then options[#options].stop else nil
+end
+
+-- What they do on arriving at a stop: stand there for a while; or, at a bench, turn round, sit down
+-- on the seat, and stand up again in front of it.
+local function stopLegs(w: Walker, stop: Pedestrians.Stop): { Routine.Leg }
+	local r = w.random
+	local at = nodes[stop.at]
+	local face = stop.face
+	local yaw = if face then Routine.yaw(at[1], at[2], face[1], face[2]) else nil
+	local seat = stop.sit
+	if seat then
+		return {
+			{ seconds = 0.8, pose = "Idle", face = yaw },
+			{ seconds = between(r, stop.seconds), pose = "Sit", face = yaw, at = { seat[1], seat[2] } },
+			{ seconds = 0.7, pose = "Idle", face = yaw, at = { at[1], at[2] } },
+		}
+	end
+	return { { seconds = between(r, stop.seconds), pose = stop.pose, face = yaw } }
 end
 
 -- The edge farthest from every player, for someone coming in (so nobody sees them appear).
@@ -424,6 +495,8 @@ nextPlan = function(w: Walker)
 		w.plan = { t0 = now(), activity = "Arriving", legs = { { walk = { { p[1], p[2] } } } } }
 		here = Routine.at(w.plan, now())
 	end
+	-- the stop they've just been at (when they were there for it, not moved on by a job)
+	local prev = if w.stop and w.node == w.stop.at then w.stop else nil
 	free(w)
 	local route: { string }?
 	-- Joggers run on to another point of their loop, now and then stopping for a breather.
@@ -450,9 +523,17 @@ nextPlan = function(w: Walker)
 		planTo(w, here.x, here.z, route, if exit then "Leaving" else "Jog", false, after)
 		return
 	end
-	-- Everyone else: a stop, or now and then off home.
+	-- Everyone else: inside a building, often another stop there (until they've been to the
+	-- counter); otherwise a stop anywhere, or now and then off home.
 	local manner = Pedestrians.MANNERS[w.role]
-	local stop = if r:NextNumber() < manner.exit and not isEdge(w.node) then nil else pickStop(w)
+	local stop: Pedestrians.Stop? = nil
+	if prev and prev.area and not prev.checkout and r:NextNumber() < Pedestrians.STAY then
+		stop = pickInside(w, prev)
+	end
+	if not stop then
+		local leaving = if prev and prev.checkout then prev.area else nil
+		stop = if r:NextNumber() < manner.exit and not isEdge(w.node) then nil else pickStop(w, leaving)
+	end
 	if not stop then
 		local to = Pedestrians.EDGES[r:NextInteger(1, #Pedestrians.EDGES)]
 		route = Routine.path(nodes, Pedestrians.links, w.node, to)
@@ -467,15 +548,7 @@ nextPlan = function(w: Walker)
 	end
 	w.stop = stop
 	taken[stop] = w.id
-	local at = nodes[stop.at]
-	local face = stop.face
-	planTo(w, here.x, here.z, route, stop.at, not here.moving, {
-		{
-			seconds = between(r, stop.seconds),
-			pose = stop.pose,
-			face = if face then Routine.yaw(at[1], at[2], face[1], face[2]) else nil,
-		},
-	})
+	planTo(w, here.x, here.z, route, stop.at, not here.moving, stopLegs(w, stop))
 end
 
 -- A job started where someone is stopped (or headed): they move on.
@@ -504,10 +577,10 @@ local function checkJobs()
 	end
 end
 
--- Where a pedestrian is right now; nil if there's no such pedestrian.
-function PedestrianService.where(id: string): Routine.State?
+-- Where a pedestrian is right now (or at server time `t`); nil if there's no such pedestrian.
+function PedestrianService.where(id: string, t: number?): Routine.State?
 	local w = walkers[id]
-	return w and Routine.at(w.plan, now())
+	return w and Routine.at(w.plan, t or now())
 end
 
 -- Every pedestrian's id (for traffic to look out for them).

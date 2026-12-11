@@ -150,3 +150,22 @@ Noncritical, accepted to keep Living Maplewood moving ([TRAFFIC.md](TRAFFIC.md))
 - **Easing past a player** drives through them at walking pace (traffic has no collisions). A short
   horn tap first would make it read better.
 - **More variety:** more colors per type (two-tone, roof racks) or a fifth type (a small hatchback).
+
+## Active businesses and public spaces (2026-12-10)
+
+Noncritical, accepted to keep Living Maplewood moving ([BUSINESSES.md](BUSINESSES.md)).
+
+- **Sitting down and standing up** is a quick change of pose, not a lowering motion. A short
+  blend in and out of the sitting animation would look smoother. The dog also moves a step when
+  its walker sits or stands.
+- **Fountain and playground benches** are not used: the fountain benches sit tight to the rim and
+  the playground benches are off the walking paths. Add spots for them if the park looks empty
+  there.
+- **The gazebo** is only stopped at outside, as before; no one goes in or sits inside it.
+- **Narrow aisles:** when two people pass in a shop aisle, the step-aside that keeps them apart can
+  bring them close to a shelf. Rare with 3 shoppers; worth a look if more go inside.
+- **Shop owners never go outside** (to sweep, to the produce stand, for a break). Add an outside
+  spot or two once shop jobs and purchases exist, so it never gets in their way.
+- **Counter visits** are standing only. A short hand-over gesture at the till would read better.
+- **The Community Center** has visitors only in the lobby; the meeting rooms and offices aren't
+  used.

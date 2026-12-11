@@ -18,6 +18,8 @@ local PedestrianDogs = {}
 
 local LAG = 0.55 -- seconds behind its walker along their path
 local SIDE = 1.7 -- studs to the walker's right
+local SIT_AHEAD = 2 -- while the walker sits: studs out in front of the bench seat
+local SIT_SIDE = 1 -- and to the walker's right
 local TURN_RATE = 6
 local MAX_TURN = 4
 local LEASH_COLOR = Color3.fromRGB(40, 64, 120)
@@ -206,6 +208,12 @@ function PedestrianDogs.step(
 	local yaw = if s.moving then s.yaw else walker.yaw
 	local rx, rz = math.cos(yaw), -math.sin(yaw)
 	local x, z = s.x + rx * SIDE, s.z + rz * SIDE
+	if s.pose == "Sit" or walker.pose == "Sit" then
+		-- the walker is on a bench: the dog waits on the ground in front of it, by their feet
+		local seated = if s.pose == "Sit" then s else walker
+		x = seated.x - math.sin(seated.yaw) * SIT_AHEAD + rx * SIT_SIDE
+		z = seated.z - math.cos(seated.yaw) * SIT_AHEAD + rz * SIT_SIDE
+	end
 	local heading = dog.heading or yaw
 	local wantHeading = yaw
 	local nowClock = os.clock()

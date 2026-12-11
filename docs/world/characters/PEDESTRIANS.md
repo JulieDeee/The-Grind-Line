@@ -11,8 +11,9 @@ and `src/client/Controllers/PedestrianDogs.luau` (their dogs).
 
 ## Who is out
 
-`POPULATION` in the config, 11 at once by default: 5 out for a stroll, 2 walking a dog, 2 joggers
-and 2 window shoppers. Raise or lower any of them there. Someone who heads off out of the
+`POPULATION` in the config, 11 at once by default: 4 out for a stroll, 2 walking a dog, 2 joggers
+and 3 shoppers (since 4D, who mostly go into the shops: [BUSINESSES.md](../BUSINESSES.md)). Raise
+or lower any of them there. Someone who heads off out of the
 neighborhood comes back 6 to 20 seconds later as a different body from the library (same role),
 walking in from whichever street end is farthest from every player, so nobody sees them appear.
 

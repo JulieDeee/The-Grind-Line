@@ -11,6 +11,10 @@
 -- They keep to the public walking network below: sidewalks, park paths and the Community Center
 -- walks, crossing streets only on the painted crosswalks (and looking both ways first). They never
 -- go onto anyone's lot. Places are world x and z; the screen finds the ground.
+--
+-- Since Milestone 4D they also go inside: the three Main Street shops (browsing, then often the
+-- counter before they leave) and the Community Center lobby, through the front doors, which open
+-- for them (DOORS, DoorwayService). And they sit on the park and forecourt benches now and then.
 
 local Pedestrians = {}
 
@@ -18,10 +22,12 @@ local Pedestrians = {}
 -- How many are out at once, by role. Raise these to fill the streets more.
 ----------------------------------------------------------------------------------------------------
 Pedestrians.POPULATION = {
-	casual = 5, -- strolling between the park, the shops, the corners and the green
+	casual = 4, -- strolling between the park, the shops, the corners and the green
 	dog = 2, -- walking a dog (their own dog, nothing to do with the dog-walking job)
 	jogger = 2, -- running laps of the park and the block
-	shopper = 2, -- looking in the shop windows on Main Street
+	-- shopping on Main Street: the windows and, since Milestone 4D, inside the shops (one of the
+	-- strollers became a shopper, so the crowd is the same size)
+	shopper = 3,
 }
 
 ----------------------------------------------------------------------------------------------------
@@ -42,6 +48,10 @@ export type Template = {
 	-- Their size against the body as generated: teenagers 93%, as the generator makes them full
 	-- adult height.
 	size: number,
+	-- Sitting (Milestone 4D): how high their root sits above the seat, so the backs of their thighs
+	-- rest on it. Measured on each body in the sitting pose: the hips and knees come level about a
+	-- stud below the root, and the thigh's thickness takes it the rest of the way.
+	sitLift: number,
 }
 
 local function template(
@@ -49,7 +59,8 @@ local function template(
 	kind: string,
 	roles: { string },
 	walkPace: number,
-	runPace: number?
+	runPace: number?,
+	sitLift: number?
 ): Template
 	local set = {}
 	for _, r in roles do
@@ -63,30 +74,32 @@ local function template(
 		runAnimationPace = runPace or 10.3,
 		walkWeight = if kind == "senior" then 0.6 else 0.7,
 		size = if kind == "teen" then 0.93 else 1,
+		sitLift = sitLift or 1.35,
 	}
 end
 
--- Paces measured on each body (Roblox's default R15 walk and run).
+-- Paces measured on each body (Roblox's default R15 walk and run), and how high each sits.
 Pedestrians.TEMPLATES = {
-	ManVest = template("ManVest", "man", { "casual", "dog" }, 7.7),
-	ManHoodie = template("ManHoodie", "man", { "casual", "shopper", "dog" }, 7.8),
-	ManRunner = template("ManRunner", "man", { "jogger" }, 7.7, 9.8),
-	WomanCardigan = template("WomanCardigan", "woman", { "casual", "dog", "shopper" }, 7.9, 10.3),
-	WomanTote = template("WomanTote", "woman", { "casual", "shopper" }, 8.2),
-	WomanRunner = template("WomanRunner", "woman", { "jogger" }, 8.2, 10.7),
-	TeenBoy = template("TeenBoy", "teen", { "casual", "jogger" }, 7.6, 10),
-	TeenGirl = template("TeenGirl", "teen", { "casual", "shopper" }, 7.3),
-	SeniorMan = template("SeniorMan", "senior", { "casual", "dog" }, 6.6),
-	SeniorWoman = template("SeniorWoman", "senior", { "casual", "shopper" }, 5.3),
+	ManVest = template("ManVest", "man", { "casual", "dog" }, 7.7, nil, 1.4),
+	ManHoodie = template("ManHoodie", "man", { "casual", "shopper", "dog" }, 7.8, nil, 1.3),
+	ManRunner = template("ManRunner", "man", { "jogger" }, 7.7, 9.8, 1.4),
+	WomanCardigan = template("WomanCardigan", "woman", { "casual", "dog", "shopper" }, 7.9, 10.3, 1.35),
+	WomanTote = template("WomanTote", "woman", { "casual", "shopper" }, 8.2, nil, 1.35),
+	WomanRunner = template("WomanRunner", "woman", { "jogger" }, 8.2, 10.7, 1.35),
+	TeenBoy = template("TeenBoy", "teen", { "casual", "jogger" }, 7.6, 10, 1.25),
+	TeenGirl = template("TeenGirl", "teen", { "casual", "shopper" }, 7.3, nil, 1.35),
+	SeniorMan = template("SeniorMan", "senior", { "casual", "dog" }, 6.6, nil, 1.5),
+	SeniorWoman = template("SeniorWoman", "senior", { "casual", "shopper" }, 5.3, nil, 1.55),
 }
 
--- The animations they all share: Roblox's default R15 walk and run (free for any game) and the
--- standing ones made for the customers.
+-- The animations they all share: Roblox's default R15 walk, run and sit (free for any game) and
+-- the standing ones made for the customers.
 Pedestrians.ANIMATIONS = {
 	Walk = "rbxassetid://507777826",
 	Run = "rbxassetid://507767714",
 	Idle = "rbxassetid://75408011142073",
 	Look = "rbxassetid://96723954034422",
+	Sit = "rbxassetid://2506281703",
 }
 
 -- Walking speed (studs a second) by kind, at least and at most: each pedestrian gets their own.
@@ -238,6 +251,211 @@ do
 	table.insert(links, l)
 end
 
+----------------------------------------------------------------------------------------------------
+-- Inside (Milestone 4D). Each building's front door has a spot out front and one just inside; the
+-- link between them is a doorway, walked down the middle (no keeping right) so nobody brushes the
+-- frame. The spots inside keep to the aisles, clear of the fixtures, and away from the counters'
+-- purchase points and the Community Center's service points (KEEP_CLEAR), which later milestones
+-- use. The owners have their own spots (Config/Residents), so nobody stands where they work.
+----------------------------------------------------------------------------------------------------
+local inside: { [string]: { number } } = {
+	-- Maple Market (the door at x 49; the counter by the west wall, two aisles of shelves, the
+	-- dairy case, bakery and cooler along the back, cereal on the east wall, produce in the windows)
+	M_Out = { 49, -30 },
+	M_In = { 49, -41.5 },
+	M_Mid = { 49, -46 },
+	M_Back = { 49, -57.5 },
+	M_Produce = { 65, -41.5 },
+	M_Aisle = { 45.5, -50.5 },
+	M_Bakery = { 45, -58 },
+	M_Dairy = { 38, -58 },
+	M_Drinks = { 63, -58 },
+	M_Canned = { 31.5, -53 },
+	M_Cereal = { 66.5, -50 },
+	M_Checkout = { 39.2, -43.5 }, -- beside the purchase point (x 34.9-37.7), facing the till
+	-- Spoke & Pedal (the door at x 111.5; bicycles on the floor at x 88, 94 and 100 and up on the
+	-- back wall, the counter at the back right)
+	K_Out = { 111.5, -30 },
+	K_In = { 111.5, -41.5 },
+	K_Window = { 100, -40.8 },
+	K_BikeNear = { 102.5, -47 },
+	K_BikeFar = { 90.5, -47 },
+	K_FarNorth = { 91, -41.5 }, -- round the bicycle at x 94
+	K_FarSouth = { 91, -52.5 },
+	K_Wall = { 95, -58.5 },
+	K_Counter = { 103.6, -52.2 }, -- west of the purchase point (x 106-114)
+	-- Threads (the door at x 135; two rows of three racks, the counter at the back left)
+	T_Out = { 135, -30 },
+	T_In = { 135, -41.5 },
+	T_Window = { 148, -40.8 },
+	T_North = { 143, -44 },
+	T_NorthEast = { 152.5, -44 },
+	T_Mid = { 143, -50 },
+	T_MidEast = { 152.5, -50 },
+	T_SouthEast = { 152.5, -55.8 },
+	T_Rack1 = { 157.5, -43.8 },
+	T_Rack2 = { 157.5, -50 },
+	T_Rack3 = { 137.5, -50 },
+	T_Rack4 = { 157.5, -55.8 },
+	T_Counter = { 144.2, -55.5 }, -- east of the purchase point (x 134-142)
+	-- The Community Center: the front walk, the portico and the lobby (the door at z -118)
+	C_Front = { 31, -118 },
+	C_Porch = { 41, -118 },
+	C_Lobby = { 52, -118 },
+	C_Board = { 59.5, -128.9 }, -- the job board (its service point ends at z -130.5)
+	C_Notices = { 56.5, -106.5 }, -- the notice board over the south bench
+}
+for name, p in inside do
+	nodes[name] = p
+end
+for _, l in
+	{
+		-- Maple Market
+		{ "N_Groc", "M_Out" },
+		{ "M_In", "M_Mid" },
+		{ "M_In", "M_Produce" },
+		{ "M_In", "M_Checkout" },
+		{ "M_Mid", "M_Aisle" },
+		{ "M_Mid", "M_Back" },
+		{ "M_Back", "M_Bakery" },
+		{ "M_Back", "M_Dairy" },
+		{ "M_Back", "M_Drinks" },
+		{ "M_Dairy", "M_Canned" },
+		{ "M_Drinks", "M_Cereal" },
+		-- Spoke & Pedal
+		{ "N_Bike", "K_Out" },
+		{ "K_In", "K_Window" },
+		{ "K_In", "K_BikeNear" },
+		{ "K_Window", "K_FarNorth" },
+		{ "K_FarNorth", "K_BikeFar" },
+		{ "K_BikeFar", "K_FarSouth" },
+		{ "K_FarSouth", "K_Wall" },
+		{ "K_Wall", "K_Counter" },
+		{ "K_BikeNear", "K_Counter" },
+		-- Threads
+		{ "N_Cloth", "T_Out" },
+		{ "T_In", "T_Window" },
+		{ "T_In", "T_North" },
+		{ "T_North", "T_NorthEast" },
+		{ "T_NorthEast", "T_Rack1" },
+		{ "T_North", "T_Mid" },
+		{ "T_Mid", "T_Rack3" },
+		{ "T_Mid", "T_Counter" },
+		{ "T_NorthEast", "T_MidEast" },
+		{ "T_MidEast", "T_Rack2" },
+		{ "T_MidEast", "T_SouthEast" },
+		{ "T_SouthEast", "T_Rack4" },
+		-- the Community Center
+		{ "E_CC", "C_Front" },
+		{ "C_Front", "C_Porch" },
+		{ "C_Lobby", "C_Board" },
+		{ "C_Lobby", "C_Notices" },
+	}
+do
+	table.insert(links, l)
+end
+
+-- The front doors: walked straight through the middle. `door` is the door model's path under
+-- Workspace; DoorwayService opens it for anyone (a pedestrian or a customer) about to pass.
+export type Doorway = { a: string, b: string, door: { string }, x: number, z: number }
+Pedestrians.DOORWAYS = {
+	{
+		a = "M_Out",
+		b = "M_In",
+		door = { "MainStreet", "Grocery", "Building", "FrontWall", "Entrance", "Door" },
+		x = 49,
+		z = -38.5,
+	},
+	{
+		a = "K_Out",
+		b = "K_In",
+		door = { "MainStreet", "BikeShop", "Building", "FrontWall", "Entrance", "Door" },
+		x = 111.5,
+		z = -38.6,
+	},
+	{
+		a = "T_Out",
+		b = "T_In",
+		door = { "MainStreet", "Clothing", "Building", "FrontWall", "Entrance", "Door" },
+		x = 135,
+		z = -38.5,
+	},
+	{
+		a = "C_Porch",
+		b = "C_Lobby",
+		door = { "CommunityCenter", "CenterBlock", "Building", "FrontWall", "Door" },
+		x = 46.5,
+		z = -118,
+	},
+} :: { Doorway }
+for _, d in Pedestrians.DOORWAYS do
+	table.insert(links, { d.a, d.b })
+end
+-- How near (studs) someone comes before the door opens for them, and how far ahead (seconds) it
+-- looks, so it's open before they reach it.
+Pedestrians.DOOR_REACH = 4
+Pedestrians.DOOR_AHEAD = 1.5
+
+-- Other tight ways that are walked down the middle too (no keeping right): between Threads' racks
+-- to its counter.
+Pedestrians.NARROW = { { "T_Mid", "T_Counter" } }
+
+-- Where nobody stands or walks (x0, z0, x1, z1): the counters, their purchase points and the
+-- Community Center's desk and service points, kept clear for players (tested, with every
+-- customer's spots too).
+Pedestrians.KEEP_CLEAR = {
+	{ 32.1, -47.2, 37.7, -39.8 }, -- Maple Market: the counter and its checkout point
+	{ 105.8, -56.4, 114.2, -50.8 }, -- Spoke & Pedal: the counter and the bicycle purchase point
+	{ 133.8, -59.4, 142.2, -53.8 }, -- Threads: the counter and its checkout point
+	{ 72.4, -125, 78.3, -111 }, -- the City Contracts desk and its service point
+	{ 52, -134, 61, -130.5 }, -- the job board's service point
+}
+
+----------------------------------------------------------------------------------------------------
+-- Benches (Milestone 4D): somewhere to sit for a while. Each bench is where it stands in the place
+-- (its pivot on the ground, x and z) and the way a sitter faces (its look direction). They walk to
+-- a spot just in front, turn round, sit down on the seat just in front of the backrest, and
+-- stand up at the front spot again when they go. The park's are on the loop path's outer edge,
+-- facing in; the Community Center's either side of its front walk.
+----------------------------------------------------------------------------------------------------
+export type Bench = { id: string, x: number, z: number, lx: number, lz: number, from: string? }
+Pedestrians.BENCHES = {
+	{ id = "P_BenchNE", x = -118.8, z = -83.3, lx = -0.97, lz = -0.24 },
+	{ id = "P_BenchNW", x = -181.2, z = -83.3, lx = 0.97, lz = -0.24 },
+	{ id = "P_BenchSW", x = -181.2, z = -132.7, lx = 0.97, lz = 0.24 },
+	{ id = "P_BenchSE", x = -118.8, z = -132.7, lx = -0.97, lz = 0.24 },
+	{ id = "P_BenchN1", x = -133, z = -55.6, lx = -0.7, lz = -0.71 },
+	{ id = "P_BenchN2", x = -167, z = -55.6, lx = 0.7, lz = -0.71 },
+	{ id = "P_BenchS2", x = -167, z = -160.4, lx = 0.7, lz = 0.71 },
+	{ id = "P_BenchS1", x = -133, z = -160.4, lx = -0.7, lz = 0.71 },
+	{ id = "C_BenchNorth", x = 27, z = -110.5, lx = 0, lz = -1, from = "C_Front" },
+	{ id = "C_BenchSouth", x = 27, z = -125.5, lx = 0, lz = 1, from = "C_Front" },
+} :: { Bench }
+Pedestrians.BENCH_FRONT = 1.3 -- studs in front of the bench where they stand, off the seat edge
+Pedestrians.BENCH_SEAT = 0.2 -- studs in front of the bench's middle where they sit
+-- The bench's front spot and its seat.
+function Pedestrians.benchSpots(b: Bench): ({ number }, { number })
+	local f, s = Pedestrians.BENCH_FRONT, Pedestrians.BENCH_SEAT
+	return { round(b.x + b.lx * f), round(b.z + b.lz * f) }, { b.x + b.lx * s, b.z + b.lz * s }
+end
+for _, b in Pedestrians.BENCHES do
+	local front = Pedestrians.benchSpots(b)
+	nodes[b.id] = front
+	-- reached from the nearest point of the park loop, unless it says where from
+	local from = b.from
+	if not from then
+		local best = math.huge
+		for i = 0, RING - 1 do
+			local r = nodes[`R{i}`]
+			local d = (r[1] - front[1]) ^ 2 + (r[2] - front[2]) ^ 2
+			if d < best then
+				from, best = `R{i}`, d
+			end
+		end
+	end
+	table.insert(links, { from :: string, b.id })
+end
+
 Pedestrians.nodes = nodes
 Pedestrians.links = links
 Pedestrians.PARK = PARK
@@ -264,6 +482,11 @@ export type Stop = {
 	face: { number }?,
 	property: string?,
 	weights: { [string]: number }, -- by role
+	-- Milestone 4D:
+	area: string?, -- inside a building: after it they often stay for another stop there (STAY)
+	checkout: boolean?, -- a shop's counter: after it they leave the building
+	busyWith: string?, -- a job (Config/Jobs id) that keeps them away while anyone has one running
+	sit: { number }?, -- a bench seat: they sit there facing `face`, then stand up at `at`
 }
 
 local FOUNTAIN = { PARK.x, PARK.z }
@@ -309,6 +532,92 @@ Pedestrians.STOPS = {
 	stop("E_Birch", "Idle", { 3, 7 }, { 18, 160 }, nil, { casual = 0.5, dog = 1 }),
 	stop("W_Birch", "Idle", { 3, 7 }, { -60, 112 }, nil, { dog = 1 }),
 }
+
+-- Inside (Milestone 4D): browsing the shops and the Community Center lobby. Shoppers mostly; a
+-- stroller now and then. Dog walkers stay out (no dogs in the shops).
+local function browse(
+	area: string,
+	property: string,
+	at: string,
+	face: { number },
+	seconds: { number },
+	weights: { [string]: number }
+): Stop
+	local s = stop(at, "Look", seconds, face, property, weights)
+	s.area = area
+	return s
+end
+local SHOPPING = { shopper = 1, casual = 0.12 }
+local LOBBY = { shopper = 0.3, casual = 0.3 }
+local function scaled(w: { [string]: number }, k: number): { [string]: number }
+	local out = {}
+	for role, n in w do
+		out[role] = n * k
+	end
+	return out
+end
+for _, s in
+	{
+		-- Maple Market
+		browse("Market", "Maple Market", "M_Produce", { 65, -37 }, { 8, 15 }, scaled(SHOPPING, 1)),
+		browse("Market", "Maple Market", "M_Aisle", { 41, -50.5 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Market", "Maple Market", "M_Bakery", { 45, -63 }, { 6, 12 }, scaled(SHOPPING, 0.8)),
+		browse("Market", "Maple Market", "M_Dairy", { 38, -63 }, { 6, 12 }, scaled(SHOPPING, 0.7)),
+		browse("Market", "Maple Market", "M_Drinks", { 63, -63 }, { 6, 12 }, scaled(SHOPPING, 0.7)),
+		browse("Market", "Maple Market", "M_Canned", { 27, -53 }, { 6, 12 }, scaled(SHOPPING, 0.5)),
+		browse("Market", "Maple Market", "M_Cereal", { 71, -50 }, { 6, 12 }, scaled(SHOPPING, 0.5)),
+		-- Spoke & Pedal
+		browse("Bikes", "Spoke & Pedal", "K_Window", { 100, -37 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Bikes", "Spoke & Pedal", "K_BikeNear", { 100, -47 }, { 10, 18 }, scaled(SHOPPING, 1)),
+		browse("Bikes", "Spoke & Pedal", "K_BikeFar", { 88, -47 }, { 10, 18 }, scaled(SHOPPING, 0.8)),
+		browse("Bikes", "Spoke & Pedal", "K_Wall", { 95, -63 }, { 6, 12 }, scaled(SHOPPING, 0.5)),
+		-- Threads
+		browse("Clothes", "Threads", "T_Window", { 148, -37 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Clothes", "Threads", "T_Rack1", { 157.5, -47 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Clothes", "Threads", "T_Rack2", { 157.5, -53 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Clothes", "Threads", "T_Rack3", { 137.5, -47 }, { 8, 15 }, scaled(SHOPPING, 0.8)),
+		browse("Clothes", "Threads", "T_Rack4", { 157.5, -53 }, { 8, 15 }, scaled(SHOPPING, 0.6)),
+		-- the Community Center lobby
+		browse("Center", "Community Center", "C_Board", { 59.5, -134 }, { 8, 16 }, LOBBY),
+		browse("Center", "Community Center", "C_Notices", { 56.5, -102 }, { 6, 12 }, LOBBY),
+	}
+do
+	table.insert(Pedestrians.STOPS, s)
+end
+-- The shop counters: after browsing, they often step up to the counter for a moment, then leave.
+-- (Nobody buys anything yet.) The market's stays free while a grocery order waits there.
+for _, c in
+	{
+		{ "Market", "Maple Market", "M_Checkout", { 33, -43.5 }, "GroceryDelivery" },
+		{ "Bikes", "Spoke & Pedal", "K_Counter", { 110, -52.2 } },
+		{ "Clothes", "Threads", "T_Counter", { 138, -55.2 } },
+	}
+do
+	local s = stop(c[3], "Idle", { 5, 10 }, c[4], c[2], { shopper = 0.1 })
+	s.area, s.checkout, s.busyWith = c[1], true, c[5]
+	table.insert(Pedestrians.STOPS, s)
+end
+-- Chance, after a stop inside a building, of another stop in there (a shop's counter included).
+Pedestrians.STAY = 0.7
+-- Of those, the chance it is the shop's counter (when there is one and it's free).
+Pedestrians.TO_COUNTER = 0.45
+
+-- The benches: a sit of a while. Strollers like them most; some dog walkers rest too (the dog sits
+-- by them); now and then a shopper.
+for _, b in Pedestrians.BENCHES do
+	local front, seat = Pedestrians.benchSpots(b)
+	local park = string.sub(b.id, 1, 2) == "P_"
+	local s = stop(
+		b.id,
+		"Sit",
+		{ 15, 35 },
+		{ front[1] + b.lx * 10, front[2] + b.lz * 10 },
+		if park then "Maplewood Park" else "Community Center",
+		if park then { casual = 0.6, dog = 0.35, shopper = 0.15 } else { casual = 0.4, shopper = 0.2 }
+	)
+	s.sit = seat
+	table.insert(Pedestrians.STOPS, s)
+end
 
 -- Joggers run on from one of these to another, with no stops (now and then a short breather).
 Pedestrians.JOG_TO = {

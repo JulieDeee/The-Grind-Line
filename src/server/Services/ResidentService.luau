@@ -148,11 +148,21 @@ local function checkJobs()
 	end
 end
 
--- Where a resident is right now (x, z on the ground) and what they're doing; nil if there's no
--- such resident.
-function ResidentService.where(npcId: string): Routine.State?
+-- Where a resident is right now (or at server time `t`; x, z on the ground) and what they're
+-- doing; nil if there's no such resident.
+function ResidentService.where(npcId: string, t: number?): Routine.State?
 	local l = live[npcId]
-	return l and Routine.at(l.plan, now())
+	return l and Routine.at(l.plan, t or now())
+end
+
+-- Every resident's customer id.
+function ResidentService.ids(): { string }
+	local out = {}
+	for id in live do
+		table.insert(out, id)
+	end
+	table.sort(out)
+	return out
 end
 
 -- The activity a resident is on ("Safe" while keeping clear of a job).

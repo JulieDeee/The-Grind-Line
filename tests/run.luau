@@ -1465,9 +1465,9 @@ test("pedestrians: a library of bodies and a small, adjustable crowd", function(
 	eq(Pedestrians.POPULATION.dog, 2, "two dog walkers")
 	eq(Pedestrians.POPULATION.jogger >= 1 and Pedestrians.POPULATION.jogger <= 2, true, "one or two joggers")
 	eq(
-		Pedestrians.POPULATION.shopper >= 1 and Pedestrians.POPULATION.shopper <= 2,
+		Pedestrians.POPULATION.shopper >= 1 and Pedestrians.POPULATION.shopper <= 3,
 		true,
-		"one or two shoppers"
+		"one to three shoppers"
 	)
 	eq(
 		Pedestrians.POPULATION.casual >= 4 and Pedestrians.POPULATION.casual <= 6,
@@ -1581,6 +1581,218 @@ test("pedestrians keep to sidewalks and paths, and cross only at crosswalks", fu
 	end
 	for _, name in Pedestrians.EDGES do
 		eq(nodes[name] ~= nil, true, `edge {name}`)
+	end
+end)
+
+-- Active businesses and public spaces (Milestone 4D) --------------------------
+test("a stand can be a short step away, and what follows carries on from there", function()
+	local plan: Routine.Plan = {
+		t0 = 0,
+		activity = "Bench",
+		legs = {
+			{ walk = { { 0, 0 }, { 10, 0 } }, speed = 5 },
+			{ seconds = 1, pose = "Idle", face = 0 },
+			{ seconds = 10, pose = "Sit", face = 0, at = { 10, 1 } },
+			{ seconds = 1, pose = "Idle", face = 0, at = { 10, 0 } },
+		},
+	}
+	local s = Routine.at(plan, 2.5)
+	eq(s.x == 10 and s.z == 0 and s.pose == "Idle", true, "turns round in front first")
+	s = Routine.at(plan, 6)
+	eq(s.x == 10 and s.z == 1 and s.pose == "Sit" and not s.moving, true, "sits on the seat")
+	s = Routine.at(plan, 13.5)
+	eq(s.x == 10 and s.z == 0 and s.pose == "Idle", true, "stands up in front again")
+	s = Routine.at(plan, 20)
+	eq(s.done and s.x == 10 and s.z == 0, true, "the plan ends where they stood up")
+end)
+
+-- Fixtures inside the buildings (x0, z0, x1, z1), from the place: walks keep clear of them.
+local FIXTURES = {
+	{ 35.9, -53.3, 43.1, -48 }, -- Maple Market: the west aisle's shelves
+	{ 54.9, -53.3, 62.1, -48 }, -- the east aisle's shelves
+	{ 27, -59.9, 28.8, -48.5 }, -- canned goods (west wall)
+	{ 69.2, -59.8, 71, -42.2 }, -- cereal and snacks (east wall)
+	{ 28, -62.7, 70, -60.6 }, -- dairy case, bakery, drinks cooler (back wall)
+	{ 29.4, -38.6, 42.6, -36 }, -- produce tables in the windows
+	{ 55.4, -38.6, 68.6, -36 },
+	{ 28.6, -33.7, 43.2, -31.1 }, -- produce stands on the sidewalk
+	{ 54.8, -33.7, 69.4, -31.1 },
+	{ 87.7, -49.6, 88.3, -44.4 }, -- Spoke & Pedal: the bicycles on the floor
+	{ 99.7, -49.6, 100.3, -44.4 },
+	{ 92.9, -49.7, 95.1, -44.3 }, -- the bicycle between them
+	{ 85.2, -38.4, 106.8, -35.4 }, -- the window platform
+	{ 86.9, -29.9, 96.1, -27.5 }, -- the bike rack out front
+	{ 140.6, -38.4, 163.4, -35.4 }, -- Threads: the window platform
+	{ 54, -104.5, 59, -102.7 }, -- the Community Center lobby bench
+}
+for _, x in { 138, 148, 158 } do
+	table.insert(FIXTURES, { x - 2.6, -47.9, x + 2.6, -46.1 }) -- Threads' racks, two rows
+	table.insert(FIXTURES, { x - 2.6, -53.9, x + 2.6, -52.1 })
+end
+
+-- How far (x, z) is outside a box (negative: inside).
+local function outside(box: { number }, x: number, z: number): number
+	local dx = math.max(box[1] - x, x - box[3])
+	local dz = math.max(box[2] - z, z - box[4])
+	if dx <= 0 and dz <= 0 then
+		return math.max(dx, dz)
+	end
+	return math.sqrt(math.max(dx, 0) ^ 2 + math.max(dz, 0) ^ 2)
+end
+
+-- Every point (with a lane either side) along the links of a network.
+local function alongLinks(
+	nodes: { [string]: { number } },
+	links: { { string } },
+	laneOf: (a: string, b: string) -> number,
+	visit: (x: number, z: number, what: string) -> ()
+)
+	for _, l in links do
+		local a, b = nodes[l[1]], nodes[l[2]]
+		local len = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
+		local ux, uz = (b[1] - a[1]) / len, (b[2] - a[2]) / len
+		local lane = laneOf(l[1], l[2])
+		for i = 0, math.ceil(len * 4) do
+			local f = math.min(1, i / (len * 4))
+			for _, side in { -lane, 0, lane } do
+				visit(
+					a[1] + (b[1] - a[1]) * f - uz * side,
+					a[2] + (b[2] - a[2]) * f + ux * side,
+					`{l[1]}-{l[2]}`
+				)
+			end
+		end
+	end
+end
+
+test("inside: shoppers and owners keep clear of counters, purchase points and fixtures", function()
+	local doorway = {}
+	for _, d in Pedestrians.DOORWAYS do
+		doorway[`{d.a}|{d.b}`], doorway[`{d.b}|{d.a}`] = true, true
+	end
+	for _, l in Pedestrians.NARROW do
+		doorway[`{l[1]}|{l[2]}`], doorway[`{l[2]}|{l[1]}`] = true, true
+	end
+	local crossing = {}
+	for _, c in Pedestrians.CROSSWALKS do
+		crossing[`{c.a}|{c.b}`], crossing[`{c.b}|{c.a}`] = true, true
+	end
+	local function pedLane(a: string, b: string): number
+		return if doorway[`{a}|{b}`]
+			then 0
+			elseif crossing[`{a}|{b}`] then Pedestrians.CROSS_LANE
+			else Pedestrians.LANE
+	end
+	local CLEAR = 0.6 -- the middle of anyone walking stays this far from a fixture's edge
+	local function check(x: number, z: number, what: string)
+		for i, box in Pedestrians.KEEP_CLEAR do
+			eq(outside(box, x, z) >= CLEAR, true, `{what} keeps clear of purchase point {i} at {x},{z}`)
+		end
+		for i, box in FIXTURES do
+			eq(outside(box, x, z) >= CLEAR, true, `{what} keeps clear of fixture {i} at {x},{z}`)
+		end
+	end
+	alongLinks(Pedestrians.nodes, Pedestrians.links, pedLane, check)
+	for id, def in Residents.list do
+		alongLinks(def.nodes, def.links, function()
+			return 0
+		end, function(x, z, what)
+			check(x, z, `{id} {what}`)
+		end)
+	end
+	-- the doors: walked straight through, down the middle
+	for _, d in Pedestrians.DOORWAYS do
+		local a, b = Pedestrians.nodes[d.a], Pedestrians.nodes[d.b]
+		eq(Routine.path(Pedestrians.nodes, Pedestrians.links, "N_Park", d.b) ~= nil, true, `{d.b} reachable`)
+		local f = (d.z - a[2]) / (b[2] - a[2])
+		local x = a[1] + (b[1] - a[1]) * f
+		local z = a[2] + (b[2] - a[2]) * f
+		if b[2] == a[2] then
+			f = (d.x - a[1]) / (b[1] - a[1])
+			x, z = d.x, a[2]
+		end
+		eq(f > 0 and f < 1, true, `{d.a}-{d.b} goes through its door`)
+		eq(math.abs(x - d.x) < 0.5 and math.abs(z - d.z) < 0.5, true, `{d.a}-{d.b} through the middle`)
+	end
+end)
+
+test("inside: shops to browse, a counter before leaving, and the lobby", function()
+	local areas: { [string]: { stops: number, counters: number, property: string } } = {}
+	for _, s in Pedestrians.STOPS do
+		if s.area then
+			local a = areas[s.area] or { stops = 0, counters = 0, property = s.property :: string }
+			areas[s.area] = a
+			eq(s.property, a.property, `{s.at}: one property per building`)
+			if s.checkout then
+				a.counters += 1
+			else
+				a.stops += 1
+			end
+			eq(s.weights.dog == nil, true, `{s.at}: no dogs inside`)
+		end
+	end
+	for _, name in { "Market", "Bikes", "Clothes" } do
+		eq(areas[name] ~= nil and areas[name].stops >= 4, true, `{name}: displays to browse`)
+		eq(areas[name] and areas[name].counters, 1, `{name}: one counter`)
+	end
+	eq(areas.Center ~= nil and areas.Center.stops >= 2 and areas.Center.counters == 0, true, "the lobby")
+	for _, s in Pedestrians.STOPS do
+		if s.at == "M_Checkout" then
+			eq(s.busyWith, "GroceryDelivery", "the market counter stays free for a grocery pickup")
+		end
+	end
+	eq(Pedestrians.STAY > 0 and Pedestrians.STAY < 1, true, "they leave in the end")
+	eq(Pedestrians.TO_COUNTER > 0 and Pedestrians.TO_COUNTER < 1, true, "the counter now and then")
+	-- the shop owners work inside, mostly at the till, and wait there during a job
+	for id, shop in { Russo = "Maple Market", Cooper = "Spoke & Pedal", Harper = "Threads" } do
+		local def = Residents.list[id]
+		eq(def.property, shop, `{id} keeps {shop}`)
+		for name, p in def.nodes do
+			eq(p[2] < -39, true, `{id} {name} is inside`)
+		end
+		local till, total = 0, 0
+		for _, a in def.activities do
+			total += a.weight
+			if a.at == "Till" then
+				till += a.weight
+			end
+		end
+		eq(till / total >= 0.45, true, `{id} is mostly at the till`)
+		eq(def.safe.default.at, "Till", `{id} waits at the till during a job`)
+	end
+	-- Mr. Collins greets visitors in the lobby, and waits there during a job
+	local collins = Residents.list.Collins
+	eq(collins.safe.default.at, "Reception", "Mr. Collins waits at reception")
+	local reception = false
+	for _, a in collins.activities do
+		reception = reception or a.at == "Reception"
+	end
+	eq(reception, true, "Mr. Collins has a reception spot")
+	-- Mrs. Foster's park routine is as it was
+	eq(#Residents.list.Foster.activities, 6, "Mrs. Foster keeps her routine")
+end)
+
+test("benches: walk up, turn round, sit on the seat, stand up again", function()
+	local n = 0
+	for _, b in Pedestrians.BENCHES do
+		local front, seat = Pedestrians.benchSpots(b)
+		eq(Pedestrians.nodes[b.id] ~= nil, true, `{b.id} is on the network`)
+		eq(math.abs(b.lx * b.lx + b.lz * b.lz - 1) < 0.02, true, `{b.id} faces one way`)
+		local toSeat = math.sqrt((seat[1] - b.x) ^ 2 + (seat[2] - b.z) ^ 2)
+		local toFront = math.sqrt((front[1] - b.x) ^ 2 + (front[2] - b.z) ^ 2)
+		eq(toSeat < 0.5 and toFront > 1 and toFront < 2.5, true, `{b.id} seat and front`)
+	end
+	for _, s in Pedestrians.STOPS do
+		if s.sit then
+			n += 1
+			eq(s.pose, "Sit", `{s.at} sits`)
+			eq(s.face ~= nil, true, `{s.at} faces out from the bench`)
+		end
+	end
+	eq(n, #Pedestrians.BENCHES, "every bench is a stop")
+	eq(Pedestrians.ANIMATIONS.Sit ~= nil, true, "a sitting animation")
+	for name, t in Pedestrians.TEMPLATES do
+		eq(t.sitLift > 1 and t.sitLift < 2, true, `{name} sits on the seat`)
 	end
 end)
 

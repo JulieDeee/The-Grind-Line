@@ -13,13 +13,16 @@ export type Point = { number }
 
 -- Walk along `points` at `speed` studs a second (moving with `pose`, "Walk" unless it says
 -- otherwise: "Run" for a jogger), or stand at the end of the last walk for `seconds` facing `face`
--- (yaw, radians; 0 faces -Z) with `pose` (an animation name, Config/Residents).
+-- (yaw, radians; 0 faces -Z) with `pose` (an animation name, Config/Residents). A stand can be
+-- `at` a spot a short step away instead (sitting down on a bench seat, then standing up in front
+-- of it again); the legs after it carry on from there.
 export type Leg = {
 	walk: { Point }?,
 	speed: number?,
 	seconds: number?,
 	pose: string?,
 	face: number?,
+	at: Point?,
 }
 
 export type Plan = {
@@ -125,6 +128,9 @@ function Routine.at(plan: Plan, t: number): State
 			end
 			pose = "Idle"
 		else
+			if leg.at then
+				x, z = leg.at[1], leg.at[2]
+			end
 			if leg.face then
 				yaw = leg.face
 			end

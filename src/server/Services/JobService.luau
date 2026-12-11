@@ -1556,6 +1556,17 @@ function JobService.activeAt(property: string): string?
 	return nil
 end
 
+-- Whether anyone has a job of this type (Config/Jobs id) running anywhere: shoppers keep off the
+-- Maple Market counter while a grocery order waits there (Milestone 4D).
+function JobService.running(jobId: string): boolean
+	for _, job in jobs do
+		if job.jobId == jobId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Every property and who has it (the Studio dev panel lists them).
 function JobService.reservations(): { [string]: Player }
 	return table.clone(reservedBy)
