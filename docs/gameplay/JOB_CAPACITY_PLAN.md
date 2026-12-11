@@ -8,17 +8,18 @@ part changes a job rule, so each needs your OK.
 Roblox puts up to 50 players in one server (this place's setting says 60). Maplewood has 17
 customers. Each customer's **property** (a house, a shop, an apartment, the Park, the Community
 Center) holds **one job at a time**, so two players never mow the same lawn. That means at most
-17 players can be working at once, and far fewer at low levels (updated 2026-12-11: Threads
-now calls from level 4, and Hartwell Hardware joined at level 4):
+17 players can be working at once, and fewer at low levels (updated 2026-12-11: Threads now calls
+from level 4, Hartwell Hardware joined at level 4, and the first version of this table missed that
+grocery delivery is a starter job that every grocery customer calls about from level 1):
 
 | Player level | Customers who can call | Most players working at once |
 |---|---|---:|
-| 1 | Mrs. Henderson, Brooks, Rivera | **3** |
-| 2 | + Alvarez, Priya | 5 |
-| 3 | + Nguyen, Kim, Morgan | 8 |
-| 4 | + Grant, Davis, Maple Market, Threads, Hartwell Hardware | 13 |
-| 5 | + Spoke & Pedal | 14 |
-| 6–10 | + Reed, Community Center, Park | 17 |
+| 1 | Mrs. Henderson, Brooks, Rivera; grocery orders from Kim, Morgan, Davis, Reed and Maple Market | **8** |
+| 2 | + Alvarez, Priya | 10 |
+| 3 | + Nguyen (Kim and Morgan already call with groceries) | 11 |
+| 4 | + Grant, Threads, Hartwell Hardware | 14 |
+| 5 | + Spoke & Pedal | 15 |
+| 6–10 | + Community Center, Park | 17 |
 
 It's worse in practice:
 - Higher-level players can still take the low-level customers.
@@ -33,7 +34,7 @@ takes a player to level 2, and level 3 comes about two jobs later.
 
 ### Part A: smaller servers now (your setting, no code)
 
-Set **Max Players** to **8** in Game Settings → Places → (this place) → Server Fill / Max Players.
+Set **Max Players** to **15** in Game Settings → Places → (this place) → Server Fill / Max Players.
 Raise it as the parts below land (the targets are at the end). This changes no gameplay; Roblox
 just opens more servers.
 
@@ -48,20 +49,18 @@ Each customer can have one order and one yard job going at the same time, with d
 
 **Adds at level 1:** +3 (Henderson, Brooks, Rivera each get a delivery and a yard job at once).
 
-### Part C: Maple Market orders open at level 1, several at once
+### Part C: several Maple Market orders at once
 
 **Now:**
-- Mr. Russo's market orders (delivered to Maplewood's houses for his customers) start at
-  level 4.
+- Mr. Russo's market orders (delivered to Maplewood's houses for his customers) already come from
+  level 1, since grocery delivery is a starter job.
 - Only one order runs at a time, because the order holds Maple Market.
 
 **Proposed:**
-- His market orders start at **level 1**. His other jobs (windows, pressure washing, leaves) stay
-  at level 4.
 - Up to **4 market orders** can be out at once, each to a different house, with different players.
 - The market's front window and sidewalk jobs aren't held by the orders.
 
-**Adds at level 1:** +4. Delivering for the market becomes the natural "always something to do"
+**Adds at level 1:** +3. Delivering for the market becomes the natural "always something to do"
 starter job.
 
 ### Part D: the big places become several work areas
@@ -100,11 +99,11 @@ customers are all booked. Someone will call soon.", and the next try comes soone
 
 | Player level | Now | + B (groceries) | + C (market orders) | + D (work areas) |
 |---|---:|---:|---:|---:|
-| 1 | 3 | 6 | **10** | 10 |
-| 2 | 5 | 8 | 12 | 12 |
-| 3 | 8 | 13 | 17 | 17 |
-| 4 | 13 | 19 | 23 | 23 |
-| 5 | 14 | 20 | 24 | 28 |
+| 1 | 8 | 11 | **14** | 14 |
+| 2 | 10 | 13 | 16 | 16 |
+| 3 | 11 | 16 | 19 | 19 |
+| 4 | 14 | 20 | 24 | 24 |
+| 5 | 15 | 21 | 25 | 29 |
 | 6 | 17 | 24 | 28 | 35 |
 | 7 | 17 | 24 | 28 | 36 |
 | 8–10 | 17 | 24 | 28 | **40** |
@@ -120,10 +119,10 @@ job) before new players wait too long:
 
 | After | Level 2 capacity | Suggested Max Players |
 |---|---:|---:|
-| Now | 5 | 8 |
-| B | 8 | 12 |
-| B + C | 12 | 18 |
-| B + C + D | 12 | 18 (D helps players at level 4 and up, not new ones) |
+| Now | 10 | 15 |
+| B | 13 | 20 |
+| B + C | 16 | 24 |
+| B + C + D | 16 | 24 (D helps players at level 4 and up, not new ones) |
 
 **Reaching 50** needs more neighborhood: roughly three times today's customers, with many of them
 for levels 1–3. The roadmap already adds areas in later milestones. Proposed rule for those: every
