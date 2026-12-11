@@ -895,16 +895,17 @@ end
 
 local function makeTrash(w: Work, index: number): Instance
 	local pick = TRASH[(index % #TRASH) + 1]
+	local scale = w.def.steps[w.stepOf[index]].itemScale or 1
 	local at = CFrame.new(w.spots[index]) * CFrame.Angles(0, random:NextNumber(0, math.pi * 2), 0)
-	local mesh = meshAt(w.folder, pick.name, pick.width * random:NextNumber(0.9, 1.1), at)
+	local mesh = meshAt(w.folder, pick.name, pick.width * scale * random:NextNumber(0.9, 1.1), at)
 	if mesh then
 		return mesh
 	end
 	-- A crumpled paper ball if the meshes haven't loaded.
 	return part(
 		w.folder,
-		Vector3.new(0.45, 0.45, 0.45),
-		at + Vector3.new(0, 0.22, 0),
+		Vector3.new(0.45, 0.45, 0.45) * scale,
+		at + Vector3.new(0, 0.22 * scale, 0),
 		Color3.fromRGB(236, 234, 226)
 	)
 end

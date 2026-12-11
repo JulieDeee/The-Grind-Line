@@ -120,6 +120,9 @@ export type Step = {
 	-- walking along a window doesn't wipe it all at once (top first; the blower: nearest first).
 	-- Nil: everything in reach at once.
 	pace: number?,
+	-- Trash: how big the pieces are (1 = as on an apartment floor; outdoors they're a little bigger,
+	-- so they can be seen across a lawn).
+	itemScale: number?,
 }
 
 export type PackSize = {
@@ -963,6 +966,7 @@ local Jobs: { [string]: JobDef } = {
 				reach = 2.4,
 				ahead = 0,
 				maxPerSecond = 3,
+				itemScale = 1.35, -- easier to see outdoors
 			},
 		},
 	},

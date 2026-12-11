@@ -113,6 +113,8 @@ around a public place, into a trash bag.
 - **Mrs. Foster's two places:** she offers the park's paths first and the playground when the
   paths are taken, so two players can work for her at once.
 - **Finishing:** 85% of the litter picked up, like sweeping. A trash bag is a free Standard tool.
+- **Bigger outdoors:** the litter is 35% bigger than the trash on an apartment floor, so it can
+  be seen down a path or across a lawn (the step's `itemScale`; house cleaning is unchanged).
 - **Checked in play:** all three places, each done in about 30 seconds and paying $60 ($50 and
   the full-quality bonus). The playground was tried by putting it first for one test.
 
