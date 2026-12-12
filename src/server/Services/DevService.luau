@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
@@ -17,6 +18,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
+local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
@@ -160,6 +162,36 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		if type(eventId) ~= "string" or not EventService.devStart(eventId, mode :: any) then
 			report(player, `Can't start event {tostring(eventId)}`)
 		end
+	end,
+	-- Fitness (Milestone 5A.3): sets Fitness XP directly (0 to 100,000), or to the start of a Fitness
+	-- level (1 to 10). Walking speed follows at once (MovementService). The report says the result.
+	SetFitnessXp = function(player, xp)
+		if type(xp) ~= "number" or xp ~= xp or xp < 0 or xp > 100000 then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			data.Fitness = data.Fitness or { XP = 0 }
+			data.Fitness.XP = math.floor(xp)
+		end)
+		local info = Fitness.fromXp(math.floor(xp))
+		report(
+			player,
+			`Fitness {info.level} · {math.floor(xp)} Fitness XP · speed {MovementService.speedOf(player)}`
+		)
+	end,
+	SetFitnessLevel = function(player, level)
+		if type(level) ~= "number" or level ~= level then
+			return
+		end
+		local xp = Fitness.xpForLevel(level)
+		PlayerDataService.update(player, function(data)
+			data.Fitness = data.Fitness or { XP = 0 }
+			data.Fitness.XP = xp
+		end)
+		report(
+			player,
+			`Fitness {Fitness.fromXp(xp).level} · {xp} Fitness XP · speed {MovementService.speedOf(player)}`
+		)
 	end,
 	-- Adds player XP (whole number, 1 to 1000), for testing level-ups from events.
 	AddXp = function(player, amount)

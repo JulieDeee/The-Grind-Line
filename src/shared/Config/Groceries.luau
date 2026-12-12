@@ -64,7 +64,9 @@ Groceries.MARKET_ORDERS = {
 	"9 Birch Ct",
 }
 
--- Studs a second: walking pace for the target time, and the fastest anyone can deliver.
+-- Studs a second: walking pace for the target time, and the fastest anyone can deliver. MAX_SPEED
+-- stays above the top Fitness speed (21, Config/Fitness), so a fit player is never refused; the
+-- target time keeps using the default pace, so Fitness just makes the tip easier.
 Groceries.WALK_SPEED = 16
 Groceries.MAX_SPEED = 24
 -- Seconds the target allows on top of the walk (out of the store, up to the door).

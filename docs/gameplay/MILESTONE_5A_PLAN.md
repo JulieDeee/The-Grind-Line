@@ -1,7 +1,8 @@
 # Milestone 5A: Running Club, Community and Fitness (technical plan)
 
-Status: **Phases 5A.1 and 5A.2 built and tested in Studio, 2026-12-12** (see the reports at the
-end). Phases 5A.3 to 5A.6 wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
+Status: **Phases 5A.1 to 5A.3 built and tested in Studio, 2026-12-12** (see the reports at the
+end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phases 5A.4 to 5A.6
+wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
 
 Milestone 5's Phase 5.5 checks are still open in
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). `checkpoint-upgrades` waits for them.
@@ -14,7 +15,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 |---|---|---|
 | 5A.1 ✅ | **Community Events foundation:** the scheduler, the event states, signing in, the server's completion check, rewards given once, saved statistics, calls paused during an event, the Studio trigger. The Running Club is configured on a temporary park-loop route. | S1 |
 | 5A.2 ✅ | **Maplewood Running Club:** the real route through Maplewood, checkpoints you can see, the navigation arrow to the next checkpoint, the two joggers leading the run. | S2 |
-| 5A.3 | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
+| 5A.3 ✅ | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
 | 5A.4 | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
 | 5A.5 | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
 | 5A.6 | **Testing and verification:** two servers, several players, a real phone. Goes into the master checklist. | Checks |
@@ -152,7 +153,7 @@ them outside Studio. The real schedule carries on after the test run.
 | **Saves** | New fields only. Nothing in Migrations changes. |
 | **Player XP and levels** | Same `ProgressionService.addXp` as jobs. |
 | **Pay, stars, skills, inventory** | Not touched. Events can't give them (Lune test). |
-| **Equipment and movement speed** | Unchanged in 5A.1. 5A.3 brings `MovementService`, which takes over the dog-walk speed from `EquipmentService`. |
+| **Equipment and movement speed** | 5A.3: `MovementService` sets every player's speed; the dog walk's pace (Standard 8, Pro leash 9 to 10) is a job restriction Fitness never overrides. |
 | **Pedestrians and residents** | 5A.2: the jogger and one other pedestrian are borrowed as pacers, then go back to their routines; still 6 pedestrians. Every drawn body is now in a collision group that touches nothing, so none can block a player. |
 | **Phone and HUD** | The phone's Grind Line app shows "Calls paused: Running Club". The event banner sits below the toast, and job cards never show at the same time. |
 | **Dev panel** | Two new buttons, Studio only. |
@@ -320,3 +321,102 @@ paused text.
 - a real phone, which now includes the 5A.2 screens.
 
 **Next:** Phase 5A.3, after your review.
+
+## Route shortened to 2 minutes (2026-12-12, after 5A.2)
+
+You said 4 minutes was far too long and set a 2-minute maximum, so the 5A.2 route was cut down:
+- Removed: the green and Birch Ct loop, and the out-and-back along the shops to Hartwell Hardware.
+- Still on the route: the fountain, the gazebo, the park loop, the playground, the Community Center,
+  the Main Street shops (at the shops crosswalk) and Oak Ln, then back across Maple Ave and Main
+  Street to the fountain. Roads are still crossed only on the four crosswalks.
+- The route is now 36 checkpoints and about 1,050 studs (294 m on the card).
+- The run's time limit is now **2:00** (it was 4:30).
+
+| Who | Time round |
+|---|---|
+| A player at walking speed (16) | about 66 s |
+| The lead jogger (14) | about 75 s |
+| The back jogger (now 12, was 11) | about 91 s |
+| A player at 9 studs/s, well below walking | 116 s, still in time |
+
+In Studio, a test run at exactly walking speed finished in 66 s with every checkpoint counted.
+
+## Phase 5A.3 report (2026-12-12)
+
+**Fitness (`shared/Config/Fitness.luau`, new):**
+- It holds the approved table: levels 1 to 10, from 0 Fitness XP at 16 studs/s up to 15,000 at 21.
+- The level is always worked out from the saved Fitness XP, never from the number of runs.
+- Fitness XP keeps adding up past level 10, but walking speed stays at 21.
+- Fitness never goes down: a negative or broken amount adds nothing.
+- `Fitness.addTo(data, amount)` adds Fitness XP inside a save update. The Running Club uses it, and
+  any later fitness activity can use the same call.
+- Run counts and distance are still saved per event, apart from Fitness.
+- Saves already have `Fitness.XP` from 5A.1, so nothing needed converting. Earned Fitness XP and
+  run stats are kept as they are.
+- Each player gets new attributes:
+  - `FitnessLevel`;
+  - `WalkSpeed` and `WalkSpeedFrom` (Job, Vehicle, Fitness or Default), for the Studio panel and
+    later the Community app.
+
+**Movement speed (`server/Services/MovementService.luau` and `shared/Util/Movement.luau`, new):**
+- `MovementService` is now the only thing that sets a player's walking speed. It picks the first
+  that applies:
+  1. an active job's own restriction;
+  2. an active vehicle;
+  3. Fitness;
+  4. 16.
+- The dog walk's pace is a job restriction, so Fitness never changes it. Standard stays 8; the Pro
+  leash stays 9, 9, 9.5 or 10 by the number of dogs. `EquipmentService` now hands these to
+  `MovementService` instead of setting the speed itself.
+- Every other job has no restriction, so it gets the player's Fitness speed.
+- `setVehicleSpeed` is ready for the bicycle; nothing uses it yet.
+- The speed is put on again:
+  - on every spawn, and once the avatar has loaded;
+  - when a job's restriction starts or ends (finished, quit, cancelled or disconnected);
+  - the moment Fitness XP changes, so a new Fitness level is felt at once.
+- Events don't change speed at all, so nothing needs restoring after one.
+
+**Anti-cheat:**
+- The Running Club's checkpoint check and the grocery delivery check both allow up to 24 studs/s.
+  That's above the top Fitness speed of 21, so neither changed.
+- A Lune test runs the whole route at 21 and checks every checkpoint counts the moment it's reached.
+- Delivery target times still use walking pace, so Fitness makes the tip easier to earn, as
+  expected.
+- The future bicycle (26) will need these limits raised when it's built. `Groceries.luau` already
+  says so.
+
+**On screen:**
+- The run's completion card and message now also show "Fitness N! · walk speed X" when the run
+  takes you up a Fitness level.
+- The full Community app is still for 5A.4, and achievements for 5A.5.
+
+**Studio only:**
+- New dev panel buttons:
+  - **Fit −** and **Fit +**: one Fitness level down or up;
+  - **+100 FXP**: one run's worth of Fitness XP.
+- New `SetFitnessXp` and `SetFitnessLevel` actions. Each reports the level, the Fitness XP and the
+  speed.
+
+**Not added:** fatigue, hunger, required exercise, Fitness loss, paid boosts or new activities.
+
+**Changed files:**
+- new: `Config/Fitness`, `Util/Movement`, `MovementService`;
+- the server's service list (`init.server.luau`);
+- `PlayerDataService` (the `FitnessLevel` attribute);
+- `EquipmentService` (the dog-walk pace goes through `MovementService`);
+- `EventService` (`Fitness.addTo`, and Fitness level-ups on the card);
+- `EventController`;
+- `DevService` and `DevPanelController`;
+- `Config/Events` (the 2-minute route);
+- `Config/Groceries` (comment only);
+- `tests/run.luau` (6 new tests, 149 in all).
+
+**Tested in Studio:** see
+[Part F4 of the master checklist](MASTER_TEST_CHECKLIST.md#f4-phase-5a3-claude-in-studio-one-player-2026-12-12).
+
+**Not yet tested:**
+- saves keeping Fitness XP after rejoining the published game (Part C);
+- two players at different Fitness levels running together (Part B);
+- Fitness speed on a real phone (Part D).
+
+**Next:** Phase 5A.4, after your review.

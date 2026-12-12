@@ -203,6 +203,31 @@ function DevPanelController.Start()
 		},
 	})
 
+	-- Fitness (Milestone 5A.3): a level at a time, or 100 Fitness XP (one run's worth)
+	row({
+		{
+			text = "Fit −",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetFitnessLevel", math.max(1, attr("FitnessLevel")) - 1)
+			end,
+		},
+		{
+			text = "Fit +",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetFitnessLevel", math.max(1, attr("FitnessLevel")) + 1)
+			end,
+		},
+		{
+			text = "+100 FXP",
+			color = C.Navy3,
+			onTap = function()
+				remote:FireServer("SetFitnessXp", attr("FitnessXP") + 100)
+			end,
+		},
+	})
+
 	-- Finishing at a set quality
 	row({
 		{ text = "Finish 85%", color = C.Emerald, onTap = send("FinishJob", 0.85) },

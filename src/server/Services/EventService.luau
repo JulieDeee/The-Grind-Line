@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Events = require(ReplicatedStorage.Shared.Config.Events)
+local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
 local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
@@ -280,6 +281,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 	local playerXp = event.rewards.playerXp or 0
 	local distance = math.floor(activities[event.kind].distance(event, part) + 0.5)
 	local given, before, after, completed = false, 1, 1, 0
+	local fitBefore, fitAfter = Fitness.fromXp(0), Fitness.fromXp(0)
 	PlayerDataService.update(player, function(data: any)
 		local stats = statsOf(data, event.id)
 		if stats.LastRewarded == rs.key then
@@ -290,8 +292,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 		stats.Completed += 1
 		completed = stats.Completed
 		stats.Distance += distance
-		data.Fitness = data.Fitness or { XP = 0 }
-		data.Fitness.XP += fitnessXp
+		fitBefore, fitAfter = Fitness.addTo(data, fitnessXp)
 		before = Levels.fromTotalXp(data.TotalXP).level
 		data.TotalXP += playerXp
 		after = Levels.fromTotalXp(data.TotalXP).level
@@ -308,6 +309,9 @@ local function reward(rs: RunState, player: Player, part: Part)
 			leveledUp = after > before,
 			completed = completed,
 			distance = distance,
+			fitnessLevel = fitAfter.level,
+			fitnessLevelUp = fitAfter.level > fitBefore.level,
+			walkSpeed = fitAfter.speed,
 		})
 	end
 end

@@ -202,9 +202,9 @@ the job tools. Note anything too loud, too quiet or missing.
 **Tell Claude:** the numbers, and anything that felt slow, small or wrong.
 
 
-## Part F: Milestone 5A, Community Events (Phases 5A.1 and 5A.2)
+## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.3)
 
-Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
+Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2, F4 with Phase 5A.3. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
 open, and `checkpoint-upgrades` still waits for them.
 
 ### F1. Claude in Studio (one player, Studio Play, 2026-12-12)
@@ -258,6 +258,9 @@ Fixed during this testing:
 | ⏳ 5A.2 on a phone: the start and finish banner, the HUD with percent and the progress bar, the trail, the completion card and its button | Part D (phone) | Run the whole route on the phone; the card fits and "Nice run!" is easy to tap; FPS normal while the joggers run. |
 | ⏳ Two players following the joggers: nobody is blocked or pushed, and a slower player still finishes | Part B (2 players) | One player keeps up with the leader, the other walks behind the back jogger. |
 | ⏳ The joggers on the real hourly run, and back to normal afterwards | Part C (published) | Watch a :00 run: both joggers come to the fountain, run, and go back to their routines. |
+| ⏳ Fitness XP, Fitness level and walking speed kept after rejoining | Part C (published) | Finish a run (Fitness 2, speed 16.5), leave, rejoin: still Fitness 2 and 16.5; run stats kept. |
+| ⏳ Two players at different Fitness levels in one run, and a dog walker at high Fitness | Part B (2 players) | Each keeps their own speed; the dog walker stays at 8 (9 to 10 with the Pro leash). |
+| ⏳ The 2-minute route on a real phone at walking speed | Part D (phone) | Run it at Fitness 1: done in about 66 s, well inside the 2:00. Fitness speed feels right on touch controls. |
 
 ### F3. Phase 5A.2, Claude in Studio (one player, Studio Play, 2026-12-12)
 
@@ -290,6 +293,40 @@ Fixed during this testing:
 - Residents and pedestrians could block a player who walked into them. Roblox turns a humanoid's
   torso collision back on, and this was there before 5A.2. Every drawn body is now in a "Residents"
   collision group that touches nothing.
+
+### F4. Phase 5A.3, Claude in Studio (one player, 2026-12-12)
+
+Also covers the 2-minute route that replaced the 5A.2 route.
+
+| Test | Result |
+|---|---|
+| Lune: the 10 thresholds and speeds (and 1 XP below each), Fitness XP past level 10 with speed capped at 21, Fitness never going down, the speed order (job, vehicle, Fitness, 16), dog-walk speeds at any Fitness, the anti-cheat limits above 21, a full route at 21 counted, saved Fitness XP and run stats kept | ✅ 149 passed, 0 failed |
+| All 10 Fitness levels in game ("Fit +") | ✅ 16, 16.5, 17, 17.5, 18, 18.5, 19, 19.5, 20, 21, each applied at once |
+| 99,999 Fitness XP | ✅ level 10, speed 21 (capped); back to 99 XP gave 16 |
+| Real ground speed at Fitness 10 | ✅ measured 21.0 studs/s |
+| Standard dog walk at Fitness 10 | ✅ 8 (from the job), dog on the leash |
+| Respawning mid dog walk | ✅ still 8, dog back on the leash |
+| Cancelling the dog walk | ✅ back to 21 (Fitness) |
+| Pro leash group walk at Fitness 10 | ✅ 9 with one dog |
+| Quitting the group walk | ✅ back to 21 |
+| Finishing a dog walk | ✅ 9 during it (Pro leash owned), back to 21 after, paid |
+| A job with no pace of its own (Grounds Cleanup) | ✅ kept the Fitness speed, 21 |
+| Respawning outside a job at Fitness 6 | ✅ 18.5 before and after |
+| A high-Fitness run (Fitness 9, 20 studs/s, the longer 5A.2 route) | ✅ all checkpoints counted, no refusals. The reward took it to Fitness 10: "Fitness 10! · walk speed 21" on the card, and 21 at once |
+| The 2-minute route at exactly walking speed (16) | ✅ 66 s, every checkpoint counted; finished with 16 s to spare after starting 34 s late. The first run gave "Fitness 2! · walk speed 16.5" |
+| Time running out mid-run | ✅ "Time's up · … No penalty", calls back, speed unchanged |
+| The joggers on the 2-minute route | ✅ both ran it; the leader went back to jogging; the back jogger was let go and left to come back as himself |
+| Script errors | ✅ none |
+
+Notes:
+- Studio ran physics at about 20 FPS here, so a walking character covers only about 5 studs a real
+  second. The walking-speed test therefore moved the character smoothly along the route at exactly
+  16 studs per second of server time, instead of walking it. The server's checks were the same as
+  for a real player.
+- After this test the back jogger's pace went from 11 to 12 (about 91 s round), so it finishes
+  inside the 2 minutes. The Lune timing test covers it.
+- Saves can't be tested in Studio (no API access). Keeping Fitness XP after rejoining is a
+  published-game test in F2.
 
 ## Part E: deferred
 

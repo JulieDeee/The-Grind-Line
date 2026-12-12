@@ -536,8 +536,18 @@ function EventController.Start()
 		cardTitle.Text = "Run complete! 🎉"
 		cardName.Text = arg.name or ""
 		cardXp.Text = table.concat(rewardParts(arg), "   ")
-		cardLevel.Text = if arg.leveledUp then `Level {arg.level}!` else ""
-		cardLevel.Visible = arg.leveledUp == true
+		-- a new level, and a new Fitness level with its faster walking speed (Milestone 5A.3)
+		local news = {}
+		if arg.leveledUp then
+			table.insert(news, `Level {arg.level}!`)
+		end
+		if arg.fitnessLevelUp and type(arg.fitnessLevel) == "number" then
+			local speed = if type(arg.walkSpeed) == "number" then `  ·  walk speed {arg.walkSpeed}` else ""
+			table.insert(news, `Fitness {arg.fitnessLevel}!{speed}`)
+		end
+		cardLevel.Text = table.concat(news, "\n")
+		cardLevel.Size = UDim2.new(1, 0, 0, 24 * math.max(1, #news))
+		cardLevel.Visible = #news > 0
 		local stats = {}
 		if type(arg.completed) == "number" and arg.completed > 0 then
 			table.insert(
@@ -572,6 +582,9 @@ function EventController.Start()
 			local parts = rewardParts(arg)
 			if arg.leveledUp then
 				table.insert(parts, `Level {arg.level}!`)
+			end
+			if arg.fitnessLevelUp and type(arg.fitnessLevel) == "number" then
+				table.insert(parts, `Fitness {arg.fitnessLevel}!`)
 			end
 			flash = {
 				text = `🏅 {arg.name} complete!  {table.concat(parts, "  ·  ")}`,

@@ -38,6 +38,8 @@ local Gear = require("../src/shared/Util/Gear")
 local Events = require("../src/shared/Config/Events")
 local EventClock = require("../src/shared/Util/EventClock")
 local EventRoute = require("../src/shared/Util/EventRoute")
+local Fitness = require("../src/shared/Config/Fitness")
+local Movement = require("../src/shared/Util/Movement")
 
 local passed, failed = 0, 0
 
@@ -3181,11 +3183,12 @@ test("the Maplewood Running Club is the approved one", function()
 	eq(rc.rewards.playerXp, 25, "25 player XP")
 	eq(rc.meetingPoint.x, -150, "the fountain")
 	eq(rc.meetingPoint.z, -108, "the fountain")
-	-- About 2–3 minutes of running at the base speed (16), and time to finish it.
+	-- About a minute of running at the base speed (16), and 2 minutes at most to finish it.
 	local m = rc.meetingPoint
 	local seconds = EventRoute.length(rc.route :: any, m.x, m.z) / 16
-	eq(seconds >= 100 and seconds <= 180, true, `run length {math.floor(seconds)} s`)
-	eq(rc.durationSeconds >= seconds * 1.2, true, "time to finish at the base speed")
+	eq(seconds >= 50 and seconds <= 90, true, `run length {math.floor(seconds)} s`)
+	eq(rc.durationSeconds >= seconds * 1.6, true, "time to finish at the base speed")
+	eq(rc.durationSeconds <= 120, true, "2 minutes at most")
 end)
 
 test("event clock: the same start for any clock time, and the phases in order", function()
@@ -3275,21 +3278,21 @@ local RC_LANDMARKS = {
 	"the Community Center",
 	"Main Street shops",
 	"Oak Ln",
-	"the green",
-	"Birch Ct",
 	"the fountain",
 }
 
-test("running club route: about two minutes, on the approved way round", function()
+test("running club route: 2 minutes at most, on the approved way round", function()
 	local rc = Events.byId.RunningClub
 	local route = rc.route :: any
 	local m = rc.meetingPoint
 	local length = EventRoute.length(route, m.x, m.z)
-	eq(length >= 1500 and length <= 2100, true, `length {math.floor(length)}`)
-	-- the lead pacer takes about 2 minutes; anyone at half the base speed (8) still finishes
+	eq(length >= 900 and length <= 1200, true, `length {math.floor(length)}`)
+	-- the lead pacer takes well under 2 minutes; anyone at 9 studs/s (well below walking) still
+	-- finishes in the 2 minutes
 	local lead = length / rc.pacers.leadSpeed
-	eq(lead >= 105 and lead <= 150, true, `lead pacer {math.floor(lead)} s`)
-	eq(rc.durationSeconds >= length / 8, true, "time for anyone at half speed")
+	eq(lead >= 60 and lead <= 90, true, `lead pacer {math.floor(lead)} s`)
+	eq(rc.durationSeconds >= length / 9, true, "time for a slow player")
+	eq(rc.durationSeconds <= 120, true, "2 minutes at most")
 	eq(
 		rc.durationSeconds >= length / rc.pacers.sweepSpeed + rc.pacers.sweepDelay + 10,
 		true,
@@ -3404,6 +3407,138 @@ test("event clock: a Studio test run can be upcoming, with its reminder first", 
 	eq(EventClock.at(rc, soon + 1, soon).phase, "Gathering", "then it gathers")
 	-- a test run later than the next scheduled one doesn't push that one back
 	eq(EventClock.at(rc, hour + 1000, hour + 3700).run.start, hour + 3600, "the hour still comes first")
+end)
+
+-- Fitness and movement speed (Milestone 5A.3) -----------------------------------------------------
+
+test("fitness: the approved thresholds and speeds, level by level", function()
+	local approved = {
+		{ 0, 16 },
+		{ 100, 16.5 },
+		{ 500, 17 },
+		{ 1000, 17.5 },
+		{ 2000, 18 },
+		{ 3500, 18.5 },
+		{ 5000, 19 },
+		{ 7500, 19.5 },
+		{ 10000, 20 },
+		{ 15000, 21 },
+	}
+	eq(Fitness.MAX_LEVEL, 10, "ten levels")
+	for level, row in approved do
+		local xp, speed = row[1], row[2]
+		local at = Fitness.fromXp(xp)
+		eq(at.level, level, `{xp} XP`)
+		eq(at.speed, speed, `level {level} speed`)
+		eq(Fitness.xpForLevel(level), xp, `level {level} starts at`)
+		if xp > 0 then
+			local below = Fitness.fromXp(xp - 1)
+			eq(below.level, level - 1, `{xp - 1} XP is still the level before`)
+			eq(below.speed, approved[level - 1][2], `{xp - 1} XP speed`)
+		end
+	end
+end)
+
+test("fitness: XP keeps adding up past level 10, speed stops at 21", function()
+	for _, xp in { 15000, 20000, 99999, 1e9 } do
+		local at = Fitness.fromXp(xp)
+		eq(at.level, 10, `{xp} XP level`)
+		eq(at.speed, 21, `{xp} XP speed`)
+		eq(at.isMax, true, "top level")
+	end
+	local data = { Fitness = { XP = 14990 } }
+	local before, after = Fitness.addTo(data, 100)
+	eq(before.level, 9, "before")
+	eq(after.level, 10, "after")
+	Fitness.addTo(data, 100000)
+	eq(data.Fitness.XP, 115090, "kept beyond level 10")
+	eq(Fitness.speedFor(data.Fitness.XP), 21, "capped")
+end)
+
+test("fitness: from Fitness XP only, never down, anything odd counts as 0", function()
+	eq(Fitness.fromXp(nil).level, 1, "nil")
+	eq(Fitness.fromXp(0 / 0).level, 1, "NaN")
+	eq(Fitness.fromXp(-50).level, 1, "negative")
+	eq(Fitness.fromXp(250).xpIntoLevel, 150, "into level 2")
+	eq(Fitness.fromXp(250).xpForNext, 400, "level 2 to 3")
+	local data = { Fitness = { XP = 600 } }
+	for _, bad in { -100, 0, 0 / 0 } do
+		local before, after = Fitness.addTo(data, bad)
+		eq(after.level, before.level, `adding {bad}`)
+	end
+	eq(data.Fitness.XP, 600, "never goes down")
+	-- an old save with no Fitness yet gets one
+	local old: any = {}
+	Fitness.addTo(old, 100)
+	eq(old.Fitness.XP, 100, "made for an old save")
+	-- a run gives exactly one level 1 -> 2 step at 100 Fitness XP
+	eq(Fitness.fromXp(Events.byId.RunningClub.rewards.fitnessXp).level, 2, "one run reaches level 2")
+end)
+
+test("movement: job restriction, then vehicle, then Fitness, then 16", function()
+	local fit = Fitness.speedFor(15000) -- 21
+	eq(select(1, Movement.decide(nil, nil)), 16, "nothing: 16")
+	eq(select(2, Movement.decide(nil, Fitness.speedFor(0))), "Default", "level 1: default")
+	local s, from = Movement.decide({}, fit)
+	eq(s, 21, "fitness speed")
+	eq(from, "Fitness", "from fitness")
+	s, from = Movement.decide({ vehicle = 26 }, fit)
+	eq(s, 26, "vehicle beats fitness")
+	eq(from, "Vehicle", "from vehicle")
+	s, from = Movement.decide({ job = 8, vehicle = 26 }, fit)
+	eq(s, 8, "a job restriction beats everything")
+	eq(from, "Job", "from job")
+	-- dog walking: Standard 8 and the Pro leash's 9-10, whatever the Fitness
+	local leash = (Items.get("MultiDogLeash") :: any).benefits.walkSpeedByDogs :: { number }
+	for _, xp in { 0, 5000, 15000 } do
+		eq(
+			Movement.decide({ job = DogWalks.WALK_SPEED }, Fitness.speedFor(xp)),
+			DogWalks.WALK_SPEED,
+			`standard walk at {xp}`
+		)
+		for dogs, speed in leash do
+			eq(
+				Movement.decide({ job = speed }, Fitness.speedFor(xp)),
+				speed,
+				`pro leash, {dogs} dogs, at {xp}`
+			)
+		end
+	end
+end)
+
+test("movement: the fastest fit player is never taken for a cheat", function()
+	local top = Fitness.MAX_SPEED
+	eq(Events.MAX_SPEED > top * 1.1, true, "running club limit above 21 with room")
+	eq(Groceries.MAX_SPEED > top * 1.1, true, "delivery limit above 21 with room")
+	-- the Running Club at 21 studs/s: every checkpoint counts the moment it's reached
+	local rc = Events.byId.RunningClub
+	local route = rc.route :: any
+	local m = rc.meetingPoint
+	local p = EventRoute.start(m.x, m.z, 0)
+	local x, z, t = m.x, m.z, 0
+	for i, cp in route.checkpoints do
+		local leg = math.sqrt((cp.x - x) ^ 2 + (cp.z - z) ^ 2)
+		t += leg / top
+		x, z = cp.x, cp.z
+		local counted = EventRoute.step(route, p, cp.x, 0, cp.z, 0, t, Events.MAX_SPEED)
+		eq(counted, true, `checkpoint {i} at 21 studs/s`)
+	end
+	eq(p.reached, #route.checkpoints, "finished")
+end)
+
+test("fitness: saved Fitness XP and run stats are kept by every save step", function()
+	local data: any = {
+		DataVersion = Migrations.CURRENT_VERSION,
+		Fitness = { XP = 2350 },
+		Events = {
+			RunningClub = { Joined = 9, Completed = 7, Distance = 12600, LastRewarded = "RunningClub:1" },
+		},
+	}
+	eq(Migrations.run(data), true, "loads")
+	eq(data.Fitness.XP, 2350, "Fitness XP kept")
+	eq(data.Events.RunningClub.Completed, 7, "runs kept")
+	eq(data.Events.RunningClub.Distance, 12600, "distance kept")
+	eq(Fitness.fromXp(data.Fitness.XP).level, 5, "level from XP, not from runs")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -20,7 +20,6 @@
 -- how fast its player is walking.
 
 local Players = game:GetService("Players")
-local StarterPlayer = game:GetService("StarterPlayer")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
@@ -31,6 +30,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Props = require(ReplicatedStorage.Shared.Config.Props).Props
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local ToolMotion = require(ReplicatedStorage.Shared.Config.ToolMotion)
+local MovementService = require(script.Parent.MovementService)
 local PropService = require(script.Parent.PropService)
 
 local EquipmentService = {}
@@ -1105,14 +1105,18 @@ local function remove(player: Player)
 	end
 end
 
--- Puts the dogs on the character (every screen draws them) and sets the walking pace. Slot 1's
+-- Puts the dogs on the character (every screen draws them) and sets the walking pace (through
+-- MovementService). Slot 1's
 -- attributes are "Dog", "DogName", "DogCoat" and "DogSize"; slot 2's "Dog2", "DogName2" and so on.
 local function applyDog(player: Player)
+	local walking = dogs[player] or {}
 	local character = player.Character
 	if not character then
+		if next(walking) == nil then
+			MovementService.setJobSpeed(player, nil)
+		end
 		return
 	end
-	local walking = dogs[player] or {}
 	for slot = 1, MAX_DOGS do
 		local dog = walking[slot]
 		local suffix = if slot == 1 then "" else tostring(slot)
@@ -1141,10 +1145,8 @@ local function applyDog(player: Player)
 		speed = math.max(speed, leash.speeds[math.min(count, #leash.speeds)] or speed)
 	end
 	character:SetAttribute("SniffScale", if leash and count > 0 then leash.sniffScale else nil)
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.WalkSpeed = if count > 0 then speed else StarterPlayer.CharacterWalkSpeed
-	end
+	-- The dog walk's pace is a job restriction: Fitness never changes it (MovementService).
+	MovementService.setJobSpeed(player, if count > 0 then speed else nil)
 end
 
 local function build(player: Player)
@@ -1265,6 +1267,7 @@ function EquipmentService.take(player: Player)
 		dogs[player] = nil
 		applyDog(player)
 	end
+	MovementService.setJobSpeed(player, nil) -- whatever the job was, its restriction is over
 end
 
 function EquipmentService.Start()

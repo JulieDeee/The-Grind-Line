@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
+local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -49,7 +50,11 @@ local function publishAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("Stars", data.Stars)
 	player:SetAttribute("Vibrate", data.Settings.Vibrate)
 	player:SetAttribute("EventReminders", data.Settings.EventReminders ~= false)
-	player:SetAttribute("FitnessXP", data.Fitness and data.Fitness.XP or 0)
+	-- Fitness (Milestone 5A.3): the level first, as MovementService picks up the speed when
+	-- FitnessXP changes.
+	local fitnessXp = data.Fitness and data.Fitness.XP or 0
+	player:SetAttribute("FitnessLevel", Fitness.fromXp(fitnessXp).level)
+	player:SetAttribute("FitnessXP", fitnessXp)
 	-- Professional skill experience, one attribute per skill (SkillXP_Landscaping ...), for the
 	-- Skills app. Unknown ids in a save are kept in the save but not shown.
 	for _, skill in Skills.LIST do

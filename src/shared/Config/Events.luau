@@ -73,10 +73,9 @@ Events.WANDER_SECONDS = 30
 -- -z. From the fountain: north past the gazebo, round the east side of the park loop, up the path
 -- to the playground and back, out by the side path; east along Main Street and across Maple Ave;
 -- up Maple Ave to the Community Center's front, round its south walk and down its path to Main
--- Street; east past the shops to Hartwell Hardware and back; across Main Street and west along the
--- Oak Ln homes, across Maple Ave; on to the green, down it and east along Birch Ct; up Maple Ave,
--- across Main Street, and west home through the park gate to the fountain. About 1,700 studs: two
--- minutes at the lead pacer's 14 studs a second.
+-- Street by the shops; across Main Street and west along the Oak Ln homes, across Maple Ave and
+-- back across Main Street, and west home through the park gate to the fountain. About 1,050 studs:
+-- a run never takes more than 2 minutes (your call, 2026-12-12), about 66 s at walking speed.
 local RUNNING_CLUB_ROUTE: { Checkpoint } = {
 	-- Maplewood Park (the loop: an oval round the fountain at (-150, -108), 30 by 56)
 	{ x = -150, z = -127 },
@@ -106,30 +105,14 @@ local RUNNING_CLUB_ROUTE: { Checkpoint } = {
 	{ x = 52, z = -68.3 },
 	{ x = 76, z = -68.3 },
 	{ x = 76, z = -45 },
-	{ x = 76, z = -20 },
-	-- Main Street shops, to Hartwell Hardware and back, then across Main Street
-	{ x = 120, z = -19.5 },
-	{ x = 176, z = -19.5, name = "Main Street shops" },
-	{ x = 126, z = -19.5 },
-	{ x = 74, z = -19 }, -- (west of the street lamp by the crosswalk)
+	-- out at the Main Street shops, then across Main Street
+	{ x = 74, z = -19, name = "Main Street shops" }, -- (west of the street lamp by the crosswalk)
 	{ x = 74, z = 19, cross = "Shops" },
-	-- the Oak Ln homes (Main Street's south sidewalk), across Maple Ave, on to the green
+	-- the Oak Ln homes (Main Street's south sidewalk), across Maple Ave
 	{ x = 44, z = 18.5, name = "Oak Ln" },
 	{ x = 20, z = 19 },
 	{ x = -20, z = 19, cross = "MapleSouth" },
-	{ x = -64, z = 18.5 },
-	{ x = -110, z = 18.5 },
-	{ x = -156, z = 18.5 },
-	{ x = -200, z = 18.5 },
-	-- down the green, east along Birch Ct (north sidewalk), up Maple Ave (west sidewalk)
-	{ x = -200, z = 65, name = "the green" },
-	{ x = -200, z = 112 },
-	{ x = -140, z = 112, name = "Birch Ct" },
-	{ x = -80, z = 112 },
-	{ x = -20, z = 112 },
-	{ x = -19, z = 65 },
-	{ x = -19, z = 19 },
-	-- across Main Street, west home through the park gate to the fountain
+	-- back across Main Street, west home through the park gate to the fountain
 	{ x = -19, z = -19, cross = "MainWest", lane = 0 }, -- (the corner's street-name post)
 	{ x = -60, z = -19 },
 	{ x = -103, z = -19 },
@@ -147,9 +130,9 @@ Events.LIST = {
 		schedule = { period = 3600, offset = 0 }, -- every hour, on the hour
 		notifyBefore = 300, -- at :55
 		gatherSeconds = 60,
-		-- Time allowed: the run is about 2 minutes, and anyone moving at half the base speed (8)
-		-- still finishes. Nobody fails for not keeping up with the pacers.
-		durationSeconds = 270,
+		-- Time allowed: 2 minutes at most. About 66 s at walking speed (16), so a player well below
+		-- it still finishes. Nobody fails for not keeping up with the pacers.
+		durationSeconds = 120,
 		completedSeconds = 30,
 		meetingPoint = { name = "the Maplewood Park fountain", x = -150, y = 0.35, z = -108, radius = 22 },
 		minPlayers = 1,
@@ -157,7 +140,7 @@ Events.LIST = {
 		route = { name = "the Running Club route", radius = 9, rise = 12, checkpoints = RUNNING_CLUB_ROUTE },
 		pacers = {
 			leadSpeed = 14,
-			sweepSpeed = 11,
+			sweepSpeed = 12, -- about 91 s round: done well inside the 2 minutes
 			sweepDelay = 3,
 			via = "PL_S",
 			-- at the plaza's north side, facing the way the run sets off (to the gazebo)
