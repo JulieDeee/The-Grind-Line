@@ -1,0 +1,237 @@
+--!strict
+-- Hartwell equipment looks (Milestone 5, Phase 5.4). Every tool comes in two looks:
+--   * Standard: gray and black.
+--   * Professional: Hartwell orange and black, built bigger where its benefit is (a wider mower
+--     deck, squeegee blade, brush, trowel and rake; a longer pressure-washer lance; a bigger
+--     sponge, cloth, hose nozzle and watering can; a wide vacuum floor head; a wide blower nozzle).
+-- Each look is the tool's own realistic mesh (Config/Props) with its texture recolored
+-- (tools/textures/make-hartwell.luau, 512 x 512 for phones), a prop of its own named
+-- "<Tool>Std" or "<Tool>Pro" (Config/Props adds them). The bigger tools carry a HARTWELL plate.
+-- EquipmentService builds the look of the item in use, so everyone sees which tier a player has;
+-- Shopping and Inventory show the same props.
+
+local Hartwell = {}
+
+export type Look = {
+	base: string, -- the Config/Props prop it recolors
+	tier: number, -- Items tier: 1 Standard, 2 Professional
+	texture: string,
+	stretch: Vector3?, -- the mesh's size times this (a Pro tool's wider part)
+}
+
+local function V(x: number, y: number, z: number): Vector3
+	return Vector3.new(x, y, z)
+end
+
+local function id(n: number): string
+	return `rbxassetid://{n}`
+end
+
+Hartwell.LOOKS = {
+	MowerStd = { base = "Mower", tier = 1, texture = id(116383811775585) },
+	MowerPro = { base = "Mower", tier = 2, texture = id(114505443629454), stretch = V(1.3, 1, 1) },
+	BlowerStd = { base = "Blower", tier = 1, texture = id(100617959717308) },
+	BlowerPro = { base = "Blower", tier = 2, texture = id(132813285696618) }, -- + a wide nozzle
+	VacuumStd = { base = "Vacuum", tier = 1, texture = id(109254020804507) },
+	VacuumPro = { base = "Vacuum", tier = 2, texture = id(106386985641087) }, -- + a wide floor head
+	WasherGunStd = { base = "WasherGun", tier = 1, texture = id(103603290008413) },
+	WasherGunPro = { base = "WasherGun", tier = 2, texture = id(121395455792001), stretch = V(1, 1, 1.3) },
+	WasherMachineStd = { base = "WasherMachine", tier = 1, texture = id(90586141310621) },
+	WasherMachinePro = { base = "WasherMachine", tier = 2, texture = id(86078805379712) },
+	SqueegeeStd = { base = "Squeegee", tier = 1, texture = id(92711120842866) },
+	SqueegeePro = { base = "Squeegee", tier = 2, texture = id(111878807582983), stretch = V(1.25, 1, 1) },
+	WasherStd = { base = "Washer", tier = 1, texture = id(128038866982990) },
+	WasherPro = { base = "Washer", tier = 2, texture = id(81061488187403), stretch = V(1.25, 1, 1) },
+	PaintBrushStd = { base = "PaintBrush", tier = 1, texture = id(131075807635062) },
+	PaintBrushPro = { base = "PaintBrush", tier = 2, texture = id(122900621155643), stretch = V(1.3, 1, 1) },
+	TrowelStd = { base = "Trowel", tier = 1, texture = id(89094249088819) },
+	TrowelPro = { base = "Trowel", tier = 2, texture = id(128520130759670), stretch = V(1.3, 1, 1) },
+	RakeStd = { base = "Rake", tier = 1, texture = id(129127764441114) },
+	RakePro = { base = "Rake", tier = 2, texture = id(106675599971538), stretch = V(1.3, 1, 1) },
+	WateringCanStd = { base = "WateringCan", tier = 1, texture = id(80454383963776) },
+	WateringCanPro = {
+		base = "WateringCan",
+		tier = 2,
+		texture = id(73470502145057),
+		stretch = V(1.2, 1.2, 1.2),
+	},
+	SpongeStd = { base = "Sponge", tier = 1, texture = id(99301250144580) },
+	SpongePro = { base = "Sponge", tier = 2, texture = id(75063906514082), stretch = V(1.25, 1.25, 1.25) },
+	ClothStd = { base = "Cloth", tier = 1, texture = id(78053482176401) },
+	ClothPro = { base = "Cloth", tier = 2, texture = id(92005064146634), stretch = V(1.25, 1, 1.25) },
+	NozzleStd = { base = "Nozzle", tier = 1, texture = id(100854558349061) },
+	NozzlePro = { base = "Nozzle", tier = 2, texture = id(94675443710031), stretch = V(1.15, 1.15, 1.15) },
+	BroomStd = { base = "Broom", tier = 1, texture = id(131326418493346) },
+} :: { [string]: Look }
+
+-- The tier colors (the same as Items.TIERS), for plates, the leash and the gloves.
+Hartwell.ORANGE = Color3.fromRGB(240, 120, 24)
+Hartwell.GRAY = Color3.fromRGB(128, 132, 138)
+Hartwell.BLACK = Color3.fromRGB(24, 24, 24)
+
+local SUFFIX = { "Std", "Pro" }
+
+-- The prop for a tool in this tier ("Mower", 2 -> "MowerPro"). A tier above Professional uses the
+-- Professional look until it has its own; a tool with no Hartwell look keeps its own prop.
+function Hartwell.prop(base: string, tier: number): string
+	for t = math.clamp(tier, 1, #SUFFIX), 1, -1 do
+		local name = base .. SUFFIX[t]
+		if Hartwell.LOOKS[name] then
+			return name
+		end
+	end
+	return base
+end
+
+function Hartwell.stretch(name: string): Vector3?
+	local look = Hartwell.LOOKS[name]
+	return look and look.stretch
+end
+
+-- Which item slot each held tool belongs to (its look is that item's tier).
+Hartwell.TOOL_SLOT = {
+	Mower = "Mower",
+	Trowel = "GardenHands",
+	Rake = "GardenHands",
+	WateringCan = "GardenHands",
+	Sponge = "CarCare",
+	Cloth = "CarCare",
+	Hose = "CarCare",
+	Leash = "Leash",
+	Washer = "WindowTools",
+	Squeegee = "WindowTools",
+	Blower = "Blower",
+	Vacuum = "Vacuum",
+	Brush = "Paintbrush",
+	PressureWasher = "PressureWasher",
+	Broom = "Broom",
+	TrashBag = "TrashBag",
+} :: { [string]: string }
+
+----------------------------------------------------------------------------------------------------
+-- Extra pieces: a Pro tool's add-ons and the HARTWELL plate. Placed by fractions of the mesh's
+-- size, so they fit at any scale; parented under the mesh (EquipmentService welds them to it).
+----------------------------------------------------------------------------------------------------
+
+type Piece = { at: Vector3, size: Vector3, color: Color3, material: Enum.Material?, tilt: number? }
+
+-- Positions and sizes are fractions of the mesh's own size (before any stretch).
+local ADDONS: { [string]: { Piece } } = {
+	-- A wide floor head across the front of the wand's foot (the approved wider cleaning head).
+	VacuumPro = {
+		{ at = V(0, -0.475, -0.4), size = V(1.45, 0.05, 0.17), color = Color3.fromRGB(28, 28, 30) },
+		{ at = V(0, -0.445, -0.4), size = V(1.3, 0.014, 0.09), color = Color3.fromRGB(240, 120, 24) },
+	},
+	-- A flat, flared nozzle on the end of the tube (the wider air stream).
+	BlowerPro = {
+		{
+			at = V(0, -0.44, 0.55),
+			size = V(1.35, 0.08, 0.17),
+			color = Color3.fromRGB(240, 120, 24),
+			tilt = 25,
+		},
+		{
+			at = V(0, -0.475, 0.625),
+			size = V(1.4, 0.07, 0.03),
+			color = Color3.fromRGB(28, 28, 30),
+			tilt = 25,
+		},
+	},
+}
+
+-- Where the HARTWELL plate goes: a point on the mesh (fractions of its size), the way that side
+-- faces, and the plate's width and height in studs at scale 1.
+local PLATES: { [string]: { at: Vector3, normal: Vector3, width: number, height: number } } = {
+	Mower = { at = V(0, -0.2, 0.491), normal = V(0, 0.14, 0.99), width = 1, height = 0.25 },
+	Vacuum = { at = V(0, -0.15, 0.31), normal = V(0, 0.1, 1), width = 0.34, height = 0.085 },
+	Blower = { at = V(-0.47, -0.05, 0.05), normal = V(-1, 0.25, 0), width = 0.5, height = 0.12 },
+	WasherMachine = { at = V(0, -0.2, -0.422), normal = V(0, 0.11, -0.99), width = 0.5, height = 0.13 },
+}
+
+local function piece(parent: BasePart, name: string, size: Vector3, cf: CFrame, color: Color3): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.Anchored = parent.Anchored
+	p.CastShadow = false
+	p.Parent = parent
+	return p
+end
+
+-- A small black plate with HARTWELL on it (and PRO in orange on a Pro tool).
+local function plate(mesh: BasePart, base: string, tier: number, scale: number)
+	local spot = PLATES[base]
+	if not spot then
+		return
+	end
+	local size = mesh.Size
+	local at = mesh.CFrame * (spot.at * size)
+	local normal = mesh.CFrame:VectorToWorldSpace(spot.normal.Unit)
+	local up = mesh.CFrame.UpVector
+	if math.abs(normal:Dot(up)) > 0.9 then
+		up = mesh.CFrame.LookVector
+	end
+	local w, h = spot.width * scale, spot.height * scale
+	local p = piece(
+		mesh,
+		"HartwellPlate",
+		V(w, h, 0.02),
+		CFrame.lookAt(at + normal * 0.012, at + normal * 2, up),
+		Hartwell.BLACK
+	)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = math.min(500, 400 / w) -- about 400 pixels across, whatever its size
+	gui.LightInfluence = 1
+	gui.MaxDistance = 80
+	gui.Parent = p
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.RichText = true
+	label.Text = if tier >= 2 then `HARTWELL <font color="#F07818">PRO</font>` else "HARTWELL"
+	label.TextColor3 = Color3.fromRGB(236, 236, 236)
+	label.TextScaled = true
+	label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
+	label.Parent = gui
+end
+
+-- Adds the look's extra pieces to a built mesh: a Pro tool's add-ons, and (unless `noPlate`, as
+-- in a picture, where text on a part doesn't show) the HARTWELL plate. `scale` is the size the
+-- tool was built at (Config/Props size times this).
+function Hartwell.dress(mesh: BasePart, name: string, scale: number, noPlate: boolean?)
+	local look = Hartwell.LOOKS[name]
+	if not look then
+		return
+	end
+	local size = mesh.Size / (look.stretch or Vector3.one)
+	for n, a in ADDONS[name] or {} do
+		local cf = mesh.CFrame * CFrame.new(a.at * size) * CFrame.Angles(math.rad(a.tilt or 0), 0, 0)
+		local p = piece(mesh, `ProPart{n}`, a.size * size, cf, a.color)
+		p.Material = a.material or Enum.Material.SmoothPlastic
+	end
+	if not noPlate then
+		plate(mesh, look.base, look.tier, scale)
+	end
+end
+
+-- The highest tier among the tools a job uses (slot -> item), leaving out transport.
+function Hartwell.tierOf(items: { [string]: { tier: number, slot: string } }): number
+	local best = 1
+	for _, item in items do
+		if item.slot ~= "Transport" then
+			best = math.max(best, item.tier)
+		end
+	end
+	return best
+end
+
+return Hartwell

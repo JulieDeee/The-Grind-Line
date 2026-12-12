@@ -33,7 +33,10 @@ local SNAP = 30 -- further than this from where it should be, it just appears th
 local MAX_LAG = 5 -- a dog stopped to sniff moves on once it's this far from its place
 local TURN_RATE = 6 -- how quickly it turns to face where it's going (per second)
 local MAX_TURN = 4 -- but never faster than this (radians per second), so it never swings round in a jerk
-local LEASH_COLOR = Color3.fromRGB(150, 36, 40)
+-- The leash cord in each Hartwell look (EquipmentService puts the tier on the equipment):
+-- Standard a plain black cord, Pro a thicker Hartwell-orange one.
+local LEASH_COLOR = Color3.fromRGB(36, 37, 40)
+local PRO_LEASH_COLOR = Color3.fromRGB(240, 120, 24)
 -- Where each dog walks (a group walk has up to four): studs behind along the path and out to the
 -- right. Two lanes, 2.3 studs apart: slot 1 (the customer's dog) and the third in the inner lane,
 -- the second and fourth in the outer one, a little back. In each lane the two are 4.6 studs apart
@@ -80,6 +83,7 @@ type Dog = {
 	tilt: number, -- nose down while sniffing (radians)
 	stillFor: number, -- seconds it has been standing
 	leash: Beam,
+	leashTier: number?, -- the look its cord is drawn in
 	leashStart: Attachment,
 	leashEnd: Attachment,
 	leashEndPart: BasePart,
@@ -491,6 +495,15 @@ local function step(dog: Dog, dt: number)
 		dog.leashEndPart.CFrame = CFrame.new(to)
 			* CFrame.fromMatrix(Vector3.zero, -Vector3.yAxis, Vector3.xAxis)
 		local slack = math.max(0, LEASH_LENGTH - (to - from).Magnitude)
+		local tier = equipment and equipment:GetAttribute("Tier")
+		local pro = type(tier) == "number" and tier >= 2
+		local look = if pro then 2 else 1
+		if dog.leashTier ~= look then
+			dog.leashTier = look
+			dog.leash.Color = ColorSequence.new(if pro then PRO_LEASH_COLOR else LEASH_COLOR)
+			local width = if pro then 0.1 else 0.07
+			dog.leash.Width0, dog.leash.Width1 = width, width
+		end
 		dog.leash.CurveSize0 = slack * 0.55
 		dog.leash.CurveSize1 = -slack * 0.35
 		dog.leash.Enabled = true

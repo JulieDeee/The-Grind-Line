@@ -56,6 +56,7 @@ local Workspace = game:GetService("Workspace")
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
+local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
 local Quality = require(ReplicatedStorage.Shared.Config.Quality)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Floors = require(ReplicatedStorage.Shared.Config.Floors)
@@ -1153,7 +1154,9 @@ local function setOutWasher(player: Player, job: Job)
 	local scale = 1.15
 	local at = Vector3.new(beside.X, ground + 2.4 * scale / 2, beside.Z)
 	local face = Vector3.new(root.Position.X, at.Y, root.Position.Z)
-	local machine = PropService.build("WasherMachine", CFrame.lookAt(at, face), scale, nil)
+	-- In the Hartwell look of the pressure washer the player chose (Standard or Pro, with its plate).
+	local look = Hartwell.prop("WasherMachine", EquipmentService.tierFor(player, "PressureWasher"))
+	local machine = PropService.build(look, CFrame.lookAt(at, face), scale, nil)
 	if not machine then
 		return
 	elseif jobs[player] ~= job then
@@ -1161,6 +1164,10 @@ local function setOutWasher(player: Player, job: Job)
 		return
 	end
 	machine.Name = "PressureWasherMachine"
+	local body = machine:FindFirstChildWhichIsA("BasePart")
+	if body then
+		Hartwell.dress(body, look, scale)
+	end
 	-- whose it is: their screens draw its hose to that player's spray gun (HoseController)
 	machine:SetAttribute("Owner", player.UserId)
 	for _, p in machine:GetDescendants() do
@@ -1782,7 +1789,10 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		return
 	end
 	-- The tools the player chose for this job (Standard unless they own and chose a pro one).
-	local gear = Gear.tune(Jobs[call.jobId], InventoryService.equippedFor(player, call.jobId))
+	local items = InventoryService.equippedFor(player, call.jobId)
+	local gear = Gear.tune(Jobs[call.jobId], items)
+	-- Each tool in its item's Hartwell look (everyone sees Standard or Pro).
+	EquipmentService.setGear(player, items)
 	if gear.walkSpeeds then
 		EquipmentService.setLeash(player, gear.walkSpeeds, gear.sniffScale)
 	end

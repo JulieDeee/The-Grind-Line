@@ -25,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Groceries = require(ReplicatedStorage.Shared.Config.Groceries)
+local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Props = require(ReplicatedStorage.Shared.Config.Props).Props
@@ -49,9 +50,13 @@ type Dog = NPCs.Dog?
 -- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
 local dogs: { [Player]: { [number]: NPCs.Dog } } = {}
 local MAX_DOGS = 4
-local LEASH = Color3.fromRGB(150, 36, 40)
 -- A pro leash on this job (JobService, from Util/Gear): walking speed by dogs on it, sniff scale.
 local leashes: { [Player]: { speeds: { number }, sniffScale: number? } } = {}
+-- The tier of each tool slot on this job (JobService, from the items the player chose): each tool
+-- is built in its item's Hartwell look (Config/Hartwell), so everyone sees Standard or Pro.
+local gearTiers: { [Player]: { [string]: number } } = {}
+-- The tier of the tool being built right now (heldMesh picks the look by it).
+local building = 1
 
 local function part(
 	parent: Instance,
@@ -174,8 +179,11 @@ end
 
 -- A realistic mesh prop (Config/Props) made into a part of `model`, unanchored and weightless,
 -- ready to weld. nil if its mesh won't load.
+-- A realistic tool (Config/Props) in the Hartwell look of the tool being built: Standard or Pro
+-- (a Pro tool bigger where its benefit is, with its add-ons and plate).
 local function heldMesh(model: Model, propName: string, scale: number, cf: CFrame): BasePart?
-	local built = PropService.build(propName, cf, scale, nil)
+	local name = Hartwell.prop(propName, building)
+	local built = PropService.build(name, cf, scale, nil)
 	local mesh = built and built:FindFirstChildWhichIsA("BasePart")
 	if not built or not mesh then
 		return nil
@@ -185,9 +193,74 @@ local function heldMesh(model: Model, propName: string, scale: number, cf: CFram
 	mesh.CanCollide = false
 	mesh.CanQuery = false
 	mesh.CanTouch = false
+	local stretch = Hartwell.stretch(name)
+	if stretch then
+		mesh.Size *= stretch
+	end
 	mesh.Parent = model
 	built:Destroy()
+	Hartwell.dress(mesh, name, scale)
 	return mesh
+end
+
+-- How much longer (Z) the pressure washer's gun is in this look (the Pro lance).
+local function gunLength(): number
+	local stretch = Hartwell.stretch(Hartwell.prop("WasherGun", building))
+	return if stretch then stretch.Z else 1
+end
+
+-- The Pro Gardening Kit's gloves: each hand again in Hartwell orange, a little bigger, with a black
+-- cuff at the wrist. Welded to the hands (after the tool is built and welded).
+local function gloves(model: Model, character: Model)
+	for _, side in { "Left", "Right" } do
+		local hand = character:FindFirstChild(`{side}Hand`)
+		if not (hand and hand:IsA("BasePart")) then
+			continue
+		end
+		local glove: BasePart
+		local copy = if hand:IsA("MeshPart") then hand:Clone() else nil
+		if copy then
+			copy:ClearAllChildren()
+			copy.TextureID = ""
+			glove = copy
+		else
+			glove = Instance.new("Part")
+		end
+		glove.Name = `{side}Glove`
+		glove.Size = hand.Size * 1.06
+		glove.CFrame = hand.CFrame
+		glove.Color = Hartwell.ORANGE
+		glove.Material = Enum.Material.SmoothPlastic -- coated work gloves
+		glove.Transparency = 0
+		glove.Anchored = false
+		glove.CanCollide = false
+		glove.CanQuery = false
+		glove.CanTouch = false
+		glove.Massless = true
+		glove.CastShadow = false
+		glove.Parent = model
+		local cuff = Instance.new("Part")
+		cuff.Name = `{side}Cuff`
+		cuff.Shape = Enum.PartType.Cylinder -- along its X: turned to run up the arm
+		local across = math.min(hand.Size.X, hand.Size.Z) * 1.02
+		cuff.Size = Vector3.new(0.14, across, across)
+		cuff.CFrame = hand.CFrame * CFrame.new(0, hand.Size.Y / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+		cuff.Color = Hartwell.BLACK
+		cuff.Material = Enum.Material.SmoothPlastic
+		cuff.CanCollide = false
+		cuff.CanQuery = false
+		cuff.CanTouch = false
+		cuff.Massless = true
+		cuff.CastShadow = false
+		cuff.Parent = model
+		for _, p in { glove, cuff } do
+			local weld = Instance.new("Weld")
+			weld.Part0 = hand
+			weld.Part1 = p
+			weld.C0 = hand.CFrame:ToObjectSpace(p.CFrame)
+			weld.Parent = p
+		end
+	end
 end
 
 -- A push mower: deck on the ground `ahead` studs in front, handle up to the player's hands.
@@ -370,8 +443,12 @@ local function blower(model: Model, root: BasePart, humanoid: Humanoid)
 			DARK
 		)
 	end
-	-- The nozzle at the end of the tube: the air comes out of it.
-	local tip = (facing * CFrame.new(0, -0.55 * scale, 0.97 * scale)).Position
+	-- The nozzle at the end of the tube: the air comes out of it (the Pro blower's wide flat
+	-- nozzle reaches a little farther, and blows a wider, faster stream).
+	local pro = building >= 2
+	local tip = (facing * if pro
+		then CFrame.new(0, -0.665 * scale, 1.22 * scale)
+		else CFrame.new(0, -0.55 * scale, 0.97 * scale)).Position
 	local nozzle = part(
 		model,
 		"Nozzle",
@@ -382,13 +459,13 @@ local function blower(model: Model, root: BasePart, humanoid: Humanoid)
 	nozzle.Transparency = 1
 	local air = Instance.new("ParticleEmitter")
 	air.Name = "Air"
-	air.Rate = 14
+	air.Rate = if pro then 22 else 14
 	air.Lifetime = NumberRange.new(0.25, 0.45)
-	air.Speed = NumberRange.new(14, 20)
-	air.SpreadAngle = Vector2.new(12, 12)
+	air.Speed = if pro then NumberRange.new(17, 24) else NumberRange.new(14, 20)
+	air.SpreadAngle = if pro then Vector2.new(22, 22) else Vector2.new(12, 12)
 	air.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.15),
-		NumberSequenceKeypoint.new(1, 0.7),
+		NumberSequenceKeypoint.new(1, if pro then 0.95 else 0.7),
 	})
 	air.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.82),
@@ -519,8 +596,10 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 		)
 		part(model, "Lance", Vector3.new(0.1, 0.1, 2), at * CFrame.new(0, 0.1, -0.6), STEEL)
 	end
-	-- The jet, from the nozzle at the end of the lance to the ground in front.
-	local tip = (at * CFrame.new(0, 0.2 * scale, -0.52 * scale)).Position
+	-- The jet, from the nozzle at the end of the lance to the ground in front (the Pro lance is
+	-- longer: the whole gun is built longer, so its points move with it).
+	local long = gunLength()
+	local tip = (at * CFrame.new(0, 0.2 * scale, -0.52 * scale * long)).Position
 	local hit = (root.CFrame * CFrame.new(0, -feet + 0.1, -ahead)).Position
 	local nozzle = part(model, "Nozzle", Vector3.new(0.1, 0.1, 0.1), CFrame.lookAt(tip, hit), STEEL)
 	nozzle.Transparency = 1
@@ -581,13 +660,13 @@ local function pressureWasher(model: Model, root: BasePart, humanoid: Humanoid, 
 		character,
 		humanoid,
 		"Right",
-		gripPoint(holder, "RightGrip", (at * CFrame.new(0, -0.1 * scale, 0.25 * scale)).Position)
+		gripPoint(holder, "RightGrip", (at * CFrame.new(0, -0.1 * scale, 0.25 * scale * long)).Position)
 	)
 	armTo(
 		character,
 		humanoid,
 		"Left",
-		gripPoint(holder, "LeftGrip", (at * CFrame.new(0, 0.12 * scale, -0.12 * scale)).Position)
+		gripPoint(holder, "LeftGrip", (at * CFrame.new(0, 0.12 * scale, -0.12 * scale * long)).Position)
 	)
 end
 
@@ -754,8 +833,13 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		base = realTrowel
 	elseif realCan then
 		base = realCan
-		-- The water comes out of the sprinkler head at the end of the spout.
-		local tip = (realCan.CFrame * CFrame.new(-0.39 * canScale, 0.19 * canScale, 0)).Position -- spout: -X as generated
+		-- The Pro can is bigger all round: lowered so its handle is still in the hand.
+		local grown = realCan.Size.Y - 0.657 * canScale
+		if grown > 0 then
+			realCan.CFrame *= CFrame.new(0, -grown / 2, 0)
+		end
+		-- The water comes out of the sprinkler head at the end of the spout (-X as generated).
+		local tip = (realCan.CFrame * CFrame.new(-0.4875 * realCan.Size.X, 0.289 * realCan.Size.Y, 0)).Position
 		local spout = part(
 			model,
 			"Spout",
@@ -841,9 +925,29 @@ local function inHand(model: Model, character: Model, tool: Jobs.Tool)
 		end
 		base = brush
 	elseif tool == "Leash" then
-		-- The leash's hand loop, hanging from the fist; the leash leaves from its bottom.
-		base = part(model, "Handle", Vector3.new(0.12, 0.6, 0.28), at * CFrame.new(0, -0.15, 0), LEASH)
+		-- The leash's hand loop, hanging from the fist; the leash leaves from its bottom. Standard:
+		-- a plain black loop. Pro: a thicker padded black grip with an orange band (DogController
+		-- draws the cord to match, from the "Tier" on the equipment).
+		local pro = building >= 2
+		base = part(
+			model,
+			"Handle",
+			if pro then Vector3.new(0.2, 0.7, 0.36) else Vector3.new(0.12, 0.6, 0.28),
+			at * CFrame.new(0, -0.15, 0),
+			if pro then Hartwell.BLACK else Color3.fromRGB(52, 54, 58)
+		)
 		base.Material = Enum.Material.Fabric
+		if pro then
+			local band = part(
+				model,
+				"Band",
+				Vector3.new(0.22, 0.14, 0.38),
+				base.CFrame * CFrame.new(0, -0.12, 0),
+				Hartwell.ORANGE,
+				Enum.Material.Fabric
+			)
+			band.CastShadow = false
+		end
 		local grip = Instance.new("Attachment")
 		grip.Name = "LeashGrip"
 		grip.Position = Vector3.new(0, -0.3, 0)
@@ -1055,6 +1159,11 @@ local function build(player: Player)
 	local model = Instance.new("Model")
 	model.Name = NAME
 	model:SetAttribute("Tool", holding.tool)
+	-- The look: the tier of the item in this tool's slot (Standard if none).
+	local slot = Hartwell.TOOL_SLOT[holding.tool]
+	local tiers = gearTiers[player] or {}
+	building = if slot then tiers[slot] or 1 else 1
+	model:SetAttribute("Tier", building)
 	if holding.tool == "Mower" then
 		mower(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "Rake" then
@@ -1079,6 +1188,10 @@ local function build(player: Player)
 			paintCan(model, character) -- (after the brush is welded: the can goes in the other hand)
 		end
 	end
+	if slot == "GardenHands" and building >= 2 then
+		gloves(model, character) -- the Pro Gardening Kit's gloves, on both hands
+	end
+	building = 1
 	model.Parent = character
 	applyDog(player)
 end
@@ -1124,9 +1237,29 @@ function EquipmentService.setLeash(player: Player, speeds: { number }, sniffScal
 	end
 end
 
+-- The items this job uses (slot -> item, InventoryService.equippedFor): each tool is built in its
+-- item's Hartwell look. Lasts until the equipment is taken away (the job ends).
+function EquipmentService.setGear(player: Player, items: { [string]: { tier: number } })
+	local tiers = {}
+	for slot, item in items do
+		tiers[slot] = item.tier
+	end
+	gearTiers[player] = tiers
+	if current[player] then
+		build(player)
+	end
+end
+
+-- The tier of the item in this slot on the player's job (1, Standard, if none).
+function EquipmentService.tierFor(player: Player, slot: string): number
+	local tiers = gearTiers[player]
+	return tiers and tiers[slot] or 1
+end
+
 function EquipmentService.take(player: Player)
 	current[player] = nil
 	leashes[player] = nil
+	gearTiers[player] = nil
 	remove(player)
 	if dogs[player] then
 		dogs[player] = nil
@@ -1173,6 +1306,7 @@ function EquipmentService.Start()
 		current[player] = nil
 		dogs[player] = nil
 		leashes[player] = nil
+		gearTiers[player] = nil
 	end)
 end
 

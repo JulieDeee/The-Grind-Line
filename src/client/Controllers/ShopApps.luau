@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
 
+local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -210,20 +211,78 @@ local function playCash()
 end
 
 ----------------------------------------------------------------------------------------------------
--- Product pictures: the tool's realistic prop in a little 3D view, until the Hartwell models
--- (Phase 5.4). Items with no prop get an emoji on the same tile.
+-- Product pictures: the tool's Hartwell look (Config/Hartwell) in a little 3D view, the same
+-- props the player is handed on the job: Standard or Pro, a Pro tool bigger where its benefit is.
+-- A kit shows its tools side by side. Items with no prop get an emoji on the same tile.
 ----------------------------------------------------------------------------------------------------
 
--- Which way the camera looks at each prop (from the prop's middle), so the tool reads well.
+-- Which way the camera looks at each tool (from its middle), so it reads well.
 local VIEW_FROM = {
 	Mower = Vector3.new(1.1, 0.9, -1),
 	Blower = Vector3.new(1.3, 0.5, 0.8),
 	Vacuum = Vector3.new(1.3, 0.6, 0.9),
 	WasherGun = Vector3.new(1.4, 0.4, 0.3),
+	WasherMachine = Vector3.new(0.6, 0.4, -1),
 	Squeegee = Vector3.new(0.3, 0.3, 1),
+	Washer = Vector3.new(0.3, 0.3, 1),
 	PaintBrush = Vector3.new(0.4, 0.3, 1),
 	Trowel = Vector3.new(0.6, 0.4, 1),
+	Rake = Vector3.new(1, 0.6, 0.4),
+	WateringCan = Vector3.new(0.4, 0.4, 1),
+	Nozzle = Vector3.new(1, 0.4, 0.4),
 }
+local KIT_VIEW = Vector3.new(0.15, 0.45, 1).Unit -- a kit's tools in a row, seen from the front
+
+local function viewFrom(name: string): Vector3
+	local look = Hartwell.LOOKS[name]
+	return (VIEW_FROM[if look then look.base else name] or Vector3.new(1, 0.6, 1)).Unit
+end
+
+-- A copy of a tool's prop as it is used: stretched and with its add-ons (Config/Hartwell).
+local function toolCopy(name: string, prop: Instance): Model
+	local copy = prop:Clone() :: Model
+	local stretch = Hartwell.stretch(name)
+	for _, p in copy:GetDescendants() do
+		if p:IsA("BasePart") then
+			if stretch then
+				p.Size *= stretch
+			end
+			Hartwell.dress(p, name, 1, true) -- (no plate: text on a part doesn't show in a picture)
+		end
+	end
+	local _, extents = copy:GetBoundingBox()
+	local biggest = math.max(extents.X, extents.Y, extents.Z)
+	if biggest > 0 then
+		copy:ScaleTo(copy:GetScale() * 2 / biggest) -- the same size on screen, whatever the tool
+	end
+	return copy
+end
+
+-- The box around a model's parts, lined up with the world.
+local function worldBox(model: Model): (Vector3, Vector3)
+	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") then
+			local half = p.Size / 2
+			for _, sign in
+				{
+					Vector3.new(-1, -1, -1),
+					Vector3.new(-1, -1, 1),
+					Vector3.new(-1, 1, -1),
+					Vector3.new(-1, 1, 1),
+					Vector3.new(1, -1, -1),
+					Vector3.new(1, -1, 1),
+					Vector3.new(1, 1, -1),
+					Vector3.new(1, 1, 1),
+				}
+			do
+				local at = p.CFrame * (half * sign)
+				low, high = low:Min(at), high:Max(at)
+			end
+		end
+	end
+	return low, high
+end
 
 local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boolean)
 	local tier = Items.tier(item)
@@ -274,8 +333,15 @@ local function picture(
 		Parent = parent,
 	}, { corner(12) })
 	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
-	local model = item.model and shared and shared:FindFirstChild(item.model)
-	if model then
+	local names = item.preview or (if item.model then { item.model } else {})
+	local found: { { name: string, prop: Instance } } = {}
+	for _, name in names do
+		local prop = shared and shared:FindFirstChild(name)
+		if prop then
+			table.insert(found, { name = name, prop = prop })
+		end
+	end
+	if #found > 0 then
 		local view = make("ViewportFrame", {
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
@@ -284,21 +350,42 @@ local function picture(
 			LightDirection = Vector3.new(-0.6, -1, -0.8),
 			Parent = tile,
 		})
-		local copy = model:Clone()
-		local _, extents = copy:GetBoundingBox()
-		local biggest = math.max(extents.X, extents.Y, extents.Z)
-		if biggest > 0 then
-			copy:ScaleTo(copy:GetScale() * 2 / biggest) -- the same size on screen, whatever the tool
-		end
-		copy:PivotTo(CFrame.new())
-		copy.Parent = view
-		local middle, box = copy:GetBoundingBox()
 		local camera = Instance.new("Camera")
 		camera.FieldOfView = 30
-		local from = (VIEW_FROM[item.model] or Vector3.new(1, 0.6, 1)).Unit
-		local radius = box.Magnitude / 2
-		camera.CFrame =
-			CFrame.lookAt(middle.Position + from * (radius / math.sin(math.rad(15)) * 0.92), middle.Position)
+		if #found == 1 then
+			local copy = toolCopy(found[1].name, found[1].prop)
+			copy:PivotTo(CFrame.new())
+			copy.Parent = view
+			local middle, box = copy:GetBoundingBox()
+			local from = viewFrom(found[1].name)
+			local radius = box.Magnitude / 2
+			camera.CFrame = CFrame.lookAt(
+				middle.Position + from * (radius / math.sin(math.rad(15)) * 0.92),
+				middle.Position
+			)
+		else
+			-- A kit: its tools in a row, each turned so its good side faces the camera.
+			local x = 0
+			local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+			for _, entry in found do
+				local copy = toolCopy(entry.name, entry.prop)
+				local from = viewFrom(entry.name)
+				local turn = math.atan2(KIT_VIEW.X, KIT_VIEW.Z) - math.atan2(from.X, from.Z)
+				copy:PivotTo(CFrame.Angles(0, turn, 0))
+				local a, b = worldBox(copy)
+				copy:PivotTo(
+					CFrame.new(x - a.X + 0.15, -(a.Y + b.Y) / 2, -(a.Z + b.Z) / 2) * CFrame.Angles(0, turn, 0)
+				)
+				x += (b.X - a.X) + 0.3
+				copy.Parent = view
+				local a2, b2 = worldBox(copy)
+				low, high = low:Min(a2), high:Max(b2)
+			end
+			local middle = (low + high) / 2
+			local radius = (high - low).Magnitude / 2
+			camera.CFrame =
+				CFrame.lookAt(middle + KIT_VIEW * (radius / math.sin(math.rad(15)) * 0.85), middle)
+		end
 		camera.Parent = view
 		view.CurrentCamera = camera
 	else
@@ -1266,11 +1353,13 @@ function ShopApps.init(context: { [string]: any })
 		end
 		local parts = {}
 		for _, item in Items.LIST do
-			local model = item.model and shared:FindFirstChild(item.model)
-			if model then
-				for _, d in model:GetDescendants() do
-					if d:IsA("MeshPart") then
-						table.insert(parts, d)
+			for _, name in item.preview or { item.model } do
+				local model = shared:FindFirstChild(name)
+				if model then
+					for _, d in model:GetDescendants() do
+						if d:IsA("MeshPart") then
+							table.insert(parts, d)
+						end
 					end
 				end
 			end

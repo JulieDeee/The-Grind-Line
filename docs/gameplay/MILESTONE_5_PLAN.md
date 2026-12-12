@@ -94,6 +94,9 @@ other tier, item, badge or trim uses gold.
 - **How:** clone the current prop from `Config/Props`, then rescale or recolor its parts in the
   item's `look` table. No new meshes and no generation, so no extra cost on screen.
 - Each look is shown to you in a screenshot before the phase is committed.
+- **As built (5.4):** the tools' own textures were recolored rather than banded, so the whole
+  painted body takes the tier color, and the Hartwell name sits on a black plate on the four big
+  machines. See the Phase 5.4 report.
 
 ## How it works
 
@@ -161,7 +164,7 @@ purchases).
 | 5.1 ✅ | **Purchasing and inventory foundation:** `Config/Items` (all tiers' fields, 10 pro items, standard entries, bicycle not for sale), `Config/Apps` (Shopping and Inventory L2, Community L3, Messages and Garage L5, Skills L10), the save upgrade, `InventoryService`, remotes, Bank entries, dev buttons. | See the report below. |
 | 5.2 ✅ | **Shopping and Inventory apps.** | See the report below; published-game tests open. |
 | 5.3 ✅ | **Job benefits:** `Util/Gear` tuning used by `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | See the report below. |
-| 5.4 | **Pro looks:** Hartwell band, PRO plate and each tool's visible change. | Screenshots to you; triangle count about the same as the standard tool. |
+| 5.4 ✅ | **Hartwell equipment appearance:** Standard gray and black, Pro orange and black, Hartwell plates and each pro tool's visible change. | See the report below. |
 | 5.5 | **Full test and checkpoint:** all 14 jobs with and without gear, two players, rejoin in the published game. | `checkpoint-upgrades`. |
 
 ## Phase 5.1 report (2026-12-11)
@@ -476,6 +479,118 @@ pace there. In the big homes it's 37% faster.
 
 **Place:** saved as version 322; with the Pro Gardening Kit, version 324.
 
+## Phase 5.4 report (2026-12-11): Hartwell Equipment Appearance
+
+Every tool now shows its tier. Standard tools are gray and black, Professional tools orange and
+black, all under the Hartwell name. Screenshots are in `docs/equipment/`: 1–6 are the previews you
+were sent, 7–13 are taken in play.
+
+### How the looks are made
+
+- **The same meshes, recolored.** Each tool keeps its realistic mesh. Only its texture changes:
+  - The original texture is recolored by `tools/textures/make-hartwell.luau`. Painted areas take
+    the tier color at their own brightness, so shading, wear and print survive. Black plastic,
+    rubber and metal keep their look.
+  - Each texture is cut to 512 × 512 for phones; the originals are 1024.
+  - This gives 29 looks (`Config/Hartwell`): Standard and Pro for 14 tools, plus the Standard
+    broom.
+  - Studio's texture generator failed on every tool, so this recolor replaced it. The source
+    PNGs come from Studio's download cache, and the tool's header says how to rerun it.
+- **Hartwell plates.** A small black plate reads "HARTWELL" (Standard) or "HARTWELL PRO" (with
+  PRO in orange) on the four big machines:
+  - the back of the mower's grass bag;
+  - the back of the vacuum;
+  - the side of the blower;
+  - the front of the pressure washer machine.
+  Hand tools are too small for readable text, so their color carries the brand.
+- **Reused models only.** Nothing new is for sale, no price changed, and there are no Commercial,
+  Industrial or Elite looks. The bicycle is untouched (Milestone 6).
+
+### What makes each Pro tool look different
+
+Each Pro difference matches what the tool does better (Phase 5.3):
+
+| Pro item | Visible change | Matches |
+|---|---|---|
+| Wide-Deck Mower | 30% wider mower | wider cut |
+| Pro Leaf Blower | big orange flat nozzle with a black lip; a wider, faster air stream | wider air stream, faster pace |
+| Pro Vacuum | wide black floor head with an orange strip, same wand | wider cleaning head |
+| Pro Pressure Washer | 30% longer lance (the jet leaves its tip) | longer reach |
+| Pro Squeegee kit | 25% wider squeegee blade and washer | wider strokes |
+| Pro Paintbrush | 30% wider brush | wider strokes |
+| Car Detailing Kit | bigger sponge, cloth and hose nozzle | more coverage per pass |
+| Pro Gardening Kit | wider trowel and rake, bigger can, and orange work gloves with black cuffs | all four gardening steps |
+| Multi-Dog Leash | padded black handle with an orange band, and an orange leash cord (Standard: black) | more dogs, faster walk |
+
+The Standard pressure washer machine and the Pro one share a shape. The Pro lance is the
+difference there.
+
+### Seen by other players
+
+- **Tools:** the server builds each tool on the player's character, so everyone nearby sees that
+  player's tier. Its model carries a `Tier` attribute.
+- **Leash cord:** each player's own game draws every dog's leash, colored by that `Tier`.
+- **Shown during:** the gear is shown only while a job uses it. A Pro look follows the player's
+  per-job choice in Inventory, the same choice that changes how the job works.
+
+### Shopping and Inventory pictures
+
+- Each item's picture is now its own tier's look.
+- A kit shows all its tools in a row, each turned to its good side:
+  - Gardening: trowel, rake and can;
+  - Car care: sponge, cloth and nozzle;
+  - Windows: squeegee and washer;
+  - Pressure washer: gun and machine.
+- The Pro cards show the "HARTWELL PRO" badge (13).
+
+### Checked in Studio (play mode)
+
+| Check | Result |
+|---|---|
+| Studio scripts match disk | All 7 changed scripts identical (checksums). |
+| Pro mower in hand | Orange, 30% wider, plate on the bag (7). |
+| Pro Gardening Kit | Orange trowel and gloves (8). The gloves were fuzzy at first, so they now use smooth coated plastic and slimmer cuffs. |
+| Pro blower, vacuum and pressure washer | Nozzle, floor head and long lance in place; the jet leaves the lance tip (9–11). |
+| Pro squeegee, paintbrush and car kit | Built from their Pro looks (checked by texture id). |
+| Multi-Dog Leash | Padded handle and band; the cord is orange at width 0.1 (12). The Standard leash has the plain handle. |
+| Standard tools | Gray looks, Standard plate on the mower. |
+| Shopping | Pro tiles show the orange tools and the kit rows (13). |
+| Errors | None from the new code. |
+
+### Phone performance
+
+- **Same shapes:** the meshes are the existing ones, so the triangle count is unchanged.
+- **Small extras:**
+  - at most 2 extra parts on any tool (plate, nozzle, floor head);
+  - 4 for the gloves.
+  These pieces don't collide, aren't touchable and cast no shadow.
+- **Textures:** each look is one 512 × 512 texture, half the original size. A texture only loads
+  when that look is on screen or in a shop picture.
+
+### Tests
+
+- **Lune: 132 passed, 0 failed**, with a new test for 5.4:
+  - every look is named after its tool and tier;
+  - every item's model and pictures use its own tier's look;
+  - every Pro tool has a look, and each Pro look except the washer machine has a visible change.
+- **Lint:** selene 0 errors (the same 1 old warning); stylua clean.
+
+### Still open for Phase 5.5
+
+These are kept from 5.2 and 5.3 and joined by the ones 5.4 adds:
+
+1. **Multiplayer:** two players on jobs with different tiers, each seeing the other's tools,
+   gloves and leash color correctly; two players buying different items.
+2. **Mobile:** on a phone, the frame rate with Pro tools in hand, texture memory with Shopping
+   open (all 29 pictures), plates readable at a short distance, tabs and switches easy to tap.
+3. **Persistence:** buy, switch a job to Standard, leave and rejoin. The item must still be owned,
+   with the same choice and the same look in hand. The gloves-to-kit save change must also hold
+   in the published game.
+4. **Large-job performance:** Grounds Mowing and Center Gardening, with and without gear (not
+   measured in 5.3), and the frame rate with a Pro tool on the big lawns.
+
+**Place:** saved as version 332.
+
 ## Robux purchases (partly built)
 
 You plan to sell some Shopping items for Robux only; which ones isn't decided yet. Status:
@@ -507,6 +622,17 @@ You plan to sell some Shopping items for Robux only; which ones isn't decided ye
 - **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1);
   `src/client/Controllers/ShopApps.luau`, `docs/shopping/` screenshots (5.2).
 - **New in 5.3:** `src/shared/Util/Gear.luau`.
+- **New in 5.4:** `src/shared/Config/Hartwell.luau` (looks, plates, gloves, tiers),
+  `tools/textures/make-hartwell.luau` and `png-decode.luau` (the recolor), `docs/equipment/`
+  screenshots.
+- **Changed in 5.4:**
+  - `Config/Props` (a prop for each look);
+  - `Config/Items` (each item's model and kit pictures);
+  - `EquipmentService` (tier looks, plates, Pro add-ons, gloves, leash handle);
+  - `JobService` (passes the gear to the tools; the washer machine's look);
+  - `DogController` (leash cord color by tier);
+  - `ShopApps` (tier pictures, kit rows);
+  - `tests/run.luau`.
 - **Changed in 5.3:** `Config/Items` (Pro Leaf Blower and Pro Vacuum values; the Pro Gardening
   Kit), `Data/Migrations` (save version 5: gloves to kit), `Util/Grid` (burst
   parameter), `JobService`, `EquipmentService`, `CallService` and `DevService` (ring a chosen

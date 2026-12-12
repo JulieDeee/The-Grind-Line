@@ -7,6 +7,8 @@
 -- it's scaled to fit the placeholder's box and turned the way the placeholder faces. Some props
 -- are also made by scripts (the car-wash tools, the mud on a car).
 
+local Hartwell = require(script.Parent.Hartwell)
+
 export type Piece = {
 	name: string,
 	mesh: string,
@@ -586,6 +588,23 @@ local Props: { [string]: Prop } = {
 		},
 	},
 }
+
+-- Hartwell equipment looks (Config/Hartwell): a tool's own mesh again with its Standard or
+-- Professional texture ("MowerStd", "MowerPro"...). Clients get them too, for Shopping and
+-- Inventory.
+for name, look in Hartwell.LOOKS do
+	local base = Props[look.base]
+	if base then
+		local pieces = {}
+		for _, piece in base.pieces do
+			local copy = table.clone(piece)
+			copy.texture = look.texture
+			copy.color = nil
+			table.insert(pieces, copy)
+		end
+		Props[name] = { size = base.size, pieces = pieces, forClients = true }
+	end
+end
 
 -- Parked cars: real-looking free cars from the Roblox Creator Store, loaded when the server starts
 -- (PropService). Their scripts, lights, seats and effects are taken out, and the driveways take

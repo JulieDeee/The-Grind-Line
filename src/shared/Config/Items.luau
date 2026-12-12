@@ -47,7 +47,8 @@ export type ItemDef = {
 	jobs: { string }, -- Config/Jobs ids it helps (empty for travel)
 	benefits: Benefits,
 	image: string?, -- a picture for the Shopping card (rbxassetid), when there is one
-	model: string?, -- the prop it's drawn from (Config/Props name)
+	model: string?, -- the prop it is drawn from and used as (Config/Props name; Hartwell looks: Config/Hartwell)
+	preview: { string }?, -- the props its picture shows, when it is a kit of several tools
 	available: boolean, -- on sale now (free Standard items: always "owned")
 	availableNote: string?, -- why not yet, shown instead of Buy
 }
@@ -125,7 +126,13 @@ local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
 local MOW_JOBS = { "LawnMowing", "GroundsMowing" }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 
-local function standard(slot: string, name: string, jobs: { string }, model: string?): ItemDef
+local function standard(
+	slot: string,
+	name: string,
+	jobs: { string },
+	model: string?,
+	preview: { string }?
+): ItemDef
 	return {
 		id = `Standard{slot}`,
 		name = name,
@@ -139,22 +146,47 @@ local function standard(slot: string, name: string, jobs: { string }, model: str
 		jobs = jobs,
 		benefits = { summary = "The standard tool for the job." },
 		model = model,
+		preview = preview,
 		available = true,
 	}
 end
 
 local LIST: { ItemDef } = {
 	-- Standard (free, always owned) ------------------------------------------------------------
-	standard("GardenHands", "Standard Garden Tools", GARDEN_JOBS, "Trowel"),
-	standard("Mower", "Standard Mower", MOW_JOBS, "Mower"),
-	standard("CarCare", "Standard Car Wash Kit", { "CarWash" }, "Sponge"),
+	standard(
+		"GardenHands",
+		"Standard Garden Tools",
+		GARDEN_JOBS,
+		"TrowelStd",
+		{ "TrowelStd", "RakeStd", "WateringCanStd" }
+	),
+	standard("Mower", "Standard Mower", MOW_JOBS, "MowerStd"),
+	standard(
+		"CarCare",
+		"Standard Car Wash Kit",
+		{ "CarWash" },
+		"SpongeStd",
+		{ "SpongeStd", "ClothStd", "NozzleStd" }
+	),
 	standard("Leash", "Standard Leash", DOG_JOBS),
-	standard("WindowTools", "Standard Squeegee", { "WindowCleaning" }, "Squeegee"),
-	standard("Blower", "Standard Leaf Blower", { "LeafBlowing" }, "Blower"),
-	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "Vacuum"),
-	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrush"),
-	standard("PressureWasher", "Standard Pressure Washer", { "PressureWashing" }, "WasherGun"),
-	standard("Broom", "Standard Push Broom", { "FloorSweeping" }, "Broom"),
+	standard(
+		"WindowTools",
+		"Standard Squeegee",
+		{ "WindowCleaning" },
+		"SqueegeeStd",
+		{ "SqueegeeStd", "WasherStd" }
+	),
+	standard("Blower", "Standard Leaf Blower", { "LeafBlowing" }, "BlowerStd"),
+	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "VacuumStd"),
+	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrushStd"),
+	standard(
+		"PressureWasher",
+		"Standard Pressure Washer",
+		{ "PressureWashing" },
+		"WasherGunStd",
+		{ "WasherGunStd", "WasherMachineStd" }
+	),
+	standard("Broom", "Standard Push Broom", { "FloorSweeping" }, "BroomStd"),
 	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup" }, "TrashBag"),
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
@@ -180,7 +212,8 @@ local LIST: { ItemDef } = {
 				Water = { reach = 3.2 }, -- a bigger can with a wide rose
 			},
 		},
-		model = "Trowel",
+		model = "TrowelPro",
+		preview = { "TrowelPro", "RakePro", "WateringCanPro" },
 		available = true,
 	},
 	{
@@ -198,7 +231,7 @@ local LIST: { ItemDef } = {
 			summary = "Cuts a stripe about a third wider.",
 			steps = { Grass = { reach = 2.5 } },
 		},
-		model = "Mower",
+		model = "MowerPro",
 		available = true,
 	},
 	{
@@ -216,7 +249,8 @@ local LIST: { ItemDef } = {
 			summary = "Wider sponge and cloth, and a rinse that reaches farther.",
 			steps = { Mud = { reach = 4.0 }, Rinse = { reach = 4.6 }, Polish = { reach = 4.0 } },
 		},
-		model = "Sponge",
+		model = "SpongePro",
+		preview = { "SpongePro", "ClothPro", "NozzlePro" },
 		available = true,
 	},
 	{
@@ -270,7 +304,8 @@ local LIST: { ItemDef } = {
 			summary = "Washes and squeegees faster on a wider blade.",
 			steps = { Grime = { reach = 3.0, pace = 8 }, Squeegee = { reach = 3.0, pace = 8 } },
 		},
-		model = "Squeegee",
+		model = "SqueegeePro",
+		preview = { "SqueegeePro", "WasherPro" },
 		available = true,
 	},
 	{
@@ -290,7 +325,7 @@ local LIST: { ItemDef } = {
 			-- leaves a second), so the stream is wider: 2.6 to 3.4, a 31% wider path on each pass.
 			steps = { Blow = { reach = 3.4, pace = 13 } },
 		},
-		model = "Blower",
+		model = "BlowerPro",
 		available = true,
 	},
 	{
@@ -310,7 +345,7 @@ local LIST: { ItemDef } = {
 			-- small rooms, so the Pro head is only wider: 1.5 to 2.1, a 40% wider strip.
 			steps = { Dust = { reach = 2.1 } },
 		},
-		model = "Vacuum",
+		model = "VacuumPro",
 		available = true,
 	},
 	{
@@ -328,7 +363,7 @@ local LIST: { ItemDef } = {
 			summary = "A wider stroke that lays paint faster.",
 			steps = { Paint = { reach = 1.8, pace = 3.4 } },
 		},
-		model = "PaintBrush",
+		model = "PaintBrushPro",
 		available = true,
 	},
 	{
@@ -346,7 +381,8 @@ local LIST: { ItemDef } = {
 			summary = "A wider jet with a longer reach, cleaning faster.",
 			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 } },
 		},
-		model = "WasherGun",
+		model = "WasherGunPro",
+		preview = { "WasherGunPro", "WasherMachinePro" },
 		available = true,
 	},
 }

@@ -2451,6 +2451,46 @@ test("item ids are unique and every item has what the shop needs", function()
 	eq(Items.fullName(Items.get("ProGardeningKit") :: any), "Hartwell Pro Gardening Kit", "full name")
 end)
 
+test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 5.4)", function()
+	local fs = require("@lune/fs")
+	local source = fs.readFile("src/shared/Config/Hartwell.luau")
+	local looks: { [string]: { base: string, tier: number } } = {}
+	local count = 0
+	for name, base, tier in source:gmatch('\n\t(%w+) = {%s*base = "(%w+)",%s*tier = (%d)') do
+		looks[name] = { base = base, tier = tonumber(tier) :: number }
+		count += 1
+	end
+	eq(count, 29, "15 Standard looks and 14 Pro looks")
+	for name, look in looks do
+		local suffix = if look.tier == 1 then "Std" else "Pro"
+		eq(name, look.base .. suffix, `{name} is named for its tool and tier`)
+	end
+	for _, item in Items.LIST do
+		for _, name in item.preview or { item.model } do
+			local look = looks[name]
+			if look then
+				eq(look.tier, item.tier, `{item.id}: {name} is its own tier's look`)
+			else
+				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
+			end
+		end
+		if item.tier >= 2 and item.category == "Equipment" and item.slot ~= "Leash" then
+			eq(looks[item.model or ""] ~= nil, true, `{item.id} has a Pro look`)
+		end
+	end
+	-- Every Pro tool is physically different: built bigger (a stretch) or with add-ons. (The
+	-- pressure washer's machine, left beside the job, is the same size; its gun is longer.)
+	for name, look in looks do
+		if look.tier >= 2 and name ~= "WasherMachinePro" then
+			local from = source:find("\n\t" .. name .. " = {", 1, true) :: number
+			local entry = source:sub(from, source:find("}", from + #name + 6, true) :: number)
+			local stretched = entry:find("stretch = V", 1, true) ~= nil
+			local addons = source:find("\n\t" .. name .. " = {\n\t\t{", 1, true) ~= nil
+			eq(stretched or addons, true, `{name} looks different from the Standard tool`)
+		end
+	end
+end)
+
 test("the bicycle is listed but not for sale until Milestone 6", function()
 	local bike = Items.get("CruiserBicycle") :: any
 	eq(bike.category, "Vehicle", "category")
