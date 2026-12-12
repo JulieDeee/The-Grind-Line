@@ -22,6 +22,7 @@ local SERVICE_ORDER = {
 	"AchievementService",
 	"EventService",
 	"VehicleService",
+	"UnlockService",
 	"DevService",
 	"DoorService",
 	"ResidentService",

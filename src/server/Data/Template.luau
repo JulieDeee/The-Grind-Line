@@ -71,6 +71,19 @@ export type PlayerData = {
 	-- Achievements earned (Milestone 5A.5, Config/Achievements): id -> when (os.time()), and whether
 	-- it was credited on joining for earlier progress. Never removed.
 	Achievements: { [string]: { At: number, Backfilled: boolean? } },
+	-- Level unlocks (UnlockService, Util/Unlocks), so each is announced once, on any server:
+	--   Started: the first check has run (what was already open then was credited quietly);
+	--   Level: the highest level whose level-up card was made;
+	--   Known: every unlock key announced or credited;
+	--   Unseen: unlock key -> the phone app whose icon shows a badge until it's opened;
+	--   Pending: a card not yet seen (held during a job or an event, and kept over a rejoin).
+	Unlocks: {
+		Started: boolean,
+		Level: number,
+		Known: { [string]: boolean },
+		Unseen: { [string]: string },
+		Pending: { From: number, To: number, Keys: { string } }?,
+	},
 	FirstJoinTime: number,
 	LastJoinTime: number,
 }
@@ -117,6 +130,7 @@ local Template: PlayerData = {
 	Events = {},
 	Fitness = { XP = 0 },
 	Achievements = {},
+	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

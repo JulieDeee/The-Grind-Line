@@ -10,6 +10,9 @@ export type AppDef = {
 	color: { number }, -- icon background, RGB 0-255
 	unlockLevel: number, -- player level that opens the app (1 = from the start)
 	dock: boolean?, -- also shown in the dock at the bottom of the home screen
+	-- false: the icon is on the phone but its screen isn't built yet ("Coming soon"). The level-up
+	-- card only announces apps that are built; switch this on when the screen lands.
+	available: boolean?,
 }
 
 local Apps = {}
@@ -39,9 +42,31 @@ local LIST: { AppDef } = {
 	{ id = "Inventory", name = "Inventory", icon = "🧰", color = { 217, 119, 6 }, unlockLevel = 2 },
 	-- Community (Milestone 5A.4): forest green, the app's own accent.
 	{ id = "Community", name = "Community", icon = "🏃", color = { 22, 101, 52 }, unlockLevel = 3 },
-	{ id = "Messages", name = "Messages", icon = "💬", color = { 14, 165, 233 }, unlockLevel = 5 },
-	{ id = "Garage", name = "Garage", icon = "🚲", color = { 100, 116, 139 }, unlockLevel = 5 },
-	{ id = "Skills", name = "Skills", icon = "🎓", color = { 234, 88, 12 }, unlockLevel = 10 },
+	{
+		id = "Messages",
+		name = "Messages",
+		icon = "💬",
+		color = { 14, 165, 233 },
+		unlockLevel = 5,
+		available = false,
+	},
+	-- the Garage screen comes in Milestone 6.3
+	{
+		id = "Garage",
+		name = "Garage",
+		icon = "🚲",
+		color = { 100, 116, 139 },
+		unlockLevel = 5,
+		available = false,
+	},
+	{
+		id = "Skills",
+		name = "Skills",
+		icon = "🎓",
+		color = { 234, 88, 12 },
+		unlockLevel = 10,
+		available = false,
+	},
 }
 
 Apps.LIST = LIST

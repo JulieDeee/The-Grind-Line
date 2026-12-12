@@ -1,0 +1,235 @@
+--!strict
+-- What a player's level opens up: one list built from the game's own configs, so anything with an
+-- unlock level shows up in the level-up card and the phone's badges by itself (UnlockService on
+-- the server, UnlockController on the client).
+--
+-- Pure Luau with no requires: the configs come in as arguments, so Lune can test it.
+--
+-- Each source turns its config into entries:
+--   * apps (Config/Apps): an app whose screen is built (`available ~= false`);
+--   * equipment and vehicles (Config/Items): on sale (`available`), with a price, gated by level
+--     only, and from a tier that's built in Maplewood;
+--   * opportunities: jobs some customer offers (Config/Jobs + Config/NPCs), bigger group dog walks
+--     (a job's `pack` sizes), and community events (Config/Events).
+-- A future config (careers, businesses, properties, districts) adds one source below: its entries
+-- then get the same card, badges and "only once" saving with no other change.
+
+local Unlocks = {}
+
+export type Kind = "App" | "Equipment" | "Vehicle" | "Opportunity"
+
+export type Entry = {
+	key: string, -- saved: "App:Garage", "Item:ProMower", "Job:CarWash"; never rename
+	kind: Kind,
+	name: string,
+	icon: string?, -- an emoji for the card
+	level: number, -- the player level that unlocks it
+	app: string, -- the phone app where it's seen (and whose icon gets the badge)
+	available: boolean, -- false: in the configs but not in the game yet (never announced)
+	price: number?, -- equipment and vehicles
+	currency: string?, -- "Cash" (default) or "Robux"
+	detail: string?, -- one short line: a benefit, a pay range, what the app is for
+}
+
+export type Sources = {
+	apps: { any }?,
+	items: { any }?,
+	isItemTierActive: ((item: any) -> boolean)?,
+	jobs: { [string]: any }?,
+	npcs: { [string]: any }?,
+	events: { any }?,
+}
+
+-- One line about each app, for the card.
+Unlocks.APP_DETAIL = {
+	Shopping = "Buy better equipment from Hartwell",
+	Inventory = "Choose the equipment you use for each job",
+	Community = "Join community events like the Running Club",
+	Messages = "Messages from Maplewood",
+	Garage = "Your vehicles: ride, bring here, put away",
+	Skills = "Your professional skills",
+} :: { [string]: string }
+
+-- Where each kind of opportunity is seen.
+Unlocks.JOB_APP = "GrindLine"
+Unlocks.EVENT_APP = "Community"
+Unlocks.ITEM_APP = "Shopping"
+
+local function fromApps(out: { Entry }, apps: { any })
+	for _, app in apps do
+		table.insert(out, {
+			key = `App:{app.id}`,
+			kind = "App",
+			name = app.name,
+			icon = app.icon,
+			level = app.unlockLevel,
+			app = app.id,
+			available = app.available ~= false,
+			detail = Unlocks.APP_DETAIL[app.id],
+		})
+	end
+end
+
+local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> boolean)?)
+	for _, item in items do
+		local req = item.requires or {}
+		-- only what a level opens: free Standard tools are everyone's, and items gated by a skill,
+		-- certification or business level are announced by those systems when they come
+		if item.price <= 0 or req.skill or req.certification or req.businessLevel then
+			continue
+		end
+		local tierOk = if tierActive then tierActive(item) else true
+		table.insert(out, {
+			key = `Item:{item.id}`,
+			kind = if item.category == "Vehicle" then "Vehicle" else "Equipment",
+			name = item.name,
+			icon = if item.category == "Vehicle" then "🚲" else "🧰",
+			level = req.level or 1,
+			app = Unlocks.ITEM_APP,
+			available = item.available == true and tierOk,
+			price = item.price,
+			currency = item.currency or "Cash",
+			detail = item.benefits and item.benefits.summary or item.description,
+		})
+	end
+end
+
+local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string]: any }?)
+	-- a job is only an opportunity if some customer offers it
+	local offered: { [string]: boolean } = {}
+	for _, npc in npcs or {} do
+		for _, jobId in npc.jobs or {} do
+			offered[jobId] = true
+		end
+	end
+	for id, job in jobs do
+		if type(job) ~= "table" or type(job.unlockLevel) ~= "number" then
+			continue
+		end
+		table.insert(out, {
+			key = `Job:{id}`,
+			kind = "Opportunity",
+			name = job.displayName,
+			icon = "📞",
+			level = job.unlockLevel,
+			app = Unlocks.JOB_APP,
+			available = npcs == nil or offered[id] == true,
+			detail = `New calls: about ${job.pay} a job`,
+		})
+		-- bigger group walks at later levels
+		for _, size in job.pack or {} do
+			if size.level > job.unlockLevel then
+				table.insert(out, {
+					key = `JobPack:{id}:{size.level}`,
+					kind = "Opportunity",
+					name = `{job.displayName}: {size.dogs} dogs`,
+					icon = "🐕",
+					level = size.level,
+					app = Unlocks.JOB_APP,
+					available = npcs == nil or offered[id] == true,
+					detail = `Bigger walks: about ${size.pay} a walk`,
+				})
+			end
+		end
+	end
+end
+
+local function fromEvents(out: { Entry }, events: { any })
+	for _, event in events do
+		table.insert(out, {
+			key = `Event:{event.id}`,
+			kind = "Opportunity",
+			name = event.displayName,
+			icon = event.icon,
+			level = event.requires and event.requires.level or 1,
+			app = Unlocks.EVENT_APP,
+			available = true,
+			detail = event.blurb,
+		})
+	end
+end
+
+local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Opportunity = 4 }
+
+-- Every entry from the configs, by level, then kind, then price and name.
+function Unlocks.build(sources: Sources): { Entry }
+	local out: { Entry } = {}
+	if sources.apps then
+		fromApps(out, sources.apps)
+	end
+	if sources.items then
+		fromItems(out, sources.items, sources.isItemTierActive)
+	end
+	if sources.jobs then
+		fromJobs(out, sources.jobs, sources.npcs)
+	end
+	if sources.events then
+		fromEvents(out, sources.events)
+	end
+	table.sort(out, function(a, b)
+		if a.level ~= b.level then
+			return a.level < b.level
+		elseif a.kind ~= b.kind then
+			return KIND_ORDER[a.kind] < KIND_ORDER[b.kind]
+		elseif (a.price or 0) ~= (b.price or 0) then
+			return (a.price or 0) < (b.price or 0)
+		end
+		return a.key < b.key
+	end)
+	return out
+end
+
+-- What's open at this level and in the game now.
+function Unlocks.openAt(entries: { Entry }, level: number): { Entry }
+	local out = {}
+	for _, e in entries do
+		if e.available and e.level <= level then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- What's open now that the player hasn't been told about (`known`: saved keys).
+function Unlocks.fresh(entries: { Entry }, level: number, known: { [string]: any }): { Entry }
+	local out = {}
+	for _, e in Unlocks.openAt(entries, level) do
+		if not known[e.key] then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- The next level that opens something in the game, and its first entry (for "Next: ...").
+function Unlocks.nextAfter(entries: { Entry }, level: number): (number?, Entry?)
+	for _, e in entries do
+		if e.available and e.level > level then
+			return e.level, e
+		end
+	end
+	return nil, nil
+end
+
+-- Badge counts by app, from the saved unseen keys ({ [key]: appId }).
+function Unlocks.badges(unseen: { [string]: string }): { [string]: number }
+	local out: { [string]: number } = {}
+	for _, app in unseen do
+		out[app] = (out[app] or 0) + 1
+	end
+	return out
+end
+
+-- The card's line for a price: "Can afford now" or "$X more to go" (cash only).
+function Unlocks.affordText(entry: Entry, cash: number): (string?, boolean)
+	if entry.price == nil then
+		return nil, false
+	elseif entry.currency == "Robux" then
+		return "Robux item", false
+	elseif cash >= entry.price then
+		return "You can afford it", true
+	end
+	return `${math.ceil(entry.price - cash)} more to go`, false
+end
+
+return Unlocks

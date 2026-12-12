@@ -103,6 +103,16 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	VehicleUpdate = "RemoteEvent",
 	-- Client asks once on join: the same state.
 	GetVehicles = "RemoteFunction",
+	-- Server -> client: level unlocks (UnlockService, Util/Unlocks). ("State", { badges = { [appId]
+	-- = count } }) the phone apps with new things in them; ("Card", { from, to, count, entries =
+	-- { Unlocks.Entry }, nextLevel?, nextName? }) a level-up (or "New in Maplewood" when from ==
+	-- to), sent when the player isn't on a job or in an event.
+	UnlockUpdate = "RemoteEvent",
+	-- Client -> server: ("Shown", to, count) the card was seen (it's never sent again); ("Seen",
+	-- appId) the app was opened, so its badge goes.
+	UnlockAction = "RemoteEvent",
+	-- Client asks once its screen is ready: the State above (and any waiting card follows).
+	GetUnlocks = "RemoteFunction",
 }
 
 local function getFolder(): Folder

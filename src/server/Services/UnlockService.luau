@@ -1,0 +1,244 @@
+--!strict
+-- Level unlocks: what a new level opens up, said once (Util/Unlocks has the list, built from the
+-- game's configs; UnlockController draws the card and the badges).
+--
+--   * Every second each player's level is compared with what they've been told (saved in
+--     data.Unlocks). Anything open and in the game that they haven't been told about goes on a
+--     card, and its phone app gets a badge until the app is opened.
+--   * A level-up with nothing new still gets a card (the level, and what the next one opens).
+--   * Content that comes to the game later (an app's screen, a vehicle going on sale) is announced
+--     the same way to players already past its level, as "New in Maplewood".
+--   * The card waits while the player is on a job or in a community event, and is kept in the
+--     save until the player has seen it, so it shows once: never again after respawning,
+--     rejoining or on another server.
+--   * The first check on a save credits what's already open quietly (players who were levelled
+--     before this existed get no flood of old news).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local Events = require(ReplicatedStorage.Shared.Config.Events)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
+local EventService = require(script.Parent.EventService)
+local JobService = require(script.Parent.JobService)
+local PlayerDataService = require(script.Parent.PlayerDataService)
+
+local UnlockService = {}
+
+local CHECK_SECONDS = 1
+
+local entries = Unlocks.build({
+	apps = Apps.LIST,
+	items = Items.LIST,
+	isItemTierActive = function(item)
+		local tier = Items.tier(item)
+		return tier ~= nil and tier.active
+	end,
+	jobs = Jobs,
+	npcs = NPCs,
+	events = Events.LIST,
+})
+local byKey: { [string]: Unlocks.Entry } = {}
+for _, e in entries do
+	byKey[e.key] = e
+end
+
+local ready: { [Player]: boolean } = {} -- the client has asked for its state (its UI is up)
+local sent: { [Player]: string } = {} -- the pending card last sent this session
+
+local function stateOf(data: any)
+	return { badges = Unlocks.badges(data.Unlocks.Unseen) }
+end
+
+local function sendState(player: Player)
+	local data = PlayerDataService.get(player)
+	if data then
+		Net.event("UnlockUpdate"):FireClient(player, "State", stateOf(data))
+	end
+end
+
+-- Compares the player's level with what they've been told; queues a card and badges for what's new.
+local function check(player: Player)
+	local data = PlayerDataService.get(player) :: any
+	if not data then
+		return
+	end
+	local level = Levels.fromTotalXp(data.TotalXP).level
+	local u = data.Unlocks
+	if not u.Started then
+		PlayerDataService.update(player, function(d: any)
+			d.Unlocks.Started = true
+			d.Unlocks.Level = level
+			for _, e in Unlocks.openAt(entries, level) do
+				d.Unlocks.Known[e.key] = true
+			end
+		end)
+		return
+	end
+	if level < u.Level then
+		-- only a Studio test resets levels; nothing to announce
+		PlayerDataService.update(player, function(d: any)
+			d.Unlocks.Level = level
+		end)
+		return
+	end
+	local fresh = Unlocks.fresh(entries, level, u.Known)
+	if #fresh == 0 and level <= u.Level then
+		return
+	end
+	PlayerDataService.update(player, function(d: any)
+		local un = d.Unlocks
+		local pending = un.Pending or { From = un.Level, To = level, Keys = {} }
+		pending.To = math.max(pending.To, level)
+		for _, e in fresh do
+			un.Known[e.key] = true
+			un.Unseen[e.key] = e.app
+			table.insert(pending.Keys, e.key)
+		end
+		un.Pending = pending
+		un.Level = math.max(un.Level, level)
+	end)
+	if #fresh > 0 then
+		sendState(player)
+	end
+end
+
+local function busy(player: Player): boolean
+	return JobService.getJob(player) ~= nil or EventService.isTakingPart(player)
+end
+
+-- The card for the saved pending unlocks.
+local function cardFor(pending: any)
+	local list = {}
+	for _, key in pending.Keys do
+		local e = byKey[key]
+		if e then
+			table.insert(list, e)
+		end
+	end
+	local nextLevel, nextEntry = Unlocks.nextAfter(entries, pending.To)
+	return {
+		from = pending.From,
+		to = pending.To,
+		count = #pending.Keys,
+		entries = list,
+		nextLevel = nextLevel,
+		nextName = nextEntry and nextEntry.name,
+	}
+end
+
+-- Sends the waiting card when the player is free, once per session (the save keeps it until seen).
+local function deliver(player: Player)
+	local data = PlayerDataService.get(player) :: any
+	local pending = data and data.Unlocks.Pending
+	if not pending or not ready[player] or busy(player) then
+		return
+	end
+	local signature = `{pending.From}-{pending.To}-{#pending.Keys}`
+	if sent[player] == signature then
+		return
+	end
+	sent[player] = signature
+	Net.event("UnlockUpdate"):FireClient(player, "Card", cardFor(pending))
+end
+
+-- The player saw the card: it's done (unless more came in since it was sent).
+local function shown(player: Player, to: unknown, count: unknown)
+	PlayerDataService.update(player, function(d: any)
+		local pending = d.Unlocks.Pending
+		if pending and pending.To == to and #pending.Keys == count then
+			d.Unlocks.Pending = nil
+		end
+	end)
+end
+
+-- The player opened an app: its new things have been seen.
+local function seen(player: Player, appId: unknown)
+	if type(appId) ~= "string" then
+		return
+	end
+	local changed = false
+	PlayerDataService.update(player, function(d: any)
+		for key, app in d.Unlocks.Unseen do
+			if app == appId then
+				d.Unlocks.Unseen[key] = nil
+				changed = true
+			end
+		end
+	end)
+	if changed then
+		sendState(player)
+	end
+end
+
+-- Studio testing (DevService): forget every unlock, so the next check credits the current level
+-- quietly and new levels are announced again.
+function UnlockService.devReset(player: Player)
+	PlayerDataService.update(player, function(d: any)
+		d.Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} }
+	end)
+	sent[player] = nil
+	sendState(player)
+end
+
+function UnlockService.entries(): { Unlocks.Entry }
+	return entries
+end
+
+function UnlockService.Start()
+	local getLimiter = RateLimiter.new(3, 0.5)
+	Net.func("GetUnlocks").OnServerInvoke = function(player: Player)
+		if not getLimiter:allow(player) then
+			return nil
+		end
+		local data = PlayerDataService.get(player)
+		if not data then
+			return nil
+		end
+		ready[player] = true
+		sent[player] = nil -- a fresh UI: send any waiting card again
+		return stateOf(data)
+	end
+
+	local actionLimiter = RateLimiter.new(8, 2)
+	Net.event("UnlockAction").OnServerEvent
+		:Connect(function(player: Player, action: unknown, a: unknown, b: unknown)
+			if not actionLimiter:allow(player) then
+				return
+			end
+			if action == "Shown" then
+				shown(player, a, b)
+			elseif action == "Seen" then
+				seen(player, a)
+			end
+		end)
+
+	Players.PlayerRemoving:Connect(function(player)
+		ready[player] = nil
+		sent[player] = nil
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(CHECK_SECONDS)
+			for _, player in Players:GetPlayers() do
+				local ok, err = pcall(function()
+					check(player)
+					deliver(player)
+				end)
+				if not ok then
+					warn(`[Unlocks] {player.Name}: {err}`)
+				end
+			end
+		end
+	end)
+end
+
+return UnlockService

@@ -23,6 +23,7 @@ local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
+local UnlockService = require(script.Parent.UnlockService)
 
 local DevService = {}
 
@@ -241,6 +242,11 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		report(player, `Join check · credited: {if #new > 0 then table.concat(new, ", ") else "none"}`)
 	end,
 	-- Removes every achievement from this Studio save (only for testing; players never lose one).
+	-- Forget the level unlocks told so far (the next level-up announces again). No button.
+	ClearUnlocks = function(player)
+		UnlockService.devReset(player)
+		report(player, "Unlocks cleared (Studio test save)")
+	end,
 	ClearAchievements = function(player)
 		PlayerDataService.update(player, function(data: any)
 			data.Achievements = {}
@@ -269,6 +275,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			data.Achievements = {} -- a brand-new player (Studio only)
 		end)
 		AchievementService.send(player)
+		UnlockService.devReset(player)
 		InventoryService.devClear(player)
 		EconomyService.sendHistory(player)
 		ContactService.send(player)

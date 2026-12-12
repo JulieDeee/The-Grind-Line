@@ -433,6 +433,19 @@ Running Club, dying while riding, rate limit and junk input.
 | ⏳ Riding and parking on a phone | You, after 6.3 |
 | ⏳ Server size is 36 | You (the place's settings) |
 
+## Part H: level unlocks (the level-up card and badges)
+
+Built and tested in Studio Play with one player on 2026-12-12: see
+[LEVEL_UNLOCKS.md](LEVEL_UNLOCKS.md). ✅ the card's contents at levels 2, 3 to 5 and 10, Open
+buttons, badges cleared by opening an app, held during a job and a run, once only after
+respawning, no old news for a new save.
+
+| Test | Who |
+|---|---|
+| ⏳ Level up, leave before closing the card, rejoin: it shows once, then never again (published game) | You |
+| ⏳ The card on a phone: readable, scrolls, Open and Continue easy to tap | You |
+| ⏳ An existing save (already levelled) gets no flood of old unlocks on its first visit after this update | You |
+
 ## Part E: deferred
 
 | Test | Why |

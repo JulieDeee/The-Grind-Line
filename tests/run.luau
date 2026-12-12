@@ -45,6 +45,7 @@ local Achievements = require("../src/shared/Config/Achievements")
 local AchievementLogic = require("../src/shared/Util/AchievementLogic")
 local Vehicles = require("../src/shared/Config/Vehicles")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
+local Unlocks = require("../src/shared/Util/Unlocks")
 
 local passed, failed = 0, 0
 
@@ -4033,6 +4034,171 @@ test("vehicles: the service guards ownership, one vehicle out, the run on foot",
 	end
 	local item = Items.get("CruiserBicycle") :: any
 	eq(item.available, false, "not on sale until the Garage app (Phase 6.3)")
+end)
+
+-- Level unlocks ---------------------------------------------------------------------------------
+
+local function unlockEntries()
+	return Unlocks.build({
+		apps = Apps.LIST,
+		items = Items.LIST,
+		isItemTierActive = function(item)
+			local tier = Items.tier(item)
+			return tier ~= nil and tier.active
+		end,
+		jobs = Jobs,
+		npcs = NPCs,
+		events = Events.LIST,
+	})
+end
+
+local function keysOf(list: { any }): { [string]: any }
+	local out = {}
+	for _, e in list do
+		out[e.key] = e
+	end
+	return out
+end
+
+test("unlocks: built from every config, keys unique, each seen in a real app", function()
+	local entries = unlockEntries()
+	local seen = {}
+	for _, e in entries do
+		eq(seen[e.key], nil, `duplicate {e.key}`)
+		seen[e.key] = true
+		eq(Apps.get(e.app) ~= nil, true, `{e.key} opens a real app ({e.app})`)
+		eq(type(e.level) == "number" and e.level >= 1, true, `{e.key} level`)
+	end
+	eq(seen["App:Shopping"], true, "apps")
+	eq(seen["Item:CruiserBicycle"], true, "vehicles")
+	eq(seen["Job:CarWash"], true, "jobs")
+	eq(seen["Event:RunningClub"], true, "events")
+	-- sorted by level
+	for i = 2, #entries do
+		eq(entries[i - 1].level <= entries[i].level, true, "by level")
+	end
+end)
+
+test("unlocks: only what's really in the game is announced", function()
+	local open = keysOf(Unlocks.openAt(unlockEntries(), 99))
+	for _, id in { "Messages", "Garage", "Skills" } do
+		eq(open[`App:{id}`], nil, `{id} (Coming soon) not announced`)
+	end
+	eq(open["Item:CruiserBicycle"], nil, "the bike isn't on sale yet")
+	for _, item in Items.LIST do
+		if Items.isStandard(item) then
+			eq(open[`Item:{item.id}`], nil, `free {item.id} isn't news`)
+		end
+	end
+	for key, e in open do
+		eq(e.available, true, `{key} available`)
+	end
+end)
+
+test("unlocks: level 2 opens Shopping, Inventory, level-2 equipment and jobs", function()
+	local entries = unlockEntries()
+	local known = {}
+	for _, e in Unlocks.openAt(entries, 1) do
+		known[e.key] = true
+	end
+	local fresh = keysOf(Unlocks.fresh(entries, 2, known))
+	eq(fresh["App:Shopping"] ~= nil, true, "Shopping")
+	eq(fresh["App:Inventory"] ~= nil, true, "Inventory")
+	eq(fresh["App:GrindLine"], nil, "nothing from level 1 again")
+	for _, item in Items.LIST do
+		if item.available and item.price > 0 and item.requires.level == 2 then
+			local e = fresh[`Item:{item.id}`]
+			eq(e ~= nil, true, `{item.id} at level 2`)
+			eq(e.price, item.price, `{item.id} price`)
+			eq(e.detail, item.benefits.summary, `{item.id} benefit`)
+			eq(e.app, "Shopping", `{item.id} opens Shopping`)
+		end
+	end
+	for id, job in Jobs :: any do
+		if type(job) == "table" and job.unlockLevel == 2 then
+			eq(fresh[`Job:{id}`] ~= nil, true, `{id} calls from level 2`)
+		end
+	end
+	for _, e in fresh do
+		eq(e.level, 2, `{e.key} is a level-2 unlock`)
+	end
+	-- the Running Club comes at level 3, in the Community app
+	local three = keysOf(Unlocks.fresh(entries, 3, keysOf(Unlocks.openAt(entries, 2))))
+	eq(three["Event:RunningClub"] and three["Event:RunningClub"].app, "Community", "the run")
+	eq(three["App:Community"] ~= nil, true, "the Community app")
+	-- bigger group walks
+	local five = keysOf(Unlocks.fresh(entries, 5, keysOf(Unlocks.openAt(entries, 4))))
+	eq(five["JobPack:GroupDogWalk:5"] ~= nil, true, "3-dog walks at level 5")
+end)
+
+test("unlocks: badges, affordability and what's next", function()
+	local badges =
+		Unlocks.badges({ ["Item:A"] = "Shopping", ["Item:B"] = "Shopping", ["App:Inventory"] = "Inventory" })
+	eq(badges.Shopping, 2, "two new in Shopping")
+	eq(badges.Inventory, 1, "one in Inventory")
+	local item = {
+		key = "Item:X",
+		kind = "Equipment",
+		name = "X",
+		level = 2,
+		app = "Shopping",
+		available = true,
+		price = 150,
+	}
+	local note, can = Unlocks.affordText(item :: any, 200)
+	eq(note, "You can afford it", "afford")
+	eq(can, true, "afford flag")
+	note, can = Unlocks.affordText(item :: any, 40)
+	eq(note, "$110 more to go", "save up")
+	eq(can, false, "can't afford yet")
+	local robux = table.clone(item) :: any
+	robux.currency = "Robux"
+	eq((Unlocks.affordText(robux, 1000)), "Robux item", "Robux never says cash")
+	local nextLevel, nextEntry = Unlocks.nextAfter(unlockEntries(), 1)
+	eq(nextLevel, 2, "level 2 opens something")
+	eq(nextEntry ~= nil and nextEntry.available, true, "and it's real")
+end)
+
+test("unlocks: a future config plugs in (a vehicle on sale, a new app)", function()
+	local entries = Unlocks.build({
+		apps = { { id = "Careers", name = "Careers", icon = "💼", unlockLevel = 12 } },
+		items = {
+			{
+				id = "Scooter",
+				name = "Scooter",
+				category = "Vehicle",
+				price = 900,
+				requires = { level = 12 },
+				benefits = { summary = "Faster" },
+				available = true,
+			},
+		},
+	})
+	local fresh = keysOf(Unlocks.fresh(entries, 12, {}))
+	eq(fresh["App:Careers"] ~= nil, true, "a new app is announced")
+	eq(fresh["Item:Scooter"].kind, "Vehicle", "a vehicle is a vehicle")
+	eq(#Unlocks.fresh(entries, 11, {}), 0, "nothing before its level")
+end)
+
+test("unlocks: the service saves once, holds for jobs and events, and the old banner is gone", function()
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/UnlockService.luau")
+	for _, needle in
+		{
+			"JobService.getJob(player) ~= nil or EventService.isTakingPart(player)", -- never during work
+			"d.Unlocks.Known[e.key] = true", -- told once
+			"if not u.Started then", -- old progress credited quietly
+			"d.Unlocks.Pending = nil", -- cleared only when seen
+		}
+	do
+		eq(service:find(needle, 1, true) ~= nil, true, needle)
+	end
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	eq(hud:find("LEVEL UP!", 1, true), nil, "one level-up notice, not two")
+	local client = fs.readFile("src/client/Controllers/UnlockController.luau")
+	eq(client:find("ResetOnSpawn = false", 1, true) ~= nil, true, "survives respawning")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find("Unlocks = { Started = false", 1, true) ~= nil, true, "saved")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -66,6 +66,13 @@ local vibrate = false
 local ringModeIcons: { TextButton } = {}
 local toggleVibrate: () -> () -- set below, once the pieces it uses exist
 local badges: { [string]: number } = {}
+-- New things an app holds since the last level-up (UnlockService): shown on the same badge as the
+-- app's own count, and cleared when the app is opened.
+local unlockBadges: { [string]: number } = {}
+
+local function badgeCount(appId: string): number
+	return (badges[appId] or 0) + (unlockBadges[appId] or 0)
+end
 
 -- Bank payments from the server, newest first (see EconomyService).
 type Payment = { amount: number, reason: string, time: number }
@@ -918,6 +925,12 @@ local function openApp(id: string)
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
+	if unlockBadges[id] then
+		-- its new things have been seen
+		unlockBadges[id] = nil
+		Net.event("UnlockAction"):FireServer("Seen", id)
+		PhoneController.SetBadge(id, badges[id] or 0) -- (redraws the home screen)
+	end
 	ui.appTitle.Text = app.name
 	ui.appIcon.Text = app.icon
 	ui.appIcon.BackgroundColor3 = rgb(app.color)
@@ -949,7 +962,7 @@ local function appIcon(app: Apps.AppDef, size: number, parent: Instance, interac
 		TextColor3 = C.White,
 		Parent = parent,
 	}, { corner(math.floor(size * 0.29)) })
-	badgeDot(icon, badges[app.id] or 0)
+	badgeDot(icon, badgeCount(app.id))
 	if interactive then
 		(icon :: TextButton).Activated:Connect(function()
 			openApp(app.id)
@@ -1006,6 +1019,9 @@ local function refreshHome()
 	if ui.buttonBadge then
 		local total = 0
 		for _, n in badges do
+			total += n
+		end
+		for _, n in unlockBadges do
 			total += n
 		end
 		ui.buttonBadge.Visible = total > 0
@@ -1972,6 +1988,17 @@ end
 
 function PhoneController.SetBadge(appId: string, count: number)
 	badges[appId] = if count > 0 then count else nil
+	refreshHome()
+end
+
+-- The level-unlock badges, by app (UnlockController, from the server).
+function PhoneController.SetUnlockBadges(counts: { [string]: number })
+	table.clear(unlockBadges)
+	for appId, n in counts do
+		if type(appId) == "string" and type(n) == "number" and n > 0 then
+			unlockBadges[appId] = n
+		end
+	end
 	refreshHome()
 end
 

@@ -548,39 +548,7 @@ local function buildHud()
 	local rewardXp = chip(1, C.Emerald)
 	local rewardStars = chip(2, C.Gold)
 
-	-- Level up banner (shown after the job card when the job's XP levels the player up)
-	local levelUp = Instance.new("Frame")
-	levelUp.Name = "LevelUp"
-	levelUp.AnchorPoint = Vector2.new(0.5, 0.5)
-	levelUp.Position = UDim2.fromScale(0.5, 0.36)
-	levelUp.Size = UDim2.fromOffset(260, 120)
-	levelUp.BackgroundColor3 = C.Gold
-	levelUp.Visible = false
-	corner(levelUp, UDim.new(0, 18))
-	local levelUpPop = Instance.new("UIScale")
-	levelUpPop.Name = "Pop"
-	levelUpPop.Parent = levelUp
-	levelUp.Parent = gui
-	label({
-		Position = UDim2.fromOffset(0, 14),
-		Size = UDim2.new(1, 0, 0, 22),
-		Text = "LEVEL UP!",
-		TextColor3 = C.Navy,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 20,
-		Parent = levelUp,
-	})
-	local levelUpText = label({
-		Position = UDim2.fromOffset(0, 40),
-		Size = UDim2.new(1, 0, 0, 64),
-		Text = "",
-		TextColor3 = C.Navy,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		Font = Theme.Fonts.Heavy,
-		TextSize = 54,
-		Parent = levelUp,
-	})
+	-- (The level-up card is UnlockController's: the level and everything it opens up.)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -631,8 +599,6 @@ local function buildHud()
 		rewardPay = rewardPay,
 		rewardXp = rewardXp,
 		rewardStars = rewardStars,
-		levelUp = levelUp,
-		levelUpText = levelUpText,
 		coins = coins,
 	}
 end
@@ -963,9 +929,8 @@ function HudController.Start()
 			end)
 		end)
 		if r.leveledUp then
+			-- the level pill pops; UnlockController's card follows once this card has gone
 			task.delay(3.9, function()
-				hud.levelUpText.Text = `Level {r.level}`
-				showFor(hud.levelUp, 2)
 				popAnim(hud.levelCard :: Frame, C.GoldDark)
 			end)
 		end
