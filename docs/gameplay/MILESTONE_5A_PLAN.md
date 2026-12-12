@@ -1,8 +1,8 @@
 # Milestone 5A: Running Club, Community and Fitness (technical plan)
 
-Status: **Phases 5A.1 to 5A.4 built and tested in Studio, 2026-12-12** (see the reports at the
-end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phases 5A.5 and 5A.6
-wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
+Status: **Phases 5A.1 to 5A.5 built and tested in Studio, 2026-12-12** (see the reports at the
+end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phase 5A.6 waits for
+your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
 
 Milestone 5's Phase 5.5 checks are still open in
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). `checkpoint-upgrades` waits for them.
@@ -17,7 +17,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | 5A.2 ✅ | **Maplewood Running Club:** the real route through Maplewood, checkpoints you can see, the navigation arrow to the next checkpoint, the two joggers leading the run. | S2 |
 | 5A.3 ✅ | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
 | 5A.4 ✅ | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
-| 5A.5 | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
+| 5A.5 ✅ | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
 | 5A.6 | **Testing and verification:** two servers, several players, a real phone. Goes into the master checklist. | Checks |
 
 ## How the foundation works
@@ -124,6 +124,8 @@ Nothing ever costs anything: no cash, stars, XP or streaks.
 - `Settings.EventReminders` (on).
 - `Settings.RemindersOff` (5A.4): the events whose reminder the player switched off in the
   Community app.
+- `Achievements` (5A.5): each one earned, with when (`At`) and whether it was credited on joining
+  for past progress (`Backfilled`). Never removed.
 
 No save version change is needed: ProfileStore fills in new fields.
 
@@ -160,7 +162,8 @@ them outside Studio. The real schedule carries on after the test run.
 | **Phone and HUD** | The phone's Grind Line app shows "Calls paused: Running Club". The event banner sits below the toast, and job cards never show at the same time. 5A.4: the Community app is its own module, like Shopping; the other apps are unchanged. |
 | **Navigation** | 5A.4: Get Directions is a third layer under the job's and the run's guides, so it never hides a job's trail, and it stops on arrival or when a job is accepted. |
 | **Anti-cheat and the future bicycle** | Limits stay at 24 for walking. Vehicles get limits by movement mode, not a global raise: see "Future bicycle" below. |
-| **Dev panel** | Two new buttons, Studio only. |
+| **Dev panel** | Two new buttons, Studio only. 5A.5: four achievement test actions with no buttons, Studio only. |
+| **Achievements** | 5A.5: recognition only, so the economy, XP, Fitness and speed are untouched. Checked after each rewarded run, and once on joining. The notice sits under the HUD's top-left column and takes no input, so jobs, navigation and events carry on. |
 | **Multiplayer** | Each player has their own sign-in, progress and reward. The run is the same for everyone. |
 | **StreamingEnabled** | Off, as decided. The server reads positions, so streaming wouldn't change this later. |
 
@@ -532,4 +535,103 @@ route, the anti-cheat limits, lighting, StreamingEnabled.
 - the app on a real phone (Part D);
 - two players' apps side by side (Part B).
 
-**Next:** Phase 5A.5, after your review.
+**Next:** Phase 5A.5, after your review (done below).
+
+## Phase 5A.5 report (2026-12-12)
+
+**One achievement system for the whole game** (`shared/Config/Achievements`, new list;
+`shared/Util/AchievementLogic`, new):
+- Each achievement has an id (the saved key, never renamed), a name, a description, a category, a
+  group, an icon, the emblem on its medal, a rarity and a requirement: a statistic reaching a
+  count.
+- The seven categories are ready: Career, Business, Fitness, Community, Wealth, Lifestyle and
+  Exploration. A future achievement is one more entry in the list, plus a statistic if it needs a
+  new one. Only the seven Running Club achievements exist for now:
+
+| Achievement | Finished runs | Medal |
+|---|---|---|
+| First Steps | 1 | Bronze |
+| Neighborhood Runner | 5 | Bronze |
+| Dedicated Runner | 15 | Silver |
+| Maplewood Athlete | 30 | Silver |
+| Running Club Champion | 50 | Gold |
+| Maplewood Legend | 100 | Gold |
+| Elite Athlete | 150 | Purple and platinum |
+
+- **What counts:** the `RunningClubRuns` statistic reads only the Running Club's
+  server-confirmed finished runs (`Events.RunningClub.Completed`, which goes up once per run when
+  it's rewarded). Fitness XP, the Fitness level, player XP, runs joined and any other event never
+  count. A future fitness activity keeps its own record and gets its own statistic, so it can't be
+  taken for a Running Club run.
+- **Rewards:** recognition only. Each achievement has an empty `rewards` slot, ready for
+  cosmetic items and player titles later; nothing reads it yet. No cash, XP, Fitness XP, stars,
+  skill XP, Robux or speed.
+
+**Server (`AchievementService`, new):**
+- After each confirmed Running Club completion, `EventService` asks it to check the player. A
+  newly reached achievement is saved with its time and announced.
+- On joining, it checks once for what the player did before achievements existed (or before a
+  crash). Those are saved marked as past progress and announced in **one** quiet card, never one
+  each.
+- An achievement is unlocked at most once: the check skips owned ones inside the same save update.
+  Once earned, it's never removed and its first time never changes.
+- The client gets a copy of what's owned and the statistics (`AchievementUpdate`,
+  `GetAchievements`), never the save itself.
+
+**On screen:**
+- **Medals** (`client/Controllers/Medal`, new): drawn from a few frames, a metal gradient, a rim
+  and a ribbon, with the count struck on the face. No images are uploaded. Bronze, silver and gold
+  medals have green, blue and red ribbons; the elite medal is platinum with a purple rim, ribbon
+  and star. Locked medals are grey with a small lock.
+- **The notice** (`client/Controllers/AchievementController`, new):
+  - a small card with the medal, "ACHIEVEMENT UNLOCKED", the name, and the medal and group, for
+    4.5 seconds, with a quiet chime;
+  - it sits under the HUD's cash, level and stars, so it never covers the job card, the
+    navigation, an event's banner or the run's own card;
+  - it takes no input; several at once wait their turn;
+  - past progress gets one card and no sound.
+- **The chime:** "W18_Quest_Complete_Chime" from the Creator Store (asset 79679432766240, 1.15 s,
+  played at volume 0.35). It's one line in `Config/Sounds`, easy to swap.
+- **The Community app's Achievements tab** replaces the placeholder:
+  - the collection card: "N of 7 unlocked", the seven medals in a row, a completion bar, "N%
+    complete" (100% only when all are earned) and the next goal ("Next: Dedicated Runner · 3 more
+    runs");
+  - under "Fitness · Running Club (N/7)", every achievement, earned or not, with its medal,
+    rarity, requirement ("SILVER · 15 RUNS"), name and description;
+  - earned ones show "✓ Earned Dec 12, 2026" (and "past progress" when credited on joining);
+  - locked ones stay visible as goals, with a progress bar and "3 / 5 runs · 2 to go";
+  - it redraws the moment the server sends a change.
+
+**Saved:** `Achievements` (new, empty for new players): id → `At` (when) and `Backfilled` (credited
+on joining).
+
+**Studio only:** dev actions `SetRuns` (the saved run count, no check, like an old save),
+`AddRun` (one more finished run, then the normal check), `JoinCheck` and `ClearAchievements`. "Reset
+my data" now clears achievements too. None of them works outside Studio.
+
+**Changed files:**
+- new: `shared/Util/AchievementLogic`, `server/Services/AchievementService`,
+  `client/Controllers/AchievementController`, `client/Controllers/Medal`;
+- `Config/Achievements` (the system and the seven achievements);
+- `CommunityApp` (the Achievements tab);
+- `EventService` (the check after a confirmed run; `devResend` for Studio tests);
+- `DevService` (the Studio actions);
+- `Data/Template` (`Achievements`);
+- `Net` (`AchievementUpdate`, `GetAchievements`);
+- `Config/Sounds` (the chime);
+- the server and client start-up lists;
+- `tests/run.luau` (7 new tests, 162 in all).
+
+**Not changed:** the Running Club's rewards, pay, XP, Fitness thresholds and speeds, reputation,
+skills, jobs, the route, the anti-cheat limits, lighting, StreamingEnabled.
+
+**Tested in Studio:** see
+[Part F6 of the master checklist](MASTER_TEST_CHECKLIST.md#f6-phase-5a5-claude-in-studio-one-player-2026-12-12).
+
+**Not yet tested:**
+- achievements and their dates kept after rejoining the published game (Part C);
+- past runs credited once in the published game (Part C);
+- each player's achievements kept to themselves with two players (Part B);
+- the notice and the tab on a real phone (Part D).
+
+**Next:** Phase 5A.6, after your review.

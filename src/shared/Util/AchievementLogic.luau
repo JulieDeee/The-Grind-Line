@@ -1,0 +1,147 @@
+--!strict
+-- The rules for achievements (Milestone 5A.5, Config/Achievements): which statistics they read,
+-- when one is earned, progress toward it, and the collection's totals. Pure Luau with no requires
+-- and no Roblox APIs (the list comes in as an argument), so the server, the clients and Lune all use
+-- the same.
+--
+-- Ownership is saved as data.Achievements[id] = { At = os.time() of the unlock, Backfilled = true
+-- when it was credited on joining for what the player did before }. Nothing here ever removes an
+-- entry or changes its time: once earned, always earned.
+
+local AchievementLogic = {}
+
+export type Owned = { At: number, Backfilled: boolean? }
+
+type AchievementLike = {
+	id: string,
+	requirement: { stat: string, count: number, unit: string, units: string },
+}
+
+export type Progress = {
+	current: number, -- capped at the target
+	target: number,
+	fraction: number, -- 0 to 1
+	text: string, -- "3 / 5 runs"
+	left: number, -- still to do
+}
+
+local function count(n: unknown): number
+	if type(n) ~= "number" or n ~= n then
+		return 0
+	end
+	return math.max(0, math.floor(n))
+end
+
+-- The statistics achievements can ask for, each read from one exact record in the save so nothing
+-- else counts towards it.
+--   RunningClubRuns: Maplewood Running Club runs the server confirmed as finished (EventService
+--   adds to Events.RunningClub.Completed once per run). Not Fitness XP or the Fitness level, and
+--   not any other event or fitness activity: a new one keeps its own record and its own statistic.
+AchievementLogic.STATS = {
+	RunningClubRuns = function(data: any): number
+		local events = if type(data) == "table" then data.Events else nil
+		local club = if type(events) == "table" then events.RunningClub else nil
+		return count(if type(club) == "table" then club.Completed else nil)
+	end,
+} :: { [string]: (data: any) -> number }
+
+-- Every statistic's current value.
+function AchievementLogic.stats(data: any): { [string]: number }
+	local out = {}
+	for id, read in AchievementLogic.STATS do
+		out[id] = read(data)
+	end
+	return out
+end
+
+-- Has `stats` reached this achievement's requirement?
+function AchievementLogic.met(a: AchievementLike, stats: { [string]: number }): boolean
+	return count(stats[a.requirement.stat]) >= a.requirement.count
+end
+
+-- Unlocks every achievement in `list` whose requirement is met and that isn't owned yet, at `now`
+-- (os.time()). `backfilled`: credited on joining for what the player did before. Never touches one
+-- already owned. Returns the ids newly unlocked, in list order.
+function AchievementLogic.unlock(
+	data: any,
+	list: { AchievementLike },
+	now: number,
+	backfilled: boolean
+): { string }
+	if type(data.Achievements) ~= "table" then
+		data.Achievements = {}
+	end
+	local owned = data.Achievements
+	local stats = AchievementLogic.stats(data)
+	local new = {}
+	for _, a in list do
+		if owned[a.id] == nil and AchievementLogic.met(a, stats) then
+			owned[a.id] = { At = now, Backfilled = if backfilled then true else nil }
+			table.insert(new, a.id)
+		end
+	end
+	return new
+end
+
+-- Progress toward one achievement.
+function AchievementLogic.progress(a: AchievementLike, stats: { [string]: number }): Progress
+	local target = a.requirement.count
+	local current = math.min(count(stats[a.requirement.stat]), target)
+	local units = if target == 1 then a.requirement.unit else a.requirement.units
+	return {
+		current = current,
+		target = target,
+		fraction = if target > 0 then current / target else 1,
+		text = `{current} / {target} {units}`,
+		left = target - current,
+	}
+end
+
+-- How much of the collection is owned: (unlocked, total, percent). The percent rounds to the
+-- nearest whole number but only reads 100 when every one is earned.
+function AchievementLogic.summary(
+	list: { AchievementLike },
+	owned: { [string]: any }?
+): (number, number, number)
+	local unlocked = 0
+	for _, a in list do
+		if owned and owned[a.id] ~= nil then
+			unlocked += 1
+		end
+	end
+	local total = #list
+	if total == 0 then
+		return 0, 0, 0
+	end
+	local percent = math.floor(unlocked / total * 100 + 0.5)
+	if unlocked < total then
+		percent = math.min(percent, 99)
+	end
+	return unlocked, total, percent
+end
+
+-- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
+-- save itself never leaves the server.
+function AchievementLogic.view(data: any, list: { AchievementLike }): { [string]: any }
+	local owned = {}
+	local saved = if type(data) == "table" and type(data.Achievements) == "table"
+		then data.Achievements
+		else {}
+	for _, a in list do
+		local o = saved[a.id]
+		if type(o) == "table" then
+			owned[a.id] = { at = count(o.At), backfilled = o.Backfilled == true }
+		end
+	end
+	return { loaded = type(data) == "table", owned = owned, stats = AchievementLogic.stats(data) }
+end
+
+-- The single notice for achievements credited on joining (never one per achievement).
+function AchievementLogic.backfillText(names: { string }): string
+	if #names == 1 then
+		return `{names[1]} unlocked for your past progress`
+	end
+	return `{#names} achievements unlocked for your past progress`
+end
+
+return AchievementLogic

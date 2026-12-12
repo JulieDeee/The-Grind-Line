@@ -202,9 +202,9 @@ the job tools. Note anything too loud, too quiet or missing.
 **Tell Claude:** the numbers, and anything that felt slow, small or wrong.
 
 
-## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.4)
+## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.5)
 
-Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2, F4 with Phase 5A.3, F5 with Phase 5A.4. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
+Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2, F4 with Phase 5A.3, F5 with Phase 5A.4, F6 with Phase 5A.5. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
 open, and `checkpoint-upgrades` still waits for them.
 
 ### F1. Claude in Studio (one player, Studio Play, 2026-12-12)
@@ -264,6 +264,10 @@ Fixed during this testing:
 | ⏳ The Community app's reminder switch kept after rejoining | Part C (published) | Switch the Running Club reminder off, leave, rejoin: still off, and no reminder at :55. Switch it on again: the reminder comes. |
 | ⏳ The Community app on a real phone | Part D (phone) | Open it at Level 3+: the tabs, the switch and Get Directions are easy to tap, Events and My Fitness scroll, the picture loads, FPS normal. |
 | ⏳ Two players' Community apps | Part B (2 players) | Both see the same countdown and status; each sees their own Fitness, runs and reminder. |
+| ⏳ Achievements kept after rejoining, with their first dates | Part C (published) | Finish your first run (First Steps), leave, rejoin: still unlocked, same date, and no notice again. |
+| ⏳ Past runs credited once in the published game | Part C (published) | Join with a save that finished runs before 5A.5: one quiet card ("N achievements unlocked for your past progress"). Rejoin: nothing new. |
+| ⏳ Each player's achievements are their own | Part B (2 players) | Player 1 finishes a run and Player 2 leaves it: only Player 1 unlocks First Steps and sees the notice; each Achievements tab shows only its own player's medals, counts and dates. |
+| ⏳ The achievement notice and the Achievements tab on a real phone | Part D (phone) | The notice is readable and clear of the thumbstick and jump button; the medals look crisp; the tab scrolls; FPS normal. |
 
 ### F3. Phase 5A.2, Claude in Studio (one player, Studio Play, 2026-12-12)
 
@@ -370,6 +374,39 @@ Notes:
 Fixed during this testing:
 - Directions asked for during a job were dropped by the job's next update (collecting the dog),
   although the app said they'd show once the job was done. Now only a job starting replaces them.
+
+### F6. Phase 5A.5, Claude in Studio (one player, 2026-12-12)
+
+Achievements. Studio Play with Studio's in-memory save. Clicks were real mouse clicks on the phone.
+
+| Test | Result |
+|---|---|
+| Lune: the seven achievements' names, counts, rarities and categories (all seven categories ready), every threshold unlocking exactly at its count and once, original unlock times kept, never lost even if the count went down, past runs credited once and marked, only finished Running Club runs counting (not Fitness XP, the Fitness level, player XP, runs joined or another event), bad save values, progress text, the completion percent, the client's copy, checked after each confirmed run, no rewards touched | ✅ 162 passed, 0 failed |
+| A brand-new save | ✅ 0 runs, nothing owned; the tab shows "0 of 7 unlocked", every medal grey with a lock, each with its progress ("0 / 1 run · 1 to go"), "Next: First Steps · 1 more run" (screenshot) |
+| Fitness alone | ✅ Fitness 10 with 99,999 Fitness XP: nothing unlocked, and the join check credited nothing |
+| Past runs (a save with 37 finished runs and no achievements) | ✅ the join check credited First Steps, Neighborhood Runner, Dedicated Runner and Maplewood Athlete, all marked as past progress; **one** quiet card, "4 achievements unlocked for your past progress", with the best medal (30, silver) and no sound (screenshot) |
+| A real run (Fitness 1, moved at 17 studs per second of server time) | ✅ the event's reward unchanged: +100 Fitness XP, +25 XP, 294 m, Fitness 2, walk speed 16.5. First Steps unlocked straight after; the open Achievements tab changed at once to "1 of 7 unlocked", the bronze medal and "Earned Dec 12, 2026"; the notice showed with the chime (screenshot) |
+| Every threshold (Studio "AddRun": one more finished run, then the same check a run gets) | ✅ nothing at 4, 14, 29, 49, 99 and 149 runs; Neighborhood Runner at exactly 5, Dedicated Runner at 15, Maplewood Athlete at 30, Running Club Champion at 50, Maplewood Legend at 100, Elite Athlete at 150 |
+| No duplicates | ✅ run 151 and a second join check unlocked nothing; each achievement kept its first unlock time |
+| Several at once | ✅ the notices queued and showed one at a time |
+| The notice | ✅ medal, "ACHIEVEMENT UNLOCKED", the name, "Bronze · Running Club"; the elite one purple and platinum (screenshot); the chime played (1.15 s, quiet) |
+| The medals | ✅ bronze for 1 and 5, silver for 15 and 30, gold for 50 and 100, purple and platinum with a star for 150; drawn from frames, no images |
+| The Achievements tab with all seven | ✅ "7 of 7 unlocked", "100% complete", every medal in colour, each with its rarity, requirement, description and earned date |
+| Locked progress | ✅ at 22 runs: "22 / 30 runs · 8 to go", "22 / 50 runs · 28 to go" and so on, with bars (screenshot) |
+| During a job (Hardware Delivery) | ✅ an unlock's notice showed under the cash, level and stars, clear of the job card and the trail; the job carried on and paid as normal ($45 + tip, 20 XP); achievements unchanged by the job |
+| Respawning | ✅ the achievements and their dates kept; the next unlock's notice still showed; walk speed kept |
+| Script errors | ✅ none (the existing 203785492 asset warning only) |
+
+Notes:
+- Studio can't save, so keeping achievements after rejoining is a published-game test in F2.
+- The Studio actions `SetRuns`, `AddRun`, `JoinCheck` and `ClearAchievements` (no buttons) only
+  work in Studio, like the other dev actions.
+
+Fixed during this testing:
+- The notice first sat at the top of the screen, where it covered the top of the run's "Run
+  complete!" card and the finish banner. It now sits under the HUD's top-left column.
+- The medal row in the collection was too wide for the phone, and the lines between achievements
+  were dark and off-centre. Both fixed.
 
 ## Part E: deferred
 

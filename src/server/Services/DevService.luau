@@ -12,6 +12,7 @@ local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local AchievementService = require(script.Parent.AchievementService)
 local CallService = require(script.Parent.CallService)
 local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
@@ -200,6 +201,53 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		end
 		ProgressionService.addXp(player, math.floor(amount))
 	end,
+	-- Achievements (Milestone 5A.5).
+	-- SetRuns: the saved count of finished Running Club runs (0 to 1000), with no achievement check,
+	-- like a save from before achievements existed. JoinCheck then runs the check a player gets on
+	-- joining (credits past progress quietly).
+	SetRuns = function(player, runs)
+		if type(runs) ~= "number" or runs ~= runs or runs < 0 or runs > 1000 then
+			return
+		end
+		PlayerDataService.update(player, function(data: any)
+			data.Events = data.Events or {}
+			local s = data.Events.RunningClub or { Joined = 0, Completed = 0, Distance = 0 }
+			s.Completed = math.floor(runs)
+			s.Joined = math.max(s.Joined or 0, s.Completed)
+			data.Events.RunningClub = s
+		end)
+		EventService.devResend(player)
+		AchievementService.send(player)
+		report(player, `Running Club runs set to {math.floor(runs)} (no achievement check)`)
+	end,
+	-- AddRun: one more finished run in the save, then the same check a confirmed completion gets
+	-- (no Fitness XP or XP: the event's own rewards are tested with real runs).
+	AddRun = function(player)
+		PlayerDataService.update(player, function(data: any)
+			data.Events = data.Events or {}
+			local s = data.Events.RunningClub or { Joined = 0, Completed = 0, Distance = 0 }
+			s.Completed = (s.Completed or 0) + 1
+			s.Joined = math.max(s.Joined or 0, s.Completed)
+			data.Events.RunningClub = s
+		end)
+		EventService.devResend(player)
+		local new = AchievementService.check(player)
+		local data = PlayerDataService.get(player) :: any
+		local runs = data and data.Events.RunningClub.Completed or 0
+		report(player, `Run {runs} added · new: {if #new > 0 then table.concat(new, ", ") else "none"}`)
+	end,
+	JoinCheck = function(player)
+		local new = AchievementService.devJoinCheck(player)
+		report(player, `Join check · credited: {if #new > 0 then table.concat(new, ", ") else "none"}`)
+	end,
+	-- Removes every achievement from this Studio save (only for testing; players never lose one).
+	ClearAchievements = function(player)
+		PlayerDataService.update(player, function(data: any)
+			data.Achievements = {}
+		end)
+		AchievementService.send(player)
+		report(player, "Achievements cleared (Studio test save)")
+	end,
 	Reset = function(player)
 		JobService.cancel(player)
 		PlayerDataService.update(player, function(data)
@@ -218,7 +266,9 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			table.clear(data.Bank.Transactions)
 			data.Events = {}
 			data.Fitness = { XP = 0 }
+			data.Achievements = {} -- a brand-new player (Studio only)
 		end)
+		AchievementService.send(player)
 		InventoryService.devClear(player)
 		EconomyService.sendHistory(player)
 		ContactService.send(player)

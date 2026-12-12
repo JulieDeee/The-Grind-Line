@@ -86,6 +86,13 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: ("Leave", eventId) stop taking part (no penalty); ("Remind", eventId, on)
 	-- switch that event's reminder on or off (saved).
 	EventAction = "RemoteEvent",
+	-- Server -> client: achievements (Milestone 5A.5, AchievementService). ("State", { loaded, owned
+	-- = { [id] = { at, backfilled } }, stats = { [statId] = number } }) after every check;
+	-- ("Unlocked", { id }) newly earned; ("Backfilled", { id }) credited on joining for earlier
+	-- progress (one quiet notice).
+	AchievementUpdate = "RemoteEvent",
+	-- Client asks once on join: the same state.
+	GetAchievements = "RemoteFunction",
 }
 
 local function getFolder(): Folder

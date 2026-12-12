@@ -68,6 +68,9 @@ export type PlayerData = {
 	Events: { [string]: EventStats },
 	-- Fitness (Milestone 5A): Fitness XP from confirmed activities only; never lost.
 	Fitness: { XP: number },
+	-- Achievements earned (Milestone 5A.5, Config/Achievements): id -> when (os.time()), and whether
+	-- it was credited on joining for earlier progress. Never removed.
+	Achievements: { [string]: { At: number, Backfilled: boolean? } },
 	FirstJoinTime: number,
 	LastJoinTime: number,
 }
@@ -113,6 +116,7 @@ local Template: PlayerData = {
 	},
 	Events = {},
 	Fitness = { XP = 0 },
+	Achievements = {},
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

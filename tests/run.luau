@@ -42,6 +42,7 @@ local Fitness = require("../src/shared/Config/Fitness")
 local Movement = require("../src/shared/Util/Movement")
 local Community = require("../src/shared/Util/Community")
 local Achievements = require("../src/shared/Config/Achievements")
+local AchievementLogic = require("../src/shared/Util/AchievementLogic")
 
 local passed, failed = 0, 0
 
@@ -3679,7 +3680,185 @@ test("community app: every event has its listing, and reminders are saved per ev
 	)
 	-- still one reward per run: the run key is checked and saved in the same update
 	eq(service:find("if stats.LastRewarded == rs.key then", 1, true) ~= nil, true, "no second reward")
-	eq(#Achievements.LIST, 0, "no achievements can be earned before Phase 5A.5")
+end)
+
+-- Achievements (Milestone 5A.5) -------------------------------------------------
+
+local function saveWithRuns(runs: number?, extra: { [string]: any }?): { [string]: any }
+	local data: { [string]: any } = {
+		Events = if runs then { RunningClub = { Joined = runs, Completed = runs, Distance = 0 } } else {},
+		Fitness = { XP = 0 },
+		Achievements = {},
+	}
+	for k, v in extra or {} do
+		data[k] = v
+	end
+	return data
+end
+
+test("achievements: the seven Running Club medals, configured in full", function()
+	local expected = {
+		{ "First Steps", 1, "Bronze" },
+		{ "Neighborhood Runner", 5, "Bronze" },
+		{ "Dedicated Runner", 15, "Silver" },
+		{ "Maplewood Athlete", 30, "Silver" },
+		{ "Running Club Champion", 50, "Gold" },
+		{ "Maplewood Legend", 100, "Gold" },
+		{ "Elite Athlete", 150, "Elite" },
+	}
+	eq(#Achievements.LIST, #expected, "how many")
+	local categories = {}
+	for _, c in Achievements.CATEGORIES do
+		categories[c.id] = true
+	end
+	for _, id in { "Career", "Business", "Fitness", "Community", "Wealth", "Lifestyle", "Exploration" } do
+		eq(categories[id], true, `category {id}`)
+	end
+	for i, a in Achievements.LIST do
+		eq(a.name, expected[i][1], `name {i}`)
+		eq(a.requirement.count, expected[i][2], `{a.name} runs`)
+		eq(a.requirement.stat, "RunningClubRuns", `{a.name} counts finished runs`)
+		eq(a.rarity, expected[i][3], `{a.name} rarity`)
+		eq(a.category, "Fitness", `{a.name} category`)
+		eq(Achievements.byId[a.id], a, `{a.name} lookup`)
+		eq(Achievements.RARITIES[a.rarity] ~= nil, true, `{a.name} medal style`)
+		eq(
+			type(a.icon) == "string" and type(a.emblem) == "string" and #a.description > 0,
+			true,
+			`{a.name} text`
+		)
+		eq(a.rewards == nil or #a.rewards == 0, true, `{a.name}: recognition only`)
+		eq(AchievementLogic.STATS[a.requirement.stat] ~= nil, true, `{a.name} statistic exists`)
+	end
+	eq(Achievements.RARITIES.Elite.name, "Platinum", "the elite medal is platinum")
+end)
+
+test("achievements: every threshold unlocks exactly at its count, once", function()
+	local data = saveWithRuns(0)
+	local all: { string } = {}
+	for runs = 0, 160 do
+		data.Events.RunningClub.Completed = runs
+		local new = AchievementLogic.unlock(data, Achievements.LIST, 1000 + runs, false)
+		for _, id in new do
+			table.insert(all, `{id}@{runs}`)
+		end
+	end
+	eq(
+		table.concat(all, " "),
+		"RunFirstSteps@1 RunNeighborhoodRunner@5 RunDedicatedRunner@15 RunMaplewoodAthlete@30 RunClubChampion@50 RunMaplewoodLegend@100 RunEliteAthlete@150",
+		"unlock order"
+	)
+	eq(data.Achievements.RunFirstSteps.At, 1001, "unlock time kept")
+	eq(data.Achievements.RunEliteAthlete.At, 1150, "elite time")
+	eq(data.Achievements.RunFirstSteps.Backfilled, nil, "earned live")
+	-- checking again changes nothing
+	eq(#AchievementLogic.unlock(data, Achievements.LIST, 9999, false), 0, "no duplicates")
+	eq(data.Achievements.RunFirstSteps.At, 1001, "original time kept")
+end)
+
+test("achievements: never lost, even if the statistic goes down", function()
+	local data = saveWithRuns(20)
+	AchievementLogic.unlock(data, Achievements.LIST, 50, false)
+	data.Events.RunningClub.Completed = 0
+	eq(#AchievementLogic.unlock(data, Achievements.LIST, 60, false), 0, "nothing new")
+	eq(data.Achievements.RunDedicatedRunner.At, 50, "still owned")
+	local n = AchievementLogic.summary(Achievements.LIST, data.Achievements)
+	eq(n, 3, "still three")
+end)
+
+test("achievements: past runs are credited once, marked as past progress", function()
+	local data = saveWithRuns(37) -- a save from before achievements
+	data.Achievements = nil -- Reconcile adds it; the rules cope without it too
+	local new = AchievementLogic.unlock(data, Achievements.LIST, 777, true)
+	eq(
+		table.concat(new, ","),
+		"RunFirstSteps,RunNeighborhoodRunner,RunDedicatedRunner,RunMaplewoodAthlete",
+		"credited"
+	)
+	eq(data.Achievements.RunMaplewoodAthlete.Backfilled, true, "marked")
+	eq(#AchievementLogic.unlock(data, Achievements.LIST, 800, true), 0, "a second join credits nothing")
+	eq(AchievementLogic.backfillText({ "First Steps" }), "First Steps unlocked for your past progress", "one")
+	eq(
+		AchievementLogic.backfillText(new),
+		"4 achievements unlocked for your past progress",
+		"one notice for four"
+	)
+end)
+
+test("achievements: only finished Running Club runs count, never Fitness", function()
+	-- maximum Fitness, lots of player XP, joined runs and other events: no medal
+	local data = saveWithRuns(nil, {
+		Fitness = { XP = 99999 },
+		TotalXP = 50000,
+		Events = {
+			RunningClub = { Joined = 40, Completed = 0, Distance = 0 },
+			MorningYoga = { Joined = 9, Completed = 9, Distance = 0 },
+		},
+	})
+	eq(#AchievementLogic.unlock(data, Achievements.LIST, 1, false), 0, "nothing for Fitness XP or joining")
+	eq(AchievementLogic.stats(data).RunningClubRuns, 0, "the statistic")
+	-- bad values are read as nothing
+	data.Events.RunningClub.Completed = "12" :: any
+	eq(AchievementLogic.stats(data).RunningClubRuns, 0, "text")
+	data.Events.RunningClub.Completed = 0 / 0
+	eq(AchievementLogic.stats(data).RunningClubRuns, 0, "NaN")
+	eq(AchievementLogic.stats({}).RunningClubRuns, 0, "empty save")
+end)
+
+test("achievements: progress, completion and the client's view", function()
+	local five = Achievements.byId.RunNeighborhoodRunner
+	local p = AchievementLogic.progress(five, { RunningClubRuns = 3 })
+	eq(p.text, "3 / 5 runs", "text")
+	eq(p.left, 2, "left")
+	eq(p.fraction, 0.6, "fraction")
+	eq(
+		AchievementLogic.progress(Achievements.byId.RunFirstSteps, { RunningClubRuns = 0 }).text,
+		"0 / 1 run",
+		"one run"
+	)
+	eq(AchievementLogic.progress(five, { RunningClubRuns = 40 }).current, 5, "capped")
+	local function pct(n: number): number
+		local owned = {}
+		for i = 1, n do
+			owned[Achievements.LIST[i].id] = true
+		end
+		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
+		return percent
+	end
+	eq(pct(0), 0, "0 of 7")
+	eq(pct(1), 14, "1 of 7")
+	eq(pct(4), 57, "4 of 7")
+	eq(pct(6), 86, "6 of 7")
+	eq(pct(7), 100, "all")
+	local data = saveWithRuns(6)
+	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
+	local view = AchievementLogic.view(data, Achievements.LIST)
+	eq(view.loaded, true, "loaded")
+	eq(view.owned.RunNeighborhoodRunner.at, 123, "owned time")
+	eq(view.owned.RunNeighborhoodRunner.backfilled, false, "not backfilled")
+	eq(view.owned.RunDedicatedRunner, nil, "not owned")
+	eq(view.stats.RunningClubRuns, 6, "statistic")
+	eq(view.owned ~= data.Achievements, true, "a copy, not the save")
+end)
+
+test("achievements: saved, checked after each confirmed run, and nothing paid", function()
+	local fs = require("@lune/fs")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find("Achievements = {},", 1, true) ~= nil, true, "the save has achievements")
+	local events = fs.readFile("src/server/Services/EventService.luau")
+	local rewardAt = events:find("local function reward(", 1, true)
+	local checkAt = events:find("AchievementService.check(player)", 1, true)
+	local givenAt = events:find("if given then", 1, true)
+	eq(
+		rewardAt ~= nil and checkAt ~= nil and givenAt ~= nil and checkAt > givenAt,
+		true,
+		"checked after a reward"
+	)
+	local service = fs.readFile("src/server/Services/AchievementService.luau")
+	for _, word in { "Cash", "TotalXP", "Fitness", "Stars", "SkillXP", "WalkSpeed", "MarketplaceService" } do
+		eq(service:find(word, 1, true), nil, `the service never touches {word}`)
+	end
+	eq(service:find("run(player, true)", 1, true) ~= nil, true, "past progress checked on joining")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

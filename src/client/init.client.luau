@@ -13,6 +13,7 @@ local CONTROLLER_ORDER = {
 	"AmbienceController",
 	"SceneryController",
 	"EventController",
+	"AchievementController",
 	"DevPanelController",
 }
 

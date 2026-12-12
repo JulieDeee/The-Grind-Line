@@ -28,6 +28,7 @@ local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local AchievementService = require(script.Parent.AchievementService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local JobService = require(script.Parent.JobService)
 local CallService = require(script.Parent.CallService)
@@ -335,6 +336,8 @@ local function reward(rs: RunState, player: Player, part: Part)
 			fitnessLevelUp = fitAfter.level > fitBefore.level,
 			walkSpeed = fitAfter.speed,
 		})
+		-- The finished run may have earned an achievement (Milestone 5A.5).
+		AchievementService.check(player)
 	end
 end
 
@@ -610,6 +613,11 @@ function EventService.isTakingPart(player: Player): boolean
 		end
 	end
 	return false
+end
+
+-- Studio testing (DevService): sends the player's views again after a test changed their save.
+function EventService.devResend(player: Player)
+	sendTo(player)
 end
 
 -- Studio testing (DevService): the gathering starts now on this server, or (skip) the activity

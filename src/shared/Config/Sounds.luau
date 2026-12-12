@@ -31,6 +31,9 @@ local Sounds = {
 	-- A soft rasp as each picket is painted (Pro Sound Effects "Sand Paper Rubbing Course Sheet On
 	-- Wood 1", 1.2 s, played quietly).
 	Brush = "rbxassetid://9118768776",
+	-- A short bright chime when an achievement unlocks, played quietly (Creator Store
+	-- "W18_Quest_Complete_Chime", 1.15 s, an original sound effect by its uploader).
+	Achievement = "rbxassetid://79679432766240",
 }
 
 return Sounds

@@ -1,19 +1,195 @@
 --!strict
--- Community achievements (Milestone 5A.5, not built yet). The phone's Community app already has
--- the place they show (CommunityApp's Achievements tab): a tile per entry here, earned or not.
--- The list stays empty until Phase 5A.5 decides what they are and how they're awarded; until then
--- the tab says they're on their way and nothing can be earned.
+-- Achievements (Milestone 5A.5; docs/gameplay/MILESTONE_5A_PLAN.md): recognition for what a player
+-- has done in The Grind Line. One list for every part of a player's life (Career, Business,
+-- Fitness, Community, Wealth, Lifestyle, Exploration); Phase 5A.5 has only the seven Running Club
+-- medals.
+--   * An achievement is earned when one of the player's statistics (Util/AchievementLogic STATS,
+--     read from the save on the server) reaches its requirement.
+--   * The server unlocks it (AchievementService), saves when, and never takes it back.
+--   * Rewards are recognition only for now. `rewards` is for later cosmetic items and player titles;
+--     nothing reads it yet, and every entry here leaves it empty.
 -- No requires and no Roblox APIs (Lune tests).
 
+export type Category =
+	"Career"
+	| "Business"
+	| "Fitness"
+	| "Community"
+	| "Wealth"
+	| "Lifestyle"
+	| "Exploration"
+export type Rarity = "Bronze" | "Silver" | "Gold" | "Elite"
+
+-- What earns it: a statistic (an id in AchievementLogic.STATS) reaching `count`.
+export type Requirement = {
+	stat: string,
+	count: number,
+	unit: string, -- one of it ("run")
+	units: string, -- more than one ("runs")
+}
+
+-- Later: a cosmetic item or a player title that comes with it (not built yet).
+export type Reward = {
+	kind: "Title" | "Cosmetic",
+	id: string,
+}
+
 export type Achievement = {
-	id: string, -- saved key; never rename
+	id: string, -- saved key; never rename or reuse
 	name: string,
-	icon: string, -- emoji on the tile
 	description: string, -- how to earn it
+	category: Category,
+	group: string, -- the heading it shows under ("Running Club")
+	icon: string, -- emoji for the group and the notification
+	emblem: string, -- what's struck on the medal's face
+	rarity: Rarity,
+	requirement: Requirement,
+	rewards: { Reward }?,
 }
 
 local Achievements = {}
 
-Achievements.LIST = {} :: { Achievement }
+-- The order the collection shows categories in, and their names.
+Achievements.CATEGORIES = {
+	{ id = "Career", name = "Career" },
+	{ id = "Business", name = "Business" },
+	{ id = "Fitness", name = "Fitness" },
+	{ id = "Community", name = "Community" },
+	{ id = "Wealth", name = "Wealth" },
+	{ id = "Lifestyle", name = "Lifestyle" },
+	{ id = "Exploration", name = "Exploration" },
+} :: { { id: Category, name: string } }
+
+-- How each rarity's medal looks: RGB triples (no Color3 here, for Lune). `face` is the metal's
+-- gradient (light, mid, dark), `rim` its edge, `ribbon` the two ribbon colors, `ink` the emblem.
+export type MedalStyle = {
+	name: string,
+	face: { { number } },
+	rim: { number },
+	ribbon: { { number } },
+	ink: { number },
+}
+
+Achievements.RARITIES = {
+	Bronze = {
+		name = "Bronze",
+		face = { { 240, 190, 140 }, { 205, 127, 50 }, { 150, 85, 35 } },
+		rim = { 120, 66, 26 },
+		ribbon = { { 22, 101, 52 }, { 20, 83, 45 } },
+		ink = { 92, 48, 16 },
+	},
+	Silver = {
+		name = "Silver",
+		face = { { 250, 251, 252 }, { 196, 202, 210 }, { 140, 148, 160 } },
+		rim = { 110, 118, 130 },
+		ribbon = { { 30, 64, 120 }, { 23, 47, 92 } },
+		ink = { 60, 68, 80 },
+	},
+	Gold = {
+		name = "Gold",
+		face = { { 255, 236, 160 }, { 245, 184, 61 }, { 190, 128, 20 } },
+		rim = { 150, 98, 10 },
+		ribbon = { { 153, 27, 27 }, { 120, 20, 20 } },
+		ink = { 110, 66, 6 },
+	},
+	-- Purple and platinum.
+	Elite = {
+		name = "Platinum",
+		face = { { 252, 252, 255 }, { 214, 214, 230 }, { 160, 156, 186 } },
+		rim = { 109, 40, 217 },
+		ribbon = { { 124, 58, 237 }, { 76, 29, 149 } },
+		ink = { 76, 29, 149 },
+	},
+} :: { [Rarity]: MedalStyle }
+
+local function runs(count: number): Requirement
+	return { stat = "RunningClubRuns", count = count, unit = "run", units = "runs" }
+end
+
+Achievements.LIST = {
+	{
+		id = "RunFirstSteps",
+		name = "First Steps",
+		description = "Finish your first Maplewood Running Club run.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "1",
+		rarity = "Bronze",
+		requirement = runs(1),
+	},
+	{
+		id = "RunNeighborhoodRunner",
+		name = "Neighborhood Runner",
+		description = "Finish 5 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "5",
+		rarity = "Bronze",
+		requirement = runs(5),
+	},
+	{
+		id = "RunDedicatedRunner",
+		name = "Dedicated Runner",
+		description = "Finish 15 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "15",
+		rarity = "Silver",
+		requirement = runs(15),
+	},
+	{
+		id = "RunMaplewoodAthlete",
+		name = "Maplewood Athlete",
+		description = "Finish 30 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "30",
+		rarity = "Silver",
+		requirement = runs(30),
+	},
+	{
+		id = "RunClubChampion",
+		name = "Running Club Champion",
+		description = "Finish 50 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "50",
+		rarity = "Gold",
+		requirement = runs(50),
+	},
+	{
+		id = "RunMaplewoodLegend",
+		name = "Maplewood Legend",
+		description = "Finish 100 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "100",
+		rarity = "Gold",
+		requirement = runs(100),
+	},
+	{
+		id = "RunEliteAthlete",
+		name = "Elite Athlete",
+		description = "Finish 150 Running Club runs.",
+		category = "Fitness",
+		group = "Running Club",
+		icon = "🏃",
+		emblem = "150",
+		rarity = "Elite",
+		requirement = runs(150),
+	},
+} :: { Achievement }
+
+Achievements.byId = {} :: { [string]: Achievement }
+for _, a in Achievements.LIST do
+	assert(Achievements.byId[a.id] == nil, `duplicate achievement id {a.id}`)
+	Achievements.byId[a.id] = a
+end
 
 return Achievements

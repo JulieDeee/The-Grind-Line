@@ -1,0 +1,72 @@
+--!strict
+-- Achievements (Milestone 5A.5; Config/Achievements, Util/AchievementLogic). The server alone
+-- decides them:
+--   * check(player) after a statistic changes (EventService calls it after a confirmed Running
+--     Club completion): anything newly earned is saved with its time and announced ("Unlocked").
+--   * On joining, the save is checked once for what the player did before achievements existed
+--     (or before a crash): those are saved as Backfilled and announced in one quiet summary
+--     ("Backfilled"), never one notice each.
+-- An achievement is unlocked at most once (AchievementLogic.unlock skips owned ones, inside the
+-- same save update) and is never removed. No rewards: recognition only for now.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
+local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
+local Net = require(ReplicatedStorage.Shared.Net)
+local PlayerDataService = require(script.Parent.PlayerDataService)
+
+local AchievementService = {}
+
+local function stateFor(player: Player): { [string]: any }
+	local data = PlayerDataService.get(player)
+	if not data then
+		return { loaded = false, owned = {}, stats = {} }
+	end
+	return AchievementLogic.view(data, Achievements.LIST)
+end
+
+-- Sends the player their achievements and statistics (the Community app shows them).
+function AchievementService.send(player: Player)
+	Net.event("AchievementUpdate"):FireClient(player, "State", stateFor(player))
+end
+
+-- Unlocks whatever the player has newly earned. `backfilled`: the check on joining.
+local function run(player: Player, backfilled: boolean): { string }
+	local new: { string } = {}
+	PlayerDataService.update(player, function(data: any)
+		new = AchievementLogic.unlock(data, Achievements.LIST, os.time(), backfilled)
+	end)
+	AchievementService.send(player)
+	if #new > 0 then
+		Net.event("AchievementUpdate")
+			:FireClient(player, if backfilled then "Backfilled" else "Unlocked", new)
+		print(
+			`[Achievements] {player.Name}: {table.concat(new, ", ")}{if backfilled
+				then " (past progress)"
+				else ""}`
+		)
+	end
+	return new
+end
+
+-- A statistic changed: unlock and announce anything newly earned.
+function AchievementService.check(player: Player): { string }
+	return run(player, false)
+end
+
+-- Studio testing (DevService): the check a player gets on joining.
+function AchievementService.devJoinCheck(player: Player): { string }
+	return run(player, true)
+end
+
+function AchievementService.Start()
+	Net.func("GetAchievements").OnServerInvoke = function(player: Player)
+		return stateFor(player)
+	end
+	PlayerDataService.onLoaded(function(player)
+		run(player, true)
+	end)
+end
+
+return AchievementService

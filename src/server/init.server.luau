@@ -18,6 +18,7 @@ local SERVICE_ORDER = {
 	"JobService",
 	"ContactService",
 	"CallService",
+	"AchievementService",
 	"EventService",
 	"DevService",
 	"DoorService",

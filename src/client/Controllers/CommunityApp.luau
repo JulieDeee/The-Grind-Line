@@ -4,7 +4,8 @@
 --     meeting point, level, how long it lasts, rewards, a reminder switch and Get Directions;
 --   * My Fitness: Fitness level, Fitness XP and the bar to the next level, walking speed, the
 --     next speed, community runs finished and the distance they covered;
---   * Achievements: the place Phase 5A.5's achievements will show (none can be earned yet).
+--   * Achievements (Milestone 5A.5): the collection, earned medals with their dates and locked
+--     ones with their progress (AchievementController's state from the server).
 -- PhoneController draws it inside its app view (CommunityApp.screens). Nothing is decided here:
 -- the events and statistics are the server's (EventService's views through EventController, the
 -- FitnessXP and WalkSpeed attributes), and the reminder switch goes to the server, which saves it.
@@ -16,11 +17,14 @@ local Workspace = game:GetService("Workspace")
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
+local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Community = require(ReplicatedStorage.Shared.Util.Community)
 local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local AchievementController = require(script.Parent.AchievementController)
 local EventController = require(script.Parent.EventController)
+local Medal = require(script.Parent.Medal)
 local NavigationController = require(script.Parent.NavigationController)
 
 local player = Players.LocalPlayer
@@ -759,96 +763,266 @@ local function fitnessTab(body: Instance)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Achievements tab (Phase 5A.5 fills it)
+-- Achievements tab (Milestone 5A.5)
 ----------------------------------------------------------------------------------------------------
 
--- One achievement: its emoji, name and how to earn it, faded until earned.
-local function achievementTile(parent: Instance, order: number, a: Achievements.Achievement, earned: boolean)
-	local tile = ctx.make("Frame", {
-		LayoutOrder = order,
-		BackgroundColor3 = if earned then FOREST_LIGHT else C.White,
-		Parent = parent,
-	}, { ctx.corner(14) })
-	pad(tile, 8, 8)
-	ctx.make("UIListLayout", {
-		Padding = UDim.new(0, 2),
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = tile,
-	})
-	ctx.text({
-		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 34),
-		Text = a.icon,
-		TextSize = 28,
-		TextTransparency = if earned then 0 else 0.6,
-		Parent = tile,
-	})
-	label({
-		LayoutOrder = 2,
-		Text = a.name,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextTransparency = if earned then 0 else 0.4,
-		Parent = tile,
-	})
+-- "Dec 12, 2026" in the player's own time zone.
+local function dateOf(at: number): string
+	if at <= 0 then
+		return ""
+	end
+	local ok, text = pcall(function()
+		return DateTime.fromUnixTimestamp(at):FormatLocalTime("ll", "en-us")
+	end)
+	return if ok then text else ""
 end
 
-local function achievementsTab(body: Instance)
-	ctx.sectionTitle(body, 2, "Community achievements")
-	if #Achievements.LIST == 0 then
-		local empty = panel(body, 3)
-		empty.Name = "Achievements"
-		pad(empty, 16, 18)
-		ctx.make("UIListLayout", {
-			Padding = UDim.new(0, 6),
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Parent = empty,
-		})
-		ctx.text({
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, 44),
-			Text = "🏆",
-			TextSize = 36,
-			Parent = empty,
-		})
-		label({
-			LayoutOrder = 2,
-			Text = "Achievements are on their way",
-			Font = Theme.Fonts.Heavy,
-			TextSize = 15,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			Parent = empty,
-		})
-		label({
-			LayoutOrder = 3,
-			Text = "Badges for community runs and Fitness milestones arrive in a coming update. They'll show here.",
-			TextColor3 = INK_MUTED,
-			Font = Theme.Fonts.Medium,
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			Parent = empty,
-		})
-		return
-	end
-	local grid = ctx.make("Frame", {
-		Name = "Achievements",
-		LayoutOrder = 3,
+local function rarityInk(a: Achievements.Achievement): Color3
+	local ink = Achievements.RARITIES[a.rarity].ink
+	return Color3.fromRGB(ink[1], ink[2], ink[3])
+end
+
+-- A thin progress bar.
+local function bar(
+	parent: Instance,
+	order: number,
+	fraction: number,
+	track: Color3,
+	fill: Color3,
+	height: number
+)
+	local t = ctx.make("Frame", {
+		Name = "Bar",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, height),
+		BackgroundColor3 = track,
+		Parent = parent,
+	}, { ctx.corner(height // 2) })
+	ctx.make("Frame", {
+		Name = "Fill",
+		Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1),
+		BackgroundColor3 = fill,
+		Visible = fraction > 0,
+		Parent = t,
+	}, { ctx.corner(height // 2) })
+end
+
+-- One achievement: its medal, name, rarity and requirement, what it asks, and either when it was
+-- earned or the progress toward it.
+local function achievementRow(
+	parent: Instance,
+	order: number,
+	a: Achievements.Achievement,
+	owned: { at: number, backfilled: boolean }?,
+	stats: { [string]: number }
+)
+	local earned = owned ~= nil
+	local row = ctx.make("Frame", {
+		Name = a.id,
+		LayoutOrder = order,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		Parent = body,
+		Parent = parent,
 	})
-	ctx.make("UIGridLayout", {
-		CellSize = UDim2.new(1 / 3, -7, 0, 96),
-		CellPadding = UDim2.fromOffset(10, 10),
+	pad(row, 12, 10)
+	local medal = Medal.new(row, a, 46, not earned)
+	medal.Position = UDim2.fromOffset(0, 0)
+	local words = ctx.make("Frame", {
+		Name = "Words",
+		Position = UDim2.fromOffset(58, 0),
+		Size = UDim2.new(1, -58, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = row,
+	})
+	list(words, 3)
+	local req = a.requirement
+	label({
+		Name = "Rarity",
+		LayoutOrder = 1,
+		Text = string.upper(
+			`{Achievements.RARITIES[a.rarity].name}  ·  {req.count} {if req.count == 1
+				then req.unit
+				else req.units}`
+		),
+		TextColor3 = if earned then rarityInk(a) else INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 10,
+		Parent = words,
+	})
+	label({
+		Name = "Name",
+		LayoutOrder = 2,
+		Text = a.name,
+		TextColor3 = if earned then C.Navy else INK_MUTED,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 15,
+		Parent = words,
+	})
+	label({
+		Name = "Description",
+		LayoutOrder = 3,
+		Text = a.description,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		Parent = words,
+	})
+	if owned then
+		local when = dateOf(owned.at)
+		label({
+			Name = "Earned",
+			LayoutOrder = 4,
+			Text = `✓  Earned {when}{if owned.backfilled then "  ·  past progress" else ""}`,
+			TextColor3 = FOREST,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+			Parent = words,
+		})
+	else
+		local p = AchievementLogic.progress(a, stats)
+		bar(words, 4, p.fraction, Color3.fromRGB(226, 232, 240), FOREST, 8)
+		label({
+			Name = "Progress",
+			LayoutOrder = 5,
+			Text = `{p.text}  ·  {p.left} to go`,
+			TextColor3 = INK_MUTED,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+			Parent = words,
+		})
+	end
+end
+
+local function achievementsTab(body: Instance)
+	local st = AchievementController.getState()
+	if not st.loaded then
+		ctx.card(body, 2, "Loading your achievements…", "They'll show here in a moment.")
+		return
+	end
+	local owned = st.owned
+	local unlocked, total, percent = AchievementLogic.summary(Achievements.LIST, owned)
+
+	-- The collection: how many, the medals in a row, the completion bar and the next goal.
+	local hero = panel(body, 2, FOREST)
+	hero.Name = "Collection"
+	pad(hero, 16, 14)
+	list(hero, 6)
+	label({ LayoutOrder = 1, Text = "YOUR COLLECTION", TextColor3 = MINT, TextSize = 11, Parent = hero })
+	label({
+		Name = "Count",
+		LayoutOrder = 2,
+		Text = `{unlocked} of {total} unlocked`,
+		TextColor3 = C.White,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 24,
+		Parent = hero,
+	})
+	local strip = ctx.make("Frame", {
+		Name = "Medals",
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 33),
+		BackgroundTransparency = 1,
+		Parent = hero,
+	})
+	ctx.make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Parent = grid,
+		Parent = strip,
 	})
 	for i, a in Achievements.LIST do
-		achievementTile(grid, i, a, false) -- earning comes with Phase 5A.5
+		local m = Medal.new(strip, a, 26, owned[a.id] == nil)
+		m.LayoutOrder = i
 	end
+	bar(hero, 4, if total > 0 then unlocked / total else 0, FOREST_DARK, MINT, 10)
+	local nextGoal = ""
+	for _, a in Achievements.LIST do
+		if owned[a.id] == nil then
+			local p = AchievementLogic.progress(a, st.stats)
+			local units = if p.left == 1 then a.requirement.unit else a.requirement.units
+			nextGoal = `Next: {a.name}  ·  {p.left} more {units}`
+			break
+		end
+	end
+	label({
+		Name = "Percent",
+		LayoutOrder = 5,
+		Text = `{percent}% complete`,
+		TextColor3 = MINT,
+		Font = Theme.Fonts.Bold,
+		TextSize = 12,
+		Parent = hero,
+	})
+	if nextGoal ~= "" then
+		label({
+			Name = "Next",
+			LayoutOrder = 6,
+			Text = nextGoal,
+			TextColor3 = MINT,
+			Font = Theme.Fonts.Medium,
+			TextSize = 12,
+			Parent = hero,
+		})
+	end
+
+	-- Every achievement, by category and group, earned or not (locked ones are goals).
+	local order = 3
+	for _, category in Achievements.CATEGORIES do
+		local groups: { string } = {}
+		local byGroup: { [string]: { Achievements.Achievement } } = {}
+		for _, a in Achievements.LIST do
+			if a.category == category.id then
+				if not byGroup[a.group] then
+					byGroup[a.group] = {}
+					table.insert(groups, a.group)
+				end
+				table.insert(byGroup[a.group], a)
+			end
+		end
+		for _, group in groups do
+			local entries = byGroup[group]
+			local got = 0
+			for _, a in entries do
+				if owned[a.id] then
+					got += 1
+				end
+			end
+			ctx.sectionTitle(body, order, `{entries[1].icon}  {category.name} · {group}  ({got}/{#entries})`)
+			order += 1
+			local box = panel(body, order)
+			box.Name = `{category.id}{(string.gsub(group, "%s", ""))}`
+			ctx.make("UIListLayout", {
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Parent = box,
+			})
+			for i, a in entries do
+				if i > 1 then
+					ctx.make("Frame", {
+						Name = "Divider",
+						LayoutOrder = i * 2 - 1,
+						Size = UDim2.new(1, -24, 0, 1),
+						BorderSizePixel = 0,
+						BackgroundColor3 = Color3.fromRGB(230, 235, 241),
+						Parent = box,
+					})
+				end
+				achievementRow(box, i * 2, a, owned[a.id], st.stats)
+			end
+			order += 1
+		end
+	end
+	label({
+		LayoutOrder = order,
+		Text = "Achievements are recognition for what you've done. Once earned, they're yours for good.",
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 11,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = body,
+	})
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -896,6 +1070,12 @@ function CommunityApp.init(context: { [string]: any })
 			end
 		end
 		redrawIfOpen()
+	end)
+	-- Achievements: a new state from the server (an unlock, or the save loading).
+	AchievementController.onChanged(function()
+		if tab == "Achievements" then
+			redrawIfOpen()
+		end
 	end)
 	NavigationController.onDirectionsChanged(function()
 		if tab == "Events" then
