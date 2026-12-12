@@ -4,8 +4,10 @@ Status: **approved** (draft 2, 2026-12-12), with your additions below.
 - **Phase 7.1 (foundation and pacing):** approved as development complete.
 - **Phase 7.2 (Home):** complete. All 36 pieces are made and on sale (2026-12-12); the catalog is
   in [HOME_CATALOG.md](HOME_CATALOG.md).
-- **Phase 7.3 (Threads and the Wardrobe):** started (2026-12-12). Three clothing samples first; the
-  rest waits for your approval of them.
+- **Phase 7.3 (Threads and the Wardrobe):** built and tested with three samples (2026-12-12), **for your
+  review**. The Wardrobe, Shopping's clothing, the level 10 cap rules and the approved catalog
+  are in. The other 12 pieces wait for your approval of the samples
+  ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
 - Phases 7.4 (Messages), 7.5 (Level 10) and 7.6 (closeout) not started. Milestone 7A and Westbridge
   are roadmap only.
 
@@ -207,9 +209,10 @@ The whole catalog, with sizes: [HOME_CATALOG.md](HOME_CATALOG.md).
 - the framed prints became one print per collection;
 - the wall clock is now Urban Living's table clock.
 
-**Threads:** 9 pieces to buy for $650, plus the free level 10 cap. The proposed designs are in
-[CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md), waiting for your approval. The "running shoes look"
-was left out to keep the first collection manageable.
+**Threads (approved 2026-12-12):** 15 pieces to buy for **$1,125**, plus the free Maplewood
+Professional Cap at level 10. This includes three pairs of running shoes, cosmetic only. The
+catalog, how each piece is worn and Roblox's limits are in
+[CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md).
 
 ## Phases
 
@@ -217,7 +220,7 @@ was left out to keep the first collection manageable.
 |---|---|---|
 | 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
 | 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
-| 7.3 | **Threads and the wardrobe:**<br>• Two samples first for your approval, then the approved designs.<br>• The Threads counter.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Not started |
+| 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Built and tested with the three samples (2026-12-12), **for your review** |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
 | 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
@@ -625,6 +628,177 @@ Updated:
 - **The published game** (Part C): a layout comes back after rejoining.
 - **A phone** (Part D): the Home app and Shopping's Home tab are easy to use; memory with a
   furnished home.
+
+## Phase 7.3 report (2026-12-12)
+
+Built with the three samples, for your review. The other 12 pieces aren't made; they show as
+Coming soon until you approve the samples.
+
+### The three samples
+
+| Sample | Kind | Level | Price |
+|---|---|---|---|
+| Navy Baseball Cap | 3D, Head, generated in Studio | 2 | $25 |
+| Denim Jacket | flat shirt art drawn in code (with its own white tee) | 6 | $90 |
+| Everyday Runners | 3D, Feet, generated in Studio (white with navy) | 2 | $45 |
+
+Screenshots are in the notes folder, `phase73-samples/`:
+- `bodies-front`, `bodies-side`, `bodies-back`: five bodies standing;
+- `running-back`: running;
+- `bike-front`, `bike-back`: riding the bike;
+- `wardrobe-top`, `wardrobe-groups`: the Wardrobe;
+- `shopping-clothing`: Shopping's Clothing tab.
+
+How each kind is worn, the body types, and Roblox's limits (outerwear layering, mirrored shoes,
+R6 feet, big hair) are in [CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md).
+
+### What was built
+
+- **The approved catalog** in `Config/Lifestyle`:
+  - 15 pieces with their groups, slots, levels, prices and designs, plus the cap;
+  - only made pieces are sold (`MADE_CLOTHING`); the rest show as Coming soon.
+- **`Util/Outfit`** (pure, tested) holds the outfit rules:
+  - one piece per slot, and wearing replaces;
+  - take off, restore ("My own avatar");
+  - a preview copy that's never saved;
+  - cleaning a saved outfit of pieces no longer owned or wearable;
+  - which gifts are due at a level.
+- **`Dresser`** (server) dresses a character:
+  - 3D pieces become accessories, sized to the body and held by the body's own attachments;
+  - flat pieces set the shirt or pants, keeping the original to restore;
+  - the player's own hat, top or shoes are hidden only while covered;
+  - every piece has no collision, touch, query or weight.
+- **`WardrobeService`** (server):
+  - the `WardrobeAction` remote: Wear, Remove, Restore, Preview and EndPreview, with a rate limit
+    and checks on every argument;
+  - dresses on every spawn and after a clothing purchase;
+  - Preview lasts 60 s and isn't saved;
+  - gives the level 10 cap.
+- **Saved:** `Wardrobe.Worn` (slot → piece). Old saves get an empty one.
+- **Shopping:**
+  - Clothing and Accessories tabs, showing Available, Locked, Owned, ✓ Wearing and Coming soon;
+  - the product page has Wear / Take off, "Try on for a minute" for pieces you don't own, and
+    Open Wardrobe;
+  - buying goes through the same `BuyItem` as everything else (funds, level, valid product, owned
+    for good, no duplicates, the busy guard, a Bank line), and a new piece is worn at once.
+- **Inventory:**
+  - an Equipment | Wardrobe switch;
+  - the Wardrobe lists each group, with what you own first and then what's on sale, each row
+    saying "Replaces your …" when it would;
+  - "My own avatar" is at the top;
+  - a "Stop trying on" card shows while previewing;
+  - every button is at least 44 px tall.
+- **The level 10 cap:**
+  - given once at level 10, and to players already at 10 when they join, once it's made;
+  - never sold, listed or shown as Coming soon.
+  - Not made yet: the full level 10 milestone is Phase 7.5.
+- **The level-up card** has an "AT THREADS" section for clothing.
+
+### Fixed during testing
+
+- **The runners floated** about 4.5 studs above the feet after the character moved. They were
+  held by a hand-made weld. Now every piece is held by the body's own attachment, like any Roblox
+  accessory.
+- **The cap shrank inside an Rthro-shaped head.** Roblox's own accessory scaling resized it a
+  second time. It is now marked as already sized.
+- **Clothes didn't come back after respawning.** The appearance event can fire before the new body
+  is the player's character. It now dresses the body the event names: back in 0.25 s.
+- **The Wardrobe counted the gift cap as "coming soon to Threads".** It never will be sold, so
+  it's no longer counted.
+
+### Tests (Lune, 200 passed)
+
+New:
+- the approved catalog: 15 pieces, $1,125, groups, slots, the samples and their models;
+- the outfit rules;
+- the level 10 cap: given once, only at 10, only once made, never sold or owned for free;
+- clothing bought like any item and worn at once;
+- no collision, touch or query in the Dresser;
+- XP, reputation, Fitness and cash never touched by the wardrobe;
+- the save template, the service order and the level-up kind.
+
+Updated:
+- the catalog and Shopping counts;
+- "lifestyle optional";
+- the pacing checks (below).
+
+Lint clean (one old warning); formatting clean.
+
+### Checks in Studio (one player, play)
+
+- **Buying:** bought the three samples: $160 charged, with Bank lines "Accessory Purchase: Threads
+  Baseball Cap −25", "Clothing Purchase: Threads Denim Jacket −90" and "Clothing Purchase: Threads
+  Everyday Runners −45".
+  - A second purchase was refused ("You already own this").
+  - An unmade piece and the cap were refused ("Unknown item").
+- **Five bodies:**
+  - checked standing (front, side, back), running and on the bike;
+  - every cap's centre is 0.24–0.27 studs above its head's centre;
+  - every shoe's sole is at the bottom of its foot (shoe centres 0.24–0.31 studs above the ground);
+  - nothing floats, and nothing clips the bike;
+  - the cap is buried in the test avatar's full hair and built-in beanie (limit 5 in
+    CLOTHING_DESIGNS).
+- **Wearing:**
+  - Take off, "My own avatar", which brought back the original shirt and shoes, and wearing all
+    three again all worked;
+  - wearing an unmade piece and bad arguments were refused;
+  - Try on showed the runners, ended on "Stop trying on", and the saved outfit was unchanged.
+- **Respawn:** dressed again within 0.25 s.
+- **No effect on movement:** walk speed 16 while dressed; every worn part had no collision, touch,
+  query or weight. Got on and off the bike while dressed.
+- **The level 10 cap:** at level 10 it isn't given, because it isn't made yet; it can't be bought
+  or worn.
+- **Phone:** the Wardrobe tab and Shopping's Clothing tab, with ✓ Wearing on the worn pieces.
+- **Console:** no script errors. The old `203785492` line comes from an avatar item.
+- **Rojo:** Studio matches disk (130 scripts).
+- **Temporary assets:** the generation stage and the test bodies were deleted. Place saved (version
+  399).
+
+**Not checked by Claude this phase** (in the checklist): holding a tool on every job while
+dressed, the Running Club, jumping and swimming animations.
+
+### Pacing (model, not a playtest)
+
+Re-run with the approved Threads prices ($1,125 instead of $650). Nothing was rebalanced.
+
+| Buyer, 60 s between jobs | Level 10 | Longest wait to level 10 | Lifestyle pieces by 100 min (clothing) | Every tool owned |
+|---|---|---|---|---|
+| Buys no lifestyle pieces | 81:27 | 8:15 (from 73:12) | 0 | 86:57 |
+| Balanced | 81:27 | 7:43 (from 62:44) | 23 (8) | **100:42** (7.1: under 100 min) |
+| Lifestyle first | 81:27 | 5:30 (from 70:27) | 48 (15) | 139:12 |
+
+At 90 s between jobs, level 10 is at 97:57, the longest wait is 6:11 to 9:17, and a balanced buyer
+owns every tool at 120:42.
+
+- **The success measure still holds:** no wait over 10 minutes to level 10.
+- **Career progress is unchanged:** every level comes at the same moment for all three buyers.
+- **What changed:** a balanced buyer now owns every tool at 100:42 instead of within 100 minutes.
+  The test now requires it within two hours.
+
+The model is simulated progression: real jobs are shorter with Pro tools and the bike (see
+"Simulated and actual progression" above).
+
+### The economy figures
+
+Your table gave each home collection 12 pieces for **$1,530** and **$5,715** in total. The actual
+figures are:
+- **$1,530** is the ten furniture spots; with its two decorations a collection is **$1,595**.
+- All 36 home pieces: **$4,785**.
+- Threads: **$1,125**.
+- Everything for sale in Milestone 7 (home and clothing): **$5,910**.
+
+Nothing was changed.
+
+### Open for you
+
+1. **Approve the three samples** (or ask for changes) before the other 12 pieces are made.
+2. **Big hair and caps:** keep as is, or add an optional "Hide my hair under hats" switch (off by
+   default)?
+3. **Two players** (Part B): the other player sees your clothes; "My own avatar" seen by both.
+4. **The published game** (Part C): your outfit comes back after rejoining.
+5. **A phone** (Part D): the Wardrobe and the Clothing tab are easy to tap and scroll.
+
+Phase 7.4, Milestone 7A and Westbridge are not started.
 
 ## Later (not in Milestone 7)
 

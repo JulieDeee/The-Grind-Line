@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Outfit = require(ReplicatedStorage.Shared.Util.Outfit)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -66,7 +67,17 @@ function InventoryService.snapshot(player: Player)
 	for jobId, choice in data.Inventory.JobEquipped do
 		jobEquipped[jobId] = table.clone(choice)
 	end
-	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped }
+	-- (Milestone 7.3) the clothing worn, slot -> item id (Util/Outfit)
+	local worn = if data.Wardrobe and type(data.Wardrobe.Worn) == "table"
+		then table.clone(data.Wardrobe.Worn)
+		else {}
+	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped, worn = worn }
+end
+
+-- Called after a purchase lands (WardrobeService dresses the player in new clothing).
+local bought: { (Player, Items.ItemDef) -> () } = {}
+function InventoryService.onBought(fn: (Player, Items.ItemDef) -> ())
+	table.insert(bought, fn)
 end
 
 -- Other players' screens draw the right tool from these (Phase 5.4): Equip_<slot> = item id,
@@ -86,6 +97,11 @@ end
 local function send(player: Player)
 	publish(player)
 	Net.event("InventoryUpdate"):FireClient(player, InventoryService.snapshot(player))
+end
+
+-- Sends the inventory (and what's worn) again after another service changed it.
+function InventoryService.refresh(player: Player)
+	send(player)
 end
 
 local function message(reason: string?, item: Items.ItemDef?, data): string
@@ -123,6 +139,8 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 			)
 			if item.category == "Furniture" then
 				HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
+			elseif (item :: any).wear and data.Wardrobe then
+				Outfit.wear(data.Wardrobe.Worn, item, true) -- worn at once (Milestone 7.3)
 			end
 		end
 	end)
@@ -136,6 +154,11 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 	send(player)
 	if item and item.category == "Furniture" then
 		HomeService.send(player)
+	end
+	if item then
+		for _, fn in bought do
+			task.spawn(fn, player, item)
+		end
 	end
 	return { ok = true }
 end

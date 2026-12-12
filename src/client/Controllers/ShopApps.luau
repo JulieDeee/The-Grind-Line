@@ -19,6 +19,7 @@ local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
 local Pieces = require(script.Parent.Pieces)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
+local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -53,8 +54,14 @@ local inv = {
 	owned = {} :: { [string]: { boughtAt: number?, price: number? } },
 	equipped = {} :: { [string]: string },
 	jobEquipped = {} :: { [string]: { [string]: string } },
+	worn = {} :: { [string]: string }, -- (Milestone 7.3) clothing worn, slot -> item id
 }
 local selecting = false -- a SelectItem request is on its way
+
+-- (Milestone 7.3) Inventory's tabs, and the Wardrobe's try-on (a piece shown for a minute, not saved).
+local invTab: "Equipment" | "Wardrobe" = "Equipment"
+local tryingOn: string? = nil
+local dressing = false -- a WardrobeAction is on its way
 
 -- Pictures for items with no prop to show (or before the prop has loaded), by slot.
 local SLOT_ICON = {
@@ -141,7 +148,32 @@ local function isFurniture(item: Items.ItemDef): boolean
 	return item.category == "Furniture"
 end
 
+local function isClothing(item: Items.ItemDef): boolean
+	return (item :: any).wear ~= nil
+end
+
+local function isWorn(item: Items.ItemDef): boolean
+	local wear = (item :: any).wear
+	return wear ~= nil and inv.worn[wear] == item.id
+end
+
+-- Any catalog entry by id, on sale or not (clothing that's still coming shows in Shopping).
+local function findItem(id: string?): Items.ItemDef?
+	if not id then
+		return nil
+	end
+	return Items.get(id) or (Lifestyle.get(id) :: any)
+end
+
+local GROUP_ICON: { [string]: string } = {}
+for _, g in Lifestyle.WARDROBE_GROUPS do
+	GROUP_ICON[g.id] = g.icon
+end
+
 local function maker(item: Items.ItemDef): string
+	if isClothing(item) then
+		return item.brand -- (Milestone 7.3) "Threads", or "Maplewood" for the level 10 cap
+	end
 	if isFurniture(item) then
 		return `{item.brand} collection` -- (Milestone 7.2) furniture has no Hartwell tier
 	end
@@ -170,9 +202,12 @@ local function jobNames(item: Items.ItemDef): { string }
 end
 
 -- Where a product stands for this player, and the words for it.
-type Status = "Owned" | "ComingSoon" | "Locked" | "Funds" | "Available"
+type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available"
 local function statusOf(item: Items.ItemDef): (Status, string)
 	if owns(item) then
+		if isWorn(item) then
+			return "Equipped", "✓ Wearing"
+		end
 		return "Owned", "✓ Owned"
 	end
 	if not item.available or Items.isRobux(item) then
@@ -190,6 +225,7 @@ end
 
 local STATUS_COLORS: { [Status]: { Color3 } } = {
 	Owned = { C.Navy, C.White },
+	Equipped = { C.Emerald, C.White },
 	ComingSoon = { LINE, INK_MUTED },
 	Locked = { LINE, INK_MUTED },
 	Funds = { AMBER_BG, AMBER_INK },
@@ -327,7 +363,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Text = TIER_SHORT[item.tier] or tier.name,
-		Visible = not isVehicle(item) and not isFurniture(item), -- these show their brand only
+		Visible = not isVehicle(item) and not isFurniture(item) and not isClothing(item), -- brand only
 		TextColor3 = rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
 		TextSize = if small then 9 else 11,
@@ -479,19 +515,38 @@ local function picture(
 		end
 		camera.Parent = view
 		view.CurrentCamera = camera
+	elseif (item :: any).art then
+		-- (Milestone 7.3) a 2D top or pants: the front of its art
+		local pants = (item :: any).look == "Pants2D"
+		make("ImageLabel", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.8, 0.8),
+			BackgroundTransparency = 1,
+			Image = (item :: any).art,
+			ImageRectOffset = if pants then Vector2.new(217, 355) else Vector2.new(231, 74),
+			ImageRectSize = if pants then Vector2.new(155, 128) else Vector2.new(128, 128),
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = tile,
+		})
 	else
 		local furniture = item.category == "Furniture"
+		local clothing = isClothing(item)
 		local icon = text({
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.52),
 			Size = UDim2.fromScale(1, 0.6),
-			Text = if furniture then "🛋️" else SLOT_ICON[item.slot] or "🧰",
+			Text = if furniture
+				then "🛋️"
+				elseif clothing then GROUP_ICON[(item :: any).group] or "👕"
+				else SLOT_ICON[item.slot] or "🧰",
 			TextScaled = true,
 			Parent = tile,
 		})
-		-- (Milestone 7.2) furniture comes from the server only once its picture is on screen
+		-- (Milestone 7.2) furniture (and 7.3 clothing) comes from the server only once its picture
+		-- is on screen
 		local model = item.model
-		if furniture and model then
+		if (furniture or clothing) and model then
 			whenVisible(tile, function()
 				local prop = Pieces.get(model)
 				if prop and tile:IsDescendantOf(game) then
@@ -800,13 +855,20 @@ drawSheet = function()
 			Parent = panel,
 		}, { list(8, true) })
 		local nextApp = if isVehicle(item) then "Garage" elseif isFurniture(item) then "Home" else "Inventory"
-		local toInventory = bigButton(buttons, 1, `Open {nextApp}`, "outline", function()
-			if os.clock() - (sheet.doneAt or 0) < 0.6 then
-				return
+		local toInventory = bigButton(
+			buttons,
+			1,
+			if isClothing(item) then "Wardrobe" else `Open {nextApp}`,
+			"outline",
+			function()
+				if os.clock() - (sheet.doneAt or 0) < 0.6 then
+					return
+				end
+				closeSheet()
+				invTab = if isClothing(item) then "Wardrobe" else "Equipment"
+				ctx.openApp(nextApp)
 			end
-			closeSheet()
-			ctx.openApp(nextApp)
-		end)
+		)
 		toInventory.Size = UDim2.new(0.5, -4, 1, 0)
 		toInventory.TextSize = 14
 		local done = bigButton(buttons, 2, "Done", "primary", function()
@@ -1042,6 +1104,14 @@ local function catalog(body: Instance)
 	balanceCard(body, 1)
 	categoryTabs(body, 2)
 	local items = Items.shopList(shop.category :: any)
+	-- (Milestone 7.3) Threads pieces not made yet show as Coming soon after the ones on sale
+	if shop.category == "Clothing" or shop.category == "Accessory" then
+		for _, piece in Lifestyle.ITEMS do
+			if piece.category == shop.category and not piece.listed and not piece.grant then
+				table.insert(items, piece :: any)
+			end
+		end
+	end
 	if #items == 0 then
 		local name = shop.category
 		for _, c in Items.SHOP_CATEGORIES do
@@ -1102,8 +1172,50 @@ end
 -- Shopping: one product
 ----------------------------------------------------------------------------------------------------
 
+-- (Milestone 7.3) Wardrobe actions: wear, take off, my own avatar, try on.
+local function wardrobe(action: string, arg: string?, done: string?)
+	if dressing then
+		return
+	end
+	dressing = true
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Net.func("WardrobeAction"):InvokeServer(action, arg)
+		end)
+		dressing = false
+		if ok and type(result) == "table" and result.ok == true then
+			if action == "Preview" then
+				tryingOn = arg
+				local id = arg
+				task.delay(60, function()
+					if tryingOn == id then
+						tryingOn = nil
+						ctx.renderApp()
+					end
+				end)
+				ctx.showToast("Trying it on for a minute")
+				task.delay(0.5, ctx.closePhone)
+			else
+				tryingOn = nil
+				if done then
+					ctx.showToast(done)
+				end
+			end
+		else
+			ctx.showToast(
+				if ok
+						and type(result) == "table"
+						and type(result.message) == "string"
+					then result.message
+					else "Couldn't change that. Try again."
+			)
+		end
+		ctx.renderApp()
+	end)
+end
+
 local function product(body: Instance)
-	local item = shop.itemId and Items.get(shop.itemId)
+	local item = findItem(shop.itemId)
 	if not item then
 		shop.view = "catalog"
 		catalog(body)
@@ -1166,7 +1278,7 @@ local function product(body: Instance)
 		bigButton(priceCard, 2, `Buy for {Items.priceText(item)}`, "primary", function()
 			askToBuy(item)
 		end)
-	elseif status == "Owned" then
+	elseif status == "Owned" or status == "Equipped" then
 		local using = jobsUsing(item)
 		pill(priceCard, 2, label, status, 32)
 		if #item.jobs > 0 then
@@ -1180,7 +1292,22 @@ local function product(body: Instance)
 				{ TextColor3 = INK_MUTED }
 			)
 		end
-		if isVehicle(item) then
+		if isClothing(item) then
+			local wear = (item :: any).wear
+			if isWorn(item) then
+				bigButton(priceCard, 3, "Take off", "outline", function()
+					wardrobe("Remove", wear, `Took off the {item.name}`)
+				end)
+			else
+				bigButton(priceCard, 3, "Wear", "primary", function()
+					wardrobe("Wear", item.id, `Wearing the {item.name}`)
+				end)
+			end
+			bigButton(priceCard, 4, "Open Wardrobe", "outline", function()
+				invTab = "Wardrobe"
+				ctx.openApp("Inventory")
+			end)
+		elseif isVehicle(item) then
 			bigButton(priceCard, 4, "Open the Garage", "outline", function()
 				ctx.openApp("Garage")
 			end)
@@ -1203,6 +1330,12 @@ local function product(body: Instance)
 			ctx.previewHome(item.id)
 		end)
 	end
+	-- Clothing: try it on first (Milestone 7.3). Not saved, gone after a minute.
+	if isClothing(item) and item.listed and status ~= "Owned" and status ~= "Equipped" then
+		bigButton(priceCard, 5, "Try on for a minute", "outline", function()
+			wardrobe("Preview", item.id)
+		end)
+	end
 
 	-- What it's for.
 	local uses = stack(body, 4, 4)
@@ -1214,6 +1347,7 @@ local function product(body: Instance)
 			if item.category == "Vehicle"
 				then "Getting around Maplewood"
 				elseif isFurniture(item) then "Your home"
+				elseif isClothing(item) then "Your look"
 				else "Everyday use"
 		)
 	else
@@ -1238,6 +1372,9 @@ local function product(body: Instance)
 			elseif
 				isFurniture(item)
 			then "For your home only: no effect on jobs. Yours for good, with no upkeep. Swap it any time in the Home app."
+			elseif
+				isClothing(item)
+			then "For your look only: no effect on jobs, pay or speed. Yours for good. Everyone sees what you wear; change it any time in Inventory's Wardrobe."
 			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
@@ -1350,12 +1487,217 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 	end
 end
 
+-- Inventory's two tabs (Milestone 7.3): Equipment (tools) and Wardrobe (clothing). Each half is a
+-- 44 px tap target.
+local function inventoryTabs(body: Instance)
+	local holder = make("Frame", {
+		Name = "Tabs",
+		LayoutOrder = 0,
+		Size = UDim2.new(1, 0, 0, 50),
+		BackgroundColor3 = C.White,
+		Parent = body,
+	}, { corner(12), padding(3, 3), list(3, true) })
+	for i, tab in { "Equipment", "Wardrobe" } do
+		local on = invTab == tab
+		local b = make("TextButton", {
+			Name = tab,
+			LayoutOrder = i,
+			Size = UDim2.new(0.5, -2, 1, 0),
+			BackgroundColor3 = if on then C.Navy else C.White,
+			AutoButtonColor = not on,
+			Text = if tab == "Equipment" then "🧰  Equipment" else "👕  Wardrobe",
+			TextColor3 = if on then C.White else C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 14,
+			Parent = holder,
+		}, { corner(10) })
+		if not on then
+			b.Activated:Connect(function()
+				invTab = tab :: any
+				ctx.renderApp()
+				ctx.scrollTop()
+			end)
+		end
+	end
+end
+
+-- One Threads piece in the Wardrobe: picture, name, state, and its buttons.
+local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
+	local f = stack(parent, order, 8)
+	local head = make("Frame", {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 64),
+		BackgroundTransparency = 1,
+		Parent = f,
+	})
+	picture(head, item, UDim2.fromOffset(64, 64), { badge = false })
+	local info = make("Frame", {
+		Position = UDim2.fromOffset(74, 0),
+		Size = UDim2.new(1, -74, 1, 0),
+		BackgroundTransparency = 1,
+		Parent = head,
+	}, { list(2) })
+	line(info, 1, item.name, { Font = Theme.Fonts.Heavy, TextSize = 15 })
+	local status, label = statusOf(item)
+	local wearing = status == "Equipped"
+	local trying = tryingOn == item.id
+	line(
+		info,
+		2,
+		if trying then "👀 Trying on (not saved)" elseif status == "Owned" then "In your wardrobe" else label,
+		{
+			TextColor3 = if wearing or trying then C.EmeraldDark else INK_MUTED,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+		}
+	)
+	local wear = (item :: any).wear
+	local other = inv.worn[wear]
+	local otherItem = other and other ~= item.id and findItem(other)
+	if otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
+		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 11 })
+	end
+	local buttons = make("Frame", {
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 46),
+		BackgroundTransparency = 1,
+		Parent = f,
+	}, { list(8, true) })
+	local function half(
+		order2: number,
+		text2: string,
+		style: "primary" | "outline" | "disabled",
+		fn: (() -> ())?
+	)
+		local b = bigButton(buttons, order2, text2, style, fn)
+		b.Size = UDim2.new(0.5, -4, 1, 0)
+		b.TextSize = 14
+	end
+	if wearing then
+		half(1, "Take off", "outline", function()
+			wardrobe("Remove", wear, `Took off the {item.name}`)
+		end)
+	elseif status == "Owned" then
+		half(1, "Wear", "primary", function()
+			wardrobe("Wear", item.id, `Wearing the {item.name}`)
+		end)
+	else
+		half(
+			1,
+			if trying then "Trying on…" else "Try on",
+			if trying then "disabled" else "outline",
+			function()
+				wardrobe("Preview", item.id)
+			end
+		)
+		half(
+			2,
+			if status == "Available" then `Buy {Items.priceText(item)}` else "In Shopping",
+			"outline",
+			function()
+				ctx.openApp("Shopping")
+				ShopApps.show(nil, item.id)
+			end
+		)
+	end
+end
+
+local function wardrobePage(body: Instance)
+	-- What's on now, and "My own avatar".
+	local top = stack(body, 1, 8)
+	local worn = {}
+	for _, slot in Lifestyle.WEAR_SLOTS do
+		local item = findItem(inv.worn[slot])
+		if item then
+			table.insert(worn, item.name)
+		end
+	end
+	line(top, 1, "WEARING", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(
+		top,
+		2,
+		if #worn == 0 then "Your own avatar" else joinNames(worn),
+		{ Font = Theme.Fonts.Heavy, TextSize = 15 }
+	)
+	bigButton(top, 3, "My own avatar", if #worn == 0 then "disabled" else "outline", function()
+		wardrobe("Restore", nil, "Back to your own avatar")
+	end)
+	line(
+		top,
+		4,
+		"Threads pieces go over your own avatar. Your face, body, hair and accessories never change.",
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+	if tryingOn then
+		local item = findItem(tryingOn)
+		local f = stack(body, 2, 6)
+		line(
+			f,
+			1,
+			`👀  Trying on the {item and item.name or "piece"}`,
+			{ Font = Theme.Fonts.Heavy, TextSize = 14 }
+		)
+		line(f, 2, "Only for a minute, and it isn't saved.", { TextColor3 = INK_MUTED, TextSize = 12 })
+		bigButton(f, 3, "Stop trying on", "outline", function()
+			wardrobe("EndPreview", nil, nil)
+		end)
+	end
+	-- Each group: what you own first, then what's on sale, then a line for what's still coming.
+	local order = 10
+	for _, group in Lifestyle.WARDROBE_GROUPS do
+		local owned, onSale, coming = {}, {}, 0
+		for _, piece in Lifestyle.ITEMS do
+			if piece.group ~= group.id then
+				continue
+			end
+			local item = findItem(piece.id) :: Items.ItemDef
+			if piece.listed and owns(item) then
+				table.insert(owned, item)
+			elseif piece.listed and not piece.grant then
+				table.insert(onSale, item)
+			elseif not piece.listed and not piece.grant then
+				coming += 1 -- (a gift like the level 10 cap isn't sold, so it's never "coming soon")
+			end
+		end
+		order += 1
+		ctx.sectionTitle(body, order, `{group.icon}  {group.name}`)
+		for _, item in owned do
+			order += 1
+			wardrobeRow(body, order, item)
+		end
+		for _, item in onSale do
+			order += 1
+			wardrobeRow(body, order, item)
+		end
+		if #owned == 0 and #onSale == 0 or coming > 0 then
+			order += 1
+			line(
+				body,
+				order,
+				if coming > 0 then `{coming} more coming soon to Threads.` else "Nothing here yet.",
+				{ TextColor3 = INK_MUTED, TextSize = 12 }
+			)
+		end
+	end
+	line(
+		body,
+		200,
+		"Clothing is for your look only: no effect on jobs, pay, XP or speed. Everyone sees what you wear.",
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+end
+
 local function inventory(body: Instance)
 	if not inv.loaded then
 		ctx.card(body, 1, "Loading your gear…", nil)
 		return
 	end
-	-- Equipment only: vehicles live in the Garage (Milestone 6.3).
+	inventoryTabs(body)
+	if invTab == "Wardrobe" then
+		wardrobePage(body)
+		return
+	end
+	-- Equipment only: vehicles live in the Garage (Milestone 6.3), clothing in the Wardrobe.
 	local owned, vehicles, furniture = {}, 0, 0
 	for _, category in Items.SHOP_CATEGORIES do
 		for _, item in Items.shopList(category.id) do
@@ -1364,7 +1706,7 @@ local function inventory(body: Instance)
 					vehicles += 1
 				elseif isFurniture(item) then
 					furniture += 1 -- (Milestone 7.2) furniture lives in the Home app
-				else
+				elseif not isClothing(item) then
 					table.insert(owned, item)
 				end
 			end
@@ -1443,6 +1785,11 @@ ShopApps.screens = {
 	Inventory = inventory,
 }
 
+-- Opens Inventory on its Wardrobe tab next time (the level-up card, Threads).
+function ShopApps.showWardrobe()
+	invTab = "Wardrobe"
+end
+
 -- The app was opened (or the phone went home): start Shopping at its catalog.
 function ShopApps.reset()
 	shop.view = "catalog"
@@ -1502,7 +1849,15 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 			end
 		end
 	end
-	inv.owned, inv.equipped, inv.jobEquipped, inv.loaded = owned, equipped, jobEquipped, true
+	local worn = {}
+	if type(s.worn) == "table" then
+		for slot, id in s.worn do
+			if type(slot) == "string" and type(id) == "string" then
+				worn[slot] = id
+			end
+		end
+	end
+	inv.owned, inv.equipped, inv.jobEquipped, inv.worn, inv.loaded = owned, equipped, jobEquipped, worn, true
 	return true
 end
 
@@ -1523,7 +1878,7 @@ end
 -- Call right after Shopping opens: show a category, or one product (and its Buy sheet if `buy`
 -- and it can be bought now).
 function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
-	local item = itemId and Items.get(itemId)
+	local item = findItem(itemId)
 	if item then
 		shop.category = item.category
 		shop.view = "product"

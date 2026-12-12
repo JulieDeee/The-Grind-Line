@@ -390,7 +390,8 @@ local LIST: { ItemDef } = {
 	},
 }
 
--- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture once its model is made.
+-- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture and clothing once made. A
+-- given piece (the level 10 cap) is listed so it can be owned and worn, but never sold.
 -- Cosmetic only: no jobs, no benefits beyond a line of text.
 for _, piece in Lifestyle.ITEMS do
 	if piece.listed then
@@ -446,7 +447,7 @@ end
 
 -- Free items everyone owns.
 function Items.isStandard(item: ItemDef): boolean
-	return item.price == 0
+	return item.price == 0 and (item :: any).grant == nil -- (a given piece is free but not everyone's)
 end
 
 -- The free Standard item for a slot, or nil (Transport has none: you walk).
@@ -493,7 +494,8 @@ end
 function Items.shopList(category: Category): { ItemDef }
 	local list = {}
 	for _, item in LIST do
-		if item.category == category and not Items.isStandard(item) then
+		-- a given piece (the level 10 cap) is never in Shopping
+		if item.category == category and not Items.isStandard(item) and (item :: any).grant == nil then
 			table.insert(list, item)
 		end
 	end

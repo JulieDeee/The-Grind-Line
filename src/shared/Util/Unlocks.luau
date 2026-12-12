@@ -16,7 +16,7 @@
 
 local Unlocks = {}
 
-export type Kind = "App" | "Equipment" | "Vehicle" | "Home" | "Opportunity"
+export type Kind = "App" | "Equipment" | "Vehicle" | "Home" | "Clothing" | "Opportunity"
 
 export type Entry = {
 	key: string, -- saved: "App:Garage", "Item:ProMower", "Job:CarWash"; never rename
@@ -85,12 +85,21 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 		end
 		local tierOk = if tierActive then tierActive(item) else true
 		local home = item.category == "Furniture"
+		local wear = item.wear ~= nil -- (Milestone 7.3) Threads clothing
 		table.insert(out, {
 			key = `Item:{item.id}`,
-			kind = if item.category == "Vehicle" then "Vehicle" elseif home then "Home" else "Equipment",
+			kind = if item.category == "Vehicle"
+				then "Vehicle"
+				elseif home then "Home"
+				elseif wear then "Clothing"
+				else "Equipment",
 			-- furniture by its full name ("Urban Living Sofa"): the three collections share piece names
 			name = if home then `{item.brand} {item.name}` else item.name,
-			icon = if item.category == "Vehicle" then "🚲" elseif home then "🛋️" else "🧰",
+			icon = if item.category == "Vehicle"
+				then "🚲"
+				elseif home then "🛋️"
+				elseif wear then "👕"
+				else "🧰",
 			level = req.level or 1,
 			app = if home then Unlocks.HOME_APP else Unlocks.ITEM_APP,
 			available = item.available == true and tierOk,
@@ -158,7 +167,7 @@ local function fromEvents(out: { Entry }, events: { any })
 	end
 end
 
-local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Home = 4, Opportunity = 5 }
+local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Home = 4, Clothing = 5, Opportunity = 6 }
 
 -- Every entry from the configs, by level, then kind, then price and name.
 function Unlocks.build(sources: Sources): { Entry }

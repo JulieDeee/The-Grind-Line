@@ -2046,6 +2046,10 @@ function PhoneController.Start()
 		scrollTop = function()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
+		-- (Milestone 7.3) "Try on": the phone goes down so you can see yourself
+		closePhone = function()
+			setOpen(false)
+		end,
 		-- (Milestone 7.2) a furniture product's "Preview in your home"
 		previewHome = function(itemId: string)
 			if HomeController.preview(itemId) then

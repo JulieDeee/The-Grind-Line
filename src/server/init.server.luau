@@ -14,6 +14,7 @@ local SERVICE_ORDER = {
 	"EconomyService",
 	"InventoryService",
 	"HomeService", -- (Milestone 7.2: after InventoryService, which places a new piece through it)
+	"WardrobeService", -- (Milestone 7.3: after InventoryService and PropService)
 	"ProgressionService",
 	"ReputationService",
 	"EquipmentService",

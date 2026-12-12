@@ -228,3 +228,14 @@ stay exactly as they are until this is approved. When it comes back, the plan is
   from a flat texture on a thin part would be sharper.
 - **The TV** is one shared flat-screen. Each collection could have its own (wall-mounted for
   Urban Living, for example).
+
+## Clothing (2026-12-12, Milestone 7.3)
+
+- **Caps on big hair:** on avatars with very full hair or a built-in hat, the cap sinks in and
+  mostly the brim shows (hair is never hidden). Option for later, your choice: a "Hide my hair
+  under hats" switch, off by default.
+- **One shoe on both feet:** the generator makes one shoe and Roblox can't mirror a mesh. A
+  separate left shoe (a second generation, or a mirrored mesh made outside Studio) would fix it.
+- **Flat jackets, hoodies and jeans:** they hug the body. Real layered clothing (cages) would let
+  a jacket hang over a tee and layer properly, but needs a 3D tool to author the cages.
+- **R6 shoes** sit at the bottom of the legs (R6 has no feet). Fine from a distance.

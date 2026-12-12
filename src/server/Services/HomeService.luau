@@ -128,7 +128,8 @@ HomeService.MAX_PIECES = 32 -- held by one player's screen at a time (it keeps a
 -- Prop names a screen may ask for: the models of furniture on sale.
 local SENDABLE: { [string]: boolean } = {}
 for _, item in Items.LIST do
-	if item.category == "Furniture" and item.model then
+	-- furniture, and (Milestone 7.3) 3D clothing for its pictures
+	if (item.category == "Furniture" or (item :: any).wear) and item.model then
 		SENDABLE[item.model] = true
 	end
 end

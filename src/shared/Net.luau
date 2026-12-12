@@ -121,11 +121,15 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	HomeUpdate = "RemoteEvent",
 	-- Client asks once on join: the same.
 	GetHome = "RemoteFunction",
-	-- Client -> server: { propName, ... } (at most 12) furniture its screen needs. The server copies
+	-- Client -> server: { propName, ... } (at most 12) furniture or clothing pictures its screen needs. The server copies
 	-- them into PlayerGui.HomePieces (this player only) and returns the names now held.
 	RequestPieces = "RemoteFunction",
 	-- Client -> server: { propName, ... } pieces the screen no longer needs (removed from HomePieces).
 	ReleasePieces = "RemoteEvent",
+	-- The Wardrobe (Milestone 7.3, WardrobeService). Client -> server: ("Wear", itemId), ("Remove",
+	-- slot), ("Restore"), ("Preview", itemId) or ("EndPreview"); returns { ok, message?, preview? }.
+	-- What's worn comes back in InventoryUpdate (`worn`).
+	WardrobeAction = "RemoteFunction",
 }
 
 local function getFolder(): Folder

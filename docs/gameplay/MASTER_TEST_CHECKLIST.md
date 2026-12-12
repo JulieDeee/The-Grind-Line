@@ -529,6 +529,23 @@ and unchanged.
 | Studio (play): the server's world has no furniture; a screen held at most 22 pieces with a full home, and at most 10 while scrolling all 36 pictures | Claude | ✅ |
 | Rojo: Studio matches disk (127 scripts) | Claude | ✅ |
 
+**Phase 7.3 (2026-12-12): Threads and the Wardrobe, with three samples** (Navy Baseball Cap, Denim
+Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md).
+
+| Test | Who | State |
+|---|---|---|
+| Lune: the approved catalog (15 pieces, $1,125, plus the cap); one piece per slot, replace, take off, restore, a preview never saved, cleaning a saved outfit; the cap given once at 10 and only once made, never sold; clothing bought like any item and worn at once; no collision/touch/query; XP, reputation, Fitness and cash untouched; save field; pacing | Claude | ✅ 200 passed |
+| Studio (play): bought the three samples: $160, a Bank line each; a duplicate refused; unmade pieces and the cap refused | Claude | ✅ |
+| Studio (play): five bodies (the player's own R15, R15 classic, R15 Rthro-shaped, R15 slim, R6): the cap on the head, shoes on the feet, the jacket on the torso; front, side and back screenshots | Claude | ✅ |
+| Studio (play): running (the run cycle) and riding the bike: the pieces follow, nothing floats or clips the bike; on and off the bike while dressed | Claude | ✅ |
+| Studio (play): Take off, "My own avatar" (the original shirt and shoes come back), wear all three again; bad or unmade pieces refused | Claude | ✅ |
+| Studio (play): Try on for a minute shows the piece; Stop trying on ends it; the saved outfit unchanged | Claude | ✅ |
+| Studio (play): respawn dresses again (0.25 s) | Claude | ✅ |
+| Studio (play): walk speed unchanged (16); every worn part has no collision, touch, query or weight | Claude | ✅ |
+| Studio (play): Inventory's Wardrobe tab and Shopping's Clothing tab, with ✓ Wearing | Claude | ✅ |
+| Studio (play): at level 10 the unmade cap isn't given, can't be bought or worn | Claude | ✅ |
+| Rojo: Studio matches disk (130 scripts) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -536,6 +553,12 @@ and unchanged.
 | ⏳ Two players in the studio: each sees only their own furniture and walks through the other's; jobs and movement unaffected | Part B (two players) |
 | ⏳ A saved layout comes back after rejoining (published game; Studio doesn't save) | You (Part C) |
 | ⏳ Clothing seen by the other player; "My own avatar" restores the original look | Part B |
+| ⏳ Two players: each sees the other's cap, jacket and runners; each one's Wardrobe, purchases and Bank are their own; one's Try on isn't seen as bought | Part B |
+| ⏳ An outfit comes back after rejoining; a Try on is not kept after rejoining (published game; Studio doesn't save) | You (Part C) |
+| ⏳ The level 10 cap given once on reaching 10 and to a player already at 10, after it's made (Phase 7.5) | Claude (7.5), then you (Part C) |
+| ⏳ Dressed while working: a tool in hand on every job, the dog leash, the mower and the leaf blower; the pieces don't block or clip the tools | Claude |
+| ⏳ Dressed in the Running Club, jumping and swimming; rewards, XP, skill XP, reputation and Fitness the same as undressed | Claude |
+| ⏳ The Wardrobe tab, Shopping's Clothing tab and the product page on a phone: touch targets, scrolling, pictures load as scrolled to | You (Part D) |
 | ⏳ The Home app, Wardrobe and Messages on a phone: readable, easy to tap | You (Part D) |
 | ⏳ On a phone, a fully furnished home and scrolling Shopping's Home tab: smooth, memory steady (Studio's memory figures can't stand in for a phone) | You (Part D) |
 | ⏳ Two players buying furniture at once on a fresh server: each gets their own pieces (the server builds the furniture about 15 s after it starts) | Part B |

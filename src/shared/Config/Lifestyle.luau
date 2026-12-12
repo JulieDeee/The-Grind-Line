@@ -5,7 +5,7 @@
 -- A piece is on sale once its model is made (Phase 7.2: `MADE` below, with its prop in
 -- Config/Props): then it's `listed` and `available`, and Config/Items adds it to the catalog, so
 -- Shopping, the purchase, the Bank and the level-up card treat it like any item. The rest show in
--- the Home app as "Coming soon". Clothing waits for Phase 7.3 (and the designs' approval). Until an
+-- the Home app as "Coming soon". Clothing follows the same way (Phase 7.3: `MADE_CLOTHING`). Until an
 -- entry is listed its id may still change (nothing is saved under it); once listed it never does.
 --
 -- The rules (approved 2026-12-12):
@@ -63,6 +63,19 @@ export type Home = {
 
 export type Collection = { id: string, name: string, look: string }
 
+export type WearSlot = "Head" | "Face" | "Shirt" | "Vest" | "Pants" | "Feet" | "Back" | "Wrist"
+export type WardrobeGroup =
+	"Headwear"
+	| "Eyewear"
+	| "Tops"
+	| "Outerwear"
+	| "Bottoms"
+	| "Footwear"
+	| "Back"
+	| "Wrist"
+	| "Workwear"
+export type WearLook = "Accessory3D" | "Shoes3D" | "Shirt2D" | "Pants2D"
+
 -- One catalog entry, in Config/Items' ItemDef shape plus the lifestyle fields.
 export type LifestyleItem = {
 	id: string,
@@ -85,9 +98,11 @@ export type LifestyleItem = {
 	spot: string?, -- a Spot id
 	decor: ("Wall" | "Tabletop")?, -- or a decoration for any place of this kind
 	-- clothing
-	wear: ("Head" | "Face" | "Torso" | "Back" | "Wrist" | "Shirt")?, -- Torso: a 3D layer over the shirt
-	look: ("Accessory3D" | "Classic2D")?, -- a 3D piece worn on top, or 2D art replacing only that piece
-	design: ("Proposed" | "Approved")?, -- clothing designs wait for the user's approval (7.3)
+	wear: WearSlot?, -- the slot it's worn in: one piece per slot
+	group: WardrobeGroup?, -- where the Wardrobe lists it
+	look: WearLook?, -- how it's worn (3D on top, a shoe on each foot, or flat art for the top or pants)
+	art: string?, -- a 2D piece's template image, once made
+	design: ("Proposed" | "Approved")?,
 	grant: { level: number }?, -- given, not sold, on reaching this level
 }
 
@@ -408,56 +423,109 @@ for _, c in Lifestyle.COLLECTIONS do
 	end
 end
 
--- Threads' first collection: proposed designs, for the user's approval before any is made
--- (docs/gameplay/CLOTHING_DESIGNS.md). Accessory3D pieces are worn on top of the avatar and replace
--- nothing; Classic2D pieces replace only the shirt while worn.
-local CLOTHING = {
-	{ id = "BaseballCap", name = "Baseball Cap", wear = "Head", look = "Accessory3D", level = 2, price = 25 },
-	{ id = "Sunglasses", name = "Sunglasses", wear = "Face", look = "Accessory3D", level = 2, price = 30 },
-	{
-		id = "HiVisVest",
-		name = "Hi-Vis Work Vest",
-		wear = "Torso",
-		look = "Accessory3D",
-		level = 3,
-		price = 40,
-	},
-	{
-		id = "CanvasBackpack",
-		name = "Canvas Backpack",
-		wear = "Back",
-		look = "Accessory3D",
-		level = 4,
-		price = 50,
-	},
-	{
-		id = "WorkShirt",
-		name = "Hartwell Work Shirt",
-		wear = "Shirt",
-		look = "Classic2D",
-		level = 4,
-		price = 60,
-	},
-	{ id = "Beanie", name = "Knit Beanie", wear = "Head", look = "Accessory3D", level = 5, price = 35 },
-	{ id = "DenimJacket", name = "Denim Jacket", wear = "Shirt", look = "Classic2D", level = 6, price = 90 },
-	{ id = "Wristwatch", name = "Wristwatch", wear = "Wrist", look = "Accessory3D", level = 8, price = 120 },
-	{
-		id = "LeatherJacket",
-		name = "Leather Jacket",
-		wear = "Shirt",
-		look = "Classic2D",
-		level = 10,
-		price = 200,
-	},
+-- Threads (Milestone 7.3, docs/gameplay/CLOTHING_DESIGNS.md): the approved catalog (2026-12-12),
+-- 15 pieces to buy and the level 10 cap. Prices and levels stay configurable here.
+--
+-- How a piece is worn (`look`):
+--   Accessory3D  a 3D piece on top of the avatar (cap, glasses, vest, backpack, watch);
+--   Shoes3D      one 3D shoe, worn on each foot;
+--   Shirt2D      flat art (a classic shirt) that stands in for the avatar's own top while worn;
+--   Pants2D      the same for the avatar's own pants.
+-- `wear` is the slot, one piece in each: a new piece replaces the one there (a cap and a beanie are
+-- both Head; a T-shirt and a jacket are both Shirt). `group` is where the Wardrobe lists it.
+-- Running shoes are cosmetic only (no speed, Fitness or reward), so later athletic collections can
+-- add more Feet pieces without changing any rule.
+Lifestyle.WEAR_SLOTS = { "Head", "Face", "Shirt", "Vest", "Pants", "Feet", "Back", "Wrist" }
+
+Lifestyle.WARDROBE_GROUPS = {
+	{ id = "Headwear", name = "Headwear", icon = "🧢" },
+	{ id = "Eyewear", name = "Eyewear", icon = "🕶️" },
+	{ id = "Tops", name = "Tops", icon = "👕" },
+	{ id = "Outerwear", name = "Outerwear", icon = "🧥" },
+	{ id = "Bottoms", name = "Bottoms", icon = "👖" },
+	{ id = "Footwear", name = "Footwear", icon = "👟" },
+	{ id = "Back", name = "Back", icon = "🎒" },
+	{ id = "Wrist", name = "Wrist", icon = "⌚" },
+	{ id = "Workwear", name = "Workwear", icon = "🦺" },
+} :: { { id: WardrobeGroup, name: string, icon: string } }
+
+-- What each slot is called on screen ("Replaces your Knit Beanie (Head)").
+Lifestyle.SLOT_NAMES = {
+	Head = "Head",
+	Face = "Eyes",
+	Shirt = "Top",
+	Vest = "Over the top",
+	Pants = "Legs",
+	Feet = "Feet",
+	Back = "Back",
+	Wrist = "Wrist",
+} :: { [string]: string }
+
+-- Pieces whose model or art is made: on sale now. Three samples first, for approval (2026-12-12):
+-- a 3D head accessory, a replacement top and footwear. The rest show as Coming soon.
+Lifestyle.MADE_CLOTHING = {
+	ThreadsBaseballCap = true,
+	ThreadsDenimJacket = true,
+	ThreadsEverydayRunners = true,
+} :: { [string]: boolean }
+
+-- Flat art (a classic shirt or pants template, 585 x 559) for the 2D pieces that are made.
+Lifestyle.ART = {
+	ThreadsDenimJacket = "rbxassetid://99946595352237",
+} :: { [string]: string }
+
+local CLOTHING: { { [string]: any } } = {
+	-- stylua: ignore start
+	{ id = "BaseballCap", name = "Baseball Cap", group = "Headwear", wear = "Head", look = "Accessory3D", level = 2, price = 25,
+		design = "Navy six-panel cotton cap with a curved brim and a small embroidered maple leaf." },
+	{ id = "Sunglasses", name = "Sunglasses", group = "Eyewear", wear = "Face", look = "Accessory3D", level = 2, price = 30,
+		design = "Classic tortoiseshell frames with smoked lenses." },
+	{ id = "ClassicTShirt", name = "Classic T-Shirt", group = "Tops", wear = "Shirt", look = "Shirt2D", level = 2, price = 35,
+		design = "A cream crew-neck cotton tee." },
+	{ id = "EverydayRunners", name = "Everyday Runners", group = "Footwear", wear = "Feet", look = "Shoes3D", level = 2, price = 45,
+		design = "White runners with navy accents." },
+	{ id = "HiVisVest", name = "Hi-Vis Work Vest", group = "Workwear", wear = "Vest", look = "Accessory3D", level = 3, price = 40,
+		design = "Fluorescent yellow vest with silver reflective bands, worn over your top." },
+	{ id = "CanvasBackpack", name = "Canvas Backpack", group = "Back", wear = "Back", look = "Accessory3D", level = 4, price = 50,
+		design = "Waxed olive canvas with leather straps and brass buckles." },
+	{ id = "WorkShirt", name = "Hartwell Work Shirt", group = "Workwear", wear = "Shirt", look = "Shirt2D", level = 4, price = 60,
+		design = "A burgundy work shirt with two chest pockets and a stitched Hartwell patch." },
+	{ id = "Beanie", name = "Knit Beanie", group = "Headwear", wear = "Head", look = "Accessory3D", level = 5, price = 35,
+		design = "A rib-knit charcoal beanie with a turned-up cuff." },
+	{ id = "Hoodie", name = "Casual Hoodie", group = "Tops", wear = "Shirt", look = "Shirt2D", level = 5, price = 75,
+		design = "A dusty sage fleece hoodie." },
+	{ id = "PerformanceRunners", name = "Performance Runners", group = "Footwear", wear = "Feet", look = "Shoes3D", level = 5, price = 85,
+		design = "Charcoal running shoes with orange accents." },
+	{ id = "DenimJacket", name = "Denim Jacket", group = "Outerwear", wear = "Shirt", look = "Shirt2D", level = 6, price = 90,
+		design = "A mid-blue trucker jacket with copper buttons and two flap pockets, over a white tee." },
+	{ id = "DenimJeans", name = "Classic Denim Jeans", group = "Bottoms", wear = "Pants", look = "Pants2D", level = 6, price = 85,
+		design = "Medium-blue straight-leg jeans." },
+	{ id = "Wristwatch", name = "Wristwatch", group = "Wrist", wear = "Wrist", look = "Accessory3D", level = 8, price = 120,
+		design = "A steel field watch with a cream dial and a brown leather strap." },
+	{ id = "LeatherJacket", name = "Leather Jacket", group = "Outerwear", wear = "Shirt", look = "Shirt2D", level = 10, price = 200,
+		design = "A dark brown leather jacket with a zip front and a snap collar." },
+	{ id = "EliteRunners", name = "Maplewood Elite Runners", group = "Footwear", wear = "Feet", look = "Shoes3D", level = 10, price = 150,
+		design = "Forest green and white runners with subtle gold details." },
+	-- stylua: ignore end
 }
 
-for _, c in CLOTHING do
-	table.insert(ITEMS, {
-		id = `Threads{c.id}`,
+-- Which Shopping tab a group is sold under.
+local ACCESSORY_GROUPS = { Headwear = true, Eyewear = true, Back = true, Wrist = true }
+
+local function clothing(
+	c: { [string]: any },
+	id: string,
+	brand: string,
+	grant: { level: number }?
+): LifestyleItem
+	local made = Lifestyle.MADE_CLOTHING[id] == true
+	local flat = c.look == "Shirt2D" or c.look == "Pants2D"
+	return {
+		id = id,
 		name = c.name,
-		description = `From Threads on Main St. Worn over your own look; "My own avatar" takes it off.`,
-		brand = "Threads",
-		category = if c.look == "Accessory3D" then "Accessory" else "Clothing",
+		description = `{c.design} Worn over your own look; "My own avatar" takes it off.`,
+		brand = brand,
+		category = if ACCESSORY_GROUPS[c.group] then "Accessory" else "Clothing",
 		tier = 1,
 		slot = `Wear.{c.wear}`,
 		price = c.price,
@@ -465,35 +533,36 @@ for _, c in CLOTHING do
 		requires = { level = c.level },
 		jobs = {},
 		benefits = { summary = "Clothing: for your look only." },
-		available = false,
-		listed = false,
-		wear = c.wear :: any,
-		look = c.look :: any,
-		design = "Proposed",
-	})
+		available = made and grant == nil, -- a given piece is never sold
+		listed = made,
+		model = if made and not flat then id else nil,
+		art = if made and flat then Lifestyle.ART[id] else nil,
+		wear = c.wear,
+		group = c.group,
+		look = c.look,
+		design = "Approved",
+		grant = grant,
+	}
 end
 
--- Level 10's commemorative piece (Phase 7.5): given, never sold.
-table.insert(ITEMS, {
-	id = "MaplewoodProfessionalCap",
-	name = "Maplewood Professional Cap",
-	description = "Given on reaching level 10: the end of Maplewood's first career chapter.",
-	brand = "Maplewood",
-	category = "Accessory",
-	tier = 1,
-	slot = "Wear.Head",
-	price = 0,
-	currency = "Cash",
-	requires = { level = 10 },
-	jobs = {},
-	benefits = { summary = "A keepsake for reaching level 10." },
-	available = false,
-	listed = false,
-	wear = "Head",
-	look = "Accessory3D",
-	design = "Proposed",
-	grant = { level = 10 },
-})
+for _, c in CLOTHING do
+	table.insert(ITEMS, clothing(c, `Threads{c.id}`, "Threads", nil))
+end
+
+-- Level 10's keepsake: given once on reaching level 10 (and to players already there), never sold
+-- or listed in Shopping, kept for good. The rest of the level 10 milestone is Phase 7.5.
+table.insert(
+	ITEMS,
+	clothing({
+		name = "Maplewood Professional Cap",
+		group = "Headwear",
+		wear = "Head",
+		look = "Accessory3D",
+		level = 10,
+		price = 0,
+		design = "A forest-green cap with a gold maple leaf and Maplewood Professional stitched on the side.",
+	}, "MaplewoodProfessionalCap", "Maplewood", { level = 10 })
+)
 
 Lifestyle.ITEMS = ITEMS
 

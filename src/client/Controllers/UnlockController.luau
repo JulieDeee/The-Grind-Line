@@ -40,6 +40,7 @@ local SECTIONS: { { kind: string, title: string } } = {
 	{ kind = "Vehicle", title = "VEHICLES" },
 	{ kind = "Equipment", title = "EQUIPMENT" },
 	{ kind = "Home", title = "FOR YOUR HOME" },
+	{ kind = "Clothing", title = "AT THREADS" },
 	{ kind = "Opportunity", title = "NEW OPPORTUNITIES" },
 }
 

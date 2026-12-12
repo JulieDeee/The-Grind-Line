@@ -91,6 +91,11 @@ export type PlayerData = {
 		Current: string,
 		Layouts: { [string]: { Spots: { [string]: string }, Decor: { [string]: string } } },
 	},
+	-- Clothing worn (Milestone 7.3, Util/Outfit): one Threads piece per slot (slot -> item id). What's
+	-- owned is in Inventory.Items. The player's own avatar is never saved or changed.
+	Wardrobe: {
+		Worn: { [string]: string },
+	},
 	-- Messages (Milestone 7, Config/Messages, Util/Inbox): newest first, capped. Fixed texts from the
 	-- game only; job offers stay on Grind Line.
 	Messages: {
@@ -145,6 +150,7 @@ local Template: PlayerData = {
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },
 	Homes = { Current = "Studio1A", Layouts = {} },
+	Wardrobe = { Worn = {} },
 	Messages = { List = {}, NextId = 1 },
 	FirstJoinTime = 0,
 	LastJoinTime = 0,

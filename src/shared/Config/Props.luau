@@ -718,6 +718,21 @@ local Props: { [string]: Prop } = {
 		78172090424863,
 		Vector3.new(1.7, 1.6, 1.7)
 	),
+	-- Threads clothing (Milestone 7.3, Config/Lifestyle): AI-generated, the front facing -Z. Kept on
+	-- the server like the furniture (on demand). WardrobeService sizes each piece to the wearer's head
+	-- or feet, so these are only the generated sizes. A shoe is one shoe, worn on each foot.
+	ThreadsBaseballCap = furniture(
+		"ThreadsBaseballCap",
+		130623540901047,
+		127768033413020,
+		Vector3.new(0.847, 0.75, 1.186)
+	),
+	ThreadsEverydayRunners = furniture(
+		"ThreadsEverydayRunners",
+		130502869989647,
+		72612805723497,
+		Vector3.new(0.419, 0.6, 1.091)
+	),
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {
 		size = Vector3.new(0.674, 1.827, 1.2),

@@ -172,3 +172,30 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - On the open lawn east of the loop, beside the side path, so it does not crowd the fountain, loop or gazebo, and the existing tree shades it.
 - A safety surface of natural, undyed playground wood fiber (`GL_WoodChips`, a generated material at 4 studs per tile on a near-white part, so the chips read small and light tan; the red garden mulch looked dyed and its chips were huge) inside a timber border, a black picket fence (merged into one solid per run) with a gap for the gate, benches for parents inside the fence, a lamp at the gate and a short paver path from the side path.
 - The equipment is generated meshes placed with `Scene.place` and solid collision.
+
+## Clothing (Threads, Milestone 7.3)
+
+- **3D pieces are generated like furniture** (`generate_mesh` in Edit mode, batches of 4–5). The
+  generator faces the front toward −Z (cap brim, shoe toe). Ask for one plain piece with no logos
+  or stripes; stripes read as a real brand.
+- **Hold each piece by the body's own attachment.** Make an `Accessory`, put an `Attachment` with
+  the body's name (`HatAttachment`, `LeftFootAttachment`, …) inside the handle, and call
+  `Humanoid:AddAccessory`. A hand-made weld set up when the piece was added let the shoes drift
+  away when the character moved.
+- **Size it yourself, then stop Roblox resizing it:** give the handle an `OriginalSize`
+  (`Vector3Value`) equal to its size and copy the body part's `AvatarPartScaleType`. Otherwise
+  Roblox's accessory scaling resizes it again (a cap shrank inside an Rthro head). Set the size and
+  the weld's offsets again after `AddAccessory`.
+- **Dress on `CharacterAppearanceLoaded` using the character it passes.** In Studio it can fire
+  before `player.Character` is the new body.
+- **Hide, don't remove, what a piece covers.** Store the original `Transparency` (or the shirt or
+  pants template) in an attribute and put it back on Take off. Never destroy the player's own
+  items.
+- **Flat shirts are drawn in code.** Draw the 585×559 classic shirt template with C#
+  (`System.Drawing` through PowerShell's `Add-Type`), using the template's torso and arm rectangles.
+- **Uploading a local PNG:** `upload_image` only takes http(s) URLs, so serve the folder briefly
+  on `http://localhost:8765/` with PowerShell's `HttpListener`, upload, then stop it.
+- **Test fit in Play, not Edit.** In Edit mode R15 dummies don't solve their joints, so the feet
+  are in the wrong place. For several body types, spawn rigs on the server with
+  `Players:CreateHumanoidModelFromDescription` (different Height, Width, Head, Proportion and
+  BodyType scales) and dress each one.

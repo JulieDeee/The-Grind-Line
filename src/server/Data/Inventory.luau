@@ -28,7 +28,7 @@ local Inventory = {}
 local COSMETIC = { Furniture = true, Clothing = true, Accessory = true }
 
 -- Cosmetic items aren't tools: they're never "in use" for a slot or a job. Where furniture stands is
--- the home layout (Data Homes, Util/HomeLayout); what's worn comes in Milestone 7.3.
+-- the home layout (Data Homes, Util/HomeLayout); what's worn is the outfit (Data Wardrobe, Util/Outfit).
 function Inventory.isCosmetic(item: ItemLike): boolean
 	return item.category ~= nil and COSMETIC[item.category] == true
 end
@@ -49,8 +49,8 @@ local function inv(data: any): any
 end
 
 function Inventory.owns(data: any, item: ItemLike): boolean
-	if item.price == 0 then
-		return true -- Standard: free for everyone
+	if item.price == 0 and (item :: any).grant == nil then
+		return true -- Standard: free for everyone (a given piece is owned only once given)
 	end
 	return inv(data).Items[item.id] ~= nil
 end

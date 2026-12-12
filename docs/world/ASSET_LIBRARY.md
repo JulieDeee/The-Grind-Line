@@ -60,6 +60,13 @@ Job and street props loaded by asset ID when the game starts (`PropService`): mo
 - They are `onDemand`: built once on the server into `ServerStorage.HomePieceMeshes` (after the world is ready) and sent to one player's screen only when needed. They are not in `ReplicatedStorage.PropMeshes`.
 - Rugs (Urban Living, Natural Retreat) were generated standing up and are laid face up (`FACE_UP`).
 
+**Clothing (Threads, Milestone 7.3, 2026-12-12):** the three samples, for approval. The catalog and limits are in [CLOTHING_DESIGNS.md](../gameplay/CLOTHING_DESIGNS.md).
+- `ThreadsBaseballCap`: navy cap, AI-generated (mesh 130623540901047, texture 127768033413020). Brim toward −Z.
+- `ThreadsEverydayRunners`: one white runner with navy accents, AI-generated (mesh 130502869989647, texture 72612805723497), worn on both feet. Toe toward −Z.
+- Both are `furniture(...)` props in `Props.luau`, loaded on demand into `ServerStorage.HomePieceMeshes` like the home pieces; the server's `Dresser` clones them onto characters.
+- Denim Jacket: a classic shirt template (585×559) drawn with C#, image `rbxassetid://99946595352237`, in `Lifestyle.ART`.
+- Rejected generations (not used): a royal-blue cap with a red leaf (mesh 132007927846573), a runner with three side stripes (mesh 122542414276776).
+
 ## Screenshots
 
 `docs/visual-benchmark/` holds the benchmark house from each angle. They are the reference for what "current quality" means when we upgrade older areas.
