@@ -208,7 +208,14 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 			Parent = holder,
 		}, { corner(16) })
 		open.Activated:Connect(function()
-			close(app.id)
+			-- an item opens on its own product page in Shopping; anything else opens its app
+			local itemId = string.match(e.key, "^Item:(.+)$")
+			if itemId then
+				close(nil)
+				PhoneController.OpenShop(nil, itemId)
+			else
+				close(app.id)
+			end
 		end)
 	end
 end

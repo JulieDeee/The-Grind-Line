@@ -1,8 +1,8 @@
 # Milestone 6: Garage and the Cruiser Bicycle (technical plan)
 
-Status: **approved, Phases 6.1 and 6.2 built and tested in Studio** (2026-12-12). Phases 6.3
-and 6.4 are next. See the [Phase 6.1 report](#phase-61-report-2026-12-12) and the
-[Phase 6.2 report](#phase-62-report-2026-12-12) at the end.
+Status: **approved, Phases 6.1 to 6.3 built and tested in Studio** (2026-12-12). Phase 6.4 is
+next. See the [Phase 6.1](#phase-61-report-2026-12-12), [Phase 6.2](#phase-62-report-2026-12-12)
+and [Phase 6.3](#phase-63-report-2026-12-12) reports at the end.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 6):
 - the Garage app (level 5) for vehicles the player owns;
@@ -101,7 +101,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 |---|---|
 | 6.1 | **Vehicle foundation:**<br>• `Config/Vehicles`: the bike's speed, limit, model, animations, and where riding is allowed.<br>• `Util/VehicleRules`: pure and Lune-tested. Can this player ride now? Their limit.<br>• `VehicleService`: mount, dismount, park, one bike per player; leaving and respawn.<br>• `MovementService.limitFor`.<br>• Dismounting on job work, deliveries, dog walks, mowing and event sign-in.<br>• A Studio-only test action. |
 | 6.2 ✅ | **The bicycle:**<br>• The realistic model: the Spoke & Pedal bike.<br>• Welding it on.<br>• Riding and stopped animations.<br>• A soft tyre and freewheel sound.<br>• A slight lean in turns on your own screen.<br>• The parked bike and its owner-only Ride prompt. |
-| 6.3 | **The Garage app and buying:**<br>• The Garage screen: your vehicles, Ride / Bring here / Put away, the speed, where it's parked, Get Directions.<br>• The 🚲 HUD button.<br>• The bike goes on sale (`available = true`), and the Garage app is marked built (`Config/Apps` `available`), so the level-up card announces both (LEVEL_UNLOCKS.md).<br>• The Shopping and Inventory text updated. |
+| 6.3 ✅ | **The Garage app and buying:**<br>• The Garage screen: your vehicles, Ride / Bring here / Put away, the speed, where it's parked, Get Directions.<br>• The 🚲 HUD button.<br>• The bike goes on sale (`available = true`), and the Garage app is marked built (`Config/Apps` `available`), so the level-up card announces both (LEVEL_UNLOCKS.md).<br>• The Shopping and Inventory text updated. |
 | 6.4 | **Testing and closeout:**<br>• Lune tests and Studio tests.<br>• The success measure: the far-lot trip timed walking and riding.<br>• Two players: each sees the other ride and park, and can't ride the other's bike.<br>• A phone check.<br>• The master checklist and the docs. |
 
 **Expected result for the success measure** (from the speeds; the real trip is timed in 6.4):
@@ -269,3 +269,62 @@ granted to Studio's assistant. It's yours to set: Creator Dashboard → the game
 
 **Not tested yet (⏳ in the master checklist):** another player riding past (their pose and
 sound), the look and sound on a phone, and how the seat suits other avatars' body shapes.
+
+## Phase 6.3 report (2026-12-12)
+
+**Built:**
+
+| Piece | What it does |
+|---|---|
+| **The Garage app** (`GarageApp`, new; level 5, teal) | **The summary:** how many vehicles you own and what they cost in all (the collection value). **A card per vehicle:** its picture (the real bike), name, kind and shop ("Bicycle · Spoke & Pedal"), purchase price, top speed and how that compares with walking, and where it is now: 🏠 In the Garage, 🅿️ Parked outside (with how far, and directions back to it when it's out of reach), or 🚲 Riding now. **The buttons that fit:** in the Garage, Ride here and Retrieve; parked, Ride (or Ride here when it's far), Bring here and Store; riding, Dismount and Store. A button that can't be used now is grey with the reason underneath ("Step outside to get your bike", "Deliveries are on foot", "The run is on foot"). It checks again every 2 seconds while it's on screen. **No vehicle yet:** a welcome, what the first vehicle on sale costs against your cash, Browse vehicles (Shopping's Vehicles tab) and Directions to Spoke & Pedal. Every Garage has a "More vehicles" card with the same two. |
+| `Util/Garage` (new, pure) | The collection (count, value: the price paid, or the catalog's if none was recorded), each vehicle's status, its buttons and reasons, and a check of what the server sends. Works for any kind in `Config/Vehicles`; nothing in it is about bicycles. |
+| **The 🚲 HUD button** | Under the stars, once you own a vehicle: "Ride" (it comes to you outdoors) or "Get off". Pill-sized, 44 points tall, for phones. |
+| **Buying the bike** | `available = true`, sold by Spoke & Pedal (`brand`), so the Bank reads "Vehicle Purchase: Spoke & Pedal Cruiser Bicycle". Still $300, level 5, 26 studs/s, owned for good. |
+| **The Spoke & Pedal counter** | A prompt at the counter's purchase point (already in the world, "BuyBike"): "Buy · Cruiser Bicycle · $300". It opens the bike in Shopping with the confirm sheet up, so the counter and the app are one purchase. Once you own it, the prompt says "Open Garage". |
+| `VehicleService` | Its view now also says, per owned vehicle, why Ride or Retrieve can't happen right now, and whether a parked one is within reach. It shares the bike's model with phones (`ReplicatedStorage.PropMeshes.Bicycle`) for the pictures. |
+| Shopping, Inventory, the level-up card | Shopping: the real bike picture with a SPOKE & PEDAL badge; "Open the Garage" once owned; the success screen says "Ride it from the Garage app". Inventory: equipment only, with a link to the Garage. The level-up card's Open on the bike goes to its page in Shopping. |
+| Vehicle messages | Shown as a toast on the HUD ("🚲 Step outside to get your bike"). In 6.1 and 6.2 the server sent them but nothing showed them. |
+
+**How the purchase stays safe:** both ways in end at the same `BuyItem` request, and the server's
+`InventoryService.buy` checks the level, the cash and that you don't already own it, then takes
+the money, records the bike and writes the Bank entry in one save update. If any check fails,
+nothing changes. Buying doesn't make a bike appear: it waits in the Garage until you ride or
+retrieve it, and there's still only ever one.
+
+**Different from the plan, and why:**
+- **The bike's brand is "Spoke & Pedal",** not Hartwell: it's sold there, and the Bank and the
+  picture badge say so. Price, level and speed are unchanged.
+- **The Garage's colour is teal** (15, 118, 110). The plan didn't name one; slate grey looked
+  disabled next to the other apps.
+
+**Tested:**
+- **Lune:** 182 passed (4 new: the Garage and the bike at level 5 and once for players already
+  past it; the Garage's statuses and buttons; the collection's count and value and junk from the
+  network; the counter and Shopping using the one purchase, the Garage on and teal. 8 older tests
+  updated: the bike is on sale now, refused purchases and buying twice).
+- **stylua and selene:** clean (the one old warning in `Apartment.luau`).
+
+**Tested in Studio Play, one player:**
+
+| Test | Result |
+|---|---|
+| Level-up card at level 5 | NEW APPS: Garage. VEHICLES: Cruiser Bicycle, "$300 · $50 more to go" (with $250), its benefit, Open. The Garage icon teal with a badge. |
+| Empty Garage | The welcome, "Cruiser Bicycle · $300", "$50 more to go", Browse vehicles, Directions to Spoke & Pedal (screenshot). |
+| Browse vehicles | Shopping opened on Vehicles: the bike's real picture, SPOKE & PEDAL, "Need $50 more". |
+| Refusals | $250: "Need $50 more", cash kept. Level 4 with $1,000: "Reach level 5", cash kept, not owned. |
+| The counter | "Buy · Cruiser Bicycle · $300"; the confirm sheet ($400 → $100); Confirm: "Purchase complete… Ride it from the Garage app". |
+| After buying | One Bank entry: −$300 "Vehicle Purchase: Spoke & Pedal Cruiser Bicycle". Buying again: "You already own this", nothing taken, still one entry. No bike in the world. The counter at once: "Open Garage", which opens the Garage. |
+| The Garage, owned | 1 vehicle, $300; In the Garage. Indoors: Ride here and Retrieve grey, "Step outside to get your bike". Outdoors: both on within the 2-second refresh. |
+| Retrieve, Ride, Dismount, Store | Parked 4.2 studs away, "Parked outside"; riding, "Riding now" with Dismount and Store; Dismount: parked, speed 16 and normal height back; Store: in the Garage, no bike in the world. |
+| Job and run rules | On a grocery delivery: Ride here grey, "Deliveries are on foot", Retrieve still on. Signed in to the Running Club: "The run is on foot". Both clear afterwards. |
+| Parked far away | "Parked 17 m away" and Directions to your bike: the phone went down and the gold trail led to it. |
+| HUD button | Hidden with no bike; after buying, "Ride" (about 50 pixels tall on this screen): got on, then "Get off": got off. Indoors: the toast "🚲 Step outside to get your bike". |
+| Console | No errors from this work (only the old `203785492` one). |
+
+**Not tested yet (⏳ in the master checklist):**
+- **Saved ownership:** Studio's save is a stand-in, so owning the bike after leaving and
+  rejoining needs the published game.
+- **An existing save already past level 5** getting the Garage and the bike once as "New in
+  Maplewood" (the Lune test covers the rule; the published game shows it for real).
+- **On a phone:** the Garage screen, the HUD button and the counter prompt.
+- **Two players** (6.4).

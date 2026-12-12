@@ -33,6 +33,7 @@ local Ambience = require("../src/shared/Config/Ambience")
 local Districts = require("../src/shared/Config/Districts")
 local Scenery = require("../src/shared/Config/Scenery")
 local Items = require("../src/shared/Config/Items")
+local Garage = require("../src/shared/Util/Garage")
 local Inventory = require("../src/server/Data/Inventory")
 local Gear = require("../src/shared/Util/Gear")
 local Events = require("../src/shared/Config/Events")
@@ -2429,7 +2430,7 @@ test("the approved catalog: names, prices and levels, $3,200 in all", function()
 		eq(item.name, row[2], row[1])
 		eq(item.price, row[3], `{row[1]} price`)
 		eq(item.requires.level, row[4], `{row[1]} level`)
-		eq(item.brand, "Hartwell", `{row[1]} brand`)
+		eq(item.brand, if item.category == "Vehicle" then "Spoke & Pedal" else "Hartwell", `{row[1]} brand`)
 		eq(item.tier, 2, `{row[1]} is Professional`)
 		total += item.price
 	end
@@ -2481,7 +2482,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 			local look = looks[name]
 			if look then
 				eq(look.tier, item.tier, `{item.id}: {name} is its own tier's look`)
-			else
+			elseif item.category ~= "Vehicle" then -- (a vehicle's picture is the vehicle itself)
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
 		end
@@ -2502,16 +2503,17 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 	end
 end)
 
-test("the bicycle is listed but not for sale until Milestone 6", function()
+test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 	local bike = Items.get("CruiserBicycle") :: any
 	eq(bike.category, "Vehicle", "category")
-	eq(bike.available, false, "not for sale")
-	assert(bike.availableNote, "says when")
+	eq(bike.available, true, "for sale")
+	eq(bike.availableNote, nil, "no 'coming' note")
+	eq(bike.brand, "Spoke & Pedal", "sold by Spoke & Pedal")
+	eq(Items.fullName(bike), "Spoke & Pedal Cruiser Bicycle", "the Bank's name for it")
+	eq(Items.PURCHASE_LABEL[bike.category], "Vehicle Purchase", "the Bank's label")
 	eq(bike.benefits.travelSpeed, 26, "speed")
 	for _, item in Items.LIST do
-		if item.id ~= "CruiserBicycle" then
-			eq(item.available, true, item.id)
-		end
+		eq(item.available, true, item.id)
 	end
 end)
 
@@ -2703,11 +2705,22 @@ test("refused purchases change nothing", function()
 	eq(young.Cash, 1000, "level: cash kept")
 	eq(next(young.Inventory.Items), nil, "level: nothing owned")
 
+	-- The bicycle: refused below level 5, then bought once only (Milestone 6.3).
+	local cyclist = newSave(1000)
+	local bike = Items.get("CruiserBicycle")
+	ok, reason = Inventory.buy(cyclist, bike, false, 1)
+	eq(reason, "Requirements")
+	eq(cyclist.Cash, 1000, "bike, level: cash kept")
+	eq(cyclist.Inventory.Items.CruiserBicycle, nil, "bike, level: not owned")
+	ok, reason = Inventory.buy(cyclist, bike, true, 1)
+	eq(ok, true, "bike bought")
+	eq(cyclist.Cash, 700, "bike: $300 taken")
+	eq(cyclist.Inventory.Items.CruiserBicycle.price, 300, "bike: price recorded")
+	ok, reason = Inventory.buy(cyclist, bike, true, 2)
+	eq(reason, "Owned")
+	eq(cyclist.Cash, 700, "bike twice: nothing more taken")
+	eq(cyclist.Inventory.Items.CruiserBicycle.boughtAt, 1, "bike twice: the first purchase stands")
 	local rider = newSave(1000)
-	ok, reason = Inventory.buy(rider, Items.get("CruiserBicycle"), true, 1)
-	eq(reason, "NotForSale")
-	eq(rider.Cash, 1000, "bike: cash kept")
-	eq(rider.Inventory.Items.CruiserBicycle, nil, "bike: not owned")
 
 	ok, reason = Inventory.buy(rider, nil, true, 1)
 	eq(reason, "Unknown")
@@ -2818,7 +2831,7 @@ test("the Shopping app's tabs and lists", function()
 	end
 	local vehicles = Items.shopList("Vehicle")
 	eq(#vehicles, 1, "the bicycle only")
-	eq(vehicles[1].available, false, "not for sale")
+	eq(vehicles[1].available, true, "on sale (Milestone 6.3)")
 	for _, empty in { "Clothing", "Accessory", "Furniture" } do
 		eq(#Items.shopList(empty :: any), 0, `{empty} has no items yet`)
 	end
@@ -3068,9 +3081,8 @@ test("a pro tool only helps the jobs it's for", function()
 			eq(tuned.steps[s].reach, step.reach, `{jobId} step {s}`)
 		end
 	end
-	-- The bicycle is no job tool and isn't for sale.
+	-- The bicycle is no job tool.
 	local bike = Items.get("CruiserBicycle") :: any
-	eq(bike.available, false, "bicycle not for sale")
 	eq(#bike.jobs, 0, "bicycle helps no job")
 end)
 
@@ -4054,7 +4066,7 @@ test("vehicles: the service guards ownership, one vehicle out, the run on foot",
 		eq(service:find(word, 1, true), nil, `the service never touches {word}`)
 	end
 	local item = Items.get("CruiserBicycle") :: any
-	eq(item.available, false, "not on sale until the Garage app (Phase 6.3)")
+	eq(item.available, true, "on sale with the Garage app (Phase 6.3)")
 end)
 
 -- Level unlocks ---------------------------------------------------------------------------------
@@ -4102,10 +4114,11 @@ end)
 
 test("unlocks: only what's really in the game is announced", function()
 	local open = keysOf(Unlocks.openAt(unlockEntries(), 99))
-	for _, id in { "Messages", "Garage", "Skills" } do
+	for _, id in { "Messages", "Skills" } do
 		eq(open[`App:{id}`], nil, `{id} (Coming soon) not announced`)
 	end
-	eq(open["Item:CruiserBicycle"], nil, "the bike isn't on sale yet")
+	eq(open["App:Garage"] ~= nil, true, "the Garage is announced (Milestone 6.3)")
+	eq(open["Item:CruiserBicycle"] ~= nil, true, "so is the bike")
 	for _, item in Items.LIST do
 		if Items.isStandard(item) then
 			eq(open[`Item:{item.id}`], nil, `free {item.id} isn't news`)
@@ -4209,6 +4222,141 @@ test("unlocks: badges, affordability and what's next", function()
 	local nextLevel, nextEntry = Unlocks.nextAfter(unlockEntries(), 1)
 	eq(nextLevel, 2, "level 2 opens something")
 	eq(nextEntry ~= nil and nextEntry.available, true, "and it's real")
+end)
+
+test("unlocks: the Garage and the bike open at level 5, and come once to players already past it", function()
+	local entries = unlockEntries()
+	local at5 = keysOf(Unlocks.fresh(entries, 5, keysOf(Unlocks.openAt(entries, 4))))
+	local app, bike = at5["App:Garage"], at5["Item:CruiserBicycle"]
+	eq(app ~= nil and app.kind == "App" and app.app == "Garage", true, "the Garage app at level 5")
+	eq(bike ~= nil and bike.kind == "Vehicle", true, "the bike at level 5, as a vehicle")
+	eq(bike.price, 300, "its price")
+	eq(bike.app, "Shopping", "opened in Shopping")
+	eq(type(bike.detail) == "string" and bike.detail:find("26", 1, true) ~= nil, true, "its benefit")
+	eq((Unlocks.affordText(bike, 250)), "$50 more to go", "not affordable yet")
+	eq((Unlocks.affordText(bike, 300)), "You can afford it", "affordable")
+	-- A level 7 player who had seen everything before 6.3: only the Garage and the bike are new,
+	-- once ("New in Maplewood"), and nothing after they're known.
+	local known = {}
+	for _, e in Unlocks.openAt(entries, 7) do
+		if e.key ~= "App:Garage" and e.key ~= "Item:CruiserBicycle" then
+			known[e.key] = true
+		end
+	end
+	local news = keysOf(Unlocks.fresh(entries, 7, known))
+	local count = 0
+	for _ in news do
+		count += 1
+	end
+	eq(count, 2, "two new things")
+	eq(news["App:Garage"] ~= nil and news["Item:CruiserBicycle"] ~= nil, true, "the Garage and the bike")
+	known["App:Garage"], known["Item:CruiserBicycle"] = true, true
+	eq(#Unlocks.fresh(entries, 7, known), 0, "once only")
+end)
+
+test("garage: where each vehicle is, and the buttons that fit", function()
+	local function labels(actions)
+		local out = {}
+		for _, a in actions do
+			table.insert(out, a.label .. (if a.enabled then "" else "(off)"))
+		end
+		return table.concat(out, ",")
+	end
+	local v = Garage.emptyView()
+	v.owned = { "CruiserBicycle" }
+	v.why = { CruiserBicycle = {} }
+	eq(Garage.status(v, "CruiserBicycle"), "Stored", "in the Garage")
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride here,Retrieve", "stored: ride or retrieve")
+	v.out = "CruiserBicycle"
+	eq(Garage.status(v, "CruiserBicycle"), "Parked", "parked")
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride here,Bring here,Store", "parked away from you")
+	v.near = true
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride,Bring here,Store", "parked beside you")
+	v.riding = true
+	eq(Garage.status(v, "CruiserBicycle"), "Riding", "riding")
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Dismount,Store", "riding: dismount or store")
+	-- reasons from the server grey out the button and show underneath
+	v.out, v.riding, v.near = nil, false, false
+	v.why = { CruiserBicycle = { ride = "Deliveries are on foot" } }
+	local actions = Garage.actions(v, "CruiserBicycle")
+	eq(labels(actions), "Ride here(off),Retrieve", "no riding on a delivery; retrieving is fine")
+	eq(Garage.reason(actions), "Deliveries are on foot", "the reason")
+	v.why = {
+		CruiserBicycle = { ride = "Step outside to get your bike", bring = "Step outside to get your bike" },
+	}
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride here(off),Retrieve(off)", "indoors")
+	-- Dismount and Store are always there for a bike that's out
+	v.why = { CruiserBicycle = { ride = "x", bring = "y" } }
+	v.out, v.riding = "CruiserBicycle", true
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Dismount,Store", "a rider can always get off")
+end)
+
+test("garage: the collection's count and value, and junk from the network", function()
+	local items = function(id)
+		return Items.get(id) :: any
+	end
+	local none = Garage.collection(Vehicles.LIST, items, {})
+	eq(none.count, 0, "an empty Garage")
+	eq(none.value, 0, "worth nothing")
+	local one = Garage.collection(Vehicles.LIST, items, { CruiserBicycle = { boughtAt = 1, price = 300 } })
+	eq(one.count, 1, "one bike")
+	eq(one.value, 300, "$300")
+	eq(one.ids[1], "CruiserBicycle", "listed")
+	-- given in Studio (price 0) or an old save: the catalog's price
+	eq(
+		Garage.collection(Vehicles.LIST, items, { CruiserBicycle = { price = 0 } }).value,
+		300,
+		"catalog price"
+	)
+	-- equipment isn't a vehicle
+	eq(Garage.collection(Vehicles.LIST, items, { ProGardeningKit = { price = 150 } }).count, 0, "no tools")
+	eq(Garage.speedText(26, 16), "26 studs/s · about 1.6× walking", "speed text")
+	eq(Garage.paceText(26, 16), "About 1.6× your walking speed", "pace text")
+	local known = function(id)
+		return Vehicles.get(id) ~= nil
+	end
+	local clean = Garage.cleanView({
+		owned = { "CruiserBicycle", "Spaceship", 5 },
+		out = "Spaceship",
+		riding = true,
+		why = { CruiserBicycle = { ride = 7, bring = "Step outside" }, [3] = {} },
+	}, known)
+	eq(#clean.owned, 1, "unknown vehicles dropped")
+	eq(clean.out, nil, "unknown vehicle not out")
+	eq(clean.riding, false, "not riding nothing")
+	eq(clean.why.CruiserBicycle.ride, nil, "a non-text reason dropped")
+	eq(clean.why.CruiserBicycle.bring, "Step outside", "a reason kept")
+	eq(Garage.cleanView("junk", known).riding, false, "junk")
+	eq(Garage.signature(clean) ~= Garage.signature(Garage.emptyView()), true, "signature changes")
+end)
+
+test("garage: the counter and Shopping are one purchase; the Garage app is on and teal", function()
+	local fs = require("@lune/fs")
+	local counter = fs.readFile("src/client/Controllers/VehicleController.luau")
+	eq(
+		counter:find("PhoneController.OpenShop(nil, item.id, true)", 1, true) ~= nil,
+		true,
+		"the counter opens the Buy sheet"
+	)
+	eq(counter:find('Net.func("BuyItem")', 1, true), nil, "the counter has no purchase of its own")
+	local garage = fs.readFile("src/client/Controllers/GarageApp.luau")
+	eq(garage:find('Net.func("BuyItem")', 1, true), nil, "nor does the Garage")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	local _, buys = shop:gsub('Net%.func%("BuyItem"%)', "")
+	eq(buys, 1, "one place sends BuyItem")
+	local app = Apps.get("Garage") :: any
+	eq(app.unlockLevel, 5, "Garage at level 5")
+	eq(app.available, nil, "Garage built")
+	eq(app.color[1] == 15 and app.color[2] == 118 and app.color[3] == 110, true, "teal")
+	for _, other in Apps.LIST do
+		if other.id ~= "Garage" then
+			local same = other.color[1] == 15 and other.color[2] == 118 and other.color[3] == 110
+			eq(same, false, `{other.id} has its own color`)
+		end
+	end
+	for _, kind in { "Bicycle", "Motorcycle", "Car", "Pickup", "Luxury", "Commercial" } do
+		eq(type((Vehicles.KIND_NAME :: any)[kind]), "string", `the Garage can name a {kind}`)
+	end
 end)
 
 test("unlocks: a future config plugs in (a vehicle on sale, a new app)", function()

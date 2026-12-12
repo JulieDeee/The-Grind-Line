@@ -31,6 +31,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
+local GarageApp = require(script.Parent.GarageApp)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -922,6 +923,9 @@ local function openApp(id: string)
 	state.appId = id
 	ShopApps.reset()
 	CommunityApp.reset()
+	if id == "Garage" then
+		GarageApp.reset() -- asks where the vehicles are now
+	end
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1978,6 +1982,20 @@ function PhoneController.Open(appId: string?)
 	end
 end
 
+-- Opens Shopping at a category, or at one product (with its Buy sheet up if `buy` and it can be
+-- bought now). Used by the Garage, the Spoke & Pedal counter and the level-up card (Milestone 6.3).
+local function openShop(category: string?, itemId: string?, buy: boolean?)
+	openApp("Shopping")
+	if state.appId == "Shopping" then
+		ShopApps.show(category, itemId, buy)
+	end
+end
+
+function PhoneController.OpenShop(category: string?, itemId: string?, buy: boolean?)
+	setOpen(true)
+	openShop(category, itemId, buy)
+end
+
 function PhoneController.Close()
 	setOpen(false)
 end
@@ -2050,6 +2068,35 @@ function PhoneController.Start()
 	for appId, screen in CommunityApp.screens do
 		APP_SCREENS[appId] = screen
 	end
+	-- The Garage (Milestone 6.3) too.
+	GarageApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		showToast = showToast,
+		renderApp = renderApp,
+		openApp = openApp,
+		openShop = openShop,
+		level = level,
+		close = function()
+			setOpen(false)
+		end,
+		isOpen = function()
+			return state.open
+		end,
+		appId = function()
+			return state.appId
+		end,
+	})
+	for appId, screen in GarageApp.screens do
+		APP_SCREENS[appId] = screen
+	end
+	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)
+		if GarageApp.setView(raw) and state.appId == "Garage" then
+			renderApp()
+		end
+	end)
 	refreshHome()
 	refreshWidget()
 	refreshClock()
@@ -2120,8 +2167,13 @@ function PhoneController.Start()
 	Net.event("ContactsUpdate").OnClientEvent:Connect(setContacts)
 	Net.event("CallUpdate").OnClientEvent:Connect(setCalls)
 	local function setInventory(snapshot: unknown)
-		if ShopApps.setInventory(snapshot) and (state.appId == "Shopping" or state.appId == "Inventory") then
-			renderApp()
+		if ShopApps.setInventory(snapshot) then
+			if state.appId == "Shopping" or state.appId == "Inventory" or state.appId == "Garage" then
+				renderApp()
+			end
+			if state.appId == "Garage" then
+				GarageApp.refresh() -- a vehicle bought: where it is
+			end
 		end
 	end
 	Net.event("InventoryUpdate").OnClientEvent:Connect(setInventory)

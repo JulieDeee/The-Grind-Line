@@ -126,14 +126,57 @@ local function centerOf(model: Model): Vector3
 	return box.Position
 end
 
+local outdoors: (player: Player) -> boolean -- (further down, with parking)
+
+-- Per owned vehicle, why Ride and Retrieve (Bring) can't happen right now (nil: they can), so the
+-- Garage can grey them out with the reason (Milestone 6.3). The actions check it all again.
+local function whyNot(player: Player, s: State): { [string]: { ride: string?, bring: string? } }
+	local out = {}
+	local inside: boolean? = nil -- looked up once, only if needed
+	local function indoors(): boolean
+		if inside == nil then
+			inside = not outdoors(player)
+		end
+		return inside :: boolean
+	end
+	local _, root = humanoidOf(player)
+	for _, id in owned(player) do
+		local vehicle = Vehicles.get(id)
+		if not vehicle then
+			continue
+		end
+		local sit = situation(player, vehicle)
+		local near = s.model ~= nil
+			and s.vehicleId == id
+			and root ~= nil
+			and (centerOf(s.model) - root.Position).Magnitude <= PARK.reach
+		local ok, reason = VehicleRules.canRide(sit)
+		local ride = if not ok
+			then VehicleRules.message(reason)
+			elseif not near and indoors() then VehicleRules.message("Indoors")
+			else nil
+		local bring = if not sit.loaded
+			then VehicleRules.message("NotLoaded")
+			elseif sit.level < sit.unlockLevel then VehicleRules.message("Level")
+			elseif not sit.alive then VehicleRules.message("Dead")
+			elseif indoors() then VehicleRules.message("Indoors")
+			else nil
+		out[id] = { ride = ride, bring = bring }
+	end
+	return out
+end
+
 local function view(player: Player, message: string?)
 	local s = stateOf(player)
 	local parked = s.model and not s.riding and centerOf(s.model) or nil
+	local _, root = humanoidOf(player)
 	return {
 		owned = owned(player),
 		out = if s.model then s.vehicleId else nil,
 		riding = s.riding,
 		parkedAt = parked,
+		near = parked ~= nil and root ~= nil and (parked - root.Position).Magnitude <= PARK.reach,
+		why = whyNot(player, s),
 		message = message,
 	}
 end
@@ -233,7 +276,7 @@ local function findSpot(player: Player, vehicle: Vehicles.Vehicle): CFrame?
 end
 
 -- Is the player standing outdoors (where a vehicle can come out)?
-local function outdoors(player: Player): boolean
+function outdoors(player: Player): boolean
 	local _, root = humanoidOf(player)
 	if not root then
 		return false
@@ -533,6 +576,34 @@ function VehicleService.Start()
 	folder = Instance.new("Folder")
 	folder.Name = "Vehicles"
 	folder.Parent = Workspace
+
+	-- Each vehicle's look for pictures (the Garage and Shopping): a copy of its asset in
+	-- ReplicatedStorage.PropMeshes (made by PropService), named as its catalog item's `model`.
+	task.spawn(function()
+		local shared = ReplicatedStorage:WaitForChild("PropMeshes", 60)
+		local assets = ServerStorage:FindFirstChild("GrindLineAssets")
+		if not (shared and assets) then
+			return
+		end
+		for _, vehicle in Vehicles.LIST do
+			local asset = assets:FindFirstChild(vehicle.prop)
+			if asset and not shared:FindFirstChild(vehicle.prop) then
+				local copy = asset:Clone()
+				for _, d in copy:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.Anchored = true
+						d.CanCollide = false
+						d.CanQuery = false
+						d.CanTouch = false
+					elseif d:IsA("Script") or d:IsA("LocalScript") then
+						d:Destroy()
+					end
+				end
+				copy.Name = vehicle.prop
+				copy.Parent = shared
+			end
+		end
+	end)
 
 	local function watch(player: Player)
 		player.CharacterRemoving:Connect(function()

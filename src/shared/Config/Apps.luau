@@ -37,7 +37,7 @@ local LIST: { AppDef } = {
 		dock = true,
 	},
 	-- Unlock levels approved 2026-12-11 (docs/gameplay/MILESTONE_5_PLAN.md). Shopping and Inventory
-	-- get their screens in Milestone 5.2, Community in 5A, the Garage in Milestone 6.
+	-- get their screens in Milestone 5.2, Community in 5A, the Garage in Milestone 6.3.
 	{ id = "Shopping", name = "Shopping", icon = "🛒", color = { 236, 72, 153 }, unlockLevel = 2 },
 	{ id = "Inventory", name = "Inventory", icon = "🧰", color = { 217, 119, 6 }, unlockLevel = 2 },
 	-- Community (Milestone 5A.4): forest green, the app's own accent.
@@ -50,14 +50,13 @@ local LIST: { AppDef } = {
 		unlockLevel = 5,
 		available = false,
 	},
-	-- the Garage screen comes in Milestone 6.3
+	-- The Garage (Milestone 6.3): the player's vehicles. Teal, the app's own accent.
 	{
 		id = "Garage",
 		name = "Garage",
 		icon = "🚲",
-		color = { 100, 116, 139 },
+		color = { 15, 118, 110 },
 		unlockLevel = 5,
-		available = false,
 	},
 	{
 		id = "Skills",

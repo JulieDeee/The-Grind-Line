@@ -15,6 +15,16 @@
 local Vehicles = {}
 
 export type Kind = "Bicycle" | "Motorcycle" | "Car" | "Pickup" | "Luxury" | "Commercial"
+
+-- How the Garage names each kind.
+Vehicles.KIND_NAME = {
+	Bicycle = "Bicycle",
+	Motorcycle = "Motorcycle",
+	Car = "Car",
+	Pickup = "Pickup Truck",
+	Luxury = "Luxury",
+	Commercial = "Commercial",
+} :: { [Kind]: string }
 export type Mount = "Carried" | "Seated"
 
 export type Vehicle = {

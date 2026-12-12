@@ -428,6 +428,13 @@ following the speed, the rolling sound louder and higher with speed, the freewhe
 stopping, leaning into turns and back upright, getting off giving the normal height, speed and
 jump back, the Ride prompt (only while parked, only on your own bike).
 
+Phase 6.3 (the Garage app and buying) was tested the same way on 2026-12-12 (Phase 6.3 report):
+✅ the level-5 card (Garage, bike with price and affordability), the empty Garage, Browse
+vehicles, refusals for cash and level, buying at the Spoke & Pedal counter, one Bank entry, no
+second purchase, no bike spawned, the Garage's statuses and buttons (Retrieve, Ride, Dismount,
+Store), the reasons (indoors, a delivery, the run), distance and directions to a parked bike, the
+🚲 HUD button and vehicle toasts.
+
 ### G1. Still to test (⏳)
 
 | Test | Who |
@@ -441,6 +448,9 @@ jump back, the Ride prompt (only while parked, only on your own bike).
 | ⏳ Another player riding past: you see them seated and pedaling, and hear their bike (it fades with distance); you don't see them lean | Claude (two players in Studio) or You |
 | ⏳ The riding look and sound on a phone, and the Ride prompt's tap target | You, after 6.3 |
 | ⏳ Your view of the riding pose with your own avatar (different body shapes sit differently on the saddle) | You |
+| ⏳ Buy the bike, leave, rejoin: still yours, in the Garage, no second charge (published game) | You |
+| ⏳ An existing save already at level 5 or more: "New in Maplewood" shows the Garage and the bike once, then never again (published game) | You |
+| ⏳ The Garage screen, the 🚲 HUD button and the Spoke & Pedal counter prompt on a phone: readable, easy to tap | You |
 
 ## Part H: level unlocks (the level-up card and badges)
 

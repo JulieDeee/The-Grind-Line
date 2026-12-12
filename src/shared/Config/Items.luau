@@ -275,7 +275,7 @@ local LIST: { ItemDef } = {
 		id = "CruiserBicycle",
 		name = "Cruiser Bicycle",
 		description = "A comfortable town bike for getting to jobs quickly.",
-		brand = Items.BRAND,
+		brand = "Spoke & Pedal", -- sold at Spoke & Pedal on Main St (and in Shopping)
 		category = "Vehicle",
 		tier = 2,
 		slot = "Transport",
@@ -286,8 +286,8 @@ local LIST: { ItemDef } = {
 			summary = "About 26 studs a second to get around. Off during dog walks, mowing and deliveries.",
 			travelSpeed = 26,
 		},
-		available = false,
-		availableNote = "Coming with the Garage (level 5)",
+		model = "Bicycle", -- its picture: VehicleService shares the bike in ReplicatedStorage.PropMeshes
+		available = true, -- on sale with the Garage (Milestone 6.3)
 	},
 	{
 		id = "ProSqueegee",

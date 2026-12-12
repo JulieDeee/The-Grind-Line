@@ -19,11 +19,13 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
 ## How it works now
 
 **One list, built from the configs** (`Util/Unlocks`, pure and Lune-tested):
-- **Apps** whose screen is built. Apps still "Coming soon" (Messages, Garage, Skills) have
-  `available = false` in `Config/Apps` and aren't announced until their screen lands.
+- **Apps** whose screen is built. Apps still "Coming soon" (Messages, Skills) have
+  `available = false` in `Config/Apps` and aren't announced until their screen lands. The Garage
+  was switched on in Milestone 6.3.
 - **Equipment and vehicles** that are on sale, cost something, are gated by level only, and come
-  from a tier built in Maplewood. Free Standard tools and the Cruiser Bicycle (not on sale until
-  6.3) aren't announced.
+  from a tier built in Maplewood. Free Standard tools aren't announced. The Cruiser Bicycle is
+  announced from 6.3 (level 5, with its price, benefit and whether you can afford it); its Open
+  button goes straight to the bike's page in Shopping.
 - **Opportunities:** job types some customer offers, bigger group dog walks (3 dogs at level 5, 4
   at level 6), and community events (the Running Club at level 3).
 - A future config (careers, businesses, properties, districts) adds one small source to
@@ -50,7 +52,9 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
 - Players who were already levelled before this was built get no flood of old news: their
   first check credits what's already open, quietly.
 - Content that reaches the game later (the Garage screen, the bike going on sale) is announced
-  the same way to players already past its level, as "New in Maplewood".
+  the same way to players already past its level, as "New in Maplewood". Since 6.3, a player
+  already at level 5 or higher gets the Garage and the Cruiser Bicycle once that way (Lune test
+  "unlocks: the Garage and the bike open at level 5, and come once to players already past it").
 
 **The badges:** each app with new things gets a red count. It goes when you open the app, from
 the card or the home screen. Saved, so it's still there after rejoining. **Grind Line's badge is

@@ -131,6 +131,15 @@ local function owns(item: Items.ItemDef): boolean
 	return Items.isStandard(item) or inv.owned[item.id] ~= nil
 end
 
+local function isVehicle(item: Items.ItemDef): boolean
+	return item.category == "Vehicle"
+end
+
+-- "Hartwell · Professional", or the shop for a vehicle ("Spoke & Pedal").
+local function maker(item: Items.ItemDef): string
+	return if isVehicle(item) then item.brand else `{item.brand} · {Items.tier(item).name}`
+end
+
 local function jobName(jobId: string): string
 	local job = Jobs[jobId]
 	return if job then job.displayName else jobId
@@ -218,6 +227,7 @@ end
 
 -- Which way the camera looks at each tool (from its middle), so it reads well.
 local VIEW_FROM = {
+	Bicycle = Vector3.new(1, 0.3, 0.12), -- from the side, a little above
 	Mower = Vector3.new(1.1, 0.9, -1),
 	Blower = Vector3.new(1.3, 0.5, 0.8),
 	Vacuum = Vector3.new(1.3, 0.6, 0.9),
@@ -298,7 +308,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		LayoutOrder = 1,
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
-		Text = "HARTWELL",
+		Text = string.upper(item.brand),
 		TextColor3 = C.White,
 		Font = Theme.Fonts.Heavy,
 		TextSize = if small then 9 else 11,
@@ -309,6 +319,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Text = TIER_SHORT[item.tier] or tier.name,
+		Visible = not isVehicle(item), -- a vehicle shows its shop only
 		TextColor3 = rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
 		TextSize = if small then 9 else 11,
@@ -678,8 +689,11 @@ drawSheet = function()
 		line(
 			panel,
 			3,
-			if #names > 0
-				then `{Items.fullName(item)} is yours. It's now selected for {joinNames(names)}.`
+			if isVehicle(item)
+				then `The {item.name} is yours for good. Ride it from the Garage app.`
+				elseif #names > 0 then `{Items.fullName(item)} is yours. It's now selected for {joinNames(
+					names
+				)}.`
 				else `{Items.fullName(item)} is yours.`,
 			{ TextColor3 = INK_MUTED }
 		)
@@ -690,12 +704,13 @@ drawSheet = function()
 			BackgroundTransparency = 1,
 			Parent = panel,
 		}, { list(8, true) })
-		local toInventory = bigButton(buttons, 1, "View Inventory", "outline", function()
+		local nextApp = if isVehicle(item) then "Garage" else "Inventory"
+		local toInventory = bigButton(buttons, 1, `Open {nextApp}`, "outline", function()
 			if os.clock() - (sheet.doneAt or 0) < 0.6 then
 				return
 			end
 			closeSheet()
-			ctx.openApp("Inventory")
+			ctx.openApp(nextApp)
 		end)
 		toInventory.Size = UDim2.new(0.5, -4, 1, 0)
 		toInventory.TextSize = 14
@@ -729,7 +744,7 @@ drawSheet = function()
 		text({
 			Position = UDim2.fromOffset(72, 32),
 			Size = UDim2.new(1, -72, 0, 18),
-			Text = `{item.brand} · {Items.tier(item).name}`,
+			Text = maker(item),
 			TextColor3 = INK_MUTED,
 			Font = Theme.Fonts.Medium,
 			TextSize = 13,
@@ -1010,7 +1025,7 @@ local function product(body: Instance)
 		BackgroundTransparency = 1,
 		Parent = body,
 	}, { list(2) })
-	line(head, 1, `{item.brand} · {tier.name}`, {
+	line(head, 1, maker(item), {
 		TextColor3 = if item.tier == 1 then INK_MUTED else rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
 		TextSize = 12,
@@ -1070,9 +1085,15 @@ local function product(body: Instance)
 				{ TextColor3 = INK_MUTED }
 			)
 		end
-		bigButton(priceCard, 4, "Manage in Inventory", "outline", function()
-			ctx.openApp("Inventory")
-		end)
+		if isVehicle(item) then
+			bigButton(priceCard, 4, "Open the Garage", "outline", function()
+				ctx.openApp("Garage")
+			end)
+		else
+			bigButton(priceCard, 4, "Manage in Inventory", "outline", function()
+				ctx.openApp("Inventory")
+			end)
+		end
 	else
 		bigButton(priceCard, 2, label, "disabled")
 	end
@@ -1100,7 +1121,7 @@ local function product(body: Instance)
 		gains,
 		3,
 		if item.category == "Vehicle"
-			then "Riding arrives with the Garage."
+			then "Yours for good once bought. Ride, park and put it away from the Garage app."
 			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
@@ -1218,13 +1239,28 @@ local function inventory(body: Instance)
 		ctx.card(body, 1, "Loading your gear…", nil)
 		return
 	end
-	local owned = {}
+	-- Equipment only: vehicles live in the Garage (Milestone 6.3).
+	local owned, vehicles = {}, 0
 	for _, category in Items.SHOP_CATEGORIES do
 		for _, item in Items.shopList(category.id) do
 			if inv.owned[item.id] then
-				table.insert(owned, item)
+				if isVehicle(item) then
+					vehicles += 1
+				else
+					table.insert(owned, item)
+				end
 			end
 		end
+	end
+	if vehicles > 0 then
+		local f = stack(body, 99, 6)
+		line(f, 1, `🚲  Your {if vehicles == 1 then "vehicle is" else "vehicles are"} in the Garage`, {
+			Font = Theme.Fonts.Heavy,
+			TextSize = 14,
+		})
+		bigButton(f, 2, "Open the Garage", "outline", function()
+			ctx.openApp("Garage")
+		end)
 	end
 	if #owned == 0 then
 		local f = stack(body, 1, 6)
@@ -1340,6 +1376,40 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 	end
 	inv.owned, inv.equipped, inv.jobEquipped, inv.loaded = owned, equipped, jobEquipped, true
 	return true
+end
+
+-- For the Garage (GarageApp), the Spoke & Pedal counter and the level-up card (Milestone 6.3).
+ShopApps.picture = picture
+
+function ShopApps.ownsItem(itemId: string): boolean
+	local item = Items.get(itemId)
+	return item ~= nil and owns(item)
+end
+
+-- The owned records as the server last sent them ({ [itemId]: { boughtAt, price } }), and whether
+-- they have arrived yet.
+function ShopApps.owned(): ({ [string]: { boughtAt: number?, price: number? } }, boolean)
+	return inv.owned, inv.loaded
+end
+
+-- Call right after Shopping opens: show a category, or one product (and its Buy sheet if `buy`
+-- and it can be bought now).
+function ShopApps.show(category: string?, itemId: string?, withSheet: boolean?)
+	local item = itemId and Items.get(itemId)
+	if item then
+		shop.category = item.category
+		shop.view = "product"
+		shop.itemId = item.id
+		if withSheet and statusOf(item) == "Available" then
+			askToBuy(item)
+		end
+	elseif category then
+		shop.category = category :: any
+		shop.view = "catalog"
+		shop.itemId = nil
+	end
+	ctx.renderApp()
+	ctx.scrollTop()
 end
 
 function ShopApps.init(context: { [string]: any })

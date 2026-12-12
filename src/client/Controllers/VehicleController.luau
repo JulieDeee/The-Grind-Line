@@ -7,14 +7,20 @@
 --   * the sounds of every bike being ridden nearby: tyres and chain while moving, louder with
 --     speed, and a soft freewheel tick when slowing to a stop. 3D, from the bike (Audio API).
 --   * your parked bike: a "Ride" prompt that only you get (the server checks it's yours anyway).
+--   * the Spoke & Pedal counter (Milestone 6.3): "Buy" opens the bike in Shopping with its Buy
+--     sheet up, so the counter and the app are one purchase (the server's BuyItem). Once you own
+--     every bike on sale, it opens the Garage instead.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+local PhoneController = require(script.Parent.PhoneController)
+local ShopApps = require(script.Parent.ShopApps)
 
 local player = Players.LocalPlayer
 
@@ -253,6 +259,55 @@ local function watchParked(bike: Instance)
 	end)
 end
 
+-- The Spoke & Pedal counter: the bicycles on sale there, the next one you don't own first.
+local COUNTER = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" }
+
+local function counterOffer(): Items.ItemDef?
+	for _, v in Vehicles.LIST do
+		local item = Items.get(v.id)
+		if v.kind == "Bicycle" and item and item.available and not ShopApps.ownsItem(item.id) then
+			return item
+		end
+	end
+	return nil
+end
+
+local function watchCounter()
+	local point: Instance? = Workspace:WaitForChild(COUNTER[1], 60)
+	for i = 2, #COUNTER do
+		point = point and point:WaitForChild(COUNTER[i], 30)
+	end
+	if not (point and point:IsA("BasePart")) then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "CounterPrompt"
+	prompt.MaxActivationDistance = 8
+	prompt.RequiresLineOfSight = false
+	prompt.HoldDuration = 0
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	local function refresh()
+		local item = counterOffer()
+		prompt.ActionText = if item then "Buy" else "Open Garage"
+		prompt.ObjectText = if item then `{item.name} · {Items.priceText(item)}` else "Spoke & Pedal"
+	end
+	refresh()
+	prompt.PromptShown:Connect(refresh)
+	-- a purchase changes it at once, even while it's on screen (after Shopping has the new inventory)
+	Net.event("InventoryUpdate").OnClientEvent:Connect(function()
+		task.defer(refresh)
+	end)
+	prompt.Triggered:Connect(function()
+		local item = counterOffer()
+		if item then
+			PhoneController.OpenShop(nil, item.id, true)
+		else
+			PhoneController.Open("Garage")
+		end
+	end)
+	prompt.Parent = point
+end
+
 local function update(dt: number)
 	local k = math.min(1, dt * FADE)
 	for bike, r in riders do
@@ -362,6 +417,8 @@ function VehicleController.Start()
 			end)
 		end)
 	end)
+
+	task.spawn(watchCounter)
 
 	RunService.RenderStepped:Connect(update)
 	RunService.PreSimulation:Connect(leanBody)

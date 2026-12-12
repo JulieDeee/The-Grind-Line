@@ -114,7 +114,7 @@ local function buildHud()
 	column.Name = "TopLeft"
 	column.BackgroundTransparency = 1
 	column.Position = UDim2.fromOffset(16, 12)
-	column.Size = UDim2.fromOffset(260, 200)
+	column.Size = UDim2.fromOffset(260, 260)
 	column.Parent = gui
 	local colLayout = Instance.new("UIListLayout")
 	colLayout.Padding = UDim.new(0, 8)
@@ -223,6 +223,87 @@ local function buildHud()
 	})
 	local starsEndPad = cashEndPad:Clone()
 	starsEndPad.Parent = stars
+
+	-- The bike button (Milestone 6.3): once you own a vehicle, one tap gets on (it comes to you
+	-- outdoors) or off. 44 points tall like the pills, for phones. The server decides; a refusal
+	-- comes back as a toast (VehicleUpdate's message).
+	local bike = Instance.new("TextButton")
+	bike.Name = "Bike"
+	bike.LayoutOrder = 4
+	bike.Text = ""
+	bike.AutoButtonColor = true
+	bike.AutomaticSize = Enum.AutomaticSize.X
+	bike.Size = UDim2.fromOffset(0, 44)
+	bike.BackgroundColor3 = C.Navy
+	bike.BackgroundTransparency = Theme.PanelTransparency
+	bike.Visible = false
+	corner(bike, Theme.CornerPill)
+	padding(bike, 6, 6)
+	local bikeLayout = Instance.new("UIListLayout")
+	bikeLayout.FillDirection = Enum.FillDirection.Horizontal
+	bikeLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	bikeLayout.Padding = UDim.new(0, 10)
+	bikeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	bikeLayout.Parent = bike
+	local bikeIcon = Instance.new("Frame")
+	bikeIcon.LayoutOrder = 1
+	bikeIcon.Size = UDim2.fromOffset(32, 32)
+	bikeIcon.BackgroundColor3 = Color3.fromRGB(15, 118, 110) -- the Garage's teal
+	corner(bikeIcon, Theme.CornerPill)
+	bikeIcon.Parent = bike
+	label({
+		Size = UDim2.fromScale(1, 1),
+		Text = "🚲",
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextSize = 18,
+		Parent = bikeIcon,
+	})
+	local bikeText = label({
+		LayoutOrder = 2,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 32),
+		Text = "Ride",
+		Font = Theme.Fonts.Heavy,
+		TextSize = 18,
+		Parent = bike,
+	})
+	local bikeEndPad = cashEndPad:Clone()
+	bikeEndPad.Parent = bike
+	bike.Parent = column
+	local riding = false
+	local function showBike(view: unknown)
+		if type(view) ~= "table" then
+			return
+		end
+		local v = view :: { [string]: any }
+		bike.Visible = type(v.owned) == "table" and #v.owned > 0
+		riding = v.riding == true
+		bikeText.Text = if riding then "Get off" else "Ride"
+	end
+	local function askBike()
+		task.spawn(function()
+			local ok, view = pcall(function()
+				return Net.func("GetVehicles"):InvokeServer()
+			end)
+			if ok then
+				showBike(view)
+			end
+		end)
+	end
+	local lastPress = 0
+	bike.Activated:Connect(function()
+		if os.clock() - lastPress < 0.6 then
+			return
+		end
+		lastPress = os.clock()
+		Net.event("VehicleAction"):FireServer(if riding then "GetOff" else "Ride")
+	end)
+	Net.event("VehicleUpdate").OnClientEvent:Connect(showBike)
+	Net.event("InventoryUpdate").OnClientEvent:Connect(askBike) -- a vehicle bought: the button shows
+	player:GetAttributeChangedSignal("DataLoaded"):Connect(askBike)
+	if player:GetAttribute("DataLoaded") then
+		askBike()
+	end
 
 	-- Active job tracker (top-center, hidden with no job)
 	local tracker = Instance.new("Frame")
@@ -883,6 +964,14 @@ function HudController.Start()
 	chaChing:AddTag(Ambience.KEEP_AUDIBLE_TAG)
 
 	-- Job finished: the reward card, coins flying to the cash, and a level-up banner.
+	-- Vehicle messages (VehicleService): why you got off, why it can't come out here, and so on.
+	Net.event("VehicleUpdate").OnClientEvent:Connect(function(info: unknown)
+		local message = type(info) == "table" and (info :: any).message
+		if type(message) == "string" and message ~= "" then
+			showToast(`🚲  {message}`)
+		end
+	end)
+
 	Net.event("JobReward").OnClientEvent:Connect(function(info: unknown)
 		if type(info) ~= "table" then
 			return
