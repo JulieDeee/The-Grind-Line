@@ -16,6 +16,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Movement = require(ReplicatedStorage.Shared.Util.Movement)
+local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local MovementService = {}
@@ -57,9 +59,25 @@ function MovementService.setJobSpeed(player: Player, speed: number?)
 	setLayer(player, "job", speed)
 end
 
--- An active vehicle's speed, or nil when the player gets off (the bicycle, later).
-function MovementService.setVehicleSpeed(player: Player, speed: number?)
+-- An active vehicle's speed and its anti-cheat limit (Config/Vehicles), or nil when the player gets
+-- off. Only VehicleService calls this, when the server itself mounts or dismounts the player.
+local vehicleLimits: { [Player]: number } = {}
+function MovementService.setVehicleSpeed(player: Player, speed: number?, limit: number?)
+	vehicleLimits[player] = if speed ~= nil then limit or speed else nil
 	setLayer(player, "vehicle", speed)
+end
+
+-- The top speed any anti-cheat check should allow this player now, by the movement mode the server
+-- authorized: walking (Fitness or not), or the vehicle they're on. Never raised for everyone. (The
+-- Running Club and deliveries are on foot, and keep walking's limit in their own checks.)
+function MovementService.limitFor(player: Player): number
+	return VehicleRules.limitFor(vehicleLimits[player], Vehicles.WALK_LIMIT)
+end
+
+-- The movement mode the server has put the player in ("Job", "Vehicle", "Fitness" or "Default").
+function MovementService.modeOf(player: Player): Movement.Source
+	local _, from = MovementService.speedOf(player)
+	return from
 end
 
 function MovementService.Start()
@@ -90,6 +108,7 @@ function MovementService.Start()
 	Players.PlayerAdded:Connect(watch)
 	Players.PlayerRemoving:Connect(function(player)
 		layers[player] = nil
+		vehicleLimits[player] = nil
 	end)
 end
 

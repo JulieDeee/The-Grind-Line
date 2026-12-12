@@ -1,6 +1,7 @@
 # Milestone 6: Garage and the Cruiser Bicycle (technical plan)
 
-Status: **proposal, waiting for your review** (2026-12-12). Nothing is built yet.
+Status: **approved, Phase 6.1 built and tested in Studio** (2026-12-12). Phases 6.2 to 6.4 are
+next. See [Phase 6.1 report](#phase-61-report-2026-12-12) at the end.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 6):
 - the Garage app (level 5) for vehicles the player owns;
@@ -114,10 +115,10 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 - customers and portraits;
 - the world's layout;
 - lighting and shadows;
-- StreamingEnabled and MaxPlayers;
+- StreamingEnabled;
 - Fitness: it still decides walking speed, and the bike doesn't add Fitness XP.
 
-## Your decisions
+## Your decisions (answered 2026-12-12: all five as recommended)
 
 1. **The approach:** the character-carried bike above (recommended), or a physics bike.
    - A physics bike steers more like a real one.
@@ -131,3 +132,92 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 
 **Separate, from the 5A.6 capacity check:** lower Max Players from 60 to about 36 until the
 capacity plan's Parts B and C land. It's your setting, with no code.
+
+**Your answers:**
+1. The character-carried bike, not a physics bike.
+2. The Garage brings the bike to you; no walking back to it.
+3. Ride to jobs, with deliveries, dog walks and mowing on foot. You get off automatically when the
+   work starts.
+4. The Spoke & Pedal window bike, if it looks right with the character (it does: see 6.1).
+5. Studio's animation generator for riding.
+6. Also: players pass through each other (no player-to-player collision), and servers drop to 36
+   players for now, to be looked at again after more multiplayer and performance testing.
+
+## Phase 6.1 report (2026-12-12)
+
+**Built:**
+
+| Piece | What it does |
+|---|---|
+| `Config/Vehicles` | The vehicle list. Each entry: kind (Bicycle, Motorcycle, Car, Pickup, Luxury, Commercial), how it's mounted ("Carried" now; "Seated" for cars later), speed, anti-cheat limit, model, the room it needs to park, and whether it can jump. Only the Cruiser Bicycle: 26 studs/s, limit 30, no jumping. Also the on-foot jobs (dog walks, mowing) and the parking rules. Price, level and saved ownership stay in `Config/Items` (still $300, level 5, `available = false` until 6.3). |
+| `Util/VehicleRules` | Pure rules, Lune-tested: can this player ride now (and why not), their speed limit by movement mode, and is a spot safe to park. |
+| `VehicleService` | Ride, Bring, Get off and Put away, through one rate-limited remote (`VehicleAction`), with `VehicleUpdate` / `GetVehicles` for the Garage screen in 6.3. |
+| `MovementService` | `setVehicleSpeed(player, speed, limit)`, `limitFor(player)` (24 walking, the vehicle's own limit while riding) and `modeOf(player)`. Still the only thing that sets WalkSpeed. |
+| `JobService` | Two read-only helpers: `inWorkArea(point, margin)` and `isDelivery(job)`. No job rule changed. |
+| `CollisionService` | Players pass through each other. Everything else still collides as before. |
+
+**How the rules came out:**
+- **Ownership:** the saved inventory. Every action only ever touches the caller's own bike, so
+  nobody can ride, move or put away someone else's. There's no seat for anyone to sit in.
+- **One bike per player:** Bring and Ride move the same model; a second is never made.
+- **Getting it out:** only outdoors (open sky above you). It parks 4 to 12 studs away, on level
+  ground, off the road, 9+ studs from any door, clear of every job's work area and of anything
+  solid. Otherwise: "No room here: try a more open spot".
+- **Ride:** gets on the parked bike if it's within 10 studs; otherwise brings it from anywhere,
+  outdoors only.
+- **Blocking nothing:** parked or ridden, the bike has no collision and can't be touched or hit by
+  rays, so it can't block a door, a shop, a job or a person.
+- **Speed:** 26 studs/s whatever your Fitness. Jumping is off while riding. Getting off gives your
+  Fitness speed and jump straight back.
+- **Not while working:** a few times a second the server checks every rider. On a delivery, a dog
+  walk or a mowing job you can't ride at all. On other jobs you ride there and get off when the
+  work starts. In the Running Club you get off on sign-in and can't get back on until you leave.
+- **Getting off:** the bike parks beside you if there's a safe spot, otherwise it goes back to the
+  Garage (with a message). Ride brings it out again anywhere outdoors.
+- **Respawn:** the bike parks where you were if that's safe, else goes back to the Garage.
+- **Leaving the game:** the bike is removed.
+- **Anti-cheat:** the run's and deliveries' checks stay at walking's 24; riding is never allowed
+  during either. `limitFor` gives any future check the limit for the mode the server set.
+
+**Different from the plan, and why:**
+- **Getting off doesn't always park the bike "where you are".** Next to a job's work area, a door
+  or a road it can't park safely, so it goes back to the Garage instead. Example: in the park's
+  plaza (a job site for leaves, litter and washing), getting off sends the bike to the Garage.
+- **The parked bike's owner-only Ride prompt moves to 6.2,** with the model and animations.
+
+**Tested:**
+- **Lune:** 169 passed (6 new: the bike's price, level, speed and the Garage level; Fitness never
+  changing the riding speed; the limits; who can ride and when; safe parking; the service's
+  guards).
+- **stylua and selene:** clean (the one old warning in `Apartment.luau`).
+
+**Tested in Studio Play, one player:**
+
+| Test | Result |
+|---|---|
+| Player collision | All 21 character parts in the `Players` group. Players vs Players: off. Players vs everything else: on. Walked straight through a second character; an ordinary block still stopped the walk. |
+| No bike / level 1 / indoors at level 5 | "You don't own that vehicle", "Vehicles unlock at Level 5", "Step outside to get your bike". |
+| Bring on a sidewalk | Parked 4 studs away, on the sidewalk surface. No collision, touch or ray hits. Owner attribute set. |
+| Bring again | The same model moved; still one bike. |
+| Ride at top Fitness | WalkSpeed 26, velocity 26.0, jumping off. |
+| Get off | Back to 21 (top Fitness), jumping back, bike parked beside you. |
+| Put away, then Ride | Bike gone, then back and ridden. |
+| Grocery delivery accepted while riding | Off the bike at once ("Deliveries are on foot"); Ride refused for the whole delivery. |
+| Riding to a job, then the work starts | Rode there at 26; off within 0.6 s of the work starting. The bike went back to the Garage (no safe spot outside that work area). |
+| Running Club sign-in | Off the bike ("The run is on foot"); Ride refused while signed in; after leaving the run, riding works again. |
+| Dying while riding | The bike parked; the new character has normal speed and jump. No message. |
+| 10 rapid actions, junk input, someone else's vehicle id | Rate-limited; junk ignored; "You don't own that vehicle". |
+| How it looks | The Spoke & Pedal bike is in proportion with the character (about 2 × 3.4 × 5.5 studs), wheels on the ground. The character still stands, not seated: the riding pose is 6.2. |
+| Console | No errors from this work. (A failing asset `203785492` appears at start-up; it isn't in the code and predates this.) |
+
+**Not tested yet (⏳ in the master checklist):**
+- The real trip timed walking and riding. Studio drops to about 10 frames a second in the
+  background, so timing there isn't fair. That's 6.4's success measure.
+- Two players: passing through each other at the apartment door; each seeing the other's parked
+  bike; nobody riding someone else's.
+- On a phone.
+
+**Server size:** Roblox's own setting for the place is **50**, not 60 (the 60 was Studio's test
+server). Setting it to 36 needs the Open Cloud permission `universe.place:write`, which isn't
+granted to Studio's assistant. It's yours to set: Creator Dashboard → the game → Places → the place
+→ Server size (or Game Settings in Studio), **36**.

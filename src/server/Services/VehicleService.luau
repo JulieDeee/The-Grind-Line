@@ -1,0 +1,568 @@
+--!strict
+-- Vehicles (Milestone 6.1, docs/gameplay/MILESTONE_6_PLAN.md): getting your vehicle out, riding,
+-- parking and putting it away. Everything is decided here, on the server; the client only asks
+-- (VehicleAction) and is told the result (VehicleUpdate).
+--
+--   * Ownership is the item catalog's (Config/Items, slot "Transport"): bought once, saved for good.
+--   * One vehicle out per player, ever: getting it out again moves the same one, never a copy.
+--   * Only its owner can get on, move it or put it away (the actions only ever touch the caller's
+--     own vehicle; there is no seat for anyone else to use).
+--   * It comes out, and parks, only somewhere safe: outdoors, on level ground off the road, clear
+--     of doors, of every job's work area and of anything solid (VehicleRules.spotOk).
+--   * Parked or ridden it touches nothing (no collision, no queries), so it can never block a
+--     doorway, a shop or anyone's work, nor push anybody.
+--   * Riding: MovementService's vehicle layer sets the speed (26 for the bicycle) and its own
+--     anti-cheat limit, so Fitness never changes it; getting off puts the player straight back on
+--     their Fitness speed. No jumping while riding.
+--   * Not while working (riding to a job is fine; you get off when the work starts), never on a
+--     delivery, dog walk or mowing job (Vehicles.ON_FOOT), and never in the Running Club: a few times a second every rider is checked, and
+--     anyone who mayn't ride any more gets off (VehicleRules.canRide).
+--   * A rider who dies or respawns gets off: the vehicle parks there if that's safe, else it's put
+--     away (the Garage brings it out again anywhere). Leaving the game puts it away.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
+local EventService = require(script.Parent.EventService)
+local InventoryService = require(script.Parent.InventoryService)
+local JobService = require(script.Parent.JobService)
+local MovementService = require(script.Parent.MovementService)
+local PlayerDataService = require(script.Parent.PlayerDataService)
+local ProgressionService = require(script.Parent.ProgressionService)
+
+local VehicleService = {}
+
+local CHECK_SECONDS = 0.25
+local PARK = Vehicles.PARK
+
+type Jump = { usePower: boolean, power: number, height: number }
+type State = {
+	vehicleId: string?, -- the vehicle that's out (parked or ridden)
+	model: Model?,
+	riding: boolean,
+	jump: Jump?, -- the humanoid's own jump, given back on getting off
+	welds: { WeldConstraint },
+}
+
+local states: { [Player]: State } = {}
+local folder: Folder
+
+-- The space a vehicle needs, for the parking check (never in the world: it only measures).
+local clearance = Instance.new("Part")
+clearance.Anchored = true
+clearance.CanCollide = false
+clearance.CanQuery = false
+clearance.CanTouch = false
+
+local function stateOf(player: Player): State
+	local s = states[player]
+	if not s then
+		s = { riding = false, welds = {} }
+		states[player] = s
+	end
+	return s
+end
+
+local function unlockLevel(vehicle: Vehicles.Vehicle): number
+	local item = Items.get(vehicle.id)
+	return if item and item.requires and item.requires.level then item.requires.level else 1
+end
+
+local function owned(player: Player): { string }
+	local out = {}
+	for _, v in Vehicles.LIST do
+		if InventoryService.owns(player, v.id) then
+			table.insert(out, v.id)
+		end
+	end
+	return out
+end
+
+-- The vehicle an action means: the one asked for, else the one out, else the first owned.
+local function pick(player: Player, asked: unknown): Vehicles.Vehicle?
+	local s = stateOf(player)
+	local id = if type(asked) == "string" then asked else s.vehicleId or owned(player)[1]
+	return Vehicles.get(id)
+end
+
+local function humanoidOf(player: Player): (Humanoid?, BasePart?)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return humanoid, root
+end
+
+local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRules.Situation
+	local humanoid = humanoidOf(player)
+	local job = JobService.getJob(player)
+	return {
+		loaded = PlayerDataService.get(player) ~= nil,
+		owns = InventoryService.owns(player, vehicle.id),
+		level = ProgressionService.getLevel(player),
+		unlockLevel = unlockLevel(vehicle),
+		alive = humanoid ~= nil and humanoid.Health > 0,
+		job = if job
+			then {
+				phase = job.phase,
+				onFoot = if JobService.isDelivery(job) then "Delivery" else Vehicles.ON_FOOT[job.jobId],
+			}
+			else nil,
+		onEvent = EventService.isTakingPart(player),
+	}
+end
+
+-- The middle of a vehicle (its asset's pivot can sit off to one side).
+local function centerOf(model: Model): Vector3
+	local box = model:GetBoundingBox()
+	return box.Position
+end
+
+local function view(player: Player, message: string?)
+	local s = stateOf(player)
+	local parked = s.model and not s.riding and centerOf(s.model) or nil
+	return {
+		owned = owned(player),
+		out = if s.model then s.vehicleId else nil,
+		riding = s.riding,
+		parkedAt = parked,
+		message = message,
+	}
+end
+
+local function send(player: Player, message: string?)
+	Net.event("VehicleUpdate"):FireClient(player, view(player, message))
+	if message then
+		print(`[Vehicles] {player.Name}: {message}`)
+	end
+end
+
+----------------------------------------------------------------------------------------------------
+-- Places: is a spot safe to leave a vehicle on?
+----------------------------------------------------------------------------------------------------
+
+-- Characters and vehicles never count as ground, a roof or something in the way.
+local function ignoreList(): { Instance }
+	local list: { Instance } = { folder }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(list, p.Character)
+		end
+	end
+	return list
+end
+
+local function nearestDoor(at: Vector3): number
+	local best = math.huge
+	for _, door in CollectionService:GetTagged("Door") do
+		if door:IsA("Model") then
+			local d = door:GetPivot().Position - at
+			best = math.min(best, Vector3.new(d.X, 0, d.Z).Magnitude)
+		end
+	end
+	return best
+end
+
+-- Looks at a place (across the ground) and says what's there. `yaw`: the way the vehicle would face.
+local function probe(at: Vector3, yaw: CFrame, vehicle: Vehicles.Vehicle?): (VehicleRules.Spot, Vector3?)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignoreList()
+	params.RespectCanCollide = true -- leaves, flowers and invisible markers aren't ground or a roof
+	local spot: VehicleRules.Spot = {
+		ground = false,
+		upright = 0,
+		road = false,
+		roofed = false,
+		doorDistance = math.huge,
+		inWorkArea = false,
+		blocked = false,
+	}
+	local down = Workspace:Raycast(at + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), params)
+	if not down then
+		return spot, nil
+	end
+	local ground = down.Position
+	spot.ground = true
+	spot.upright = down.Normal.Y
+	spot.road = down.Material == Enum.Material.Asphalt
+	spot.roofed = Workspace:Raycast(ground + Vector3.new(0, 0.5, 0), Vector3.new(0, PARK.headroom, 0), params)
+		~= nil
+	spot.doorDistance = nearestDoor(ground)
+	spot.inWorkArea = JobService.inWorkArea(ground, PARK.workClearance)
+	if vehicle then
+		local overlap = OverlapParams.new()
+		overlap.FilterType = Enum.RaycastFilterType.Exclude
+		overlap.FilterDescendantsInstances = ignoreList()
+		overlap.RespectCanCollide = true
+		-- the vehicle's own shape as a box, tested against other parts' real shapes (a bounding-box
+		-- test would call the whole square round a fountain or a bench full)
+		local size = Vector3.new(vehicle.footprint.x, vehicle.footprint.y, vehicle.footprint.z)
+		clearance.Size = size - Vector3.new(0, 0.2, 0)
+		clearance.CFrame = CFrame.new(ground + Vector3.new(0, 0.3 + size.Y / 2, 0)) * yaw.Rotation
+		spot.blocked = #Workspace:GetPartsInPart(clearance, overlap) > 0
+	end
+	return spot, ground
+end
+
+-- A safe place to park beside the player (facing the way they face), or nil.
+local function findSpot(player: Player, vehicle: Vehicles.Vehicle): CFrame?
+	local _, root = humanoidOf(player)
+	if not root then
+		return nil
+	end
+	local look = root.CFrame.LookVector
+	local yaw = CFrame.lookAt(Vector3.zero, Vector3.new(look.X, 0, look.Z).Unit)
+	local base = CFrame.new(root.Position) * yaw
+	for _, offset in VehicleRules.ring(PARK.nearest, PARK.farthest) do
+		local at = base:PointToWorldSpace(Vector3.new(offset.x, 0, offset.z))
+		local spot, ground = probe(at, yaw, vehicle)
+		if ground and VehicleRules.spotOk(spot, PARK) then
+			return CFrame.new(ground) * yaw
+		end
+	end
+	return nil
+end
+
+-- Is the player standing outdoors (where a vehicle can come out)?
+local function outdoors(player: Player): boolean
+	local _, root = humanoidOf(player)
+	if not root then
+		return false
+	end
+	local spot = probe(root.Position, CFrame.identity, nil)
+	return spot.ground and not spot.roofed
+end
+
+----------------------------------------------------------------------------------------------------
+-- The model
+----------------------------------------------------------------------------------------------------
+
+-- The vehicle's body: a copy of its asset (ServerStorage.GrindLineAssets, the same one the Spoke &
+-- Pedal window shows) at its height, touching nothing. Phase 6.2 gives the bicycle its riding look.
+local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
+	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
+	local source = assets and assets:FindFirstChild(vehicle.prop)
+	if not (source and source:IsA("Model")) then
+		warn(`[Vehicles] missing asset {vehicle.prop} in ServerStorage.GrindLineAssets`)
+		return nil
+	end
+	local body = source:Clone()
+	local _, size = body:GetBoundingBox()
+	body:ScaleTo(body:GetScale() * vehicle.footprint.y / size.Y)
+	body.Name = `{vehicle.id} ({player.Name})`
+	body:SetAttribute("Owner", player.UserId)
+	body:SetAttribute("VehicleId", vehicle.id)
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.Massless = true
+		end
+	end
+	return body
+end
+
+-- Turns the body so its long side runs along `cf`'s look, with its bottom on `cf`.
+local function placeBody(body: Model, cf: CFrame)
+	local box, size = body:GetBoundingBox()
+	local pivotInBox = box:ToObjectSpace(body:GetPivot())
+	local turn = if size.X > size.Z then CFrame.Angles(0, math.rad(90), 0) else CFrame.identity
+	body:PivotTo(cf * turn * CFrame.new(0, size.Y / 2, 0) * pivotInBox)
+end
+
+local function clearWelds(s: State)
+	for _, w in s.welds do
+		w:Destroy()
+	end
+	table.clear(s.welds)
+end
+
+-- Off the vehicle: the welds go, the jump and the walking speed come back.
+local function release(player: Player, s: State)
+	clearWelds(s)
+	local humanoid = humanoidOf(player)
+	if humanoid and s.jump then
+		humanoid.UseJumpPower = s.jump.usePower
+		humanoid.JumpPower = s.jump.power
+		humanoid.JumpHeight = s.jump.height
+	end
+	s.jump = nil
+	s.riding = false
+	MovementService.setVehicleSpeed(player, nil)
+end
+
+local function putAway(player: Player, s: State)
+	if s.riding then
+		release(player, s)
+	end
+	if s.model then
+		s.model:Destroy()
+	end
+	s.model = nil
+	s.vehicleId = nil
+end
+
+local function park(player: Player, s: State, vehicle: Vehicles.Vehicle, at: CFrame)
+	local body = s.model or build(player, vehicle)
+	if not body then
+		return false
+	end
+	if s.riding then
+		release(player, s)
+	end
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = true
+		end
+	end
+	placeBody(body, at)
+	body.Parent = folder
+	s.model = body
+	s.vehicleId = vehicle.id
+	return true
+end
+
+-- On the vehicle: fixed under the rider, facing their way, at the vehicle's speed.
+local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boolean
+	local humanoid, root = humanoidOf(player)
+	if not (humanoid and root) then
+		return false
+	end
+	if s.model and s.vehicleId ~= vehicle.id then
+		putAway(player, s) -- another vehicle was out: one at a time
+	end
+	local body = s.model or build(player, vehicle)
+	if not body then
+		return false
+	end
+	local look = root.CFrame.LookVector
+	local feet = root.Position - Vector3.new(0, root.Size.Y / 2 + humanoid.HipHeight, 0)
+	placeBody(body, CFrame.lookAt(feet, feet + Vector3.new(look.X, 0, look.Z)))
+	clearWelds(s)
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = part
+			weld.Parent = part
+			table.insert(s.welds, weld)
+		end
+	end
+	body.Parent = player.Character
+	s.model = body
+	s.vehicleId = vehicle.id
+	s.riding = true
+	s.jump = { usePower = humanoid.UseJumpPower, power = humanoid.JumpPower, height = humanoid.JumpHeight }
+	if not vehicle.canJump then
+		humanoid.JumpPower = 0
+		humanoid.JumpHeight = 0
+	end
+	MovementService.setVehicleSpeed(player, vehicle.speed, vehicle.limit)
+	return true
+end
+
+----------------------------------------------------------------------------------------------------
+-- What a player can do
+----------------------------------------------------------------------------------------------------
+
+-- Get on: the parked vehicle if it's near, or it comes to the player (outdoors only).
+function VehicleService.ride(player: Player, asked: unknown): (boolean, string?)
+	local vehicle = pick(player, asked)
+	if not vehicle then
+		return false, VehicleRules.message("NotOwned")
+	end
+	local s = stateOf(player)
+	if s.riding and s.vehicleId == vehicle.id then
+		return true, nil
+	end
+	local ok, reason = VehicleRules.canRide(situation(player, vehicle))
+	if not ok then
+		return false, VehicleRules.message(reason)
+	end
+	local _, root = humanoidOf(player)
+	local near = s.model ~= nil
+		and s.vehicleId == vehicle.id
+		and root ~= nil
+		and (centerOf(s.model) - root.Position).Magnitude <= PARK.reach
+	if not near and not outdoors(player) then
+		return false, VehicleRules.message("Indoors")
+	end
+	if not mount(player, s, vehicle) then
+		return false, VehicleRules.message("NoSpot")
+	end
+	return true, nil
+end
+
+-- Park it beside the player (getting off first if they're on it).
+function VehicleService.bring(player: Player, asked: unknown): (boolean, string?)
+	local vehicle = pick(player, asked)
+	if not vehicle then
+		return false, VehicleRules.message("NotOwned")
+	end
+	local sit = situation(player, vehicle)
+	if not sit.loaded or not sit.owns then
+		return false, VehicleRules.message(if sit.loaded then "NotOwned" else "NotLoaded")
+	elseif sit.level < sit.unlockLevel then
+		return false, VehicleRules.message("Level")
+	elseif not outdoors(player) then
+		return false, VehicleRules.message("Indoors")
+	end
+	local at = findSpot(player, vehicle)
+	if not at then
+		return false, VehicleRules.message("NoSpot")
+	end
+	local s = stateOf(player)
+	if s.model and s.vehicleId ~= vehicle.id then
+		putAway(player, s)
+	end
+	park(player, s, vehicle, at)
+	return true, nil
+end
+
+-- Get off: it parks beside the player, or is put away if there's nowhere safe to leave it.
+function VehicleService.getOff(player: Player, why: string?): (boolean, string?)
+	local s = stateOf(player)
+	if not s.riding then
+		return true, nil
+	end
+	local vehicle = Vehicles.get(s.vehicleId)
+	local at = vehicle and findSpot(player, vehicle)
+	if vehicle and at then
+		park(player, s, vehicle, at)
+		return true, why
+	end
+	putAway(player, s)
+	return true,
+		if why
+			then `{why}. Your bike is back in the Garage`
+			else "No room to park here: it's back in the Garage"
+end
+
+function VehicleService.putAway(player: Player): (boolean, string?)
+	putAway(player, stateOf(player))
+	return true, nil
+end
+
+function VehicleService.isRiding(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and s.riding
+end
+
+----------------------------------------------------------------------------------------------------
+
+-- Every rider, a few times a second: anyone who mayn't ride now gets off; a parked vehicle its
+-- owner no longer owns is put away.
+local function check()
+	for player, s in states do
+		local vehicle = Vehicles.get(s.vehicleId)
+		if not vehicle or not s.model then
+			continue
+		end
+		if s.riding then
+			local ok, reason = VehicleRules.canRide(situation(player, vehicle))
+			if not ok then
+				-- (dying needs no message: the respawn says it all)
+				local why = if reason == "Dead" then nil else VehicleRules.message(reason)
+				local _, message = VehicleService.getOff(player, why)
+				send(player, message)
+			end
+		elseif not InventoryService.owns(player, vehicle.id) then
+			putAway(player, s)
+			send(player)
+		end
+	end
+end
+
+-- The rider's character is going (died, respawning): their vehicle parks where they were if that's
+-- safe, else it goes back to the Garage.
+local function onCharacterGone(player: Player)
+	local s = states[player]
+	if s and s.riding then
+		VehicleService.getOff(player)
+		send(player)
+	end
+end
+
+function VehicleService.Start()
+	folder = Instance.new("Folder")
+	folder.Name = "Vehicles"
+	folder.Parent = Workspace
+
+	local function watch(player: Player)
+		player.CharacterRemoving:Connect(function()
+			onCharacterGone(player)
+		end)
+		player.CharacterAdded:Connect(function(character)
+			local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+			if humanoid then
+				humanoid.Died:Connect(function()
+					onCharacterGone(player)
+				end)
+			end
+		end)
+	end
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
+	Players.PlayerAdded:Connect(watch)
+	Players.PlayerRemoving:Connect(function(player)
+		local s = states[player]
+		if s then
+			putAway(player, s)
+		end
+		states[player] = nil
+	end)
+
+	local getLimiter = RateLimiter.new(3, 0.5)
+	Net.func("GetVehicles").OnServerInvoke = function(player: Player)
+		if not getLimiter:allow(player) then
+			return nil
+		end
+		return view(player)
+	end
+
+	local actionLimiter = RateLimiter.new(4, 1)
+	Net.event("VehicleAction").OnServerEvent
+		:Connect(function(player: Player, action: unknown, vehicleId: unknown)
+			if type(action) ~= "string" or (vehicleId ~= nil and type(vehicleId) ~= "string") then
+				return
+			end
+			if not actionLimiter:allow(player) then
+				return
+			end
+			local ok, message
+			if action == "Ride" then
+				ok, message = VehicleService.ride(player, vehicleId)
+			elseif action == "Bring" then
+				ok, message = VehicleService.bring(player, vehicleId)
+			elseif action == "GetOff" then
+				ok, message = VehicleService.getOff(player)
+			elseif action == "PutAway" then
+				ok, message = VehicleService.putAway(player)
+			else
+				return
+			end
+			local _ = ok
+			send(player, message)
+		end)
+
+	task.spawn(function()
+		while true do
+			task.wait(CHECK_SECONDS)
+			check()
+		end
+	end)
+end
+
+return VehicleService

@@ -1795,6 +1795,30 @@ function JobService.reservations(): { [string]: Player }
 	return table.clone(reservedBy)
 end
 
+-- Is this point (across the ground) inside any job's work area, or within `margin` studs of one?
+-- Every job's, worked on now or not (VehicleService parks nothing where work happens).
+function JobService.inWorkArea(point: Vector3, margin: number): boolean
+	for _, site in sites do
+		for _, part in site.parts do
+			local p = part.CFrame:PointToObjectSpace(point)
+			if
+				math.abs(p.X) <= part.Size.X / 2 + margin
+				and math.abs(p.Z) <= part.Size.Z / 2 + margin
+				and math.abs(p.Y) <= part.Size.Y / 2 + 8
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Is the player's job a delivery (the whole trip is the job, so it's walked)?
+function JobService.isDelivery(job: Job): boolean
+	local first = Jobs[job.jobId] and Jobs[job.jobId].steps[1]
+	return first ~= nil and first.route == "Delivery"
+end
+
 -- The player accepted a call: the job starts with the walk there. The site must already be
 -- reserved for them (CallService reserves it when the call rings).
 function JobService.begin(player: Player, call: Calls.CallInfo)

@@ -414,6 +414,25 @@ Fixed during this testing:
 - The medal row in the collection was too wide for the phone, and the lines between achievements
   were dark and off-centre. Both fixed.
 
+## Part G: Milestone 6, vehicles
+
+Phase 6.1 (the vehicle foundation) was tested in Studio Play with one player on 2026-12-12. The
+results are in [MILESTONE_6_PLAN.md](MILESTONE_6_PLAN.md) (Phase 6.1 report): ✅ player
+pass-through, refusals (no bike, level, indoors), Bring, one bike only, riding speed 26 at top
+Fitness, getting off back to Fitness speed, Put away, deliveries, getting off when work starts, the
+Running Club, dying while riding, rate limit and junk input.
+
+### G1. Still to test (⏳)
+
+| Test | Who |
+|---|---|
+| ⏳ Two players leave the apartment together and pass through each other (published game, two phones) | You |
+| ⏳ Two players can still both work: nothing about a job feels different now that players don't collide | You |
+| ⏳ Each player sees the other's parked bike, and can't ride, move or put it away | Claude (two players in Studio) |
+| ⏳ The far-lot trip timed walking and riding (the success measure) | Claude, 6.4 |
+| ⏳ Riding and parking on a phone | You, after 6.3 |
+| ⏳ Server size is 36 | You (the place's settings) |
+
 ## Part E: deferred
 
 | Test | Why |

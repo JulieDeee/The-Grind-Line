@@ -43,6 +43,8 @@ local Movement = require("../src/shared/Util/Movement")
 local Community = require("../src/shared/Util/Community")
 local Achievements = require("../src/shared/Config/Achievements")
 local AchievementLogic = require("../src/shared/Util/AchievementLogic")
+local Vehicles = require("../src/shared/Config/Vehicles")
+local VehicleRules = require("../src/shared/Util/VehicleRules")
 
 local passed, failed = 0, 0
 
@@ -3876,6 +3878,161 @@ test("achievements: saved, checked after each confirmed run, and nothing paid", 
 		eq(service:find(word, 1, true), nil, `the service never touches {word}`)
 	end
 	eq(service:find("run(player, true)", 1, true) ~= nil, true, "past progress checked on joining")
+end)
+
+-- Vehicles (Milestone 6.1) ------------------------------------------------------------------------
+
+test("vehicles: the Cruiser Bicycle, $300 at level 5, 26 studs/s, the Garage at level 5", function()
+	local bike = Vehicles.byId.CruiserBicycle
+	eq(bike ~= nil, true, "the bike is a vehicle")
+	local item = Items.get("CruiserBicycle") :: any
+	eq(item.price, 300, "price")
+	eq(item.requires.level, 5, "level")
+	eq(item.slot, "Transport", "slot")
+	eq(bike.speed, 26, "speed")
+	eq(bike.speed, item.benefits.travelSpeed, "the catalog says the same speed")
+	eq(bike.kind, "Bicycle", "kind")
+	eq(bike.mount, "Carried", "carried by the rider")
+	local garage
+	for _, app in Apps.LIST do
+		if app.id == "Garage" then
+			garage = app
+		end
+	end
+	eq(garage and garage.unlockLevel, 5, "the Garage app")
+	-- every vehicle is an item in the Transport slot, and its limit is its speed plus the margin
+	for _, v in Vehicles.LIST do
+		local it = Items.get(v.id) :: any
+		eq(it ~= nil and it.slot == "Transport", true, `{v.id} is a Transport item`)
+		eq(v.limit, v.speed + Vehicles.MARGIN, `{v.id} limit`)
+		eq(v.speed > Fitness.MAX_SPEED, true, `{v.id} is faster than top Fitness`)
+	end
+end)
+
+test("vehicles: riding sets the speed, Fitness never changes it, getting off gives Fitness back", function()
+	local bike = Vehicles.byId.CruiserBicycle
+	local topFitness = Fitness.MAX_SPEED
+	eq(Movement.decide({ vehicle = bike.speed }, topFitness), 26, "riding at top Fitness")
+	eq(Movement.decide({ vehicle = bike.speed }, nil), 26, "riding at no Fitness")
+	local _, from = Movement.decide({ vehicle = bike.speed }, topFitness)
+	eq(from, "Vehicle", "the mode is Vehicle")
+	eq(Movement.decide({}, 18), 18, "off the bike: Fitness speed again")
+	eq(Movement.decide({ job = 8, vehicle = bike.speed }, 20), 8, "a job's pace still comes first")
+end)
+
+test("vehicles: anti-cheat limit by movement mode, never raised for walking", function()
+	local bike = Vehicles.byId.CruiserBicycle
+	eq(VehicleRules.limitFor(nil, Vehicles.WALK_LIMIT), 24, "walking")
+	eq(VehicleRules.limitFor(bike.limit, Vehicles.WALK_LIMIT), 30, "on the bike")
+	eq(Vehicles.WALK_LIMIT, Events.MAX_SPEED, "the run's walking limit")
+	eq(Vehicles.WALK_LIMIT, Groceries.MAX_SPEED, "the deliveries' walking limit")
+	eq(Vehicles.WALK_LIMIT > Fitness.MAX_SPEED, true, "walking's limit is above top Fitness")
+end)
+
+test("vehicles: who can ride, and when", function()
+	local function sit(over: { [string]: any }?): any
+		local s: { [string]: any } = {
+			loaded = true,
+			owns = true,
+			level = 5,
+			unlockLevel = 5,
+			alive = true,
+			job = nil,
+			onEvent = false,
+		}
+		for k, v in over or {} do
+			s[k] = v
+		end
+		return s
+	end
+	local function why(over: { [string]: any }?): string
+		local ok, reason = VehicleRules.canRide(sit(over))
+		return if ok then "ok" else reason :: string
+	end
+	eq(why(), "ok", "an owner at level 5")
+	eq(why({ owns = false }), "NotOwned", "not owned (someone else's bike)")
+	eq(why({ level = 4 }), "Level", "below level 5")
+	eq(why({ loaded = false }), "NotLoaded", "save loading")
+	eq(why({ alive = false }), "Dead", "dead")
+	eq(why({ onEvent = true }), "Event", "the Running Club is on foot")
+	eq(why({ job = { phase = "Travel" } }), "ok", "riding to a job")
+	eq(why({ job = { phase = "Working" } }), "Working", "off for the work")
+	eq(why({ job = { phase = "Travel", onFoot = "Delivery" } }), "Delivery", "deliveries are walked")
+	eq(why({ job = { phase = "Working", onFoot = "Delivery" } }), "Delivery", "deliveries, there too")
+	eq(why({ job = { phase = "Travel", onFoot = "DogWalk" } }), "DogWalk", "dog walks are walked")
+	eq(why({ job = { phase = "Travel", onFoot = "Mowing" } }), "Mowing", "mowing is walked")
+	-- the on-foot jobs are real jobs, and every delivery job starts with a Delivery route
+	for jobId, kind in Vehicles.ON_FOOT do
+		eq(Jobs[jobId] ~= nil, true, `{jobId} is a job`)
+		eq(VehicleRules.message(kind) ~= "Not right now", true, `{kind} has a message`)
+	end
+	local deliveries = 0
+	for _, job in Jobs :: any do
+		if type(job) == "table" and job.steps and job.steps[1] and job.steps[1].route == "Delivery" then
+			deliveries += 1
+		end
+	end
+	eq(deliveries >= 3, true, "grocery, hardware and Threads deliveries found")
+	eq(VehicleRules.message("Event"), "The run is on foot", "message")
+end)
+
+test("vehicles: parking only somewhere safe", function()
+	local good = {
+		ground = true,
+		upright = 1,
+		road = false,
+		roofed = false,
+		doorDistance = 50,
+		inWorkArea = false,
+		blocked = false,
+	}
+	local function why(over: { [string]: any }): string
+		local spot = table.clone(good) :: any
+		for k, v in over do
+			spot[k] = v
+		end
+		local ok, reason = VehicleRules.spotOk(spot, Vehicles.PARK)
+		return if ok then "ok" else reason :: string
+	end
+	eq(why({}), "ok", "open sidewalk")
+	eq(why({ ground = false }), "NoGround", "no ground")
+	eq(why({ upright = 0.7 }), "Slope", "a slope")
+	eq(why({ roofed = true }), "Indoors", "indoors")
+	eq(why({ road = true }), "Road", "the road")
+	eq(why({ doorDistance = 5 }), "Doorway", "a doorway")
+	eq(why({ inWorkArea = true }), "WorkArea", "someone's work area")
+	eq(why({ blocked = true }), "Blocked", "something in the way")
+	-- the places tried: all within the parking ring, the player's right side first
+	local ring = VehicleRules.ring(Vehicles.PARK.nearest, Vehicles.PARK.farthest)
+	eq(#ring >= 36, true, "enough places tried")
+	for _, o in ring do
+		local d = math.sqrt(o.x * o.x + o.z * o.z)
+		eq(d >= Vehicles.PARK.nearest - 1e-6 and d <= Vehicles.PARK.farthest + 1e-6, true, "within the ring")
+	end
+	eq(ring[1].x > 0 and math.abs(ring[1].z) < 1e-6, true, "right side first")
+end)
+
+test("vehicles: the service guards ownership, one vehicle out, the run on foot", function()
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/VehicleService.luau")
+	for _, needle in
+		{
+			"InventoryService.owns", -- ownership from the saved inventory
+			"EventService.isTakingPart", -- the run is on foot
+			"JobService.getJob", -- jobs and deliveries
+			"MovementService.setVehicleSpeed(player, vehicle.speed, vehicle.limit)", -- speed and limit
+			"MovementService.setVehicleSpeed(player, nil)", -- back to Fitness speed
+			"part.CanCollide = false", -- blocks nothing
+			"s.model or build(", -- the same model reused, never a second one
+		}
+	do
+		eq(service:find(needle, 1, true) ~= nil, true, needle)
+	end
+	for _, word in { "Cash", "TotalXP", "Stars", "SkillXP", "MarketplaceService", "SetNetworkOwner" } do
+		eq(service:find(word, 1, true), nil, `the service never touches {word}`)
+	end
+	local item = Items.get("CruiserBicycle") :: any
+	eq(item.available, false, "not on sale until the Garage app (Phase 6.3)")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net)
 
 local SERVICE_ORDER = {
+	"CollisionService", -- (first: ResidentService turns its group off against every group made before it)
 	"GrassService",
 	"PropService",
 	"PlayerDataService",
@@ -20,6 +21,7 @@ local SERVICE_ORDER = {
 	"CallService",
 	"AchievementService",
 	"EventService",
+	"VehicleService",
 	"DevService",
 	"DoorService",
 	"ResidentService",

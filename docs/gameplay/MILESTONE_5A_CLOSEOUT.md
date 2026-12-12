@@ -69,6 +69,9 @@ regression bot.
 - The figures are from the plans. They weren't measured with a full server, which needs many real
   players.
 - MaxPlayers was not changed. That's yours to approve.
+- **Update (Milestone 6):** you chose **36** for now. Roblox's own setting for the place is
+  **50** (Studio's test server showed 60). It needs your change in the place's settings: the
+  Open Cloud permission to change it isn't granted to Studio's assistant.
 
 ## What's open: 41 tests
 
@@ -368,7 +371,7 @@ decision.
 | Hartwell and Threads deliveries showed a straight yellow line, not the yellow dots. | The line is the guide's fallback when it can't find a walking route. At Threads, the rack nearest the till stood 2 studs from the pickup spot and overlapped it. Not reproduced in Studio: every route there found the dots. | The guide now retries from a few studs out (start and end) before falling back to the line. Plus the racks below. | 4 deliveries (2 each): dots on both legs every time. From a squeezed spot behind the Threads counter, where a plain route search fails, the guide still showed dots. |
 | The clothes racks in front of the Threads counter should be out of the walkway. | The six floor racks were in three pairs, one pair right between the door and the till. | All three pairs moved east (to the right as you walk in). There's a clear aisle from the door to the till, and nothing overlaps them. Moved in the saved place and in the kit. | Checked by measuring: nothing overlaps them. |
 | The run should flow better: some rings make you turn round to find the next one. | The route went up the playground's dead-end path and straight back down it (a 178° turn). The other corners are ordinary turns where paths meet (at most 115°, at the gazebo). | The playground stretch is gone. The route is now about 990 studs, 35 checkpoints, about 62 s at walking speed, still well inside 2 minutes. A new Lune test stops the route ever doubling back (no turn over 120°). | A full run at 17 studs/s: all 35 checkpoints in 62 s, rewarded, no errors. |
-| Two players bump into each other leaving the apartment. | Everyone starts at the one spawn point, inside the same apartment, and leaves by the same door. | Not changed yet: your decision (players walk through each other, or not). | |
+| Two players bump into each other leaving the apartment. | Everyone starts at the one spawn point, inside the same apartment, and leaves by the same door. | Your decision (Milestone 6): players now pass through each other. Everything else still collides. | One player walked straight through a second character; an ordinary block still stopped the walk. ⏳ Two players at the apartment door. |
 
 **Passed in that game:** you both finished the same run and each got the reward. That covers part of "two players in the same run" (published game, two phones).
 

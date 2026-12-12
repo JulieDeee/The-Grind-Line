@@ -93,6 +93,16 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	AchievementUpdate = "RemoteEvent",
 	-- Client asks once on join: the same state.
 	GetAchievements = "RemoteFunction",
+	-- Client -> server: vehicles (Milestone 6, VehicleService). (action, vehicleId?): "Ride" (get
+	-- on, bringing it over first if it's away), "Bring" (park it beside you), "GetOff" (park it
+	-- here), "PutAway". The server checks ownership, level, jobs, events and the spot; the client
+	-- never sets a speed or a position.
+	VehicleAction = "RemoteEvent",
+	-- Server -> client: { owned = { vehicleId }, out = vehicleId?, riding = boolean, parkedAt =
+	-- Vector3?, message = string? } after every change (and a refusal's reason).
+	VehicleUpdate = "RemoteEvent",
+	-- Client asks once on join: the same state.
+	GetVehicles = "RemoteFunction",
 }
 
 local function getFolder(): Folder
