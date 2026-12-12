@@ -414,7 +414,16 @@ and switched on in `Lifestyle.MADE`, with no other code changes.
 | Urban Living | Sofa | leather with tufted back, slim black metal legs | **The leather reads lighter and warmer (orange-tan) than true cognac** in all three tries. A script can't tint a generated texture without blanking it. Say if you'd like more tries. |
 | Natural Retreat | Sofa | dusty sage fabric, natural wood frame, woven-look cushions | the first try was too bright a green; regenerated muted |
 
-All three are Studio's AI-generated meshes at real proportions (about 7.4 studs long, 3 high).
+All three are Studio's AI-generated meshes. **Your feedback (2026-12-12): they look very good but
+need to be bigger.** They were generated at about 3.5 studs a metre (7.4 studs long, 3 high), smaller
+than the studio's own furniture, which is about 5 studs a metre (the desk top 3.6 high, the bed 13.2
+long). All three are now **1.4 times larger: about 10.4 studs long and 4.2 high**. The Sofa spot grew
+to 5.2 × 10.6 studs to fit, with the same centre. It was checked clear of the walls, trim and kept
+furniture in Studio, and the Lune spot tests still pass. Rechecked in play: the sofa stands at full
+size, in proportion with the bed, the dresser and an avatar.
+
+**The scale for the other 33 pieces:** the same, about 5 studs a metre, so every piece matches the
+studio's own furniture and the sofas.
 
 ### What was built
 
@@ -482,8 +491,8 @@ pacing that counts each piece once. Four new tests:
 
 ### Open for you
 
-1. **Approve the three samples** (or ask for changes, e.g. more Urban Living tries for a darker
-   cognac). Then the other 33 pieces are made in the same way.
+1. **Approve the three samples at their new size** (or ask for changes, e.g. more Urban Living
+   tries for a darker cognac). Then the other 33 pieces are made the same way, at the same scale.
 2. **Review Phase 7.2.**
 3. **Two players and a phone** (Parts B and D): each sees only their own furniture; the Home app is
    easy to tap on a phone.
