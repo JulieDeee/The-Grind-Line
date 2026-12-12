@@ -219,9 +219,10 @@ function DevPanelController.Start()
 		{
 			text = "Run Club now",
 			color = C.EmeraldDark,
-			onTap = send("StartEvent", { "RunningClub", false }),
+			onTap = send("StartEvent", { "RunningClub", "now" }),
 		},
-		{ text = "Start run", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", true }) },
+		{ text = "Start run", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", "run" }) },
+		{ text = "In 5 min", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", "soon" }) },
 	})
 	row({
 		{ text = "Who can call?", color = C.Navy3, onTap = send("Offers") },

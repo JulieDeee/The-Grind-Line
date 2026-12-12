@@ -51,6 +51,10 @@ type Walker = {
 	token: number, -- bumped by every new plan, so an older plan's timer does nothing
 	random: Random,
 	failures: number, -- goes in a row with nowhere to go next (Pedestrians.STUCK)
+	-- Milestone 5A.2: borrowed by a community event (a pacer), following only its plans; and, for
+	-- someone who isn't the jogger, their own role to go back to afterwards.
+	event: boolean?,
+	loan: { role: string }?,
 }
 
 local walkers: { [string]: Walker } = {}
@@ -493,6 +497,12 @@ nextPlan = function(w: Walker)
 		return
 	end
 	if w.plan.activity == "Away" then
+		if w.loan then
+			-- back from running with an event: their own role again
+			w.role = w.loan.role
+			w.state:SetAttribute("Role", w.role)
+			w.loan = nil
+		end
 		dress(w, w.template)
 		w.node = quietEdge(r)
 		local p = nodes[w.node]
@@ -626,6 +636,16 @@ end
 
 -- On to their next plan. Nothing to go on to counts as stuck.
 advance = function(w: Walker)
+	if w.event then
+		-- borrowed by an event: they wait where they are until it gives them a plan or lets them go
+		local here = Routine.at(w.plan, now())
+		publish(w, {
+			t0 = now(),
+			activity = "EventWait",
+			legs = { { walk = { { here.x, here.z } } }, { seconds = 600, pose = "Idle", face = here.yaw } },
+		}, {})
+		return
+	end
 	local token = w.token
 	nextPlan(w)
 	if w.token == token then
@@ -676,6 +696,240 @@ function PedestrianService.crossing(crosswalkId: string): { string }
 	end
 	table.sort(out)
 	return out
+end
+
+----------------------------------------------------------------------------------------------------
+-- Community events (Milestone 5A.2, EventService): pacers for a group run. An event borrows the
+-- jogger and, if it needs another runner, someone else from the neighborhood (out of every
+-- player's sight if possible, never a dog walker) dressed in the other runner's clothes for it.
+-- Nobody is added: the count stays as Districts says. While borrowed they follow only the event's
+-- plans. Given back, the jogger jogs on; anyone else jogs off out of the neighborhood and later
+-- comes back as their usual self.
+----------------------------------------------------------------------------------------------------
+local RUNNER_BODIES = { "ManRunner", "WomanRunner" } -- the neighborhood's two runners
+local HOLD_SECONDS = 600 -- a borrowed runner's last stand lasts until the event gives them back
+
+-- Wears a particular body (one of TEMPLATES), at a jogger's pace.
+local function wear(w: Walker, template: string)
+	local t = Pedestrians.TEMPLATES[template]
+	if not t then
+		return
+	end
+	w.template = template
+	w.speed = math.floor(between(w.random, Pedestrians.RUN_SPEED) * 100 + 0.5) / 100
+	w.state:SetAttribute("Template", template)
+	w.state:SetAttribute(
+		"Scale",
+		math.floor(between(w.random, Pedestrians.SCALE) * t.size * 1000 + 0.5) / 1000
+	)
+end
+
+-- Up to `count` runners for an event: their ids, the jogger first.
+function PedestrianService.borrowRunners(count: number): { string }
+	local chosen: { Walker } = {}
+	local ids = PedestrianService.ids()
+	for _, id in ids do
+		local w = walkers[id]
+		if #chosen < count and w.role == "jogger" and not w.event then
+			table.insert(chosen, w)
+		end
+	end
+	if #chosen < count then
+		-- someone else: out of the neighborhood first, then whoever is farthest from every player
+		local others = {}
+		for _, id in ids do
+			local w = walkers[id]
+			if not w.event and w.role ~= "jogger" and w.role ~= "dog" then
+				local here = Routine.at(w.plan, now())
+				local away = w.plan.activity == "Away"
+				table.insert(
+					others,
+					{ w = w, score = if away then math.huge else playerDistance(here.x, here.z) }
+				)
+			end
+		end
+		table.sort(others, function(a, b)
+			return a.score > b.score
+		end)
+		for _, o in others do
+			if #chosen >= count then
+				break
+			end
+			local w = o.w
+			w.loan = { role = w.role }
+			w.role = "jogger"
+			w.state:SetAttribute("Role", "jogger")
+			local wearing = {}
+			for _, c in chosen do
+				wearing[c.template] = true
+			end
+			local body = RUNNER_BODIES[w.random:NextInteger(1, #RUNNER_BODIES)]
+			for _, name in RUNNER_BODIES do
+				if not wearing[name] and Pedestrians.TEMPLATES[name] then
+					body = name
+					break
+				end
+			end
+			wear(w, body)
+			table.insert(chosen, w)
+		end
+	end
+	local out = {}
+	for _, w in chosen do
+		free(w)
+		w.event = true
+		table.insert(out, w.id)
+	end
+	return out
+end
+
+-- The legs of a run from (x, z) along `points` at `speed`, keeping right (each point's own lane,
+-- or the usual one; across a crosswalk the crossing lane), with a glance across at each curb.
+-- Returns the legs and the crosswalk times, starting from server time `t`.
+local function runLegs(
+	x: number,
+	z: number,
+	points: { { x: number, z: number, cross: string?, lane: number? } },
+	speed: number,
+	t: number
+): ({ Routine.Leg }, { Crossing })
+	local center: { Routine.Point } = { { x, z } }
+	local lanes: { number } = {}
+	local crossAt: { [number]: string } = {} -- stretch index -> crosswalk
+	for _, p in points do
+		local last = center[#center]
+		if math.abs(p.x - last[1]) + math.abs(p.z - last[2]) > 0.5 then
+			table.insert(center, { p.x, p.z })
+			lanes[#center - 1] = p.lane or (if p.cross then Pedestrians.CROSS_LANE else Pedestrians.LANE)
+			if p.cross then
+				crossAt[#center - 1] = p.cross
+			end
+		end
+	end
+	local pts = keepRight(center, lanes)
+	local legs: { Routine.Leg } = {}
+	local crossings: { Crossing } = {}
+	local current: { Routine.Point } = { pts[1] }
+	local function flush()
+		if #current > 1 then
+			local leg: Routine.Leg = { walk = current, speed = speed, pose = "Run" }
+			table.insert(legs, leg)
+			t += Routine.legSeconds(leg)
+		end
+	end
+	for i = 2, #pts do
+		local cross = crossAt[i - 1]
+		if cross then
+			flush()
+			local a, b = pts[i - 1], pts[i]
+			local from = t
+			local look = 0.6
+			table.insert(legs, { seconds = look, pose = "Idle", face = Routine.yaw(a[1], a[2], b[1], b[2]) })
+			t += look
+			local leg: Routine.Leg = { walk = { a, b }, speed = speed, pose = "Run" }
+			table.insert(legs, leg)
+			t += Routine.legSeconds(leg)
+			table.insert(crossings, { id = cross, from = from, to = t })
+			current = { b }
+		else
+			table.insert(current, pts[i])
+		end
+	end
+	flush()
+	return legs, crossings
+end
+
+-- A borrowed runner heads (along the walking network) to node `via`, then to (x, z), arriving by
+-- server time `by` if they can (they speed up to at most 16), and waits there facing `face`.
+function PedestrianService.pacerGather(
+	id: string,
+	via: string,
+	x: number,
+	z: number,
+	face: number,
+	by: number
+)
+	local w = walkers[id]
+	if not w or not w.event then
+		return
+	end
+	local t = now()
+	local here = Routine.at(w.plan, t)
+	local route = Routine.path(nodes, Pedestrians.links, w.node, via) or { via }
+	local guess = walkLength(Routine.route(nodes, Pedestrians.links, here.x, here.z, via)) + 8
+	local jog = w.speed
+	w.speed = math.clamp(guess / math.max(by - t - 4, 1), jog, 16)
+	local legs, crossings = walkLegs(w, here.x, here.z, route, "Run", t)
+	w.speed = jog
+	local last = nodes[via]
+	table.insert(legs, { walk = { { last[1], last[2] }, { x, z } }, speed = 6, pose = "Walk" })
+	table.insert(legs, { seconds = HOLD_SECONDS, pose = "Idle", face = face })
+	w.node = via
+	publish(w, { t0 = t, activity = "EventGather", legs = legs }, crossings)
+end
+
+-- A borrowed runner sets off at server time `at` along `points` at `speed`, then stands at the
+-- end facing `face` until given back. Returns the server time they finish.
+function PedestrianService.pacerRun(
+	id: string,
+	points: { { x: number, z: number, cross: string?, lane: number? } },
+	speed: number,
+	at: number,
+	face: number
+): number?
+	local w = walkers[id]
+	if not w or not w.event then
+		return nil
+	end
+	local t = now()
+	local here = Routine.at(w.plan, t)
+	local legs: { Routine.Leg } = {}
+	local start = math.max(at, t)
+	if start > t then
+		table.insert(legs, { seconds = start - t, pose = "Idle", face = here.yaw })
+	end
+	local run, crossings = runLegs(here.x, here.z, points, speed, start)
+	table.move(run, 1, #run, #legs + 1, legs)
+	local plan = { t0 = t, activity = "EventRun", legs = legs }
+	local finish = t + Routine.duration(plan)
+	table.insert(legs, { seconds = HOLD_SECONDS, pose = "Idle", face = face })
+	local last = points[#points]
+	w.node = if last then Routine.nearest(nodes, last.x, last.z) or w.node else w.node
+	publish(w, plan, crossings)
+	return finish
+end
+
+-- Gives a borrowed runner back to their routine.
+function PedestrianService.releaseRunner(id: string)
+	local w = walkers[id]
+	if not w or not w.event then
+		return
+	end
+	w.event = false
+	local here = Routine.at(w.plan, now())
+	w.node = Routine.nearest(nodes, here.x, here.z) or w.node
+	if w.loan then
+		-- jogs off out of the neighborhood; comes back later as their usual self (nextPlan)
+		local best, bestLength = nil, math.huge
+		for _, edge in Pedestrians.EDGES do
+			local route = Routine.path(nodes, Pedestrians.links, w.node, edge)
+			if route then
+				local pts = {}
+				for _, name in route do
+					table.insert(pts, nodes[name])
+				end
+				local length = walkLength(pts)
+				if length < bestLength then
+					best, bestLength = route, length
+				end
+			end
+		end
+		if best then
+			planTo(w, here.x, here.z, best, "Leaving", true, {})
+			return
+		end
+	end
+	advance(w)
 end
 
 function PedestrianService.Start()

@@ -147,14 +147,26 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 	end,
 	-- Community events (Milestone 5A): start an event's gathering now on this server, or skip the
 	-- rest of the gathering ("skip"), instead of waiting for the schedule.
+	-- Modes: "now" (the gathering starts now), "run" (skip the rest of the gathering) and "soon"
+	-- (a run in 5 minutes and 5 seconds, so its reminder comes in 5 seconds).
 	StartEvent = function(player, arg)
-		local eventId, skip = arg, false
+		local eventId, mode = arg, "now"
 		if type(arg) == "table" then
-			eventId, skip = (arg :: any)[1], (arg :: any)[2] == true
+			eventId, mode = (arg :: any)[1], (arg :: any)[2]
 		end
-		if type(eventId) ~= "string" or not EventService.devStart(eventId, skip) then
+		if mode ~= "now" and mode ~= "run" and mode ~= "soon" then
+			mode = "now"
+		end
+		if type(eventId) ~= "string" or not EventService.devStart(eventId, mode :: any) then
 			report(player, `Can't start event {tostring(eventId)}`)
 		end
+	end,
+	-- Adds player XP (whole number, 1 to 1000), for testing level-ups from events.
+	AddXp = function(player, amount)
+		if type(amount) ~= "number" or amount < 1 or amount > 1000 then
+			return
+		end
+		ProgressionService.addXp(player, math.floor(amount))
 	end,
 	Reset = function(player)
 		JobService.cancel(player)

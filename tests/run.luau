@@ -3199,12 +3199,13 @@ test("event clock: the same start for any clock time, and the phases in order", 
 	eq(at(hour - 301).run.start, hour, "next start")
 	eq(at(hour).phase, "Gathering", "on the hour")
 	eq(at(hour + 59.9).phase, "Gathering", "gathering")
+	local endsAt = hour + 60 + rc.durationSeconds
 	eq(at(hour + 60).phase, "Active", "run starts")
-	eq(at(hour + 60 + 239).phase, "Active", "running")
-	eq(at(hour + 300).phase, "Completed", "time up")
-	eq(at(hour + 329).phase, "Completed", "completed shows")
-	eq(at(hour + 330).phase, "Upcoming", "then upcoming")
-	eq(at(hour + 330).run.start, hour + 3600, "the next hour")
+	eq(at(endsAt - 1).phase, "Active", "running")
+	eq(at(endsAt).phase, "Completed", "time up")
+	eq(at(endsAt + rc.completedSeconds - 1).phase, "Completed", "completed shows")
+	eq(at(endsAt + rc.completedSeconds).phase, "Upcoming", "then upcoming")
+	eq(at(endsAt + rc.completedSeconds).run.start, hour + 3600, "the next hour")
 	-- Every second of an hour maps to that hour's (or the next hour's) run, never another.
 	for s = 0, 3599, 7 do
 		local now = at(hour + s)
@@ -3215,8 +3216,8 @@ test("event clock: the same start for any clock time, and the phases in order", 
 	local test0 = hour + 1000
 	eq(EventClock.at(rc, test0 + 10, test0).phase, "Gathering", "test run gathers")
 	eq(EventClock.at(rc, test0 + 70, test0).phase, "Active", "test run runs")
-	eq(EventClock.at(rc, test0 + 400, test0).phase, "Upcoming", "then the schedule again")
-	eq(EventClock.at(rc, test0 + 400, test0).run.start, hour + 3600, "next real run")
+	eq(EventClock.at(rc, test0 + 500, test0).phase, "Upcoming", "then the schedule again")
+	eq(EventClock.at(rc, test0 + 500, test0).run.start, hour + 3600, "next real run")
 end)
 
 test("route check: in order, at a real speed, never twice", function()
@@ -3263,6 +3264,146 @@ test("event saves: new fields with safe defaults, no save version change", funct
 	eq(src:find("Events = {}", 1, true) ~= nil, true, "event statistics")
 	eq(src:find("Fitness = { XP = 0 }", 1, true) ~= nil, true, "Fitness XP")
 	eq(Migrations.CURRENT_VERSION, 5, "no migration needed")
+end)
+
+-- Maplewood Running Club (Milestone 5A.2) ---------------------------------------------------------
+
+local RC_LANDMARKS = {
+	"the gazebo",
+	"the park loop",
+	"the playground",
+	"the Community Center",
+	"Main Street shops",
+	"Oak Ln",
+	"the green",
+	"Birch Ct",
+	"the fountain",
+}
+
+test("running club route: about two minutes, on the approved way round", function()
+	local rc = Events.byId.RunningClub
+	local route = rc.route :: any
+	local m = rc.meetingPoint
+	local length = EventRoute.length(route, m.x, m.z)
+	eq(length >= 1500 and length <= 2100, true, `length {math.floor(length)}`)
+	-- the lead pacer takes about 2 minutes; anyone at half the base speed (8) still finishes
+	local lead = length / rc.pacers.leadSpeed
+	eq(lead >= 105 and lead <= 150, true, `lead pacer {math.floor(lead)} s`)
+	eq(rc.durationSeconds >= length / 8, true, "time for anyone at half speed")
+	eq(
+		rc.durationSeconds >= length / rc.pacers.sweepSpeed + rc.pacers.sweepDelay + 10,
+		true,
+		"sweep finishes"
+	)
+	-- the landmarks, in order
+	local names = {}
+	for _, cp in route.checkpoints do
+		if cp.name then
+			table.insert(names, cp.name)
+		end
+	end
+	eq(table.concat(names, " > "), table.concat(RC_LANDMARKS, " > "), "landmarks")
+	-- starts by the fountain and finishes there
+	local first, last = route.checkpoints[1], route.checkpoints[#route.checkpoints]
+	eq(math.sqrt((first.x - m.x) ^ 2 + (first.z - m.z) ^ 2) <= m.radius, true, "starts at the fountain")
+	eq(math.sqrt((last.x - m.x) ^ 2 + (last.z - m.z) ^ 2) <= m.radius, true, "finishes at the fountain")
+end)
+
+test("running club route: roads crossed only on the crosswalks", function()
+	local route = (Events.byId.RunningClub.route :: any).checkpoints
+	local crosswalks = {}
+	for _, c in Pedestrians.CROSSWALKS do
+		crosswalks[c.id] = c
+	end
+	local crossed = {}
+	local prev = Events.byId.RunningClub.meetingPoint :: any
+	for i, cp in route do
+		local onRoad = function(x, z) -- Main Street (z -14..14) or Maple Ave (x -14..14), at the curb or in
+			return math.abs(z) < 14 or math.abs(x) < 14
+		end
+		local mx, mz = (prev.x + cp.x) / 2, (prev.z + cp.z) / 2
+		if cp.cross then
+			local c = crosswalks[cp.cross]
+			eq(c ~= nil, true, `checkpoint {i} crosswalk {cp.cross}`)
+			crossed[cp.cross] = true
+			-- the crossing runs along its crosswalk: between its two corners' nodes, within 3 studs
+			local a, b = Pedestrians.nodes[c.a], Pedestrians.nodes[c.b]
+			local cx, cz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+			eq(math.abs(mx - cx) <= 3 and math.abs(mz - cz) <= 3, true, `checkpoint {i} crosses at the paint`)
+			eq(
+				math.sqrt((cp.x - prev.x) ^ 2 + (cp.z - prev.z) ^ 2) <= 45,
+				true,
+				`checkpoint {i} straight across`
+			)
+		else
+			-- any other stretch stays off the roadway in the middle of the stretch
+			eq(onRoad(mx, mz), false, `stretch into checkpoint {i} stays on the sidewalk`)
+		end
+		prev = cp
+	end
+	for _, id in { "MapleNorth", "Shops", "MapleSouth", "MainWest" } do
+		eq(crossed[id], true, `crosses at {id}`)
+	end
+end)
+
+test("running club pacers: two joggers from the existing people, slower than any player", function()
+	local rc = Events.byId.RunningClub
+	local p = rc.pacers :: any
+	eq(p.leadSpeed < 16 and p.sweepSpeed < p.leadSpeed, true, "lead below base speed, sweep behind")
+	eq(#p.waitSpots, 2, "two pacers")
+	eq(Pedestrians.nodes[p.via] ~= nil, true, "they come by a node of the walking network")
+	for i, s in p.waitSpots do
+		local d = math.sqrt((s[1] - rc.meetingPoint.x) ^ 2 + (s[2] - rc.meetingPoint.z) ^ 2)
+		eq(d <= rc.meetingPoint.radius, true, `wait spot {i} at the meeting point`)
+	end
+	-- the neighborhood's people: still 6, one of them the jogger; both runners' bodies exist
+	local total = 0
+	for _, n in Districts.Maplewood.pedestrians do
+		total += n
+	end
+	eq(total, 6, "Maplewood's people")
+	eq(Districts.Maplewood.pedestrians.jogger, 1, "one jogger out at a time")
+	for _, body in { "ManRunner", "WomanRunner" } do
+		eq(
+			Pedestrians.TEMPLATES[body] ~= nil and Pedestrians.TEMPLATES[body].roles.jogger == true,
+			true,
+			body
+		)
+	end
+end)
+
+test("running club progress: grows along the route, 100% only when the server says", function()
+	local rc = Events.byId.RunningClub
+	local route = rc.route :: any
+	local m = rc.meetingPoint
+	local last = 0
+	for i = 0, #route.checkpoints - 1 do
+		local cp = route.checkpoints[i + 1]
+		local prev = if i == 0 then { x = m.x, z = m.z } else route.checkpoints[i]
+		for _, f in { 0, 0.5, 1 } do
+			local x, z = prev.x + (cp.x - prev.x) * f, prev.z + (cp.z - prev.z) * f
+			local now = EventRoute.fraction(route, m.x, m.z, i, x, z)
+			eq(now >= last - 1e-9, true, `checkpoint {i + 1} at {f}`)
+			eq(now < 1, true, "below 100% until finished")
+			last = now
+		end
+	end
+	eq(EventRoute.fraction(route, m.x, m.z, #route.checkpoints, m.x, m.z), 1, "finished")
+	eq(EventRoute.nextLandmark(route, 0), "the gazebo", "first landmark")
+	eq(EventRoute.nextLandmark(route, #route.checkpoints - 1), "the fountain", "last landmark")
+	eq(EventRoute.nextLandmark(route, #route.checkpoints), nil, "none after the end")
+end)
+
+test("event clock: a Studio test run can be upcoming, with its reminder first", function()
+	local rc = Events.byId.RunningClub
+	local hour = 1797048000
+	local soon = hour + 1200 -- a test run 20 minutes past the hour
+	local before = EventClock.at(rc, soon - 300, soon)
+	eq(before.phase, "Upcoming", "upcoming")
+	eq(before.run.start, soon, "the test run is next")
+	eq(EventClock.at(rc, soon + 1, soon).phase, "Gathering", "then it gathers")
+	-- a test run later than the next scheduled one doesn't push that one back
+	eq(EventClock.at(rc, hour + 1000, hour + 3700).run.start, hour + 3600, "the hour still comes first")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

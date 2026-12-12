@@ -73,4 +73,47 @@ function EventRoute.length(route: Route, startX: number, startZ: number): number
 	return total
 end
 
+-- How much of the route is done (0 to 1), for the screen: the legs up to the last checkpoint
+-- reached, plus how far along the next leg (x, z) is. Only the server's count says it's finished.
+function EventRoute.fraction(
+	route: Route,
+	startX: number,
+	startZ: number,
+	reached: number,
+	x: number,
+	z: number
+): number
+	local total = EventRoute.length(route, startX, startZ)
+	if total <= 0 then
+		return 0
+	end
+	local done, px, pz = 0, startX, startZ
+	for i = 1, math.min(reached, #route.checkpoints) do
+		local cp = route.checkpoints[i]
+		done += math.sqrt((cp.x - px) ^ 2 + (cp.z - pz) ^ 2)
+		px, pz = cp.x, cp.z
+	end
+	local cp = route.checkpoints[reached + 1]
+	if cp then
+		local ux, uz = cp.x - px, cp.z - pz
+		local len = math.sqrt(ux * ux + uz * uz)
+		if len > 0 then
+			local along = math.clamp(((x - px) * ux + (z - pz) * uz) / len, 0, len)
+			done += along * 0.999 -- never shows 100% before the server counts the last one
+		end
+	end
+	return math.clamp(done / total, 0, 1)
+end
+
+-- The next landmark on the way: the name of the first named checkpoint not yet reached.
+function EventRoute.nextLandmark(route: Route, reached: number): string?
+	for i = reached + 1, #route.checkpoints do
+		local name = (route.checkpoints[i] :: any).name
+		if name then
+			return name
+		end
+	end
+	return nil
+end
+
 return EventRoute

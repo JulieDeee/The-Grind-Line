@@ -202,9 +202,9 @@ the job tools. Note anything too loud, too quiet or missing.
 **Tell Claude:** the numbers, and anything that felt slow, small or wrong.
 
 
-## Part F: Milestone 5A, Community Events (Phase 5A.1)
+## Part F: Milestone 5A, Community Events (Phases 5A.1 and 5A.2)
 
-Added 2026-12-12 with Phase 5A.1. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
+Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
 open, and `checkpoint-upgrades` still waits for them.
 
 ### F1. Claude in Studio (one player, Studio Play, 2026-12-12)
@@ -247,14 +247,49 @@ Fixed during this testing:
 
 | Test | Who | How |
 |---|---|---|
-| ⏳ The reminder 5 minutes before (:55) | Claude in Studio, or you | Be level 3, not on a job, in game at :55. A message says the run starts in 5:00 at the fountain. |
-| ⏳ The reward message saying "Level N!" when the 25 XP levels you up | Claude in Studio | A run finished at 151+ XP into level 3. |
-| ⏳ The phone's duty card saying calls are paused | Claude in Studio | Open the Grind Line app while gathered. |
+| ✅ The reminder 5 minutes before | Claude in Studio | Done in F3 with the "In 5 min" button. On the real hourly schedule it comes at :55. |
+| ✅ The reward message saying "Level N!" when the 25 XP levels you up | Claude in Studio | Done in F3. |
+| ✅ The phone's duty card saying calls are paused | Claude in Studio | Done in F3. |
 | ⏳ Two players in the same run: each signed in, followed and rewarded on their own; one leaving doesn't affect the other | Part B (2 players) | You press Start with 2 players; Claude drives both. |
 | ⏳ Disconnecting mid-run | Part B | One player leaves the game during a run: no error, the other carries on. |
 | ⏳ Stats and Fitness XP kept after rejoining; the same run never rewarded twice, even on another server | Part C (published) | Finish a run, rejoin: Fitness XP is still there. |
 | ⏳ Two servers start the run at the same moment | Part C (published) | Two players on different servers watch the same :00. |
 | ⏳ The banner, circle, checkpoint ring and Leave button on a phone | Part D (phone) | Join a run on the phone: easy to read and tap, FPS normal. |
+| ⏳ 5A.2 on a phone: the start and finish banner, the HUD with percent and the progress bar, the trail, the completion card and its button | Part D (phone) | Run the whole route on the phone; the card fits and "Nice run!" is easy to tap; FPS normal while the joggers run. |
+| ⏳ Two players following the joggers: nobody is blocked or pushed, and a slower player still finishes | Part B (2 players) | One player keeps up with the leader, the other walks behind the back jogger. |
+| ⏳ The joggers on the real hourly run, and back to normal afterwards | Part C (published) | Watch a :00 run: both joggers come to the fountain, run, and go back to their routines. |
+
+### F3. Phase 5A.2, Claude in Studio (one player, Studio Play, 2026-12-12)
+
+| Test | Result |
+|---|---|
+| Lune: the route's length and time, its landmarks in order, roads crossed only on crosswalks, pacer speeds below walking speed, still 6 pedestrians, the progress figure, a Studio run that's upcoming | ✅ 143 passed, 0 failed |
+| "In 5 min": the reminder 5 minutes before (an F2 test) | ✅ "Maplewood Running Club starts in 5:00 at the Maplewood Park fountain" |
+| The start and finish banner from the reminder time | ✅ "Next run in 4:59 · Level 3+", then "Gather here · starts in 0:39", "Run in progress · Finish here" (screenshots) |
+| The two joggers during the gathering | ✅ the jogger and one borrowed pedestrian, dressed as the two runners, came to the fountain and waited there; nobody added |
+| The joggers during the run | ✅ the leader went first, the other 3 s later at the back |
+| A full run of the new route | ✅ all 50 checkpoints followed by the server |
+| The HUD while running | ✅ "🏃 44% · next: Oak Ln · 2:22 left", Leave, the progress bar, the trail to the next checkpoint (screenshot) |
+| The percentage | ✅ rose steadily from 0% to 97%, then the finish |
+| Completion | ✅ confetti, and the card "Run complete! 🎉 · +100 Fitness XP +25 XP · Your first group run · 504 m" (screenshot) |
+| "Level N!" when the 25 XP levels you up (an F2 test) | ✅ 85/90 → "Level 4!" in the message and on the card, "Group runs: 2", Level 4 · 20/120 XP |
+| The phone's duty card during a run (an F2 test) | ✅ "Calls paused while you're at the Maplewood Running Club…" |
+| Calls after the run | ✅ resumed, still On duty |
+| The joggers after the run | ✅ both went back to their routines. The borrowed one (a shopper) came back as the shopper in their own clothes. |
+| A gathering nobody joins | ✅ both joggers let go when the run would start |
+| Walking into a standing resident | ✅ walks straight through (it was blocked before the fix below) |
+| Script errors | ✅ none |
+
+Notes:
+- As in F1, the test character's walk speed was raised (22) because Studio ran at a low FPS here. It
+  stayed under the server's 24 studs/s limit.
+- The test character walks in straight lines, so it was sent round the fountain basin at the start.
+  A real player just walks round it.
+
+Fixed during this testing:
+- Residents and pedestrians could block a player who walked into them. Roblox turns a humanoid's
+  torso collision back on, and this was there before 5A.2. Every drawn body is now in a "Residents"
+  collision group that touches nothing.
 
 ## Part E: deferred
 

@@ -11,6 +11,10 @@
 -- Always optional and never costs anything: leaving, respawning, wandering off or disconnecting
 -- just ends that player's part. Rewards only for a completion the server confirmed, once per run
 -- per player (in memory and in the save), and only Fitness XP and player XP.
+--
+-- Milestone 5A.2: a Route event can have pacers, two runners borrowed from the neighborhood's
+-- pedestrians (PedestrianService) for the run: to the meeting point during the gathering, round the
+-- route when the run starts (if anyone signed in), and back to their routines afterwards.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +30,8 @@ local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local JobService = require(script.Parent.JobService)
 local CallService = require(script.Parent.CallService)
+local PedestrianService = require(script.Parent.PedestrianService)
+local Routine = require(ReplicatedStorage.Shared.Util.Routine)
 
 type Event = Events.Event
 type Phase = Events.Phase
@@ -55,6 +61,7 @@ type RunState = {
 	reminded: boolean,
 	started: boolean,
 	ended: boolean,
+	pacers: { string }?, -- pedestrians borrowed for this run (Route events with pacers)
 }
 
 -- An activity: how taking part works for one `kind` of event. New kinds plug in here.
@@ -70,6 +77,11 @@ export type Activity = {
 	progress: (event: Event, part: Part) -> (number, number),
 	-- Where to go next, for the screen.
 	nextSpot: (event: Event, part: Part) -> Vector3?,
+	-- Optional, for the whole run: each tick of the gathering; the activity starts (`anyone`:
+	-- somebody signed in); the run is over.
+	gather: ((event: Event, rs: RunState) -> ())?,
+	start: ((event: Event, rs: RunState, t: number, anyone: boolean) -> ())?,
+	finish: ((event: Event, rs: RunState) -> ())?,
 }
 
 local EventService = {}
@@ -267,7 +279,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 	local fitnessXp = event.rewards.fitnessXp or 0
 	local playerXp = event.rewards.playerXp or 0
 	local distance = math.floor(activities[event.kind].distance(event, part) + 0.5)
-	local given, before, after = false, 1, 1
+	local given, before, after, completed = false, 1, 1, 0
 	PlayerDataService.update(player, function(data: any)
 		local stats = statsOf(data, event.id)
 		if stats.LastRewarded == rs.key then
@@ -276,6 +288,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 		given = true
 		stats.LastRewarded = rs.key
 		stats.Completed += 1
+		completed = stats.Completed
 		stats.Distance += distance
 		data.Fitness = data.Fitness or { XP = 0 }
 		data.Fitness.XP += fitnessXp
@@ -293,6 +306,8 @@ local function reward(rs: RunState, player: Player, part: Part)
 			playerXp = playerXp,
 			level = after,
 			leveledUp = after > before,
+			completed = completed,
+			distance = distance,
 		})
 	end
 end
@@ -331,6 +346,10 @@ local function finishRun(rs: RunState)
 		elseif part.status == "Gathered" then
 			stop(rs, player)
 		end
+	end
+	local activity = activities[rs.event.kind]
+	if activity.finish then
+		activity.finish(rs.event, rs)
 	end
 end
 
@@ -394,6 +413,10 @@ local function tickEvent(event: Event, t: number)
 			remind(rs)
 		end
 	elseif at.phase == "Gathering" then
+		local gatherHook = activities[event.kind].gather
+		if gatherHook then
+			gatherHook(event, rs)
+		end
 		for _, player in Players:GetPlayers() do
 			local part = rs.people[player]
 			local root = rootOf(player)
@@ -415,6 +438,14 @@ local function tickEvent(event: Event, t: number)
 			rs.started = true
 			signIn(rs, t)
 			changed = true
+			local startHook = activities[event.kind].start
+			if startHook then
+				local anyone = false
+				for _, part in rs.people do
+					anyone = anyone or part.status == "Running"
+				end
+				startHook(event, rs, t, anyone)
+			end
 		end
 		local activity = activities[event.kind]
 		for player, part in rs.people do
@@ -456,6 +487,89 @@ local function tickEvent(event: Event, t: number)
 	end
 end
 
+-- Pacers (Route events with `pacers`): borrowed during the gathering if anyone in the server could
+-- take part; round the route when the run starts if somebody signed in (the leader first, the
+-- other a few seconds behind); given back once they've finished, or when the run is over.
+local function releasePacer(rs: RunState, id: string)
+	local list = rs.pacers
+	local i = list and table.find(list, id)
+	if list and i then
+		table.remove(list, i)
+		PedestrianService.releaseRunner(id)
+	end
+end
+
+local function releasePacers(rs: RunState)
+	local list = rs.pacers
+	while list and #list > 0 do
+		releasePacer(rs, list[1])
+	end
+end
+
+local function borrowPacers(event: Event, rs: RunState)
+	local cfg = event.pacers
+	if not cfg or rs.pacers then
+		return
+	end
+	rs.pacers = PedestrianService.borrowRunners(#cfg.waitSpots)
+end
+
+activities.Route.gather = function(event, rs)
+	local cfg = event.pacers
+	if not cfg or rs.pacers then
+		return
+	end
+	local someone = false
+	for _, player in Players:GetPlayers() do
+		someone = someone
+			or (
+				PlayerDataService.isLoaded(player)
+				and ProgressionService.getLevel(player) >= event.requires.level
+			)
+	end
+	if not someone then
+		return
+	end
+	borrowPacers(event, rs)
+	local first = (event.route :: any).checkpoints[1]
+	for i, id in rs.pacers :: { string } do
+		local spot = cfg.waitSpots[i] or cfg.waitSpots[1]
+		local face = Routine.yaw(spot[1], spot[2], first.x, first.z)
+		PedestrianService.pacerGather(id, cfg.via, spot[1], spot[2], face, rs.run.activeAt)
+	end
+end
+
+activities.Route.start = function(event, rs, t, anyone)
+	local cfg = event.pacers
+	if not cfg then
+		return
+	end
+	if not anyone then
+		releasePacers(rs) -- nobody to run with
+		return
+	end
+	borrowPacers(event, rs) -- (a Studio "Start run" with no gathering)
+	local points = (event.route :: any).checkpoints
+	local last = points[#points]
+	local m = event.meetingPoint
+	local face = Routine.yaw(last.x, last.z, m.x, m.z)
+	for i, id in rs.pacers :: { string } do
+		local speed = if i == 1 then cfg.leadSpeed else cfg.sweepSpeed
+		local at = t + (if i == 1 then 0 else cfg.sweepDelay)
+		local finish = PedestrianService.pacerRun(id, points, speed, at, face)
+		if finish then
+			-- a moment's cool-down at the finish, then back to their routine
+			task.delay(math.max(finish - now(), 0) + 6, function()
+				releasePacer(rs, id)
+			end)
+		end
+	end
+end
+
+activities.Route.finish = function(_event, rs)
+	releasePacers(rs)
+end
+
 -- Lets a future activity kind plug in without changing the scheduler.
 function EventService.registerActivity(kind: string, activity: Activity)
 	activities[kind] = activity
@@ -474,14 +588,21 @@ end
 
 -- Studio testing (DevService): the gathering starts now on this server, or (skip) the activity
 -- starts now, keeping whoever has gathered.
-function EventService.devStart(eventId: string, skipGathering: boolean?): boolean
+function EventService.devStart(eventId: string, mode: "now" | "run" | "soon"): boolean
 	local event = Events.byId[eventId]
 	if not event then
 		return false
 	end
 	local t = now()
 	local current = overrides[eventId]
-	if skipGathering then
+	if mode == "soon" then
+		-- the gathering in (reminder time + 5) seconds: the reminder comes in 5 seconds
+		overrideCount += 1
+		overrides[eventId] =
+			{ start = t + (event.notifyBefore or 0) + 5, key = `{eventId}:dev{overrideCount}` }
+	elseif mode == "now" and current and current.start > t then
+		current.start = t -- a test run waiting to start: now (it keeps its key and its reminder)
+	elseif mode == "run" then
 		local rs = runs[eventId]
 		local key = if rs and rs.phase == "Gathering" then rs.key else nil
 		if not key then
@@ -489,7 +610,7 @@ function EventService.devStart(eventId: string, skipGathering: boolean?): boolea
 			key = `{eventId}:dev{overrideCount}`
 		end
 		overrides[eventId] = { start = t - event.gatherSeconds, key = key }
-	elseif not current then
+	elseif mode == "now" and not current then
 		overrideCount += 1
 		overrides[eventId] = { start = t, key = `{eventId}:dev{overrideCount}` }
 	end

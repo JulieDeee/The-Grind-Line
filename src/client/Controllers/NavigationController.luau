@@ -4,6 +4,9 @@
 --   * a gold pin over the job site with the customer's name and the distance, and a ring on the
 --     ground where the job is.
 -- Everything here is local to this player. The server decides when they have arrived.
+--
+-- Community events (Milestone 5A.2, EventController) use the same guide for a run's next
+-- checkpoint. A job always comes first: the two never happen together, but a job's guide wins.
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -41,7 +44,9 @@ type JobInfo = {
 	stopName: string?,
 }
 
-local job: JobInfo? = nil
+local job: JobInfo? = nil -- what the guide shows: the job's, or else the event's
+local jobInfo: JobInfo? = nil
+local eventInfo: JobInfo? = nil
 local guide: { [string]: any }? = nil -- the trail, pin and ring while heading to a job
 local route: { Vector3 } = {}
 local routeFrom: Vector3? = nil
@@ -265,11 +270,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 	end
 end
 
-local function setJob(info: unknown, message: unknown)
-	local nextJob = if type(info) == "table" then info :: any else nil
-	if nextJob and (typeof(nextJob.target) ~= "Vector3" or type(nextJob.npcId) ~= "string") then
-		nextJob = nil
-	end
+local function show(nextJob: JobInfo?)
 	local previous = job
 	local wasHeading = previous ~= nil and (previous.phase == "Travel" or previous.leading == true)
 	job = nextJob
@@ -281,7 +282,41 @@ local function setJob(info: unknown, message: unknown)
 	else
 		clearGuide()
 	end
+end
+
+local function setJob(info: unknown, message: unknown)
+	local nextJob = if type(info) == "table" then info :: any else nil
+	if nextJob and (typeof(nextJob.target) ~= "Vector3" or type(nextJob.npcId) ~= "string") then
+		nextJob = nil
+	end
+	jobInfo = nextJob
+	show(jobInfo or eventInfo)
 	local _ = message -- shown by the HUD
+end
+
+-- A community event's next spot (`name` on the pin), or nil to stop guiding.
+function NavigationController.setEventTarget(target: Vector3?, name: string?)
+	if target then
+		local same = eventInfo ~= nil and (eventInfo.target - target).Magnitude < 0.5
+		if same then
+			eventInfo.stopName = name
+			return
+		end
+		eventInfo = {
+			npcId = "",
+			jobId = "Event",
+			address = name or "",
+			target = target,
+			phase = "Travel",
+			leading = true,
+			stopName = name,
+		}
+	elseif eventInfo then
+		eventInfo = nil
+	else
+		return -- nothing changed
+	end
+	show(jobInfo or eventInfo)
 end
 
 local function update()

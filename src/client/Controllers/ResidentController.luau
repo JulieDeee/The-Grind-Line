@@ -153,6 +153,8 @@ local function build(b: Body): boolean
 			d.CanQuery = false
 			d.CanTouch = false
 			d.Massless = true
+			-- touches nothing (ResidentService): Roblox turns the torso's collision back on
+			d.CollisionGroup = "Residents"
 		end
 	end
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?

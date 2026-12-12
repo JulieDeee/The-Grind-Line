@@ -1,10 +1,14 @@
 --!strict
--- Community events on screen (Milestone 5A.1; the server's EventService decides everything):
+-- Community events on screen (Milestones 5A.1 and 5A.2; the server's EventService decides
+-- everything):
 --   * a reminder before an event, if the player has reminders on;
---   * while one gathers: a banner with the countdown, and a circle where to stand;
---   * taking part: the banner says how far along you are, with a Leave button (no penalty), and a
---     ring and a light column mark the next checkpoint;
---   * a confirmed completion: the rewards.
+--   * a temporary banner over the way in to the meeting point (Config/Events `banner`), from the
+--     reminder time until the run is over, with the countdown on it;
+--   * while one gathers: the HUD banner with the countdown, and a circle where to stand;
+--   * running: the HUD banner shows how much of the route is done, the next landmark and the time
+--     left, with a Leave button (no penalty) and a progress bar under it. The navigation guide
+--     (NavigationController) leads to the next checkpoint; the two after it show as faint rings;
+--   * a confirmed completion: confetti and a summary card.
 -- Everything drawn here is only on this player's screen. Nothing shows during a job. The phone's
 -- Community app (Milestone 5A.4) will show the schedule and Fitness.
 
@@ -12,8 +16,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Events = require(ReplicatedStorage.Shared.Config.Events)
+local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local NavigationController = require(script.Parent.NavigationController)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -30,39 +38,195 @@ local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
+local function plain(p: BasePart)
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+end
+
 -- A flat ring of short glowing pieces on the ground (cheap on phones: no meshes, no shadows).
-local function ring(parent: Instance, radius: number, pieces: number, color: Color3): Model
+local function ring(
+	parent: Instance,
+	radius: number,
+	pieces: number,
+	color: Color3,
+	transparency: number
+): Model
 	local model = Instance.new("Model")
 	model.Name = "Ring"
 	local length = 2 * math.pi * radius / pieces * 0.6
 	for i = 1, pieces do
 		local a = (i / pieces) * 2 * math.pi
 		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		plain(p)
+		p.CastShadow = false
 		p.Material = Enum.Material.Neon
 		p.Color = color
-		p.Transparency = 0.25
+		p.Transparency = transparency
 		p.Size = Vector3.new(length, 0.12, 0.5)
-		p.CFrame = CFrame.new(math.cos(a) * radius, 0, math.sin(a) * radius)
-			* CFrame.Angles(0, -a + math.pi / 2, 0)
+		p:SetAttribute(
+			"Rel",
+			CFrame.new(math.cos(a) * radius, 0, math.sin(a) * radius) * CFrame.Angles(0, -a + math.pi / 2, 0)
+		)
 		p.Parent = model
 	end
 	model.Parent = parent
 	return model
 end
 
-local function place(model: Model, x: number, y: number, z: number, centerOffset: CFrame?)
-	local base = CFrame.new(x, y + 0.08, z)
+local function place(model: Model, at: Vector3)
+	local base = CFrame.new(at + Vector3.new(0, 0.08, 0))
 	for _, p in model:GetChildren() do
 		if p:IsA("BasePart") then
-			local rel = p:GetAttribute("Rel") :: CFrame?
-			if not rel then
-				rel = p.CFrame
-				p:SetAttribute("Rel", rel)
-			end
-			p.CFrame = base * (centerOffset or CFrame.identity) * (rel :: CFrame)
+			p.CFrame = base * (p:GetAttribute("Rel") :: CFrame)
 		end
 	end
+end
+
+-- The ground under (x, z): the first solid surface below a point 20 studs above `nearY` (solid
+-- only, so tree leaves over a path never count).
+local groundCache: { [string]: number } = {}
+local function groundAt(x: number, z: number, nearY: number, ignore: { Instance }): Vector3
+	local key = `{x},{z}`
+	local y = groundCache[key]
+	if not y then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.RespectCanCollide = true
+		local skip = table.clone(ignore)
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				table.insert(skip, p.Character)
+			end
+		end
+		params.FilterDescendantsInstances = skip
+		local hit = Workspace:Raycast(Vector3.new(x, nearY + 20, z), Vector3.new(0, -60, 0), params)
+		y = if hit then hit.Position.Y else nearY
+		groundCache[key] = y
+	end
+	return Vector3.new(x, y :: number, z)
+end
+
+-- The start and finish banner: two poles on weighted feet, a top bar and a printed vinyl banner,
+-- readable from both sides. Its second line is set every render.
+local function buildArch(
+	parent: Instance,
+	cfg: { x: number, z: number, yaw: number, width: number },
+	groundY: number
+): (Model, { TextLabel })
+	local model = Instance.new("Model")
+	model.Name = "RunningClubBanner"
+	local origin = CFrame.new(cfg.x, groundY, cfg.z) * CFrame.Angles(0, cfg.yaw, 0)
+	local metal = Color3.fromRGB(58, 62, 68)
+	local half = cfg.width / 2
+	local function part(name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		plain(p)
+		p.Size = size
+		p.CFrame = origin * cf
+		p.Color = color
+		p.Material = material
+		p.Parent = model
+		return p
+	end
+	for _, side in { -1, 1 } do
+		local x = side * half
+		part(
+			"Foot",
+			Vector3.new(1.8, 0.5, 1.8),
+			CFrame.new(x, 0.25, 0),
+			Color3.fromRGB(150, 150, 146),
+			Enum.Material.Concrete
+		)
+		local pole = part(
+			"Pole",
+			Vector3.new(11.6, 0.45, 0.45),
+			CFrame.new(x, 0.5 + 5.8, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			metal,
+			Enum.Material.Metal
+		)
+		pole.Shape = Enum.PartType.Cylinder
+		local cap =
+			part("Cap", Vector3.new(0.6, 0.6, 0.6), CFrame.new(x, 12.35, 0), metal, Enum.Material.Metal)
+		cap.Shape = Enum.PartType.Ball
+	end
+	local bar =
+		part("Bar", Vector3.new(cfg.width, 0.25, 0.25), CFrame.new(0, 11.9, 0), metal, Enum.Material.Metal)
+	bar.Shape = Enum.PartType.Cylinder
+	local banner = part(
+		"Banner",
+		Vector3.new(cfg.width - 1.2, 3.2, 0.08),
+		CFrame.new(0, 10, 0),
+		C.Navy,
+		Enum.Material.Fabric
+	)
+	-- a gold hem along the bottom, like a printed race banner
+	part("Hem", Vector3.new(cfg.width - 1.2, 0.22, 0.1), CFrame.new(0, 8.5, 0), C.Gold, Enum.Material.Fabric)
+	local subs: { TextLabel } = {}
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = face
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 40
+		gui.LightInfluence = 0.6
+		gui.MaxDistance = 220
+		gui.Parent = banner
+		local title = Instance.new("TextLabel")
+		title.BackgroundTransparency = 1
+		title.Size = UDim2.fromScale(1, 0.58)
+		title.Font = Theme.Fonts.Bold
+		title.TextScaled = true
+		title.TextColor3 = C.White
+		title.Text = "MAPLEWOOD RUNNING CLUB"
+		title.Parent = gui
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0.12, 0)
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0.05, 0), UDim.new(0.05, 0)
+		pad.Parent = title
+		local sub = Instance.new("TextLabel")
+		sub.BackgroundTransparency = 1
+		sub.Position = UDim2.fromScale(0, 0.58)
+		sub.Size = UDim2.fromScale(1, 0.34)
+		sub.Font = Theme.Fonts.Bold
+		sub.TextScaled = true
+		sub.TextColor3 = C.Gold
+		sub.Text = ""
+		sub.Parent = gui
+		table.insert(subs, sub)
+	end
+	model.Parent = parent
+	return model, subs
+end
+
+-- Confetti from the player for a moment.
+local function confetti()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not (root and root:IsA("BasePart")) then
+		return
+	end
+	local a = Instance.new("Attachment")
+	a.Position = Vector3.new(0, 2.5, 0)
+	a.Parent = root
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C.Gold),
+		ColorSequenceKeypoint.new(0.5, C.Emerald),
+		ColorSequenceKeypoint.new(1, C.White),
+	})
+	e.Size = NumberSequence.new(0.35, 0.15)
+	e.Lifetime = NumberRange.new(1.2, 2)
+	e.Speed = NumberRange.new(10, 18)
+	e.SpreadAngle = Vector2.new(40, 40)
+	e.Acceleration = Vector3.new(0, -22, 0)
+	e.Drag = 1.5
+	e.RotSpeed = NumberRange.new(-200, 200)
+	e.Rate = 0
+	e.LightEmission = 0.4
+	e.Parent = a
+	e:Emit(70)
+	task.delay(3, function()
+		a:Destroy()
+	end)
 end
 
 function EventController.Start()
@@ -72,7 +236,7 @@ function EventController.Start()
 	gui.IgnoreGuiInset = false
 	gui.DisplayOrder = 4
 
-	-- The banner: top-center, below the HUD's toast.
+	-- The HUD banner: top-center, below the toast.
 	local banner = Instance.new("Frame")
 	banner.Name = "Banner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
@@ -104,7 +268,6 @@ function EventController.Start()
 	label.Font = Theme.Fonts.Bold
 	label.TextSize = 16
 	label.TextColor3 = C.White
-	label.RichText = true
 	label.Text = ""
 	label.Parent = banner
 	local leave = Instance.new("TextButton")
@@ -120,6 +283,89 @@ function EventController.Start()
 	leave.Parent = banner
 	local leaveCorner = corner:Clone()
 	leaveCorner.Parent = leave
+	-- how much of the route is done: a bar just under the banner
+	local track = Instance.new("Frame")
+	track.Name = "Progress"
+	track.AnchorPoint = Vector2.new(0.5, 0)
+	track.Position = UDim2.new(0.5, 0, 0, 110)
+	track.Size = UDim2.fromOffset(240, 6)
+	track.BackgroundColor3 = C.Navy
+	track.BackgroundTransparency = 0.2
+	track.BorderSizePixel = 0
+	track.Visible = false
+	track.Parent = gui
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = C.Emerald
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.Parent = track
+	for _, f in { track, fill } do
+		local c = Instance.new("UICorner")
+		c.CornerRadius = Theme.CornerPill
+		c.Parent = f
+	end
+
+	-- The completion card: centered, with what the run gave.
+	local card = Instance.new("Frame")
+	card.Name = "RunComplete"
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.42)
+	card.Size = UDim2.fromOffset(300, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.BackgroundColor3 = C.Navy
+	card.BackgroundTransparency = 0.05
+	card.Visible = false
+	card.Parent = gui
+	local cardCorner = Instance.new("UICorner")
+	cardCorner.CornerRadius = Theme.CornerCard
+	cardCorner.Parent = card
+	local cardStroke = Instance.new("UIStroke")
+	cardStroke.Color = C.Gold
+	cardStroke.Thickness = 2
+	cardStroke.Parent = card
+	local cardPad = Instance.new("UIPadding")
+	cardPad.PaddingTop, cardPad.PaddingBottom = UDim.new(0, 16), UDim.new(0, 14)
+	cardPad.PaddingLeft, cardPad.PaddingRight = UDim.new(0, 18), UDim.new(0, 18)
+	cardPad.Parent = card
+	local cardList = Instance.new("UIListLayout")
+	cardList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	cardList.Padding = UDim.new(0, 6)
+	cardList.SortOrder = Enum.SortOrder.LayoutOrder
+	cardList.Parent = card
+	local function cardLine(order: number, size: number, color: Color3, bold: boolean): TextLabel
+		local l = Instance.new("TextLabel")
+		l.LayoutOrder = order
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(1, 0, 0, size + 6)
+		l.Font = if bold then Theme.Fonts.Bold else Theme.Fonts.Medium
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextWrapped = true
+		l.Text = ""
+		l.Parent = card
+		return l
+	end
+	local cardTitle = cardLine(1, 24, C.Gold, true)
+	local cardName = cardLine(2, 14, C.OffWhite, false)
+	local cardXp = cardLine(3, 20, C.White, true)
+	local cardLevel = cardLine(4, 18, C.Emerald, true)
+	local cardStats = cardLine(5, 14, C.OffWhite, false)
+	local doneButton = Instance.new("TextButton")
+	doneButton.LayoutOrder = 6
+	doneButton.Size = UDim2.fromOffset(150, 44)
+	doneButton.BackgroundColor3 = C.EmeraldDark
+	doneButton.Font = Theme.Fonts.Bold
+	doneButton.TextSize = 17
+	doneButton.TextColor3 = C.White
+	doneButton.Text = "Nice run!"
+	doneButton.Parent = card
+	local doneCorner = corner:Clone()
+	doneCorner.Parent = doneButton
+	local cardToken = 0
+	doneButton.Activated:Connect(function()
+		card.Visible = false
+	end)
+
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- Markers in the world (this player's screen only).
@@ -127,42 +373,51 @@ function EventController.Start()
 	folder.Name = "EventMarkers"
 	folder.Parent = Workspace
 	local meetingRing: Model? = nil
-	local checkpoint: Model? = nil
+	local aheadRings: { Model } = {}
+	local arch: Model? = nil
+	local archSubs: { TextLabel } = {}
 
 	local function setMeetingRing(view: { [string]: any }?)
 		if view then
 			local m = view.meeting
 			if not meetingRing then
-				meetingRing = ring(folder, m.radius, 36, C.Emerald)
+				meetingRing = ring(folder, m.radius, 36, C.Emerald, 0.25)
 			end
-			place(meetingRing :: Model, m.x, m.y, m.z)
+			place(meetingRing :: Model, Vector3.new(m.x, m.y, m.z))
 		elseif meetingRing then
 			meetingRing:Destroy()
 			meetingRing = nil
 		end
 	end
 
-	local function setCheckpoint(spot: { [string]: any }?)
-		if spot then
-			if not checkpoint then
-				local model = ring(folder, 5, 16, C.Gold)
-				local column = Instance.new("Part")
-				column.Name = "Column"
-				column.Shape = Enum.PartType.Cylinder
-				column.Anchored, column.CanCollide, column.CanQuery, column.CanTouch, column.CastShadow =
-					true, false, false, false, false
-				column.Material = Enum.Material.Neon
-				column.Color = C.Gold
-				column.Transparency = 0.55
-				column.Size = Vector3.new(24, 1.2, 1.2)
-				column.CFrame = CFrame.new(0, 12, 0) * CFrame.Angles(0, 0, math.pi / 2)
-				column.Parent = model
-				checkpoint = model
+	local function setAhead(spots: { Vector3 })
+		for i = #aheadRings, #spots + 1, -1 do
+			aheadRings[i]:Destroy()
+			aheadRings[i] = nil
+		end
+		for i, spot in spots do
+			if not aheadRings[i] then
+				aheadRings[i] = ring(folder, 3.5, 12, C.White, 0.55)
 			end
-			place(checkpoint :: Model, spot.x, spot.y, spot.z)
-		elseif checkpoint then
-			checkpoint:Destroy()
-			checkpoint = nil
+			place(aheadRings[i], spot)
+		end
+	end
+
+	local function setArch(view: { [string]: any }?, sub: string?)
+		local cfg = if view then Events.byId[view.id] else nil
+		local bannerCfg = cfg and cfg.banner
+		if view and bannerCfg then
+			if not arch then
+				local g = groundAt(bannerCfg.x, bannerCfg.z, view.meeting.y, { folder })
+				arch, archSubs = buildArch(folder, bannerCfg, g.Y)
+			end
+			for _, l in archSubs do
+				l.Text = sub or ""
+			end
+		elseif arch then
+			arch:Destroy()
+			arch = nil
+			archSubs = {}
 		end
 	end
 
@@ -178,19 +433,55 @@ function EventController.Start()
 		local t = Workspace:GetServerTimeNow()
 		local text: string? = nil
 		local showLeave = false
-		local ringView, nextSpot = nil, nil
+		local ringView = nil
+		local archView, archSub = nil, nil
+		local navTarget: Vector3?, navName: string? = nil, nil
+		local ahead: { Vector3 } = {}
+		local percent: number? = nil
 		leaveId = nil
 		for _, v in views do
+			local cfg = Events.byId[v.id]
+			-- the banner over the way in: from the reminder time until the run is over
+			if cfg and not archView then
+				local from = v.start - (cfg.notifyBefore or 0)
+				if v.phase == "Upcoming" and t >= from then
+					archView, archSub = v, `Next run in {clock(v.start - t)}  ·  Level {v.level}+`
+				elseif v.phase == "Gathering" then
+					archView, archSub = v, `Gather here  ·  starts in {clock(v.activeAt - t)}`
+				elseif v.phase == "Active" then
+					archView, archSub = v, "Run in progress  ·  Finish here"
+				elseif v.phase == "Completed" then
+					archView, archSub = v, "Thanks for running!"
+				end
+			end
+			if text then
+				continue
+			end
 			local me = v.me
-			if me and me.status == "Running" then
-				text =
-					`🏃 {v.name}  ·  checkpoint {me.done + 1} of {me.total}  ·  {clock(v.endsAt - t)} left`
-				showLeave, leaveId, nextSpot = true, v.id, me.next
-				break
+			local route = cfg and cfg.route
+			if me and me.status == "Running" and v.phase == "Active" and cfg and route then
+				local m = cfg.meetingPoint
+				local i = me.done + 1
+				local cp = route.checkpoints[i]
+				local root = player.Character
+					and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local pos = if root then root.Position else Vector3.new(m.x, m.y, m.z)
+				local f = EventRoute.fraction(route, m.x, m.z, me.done, pos.X, pos.Z)
+				percent = f
+				local landmark = EventRoute.nextLandmark(route, me.done) or "the finish"
+				text = `🏃 {math.floor(f * 100)}%  ·  next: {landmark}  ·  {clock(v.endsAt - t)} left`
+				showLeave, leaveId = true, v.id
+				if cp then
+					navTarget = groundAt(cp.x, cp.z, m.y, { folder })
+					navName = cp.name or `Checkpoint {i} of {#route.checkpoints}`
+					for k = i + 1, math.min(i + 2, #route.checkpoints) do
+						local nextCp = route.checkpoints[k]
+						table.insert(ahead, groundAt(nextCp.x, nextCp.z, m.y, { folder }))
+					end
+				end
 			elseif me and me.status == "Gathered" and v.phase == "Gathering" then
 				text = `✅ You're in!  The run starts in {clock(v.activeAt - t)}. Stay in the circle.`
 				showLeave, leaveId, ringView = true, v.id, v
-				break
 			elseif v.phase == "Gathering" and v.canJoin and not onJob then
 				text = `🏃 {v.name} is gathering at {v.meeting.name}  ·  {clock(v.activeAt - t)}`
 				ringView = v
@@ -200,10 +491,14 @@ function EventController.Start()
 			text = flash.text
 		end
 		setMeetingRing(ringView)
-		setCheckpoint(nextSpot)
+		setArch(archView, archSub)
+		setAhead(if onJob then {} else ahead)
+		NavigationController.setEventTarget(if onJob then nil else navTarget, navName)
 		banner.Visible = text ~= nil and not onJob
 		label.Text = text or ""
 		leave.Visible = showLeave
+		track.Visible = percent ~= nil and not onJob
+		fill.Size = UDim2.fromScale(percent or 0, 1)
 	end
 
 	local function setViews(v: any)
@@ -224,6 +519,44 @@ function EventController.Start()
 		render()
 	end
 
+	local function rewardParts(arg: { [string]: any }): { string }
+		local parts = {}
+		if (arg.fitnessXp or 0) > 0 then
+			table.insert(parts, `+{arg.fitnessXp} Fitness XP`)
+		end
+		if (arg.playerXp or 0) > 0 then
+			table.insert(parts, `+{arg.playerXp} XP`)
+		end
+		return parts
+	end
+
+	local function showCard(arg: { [string]: any })
+		cardToken += 1
+		local token = cardToken
+		cardTitle.Text = "Run complete! 🎉"
+		cardName.Text = arg.name or ""
+		cardXp.Text = table.concat(rewardParts(arg), "   ")
+		cardLevel.Text = if arg.leveledUp then `Level {arg.level}!` else ""
+		cardLevel.Visible = arg.leveledUp == true
+		local stats = {}
+		if type(arg.completed) == "number" and arg.completed > 0 then
+			table.insert(
+				stats,
+				if arg.completed == 1 then "Your first group run" else `Group runs: {arg.completed}`
+			)
+		end
+		if type(arg.distance) == "number" and arg.distance > 0 then
+			table.insert(stats, Format.distance(arg.distance))
+		end
+		cardStats.Text = table.concat(stats, "  ·  ")
+		card.Visible = true
+		task.delay(12, function()
+			if cardToken == token then
+				card.Visible = false
+			end
+		end)
+	end
+
 	Net.event("EventUpdate").OnClientEvent:Connect(function(kind: any, arg: any)
 		if kind == "Reminder" then
 			for _, v in views do
@@ -236,13 +569,7 @@ function EventController.Start()
 			end
 			render()
 		elseif kind == "Reward" and type(arg) == "table" then
-			local parts = {}
-			if (arg.fitnessXp or 0) > 0 then
-				table.insert(parts, `+{arg.fitnessXp} Fitness XP`)
-			end
-			if (arg.playerXp or 0) > 0 then
-				table.insert(parts, `+{arg.playerXp} XP`)
-			end
+			local parts = rewardParts(arg)
 			if arg.leveledUp then
 				table.insert(parts, `Level {arg.level}!`)
 			end
@@ -250,6 +577,8 @@ function EventController.Start()
 				text = `🏅 {arg.name} complete!  {table.concat(parts, "  ·  ")}`,
 				untilAt = Workspace:GetServerTimeNow() + 8,
 			}
+			confetti()
+			showCard(arg)
 			render()
 		else
 			setViews(kind)
@@ -267,10 +596,10 @@ function EventController.Start()
 			setViews(result)
 		end
 	end)
-	-- The countdowns tick on their own.
+	-- The countdowns and the progress tick on their own.
 	task.spawn(function()
 		while true do
-			task.wait(0.5)
+			task.wait(0.25)
 			render()
 		end
 	end)

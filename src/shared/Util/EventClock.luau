@@ -43,7 +43,8 @@ function EventClock.lastStart(timing: Timing, t: number): number
 end
 
 -- Where the event is at time `t`. `override` (Studio testing) is a start time that replaces the
--- schedule until that run is over.
+-- schedule until that run is over; before it comes, it's the upcoming run if it's sooner than the
+-- scheduled one.
 function EventClock.at(timing: Timing, t: number, override: number?): Now
 	local run = EventClock.runAt(timing, EventClock.lastStart(timing, t))
 	if override and t >= override and t < EventClock.runAt(timing, override).doneAt then
@@ -56,7 +57,11 @@ function EventClock.at(timing: Timing, t: number, override: number?): Now
 	elseif t < run.doneAt then
 		return { phase = "Completed", run = run }
 	end
-	return { phase = "Upcoming", run = EventClock.runAt(timing, run.start + timing.schedule.period) }
+	local nextStart = run.start + timing.schedule.period
+	if override and override > t and override < nextStart then
+		nextStart = override
+	end
+	return { phase = "Upcoming", run = EventClock.runAt(timing, nextStart) }
 end
 
 -- The same key for a run on every server.

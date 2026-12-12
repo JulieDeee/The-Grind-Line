@@ -15,6 +15,7 @@
 -- resident's position at any moment, worked out from the plan.
 
 local HttpService = game:GetService("HttpService")
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -282,6 +283,19 @@ end
 function ResidentService.activity(npcId: string): string?
 	local l = live[npcId]
 	return l and l.plan.activity
+end
+
+-- The collision group every drawn body (customers and pedestrians, ResidentController) goes in.
+-- It touches nothing, so nobody walking about can block or push a player. (Roblox turns a
+-- humanoid's torso collision back on, so switching CanCollide off isn't enough.) Only the server
+-- can make the group; it reaches every screen from here.
+local BODY_GROUP = "Residents"
+
+function ResidentService.Init()
+	PhysicsService:RegisterCollisionGroup(BODY_GROUP)
+	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
+		PhysicsService:CollisionGroupSetCollidable(BODY_GROUP, group.name, false)
+	end
 end
 
 function ResidentService.Start()

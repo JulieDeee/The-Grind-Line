@@ -1,7 +1,7 @@
 # Milestone 5A: Running Club, Community and Fitness (technical plan)
 
-Status: **Phase 5A.1 built and tested in Studio, 2026-12-12** (see the report at the end).
-Phases 5A.2 to 5A.6 wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
+Status: **Phases 5A.1 and 5A.2 built and tested in Studio, 2026-12-12** (see the reports at the
+end). Phases 5A.3 to 5A.6 wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
 
 Milestone 5's Phase 5.5 checks are still open in
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). `checkpoint-upgrades` waits for them.
@@ -13,7 +13,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | Phase | What | Roadmap |
 |---|---|---|
 | 5A.1 ✅ | **Community Events foundation:** the scheduler, the event states, signing in, the server's completion check, rewards given once, saved statistics, calls paused during an event, the Studio trigger. The Running Club is configured on a temporary park-loop route. | S1 |
-| 5A.2 | **Maplewood Running Club:** the real route through Maplewood, checkpoints you can see, the navigation arrow to the next checkpoint, the two joggers leading the run. | S2 |
+| 5A.2 ✅ | **Maplewood Running Club:** the real route through Maplewood, checkpoints you can see, the navigation arrow to the next checkpoint, the two joggers leading the run. | S2 |
 | 5A.3 | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
 | 5A.4 | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
 | 5A.5 | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
@@ -136,11 +136,13 @@ No save version change is needed: ProfileStore fills in new fields.
 
 ### Studio only
 
-The dev panel gets two buttons:
+The dev panel gets three buttons:
 - **Run Club now:** the gathering starts right away, on this server only;
-- **Start run:** skips the rest of the gathering.
+- **Start run:** skips the rest of the gathering;
+- **In 5 min** (5A.2): a run 5 minutes and 5 seconds away, so its reminder comes in 5 seconds.
 
-The server ignores both outside Studio. The real schedule carries on after the test run.
+There's also an `AddXp` dev action (no button), used to test "Level N!". The server ignores all of
+them outside Studio. The real schedule carries on after the test run.
 
 ## Compatibility review
 
@@ -151,7 +153,7 @@ The server ignores both outside Studio. The real schedule carries on after the t
 | **Player XP and levels** | Same `ProgressionService.addXp` as jobs. |
 | **Pay, stars, skills, inventory** | Not touched. Events can't give them (Lune test). |
 | **Equipment and movement speed** | Unchanged in 5A.1. 5A.3 brings `MovementService`, which takes over the dog-walk speed from `EquipmentService`. |
-| **Pedestrians and residents** | No change in 5A.1. In 5A.2 two joggers borrow their roles during a run. |
+| **Pedestrians and residents** | 5A.2: the jogger and one other pedestrian are borrowed as pacers, then go back to their routines; still 6 pedestrians. Every drawn body is now in a collision group that touches nothing, so none can block a player. |
 | **Phone and HUD** | The phone's Grind Line app shows "Calls paused: Running Club". The event banner sits below the toast, and job cards never show at the same time. |
 | **Dev panel** | Two new buttons, Studio only. |
 | **Multiplayer** | Each player has their own sign-in, progress and reward. The run is the same for everyone. |
@@ -206,3 +208,115 @@ Highlights:
 - a real phone.
 
 **Next:** Phase 5A.2, after your review.
+
+## Phase 5A.2 report (2026-12-12)
+
+**The route:** "the Running Club route", 50 checkpoints, about 1,800 studs (504 m on the card). It
+replaces the temporary 7 laps of the park loop. It starts and finishes at the fountain and goes:
+- **the park:** fountain, the gazebo, down the east side of the park loop, the side path, the
+  playground gate;
+- **Main Street, north side:** east to Maple Ave, across the **Maple Ave north crosswalk**;
+- **the Community Center:** up the east sidewalk of Maple Ave to the forecourt, past the benches,
+  down the south walk and the path to Main Street;
+- **Main Street shops:** east along the shop fronts to Hartwell Hardware and back;
+- **across the shops crosswalk** to the south side;
+- **Oak Ln:** west past the houses, across the **Maple Ave south crosswalk**, on to the end of the
+  street;
+- **the green and Birch Ct:** down the green path, east along Birch Ct's north sidewalk, up Maple
+  Ave's west sidewalk;
+- **back:** across the **Main Street west crosswalk**, west on the north sidewalk, up the promenade to
+  the fountain.
+
+The way round:
+- Roads are crossed only on the four painted crosswalks (a Lune test checks each crossing).
+- Every checkpoint was checked for lamp posts, sign posts and benches. Three crossings were moved 2
+  studs off a post or lamp, and two points were added so the forecourt goes round the benches.
+- Oak Ln is the south side of Main Street, and Main Street's only crosswalks are at Maple Ave and the
+  shops. So the run goes out to the hardware store and back along the shop fronts, and the north
+  sidewalk between the park and Maple Ave is run twice (out and home).
+
+**Timing:**
+- The lead jogger runs 14 studs/s and takes about 2 min 8 s.
+- A player at walking speed (16) takes about 1 min 52 s.
+- The run's time is 4 min 30 s (`durationSeconds` 270, was 240). Someone at half walking speed
+  (8 studs/s) still finishes with half a minute to spare.
+- Nobody has to keep up with a jogger: completion is the checkpoints, as in 5A.1.
+- Wandering off now allows 30 s, up from 20, because of the longer route.
+
+**The two joggers:**
+- Maplewood has 6 pedestrians, and only 1 is a jogger at a time. So the run borrows the jogger plus
+  one other pedestrian (never a dog walker). It prefers one who is out of sight; otherwise the one
+  farthest from every player. That one changes into the other runner's clothes.
+- Nobody is added: there are still 6 pedestrians.
+- They're borrowed when the gathering opens (only if someone in the server is level 3+). They jog to
+  the fountain and wait there facing the gazebo.
+- When the run starts, the leader goes first at 14 studs/s and the other 3 s later at 11, at the
+  back. They wait a moment at each crosswalk.
+- When each finishes (or the run ends), they go back to their routine. The real jogger jogs on. The
+  borrowed one walks off the map edge and comes back as themself (shopper, casual walker) in their
+  own clothes.
+- If nobody signs in, both are let go when the run would start.
+- Like every pedestrian, they're drawn on each screen and can't touch players.
+
+**Fixed: residents and pedestrians could block players.** It was found in this testing and was there
+before 5A.2. Roblox turns a humanoid's torso collision back on, so a player walking into a standing
+resident stopped there. Every drawn body is now in a "Residents" collision group that touches
+nothing (made by `ResidentService`, used by `ResidentController`). In the retest the player walked
+straight through.
+
+**On screen (`EventController`):**
+- **The banner:** a temporary start and finish banner over the promenade, just south of the
+  fountain. It has two metal poles on concrete feet and a navy fabric banner with a gold hem: "MAPLEWOOD RUNNING
+  CLUB", readable from both sides. It shows from the reminder time until the run is over. Its second
+  line changes: "Next run in 4:59 · Level 3+", then "Gather here · starts in 0:39", then "Run in
+  progress · Finish here", then "Thanks for running!". It's on each player's screen only and can't
+  be bumped into.
+- **The gathering:** the countdown banner and the circle at the fountain (from 5A.1).
+- **Running:**
+  - the HUD shows "🏃 44% · next: Oak Ln · 2:22 left", with Leave and a green progress bar under it;
+  - the navigation trail and pin (the same as for jobs) lead to the next checkpoint, named when
+    it's a landmark;
+  - faint rings mark the two checkpoints after it;
+  - a job's guide always comes first.
+- **Finishing:** confetti, a summary card ("Run complete! 🎉", +100 Fitness XP +25 XP, "Level N!"
+  when it levels you, "Your first group run" or "Group runs: N", the distance) with a 44-px "Nice
+  run!" button. The card closes by itself after 12 s.
+- **The reminder (optional):** 5 minutes before, for players with reminders on (5A.1). The banner
+  also appears then.
+
+**Unchanged rules (all tested again or by Lune):**
+- level 3;
+- every hour;
+- a 60-second gathering;
+- at least 1 real player;
+- 100 Fitness XP and 25 XP, nothing else;
+- no penalties;
+- jobs never interrupted;
+- duty status restored;
+- no rankings, fatigue or paid boosts.
+
+**Changed files:**
+- `Config/Events` (the route, `pacers`, `banner`);
+- `Util/EventRoute` (`fraction`, `nextLandmark`);
+- `Util/EventClock` (a Studio test run can be the next upcoming run);
+- `EventService` (pacer hooks, the card's details);
+- `PedestrianService` (borrowing, pacing and letting go of runners);
+- `EventController`;
+- `NavigationController` (`setEventTarget`);
+- `ResidentService` and `ResidentController` (the collision group);
+- `DevService` and `DevPanelController` ("In 5 min" button, an `AddXp` action for testing);
+- `tests/run.luau` (5 new tests, 143 in all).
+
+**Tested in Studio:** see
+[Part F3 of the master checklist](MASTER_TEST_CHECKLIST.md#f3-phase-5a2-claude-in-studio-one-player-studio-play-2026-12-12).
+That includes the three 5A.1 tests that were still open: the reminder, "Level N!" and the phone's
+paused text.
+
+**Not yet tested:** in Part F2:
+- two players;
+- disconnects;
+- saves in the published game;
+- two servers;
+- a real phone, which now includes the 5A.2 screens.
+
+**Next:** Phase 5A.3, after your review.
