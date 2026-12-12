@@ -2,8 +2,10 @@
 
 Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation), Phase 5.2
 (Shopping and Inventory apps) and Phase 5.3 (functional equipment upgrades) done 2026-12-11**; see
-the reports below. 5.2's published-game tests are still open. Next: Phase 5.4, pro looks.
-`checkpoint-living-maplewood` still waits for the four Milestone 4 verification tests.
+the reports below. Phase 5.4 (Hartwell appearance) approved as Studio complete. Phase 5.5 (final
+testing) is **paused** while Milestone 5A goes ahead ([MILESTONE_5A_PLAN.md](MILESTONE_5A_PLAN.md)).
+Its open tests are in [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). Neither
+`checkpoint-living-maplewood` nor `checkpoint-upgrades` is made until they pass.
 
 Goal: the phone's Shopping app sells professional equipment for every applicable Maplewood job, and
 the Inventory app shows what you own and which gear each job uses. Each item gives its own benefit,

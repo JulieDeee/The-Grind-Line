@@ -74,6 +74,15 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetInventory = "RemoteFunction",
 	-- Server -> client: the same, after every change.
 	InventoryUpdate = "RemoteEvent",
+	-- Server -> client: community events (Milestone 5A, EventService). ({ EventView }) each event's
+	-- phase and times plus this player's own part in it; sent on each change. ("Reminder", eventId)
+	-- before one starts; ("Reward", { eventId, fitnessXp, playerXp, level, leveledUp }) after a
+	-- confirmed completion.
+	EventUpdate = "RemoteEvent",
+	-- Client asks once on join: { EventView }.
+	GetEvents = "RemoteFunction",
+	-- Client -> server: ("Leave", eventId) stop taking part (no penalty).
+	EventAction = "RemoteEvent",
 }
 
 local function getFolder(): Folder

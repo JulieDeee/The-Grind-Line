@@ -35,6 +35,9 @@ local Scenery = require("../src/shared/Config/Scenery")
 local Items = require("../src/shared/Config/Items")
 local Inventory = require("../src/server/Data/Inventory")
 local Gear = require("../src/shared/Util/Gear")
+local Events = require("../src/shared/Config/Events")
+local EventClock = require("../src/shared/Util/EventClock")
+local EventRoute = require("../src/shared/Util/EventRoute")
 
 local passed, failed = 0, 0
 
@@ -3126,6 +3129,140 @@ test("pay, XP, skills and stars don't depend on equipment", function()
 	end
 	eq(Jobs.LawnMowing.pay, 75, "mowing pay")
 	eq(Jobs.Gardening.pay, 50, "garden pay")
+end)
+
+-- Community events (Milestone 5A.1) ----------------------------------------------------------------
+
+test("community events: each has what the scheduler needs", function()
+	local seen = {}
+	for _, e in Events.LIST do
+		eq(seen[e.id], nil, `{e.id} unique`)
+		seen[e.id] = true
+		eq(Events.byId[e.id], e, `{e.id} lookup`)
+		eq(type(e.displayName) == "string" and #e.displayName > 0, true, `{e.id} name`)
+		eq(
+			e.schedule.period > 0 and e.schedule.offset >= 0 and e.schedule.offset < e.schedule.period,
+			true,
+			`{e.id} schedule`
+		)
+		eq(e.gatherSeconds > 0 and e.durationSeconds > 0 and e.completedSeconds >= 0, true, `{e.id} times`)
+		local total = e.gatherSeconds + e.durationSeconds + e.completedSeconds + (e.notifyBefore or 0)
+		eq(total < e.schedule.period, true, `{e.id} fits in its period`)
+		eq(e.minPlayers >= 1, true, `{e.id} needs a real player`)
+		eq(e.meetingPoint.radius > 0, true, `{e.id} meeting point`)
+		if e.kind == "Route" then
+			eq(e.route ~= nil and #(e.route :: any).checkpoints > 0, true, `{e.id} route`)
+		end
+	end
+end)
+
+test("community events reward only Fitness XP and player XP", function()
+	for _, e in Events.LIST do
+		for key, value in e.rewards :: any do
+			eq(key == "fitnessXp" or key == "playerXp", true, `{e.id} rewards {key}`)
+			eq(
+				type(value) == "number" and value >= 0 and value == math.floor(value),
+				true,
+				`{e.id} {key} amount`
+			)
+		end
+	end
+end)
+
+test("the Maplewood Running Club is the approved one", function()
+	local rc = Events.byId.RunningClub
+	eq(rc.requires.level, 3, "level 3")
+	eq(rc.schedule.period, 3600, "every hour")
+	eq(rc.schedule.offset, 0, "on the hour")
+	eq(rc.notifyBefore, 300, "reminder 5 minutes before")
+	eq(rc.gatherSeconds, 60, "60 s gathering")
+	eq(rc.minPlayers, 1, "one real player is enough")
+	eq(rc.rewards.fitnessXp, 100, "100 Fitness XP")
+	eq(rc.rewards.playerXp, 25, "25 player XP")
+	eq(rc.meetingPoint.x, -150, "the fountain")
+	eq(rc.meetingPoint.z, -108, "the fountain")
+	-- About 2–3 minutes of running at the base speed (16), and time to finish it.
+	local m = rc.meetingPoint
+	local seconds = EventRoute.length(rc.route :: any, m.x, m.z) / 16
+	eq(seconds >= 100 and seconds <= 180, true, `run length {math.floor(seconds)} s`)
+	eq(rc.durationSeconds >= seconds * 1.2, true, "time to finish at the base speed")
+end)
+
+test("event clock: the same start for any clock time, and the phases in order", function()
+	local rc = Events.byId.RunningClub
+	local hour = 1797048000 -- a whole UTC hour
+	eq(hour % 3600, 0, "test hour")
+	local function at(t)
+		return EventClock.at(rc, t)
+	end
+	eq(at(hour - 301).phase, "Upcoming", "before")
+	eq(at(hour - 301).run.start, hour, "next start")
+	eq(at(hour).phase, "Gathering", "on the hour")
+	eq(at(hour + 59.9).phase, "Gathering", "gathering")
+	eq(at(hour + 60).phase, "Active", "run starts")
+	eq(at(hour + 60 + 239).phase, "Active", "running")
+	eq(at(hour + 300).phase, "Completed", "time up")
+	eq(at(hour + 329).phase, "Completed", "completed shows")
+	eq(at(hour + 330).phase, "Upcoming", "then upcoming")
+	eq(at(hour + 330).run.start, hour + 3600, "the next hour")
+	-- Every second of an hour maps to that hour's (or the next hour's) run, never another.
+	for s = 0, 3599, 7 do
+		local now = at(hour + s)
+		eq(now.run.start == hour or now.run.start == hour + 3600, true, `second {s}`)
+		eq(EventClock.key("RunningClub", now.run), `RunningClub:{math.floor(now.run.start)}`, "key")
+	end
+	-- A Studio test start replaces the schedule for one run only.
+	local test0 = hour + 1000
+	eq(EventClock.at(rc, test0 + 10, test0).phase, "Gathering", "test run gathers")
+	eq(EventClock.at(rc, test0 + 70, test0).phase, "Active", "test run runs")
+	eq(EventClock.at(rc, test0 + 400, test0).phase, "Upcoming", "then the schedule again")
+	eq(EventClock.at(rc, test0 + 400, test0).run.start, hour + 3600, "next real run")
+end)
+
+test("route check: in order, at a real speed, never twice", function()
+	local route = {
+		radius = 9,
+		rise = 12,
+		checkpoints = { { x = 0, z = 100 }, { x = 100, z = 100 }, { x = 100, z = 0 } },
+	}
+	local p = EventRoute.start(0, 0, 0)
+	local function at(x, z, t)
+		return EventRoute.step(route, p, x, 0, z, 0, t, 24)
+	end
+	-- Skipping ahead doesn't count.
+	eq(at(100, 100, 30), false, "checkpoint 2 first")
+	eq(p.reached, 0, "nothing yet")
+	-- Teleporting there in no time doesn't count; being there at a real pace does.
+	eq(at(0, 100, 0.5), false, "too fast")
+	eq(at(0, 100, 10), true, "checkpoint 1")
+	eq(at(0, 100, 11), false, "the same one again")
+	eq(p.reached, 1, "one")
+	-- Too high above the path (flying) doesn't count.
+	eq(EventRoute.step(route, p, 100, 30, 100, 0, 30, 24), false, "too high")
+	eq(at(100, 100, 20), true, "checkpoint 2")
+	eq(EventRoute.finished(route, p), false, "not yet")
+	eq(at(100, 0, 30), true, "checkpoint 3")
+	eq(EventRoute.finished(route, p), true, "finished")
+	eq(at(100, 0, 40), false, "nothing after the end")
+	eq(math.floor(p.distance + 0.5), 300, "distance")
+	-- A runner at the fastest Fitness speed (21) along the route is never refused.
+	local q = EventRoute.start(0, 0, 0)
+	local t = 0
+	for _, cp in route.checkpoints do
+		local leg = math.sqrt((cp.x - q.lastX) ^ 2 + (cp.z - q.lastZ) ^ 2)
+		t += leg / 21
+		eq(EventRoute.step(route, q, cp.x, 0, cp.z, 0, t, Events.MAX_SPEED), true, "fit runner")
+	end
+	eq(Events.MAX_SPEED > 21, true, "the check allows the top Fitness speed")
+end)
+
+test("event saves: new fields with safe defaults, no save version change", function()
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/server/Data/Template.luau")
+	eq(src:find("EventReminders = true", 1, true) ~= nil, true, "reminders on by default")
+	eq(src:find("Events = {}", 1, true) ~= nil, true, "event statistics")
+	eq(src:find("Fitness = { XP = 0 }", 1, true) ~= nil, true, "Fitness XP")
+	eq(Migrations.CURRENT_VERSION, 5, "no migration needed")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

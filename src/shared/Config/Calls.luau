@@ -43,6 +43,7 @@ export type CallState = {
 	active: CallInfo?, -- the accepted job in progress (one at a time)
 	recent: { CallInfo }, -- newest first
 	offDuty: boolean?, -- the player switched calls off (the Grind Line app)
+	paused: string?, -- calls paused for a community event (its name; Milestone 5A)
 }
 
 -- One call the player could be offered: a job type, the customer who wants it and the site.

@@ -1,0 +1,538 @@
+--!strict
+-- Community events (Milestone 5A.1, docs/gameplay/MILESTONE_5A_PLAN.md). Runs every event in
+-- Config/Events on the real-world schedule (Util/EventClock), the same on every server:
+--   * Upcoming: an optional reminder notifyBefore seconds ahead, only to players who can join and
+--     aren't on a call or job.
+--   * Gathering: an eligible player standing at the meeting point is gathered; their job calls
+--     pause (CallService.setPaused), and stepping away undoes it.
+--   * Active: everyone gathered is signed in. The activity (a plug-in by `kind`; "Route" today)
+--     follows each one on the server and decides when they've completed it.
+--   * Completed: the run is over; everyone's calls come back.
+-- Always optional and never costs anything: leaving, respawning, wandering off or disconnecting
+-- just ends that player's part. Rewards only for a completion the server confirmed, once per run
+-- per player (in memory and in the save), and only Fitness XP and player XP.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Events = require(ReplicatedStorage.Shared.Config.Events)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local EventClock = require(ReplicatedStorage.Shared.Util.EventClock)
+local EventRoute = require(ReplicatedStorage.Shared.Util.EventRoute)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local PlayerDataService = require(script.Parent.PlayerDataService)
+local ProgressionService = require(script.Parent.ProgressionService)
+local JobService = require(script.Parent.JobService)
+local CallService = require(script.Parent.CallService)
+
+type Event = Events.Event
+type Phase = Events.Phase
+
+-- A player's part in one run.
+--   Gathered: at the meeting point during the gathering (not signed in yet)
+--   Running:  signed in and taking part
+--   Finished: completed, confirmed by the server (rewarded)
+--   Left:     stopped taking part (left, wandered off or ran out of time); no penalty
+type Status = "Gathered" | "Running" | "Finished" | "Left"
+type Part = {
+	status: Status,
+	progress: EventRoute.Progress?,
+	farSince: number?,
+	note: string?, -- why they stopped, for the screen
+}
+
+type RunState = {
+	event: Event,
+	key: string,
+	run: EventClock.Run,
+	phase: Phase,
+	people: { [Player]: Part },
+	rewarded: { [number]: boolean }, -- user ids rewarded this run
+	-- Pressed Leave during the gathering: not gathered again until they step out and back in.
+	left: { [Player]: boolean },
+	reminded: boolean,
+	started: boolean,
+	ended: boolean,
+}
+
+-- An activity: how taking part works for one `kind` of event. New kinds plug in here.
+export type Activity = {
+	-- A player is signed in when the activity starts.
+	begin: (event: Event, part: Part, now: number) -> (),
+	-- Each tick while Active, for a signed-in player whose character is at `pos`. True = completed.
+	step: (event: Event, part: Part, pos: Vector3, now: number) -> boolean,
+	-- How far the player is from where they should be (for wandering off), in studs.
+	away: (event: Event, part: Part, pos: Vector3) -> number,
+	-- Saved distance for a completion (studs), and the screen's progress (done, total).
+	distance: (event: Event, part: Part) -> number,
+	progress: (event: Event, part: Part) -> (number, number),
+	-- Where to go next, for the screen.
+	nextSpot: (event: Event, part: Part) -> Vector3?,
+}
+
+local EventService = {}
+
+local runs: { [string]: RunState } = {} -- event id -> its current run
+-- Studio testing: a start time that replaces the schedule for one run, and its own run key.
+local overrides: { [string]: { start: number, key: string } } = {}
+local overrideCount = 0
+local activities: { [string]: Activity } = {}
+
+-- The ground under a checkpoint: the first solid surface below a point 20 studs above the
+-- event's meeting point height. Solid only (RespectCanCollide), so tree leaves over a path, which
+-- players walk through, are never taken for the ground.
+local groundCache: { [string]: number } = {}
+local function groundAt(x: number, z: number, nearY: number): number
+	local key = `{x},{z}`
+	local cached = groundCache[key]
+	if cached then
+		return cached
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local ignore = {}
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(Vector3.new(x, nearY + 20, z), Vector3.new(0, -60, 0), params)
+	local y = if hit then hit.Position.Y else nearY
+	groundCache[key] = y
+	return y
+end
+
+-- "Route": checkpoints reached in order (Util/EventRoute).
+activities.Route = {
+	begin = function(event, part, now)
+		local m = event.meetingPoint
+		part.progress = EventRoute.start(m.x, m.z, now)
+	end,
+	step = function(event, part, pos, now)
+		local route = event.route :: any
+		local p = part.progress :: EventRoute.Progress
+		local cp = EventRoute.nextCheckpoint(route, p)
+		if not cp then
+			return true
+		end
+		local groundY = groundAt(cp.x, cp.z, event.meetingPoint.y)
+		EventRoute.step(route, p, pos.X, pos.Y - 3, pos.Z, groundY, now, Events.MAX_SPEED)
+		return EventRoute.finished(route, p)
+	end,
+	away = function(event, part, pos)
+		local route = event.route :: any
+		local p = part.progress :: EventRoute.Progress
+		local cp = EventRoute.nextCheckpoint(route, p)
+		local d = math.sqrt((pos.X - p.lastX) ^ 2 + (pos.Z - p.lastZ) ^ 2)
+		if cp then
+			d = math.min(d, math.sqrt((pos.X - cp.x) ^ 2 + (pos.Z - cp.z) ^ 2))
+		end
+		return d
+	end,
+	distance = function(_event, part)
+		return if part.progress then part.progress.distance else 0
+	end,
+	progress = function(event, part)
+		local total = #(event.route :: any).checkpoints
+		return if part.progress then part.progress.reached else 0, total
+	end,
+	nextSpot = function(event, part)
+		local p = part.progress
+		local cp = p and EventRoute.nextCheckpoint(event.route :: any, p)
+		return if cp then Vector3.new(cp.x, groundAt(cp.x, cp.z, event.meetingPoint.y), cp.z) else nil
+	end,
+}
+
+local function now(): number
+	return Workspace:GetServerTimeNow()
+end
+
+local function statsOf(data: any, eventId: string): any
+	data.Events = data.Events or {}
+	local s = data.Events[eventId]
+	if not s then
+		s = { Joined = 0, Completed = 0, Distance = 0 }
+		data.Events[eventId] = s
+	end
+	return s
+end
+
+-- Can this player take part right now? (Level, a loaded save, and not on an accepted call or job:
+-- an assignment is never interrupted.)
+local function canJoin(player: Player, event: Event): boolean
+	return PlayerDataService.isLoaded(player)
+		and ProgressionService.getLevel(player) >= event.requires.level
+		and JobService.getJob(player) == nil
+		and CallService.getActive(player) == nil
+end
+
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then
+		return root
+	end
+	return nil
+end
+
+local function atMeetingPoint(event: Event, pos: Vector3): boolean
+	local m = event.meetingPoint
+	local dx, dz = pos.X - m.x, pos.Z - m.z
+	return dx * dx + dz * dz <= m.radius * m.radius and math.abs(pos.Y - 3 - m.y) <= 12
+end
+
+-- What one player's screen needs about one event.
+local function viewFor(player: Player, rs: RunState): { [string]: any }
+	local event = rs.event
+	local m = event.meetingPoint
+	local view: { [string]: any } = {
+		id = event.id,
+		name = event.displayName,
+		phase = rs.phase,
+		start = rs.run.start,
+		activeAt = rs.run.activeAt,
+		endsAt = rs.run.endsAt,
+		doneAt = rs.run.doneAt,
+		level = event.requires.level,
+		canJoin = ProgressionService.getLevel(player) >= event.requires.level,
+		meeting = { name = m.name, x = m.x, y = m.y, z = m.z, radius = m.radius },
+		rewards = { fitnessXp = event.rewards.fitnessXp, playerXp = event.rewards.playerXp },
+	}
+	local part = rs.people[player]
+	if part then
+		local activity = activities[event.kind]
+		local done, total = activity.progress(event, part)
+		local spot = if part.status == "Running" then activity.nextSpot(event, part) else nil
+		view.me = {
+			status = part.status,
+			done = done,
+			total = total,
+			next = if spot then { x = spot.X, y = spot.Y, z = spot.Z } else nil,
+			note = part.note,
+		}
+	end
+	return view
+end
+
+local function viewsFor(player: Player): { { [string]: any } }
+	local list = {}
+	for _, event in Events.LIST do
+		local rs = runs[event.id]
+		if rs then
+			table.insert(list, viewFor(player, rs))
+		end
+	end
+	return list
+end
+
+local function sendTo(player: Player)
+	Net.event("EventUpdate"):FireClient(player, viewsFor(player))
+end
+
+local function sendAll()
+	for _, player in Players:GetPlayers() do
+		sendTo(player)
+	end
+end
+
+-- Ends a player's part (no penalty) and gives their calls back.
+local function stop(rs: RunState, player: Player, note: string?)
+	local part = rs.people[player]
+	if not part then
+		return
+	end
+	if part.status == "Gathered" then
+		rs.people[player] = nil
+	elseif part.status == "Running" then
+		part.status = "Left"
+		part.note = note
+	end
+	CallService.setPaused(player, nil)
+end
+
+-- A completion the server confirmed: the event's rewards, once per run, in one save update with
+-- the run's key, so no server can reward the same run twice.
+local function reward(rs: RunState, player: Player, part: Part)
+	local uid = player.UserId
+	if rs.rewarded[uid] then
+		return
+	end
+	rs.rewarded[uid] = true
+	local event = rs.event
+	local fitnessXp = event.rewards.fitnessXp or 0
+	local playerXp = event.rewards.playerXp or 0
+	local distance = math.floor(activities[event.kind].distance(event, part) + 0.5)
+	local given, before, after = false, 1, 1
+	PlayerDataService.update(player, function(data: any)
+		local stats = statsOf(data, event.id)
+		if stats.LastRewarded == rs.key then
+			return
+		end
+		given = true
+		stats.LastRewarded = rs.key
+		stats.Completed += 1
+		stats.Distance += distance
+		data.Fitness = data.Fitness or { XP = 0 }
+		data.Fitness.XP += fitnessXp
+		before = Levels.fromTotalXp(data.TotalXP).level
+		data.TotalXP += playerXp
+		after = Levels.fromTotalXp(data.TotalXP).level
+	end)
+	part.status = "Finished"
+	CallService.setPaused(player, nil)
+	if given then
+		Net.event("EventUpdate"):FireClient(player, "Reward", {
+			eventId = event.id,
+			name = event.displayName,
+			fitnessXp = fitnessXp,
+			playerXp = playerXp,
+			level = after,
+			leveledUp = after > before,
+		})
+	end
+end
+
+-- The gathering is over: everyone gathered is signed in (their "joined" count is saved).
+local function signIn(rs: RunState, t: number)
+	local event = rs.event
+	for player, part in rs.people do
+		if part.status ~= "Gathered" then
+			continue
+		end
+		if not canJoin(player, event) then
+			stop(rs, player)
+			continue
+		end
+		part.status = "Running"
+		activities[event.kind].begin(event, part, t)
+		PlayerDataService.update(player, function(data: any)
+			local stats = statsOf(data, event.id)
+			if stats.LastJoined ~= rs.key then
+				stats.LastJoined = rs.key
+				stats.Joined += 1
+			end
+		end)
+	end
+end
+
+local function finishRun(rs: RunState)
+	if rs.ended then
+		return
+	end
+	rs.ended = true
+	for player, part in rs.people do
+		if part.status == "Running" then
+			stop(rs, player, "Time's up")
+		elseif part.status == "Gathered" then
+			stop(rs, player)
+		end
+	end
+end
+
+local function remind(rs: RunState)
+	rs.reminded = true
+	for _, player in Players:GetPlayers() do
+		local data = PlayerDataService.get(player)
+		if
+			data
+			and (data.Settings :: any).EventReminders ~= false
+			and canJoin(player, rs.event)
+			and not CallService.isBusy(player)
+		then
+			Net.event("EventUpdate"):FireClient(player, "Reminder", rs.event.id)
+		end
+	end
+end
+
+local function tickEvent(event: Event, t: number)
+	local override = overrides[event.id]
+	if override and t >= EventClock.runAt(event, override.start).doneAt then
+		overrides[event.id] = nil -- the test run is over; the schedule carries on
+		override = nil
+	end
+	local at = EventClock.at(event, t, override and override.start)
+	local key = if override and at.run.start == override.start
+		then override.key
+		else EventClock.key(event.id, at.run)
+	local rs = runs[event.id]
+	if not rs or rs.key ~= key then
+		if rs then
+			finishRun(rs)
+			-- Anyone still paused by the old run gets their calls back.
+			for player in rs.people do
+				CallService.setPaused(player, nil)
+			end
+		end
+		rs = {
+			event = event,
+			key = key,
+			run = at.run,
+			phase = at.phase,
+			people = {},
+			rewarded = {},
+			left = {},
+			-- A run already past its reminder time when this server first sees it sends none.
+			reminded = event.notifyBefore == nil or t >= at.run.start - (event.notifyBefore or 0),
+			started = false,
+			ended = false,
+		}
+		runs[event.id] = rs
+		sendAll()
+	end
+	assert(rs, "the event's run")
+	rs.run = at.run
+	local changed = rs.phase ~= at.phase
+	rs.phase = at.phase
+
+	if at.phase == "Upcoming" then
+		if not rs.reminded and event.notifyBefore and t >= at.run.start - event.notifyBefore then
+			remind(rs)
+		end
+	elseif at.phase == "Gathering" then
+		for _, player in Players:GetPlayers() do
+			local part = rs.people[player]
+			local root = rootOf(player)
+			local here = root ~= nil and atMeetingPoint(event, root.Position) and canJoin(player, event)
+			if not here then
+				rs.left[player] = nil
+			end
+			if here and not part and not rs.left[player] then
+				rs.people[player] = { status = "Gathered" }
+				CallService.setPaused(player, event.displayName)
+				sendTo(player)
+			elseif not here and part and part.status == "Gathered" then
+				stop(rs, player)
+				sendTo(player)
+			end
+		end
+	elseif at.phase == "Active" then
+		if not rs.started then
+			rs.started = true
+			signIn(rs, t)
+			changed = true
+		end
+		local activity = activities[event.kind]
+		for player, part in rs.people do
+			if part.status ~= "Running" then
+				continue
+			end
+			local root = rootOf(player)
+			if not root then
+				continue -- respawning: carries on from the same checkpoint
+			end
+			local before = activity.progress(event, part)
+			if activity.step(event, part, root.Position, t) then
+				reward(rs, player, part)
+				sendTo(player)
+				continue
+			end
+			if activity.away(event, part, root.Position) > Events.WANDER_STUDS then
+				part.farSince = part.farSince or t
+				if t - part.farSince >= Events.WANDER_SECONDS then
+					stop(rs, player, "Left the route")
+					sendTo(player)
+					continue
+				end
+			else
+				part.farSince = nil
+			end
+			if activity.progress(event, part) ~= before then
+				sendTo(player)
+			end
+		end
+	else -- Completed
+		if not rs.ended then
+			finishRun(rs)
+			changed = true
+		end
+	end
+	if changed then
+		sendAll()
+	end
+end
+
+-- Lets a future activity kind plug in without changing the scheduler.
+function EventService.registerActivity(kind: string, activity: Activity)
+	activities[kind] = activity
+end
+
+-- Is this player taking part in an event right now (gathered or running)?
+function EventService.isTakingPart(player: Player): boolean
+	for _, rs in runs do
+		local part = rs.people[player]
+		if part and (part.status == "Gathered" or part.status == "Running") then
+			return true
+		end
+	end
+	return false
+end
+
+-- Studio testing (DevService): the gathering starts now on this server, or (skip) the activity
+-- starts now, keeping whoever has gathered.
+function EventService.devStart(eventId: string, skipGathering: boolean?): boolean
+	local event = Events.byId[eventId]
+	if not event then
+		return false
+	end
+	local t = now()
+	local current = overrides[eventId]
+	if skipGathering then
+		local rs = runs[eventId]
+		local key = if rs and rs.phase == "Gathering" then rs.key else nil
+		if not key then
+			overrideCount += 1
+			key = `{eventId}:dev{overrideCount}`
+		end
+		overrides[eventId] = { start = t - event.gatherSeconds, key = key }
+	elseif not current then
+		overrideCount += 1
+		overrides[eventId] = { start = t, key = `{eventId}:dev{overrideCount}` }
+	end
+	return true
+end
+
+function EventService.Start()
+	Net.func("GetEvents").OnServerInvoke = function(player: Player)
+		return viewsFor(player)
+	end
+	local limiter = RateLimiter.new(4, 1)
+	Net.event("EventAction").OnServerEvent:Connect(function(player: Player, action: unknown, eventId: unknown)
+		if action ~= "Leave" or type(eventId) ~= "string" or not limiter:allow(player) then
+			return
+		end
+		local rs = runs[eventId]
+		if rs and rs.people[player] then
+			if rs.phase == "Gathering" then
+				rs.left[player] = true
+			end
+			stop(rs, player, "You left")
+			sendTo(player)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		for _, rs in runs do
+			rs.people[player] = nil -- nothing saved, nothing lost
+			rs.left[player] = nil
+		end
+	end)
+	-- One loop for every event, 5 times a second.
+	task.spawn(function()
+		while true do
+			local t = now()
+			for _, event in Events.LIST do
+				local ok, err = pcall(tickEvent, event, t)
+				if not ok then
+					warn(`[EventService] {event.id}: {err}`)
+				end
+			end
+			task.wait(0.2)
+		end
+	end)
+end
+
+return EventService

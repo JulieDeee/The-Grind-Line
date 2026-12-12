@@ -214,6 +214,15 @@ function DevPanelController.Start()
 		{ text = "Cancel", color = C.Navy3, onTap = send("Cancel") },
 		{ text = "Disconnect", color = C.Navy3, onTap = send("Disconnect") },
 	})
+	-- Community events (Milestone 5A): no waiting for the hour.
+	row({
+		{
+			text = "Run Club now",
+			color = C.EmeraldDark,
+			onTap = send("StartEvent", { "RunningClub", false }),
+		},
+		{ text = "Start run", color = C.EmeraldDark, onTap = send("StartEvent", { "RunningClub", true }) },
+	})
 	row({
 		{ text = "Who can call?", color = C.Navy3, onTap = send("Offers") },
 		{ text = "Reset my data", color = C.Navy3, onTap = send("Reset") },

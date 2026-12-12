@@ -14,6 +14,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local CallService = require(script.Parent.CallService)
 local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
+local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -144,6 +145,17 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		end
 		report(player, table.concat(lines, "\n"))
 	end,
+	-- Community events (Milestone 5A): start an event's gathering now on this server, or skip the
+	-- rest of the gathering ("skip"), instead of waiting for the schedule.
+	StartEvent = function(player, arg)
+		local eventId, skip = arg, false
+		if type(arg) == "table" then
+			eventId, skip = (arg :: any)[1], (arg :: any)[2] == true
+		end
+		if type(eventId) ~= "string" or not EventService.devStart(eventId, skip) then
+			report(player, `Can't start event {tostring(eventId)}`)
+		end
+	end,
 	Reset = function(player)
 		JobService.cancel(player)
 		PlayerDataService.update(player, function(data)
@@ -160,6 +172,8 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			data.SkillStats = {}
 			data.Contacts = {}
 			table.clear(data.Bank.Transactions)
+			data.Events = {}
+			data.Fitness = { XP = 0 }
 		end)
 		InventoryService.devClear(player)
 		EconomyService.sendHistory(player)

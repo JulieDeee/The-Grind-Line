@@ -1,0 +1,264 @@
+# Master testing checklist: Milestones 4, 5 and 5A
+
+Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
+inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
+Events) is added as it's built, in Part F.
+
+Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
+marked passed unless it was tested.
+
+Status key:
+- ✅ **Passed**: done and seen working. Each says when, where and how.
+- ❌ **Failed**: done and wrong (then fixed and retested, or still open).
+- ⏳ **Not yet tested**.
+- ⏸ **Deferred**: not part of this checkpoint, by your decision.
+
+Nothing is marked passed without being tested. A Studio test is not the published game, and
+Studio on this PC is not a phone. Each result says which it was.
+
+Who does each test:
+- **Part A, Claude in Studio:** one player in Studio's Play mode, plus the automated tests.
+- **Part B, you start Studio with 2 players:** you press Start, and Claude drives both players.
+- **Part C, you in the published game:** saving only works there.
+- **Part D, you on a phone.**
+
+The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
+what's left.
+
+## Part A: Claude in Studio
+
+**Run of 2026-12-11.** A test bot did each job for real, with one player in Studio Play. It rang
+the customer, walked to the site, did the work and was paid. It recorded the pay, XP, skill XP,
+stars, the Bank entry and the reserved properties after each job.
+
+You stopped the run at job 16 of 30 because the bot kept getting stuck indoors (in Threads, and
+in Miss Reed's apartment). Everything after job 15 is not tested: Grounds Mowing and Center
+Gardening Standard vs Pro, the kit's final numbers, and the Pro runs.
+
+### A1. Every job with Standard tools (regression)
+
+| Job (customer) | Result |
+|---|---|
+| Garden Cleanup (Mrs. Henderson) | ✅ $50, 25 XP, Landscaping +25, +1 ★, quality 88% |
+| Lawn Mowing (Mr. Alvarez) | ✅ $75, 35 XP, Landscaping +35, +1 ★ (104 s) |
+| Grounds Gardening (Mrs. Foster) | ✅ $175, 75 XP, Landscaping +75, +1 ★ (97 s) |
+| Car Wash (Priya Shah) | ✅ $100, 45 XP, Automotive Care +45, +1 ★ |
+| Group Dog Walk (Mr. Davis) | ✅ $175, 75 XP, Animal Care +75, +1 ★ |
+| Dog Walking (Mrs. Morgan) | ✅ $100, 45 XP, Animal Care +45, +1 ★ (earlier trial run) |
+| Window Cleaning (Mr. Russo) | ✅ $125, 55 XP, Cleaning +33, Property Maintenance +28, +1 ★, quality 93% |
+| Grocery Delivery (Miss Reed; Mr. Brooks) | ✅ $45, 20 XP, Logistics +20, +1 ★; $50 with the on-time tip for Mr. Brooks |
+| Leaf Blowing (Ms. Kim) | ✅ $150, 65 XP, Landscaping +65, +1 ★ |
+| Fence Painting (Mr. Brooks) | ✅ $200, 85 XP, Property Maintenance +85, +1 ★ |
+| Pressure Washing (Mr. Nguyen) | ✅ $250, 100 XP, Property Maintenance +70, Cleaning +30, +1 ★ |
+| Floor Sweeping (Mr. Cooper) | ✅ $45, 20 XP, Cleaning +20, +1 ★ (26 s) |
+| Threads Delivery (Miss Harper) | ✅ $45, 20 XP, Logistics +20, +1 ★. Took 113 s, so no tip (the bot was slow inside the shop). |
+| Grounds Cleanup (Mrs. Foster) | ✅ $50, 25 XP, Cleaning +28, +1 ★, quality 92% |
+| Apartment Cleaning (Miss Reed) | ⏳ The bot couldn't finish it in 15 minutes. Cancelled with no penalty. |
+| Hardware Delivery (Mr. Wilson) | ⏳ The bot got stuck. The job was quit after 10 minutes (−1 ★, as Quit should do). |
+| House Cleaning (big homes) | ⏳ Stopped while running. |
+| Grounds Mowing, Center Gardening | ⏳ Not reached. |
+
+**For every finished job:**
+- **Bank:** one entry with the right amount ("Job: …").
+- **Reservations:** nothing reserved afterwards.
+- **Output:** no script errors from the game.
+- **Pay and XP:** match the approved job table, which a Lune test also checks.
+
+**Open question:** is the bot getting stuck only the bot, or can a real player get stuck there
+too? That's untested. The bot walks by pathfinding and pushes into walls in tight rooms. Earlier
+hand tests delivered a Hartwell box and a Threads bag normally.
+
+### A2. Automated tests
+
+✅ `lune run tests/run`: 132 passed, 0 failed (2026-12-11). These cover the job table, pay and XP
+not depending on gear, purchases charged once, per-job choices, the gloves-to-kit save change,
+two inventories never mixing, the shop tabs, and the reservation rules.
+
+### A3. Not yet done in Studio
+
+All ⏳:
+- Grounds Mowing and Center Gardening, Standard vs Pro;
+- the Pro Gardening Kit's final measurements. The Phase 5.3 numbers stand: 19–23% faster at
+  houses, 17% on the grounds;
+- Pro runs of each tool;
+- opening each phone app;
+- Cancel, Quit and Disconnect;
+- memory with the 29 product pictures (Studio figure only).
+
+## Part B: two players in Studio (you press Start, Claude does the rest)
+
+Studio's Play button gives Claude only one player. With your two-player test running, Claude can
+drive both players, as in the Milestone 4 multiplayer test.
+
+**Your steps:**
+1. In Studio, open the **Test** tab.
+2. Under **Clients and Servers**, set the number of players to **2**.
+3. Press **Start**. A server window and two player windows open.
+4. Tell Claude they're open. Leave the windows alone until Claude says it's done (about 30
+   minutes). Then press **Stop** in the server window.
+
+**What Claude checks with the two players:**
+
+| # | Test | Status |
+|---|---|---|
+| B1 | **Purchase isolation:** Player 1 buys the Wide-Deck Mower, Player 2 the Pro Gardening Kit. Each one's Inventory and Bank show only their own; each one's cash only drops by their own price. | ⏳ |
+| B2 | **Equipment appearance:** Player 1 mows with the Pro mower while Player 2 mows with the Standard one. Each player's screen shows the other's tier (orange or gray, plate text). Player 2's orange kit gloves and a Pro leash's orange cord show on Player 1's screen. | ⏳ |
+| B3 | **Equipment works per player:** both on jobs at once with different tiers. Each job uses its own player's tool values, neither is refused work, and both are paid the normal amounts. | ⏳ |
+| B4 | **Starter jobs and work areas:** Player 1 sweeps the Threads floor while Player 2 is offered and does a Threads window, sidewalk or order job. Two Threads orders are out at once. Mrs. Foster offers the park paths to one player and the playground to the other. Grounds Cleanup and the park's leaf blowing at the same time. | ⏳ |
+| B5 | **One job per house still holds** (Milestone 4 regression): while Player 1 has a job at a house, Player 2 is never offered that house. | ⏳ |
+| B6 | **Leaving mid-job** (Milestone 4 regression): Player 1 leaves halfway through. Player 2's screen clears Player 1's work and tools, and the place comes free for Player 2. | ⏳ |
+
+Three players taking orders from one shop at once needs a third player. Two at once tests the
+same code (each order holds only its own slot).
+
+## Part C: the published game (you)
+
+Saving only works in the published game. Studio can't save for this place, and that's left as it
+is.
+
+**Before you start:** publish the current version (File > Publish to Roblox). Use an account that
+has at least $250 and is level 2 or higher.
+
+| # | Test | Status |
+|---|---|---|
+| C1 | **Purchases are kept** | ⏳ |
+| C2 | **Each job's equipment choice is kept** | ⏳ |
+| C3 | **Leaving mid-job** (Milestone 4 regression in the published game) | ⏳ |
+
+**C1: purchases are kept**
+1. Join the game. Note your cash.
+2. Open the phone, then **Shopping**. Buy the **Pro Gardening Kit** ($150).
+3. Check:
+   - cash dropped by exactly $150;
+   - **Inventory** shows the kit as owned and in use;
+   - **Bank** shows "Hartwell Pro Gardening Kit", -$150.
+4. Take a Garden Cleanup call. You should be wearing orange gloves and holding orange tools.
+5. Leave the game, then join again.
+6. Check that all of these are unchanged: your cash, the kit in Inventory, the Bank entry, and the
+   orange tools on your next Garden Cleanup.
+
+**C2: each job's equipment choice is kept**
+1. Open **Inventory** and tap the kit.
+2. Switch **Garden Cleanup** to **Standard**. Leave the other gardening jobs on Pro.
+3. Leave the game, then join again.
+4. Open Inventory. Garden Cleanup should still say Standard and the others Pro.
+5. Take a Garden Cleanup call. Tools should be gray, with no gloves.
+6. Take a Grounds Gardening call if you get one. Tools should be orange, with gloves.
+
+**C3: leaving mid-job**
+1. Start any job and leave the game halfway through.
+2. Join again. You keep your stars and cash, the job is gone, and that customer can call again.
+
+**Tell Claude:** for each step, whether it matched, and anything that didn't.
+
+## Part D: a real phone (you)
+
+Studio on this PC can only shrink its screen to a phone's size. Frame rate, memory and touch
+need a real phone. Use a typical phone (not the newest) with the published game.
+
+| # | Test | Status |
+|---|---|---|
+| D1 | **Frame rate and memory** around Maplewood (Milestone 4 left these unrecorded) | ⏳ |
+| D2 | **Memory with all 29 product pictures** loaded | ⏳ |
+| D3 | **Touch controls** in the phone apps and on jobs | ⏳ |
+| D4 | **Pro equipment on a phone** (looks, plates, frame rate on a big lawn) | ⏳ |
+| D5 | **Sounds** (optional, from the Milestone 4 backlog) | ⏳ |
+
+**Turn on the readout first:** Roblox menu (≡) > Settings > **Performance Stats** on. It shows
+the frame rate (FPS) and memory (Mem) at the top of the screen.
+
+**D1: frame rate and memory.** Write down the FPS and Mem in each place:
+1. right after spawning;
+2. on Oak Ln;
+3. on Main Street outside the shops;
+4. in the park by the fountain;
+5. during a mowing job;
+6. during a dog walk.
+
+**D2: memory with all the product pictures**
+1. Stand in your apartment. Write down Mem.
+2. Open **Shopping**. Scroll slowly to the bottom of Equipment.
+3. Open each product, then go back.
+4. Open **Inventory** and scroll it all.
+5. Wait 10 seconds and write down Mem again.
+6. Close the phone. After 30 seconds, write down Mem once more.
+
+**D3: touch controls.** Check each is easy to tap and read, and note anything too small or hard to
+hit:
+- **Phone:** the Phone button, answering and declining a call, the app icons, the back arrow.
+- **Shopping:** the tabs, product cards, Buy and Confirm, Cancel, scrolling.
+- **Inventory:** the Standard/Pro switches for each job.
+- **Jobs:** the job card's Quit, using a tool, the on-screen joystick, following the arrow.
+
+**D4: Pro equipment on a phone**
+1. With a Pro item, take its job.
+2. Check the tool shows orange and black.
+3. Read the "HARTWELL PRO" plate from close up (mower bag, vacuum, blower, washer machine).
+4. On a Grounds Mowing job with the Wide-Deck Mower, write down the FPS.
+
+**D5: sounds (optional).** Listen to the background sounds (birds, traffic, the park), footsteps and
+the job tools. Note anything too loud, too quiet or missing.
+
+**Tell Claude:** the numbers, and anything that felt slow, small or wrong.
+
+
+## Part F: Milestone 5A, Community Events (Phase 5A.1)
+
+Added 2026-12-12 with Phase 5A.1. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
+open, and `checkpoint-upgrades` still waits for them.
+
+### F1. Claude in Studio (one player, Studio Play, 2026-12-12)
+
+| Test | Result |
+|---|---|
+| Lune: schedule maths, the phases, a Studio test run, the Running Club's settings, rewards limited to Fitness XP and XP, the route check (order, speed, height, repeats), the new save fields | ✅ 138 passed, 0 failed |
+| The real hourly schedule: the gathering opened on the hour, by itself | ✅ at :00:00, the run started at :01:00 |
+| Level lock: a level 1 player standing at the fountain isn't signed in | ✅ |
+| Gathering at level 3: the banner, the circle at the fountain and the Leave button show; calls pause | ✅ (screenshot) |
+| A call ringing when the player steps into the circle | ✅ declined, no star lost |
+| Ringing a job while gathered | ✅ refused |
+| A player with an accepted job stands in the circle | ✅ not signed in, no banner, the job untouched; signed in once the job ended |
+| Leave during the gathering | ✅ calls back at once; stays out until stepping out of the circle and back in |
+| Studio buttons "Run Club now" and "Start run" | ✅ |
+| A full run: 56 checkpoints followed by the server | ✅ |
+| Respawning mid-run | ✅ kept 18/56 and carried on; calls stayed paused |
+| Skipping ahead to a later checkpoint | ✅ not counted |
+| Teleporting between checkpoints faster than 24 studs/s | ✅ not counted until the real-pace time had passed |
+| Standing 30 studs above a checkpoint | ✅ not counted; counted once on the path |
+| Completion reward | ✅ exactly +100 Fitness XP and +25 XP (85 → 110). Cash, stars and skills unchanged. One reward message. |
+| Calls after the run | ✅ resumed; duty status unchanged (On stayed On) |
+| A player who was Off duty, through gathering and leaving | ✅ still Off afterwards |
+| Wandering 230 studs away mid-run | ✅ out after 21 s ("Left the route · No penalty"); nothing lost; calls back |
+| Script errors | ✅ none from the new code |
+
+Notes:
+- Studio ran this PC at about 9 to 20 FPS during the run, which slows a character below 16 studs
+  per real second. The test character's walk speed was raised so it kept about 12 to 18 studs per
+  real second. That's still under the server's 24 limit, which stayed on.
+- After the respawn, the test character was put back on the path. A real player walks out of the
+  apartment; the test bot can't.
+
+Fixed during this testing:
+- A tree over the path was taken for the ground at one checkpoint, so it couldn't be reached. Now
+  only solid ground counts.
+- Leave during the gathering signed the player straight back in. Now it holds.
+
+### F2. Still to test (⏳)
+
+| Test | Who | How |
+|---|---|---|
+| ⏳ The reminder 5 minutes before (:55) | Claude in Studio, or you | Be level 3, not on a job, in game at :55. A message says the run starts in 5:00 at the fountain. |
+| ⏳ The reward message saying "Level N!" when the 25 XP levels you up | Claude in Studio | A run finished at 151+ XP into level 3. |
+| ⏳ The phone's duty card saying calls are paused | Claude in Studio | Open the Grind Line app while gathered. |
+| ⏳ Two players in the same run: each signed in, followed and rewarded on their own; one leaving doesn't affect the other | Part B (2 players) | You press Start with 2 players; Claude drives both. |
+| ⏳ Disconnecting mid-run | Part B | One player leaves the game during a run: no error, the other carries on. |
+| ⏳ Stats and Fitness XP kept after rejoining; the same run never rewarded twice, even on another server | Part C (published) | Finish a run, rejoin: Fitness XP is still there. |
+| ⏳ Two servers start the run at the same moment | Part C (published) | Two players on different servers watch the same :00. |
+| ⏳ The banner, circle, checkpoint ring and Leave button on a phone | Part D (phone) | Join a run on the phone: easy to read and tap, FPS normal. |
+
+## Part E: deferred
+
+| Test | Why |
+|---|---|
+| ⏸ **StreamingEnabled in a copy of the place** (Milestone 4 test 4) | Skipped by your decision (2026-12-11). The game runs well on your phone with streaming off. Revisit if phones lag, or when Maplewood grows. |
+| ⏸ **Robux purchases** | Not built yet: no Robux item is for sale. Tested when you choose what to sell. |

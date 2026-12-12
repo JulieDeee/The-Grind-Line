@@ -48,6 +48,8 @@ local function publishAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("TotalXP", data.TotalXP)
 	player:SetAttribute("Stars", data.Stars)
 	player:SetAttribute("Vibrate", data.Settings.Vibrate)
+	player:SetAttribute("EventReminders", data.Settings.EventReminders ~= false)
+	player:SetAttribute("FitnessXP", data.Fitness and data.Fitness.XP or 0)
 	-- Professional skill experience, one attribute per skill (SkillXP_Landscaping ...), for the
 	-- Skills app. Unknown ids in a save are kept in the save but not shown.
 	for _, skill in Skills.LIST do
@@ -137,11 +139,19 @@ function PlayerDataService.Start()
 	-- Phone settings the player changes (saved with their data).
 	local settingsLimiter = RateLimiter.new(4, 1)
 	Net.event("SetSetting").OnServerEvent:Connect(function(player: Player, name: unknown, value: unknown)
-		if name ~= "Vibrate" or type(value) ~= "boolean" or not settingsLimiter:allow(player) then
+		if
+			(name ~= "Vibrate" and name ~= "EventReminders")
+			or type(value) ~= "boolean"
+			or not settingsLimiter:allow(player)
+		then
 			return
 		end
 		PlayerDataService.update(player, function(data)
-			data.Settings.Vibrate = value
+			if name == "Vibrate" then
+				data.Settings.Vibrate = value
+			else
+				data.Settings.EventReminders = value
+			end
 		end)
 	end)
 end

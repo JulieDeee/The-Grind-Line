@@ -59,9 +59,23 @@ export type PlayerData = {
 	Contacts: { [string]: Contact },
 	Settings: {
 		Vibrate: boolean, -- the phone buzzes instead of ringing
+		EventReminders: boolean, -- a reminder before community events (Milestone 5A)
 	},
+	-- Community events (Milestone 5A, Config/Events): per event id. LastRewarded is the last run
+	-- rewarded (EventClock.key), so a run is never rewarded twice, on any server.
+	Events: { [string]: EventStats },
+	-- Fitness (Milestone 5A): Fitness XP from confirmed activities only; never lost.
+	Fitness: { XP: number },
 	FirstJoinTime: number,
 	LastJoinTime: number,
+}
+
+export type EventStats = {
+	Joined: number, -- runs signed in to
+	Completed: number, -- runs finished (confirmed by the server)
+	Distance: number, -- studs, from finished runs
+	LastJoined: string?, -- run key
+	LastRewarded: string?, -- run key
 }
 
 local Template: PlayerData = {
@@ -92,7 +106,10 @@ local Template: PlayerData = {
 	Contacts = {},
 	Settings = {
 		Vibrate = false,
+		EventReminders = true,
 	},
+	Events = {},
+	Fitness = { XP = 0 },
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

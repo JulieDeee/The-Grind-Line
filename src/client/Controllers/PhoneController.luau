@@ -618,8 +618,9 @@ local function dutyCard(parent: Instance, order: number)
 		parent,
 		order,
 		if off then "Off duty" else "On duty",
-		if off
-			then "No new calls until you switch back on. A job you have taken carries on."
+		if calls.paused
+			then `Calls paused while you're at the {calls.paused}. They come back when it ends or you leave.`
+			elseif off then "No new calls until you switch back on. A job you have taken carries on."
 			else "Customers can call you with jobs. Switch off to take a break."
 	)
 	for _, child in c:GetChildren() do
@@ -1156,6 +1157,7 @@ local function setCalls(newState: unknown)
 		active = st.active,
 		recent = if type(st.recent) == "table" then st.recent else {},
 		offDuty = st.offDuty == true,
+		paused = if type(st.paused) == "string" then st.paused else nil,
 	}
 	local ringing = calls.ringing
 	if ringing and ring.id ~= ringing.id then

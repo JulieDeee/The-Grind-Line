@@ -50,6 +50,9 @@ type State = {
 	quitTimes: { number }, -- os.clock() of recent quits, newest first
 	firstCall: boolean,
 	offDuty: boolean,
+	-- Calls paused by a community event the player is taking part in (Milestone 5A, EventService):
+	-- the event's name. Separate from offDuty, so the player's own duty choice is kept.
+	pausedBy: string?,
 }
 
 local CallService = {}
@@ -60,7 +63,13 @@ local nextId = 0
 local rng = Random.new()
 
 local function stateOf(s: State): Calls.CallState
-	return { ringing = s.ringing, active = s.active, recent = s.recent, offDuty = s.offDuty }
+	return {
+		ringing = s.ringing,
+		active = s.active,
+		recent = s.recent,
+		offDuty = s.offDuty,
+		paused = s.pausedBy,
+	}
 end
 
 local function send(player: Player)
@@ -197,7 +206,7 @@ end
 -- `onlyNpc`, only that customer (timing a job at the same site with each tool).
 function CallService.ringJob(player: Player, jobId: string, onlyNpc: string?): boolean
 	local s = states[player]
-	if not s or s.ringing or s.active then
+	if not s or s.ringing or s.active or s.pausedBy then
 		return false
 	end
 	local ids = {}
@@ -246,6 +255,10 @@ local function callBack(player: Player, s: State, callId: string)
 	if s.ringing or s.active then
 		return
 	end
+	if s.pausedBy then
+		send(player) -- paused for a community event; refresh the phone's button
+		return
+	end
 	for _, call in s.recent do
 		if call.id == callId then
 			local npc = NPCs[call.npcId]
@@ -277,6 +290,35 @@ end
 function CallService.getActive(player: Player): CallInfo?
 	local s = states[player]
 	return s and s.active
+end
+
+-- True while a call is ringing or a job is accepted (Milestone 5A: events never interrupt either).
+function CallService.isBusy(player: Player): boolean
+	local s = states[player]
+	return s ~= nil and (s.ringing ~= nil or s.active ~= nil)
+end
+
+-- Community events (Milestone 5A): `reason` (the event's name) pauses new calls for this player;
+-- nil ends the pause. A call ringing when the pause starts is declined at no cost. The player's own
+-- On/Off duty choice isn't touched, so it's just as it was afterwards; the next call comes after
+-- the usual short gap. An accepted job is never affected (EventService never pauses a busy player).
+function CallService.setPaused(player: Player, reason: string?)
+	local s = states[player]
+	if not s or s.pausedBy == reason then
+		return
+	end
+	s.pausedBy = reason
+	if reason then
+		if s.ringing then
+			answer(player, s, "Declined", 0)
+		end
+	else
+		s.nextAt = math.max(
+			s.nextAt,
+			os.clock() + rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
+		)
+	end
+	send(player)
 end
 
 -- Called (through JobService.onEnded) when the active job ends. The next call rings a few seconds
@@ -414,7 +456,7 @@ function CallService.Start()
 					if clock >= s.ringEnds then
 						answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
 					end
-				elseif not s.active and not s.offDuty and clock >= s.nextAt then
+				elseif not s.active and not s.offDuty and not s.pausedBy and clock >= s.nextAt then
 					offerNext(player, s)
 				end
 			end
