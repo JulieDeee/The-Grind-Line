@@ -7,6 +7,8 @@
 --
 -- Community events (Milestone 5A.2, EventController) use the same guide for a run's next
 -- checkpoint. A job always comes first: the two never happen together, but a job's guide wins.
+-- Directions (Milestone 5A.4, the Community app's Get Directions) lead to a place the player
+-- picked; they come last (a job, then a run, then directions) and stop on arrival.
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -47,6 +49,9 @@ type JobInfo = {
 local job: JobInfo? = nil -- what the guide shows: the job's, or else the event's
 local jobInfo: JobInfo? = nil
 local eventInfo: JobInfo? = nil
+local placeInfo: JobInfo? = nil -- directions to a place (setDirections)
+local placeRadius = 0 -- arrived within this many studs
+local directionsListeners: { () -> () } = {}
 local guide: { [string]: any }? = nil -- the trail, pin and ring while heading to a job
 local route: { Vector3 } = {}
 local routeFrom: Vector3? = nil
@@ -289,8 +294,19 @@ local function setJob(info: unknown, message: unknown)
 	if nextJob and (typeof(nextJob.target) ~= "Vector3" or type(nextJob.npcId) ~= "string") then
 		nextJob = nil
 	end
+	local hadDirections = placeInfo ~= nil
+	if nextJob and not jobInfo then
+		-- A job starting replaces directions (they don't come back after it). Directions asked for
+		-- during a job are kept and show once it's done.
+		placeInfo = nil
+	end
 	jobInfo = nextJob
-	show(jobInfo or eventInfo)
+	show(jobInfo or eventInfo or placeInfo)
+	if hadDirections and placeInfo == nil then
+		for _, listener in directionsListeners do
+			task.spawn(listener)
+		end
+	end
 	local _ = message -- shown by the HUD
 end
 
@@ -316,7 +332,46 @@ function NavigationController.setEventTarget(target: Vector3?, name: string?)
 	else
 		return -- nothing changed
 	end
-	show(jobInfo or eventInfo)
+	show(jobInfo or eventInfo or placeInfo)
+end
+
+local function directionsChanged()
+	for _, listener in directionsListeners do
+		task.spawn(listener)
+	end
+end
+
+-- Directions to a place (`name` on the pin), until the player is within `radius` studs of it; nil
+-- stops them. A job's or a run's guide shows instead while there is one.
+function NavigationController.setDirections(target: Vector3?, name: string?, radius: number?)
+	if target then
+		placeInfo = {
+			npcId = "",
+			jobId = "Directions",
+			address = name or "",
+			target = target,
+			phase = "Travel",
+			leading = true,
+			stopName = name,
+		}
+		placeRadius = radius or 12
+	elseif placeInfo then
+		placeInfo = nil
+	else
+		return
+	end
+	show(jobInfo or eventInfo or placeInfo)
+	directionsChanged()
+end
+
+-- Where directions are leading now (the name given), or nil.
+function NavigationController.directionsTo(): string?
+	return if placeInfo then placeInfo.stopName else nil
+end
+
+-- Called whenever directions start or stop (arriving stops them).
+function NavigationController.onDirectionsChanged(listener: () -> ())
+	table.insert(directionsListeners, listener)
 end
 
 local function update()
@@ -334,6 +389,10 @@ local function update()
 
 	-- Pin label and ring pulse
 	local flatDistance = Vector3.new(current.target.X - pos.X, 0, current.target.Z - pos.Z).Magnitude
+	if current == placeInfo and flatDistance <= placeRadius then
+		NavigationController.setDirections(nil) -- arrived
+		return
+	end
 	local npc = NPCs[current.npcId]
 	local name = current.stopName or (if npc then npc.displayName else current.address)
 	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`

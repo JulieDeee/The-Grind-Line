@@ -1,7 +1,7 @@
 # Milestone 5A: Running Club, Community and Fitness (technical plan)
 
-Status: **Phases 5A.1 to 5A.3 built and tested in Studio, 2026-12-12** (see the reports at the
-end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phases 5A.4 to 5A.6
+Status: **Phases 5A.1 to 5A.4 built and tested in Studio, 2026-12-12** (see the reports at the
+end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phases 5A.5 and 5A.6
 wait for your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
 
 Milestone 5's Phase 5.5 checks are still open in
@@ -16,7 +16,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | 5A.1 ✅ | **Community Events foundation:** the scheduler, the event states, signing in, the server's completion check, rewards given once, saved statistics, calls paused during an event, the Studio trigger. The Running Club is configured on a temporary park-loop route. | S1 |
 | 5A.2 ✅ | **Maplewood Running Club:** the real route through Maplewood, checkpoints you can see, the navigation arrow to the next checkpoint, the two joggers leading the run. | S2 |
 | 5A.3 ✅ | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
-| 5A.4 | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
+| 5A.4 ✅ | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
 | 5A.5 | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
 | 5A.6 | **Testing and verification:** two servers, several players, a real phone. Goes into the master checklist. | Checks |
 
@@ -122,6 +122,8 @@ Nothing ever costs anything: no cash, stars, XP or streaks.
   key).
 - `Fitness.XP`.
 - `Settings.EventReminders` (on).
+- `Settings.RemindersOff` (5A.4): the events whose reminder the player switched off in the
+  Community app.
 
 No save version change is needed: ProfileStore fills in new fields.
 
@@ -155,7 +157,9 @@ them outside Studio. The real schedule carries on after the test run.
 | **Pay, stars, skills, inventory** | Not touched. Events can't give them (Lune test). |
 | **Equipment and movement speed** | 5A.3: `MovementService` sets every player's speed; the dog walk's pace (Standard 8, Pro leash 9 to 10) is a job restriction Fitness never overrides. |
 | **Pedestrians and residents** | 5A.2: the jogger and one other pedestrian are borrowed as pacers, then go back to their routines; still 6 pedestrians. Every drawn body is now in a collision group that touches nothing, so none can block a player. |
-| **Phone and HUD** | The phone's Grind Line app shows "Calls paused: Running Club". The event banner sits below the toast, and job cards never show at the same time. |
+| **Phone and HUD** | The phone's Grind Line app shows "Calls paused: Running Club". The event banner sits below the toast, and job cards never show at the same time. 5A.4: the Community app is its own module, like Shopping; the other apps are unchanged. |
+| **Navigation** | 5A.4: Get Directions is a third layer under the job's and the run's guides, so it never hides a job's trail, and it stops on arrival or when a job is accepted. |
+| **Anti-cheat and the future bicycle** | Limits stay at 24 for walking. Vehicles get limits by movement mode, not a global raise: see "Future bicycle" below. |
 | **Dev panel** | Two new buttons, Studio only. |
 | **Multiplayer** | Each player has their own sign-in, progress and reward. The run is the same for everyone. |
 | **StreamingEnabled** | Off, as decided. The server reads positions, so streaming wouldn't change this later. |
@@ -420,3 +424,112 @@ In Studio, a test run at exactly walking speed finished in 66 s with every check
 - Fitness speed on a real phone (Part D).
 
 **Next:** Phase 5A.4, after your review.
+
+## Future bicycle: anti-cheat by movement mode (decided with 5A.4)
+
+When the bicycle (or any vehicle) is built, the speed limits in the anti-cheat checks must **not**
+simply be raised for everyone. Today the Running Club's checkpoint check (`Events.MAX_SPEED`) and
+the grocery delivery check (`Groceries.MAX_SPEED`) are both one global 24 studs/s, which is right
+while walking is the only way to move (top Fitness speed 21).
+
+Instead, each check should allow the speed of the movement mode the server itself has authorized
+for that player at that moment:
+- `MovementService` already knows the mode it picked (`WalkSpeedFrom`: Job, Vehicle, Fitness or
+  Default). It should also give the checks the matching limit: walking (Fitness or Default) keeps
+  24; a vehicle gets its own limit, from that vehicle's configured speed with the same margin;
+- an event or job that doesn't allow vehicles (the Running Club is a run) keeps the walking limit
+  even while a bicycle is owned, so riding round the route never counts;
+- the limit changes only when the server mounts or dismounts the player, never from anything the
+  client says.
+
+A global raise would let a walking player teleport-hop at bicycle speed without being caught, so it
+stays ruled out.
+
+## Phase 5A.4 report (2026-12-12)
+
+**The Community app (`client/Controllers/CommunityApp.luau`, new):**
+- Opens at player Level 3, as approved (`Config/Apps`). Below that it shows "Lv 3" and the
+  "unlocks at Level 3" message, like every locked app.
+- Same phone, same header, back button and home bar; forest green is the app's own accent (its
+  icon, the selected tab, the buttons, the Fitness card).
+- Three tabs along the top, each 44 points tall:
+  - **Events:** a card per event in `Config/Events`, so another event later is one more entry
+    there and one more card, with no redesign;
+  - **My Fitness**;
+  - **Achievements:** the place for 5A.5.
+- Everything scrolls, for small screens.
+
+**Events tab, for the Maplewood Running Club:**
+- Its picture: the fountain plaza, from the capture you took in Studio
+  (`captures/atmosphere/3_park_fountain_wide.jpg`), cropped to 600 × 300 and uploaded once as a
+  game image. That's the only picture the app loads.
+- The live status, on the picture: **Upcoming**, **● Gathering** or **● In Progress**. Once a run
+  is over it shows Upcoming for the next one.
+- The countdown: "Starts in 53:51", "Run starts in 0:45" or "1:23 left". It ticks in place twice a
+  second without redrawing the card.
+- Meeting point, level ("Level 3 and up · you can join"), how long ("Up to 2 min, after 1 min to
+  gather") and the rewards for finishing ("+100 Fitness XP · +25 XP").
+- Your own part: at the meeting point, running ("12 of 36 checkpoints") or finished. During a job
+  it says the job comes first.
+- **Reminder** switch, "5 min before it starts". The server saves it per event
+  (`Settings.RemindersOff`), so it stays set between sessions, and the reminder honours it.
+- **Get Directions:**
+  - the phone goes down and the gold trail leads to the fountain, using the same guide as jobs
+    (`NavigationController.setDirections`);
+  - it stops by itself on arrival, or with **Stop directions**;
+  - a job's trail always comes first; directions pressed during a job show once it's done;
+  - the button isn't shown while you're running (the run's own guide leads).
+- A quiet line at the bottom says new events will be listed there as they open. No event that
+  doesn't exist is shown.
+
+**My Fitness tab:**
+- Fitness level ("Level 4 of 10"), total Fitness XP, and a bar from this level's threshold to the
+  next one's, with "950 / 1,000 XP to Level 5".
+- Walking speed, and how much faster than 16 ("17.5 · +9.4% over 16").
+- The next speed and its level ("18 at Level 5").
+- Community runs finished, and the distance they covered ("1 · 294 m"), from the saved event
+  statistics of every run-type event.
+- At Level 10: "MAX", the full Fitness XP still counting up, a full gold bar, "Top speed reached"
+  and a "Maximum Fitness level" card.
+- On a job with its own pace (a dog walk), a note says you walk at the job's pace until it's done.
+- A table of every level's Fitness XP and speed, with yours marked.
+- How to earn Fitness XP, from the events that give it.
+- It all comes from the server: the `FitnessXP` and `WalkSpeed` attributes and the event views. It
+  redraws the moment they change, so a finished run shows straight away.
+
+**Achievements tab:** "Achievements are on their way", and a reusable tile grid
+(`Config/Achievements`, empty for now) that 5A.5 fills in. Nothing can be earned yet and there's
+nothing to press.
+
+**Server:**
+- `EventService`'s view of each event now also carries the player's saved statistics (runs joined,
+  finished, distance) and whether their reminder is on. It sends a fresh view when their save
+  loads.
+- New `EventAction` "Remind" (event id, on or off): only for real events, rate-limited, saved.
+- Rewards are unchanged: still once per run, checked and saved in one update.
+
+**Changed files:**
+- new: `client/Controllers/CommunityApp`, `shared/Util/Community` (the app's sums, tested in Lune),
+  `shared/Config/Achievements` (empty);
+- `PhoneController` (draws the app);
+- `NavigationController` (directions to a place, after jobs and runs);
+- `EventController` (shares its event views);
+- `EventService` (statistics and the reminder in the views, the "Remind" action);
+- `Config/Events` (each event's picture, emoji and one line about it);
+- `Config/Apps` (the forest green icon);
+- `Data/Template` (`Settings.RemindersOff`);
+- `Net` (comments);
+- `tests/run.luau` (6 new tests, 155 in all).
+
+**Not changed:** pay, XP amounts, Fitness thresholds and speeds, reputation, skills, jobs, the
+route, the anti-cheat limits, lighting, StreamingEnabled.
+
+**Tested in Studio:** see
+[Part F5 of the master checklist](MASTER_TEST_CHECKLIST.md#f5-phase-5a4-claude-in-studio-one-player-2026-12-12).
+
+**Not yet tested:**
+- the reminder switch staying set after rejoining the published game (Part C);
+- the app on a real phone (Part D);
+- two players' apps side by side (Part B).
+
+**Next:** Phase 5A.5, after your review.

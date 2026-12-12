@@ -199,12 +199,34 @@ local function atMeetingPoint(event: Event, pos: Vector3): boolean
 	return dx * dx + dz * dz <= m.radius * m.radius and math.abs(pos.Y - 3 - m.y) <= 12
 end
 
--- What one player's screen needs about one event.
+-- Is this player's reminder for this event on? (Settings.EventReminders turns them all off;
+-- Settings.RemindersOff turns off one event's, from the Community app, Milestone 5A.4.)
+local function remindersOn(data: any, eventId: string): boolean
+	local settings = data and data.Settings
+	if not settings or settings.EventReminders == false then
+		return false
+	end
+	local off = settings.RemindersOff
+	return not (type(off) == "table" and off[eventId] == true)
+end
+
+-- What one player's screen needs about one event. `stats` and `reminder` come from the save
+-- (the Community app's My Fitness and reminder switch, Milestone 5A.4).
 local function viewFor(player: Player, rs: RunState): { [string]: any }
 	local event = rs.event
 	local m = event.meetingPoint
+	local data = PlayerDataService.get(player)
+	local saved = data and (data :: any).Events and (data :: any).Events[event.id]
 	local view: { [string]: any } = {
 		id = event.id,
+		kind = event.kind,
+		loaded = data ~= nil,
+		stats = {
+			joined = saved and saved.Joined or 0,
+			completed = saved and saved.Completed or 0,
+			distance = saved and saved.Distance or 0,
+		},
+		reminder = remindersOn(data, event.id),
 		name = event.displayName,
 		phase = rs.phase,
 		start = rs.run.start,
@@ -363,7 +385,7 @@ local function remind(rs: RunState)
 		local data = PlayerDataService.get(player)
 		if
 			data
-			and (data.Settings :: any).EventReminders ~= false
+			and remindersOn(data, rs.event.id)
 			and canJoin(player, rs.event)
 			and not CallService.isBusy(player)
 		then
@@ -626,18 +648,39 @@ function EventService.Start()
 		return viewsFor(player)
 	end
 	local limiter = RateLimiter.new(4, 1)
-	Net.event("EventAction").OnServerEvent:Connect(function(player: Player, action: unknown, eventId: unknown)
-		if action ~= "Leave" or type(eventId) ~= "string" or not limiter:allow(player) then
-			return
-		end
-		local rs = runs[eventId]
-		if rs and rs.people[player] then
-			if rs.phase == "Gathering" then
-				rs.left[player] = true
+	Net.event("EventAction").OnServerEvent
+		:Connect(function(player: Player, action: unknown, eventId: unknown, on: unknown)
+			if type(eventId) ~= "string" or not limiter:allow(player) then
+				return
 			end
-			stop(rs, player, "You left")
-			sendTo(player)
-		end
+			-- The Community app's reminder switch (Milestone 5A.4): saved per event.
+			if action == "Remind" and Events.byId[eventId] and type(on) == "boolean" then
+				PlayerDataService.update(player, function(data: any)
+					local settings = data.Settings
+					settings.RemindersOff = settings.RemindersOff or {}
+					settings.RemindersOff[eventId] = if on then nil else true
+					if on then
+						settings.EventReminders = true
+					end
+				end)
+				sendTo(player)
+				return
+			end
+			if action ~= "Leave" then
+				return
+			end
+			local rs = runs[eventId]
+			if rs and rs.people[player] then
+				if rs.phase == "Gathering" then
+					rs.left[player] = true
+				end
+				stop(rs, player, "You left")
+				sendTo(player)
+			end
+		end)
+	-- The save has loaded: the screens get this player's statistics and reminder settings.
+	PlayerDataService.onLoaded(function(player)
+		sendTo(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		for _, rs in runs do

@@ -60,6 +60,8 @@ export type PlayerData = {
 	Settings: {
 		Vibrate: boolean, -- the phone buzzes instead of ringing
 		EventReminders: boolean, -- a reminder before community events (Milestone 5A)
+		-- Events whose reminder the player switched off in the Community app (Milestone 5A.4).
+		RemindersOff: { [string]: boolean },
 	},
 	-- Community events (Milestone 5A, Config/Events): per event id. LastRewarded is the last run
 	-- rewarded (EventClock.key), so a run is never rewarded twice, on any server.
@@ -107,6 +109,7 @@ local Template: PlayerData = {
 	Settings = {
 		Vibrate = false,
 		EventReminders = true,
+		RemindersOff = {},
 	},
 	Events = {},
 	Fitness = { XP = 0 },

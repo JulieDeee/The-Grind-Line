@@ -202,9 +202,9 @@ the job tools. Note anything too loud, too quiet or missing.
 **Tell Claude:** the numbers, and anything that felt slow, small or wrong.
 
 
-## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.3)
+## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.4)
 
-Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2, F4 with Phase 5A.3. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
+Added 2026-12-12 with Phase 5A.1; F3 added with Phase 5A.2, F4 with Phase 5A.3, F5 with Phase 5A.4. Phase 5.5 above is **paused, not finished**: its ⏳ tests stay
 open, and `checkpoint-upgrades` still waits for them.
 
 ### F1. Claude in Studio (one player, Studio Play, 2026-12-12)
@@ -261,6 +261,9 @@ Fixed during this testing:
 | ⏳ Fitness XP, Fitness level and walking speed kept after rejoining | Part C (published) | Finish a run (Fitness 2, speed 16.5), leave, rejoin: still Fitness 2 and 16.5; run stats kept. |
 | ⏳ Two players at different Fitness levels in one run, and a dog walker at high Fitness | Part B (2 players) | Each keeps their own speed; the dog walker stays at 8 (9 to 10 with the Pro leash). |
 | ⏳ The 2-minute route on a real phone at walking speed | Part D (phone) | Run it at Fitness 1: done in about 66 s, well inside the 2:00. Fitness speed feels right on touch controls. |
+| ⏳ The Community app's reminder switch kept after rejoining | Part C (published) | Switch the Running Club reminder off, leave, rejoin: still off, and no reminder at :55. Switch it on again: the reminder comes. |
+| ⏳ The Community app on a real phone | Part D (phone) | Open it at Level 3+: the tabs, the switch and Get Directions are easy to tap, Events and My Fitness scroll, the picture loads, FPS normal. |
+| ⏳ Two players' Community apps | Part B (2 players) | Both see the same countdown and status; each sees their own Fitness, runs and reminder. |
 
 ### F3. Phase 5A.2, Claude in Studio (one player, Studio Play, 2026-12-12)
 
@@ -327,6 +330,46 @@ Notes:
   inside the 2 minutes. The Lune timing test covers it.
 - Saves can't be tested in Studio (no API access). Keeping Fitness XP after rejoining is a
   published-game test in F2.
+
+### F5. Phase 5A.4, Claude in Studio (one player, 2026-12-12)
+
+The Community phone app. Clicks were real mouse clicks on the phone in Studio Play.
+
+| Test | Result |
+|---|---|
+| Lune: the Level 3 unlock, the countdown and the three statuses (and Upcoming again once a run is over), My Fitness at all 10 levels (speed, percent over 16, next speed, an empty bar at each threshold, a half bar halfway, 1 XP short), the top level with XP past 15,000, runs and distance from Route events only, every event's listing, reminders saved per event, still one reward per run, no achievements yet | ✅ 155 passed, 0 failed |
+| Level 2: tapping Community | ✅ locked, the icon shakes, "Community unlocks at Level 3" |
+| Level 3: tapping Community | ✅ opens on Events: the fountain picture, "Upcoming", the countdown, meeting point, level, how long, rewards, the reminder switch and Get Directions (screenshots) |
+| The countdown | ✅ matched the server clock to the second and ticked down in place |
+| Live status | ✅ "Upcoming" → "● Gathering" ("Run starts in 0:59", "You're at the meeting point") → "● In Progress" ("1:59 left", "You're running: 1 of 36", then 6, 12 … as the run went on) → "Upcoming" again after the run, counting to the next hour exactly, with "You finished this run" |
+| Get Directions | ✅ the phone went down and the gold trail led out of the apartment to the fountain; the pin read "Maplewood Running Club · The Maplewood Park fountain · 25 m" |
+| Directions in the app | ✅ the button became "Stop directions"; pressing it cleared the trail ("Directions off") |
+| Arriving at the fountain | ✅ directions stopped by themselves; the button went back to "Get Directions" |
+| Get Directions during a job | ✅ "Directions show once your job is done"; the job's trail stayed through two job updates (the dog collected). After the job ended the fountain directions took over |
+| Accepting a job while directions are on | ✅ the job's trail replaced them; after the job ended, no directions came back |
+| Get Directions during a run | ✅ not shown (the run's own guide leads) |
+| Reminder switch off | ✅ saved by the server (the event's view came back off); "In 5 min" then sent **no** reminder |
+| Reminder switch on | ✅ saved; "In 5 min" sent the reminder |
+| Completing a run with My Fitness open (Fitness 4, 1,950 XP, gliding at 17.5) | ✅ updated the moment the run finished: Level 5, 2,050 Fitness XP, "50 / 1,500 XP to Level 6", bar 3%, speed 18 (+12.5% over 16), next 18.5 at Level 6, 1 run, 294 m (screenshot) |
+| All 10 Fitness levels on My Fitness ("Fit +") | ✅ 16 0%, 16.5 +3.1%, 17 +6.3%, 17.5 +9.4%, 18 +12.5%, 18.5 +15.6%, 19 +18.8%, 19.5 +21.9%, 20 +25%, 21 +31.3%; each level's threshold and next speed right; the level marked in the table |
+| The progress bar | ✅ empty at each threshold, 25% at 1,250 XP (250 of 1,000 to Level 5) |
+| The top level (15,000 and 99,999 XP) | ✅ "Level 10 · MAX", the full XP shown (99,999), a full gold bar, "Top speed reached", and the "Maximum Fitness level" card (screenshot) |
+| No second reward | ✅ after the run ended: still 1 run, no more Fitness XP or XP, no second reward message |
+| A dog walk at Fitness 10 | ✅ walking at 8; My Fitness says "On this job you walk at 8 · That's the job's own pace"; the Events card says the job comes first. Cancelling: back to 21 |
+| Achievements | ✅ "Achievements are on their way"; nothing to press, nothing earned |
+| The other apps | ✅ Bank and Shopping opened and worked after Community; going back and opening Community again starts on Events |
+| Respawning with the app open | ✅ speed 21 kept, the app still live |
+| Script errors | ✅ none (one existing place asset, 203785492, warns about its type; not from this phase) |
+
+Notes:
+- The run was done by moving the character smoothly at exactly 17.5 studs per second of server
+  time (Fitness 4), as in F4. The server's checks were the same as for a real player.
+- Studio can't save, so the reminder switch staying set after rejoining is in F2 (published game).
+- The phone was at Studio's window size here, not a phone screen. The phone test is in F2.
+
+Fixed during this testing:
+- Directions asked for during a job were dropped by the job's next update (collecting the dog),
+  although the app said they'd show once the job was done. Now only a job starting replaces them.
 
 ## Part E: deferred
 

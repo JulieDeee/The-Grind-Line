@@ -81,7 +81,10 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	EventUpdate = "RemoteEvent",
 	-- Client asks once on join: { EventView }.
 	GetEvents = "RemoteFunction",
-	-- Client -> server: ("Leave", eventId) stop taking part (no penalty).
+	-- Each EventView also carries this player's saved `stats` ({ joined, completed, distance }) and
+	-- whether their `reminder` for it is on (the Community app, Milestone 5A.4).
+	-- Client -> server: ("Leave", eventId) stop taking part (no penalty); ("Remind", eventId, on)
+	-- switch that event's reminder on or off (saved).
 	EventAction = "RemoteEvent",
 }
 

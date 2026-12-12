@@ -42,6 +42,11 @@ export type Pacers = {
 export type Event = {
 	id: string, -- saved statistics key; never rename
 	displayName: string,
+	-- The Community app's listing (Milestone 5A.4): a picture (a small banner, 2:1), an emoji
+	-- for where there's no room for it, and one line about the event.
+	image: string?,
+	icon: string,
+	blurb: string,
 	kind: "Route",
 	requires: { level: number },
 	-- Real-world (UTC) seconds: a run starts at every multiple of `period` after `offset`.
@@ -125,6 +130,10 @@ Events.LIST = {
 	{
 		id = "RunningClub",
 		displayName = "Maplewood Running Club",
+		-- the fountain plaza (captures/atmosphere/3_park_fountain_wide.jpg, 600 x 300)
+		image = "rbxassetid://120921303415903",
+		icon = "🏃",
+		blurb = "A friendly group run round Maplewood Park and Main Street, every hour on the hour. Go at your own pace.",
 		kind = "Route",
 		requires = { level = 3 },
 		schedule = { period = 3600, offset = 0 }, -- every hour, on the hour

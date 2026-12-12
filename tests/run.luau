@@ -40,6 +40,8 @@ local EventClock = require("../src/shared/Util/EventClock")
 local EventRoute = require("../src/shared/Util/EventRoute")
 local Fitness = require("../src/shared/Config/Fitness")
 local Movement = require("../src/shared/Util/Movement")
+local Community = require("../src/shared/Util/Community")
+local Achievements = require("../src/shared/Config/Achievements")
 
 local passed, failed = 0, 0
 
@@ -3539,6 +3541,145 @@ test("fitness: saved Fitness XP and run stats are kept by every save step", func
 	eq(data.Events.RunningClub.Completed, 7, "runs kept")
 	eq(data.Events.RunningClub.Distance, 12600, "distance kept")
 	eq(Fitness.fromXp(data.Fitness.XP).level, 5, "level from XP, not from runs")
+end)
+
+-- Community app (Milestone 5A.4) -------------------------------------------------------------------
+
+test("community app: opens at player Level 3", function()
+	local app = Apps.get("Community") :: any
+	eq(app ~= nil, true, "the app exists")
+	eq(Apps.isUnlocked(app, 2), false, "locked at Level 2")
+	eq(Apps.isUnlocked(app, 3), true, "open at Level 3")
+	eq(Apps.label(app, 2), "Community\nLv 3", "the home screen shows the level")
+end)
+
+test("community app: countdown and live status", function()
+	eq(Community.clock(45), "0:45", "seconds")
+	eq(Community.clock(725), "12:05", "minutes")
+	eq(Community.clock(3723), "1:02:03", "hours")
+	eq(Community.clock(-5), "0:00", "never below 0")
+	eq(Community.clock(0.2), "0:01", "rounds up")
+	local rc = Events.byId.RunningClub
+	local run = EventClock.runAt(rc, 7200) -- a run gathering at 2:00 UTC
+	local after = 7200 + rc.schedule.period
+	local function at(t: number)
+		return Community.status(run, t, after)
+	end
+	eq(at(7200 - 300).label, "Upcoming", "five minutes before")
+	eq(at(7200 - 300).detail, "Starts in 5:00", "its countdown")
+	eq(at(7200).label, "Gathering", "the gathering")
+	eq(at(7200 + 15).detail, "Run starts in 0:45", "the gathering's countdown")
+	eq(at(run.activeAt).label, "In Progress", "the run")
+	eq(at(run.activeAt + 30).detail, "1:30 left", "time left (2 minutes allowed)")
+	eq(at(run.endsAt).label, "Upcoming", "over: the next run is upcoming")
+	eq(at(run.endsAt).detail, `Starts in {Community.clock(after - run.endsAt)}`, "counting to the next")
+	-- the real schedule: at 1:59:30 the next run is 30 s away
+	local now = EventClock.at(rc, 7200 - 30)
+	eq(now.phase, "Upcoming", "the clock agrees")
+	eq(Community.status(now.run, 7200 - 30, now.run.start).detail, "Starts in 0:30", "from the clock")
+end)
+
+test("community app: My Fitness at all ten levels", function()
+	local base = Fitness.DEFAULT_SPEED
+	local expected = {
+		{ "0%", "16.5 at Level 2" },
+		{ "+3.1%", "17 at Level 3" },
+		{ "+6.3%", "17.5 at Level 4" },
+		{ "+9.4%", "18 at Level 5" },
+		{ "+12.5%", "18.5 at Level 6" },
+		{ "+15.6%", "19 at Level 7" },
+		{ "+18.8%", "19.5 at Level 8" },
+		{ "+21.9%", "20 at Level 9" },
+		{ "+25%", "21 at Level 10" },
+		{ "+31.3%", "All speeds unlocked" },
+	}
+	for level, step in Fitness.LEVELS do
+		local card = Community.fitness(step.xp, Fitness.fromXp(step.xp), Fitness.LEVELS, base)
+		eq(card.level, level, `level at {step.xp} XP`)
+		eq(card.speed, Community.speed(step.speed), `speed at level {level}`)
+		eq(card.faster, expected[level][1], `percent at level {level}`)
+		eq(card.nextUnlock, expected[level][2], `next unlock at level {level}`)
+		eq(card.fraction, if level == 10 then 1 else 0, `bar starts empty at level {level}`)
+		eq(card.totalXp, Community.number(step.xp), `total XP at level {level}`)
+		local nextStep = Fitness.LEVELS[level + 1]
+		if nextStep then
+			-- halfway between this level's threshold and the next one's
+			local mid = step.xp + (nextStep.xp - step.xp) / 2
+			local half = Community.fitness(mid, Fitness.fromXp(mid), Fitness.LEVELS, base)
+			eq(half.fraction, 0.5, `halfway bar at level {level}`)
+			eq(
+				half.progress,
+				`{Community.number(mid - step.xp)} / {Community.number(nextStep.xp - step.xp)} XP to Level {level + 1}`,
+				`progress text at level {level}`
+			)
+			local below = nextStep.xp - 1
+			local almost = Community.fitness(below, Fitness.fromXp(below), Fitness.LEVELS, base)
+			eq(almost.level, level, `1 XP short of level {level + 1}`)
+			eq(almost.fraction < 1, true, `bar not full 1 XP short of level {level + 1}`)
+		end
+	end
+	eq(Community.speed(17.5), "17.5", "half speeds")
+	eq(Community.speed(18), "18", "whole speeds")
+end)
+
+test("community app: the top Fitness level keeps counting XP", function()
+	local base = Fitness.DEFAULT_SPEED
+	for _, xp in { 15000, 15100, 99999 } do
+		local card = Community.fitness(xp, Fitness.fromXp(xp), Fitness.LEVELS, base)
+		eq(card.isMax, true, `max at {xp}`)
+		eq(card.level, 10, `level 10 at {xp}`)
+		eq(card.fraction, 1, `full bar at {xp}`)
+		eq(card.speed, "21", `top speed at {xp}`)
+		eq(card.totalXp, Community.number(xp), `total shown at {xp}`)
+	end
+	eq(Community.number(99999), "99,999", "commas")
+	eq(Community.number(1350), "1,350", "commas")
+	eq(Community.number(100), "100", "no comma")
+end)
+
+test("community app: runs and distance come from the saved event statistics", function()
+	local views = {
+		{ id = "RunningClub", kind = "Route", stats = { completed = 3, distance = 3150, joined = 4 } },
+		{ id = "CycleClub", kind = "Route", stats = { completed = 1, distance = 2000 } },
+		{ id = "Market", kind = "Attend", stats = { completed = 5, distance = 0 } }, -- not a run
+		{ id = "Broken", kind = "Route" }, -- no stats yet
+		"junk",
+	}
+	local runs, distance = Community.runTotals(views)
+	eq(runs, 4, "runs over Route events only")
+	eq(distance, 5150, "distance over Route events only")
+	eq(Community.runTotals({}), 0, "none")
+	eq(Community.distance(0), "0 m", "nothing yet")
+	eq(Community.distance(1050), "294 m", "one run")
+	eq(Community.distance(10000), "2.8 km", "kilometres")
+	eq(Community.minutes(300), "5 min", "reminder time")
+	eq(Community.minutes(120), "2 min", "run time")
+	eq(Community.minutes(90), "90 s", "odd seconds")
+end)
+
+test("community app: every event has its listing, and reminders are saved per event", function()
+	for _, event in Events.LIST do
+		eq(type(event.icon), "string", `{event.id} icon`)
+		eq(type(event.blurb) == "string" and #event.blurb > 0, true, `{event.id} blurb`)
+		eq(
+			event.image == nil or string.match(event.image, "^rbxassetid://%d+$") ~= nil,
+			true,
+			`{event.id} image`
+		)
+	end
+	local fs = require("@lune/fs")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find("RemindersOff = {},", 1, true) ~= nil, true, "the save has the reminder switches")
+	local service = fs.readFile("src/server/Services/EventService.luau")
+	eq(service:find('action == "Remind" and Events.byId[eventId]', 1, true) ~= nil, true, "only real events")
+	eq(
+		service:find("and remindersOn(data, rs.event.id)", 1, true) ~= nil,
+		true,
+		"reminders honour the switch"
+	)
+	-- still one reward per run: the run key is checked and saved in the same update
+	eq(service:find("if stats.LastRewarded == rs.key then", 1, true) ~= nil, true, "no second reward")
+	eq(#Achievements.LIST, 0, "no achievements can be earned before Phase 5A.5")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -10,7 +10,8 @@
 --     (NavigationController) leads to the next checkpoint; the two after it show as faint rings;
 --   * a confirmed completion: confetti and a summary card.
 -- Everything drawn here is only on this player's screen. Nothing shows during a job. The phone's
--- Community app (Milestone 5A.4) will show the schedule and Fitness.
+-- Community app (Milestone 5A.4, CommunityApp) shows the schedule and Fitness, from the same views
+-- (EventController.getViews, .onChanged).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +33,17 @@ local views: { { [string]: any } } = {}
 local onJob = false
 local flash: { text: string, untilAt: number }? = nil
 local shownLeft: { [string]: boolean } = {} -- runs whose "you left" message has shown
+local changedListeners: { () -> () } = {}
+
+-- Every event as the server last sent it (EventService's views).
+function EventController.getViews(): { { [string]: any } }
+	return views
+end
+
+-- Called each time the server sends new views (the Community app redraws).
+function EventController.onChanged(listener: () -> ())
+	table.insert(changedListeners, listener)
+end
 
 local function clock(seconds: number): string
 	seconds = math.max(0, math.ceil(seconds))
@@ -514,6 +526,9 @@ function EventController.Start()
 						untilAt = Workspace:GetServerTimeNow() + 5,
 					}
 				end
+			end
+			for _, listener in changedListeners do
+				task.spawn(listener)
 			end
 		end
 		render()

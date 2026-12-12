@@ -30,6 +30,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
+local CommunityApp = require(script.Parent.CommunityApp)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -892,7 +893,7 @@ function renderApp()
 	if build then
 		build(ui.appBody)
 	elseif state.appId then
-		-- An app whose screen comes in a later milestone (Community: 5A, the Garage: Milestone 6).
+		-- An app whose screen comes in a later milestone (Messages, the Garage: Milestone 6).
 		card(ui.appBody, 1, "Coming soon", "This app is being built. Check back after the next update.")
 	end
 end
@@ -913,6 +914,7 @@ local function openApp(id: string)
 	end
 	state.appId = id
 	ShopApps.reset()
+	CommunityApp.reset()
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1996,6 +1998,29 @@ function PhoneController.Start()
 		end,
 	})
 	for appId, screen in ShopApps.screens do
+		APP_SCREENS[appId] = screen
+	end
+	-- The Community app (Milestone 5A.4) lives in its own module too.
+	CommunityApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		level = level,
+		close = function()
+			setOpen(false)
+		end,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	for appId, screen in CommunityApp.screens do
 		APP_SCREENS[appId] = screen
 	end
 	refreshHome()
