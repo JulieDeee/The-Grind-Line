@@ -1002,14 +1002,19 @@ local function product(body: Instance)
 	end
 
 	local gains = stack(body, 5, 4)
-	line(gains, 1, "WHAT IT WILL DO", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(
+		gains,
+		1,
+		if item.category == "Vehicle" then "WHAT IT WILL DO" else "WHAT IT DOES",
+		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 }
+	)
 	line(gains, 2, item.benefits.summary, { Font = Theme.Fonts.Bold })
 	line(
 		gains,
 		3,
 		if item.category == "Vehicle"
 			then "Riding arrives with the Garage."
-			else "Equipment starts making a difference on the job in an upcoming update. Anything you buy now is yours to keep.",
+			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
 end

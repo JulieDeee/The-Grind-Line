@@ -383,7 +383,10 @@ local function step(dog: Dog, dt: number)
 	-- it gives up that sniff for good (not just for a frame, or it would stop and go every frame).
 	if nature.sniffEvery and not inPack and walkerSpeed > 2 and now >= dog.nextSniff and distance < 3 then
 		dog.sniffUntil = now + 1.3
-		dog.nextSniff = now + nature.sniffEvery * (0.7 + math.random() * 0.6)
+		-- A pro leash (the walker's SniffScale, from EquipmentService): fewer stops (0.5 = half as many).
+		local scale = root.Parent and root.Parent:GetAttribute("SniffScale")
+		local every = nature.sniffEvery / (if type(scale) == "number" and scale > 0 then scale else 1)
+		dog.nextSniff = now + every * (0.7 + math.random() * 0.6)
 	end
 	if distance >= MAX_LAG then
 		dog.sniffUntil = 0

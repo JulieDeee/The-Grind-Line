@@ -66,6 +66,7 @@ local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
+local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Windows = require(ReplicatedStorage.Shared.Config.Windows)
@@ -75,6 +76,7 @@ local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
 local ContactService = require(script.Parent.ContactService)
 local EquipmentService = require(script.Parent.EquipmentService)
+local InventoryService = require(script.Parent.InventoryService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local PropService = require(script.Parent.PropService)
 local ReputationService = require(script.Parent.ReputationService)
@@ -149,6 +151,9 @@ type Job = {
 	dropOff: string?,
 	targetSeconds: number?,
 	minSeconds: number?,
+	-- The player's tools for this job (Util/Gear), fixed when the call is accepted: each step's
+	-- reach, ahead, pace and spot limit, and the minimum time's scale. Standard tools: the job's own.
+	gear: Gear.Tuned,
 }
 
 local JobService = {}
@@ -1463,6 +1468,23 @@ local function isWalk(job: Job): boolean
 	return first ~= nil and first.surface == "Route"
 end
 
+-- How far in front of the player step s's tool works, with the player's tools (Util/Gear).
+local function aheadOf(job: Job, s: number): number
+	local tool = job.gear.steps[s]
+	return if tool then tool.ahead else Jobs[job.jobId].steps[s].ahead
+end
+
+-- The soonest the job may finish after the work starts. A pro tool lowers it as much as it speeds
+-- the work (Util/Gear), so finishing early with one is never held back; a dog walk by the leash's
+-- speed with this walk's dogs.
+local function minimumSeconds(job: Job): number
+	local base = math.max(Jobs[job.jobId].minSeconds, job.minSeconds or 0)
+	local scale = if isWalk(job)
+		then Gear.walkMinScale(job.gear, if job.pack then #job.pack else 1)
+		else job.gear.minScale
+	return base * scale
+end
+
 -- The next stop to reach in the current step (a walk's stops go in order), if any is left.
 local function nextStop(job: Job): number?
 	local range = job.steps[job.step]
@@ -1551,6 +1573,7 @@ local function send(player: Player, message: string?)
 			needed = total,
 			minimum = minimum,
 			dogs = if job.pack then #job.pack else nil, -- a group walk: its pay goes by this
+			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)
@@ -1573,6 +1596,8 @@ local function workInfo(job: Job)
 		cleared = cleared,
 		piles = sites[job.siteId] and sites[job.siteId].piles,
 		boards = job.boards,
+		-- Each step's tool values (Util/Gear), so screens clear what the server will accept.
+		tools = job.gear.steps,
 	}
 end
 
@@ -1756,6 +1781,11 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 	if not siteId or not JobService.reserve(player, siteId) or jobs[player] then
 		return
 	end
+	-- The tools the player chose for this job (Standard unless they own and chose a pro one).
+	local gear = Gear.tune(Jobs[call.jobId], InventoryService.equippedFor(player, call.jobId))
+	if gear.walkSpeeds then
+		EquipmentService.setLeash(player, gear.walkSpeeds, gear.sniffScale)
+	end
 	jobs[player] = {
 		callId = call.id,
 		npcId = call.npcId,
@@ -1774,6 +1804,7 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		stepStartedAt = 0,
 		cleared = {},
 		pack = call.pack,
+		gear = gear,
 	}
 	if Jobs[call.jobId].pickupName then
 		task.spawn(setOutOrder, player, jobs[player])
@@ -1916,7 +1947,7 @@ local function moveOn(player: Player, job: Job)
 	job.stepStartedAt = os.clock()
 	local nextStep = def.steps[job.step]
 	if nextStep and nextStep.tool ~= def.steps[before].tool then
-		EquipmentService.give(player, nextStep.tool, nextStep.ahead)
+		EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 	end
 	local step, cleared, total, minimum = progress(job)
 	Net.event("JobProgress"):FireClient(player, step, cleared, total, {}, minimum)
@@ -1935,12 +1966,11 @@ end
 
 -- Finishes the job once every step is done and enough time has passed.
 local function finishIfDone(player: Player, job: Job)
-	local def = Jobs[job.jobId]
 	if
 		job.phase == "Working"
 		and job.startedAt
 		and job.step > #job.steps
-		and os.clock() - job.startedAt >= math.max(def.minSeconds, job.minSeconds or 0)
+		and os.clock() - job.startedAt >= minimumSeconds(job)
 	then
 		JobService.complete(player)
 	end
@@ -1964,7 +1994,7 @@ local function advance(player: Player, job: Job, tidied: { number })
 		job.stepStartedAt = os.clock()
 		local nextStep = def.steps[job.step]
 		if nextStep and nextStep.tool ~= previous.tool then
-			EquipmentService.give(player, nextStep.tool, nextStep.ahead)
+			EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))
 		end
 	end
 end
@@ -2016,12 +2046,16 @@ local function clearSpots(player: Player, indices: unknown)
 			continue
 		end
 		local spot = job.spots[index]
-		local reach = step.reach + step.ahead + REACH_SLACK
+		local tool = job.gear.steps[s]
+		local reach = tool.reach + tool.ahead + REACH_SLACK
 		local near = root ~= nil
 			and Vector3.new(spot.X - root.Position.X, 0, spot.Z - root.Position.Z).Magnitude <= reach
 			and (not sites[job.siteId].floorY or math.abs(root.Position.Y - spot.Y) < 8) -- same floor
 		local elapsed = os.clock() - job.stepStartedAt
-		if near and Grid.fastEnough(job.counts[s] + 1, elapsed, step.maxPerSecond) then
+		if
+			near
+			and Grid.fastEnough(job.counts[s] + 1, elapsed, tool.maxPerSecond, Grid.BURST * tool.burstScale)
+		then
 			job.cleared[index] = true
 			job.counts[s] += 1
 			job.earned[s] += 1
@@ -2132,7 +2166,7 @@ function JobService.Start()
 					startWork(job, site)
 					kept[job.siteId] = nil -- clients take the old finished work away when this starts
 					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
-					EquipmentService.give(player, first.tool, first.ahead)
+					EquipmentService.give(player, first.tool, aheadOf(job, math.min(job.step, #job.steps)))
 					if first.tool == "Leash" then
 						local npc = NPCs[job.npcId]
 						EquipmentService.walkDog(player, npc and npc.dog)

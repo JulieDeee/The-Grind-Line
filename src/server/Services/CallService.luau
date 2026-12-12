@@ -193,15 +193,16 @@ local function offerNext(player: Player, s: State)
 end
 
 -- Studio dev panel: ring now with this job, from any customer who wants it and whose property is
--- free (level and stars are not checked, so any job can be tested). False if nobody can.
-function CallService.ringJob(player: Player, jobId: string): boolean
+-- free (level and stars are not checked, so any job can be tested). False if nobody can. With
+-- `onlyNpc`, only that customer (timing a job at the same site with each tool).
+function CallService.ringJob(player: Player, jobId: string, onlyNpc: string?): boolean
 	local s = states[player]
 	if not s or s.ringing or s.active then
 		return false
 	end
 	local ids = {}
 	for npcId, npc in NPCs do
-		if table.find(npc.jobs, jobId) then
+		if table.find(npc.jobs, jobId) and (onlyNpc == nil or npcId == onlyNpc) then
 			table.insert(ids, npcId)
 		end
 	end

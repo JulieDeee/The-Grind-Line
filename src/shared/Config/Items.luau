@@ -269,7 +269,7 @@ local LIST: { ItemDef } = {
 	{
 		id = "ProLeafBlower",
 		name = "Pro Leaf Blower",
-		description = "More air, pushed farther.",
+		description = "More air, in a wider stream.",
 		brand = Items.BRAND,
 		category = "Equipment",
 		tier = 2,
@@ -278,8 +278,10 @@ local LIST: { ItemDef } = {
 		requires = { level = 6 },
 		jobs = { "LeafBlowing" },
 		benefits = {
-			summary = "Clears leaves faster, from farther ahead.",
-			steps = { Blow = { pace = 13, ahead = 4.8 } },
+			summary = "Blows a wider path of leaves, faster.",
+			-- Measured in Studio: pace alone gained nothing (a player walking the yard never blows 10
+			-- leaves a second), so the stream is wider: 2.6 to 3.4, a 31% wider path on each pass.
+			steps = { Blow = { reach = 3.4, pace = 13 } },
 		},
 		model = "Blower",
 		available = true,
@@ -287,7 +289,7 @@ local LIST: { ItemDef } = {
 	{
 		id = "ProVacuum",
 		name = "Pro Vacuum",
-		description = "A wide floor head on a longer wand.",
+		description = "A wide floor head.",
 		brand = Items.BRAND,
 		category = "Equipment",
 		tier = 2,
@@ -296,8 +298,10 @@ local LIST: { ItemDef } = {
 		requires = { level = 7 },
 		jobs = { "HouseCleaning", "HomeCleaning" },
 		benefits = {
-			summary = "Each pass cleans a wider strip with a longer reach.",
-			steps = { Dust = { reach = 2.1, ahead = 3.4 } },
+			summary = "Each pass cleans a wider strip.",
+			-- Measured in Studio: a longer wand (brush 3.4 ahead) put the brush through the walls of
+			-- small rooms, so the Pro head is only wider: 1.5 to 2.1, a 40% wider strip.
+			steps = { Dust = { reach = 2.1 } },
 		},
 		model = "Vacuum",
 		available = true,

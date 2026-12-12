@@ -11,6 +11,7 @@ local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
@@ -1013,6 +1014,23 @@ function HudController.Start()
 		end
 		if type(message) == "string" then
 			showToast(message)
+		elseif
+			current
+			and current.phase == "Working"
+			and (not previous or previous.phase ~= "Working")
+			and type(current.gear) == "table"
+		then
+			-- The work starts with a pro tool: say so, so the player knows it's helping.
+			local names = {}
+			for _, id in current.gear do
+				local item = Items.get(id)
+				if item then
+					table.insert(names, Items.fullName(item))
+				end
+			end
+			if #names > 0 then
+				showToast(`🧰 Using your {table.concat(names, " and ")}`)
+			end
 		end
 	end)
 

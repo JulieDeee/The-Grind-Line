@@ -38,6 +38,7 @@ local FenceColors = require(ReplicatedStorage.Shared.Config.Fences)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
+local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 
 local player = Players.LocalPlayer
 
@@ -95,6 +96,7 @@ type Work = {
 	siteId: string?, -- the job site (a finished garden is kept by it)
 	jobId: string,
 	def: Jobs.JobDef,
+	tools: { Gear.StepTool }, -- each step's reach, ahead and pace with the player's tools (Util/Gear)
 	spots: { Vector3 }, -- on the ground (y = ground height), or on the car's paint
 	normals: { Vector3 }, -- which way the surface faces at each spot
 	ranges: { Steps.Range }, -- which spots belong to each step
@@ -1353,6 +1355,7 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		siteId = siteId,
 		jobId = info.jobId,
 		def = def,
+		tools = Gear.read(def, info.tools),
 		spots = {},
 		normals = {},
 		ranges = {},
@@ -1572,6 +1575,7 @@ function WorkController.Start()
 		end
 		local step = w.def.steps[w.step]
 		local range = w.ranges[w.step]
+		local tool = w.tools[w.step] or step -- the step with the player's tools (a pro one reaches farther)
 		if step and step.tool == "Mower" then
 			local deck = equipmentPart(player.UserId, "Deck")
 			local engine = deck and deck:FindFirstChild("Engine") :: Sound?
@@ -1585,7 +1589,7 @@ function WorkController.Start()
 			end
 		end
 		if step and range then
-			local at = (root.CFrame * CFrame.new(0, 0, -step.ahead)).Position
+			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
 			local feetY = root.Position.Y - 3
 			-- Ground spots are at the feet; car spots go from the sills up to the roof.
 			local below, above = 4, 4
@@ -1594,7 +1598,7 @@ function WorkController.Start()
 			elseif step.surface == "Window" then
 				below, above = 0, 13 -- from the feet up to as high as the pole reaches
 			end
-			local reach2 = step.reach * step.reach
+			local reach2 = tool.reach * tool.reach
 			local function canReach(i: number): boolean
 				local spot = w.spots[i]
 				if not spot or w.cleared[i] or spot.Y - feetY <= -below or spot.Y - feetY >= above then
@@ -1603,11 +1607,11 @@ function WorkController.Start()
 				local dx, dz = spot.X - at.X, spot.Z - at.Z
 				return dx * dx + dz * dz <= reach2
 			end
-			if step.pace then
+			if tool.pace then
 				-- Strokes: the tool works through what it reaches a few spots a second, top first.
 				-- The allowance builds up only to one stroke, so arriving at a window wipes nothing
 				-- at once.
-				w.paceBudget += dt * step.pace
+				w.paceBudget += dt * (tool.pace :: number)
 				while w.paceBudget >= 1 do
 					-- Windows top first; the blower the nearest leaves first.
 					local best, bestScore = nil, -math.huge
@@ -1630,7 +1634,7 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
-			for i = if step.pace then range.last + 1 else range.first, range.last do
+			for i = if tool.pace then range.last + 1 else range.first, range.last do
 				local spot = w.spots[i]
 				if spot and not w.cleared[i] and spot.Y - feetY > -below and spot.Y - feetY < above then
 					local dx, dz = spot.X - at.X, spot.Z - at.Z

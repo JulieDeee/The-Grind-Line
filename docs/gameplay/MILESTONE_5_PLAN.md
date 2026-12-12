@@ -1,8 +1,8 @@
 # Milestone 5: Shopping, inventory and equipment (technical plan)
 
-Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation) and Phase 5.2
-(Shopping and Inventory apps) done 2026-12-11**; see the reports below. 5.2's published-game tests
-are still open. Next: Phase 5.3, job benefits.
+Status: **approved 2026-12-11. Phase 5.1 (purchasing and inventory foundation), Phase 5.2
+(Shopping and Inventory apps) and Phase 5.3 (functional equipment upgrades) done 2026-12-11**; see
+the reports below. 5.2's published-game tests are still open. Next: Phase 5.4, pro looks.
 `checkpoint-living-maplewood` still waits for the four Milestone 4 verification tests.
 
 Goal: the phone's Shopping app sells professional equipment for every applicable Maplewood job, and
@@ -35,8 +35,8 @@ Milestone 6, the Garage and the bicycle.
 | Multi-Dog Leash | $250 | 4 | Dog Walking, Group Dog Walk | **Faster walks, steadier dogs:** pace 8 to 9 (1–2 dogs), 9.5 (3 dogs) and 10 (4 dogs). The dogs stop to sniff half as often. |
 | Cruiser Bicycle | $300 | 5 | Getting around | **Travel:** about 26 studs/s. On sale and ridden from Milestone 6. Off during dog walks, mowing and deliveries. |
 | Pro Squeegee | $250 | 5 | Window Cleaning | **Faster panes:** pace 6 to 8 on a wider blade (2.4 to 3.0). |
-| Pro Leaf Blower | $350 | 6 | Leaf Blowing | **Stronger air:** pace 10 to 13, and leaves are pushed from farther ahead (3.4 to 4.8). |
-| Pro Vacuum | $400 | 7 | House Cleaning | **Wider head:** a wider strip (1.5 to 2.1) with a longer reach (2.6 to 3.4). Trash and dusting unchanged. |
+| Pro Leaf Blower | $350 | 6 | Leaf Blowing | **Stronger air:** a wider stream (2.6 to 3.4) at pace 10 to 13. *Changed in 5.3:* was "pushed from farther ahead (3.4 to 4.8)", which measured no faster. |
+| Pro Vacuum | $400 | 7 | House Cleaning, Home Cleaning | **Wider head:** a wider strip (1.5 to 2.1). Trash and dusting unchanged. *Changed in 5.3:* the longer wand (2.6 to 3.4) was dropped; it put the brush through the walls of small rooms. |
 | Pro Paintbrush | $450 | 8 | Fence Painting | **Smoother paint:** a wider stroke (1.4 to 1.8), laid faster (pace 2.6 to 3.4). |
 | Pro Pressure Washer | $600 | 9 | Pressure Washing | **Turbo nozzle:** a wider jet (1.6 to 2.2), a longer lance (3.2 to 4.2), faster while held (pace 3.2 to 4.0). |
 | **Total** | **$3,200** | | | |
@@ -160,7 +160,7 @@ purchases).
 |---|---|---|
 | 5.1 ✅ | **Purchasing and inventory foundation:** `Config/Items` (all tiers' fields, 10 pro items, standard entries, bicycle not for sale), `Config/Apps` (Shopping and Inventory L2, Community L3, Messages and Garage L5, Skills L10), the save upgrade, `InventoryService`, remotes, Bank entries, dev buttons. | See the report below. |
 | 5.2 ✅ | **Shopping and Inventory apps.** | See the report below; published-game tests open. |
-| 5.3 | **Job benefits:** tuning in `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | Time each job with and without its item; no server rejections; unaffected jobs, pay, XP and stars unchanged. |
+| 5.3 ✅ | **Job benefits:** `Util/Gear` tuning used by `JobService`, the leash speed in `EquipmentService`, sniffing in `DogController`, step values in `WorkController`. | See the report below. |
 | 5.4 | **Pro looks:** Hartwell band, PRO plate and each tool's visible change. | Screenshots to you; triangle count about the same as the standard tool. |
 | 5.5 | **Full test and checkpoint:** all 14 jobs with and without gear, two players, rejoin in the published game. | `checkpoint-upgrades`. |
 
@@ -329,6 +329,144 @@ Design approved 2026-12-11 from the check-in screenshots in [docs/shopping](../s
 
 **Place:** saved as version 314.
 
+## Phase 5.3 report (2026-12-11)
+
+All nine pro tools now change how their jobs play. Standard tools are unchanged and free. Each job
+reads the player's own saved choice (per-job Standard/Pro, then the item in use, then Standard)
+once, when the call is accepted. The values are kept on that one job, so they can't reach another
+player's job, and switching in Inventory takes effect from the next job.
+
+**How it works:**
+- **One tuning function:** `Util/Gear.tune(job, items)` turns the job's steps plus the pro item into
+  that job's tool values: reach, ahead, pace, the server's rate limit and burst, the minimum-time
+  scale, and leash speeds. The server works it out (`JobService.begin`) and checks every cleared
+  spot against it. The client gets a copy only to draw the work (`Gear.read` refuses bad values and
+  falls back to the standard tool).
+- **Server checks (`JobService.clearSpots`):**
+  - Each spot must be within the job's own reach + ahead + 6 studs, on the same floor.
+  - It must be within the job's own rate limit (`maxPerSecond`, burst 12 × scale).
+  - The job can't finish before its own minimum time.
+- **Dog walks:** `EquipmentService.setLeash` sets the walk speed by the number of dogs, and the
+  `SniffScale` attribute halves sniff stops (`DogController`).
+- **Toast:** "🧰 Using your Hartwell …" when a job starts with pro gear.
+
+**What stays the same:**
+- Pay, tips, player XP, skill XP and stars: they don't read equipment (Lune test).
+- Job difficulty: spots, thresholds and customers are the same with or without gear.
+- Pro gear is never required: every job finished with Standard tools in the runs below.
+- The bicycle stays not for sale.
+- Starter jobs (Floor Sweeping, Grounds Cleanup, deliveries) use no pro gear, even when the player
+  owns the Pro Vacuum and Pro Leaf Blower (Lune test and Studio check).
+- Work-area reservations are untouched: gear only changes the tool values.
+
+### Each tool: coverage, reach and anti-cheat changes
+
+Coverage is the width cleared on each pass (2 × reach). Reach is how far from the player the tool
+works (reach + ahead). The server's distance check is reach + ahead + 6.
+
+| Tool | Step | Coverage (Std → Pro) | Reach (Std → Pro) | Pace | Rate limit / burst | Minimum time |
+|---|---|---|---|---|---|---|
+| Pro Garden Gloves | Weed | 5.2 → 6.4 | 2.6 → 3.2 | — | 6 → 9.1 / 12 → 18.2 | ×0.80: 30 → 24 s; Grounds 60 → 48; Center 100 → 80 |
+| | Plant | 4.8 → 6.0 | 2.4 → 3.0 | — | 4 → 6.25 / 12 → 18.75 | |
+| Wide-Deck Mower | Grass | 3.8 → 5.0 | 4.7 → 5.3 | — | 25 → 43.3 / 12 → 20.8 | ×0.76: 30 → 22.8 s; Grounds 70 → 53.2 |
+| Car Detailing Kit | Mud | 6.4 → 8.0 | 4.0 → 4.8 | — | 6 → 9.4 / 12 → 18.75 | ×0.78: 35 → 27.4 s |
+| | Rinse | 7.2 → 9.2 | 5.8 → 6.8 | — | 12 → 19.6 / 12 → 19.6 | |
+| | Polish | 6.4 → 8.0 | 4.0 → 4.8 | — | 8 → 12.5 / 12 → 18.75 | |
+| Multi-Dog Leash | Walk | — | — | walk 8 → 9 (1–2 dogs), 9.5 (3), 10 (4); sniff ×0.5 | — | ×0.89 (1–2 dogs), ×0.84 (3), ×0.80 (4) |
+| Pro Squeegee | Wash, squeegee | 4.8 → 6.0 | 5.4 → 6.0 | 6 → 8 | 9 → 12 / 12 → 16 | ×0.75: 45 → 33.75 s |
+| Pro Leaf Blower | Blow | 5.2 → 6.8 | 6.0 → 6.8 | 10 → 13 | 14 → 18.2 / 12 → 15.6 | ×0.76: 15 → 11.5 s (each place's own minimum scales the same) |
+| Pro Vacuum | Vacuum | 3.0 → 4.2 | 4.1 → 4.7 | — | 12 → 23.5 / 12 → 23.5 | ×0.71: 30 → 21.4 s; Home 45 → 32.1 |
+| Pro Paintbrush | Paint | 2.8 → 3.6 | 2.5 → 2.9 | 2.6 → 3.4 | 6 → 7.85 / 12 → 15.7 | ×0.76: 40 → 30.6 s |
+| Pro Pressure Washer | Wash | 3.2 → 4.4 | 4.8 → 6.4 | 3.2 → 4.0 | 8 → 10 / 12 → 15 | ×0.73: 45 → 32.7 s |
+
+**How the limits are set:**
+- **Rate limit:** paced tools ×(pace ratio); others ×(reach ratio)², because a wider tool clears that
+  much more area per stride.
+- **Burst:** scaled the same way. The Wide-Deck Mower had 4–8 spots refused on sharp turns with the
+  old fixed burst of 12; after this change it was 0–4, the same as Standard.
+- **Minimum time:** ×1 / the tool's biggest gain. Walks: ×8 / walk speed.
+- **Tests:** a pro limit is never more than twice the standard one, and never below what the pro
+  tool can really do (Lune tests).
+
+### Measured in Studio
+
+A test bot played each job as a player would, at the same customer with each tool, alternating
+Standard and Pro (L10, off duty). It walks to the nearest unfinished spot, or mows in straight
+passes a swath apart, and moves on as soon as the job allows (the 85% mark). Times run from starting
+work to the job ending. They vary from run to run with the bot's path, so pairs were repeated.
+
+| Tool | Job (customer) | Standard runs (s) | Pro runs (s) | Std avg | Pro avg | Faster |
+|---|---|---|---|---:|---:|---:|
+| Wide-Deck Mower | Lawn Mowing (Brooks), passes | 103.8, 106.4, 108.2 | 72.3, 82.6 | 106.1 | 77.5 | **27%** |
+| | same, spot to spot | 119.3, 121.7 | 75.4, 67.7 | 120.5 | 71.6 | 41% |
+| Pro Leaf Blower | Leaf Blowing (Henderson) | 49.7, 54.5 | 35.1, 39.8 | 52.1 | 37.5 | **28%** |
+| Car Detailing Kit | Car Wash (Kim) | 35.1, 35.2 | 27.6, 27.4 | 35.2 | 27.5 | **22%** (both end at their minimum time; the bot's scrubbing took 17.5 and 21.9 s) |
+| Pro Paintbrush | Fence Painting (Brooks) | 40.0, 40.5 | 30.7, 30.7 | 40.3 | 30.7 | **24%** (work alone 28.7 → 24.9 s, 13%) |
+| Pro Pressure Washer | Pressure Washing (Brooks) | 59.6, 63.7, 63.3, 53.9 | 63.0, 42.5, 51.1, 48.1, 47.5 | 60.1 | 50.4 | **16%** |
+| Pro Squeegee | Window Cleaning (Henderson) | 65.0, 68.6 | 54.7, 57.7 | 66.8 | 56.2 | **16%** |
+| Multi-Dog Leash | Dog Walking (Rivera), 1 dog | 186.0, 185.1 | 148.6, 165.7 | 185.6 | 157.2 | **15%** |
+| | Group Dog Walk (Davis), first stage | 87.1 | 76.3 | | | 12% |
+| Pro Vacuum | Home Cleaning (Alvarez), big home | 68.0 | 42.7 | | | **37%** (vacuum step 36.3 → 25.7 s) |
+| | Apartment Cleaning (Reed) | 10 runs, median 72.8, avg 80.7 | 65.8, 79.7, 70.1 | 80.7 | 71.9 | 11% (median 4%) |
+| Pro Garden Gloves | Garden Cleanup (Brooks) | 38.7, 37.9 | 36.6, 35.8 | 38.3 | 36.2 | **5%** |
+| | Grounds Gardening (Collins) | 92.8 | 91.5 | | | 1% (weeding 8%, planting 15%) |
+
+**Same-route check (vacuum):** while the bot cleaned the apartment, the client also worked out
+when a Pro head on exactly the same path would have reached 85%:
+- Standard runs: 41.3 → 39.4 s, 25.8 → 24.8 s and 59.1 → 47.2 s with the Pro head (12% on
+  average). That's a lower bound, because a Pro player can also take fewer passes.
+- On a Pro run, the replay said 40.9 s and the game said 41.2 s, so the check matches the game.
+
+**Other checks in Studio:**
+- **Leash:** Humanoid speed 9, 9.5 and 10 as dogs joined; `SniffScale` 0.5; back to 16 after the
+  walk.
+- **Refused spots:** pro runs had 0–4 per job, the same as Standard (0–2), all from the bot's instant
+  turns. None stopped a job.
+- **The job picks up the gear:** each JobUpdate named the item in use; the toast showed. Standard
+  runs named none.
+- **Errors:** none in the output.
+
+**Not measured:** Grounds Mowing and Center Gardening. The bot ran past its 5-minute limit on those
+big areas (Pro was faster while it ran), so they're left to the Phase 5.5 full test.
+
+### Changes from the approved catalog (please confirm)
+
+1. **Pro Leaf Blower:** the approved pace 13 with air from farther ahead (4.8) measured 0–7% faster.
+   A player walking a yard never blows 10 leaves a second, so the pace never mattered, and air
+   landing farther ahead made nearby leaves harder. **Now:** a wider stream (2.6 → 3.4) at pace 13,
+   which measured 28% faster.
+2. **Pro Vacuum:** the longer wand (2.6 → 3.4 ahead) put the brush through the walls of small
+   rooms; the bot couldn't reach some spots and timed out twice. **Now:** only the wider head
+   (1.5 → 2.1).
+
+### Weak spots (your call)
+
+- **Pro Garden Gloves (5%, 1% on the grounds):** they only help 2 of the 4 gardening steps, and
+  weeds and flowers are scattered, so walking between them takes most of the time. To make them
+  feel worth buying, one of:
+  - a bigger hand reach (3.2 → 4.0);
+  - also speed up raking and watering ("pro garden kit");
+  - a lower price for what they do.
+- **Pro Vacuum in the small apartment (4–12%):** furniture, not the head, sets the pace there. In
+  the big homes it's 37% faster.
+
+### Tests
+
+- **Lune: 129 passed, 0 failed**, with 7 new tests for Phase 5.3:
+  - Standard leaves every job unchanged;
+  - each pro tool improves every job it's sold for;
+  - the server limits grow with the tool, but never more than twice;
+  - a pro tool only helps its own jobs, and the bicycle isn't for sale;
+  - the leash speeds;
+  - `Gear.read` refuses bad values;
+  - pay and XP don't depend on gear.
+- **Lint:** selene 0 errors (1 old warning); stylua clean.
+- **Not tested here, needs the published game or 2 players:** two players on jobs at once, each with
+  different gear. Each job keeps its own copy, so this is expected to be fine; it goes with 5.2's
+  open test 3.
+
+**Place:** saved as version 322.
+
 ## Robux purchases (partly built)
 
 You plan to sell some Shopping items for Robux only; which ones isn't decided yet. Status:
@@ -359,6 +497,11 @@ You plan to sell some Shopping items for Robux only; which ones isn't decided ye
 
 - **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1);
   `src/client/Controllers/ShopApps.luau`, `docs/shopping/` screenshots (5.2).
+- **New in 5.3:** `src/shared/Util/Gear.luau`.
+- **Changed in 5.3:** `Config/Items` (Pro Leaf Blower and Pro Vacuum values), `Util/Grid` (burst
+  parameter), `JobService`, `EquipmentService`, `CallService` and `DevService` (ring a chosen
+  customer, for testing), `WorkController`, `DogController`, `HudController` (the gear toast),
+  `ShopApps` ("What it does"), `tests/run.luau`.
 - **Changed in 5.2:** `Config/Items` (shop tabs, price text, Robux field), `Config/Props` (tool
   models sent to players for the pictures), `Data/Inventory` (Robux refusal, every-job choice),
   `PhoneController` (opens the two apps), `tests/run.luau`.

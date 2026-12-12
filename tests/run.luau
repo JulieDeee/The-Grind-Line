@@ -34,6 +34,7 @@ local Districts = require("../src/shared/Config/Districts")
 local Scenery = require("../src/shared/Config/Scenery")
 local Items = require("../src/shared/Config/Items")
 local Inventory = require("../src/server/Data/Inventory")
+local Gear = require("../src/shared/Util/Gear")
 
 local passed, failed = 0, 0
 
@@ -2837,6 +2838,196 @@ test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
 	eq((Migrations.run(oldest)), true, "version 1 runs every step")
 	eq(oldest.DataVersion, 4, "to 4")
 	eq(oldest.SkillXP.Landscaping, 50, "earlier steps still run")
+end)
+
+-- Equipment benefits (Milestone 5.3, Util/Gear) -----------------------------------------------
+-- The items a player uses on a job: their choice by slot, else the free Standard one.
+local function gearFor(jobId: string, chosen: { [string]: string }?): { [string]: any }
+	local items = {}
+	for slot in Items.forJob(jobId) do
+		local id = chosen and chosen[slot] or `Standard{slot}`
+		items[slot] = Items.get(id)
+	end
+	return items
+end
+
+local PRO_TOOLS = {
+	"ProGardenGloves",
+	"WideDeckMower",
+	"CarDetailingKit",
+	"MultiDogLeash",
+	"ProSqueegee",
+	"ProLeafBlower",
+	"ProVacuum",
+	"ProPaintbrush",
+	"ProPressureWasher",
+}
+
+test("Standard tools leave every job exactly as it was", function()
+	for jobId, def in Jobs do
+		local tuned = Gear.tune(def, gearFor(jobId))
+		eq(tuned.minScale, 1, `{jobId} minimum`)
+		eq(#tuned.items, 0, `{jobId} pro items`)
+		eq(tuned.walkSpeeds, nil, `{jobId} walk speeds`)
+		for s, step in def.steps do
+			local t = tuned.steps[s]
+			eq(t.reach, step.reach, `{jobId} step {s} reach`)
+			eq(t.ahead, step.ahead, `{jobId} step {s} ahead`)
+			eq(t.pace, step.pace, `{jobId} step {s} pace`)
+			eq(t.maxPerSecond, step.maxPerSecond, `{jobId} step {s} limit`)
+			eq(t.burstScale, 1, `{jobId} step {s} burst`)
+		end
+		eq(Gear.walkSpeed(tuned, 4), DogWalks.WALK_SPEED, `{jobId} walks at the usual speed`)
+	end
+	eq(Gear.BASE_WALK_SPEED, DogWalks.WALK_SPEED, "Gear's walk speed is the dog walks' one")
+end)
+
+test("the nine pro tools each improve every job they're sold for", function()
+	eq(#PRO_TOOLS, 9, "nine tools")
+	for _, id in PRO_TOOLS do
+		local item = Items.get(id) :: any
+		assert(item and item.tier == 2 and item.available, `{id} is a pro tool on sale`)
+		for _, jobId in item.jobs do
+			local def = Jobs[jobId]
+			local tuned = Gear.tune(def, gearFor(jobId, { [item.slot] = id }))
+			eq(tuned.items[1], id, `{id} named in use on {jobId}`)
+			local better = tuned.walkSpeeds ~= nil
+			for s, step in def.steps do
+				local t, change = tuned.steps[s], item.benefits.steps and item.benefits.steps[step.kind]
+				assert(t.reach >= step.reach, `{id} never shortens {jobId} step {s}'s reach`)
+				assert((t.pace or 0) >= (step.pace or 0), `{id} never slows {jobId} step {s}`)
+				if change then
+					better = true
+					eq(t.itemId, id, `{jobId} step {s} uses {id}`)
+					eq(t.reach, change.reach or step.reach, `{jobId} step {s} reach`)
+					eq(t.ahead, change.ahead or step.ahead, `{jobId} step {s} ahead`)
+					if step.pace then
+						eq(t.pace, change.pace or step.pace, `{jobId} step {s} pace`)
+					end
+				else
+					eq(t.reach, step.reach, `{jobId} step {s} untouched`)
+					eq(t.maxPerSecond, step.maxPerSecond, `{jobId} step {s} limit untouched`)
+				end
+			end
+			assert(better, `{id} does something on {jobId}`)
+		end
+	end
+end)
+
+test("the server's checks grow with a pro tool, so its work is never refused", function()
+	for _, id in PRO_TOOLS do
+		local item = Items.get(id) :: any
+		for _, jobId in item.jobs do
+			local def = Jobs[jobId]
+			local tuned = Gear.tune(def, gearFor(jobId, { [item.slot] = id }))
+			for s, step in def.steps do
+				local t = tuned.steps[s]
+				if step.pace then
+					-- A paced tool clears pace spots a second: still inside the limit, with the
+					-- same headroom as the standard tool.
+					assert(t.pace <= t.maxPerSecond, `{jobId} step {s}: pace within the limit`)
+					assert(
+						t.maxPerSecond / t.pace >= step.maxPerSecond / step.pace - 1e-9,
+						`{jobId} step {s}: same headroom`
+					)
+				else
+					-- A wider tool takes in (reach ratio)^2 as much at once.
+					local need = step.maxPerSecond * (t.reach / step.reach) ^ 2
+					assert(t.maxPerSecond >= need - 1e-9, `{jobId} step {s}: limit {t.maxPerSecond} < {need}`)
+					-- A quick turn sweeps the wider tool through that much more at once, too.
+					assert(t.burstScale >= (t.reach / step.reach) ^ 2 - 1e-9, `{jobId} step {s}: burst grows`)
+				end
+				-- Not a free pass: at most twice the standard limit.
+				assert(t.maxPerSecond <= step.maxPerSecond * 2, `{jobId} step {s}: limit stays sensible`)
+			end
+			-- The minimum time comes down by the biggest gain, and never below half.
+			if not tuned.walkSpeeds then
+				assert(tuned.minScale < 1, `{jobId} minimum comes down with {id}`)
+				assert(tuned.minScale >= 0.5, `{jobId} minimum stays above half`)
+			end
+		end
+	end
+end)
+
+test("a pro tool only helps the jobs it's for", function()
+	-- The mower on a garden job, the vacuum on floor sweeping (both have a Dust step, but the
+	-- broom is its own tool), the gloves on a car wash: nothing changes.
+	local cases = {
+		{ "Gardening", { Mower = "WideDeckMower" } },
+		{ "FloorSweeping", { Vacuum = "ProVacuum" } },
+		{ "CarWash", { GardenHands = "ProGardenGloves" } },
+		{ "GroundsCleanup", { Vacuum = "ProVacuum", Blower = "ProLeafBlower" } },
+	}
+	for _, case in cases do
+		local jobId, chosen = case[1], case[2]
+		local items = gearFor(jobId)
+		for slot, id in chosen do
+			items[slot] = Items.get(id)
+		end
+		local tuned = Gear.tune(Jobs[jobId], items)
+		eq(tuned.minScale, 1, `{jobId} minimum`)
+		eq(#tuned.items, 0, `{jobId} uses no pro tool`)
+		for s, step in Jobs[jobId].steps do
+			eq(tuned.steps[s].reach, step.reach, `{jobId} step {s}`)
+		end
+	end
+	-- The bicycle is no job tool and isn't for sale.
+	local bike = Items.get("CruiserBicycle") :: any
+	eq(bike.available, false, "bicycle not for sale")
+	eq(#bike.jobs, 0, "bicycle helps no job")
+end)
+
+test("the Multi-Dog Leash walks faster with more dogs, and its walks may end sooner", function()
+	for _, jobId in { "DogWalking", "GroupDogWalk" } do
+		local tuned = Gear.tune(Jobs[jobId], gearFor(jobId, { Leash = "MultiDogLeash" }))
+		eq(Gear.walkSpeed(tuned, 1), 9, `{jobId} 1 dog`)
+		eq(Gear.walkSpeed(tuned, 2), 9, `{jobId} 2 dogs`)
+		eq(Gear.walkSpeed(tuned, 3), 9.5, `{jobId} 3 dogs`)
+		eq(Gear.walkSpeed(tuned, 4), 10, `{jobId} 4 dogs`)
+		eq(Gear.walkSpeed(tuned, 0), 8, `{jobId} no dog yet`)
+		eq(tuned.sniffScale, 0.5, `{jobId} sniffs half as often`)
+		-- The minimum shrinks exactly as the walk does, so it still fits the shortest walk.
+		eq(Gear.walkMinScale(tuned, 4), 0.8, `{jobId} minimum with 4 dogs`)
+		local shortest = DogWalks.MIN_SECONDS * DogWalks.WALK_SPEED -- studs
+		assert(
+			DogWalks.MIN_SECONDS * Gear.walkMinScale(tuned, 1) <= shortest / Gear.walkSpeed(tuned, 1) + 1e-9,
+			`{jobId} minimum fits the shortest walk at 9`
+		)
+	end
+	-- Without it, the usual 8 and the usual minimum.
+	local plain = Gear.tune(Jobs.DogWalking, gearFor("DogWalking"))
+	eq(Gear.walkSpeed(plain, 4), 8, "standard leash")
+	eq(Gear.walkMinScale(plain, 4), 1, "standard minimum")
+end)
+
+test("a screen reads the server's tool values, ignoring bad ones", function()
+	local def = Jobs.PressureWashing
+	local tuned = Gear.tune(def, gearFor("PressureWashing", { PressureWasher = "ProPressureWasher" }))
+	local read = Gear.read(def, tuned.steps)
+	eq(read[1].reach, 2.2, "reach")
+	eq(read[1].ahead, 4.2, "ahead")
+	eq(read[1].pace, 4.0, "pace")
+	-- Nothing sent, or junk: the job's own values.
+	for _, junk in { nil, "x", { { reach = -1, ahead = 0 / 0, pace = math.huge } }, { { reach = "far" } } } do
+		local r = Gear.read(def, junk)
+		eq(r[1].reach, def.steps[1].reach, "fallback reach")
+		eq(r[1].ahead, def.steps[1].ahead, "fallback ahead")
+		eq(r[1].pace, def.steps[1].pace, "fallback pace")
+	end
+	-- An ahead of 0 (the gloves work at the player) is kept.
+	local garden = Gear.read(Jobs.Gardening, { { reach = 3.2, ahead = 0 } })
+	eq(garden[1].ahead, 0, "zero ahead")
+	eq(garden[1].reach, 3.2, "gloves' reach")
+end)
+
+test("pay, XP, skills and stars don't depend on equipment", function()
+	-- The tool values are all Gear returns: nothing about money or progress.
+	local tuned = Gear.tune(Jobs.LawnMowing, gearFor("LawnMowing", { Mower = "WideDeckMower" })) :: any
+	for _, key in { "pay", "xp", "skills", "tip", "stars", "estimatedSeconds" } do
+		eq(tuned[key], nil, key)
+	end
+	eq(Jobs.LawnMowing.pay, 75, "mowing pay")
+	eq(Jobs.Gardening.pay, 50, "garden pay")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

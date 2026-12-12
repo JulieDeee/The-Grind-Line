@@ -41,11 +41,19 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		CallService.ringSoon(player)
 	end,
 	-- Ring now with one job type (any customer who wants it; level and stars not checked).
-	RingJob = function(player, jobId)
+	-- A table { jobId, npcId } rings that customer only (timing a job at the same site).
+	RingJob = function(player, arg)
+		local jobId, npcId = arg, nil
+		if type(arg) == "table" then
+			jobId, npcId = (arg :: any)[1], (arg :: any)[2]
+		end
+		if type(npcId) ~= "string" then
+			npcId = nil
+		end
 		if type(jobId) ~= "string" or not Jobs[jobId] then
 			return
 		end
-		if not CallService.ringJob(player, jobId) then
+		if not CallService.ringJob(player, jobId, npcId) then
 			report(player, `Can't ring {jobId}: a call or job is on, or no free property offers it`)
 		end
 	end,

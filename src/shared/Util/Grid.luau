@@ -54,9 +54,10 @@ end
 -- Grace for the speed check: a burst of this many spots is always allowed.
 Grid.BURST = 12
 
--- True if clearing `count` spots in `elapsed` seconds is humanly possible.
-function Grid.fastEnough(count: number, elapsed: number, maxPerSecond: number): boolean
-	return count <= math.max(0, elapsed) * maxPerSecond + Grid.BURST
+-- True if clearing `count` spots in `elapsed` seconds is humanly possible. `burst`: the grace for
+-- this tool (a wider pro tool takes in more at once; Util/Gear), else BURST.
+function Grid.fastEnough(count: number, elapsed: number, maxPerSecond: number, burst: number?): boolean
+	return count <= math.max(0, elapsed) * maxPerSecond + (burst or Grid.BURST)
 end
 
 return Grid

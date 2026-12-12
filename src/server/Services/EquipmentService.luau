@@ -50,6 +50,8 @@ type Dog = NPCs.Dog?
 local dogs: { [Player]: { [number]: NPCs.Dog } } = {}
 local MAX_DOGS = 4
 local LEASH = Color3.fromRGB(150, 36, 40)
+-- A pro leash on this job (JobService, from Util/Gear): walking speed by dogs on it, sniff scale.
+local leashes: { [Player]: { speeds: { number }, sniffScale: number? } } = {}
 
 local function part(
 	parent: Instance,
@@ -1024,9 +1026,20 @@ local function applyDog(player: Player)
 			character:SetAttribute(`Dog{suffix}`, dog.breed)
 		end
 	end
+	-- A pro leash (Util/Gear): faster with more dogs, and they stop to sniff less (DogController).
+	local count = 0
+	for _ in walking do
+		count += 1
+	end
+	local leash = leashes[player]
+	local speed = DogWalks.WALK_SPEED
+	if leash and count > 0 then
+		speed = math.max(speed, leash.speeds[math.min(count, #leash.speeds)] or speed)
+	end
+	character:SetAttribute("SniffScale", if leash and count > 0 then leash.sniffScale else nil)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
-		humanoid.WalkSpeed = if next(walking) then DogWalks.WALK_SPEED else StarterPlayer.CharacterWalkSpeed
+		humanoid.WalkSpeed = if count > 0 then speed else StarterPlayer.CharacterWalkSpeed
 	end
 end
 
@@ -1102,8 +1115,18 @@ function EquipmentService.dropDog(player: Player, slot: number)
 end
 
 -- Takes the equipment away (the job ended).
+-- This job's walks use a pro leash: walking speed for 1, 2, 3, 4 dogs, and the sniff scale. Lasts
+-- until the equipment is taken away (the job ends).
+function EquipmentService.setLeash(player: Player, speeds: { number }, sniffScale: number?)
+	leashes[player] = { speeds = table.clone(speeds), sniffScale = sniffScale }
+	if dogs[player] then
+		applyDog(player)
+	end
+end
+
 function EquipmentService.take(player: Player)
 	current[player] = nil
+	leashes[player] = nil
 	remove(player)
 	if dogs[player] then
 		dogs[player] = nil
@@ -1149,6 +1172,7 @@ function EquipmentService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		current[player] = nil
 		dogs[player] = nil
+		leashes[player] = nil
 	end)
 end
 
