@@ -35,6 +35,10 @@ export type Prop = {
 	-- found on it). Not solid if nil.
 	solid: ("Box" | "Precise")?,
 	forClients: boolean?, -- copied to ReplicatedStorage.PropMeshes for client scripts
+	-- Home furniture (Milestone 7.2): kept on the server (ServerStorage.HomePieceMeshes) and sent
+	-- to one player only when their screen needs it (their home, a preview, a product picture), so
+	-- no one loads the whole catalog. HomeService sends them; client Pieces keeps them.
+	onDemand: boolean?,
 }
 
 -- Pictures (not meshes): mud splashed on a car, laid on the paint as a decal.
@@ -77,6 +81,46 @@ local function single(name: string, mesh: number, texture: number, size: Vector3
 		},
 	}
 end
+
+-- A furniture piece: one generated mesh, sent to a player's screen only when needed (onDemand).
+local function furniture(name: string, mesh: number, texture: number, size: Vector3, turn: CFrame?): Prop
+	local prop = single(name, mesh, texture, size, turn)
+	prop.forClients = nil
+	prop.onDemand = true
+	return prop
+end
+
+-- A TV set: a collection's own media console with the same flat-screen TV standing on it. (Made as
+-- two generations: one generated as a whole came out without its screen.) Under 6.2 studs high in
+-- all, the clear height at the studio's TV wall.
+local TV = { mesh = "rbxassetid://99155373415024", texture = "rbxassetid://85144182972135" }
+local TV_SIZE = Vector3.new(4.53, 3.8, 0.7)
+local function tvSet(_name: string, mesh: number, texture: number, console: Vector3): Prop
+	local high = console.Y + TV_SIZE.Y
+	return {
+		size = Vector3.new(console.X, high, console.Z),
+		onDemand = true,
+		pieces = {
+			{
+				name = "Console",
+				mesh = `rbxassetid://{mesh}`,
+				texture = `rbxassetid://{texture}`,
+				size = console,
+				offset = CFrame.new(0, -high / 2 + console.Y / 2, 0),
+			},
+			{
+				name = "TV",
+				mesh = TV.mesh,
+				texture = TV.texture,
+				size = TV_SIZE,
+				offset = CFrame.new(0, high / 2 - TV_SIZE.Y / 2, 0.2),
+			},
+		},
+	}
+end
+
+-- A rug generated standing up, like a tapestry (flat ones came out broken): laid face up.
+local FACE_UP = CFrame.Angles(math.pi / 2, 0, 0)
 
 local FLAT = CFrame.Angles(-math.pi / 2, 0, 0) -- generated standing up (in X and Y): lay it down
 
@@ -465,28 +509,214 @@ local Props: { [string]: Prop } = {
 		solid = "Box",
 	},
 	-- Your home's furniture (Milestone 7.2, Config/Lifestyle): one prop per piece, named as its
-	-- catalog id. Shared with clients (forClients): each player's own screen builds their home from
-	-- these, with no collision (HomeController). Fronts face -Z as generated. Samples first, for
-	-- visual approval (2026-12-12): the sofa in each collection. Sizes match the studio's own
-	-- furniture, about 5 studs a metre (the desk top 3.6 high, the bed 13.2 long): the generated
-	-- sofas were enlarged 1.4 times at your request (2026-12-12), to about 10.4 by 4.2 studs.
-	ModernComfortSofa = single(
+	-- catalog id. Sent to a player's screen only when needed (onDemand): each player's own screen
+	-- builds their home from these, with no collision (HomeController). Fronts face -Z as
+	-- generated. The sofas came first, for visual approval (2026-12-12), then the other 33 pieces
+	-- (approved to make 2026-12-12). Sizes match the studio's own furniture, about 5 studs a metre
+	-- (the desk top 3.6 high, the bed 13.2 long): the generated sofas were enlarged 1.4 times at
+	-- your request, to about 10.4 by 4.2 studs. Generations come out at their own proportions, so a
+	-- few pieces are stretched a little (at most about 1.4 times one way) to their real size; each
+	-- also fits its place in the studio (Config/Lifestyle), measured clear of walls and furniture.
+	ModernComfortSofa = furniture(
 		"ModernComfortSofa",
 		80165256677212,
 		107888601042015,
 		Vector3.new(10.419, 4.2, 5.02)
 	),
-	UrbanLivingSofa = single(
+	UrbanLivingSofa = furniture(
 		"UrbanLivingSofa",
 		76205116460542,
 		91773698653130,
 		Vector3.new(10.387, 4.2, 4.866)
 	),
-	NaturalRetreatSofa = single(
+	NaturalRetreatSofa = furniture(
 		"NaturalRetreatSofa",
 		85650493733829,
 		86619593214023,
 		Vector3.new(10.503, 4.2, 3.881)
+	),
+	-- Modern Comfort: cream, beige, light wood and soft fabrics.
+	ModernComfortTV = tvSet("ModernComfortTV", 75596235115142, 117284788344957, Vector3.new(6.8, 2.3, 1.85)),
+	ModernComfortCoffeeTable = furniture(
+		"ModernComfortCoffeeTable",
+		123367071479352,
+		84476570541068,
+		Vector3.new(5, 2.07, 2.39)
+	),
+	ModernComfortArmchair = furniture(
+		"ModernComfortArmchair",
+		102918235900768,
+		138298758437046,
+		Vector3.new(3.66, 3.45, 3.7)
+	),
+	ModernComfortSideTable = furniture(
+		"ModernComfortSideTable",
+		95823935516317,
+		128938111569493,
+		Vector3.new(2.6, 3.78, 2.6)
+	),
+	ModernComfortFloorLamp = furniture(
+		"ModernComfortFloorLamp",
+		91400423542984,
+		111338899415130,
+		Vector3.new(2.4, 7.2, 2.4)
+	),
+	ModernComfortBookshelf = furniture(
+		"ModernComfortBookshelf",
+		82980699424062,
+		75990018800828,
+		Vector3.new(3.68, 8.6, 1.5)
+	),
+	ModernComfortDiningTable = furniture(
+		"ModernComfortDiningTable",
+		116489035781222,
+		134803037311040,
+		Vector3.new(5, 3.4, 3.8)
+	),
+	ModernComfortBed = furniture(
+		"ModernComfortBed",
+		135035687569500,
+		86241997564965,
+		Vector3.new(8.2, 6.5, 11.5)
+	),
+	ModernComfortRug = furniture(
+		"ModernComfortRug",
+		98552900101892,
+		78614151894332,
+		Vector3.new(12, 0.2, 11)
+	),
+	ModernComfortAbstractPrint = furniture(
+		"ModernComfortAbstractPrint",
+		90093142369203,
+		89507527348926,
+		Vector3.new(4, 4, 0.18)
+	),
+	ModernComfortVaseSet = furniture(
+		"ModernComfortVaseSet",
+		89311233678694,
+		87143018014236,
+		Vector3.new(1.6, 1.39, 0.6)
+	),
+	-- Urban Living: warm tan or caramel leather, dark wood, charcoal and black metal.
+	UrbanLivingTV = tvSet("UrbanLivingTV", 73602735891370, 124804685843005, Vector3.new(7.3, 2.3, 2)),
+	UrbanLivingCoffeeTable = furniture(
+		"UrbanLivingCoffeeTable",
+		98056372615279,
+		121529390632382,
+		Vector3.new(4.6, 2.4, 2.7)
+	),
+	UrbanLivingArmchair = furniture(
+		"UrbanLivingArmchair",
+		103974803514408,
+		132498610031819,
+		Vector3.new(3.43, 3.45, 3.89)
+	),
+	UrbanLivingSideTable = furniture(
+		"UrbanLivingSideTable",
+		105383903303692,
+		78226064763040,
+		Vector3.new(2.6, 3.72, 2.6)
+	),
+	UrbanLivingFloorLamp = furniture(
+		"UrbanLivingFloorLamp",
+		130890413845022,
+		86737587086975,
+		Vector3.new(2.2, 7.2, 2.2)
+	),
+	UrbanLivingBookshelf = furniture(
+		"UrbanLivingBookshelf",
+		139956467596534,
+		125875256403938,
+		Vector3.new(4.36, 8.6, 1.5)
+	),
+	UrbanLivingDiningTable = furniture(
+		"UrbanLivingDiningTable",
+		104257108528073,
+		101876457848686,
+		Vector3.new(5, 3.3, 3.64)
+	),
+	UrbanLivingBed = furniture("UrbanLivingBed", 95840547743688, 97829186620030, Vector3.new(8.2, 5.5, 11)),
+	UrbanLivingRug = furniture(
+		"UrbanLivingRug",
+		104693265358811,
+		104574320193028,
+		Vector3.new(12, 11, 0.15),
+		FACE_UP
+	),
+	UrbanLivingSkylinePrint = furniture(
+		"UrbanLivingSkylinePrint",
+		107705159783566,
+		89566955216098,
+		Vector3.new(4.5, 2.73, 0.3)
+	),
+	UrbanLivingTableClock = furniture(
+		"UrbanLivingTableClock",
+		98241967118097,
+		100583842044750,
+		Vector3.new(1, 1.1, 0.46)
+	),
+	-- Natural Retreat: dusty sage, natural wood, woven textures and earthy tones.
+	NaturalRetreatTV = tvSet("NaturalRetreatTV", 94820061988929, 90540295515709, Vector3.new(7.2, 2.3, 1.85)),
+	NaturalRetreatCoffeeTable = furniture(
+		"NaturalRetreatCoffeeTable",
+		113022024771360,
+		111125452389373,
+		Vector3.new(5, 2, 2.95)
+	),
+	NaturalRetreatArmchair = furniture(
+		"NaturalRetreatArmchair",
+		100599087812240,
+		95643342434471,
+		Vector3.new(3.59, 3.28, 3.74)
+	),
+	NaturalRetreatSideTable = furniture(
+		"NaturalRetreatSideTable",
+		81986455467704,
+		77975318775593,
+		Vector3.new(2.6, 4.6, 2.6)
+	),
+	NaturalRetreatFloorLamp = furniture(
+		"NaturalRetreatFloorLamp",
+		118010502544399,
+		112350281444189,
+		Vector3.new(2.3, 7.2, 2.3)
+	),
+	NaturalRetreatBookshelf = furniture(
+		"NaturalRetreatBookshelf",
+		79414835439573,
+		74348028507286,
+		Vector3.new(4.4, 8.2, 1.4)
+	),
+	NaturalRetreatDiningTable = furniture(
+		"NaturalRetreatDiningTable",
+		94537787837399,
+		109329242148160,
+		Vector3.new(5, 3.3, 3.1)
+	),
+	NaturalRetreatBed = furniture(
+		"NaturalRetreatBed",
+		100381624719736,
+		105541074659193,
+		Vector3.new(8.2, 5.2, 11.2)
+	),
+	NaturalRetreatRug = furniture(
+		"NaturalRetreatRug",
+		129553466092874,
+		78958775098927,
+		Vector3.new(12, 11, 0.15),
+		FACE_UP
+	),
+	NaturalRetreatBotanicalPrint = furniture(
+		"NaturalRetreatBotanicalPrint",
+		110725058576311,
+		84555191903734,
+		Vector3.new(3.04, 3.7, 0.3)
+	),
+	NaturalRetreatPottedFern = furniture(
+		"NaturalRetreatPottedFern",
+		128304327444681,
+		78172090424863,
+		Vector3.new(1.7, 1.6, 1.7)
 	),
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {

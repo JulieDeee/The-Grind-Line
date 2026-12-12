@@ -4158,7 +4158,8 @@ test("unlocks: level 2 opens Shopping, Inventory, level-2 equipment and jobs", f
 			eq(e ~= nil, true, `{item.id} at level 2`)
 			eq(e.price, item.price, `{item.id} price`)
 			eq(e.detail, item.benefits.summary, `{item.id} benefit`)
-			eq(e.app, "Shopping", `{item.id} opens Shopping`)
+			-- (7.2) a decoration opens the Home app, where it's arranged; everything else Shopping
+			eq(e.app, if item.category == "Furniture" then "Home" else "Shopping", `{item.id} opens its app`)
 		end
 	end
 	for id, job in Jobs :: any do
@@ -4958,7 +4959,9 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 		eq(view:find(needle, 1, true) ~= nil, true, needle)
 	end
 	local service = fs.readFile("src/server/Services/HomeService.luau")
-	eq(service:find("Instance.new", 1, true), nil, "the server makes no furniture parts")
+	for _, kind in { '"Part"', '"MeshPart"', '"Model"', '"Folder"' } do
+		eq(service:find(`Instance.new({kind}`, 1, true), nil, `the server makes no furniture parts ({kind})`)
+	end
 	eq(service:find("Inventory.owns(data, item)", 1, true) ~= nil, true, "ownership checked on the server")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	eq(
@@ -4974,11 +4977,81 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 	local order = fs.readFile("src/server/init.server.luau")
 	local a, b = order:find('"InventoryService"', 1, true), order:find('"HomeService"', 1, true)
 	eq(a ~= nil and b ~= nil and a < b, true, "HomeService starts after InventoryService")
-	-- every made piece has its prop, shared with clients
+	-- every made piece has its prop, sent on demand (not shared with every client)
 	local props = fs.readFile("src/shared/Config/Props.luau")
 	for id in Lifestyle.MADE do
-		eq(props:find(`{id} = single%(%s*"{id}"`) ~= nil, true, `{id} prop`)
+		local found = props:find(`{id} = furniture%(%s*"{id}"`) or props:find(`{id} = tvSet%(%s*"{id}"`)
+		eq(found ~= nil, true, `{id} prop, on demand`)
 	end
+end)
+
+test("home: the whole catalog of 36 is made and on sale, none Coming Soon (7.2)", function()
+	local made, furniture = 0, 0
+	for _ in Lifestyle.MADE do
+		made += 1
+	end
+	eq(made, 36, "36 pieces made")
+	for _, item in Lifestyle.ITEMS do
+		if item.category == "Furniture" then
+			furniture += 1
+			eq(item.available, true, `{item.id} on sale`)
+			eq(item.listed, true, `{item.id} listed`)
+			eq(item.model, item.id, `{item.id} has its model`)
+		end
+	end
+	eq(furniture, 36, "3 collections of 10 spot pieces and 2 decorations")
+	eq(#Items.shopList("Furniture"), 36, "all 36 in Shopping")
+end)
+
+test("home: furniture loads on demand, never the whole catalog at once (7.2)", function()
+	local fs = require("@lune/fs")
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	local helper = props:match("local function furniture%(.-\nend")
+	eq(
+		helper ~= nil and helper:find("prop.forClients = nil", 1, true) ~= nil,
+		true,
+		"not copied to every client"
+	)
+	eq(helper ~= nil and helper:find("prop.onDemand = true", 1, true) ~= nil, true, "sent on demand")
+	local tv = props:match("local function tvSet%(.-\nend")
+	eq(tv ~= nil and tv:find("forClients", 1, true) == nil, true, "TV sets on demand too")
+	local prop = fs.readFile("src/server/Services/PropService.luau")
+	eq(prop:find('pieces.Name = "HomePieceMeshes"', 1, true) ~= nil, true, "templates kept on the server")
+	eq(prop:find("pieces.Parent = ServerStorage", 1, true) ~= nil, true, "in ServerStorage")
+	local a, b =
+		prop:find("readyEvent:Fire()", 1, true), prop:find('pieces.Name = "HomePieceMeshes"', 1, true)
+	eq(a ~= nil and b ~= nil and a < b, true, "built after the world is ready, never holding up the map")
+	local service = fs.readFile("src/server/Services/HomeService.luau")
+	eq(service:find("HomeService.MAX_PIECES = 32", 1, true) ~= nil, true, "a cap per player")
+	eq(
+		service:find('item.category == "Furniture" and item.model', 1, true) ~= nil,
+		true,
+		"only furniture is sent"
+	)
+	eq(
+		service:find('gui:FindFirstChild("HomePieces")', 1, true) ~= nil,
+		true,
+		"into that player's own PlayerGui"
+	)
+	eq(service:find("made.Enabled = false", 1, true) ~= nil, true, "a store, never drawn")
+	eq(service:find("nameList(raw, 12)", 1, true) ~= nil, true, "requests checked and limited")
+	local pieces = fs.readFile("src/client/Controllers/Pieces.luau")
+	eq(pieces:find("Pieces.KEEP_RECENT = 8", 1, true) ~= nil, true, "older pieces given back")
+	eq(
+		pieces:find("table.insert(recent, 1, piece.Name)", 1, true) ~= nil,
+		true,
+		"a lost give-back is put right"
+	)
+	eq(service:find("releaseLimiter:allow(player)", 1, true) ~= nil, true, "give-backs have their own limit")
+	eq(pieces:find('Net.event("ReleasePieces")', 1, true) ~= nil, true, "released to the server")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(shop:find("whenVisible(tile", 1, true) ~= nil, true, "pictures load when scrolled to")
+	local home = fs.readFile("src/client/Controllers/HomeController.luau")
+	eq(home:find('FindFirstChild("PropMeshes")', 1, true), nil, "the home doesn't read the shared catalog")
+	eq(home:find("Pieces.pin(wanted)", 1, true) ~= nil, true, "the home keeps its own pieces")
+	eq(home:find("store.ChildAdded:Connect", 1, true) ~= nil, true, "a late piece redraws the home")
+	eq(service:find("return nil -- busy", 1, true) ~= nil, true, "busy isn't mistaken for refused")
+	eq(pieces:find("if ok and sent == nil then", 1, true) ~= nil, true, "the screen asks again when busy")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

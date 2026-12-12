@@ -1,9 +1,13 @@
 # Milestone 7: Lifestyle, apartments and clothing (development plan)
 
 Status: **approved** (draft 2, 2026-12-12), with your additions below.
-- **Phase 7.1 (foundation and pacing tests): built and tested**, waiting for your review.
-- Phases 7.2 to 7.6 not started.
-- Nothing from Milestone 7 is visible to players yet.
+- **Phase 7.1 (foundation and pacing):** approved as development complete.
+- **Phase 7.2 (Home):** complete. All 36 pieces are made and on sale (2026-12-12); the catalog is
+  in [HOME_CATALOG.md](HOME_CATALOG.md).
+- **Phase 7.3 (Threads and the Wardrobe):** started (2026-12-12). Three clothing samples first; the
+  rest waits for your approval of them.
+- Phases 7.4 (Messages), 7.5 (Level 10) and 7.6 (closeout) not started. Milestone 7A and Westbridge
+  are roadmap only.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 7):
 - the apartment's empty furniture spots can be bought and filled;
@@ -192,9 +196,11 @@ below).
 | Natural Retreat | Botanical Print | Potted Fern |
 
 What things cost:
-- One full collection: **$1,530**.
-- All six decorations: $195.
+- One collection's ten spots: **$1,530**; with its two decorations, **$1,595**.
+- All 36 pieces: **$4,785**. All six decorations: $195.
 - Mixing costs the same as buying one collection.
+
+The whole catalog, with sizes: [HOME_CATALOG.md](HOME_CATALOG.md).
 
 **Changes from draft 2's table:**
 - the potted plant became Natural Retreat's fern;
@@ -210,7 +216,7 @@ was left out to keep the first collection manageable.
 | Phase | What | State |
 |---|---|---|
 | 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
-| 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Systems built and tested with one sample sofa per collection (2026-12-12); the other 33 pieces wait for your approval of the samples. For your review |
+| 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
 | 7.3 | **Threads and the wardrobe:**<br>• Two samples first for your approval, then the approved designs.<br>• The Threads counter.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Not started |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
@@ -496,6 +502,129 @@ pacing that counts each piece once. Four new tests:
 2. **Review Phase 7.2.**
 3. **Two players and a phone** (Parts B and D): each sees only their own furniture; the Home app is
    easy to tap on a phone.
+
+## Phase 7.2 completion (2026-12-12)
+
+**Your decision (2026-12-12):** the three sofas approved at their new size, the collection looks
+updated (above and in [HOME_CATALOG.md](HOME_CATALOG.md)), and the other 33 pieces made. The
+prices, levels and all the Phase 7.2 behaviour are unchanged.
+
+### The 33 pieces
+
+- Made with Studio's AI generator in the approved style for each collection, at the studio's
+  scale (about 5 studs a metre).
+- Each was looked at on a test stage and again in the studio.
+- **Regenerated when wrong**, 11 times in all:
+  - a TV with no screen;
+  - a square bed with no headboard;
+  - a squat floor lamp;
+  - a bright green armchair;
+  - a low bookcase;
+  - two dining sets with three or four chairs (the name says "for two");
+  - three flat pieces (two rugs and a print) that came out broken;
+  - a print with a dark blotch in the art.
+- **How the trickier pieces were made:**
+  - **The TV:** generated as a whole, it never had a screen. Each TV set is now the collection's
+    own console with the same flat-screen standing on it, 6.1 studs high in all, under the 6.2
+    clear at the TV wall.
+  - **Rugs:** a flat rug always came out broken. The Urban Living and Natural Retreat rugs were
+    generated standing up, like a tapestry, and laid face up.
+  - **Proportions:** the generator keeps its own proportions. Where a piece came out too short
+    or long for real furniture, it was stretched one way only, at most about 1.4 times. Most
+    pieces are within 1.2. The worst case is the Urban Living bed, made longer.
+- **Three spots grew**, each measured clear first:
+  - armchair 5.2 square, its centre 0.5 toward the room;
+  - side table 2.6 square;
+  - floor lamp 2.4 square.
+  The armchair stays 2.2 studs from the open front door. The beds are 8.2 wide, clear of the
+  baseboard cap that the 8.7 spot touches.
+
+### Loading only what's needed (new)
+
+Before this, every made piece was copied to every player's screen when they joined (the shared
+`PropMeshes` folder). With 36 pieces that would load the whole catalog on every phone.
+
+- **Furniture is kept on the server** (`ServerStorage.HomePieceMeshes`, built once the world is
+  ready, so it never delays the map).
+- **Each screen asks for the pieces it needs:**
+  - the pieces in that player's home;
+  - a preview;
+  - the product pictures they scroll to.
+- **Delivery:** the server copies them into that player's own `PlayerGui.HomePieces`. Only that
+  player receives it, and it is never drawn.
+- **Giving back:** the screen keeps the pieces in its home plus the 8 it used most recently, and
+  gives back the rest.
+- **Server checks:** only furniture on sale is sent; at most 12 per request and 32 per player;
+  requests are rate-limited (busy means "ask again", not "no").
+- **Pictures load when they scroll into view.** Shopping's Home tab drew all 36 pictures while
+  scrolling, but this screen never held more than 10 pieces.
+- **Late pieces:** a piece the home is waiting for redraws the home when it arrives.
+
+**Found and fixed while testing:**
+- Buying all 36 in a burst filled the server's cap before the screen gave older pieces back,
+  and the rate limiter dropped some give-backs. Now:
+  - the screen checks what it really holds;
+  - give-backs have their own limit;
+  - a refused piece makes room and asks again.
+- A busy server reply was taken as a refusal, so the home missed pieces until the next change.
+  Now the screen asks again, and late pieces redraw the home.
+- Building the furniture first delayed the world's props by about 15 seconds. It now comes
+  after them.
+
+### Tests (Lune, 197 passed)
+
+Two new tests:
+1. All 36 made and on sale, none Coming soon; 36 in Shopping.
+2. Loading only what's needed:
+   - not copied to every player; kept on the server and built after the world;
+   - the per-player cap; only furniture sent; into the player's own store, never drawn;
+   - requests checked;
+   - older pieces given back, and lost give-backs put right;
+   - busy is not refused; late pieces redraw the home;
+   - pictures load when scrolled to.
+
+Updated:
+- level 2's decorations open the Home app;
+- HomeService makes no furniture parts (the player's store is a hidden container, not a part);
+- every made piece has its on-demand prop.
+
+### Checks
+
+- **Format and lint:** `stylua`: clean. `selene`: 0 errors, the 1 old warning.
+- **Rojo:** Studio matches disk for all 127 scripts.
+- **Studio (play), level 10, $10,000:**
+  - **Purchases:** bought all 36 through the real purchase path. $4,785 charged (3 × $1,595),
+    each with a Bank line ("Furniture Purchase: …"). A second purchase was refused ("You
+    already own this").
+  - **Placement:** every piece went into its spot. The full Natural Retreat, Modern Comfort and
+    Urban Living rooms were placed through the server and photographed (screenshots in the
+    report). Every piece stood at full size on the floor, the prints on the walls and the desk
+    pieces on the desk. No clipping through walls, windows or furniture. Collision, touch and
+    query off everywhere.
+  - **Restore:** emptied the home, brought back the studio's own bed and rug, and kept
+    ownership. The screen gave back all but 8 pieces.
+  - **Server:** no furniture in its world; only the player's hidden store.
+  - **At level 2:** the level-up card's "For your home" lists the six decorations with price and
+    how much more is needed.
+  - **At level 4 with $150:** Shopping showed 18 pieces available and 18 locked, each with its
+    level.
+  - **Preview:** an unowned armchair not yet on the screen was fetched and shown outlined in its
+    spot. The saved layout and the cash were unchanged.
+  - **Console:** no script errors. Roblox was still processing the newest textures for a few
+    minutes after they were made ("Asset content representation is being generated"); they
+    show normally. The old `203785492` line is unchanged.
+- **Memory:** Studio's figures can't stand in for a phone (they include Studio itself, and GPU
+  memory isn't freed straight away). The design keeps at most 14 pieces in use plus 8 recent on a
+  screen, against the 36 a shared folder would have loaded. Measuring on a phone is in the
+  checklist (Part D).
+- **Temporary assets:** the generation stage and its 48 test models were deleted. Place saved (version 392).
+
+### Open for you (Phase 7.2)
+
+- **Two players** (Part B): each sees only their own furniture and walks through the other's.
+- **The published game** (Part C): a layout comes back after rejoining.
+- **A phone** (Part D): the Home app and Shopping's Home tab are easy to use; memory with a
+  furnished home.
 
 ## Later (not in Milestone 7)
 

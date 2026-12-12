@@ -16,6 +16,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local SoundService = game:GetService("SoundService")
 
 local Hartwell = require(ReplicatedStorage.Shared.Config.Hartwell)
+local Pieces = require(script.Parent.Pieces)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -334,6 +335,78 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 	})
 end
 
+-- Calls fn once gui is on screen within its scrolling list (or at once if it isn't in one), so a
+-- long list only loads what you scroll to.
+local function whenVisible(gui: GuiObject, fn: () -> ())
+	task.defer(function()
+		local scroller = gui:FindFirstAncestorWhichIsA("ScrollingFrame")
+		local done = false
+		local conns: { RBXScriptConnection } = {}
+		local function stop()
+			done = true
+			for _, c in conns do
+				c:Disconnect()
+			end
+		end
+		local function check()
+			if done then
+				return
+			end
+			if not gui:IsDescendantOf(game) then
+				stop()
+				return
+			end
+			local visible = true
+			if scroller then
+				local a, s = gui.AbsolutePosition, gui.AbsoluteSize
+				local b, t = scroller.AbsolutePosition, scroller.AbsoluteSize
+				visible = a.Y + s.Y > b.Y - 40
+					and a.Y < b.Y + t.Y + 40
+					and a.X + s.X > b.X - 40
+					and a.X < b.X + t.X + 40
+			end
+			if visible then
+				stop()
+				task.spawn(fn)
+			end
+		end
+		if scroller then
+			table.insert(conns, scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(check))
+		end
+		table.insert(conns, gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(check))
+		table.insert(conns, gui.AncestryChanged:Connect(check))
+		check()
+	end)
+end
+
+-- Furniture is pictured from its front (generated facing -Z), a little to the right and above.
+local FURNITURE_VIEW = Vector3.new(0.55, 0.42, -1).Unit
+
+local function furnitureView(tile: Instance, prop: Model)
+	local view = make("ViewportFrame", {
+		ZIndex = 0, -- under the collection badge and the band
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(165, 168, 175),
+		LightColor = Color3.fromRGB(255, 252, 245),
+		LightDirection = Vector3.new(-0.6, -1, -0.8),
+		Parent = tile,
+	})
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	local copy = prop:Clone()
+	copy:PivotTo(CFrame.new())
+	copy.Parent = view
+	local middle, box = copy:GetBoundingBox()
+	local radius = box.Magnitude / 2
+	camera.CFrame = CFrame.lookAt(
+		middle.Position + FURNITURE_VIEW * (radius / math.sin(math.rad(15)) * 0.92),
+		middle.Position
+	)
+	camera.Parent = view
+	view.CurrentCamera = camera
+end
+
 local function picture(
 	parent: Instance,
 	item: Items.ItemDef,
@@ -407,14 +480,26 @@ local function picture(
 		camera.Parent = view
 		view.CurrentCamera = camera
 	else
-		text({
+		local furniture = item.category == "Furniture"
+		local icon = text({
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.52),
 			Size = UDim2.fromScale(1, 0.6),
-			Text = SLOT_ICON[item.slot] or "🧰",
+			Text = if furniture then "🛋️" else SLOT_ICON[item.slot] or "🧰",
 			TextScaled = true,
 			Parent = tile,
 		})
+		-- (Milestone 7.2) furniture comes from the server only once its picture is on screen
+		local model = item.model
+		if furniture and model then
+			whenVisible(tile, function()
+				local prop = Pieces.get(model)
+				if prop and tile:IsDescendantOf(game) then
+					icon.Visible = false
+					furnitureView(tile, prop)
+				end
+			end)
+		end
 	end
 	-- The tier's band along the bottom: its color over black.
 	make("Frame", {

@@ -210,3 +210,21 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 - **Sound:** birds quiet down at dusk, crickets come in, the town sound drops (Config/Ambience).
 - **Jobs:** decide whether jobs run at night, or which ones (no job rules change until then).
 - **Cost:** moving shadows cost more on phones than the fixed sun; test on a device first.
+
+## Home furniture (2026-12-12, Milestone 7.2)
+
+- **Stretched pieces:** the generator keeps its own proportions, so a few pieces were stretched
+  one way to real size (at most about 1.4 times): most visibly the Urban Living bed (longer) and
+  the floor lamps (taller poles). Regenerate them when the generator can be given proportions,
+  or with a reference picture.
+- **Armchairs are a little low** (about 3.3 to 3.5 studs against the sofas' 4.2): the diagonal
+  spot holds 5.2 studs across. A bigger armchair needs a bigger corner.
+- **Modern Comfort floor lamp:** its shade reads darker than cream in the studio's light.
+- **Urban Living dining chairs** are joined to the table's base in the mesh (one piece); fine from
+  the room, odd up close.
+- **Natural Retreat armchair** has pale linen cushions, not sage (the sage try came out a bright
+  green). Another try could bring the sage in.
+- **Area rugs** are stretched from square generations (most visibly the jute weave). A rug made
+  from a flat texture on a thin part would be sharper.
+- **The TV** is one shared flat-screen. Each collection could have its own (wall-mounted for
+  Urban Living, for example).

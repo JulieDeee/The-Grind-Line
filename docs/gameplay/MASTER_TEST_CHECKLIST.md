@@ -514,6 +514,21 @@ and unchanged.
 | Studio (play): Home app at level 2: My home (residence, floor plan, spots), a spot's page (Equipped / Owned / price / Locked / Coming soon), Decorations, Properties; Shopping's Home tab and product page; the level-up card's "For your home" section | Claude | ✅ |
 | Rojo: Studio matches disk (126 scripts) | Claude | ✅ |
 
+**Phase 7.2 completion (2026-12-12): all 36 pieces made and on sale.** Catalog:
+[HOME_CATALOG.md](HOME_CATALOG.md).
+
+| Test | Who | State |
+|---|---|---|
+| Lune: all 36 made, on sale, none Coming soon; furniture loaded on demand (kept on the server, built after the world, per-player cap, only furniture sent, older pieces given back, busy retried, late pieces redraw, pictures load when scrolled to) | Claude | ✅ 197 passed |
+| Studio (play): bought all 36 through `BuyItem`: $4,785 charged, a Bank line each; a second purchase refused | Claude | ✅ |
+| Studio (play): each collection placed in full and photographed: every piece at full size in its spot, prints on the walls, desk pieces on the desk; no clipping through walls, windows or furniture; no collision, touch or query | Claude | ✅ |
+| Studio: the armchair spot (5.2 square) stays 2.2 studs clear of the open front door; the side table, floor lamp, bed and dining spots measured clear | Claude | ✅ |
+| Studio (play): Restore empties the home, shows the original bed and rug, keeps ownership | Claude | ✅ |
+| Studio (play): preview of an unowned piece not yet on the screen: fetched, outlined, layout and cash unchanged | Claude | ✅ |
+| Studio (play): level 2 card lists the six decorations; at level 4, 18 available and 18 locked with their levels | Claude | ✅ |
+| Studio (play): the server's world has no furniture; a screen held at most 22 pieces with a full home, and at most 10 while scrolling all 36 pictures | Claude | ✅ |
+| Rojo: Studio matches disk (127 scripts) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -522,6 +537,8 @@ and unchanged.
 | ⏳ A saved layout comes back after rejoining (published game; Studio doesn't save) | You (Part C) |
 | ⏳ Clothing seen by the other player; "My own avatar" restores the original look | Part B |
 | ⏳ The Home app, Wardrobe and Messages on a phone: readable, easy to tap | You (Part D) |
+| ⏳ On a phone, a fully furnished home and scrolling Shopping's Home tab: smooth, memory steady (Studio's memory figures can't stand in for a phone) | You (Part D) |
+| ⏳ Two players buying furniture at once on a fresh server: each gets their own pieces (the server builds the furniture about 15 s after it starts) | Part B |
 | ⏳ A fresh save played for real for 30 minutes: something new about every 10 minutes | Claude (7.6) |
 
 ## Part E: deferred

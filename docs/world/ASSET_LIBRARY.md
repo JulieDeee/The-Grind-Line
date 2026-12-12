@@ -55,6 +55,11 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 
 Job and street props loaded by asset ID when the game starts (`PropService`): mowers, garden tools, car-wash gear, parked cars (the store sedan in six colors), lanterns and more. Map parts with a `Prop` attribute are placeholders that become these props.
 
+**Home furniture (Milestone 7.2, 2026-12-12):** 36 AI-generated pieces, one prop each, named as the catalog id (`ModernComfortSofa`, `UrbanLivingTV`, …). The list, looks and sizes are in [HOME_CATALOG.md](../gameplay/HOME_CATALOG.md); the mesh and texture ids are in `Props.luau`.
+- Made with `furniture(...)` (one mesh) or `tvSet(...)` (a collection's console plus the shared flat-screen, `TV`).
+- They are `onDemand`: built once on the server into `ServerStorage.HomePieceMeshes` (after the world is ready) and sent to one player's screen only when needed. They are not in `ReplicatedStorage.PropMeshes`.
+- Rugs (Urban Living, Natural Retreat) were generated standing up and are laid face up (`FACE_UP`).
+
 ## Screenshots
 
 `docs/visual-benchmark/` holds the benchmark house from each angle. They are the reference for what "current quality" means when we upgrade older areas.

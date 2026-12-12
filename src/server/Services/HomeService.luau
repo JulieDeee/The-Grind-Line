@@ -20,6 +20,7 @@ local HomeLayout = require(ReplicatedStorage.Shared.Util.HomeLayout)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local PropService = require(script.Parent.PropService)
 
 local HomeService = {}
 
@@ -116,7 +117,113 @@ function HomeService.act(player: Player, action: string, placeId: string?, itemI
 	return result
 end
 
+----------------------------------------------------------------------------------------------------
+-- Pieces on demand: a player's screen asks for the furniture it needs (its home, a preview, a
+-- product picture) and gets a copy in PlayerGui.HomePieces, which only that player receives. No one
+-- loads the whole catalog; the screen gives back what it no longer needs (client Pieces).
+----------------------------------------------------------------------------------------------------
+
+HomeService.MAX_PIECES = 32 -- held by one player's screen at a time (it keeps about 22 at most)
+
+-- Prop names a screen may ask for: the models of furniture on sale.
+local SENDABLE: { [string]: boolean } = {}
+for _, item in Items.LIST do
+	if item.category == "Furniture" and item.model then
+		SENDABLE[item.model] = true
+	end
+end
+
+local function holderOf(player: Player): ScreenGui?
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	if not gui then
+		return nil
+	end
+	local holder = gui:FindFirstChild("HomePieces")
+	if not holder then
+		local made = Instance.new("ScreenGui")
+		made.Name = "HomePieces"
+		made.Enabled = false -- only a store: nothing in it is ever drawn
+		made.ResetOnSpawn = false
+		made.Parent = gui
+		holder = made
+	end
+	return holder :: ScreenGui
+end
+
+-- Copies the asked-for pieces to the player (those not already there). Returns the names sent or
+-- already held, in the order asked.
+function HomeService.sendPieces(player: Player, names: { string }): { string }
+	local holder = holderOf(player)
+	local out = {}
+	if not holder then
+		return out
+	end
+	local held = #holder:GetChildren()
+	for _, name in names do
+		if SENDABLE[name] then
+			if holder:FindFirstChild(name) then
+				table.insert(out, name)
+			elseif held < HomeService.MAX_PIECES then
+				local template = PropService.homePiece(name)
+				if template then
+					template:Clone().Parent = holder
+					held += 1
+					table.insert(out, name)
+				end
+			end
+		end
+	end
+	return out
+end
+
+function HomeService.releasePieces(player: Player, names: { string })
+	local holder = holderOf(player)
+	if not holder then
+		return
+	end
+	for _, name in names do
+		local piece = holder:FindFirstChild(name)
+		if piece then
+			piece:Destroy()
+		end
+	end
+end
+
+local function nameList(raw: unknown, max: number): { string }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local out = {}
+	for i, v in raw :: { any } do
+		if type(i) ~= "number" or type(v) ~= "string" or #v > 64 or #out >= max then
+			return nil
+		end
+		table.insert(out, v)
+	end
+	return out
+end
+
 function HomeService.Start()
+	local pieceLimiter = RateLimiter.new(20, 8)
+	local releaseLimiter = RateLimiter.new(30, 10) -- giving back is cheap; never hold pieces back
+	Net.func("RequestPieces").OnServerInvoke = function(player: Player, raw: unknown)
+		local names = nameList(raw, 12)
+		if not names then
+			return {}
+		end
+		if not pieceLimiter:allow(player) then
+			return nil -- busy: the screen asks again shortly
+		end
+		PropService.waitForHomePieces()
+		return HomeService.sendPieces(player, names)
+	end
+	Net.event("ReleasePieces").OnServerEvent:Connect(function(player: Player, raw: unknown)
+		local names = nameList(raw, 24)
+		if names and releaseLimiter:allow(player) then
+			HomeService.releasePieces(player, names)
+		end
+	end)
+
 	local getLimiter = RateLimiter.new(3, 0.5)
 	local actionLimiter = RateLimiter.new(6, 2)
 
@@ -153,6 +260,8 @@ function HomeService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		getLimiter:forget(player)
 		actionLimiter:forget(player)
+		pieceLimiter:forget(player)
+		releaseLimiter:forget(player)
 	end)
 end
 

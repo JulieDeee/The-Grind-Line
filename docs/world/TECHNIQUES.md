@@ -32,6 +32,33 @@ The settings live in `default.project.json`. Rojo overwrites Lighting from there
 - `generate_mesh` drops a copy into Workspace near the camera. Remove copies named after the prompt text, or they turn up on roofs.
 - Generated textures are often grayish. For petals, clear `TextureID` and use a plain bright color with SmoothPlastic; they then stay white on the shaded side. Neon looks flat and cartoonish.
 
+**Furniture (Milestone 7.2, 36 pieces):**
+- **Batches of about five at a time.** A batch of eleven hit "Rate limit exceeded" for most of
+  them. Generation also fails during a playtest ("only from the server"): stop the play first.
+- **Prompts:** start with the collection's name and look, name the materials and colors, end
+  with "Premium realistic furniture, … style". For a set, say exactly how many ("exactly two
+  chairs, one on the left and one on the right"), or it adds more.
+- **The size is a box, not a shape.** The mesh keeps its own proportions inside it, so a bed can
+  come out square. Ask for the shape in words ("a long rectangular bed", "a tall narrow bookcase,
+  twice as tall as it is wide") and size the box the same way.
+- **Thin flat things break** (rugs, prints at 0.2 deep). Generate a rug standing up "like a
+  tapestry" and lay it face up (`CFrame.Angles(math.pi / 2, 0, 0)`, so the front faces up).
+  Give prints 0.4–0.5 depth.
+- **A TV generated with its console had no screen.** Generate the console ("empty top") and the
+  TV separately, and stand one on the other (`tvSet` in `Props.luau`).
+- **Review on a stage** (a floor high above the map), in a row, then in the room itself from the
+  same two cameras for every collection. Delete the stage after.
+- **Fronts face −Z.** A bed's headboard is at +Z (its back), so a bed spot facing +Z puts the
+  headboard against the far wall.
+- **New textures take a few minutes to process:** the output says "Asset content representation
+  is being generated" meanwhile. They show normally after.
+
+**Loading many props on demand:** a big catalog shouldn't go in `ReplicatedStorage` (every player
+loads it). Build the models on the server in `ServerStorage` after the world is ready. Copy what
+one player needs into a disabled `ScreenGui` in their `PlayerGui`, which only they receive. The
+client keeps what's in use plus a few recent ones and gives the rest back (`HomeService`, client
+`Pieces`).
+
 ## Flowering trees
 
 Take a leaf tree and cast rays at its leaf mesh from all around, mostly from the sides and above. At each hit, place a blossom facing outward, upward and a little toward the sun. About 260 flowers at 7.5% of the tree's height looks full without hiding the leaves.

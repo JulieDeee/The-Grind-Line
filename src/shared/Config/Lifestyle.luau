@@ -97,17 +97,17 @@ Lifestyle.COLLECTIONS = {
 	{
 		id = "ModernComfort",
 		name = "Modern Comfort",
-		look = "Cream and beige soft fabrics, rounded shapes, light wood.",
+		look = "Cream, beige, light wood and soft fabrics.",
 	},
 	{
 		id = "UrbanLiving",
 		name = "Urban Living",
-		look = "Charcoal, cognac leather, dark wood and black metal: a city loft.",
+		look = "Warm tan or caramel leather, dark wood, charcoal and black metal.",
 	},
 	{
 		id = "NaturalRetreat",
 		name = "Natural Retreat",
-		look = "Sage green, natural wood, woven textures and plants.",
+		look = "Dusty sage, natural wood, woven textures and earthy tones.",
 	},
 } :: { Collection }
 
@@ -162,20 +162,30 @@ Lifestyle.HOMES = {
 				id = "Armchair",
 				name = "Armchair",
 				x = -11,
-				z = 14.5,
-				w = 3.5,
-				d = 3.5,
+				z = 14, -- (7.2: room for a full-size armchair turned to the room, clear of the wall)
+				w = 5.2,
+				d = 5.2,
 				faceX = 1,
 				faceZ = -1,
 			},
-			{ id = "SideTable", name = "Side table", x = -17, z = 12.5, w = 2, d = 2, faceX = 1, faceZ = 0 },
+			-- (7.2: 2.6 square, room for a real table and lamp; measured clear of the sofa and the armchair)
+			{
+				id = "SideTable",
+				name = "Side table",
+				x = -17,
+				z = 12.6,
+				w = 2.6,
+				d = 2.6,
+				faceX = 1,
+				faceZ = 0,
+			},
 			{
 				id = "FloorLamp",
 				name = "Floor lamp",
 				x = -17,
 				z = -0.5,
-				w = 1.5,
-				d = 1.5,
+				w = 2.4, -- (7.2: room for the shade; measured clear)
+				d = 2.4,
 				faceX = 1,
 				faceZ = 0,
 			},
@@ -194,8 +204,8 @@ Lifestyle.HOMES = {
 				name = "Dining table",
 				x = -6.5,
 				z = -5,
-				w = 3.5,
-				d = 3.5,
+				w = 5, -- (7.2: a table for two with its chairs; measured clear of the walls and kitchen)
+				d = 5,
 				faceX = 1,
 				faceZ = 0,
 			},
@@ -260,11 +270,45 @@ Lifestyle.HOMES = {
 Lifestyle.FIRST_HOME = "Studio1A"
 
 -- Pieces whose model is made (a Config/Props entry of the same name): on sale now. The sofas came
--- first, one per collection, for visual approval (2026-12-12).
+-- first, one per collection, for visual approval (2026-12-12); the other 33 pieces followed, so the
+-- whole catalog of 36 is on sale.
 Lifestyle.MADE = {
+	ModernComfortTV = true,
 	ModernComfortSofa = true,
+	ModernComfortCoffeeTable = true,
+	ModernComfortArmchair = true,
+	ModernComfortSideTable = true,
+	ModernComfortFloorLamp = true,
+	ModernComfortBookshelf = true,
+	ModernComfortDiningTable = true,
+	ModernComfortBed = true,
+	ModernComfortRug = true,
+	UrbanLivingTV = true,
 	UrbanLivingSofa = true,
+	UrbanLivingCoffeeTable = true,
+	UrbanLivingArmchair = true,
+	UrbanLivingSideTable = true,
+	UrbanLivingFloorLamp = true,
+	UrbanLivingBookshelf = true,
+	UrbanLivingDiningTable = true,
+	UrbanLivingBed = true,
+	UrbanLivingRug = true,
+	NaturalRetreatTV = true,
 	NaturalRetreatSofa = true,
+	NaturalRetreatCoffeeTable = true,
+	NaturalRetreatArmchair = true,
+	NaturalRetreatSideTable = true,
+	NaturalRetreatFloorLamp = true,
+	NaturalRetreatBookshelf = true,
+	NaturalRetreatDiningTable = true,
+	NaturalRetreatBed = true,
+	NaturalRetreatRug = true,
+	ModernComfortAbstractPrint = true,
+	ModernComfortVaseSet = true,
+	UrbanLivingSkylinePrint = true,
+	UrbanLivingTableClock = true,
+	NaturalRetreatBotanicalPrint = true,
+	NaturalRetreatPottedFern = true,
 } :: { [string]: boolean }
 
 -- What a spot shows with nothing of yours in it: the studio's own piece, or nothing.

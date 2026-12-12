@@ -2,7 +2,7 @@
 --
 -- The server keeps the layout (HomeService: what stands in each spot and decoration place, saved by
 -- home). This builds it here, on this player's screen only, from the props shared in
--- ReplicatedStorage.PropMeshes. Every part is local and has CanCollide, CanTouch and CanQuery off:
+-- the furniture pieces the server sends this screen on demand (Pieces). Every part is local and has CanCollide, CanTouch and CanQuery off:
 -- no one bumps into it (not even you), jobs and raycasts never see it, and the server's movement
 -- and collision are untouched. Two players in the studio each see their own furniture.
 --
@@ -20,6 +20,7 @@ local Workspace = game:GetService("Workspace")
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Pieces = require(script.Parent.Pieces)
 
 local player = Players.LocalPlayer
 
@@ -73,8 +74,7 @@ end
 
 -- A copy of a piece's prop, local and out of everyone's way.
 local function copyOf(item: any): Model?
-	local shared = ReplicatedStorage:FindFirstChild("PropMeshes")
-	local prop = shared and item.model and shared:FindFirstChild(item.model)
+	local prop = item.model and Pieces.cached(item.model)
 	if not prop then
 		return nil
 	end
@@ -147,6 +147,11 @@ local function put(model: Model, floor: BasePart, place: any, isSpot: boolean)
 	model:PivotTo(CFrame.new(shift) * model:GetPivot())
 end
 
+local fetching: { [string]: boolean } = {} -- pieces on their way (or that didn't come)
+local wantedNow: { [string]: boolean } = {} -- the pieces the home shows (or is waiting for)
+local missing = false -- some wanted piece wasn't here at the last drawing
+local redrawQueued = false
+
 local function render()
 	if folder then
 		folder:Destroy()
@@ -165,6 +170,45 @@ local function render()
 		return
 	end
 	local model = homeModel(home) :: Instance
+	-- the pieces this home shows: kept on this screen; any not here yet are asked for, and the home
+	-- is drawn again when they arrive
+	local wanted: { [string]: boolean } = {}
+	for _, itemId in snap.spots do
+		local item = Items.get(itemId)
+		if item and item.model then
+			wanted[item.model] = true
+		end
+	end
+	for _, itemId in snap.decor do
+		local item = Items.get(itemId)
+		if item and item.model then
+			wanted[item.model] = true
+		end
+	end
+	local previewItem = preview and Items.get(preview.itemId)
+	if previewItem and previewItem.model then
+		wanted[previewItem.model] = true
+	end
+	Pieces.pin(wanted)
+	wantedNow = wanted
+	missing = false
+	for name in wanted do
+		if not Pieces.cached(name) then
+			missing = true
+		end
+	end
+	for name in wanted do
+		if not Pieces.cached(name) and not fetching[name] then
+			fetching[name] = true
+			task.spawn(function()
+				local got = Pieces.get(name)
+				fetching[name] = nil -- (if it didn't come, the next change asks again)
+				if got then
+					render()
+				end
+			end)
+		end
+	end
 	local f = Instance.new("Folder")
 	f.Name = "MyHome" -- local to this screen: never replicated
 	local function show(placeId: string, isSpot: boolean, place: any)
@@ -329,12 +373,18 @@ end
 
 function HomeController.Start()
 	Net.event("HomeUpdate").OnClientEvent:Connect(setSnapshot)
+	-- a piece the home is waiting for has arrived: draw again (once, however many arrive together)
 	task.spawn(function()
-		-- the props come from the server shortly after it starts; draw again once they're here
-		local shared = ReplicatedStorage:WaitForChild("PropMeshes", 60)
-		if shared and snapshot then
-			render()
-		end
+		local store = player:WaitForChild("PlayerGui"):WaitForChild("HomePieces", math.huge)
+		store.ChildAdded:Connect(function(piece)
+			if missing and wantedNow[piece.Name] and not redrawQueued then
+				redrawQueued = true
+				task.defer(function()
+					redrawQueued = false
+					render()
+				end)
+			end
+		end)
 	end)
 	task.spawn(function()
 		while player:GetAttribute("DataLoaded") ~= true do

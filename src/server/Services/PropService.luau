@@ -26,6 +26,8 @@ local GLOW = Color3.fromRGB(255, 214, 160)
 local meshes: { [string]: MeshPart | false } = {} -- "<mesh id>|<fidelity>" -> loaded mesh, or false
 local ready = false
 local readyEvent = Instance.new("BindableEvent")
+local homePieces: Folder? = nil -- ServerStorage.HomePieceMeshes, once built
+local piecesEvent = Instance.new("BindableEvent")
 
 local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
 	local key = `{id}|{fidelity.Name}`
@@ -242,6 +244,19 @@ local function parkStoreCar(placeholder: BasePart): Model?
 	return car
 end
 
+-- A home furniture piece's template (Props onDemand), once built; nil if there's no such piece.
+function PropService.homePiece(name: string): Model?
+	local found = homePieces and homePieces:FindFirstChild(name)
+	return if found and found:IsA("Model") then found else nil
+end
+
+-- Waits until the home furniture templates are built (shortly after the world is ready).
+function PropService.waitForHomePieces()
+	if not homePieces then
+		piecesEvent.Event:Wait()
+	end
+end
+
 -- Waits until the map props are in and the client props are published.
 function PropService.waitUntilReady()
 	if not ready then
@@ -280,6 +295,20 @@ function PropService.Start()
 		end
 		ready = true
 		readyEvent:Fire()
+
+		-- Home furniture, after the world is ready (36 meshes to load: they mustn't hold up the
+		-- map). It stays here, on the server: HomeService sends a copy to a player only when their
+		-- screen needs it (Props onDemand).
+		local pieces = Instance.new("Folder")
+		pieces.Name = "HomePieceMeshes"
+		for name, prop in Props do
+			if prop.onDemand then
+				PropService.build(name, CFrame.new(), 1, pieces)
+			end
+		end
+		pieces.Parent = ServerStorage
+		homePieces = pieces
+		piecesEvent:Fire()
 	end)
 end
 
