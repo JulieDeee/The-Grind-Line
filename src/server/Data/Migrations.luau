@@ -9,7 +9,7 @@
 
 local Migrations = {}
 
-Migrations.CURRENT_VERSION = 4
+Migrations.CURRENT_VERSION = 5
 
 -- What each job gave in professional skill experience on 2026-12-09, when SkillXP was added
 -- (Config/Jobs `skills`), for the backfill below. Copied here on purpose: a shipped step must
@@ -156,6 +156,49 @@ Migrations.STEPS[3] = function(data: any)
 	end
 	if type(inventory.JobEquipped) ~= "table" then
 		inventory.JobEquipped = {}
+	end
+end
+
+-- Item ids renamed after Milestone 5 shipped, and what they became. Copied on purpose, like
+-- ITEM_RENAMES: a shipped step must never change.
+Migrations.ITEM_RENAMES_5 = {
+	ProGardenGloves = "ProGardeningKit", -- 2026-12-11: the gloves became the whole gardening kit
+} :: { [string]: string }
+
+-- 4 -> 5 (2026-12-11, Milestone 5.3): the Pro Garden Gloves became the Pro Gardening Kit. Whoever
+-- owns the gloves owns the kit, with the same purchase record, and wherever the gloves were in
+-- use (every job, or one job), the kit is. Nothing else is touched.
+Migrations.STEPS[4] = function(data: any)
+	local inventory = data.Inventory
+	if type(inventory) ~= "table" then
+		return
+	end
+	local renames = Migrations.ITEM_RENAMES_5
+	if type(inventory.Items) == "table" then
+		for old, new in renames do
+			local record = inventory.Items[old]
+			if record ~= nil then
+				inventory.Items[old] = nil
+				if inventory.Items[new] == nil then
+					inventory.Items[new] = record
+				end
+			end
+		end
+	end
+	local function rename(choice: any)
+		if type(choice) == "table" then
+			for slot, id in choice do
+				if type(id) == "string" and renames[id] then
+					choice[slot] = renames[id]
+				end
+			end
+		end
+	end
+	rename(inventory.Equipped)
+	if type(inventory.JobEquipped) == "table" then
+		for _, choice in inventory.JobEquipped do
+			rename(choice)
+		end
 	end
 end
 

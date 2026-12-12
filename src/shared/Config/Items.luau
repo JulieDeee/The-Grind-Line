@@ -101,7 +101,7 @@ Items.TIERS = {
 	},
 } :: { Tier }
 
--- What a purchase is called in the Bank app: "Equipment Purchase: Hartwell Pro Garden Gloves".
+-- What a purchase is called in the Bank app: "Equipment Purchase: Hartwell Pro Gardening Kit".
 Items.PURCHASE_LABEL = {
 	Equipment = "Equipment Purchase",
 	Vehicle = "Vehicle Purchase",
@@ -159,9 +159,9 @@ local LIST: { ItemDef } = {
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
 	{
-		id = "ProGardenGloves",
-		name = "Pro Garden Gloves",
-		description = "Padded work gloves for faster hand work in the beds.",
+		id = "ProGardeningKit", -- was ProGardenGloves until 2026-12-11 (Migrations step 4)
+		name = "Pro Gardening Kit",
+		description = "Pro gloves, a wide trowel, a wide rake and a big watering can.",
 		brand = Items.BRAND,
 		category = "Equipment",
 		tier = 2,
@@ -170,8 +170,15 @@ local LIST: { ItemDef } = {
 		requires = { level = 2 },
 		jobs = GARDEN_JOBS,
 		benefits = {
-			summary = "Weeding and planting clear a wider patch.",
-			steps = { Weed = { reach = 3.2 }, Plant = { reach = 3.0 } },
+			summary = "Every gardening step covers a wider patch.",
+			-- Approved 2026-12-11: all four steps, aiming at 15-25% less time in the garden (the gloves
+			-- alone, weeding and planting, measured 5%).
+			steps = {
+				Weed = { reach = 3.4 }, -- gloves
+				Leaves = { reach = 3.1 }, -- a wider rake head
+				Plant = { reach = 3.2 }, -- a wide trowel
+				Water = { reach = 3.2 }, -- a bigger can with a wide rose
+			},
 		},
 		model = "Trowel",
 		available = true,
@@ -362,7 +369,7 @@ function Items.tier(item: ItemDef): Tier
 	return Items.TIERS[item.tier]
 end
 
--- "Hartwell Pro Garden Gloves"
+-- "Hartwell Pro Gardening Kit"
 function Items.fullName(item: ItemDef): string
 	return `{item.brand} {item.name}`
 end

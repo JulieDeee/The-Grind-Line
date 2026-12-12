@@ -2398,7 +2398,7 @@ end)
 
 -- Milestone 5.1: item catalog, purchases, choosing tools, inventory save -----------------------
 local APPROVED_ITEMS = {
-	{ "ProGardenGloves", "Pro Garden Gloves", 150, 2 },
+	{ "ProGardeningKit", "Pro Gardening Kit", 150, 2 },
 	{ "WideDeckMower", "Wide-Deck Mower", 250, 3 },
 	{ "CarDetailingKit", "Car Detailing Kit", 200, 3 },
 	{ "MultiDogLeash", "Multi-Dog Leash", 250, 4 },
@@ -2448,7 +2448,7 @@ test("item ids are unique and every item has what the shop needs", function()
 	end
 	eq(Items.get("Nope"), nil, "unknown id")
 	eq(Items.get(42), nil, "not a string")
-	eq(Items.fullName(Items.get("ProGardenGloves") :: any), "Hartwell Pro Garden Gloves", "full name")
+	eq(Items.fullName(Items.get("ProGardeningKit") :: any), "Hartwell Pro Gardening Kit", "full name")
 end)
 
 test("the bicycle is listed but not for sale until Milestone 6", function()
@@ -2617,27 +2617,27 @@ end
 
 test("buying with enough cash: paid once, owned and used straight away", function()
 	local data = newSave(200)
-	local gloves = Items.get("ProGardenGloves") :: any
+	local gloves = Items.get("ProGardeningKit") :: any
 	local ok, reason = Inventory.buy(data, gloves, true, 1000)
 	eq(ok, true, reason)
 	eq(data.Cash, 50, "paid 150")
-	eq(data.Inventory.Items.ProGardenGloves.price, 150, "price kept")
-	eq(data.Inventory.Items.ProGardenGloves.boughtAt, 1000, "time kept")
+	eq(data.Inventory.Items.ProGardeningKit.price, 150, "price kept")
+	eq(data.Inventory.Items.ProGardeningKit.boughtAt, 1000, "time kept")
 	eq(Inventory.owns(data, gloves), true, "owned")
 	eq(
 		Inventory.equipped(data, "GardenHands", "Gardening", lookupItem, "StandardGardenHands"),
-		"ProGardenGloves",
+		"ProGardeningKit",
 		"in use"
 	)
 	eq(
 		Inventory.equipped(data, "GardenHands", "CenterGardening", lookupItem, "StandardGardenHands"),
-		"ProGardenGloves",
+		"ProGardeningKit",
 		"every garden job"
 	)
 end)
 
 test("refused purchases change nothing", function()
-	local gloves = Items.get("ProGardenGloves") :: any
+	local gloves = Items.get("ProGardeningKit") :: any
 	local poor = newSave(149)
 	local ok, reason = Inventory.buy(poor, gloves, true, 1)
 	eq(ok, false)
@@ -2680,15 +2680,15 @@ test("cash never goes below zero", function()
 	local data = newSave(600)
 	eq((Inventory.buy(data, Items.get("ProPressureWasher"), true, 1)), true, "exact cash")
 	eq(data.Cash, 0, "to zero")
-	eq((Inventory.buy(data, Items.get("ProGardenGloves"), true, 1)), false, "then nothing")
+	eq((Inventory.buy(data, Items.get("ProGardeningKit"), true, 1)), false, "then nothing")
 	eq(data.Cash, 0, "still zero")
 	local odd = newSave(0 / 0) -- NaN cash is refused, never spent
-	eq((Inventory.buy(odd, Items.get("ProGardenGloves"), true, 1)), false, "bad cash")
+	eq((Inventory.buy(odd, Items.get("ProGardeningKit"), true, 1)), false, "bad cash")
 end)
 
 test("switching between pro and standard tools, and per-job choices", function()
 	local data = newSave(1000)
-	local gloves = Items.get("ProGardenGloves") :: any
+	local gloves = Items.get("ProGardeningKit") :: any
 	local std = Items.get("StandardGardenHands") :: any
 	local function using(jobId)
 		return Inventory.equipped(data, "GardenHands", jobId, lookupItem, "StandardGardenHands")
@@ -2701,7 +2701,7 @@ test("switching between pro and standard tools, and per-job choices", function()
 	eq((Inventory.select(data, std, nil)), true, "back to standard")
 	eq(using("Gardening"), "StandardGardenHands", "standard everywhere")
 	eq((Inventory.select(data, gloves, "CenterGardening")), true, "pro on one job")
-	eq(using("CenterGardening"), "ProGardenGloves", "that job")
+	eq(using("CenterGardening"), "ProGardeningKit", "that job")
 	eq(using("Gardening"), "StandardGardenHands", "other jobs keep standard")
 	eq((Inventory.select(data, gloves, "LawnMowing")), false, "gloves don't fit mowing")
 	eq((Inventory.select(data, nil, nil)), false, "unknown item")
@@ -2710,7 +2710,7 @@ test("switching between pro and standard tools, and per-job choices", function()
 	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "not owned")
 	data.Inventory.Equipped.Mower = "Nope"
 	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "unknown")
-	data.Inventory.Equipped.Mower = "ProGardenGloves"
+	data.Inventory.Equipped.Mower = "ProGardeningKit"
 	eq(Inventory.equipped(data, "Mower", nil, lookupItem, "StandardMower"), "StandardMower", "wrong slot")
 end)
 
@@ -2731,7 +2731,7 @@ end)
 test("choosing a tool for every job drops the one-job choices for it", function()
 	-- Phase 5.2: the Inventory app's "Every job" switch really means every job.
 	local data = newSave(1000)
-	local gloves = Items.get("ProGardenGloves") :: any
+	local gloves = Items.get("ProGardeningKit") :: any
 	Inventory.buy(data, gloves, true, 1)
 	Inventory.select(data, Items.get("StandardGardenHands"), "CenterGardening")
 	Inventory.select(data, Items.get("StandardMower"), "CenterGardening") -- refused: wrong job
@@ -2743,7 +2743,7 @@ test("choosing a tool for every job drops the one-job choices for it", function(
 	)
 	eq((Inventory.select(data, gloves, nil)), true, "every job")
 	for _, jobId in gloves.jobs do
-		eq(Inventory.equipped(data, "GardenHands", jobId, lookupItem, nil), "ProGardenGloves", jobId)
+		eq(Inventory.equipped(data, "GardenHands", jobId, lookupItem, nil), "ProGardeningKit", jobId)
 	end
 	eq(data.Inventory.JobEquipped.CenterGardening, nil, "empty choice removed")
 	eq(data.Inventory.JobEquipped.LawnMowing.Mower, "StandardMower", "other slots kept")
@@ -2757,7 +2757,7 @@ test("the Shopping app's tabs and lists", function()
 	eq(table.concat(ids, ","), "Equipment,Vehicle,Clothing,Accessory,Furniture", "tabs")
 	local equipment = Items.shopList("Equipment")
 	eq(#equipment, 9, "9 pro tools")
-	eq(equipment[1].id, "ProGardenGloves", "cheapest first")
+	eq(equipment[1].id, "ProGardeningKit", "cheapest first")
 	eq(equipment[#equipment].id, "ProPressureWasher", "level 9 last")
 	for i = 2, #equipment do
 		assert((equipment[i - 1].requires.level or 0) <= (equipment[i].requires.level or 0), "by level")
@@ -2777,7 +2777,7 @@ end)
 
 test("a Robux item can't be bought with cash", function()
 	-- None are listed yet; the user plans some (2026-12-11).
-	local robux = table.clone(Items.get("ProGardenGloves") :: any)
+	local robux = table.clone(Items.get("ProGardeningKit") :: any)
 	robux.currency = "Robux"
 	eq(Items.priceText(robux), "R$ 150", "shown in Robux")
 	local data = newSave(1000)
@@ -2792,14 +2792,14 @@ end)
 
 test("two players' inventories never mix", function()
 	local a, b = newSave(500), newSave(500)
-	Inventory.buy(a, Items.get("ProGardenGloves"), true, 1)
+	Inventory.buy(a, Items.get("ProGardeningKit"), true, 1)
 	eq(b.Cash, 500, "b's cash")
 	eq(next(b.Inventory.Items), nil, "b owns nothing")
-	eq(Inventory.owns(b, Items.get("ProGardenGloves") :: any), false, "b doesn't own a's gloves")
+	eq(Inventory.owns(b, Items.get("ProGardeningKit") :: any), false, "b doesn't own a's gloves")
 end)
 
-test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
-	eq(Migrations.CURRENT_VERSION, 4, "version")
+test("saves upgrade to the inventory format safely (version 3 -> 4 -> 5)", function()
+	eq(Migrations.CURRENT_VERSION, 5, "version")
 	local data = {
 		DataVersion = 3,
 		Cash = 1234,
@@ -2813,7 +2813,7 @@ test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
 	}
 	local ok, msg = Migrations.run(data)
 	eq(ok, true, msg)
-	eq(data.DataVersion, 4, "version")
+	eq(data.DataVersion, 5, "version")
 	eq(data.Cash, 1234, "cash")
 	eq(data.TotalXP, 2500, "xp")
 	eq(data.Stars, 7, "stars")
@@ -2822,7 +2822,7 @@ test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
 	eq(data.Contacts.Henderson.jobsDone, 3, "contacts")
 	eq(#data.Bank.Transactions, 1, "bank")
 	eq(data.Inventory.Items.GardenGloves, nil, "old id gone")
-	eq(data.Inventory.Items.ProGardenGloves.migrated, true, "renamed and kept")
+	eq(data.Inventory.Items.ProGardeningKit.migrated, true, "renamed and kept")
 	eq(data.Inventory.Items.ProVacuum.price, 0, "kept")
 	eq(data.Inventory.Items.Broken, nil, "false isn't owned")
 	eq(data.Inventory.Items[5], nil, "bad keys dropped")
@@ -2836,8 +2836,54 @@ test("saves upgrade to the inventory format safely (version 3 -> 4)", function()
 
 	local oldest = { Cash = 10, Stats = { ByJob = { Gardening = 2 } }, Inventory = { Items = {} } }
 	eq((Migrations.run(oldest)), true, "version 1 runs every step")
-	eq(oldest.DataVersion, 4, "to 4")
+	eq(oldest.DataVersion, 5, "to 5")
 	eq(oldest.SkillXP.Landscaping, 50, "earlier steps still run")
+end)
+
+test("the Pro Garden Gloves become the Pro Gardening Kit, keeping purchases and choices (4 -> 5)", function()
+	local data = {
+		DataVersion = 4,
+		Cash = 900,
+		Inventory = {
+			Items = {
+				ProGardenGloves = { boughtAt = 1000, price = 150 },
+				WideDeckMower = { boughtAt = 5, price = 250 },
+			},
+			Equipped = { GardenHands = "ProGardenGloves", Mower = "WideDeckMower" },
+			JobEquipped = {
+				CenterGardening = { GardenHands = "ProGardenGloves" },
+				GroundsGardening = { GardenHands = "StandardGardenHands" },
+			},
+		},
+	}
+	local ok, msg = Migrations.run(data)
+	eq(ok, true, msg)
+	eq(data.DataVersion, 5, "version")
+	local inv = data.Inventory
+	eq(inv.Items.ProGardenGloves, nil, "old id gone")
+	eq(inv.Items.ProGardeningKit.boughtAt, 1000, "purchase time kept")
+	eq(inv.Items.ProGardeningKit.price, 150, "price kept")
+	eq(inv.Items.WideDeckMower.price, 250, "other items kept")
+	eq(inv.Equipped.GardenHands, "ProGardeningKit", "in use on every job")
+	eq(inv.Equipped.Mower, "WideDeckMower", "other choices kept")
+	eq(inv.JobEquipped.CenterGardening.GardenHands, "ProGardeningKit", "one job")
+	eq(inv.JobEquipped.GroundsGardening.GardenHands, "StandardGardenHands", "a Standard choice stays")
+	eq(data.Cash, 900, "cash")
+	-- The kit is a real item, and the gloves are no longer one.
+	local kit = Items.get("ProGardeningKit") :: any
+	eq(kit.price, 150, "same price")
+	eq(kit.requires.level, 2, "same level")
+	eq(kit.slot, "GardenHands", "same slot")
+	eq(Items.get("ProGardenGloves"), nil, "gloves gone from the catalog")
+	eq(
+		Inventory.equipped(data, "GardenHands", "Gardening", lookupItem, nil),
+		"ProGardeningKit",
+		"the kit is used"
+	)
+	-- A save with no inventory, or never owned the gloves, is fine.
+	local bare = { DataVersion = 4, Cash = 3 }
+	eq((Migrations.run(bare)), true, "no inventory")
+	eq(bare.Cash, 3, "cash")
 end)
 
 -- Equipment benefits (Milestone 5.3, Util/Gear) -----------------------------------------------
@@ -2852,7 +2898,7 @@ local function gearFor(jobId: string, chosen: { [string]: string }?): { [string]
 end
 
 local PRO_TOOLS = {
-	"ProGardenGloves",
+	"ProGardeningKit",
 	"WideDeckMower",
 	"CarDetailingKit",
 	"MultiDogLeash",
@@ -2955,7 +3001,7 @@ test("a pro tool only helps the jobs it's for", function()
 	local cases = {
 		{ "Gardening", { Mower = "WideDeckMower" } },
 		{ "FloorSweeping", { Vacuum = "ProVacuum" } },
-		{ "CarWash", { GardenHands = "ProGardenGloves" } },
+		{ "CarWash", { GardenHands = "ProGardeningKit" } },
 		{ "GroundsCleanup", { Vacuum = "ProVacuum", Blower = "ProLeafBlower" } },
 	}
 	for _, case in cases do
@@ -3018,6 +3064,18 @@ test("a screen reads the server's tool values, ignoring bad ones", function()
 	local garden = Gear.read(Jobs.Gardening, { { reach = 3.2, ahead = 0 } })
 	eq(garden[1].ahead, 0, "zero ahead")
 	eq(garden[1].reach, 3.2, "gloves' reach")
+end)
+
+test("the Pro Gardening Kit helps all four gardening steps", function()
+	for _, jobId in { "Gardening", "GroundsGardening", "CenterGardening" } do
+		local def = Jobs[jobId]
+		local std = Gear.tune(def, gearFor(jobId))
+		local pro = Gear.tune(def, gearFor(jobId, { GardenHands = "ProGardeningKit" }))
+		for s, step in def.steps do
+			eq(pro.steps[s].reach > std.steps[s].reach, true, `{jobId} {step.kind} wider`)
+			eq(pro.steps[s].ahead, std.steps[s].ahead, `{jobId} {step.kind} same ahead`)
+		end
+	end
 end)
 
 test("pay, XP, skills and stars don't depend on equipment", function()

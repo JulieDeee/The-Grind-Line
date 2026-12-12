@@ -29,7 +29,7 @@ Milestone 6, the Garage and the bicycle.
 
 | Item | Price | Level | Jobs | What it does |
 |---|---:|---:|---|---|
-| Pro Garden Gloves | $150 | 2 | Garden Cleanup, Grounds Gardening, Center Gardening | **Hand work:** weeding and planting (trowel steps) clear a wider patch, from 2.6/2.4 to 3.2/3.0. Raking and watering are unchanged. |
+| Pro Gardening Kit | $150 | 2 | Garden Cleanup, Grounds Gardening, Center Gardening | **The whole kit:** pro gloves, a wide trowel, a wide rake and a big watering can. All four steps cover a wider patch: weeding 2.6 to 3.4, raking 2.4 to 3.1, planting and watering 2.4 to 3.2. *Replaced the Pro Garden Gloves on 2026-12-11* (weeding and planting only, 5% faster); owners of the gloves own the kit. |
 | Wide-Deck Mower | $250 | 3 | Lawn Mowing, Grounds Mowing | **Wider cut:** the mowed stripe is about a third wider (reach 1.9 to 2.5), at the same pace, so fewer rows. |
 | Car Detailing Kit | $200 | 3 | Car Wash | **Better reach:** the sponge and cloth cover more per wipe (3.2 to 4.0), and the rinse sprays farther (3.6 to 4.6). |
 | Multi-Dog Leash | $250 | 4 | Dog Walking, Group Dog Walk | **Faster walks, steadier dogs:** pace 8 to 9 (1–2 dogs), 9.5 (3 dogs) and 10 (4 dogs). The dogs stop to sniff half as often. |
@@ -41,7 +41,7 @@ Milestone 6, the Garage and the bicycle.
 | Pro Pressure Washer | $600 | 9 | Pressure Washing | **Turbo nozzle:** a wider jet (1.6 to 2.2), a longer lance (3.2 to 4.2), faster while held (pace 3.2 to 4.0). |
 | **Total** | **$3,200** | | | |
 
-- **First purchase:** the gloves take about 3 early jobs (Garden Cleanup $55, a grocery run $50,
+- **First purchase:** the gardening kit takes about 3 early jobs (Garden Cleanup $55, a grocery run $50,
   each with a 10% tip), around 10 minutes.
 - **Unchanged:** pay, tips, player XP, skill XP, reputation stars and how fast beginners level.
 
@@ -90,7 +90,7 @@ other tier, item, badge or trim uses gold.
     - an orange-and-black band and a small black "PRO" plate with orange lettering;
     - a visible change matching the benefit: a wider mower deck, a wider squeegee blade, a wider
       vacuum head, a longer lance, a bigger blower nozzle, a wider brush, a padded double leash,
-      gloves on the hands.
+      the gardening kit's gloves, wider trowel and rake, and bigger can.
 - **How:** clone the current prop from `Config/Props`, then rescale or recolor its parts in the
   item's `look` table. No new meshes and no generation, so no extra cost on screen.
 - Each look is shown to you in a screenshot before the phase is committed.
@@ -366,8 +366,10 @@ works (reach + ahead). The server's distance check is reach + ahead + 6.
 
 | Tool | Step | Coverage (Std → Pro) | Reach (Std → Pro) | Pace | Rate limit / burst | Minimum time |
 |---|---|---|---|---|---|---|
-| Pro Garden Gloves | Weed | 5.2 → 6.4 | 2.6 → 3.2 | — | 6 → 9.1 / 12 → 18.2 | ×0.80: 30 → 24 s; Grounds 60 → 48; Center 100 → 80 |
-| | Plant | 4.8 → 6.0 | 2.4 → 3.0 | — | 4 → 6.25 / 12 → 18.75 | |
+| Pro Gardening Kit | Weed | 5.2 → 6.8 | 2.6 → 3.4 | — | 6 → 10.3 / 12 → 20.5 | ×0.75: 30 → 22.5 s; Grounds 60 → 45; Center 100 → 75 |
+| | Rake | 4.8 → 6.2 | 5.2 → 5.9 | — | 8 → 13.4 / 12 → 20.0 | |
+| | Plant | 4.8 → 6.4 | 2.4 → 3.2 | — | 4 → 7.1 / 12 → 21.3 | |
+| | Water | 4.8 → 6.4 | 4.0 → 4.8 | — | 6 → 10.7 / 12 → 21.3 | |
 | Wide-Deck Mower | Grass | 3.8 → 5.0 | 4.7 → 5.3 | — | 25 → 43.3 / 12 → 20.8 | ×0.76: 30 → 22.8 s; Grounds 70 → 53.2 |
 | Car Detailing Kit | Mud | 6.4 → 8.0 | 4.0 → 4.8 | — | 6 → 9.4 / 12 → 18.75 | ×0.78: 35 → 27.4 s |
 | | Rinse | 7.2 → 9.2 | 5.8 → 6.8 | — | 12 → 19.6 / 12 → 19.6 | |
@@ -408,8 +410,10 @@ work to the job ending. They vary from run to run with the bot's path, so pairs 
 | | Group Dog Walk (Davis), first stage | 87.1 | 76.3 | | | 12% |
 | Pro Vacuum | Home Cleaning (Alvarez), big home | 68.0 | 42.7 | | | **37%** (vacuum step 36.3 → 25.7 s) |
 | | Apartment Cleaning (Reed) | 10 runs, median 72.8, avg 80.7 | 65.8, 79.7, 70.1 | 80.7 | 71.9 | 11% (median 4%) |
-| Pro Garden Gloves | Garden Cleanup (Brooks) | 38.7, 37.9 | 36.6, 35.8 | 38.3 | 36.2 | **5%** |
-| | Grounds Gardening (Collins) | 92.8 | 91.5 | | | 1% (weeding 8%, planting 15%) |
+| Pro Gardening Kit | Garden Cleanup (Brooks) | 41.2, 50.5, 45.8, 45.6 | 38.6, 34.5, 38.4, 36.0 | 45.8 | 36.9 | **19%** |
+| | Garden Cleanup (Kim), work itself | 29.8, 27.8 | 23.0, 22.3 | 28.8 | 22.7 | **21%** |
+| | Garden Cleanup (Nguyen), work itself | 26.0, 26.4 | 20.4, 20.2 | 26.2 | 20.3 | **23%** |
+| | Grounds Gardening (Collins) | 92.1 | 76.8 | | | 17% |
 
 **Same-route check (vacuum):** while the bot cleaned the apartment, the client also worked out
 when a Pro head on exactly the same path would have reached 85%:
@@ -429,7 +433,7 @@ when a Pro head on exactly the same path would have reached 85%:
 **Not measured:** Grounds Mowing and Center Gardening. The bot ran past its 5-minute limit on those
 big areas (Pro was faster while it ran), so they're left to the Phase 5.5 full test.
 
-### Changes from the approved catalog (please confirm)
+### Changes from the approved catalog (approved 2026-12-11)
 
 1. **Pro Leaf Blower:** the approved pace 13 with air from farther ahead (4.8) measured 0–7% faster.
    A player walking a yard never blows 10 leaves a second, so the pace never mattered, and air
@@ -438,34 +442,39 @@ big areas (Pro was faster while it ran), so they're left to the Phase 5.5 full t
 2. **Pro Vacuum:** the longer wand (2.6 → 3.4 ahead) put the brush through the walls of small
    rooms; the bot couldn't reach some spots and timed out twice. **Now:** only the wider head
    (1.5 → 2.1).
+3. **Pro Gardening Kit replaces the Pro Garden Gloves.** The gloves helped only weeding and
+   planting and measured 5% faster (1% on the grounds).
+   - **The kit:** pro gloves, a wide trowel, a wide rake and a big watering can, so all four steps
+     cover more (table above).
+   - **Price and unlock:** the same, $150 at Level 2.
+   - **Measured:** the work itself is 19–23% faster at three houses and 17% on the grounds. That's
+     the time the last flower is watered, not the shorter minimum.
+   - **Saves (version 4 → 5, `Migrations` step 4):** anyone who owns the gloves owns the kit, with
+     the same purchase time and price. Wherever the gloves were in use, on every job or one job,
+     the kit is. A Standard choice for a garden job stays Standard (Lune test).
+   - **Bank:** old entries keep their wording ("Hartwell Pro Garden Gloves").
 
-### Weak spots (your call)
-
-- **Pro Garden Gloves (5%, 1% on the grounds):** they only help 2 of the 4 gardening steps, and
-  weeds and flowers are scattered, so walking between them takes most of the time. To make them
-  feel worth buying, one of:
-  - a bigger hand reach (3.2 → 4.0);
-  - also speed up raking and watering ("pro garden kit");
-  - a lower price for what they do.
-- **Pro Vacuum in the small apartment (4–12%):** furniture, not the head, sets the pace there. In
-  the big homes it's 37% faster.
+**Still modest:** the Pro Vacuum in the small apartment (4–12%). Furniture, not the head, sets the
+pace there. In the big homes it's 37% faster.
 
 ### Tests
 
-- **Lune: 129 passed, 0 failed**, with 7 new tests for Phase 5.3:
+- **Lune: 131 passed, 0 failed**, with 9 new tests for Phase 5.3 (the last two for the kit):
   - Standard leaves every job unchanged;
   - each pro tool improves every job it's sold for;
   - the server limits grow with the tool, but never more than twice;
   - a pro tool only helps its own jobs, and the bicycle isn't for sale;
   - the leash speeds;
   - `Gear.read` refuses bad values;
-  - pay and XP don't depend on gear.
+  - pay and XP don't depend on gear;
+  - the gloves become the kit in saves, keeping purchases and choices;
+  - the kit helps all four gardening steps.
 - **Lint:** selene 0 errors (1 old warning); stylua clean.
 - **Not tested here, needs the published game or 2 players:** two players on jobs at once, each with
   different gear. Each job keeps its own copy, so this is expected to be fine; it goes with 5.2's
   open test 3.
 
-**Place:** saved as version 322.
+**Place:** saved as version 322; with the Pro Gardening Kit, version 324.
 
 ## Robux purchases (partly built)
 
@@ -498,7 +507,8 @@ You plan to sell some Shopping items for Robux only; which ones isn't decided ye
 - **New:** `src/server/Services/InventoryService.luau`, `src/server/Data/Inventory.luau` (5.1);
   `src/client/Controllers/ShopApps.luau`, `docs/shopping/` screenshots (5.2).
 - **New in 5.3:** `src/shared/Util/Gear.luau`.
-- **Changed in 5.3:** `Config/Items` (Pro Leaf Blower and Pro Vacuum values), `Util/Grid` (burst
+- **Changed in 5.3:** `Config/Items` (Pro Leaf Blower and Pro Vacuum values; the Pro Gardening
+  Kit), `Data/Migrations` (save version 5: gloves to kit), `Util/Grid` (burst
   parameter), `JobService`, `EquipmentService`, `CallService` and `DevService` (ring a chosen
   customer, for testing), `WorkController`, `DogController`, `HudController` (the gear toast),
   `ShopApps` ("What it does"), `tests/run.luau`.
