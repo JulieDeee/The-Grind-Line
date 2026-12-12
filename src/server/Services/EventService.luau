@@ -652,7 +652,11 @@ function EventService.devStart(eventId: string, mode: "now" | "run" | "soon"): b
 end
 
 function EventService.Start()
+	local getLimiter = RateLimiter.new(3, 0.5)
 	Net.func("GetEvents").OnServerInvoke = function(player: Player)
+		if not getLimiter:allow(player) then
+			return nil
+		end
 		return viewsFor(player)
 	end
 	local limiter = RateLimiter.new(4, 1)

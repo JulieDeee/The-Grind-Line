@@ -7,6 +7,11 @@ Events) is added as it's built, in Part F.
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
 
+**Phase 5A.6 (2026-12-12):** every open item here is sorted (launch-critical, development check,
+or safe to defer) and grouped into four sessions for you in
+[MILESTONE_5A_CLOSEOUT.md](MILESTONE_5A_CLOSEOUT.md), with steps and expected results. 41 items
+are open.
+
 Status key:
 - ✅ **Passed**: done and seen working. Each says when, where and how.
 - ❌ **Failed**: done and wrong (then fixed and retested, or still open).
@@ -76,12 +81,13 @@ two inventories never mixing, the shop tabs, and the reservation rules.
 
 ### A3. Not yet done in Studio
 
-All ⏳:
+⏳ unless marked:
 - Grounds Mowing and Center Gardening, Standard vs Pro;
 - the Pro Gardening Kit's final measurements. The Phase 5.3 numbers stand: 19–23% faster at
   houses, 17% on the grounds;
 - Pro runs of each tool;
-- opening each phone app;
+- ✅ opening each phone app (2026-12-12, Phase 5A.6, Studio Play at Level 10, by clicking): all 9
+  open and go back with no errors; Skills, Garage and Messages show "Coming soon", as planned;
 - Cancel, Quit and Disconnect;
 - memory with the 29 product pictures (Studio figure only).
 

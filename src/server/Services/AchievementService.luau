@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local AchievementService = {}
@@ -61,7 +62,11 @@ function AchievementService.devJoinCheck(player: Player): { string }
 end
 
 function AchievementService.Start()
+	local getLimiter = RateLimiter.new(3, 0.5)
 	Net.func("GetAchievements").OnServerInvoke = function(player: Player)
+		if not getLimiter:allow(player) then
+			return nil
+		end
 		return stateFor(player)
 	end
 	PlayerDataService.onLoaded(function(player)

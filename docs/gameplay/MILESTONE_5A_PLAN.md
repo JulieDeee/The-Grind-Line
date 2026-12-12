@@ -1,8 +1,10 @@
 # Milestone 5A: Running Club, Community and Fitness (technical plan)
 
-Status: **Phases 5A.1 to 5A.5 built and tested in Studio, 2026-12-12** (see the reports at the
-end). The Running Club route was shortened to 2 minutes at most after 5A.2. Phase 5A.6 waits for
-your review. The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
+Status: **Phases 5A.1 to 5A.5 built and tested in Studio; 5A.6 closeout done, 2026-12-12** (see
+the reports at the end). The Running Club route was shortened to 2 minutes at most after 5A.2.
+**Studio complete, not fully verified:** the published-game, two-player and phone tests are open,
+grouped in [MILESTONE_5A_CLOSEOUT.md](MILESTONE_5A_CLOSEOUT.md). There's no known critical defect,
+so Milestone 6 can go ahead (its plan, for review: [MILESTONE_6_PLAN.md](MILESTONE_6_PLAN.md)). The approved rules are in [SOCIAL_ROADMAP.md](SOCIAL_ROADMAP.md).
 
 Milestone 5's Phase 5.5 checks are still open in
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). `checkpoint-upgrades` waits for them.
@@ -18,7 +20,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | 5A.3 ✅ | **Fitness progression and movement speed:** Fitness levels from Fitness XP, and `MovementService` deciding every player's speed in the approved order. | S3 |
 | 5A.4 ✅ | **Community phone app (level 3):** the next run's countdown, Fitness, achievements, the reminder setting. | S4 |
 | 5A.5 ✅ | **Achievements and rewards:** the seven Running Club achievements, from completed runs only. | S2 |
-| 5A.6 | **Testing and verification:** two servers, several players, a real phone. Goes into the master checklist. | Checks |
+| 5A.6 ✅ (closeout; your tests open) | **Testing and verification:** two servers, several players, a real phone. Goes into the master checklist. | Checks |
 
 ## How the foundation works
 
@@ -635,3 +637,27 @@ skills, jobs, the route, the anti-cheat limits, lighting, StreamingEnabled.
 - the notice and the tab on a real phone (Part D).
 
 **Next:** Phase 5A.6, after your review.
+
+## Phase 5A.6 report (2026-12-12)
+
+The closeout, the sorted open tests and your four test sessions are in
+[MILESTONE_5A_CLOSEOUT.md](MILESTONE_5A_CLOSEOUT.md).
+
+**Changed in code:**
+- `GetEvents` and `GetAchievements` are now rate-limited (3 quick calls, like `GetInventory`).
+- They only read, so nothing could be cheated, but a client could make the server rebuild the
+  answer without limit.
+- Checked in Studio Play.
+
+**Checked, not changed:**
+- every remote's validation;
+- Rojo (all 108 scripts match Studio);
+- no leftover test scripts;
+- 162 Lune tests passing;
+- stylua clean, and selene with one old warning;
+- every phone app opens;
+- server capacity: about 36 players fit today's jobs, against a Max Players of 60. Your setting,
+  not changed.
+
+**Next:** your review of [MILESTONE_6_PLAN.md](MILESTONE_6_PLAN.md). Nothing in Milestone 6 is
+built yet.
