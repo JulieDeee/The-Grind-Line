@@ -15,6 +15,7 @@ local CONTROLLER_ORDER = {
 	"EventController",
 	"AchievementController",
 	"UnlockController",
+	"VehicleController",
 	"DevPanelController",
 }
 

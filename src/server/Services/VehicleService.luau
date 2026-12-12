@@ -49,7 +49,8 @@ type State = {
 	model: Model?,
 	riding: boolean,
 	jump: Jump?, -- the humanoid's own jump, given back on getting off
-	welds: { WeldConstraint },
+	hip: number?, -- the humanoid's own hip height, given back on getting off
+	welds: { Instance },
 }
 
 local states: { [Player]: State } = {}
@@ -296,7 +297,11 @@ local function release(player: Player, s: State)
 		humanoid.JumpPower = s.jump.power
 		humanoid.JumpHeight = s.jump.height
 	end
+	if humanoid and s.hip then
+		humanoid.HipHeight = s.hip
+	end
 	s.jump = nil
+	s.hip = nil
 	s.riding = false
 	MovementService.setVehicleSpeed(player, nil)
 end
@@ -345,21 +350,51 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	if not body then
 		return false
 	end
+	-- The riding pose sits low (Phase 6.2's animations), so the rider is raised onto the saddle
+	-- while riding; the bike hangs from the root at the raised height, its wheels on the ground.
+	local hip = s.hip or humanoid.HipHeight
+	local raisedHip = hip + vehicle.seatRaise
 	local look = root.CFrame.LookVector
-	local feet = root.Position - Vector3.new(0, root.Size.Y / 2 + humanoid.HipHeight, 0)
-	placeBody(body, CFrame.lookAt(feet, feet + Vector3.new(look.X, 0, look.Z)))
+	local flat = CFrame.lookAt(root.Position, root.Position + Vector3.new(look.X, 0, look.Z))
+	local feet = flat * CFrame.new(0, -(root.Size.Y / 2 + raisedHip), 0)
+	placeBody(body, feet)
 	clearWelds(s)
+	-- One part (the biggest) hangs from the root by a Weld called VehicleMount, so the rider's own
+	-- screen can tilt the bike in turns (VehicleController); the rest is fixed to that part.
+	local frame: BasePart? = nil
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") and (not frame or part.Size.Magnitude > frame.Size.Magnitude) then
+			frame = part
+		end
+	end
+	if not frame then
+		return false
+	end
 	for _, part in body:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = root
-			weld.Part1 = part
-			weld.Parent = part
-			table.insert(s.welds, weld)
+			if part ~= frame then
+				local fixed = Instance.new("WeldConstraint")
+				fixed.Part0 = frame
+				fixed.Part1 = part
+				fixed.Parent = part
+				table.insert(s.welds, fixed)
+			end
 		end
 	end
+	local mountWeld = Instance.new("Weld")
+	mountWeld.Name = "VehicleMount"
+	mountWeld.Part0 = root
+	mountWeld.Part1 = frame
+	mountWeld.C0 = root.CFrame:ToObjectSpace(frame.CFrame)
+	mountWeld.C1 = CFrame.identity
+	mountWeld.Parent = frame
+	table.insert(s.welds, mountWeld)
+	-- where the wheels touch the ground, from the root (the lean turns about it)
+	body:SetAttribute("GroundOffset", root.Size.Y / 2 + raisedHip)
 	body.Parent = player.Character
+	s.hip = hip
+	humanoid.HipHeight = raisedHip
 	s.model = body
 	s.vehicleId = vehicle.id
 	s.riding = true

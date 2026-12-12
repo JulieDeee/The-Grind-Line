@@ -1,7 +1,8 @@
 # Milestone 6: Garage and the Cruiser Bicycle (technical plan)
 
-Status: **approved, Phase 6.1 built and tested in Studio** (2026-12-12). Phases 6.2 to 6.4 are
-next. See [Phase 6.1 report](#phase-61-report-2026-12-12) at the end.
+Status: **approved, Phases 6.1 and 6.2 built and tested in Studio** (2026-12-12). Phases 6.3
+and 6.4 are next. See the [Phase 6.1 report](#phase-61-report-2026-12-12) and the
+[Phase 6.2 report](#phase-62-report-2026-12-12) at the end.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 6):
 - the Garage app (level 5) for vehicles the player owns;
@@ -99,7 +100,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | Phase | What |
 |---|---|
 | 6.1 | **Vehicle foundation:**<br>• `Config/Vehicles`: the bike's speed, limit, model, animations, and where riding is allowed.<br>• `Util/VehicleRules`: pure and Lune-tested. Can this player ride now? Their limit.<br>• `VehicleService`: mount, dismount, park, one bike per player; leaving and respawn.<br>• `MovementService.limitFor`.<br>• Dismounting on job work, deliveries, dog walks, mowing and event sign-in.<br>• A Studio-only test action. |
-| 6.2 | **The bicycle:**<br>• The realistic model: the shop's bike, or a Creator Store or generated one, your pick.<br>• Welding it on.<br>• Riding and stopped animations.<br>• A soft tyre and freewheel sound.<br>• A slight lean in turns on your own screen.<br>• The parked bike and its owner-only Ride prompt. |
+| 6.2 ✅ | **The bicycle:**<br>• The realistic model: the Spoke & Pedal bike.<br>• Welding it on.<br>• Riding and stopped animations.<br>• A soft tyre and freewheel sound.<br>• A slight lean in turns on your own screen.<br>• The parked bike and its owner-only Ride prompt. |
 | 6.3 | **The Garage app and buying:**<br>• The Garage screen: your vehicles, Ride / Bring here / Put away, the speed, where it's parked, Get Directions.<br>• The 🚲 HUD button.<br>• The bike goes on sale (`available = true`), and the Garage app is marked built (`Config/Apps` `available`), so the level-up card announces both (LEVEL_UNLOCKS.md).<br>• The Shopping and Inventory text updated. |
 | 6.4 | **Testing and closeout:**<br>• Lune tests and Studio tests.<br>• The success measure: the far-lot trip timed walking and riding.<br>• Two players: each sees the other ride and park, and can't ride the other's bike.<br>• A phone check.<br>• The master checklist and the docs. |
 
@@ -221,3 +222,50 @@ capacity plan's Parts B and C land. It's your setting, with no code.
 server). Setting it to 36 needs the Open Cloud permission `universe.place:write`, which isn't
 granted to Studio's assistant. It's yours to set: Creator Dashboard → the game → Places → the place
 → Server size (or Game Settings in Studio), **36**.
+
+## Phase 6.2 report (2026-12-12)
+
+**Built:**
+
+| Piece | What it does |
+|---|---|
+| Two animations | Made with Studio's animation generator and published to your inventory: pedaling ("sits on a bicycle seat and pedals", `116140935715562`, 6 s loop) and stopped ("sits on a stopped bicycle, right foot down", `137196385544691`, 1.6 s loop). The source clips stay in `ServerStorage.RBX_ASSISTANT_ANIMGEN`. |
+| Two sounds | Pro Sound Effects, licensed by Roblox for every game: "Bicycle Pedal 1" (`9113429966`) for tyres and chain while moving, "Fishing Reel 4" (`9114454282`), whose soft clicks sound like a freewheel, when slowing to a stop. |
+| `Config/Vehicles` | Each vehicle now also says how riding looks and sounds: the two animations and the speed the pedaling is timed for (20), the two sounds, the most it leans (8°) and how far the rider is raised onto the seat (1.3 studs). |
+| `VehicleService` | The bike hangs from your root by one weld called `VehicleMount` (the rest of the bike is fixed to its frame), so your own screen can tilt it. While riding your hip height goes up by the seat raise, so the seated pose sits on the saddle with the wheels on the ground; getting off gives your own height back. |
+| `VehicleController` (new, on each player's screen) | Your riding: the pedaling animation while you move, its pace following your speed (0.4× to 1.4×); the stopped pose when you stop. Played on your own character, so everyone sees them. Your lean: you and the bike tilt into turns (up to 8°, faster turns and higher speed lean more), and straighten when you stop. Only on your screen. Every bike being ridden nearby: the rolling sound from the bike, louder and a little higher with speed, fading out by 90 studs, and the freewheel tick when it slows to a stop. Your parked bike: a "Ride" prompt (E, or tap) that only you get, only while it's parked. |
+
+**How it came out:**
+- **The lean** is an offset on the root joint each frame, the way Roblox's guidance says to pose
+  characters from February 2027 on. No joint is edited.
+- **Sounds** use the newer Audio API (an `AudioPlayer` wired to an `AudioEmitter` on the bike). The
+  place already hears from the camera, so nothing else changed.
+- **The Ride prompt** is made on your own screen only, so nobody else sees one on your bike. The
+  server still checks it's yours (6.1).
+- **The turn smoothing** comes from the lean itself: it builds up and settles over a fraction of a
+  second, so a sharp turn reads as a curve. Turning speed isn't changed.
+
+**Different from the plan, and why:**
+- **The freewheel sound** is a fishing reel's soft clicks: the Creator Store has no free freewheel
+  recording, and this one sounds like one. Easy to swap in `Config/Vehicles`.
+
+**Tested:**
+- **Lune:** 178 passed (1 new: every vehicle names its animations, sounds, a slight lean and a
+  seat raise).
+- **stylua and selene:** clean (the one old warning in `Apartment.luau`).
+
+**Tested in Studio Play, one player** (6.1's tests not repeated):
+
+| Test | Result |
+|---|---|
+| Getting on | Hip height 2.01 → 3.31; the bike's lowest point exactly on the ground (0.80 / 0.80). The stopped pose plays over walking (priority Action4). Both sounds loaded; the rolling sound playing. |
+| How it looks, stopped and moving | Screenshots: seated on the saddle, hands toward the bars; moving, the pedaling pose. |
+| Pedaling pace | At 26 studs/s the pedaling plays at 1.3×. The rolling sound at full volume, pitch 1.15. |
+| Turning | Two left turns: the bike leaned in, up to 6.5°, and settled to 0 within about half a second. Stopped: 0. |
+| Stopping | The freewheel tick played; back to the stopped pose. |
+| Getting off | Hip height 2.01, speed 16 (Fitness at its start), jump back. No sound left on the parked bike. |
+| The Ride prompt | On your parked bike, reach 9 studs: using it put you back on the bike. Off while riding; back after getting off, still only one. A copy of the bike owned by someone else got no prompt. |
+| Console | No errors from this work (only the old `203785492` one). |
+
+**Not tested yet (⏳ in the master checklist):** another player riding past (their pose and
+sound), the look and sound on a phone, and how the seat suits other avatars' body shapes.

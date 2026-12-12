@@ -422,6 +422,12 @@ pass-through, refusals (no bike, level, indoors), Bring, one bike only, riding s
 Fitness, getting off back to Fitness speed, Put away, deliveries, getting off when work starts, the
 Running Club, dying while riding, rate limit and junk input.
 
+Phase 6.2 (riding, animations and sounds) was tested the same way on 2026-12-12 (Phase 6.2 report):
+✅ seated on the saddle with the wheels on the ground, the stopped pose, pedaling with its pace
+following the speed, the rolling sound louder and higher with speed, the freewheel tick on
+stopping, leaning into turns and back upright, getting off giving the normal height, speed and
+jump back, the Ride prompt (only while parked, only on your own bike).
+
 ### G1. Still to test (⏳)
 
 | Test | Who |
@@ -432,6 +438,9 @@ Running Club, dying while riding, rate limit and junk input.
 | ⏳ The far-lot trip timed walking and riding (the success measure) | Claude, 6.4 |
 | ⏳ Riding and parking on a phone | You, after 6.3 |
 | ⏳ Server size is 36 | You (the place's settings) |
+| ⏳ Another player riding past: you see them seated and pedaling, and hear their bike (it fades with distance); you don't see them lean | Claude (two players in Studio) or You |
+| ⏳ The riding look and sound on a phone, and the Ride prompt's tap target | You, after 6.3 |
+| ⏳ Your view of the riding pose with your own avatar (different body shapes sit differently on the saddle) | You |
 
 ## Part H: level unlocks (the level-up card and badges)
 

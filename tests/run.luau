@@ -3910,6 +3910,27 @@ test("vehicles: the Cruiser Bicycle, $300 at level 5, 26 studs/s, the Garage at 
 	end
 end)
 
+test("vehicles: each one says how riding looks and sounds (Phase 6.2)", function()
+	for _, v in Vehicles.LIST do
+		eq(
+			type(v.animations.ride) == "string" and v.animations.ride:match("^rbxassetid://%d+$") ~= nil,
+			true,
+			`{v.id} ride animation`
+		)
+		eq(
+			type(v.animations.stop) == "string" and v.animations.stop:match("^rbxassetid://%d+$") ~= nil,
+			true,
+			`{v.id} stop animation`
+		)
+		eq(v.animations.paceAt > 0 and v.animations.paceAt <= v.speed, true, `{v.id} pedaling pace speed`)
+		eq(v.sounds.roll:match("^rbxassetid://%d+$") ~= nil, true, `{v.id} rolling sound`)
+		eq(v.sounds.freewheel:match("^rbxassetid://%d+$") ~= nil, true, `{v.id} freewheel sound`)
+		-- a slight lean only, and a seat that stays near the ground
+		eq(v.leanDegrees > 0 and v.leanDegrees <= 12, true, `{v.id} lean is slight`)
+		eq(v.seatRaise >= 0 and v.seatRaise <= 2, true, `{v.id} seat raise`)
+	end
+end)
+
 test("vehicles: riding sets the speed, Fitness never changes it, getting off gives Fitness back", function()
 	local bike = Vehicles.byId.CruiserBicycle
 	local topFitness = Fitness.MAX_SPEED

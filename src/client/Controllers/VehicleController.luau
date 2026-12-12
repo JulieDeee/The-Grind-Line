@@ -1,0 +1,370 @@
+--!strict
+-- Vehicles on this player's screen (Milestone 6.2; the server's VehicleService decides who rides,
+-- where and how fast):
+--   * your own riding: the pedaling animation while you move (its pace follows your speed), the
+--     one-foot-down pose when you stop. Played on your own character, so everyone sees them.
+--   * your own lean: you and the bike tilt slightly into turns. Only on your screen.
+--   * the sounds of every bike being ridden nearby: tyres and chain while moving, louder with
+--     speed, and a soft freewheel tick when slowing to a stop. 3D, from the bike (Audio API).
+--   * your parked bike: a "Ride" prompt that only you get (the server checks it's yours anyway).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Net = require(ReplicatedStorage.Shared.Net)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+
+local player = Players.LocalPlayer
+
+local VehicleController = {}
+
+local MOVING = 1.5 -- studs/s: below this the bike counts as stopped
+local FADE = 6 -- how quickly sounds and the lean follow (per second)
+local PROMPT_REACH = Vehicles.PARK.reach - 1 -- a little inside the server's own check
+
+type Rider = {
+	character: Model,
+	bike: Model,
+	vehicle: Vehicles.Vehicle,
+	root: BasePart,
+	frame: BasePart?, -- the part hanging from the VehicleMount weld
+	roll: AudioPlayer?,
+	freewheel: AudioPlayer?,
+	audio: { Instance },
+	volume: number,
+	wasMoving: boolean,
+	-- own rider only
+	tracks: { ride: AnimationTrack?, stop: AnimationTrack? }?,
+	mount: Weld?,
+	baseC0: CFrame?,
+	lean: number,
+	lastYaw: number?,
+}
+
+local riders: { [Model]: Rider } = {} -- by bike model
+
+local function flatSpeed(part: BasePart): number
+	local v = part.AssemblyLinearVelocity
+	return Vector3.new(v.X, 0, v.Z).Magnitude
+end
+
+local function yawOf(cf: CFrame): number
+	local look = cf.LookVector
+	return math.atan2(-look.X, -look.Z)
+end
+
+local function audioOn(r: Rider)
+	local frame = r.frame
+	if not frame then
+		return
+	end
+	local emitter = Instance.new("AudioEmitter")
+	emitter.Name = "BikeSound"
+	pcall(function()
+		-- full volume close by, gone by 90 studs
+		(emitter :: any):SetDistanceAttenuation({ [0] = 1, [20] = 0.6, [50] = 0.2, [90] = 0 })
+	end)
+	emitter.Parent = frame
+	local function newPlayer(asset: string, looping: boolean): AudioPlayer
+		local p = Instance.new("AudioPlayer")
+		p.Asset = asset
+		p.Looping = looping
+		p.Volume = 0
+		p.Parent = frame
+		local wire = Instance.new("Wire")
+		wire.SourceInstance = p
+		wire.TargetInstance = emitter
+		wire.Parent = p
+		table.insert(r.audio, p)
+		return p
+	end
+	table.insert(r.audio, emitter)
+	r.roll = newPlayer(r.vehicle.sounds.roll, true)
+	r.freewheel = newPlayer(r.vehicle.sounds.freewheel, false)
+	local roll = r.roll :: AudioPlayer
+	-- start somewhere in the loop, so two bikes never sound identical
+	task.defer(function()
+		if roll.IsReady and roll.TimeLength > 2 then
+			roll.TimePosition = math.random() * (roll.TimeLength - 1)
+		end
+		roll:Play()
+	end)
+end
+
+-- The joint between the root and the lower body, whatever kind it is (Motor6D, or the
+-- AnimationConstraint R15 avatars get from February 2027). Never edited, only offset per frame.
+local function rootJoint(character: Model): Instance?
+	local lower = character:FindFirstChild("LowerTorso")
+	local joint = lower and lower:FindFirstChild("Root")
+	if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
+		return joint
+	end
+	return nil
+end
+
+local function startOwn(r: Rider)
+	local humanoid = r.character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local function load(id: string): AnimationTrack?
+		local a = Instance.new("Animation")
+		a.AnimationId = id
+		local ok, track = pcall(function()
+			return (animator :: Animator):LoadAnimation(a)
+		end)
+		if not ok or not track then
+			return nil
+		end
+		track.Priority = Enum.AnimationPriority.Action4 -- over walking and running
+		track.Looped = true
+		return track
+	end
+	r.tracks = { ride = load(r.vehicle.animations.ride), stop = load(r.vehicle.animations.stop) }
+	local stop = r.tracks.stop
+	if stop then
+		stop:Play(0.2)
+	end
+	local mount = r.frame and r.frame:FindFirstChild("VehicleMount")
+	if mount and mount:IsA("Weld") then
+		r.mount = mount
+		r.baseC0 = mount.C0
+	end
+end
+
+local function stopOwn(r: Rider)
+	for _, track in r.tracks or {} do
+		track:Stop(0.2)
+	end
+	r.tracks = nil
+end
+
+local function addRider(character: Model, bike: Model)
+	if riders[bike] then
+		return
+	end
+	local vehicle = Vehicles.get(bike:GetAttribute("VehicleId"))
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not vehicle or not (root and root:IsA("BasePart")) then
+		return
+	end
+	local frame: BasePart? = nil
+	for _, d in bike:GetDescendants() do
+		if d:IsA("Weld") and d.Name == "VehicleMount" and d.Part1 then
+			frame = d.Part1
+		end
+	end
+	local r: Rider = {
+		character = character,
+		bike = bike,
+		vehicle = vehicle,
+		root = root,
+		frame = frame,
+		audio = {},
+		volume = 0,
+		wasMoving = false,
+		lean = 0,
+	}
+	riders[bike] = r
+	audioOn(r)
+	if character == player.Character then
+		startOwn(r)
+	end
+end
+
+local function removeRider(bike: Model)
+	local r = riders[bike]
+	if not r then
+		return
+	end
+	riders[bike] = nil
+	stopOwn(r)
+	for _, inst in r.audio do
+		inst:Destroy()
+	end
+end
+
+-- Watches a character for a bike being fixed to it (the server parents it there while riding).
+local function watchCharacter(character: Model)
+	local function check(child: Instance)
+		if child:IsA("Model") and child:GetAttribute("VehicleId") then
+			-- the mount weld arrives with the model; give replication a moment
+			task.delay(0.1, function()
+				if child.Parent == character then
+					addRider(character, child)
+				end
+			end)
+		end
+	end
+	for _, child in character:GetChildren() do
+		check(child)
+	end
+	character.ChildAdded:Connect(check)
+	character.ChildRemoved:Connect(function(child)
+		if child:IsA("Model") and riders[child] then
+			removeRider(child)
+		end
+	end)
+end
+
+local function watchPlayer(p: Player)
+	if p.Character then
+		watchCharacter(p.Character)
+	end
+	p.CharacterAdded:Connect(watchCharacter)
+end
+
+-- Your parked bike gets a Ride prompt that only you see.
+local function watchParked(bike: Instance)
+	if not bike:IsA("Model") or bike:GetAttribute("Owner") ~= player.UserId then
+		return
+	end
+	local frame: BasePart? = nil
+	for _, d in bike:GetDescendants() do
+		if d:IsA("BasePart") and (not frame or d.Size.Magnitude > frame.Size.Magnitude) then
+			frame = d
+		end
+	end
+	if not frame or frame:FindFirstChild("RidePrompt") then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "RidePrompt"
+	prompt.ActionText = "Ride"
+	prompt.ObjectText = "Your bike"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = PROMPT_REACH
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.Parent = frame
+	-- only while it's parked: once you ride, the same model moves onto your character
+	local function parkedNow()
+		prompt.Enabled = bike.Parent ~= nil
+			and bike.Parent.Name == "Vehicles"
+			and bike.Parent.Parent == Workspace
+	end
+	parkedNow()
+	bike:GetPropertyChangedSignal("Parent"):Connect(parkedNow)
+	prompt.Triggered:Connect(function()
+		Net.event("VehicleAction"):FireServer("Ride")
+	end)
+end
+
+local function update(dt: number)
+	local k = math.min(1, dt * FADE)
+	for bike, r in riders do
+		if not bike.Parent then
+			removeRider(bike)
+			continue
+		end
+		local speed = flatSpeed(r.root)
+		local moving = speed > MOVING
+		-- sound: louder with speed; a freewheel tick on slowing to a stop
+		local target = if moving then math.clamp(speed / r.vehicle.speed, 0.25, 1) * 0.55 else 0
+		r.volume += (target - r.volume) * k
+		if r.roll then
+			r.roll.Volume = r.volume
+			r.roll.PlaybackSpeed = 0.85 + 0.3 * math.clamp(speed / r.vehicle.speed, 0, 1)
+		end
+		if r.wasMoving and not moving and r.freewheel then
+			local fw = r.freewheel
+			fw.TimePosition = 0
+			fw.Volume = 0.35
+			fw:Play()
+			task.delay(1.1, function()
+				fw:Stop()
+			end)
+		end
+		r.wasMoving = moving
+
+		-- your own riding: pedal or stand, and lean into turns
+		local tracks = r.tracks
+		if tracks then
+			local ride, stop = tracks.ride, tracks.stop
+			if moving and ride then
+				if not ride.IsPlaying then
+					ride:Play(0.25)
+					if stop then
+						stop:Stop(0.25)
+					end
+				end
+				ride:AdjustSpeed(math.clamp(speed / r.vehicle.animations.paceAt, 0.4, 1.4))
+			elseif not moving and stop and not stop.IsPlaying then
+				stop:Play(0.3)
+				if ride then
+					ride:Stop(0.3)
+				end
+			end
+			local yaw = yawOf(r.root.CFrame)
+			local turnRate = 0
+			if r.lastYaw and dt > 0 then
+				local d = yaw - r.lastYaw
+				d = (d + math.pi) % (2 * math.pi) - math.pi
+				turnRate = d / dt
+			end
+			r.lastYaw = yaw
+			local maxLean = math.rad(r.vehicle.leanDegrees)
+			local wanted = if moving
+				then math.clamp(
+					turnRate * 0.12 * math.clamp(speed / r.vehicle.speed, 0, 1),
+					-maxLean,
+					maxLean
+				)
+				else 0
+			r.lean += (wanted - r.lean) * k
+			local mount, base = r.mount, r.baseC0
+			if mount and base and mount.Parent then
+				local ground = Vector3.new(0, -((r.bike:GetAttribute("GroundOffset") :: number?) or 3), 0)
+				mount.C0 = CFrame.new(ground) * CFrame.Angles(0, 0, r.lean) * CFrame.new(-ground) * base
+			end
+		end
+	end
+end
+
+-- The rider leans with the bike: an offset on the root joint each frame, before physics.
+local function leanBody()
+	local character = player.Character
+	if not character then
+		return
+	end
+	for _, r in riders do
+		if r.character == character and r.tracks and math.abs(r.lean) > 1e-3 then
+			local joint = rootJoint(character)
+			if joint then
+				local height = ((r.bike:GetAttribute("GroundOffset") :: number?) or 3) - 1
+				local offset = CFrame.new(-height * math.sin(r.lean), 0, 0) * CFrame.Angles(0, 0, r.lean);
+				(joint :: any).Transform = offset * (joint :: any).Transform
+			end
+		end
+	end
+end
+
+function VehicleController.Start()
+	for _, p in Players:GetPlayers() do
+		watchPlayer(p)
+	end
+	Players.PlayerAdded:Connect(watchPlayer)
+
+	task.spawn(function()
+		local folder = Workspace:WaitForChild("Vehicles", 30)
+		if not folder then
+			return
+		end
+		for _, bike in folder:GetChildren() do
+			watchParked(bike)
+		end
+		folder.ChildAdded:Connect(function(bike)
+			task.delay(0.1, function()
+				watchParked(bike)
+			end)
+		end)
+	end)
+
+	RunService.RenderStepped:Connect(update)
+	RunService.PreSimulation:Connect(leanBody)
+end
+
+return VehicleController

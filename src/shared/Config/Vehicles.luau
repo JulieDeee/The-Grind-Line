@@ -27,6 +27,18 @@ export type Vehicle = {
 	footprint: { x: number, y: number, z: number }, -- clear space it needs to park (studs: x across,
 	-- y up, z along)
 	canJump: boolean,
+	-- How riding looks and sounds (Phase 6.2, VehicleController on each player's screen):
+	seatRaise: number, -- studs the rider's hip height goes up while riding (the riding pose sits low)
+	leanDegrees: number, -- the most the rider and bike tilt into a turn (own screen only)
+	animations: {
+		ride: string, -- moving: pedaling (its pace follows the speed)
+		stop: string, -- stopped: one foot down
+		paceAt: number, -- the riding speed (studs/s) at which `ride` plays at its own pace
+	},
+	sounds: {
+		roll: string, -- tyres and chain while moving (louder with speed)
+		freewheel: string, -- a soft tick when slowing to a stop
+	},
 }
 
 -- Walking's limit (Events.MAX_SPEED and Groceries.MAX_SPEED): above the top Fitness speed (21).
@@ -66,6 +78,19 @@ Vehicles.LIST = {
 		prop = "Bicycle", -- the Spoke & Pedal window bike
 		footprint = { x = 2.4, y = 3.4, z = 6 }, -- the bike is about 2.1 x 3.4 x 5.5
 		canJump = false,
+		seatRaise = 1.3,
+		leanDegrees = 8,
+		-- Made with Studio's animation generator (2026-12-12), published to your inventory.
+		animations = {
+			ride = "rbxassetid://116140935715562", -- "sits on a bicycle seat and pedals"
+			stop = "rbxassetid://137196385544691", -- "sits on a stopped bicycle, right foot down"
+			paceAt = 20,
+		},
+		-- Pro Sound Effects (licensed by Roblox for every game).
+		sounds = {
+			roll = "rbxassetid://9113429966", -- "Bicycle Pedal 1"
+			freewheel = "rbxassetid://9114454282", -- "Fishing Reel 4": soft clicks, like a freewheel
+		},
 	},
 } :: { Vehicle }
 
