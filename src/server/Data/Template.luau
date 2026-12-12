@@ -84,6 +84,19 @@ export type PlayerData = {
 		Unseen: { [string]: string },
 		Pending: { From: number, To: number, Keys: { string } }?,
 	},
+	-- Homes (Milestone 7, Config/Lifestyle, Util/HomeLayout): the home the player lives in, and each
+	-- home's furniture layout (spot -> item id, decoration place -> item id), kept by home so a later
+	-- private home reads the same layout. What's owned is in Inventory.Items, as for any item.
+	Homes: {
+		Current: string,
+		Layouts: { [string]: { Spots: { [string]: string }, Decor: { [string]: string } } },
+	},
+	-- Messages (Milestone 7, Config/Messages, Util/Inbox): newest first, capped. Fixed texts from the
+	-- game only; job offers stay on Grind Line.
+	Messages: {
+		List: { { [string]: any } },
+		NextId: number,
+	},
 	FirstJoinTime: number,
 	LastJoinTime: number,
 }
@@ -131,6 +144,8 @@ local Template: PlayerData = {
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },
+	Homes = { Current = "Studio1A", Layouts = {} },
+	Messages = { List = {}, NextId = 1 },
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

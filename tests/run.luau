@@ -47,6 +47,11 @@ local AchievementLogic = require("../src/shared/Util/AchievementLogic")
 local Vehicles = require("../src/shared/Config/Vehicles")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
 local Unlocks = require("../src/shared/Util/Unlocks")
+local Lifestyle = require("../src/shared/Config/Lifestyle")
+local MessagesConfig = require("../src/shared/Config/Messages")
+local Inbox = require("../src/shared/Util/Inbox")
+local HomeLayout = require("../src/shared/Util/HomeLayout")
+local Pacing = require("../src/shared/Util/Pacing")
 
 local passed, failed = 0, 0
 
@@ -4399,6 +4404,475 @@ test("unlocks: the service saves once, holds for jobs and events, and the old ba
 	eq(client:find("ResetOnSpawn = false", 1, true) ~= nil, true, "survives respawning")
 	local template = fs.readFile("src/server/Data/Template.luau")
 	eq(template:find("Unlocks = { Started = false", 1, true) ~= nil, true, "saved")
+end)
+
+-- Milestone 7.1: the lifestyle foundation and the pacing model --------------------------------
+
+test("lifestyle: optional, cosmetic, for keeps, and nothing on sale or shown in 7.1", function()
+	local ids = {}
+	for _, item in Lifestyle.ITEMS do
+		eq(ids[item.id], nil, `{item.id} once`)
+		ids[item.id] = true
+		eq(Items.get(item.id), nil, `{item.id} not in the shop's catalog yet`)
+		eq(item.available, false, `{item.id} not on sale`)
+		eq(item.listed, false, `{item.id} not listed`)
+		eq(#item.jobs, 0, `{item.id} helps no job`)
+		local benefitKeys = 0
+		for _ in item.benefits do
+			benefitKeys += 1
+		end
+		eq(benefitKeys, 1, `{item.id}: a line of text, no gameplay benefit`)
+		eq(item.currency, "Cash", `{item.id}: no Robux in Milestone 7`)
+		eq(
+			item.category == "Furniture" or item.category == "Clothing" or item.category == "Accessory",
+			true,
+			item.id
+		)
+	end
+	-- nothing a career needs points at a lifestyle piece
+	for _, item in Items.LIST do
+		for key in item.requires do
+			eq(
+				key == "level" or key == "skill" or key == "certification" or key == "businessLevel",
+				true,
+				`{item.id} requires {key}`
+			)
+		end
+	end
+	for id, job in Jobs do
+		eq(
+			job.requiredItem == nil or Lifestyle.get(job.requiredItem) == nil,
+			true,
+			`{id} needs no lifestyle piece`
+		)
+	end
+	for _, event in Events.LIST do
+		for key in event.requires or {} do
+			eq(key, "level", `{event.id} requires only a level`)
+		end
+	end
+	-- Shopping's Home, Clothing and Accessories tabs still say "Coming soon"
+	eq(#Items.shopList("Furniture"), 0, "no furniture listed")
+	eq(#Items.shopList("Clothing"), 0, "no clothing listed")
+	eq(#Items.shopList("Accessory"), 0, "no accessories listed")
+	-- the Home app isn't on the phone until 7.2
+	for _, app in Apps.LIST do
+		eq(app.id ~= "Home", true, "Home not on the phone yet")
+	end
+end)
+
+test(
+	"lifestyle: three collections to mix and match, and draft prices that never compete with tools",
+	function()
+		eq(#Lifestyle.COLLECTIONS, 3, "three collections")
+		local home = Lifestyle.home(Lifestyle.FIRST_HOME) :: any
+		local cheapestFirstPay = math.huge
+		for _, job in Jobs do
+			if job.unlockLevel <= 1 then
+				cheapestFirstPay = math.min(cheapestFirstPay, job.pay)
+			end
+		end
+		local toolAt: { [number]: number } = {}
+		for _, item in Items.LIST do
+			local lv = item.requires.level or 1
+			if item.price > 0 and item.category == "Equipment" then
+				toolAt[lv] = math.min(toolAt[lv] or math.huge, item.price)
+			end
+		end
+		for _, spot in home.spots do
+			local prices = {}
+			for _, c in Lifestyle.COLLECTIONS do
+				local piece = Lifestyle.get(`{c.id}{spot.id}`) :: any
+				eq(piece ~= nil, true, `{c.name} has a {spot.name}`)
+				eq(piece.spot, spot.id, "stands in its spot")
+				prices[piece.price] = true
+			end
+			local n = 0
+			for _ in prices do
+				n += 1
+			end
+			eq(n, 1, `{spot.id}: the same price in every collection`)
+		end
+		for _, c in Lifestyle.COLLECTIONS do
+			local kinds = {}
+			for _, item in Lifestyle.ITEMS do
+				if item.collection == c.id and item.decor then
+					kinds[item.decor] = true
+				end
+			end
+			eq(kinds.Wall and kinds.Tabletop, true, `{c.name} has wall and tabletop decorations`)
+		end
+		for _, item in Lifestyle.ITEMS do
+			local lv = item.requires.level or 1
+			eq(lv >= 2 and lv <= 10, true, `{item.id}: levels 2 to 10`)
+			if lv == 2 and not item.grant then
+				eq(
+					item.price <= cheapestFirstPay,
+					true,
+					`{item.id}: a level-2 piece costs less than one job pays`
+				)
+			end
+			if toolAt[lv] then
+				eq(
+					item.price < toolAt[lv],
+					true,
+					`{item.id}: cheaper than the Pro tool opening at level {lv}`
+				)
+			end
+		end
+	end
+)
+
+test("lifestyle: Threads' first designs are proposals that keep your avatar", function()
+	local sold, given = 0, 0
+	for _, item in Lifestyle.ITEMS do
+		if item.wear then
+			eq(item.design, "Proposed", `{item.id} waits for approval`)
+			if item.look == "Classic2D" then
+				eq(item.wear, "Shirt", `{item.id}: 2D art replaces only the shirt`)
+				eq(item.category, "Clothing", item.id)
+			else
+				eq(item.look, "Accessory3D", item.id)
+				eq(item.wear ~= "Shirt", true, `{item.id}: worn on top`)
+				eq(item.category, "Accessory", item.id)
+			end
+			if item.grant then
+				given += 1
+				eq(item.price, 0, "given, not sold")
+				eq(item.grant.level, 10, "the level 10 keepsake")
+			else
+				sold += 1
+			end
+		end
+	end
+	eq(sold <= 10, true, "a manageable first collection")
+	eq(given, 1, "one commemorative cap")
+end)
+
+test("lifestyle: the studio's spots fit around what's already there", function()
+	local home = Lifestyle.home("Studio1A") :: any
+	local function overlap(a: any, b: any, margin: number): boolean
+		return math.abs(a.x - b.x) < (a.w + b.w) / 2 - margin
+			and math.abs(a.z - b.z) < (a.d + b.d) / 2 - margin
+	end
+	local b = home.bounds
+	for _, s in home.spots do
+		eq(s.x - s.w / 2 >= b.minX and s.x + s.w / 2 <= b.maxX, true, `{s.id} inside the studio (x)`)
+		eq(s.z - s.d / 2 >= b.minZ and s.z + s.d / 2 <= b.maxZ, true, `{s.id} inside the studio (z)`)
+		for _, c in home.clear do
+			eq(overlap(s, c, 0), false, `{s.id} keeps the {c.name} clear`)
+		end
+		for _, k in home.keep do
+			if s.replaces ~= k.name then
+				eq(overlap(s, k, 0), false, `{s.id} clear of the {k.name}`)
+			end
+		end
+		for _, o in home.spots do
+			if o ~= s and s.id ~= "Rug" and o.id ~= "Rug" then
+				eq(overlap(s, o, 0), false, `{s.id} clear of {o.id}`)
+			end
+		end
+	end
+	local markers = {}
+	for _, s in home.spots do
+		if s.marker then
+			markers[s.marker] = s.id
+		end
+	end
+	eq(markers.TVSlot, "TV", "the TV marker kept")
+	eq(markers.SofaSlot, "Sofa", "the sofa marker kept")
+	for _, p in home.decor do
+		eq(
+			p.x >= b.minX - 0.5 and p.x <= b.maxX + 0.5 and p.z >= b.minZ - 0.5 and p.z <= b.maxZ + 0.5,
+			true,
+			`{p.id} in the studio`
+		)
+	end
+end)
+
+test("home layout: place, swap, put away, and carry into a private home later", function()
+	local home = Lifestyle.home("Studio1A") :: any
+	local owned = {
+		ModernComfortSofa = true,
+		UrbanLivingSofa = true,
+		NaturalRetreatPottedFern = true,
+		UrbanLivingSkylinePrint = true,
+	}
+	local function owns(id: string): boolean
+		return owned[id] == true
+	end
+	local layout = HomeLayout.empty()
+	local sofa = Lifestyle.get("ModernComfortSofa")
+	eq(HomeLayout.place(layout, home, sofa, "Sofa", true), true, "a sofa in the sofa spot")
+	eq(select(2, HomeLayout.place(layout, home, sofa, "TV", true)), "WrongPlace", "not in the TV spot")
+	eq(
+		select(2, HomeLayout.place(layout, home, Lifestyle.get("NaturalRetreatSofa"), "Sofa", false)),
+		"NotOwned",
+		"only what you own"
+	)
+	eq(
+		select(2, HomeLayout.place(layout, home, Items.get("CruiserBicycle"), "Sofa", true)),
+		"NotFurniture",
+		"not a bike"
+	)
+	eq(select(2, HomeLayout.place(layout, home, sofa, "Attic", true)), "NoPlace", "no such place")
+	HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSofa"), "Sofa", true)
+	eq(layout.Spots.Sofa, "UrbanLivingSofa", "swapped (the other sofa is still owned, in storage)")
+	HomeLayout.place(layout, home, Lifestyle.get("NaturalRetreatPottedFern"), "Desk", true)
+	eq(
+		select(2, HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSkylinePrint"), "Desk", true)),
+		"WrongPlace",
+		"prints go on walls"
+	)
+	HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSkylinePrint"), "FrontWall", true)
+	HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSkylinePrint"), "BedWall", true)
+	eq(layout.Decor.FrontWall, nil, "one place at a time")
+	eq(layout.Decor.BedWall, "UrbanLivingSkylinePrint", "moved")
+	eq(HomeLayout.remove(layout, "BedWall"), "UrbanLivingSkylinePrint", "put away")
+	-- a later private home with only some of the spots and one wall: what fits moves, the rest is kept
+	local private = {
+		spots = { { id = "Sofa" }, { id = "TV" } },
+		decor = { { id = "LoungeWall", kind = "Wall" }, { id = "Shelf", kind = "Tabletop" } },
+	}
+	HomeLayout.place(layout, home, Lifestyle.get("UrbanLivingSkylinePrint"), "FrontWall", true)
+	owned.ModernComfortFloorLamp = true
+	HomeLayout.place(layout, home, Lifestyle.get("ModernComfortFloorLamp"), "FloorLamp", true)
+	local moved, left = HomeLayout.carry(layout, private, Lifestyle.get)
+	eq(moved.Spots.Sofa, "UrbanLivingSofa", "the sofa moves in")
+	eq(moved.Decor.LoungeWall, "UrbanLivingSkylinePrint", "the print finds a wall")
+	eq(moved.Decor.Shelf, "NaturalRetreatPottedFern", "the fern finds a tabletop")
+	eq(#left, 1, "one piece has no spot there")
+	eq(left[1], "ModernComfortFloorLamp", "kept in storage, still owned")
+	-- a saved layout is cleaned: unknown, unowned, misplaced and doubled pieces go
+	local cleaned = HomeLayout.clean({
+		Spots = {
+			Sofa = "UrbanLivingSofa",
+			TV = "ModernComfortSofa",
+			Bookshelf = "NaturalRetreatBookshelf",
+			Attic = "X",
+		},
+		Decor = { FrontWall = "UrbanLivingSofa", Desk = "NaturalRetreatPottedFern" },
+	}, home, Lifestyle.get, owns)
+	eq(cleaned.Spots.Sofa, "UrbanLivingSofa", "kept")
+	eq(cleaned.Spots.TV, nil, "a sofa isn't a TV")
+	eq(cleaned.Spots.Bookshelf, nil, "not owned")
+	eq(cleaned.Spots.Attic, nil, "no such spot")
+	eq(cleaned.Decor.FrontWall, nil, "a sofa isn't a decoration")
+	eq(cleaned.Decor.Desk, "NaturalRetreatPottedFern", "kept")
+	eq(next(HomeLayout.clean("junk", home, Lifestyle.get, owns).Spots), nil, "junk -> empty")
+end)
+
+test("messages: four kinds now, careers and business later, never job offers", function()
+	local on = {}
+	for id, kind in MessagesConfig.KINDS do
+		eq(kind.id, id, id)
+		if kind.enabled then
+			table.insert(on, id)
+		end
+	end
+	table.sort(on)
+	eq(table.concat(on, ","), "Community,NewCustomer,ShopNews,Thanks", "the four approved kinds")
+	eq(MessagesConfig.KINDS.Career.enabled, false, "careers later")
+	eq(MessagesConfig.KINDS.Business.enabled, false, "business later")
+	for id in MessagesConfig.KINDS do
+		eq(
+			id:lower():find("job") == nil and id:lower():find("offer") == nil,
+			true,
+			"job offers stay on Grind Line"
+		)
+	end
+	eq(MessagesConfig.SHOPS.CommunityCenter.npc, "Collins", "Mr. Collins writes for the Community Center")
+	eq(NPCs.Collins ~= nil, true, "and he exists")
+	local box = Inbox.empty()
+	local m = Inbox.add(
+		box,
+		MessagesConfig,
+		"Thanks",
+		"Henderson",
+		"Thank you!",
+		100,
+		{ Label = "Open Grind Line", Kind = "OpenApp", Target = "GrindLine" }
+	)
+	eq(m and m.Id, 1, "added")
+	eq(m and m.Button and m.Button.Target, "GrindLine", "with its button")
+	eq(select(2, Inbox.add(box, MessagesConfig, "Career", "Collins", "A course", 101)), "KindOff", "not yet")
+	eq(
+		select(2, Inbox.add(box, MessagesConfig, "JobOffer", "Henderson", "Mow?", 101)),
+		"UnknownKind",
+		"never"
+	)
+	local junkButton = Inbox.add(
+		box,
+		MessagesConfig,
+		"ShopNews",
+		"Threads",
+		"New in",
+		102,
+		{ Label = "Go", Kind = "Teleport", Target = "x" }
+	)
+	eq(junkButton and junkButton.Button, nil, "only known buttons")
+	Inbox.add(box, MessagesConfig, "Thanks", "Henderson", "Again, thanks", 103)
+	eq(Inbox.unread(box), 3, "three unread")
+	eq(Inbox.unreadBy(box).Henderson, 2, "two from Mrs. Henderson")
+	eq(table.concat(Inbox.threads(box), ","), "Henderson,Threads", "latest sender first")
+	eq(Inbox.markRead(box, "Henderson"), 2, "read")
+	eq(Inbox.unread(box), 1, "one left")
+	for i = 1, MessagesConfig.CAP + 5 do
+		Inbox.add(box, MessagesConfig, "Community", "CommunityCenter", `Run {i}`, 200 + i)
+	end
+	eq(#box.List, MessagesConfig.CAP, "capped")
+	eq(box.List[1].Text, `Run {MessagesConfig.CAP + 5}`, "newest first")
+	local long = Inbox.add(box, MessagesConfig, "Thanks", "Henderson", string.rep("a", 1000), 999)
+	eq(long and #long.Text, MessagesConfig.TEXT_MAX, "kept short")
+	local cleaned = Inbox.clean({
+		List = {
+			{ Id = 7, Kind = "Thanks", From = "Henderson", Text = "Hi", At = 1, Read = true },
+			{ Id = "x" },
+			"junk",
+			{ Id = 9, Kind = "Nope", From = "A", Text = "B", At = 1 },
+		},
+		NextId = 3,
+	}, MessagesConfig)
+	eq(#cleaned.List, 1, "bad entries dropped")
+	eq(cleaned.NextId, 8, "ids never reused")
+	eq(#Inbox.clean(nil, MessagesConfig).List, 0, "nothing -> empty")
+end)
+
+-- The planned Milestone 7 content, for the pacing model: everything that opens by level once 7.2 to
+-- 7.5 are in (Messages and Skills open, the Home app, lifestyle pieces on sale, the cap given).
+local function plannedPacing(policy: string, overhead: number): any
+	local apps = {}
+	for _, a in Apps.LIST do
+		local c = table.clone(a)
+		c.available = true
+		table.insert(apps, c)
+	end
+	for _, a in Lifestyle.PLANNED_APPS do
+		table.insert(apps, a)
+	end
+	local items = {}
+	for _, item in Items.LIST do
+		if item.available then
+			table.insert(items, item)
+		end
+	end
+	for _, item in Lifestyle.ITEMS do
+		local c = table.clone(item)
+		c.available = true
+		table.insert(items, c)
+	end
+	local unlocks = {}
+	for _, e in Unlocks.build({ apps = apps, items = items, jobs = Jobs, npcs = NPCs, events = Events.LIST }) do
+		table.insert(unlocks, { key = e.key, level = e.level, name = e.name })
+	end
+	local buys = {}
+	for _, item in Items.LIST do
+		if item.price > 0 and item.available then
+			table.insert(buys, {
+				id = item.id,
+				name = item.name,
+				price = item.price,
+				level = item.requires.level or 1,
+				kind = "Tool",
+			})
+		end
+	end
+	for _, item in Lifestyle.ITEMS do
+		table.insert(buys, {
+			id = item.id,
+			name = item.name,
+			price = item.price,
+			level = item.requires.level or 1,
+			kind = "Lifestyle",
+			group = item.spot or (if item.decor then `Decor.{item.decor}` else item.id),
+			grant = item.grant and item.grant.level,
+		})
+	end
+	local jobs = {}
+	for id, j in Jobs do
+		table.insert(jobs, {
+			id = id,
+			pay = j.pay,
+			xp = j.xp,
+			unlockLevel = j.unlockLevel,
+			estimatedSeconds = j.estimatedSeconds,
+		})
+	end
+	return Pacing.run({
+		xpToNext = Levels.XP_TO_NEXT,
+		jobs = jobs,
+		overheadSeconds = overhead,
+		unlocks = unlocks,
+		buys = buys,
+		limits = { ["Decor.Wall"] = 2, ["Decor.Tabletop"] = 1 },
+		policy = policy :: any,
+		seconds = 100 * 60,
+	})
+end
+
+test("pacing: something new about every 10 minutes to level 10 (the success measure)", function()
+	-- 60 s between jobs (the next call, answering, getting there, the reward card); 90 s for a slower player
+	for _, overhead in { 60, 90 } do
+		local r = plannedPacing("Balanced", overhead)
+		local untilT = math.min(r.levelAt[10] or 90 * 60, 90 * 60)
+		local gap, from = Pacing.longestGap(r.events, untilT)
+		eq(
+			gap <= 10 * 60,
+			true,
+			`{overhead} s a job: the longest wait is {Pacing.clock(gap)} from {Pacing.clock(from)}`
+		)
+	end
+	local r = plannedPacing("Balanced", 60)
+	eq(
+		r.levelAt[10] ~= nil and r.levelAt[10] > 70 * 60 and r.levelAt[10] < 100 * 60,
+		true,
+		"level 10 in about 70 to 100 minutes"
+	)
+	local firstLifestyle
+	for _, e in r.events do
+		if e.kind == "Bought" and Lifestyle.get(e.what) == nil then
+			for _, item in Lifestyle.ITEMS do
+				if item.name == e.what then
+					firstLifestyle = firstLifestyle or e.t
+				end
+			end
+		end
+	end
+	eq(firstLifestyle ~= nil and firstLifestyle < 15 * 60, true, "something of your own within 15 minutes")
+	local given = false
+	for _, e in r.events do
+		if e.kind == "Given" and e.what == "Maplewood Professional Cap" then
+			given = e.level == 10
+		end
+	end
+	eq(given, true, "the cap at level 10")
+	eq(Pacing.clock(83.4), "1:23", "clock text")
+end)
+
+test("pacing: lifestyle purchases never change career progress", function()
+	local none = plannedPacing("None", 60)
+	for _, policy in { "Balanced", "LifestyleFirst" } do
+		local r = plannedPacing(policy, 60)
+		for lv = 2, 10 do
+			eq(r.levelAt[lv], none.levelAt[lv], `{policy}: level {lv} at the same moment`)
+		end
+		eq(r.jobs, none.jobs, `{policy}: the same jobs`)
+	end
+	-- a player who buys tools first and then decorates still owns every tool in the game by 100 minutes
+	local balanced = plannedPacing("Balanced", 60)
+	for _, item in Items.LIST do
+		if item.price > 0 and item.available then
+			eq(balanced.owned[item.id], true, `{item.id}: a balanced buyer owns it by 100 minutes`)
+		end
+	end
+end)
+
+test("lifestyle: homes and messages are saved for new players", function()
+	local fs = require("@lune/fs")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find('Homes = { Current = "Studio1A", Layouts = {} }', 1, true) ~= nil, true, "homes")
+	eq(template:find("Messages = { List = {}, NextId = 1 }", 1, true) ~= nil, true, "messages")
+	eq(Lifestyle.home(Lifestyle.FIRST_HOME) ~= nil, true, "the first home exists")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

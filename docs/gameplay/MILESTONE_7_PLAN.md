@@ -1,9 +1,9 @@
-# Milestone 7: Lifestyle, apartments and clothing (development plan, draft for review)
+# Milestone 7: Lifestyle, apartments and clothing (development plan)
 
-Status: **draft 2, not approved** (2026-12-12). Revised with your additions: a Home app,
-permanent ownership, private homes later, purchases from level 2, clothing that keeps your avatar,
-a real level 10, and Messages that can grow. Nothing here is built. Implementation starts only
-once the decisions, the catalog, the prices and the phases are final.
+Status: **approved** (draft 2, 2026-12-12), with your additions below.
+- **Phase 7.1 (foundation and pacing tests): built and tested**, waiting for your review.
+- Phases 7.2 to 7.6 not started.
+- Nothing from Milestone 7 is visible to players yet.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 7):
 - the apartment's empty furniture spots can be bought and filled;
@@ -16,246 +16,378 @@ minutes.
 **Tag:** `checkpoint-lifestyle`, once its tests pass.
 
 Milestone 6 is approved as development complete (2026-12-12). Its open checks (two players, the
-published game, phones) carry on alongside this.
+published game, phones) carry on alongside this ([MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md)).
 
 ## Ground rules (yours, 2026-12-12)
 
-- **Optional:** lifestyle purchases never restrict career progression. No job, level, app,
-  event or tool needs a piece of furniture or clothing. A player who buys none of it reaches every
-  career unlock at the same time as one who buys all of it, and a Lune test checks that.
-- **Permanent:** furniture and clothing are yours for good once bought. They don't wear out, get
-  used up, cost upkeep or disappear. Putting a piece away keeps it.
+- **Optional:** lifestyle purchases never restrict career progression.
+  - No job, level, app, event or tool needs a piece of furniture or clothing.
+  - A player who buys none of it reaches every career unlock at the same time as one who buys all
+    of it. A Lune test checks this (Phase 7.1).
+- **Permanent:** furniture and clothing are yours for good once bought.
+  - They don't wear out, get used up, cost upkeep or disappear.
+  - Putting a piece away keeps it.
 - **Affordable from level 2:** the first pieces cost less than one job pays.
-- **Your avatar stays yours:** clothing is worn over your own avatar. Your face, skin, body,
-  hair and anything you didn't choose to change stay as they are, and "My own avatar" takes all of
-  it off in one tap.
-- **Cosmetic:** nothing raises pay, XP, speed or stars (decision 6).
+- **Your avatar stays yours:**
+  - clothing is worn over your own avatar;
+  - your face, skin, body, hair and anything you didn't choose to change stay as they are;
+  - "My own avatar" takes all of it off in one tap.
+- **Cosmetic:** nothing raises pay, XP, skill XP, speed, stars or career progress (decision 6).
+
+## Approved decisions (2026-12-12)
+
+1. **Home: option A.**
+   - Your own furniture on your own screen, in the shared studio.
+   - Layouts are saved by home, so ownership and layouts carry into private properties later.
+2. **Clothing: option A.**
+   - Original game clothing and 3D accessories.
+   - Your avatar's identity is kept.
+3. **Furniture: option A.** Fixed spots, with interchangeable styles.
+4. **Prices: option A.** Configurable draft prices until the economy plan balances them.
+5. **Messages:**
+   - All four kinds: thank-yous, new customers, shop news, community events.
+   - Job offers stay on Grind Line.
+6. **Cosmetic only.** Furniture and clothing give no gameplay, money, XP or career bonus.
+7. **Robux:**
+   - No paid products in Milestone 7.
+   - The `currency` field keeps the door open.
+8. **The Home app:**
+   - Level 2, with My home, Decorations and Properties.
+   - The Wardrobe stays in Inventory.
+9. **Level 10:**
+   - The Skills app, with your real work history.
+   - The Maplewood Professional career summary.
+   - A Community Center message.
+   - A free commemorative cap.
+   - Skill levels stay in Milestone 9.
+10. **All six phases**, in order, each tested, documented, saved and committed, then reviewed by you.
+
+**Your additions:**
+- **Furniture:**
+  - Three collections that work together, Modern Comfort, Urban Living and Natural Retreat. You can
+    mix pieces from any of them.
+  - The studio's layout stays as it is.
+  - Furniture on your screen never gets in anyone else's way, and never affects shared movement,
+    jobs or the server's collisions.
+  - A clear path into private homes later.
+- **Clothing:**
+  - A manageable first catalog.
+  - The designs come to you for approval before the collection is made
+    ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
+  - You can always go back to your own avatar.
+- **Level 10:**
+  - Maplewood Professional should feel like finishing the first chapter of a career.
+  - Mr. Collins mentions future opportunities in Westbridge, without presenting anything that
+    isn't playable yet as if it were.
+- **Documented only, not built in Milestone 7:**
+  - Milestone 7A (bicycle cargo and multi-stop deliveries);
+  - the Westbridge Commercial District at level 11.
+
+  Both are in the roadmap.
 
 ## What's already in place
 
 | Piece | Where | State |
 |---|---|---|
-| Your studio | `Workspace.Map.Apartment.StudioUnit` (unit 1A) | 56 × 36 studs. Furnished with a rug, kitchenette, plant, desk, bed and dresser. Two spots marked on the floor for later: `TVSlot` and `SofaSlot`. **Every player shares this one studio and spawns in it** (AUDIT.md). |
+| Your studio | `Workspace.Map.Apartment.StudioUnit` (unit 1A) | Furnished with a rug, kitchenette, plant, desk, bed and dresser. Two spots marked on the floor for later: `TVSlot` and `SofaSlot`. **Every player shares this one studio and spawns in it** (AUDIT.md). |
 | Upstairs and next door | 1B, 2B (furnished), 2A (Mr. Davis) | Job sites (house cleaning). Not homes for players. |
-| Threads | `Workspace.MainStreet.Clothing` | A finished storefront with racks and mannequins, and a counter purchase point (`ShopId = Clothing`, `Purpose = Checkout`). Nothing to buy; used for the Threads jobs. |
-| Shopping | `ShopApps`, `Config/Items` | Tabs for Clothing, Accessories and Home already exist and say "Coming soon". The catalog already has the `Clothing`, `Accessory` and `Furniture` categories, Bank labels ("Clothing Purchase", "Furniture Purchase") and a `currency` field for Robux items later. |
-| Buying and owning | `InventoryService.buy`, `Data/Inventory` | One server purchase: level, cash and "already owned" checks, payment, ownership and the Bank entry in one save update. Owned for good, as the bicycle is. "In use per slot" already works for any item. |
-| Level-up card and badges | `Util/Unlocks`, `UnlockController` | Announces anything on sale at its level, with price and "$N more to go", and once to players already past it. New items join it by being on sale. |
+| Threads | `Workspace.MainStreet.Clothing` | A finished storefront with a counter purchase point (`ShopId = Clothing`, `Purpose = Checkout`). |
+| Shopping | `ShopApps`, `Config/Items` | Tabs for Clothing, Accessories and Home already exist and say "Coming soon". |
+| Buying and owning | `InventoryService.buy`, `Data/Inventory` | One server purchase: level, cash and "already owned" checks, payment, ownership and the Bank entry in one save update. |
+| Level-up card and badges | `Util/Unlocks`, `UnlockController` | Announces anything on sale at its level. |
 | Messages | `Config/Apps` | Level 5, "Coming soon". |
-| Skills | `Config/Skills`, `Config/Apps` | Since C1, every finished job saves skill experience and a work record per skill (jobs finished, average quality, recent quality, perfect jobs). No skill levels yet. The Skills app is level 10, "Coming soon". |
-| Customers | `Config/NPCs`, portraits | 16 customers with portraits, plus the shop owners. |
+| Skills | `Config/Skills`, `Config/Apps` | Every finished job saves skill experience and a work record per skill. No skill levels yet. Level 10, "Coming soon". |
 
-## The pacing today (why Milestone 7 matters)
+## The approach
 
-Levels 1 to 10 take about 90 minutes (`Config/Levels`). What a fresh player gets now:
-
-| Level | About (estimate) | New now |
-|---|---|---|
-| 2 | 3 min (the first job) | Shopping, Inventory, Car Wash, Lawn Mowing, the Pro Gardening Kit |
-| 3 | 8 min | Community and the Running Club, the mower and car kit |
-| 4 | 15 min | More jobs, the multi-dog leash |
-| 5 | 25 min | The Garage and the bike, the squeegee, Messages "Coming soon" |
-| 6 to 9 | 30 to 72 min | One Pro tool each, and a job or two |
-| 10 | 90 min | Nothing ("nothing new opens at this level") |
-
-From pay and XP, a player earns roughly **$3,000 by level 10**, and the tools and bike on sale
-already cost $3,200 together. So:
-- between level-ups there's often nothing new to own;
-- level 10 gives nothing;
-- lifestyle pieces must be cheap enough never to compete with the tools that raise pay.
-
-## The approach (recommended)
-
-**1. The Home app (new, level 2).** Your place on the phone:
+**1. The Home app (level 2, Phase 7.2).** Your place on the phone:
 - **My home:** the studio's spots, each showing what's in it, what you own for it and what's on
   sale. Swap a piece, put it away or take it out again.
-- **Decorations:** smaller things that don't take a spot (plants, prints, a clock), up to a few
-  per wall or shelf.
-- **Properties:** your studio now. Later homes (the private home, bigger places) are listed here
-  when they exist, and moving between them is done here.
+- **Decorations:** prints for the walls and small pieces for the desk.
+- **Properties:** your studio now; later homes are listed here when they exist.
 - A link to Shopping's Home tab, and "Directions home".
 
-Inventory keeps the tools. It gains a **Wardrobe** tab for clothing: wear, take off, and "My own
-avatar". The Garage keeps vehicles. So each kind of thing you own has one home on the phone.
+Inventory gains a **Wardrobe** tab for clothing (Phase 7.3). The Garage keeps vehicles.
 
-**2. Your home on your screen now, saved so it can move into a private home later.** Furniture
-you buy appears in the studio on your own screen. Each player sees their own home where they live.
-This works on a 36-player server with no extra copies of the room. The catch: two players in the
-studio see different furniture and walk through each other's.
+**2. Your home on your screen, saved by home.**
+- Furniture you buy appears in the studio on your own screen.
+- Each piece is built only on your device, with no collision, touch or raycast hits
+  (`CanCollide`, `CanTouch` and `CanQuery` off). So it never blocks another player, a job's tools
+  or the server's movement checks.
+- Two players in the studio see different furniture and walk through each other's.
+- What you own and where it stands is saved by home (`Homes.Layouts.Studio1A`). A later private
+  home reads the same layout (`HomeLayout.carry`):
+  - pieces move to the spot with the same name, decorations to a free place of their kind;
+  - anything that doesn't fit stays owned, in storage.
 
-What you own and where it stands is saved **by home**, for example "studio 1A: sofa spot →
-Linen Sofa". A later private home reads the same layout. Nothing you buy now is lost or redone
-when private homes come.
+**3. Private homes with friends: a later milestone.**
+- A private copy of your home needs the server to build each player's home. With StreamingEnabled
+  off, every copy is sent to every device, a memory cost on phones to measure first.
+- The Properties tab and the saved layouts are ready for it.
 
-**3. Private homes with friends: a later milestone, planned for now.** A private copy of your home
-behind the front door, which you can invite friends into, needs the server to build each
-player's home so visitors see the owner's furniture. With StreamingEnabled off, every copy is sent
-to every player's device. That's a memory cost on phones, to be measured before choosing how
-(build a copy only while someone's inside, or revisit streaming). So it gets its own milestone,
-with the Home app's Properties tab and the saved layouts already ready for it.
+**4. Furniture in fixed spots, in three collections.**
 
-**4. Furniture in fixed spots.** Each spot takes one piece, with 2 or 3 styles to choose from,
-and it appears there at once. There's no free dragging, which is hard on phones and easy to
-break. The studio gets about 8 spots:
-- the two already marked (TV, sofa);
-- a coffee table, an armchair, a floor lamp, a bookshelf, a dining table and a side table.
+The studio has 10 spots and 3 decoration places, measured in Studio (Phase 7.1). Every collection
+has one piece for each spot, at the same price, so you can mix freely.
 
-Two upgrades replace pieces you have (the bed, the rug), and a few decoration places hold small
-things.
+| Collection | Look |
+|---|---|
+| **Modern Comfort** | Soft fabrics in warm grey and cream, rounded shapes, light oak legs. |
+| **Urban Living** | Charcoal and black metal, cognac leather, walnut and concrete: a city loft. |
+| **Natural Retreat** | Natural wood, rattan and linen in sage and sand, with plants. |
 
-**5. Clothing that keeps your avatar.** Threads sells:
-- **3D accessories worn on top:** caps, a beanie, sunglasses, a backpack, a wristwatch, a work
-  vest. Realistic, made with Studio's generator like the other props. They add to your look and
-  replace nothing.
-- **Shirts, jackets and pants (if you choose them, decision 2):** these replace only that piece
-  of your avatar while worn, and only when you put them on.
+**5. Clothing that keeps your avatar** ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)):
+- 3D accessories add to your look and replace nothing;
+- shirts and jackets replace only your shirt, only while worn;
+- the server dresses you, so everyone sees it.
 
-Your face, skin, body shape, hair and your own accessories stay. If a hat would clash with your
-own hat, both stay on; it's your choice what to take off. The server dresses you, so everyone sees
-it. Tools are still held on jobs.
+**6. Messages that can grow.**
+- Each message has a kind, a sender, the text and an optional button (open an app, or
+  directions).
+- Milestone 7 sends thank-yous, new customers, shop news and community events.
+- Career, business and property kinds are reserved, switched off until their milestones.
+- Only fixed texts written by the game. Job offers are never messages.
 
-**6. Messages that can grow.** Each message has a kind, a sender (with their portrait), the text,
-and an optional button (Open an app, Directions). Milestone 7 sends four kinds:
-- **thank-yous** after a job, with the stars you got;
-- **new customers:** "Mrs. Henderson told her neighbor about you";
-- **shop news:** "New at Threads" when something goes on sale at your level;
-- **community events:** the Running Club, and later events on the same scheduler.
+**7. Level 10: the end of Maplewood's first career chapter.**
+- **The Skills app opens** with your real history from every job: experience, jobs finished,
+  average quality, perfect jobs. It says skill levels come later.
+- **The Maplewood Professional summary:** jobs done, money earned, stars, your best skill.
+- **A message from Mr. Collins** at the Community Center:
+  - he thanks you for your work around Maplewood;
+  - he says businesses in Westbridge, the next district over, have started asking about people
+    like you.
 
-Later milestones add more kinds without changing the app: **career opportunities** (Milestone 9:
-certifications, career steps), **business opportunities** (premises, contracts) and **properties**
-(a home for sale). Only fixed texts written by the game, nothing players type, so nothing to
-filter. Job offers stay on Grind Line.
-
-**7. A real level 10.** Level 10 is the end of Maplewood's first chapter, so it should feel like
-one:
-- **The Skills app opens.** It shows each skill's experience and work record from every job
-  you've done: jobs finished, average quality, perfect jobs. That's your real history, already
-  saved. Skill levels and certifications stay Milestone 9's (they need their own curve, for your
-  approval), so the app says what's coming.
-- **A "Maplewood Professional" card:** your career so far (jobs done, money earned, stars, your
-  best skill), then what's next.
-- **A message** from the Community Center about the careers to come.
-- **The last lifestyle pieces**, and a free commemorative piece, a Maplewood Professional cap,
-  given rather than bought (decision 9).
+  It's worded as news, not as something to go and do now. Nothing in Westbridge is playable until
+  its milestone.
+- **The commemorative Maplewood Professional cap**, given, never sold.
 
 Pay, XP and job rules don't change.
 
-**8. A reward about every 10 minutes, checked by a test.** A pure pacing model (`Util/Pacing`,
-Lune-tested) follows a fresh player through the first 90 minutes using the real job pay, XP and
-times. It checks two things:
-- **no gap:** nothing new comes for more than 10 minutes nowhere in those 90 minutes;
-- **optional:** a player who buys no lifestyle pieces reaches every career unlock at the same time.
+**8. A reward about every 10 minutes, checked by a test** (`Util/Pacing`, Phase 7.1, results
+below).
 
-## Proposed catalog (draft values: the economy plan decides)
+## Catalog (draft values, configurable: `Config/Lifestyle`)
 
-Placeholders to show the shape. The first pieces cost less than one job pays ($45 to $75 at levels
-1 and 2). Each piece costs less than the Pro tool that opens at the same level, where there is
-one.
+**Home: each piece comes in all three collections, at the same price.**
 
-| Home | Where | Level | Draft price |
-|---|---|---|---|
-| Potted plant | decoration | 2 | $25 |
-| Framed prints, 3 styles | decoration | 2 | $40 |
-| Floor lamp | spot | 3 | $60 |
-| Coffee table, 2 styles | spot | 3 | $80 |
-| Side table and lamp | spot | 4 | $70 |
-| Armchair, 2 styles | spot | 4 | $120 |
-| Sofa, 3 styles | spot | 5 | $200 |
-| Bookshelf | spot | 6 | $150 |
-| Wall clock | decoration | 6 | $45 |
-| Flat-screen TV and stand | spot | 7 | $300 |
-| Dining table for two | spot | 8 | $180 |
-| Bed upgrade, 2 styles | replaces the bed | 9 | $250 |
-| Area rug upgrade | replaces the rug | 10 | $120 |
+| Spot | Level | Draft price |
+|---|---|---|
+| Floor lamp | 3 | $60 |
+| Coffee table | 3 | $80 |
+| Side table and lamp | 4 | $70 |
+| Armchair | 4 | $120 |
+| Sofa (the `SofaSlot` marker) | 5 | $200 |
+| Bookshelf | 6 | $150 |
+| TV and stand (the `TVSlot` marker) | 7 | $300 |
+| Dining table for two | 8 | $180 |
+| Bed (replaces the studio's bed) | 9 | $250 |
+| Area rug (replaces the studio's rug) | 10 | $120 |
 
-| Threads | Kind | Level | Draft price |
-|---|---|---|---|
-| Baseball cap, 3 colors | accessory | 2 | $25 |
-| Sunglasses | accessory | 2 | $30 |
-| Hi-vis work vest | accessory | 3 | $40 |
-| Canvas backpack | accessory | 4 | $50 |
-| Hartwell work shirt | shirt (decision 2) | 4 | $60 |
-| Beanie | accessory | 5 | $35 |
-| Running shoes look | pants and shoes (decision 2) | 6 | $70 |
-| Denim jacket | shirt (decision 2) | 6 | $90 |
-| Wristwatch | accessory | 8 | $120 |
-| Leather jacket | shirt (decision 2) | 10 | $200 |
-| Maplewood Professional cap | accessory, free at level 10 | 10 | given |
+**Decorations, level 2: each collection has a wall print ($40) and a desk piece ($25).**
 
-That's about **$1,640 of home** and **$720 of clothing**. Each level from 2 to 10 brings 1 to 4
-cheap things, and level 10 brings the Skills app and the professional card. With the tools, it's
-more than a player earns by level 10, so they choose what comes first; the tools still pay for
-themselves and the lifestyle pieces never block anything.
+| Collection | Wall print | Desk piece |
+|---|---|---|
+| Modern Comfort | Soft Abstract Print | Ceramic Vase Set |
+| Urban Living | City Skyline Print | Industrial Table Clock |
+| Natural Retreat | Botanical Print | Potted Fern |
+
+What things cost:
+- One full collection: **$1,530**.
+- All six decorations: $195.
+- Mixing costs the same as buying one collection.
+
+**Changes from draft 2's table:**
+- the potted plant became Natural Retreat's fern;
+- the framed prints became one print per collection;
+- the wall clock is now Urban Living's table clock.
+
+**Threads:** 9 pieces to buy for $650, plus the free level 10 cap. The proposed designs are in
+[CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md), waiting for your approval. The "running shoes look"
+was left out to keep the first collection manageable.
 
 ## Phases
 
-| Phase | What |
+| Phase | What | State |
+|---|---|---|
+| 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Built and tested; for your review |
+| 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | Not started |
+| 7.3 | **Threads and the wardrobe:**<br>• Two samples first for your approval, then the approved designs.<br>• The Threads counter.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Not started |
+| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
+| 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
+| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
+
+## Phase 7.1 report (2026-12-12)
+
+### What was built
+
+None of this is visible to players. Nothing is on sale, listed, announced or shown.
+
+| File | What |
 |---|---|
-| 7.1 | **Foundation and pacing:**<br>• The catalog entries in `Config/Items`, all `available = false` at first: Furniture with its spot or decoration place; Clothing and Accessory with where they're worn.<br>• The saved home layout, by home.<br>• `Util/Pacing` and its two tests (no gap over 10 minutes; career unlocks unaffected).<br>• The studio's spots and decoration places, placed and named.<br>• The Messages data: kinds, senders, buttons, saved. |
-| 7.2 | **Home:**<br>• The furniture and decoration models: realistic, Studio's generator, in proportion with the studio.<br>• Your own home on your screen, each piece in its spot as soon as it's bought.<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card announces each piece. |
-| 7.3 | **Threads and the wardrobe:**<br>• The clothing and accessory models.<br>• The Threads counter: the same Shopping purchase, like Spoke & Pedal's.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe: wear, take off, "My own avatar".<br>• The studio's dresser opens the Wardrobe.<br>• Everyone sees what you wear.<br>• Checked on several avatar shapes (R15 sizes, R6). |
-| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds: thank-yous, new customers, shop news, community events.<br>• Saved, so a missed message is still there after rejoining. |
-| 7.5 | **Level 10:**<br>• The Skills app: experience and work record per skill.<br>• The Maplewood Professional card and the Community Center message.<br>• The commemorative cap. |
-| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• The success measure: a fresh save played for real for 30 minutes, with the pacing model for the rest.<br>• Two players: each sees their own home and the other's clothes.<br>• A phone check.<br>• The master checklist and the docs. |
+| `src/shared/Config/Lifestyle.luau` (new) | **The studio (`Studio1A`):** its 10 spots and 3 decoration places, with what's kept (bed, desk, dresser, plant, kitchenette) and kept clear (spawn pad, front door).<br>**The catalog:** the three collections (36 pieces: 10 spots and 2 decorations each), 9 proposed Threads pieces and the given cap.<br>**Every entry:** `available = false`, `listed = false`, no `jobs`, one line of `benefits` text, `currency = "Cash"`.<br>**The Home app** is entered as a planned app for the pacing model only. |
+| `src/shared/Config/Messages.luau` (new) | **Kinds:** Thanks, NewCustomer, ShopNews, Community on; Career, Business, Property reserved and off. There's no job-offer kind.<br>**Shop senders**, with Mr. Collins for the Community Center.<br>**Two buttons:** OpenApp, Directions.<br>**Limits:** 100 saved messages, 400 characters each. |
+| `src/shared/Util/HomeLayout.luau` (new) | Place, swap, put away, clean a saved layout, and carry a layout into another home. Only owned pieces, the right spot or decoration kind, one place per piece. |
+| `src/shared/Util/Inbox.luau` (new) | Add (refuses unknown and switched-off kinds and unknown buttons), unread counts, by sender, mark read, conversation order, clean a saved list. Ids are never reused. |
+| `src/shared/Util/Pacing.luau` (new) | The pacing model (below). |
+| `src/server/Data/Template.luau` | New save fields `Homes = { Current = "Studio1A", Layouts = {} }` and `Messages = { List = {}, NextId = 1 }`. New fields only: ProfileStore's Reconcile adds them to existing saves, with no migration. |
+| `tests/run.luau` | 9 new tests (182 → 191). |
+
+### The studio's spots (measured in Studio)
+
+All positions are in studs from the centre of the studio floor (`StudioUnit.Floor`), so nothing in
+the map was edited.
+- The room inside the baseboard caps runs x −26.65 to −0.6, z −16.65 to 16.65. The walls' faces
+  are at x −27 (side wall) and −0.25 (party wall), and z ±17.
+- Each spot was checked in Studio with an overlap query, from the floor to 6 studs up:
+  - 7 are clear of walls, trim, windows, the door and furniture;
+  - the coffee table stands on the rug;
+  - the bed and rug spots are the existing bed and rug they replace.
+- Two spots were first set too close to the walls and were moved off the baseboard caps: the
+  bookshelf (against the side wall) and the TV (against the party wall).
+- Decoration places:
+  - the front wall between the window and the door (x −9), which is solid wall;
+  - over the bed (x −22, above the headboard);
+  - the free left end of the desk top (3.6 studs up; the laptop sits on the right).
+- The two markers already in the map, `TVSlot` and `SofaSlot`, are the TV and sofa spots.
+
+### The pacing model
+
+`Util/Pacing` follows a fresh player job by job using the real pay, XP and `estimatedSeconds` of
+every job.
+- Each job's customer is picked evenly from the job types open at the player's level.
+- Each job adds time between jobs: the next call, answering, getting there and the reward card.
+- No tips, Running Club or Pro-tool speed (pay and XP never depend on tools).
+- It counts as "something new":
+  - everything the level-up card would announce once Milestone 7 is in: the Home, Messages and
+    Skills apps, jobs, the Running Club, tools, the bike and lifestyle pieces;
+  - every purchase;
+  - the given cap.
+
+It's a model, not a playtest. Phase 7.6 plays a fresh save for real for 30 minutes.
+
+**Three buyers, 60 s between jobs:**
+
+| Buyer | Level 10 at | Longest wait for something new (to level 10) | Lifestyle pieces bought by 100 min | Last tool bought |
+|---|---|---|---|---|
+| Buys no lifestyle pieces | 81:27 | 8:15 (from 73:12) | 0 | 86:57 |
+| Balanced: tools first, then at most one piece a job while half the next tool is kept | 81:27 | 7:43 (from 60:10) | 13 | 97:57 |
+| Lifestyle first: every piece before any tool | 81:27 | 7:47 (from 47:13) | 22 | 4 of the 10 still unbought at 100 min (leaf blower, vacuum, paintbrush, pressure washer) |
+
+With 90 s between jobs (a slower player), level 10 comes at 97:57 and the longest wait is 9:13 to
+9:17.
+
+**The balanced buyer, 60 s between jobs (purchases only):**
+
+| Time | What |
+|---|---|
+| 4:05 | Level 2 |
+| 6:18 | Pro Gardening Kit |
+| 13:07 | Ceramic Vase Set (first lifestyle piece) |
+| 15:25 | Level 4, Car Detailing Kit |
+| 20:14 / 22:38 | Baseball Cap, Sunglasses |
+| 25:03 | Level 5, Wide-Deck Mower |
+| 32:18 | Soft Abstract Print |
+| 34:43 | Level 6, Multi-Dog Leash |
+| 39:43 / 42:13 | Botanical Print, Pro Squeegee |
+| 47:13 | Level 7, Hi-Vis Work Vest |
+| 49:48 / 52:24 | Floor lamp, Cruiser Bicycle |
+| 60:10 / 67:53 | Pro Leaf Blower, coffee table |
+| 70:27 | Level 9, Canvas Backpack |
+| 73:12 / 78:42 | Pro Vacuum, Hartwell Work Shirt |
+| 81:27 | Level 10, the Maplewood Professional Cap (given), side table |
+
+**What the numbers say:**
+- **The success measure holds:** no wait over 10 minutes up to level 10, at 60 or 90 s between
+  jobs.
+- The game today already nearly meets it through level-ups and tools (8:15). Lifestyle pieces
+  mainly fill the stretches between level-ups and give level 10 its own moment.
+- **Career progress never changes:** every level comes at the same moment and after the same jobs
+  for all three buyers.
+- A player who spends everything on decorating first buys their last Pro tools later (or not by
+  100 minutes). That costs them nothing in levels: tools never change pay or XP. They're the
+  player's choice.
+- Draft prices are cheap enough that a balanced buyer still owns every tool by 100 minutes.
+
+### Tests (Lune, 191 passed)
+
+1. **Optional, cosmetic, for keeps, nothing shown:**
+   - every lifestyle entry is unique, not in the shop's catalog, not on sale, not listed;
+   - no `jobs`, one benefit line, cash only;
+   - no tool, job or event requires one;
+   - Shopping's Home, Clothing and Accessories tabs are still empty, and there's no Home app yet.
+2. **Collections and draft prices:**
+   - three collections, each with a piece for every spot at the same price, plus a wall and a desk
+     decoration;
+   - levels 2 to 10;
+   - level 2 pieces cost less than one job pays;
+   - every piece is cheaper than the Pro tool at its level.
+3. **Threads designs:**
+   - all proposed;
+   - flat art replaces only the shirt, 3D pieces are worn on top;
+   - at most 10 sold, and one given cap at level 10.
+4. **The studio's spots:** inside the room; clear of the spawn pad, the front door, the kept
+   furniture and each other; both map markers kept; decoration places in the room.
+5. **Home layout:**
+   - place, wrong spot, not owned, not furniture, no such place;
+   - swap, a decoration on its kind of place, one place per piece, put away;
+   - carry into a smaller private home (what doesn't fit stays owned);
+   - clean a bad save.
+6. **Messages:**
+   - exactly the four kinds on, careers and business off, no job-offer kind;
+   - Mr. Collins as the Community Center's sender;
+   - buttons checked, unread counts, by sender, mark read;
+   - the 100-message cap, the text limit, a bad save cleaned, ids not reused.
+7. **Pacing: something new about every 10 minutes:**
+   - longest wait at most 10 minutes at 60 and 90 s between jobs;
+   - level 10 in 70 to 100 minutes;
+   - something of your own within 15 minutes;
+   - the cap given at level 10.
+8. **Pacing: lifestyle never changes career progress:**
+   - every level at the same moment, after the same jobs, for all three buyers;
+   - a balanced buyer owns every tool by 100 minutes.
+9. **Saved for new players:** the two template fields, and the first home exists.
+
+### Checks
+
+- `stylua --check src tests`: clean.
+- `selene`: 0 errors, 1 old warning (`Apartment.luau:319`).
+- **Rojo:** Studio and disk match for all 123 scripts served (aggregate 1314402129). The package's
+  own `ProfileStoreTest` isn't served, as before.
+- **Studio (Luau):** all six changed modules load. A message was added, a sofa was placed, and the
+  template has `Homes` and `Messages`.
+- **Studio (play):**
+  - server ready, save loaded (the mock ProfileStore), the player spawns on the studio's pad;
+  - no script errors;
+  - nothing from Milestone 7 among the unlocks.
+
+  The only console lines are old ones: the ProfileStore "won't save in Studio" notice and a sound
+  asset id that isn't a sound.
+- No temporary assets: the Studio checks were read-only queries and module copies, which were
+  deleted.
+
+### Open for you
+
+1. **Review Phase 7.1.**
+2. **Approve or change the clothing designs** ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)) before
+   Phase 7.3 makes samples.
+3. **Draft prices** are in `Config/Lifestyle` (one table per spot, decoration and clothing piece)
+   for the economy plan.
 
 ## Later (not in Milestone 7)
 
-- Private homes with friends invited in (approach 3), and more properties in the Home app.
+- Private homes with friends invited in, and more properties in the Home app.
 - Skill levels, certifications and career steps (Milestone 9), and their messages.
 - Business opportunities and their messages.
 - Robux items (the `currency` field stays ready).
+- Milestone 7A: bicycle cargo and multi-stop deliveries (roadmap).
+- The Westbridge Commercial District at level 11 (roadmap).
 
 ## What doesn't change
 
 - pay, XP, skill XP, tips, stars and reputation;
 - job rules and times;
 - customers and portraits (Messages uses the existing portraits);
-- the world's layout outside the studio's spots, lighting and shadows (tree shadows stay on);
+- the world's layout, lighting and shadows (tree shadows stay on);
 - StreamingEnabled;
 - Fitness, the bicycle and the Garage;
 - the tools' prices and levels.
-
-## Your decisions
-
-1. **Your home now:**
-   - **(a)** your own furniture on your own screen in the shared studio, saved by home so it moves
-     into a private home later (recommended);
-   - **(b)** private homes now. Bigger work, and the phone memory question in approach 3 comes
-     first.
-2. **Clothing:**
-   - **(a)** 3D accessories on top, plus shirts, jackets and pants that replace only that piece
-     while worn. Their flat clothing art is made for the game and approved by you (recommended);
-   - **(b)** accessories only for now: nothing of your avatar is ever replaced;
-   - **(c)** items from Roblox's catalog. Not recommended: they aren't ours, and they can be
-     removed from the catalog.
-3. **Furniture placement:**
-   - **(a)** fixed spots with 2 or 3 styles each, plus small decoration places (recommended);
-   - **(b)** free placement.
-4. **Prices and levels:**
-   - **(a)** use the draft tables for now and replace them when your economy plan is ready;
-   - **(b)** finalize them now, before 7.1, with any changes you want;
-   - **(c)** wait for the economy plan before 7.1.
-5. **Messages:**
-   - the four kinds now (thank-yous, new customers, shop news, community events);
-   - career, business and property kinds later;
-   - job offers stay on Grind Line (recommended).
-6. **Cosmetic only:**
-   - confirm that furniture and clothing give no bonuses (recommended);
-   - or name one you want.
-7. **Robux:**
-   - none in Milestone 7 (recommended);
-   - or pick items to sell for Robux. That also needs Roblox's purchase flow.
-
-**From your additions:**
-
-8. **The Home app:**
-   - level 2, with My home, Decorations and Properties;
-   - clothing in Inventory's new Wardrobe tab (recommended);
-   - or should the Wardrobe be inside the Home app?
-9. **Level 10:**
-   - the Skills app (experience and work records, no skill levels yet);
-   - the Maplewood Professional card and message;
-   - a free commemorative cap (recommended);
-   - or bring skill levels forward from Milestone 9 (needs a level curve approved first).
-10. **The phases:** the six above in that order, each tested, documented, saved and committed, then
-    reviewed by you.

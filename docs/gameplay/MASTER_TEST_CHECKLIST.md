@@ -1,9 +1,9 @@
-# Master testing checklist: Milestones 4, 5, 5A and 6
+# Master testing checklist: Milestones 4, 5, 5A, 6 and 7
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
 Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
-the level unlocks in Part H.
+the level unlocks in Part H; Milestone 7 (lifestyle) in Part I.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -486,6 +486,30 @@ respawning, no old news for a new save.
 | ⏳ Level up, leave before closing the card, rejoin: it shows once, then never again (published game) | You |
 | ⏳ The card on a phone: readable, scrolls, Open and Continue easy to tap | You |
 | ⏳ An existing save (already levelled) gets no flood of old unlocks on its first visit after this update | You |
+
+## Part I: Milestone 7, lifestyle
+
+Plan: [MILESTONE_7_PLAN.md](MILESTONE_7_PLAN.md). Milestone 6's open checks (Part G1) stay open
+and unchanged.
+
+**Phase 7.1 (2026-12-12), foundation and pacing tests.** Nothing is visible to players yet.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: lifestyle optional, cosmetic, not shown; collections and prices; clothing proposals; studio spots; home layouts; messages; pacing (something new within 10 min, career unchanged); save fields | Claude | ✅ 191 passed |
+| Studio: every furniture spot clear of walls, trim, windows, the door and the kept furniture (overlap query from the floor to 6 studs up) | Claude | ✅ |
+| Studio: the new modules load; play starts, the save loads, no script errors, no lifestyle unlocks | Claude | ✅ |
+| Rojo: Studio matches disk (123 scripts) | Claude | ✅ |
+
+**Still to test, from Phase 7.2 on (⏳):**
+
+| Test | Who |
+|---|---|
+| ⏳ Two players in the studio: each sees only their own furniture and walks through the other's; jobs and movement unaffected | Part B (two players) |
+| ⏳ A saved layout comes back after rejoining (published game; Studio doesn't save) | You (Part C) |
+| ⏳ Clothing seen by the other player; "My own avatar" restores the original look | Part B |
+| ⏳ The Home app, Wardrobe and Messages on a phone: readable, easy to tap | You (Part D) |
+| ⏳ A fresh save played for real for 30 minutes: something new about every 10 minutes | Claude (7.6) |
 
 ## Part E: deferred
 

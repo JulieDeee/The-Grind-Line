@@ -51,7 +51,8 @@ The job and economy part of that plan was approved on 2026-12-09 and built as Mi
 | 5 | **Shopping, inventory and equipment.** Approved 2026-12-11 ([MILESTONE_5_PLAN.md](../gameplay/MILESTONE_5_PLAN.md)). The Shopping and Inventory apps (level 2) sell and manage 10 Hartwell Professional items ($3,200 in all) for every applicable job, each with its own benefit (a wider mower deck, a faster multi-dog leash, a turbo pressure-washer nozzle, and so on). Standard equipment stays free. Server-checked purchases, saved ownership, a choice of tool per job, purchases in the Bank. Built for five tiers (Standard, Professional, Commercial, Industrial, Elite); only the first two in Maplewood. The bicycle is in the catalog but goes on sale in Milestone 6. Built in phases 5.1–5.5, each committed. 5.1 to 5.4 done 2026-12-11/12; 5.5 (testing) paused, its tests open in [MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md). | A first purchase lands around 10–15 minutes in, you can feel each upgrade during its job, and pay, XP and stars are unchanged. | `checkpoint-upgrades` |
 | 5A | **Running Club and Fitness.** ([SOCIAL_ROADMAP.md](../gameplay/SOCIAL_ROADMAP.md)) The Community app (level 3), an hourly group run from the park fountain with the two NPC joggers, the same schedule on every server, and permanent Fitness that raises walking speed from 16 to 21. One server system decides every player's speed. Technical plan presented for approval first. Built and tested in Studio 2026-12-12 (5A.1 to 5A.6, with seven Running Club achievements); the published-game, two-player and phone tests are open ([MILESTONE_5A_CLOSEOUT.md](../gameplay/MILESTONE_5A_CLOSEOUT.md)). | A player can join a run, finish it, and walk faster for good; nothing is lost by missing one. | `checkpoint-running-club` |
 | 6 | **Garage and transportation.** The Garage app (level 5) for vehicles the player owns. The Cruiser Bicycle ($300, level 5) goes on sale: ride it (idle and pedaling) at about 26 studs/s, park it, and use it to get to jobs faster, through the movement system from 5A. Built so motorcycles, cars, pickups, commercial and luxury vehicles can follow; only the bicycle now. Approved as development complete (2026-12-12), with its verification still open: the bike is 38% quicker than walking to the farthest lot. Two-player, published-game and phone checks still open, so no tag yet: [MILESTONE_6_PLAN.md](../gameplay/MILESTONE_6_PLAN.md). Not built, by decision: resale, customization, damage, maintenance, fuel, insurance, financing, commercial fleets. | The trip to a far lot is clearly quicker by bike. | `checkpoint-bicycle` |
-| 7 | **Lifestyle, apartments and clothing.** The apartment's empty furniture spots can be bought and filled; clothing at Threads. A reward about every 10 minutes, with Messages (L5) given something to do. Development plan in review (draft 2, 2026-12-12), not started: [MILESTONE_7_PLAN.md](../gameplay/MILESTONE_7_PLAN.md). | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
+| 7 | **Lifestyle, apartments and clothing.** The apartment's empty furniture spots can be bought and filled; clothing at Threads. A reward about every 10 minutes, with Messages (L5) given something to do. Plan approved 2026-12-12 ([MILESTONE_7_PLAN.md](../gameplay/MILESTONE_7_PLAN.md)): your own home on your own screen in the studio, saved by home for private homes later; fixed spots in three collections to mix (Modern Comfort, Urban Living, Natural Retreat); original clothing that keeps your avatar; Messages' four kinds; a real level 10 (Skills app, Maplewood Professional, Mr. Collins's message, a free cap). Cosmetic only, no Robux. Phase 7.1 (foundation and pacing tests) built and tested 2026-12-12, for review; nothing visible to players yet. The clothing designs wait for approval ([CLOTHING_DESIGNS.md](../gameplay/CLOTHING_DESIGNS.md)). | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
+| 7A | **Bicycle cargo and multi-stop deliveries.** Documented 2026-12-12, **not authorized to build yet**; to be planned and approved first. See "Milestone 7A" below. | To be planned. | |
 | 8 | **Expanded social activities.** More activities on the 5A scheduler: cycling clubs, gym workouts, swimming, marathons, tennis, gatherings, festivals, farmers markets, car meets. | To be planned. | |
 | 9 | **Professional skills and career progression.** The Skills app (level 10) and the career stages below (C2 onward). | To be planned. | |
 | 10 | **Economic balancing and retention.** A balance pass on pay, prices and progression, and reasons to come back. | To be planned. | |
@@ -61,6 +62,42 @@ The day and night cycle stays deferred. Development order updated 2026-12-11: th
 gameplay, progression, social play and retention, not more decoration of Maplewood.
 
 After `maplewood-v1`: start district 2 using the kit, then work through the upgrade backlog for Maplewood.
+
+## Milestone 7A: bicycle cargo and multi-stop deliveries (documented, not authorized)
+
+Added 2026-12-12 as a future milestone, to be planned and approved before anything is built. It
+does not change Milestone 6's bicycle or today's deliveries.
+
+- **Cargo:** a bicycle cargo basket and a delivery kit, and the cargo visible on the bike.
+- **More stops per trip:**
+  - double and triple grocery deliveries;
+  - several Threads deliveries;
+  - several hardware deliveries;
+  - later, mixed-store routes.
+- **Route navigation:** directions that follow the stops in order.
+- **Logistics skill experience** for multi-stop work.
+- **Vehicle permissions:** some delivery types need a vehicle (the cargo bike first). The standard
+  delivery rules stay as they are for everyone on foot or on a plain bike.
+
+## Westbridge Commercial District (documented, future)
+
+Added 2026-12-12. The next district after Maplewood, opening at **level 11**. Nothing of it is
+built or playable, and nothing in the game presents it as available. At level 10, Mr. Collins's
+message mentions Westbridge only as news.
+
+**How it's introduced:** Maplewood's own businesses start trading with it through supplier pickups
+and drop-offs:
+- Maple Market;
+- Threads;
+- Spoke & Pedal;
+- Hartwell Hardware;
+- the Maplewood Community Center.
+
+**What it brings, over time:**
+- commercial courier work;
+- cargo vans;
+- larger contracts;
+- business ownership (the careers stages below).
 
 ## Long term: community activities and fitness
 
