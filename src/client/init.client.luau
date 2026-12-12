@@ -16,6 +16,7 @@ local CONTROLLER_ORDER = {
 	"AchievementController",
 	"UnlockController",
 	"VehicleController",
+	"HomeController", -- (Milestone 7.2) your home's furniture, on your screen only
 	"DevPanelController",
 }
 

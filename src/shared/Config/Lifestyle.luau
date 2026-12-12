@@ -2,10 +2,11 @@
 -- Lifestyle (Milestone 7, docs/gameplay/MILESTONE_7_PLAN.md): homes and their furniture spots, the
 -- three decorating collections, and the clothing designs proposed for Threads.
 --
--- Phase 7.1 is the foundation only: nothing here is on sale or shown yet. Every entry is
--- `available = false` and `listed = false`; a later phase lists its part (7.2 Home, 7.3 Threads)
--- by adding it to Config/Items. Until an entry is listed its id may still change (nothing is saved
--- under it); once listed it never does.
+-- A piece is on sale once its model is made (Phase 7.2: `MADE` below, with its prop in
+-- Config/Props): then it's `listed` and `available`, and Config/Items adds it to the catalog, so
+-- Shopping, the purchase, the Bank and the level-up card treat it like any item. The rest show in
+-- the Home app as "Coming soon". Clothing waits for Phase 7.3 (and the designs' approval). Until an
+-- entry is listed its id may still change (nothing is saved under it); once listed it never does.
 --
 -- The rules (approved 2026-12-12):
 --   * optional and cosmetic: no job, level, app, event or tool needs any of this, and none of it
@@ -77,7 +78,8 @@ export type LifestyleItem = {
 	jobs: { string },
 	benefits: { summary: string },
 	available: boolean,
-	listed: boolean,
+	listed: boolean, -- in Config/Items' catalog (on sale): furniture once its model is made
+	model: string?, -- its prop (Config/Props, ReplicatedStorage.PropMeshes), once made
 	-- furniture
 	collection: string?,
 	spot: string?, -- a Spot id
@@ -95,17 +97,17 @@ Lifestyle.COLLECTIONS = {
 	{
 		id = "ModernComfort",
 		name = "Modern Comfort",
-		look = "Soft fabrics in warm grey and cream, rounded shapes, light oak legs.",
+		look = "Cream and beige soft fabrics, rounded shapes, light wood.",
 	},
 	{
 		id = "UrbanLiving",
 		name = "Urban Living",
-		look = "Charcoal and black metal, cognac leather, walnut and concrete: a city loft.",
+		look = "Charcoal, cognac leather, dark wood and black metal: a city loft.",
 	},
 	{
 		id = "NaturalRetreat",
 		name = "Natural Retreat",
-		look = "Natural wood, rattan and linen in sage and sand, with plants.",
+		look = "Sage green, natural wood, woven textures and plants.",
 	},
 } :: { Collection }
 
@@ -257,11 +259,18 @@ Lifestyle.HOMES = {
 
 Lifestyle.FIRST_HOME = "Studio1A"
 
--- The Home app (Phase 7.2): level 2, with My home, Decorations and Properties. Here for the pacing
--- model until 7.2 adds it to Config/Apps.
-Lifestyle.PLANNED_APPS = {
-	{ id = "Home", name = "Home", icon = "🏠", color = { 180, 83, 9 }, unlockLevel = 2 },
-}
+-- Pieces whose model is made (a Config/Props entry of the same name): on sale now. The sofas came
+-- first, one per collection, for visual approval (2026-12-12).
+Lifestyle.MADE = {
+	ModernComfortSofa = true,
+	UrbanLivingSofa = true,
+	NaturalRetreatSofa = true,
+} :: { [string]: boolean }
+
+-- What a spot shows with nothing of yours in it: the studio's own piece, or nothing.
+function Lifestyle.starterName(spot: Spot): string
+	return if spot.replaces then `Original {string.lower(spot.replaces)}` else "Empty"
+end
 
 -- Draft prices by spot and decoration kind (the same in every collection, so mixing is free).
 local SPOT_PRICE = {
@@ -310,9 +319,10 @@ local ITEMS: { LifestyleItem } = {}
 for _, c in Lifestyle.COLLECTIONS do
 	for _, spotId in SPOT_ORDER do
 		local p = SPOT_PRICE[spotId]
+		local id = `{c.id}{spotId}`
 		table.insert(ITEMS, {
-			id = `{c.id}{spotId}`,
-			name = `{c.name} {p.piece}`,
+			id = id,
+			name = p.piece, -- shown after the collection: "Urban Living Sofa"
 			description = `{p.piece} from the {c.name} collection. {c.look}`,
 			brand = c.name,
 			category = "Furniture",
@@ -323,15 +333,17 @@ for _, c in Lifestyle.COLLECTIONS do
 			requires = { level = p.level },
 			jobs = {},
 			benefits = { summary = "For your home. Mix it with any collection." },
-			available = false,
-			listed = false,
+			available = Lifestyle.MADE[id] == true,
+			listed = Lifestyle.MADE[id] == true,
+			model = if Lifestyle.MADE[id] then id else nil,
 			collection = c.id,
 			spot = spotId,
 		})
 	end
 	for _, dec in DECOR[c.id] do
+		local id = `{c.id}{dec.id}`
 		table.insert(ITEMS, {
-			id = `{c.id}{dec.id}`,
+			id = id,
 			name = dec.name,
 			description = `A {if dec.kind == "Wall" then "print for a wall" else "piece for a tabletop"} from the {c.name} collection.`,
 			brand = c.name,
@@ -343,8 +355,9 @@ for _, c in Lifestyle.COLLECTIONS do
 			requires = { level = dec.level },
 			jobs = {},
 			benefits = { summary = "A decoration: put it on any free wall or tabletop place." },
-			available = false,
-			listed = false,
+			available = Lifestyle.MADE[id] == true,
+			listed = Lifestyle.MADE[id] == true,
+			model = if Lifestyle.MADE[id] then id else nil,
 			collection = c.id,
 			decor = dec.kind,
 		})

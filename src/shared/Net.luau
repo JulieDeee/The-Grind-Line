@@ -113,6 +113,14 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	UnlockAction = "RemoteEvent",
 	-- Client asks once its screen is ready: the State above (and any waiting card follows).
 	GetUnlocks = "RemoteFunction",
+	-- Your home (Milestone 7.2, HomeService). Client -> server: ("Place", placeId, itemId), ("Clear",
+	-- placeId) or ("Restore"); returns { ok, message? }.
+	HomeAction = "RemoteFunction",
+	-- Server -> client: { current = homeId, spots = { [spotId] = itemId }, decor = { [placeId] =
+	-- itemId } } after every change (and once the save loads).
+	HomeUpdate = "RemoteEvent",
+	-- Client asks once on join: the same.
+	GetHome = "RemoteFunction",
 }
 
 local function getFolder(): Folder

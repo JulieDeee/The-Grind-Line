@@ -209,8 +209,8 @@ was left out to keep the first collection manageable.
 
 | Phase | What | State |
 |---|---|---|
-| 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Built and tested; for your review |
-| 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | Not started |
+| 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
+| 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Systems built and tested with one sample sofa per collection (2026-12-12); the other 33 pieces wait for your approval of the samples. For your review |
 | 7.3 | **Threads and the wardrobe:**<br>• Two samples first for your approval, then the approved designs.<br>• The Threads counter.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Not started |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
@@ -304,9 +304,30 @@ With 90 s between jobs (a slower player), level 10 comes at 97:57 and the longes
 - **Career progress never changes:** every level comes at the same moment and after the same jobs
   for all three buyers.
 - A player who spends everything on decorating first buys their last Pro tools later (or not by
-  100 minutes). That costs them nothing in levels: tools never change pay or XP. They're the
-  player's choice.
+  100 minutes). In the model that costs them nothing in levels, because tools never change pay or
+  XP. Real play differs: see "Simulated and actual progression" below.
 - Draft prices are cheap enough that a balanced buyer still owns every tool by 100 minutes.
+
+### Simulated and actual progression (added 2026-12-12, at your request)
+
+The figures above are **simulated progression**, not measured play. The model gives every job its
+fixed `estimatedSeconds`, whatever tools the player owns. In **actual gameplay**, professional tools
+and the bike don't change pay or XP, but they do shorten jobs, so the same session fits more jobs:
+
+| What | Measured in earlier phases |
+|---|---|
+| Pro Gardening Kit | the garden work 19–23% faster at houses, 17% on the grounds |
+| Pro tools in general | from 0–7% (Pro Leaf Blower) to 37% (big homes) faster on their jobs |
+| Cruiser Bicycle | trips 38% quicker than a new player walking, 18% at top Fitness |
+
+So in real play:
+- "Every level at the same moment" holds only in the model. A player who buys tools first finishes
+  tool jobs sooner and reaches each level somewhat earlier than one who decorates first.
+- The decorating-first player still never loses money, XP or access: only some time per tool job.
+- The 10-minute measure was met with every job at its full, Standard-tool length, so faster real
+  jobs only shorten the waits.
+
+Phase 7.6 plays a fresh save for real for 30 minutes to measure actual progression.
 
 ### Tests (Lune, 191 passed)
 
@@ -372,6 +393,100 @@ With 90 s between jobs (a slower player), level 10 comes at 97:57 and the longes
    Phase 7.3 makes samples.
 3. **Draft prices** are in `Config/Lifestyle` (one table per spot, decoration and clothing piece)
    for the economy plan.
+
+## Phase 7.2 report (2026-12-12)
+
+**What you asked for:** the three collections' looks; mix and match; previews before buying; free
+switching; restore the original furniture; kept for good, saved by home; no bonuses or upkeep; no
+effect on anyone else. The Home app at level 2, with My Home, Decorations and Properties, all
+through the existing purchase system and the Bank. One sample piece per style before the rest.
+
+**The gate:** the whole system is built and tested, but only the three sample sofas are made. The
+other 33 pieces (furniture and decorations) are listed in the Home app as **Coming soon** and are
+not on sale until you approve the samples. Then each one is generated, added to `Config/Props`
+and switched on in `Lifestyle.MADE`, with no other code changes.
+
+### The three samples (screenshots in the report)
+
+| Collection | Sample | Look | Note |
+|---|---|---|---|
+| Modern Comfort | Sofa | cream fabric, rounded cushions, light wood legs | as asked |
+| Urban Living | Sofa | leather with tufted back, slim black metal legs | **The leather reads lighter and warmer (orange-tan) than true cognac** in all three tries. A script can't tint a generated texture without blanking it. Say if you'd like more tries. |
+| Natural Retreat | Sofa | dusty sage fabric, natural wood frame, woven-look cushions | the first try was too bright a green; regenerated muted |
+
+All three are Studio's AI-generated meshes at real proportions (about 7.4 studs long, 3 high).
+
+### What was built
+
+- **Catalog:** a lifestyle piece joins `Config/Items` once its model is made (`Lifestyle.MADE`).
+  Shopping's Home tab lists the made pieces with their collection tag; the product page says
+  "Your home", "For your home only: no effect on jobs", "Preview in your home" and "Arrange in Home".
+- **Buying:** the same server-checked `BuyItem` as tools: level, price, cash, a Bank line. A
+  cosmetic piece never becomes a tool: no tool slot, no job choice, no `Equip_` attribute. A new piece
+  goes straight into its spot, in the same save update.
+- **`HomeService` (server):** the layout per home, cleaned on join (only owned pieces, in places
+  that fit them). `HomeAction`: Place, Clear (put away) and Restore; the server checks the place,
+  the piece and ownership. Rate-limited. It creates no parts.
+- **`HomeController` (each player's screen):** builds the home from the shared props in a local
+  folder: anchored, with collision, touch and query off. A piece faces its spot's way, shrinks to
+  fit if needed and stands on the floor; wall decorations go against the wall and desk pieces on
+  the desk. A piece that replaces the bed or rug hides the original on that screen only, and the
+  floor markers hide while something stands on them. Other players never see or bump into it, and
+  the server's world is unchanged.
+- **Previews:** any made piece shows in its place for a minute, outlined in gold, on your screen
+  only. The saved layout doesn't change. If you're home the phone closes so you can look.
+- **The Home app (level 2):**
+  - **My home:** the residence card (Your studio · Maplewood Apts 1A · Current residence, "You're
+    home" or Directions home), a floor plan (the studio's own furniture in grey, the door in gold,
+    every spot tappable, brown when furnished), the ten spots with what's in each, and Restore
+    original (tap twice).
+  - **A spot's page:** the original or "Empty", then each collection's piece with its state:
+    **✓ In your home**, **Owned** (in storage), a **price** (available, or how much more you need),
+    **🔒 Level N**, or **Coming soon**. Buttons: Place here, Put away, Preview, Buy.
+  - **Decorations:** the same for the front wall, over the bed and the desk.
+  - **Properties:** the studio (current residence, its spots and places) and a "More homes" card,
+    ready for private homes later.
+- **Level-up card:** a new "For your home" section names each piece in full ("Urban Living Sofa")
+  and its Open button opens the Home app.
+- **No bonuses, no upkeep:** furniture has no jobs or benefits, no wear and no cost after buying.
+
+### Tests (Lune, 195 passed)
+
+The 7.1 tests now expect the made pieces on sale (and only those), the Home app at level 2, and
+pacing that counts each piece once. Four new tests:
+1. Furniture bought like any item: paid, kept, never a tool; the three sofas cost the same.
+2. Place, refuse when not owned or in the wrong spot, switch, put away.
+3. Level-up entries: their own section, the full name, the Home app.
+4. Drawn on each screen only (no collision, touch or query; no server parts), placed on purchase,
+   no tool slot, service order, every made piece has its prop.
+
+### Checks
+
+- `stylua --check src tests`: clean. `selene`: 0 errors, 1 old warning (`Apartment.luau:319`).
+- **Rojo:** Studio matches disk for all 126 scripts. Place saved (version 384).
+- **Studio (play), at level 5 with $1,000:**
+  - Bought the Urban Living sofa: $200 charged, in the Sofa spot against the back wall, facing
+    into the room, bottom on the floor. Collision, touch and query off. The marker hidden.
+  - Bought the Natural Retreat sofa: it replaced the Urban one, which stayed owned.
+  - Refused: an unowned sofa, a sofa in the TV spot, an unknown action.
+  - Switched, put away (marker back), restored the original; both sofas still owned.
+  - Previewed the Modern Comfort sofa: outlined, then gone after a minute; the server's layout
+    unchanged.
+  - The server's world has no furniture parts.
+  - The Home app's tabs, floor plan, Sofa page, Shopping's Home tab and product page, and the
+    level-up card's "For your home" section all show as described.
+  - No script errors. Only the old console lines.
+- Fixed during the checks: the floor plan had no height (an aspect constraint can't size inside
+  an automatically sized card), and the decoration markers were too small and clipped at the wall.
+- No temporary assets left in the place.
+
+### Open for you
+
+1. **Approve the three samples** (or ask for changes, e.g. more Urban Living tries for a darker
+   cognac). Then the other 33 pieces are made in the same way.
+2. **Review Phase 7.2.**
+3. **Two players and a phone** (Parts B and D): each sees only their own furniture; the Home app is
+   easy to tap on a phone.
 
 ## Later (not in Milestone 7)
 

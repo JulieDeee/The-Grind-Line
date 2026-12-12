@@ -6,7 +6,10 @@
 -- Every job tool has a free Standard entry (price 0, owned by everyone), so no job ever needs a
 -- purchase. A slot is one kind of tool (Mower, Leash, ...): a player uses one item per slot.
 -- Buying is checked on the server (InventoryService); the client only ever sends an item id.
--- No requires and no Roblox APIs, so it can be unit-tested with Lune.
+-- No Roblox APIs (it requires only Config/Lifestyle), so it can be unit-tested with Lune.
+
+-- (in Roblox by instance; in Lune, which has no `script`, by path)
+local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
 
 export type Category = "Equipment" | "Vehicle" | "Clothing" | "Accessory" | "Furniture" | "BusinessAsset"
 
@@ -386,6 +389,14 @@ local LIST: { ItemDef } = {
 		available = true,
 	},
 }
+
+-- Lifestyle pieces on sale (Milestone 7, Config/Lifestyle): furniture once its model is made.
+-- Cosmetic only: no jobs, no benefits beyond a line of text.
+for _, piece in Lifestyle.ITEMS do
+	if piece.listed then
+		table.insert(LIST, piece :: any)
+	end
+end
 
 Items.LIST = LIST
 

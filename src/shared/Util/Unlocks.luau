@@ -16,7 +16,7 @@
 
 local Unlocks = {}
 
-export type Kind = "App" | "Equipment" | "Vehicle" | "Opportunity"
+export type Kind = "App" | "Equipment" | "Vehicle" | "Home" | "Opportunity"
 
 export type Entry = {
 	key: string, -- saved: "App:Garage", "Item:ProMower", "Job:CarWash"; never rename
@@ -51,12 +51,14 @@ Unlocks.APP_DETAIL = {
 	Messages = "Messages from Maplewood",
 	Garage = "Your vehicles: ride, bring here, put away",
 	Skills = "Your professional skills",
+	Home = "Your home: furniture, decorations and properties",
 } :: { [string]: string }
 
 -- Where each kind of opportunity is seen.
 Unlocks.JOB_APP = "GrindLine"
 Unlocks.EVENT_APP = "Community"
 Unlocks.ITEM_APP = "Shopping"
+Unlocks.HOME_APP = "Home" -- furniture (Milestone 7.2)
 
 local function fromApps(out: { Entry }, apps: { any })
 	for _, app in apps do
@@ -82,13 +84,15 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 			continue
 		end
 		local tierOk = if tierActive then tierActive(item) else true
+		local home = item.category == "Furniture"
 		table.insert(out, {
 			key = `Item:{item.id}`,
-			kind = if item.category == "Vehicle" then "Vehicle" else "Equipment",
-			name = item.name,
-			icon = if item.category == "Vehicle" then "🚲" else "🧰",
+			kind = if item.category == "Vehicle" then "Vehicle" elseif home then "Home" else "Equipment",
+			-- furniture by its full name ("Urban Living Sofa"): the three collections share piece names
+			name = if home then `{item.brand} {item.name}` else item.name,
+			icon = if item.category == "Vehicle" then "🚲" elseif home then "🛋️" else "🧰",
 			level = req.level or 1,
-			app = Unlocks.ITEM_APP,
+			app = if home then Unlocks.HOME_APP else Unlocks.ITEM_APP,
 			available = item.available == true and tierOk,
 			price = item.price,
 			currency = item.currency or "Cash",
@@ -154,7 +158,7 @@ local function fromEvents(out: { Entry }, events: { any })
 	end
 end
 
-local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Opportunity = 4 }
+local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Home = 4, Opportunity = 5 }
 
 -- Every entry from the configs, by level, then kind, then price and name.
 function Unlocks.build(sources: Sources): { Entry }

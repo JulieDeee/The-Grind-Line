@@ -20,6 +20,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local EconomyService = require(script.Parent.EconomyService)
+local HomeService = require(script.Parent.HomeService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local InventoryService = {}
@@ -34,10 +35,10 @@ local function standingOf(data): Items.Standing
 	return { level = Levels.fromTotalXp(data.TotalXP).level, skillXP = data.SkillXP }
 end
 
--- Every slot that has items, once.
+-- Every tool slot that has items, once (furniture and clothing aren't tools: Inventory.isCosmetic).
 local SLOTS: { string } = {}
 for _, item in Items.LIST do
-	if not table.find(SLOTS, item.slot) then
+	if not Inventory.isCosmetic(item) and not table.find(SLOTS, item.slot) then
 		table.insert(SLOTS, item.slot)
 	end
 end
@@ -120,6 +121,9 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 				Items.PURCHASE_LABEL[item.category],
 				item.id
 			)
+			if item.category == "Furniture" then
+				HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
+			end
 		end
 	end)
 	if not updated then
@@ -130,6 +134,9 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 	end
 	EconomyService.sendHistory(player)
 	send(player)
+	if item and item.category == "Furniture" then
+		HomeService.send(player)
+	end
 	return { ok = true }
 end
 

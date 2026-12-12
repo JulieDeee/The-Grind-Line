@@ -40,6 +40,8 @@ local LIST: { AppDef } = {
 	-- get their screens in Milestone 5.2, Community in 5A, the Garage in Milestone 6.3.
 	{ id = "Shopping", name = "Shopping", icon = "🛒", color = { 236, 72, 153 }, unlockLevel = 2 },
 	{ id = "Inventory", name = "Inventory", icon = "🧰", color = { 217, 119, 6 }, unlockLevel = 2 },
+	-- Home (Milestone 7.2): your home, its furniture and decorations, your properties. Warm brown.
+	{ id = "Home", name = "Home", icon = "🏠", color = { 146, 64, 14 }, unlockLevel = 2 },
 	-- Community (Milestone 5A.4): forest green, the app's own accent.
 	{ id = "Community", name = "Community", icon = "🏃", color = { 22, 101, 52 }, unlockLevel = 3 },
 	{

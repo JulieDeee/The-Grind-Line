@@ -136,7 +136,14 @@ local function isVehicle(item: Items.ItemDef): boolean
 end
 
 -- "Hartwell · Professional", or the shop for a vehicle ("Spoke & Pedal").
+local function isFurniture(item: Items.ItemDef): boolean
+	return item.category == "Furniture"
+end
+
 local function maker(item: Items.ItemDef): string
+	if isFurniture(item) then
+		return `{item.brand} collection` -- (Milestone 7.2) furniture has no Hartwell tier
+	end
 	return if isVehicle(item) then item.brand else `{item.brand} · {Items.tier(item).name}`
 end
 
@@ -319,7 +326,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Text = TIER_SHORT[item.tier] or tier.name,
-		Visible = not isVehicle(item), -- a vehicle shows its shop only
+		Visible = not isVehicle(item) and not isFurniture(item), -- these show their brand only
 		TextColor3 = rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
 		TextSize = if small then 9 else 11,
@@ -691,6 +698,9 @@ drawSheet = function()
 			3,
 			if isVehicle(item)
 				then `The {item.name} is yours for good. Ride it from the Garage app.`
+				elseif
+					isFurniture(item)
+				then `{Items.fullName(item)} is yours for good. It's in your home now.`
 				elseif #names > 0 then `{Items.fullName(item)} is yours. It's now selected for {joinNames(
 					names
 				)}.`
@@ -704,7 +714,7 @@ drawSheet = function()
 			BackgroundTransparency = 1,
 			Parent = panel,
 		}, { list(8, true) })
-		local nextApp = if isVehicle(item) then "Garage" else "Inventory"
+		local nextApp = if isVehicle(item) then "Garage" elseif isFurniture(item) then "Home" else "Inventory"
 		local toInventory = bigButton(buttons, 1, `Open {nextApp}`, "outline", function()
 			if os.clock() - (sheet.doneAt or 0) < 0.6 then
 				return
@@ -1089,6 +1099,10 @@ local function product(body: Instance)
 			bigButton(priceCard, 4, "Open the Garage", "outline", function()
 				ctx.openApp("Garage")
 			end)
+		elseif isFurniture(item) then
+			bigButton(priceCard, 4, "Arrange in Home", "outline", function()
+				ctx.openApp("Home")
+			end)
 		else
 			bigButton(priceCard, 4, "Manage in Inventory", "outline", function()
 				ctx.openApp("Inventory")
@@ -1098,11 +1112,25 @@ local function product(body: Instance)
 		bigButton(priceCard, 2, label, "disabled")
 	end
 
+	-- Furniture: see it in your own home first (Milestone 7.2).
+	if isFurniture(item) and item.model and ctx.previewHome and status ~= "Owned" then
+		bigButton(priceCard, 5, "Preview in your home", "outline", function()
+			ctx.previewHome(item.id)
+		end)
+	end
+
 	-- What it's for.
 	local uses = stack(body, 4, 4)
 	line(uses, 1, "USED ON", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
 	if #item.jobs == 0 then
-		line(uses, 2, if item.category == "Vehicle" then "Getting around Maplewood" else "Everyday use")
+		line(
+			uses,
+			2,
+			if item.category == "Vehicle"
+				then "Getting around Maplewood"
+				elseif isFurniture(item) then "Your home"
+				else "Everyday use"
+		)
 	else
 		for i, jobId in item.jobs do
 			line(uses, i + 1, `• {jobName(jobId)}`, { Font = Theme.Fonts.Bold })
@@ -1122,6 +1150,9 @@ local function product(body: Instance)
 		3,
 		if item.category == "Vehicle"
 			then "Yours for good once bought. Ride, park and put it away from the Garage app."
+			elseif
+				isFurniture(item)
+			then "For your home only: no effect on jobs. Yours for good, with no upkeep. Swap it any time in the Home app."
 			else "It works from your next job on. Switch between Standard and Pro any time in Inventory.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
@@ -1240,12 +1271,14 @@ local function inventory(body: Instance)
 		return
 	end
 	-- Equipment only: vehicles live in the Garage (Milestone 6.3).
-	local owned, vehicles = {}, 0
+	local owned, vehicles, furniture = {}, 0, 0
 	for _, category in Items.SHOP_CATEGORIES do
 		for _, item in Items.shopList(category.id) do
 			if inv.owned[item.id] then
 				if isVehicle(item) then
 					vehicles += 1
+				elseif isFurniture(item) then
+					furniture += 1 -- (Milestone 7.2) furniture lives in the Home app
 				else
 					table.insert(owned, item)
 				end
@@ -1260,6 +1293,16 @@ local function inventory(body: Instance)
 		})
 		bigButton(f, 2, "Open the Garage", "outline", function()
 			ctx.openApp("Garage")
+		end)
+	end
+	if furniture > 0 then
+		local f = stack(body, 98, 6)
+		line(f, 1, `🛋️  Your furniture is in the Home app`, {
+			Font = Theme.Fonts.Heavy,
+			TextSize = 14,
+		})
+		bigButton(f, 2, "Open Home", "outline", function()
+			ctx.openApp("Home")
 		end)
 	end
 	if #owned == 0 then

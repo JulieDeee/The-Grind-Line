@@ -464,6 +464,23 @@ local Props: { [string]: Prop } = {
 		},
 		solid = "Box",
 	},
+	-- Your home's furniture (Milestone 7.2, Config/Lifestyle): one prop per piece, named as its
+	-- catalog id. Shared with clients (forClients): each player's own screen builds their home from
+	-- these, with no collision (HomeController). Fronts face -Z as generated. Samples first, for
+	-- visual approval (2026-12-12): the sofa in each collection.
+	ModernComfortSofa = single(
+		"ModernComfortSofa",
+		80165256677212,
+		107888601042015,
+		Vector3.new(7.442, 3, 3.586)
+	),
+	UrbanLivingSofa = single("UrbanLivingSofa", 76205116460542, 91773698653130, Vector3.new(7.419, 3, 3.476)),
+	NaturalRetreatSofa = single(
+		"NaturalRetreatSofa",
+		85650493733829,
+		86619593214023,
+		Vector3.new(7.502, 3, 2.772)
+	),
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {
 		size = Vector3.new(0.674, 1.827, 1.2),

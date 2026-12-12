@@ -32,6 +32,8 @@ local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
 local GarageApp = require(script.Parent.GarageApp)
+local HomeApp = require(script.Parent.HomeApp)
+local HomeController = require(script.Parent.HomeController)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -926,6 +928,9 @@ local function openApp(id: string)
 	if id == "Garage" then
 		GarageApp.reset() -- asks where the vehicles are now
 	end
+	if id == "Home" then
+		HomeApp.reset()
+	end
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1648,7 +1653,7 @@ local function build()
 	})
 	back.Activated:Connect(function()
 		-- Shopping goes back from a product to the catalog; everything else goes home.
-		if ShopApps.back(state.appId) then
+		if ShopApps.back(state.appId) or HomeApp.back(state.appId) then
 			renderApp()
 		else
 			goHome()
@@ -2041,6 +2046,19 @@ function PhoneController.Start()
 		scrollTop = function()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
+		-- (Milestone 7.2) a furniture product's "Preview in your home"
+		previewHome = function(itemId: string)
+			if HomeController.preview(itemId) then
+				if HomeController.isHome() then
+					showToast("Previewing it in your home for a minute")
+					task.delay(0.6, function()
+						setOpen(false)
+					end)
+				else
+					showToast("Previewing in your studio for a minute: head home to see it")
+				end
+			end
+		end,
 	})
 	for appId, screen in ShopApps.screens do
 		APP_SCREENS[appId] = screen
@@ -2090,6 +2108,30 @@ function PhoneController.Start()
 		end,
 	})
 	for appId, screen in GarageApp.screens do
+		APP_SCREENS[appId] = screen
+	end
+	-- The Home app (Milestone 7.2).
+	HomeApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		openShop = openShop,
+		level = level,
+		close = function()
+			setOpen(false)
+		end,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	for appId, screen in HomeApp.screens do
 		APP_SCREENS[appId] = screen
 	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)
@@ -2168,7 +2210,12 @@ function PhoneController.Start()
 	Net.event("CallUpdate").OnClientEvent:Connect(setCalls)
 	local function setInventory(snapshot: unknown)
 		if ShopApps.setInventory(snapshot) then
-			if state.appId == "Shopping" or state.appId == "Inventory" or state.appId == "Garage" then
+			if
+				state.appId == "Shopping"
+				or state.appId == "Inventory"
+				or state.appId == "Garage"
+				or state.appId == "Home"
+			then
 				renderApp()
 			end
 			if state.appId == "Garage" then

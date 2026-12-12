@@ -501,7 +501,20 @@ and unchanged.
 | Studio: the new modules load; play starts, the save loads, no script errors, no lifestyle unlocks | Claude | ✅ |
 | Rojo: Studio matches disk (123 scripts) | Claude | ✅ |
 
-**Still to test, from Phase 7.2 on (⏳):**
+**Phase 7.2 (2026-12-12), Home and the Home app.** Only the three sample sofas are made; the other
+33 pieces wait for your approval of the samples.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: furniture bought like any item, kept, never a tool; equal collection prices; place, switch, put away; level-up entries name the piece and open Home; drawn locally with no collision; HomeService after InventoryService; every made piece has its prop | Claude | ✅ 195 passed |
+| Studio (play): buying a sofa charges $200 (Bank), puts it in the Sofa spot against the wall, facing the room; no collision, touch or query; the floor marker hides | Claude | ✅ |
+| Studio (play): switch to another owned sofa, put it away (marker back), restore the original; refused when not owned, in the wrong spot or an unknown action; both sofas still owned | Claude | ✅ |
+| Studio (play): Preview shows an unowned sofa outlined in gold for a minute, then the real layout returns; the server's layout never changes | Claude | ✅ |
+| Studio (play): the server has no furniture parts (only each player's own screen does) | Claude | ✅ |
+| Studio (play): Home app at level 2: My home (residence, floor plan, spots), a spot's page (Equipped / Owned / price / Locked / Coming soon), Decorations, Properties; Shopping's Home tab and product page; the level-up card's "For your home" section | Claude | ✅ |
+| Rojo: Studio matches disk (126 scripts) | Claude | ✅ |
+
+**Still to test (⏳):**
 
 | Test | Who |
 |---|---|

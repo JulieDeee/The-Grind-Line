@@ -2441,9 +2441,10 @@ test("the approved catalog: names, prices and levels, $3,200 in all", function()
 	end
 	eq(total, 3200, "catalog total")
 	for _, item in Items.LIST do
-		paid += if item.price > 0 then 1 else 0
+		-- (furniture joins the catalog in Milestone 7.2, tested with Lifestyle below)
+		paid += if item.price > 0 and item.category ~= "Furniture" then 1 else 0
 	end
-	eq(paid, #APPROVED_ITEMS, "nothing else for sale")
+	eq(paid, #APPROVED_ITEMS, "no other tools or vehicles for sale")
 end)
 
 test("item ids are unique and every item has what the shop needs", function()
@@ -2621,13 +2622,14 @@ test("a first purchase takes about 3 early jobs, and the shop opens in time", fu
 end)
 
 test("phone apps unlock at the approved levels", function()
-	local want = { Shopping = 2, Inventory = 2, Community = 3, Messages = 5, Garage = 5, Skills = 10 }
+	local want =
+		{ Shopping = 2, Inventory = 2, Home = 2, Community = 3, Messages = 5, Garage = 5, Skills = 10 }
 	for id, lv in want do
 		local app = Apps.get(id)
 		assert(app, `missing app {id}`)
 		eq(app.unlockLevel, lv, id)
 	end
-	eq(#Apps.LIST, 10, "10 apps")
+	eq(#Apps.LIST, 11, "11 apps (Home joined in Milestone 7.2)")
 end)
 
 test("requirements: level now, skill, certification and business later", function()
@@ -2837,9 +2839,15 @@ test("the Shopping app's tabs and lists", function()
 	local vehicles = Items.shopList("Vehicle")
 	eq(#vehicles, 1, "the bicycle only")
 	eq(vehicles[1].available, true, "on sale (Milestone 6.3)")
-	for _, empty in { "Clothing", "Accessory", "Furniture" } do
+	for _, empty in { "Clothing", "Accessory" } do
 		eq(#Items.shopList(empty :: any), 0, `{empty} has no items yet`)
 	end
+	-- furniture: the pieces whose models are made (Milestone 7.2)
+	local made = 0
+	for _ in Lifestyle.MADE do
+		made += 1
+	end
+	eq(#Items.shopList("Furniture"), made, "Furniture lists the made pieces")
 	eq(Items.priceText(Items.get("ProPressureWasher") :: any), "$600", "price")
 	eq(Items.priceText(Items.get("StandardMower") :: any), "Free", "free")
 end)
@@ -4408,14 +4416,17 @@ end)
 
 -- Milestone 7.1: the lifestyle foundation and the pacing model --------------------------------
 
-test("lifestyle: optional, cosmetic, for keeps, and nothing on sale or shown in 7.1", function()
+test("lifestyle: optional, cosmetic, for keeps, and on sale only once its model is made", function()
 	local ids = {}
 	for _, item in Lifestyle.ITEMS do
 		eq(ids[item.id], nil, `{item.id} once`)
 		ids[item.id] = true
-		eq(Items.get(item.id), nil, `{item.id} not in the shop's catalog yet`)
-		eq(item.available, false, `{item.id} not on sale`)
-		eq(item.listed, false, `{item.id} not listed`)
+		local made = Lifestyle.MADE[item.id] == true
+		eq(made, item.category == "Furniture" and made, `{item.id}: only furniture so far (7.2)`)
+		eq(Items.get(item.id) ~= nil, made, `{item.id} in the shop's catalog only once made`)
+		eq(item.available, made, `{item.id} on sale only once made`)
+		eq(item.listed, made, `{item.id} listed only once made`)
+		eq(item.model, if made then item.id else nil, `{item.id}: its prop, named as its id`)
 		eq(#item.jobs, 0, `{item.id} helps no job`)
 		local benefitKeys = 0
 		for _ in item.benefits do
@@ -4451,14 +4462,12 @@ test("lifestyle: optional, cosmetic, for keeps, and nothing on sale or shown in 
 			eq(key, "level", `{event.id} requires only a level`)
 		end
 	end
-	-- Shopping's Home, Clothing and Accessories tabs still say "Coming soon"
-	eq(#Items.shopList("Furniture"), 0, "no furniture listed")
+	-- Shopping's Clothing and Accessories tabs still say "Coming soon" (Milestone 7.3)
 	eq(#Items.shopList("Clothing"), 0, "no clothing listed")
 	eq(#Items.shopList("Accessory"), 0, "no accessories listed")
-	-- the Home app isn't on the phone until 7.2
-	for _, app in Apps.LIST do
-		eq(app.id ~= "Home", true, "Home not on the phone yet")
-	end
+	-- the Home app is on the phone from level 2 (7.2)
+	local homeApp = Apps.get("Home") :: any
+	eq(homeApp ~= nil and homeApp.unlockLevel, 2, "Home app at level 2")
 end)
 
 test(
@@ -4747,12 +4756,10 @@ local function plannedPacing(policy: string, overhead: number): any
 		c.available = true
 		table.insert(apps, c)
 	end
-	for _, a in Lifestyle.PLANNED_APPS do
-		table.insert(apps, a)
-	end
 	local items = {}
 	for _, item in Items.LIST do
-		if item.available then
+		-- each lifestyle piece once, from Lifestyle below, whether or not it's made yet
+		if item.available and not Lifestyle.get(item.id) then
 			table.insert(items, item)
 		end
 	end
@@ -4767,7 +4774,7 @@ local function plannedPacing(policy: string, overhead: number): any
 	end
 	local buys = {}
 	for _, item in Items.LIST do
-		if item.price > 0 and item.available then
+		if item.price > 0 and item.available and not Lifestyle.get(item.id) then
 			table.insert(buys, {
 				id = item.id,
 				name = item.name,
@@ -4861,7 +4868,7 @@ test("pacing: lifestyle purchases never change career progress", function()
 	-- a player who buys tools first and then decorates still owns every tool in the game by 100 minutes
 	local balanced = plannedPacing("Balanced", 60)
 	for _, item in Items.LIST do
-		if item.price > 0 and item.available then
+		if item.price > 0 and item.available and not Lifestyle.get(item.id) then
 			eq(balanced.owned[item.id], true, `{item.id}: a balanced buyer owns it by 100 minutes`)
 		end
 	end
@@ -4873,6 +4880,105 @@ test("lifestyle: homes and messages are saved for new players", function()
 	eq(template:find('Homes = { Current = "Studio1A", Layouts = {} }', 1, true) ~= nil, true, "homes")
 	eq(template:find("Messages = { List = {}, NextId = 1 }", 1, true) ~= nil, true, "messages")
 	eq(Lifestyle.home(Lifestyle.FIRST_HOME) ~= nil, true, "the first home exists")
+end)
+
+-- Milestone 7.2: Home and the Home app ---------------------------------------------------------
+
+test("home: furniture is bought like any item, kept for good, and never becomes a tool", function()
+	local data = newSave(500)
+	local sofa = Items.get("UrbanLivingSofa") :: any
+	assert(sofa, "the Urban Living sofa is on sale")
+	eq(sofa.category, "Furniture", "furniture")
+	eq(Inventory.isCosmetic(sofa), true, "cosmetic")
+	eq(Inventory.isCosmetic(Items.get("ProGardeningKit") :: any), false, "a tool isn't")
+	local ok, reason = Inventory.buy(data, sofa, true, 1000)
+	eq(ok, true, reason)
+	eq(data.Cash, 300, "paid $200")
+	eq(Inventory.owns(data, sofa), true, "owned for good")
+	eq(next(data.Inventory.Equipped), nil, "no tool slot set")
+	eq(next(data.Inventory.JobEquipped), nil, "no job's tools changed")
+	local chose = Inventory.select(data, sofa, nil)
+	eq(chose, false, "not chosen as a tool (its place is in the Home app)")
+	-- the same level and price as the other collections' sofas (equal collection pricing)
+	for _, id in { "ModernComfortSofa", "NaturalRetreatSofa" } do
+		local other = Items.get(id) :: any
+		eq(other.price, sofa.price, `{id} price`)
+		eq(other.requires.level, sofa.requires.level, `{id} level`)
+	end
+end)
+
+test("home: a placed piece needs owning, the right place, and switching is free", function()
+	local home = Lifestyle.home(Lifestyle.FIRST_HOME) :: any
+	local layout = HomeLayout.empty()
+	local urban, natural = Items.get("UrbanLivingSofa") :: any, Items.get("NaturalRetreatSofa") :: any
+	eq((HomeLayout.place(layout, home, urban, "Sofa", false)), false, "not owned")
+	eq((HomeLayout.place(layout, home, urban, "TV", true)), false, "a sofa isn't a TV")
+	eq((HomeLayout.place(layout, home, urban, "Sofa", true)), true, "owned, its spot")
+	eq((HomeLayout.place(layout, home, natural, "Sofa", true)), true, "switched")
+	eq(layout.Spots.Sofa, "NaturalRetreatSofa", "the other sofa stands there now")
+	eq(HomeLayout.remove(layout, "Sofa"), "NaturalRetreatSofa", "put away")
+	eq(layout.Spots.Sofa, nil, "the spot is free again")
+end)
+
+test("home: level unlocks name each piece in full and open the Home app", function()
+	local found = 0
+	for _, e in unlockEntries() do
+		if e.key == "Item:UrbanLivingSofa" then
+			found += 1
+			eq(e.kind, "Home", "its own section")
+			eq(e.name, "Urban Living Sofa", "full name")
+			eq(e.app, "Home", "opens the Home app")
+			eq(e.level, 5, "level 5")
+		elseif e.key == "Item:ProGardeningKit" then
+			eq(e.kind, "Equipment", "tools unchanged")
+			eq(e.app, "Shopping", "tools still open Shopping")
+		end
+	end
+	eq(found, 1, "the sofa's unlock")
+	local client = require("@lune/fs").readFile("src/client/Controllers/UnlockController.luau")
+	eq(
+		client:find('{ kind = "Home", title = "FOR YOUR HOME" }', 1, true) ~= nil,
+		true,
+		"a section on the card"
+	)
+end)
+
+test("home: drawn on each player's own screen, out of everyone's way", function()
+	local fs = require("@lune/fs")
+	local view = fs.readFile("src/client/Controllers/HomeController.luau")
+	for _, needle in
+		{
+			"d.CanCollide = false",
+			"d.CanTouch = false",
+			"d.CanQuery = false",
+			"d.Anchored = true",
+			"LocalTransparencyModifier",
+		}
+	do
+		eq(view:find(needle, 1, true) ~= nil, true, needle)
+	end
+	local service = fs.readFile("src/server/Services/HomeService.luau")
+	eq(service:find("Instance.new", 1, true), nil, "the server makes no furniture parts")
+	eq(service:find("Inventory.owns(data, item)", 1, true) ~= nil, true, "ownership checked on the server")
+	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
+	eq(
+		inventory:find("HomeService.autoPlace(data, item)", 1, true) ~= nil,
+		true,
+		"a new piece goes in its place"
+	)
+	eq(
+		inventory:find("not Inventory.isCosmetic(item) and not table.find(SLOTS", 1, true) ~= nil,
+		true,
+		"no Equip_ attribute for furniture"
+	)
+	local order = fs.readFile("src/server/init.server.luau")
+	local a, b = order:find('"InventoryService"', 1, true), order:find('"HomeService"', 1, true)
+	eq(a ~= nil and b ~= nil and a < b, true, "HomeService starts after InventoryService")
+	-- every made piece has its prop, shared with clients
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	for id in Lifestyle.MADE do
+		eq(props:find(`{id} = single%(%s*"{id}"`) ~= nil, true, `{id} prop`)
+	end
 end)
 
 print(`\n{passed} passed, {failed} failed`)

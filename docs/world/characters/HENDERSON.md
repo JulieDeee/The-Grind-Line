@@ -94,7 +94,7 @@ generated glasses, asset 101266481285671, had solid lenses; kept as a spare in d
 ## Assets and ownership
 
 60 assets from the chosen try (15 meshes plus color, roughness and metalness maps; no normal maps)
-and every generated animation are owned by the experience's owner (tragic_alec, user 2375407798),
+and every generated animation are owned by the experience's owner,
 checked with `MarketplaceService:GetProductInfo` against `game.CreatorId`. The walk is Roblox's own
 default R15 walk (507777826), which any experience may play.
 

@@ -18,11 +18,20 @@ export type ItemLike = {
 	jobs: { string },
 	available: boolean,
 	currency: string?, -- "Robux": bought through Roblox, never with cash
+	category: string?, -- Furniture, Clothing, Accessory: cosmetic, never a tool in use (Milestone 7)
 }
 
 export type Lookup = (id: string) -> ItemLike?
 
 local Inventory = {}
+
+local COSMETIC = { Furniture = true, Clothing = true, Accessory = true }
+
+-- Cosmetic items aren't tools: they're never "in use" for a slot or a job. Where furniture stands is
+-- the home layout (Data Homes, Util/HomeLayout); what's worn comes in Milestone 7.3.
+function Inventory.isCosmetic(item: ItemLike): boolean
+	return item.category ~= nil and COSMETIC[item.category] == true
+end
 
 -- Why a purchase or a choice was refused. The client shows its own text for each.
 Inventory.REASONS = {
@@ -80,6 +89,9 @@ function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now
 	data.Cash -= item.price
 	local inventory = inv(data)
 	inventory.Items[item.id] = { boughtAt = now, price = item.price }
+	if Inventory.isCosmetic(item) then
+		return true, nil
+	end
 	inventory.Equipped[item.slot] = item.id
 	for _, jobId in item.jobs do
 		local choice = inventory.JobEquipped[jobId]
@@ -101,6 +113,9 @@ function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean,
 	end
 	if not Inventory.owns(data, item) then
 		return false, Inventory.REASONS.NotOwned
+	end
+	if Inventory.isCosmetic(item) then
+		return false, Inventory.REASONS.WrongJob -- not a tool (its place is set in the Home app)
 	end
 	local inventory = inv(data)
 	if jobId == nil then

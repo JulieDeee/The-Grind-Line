@@ -39,6 +39,7 @@ local SECTIONS: { { kind: string, title: string } } = {
 	{ kind = "App", title = "NEW APPS" },
 	{ kind = "Vehicle", title = "VEHICLES" },
 	{ kind = "Equipment", title = "EQUIPMENT" },
+	{ kind = "Home", title = "FOR YOUR HOME" },
 	{ kind = "Opportunity", title = "NEW OPPORTUNITIES" },
 }
 
