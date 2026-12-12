@@ -31,6 +31,7 @@ local MAX_DOTS = 70 -- trail shown at most this far ahead (~210 studs)
 local REPATH_SECONDS = 0.6 -- how often to check whether the route needs redrawing
 local REPATH_MOVED = 5 -- with no route: try again once the player has moved this far
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
+local NUDGE = 3.5 -- studs: when no route is found, how far out the start and end are tried again
 local PIN_HEIGHT = 9
 -- PathfindingService costs per material (1 = normal): see computeRoute.
 local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5 }
@@ -247,15 +248,43 @@ local function computeRoute(from: Vector3, target: Vector3)
 		-- person walks, not a straight line through the flower beds and past tree trunks.
 		Costs = PATH_COSTS,
 	})
-	local ok = pcall(function()
-		path:ComputeAsync(from, target)
-	end)
+	local function tryPath(a: Vector3, b: Vector3): boolean
+		local ok = pcall(function()
+			path:ComputeAsync(a, b)
+		end)
+		return ok and path.Status == Enum.PathStatus.Success
+	end
+	-- A start or end squeezed against something (a shop counter, a rack, a step) can leave the
+	-- search with no way in or out, and the guide used to fall back to the straight line. Before
+	-- that, try again a few studs out from each (2026-12-12: deliveries showed the line on phones).
+	local found = tryPath(from, target)
+	if not found then
+		local toward = Vector3.new(from.X - target.X, 0, from.Z - target.Z)
+		local away = if toward.Magnitude > 0.1 then toward.Unit else Vector3.xAxis
+		local side = Vector3.new(-away.Z, 0, away.X)
+		for _, pair in
+			{
+				{ from, target + away * NUDGE },
+				{ from - away * NUDGE, target },
+				{ from + side * NUDGE, target + away * NUDGE },
+				{ from - side * NUDGE, target - side * NUDGE },
+			}
+		do
+			if not guide or not job then
+				return
+			end
+			found = tryPath(pair[1], pair[2])
+			if found then
+				break
+			end
+		end
+	end
 	if not guide or not job then
 		return
 	end
 	routeFrom = from
 	routeStart = 1
-	if ok and path.Status == Enum.PathStatus.Success then
+	if found then
 		route = {}
 		local ignore: { Instance } = { guide.folder }
 		for _, other in Players:GetPlayers() do

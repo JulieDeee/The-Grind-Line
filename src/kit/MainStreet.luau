@@ -470,7 +470,9 @@ MainStreet.Shops = {
 			place(m, "Mannequin", f, -3, FLOOR + 0.7, -2.9, math.pi)
 			place(m, "ClothingRack", f, 4, FLOOR + 0.7, -3.0, math.pi)
 			place(m, "Mannequin", f, 11, FLOOR + 0.7, -2.9, math.pi)
-			for _, x in { -10, 0, 10 } do
+			-- (east of the walk from the door to the till: the racks used to stand in it, one
+			-- right against the counter, 2026-12-12)
+			for _, x in { -1, 7.5, 16 } do
 				place(m, "ClothingRack", f, x, FLOOR, -13, math.pi)
 				place(m, "ClothingRack", f, x, FLOOR, -19, 0)
 			end

@@ -60,7 +60,7 @@ Gardening Standard vs Pro, the kit's final numbers, and the Pro runs.
 | Grounds Cleanup (Mrs. Foster) | ✅ $50, 25 XP, Cleaning +28, +1 ★, quality 92% |
 | Apartment Cleaning (Miss Reed) | ⏳ The bot couldn't finish it in 15 minutes. Cancelled with no penalty. |
 | Hardware Delivery (Mr. Wilson) | ⏳ The bot got stuck. The job was quit after 10 minutes (−1 ★, as Quit should do). |
-| House Cleaning (big homes) | ⏳ Stopped while running. |
+| House Cleaning (big homes) | ❌ then fixed, ⏳ to retest on a phone. You (2026-12-12, phone, published) couldn't find one piece of trash at Mr. Alvarez's (12 Oak Ln) and had to quit. Cause: in both big homes, trash could land under the staircase or on its hidden ramp. Fixed (only open floor with 5 studs clear above); in Studio, 8 jobs gave 52 pieces, none under anything. |
 | Grounds Mowing, Center Gardening | ⏳ Not reached. |
 
 **For every finished job:**

@@ -88,6 +88,8 @@ local ARRIVE_DISTANCE = 6
 local REACH_SLACK = 6
 -- Most spots one JobAction message may clear (the client sends a few times a second).
 local MAX_PER_MESSAGE = 40
+-- Indoors, a spot needs this much clear space above the floor (no stairs or furniture over it).
+local ROOM_HEADROOM = 5
 
 local random = Random.new()
 
@@ -1222,9 +1224,21 @@ local function layoutYardSpots(site: Site, step: Jobs.Step): { Vector3 }
 	end
 	params.FilterDescendantsInstances = ignore
 	local spots = {}
+	local room = step.surface == "Room"
 	for _, spot in layoutSpots(site, step) do
 		local hit = Workspace:Raycast(spot + Vector3.new(0, 2.5, 0), Vector3.new(0, -5, 0), params)
-		table.insert(spots, if hit then hit.Position else spot)
+		local at = if hit then hit.Position else spot
+		-- Indoors, only open floor: nothing under the stairs (their risers don't collide) or on the
+		-- stairs' hidden ramp, where a player could never find the piece (2026-12-12, 12 Oak Ln).
+		if room then
+			local floorY = site.floorY or spot.Y
+			local over =
+				Workspace:Raycast(at + Vector3.new(0, 0.2, 0), Vector3.new(0, ROOM_HEADROOM, 0), params)
+			if over or at.Y - floorY > 0.5 then
+				continue
+			end
+		end
+		table.insert(spots, at)
 	end
 	return spots
 end
