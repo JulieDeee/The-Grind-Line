@@ -75,12 +75,12 @@ Events.WANDER_SECONDS = 30
 
 -- The Maplewood Running Club's route (Milestone 5A.2), on the paths and sidewalks, using the
 -- crosswalks. Main Street runs east-west along z = 0, Maple Ave north-south along x = 0, north is
--- -z. From the fountain: north past the gazebo, round the east side of the park loop, up the path
--- to the playground and back, out by the side path; east along Main Street and across Maple Ave;
+-- -z. From the fountain: north past the gazebo, round the east side of the park loop, out by the
+-- side path; east along Main Street and across Maple Ave;
 -- up Maple Ave to the Community Center's front, round its south walk and down its path to Main
 -- Street by the shops; across Main Street and west along the Oak Ln homes, across Maple Ave and
--- back across Main Street, and west home through the park gate to the fountain. About 1,050 studs:
--- a run never takes more than 2 minutes (your call, 2026-12-12), about 66 s at walking speed.
+-- back across Main Street, and west home through the park gate to the fountain. About 990 studs:
+-- a run never takes more than 2 minutes (your call, 2026-12-12), about 62 s at walking speed.
 local RUNNING_CLUB_ROUTE: { Checkpoint } = {
 	-- Maplewood Park (the loop: an oval round the fountain at (-150, -108), 30 by 56)
 	{ x = -150, z = -127 },
@@ -92,7 +92,8 @@ local RUNNING_CLUB_ROUTE: { Checkpoint } = {
 	{ x = -122.3, z = -86.6 },
 	{ x = -128, z = -70 },
 	{ x = -104.5, z = -70 },
-	{ x = -104.5, z = -99, name = "the playground" },
+	-- (no longer up the playground path and back: a dead end where runners had to turn right
+	-- round to find the next ring, 2026-12-12)
 	{ x = -103, z = -48 },
 	{ x = -103, z = -21 },
 	-- Main Street (north sidewalk) and across Maple Ave

@@ -9,7 +9,7 @@ unless it was tested. No checkpoint tag has been made.
 | | |
 |---|---|
 | GitHub | `main`: the 5A.6 commit, on top of `55d52e1` (Phase 5A.5) |
-| Place | "[TESTING] The Grind Line", **version 358** (saved 2026-12-12 after the fixes from your two-phone game; 356 was the 5A.6 closeout) |
+| Place | "[TESTING] The Grind Line", **version 359** (saved 2026-12-12 after the fixes from your two-phone game; 356 was the 5A.6 closeout) |
 | Lune tests | `lune run tests/run`: **162 passed, 0 failed** |
 | Format | `stylua --check src tests`: clean |
 | Lint | `selene src tests`: 0 errors, 1 warning. It's an old one in `src/kit/Apartment.luau:319` (a variable named `name` used twice), not from 5A. Left alone. |
@@ -358,16 +358,21 @@ panel; Claude sets your level.
 
 ## Your two-phone game (2026-12-12): what it found
 
-You and your son played the published game together, each on a phone. Three things came out of
-it. All are fixed and checked in Studio. All still need a retest on a phone.
+You and your son played the published game together, each on a phone. Five things came out of
+it. Four are fixed and checked in Studio, and still need a retest on a phone. One waits for your
+decision.
 
 | Report | Cause | Fix | Checked in Studio |
 |---|---|---|---|
 | A piece of trash at Mr. Alvarez's couldn't be found, so you had to quit. | In both big homes (12 Oak Ln, 7 Birch Ct), two spots on the living-room floor are under the staircase. The stair risers don't block, so trash could land there, or on the stairs' hidden ramp. Trash must all be picked up, so the job couldn't finish. | Room trash only goes on open floor, with 5 studs clear above and nothing under it. Apartments weren't affected. | 8 House Cleaning jobs, 52 pieces, none under anything. |
 | Hartwell and Threads deliveries showed a straight yellow line, not the yellow dots. | The line is the guide's fallback when it can't find a walking route. At Threads, the rack nearest the till stood 2 studs from the pickup spot and overlapped it. Not reproduced in Studio: every route there found the dots. | The guide now retries from a few studs out (start and end) before falling back to the line. Plus the racks below. | 4 deliveries (2 each): dots on both legs every time. From a squeezed spot behind the Threads counter, where a plain route search fails, the guide still showed dots. |
 | The clothes racks in front of the Threads counter should be out of the walkway. | The six floor racks were in three pairs, one pair right between the door and the till. | All three pairs moved east (to the right as you walk in). There's a clear aisle from the door to the till, and nothing overlaps them. Moved in the saved place and in the kit. | Checked by measuring: nothing overlaps them. |
+| The run should flow better: some rings make you turn round to find the next one. | The route went up the playground's dead-end path and straight back down it (a 178° turn). The other corners are ordinary turns where paths meet (at most 115°, at the gazebo). | The playground stretch is gone. The route is now about 990 studs, 35 checkpoints, about 62 s at walking speed, still well inside 2 minutes. A new Lune test stops the route ever doubling back (no turn over 120°). | A full run at 17 studs/s: all 35 checkpoints in 62 s, rewarded, no errors. |
+| Two players bump into each other leaving the apartment. | Everyone starts at the one spawn point, inside the same apartment, and leaves by the same door. | Not changed yet: your decision (players walk through each other, or not). | |
 
-**Still to hear from you:** the rest of that session (purchases, the run, the achievements,
+**Passed in that game:** you both finished the same run and each got the reward. That covers part of "two players in the same run" (published game, two phones).
+
+**Still to hear from you:** the rest of that session (purchases, the achievement card and chime,
 frame rate, saving after rejoin). The questions are in the chat.
 
 ## Tags

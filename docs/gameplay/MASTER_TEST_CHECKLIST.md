@@ -256,7 +256,7 @@ Fixed during this testing:
 | ✅ The reminder 5 minutes before | Claude in Studio | Done in F3 with the "In 5 min" button. On the real hourly schedule it comes at :55. |
 | ✅ The reward message saying "Level N!" when the 25 XP levels you up | Claude in Studio | Done in F3. |
 | ✅ The phone's duty card saying calls are paused | Claude in Studio | Done in F3. |
-| ⏳ Two players in the same run: each signed in, followed and rewarded on their own; one leaving doesn't affect the other | Part B (2 players) | You press Start with 2 players; Claude drives both. |
+| ✅ in part (2026-12-12, published game, you and your son on two phones): you finished the same run together and each got the reward. ⏳ Still open: one leaving doesn't affect the other. | Part B (2 players) | You press Start with 2 players; Claude drives both. |
 | ⏳ Disconnecting mid-run | Part B | One player leaves the game during a run: no error, the other carries on. |
 | ⏳ Stats and Fitness XP kept after rejoining; the same run never rewarded twice, even on another server | Part C (published) | Finish a run, rejoin: Fitness XP is still there. |
 | ⏳ Two servers start the run at the same moment | Part C (published) | Two players on different servers watch the same :00. |

@@ -3277,12 +3277,29 @@ end)
 local RC_LANDMARKS = {
 	"the gazebo",
 	"the park loop",
-	"the playground",
 	"the Community Center",
 	"Main Street shops",
 	"Oak Ln",
 	"the fountain",
 }
+
+-- 2026-12-12: the route used to go up the playground's dead-end path and back, so runners had to
+-- turn right round to find the next ring. No turn on the route is sharper than a street corner.
+test("running club route: never doubles back", function()
+	local rc = Events.byId.RunningClub
+	local prev = { x = rc.meetingPoint.x, z = rc.meetingPoint.z }
+	local route = (rc.route :: any).checkpoints
+	for i, cp in route do
+		local nxt = route[i + 1]
+		if nxt then
+			local a1 = math.atan2(cp.z - prev.z, cp.x - prev.x)
+			local a2 = math.atan2(nxt.z - cp.z, nxt.x - cp.x)
+			local turn = math.deg(math.abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi))
+			eq(turn <= 120, true, `checkpoint {i}: a {math.floor(turn)}° turn`)
+		end
+		prev = cp
+	end
+end)
 
 test("running club route: 2 minutes at most, on the approved way round", function()
 	local rc = Events.byId.RunningClub
