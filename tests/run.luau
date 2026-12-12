@@ -4131,6 +4131,37 @@ test("unlocks: level 2 opens Shopping, Inventory, level-2 equipment and jobs", f
 	eq(five["JobPack:GroupDogWalk:5"] ~= nil, true, "3-dog walks at level 5")
 end)
 
+test("unlocks: Grind Line's badge stays for missed calls (job types are card-only)", function()
+	local grindLine = 0
+	for _, e in unlockEntries() do
+		if e.app == "GrindLine" and e.kind == "Opportunity" then
+			grindLine += 1
+			eq(e.badge, false, `{e.key} no badge`)
+		else
+			eq(e.badge, nil, `{e.key} badges its app`)
+		end
+	end
+	eq(grindLine > 0, true, "job types are still on the card")
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/UnlockService.luau")
+	eq(service:find("if e.badge ~= false then", 1, true) ~= nil, true, "only badged entries")
+end)
+
+test("running club: leaving holds until you walk out of the gathering area", function()
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/EventService.luau")
+	eq(
+		service:find("if not inside then\n\t\t\t\trs.left[player] = nil", 1, true) ~= nil,
+		true,
+		"only being outside clears it"
+	)
+	eq(
+		service:find("if not here then\n\t\t\t\trs.left[player] = nil", 1, true),
+		nil,
+		"not being unable to join"
+	)
+end)
+
 test("unlocks: badges, affordability and what's next", function()
 	local badges =
 		Unlocks.badges({ ["Item:A"] = "Shopping", ["Item:B"] = "Shopping", ["App:Inventory"] = "Inventory" })

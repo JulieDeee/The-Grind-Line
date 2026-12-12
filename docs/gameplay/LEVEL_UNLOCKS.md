@@ -52,9 +52,10 @@ achievement chime. The old banner is replaced by the new card (one level-up noti
 - Content that reaches the game later (the Garage screen, the bike going on sale) is announced
   the same way to players already past its level, as "New in Maplewood".
 
-**The badges:** each app with new things gets a red count (added to Grind Line's missed calls). It
-goes when you open the app, from the card or the home screen. Saved, so it's still there after
-rejoining.
+**The badges:** each app with new things gets a red count. It goes when you open the app, from
+the card or the home screen. Saved, so it's still there after rejoining. **Grind Line's badge is
+kept for missed calls:** new job types are on the card (with Open to Grind Line) but add no badge
+(your correction, 2026-12-12).
 
 ## Tested
 
@@ -81,5 +82,16 @@ a future vehicle and app plugging in; the service's guards and the old banner go
 **Not tested yet (⏳ in the master checklist):** a real rejoin in the published game (Studio
 can't save), and how the card looks on a phone.
 
-**Noticed, not changed:** after leaving the Running Club while still standing at the fountain
-during its gathering, you're signed straight back in. That's how the event already worked.
+## Corrections (2026-12-12, after your review)
+
+1. **Grind Line's badge is for missed calls only.** New job types have no badge (`badge = false` in
+   `Util/Unlocks`); badges an earlier test save got for them are cleared on the next check. Tested:
+   level 2 badges Shopping 2 and Inventory 1, none on Grind Line; the card still lists Car Wash and
+   Lawn Mowing.
+2. **The Running Club no longer signs you back in after you leave** until you walk out of the
+   gathering area and back in. The cause: the "you left" mark was cleared whenever you couldn't
+   join, so taking a job at the fountain cleared it and ending the job signed you back in. Now only
+   being outside the area clears it. Tested: left at the fountain, stayed 2.5 s, took and ended a
+   Car Wash there, still not signed in; walked 42 studs out and back in, signed in.
+
+177 Lune tests pass (2 new).

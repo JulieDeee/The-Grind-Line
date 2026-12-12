@@ -449,8 +449,12 @@ local function tickEvent(event: Event, t: number)
 		for _, player in Players:GetPlayers() do
 			local part = rs.people[player]
 			local root = rootOf(player)
-			local here = root ~= nil and atMeetingPoint(event, root.Position) and canJoin(player, event)
-			if not here then
+			local inside = root ~= nil and atMeetingPoint(event, root.Position)
+			local here = inside and canJoin(player, event)
+			-- Someone who left signs in again only after walking out of the gathering area and back
+			-- in. Only being outside clears it: not a job or a call that stopped them joining for a
+			-- while (that cleared it before, so finishing a job at the fountain signed them back in).
+			if not inside then
 				rs.left[player] = nil
 			end
 			if here and not part and not rs.left[player] then

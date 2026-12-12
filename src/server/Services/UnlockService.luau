@@ -4,7 +4,8 @@
 --
 --   * Every second each player's level is compared with what they've been told (saved in
 --     data.Unlocks). Anything open and in the game that they haven't been told about goes on a
---     card, and its phone app gets a badge until the app is opened.
+--     card, and its phone app gets a badge until the app is opened (not new job types: Grind
+--     Line's badge is kept for missed calls).
 --   * A level-up with nothing new still gets a card (the level, and what the next one opens).
 --   * Content that comes to the game later (an app's screen, a vehicle going on sale) is announced
 --     the same way to players already past its level, as "New in Maplewood".
@@ -89,6 +90,23 @@ local function check(player: Player)
 		end)
 		return
 	end
+	-- badges this build no longer gives (job types on Grind Line, from the first version)
+	local stale = false
+	for key in u.Unseen do
+		local e = byKey[key]
+		stale = stale or e == nil or e.badge == false
+	end
+	if stale then
+		PlayerDataService.update(player, function(d: any)
+			for key in d.Unlocks.Unseen do
+				local e = byKey[key]
+				if e == nil or e.badge == false then
+					d.Unlocks.Unseen[key] = nil
+				end
+			end
+		end)
+		sendState(player)
+	end
 	local fresh = Unlocks.fresh(entries, level, u.Known)
 	if #fresh == 0 and level <= u.Level then
 		return
@@ -99,7 +117,9 @@ local function check(player: Player)
 		pending.To = math.max(pending.To, level)
 		for _, e in fresh do
 			un.Known[e.key] = true
-			un.Unseen[e.key] = e.app
+			if e.badge ~= false then
+				un.Unseen[e.key] = e.app
+			end
 			table.insert(pending.Keys, e.key)
 		end
 		un.Pending = pending

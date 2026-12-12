@@ -24,7 +24,10 @@ export type Entry = {
 	name: string,
 	icon: string?, -- an emoji for the card
 	level: number, -- the player level that unlocks it
-	app: string, -- the phone app where it's seen (and whose icon gets the badge)
+	app: string, -- the phone app where it's seen (its Open button goes there)
+	-- false: on the card only, no badge on its app (new job types: Grind Line's badge is kept for
+	-- missed calls)
+	badge: boolean?,
 	available: boolean, -- false: in the configs but not in the game yet (never announced)
 	price: number?, -- equipment and vehicles
 	currency: string?, -- "Cash" (default) or "Robux"
@@ -113,6 +116,7 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			icon = "📞",
 			level = job.unlockLevel,
 			app = Unlocks.JOB_APP,
+			badge = false,
 			available = npcs == nil or offered[id] == true,
 			detail = `New calls: about ${job.pay} a job`,
 		})
@@ -126,6 +130,7 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 					icon = "🐕",
 					level = size.level,
 					app = Unlocks.JOB_APP,
+					badge = false,
 					available = npcs == nil or offered[id] == true,
 					detail = `Bigger walks: about ${size.pay} a walk`,
 				})
