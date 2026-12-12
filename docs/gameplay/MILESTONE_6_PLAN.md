@@ -1,6 +1,6 @@
 # Milestone 6: Garage and the Cruiser Bicycle (technical plan)
 
-Status: **all four phases built and tested in Studio** (2026-12-12). Milestone 6 is Studio complete;
+Status: **approved as development complete** (2026-12-12); all four phases built and tested in Studio;
 the two-player, published-game and phone checks are still open (master checklist Part G), so
 `checkpoint-bicycle` isn't made yet. See the [Phase 6.1](#phase-61-report-2026-12-12),
 [Phase 6.2](#phase-62-report-2026-12-12), [Phase 6.3](#phase-63-report-2026-12-12) and
