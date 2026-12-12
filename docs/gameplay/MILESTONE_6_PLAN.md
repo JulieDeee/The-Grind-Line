@@ -1,8 +1,10 @@
 # Milestone 6: Garage and the Cruiser Bicycle (technical plan)
 
-Status: **approved, Phases 6.1 to 6.3 built and tested in Studio** (2026-12-12). Phase 6.4 is
-next. See the [Phase 6.1](#phase-61-report-2026-12-12), [Phase 6.2](#phase-62-report-2026-12-12)
-and [Phase 6.3](#phase-63-report-2026-12-12) reports at the end.
+Status: **all four phases built and tested in Studio** (2026-12-12). Milestone 6 is Studio complete;
+the two-player, published-game and phone checks are still open (master checklist Part G), so
+`checkpoint-bicycle` isn't made yet. See the [Phase 6.1](#phase-61-report-2026-12-12),
+[Phase 6.2](#phase-62-report-2026-12-12), [Phase 6.3](#phase-63-report-2026-12-12) and
+[Phase 6.4](#phase-64-report-2026-12-12) reports at the end.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 6):
 - the Garage app (level 5) for vehicles the player owns;
@@ -102,7 +104,7 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 | 6.1 | **Vehicle foundation:**<br>• `Config/Vehicles`: the bike's speed, limit, model, animations, and where riding is allowed.<br>• `Util/VehicleRules`: pure and Lune-tested. Can this player ride now? Their limit.<br>• `VehicleService`: mount, dismount, park, one bike per player; leaving and respawn.<br>• `MovementService.limitFor`.<br>• Dismounting on job work, deliveries, dog walks, mowing and event sign-in.<br>• A Studio-only test action. |
 | 6.2 ✅ | **The bicycle:**<br>• The realistic model: the Spoke & Pedal bike.<br>• Welding it on.<br>• Riding and stopped animations.<br>• A soft tyre and freewheel sound.<br>• A slight lean in turns on your own screen.<br>• The parked bike and its owner-only Ride prompt. |
 | 6.3 ✅ | **The Garage app and buying:**<br>• The Garage screen: your vehicles, Ride / Bring here / Put away, the speed, where it's parked, Get Directions.<br>• The 🚲 HUD button.<br>• The bike goes on sale (`available = true`), and the Garage app is marked built (`Config/Apps` `available`), so the level-up card announces both (LEVEL_UNLOCKS.md).<br>• The Shopping and Inventory text updated. |
-| 6.4 | **Testing and closeout:**<br>• Lune tests and Studio tests.<br>• The success measure: the far-lot trip timed walking and riding.<br>• Two players: each sees the other ride and park, and can't ride the other's bike.<br>• A phone check.<br>• The master checklist and the docs. |
+| 6.4 ✅ | **Testing and closeout:**<br>• Lune tests and Studio tests.<br>• The success measure: the far-lot trip timed walking and riding.<br>• Two players: each sees the other ride and park, and can't ride the other's bike.<br>• A phone check.<br>• The master checklist and the docs. |
 
 **Expected result for the success measure** (from the speeds; the real trip is timed in 6.4):
 - Every 100 studs takes 6.3 s walking at 16, 4.8 s at top Fitness (21), and **3.8 s by bike**.
@@ -118,6 +120,13 @@ Each phase is tested, documented, saved and committed, then reviewed before the 
 - lighting and shadows;
 - StreamingEnabled;
 - Fitness: it still decides walking speed, and the bike doesn't add Fitness XP.
+
+## Not built in Milestone 6 (your decision, 2026-12-12)
+
+Vehicle resale, customization, damage, maintenance, fuel, insurance, financing and commercial
+fleets are **not** part of this milestone and aren't implemented. The vehicle list
+(`Config/Vehicles`), the Garage (`Util/Garage`, `GarageApp`) and the purchase path stay
+config-driven, so later vehicles and any of these features can be added without rebuilding them.
 
 ## Your decisions (answered 2026-12-12: all five as recommended)
 
@@ -328,3 +337,66 @@ retrieve it, and there's still only ever one.
   Maplewood" (the Lune test covers the rule; the published game shows it for real).
 - **On a phone:** the Garage screen, the HUD button and the counter prompt.
 - **Two players** (6.4).
+
+## Phase 6.4 report (2026-12-12)
+
+Final checks in Studio Play with one player. Tests already passed in 6.1 to 6.3 were only run
+again where a later phase could have changed the result (6.2 put the bike on the rider with a weld
+and raised the hip height; 6.3 changed what the server reports).
+
+**Re-tested because of 6.2 and 6.3:**
+
+| Test | Result |
+|---|---|
+| Riding to a job, then the work starts (12 and 18 Oak Ln, Gardening, Fitness 6) | Off by itself when the work began (phase Working), 3 studs from the spot. Walking speed back to Fitness 6's 18.5, normal height (3.31 → 2.01) and jump (50). The bike parked beside the lawn; the Garage said Parked. Pressing Ride on the customer's lot before the work began: "Not while you're working" (as designed in 6.1: no riding inside a job's work area). |
+| Running Club sign-in while riding | Off at sign-in, 18.5 speed, normal height and jump. Ride refused while signed in ("The run is on foot"). After leaving the run, riding works again at 26. Where there was no room by the fountain, the bike went back to the Garage, with that said in the message. |
+| Dying while riding, open sidewalk | The bike parked 6.9 studs away; the new character has 18.5 speed, normal height and jump; the Garage said Parked; its Ride prompt showed and riding it worked. |
+| Dying while riding, no room to park (a park path) | The bike went back to the Garage; the Garage said In the Garage. Bring there: "No room here: try a more open spot". |
+| Leaving the game while riding | The bike was removed from the world at once (1 → 0). No errors. |
+| Console | No errors from this work (only the old `203785492` one). |
+
+**The success measure: the trip to a far lot**
+
+From the apartment's street door to 9 Birch Ct, the farthest house lot (261 studs in a straight
+line), along the route the gold trail would take: **291 studs** of sidewalk and crossings. Walked
+and ridden for real, every waypoint, timed in game time. (Studio's physics ran at about half real
+speed during the test, so wall-clock times were longer for all three; game time is the fair
+measure, and it matches the distance divided by the speed.)
+
+| How | Speed | Time |
+|---|---|---|
+| Walking, new player (Fitness 0) | 16 | 18.0 s |
+| Walking, top Fitness (10) | 21 | 13.7 s |
+| **Cruiser Bicycle** | 26 | **11.2 s** |
+
+The bike is **38% quicker** than a new player walking (6.8 s saved on this trip) and **18%
+quicker** than top Fitness (the plan predicted 38% and 19%). Walking out of the apartment to the
+street door is the same either way, since riding starts outdoors. ✅ Success measure met in Studio.
+
+**Phone layout (Studio's device simulator, Samsung Galaxy A06, 705 × 338, touch):** a stand-in
+for a phone, not a real one.
+- **The 🚲 HUD button was only 32 points tall.** The HUD shrinks to 0.72 on small screens, which
+  took it below the 44 points the plan asks for. **Fixed:** on touch screens it now keeps a
+  44-point height whatever the HUD's scale (44.6 on the A06); the other HUD pills are unchanged.
+- The Garage fits: the summary, the bike's picture, status, price and speed, then the buttons.
+  Its buttons are 24 points tall here, the same as every phone app's buttons at this size, so
+  this is a question for the whole phone, not the Garage. Your real-phone check (Part D) decides
+  whether they need to be bigger.
+- The counter prompt appears on walking up (shown at the register) and opens the Garage.
+- On touch screens the phone opens in the middle of the screen.
+
+**Rojo, tests and lint:**
+- All 118 scripts in Studio match the files on disk exactly (each one's length and checksum).
+- `lune run tests/run`: 182 passed, 0 failed.
+- `stylua --check`: clean. `selene`: 0 errors, the one old warning (`Apartment.luau:319`).
+
+**Temporary test assets:** none left. Everything made for tests (the trip route, test bikes,
+the device setting) existed only during Play or was reset. `ServerStorage.RBX_ASSISTANT_ANIMGEN`
+(the animations' editable clips) and `BikeSport` (the road bike in the shop window) are kept on
+purpose. Place saved as version 374.
+
+**Still open (⏳, master checklist Part G):** two players (each other's bikes, riding past,
+purchases kept apart, one leaving while riding), the published game (the bike kept after
+rejoining, old saves told once), a real phone (riding, the Garage, the HUD button, the prompts),
+your own avatar on the saddle, and the server size. `checkpoint-bicycle` waits for those, or for
+you to accept what's left.

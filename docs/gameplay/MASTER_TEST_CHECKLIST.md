@@ -1,8 +1,9 @@
-# Master testing checklist: Milestones 4, 5 and 5A
+# Master testing checklist: Milestones 4, 5, 5A and 6
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
-Events) is added as it's built, in Part F.
+Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
+the level unlocks in Part H.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -117,6 +118,9 @@ drive both players, as in the Milestone 4 multiplayer test.
 Three players taking orders from one shop at once needs a third player. Two at once tests the
 same code (each order holds only its own slot).
 
+**Also in this session:** the tests marked "Part B" in F2 (the Running Club and Fitness) and G1
+(vehicles).
+
 ## Part C: the published game (you)
 
 Saving only works in the published game. Studio can't save for this place, and that's left as it
@@ -156,6 +160,9 @@ has at least $250 and is level 2 or higher.
 2. Join again. You keep your stars and cash, the job is gone, and that customer can call again.
 
 **Tell Claude:** for each step, whether it matched, and anything that didn't.
+
+**Also in this session:** the tests marked "Part C" in F2 (the Running Club and Fitness), G1
+(vehicles) and H (level unlocks).
 
 ## Part D: a real phone (you)
 
@@ -206,6 +213,9 @@ hit:
 the job tools. Note anything too loud, too quiet or missing.
 
 **Tell Claude:** the numbers, and anything that felt slow, small or wrong.
+
+**Also in this session:** the tests marked "Part D" in F2 (the Running Club and Fitness) and G1
+(vehicles), and the level-up card on a phone (H).
 
 
 ## Part F: Milestone 5A, Community Events and Fitness (Phases 5A.1 to 5A.5)
@@ -435,22 +445,34 @@ second purchase, no bike spawned, the Garage's statuses and buttons (Retrieve, R
 Store), the reasons (indoors, a delivery, the run), distance and directions to a parked bike, the
 🚲 HUD button and vehicle toasts.
 
-### G1. Still to test (⏳)
+Phase 6.4 (final checks) was tested the same way on 2026-12-12 (Phase 6.4 report): ✅ getting off
+by itself when a job's work starts, with Fitness speed, height and jump back (re-tested after
+6.2's weld); the Running Club sign-in while riding; dying while riding (parked where there's
+room, back in the Garage where there isn't); leaving the game while riding (the bike removed); the
+**success measure**: 9 Birch Ct, 291 studs from the apartment door, 18.0 s walking at 16, 13.7 s
+at top Fitness, **11.2 s by bike** (38% and 18% quicker, in game time). In Studio's device
+simulator (Galaxy A06, not a real phone): the Garage fits; the 🚲 button was 32 points tall and
+now keeps 44 on touch screens.
 
-| Test | Who |
-|---|---|
-| ⏳ Two players leave the apartment together and pass through each other (published game, two phones) | You |
-| ⏳ Two players can still both work: nothing about a job feels different now that players don't collide | You |
-| ⏳ Each player sees the other's parked bike, and can't ride, move or put it away | Claude (two players in Studio) |
-| ⏳ The far-lot trip timed walking and riding (the success measure) | Claude, 6.4 |
-| ⏳ Riding and parking on a phone | You, after 6.3 |
-| ⏳ Server size is 36 | You (the place's settings) |
-| ⏳ Another player riding past: you see them seated and pedaling, and hear their bike (it fades with distance); you don't see them lean | Claude (two players in Studio) or You |
-| ⏳ The riding look and sound on a phone, and the Ride prompt's tap target | You, after 6.3 |
-| ⏳ Your view of the riding pose with your own avatar (different body shapes sit differently on the saddle) | You |
-| ⏳ Buy the bike, leave, rejoin: still yours, in the Garage, no second charge (published game) | You |
-| ⏳ An existing save already at level 5 or more: "New in Maplewood" shows the Garage and the bike once, then never again (published game) | You |
-| ⏳ The Garage screen, the 🚲 HUD button and the Spoke & Pedal counter prompt on a phone: readable, easy to tap | You |
+### G1. Still to test (⏳): your part
+
+Each test belongs to one of your sessions above, so it's done with the others in that session.
+
+| Test | Who | How |
+|---|---|---|
+| ⏳ Each player sees the other's parked bike, and can't ride, move or put it away | Part B (2 players) | Claude parks Player 1's bike; Player 2 walks up to it: no Ride prompt; Player 2's Ride/Bring only ever brings out their own. |
+| ⏳ Another player riding past: seated and pedaling, their bike's sound fading with distance, no lean on your screen | Part B (2 players) | Player 1 rides past Player 2, stops, rides on. |
+| ⏳ Two players buy bikes: each owns only their own | Part B (2 players) | Both buy the Cruiser Bicycle: each pays $300 once, has one Bank entry and a Garage with one bike. |
+| ⏳ One player leaves while riding | Part B (2 players) | Player 1 leaves on the bike: their bike disappears on Player 2's screen too, and Player 2 can carry on riding. |
+| ⏳ Two players can still both work: nothing about a job feels different now that players don't collide | Part B (2 players) | Both on jobs at once, walking through each other near the work. |
+| ⏳ The bike is kept: buy it, leave, rejoin | Part C (published) | Still yours, In the Garage, the same Bank entry, nothing charged again; Ride works. |
+| ⏳ An existing save at level 5 or more is told once | Part C (published) | First visit after this update: "New in Maplewood" with the Garage and the Cruiser Bicycle. Rejoin: not again. |
+| ⏳ Two players leave the apartment together and pass through each other | Part C (published) | Two phones, out of the front door at the same time. |
+| ⏳ Riding and parking on a phone | Part D (phone) | Ride with the thumbstick: steering, the lean, getting on and off, FPS normal while riding. |
+| ⏳ The riding look and sound on a phone, and the Ride prompt's tap target | Part D (phone) | Tap Ride on your parked bike: easy to hit; the pose and sound as on PC. |
+| ⏳ The Garage, the 🚲 HUD button and the counter prompt on a phone | Part D (phone) | The 🚲 button is easy to tap; the Garage reads well and its buttons (24 points tall on a small phone in Studio's simulator, like every phone app's) are easy to hit; the Spoke & Pedal counter prompt is tappable. |
+| ⏳ Your own avatar on the saddle | You (any session) | Ride with your usual avatar: seated on the saddle, not floating or sunk in (body shapes differ). |
+| ⏳ Server size is 36 | You (the place's settings) | Creator Dashboard → the game → Places → the place → Server size. Roblox's own setting is 50. |
 
 ## Part H: level unlocks (the level-up card and badges)
 

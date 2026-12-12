@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
@@ -270,6 +271,15 @@ local function buildHud()
 	local bikeEndPad = cashEndPad:Clone()
 	bikeEndPad.Parent = bike
 	bike.Parent = column
+	-- The HUD shrinks to 0.72 on small screens; on touch screens the bike button keeps a real
+	-- 44-point tap height anyway (Phase 6.4: it was 32 on a Galaxy A06 in the device simulator).
+	local function fitBike()
+		local scale = math.max(uiScale.Scale, 0.1)
+		local height = if UserInputService.TouchEnabled then math.max(44, math.ceil(44 / scale)) else 44
+		bike.Size = UDim2.fromOffset(0, height)
+	end
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(fitBike)
+	fitBike()
 	local riding = false
 	local function showBike(view: unknown)
 		if type(view) ~= "table" then
