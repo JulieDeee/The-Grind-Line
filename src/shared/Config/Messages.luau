@@ -1,60 +1,156 @@
 --!strict
 -- Messages (Milestone 7, docs/gameplay/MILESTONE_7_PLAN.md): the kinds of message the Messages app
--- (level 5) shows, who sends them, and the buttons a message may carry. Phase 7.1 is the data only;
--- the app and the texts come in 7.4.
+-- (level 5) shows, who sends them, the buttons a message may carry, and how often each kind comes.
+-- The texts are in Config/MessageTexts; the rules that pick them are in Util/MessageRules.
 --
 -- Every message is fixed text written by the game: players never type any, so nothing to filter.
 -- Job offers are never messages: they stay on Grind Line (approved 2026-12-12).
 --
 -- Kinds that later milestones fill are listed now and switched off, so the app and the save need no
--- change when they come: careers (Milestone 9), businesses and properties.
+-- change when they come.
 --
 -- No requires and no Roblox APIs, so it can be unit-tested with Lune.
 
 export type Kind = {
 	id: string,
-	name: string,
+	name: string, -- shown on the message ("Thank-you")
 	enabled: boolean, -- false: reserved for a later milestone; Inbox.add refuses it
 	later: string?, -- what brings it
+	keep: boolean?, -- one-time messages kept when the inbox trims older routine ones
 }
 
 export type Sender = {
 	id: string,
 	name: string,
-	npc: string?, -- Config/NPCs id, for the portrait
-	place: string?, -- a shop or building, for Directions
+	npc: string?, -- Config/NPCs id: who writes for it (and their portrait)
+	place: string?, -- the Main Street shop (Workspace.MainStreet child), for Directions
+}
+
+export type Place = {
+	name: string, -- on the directions pin and the button
+	path: { string }?, -- an instance under Workspace whose position is the target
+	at: { number }?, -- or a fixed spot { x, y, z }
+	radius: number, -- directions end this close
 }
 
 local Messages = {}
 
+-- The four kinds of Phase 7.4, and the later ones (documentation only, switched off).
 Messages.KINDS = {
-	Thanks = { id = "Thanks", name = "Thank-yous", enabled = true },
-	NewCustomer = { id = "NewCustomer", name = "New customers", enabled = true },
+	Thanks = { id = "Thanks", name = "Thank-you", enabled = true },
+	NewCustomer = { id = "NewCustomer", name = "Introduction", enabled = true, keep = true },
 	ShopNews = { id = "ShopNews", name = "Shop news", enabled = true },
-	Community = { id = "Community", name = "Community events", enabled = true },
-	Career = { id = "Career", name = "Career opportunities", enabled = false, later = "Milestone 9" },
+	Community = { id = "Community", name = "Community", enabled = true },
+	-- Later (not in Milestone 7):
+	Career = { id = "Career", name = "Career opportunity", enabled = false, later = "Milestone 9" },
+	Certification = {
+		id = "Certification",
+		name = "Certification",
+		enabled = false,
+		later = "Milestone 9 (Community Center courses)",
+	},
+	Contract = { id = "Contract", name = "Commercial contract", enabled = false, later = "Westbridge" },
 	Business = {
 		id = "Business",
-		name = "Business opportunities",
+		name = "Business",
 		enabled = false,
 		later = "Business ownership",
 	},
-	Property = { id = "Property", name = "Properties", enabled = false, later = "Private homes" },
+	Employee = { id = "Employee", name = "Your team", enabled = false, later = "Business ownership" },
+	Supplier = { id = "Supplier", name = "Supplier", enabled = false, later = "Business ownership" },
+	Property = { id = "Property", name = "Property", enabled = false, later = "Private homes" },
+	District = { id = "District", name = "New district", enabled = false, later = "Westbridge (level 11)" },
+	Achievement = { id = "Achievement", name = "Recognition", enabled = false, later = "Later milestone" },
+	Investment = { id = "Investment", name = "Investment", enabled = false, later = "Later milestone" },
 } :: { [string]: Kind }
 
--- Senders that aren't customers (customers send as their Config/NPCs id).
+-- The Main Street shops, and who writes for each (the owner, with their portrait).
 Messages.SHOPS = {
-	MapleMarket = { id = "MapleMarket", name = "Maple Market", place = "Grocery" },
-	Threads = { id = "Threads", name = "Threads", place = "Clothing" },
-	SpokeAndPedal = { id = "SpokeAndPedal", name = "Spoke & Pedal", place = "BikeShop" },
-	Hartwell = { id = "Hartwell", name = "Hartwell Hardware", place = "Hardware" },
+	MapleMarket = { id = "MapleMarket", name = "Maple Market", npc = "Russo", place = "Grocery" },
+	Threads = { id = "Threads", name = "Threads", npc = "Harper", place = "Clothing" },
+	SpokeAndPedal = { id = "SpokeAndPedal", name = "Spoke & Pedal", npc = "Cooper", place = "BikeShop" },
+	Hartwell = { id = "Hartwell", name = "Hartwell Hardware", npc = "Wilson", place = "Hardware" },
 	CommunityCenter = { id = "CommunityCenter", name = "Maplewood Community Center", npc = "Collins" },
 } :: { [string]: Sender }
 
--- What a message's one button can do.
-Messages.BUTTONS = { OpenApp = true, Directions = true } :: { [string]: boolean }
+-- Where a Directions button can lead (Target = a key here).
+Messages.PLACES = {
+	MapleMarket = {
+		name = "Maple Market",
+		path = { "MainStreet", "Grocery", "Counter", "PurchasePoint" },
+		radius = 8,
+	},
+	Threads = {
+		name = "Threads",
+		path = { "MainStreet", "Clothing", "Counter", "PurchasePoint" },
+		radius = 8,
+	},
+	SpokeAndPedal = {
+		name = "Spoke & Pedal",
+		path = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" },
+		radius = 8,
+	},
+	Hartwell = {
+		name = "Hartwell Hardware",
+		path = { "MainStreet", "Hardware", "Counter", "PurchasePoint" },
+		radius = 8,
+	},
+	-- the Running Club's meeting point (Config/Events)
+	Fountain = { name = "the park fountain", at = { -150, 0.35, -108 }, radius = 18 },
+} :: { [string]: Place }
 
-Messages.CAP = 100 -- saved messages, newest first; the oldest go past this
+-- What a message's one button can do:
+--   OpenApp (Target: an app id in BUTTON_APPS), Product (Target: an item id: its Shopping page),
+--   Directions (Target: a PLACES key), Contact (Target: a customer: opens Contacts).
+Messages.BUTTONS =
+	{ OpenApp = true, Directions = true, Product = true, Contact = true } :: { [string]: boolean }
+
+-- Apps a button may open.
+Messages.BUTTON_APPS =
+	{ Shopping = true, Community = true, Contacts = true, Garage = true } :: { [string]: boolean }
+
+-- Retention: saved messages, newest first. Past CAP, the oldest routine message goes first
+-- (thank-yous, shop news, community); introductions (`keep`) go only if nothing else can.
+-- Delivery history (who has introduced themselves, what was advertised) is saved apart, in
+-- MessageState, so trimming never brings a message back.
+Messages.CAP = 60
 Messages.TEXT_MAX = 400 -- characters, to keep saves small
+
+-- How often messages come (seconds of real time; MessageState keeps the last times, so they hold
+-- across rejoining). Defaults proposed 2026-12-12, for review.
+Messages.FREQUENCY = {
+	-- The server looks for a due message this often while the player is in the game.
+	tickSeconds = 60,
+	-- Nothing routine in the first minutes after joining.
+	joinQuietSeconds = 120,
+	-- Never two routine messages closer than this (a thank-you after a job, and the first inbox
+	-- when Messages opens, don't wait for it).
+	minGapSeconds = 240,
+	-- Thank-yous: a chance after a finished job, by how well the customer knows the player.
+	thanks = {
+		chance = { New = 0.6, Returning = 0.3, Regular = 0.2 },
+		minQuality = 0.6, -- below this, no thank-you
+		perCustomerSeconds = 1800, -- the same customer thanks at most once in 30 min
+		anySeconds = 420, -- at most one thank-you in 7 min, from anyone
+		delay = { 20, 45 }, -- it arrives this many seconds after the job
+	},
+	-- Introductions: once per customer, when the player can first work for them and hasn't met them.
+	intro = { gapSeconds = 300 },
+	-- Shop news: each product at most once, never one the player owns; one every 30 min at most, the
+	-- same shop at most once an hour.
+	shop = { gapSeconds = 1800, perShopSeconds = 3600 },
+	-- Community: each message once, or again only after its own repeat time; one an hour at most.
+	-- The Running Club's own reminder (EventService, at :55) is unchanged and separate.
+	community = { gapSeconds = 3600 },
+	-- When Messages opens (reaching level 5, or the first join after this update for a player
+	-- already there): a small first inbox, at most this many.
+	firstInbox = 3,
+}
+
+-- How a new message shows: the app's badge (and the phone button's count) always; a quiet note on the
+-- phone's screen only while the phone is already open. No sound and nothing over the game.
+Messages.NOTIFY = {
+	phoneToast = true,
+}
 
 return Messages

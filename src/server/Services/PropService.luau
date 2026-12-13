@@ -14,6 +14,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local PropConfig = require(ReplicatedStorage.Shared.Config.Props)
+local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Props = PropConfig.Props
 
 -- A parked car may be this much longer than its placeholder (the driveways have room for it).
@@ -28,6 +29,18 @@ local ready = false
 local readyEvent = Instance.new("BindableEvent")
 local homePieces: Folder? = nil -- ServerStorage.HomePieceMeshes, once built
 local piecesEvent = Instance.new("BindableEvent")
+-- (2026-12-12) The worn pieces (Threads clothing and the cap) are built first, into the same
+-- folder: a player's outfit waits only for them (on at about 8 s on a new server instead of about
+-- 15 s, when all 46 pieces are done).
+local building: Folder? = nil -- the folder while it fills
+local wearReady = false
+local wearEvent = Instance.new("BindableEvent")
+
+-- Clothing pieces: on-demand props named for a Lifestyle piece that is worn (Milestone 7.3).
+local function isWearPiece(name: string): boolean
+	local piece = Lifestyle.get(name)
+	return piece ~= nil and (piece :: any).wear ~= nil
+end
 
 local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
 	local key = `{id}|{fidelity.Name}`
@@ -87,9 +100,12 @@ function PropService.build(name: string, cframe: CFrame, scale: number, parent: 
 		end
 		if piece.surface then
 			-- a look saved in the place (ServerStorage.PropLooks): a texture with a tint, which a
-			-- script can't set up while the game runs
+			-- script can't set up while the game runs. PropLooksBackup holds a copy of each approved
+			-- look, used if one goes missing (recipe: docs/world/CLOTHING_DESIGNS.md).
 			local looks = ServerStorage:FindFirstChild("PropLooks")
-			local look = looks and looks:FindFirstChild(piece.surface)
+			local backup = ServerStorage:FindFirstChild("PropLooksBackup")
+			local look = (looks and looks:FindFirstChild(piece.surface))
+				or (backup and backup:FindFirstChild(piece.surface))
 			if look and look:IsA("SurfaceAppearance") then
 				look:Clone().Parent = part
 			else
@@ -257,7 +273,8 @@ end
 
 -- A home furniture piece's template (Props onDemand), once built; nil if there's no such piece.
 function PropService.homePiece(name: string): Model?
-	local found = homePieces and homePieces:FindFirstChild(name)
+	local folder = homePieces or building
+	local found = folder and folder:FindFirstChild(name)
 	return if found and found:IsA("Model") then found else nil
 end
 
@@ -265,6 +282,13 @@ end
 function PropService.waitForHomePieces()
 	if not homePieces then
 		piecesEvent.Event:Wait()
+	end
+end
+
+-- Waits until the clothing pieces' templates are built (the first on-demand pieces made).
+function PropService.waitForWearPieces()
+	if not wearReady then
+		wearEvent.Event:Wait()
 	end
 end
 
@@ -312,10 +336,31 @@ function PropService.Start()
 		-- screen needs it (Props onDemand).
 		local pieces = Instance.new("Folder")
 		pieces.Name = "HomePieceMeshes"
+		building = pieces
+		-- clothing first (a joining player's outfit waits for it), then the furniture
+		local names = {}
 		for name, prop in Props do
 			if prop.onDemand then
-				PropService.build(name, CFrame.new(), 1, pieces)
+				table.insert(names, name)
 			end
+		end
+		table.sort(names, function(a, b)
+			local wa, wb = isWearPiece(a), isWearPiece(b)
+			if wa ~= wb then
+				return wa
+			end
+			return a < b
+		end)
+		for _, name in names do
+			if not wearReady and not isWearPiece(name) then
+				wearReady = true
+				wearEvent:Fire()
+			end
+			PropService.build(name, CFrame.new(), 1, pieces)
+		end
+		if not wearReady then
+			wearReady = true
+			wearEvent:Fire()
 		end
 		pieces.Parent = ServerStorage
 		homePieces = pieces

@@ -147,9 +147,38 @@ A switch in the Wardrobe, below "My own avatar":
 grey, brown or beige. Its texture (110914001934765, the rib knit) is kept as the colour map of a
 SurfaceAppearance tinted charcoal (Color 160, 166, 178), saved as
 `ServerStorage.PropLooks.ThreadsBeanie`. Its Props entry names that look (`withLook`), and the
-prop builder copies it onto the part. A SurfaceAppearance's colour map can't be set by a script,
-so the look has to live in the place. If it is ever missing, the beanie shows its untinted texture
-and the server warns.
+prop builder copies it onto the part. A SurfaceAppearance's colour map can't be set by a game
+script, so the look has to live in the place. If it is ever missing, the beanie shows its
+untinted texture and the server warns.
+
+**Backup and recovery (2026-12-12).** The approved look is kept twice and is never regenerated:
+1. `ServerStorage.PropLooks.ThreadsBeanie`: the one used.
+2. `ServerStorage.PropLooksBackup.ThreadsBeanie`: a copy, saved in the place since version 413
+   (Phase 7.4). `PropService` uses it if the first is missing.
+3. The place's version history: version 407 (Phase 7.3 completion) has the look; 413 and later
+   have both copies.
+4. If both are lost, paste this in Studio's command bar (Edit mode; plugin and command-bar
+   scripts may set the colour map) and save the place:
+
+```lua
+local SS = game:GetService("ServerStorage")
+for _, folderName in { "PropLooks", "PropLooksBackup" } do
+	local folder = SS:FindFirstChild(folderName) or Instance.new("Folder")
+	folder.Name = folderName
+	folder.Parent = SS
+	if not folder:FindFirstChild("ThreadsBeanie") then
+		local look = Instance.new("SurfaceAppearance")
+		look.Name = "ThreadsBeanie"
+		look.ColorMap = "rbxassetid://110914001934765" -- the rib knit texture
+		look.Color = Color3.fromRGB(160, 166, 178) -- charcoal tint
+		look.AlphaMode = Enum.AlphaMode.Overlay
+		look.Parent = folder
+	end
+end
+```
+
+The values: ColorMap 110914001934765, Color (160, 166, 178), AlphaMode Overlay, no normal,
+roughness or metalness map; the beanie mesh is 90020250452779.
 
 Regenerated for colour: the Professional Cap and the Elite Runners first came out bright kelly
 green; both were made again in deep forest green.
@@ -191,10 +220,10 @@ parts, like the samples, but they were not photographed on the other four bodies
    touched.
 7. **Roblox's accessory scaling is switched off for these pieces.** They're already sized to the
    body. Without this, Roblox shrank the cap again inside an Rthro head.
-8. **The first player on a new server** is dressed about 15 seconds after the server starts: the
-   3D pieces are built with the home furniture, after the world (measured in Studio: ready at
-   14.6 s). On a running server, a joining or respawning player is dressed as soon as their avatar
-   loads.
+8. **The first player on a new server** is dressed about 8 seconds after the server starts: the
+   worn 3D pieces are built first after the world, before the home furniture (2026-12-12; was
+   about 15 s, when the outfit waited for all 46 pieces). On a running server, a joining or
+   respawning player is dressed as soon as their avatar loads.
 
 ## Future lifestyle enhancement: advanced clothing (not in Milestone 7)
 

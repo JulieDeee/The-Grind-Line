@@ -50,6 +50,8 @@ local Unlocks = require("../src/shared/Util/Unlocks")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
 local MessagesConfig = require("../src/shared/Config/Messages")
 local Inbox = require("../src/shared/Util/Inbox")
+local MessageTexts = require("../src/shared/Config/MessageTexts")
+local MessageRules = require("../src/shared/Util/MessageRules")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
 local Outfit = require("../src/shared/Util/Outfit")
 local Pacing = require("../src/shared/Util/Pacing")
@@ -4136,9 +4138,8 @@ end)
 
 test("unlocks: only what's really in the game is announced", function()
 	local open = keysOf(Unlocks.openAt(unlockEntries(), 99))
-	for _, id in { "Messages", "Skills" } do
-		eq(open[`App:{id}`], nil, `{id} (Coming soon) not announced`)
-	end
+	eq(open["App:Skills"], nil, "Skills (Coming soon) not announced")
+	eq(open["App:Messages"] ~= nil, true, "Messages is announced (Milestone 7.4)")
 	eq(open["App:Garage"] ~= nil, true, "the Garage is announced (Milestone 6.3)")
 	eq(open["Item:CruiserBicycle"] ~= nil, true, "so is the bike")
 	for _, item in Items.LIST do
@@ -5038,6 +5039,495 @@ test("messages: four kinds now, careers and business later, never job offers", f
 	eq(#cleaned.List, 1, "bad entries dropped")
 	eq(cleaned.NextId, 8, "ids never reused")
 	eq(#Inbox.clean(nil, MessagesConfig).List, 0, "nothing -> empty")
+end)
+
+-- Phase 7.4: the Messages app's words and rules (Config/MessageTexts, Util/MessageRules).
+local function msgPick(n: number): number
+	return 1 + (0 * n)
+end
+
+local function allMessageTexts(): { string }
+	local out = {}
+	for _, set in MessageTexts.THANKS do
+		for _, line in set.great do
+			table.insert(out, line)
+		end
+		for _, line in set.good do
+			table.insert(out, line)
+		end
+	end
+	for _, lines in MessageTexts.RELATION do
+		for _, line in lines do
+			table.insert(out, line)
+		end
+	end
+	for _, byJob in MessageTexts.SPECIAL do
+		for _, lines in byJob do
+			for _, line in lines do
+				table.insert(out, line)
+			end
+		end
+	end
+	for _, line in MessageTexts.INTROS do
+		table.insert(out, line)
+	end
+	for _, shop in MessageTexts.SHOP_LINES do
+		for _, line in shop.lines do
+			table.insert(out, line)
+		end
+		if shop.range then
+			table.insert(out, shop.range)
+		end
+	end
+	for _, line in MessageTexts.PRODUCT_LINES do
+		table.insert(out, line)
+	end
+	for _, info in MessageTexts.STORE_INFO do
+		table.insert(out, info.text)
+	end
+	for _, m in MessageTexts.COMMUNITY do
+		for _, line in m.texts do
+			table.insert(out, line)
+		end
+	end
+	return out
+end
+
+local function validButton(b: any): boolean
+	if not MessagesConfig.BUTTONS[b.Kind] then
+		return false
+	elseif b.Kind == "OpenApp" then
+		return MessagesConfig.BUTTON_APPS[b.Target] == true and Apps.get(b.Target) ~= nil
+	elseif b.Kind == "Directions" then
+		return MessagesConfig.PLACES[b.Target] ~= nil
+	elseif b.Kind == "Product" then
+		return Items.get(b.Target) ~= nil
+	elseif b.Kind == "Contact" then
+		return NPCs[b.Target] ~= nil
+	end
+	return false
+end
+
+test("messages 7.4: every job can be thanked, every customer introduces themselves", function()
+	for id, job in Jobs do
+		if type(job) == "table" and job.id == id then
+			local family = MessageTexts.FAMILY[id]
+			eq(family ~= nil and MessageTexts.THANKS[family] ~= nil, true, `{id} has thank-yous`)
+		end
+	end
+	for jobId, family in MessageTexts.FAMILY do
+		eq(Jobs[jobId] ~= nil, true, `{jobId} is a real job`)
+		local set = MessageTexts.THANKS[family]
+		eq(set ~= nil and #set.great >= 2 and #set.good >= 2, true, `{family}: variations`)
+	end
+	for npcId, byJob in MessageTexts.SPECIAL do
+		eq(NPCs[npcId] ~= nil, true, `{npcId} is a customer`)
+		for jobId in byJob do
+			eq(table.find(NPCs[npcId].jobs, jobId) ~= nil, true, `{npcId} really asks for {jobId}`)
+		end
+	end
+	for npcId, npc in NPCs do
+		if type(npc) == "table" and npc.id == npcId then
+			eq(type(MessageTexts.INTROS[npcId]), "string", `{npcId} introduces themselves`)
+		end
+	end
+	for npcId, b in MessageTexts.INTRO_BUTTONS do
+		eq(NPCs[npcId] ~= nil and validButton(b), true, `{npcId}'s introduction button`)
+	end
+	for id, shop in MessagesConfig.SHOPS do
+		eq(shop.npc ~= nil and NPCs[shop.npc :: string] ~= nil, true, `{id} has an owner who writes`)
+	end
+	for shopId, s in MessageTexts.SHOP_LINES do
+		eq(MessagesConfig.SHOPS[shopId] ~= nil and MessagesConfig.PLACES[shopId] ~= nil, true, shopId)
+	end
+	for id in MessageTexts.PRODUCT_LINES do
+		eq(Items.get(id) ~= nil or table.find(Lifestyle.WEAR_SLOTS, id) ~= nil, true, `{id} is real`)
+	end
+	for _, m in MessageTexts.COMMUNITY do
+		eq(NPCs[m.from] ~= nil and (m.from == "Collins" or m.from == "Foster"), true, `{m.id} sender`)
+		eq(m.event == nil or Events.byId[m.event] ~= nil, true, `{m.id}: a real event`)
+		eq(m.button == nil or validButton(m.button), true, `{m.id} button`)
+	end
+	eq(
+		MessagesConfig.PLACES.Fountain.at[1],
+		Events.byId.RunningClub.meetingPoint.x,
+		"the fountain is the meeting point"
+	)
+end)
+
+test("messages 7.4: the words promise nothing and sell nothing that isn't there", function()
+	for _, line in allMessageTexts() do
+		local lower = string.lower(line)
+		eq(#line <= MessagesConfig.TEXT_MAX and #line > 10, true, `length: {line}`)
+		for _, word in
+			{
+				"$",
+				"% off",
+				"discount",
+				"sale",
+				"xp",
+				"reward",
+				"bonus",
+				"limited",
+				"hurry",
+				"today only",
+				"free",
+			}
+		do
+			eq(string.find(lower, word, 1, true), nil, `"{word}" in: {line}`)
+		end
+		for _, word in { "can you", "could you", "would you be able" } do
+			eq(string.find(lower, word, 1, true), nil, `no job offers ("{word}"): {line}`)
+		end
+		eq(select(2, string.gsub(line, "{", "")), select(2, string.gsub(line, "}", "")), `braces: {line}`)
+	end
+	-- the examples from the brief are used word for word
+	eq(
+		MessageTexts.SPECIAL.Henderson.Gardening[1],
+		"My garden looks absolutely wonderful! Thank you for taking such good care of it.",
+		"Henderson"
+	)
+	eq(
+		MessageTexts.INTROS.Wilson,
+		"Welcome to Hartwell Hardware. It's always good to know someone reliable in the neighborhood.",
+		"Wilson"
+	)
+	eq(
+		MessageRules.fill("Thanks for walking {dog}. {dog} loved it!", { dog = "Pepper" }),
+		"Thanks for walking Pepper. Pepper loved it!",
+		"fill"
+	)
+	eq(
+		MessageRules.fill("The {item} is in. {summary} Come see!", { item = "Bike" }),
+		"The Bike is in. Come see!",
+		"a missing blank drops out"
+	)
+end)
+
+test("messages 7.4: thank-yous by quality, relationship, chance and cooldowns", function()
+	local function thanks(over: { [string]: any }): (any, string?)
+		local a: any = {
+			config = MessagesConfig,
+			texts = MessageTexts,
+			npc = NPCs.Davis,
+			jobId = "DogWalking",
+			job = Jobs.DogWalking,
+			quality = 1,
+			jobsDone = 1,
+			now = 100000,
+			state = MessageRules.emptyState(),
+			roll = 0,
+			pick = msgPick,
+		}
+		for k, v in over do
+			a[k] = v
+		end
+		return MessageRules.thanks(a)
+	end
+	local m = thanks({})
+	eq(m and m.kind, "Thanks", "sent")
+	eq(m and m.from, "Davis", "from Mr. Davis")
+	eq(m and m.text, "Thanks for taking care of Pepper. She certainly enjoyed her walk!", "his own words")
+	eq(m and m.button, nil, "the service adds Contacts")
+	local generic = thanks({
+		pick = function(n)
+			return n
+		end,
+	})
+	eq(generic and generic.text:find("Pepper", 1, true) ~= nil, true, "the dog's name filled in")
+	eq(generic and generic.text:find("{", 1, true), nil, "no blanks left")
+	eq(select(2, thanks({ quality = 0.5 })), "Quality", "poor work: no thanks")
+	eq(select(2, thanks({ roll = 0.7 })), "Chance", "not every job (new 60%)")
+	eq(thanks({ roll = 0.5 }) ~= nil, true, "new customers thank most often")
+	eq(select(2, thanks({ roll = 0.5, jobsDone = 3 })), "Chance", "returning 30%")
+	eq(select(2, thanks({ roll = 0.25, jobsDone = 9 })), "Chance", "regular 20%")
+	eq(MessageRules.relationship(1), "New", "first job")
+	eq(MessageRules.relationship(4), "Returning", "returning")
+	eq(MessageRules.relationship(5), "Regular", "regular")
+	local state = MessageRules.emptyState()
+	MessageRules.remember(state, m :: any, 100000)
+	eq(select(2, thanks({ state = state, now = 100000 + 600 })), "CustomerCooldown", "same customer: 30 min")
+	eq(
+		select(2, thanks({ state = state, npc = NPCs.Henderson, jobId = "Gardening", now = 100000 + 60 })),
+		"Cooldown",
+		"anyone: 7 min"
+	)
+	eq(
+		thanks({ state = state, npc = NPCs.Henderson, jobId = "Gardening", now = 100000 + 600 }) ~= nil,
+		true,
+		"after 7 min"
+	)
+	eq(state.LastAny, nil, "a thank-you doesn't hold back the routine messages")
+	local great = thanks({ npc = NPCs.Brooks, jobId = "CarWash", job = Jobs.CarWash, quality = 1 })
+	local good = thanks({ npc = NPCs.Brooks, jobId = "CarWash", job = Jobs.CarWash, quality = 0.8 })
+	eq(
+		great and great.text,
+		MessageTexts.THANKS.Car.great[1] .. " " .. MessageTexts.RELATION.New[1],
+		"great work, new customer"
+	)
+	eq(
+		good and good.text,
+		MessageTexts.THANKS.Car.good[1] .. " " .. MessageTexts.RELATION.New[1],
+		"good work"
+	)
+end)
+
+test("messages 7.4: introductions come once, only when the customer is really ready", function()
+	local state = MessageRules.emptyState()
+	local due = MessageRules.introsDue(NPCs :: any, MessageTexts, 5, 2, { Henderson = true }, state)
+	local set = {}
+	for _, id in due do
+		set[id] = true
+	end
+	eq(set.Henderson, nil, "met on a call: no introduction")
+	eq(set.Cooper, true, "Mr. Cooper (level 5, 2 stars)")
+	eq(set.Collins, nil, "Mr. Collins needs level 6")
+	eq(set.Reed, nil, "Miss Reed needs level 6")
+	eq(due[1], "Cooper", "the newest first")
+	local few = MessageRules.introsDue(NPCs :: any, MessageTexts, 5, 1, {}, state)
+	eq(table.find(few, "Cooper"), nil, "stars matter too")
+	local m = MessageRules.intro(MessageTexts, "Harper")
+	eq(m.kind, "NewCustomer", "an introduction")
+	eq(
+		m.text,
+		"Hello! I'm Harper, the owner of Threads on Main Street. I hear you've been doing some excellent work around Maplewood.",
+		"her words"
+	)
+	eq(m.button and m.button.Kind, "Directions", "directions to Threads")
+	MessageRules.remember(state, MessageRules.intro(MessageTexts, "Cooper"), 50)
+	eq(
+		table.find(MessageRules.introsDue(NPCs :: any, MessageTexts, 5, 2, {}, state), "Cooper"),
+		nil,
+		"once only"
+	)
+	eq(MessagesConfig.KINDS.NewCustomer.keep, true, "kept when old messages are trimmed")
+end)
+
+local function shopArgs(over: { [string]: any }): any
+	local owned = over.owned or {}
+	local a: any = {
+		config = MessagesConfig,
+		texts = MessageTexts,
+		items = Items.LIST,
+		tierName = function(item)
+			local t = Items.tier(item)
+			return t and t.name
+		end,
+		level = 5,
+		owns = function(id)
+			local item = Items.get(id)
+			return owned[id] == true or (item ~= nil and Items.isStandard(item))
+		end,
+		bestTier = function(slot)
+			local best = 0
+			for id in owned do
+				local item = Items.get(id)
+				if item and item.category == "Equipment" and item.slot == slot then
+					best = math.max(best, item.tier)
+				end
+			end
+			return best
+		end,
+		knows = function(npcId)
+			return (over.knows or { Cooper = true, Harper = true, Wilson = true, Russo = true })[npcId]
+				== true
+		end,
+		wearSlot = function(item)
+			local piece = Lifestyle.get(item.id)
+			return piece and (piece :: any).wear
+		end,
+		now = 100000,
+		state = over.state or MessageRules.emptyState(),
+		pick = msgPick,
+	}
+	for k, v in over do
+		if a[k] ~= nil and k ~= "knows" and k ~= "state" then
+			a[k] = v
+		end
+	end
+	return a
+end
+
+test("messages 7.4: shop news is about real products the player can buy and doesn't own", function()
+	local m = MessageRules.shopNews(shopArgs({}))
+	local firstItem = m and Items.get(string.match(m.key, "([^|]+)$"))
+	eq(firstItem and firstItem.requires.level, 5, "what level 5 just opened comes first")
+	eq(m and m.button and m.button.Kind, "Product", "opens the product in Shopping")
+	-- the bike, when it comes, in the brief's words
+	local bikeState = MessageRules.emptyState()
+	local bike = nil
+	for _ = 1, 10 do
+		local news = MessageRules.shopNews(shopArgs({ state = bikeState }))
+		if not news or news.key == "CruiserBicycle" then
+			bike = news
+			break
+		end
+		MessageRules.remember(bikeState, news, 100000)
+		bikeState.ShopBy = {}
+	end
+	eq(bike and bike.from, "Cooper", "Mr. Cooper writes about the bike")
+	eq(bike and bike.text, MessageTexts.PRODUCT_LINES.CruiserBicycle, "the brief's line")
+	local state = MessageRules.emptyState()
+	local sent = {}
+	for _ = 1, 80 do
+		local news = MessageRules.shopNews(shopArgs({ state = state, owned = { CruiserBicycle = true } }))
+		if not news then
+			break
+		end
+		-- every message: a real item this player can buy now, not owned
+		local itemId = string.match(news.key, "([^|]+)$")
+		local item = Items.get(itemId)
+		if item then
+			eq(
+				item.available == true and item.price > 0 and not Items.isRobux(item),
+				true,
+				`{itemId} on sale`
+			)
+			eq(((item.requires and item.requires.level) or 1) <= 5, true, `{itemId} open at level 5`)
+			eq(itemId ~= "CruiserBicycle", true, "never what's owned")
+			eq(sent[itemId], nil, `{itemId} advertised once`)
+			sent[itemId] = true
+		end
+		MessageRules.remember(state, news, 100000)
+		state.ShopBy = {} -- (spacing tested below)
+	end
+	eq(
+		MessageRules.shopNews(shopArgs({ state = state, owned = { CruiserBicycle = true } })),
+		nil,
+		"runs out: nothing invented"
+	)
+	local runners = 0
+	for _, line in allMessageTexts() do
+		if line == MessageTexts.PRODUCT_LINES.Feet then
+			runners += 1
+		end
+	end
+	eq(runners, 1, "the running shoes line exists once")
+	-- nobody writes before the player knows them
+	eq(MessageRules.shopNews(shopArgs({ knows = {} })), nil, "strangers don't advertise")
+	-- the same shop at most once an hour
+	local s2 = MessageRules.emptyState()
+	MessageRules.remember(s2, m :: any, 100000)
+	local next = MessageRules.shopNews(shopArgs({ state = s2, owned = { CruiserBicycle = true } }))
+	eq(next ~= nil and m ~= nil and next.from ~= m.from, true, "another shop meanwhile")
+	-- Professional equipment: the range line first, then each piece
+	local hw = MessageRules.shopNews(shopArgs({ knows = { Wilson = true } }))
+	eq(hw and hw.text, MessageTexts.SHOP_LINES.Hartwell.range:gsub("{tier}", "Professional"), "the range")
+end)
+
+test("messages 7.4: community messages only about what's really on", function()
+	local function community(level: number, stats: any, state: any, now: number?): any
+		return MessageRules.community({
+			texts = MessageTexts,
+			events = Events.byId :: any,
+			level = level,
+			eventStats = stats,
+			now = now or 100000,
+			state = state or MessageRules.emptyState(),
+			pick = msgPick,
+		})
+	end
+	local m = community(5, {})
+	eq(m and m.key, "community:RunningClubInvite", "an invitation to the run")
+	eq(m and m.from, "Collins", "from Mr. Collins")
+	eq(
+		m and m.text,
+		"The Maplewood Running Club meets at the fountain every hour, on the hour. We'd love to see you there!",
+		"real time and place"
+	)
+	local joined = community(5, { RunningClub = { Joined = 1, Completed = 0 } })
+	eq(joined and joined.key, "community:ParkDay", "joined already: no invitation")
+	local done = community(5, { RunningClub = { Joined = 2, Completed = 1 } })
+	eq(done and done.key, "community:RunningClubRegular", "a runner: see you again")
+	local below = community(2, {})
+	eq(below and below.key, "community:ParkDay", "the run needs level 3")
+	local state = MessageRules.emptyState()
+	for _ = 1, 3 do
+		local c = community(5, {}, state)
+		if c then
+			MessageRules.remember(state, c, 100000)
+		end
+	end
+	eq(community(5, {}, state, 100000 + 3600), nil, "each once (the park every 4 hours)")
+	local again = community(5, {}, state, 100000 + 4 * 3600)
+	eq(again and again.key, "community:ParkDay", "the park again later")
+end)
+
+test("messages 7.4: one at a time, spaced, quiet after joining, a small first inbox", function()
+	local function due(over: { [string]: any }): any
+		local state = over.state or MessageRules.emptyState()
+		local a: any = {
+			config = MessagesConfig,
+			texts = MessageTexts,
+			npcs = NPCs,
+			level = 5,
+			stars = 2,
+			met = over.met or { Henderson = true, Russo = true, Harper = true, Wilson = true },
+			joinedAt = over.joinedAt or 0,
+			now = 100000,
+			state = state,
+			shop = shopArgs({ state = state }),
+			community = {
+				texts = MessageTexts,
+				events = Events.byId,
+				level = 5,
+				eventStats = {},
+				now = 100000,
+				state = state,
+				pick = msgPick,
+			},
+		}
+		return a
+	end
+	local first, metIntros = MessageRules.firstInbox(due({}))
+	eq(#first <= MessagesConfig.FREQUENCY.firstInbox, true, "small")
+	eq(first[1] and first[1].from, "Cooper", "the customer just ready introduces himself")
+	eq(table.find(metIntros, "Henderson") ~= nil, true, "met ones are marked, never sent")
+	local kinds = {}
+	for _, m in first do
+		kinds[m.kind] = (kinds[m.kind] or 0) + 1
+	end
+	eq((kinds.NewCustomer or 0) <= 2, true, "at most two introductions")
+	eq(kinds.Thanks, nil, "no thank-you backlog")
+	eq(MessageRules.nextDue(due({})), nil, "nothing before Messages has opened")
+	local state = MessageRules.emptyState()
+	state.Started = 1
+	eq(MessageRules.nextDue(due({ state = state, joinedAt = 100000 - 30 })), nil, "quiet after joining")
+	local m = MessageRules.nextDue(due({ state = state }))
+	eq(m and m.kind, "NewCustomer", "introductions first")
+	MessageRules.remember(state, m, 100000)
+	eq(MessageRules.nextDue(due({ state = state })), nil, "then a gap")
+	state.LastAny = 100000 - MessagesConfig.FREQUENCY.minGapSeconds
+	local n = MessageRules.nextDue(due({ state = state }))
+	eq(n ~= nil and n.kind ~= "NewCustomer", true, "the next introduction waits its own gap")
+end)
+
+test("messages 7.4: retention keeps introductions, saves stay compatible", function()
+	local box = Inbox.empty()
+	Inbox.add(box, MessagesConfig, "NewCustomer", "Cooper", "Hello", 1)
+	for i = 1, MessagesConfig.CAP + 10 do
+		Inbox.add(box, MessagesConfig, "Thanks", "Henderson", `Thanks {i}`, 1 + i)
+	end
+	eq(#box.List, MessagesConfig.CAP, "capped")
+	eq(box.List[#box.List].Kind, "NewCustomer", "the introduction is kept")
+	eq(Inbox.markAllRead(box), MessagesConfig.CAP, "mark all read")
+	eq(Inbox.unread(box), 0, "none left")
+	local clean = MessageRules.cleanState({ Intros = { Cooper = 5, Bad = "x" }, Started = "no", LastAny = 9 })
+	eq(clean.Intros.Cooper, 5, "kept")
+	eq(clean.Intros.Bad, nil, "junk dropped")
+	eq(clean.Started, nil, "bad start")
+	eq(clean.LastAny, 9, "times kept")
+	eq(next(MessageRules.cleanState(nil).Advertised), nil, "old saves: empty history")
+	local fs = require("@lune/fs")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find("MessageState = {", 1, true) ~= nil, true, "saved for new players")
+	-- messages give nothing: the service never pays, levels or rates
+	local service = fs.readFile("src/server/Services/MessageService.luau")
+	for _, call in { "addCash", "addXp", "recordJob", "Skills.add", "Stars =", "Stars +=" } do
+		eq(service:find(call, 1, true), nil, `MessageService doesn't call {call}`)
+	end
+	eq(MessagesConfig.NOTIFY.phoneToast ~= nil, true, "notifications configurable")
+	eq(MessagesConfig.CAP, 60, "retention limit")
 end)
 
 -- The planned Milestone 7 content, for the pacing model: everything that opens by level once 7.2 to

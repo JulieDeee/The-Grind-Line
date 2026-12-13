@@ -19,7 +19,7 @@ export type Message = {
 export type Box = { List: { Message }, NextId: number }
 
 export type Config = {
-	KINDS: { [string]: { enabled: boolean } },
+	KINDS: { [string]: { enabled: boolean, keep: boolean? } },
 	BUTTONS: { [string]: boolean },
 	CAP: number,
 	TEXT_MAX: number,
@@ -75,10 +75,36 @@ function Inbox.add(
 	}
 	box.NextId += 1
 	table.insert(box.List, 1, msg)
-	while #box.List > config.CAP do
-		table.remove(box.List)
-	end
+	Inbox.trim(box, config)
 	return msg, nil
+end
+
+-- Keeps the box within CAP: the oldest routine message goes first; a kind marked `keep` (an
+-- introduction) goes only when nothing else is left to remove.
+function Inbox.trim(box: Box, config: Config)
+	while #box.List > config.CAP do
+		local drop = #box.List
+		for i = #box.List, 1, -1 do
+			local k = config.KINDS[box.List[i].Kind]
+			if not (k and k.keep) then
+				drop = i
+				break
+			end
+		end
+		table.remove(box.List, drop)
+	end
+end
+
+-- Marks every message read; returns how many changed.
+function Inbox.markAllRead(box: Box): number
+	local n = 0
+	for _, m in box.List do
+		if not m.Read then
+			m.Read = true
+			n += 1
+		end
+	end
+	return n
 end
 
 function Inbox.unread(box: Box): number

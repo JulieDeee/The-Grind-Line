@@ -24,6 +24,7 @@ local SERVICE_ORDER = {
 	"AchievementService",
 	"EventService",
 	"VehicleService",
+	"MessageService", -- (Milestone 7.4: after JobService and EventService)
 	"UnlockService",
 	"DevService",
 	"DoorService",

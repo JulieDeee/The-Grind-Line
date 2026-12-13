@@ -33,6 +33,7 @@ local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
 local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
+local MessagesApp = require(script.Parent.MessagesApp)
 local HomeController = require(script.Parent.HomeController)
 
 local player = Players.LocalPlayer
@@ -931,6 +932,7 @@ local function openApp(id: string)
 	if id == "Home" then
 		HomeApp.reset()
 	end
+	MessagesApp.reset()
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1653,7 +1655,7 @@ local function build()
 	})
 	back.Activated:Connect(function()
 		-- Shopping goes back from a product to the catalog; everything else goes home.
-		if ShopApps.back(state.appId) or HomeApp.back(state.appId) then
+		if ShopApps.back(state.appId) or HomeApp.back(state.appId) or MessagesApp.back(state.appId) then
 			renderApp()
 		else
 			goHome()
@@ -2136,6 +2138,35 @@ function PhoneController.Start()
 		end,
 	})
 	for appId, screen in HomeApp.screens do
+		APP_SCREENS[appId] = screen
+	end
+	-- The Messages app (Milestone 7.4).
+	MessagesApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		portrait = portrait,
+		showToast = showToast,
+		renderApp = renderApp,
+		openApp = openApp,
+		openShop = openShop,
+		setBadge = function(count: number)
+			PhoneController.SetBadge("Messages", count)
+		end,
+		close = function()
+			setOpen(false)
+		end,
+		isOpen = function()
+			return state.open
+		end,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	for appId, screen in MessagesApp.screens do
 		APP_SCREENS[appId] = screen
 	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)

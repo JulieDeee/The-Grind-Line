@@ -394,6 +394,11 @@ function NavigationController.setDirections(target: Vector3?, name: string?, rad
 end
 
 -- Where directions are leading now (the name given), or nil.
+-- True while a job's or an event's guide is showing (it comes before any directions).
+function NavigationController.guiding(): boolean
+	return jobInfo ~= nil or eventInfo ~= nil
+end
+
 function NavigationController.directionsTo(): string?
 	return if placeInfo then placeInfo.stopName else nil
 end

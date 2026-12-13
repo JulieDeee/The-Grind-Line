@@ -49,8 +49,7 @@ local LIST: { AppDef } = {
 		name = "Messages",
 		icon = "💬",
 		color = { 14, 165, 233 },
-		unlockLevel = 5,
-		available = false,
+		unlockLevel = 5, -- (Milestone 7.4)
 	},
 	-- The Garage (Milestone 6.3): the player's vehicles. Teal, the app's own accent.
 	{

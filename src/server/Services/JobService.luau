@@ -174,6 +174,9 @@ local kept: { [string]: { [string]: any } } = {}
 -- How a job ended: finished, quit (the player confirmed), cancelled by the game, or the player left.
 export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left"
 local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -> () } = {}
+-- (Milestone 7.4) callback(player, { npcId, jobId, quality }) after a job is finished and paid.
+local completedCallbacks: { (player: Player, info: { npcId: string, jobId: string, quality: number }) -> () } =
+	{}
 
 -- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs.
 local function groundAt(x: number, z: number): number
@@ -1947,6 +1950,11 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		end
 	end)
 	ContactService.recordJob(player, job.npcId, job.jobId, pay + tip)
+	-- (Milestone 7.4) a finished job, for MessageService's thank-yous. Only here: a cancelled or
+	-- abandoned job never gets one.
+	for _, callback in completedCallbacks do
+		task.spawn(callback, player, { npcId = job.npcId, jobId = job.jobId, quality = quality })
+	end
 	-- A delivery ends with the customer's thanks.
 	local thanks: string? = nil
 	if def.tipFrom == "Time" and npc then
@@ -2005,6 +2013,15 @@ local function moveOn(player: Player, job: Job)
 	if isWalk(job) then
 		send(player)
 	end
+end
+
+-- Runs callback(player, { npcId, jobId, quality }) after a job is finished and paid (never for a
+-- cancelled or abandoned one). MessageService's thank-yous.
+function JobService.onCompleted(callback: (
+	player: Player,
+	info: { npcId: string, jobId: string, quality: number }
+) -> ())
+	table.insert(completedCallbacks, callback)
 end
 
 -- Runs callback(player, finished, reason) whenever a job ends (CallService times the next call).

@@ -67,7 +67,8 @@ function WardrobeService.dress(player: Player, given: Model?)
 	if not (character and data) then
 		return
 	end
-	PropService.waitForHomePieces() -- the 3D pieces' meshes (built once, after the world)
+	-- the 3D clothing meshes (built once, after the world, before the furniture)
+	PropService.waitForWearPieces()
 	-- A new body can arrive before it's the player's character or in the world: wait briefly.
 	local waited = 0
 	while (player.Character ~= character or not character.Parent) and waited < 5 do

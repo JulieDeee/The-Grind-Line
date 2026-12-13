@@ -130,6 +130,12 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- slot), ("Restore"), ("Preview", itemId) or ("EndPreview"); returns { ok, message?, preview? }.
 	-- What's worn comes back in InventoryUpdate (`worn`).
 	WardrobeAction = "RemoteFunction",
+	-- The Messages app (Milestone 7.4, MessageService). Client -> server: the inbox,
+	-- { list = { message }, unread }. Server -> client: MessagesUpdate with the same, when it changes.
+	GetMessages = "RemoteFunction",
+	MessagesUpdate = "RemoteEvent",
+	-- Client -> server: ("Read", senderId) or ("ReadAll"); returns { ok, unread }.
+	MessageAction = "RemoteFunction",
 }
 
 local function getFolder(): Folder

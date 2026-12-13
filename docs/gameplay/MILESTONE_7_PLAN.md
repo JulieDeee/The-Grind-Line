@@ -4,12 +4,15 @@ Status: **approved** (draft 2, 2026-12-12), with your additions below.
 - **Phase 7.1 (foundation and pacing):** approved as development complete.
 - **Phase 7.2 (Home):** complete. All 36 pieces are made and on sale (2026-12-12); the catalog is
   in [HOME_CATALOG.md](HOME_CATALOG.md).
-- **Phase 7.3 (Threads and the Wardrobe):** complete (2026-12-12), **for your review**. The samples
+- **Phase 7.3 (Threads and the Wardrobe):** complete and approved (2026-12-12). The samples
   were approved; all 15 pieces are made and on sale, the Maplewood Professional Cap is made (given
   from Phase 7.5), and "Hide my hair under hats" is in the Wardrobe
   ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
-- Phases 7.4 (Messages), 7.5 (Level 10) and 7.6 (closeout) not started; 7.4 waits for your review
-  of 7.3. Milestone 7A and Westbridge are roadmap only.
+- **Phase 7.4 (Messages):** built and tested in Studio (2026-12-12), **for your review**: the app
+  at level 5 with thank-yous, introductions, shop news and community messages (Phase 7.4 report
+  below).
+- Phases 7.5 (Level 10) and 7.6 (closeout) not started; 7.5 waits for your review of 7.4.
+  Milestone 7A and Westbridge are roadmap only.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 7):
 - the apartment's empty furniture spots can be bought and filled;
@@ -221,7 +224,7 @@ catalog, how each piece is worn and Roblox's limits are in
 | 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
 | 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
 | 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | ✅ Complete (2026-12-12), **for your review**: the samples approved, all 15 pieces and the cap made, the hair switch added |
-| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
+| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | ✅ Built and tested in Studio (2026-12-12), **for your review** |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
 | 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
 
@@ -924,6 +927,186 @@ Nothing was rebalanced.
 3. **The published game** (Part C): your outfit and the hair switch come back after rejoining.
 4. **A phone** (Part D): the Wardrobe, the hair switch and Shopping's Clothing and Accessories tabs
    are easy to tap and scroll.
+
+## Phase 7.4 report: Messages (2026-12-12)
+
+Status: **built and tested in Studio, for your review.** Phase 7.5 isn't started until you have.
+
+### What was built
+
+- **The Messages app opens at level 5** (it was "Coming soon"). The level-up card announces it, and
+  players already at level 5 or above get it on their next join.
+- **The inbox:** one row per sender, the latest conversation first. Each row has the portrait, name,
+  a preview of the latest message, when it came ("Just now", "3 min ago") and an unread count. The
+  header shows how many are unread and has **Mark all as read**. With nothing yet, an empty screen
+  says who writes there.
+- **A conversation:** the sender's portrait and place, then their messages, newest first. Each
+  message shows its kind ("Thank-you", "Introduction", "Shop news", "Community"), when, the words
+  and at most one button. Opening a conversation marks only that sender's messages read. Back goes
+  to the inbox. Every button is at least 44 points tall.
+- **Badges:** the app's badge and the phone button's total show unread messages (the existing badge
+  system). Nothing pops up over the game and nothing plays a sound. A message that arrives while the
+  phone is open shows a short note on the phone's screen ("💬 New message from Mr. Cooper").
+- **Read-only:** no replies, no typing, no player-to-player messages. Every message is fixed text
+  from `Config/MessageTexts`. Job offers stay on Grind Line.
+- **Server-authoritative:** `MessageService` decides and saves everything; the app only reads the
+  inbox and marks messages read (rate-limited remotes `GetMessages`, `MessagesUpdate`,
+  `MessageAction`).
+- **Messages give nothing:** no cash, XP, skill XP, stars or reputation (a test reads the service
+  to make sure).
+
+### The four kinds
+
+| Kind | From | When | Templates |
+|---|---|---|---|
+| **Thank-you** | The customer | Sometimes, 20 to 45 s after a **finished** job. Never for a cancelled, quit or abandoned job: only `JobService.complete` calls it (`JobService.onCompleted`). | 13 kinds of work covering all 19 jobs, 2 to 3 "great" lines (95% or better) and 2 "good" lines each (53 in all); 7 endings by relationship (new, returning, regular); 8 customers' own lines (the brief's Mrs. Henderson, Mr. Alvarez, Mr. Davis and Mr. Russo, plus Miss Harper, Mr. Wilson, Mrs. Foster and Mr. Collins). A "View in Contacts" button. |
+| **Introduction** | A customer the player can now work for | Once per customer, ever, when their real `levelRequired` and `starsRequired` are met and the player hasn't met them on a call. Customers met first on a call never get one. Not a job offer. | 17 (one per customer, with the brief's Miss Harper and Mr. Wilson lines). Shop owners' have directions to their shop; Mr. Collins's opens Community; Mrs. Foster's gives directions to the park. |
+| **Shop news** | The shop owner | A real product the player can buy now: on sale, a cash price, their level, not owned, not a lower tool than one they own, never advertised before. Only from an owner the player knows. No discounts, sales or deadlines. | Hartwell (2 lines and "Our Professional equipment range…"), Spoke & Pedal (the brief's Cruiser Bicycle line), Threads (2 lines and the brief's running shoes line). Maple Market sells nothing in the game, so it has 2 store-news lines, each sent once. A "View in Shopping" button opens the product's page. |
+| **Community** | Mr. Collins, Mrs. Foster | Only about what's really on. The Running Club invitation goes only to players who can join (level 3) and never have; after a first finished run, a "see you again" note instead. Mrs. Foster's park message may repeat every 4 hours. | 3 messages, 5 lines. New events: add an entry to `MessageTexts.COMMUNITY` with its `event` id. |
+
+The Running Club's own reminder (at :55, `EventService`) is unchanged. The messages never repeat
+it.
+
+### Proposed defaults (Config/Messages, `FREQUENCY`): for your review
+
+| Setting | Default |
+|---|---|
+| Thank-you chance after a finished job | 60% a new customer (first job), 30% returning (2 to 4 jobs), 20% regular (5 or more) |
+| Thank-you quality | none below 60% |
+| Thank-you cooldowns | the same customer once in 30 min; anyone once in 7 min |
+| Thank-you delay | 20 to 45 s after the job |
+| Routine messages (introductions, shop news, community) | checked every 60 s; none in the first 2 min after joining; at least 4 min apart; none while a job or a run is on |
+| Introductions | at least 5 min apart |
+| Shop news | at most one every 30 min; the same shop at most once an hour; each product once |
+| Community | at most one an hour; each once (the park every 4 hours) |
+| First inbox, when Messages opens | at most 3: up to 2 introductions, then a community message or shop news |
+| Notifications | the badge always; a note on the phone's screen only while it's open (`NOTIFY.phoneToast`); no sound, no pop-up |
+
+**What a player sees:** about one thank-you for every three or four jobs, and one or two other
+messages an hour while there's something new.
+
+### Retention and saving
+
+- **60 messages saved** (`CAP`; was 100 in Phase 7.1), up to 400 characters each. Past 60, the
+  oldest routine message goes first (thank-yous, shop news, community). Introductions are kept
+  unless nothing else is left (`keep`).
+- **`MessageState` (new save field)** holds the history apart from the list: who has introduced
+  themselves, which products and store news were sent, each community message's last time, each
+  customer's last thank-you, each shop's last message and the last time of each kind. Trimming the
+  list never brings a message back. New field only: ProfileStore's Reconcile adds it to existing
+  saves, and `MessageRules.cleanState` makes old or bad values safe.
+- **Below level 5** nothing is sent and nothing builds up. Customers who became ready meanwhile
+  introduce themselves once Messages opens (2 in the first inbox, the rest one at a time).
+- **No duplicates** from respawning, rejoining or repeated events: the first inbox is sent once
+  (`MessageState.Started`); every one-time message is remembered before it's saved.
+
+### Buttons
+
+| Button | Does |
+|---|---|
+| Directions to a shop or the park | Sets directions (`NavigationController.setDirections`), closes the phone. During a job or a run, the job's guide stays; the phone says "Directions saved for after your job" and they show when it ends. |
+| View in Shopping | Opens Shopping on that product. |
+| Open Community | Opens the Community app. |
+| View in Contacts | Opens Contacts. |
+
+No button accepts a job; nothing interrupts a call, a job or a run.
+
+### Later kinds (documentation only, switched off)
+
+`Config/Messages.KINDS` lists them with `enabled = false`, so the app and the save need no change
+when they come: career opportunities, professional certifications, commercial contracts, business,
+your team (employees), suppliers, property, a new district, recognition (achievements) and
+investment. Mr. Collins's level 10 Westbridge message stays in Phase 7.5. Milestone 7A and
+Westbridge remain roadmap only.
+
+### What changed in code
+
+| File | Change |
+|---|---|
+| `src/shared/Config/Messages.luau` | Kinds (4 on, 10 later), shops, `PLACES` for directions, 4 button kinds, `FREQUENCY`, `NOTIFY`, `CAP` 60. |
+| `src/shared/Config/MessageTexts.luau` (new) | Every line. |
+| `src/shared/Util/MessageRules.luau` (new) | The rules, pure Luau (Lune-tested): thanks, introsDue, shopNews, community, nextDue, firstInbox, remember, cleanState. |
+| `src/shared/Util/Inbox.luau` | `trim` keeps introductions; `markAllRead`. |
+| `src/server/Services/MessageService.luau` (new) | Sends, saves, remotes, the 60 s tick, the first inbox, the thank-you hook; a Studio-only dev command. |
+| `src/server/Services/JobService.luau` | `onCompleted`, called only from `complete`. Pay, XP and stars unchanged. |
+| `src/client/Controllers/MessagesApp.luau` (new) | The app. |
+| `PhoneController`, `NavigationController` (`guiding()`), `Net`, `Template` (`MessageState`), `Apps` (Messages available), `DevService` ("Messages" Tick/Reset/Thanks) | Wiring. |
+
+### Tests (Lune, 209 passed)
+
+Eight new: every job can be thanked and every customer introduces themselves; the words promise
+nothing (no "$", XP, sale, discount, "limited", "free", no "can you"); thank-yous by quality,
+relationship, chance and cooldowns; introductions once and only when ready; shop news only about
+real, open, unowned products, each once, a shop at most hourly, nothing from strangers; community
+only about real events; one message at a time, the quiet after joining, a small first inbox;
+retention keeps introductions, old saves are safe, the service never pays.
+
+### Checks in Studio (one player, play, 2026-12-12)
+
+Screenshots: `phase74-messages/` in the shared notes folder. The place was saved as version 413.
+
+- **Level 5 unlock:** levels 1 and 4 got nothing; at level 5 the level-up card announced Messages
+  and the first inbox came 3 s later (Mr. Cooper's and Mrs. Grant's introductions, Mr. Collins's
+  Running Club invitation). The app's badge showed them.
+- **Portraits and names** right in the inbox and conversations.
+- **Thank-yous:** after a finished dog walk, Mr. Davis's own line came 37 s later with "View in
+  Contacts"; cash, XP and stars didn't change when it came. After a finished garden job for Priya
+  Shah, one of the "great" lines. One finished leaf-blowing job for Mrs. Henderson brought none
+  (the 60% chance).
+- **None for unfinished jobs:** two cancelled jobs and one quit (−1 star) brought no thank-you.
+- **Introductions** came once each, only from customers the player could work for and hadn't met.
+- **Shop news** with the bike owned: no bike message; the running shoes line, the Professional
+  range line, then single Threads and Hartwell products, all on sale at level 5.
+- **Community:** the Running Club invitation, then Mrs. Foster's park message.
+- **Read state:** opening Mr. Cooper's conversation marked only his message read on the server;
+  Mark all as read left 0 unread and cleared the badge.
+- **Order:** the newest conversation first; Miss Harper's six messages in one conversation.
+- **Respawn:** all messages kept, nothing sent again.
+- **Buttons:** directions to Spoke & Pedal drew the gold trail and closed the phone; during a
+  grocery delivery, the park directions left the job's card and trail alone and showed after the
+  job was cancelled; "View in Shopping" opened Performance Runners; "Open Community" opened the
+  Running Club; "View in Contacts" opened Contacts.
+- **No interference:** a call rang over the Messages app as usual; nothing came during the job.
+- **The empty inbox** screen.
+- **Console:** no script errors.
+
+### Changed from the brief
+
+- **Mr. Davis's line** is "Thanks for taking care of Pepper. **She** certainly enjoyed **her**
+  walk!" The brief had "He … his", but Mr. Davis's call already says "My dog Pepper … **She** needs
+  a good walk", and customer records weren't to change. Say if you'd rather Pepper be "he"
+  everywhere.
+- **Mr. Russo's messages** are store news, not products: Maple Market sells nothing in the game.
+
+### Limitations
+
+- "View in Contacts" opens Contacts at the top of the list, not at that customer.
+- Thank-yous are decided when the job ends; if the player leaves within the 20 to 45 s delay, that
+  thank-you is lost (it was never saved). The cooldown is still counted.
+- A player who jumps several levels at once (Studio's dev buttons) gets the later introductions
+  one at a time, about 5 min apart.
+
+### Open for you
+
+1. **Review Phase 7.4** and the defaults above. Phase 7.5 isn't started until you have.
+2. **The published game:** messages, read state and the one-time history kept after rejoining
+   (Studio doesn't save).
+3. **Two players:** each sees only their own messages.
+4. **A phone:** the inbox, conversations and buttons easy to tap and scroll.
+
+## Phase 7.3 carried items (2026-12-12)
+
+- **The ~15 s outfit delay on a new server: fixed.** The outfit waited for all 46 on-demand pieces
+  (36 furniture, 10 worn pieces including the cap). `PropService` now builds the worn pieces first
+  (`waitForWearPieces`), and `WardrobeService.dress` waits only for those. Measured on a new server:
+  the beanie on at 8.2 s (game time), all 46 pieces at 14.8 s. Before, the outfit came at about 15 s.
+  Furniture is unchanged (`waitForHomePieces`).
+- **The charcoal beanie look** is backed up: a copy in `ServerStorage.PropLooksBackup.ThreadsBeanie`
+  (saved in the place), which `PropService` uses if `PropLooks.ThreadsBeanie` is ever missing, and
+  a command-bar recipe in [CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md). Not regenerated.
+- **Carried to Phase 7.6** (in MASTER_TEST_CHECKLIST.md): two players seeing clothing, the outfit
+  kept in the published game, a phone check, the 12 newer pieces on the other four body types, a
+  complete Running Club run while dressed, and the actual level 10 cap award.
 
 ## Later (not in Milestone 7)
 

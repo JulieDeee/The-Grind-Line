@@ -19,6 +19,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
+local MessageService = require(script.Parent.MessageService)
 local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local ProgressionService = require(script.Parent.ProgressionService)
@@ -113,6 +114,14 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 	end,
 	ClearItems = function(player)
 		InventoryService.devClear(player)
+	end,
+	-- The Messages app (7.4): { "Tick" } the due message now, { "Reset" } an empty inbox and history,
+	-- { "Thanks", { npcId, jobId, quality, jobsDone } } a thank-you as if that job had just finished.
+	Messages = function(player, arg)
+		if type(arg) ~= "table" or type(arg[1]) ~= "string" then
+			return
+		end
+		report(player, `Messages {arg[1]}: {tostring(MessageService.dev(player, arg[1], arg[2]))}`)
 	end,
 	SetStars = function(player, stars)
 		if type(stars) ~= "number" then

@@ -568,6 +568,28 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | Studio (play): console has no script errors | Claude | ✅ |
 | Rojo: Studio matches disk (130 scripts) | Claude | ✅ |
 
+**Phase 7.4 (2026-12-12): the Messages app.** Screenshots: notes folder, `phase74-messages/`.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: every job has thank-yous and every customer an introduction; the words promise nothing and sell nothing; thank-yous by quality, relationship, chance and cooldowns; introductions once and only when ready; shop news only real, open, unowned products, each once; community only real events; one message at a time, quiet after joining, first inbox at most 3; retention keeps introductions; old saves safe; the service never pays | Claude | ✅ 209 passed |
+| Studio (play): nothing at levels 1 and 4; at level 5 the card announces Messages and the first inbox comes (2 introductions, the Running Club invitation); the app's badge | Claude | ✅ |
+| Studio (play): portraits, names, previews, "Just now", unread counts; newest conversation first; one conversation per sender | Claude | ✅ |
+| Studio (play): a thank-you 35 to 37 s after a finished job (Mr. Davis's own line, then Priya Shah's); cash, XP and stars unchanged when it comes | Claude | ✅ |
+| Studio (play): no thank-you after two cancelled jobs and one quit | Claude | ✅ |
+| Studio (play): introductions once each, only from customers ready and not met | Claude | ✅ |
+| Studio (play): shop news with the bike owned: never the bike; running shoes, the Professional range, then single products, all on sale at the player's level | Claude | ✅ |
+| Studio (play): community: the Running Club invitation, Mrs. Foster's park message | Claude | ✅ |
+| Studio (play): opening a conversation marks only that sender read (server); Mark all as read leaves 0 and clears the badge | Claude | ✅ |
+| Studio (play): respawn keeps every message and sends nothing again | Claude | ✅ |
+| Studio (play): buttons: directions (gold trail, phone closes), View in Shopping (the product page), Open Community, View in Contacts | Claude | ✅ |
+| Studio (play): during a job, a Directions button leaves the job's card and trail alone; the directions show after the job ends | Claude | ✅ |
+| Studio (play): a call rings over the Messages app as usual; nothing arrives during a job | Claude | ✅ |
+| Studio (play): the empty inbox screen | Claude | ✅ |
+| Studio (play): a fresh server puts the outfit on at 8.2 s (was about 15 s); all 46 pieces done at 14.8 s; the beanie keeps its approved look | Claude | ✅ |
+| Studio (play): console has no script errors | Claude | ✅ |
+| Rojo: Studio matches disk (134 scripts) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -587,6 +609,23 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | ⏳ On a phone, a fully furnished home and scrolling Shopping's Home tab: smooth, memory steady (Studio's memory figures can't stand in for a phone) | You (Part D) |
 | ⏳ Two players buying furniture at once on a fresh server: each gets their own pieces (the server builds the furniture about 15 s after it starts) | Part B |
 | ⏳ A fresh save played for real for 30 minutes: something new about every 10 minutes | Claude (7.6) |
+| ⏳ Messages kept after rejoining: the list, read state, introductions and products never sent twice (published game; Studio doesn't save) | You (Part C) |
+| ⏳ Two players: each sees only their own messages; one's thank-you never reaches the other | Part B |
+| ⏳ Messages on a phone: the inbox, a conversation, Mark all as read and the buttons easy to tap; the list scrolls | You (Part D) |
+| ⏳ A real hour of play at level 5 or more: how many messages come, and whether that feels right (the defaults in MILESTONE_7_PLAN.md, Phase 7.4) | Claude (7.6), then you |
+
+**Carried to Phase 7.6 (from the Phase 7.3 approval, 2026-12-12).** All six are rows above; Phase
+7.6 closes them:
+1. Two players see each other's clothing (Part B).
+2. The outfit kept in the published game (Part C).
+3. A real phone check (Part D).
+4. The 12 newer pieces on R15 classic, Rthro-shaped, slim and R6 bodies.
+5. A complete Running Club run while dressed.
+6. The actual level 10 cap award (switched on in Phase 7.5).
+
+The 7.3 loading delay is fixed (Phase 7.4 above) and the beanie look is backed up
+([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
+
 
 ## Part E: deferred
 

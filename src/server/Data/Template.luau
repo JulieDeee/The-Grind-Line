@@ -104,6 +104,10 @@ export type PlayerData = {
 		List: { { [string]: any } },
 		NextId: number,
 	},
+	-- What the Messages app has sent (Milestone 7.4, Util/MessageRules State): who has introduced
+	-- themselves, what was advertised, the last times. Kept apart from the list, so trimming old
+	-- messages never brings one back. Started: when the first inbox was sent (nil until level 5).
+	MessageState: { [string]: any },
 	FirstJoinTime: number,
 	LastJoinTime: number,
 }
@@ -154,6 +158,7 @@ local Template: PlayerData = {
 	Homes = { Current = "Studio1A", Layouts = {} },
 	Wardrobe = { Worn = {}, HideHair = false },
 	Messages = { List = {}, NextId = 1 },
+	MessageState = { Intros = {}, Advertised = {}, Community = {}, ThanksBy = {}, ShopBy = {} },
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }
