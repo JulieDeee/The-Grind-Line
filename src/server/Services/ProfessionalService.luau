@@ -20,6 +20,8 @@ local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
+local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
+local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
@@ -96,6 +98,23 @@ local function viewFor(player: Player)
 		sk.level, sk.nextAt, sk.toNext, sk.levelFraction, sk.maxLevel =
 			p.level, p.nextAt, p.toNext, p.fraction, p.max
 	end
+	-- (Milestone 9.2) the course in progress, and the courses and certificates held
+	local activeId, jobs = Qualifications.active(data, QualConfig.courseById)
+	local active = if activeId then QualConfig.courseById[activeId] else nil
+	(view :: any).career = {
+		training = if active
+			then {
+				id = active.id,
+				skill = active.skill,
+				name = active.name,
+				jobs = jobs,
+				of = active.jobs,
+				minPercent = active.minPercent,
+			}
+			else nil,
+		trained = Qualifications.held(data, "Trained", QualConfig.courseById),
+		certified = Qualifications.held(data, "Certified", QualConfig.certificationById),
+	}
 	return view
 end
 

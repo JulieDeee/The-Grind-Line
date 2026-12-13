@@ -15,8 +15,8 @@ published-game, persistence and physical-device checks stay open).
 | Phase | What | State |
 |---|---|---|
 | 9.1 | Skill levels, the Skills app cards, level-up toast, profile levels, Skilled and Expert | Done (section 8) |
-| 9.2 | Training Center courses | Next |
-| 9.3 | Certification Office, certificates, achievements | |
+| 9.2 | Training Center courses | Done (section 9) |
+| 9.3 | Certification Office, certificates, achievements | Next |
 | 9.4 | Career guidance and the reusable center architecture | |
 | 9.5 | Testing and the Milestone 9 closeout | |
 
@@ -158,7 +158,43 @@ Gardening job at 95% raised Landscaping to 5 and Customer Service to 2, with bot
 Skilled unlocked once; the Skills app's Overview and My Skills screens drew as described; no new
 errors.
 
-## 9. Testing (whole milestone)
+## 9. Phase 9.2: Training Center courses (done)
+
+- `Config/Qualifications`: a course and a certification for each of the seven skills, each naming
+  its skill, tier ("Foundation") and center. Course names: Landscaping Fundamentals, Property
+  Maintenance Fundamentals, Professional Cleaning Fundamentals, Automotive Care Fundamentals,
+  Animal Care Fundamentals, Logistics Fundamentals, Customer Service Fundamentals.
+- `Config/CareerCenters`: Maplewood Community Center (open, foundation tier, its two desks) and
+  Westbridge Enterprise Center (planned only, no desks, its future services listed).
+- `Util/Qualifications`: `canEnroll`, `enroll`, `drop`, `counts`, `recordJob`, `recent`,
+  `certChecks`, `canCertify`, `certify`, `held`, `meets`. Pure and Lune-tested.
+- Save data: `Training = { Course, Jobs }`, `Trained = { [id] = time }`, `Certified = { [id] =
+  time }`, added for every player through the template.
+- CareerService: a ProximityPrompt ("Training courses", E) at the Training Center's instructor
+  desk opens the desk sheet. Starting a course needs the player at the desk; the server checks
+  everything. After each confirmed finished assignment, a course counts it only if the job gave
+  that skill at 85% or better ("Landscaping Fundamentals: 1 of 3 assignments"); the third finishes
+  it ("Course complete: you're trained in Landscaping"). Other jobs are done and paid as usual.
+- The desk sheet (CareerController): forest green, gold and cream like the Community Board; your
+  course with "Drop this course"; each skill's course with its state (ready, in progress, trained,
+  or what it needs). Closes with X or by walking away. Fits phone screens (at most 86% of the
+  screen's height, scrolls).
+- The Skills app's Career tab: a Training card with the course in progress, its bar, "Drop this
+  course", and the courses finished. Profiles carry the courses and certificates held (shown in
+  9.3).
+- Studio-only `OpenDesk` dev action ("Training" or "Certification"). Place version 456.
+- **One small call I made:** a course needs only the skill at level 3, not player level 10, so a
+  player can train before the Skills app opens. The desk shows their progress and every counted
+  assignment gets a toast.
+
+Checks: Lune 255 passed (including: only qualifying jobs count, other skills' jobs aren't blocked,
+84% doesn't count, finishing is once, a saved course carries over, nothing touches pay, XP, skill XP,
+stars or jobs, enrolling needs the desk). Studio: the prompt (pressing E at the desk) opened the
+sheet; a course started from its button; real jobs: Landscaping at 80% and an Apartment Cleaning job
+didn't count, three Landscaping jobs at 95% counted 1, 2 and finished; the course dropped from the
+phone; no new errors.
+
+## 10. Testing (whole milestone)
 
 - Lune: thresholds and levels; course progress (only qualifying jobs at the required quality count,
   once per job, never abandoned or partial ones); certification requirements; next steps; nothing
@@ -167,7 +203,7 @@ errors.
   training at once.
 - Published game: levels, courses and certificates kept after rejoining (added to the guide).
 
-## 10. Not in Milestone 9
+## 11. Not in Milestone 9
 
 Westbridge and Levels 11+, business ownership, employees, financing, contracts (the City Contracts
 desk), cars and vans, fuel, maintenance, insurance, fleets, Robux, certified-only assignments, and

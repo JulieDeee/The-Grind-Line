@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Theme.Colors
@@ -456,15 +457,68 @@ local function career(body: Instance)
 		TextSize = 12,
 	})
 
-	local later = card(body, 3, "Later")
+	-- (9.2) training: the course in progress and the courses finished
+	local held = view.career or {}
+	local names: { [string]: string } = {}
+	for _, sk in view.skills do
+		names[sk.id] = `{sk.icon} {sk.name}`
+	end
+	local train = card(body, 3, "Training")
+	heading(train, 1, "TRAINING")
+	if type(held.training) == "table" then
+		local t = held.training
+		line(train, 2, { Text = tostring(t.name), Font = F.Heavy, TextSize = 16 })
+		line(train, 3, {
+			Text = `{t.jobs} of {t.of} assignments done. Your next {names[t.skill] or t.skill} jobs at `
+				.. `{t.minPercent}% or better count. Every other job is open as usual.`,
+			TextColor3 = INK_MUTED,
+			TextSize = 12,
+		})
+		bar(train, 4, if (t.of or 0) > 0 then t.jobs / t.of else 0)
+		local drop = make("TextButton", {
+			Name = "Drop",
+			LayoutOrder = 5,
+			Size = UDim2.new(1, 0, 0, TOUCH),
+			BackgroundColor3 = C.White,
+			Text = "Drop this course",
+			TextColor3 = ORANGE_DARK,
+			Font = F.Bold,
+			TextSize = 14,
+			Parent = train,
+		}, {
+			corner(12),
+			make(
+				"UIStroke",
+				{ Color = ORANGE, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+			),
+		})
+		drop.Activated:Connect(function()
+			Net.event("CareerAction"):FireServer("Drop")
+		end)
+	else
+		line(train, 2, {
+			Text = "Free courses at the Community Center's Training Center (north wing), once a skill is at "
+				.. "level 3. A course is your next 3 assignments in that skill at 85% or better.",
+			TextColor3 = INK_MUTED,
+			TextSize = 12,
+		})
+	end
+	local trained = {}
+	for _, id in held.trained or {} do
+		local course = Qualifications.courseById[id]
+		table.insert(trained, if course then names[course.skill] or course.name else id)
+	end
+	if #trained > 0 then
+		line(train, 6, { Text = `Trained: {table.concat(trained, ", ")}`, Font = F.Bold, TextSize = 13 })
+	end
+
+	local later = card(body, 4, "Later")
 	heading(later, 1, "CAREER DEVELOPMENT")
 	line(later, 2, {
-		Text = "Professional training and career opportunities will become available in a future update. "
-			.. "Your experience so far will count toward them.",
+		Text = "More career services will open in a future update. Your experience so far will count toward them.",
 		TextSize = 13,
 	})
 	local coming = {
-		{ "🏫", "Professional training" },
 		{ "📜", "Certifications" },
 		{ "💼", "Career opportunities" },
 	}

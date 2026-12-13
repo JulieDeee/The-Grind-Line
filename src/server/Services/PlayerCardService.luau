@@ -20,6 +20,8 @@ local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PublicProfile = require(ReplicatedStorage.Shared.Util.PublicProfile)
+local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
+local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
@@ -86,6 +88,12 @@ function PlayerCardService.cardFor(target: Player): PublicProfile.Card?
 		summary = WorkHistory.summary,
 		levelOf = function(xp: number): number
 			return SkillLevels.levelFor(xp)
+		end,
+		qualifications = function(save: any)
+			return {
+				trained = Qualifications.held(save, "Trained", QualConfig.courseById),
+				certified = Qualifications.held(save, "Certified", QualConfig.certificationById),
+			}
 		end,
 	})
 end

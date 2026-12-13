@@ -172,6 +172,12 @@ local Template: PlayerData = {
 	},
 	Events = {},
 	Weekly = { Week = "", Jobs = 0 },
+	-- (Milestone 9) Training: the course in progress (a Config/Qualifications course id, "" for
+	-- none) and its qualifying assignments so far. Trained / Certified: id -> os.time() finished or
+	-- issued; never removed.
+	Training = { Course = "", Jobs = 0 },
+	Trained = {},
+	Certified = {},
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },

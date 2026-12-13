@@ -65,6 +65,9 @@ local PhoneLayout = require("../src/shared/Util/PhoneLayout")
 local Invites = require("../src/shared/Util/Invites")
 local Leaderboards = require("../src/shared/Util/Leaderboards")
 local SkillLevels = require("../src/shared/Util/SkillLevels")
+local QualConfig = require("../src/shared/Config/Qualifications")
+local QualRules = require("../src/shared/Util/Qualifications")
+local CareerCenters = require("../src/shared/Config/CareerCenters")
 local PublicProfile = require("../src/shared/Util/PublicProfile")
 
 local passed, failed = 0, 0
@@ -7087,6 +7090,211 @@ test("skills 9.1: levels are recognition only", function()
 	eq(skilled.requirement.stat .. skilled.requirement.count, "TopSkillLevel5", "Skilled: any skill at 5")
 	eq(Achievements.byId.CareerExpert.requirement.count, 10, "Expert: any skill at 10")
 	eq(skilled.reward, nil, "no reward")
+end)
+
+-- Milestone 9.2: training courses ------------------------------------------------------------------
+
+test("training 9.2: one free course per skill at the Community Center, as approved", function()
+	eq(#QualConfig.COURSES, #Skills.LIST, "a course for every skill")
+	local seen = {}
+	for _, course in QualConfig.COURSES do
+		assert(Skills.isSkill(course.skill), `{course.id} names a real skill`)
+		assert(not seen[course.skill], `one Maplewood course for {course.skill}`)
+		seen[course.skill] = true
+		eq(course.skillLevel, 3, `{course.id}: skill level 3`)
+		eq(course.jobs, 3, `{course.id}: 3 assignments`)
+		eq(course.minPercent, 85, `{course.id}: 85% or better`)
+		eq(course.fee, 0, `{course.id}: free`)
+		eq(course.tier, "Foundation", `{course.id}: foundation tier`)
+		assert(CareerCenters.byId[course.center], `{course.id}: a real center`)
+		eq(CareerCenters.byId[course.center].status, "Open", `{course.id}: at an open center`)
+	end
+	eq(#QualConfig.coursesAt("MaplewoodCommunityCenter"), 7, "all seven at the Community Center")
+	eq(#QualConfig.coursesAt("WestbridgeEnterpriseCenter"), 0, "nothing at Westbridge yet")
+end)
+
+test("training 9.2: starting, counting only qualifying assignments, finishing, dropping", function()
+	local courses = QualConfig.courseById
+	local course = courses.LandscapingCourse
+	local data = { Training = { Course = "", Jobs = 0 }, Trained = {}, Certified = {} }
+	local ok, why = QualRules.canEnroll(data, course, 2, courses)
+	eq(ok, false, "not at level 2")
+	eq(why, "Level", "says why")
+	ok = QualRules.canEnroll(data, course, 3, courses)
+	eq(ok, true, "level 3 can start")
+	QualRules.enroll(data, course)
+	eq(QualRules.active(data, courses), "LandscapingCourse", "on")
+	-- one course at a time
+	local _, busy = QualRules.canEnroll(data, courses.CleaningCourse, 9, courses)
+	eq(busy, "Busy", "one course at a time")
+	local _, active = QualRules.canEnroll(data, course, 9, courses)
+	eq(active, "Active", "already on")
+	-- what counts
+	local good = { skills = { Landscaping = 25, CustomerService = 5 }, percent = 85 }
+	local low = { skills = { Landscaping = 25, CustomerService = 5 }, percent = 84 }
+	local other = { skills = { Cleaning = 30, CustomerService = 5 }, percent = 100 }
+	eq(QualRules.recordJob(data, low, 100, courses), nil, "84% doesn't count")
+	eq(
+		QualRules.recordJob(data, other, 100, courses),
+		nil,
+		"another skill's job doesn't count (and isn't blocked)"
+	)
+	eq(QualRules.recordJob(data, { percent = 100 }, 100, courses), nil, "no award, no count")
+	local result, n = QualRules.recordJob(data, good, 100, courses)
+	eq(result .. n, "Counted1", "85% counts")
+	eq(data.Training.Jobs, 1, "saved")
+	-- carries on between sessions: the save alone says where it is
+	local reloaded = { Training = { Course = "LandscapingCourse", Jobs = 1 }, Trained = {} }
+	eq(select(2, QualRules.active(reloaded, courses)), 1, "kept after rejoining")
+	QualRules.recordJob(data, good, 101, courses)
+	result, n = QualRules.recordJob(data, good, 102, courses)
+	eq(result .. n, "Finished3", "the third finishes it")
+	eq(data.Trained.LandscapingCourse, 102, "trained for good, with the time")
+	eq(QualRules.active(data, courses), nil, "no course on now")
+	eq(select(2, QualRules.canEnroll(data, course, 9, courses)), "Trained", "can't take it twice")
+	eq(QualRules.recordJob(data, good, 103, courses), nil, "nothing counts after")
+	eq(data.Trained.LandscapingCourse, 102, "the time doesn't change")
+	-- dropping
+	QualRules.enroll(data, courses.CleaningCourse)
+	QualRules.recordJob(data, other, 104, courses)
+	QualRules.drop(data)
+	eq(QualRules.active(data, courses), nil, "dropped")
+	eq(data.Trained.CleaningCourse, nil, "not trained")
+	-- a saved course that no longer exists is no course
+	eq(QualRules.active({ Training = { Course = "Gone", Jobs = 2 } }, courses), nil, "unknown course")
+end)
+
+test("training 9.2: never changes pay, XP, skill XP, stars or jobs", function()
+	local fs = require("@lune/fs")
+	for _, path in
+		{
+			"src/shared/Util/Qualifications.luau",
+			"src/shared/Config/Qualifications.luau",
+			"src/shared/Config/CareerCenters.luau",
+			"src/server/Services/CareerService.luau",
+		}
+	do
+		local source = fs.readFile(path)
+		for _, banned in
+			{
+				"EconomyService",
+				"addCash",
+				"addXp",
+				"Skills.add(",
+				"ReputationService",
+				".Cash",
+				"TotalXP",
+				"Stars",
+				"CallService",
+			}
+		do
+			eq(source:find(banned, 1, true), nil, `{path} never uses {banned}`)
+		end
+		-- reads skill XP (for levels) but never writes it
+		eq(source:find("SkillXP%b[]%s*=[^=]"), nil, `{path} never writes skill XP`)
+		eq(source:find("SkillXP%s*=[^=]"), nil, `{path} never replaces skill XP`)
+	end
+	local source = fs.readFile("src/server/Services/CareerService.luau")
+	assert(
+		source:find("nearDesk(player, desk)", 1, true),
+		"enrolling and certifying need the player at the desk"
+	)
+end)
+
+test("certifications 9.3: requirements as approved, permanent", function()
+	local courses = QualConfig.courseById
+	eq(#QualConfig.CERTIFICATIONS, 7, "one per skill")
+	for _, cert in QualConfig.CERTIFICATIONS do
+		eq(
+			cert.skillLevel .. "/" .. cert.rated .. "/" .. cert.average .. "/" .. cert.fee,
+			"5/5/90/0",
+			cert.id
+		)
+		assert(
+			courses[cert.course] and courses[cert.course].skill == cert.skill,
+			`{cert.id} needs its own course`
+		)
+	end
+	local cert = QualConfig.certificationById.LandscapingCertified
+	local function save(recent)
+		return {
+			Trained = { LandscapingCourse = 1 },
+			Certified = {},
+			SkillStats = { Landscaping = { recent = recent } },
+		}
+	end
+	local ok, why = QualRules.canCertify(save({ 95, 95, 95, 95, 95 }), cert, 4, courses)
+	eq(why, "Level", "level 5 needed")
+	ok, why = QualRules.canCertify(
+		{ Trained = {}, SkillStats = { Landscaping = { recent = { 99, 99, 99, 99, 99 } } } },
+		cert,
+		5,
+		courses
+	)
+	eq(why, "Course", "the course needed")
+	ok, why = QualRules.canCertify(save({ 100, 100, 100, 100 }), cert, 5, courses)
+	eq(why, "Rated", "at least 5 rated assignments")
+	ok, why = QualRules.canCertify(save({ 90, 90, 89, 90, 90 }), cert, 5, courses)
+	eq(why, "Average", "89.8% isn't 90%")
+	ok = QualRules.canCertify(save({ 90, 90, 90, 90, 90 }), cert, 5, courses)
+	eq(ok, true, "exactly 90% over 5 is enough")
+	-- only the recent ones count (the save keeps the last 20)
+	local twenty = {}
+	for i = 1, 20 do
+		twenty[i] = if i <= 2 then 70 else 95
+	end
+	local avg, n = QualRules.recent(save(twenty), "Landscaping")
+	eq(n, 20, "up to 20")
+	eq(math.floor(avg * 10), 925, "their average")
+	local data = save({ 92, 92, 92, 92, 92 })
+	QualRules.certify(data, cert, 500)
+	QualRules.certify(data, cert, 900)
+	eq(data.Certified.LandscapingCertified, 500, "issued once, never changed")
+	eq(select(2, QualRules.canCertify(data, cert, 5, courses)), "Certified", "already")
+	-- a later quality drop doesn't take it away
+	data.SkillStats.Landscaping.recent = { 10, 10, 10, 10, 10 }
+	eq(QualRules.isCertified(data, cert.id), true, "permanent")
+	eq(
+		table.concat(QualRules.held(data, "Certified", QualConfig.certificationById), ","),
+		"LandscapingCertified",
+		"held"
+	)
+	-- the one requirement check later content uses
+	local levels = function(skill)
+		return if skill == "Landscaping" then 6 else 1
+	end
+	eq(QualRules.meets(data, { certified = "LandscapingCertified" }, levels), true, "certified")
+	eq(QualRules.meets(data, { certified = "CleaningCertified" }, levels), false, "not certified")
+	eq(QualRules.meets(data, { skill = "Landscaping", skillLevel = 6 }, levels), true, "level")
+	eq(QualRules.meets(data, { skill = "Landscaping", skillLevel = 7 }, levels), false, "level too low")
+	eq(QualRules.meets(data, { trained = "LandscapingCourse" }, levels), true, "trained")
+end)
+
+test("centers 9.4: Maplewood open, Westbridge planned only", function()
+	local maplewood = CareerCenters.byId.MaplewoodCommunityCenter
+	eq(maplewood.status, "Open", "Maplewood open")
+	eq(maplewood.tier, "Foundation", "foundation")
+	eq(
+		maplewood.desks.Training .. "," .. maplewood.desks.Certification,
+		"CareerTraining,Certifications",
+		"its desks"
+	)
+	local westbridge = CareerCenters.byId.WestbridgeEnterpriseCenter
+	eq(westbridge.status, "Planned", "Westbridge not built")
+	eq(next(westbridge.desks), nil, "no desks")
+	eq(#CareerCenters.open(), 1, "one open center")
+	for _, offer in
+		{
+			"AdvancedTraining",
+			"SpecializedCertification",
+			"BusinessRegistration",
+			"Licensing",
+			"EmployeeRecruitment",
+			"CommercialContracts",
+		}
+	do
+		assert(table.find(westbridge.offers, offer), `Westbridge plans {offer}`)
+	end
 end)
 
 -- Milestone 8.2: community activities -------------------------------------------------------------

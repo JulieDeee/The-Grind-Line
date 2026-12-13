@@ -15,6 +15,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local AchievementService = require(script.Parent.AchievementService)
 local CallService = require(script.Parent.CallService)
+local CareerService = require(script.Parent.CareerService)
 local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
 local EventService = require(script.Parent.EventService)
@@ -215,6 +216,16 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		ProfessionalService.send(player)
 		AchievementService.check(player)
 		report(player, `{skill} skill XP set to {math.floor(xp)}`)
+	end,
+	-- (Milestone 9) Takes the player to a Community Center desk and opens it ("Training" or
+	-- "Certification"), as its prompt does.
+	OpenDesk = function(player, kind)
+		if kind ~= "Training" and kind ~= "Certification" then
+			return
+		end
+		if not CareerService.devOpen(player, kind) then
+			report(player, `No {kind} desk in this place`)
+		end
 	end,
 	-- Fitness (Milestone 5A.3): sets Fitness XP directly (0 to 100,000), or to the start of a Fitness
 	-- level (1 to 10). Walking speed follows at once (MovementService). The report says the result.

@@ -31,7 +31,7 @@ export type Card = {
 		largestRoute: number,
 		topSkills: { Skill }, -- up to 3, most experience first
 		earnings: number?, -- only with Settings.ShowEarnings
-		-- (Milestone 9) skill ids the player has finished the course for, and is certified in
+		-- (Milestone 9) the course and certification ids the player holds (Config/Qualifications)
 		trained: { string }?,
 		certified: { string }?,
 	},
