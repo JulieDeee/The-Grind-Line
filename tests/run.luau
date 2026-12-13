@@ -6984,6 +6984,7 @@ test("social 8: a public profile never carries cash, the Bank, inventory or the 
 		level = true, -- (9) a top skill's level
 		trained = true, -- (9) skill ids
 		certified = true, -- (9) skill ids
+		weeklyGoals = true, -- (10.4) weeks with all weekly goals done (an emblem, like achievements)
 		earnings = true,
 		fitness = true,
 		runs = true,
@@ -7833,6 +7834,114 @@ test("featured skill 10.3: every skill once a week, +25% skill XP only, no cash 
 	end
 	local view = fs.readFile("src/server/Services/ProfessionalService.luau")
 	eq(view:find("Retention.featuredSkill(os.time())", 1, true) ~= nil, true, "the Skills app is told")
+end)
+
+test("weekly goals 10.4: optional, counted once, rewarded once, nothing lost", function()
+	local Retention = require("../src/shared/Config/Retention")
+	-- three goals a week, one from each slot, every goal reachable by anyone who plays
+	for week = 0, 8 do
+		local goals = Retention.goalsFor(week)
+		eq(#goals, 3, "three goals")
+		for _, g in goals do
+			eq(g.target >= 1 and g.target <= 10, true, `{g.id} target`)
+			eq(
+				g.text:lower():find("streak") == nil and g.text:lower():find("daily") == nil,
+				true,
+				"no streaks"
+			)
+		end
+	end
+	-- recording: each job counts once per goal, even if reported twice (the course after the job)
+	local data: any = {}
+	local key, week = "2026_51", 2919
+	local goals = Retention.goalsFor(week)
+	local growth = goals[3]
+	local newly, finished = Retention.record(data, key, week, { "Job", "Featured" }, "job1")
+	eq(data.Goals.Week, key, "this week's state")
+	Retention.record(data, key, week, { "Course" }, "job1")
+	if table.find(growth.kinds, "Course") and table.find(growth.kinds, "Featured") then
+		eq(data.Goals.Progress[growth.id], 1, "a featured job counted for a course counts once")
+	end
+	eq(finished, false, "not finished yet")
+	-- finish everything: a week is completed once
+	local done = false
+	for i = 1, 12 do
+		local _, f = Retention.record(
+			data,
+			key,
+			week,
+			{ "Job", "Excellent", "Perfect", "Featured", "Course", "Event" },
+			`j{i}`
+		)
+		if f then
+			eq(done, false, "finished only once")
+			done = true
+		end
+	end
+	eq(done, true, "all three done")
+	eq(data.Goals.Weeks, 1, "one week on the profile")
+	local _, again = Retention.record(data, key, week, { "Job" }, "late")
+	eq(again, false, "never rewarded twice in a week")
+	-- a new week starts over; weeks completed and rewards are never reduced
+	data.Goals.Rewards = { "ThreadsSunglasses" }
+	Retention.record(data, "2026_52", week + 1, { "Job" }, "n1")
+	eq(data.Goals.Weeks, 1, "kept")
+	eq(#data.Goals.Rewards, 1, "kept")
+	eq(data.Goals.Completed, false, "a new week")
+	-- an unfinished week just ends: no penalty, nothing taken
+	Retention.record(data, "2026_54", week + 3, { "Job" }, "n2")
+	eq(data.Goals.Weeks, 1, "missing weeks costs nothing")
+	-- the reward track: existing, cosmetic shop pieces, skipping owned ones
+	for _, id in Retention.WEEKLY_REWARDS do
+		local item = Lifestyle.get(id)
+		eq(item ~= nil, true, `{id} exists`)
+		if item then
+			eq(
+				item.category == "Clothing" or item.category == "Accessory" or item.category == "Furniture",
+				true,
+				`{id} is cosmetic`
+			)
+			eq(item.price > 0 and item.price <= 100, true, `{id} is a modest piece`)
+		end
+	end
+	eq(
+		Retention.nextReward(function(id)
+			return id == "ThreadsSunglasses"
+		end),
+		"NaturalRetreatPottedFern",
+		"skips owned"
+	)
+	eq(
+		Retention.nextReward(function()
+			return true
+		end),
+		nil,
+		"after the track: the emblem only"
+	)
+	-- the view
+	local view = Retention.view(data, "2026_54", week + 3, 3600)
+	eq(#view.goals, 3, "three rows")
+	eq(view.weeks, 1, "weeks completed")
+	-- the server: no cash, XP or skill XP; counted from confirmed events only
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/RetentionService.luau")
+	for _, banned in { "addCash", "addXp", "TotalXP", "SkillXP", "data.Cash" } do
+		eq(service:find(banned, 1, true), nil, `RetentionService never uses {banned}`)
+	end
+	eq(service:find("JobService.onCompleted", 1, true) ~= nil, true, "finished, paid jobs")
+	eq(
+		fs.readFile("src/server/Services/CareerService.luau")
+			:find('RetentionService.record(player, { "Course" }', 1, true) ~= nil,
+		true,
+		"course counts"
+	)
+	eq(
+		fs.readFile("src/server/Services/EventService.luau")
+			:find('RetentionService.record, player, { "Event" }', 1, true) ~= nil,
+		true,
+		"events, once a run"
+	)
+	eq(fs.readFile("src/server/Data/Template.luau"):find("Goals = {", 1, true) ~= nil, true, "the save")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

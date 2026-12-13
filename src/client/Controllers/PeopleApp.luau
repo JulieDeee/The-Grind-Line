@@ -576,6 +576,10 @@ local function profilePage(body: Instance, userId: number)
 	stat(community, 1, "Fitness level", tostring(card.fitness.level))
 	stat(community, 2, "Running Club runs", tostring(card.fitness.runs))
 	stat(community, 3, "Achievements", `{#card.achievements.earned} of {card.achievements.total}`)
+	local weeks = tonumber(card.career.weeklyGoals) or 0
+	if weeks > 0 then
+		stat(community, 5, "Weekly goals", `🎯 {weeks} {if weeks == 1 then "week" else "weeks"} completed`)
+	end
 	local medals = {}
 	for _, id in card.achievements.earned do
 		local a = Achievements.byId[id]

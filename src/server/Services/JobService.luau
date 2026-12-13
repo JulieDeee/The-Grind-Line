@@ -2350,6 +2350,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		quality = quality,
 		percent = Quality.percent(quality),
 		skills = skills,
+		-- (Milestone 10.4) this job, once: weekly goals count each job at most once per goal
+		key = string.format("%s-%.3f", job.callId, job.acceptedAt),
 	}
 	for _, callback in completedCallbacks do
 		task.spawn(callback, player, info)

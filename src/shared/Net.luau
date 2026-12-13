@@ -148,6 +148,10 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- after every finished job.
 	GetSkills = "RemoteFunction",
 	SkillsUpdate = "RemoteEvent",
+	-- (Milestone 10.4, RetentionService) Weekly goals. Client -> server: () -> { goals = { id, text,
+	-- progress, target, done }, completed, weeks, endsIn }. Server -> client: GoalsUpdate with the same.
+	GetGoals = "RemoteFunction",
+	GoalsUpdate = "RemoteEvent",
 	-- (Milestone 8, InviteService and PlayerCardService)
 	-- Client -> server: () -> the other players here ({ userId, name, displayName, level, friend }),
 	-- leaving out anyone either side has blocked.

@@ -30,6 +30,7 @@ local AchievementService = require(script.Parent.AchievementService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local MetricsService = require(script.Parent.MetricsService)
+local RetentionService = require(script.Parent.RetentionService)
 local ProfessionalService = require(script.Parent.ProfessionalService)
 
 local CareerService = {}
@@ -246,6 +247,7 @@ local function onJob(player: Player, info: { [string]: any })
 		result, jobs = Qualifications.recordJob(d, info, os.time(), QualConfig.courseById)
 	end)
 	if result and courseId then
+		RetentionService.record(player, { "Course" }, info.key) -- (10.4) a weekly goal may count it
 		local course = QualConfig.courseById[courseId]
 		if result == "Finished" then
 			toast(player, `Course complete: you're trained in {skillName(course.skill)}`)

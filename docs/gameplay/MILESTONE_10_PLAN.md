@@ -155,7 +155,7 @@ to earn, spend, save and reinvest.
 | **10.1 Analytics and the economy model** | `MetricsService` on Roblox's AnalyticsService: economy sources and sinks, a Level 1–10 funnel, job time, acceptance and declines, purchases, courses, certificates, events, sessions. `Util/EconomyModel` and its tests (the audit's tables from the real configs, the cherry-picking check). No gameplay change. | **Done 2026-12-13** (place version 465) |
 | **10.2 Course focus, and two proposals** | About 50% of calls in the course's skill, inside every existing call rule. The Welcome Back proposal and the Preferred Work estimate are written for your approval and **not built**. | **Done 2026-12-13** (version 465); proposals below await you |
 | **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | **Done 2026-12-13** (version 466) |
-| **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | |
+| **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | **Done 2026-12-13** (version 468) |
 | **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | |
 | **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | |
 
@@ -227,6 +227,41 @@ best-paid jobs per minute:
 - **Studio:** today's skill is Logistics. A perfect Hardware Delivery gave 38 Logistics skill XP
   (20 × 1.5 for quality + 8 featured); pay $45 and 20 XP were unchanged. The card showed on the
   phone.
+
+### 10.4 results
+
+- **Three goals a week,** the same for everyone, on the Community Board's weeks (Monday 00:00
+  UTC). One goal comes from each slot, in turn:
+
+| Slot | Goals (one each week) |
+|---|---|
+| Work | Finish 8 / 10 / 6 assignments |
+| Quality | Excellent or better on 3 / Perfect on 2 / Excellent or better on 4 |
+| Community and growth | Take part in a community event / 2 assignments for a training course or in the day's featured skill / 2 in the featured skill |
+
+- **Counted only from what the server already confirms once:** a finished, paid assignment; an
+  assignment counted toward a course; a community event finished and rewarded.
+  - Each job counts at most once per goal, by its own key, so a featured job that also counts for a
+    course can't count twice.
+- **Finishing all three in a week:**
+  - the week counts toward a **"Weekly goals: N weeks completed"** emblem on the public profile
+    (People app);
+  - the next piece on a reward track of **existing shop items** is given, skipping any already
+    owned: Sunglasses, Potted Fern, Beanie, Skyline Print, Canvas Backpack, Floor Lamp. That's
+    cosmetic only, given like the Level 10 cap: owned, never put on for you.
+  - Both happen once per week, in the same save change.
+- **No streaks.** An unfinished week just ends; completed weeks and gifts are never taken away. No
+  cash, XP or skill XP.
+- **Shown on the Community app's Events tab,** as a "Weekly goals · optional" card: progress, the
+  gift, the days left and "nothing is lost if a week ends unfinished". Toasts use the existing
+  career toast. New save field: `Goals` (filled in automatically).
+- **Analytics:** `WeeklyGoalDone` by goal.
+- **Studio:** this week's goals were Finish 8, Excellent on 3, and a community event.
+  - 8 test jobs (3 perfect, 5 at 90%) finished the first two; the 90% jobs correctly didn't count
+    as Excellent.
+  - An Evening Social finished the third.
+  - The gift (Sunglasses) was given once and couldn't be bought again ("You already own this").
+  - The profile showed 1 week, and the Community card showed all three ✅.
 
 ## Awaiting your approval (not built)
 

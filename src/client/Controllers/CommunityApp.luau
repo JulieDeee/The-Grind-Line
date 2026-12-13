@@ -53,6 +53,8 @@ local ctx: { [string]: any } = {}
 local tab: Tab = "Events"
 -- (8.3) This week's Community Board from LeaderboardService (LeaderboardUpdate), or nil.
 local weekly: { [string]: any }? = nil
+-- (Milestone 10.4) This week's goals from RetentionService (GoalsUpdate), or nil.
+local goals: { [string]: any }? = nil
 local onJob = false
 -- Reminder switches pressed but not yet confirmed by the server (event id -> the new value).
 local pendingReminder: { [string]: boolean } = {}
@@ -645,6 +647,58 @@ local function weeklyBoard(body: Instance, order: number): number
 	return order + 1
 end
 
+-- (Milestone 10.4) This week's optional goals: progress, and what finishing all three gives.
+local function weeklyGoals(body: Instance, order: number): number
+	ctx.sectionTitle(body, order, "Weekly goals · optional")
+	order += 1
+	local g = goals
+	if not g or type(g.goals) ~= "table" then
+		ctx.card(body, order, "Weekly goals", "Checking this week's goals…")
+		return order + 1
+	end
+	local p = panel(body, order, if g.completed then FOREST_LIGHT else C.White)
+	pad(p, 14, 12)
+	list(p, 6)
+	for i, row in g.goals do
+		local done = row.done == true
+		label({
+			LayoutOrder = i,
+			Text = `{if done then "✅" else "▫️"} {row.text}  ·  {math.min(
+				tonumber(row.progress) or 0,
+				tonumber(row.target) or 1
+			)}/{row.target}`,
+			TextColor3 = if done then FOREST_DARK else C.Navy,
+			Font = if done then Theme.Fonts.Bold else Theme.Fonts.Medium,
+			TextSize = 13,
+			Parent = p,
+		})
+	end
+	local days = math.max(1, math.ceil((tonumber(g.endsIn) or 0) / 86400))
+	label({
+		LayoutOrder = 10,
+		Text = if g.completed
+			then "All three done this week. Your gift is in your things, and the week is on your profile."
+			else `Finish all three for a gift (clothing, an accessory or decor) and a week on your profile. `
+				.. `New goals in {days} {if days == 1 then "day" else "days"}; nothing is lost if a week ends unfinished.`,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		Parent = p,
+	})
+	local weeks = tonumber(g.weeks) or 0
+	if weeks > 0 then
+		label({
+			LayoutOrder = 11,
+			Text = `🎯 {weeks} {if weeks == 1 then "week" else "weeks"} completed`,
+			TextColor3 = FOREST,
+			Font = Theme.Fonts.Bold,
+			TextSize = 13,
+			Parent = p,
+		})
+	end
+	return order + 1
+end
+
 local function eventsTab(body: Instance)
 	live = {}
 	ctx.sectionTitle(body, 2, "Community events")
@@ -658,6 +712,7 @@ local function eventsTab(body: Instance)
 		end
 		order += 1
 	end
+	order = weeklyGoals(body, order)
 	order = weeklyBoard(body, order)
 	label({
 		LayoutOrder = order,
@@ -1227,6 +1282,24 @@ function CommunityApp.init(context: { [string]: any })
 	end)
 	NavigationController.onDirectionsChanged(function()
 		if tab == "Events" then
+			redrawIfOpen()
+		end
+	end)
+	-- (10.4) weekly goals: asked for once, then pushed after every change
+	Net.event("GoalsUpdate").OnClientEvent:Connect(function(view: any)
+		if type(view) == "table" then
+			goals = view
+			if tab == "Events" then
+				redrawIfOpen()
+			end
+		end
+	end)
+	task.spawn(function()
+		local ok, view = pcall(function()
+			return Net.func("GetGoals"):InvokeServer()
+		end)
+		if ok and type(view) == "table" and not goals then
+			goals = view
 			redrawIfOpen()
 		end
 	end)

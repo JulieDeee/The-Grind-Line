@@ -33,6 +33,7 @@ local SERVICE_ORDER = {
 	"PlayerCardService", -- (Milestone 8: public profiles; after InviteService)
 	"LeaderboardService", -- (Milestone 8.3: leaderstats, Professional XP, the Community Board; after JobService)
 	"CareerService", -- (Milestone 9: skill levels, training, certifications; after JobService)
+	"RetentionService", -- (Milestone 10.4: weekly goals; after JobService and InventoryService)
 	"DevService",
 	"DoorService",
 	"ResidentService",

@@ -123,6 +123,17 @@ export type PlayerData = {
 	LastJoinTime: number,
 	-- (Milestone 10.1) os.time() the player was last in the game (MetricsService, every 30 s): days away
 	LastSeenTime: number,
+	-- (Milestone 10.4) Weekly goals (Config/Retention): this week's progress, and the weeks with all
+	-- three done (the profile emblem) and the rewards given. Never reduced.
+	Goals: {
+		Week: string,
+		Progress: { [string]: number },
+		Done: { [string]: boolean },
+		Seen: { [string]: string },
+		Completed: boolean,
+		Weeks: number,
+		Rewards: { string },
+	},
 }
 
 export type EventStats = {
@@ -200,6 +211,7 @@ local Template: PlayerData = {
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 	LastSeenTime = 0,
+	Goals = { Week = "", Progress = {}, Done = {}, Seen = {}, Completed = false, Weeks = 0, Rewards = {} },
 }
 
 return Template

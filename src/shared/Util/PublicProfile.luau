@@ -34,6 +34,8 @@ export type Card = {
 		-- (Milestone 9) the course and certification ids the player holds (Config/Qualifications)
 		trained: { string }?,
 		certified: { string }?,
+		-- (Milestone 10.4) weeks with all three weekly goals done (the profile emblem)
+		weeklyGoals: number?,
 	},
 	fitness: { level: number, runs: number },
 	achievements: { earned: { string }, total: number },
@@ -160,6 +162,7 @@ function PublicProfile.build(data: any, ctx: Context): Card
 			earnings = if show then count(summary.earnings) else nil,
 			trained = if quals then quals.trained else nil,
 			certified = if quals then quals.certified else nil,
+			weeklyGoals = count(type(d.Goals) == "table" and d.Goals.Weeks or 0),
 		},
 		fitness = { level = ctx.fitnessLevel, runs = count(club.Completed) },
 		achievements = { earned = PublicProfile.earned(d, ctx.achievementIds), total = ctx.achievementsTotal },
