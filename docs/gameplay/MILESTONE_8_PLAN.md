@@ -12,7 +12,18 @@ players can buy private residential property** in later levels.
   later.
 
 The visit design is recorded in [FUTURE_PROPERTY_BACKLOG.md](../world/FUTURE_PROPERTY_BACKLOG.md).
-Everything else below stands as planned.
+
+**Second scope change (2026-12-13, your decision):** the **Park Clean-up is removed**, because
+Grounds Clean-up already exists as a paid assignment, and so are its achievements. Nothing replaces
+it. Maplewood keeps two scheduled community activities: the **Running Club** and the **Evening
+Social**. A **Bicycle Club** goes on the Westbridge development backlog, because Maplewood is too
+small for a meaningful cycling route.
+
+**Decisions (2026-12-13):**
+1. Who can invite: **Everyone in this server** by default.
+2. Evening Social: **build it**, achievement only.
+3. Leaderboard: **Professional XP**; the weekly board shows **jobs finished this week**.
+4. Profile earnings: **hidden unless the player opts in**.
 
 **The aim:** meaningful time with other players, mostly by reusing what Maplewood already has. A
 small, careful milestone, so that finishing Maplewood and starting Westbridge (the Level 30 launch
@@ -24,9 +35,9 @@ path) isn't delayed.
 |---|---|---|
 | 1 | ~~Home visits~~ | **Deferred** to private property ([backlog](../world/FUTURE_PROPERTY_BACKLOG.md)). |
 | 2 | **Player profiles** | A profile card for anyone in the server: level and title, stars, career, skills, fitness, achievements and home. Cash and money stay private. |
-| 3 | **Community activities** | The Running Club becomes a group activity (who's running, finishing together, inviting other players). One new event, a **Park Clean-up**, reuses the litter pickup and the park. |
+| 3 | **Community activities** | The Running Club becomes a group activity (who's running, finishing together, inviting other players). ~~Park Clean-up~~ removed (Grounds Clean-up is already a paid job). |
 | 4 | **Leaderboards and recognition** | Level in Roblox's player list. A **weekly Community Board** in the Community Center. Roblox's built-in Friends and Global leaderboard tabs. Community achievements. |
-| 5 | **Gatherings** | A small **Evening Social** at the park gazebo, run as a Community event, with neighbors (NPCs) joining. Optional: see the decisions in section 10. |
+| 5 | **Gatherings** | A small **Evening Social** at the park gazebo, run as a Community event, with neighbors (NPCs) joining. Approved, achievement only. |
 | — | **Invitations** | One invitation system with safety controls, used now to invite players to community events. Built so that property, parties and business invitations can plug in later. |
 
 There is **no free text anywhere**: every invitation, card and notice is the game's own wording,
@@ -37,7 +48,7 @@ and conversation stays in Roblox's chat. That removes the biggest safety and mod
 | System | What it gives Milestone 8 |
 |---|---|
 | **PlayerDataService** | Everything a profile shows is already saved: level, stars, Stats (jobs, perfect jobs, packages), SkillXP, Fitness XP, Achievements, Homes, Wardrobe, FirstJoinTime. Settings and attributes already flow back to the client (the 7B settings did). |
-| **EventService** (5A) | Real-world schedule, gathering, sign-in, plug-in activities by `kind`, pausing calls, rewards once per run, NPC pacers borrowed from PedestrianService. A Park Clean-up and an Evening Social are two new plug-ins on the same rails. |
+| **EventService** (5A) | Real-world schedule, gathering, sign-in, plug-in activities by `kind`, pausing calls, rewards once per run, NPC pacers borrowed from PedestrianService. The Evening Social is one new plug-in on the same rails. |
 | **AchievementService and Config/Achievements** | A "Community" category already exists, rewards are recognition only, and the medal notice and the Community app's Achievements tab already exist. |
 | **Contacts (phone)** | Customer rows, portraits and actions. A new **People** tab lists the players in this server, and opening one shows their profile. |
 | **Phone notices** (calls, toasts, held notices from 7B) | An invitation arrives as a small card that never covers a ringing call. |
@@ -102,25 +113,22 @@ while taking part.
 - A Community achievement for running with others.
 - **No change to its rewards** (100 Fitness XP, 25 XP).
 
-**B. Park Clean-up** (new event; existing park and litter mechanics)
-- Every hour at :30.
-- The server scatters 20–30 litter pieces round Maplewood Park, using the same pieces and pick-up
-  as the Grounds Cleanup jobs.
-- Everyone who's signed in picks up from the **shared** pile. It ends when the park is clean or
-  after 4 minutes.
-- Completion means picking up at least 3 pieces.
-- Rewards: **needs your approval**. Recommendation: 30 XP, and a Community achievement for clean-ups
-  joined. No pay, no skill XP, no reputation.
+~~**B. Park Clean-up**~~: removed 2026-12-13 (Grounds Clean-up is already a paid assignment).
+Nothing replaces it.
 
-**C. Evening Social** (optional; existing gazebo)
+**C. Evening Social** (approved; existing gazebo)
 - Every hour at :45, for 3 minutes at the park gazebo.
 - Two or three residents are borrowed from the pedestrians, the way the pacers are.
 - Players gather, chat (Roblox chat) and use Roblox's emotes.
 - Attending to the end counts toward a Community achievement. Recommended reward: **none**
   (achievement only).
 
-**The schedule:** Running Club at :00, Clean-up at :30, Social at :45. There's always something
-within 30 minutes, and never two at once.
+**The schedule:** Running Club at :00 and Evening Social at :45, Maplewood's two scheduled
+community activities. They never overlap.
+
+**Later:** a **Bicycle Club** is on the Westbridge development backlog
+([MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md), section 6), for when
+districts connect and a ride is worth taking.
 
 ## 6. Leaderboards and recognition
 
@@ -128,15 +136,14 @@ within 30 minutes, and never two at once.
 |---|---|---|
 | **Here tab** (Roblox player list) | `leaderstats` with **Level** | Today the game has none. |
 | **Friends and Global tabs** | Roblox's built-in leaderboard. The server writes one integer per player to one OrderedDataStore, key `User_<UserId>`. | **Professional XP** (grows with every job and never resets). You register the store in Creator Hub and turn on the active leaderboard; this needs the published game. |
-| **Weekly Community Board** | A sign inside the Community Center (SurfaceGui on an existing wall): this week's top 10 for **jobs finished**, and this week's Running Club and Clean-up regulars. | Stored in an OrderedDataStore per week (`Week_2026_50`, key `User_<UserId>`), written when a job finishes (batched every 60 s). Read every 5 min and cached. Names are Roblox display names (no filtering needed). |
+| **Weekly Community Board** | A sign inside the Community Center (SurfaceGui on an existing wall): this week's top 10 for **jobs finished**, and this week's Running Club and Evening Social regulars. | Stored in an OrderedDataStore per week (`Week_2026_50`, key `User_<UserId>`), written when a job finishes (batched every 60 s). Read every 5 min and cached. Names are Roblox display names (no filtering needed). |
 | **Recognition** | Community achievements (below). Last week's top 3 shown on the board as "Neighbors of the week". | Recognition only; no rewards, like every achievement today. |
 
-**New achievements** (Community category, Bronze to Silver; the three home-visit achievements
-moved to the property backlog):
+**New achievements** (Community category, Bronze to Silver; the home-visit achievements moved to
+the property backlog; the Clean-up one removed):
 - Running Mates: finished a run with others.
-- Clean Park: 5 Park Clean-ups.
-- Good Neighbor: 5 Evening Socials (only if the Social is built).
-- Community Regular: took part in each of the community events at least once.
+- Good Neighbor: 5 Evening Socials.
+- Community Regular: finished at least one Running Club run **and** one Evening Social.
 
 ## 7. Social safety
 
@@ -162,7 +169,7 @@ moved to the property backlog):
 | `Shared/Util/Invites` | Pure invitation rules (cooldowns, policies per kind, the block list, the three settings), for Lune tests. |
 | `Shared/Util/PublicProfile` | Pure profile builder: the save in, the public card out. Tests prove that cash, the Bank and earnings stay private. |
 | `Client/Controllers/SocialController` | Invitation cards, the block list hand-off, the arrow. |
-| Event plug-ins `Collect` (Park Clean-up) and `Gathering` (Evening Social) | Inside EventService, the way `Route` is. |
+| Event plug-in `Gathering` (Evening Social) | Inside EventService, the way `Route` is. |
 
 **Changed**
 
@@ -170,7 +177,7 @@ moved to the property backlog):
 |---|---|
 | PhoneController (Contacts) | People tab, profile page, invitation card slot, the "Who can invite me" and "Show career earnings" settings. |
 | CommunityApp | Runners list, the new events, the new achievements. |
-| EventService and Config/Events | Two new events and their plug-ins; invitations to events. |
+| EventService and Config/Events | The Evening Social and its plug-in; runners list; invitations to events. |
 | Config/Achievements and AchievementLogic | The new achievements and their statistics. |
 | PlayerDataService and Template | The settings below; new statistics. |
 | Net | Remotes: `Invite`, `InviteAnswer`, `GetProfile`, `SocialUpdate`, `BlockList`. |
@@ -181,7 +188,7 @@ moved to the property backlog):
 **Save data** (added through Reconcile, so old saves get defaults):
 - `Settings.InviteFrom = "Everyone"`
 - `Settings.ShowEarnings = false`
-- `Stats.RunsTogether = 0`, `Stats.CleanUps = 0`, `Stats.Socials = 0`
+- `Stats.RunsTogether = 0`, `Stats.Socials = 0`
 
 Invitations and the block list are session-only and never saved.
 
@@ -203,38 +210,27 @@ Invitations and the block list are session-only and never saved.
   - This is well within Roblox's limits.
 - **RTBF:** leaderboard keys use the `User_<UserId>` pattern Roblox's automated
   right-to-be-forgotten needs. You'd register the template in Creator Hub.
-- **Performance:**
-  - The Clean-up's litter is server parts: 30 anchored parts at most, with no collision for
-    players, removed at the end.
-  - The board is one SurfaceGui.
+- **Performance:** the board is one SurfaceGui; the Social borrows existing pedestrians.
 
 ## 10. Phases and effort
 
 | Phase | Content | Effort |
 |---|---|---|
 | **8.1 Social foundation** | InviteService and Util/Invites; the settings; the block list; People tab; profiles and PublicProfile; Roblox's game invite; Lune tests | About 2 sessions |
-| **8.2 Community activities** | Running Club together and invitations; Park Clean-up (`Collect`); Evening Social (`Gathering`, if approved); achievements | About 2 sessions |
+| **8.2 Community activities** | Running Club together and invitations; Evening Social (`Gathering`); achievements | About 1.5 sessions |
 | **8.3 Leaderboards and recognition** | leaderstats; Friends and Global OrderedDataStore; weekly board in the Community Center; Neighbors of the week | About 1 session, plus your Creator Hub steps |
 | **8.4 Testing and closeout** | Multi-player Studio tests, phone layouts (7B), docs, the checklist's new Part L, the guide's session for two players | About 1 session |
 
-**Total:** about 6 sessions, down from 8 with home visits deferred. Dropping the Evening Social
-saves about half a session; dropping the weekly board saves about half a session.
-
-**Decisions still needed:**
-1. **Who can invite me, by default:** I recommend **Everyone in this server**, with "Friends only"
-   and "No one" one tap away.
-2. **Park Clean-up reward:** I recommend 30 XP and an achievement, with no pay.
-3. **Evening Social:** build it (achievement only), or defer it.
-4. **Leaderboard statistic:** Professional XP (recommended); weekly board: jobs finished this week.
-5. **Profile earnings:** hidden unless the player opts in (recommended), or never shown.
+**Total:** about 5.5 sessions, down from 8 (home visits deferred, Park Clean-up removed). All
+decisions are made (see the top).
 
 ## 11. Testing
 
 | Kind | What |
 |---|---|
-| **Lune** | Invitation rules (setting, block, cooldowns, expiry, 3 declines, per-minute cap, event window, busy invitee); PublicProfile (cash, the Bank, earnings, inventory and home layout never present); weekly key from a date; Clean-up completion; new achievements |
+| **Lune** | Invitation rules (setting, block, cooldowns, expiry, 3 declines, per-minute cap, event window, busy invitee); PublicProfile (cash, the Bank, earnings, inventory and home layout never present); weekly key from a date; Social attendance; new achievements |
 | **Studio, one player** | Phone UI in all three 7B layouts; People and profile; the board; the events with NPCs |
-| **Studio, Server & Clients (2–3 players)** | Invite, accept, decline, expire, cooldown, block. Clean-up with a shared pile. Runners list and finish card. Profiles of each other. You press Start (Test tab, 2–3 players) and I do the rest, as in Part B. |
+| **Studio, Server & Clients (2–3 players)** | Invite, accept, decline, expire, cooldown, block. Runners list and finish card. Two players at the Social. Profiles of each other. You press Start (Test tab, 2–3 players) and I do the rest, as in Part B. |
 | **Party Simulator** | Players in a party arrive and are listed together |
 | **Published game (you)** | OrderedDataStore leaderboard tabs after registering in Creator Hub; settings and new statistics persist after a rejoin; Roblox's game invite |
 | **Real phones (you)** | Invitation cards and People in portrait and landscape; tapping Go and No thanks; the board readable |
@@ -249,13 +245,13 @@ saves about half a session; dropping the weekly board saves about half a session
 - **Leaderboards need the published game** and a Creator Hub step. Studio can't show the Friends
   and Global tabs.
 - **DataStore outages:** the board shows its last copy; gameplay never waits on it.
-- **Clean-up and jobs:** litter for the event is separate from job litter, and no job site is
-  reserved by the event.
 - **Studio can't test more than one player with my tools alone**, so multi-player tests need you to
   press Start.
 
 ## 13. Deferred
 
+- **Park Clean-up:** removed, not deferred (Grounds Clean-up is a paid job).
+- **Bicycle Club:** Westbridge development backlog.
 - **Home invitations and visits:** until private residential property
   ([FUTURE_PROPERTY_BACKLOG.md](../world/FUTURE_PROPERTY_BACKLOG.md)).
 - Cross-server invitations and profiles (MessagingService).

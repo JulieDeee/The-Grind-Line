@@ -160,6 +160,14 @@ own transport, as far as technical limits and performance allow. The plan includ
 
 Eventually a player can ride their bicycle from Maplewood into Westbridge.
 
+### Westbridge development backlog
+
+- **Bicycle Club** (added 2026-12-13, from Milestone 8 planning). A scheduled community ride, like
+  the Running Club, on EventService's `Route` plug-in with bike checkpoints. Maplewood is too small
+  for a meaningful cycling route today. Once districts connect, a ride from Maplewood into
+  Westbridge and back makes it worth doing. It reuses the bicycle, the event schedule, invitations
+  (Milestone 8) and the pacers (as riders).
+
 **Before Westbridge is built (Confirmed requirement, 2026-12-12):** establish a reliable
 performance baseline (Studio showed about 7 FPS during the Phase 7.6 tests, which doesn't measure
 the published game) and evaluate:
@@ -340,7 +348,7 @@ The aim is to move the player from doing jobs to running a growing business.
 | 7 | Lifestyle, Messages and Level 10 | Approved as development complete (2026-12-12); verification outstanding (player testing guide) |
 | 7A | Bicycle cargo and multi-stop deliveries | Development complete and approved (2026-12-13); player verification outstanding ([MILESTONE_7A_PLAN.md](../gameplay/MILESTONE_7A_PLAN.md)) |
 | 7B | Phone usability: portrait and landscape | Development complete and approved (2026-12-13), with its three deviations accepted; physical-device verification outstanding ([PHONE_ORIENTATION_PLAN.md](../gameplay/PHONE_ORIENTATION_PLAN.md)) |
-| 8 | Social and community: profiles, invitations to community events, group Running Club, Park Clean-up, leaderboards | Approved 2026-12-13 with home visits deferred to private property ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); in progress |
+| 8 | Social and community: profiles, invitations to community events, group Running Club, Evening Social, leaderboards | Approved 2026-12-13 with home visits deferred to private property and the Park Clean-up removed ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); in progress |
 | 9 | Professional skills and career foundation | Proposed |
 | 10 | Economic balancing and retention review | Proposed |
 | 11 | **Maplewood Internal Readiness** (was "Launch preparation") | Proposed |
