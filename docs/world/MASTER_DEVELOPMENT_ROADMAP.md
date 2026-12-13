@@ -80,10 +80,12 @@ Rules that hold throughout:
 - **Maplewood stays useful later.** Players can always come back to do jobs, visit customers,
   join events and keep their relationships.
 
-## 5. Milestone 7A: bicycle cargo and multi-stop deliveries (Proposed, not authorized)
+## 5. Milestone 7A: bicycle cargo and multi-stop deliveries (Proposed, plan for review)
 
 The next gameplay expansion after Milestone 7. It brings more efficient delivery work and builds
-logistics systems Westbridge can reuse.
+logistics systems Westbridge can reuse. The detailed plan, with recommended prices, pay and rules,
+is [MILESTONE_7A_PLAN.md](../gameplay/MILESTONE_7A_PLAN.md) (2026-12-12, **Needs approval**; not
+built). Its cargo and route design is for any vehicle, not only bicycles.
 
 **Planned features:**
 - front baskets, rear racks, delivery bags and panniers, with cargo you can see;
@@ -158,12 +160,19 @@ own transport, as far as technical limits and performance allow. The plan includ
 
 Eventually a player can ride their bicycle from Maplewood into Westbridge.
 
-**Before Westbridge is built (Confirmed requirement):**
-- evaluate world streaming, district loading, memory and multiplayer scale;
+**Before Westbridge is built (Confirmed requirement, 2026-12-12):** establish a reliable
+performance baseline (Studio showed about 7 FPS during the Phase 7.6 tests, which doesn't measure
+the published game) and evaluate:
+- world streaming and district loading;
+- client memory and asset replication;
+- NPC population, vehicle traffic and environmental rendering;
+- multiplayer scalability;
 - don't assume every district is loaded at once;
 - keep today's look and environmental shadows.
 
-StreamingEnabled stays off until then (deferred in Phase 7.6).
+StreamingEnabled stays off until then (deferred in Phase 7.6). No streaming experiments during
+Milestone 7A without separate approval. Approved shadows and visual quality aren't reduced
+without your approval.
 
 ### Commercial vehicles (Proposed)
 
@@ -324,8 +333,8 @@ The aim is to move the player from doing jobs to running a growing business.
 | 5 | Shopping, Inventory and professional equipment | Built |
 | 5A | Running Club and Fitness | Built |
 | 6 | Garage and transportation | Built |
-| 7 | Lifestyle, Messages and Level 10 | Development complete; Phase 7.6 verification under review |
-| 7A | Bicycle cargo and multi-stop deliveries | Proposed, not authorized |
+| 7 | Lifestyle, Messages and Level 10 | Approved as development complete (2026-12-12); verification outstanding (player testing guide) |
+| 7A | Bicycle cargo and multi-stop deliveries | Plan for review ([MILESTONE_7A_PLAN.md](../gameplay/MILESTONE_7A_PLAN.md)); not built |
 | 8 | Expanded social and community activities | Proposed |
 | 9 | Professional skills and career foundation | Proposed |
 | 10 | Economic balancing and retention review | Proposed |

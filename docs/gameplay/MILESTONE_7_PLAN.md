@@ -229,7 +229,7 @@ catalog, how each piece is worn and Roblox's limits are in
 | 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | ✅ Complete (2026-12-12), **for your review**: the samples approved, all 15 pieces and the cap made, the hair switch added |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | ✅ Complete and approved (2026-12-12) |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | ✅ Approved (2026-12-12) |
-| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | ✅ Done in Studio (2026-12-12), **for your review**. Two players, the published game, a real phone and real pacing wait for you ([PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md)). |
+| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | ✅ Approved as development complete (2026-12-12). Two players, the published game, a real phone and real pacing wait for you ([PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md)). |
 
 ## Phase 7.1 report (2026-12-12)
 
@@ -1336,7 +1336,7 @@ Screenshots are in the notes folder, `phase76-closeout/`. The one guide for you 
 | 7.3 | Threads and the Wardrobe: 15 pieces, the free cap, "Hide my hair under hats" | ✅ Approved |
 | 7.4 | Messages (level 5): thank-yous, introductions, shop news, community | ✅ Approved |
 | 7.5 | Level 10: the milestone card, the Skills app, the work history, the cap, the achievement, Mr. Collins's message | ✅ Approved |
-| 7.6 | Testing and closeout; one fix (the hi-vis vest on blocky bodies) | For your review |
+| 7.6 | Testing and closeout; one fix (the hi-vis vest on blocky bodies) | ✅ Approved (development complete) |
 
 ### What changed in the game
 
@@ -1501,6 +1501,46 @@ record.
 - **Commit:** the commit "Phase 7.6" on main, with `Dresser.luau` and the docs.
 - **Ready for 7A:** development can go ahead once this report is reviewed. The verified Milestone 7
   checkpoint waits for the player testing guide.
+
+## Milestone 7 approval (2026-12-12)
+
+Milestone 7 is **approved as development complete**. Commit 7ec9eec and place version 419 are the
+development baseline. The **verified** Milestone 7 checkpoint is not made until the outstanding
+checks are done.
+
+**Approved:**
+- the hi-vis vest fix;
+- the lifestyle regression results;
+- the $9,110 catalog total;
+- the clothing results for the default bodies and proportions tested;
+- server-side storage and on-demand delivery of furniture and clothing;
+- the consolidated checklist, the player testing guide and the master development roadmap;
+- the Level 30 public launch, with Maplewood, Westbridge and Brookhaven as the launch districts and
+  Belmont and Rosewood Hills reserved.
+
+**Still outstanding** (none blocks Milestone 7A planning):
+- two players;
+- the published game;
+- a real phone's performance;
+- real pacing;
+- the Running Club finished by normal movement inside 2:00;
+- the 11 newer textures showing;
+- the rest of the consolidated checklist.
+
+The run's checkpoints and rewards passed. The timed route on foot is not verified, because the
+Studio run moved between checkpoints.
+
+**Also decided:**
+- **No economy rebalancing.**
+- **Performance:** a reliable baseline is needed before Westbridge, covering:
+  - streaming and district loading;
+  - client memory and asset replication;
+  - NPCs, traffic and rendering;
+  - multiplayer scale.
+
+  No streaming experiments during 7A planning. Shadows and visual quality stay.
+
+The Milestone 7A plan is [MILESTONE_7A_PLAN.md](MILESTONE_7A_PLAN.md), for review.
 
 ## Phase 7.3 carried items (2026-12-12)
 

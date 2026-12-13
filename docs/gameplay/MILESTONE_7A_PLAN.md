@@ -1,0 +1,503 @@
+# Milestone 7A: bicycle cargo and multi-stop deliveries (plan for review)
+
+Written 2026-12-12 from your "Milestone 7 Approval and Milestone 7A Planning Instructions".
+**Nothing here is built.** Implementation starts only after you approve this plan. Each number
+marked *proposed* or *recommended* needs your approval. The last section lists every decision.
+
+The baseline is commit 7ec9eec and place version 419.
+
+## 1. Purpose
+
+- **Give the bicycle more practical value:** cargo work it can do that walking can't.
+- **Add efficient delivery assignments:** several packages, one trip, one pay.
+- **Make logistics an attractive career path,** without making other jobs financially pointless.
+- **Build reusable cargo and route systems** that Westbridge's cars, vans, couriers and delivery
+  businesses can use later. Bicycles are only the first vehicle to use them.
+
+## 2. What already exists and is reused
+
+| Existing system | What 7A reuses |
+|---|---|
+| **Single deliveries** (`Config/Groceries`, `JobService`) | Three shops (Maple Market, Threads, Hartwell Hardware), each with a counter and order slots. The eight Oak Ln and Birch Ct houses as drop-offs. Pathfinding-measured walk times. The time-based tip (on time 20%, within 1.5 × 10%). The per-trip minimum time (anti-cheat). The customer's thanks. **Unchanged:** still $45, on foot, level 1. |
+| **The group dog walk** (`GroupDogWalk`, `Config/DogWalks`) | The proven pattern for one job with several stops in order (`legs`), a size that grows with level (2, 3, 4 dogs) and pay and XP per size (`DogWalks.terms`). Multi-stop deliveries copy it. |
+| **Vehicles** (`Config/Vehicles`, `VehicleService`, `Util/VehicleRules`) | Ownership, Ride, Bring, Put away, parking rules, the server's speed limit (26 + 4) and the rule that deliveries are walked (`VehicleRules` "Delivery"). |
+| **The Garage app** (`Util/Garage`, `GarageApp`) | The vehicle card and its buttons. The cargo section goes here. |
+| **Items and Shopping** (`Config/Items`, `InventoryService`, `ShopApps`) | Buying on the server, ownership in `Inventory.Items`, Bank entries ("Vehicle Purchase: …"), the Vehicles tab, level locks. |
+| **Navigation** (`NavigationController`, Maps) | The arrow and pins already follow a job's stops in order. A route of several doors is a list of stops. |
+| **Rewards** (`JobService.complete`) | One base pay and one tip, as two Bank entries. XP, skill XP (Logistics, Customer Service), stars, Contacts, the work history (`Stats.ByJob`), the Skills app and the thank-you hook. |
+| **Calls** (`CallService`, `Config/Calls`) | Job-first offers, recent types less likely, and the business owners as callers (Mr. Russo, Miss Harper, Mr. Wilson). |
+| **Messages** (`MessageService`) | Thank-yous with cooldowns, and shop news (Mr. Cooper for the cargo equipment). |
+| **Level-up cards** (`Config/Milestones`, `Unlocks`) | "New at level 5 / 7 / 10" entries. |
+
+## 3. New systems (proposed architecture)
+
+Everything is data plus pure helpers that Lune can test, with the server deciding.
+
+```
+Config/Cargo        package categories and sizes, cargo accessories' capacity, which vehicles take which
+Config/Deliveries   the assignment catalog: pickups, packages per size, levels, pay, XP, skills
+Util/Cargo          pure: a vehicle's capacity from its fitted accessories; can this load go on it
+Util/DeliveryRoute  pure: stop order, target time, per-leg minimum times, package state changes
+CargoService        server: what's fitted to each owned vehicle (saved), drawing it on the bike,
+                    the packages loaded on it (shown to everyone; never proof of delivery)
+JobService          one multi-stop assignment is one job: one call, one record, one payment
+```
+
+### Packages
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique per assignment, made by the server (`"<assignment>-P2"`). Never sent from the client. |
+| `category` | `Grocery`, `Retail`, `Hardware`. Later: `Documents`, `BikeParts`, `Commercial`, `EventEquipment`. |
+| `size` | `Standard` (1 cargo unit). Later: `Large` (2), `Bulky` (4, van only), `Pallet` (truck). |
+| `from`, `to` | A pickup id (a shop counter) and a stop id (a house door). |
+| `state` | `Waiting` (on the counter) → `Carried` (in hands) → `Loaded` (on the vehicle) → `Delivered`. One-way only. Each change is checked and made by the server, once. |
+
+### Assignments
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique per server (the job's id). |
+| `pickups` | One or more shop counters, in order. |
+| `stops` | One or more doors, each with its packages. |
+| `ordered` | `true` in 7A: the stops are visited in the order given. `false` later, for routes the player plans. |
+| `requiredCapacity` | The cargo units its packages need. |
+| `transport` | The vehicle kinds that may carry it (`Bicycle` in 7A; `Car`, `Pickup`, `Van`, `BoxTruck` later), or on foot. |
+| `targetSeconds`, `minLegSeconds` | The timing for the tip, and the anti-cheat floor for each leg. |
+| `rewards` | Pay, XP and skills for the whole assignment. Paid once, at the end. |
+
+### Cargo accessories
+
+A cargo accessory is an item (`Config/Items`) with:
+- a new category, **`VehicleAccessory`**, and a slot on the vehicle (`FrontCargo`, `RearCargo`);
+- `fits` (vehicle ids or kinds) and `cargo = { units, maxSize }`.
+
+A vehicle's capacity is the sum of its fitted accessories' units. A package fits if its size is at
+most the smallest `maxSize`.
+
+This works the same later for a car's trunk (built in, no accessory) or a van's shelving. A
+business-owned vehicle changes only who owns the vehicle, not the cargo rules.
+
+## 4. Cargo equipment (proposed)
+
+| Item | Level | Price | Capacity | Sold at | Visible |
+|---|---:|---:|---:|---|---|
+| Cruiser Bicycle (existing) | 5 | $300 | 0 (as today) | Spoke & Pedal, Shopping | yes |
+| **Front Cargo Basket** | 5 | $100 | 2 Standard | Spoke & Pedal, Shopping | a wire basket on the handlebars |
+| **Rear Rack and Panniers** | 7 | $100 | +2 Standard (4 in all) | Spoke & Pedal, Shopping | a rack over the back wheel with two side bags |
+
+The **Professional Bicycle Delivery Kit** is the basket plus the rack and panniers: **$200 in all**,
+matching your proposal.
+
+### Recommended purchase structure: an add-on, never charged twice
+
+- **Two items, each owned once:**
+  - the **Front Cargo Basket** ($100);
+  - the **Rear Rack and Panniers** ($100), which needs the basket.
+- **The kit is a bundle, not a third item.**
+  - Shopping shows it as "Professional Bicycle Delivery Kit: $200, or $100 if you own the basket".
+  - Buying it without the basket buys both pieces at once: one payment of $200, with the two items
+    listed in the Bank entry.
+  - With the basket already owned, only the rack and panniers are bought ($100).
+- **Why:** a standalone $200 kit would charge a basket owner for a second basket, or need refund
+  rules. Two items with a bundle price can never double-charge, and the save stays simple (owned
+  item ids, as for every item).
+
+All are **permanently owned**. The Threads backpack stays cosmetic, with no capacity.
+
+### Fitting and switching
+
+- In the Garage, each owned vehicle gets a **Cargo** section. It shows:
+  - what's fitted;
+  - the capacity ("Carries 4 packages");
+  - a **Fit / Remove** button per owned accessory that fits.
+- Switching is free and instant, at any time except during a cargo assignment (the reason is
+  shown).
+- Fitted accessories show on the bike for everyone, while riding and when parked.
+- What's fitted is saved, and comes back after rejoining.
+
+### Where it's managed (recommendation)
+
+- **Buying:** in **Shopping**'s Vehicles tab, under the Cruiser Bicycle as "Accessories", and at
+  the Spoke & Pedal counter prompt (as the bike is sold today).
+- **Fitting:** in the **Garage**.
+- No new phone app.
+
+## 5. Delivery assignments (proposed catalog)
+
+**Four assignment types, not seven** (recommended). Each shop's route grows with level and
+capacity, like the group dog walk grows with level. This keeps the call mix varied: seven new job
+types would crowd out every other job in "job-first" calls.
+
+| Assignment | Caller | Size by level (packages) | Needs |
+|---|---|---|---|
+| **Maple Market Route** | Mr. Russo | 2 at level 5, 3 at level 7 | Basket (2) or full kit (3) |
+| **Threads Route** | Miss Harper | 2 at level 5, 3 at level 7 | The same |
+| **Hartwell Route** | Mr. Wilson | 2 at level 6, 3 at level 8 | The same |
+| **Main Street Mixed Route** | Mr. Russo (for all three shops) | 4 at level 10: one from each counter, plus one more | Full kit (4) |
+
+- **The size offered** is the largest the player's level allows that their fitted capacity can
+  carry. A level 7 player with only the basket is offered doubles.
+- **Stops:** one package per house, with no house twice on one route. A route of N packages visits
+  N of the eight houses.
+- **Single deliveries stay exactly as they are,** for everyone (level 1, on foot, $45).
+
+### Customer eligibility (recommended)
+
+- **A shop's route:**
+  - the player owns a bike with enough fitted capacity;
+  - the player has finished at least **2 single deliveries for that shop** (a relationship first,
+    from Contacts).
+- **The mixed route:** level 10, the full kit, and at least one finished triple route.
+- **Who is offered routes:** players who don't qualify are simply never offered them (no refused
+  calls).
+
+## 6. Pay, tips, XP and earnings per minute
+
+### The model (simulated, not measured)
+
+**Assumptions:**
+- Distances: straight lines measured in Studio between the three counters and the eight houses,
+  × 1.3 for streets.
+- Stop order: nearest house first.
+- Speeds: walking 16, the bike 26 studs/s.
+- Fixed times: 8 s per stop (get off, hand over, get on), 10 s to load at a counter, 10 s for the
+  call, and 20 s to reach the counter (13 s by bike).
+- Other jobs use their call-card time (`estimatedSeconds`), plus 35 s on foot or 26 s by bike to
+  reach them. That's how the Phase 7.1 pacing model works.
+- Some call-card times look short (House Cleaning 60 s), so those jobs' per-minute figures are
+  probably high.
+
+**Real timings come from the player testing guide (session 4).**
+
+| Job | Level | Pay | Seconds | $/min (base) | $/min (+20% tip) |
+|---|---:|---:|---:|---:|---:|
+| Single delivery (walked, today) | 1 | $45 | 63–71 | 38–43 | 46–51 |
+| Car Wash (bike) | 2 | $100 | 146 | 41 | 49 |
+| Window Cleaning (bike) | 4 | $125 | 126 | 60 | 71 |
+| Leaf Blowing (bike) | 5 | $150 | 116 | 78 | 93 |
+| House Cleaning (bike) | 6 | $175 | 86 | 122 | 147 |
+| Fence Painting (bike) | 7 | $200 | 86 | 140 | 167 |
+| Pressure Washing (bike) | 8 | $250 | 101 | 149 | 178 |
+| Grounds Gardening (bike) | 6 | $175 | 206 | 51 | 61 |
+| Center Gardening (bike) | 9 | $400 | 326 | 74 | 88 |
+| **Your proposal:** double grocery/Threads | 5 | $100 | 65–66 | 90–93 | 108–111 |
+| **Your proposal:** double hardware | 6 | $110 | 68 | 96 | 116 |
+| **Your proposal:** triple grocery/Threads | 7 | $150 | 78–79 | 114–115 | 137–139 |
+| **Your proposal:** triple hardware | 8 | $165 | 81 | 123 | 147 |
+| **Your proposal:** mixed route | 10 | $225 | 121 | 111 | 133 |
+
+**What it shows:**
+- Your proposed doubles would pay about 20% more per minute than the best level 5 job (Leaf
+  Blowing).
+- The triples would be close to House Cleaning.
+- That's attractive, but at level 5 it would make deliveries the obvious choice.
+
+### Recommended values: the same pay per package as today, a premium only for the mixed route
+
+| Assignment | Level | Pay | Per package | $/min (base) | XP | Logistics | Customer Service |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Single (unchanged) | 1 | $45 | $45 | 38–43 | 20 | 20 | 10 |
+| Grocery / Threads double | 5 | **$90** | $45 | 83 | **40** | **40** | **15** |
+| Hardware double | 6 | **$100** | $50 | 88 | **45** | **40** | **15** |
+| Grocery / Threads triple | 7 | **$135** | $45 | 104 | **60** | **60** | **20** |
+| Hardware triple | 8 | **$150** | $50 | 111 | **65** | **60** | **20** |
+| Mixed route (3 pickups, 4 stops) | 10 | **$225** | $56 | 111 | **100** | **90** | **25** |
+
+**The rules behind it:**
+- **Pay:** $45 a package ($50 for Hartwell, whose counter is farthest from the houses). The bike
+  and cargo pay off in time saved, not a higher rate. The mixed route keeps your $225, for its
+  three pickups.
+- **XP:** about 0.44 × pay, the same ratio as every existing job.
+- **Logistics:** 20 per package (as today), with +10 for the mixed route's extra pickups.
+- **Customer Service:** 10 for the assignment, +5 for each extra stop.
+- **Quality bonus:** skill XP gets the existing quality bonus (`Skills.QUALITY_BONUS`).
+
+**Where that leaves deliveries:**
+- At level 5 a double earns a little more per minute than Leaf Blowing (83–88 against 78), for
+  $400 of bike and basket.
+- At level 7 to 8 a triple sits below House Cleaning, Fence Painting and Pressure Washing.
+- Logistics is a good path, never the only sensible one.
+
+### Tips (recommended)
+
+**One tip for the whole assignment, from its time:**
+- **Target time:** the sum of each leg's ride at bike speed × 1.25 (the existing slack), plus 8 s
+  per stop and 10 s per pickup.
+- **Tip:** on time 20%, within 1.5 × 10%, the existing tiers (`Groceries.quality`).
+- **Timing starts** when the last package is picked up.
+
+### Minimum times (anti-cheat)
+
+- Each leg can't be faster than its straight-line distance at the bike's limit (30 studs/s), as
+  single deliveries already do at 24.
+- The server checks every stop's arrival time and position.
+- The whole assignment's minimum is the sum of the legs.
+
+### Effect on pacing (estimate)
+
+Doubles and triples earn about twice the XP per minute of single deliveries. From level 5 a
+logistics-minded player could reach level 10 somewhat sooner than the model's 81 minutes. That
+moves towards your ~1 hour target, but it's a model and needs session 4's real times.
+
+**No existing pay, XP or level changes.**
+
+## 7. The interaction (mobile-friendly)
+
+1. **The call** (Grind Line): for example, Miss Harper: "Three orders going out today: can your
+   bike take them?" The call card shows packages, stops and the capacity needed.
+2. **Ride to the shop.** Riding is allowed on the way (as for every job but single deliveries).
+3. **Pick up:** one prompt at the counter, "Pick up 3 orders" (hold 0.5 s). All of the shop's
+   packages for this assignment go into the player's hands as one stack. There's no prompt per
+   package.
+4. **Load:** walk out to the bike and get on. The stack is **loaded automatically**: the server
+   checks capacity and moves each package to `Loaded`. The packages appear in the basket and
+   panniers. There's no separate Load button.
+5. **Ride to stop 1.** The arrow and Maps show the next door. The HUD job card shows "Stop 1 of 3
+   · 3 packages · 16 Oak Ln".
+6. **Get off** near the house (the existing Get off). That stop's package moves into the player's
+   hands automatically; only that one leaves the bike.
+7. **Hand over** at the door (the existing Drop, 5 studs). The server marks that package
+   `Delivered`.
+8. **Next stop.** The pin, arrow and HUD update by themselves. Repeat from step 5.
+9. **After the last stop:** the reward card, one pay, one tip, and the customer's thanks.
+
+**The mixed route** adds two more counters at step 3. The HUD shows "Pickup 2 of 3: Threads".
+
+**On a phone:** two taps per assignment (accept, pick up), plus getting on and off the bike, which
+players already do. Prompts use the existing 0.5 s hold and large tap targets.
+
+## 8. Navigation
+
+- **Order (recommended for 7A):** predetermined, nearest house first from the last counter.
+  Simple, reliable and clear on a phone. The data allows player-chosen order later
+  (`ordered = false`), for commercial routes.
+- **Shown:**
+  - the arrow and Maps pin for the next pickup or door;
+  - the HUD's "Stop N of M", packages left and the next address.
+
+  The Maps app lists the stops with ticks.
+- **Updates:** automatic, when the server confirms a stop.
+
+## 9. Vehicles and jobs (recommended rules)
+
+| Situation | Behavior |
+|---|---|
+| **Single deliveries** | Unchanged: walked from the call to the door, no bike. |
+| **Riding on a cargo route** | Allowed while packages are loaded or the player is heading to a counter. Never while carrying packages in hands: getting on loads them. |
+| **Bringing the bike (Garage → Bring) during a route** | Allowed. The loaded packages come with the bike. Stop timing uses the player's own arrival, so this saves nothing. |
+| **Putting the bike away while loaded** | Refused: "Deliver your packages first". Allowed before pickup and after the last stop. |
+| **Changing cargo accessories during a route** | Refused for the whole assignment: "Finish your route first". |
+| **Accepting without enough capacity** | Can't happen: the call isn't offered. If capacity drops between ringing and Accept (accessory removed), Accept says "Needs room for 3 packages" and the call goes, with no penalty. |
+| **Dying** | The assignment carries on, as jobs do today. Packages on the bike stay on the bike. Packages in hands go back onto the bike. If the bike is too far away, the player gets them again at their next stop. |
+| **Disconnecting, a server shutdown, or the game cancelling** | The assignment ends with **no penalty** (as today). Packages vanish and reservations are freed. What's paid for stops already made needs your decision (below). |
+| **Quitting (confirmed)** | −1 ★ (the existing rule, once). The same partial-payment question applies. |
+| **The bike lost** (fell out of the world, despawned) | It's brought back beside the player with its cargo, if possible. Otherwise the assignment is cancelled with no penalty. |
+| **Someone else's bike** | Can't be ridden, brought, loaded or unloaded by anyone but its owner (the existing ownership check, extended to cargo). |
+
+### Partial routes (needs approval; not built without it)
+
+**Recommended:**
+- For each package actually delivered: its share of the base pay and XP, with no tip, credited at
+  the moment it ends.
+- This applies both after a technical end (disconnect, shutdown, cancel) and after a quit. A quit
+  still costs its −1 ★.
+- **Why:** those customers got their orders, and nobody is punished for a crash.
+- **Why it can't be exploited:** pay per package delivered is the same as finishing, minus the tip.
+
+**The alternative:** nothing paid unless the route is finished, as single jobs today. It's simpler,
+but a disconnect after two of three stops loses real work.
+
+## 10. Multiplayer and reservations
+
+- **Shops are never locked to one player.**
+  - Each route takes one **order slot** at each shop it picks up from, as single orders do today
+    (Threads and Hartwell have 3 each).
+  - Recommended: Maple Market gets 3 slots for routes too, separate from residents' own grocery
+    orders.
+  - Several players can collect at the same counter at once.
+- **Packages belong to one assignment.** Pickup, loading and handover all check the player's own
+  assignment and package ids. Nobody can pick up, carry, load or hand over another player's
+  package. A package can only move forward, once.
+- **Houses aren't reserved for routes.**
+  - A route prefers doors no other delivery is heading to (the existing `pickHouse` rule).
+  - Other jobs at those houses carry on, as with single deliveries today.
+  - A delivery never blocks a mowing job.
+- **Paying once:** the job is removed before the reward is paid, so nothing can pay twice (as now).
+  Packages are made only when the assignment starts.
+- **Cleanup:** slots and packages are freed when the assignment ends, however it ends, including
+  leaving (the existing `release` on PlayerRemoving).
+
+### Capacity estimate (not verified with real players)
+
+- **Shop slots:** 3 shops × 3 slots allows **9 routes at once**.
+- **Doors:** there are only 8 houses, so with 2 to 4 stops each, about **3 routes at once never
+  share a door**. More than that share doors, which works but feels busy.
+- **Comfortable load:** about **3–4 route players at once** in Maplewood, plus any number on single
+  deliveries.
+- **Measuring it:** the real figure comes from the two-player test and later bigger tests.
+- **Westbridge** adds more destinations.
+
+## 11. Customers, Messages and dialogue
+
+- **Callers:** Mr. Russo, Miss Harper and Mr. Wilson call for their shop's route, with new call
+  lines:
+  - a first route ("Two orders going out. Your bike has a basket now?");
+  - returning;
+  - triples ("Busy day: three for you").
+
+  The lines are written into `Dialogue`, for your review with phase 7A.4.
+- **Mr. Cooper's shop news** (the existing kind):
+  - once at level 5: "Spoke & Pedal now has cargo baskets";
+  - once at level 7: the rack and panniers.
+
+  The texts are for your approval.
+- **Thank-yous:** at most **one per assignment** (the caller), with the existing cooldowns. Never
+  one per package.
+- **No new characters.** The portraits and Contacts records are the existing ones.
+
+## 12. Skills, Bank and work history
+
+- **Skills:** Logistics and Customer Service, as single deliveries; no new skill. The Skills app's
+  career figures come from saved data:
+  - routes count in `Stats.ByJob`;
+  - a new additive `Stats.PackagesDelivered` gives "Packages delivered".
+- **Bank:** one "Job: Threads Route" entry and one tip entry per assignment. With partial pay
+  (if approved): one "Job: Threads Route (2 of 3)" entry.
+
+## 13. Save data
+
+| Change | Kind |
+|---|---|
+| `Inventory.Items`: the two accessory ids when bought | Existing field |
+| `Inventory.VehicleFit: { [vehicleId]: { [slot]: itemId } }` | New, additive, empty by default |
+| `Stats.PackagesDelivered: number` | New, additive, 0 by default |
+
+- Active assignments and packages are **not saved**. As jobs are today, they end with the session.
+- No migration of existing data. If the template's reconcile doesn't add new fields to existing
+  saves, `DataVersion` 5 → 6 with a step that adds the two defaults.
+
+## 14. UI changes
+
+| Where | Change |
+|---|---|
+| Garage | Each vehicle card gets a Cargo section: fitted accessories, capacity, and Fit / Remove. |
+| Shopping, Vehicles tab | Accessories under the bike, "Fits: Cruiser Bicycle", "Carries 2 packages", and the kit bundle price. |
+| Call card | Packages, stops and capacity needed. |
+| HUD job card | Pickup or Stop N of M, packages left, the next address. |
+| Maps | The route's stops with ticks. |
+| Level-up cards | Level 5: the basket and double routes. Level 6: Hartwell routes. Level 7: the rack and triples. Level 10: the mixed route. |
+
+## 15. Performance
+
+- **Cargo is light.** Each fitted accessory is one or two meshes, welded to the bike, massless and
+  with no collisions. Each loaded package is one small mesh (the existing grocery bag, Hartwell
+  box and Threads bag props at a smaller scale), removed when delivered.
+- **Cost:** about 8 extra parts per loaded bike. No new NPCs, sounds or scripts per player. No new
+  per-frame work beyond what the bike does today.
+- **Lighting and shadows** are unchanged.
+- **The performance baseline before Westbridge** (streaming, district loading, client memory,
+  asset replication, NPCs, traffic, rendering, multiplayer scale) is **not part of 7A**. No
+  streaming experiments without your separate approval.
+- **7A's own phone check:** FPS while riding a loaded bike on the route.
+
+## 16. Assets
+
+| Asset | How |
+|---|---|
+| Front cargo basket (wire, black) | Studio's mesh generator, realistic, sized to the Spoke & Pedal bike |
+| Rear rack | The same |
+| Two panniers (canvas, Spoke & Pedal green) | The same |
+| Packages on the bike | The existing GroceryBag, HartwellBox and ThreadsBag props, scaled |
+| Shopping pictures | 2 product pictures (basket; rack and panniers), as for Threads |
+
+**Samples first:** the basket and the rack and panniers, on the bike, photographed for your
+approval before anything else is built on them (as with the Threads samples).
+
+## 17. Phases (recommended)
+
+The original 7A.5 (rewards) is folded into 7A.3 and 7A.4: an assignment can't be tested end to end
+without its reward, so rewards are built with the first one.
+
+| Phase | Content | Done when |
+|---|---|---|
+| **7A.1 Cargo foundation** | `Config/Cargo`, `Config/Deliveries`, `Util/Cargo`, `Util/DeliveryRoute`, the new save fields, server validation. No visuals. | Lune tests: capacity, fits, routes, targets, minimums, one-way package states, no duplicates. |
+| **7A.2 Cargo equipment** | Samples for your approval, then the basket, rack and panniers. Shopping items and the bundle; Garage fitting; visible on the bike; saved. | Bought, fitted, seen and kept in Studio. Your approval of the look. |
+| **7A.3 Multi-stop system** | The Threads Route at size 2, end to end: call, pickup, auto-load, riding, stops, navigation, HUD, reward, tip, cancellation, cleanup and every edge case in section 9. | Every row of section 9 tested in Studio. |
+| **7A.4 Route catalog and integration** | All four routes and sizes; eligibility; call lines; Mr. Cooper's news; the thank-you; level cards; Skills figures. | Each route done in Studio with the right pay and XP. Dialogue reviewed by you. |
+| **7A.5 Testing and closeout** | Regression, multiplayer, persistence, phone, performance, the economic review, and updates to the checklist and guide. | Claude's checks done; your sessions added to the player testing guide. |
+
+## 18. Testing
+
+- **Lune:**
+  - capacity and fit rules;
+  - route order and target times;
+  - per-leg minimums;
+  - package states one-way only;
+  - a reward once;
+  - partial pay (if approved);
+  - eligibility;
+  - single deliveries unchanged;
+  - the catalog total updated.
+- **Studio (Claude):**
+  - every route and size;
+  - every edge case in section 9;
+  - Bank entries;
+  - no reservations left;
+  - the regression of single deliveries, the bike, the Garage and Shopping.
+- **Two players** (guide):
+  - two routes from one shop at once;
+  - can't touch each other's packages or bikes;
+  - leaving mid-route frees everything.
+- **Published:**
+  - accessories and fitting kept;
+  - `PackagesDelivered` kept;
+  - partial pay credited once.
+- **Phone:**
+  - pickup and get-off prompts;
+  - the HUD and the Garage cargo section;
+  - FPS while riding loaded.
+
+## 19. Technical risks
+
+| Risk | How it's handled |
+|---|---|
+| Cargo changes how the bike handles | Every part massless and non-colliding; check riding feels the same. |
+| Auto-load on mounting surprises players | A clear HUD line ("Get on your bike to load"), and the call card explains it. |
+| The test bot gets stuck in Threads (Part A) | Pickups use the counter's existing prompt spot; real players confirm in the guide. |
+| Studio ran at 7 FPS in 7.6, too slow for timed tests | Timing checks use the server's own times; the real timing is checked in the guide. |
+| Partial pay at a disconnect saved late | Credit it in the same save update that ends the job, before the player's data is released. |
+| Eight houses limit busy servers | Doors are shared when all are busy; Westbridge adds more. |
+| Phone prompts too small or too many | Two prompts per route; the existing tap sizes. |
+
+## 20. Decisions needed
+
+1. **The cargo equipment:** basket $100 (level 5, 2 packages); rack and panniers $100 (level 7,
+   +2), which needs the basket; the "Professional Bicycle Delivery Kit" as a $200 bundle (or $100
+   with the basket). Instead of a standalone $200 kit.
+2. **Where it's bought and fitted:** buying in Shopping (Vehicles tab) and at Spoke & Pedal;
+   fitting in the Garage.
+3. **Four route types growing with level** (like the group dog walk), instead of seven separate
+   job types.
+4. **Pay and XP:** the recommended values in section 6 ($45 a package, $50 for Hartwell, the mixed
+   route $225), instead of the proposed $100 / $110 / $150 / $165 / $225.
+5. **One tip** for the whole assignment, by time, with the existing tiers.
+6. **Eligibility:** 2 single deliveries for that shop first; the mixed route after one triple.
+7. **Predetermined stop order,** nearest first.
+8. **Auto-load on mounting** and auto-unload on getting off.
+9. **The vehicle rules** in section 9.
+10. **Partial routes:** pay each delivered package's share (no tip), after both technical ends and
+    quits (a quit still −1 ★); or nothing until finished.
+11. **Maple Market's 3 route slots,** separate from residents' grocery orders.
+12. **New save fields:** `Inventory.VehicleFit` and `Stats.PackagesDelivered`.
+13. **Mr. Cooper's shop news** at levels 5 and 7 (texts with 7A.4).
+14. **The phase structure** in section 17 (five phases).
+
+## 21. Not in 7A
+
+Westbridge, Brookhaven, Level 11+, cars, vans, trucks, business ownership, employees, financing,
+fuel, maintenance, insurance, fleet management and Robux.
+
+Larger package sizes, other categories (documents, bike parts, event equipment), cross-district
+routes and player-planned routes are **documentation only**. The architecture above leaves room
+for them.

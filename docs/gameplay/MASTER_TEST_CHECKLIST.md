@@ -33,6 +33,9 @@ what's left.
 
 ## Consolidated status (Phase 7.6, 2026-12-12): Milestones 3 to 7
 
+**Milestone 7 approved as development complete (2026-12-12).** Baseline: commit 7ec9eec, place
+version 419. The items below stay open; none blocks Milestone 7A planning.
+
 Every open check across Parts A to I, once each. Duplicates are merged, so each row says which
 earlier rows it covers. The detailed history stays in the Parts below, unchanged.
 
@@ -99,7 +102,7 @@ report is reviewed.
 | 5.2 | Touch in every phone app: Bank, Maps, Contacts, Shopping (all tabs and product pages), Inventory, Garage, Community, Home, Wardrobe and hair switch, Messages, Skills (Part D, F, G, I ×9). | Taps can't be sent in the simulator. | You (guide 3C) | Readable, easy to tap, lists scroll, pictures load. | ⏳ | Checkpoint |
 | 5.3 | The level-up card and the Level 10 card on a phone (Part H, I). | The same. | You (guide 3C) | Fits, scrolls, buttons easy to tap. | ⏳ | Checkpoint |
 | 5.4 | Jobs with touch, Pro equipment on a big lawn (Part D, D3–D4). | The same. | You (guide 3C) | Works; FPS normal. | ⏳ | Checkpoint |
-| 5.5 | The bike, the Running Club (banner, circle, HUD, card, the 2-minute route at walking speed) and the achievement notice (Part F ×5, G ×3). | The same. In Studio on this PC (7 FPS while testing) a walked run was too slow to finish; on a normal phone it takes about 66 s. | You (guide 3C) | Finished well inside 2:00; prompts easy to tap. | ⏳ | Checkpoint |
+| 5.5 | The bike, the Running Club (banner, circle, HUD, card, the 2-minute route at walking speed) and the achievement notice (Part F ×5, G ×3). | The same. The run's checkpoints and rewards passed in Studio, but the timed route by normal movement is **not verified**: Studio on this PC (7 FPS while testing) was too slow to walk it, so the test moved between checkpoints. On a normal phone it should take about 66 s. | You (guide 3C) | Finished well inside 2:00; prompts easy to tap. | ⏳ | Checkpoint |
 | 5.6 | House Cleaning at 12 Oak Ln: every piece of trash reachable (Part A). | Fixed after your phone test; not retested there. | You | All trash collectable. | ⏳ | Readiness |
 | 5.7 | Furniture and clothing textures appear (Phase 7.6 console: "Asset content representation is being generated" for 11 newer textures). | Roblox prepares new uploads for some time; a phone may show them late. | You (guide 3A) | Textures appear within a few seconds. | ⏳ | Nothing |
 
