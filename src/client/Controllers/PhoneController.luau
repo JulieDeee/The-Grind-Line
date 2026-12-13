@@ -18,6 +18,7 @@
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
+local TextService = game:GetService("TextService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -221,8 +222,8 @@ local function statusBar(parent: Instance, color: Color3): Frame
 	-- Bell / vibrate icon: tap to switch.
 	local mode = make("TextButton", {
 		Name = "RingMode",
-		Position = UDim2.fromOffset(62, 8),
-		Size = UDim2.fromOffset(24, 24),
+		Position = UDim2.fromOffset(56, 2),
+		Size = UDim2.fromOffset(36, 36),
 		BackgroundTransparency = 1,
 		AutoButtonColor = false,
 		Text = if vibrate then "📳" else "🔔",
@@ -268,7 +269,7 @@ local function homeBar(parent: Instance, color: Color3, onTap: () -> ()): TextBu
 		Name = "HomeBar",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -2),
-		Size = UDim2.fromOffset(150, 20),
+		Size = UDim2.fromOffset(150, 26),
 		BackgroundTransparency = 1,
 		Text = "",
 		ZIndex = 5,
@@ -335,11 +336,12 @@ local function card(parent: Instance, order: number, title: string, subtitle: st
 	text({
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = title,
 		TextColor3 = C.Navy,
 		TextSize = 15,
+		TextWrapped = true, -- (7B) a long title takes two lines rather than being cut off
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = f,
 	})
 	if subtitle then
@@ -365,7 +367,7 @@ local function sectionTitle(parent: Instance, order: number, title: string)
 		Size = UDim2.new(1, 0, 0, 18),
 		Text = string.upper(title),
 		TextColor3 = INK_MUTED,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = parent,
 	})
@@ -513,34 +515,49 @@ local function contactRow(
 		Name = "Contact",
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 68),
+		AutomaticSize = Enum.AutomaticSize.Y, -- (7B) taller when a line wraps
 		BackgroundColor3 = C.White,
 		Parent = parent,
 	}, {
 		corner(14),
-		make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 12) }),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 10),
+			PaddingRight = UDim.new(0, 12),
+			PaddingBottom = UDim.new(0, 8),
+		}),
 	})
+	-- (7B) name, place and history stack, wrapping rather than being cut off
+	local column = make("Frame", {
+		Name = "Text",
+		Position = UDim2.fromOffset(56, 8),
+		Size = UDim2.new(1, -56 - 70, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = row,
+	}, { make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 1) }) })
 	portrait(row, npc, 46, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5) })
-	local left = 56
 	text({
-		Position = UDim2.fromOffset(left, 8),
-		Size = UDim2.new(1, -left - 70, 0, 18),
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 18),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = npc.displayName,
 		TextColor3 = C.Navy,
 		TextSize = 14,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
+		Parent = column,
 	})
 	text({
-		Position = UDim2.fromOffset(left, 26),
-		Size = UDim2.new(1, -left - 70, 0, 14),
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 15),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = npc.place,
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 12,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
+		Parent = column,
 	})
 	local lastJob = record.lastJob and Jobs[record.lastJob]
 	local history = if record.jobsDone == 0
@@ -550,15 +567,16 @@ local function contactRow(
 			then `  ·  {lastJob.displayName}, {string.lower(Format.ago(now - record.lastJobAt))}`
 			else "")
 	text({
-		Position = UDim2.fromOffset(left, 43),
-		Size = UDim2.new(1, -left, 0, 14),
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 15),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = history,
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
+		Parent = column,
 	})
 	local tier = Dialogue.tierFor(record.jobsDone)
 	text({
@@ -567,7 +585,7 @@ local function contactRow(
 		Size = UDim2.fromOffset(70, 16),
 		Text = TIER_LABEL[tier],
 		TextColor3 = if tier == "regular" then C.EmeraldDark else INK_MUTED,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		Parent = row,
 	})
@@ -628,14 +646,14 @@ local function callRow(parent: Instance, order: number, call: CallInfo, now: num
 			Name = "CallBack",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.fromScale(1, 0.5),
-			Size = UDim2.fromOffset(86, 30),
+			Size = UDim2.fromOffset(98, 34),
 			BackgroundColor3 = C.Emerald,
 			Text = "📞 Call back",
 			TextColor3 = C.White,
 			Font = Theme.Fonts.Bold,
 			TextSize = 12,
 			Parent = row,
-		}, { corner(15) })
+		}, { corner(17) })
 		button.Activated:Connect(function()
 			button.Active = false
 			button.Text = "Calling…"
@@ -657,7 +675,7 @@ local function callRow(parent: Instance, order: number, call: CallInfo, now: num
 end
 
 -- Defined further down (the duty switch uses them).
-local showToast: (message: string) -> ()
+local showToast: (message: string, now: boolean?) -> ()
 local renderApp: () -> ()
 
 -- On duty / off duty: a card with a switch at the top of the Grind Line app. Off duty, no calls
@@ -693,21 +711,21 @@ local function dutyCard(parent: Instance, order: number)
 	local switch = make("TextButton", {
 		Name = "DutySwitch",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 0, 0, 8),
-		Size = UDim2.fromOffset(48, 28),
+		Position = UDim2.new(1, 0, 0, 6),
+		Size = UDim2.fromOffset(56, 32),
 		BackgroundColor3 = if off then Color3.fromRGB(196, 204, 216) else C.Emerald,
 		AutoButtonColor = false,
 		Text = "",
 		Parent = row,
-	}, { corner(14) })
+	}, { corner(16) })
 	make("Frame", {
 		Name = "Knob",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(if off then 0 else 1, if off then 14 else -14, 0.5, 0),
-		Size = UDim2.fromOffset(22, 22),
+		Position = UDim2.new(if off then 0 else 1, if off then 16 else -16, 0.5, 0),
+		Size = UDim2.fromOffset(26, 26),
 		BackgroundColor3 = C.White,
 		Parent = switch,
-	}, { corner(11) })
+	}, { corner(13) })
 	switch.Activated:Connect(function()
 		local goingOff = not (calls.offDuty == true)
 		calls.offDuty = goingOff
@@ -856,7 +874,27 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
-function showToast(message: string)
+function showToast(message: string, now: boolean?)
+	-- (7B) While a call rings, a notice (a new message, say) waits until the call is over rather
+	-- than covering Decline and Answer; the player's own taps (the bell) still answer at once.
+	if not now and ui.callView and ui.callView.Visible then
+		ui.heldToast = message
+		if not ui.toastWaiting then
+			ui.toastWaiting = true
+			task.spawn(function()
+				while ui.callView.Visible do
+					task.wait(0.25)
+				end
+				ui.toastWaiting = false
+				local held = ui.heldToast
+				ui.heldToast = nil
+				if held then
+					showToast(held)
+				end
+			end)
+		end
+		return
+	end
 	ui.toastText.Text = message
 	ui.toast.Visible = true
 	local token = {}
@@ -891,7 +929,7 @@ toggleVibrate = function()
 	vibrate = not vibrate
 	refreshRingMode()
 	Net.event("SetSetting"):FireServer("Vibrate", vibrate)
-	showToast(if vibrate then "📳  Vibrate on: calls buzz instead of ringing" else "🔔  Ringer on")
+	showToast(if vibrate then "📳  Vibrate on: calls buzz instead of ringing" else "🔔  Ringer on", true)
 	-- A call ringing right now switches too.
 	if ring.id and ui.ringtone then
 		local ringing = calls.ringing
@@ -908,6 +946,7 @@ local applyScreen: () -> ()
 local placeControls: () -> ()
 local setRotate: (on: boolean, upright: boolean) -> ()
 local setExpanded: (on: boolean) -> ()
+local layoutCall: (wide: boolean) -> ()
 
 -- Raise or lower the phone. `auto`: raised by an incoming call rather than the player.
 local function setOpen(open: boolean, auto: boolean?)
@@ -1077,7 +1116,7 @@ local function refreshHome()
 			Position = UDim2.fromOffset(-4, 56),
 			Size = UDim2.new(1, 8, 0, 28),
 			Text = Apps.label(app, lv),
-			TextSize = 11,
+			TextSize = 12,
 			Font = Theme.Fonts.Medium,
 			TextTransparency = if Apps.isUnlocked(app, lv) then 0 else 0.45,
 			TextYAlignment = Enum.TextYAlignment.Top,
@@ -1205,6 +1244,7 @@ local function showCall(call: CallInfo)
 	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"
 	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
 	ui.callView.Visible = true
+	layoutCall(state.layout ~= nil and state.layout.kind == "Expanded") -- (7B) room for a long job name
 	ring.autoOpened = not state.open
 	if not state.open then
 		setOpen(true, true) -- (7B) never turns the screen: answered the way the device is held
@@ -1380,24 +1420,25 @@ local function buildCallView(screen: Instance)
 	})
 	ui.callJob = text({
 		Position = UDim2.fromOffset(14, 10),
-		Size = UDim2.new(1, -110, 0, 20),
+		Size = UDim2.new(1, -112, 0, 38),
 		Text = "",
 		TextSize = 15,
+		TextWrapped = true, -- (7B) two lines, never cut off
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = ui.callCard,
 	})
-	make("Frame", {
+	ui.callTag = make("Frame", {
 		Name = "Tag",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 10),
-		Size = UDim2.fromOffset(76, 20),
+		Size = UDim2.fromOffset(84, 20),
 		BackgroundColor3 = C.Emerald,
 		BackgroundTransparency = 0.75,
 		Parent = ui.callCard,
 	}, {
 		corner(10),
-		text({ Size = UDim2.fromScale(1, 1), Text = "STANDARD", TextColor3 = C.Emerald, TextSize = 10 }),
+		text({ Size = UDim2.fromScale(1, 1), Text = "STANDARD", TextColor3 = C.Emerald, TextSize = 12 }),
 	})
 	ui.callPay = text({
 		Position = UDim2.fromOffset(14, 32),
@@ -1483,7 +1524,19 @@ end
 -- Places the call screen's pieces for the phone's height: tall (the full phone), short (a smaller
 -- portrait; the quote goes when there's no room for it) or wide (7B: the expanded sideways phone, in
 -- three columns: the caller, the job, Decline and Answer).
-local function layoutCall(wide: boolean)
+layoutCall = function(wide: boolean)
+	-- (7B) the job's name wraps to a second line when it must; the card grows to fit it
+	local width = state.layout.w
+	local nameWidth = if wide then 0.37 * width - 28 else width - 32 - 112
+	local nameHeight = TextService:GetTextSize(
+		ui.callJob.Text,
+		ui.callJob.TextSize,
+		ui.callJob.Font,
+		Vector2.new(math.max(nameWidth, 40), 1000)
+	).Y
+	local extra = if nameHeight > 22 then 16 else 0
+	ui.callPay.Position = UDim2.fromOffset(14, 32 + extra)
+	ui.callStats.Position = UDim2.fromOffset(14, 74 + extra)
 	if wide then
 		ui.callLabel.Position = UDim2.fromOffset(0, 44)
 		ui.callLabel.Size = UDim2.new(0.36, 0, 0, 16)
@@ -1495,8 +1548,11 @@ local function layoutCall(wide: boolean)
 		ui.callPlace.Position = UDim2.fromOffset(0, 164)
 		ui.callPlace.Size = UDim2.new(0.36, 0, 0, 18)
 		ui.callQuote.Visible = false
-		ui.callCard.Position = UDim2.new(0.36, 0, 0, 52)
-		ui.callCard.Size = UDim2.new(0.38, 0, 0, 104)
+		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
+		ui.callCard.Size = UDim2.new(0.37, 0, 0, 104 + extra)
+		-- (the tier tag goes, so the job's name has the card's width)
+		ui.callTag.Visible = false
+		ui.callJob.Size = UDim2.new(1, -28, 0, 38)
 	else
 		local compact = state.h < 560
 		local faceSize = if compact then 64 else 96
@@ -1511,11 +1567,13 @@ local function layoutCall(wide: boolean)
 		ui.callName.Size = UDim2.new(1, 0, 0, 30)
 		ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
 		ui.callPlace.Size = UDim2.new(1, 0, 0, 18)
-		local quote = not compact or state.h >= 490
+		local quote = not compact or state.h >= 495
 		ui.callQuote.Visible = quote
 		ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
 		ui.callCard.Position = UDim2.fromOffset(16, if quote then y + 120 else y + 56)
-		ui.callCard.Size = UDim2.new(1, -32, 0, 104)
+		ui.callCard.Size = UDim2.new(1, -32, 0, 104 + extra)
+		ui.callTag.Visible = true
+		ui.callJob.Size = UDim2.new(1, -112, 0, 38)
 	end
 	local bottom = if wide then -30 elseif state.h < 560 then -26 else -40
 	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
@@ -1652,7 +1710,7 @@ local function build()
 		Position = UDim2.fromOffset(14, 9),
 		Size = UDim2.new(1, -28, 0, 14),
 		Text = "BANK",
-		TextSize = 11,
+		TextSize = 12,
 		TextTransparency = 0.25,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = widget,
@@ -1672,7 +1730,7 @@ local function build()
 		Size = UDim2.new(1, -28, 0, 14),
 		Text = "",
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		TextTransparency = 0.2,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = widget,

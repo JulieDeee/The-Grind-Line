@@ -238,7 +238,7 @@ local function detailRow(parent: Instance, order: number, icon: string, title: s
 		LayoutOrder = 1,
 		Text = string.upper(title),
 		TextColor3 = INK_MUTED,
-		TextSize = 10,
+		TextSize = 12,
 		Parent = words,
 	})
 	label({ LayoutOrder = 2, Text = value, Font = Theme.Fonts.Bold, TextSize = 13, Parent = words })
@@ -516,7 +516,7 @@ local function eventsTab(body: Instance)
 		Text = "New community events will be listed here as they open.",
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Parent = body,
 	})
@@ -538,7 +538,7 @@ local function statTile(parent: Instance, order: number, title: string, value: s
 		LayoutOrder = 1,
 		Text = string.upper(title),
 		TextColor3 = INK_MUTED,
-		TextSize = 10,
+		TextSize = 12,
 		Parent = tile,
 	})
 	label({
@@ -555,7 +555,7 @@ local function statTile(parent: Instance, order: number, title: string, value: s
 		Text = sub,
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		Parent = tile,
 	})
 end
@@ -570,7 +570,7 @@ local function fitnessTab(body: Instance)
 	hero.Name = "FitnessLevel"
 	pad(hero, 16, 14)
 	list(hero, 4)
-	label({ LayoutOrder = 1, Text = "FITNESS LEVEL", TextColor3 = MINT, TextSize = 11, Parent = hero })
+	label({ LayoutOrder = 1, Text = "FITNESS LEVEL", TextColor3 = MINT, TextSize = 12, Parent = hero })
 	local top = ctx.make("Frame", {
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 42),
@@ -848,7 +848,7 @@ local function achievementRow(
 		),
 		TextColor3 = if earned then rarityInk(a) else INK_MUTED,
 		Font = Theme.Fonts.Bold,
-		TextSize = 10,
+		TextSize = 12,
 		Parent = words,
 	})
 	label({
@@ -909,7 +909,7 @@ local function achievementsTab(body: Instance)
 	hero.Name = "Collection"
 	pad(hero, 16, 14)
 	list(hero, 6)
-	label({ LayoutOrder = 1, Text = "YOUR COLLECTION", TextColor3 = MINT, TextSize = 11, Parent = hero })
+	label({ LayoutOrder = 1, Text = "YOUR COLLECTION", TextColor3 = MINT, TextSize = 12, Parent = hero })
 	label({
 		Name = "Count",
 		LayoutOrder = 2,
@@ -1019,7 +1019,7 @@ local function achievementsTab(body: Instance)
 		Text = "Achievements are recognition for what you've done. Once earned, they're yours for good.",
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		Parent = body,
 	})

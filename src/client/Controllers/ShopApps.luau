@@ -367,7 +367,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Text = string.upper(item.brand),
 		TextColor3 = C.White,
 		Font = Theme.Fonts.Heavy,
-		TextSize = if small then 9 else 11,
+		TextSize = 12,
 		Parent = badge,
 	})
 	text({
@@ -378,7 +378,7 @@ local function hartwellBadge(parent: Instance, item: Items.ItemDef, small: boole
 		Visible = not isVehicle(item) and not isFurniture(item) and not isClothing(item), -- brand only
 		TextColor3 = rgb(tier.colors.primary),
 		Font = Theme.Fonts.Heavy,
-		TextSize = if small then 9 else 11,
+		TextSize = 12,
 		Parent = badge,
 	})
 end
@@ -918,17 +918,18 @@ drawSheet = function()
 		})
 		picture(head, item, UDim2.fromOffset(60, 60), { badge = false })
 		text({
-			Position = UDim2.fromOffset(72, 8),
-			Size = UDim2.new(1, -72, 0, 22),
+			Position = UDim2.fromOffset(72, 0),
+			Size = UDim2.new(1, -72, 0, 38),
 			Text = item.name,
 			TextColor3 = C.Navy,
 			TextSize = 16,
+			TextWrapped = true, -- (7B) two lines rather than being cut off
 			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+			TextYAlignment = Enum.TextYAlignment.Bottom,
 			Parent = head,
 		})
 		text({
-			Position = UDim2.fromOffset(72, 32),
+			Position = UDim2.fromOffset(72, 40),
 			Size = UDim2.new(1, -72, 0, 18),
 			Text = maker(item),
 			TextColor3 = INK_MUTED,
@@ -1520,7 +1521,7 @@ local function product(body: Instance)
 
 	-- What it's for.
 	local uses = stack(body, 4, 4)
-	line(uses, 1, "USED ON", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(uses, 1, "USED ON", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
 	if #item.jobs == 0 then
 		line(
 			uses,
@@ -1542,7 +1543,7 @@ local function product(body: Instance)
 		gains,
 		1,
 		if item.category == "Vehicle" then "WHAT IT WILL DO" else "WHAT IT DOES",
-		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 }
+		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 }
 	)
 	line(gains, 2, item.benefits.summary, { Font = Theme.Fonts.Bold })
 	line(
@@ -1636,12 +1637,12 @@ local function ownedCard(parent: Instance, order: number, item: Items.ItemDef)
 	)
 	line(f, 2, `Used on {joinNames(jobNames(item))}.`, { TextColor3 = INK_MUTED, TextSize = 12 })
 
-	line(f, 3, "EVERY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(f, 3, "EVERY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
 	segmented(f, 4, inv.equipped[item.slot] == item.id, function(pro)
 		choose(item, pro, nil)
 	end)
 	if #item.jobs > 1 then
-		line(f, 5, "BY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+		line(f, 5, "BY JOB", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
 		for i, jobId in item.jobs do
 			local row = make("Frame", {
 				LayoutOrder = 5 + i,
@@ -1736,7 +1737,7 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 	local other = inv.worn[wear]
 	local otherItem = other and other ~= item.id and findItem(other)
 	if otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
-		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 11 })
+		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 12 })
 	end
 	local buttons = make("Frame", {
 		LayoutOrder = 2,
@@ -1793,7 +1794,7 @@ local function wardrobePage(body: Instance)
 			table.insert(worn, item.name)
 		end
 	end
-	line(top, 1, "WEARING", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 })
+	line(top, 1, "WEARING", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
 	line(
 		top,
 		2,

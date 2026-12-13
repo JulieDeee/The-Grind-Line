@@ -6753,6 +6753,31 @@ test("phone 7B: the screen turns upright only when the player opens it with rota
 	eq(PhoneLayout.wantsSensor(true, 705, 280, true, true, true), false, "raised by a call")
 end)
 
+test("phone 7B: no text in the phone or its apps is below the minimum size", function()
+	local fs = require("@lune/fs")
+	local min = PhoneLayout.TEXT.Min
+	local files =
+		{ "PhoneController", "ShopApps", "CommunityApp", "GarageApp", "HomeApp", "MessagesApp", "SkillsApp" }
+	local found = 0
+	for _, name in files do
+		local source = fs.readFile(`src/client/Controllers/{name}.luau`)
+		-- every literal "TextSize = n" and "if ... then n else n" size (MaxTextSize caps are TextScaled
+		-- drawings, not reading text)
+		for line in string.gmatch(source, "[^\n]+") do
+			local sizes = string.match(line, "%f[%w]TextSize = (.+)$")
+			-- (sizes worked out from an icon's size, like `size * 0.48`, scale with the icon)
+			if sizes and not string.find(sizes, "*", 1, true) then
+				for n in string.gmatch(sizes, "%f[%w](%d+)%f[%W]") do
+					local v = tonumber(n) :: number
+					found += 1
+					assert(v >= min, `{name}: "{line:gsub("^%s+", "")}" is under {min}`)
+				end
+			end
+		end
+	end
+	assert(found > 200, `checked {found} sizes`)
+end)
+
 test("phone 7B: the home grid fits at least today's four across", function()
 	eq(PhoneLayout.columns(100, 58, 2), 4, "never fewer than 4")
 	eq(PhoneLayout.columns(367, 58, 2), 6, "the A06 expanded phone: 6")

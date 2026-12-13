@@ -238,7 +238,7 @@ local function threadRow(body: Instance, order: number, from: string, latest: In
 		Text = Format.ago(now() - latest.At),
 		TextColor3 = if bold then SKY_DARK else INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		Parent = row,
 	})
@@ -298,7 +298,7 @@ local function listScreen(body: Instance)
 		Size = UDim2.new(1, -140, 1, 0),
 		Text = if total > 0 then `{total} UNREAD` else "ALL READ",
 		TextColor3 = INK_MUTED,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = head,
 	})
@@ -361,7 +361,7 @@ local function bubble(body: Instance, order: number, m: Inbox.Message)
 		Size = UDim2.new(1, 0, 0, 14),
 		Text = string.upper(if kind then kind.name else m.Kind) .. "  ·  " .. Format.ago(now() - m.At),
 		TextColor3 = SKY_DARK,
-		TextSize = 10,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = f,
 	})
@@ -453,7 +453,7 @@ local function threadScreen(body: Instance, from: string)
 		Text = "Messages from Maplewood can't be replied to.",
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
-		TextSize = 11,
+		TextSize = 12,
 		Parent = body,
 	})
 end

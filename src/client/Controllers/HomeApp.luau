@@ -369,7 +369,7 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 		card,
 		1,
 		if decorations then "WHERE DECORATIONS GO" else "YOUR FLOOR PLAN",
-		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 11 }
+		{ TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 }
 	)
 	-- the long side across: left is the front wall (the door), top the side wall
 	local plan = make("Frame", {
@@ -476,7 +476,7 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 		card,
 		3,
 		"Gold: the front door. Grey: the studio's own furniture. Tap a place to furnish it.",
-		{ TextColor3 = INK_MUTED, TextSize = 11 }
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
 end
 
@@ -493,6 +493,7 @@ local function placeRow(parent: Instance, order: number, place: any, isSpot: boo
 	local row = make("TextButton", {
 		LayoutOrder = order,
 		Size = UDim2.new(1, 0, 0, 58),
+		AutomaticSize = Enum.AutomaticSize.Y, -- (7B) taller when the piece's name wraps
 		BackgroundColor3 = C.White,
 		AutoButtonColor = true,
 		Text = "",
@@ -510,13 +511,14 @@ local function placeRow(parent: Instance, order: number, place: any, isSpot: boo
 	text({
 		Position = UDim2.fromOffset(0, 22),
 		Size = UDim2.new(1, -24, 0, 18),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = (if item then fullName(item) elseif isSpot then Lifestyle.starterName(place) else "Empty")
 			.. (if owned > 0 then `  ·  {owned} owned` else ""),
 		TextColor3 = if item then BROWN_DARK else INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = row,
 	})
 	text({

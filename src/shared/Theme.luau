@@ -1,6 +1,8 @@
 --!strict
 -- Brand palette and UI constants (emerald / navy / gold).
 
+local PhoneLayout = require(script.Parent.Util.PhoneLayout)
+
 local Theme = {}
 
 Theme.Colors = {
@@ -24,6 +26,9 @@ Theme.Fonts = {
 	Bold = Enum.Font.BuilderSansBold,
 	Heavy = Enum.Font.BuilderSansExtraBold,
 }
+
+-- (Milestone 7B) The phone's text sizes (PhoneLayout.TEXT): nothing in the phone goes below Min.
+Theme.PhoneText = PhoneLayout.TEXT
 
 Theme.PanelTransparency = 0.12 -- dark HUD pills
 Theme.CornerPill = UDim.new(1, 0)

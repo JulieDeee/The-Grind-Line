@@ -300,3 +300,63 @@ notes folder, `phone-orientation/7b-phase1/`):
   controls disabled with touch input means the touch controller is disabled. It still needs a
   thumbstick test on a real phone, as do rotation lock and the feel of switching orientation.
 - Place saved (version 435).
+
+### Phase 2: Readability (done 2026-12-13)
+
+**Built**
+- **Text sizes.** No text in the phone or its apps is below 12 design px any more. That is 16 px on
+  screen in the upright and bigger sideways phone.
+  - Before this, captions and tags used 9–11 design px, or 12–15 px on screen. About 40 places
+    across the phone and the seven app files were raised.
+  - The sizes are named in `PhoneLayout.TEXT` (`Theme.PhoneText`): Min 12, Body 13, Title 15,
+    Heading 18, Display 22. New apps (Business, the Contract Marketplace) use them.
+  - A new test fails if any literal phone text size drops below Min (about 280 sizes checked).
+- **No more cut-off text; it wraps instead and its row grows:**
+  - card titles;
+  - contact rows (name, place and history);
+  - Garage facts;
+  - the Home app's room rows;
+  - the Skills app's work-history lines;
+  - the name on Shopping's purchase sheet;
+  - the job's name on the call card. The card grows by one line only when the name needs it,
+    which TextService measures. In the wide call layout the tier tag gives way, so "Full Grounds
+    Gardening" fits on one line.
+- **Kept on purpose:**
+  - Message previews in the inbox still stop at two lines with "…"; opening the message shows all
+    of it.
+  - Filter pills and tab labels are short fixed words.
+- **Bigger tap areas:**
+  - the bell in the status bar: 36 design px, 48 on screen;
+  - "Call back": 98 × 34;
+  - the on-duty switch: 56 × 32;
+  - the home bar's tap strip: 26 tall.
+- **Notices wait during a call.** A toast that arrives while a call rings (a new message, say)
+  waits until the call is answered or declined, instead of covering Decline and Answer. The
+  player's own bell tap still answers at once.
+
+**Checked in Studio** (Galaxy A06; every app opened by tapping its icon; every visible text
+measured; screenshots in `phone-orientation/7b-phase2/`):
+
+| Check | Result |
+|---|---|
+| Upright: all 11 apps, smallest text on screen | 16.0 px in every app ✅ |
+| Bigger sideways phone: all 11 apps, smallest text on screen | 16.0 px in every app ✅ |
+| Cut-off text: upright and bigger sideways | none (only the inbox previews, by design) ✅ |
+| A long contact place and history wrap; the row grows from 91 to 112 px | ✅ |
+| Call card, upright, "Full Grounds Gardening": two lines, the card grows, the buttons are clear | ✅ |
+| Wide call card: the same name on one line | ✅ |
+| A message arriving mid-call: no toast until Decline, then it shows | ✅ |
+| Compact sideways phone (Shopping): product cards and badges lay out as before | ✅ |
+| Console: no errors | ✅ |
+| Tests: 236 passed, 0 failed; stylua and selene clean | ✅ |
+
+**Known and accepted**
+- The Home app's floor plan has small tap spots (a 20 × 27 px rug, for example). The list of
+  places under the plan opens the same pieces with full-size rows, so the plan was left as a map.
+- **Desktop:** the layout and positions are unchanged, but the captions that were 9–11 px are now
+  12, about a pixel bigger on a monitor. This is the one visible desktop change; it isn't a
+  redesign.
+- **Saving in Studio:** Studio has no API access here, so player data (the level, the saved
+  settings) starts fresh in each playtest. The two phone settings are saved by the same code path
+  as Vibrate. Whether they survive a rejoin needs a check in the live game.
+- Place saved (version 439).

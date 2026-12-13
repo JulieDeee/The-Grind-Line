@@ -105,7 +105,7 @@ local function line(parent: Instance, order: number, props: { [string]: any }): 
 end
 
 local function heading(parent: Instance, order: number, s: string)
-	line(parent, order, { Text = s, Font = F.Heavy, TextSize = 11, TextColor3 = INK_MUTED })
+	line(parent, order, { Text = s, Font = F.Heavy, TextSize = 12, TextColor3 = INK_MUTED })
 end
 
 -- A label on the left and its value on the right (a work-history line), with an optional note.
@@ -118,37 +118,41 @@ local function stat(parent: Instance, order: number, label: string, value: strin
 		BackgroundTransparency = 1,
 		Parent = parent,
 	}, { make("UIListLayout", { Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	-- (7B) the label and value wrap onto more lines rather than being cut off
 	local top = make("Frame", {
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 22),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Parent = holder,
 	})
 	text({
-		Size = UDim2.fromScale(0.55, 1),
+		Size = UDim2.new(0.55, 0, 0, 22),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = label,
 		TextColor3 = INK_MUTED,
 		Font = F.Medium,
 		TextSize = 13,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = top,
 	})
 	text({
 		Name = "Value",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromScale(0.45, 1),
+		Size = UDim2.new(0.45, 0, 0, 22),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = value,
 		TextColor3 = INK,
 		Font = F.Bold,
 		TextSize = 14,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Right,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = top,
 	})
 	if note then
-		line(holder, 2, { Text = note, TextColor3 = INK_MUTED, TextSize = 11 })
+		line(holder, 2, { Text = note, TextColor3 = INK_MUTED, TextSize = 12 })
 	end
 end
 
@@ -431,7 +435,7 @@ local function career(body: Instance)
 	line(now, 1, {
 		Text = "YOUR CAREER SO FAR",
 		Font = F.Heavy,
-		TextSize = 11,
+		TextSize = 12,
 		TextColor3 = if level >= 10 then GOLD else INK_MUTED,
 	})
 	line(now, 2, {
@@ -486,7 +490,7 @@ local function career(body: Instance)
 			Text = "Coming later",
 			TextColor3 = INK_MUTED,
 			Font = F.Bold,
-			TextSize = 11,
+			TextSize = 12,
 			Parent = row,
 		})
 		corner(11).Parent = pill

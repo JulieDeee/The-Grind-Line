@@ -151,6 +151,7 @@ local function fact(parent: Instance, order: number, label: string, value: strin
 	local f = make("Frame", {
 		LayoutOrder = order,
 		Size = UDim2.new(0.5, -4, 0, 38),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Parent = parent,
 	}, { list(0) })
@@ -160,19 +161,20 @@ local function fact(parent: Instance, order: number, label: string, value: strin
 		Text = string.upper(label),
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Bold,
-		TextSize = 10,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = f,
 	})
 	text({
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 22),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = value,
 		TextColor3 = C.Navy,
 		Font = Theme.Fonts.Heavy,
 		TextSize = 16,
+		TextWrapped = true, -- (7B) wraps rather than being cut off
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = f,
 	})
 end
@@ -286,7 +288,7 @@ local function summary(parent: Instance, order: number, count: number, value: nu
 		Text = "MY GARAGE",
 		TextColor3 = TEAL_LIGHT,
 		Font = Theme.Fonts.Heavy,
-		TextSize = 11,
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = f,
 	})
@@ -427,7 +429,7 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 			BackgroundColor3 = Color3.fromRGB(244, 247, 247),
 			Parent = f,
 		}, { corner(10), padding(10, 10), list(6) })
-		line(box, 1, "CARGO", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 10 })
+		line(box, 1, "CARGO", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
 		line(box, 2, Garage.cargoText(cargo), { Font = Theme.Fonts.Heavy, TextSize = 15 })
 		for i, a in cargo.accessories do
 			local row = make("Frame", {

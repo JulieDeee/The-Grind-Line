@@ -46,6 +46,17 @@ PhoneLayout.MIN_EXPANDED_H = 200 -- shortest expanded design height (short phone
 PhoneLayout.TABLET_MAX = 1.6 -- a tablet's phone panel never grows past this
 PhoneLayout.RAIL = 96 -- the expanded layout's left rail (design px)
 
+-- The phone's text sizes, in design pixels (Theme.PhoneText). The full-screen phone shows them at
+-- 4/3, so the smallest is 16 on screen. Nothing in the phone goes below Min (tests/run checks the
+-- phone's files); new apps (Business, the Contract Marketplace) use these.
+PhoneLayout.TEXT = {
+	Min = 12, -- captions, tags, small print
+	Body = 13,
+	Title = 15, -- a card's title
+	Heading = 18,
+	Display = 22, -- an app's name in its header
+}
+
 -- Is a touch screen of this size a phone (not a tablet)?
 function PhoneLayout.isPhone(x: number, y: number): boolean
 	return math.min(x, y) < PhoneLayout.PHONE_BELOW
