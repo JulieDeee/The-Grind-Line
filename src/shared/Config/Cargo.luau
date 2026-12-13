@@ -42,7 +42,8 @@ Cargo.BUILT_IN = {} :: { [string]: number }
 
 -- Each cargo accessory, by its Config/Items id: the slot it fills, the vehicles it fits, the units it
 -- adds and the biggest package it takes, and the prop drawn on the vehicle (with where it goes, in
--- studs from the vehicle body's pivot: x across, y up, z along, -z is the front).
+-- studs from the vehicle body's pivot, the middle of its bottom: x across, y up, z along, -z is
+-- the front).
 export type Accessory = {
 	id: string,
 	slot: string,
@@ -62,8 +63,8 @@ Cargo.ACCESSORIES = {
 		units = 2,
 		maxSize = "Standard",
 		prop = "CargoBasket",
-		offset = { 0, 0.55, -2.35 },
-		spots = { { -0.3, 0.35, 0 }, { 0.3, 0.35, 0 } },
+		offset = { 0, 2.7, -2 }, -- over the front wheel, just under the handlebars
+		spots = { { -0.27, 0.15, 0 }, { 0.27, 0.15, 0 } },
 	},
 	{
 		id = "RearRackPanniers",
@@ -72,8 +73,8 @@ Cargo.ACCESSORIES = {
 		units = 2,
 		maxSize = "Standard",
 		prop = "CargoPanniers",
-		offset = { 0, 0.35, 1.9 },
-		spots = { { -0.55, 0.1, 0 }, { 0.55, 0.1, 0 } },
+		offset = { 0, 2.1, 1.7 }, -- over the rear wheel, behind the saddle
+		spots = { { -0.3, 0.75, 0 }, { 0.3, 0.75, 0 } }, -- on top of the rack
 	},
 } :: { Accessory }
 

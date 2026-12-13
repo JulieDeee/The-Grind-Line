@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local CargoConfig = require(ReplicatedStorage.Shared.Config.Cargo)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -37,6 +38,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local PropService = require(script.Parent.PropService)
 local ProgressionService = require(script.Parent.ProgressionService)
 
 local VehicleService = {}
@@ -292,6 +294,8 @@ end
 -- The model
 ----------------------------------------------------------------------------------------------------
 
+local dressCargo: (player: Player, body: Model, vehicleId: string, s: State?) -> ()
+
 -- The vehicle's body: a copy of its asset (ServerStorage.GrindLineAssets, the same one the Spoke &
 -- Pedal window shows) at its height, touching nothing. Phase 6.2 gives the bicycle its riding look.
 local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
@@ -316,7 +320,73 @@ local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
 			part.Massless = true
 		end
 	end
+	-- where its pivot is from its biggest part (for placing cargo on it later, wherever it is; the
+	-- bike asset is one mesh, turned the same way as its pivot)
+	local main: BasePart? = nil
+	for _, part in body:GetDescendants() do
+		if part:IsA("BasePart") and (not main or part.Size.Magnitude > main.Size.Magnitude) then
+			main = part
+		end
+	end
+	if main then
+		body:SetAttribute("FramePart", main.Name)
+		body:SetAttribute("PivotFromFrame", main.CFrame:PointToObjectSpace(body:GetPivot().Position))
+	end
+	dressCargo(player, body, vehicle.id)
 	return body
+end
+
+-- (Milestone 7A) The cargo accessories fitted to it (a basket, a rack with panniers): realistic
+-- props (Config/Props) inside the body, placed from its pivot (the middle of its bottom). Like the
+-- body they touch nothing and weigh nothing. Called when the body is made and again when what's
+-- fitted changes: parked, they're fixed in place; ridden, they're welded to the frame.
+dressCargo = function(player: Player, body: Model, vehicleId: string, s: State?)
+	for _, old in body:GetChildren() do
+		if old:GetAttribute("CargoAccessory") then
+			old:Destroy()
+		end
+	end
+	local mountWeld = body:FindFirstChild("VehicleMount", true)
+	local frame = if mountWeld and mountWeld:IsA("Weld") then mountWeld.Part1 else nil
+	-- Placed from the body's own frame part, not the model's pivot: while ridden, the parts move
+	-- with the rider but a model's pivot stays where it was set.
+	local pivot = body:GetPivot()
+	local main = body:FindFirstChild(body:GetAttribute("FramePart") or "", true)
+	local fromMain = body:GetAttribute("PivotFromFrame")
+	if main and main:IsA("BasePart") and typeof(fromMain) == "Vector3" then
+		pivot = main.CFrame * CFrame.new(fromMain)
+	end
+	for _, accessoryId in CargoService.fitOf(player, vehicleId) do
+		local accessory = CargoConfig.byId[accessoryId]
+		if accessory then
+			local o = accessory.offset
+			local at = pivot * CFrame.new(o[1], o[2], o[3])
+			local model = PropService.build(accessory.prop, at, 1, nil)
+			if model then
+				model.Name = accessoryId
+				model:SetAttribute("CargoAccessory", accessoryId)
+				for _, part in model:GetDescendants() do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+						part.CanQuery = false
+						part.CanTouch = false
+						part.Massless = true
+						part.Anchored = frame == nil
+						if frame then
+							local fixed = Instance.new("WeldConstraint")
+							fixed.Part0 = frame
+							fixed.Part1 = part
+							fixed.Parent = part
+							if s then
+								table.insert(s.welds, fixed)
+							end
+						end
+					end
+				end
+				model.Parent = body
+			end
+		end
+	end
 end
 
 -- Turns the body so its long side runs along `cf`'s look, with its bottom on `cf`.
@@ -369,6 +439,10 @@ local function park(player: Player, s: State, vehicle: Vehicles.Vehicle, at: CFr
 		return false
 	end
 	if s.riding then
+		-- (Milestone 7A) Ridden, its parts moved with the rider's own screen; anchored and moved
+		-- by the server, that screen could keep showing it where it was. Taken out of the world
+		-- while it's parked, every screen gets it afresh where the server put it.
+		body.Parent = nil
 		release(player, s)
 	end
 	for _, part in body:GetDescendants() do
@@ -581,7 +655,11 @@ function VehicleService.Start()
 	folder.Parent = Workspace
 
 	-- (Milestone 7A) a cargo accessory fitted or removed: the Garage shows it at once
-	CargoService.onChanged(function(player: Player)
+	CargoService.onChanged(function(player: Player, vehicleId: string)
+		local s = states[player]
+		if s and s.model and s.vehicleId == vehicleId then
+			dressCargo(player, s.model, vehicleId, s)
+		end
 		send(player)
 	end)
 

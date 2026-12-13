@@ -9,7 +9,8 @@
 --   * your parked bike: a "Ride" prompt that only you get (the server checks it's yours anyway).
 --   * the Spoke & Pedal counter (Milestone 6.3): "Buy" opens the bike in Shopping with its Buy
 --     sheet up, so the counter and the app are one purchase (the server's BuyItem). Once you own
---     every bike on sale, it opens the Garage instead.
+--     every bike on sale it opens Shopping's Vehicles (the cargo basket, rack and kit, Milestone
+--     7A) while a part isn't yours, then the Garage.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -272,6 +273,16 @@ local function counterOffer(): Items.ItemDef?
 	return nil
 end
 
+-- (Milestone 7A) Once you have the bike: a cargo part (the basket, the rack) you don't own yet.
+local function cargoLeft(): boolean
+	for _, item in Items.shopList("Vehicle") do
+		if item.category == "VehicleAccessory" and item.available and not ShopApps.ownsItem(item.id) then
+			return true
+		end
+	end
+	return false
+end
+
 local function watchCounter()
 	local point: Instance? = Workspace:WaitForChild(COUNTER[1], 60)
 	for i = 2, #COUNTER do
@@ -288,8 +299,12 @@ local function watchCounter()
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	local function refresh()
 		local item = counterOffer()
-		prompt.ActionText = if item then "Buy" else "Open Garage"
-		prompt.ObjectText = if item then `{item.name} · {Items.priceText(item)}` else "Spoke & Pedal"
+		local cargo = not item and cargoLeft()
+		prompt.ActionText = if item then "Buy" elseif cargo then "Shop" else "Open Garage"
+		prompt.ObjectText = if item
+			then `{item.name} · {Items.priceText(item)}`
+			elseif cargo then "Baskets and racks"
+			else "Spoke & Pedal"
 	end
 	refresh()
 	prompt.PromptShown:Connect(refresh)
@@ -301,6 +316,8 @@ local function watchCounter()
 		local item = counterOffer()
 		if item then
 			PhoneController.OpenShop(nil, item.id, true)
+		elseif cargoLeft() then
+			PhoneController.OpenShop("Vehicle")
 		else
 			PhoneController.Open("Garage")
 		end

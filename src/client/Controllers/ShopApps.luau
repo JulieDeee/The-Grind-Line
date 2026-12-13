@@ -39,7 +39,13 @@ local ctx: { [string]: any } = {}
 
 -- What Shopping shows: the catalog or one product, and the confirm sheet when it's up.
 -- doneAt: when the success screen came up (a fast double tap on Confirm must not also press Done).
-type Sheet = { itemId: string, stage: "confirm" | "busy" | "done", balance: number, doneAt: number? }
+type Sheet = {
+	itemId: string,
+	stage: "confirm" | "busy" | "done",
+	balance: number,
+	doneAt: number?,
+	bundle: Items.ItemDef?, -- (Milestone 7A) buying a bundle (the delivery kit): its card's item
+}
 local shop = {
 	view = "catalog" :: "catalog" | "product",
 	category = "Equipment",
@@ -217,6 +223,11 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 	local met, why = Items.requirementsMet(item, { level = ctx.level() })
 	if not met then
 		return "Locked", `🔒 {why or "Not unlocked yet"}`
+	end
+	-- (Milestone 7A) a bike accessory needs the bike (the rack, the basket)
+	local needs = item.needs and Items.get(item.needs)
+	if needs and not owns(needs) then
+		return "Locked", `🔒 Needs the {needs.name}`
 	end
 	if cash() < item.price then
 		return "Funds", `Need {Format.cash(item.price - cash())} more`
@@ -714,6 +725,8 @@ local function closeSheet()
 end
 
 local drawSheet: () -> ()
+local bundleNote: (bundleId: string) -> string
+local kitCard: (parent: Instance, order: number, bundleId: string) -> ()
 
 local function buy()
 	local sheet = shop.sheet
@@ -724,16 +737,25 @@ local function buy()
 	drawSheet()
 	task.spawn(function()
 		local ok, result = pcall(function()
+			if sheet.bundle then
+				return Net.func("BuyBundle"):InvokeServer(sheet.itemId)
+			end
 			return Net.func("BuyItem"):InvokeServer(sheet.itemId)
 		end)
 		if shop.sheet ~= sheet then
 			return -- the phone went home meanwhile
 		end
-		local item = Items.get(sheet.itemId)
+		local item = sheet.bundle or Items.get(sheet.itemId)
 		if ok and type(result) == "table" and result.ok == true and item then
 			sheet.stage = "done"
 			sheet.doneAt = os.clock()
-			inv.owned[item.id] = inv.owned[item.id] or { boughtAt = os.time(), price = item.price }
+			local bundle = sheet.bundle and Items.bundle(sheet.itemId)
+			for _, id in if bundle then bundle.items else { item.id } do
+				local part = Items.get(id)
+				if part then
+					inv.owned[id] = inv.owned[id] or { boughtAt = os.time(), price = part.price }
+				end
+			end
 			playCash()
 			-- The success screen is the notice; a toast on top would cover it.
 			ctx.renderApp()
@@ -785,7 +807,7 @@ drawSheet = function()
 		sheetFrame = nil
 	end
 	local sheet = shop.sheet
-	local item = sheet and Items.get(sheet.itemId)
+	local item = sheet and (sheet.bundle or Items.get(sheet.itemId))
 	if not sheet or not item then
 		shop.sheet = nil
 		return
@@ -840,6 +862,9 @@ drawSheet = function()
 			if isVehicle(item)
 				then `The {item.name} is yours for good. Ride it from the Garage app.`
 				elseif
+					item.category == "VehicleAccessory"
+				then `The {item.name} is on your bike. Change what's fitted in the Garage app.`
+				elseif
 					isFurniture(item)
 				then `{Items.fullName(item)} is yours for good. It's in your home now.`
 				elseif #names > 0 then `{Items.fullName(item)} is yours. It's now selected for {joinNames(
@@ -855,7 +880,10 @@ drawSheet = function()
 			BackgroundTransparency = 1,
 			Parent = panel,
 		}, { list(8, true) })
-		local nextApp = if isVehicle(item) then "Garage" elseif isFurniture(item) then "Home" else "Inventory"
+		local nextApp = if isVehicle(item) or item.category == "VehicleAccessory"
+			then "Garage"
+			elseif isFurniture(item) then "Home"
+			else "Inventory"
 		local toInventory = bigButton(
 			buttons,
 			1,
@@ -916,6 +944,9 @@ drawSheet = function()
 			BorderSizePixel = 0,
 			Parent = panel,
 		})
+		if sheet.bundle then
+			line(panel, 4, bundleNote(sheet.itemId), { TextColor3 = INK_MUTED, TextSize = 12 })
+		end
 		sheetRow(panel, 4, "Price", Items.priceText(item))
 		sheetRow(panel, 5, "Your balance", Format.cash(sheet.balance))
 		sheetRow(panel, 6, "After purchase", Format.cash(sheet.balance - item.price), true)
@@ -1015,6 +1046,149 @@ local function productCard(parent: Instance, order: number, item: Items.ItemDef)
 	pill(b, 4, if status == "ComingSoon" then "Coming soon" else label, status, 26)
 	b.Activated:Connect(function()
 		openProduct(item)
+	end)
+end
+
+-- (Milestone 7A) A bundle shown as one product: the parts you don't own yet, at their total
+-- (the server's BuyBundle checks it all again). Nil if a part isn't in the catalog.
+local function bundleItem(bundleId: string): Items.ItemDef?
+	local bundle = Items.bundle(bundleId)
+	if not bundle then
+		return nil
+	end
+	local price, last, previews = 0, nil, {}
+	for _, id in bundle.items do
+		local part = Items.get(id)
+		if not part then
+			return nil
+		end
+		if not owns(part) then
+			price += part.price
+		end
+		if part.model then
+			table.insert(previews, part.model)
+		end
+		last = part
+	end
+	local item = table.clone(last :: Items.ItemDef)
+	item.id = bundle.id
+	item.name = bundle.name
+	item.brand = bundle.brand
+	item.description = bundle.description
+	item.price = price
+	item.preview = previews
+	item.model = nil
+	-- the kit needs what its first part needs (the bike), not the part before it
+	local first = Items.get(bundle.items[1])
+	item.needs = first and first.needs
+	return item
+end
+
+local function bundleOwned(bundleId: string): boolean
+	local bundle = Items.bundle(bundleId)
+	if not bundle then
+		return false
+	end
+	for _, id in bundle.items do
+		local part = Items.get(id)
+		if not (part and owns(part)) then
+			return false
+		end
+	end
+	return true
+end
+
+-- "Includes the Front Cargo Basket and the Rear Rack and Panniers", or what's left to buy.
+bundleNote = function(bundleId: string): string
+	local bundle = Items.bundle(bundleId)
+	local missing, have = {}, {}
+	for _, id in if bundle then bundle.items else {} do
+		local part = Items.get(id)
+		if part then
+			table.insert(if owns(part) then have else missing, `the {part.name}`)
+		end
+	end
+	local note = `Includes {table.concat(missing, " and ")}`
+	if #have > 0 then
+		note ..= ` (you have {table.concat(have, " and ")})`
+	end
+	return note
+end
+
+local function askToBuyBundle(bundleId: string)
+	local item = bundleItem(bundleId)
+	if shop.sheet or not item then
+		return
+	end
+	shop.sheet = { itemId = bundleId, stage = "confirm", balance = cash(), bundle = item }
+	drawSheet()
+end
+
+kitCard = function(parent: Instance, order: number, bundleId: string)
+	local item = bundleItem(bundleId)
+	if not item then
+		return
+	end
+	local status: Status, label: string = "Owned", "✓ Owned"
+	if not bundleOwned(bundleId) then
+		status, label = statusOf(item)
+	end
+	local b = make("TextButton", {
+		Name = bundleId,
+		LayoutOrder = order,
+		BackgroundColor3 = C.White,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = parent,
+	}, { corner(14), padding(6, 6), list(4) })
+	picture(b, item, UDim2.new(1, 0, 0, 100), { order = 1 })
+	text({
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 34),
+		Text = item.name,
+		TextColor3 = C.Navy,
+		TextSize = 14,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Parent = b,
+	})
+	local row = make("Frame", {
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Parent = b,
+	})
+	text({
+		Size = UDim2.fromScale(0.6, 1),
+		Text = if status == "Owned" then "Kit" else Items.priceText(item),
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = row,
+	})
+	local need = item.requires.level
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(0.4, 1),
+		Text = if need then `Lv {need}` else "",
+		TextColor3 = if need and ctx.level() >= need then C.EmeraldDark else INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = row,
+	})
+	pill(b, 4, label, status, 26)
+	b.Activated:Connect(function()
+		if status == "Available" then
+			askToBuyBundle(bundleId)
+		elseif status == "Owned" then
+			ctx.openApp("Garage")
+		else
+			ctx.showToast(bundleNote(bundleId) .. ". " .. label)
+		end
 	end)
 end
 
@@ -1158,6 +1332,12 @@ local function catalog(body: Instance)
 	})
 	for i, item in items do
 		productCard(grid, i, item)
+	end
+	-- (Milestone 7A) the bike's delivery kit, after the bike and its two parts
+	if shop.category == "Vehicle" then
+		for i, bundle in Items.BUNDLES do
+			kitCard(grid, #items + i, bundle.id)
+		end
 	end
 	if shop.category == "Equipment" then
 		line(
@@ -1308,7 +1488,7 @@ local function product(body: Instance)
 				invTab = "Wardrobe"
 				ctx.openApp("Inventory")
 			end)
-		elseif isVehicle(item) then
+		elseif isVehicle(item) or item.category == "VehicleAccessory" then
 			bigButton(priceCard, 4, "Open the Garage", "outline", function()
 				ctx.openApp("Garage")
 			end)

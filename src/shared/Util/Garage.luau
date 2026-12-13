@@ -19,7 +19,12 @@ export type View = {
 	riding: boolean,
 	near: boolean?, -- the parked vehicle is within reach (Ride gets straight on)
 	why: { [string]: { ride: string?, bring: string? } }?,
+	-- (Milestone 7A) each vehicle's cargo: capacity, why it can't change now, and its accessories
+	cargo: { [string]: CargoView }?,
 }
+
+export type CargoAccessory = { id: string, name: string, units: number, owned: boolean, fitted: boolean }
+export type CargoView = { capacity: number, locked: string?, accessories: { CargoAccessory } }
 
 export type Action = {
 	id: ActionId,
@@ -40,7 +45,7 @@ Garage.STATUS_TEXT = {
 
 -- An empty View, for before the server has answered.
 function Garage.emptyView(): View
-	return { owned = {}, out = nil, riding = false, near = false, why = {} }
+	return { owned = {}, out = nil, riding = false, near = false, why = {}, cargo = {} }
 end
 
 -- Checks a View from the network before it's used; anything odd falls back to safe values.
@@ -72,7 +77,47 @@ function Garage.cleanView(raw: unknown, known: (id: string) -> boolean): View
 		end
 	end
 	v.why = why
+	local cargo = {}
+	if type(r.cargo) == "table" then
+		for id, c in r.cargo do
+			if
+				type(id) == "string"
+				and known(id)
+				and type(c) == "table"
+				and type(c.accessories) == "table"
+			then
+				local list = {}
+				for _, a in c.accessories do
+					if type(a) == "table" and type(a.id) == "string" and type(a.name) == "string" then
+						table.insert(list, {
+							id = a.id,
+							name = a.name,
+							units = if type(a.units) == "number" then a.units else 0,
+							owned = a.owned == true,
+							fitted = a.fitted == true and a.owned == true,
+						})
+					end
+				end
+				cargo[id] = {
+					capacity = if type(c.capacity) == "number"
+						then math.max(0, math.floor(c.capacity))
+						else 0,
+					locked = if type(c.locked) == "string" then c.locked else nil,
+					accessories = list,
+				}
+			end
+		end
+	end
+	v.cargo = cargo
 	return v
+end
+
+-- The cargo line under a vehicle: "Carries 4 packages", "No cargo fitted".
+function Garage.cargoText(c: CargoView?): string
+	if not c or c.capacity <= 0 then
+		return "No cargo fitted"
+	end
+	return if c.capacity == 1 then "Carries 1 package" else `Carries {c.capacity} packages`
 end
 
 function Garage.status(view: View, vehicleId: string): Status
@@ -123,6 +168,19 @@ function Garage.signature(view: View): string
 	for _, id in ids do
 		local w = (view.why :: any)[id]
 		table.insert(parts, `{id}:{w.ride or ""}:{w.bring or ""}`)
+	end
+	local cargoIds = {}
+	for id in view.cargo or {} do
+		table.insert(cargoIds, id)
+	end
+	table.sort(cargoIds)
+	for _, id in cargoIds do
+		local c = (view.cargo :: any)[id]
+		local bits = { `{id}:{c.capacity}:{c.locked or ""}` }
+		for _, a in c.accessories do
+			table.insert(bits, `{a.id}{if a.owned then "o" else ""}{if a.fitted then "f" else ""}`)
+		end
+		table.insert(parts, table.concat(bits, ","))
 	end
 	return table.concat(parts, "|")
 end

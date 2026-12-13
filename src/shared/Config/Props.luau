@@ -176,6 +176,16 @@ local Props: { [string]: Prop } = {
 	-- boutique shopping bag (handles up, +Y) for Threads'. Carried in both hands, left on the doorstep.
 	HartwellBox = single("HartwellBox", 118764021968948, 75279987229671, Vector3.new(1.2017, 0.8089, 1.2)),
 	ThreadsBag = single("ThreadsBag", 135291844760033, 96048140766583, Vector3.new(0.8142, 1.0777, 0.5)),
+	-- Bicycle cargo (Milestone 7A, 2026-12-12), at the size they're fitted to the Cruiser Bicycle: a
+	-- black steel wire front basket, and a black rear rack with two green canvas panniers hanging at
+	-- its sides (x). Drawn on the bike (VehicleService) and in Shopping's pictures.
+	CargoBasket = single("CargoBasket", 110154057633448, 122306891455359, Vector3.new(1.168, 0.6854, 1.0625)),
+	CargoPanniers = single(
+		"CargoPanniers",
+		135676926979857,
+		95219908257798,
+		Vector3.new(1.6386, 1.15, 1.0401)
+	),
 	-- A red push mower: engine and deck forward (-Z), grass bag and handle at the back (+Z).
 	Mower = single("Mower", 84357864586700, 125853617160084, Vector3.new(2.067, 3, 3.569)),
 	-- A black metal wall lantern with glass panes and a bulb. Its wall plate is on its back (-Z).

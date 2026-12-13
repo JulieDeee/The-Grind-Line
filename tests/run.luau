@@ -6397,6 +6397,74 @@ test("7A: the new save fields default to empty", function()
 	eq(template:find("PackagesDelivered = 0,", 1, true) ~= nil, true, "PackagesDelivered")
 	eq(template:find("LargestRoute = 0,", 1, true) ~= nil, true, "LargestRoute")
 end)
+local function ok(condition: boolean, what: string)
+	eq(condition, true, what)
+end
+
+test("cargo in the Garage (Milestone 7A.2): checked view, its text, and a change redraws", function()
+	local known = function(id: string)
+		return id == "CruiserBicycle"
+	end
+	local raw = {
+		owned = { "CruiserBicycle" },
+		cargo = {
+			CruiserBicycle = {
+				capacity = 4,
+				accessories = {
+					{
+						id = "FrontCargoBasket",
+						name = "Front Cargo Basket",
+						units = 2,
+						owned = true,
+						fitted = true,
+					},
+					{
+						id = "RearRackPanniers",
+						name = "Rear Rack and Panniers",
+						units = 2,
+						owned = false,
+						fitted = true,
+					},
+					"junk",
+				},
+			},
+			Hatchback = { capacity = 9, accessories = {} },
+		},
+	}
+	local v = Garage.cleanView(raw, known)
+	local c = (v.cargo :: any).CruiserBicycle
+	eq(c.capacity, 4, "capacity")
+	eq(#c.accessories, 2, "junk dropped")
+	eq(c.accessories[2].fitted, false, "not owned is never fitted")
+	eq((v.cargo :: any).Hatchback, nil, "unknown vehicle dropped")
+	eq(Garage.cargoText(c), "Carries 4 packages", "text")
+	eq(Garage.cargoText(nil), "No cargo fitted", "none")
+	eq(Garage.cargoText({ capacity = 0, accessories = {} }), "No cargo fitted", "zero")
+	local before = Garage.signature(v)
+	raw.cargo.CruiserBicycle.capacity = 2
+	raw.cargo.CruiserBicycle.accessories[1].fitted = false
+	ok(Garage.signature(Garage.cleanView(raw, known)) ~= before, "a change redraws")
+	eq(
+		Garage.cleanView("junk", known).cargo and next(Garage.cleanView("junk", known).cargo :: any),
+		nil,
+		"junk"
+	)
+end)
+
+test("cargo props (Milestone 7A.2): the basket and panniers are realistic props sent to clients", function()
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	for _, a in CargoConfig.ACCESSORIES do
+		-- a single(...) prop: one generated mesh, sent to clients, not solid
+		ok(
+			props:find(`{a.prop} = single(`, 1, true) ~= nil
+				or props:find(`{a.prop} = single(\n\t\t"{a.prop}"`, 1, true) ~= nil,
+			`{a.id} has its prop {a.prop}`
+		)
+		local item = Items.get(a.id)
+		eq(item and item.model, a.prop, `{a.id}'s picture is its prop`)
+		ok(a.offset[2] > 1.5 and a.offset[2] < 3.4, `{a.id} sits on the bike, under its top`)
+	end
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

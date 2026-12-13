@@ -238,6 +238,30 @@ local function act(action: Garage.ActionId, vehicleId: string)
 	end
 end
 
+-- (Milestone 7A) Fit or remove a cargo accessory; the server checks it all and the Garage is
+-- asked again.
+local cargoBusy = false
+local function cargoAct(action: "Fit" | "Remove", vehicleId: string, accessoryId: string)
+	if cargoBusy then
+		return
+	end
+	cargoBusy = true
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return Net.func("CargoAction"):InvokeServer(action, vehicleId, accessoryId)
+		end)
+		cargoBusy = false
+		if ok and type(result) == "table" and result.ok then
+			ctx.showToast(if action == "Fit" then "Fitted" else "Taken off")
+		else
+			ctx.showToast(
+				if ok and type(result) == "table" and result.message then result.message else "Try again"
+			)
+		end
+		fetch()
+	end)
+end
+
 ----------------------------------------------------------------------------------------------------
 -- Pieces of the screen
 ----------------------------------------------------------------------------------------------------
@@ -391,6 +415,68 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 			"Ride here brings it out beside you, outdoors.",
 			{ TextColor3 = INK_MUTED, TextSize = 12 }
 		)
+	end
+	-- (Milestone 7A) Cargo: what it carries, and each accessory that fits it.
+	local cargo = view.cargo and view.cargo[vehicle.id]
+	if cargo then
+		local box = make("Frame", {
+			Name = "Cargo",
+			LayoutOrder = 20,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = Color3.fromRGB(244, 247, 247),
+			Parent = f,
+		}, { corner(10), padding(10, 10), list(6) })
+		line(box, 1, "CARGO", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 10 })
+		line(box, 2, Garage.cargoText(cargo), { Font = Theme.Fonts.Heavy, TextSize = 15 })
+		for i, a in cargo.accessories do
+			local row = make("Frame", {
+				LayoutOrder = 2 + i,
+				Size = UDim2.new(1, 0, 0, TOUCH),
+				BackgroundTransparency = 1,
+				Parent = box,
+			})
+			text({
+				Size = UDim2.new(0.6, -6, 1, 0),
+				Text = `{a.name}\n{if a.fitted then "Fitted" elseif a.owned then "Owned" else "Not owned"} · {a.units} packages`,
+				TextColor3 = C.Navy,
+				Font = Theme.Fonts.Bold,
+				TextSize = 12,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				Parent = row,
+			})
+			local label, style, press
+			if not a.owned then
+				label, style, press = "Shop", "outline", function()
+					ctx.openShop("Vehicle")
+				end
+			elseif cargo.locked then
+				label, style = if a.fitted then "Remove" else "Fit", "disabled"
+			elseif a.fitted then
+				label, style, press =
+					"Remove", "outline", function()
+						cargoAct("Remove", vehicle.id, a.id)
+					end
+			else
+				label, style, press =
+					"Fit", "primary", function()
+						cargoAct("Fit", vehicle.id, a.id)
+					end
+			end
+			local b = button(row, 1, label, style, press)
+			b.AnchorPoint = Vector2.new(1, 0)
+			b.Position = UDim2.fromScale(1, 0)
+			b.Size = UDim2.fromScale(0.4, 1)
+		end
+		if cargo.locked then
+			line(
+				box,
+				10,
+				`ⓘ  {cargo.locked}`,
+				{ TextColor3 = AMBER_INK, Font = Theme.Fonts.Bold, TextSize = 12 }
+			)
+		end
 	end
 	-- Parked: how far, and directions back to it when it's out of reach.
 	local character = player.Character

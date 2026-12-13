@@ -665,3 +665,60 @@ Four later runs fitted both parts every time, so it wasn't reproduced. It's watc
 everything at 106:12 instead of 100:42. Route earnings aren't in the model until 7A.4.
 
 **Place:** version 421.
+
+### Phase 7A.2: cargo equipment (done 2026-12-12)
+
+**Built:**
+- **Two realistic props** from Studio's mesh generator, at their fitted size:
+  - `CargoBasket`: a black steel wire front basket;
+  - `CargoPanniers`: a black rear rack with two green canvas panniers with leather straps.
+
+  They're in `Config/Props` and in `ReplicatedStorage.PropMeshes` for Shopping's pictures.
+- **On the bike:** `VehicleService` draws what's fitted inside the bike's body. The basket sits over
+  the front wheel just under the handlebars; the rack sits over the rear wheel behind the saddle.
+  - They touch nothing, can't be clicked or raycast, weigh nothing, and run no scripts or per-frame
+    work. They still cast shadows.
+  - Parked, they're anchored. Ridden, each is welded to the frame, so the lean on your own screen
+    tilts them too.
+  - Fitting or removing redraws them at once, parked or ridden.
+- **Garage:** a Cargo box on the bike's card shows "Carries 4 packages" and each accessory as
+  Fitted, Owned or Not owned, with Fit, Remove or Shop. During a route the buttons are greyed out,
+  with the reason (wired in 7A.3).
+- **Shopping, Vehicles tab:**
+  - the bike, the basket, the rack and the kit, each with its picture;
+  - the kit card's price is what you'd pay: $200, or $100 with the basket;
+  - its confirm sheet says what it includes ("Includes the Rear Rack and Panniers (you have the
+    Front Cargo Basket)");
+  - a part you can't buy yet says why ("Needs the Cruiser Bicycle");
+  - a bought accessory points to the Garage.
+- **Spoke & Pedal counter:** "Buy · Cruiser Bicycle" first. With the bike it's "Shop · Baskets and
+  racks", which opens Shopping's Vehicles tab. With everything it's "Open Garage".
+
+**Defect found and fixed:** after getting off the bike, the rider's own screen could keep showing
+the bike under them while the server had parked it beside them, about 7 studs away. The fitted
+cargo made this visible.
+- **Cause:** while ridden, the bike's parts belong to the rider's client.
+- **Fix:** parking now takes the bike out of the world and puts it back, so every screen gets it
+  where the server put it.
+- This could also explain an earlier report of "Ride" not working right after getting off.
+
+**Tests:**
+- **Lune:** 225 pass (2 new: the Garage cargo view and the cargo props).
+- **Studio:**
+  - Kit at level 7: both parts fitted; on the bike while riding, parked, and after fitting or
+    removing in each state. Measured from the frame: the basket was at +1.0 and the rack at +0.4,
+    both as placed.
+  - Garage Fit and Remove pressed on screen: the bike and "Carries 2/4 packages" changed.
+  - Kit bought on screen as a basket owner: $100 and one Bank line.
+  - Counter prompts in all three states.
+
+**Performance:**
+- A fitted bike adds 2 MeshParts (2 models; 2 welds while ridden). No collision, queries, touch,
+  physics mass, scripts or per-frame work.
+- The two meshes load once per client, with the other picture props.
+- Not measured on a phone.
+
+**Place:** version 425.
+**Screenshots:** notes folder `phase7a2/`.
+
+**For your review:** the basket and rack's look (the screenshots in `phase7a2/`).
