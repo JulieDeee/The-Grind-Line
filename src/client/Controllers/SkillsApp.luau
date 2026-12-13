@@ -309,6 +309,10 @@ local function overview(body: Instance)
 		if s.topJob then s.topJob.name else "None yet",
 		if s.topJob then (if s.topJob.count == 1 then "Once" else `{commas(s.topJob.count)} times`) else nil
 	)
+	-- (Milestone 7A) delivery route packages handed over, once there are any
+	if (tonumber(s.packages) or 0) > 0 then
+		stat(history, 10, "Packages delivered", commas(s.packages), "On delivery routes")
+	end
 end
 
 local function skillCard(body: Instance, order: number, sk: any, maxXp: number)

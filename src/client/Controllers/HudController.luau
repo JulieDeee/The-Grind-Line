@@ -916,15 +916,19 @@ function HudController.Start()
 		-- (Milestone 7A) a delivery route: "Stop 1 of 3  ·  16 Oak Ln  ·  3 packages"
 		local packages = current and tonumber(current.packages)
 		if packages and needed > 0 then
-			local left = packages - cleared
+			local left = packages - (tonumber(current and current.delivered) or cleared)
 			what = `Stop {math.min(cleared + 1, needed)} of {needed}  ·  {if current and current.place
 				then current.place
 				else "the customer"}`
 			hint = `{left} {if left == 1 then "package" else "packages"}`
 		end
 		-- A walk counts stops, not a percentage; a delivery just says where to.
-		local done = if packages
-			then "get off your bike and hand it over"
+		local atCounter = current ~= nil
+			and type(current.stopName) == "string"
+			and string.find(current.stopName, "counter") ~= nil
+		local done = if packages and atCounter
+			then "get off your bike and pick them up"
+			elseif packages then "get off your bike and hand it over"
 			elseif stepDef and stepDef.kind == "Drop" then "carry the bag to the front door"
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
@@ -1132,9 +1136,12 @@ function HudController.Start()
 			local packages, done = tonumber(current.packages), tonumber(current.delivered) or 0
 			if packages then
 				-- (Milestone 7A) a delivery route: "Stop 1 of 3 · 16 Oak Ln · 3 packages · 0:46 for the full tip"
-				local left = packages - done
+				local remaining = packages - done
+				-- (a counter on the way is a stop too: the Main Street route)
+				local stops = tonumber(current.needed) or packages
+				local reached = tonumber(current.clearedCount) or done
 				hud.trackerStatus.Text =
-					`Stop {math.min(done + 1, packages)} of {packages}  ·  {current.place}  ·  {left} {if left
+					`Stop {math.min(reached + 1, stops)} of {stops}  ·  {current.place}  ·  {remaining} {if remaining
 							== 1
 						then "package"
 						else "packages"}  ·  {tip}`

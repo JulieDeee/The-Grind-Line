@@ -177,6 +177,10 @@ type Job = {
 	-- whether the route has been paid (once: in full, or the delivered packages' shares).
 	parcels: { Parcel }?,
 	parcelAt: { [number]: number }?,
+	-- A route with more than one counter (Main Street): the counter picked up from at each pickup
+	-- stop (spot index -> Config/Groceries.ORDERS job id), and each stop's place for the job card.
+	pickupAt: { [number]: string }?,
+	placeAt: { [number]: string }?,
 	legMin: { [number]: number }?,
 	lastStopAt: number?,
 	holding: boolean?,
@@ -815,6 +819,9 @@ end
 -- line is used, stretched a little for the corners.
 local function measureDeliveries()
 	for jobId, from in counterMarkers do
+		if Groceries.ORDERS[jobId] and Groceries.ORDERS[jobId].slotName then
+			continue -- (a delivery route: timed from its legs)
+		end
 		local drops = {}
 		if jobId == "GroceryDelivery" then
 			table.insert(drops, "Apartment")
@@ -1425,30 +1432,57 @@ local function routeLegs(job: Job, site: Site): { [string]: { DogWalks.Stop } }
 	local houses = table.move(taken, 1, #taken, #free + 1, free)
 	local from = site.parts[1].Position
 	local start = { x = from.X, z = from.Z }
-	local stops: { DeliveryRoute.Stop }, names = {}, {}
+	local stops: { DeliveryRoute.Stop }, names, heights, places = {}, {}, {}, {}
+	-- The other counters (the Main Street route): a pickup stop each, at the counter's own floor.
+	local pickupOf: { [number]: string } = {} -- stop index -> counter (ORDERS job id)
+	local stopOfPickup: { [string]: number } = {}
+	for _, pickup in route.pickups do
+		local marker = counterMarkers[pickup]
+		if pickup ~= route.pickups[1] and marker and not stopOfPickup[pickup] then
+			table.insert(stops, { kind = "Pickup", at = { x = marker.Position.X, z = marker.Position.Z } })
+			local n = #stops
+			pickupOf[n], stopOfPickup[pickup] = pickup, n
+			names[n] = Jobs[pickup] and Jobs[pickup].pickupName or "the counter"
+			places[n] = names[n]
+			heights[n] = marker.Position.Y
+		end
+	end
+	local parcelOf: { [number]: number } = {} -- stop index -> package index
 	for i, parcel in parcels do
 		parcel.drop = houses[(i - 1) % math.max(#houses, 1) + 1]
 		local at, name = doorstep(parcel.drop or "")
 		local point = at or from
-		stops[i] = { kind = "Drop", at = { x = point.X, z = point.Z } }
-		names[i] = name
+		-- a package from a later counter is delivered after it's picked up there
+		table.insert(
+			stops,
+			{ kind = "Drop", at = { x = point.X, z = point.Z }, needs = stopOfPickup[parcel.pickup] }
+		)
+		local n = #stops
+		parcelOf[n] = i
+		names[n] = name
+		places[n] = parcel.drop or name
 	end
 	local order = DeliveryRoute.bestOrder(start, stops)
 	local lengths = DeliveryRoute.legs(start, stops, order)
 	job.targetSeconds = DeliveryRoute.targetSeconds(lengths, stops, order, ROUTE_TIMING)
 	local limit = fastestFor(route)
-	local parcelAt, legMin, total, out = {}, {}, 0, {}
+	local parcelAt, pickupAt, placeAt, legMin, total, out = {}, {}, {}, {}, 0, {}
 	-- (a route job has one step, its stops: spot k is stop k)
 	for k, i in order do
-		parcels[i].stop = k
-		parcelAt[k] = i
+		if parcelOf[i] then
+			parcels[parcelOf[i]].stop = k
+			parcelAt[k] = parcelOf[i]
+		else
+			pickupAt[k] = pickupOf[i]
+		end
+		placeAt[k] = places[i]
 		legMin[k] = DeliveryRoute.minSeconds(lengths[k], limit)
 		total += legMin[k]
-		table.insert(out, { name = names[i], x = stops[i].at.x, z = stops[i].at.z })
+		table.insert(out, { name = names[i], x = stops[i].at.x, z = stops[i].at.z, y = heights[i] } :: any)
 	end
-	job.parcelAt, job.legMin = parcelAt, legMin
+	job.parcelAt, job.pickupAt, job.placeAt, job.legMin = parcelAt, pickupAt, placeAt, legMin
 	job.minSeconds = total
-	job.dropOff = parcels[order[1]].drop
+	job.dropOff = placeAt[1]
 	return { Delivery = out }
 end
 
@@ -1475,9 +1509,13 @@ local function startWork(job: Job, site: Site)
 		legs = routeLegs(job, site)
 		job.stopNames = {}
 		removeExtras(job) -- the stack on the counter is in the player's hands now
+		local later = {}
+		for _, pickup in job.pickupAt or {} do
+			later[pickup] = true
+		end
 		for _, parcel in job.parcels do
-			if DeliveryRoute.canMove(parcel.state, "Carried") then
-				parcel.state = "Carried"
+			if not later[parcel.pickup] and DeliveryRoute.canMove(parcel.state, "Carried") then
+				parcel.state = "Carried" -- (the others wait on their own counters)
 			end
 		end
 	elseif def.steps[1] and def.steps[1].route == "Delivery" then
@@ -1561,7 +1599,12 @@ local function startWork(job: Job, site: Site)
 		elseif step.surface == "Route" then
 			positions = {}
 			for _, stop in legs[step.route or "Out"] or {} do
-				table.insert(positions, Vector3.new(stop.x, groundAt(stop.x, stop.z), stop.z))
+				-- (a counter inside a shop gives its own floor height)
+				local y = (stop :: any).y
+				table.insert(
+					positions,
+					Vector3.new(stop.x, if type(y) == "number" then y else groundAt(stop.x, stop.z), stop.z)
+				)
 				table.insert(job.stopNames :: { string }, stop.name)
 			end
 			faces = table.create(#positions, Vector3.yAxis)
@@ -1747,6 +1790,14 @@ local function send(player: Player, message: string?)
 	end
 end
 
+local function pickupList(job: Job): { number }
+	local out = {}
+	for index in job.pickupAt or {} do
+		table.insert(out, index)
+	end
+	return out
+end
+
 -- What everyone's screen needs to show a job's work (the spots and which are cleared).
 local function workInfo(job: Job)
 	local cleared = {}
@@ -1763,6 +1814,8 @@ local function workInfo(job: Job)
 		cleared = cleared,
 		piles = sites[job.siteId] and sites[job.siteId].piles,
 		boards = job.boards,
+		-- (Milestone 7A) a route's counter stops (spot indices): nothing is left there
+		pickups = if job.pickupAt then pickupList(job) else nil,
 		-- Each step's tool values (Util/Gear), so screens clear what the server will accept.
 		tools = job.gear.steps,
 	}
@@ -1859,7 +1912,7 @@ local function moveLoad(player: Player, job: Job)
 				room -= 1
 			end
 		end
-		for k = 1, #parcels do
+		for k = 1, #job.spots do -- in stop order (a counter's stop has no package)
 			local parcel = parcels[parcelAt[k]]
 			if parcel and parcel.state == "Carried" and room > 0 then
 				move(parcel, "Loaded")
@@ -1881,7 +1934,7 @@ local function moveLoad(player: Player, job: Job)
 	end
 	-- What it looks like: the bag in hand while any package is, and the loaded ones on the bike.
 	local carried, onBike = 0, {}
-	for k = 1, #parcels do
+	for k = 1, #job.spots do
 		local parcel = parcels[parcelAt[k]]
 		if parcel and parcel.state == "Carried" then
 			carried += 1
@@ -1905,9 +1958,27 @@ end
 -- from the bike: getting off alone is never a delivery), they're on foot, and the leg took at
 -- least as long as the fastest vehicle could ride it.
 local function canHandOver(player: Player, job: Job, index: number): boolean
-	local parcel = job.parcels and job.parcelAt and job.parcels[job.parcelAt[index]]
-	if not parcel or not DeliveryRoute.canMove(parcel.state, "Delivered") or parcel.state ~= "Carried" then
-		return false
+	local pickup = job.pickupAt and job.pickupAt[index]
+	if pickup then
+		-- a counter on the way (the Main Street route): its packages are waiting there
+		local waiting = false
+		for _, parcel in job.parcels or {} do
+			if parcel.pickup == pickup and parcel.state == "Waiting" then
+				waiting = true
+			end
+		end
+		if not waiting then
+			return false
+		end
+	else
+		local parcel = job.parcels and job.parcelAt and job.parcels[job.parcelAt[index]]
+		if
+			not parcel
+			or not DeliveryRoute.canMove(parcel.state, "Delivered")
+			or parcel.state ~= "Carried"
+		then
+			return false
+		end
 	end
 	if vehicleCheck(player) then
 		return false
@@ -2424,14 +2495,22 @@ local function clearSpots(player: Player, indices: unknown)
 				handDog(player, job, job.handOver[index])
 			end
 			local parcel = job.parcels and job.parcelAt and job.parcels[job.parcelAt[index]]
+			local pickup = job.pickupAt and job.pickupAt[index]
 			if parcel then
-				-- (a route) handed over: the next door is the one on the card
-				parcel.state = "Delivered"
-				job.lastStopAt = os.clock()
-				local following = job.parcelAt and job.parcels and job.parcels[job.parcelAt[index + 1]]
-				if following then
-					job.dropOff = following.drop
+				parcel.state = "Delivered" -- (a route) handed over
+			elseif pickup and job.parcels then
+				-- (a route) picked up at a counter on the way: into the player's hands
+				for _, waiting in job.parcels do
+					if waiting.pickup == pickup and DeliveryRoute.canMove(waiting.state, "Carried") then
+						waiting.state = "Carried"
+					end
 				end
+			end
+			if parcel or pickup then
+				job.lastStopAt = os.clock()
+				job.dropOff = if job.placeAt and job.placeAt[index + 1]
+					then job.placeAt[index + 1]
+					else job.dropOff
 			end
 			advance(player, job, accepted)
 		else

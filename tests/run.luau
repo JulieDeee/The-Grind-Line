@@ -1386,6 +1386,9 @@ test("the backfill only names real jobs and skills", function()
 		GroundsCleanup = true,
 		HomeCleaning = true,
 		ThreadsRoute = true, -- (Milestone 7A)
+		GroceryRoute = true,
+		HardwareRoute = true,
+		MixedRoute = true,
 	}
 	for jobId in Jobs do
 		if added[jobId] then
@@ -6563,6 +6566,89 @@ test("routes 7A.3: the Threads Route job, its pay by packages, eligibility and c
 	eq(pay, 45, "one of three paid")
 	eq(finished, false, "not finished")
 	eq(count, 1, "one delivered")
+end)
+test("routes 7A.4: the four routes, their pay, eligibility, level cards and the news", function()
+	-- pay, XP and level by size (approved 2026-12-12)
+	local expect = {
+		{ "GroceryRoute", 2, 90, 40, 5 },
+		{ "GroceryRoute", 3, 135, 60, 7 },
+		{ "ThreadsRoute", 2, 90, 40, 5 },
+		{ "ThreadsRoute", 3, 135, 60, 7 },
+		{ "HardwareRoute", 2, 100, 45, 6 },
+		{ "HardwareRoute", 3, 150, 65, 8 },
+		{ "MixedRoute", 4, 225, 100, 10 },
+	}
+	for _, e in expect do
+		local job = Jobs[e[1]]
+		eq(job ~= nil and job.cargoRoute == e[1], true, `{e[1]} is a route job`)
+		local pay, xp = DogWalks.terms(job, e[2])
+		eq(pay, e[3], `{e[1]} {e[2]} pay`)
+		eq(xp, e[4], `{e[1]} {e[2]} XP`)
+		local size = Deliveries.sizeOf(Deliveries.byId[e[1]], e[2]) :: any
+		eq(size.level, e[5], `{e[1]} {e[2]} level`)
+		eq(Groceries.ORDERS[e[1]].slotName, "route", `{e[1]} holds a route slot`)
+	end
+	-- a single delivery is unchanged
+	eq(DogWalks.terms(Jobs.GroceryDelivery, nil), Jobs.GroceryDelivery.pay, "single grocery pay unchanged")
+	-- callers
+	eq(
+		table.find(NPCs.Russo.jobs, "GroceryRoute") ~= nil
+			and table.find(NPCs.Russo.jobs, "MixedRoute") ~= nil,
+		true,
+		"Mr. Russo"
+	)
+	eq(table.find(NPCs.Wilson.jobs, "HardwareRoute") ~= nil, true, "Mr. Wilson")
+	-- Main Street: only after a finished route of 3, at level 10 with room for 4
+	local mixed = Deliveries.byId.MixedRoute
+	eq(Deliveries.eligible(mixed, 10, 4, {}, 2), nil, "after doubles only: no")
+	eq((Deliveries.eligible(mixed, 10, 4, {}, 3) :: any).packages, 4, "after a triple: 4 packages")
+	eq(Deliveries.eligible(mixed, 10, 2, {}, 3), nil, "basket only: no")
+	eq(Deliveries.eligible(mixed, 9, 4, {}, 3), nil, "level 9: no")
+	-- the Main Street route's whole sequence: each package after its counter
+	local start = { x = 36, z = -43 }
+	local stops = {
+		{ kind = "Pickup", at = { x = 138, z = -55 } },
+		{ kind = "Pickup", at = { x = 211, z = -53 } },
+		{ kind = "Drop", at = { x = -126, z = 53 } },
+		{ kind = "Drop", at = { x = 125, z = 176 }, needs = 1 },
+		{ kind = "Drop", at = { x = 53, z = 54 }, needs = 2 },
+		{ kind = "Drop", at = { x = -54, z = 176 } },
+	}
+	local order = DeliveryRoute.bestOrder(start, stops :: any)
+	local at = {}
+	for k, i in order do
+		at[i] = k
+	end
+	eq(#order, 6, "every stop once")
+	eq(at[4] > at[1] and at[5] > at[2], true, "each package after its counter")
+	-- level cards: the bigger sizes, and the accessories as vehicle gear
+	local entries = Unlocks.build({ jobs = Jobs, items = Items.LIST, npcs = NPCs })
+	local byKey = {}
+	for _, entry in entries do
+		byKey[entry.key] = entry
+	end
+	eq(byKey["Job:ThreadsRoute"] ~= nil and byKey["Job:ThreadsRoute"].level, 5, "Threads Route at 5")
+	eq(
+		byKey["JobRoute:ThreadsRoute:7"] ~= nil and byKey["JobRoute:ThreadsRoute:7"].name,
+		"Threads Route: 3 packages",
+		"triples at 7"
+	)
+	eq(byKey["JobRoute:HardwareRoute:8"] ~= nil, true, "hardware triples at 8")
+	eq(byKey["Job:MixedRoute"] ~= nil and byKey["Job:MixedRoute"].level, 10, "Main Street at 10")
+	eq(
+		byKey["Item:FrontCargoBasket"] ~= nil and byKey["Item:FrontCargoBasket"].kind,
+		"Vehicle",
+		"the basket as vehicle gear"
+	)
+	-- the work history counts route packages
+	eq(WorkHistory.summary({ Stats = { PackagesDelivered = 7 } }, {}, {}).packages, 7, "packages delivered")
+	-- Mr. Cooper's cargo news: only with what it goes on
+	eq(
+		MessageTexts.PRODUCT_LINES.FrontCargoBasket ~= nil
+			and MessageTexts.PRODUCT_LINES.RearRackPanniers ~= nil,
+		true,
+		"news texts"
+	)
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -92,7 +92,7 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 		local wear = item.wear ~= nil -- (Milestone 7.3) Threads clothing
 		table.insert(out, {
 			key = `Item:{item.id}`,
-			kind = if item.category == "Vehicle"
+			kind = if item.category == "Vehicle" or item.category == "VehicleAccessory"
 				then "Vehicle"
 				elseif home then "Home"
 				elseif wear then "Clothing"
@@ -101,6 +101,7 @@ local function fromItems(out: { Entry }, items: { any }, tierActive: ((any) -> b
 			name = if home then `{item.brand} {item.name}` else item.name,
 			icon = if item.category == "Vehicle"
 				then "🚲"
+				elseif item.category == "VehicleAccessory" then "🧺"
 				elseif home then "🛋️"
 				elseif wear then "👕"
 				else "🧰",
@@ -135,8 +136,26 @@ local function fromJobs(out: { Entry }, jobs: { [string]: any }, npcs: { [string
 			app = Unlocks.JOB_APP,
 			badge = false,
 			available = npcs == nil or offered[id] == true,
-			detail = `New calls: about ${job.pay} a job`,
+			detail = if job.routeSizes
+				then `New calls: {job.routeSizes[1].packages} packages for about ${job.pay}`
+				else `New calls: about ${job.pay} a job`,
 		})
+		-- (Milestone 7A) bigger delivery routes at later levels
+		for _, size in job.routeSizes or {} do
+			if size.level > job.unlockLevel then
+				table.insert(out, {
+					key = `JobRoute:{id}:{size.level}`,
+					kind = "Opportunity",
+					name = `{job.displayName}: {size.packages} packages`,
+					icon = "📦",
+					level = size.level,
+					app = Unlocks.JOB_APP,
+					badge = false,
+					available = npcs == nil or offered[id] == true,
+					detail = `Bigger routes: about ${size.pay} a route`,
+				})
+			end
+		end
 		-- bigger group walks at later levels
 		for _, size in job.pack or {} do
 			if size.level > job.unlockLevel then

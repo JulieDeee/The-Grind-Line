@@ -851,3 +851,86 @@ measured on a phone.
     on your bike?"
   - **Thank-you:** "Every order delivered! My customers were thrilled. Thank you for the whole
     route."
+
+### Phase 7A.4: the route catalog and integration (done 2026-12-13)
+
+**Built**
+- The three other routes, as approved:
+  - **Grocery Route** (Mr. Russo, Maple Market): 2 packages at level 5 ($90), 3 at level 7 ($135).
+  - **Hardware Route** (Mr. Wilson, Hartwell Hardware): 2 at level 6 ($100), 3 at level 8 ($150).
+  - **Main Street Route** (Mr. Russo): 4 packages from all three counters at level 10 ($225),
+    offered after a finished route of 3.
+- Each route has 6 route slots of its own at its shop, named "<shop> route n" like Threads'. The
+  Grocery and Main Street routes share Maple Market's six. Single deliveries keep their own
+  order slots, so routes never crowd them out.
+- **Main Street multi-pickup.** The route starts at Maple Market. The Threads and Hartwell counters
+  are stops on the way, and the whole sequence is ordered as one route. Each package is delivered
+  only after its own counter: its stop `needs` that counter.
+  - A counter stop is cleared on foot like a doorstep. Its packages go into your hands, and you
+    load them onto the bike by getting on.
+  - Nothing is left on a counter.
+  - The job card says "Stop 3 of 6", counting counters and doors. The package count is taken from
+    the deliveries.
+- **Level-up cards.** Each route appears at its level. The bigger sizes ("Threads Route: 3
+  packages" at 7, "Hardware Route: 3 packages" at 8) are shown at theirs. The basket and the rack
+  and panniers are shown as vehicle gear.
+- **Mr. Cooper's news.** Spoke & Pedal now advertises the cargo accessories through the existing
+  shop-news system (its timing and once-only rules are unchanged).
+  - The basket is advertised from level 5, to bike owners only.
+  - The rack and panniers are advertised from level 7, to basket owners only. A new rule holds back
+    an item whose `needs` you don't own.
+  - The kit isn't advertised: it's sold as a bundle.
+- **Skills app.** The work history shows "Packages delivered" once there are any.
+- **Fixes to 7A.3:**
+  - The loading loops counted stops by packages; they now walk every stop.
+  - A shadowed variable in the HUD (selene) was renamed.
+  - Single-delivery walk timing no longer measures route counters.
+
+**Tests:** 227 pass. The new test covers each route's pay, XP and level, the unchanged single
+delivery, the callers, Main Street eligibility, the counter-before-package ordering, the level
+cards, Packages delivered and the news texts. stylua is clean. selene shows only the old Apartment
+warning.
+
+**Studio (place version 431, level 10, with the Professional kit)**
+
+| Route | Packages | Pay | XP | Tip | Skills |
+|---|---|---|---|---|---|
+| Grocery | 3 | $135 | 60 | $27 | Logistics 90, Customer Service 30 |
+| Hardware | 3 | $150 | 65 | $30 | Logistics 90, Customer Service 30 |
+| Main Street | 4 (6 stops) | $225 | 100 | $45 | Logistics 135, Customer Service 38 |
+
+- **Main Street run:**
+  - Maple Market → Threads counter → Hartwell counter → 18 Oak Ln → 9 Birch Ct → 7 Birch Ct →
+    5 Birch Ct.
+  - All 4 packages rode on the bike after the counters, with the HUD reading "Stop 3 of 6 ·
+    9 Birch Ct · 4 packages".
+- **Main Street partial:** cancelled after 1 of 4 delivered. It paid $61, that package's fixed
+  share, as "Job: Main Street Route (1 of 4)". No tip or XP, and no reservations left.
+- Every tip was within 20%.
+- **Screenshot:** notes folder `phase7a4/1-main-street-route-loaded.jpg`.
+
+**Not verified here (for 7A.5):**
+- Two players.
+- A phone.
+- Mr. Cooper's news arriving in play (it's on its 30-minute shop timing).
+- The Packages delivered figure after a real save.
+- Route offers arriving naturally on duty: the dev ring was used, and eligibility is covered by
+  tests and 7A.3.
+
+**For your review (dialogue):**
+- **Mr. Russo, Grocery Route call:** "I've got a few grocery orders packed and ready. Could your
+  bike take them around the neighborhood?"
+- **Mr. Russo, Main Street Route call:** "All three shops on Main Street have orders going out
+  today. Could you collect them and take them around on your bike?"
+- **Mr. Wilson, Hardware Route call:** "I've got several orders boxed up for customers. Could you
+  load them on your bike and get them out?"
+- **Thank-yous:**
+  - **Grocery:** "Every order made it out on time. My customers noticed. Thank you!"
+  - **Main Street:** "You got the whole street's orders delivered. Main Street is lucky to have
+    you!"
+  - **Hardware:** "All those orders delivered in one trip. That's the kind of help I can count on."
+- **Mr. Cooper's news:**
+  - **Basket:** "We've got Front Cargo Baskets in at Spoke & Pedal! With one on your bike, the
+    shops can send you out with two orders at a time."
+  - **Rack:** "Ready to carry more? Our Rear Rack and Panniers fit behind your saddle and hold two
+    more orders. Stop by Spoke & Pedal!"

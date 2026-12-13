@@ -33,6 +33,9 @@ MessageTexts.FAMILY = {
 	WindowCleaning = "Windows",
 	GroceryDelivery = "Delivery",
 	HardwareDelivery = "Delivery",
+	GroceryRoute = "Delivery", -- (Milestone 7A)
+	HardwareRoute = "Delivery",
+	MixedRoute = "Delivery",
 	ThreadsDelivery = "Delivery",
 	ThreadsRoute = "Delivery", -- (Milestone 7A)
 	LeafBlowing = "Leaves",
@@ -210,6 +213,8 @@ MessageTexts.SPECIAL = {
 	},
 	Russo = {
 		GroceryDelivery = { "Thanks for getting that delivery taken care of. I appreciate your help." },
+		GroceryRoute = { "Every order made it out on time. My customers noticed. Thank you!" },
+		MixedRoute = { "You got the whole street's orders delivered. Main Street is lucky to have you!" },
 	},
 	Harper = {
 		ThreadsDelivery = { "Thank you for getting that order out so quickly. My customer was delighted!" },
@@ -217,6 +222,7 @@ MessageTexts.SPECIAL = {
 	},
 	Wilson = {
 		HardwareDelivery = { "Delivery's done and the customer's happy. I appreciate reliable help." },
+		HardwareRoute = { "All those orders delivered in one trip. That's the kind of help I can count on." },
 	},
 	Foster = {
 		GroundsCleanup = { "The park looks wonderful. Thank you for helping keep it clean!" },
@@ -277,7 +283,7 @@ MessageTexts.SHOP_LINES = {
 		range = "Our {tier} equipment range is available at Hartwell Hardware. Take a look when you're ready to upgrade.",
 	},
 	SpokeAndPedal = {
-		categories = { "Vehicle" },
+		categories = { "Vehicle", "VehicleAccessory" },
 		lines = {
 			"The {item} is in at Spoke & Pedal. {summary} Come take a look!",
 		},
@@ -294,6 +300,9 @@ MessageTexts.SHOP_LINES = {
 -- A product's own line (instead of the shop's), by item id or by its wear slot ("Feet").
 MessageTexts.PRODUCT_LINES = {
 	CruiserBicycle = "Thinking about getting around Maplewood a little faster? Come check out our Cruiser Bicycle at Spoke & Pedal.",
+	-- (Milestone 7A) Mr. Cooper's cargo news: at level 5 for bike owners, and at level 7 for basket owners
+	FrontCargoBasket = "We've got Front Cargo Baskets in at Spoke & Pedal! With one on your bike, the shops can send you out with two orders at a time.",
+	RearRackPanniers = "Ready to carry more? Our Rear Rack and Panniers fit behind your saddle and hold two more orders. Stop by Spoke & Pedal!",
 	Feet = "Have you seen our running shoes? Stop by Threads when you get a chance!",
 } :: { [string]: string }
 

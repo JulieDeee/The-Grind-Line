@@ -118,6 +118,8 @@ type Work = {
 	bagged: boolean?, -- the leaf job is done: no more piles (the server leaves bags)
 	-- Fence painting: the picket or post each spot paints (spot i, boards[i]).
 	boards: { [number]: Instance }?,
+	-- (Milestone 7A) A delivery route's counter stops (spot index): picked up there, nothing left.
+	pickups: { [number]: boolean }?,
 	lastStroke: number?, -- when the last stroke sound played (squeegee, brush)
 }
 
@@ -1079,8 +1081,11 @@ local function showCleared(w: Work, index: number)
 	local visual = w.visuals[index]
 	local spot = w.spots[index]
 	if kind == "Drop" then
-		-- Delivered: the bag is left on the doorstep for a while (everyone sees it).
-		leaveBag(w, index)
+		-- Delivered: the bag is left on the doorstep for a while (everyone sees it). (A route's
+		-- counter stop is a pickup: nothing is left there.)
+		if not (w.pickups and w.pickups[index]) then
+			leaveBag(w, index)
+		end
 	elseif kind == "Grass" then
 		w.visuals[index] = nil
 		if visual and visual:IsA("BasePart") then
@@ -1383,6 +1388,15 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		for i = range.first, range.last do
 			w.stepOf[i] = s
 		end
+	end
+	if type(info.pickups) == "table" then
+		local pickups = {}
+		for _, i in info.pickups do
+			if type(i) == "number" then
+				pickups[i] = true
+			end
+		end
+		w.pickups = pickups
 	end
 	if type(info.boards) == "table" then
 		local boards = {}

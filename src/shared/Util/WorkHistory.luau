@@ -9,6 +9,7 @@
 --              so this is career earnings, not the Bank balance (`bank`, data.Cash, shown apart).
 --   tips       Stats.TipsEarned.
 --   perfect    Stats.PerfectJobs: finished at 100%.
+--   packages   Stats.PackagesDelivered: delivery route packages handed over (Milestone 7A).
 --   customers  Contacts with at least one finished job.
 --   stars      Stars (reputation).
 --   skillXp    the sum of SkillXP over the skills in Config/Skills.
@@ -32,6 +33,7 @@ export type Summary = {
 	tips: number,
 	bank: number,
 	perfect: number,
+	packages: number,
 	customers: number,
 	stars: number,
 	skillXp: number,
@@ -147,6 +149,7 @@ function WorkHistory.summary(data: any, skills: { any }, jobs: { [string]: any }
 		tips = count(stats.TipsEarned),
 		bank = count(d.Cash),
 		perfect = count(stats.PerfectJobs),
+		packages = count(stats.PackagesDelivered),
 		customers = customers,
 		stars = count(d.Stars),
 		skillXp = total,

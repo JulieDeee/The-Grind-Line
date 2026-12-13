@@ -49,6 +49,29 @@ Groceries.ORDERS = {
 		slots = 6,
 		slotName = "route",
 	},
+	-- Maple Market's routes (its own, and the Main Street route that starts there) share its 6 route
+	-- slots: the same slot names.
+	GroceryRoute = {
+		counter = Groceries.COUNTER,
+		carry = "GroceryBag",
+		scale = 1.2,
+		slots = 6,
+		slotName = "route",
+	},
+	MixedRoute = {
+		counter = Groceries.COUNTER,
+		carry = "GroceryBag",
+		scale = 1.2,
+		slots = 6,
+		slotName = "route",
+	},
+	HardwareRoute = {
+		counter = { "MainStreet", "Hardware", "Counter", "PurchasePoint" },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 6,
+		slotName = "route",
+	},
 } :: { [string]: Order }
 
 -- What an order from a shop holds while it's out (the shop's own orders, not its whole property).

@@ -974,6 +974,32 @@ local Jobs: { [string]: JobDef } = {
 		pickupName = "Threads counter",
 		tool = "ShoppingBag",
 	}),
+	GroceryRoute = routeJob("GroceryRoute", {
+		displayName = "Grocery Route",
+		work = "grocery deliveries",
+		done = "the deliveries",
+		order = 21,
+		pickupName = "Maple Market counter",
+		tool = "Bags",
+	}),
+	HardwareRoute = routeJob("HardwareRoute", {
+		displayName = "Hardware Route",
+		work = "hardware deliveries",
+		done = "the deliveries",
+		order = 22,
+		pickupName = "Hartwell Hardware counter",
+		tool = "Box",
+	}),
+	-- From all three Main Street counters (Maple Market first, then Threads and Hartwell on the way),
+	-- the whole sequence in the shortest order.
+	MixedRoute = routeJob("MixedRoute", {
+		displayName = "Main Street Route",
+		work = "Main Street's deliveries",
+		done = "the deliveries",
+		order = 23,
+		pickupName = "Maple Market counter",
+		tool = "Bags",
+	}),
 	ThreadsDelivery = {
 		id = "ThreadsDelivery",
 		displayName = "Threads Delivery",

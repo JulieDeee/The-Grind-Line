@@ -546,7 +546,15 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Maple Market",
 		place = "Maple Market, Main St",
 		personality = "Third-generation grocer, loud and cheerful, knows every customer by name.",
-		jobs = { "WindowCleaning", "GroceryDelivery", "PressureWashing", "LeafBlowing", "FloorSweeping" },
+		jobs = {
+			"WindowCleaning",
+			"GroceryDelivery",
+			"PressureWashing",
+			"LeafBlowing",
+			"FloorSweeping",
+			"GroceryRoute", -- (Milestone 7A)
+			"MixedRoute",
+		},
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -569,6 +577,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			WindowCleaning = { "The shop windows are covered in fingerprints and street dust." },
 			GroceryDelivery = { "I've got an order to deliver and my driver called in sick." },
+			-- (Milestone 7A) delivery routes, on the bike
+			GroceryRoute = {
+				"I've got a few grocery orders packed and ready. Could your bike take them around the neighborhood?",
+			},
+			MixedRoute = {
+				"All three shops on Main Street have orders going out today. Could you collect them and take them around on your bike?",
+			},
 			PressureWashing = { "The sidewalk out front is sticky and stained." },
 			LeafBlowing = { "Leaves keep blowing up against the produce stands." },
 		},
@@ -660,7 +675,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Hartwell Hardware",
 		place = "Hartwell Hardware, Main St",
 		personality = "Retired contractor who runs the hardware store; patient and practical, likes a job done right.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping", "HardwareDelivery" },
+		jobs = {
+			"WindowCleaning",
+			"PressureWashing",
+			"LeafBlowing",
+			"FloorSweeping",
+			"HardwareDelivery",
+			"HardwareRoute", -- (Milestone 7A)
+		},
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -680,6 +702,10 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			HardwareDelivery = {
 				"A customer ordered a toolbox and some paint, and I can't leave the counter.",
+			},
+			-- (Milestone 7A) a delivery route, on the bike
+			HardwareRoute = {
+				"I've got several orders boxed up for customers. Could you load them on your bike and get them out?",
 			},
 			FloorSweeping = { "Sawdust from the key cutter and the lumber is all over my floor." },
 			WindowCleaning = { "Sawdust and street grime are all over my display windows." },
