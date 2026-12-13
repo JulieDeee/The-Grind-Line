@@ -1,0 +1,358 @@
+# The Grind Line: master development roadmap (to the Level 30 public launch)
+
+Added 2026-12-12, from your Phase 7.5 approval and strategic update. This is the long view across
+districts. Maplewood's own milestones stay in [MAPLEWOOD_ROADMAP.md](MAPLEWOOD_ROADMAP.md); the
+current milestone is in [MILESTONE_7_PLAN.md](../gameplay/MILESTONE_7_PLAN.md).
+
+**Start with nothing. Answer the call. Build your empire.**
+
+Every item below carries one of these labels:
+
+| Label | Meaning |
+|---|---|
+| **Confirmed** | Your decision. Not up for change without you. |
+| **Built** | Approved, built and in the game today. |
+| **Proposed** | A planned direction or target, not final. Exact numbers and levels are settled in that area's own plan. |
+| **Documentation only** | Written down for the future. Nothing is built, and nothing in the game presents it. |
+| **Needs approval** | A decision still open. Nothing is built until you decide. |
+
+## 1. Public launch (Confirmed)
+
+- The Grind Line does **not** launch publicly after Maplewood or at Level 10.
+- **The minimum public launch is Level 30.** Core gameplay, progression and business systems must be
+  structurally in place, playable and tested by then.
+- Private publishing, internal development and controlled playtests are allowed and encouraged.
+- The launch has to show what's different about the game:
+  - start with nothing and earn from single jobs;
+  - grow professional skills;
+  - set up businesses and hire employees;
+  - build wealth.
+- Maplewood is the introduction, not the whole launch product.
+- The Maplewood checkpoint marks the first district done, not a public release.
+
+## 2. Districts
+
+| District | Levels | Identity | Status |
+|---|---|---|---|
+| Maplewood | 1–10 | Neighborhood Hustler | **Built** (Milestones 1–7) |
+| Westbridge | 11–20 | Independent Entrepreneur | **Confirmed** district; design **Proposed** |
+| Brookhaven | 21–30 | Established Business Owner | **Confirmed** district (single word, like Maplewood and Westbridge); design **Proposed** |
+| Belmont | not set | possibly corporate wealth and sophisticated business | **Confirmed** reserved name; identity **Documentation only** |
+| Rosewood Hills | not set | possibly exclusive estates and elite wealth | **Confirmed** reserved name; identity **Documentation only** |
+
+Don't give Belmont or Rosewood Hills level ranges yet.
+
+## 3. Game identity (Confirmed)
+
+A career, business, wealth and lifestyle progression game with three pillars that support each other.
+
+- **Career and business:**
+  - individual jobs, professional experience, training and certifications;
+  - independent contracting, business ownership, employees and managers;
+  - commercial contracts, business expansion, property ownership and long-term wealth.
+- **Lifestyle:** personal transport, clothing and accessories, home customization, residential
+  upgrades, Fitness, personal achievements and luxury purchases.
+- **Community:** customer relationships, community events, social activities, multiplayer,
+  neighborhood identity and professional networking.
+
+Rules that hold throughout:
+- Players can move between professions; nobody is locked into one career.
+- Lifestyle and community add to a career; they're never required for one. Lifestyle purchases
+  never become career requirements.
+- **No rebirth** that erases accomplishments, possessions or business progress.
+
+## 4. Maplewood, levels 1–10 (Built)
+
+- **Purpose:** the introduction. It teaches the basics in an enjoyable neighborhood.
+- **What's built:**
+  - residential, neighborhood and local business jobs;
+  - customer relationships and Grind Line calls;
+  - the Bank, Maps, Contacts, Shopping and Inventory apps;
+  - professional equipment, the bicycle and the Garage;
+  - the Running Club, Fitness and the Community app;
+  - achievements, the Home app, clothing and the Wardrobe;
+  - Messages, the Skills app and the Maplewood Professional recognition.
+- **Keep the first ten levels fairly easy and rewarding.**
+  - The target is still about 30–60 minutes of active play to Level 10, to be checked against
+    real play.
+  - The model says about 81 minutes (Phase 7.1, every job at its full Standard length). Real
+    timings come from session 4 of [PLAYER_TESTING_GUIDE.md](../gameplay/PLAYER_TESTING_GUIDE.md).
+- **Maplewood stays useful later.** Players can always come back to do jobs, visit customers,
+  join events and keep their relationships.
+
+## 5. Milestone 7A: bicycle cargo and multi-stop deliveries (Proposed, not authorized)
+
+The next gameplay expansion after Milestone 7. It brings more efficient delivery work and builds
+logistics systems Westbridge can reuse.
+
+**Planned features:**
+- front baskets, rear racks, delivery bags and panniers, with cargo you can see;
+- capacity set by the equipped cargo accessories;
+- several packages at once on multi-stop routes, each delivered to the right person;
+- routes followed with the existing navigation;
+- which vehicles may take which deliveries;
+- Logistics skill XP;
+- server-checked cargo and rewards.
+
+| Level | Delivery opportunity (Proposed) |
+|---|---|
+| 1 | Single packages on foot (as today) |
+| 5 | Double grocery and Threads deliveries with a bicycle basket |
+| 6 | Double hardware deliveries |
+| 7 | Triple grocery and Threads deliveries with upgraded cargo equipment |
+| 8 | Triple hardware deliveries |
+| 10 | Mixed-store delivery routes |
+
+**Confirmed constraints:**
+- single-package deliveries stay for players without a bike;
+- today's hand-carried rules stay until cargo jobs exist;
+- cargo accessories are working equipment, not clothing;
+- the Threads backpack stays cosmetic, with no capacity.
+
+**Needs approval** (in the 7A plan): equipment prices, delivery pay, XP and capacities.
+
+## 6. Westbridge, levels 11–20 (Proposed)
+
+The commercial district. Players get there through the relationships they already have: Maplewood's
+own customers introduce the bigger work. It isn't a separate pile of new jobs.
+
+### Level 11: commercial pickups and deliveries from Maplewood's businesses
+
+| Business | Who asks | Examples |
+|---|---|---|
+| Maple Market | Mr. Russo | produce distributor pickups, wholesale grocery orders, retail supplies, commercial inventory |
+| Threads | Miss Harper | clothing wholesaler pickups, merchandise collections, retail inventory |
+| Spoke & Pedal | Mr. Cooper | bicycle parts and accessories, equipment pickups, supplier deliveries |
+| Hartwell Hardware | Mr. Wilson | tool supplier pickups, wholesale hardware, commercial supplies, warehouse collections |
+| Community Center | Mr. Collins | flyers and promotional print, municipal documents, art supplies, sports equipment, donation packages, decorations, tables and chairs, event rentals |
+
+Early assignments suit walking, bicycles and suitable personal vehicles. Larger ones should make
+commercial transport worth buying.
+
+**Places it might have:**
+- suppliers and wholesalers: produce distributors, clothing wholesalers, bicycle parts suppliers,
+  hardware warehouses, printers, sporting goods suppliers and event rentals;
+- services and offices: municipal offices, commercial cleaners, restaurants and office buildings;
+- vehicle dealerships, career and training facilities, and small business premises.
+
+| Level | Major opportunity (Proposed) |
+|---|---|
+| 11 | Westbridge access and commercial pickups |
+| 12 | Expanded commercial gig assignments |
+| 13 | Larger deliveries and cargo van opportunities |
+| 14 | Formal career guidance and an introduction to training |
+| 15 | Start an owner-operated business |
+| 16 | Hire a first employee |
+| 17 | Multi-stop commercial contracts |
+| 18 | More commercial vehicle capacity |
+| 19 | Recurring commercial contracts |
+| 20 | Business ownership milestone |
+
+### A connected world (Proposed)
+
+Maplewood, Westbridge and Brookhaven should join up, with players travelling between them by their
+own transport, as far as technical limits and performance allow. The plan includes:
+- connected roads, sidewalks and bicycle-friendly routes;
+- district entrance signs and landscaped transitions;
+- commercial traffic and clear navigation.
+
+Eventually a player can ride their bicycle from Maplewood into Westbridge.
+
+**Before Westbridge is built (Confirmed requirement):**
+- evaluate world streaming, district loading, memory and multiplayer scale;
+- don't assume every district is loaded at once;
+- keep today's look and environmental shadows.
+
+StreamingEnabled stays off until then (deferred in Phase 7.6).
+
+### Commercial vehicles (Proposed)
+
+- **Types:** compact cars, pickup trucks, sprinter-style cargo vans, service vehicles, box trucks
+  and more fleet vehicles.
+- **Reusable, configurable properties:** price, unlock requirements, speed, cargo capacity,
+  category, compatible assignments, personal or business ownership, employee assignment and fleet
+  management.
+- **Needs approval:** prices, maintenance, insurance, financing and operating costs.
+
+## 7. Brookhaven, levels 21–30 (Proposed)
+
+The third district, and the last one needed for the public launch.
+- **Mood:** prosperity, established business ownership and better-paying customers. It's clearly
+  wealthier than Maplewood, but not the top of the game's wealth (that's Belmont and Rosewood
+  Hills).
+- **Look:**
+  - upscale homes with pools, fine landscaping, executive townhomes and condominiums;
+  - professional offices, upscale restaurants and premium shops;
+  - car dealerships, real estate agencies, golf and country club facilities and private event
+    venues;
+  - parks, lakes and walking trails.
+
+  It keeps the premium stylized-realistic direction. It must not feel like Maplewood with bigger
+  houses: the architecture, landscaping, businesses, customers and economy all reflect a richer
+  community.
+- **Premium services:**
+  - advanced landscaping, luxury garden care and pool maintenance;
+  - premium cleaning and luxury car detailing;
+  - private event setup;
+  - property maintenance, commercial property services, real estate support and property
+    management;
+  - high-value deliveries and recurring residential contracts.
+
+| Level | Major opportunity (Proposed; set in Brookhaven's own design plan) |
+|---|---|
+| 21 | Brookhaven access |
+| 22 | Premium property maintenance |
+| 23 | Luxury automotive detailing |
+| 24 | Private event service contracts |
+| 25 | Real estate career opportunities |
+| 26 | Hire a business manager |
+| 27 | Operate multiple businesses |
+| 28 | Larger property management contracts |
+| 29 | Expand operations across districts |
+| 30 | Established Entrepreneur milestone |
+
+**Where the player lives (Proposed; housing, prices and real estate need their own plan):**
+1. A basic Maplewood studio.
+2. Working for neighborhood customers.
+3. A business in Westbridge.
+4. Servicing premium Brookhaven properties.
+5. Eventually a better home in Brookhaven itself.
+
+## 8. Systems that grow across districts
+
+### Professional skills and careers
+
+- **Built:** the seven independent skill XP tracks (Phase C1) and the read-only Skills app (7.5).
+- **Confirmed:** professional skills stay separate from:
+  - regular XP;
+  - Fitness XP;
+  - business progress;
+  - wealth;
+  - reputation.
+- **Confirmed:** players can grow several skills. Career guidance will recommend opportunities
+  from real work history, never permanently restricting a choice. A landscaper can still go into
+  real estate, logistics or automotive work.
+- **Proposed** (formal skill levels in Milestone 9):
+  - formal skill levels;
+  - training and certifications;
+  - advanced assignments;
+  - career recommendations;
+  - multiple qualifications;
+  - business-specific requirements.
+
+### Business ownership (Confirmed as a launch requirement; design Proposed)
+
+- **First businesses** grow out of work already done:
+  - landscaping;
+  - residential and commercial cleaning;
+  - dog walking and pet care;
+  - automotive detailing;
+  - window cleaning;
+  - courier and delivery;
+  - property maintenance.
+- **One reusable business system with configurable categories**, not one system per profession.
+  It covers:
+  - registration and startup costs;
+  - ownership and a business bank account or records;
+  - revenue, expenses and profit;
+  - equipment, commercial vehicles and employees;
+  - customer and recurring contracts;
+  - expansion and management.
+- **Later:** several businesses per player, with managers so the player doesn't do every job.
+- **Needs approval** (its own economic design): employee automation, profitability, offline income
+  and operating expenses.
+
+### Employees and managers (Proposed; not in the current milestone)
+
+- **Employees:** hiring, job assignment, qualifications, wages, productivity, assigned equipment and
+  vehicles, contract completion and reports.
+- **Managers:** supervising staff, schedules and contracts, running operations, and handling
+  several locations.
+
+The aim is to move the player from doing jobs to running a growing business.
+
+### Beyond Level 30 (Proposed)
+
+- **Level 30 is the minimum launch, not the cap.** Build for Level 60 and possibly beyond.
+- **Later stages might include:**
+  - industrial businesses, larger fleets, regional operations and corporate ownership;
+  - acquisitions;
+  - real estate portfolios and investments;
+  - luxury property;
+  - elite professional networks.
+- **Belmont and Rosewood Hills** are reserved for this.
+
+## 9. Pacing targets (Proposed; planning only)
+
+| Levels | Active play (cumulative) |
+|---|---:|
+| 1–10 | about 1 hour |
+| 11–15 | +2 hours (about 3) |
+| 16–20 | +5 hours (about 8) |
+| 21–25 | +8 hours (about 16) |
+| 26–30 | +12 hours (about 28) |
+
+- About 28 hours of active progression to Level 30.
+- Not counted: optional lifestyle, Fitness, social events, home decorating and extra business
+  development.
+- **Needs approval and real measurements** before any XP threshold is set or the economy is
+  rebalanced from these figures.
+
+## 10. Regular XP past a district's cap
+
+- **Built (unchanged in Milestone 7):**
+  - jobs keep adding regular XP at Level 10, kept in `TotalXP`;
+  - the level stays 10, shown as "Level 10 · MAX";
+  - lifetime XP, skill XP, Fitness XP, cash, reputation, achievements and everything owned are all
+    kept.
+- **Proposed policy (Needs approval before Westbridge progression is built):**
+  - XP earned while a district's cap is active could count towards the first level of the next
+    district, but never carry a player further;
+  - for example, banked XP could take a player to Level 11, but not past it;
+  - Levels 12 and up would then need newly earned XP.
+- **Why it matters:** today, adding Level 11 by extending `XP_TO_NEXT` would count all banked XP at
+  once, and a long-time player could jump several levels.
+
+## 11. Development order (Confirmed)
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 1 | Maplewood residential development | Built |
+| 2 | Streets, businesses and public spaces | Built |
+| 3 | Jobs and customer network | Built |
+| 4 | Living Maplewood | Built |
+| 5 | Shopping, Inventory and professional equipment | Built |
+| 5A | Running Club and Fitness | Built |
+| 6 | Garage and transportation | Built |
+| 7 | Lifestyle, Messages and Level 10 | Development complete; Phase 7.6 verification under review |
+| 7A | Bicycle cargo and multi-stop deliveries | Proposed, not authorized |
+| 8 | Expanded social and community activities | Proposed |
+| 9 | Professional skills and career foundation | Proposed |
+| 10 | Economic balancing and retention review | Proposed |
+| 11 | **Maplewood Internal Readiness** (was "Launch preparation") | Proposed |
+| 12 onward | Westbridge development, levels 11–20 | Proposed; milestone numbers set when its plan is approved |
+| Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |
+| Final | Integrated testing, optimization, monetization and public launch preparation | Proposed |
+
+## 12. Structural launch readiness (Confirmed list; final criteria Need approval)
+
+These must be in place, playable and working together before the public launch:
+- **Progression:** player progression through Level 30.
+- **The world:** three connected (or seamlessly reachable) districts.
+- **Work:**
+  - residential, commercial and premium assignments;
+  - professional skill progression and career development.
+- **Transport:**
+  - personal and commercial transport;
+  - cargo capacity and multi-stop delivery routes.
+- **Business:**
+  - business ownership, employees and management;
+  - business finances and recurring commercial contracts;
+  - initial property opportunities.
+- **Lifestyle and community:** lifestyle customization, community and Fitness, and achievements.
+- **Foundations:** reliable persistence, multiplayer scale and mobile optimization.
+- **Monetization:** optional monetization.
+
+Not every possible business, vehicle, property or cosmetic is needed: complete, reusable systems
+with enough content to show the progression. Final content counts, monetization and launch
+acceptance criteria will be approved separately.

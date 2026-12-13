@@ -1,0 +1,129 @@
+# Player testing guide: two players, the published game, a phone and real pacing
+
+Added 2026-12-12 (Phase 7.6). Everything here needs real people, real devices or the published game,
+so Claude can't do it in Studio. Everything Claude could check in Studio has been done and isn't
+repeated here (see [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md), "Outstanding").
+
+**Time:** about 2 hours in four sessions, which you can do on different days. Session 4 (pacing)
+can be your son playing alone.
+
+## Before you start
+
+- **Publish the current version privately** (File → Publish to Roblox). Keep the game private, or
+  open to friends only. Only you can publish.
+- **You need:**
+  - **Player A:** your account, on a PC.
+  - **Player B:** your son's account, on a **phone** (the main phone check). A tablet as well is a
+    bonus.
+- Both join the **same server**: A joins first, then B joins A through the friends list ("Join").
+- The Studio dev panel doesn't exist in the published game, so everything here is ordinary play.
+  Player A will need money and levels from normal play: use an account that has played before.
+- **Write down anything odd**, with the time and what you were doing. A phone screenshot helps.
+  Send the notes to Claude afterwards. Nothing gets marked as passed unless you saw it.
+
+## Session 1: two players together (about 35 minutes)
+
+| # | Do this | Expected |
+|---|---|---|
+| 1.1 | Both go home to your own studio (Maplewood Apartments) and look around. A buys a piece of furniture. | Each sees only their own furniture. B's studio doesn't change when A buys. You can walk through the other player's furniture. |
+| 1.2 | A puts on a Threads outfit (a hat, a top and runners). B looks at A. Then B does the same and A looks. | Each sees the other's clothing. Each Wardrobe and Bank shows only their own purchases. |
+| 1.3 | A uses "Try on" for a piece A doesn't own. | B may see it on A, but it isn't bought: A's Bank is unchanged. |
+| 1.4 | Both open Messages, Skills and Achievements. | Each sees only their own messages, figures and achievements. |
+| 1.5 | If either reaches Level 10 during the test, check the other. | Only the player who reached 10 gets the card, the cap, the achievement and Mr. Collins's message. |
+| 1.6 | Both take bikes out of the Garage and ride past each other. A tries to sit on B's bike. | Each rides their own. A can't use B's bike. Riding past each other doesn't knock anyone over. |
+| 1.7 | B leaves the game while riding. A watches B's bike. | B's bike disappears with B. |
+| 1.8 | Both take jobs at the same time at different houses, then both at the same shop (for example two Threads or grocery deliveries). | Both jobs work. A house in use by one isn't given to the other. Shared pickup counters work for both. |
+| 1.9 | While B is on a job, B leaves the game. A takes jobs for a few minutes. | B's house becomes available again (A can be sent there). |
+| 1.10 | Check both Banks after the jobs. | Each job paid once, to the right player. |
+| 1.11 | At the hour's Running Club (reminder at :55), both join at the fountain and run. Partway round, B leaves the run (walks away or leaves the game). | A finishes normally and gets the run's rewards. B gets nothing for an unfinished run. Nobody else is affected. |
+
+## Session 2: leaving and rejoining (about 15 minutes)
+
+**Before leaving**, Player A notes or photographs:
+- the HUD: cash, level, XP bar, stars;
+- Bank (the last few entries) and Skills (Overview and My Skills);
+- Community (Fitness and achievements) and Inventory (owned and selected equipment);
+- the Garage (bike owned);
+- Home (what's placed), Wardrobe (owned, worn, and "Hide my hair under hats");
+- Messages (which are unread).
+
+Then leave the game, wait one minute, and rejoin.
+
+| # | Check after rejoining | Expected |
+|---|---|---|
+| 2.1 | All of the above | Exactly the same. Nothing missing, nothing doubled, cash not changed. |
+| 2.2 | Outfit and hair setting | Your outfit and hair choice come back on their own, about 8 s after loading. |
+| 2.3 | Messages | Same list and same read/unread state. No introduction or shop news arrives a second time. |
+| 2.4 | A player who has reached Level 10 | The cap, the Maplewood Professional achievement and Mr. Collins's message are each there once. The Level 10 card does **not** show again. |
+| 2.5 | **The card coming back:** reach a new level, and leave **without** pressing Continue on the card. Rejoin. | The card shows once on rejoining. Press Continue, rejoin again, and it doesn't come back. |
+| 2.6 | Rejoin a third time | Still nothing doubled (cap, message, achievement, purchases). |
+
+## Session 3: the phone (about 35 minutes, Player B's phone)
+
+**Measuring:**
+- Turn on **Performance Stats** (Roblox menu → Settings → Performance Stats). It shows frame rate
+  (FPS) and memory.
+- Write the numbers down at each stop. If the menu has no such option, open the developer console
+  by typing `/console` in chat (Memory tab) and note the total.
+
+**A. Loading:** time from tapping Play to being able to move (use a stopwatch). Also note how long
+until furniture and clothing appear.
+
+**B. The performance route** (walk or ride; at each stop look around for 10 seconds, then note FPS
+and memory):
+1. Maplewood Apartments (inside your studio, then outside)
+2. Oak Lane
+3. Birch Court
+4. Main Street (in front of the shops)
+5. Maplewood Park (by the fountain)
+6. the Community Center
+
+**C. Using the game on a phone** (tick what's fine, note what isn't):
+- Phone: opens quickly; apps respond to taps; text readable without zooming; lists scroll.
+- A job: accept a call, follow the arrow, do the work with the tools (mowing, washing, carrying),
+  get paid.
+- Equipment: choose a tool in Inventory; it's used on the next job.
+- Bike: take it out, ride (steering and pedaling), park it.
+- Running Club: join, run, finish.
+- Shopping: browse each tab, open a product, buy one cheap thing.
+- Home: place and swap a piece.
+- Wardrobe: wear and remove a piece; the hair switch.
+- Messages: open a conversation; use one button (for example Directions).
+- Skills: switch tabs, open a skill.
+- A level-up card (any level): readable, scrolls, Continue easy to tap.
+- The Level 10 card, if B reaches it: fits, scrolls, the Open buttons and Continue work.
+
+**Target:** steady and playable, ideally **30 FPS or better**. Don't change graphics settings to get
+there. Just note the device model and what you saw.
+
+## Session 4: real pacing (as long as it takes to reach Level 10, or 60 minutes)
+
+Use an account that has **never played** The Grind Line (a fresh save). Play normally; don't rush
+and don't wait around. Keep a simple log (pen and paper is fine):
+
+| When | Write down |
+|---|---|
+| Start | The time you pressed Play |
+| First call | Minutes until the first job call |
+| First job finished | Minutes, and pay plus tip |
+| Each new level | Minutes, level, cash, how many jobs so far |
+| Each purchase | Minutes, what, price |
+| The bicycle | When bought (if bought) |
+| Level 10 (or stop) | Minutes, cash, total tips, jobs done; Skills app total XP |
+
+Afterwards, a rough guess of how much time went on travelling, on jobs, and on waiting for calls.
+
+**Ideally three players**, each with their own fresh account:
+- **career-focused:** tools and the bike first;
+- **balanced:** a mix;
+- **lifestyle-focused:** clothes and furniture first, still working.
+
+One is enough if that's all there's time for. Claude compares it with the pacing model (about
+81 minutes to Level 10 at full Standard job length) and suggests any changes separately, for
+approval.
+
+## Sending the results
+
+Send Claude the session notes, the FPS and memory numbers with the phone model, the pacing log,
+and any screenshots. Claude marks each check in MASTER_TEST_CHECKLIST.md, but only from what you
+report.

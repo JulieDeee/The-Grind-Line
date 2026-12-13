@@ -21,6 +21,8 @@ local HIDDEN = "ThreadsHidden" -- on the avatar's own accessory handles: their t
 
 export type Options = { hideHair: boolean? }
 
+local BLOCKY_TORSO = "7430071038" -- the mesh of R15's default blocky UpperTorso (PLACE.Vest)
+
 local A = Enum.AccessoryType
 -- The avatar's own accessory types each slot stands in for while it's worn (hidden, not removed).
 local COVERS: { [string]: { Enum.AccessoryType } } = {
@@ -202,7 +204,14 @@ function PLACE.Vest(character, _mesh)
 	local lower = partOf(character, "LowerTorso")
 	local t = upper.Size
 	local height = if lower then t.Y + lower.Size.Y * 0.7 else t.Y * 0.96
-	local size = Vector3.new(t.X * 1.1, height, t.Z * 1.3)
+	-- (7.6) A box-shaped torso (R6, or R15's default blocky torso) has square corners the vest's
+	-- rounded shape can't hold at 1.1 x 1.3: they came through at the shoulders and sides. Those get a
+	-- roomier fit; rounded torsos keep the approved one.
+	local box = not upper:IsA("MeshPart")
+		or string.find((upper :: MeshPart).MeshId, BLOCKY_TORSO, 1, true) ~= nil
+	local size = if box
+		then Vector3.new(t.X * 1.35, height, t.Z * 1.75)
+		else Vector3.new(t.X * 1.1, height, t.Z * 1.3)
 	local top = t.Y / 2 + 0.04
 	return upper, size, CFrame.new(0, top - size.Y / 2, 0), "BodyFrontAttachment"
 end

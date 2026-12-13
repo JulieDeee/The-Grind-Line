@@ -236,13 +236,27 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 - **Advanced clothing (future lifestyle enhancement, accepted as a limit for now):** layered 3D
   clothing, a jacket over a chosen top, mirrored shoes and R6 footwear. Not before a later
   milestone; no outside 3D tools for it now.
-- **The 12 newer pieces on other bodies:** checked on the player's own R15 only. Photograph them on
-  R15 classic, Rthro-shaped, slim and R6 like the samples, and tune the fits if needed.
+- **The 12 newer pieces on other bodies:** done (Phase 7.6): all 15 and the cap on R15 classic,
+  Rthro-proportioned, slim and R6 bodies. The hi-vis vest was refitted for blocky torsos; the rest
+  sat correctly. Still to see: real Rthro mesh bodies (the check used Roblox's default blocky
+  bodies at those proportions), and the wristwatch up close.
 - **One shoe on both feet:** the generator makes one shoe and Roblox can't mirror a mesh. A
   separate left shoe (a second generation, or a mirrored mesh made outside Studio) would fix it.
 - **Flat jackets, hoodies and jeans:** they hug the body. Real layered clothing (cages) would let
   a jacket hang over a tee and layer properly, but needs a 3D tool to author the cages.
 - **R6 shoes** sit at the bottom of the legs (R6 has no feet). Fine from a distance.
+
+## Phase 7.6 (2026-12-12)
+
+- **Streaming before Westbridge:** evaluate StreamingEnabled, district loading, memory and
+  multiplayer scale in a copy of the place before Westbridge is built (it stays off until then;
+  shadows and the look stay as they are).
+- **A test bot that can finish indoor jobs:** the Studio bot gets stuck indoors, so long real
+  sessions (pacing, Apartment Cleaning, Hardware Delivery) need a player. Pathfinding for the bot
+  would let Claude measure pacing in Studio.
+- **Texture warnings:** 11 newer furniture and clothing textures showed "Asset content
+  representation is being generated" in Studio. Check they appear on a phone; re-upload any that
+  never do.
 
 ## Messages (2026-12-12, Milestone 7.4)
 

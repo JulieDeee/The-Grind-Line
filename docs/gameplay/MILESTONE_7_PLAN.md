@@ -228,8 +228,8 @@ catalog, how each piece is worn and Roblox's limits are in
 | 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
 | 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | ✅ Complete (2026-12-12), **for your review**: the samples approved, all 15 pieces and the cap made, the hair switch added |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | ✅ Complete and approved (2026-12-12) |
-| 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | ✅ Built and tested in Studio (2026-12-12), **for your review** |
-| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
+| 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | ✅ Approved (2026-12-12) |
+| 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | ✅ Done in Studio (2026-12-12), **for your review**. Two players, the published game, a real phone and real pacing wait for you ([PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md)). |
 
 ## Phase 7.1 report (2026-12-12)
 
@@ -1303,6 +1303,204 @@ Milestone kind, eight achievements).
    - the published game: the milestone, cap, achievement and message kept after rejoining;
    - two players: each gets only their own;
    - a real phone: the card, the Skills app and the Wardrobe.
+
+## Phase 7.5 approval (2026-12-12)
+
+Phase 7.5 is approved. Your decisions, with the strategic update the same day:
+- **No public launch at Level 10.** The minimum public launch is **Level 30**, across Maplewood
+  (1–10), Westbridge (11–20) and Brookhaven (21–30). Belmont and Rosewood Hills are reserved
+  names. All of it is in [MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md).
+- **XP past Level 10:** nothing changes in Milestone 7. A carry-over to the first level of the
+  next district only is documented as a proposal, to be decided before Westbridge progression.
+- **Milestone 11** is renamed "Maplewood Internal Readiness". The Maplewood checkpoint is the
+  first district done, not a release.
+- **Milestone 7A** (bicycle cargo and multi-stop deliveries) is documented and not started until
+  this report is reviewed.
+
+## Phase 7.6 report: testing and closeout (2026-12-12)
+
+Built and tested in Studio by Claude. **Development of Milestone 7 is complete.** The
+**verified** Milestone 7 checkpoint is not made: two players, the published game, a real phone and
+real pacing are still to do. No `checkpoint-lifestyle` tag.
+
+Screenshots are in the notes folder, `phase76-closeout/`. The one guide for you and your son is
+[PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md). Every open check is listed once in
+[MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md), "Consolidated status".
+
+### Milestone 7, all six phases
+
+| Phase | What's in the game | State |
+|---|---|---|
+| 7.1 | The lifestyle catalog, the studio's spots, saved homes and messages, the pacing model and its tests | ✅ Approved |
+| 7.2 | Home: 36 realistic pieces in three collections, placed on your own screen, loaded only when needed | ✅ Approved |
+| 7.3 | Threads and the Wardrobe: 15 pieces, the free cap, "Hide my hair under hats" | ✅ Approved |
+| 7.4 | Messages (level 5): thank-yous, introductions, shop news, community | ✅ Approved |
+| 7.5 | Level 10: the milestone card, the Skills app, the work history, the cap, the achievement, Mr. Collins's message | ✅ Approved |
+| 7.6 | Testing and closeout; one fix (the hi-vis vest on blocky bodies) | For your review |
+
+### What changed in the game
+
+**One fix: the hi-vis vest on blocky bodies** (`Dresser.luau`).
+- **The problem:** on R6 and on R15's default blocky torso, the square corners came through the
+  vest at the shoulders and sides.
+- **The fix:** those torsos now get a roomier fit (1.35 × 1.75 instead of 1.1 × 1.3). Rounded
+  avatars, including yours, keep the approved fit.
+- **Checked:** seen on all four body types after the fix.
+
+Nothing else in the game changed. No pay, tip, XP, skill XP, reputation, Fitness, price or level
+was touched.
+
+### Verification results
+
+**Automated (Lune):** 214 tests pass.
+- **The catalog and prices, checked from the configs:**
+
+  | What | Total |
+  |---|---:|
+  | Equipment (9 items) | $2,900 |
+  | Bicycle | $300 |
+  | Each of the three collections (12 pieces each, levels 2 to 10) | $1,595 |
+  | Threads (15 pieces) | $1,125 |
+  | The cap | Free, never sold |
+  | **All 61 purchasable items** | **$9,110** |
+
+**Studio, one player (Claude): lifestyle regression.** A fresh save, raised to level 10 with
+$20,000.
+- **Purchases:**
+  - all 51 lifestyle pieces bought, each charged exactly its price ($5,910), plus the bike;
+  - the cap refused ("Given free at level 10, never sold");
+  - a second hoodie refused ("You already own this").
+- **Nothing else moved.** Before and after buying everything and wearing 7 pieces, these were
+  identical:
+  - level and total XP;
+  - stars and Fitness;
+  - walking speed (attribute, source and Humanoid);
+  - all seven skills' XP;
+  - achievements and job offers.
+
+  The same Car Wash at 100% paid the same before and after: $100, tip $20, 45 XP, Automotive Care
+  +68, Customer Service +8.
+- **Home** placed 10 spots and 3 decorations. The Skills app's career earnings counted job income
+  only.
+- **All 11 phone apps** opened and closed: Bank, Community, Contacts, Garage, Grind Line, Home,
+  Inventory, Maps, Messages, Shopping, Skills.
+- **The console** had no script errors.
+
+**Studio: clothing on four body types.**
+- **Bodies:** R15 classic, Rthro-proportioned, slim and R6.
+- **Four outfits** covered all 15 pieces and the cap.
+- **Results:**
+  - everything sat correctly except the hi-vis vest (fixed above);
+  - the wristwatch is small but present.
+- **Limitation:** these were Roblox's default blocky bodies at those proportions, not real Rthro
+  mesh bodies.
+
+**Studio: a dressed Running Club run.** Wearing 8 pieces: beanie, sunglasses, hi-vis vest, hoodie,
+jeans, Performance Runners, backpack, watch.
+- **Results:**
+  - all 35 checkpoints, and the run completed;
+  - Fitness +100 (to Fitness level 2);
+  - XP +25 (1,345 to 1,370 at level 10);
+  - cash unchanged;
+  - walking speed 16 to 16.5 from Fitness;
+  - the clothing still worn afterwards.
+- **Clothing has no effect on movement.** Mass and walking speed were the same with and without
+  the 8 pieces.
+- **How it was finished:** by moving between checkpoints. Studio on this PC was running at 7 FPS
+  with the test bodies out, too slow to walk the route inside 2:00. The walking speed in the real
+  game is checked on the phone (checklist row 5.5).
+
+**Multiplayer:** not tested. Studio's two-player test needs you to press Start, and the guide
+covers it with two real players (session 1). No single-player result is counted for it.
+
+**Published persistence:** not tested (Studio doesn't save). Guide session 2.
+
+**Mobile:** not tested on a real phone. Guide session 3, with the route and the FPS and memory to
+record.
+
+**Performance and assets (Studio on this PC; not a phone):**
+- **Only what's needed is sent to players.**
+  - Furniture and clothing meshes are built on the server when first bought and kept in
+    ServerStorage (46 after buying everything). They're never replicated.
+  - Each player's home is drawn only on their own screen.
+  - ReplicatedStorage holds only the 61 job tools and props.
+- **Memory:** about 1.5 GB in all. Studio runs the client and server in one process, so they can't
+  be told apart. Textures 314 MB; Lua heap about 1 GB; 24,098 workspace instances.
+- **Frame rate:** 7 FPS with four extra test bodies and every piece bought. These are Studio
+  figures, not a measure of a phone.
+- **Loading:**
+  - the first call came 10.3 s after spawning;
+  - the outfit loads in about 8 s on a new server (accepted).
+- **Texture warnings:** the console notes "Asset content representation is being generated" for
+  11 of the newer furniture and clothing textures. Roblox is still preparing them; checked on the
+  phone (row 5.7).
+- **Left alone:** lighting, shadows, pedestrians, traffic, NPCs and jobs were not touched.
+- **StreamingEnabled** stays off. It's evaluated before Westbridge.
+
+### Pacing
+
+**Measured in Studio (2026-12-12):**
+- the first call 10.3 s after spawning;
+- a Car Wash at 100%: $100 + $20 tip, 45 XP, 76 skill XP;
+- a Running Club run: Fitness +100, XP +25.
+
+**Simulated (the Phase 7.1 model, updated in 7.3), not measured:**
+- level 10 at 81:27, every job at its full Standard length;
+- no wait over 10 minutes;
+- a balanced buyer owns every tool at 100:42.
+
+**Not measured:** a real session to level 10, and the three player styles.
+- The Studio test bot can't finish indoor jobs, and a full run with it isn't practical.
+- It's session 4 of the guide.
+
+**Recommendation (no change made):**
+- The new target is about 1 hour to Level 10. The model says 81 minutes, but it assumes full-length
+  jobs.
+- Decide nothing until session 4's real times are in.
+- If real play is well over 70 minutes, the gentlest lever is the XP for levels 7 to 10. That would
+  be a separate proposal for your approval in Milestone 10.
+
+### Outstanding
+
+- **Defects:** none open.
+- **Untested:**
+  - two players;
+  - the published game;
+  - a real phone;
+  - real pacing;
+  - four jobs the bot couldn't finish;
+  - message frequency over a real hour.
+
+  The consolidated checklist lists them, and the guide gives the steps.
+- **Accepted limitations:**
+  - the ~8 s outfit load;
+  - default blocky test bodies in place of real Rthro;
+  - the Bank keeping 25 entries;
+  - the simulator not taking taps;
+  - the bot not finishing indoor jobs.
+- **Future:** StreamingEnabled (before Westbridge), Robux items, sounds.
+- **Blocks development:** nothing. Milestone 7A can be planned once this report is reviewed.
+- **Blocks the verified Milestone 7 checkpoint:**
+  - two players;
+  - the published game;
+  - a real phone;
+  - real pacing.
+- **Blocks the public launch** (Level 30, much later): everything above, plus the Milestone 11
+  readiness checks and the server size setting.
+
+### Development status
+
+- **Place:** saved as version 419 (not published).
+- **Checks:**
+  - Lune: 214 tests pass;
+  - stylua: clean;
+  - selene: the one old warning.
+- **Studio sync:** matches disk (138 scripts).
+- **Warnings:** no script errors; the texture "being generated" notes and the old 203785492 type
+  warning remain.
+- **Commit:** the commit "Phase 7.6" on main, with `Dresser.luau` and the docs.
+- **Ready for 7A:** development can go ahead once this report is reviewed. The verified Milestone 7
+  checkpoint waits for the player testing guide.
 
 ## Phase 7.3 carried items (2026-12-12)
 

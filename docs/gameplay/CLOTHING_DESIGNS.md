@@ -229,6 +229,14 @@ parts, like the samples, but they were not photographed on the other four bodies
    worn 3D pieces are built first after the world, before the home furniture (2026-12-12; was
    about 15 s, when the outfit waited for all 46 pieces). On a running server, a joining or
    respawning player is dressed as soon as their avatar loads.
+9. **Blocky torsos get a roomier vest** (Phase 7.6): on R6, and on R15's default blocky torso
+   (mesh 7430071038), the hi-vis vest is 1.35 × 1.75 the torso instead of 1.1 × 1.3, because the
+   square corners came through at the shoulders and sides. Rounded torsos keep the approved fit.
+
+**Body types (Phase 7.6):** all 15 pieces and the cap were worn in four outfits on R15 classic,
+Rthro-proportioned, slim and R6 bodies (Roblox's default blocky bodies at those proportions, not
+real Rthro meshes). Only the vest needed a change (above). A full Running Club run wearing 8 pieces
+gave the normal rewards; clothing adds no mass and doesn't change walking speed.
 
 ## Future lifestyle enhancement: advanced clothing (not in Milestone 7)
 

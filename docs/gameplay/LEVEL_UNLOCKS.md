@@ -2,6 +2,12 @@
 
 Built 2026-12-12, before Milestone 6.2, at your request.
 
+**Levels after 10 (2026-12-12):** level 10 is Maplewood's cap for now ("Level 10 · MAX"; regular
+XP keeps adding up in `TotalXP`). Westbridge (levels 11–20) and Brookhaven (21–30) are planned,
+not built; the public launch is at Level 30. Whether XP earned at the cap carries over (proposed:
+to the first level of the next district only) is decided before Westbridge. See
+[MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md).
+
 ## What there was before (reviewed first)
 
 | Where | What it did | What it didn't |

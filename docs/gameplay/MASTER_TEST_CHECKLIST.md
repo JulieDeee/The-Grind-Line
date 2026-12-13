@@ -1,4 +1,4 @@
-# Master testing checklist: Milestones 4, 5, 5A, 6 and 7
+# Master testing checklist: Milestones 3 to 7
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
@@ -30,6 +30,105 @@ Who does each test:
 
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
+
+## Consolidated status (Phase 7.6, 2026-12-12): Milestones 3 to 7
+
+Every open check across Parts A to I, once each. Duplicates are merged, so each row says which
+earlier rows it covers. The detailed history stays in the Parts below, unchanged.
+
+How the steps are done, for you and your son:
+[PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md) (sessions 1–4). The "Guide" column gives the
+step.
+
+**Who:**
+- **Claude:** Studio on this PC.
+- **You:** the published game, real phones, two real players.
+
+**Blocks:**
+- **Checkpoint:** the verified Milestone 7 checkpoint (`checkpoint-lifestyle`).
+- **Readiness:** Milestone 11, Maplewood Internal Readiness.
+- **Launch:** the Level 30 public launch.
+- **Nothing:** blocks nothing.
+
+**Nothing open blocks development:** Milestone 7A can be planned and built once the Phase 7.6
+report is reviewed.
+
+### 1. Critical defects
+
+| # | What | Status |
+|---|---|---|
+| 1.1 | None open. The last two were fixed: House Cleaning trash out of reach in the big homes (Part A, fixed in Studio; retest on a phone is row 5.6), and the hi-vis vest sinking into blocky torsos (Phase 7.6, fixed and seen in Studio). | ✅ none open |
+
+### 2. Functional checks
+
+| # | What to test | Why | Who | Expected | Status | Blocks |
+|---|---|---|---|---|---|---|
+| 2.1 | Apartment Cleaning, Hardware Delivery, Grounds Mowing and Center Gardening done by a real player (Part A rows). | The test bot got stuck indoors, so these were never finished for real. | You (guide 4) | Each finishes and pays normally. | ⏳ | Readiness |
+| 2.2 | Real pacing on a fresh save: first call, each level's time, jobs, cash, purchases, time to Level 10 (Part I "30 minutes", Phase 7.1 model). | Only the model (81:27 to Level 10) and short Studio timings exist. A full session can't be done by the bot (see 2.1). | You (guide 4) | Level 10 in roughly 60–100 minutes of active play. Something new about every 10 minutes. | ⏳ | Checkpoint |
+| 2.3 | A real hour at level 5+: how many messages come, and whether that feels right (Part I). | Message frequency was set by defaults, not play. | You (guide 4) | A few per hour, never a flood. | ⏳ | Nothing |
+| 2.4 | A whole job done dressed, with the dog leash and the mower looked at (Part I). | The rewards dressed were checked (row 7.6 below); the look of tools on a dressed avatar wasn't. | Claude, or you while playing | Tools held normally, nothing clipping badly. | ⏳ | Nothing |
+| 2.5 | Your own avatar on the bike saddle (Part G). | Body shapes differ. | You | Seated on the saddle. | ⏳ | Nothing |
+| 2.6 | Server size is 36 (Part G). | A place setting only you can see. | You (Creator Dashboard) | 36. | ⏳ | Launch |
+
+### 3. Multiplayer (two real players; single-player checks never stand in)
+
+| # | What to test | Why | Who | Expected | Status | Blocks |
+|---|---|---|---|---|---|---|
+| 3.1 | **Lifestyle isolation:** furniture, clothing, Try on, Wardrobe, Bank, Messages, Skills, Achievements and the Level 10 grant are each player's own; each sees the other's clothing and hair setting (Part I ×9, Part F ×1). | Every lifestyle system is per player and has only been run with one. | You + son (guide 1.1–1.5) | Each sees only their own; clothing is seen by both. | ⏳ | Checkpoint |
+| 3.2 | **Transport:** bikes owned, ridden, parked and protected per player; a leaving rider's bike disappears; walking through each other (Part G ×6). | Bikes have only been tried alone. | You + son (guide 1.6–1.7) | As described in the guide. | ⏳ | Checkpoint |
+| 3.3 | **Jobs:** both working at once, one job per house, shared shop counters, a player leaving mid-job frees the place, each job paid once to the right player, equipment tiers seen per player (Part B ×6, Part G ×1). | Job reservations are server-wide and were only tested with one player. | You + son (guide 1.8–1.10) | Both work; nothing is double-booked or double-paid. | ⏳ | Checkpoint |
+| 3.4 | **Community:** a run together where one leaves or disconnects; different Fitness levels; the joggers block nobody; both Community apps agree; achievements are each player's own (Part F ×7; the run together already ✅ on two phones). | Leaving and disconnects were never tried with two. | You + son (guide 1.11) | The other finishes normally; rewards only for finishing. | ⏳ in part | Checkpoint |
+
+### 4. Published persistence (saving only works in the published game)
+
+| # | What to test | Why | Who | Expected | Status | Blocks |
+|---|---|---|---|---|---|---|
+| 4.1 | Cash, level, XP, stars, purchases, selected equipment, bike, Fitness, achievements and the reminder switch after rejoining (Part C ×2, Part F ×4, Part G ×1). | Studio doesn't save. | You (guide 2.1) | Identical; nothing missing or doubled. | ⏳ | Checkpoint |
+| 4.2 | Home layout, outfit, hair setting; a Try on not kept (Part I ×3). | The same. | You (guide 2.1–2.2) | Layout and outfit back; try-on gone. | ⏳ | Checkpoint |
+| 4.3 | Messages list and read state; introductions and shop news never sent twice (Part I). | The same. | You (guide 2.3) | The same list and state. | ⏳ | Checkpoint |
+| 4.4 | The Level 10 grant (cap, achievement, Collins message) once, kept, never twice; a level-up card left open shows once on rejoining, then never (Part H, Part I). | The grant and card logic was tested in Studio, which doesn't save. | You (guide 2.4–2.6) | Each once only. | ⏳ | Checkpoint |
+| 4.5 | One-time news for older saves: no flood of old unlocks; "New in Maplewood" for the Garage once; past runs credited once (Part F, G, H). | Only existing published saves can show this. | You (first visit after publishing) | One quiet card each, then nothing. | ⏳ | Checkpoint |
+| 4.6 | Two servers start the Running Club at the same :00, with the joggers on the real hourly run (Part F ×2). | Needs real servers and the real clock. | You | Same moment; joggers return to their routines. | ⏳ | Readiness |
+| 4.7 | Leaving mid-job in the published game (Part C). | Server cleanup on a real shutdown. | You | No error; the job ends cleanly. | ⏳ | Readiness |
+
+### 5. A real phone (the Device Simulator never stands in)
+
+| # | What to test | Why | Who | Expected | Status | Blocks |
+|---|---|---|---|---|---|---|
+| 5.1 | FPS and memory on the route Apartments → Oak Ln → Birch Ct → Main St → Park → Community Center, plus loading time (Part D, D1–D2). | No phone figures have ever been recorded. | You (guide 3A–3B) | Steady and playable, ideally 30 FPS or better. Shadows stay on. | ⏳ | Checkpoint |
+| 5.2 | Touch in every phone app: Bank, Maps, Contacts, Shopping (all tabs and product pages), Inventory, Garage, Community, Home, Wardrobe and hair switch, Messages, Skills (Part D, F, G, I ×9). | Taps can't be sent in the simulator. | You (guide 3C) | Readable, easy to tap, lists scroll, pictures load. | ⏳ | Checkpoint |
+| 5.3 | The level-up card and the Level 10 card on a phone (Part H, I). | The same. | You (guide 3C) | Fits, scrolls, buttons easy to tap. | ⏳ | Checkpoint |
+| 5.4 | Jobs with touch, Pro equipment on a big lawn (Part D, D3–D4). | The same. | You (guide 3C) | Works; FPS normal. | ⏳ | Checkpoint |
+| 5.5 | The bike, the Running Club (banner, circle, HUD, card, the 2-minute route at walking speed) and the achievement notice (Part F ×5, G ×3). | The same. In Studio on this PC (7 FPS while testing) a walked run was too slow to finish; on a normal phone it takes about 66 s. | You (guide 3C) | Finished well inside 2:00; prompts easy to tap. | ⏳ | Checkpoint |
+| 5.6 | House Cleaning at 12 Oak Ln: every piece of trash reachable (Part A). | Fixed after your phone test; not retested there. | You | All trash collectable. | ⏳ | Readiness |
+| 5.7 | Furniture and clothing textures appear (Phase 7.6 console: "Asset content representation is being generated" for 11 newer textures). | Roblox prepares new uploads for some time; a phone may show them late. | You (guide 3A) | Textures appear within a few seconds. | ⏳ | Nothing |
+
+### 6. Performance and assets
+
+| # | What | Status |
+|---|---|---|
+| 6.1 | Catalog assets not needed aren't replicated or rendered. Furniture and clothing meshes are built on the server only when bought (46 templates after buying all 51 pieces, in ServerStorage, never replicated); the player's own home is drawn only on their screen; ReplicatedStorage holds only the 61 job tools and props. | ✅ Claude, Studio, 2026-12-12 |
+| 6.2 | Studio figures (this PC, Play, all 51 pieces bought, 4 test bodies): about 1.5 GB in all (Studio can't separate client from server), textures 314 MB, Lua heap about 1 GB, 24,098 workspace instances; 7 FPS while the four test bodies and the run were going. **Studio's figures don't stand in for a phone** (row 5.1). | Recorded, not a pass |
+| 6.3 | Lighting, shadows, the pedestrians, traffic, NPCs and jobs were not touched in Milestone 7. | ✅ unchanged |
+| 6.4 | Streaming, district loading, memory and multiplayer scale evaluated **before Westbridge** (Part E). | ⏳ Blocks Westbridge development, not 7A |
+
+### 7. Accepted limitations
+
+| # | What |
+|---|---|
+| 7.1 | The outfit appears about 8 s after loading (accepted 2026-12-12; the beanie look is backed up). |
+| 7.2 | Body-type checks used Roblox's default blocky bodies at Rthro, slim and classic proportions, not real Rthro mesh bodies. |
+| 7.3 | The Bank keeps the last 25 transactions. |
+| 7.4 | Studio's Device Simulator shows screens but can't take taps. |
+| 7.5 | The Studio test bot can't finish indoor jobs, so long real sessions need a player. |
+| 7.6 | Dressed rewards (Phase 7.6): Fitness +100, XP +25, the same Car Wash pay, tip, XP and skill XP dressed and undressed. Clothing has no mass and no effect on walking speed (same speed and mass with and without 8 pieces). The dressed run was finished by moving between checkpoints, because Studio ran at 7 FPS. |
+
+### 8. Future enhancements and deferred
+
+- ⏸ StreamingEnabled stays off (Part E); it's evaluated before Westbridge (row 6.4).
+- ⏸ Robux items (not built).
+- ⏸ Sounds (Part D, D5, optional).
+- Upgrades go in [UPGRADE_BACKLOG.md](../world/UPGRADE_BACKLOG.md).
 
 ## Part A: Claude in Studio
 
@@ -610,6 +709,20 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | Studio (play): console has no script errors | Claude | ✅ |
 | Rojo: Studio matches disk (138 scripts) | Claude | ✅ |
 
+**Phase 7.6 (2026-12-12): testing and closeout.** Screenshots: notes folder, `phase76-closeout/`.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: the catalog. Equipment $2,900 (9 items), bicycle $300, three collections $1,595 each (12 pieces each, levels 2 to 10), Threads $1,125 (15 pieces), the cap free and never sold; **$9,110** across 61 purchasable items | Claude | ✅ |
+| Studio (play): a fresh save at level 10 bought all 51 lifestyle pieces (each charged exactly its price, $5,910) and the bike; the cap refused ("Given free at level 10, never sold"); a second hoodie refused ("You already own this") | Claude | ✅ |
+| Studio (play): before and after buying and wearing everything: level, total XP, stars, Fitness, walking speed (attribute, source and Humanoid), every skill's XP, achievements and the job offers identical; the same Car Wash at 100% paid the same ($100, tip $20, 45 XP, Automotive Care +68, Customer Service +8) | Claude | ✅ |
+| Studio (play): Home placed 10 spots and 3 decorations from the purchases; the Skills app's career earnings counted job income only | Claude | ✅ |
+| Studio (play): all 11 apps opened and closed through the phone (Bank, Community, Contacts, Garage, Grind Line, Home, Inventory, Maps, Messages, Shopping, Skills) | Claude | ✅ |
+| Studio (play): four outfits covering all 15 pieces and the cap on R15 classic, Rthro-proportioned, slim and R6 bodies (Roblox's default blocky bodies) | Claude | ❌ then fixed: the hi-vis vest sank into blocky torsos at the shoulders and sides. Blocky torsos now get a roomier fit (rounded avatars unchanged). ✅ after the fix on all four. The rest sat correctly. |
+| Studio (play): a complete Running Club run wearing 8 pieces: all 35 checkpoints, completed, Fitness +100 (level 2), XP +25 (1,345 to 1,370 at level 10), cash unchanged, walking speed 16 to 16.5 from Fitness, clothing still worn afterwards. Clothing has no mass and no effect on speed. | Claude | ✅ (moved between checkpoints: Studio ran at 7 FPS, too slow to walk the route in 2:00) |
+| Studio (play): furniture and clothing meshes only on the server until bought (46 built after buying everything), never replicated | Claude | ✅ |
+| Studio (play): console has no script errors (texture "being generated" warnings noted, row 5.7) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -622,19 +735,17 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | ⏳ The level 10 milestone in the published game: the cap, achievement and Collins message kept after rejoining and never given twice; a player already at 10 gets the card on their next visit (tested in Studio, which doesn't save) | You (Part C) |
 | ⏳ Two players: each gets only their own milestone card, cap, achievement and message | Part B |
 | ⏳ On a phone: the milestone card (scroll, Open buttons, Continue), the Skills app's tabs and skill cards, the cap in the Wardrobe | You (Part D) |
-| ⏳ Dressed while working: a whole job done dressed; the dog leash and the mower looked at (handed out and built, not photographed) | Claude |
-| ⏳ A complete Running Club run dressed; its rewards, XP, skill XP, reputation and Fitness the same as undressed | Claude |
-| ⏳ The 12 newer pieces on R15 classic, Rthro-shaped, slim and R6 bodies (checked on the player's own R15 only; the samples were checked on all five) | Claude |
+| ⏳ Dressed while working: the dog leash and the mower looked at on a dressed avatar (the rewards dressed ✅ Phase 7.6) | Claude, or you |
 | ⏳ The hair switch seen by the other player, and kept after rejoining (published game) | Part B, then you (Part C) |
 | ⏳ The Wardrobe tab, the hair switch, Shopping's Clothing and Accessories tabs and the product page on a phone: touch targets, scrolling, pictures load as scrolled to | You (Part D) |
 | ⏳ The Home app, Wardrobe and Messages on a phone: readable, easy to tap | You (Part D) |
 | ⏳ On a phone, a fully furnished home and scrolling Shopping's Home tab: smooth, memory steady (Studio's memory figures can't stand in for a phone) | You (Part D) |
 | ⏳ Two players buying furniture at once on a fresh server: each gets their own pieces (the server builds the furniture about 15 s after it starts) | Part B |
-| ⏳ A fresh save played for real for 30 minutes: something new about every 10 minutes | Claude (7.6) |
+| ⏳ A fresh save played for real to level 10: something new about every 10 minutes (the bot can't; moved to you, guide session 4) | You |
 | ⏳ Messages kept after rejoining: the list, read state, introductions and products never sent twice (published game; Studio doesn't save) | You (Part C) |
 | ⏳ Two players: each sees only their own messages; one's thank-you never reaches the other | Part B |
 | ⏳ Messages on a phone: the inbox, a conversation, Mark all as read and the buttons easy to tap; the list scrolls | You (Part D) |
-| ⏳ A real hour of play at level 5 or more: how many messages come, and whether that feels right (the defaults in MILESTONE_7_PLAN.md, Phase 7.4) | Claude (7.6), then you |
+| ⏳ A real hour of play at level 5 or more: how many messages come, and whether that feels right (the defaults in MILESTONE_7_PLAN.md, Phase 7.4) | You (guide session 4) |
 
 **Carried to Phase 7.6 (from the Phase 7.3 approval, 2026-12-12).** All six are rows above; Phase
 7.6 closes them:

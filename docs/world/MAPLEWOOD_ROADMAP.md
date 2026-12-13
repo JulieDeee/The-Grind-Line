@@ -2,6 +2,8 @@
 
 The aim is to finish Maplewood (Phase 1, levels 1–10) as a real-looking neighborhood and bring the career loop to life: answer calls, do jobs, earn, buy upgrades, see your life improve.
 
+**The long view (2026-12-12):** The Grind Line launches publicly at **Level 30**, not after Maplewood. The three launch districts are Maplewood (1–10), Westbridge (11–20) and Brookhaven (21–30); Belmont and Rosewood Hills are reserved for later. Districts, systems, pacing targets and the launch readiness list are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md). Maplewood is the introduction to the game, and its checkpoint marks the first district done, not a public release.
+
 How we work:
 - Each district is built with the best methods from [TECHNIQUES.md](TECHNIQUES.md) and the parts in [ASSET_LIBRARY.md](ASSET_LIBRARY.md).
 - Anything "good enough for now" goes in [UPGRADE_BACKLOG.md](UPGRADE_BACKLOG.md).
@@ -51,17 +53,20 @@ The job and economy part of that plan was approved on 2026-12-09 and built as Mi
 | 5 | **Shopping, inventory and equipment.** Approved 2026-12-11 ([MILESTONE_5_PLAN.md](../gameplay/MILESTONE_5_PLAN.md)). The Shopping and Inventory apps (level 2) sell and manage 10 Hartwell Professional items ($3,200 in all) for every applicable job, each with its own benefit (a wider mower deck, a faster multi-dog leash, a turbo pressure-washer nozzle, and so on). Standard equipment stays free. Server-checked purchases, saved ownership, a choice of tool per job, purchases in the Bank. Built for five tiers (Standard, Professional, Commercial, Industrial, Elite); only the first two in Maplewood. The bicycle is in the catalog but goes on sale in Milestone 6. Built in phases 5.1–5.5, each committed. 5.1 to 5.4 done 2026-12-11/12; 5.5 (testing) paused, its tests open in [MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md). | A first purchase lands around 10–15 minutes in, you can feel each upgrade during its job, and pay, XP and stars are unchanged. | `checkpoint-upgrades` |
 | 5A | **Running Club and Fitness.** ([SOCIAL_ROADMAP.md](../gameplay/SOCIAL_ROADMAP.md)) The Community app (level 3), an hourly group run from the park fountain with the two NPC joggers, the same schedule on every server, and permanent Fitness that raises walking speed from 16 to 21. One server system decides every player's speed. Technical plan presented for approval first. Built and tested in Studio 2026-12-12 (5A.1 to 5A.6, with seven Running Club achievements); the published-game, two-player and phone tests are open ([MILESTONE_5A_CLOSEOUT.md](../gameplay/MILESTONE_5A_CLOSEOUT.md)). | A player can join a run, finish it, and walk faster for good; nothing is lost by missing one. | `checkpoint-running-club` |
 | 6 | **Garage and transportation.** The Garage app (level 5) for vehicles the player owns. The Cruiser Bicycle ($300, level 5) goes on sale: ride it (idle and pedaling) at about 26 studs/s, park it, and use it to get to jobs faster, through the movement system from 5A. Built so motorcycles, cars, pickups, commercial and luxury vehicles can follow; only the bicycle now. Approved as development complete (2026-12-12), with its verification still open: the bike is 38% quicker than walking to the farthest lot. Two-player, published-game and phone checks still open, so no tag yet: [MILESTONE_6_PLAN.md](../gameplay/MILESTONE_6_PLAN.md). Not built, by decision: resale, customization, damage, maintenance, fuel, insurance, financing, commercial fleets. | The trip to a far lot is clearly quicker by bike. | `checkpoint-bicycle` |
-| 7 | **Lifestyle, apartments and clothing.** The apartment's empty furniture spots can be bought and filled; clothing at Threads. A reward about every 10 minutes, with Messages (L5) given something to do. Plan approved 2026-12-12 ([MILESTONE_7_PLAN.md](../gameplay/MILESTONE_7_PLAN.md)): your own home on your own screen in the studio, saved by home for private homes later; fixed spots in three collections to mix (Modern Comfort, Urban Living, Natural Retreat); original clothing that keeps your avatar; Messages' four kinds; a real level 10 (Skills app, Maplewood Professional, Mr. Collins's message, a free cap). Cosmetic only, no Robux. Phase 7.1 (foundation and pacing tests) approved 2026-12-12. Phase 7.2 (Home) complete 2026-12-12: all 36 pieces made and on sale. Phase 7.3 (Threads and the Wardrobe) complete 2026-12-12, for review: all 15 pieces made and on sale ($1,125), the free level 10 cap made (given from Phase 7.5), and an optional "Hide my hair under hats" ([CLOTHING_DESIGNS.md](../gameplay/CLOTHING_DESIGNS.md)). Phase 7.3 approved 2026-12-12. Phase 7.4 (Messages) complete and approved 2026-12-12: the app at level 5 with thank-yous, introductions, shop news and community messages, read-only, giving nothing. Phase 7.5 (Level 10, Maplewood Professional) built and tested in Studio 2026-12-12, for review: the milestone card on the level-up card (after the job, never during a job, a call or the Running Club, shown once), the Skills app (Overview, My Skills, Career), a work history from saved figures only, the free cap in the Wardrobe, the Maplewood Professional achievement and Mr. Collins's message; players already at level 10 get it once. Level 10 stays the cap. Milestone 7A, Westbridge and levels 11 to 15 stay roadmap only. | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
+| 7 | **Lifestyle, apartments and clothing.** The apartment's empty furniture spots can be bought and filled; clothing at Threads. A reward about every 10 minutes, with Messages (L5) given something to do. Plan approved 2026-12-12 ([MILESTONE_7_PLAN.md](../gameplay/MILESTONE_7_PLAN.md)): your own home on your own screen in the studio, saved by home for private homes later; fixed spots in three collections to mix (Modern Comfort, Urban Living, Natural Retreat); original clothing that keeps your avatar; Messages' four kinds; a real level 10 (Skills app, Maplewood Professional, Mr. Collins's message, a free cap). Cosmetic only, no Robux. Phase 7.1 (foundation and pacing tests) approved 2026-12-12. Phase 7.2 (Home) complete 2026-12-12: all 36 pieces made and on sale. Phase 7.3 (Threads and the Wardrobe) complete 2026-12-12, for review: all 15 pieces made and on sale ($1,125), the free level 10 cap made (given from Phase 7.5), and an optional "Hide my hair under hats" ([CLOTHING_DESIGNS.md](../gameplay/CLOTHING_DESIGNS.md)). Phase 7.3 approved 2026-12-12. Phase 7.4 (Messages) complete and approved 2026-12-12: the app at level 5 with thank-yous, introductions, shop news and community messages, read-only, giving nothing. Phase 7.5 (Level 10, Maplewood Professional) complete and approved 2026-12-12: the milestone card on the level-up card (after the job, never during a job, a call or the Running Club, shown once), the Skills app (Overview, My Skills, Career), a work history from saved figures only, the free cap in the Wardrobe, the Maplewood Professional achievement and Mr. Collins's message; players already at level 10 get it once. Level 10 stays the cap. Phase 7.6 (testing and closeout) done in Studio 2026-12-12, for review: lifestyle regression, the catalog and $9,110 total confirmed, clothing on four body types (the hi-vis vest refitted for blocky torsos), a dressed Running Club run; two players, the published game, a real phone and real pacing wait for the player testing guide ([PLAYER_TESTING_GUIDE.md](../gameplay/PLAYER_TESTING_GUIDE.md)). Development complete; the checkpoint waits for those checks. Milestone 7A, Westbridge and levels 11 and up stay roadmap only. | A fresh player sees something new they own or unlocked about every 10 minutes. | `checkpoint-lifestyle` |
 | 7A | **Bicycle cargo and multi-stop deliveries.** Documented 2026-12-12, **not authorized to build yet**; to be planned and approved first. See "Milestone 7A" below. | To be planned. | |
 | 8 | **Expanded social activities.** More activities on the 5A scheduler: cycling clubs, gym workouts, swimming, marathons, tennis, gatherings, festivals, farmers markets, car meets. | To be planned. | |
-| 9 | **Professional skills and career progression.** The Skills app (level 10) and the career stages below (C2 onward). | To be planned. | |
+| 9 | **Professional skills and career foundation.** Formal skill levels, training, certifications and career guidance (the career stages below, C3 onward). The read-only Skills app came in Milestone 7.5. | To be planned. | |
 | 10 | **Economic balancing and retention.** A balance pass on pay, prices and progression, and reasons to come back. | To be planned. | |
-| 11 | **Launch preparation.** Exploit tests (remote spam, teleporting, wrong job IDs), save and migration tests, a mobile check and a "first 15 minutes" playtest. | The test checklist passes, and the first 15 minutes feel good. | `maplewood-v1` |
+| 11 | **Maplewood Internal Readiness** (renamed 2026-12-12; was "Launch preparation"). Exploit tests (remote spam, teleporting, wrong job IDs), save and migration tests, a mobile check and a "first 15 minutes" playtest, so the first district is finished and solid. Not a public release. | The test checklist passes, and the first 15 minutes feel good. | `maplewood-v1` |
+| 12 onward | **Westbridge** (levels 11–20). Milestone numbers set when its plan is approved ([MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md)). | To be planned. | |
+| Later | **Brookhaven** (levels 21–30). Numbers set with its plan. | To be planned. | |
+| Final | **Integrated testing, optimization, monetization and public launch preparation** (Level 30). | Launch criteria to be approved. | |
 
 The day and night cycle stays deferred. Development order updated 2026-12-11: the focus now is
 gameplay, progression, social play and retention, not more decoration of Maplewood.
 
-After `maplewood-v1`: start district 2 using the kit, then work through the upgrade backlog for Maplewood.
+After `maplewood-v1` (the first district done, not a public release): Westbridge, once its plan is approved and world streaming, district loading, memory and multiplayer scale have been evaluated; then the upgrade backlog for Maplewood alongside.
 
 ## Milestone 7A: bicycle cargo and multi-stop deliveries (documented, not authorized)
 
@@ -81,9 +86,13 @@ does not change Milestone 6's bicycle or today's deliveries.
 
 ## Westbridge Commercial District (documented, future)
 
-Added 2026-12-12. The next district after Maplewood, opening at **level 11**. Nothing of it is
+Added 2026-12-12. The next district after Maplewood, levels **11–20** ("Independent Entrepreneur"). Nothing of it is
 built or playable, and nothing in the game presents it as available. At level 10, Mr. Collins's
-message mentions Westbridge only as news.
+message mentions Westbridge only as news. Its proposed level-by-level plan, the customers who
+introduce it (Mr. Russo, Miss Harper, Mr. Cooper, Mr. Wilson, Mr. Collins), the connected-world
+plan and the commercial vehicles are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md),
+along with **Brookhaven** (levels 21–30, the third launch district) and the reserved names
+**Belmont** and **Rosewood Hills**.
 
 **How it's introduced:** Maplewood's own businesses start trading with it through supplier pickups
 and drop-offs:
@@ -101,18 +110,14 @@ and drop-offs:
 
 ## After level 10 (roadmap only)
 
-Added 2026-12-12 (Phase 7.5). Level 10 is the cap for now: there is no Level 11 and no rebirth,
-and everything in Maplewood stays playable. Jobs still add regular XP at level 10 (kept in
-`TotalXP`; the HUD shows "Level 10 · MAX"). Whether that XP counts towards Level 11 is to be
-decided before Level 11 is built.
+Added 2026-12-12 (Phase 7.5), revised the same day with the Level 30 launch. Level 10 is the cap
+for now: there is no Level 11 and no rebirth, and everything in Maplewood stays playable. Jobs
+still add regular XP at level 10 (kept in `TotalXP`; the HUD shows "Level 10 · MAX"). A proposed
+carry-over (banked XP may count towards the first level of the next district, never further) is to
+be decided before Westbridge progression is built.
 
-| Level | What |
-|---|---|
-| 11 | Westbridge Commercial District |
-| 12 | Expanded commercial work |
-| 13 | Larger deliveries and the cargo van |
-| 14 | Career guidance and training |
-| 15 | Business ownership |
+The proposed level 11–20 (Westbridge) and 21–30 (Brookhaven) progressions, the commercial vehicles,
+businesses, employees and managers are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md).
 
 ## Long term: community activities and fitness
 
@@ -165,7 +170,7 @@ another and switch, and their experience in each stays.
 | # | Stage | What it adds |
 |---|---|---|
 | C1 | **Professional skill experience** | Every finished job earns experience in one or more skills (Landscaping, Property Maintenance, Cleaning, Automotive Care, Animal Care, Logistics, Customer Service), separate from player XP and saved. A one-time backfill credits jobs players already finished. Technical review: [PROFESSIONAL_SKILLS_REVIEW.md](../gameplay/PROFESSIONAL_SKILLS_REVIEW.md). **Built 2026-12-09.** |
-| C2 | **Skills app** | The phone app shows each skill's experience and level. |
+| C2 | **Skills app** | The phone app shows each skill's experience, history and relative strength. **Built 2026-12-12 (Milestone 7.5)**, read-only, at level 10. Formal skill levels come with Milestone 9. |
 | C3 | **Certifications** | Courses and tests at the Community Center, gated by skill experience and paid for. They unlock better-paid work in that field. |
 | C4 | **Career opportunities** | Special calls, referrals and messages offer career steps once a player qualifies; the Career Opportunities board lists them. Choosing a career path, and switching later. |
 | C5 | **Advanced contracts** | Bigger, longer work (city contracts from the lobby desk, multi-day jobs, commercial customers). |
