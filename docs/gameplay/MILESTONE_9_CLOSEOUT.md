@@ -4,9 +4,9 @@ Plan: [MILESTONE_9_PLAN.md](MILESTONE_9_PLAN.md). Checklist: Part M of
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). Your sessions: guide session 6 in
 [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md).
 
-**State:** development complete, **for your review**. One-player Studio testing is done and
-passed. The two-player Studio test (Part M-B) needs you to press Start with 2 players. Published-game
-and phone checks are open (below), as for Milestones 7, 7A, 7B and 8. Milestone 10 doesn't start
+**State:** development complete, **for your review**. Studio testing with one and two players is
+done and passed. Published-game and phone checks are open (below), as for Milestones 7, 7A, 7B
+and 8. Milestone 10 doesn't start
 until you've reviewed this closeout.
 
 ## What was built
@@ -55,8 +55,6 @@ Automated tests: 257 pass. stylua clean; selene has only the old Apartment warni
 
 ## Still open (kept in the master checklist and the testing guide)
 
-- **M-B, two players in Studio:** both training at once, both certified, the wall and profiles
-  showing each other, one leaving. Needs you to press Start with 2 players.
 - **M-C, the published game:** levels, courses and certificates kept after rejoining; a course and
   certificate earned through real play; readability on your phone.
 - Earlier milestones' published-game, persistence and physical-device checks (Parts K and L-C) are

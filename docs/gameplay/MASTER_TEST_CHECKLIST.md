@@ -896,14 +896,16 @@ starts from a fresh save; the dev panel's skill XP setting stands in for weeks o
 | M-A8 | iPhone 17 Pro (Device Simulator): the desk sheet fits inside the screen (fixed in 9.5: it ran 2 px past the top and bottom) | ✅ Studio 9.5 |
 | M-A9 | No new script errors (only the known 203785492 asset warning and the "Studio access to APIs" notices) | ✅ |
 
-**M-B: two players in Studio (you press Start with 2 players, Claude drives both).**
+**M-B: two players in Studio (you press Start with 2 players, Claude drives both).** Done
+2026-12-13: you started Studio with 2 players (Player1 and Player2) and Claude drove both. Every
+check passed. No script errors (only Roblox's "Studio access to APIs" notices).
 
 | # | Test | State |
 |---|---|---|
-| M-B1 | Both take a course at once; each one's jobs count only for themselves | ⏳ |
-| M-B2 | Both get certified; the wall shows both, newest first, each on the other's screen too | ⏳ |
-| M-B3 | Each sees the other's certificate and course on their profile | ⏳ |
-| M-B4 | One leaves: their frame leaves the wall about a second later; the other's stays | ⏳ |
+| M-B1 | Both take a course at once; each one's jobs count only for themselves | ✅ Studio 2026-12-13: Player1 on Landscaping Fundamentals and Player2 on Professional Cleaning Fundamentals, doing jobs at the same time. Each got only their own "1 of 3", "2 of 3" and "Course complete" toasts. |
+| M-B2 | Both get certified; the wall shows both, newest first, each on the other's screen too | ✅ Studio 2026-12-13: Player1 became a Certified Landscaper, then Player2 a Certified Cleaning Professional. The wall showed Player2 top-left and Player1 next to it, on the server and on Player1's screen. |
+| M-B3 | Each sees the other's certificate and course on their profile | ✅ Studio 2026-12-13: each player's view of the other's profile had the certificate, the course and the top skills with levels (level 5), and no earnings. |
+| M-B4 | One leaves: their frame leaves the wall about a second later; the other's stays | ✅ Studio 2026-12-13: Player2 left; within 2.5 s the wall showed only Player1, now top-left. |
 
 **M-C: the published game (you):** guide session 6.
 
