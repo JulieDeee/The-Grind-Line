@@ -63,6 +63,7 @@ local Deliveries = require("../src/shared/Config/Deliveries")
 local DeliveryRoute = require("../src/shared/Util/DeliveryRoute")
 local PhoneLayout = require("../src/shared/Util/PhoneLayout")
 local Invites = require("../src/shared/Util/Invites")
+local Leaderboards = require("../src/shared/Util/Leaderboards")
 local PublicProfile = require("../src/shared/Util/PublicProfile")
 
 local passed, failed = 0, 0
@@ -7082,6 +7083,105 @@ test("social 8.2: community achievements read their own records", function()
 	for _, a in Achievements.LIST do
 		eq(string.find(string.lower(a.name), "clean", 1, true), nil, `{a.name} isn't a Clean-up medal`)
 	end
+end)
+
+-- Milestone 8.3: leaderboards ---------------------------------------------------------------------
+
+test("leaderboards 8.3: weeks start Monday 00:00 UTC and are named by ISO week", function()
+	local mon = 1797206400 -- Monday 2026-12-14 00:00 UTC
+	eq(Leaderboards.weekStart(mon), mon, "a Monday midnight starts a week")
+	eq(Leaderboards.weekStart(mon - 1), mon - 7 * 86400, "a second before is the week before")
+	eq(Leaderboards.weekEnd(mon - 1), mon, "which ends at that midnight")
+	eq(Leaderboards.weekKey(mon - 1), "2026_50", "Sunday 13 December: week 50")
+	eq(Leaderboards.weekKey(mon), "2026_51", "Monday 14 December: week 51")
+	eq(Leaderboards.weekKey(mon + 6 * 86400 + 86399), "2026_51", "to the end of Sunday")
+	eq(Leaderboards.weekKey(1798761600), "2026_53", "1 January 2027 is in 2026's week 53")
+	eq(Leaderboards.weekKey(1799020800), "2027_01", "Monday 4 January 2027: week 1")
+	eq(Leaderboards.weekKey(1766966400), "2026_01", "Monday 29 December 2025: 2026's week 1")
+	eq(
+		Leaderboards.weekIndex(mon - 1),
+		Leaderboards.FIRST_WEEK,
+		"the week of 7 December is the board's first"
+	)
+	eq(Leaderboards.resetsIn(mon - 3 * 86400), "Resets in 3 days", "days")
+	eq(Leaderboards.resetsIn(mon - 5 * 3600), "Resets in 5 hours", "hours")
+	eq(Leaderboards.resetsIn(mon - 90), "Resets in 2 min", "minutes")
+end)
+
+test("leaderboards 8.3: the weekly count restarts each week and leaves lifetime stats alone", function()
+	local mon = 1797206400
+	local data: any = { Stats = { JobsCompleted = 40 }, Weekly = { Week = "", Jobs = 0 } }
+	eq(Leaderboards.addJob(data, mon - 100), 1, "first job of week 50")
+	eq(Leaderboards.addJob(data, mon - 50), 2, "second")
+	eq(Leaderboards.weekCount(data, mon - 10), 2, "counted")
+	eq(Leaderboards.weekCount(data, mon), 0, "a new week starts at 0")
+	eq(Leaderboards.addJob(data, mon + 10), 1, "and counts from 1")
+	eq(data.Weekly.Week, "2026_51", "the save knows which week")
+	eq(data.Stats.JobsCompleted, 40, "lifetime statistics untouched")
+	eq(Leaderboards.weekCount({}, mon), 0, "an old save")
+	eq(Leaderboards.weekCount({ Weekly = { Week = "2026_51", Jobs = 0 / 0 } }, mon), 0, "a bad value")
+	-- Professional XP: every skill in the list, nothing else
+	local skills = { { id = "Lawn" }, { id = "Cleaning" } }
+	eq(
+		Leaderboards.professionalXp({ SkillXP = { Lawn = 120, Cleaning = 30, Gone = 999 } }, skills),
+		150,
+		"sum"
+	)
+	eq(Leaderboards.professionalXp({}, skills), 0, "none")
+end)
+
+test("leaderboards 8.3: one weekly store, each value carrying its week", function()
+	local mon = 1797206400 -- Monday 2026-12-14, week 2 of the board
+	eq(Leaderboards.encode(mon - 1, 12), 1000012, "week 1, 12 jobs")
+	eq(Leaderboards.encode(mon, 3), 2000003, "week 2, 3 jobs")
+	eq(Leaderboards.decode(2000003, mon + 86400), 3, "this week's value")
+	eq(Leaderboards.decode(1000012, mon + 86400), 0, "last week's value counts as none")
+	eq(Leaderboards.decode("x", mon), 0, "not a number")
+	local lo, hi = Leaderboards.range(mon + 3600)
+	eq(lo, 2000001, "at least one job this week")
+	eq(hi, 2999999, "and below next week")
+	eq(1000012 < lo, true, "last week's entries fall below this week's range")
+	eq(Leaderboards.encode(mon, 5e6), 2999999, "capped")
+	eq(Leaderboards.encode(mon + 40 * 52 * 7 * 86400, 1) < 2 ^ 31, true, "small numbers for 40 years")
+	eq(Leaderboards.WEEKLY_STORE, "WeeklyJobs", "one fixed store (one RTBF template)")
+end)
+
+test("leaderboards 8.3: ranks merge this server's players over the last read", function()
+	local read = {
+		{ userId = 1, value = 30 },
+		{ userId = 2, value = 25 },
+		{ userId = 3, value = 25 },
+		{ userId = 4, value = 4 },
+	}
+	-- player 4 is here and has finished more since the read; player 9 is here with none
+	local list = Leaderboards.merge(read, { [4] = 26, [9] = 0 })
+	eq(#list, 4, "zeros left out")
+	eq(list[1].userId, 1, "first")
+	eq(list[2].userId, 4, "the fresher count from the save")
+	eq(Leaderboards.rank(list, 4), 2, "second")
+	eq(Leaderboards.rank(list, 2), 3, "a tie shares a place")
+	eq(Leaderboards.rank(list, 3), 3, "both third")
+	eq(Leaderboards.rank(list, 9), nil, "not on the board yet")
+	eq(Leaderboards.userIdOf("User_123"), 123, "key")
+	eq(Leaderboards.userIdOf("Player_123"), nil, "only our keys")
+	eq(Leaderboards.keyFor(55), "User_55", "the RTBF pattern")
+end)
+
+test("leaderboards 8.3: only finished jobs count, and a place on a board pays nothing", function()
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/LeaderboardService.luau")
+	eq(service:find("JobService.onCompleted", 1, true) ~= nil, true, "counts JobService's finished jobs")
+	for _, banned in
+		{ "EconomyService", "addCash", "ProgressionService.addXp", "EventService", "Stats.JobsCompleted" }
+	do
+		eq(service:find(banned, 1, true), nil, `never {banned}`)
+	end
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find('Weekly = { Week = "", Jobs = 0 }', 1, true) ~= nil, true, "the save's weekly record")
+	-- a delivery route finishes once: JobService's completion runs once per job
+	local jobs = fs.readFile("src/server/Services/JobService.luau")
+	local _, n = string.gsub(jobs, "for _, callback in completedCallbacks do", "")
+	eq(n, 1, "one place calls the finished-job listeners")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -19,6 +19,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
+local LeaderboardService = require(script.Parent.LeaderboardService)
 local MessageService = require(script.Parent.MessageService)
 local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -166,6 +167,17 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			table.insert(lines, "  none")
 		end
 		report(player, table.concat(lines, "\n"))
+	end,
+	-- (8.3) Adds n finished jobs to this week's board count only (nothing paid, no stats), and
+	-- redraws the board: for checking the Community Board and the Community app's card.
+	BoardJobs = function(player, arg)
+		LeaderboardService.devAddJobs(
+			player,
+			if type(arg) == "number" then math.clamp(math.floor(arg), 1, 50) else 1
+		)
+	end,
+	BoardRefresh = function()
+		LeaderboardService.devRefresh()
 	end,
 	-- Community events (Milestone 5A): start an event's gathering now on this server, or skip the
 	-- rest of the gathering ("skip"), instead of waiting for the schedule.

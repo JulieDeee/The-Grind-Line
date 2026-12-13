@@ -163,6 +163,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	SocialUpdate = "RemoteEvent",
 	-- Client -> server: ({ userId }) the user ids this player has blocked on Roblox (this session).
 	BlockList = "RemoteEvent",
+	-- (Milestone 8.3) Server -> client: this week's Community Board (top 10, your own place, when
+	-- it resets). Jobs finished only: no money, no rewards.
+	LeaderboardUpdate = "RemoteEvent",
 }
 
 local function getFolder(): Folder

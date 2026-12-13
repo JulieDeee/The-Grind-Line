@@ -31,7 +31,7 @@ small for a meaningful cycling route.
 |---|---|
 | 8.1 Social foundation | **Built and checked in Studio (2026-12-13), place version 443, 239 tests pass.** The two-player checks (inviting a real second player, blocking, Friends only) wait for Phase 8.4. |
 | 8.2 Community activities | **Built and checked in Studio (2026-12-13), place version 446, 241 tests pass.** Running with another player (the runners list, "Finished with", Running Mates) waits for the Phase 8.4 two-player test. |
-| 8.3 Leaderboards | Not started |
+| 8.3 Leaderboards | **Built and checked in Studio (2026-12-13), place version 449, 246 tests pass.** The experience-wide board, Friends and Global tabs need the published game and your Creator Hub steps (below); Studio shows a preview of this server only. |
 | 8.4 Testing and closeout | Not started |
 
 **What Phase 8.1 added**
@@ -88,6 +88,79 @@ small for a meaningful cycling route.
   Community card's wording and Invite players here opening People. No errors. After that test the
   finish card's achievement line was shortened and its button relabelled "See you!"; that small
   wording change is synced and saved but not yet seen on screen.
+
+**What Phase 8.3 added**
+- **Level in Roblox's player list** (`leaderstats`). The player list stays this server only.
+- **Professional XP for Roblox's Friends and Global tabs**: lifetime, never resets. One
+  OrderedDataStore, `ProfessionalXP`, key `User_<UserId>`, written for every player on joining and
+  after each finished job.
+- **The weekly Community Board**: on the Community Center lobby's south wall, between the doorway
+  to the Certification Office and the back wall, opposite the job board. Forest green frame, a thin
+  muted gold line, cream face, a brass plaque. It shows the **experience-wide** top 10 for jobs
+  finished this week, the same in every server (refreshed every 5 minutes), offline players
+  included, and "Last week's neighbors of the week" (the top 3) at the foot. Resets Monday 00:00
+  UTC.
+- **My place in the Community app**: Events tab, "Community Board · this week": your rank (also
+  when you're outside the top 10), your jobs this week, the top 10 with you highlighted, and when it
+  resets. Further down than 100th it says "Outside the top 100" with your own count.
+- **What counts**: only a job JobService confirms as finished, once per job (a delivery route is
+  one, however many packages). Abandoned jobs, partly delivered routes, cancelled jobs and community
+  activities never count. The count is kept in the save (`Weekly = { Week, Jobs }`) so it follows
+  the player between servers; lifetime statistics are untouched.
+- **Recognition only**: no cash, XP or anything else for a place. No money is ever shown.
+
+**How it scales** (hundreds of thousands to millions of players)
+- **One fixed weekly store**, `WeeklyJobs`, key `User_<UserId>`. The value carries the week as well
+  as the count (week number x 1,000,000 + jobs; week 1 is the week of 7 December 2026), so each
+  server reads only this week's entries with a value range, and last week's entries simply fall
+  below it. Nothing has to be deleted at the reset, old weeks never pile up, and one RTBF template
+  covers it. The numbers stay under 2^31 for 40 years.
+- **Writes**: each player at most once a minute and only when a score changed, plus on leaving
+  and when a server closes. In practice that's two small writes per finished job. Roblox allows 20
+  per player per minute across the experience.
+- **Reads**: one read of this week's top 100 per server every 5 minutes, plus one in the week's
+  last minute. Roblox allows 2 per player per minute, so this is far inside the limit at any size.
+  No per-player rank queries: ranks come from that page, with this server's players' counts put in
+  fresh from their saves (so your own count is never behind).
+- **Last week's top 3**: taken from a server's final read of the week and kept in one small
+  DataStore entry (`CommunityBoard` / `LastWeek`: three user ids and counts, overwritten each week)
+  so later servers show the same names. If nobody was playing at the reset, it falls back to what
+  is left of last week in the store.
+- **Every DataStore call is in pcall**; a failed read keeps the last board.
+- **Limitation**: an exact rank beyond the top 100 would need reading the whole list, which doesn't
+  scale, so the app says "Outside the top 100".
+
+**Phase 8.3 checks**
+- Lune: week start and ISO week names (Sunday 13 December is week 50, Monday 14 December week 51,
+  1 January 2027 is in week 53 of 2026); the reset; the count restarting each week while lifetime
+  statistics stay; the weekly value's encoding and range; ranks with ties; only finished jobs
+  counted and no rewards (a source check).
+- Studio (one player, no API access, so the board shows "Studio preview (this server)"): Level in
+  the player list; a real finished job added 1, a quit job added nothing; the board drawn with the
+  name and count; the Community app's card showing "You: #1", the count, the top row highlighted
+  and the reset time. No new errors (Roblox's own "Studio access to APIs" notices are expected).
+- Not checkable in Studio: the experience-wide board across servers, the Friends and Global tabs,
+  and last week's top 3. They need the published game (Phase 8.4 and your checks below).
+
+**Your Creator Hub steps (Phase 8.3)**
+1. **Publish** the place (Studio: File > Publish to Roblox), so live servers run the new scripts.
+2. **Play once in the live game** and finish one job. That writes your first scores, so the
+   stores exist before you register them.
+3. **Register the Friends and Global leaderboard.** In Creator Hub
+   (create.roblox.com/dashboard/creations), open The Grind Line and go to its **Leaderboard** page
+   (Roblox's docs call it that; it may sit under a menu group). Click **Create**, choose the
+   ordered data store **`ProfessionalXP`** (scope **global**, keys `User_<UserId>`), give it the
+   name **Professional XP**, save, then make sure it shows as **Active**. Only one can be active.
+4. **Don't register `WeeklyJobs`** as a Roblox leaderboard: its values carry the week number, so
+   Roblox would show numbers like 2000008. The Community Board reads it itself.
+5. **Check it**: join the live game, open the player list (Tab), look at the Friends and Global
+   tabs for Professional XP, and look at the Community Board in the Community Center lobby.
+6. **Optional, data deletion (RTBF, a Roblox beta):** Creator Hub > The Grind Line > **Data Stores
+   Manager** > **RTBF Deletion** > **Create Template**. Make two: Type **Ordered Key**, Data Store
+   `ProfessionalXP`, Key Pattern `User_{UserId}`, Scope `global`; and the same with Data Store
+   `WeeklyJobs`. (`{UserId}` is case-sensitive.)
+7. **Not needed:** Studio access to API services. Turning it on would make Studio playtests write
+   to the live saves and boards.
 
 **The aim:** meaningful time with other players, mostly by reusing what Maplewood already has. A
 small, careful milestone, so that finishing Maplewood and starting Westbridge (the Level 30 launch
@@ -200,7 +273,7 @@ districts connect and a ride is worth taking.
 |---|---|---|
 | **Here tab** (Roblox player list) | `leaderstats` with **Level** | Today the game has none. |
 | **Friends and Global tabs** | Roblox's built-in leaderboard. The server writes one integer per player to one OrderedDataStore, key `User_<UserId>`. | **Professional XP** (grows with every job and never resets). You register the store in Creator Hub and turn on the active leaderboard; this needs the published game. |
-| **Weekly Community Board** | A sign inside the Community Center (SurfaceGui on an existing wall): this week's top 10 for **jobs finished**, and this week's Running Club and Evening Social regulars. | Stored in an OrderedDataStore per week (`Week_2026_50`, key `User_<UserId>`), written when a job finishes (batched every 60 s). Read every 5 min and cached. Names are Roblox display names (no filtering needed). |
+| **Weekly Community Board** | A sign inside the Community Center (SurfaceGui on the lobby's south wall): this week's experience-wide top 10 for **jobs finished**. (Built 8.3: the Running Club and Evening Social regulars were left off to keep it to your spec.) | (Built 8.3) One OrderedDataStore, `WeeklyJobs`, key `User_<UserId>`, the value carrying the week (see "How it scales" above), written at most once a minute per player. Read every 5 min and cached. Names are Roblox display names (no filtering needed). |
 | **Recognition** | Community achievements (below). Last week's top 3 shown on the board as "Neighbors of the week". | Recognition only; no rewards, like every achievement today. |
 
 **New achievements** (Community category, Bronze to Silver; the home-visit achievements moved to
@@ -229,7 +302,8 @@ the property backlog; the Clean-up one removed):
 |---|---|
 | `Server/Services/InviteService` | One invitation system for every kind (`Event` now). It holds pending invitations, expiry, policy per kind, cooldowns, the block list and "who can invite me". |
 | `Server/Services/PlayerCardService` | Builds and sends public profiles on request (rate-limited). Not named ProfileService, so it can't be confused with the save library. |
-| `Server/Services/LeaderboardService` | leaderstats; OrderedDataStore writes (batched, pcall); the weekly board read and cache. |
+| `Server/Services/LeaderboardService` | leaderstats; OrderedDataStore writes (batched, pcall); the weekly board read and cache; (8.3) the board's SurfaceGui and the Community app's view. |
+| `Shared/Util/Leaderboards` | (8.3) Pure rules: the Monday 00:00 UTC week, ISO week names, the weekly count, the weekly value's encoding and range, ranks. |
 | `Shared/Util/Invites` | Pure invitation rules (cooldowns, policies per kind, the block list, the three settings), for Lune tests. |
 | `Shared/Util/PublicProfile` | Pure profile builder: the save in, the public card out. Tests prove that cash, the Bank and earnings stay private. |
 | `Client/Controllers/SocialController` | Invitation cards, the block list hand-off, the arrow. |
@@ -241,21 +315,24 @@ the property backlog; the Clean-up one removed):
 | Script | Change |
 |---|---|
 | PhoneController (Contacts) | People tab, profile page, invitation card slot, the "Who can invite me" and "Show career earnings" settings. |
-| CommunityApp | Runners list, the new events, the new achievements. (8.2: plus Invite players here.) |
+| CommunityApp | Runners list, the new events, the new achievements. (8.2: plus Invite players here. 8.3: the "Community Board · this week" card.) |
 | EventController | (8.2) The Social's banner and finish card; "with …" on the banner. |
 | PedestrianService | (8.2) `borrowGuests`, and a walking pace for guests. |
 | EventService and Config/Events | The Evening Social and its plug-in; runners list; invitations to events. |
 | Config/Achievements and AchievementLogic | The new achievements and their statistics. |
 | PlayerDataService and Template | The settings below; new statistics. |
-| Net | Remotes: `GetPeople`, `GetProfile`, `SendInvite`, `InviteAnswer`, `SocialUpdate`, `BlockList`. |
-| A Community Center wall (Studio) | The board's SurfaceGui. |
+| Net | Remotes: `GetPeople`, `GetProfile`, `SendInvite`, `InviteAnswer`, `SocialUpdate`, `BlockList`; (8.3) `LeaderboardUpdate`. |
+| A Community Center wall (Studio) | (8.3) `kit/CommunityCenter`: the CommunityBoard model (`buildCommunityBoard()` adds it to the built place); LeaderboardService draws on its Face. |
+| DevService | (8.3) Studio only: `BoardJobs` (adds to the weekly count only, nothing paid) and `BoardRefresh`. |
 
 **Not changed:** HomeService, HomeController, HomeApp and the apartment.
 
 **Save data** (added through Reconcile, so old saves get defaults):
 - `Settings.InviteFrom = "Everyone"`
 - `Settings.ShowEarnings = false`
-- `Stats.RunsTogether = 0`, `Stats.Socials = 0`
+- `Stats.RunsTogether = 0`, `Stats.Socials = 0` (built as `Events.RunningClub.Together` and
+  `Events.EveningSocial.Completed`)
+- (8.3) `Weekly = { Week = "", Jobs = 0 }`: this week's finished jobs
 
 Invitations and the block list are session-only and never saved.
 

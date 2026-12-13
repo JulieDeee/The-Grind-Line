@@ -555,6 +555,68 @@ local function board(parent: Instance, f: CFrame, w: number, h: number, seed: nu
 	end
 end
 
+-- (Milestone 8.3) The Community Board: this week's top 10 professionals. Maplewood's forest green,
+-- muted gold and cream. On the lobby's south wall between the doorway to the south wing (x 67 to 73)
+-- and the back wall (x 85), opposite the job board, facing into the hall (-Z). LeaderboardService
+-- draws the names on "Face" (a SurfaceGui on its room side, NormalId.Back). Its own world frame, so
+-- it can be added to the built place on its own (buildCommunityBoard) as well as with the lobby.
+local BOARD_FRAME = CFrame.new(79, FLOOR0 + 2.4, -102) * CFrame.Angles(0, math.pi, 0) -- +Z into the hall
+local BOARD_W, BOARD_H = 9, 8 -- a stud clear of the doorway's casing and the back wall each side
+local FOREST = rgb(20, 83, 45)
+local GOLD = rgb(176, 141, 66)
+local CREAM = rgb(250, 244, 228)
+
+local function communityBoard(parent: Instance): Model
+	local B = Build.model(parent, "CommunityBoard")
+	local f = BOARD_FRAME
+	local w, h = BOARD_W, BOARD_H
+	-- the forest green frame, a thin gold line inside it, then the cream face
+	box(
+		B,
+		"Frame",
+		f,
+		V(-w / 2 - 0.5, -0.5, 0),
+		V(w / 2 + 0.5, h + 0.5, 0.25),
+		{ color = FOREST, finish = F.Wood }
+	)
+	box(
+		B,
+		"TrimTop",
+		f,
+		V(-w / 2 - 0.12, h, 0.25),
+		V(w / 2 + 0.12, h + 0.12, 0.33),
+		{ color = GOLD, finish = F.Metal }
+	)
+	box(
+		B,
+		"TrimBottom",
+		f,
+		V(-w / 2 - 0.12, -0.12, 0.25),
+		V(w / 2 + 0.12, 0, 0.33),
+		{ color = GOLD, finish = F.Metal }
+	)
+	box(B, "TrimLeft", f, V(-w / 2 - 0.12, 0, 0.25), V(-w / 2, h, 0.33), { color = GOLD, finish = F.Metal })
+	box(B, "TrimRight", f, V(w / 2, 0, 0.25), V(w / 2 + 0.12, h, 0.33), { color = GOLD, finish = F.Metal })
+	local face =
+		box(B, "Face", f, V(-w / 2, 0, 0.25), V(w / 2, h, 0.3), { color = CREAM, finish = F.Plaster })
+	face.CanCollide = false
+	face.CastShadow = false
+	-- a small brass plaque under it
+	box(B, "Plaque", f, V(-2, -1.25, 0.05), V(2, -0.65, 0.15), { color = GOLD, finish = F.Metal })
+	return B
+end
+
+-- Adds (or replaces) the Community Board in the built place (Studio, Edit mode):
+--   local kit = game.ServerStorage.GrindLineKit:Clone(); require(kit.CommunityCenter).buildCommunityBoard(); kit:Destroy()
+function CommunityCenter.buildCommunityBoard(): Model
+	local lobbyModel = (Workspace :: any).CommunityCenter.CenterBlock.Lobby
+	local old = lobbyModel:FindFirstChild("CommunityBoard")
+	if old then
+		old:Destroy()
+	end
+	return communityBoard(lobbyModel)
+end
+
 -- Lobby (center block): the City Contracts desk, the job board, benches, a pendant light.
 local function lobby(m: Instance, origin: CFrame)
 	local f0 = FLOOR0
@@ -578,6 +640,8 @@ local function lobby(m: Instance, origin: CFrame)
 	local south = Home.faceFrame(origin, V(-(CENTER_HW - 1), 0, 0), V(1, 0, 0))
 	board(L, south * CFrame.new(9.5, f0 + 3.4, 0), 8, 4.6, 11)
 	Scene.place(L, "Bench", south * CFrame.new(9.5, f0, 1.6) * CFrame.Angles(0, math.pi, 0))
+	communityBoard(L) -- (8.3) further along the same wall
+
 	Scene.place(L, "HousePlant", origin * CFrame.new(-CENTER_HW + 2.5, f0, -CENTER_HD + 2.5))
 	Scene.place(L, "HousePlant", origin * CFrame.new(CENTER_HW - 2.5, f0, -CENTER_HD + 2.5))
 	-- a pendant light hanging in the double-height hall

@@ -51,6 +51,8 @@ local TABS: { { id: Tab, label: string } } = {
 
 local ctx: { [string]: any } = {}
 local tab: Tab = "Events"
+-- (8.3) This week's Community Board from LeaderboardService (LeaderboardUpdate), or nil.
+local weekly: { [string]: any }? = nil
 local onJob = false
 -- Reminder switches pressed but not yet confirmed by the server (event id -> the new value).
 local pendingReminder: { [string]: boolean } = {}
@@ -537,6 +539,112 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	end
 end
 
+-- (8.3) This week's Community Board: your own place (even outside the top 10) and the top 10.
+-- Recognition only: jobs finished this week, no rewards, no money.
+local function weeklyBoard(body: Instance, order: number): number
+	ctx.sectionTitle(body, order, "Community Board · this week")
+	order += 1
+	local w = weekly
+	if not w then
+		ctx.card(body, order, "Community Board", "Checking this week's board…")
+		return order + 1
+	end
+	local p = panel(body, order, FOREST_LIGHT)
+	pad(p, 14, 12)
+	list(p, 6)
+	local me = w.me or {}
+	local jobs = tonumber(me.jobs) or 0
+	local place = if me.rank
+		then `#{me.rank}`
+		elseif me.beyond then "Outside the top 100"
+		else "Not on the board yet"
+	label({
+		LayoutOrder = 1,
+		Text = if jobs > 0 then `You: {place}` else "You: not on the board yet",
+		TextColor3 = FOREST_DARK,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 18,
+		Parent = p,
+	})
+	label({
+		LayoutOrder = 2,
+		Text = if jobs > 0
+			then `{jobs} {if jobs == 1 then "job" else "jobs"} finished this week`
+			else "Finish a job this week to join the board",
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Medium,
+		TextSize = 13,
+		Parent = p,
+	})
+	-- the top 10, one line each
+	local top = w.top or {}
+	if #top == 0 then
+		label({
+			LayoutOrder = 3,
+			Text = "Nobody has finished a job yet this week.",
+			TextColor3 = INK_MUTED,
+			TextSize = 13,
+			Parent = p,
+		})
+	end
+	for i, row in top do
+		local line = ctx.make("Frame", {
+			LayoutOrder = 2 + i,
+			Size = UDim2.new(1, 0, 0, 26),
+			BackgroundColor3 = if row.me then MINT else C.White,
+			Parent = p,
+		}, { ctx.corner(8) })
+		pad(line, 10, 0)
+		label({
+			Size = UDim2.new(0, 34, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.None,
+			Text = `{row.rank}`,
+			TextColor3 = if (tonumber(row.rank) or 99) <= 3 then GOLD_INK else FOREST,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 13,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			Parent = line,
+		})
+		label({
+			Position = UDim2.fromOffset(34, 0),
+			Size = UDim2.new(1, -84, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.None,
+			Text = if row.me then `{row.name} (you)` else tostring(row.name),
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Font = if row.me then Theme.Fonts.Bold else Theme.Fonts.Medium,
+			TextSize = 13,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			Parent = line,
+		})
+		label({
+			Position = UDim2.new(1, -50, 0, 0),
+			Size = UDim2.new(0, 50, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.None,
+			Text = tostring(row.jobs),
+			TextColor3 = FOREST,
+			Font = Theme.Fonts.Heavy,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			Parent = line,
+		})
+	end
+	local foot = `{w.resets or ""} (Monday 00:00 UTC) · on the board in the Community Center`
+	if w.preview then
+		foot ..= " · Studio preview: this server only"
+	end
+	label({
+		LayoutOrder = 20,
+		Text = foot,
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		Parent = p,
+	})
+	return order + 1
+end
+
 local function eventsTab(body: Instance)
 	live = {}
 	ctx.sectionTitle(body, 2, "Community events")
@@ -550,6 +658,7 @@ local function eventsTab(body: Instance)
 		end
 		order += 1
 	end
+	order = weeklyBoard(body, order)
 	label({
 		LayoutOrder = order,
 		Text = "New community events will be listed here as they open.",
@@ -1119,6 +1228,14 @@ function CommunityApp.init(context: { [string]: any })
 	NavigationController.onDirectionsChanged(function()
 		if tab == "Events" then
 			redrawIfOpen()
+		end
+	end)
+	Net.event("LeaderboardUpdate").OnClientEvent:Connect(function(view: any)
+		if type(view) == "table" then
+			weekly = view
+			if tab == "Events" then
+				redrawIfOpen()
+			end
 		end
 	end)
 	Net.event("JobUpdate").OnClientEvent:Connect(function(info: any)

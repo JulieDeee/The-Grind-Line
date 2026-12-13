@@ -72,6 +72,9 @@ export type PlayerData = {
 	-- Community events (Milestone 5A, Config/Events): per event id. LastRewarded is the last run
 	-- rewarded (EventClock.key), so a run is never rewarded twice, on any server.
 	Events: { [string]: EventStats },
+	-- (Milestone 8.3) this week's finished assignments for the Community Board (Util/Leaderboards):
+	-- `Week` is the ISO week ("2026_51"); a new week starts the count again
+	Weekly: { Week: string, Jobs: number },
 	-- Fitness (Milestone 5A): Fitness XP from confirmed activities only; never lost.
 	Fitness: { XP: number },
 	-- Achievements earned (Milestone 5A.5, Config/Achievements): id -> when (os.time()), and whether
@@ -168,6 +171,7 @@ local Template: PlayerData = {
 		RemindersOff = {},
 	},
 	Events = {},
+	Weekly = { Week = "", Jobs = 0 },
 	Fitness = { XP = 0 },
 	Achievements = {},
 	Unlocks = { Started = false, Level = 0, Known = {}, Unseen = {} },
