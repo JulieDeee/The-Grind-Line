@@ -92,8 +92,13 @@ local function write(storeName: string, userId: number, value: number): boolean
 	if written[id] == value then
 		return true
 	end
+	-- only ever upwards: a delayed retry (this server's, after the player has moved to another
+	-- server and scored more) leaves the newer value alone. The values are absolute counts from the
+	-- save, so a retry can't add a job twice either.
 	local ok, err = pcall(function()
-		DataStoreService:GetOrderedDataStore(storeName):SetAsync(key, value)
+		DataStoreService:GetOrderedDataStore(storeName):UpdateAsync(key, function(old)
+			return Leaderboards.keepHigher(old, value)
+		end)
 	end)
 	if ok then
 		written[id] = value
@@ -104,6 +109,8 @@ local function write(storeName: string, userId: number, value: number): boolean
 end
 
 -- Writes one player's waiting scores. A week's count of 0 isn't written (nobody needs a 0 there).
+-- A failed write stays waiting and is tried again a minute later (also after the player has left);
+-- if the server closes first, the player's next join writes their scores from the save again.
 local function flush(userId: number)
 	local p = pending[userId]
 	if not p then

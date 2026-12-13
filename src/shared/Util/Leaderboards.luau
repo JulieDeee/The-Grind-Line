@@ -166,6 +166,16 @@ function Leaderboards.addJob(data: any, t: number): number
 	return weekly.Jobs
 end
 
+-- What to store over `old` (UpdateAsync): `new` only if it's higher, else nil (keep `old`). Both
+-- boards only go up (lifetime XP; this week's count, and a later week's value is always higher),
+-- so a late retry from another server can never put an older, lower score over a newer one.
+function Leaderboards.keepHigher(old: unknown, new: number): number?
+	if type(old) == "number" and old >= new then
+		return nil
+	end
+	return new
+end
+
 export type Entry = { userId: number, value: number }
 
 -- The store's page with this server's players put in from their saves (fresher than the last read):

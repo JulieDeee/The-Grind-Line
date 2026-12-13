@@ -7167,6 +7167,46 @@ test("leaderboards 8.3: ranks merge this server's players over the last read", f
 	eq(Leaderboards.keyFor(55), "User_55", "the RTBF pattern")
 end)
 
+test("leaderboards 8.4: late or repeated writes never lower a score or count a job twice", function()
+	local mon = 1797206400
+	-- this week: 5 from a retry after 6 was written from another server
+	eq(
+		Leaderboards.keepHigher(Leaderboards.encode(mon, 6), Leaderboards.encode(mon, 5)),
+		nil,
+		"the older 5 is dropped"
+	)
+	eq(
+		Leaderboards.keepHigher(Leaderboards.encode(mon, 5), Leaderboards.encode(mon, 6)),
+		2000006,
+		"the newer 6 is kept"
+	)
+	eq(
+		Leaderboards.keepHigher(Leaderboards.encode(mon, 6), Leaderboards.encode(mon, 6)),
+		nil,
+		"the same again writes nothing"
+	)
+	-- last week's high count never beats this week's first job
+	eq(
+		Leaderboards.keepHigher(Leaderboards.encode(mon - 60, 900), Leaderboards.encode(mon, 1)),
+		2000001,
+		"a new week replaces it"
+	)
+	-- and a late retry of last week's value can't come back over this week's
+	eq(
+		Leaderboards.keepHigher(Leaderboards.encode(mon, 1), Leaderboards.encode(mon - 60, 900)),
+		nil,
+		"the old week stays out"
+	)
+	eq(Leaderboards.keepHigher(nil, 2000001), 2000001, "a first write")
+	-- the rollover: a save whose count is from last week shows 0 this week, then 1 after a job
+	local data: any = { Weekly = { Week = "2026_50", Jobs = 900 } }
+	eq(Leaderboards.weekCount(data, mon), 0, "last week's count is not carried forward")
+	eq(Leaderboards.addJob(data, mon + 5), 1, "the first job of the week is 1, not 901")
+	local service = require("@lune/fs").readFile("src/server/Services/LeaderboardService.luau")
+	eq(service:find("keepHigher", 1, true) ~= nil, true, "the service writes with keepHigher")
+	eq(service:find("SetAsync", 1, true), nil, "and never a plain SetAsync")
+end)
+
 test("leaderboards 8.3: only finished jobs count, and a place on a board pays nothing", function()
 	local fs = require("@lune/fs")
 	local service = fs.readFile("src/server/Services/LeaderboardService.luau")
