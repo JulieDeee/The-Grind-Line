@@ -1,8 +1,84 @@
-# Milestone 10 plan: economy, progression and retention review (proposal for review, 2026-12-13)
+# Milestone 10 plan: economy, progression and retention review (approved with revisions, 2026-12-13)
 
-**State:** proposal for your review. Nothing is built, and **no payout, price, XP threshold or
-requirement changes** until you approve the adjustments in section 9. Milestone 9 is approved
-([MILESTONE_9_CLOSEOUT.md](MILESTONE_9_CLOSEOUT.md)).
+**State:** approved on 2026-12-13 with the revisions below, which **override** the
+recommendations later in this document. Nothing is built yet. The approval message arrived cut off
+in the Westbridge framework list. The rest (the end of that list and anything after it) is still
+to be received; until then, the Robux framework (P8) and the phase order stay as proposed.
+
+## Approved revisions (2026-12-13)
+
+**1. Economy and progression**
+- **Option B is not adopted.** Level 10 keeps its 1,345 total XP. Your own playtesting found
+  Maplewood's pace satisfying.
+- **The 30–60 minute target is a guideline,** not a requirement. Enjoyable progression matters more
+  than fast progression.
+- **No changes** to job payouts, XP rewards, or the prices of equipment, the bicycle, cargo
+  upgrades, clothing or furniture.
+- **Every player's progress, purchases, qualifications and achievements stay as they are.**
+- **Measure real gameplay first** (P1). Any later economic or progression adjustment comes from
+  real data. P3's pay-per-minute changes are on hold until then.
+
+**2. Career progression**
+- **Course focus is approved:** about 50% of calls are relevant while a player is on a course.
+  - These calls respect the existing rules: eligibility, customer availability, reservations and
+    call safety.
+  - Players still get calls outside their chosen profession.
+- **Preferred Work is to be evaluated:** an optional setting to favor one profession, including
+  after training. It can be changed or removed at any time. **An implementation estimate comes
+  first,** before it's built.
+- **No new Maplewood assignments** just to balance the thin skills. Westbridge brings more.
+
+**3. Retention: opportunity, not obligation**
+- **Featured Skill of the Day: approved.**
+  - It rotates through all seven skills.
+  - +25% skill XP (provisional) on finished assignments in that skill.
+  - No extra cash; fully optional.
+  - (This replaces P6's +50% and its extra call share.)
+- **Welcome Back:**
+  - no free cash for logging in;
+  - propose a modest, temporary **regular XP** bonus earned by finishing assignments;
+  - its eligibility, duration and amount come for approval before it's built;
+  - it must not reward staying away on purpose.
+- **Weekly Goals: approved.**
+  - Optional goals, such as finishing assignments, joining community activities, finishing
+    training or doing high-quality work.
+  - Cosmetic rewards: clothing, accessories, furniture and profile emblems, reusing existing
+    assets and screens.
+  - They never interfere with career progression.
+- **General rules:**
+  - no mandatory daily activities;
+  - no login streaks;
+  - no penalties for missed days;
+  - no loss of earned progress;
+  - no rebirths;
+  - no artificial waiting periods;
+  - no daily login cash.
+
+**4. Westbridge economic framework**
+- Maplewood is foundational work and independent contracting. Westbridge brings commercial
+  opportunities, professional development and business ownership.
+- The framework must support:
+  - higher-paying commercial assignments;
+  - cars, pickup trucks and commercial vans;
+  - private apartments, townhouses and residential properties;
+  - advanced training and specialized certifications;
+  - business registration and ownership, and business bank accounts;
+  - commercial equipment;
+  - employee recruitment and wages;
+  - commercial contracts, competitive bidding and recurring service agreements;
+  - business expansion and reinvestment (the message ends here).
+
+**Found since (2026-12-13): the car wash's minimum time is an artificial wait.**
+- You noticed that after finishing a car wash you wait for the job to end. Measured in Studio:
+  - a fast, legitimate lap of the car (walking speed, about the tool's own reach, "Next step" at
+    85%) finished all three steps in 12–21 seconds;
+  - the job was then held on "Finishing up…" until its 35-second minimum (`minSeconds`), a wait
+    of 14–23 seconds.
+- The minimum stops auto-clickers and must stay in some form. Without it, a script standing by the
+  car could finish in a second or two.
+- **For your decision:** lower the Car Wash minimum to about 10 seconds now. Then, in Phase 10.1,
+  measure every job's fastest real time and set each minimum just under it. That fits the "no
+  artificial waiting periods" rule.
 
 **Aim:** check that Maplewood's economy and progression hold up, fix what doesn't with the
 smallest changes, add gentle reasons to come back, and set the economic rules Westbridge will be
