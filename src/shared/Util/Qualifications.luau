@@ -240,6 +240,130 @@ function Qualifications.wall(people: { any }, known: { [string]: any }, max: num
 	return out
 end
 
+-- (9.4) Career guidance: next steps from the player's own record. Suggestions only; nothing is
+-- locked or chosen. `ctx`:
+--   skills     Config/Skills LIST (id, name, icon)
+--   courses    Config/Qualifications COURSES; certs: CERTIFICATIONS (the first for a skill is used)
+--   xpOf(id)   the skill's XP; levelOf(xp); xpFor(level) (Util/SkillLevels)
+--   jobsFor    skill id -> job names that give it (for "try something new")
+--   shared     the skill every job gives (Customer Service): it grows with any work, so it isn't
+--              counted as an interest unless it's the only one
+-- Returns { interests = { skill ids, most worked first, up to 2 }, steps = { { skill, label, kind,
+-- text } } (up to `max`) }. Kinds: Certified, Course, Certify, Improve, Train, Grow, Try.
+function Qualifications.nextSteps(data: any, ctx: any, max: number): { [string]: any }
+	local stats = tableOf(tableOf(data).SkillStats)
+	local activeId, activeJobs = nil, 0
+	local courseFor, certFor = {}, {}
+	for _, c in ctx.courses do
+		courseFor[c.skill] = courseFor[c.skill] or c
+	end
+	for _, c in ctx.certs do
+		certFor[c.skill] = certFor[c.skill] or c
+	end
+	local byId = {}
+	for _, c in ctx.courses do
+		byId[c.id] = c
+	end
+	activeId, activeJobs = Qualifications.active(data, byId)
+
+	-- the skills the player has actually worked in, most worked first
+	local worked = {}
+	for i, skill in ctx.skills do
+		local jobs = count(tableOf(stats[skill.id]).jobs)
+		local xp = count(ctx.xpOf(skill.id))
+		if jobs > 0 or xp > 0 then
+			table.insert(worked, { skill = skill, jobs = jobs, xp = xp, order = i })
+		end
+	end
+	table.sort(worked, function(a, b)
+		local sa, sb = a.skill.id == ctx.shared, b.skill.id == ctx.shared
+		if sa ~= sb then
+			return sb -- the shared skill after the rest
+		end
+		if a.jobs ~= b.jobs then
+			return a.jobs > b.jobs
+		end
+		if a.xp ~= b.xp then
+			return a.xp > b.xp
+		end
+		return a.order < b.order
+	end)
+	local interests = {}
+	for _, w in worked do
+		if #interests < 2 and (w.skill.id ~= ctx.shared or #worked == 1) then
+			table.insert(interests, w.skill.id)
+		end
+	end
+
+	-- one skill not tried yet keeps the last place: every profession stays open
+	local untried = nil
+	for _, skill in ctx.skills do
+		local names = tableOf(ctx.jobsFor)[skill.id]
+		if count(ctx.xpOf(skill.id)) == 0 and type(names) == "table" and #names > 0 then
+			untried = { skill = skill, job = names[1] }
+			break
+		end
+	end
+	local steps = {}
+	local limit = if untried then max - 1 else max
+	local function add(skill: any, kind: string, text: string)
+		if #steps < limit then
+			table.insert(
+				steps,
+				{ skill = skill.id, label = `{skill.icon} {skill.name}`, kind = kind, text = text }
+			)
+		end
+	end
+	for _, w in worked do
+		local skill = w.skill
+		local level = ctx.levelOf(w.xp)
+		local course, cert = courseFor[skill.id], certFor[skill.id]
+		if cert and Qualifications.isCertified(data, cert.id) then
+			add(skill, "Certified", `{cert.name}. Keep growing: every level still counts.`)
+		elseif course and activeId == course.id then
+			add(
+				skill,
+				"Course",
+				`{course.name}: {activeJobs} of {course.jobs} done. Your next jobs in it at {course.minPercent}% or better count.`
+			)
+		elseif course and Qualifications.isTrained(data, course.id) and cert then
+			local ok, why = Qualifications.canCertify(data, cert, level, byId)
+			if ok then
+				add(skill, "Certify", `Ready to be certified at the Certification Office.`)
+			elseif why == "Level" then
+				local need = (ctx.xpFor(cert.skillLevel) or 0) - w.xp
+				add(skill, "Grow", `{need} XP to level {cert.skillLevel}, then you can be certified.`)
+			elseif why == "Rated" then
+				local _, n = Qualifications.recent(data, skill.id)
+				add(skill, "Improve", `{cert.rated - n} more rated jobs in it, then you can be certified.`)
+			else
+				local avg = Qualifications.recent(data, skill.id)
+				add(
+					skill,
+					"Improve",
+					`Your recent average is {if avg then math.floor(avg) else 0}%; {cert.average}% needed to be certified.`
+				)
+			end
+		elseif course and level >= course.skillLevel then
+			add(
+				skill,
+				"Train",
+				if activeId
+					then `{course.name} is open to you after your current course.`
+					else `You can start {course.name} at the Training Center.`
+			)
+		elseif course then
+			local need = (ctx.xpFor(course.skillLevel) or 0) - w.xp
+			add(skill, "Grow", `{need} XP to level {course.skillLevel}, then its course opens.`)
+		end
+	end
+	if untried then
+		limit = max
+		add(untried.skill, "Try", `Not tried yet. Jobs like {untried.job} build it.`)
+	end
+	return { interests = interests, steps = steps }
+end
+
 -- One check that later content names as a requirement (a Westbridge job, a contract, a business
 -- category): { skill?, skillLevel?, trained? (course id), certified? (certification id) }. Every
 -- field given must be met. `levelOf(skillId)` gives a skill's level.

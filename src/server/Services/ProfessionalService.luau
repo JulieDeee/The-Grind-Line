@@ -115,6 +115,30 @@ local function viewFor(player: Player)
 		trained = Qualifications.held(data, "Trained", QualConfig.courseById),
 		certified = Qualifications.held(data, "Certified", QualConfig.certificationById),
 	}
+	-- (Milestone 9.4) career guidance from the player's own record (suggestions only)
+	local jobsFor = {}
+	for _, s in view.skills do
+		jobsFor[s.id] = s.jobTypes
+	end
+	local guidance = Qualifications.nextSteps(data, {
+		skills = Skills.LIST,
+		courses = QualConfig.COURSES,
+		certs = QualConfig.CERTIFICATIONS,
+		xpOf = function(id: string): number
+			local xp = (data :: any).SkillXP
+			return if type(xp) == "table" and type(xp[id]) == "number" then xp[id] else 0
+		end,
+		levelOf = function(xp: number): number
+			return SkillLevels.levelFor(xp)
+		end,
+		xpFor = function(level: number): number?
+			return SkillLevels.xpFor(level)
+		end,
+		jobsFor = jobsFor,
+		shared = WorkHistory.QUALITY_SKILL,
+	}, 4);
+	(view :: any).career.interests = guidance.interests;
+	(view :: any).career.steps = guidance.steps
 	return view
 end
 

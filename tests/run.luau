@@ -7300,6 +7300,77 @@ test("certifications 9.3: the wall, the achievements", function()
 	)
 end)
 
+test("guidance 9.4: next steps from the player's own record, never restricting", function()
+	local function ctxFor(xp)
+		return {
+			skills = Skills.LIST,
+			courses = QualConfig.COURSES,
+			certs = QualConfig.CERTIFICATIONS,
+			xpOf = function(id)
+				return xp[id] or 0
+			end,
+			levelOf = function(n)
+				return SkillLevels.levelFor(n)
+			end,
+			xpFor = function(level)
+				return SkillLevels.xpFor(level)
+			end,
+			jobsFor = { AnimalCare = { "Dog Walking" }, Cleaning = { "Apartment Cleaning" } },
+			shared = "CustomerService",
+		}
+	end
+	-- a new player: nothing worked yet, one thing to try
+	local fresh = QualRules.nextSteps({}, ctxFor({}), 4)
+	eq(#fresh.interests, 0, "no interests yet")
+	eq(#fresh.steps, 1, "just a suggestion to try")
+	eq(fresh.steps[1].kind, "Try", "try something")
+	-- a landscaper who also cleans: interests from jobs actually done (Customer Service, which every
+	-- job gives, isn't an interest)
+	local xp = { Landscaping = 600, Cleaning = 150, CustomerService = 400 }
+	local data = {
+		SkillXP = xp,
+		SkillStats = { Landscaping = { jobs = 12 }, Cleaning = { jobs = 4 }, CustomerService = { jobs = 16 } },
+	}
+	local g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(table.concat(g.interests, ","), "Landscaping,Cleaning", "most worked first, Customer Service left out")
+	eq(g.steps[1].skill .. ":" .. g.steps[1].kind, "Landscaping:Train", "level 3: the course is open")
+	eq(g.steps[2].skill .. ":" .. g.steps[2].kind, "Cleaning:Grow", "level 1: grow")
+	eq(g.steps[2].text, "350 XP to level 3, then its course opens.", "how far to the course's level")
+	eq(g.steps[#g.steps].kind, "Try", "always one untried skill last")
+	assert(#g.steps <= 4, "no more than asked")
+	-- on a course
+	data.Training = { Course = "LandscapingCourse", Jobs = 2 }
+	g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(g.steps[1].kind, "Course", "the course in progress")
+	-- trained, then the certificate's checks in turn
+	data.Training = { Course = "", Jobs = 0 }
+	data.Trained = { LandscapingCourse = 1 }
+	g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(g.steps[1].text, "1150 XP to level 5, then you can be certified.", "level first")
+	xp.Landscaping = 1800
+	data.SkillStats.Landscaping.recent = { 95, 95 }
+	g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(g.steps[1].text, "3 more rated jobs in it, then you can be certified.", "then rated jobs")
+	data.SkillStats.Landscaping.recent = { 95, 80, 85, 88, 90 }
+	g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(g.steps[1].text, "Your recent average is 87%; 90% needed to be certified.", "then the average")
+	data.SkillStats.Landscaping.recent = { 95, 95, 95, 95, 95 }
+	eq(QualRules.nextSteps(data, ctxFor(xp), 4).steps[1].kind, "Certify", "ready")
+	data.Certified = { LandscapingCertified = 1 }
+	eq(QualRules.nextSteps(data, ctxFor(xp), 4).steps[1].kind, "Certified", "certified")
+	-- changing direction keeps everything: the record only grows
+	xp.AnimalCare = 900
+	data.SkillStats.AnimalCare = { jobs = 30 }
+	g = QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(g.interests[1], "AnimalCare", "the new direction leads")
+	eq(QualRules.isCertified(data, "LandscapingCertified"), true, "the old certificate stays")
+	-- nothing here restricts: it never changes the save
+	local before = #QualRules.held(data, "Certified", QualConfig.certificationById)
+	QualRules.nextSteps(data, ctxFor(xp), 4)
+	eq(#QualRules.held(data, "Certified", QualConfig.certificationById), before, "read only")
+	eq(SkillLevels.xpFor(5), 1750, "xpFor")
+end)
+
 test("centers 9.4: Maplewood open, Westbridge planned only", function()
 	local maplewood = CareerCenters.byId.MaplewoodCommunityCenter
 	eq(maplewood.status, "Open", "Maplewood open")

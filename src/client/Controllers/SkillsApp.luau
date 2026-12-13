@@ -6,10 +6,13 @@
 --   * My Skills: every skill in Config/Skills, even at 0 XP, with its level (Milestone 9.1,
 --     Util/SkillLevels) and a bar to the next level. Tap one for its description, the jobs that give
 --     it, and its work record (jobs finished, average quality, perfect jobs).
---   * Career Development: what's coming later (training, certifications, careers), none of it open.
+--   * Career: (Milestone 9) the next steps from the player's own record (Util/Qualifications
+--     .nextSteps: suggestions only), the course in progress (with Drop), the courses and
+--     certificates held, and what's planned later.
 --
 -- Read only: ProfessionalService sends the history (GetSkills, and SkillsUpdate after every finished
--- job). Nothing here changes skill XP, which only finished jobs give.
+-- job or career change). Nothing here changes skill XP, which only finished jobs give; the one
+-- button that changes anything is "Drop this course" (CareerAction, checked on the server).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -486,7 +489,51 @@ local function career(body: Instance)
 	for _, sk in view.skills do
 		names[sk.id] = `{sk.icon} {sk.name}`
 	end
-	local train = card(body, 3, "Training")
+	-- (9.4) next steps from the player's own record: suggestions, never restrictions
+	local guide = card(body, 3, "NextSteps")
+	heading(guide, 1, "YOUR NEXT STEPS")
+	local interests = {}
+	for _, id in held.interests or {} do
+		table.insert(interests, names[id] or id)
+	end
+	line(guide, 2, {
+		Text = if #interests > 0
+			then `Your work so far leans to {table.concat(interests, " and ")}.`
+			else "Finish a few jobs and suggestions will appear here.",
+		Font = F.Bold,
+		TextSize = 13,
+	})
+	for i, step in held.steps or {} do
+		local row = make("Frame", {
+			Name = `Step{i}`,
+			LayoutOrder = 2 + i,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundColor3 = if step.kind == "Certify" or step.kind == "Train"
+				then ORANGE_LIGHT
+				else C.OffWhite,
+			Parent = guide,
+		}, {
+			corner(10),
+			make("UIPadding", {
+				PaddingLeft = UDim.new(0, 10),
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, 6),
+				PaddingBottom = UDim.new(0, 8),
+			}),
+			make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+		})
+		line(row, 1, { Text = tostring(step.label), Font = F.Bold, TextSize = 13 })
+		line(row, 2, { Text = tostring(step.text), TextColor3 = INK_MUTED, TextSize = 12 })
+	end
+	line(guide, 20, {
+		Text = "Suggestions only. Every job stays open, you can follow as many professions as you like, and "
+			.. "every level, course and certificate you earn stays yours if you change direction.",
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
+
+	local train = card(body, 4, "Training")
 	heading(train, 1, "TRAINING")
 	if type(held.training) == "table" then
 		local t = held.training
@@ -536,7 +583,7 @@ local function career(body: Instance)
 	end
 
 	-- (9.3) certificates
-	local certs = card(body, 4, "Certificates")
+	local certs = card(body, 5, "Certificates")
 	heading(certs, 1, "CERTIFICATES")
 	local shown = 0
 	for _, id in held.certified or {} do
@@ -560,14 +607,15 @@ local function career(body: Instance)
 		TextSize = 12,
 	})
 
-	local later = card(body, 5, "Later")
-	heading(later, 1, "CAREER DEVELOPMENT")
+	local later = card(body, 6, "Later")
+	heading(later, 1, "LATER IN YOUR CAREER")
 	line(later, 2, {
-		Text = "More career services will open in a future update. Your experience so far will count toward them.",
+		Text = "Advanced training, specialized certifications, business registration and commercial work are "
+			.. "planned for a future update. Every level, course and certificate you earn here carries over.",
 		TextSize = 13,
 	})
 	local coming = {
-		{ "💼", "Career opportunities" },
+		{ "💼", "Advanced careers" },
 	}
 	for i, c in coming do
 		local row = make("Frame", {

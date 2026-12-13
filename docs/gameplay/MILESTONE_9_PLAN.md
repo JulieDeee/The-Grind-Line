@@ -17,8 +17,8 @@ published-game, persistence and physical-device checks stay open).
 | 9.1 | Skill levels, the Skills app cards, level-up toast, profile levels, Skilled and Expert | Done (section 8) |
 | 9.2 | Training Center courses | Done (section 9) |
 | 9.3 | Certification Office, certificates, achievements | Done (section 10) |
-| 9.4 | Career guidance and the reusable center architecture | Next |
-| 9.5 | Testing and the Milestone 9 closeout | |
+| 9.4 | Career guidance and the reusable center architecture | Done (section 11) |
+| 9.5 | Testing and the Milestone 9 closeout | Next |
 
 Each phase ends with automated and Studio tests, a save, docs, a commit and a push. Work stops for
 your approval only on a major gameplay, economy or architecture decision. Milestone 10 doesn't
@@ -224,7 +224,47 @@ certified" issued Certified Landscaper with the toast and the Certified achievem
 then showed it as certified; the wall's top-left frame showed the player; the profile carried
 the certificate, the course and the skill levels; no new errors. Place version 458.
 
-## 11. Testing (whole milestone)
+## 11. Phase 9.4: career guidance and the reusable architecture (done)
+
+**Career guidance** (`Util/Qualifications.nextSteps`, pure and tested; sent with the Skills view):
+- **Interests** are the skills the player has actually worked in, most finished jobs first.
+  Customer Service grows with every job, so it isn't counted as an interest unless it's the only
+  one.
+- **Next steps** (up to four), one per worked skill, from the real record: the course in progress;
+  "Ready to be certified"; what's missing for a certificate, in order (XP to level 5, rated jobs
+  still needed, "your recent average is 87%; 90% needed"); "You can start ... at the Training
+  Center"; or "N XP to level 3, then its course opens". Certified skills say so.
+- **The last place always suggests a skill not tried yet** ("Not tried yet. Jobs like Fence
+  Painting build it."), so the guidance widens choices instead of narrowing them.
+- **Never restricting:** it only reads the save. Every job stays open, several professions can be
+  followed at once, and a change of direction keeps every level, course and certificate (a Lune
+  test changes direction and checks the old certificate is still there).
+- The Skills app's Career tab, top to bottom: your career so far; **Your next steps** (the
+  interests line, the steps, the "suggestions only" note); Training; Certificates; **Later in your
+  career** (advanced training, specialized certifications, business registration and commercial
+  work are planned; everything earned here carries over). Westbridge isn't named to players yet.
+
+**The reusable architecture.** How a later district (Westbridge) extends Milestone 9 without copying
+it:
+
+| To add | Change | Nothing else changes |
+|---|---|---|
+| Skill levels 11+ | Append thresholds to `SkillLevels.EXTENSIONS` | Saves, the Skills app, profiles and level-up toasts read levels the same way |
+| A new career center | An entry in `Config/CareerCenters` (status "Open", its desks, its `place`) and ServicePoint parts in the world with that PlaceId and Service | CareerService finds every open center's desks and puts prompts on them |
+| Advanced courses | Entries in `Config/Qualifications.COURSES` with `tier = "Advanced"`, `center = "WestbridgeEnterpriseCenter"` and a higher `skillLevel` | Enrolling, counting jobs, finishing and the desk sheet are the same code |
+| Specialized certifications | Entries in `CERTIFICATIONS` naming their course, level, rated count and average | Checks, issuing, the wall, profiles and the achievement count are the same code |
+| Requirements on later content | `Qualifications.meets(data, { skill, skillLevel, trained, certified })` | One check for jobs, contracts or business categories |
+
+The Westbridge Enterprise Center is in `Config/CareerCenters` as "Planned" with its future services
+(advanced training, specialized certification, business registration, licensing, employee
+recruitment, commercial contracts) and no desks. Nothing of it is built or shown in the world.
+
+Checks: Lune 257 passed. Studio: after real jobs (two Gardening, one Dog Walking) the guidance read
+"leans to Landscaping and Animal Care" with Landscaping's course open, Animal Care and Customer
+Service growing toward level 3, and Property Maintenance to try; the Career tab drew every card;
+no new errors.
+
+## 12. Testing (whole milestone)
 
 - Lune: thresholds and levels; course progress (only qualifying jobs at the required quality count,
   once per job, never abandoned or partial ones); certification requirements; next steps; nothing
@@ -233,7 +273,7 @@ the certificate, the course and the skill levels; no new errors. Place version 4
   training at once.
 - Published game: levels, courses and certificates kept after rejoining (added to the guide).
 
-## 12. Not in Milestone 9
+## 13. Not in Milestone 9
 
 Westbridge and Levels 11+, business ownership, employees, financing, contracts (the City Contracts
 desk), cars and vans, fuel, maintenance, insurance, fleets, Robux, certified-only assignments, and

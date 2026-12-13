@@ -85,6 +85,12 @@ function SkillLevels.progress(xp: unknown, thresholds: { number }?): Progress
 	}
 end
 
+-- The skill XP a level starts at (nil past the top).
+function SkillLevels.xpFor(level: number, thresholds: { number }?): number?
+	local list = thresholds or SkillLevels.thresholds()
+	return list[math.max(1, math.floor(level))]
+end
+
 -- A skill's level from a save (SkillXP[skillId]).
 function SkillLevels.ofSkill(data: any, skillId: string): number
 	local xp = if type(data) == "table" and type(data.SkillXP) == "table" then data.SkillXP[skillId] else 0
