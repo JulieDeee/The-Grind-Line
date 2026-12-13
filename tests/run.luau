@@ -7944,6 +7944,117 @@ test("weekly goals 10.4: optional, counted once, rewarded once, nothing lost", f
 	eq(fs.readFile("src/server/Data/Template.luau"):find("Goals = {", 1, true) ~= nil, true, "the save")
 end)
 
+test("economic framework 10.5: hours-of-play prices, no compounding, deferred costs off", function()
+	local Economy = require("../src/shared/Config/Economy")
+	local fs = require("@lune/fs")
+	-- every entity the approval lists is in the framework
+	local kinds = {}
+	for _, e in Economy.CATALOG do
+		kinds[e.kind] = true
+		eq(e.opens >= 11 and e.opens <= 20, true, `{e.id} opens in Westbridge`)
+		eq(e.hours[1] <= e.hours[2], true, `{e.id} hours`)
+	end
+	for _, k in
+		{
+			"Vehicle",
+			"Property",
+			"Training",
+			"Certification",
+			"Business",
+			"BusinessAccount",
+			"Equipment",
+			"Employee",
+			"Contract",
+			"Expansion",
+		}
+	do
+		eq(kinds[k], true, `framework has {k}`)
+	end
+	for _, id in
+		{
+			"CompactCar",
+			"Pickup",
+			"CargoVan",
+			"PrivateApartment",
+			"Townhouse",
+			"House",
+			"BidContract",
+			"ServiceAgreement",
+		}
+	do
+		eq(Economy.byId[id] ~= nil, true, id)
+	end
+	-- income bands only rise; Level 10's matches the measured model (about $3,400 an hour)
+	local last = 0
+	for level = 1, 20 do
+		local band = Economy.incomeAt(level)
+		eq(band >= last, true, `band at {level} rises`)
+		last = band
+	end
+	eq(Economy.incomeAt(10), 3400, "Level 10 anchor")
+	-- prices sit in their hours of play
+	local car = Economy.byId.CompactCar
+	local low, high = Economy.priceRange(car)
+	eq(low, 20000, "car low")
+	eq(high, 30000, "car high")
+	eq(Economy.priceFits(car, 25000), true, "a car at $25,000 fits")
+	eq(Economy.priceFits(car, 5000), false, "a cheap car doesn't")
+	-- Maplewood money keeps its value but doesn't skip several goals: 10 hours of Level-10 play
+	-- buys at most the first Westbridge goal or two
+	local saved = 10 * Economy.incomeAt(10)
+	local firstThree = 0
+	for _, id in { "CompactCar", "CargoVan", "BusinessRegistration" } do
+		firstThree += (Economy.priceRange(Economy.byId[id]))
+	end
+	eq(firstThree > saved, true, "savings shorten goals, never skip three")
+	eq(saved >= (Economy.priceRange(car)), true, "but they still buy something real")
+	-- assignment pay follows the band; bigger cargo pays more per job, never less
+	local small = Economy.assignmentPay(11, 5, "Small")
+	eq(Economy.assignmentPay(11, 5, "Large") > small, true, "large cargo pays more")
+	eq(
+		math.abs(small * 12 * Economy.WORK_SHARE - Economy.incomeAt(11)) < 50,
+		true,
+		"an hour of 5-minute jobs ~ the band"
+	)
+	-- employees: paid only from the jobs they finish; the owner never loses money by hiring
+	for _, pay in { 1, 7, 45, 333, 10000 } do
+		local wage, owner = Economy.splitPay(pay)
+		eq(wage + owner, pay, "the split adds up")
+		eq(owner >= 0 and wage >= 0, true, "never negative")
+	end
+	eq(Economy.ownerHourly(0, 30, 100), 0, "no employees, no employee income")
+	eq(
+		Economy.ownerHourly(1000, 30, 100),
+		Economy.ownerHourly(5, 30, 100),
+		"capped by the work available: no compounding"
+	)
+	-- contracts: no deposits, fair bids
+	eq(Economy.CONTRACT.deposit, 0, "no deposits")
+	eq(Economy.bidValid(100, 100), true, "standard bid")
+	eq(Economy.bidValid(50, 100), false, "no undercutting below 80%")
+	eq(Economy.bidValid(150, 100), false, "no gouging above 120%")
+	-- deferred: operating costs and offline income off; balances private; no cash cap
+	eq(Economy.OPERATING_COSTS.enabled, false, "operating costs off")
+	for k, v in Economy.OPERATING_COSTS :: any do
+		if k ~= "enabled" then
+			eq(v, 0, `{k} is zero`)
+		end
+	end
+	eq(Economy.OFFLINE_INCOME.enabled, false, "offline income off")
+	eq(Economy.BUSINESS_ACCOUNT.public, false, "business balances private")
+	eq((Economy :: any).CASH_CAP, nil, "no cash cap")
+	-- banked XP: to the next district's first level, never past it
+	eq(Economy.bankedLevelXp(50000, 400), 400, "capped at one level")
+	eq(Economy.bankedLevelXp(120, 400), 120, "less is kept as is")
+	-- no gameplay in Milestone 10: nothing in the game reads the framework yet
+	for _, dir in { "src/server/Services", "src/client/Controllers" } do
+		for _, name in fs.readDir(dir) do
+			local text = fs.readFile(`{dir}/{name}`)
+			eq(text:find("Config.Economy", 1, true), nil, `{name} doesn't use the framework yet`)
+		end
+	end
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

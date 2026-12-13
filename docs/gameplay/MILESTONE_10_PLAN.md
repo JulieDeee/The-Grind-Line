@@ -156,7 +156,7 @@ to earn, spend, save and reinvest.
 | **10.2 Course focus, and two proposals** | About 50% of calls in the course's skill, inside every existing call rule. The Welcome Back proposal and the Preferred Work estimate are written for your approval and **not built**. | **Done 2026-12-13** (version 465); proposals below await you |
 | **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | **Done 2026-12-13** (version 466) |
 | **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | **Done 2026-12-13** (version 468) |
-| **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | |
+| **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | **Done 2026-12-13** (no gameplay) |
 | **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | |
 
 ### 10.1 results: what is measured
@@ -262,6 +262,82 @@ best-paid jobs per minute:
   - An Evening Social finished the third.
   - The gift (Sunglasses) was given once and couldn't be bought again ("You already own this").
   - The profile showed 1 week, and the Community card showed all three ✅.
+
+### 10.5 results
+
+Nothing here changes gameplay. A test checks that no service or phone app reads the framework yet.
+
+**1. The Westbridge economic framework: `src/shared/Config/Economy.luau`** (all numbers Proposed,
+set from real play when Westbridge is designed)
+
+- **Income bands.** The expected hourly income at each level is the unit everything else is priced
+  in.
+  - Maplewood's bands are the model's estimates from the real configs: Level 10 is about $3,400 an
+    hour.
+  - Westbridge targets run from $4,500 at Level 11 to $9,000 at Level 20.
+- **Prices in hours of play** at the level each opens. The framework covers every entity the
+  approval lists:
+
+| Entry | Opens | Hours at that level | Price range |
+|---|---:|---:|---:|
+| Advanced training (Maplewood's courses stay free) | 11 | 0.5–1 h | $2,500–4,500 |
+| Compact car | 12 | 4–6 h | $20,000–30,000 |
+| Pickup truck | 13 | 6–8 h | $33,000–44,000 |
+| Cargo van | 13 | 8–10 h | $44,000–55,000 |
+| Commercial equipment (each) | 13 | 1–3 h | $5,500–16,500 |
+| Private apartment | 14 | 10–14 h | $60,000–84,000 |
+| Specialized certification | 14 | 1–2 h | $6,000–12,000 |
+| Business registration (with a free business bank account) | 15 | 6–8 h | $39,000–52,000 |
+| Recruiting an employee | 16 | 2–3 h | $14,000–21,000 |
+| Commercial contracts and competitive bids | 17 | free | paid per job |
+| Townhouse | 17 | 18–24 h | $135,000–180,000 |
+| A second business | 18 | 6–8 h | $48,000–64,000 |
+| Residential property | 19 | 25–35 h | $212,500–297,500 |
+| Recurring service agreements | 19 | free | paid per visit done |
+| Business expansion | 20 | 10–15 h | $90,000–135,000 |
+
+- **Maplewood money keeps its value.** Ten hours of Level 10 play (about $34,000) buys a real first
+  goal, but never the first three (tested). Nothing is taken away, and there's no cash cap.
+- **Commercial assignment pay** = the level's rate × the job's real length × a cargo factor (Small
+  1.0, Medium 1.15, Large 1.3).
+  - A 5-minute Level 11 job pays about $469 small and $609 large.
+  - Bigger vehicles pay back through bigger jobs, never a multiplier on all pay.
+- **Employees:**
+  - each is paid 60% of each assignment **they finish**, and nothing while idle, so hiring can
+    never lose money;
+  - the owner's income is capped by the work available, so adding employees can't compound
+    (tested).
+- **Contracts:**
+  - no deposits;
+  - paid per job;
+  - leaving a contract just ends it;
+  - a missed visit on a service agreement is simply unpaid;
+  - bids must be 80–120% of the standard pay, so there's no undercutting or gouging.
+- **Business bank accounts:** separate from the owner's, with free transfers both ways, no interest
+  or fees, and always private.
+- **Several professions and several businesses** are allowed.
+- **Deferred, as fields that are off and need your approval:**
+  - fuel, maintenance, insurance, financing, rent and idle wages (all $0);
+  - offline income.
+- **Banked XP (Proposed, already in the roadmap):** XP earned at a district's cap can take a player
+  to the next district's first level, never further. Lifetime XP keeps all of it.
+
+**2. The Robux framework:** [ROBUX_FRAMEWORK.md](ROBUX_FRAMEWORK.md)
+- Cosmetic first, but not locked to cosmetics. It lists the possible products, what's deferred,
+  six rules every product must pass, what's already in place (the `currency` field, and cash can't
+  buy a Robux item) and what purchases will need.
+- Nothing is sold.
+
+**3. The security review:** [SECURITY_REVIEW.md](SECURITY_REVIEW.md)
+- What's already server-authoritative.
+- A duplicate-reward and repeated-claim review covering jobs, achievements, events, courses, the
+  featured skill, weekly goals and the Welcome Back proposal.
+- The speed-hack weakness and its real impact: mainly more jobs an hour from faster travel.
+- The movement plan for Milestone 11, before Westbridge:
+  - Roblox's **Server Authority**, which blocks speed and fly hacks in the engine and uses the
+    server's own speeds, so bicycles, Fitness and vehicles are never flagged;
+  - **it needs StreamingEnabled on (your approval)** and a full regression pass;
+  - the fallback is server-side speed and teleport checks.
 
 ## Awaiting your approval (not built)
 
