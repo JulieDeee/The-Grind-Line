@@ -916,6 +916,27 @@ check passed. No script errors (only Roblox's "Studio access to APIs" notices).
 | M-C3 | On your phone: the Training Center and Certification Office prompts, the desk sheet, the Skills app's Career tab, and the wall are readable | ⏳ |
 | M-C4 | Two players, the second player's own screen: the certificate wall shows both certified players, newest first (the Studio two-player test checked the wall on the server and on Player1's screen only; this limitation was accepted on 2026-12-13) | ⏳ |
 
+## Part N: Milestone 10, economy, retention and frameworks
+
+Plan: [MILESTONE_10_PLAN.md](MILESTONE_10_PLAN.md). No payout, price, XP reward or level threshold
+changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your decision on 2026-12-13).
+
+### N-A. Claude in Studio (one player)
+
+| # | Test | Result |
+|---|---|---|
+| N-A1 | Car Wash: paid within a second of the work being done (work 27.7 s, paid 0.4 s later) | ✅ 2026-12-13 |
+| N-A2 | Analytics (with `MetricsDebug` on): onboarding steps 1–5, the level funnel and time per level, call answers, a quit, a purchase (cash out), job pay (cash in) and the job's three times all logged | ✅ 2026-12-13 |
+| N-A3 | Analytics in Studio send nothing unless `MetricsDebug` is on | ✅ by code and test |
+| N-A4 | Course focus: during the Automotive Care course, 3 of 9 calls were car washes (about 0.4 expected without); with no car wash customer available, calls carried on with other work | ✅ 2026-12-13 |
+
+### N-C. Still to test (⏳): your part
+
+| # | Test | Result |
+|---|---|---|
+| N-C1 | Published game: Creator Hub → Analytics shows the economy events, the `Levels` funnel and the custom events after a day or two of play | ⏳ |
+| N-C2 | Published game, on a course: calls lean to the course's skill (about half) without feeling forced | ⏳ |
+
 ## Part E: deferred
 
 | Test | Why |

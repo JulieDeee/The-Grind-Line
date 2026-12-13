@@ -7624,6 +7624,168 @@ test("leaderboards 8.3: only finished jobs count, and a place on a board pays no
 	eq(n, 1, "one place calls the finished-job listeners")
 end)
 
+test("course focus 10.2: about half of calls build the course's skill, the rest are other work", function()
+	eq(Calls.COURSE_FOCUS_SHARE, 0.5, "approved share")
+	local offers = {}
+	for jobId, job in Jobs do
+		if type(job) == "table" and job.unlockLevel and job.unlockLevel <= 10 then
+			table.insert(offers, { jobId = jobId, npcId = "N", siteId = jobId })
+		end
+	end
+	eq(#Calls.focusOffers(offers, nil, Jobs, 0), #offers, "no course: every offer")
+	local function share(skill: string): number
+		local inSkill, n = 0, 0
+		for i = 1, 2000 do
+			local list = Calls.focusOffers(offers, skill, Jobs, (i - 0.5) / 2000)
+			local pick = Calls.pickOffer(list, {}, nil, function()
+				return ((i * 7919) % 1000) / 1000
+			end)
+			n += 1
+			if pick and (Jobs[pick.jobId].skills[skill] or 0) > 0 then
+				inSkill += 1
+			end
+		end
+		return inSkill / n
+	end
+	for _, skill in { "AutomotiveCare", "AnimalCare", "Landscaping", "Logistics" } do
+		local s = share(skill)
+		eq(s > 0.45 and s < 0.55, true, `{skill}: {math.floor(s * 100)}% of calls build it`)
+	end
+	-- Customer Service: every job builds it, so nothing changes
+	eq(#Calls.focusOffers(offers, "CustomerService", Jobs, 0.9), #offers, "a skill every job gives")
+	-- nothing in the skill free right now: every offer still rings (focus never stops a call)
+	local noCar = {}
+	for _, o in offers do
+		if o.jobId ~= "CarWash" then
+			table.insert(noCar, o)
+		end
+	end
+	eq(#Calls.focusOffers(noCar, "AutomotiveCare", Jobs, 0.1), #noCar, "no car wash free: all offers")
+	-- only offers that passed every call rule are chosen from
+	for _, o in Calls.focusOffers(offers, "AnimalCare", Jobs, 0.1) do
+		eq(table.find(offers, o) ~= nil, true, "chosen from the allowed offers")
+	end
+	local service = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	eq(service:find("Calls.focusOffers(offers", 1, true) ~= nil, true, "the call picker uses it")
+	eq(
+		service:find("local offers = CallService.offersFor(player)", 1, true) ~= nil,
+		true,
+		"after every call rule"
+	)
+end)
+
+test("economy model 10.1: the audit's tables from the real configs, and its rules", function()
+	local EconomyModel = require("../src/shared/Util/EconomyModel")
+	local config = {
+		jobs = Jobs,
+		xpToNext = Levels.XP_TO_NEXT,
+		tip = Quality.tip,
+		skillMultiplier = function(q: number)
+			return Skills.multiplierFor(q)
+		end,
+	}
+	print("  Economy model (MILESTONE_10_PLAN.md sections 3-4; estimates, not measurements):")
+	for _, p in EconomyModel.PROFILES do
+		local marks = EconomyModel.toLevels(config, p)
+		local row = {}
+		for _, level in { 1, 5, 10 } do
+			local r = EconomyModel.rates(config, EconomyModel.openAt(config, level), p)
+			table.insert(row, `L{level} ${math.floor(r.cashPerHour + 0.5)}/h`)
+		end
+		print(
+			`    {p.name}: {table.concat(row, ", ")}; Level 10 at {EconomyModel.clock(marks[10].seconds)}, ${math.floor(
+				marks[10].cash
+			)} earned`
+		)
+	end
+	-- the audit's figures (2026-12-13), so the model stays the one the decisions were made on
+	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
+	eq(EconomyModel.clock(mid[10].seconds), "80:05", "Intermediate: Level 10 at 80:05")
+	eq(math.floor(mid[10].cash), 3355, "Intermediate: $3,355 earned by Level 10")
+	eq(#EconomyModel.openAt(config, 10), 23, "23 job types by Level 10")
+	-- better players earn more and level faster; nobody reaches Level 10 without playing
+	local b, e =
+		EconomyModel.toLevels(config, EconomyModel.PROFILES[1]),
+		EconomyModel.toLevels(config, EconomyModel.PROFILES[3])
+	eq(b[10].seconds > mid[10].seconds and mid[10].seconds > e[10].seconds, true, "skill makes it quicker")
+	eq(e[10].seconds > 30 * 60, true, "even an experienced player plays over 30 minutes")
+	-- Cherry-picking (only the 3 best-paid jobs a minute; a declined call costs the wait and most of
+	-- a ring), as found on 2026-12-13: intermediate and experienced players gain at most +4%; a slow
+	-- beginner gains +9% to +20% at Levels 7-10 (long jobs cost them most). Payouts stay unchanged
+	-- until real job times are in (MILESTONE_10_PLAN.md); this checks it never gets worse.
+	for level = 4, 10 do
+		for _, p in EconomyModel.PROFILES do
+			local all, picked = EconomyModel.cherryPick(config, level, p, 3, Calls.DECLINE_GAP_SECONDS + 5)
+			local limit = if p.name == "Beginner" then 1.21 else 1.05
+			eq(
+				picked < all * limit,
+				true,
+				`L{level} {p.name}: cherry-picking ${math.floor(picked)}/h, every call ${math.floor(all)}/h`
+			)
+		end
+	end
+end)
+
+test("analytics 10.1: event names and fields inside Roblox's limits; measurement only", function()
+	local Metrics = require("../src/shared/Util/Metrics")
+	local names = 0
+	for key, name in Metrics.EVENTS do
+		names += 1
+		eq(key, name, "event key is its name")
+		eq(Metrics.validName(name), true, `{name} is a valid name`)
+	end
+	eq(names <= 100, true, "under 100 custom event names")
+	eq(Metrics.validName("a,b"), false, "no commas")
+	eq(Metrics.validName("__x"), false, "no reserved prefix")
+	eq(Metrics.levelField(3), "L3", "level field")
+	eq(Metrics.awayBand(0.5), "Same day", "away band")
+	eq(Metrics.awayBand(3), "2-6 days", "away band")
+	eq(Metrics.awayBand(45), "30+ days", "away band")
+	local f = Metrics.fields("CarWash", nil, "L2")
+	eq(f.CustomField01 == "CarWash" and f.CustomField02 == nil and f.CustomField03 == "L2", true, "fields")
+	local total, work, wait = Metrics.jobTimes(100, 110, 130, 135)
+	eq(total == 35 and work == 20 and wait == 5, true, "job times")
+	local _, _, none = Metrics.jobTimes(100, 110, nil, 135)
+	eq(none, 0, "no done time: no wait counted")
+	-- within Roblox's limits: 115+ shop items is over the 100 SKUs, so the SKU is the shop (the item
+	-- is a custom field)
+	local shops = {}
+	for _, item in Items.LIST do
+		shops[item.category] = true
+	end
+	for _, item in Lifestyle.ITEMS do
+		shops[item.category] = true
+	end
+	local skus = 0
+	for _ in shops do
+		skus += 1
+	end
+	eq(skus < 20, true, `{skus} shop SKUs`)
+	eq(#Metrics.ONBOARDING <= 100, true, "onboarding steps")
+	-- measurement only: the service never pays, charges or levels anyone
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/MetricsService.luau")
+	for _, banned in
+		{ "addCash", "trySpend", "data.Cash +=", "data.Cash -=", "TotalXP +=", "SkillXP", "FireClient" }
+	do
+		eq(service:find(banned, 1, true), nil, `MetricsService never uses {banned}`)
+	end
+	eq(service:find("require(script.Parent.JobService)", 1, true), nil, "requires no game service (no loops)")
+	-- every hook is in place
+	for file, hook in
+		{
+			["src/server/Services/EconomyService.luau"] = "MetricsService.cashIn(",
+			["src/server/Services/InventoryService.luau"] = "MetricsService.cashOut(",
+			["src/server/Services/JobService.luau"] = "MetricsService.jobFinished(",
+			["src/server/Services/CallService.luau"] = "MetricsService.call(",
+			["src/server/Services/CareerService.luau"] = '"CourseFinished"',
+			["src/server/Services/EventService.luau"] = '"EventJoined"',
+		}
+	do
+		eq(fs.readFile(file):find(hook, 1, true) ~= nil, true, `{file} logs {hook}`)
+	end
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

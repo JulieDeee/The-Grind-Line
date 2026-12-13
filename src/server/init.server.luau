@@ -10,6 +10,7 @@ local SERVICE_ORDER = {
 	"GrassService",
 	"PropService",
 	"PlayerDataService",
+	"MetricsService", -- (Milestone 10.1: analytics; requires only PlayerDataService)
 	"MovementService",
 	"EconomyService",
 	"InventoryService",

@@ -23,6 +23,7 @@ local Inventory = require(script.Parent.Parent.Data.Inventory)
 local EconomyService = require(script.Parent.EconomyService)
 local HomeService = require(script.Parent.HomeService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local MetricsService = require(script.Parent.MetricsService)
 
 local InventoryService = {}
 
@@ -161,6 +162,7 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 		HomeService.send(player)
 	end
 	if item then
+		MetricsService.cashOut(player, item.price, item.id, item.category) -- (Milestone 10.1)
 		for _, fn in bought do
 			task.spawn(fn, player, item)
 		end
@@ -245,6 +247,7 @@ function InventoryService.buyBundle(player: Player, bundleId: unknown): Result
 	EconomyService.sendHistory(player)
 	send(player)
 	for _, item in got do
+		MetricsService.cashOut(player, (item :: any).price, (item :: any).id, (item :: any).category) -- (10.1)
 		for _, fn in bought do
 			task.spawn(fn, player, item :: any)
 		end

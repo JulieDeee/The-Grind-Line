@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local MetricsService = require(script.Parent.MetricsService)
 
 local MAX_TRANSACTIONS = 25
 
@@ -40,7 +41,14 @@ function EconomyService.sendHistory(player: Player)
 	end
 end
 
-function EconomyService.addCash(player: Player, amount: number, reason: string): boolean
+-- (Milestone 10.1) `metric`: what the cash is for analytics (MetricsService.cashIn), e.g. a job's
+-- pay { kind = "Pay", id = "CarWash" }.
+function EconomyService.addCash(
+	player: Player,
+	amount: number,
+	reason: string,
+	metric: { kind: string, id: string }?
+): boolean
 	assert(isValidAmount(amount), `EconomyService.addCash: bad amount {amount}`)
 	local ok = PlayerDataService.update(player, function(data)
 		data.Cash += amount
@@ -49,6 +57,9 @@ function EconomyService.addCash(player: Player, amount: number, reason: string):
 	end)
 	if ok then
 		EconomyService.sendHistory(player)
+		if metric then
+			MetricsService.cashIn(player, amount, metric.kind, metric.id)
+		end
 	end
 	return ok
 end

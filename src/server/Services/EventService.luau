@@ -34,6 +34,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local AchievementService = require(script.Parent.AchievementService)
+local MetricsService = require(script.Parent.MetricsService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local JobService = require(script.Parent.JobService)
 local CallService = require(script.Parent.CallService)
@@ -391,6 +392,7 @@ local function reward(rs: RunState, player: Player, part: Part)
 	part.status = "Finished"
 	CallService.setPaused(player, nil)
 	if given then
+		MetricsService.event(player, "EventFinished", 1, event.id) -- (10.1)
 		-- (8.2) who finished this run before you
 		local with = {}
 		for other, p in rs.people do
@@ -438,6 +440,7 @@ local function signIn(rs: RunState, t: number)
 				stats.Joined += 1
 			end
 		end)
+		MetricsService.event(player, "EventJoined", 1, event.id) -- (10.1)
 	end
 end
 

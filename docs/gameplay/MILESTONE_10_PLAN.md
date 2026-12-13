@@ -1,9 +1,9 @@
 # Milestone 10 plan: economy, progression and retention review (approved with revisions, 2026-12-13)
 
 **State:** approved on 2026-12-13 with the revisions below, which **override** the
-recommendations later in this document. Nothing is built yet. The approval message arrived cut off
-in the Westbridge framework list. The rest (the end of that list and anything after it) is still
-to be received; until then, the Robux framework (P8) and the phase order stay as proposed.
+recommendations later in this document (sections 1–11 are the original proposal, kept for the
+record). Phases 10.1–10.6 below are the approved scope. Two features wait for your approval before
+they're built: Welcome Back (a proposal) and Preferred Work (an estimate first).
 
 ## Approved revisions (2026-12-13)
 
@@ -66,7 +66,184 @@ to be received; until then, the Robux framework (P8) and the phase order stay as
   - commercial equipment;
   - employee recruitment and wages;
   - commercial contracts, competitive bidding and recurring service agreements;
-  - business expansion and reinvestment (the message ends here).
+  - business expansion and reinvestment.
+- **Economic guidelines:**
+  - prices come from realistic earning potential and hours of play at each stage;
+  - money already earned in Maplewood keeps its value;
+  - no cash caps, forced spending, money resets or artificial inflation;
+  - employee wages are tied to active, revenue-generating assignments at first;
+  - offline income and recurring operating expenses wait until business ownership is designed;
+  - business accounting stays simple and enjoyable;
+  - players can follow several professions and, later, own several businesses;
+  - no Westbridge gameplay in Milestone 10.
+
+**5. Long-term district progression**
+
+| Levels | District | Focus |
+|---|---|---|
+| 1–10 | Maplewood | Residential assignments, foundational skills, equipment, bicycles, lifestyle |
+| 11–20 | Westbridge | Commercial assignments, qualifications, vehicles, private property, businesses, employees, contracts |
+| 21–30 | Brookhaven | Affluent customers, luxury properties, premium services, business expansion |
+| 31–40 | Industrial district (concept) | Commercial fleets, industrial services, larger operations |
+| 41–50 | Metropolitan district (concept) | Several companies, management, real estate portfolios |
+| 51–60 | Financial district (concept) | Investments, acquisitions, large-scale entrepreneurship |
+
+Levels 31–60 are concepts subject to future approval. At every stage players have meaningful ways
+to earn, spend, save and reinvest.
+
+**6. Robux monetization**
+- **Cosmetic monetization is the initial direction,** but the architecture isn't locked to cosmetics.
+- **Possible future products:**
+  - premium clothing and accessories;
+  - exclusive furniture collections;
+  - vehicle skins and customization;
+  - phone themes;
+  - business branding packages;
+  - premium architectural styles;
+  - more outfit and customization slots;
+  - premium profile customization.
+- **Deferred for future review:** buying in-game cash, VIP memberships, convenience products, other
+  opportunities.
+- **Requirements:**
+  - no paid random rewards;
+  - no high-paying assignments locked behind Robux;
+  - nobody needs Robux to progress;
+  - no live Robux purchases in Milestone 10.
+- Final decisions come closer to public launch, once Levels 1–30 are structurally complete.
+
+**7. Analytics and measurement**
+- Measure, where practical:
+  - time to each level;
+  - average assignment time;
+  - earnings per hour;
+  - job acceptance and decline rates;
+  - the most and least popular assignments;
+  - equipment and vehicle purchase timing;
+  - spending patterns;
+  - training enrollment and completion;
+  - certification completion;
+  - community participation;
+  - session length;
+  - retention;
+  - where players commonly stop.
+- Findings lead to recommendations, never automatic economy changes.
+
+**8. Security and exploits**
+- Document the speed-hack weakness.
+- Address server-authoritative movement validation **before Westbridge development**. Legitimate
+  bicycle travel, fitness speed gains and future motor vehicles must never be flagged.
+- Keep the server-authoritative money and progression systems.
+- Review duplicate rewards, repeated event claims, retention bonus abuse and other exploits.
+- Keep players' financial information private.
+
+**9. Scope and testing**
+- **The XP curve adjustment is removed** from the scope.
+- Reuse existing phone screens, achievements, notifications and assets. No new buildings, extensive
+  content or major new Maplewood features.
+- **All earlier open checks stay open:** published-game, persistence, multiplayer and physical-device.
+- Update the roadmap, the checklist and the testing guide.
+- Test, save, commit, push and document each phase.
+- **Proceed without routine approvals.** Stop for a major gameplay, economic, monetization or
+  architectural decision, or before any feature marked for further review.
+- After the closeout, Milestone 11 waits for your approval. Milestone 11 is Maplewood readiness,
+  performance, security and testing; then Westbridge.
+
+## Approved phases
+
+| Phase | What | State |
+|---|---|---|
+| **10.1 Analytics and the economy model** | `MetricsService` on Roblox's AnalyticsService: economy sources and sinks, a Level 1–10 funnel, job time, acceptance and declines, purchases, courses, certificates, events, sessions. `Util/EconomyModel` and its tests (the audit's tables from the real configs, the cherry-picking check). No gameplay change. | **Done 2026-12-13** (place version 465) |
+| **10.2 Course focus, and two proposals** | About 50% of calls in the course's skill, inside every existing call rule. The Welcome Back proposal and the Preferred Work estimate are written for your approval and **not built**. | **Done 2026-12-13** (version 465); proposals below await you |
+| **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | |
+| **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | |
+| **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | |
+| **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | |
+
+### 10.1 results: what is measured
+
+`Server/MetricsService` logs to Roblox's AnalyticsService (Creator Hub → Analytics). It only
+measures: no payout, price, XP, level or call is changed by it, and it shows nothing to other
+players. In Studio it sends nothing unless the `MetricsDebug` attribute is set on
+ServerScriptService (then it also prints each event, for checking).
+
+| Your measure | How it's logged |
+|---|---|
+| Time to each level | `LevelMinutes` (minutes of play, all visits, when each level is reached); the `Levels` funnel; progression events |
+| Average assignment time | `JobSeconds` (accept → paid), `JobWorkSeconds` (arrive → work done), by job and quality |
+| Artificial waits | `JobWaitSeconds`: seconds held after the work was done, by job |
+| Earnings per hour | Economy sources by job (pay, tip, route), and `SessionCash` with `SessionMinutes` |
+| Acceptance and declines; popular jobs | `CallAnswer` by job and Accepted / Declined / Missed |
+| Equipment and vehicle purchase timing; spending | Economy sinks: the shop as SKU, the item and the level as fields |
+| Training and certification | `CourseStarted`, `CourseDropped`, `CourseFinished`, `Certified`, by skill |
+| Community participation | `EventJoined`, `EventFinished`, by event |
+| Session length; retention | `SessionMinutes`, `SessionJobs`; `DaysAway` on returning; Roblox's own retention charts |
+| Where players stop | The `Levels` funnel (each level once per player) and Roblox's onboarding funnel for new players (joined, first call, first job, Levels 2 and 3) |
+
+- New save fields (filled in automatically for existing players, nothing else changes):
+  `Stats.PlaySeconds` and `LastSeenTime`.
+- The shops hold 115 items, over Roblox's 100 SKUs, so the SKU is the shop and the item is a field.
+- `Util/EconomyModel` reproduces the audit (Intermediate: Level 10 at 80:05, $3,355) and is tested.
+
+**Correction to the proposal (section 3): cherry-picking.** The audit only checked Levels 9–10 for
+an experienced player. The tested model now checks every level and profile, accepting only the 3
+best-paid jobs per minute:
+
+| Level | Beginner | Intermediate | Experienced |
+|---:|---:|---:|---:|
+| 4–6 | −5% to 0% | −15% to −11% | −24% to −18% |
+| 7 | **+9%** | −5% | −16% |
+| 8 | **+20%** | +4% | −9% |
+| 9 | **+17%** | +1% | −12% |
+| 10 | **+12%** | −3% | −16% |
+
+- A slow beginner earns 9–20% more at Levels 7–10 by declining the long jobs (Grounds Gardening,
+  Grounds Mowing, Full Grounds Gardening). Intermediate and experienced players gain at most 4%.
+- It's the same pay-per-minute unevenness as section 2, seen from the player's side. **Nothing is
+  changed:** your rule is to measure first. `JobSeconds` will show whether real players take that
+  long; P3's "raise only" option would remove the gap. A test makes sure it never gets wider.
+
+### 10.2 results
+
+- **Course focus** is in `CallService`, using `Calls.focusOffers`. It chooses only among the offers
+  every existing rule allows (level, customer requirements, reservations, cargo, call safety). If
+  nothing in the course's skill is free, every offer stays, so focus never stops a call ringing.
+  - Tested: 47–53% of calls build the course's skill for Automotive Care, Animal Care, Landscaping
+    and Logistics. Customer Service, which every job gives, is unchanged.
+  - Studio: 3 of 9 calls were car washes during the Automotive Care course (about 0.4 expected
+    without it). With 0 stars no car wash customer would call (both need 1 star), and focus
+    correctly fell back to other work.
+
+## Awaiting your approval (not built)
+
+### Welcome Back: proposal
+
+| | Proposed |
+|---|---|
+| Who | A player returning after **3 days or more** away (`LastSeenTime`, measured since 10.1). Not on a first visit. |
+| Bonus | **+25% regular XP** (not cash, not skill XP) on finished assignments |
+| How long | The **next 5 finished assignments**, with no timer, so there's no rush. It doesn't carry into a second bonus. |
+| How often | At most once in any 7 days |
+| Same for any absence | 3 days or 3 months away gives the same bonus, so staying away longer never earns more |
+| What it's worth | About 1¼ assignments' XP in total. Never worth staying away for: 3 days of not playing would cost far more. |
+| Level 10 players | It still applies; regular XP past Level 10 is the banked XP the roadmap's rule already covers. It doesn't count toward any leaderboard. |
+| Shown | A line on the Grind Line app ("Welcome back: +25% XP on your next 5 jobs") and on the job reward card. Optionally a "welcome back" text from the player's most-visited customer (existing Messages app). |
+| Estimate | 2–3 hours, plus tests and a Studio check |
+
+### Preferred Work: evaluation and estimate
+
+- **What it would be:** an optional setting on the Skills app's Career tab: "Preferred work:
+  Landscaping" (any of the seven skills) or "No preference" (the default). It can be changed or
+  removed at any time, and it doesn't expire.
+- **Effect:** the same mechanism as course focus. A share of calls go to the preferred skill's jobs,
+  within every call rule, and the rest stay other work.
+  - Recommended share: **40%**, below a course's 50%, so a course still noticeably helps.
+  - While a course is on, the course's skill takes priority (one focus at a time, never stacked).
+- **Why it's safe:** pay, XP and skill XP are unchanged; it only chooses among allowed calls.
+  Players who prefer a well-paid skill still get the long jobs half the time.
+- **Estimate: 3–4 hours.**
+  - server rule (reusing `Calls.focusOffers`) and a save setting: about 1 hour;
+  - the Career tab row with a skill picker (reusing the Skills app's cards): about 1.5 hours;
+  - tests, Studio check and docs: about 1–1.5 hours.
 
 **Found since (2026-12-13): the car wash's minimum time is an artificial wait.**
 - You noticed that after finishing a car wash you wait for the job to end. Measured in Studio:
@@ -79,8 +256,9 @@ to be received; until then, the Robux framework (P8) and the phase order stay as
 - **Done 2026-12-13 (your decision):** the Car Wash minimum is now 10 seconds (was 35). Pay, XP
   and skill XP are unchanged. Retested in Studio: the work took 27.7 s and the job was paid 0.4 s
   later.
-- **Phase 10.1** measures every job's fastest real time and sets each minimum just under it. Other
-  jobs may have the same wait. That fits the "no artificial waiting periods" rule.
+- **Phase 10.1** records, for every finished job, how long the player was held after the work was
+  done. If other jobs show the same wait, their minimums come to you with the data. Minimums aren't
+  payouts or thresholds, but they're changed only with your approval, as this one was.
 
 **Aim:** check that Maplewood's economy and progression hold up, fix what doesn't with the
 smallest changes, add gentle reasons to come back, and set the economic rules Westbridge will be
@@ -200,10 +378,11 @@ Pay plus tips, accepting every call:
 - **Income doubles from Level 1 to Level 10, and skill roughly doubles it again.** An experienced
   player earns about twice what a beginner earns at the same level. That gap comes from skill
   (speed and quality), not from purchases, which is the right shape.
-- **Cherry-picking doesn't pay.** A Level 9–10 player who declines everything except the three
-  best-paid jobs per minute makes about $4,000–4,100 an hour, against about $4,700 for taking every
-  call, because each decline costs about 25 seconds (the 20-second wait and the ring). Declining
-  costs no stars, and that's fine.
+- **Cherry-picking doesn't pay** for an experienced player. A Level 9–10 player who declines
+  everything except the three best-paid jobs per minute makes about $4,000–4,100 an hour, against
+  about $4,700 for taking every call, because each decline costs about 25 seconds (the 20-second
+  wait and the ring). Declining costs no stars, and that's fine. *(Corrected in 10.1: a slow
+  beginner does gain 9–20% at Levels 7–10. See "10.1 results" at the top.)*
 
 ## 4. Time to Level 10
 

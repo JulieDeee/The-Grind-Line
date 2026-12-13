@@ -78,6 +78,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local EconomyService = require(script.Parent.EconomyService)
+local MetricsService = require(script.Parent.MetricsService)
 local ContactService = require(script.Parent.ContactService)
 local EquipmentService = require(script.Parent.EquipmentService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -146,6 +147,8 @@ type Job = {
 	acceptedAt: number,
 	-- Set when the player arrives (Working):
 	startedAt: number?,
+	-- (Milestone 10.1) os.clock() when the last step was done (MetricsService: any wait after it)
+	workDoneAt: number?,
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	guiding: boolean?, -- the guide is leading to dirty glass left (window cleaning)
@@ -1843,7 +1846,12 @@ local function settlePartial(player: Player, job: Job): string?
 	if count == 0 or pay <= 0 then
 		return nil
 	end
-	EconomyService.addCash(player, pay, `Job: {def.displayName} ({count} of {#parcels})`)
+	EconomyService.addCash(
+		player,
+		pay,
+		`Job: {def.displayName} ({count} of {#parcels})`,
+		{ kind = "Route", id = job.jobId }
+	)
 	PlayerDataService.update(player, function(d)
 		d.Stats.BaseEarnings += pay
 		d.Stats.PackagesDelivered += count
@@ -2295,10 +2303,16 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
-	EconomyService.addCash(player, pay, `Job: {def.displayName}`)
+	EconomyService.addCash(player, pay, `Job: {def.displayName}`, { kind = "Pay", id = job.jobId })
 	if tip > 0 then
-		EconomyService.addCash(player, tip, `Tip: {if npc then npc.displayName else def.displayName}`)
+		EconomyService.addCash(
+			player,
+			tip,
+			`Tip: {if npc then npc.displayName else def.displayName}`,
+			{ kind = "Tip", id = job.jobId }
+		)
 	end
+	MetricsService.jobFinished(player, job.jobId, tier, job.acceptedAt, job.startedAt, job.workDoneAt)
 	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	PlayerDataService.update(player, function(d)
@@ -2348,6 +2362,7 @@ function JobService.abandon(player: Player)
 		return
 	end
 	ReputationService.recordJobAbandoned(player)
+	MetricsService.event(player, "JobQuit", 1, jobs[player].jobId) -- (10.1)
 	finish(player, false, "Assignment abandoned  ·  −1 ★", "Quit")
 end
 
@@ -2432,6 +2447,9 @@ local function advance(player: Player, job: Job, tidied: { number })
 		local previous = def.steps[job.step]
 		job.step = Steps.current(job.steps, job.counts)
 		job.stepStartedAt = os.clock()
+		if job.step > #job.steps and not job.workDoneAt then
+			job.workDoneAt = os.clock() -- (10.1) the work is done; any wait for the minimum time follows
+		end
 		local nextStep = def.steps[job.step]
 		if nextStep and nextStep.tool ~= previous.tool then
 			EquipmentService.give(player, nextStep.tool, aheadOf(job, job.step))

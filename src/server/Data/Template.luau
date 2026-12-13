@@ -48,6 +48,8 @@ export type PlayerData = {
 		-- routes (ByJob), and the most packages on one finished route.
 		PackagesDelivered: number,
 		LargestRoute: number,
+		-- (Milestone 10.1) seconds of play, all visits (MetricsService; time to each level)
+		PlaySeconds: number,
 	},
 	Bank: {
 		Transactions: { Transaction }, -- newest first, capped
@@ -119,6 +121,8 @@ export type PlayerData = {
 	MessageState: { [string]: any },
 	FirstJoinTime: number,
 	LastJoinTime: number,
+	-- (Milestone 10.1) os.time() the player was last in the game (MetricsService, every 30 s): days away
+	LastSeenTime: number,
 }
 
 export type EventStats = {
@@ -147,6 +151,7 @@ local Template: PlayerData = {
 		ByJob = {},
 		PackagesDelivered = 0,
 		LargestRoute = 0,
+		PlaySeconds = 0,
 	},
 	Bank = {
 		Transactions = {},
@@ -194,6 +199,7 @@ local Template: PlayerData = {
 	},
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
+	LastSeenTime = 0,
 }
 
 return Template

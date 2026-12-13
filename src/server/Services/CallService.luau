@@ -13,6 +13,8 @@
 --     less often), then a customer who wants it: their level and star requirements met and their
 --     property free (JobService reserves it while ringing). See Calls.pickOffer.
 --   * Quitting a job: the normal wait, longer when the player keeps quitting (Calls.gapAfterQuit).
+--   * (Milestone 10.2) On a training course, about half of calls are for jobs that build its skill
+--     and half are other work (Calls.focusOffers), chosen among the offers every rule allows.
 --   * Off duty (the switch in the Grind Line app): no calls ring. Going off duty while a call rings
 --     declines it (no penalty); a job already taken carries on. Back on duty, a call comes a few
 --     seconds later. Off duty lasts for the session.
@@ -31,9 +33,12 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
+local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
+local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local ContactService = require(script.Parent.ContactService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local MetricsService = require(script.Parent.MetricsService)
 local JobService = require(script.Parent.JobService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
@@ -228,6 +233,11 @@ local function offerNext(player: Player, s: State)
 	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
+	-- (Milestone 10.2) Course focus: on a course, about half of calls build its skill.
+	local data = PlayerDataService.get(player)
+	local courseId = data and Qualifications.active(data, QualConfig.courseById)
+	local course = courseId and QualConfig.courseById[courseId]
+	offers = Calls.focusOffers(offers, course and course.skill, Jobs, rng:NextNumber())
 	local pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
 		return rng:NextNumber()
 	end)
@@ -279,6 +289,7 @@ local function answer(player: Player, s: State, status: Calls.Status, gapSeconds
 	s.ringing = nil
 	call.status = status
 	call.ringEndsAt = nil
+	MetricsService.call(player, call.jobId, status) -- (10.1) acceptance, declines, popularity
 	if status == "Accepted" then
 		s.active = call
 	else

@@ -199,4 +199,39 @@ function Calls.statusLabel(status: Status): string
 	return "Not finished"
 end
 
+-- (Milestone 10.2) Course focus: while a player is on a training course, about this share of calls
+-- are for jobs that build the course's skill (approved 2026-12-13). The rest are other work, so
+-- players still get opportunities outside their profession.
+Calls.COURSE_FOCUS_SHARE = 0.5
+
+-- Course focus: narrows the offers to the jobs that build `skill` (roll < share) or to the others
+-- (roll >= share). Every offer already passed every call rule (level, customer, reservation, cargo);
+-- this only chooses among them. If either side has nothing free right now, all offers stay, so focus
+-- never stops a call ringing. `jobs` is Config/Jobs.
+function Calls.focusOffers(
+	offers: { Offer },
+	skill: string?,
+	jobs: { [string]: any },
+	roll: number,
+	share: number?
+): { Offer }
+	if not skill then
+		return offers
+	end
+	local inSkill, other = {}, {}
+	for _, offer in offers do
+		local job = jobs[offer.jobId]
+		local gives = job and job.skills and job.skills[skill]
+		if type(gives) == "number" and gives > 0 then
+			table.insert(inSkill, offer)
+		else
+			table.insert(other, offer)
+		end
+	end
+	if #inSkill == 0 or #other == 0 then
+		return offers
+	end
+	return if roll < (share or Calls.COURSE_FOCUS_SHARE) then inSkill else other
+end
+
 return Calls

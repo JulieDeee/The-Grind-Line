@@ -29,6 +29,7 @@ local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local AchievementService = require(script.Parent.AchievementService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local MetricsService = require(script.Parent.MetricsService)
 local ProfessionalService = require(script.Parent.ProfessionalService)
 
 local CareerService = {}
@@ -166,6 +167,7 @@ local function enroll(player: Player, courseId: unknown)
 	end)
 	if started then
 		toast(player, `Course started: {course.name}`)
+		MetricsService.event(player, "CourseStarted", 1, course.skill) -- (10.1)
 		print(`[Career] {player.Name} started {course.id}`)
 	end
 	refresh(player)
@@ -182,6 +184,7 @@ local function drop(player: Player)
 	end)
 	if dropped then
 		toast(player, `Course dropped: {QualConfig.courseById[dropped].name}`)
+		MetricsService.event(player, "CourseDropped", 1, QualConfig.courseById[dropped].skill) -- (10.1)
 		print(`[Career] {player.Name} dropped {dropped}`)
 	end
 	refresh(player)
@@ -211,6 +214,7 @@ local function certify(player: Player, certId: unknown)
 		Net.event("CareerUpdate")
 			:FireClient(player, "Certified", { id = cert.id, name = cert.name, skill = cert.skill })
 		print(`[Career] {player.Name} certified {cert.id}`)
+		MetricsService.event(player, "Certified", 1, cert.skill) -- (10.1)
 		AchievementService.check(player)
 		CareerService.certificatesChanged()
 	end
@@ -245,6 +249,7 @@ local function onJob(player: Player, info: { [string]: any })
 		local course = QualConfig.courseById[courseId]
 		if result == "Finished" then
 			toast(player, `Course complete: you're trained in {skillName(course.skill)}`)
+			MetricsService.event(player, "CourseFinished", 1, course.skill) -- (10.1)
 			print(`[Career] {player.Name} finished {course.id}`)
 		else
 			toast(player, `{course.name}: {jobs} of {course.jobs} assignments`)
