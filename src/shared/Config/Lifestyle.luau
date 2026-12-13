@@ -483,9 +483,9 @@ Lifestyle.MADE_CLOTHING = {
 	MaplewoodProfessionalCap = true,
 } :: { [string]: boolean }
 
--- Whether given pieces (the level 10 cap) are handed out yet. Off until Phase 7.5, which adds the
--- level 10 milestone and its presentation; the cap is made and wearable once owned.
-Lifestyle.GRANTS_ON = false
+-- Whether given pieces (the level 10 cap) are handed out. On since Phase 7.5, which added the level
+-- 10 milestone and its presentation (Config/Milestones).
+Lifestyle.GRANTS_ON = true -- (Phase 7.5: the level 10 milestone is in)
 
 -- Flat art (a classic shirt or pants template, 585 x 559) for the 2D pieces that are made.
 Lifestyle.ART = {

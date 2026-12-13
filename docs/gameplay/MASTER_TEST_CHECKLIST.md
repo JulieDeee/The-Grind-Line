@@ -590,6 +590,26 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | Studio (play): console has no script errors | Claude | ✅ |
 | Rojo: Studio matches disk (134 scripts) | Claude | ✅ |
 
+**Phase 7.5 (2026-12-12): level 10, Maplewood Professional.** Screenshots: notes folder, `phase75-level10/`.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: the milestone and its card entries; the achievement (level 10, no rewards, no toast); Mr. Collins's message (once, kept, never trimmed, no reserved kinds switched on); the work history (every figure, missing data, ties, unknown jobs); the cap (never sold, no bonuses); XP at the cap; older tests updated for Skills, `GRANTS_ON` and the Milestone kind | Claude | ✅ 214 passed |
+| Studio (play): level 9 to 10 through real jobs; the milestone card only after the last job's reward; the work figures right (3 jobs, $300, tips $25, 96%, 1 perfect, 3 customers, ★3, 179 XP) | Claude | ✅ |
+| Studio (play): the card waits during a job (came 0.5 s after the reward), during a ringing call (came 1.5 s after declining) and while gathered for the Running Club (came 2.4 s after leaving) | Claude | ✅ |
+| Studio (play): not dismissed, the card comes back when the server is asked again (the next visit); dismissed, it never comes again, also after respawning | Claude | ✅ |
+| Studio (play): an existing level 10 save (dev `Professional Reset`): one "New in Maplewood" card, the cap, the achievement and one message given once; cash unchanged | Claude | ✅ |
+| Studio (play): respawn gives no second cap, message or achievement; cash unchanged | Claude | ✅ |
+| Studio (play): the cap in the Wardrobe, free, not worn; Wear and Remove; the card's Open goes to the Wardrobe | Claude | ✅ |
+| Studio (play): the achievement owned with its time; no separate toast | Claude | ✅ |
+| Studio (play): Mr. Collins's message: exact text, unread and badged, Open Skills opens the app | Claude | ✅ |
+| Studio (play): the Skills app: Overview, My Skills (zero-XP skills shown, a skill opened), Career; updates live after a job at level 10 | Claude | ✅ |
+| Studio (play): regular XP at level 10: TotalXP 1,375 → 1,420 after a job, still level 10 · MAX; skill XP as usual | Claude | ✅ |
+| Studio (play): the card on an iPhone 17 Pro screen (Device Simulator, sideways): fits, text clear of the buttons, list scrolls (taps can't be sent in the simulator) | Claude | ✅ looked at |
+| Studio (play): regression during these tests: jobs, calls, Messages, the Wardrobe and the Running Club gathering worked as before | Claude | ✅ |
+| Studio (play): console has no script errors | Claude | ✅ |
+| Rojo: Studio matches disk (138 scripts) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -599,7 +619,9 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | ⏳ Clothing seen by the other player; "My own avatar" restores the original look | Part B |
 | ⏳ Two players: each sees the other's cap, jacket and runners; each one's Wardrobe, purchases and Bank are their own; one's Try on isn't seen as bought | Part B |
 | ⏳ An outfit comes back after rejoining; a Try on is not kept after rejoining (published game; Studio doesn't save) | You (Part C) |
-| ⏳ The level 10 cap given once on reaching 10 and to a player already at 10 (it's made; the award is switched on in Phase 7.5) | Claude (7.5), then you (Part C) |
+| ⏳ The level 10 milestone in the published game: the cap, achievement and Collins message kept after rejoining and never given twice; a player already at 10 gets the card on their next visit (tested in Studio, which doesn't save) | You (Part C) |
+| ⏳ Two players: each gets only their own milestone card, cap, achievement and message | Part B |
+| ⏳ On a phone: the milestone card (scroll, Open buttons, Continue), the Skills app's tabs and skill cards, the cap in the Wardrobe | You (Part D) |
 | ⏳ Dressed while working: a whole job done dressed; the dog leash and the mower looked at (handed out and built, not photographed) | Claude |
 | ⏳ A complete Running Club run dressed; its rewards, XP, skill XP, reputation and Fitness the same as undressed | Claude |
 | ⏳ The 12 newer pieces on R15 classic, Rthro-shaped, slim and R6 bodies (checked on the player's own R15 only; the samples were checked on all five) | Claude |
@@ -621,7 +643,12 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 3. A real phone check (Part D).
 4. The 12 newer pieces on R15 classic, Rthro-shaped, slim and R6 bodies.
 5. A complete Running Club run while dressed.
-6. The actual level 10 cap award (switched on in Phase 7.5).
+6. The actual level 10 cap award (switched on and tested in Studio in Phase 7.5; the published
+   game is still to do).
+
+**Carried to Phase 7.6 (from the Phase 7.4 and 7.5 approvals).** Rows above: messages kept in the
+published game, two players each seeing only their own messages, a real phone, and the level 10
+milestone in the published game, with two players and on a phone.
 
 The 7.3 loading delay is fixed (Phase 7.4 above) and the beanie look is backed up
 ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).

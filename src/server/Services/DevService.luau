@@ -22,6 +22,7 @@ local JobService = require(script.Parent.JobService)
 local MessageService = require(script.Parent.MessageService)
 local MovementService = require(script.Parent.MovementService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local ProfessionalService = require(script.Parent.ProfessionalService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 local UnlockService = require(script.Parent.UnlockService)
@@ -122,6 +123,14 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			return
 		end
 		report(player, `Messages {arg[1]}: {tostring(MessageService.dev(player, arg[1], arg[2]))}`)
+	end,
+	-- Level 10 (7.5): { "Reset" } takes back the milestone's cap, achievement, message and card, as
+	-- for a save already at level 10 before Phase 7.5.
+	Professional = function(player, arg)
+		if type(arg) ~= "table" or type(arg[1]) ~= "string" then
+			return
+		end
+		report(player, `Professional {arg[1]}: {tostring(ProfessionalService.dev(player, arg[1]))}`)
 	end,
 	SetStars = function(player, stars)
 		if type(stars) ~= "number" then

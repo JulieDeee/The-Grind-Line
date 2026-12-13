@@ -28,6 +28,8 @@ export type State = {
 	LastShop: number?,
 	LastCommunity: number?,
 	LastAny: number?, -- the last routine message (not thank-yous)
+	-- (Milestone 7.5) milestone id -> when its message was sent (Config/Milestones); once ever
+	Milestones: { [string]: number },
 }
 
 export type Outgoing = {
@@ -58,7 +60,7 @@ local function num(v: unknown): number?
 end
 
 function MessageRules.emptyState(): State
-	return { Intros = {}, Advertised = {}, Community = {}, ThanksBy = {}, ShopBy = {} }
+	return { Intros = {}, Advertised = {}, Community = {}, ThanksBy = {}, ShopBy = {}, Milestones = {} }
 end
 
 -- A saved state as it should be (old saves and bad values made safe).
@@ -76,6 +78,7 @@ function MessageRules.cleanState(raw: unknown): State
 		LastShop = num(r.LastShop),
 		LastCommunity = num(r.LastCommunity),
 		LastAny = num(r.LastAny),
+		Milestones = numberMap(r.Milestones),
 	}
 end
 

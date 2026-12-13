@@ -360,4 +360,24 @@ MessageTexts.COMMUNITY = {
 	},
 } :: { CommunityMessage }
 
+-- (Milestone 7.5) A career milestone's message (Config/Milestones `message`), sent once. Westbridge is
+-- named as something for later, never as a place to go or work now.
+export type MilestoneMessage = {
+	from: string,
+	text: string,
+	button: { Label: string, Kind: string, Target: string }?,
+}
+
+MessageTexts.MILESTONES = {
+	MaplewoodProfessional = {
+		from = "Collins",
+		text = "Congratulations! You've made quite a name for yourself here in Maplewood. Several local "
+			.. "businesses have mentioned your excellent work.\n\nThere are bigger opportunities beyond our "
+			.. "neighborhood, and I believe you're ready for the next step.\n\nKeep building your "
+			.. "experience. When the time comes, I'd like to introduce you to some opportunities in "
+			.. "Westbridge.\n\nYou've earned it.",
+		button = { Label = "Open Skills", Kind = "OpenApp", Target = "Skills" },
+	},
+} :: { [string]: MilestoneMessage }
+
 return MessageTexts

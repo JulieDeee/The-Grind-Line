@@ -64,8 +64,7 @@ local LIST: { AppDef } = {
 		name = "Skills",
 		icon = "🎓",
 		color = { 234, 88, 12 },
-		unlockLevel = 10,
-		available = false,
+		unlockLevel = 10, -- (Milestone 7.5) with Maplewood Professional
 	},
 }
 

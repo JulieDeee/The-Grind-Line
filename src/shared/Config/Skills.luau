@@ -18,7 +18,8 @@
 
 local Skills = {}
 
-export type SkillDef = { id: string, name: string }
+-- `icon` and `description` are for the Skills app (Milestone 7.5); they change nothing else.
+export type SkillDef = { id: string, name: string, icon: string, description: string }
 export type Award = { [string]: number }
 export type Record = {
 	jobs: number, -- finished jobs that awarded this skill (including the backfill)
@@ -44,13 +45,48 @@ Skills.RECENT_COUNT = 20
 
 -- In the order the Skills app will show them.
 Skills.LIST = {
-	{ id = "Landscaping", name = "Landscaping" },
-	{ id = "PropertyMaintenance", name = "Property Maintenance" },
-	{ id = "Cleaning", name = "Cleaning" },
-	{ id = "AutomotiveCare", name = "Automotive Care" },
-	{ id = "AnimalCare", name = "Animal Care" },
-	{ id = "Logistics", name = "Logistics" },
-	{ id = "CustomerService", name = "Customer Service" },
+	{
+		id = "Landscaping",
+		name = "Landscaping",
+		icon = "🌿",
+		description = "Lawns, gardens, leaves and grounds: keeping Maplewood's outdoor spaces neat.",
+	},
+	{
+		id = "PropertyMaintenance",
+		name = "Property Maintenance",
+		icon = "🔧",
+		description = "Looking after buildings: fences, siding, paths and windows.",
+	},
+	{
+		id = "Cleaning",
+		name = "Cleaning",
+		icon = "🧽",
+		description = "Homes, floors, windows and grounds left spotless.",
+	},
+	{
+		id = "AutomotiveCare",
+		name = "Automotive Care",
+		icon = "🚗",
+		description = "Washing and caring for the neighborhood's cars.",
+	},
+	{
+		id = "AnimalCare",
+		name = "Animal Care",
+		icon = "🐕",
+		description = "Walking and looking after Maplewood's dogs, one or a whole group.",
+	},
+	{
+		id = "Logistics",
+		name = "Logistics",
+		icon = "📦",
+		description = "Picking up orders and delivering them on time, in good shape.",
+	},
+	{
+		id = "CustomerService",
+		name = "Customer Service",
+		icon = "🤝",
+		description = "Every job you finish: being reliable, friendly and easy to work with.",
+	},
 } :: { SkillDef }
 
 local known: { [string]: boolean } = {}

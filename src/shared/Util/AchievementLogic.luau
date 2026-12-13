@@ -45,11 +45,15 @@ AchievementLogic.STATS = {
 	end,
 } :: { [string]: (data: any) -> number }
 
--- Every statistic's current value.
-function AchievementLogic.stats(data: any): { [string]: number }
+-- Every statistic's current value. `extra`: statistics the server works out from other configs
+-- (PlayerLevel, from TotalXP and Config/Levels), which this module can't require.
+function AchievementLogic.stats(data: any, extra: { [string]: number }?): { [string]: number }
 	local out = {}
 	for id, read in AchievementLogic.STATS do
 		out[id] = read(data)
+	end
+	for id, n in extra or {} do
+		out[id] = count(n)
 	end
 	return out
 end
@@ -66,13 +70,14 @@ function AchievementLogic.unlock(
 	data: any,
 	list: { AchievementLike },
 	now: number,
-	backfilled: boolean
+	backfilled: boolean,
+	extra: { [string]: number }?
 ): { string }
 	if type(data.Achievements) ~= "table" then
 		data.Achievements = {}
 	end
 	local owned = data.Achievements
-	local stats = AchievementLogic.stats(data)
+	local stats = AchievementLogic.stats(data, extra)
 	local new = {}
 	for _, a in list do
 		if owned[a.id] == nil and AchievementLogic.met(a, stats) then
@@ -122,7 +127,11 @@ end
 
 -- What the client gets: owned achievements ({ at, backfilled }) and the statistics, copied so the
 -- save itself never leaves the server.
-function AchievementLogic.view(data: any, list: { AchievementLike }): { [string]: any }
+function AchievementLogic.view(
+	data: any,
+	list: { AchievementLike },
+	extra: { [string]: number }?
+): { [string]: any }
 	local owned = {}
 	local saved = if type(data) == "table" and type(data.Achievements) == "table"
 		then data.Achievements
@@ -133,7 +142,7 @@ function AchievementLogic.view(data: any, list: { AchievementLike }): { [string]
 			owned[a.id] = { at = count(o.At), backfilled = o.Backfilled == true }
 		end
 	end
-	return { loaded = type(data) == "table", owned = owned, stats = AchievementLogic.stats(data) }
+	return { loaded = type(data) == "table", owned = owned, stats = AchievementLogic.stats(data, extra) }
 end
 
 -- The single notice for achievements credited on joining (never one per achievement).

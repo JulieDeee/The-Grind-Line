@@ -34,6 +34,7 @@ local CommunityApp = require(script.Parent.CommunityApp)
 local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
+local SkillsApp = require(script.Parent.SkillsApp)
 local HomeController = require(script.Parent.HomeController)
 
 local player = Players.LocalPlayer
@@ -933,6 +934,7 @@ local function openApp(id: string)
 		HomeApp.reset()
 	end
 	MessagesApp.reset()
+	SkillsApp.reset(id) -- (7.5) the Overview, with the latest history
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -2003,6 +2005,17 @@ function PhoneController.OpenShop(category: string?, itemId: string?, buy: boole
 	openShop(category, itemId, buy)
 end
 
+-- (Milestone 7.5) Opens Inventory on its Wardrobe tab (the level 10 card's cap line).
+function PhoneController.OpenWardrobe()
+	ShopApps.showWardrobe()
+	PhoneController.Open("Inventory")
+end
+
+-- Is a call ringing right now? (The level-up card waits for it.)
+function PhoneController.IsRinging(): boolean
+	return calls.ringing ~= nil
+end
+
 function PhoneController.Close()
 	setOpen(false)
 end
@@ -2167,6 +2180,22 @@ function PhoneController.Start()
 		end,
 	})
 	for appId, screen in MessagesApp.screens do
+		APP_SCREENS[appId] = screen
+	end
+	-- The Skills app (Milestone 7.5).
+	SkillsApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		renderApp = renderApp,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	for appId, screen in SkillsApp.screens do
 		APP_SCREENS[appId] = screen
 	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)

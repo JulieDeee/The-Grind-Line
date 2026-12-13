@@ -13,8 +13,8 @@
 --
 -- Clothing is cosmetic only: nothing here touches pay, XP, skill XP, reputation, Fitness, speed or
 -- collision. The level 10 cap is given here, once, to anyone at level 10 (on reaching it or on
--- joining), once Lifestyle.GRANTS_ON is switched on with the rest of the level 10 milestone
--- (Phase 7.5).
+-- joining; Lifestyle.GRANTS_ON, on since Phase 7.5, with ProfessionalService's milestone). It's
+-- owned, never put on: the player chooses to wear it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -94,8 +94,8 @@ local function endPreview(player: Player)
 	previews[player] = nil
 end
 
--- Gives the pieces due at the player's level (the level 10 cap), once. Only once given pieces are
--- switched on (Lifestyle.GRANTS_ON, Phase 7.5).
+-- Gives the pieces due at the player's level (the level 10 cap), once, free (no Bank entry). Only
+-- while given pieces are switched on (Lifestyle.GRANTS_ON, on since Phase 7.5).
 function WardrobeService.grant(player: Player): { string }
 	local given: { string } = {}
 	local level = player:GetAttribute("Level")

@@ -347,3 +347,29 @@ Small, about half a day with a Studio test:
 | Lune tests: every tier and boundary, rounding, the rolling 20, averages, the backfill step, saves already at version 3 | about 100 lines |
 
 No change to pay, tips, player XP, levels or stars.
+
+## The Skills app (2026-12-12, Milestone 7.5)
+
+The Skills app opens at level 10 with Maplewood Professional. It is read-only: skill XP, the
+job-to-skill mappings, the quality multipliers, pay, regular XP and reputation are unchanged. The
+only config change is an icon and a one-line description for each skill in `Config/Skills`.
+
+- **Overview:**
+  - the recognition card;
+  - total professional experience (the seven skills' XP added up);
+  - the three strongest skills;
+  - the work history. All of it comes from saved figures (`Util/WorkHistory`), and anything
+    missing shows as unavailable.
+- **My Skills:** all seven skills, including any with 0 XP.
+  - Each card shows the icon, name, XP and a bar. The bars compare skills with each other, are not
+    levels, and the app says so.
+  - Tapping a skill opens its description, its job types, jobs finished, average quality and
+    perfect jobs (from `SkillStats`).
+- **Career:** information only. Skill levels, professional training, certifications and career
+  opportunities are shown as "Coming later", with no thresholds.
+
+Average quality in the work history uses Customer Service's record. Every job gives Customer
+Service XP, so it covers every rated job. Quality has been recorded since 2026-12-10; when a player
+has older, unrated jobs, the app says how many jobs the average covers.
+
+The server sends the figures (`GetSkills`) and pushes updates after every job (`SkillsUpdate`).

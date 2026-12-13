@@ -210,6 +210,40 @@ local function startFor(player: Player)
 	MessageService.send(player)
 end
 
+-- (Milestone 7.5) A career milestone's one message (Mr. Collins at level 10, MessageTexts.MILESTONES):
+-- added to the inbox and remembered in the same save update, so it's sent once, on any server, and
+-- never lost. Its kind is kept when the inbox trims. Not held during a job: it only adds to the
+-- badge. Returns true if it was sent now.
+function MessageService.milestone(player: Player, id: string): boolean
+	local def = MessageTexts.MILESTONES[id]
+	if not def then
+		return false
+	end
+	local sent = false
+	PlayerDataService.update(player, function(d)
+		local state = stateOf(d)
+		if state.Milestones[id] then
+			return
+		end
+		local now = os.time()
+		if Inbox.add(boxOf(d), Messages, "Milestone", def.from, def.text, now, def.button) then
+			state.Milestones[id] = now
+			sent = true
+		end
+	end)
+	if sent then
+		MessageService.send(player)
+	end
+	return sent
+end
+
+-- Has this milestone's message been sent?
+function MessageService.milestoneSent(player: Player, id: string): boolean
+	local data = PlayerDataService.get(player)
+	local state = data and (data :: any).MessageState
+	return type(state) == "table" and type(state.Milestones) == "table" and state.Milestones[id] ~= nil
+end
+
 -- Is now a bad moment for a routine message? (Only the badge changes either way, but nothing new
 -- arrives mid-job or mid-run.)
 local function occupied(player: Player): boolean

@@ -54,6 +54,8 @@ local MessageTexts = require("../src/shared/Config/MessageTexts")
 local MessageRules = require("../src/shared/Util/MessageRules")
 local HomeLayout = require("../src/shared/Util/HomeLayout")
 local Outfit = require("../src/shared/Util/Outfit")
+local Milestones = require("../src/shared/Config/Milestones")
+local WorkHistory = require("../src/shared/Util/WorkHistory")
 local Pacing = require("../src/shared/Util/Pacing")
 
 local passed, failed = 0, 0
@@ -3762,7 +3764,14 @@ test("achievements: the seven Running Club medals, configured in full", function
 		{ "Maplewood Legend", 100, "Gold" },
 		{ "Elite Athlete", 150, "Elite" },
 	}
-	eq(#Achievements.LIST, #expected, "how many")
+	local medals = {}
+	for _, a in Achievements.LIST do
+		if a.group == "Running Club" then
+			table.insert(medals, a)
+		end
+	end
+	eq(#medals, #expected, "how many medals")
+	eq(#Achievements.LIST, #expected + 1, "and Maplewood Professional (7.5)")
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
 		categories[c.id] = true
@@ -3770,7 +3779,7 @@ test("achievements: the seven Running Club medals, configured in full", function
 	for _, id in { "Career", "Business", "Fitness", "Community", "Wealth", "Lifestyle", "Exploration" } do
 		eq(categories[id], true, `category {id}`)
 	end
-	for i, a in Achievements.LIST do
+	for i, a in medals do
 		eq(a.name, expected[i][1], `name {i}`)
 		eq(a.requirement.count, expected[i][2], `{a.name} runs`)
 		eq(a.requirement.stat, "RunningClubRuns", `{a.name} counts finished runs`)
@@ -3881,11 +3890,11 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	eq(pct(0), 0, "0 of 7")
-	eq(pct(1), 14, "1 of 7")
-	eq(pct(4), 57, "4 of 7")
-	eq(pct(6), 86, "6 of 7")
-	eq(pct(7), 100, "all")
+	eq(pct(0), 0, "0 of 8")
+	eq(pct(1), 13, "1 of 8")
+	eq(pct(4), 50, "4 of 8")
+	eq(pct(7), 88, "7 of 8")
+	eq(pct(8), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -3911,9 +3920,12 @@ test("achievements: saved, checked after each confirmed run, and nothing paid", 
 		"checked after a reward"
 	)
 	local service = fs.readFile("src/server/Services/AchievementService.luau")
-	for _, word in { "Cash", "TotalXP", "Fitness", "Stars", "SkillXP", "WalkSpeed", "MarketplaceService" } do
+	for _, word in { "Cash", "Fitness", "Stars", "SkillXP", "WalkSpeed", "MarketplaceService" } do
 		eq(service:find(word, 1, true), nil, `the service never touches {word}`)
 	end
+	-- (7.5) it reads TotalXP for the level, never changes it
+	eq(service:find("TotalXP +=", 1, true), nil, "never adds XP")
+	eq(service:find("TotalXP =", 1, true), nil, "never sets XP")
 	eq(service:find("run(player, true)", 1, true) ~= nil, true, "past progress checked on joining")
 end)
 
@@ -4106,6 +4118,7 @@ local function unlockEntries()
 		jobs = Jobs,
 		npcs = NPCs,
 		events = Events.LIST,
+		milestones = Milestones.LIST,
 	})
 end
 
@@ -4138,7 +4151,8 @@ end)
 
 test("unlocks: only what's really in the game is announced", function()
 	local open = keysOf(Unlocks.openAt(unlockEntries(), 99))
-	eq(open["App:Skills"], nil, "Skills (Coming soon) not announced")
+	eq(open["App:Skills"] ~= nil, true, "Skills is announced (Milestone 7.5)")
+	eq(open["Milestone:MaplewoodProfessional"] ~= nil, true, "so is Maplewood Professional")
 	eq(open["App:Messages"] ~= nil, true, "Messages is announced (Milestone 7.4)")
 	eq(open["App:Garage"] ~= nil, true, "the Garage is announced (Milestone 6.3)")
 	eq(open["Item:CruiserBicycle"] ~= nil, true, "so is the bike")
@@ -4195,6 +4209,8 @@ test("unlocks: Grind Line's badge stays for missed calls (job types are card-onl
 		if e.app == "GrindLine" and e.kind == "Opportunity" then
 			grindLine += 1
 			eq(e.badge, false, `{e.key} no badge`)
+		elseif e.kind == "Milestone" then
+			eq(e.badge, false, `{e.key}: its app's own entry badges it`)
 		else
 			eq(e.badge, nil, `{e.key} badges its app`)
 		end
@@ -4409,7 +4425,9 @@ test("unlocks: the service saves once, holds for jobs and events, and the old ba
 	local service = fs.readFile("src/server/Services/UnlockService.luau")
 	for _, needle in
 		{
-			"JobService.getJob(player) ~= nil or EventService.isTakingPart(player)", -- never during work
+			"return JobService.getJob(player) ~= nil", -- never during work
+			"or EventService.isTakingPart(player)", -- or an event
+			"or CallService.isBusy(player)", -- (7.5) or a ringing call
 			"d.Unlocks.Known[e.key] = true", -- told once
 			"if not u.Started then", -- old progress credited quietly
 			"d.Unlocks.Pending = nil", -- cleared only when seen
@@ -4752,7 +4770,7 @@ test("threads: the level 10 cap is given once, at 10, and only once it's made (7
 	eq(service:find("players already at level 10 get the cap too", 1, true) ~= nil, true, "and on joining")
 	-- made now, but handed out only with the level 10 milestone (Phase 7.5)
 	eq(Lifestyle.get("MaplewoodProfessionalCap").listed, true, "the cap is made")
-	eq(Lifestyle.GRANTS_ON, false, "not handed out until Phase 7.5")
+	eq(Lifestyle.GRANTS_ON, true, "handed out since Phase 7.5")
 	eq(service:find("if not Lifestyle.GRANTS_ON", 1, true) ~= nil, true, "the server waits for the switch")
 	eq(Items.get("MaplewoodProfessionalCap") ~= nil, true, "wearable once owned")
 	for _, category in Items.SHOP_CATEGORIES do
@@ -4974,7 +4992,11 @@ test("messages: four kinds now, careers and business later, never job offers", f
 		end
 	end
 	table.sort(on)
-	eq(table.concat(on, ","), "Community,NewCustomer,ShopNews,Thanks", "the four approved kinds")
+	eq(
+		table.concat(on, ","),
+		"Community,Milestone,NewCustomer,ShopNews,Thanks",
+		"the four approved kinds, and (7.5) the milestone's one message"
+	)
 	eq(MessagesConfig.KINDS.Career.enabled, false, "careers later")
 	eq(MessagesConfig.KINDS.Business.enabled, false, "business later")
 	for id in MessagesConfig.KINDS do
@@ -5528,6 +5550,216 @@ test("messages 7.4: retention keeps introductions, saves stay compatible", funct
 	end
 	eq(MessagesConfig.NOTIFY.phoneToast ~= nil, true, "notifications configurable")
 	eq(MessagesConfig.CAP, 60, "retention limit")
+end)
+
+-- Level 10: Maplewood Professional (Milestone 7.5) ------------------------------------------------
+
+local fs = require("@lune/fs")
+
+test("level 10 7.5: the milestone, configured, and announced once through the level-up card", function()
+	local m = Milestones.byId.MaplewoodProfessional
+	eq(m ~= nil and m.level, 10, "Maplewood Professional at level 10")
+	eq(m.headline, "Maplewood Professional", "headline")
+	eq(m.tagline, "You arrived with nothing. You've earned the trust of an entire community.", "tagline")
+	eq(m.app, "Skills", "opens the Skills app")
+	local skillsApp = Apps.get("Skills") :: any
+	eq(skillsApp.unlockLevel, 10, "Skills at level 10")
+	eq(skillsApp.available ~= false, true, "and in the game")
+	local cap = Lifestyle.get(m.cap) :: any
+	eq(cap and cap.grant and cap.grant.level, 10, "the cap is the level 10 grant")
+	local a = Achievements.byId[m.achievement]
+	eq(a ~= nil and a.category, "Career", "a Career achievement")
+	eq(MessageTexts.MILESTONES[m.message] ~= nil, true, "Mr. Collins's message exists")
+
+	local entries = unlockEntries()
+	local e = keysOf(entries)["Milestone:MaplewoodProfessional"]
+	eq(e ~= nil and e.level, 10, "on the card at level 10")
+	eq(e.always, true, "never credited quietly")
+	eq(e.badge, false, "no badge of its own (the Skills app has one)")
+	-- a save first checked at level 10 (from before the unlock system) still gets the card
+	local quiet = keysOf(Unlocks.quietAt(entries, 10))
+	eq(quiet["Milestone:MaplewoodProfessional"], nil, "not credited quietly")
+	eq(quiet["App:Skills"] ~= nil, true, "the app is")
+	local known = {}
+	for key in quiet do
+		known[key] = true
+	end
+	local fresh = Unlocks.fresh(entries, 10, known)
+	eq(#fresh, 1, "only the milestone is left to announce")
+	eq(Unlocks.milestoneOf(fresh), "MaplewoodProfessional", "found on the card")
+	-- a player at level 10 before 7.5 (Skills and the milestone new to them): one card with both
+	local before = {}
+	for _, x in Unlocks.openAt(entries, 10) do
+		if x.key ~= "App:Skills" and x.key ~= "Milestone:MaplewoodProfessional" then
+			before[x.key] = true
+		end
+	end
+	eq(#Unlocks.fresh(entries, 10, before), 2, "existing level 10 save: the milestone and Skills, once")
+	eq(Unlocks.milestoneOf(Unlocks.fresh(entries, 9, {})), nil, "nothing at level 9")
+	local nextLevel = Unlocks.nextAfter(entries, 9)
+	eq(nextLevel, 10, "level 9's card points to level 10")
+end)
+
+test("level 10 7.5: the Career achievement by level only, once, with no notice of its own", function()
+	local a = Achievements.byId.MaplewoodProfessional
+	eq(a.requirement.stat, "PlayerLevel", "earned by the level")
+	eq(a.requirement.count, 10, "level 10")
+	eq(a.announcedBy, "LevelCard", "the card is its one celebration")
+	eq(a.rewards == nil or #a.rewards == 0, true, "no reward of its own")
+	local data = { Achievements = {} }
+	local new = AchievementLogic.unlock(data, Achievements.LIST, 100, false, { PlayerLevel = 9 })
+	eq(#new, 0, "not at level 9")
+	new = AchievementLogic.unlock(data, Achievements.LIST, 200, true, { PlayerLevel = 10 })
+	eq(new[1], "MaplewoodProfessional", "at level 10 (a save already there: backfilled)")
+	eq(data.Achievements.MaplewoodProfessional.At, 200, "with its time")
+	eq(#AchievementLogic.unlock(data, Achievements.LIST, 300, false, { PlayerLevel = 10 }), 0, "once")
+	eq(AchievementLogic.view(data, Achievements.LIST, { PlayerLevel = 10 }).stats.PlayerLevel, 10, "progress")
+	eq(AchievementLogic.stats({}).PlayerLevel, nil, "only the server knows the level")
+	local service = fs.readFile("src/server/Services/AchievementService.luau")
+	eq(service:find('a.announcedBy ~= "LevelCard"', 1, true) ~= nil, true, "no separate notice")
+end)
+
+test("level 10 7.5: Mr. Collins's message, once, kept, honest about Westbridge", function()
+	local msg = MessageTexts.MILESTONES.MaplewoodProfessional
+	eq(msg.from, "Collins", "from Mr. Collins")
+	eq(NPCs.Collins ~= nil, true, "his existing identity and portrait")
+	eq(#msg.text <= MessagesConfig.TEXT_MAX, true, `fits ({#msg.text} of {MessagesConfig.TEXT_MAX})`)
+	eq(msg.text:find("When the time comes", 1, true) ~= nil, true, "Westbridge is for later")
+	for _, word in { "$", "reward", "travel", "today", "right now", "head to", "discount", "XP" } do
+		eq(msg.text:find(word, 1, true), nil, `promises nothing ({word})`)
+	end
+	eq(MessagesConfig.KINDS.Milestone.keep, true, "kept when the inbox trims")
+	eq(MessagesConfig.KINDS.Career.enabled, false, "career messages stay off")
+	eq(MessagesConfig.KINDS.Business.enabled, false, "business messages stay off")
+	-- kept past 70 routine messages
+	local box = Inbox.empty()
+	local saved = Inbox.add(box, MessagesConfig, "Milestone", msg.from, msg.text, 1, msg.button)
+	eq(saved ~= nil, true, "added")
+	eq(saved and saved.Button and saved.Button.Target, "Skills", "its button opens Skills")
+	for i = 1, 70 do
+		Inbox.add(box, MessagesConfig, "Thanks", "Davis", `thanks {i}`, 1 + i)
+	end
+	local found = false
+	for _, m in box.List do
+		found = found or m.Kind == "Milestone"
+	end
+	eq(found, true, "never trimmed")
+	eq(#box.List, MessagesConfig.CAP, "the list still capped")
+	-- remembered in the save, once
+	eq(next(MessageRules.emptyState().Milestones), nil, "new saves: none sent")
+	local state = MessageRules.cleanState({ Milestones = { MaplewoodProfessional = 55 } })
+	eq(state.Milestones.MaplewoodProfessional, 55, "kept by cleaning")
+	eq(next(MessageRules.cleanState(nil).Milestones), nil, "old saves safe")
+	local service = fs.readFile("src/server/Services/MessageService.luau")
+	eq(service:find("if state.Milestones[id] then", 1, true) ~= nil, true, "once")
+	eq(service:find("state.Milestones[id] = now", 1, true) ~= nil, true, "saved with the message")
+end)
+
+test("level 10 7.5: the work history comes from the save only", function()
+	local data = {
+		Cash = 40,
+		Stars = 9,
+		Stats = {
+			JobsCompleted = 12,
+			LifetimeEarnings = 1500,
+			TipsEarned = 200,
+			PerfectJobs = 3,
+			ByJob = { LawnMowing = 5, CarWash = 5, DogWalking = 2, Gone = 50 },
+		},
+		SkillXP = { Landscaping = 175, AutomotiveCare = 225, CustomerService = 60, Bogus = 999 },
+		SkillStats = { CustomerService = { jobs = 12, rated = 10, qualityTotal = 935, perfect = 3 } },
+		Contacts = { Davis = { jobsDone = 2 }, Reed = { jobsDone = 0 }, Kim = { jobsDone = 1 } },
+	}
+	local s = WorkHistory.summary(data, Skills.LIST, Jobs)
+	eq(s.jobs, 12, "jobs")
+	eq(s.earnings, 1500, "career earnings")
+	eq(s.bank, 40, "the Bank balance, apart")
+	eq(s.tips, 200, "tips")
+	eq(s.perfect, 3, "perfect jobs")
+	eq(s.customers, 2, "customers served (met but never worked for: not counted)")
+	eq(s.stars, 9, "reputation")
+	eq(s.skillXp, 460, "skill XP (unknown skills left out)")
+	eq(s.quality, 94, "average quality of rated jobs")
+	eq(s.rated, 10, "and how many were rated")
+	eq(s.topSkill and s.topSkill.id, "AutomotiveCare", "most experienced skill")
+	eq(s.topJob and s.topJob.id, "CarWash", "most finished job (a tie goes A to Z; unknown jobs left out)")
+	local empty = WorkHistory.summary({}, Skills.LIST, Jobs)
+	eq(empty.jobs + empty.earnings + empty.skillXp, 0, "an empty save: zeros")
+	eq(empty.quality, nil, "no quality before the first rated job")
+	eq(empty.topSkill, nil, "no strongest skill yet")
+	eq(empty.topJob, nil, "no most finished job yet")
+	local list = WorkHistory.skills(data, Skills.LIST, Jobs)
+	eq(#list, #Skills.LIST, "every skill shown")
+	eq(list[1].id, Skills.LIST[1].id, "in the config's order")
+	local byId = {}
+	for _, v in list do
+		byId[v.id] = v
+	end
+	eq(byId.AnimalCare.xp, 0, "a skill with no experience still shows, at 0")
+	eq(byId.AnimalCare.average, nil, "and no average")
+	eq(byId.CustomerService.average, 94, "a skill's own average")
+	eq(table.find(byId.Landscaping.jobTypes, "Lawn Mowing") ~= nil, true, "its job types")
+	eq(table.find(byId.AnimalCare.jobTypes, "Group Dog Walk") ~= nil, true, "including group walks")
+	-- every job gives Customer Service, so its record is the record of every rated job
+	for id, job in Jobs do
+		if type(job) == "table" and job.skills then
+			eq(job.skills[WorkHistory.QUALITY_SKILL] ~= nil, true, `{id} gives Customer Service`)
+			for _, size in job.pack or {} do
+				if size.skills then
+					eq(size.skills[WorkHistory.QUALITY_SKILL] ~= nil, true, `{id} group walk`)
+				end
+			end
+		end
+	end
+	for _, skill in Skills.LIST do
+		eq(#skill.icon > 0 and #skill.description > 0, true, `{skill.id} has an icon and description`)
+	end
+	-- the summary changes nothing
+	eq(data.Cash, 40, "read only")
+end)
+
+test("level 10 7.5: the cap and the rewards: once, free, nothing paid, XP still kept", function()
+	eq(Lifestyle.GRANTS_ON, true, "the cap is given")
+	local owned: { [string]: boolean } = {}
+	local function owns(item)
+		return owned[item.id] == true
+	end
+	eq(#Outfit.grantsDue(Lifestyle.ITEMS, 9, owns), 0, "not at level 9")
+	local due = Outfit.grantsDue(Lifestyle.ITEMS, 10, owns)
+	eq(#due == 1 and due[1].id, "MaplewoodProfessionalCap", "the cap at level 10")
+	owned.MaplewoodProfessionalCap = true
+	eq(#Outfit.grantsDue(Lifestyle.ITEMS, 10, owns), 0, "once")
+	local service = fs.readFile("src/server/Services/ProfessionalService.luau")
+	for _, call in { "addCash", "addXp", "Skills.add", "Stars =", "Stars +=", "SkillXP[", "TotalXP +=" } do
+		eq(service:find(call, 1, true), nil, `ProfessionalService doesn't call {call}`)
+	end
+	for _, call in
+		{ "WardrobeService.grant(player)", "AchievementService.check(player)", "MessageService.milestone(" }
+	do
+		eq(service:find(call, 1, true) ~= nil, true, call)
+	end
+	local wardrobe = fs.readFile("src/server/Services/WardrobeService.luau")
+	local grantAt = wardrobe:find("function WardrobeService.grant", 1, true) or 0
+	local grantEnd = wardrobe:find("\nend\n", grantAt, true) or 0
+	local grant = wardrobe:sub(grantAt, grantEnd)
+	eq(grant:find("price = 0", 1, true) ~= nil, true, "free")
+	eq(grant:find("Worn", 1, true), nil, "never put on for the player")
+	eq(grant:find("addCash", 1, true) == nil and grant:find("spend", 1, true) == nil, true, "no Bank entry")
+	local unlock = fs.readFile("src/server/Services/UnlockService.luau")
+	eq(
+		unlock:find("ProfessionalService.award(player)", 1, true) ~= nil,
+		true,
+		"rewards given before the card"
+	)
+	-- regular XP at the cap: still saved (TotalXP), shown as MAX; nothing changed in 7.5
+	local total = 0
+	for _, n in Levels.XP_TO_NEXT do
+		total += n
+	end
+	local info = Levels.fromTotalXp(total + 500)
+	eq(info.level, Levels.MAX_LEVEL, "level 10 is the cap")
+	eq(info.isMax, true, "shown as MAX")
+	eq(info.xpIntoLevel, 500, "XP past level 10 is kept in the save")
 end)
 
 -- The planned Milestone 7 content, for the pacing model: everything that opens by level once 7.2 to

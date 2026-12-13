@@ -136,6 +136,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	MessagesUpdate = "RemoteEvent",
 	-- Client -> server: ("Read", senderId) or ("ReadAll"); returns { ok, unread }.
 	MessageAction = "RemoteFunction",
+	-- The Skills app (Milestone 7.5, ProfessionalService). Client -> server: the work history,
+	-- { level, summary, skills } (Util/WorkHistory). Server -> client: SkillsUpdate with the same,
+	-- after every finished job.
+	GetSkills = "RemoteFunction",
+	SkillsUpdate = "RemoteEvent",
 }
 
 local function getFolder(): Folder

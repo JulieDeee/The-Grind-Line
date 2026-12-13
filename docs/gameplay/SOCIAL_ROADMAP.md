@@ -97,6 +97,12 @@ swimming or cycling activities never awards a Running Club achievement.
 
 Saved, shown in the Community app, and never lost.
 
+**Career (Milestone 7.5, 2026-12-12).** One career achievement, **Maplewood Professional**
+(🎓, gold), is earned at level 10 and saved with the time it was earned. It gives no reward.
+It's announced on the level 10 milestone card rather than with its own toast, so there's one
+celebration. Players already at level 10 earn it on their next visit. No other career
+achievements exist.
+
 ## S3: Fitness and movement speed
 
 - **A personal skill of its own,** separate from player level, player XP and the professional

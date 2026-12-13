@@ -8,23 +8,33 @@
 --     ("Backfilled"), never one notice each.
 -- An achievement is unlocked at most once (AchievementLogic.unlock skips owned ones, inside the
 -- same save update) and is never removed. No rewards: recognition only for now.
+--
+-- (Milestone 7.5) The level counts too (`PlayerLevel`, from TotalXP). An achievement the level-up
+-- card announces (`announcedBy = "LevelCard"`, Maplewood Professional) is saved and shown in the
+-- collection but gets no notice of its own: the card is its one celebration.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
+local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local AchievementService = {}
 
+-- Statistics worked out from other configs (AchievementLogic can't require them).
+local function extraOf(data: any): { [string]: number }
+	return { PlayerLevel = Levels.fromTotalXp(data.TotalXP or 0).level }
+end
+
 local function stateFor(player: Player): { [string]: any }
 	local data = PlayerDataService.get(player)
 	if not data then
 		return { loaded = false, owned = {}, stats = {} }
 	end
-	return AchievementLogic.view(data, Achievements.LIST)
+	return AchievementLogic.view(data, Achievements.LIST, extraOf(data))
 end
 
 -- Sends the player their achievements and statistics (the Community app shows them).
@@ -36,12 +46,22 @@ end
 local function run(player: Player, backfilled: boolean): { string }
 	local new: { string } = {}
 	PlayerDataService.update(player, function(data: any)
-		new = AchievementLogic.unlock(data, Achievements.LIST, os.time(), backfilled)
+		new = AchievementLogic.unlock(data, Achievements.LIST, os.time(), backfilled, extraOf(data))
 	end)
 	AchievementService.send(player)
-	if #new > 0 then
+	-- (the level-up card announces its own)
+	local notice = {}
+	for _, id in new do
+		local a = Achievements.byId[id]
+		if a and a.announcedBy ~= "LevelCard" then
+			table.insert(notice, id)
+		end
+	end
+	if #notice > 0 then
 		Net.event("AchievementUpdate")
-			:FireClient(player, if backfilled then "Backfilled" else "Unlocked", new)
+			:FireClient(player, if backfilled then "Backfilled" else "Unlocked", notice)
+	end
+	if #new > 0 then
 		print(
 			`[Achievements] {player.Name}: {table.concat(new, ", ")}{if backfilled
 				then " (past progress)"

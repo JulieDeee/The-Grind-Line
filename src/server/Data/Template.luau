@@ -158,7 +158,14 @@ local Template: PlayerData = {
 	Homes = { Current = "Studio1A", Layouts = {} },
 	Wardrobe = { Worn = {}, HideHair = false },
 	Messages = { List = {}, NextId = 1 },
-	MessageState = { Intros = {}, Advertised = {}, Community = {}, ThanksBy = {}, ShopBy = {} },
+	MessageState = {
+		Intros = {},
+		Advertised = {},
+		Community = {},
+		ThanksBy = {},
+		ShopBy = {},
+		Milestones = {},
+	},
 	FirstJoinTime = 0,
 	LastJoinTime = 0,
 }

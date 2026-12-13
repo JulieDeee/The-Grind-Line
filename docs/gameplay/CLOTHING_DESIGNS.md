@@ -5,8 +5,9 @@ Status:
   Cap at level 10.
 - **All 15 pieces made and on sale** (Phase 7.3, 2026-12-12). The three samples were approved
   first; the other 12 follow the approved designs, prices, colors and levels.
-- **The Maplewood Professional Cap is made but not given yet.** Its automatic award and the full
-  level 10 milestone are Phase 7.5 (`Lifestyle.GRANTS_ON` is off until then). It is never sold.
+- **The Maplewood Professional Cap is given** (Phase 7.5, 2026-12-12): once, free, when a player
+  reaches level 10, and to players already there on their next visit (`Lifestyle.GRANTS_ON` is
+  on). It goes into the Wardrobe and is never put on for the player. It is never sold.
 - **"Hide my hair under hats"** is in the Wardrobe (off by default).
 
 Everything below is configurable in `Config/Lifestyle` (the `CLOTHING` table): names, levels,
@@ -48,14 +49,18 @@ prices and designs.
 | Wristwatch | Wrist | Wrist | 3D | 8 | $120 | Steel field watch, cream dial, brown leather strap | On sale |
 | Leather Jacket | Outerwear | Shirt | flat | 10 | $200 | Dark brown, zip front, snap collar | On sale |
 | Maplewood Elite Runners | Footwear | Feet | 3D | 10 | $150 | Forest green and white, subtle gold | On sale |
-| Maplewood Professional Cap | Headwear | Head | 3D | 10 | given | Forest green, gold maple leaf | Made; given from Phase 7.5 |
+| Maplewood Professional Cap | Headwear | Head | 3D | 10 | given | Forest green, gold maple leaf | Given at level 10 (Phase 7.5) |
 
 **15 pieces to buy: $1,125.** Ten are Clothing purchases in the Bank, five are Accessory
 purchases (cap, sunglasses, backpack, beanie, watch).
 
 The Maplewood Professional Cap:
-- will be given once, automatically, when a player reaches level 10, including players who are
-  already there (Phase 7.5, with its full milestone presentation);
+- is given once, automatically, when a player reaches level 10, including players who are
+  already there, with the Maplewood Professional milestone card (Phase 7.5). The server gives it,
+  so respawning, rejoining or reaching level 10 again never gives a second one;
+- costs nothing (no Bank purchase) and gives no bonus of any kind;
+- waits in the Wardrobe, "In your wardrobe", until the player chooses to wear it (tested: Wear and
+  Remove, 2026-12-12);
 - is never sold and never listed in Shopping. Trying to buy it is refused with "Given free at
   level 10, never sold";
 - is not on the level-up card's "AT THREADS" list.

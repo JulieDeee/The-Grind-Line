@@ -25,6 +25,7 @@ local SERVICE_ORDER = {
 	"EventService",
 	"VehicleService",
 	"MessageService", -- (Milestone 7.4: after JobService and EventService)
+	"ProfessionalService", -- (Milestone 7.5: level 10 rewards and the Skills app)
 	"UnlockService",
 	"DevService",
 	"DoorService",

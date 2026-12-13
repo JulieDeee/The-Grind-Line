@@ -8,11 +8,14 @@ Status: **approved** (draft 2, 2026-12-12), with your additions below.
   were approved; all 15 pieces are made and on sale, the Maplewood Professional Cap is made (given
   from Phase 7.5), and "Hide my hair under hats" is in the Wardrobe
   ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
-- **Phase 7.4 (Messages):** built and tested in Studio (2026-12-12), **for your review**: the app
-  at level 5 with thank-yous, introductions, shop news and community messages (Phase 7.4 report
+- **Phase 7.4 (Messages):** complete and approved (2026-12-12): the app at level 5 with
+  thank-yous, introductions, shop news and community messages (Phase 7.4 report and approval
   below).
-- Phases 7.5 (Level 10) and 7.6 (closeout) not started; 7.5 waits for your review of 7.4.
-  Milestone 7A and Westbridge are roadmap only.
+- **Phase 7.5 (Level 10, Maplewood Professional):** built and tested in Studio (2026-12-12),
+  **for your review**: the milestone card, the Skills app, the free cap, the achievement and
+  Mr. Collins's message (Phase 7.5 report below).
+- Phase 7.6 (closeout) not started; it waits for your review of 7.5. Milestone 7A, Westbridge and
+  levels 11 to 15 are roadmap only.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 7):
 - the apartment's empty furniture spots can be bought and filled;
@@ -224,8 +227,8 @@ catalog, how each piece is worn and Roblox's limits are in
 | 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
 | 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
 | 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | ✅ Complete (2026-12-12), **for your review**: the samples approved, all 15 pieces and the cap made, the hair switch added |
-| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | ✅ Built and tested in Studio (2026-12-12), **for your review** |
-| 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
+| 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | ✅ Complete and approved (2026-12-12) |
+| 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | ✅ Built and tested in Studio (2026-12-12), **for your review** |
 | 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
 
 ## Phase 7.1 report (2026-12-12)
@@ -1093,6 +1096,213 @@ Screenshots: `phase74-messages/` in the shared notes folder. The place was saved
    (Studio doesn't save).
 3. **Two players:** each sees only their own messages.
 4. **A phone:** the inbox, conversations and buttons easy to tap and scroll.
+
+## Phase 7.4 approval (2026-12-12)
+
+Phase 7.4 is approved. Your decisions:
+- Pepper stays female.
+- Mr. Russo's store news is approved.
+- "View in Contacts" stays as it is; opening Contacts at that customer is in the backlog
+  ([UPGRADE_BACKLOG.md](../world/UPGRADE_BACKLOG.md)).
+- A routine thank-you lost when the player leaves during its delay is accepted. No delivery queue
+  is built for routine thank-yous. One-time progression messages (introductions, Mr. Collins's
+  level 10 message) are saved at once and never lost.
+- The ~8 s outfit load on a new server is accepted; the beanie backup stays.
+- Carried to Phase 7.6: messages kept in the published game, two players each seeing only their
+  own messages, and a real phone.
+- Messages is not expanded further in Milestone 7.
+
+## Phase 7.5 report: Level 10, Maplewood Professional (2026-12-12)
+
+Status: **built and tested in Studio (one player), for your review.** Phase 7.6 isn't started
+until you have. Screenshots: notes folder, `phase75-level10/` (17 pictures).
+
+### What was built
+
+- **The milestone card.** It uses the existing level-up card (no second system), with its own
+  look:
+  - forest green with a gold border, and a gold "10" emblem with a star;
+  - the emblem pops in (0.45 s) and a light sweeps across once (1.1 s);
+  - "LEVEL 10 · LEVEL UP" (or "LEVEL 10 · NEW IN MAPLEWOOD" for players already there), then
+    "Maplewood Professional" and "You arrived with nothing. You've earned the trust of an entire
+    community.";
+  - **YOUR WORK IN MAPLEWOOD:** ten tiles from the work history below;
+  - **NOW YOURS:** the Skills app, the cap, Mr. Collins's message and the achievement, each with
+    an Open button (Skills, the Wardrobe, the conversation, the Community app);
+  - anything else new at level 10 (Threads pieces, home items), then a gold Continue.
+
+  On a phone held sideways (under 560 px tall) the header is shorter and the card uses 95% of the
+  height; the list scrolls. It's dismissed with Continue.
+- **When it shows.** Only after the job and its reward are finished. It waits while a job is on,
+  while a call is ringing or accepted, and while the player is in the Running Club (gathered or
+  running). It's kept in the save until seen, so it shows once and comes back on the next visit
+  if the player left first.
+- **The rewards are given before the card is sent** (`ProfessionalService.award`), so the card
+  lists only what the player really has. Each is given once and is server-only:
+  - **the Maplewood Professional Cap** goes into the Wardrobe, free and never put on for the
+    player;
+  - **the achievement Maplewood Professional** (Career, 🎓, gold) has a timestamp and no rewards.
+    Its own toast is skipped because the level card announces it, so there is one celebration;
+  - **Mr. Collins's message** uses your text word for word, with an "Open Skills" button. It's a
+    new Milestone kind that's kept forever (never trimmed). It's saved together with a "sent"
+    mark, so it can't be lost or sent twice. It shows as unread with the app's badge. It mentions
+    Westbridge only as something to come.
+- **The Skills app** (now open at level 10):
+  - **Overview:** the recognition card (Maplewood Professional, Level 10), professional experience
+    (total skill XP), the three strongest skills, and the work history;
+  - **My Skills:** all seven skills, including those with 0 XP. Each shows its icon, name, XP and
+    a bar. Tapping one opens its description, its job types, jobs finished, average quality and
+    perfect jobs. A note says the bars only compare your skills with each other and aren't
+    levels;
+  - **Career:** "Your career so far" and "Career development", where skill levels, professional
+    training, certifications and career opportunities are all marked "Coming later". It's
+    information only, with no thresholds.
+
+### The work history (from saved figures only)
+
+| Line | Where it comes from |
+|---|---|
+| Jobs finished | `Stats.JobsCompleted` |
+| Career earnings | `Stats.LifetimeEarnings` (pay and tips from jobs). The Bank balance is shown beside it, separately. |
+| Tips earned | `Stats.LifetimeTips` |
+| Average quality | Customer Service's quality record (every job gives Customer Service XP, so it covers every rated job). Shows "Not recorded yet" when there's none, and says how many jobs it covers when older jobs weren't rated (rated since 2026-12-10). |
+| Perfect jobs | `Stats.PerfectJobs` |
+| Customers served | Contacts with at least one finished job |
+| Reputation | stars |
+| Skill experience | the seven skills' XP added up |
+| Strongest skill | the skill with the most XP |
+| Most finished job | the job type done most (ties go alphabetically) |
+
+Nothing is estimated. A missing figure shows as unavailable.
+
+### Players already at level 10
+
+On their next visit the server gives the cap, the achievement and the message once. The card then
+shows as "LEVEL 10 · NEW IN MAPLEWOOD", with the milestone and the Skills app. No reset is needed.
+Tested by clearing a level 10 save's milestone with the dev action `Professional Reset`:
+- one card came within 4 s;
+- the cap, the achievement and one Collins message came back;
+- cash was unchanged.
+
+### Regular XP at level 10 (how it works now; unchanged)
+
+- `Levels.MAX_LEVEL` is 10, and reaching it takes 1,345 XP in total.
+- Jobs still add their XP to `TotalXP` at level 10. It was seen going 1,375 → 1,420 after a Car
+  Wash.
+- The level stays 10, and the HUD shows "Level 10 · MAX" with a full bar.
+- Skill XP, pay, tips and reputation are unaffected.
+- **For Level 11 later:** if it's added by extending `XP_TO_NEXT`, XP already earned past level 10
+  will count towards it straight away, and some players could jump to 11 at once. That needs your
+  decision before Level 11 is built. Nothing is changed now.
+
+### Roadmap after level 10 (documentation only)
+
+| Level | What |
+|---|---|
+| 11 | Westbridge Commercial District |
+| 12 | Expanded commercial work |
+| 13 | Larger deliveries and the cargo van |
+| 14 | Career guidance and training |
+| 15 | Business ownership |
+
+There's no Level 11 and no rebirth. Everything in Maplewood stays playable at level 10.
+
+### What changed in code
+
+- New:
+  - `Config/Milestones`;
+  - `Util/WorkHistory` (pure: the summary and per-skill figures);
+  - `Services/ProfessionalService` (the award, `GetSkills`, live `SkillsUpdate`);
+  - `Controllers/SkillsApp`.
+- `Config/Skills`: an icon and a description for each skill. XP and the job mappings are
+  unchanged.
+- `Config/Achievements` and `Util/AchievementLogic`:
+  - the one Career achievement, with a `PlayerLevel` figure;
+  - `announcedBy = "LevelCard"`, which skips its toast.
+- Messages:
+  - `Config/Messages` and `Config/MessageTexts`: the Milestone kind and the Collins text;
+  - `Util/MessageRules` and `Data/Template`: `MessageState.Milestones`;
+  - `MessageService.milestone`.
+- `Util/Unlocks` and `UnlockService`:
+  - a Milestone entry that's always announced;
+  - the card waits during calls;
+  - the rewards are given before the card;
+  - a later card that matches an earlier one is still sent.
+- `UnlockController`: the milestone look. `PhoneController`: the Skills app and an "open Wardrobe"
+  link.
+- `Config/Apps`: Skills is open.
+- `Config/Lifestyle`: `GRANTS_ON` is on, so the cap is given.
+- `DevService`: `Professional Reset` (Studio only).
+- Not changed: pay, XP, skill XP, quality multipliers, tips, reputation, Fitness, equipment
+  bonuses, customers, portraits, the world, lighting, StreamingEnabled.
+
+### Tests (Lune, 214 passed)
+
+Five new tests:
+- the milestone and its card entries;
+- the achievement (earned at level 10, no rewards, no toast);
+- the Collins message (once, kept, protected from trimming, no reserved kinds turned on);
+- the work history (every figure, missing data, ties, unknown jobs);
+- the cap and rewards (never sold, no bonuses, XP at the cap).
+
+Eleven older tests were updated for what's now switched on (Skills open, `GRANTS_ON`, the
+Milestone kind, eight achievements).
+
+### Checks in Studio (one player, play, 2026-12-12)
+
+- **Level 9 to 10 through real jobs** (Car Wash 92%, Dog Walking 97%, Lawn Mowing 100%). The card
+  came only after the last job's reward, with the right figures: 3 jobs, $300, Bank $300, tips
+  $25, 96%, 1 perfect, 3 customers, ★3, 179 XP, Animal Care strongest, Car Wash most.
+- **Waiting:**
+  - a milestone due during a job came 0.5 s after the job's reward;
+  - during a ringing call it waited and came 1.5 s after the call was declined;
+  - while gathered for the Running Club it waited and came 2.4 s after walking away.
+- **Shown once:**
+  - not dismissed: a new visit (asking the server again) sent it once more;
+  - dismissed: nothing more came after asking again or respawning;
+  - after respawning: one cap, one Collins message, one achievement, and cash unchanged.
+- **The cap:**
+  - Open → the Wardrobe, "In your wardrobe", not worn, cash unchanged;
+  - Wear → on;
+  - Remove → off.
+- **The achievement:** owned with a timestamp. The console logged it; no toast appeared.
+- **Mr. Collins's message:**
+  - unread, with the Messages badge;
+  - the text with its paragraphs;
+  - Open Skills opens the Skills app.
+- **The Skills app:** all three tabs, a skill opened, and zero-XP skills listed. A job at level 10
+  updated it live (179 → 255 XP, jobs 3 → 4).
+- **An existing level 10 save:** as above.
+- **A phone screen (Studio's Device Simulator, iPhone 17 Pro sideways, 750 × 381):**
+  - the card fits;
+  - the Open buttons and the text no longer overlap;
+  - the list scrolls.
+
+  Taps can't be sent inside the simulator, so tapping on a phone is still to do.
+- **Fixed during testing:**
+  - the gift text ran under the Open buttons;
+  - "1 times" now reads "Once";
+  - long skill names were cut off and now wrap;
+  - the phone card's list window was small;
+  - a milestone card identical to one already seen wasn't sent again.
+- The console has no script errors. Rojo: Studio matches disk (138 scripts).
+
+### Limitations
+
+- If a call rings while the card is already open, the call shows over it as usual. The card waits
+  only before it opens.
+- Average quality covers only jobs since quality was recorded (2026-12-10). The app says so.
+- Studio doesn't save, so "next visit" was tested by asking the server again within one session.
+  Rejoining in the published game is for Phase 7.6.
+
+### Open for you
+
+1. **Review Phase 7.5.** Phase 7.6 isn't started until you have.
+2. **Before Level 11:** whether XP earned past level 10 should count towards it.
+3. **Carried to Phase 7.6** (in MASTER_TEST_CHECKLIST.md):
+   - the published game: the milestone, cap, achievement and message kept after rejoining;
+   - two players: each gets only their own;
+   - a real phone: the card, the Skills app and the Wardrobe.
 
 ## Phase 7.3 carried items (2026-12-12)
 

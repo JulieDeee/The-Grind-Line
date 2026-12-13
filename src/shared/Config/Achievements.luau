@@ -1,8 +1,8 @@
 --!strict
 -- Achievements (Milestone 5A.5; docs/gameplay/MILESTONE_5A_PLAN.md): recognition for what a player
 -- has done in The Grind Line. One list for every part of a player's life (Career, Business,
--- Fitness, Community, Wealth, Lifestyle, Exploration); Phase 5A.5 has only the seven Running Club
--- medals.
+-- Fitness, Community, Wealth, Lifestyle, Exploration). Phase 5A.5 added the seven Running Club
+-- medals; Phase 7.5 the one Career achievement, Maplewood Professional (level 10).
 --   * An achievement is earned when one of the player's statistics (Util/AchievementLogic STATS,
 --     read from the save on the server) reaches its requirement.
 --   * The server unlocks it (AchievementService), saves when, and never takes it back.
@@ -45,6 +45,9 @@ export type Achievement = {
 	rarity: Rarity,
 	requirement: Requirement,
 	rewards: { Reward }?,
+	-- "LevelCard": announced by the level-up card (a milestone), never by its own notice, so the
+	-- player gets one celebration. It still shows in the collection.
+	announcedBy: string?,
 }
 
 local Achievements = {}
@@ -183,6 +186,21 @@ Achievements.LIST = {
 		emblem = "150",
 		rarity = "Elite",
 		requirement = runs(150),
+	},
+	-- Career (Milestone 7.5). The level comes from the server (AchievementService works it out from
+	-- TotalXP), as `PlayerLevel`. Its reward is the commemorative cap, given with the milestone
+	-- (Config/Milestones), not here.
+	{
+		id = "MaplewoodProfessional",
+		name = "Maplewood Professional",
+		description = "Reach level 10: Maplewood's first professional milestone.",
+		category = "Career",
+		group = "Maplewood",
+		icon = "🎓",
+		emblem = "10",
+		rarity = "Gold",
+		requirement = { stat = "PlayerLevel", count = 10, unit = "level", units = "levels" },
+		announcedBy = "LevelCard",
 	},
 } :: { Achievement }
 

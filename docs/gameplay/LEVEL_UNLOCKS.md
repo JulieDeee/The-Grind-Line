@@ -99,3 +99,25 @@ can't save), and how the card looks on a phone.
    Car Wash there, still not signed in; walked 42 studs out and back in, signed in.
 
 177 Lune tests pass (2 new).
+
+## Career milestones (2026-12-12, Milestone 7.5)
+
+Level 10's **Maplewood Professional** uses this same card and save, so there's no second
+system. Details are in [MILESTONE_7_PLAN.md](MILESTONE_7_PLAN.md) (Phase 7.5 report).
+
+- `Config/Milestones` lists career milestones. There is one: level 10.
+- `Util/Unlocks` adds a `Milestone:<id>` entry. It has no badge and is `always` announced, even on
+  a save's first check, so players already at level 10 get it once as "New in Maplewood".
+- Before the card is sent, `UnlockService` calls `ProfessionalService.award`. That gives the cap,
+  the achievement and Mr. Collins's message, each only once. The card lists only what the player
+  really has.
+- The card waits while a job is on, while a call is ringing or accepted, and during the Running
+  Club. It stays saved until seen.
+- A card identical to one already seen and dismissed (same level, same number of entries) is still
+  sent.
+- `UnlockController` draws a milestone card with its own look:
+  - green and gold, with the emblem and the shine;
+  - the work tiles;
+  - NOW YOURS with Open buttons.
+  
+  On short screens it uses a compact header.

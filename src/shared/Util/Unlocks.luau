@@ -16,7 +16,7 @@
 
 local Unlocks = {}
 
-export type Kind = "App" | "Equipment" | "Vehicle" | "Home" | "Clothing" | "Opportunity"
+export type Kind = "Milestone" | "App" | "Equipment" | "Vehicle" | "Home" | "Clothing" | "Opportunity"
 
 export type Entry = {
 	key: string, -- saved: "App:Garage", "Item:ProMower", "Job:CarWash"; never rename
@@ -32,6 +32,9 @@ export type Entry = {
 	price: number?, -- equipment and vehicles
 	currency: string?, -- "Cash" (default) or "Robux"
 	detail: string?, -- one short line: a benefit, a pay range, what the app is for
+	-- (Milestone 7.5) never credited quietly: a save that first meets the unlock system already past
+	-- its level still gets its card once (a career milestone)
+	always: boolean?,
 }
 
 export type Sources = {
@@ -41,6 +44,7 @@ export type Sources = {
 	jobs: { [string]: any }?,
 	npcs: { [string]: any }?,
 	events: { any }?,
+	milestones: { any }?, -- (Milestone 7.5) Config/Milestones
 }
 
 -- One line about each app, for the card.
@@ -50,7 +54,7 @@ Unlocks.APP_DETAIL = {
 	Community = "Join community events like the Running Club",
 	Messages = "Messages from Maplewood",
 	Garage = "Your vehicles: ride, bring here, put away",
-	Skills = "Your professional skills",
+	Skills = "Your professional experience and work history",
 	Home = "Your home: furniture, decorations and properties",
 } :: { [string]: string }
 
@@ -167,7 +171,26 @@ local function fromEvents(out: { Entry }, events: { any })
 	end
 end
 
-local KIND_ORDER = { App = 1, Vehicle = 2, Equipment = 3, Home = 4, Clothing = 5, Opportunity = 6 }
+-- (Milestone 7.5) A career milestone (Maplewood Professional): the card shows it with its own look.
+local function fromMilestones(out: { Entry }, milestones: { any })
+	for _, m in milestones do
+		table.insert(out, {
+			key = `Milestone:{m.id}`,
+			kind = "Milestone",
+			name = m.name,
+			icon = "🎓",
+			level = m.level,
+			app = m.app,
+			badge = false, -- (its app's own entry gives the badge)
+			available = true,
+			detail = m.tagline,
+			always = true,
+		})
+	end
+end
+
+local KIND_ORDER =
+	{ Milestone = 0, App = 1, Vehicle = 2, Equipment = 3, Home = 4, Clothing = 5, Opportunity = 6 }
 
 -- Every entry from the configs, by level, then kind, then price and name.
 function Unlocks.build(sources: Sources): { Entry }
@@ -183,6 +206,9 @@ function Unlocks.build(sources: Sources): { Entry }
 	end
 	if sources.events then
 		fromEvents(out, sources.events)
+	end
+	if sources.milestones then
+		fromMilestones(out, sources.milestones)
 	end
 	table.sort(out, function(a, b)
 		if a.level ~= b.level then
@@ -206,6 +232,28 @@ function Unlocks.openAt(entries: { Entry }, level: number): { Entry }
 		end
 	end
 	return out
+end
+
+-- What a save meeting the unlock system for the first time is credited with quietly: everything open,
+-- except entries that are always announced (a career milestone).
+function Unlocks.quietAt(entries: { Entry }, level: number): { Entry }
+	local out = {}
+	for _, e in Unlocks.openAt(entries, level) do
+		if not e.always then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+-- The milestone on a card, if any (its key's id).
+function Unlocks.milestoneOf(entries: { Entry }): string?
+	for _, e in entries do
+		if e.kind == "Milestone" then
+			return string.match(e.key, "^Milestone:(.+)$")
+		end
+	end
+	return nil
 end
 
 -- What's open now that the player hasn't been told about (`known`: saved keys).

@@ -1,0 +1,552 @@
+--!strict
+-- The phone's Skills app (Milestone 7.5; docs/gameplay/MILESTONE_7_PLAN.md). Opens at level 10 with
+-- Maplewood Professional. Three tabs:
+--   * Overview: the player's level and recognition, their total professional experience, their
+--     strongest skills and their work history (all from the save, via the server).
+--   * My Skills: every skill in Config/Skills, even at 0 XP. Tap one for its description, the jobs
+--     that give it, and its work record (jobs finished, average quality, perfect jobs). The bars
+--     compare the player's skills with each other; they are not skill levels (those are Milestone 9).
+--   * Career Development: what's coming later (training, certifications, careers), none of it open.
+--
+-- Read only: ProfessionalService sends the history (GetSkills, and SkillsUpdate after every finished
+-- job). Nothing here changes skill XP, which only finished jobs give.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Theme = require(ReplicatedStorage.Shared.Theme)
+
+local C = Theme.Colors
+local F = Theme.Fonts
+
+local ORANGE = Color3.fromRGB(234, 88, 12) -- the app's color (Config/Apps)
+local ORANGE_DARK = Color3.fromRGB(154, 52, 18)
+local ORANGE_LIGHT = Color3.fromRGB(255, 237, 213)
+local INK = C.Navy
+local INK_MUTED = Color3.fromRGB(81, 98, 122)
+local TRACK = Color3.fromRGB(226, 232, 240)
+local GREEN =
+	Color3.fromRGB(Milestones.COLORS.green[1], Milestones.COLORS.green[2], Milestones.COLORS.green[3])
+local GOLD = Color3.fromRGB(Milestones.COLORS.gold[1], Milestones.COLORS.gold[2], Milestones.COLORS.gold[3])
+local CREAM =
+	Color3.fromRGB(Milestones.COLORS.cream[1], Milestones.COLORS.cream[2], Milestones.COLORS.cream[3])
+local TOUCH = 44 -- smallest touch target, in phone points
+
+local TABS = {
+	{ id = "Overview", name = "Overview" },
+	{ id = "MySkills", name = "My Skills" },
+	{ id = "Career", name = "Career" },
+}
+
+local SkillsApp = {}
+
+local ctx: { [string]: any } = {}
+local view: any = nil -- WorkHistory.view from the server
+local tab = "Overview"
+local expanded: { [string]: boolean } = {}
+
+local function make(...)
+	return ctx.make(...)
+end
+
+local function text(props)
+	return ctx.text(props)
+end
+
+local function corner(r: number)
+	return ctx.corner(r)
+end
+
+-- 12345 -> "12,345"
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+
+local function card(parent: Instance, order: number, name: string, bg: Color3?): Frame
+	return make("Frame", {
+		Name = name,
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = bg or C.White,
+		Parent = parent,
+	}, {
+		corner(14),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
+			PaddingTop = UDim.new(0, 10),
+			PaddingBottom = UDim.new(0, 12),
+		}),
+		make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+end
+
+local function line(parent: Instance, order: number, props: { [string]: any }): TextLabel
+	local base: { [string]: any } = {
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = INK,
+		Font = F.Medium,
+		TextSize = 13,
+		Parent = parent,
+	}
+	for k, v in props do
+		base[k] = v
+	end
+	return text(base)
+end
+
+local function heading(parent: Instance, order: number, s: string)
+	line(parent, order, { Text = s, Font = F.Heavy, TextSize = 11, TextColor3 = INK_MUTED })
+end
+
+-- A label on the left and its value on the right (a work-history line), with an optional note.
+local function stat(parent: Instance, order: number, label: string, value: string, note: string?)
+	local holder = make("Frame", {
+		Name = label,
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = parent,
+	}, { make("UIListLayout", { Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	local top = make("Frame", {
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundTransparency = 1,
+		Parent = holder,
+	})
+	text({
+		Size = UDim2.fromScale(0.55, 1),
+		Text = label,
+		TextColor3 = INK_MUTED,
+		Font = F.Medium,
+		TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = top,
+	})
+	text({
+		Name = "Value",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(0.45, 1),
+		Text = value,
+		TextColor3 = INK,
+		Font = F.Bold,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Parent = top,
+	})
+	if note then
+		line(holder, 2, { Text = note, TextColor3 = INK_MUTED, TextSize = 11 })
+	end
+end
+
+-- A bar comparing a skill with the player's strongest (not a level).
+local function bar(parent: Instance, order: number, fraction: number)
+	local track = make("Frame", {
+		Name = "Bar",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 6),
+		BackgroundColor3 = TRACK,
+		Parent = parent,
+	}, { corner(3) })
+	if fraction > 0 then
+		make("Frame", {
+			Size = UDim2.fromScale(math.clamp(fraction, 0.03, 1), 1),
+			BackgroundColor3 = ORANGE,
+			Parent = track,
+		}, { corner(3) })
+	end
+end
+
+local function tabBar(body: Instance)
+	local holder = make("Frame", {
+		Name = "Tabs",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, TOUCH),
+		BackgroundColor3 = ORANGE_LIGHT,
+		Parent = body,
+	}, {
+		corner(22),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 3),
+			PaddingRight = UDim.new(0, 3),
+			PaddingTop = UDim.new(0, 3),
+			PaddingBottom = UDim.new(0, 3),
+		}),
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 0),
+		}),
+	})
+	for i, t in TABS do
+		local selected = t.id == tab
+		local b = make("TextButton", {
+			Name = t.id,
+			LayoutOrder = i,
+			Size = UDim2.fromScale(1 / #TABS, 1),
+			BackgroundColor3 = ORANGE,
+			BackgroundTransparency = if selected then 0 else 1,
+			Text = t.name,
+			TextColor3 = if selected then C.White else ORANGE_DARK,
+			Font = F.Bold,
+			TextSize = 13,
+			AutoButtonColor = not selected,
+			Parent = holder,
+		}, { corner(19) })
+		b.Activated:Connect(function()
+			if tab ~= t.id then
+				tab = t.id
+				ctx.renderApp()
+				ctx.scrollTop()
+			end
+		end)
+	end
+end
+
+local function loading(body: Instance)
+	local c = card(body, 2, "Loading")
+	line(c, 1, { Text = "Loading your work history…", TextColor3 = INK_MUTED })
+end
+
+-- The skills with experience, most first.
+local function strongest(): { any }
+	local list = {}
+	for _, s in view.skills do
+		if s.xp > 0 then
+			table.insert(list, s)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.xp > b.xp
+	end)
+	return list
+end
+
+local function overview(body: Instance)
+	local s = view.summary
+	local level = view.level or 1
+
+	-- recognition
+	local reached = level >= 10
+	local badge = card(body, 2, "Recognition", if reached then GREEN else C.White)
+	line(badge, 1, {
+		Text = if reached then "🎓  MAPLEWOOD PROFESSIONAL" else "🎓  YOUR PROFESSIONAL EXPERIENCE",
+		Font = F.Heavy,
+		TextSize = 13,
+		TextColor3 = if reached then GOLD else INK,
+	})
+	line(badge, 2, {
+		Text = if reached
+			then `Level {level}  ·  Recognized by Maplewood for your work`
+			else `Level {level}  ·  Maplewood Professional at level 10`,
+		TextColor3 = if reached then CREAM else INK_MUTED,
+		TextSize = 13,
+	})
+
+	-- total experience
+	local total = card(body, 3, "Experience")
+	heading(total, 1, "PROFESSIONAL EXPERIENCE")
+	line(total, 2, { Text = `{commas(s.skillXp)} XP`, Font = F.Heavy, TextSize = 26 })
+	line(total, 3, {
+		Text = "Earned by finishing jobs, separate from your level. It keeps growing with every job.",
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
+
+	-- strongest skills
+	local top = strongest()
+	local best = card(body, 4, "Strongest")
+	heading(best, 1, "STRONGEST SKILLS")
+	if #top == 0 then
+		line(best, 2, { Text = "None yet. Finish a job to start.", TextColor3 = INK_MUTED })
+	end
+	for i = 1, math.min(3, #top) do
+		local sk = top[i]
+		stat(best, i + 1, `{sk.icon}  {sk.name}`, `{commas(sk.xp)} XP`)
+	end
+
+	-- the work history
+	local history = card(body, 5, "WorkHistory")
+	heading(history, 1, "WORK HISTORY")
+	stat(history, 2, "Jobs finished", commas(s.jobs))
+	stat(
+		history,
+		3,
+		"Career earnings",
+		Format.cash(s.earnings),
+		`Pay and tips from every job. Your Bank balance now is {Format.cash(s.bank)}.`
+	)
+	stat(history, 4, "Tips earned", Format.cash(s.tips))
+	stat(
+		history,
+		5,
+		"Average quality",
+		if s.quality then `{s.quality}%` else "Not recorded yet",
+		if s.quality and s.rated < s.jobs
+			then `From your {s.rated} rated jobs (quality was first recorded on Dec 10, 2026)`
+			else nil
+	)
+	stat(history, 6, "Perfect jobs", commas(s.perfect))
+	stat(history, 7, "Customers served", commas(s.customers))
+	stat(history, 8, "Reputation", `★ {commas(s.stars)}`)
+	stat(
+		history,
+		9,
+		"Most finished job",
+		if s.topJob then s.topJob.name else "None yet",
+		if s.topJob then (if s.topJob.count == 1 then "Once" else `{commas(s.topJob.count)} times`) else nil
+	)
+end
+
+local function skillCard(body: Instance, order: number, sk: any, maxXp: number)
+	local open = expanded[sk.id] == true
+	local holder = make("Frame", {
+		Name = sk.id,
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = C.White,
+		Parent = body,
+	}, {
+		corner(14),
+		make("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 12),
+			PaddingTop = UDim.new(0, 6),
+			PaddingBottom = UDim.new(0, 10),
+		}),
+		make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	-- the header is the button: tap to open or close
+	local head = make("TextButton", {
+		Name = "Head",
+		LayoutOrder = 1,
+		Size = UDim2.new(1, 0, 0, TOUCH),
+		BackgroundTransparency = 1,
+		Text = "",
+		Parent = holder,
+	})
+	text({
+		Size = UDim2.fromOffset(30, TOUCH),
+		Text = sk.icon,
+		TextSize = 20,
+		Parent = head,
+	})
+	text({
+		Position = UDim2.fromOffset(34, 0),
+		Size = UDim2.new(1, -112, 1, 0),
+		Text = sk.name,
+		TextColor3 = INK,
+		Font = F.Bold,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true, -- (two lines for the long names)
+		Parent = head,
+	})
+	text({
+		Name = "XP",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -22, 0, 0),
+		Size = UDim2.fromOffset(60, TOUCH),
+		Text = `{commas(sk.xp)} XP`,
+		TextColor3 = if sk.xp > 0 then INK else INK_MUTED,
+		Font = F.Heavy,
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		Parent = head,
+	})
+	text({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(18, TOUCH),
+		Text = if open then "▴" else "▾",
+		TextColor3 = INK_MUTED,
+		TextSize = 14,
+		Parent = head,
+	})
+	head.Activated:Connect(function()
+		expanded[sk.id] = not open
+		ctx.renderApp()
+	end)
+	bar(holder, 2, if maxXp > 0 then sk.xp / maxXp else 0)
+	if not open then
+		return
+	end
+	line(holder, 3, { Text = sk.description, TextColor3 = INK, TextSize = 13 })
+	if #sk.jobTypes > 0 then
+		line(holder, 4, {
+			Text = `Jobs: {table.concat(sk.jobTypes, ", ")}`,
+			TextColor3 = INK_MUTED,
+			TextSize = 12,
+		})
+	end
+	stat(holder, 5, "Jobs finished", commas(sk.jobs))
+	stat(
+		holder,
+		6,
+		"Average quality",
+		if sk.average then `{sk.average}%` else "Not recorded yet",
+		if sk.average and sk.rated < sk.jobs then `From {sk.rated} rated jobs` else nil
+	)
+	stat(holder, 7, "Perfect jobs", commas(sk.perfect))
+end
+
+local function mySkills(body: Instance)
+	local note = card(body, 2, "About", ORANGE_LIGHT)
+	line(note, 1, {
+		Text = "Tap a skill for its jobs and record. The bars compare your skills with each other; they "
+			.. "aren't skill levels, which come in a later update.",
+		TextColor3 = ORANGE_DARK,
+		TextSize = 12,
+	})
+	local maxXp = 0
+	for _, sk in view.skills do
+		maxXp = math.max(maxXp, sk.xp)
+	end
+	for i, sk in view.skills do
+		skillCard(body, 2 + i, sk, maxXp)
+	end
+end
+
+local function career(body: Instance)
+	local level = view.level or 1
+	local now = card(body, 2, "SoFar", if level >= 10 then GREEN else C.White)
+	line(now, 1, {
+		Text = "YOUR CAREER SO FAR",
+		Font = F.Heavy,
+		TextSize = 11,
+		TextColor3 = if level >= 10 then GOLD else INK_MUTED,
+	})
+	line(now, 2, {
+		Text = if level >= 10 then "Maplewood Professional" else `Level {level} in Maplewood`,
+		Font = F.Heavy,
+		TextSize = 18,
+		TextColor3 = if level >= 10 then CREAM else INK,
+	})
+	line(now, 3, {
+		Text = "You don't have to choose a profession. Every job you finish keeps building the skills it uses.",
+		TextColor3 = if level >= 10 then CREAM else INK_MUTED,
+		TextSize = 12,
+	})
+
+	local later = card(body, 3, "Later")
+	heading(later, 1, "CAREER DEVELOPMENT")
+	line(later, 2, {
+		Text = "Professional training and career opportunities will become available in a future update. "
+			.. "Your experience so far will count toward them.",
+		TextSize = 13,
+	})
+	local coming = {
+		{ "📈", "Skill levels" },
+		{ "🏫", "Professional training" },
+		{ "📜", "Certifications" },
+		{ "💼", "Career opportunities" },
+	}
+	for i, c in coming do
+		local row = make("Frame", {
+			Name = c[2],
+			LayoutOrder = 2 + i,
+			Size = UDim2.new(1, 0, 0, 32),
+			BackgroundTransparency = 1,
+			Parent = later,
+		})
+		text({
+			Size = UDim2.new(1, -96, 1, 0),
+			Text = `{c[1]}  {c[2]}`,
+			TextColor3 = INK,
+			Font = F.Bold,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Parent = row,
+		})
+		local pill = text({
+			Name = "ComingLater",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.fromScale(1, 0.5),
+			Size = UDim2.fromOffset(92, 22),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = TRACK,
+			Text = "Coming later",
+			TextColor3 = INK_MUTED,
+			Font = F.Bold,
+			TextSize = 11,
+			Parent = row,
+		})
+		corner(11).Parent = pill
+	end
+end
+
+local function render(body: Instance)
+	tabBar(body)
+	if not view then
+		loading(body)
+		return
+	end
+	if tab == "MySkills" then
+		mySkills(body)
+	elseif tab == "Career" then
+		career(body)
+	else
+		overview(body)
+	end
+end
+
+local function setView(raw: unknown): boolean
+	if
+		type(raw) ~= "table"
+		or type((raw :: any).summary) ~= "table"
+		or type((raw :: any).skills) ~= "table"
+	then
+		return false
+	end
+	view = raw
+	return true
+end
+
+local function fetch()
+	task.spawn(function()
+		local ok, raw = pcall(function()
+			return Net.func("GetSkills"):InvokeServer()
+		end)
+		if ok and setView(raw) and ctx.appId() == "Skills" then
+			ctx.renderApp()
+		end
+	end)
+end
+
+SkillsApp.screens = {
+	Skills = render,
+}
+
+-- Opening the app starts on the Overview, with the latest history.
+function SkillsApp.reset(appId: string?)
+	if appId == "Skills" then
+		tab = "Overview"
+		fetch()
+	end
+end
+
+function SkillsApp.init(context: { [string]: any })
+	ctx = context
+	Net.event("SkillsUpdate").OnClientEvent:Connect(function(raw: unknown)
+		if setView(raw) and ctx.appId() == "Skills" then
+			ctx.renderApp()
+		end
+	end)
+	fetch()
+end
+
+return SkillsApp

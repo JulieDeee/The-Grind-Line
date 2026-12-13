@@ -13,7 +13,12 @@
 --     save until the player has seen it, so it shows once: never again after respawning,
 --     rejoining or on another server.
 --   * The first check on a save credits what's already open quietly (players who were levelled
---     before this existed get no flood of old news).
+--     before this existed get no flood of old news), except a career milestone, which is always
+--     announced once.
+--   * (Milestone 7.5) A career milestone (Maplewood Professional at level 10) is on the same card,
+--     with its own look: its rewards are given first (ProfessionalService.award), and the card
+--     carries the player's work summary and what they now have. Players already at level 10 when
+--     this came get it as "New in Maplewood". The card also waits while a call is ringing.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,13 +28,16 @@ local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Unlocks = require(ReplicatedStorage.Shared.Util.Unlocks)
+local CallService = require(script.Parent.CallService)
 local EventService = require(script.Parent.EventService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
+local ProfessionalService = require(script.Parent.ProfessionalService)
 
 local UnlockService = {}
 
@@ -45,6 +53,7 @@ local entries = Unlocks.build({
 	jobs = Jobs,
 	npcs = NPCs,
 	events = Events.LIST,
+	milestones = Milestones.LIST,
 })
 local byKey: { [string]: Unlocks.Entry } = {}
 for _, e in entries do
@@ -77,7 +86,7 @@ local function check(player: Player)
 		PlayerDataService.update(player, function(d: any)
 			d.Unlocks.Started = true
 			d.Unlocks.Level = level
-			for _, e in Unlocks.openAt(entries, level) do
+			for _, e in Unlocks.quietAt(entries, level) do
 				d.Unlocks.Known[e.key] = true
 			end
 		end)
@@ -131,11 +140,11 @@ local function check(player: Player)
 end
 
 local function busy(player: Player): boolean
-	return JobService.getJob(player) ~= nil or EventService.isTakingPart(player)
+	return JobService.getJob(player) ~= nil or EventService.isTakingPart(player) or CallService.isBusy(player) -- (a ringing call, or an accepted job)
 end
 
 -- The card for the saved pending unlocks.
-local function cardFor(pending: any)
+local function cardFor(player: Player, pending: any)
 	local list = {}
 	for _, key in pending.Keys do
 		local e = byKey[key]
@@ -144,6 +153,8 @@ local function cardFor(pending: any)
 		end
 	end
 	local nextLevel, nextEntry = Unlocks.nextAfter(entries, pending.To)
+	local milestoneId = Unlocks.milestoneOf(list)
+	local milestone = if milestoneId then ProfessionalService.cardFor(player, milestoneId) else nil
 	return {
 		from = pending.From,
 		to = pending.To,
@@ -151,6 +162,7 @@ local function cardFor(pending: any)
 		entries = list,
 		nextLevel = nextLevel,
 		nextName = nextEntry and nextEntry.name,
+		milestone = milestone,
 	}
 end
 
@@ -166,7 +178,13 @@ local function deliver(player: Player)
 		return
 	end
 	sent[player] = signature
-	Net.event("UnlockUpdate"):FireClient(player, "Card", cardFor(pending))
+	local card = cardFor(player, pending)
+	if card.milestone then
+		-- its rewards first, so the card lists only what the player really has
+		ProfessionalService.award(player)
+		card = cardFor(player, pending)
+	end
+	Net.event("UnlockUpdate"):FireClient(player, "Card", card)
 end
 
 -- The player saw the card: it's done (unless more came in since it was sent).
@@ -177,6 +195,7 @@ local function shown(player: Player, to: unknown, count: unknown)
 			d.Unlocks.Pending = nil
 		end
 	end)
+	sent[player] = nil -- (7.5) a later card that happens to match it still goes out
 end
 
 -- The player opened an app: its new things have been seen.

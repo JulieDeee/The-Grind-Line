@@ -243,3 +243,12 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 - **Flat jackets, hoodies and jeans:** they hug the body. Real layered clothing (cages) would let
   a jacket hang over a tee and layer properly, but needs a 3D tool to author the cages.
 - **R6 shoes** sit at the bottom of the legs (R6 has no feet). Fine from a distance.
+
+## Messages (2026-12-12, Milestone 7.4)
+
+- **View in Contacts opens that customer.** Today a thank-you's "View in Contacts" opens Contacts
+  at the top of the list; the player then finds the customer. Accepted for 7.4; later it should
+  open (or scroll to) that customer's card.
+- Not planned (decided 2026-12-12): a saved delivery queue for routine thank-yous. A thank-you
+  still waiting its 20–45 s when the player leaves is simply not sent. One-time progression
+  messages (Mr. Collins at level 10) are saved at once and are never lost.

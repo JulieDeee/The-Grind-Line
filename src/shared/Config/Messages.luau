@@ -41,6 +41,9 @@ Messages.KINDS = {
 	NewCustomer = { id = "NewCustomer", name = "Introduction", enabled = true, keep = true },
 	ShopNews = { id = "ShopNews", name = "Shop news", enabled = true },
 	Community = { id = "Community", name = "Community", enabled = true },
+	-- (Milestone 7.5) A career milestone's one special message (Config/Milestones: Mr. Collins at
+	-- level 10). Sent once, saved at once, never trimmed. Not the Career kind below, which stays off.
+	Milestone = { id = "Milestone", name = "Milestone", enabled = true, keep = true },
 	-- Later (not in Milestone 7):
 	Career = { id = "Career", name = "Career opportunity", enabled = false, later = "Milestone 9" },
 	Certification = {
@@ -107,7 +110,7 @@ Messages.BUTTONS =
 
 -- Apps a button may open.
 Messages.BUTTON_APPS =
-	{ Shopping = true, Community = true, Contacts = true, Garage = true } :: { [string]: boolean }
+	{ Shopping = true, Community = true, Contacts = true, Garage = true, Skills = true } :: { [string]: boolean }
 
 -- Retention: saved messages, newest first. Past CAP, the oldest routine message goes first
 -- (thank-yous, shop news, community); introductions (`keep`) go only if nothing else can.
