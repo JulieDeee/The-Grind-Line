@@ -845,19 +845,21 @@ preview of one server.
 | Studio 8.4: the Social's finish card on screen: "Thanks for coming! 🎉", "Community achievements", "Your first Evening Social", "See you!" | Claude | ✅ |
 | Studio 8.3: Level in the player list; a real finished job adds 1 to the week, a quit job adds nothing; the Community Board drawn in the lobby (forest green, gold, cream); the Community app's card with "You: #1", the count, the highlighted row and the reset time; no errors | Claude | ✅ |
 
-**L-B: two players in Studio (you press Start with 2 players, Claude drives both, about 30
-minutes):** the same steps as Part B (Test tab → Clients and Servers → 2 players → Start).
+**L-B: two players in Studio (you press Start with 2 players, Claude drives both).** Done
+2026-12-13: you started Studio with 2 players (Player1 and Player2) and Claude drove both. Every
+check passed. No script errors (only Roblox's "Studio access to APIs" notices, expected with no
+API access).
 
 | # | Test | State |
 |---|---|---|
-| L-B1 | People lists the other player; their profile shows level, title and career, never cash or Bank; earnings only after they switch "Show career earnings" on | ⏳ |
-| L-B2 | An event invitation from Player 1 reaches Player 2 as a card; "Not now" shows Player 1 only "Not this time"; a second invitation within 5 minutes is refused; "On my way" gives directions | ⏳ |
-| L-B3 | "Who can invite me": No one refuses every invitation; Friends only refuses a non-friend (two Studio test players aren't friends) | ⏳ |
-| L-B4 | No invitation reaches a player on a job or with a call ringing | ⏳ |
-| L-B5 | Running Club together: the banner and card list the other runner; the finish card says "Finished with …"; both get Running Mates; Community Regular after a run and a Social | ⏳ |
-| L-B6 | Evening Social together: "👋 2 here"; both finish; each count is saved once | ⏳ |
-| L-B7 | Leaving mid-invitation or mid-event clears that player's invitations and updates the other's list | ⏳ |
-| L-B8 | Community Board and app (Studio preview): both players listed in order; each player's own row highlighted only on their own phone | ⏳ |
+| L-B1 | People lists the other player; their profile shows level, title and career, never cash or Bank; earnings only after they switch "Show career earnings" on | ✅ Studio 2026-12-13: Player1 saw Player2 in People. Player2's profile (every field checked) had no cash, Bank, balance or earnings. Earnings (300) appeared only after Player2 switched "Show career earnings" on; Player1's own stayed hidden. |
+| L-B2 | An event invitation from Player 1 reaches Player 2 as a card; "Not now" shows Player 1 only "Not this time"; a second invitation within 5 minutes is refused; "On my way" gives directions | ✅ Studio 2026-12-13: the card "🏃 Player1 invites you" appeared on Player2's screen. After Player2 declined, Player1 got only "Not this time", and a second invitation was refused ("Not this time"). Later Player2 invited Player1, Player1 accepted and got directions to the fountain. |
+| L-B3 | "Who can invite me": No one refuses every invitation; Friends only refuses a non-friend (two Studio test players aren't friends) | ✅ Studio 2026-12-13: with No one and then Friends only, Player2's invitations were refused ("Not this time") and nothing reached Player1. Back on Everyone, the next one arrived. |
+| L-B4 | No invitation reaches a player on a job or with a call ringing | ✅ Studio 2026-12-13: refused while Player1's phone was ringing and while on the job ("They're busy right now"). |
+| L-B5 | Running Club together: the banner and card list the other runner; the finish card says "Finished with …"; both get Running Mates; Community Regular after a run and a Social | ✅ Studio 2026-12-13: both ran the full route. Player2's result named Player1 as finishing first. When the run closed, both unlocked Running Mates; after the Social, both unlocked Community Regular. |
+| L-B6 | Evening Social together: "👋 2 here"; both finish; each count is saved once | ✅ Studio 2026-12-13: the view counted 2 and the banner read "with Player1". Player2 stepped 30 studs away for 10 s mid-Social and came back. Each player was counted exactly once; stepping out and back in after finishing added nothing. |
+| L-B7 | Leaving mid-invitation or mid-event clears that player's invitations and updates the other's list | ✅ Studio 2026-12-13: Player2 left with an invitation open to Player1. Player1 got "Closed", the card left the screen, and People was empty. |
+| L-B8 | Community Board and app (Studio preview): both players listed in order; each player's own row highlighted only on their own phone | ✅ Studio 2026-12-13: each player's own count was right (Player1 3, then 4 after another real job; Player2 5). Both phones and the wall showed the same order (Player2 5, Player1 3), each highlighting only its own row. The other player's phone updated to Player1's 4. |
 
 Blocking needs real Roblox accounts (Studio test players can't block each other), so it's in the
 published-game session.
