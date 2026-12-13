@@ -943,7 +943,8 @@ test("the approved job table", function()
 	local want = {
 		Gardening = { 1, 50, 25, 30 },
 		LawnMowing = { 2, 75, 35, 30 },
-		CarWash = { 2, 100, 45, 35 },
+		-- Minimum 10 s since 2026-12-13 (was 35): a quick, honest wash takes 12–21 s.
+		CarWash = { 2, 100, 45, 10 },
 		DogWalking = { 3, 100, 45, 45 },
 		WindowCleaning = { 4, 125, 55, 45 },
 		-- A starter job since 2026-12-09 (the spec had level 4, $125, 55 XP). The 60 s target is the

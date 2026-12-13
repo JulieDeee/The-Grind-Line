@@ -476,7 +476,10 @@ local Jobs: { [string]: JobDef } = {
 		xp = 45,
 		skills = { AutomotiveCare = 45, CustomerService = 5 },
 		estimatedSeconds = 120,
-		minSeconds = 35,
+		-- 10 s (was 35, changed 2026-12-13 by your decision): a quick, honest wash finished in 12–21 s
+		-- in Studio and was then held on "Finishing up…". Still far too slow for a script, which could
+		-- otherwise clear the car in a second or two.
+		minSeconds = 10,
 		completionThreshold = 0.85,
 		steps = {
 			{

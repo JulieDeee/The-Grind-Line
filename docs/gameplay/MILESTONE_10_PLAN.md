@@ -76,9 +76,11 @@ to be received; until then, the Robux framework (P8) and the phase order stay as
     of 14–23 seconds.
 - The minimum stops auto-clickers and must stay in some form. Without it, a script standing by the
   car could finish in a second or two.
-- **For your decision:** lower the Car Wash minimum to about 10 seconds now. Then, in Phase 10.1,
-  measure every job's fastest real time and set each minimum just under it. That fits the "no
-  artificial waiting periods" rule.
+- **Done 2026-12-13 (your decision):** the Car Wash minimum is now 10 seconds (was 35). Pay, XP
+  and skill XP are unchanged. Retested in Studio: the work took 27.7 s and the job was paid 0.4 s
+  later.
+- **Phase 10.1** measures every job's fastest real time and sets each minimum just under it. Other
+  jobs may have the same wait. That fits the "no artificial waiting periods" rule.
 
 **Aim:** check that Maplewood's economy and progression hold up, fix what doesn't with the
 smallest changes, add gentle reasons to come back, and set the economic rules Westbridge will be
