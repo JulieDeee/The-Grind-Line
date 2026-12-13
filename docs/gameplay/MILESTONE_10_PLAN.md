@@ -154,7 +154,7 @@ to earn, spend, save and reinvest.
 |---|---|---|
 | **10.1 Analytics and the economy model** | `MetricsService` on Roblox's AnalyticsService: economy sources and sinks, a Level 1–10 funnel, job time, acceptance and declines, purchases, courses, certificates, events, sessions. `Util/EconomyModel` and its tests (the audit's tables from the real configs, the cherry-picking check). No gameplay change. | **Done 2026-12-13** (place version 465) |
 | **10.2 Course focus, and two proposals** | About 50% of calls in the course's skill, inside every existing call rule. The Welcome Back proposal and the Preferred Work estimate are written for your approval and **not built**. | **Done 2026-12-13** (version 465); proposals below await you |
-| **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | |
+| **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | **Done 2026-12-13** (version 466) |
 | **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | |
 | **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | |
 | **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | |
@@ -212,6 +212,21 @@ best-paid jobs per minute:
   - Studio: 3 of 9 calls were car washes during the Automotive Care course (about 0.4 expected
     without it). With 0 stars no car wash customer would call (both need 1 star), and focus
     correctly fell back to other work.
+
+### 10.3 results
+
+- **`Config/Retention`:** a fixed rotation of all seven skills, one a day, so each comes round weekly.
+  The day changes at midnight UTC on every server at once (7 pm US Eastern).
+- **`JobService`:** after the quality bonus, a finished job that builds the featured skill gets
+  +25% skill XP in that skill, rounded up. Pay, tips, regular XP, other skills and the course
+  rules are unchanged, and there's nothing to claim.
+- **The Skills app's My Skills tab** shows "Today's featured skill" with the bonus and the hours
+  until the next one. The text says every skill has its day each week, "so there's nothing to
+  miss".
+- **Analytics:** `FeaturedSkillJob` (extra skill XP, by skill and job).
+- **Studio:** today's skill is Logistics. A perfect Hardware Delivery gave 38 Logistics skill XP
+  (20 × 1.5 for quality + 8 featured); pay $45 and 20 XP were unchanged. The card showed on the
+  phone.
 
 ## Awaiting your approval (not built)
 

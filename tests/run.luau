@@ -7786,6 +7786,55 @@ test("analytics 10.1: event names and fields inside Roblox's limits; measurement
 	end
 end)
 
+test("featured skill 10.3: every skill once a week, +25% skill XP only, no cash or XP", function()
+	local Retention = require("../src/shared/Config/Retention")
+	eq(Retention.FEATURED_SKILL_BONUS, 0.25, "approved bonus (provisional)")
+	eq(#Retention.FEATURED_ORDER, #Skills.LIST, "all seven skills rotate")
+	for _, id in Retention.FEATURED_ORDER do
+		eq(Skills.isSkill(id), true, `{id} is a skill`)
+	end
+	-- any 7 days in a row feature each skill once
+	local start = 1797120000 + 3600 * 5
+	for offset = 0, 6 do
+		local seen = {}
+		for d = 0, 6 do
+			seen[(Retention.featuredSkill(start + (offset + d) * 86400))] = true
+		end
+		local n = 0
+		for _ in seen do
+			n += 1
+		end
+		eq(n, 7, "seven days, seven skills")
+	end
+	local _, left = Retention.featuredSkill(86400 * 100 + 600)
+	eq(left, 86400 - 600, "seconds until midnight UTC")
+	-- the bonus: only the featured skill, only if the job builds it, at least +1
+	local award = { Landscaping = 25, CustomerService = 5 }
+	eq(Retention.applyFeatured(award, "Landscaping"), 7, "25 -> +7 (rounded up)")
+	eq(award.Landscaping == 32 and award.CustomerService == 5, true, "other skills unchanged")
+	local small = { CustomerService = 1 }
+	eq(Retention.applyFeatured(small, "CustomerService"), 1, "at least +1")
+	local none = { Cleaning = 20 }
+	eq(Retention.applyFeatured(none, "AutomotiveCare"), 0, "a job that doesn't build it gains nothing")
+	eq(none.AutomotiveCare, nil, "and isn't given the skill")
+	-- the server: added to the skill award only, after the quality bonus; pay and XP untouched
+	local fs = require("@lune/fs")
+	local jobs = fs.readFile("src/server/Services/JobService.luau")
+	local award1 = jobs:find("local skills = Skills.awardFor(def, count, quality)", 1, true)
+	local apply = jobs:find("Retention.applyFeatured(skills, featured)", 1, true)
+	local save = jobs:find("Skills.add(d.SkillXP, skills)", 1, true)
+	eq(
+		award1 ~= nil and apply ~= nil and save ~= nil and award1 < apply and apply < save,
+		true,
+		"award, bonus, save"
+	)
+	for _, banned in { "featuredExtra +", "+ featuredExtra", "pay + featured", "xp + featured" } do
+		eq(jobs:find(banned, 1, true), nil, `never {banned}`)
+	end
+	local view = fs.readFile("src/server/Services/ProfessionalService.luau")
+	eq(view:find("Retention.featuredSkill(os.time())", 1, true) ~= nil, true, "the Skills app is told")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

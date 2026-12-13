@@ -449,8 +449,32 @@ local function skillCard(body: Instance, order: number, sk: any)
 	end
 end
 
+-- (Milestone 10.3) Today's featured skill: extra skill XP in it today. Optional; nothing to claim.
+local function featuredCard(body: Instance, order: number)
+	local f = view.featured
+	if type(f) ~= "table" then
+		return
+	end
+	local box = card(body, order, "Featured", CREAM)
+	heading(box, 1, "TODAY'S FEATURED SKILL")
+	line(box, 2, { Text = `{f.icon} {f.name}`, Font = F.Heavy, TextSize = 16 })
+	local hours = math.max(1, math.ceil((tonumber(f.endsIn) or 0) / 3600))
+	line(box, 3, {
+		Text = `+{f.bonus}% {f.name} skill XP from jobs that build it, today only. Every skill has its `
+			.. `day once a week, so there's nothing to miss.`,
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
+	line(box, 4, {
+		Text = `Next featured skill in about {hours} {if hours == 1 then "hour" else "hours"}`,
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
+end
+
 local function mySkills(body: Instance)
-	local note = card(body, 2, "About", ORANGE_LIGHT)
+	featuredCard(body, 2)
+	local note = card(body, 3, "About", ORANGE_LIGHT)
 	line(note, 1, {
 		Text = "Every skill has its own level, from 1 to 10, and grows with every job that uses it. The "
 			.. "bar shows the way to the next level. Tap a skill for its jobs and record.",
@@ -458,7 +482,7 @@ local function mySkills(body: Instance)
 		TextSize = 12,
 	})
 	for i, sk in view.skills do
-		skillCard(body, 2 + i, sk)
+		skillCard(body, 3 + i, sk)
 	end
 end
 

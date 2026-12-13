@@ -930,12 +930,15 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-A3 | Analytics in Studio send nothing unless `MetricsDebug` is on | ✅ by code and test |
 | N-A4 | Course focus: during the Automotive Care course, 3 of 9 calls were car washes (about 0.4 expected without); with no car wash customer available, calls carried on with other work | ✅ 2026-12-13 |
 
+| N-A5 | Featured skill: a job building today's skill (Logistics) gave +25% of its skill XP (38 = 20 × 1.5 + 8); pay and XP unchanged; the My Skills card shows the skill and the hours left | ✅ 2026-12-13 |
+
 ### N-C. Still to test (⏳): your part
 
 | # | Test | Result |
 |---|---|---|
 | N-C1 | Published game: Creator Hub → Analytics shows the economy events, the `Levels` funnel and the custom events after a day or two of play | ⏳ |
 | N-C2 | Published game, on a course: calls lean to the course's skill (about half) without feeling forced | ⏳ |
+| N-C3 | On your phone: the featured skill card on the Skills app's My Skills tab is readable, and after midnight UTC the next skill shows | ⏳ |
 
 ## Part E: deferred
 

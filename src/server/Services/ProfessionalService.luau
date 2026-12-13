@@ -19,6 +19,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local Retention = require(ReplicatedStorage.Shared.Config.Retention)
 local Net = require(ReplicatedStorage.Shared.Net)
 local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
@@ -139,6 +140,19 @@ local function viewFor(player: Player)
 	}, 4);
 	(view :: any).career.interests = guidance.interests;
 	(view :: any).career.steps = guidance.steps
+	-- (Milestone 10.3) today's featured skill (the same on every server)
+	local featured, endsIn = Retention.featuredSkill(os.time())
+	for _, s in Skills.LIST do
+		if s.id == featured then
+			(view :: any).featured = {
+				id = s.id,
+				name = s.name,
+				icon = s.icon,
+				bonus = math.floor(Retention.FEATURED_SKILL_BONUS * 100 + 0.5),
+				endsIn = endsIn,
+			}
+		end
+	end
 	return view
 end
 

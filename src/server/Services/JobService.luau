@@ -66,6 +66,7 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local Retention = require(ReplicatedStorage.Shared.Config.Retention)
 local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local DeliveryRoute = require(ReplicatedStorage.Shared.Util.DeliveryRoute)
@@ -2283,6 +2284,9 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	-- Professional skill experience (Config/Skills), from the server's own job record: once, here.
 	-- Better work grows skills faster (Skills.QUALITY_BONUS); pay, tips and XP are not affected.
 	local skills = Skills.awardFor(def, count, quality)
+	-- (Milestone 10.3) the featured skill of the day: extra skill XP in it (never cash or regular XP)
+	local featured = Retention.featuredSkill(os.time())
+	local featuredExtra = Retention.applyFeatured(skills, featured)
 	local tip = Quality.tip(pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
 	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
@@ -2300,6 +2304,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		level = levelAfter,
 		skills = skills,
 		skillMultiplier = Skills.multiplierFor(quality),
+		featured = if featuredExtra > 0 then { skill = featured, extra = featuredExtra } else nil,
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 	})
@@ -2313,6 +2318,9 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		)
 	end
 	MetricsService.jobFinished(player, job.jobId, tier, job.acceptedAt, job.startedAt, job.workDoneAt)
+	if featuredExtra > 0 then
+		MetricsService.event(player, "FeaturedSkillJob", featuredExtra, featured, job.jobId) -- (10.3)
+	end
 	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	PlayerDataService.update(player, function(d)
