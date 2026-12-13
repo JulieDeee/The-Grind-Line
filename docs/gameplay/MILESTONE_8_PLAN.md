@@ -30,7 +30,7 @@ small for a meaningful cycling route.
 | Phase | Status |
 |---|---|
 | 8.1 Social foundation | **Built and checked in Studio (2026-12-13), place version 443, 239 tests pass.** The two-player checks (inviting a real second player, blocking, Friends only) wait for Phase 8.4. |
-| 8.2 Community activities | Not started |
+| 8.2 Community activities | **Built and checked in Studio (2026-12-13), place version 446, 241 tests pass.** Running with another player (the runners list, "Finished with", Running Mates) waits for the Phase 8.4 two-player test. |
 | 8.3 Leaderboards | Not started |
 | 8.4 Testing and closeout | Not started |
 
@@ -61,6 +61,33 @@ small for a meaningful cycling route.
   profile (only allowed fields; Maplewood Professional title), self-invitation refused, the
   invitation card, the card hiding during a ringing call and returning, Not now, directions on
   On my way. No errors in the output.
+
+**What Phase 8.2 added**
+- **The Evening Social:** every hour at :45 at the park gazebo (reminder at :40, 1 minute to
+  gather, 3 minutes long). Stay in the circle to the end (all but 15 seconds) and it counts.
+  Three residents walk over from the pedestrians in their own clothes and go home afterwards.
+  No XP or money. Its own wording throughout ("It starts in", "Thanks for coming!", "See you!").
+- **Running Club together:** the banner and the Community card list who else is there ("with
+  Alex, Sam and 2 more"; "4 runners: …"); the finish card says who finished before you; a run
+  that two or more players finish counts once as a run together.
+- **Invite players here** on each event card, from its reminder time until its gathering ends;
+  it opens Contacts on the People tab.
+- **Three Community achievements** (recognition only): Running Mates (a run together, Bronze),
+  Community Regular (a run and a Social, Bronze), Good Neighbor (5 Socials, Silver). No Clean-up
+  achievement (a test checks).
+- **Deviation (small):** the counts are kept with each event's own record rather than new `Stats`
+  fields: `Events.RunningClub.Together` and `Events.EveningSocial.Completed` (the way runs are
+  already counted). No change to the Running Club's rewards.
+
+**Phase 8.2 checks**
+- Lune: the Social's schedule and settings; it never overlaps the Running Club, reminders
+  included; its guests stand inside the circle; the three statistics and achievements (running
+  alone earns none; a Social and a run earn Community Regular); the count of 11 achievements.
+- Studio (one player): a full Social from the gathering to the end (banner, circle, progress bar,
+  three residents arriving, the finish card, the count saved as 1, the residents released), the
+  Community card's wording and Invite players here opening People. No errors. After that test the
+  finish card's achievement line was shortened and its button relabelled "See you!"; that small
+  wording change is synced and saved but not yet seen on screen.
 
 **The aim:** meaningful time with other players, mostly by reusing what Maplewood already has. A
 small, careful milestone, so that finishing Maplewood and starting Westbridge (the Level 30 launch
@@ -214,7 +241,9 @@ the property backlog; the Clean-up one removed):
 | Script | Change |
 |---|---|
 | PhoneController (Contacts) | People tab, profile page, invitation card slot, the "Who can invite me" and "Show career earnings" settings. |
-| CommunityApp | Runners list, the new events, the new achievements. |
+| CommunityApp | Runners list, the new events, the new achievements. (8.2: plus Invite players here.) |
+| EventController | (8.2) The Social's banner and finish card; "with …" on the banner. |
+| PedestrianService | (8.2) `borrowGuests`, and a walking pace for guests. |
 | EventService and Config/Events | The Evening Social and its plug-in; runners list; invitations to events. |
 | Config/Achievements and AchievementLogic | The new achievements and their statistics. |
 | PlayerDataService and Template | The settings below; new statistics. |

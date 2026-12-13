@@ -202,6 +202,40 @@ Achievements.LIST = {
 		requirement = { stat = "PlayerLevel", count = 10, unit = "level", units = "levels" },
 		announcedBy = "LevelCard",
 	},
+	-- Community (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 6). Recognition only.
+	{
+		id = "CommunityRunningMates",
+		name = "Running Mates",
+		description = "Finish a Running Club run that another player finishes too.",
+		category = "Community",
+		group = "Maplewood community",
+		icon = "🤝",
+		emblem = "2",
+		rarity = "Bronze",
+		requirement = { stat = "RunsTogether", count = 1, unit = "run together", units = "runs together" },
+	},
+	{
+		id = "CommunityRegular",
+		name = "Community Regular",
+		description = "Finish a Running Club run and stay to the end of an Evening Social.",
+		category = "Community",
+		group = "Maplewood community",
+		icon = "🏘️",
+		emblem = "★",
+		rarity = "Bronze",
+		requirement = { stat = "CommunityActivities", count = 2, unit = "activity", units = "activities" },
+	},
+	{
+		id = "CommunityGoodNeighbor",
+		name = "Good Neighbor",
+		description = "Stay to the end of 5 Evening Socials.",
+		category = "Community",
+		group = "Maplewood community",
+		icon = "🎶",
+		emblem = "5",
+		rarity = "Silver",
+		requirement = { stat = "EveningSocials", count = 5, unit = "Social", units = "Socials" },
+	},
 } :: { Achievement }
 
 Achievements.byId = {} :: { [string]: Achievement }

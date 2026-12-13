@@ -88,7 +88,7 @@ local function statusOf(event: Events.Event, view: { [string]: any }): Community
 		endsAt = tonumber(view.endsAt) or 0,
 		doneAt = tonumber(view.doneAt) or 0,
 	}
-	return Community.status(run, t, nextStart(event, t))
+	return Community.status(run, t, nextStart(event, t), if event.kind == "Gathering" then "Social" else nil)
 end
 
 local function capitalized(s: string): string
@@ -404,17 +404,41 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	-- This player's part in the run on now.
 	local me = view.me
 	local part: string? = nil
+	local social = event.kind == "Gathering" -- (8.2) the Evening Social
 	if type(me) == "table" then
 		if me.status == "Gathered" then
-			part = "✅  You're at the meeting point: you'll be signed in when the run starts."
+			part = if social
+				then "✅  You're at the gazebo: you'll be signed in when it starts."
+				else "✅  You're at the meeting point: you'll be signed in when the run starts."
 		elseif me.status == "Running" then
-			part = `🏃  You're running: {me.done or 0} of {me.total or 0} checkpoints.`
+			part = if social
+				then "🎶  You're at the Social: stay by the gazebo until the end."
+				else `🏃  You're running: {me.done or 0} of {me.total or 0} checkpoints.`
 		elseif me.status == "Finished" then
-			part = "🏅  You finished this run. See you at the next one!"
+			part = if social
+				then "🏅  You stayed to the end. See you at the next one!"
+				else "🏅  You finished this run. See you at the next one!"
 		end
 	end
 	if not part and onJob and status.label ~= "Upcoming" then
-		part = "Your job comes first: you can join a run once it's done."
+		part = if social
+			then "Your job comes first: you can join once it's done."
+			else "Your job comes first: you can join a run once it's done."
+	end
+	-- (8.2) who else is coming
+	local together = view.together
+	if type(together) == "table" and (together.count or 0) > 0 and status.label ~= "Upcoming" then
+		local names = table.clone(together.others or {})
+		local more = math.max(0, together.count - #names - (if type(me) == "table" then 1 else 0))
+		if more > 0 then
+			table.insert(names, `{more} more`)
+		end
+		local who = if #names > 0 then table.concat(names, ", ") else "just you so far"
+		local noun = if social then "here" else (if together.count == 1 then "runner" else "runners")
+		local line = if social
+			then `👋  {together.count} {noun}: {who}`
+			else `👟  {together.count} {noun}: {who}`
+		part = if part then `{part}\n{line}` else line
 	end
 	if part then
 		label({
@@ -454,7 +478,13 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 	if (event.rewards.playerXp or 0) > 0 then
 		table.insert(rewards, `+{event.rewards.playerXp} XP`)
 	end
-	detailRow(words, 8, "🏅", "Rewards for finishing", table.concat(rewards, "  ·  "))
+	detailRow(
+		words,
+		8,
+		"🏅",
+		if social then "For staying to the end" else "Rewards for finishing",
+		if #rewards > 0 then table.concat(rewards, "  ·  ") else "Community achievements (no XP)"
+	)
 
 	if event.notifyBefore then
 		local on = pendingReminder[event.id]
@@ -495,6 +525,15 @@ local function eventCard(body: Instance, order: number, event: Events.Event, vie
 				end
 			end)
 		end
+	end
+
+	-- (8.2) Invite players here: while invitations to it can be sent (its reminder time until the
+	-- gathering ends); the People tab picks who.
+	local soon = status.label == "Upcoming" and status.seconds <= (event.notifyBefore or 0)
+	if (status.label == "Gathering" or soon) and ctx.openPeople then
+		wideButton(words, 11, "👋  Invite players here", "quiet", function()
+			ctx.openPeople()
+		end)
 	end
 end
 

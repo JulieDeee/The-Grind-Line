@@ -25,13 +25,14 @@ end
 
 -- Where a run is at `now`. Once its time is up (and while "Completed" shows) the next run is
 -- Upcoming: `nextStart` is when that one gathers (Util/EventClock).
-function Community.status(run: Times, now: number, nextStart: number): Status
+-- `noun`: what starts ("Run", the default; "Social" for the Evening Social, Milestone 8.2).
+function Community.status(run: Times, now: number, nextStart: number, noun: string?): Status
 	if now < run.start then
 		local s = run.start - now
 		return { label = "Upcoming", detail = `Starts in {Community.clock(s)}`, seconds = s }
 	elseif now < run.activeAt then
 		local s = run.activeAt - now
-		return { label = "Gathering", detail = `Run starts in {Community.clock(s)}`, seconds = s }
+		return { label = "Gathering", detail = `{noun or "Run"} starts in {Community.clock(s)}`, seconds = s }
 	elseif now < run.endsAt then
 		local s = run.endsAt - now
 		return { label = "In Progress", detail = `{Community.clock(s)} left`, seconds = s }

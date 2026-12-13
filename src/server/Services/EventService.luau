@@ -15,6 +15,11 @@
 -- Milestone 5A.2: a Route event can have pacers, two runners borrowed from the neighborhood's
 -- pedestrians (PedestrianService) for the run: to the meeting point during the gathering, round the
 -- route when the run starts (if anyone signed in), and back to their routines afterwards.
+--
+-- Milestone 8.2: everyone's view lists who else is taking part; the finish card names who finished
+-- before you; finishing a run another player also finished counts once as a run together
+-- (Events.RunningClub.Together). A second kind, "Gathering" (the Evening Social): stay at the
+-- meeting point until the end, with residents borrowed from the pedestrians as guests.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -47,6 +52,8 @@ type Status = "Gathered" | "Running" | "Finished" | "Left"
 type Part = {
 	status: Status,
 	progress: EventRoute.Progress?,
+	stayed: number?, -- (8.2, "Gathering") seconds spent at the meeting point
+	lastAt: number?,
 	farSince: number?,
 	note: string?, -- why they stopped, for the screen
 }
@@ -64,6 +71,8 @@ type RunState = {
 	started: boolean,
 	ended: boolean,
 	pacers: { string }?, -- pedestrians borrowed for this run (Route events with pacers)
+	guests: { string }?, -- (8.2) pedestrians borrowed as guests (Gathering events)
+	together: boolean?, -- (8.2) runs together already counted for this run
 }
 
 -- An activity: how taking part works for one `kind` of event. New kinds plug in here.
@@ -165,6 +174,48 @@ local function now(): number
 	return Workspace:GetServerTimeNow()
 end
 
+-- (Milestone 8.2) "Gathering": stay at the meeting point until the end. Time spent inside it is
+-- counted; the activity is done once the player has been there for all but GATHERING_GRACE seconds
+-- of it (a moment away, to wave someone over, doesn't spoil it). Walking off for good is the same
+-- as wandering off a run: no penalty.
+local GATHERING_GRACE = 15
+local function insideMeeting(event: Event, pos: Vector3): boolean
+	local m = event.meetingPoint
+	local dx, dz = pos.X - m.x, pos.Z - m.z
+	return dx * dx + dz * dz <= m.radius * m.radius and math.abs(pos.Y - 3 - m.y) <= 12
+end
+
+activities.Gathering = {
+	begin = function(_event, part, t)
+		part.stayed = 0
+		part.lastAt = t
+	end,
+	step = function(event, part, pos, t)
+		local dt = math.clamp(t - (part.lastAt or t), 0, 1)
+		part.lastAt = t
+		if insideMeeting(event, pos) then
+			part.stayed = (part.stayed or 0) + dt
+		end
+		return (part.stayed or 0) >= event.durationSeconds - GATHERING_GRACE
+	end,
+	away = function(event, _part, pos)
+		local m = event.meetingPoint
+		local d = math.sqrt((pos.X - m.x) ^ 2 + (pos.Z - m.z) ^ 2) - m.radius
+		-- far enough to count as leaving: a third of the way a runner may stray
+		return if d > Events.WANDER_STUDS / 3 then Events.WANDER_STUDS + 1 else 0
+	end,
+	distance = function()
+		return 0
+	end,
+	progress = function(event, part)
+		local total = math.max(event.durationSeconds - GATHERING_GRACE, 1)
+		return math.min(math.floor(part.stayed or 0), total), total
+	end,
+	nextSpot = function()
+		return nil
+	end,
+}
+
 local function statsOf(data: any, eventId: string): any
 	data.Events = data.Events or {}
 	local s = data.Events[eventId]
@@ -252,6 +303,23 @@ local function viewFor(player: Player, rs: RunState): { [string]: any }
 			note = part.note,
 		}
 	end
+	-- (8.2) Who else is taking part (display names, never more than 3, and how many in all),
+	-- and who has finished.
+	local others, finished, count = {}, {}, 0
+	for other, p in rs.people do
+		if p.status ~= "Left" and other.Parent == Players then
+			count += 1
+			if other ~= player then
+				if #others < 3 then
+					table.insert(others, other.DisplayName)
+				end
+				if p.status == "Finished" and #finished < 3 then
+					table.insert(finished, other.DisplayName)
+				end
+			end
+		end
+	end
+	view.together = { count = count, others = others, finished = finished }
 	return view
 end
 
@@ -323,8 +391,17 @@ local function reward(rs: RunState, player: Player, part: Part)
 	part.status = "Finished"
 	CallService.setPaused(player, nil)
 	if given then
+		-- (8.2) who finished this run before you
+		local with = {}
+		for other, p in rs.people do
+			if other ~= player and p.status == "Finished" and other.Parent == Players and #with < 3 then
+				table.insert(with, other.DisplayName)
+			end
+		end
 		Net.event("EventUpdate"):FireClient(player, "Reward", {
 			eventId = event.id,
+			kind = event.kind,
+			with = with,
 			name = event.displayName,
 			fitnessXp = fitnessXp,
 			playerXp = playerXp,
@@ -364,11 +441,44 @@ local function signIn(rs: RunState, t: number)
 	end
 end
 
+-- (8.2) A Route run that two or more players finished: each of them gets one run together (in the
+-- save with the run's key, so it counts once).
+local function countTogether(rs: RunState)
+	if rs.together or rs.event.kind ~= "Route" then
+		return
+	end
+	local finishers = {}
+	for player, part in rs.people do
+		if part.status == "Finished" and player.Parent == Players then
+			table.insert(finishers, player)
+		end
+	end
+	if #finishers < 2 then
+		return
+	end
+	rs.together = true
+	for _, player in finishers do
+		local added = false
+		PlayerDataService.update(player, function(data: any)
+			local stats = statsOf(data, rs.event.id)
+			if stats.LastTogether ~= rs.key then
+				stats.LastTogether = rs.key
+				stats.Together = (stats.Together or 0) + 1
+				added = true
+			end
+		end)
+		if added then
+			AchievementService.check(player)
+		end
+	end
+end
+
 local function finishRun(rs: RunState)
 	if rs.ended then
 		return
 	end
 	rs.ended = true
+	countTogether(rs)
 	for player, part in rs.people do
 		if part.status == "Running" then
 			stop(rs, player, "Time's up")
@@ -457,13 +567,14 @@ local function tickEvent(event: Event, t: number)
 			if not inside then
 				rs.left[player] = nil
 			end
+			-- (8.2) everyone's screen, as the list of who's coming changes
 			if here and not part and not rs.left[player] then
 				rs.people[player] = { status = "Gathered" }
 				CallService.setPaused(player, event.displayName)
-				sendTo(player)
+				changed = true
 			elseif not here and part and part.status == "Gathered" then
 				stop(rs, player)
-				sendTo(player)
+				changed = true
 			end
 		end
 	elseif at.phase == "Active" then
@@ -492,7 +603,7 @@ local function tickEvent(event: Event, t: number)
 			local before = activity.progress(event, part)
 			if activity.step(event, part, root.Position, t) then
 				reward(rs, player, part)
-				sendTo(player)
+				changed = true -- (8.2) the others see who's finished
 				continue
 			end
 			if activity.away(event, part, root.Position) > Events.WANDER_STUDS then
@@ -601,6 +712,51 @@ end
 
 activities.Route.finish = function(_event, rs)
 	releasePacers(rs)
+end
+
+-- (8.2) Guests for a "Gathering": borrowed during the gathering if anyone in the server could come,
+-- walked over to their spots; kept if somebody signed in, given back when it's over.
+local function releaseGuests(rs: RunState)
+	local list = rs.guests
+	rs.guests = nil
+	for _, id in list or {} do
+		PedestrianService.releaseRunner(id)
+	end
+end
+
+activities.Gathering.gather = function(event, rs)
+	local cfg = event.guests
+	if not cfg or rs.guests then
+		return
+	end
+	local someone = false
+	for _, player in Players:GetPlayers() do
+		someone = someone
+			or (
+				PlayerDataService.isLoaded(player)
+				and ProgressionService.getLevel(player) >= event.requires.level
+			)
+	end
+	if not someone then
+		return
+	end
+	rs.guests = PedestrianService.borrowGuests(#cfg.spots)
+	for i, id in rs.guests :: { string } do
+		local spot = cfg.spots[i]
+		local face = Routine.yaw(spot[1], spot[2], cfg.look[1], cfg.look[2])
+		-- unhurried: they may arrive a little after it starts
+		PedestrianService.pacerGather(id, cfg.via, spot[1], spot[2], face, rs.run.activeAt + 45, "Walk")
+	end
+end
+
+activities.Gathering.start = function(_event, rs, _t, anyone)
+	if not anyone then
+		releaseGuests(rs) -- nobody came
+	end
+end
+
+activities.Gathering.finish = function(_event, rs)
+	releaseGuests(rs)
 end
 
 -- Lets a future activity kind plug in without changing the scheduler.
@@ -736,6 +892,7 @@ function EventService.Start()
 			rs.people[player] = nil -- nothing saved, nothing lost
 			rs.left[player] = nil
 		end
+		task.defer(sendAll) -- (8.2) the others' lists of who's taking part
 	end)
 	-- One loop for every event, 5 times a second.
 	task.spawn(function()

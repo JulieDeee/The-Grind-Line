@@ -783,6 +783,37 @@ function PedestrianService.borrowRunners(count: number): { string }
 	return out
 end
 
+-- (Milestone 8.2) Residents for a "Gathering" event (the Evening Social): out-of-the-way walkers
+-- first (away from the neighborhood, then farthest from every player), never joggers or dog walkers,
+-- in their own clothes. Given back with releaseRunner.
+function PedestrianService.borrowGuests(count: number): { string }
+	local others = {}
+	for _, id in PedestrianService.ids() do
+		local w = walkers[id]
+		if not w.event and w.role ~= "jogger" and w.role ~= "dog" then
+			local here = Routine.at(w.plan, now())
+			local away = w.plan.activity == "Away"
+			table.insert(
+				others,
+				{ w = w, score = if away then math.huge else playerDistance(here.x, here.z) }
+			)
+		end
+	end
+	table.sort(others, function(a, b)
+		return a.score > b.score
+	end)
+	local out = {}
+	for _, o in others do
+		if #out >= count then
+			break
+		end
+		free(o.w)
+		o.w.event = true
+		table.insert(out, o.w.id)
+	end
+	return out
+end
+
 -- The legs of a run from (x, z) along `points` at `speed`, keeping right (each point's own lane,
 -- or the usual one; across a crosswalk the crossing lane), with a glance across at each curb.
 -- Returns the legs and the crosswalk times, starting from server time `t`.
@@ -841,13 +872,15 @@ end
 
 -- A borrowed runner heads (along the walking network) to node `via`, then to (x, z), arriving by
 -- server time `by` if they can (they speed up to at most 16), and waits there facing `face`.
+-- `pose` (Milestone 8.2): how they go ("Run", the default; "Walk" for a Social's guests).
 function PedestrianService.pacerGather(
 	id: string,
 	via: string,
 	x: number,
 	z: number,
 	face: number,
-	by: number
+	by: number,
+	pose: string?
 )
 	local w = walkers[id]
 	if not w or not w.event then
@@ -859,7 +892,7 @@ function PedestrianService.pacerGather(
 	local guess = walkLength(Routine.route(nodes, Pedestrians.links, here.x, here.z, via)) + 8
 	local jog = w.speed
 	w.speed = math.clamp(guess / math.max(by - t - 4, 1), jog, 16)
-	local legs, crossings = walkLegs(w, here.x, here.z, route, "Run", t)
+	local legs, crossings = walkLegs(w, here.x, here.z, route, pose or "Run", t)
 	w.speed = jog
 	local last = nodes[via]
 	table.insert(legs, { walk = { { last[1], last[2] }, { x, z } }, speed = 6, pose = "Walk" })

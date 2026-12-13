@@ -2,8 +2,9 @@
 -- Community events (Milestone 5A, docs/gameplay/MILESTONE_5A_PLAN.md): activities players join
 -- together on a real-world schedule, the same on every server. Each event is one entry here; the
 -- server's EventService runs them all, and an activity `kind` (a plug-in) decides how taking part
--- works: "Route" = reach checkpoints in order (runs; later cycling clubs). Future kinds: "Attend"
--- (be there for a while: markets, festivals, car meets) and others.
+-- works: "Route" = reach checkpoints in order (runs; later cycling clubs); "Gathering" (Milestone
+-- 8.2) = stay at the meeting point until the end (the Evening Social; later markets, festivals,
+-- car meets).
 --
 -- Rules for every event (SOCIAL_ROADMAP.md): always optional, nothing lost for missing or leaving
 -- one, never interrupts a job, and rewards only for a completion the server confirmed. Rewards can
@@ -39,6 +40,15 @@ export type Pacers = {
 	waitSpots: { { number } }, -- where they stand during the gathering (lead, sweep)
 }
 
+-- (Milestone 8.2) Residents borrowed from the pedestrians for a "Gathering" (never extra people):
+-- they come over by `via` (a walking-network node, Config/Pedestrians), stand at `spots` facing
+-- `look`, and go back to their routines when it's over. They keep their own clothes.
+export type Guests = {
+	via: string,
+	spots: { { number } },
+	look: { number },
+}
+
 export type Event = {
 	id: string, -- saved statistics key; never rename
 	displayName: string,
@@ -47,7 +57,7 @@ export type Event = {
 	image: string?,
 	icon: string,
 	blurb: string,
-	kind: "Route",
+	kind: "Route" | "Gathering",
 	requires: { level: number },
 	-- Real-world (UTC) seconds: a run starts at every multiple of `period` after `offset`.
 	schedule: { period: number, offset: number },
@@ -60,6 +70,7 @@ export type Event = {
 	rewards: { fitnessXp: number?, playerXp: number? },
 	route: Route?, -- kind "Route": checkpoints reached in order
 	pacers: Pacers?,
+	guests: Guests?, -- kind "Gathering": residents who come along
 	-- A temporary banner over the way in to the meeting point while the event is on (the screens
 	-- build it): its middle on the ground, and the yaw it faces (0 faces -Z).
 	banner: { x: number, z: number, yaw: number, width: number }?,
@@ -158,6 +169,33 @@ Events.LIST = {
 		},
 		-- over the promenade where it reaches the plaza: the start and finish
 		banner = { x = -150, z = -84, yaw = 0, width = 15 },
+	},
+	-- (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 5C) Maplewood's second scheduled
+	-- community activity: a few minutes with the neighbors at the park gazebo. Stay to the end and it
+	-- counts towards the Community achievements. No XP or money (your call, 2026-12-13).
+	{
+		id = "EveningSocial",
+		displayName = "Evening Social",
+		icon = "🎶",
+		blurb = "Meet the neighbors at the park gazebo for a few minutes, every hour at a quarter to. Say hello, chat and dance with Roblox's emotes.",
+		kind = "Gathering",
+		requires = { level = 2 },
+		schedule = { period = 3600, offset = 2700 }, -- every hour at :45 (the Running Club is at :00)
+		notifyBefore = 300, -- at :40
+		gatherSeconds = 60,
+		durationSeconds = 180, -- 3 minutes
+		completedSeconds = 30,
+		-- the gazebo's round pad (Park: the gazebo at (-150, -177), its pad 10 studs across from the
+		-- middle) and the path just in front of its opening
+		meetingPoint = { name = "the park gazebo", x = -150, y = 0.35, z = -175, radius = 15 },
+		minPlayers = 1,
+		rewards = {},
+		guests = {
+			via = "P_Gazebo",
+			-- on the pad either side of the way in, and one inside
+			spots = { { -156, -168.5 }, { -144, -168.5 }, { -152, -177 } },
+			look = { -150, -173 },
+		},
 	},
 } :: { Event }
 

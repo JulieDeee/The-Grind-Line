@@ -3802,7 +3802,11 @@ test("achievements: the seven Running Club medals, configured in full", function
 		end
 	end
 	eq(#medals, #expected, "how many medals")
-	eq(#Achievements.LIST, #expected + 1, "and Maplewood Professional (7.5)")
+	eq(
+		#Achievements.LIST,
+		#expected + 4,
+		"and Maplewood Professional (7.5) and the three Community ones (8.2)"
+	)
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
 		categories[c.id] = true
@@ -3921,11 +3925,13 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	eq(pct(0), 0, "0 of 8")
-	eq(pct(1), 13, "1 of 8")
-	eq(pct(4), 50, "4 of 8")
-	eq(pct(7), 88, "7 of 8")
-	eq(pct(8), 100, "all")
+	-- 11 achievements since Milestone 8.2
+	eq(#Achievements.LIST, 11, "how many")
+	eq(pct(0), 0, "0 of 11")
+	eq(pct(1), 9, "1 of 11")
+	eq(pct(4), 36, "4 of 11")
+	eq(pct(10), 91, "10 of 11")
+	eq(pct(11), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -6990,6 +6996,92 @@ test("social 8: a public profile never carries cash, the Bank, inventory or the 
 	walk(card, "card")
 	save.Settings.ShowEarnings = true
 	eq(PublicProfile.build(save, ctx).career.earnings, 4321, "earnings when the player opts in")
+end)
+
+-- Milestone 8.2: community activities -------------------------------------------------------------
+
+test("social 8.2: the Evening Social is approved as planned and never overlaps the Running Club", function()
+	local es = Events.byId.EveningSocial
+	local rc = Events.byId.RunningClub
+	assert(es, "the Evening Social exists")
+	eq(es.kind, "Gathering", "kind")
+	eq(es.schedule.period, 3600, "hourly")
+	eq(es.schedule.offset, 45 * 60, "at a quarter to")
+	eq(es.durationSeconds, 180, "3 minutes")
+	eq(next(es.rewards), nil, "no XP or money: achievement only")
+	eq(es.meetingPoint.name, "the park gazebo", "at the gazebo")
+	-- each event's whole window, reminder to the end of Completed, within the hour
+	local function window(e: any): (number, number)
+		local from = e.schedule.offset - (e.notifyBefore or 0)
+		return from, e.schedule.offset + e.gatherSeconds + e.durationSeconds + e.completedSeconds
+	end
+	local a1, a2 = window(rc)
+	local b1, b2 = window(es)
+	a1 = a1 % 3600
+	-- the Running Club's reminder starts at :55 of the hour before
+	eq(b2 <= a1 or b2 <= a1 + 3600, true, "the Social is over before the run's reminder")
+	eq(b1 >= a2, true, "the Social's reminder comes after the run is over")
+	-- guests stand inside the meeting circle, and there are two or three of them
+	local cfg = es.guests :: any
+	eq(#cfg.spots >= 2 and #cfg.spots <= 3, true, "two or three residents")
+	for i, spot in cfg.spots do
+		local dx, dz = spot[1] - es.meetingPoint.x, spot[2] - es.meetingPoint.z
+		eq(dx * dx + dz * dz <= es.meetingPoint.radius ^ 2, true, `guest {i} inside the circle`)
+	end
+	eq(
+		Community.status({ start = 100, activeAt = 160, endsAt = 340, doneAt = 370 }, 130, 3700, "Social").detail,
+		"Social starts in 0:30",
+		"its own word"
+	)
+	eq(
+		Community.status({ start = 100, activeAt = 160, endsAt = 340, doneAt = 370 }, 130, 3700).detail,
+		"Run starts in 0:30",
+		"runs unchanged"
+	)
+end)
+
+test("social 8.2: community achievements read their own records", function()
+	local function save(runs: number, together: number, socials: number)
+		return {
+			Events = {
+				RunningClub = { Joined = runs, Completed = runs, Distance = 0, Together = together },
+				EveningSocial = { Joined = socials, Completed = socials, Distance = 0 },
+			},
+			Achievements = {},
+		}
+	end
+	local s = AchievementLogic.stats(save(3, 1, 0))
+	eq(s.RunsTogether, 1, "runs together")
+	eq(s.EveningSocials, 0, "socials")
+	eq(s.CommunityActivities, 1, "one of two activities")
+	eq(AchievementLogic.stats(save(0, 0, 2)).CommunityActivities, 1, "the Social alone")
+	eq(AchievementLogic.stats(save(9, 0, 9)).CommunityActivities, 2, "both, counted once each")
+	eq(AchievementLogic.stats({}).CommunityActivities, 0, "an empty save")
+	local function unlocked(data: any): string
+		local ids = AchievementLogic.unlock(data, Achievements.LIST, 1, false)
+		local out = {}
+		for _, id in ids do
+			if Achievements.byId[id].category == "Community" then
+				table.insert(out, id)
+			end
+		end
+		table.sort(out)
+		return table.concat(out, ",")
+	end
+	eq(unlocked(save(5, 0, 0)), "", "running alone earns no Community medal")
+	eq(unlocked(save(1, 1, 0)), "CommunityRunningMates", "a run together")
+	eq(unlocked(save(1, 0, 1)), "CommunityRegular", "one of each")
+	eq(unlocked(save(1, 1, 5)), "CommunityGoodNeighbor,CommunityRegular,CommunityRunningMates", "all three")
+	for _, id in { "CommunityRunningMates", "CommunityRegular", "CommunityGoodNeighbor" } do
+		local a = Achievements.byId[id]
+		eq(a.category, "Community", `{id} category`)
+		eq(AchievementLogic.STATS[a.requirement.stat] ~= nil, true, `{id} statistic`)
+		eq(a.rewards == nil, true, `{id} recognition only`)
+	end
+	-- no Clean-up achievement (removed 2026-12-13)
+	for _, a in Achievements.LIST do
+		eq(string.find(string.lower(a.name), "clean", 1, true), nil, `{a.name} isn't a Clean-up medal`)
+	end
 end)
 
 print(`\n{passed} passed, {failed} failed`)

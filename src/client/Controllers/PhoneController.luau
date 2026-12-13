@@ -2620,6 +2620,12 @@ function PhoneController.Start()
 		scrollTop = function()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
+		-- (8.2) "Invite players here": Contacts, on the People tab
+		openPeople = function()
+			openApp("Contacts")
+			PeopleApp.showPeople()
+			renderApp()
+		end,
 	})
 	for appId, screen in CommunityApp.screens do
 		APP_SCREENS[appId] = screen

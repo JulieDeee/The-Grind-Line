@@ -440,6 +440,24 @@ function EventController.Start()
 		end
 	end)
 
+	-- (Milestone 8.2) "with Alex, Sam and 2 more": the others taking part, from the view.
+	local function withText(v: { [string]: any }): string?
+		local together = v.together
+		if type(together) ~= "table" or type(together.others) ~= "table" or #together.others == 0 then
+			return nil
+		end
+		local names = table.clone(together.others)
+		local more = math.max(0, (together.count or 0) - 1 - #names)
+		if more > 0 then
+			table.insert(names, `{more} more`)
+		end
+		if #names == 1 then
+			return `with {names[1]}`
+		end
+		local last = table.remove(names) :: string
+		return `with {table.concat(names, ", ")} and {last}`
+	end
+
 	-- What to show now, from the latest views and the clock.
 	local function render()
 		local t = Workspace:GetServerTimeNow()
@@ -454,7 +472,7 @@ function EventController.Start()
 		for _, v in views do
 			local cfg = Events.byId[v.id]
 			-- the banner over the way in: from the reminder time until the run is over
-			if cfg and not archView then
+			if cfg and cfg.banner and not archView then
 				local from = v.start - (cfg.notifyBefore or 0)
 				if v.phase == "Upcoming" and t >= from then
 					archView, archSub = v, `Next run in {clock(v.start - t)}  ·  Level {v.level}+`
@@ -491,11 +509,28 @@ function EventController.Start()
 						table.insert(ahead, groundAt(nextCp.x, nextCp.z, m.y, { folder }))
 					end
 				end
+			elseif
+				me
+				and me.status == "Running"
+				and v.phase == "Active"
+				and cfg
+				and cfg.kind == "Gathering"
+			then
+				-- (8.2) the Evening Social: stay in the circle to the end
+				percent = if (me.total or 0) > 0 then math.clamp((me.done or 0) / me.total, 0, 1) else 0
+				local with = withText(v)
+				text = `{cfg.icon} {v.name}  ·  {clock(v.endsAt - t)} left  ·  stay by {v.meeting.name}`
+					.. (if with then `  ·  {with}` else "")
+				showLeave, leaveId, ringView = true, v.id, v
 			elseif me and me.status == "Gathered" and v.phase == "Gathering" then
-				text = `✅ You're in!  The run starts in {clock(v.activeAt - t)}. Stay in the circle.`
+				local what = if cfg and cfg.kind == "Gathering" then "It starts" else "The run starts"
+				local with = withText(v)
+				text = `✅ You're in!  {what} in {clock(v.activeAt - t)}. Stay in the circle.`
+					.. (if with then `  ·  {with}` else "")
 				showLeave, leaveId, ringView = true, v.id, v
 			elseif v.phase == "Gathering" and v.canJoin and not onJob then
-				text = `🏃 {v.name} is gathering at {v.meeting.name}  ·  {clock(v.activeAt - t)}`
+				local icon = if cfg then cfg.icon else "🏃"
+				text = `{icon} {v.name} is gathering at {v.meeting.name}  ·  {clock(v.activeAt - t)}`
 				ringView = v
 			end
 		end
@@ -548,9 +583,11 @@ function EventController.Start()
 	local function showCard(arg: { [string]: any })
 		cardToken += 1
 		local token = cardToken
-		cardTitle.Text = "Run complete! 🎉"
+		local social = arg.kind == "Gathering" -- (8.2) the Evening Social
+		cardTitle.Text = if social then "Thanks for coming! 🎉" else "Run complete! 🎉"
 		cardName.Text = arg.name or ""
-		cardXp.Text = table.concat(rewardParts(arg), "   ")
+		cardXp.Text = if social then "Community achievements" else table.concat(rewardParts(arg), "   ")
+		doneButton.Text = if social then "See you!" else "Nice run!"
 		-- a new level, and a new Fitness level with its faster walking speed (Milestone 5A.3)
 		local news = {}
 		if arg.leveledUp then
@@ -565,10 +602,23 @@ function EventController.Start()
 		cardLevel.Visible = #news > 0
 		local stats = {}
 		if type(arg.completed) == "number" and arg.completed > 0 then
-			table.insert(
-				stats,
-				if arg.completed == 1 then "Your first group run" else `Group runs: {arg.completed}`
-			)
+			if social then
+				table.insert(
+					stats,
+					if arg.completed == 1
+						then "Your first Evening Social"
+						else `Evening Socials: {arg.completed}`
+				)
+			else
+				table.insert(
+					stats,
+					if arg.completed == 1 then "Your first group run" else `Group runs: {arg.completed}`
+				)
+			end
+		end
+		-- (8.2) who finished before you
+		if type(arg.with) == "table" and #arg.with > 0 then
+			table.insert(stats, `Finished with {table.concat(arg.with, ", ")}`)
 		end
 		if type(arg.distance) == "number" and arg.distance > 0 then
 			table.insert(stats, Format.distance(arg.distance))
@@ -602,7 +652,9 @@ function EventController.Start()
 				table.insert(parts, `Fitness {arg.fitnessLevel}!`)
 			end
 			flash = {
-				text = `🏅 {arg.name} complete!  {table.concat(parts, "  ·  ")}`,
+				text = if arg.kind == "Gathering"
+					then `🎶 Thanks for coming to the {arg.name}!`
+					else `🏅 {arg.name} complete!  {table.concat(parts, "  ·  ")}`,
 				untilAt = Workspace:GetServerTimeNow() + 8,
 			}
 			confetti()

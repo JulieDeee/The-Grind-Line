@@ -601,6 +601,13 @@ function PeopleApp.draw(body: Instance, customers: (body: Instance) -> ())
 	end
 end
 
+-- (8.2) Straight to the People list (the Community app's "Invite players here").
+function PeopleApp.showPeople()
+	tab = "People"
+	viewing = nil
+	PeopleApp.refresh()
+end
+
 -- The app was opened: it starts on Customers.
 function PeopleApp.reset()
 	tab = "Customers"
