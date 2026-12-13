@@ -1,10 +1,11 @@
-# Master testing checklist: Milestones 3 to 7
+# Master testing checklist: Milestones 3 to 8
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
 Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
 the level unlocks in Part H; Milestone 7 (lifestyle) in Part I; Milestone 7A (bicycle cargo and
-delivery routes) in Part J.
+delivery routes) in Part J; Milestone 7B (the phone) in Part K; Milestone 8 (social and community)
+in Part L.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -827,6 +828,51 @@ section 8). Screenshots of the three layouts on the Galaxy A06 and iPhone 17 Pro
 | Studio: console has no script errors | Claude | ✅ |
 
 **Still to test (⏳):** see section 5, rows 5.8 to 5.12, and guide session 3, part R.
+
+## Part L: Milestone 8, social and community
+
+Built in three phases on 2026-12-13 ([MILESTONE_8_PLAN.md](MILESTONE_8_PLAN.md)). Studio has no
+API access, so every Studio test starts from a fresh save and the leaderboards show a Studio
+preview of one server.
+
+**Done (Claude, Studio, one player):**
+
+| Test | Who | State |
+|---|---|---|
+| Lune (246 tests): invitation rules (cooldowns, three settings, auto-decline, expiry, rate limit); the public profile leaves out cash, Bank and earnings unless the player opts in; the Evening Social's schedule never overlaps the Running Club; the community statistics and achievements; weeks start Monday 00:00 UTC; the weekly count restarts and lifetime statistics stay; the weekly store's value and range; ranks with ties; only finished jobs count and a place pays nothing | Claude | ✅ |
+| Studio 8.1: People tab and own profile drawn; profile data has only the allowed fields; inviting yourself refused; "Who can invite me" and "Show career earnings" saved as attributes; the invitation card, hidden while a call rings and back after; "Not now"; "On my way" gives directions | Claude | ✅ |
+| Studio 8.2: a whole Evening Social (banner, circle, progress bar, three residents arrive and leave, count saved as 1); the Community card's wording and Invite players here opening People | Claude | ✅ |
+| Studio 8.4: the Social's finish card on screen: "Thanks for coming! 🎉", "Community achievements", "Your first Evening Social", "See you!" | Claude | ✅ |
+| Studio 8.3: Level in the player list; a real finished job adds 1 to the week, a quit job adds nothing; the Community Board drawn in the lobby (forest green, gold, cream); the Community app's card with "You: #1", the count, the highlighted row and the reset time; no errors | Claude | ✅ |
+
+**L-B: two players in Studio (you press Start with 2 players, Claude drives both, about 30
+minutes):** the same steps as Part B (Test tab → Clients and Servers → 2 players → Start).
+
+| # | Test | State |
+|---|---|---|
+| L-B1 | People lists the other player; their profile shows level, title and career, never cash or Bank; earnings only after they switch "Show career earnings" on | ⏳ |
+| L-B2 | An event invitation from Player 1 reaches Player 2 as a card; "Not now" shows Player 1 only "Not this time"; a second invitation within 5 minutes is refused; "On my way" gives directions | ⏳ |
+| L-B3 | "Who can invite me": No one refuses every invitation; Friends only refuses a non-friend (two Studio test players aren't friends) | ⏳ |
+| L-B4 | No invitation reaches a player on a job or with a call ringing | ⏳ |
+| L-B5 | Running Club together: the banner and card list the other runner; the finish card says "Finished with …"; both get Running Mates; Community Regular after a run and a Social | ⏳ |
+| L-B6 | Evening Social together: "👋 2 here"; both finish; each count is saved once | ⏳ |
+| L-B7 | Leaving mid-invitation or mid-event clears that player's invitations and updates the other's list | ⏳ |
+| L-B8 | Community Board and app (Studio preview): both players listed in order; each player's own row highlighted only on their own phone | ⏳ |
+
+Blocking needs real Roblox accounts (Studio test players can't block each other), so it's in the
+published-game session.
+
+**L-C: the published game (you):** guide session 5.
+
+| # | Test | State |
+|---|---|---|
+| L-C1 | Blocking: after A blocks B in Roblox, neither sees the other in People and neither can invite the other | ⏳ |
+| L-C2 | Friends only, with real friends: a friend's invitation arrives, a non-friend's doesn't | ⏳ |
+| L-C3 | Invite friends to play opens Roblox's invite screen | ⏳ |
+| L-C4 | Settings ("Who can invite me", "Show career earnings") and the community counts are still there after leaving and rejoining | ⏳ |
+| L-C5 | Friends and Global tabs show Professional XP (after your Creator Hub steps) | ⏳ |
+| L-C6 | The Community Board is experience-wide: two servers show the same top 10 within 5 minutes; a player who has left stays on it; your weekly count is the same after rejoining | ⏳ |
+| L-C7 | The Monday 00:00 UTC reset: the board empties, your count starts again, last week's top 3 appear at the foot; lifetime figures unchanged | ⏳ |
 
 ## Part E: deferred
 

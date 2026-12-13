@@ -32,7 +32,7 @@ small for a meaningful cycling route.
 | 8.1 Social foundation | **Built and checked in Studio (2026-12-13), place version 443, 239 tests pass.** The two-player checks (inviting a real second player, blocking, Friends only) wait for Phase 8.4. |
 | 8.2 Community activities | **Built and checked in Studio (2026-12-13), place version 446, 241 tests pass.** Running with another player (the runners list, "Finished with", Running Mates) waits for the Phase 8.4 two-player test. |
 | 8.3 Leaderboards | **Built and checked in Studio (2026-12-13), place version 449, 246 tests pass.** The experience-wide board, Friends and Global tabs need the published game and your Creator Hub steps (below); Studio shows a preview of this server only. |
-| 8.4 Testing and closeout | Not started |
+| 8.4 Testing and closeout | **In progress.** Single-player checks done (the Social finish card seen on screen). The checklist is Part L of [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md) and guide session 5. Waiting for your two-player Studio test (L-B); then the closeout report. |
 
 **What Phase 8.1 added**
 - **Contacts has two tabs:** Customers (as before) and People (the other players in this server,

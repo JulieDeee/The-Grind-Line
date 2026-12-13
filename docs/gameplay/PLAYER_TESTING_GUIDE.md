@@ -170,6 +170,23 @@ One is enough if that's all there's time for. Claude compares it with the pacing
 81 minutes to Level 10 at full Standard job length) and suggests any changes separately, for
 approval.
 
+## Session 5: Milestone 8, social and community (about 40 minutes, two accounts)
+
+Do your Creator Hub steps first (MILESTONE_8_PLAN.md, "Your Creator Hub steps"). A and B join the
+same server, as in session 1. Steps 5.6 and 5.7 need a second server: B joins the game on its own
+(not through A) after A's server is full, or ask a friend in another server to look.
+
+| # | Do this | Expected |
+|---|---|---|
+| 5.1 | Both open Contacts → People and look at each other's profile. | Level, title, career and community figures. No cash or Bank. Earnings only once that player turns on "Show career earnings". |
+| 5.2 | B sets "Who can invite me" to Friends only. A invites B to the next Running Club (from the profile, within 5 minutes of it). | If A and B are Roblox friends the card arrives; if not, A sees "Not this time". |
+| 5.3 | A taps "Invite friends to play". | Roblox's own invite screen opens. |
+| 5.4 | A blocks B (Roblox menu → B → Block), then both look at People. | Neither sees the other; neither can invite the other. Unblock afterwards. |
+| 5.5 | Both leave and rejoin. | The two settings and the community counts are as you left them. |
+| 5.6 | Both finish a job or two, then press Tab and look at the Friends and Global tabs. | Professional XP is listed for both. |
+| 5.7 | Look at the Community Board in the Community Center lobby and at Community → Events → "Community Board · this week", in two servers. | The same top 10 within 5 minutes. A player who left stays on it. Your own count matches your jobs this week. |
+| 5.8 | After Monday 00:00 UTC (Sunday evening in the US), join again. | The board starts again, your count is 0, last week's top 3 are named at the foot, and your lifetime figures (Skills, Achievements) haven't changed. |
+
 ## Sending the results
 
 Send Claude the session notes, the FPS and memory numbers with the phone model, the pacing log,
