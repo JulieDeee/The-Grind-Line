@@ -19,6 +19,7 @@ export type ItemLike = {
 	available: boolean,
 	currency: string?, -- "Robux": bought through Roblox, never with cash
 	category: string?, -- Furniture, Clothing, Accessory: cosmetic, never a tool in use (Milestone 7)
+	needs: string?, -- another item that must be owned first (Milestone 7A)
 }
 
 export type Lookup = (id: string) -> ItemLike?
@@ -33,6 +34,12 @@ function Inventory.isCosmetic(item: ItemLike): boolean
 	return item.category ~= nil and COSMETIC[item.category] == true
 end
 
+-- Vehicle accessories (Milestone 7A) aren't tools either: they're fitted to a vehicle in the Garage
+-- (Inventory.VehicleFit, Util/Cargo), never "in use" for a job.
+function Inventory.isFitted(item: ItemLike): boolean
+	return item.category == "VehicleAccessory"
+end
+
 -- Why a purchase or a choice was refused. The client shows its own text for each.
 Inventory.REASONS = {
 	Unknown = "Unknown", -- no such item
@@ -42,6 +49,7 @@ Inventory.REASONS = {
 	Funds = "Funds",
 	NotOwned = "NotOwned",
 	WrongJob = "WrongJob",
+	Needs = "Needs", -- another item must be owned first
 }
 
 local function inv(data: any): any
@@ -75,6 +83,9 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	if not requirementsMet then
 		return false, Inventory.REASONS.Requirements
 	end
+	if item.needs and inv(data).Items[item.needs] == nil then
+		return false, Inventory.REASONS.Needs
+	end
 	-- Written as "not >=" so a broken (NaN) balance is refused too.
 	if type(data.Cash) ~= "number" or not (data.Cash >= item.price) then
 		return false, Inventory.REASONS.Funds
@@ -92,7 +103,7 @@ function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now
 	data.Cash -= item.price
 	local inventory = inv(data)
 	inventory.Items[item.id] = { boughtAt = now, price = item.price }
-	if Inventory.isCosmetic(item) then
+	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
 		return true, nil
 	end
 	inventory.Equipped[item.slot] = item.id
@@ -108,6 +119,55 @@ function Inventory.buy(data: any, item: ItemLike?, requirementsMet: boolean, now
 	return true, nil
 end
 
+-- Buys a bundle (Milestone 7A): every one of `items` the player doesn't own yet, at their own
+-- prices, in one payment. Nothing is bought twice: owned items are skipped (a basket owner pays
+-- only for the rack). `met(item)` says whether its requirements are met. All or nothing. Returns
+-- ok, the reason, the items bought and the total paid.
+function Inventory.buyBundle(
+	data: any,
+	items: { ItemLike },
+	met: (item: ItemLike) -> boolean,
+	now: number
+): (boolean, string?, { ItemLike }, number)
+	local missing: { ItemLike } = {}
+	local buying: { [string]: boolean } = {}
+	for _, item in items do
+		if not Inventory.owns(data, item) then
+			table.insert(missing, item)
+			buying[item.id] = true
+		end
+	end
+	if #items == 0 then
+		return false, Inventory.REASONS.Unknown, {}, 0
+	elseif #missing == 0 then
+		return false, Inventory.REASONS.Owned, {}, 0
+	end
+	local total = 0
+	for _, item in missing do
+		if (item :: any).grant ~= nil or not item.available or item.currency == "Robux" then
+			return false, Inventory.REASONS.NotForSale, {}, 0
+		end
+		if item.price <= 0 or item.price ~= math.floor(item.price) then
+			return false, Inventory.REASONS.NotForSale, {}, 0
+		end
+		if not met(item) then
+			return false, Inventory.REASONS.Requirements, {}, 0
+		end
+		if item.needs and inv(data).Items[item.needs] == nil and not buying[item.needs] then
+			return false, Inventory.REASONS.Needs, {}, 0
+		end
+		total += item.price
+	end
+	if type(data.Cash) ~= "number" or not (data.Cash >= total) then
+		return false, Inventory.REASONS.Funds, {}, total
+	end
+	data.Cash -= total
+	for _, item in missing do
+		inv(data).Items[item.id] = { boughtAt = now, price = item.price }
+	end
+	return true, nil, missing, total
+end
+
 -- Chooses an owned item for its slot: on every job (jobId nil: any one-job choice for that slot is
 -- dropped, so it really is every job), or on one job it helps.
 function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean, string?)
@@ -117,8 +177,8 @@ function Inventory.select(data: any, item: ItemLike?, jobId: string?): (boolean,
 	if not Inventory.owns(data, item) then
 		return false, Inventory.REASONS.NotOwned
 	end
-	if Inventory.isCosmetic(item) then
-		return false, Inventory.REASONS.WrongJob -- not a tool (its place is set in the Home app)
+	if Inventory.isCosmetic(item) or Inventory.isFitted(item) then
+		return false, Inventory.REASONS.WrongJob -- not a tool (placed in Home, fitted in the Garage)
 	end
 	local inventory = inv(data)
 	if jobId == nil then

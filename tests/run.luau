@@ -57,6 +57,10 @@ local Outfit = require("../src/shared/Util/Outfit")
 local Milestones = require("../src/shared/Config/Milestones")
 local WorkHistory = require("../src/shared/Util/WorkHistory")
 local Pacing = require("../src/shared/Util/Pacing")
+local CargoConfig = require("../src/shared/Config/Cargo")
+local Cargo = require("../src/shared/Util/Cargo")
+local Deliveries = require("../src/shared/Config/Deliveries")
+local DeliveryRoute = require("../src/shared/Util/DeliveryRoute")
 
 local passed, failed = 0, 0
 
@@ -2447,7 +2451,11 @@ test("the approved catalog: names, prices and levels, $3,200 in all", function()
 	eq(total, 3200, "catalog total")
 	for _, item in Items.LIST do
 		-- (furniture and clothing join the catalog in Milestone 7, tested with Lifestyle below)
-		paid += if item.price > 0 and item.category ~= "Furniture" and not (item :: any).wear then 1 else 0
+		-- (and the bike's cargo accessories in Milestone 7A, tested below)
+		local other = item.category == "Furniture"
+			or item.category == "VehicleAccessory"
+			or (item :: any).wear
+		paid += if item.price > 0 and not other then 1 else 0
 	end
 	eq(paid, #APPROVED_ITEMS, "no other tools or vehicles for sale")
 end)
@@ -2493,7 +2501,7 @@ test("Hartwell looks: each tool is shown and used in its own tier's look (Phase 
 			local look = looks[name]
 			if look then
 				eq(look.tier, item.tier, `{item.id}: {name} is its own tier's look`)
-			elseif item.category ~= "Vehicle" then -- (a vehicle's picture is the vehicle itself)
+			elseif item.category ~= "Vehicle" and item.category ~= "VehicleAccessory" then -- (a vehicle's picture is the vehicle itself)
 				eq(item.tier, 1, `{item.id}: {name} (no Hartwell look) is only a Standard tool`)
 			end
 		end
@@ -2842,7 +2850,8 @@ test("the Shopping app's tabs and lists", function()
 		assert(not Items.isStandard(item), `{item.id} is free`)
 	end
 	local vehicles = Items.shopList("Vehicle")
-	eq(#vehicles, 1, "the bicycle only")
+	eq(#vehicles, 3, "the bicycle and its two cargo accessories (Milestone 7A)")
+	eq(vehicles[1].id, "CruiserBicycle", "the bicycle first")
 	eq(vehicles[1].available, true, "on sale (Milestone 6.3)")
 	-- clothing: the Threads pieces whose models or art are made (Milestone 7.3)
 	for _, tab in { "Clothing", "Accessory" } do
@@ -6091,6 +6100,302 @@ test("home: furniture loads on demand, never the whole catalog at once (7.2)", f
 	eq(home:find("store.ChildAdded:Connect", 1, true) ~= nil, true, "a late piece redraws the home")
 	eq(service:find("return nil -- busy", 1, true) ~= nil, true, "busy isn't mistaken for refused")
 	eq(pieces:find("if ok and sent == nil then", 1, true) ~= nil, true, "the screen asks again when busy")
+end)
+
+-- Milestone 7A.1: cargo and delivery routes -----------------------------------------------------
+
+test("7A: cargo accessories are the approved items, prices and levels", function()
+	local basket, rack = Items.get("FrontCargoBasket"), Items.get("RearRackPanniers")
+	assert(basket and rack, "both listed")
+	eq(basket.price, 100, "basket price")
+	eq(basket.requires.level, 5, "basket level")
+	eq(rack.price, 100, "rack price")
+	eq(rack.requires.level, 7, "rack level")
+	eq(rack.needs, "FrontCargoBasket", "the rack needs the basket")
+	eq(basket.category, "VehicleAccessory", "category")
+	eq(CargoConfig.accessory("FrontCargoBasket").units, 2, "basket carries 2")
+	eq(CargoConfig.accessory("RearRackPanniers").units, 2, "rack adds 2")
+	local bike = Items.get("CruiserBicycle")
+	eq(bike and bike.price, 300, "bike unchanged")
+	eq(bike.price + basket.price + rack.price, 500, "a fully equipped bike is $500")
+	local kit = Items.bundle("ProDeliveryKit")
+	assert(kit, "the kit bundle")
+	eq(#kit.items, 2, "two parts")
+	-- the Vehicles tab: the bike first, then its accessories
+	local tab = Items.shopList("Vehicle")
+	eq(tab[1].id, "CruiserBicycle", "bike first")
+	eq(tab[2].id, "FrontCargoBasket", "then the basket")
+	eq(tab[3].id, "RearRackPanniers", "then the rack")
+	eq(#Items.shopList("VehicleAccessory"), 0, "no tab of their own")
+end)
+
+local function cargoSave(level: number, cash: number)
+	return {
+		Cash = cash,
+		TotalXP = 0,
+		Inventory = {
+			Items = { CruiserBicycle = { boughtAt = 0, price = 300 } },
+			Equipped = {},
+			JobEquipped = {},
+			VehicleFit = {},
+		},
+		level = level,
+	}
+end
+
+test("7A: buying the rack needs the basket; nothing is bought twice", function()
+	local d = cargoSave(7, 1000)
+	local rack = Items.get("RearRackPanniers") :: any
+	local basket = Items.get("FrontCargoBasket") :: any
+	local ok, reason = Inventory.buy(d, rack, true, 1)
+	eq(ok, false, "rack alone refused")
+	eq(reason, "Needs", "needs the basket")
+	eq(d.Cash, 1000, "nothing charged")
+	ok = Inventory.buy(d, basket, true, 1)
+	eq(ok, true, "basket bought")
+	eq(d.Inventory.Equipped.FrontCargo, nil, "fitted in the Garage, not 'in use'")
+	ok, reason = Inventory.buy(d, basket, true, 1)
+	eq(reason, "Owned", "no second basket")
+	ok = Inventory.buy(d, rack, true, 2)
+	eq(ok, true, "then the rack")
+	eq(d.Cash, 800, "$200 in all")
+	local okSel, why = Inventory.select(d, basket, nil)
+	eq(okSel, false, "an accessory isn't chosen like a tool")
+	eq(why, "WrongJob", "fitted in the Garage")
+end)
+
+test("7A: the delivery kit bundle charges only for missing parts, all or nothing", function()
+	local kit = Items.bundle("ProDeliveryKit") :: any
+	local parts = {}
+	for _, id in kit.items do
+		table.insert(parts, Items.get(id) :: any)
+	end
+	local function metAt(level)
+		return function(item)
+			return (Items.requirementsMet(item, { level = level }))
+		end
+	end
+	-- a new player at 7: both parts, $200, one payment
+	local d = cargoSave(7, 500)
+	local ok, reason, bought, total = Inventory.buyBundle(d, parts, metAt(7), 1)
+	eq(ok, true, "bought")
+	eq(#bought, 2, "both parts")
+	eq(total, 200, "$200")
+	eq(d.Cash, 300, "charged once")
+	eq(
+		d.Inventory.Items.FrontCargoBasket ~= nil and d.Inventory.Items.RearRackPanniers ~= nil,
+		true,
+		"owns both"
+	)
+	-- again: nothing to buy
+	ok, reason = Inventory.buyBundle(d, parts, metAt(7), 2)
+	eq(reason, "Owned", "already complete")
+	eq(d.Cash, 300, "not charged")
+	-- a basket owner: $100 for the rack only
+	local d2 = cargoSave(7, 500)
+	Inventory.buy(d2, parts[1], true, 1)
+	ok, reason, bought, total = Inventory.buyBundle(d2, parts, metAt(7), 2)
+	eq(ok and #bought, 1, "only the rack")
+	eq(total, 100, "$100 with the basket")
+	eq(d2.Cash, 300, "$200 in all, never twice")
+	-- level 6: the rack isn't unlocked, so nothing is bought (not even the basket)
+	local d3 = cargoSave(6, 500)
+	ok, reason = Inventory.buyBundle(d3, parts, metAt(6), 1)
+	eq(reason, "Requirements", "level 7 needed")
+	eq(d3.Inventory.Items.FrontCargoBasket, nil, "nothing bought")
+	eq(d3.Cash, 500, "nothing charged")
+	-- not enough cash: nothing changes
+	local d4 = cargoSave(7, 150)
+	ok, reason, _, total = Inventory.buyBundle(d4, parts, metAt(7), 1)
+	eq(reason, "Funds", "short")
+	eq(total, 200, "the price asked")
+	eq(d4.Cash, 150, "not charged")
+	-- no bike: the basket (and so the kit) needs it
+	local d5 = cargoSave(7, 500)
+	d5.Inventory.Items.CruiserBicycle = nil
+	ok, reason = Inventory.buyBundle(d5, parts, metAt(7), 1)
+	eq(reason, "Needs", "needs the bike")
+	eq(d5.Cash, 500, "not charged")
+	ok, reason = Inventory.buy(d5, parts[1], true, 1)
+	eq(reason, "Needs", "the basket alone needs the bike too")
+end)
+
+test("7A: capacity comes from fitted accessories; fitting is checked", function()
+	eq(Cargo.capacity("CruiserBicycle", {}), 0, "a plain bike carries nothing")
+	eq(Cargo.capacity("CruiserBicycle", { FrontCargo = "FrontCargoBasket" }), 2, "basket: 2")
+	eq(
+		Cargo.capacity("CruiserBicycle", { FrontCargo = "FrontCargoBasket", RearCargo = "RearRackPanniers" }),
+		4,
+		"both: 4"
+	)
+	eq(Cargo.capacity("CruiserBicycle", { FrontCargo = "RearRackPanniers" }), 0, "wrong slot ignored")
+	eq(Cargo.canCarry("CruiserBicycle", { FrontCargo = "FrontCargoBasket" }, "Standard", 2), true, "2 fit")
+	eq(Cargo.canCarry("CruiserBicycle", { FrontCargo = "FrontCargoBasket" }, "Standard", 3), false, "3 don't")
+	eq(Cargo.canCarry("CruiserBicycle", { FrontCargo = "FrontCargoBasket" }, "Large", 1), false, "too big")
+	eq(Cargo.canCarry("CruiserBicycle", {}, "Standard", 1), false, "nothing fitted")
+	local owned = { CruiserBicycle = true, FrontCargoBasket = true }
+	local function owns(id)
+		return owned[id] == true
+	end
+	eq((Cargo.canFit("CruiserBicycle", "FrontCargoBasket", owns, false)), true, "fits")
+	eq(select(2, Cargo.canFit("CruiserBicycle", "RearRackPanniers", owns, false)), "NotOwned", "not owned")
+	eq(
+		select(2, Cargo.canFit("CruiserBicycle", "FrontCargoBasket", owns, true)),
+		"Busy",
+		"not during a route"
+	)
+	eq(
+		select(2, Cargo.canFit("Hatchback", "FrontCargoBasket", owns, false)),
+		"VehicleNotOwned",
+		"no such car"
+	)
+	eq(select(2, Cargo.canFit("CruiserBicycle", "Nope", owns, false)), "Unknown", "unknown")
+	local clean = Cargo.clean(
+		"CruiserBicycle",
+		{ FrontCargo = "FrontCargoBasket", RearCargo = "RearRackPanniers", X = 5 },
+		owns
+	)
+	eq(clean.FrontCargo, "FrontCargoBasket", "kept")
+	eq(clean.RearCargo, nil, "not owned: dropped")
+	eq(clean.X, nil, "junk dropped")
+	local fit = Cargo.fit({}, "FrontCargoBasket")
+	eq(fit.FrontCargo, "FrontCargoBasket", "fitted")
+	Cargo.remove(fit, "FrontCargoBasket")
+	eq(fit.FrontCargo, nil, "removed")
+end)
+
+test("7A: routes have the approved levels, sizes and pay", function()
+	local function size(id, packages)
+		return Deliveries.sizeOf(Deliveries.get(id) :: any, packages) :: any
+	end
+	eq(size("GroceryRoute", 2).pay, 90, "grocery double")
+	eq(size("ThreadsRoute", 2).pay, 90, "Threads double")
+	eq(size("HardwareRoute", 2).pay, 100, "hardware double")
+	eq(size("GroceryRoute", 3).pay, 135, "grocery triple")
+	eq(size("ThreadsRoute", 3).pay, 135, "Threads triple")
+	eq(size("HardwareRoute", 3).pay, 150, "hardware triple")
+	eq(size("MixedRoute", 4).pay, 225, "mixed")
+	eq(size("GroceryRoute", 2).level, 5, "level 5")
+	eq(size("HardwareRoute", 2).level, 6, "level 6")
+	eq(size("ThreadsRoute", 3).level, 7, "level 7")
+	eq(size("HardwareRoute", 3).level, 8, "level 8")
+	eq(size("MixedRoute", 4).level, 10, "level 10")
+	for _, r in Deliveries.LIST do
+		for _, s in r.sizes do
+			-- XP keeps the existing ratio to pay (about 0.44, as every job)
+			local ratio = s.xp / s.pay
+			assert(ratio > 0.4 and ratio < 0.48, `{r.id} {s.packages}: XP ratio {ratio}`)
+			eq(s.skills.Logistics ~= nil, true, `{r.id}: Logistics`)
+		end
+	end
+	local threads = Deliveries.get("ThreadsRoute") :: any
+	eq(Deliveries.sizeFor(threads, 4, 4), nil, "nothing below level 5")
+	eq(Deliveries.sizeFor(threads, 5, 0), nil, "no cargo, no route")
+	eq(Deliveries.sizeFor(threads, 7, 2).packages, 2, "level 7 with a basket: a double")
+	eq(Deliveries.sizeFor(threads, 7, 4).packages, 3, "level 7 with the kit: a triple")
+	eq(Deliveries.sizeFor(Deliveries.get("MixedRoute") :: any, 10, 2), nil, "mixed needs the kit")
+	-- single deliveries unchanged
+	eq(Jobs.GroceryDelivery.pay, 45, "single still $45")
+	eq(Jobs.ThreadsDelivery.unlockLevel, 1, "single still level 1")
+end)
+
+test("7A: package shares add up exactly to the route's pay", function()
+	for _, r in Deliveries.LIST do
+		for _, s in r.sizes do
+			local weights = {}
+			for _, c in Deliveries.categoriesFor(r, s.packages) do
+				table.insert(weights, Deliveries.WEIGHT[c])
+			end
+			local shares = DeliveryRoute.shares(s.pay, weights)
+			local sum = 0
+			for _, v in shares do
+				sum += v
+				eq(v == math.floor(v), true, "whole dollars")
+			end
+			eq(sum, s.pay, `{r.id} {s.packages}: shares add up`)
+		end
+	end
+	local mixed = DeliveryRoute.shares(225, { 45, 45, 50, 45 })
+	eq(mixed[1] + mixed[2] + mixed[3] + mixed[4], 225, "mixed exact")
+	eq(mixed[3] > mixed[1], true, "hardware worth a little more")
+	local odd = DeliveryRoute.shares(100, { 1, 1, 1 })
+	eq(odd[1] + odd[2] + odd[3], 100, "thirds still exact")
+end)
+
+test("7A: settlement pays full, partial or nothing, once", function()
+	local function pkgs(states)
+		local out = {}
+		for i, s in states do
+			table.insert(out, { id = `P{i}`, share = 45, state = s, stop = i })
+		end
+		return out
+	end
+	local pay, finished, n = DeliveryRoute.settle(pkgs({ "Delivered", "Delivered", "Delivered" }), 135)
+	eq(pay, 135, "full pay")
+	eq(finished, true, "finished")
+	eq(n, 3, "three delivered")
+	pay, finished, n = DeliveryRoute.settle(pkgs({ "Delivered", "Loaded", "Carried" }), 135)
+	eq(pay, 45, "one share")
+	eq(finished, false, "not finished")
+	eq(n, 1, "one delivered")
+	pay, finished = DeliveryRoute.settle(pkgs({ "Loaded", "Waiting" }), 90)
+	eq(pay, 0, "nothing delivered, nothing paid")
+	eq(finished, false, "not finished")
+	-- states only move forward (hands <-> bike is the one exception)
+	eq(DeliveryRoute.canMove("Waiting", "Carried"), true, "picked up")
+	eq(DeliveryRoute.canMove("Carried", "Loaded"), true, "loaded")
+	eq(DeliveryRoute.canMove("Loaded", "Carried"), true, "taken off at a stop")
+	eq(DeliveryRoute.canMove("Carried", "Delivered"), true, "handed over")
+	eq(DeliveryRoute.canMove("Loaded", "Delivered"), false, "never delivered from the bike")
+	eq(DeliveryRoute.canMove("Delivered", "Carried"), false, "never undelivered")
+	eq(DeliveryRoute.canMove("Delivered", "Delivered"), false, "never delivered twice")
+	eq(DeliveryRoute.canMove("Waiting", "Delivered"), false, "never skipped")
+end)
+
+test("7A: routes take the shortest order over pickups and drops", function()
+	-- a counter at the origin, doors along a line: visited outward, not zig-zagging
+	local stops = {
+		{ kind = "Drop", at = { x = 300, z = 0 } },
+		{ kind = "Drop", at = { x = 100, z = 0 } },
+		{ kind = "Drop", at = { x = 200, z = 0 } },
+	}
+	local order, len = DeliveryRoute.bestOrder({ x = 0, z = 0 }, stops :: any)
+	eq(table.concat(order, ","), "2,3,1", "outward")
+	eq(len, 300, "length")
+	-- a drop never comes before its pickup, even when the door is nearer
+	local mixed = {
+		{ kind = "Pickup", at = { x = 0, z = 100 } },
+		{ kind = "Drop", at = { x = 0, z = 10 }, needs = 1 },
+	}
+	order = DeliveryRoute.bestOrder({ x = 0, z = 0 }, mixed :: any)
+	eq(table.concat(order, ","), "1,2", "pickup first")
+	-- the whole sequence is weighed, not the nearest next stop: nearest-next would go to the door at
+	-- 10 first and come back
+	local seq = {
+		{ kind = "Drop", at = { x = -10, z = 0 } },
+		{ kind = "Drop", at = { x = 30, z = 0 } },
+		{ kind = "Drop", at = { x = 60, z = 0 } },
+	}
+	local o2, l2 = DeliveryRoute.bestOrder({ x = 0, z = 0 }, seq :: any)
+	eq(table.concat(o2, ","), "1,2,3", "the short way")
+	eq(l2, 80, "10 back, then out to 60")
+	-- target and minimum times
+	local legs = DeliveryRoute.legs({ x = 0, z = 0 }, stops :: any, { 2, 3, 1 })
+	eq(#legs, 3, "three legs")
+	local timing = { speed = 26, slack = 1.25, pathFactor = 1.3, stopSeconds = 8, pickupSeconds = 10 }
+	eq(
+		DeliveryRoute.targetSeconds(legs, stops :: any, { 2, 3, 1 }, timing),
+		math.ceil(300 * 1.3 / 26 * 1.25 + 24),
+		"target"
+	)
+	eq(DeliveryRoute.minSeconds(300, 30), 10, "no faster than the bike's limit")
+end)
+
+test("7A: the new save fields default to empty", function()
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find("VehicleFit = {},", 1, true) ~= nil, true, "VehicleFit")
+	eq(template:find("PackagesDelivered = 0,", 1, true) ~= nil, true, "PackagesDelivered")
+	eq(template:find("LargestRoute = 0,", 1, true) ~= nil, true, "LargestRoute")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

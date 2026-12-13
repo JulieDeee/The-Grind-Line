@@ -120,6 +120,9 @@ local function message(reason: string?, item: Items.ItemDef?, data): string
 		return "You don't own this"
 	elseif reason == Inventory.REASONS.WrongJob then
 		return "That isn't used on this job"
+	elseif reason == Inventory.REASONS.Needs and item and item.needs then
+		local needed = Items.get(item.needs)
+		return `Needs the {if needed then needed.name else item.needs}`
 	end
 	return "Unknown item"
 end
@@ -163,6 +166,90 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 		end
 	end
 	return { ok = true }
+end
+
+-- Buys a bundle (Milestone 7A: the Professional Bicycle Delivery Kit): whichever of its items the
+-- player doesn't own yet, at their prices, in one payment with one Bank entry. Returns { ok,
+-- reason, message, total }.
+function InventoryService.buyBundle(player: Player, bundleId: unknown): Result
+	local bundle = Items.bundle(bundleId)
+	if not bundle then
+		return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
+	end
+	local items = {}
+	for _, id in bundle.items do
+		local item = Items.get(id)
+		if not item then
+			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
+		end
+		table.insert(items, item)
+	end
+	local ok, reason, got, total = false, Inventory.REASONS.Unknown :: string?, {}, 0
+	local updated = PlayerDataService.update(player, function(data)
+		local standing = standingOf(data)
+		ok, reason, got, total = Inventory.buyBundle(data, items :: any, function(item)
+			return (Items.requirementsMet(item :: any, standing))
+		end, os.time())
+		if ok then
+			local names = {}
+			for _, item in got do
+				table.insert(names, (item :: any).name)
+			end
+			EconomyService.logTransaction(
+				data,
+				-total,
+				`{Items.PURCHASE_LABEL.VehicleAccessory}: {bundle.brand} {bundle.name} ({table.concat(
+					names,
+					", "
+				)})`,
+				Items.PURCHASE_LABEL.VehicleAccessory,
+				bundle.id
+			)
+		end
+	end)
+	if not updated then
+		return { ok = false, reason = "NotLoaded", message = "Your save is still loading" }
+	end
+	if not ok then
+		local data = PlayerDataService.get(player)
+		local text
+		if reason == Inventory.REASONS.Funds and data then
+			text = `Need {Format.cash(total - data.Cash)} more`
+		elseif reason == Inventory.REASONS.Owned then
+			text = "You already own the whole kit"
+		else
+			-- the first part that can't be bought says why
+			for _, item in items do
+				if data and not Inventory.owns(data, item :: any) then
+					local met = Items.requirementsMet(item, standingOf(data))
+					local needsMissing = item.needs ~= nil
+						and data.Inventory.Items[item.needs] == nil
+						and not table.find(bundle.items, item.needs)
+					if not met then
+						text = message(Inventory.REASONS.Requirements, item, data)
+						break
+					elseif needsMissing then
+						text = message(Inventory.REASONS.Needs, item, data)
+						break
+					end
+				end
+			end
+		end
+		return {
+			ok = false,
+			reason = reason,
+			message = text or message(reason, nil, data),
+			total = total,
+		} :: any
+	end
+	EconomyService.sendHistory(player)
+	send(player)
+	for _, item in got do
+		for _, fn in bought do
+			task.spawn(fn, player, item :: any)
+		end
+	end
+	return { ok = true, total = total } :: any
 end
 
 -- Chooses an owned item for its slot on every job (jobId nil) or one job.
@@ -240,6 +327,16 @@ function InventoryService.Start()
 			return { ok = false, reason = "Busy", message = "One moment" }
 		end
 		return InventoryService.buy(player, itemId)
+	end
+
+	Net.func("BuyBundle").OnServerInvoke = function(player: Player, bundleId: unknown)
+		if type(bundleId) ~= "string" or #bundleId > 64 then
+			return { ok = false, reason = Inventory.REASONS.Unknown, message = "Unknown item" }
+		end
+		if not buyLimiter:allow(player) then
+			return { ok = false, reason = "Busy", message = "One moment" }
+		end
+		return InventoryService.buyBundle(player, bundleId)
 	end
 
 	Net.func("SelectItem").OnServerInvoke = function(player: Player, itemId: unknown, jobId: unknown)

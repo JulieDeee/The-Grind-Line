@@ -31,6 +31,7 @@ local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
+local CargoService = require(script.Parent.CargoService)
 local EventService = require(script.Parent.EventService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
@@ -177,6 +178,8 @@ local function view(player: Player, message: string?)
 		parkedAt = parked,
 		near = parked ~= nil and root ~= nil and (parked - root.Position).Magnitude <= PARK.reach,
 		why = whyNot(player, s),
+		-- (Milestone 7A) each vehicle's cargo: accessories, what's fitted, capacity (CargoService)
+		cargo = CargoService.viewFor(player, owned(player)),
 		message = message,
 	}
 end
@@ -576,6 +579,11 @@ function VehicleService.Start()
 	folder = Instance.new("Folder")
 	folder.Name = "Vehicles"
 	folder.Parent = Workspace
+
+	-- (Milestone 7A) a cargo accessory fitted or removed: the Garage shows it at once
+	CargoService.onChanged(function(player: Player)
+		send(player)
+	end)
 
 	-- Each vehicle's look for pictures (the Garage and Shopping): a copy of its asset in
 	-- ReplicatedStorage.PropMeshes (made by PropService), named as its catalog item's `model`.

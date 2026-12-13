@@ -44,6 +44,10 @@ export type PlayerData = {
 		TipsEarned: number,
 		PerfectJobs: number, -- finished at 100% quality
 		ByJob: { [string]: number }, -- jobs finished, by job id
+		-- Milestone 7A: packages delivered on routes (finished or not), counted apart from finished
+		-- routes (ByJob), and the most packages on one finished route.
+		PackagesDelivered: number,
+		LargestRoute: number,
 	},
 	Bank: {
 		Transactions: { Transaction }, -- newest first, capped
@@ -53,6 +57,8 @@ export type PlayerData = {
 		Items: { [string]: { boughtAt: number, price: number, migrated: boolean? } }, -- owned
 		Equipped: { [string]: string }, -- slot -> item id used on every job
 		JobEquipped: { [string]: { [string]: string } }, -- job id -> slot -> item id (overrides)
+		-- Milestone 7A: the cargo accessories fitted to each owned vehicle (Util/Cargo).
+		VehicleFit: { [string]: { [string]: string } }, -- vehicle id -> slot -> accessory item id
 	},
 	-- Customers the player has met (a first call rang), by customer id. jobsDone counts finished jobs
 	-- for them; byJob splits that by job id. Times are os.time().
@@ -136,6 +142,8 @@ local Template: PlayerData = {
 		TipsEarned = 0,
 		PerfectJobs = 0,
 		ByJob = {},
+		PackagesDelivered = 0,
+		LargestRoute = 0,
 	},
 	Bank = {
 		Transactions = {},
@@ -144,6 +152,7 @@ local Template: PlayerData = {
 		Items = {},
 		Equipped = {},
 		JobEquipped = {},
+		VehicleFit = {},
 	},
 	Contacts = {},
 	Settings = {

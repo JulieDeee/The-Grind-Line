@@ -11,7 +11,14 @@
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
 local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
 
-export type Category = "Equipment" | "Vehicle" | "Clothing" | "Accessory" | "Furniture" | "BusinessAsset"
+export type Category =
+	"Equipment"
+	| "Vehicle"
+	| "VehicleAccessory"
+	| "Clothing"
+	| "Accessory"
+	| "Furniture"
+	| "BusinessAsset"
 
 -- What must be true to buy an item. Only `level` is checked against real data today; the others
 -- are for later tiers (Commercial and up) and count as unmet until their systems exist.
@@ -53,6 +60,9 @@ export type ItemDef = {
 	model: string?, -- the prop it is drawn from and used as (Config/Props name; Hartwell looks: Config/Hartwell)
 	preview: { string }?, -- the props its picture shows, when it is a kit of several tools
 	available: boolean, -- on sale now (free Standard items: always "owned")
+	-- Another item that must be owned before this one can be bought (Milestone 7A: the rear rack
+	-- and panniers need the basket).
+	needs: string?,
 	availableNote: string?, -- why not yet, shown instead of Buy
 }
 
@@ -109,6 +119,7 @@ Items.TIERS = {
 Items.PURCHASE_LABEL = {
 	Equipment = "Equipment Purchase",
 	Vehicle = "Vehicle Purchase",
+	VehicleAccessory = "Vehicle Accessory Purchase",
 	Clothing = "Clothing Purchase",
 	Accessory = "Accessory Purchase",
 	Furniture = "Furniture Purchase",
@@ -292,6 +303,41 @@ local LIST: { ItemDef } = {
 		model = "Bicycle", -- its picture: VehicleService shares the bike in ReplicatedStorage.PropMeshes
 		available = true, -- on sale with the Garage (Milestone 6.3)
 	},
+	-- Cargo accessories (Milestone 7A, approved 2026-12-12): working equipment for the bike, owned for
+	-- good and fitted in the Garage (Config/Cargo has their capacity). Sold at Spoke & Pedal and in
+	-- Shopping's Vehicles tab. Together they're the Professional Bicycle Delivery Kit (BUNDLES).
+	{
+		id = "FrontCargoBasket",
+		name = "Front Cargo Basket",
+		description = "A sturdy wire basket for the handlebars. Carries two packages on delivery routes.",
+		brand = "Spoke & Pedal",
+		category = "VehicleAccessory",
+		tier = 2,
+		slot = "FrontCargo",
+		price = 100,
+		requires = { level = 5 },
+		jobs = {},
+		benefits = { summary = "Carries 2 packages. Fits the Cruiser Bicycle." },
+		model = "CargoBasket",
+		available = true,
+		needs = "CruiserBicycle", -- it goes on the bike
+	},
+	{
+		id = "RearRackPanniers",
+		name = "Rear Rack and Panniers",
+		description = "A rack over the back wheel with two canvas bags. Two more packages, four in all with the basket.",
+		brand = "Spoke & Pedal",
+		category = "VehicleAccessory",
+		tier = 2,
+		slot = "RearCargo",
+		price = 100,
+		requires = { level = 7 },
+		jobs = {},
+		benefits = { summary = "Carries 2 more packages (4 with the basket). Fits the Cruiser Bicycle." },
+		model = "CargoPanniers",
+		available = true,
+		needs = "FrontCargoBasket",
+	},
 	{
 		id = "ProSqueegee",
 		name = "Pro Squeegee",
@@ -401,6 +447,33 @@ end
 
 Items.LIST = LIST
 
+-- Shopping's tab for a category, when it isn't the category's own (bike accessories are with the
+-- bike).
+Items.TAB = { VehicleAccessory = "Vehicle" } :: { [string]: Category }
+
+-- Bundles (Milestone 7A): several items bought together. A bundle is never an item of its own: it
+-- buys whichever of its items the player doesn't own yet, at their prices, in one payment, so no
+-- one pays twice for a part (approved 2026-12-12).
+export type Bundle = { id: string, name: string, brand: string, items: { string }, description: string }
+Items.BUNDLES = {
+	{
+		id = "ProDeliveryKit",
+		name = "Professional Bicycle Delivery Kit",
+		brand = "Spoke & Pedal",
+		items = { "FrontCargoBasket", "RearRackPanniers" },
+		description = "The front basket and the rear rack and panniers: four packages on delivery routes.",
+	},
+} :: { Bundle }
+
+function Items.bundle(id: unknown): Bundle?
+	for _, b in Items.BUNDLES do
+		if b.id == id then
+			return b
+		end
+	end
+	return nil
+end
+
 local byId: { [string]: ItemDef } = {}
 for _, item in LIST do
 	byId[item.id] = item
@@ -495,11 +568,17 @@ function Items.shopList(category: Category): { ItemDef }
 	local list = {}
 	for _, item in LIST do
 		-- a given piece (the level 10 cap) is never in Shopping
-		if item.category == category and not Items.isStandard(item) and (item :: any).grant == nil then
+		local tab = Items.TAB[item.category] or item.category
+		if tab == category and not Items.isStandard(item) and (item :: any).grant == nil then
 			table.insert(list, item)
 		end
 	end
 	table.sort(list, function(a, b)
+		-- the tab's own items first (the bike before its accessories)
+		local xa, xb = if Items.TAB[a.category] then 1 else 0, if Items.TAB[b.category] then 1 else 0
+		if xa ~= xb then
+			return xa < xb
+		end
 		local la, lb = a.requires.level or 0, b.requires.level or 0
 		if la ~= lb then
 			return la < lb

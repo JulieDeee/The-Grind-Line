@@ -1,4 +1,126 @@
-# Milestone 7A: bicycle cargo and multi-stop deliveries (plan for review)
+# Milestone 7A: bicycle cargo and multi-stop deliveries
+
+**Approved for implementation 2026-12-12** (your "Milestone 7A — Planning Approval and
+Implementation Authorization"). Baseline: commit d791fab, place version 419. The approved decisions
+are below; the plan as reviewed follows them, unchanged, for the record. Where the two differ, the
+approved decisions win.
+
+## Approved decisions (2026-12-12)
+
+**Cargo equipment:**
+
+| Item | Level | Price | Capacity |
+|---|---:|---:|---|
+| Front Cargo Basket | 5 | $100 | 2 packages |
+| Rear Rack and Panniers | 7 | $100 | +2 packages; needs the basket |
+| Professional Bicycle Delivery Kit (both) | 7 | $200, or $100 with the basket | 4 packages |
+
+- A fully equipped bike costs $500 with the $300 bicycle.
+- Nobody ever pays twice for a component. The bundle gives ownership of both.
+- Switching between owned configurations is free, except during an active route.
+- Bought in Shopping's Vehicles tab and at Spoke & Pedal; fitted in the Garage. No new app.
+- Ownership, prices, credits, compatibility and capacity are all checked on the server.
+
+**Route types:** four, growing with level like the group dog walk:
+- Maple Market, Threads and Hartwell Hardware delivery routes;
+- the Main Street mixed route.
+
+They must not crowd other work out of Grind Line calls.
+
+**Pay** (initial values, to be measured and reviewed in Milestone 10):
+
+| Route | Level | Base pay |
+|---|---:|---:|
+| Single delivery (unchanged) | 1 | $45 |
+| Grocery or Threads double | 5 | $90 |
+| Hardware double | 6 | $100 |
+| Grocery or Threads triple | 7 | $135 |
+| Hardware triple | 8 | $150 |
+| Main Street mixed route | 10 | $225 |
+
+- **Tip:** the existing delivery tip, at most 20%.
+- **XP:** the existing pay-to-XP ratio.
+- **Skills:** Logistics with the existing mappings.
+- **Unchanged:** no existing pay, XP requirement or equipment price.
+
+**The interaction:**
+1. Accept on the Grind Line.
+2. Go to the shop.
+3. One pickup.
+4. Get on the bike to load.
+5. Follow the route.
+6. Get off near the house.
+7. Take that package to the door and hand it over. Getting off is never a delivery: the right
+   package has to reach the right door.
+8. The route moves on by itself.
+9. One reward at the end.
+
+**Route order:**
+- Cargo is visible on the bike. Each package disappears when it's delivered.
+- Routes are predetermined and efficient.
+- The mixed route's order is worked out over the whole pickup-and-delivery sequence, not
+  nearest-next.
+- Planning a route by hand is saved for later commercial work.
+
+**Partial routes (approved with safeguards):**
+
+| Outcome | Paid |
+|---|---|
+| Whole route | Full base pay, the tip, XP, skill XP, +1 ★, counted as a finished route |
+| Part of a route (disconnect, shutdown, game cancel or quit) | Only the delivered packages' preset shares of the base pay. No tip, no XP, no skill XP, no +1 ★, not a finished route, no achievement credit. Delivered packages are recorded on their own. |
+| A quit | The existing confirmed quit and its −1 ★, even with partial pay |
+| A technical end | No reputation penalty |
+| Nothing delivered | Nothing paid |
+
+**Financial integrity:**
+- Each package's share is fixed when the assignment is made. A route's shares add up exactly to its
+  base pay.
+- Every settlement is made by the server, once.
+- Nothing can be paid twice: no duplicate packages or credit, no full pay after a partial one, and
+  nothing gained from reconnecting or cancelling.
+- Limitations for a server crash are to be documented, with no guaranteed recovery claimed.
+
+**Multiplayer:**
+- Reserve as little as possible: per destination or per interaction.
+- Players share counters. Packages belong to one assignment.
+- Deliveries never block mowing, gardening, car washing or other work.
+- Reservations are freed at once.
+- No new houses.
+- Report the theoretical capacity apart from any real test.
+
+**Also approved:**
+- **Performance:** measure the cost of fitted cargo and several routes at once; keep shadows and
+  the look.
+- **Phases:** proceed through the five phases, reporting at each. Stop for a significant
+  architecture, economy or persistence problem, or a change to the approved design. Milestone 8
+  waits for the 7A closeout review.
+
+### How the approved design is built (decided while implementing)
+
+**Reservations (your section 6):**
+- **A route holds only its own route slot at the shop it starts from.** That's an invisible
+  property such as "Threads route 2". No house or door is reserved.
+- **Doors:** a route prefers doors no other delivery is heading to, but never blocks them. The
+  handover at a door is a single moment, the doorstep sits outside every lawn, bed, car or fence
+  work area, and nothing at a house is held.
+- **Shops:** a mowing, gardening or car-washing job at a delivery house, and a shop's own window or
+  sidewalk job, go on as normal.
+- **Mixed route:** its other two counters aren't held at all. Packages are per assignment, so two
+  players can collect at the same counter at once.
+- **Slots:** 6 route slots per shop, settable in config.
+- **Theoretical capacity:** 18 routes at once (6 × 3 shops). That's on top of the existing single
+  orders: 3 each for Threads and Hartwell, and the residents' own grocery orders.
+- **In practice:** the 8 houses mean that past about 8 stops in flight, doors are shared by more
+  than one delivery. That's harmless but busier, and needs no new houses.
+- **Not yet verified with real players.**
+
+**Pickup:** arriving at the counter is the one pickup interaction, as single deliveries do today.
+No extra button.
+
+**Mixed route order:** every order of the three counters and four doors is tried (6 × 24
+sequences), and the shortest is used.
+
+## The plan as reviewed
 
 Written 2026-12-12 from your "Milestone 7 Approval and Milestone 7A Planning Instructions".
 **Nothing here is built.** Implementation starts only after you approve this plan. Each number
@@ -501,3 +623,45 @@ fuel, maintenance, insurance, fleet management and Robux.
 Larger package sizes, other categories (documents, bike parts, event equipment), cross-district
 routes and player-planned routes are **documentation only**. The architecture above leaves room
 for them.
+
+## Progress
+
+### Phase 7A.1: cargo foundation (done 2026-12-12)
+
+**Built:**
+- **`Config/Cargo`:** package sizes and categories, vehicle cargo slots, and the two accessories
+  with their capacity.
+- **`Config/Deliveries`:** the four routes with the approved levels, sizes, pay, XP and skills, and
+  6 route slots per shop.
+- **`Util/Cargo`:** capacity, what fits, and fitting checks.
+- **`Util/DeliveryRoute`:** the shortest pickup-and-delivery order, target and minimum times, exact
+  package shares, one-way package states and settlement.
+- **Items:** the Front Cargo Basket ($100, level 5) and the Rear Rack and Panniers ($100, level 7),
+  in Shopping's Vehicles tab after the bike.
+  - The basket needs the bike; the rack needs the basket.
+  - The Professional Bicycle Delivery Kit is a bundle that buys only the missing parts, in one
+    payment and one Bank entry.
+- **`CargoService`:** fitting and removing on the server, saved, never during a route. A new
+  accessory is fitted at once. The Garage's view carries each vehicle's cargo.
+- **New save fields:** `Inventory.VehicleFit`, `Stats.PackagesDelivered` and `Stats.LargestRoute`
+  (the last is for the mixed route's "after a triple" rule). ProfileStore's Reconcile adds them to
+  existing saves, so no DataVersion change was needed.
+
+**Tests:**
+- **Lune:** 223 pass (9 new for 7A). Three older catalog tests now count the bike's accessories.
+- **Studio:**
+  - the basket and kit refused without a bike, and the kit at level 6 ("Reach level 7");
+  - at level 7 the kit charged $200 once, with both parts owned and fitted;
+  - a second kit refused ("You already own the whole kit");
+  - Remove and Fit gave capacities of 0, 2 (rack only) and 4;
+  - an unknown accessory and a vehicle not owned were refused.
+
+  Saving can't be tested in Studio; it's in the guide's published session.
+
+**One-off:** in one early run, a kit bought straight after a dev reset was owned but not fitted.
+Four later runs fitted both parts every time, so it wasn't reproduced. It's watched in 7A.5.
+
+**Pacing model:** it now counts the bike's accessories as things to buy. A balanced buyer owns
+everything at 106:12 instead of 100:42. Route earnings aren't in the model until 7A.4.
+
+**Place:** version 421.

@@ -66,6 +66,12 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: (itemId: string) buy an item (InventoryService). Returns { ok, reason?,
 	-- message? }. Price, level and availability come from the server's Config/Items, never the client.
 	BuyItem = "RemoteFunction",
+	-- Client -> server: (bundleId: string) buy a bundle's missing items in one payment (Milestone 7A,
+	-- the Professional Bicycle Delivery Kit). Returns { ok, reason?, message?, total? }.
+	BuyBundle = "RemoteFunction",
+	-- Client -> server: ("Fit" | "Remove", vehicleId, accessoryId) a cargo accessory on an owned
+	-- vehicle (Milestone 7A, CargoService). Returns { ok, reason?, message? }.
+	CargoAction = "RemoteFunction",
 	-- Client -> server: (itemId: string, jobId: string?) use an owned item for its slot, on every job
 	-- or on one job. Returns { ok, reason?, message? }.
 	SelectItem = "RemoteFunction",
