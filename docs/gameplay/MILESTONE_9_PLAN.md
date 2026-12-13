@@ -18,7 +18,7 @@ published-game, persistence and physical-device checks stay open).
 | 9.2 | Training Center courses | Done (section 9) |
 | 9.3 | Certification Office, certificates, achievements | Done (section 10) |
 | 9.4 | Career guidance and the reusable center architecture | Done (section 11) |
-| 9.5 | Testing and the Milestone 9 closeout | Next |
+| 9.5 | Testing and the Milestone 9 closeout | Done ([MILESTONE_9_CLOSEOUT.md](MILESTONE_9_CLOSEOUT.md)) |
 
 Each phase ends with automated and Studio tests, a save, docs, a commit and a push. Work stops for
 your approval only on a major gameplay, economy or architecture decision. Milestone 10 doesn't
@@ -177,8 +177,8 @@ errors.
   it ("Course complete: you're trained in Landscaping"). Other jobs are done and paid as usual.
 - The desk sheet (CareerController): forest green, gold and cream like the Community Board; your
   course with "Drop this course"; each skill's course with its state (ready, in progress, trained,
-  or what it needs). Closes with X or by walking away. Fits phone screens (at most 86% of the
-  screen's height, scrolls).
+  or what it needs). Closes with X or by walking away. Fits phone screens (sized to the
+  screen inside its top bar since 9.5, scrolls).
 - The Skills app's Career tab: a Training card with the course in progress, its bar, "Drop this
   course", and the courses finished. Profiles carry the courses and certificates held (shown in
   9.3).

@@ -11,7 +11,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -136,12 +135,13 @@ local function close(tell: boolean)
 end
 
 local function fit()
-	local camera = Workspace.CurrentCamera
-	if not camera or not ui.card then
+	if not ui.card or not ui.gui then
 		return
 	end
-	local size = camera.ViewportSize
-	ui.card.Size = UDim2.fromOffset(math.min(440, size.X - 24), math.min(620, size.Y * 0.86))
+	-- the ScreenGui's own area (inside the top bar and safe insets), not the whole camera view,
+	-- so on a phone the card never runs past the screen's edges
+	local size = ui.gui.AbsoluteSize
+	ui.card.Size = UDim2.fromOffset(math.min(440, size.X - 24), math.min(620, size.Y - 16))
 end
 
 local function build()
@@ -234,10 +234,7 @@ local function build()
 	ui.gui = gui
 	ui.card = card
 	fit()
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 end
 
 -- A card in the list.

@@ -540,7 +540,7 @@ local function profilePage(body: Instance, userId: number)
 			5 + i,
 			if i == 1 then "Top skills" else "",
 			if skill.level
-				then `{skill.icon} {skill.name} · Level {skill.level}`
+				then `{skill.icon} {skill.name}\nLevel {skill.level}` -- own line: a phone-width row can't split it
 				else `{skill.icon} {skill.name}`
 		)
 	end

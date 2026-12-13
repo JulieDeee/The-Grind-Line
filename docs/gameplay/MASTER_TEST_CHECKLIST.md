@@ -876,6 +876,43 @@ published-game session.
 | L-C6 | The Community Board is experience-wide: two servers show the same top 10 within 5 minutes; a player who has left stays on it; your weekly count is the same after rejoining | ⏳ |
 | L-C7 | The Monday 00:00 UTC reset: the board empties, your count starts again, last week's top 3 appear at the foot; lifetime figures unchanged | ⏳ |
 
+## Part M: Milestone 9, professional development
+
+Built in five phases on 2026-12-13 ([MILESTONE_9_PLAN.md](MILESTONE_9_PLAN.md),
+[MILESTONE_9_CLOSEOUT.md](MILESTONE_9_CLOSEOUT.md)). Studio has no API access, so every Studio test
+starts from a fresh save; the dev panel's skill XP setting stands in for weeks of play.
+
+**M-A: done (Claude, Studio, one player):**
+
+| # | Test | State |
+|---|---|---|
+| M-A1 | Lune (257 tests): thresholds and levels, extension past 10, recognition only (no pay, XP or job changes); courses (only the skill's jobs at 85%+ count, one course at a time, Drop, done once); certification checks in order, permanent, no fee; the wall's order; next steps from the record, never restricting, nothing lost on a change of direction; the two centers | ✅ |
+| M-A2 | Levels from saved XP; a real 95% Gardening job raised Landscaping 4→5 and Customer Service 1→2 with toasts; the Skilled achievement | ✅ Studio 9.1 |
+| M-A3 | Training Center: E at the desk opens the sheet; Start course; a 95% Cleaning job and an 80% Gardening job don't count; three 95% Gardening jobs count 1, 2, then "Course complete"; a second course while one is active is refused; Drop from the Skills app | ✅ Studio 9.2 and 9.5 |
+| M-A4 | Certification Office: all four checks shown and met; "Get certified" issues Certified Landscaper with the toast and the Certified achievement; the desk then shows ✓ CERTIFIED; the wall's top-left frame names the player | ✅ Studio 9.3 and 9.5 |
+| M-A5 | Skills app: level pills and bars on My Skills; the skill card's "📜 Certified Landscaper"; the Career tab's next steps, Training ("Trained: Landscaping"), Certificates and "Later in your career" cards | ✅ Studio 9.4 and 9.5 |
+| M-A6 | Guidance after real jobs and after certification: interests from the jobs done; the next course, XP to the next level, an untried skill; a certified skill says so | ✅ Studio 9.4 and 9.5 |
+| M-A7 | Profile (Contacts → People → See my profile): top skills with levels (each level on its own line since 9.5), Certified and Trained rows, the Certified achievement | ✅ Studio 9.5 |
+| M-A8 | iPhone 17 Pro (Device Simulator): the desk sheet fits inside the screen (fixed in 9.5: it ran 2 px past the top and bottom) | ✅ Studio 9.5 |
+| M-A9 | No new script errors (only the known 203785492 asset warning and the "Studio access to APIs" notices) | ✅ |
+
+**M-B: two players in Studio (you press Start with 2 players, Claude drives both).**
+
+| # | Test | State |
+|---|---|---|
+| M-B1 | Both take a course at once; each one's jobs count only for themselves | ⏳ |
+| M-B2 | Both get certified; the wall shows both, newest first, each on the other's screen too | ⏳ |
+| M-B3 | Each sees the other's certificate and course on their profile | ⏳ |
+| M-B4 | One leaves: their frame leaves the wall about a second later; the other's stays | ⏳ |
+
+**M-C: the published game (you):** guide session 6.
+
+| # | Test | State |
+|---|---|---|
+| M-C1 | Skill levels, a course in progress (with its count), finished courses and certificates are all still there after leaving and rejoining | ⏳ |
+| M-C2 | A course and a certificate earned through real play (no dev panel) | ⏳ |
+| M-C3 | On your phone: the Training Center and Certification Office prompts, the desk sheet, the Skills app's Career tab, and the wall are readable | ⏳ |
+
 ## Part E: deferred
 
 | Test | Why |

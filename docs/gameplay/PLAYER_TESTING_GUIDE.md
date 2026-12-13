@@ -187,6 +187,22 @@ same server, as in session 1. Steps 5.6 and 5.7 need a second server: B joins th
 | 5.7 | Look at the Community Board in the Community Center lobby and at Community → Events → "Community Board · this week", in two servers. | The same top 10 within 5 minutes. A player who left stays on it. Your own count matches your jobs this week. |
 | 5.8 | After Monday 00:00 UTC (Sunday evening in the US), join again. | The board starts again, your count is 0, last week's top 3 are named at the foot, and your lifetime figures (Skills, Achievements) haven't changed. |
 
+## Session 6: Milestone 9, professional development (as long as it takes, one account, your phone)
+
+Play normally; don't use the Studio dev panel (it isn't in the published game). A course needs a
+skill at level 3 (500 skill XP) and a certificate needs level 5 (1,750), so this runs across
+several play sessions. Landscaping jobs (Gardening, Lawn Mowing) get there fastest.
+
+| # | Do this | Expected |
+|---|---|---|
+| 6.1 | Open Skills → My Skills. Finish a job and look again. | Each skill has a level pill and a bar to the next level. A level-up shows a toast. |
+| 6.2 | Once a skill is level 3, go to the Community Center's north wing and press E at the Training Center desk. Start that skill's course. | The sheet fits on your phone screen. "Course started" toast. |
+| 6.3 | Do a job in a different skill, then leave the game and rejoin. | The other job doesn't count. Skills → Career still shows the course and its count after rejoining. |
+| 6.4 | Finish three jobs in the skill at 85% or better. | "1 of 3", "2 of 3", then "Course complete: you're trained in …". |
+| 6.5 | Read Skills → Career → "Your next steps". | Suggestions that match what you've actually been doing. Every job stays open. |
+| 6.6 | Once the skill is level 5 with at least 5 rated jobs averaging 90% or better, press E at the Certification Office desk (south wing) and get certified. | "You're now a Certified …". Your name on the wall. The certificate on My Skills, Career and your profile. |
+| 6.7 | Leave and rejoin. | Levels, the course and the certificate are all still there; your name is back on the wall. |
+
 ## Sending the results
 
 Send Claude the session notes, the FPS and memory numbers with the phone model, the pacing log,
