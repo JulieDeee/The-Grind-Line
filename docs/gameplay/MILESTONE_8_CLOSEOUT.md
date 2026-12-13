@@ -4,7 +4,7 @@ Plan: [MILESTONE_8_PLAN.md](MILESTONE_8_PLAN.md). Checklist: Part L of
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). Your sessions: guide session 5 in
 [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md).
 
-**State:** development complete, waiting for your review. Studio testing with one and two players
+**State:** development complete and approved 2026-12-13, with the deviations below accepted. Studio testing with one and two players
 is done and passed. Published-game and phone checks are open (below), as for Milestones 7, 7A
 and 7B.
 
@@ -43,9 +43,9 @@ New in 8.3 and 8.4, for your review:
   week, so nothing piles up, the reset needs no deletion, and one RTBF template covers it.
 - **The board shows only the top 10 for jobs.** The plan also listed this week's Running Club and
   Evening Social regulars; left off to match your spec.
-- **"They're busy right now"** is what a sender sees when the other player is on a job or a call
-  (every other refusal says "Not this time"). It says nothing about money, but it does tell the
-  sender the player is working. Change it to "Not this time" if you'd rather.
+- **"They're busy right now"** was what a sender saw when the other player was on a job or a
+  call. Changed on your decision (2026-12-13): a busy player now reads "Not this time", like every
+  other refusal, so the sender learns nothing about what the player is doing.
 - **Studio-only dev actions** `BoardJobs` (adds to the weekly count only, nothing paid) and
   `BoardRefresh`.
 

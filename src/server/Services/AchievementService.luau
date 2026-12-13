@@ -20,13 +20,19 @@ local AchievementLogic = require(ReplicatedStorage.Shared.Util.AchievementLogic)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
 local AchievementService = {}
 
 -- Statistics worked out from other configs (AchievementLogic can't require them).
 local function extraOf(data: any): { [string]: number }
-	return { PlayerLevel = Levels.fromTotalXp(data.TotalXP or 0).level }
+	return {
+		PlayerLevel = Levels.fromTotalXp(data.TotalXP or 0).level,
+		-- (Milestone 9.1) the highest level among the professional skills
+		TopSkillLevel = SkillLevels.highest(data, Skills.LIST),
+	}
 end
 
 local function stateFor(player: Player): { [string]: any }

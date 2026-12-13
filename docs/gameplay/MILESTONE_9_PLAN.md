@@ -1,149 +1,174 @@
-# Milestone 9 plan: professional skills and career foundation (proposal, 2026-12-13)
+# Milestone 9 plan: professional skills and career foundation
 
-**State: proposed, waiting for your approval. Nothing here is built.** Numbers marked
-**(decision)** need your call. Pay, XP, skill XP and reputation stay exactly as they are unless
-you approve a change listed in section 7.
+**State: approved 2026-12-13, in progress.** Pay, XP, skill XP, reputation and job availability
+stay exactly as they are: everything in Milestone 9 is recognition and qualifications. Numbers
+marked *provisional* are rechecked in the Milestone 10 economy and progression review.
 
 Roadmap: [MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md), section 8
 ("Professional skills and careers") and section 11 (Milestone 9). Today's skills:
-[PROFESSIONAL_SKILLS_REVIEW.md](PROFESSIONAL_SKILLS_REVIEW.md).
+[PROFESSIONAL_SKILLS_REVIEW.md](PROFESSIONAL_SKILLS_REVIEW.md). Milestone 8:
+[MILESTONE_8_CLOSEOUT.md](MILESTONE_8_CLOSEOUT.md) (approved as development complete; its
+published-game, persistence and physical-device checks stay open).
+
+## Progress
+
+| Phase | What | State |
+|---|---|---|
+| 9.1 | Skill levels, the Skills app cards, level-up toast, profile levels, Skilled and Expert | Done (section 8) |
+| 9.2 | Training Center courses | Next |
+| 9.3 | Certification Office, certificates, achievements | |
+| 9.4 | Career guidance and the reusable center architecture | |
+| 9.5 | Testing and the Milestone 9 closeout | |
+
+Each phase ends with automated and Studio tests, a save, docs, a commit and a push. Work stops for
+your approval only on a major gameplay, economy or architecture decision. Milestone 10 doesn't
+start until you've reviewed the Milestone 9 closeout.
 
 ## 1. The aim
 
-Give Maplewood's seven professional skills somewhere to go before Westbridge: formal skill levels,
+Give Maplewood's seven professional skills somewhere to go before Westbridge: skill levels,
 training, certifications and career guidance, built as reusable systems that Westbridge's
-advanced work and the later business system can require. It stays in Maplewood and within
-Levels 1 to 10.
+advanced work and the later business system extend rather than duplicate. It stays in Maplewood
+and within player Levels 1 to 10.
 
 What already exists and is reused:
 - **Skill XP**: seven tracks (Landscaping, Property Maintenance, Cleaning, Automotive Care, Animal
   Care, Logistics, Customer Service), quality multipliers, and quality records per skill
-  (`SkillStats`, the rolling average of the last 20 jobs).
-- **The Skills app** (Level 10): Overview, My Skills, and a Career tab that today says
-  "Coming later".
+  (`SkillStats`, with the last 20 whole-percent results).
+- **The Skills app** (Level 10): Overview, My Skills and Career tabs.
 - **The Community Center**, built for this: the **Training Center** classroom (north wing, the
-  `CareerTraining` desk), the **Certification Office** (south wing, the `Certifications` desk),
-  the **Career Opportunities** job board in the lobby. The City Contracts desk is left for later.
+  `CareerTraining` desk), the **Certification Office** (south wing, the `Certifications` desk), the
+  **Career Opportunities** board in the lobby. The City Contracts desk is left for later.
 - Milestone 8's profiles, achievements and Community Board.
 
-## 2. Skill levels
+## 2. Skill levels (approved)
 
-- Each skill gets **levels 1 to 10**, worked out from its skill XP (nothing new is saved, and no
-  existing player loses anything). **(decision)** Proposed thresholds, the same for every skill:
+- Each skill has **levels 1 to 10**, worked out from its saved skill XP. Nothing new is saved, so
+  no existing player loses or resets anything.
 
 | Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Skill XP | 0 | 200 | 500 | 1,000 | 1,750 | 2,750 | 4,000 | 5,500 | 7,500 | 10,000 |
 
-  At today's rates (about 20 to 160 skill XP a job), level 5 in a main skill takes roughly 25 to
-  40 jobs and level 10 well over 100, so it keeps going into Westbridge. To be checked against real
-  pacing in Milestone 10.
-- **Shown** in the Skills app (each card gets "Level 4 · 620 XP to level 5"), on the public
-  profile's top skills, and as a small toast when a skill levels up.
-- **Recognition only (decision):** a skill level gives no pay, XP or speed. It's what training,
-  certifications and later work ask for.
-- **Achievements:** "Skilled" (any skill at level 5) and "Expert" (any skill at level 10), Bronze
-  and Gold.
+  *Provisional* until the Milestone 10 review.
+- **Recognition only:** a level gives no pay, XP or speed, and opens or closes no job. Training
+  and certifications ask for levels.
+- **Every skill grows on its own.** There's no career to choose and nothing is given up.
+- **Built to go past 10:** `SkillLevels.THRESHOLDS` is a list and `SkillLevels.EXTENSIONS` adds
+  levels above it. A later district (Westbridge) adds its levels there with no change to saves or
+  to the code that reads levels. Maplewood's courses and certifications use levels up to 10.
+- Shown in the Skills app ("Level 5" on each card and a bar with "979 XP to level 6"), on the
+  public profile's top skills, and as a toast when a skill levels up.
+- **Achievements:** "Skilled" (any skill at level 5, Silver) and "Expert" (any skill at level 10,
+  Gold). Recognition only.
 
-## 3. Training (the Training Center)
+## 3. Training (the Training Center, approved)
 
-- At the instructor's desk a player picks a **course** for a skill once that skill is at **level 3
-  (decision)**. One course at a time.
-- A course is **supervised practice, not a quiz**: finish the next **3 jobs** that use that skill
-  at **85% quality or better (decision)**. Lower-quality jobs simply don't count; nothing is lost.
-  It reuses real work instead of adding a mini-game.
+- At the instructor's desk a player starts a **course** for a skill once that skill is at
+  **level 3**. One course at a time; it can be dropped at any time at no cost.
+- **Free** until the Milestone 10 review.
+- A course is **supervised practice, not a quiz**: the next **3 finished assignments** that use
+  that skill at **85% quality or better**. Lower-quality jobs simply don't count; nothing is lost.
+- **Never in the way:** every job stays open during a course, and jobs in other skills are done
+  and paid as usual. They just don't count toward it.
+- Progress is **saved** (`Training`), so a course carries on in the next session.
 - Finishing gives **"Trained: Landscaping"** (and so on), kept for good, shown in the Skills app
   and on the profile.
-- **Course fee (decision):** none, or a small fee ($50 to $150) as Maplewood's first money sink
-  for skills. I recommend **none** until the Milestone 10 economy review.
-- A course can be dropped at any time at no cost.
 
-## 4. Certifications (the Certification Office)
+## 4. Certifications (the Certification Office, approved)
 
-- At the testing desk a player can be **certified** in a skill when they have:
-  1. that skill at **level 5 (decision)**;
+- At the testing desk a player is **certified** in a skill when they have:
+  1. that skill at **level 5**;
   2. the course for it finished;
-  3. an average quality of **90% or more (decision)** over their last 20 jobs in it (already
-     recorded).
-- Every check is on the server; nothing to type. The certificate is issued at once, kept for
-  good, never expires and can't be lost **(decision)**.
-- Shown in the Skills app's Career tab, on the public profile (a "Certified" badge per skill),
-  with a framed certificate added to the Certification Office's wall of names. "Certified in all
-  seven" gives a Gold achievement.
-- **Multiple qualifications:** a player can hold any number, and switch between them freely.
-- **Built to be required later:** one `Config/Qualifications` list (trained and certified, per
-  skill) that a Westbridge job or a future business category can name as a requirement, with one
-  `Qualifications.meets(data, requirement)` check. No business is built here.
+  3. at least **5 rated assignments** in that skill;
+  4. an **average quality of 90% or more** over their most recent assignments in it (up to the
+     last 20, already recorded).
+- Every check is on the server; nothing to type. The certificate is issued at once, **permanent**:
+  no fee, no expiry, can't be lost.
+- Shown in the Skills app, on the public profile (a "Certified" badge per skill) and on the
+  Certification Office's wall. A first certificate and "Certified in all seven" are achievements.
+- **Any number of qualifications.** A player can be trained and certified in every skill.
+- **No certified-only assignments in Maplewood.** Advanced assignments for certified players
+  belong to Westbridge.
 
-## 5. Career guidance (the Skills app's Career tab)
+## 5. Career guidance (approved)
 
-- **Next steps**, worked out from the player's own history by a pure, tested function. For
-  example: "Landscaping: 120 XP to level 4", "Animal Care: you can start the course", "Cleaning:
-  your average is 88%; 90% needed for certification".
-- **Never restricting:** suggestions only. Every job stays open as today.
-- The "Coming later" rows become real: skill levels, training, certifications, and (if section 7
-  is approved) advanced assignments.
+- The Skills app's Career tab gives **next steps from the player's own history**: the skills they
+  actually use most (their interests) and where each stands. For example "Landscaping: 120 XP to
+  level 4", "Animal Care: you can start the course", "Cleaning: average 88%, 90% needed to certify".
+- **Never restricting:** suggestions only. Every job stays open; several professions can be
+  followed at once; changing direction keeps every level, course and certificate earned.
 
-## 6. Scripts and data
+## 6. The reusable center architecture (approved)
+
+Training and certifications are data, not places, so a later district adds to them without
+copying them:
+- `Config/Qualifications`: one list of courses and certifications, each naming its skill, its
+  tier and its requirements.
+- `Config/CareerCenters`: the places that offer them. **Maplewood Community Center** (foundation
+  tier: foundational training, basic certifications, career guidance). **Westbridge Enterprise
+  Center** (provisional name) is listed as planned only: advanced training, specialized
+  certifications, business registration, licensing, employee recruitment, commercial contracts.
+  **Nothing in Westbridge, and no business ownership, is built in Milestone 9.**
+- `Util/Qualifications.meets(data, requirement)`: one check that a later job, contract or business
+  category names as a requirement.
+
+## 7. Scripts and data
 
 | New | Purpose |
 |---|---|
-| `Shared/Util/SkillLevels` | Pure: the thresholds, a skill's level and progress. |
-| `Shared/Config/Qualifications` and `Shared/Util/Qualifications` | Pure: the courses and certifications, their requirements, `meets`, and career next steps. |
-| `Server/Services/CareerService` | Courses (enrol, count qualifying jobs through `JobService.onCompleted`, finish), certification checks, the desks' prompts. |
+| `Shared/Util/SkillLevels` | Pure: the thresholds, a skill's level and progress, level-ups. |
+| `Shared/Config/Qualifications`, `Shared/Util/Qualifications` | Pure: the courses and certifications, their requirements, course progress, `meets`, career next steps. |
+| `Shared/Config/CareerCenters` | The centers and what each offers. |
+| `Server/Services/CareerService` | Level-up toasts; courses (enrol, count qualifying jobs through `JobService.onCompleted`, finish); certification; the desks' prompts. |
+| `Client/Controllers/CareerController` | The toasts and the desk sheets. |
 
 | Changed | Change |
 |---|---|
+| JobService | `onCompleted` also passes the job's skill award and whole-percent quality. |
 | SkillsApp | Levels on the cards; the Career tab. |
 | PublicProfile and PeopleApp | Skill levels, "Trained" and "Certified" on profiles. |
 | Config/Achievements | Skilled, Expert, a first certificate, all seven. |
-| Community Center (Studio) | The desks get ProximityPrompts; the certificate wall in the Certification Office. |
-| Template | `Training = { Skill = "", Jobs = 0 }`, `Trained = {}`, `Certified = {}` (through Reconcile). |
+| Community Center (Studio) | Prompts at the two desks; names on the certificate wall. |
+| Template | `Training`, `Trained`, `Certified` (added through Reconcile). |
 
 Server-authoritative throughout; nothing typed by players; no new DataStores.
 
-## 7. Advanced assignments (optional, needs your approval)
+## 8. Phase 9.1: skill levels (done)
 
-The roadmap lists "advanced assignments". Two choices:
-- **A. Defer to Westbridge (recommended).** Westbridge's commercial work is where premium jobs
-  belong. Milestone 9 stays recognition and qualifications only, with **no pay change**.
-- **B. A small start in Maplewood.** The Career Opportunities board posts a few certified-only
-  versions of existing jobs at existing sites (for example a full-property grounds contract for a
-  Landscaping-certified player), paying **25% more (decision)**. This changes pay, so it needs
-  your approval and would be rechecked in Milestone 10.
+- `Util/SkillLevels`: `levelFor`, `progress`, `ofSkill`, `highest`, `raised`, `thresholds` (with
+  `EXTENSIONS`).
+- ProfessionalService adds each skill's level, the XP to the next and the bar's fraction to the
+  Skills view.
+- CareerService (new): after each confirmed finished job, any skill that went up a level gets a
+  toast ("🌿 Landscaping is now level 5") and the achievement check runs. It never touches cash,
+  XP, skill XP or stars (a Lune source check).
+- The Skills app: "Level N" pills, a bar through the current level, "X XP to level N+1"; the
+  Overview's strongest skills show their levels. The Career tab's "Skill levels: coming later" row
+  is gone.
+- Profiles: each top skill shows its level ("🌿 Landscaping · Level 5"). The profile key test now
+  allows `level`, `trained` and `certified`, and still finds no cash or earnings.
+- Achievements: Skilled and Expert (13 achievements in all).
+- Studio-only `SetSkillXp` dev action ({ skill, xp }).
+- The invitation reply for a busy player is now "Not this time", the same as a decline (your
+  Milestone 8 decision).
 
-## 8. Phases
+Checks: Lune 250 passed. Studio: levels from saved XP (1,740 → level 4, 195 → level 1); a real
+Gardening job at 95% raised Landscaping to 5 and Customer Service to 2, with both toasts and
+Skilled unlocked once; the Skills app's Overview and My Skills screens drew as described; no new
+errors.
 
-| Phase | What | Size |
-|---|---|---|
-| 9.1 | Skill levels, the Skills app cards, level-up toast, profile levels, Career tab next steps | about 1 session |
-| 9.2 | Training Center courses | about 1 session |
-| 9.3 | Certification Office, certificates on profiles and the wall, achievements | about 1 session |
-| 9.4 | (Only with option B) advanced assignments on the Career Opportunities board | about 1 session |
-| 9.5 | Testing (Lune, Studio with one and two players) and closeout | about 0.5 session |
-
-Each phase ends with the usual routine: automated and Studio tests, save, docs, commit, push and a
-report.
-
-## 9. Testing
+## 9. Testing (whole milestone)
 
 - Lune: thresholds and levels; course progress (only qualifying jobs at the required quality count,
   once per job, never abandoned or partial ones); certification requirements; next steps; nothing
-  changes pay or XP (a source check, as in 8.3).
+  changes pay or XP (source checks).
 - Studio: each desk, a full course and certification, the Skills app and profile, two players
   training at once.
-- Published game: qualifications kept after rejoining (added to the guide).
+- Published game: levels, courses and certificates kept after rejoining (added to the guide).
 
-## 10. Decisions for you
+## 10. Not in Milestone 9
 
-1. Skill level thresholds (section 2), and recognition only.
-2. Course: unlocked at skill level 3; 3 jobs at 85% or better; **no fee** (recommended) or a
-   small fee.
-3. Certification: skill level 5, the course, 90% average over the last 20 jobs; never expires.
-4. Advanced assignments: **A, defer to Westbridge** (recommended) or B with a 25% premium.
-
-## 11. Not in Milestone 9
-
-Westbridge and Levels 11+, business ownership, employees, contracts (the City Contracts desk),
-vehicles beyond the bicycle, Robux, and any change to pay, XP, skill XP or reputation not listed
-above.
+Westbridge and Levels 11+, business ownership, employees, financing, contracts (the City Contracts
+desk), cars and vans, fuel, maintenance, insurance, fleets, Robux, certified-only assignments, and
+any change to pay, XP, skill XP, reputation or job availability.

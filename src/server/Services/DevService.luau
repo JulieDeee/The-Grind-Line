@@ -10,6 +10,7 @@ local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local AchievementService = require(script.Parent.AchievementService)
@@ -194,6 +195,26 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		if type(eventId) ~= "string" or not EventService.devStart(eventId, mode :: any) then
 			report(player, `Can't start event {tostring(eventId)}`)
 		end
+	end,
+	-- (Milestone 9) Sets one professional skill's saved XP ({ skill, xp }, 0 to 100,000), to test
+	-- skill levels, training and certifications. Sends the Skills app the new view.
+	SetSkillXp = function(player, arg)
+		if type(arg) ~= "table" then
+			return
+		end
+		local skill, xp = (arg :: any).skill, (arg :: any).xp
+		if type(skill) ~= "string" or type(xp) ~= "number" or xp ~= xp or xp < 0 or xp > 100000 then
+			return
+		end
+		PlayerDataService.update(player, function(data)
+			if Skills.isSkill(skill) then
+				data.SkillXP = data.SkillXP or {}
+				data.SkillXP[skill] = math.floor(xp)
+			end
+		end)
+		ProfessionalService.send(player)
+		AchievementService.check(player)
+		report(player, `{skill} skill XP set to {math.floor(xp)}`)
 	end,
 	-- Fitness (Milestone 5A.3): sets Fitness XP directly (0 to 100,000), or to the start of a Fitness
 	-- level (1 to 10). Walking speed follows at once (MovementService). The report says the result.

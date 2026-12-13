@@ -253,7 +253,7 @@ is in [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md).
 - **Confirmed:** players can grow several skills. Career guidance will recommend opportunities
   from real work history, never permanently restricting a choice. A landscaper can still go into
   real estate, logistics or automotive work.
-- **Proposed** (formal skill levels in Milestone 9):
+- **Approved for Milestone 9** (2026-12-13; advanced assignments and business-specific requirements are deferred to Westbridge):
   - formal skill levels;
   - training and certifications;
   - advanced assignments;
@@ -348,8 +348,8 @@ The aim is to move the player from doing jobs to running a growing business.
 | 7 | Lifestyle, Messages and Level 10 | Approved as development complete (2026-12-12); verification outstanding (player testing guide) |
 | 7A | Bicycle cargo and multi-stop deliveries | Development complete and approved (2026-12-13); player verification outstanding ([MILESTONE_7A_PLAN.md](../gameplay/MILESTONE_7A_PLAN.md)) |
 | 7B | Phone usability: portrait and landscape | Development complete and approved (2026-12-13), with its three deviations accepted; physical-device verification outstanding ([PHONE_ORIENTATION_PLAN.md](../gameplay/PHONE_ORIENTATION_PLAN.md)) |
-| 8 | Social and community: profiles, invitations to community events, group Running Club, Evening Social, leaderboards | Approved 2026-12-13 with home visits deferred to private property and the Park Clean-up removed ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); development complete 2026-12-13 (place version 450), waiting for your review: People tab, profiles and invitations; Evening Social and running together; Level in the player list, Professional XP for the Friends and Global tabs and the experience-wide weekly Community Board. Studio tests with one and two players passed; published-game checks outstanding ([MILESTONE_8_CLOSEOUT.md](../gameplay/MILESTONE_8_CLOSEOUT.md)) |
-| 9 | Professional skills and career foundation | Proposed; plan waiting for approval ([MILESTONE_9_PLAN.md](../gameplay/MILESTONE_9_PLAN.md)) |
+| 8 | Social and community: profiles, invitations to community events, group Running Club, Evening Social, leaderboards | Approved 2026-12-13 with home visits deferred to private property and the Park Clean-up removed ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); development complete and approved 2026-12-13 (place version 450) with its deviations accepted: People tab, profiles and invitations; Evening Social and running together; Level in the player list, Professional XP for the Friends and Global tabs and the experience-wide weekly Community Board. Studio tests with one and two players passed; published-game, persistence and physical-device checks outstanding ([MILESTONE_8_CLOSEOUT.md](../gameplay/MILESTONE_8_CLOSEOUT.md)) |
+| 9 | Professional skills and career foundation | Approved 2026-12-13, in progress: skill levels 1 to 10 (recognition only, extensible past 10), free Training Center courses, permanent certifications, career guidance, a reusable center architecture for Westbridge; advanced assignments deferred to Westbridge. 9.1 skill levels done ([MILESTONE_9_PLAN.md](../gameplay/MILESTONE_9_PLAN.md)) |
 | 10 | Economic balancing and retention review | Proposed |
 | 11 | **Maplewood Internal Readiness** (was "Launch preparation") | Proposed |
 | 12 onward | Westbridge development, levels 11–20 | Proposed; milestone numbers set when its plan is approved |

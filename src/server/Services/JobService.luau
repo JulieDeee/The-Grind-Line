@@ -205,9 +205,15 @@ local kept: { [string]: { [string]: any } } = {}
 -- How a job ended: finished, quit (the player confirmed), cancelled by the game, or the player left.
 export type EndReason = "Finished" | "Quit" | "Cancelled" | "Left"
 local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -> () } = {}
--- (Milestone 7.4) callback(player, { npcId, jobId, quality }) after a job is finished and paid.
-local completedCallbacks: { (player: Player, info: { npcId: string, jobId: string, quality: number }) -> () } =
-	{}
+-- (Milestone 7.4) callback(player, info) after a job is finished and paid (JobService.onCompleted).
+type CompletedInfo = {
+	npcId: string,
+	jobId: string,
+	quality: number,
+	percent: number,
+	skills: { [string]: number },
+}
+local completedCallbacks: { (player: Player, info: CompletedInfo) -> () } = {}
 -- (Milestone 7A) callback(player, props) whenever a route's packages on the bike change: one prop
 -- name (Config/Props) per loaded package, in stop order (VehicleService draws them).
 local loadCallbacks: { (player: Player, props: { string }) -> () } = {}
@@ -2314,8 +2320,17 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	ContactService.recordJob(player, job.npcId, job.jobId, pay + tip)
 	-- (Milestone 7.4) a finished job, for MessageService's thank-yous. Only here: a cancelled or
 	-- abandoned job never gets one.
+	-- (Milestone 9) also the skill XP this job gave and its whole-percent quality, for training
+	-- courses and skill level-ups (CareerService)
+	local info = {
+		npcId = job.npcId,
+		jobId = job.jobId,
+		quality = quality,
+		percent = Quality.percent(quality),
+		skills = skills,
+	}
 	for _, callback in completedCallbacks do
-		task.spawn(callback, player, { npcId = job.npcId, jobId = job.jobId, quality = quality })
+		task.spawn(callback, player, info)
 	end
 	-- A delivery ends with the customer's thanks.
 	local thanks: string? = nil
@@ -2377,12 +2392,10 @@ local function moveOn(player: Player, job: Job)
 	end
 end
 
--- Runs callback(player, { npcId, jobId, quality }) after a job is finished and paid (never for a
--- cancelled or abandoned one). MessageService's thank-yous.
-function JobService.onCompleted(callback: (
-	player: Player,
-	info: { npcId: string, jobId: string, quality: number }
-) -> ())
+-- Runs callback(player, { npcId, jobId, quality, percent, skills }) after a job is finished and paid
+-- (never for a cancelled or abandoned one, or a partly delivered route): once per job, after the
+-- save has the job's skill XP. MessageService's thank-yous, leaderboards and training courses.
+function JobService.onCompleted(callback: (player: Player, info: CompletedInfo) -> ())
 	table.insert(completedCallbacks, callback)
 end
 

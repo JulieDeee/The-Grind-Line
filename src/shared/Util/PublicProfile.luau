@@ -12,7 +12,8 @@
 
 local PublicProfile = {}
 
-export type Skill = { id: string, name: string, icon: string, xp: number }
+-- (Milestone 9) `level`: the skill's level (Util/SkillLevels), when the server passes levelOf.
+export type Skill = { id: string, name: string, icon: string, xp: number, level: number? }
 
 export type Card = {
 	userId: number,
@@ -30,6 +31,9 @@ export type Card = {
 		largestRoute: number,
 		topSkills: { Skill }, -- up to 3, most experience first
 		earnings: number?, -- only with Settings.ShowEarnings
+		-- (Milestone 9) skill ids the player has finished the course for, and is certified in
+		trained: { string }?,
+		certified: { string }?,
 	},
 	fitness: { level: number, runs: number },
 	achievements: { earned: { string }, total: number },
@@ -50,6 +54,8 @@ export type Context = {
 	homeName: string,
 	vehicle: string?,
 	summary: (data: any, skills: { any }, jobs: { [string]: any }) -> any, -- WorkHistory.summary
+	levelOf: ((xp: number) -> number)?, -- (9) SkillLevels.levelFor
+	qualifications: ((data: any) -> { trained: { string }, certified: { string } })?, -- (9)
 }
 
 PublicProfile.TOP_SKILLS = 3
@@ -84,13 +90,19 @@ function PublicProfile.pieces(data: any): number
 end
 
 -- The skills with the most experience, up to TOP_SKILLS, ties by the skill list's order.
-function PublicProfile.topSkills(data: any, skills: { any }): { Skill }
+function PublicProfile.topSkills(data: any, skills: { any }, levelOf: ((xp: number) -> number)?): { Skill }
 	local xp = tableOf(tableOf(data).SkillXP)
 	local list: { Skill } = {}
 	for _, skill in skills do
 		local n = count(xp[skill.id])
 		if n > 0 then
-			table.insert(list, { id = skill.id, name = skill.name, icon = skill.icon or "", xp = n })
+			table.insert(list, {
+				id = skill.id,
+				name = skill.name,
+				icon = skill.icon or "",
+				xp = n,
+				level = if levelOf then levelOf(n) else nil,
+			})
 		end
 	end
 	local order = {}
@@ -129,6 +141,7 @@ function PublicProfile.build(data: any, ctx: Context): Card
 	local events = tableOf(d.Events)
 	local club = tableOf(events.RunningClub)
 	local show = tableOf(d.Settings).ShowEarnings == true
+	local quals = if ctx.qualifications then ctx.qualifications(d) else nil
 	return {
 		userId = ctx.userId,
 		name = ctx.name,
@@ -143,8 +156,10 @@ function PublicProfile.build(data: any, ctx: Context): Card
 			professionalXp = count(summary.skillXp),
 			packages = count(summary.packages),
 			largestRoute = count(stats.LargestRoute),
-			topSkills = PublicProfile.topSkills(d, ctx.skills),
+			topSkills = PublicProfile.topSkills(d, ctx.skills, ctx.levelOf),
 			earnings = if show then count(summary.earnings) else nil,
+			trained = if quals then quals.trained else nil,
+			certified = if quals then quals.certified else nil,
 		},
 		fitness = { level = ctx.fitnessLevel, runs = count(club.Completed) },
 		achievements = { earned = PublicProfile.earned(d, ctx.achievementIds), total = ctx.achievementsTotal },

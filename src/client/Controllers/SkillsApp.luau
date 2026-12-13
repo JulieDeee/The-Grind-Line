@@ -3,9 +3,9 @@
 -- Maplewood Professional. Three tabs:
 --   * Overview: the player's level and recognition, their total professional experience, their
 --     strongest skills and their work history (all from the save, via the server).
---   * My Skills: every skill in Config/Skills, even at 0 XP. Tap one for its description, the jobs
---     that give it, and its work record (jobs finished, average quality, perfect jobs). The bars
---     compare the player's skills with each other; they are not skill levels (those are Milestone 9).
+--   * My Skills: every skill in Config/Skills, even at 0 XP, with its level (Milestone 9.1,
+--     Util/SkillLevels) and a bar to the next level. Tap one for its description, the jobs that give
+--     it, and its work record (jobs finished, average quality, perfect jobs).
 --   * Career Development: what's coming later (training, certifications, careers), none of it open.
 --
 -- Read only: ProfessionalService sends the history (GetSkills, and SkillsUpdate after every finished
@@ -156,7 +156,7 @@ local function stat(parent: Instance, order: number, label: string, value: strin
 	end
 end
 
--- A bar comparing a skill with the player's strongest (not a level).
+-- (9.1) A bar: the way through a skill's current level to the next.
 local function bar(parent: Instance, order: number, fraction: number)
 	local track = make("Frame", {
 		Name = "Bar",
@@ -279,7 +279,7 @@ local function overview(body: Instance)
 	end
 	for i = 1, math.min(3, #top) do
 		local sk = top[i]
-		stat(best, i + 1, `{sk.icon}  {sk.name}`, `{commas(sk.xp)} XP`)
+		stat(best, i + 1, `{sk.icon}  {sk.name}`, `Level {sk.level or 1}  ·  {commas(sk.xp)} XP`)
 	end
 
 	-- the work history
@@ -319,7 +319,7 @@ local function overview(body: Instance)
 	end
 end
 
-local function skillCard(body: Instance, order: number, sk: any, maxXp: number)
+local function skillCard(body: Instance, order: number, sk: any)
 	local open = expanded[sk.id] == true
 	local holder = make("Frame", {
 		Name = sk.id,
@@ -355,7 +355,7 @@ local function skillCard(body: Instance, order: number, sk: any, maxXp: number)
 	})
 	text({
 		Position = UDim2.fromOffset(34, 0),
-		Size = UDim2.new(1, -112, 1, 0),
+		Size = UDim2.new(1, -150, 1, 0),
 		Text = sk.name,
 		TextColor3 = INK,
 		Font = F.Bold,
@@ -364,18 +364,21 @@ local function skillCard(body: Instance, order: number, sk: any, maxXp: number)
 		TextWrapped = true, -- (two lines for the long names)
 		Parent = head,
 	})
-	text({
-		Name = "XP",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -22, 0, 0),
-		Size = UDim2.fromOffset(60, TOUCH),
-		Text = `{commas(sk.xp)} XP`,
-		TextColor3 = if sk.xp > 0 then INK else INK_MUTED,
+	-- (9.1) the level, as a pill
+	local pill = text({
+		Name = "Level",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -22, 0.5, 0),
+		Size = UDim2.fromOffset(92, 26),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = if (sk.level or 1) > 1 then ORANGE_LIGHT else TRACK,
+		Text = `Level {sk.level or 1}`,
+		TextColor3 = if (sk.level or 1) > 1 then ORANGE_DARK else INK_MUTED,
 		Font = F.Heavy,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Right,
+		TextSize = 13,
 		Parent = head,
 	})
+	corner(13).Parent = pill
 	text({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
@@ -389,43 +392,46 @@ local function skillCard(body: Instance, order: number, sk: any, maxXp: number)
 		expanded[sk.id] = not open
 		ctx.renderApp()
 	end)
-	bar(holder, 2, if maxXp > 0 then sk.xp / maxXp else 0)
+	bar(holder, 2, tonumber(sk.levelFraction) or 0)
+	line(holder, 3, {
+		Text = if sk.toNext
+			then `{commas(sk.xp)} XP  ·  {commas(sk.toNext)} XP to level {(sk.level or 1) + 1}`
+			else `{commas(sk.xp)} XP  ·  the top level for now`,
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
 	if not open then
 		return
 	end
-	line(holder, 3, { Text = sk.description, TextColor3 = INK, TextSize = 13 })
+	line(holder, 4, { Text = sk.description, TextColor3 = INK, TextSize = 13 })
 	if #sk.jobTypes > 0 then
-		line(holder, 4, {
+		line(holder, 5, {
 			Text = `Jobs: {table.concat(sk.jobTypes, ", ")}`,
 			TextColor3 = INK_MUTED,
 			TextSize = 12,
 		})
 	end
-	stat(holder, 5, "Jobs finished", commas(sk.jobs))
+	stat(holder, 6, "Jobs finished", commas(sk.jobs))
 	stat(
 		holder,
-		6,
+		7,
 		"Average quality",
 		if sk.average then `{sk.average}%` else "Not recorded yet",
 		if sk.average and sk.rated < sk.jobs then `From {sk.rated} rated jobs` else nil
 	)
-	stat(holder, 7, "Perfect jobs", commas(sk.perfect))
+	stat(holder, 8, "Perfect jobs", commas(sk.perfect))
 end
 
 local function mySkills(body: Instance)
 	local note = card(body, 2, "About", ORANGE_LIGHT)
 	line(note, 1, {
-		Text = "Tap a skill for its jobs and record. The bars compare your skills with each other; they "
-			.. "aren't skill levels, which come in a later update.",
+		Text = "Every skill has its own level, from 1 to 10, and grows with every job that uses it. The "
+			.. "bar shows the way to the next level. Tap a skill for its jobs and record.",
 		TextColor3 = ORANGE_DARK,
 		TextSize = 12,
 	})
-	local maxXp = 0
-	for _, sk in view.skills do
-		maxXp = math.max(maxXp, sk.xp)
-	end
 	for i, sk in view.skills do
-		skillCard(body, 2 + i, sk, maxXp)
+		skillCard(body, 2 + i, sk)
 	end
 end
 
@@ -458,7 +464,6 @@ local function career(body: Instance)
 		TextSize = 13,
 	})
 	local coming = {
-		{ "📈", "Skill levels" },
 		{ "🏫", "Professional training" },
 		{ "📜", "Certifications" },
 		{ "💼", "Career opportunities" },

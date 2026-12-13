@@ -533,7 +533,14 @@ local function profilePage(body: Instance, userId: number)
 		stat(career, 5, "Career earnings", Format.cash(card.career.earnings))
 	end
 	for i, skill in card.career.topSkills do
-		stat(career, 5 + i, if i == 1 then "Top skills" else "", `{skill.icon} {skill.name}`)
+		stat(
+			career,
+			5 + i,
+			if i == 1 then "Top skills" else "",
+			if skill.level
+				then `{skill.icon} {skill.name} · Level {skill.level}`
+				else `{skill.icon} {skill.name}`
+		)
 	end
 	stat(career, 10, "Working since", sinceText(card.since))
 

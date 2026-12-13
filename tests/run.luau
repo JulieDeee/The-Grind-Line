@@ -64,6 +64,7 @@ local DeliveryRoute = require("../src/shared/Util/DeliveryRoute")
 local PhoneLayout = require("../src/shared/Util/PhoneLayout")
 local Invites = require("../src/shared/Util/Invites")
 local Leaderboards = require("../src/shared/Util/Leaderboards")
+local SkillLevels = require("../src/shared/Util/SkillLevels")
 local PublicProfile = require("../src/shared/Util/PublicProfile")
 
 local passed, failed = 0, 0
@@ -3805,8 +3806,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 4,
-		"and Maplewood Professional (7.5) and the three Community ones (8.2)"
+		#expected + 6,
+		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1)"
 	)
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
@@ -3926,13 +3927,13 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	-- 11 achievements since Milestone 8.2
-	eq(#Achievements.LIST, 11, "how many")
-	eq(pct(0), 0, "0 of 11")
-	eq(pct(1), 9, "1 of 11")
-	eq(pct(4), 36, "4 of 11")
-	eq(pct(10), 91, "10 of 11")
-	eq(pct(11), 100, "all")
+	-- 13 achievements since Milestone 9.1
+	eq(#Achievements.LIST, 13, "how many")
+	eq(pct(0), 0, "0 of 13")
+	eq(pct(1), 8, "1 of 13")
+	eq(pct(4), 31, "4 of 13")
+	eq(pct(12), 92, "12 of 13")
+	eq(pct(13), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -6838,6 +6839,11 @@ test("social 8: invitations follow the invitee's setting and both block lists", 
 	eq(select(2, Invites.check(s, "Event", a, b, false, false, 0)), "Closed", "the event's window closed")
 	eq(select(2, Invites.check(s, "Party", a, b, false, true, 0)), "UnknownKind", "only known kinds")
 	eq(Invites.MESSAGES.NotAccepting, Invites.MESSAGES.Cooldown, "private refusals read the same")
+	eq(
+		Invites.MESSAGES.Busy,
+		Invites.MESSAGES.NotAccepting,
+		"a busy player reads the same too (your decision)"
+	)
 	eq(Invites.setting("Bogus"), "Everyone", "the default")
 	eq(Invites.setting("Friends"), "Friends", "a saved setting")
 end)
@@ -6971,6 +6977,9 @@ test("social 8: a public profile never carries cash, the Bank, inventory or the 
 		id = true,
 		icon = true,
 		xp = true,
+		level = true, -- (9) a top skill's level
+		trained = true, -- (9) skill ids
+		certified = true, -- (9) skill ids
 		earnings = true,
 		fitness = true,
 		runs = true,
@@ -6997,6 +7006,87 @@ test("social 8: a public profile never carries cash, the Bank, inventory or the 
 	walk(card, "card")
 	save.Settings.ShowEarnings = true
 	eq(PublicProfile.build(save, ctx).career.earnings, 4321, "earnings when the player opts in")
+	-- (9.1) skill levels when the server passes them
+	ctx.levelOf = function(xp)
+		return SkillLevels.levelFor(xp)
+	end
+	save.Settings.ShowEarnings = false
+	local withLevels = PublicProfile.build(save, ctx)
+	eq(withLevels.career.topSkills[1].level, 2, "Lawn 300 XP is level 2")
+	walk(withLevels, "card")
+end)
+
+-- Milestone 9.1: skill levels -----------------------------------------------------------------------
+
+test("skills 9.1: levels 1 to 10 from saved skill XP, at the approved thresholds", function()
+	eq(
+		table.concat(SkillLevels.THRESHOLDS, ","),
+		"0,200,500,1000,1750,2750,4000,5500,7500,10000",
+		"thresholds"
+	)
+	eq(SkillLevels.levelFor(0), 1, "new")
+	eq(SkillLevels.levelFor(199), 1, "just under")
+	eq(SkillLevels.levelFor(200), 2, "level 2 at 200")
+	eq(SkillLevels.levelFor(1749), 4, "just under 5")
+	eq(SkillLevels.levelFor(1750), 5, "level 5 at 1,750")
+	eq(SkillLevels.levelFor(10000), 10, "level 10 at 10,000")
+	eq(SkillLevels.levelFor(999999), 10, "the top for now")
+	eq(SkillLevels.levelFor(-5), 1, "nonsense is level 1")
+	eq(SkillLevels.levelFor(0 / 0), 1, "NaN is level 1")
+	local p = SkillLevels.progress(620)
+	eq(p.level, 3, "620 XP")
+	eq(p.toNext, 380, "380 to level 4")
+	eq(math.floor(p.fraction * 100), 24, "24% of the way")
+	local top = SkillLevels.progress(12000)
+	eq(top.nextAt, nil, "nothing above 10 yet")
+	eq(top.fraction, 1, "a full bar")
+	eq(top.max, 10, "ten levels in Maplewood")
+	-- an existing save keeps its progress: the level is worked out, never stored
+	local save = { SkillXP = { Landscaping = 1800, Cleaning = 450 } }
+	eq(SkillLevels.ofSkill(save, "Landscaping"), 5, "an existing player's level")
+	eq(SkillLevels.ofSkill(save, "AnimalCare"), 1, "an untouched skill")
+	eq(SkillLevels.highest(save, { { id = "Landscaping" }, { id = "Cleaning" } }), 5, "highest")
+	-- every skill on its own
+	local raised = SkillLevels.raised(
+		{ Landscaping = 1700, CustomerService = 190 },
+		{ Landscaping = 1760, CustomerService = 205 }
+	)
+	eq(#raised, 2, "two skills went up together")
+	eq(
+		raised[1].id .. raised[1].to .. raised[2].id .. raised[2].to,
+		"CustomerService2Landscaping5",
+		"each its own level"
+	)
+end)
+
+test("skills 9.1: built to go past 10 for later districts", function()
+	SkillLevels.EXTENSIONS = { 13000, 16500, 9000 } -- the last isn't higher, so it's ignored
+	eq(#SkillLevels.thresholds(), 12, "levels 11 and 12 added")
+	eq(SkillLevels.levelFor(13000), 11, "level 11")
+	eq(SkillLevels.levelFor(20000), 12, "level 12")
+	eq(SkillLevels.progress(10000).toNext, 3000, "10 now has a next level")
+	SkillLevels.EXTENSIONS = {}
+	eq(SkillLevels.levelFor(20000), 10, "back to Maplewood's 10")
+	eq(SkillLevels.MAPLEWOOD_CAP, 10, "Maplewood's cap")
+end)
+
+test("skills 9.1: levels are recognition only", function()
+	local fs = require("@lune/fs")
+	for _, path in
+		{
+			"src/shared/Util/SkillLevels.luau",
+			"src/server/Services/CareerService.luau",
+		}
+	do
+		local source = fs.readFile(path)
+		for _, banned in { "EconomyService", "addCash", "addXp", "Skills.add(", "ReputationService", "Stars" } do
+			eq(source:find(banned, 1, true), nil, `{path} never uses {banned}`)
+		end
+	end
+	local skilled = Achievements.byId.CareerSkilled
+	eq(skilled.requirement.stat .. skilled.requirement.count, "TopSkillLevel5", "Skilled: any skill at 5")
+	eq(Achievements.byId.CareerExpert.requirement.count, 10, "Expert: any skill at 10")
+	eq(skilled.reward, nil, "no reward")
 end)
 
 -- Milestone 8.2: community activities -------------------------------------------------------------

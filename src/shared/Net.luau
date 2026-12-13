@@ -166,6 +166,12 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- (Milestone 8.3) Server -> client: this week's Community Board (top 10, your own place, when
 	-- it resets). Jobs finished only: no money, no rewards.
 	LeaderboardUpdate = "RemoteEvent",
+	-- (Milestone 9) Server -> client: ("Toast", text) skill level-ups and career news; ("Desk",
+	-- view) a Community Center desk's choices; ("Career", view) the player's career after a change.
+	CareerUpdate = "RemoteEvent",
+	-- (Milestone 9) Client -> server: ("Enroll", courseId), ("Drop"), ("Certify", certificationId).
+	-- Every check is on the server.
+	CareerAction = "RemoteEvent",
 }
 
 local function getFolder(): Folder

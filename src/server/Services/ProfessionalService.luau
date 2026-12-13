@@ -21,6 +21,7 @@ local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
 local AchievementService = require(script.Parent.AchievementService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -87,7 +88,15 @@ local function viewFor(player: Player)
 	if not data then
 		return nil
 	end
-	return WorkHistory.view(data, Skills.LIST, Jobs, levelOf(data))
+	local view = WorkHistory.view(data, Skills.LIST, Jobs, levelOf(data))
+	-- (Milestone 9.1) each skill's level, from its saved XP
+	for _, s in view.skills do
+		local p = SkillLevels.progress(s.xp)
+		local sk = s :: any
+		sk.level, sk.nextAt, sk.toNext, sk.levelFraction, sk.maxLevel =
+			p.level, p.nextAt, p.toNext, p.fraction, p.max
+	end
+	return view
 end
 
 -- Sends the Skills app the player's work history.

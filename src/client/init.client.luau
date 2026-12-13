@@ -14,6 +14,7 @@ local CONTROLLER_ORDER = {
 	"SceneryController",
 	"EventController",
 	"SocialController", -- (Milestone 8) invitations and the block list
+	"CareerController", -- (Milestone 9) skill level-ups, the Training Center and Certification Office
 	"AchievementController",
 	"UnlockController",
 	"VehicleController",

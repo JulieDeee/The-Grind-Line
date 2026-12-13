@@ -21,6 +21,7 @@ local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PublicProfile = require(ReplicatedStorage.Shared.Util.PublicProfile)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -83,6 +84,9 @@ function PlayerCardService.cardFor(target: Player): PublicProfile.Card?
 		homeName = if home then (home :: any).address else "Maplewood",
 		vehicle = vehicleOf(d),
 		summary = WorkHistory.summary,
+		levelOf = function(xp: number): number
+			return SkillLevels.levelFor(xp)
+		end,
 	})
 end
 

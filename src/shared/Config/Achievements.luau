@@ -202,6 +202,29 @@ Achievements.LIST = {
 		requirement = { stat = "PlayerLevel", count = 10, unit = "level", units = "levels" },
 		announcedBy = "LevelCard",
 	},
+	-- Skill levels (Milestone 9.1; docs/gameplay/MILESTONE_9_PLAN.md, section 2). Recognition only.
+	{
+		id = "CareerSkilled",
+		name = "Skilled",
+		description = "Reach level 5 in any professional skill.",
+		category = "Career",
+		group = "Professional skills",
+		icon = "📈",
+		emblem = "5",
+		rarity = "Silver",
+		requirement = { stat = "TopSkillLevel", count = 5, unit = "level", units = "levels" },
+	},
+	{
+		id = "CareerExpert",
+		name = "Expert",
+		description = "Reach level 10 in any professional skill.",
+		category = "Career",
+		group = "Professional skills",
+		icon = "🏆",
+		emblem = "10",
+		rarity = "Gold",
+		requirement = { stat = "TopSkillLevel", count = 10, unit = "level", units = "levels" },
+	},
 	-- Community (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 6). Recognition only.
 	{
 		id = "CommunityRunningMates",
