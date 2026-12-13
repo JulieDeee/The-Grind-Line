@@ -47,6 +47,8 @@
 --   Dust = dust and crumbs on the floor, vacuumed up
 --   Paint = a weathered fence picket (or post), painted white with a brush
 --   Stain = grime on paving, washed off with a pressure washer
+local Deliveries = if script then require(script.Parent.Deliveries) else (require :: any)("./Deliveries")
+
 export type Kind =
 	"Grass"
 	| "Weed"
@@ -167,8 +169,65 @@ export type JobDef = {
 	-- A group dog walk: how many dogs from which player level, and the pay, XP and time for each
 	-- size (Config/DogWalks.terms). The job's own pay, XP and time are the smallest size's.
 	pack: { PackSize }?,
+	-- (Milestone 7A) A delivery route: its Config/Deliveries id, and the pay, XP, skills and time
+	-- for each number of packages (DogWalks.terms, Skills.awardFor). The job's own are the smallest's.
+	cargoRoute: string?,
+	routeSizes: { Deliveries.Size }?,
 	steps: { Step },
 }
+
+-- A delivery route's job (Milestone 7A): one step of doorstep stops, in order; its pay, XP,
+-- skills and times are its smallest size's (Config/Deliveries).
+local function routeJob(
+	id: string,
+	t: {
+		displayName: string,
+		work: string,
+		done: string,
+		order: number,
+		pickupName: string,
+		tool: Tool,
+	}
+): JobDef
+	local route = Deliveries.byId[id]
+	assert(route, `Jobs: no delivery route {id}`)
+	local first = route.sizes[1]
+	return {
+		id = id,
+		displayName = t.displayName,
+		work = t.work,
+		done = t.done,
+		order = t.order,
+		unlockLevel = first.level,
+		pay = first.pay,
+		xp = first.xp,
+		skills = first.skills,
+		estimatedSeconds = first.estimatedSeconds,
+		minSeconds = 5,
+		completionThreshold = 1,
+		tipFrom = "Time",
+		lasting = false,
+		pickupName = t.pickupName,
+		cargoRoute = id,
+		routeSizes = route.sizes,
+		steps = {
+			{
+				label = "Deliver to {place}",
+				kind = "Drop",
+				tool = t.tool,
+				surface = "Route",
+				route = "Delivery",
+				inOrder = true,
+				hint = "Get off your bike to hand each one over",
+				cellSize = 0,
+				coverage = 0,
+				reach = 5,
+				ahead = 0,
+				maxPerSecond = 1,
+			},
+		},
+	}
+end
 
 local Jobs: { [string]: JobDef } = {
 	Gardening = {
@@ -903,6 +962,18 @@ local Jobs: { [string]: JobDef } = {
 			},
 		},
 	},
+	-- Delivery routes (Milestone 7A, docs/gameplay/MILESTONE_7A_PLAN.md): several orders from one
+	-- counter, carried on the bike's cargo and delivered door to door in the best order. Each door is
+	-- a stop; the package goes into your hands when you get off the bike, and you hand it over on
+	-- foot. Pay, XP and skills by the number of packages (Config/Deliveries); the tip from the time.
+	ThreadsRoute = routeJob("ThreadsRoute", {
+		displayName = "Threads Route",
+		work = "clothing deliveries",
+		done = "the deliveries",
+		order = 20,
+		pickupName = "Threads counter",
+		tool = "ShoppingBag",
+	}),
 	ThreadsDelivery = {
 		id = "ThreadsDelivery",
 		displayName = "Threads Delivery",

@@ -250,7 +250,14 @@ DogWalks.GROUP_ROUTES = { "ParkLoop", "Playground" }
 
 export type PackDog = { name: string, address: string } -- a dog's name and where it lives
 type PackSize = { level: number, dogs: number, pay: number, xp: number, estimatedSeconds: number }
-type HasPack = { pay: number, xp: number, estimatedSeconds: number, pack: { PackSize }? }
+type HasPack = {
+	pay: number,
+	xp: number,
+	estimatedSeconds: number,
+	pack: { PackSize }?,
+	-- (Milestone 7A) a delivery route's sizes, by its number of packages
+	routeSizes: { { packages: number, pay: number, xp: number, estimatedSeconds: number } }?,
+}
 
 -- The pack size for a player of this level: the biggest one their level has reached, if any.
 function DogWalks.packFor(job: HasPack, level: number): PackSize?
@@ -267,6 +274,12 @@ end
 function DogWalks.terms(job: HasPack, dogs: number?): (number, number, number)
 	for _, size in job.pack or {} do
 		if size.dogs == dogs then
+			return size.pay, size.xp, size.estimatedSeconds
+		end
+	end
+	-- (Milestone 7A) a delivery route: `dogs` is its number of packages
+	for _, size in job.routeSizes or {} do
+		if size.packages == dogs then
 			return size.pay, size.xp, size.estimatedSeconds
 		end
 	end

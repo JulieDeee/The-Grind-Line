@@ -36,6 +36,8 @@ export type CallInfo = {
 	-- A group dog walk: the customers whose dogs come along, the caller first (its pay goes by how
 	-- many, Config/DogWalks.terms).
 	pack: { string }?,
+	-- (Milestone 7A) A delivery route: how many packages (its pay goes by this, DogWalks.terms).
+	packages: number?,
 }
 
 export type CallState = {
@@ -48,6 +50,20 @@ export type CallState = {
 
 -- One call the player could be offered: a job type, the customer who wants it and the site.
 export type Offer = { jobId: string, npcId: string, siteId: string }
+
+-- (Milestone 7A) Job types that share one job type's chance in the job-first pick, so they can't
+-- crowd other work out of calls: every delivery route together comes up about as often as any
+-- one other job. Job id -> family.
+Calls.FAMILIES = {
+	GroceryRoute = "DeliveryRoutes",
+	ThreadsRoute = "DeliveryRoutes",
+	HardwareRoute = "DeliveryRoutes",
+	MixedRoute = "DeliveryRoutes",
+} :: { [string]: string }
+
+function Calls.familyOf(jobId: string): string
+	return Calls.FAMILIES[jobId] or jobId
+end
 
 -- Job-first: picks a job type, then a customer who wants it. Job types offered in the last two
 -- calls (`recentJobs`, newest first) get a smaller chance when there are others; the last caller is
@@ -94,13 +110,19 @@ function Calls.pickOffer(
 	if kept == 0 then
 		skip = {} -- only the last caller has work: they may call again
 	end
+	-- a family's job types share one job type's chance (Calls.FAMILIES)
+	local familySize: { [string]: number } = {}
+	for _, jobId in jobIds do
+		local family = Calls.familyOf(jobId)
+		familySize[family] = (familySize[family] or 0) + 1
+	end
 	local weights, total = {}, 0
 	for i, jobId in jobIds do
-		local w = if skip[jobId] then 0 else 1
+		local w = if skip[jobId] then 0 else 1 / familySize[Calls.familyOf(jobId)]
 		if #jobIds > 1 then
 			for n, recent in recentJobs do
 				if recent == jobId and Calls.RECENT_JOB_WEIGHTS[n] then
-					w = math.min(w, Calls.RECENT_JOB_WEIGHTS[n])
+					w = math.min(w, Calls.RECENT_JOB_WEIGHTS[n] / familySize[Calls.familyOf(jobId)])
 				end
 			end
 		end

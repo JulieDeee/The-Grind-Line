@@ -613,7 +613,14 @@ local NPCs: { [string]: NPCDef } = {
 		address = "Threads",
 		place = "Threads, Main St",
 		personality = "Stylish boutique owner, particular about first impressions, generous when pleased.",
-		jobs = { "WindowCleaning", "PressureWashing", "LeafBlowing", "FloorSweeping", "ThreadsDelivery" },
+		jobs = {
+			"WindowCleaning",
+			"PressureWashing",
+			"LeafBlowing",
+			"FloorSweeping",
+			"ThreadsDelivery",
+			"ThreadsRoute", -- (Milestone 7A)
+		},
 		levelRequired = 4,
 		starsRequired = 2,
 		lines = {
@@ -633,6 +640,10 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			ThreadsDelivery = {
 				"A customer's new outfit is ready, and I can't leave the shop to drop it off.",
+			},
+			-- (Milestone 7A) a delivery route: several orders at once, on the bike
+			ThreadsRoute = {
+				"I have several orders ready for customers around Maplewood. Could you take them all on your bike?",
 			},
 			FloorSweeping = { "Dust and loose threads have built up all over the shop floor." },
 			WindowCleaning = { "My display windows must be perfect for the new collection." },

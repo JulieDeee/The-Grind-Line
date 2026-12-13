@@ -38,6 +38,19 @@ local PlayerDataService = {}
 local store
 local profiles: { [Player]: any } = {}
 local loadedCallbacks: { (player: Player, data: PlayerData) -> () } = {}
+-- (Milestone 7A) callback(player) as the player leaves, just before their save is written and
+-- released (and on a server shutdown, best effort): anything owed then (a partial delivery route)
+-- goes into that save. Must not yield.
+local releaseCallbacks: { (player: Player) -> () } = {}
+
+local function beforeRelease(player: Player)
+	for _, callback in releaseCallbacks do
+		local ok, problem = pcall(callback, player)
+		if not ok then
+			warn(`[PlayerDataService] before release: {problem}`)
+		end
+	end
+end
 
 local function publishAttributes(player: Player, data: PlayerData)
 	local info = Levels.fromTotalXp(data.TotalXP)
@@ -121,6 +134,7 @@ end
 local function onPlayerRemoving(player: Player)
 	local profile = profiles[player]
 	if profile then
+		beforeRelease(player)
 		profile:EndSession() -- saves and releases the session lock
 	end
 end
@@ -136,6 +150,14 @@ end
 function PlayerDataService.Start()
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	-- A shutdown: settle what's owed while the saves may still be open. ProfileStore ends the
+	-- sessions on its own shutdown handler, which may run first: then this is lost (documented in
+	-- docs/gameplay/MILESTONE_7A_PLAN.md).
+	game:BindToClose(function()
+		for player in profiles do
+			beforeRelease(player)
+		end
+	end)
 	-- Players who joined before this script ran (common in Studio).
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
@@ -183,6 +205,10 @@ function PlayerDataService.update(player: Player, mutator: (data: PlayerData) ->
 end
 
 -- Runs callback for each player whose data finishes loading (including ones already loaded).
+function PlayerDataService.beforeRelease(callback: (player: Player) -> ())
+	table.insert(releaseCallbacks, callback)
+end
+
 function PlayerDataService.onLoaded(callback: (player: Player, data: PlayerData) -> ())
 	table.insert(loadedCallbacks, callback)
 	for player, profile in profiles do

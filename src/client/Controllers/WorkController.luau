@@ -1588,7 +1588,9 @@ function WorkController.Start()
 				engine.Volume += (0.3 + 0.25 * push - engine.Volume) * ease
 			end
 		end
-		if step and range then
+		-- (Milestone 7A) a delivery route's package is handed over on foot, never from the bike
+		local fromBike = step ~= nil and step.kind == "Drop" and player:GetAttribute("Riding") == true
+		if step and range and not fromBike then
 			local at = (root.CFrame * CFrame.new(0, 0, -tool.ahead)).Position
 			local feetY = root.Position.Y - 3
 			-- Ground spots are at the feet; car spots go from the sills up to the roof.

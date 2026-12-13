@@ -609,7 +609,7 @@ local function callRow(parent: Instance, order: number, call: CallInfo, now: num
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.fromScale(1, 0.5),
 			Size = UDim2.fromOffset(80, 20),
-			Text = Format.cash((DogWalks.terms(job, if call.pack then #call.pack else nil))),
+			Text = Format.cash((DogWalks.terms(job, if call.pack then #call.pack else call.packages))),
 			TextColor3 = if call.status == "Finished" then C.EmeraldDark else INK_MUTED,
 			Font = Theme.Fonts.Heavy,
 			TextSize = 15,
@@ -696,7 +696,7 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 				body,
 				nextOrder(),
 				`{activeJob.displayName}  ·  {Format.cash(
-					(DogWalks.terms(activeJob, if active.pack then #active.pack else nil))
+					(DogWalks.terms(activeJob, if active.pack then #active.pack else active.packages))
 				)}`,
 				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
 			)
@@ -1133,8 +1133,13 @@ local function showCall(call: CallInfo)
 	ui.callQuote.Text = `“{if type(call.line) == "string" then call.line else ""}”`
 	-- (A group dog walk: how many dogs, and the pay, XP and time for that many.)
 	local dogs = if call.pack then #call.pack else nil
-	local pay, xp, seconds = DogWalks.terms(job, dogs)
-	ui.callJob.Text = if dogs then `{job.displayName} · {dogs} dogs` else job.displayName
+	-- (Milestone 7A) a delivery route: how many packages (its pay goes by them too)
+	local packages = if type(call.packages) == "number" then call.packages else nil
+	local pay, xp, seconds = DogWalks.terms(job, dogs or packages)
+	ui.callJob.Text = if dogs
+		then `{job.displayName} · {dogs} dogs`
+		elseif packages then `{job.displayName} · {packages} packages`
+		else job.displayName
 	ui.callPay.Text = Format.cash(pay)
 	ui.callStats.Text = `⚡ {xp} XP     ⏱ {jobTime(seconds)}     🧤 {gearText(job)}`
 	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"

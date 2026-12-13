@@ -34,6 +34,7 @@ MessageTexts.FAMILY = {
 	GroceryDelivery = "Delivery",
 	HardwareDelivery = "Delivery",
 	ThreadsDelivery = "Delivery",
+	ThreadsRoute = "Delivery", -- (Milestone 7A)
 	LeafBlowing = "Leaves",
 	HouseCleaning = "Cleaning",
 	HomeCleaning = "Cleaning",
@@ -212,6 +213,7 @@ MessageTexts.SPECIAL = {
 	},
 	Harper = {
 		ThreadsDelivery = { "Thank you for getting that order out so quickly. My customer was delighted!" },
+		ThreadsRoute = { "Every order delivered! My customers were thrilled. Thank you for the whole route." },
 	},
 	Wilson = {
 		HardwareDelivery = { "Delivery's done and the customer's happy. I appreciate reliable help." },

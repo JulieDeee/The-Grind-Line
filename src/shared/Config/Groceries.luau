@@ -25,7 +25,7 @@ Groceries.COUNTER = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }
 -- the customer's whole property (one at a time).
 --   * Hartwell Hardware: Mr. Wilson's orders, a taped cardboard box, to a house in Maplewood.
 --   * Threads: Miss Harper's orders, a boutique shopping bag, to a house in Maplewood.
-export type Order = { counter: { string }, carry: string, scale: number, slots: number }
+export type Order = { counter: { string }, carry: string, scale: number, slots: number, slotName: string? }
 Groceries.ORDERS = {
 	GroceryDelivery = { counter = Groceries.COUNTER, carry = "GroceryBag", scale = 1.2, slots = 1 },
 	HardwareDelivery = {
@@ -40,11 +40,20 @@ Groceries.ORDERS = {
 		scale = 1.25,
 		slots = 3,
 	},
+	-- (Milestone 7A) Delivery routes from a counter: up to 6 out at once (Config/Deliveries
+	-- .ROUTE_SLOTS), each holding only its own "route n" slot there, never a house or a door.
+	ThreadsRoute = {
+		counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" },
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 6,
+		slotName = "route",
+	},
 } :: { [string]: Order }
 
 -- What an order from a shop holds while it's out (the shop's own orders, not its whole property).
-function Groceries.slotProperty(address: string, n: number): string
-	return `{address} order {n}`
+function Groceries.slotProperty(address: string, n: number, name: string?): string
+	return `{address} {name or "order"} {n}`
 end
 
 -- The apartment building's front door, for every apartment resident.

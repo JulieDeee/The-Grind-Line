@@ -28,7 +28,8 @@ export type Situation = {
 	alive: boolean,
 	-- the player's job, if any: its phase ("Travel" on the way, "Working" there) and, for the jobs
 	-- done on foot from start to end, which kind (Config/Vehicles.ON_FOOT)
-	job: { phase: string, onFoot: string? }?,
+	-- `rides`: a delivery route (Milestone 7A), ridden all the way: on the bike at every phase
+	job: { phase: string, onFoot: string?, rides: boolean? }?,
 	onEvent: boolean, -- signed in to a community event (gathered or running)
 }
 
@@ -46,7 +47,7 @@ function VehicleRules.canRide(s: Situation): (boolean, Reason?)
 		return false, "Event"
 	elseif s.job and s.job.onFoot then
 		return false, s.job.onFoot :: Reason
-	elseif s.job and s.job.phase ~= "Travel" then
+	elseif s.job and s.job.phase ~= "Travel" and not s.job.rides then
 		return false, "Working"
 	end
 	return true, nil
@@ -123,6 +124,7 @@ local MESSAGES: { [string]: string } = {
 	Event = "The run is on foot",
 	Indoors = "Step outside to get your bike",
 	TooFar = "Walk over to your bike to get on",
+	Loaded = "Deliver your packages first",
 	NoSpot = "No room here: try a more open spot",
 }
 

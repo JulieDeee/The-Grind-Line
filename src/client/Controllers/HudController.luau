@@ -913,15 +913,26 @@ function HudController.Start()
 		if #steps > 1 then
 			what = `Step {step} of {#steps}  ·  {what}`
 		end
+		-- (Milestone 7A) a delivery route: "Stop 1 of 3  ·  16 Oak Ln  ·  3 packages"
+		local packages = current and tonumber(current.packages)
+		if packages and needed > 0 then
+			local left = packages - cleared
+			what = `Stop {math.min(cleared + 1, needed)} of {needed}  ·  {if current and current.place
+				then current.place
+				else "the customer"}`
+			hint = `{left} {if left == 1 then "package" else "packages"}`
+		end
 		-- A walk counts stops, not a percentage; a delivery just says where to.
-		local done = if stepDef and stepDef.kind == "Drop"
-			then "carry the bag to the front door"
+		local done = if packages
+			then "get off your bike and hand it over"
+			elseif stepDef and stepDef.kind == "Drop" then "carry the bag to the front door"
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			else `{math.floor(fraction * 100)}%`
 		hud.trackerStatus.Text = if fraction >= 1 and step >= #steps
 			then "Finishing up…"
+			elseif packages then `{what}  ·  {hint}  ·  {done}`
 			elseif canMoveOn then `{what}  ·  {done}  ·  {hint}`
 			else `{what}  ·  {done}`
 	end
@@ -1118,7 +1129,18 @@ function HudController.Start()
 				then `{clock(left)} for the full tip`
 				elseif now < current.lateAt then `{clock(current.lateAt - now)} for a small tip`
 				else "no tip now, but they still need it"
-			hud.trackerStatus.Text = `Deliver to {current.place}  ·  {tip}`
+			local packages, done = tonumber(current.packages), tonumber(current.delivered) or 0
+			if packages then
+				-- (Milestone 7A) a delivery route: "Stop 1 of 3 · 16 Oak Ln · 3 packages · 0:46 for the full tip"
+				local left = packages - done
+				hud.trackerStatus.Text =
+					`Stop {math.min(done + 1, packages)} of {packages}  ·  {current.place}  ·  {left} {if left
+							== 1
+						then "package"
+						else "packages"}  ·  {tip}`
+			else
+				hud.trackerStatus.Text = `Deliver to {current.place}  ·  {tip}`
+			end
 			return
 		elseif current.phase ~= "Travel" then
 			return

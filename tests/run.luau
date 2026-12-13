@@ -751,7 +751,12 @@ test("hardware and Threads deliveries", function()
 			local order = Groceries.ORDERS[id]
 			eq(order ~= nil, true, `{id} has a counter`)
 			eq(type(order.carry) == "string" and order.scale > 0, true, `{id} carry prop`)
-			eq(job.pickupName ~= nil and job.starter, true, `{id} is a starter job with a pickup`)
+			-- (a delivery route, Milestone 7A, comes later: a relationship and the bike's cargo first)
+			eq(
+				job.pickupName ~= nil and (job.starter or job.cargoRoute ~= nil),
+				true,
+				`{id} is a starter job with a pickup`
+			)
 		end
 	end
 	eq(Groceries.ORDERS.HardwareDelivery.slots, 3, "3 hardware orders at once")
@@ -793,8 +798,11 @@ test("calls vary", function()
 	end
 	local recentJobs, last = {}, nil
 	local byJob, byNpc, repeats = {}, {}, 0
+	-- (12,000 since Milestone 7A's 20th job type: at 3,000 a job with one customer, who is often
+	-- the last caller, could land just under the bar by chance)
+	local CALLS = 12000
 	-- Enough calls that a customer with only one job (of several kinds) still comes up.
-	for _ = 1, 3000 do
+	for _ = 1, CALLS do
 		local pick = Calls.pickOffer(offers, recentJobs, last, random) :: Calls.Offer
 		if pick.npcId == last then
 			repeats += 1
@@ -806,12 +814,19 @@ test("calls vary", function()
 		last = pick.npcId
 	end
 	eq(repeats, 0, "the same customer never calls twice in a row")
-	local kinds = 0 -- job types offered: each should get at least 3/4 of an even share
-	for _ in byJob do
-		kinds += 1
+	-- job families offered (a delivery route shares one with the other routes, Calls.FAMILIES): each
+	-- should get at least 3/4 of an even share, split among its job types
+	local families, members = 0, {}
+	for jobId in byJob do
+		local family = Calls.familyOf(jobId)
+		if not members[family] then
+			families += 1
+		end
+		members[family] = (members[family] or 0) + 1
 	end
 	for _, offer in offers do
-		eq((byJob[offer.jobId] or 0) > 3000 / kinds * 0.75, true, `{offer.jobId} comes up often enough`)
+		local share = CALLS / families / members[Calls.familyOf(offer.jobId)]
+		eq((byJob[offer.jobId] or 0) > share * 0.75, true, `{offer.jobId} comes up often enough`)
 		eq((byNpc[offer.npcId] or 0) > 20, true, `{offer.npcId} calls sometimes`)
 	end
 end)
@@ -1370,6 +1385,7 @@ test("the backfill only names real jobs and skills", function()
 		ThreadsDelivery = true,
 		GroundsCleanup = true,
 		HomeCleaning = true,
+		ThreadsRoute = true, -- (Milestone 7A)
 	}
 	for jobId in Jobs do
 		if added[jobId] then
@@ -6464,6 +6480,89 @@ test("cargo props (Milestone 7A.2): the basket and panniers are realistic props 
 		eq(item and item.model, a.prop, `{a.id}'s picture is its prop`)
 		ok(a.offset[2] > 1.5 and a.offset[2] < 3.4, `{a.id} sits on the bike, under its top`)
 	end
+end)
+test("routes 7A.3: the Threads Route job, its pay by packages, eligibility and call share", function()
+	local job = Jobs.ThreadsRoute
+	eq(job.cargoRoute, "ThreadsRoute", "its route")
+	eq(job.unlockLevel, 5, "from level 5")
+	eq(job.steps[1].route, "Delivery", "door to door")
+	eq(job.steps[1].inOrder, true, "stops in order")
+	eq(table.find(NPCs.Harper.jobs, "ThreadsRoute") ~= nil, true, "Miss Harper calls for it")
+	eq(Groceries.ORDERS.ThreadsRoute.slots, Deliveries.ROUTE_SLOTS, "6 routes out at once")
+	eq(
+		Groceries.slotProperty("Threads", 2, "route") ~= Groceries.slotProperty("Threads", 2),
+		true,
+		"route slots apart"
+	)
+	-- pay, XP and time by the number of packages; anything else is the smallest size's
+	local pay, xp = DogWalks.terms(job, 3)
+	eq(pay, 135, "3 packages pay")
+	eq(xp, 60, "3 packages XP")
+	pay = DogWalks.terms(job, 2)
+	eq(pay, 90, "2 packages pay")
+	eq(DogWalks.terms(Jobs.ThreadsDelivery, nil), 45, "a single delivery unchanged")
+	eq(Skills.awardFor(job, 3).Logistics, 60, "3 packages' Logistics")
+	eq(Skills.awardFor(job, 2).Logistics, 40, "2 packages' Logistics")
+	-- offered after 2 finished single deliveries, with room for 2 packages
+	local route = Deliveries.byId.ThreadsRoute
+	eq(Deliveries.eligible(route, 7, 4, {}, 0), nil, "no singles yet")
+	eq(Deliveries.eligible(route, 7, 4, { ThreadsDelivery = 1 }, 0), nil, "one single")
+	eq((Deliveries.eligible(route, 7, 4, { ThreadsDelivery = 2 }, 0) :: any).packages, 3, "a triple at 7")
+	eq((Deliveries.eligible(route, 6, 4, { ThreadsDelivery = 2 }, 0) :: any).packages, 2, "a double at 6")
+	eq((Deliveries.eligible(route, 7, 2, { ThreadsDelivery = 2 }, 0) :: any).packages, 2, "basket only: 2")
+	eq(Deliveries.eligible(route, 7, 0, { ThreadsDelivery = 9 }, 0), nil, "no cargo, no route")
+	eq(Deliveries.eligible(route, 4, 4, { ThreadsDelivery = 9 }, 0), nil, "level 4")
+	-- the routes share one job type's chance among calls
+	eq(Calls.familyOf("ThreadsRoute"), Calls.familyOf("GroceryRoute"), "one family")
+	eq(Calls.familyOf("ThreadsDelivery"), "ThreadsDelivery", "others alone")
+	local offers = {
+		{ jobId = "Gardening", npcId = "A", siteId = "a" },
+		{ jobId = "ThreadsRoute", npcId = "B", siteId = "b" },
+		{ jobId = "GroceryRoute", npcId = "C", siteId = "c" },
+	}
+	local count = {}
+	math.randomseed(3)
+	for _ = 1, 2000 do
+		local pick = Calls.pickOffer(offers, {}, nil, function()
+			return math.random()
+		end) :: Calls.Offer
+		count[pick.jobId] = (count[pick.jobId] or 0) + 1
+	end
+	eq(count.Gardening > 850, true, "gardening keeps about half")
+	eq((count.ThreadsRoute or 0) + (count.GroceryRoute or 0) < 1150, true, "the routes share the rest")
+	-- a route is ridden at every phase; a single delivery and other work still aren't
+	local function sit(job: any)
+		return {
+			loaded = true,
+			owns = true,
+			level = 7,
+			unlockLevel = 5,
+			alive = true,
+			job = job,
+			onEvent = false,
+		}
+	end
+	eq(VehicleRules.canRide(sit({ phase = "Working", rides = true })), true, "a route at its stops")
+	eq(VehicleRules.canRide(sit({ phase = "Travel", rides = true })), true, "a route on the way")
+	eq(select(2, VehicleRules.canRide(sit({ phase = "Working" }))), "Working", "other work on foot")
+	eq(
+		select(2, VehicleRules.canRide(sit({ phase = "Travel", onFoot = "Delivery" }))),
+		"Delivery",
+		"a single delivery walked"
+	)
+	eq(VehicleRules.message("Loaded"), "Deliver your packages first", "put away refused while loaded")
+	-- partial pay: the delivered packages' shares only, which add up to the route's pay
+	local shares = DeliveryRoute.shares(135, { 45, 45, 45 })
+	eq(shares[1] + shares[2] + shares[3], 135, "shares add up")
+	local packages = {
+		{ id = "1-P1", share = shares[1], state = "Delivered", stop = 1 },
+		{ id = "1-P2", share = shares[2], state = "Loaded", stop = 2 },
+		{ id = "1-P3", share = shares[3], state = "Carried", stop = 3 },
+	}
+	local pay, finished, count = DeliveryRoute.settle(packages :: any, 135)
+	eq(pay, 45, "one of three paid")
+	eq(finished, false, "not finished")
+	eq(count, 1, "one delivered")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -722,3 +722,132 @@ cargo made this visible.
 **Screenshots:** notes folder `phase7a2/`.
 
 **For your review:** the basket and rack's look (the screenshots in `phase7a2/`).
+
+### Phase 7A.3: multi-stop routes, the Threads Route (done 2026-12-12)
+
+**Built (the Threads Route, end to end):**
+- **The job:** `ThreadsRoute` in `Config/Jobs`, made from `Config/Deliveries`. It's one job with one
+  call, one record and one payment. Miss Harper calls for it, with her own line ("I have several
+  orders ready…").
+  - Pay, XP and skills go by the number of packages, the same way group dog walks go by their
+    dogs (`DogWalks.terms`, `Skills.awardFor`). The call card shows "Threads Route · 3 packages"
+    and the size's pay.
+- **Offered when:**
+  - the player's level has the size;
+  - their bike carries it;
+  - they've finished 2 single Threads deliveries (`Deliveries.eligible`).
+
+  If the cargo comes off between the ring and Accept, Accept says "Needs room for 3 packages" and
+  the call goes, with no penalty.
+- **Call share:** the four routes share one job type's chance of being picked (`Calls.FAMILIES`),
+  so routes can't crowd other work out of calls.
+- **Route slots:** 6 route slots at Threads, separate from its 3 single-order slots. Only the slot
+  is held; houses never are.
+- **Packages:** made when the call is accepted (`<call>-P1…`), each with its fixed share of the pay.
+  The shares add up to the pay exactly (`DeliveryRoute.shares`).
+  - A package's state only moves the way `DeliveryRoute.canMove` allows, and only on the server.
+- **Pickup:** arriving at the counter (as in section 4). All the packages go into the player's
+  hands, with the bag in hand. If they rode up to the counter, the packages go straight onto the
+  bike.
+- **The stops:**
+  - Each package goes to a different house, picking houses no other delivery is heading to first.
+    A house is let go as soon as its package is handed over.
+  - The stops are put in the shortest order over the whole route (`DeliveryRoute.bestOrder`).
+  - The tip's target time comes from the route's legs (`DeliveryRoute.targetSeconds`).
+  - Each leg has a minimum time at the bike's top speed (anti-cheat).
+- **Riding:** a route may be ridden from the call to the last stop (`VehicleRules` `rides`). Single
+  deliveries are still walked.
+  - **Getting on** loads every package in hands onto the cargo, up to what it holds. They show on
+    the bike: two in the basket, one or two on the rack, each a small Threads bag. They touch
+    nothing and weigh nothing.
+  - **Getting off** takes only the next stop's package into the player's hands.
+  - **Handing over** is the existing doorstep drop (5 studs), on foot only, with that stop's
+    package in hand. The server checks all three. Getting off alone is never a delivery. The bag
+    is left on the doorstep as before.
+  - **The next stop** comes up by itself.
+  - **The job card** reads "Stop 1 of 3 · 18 Oak Ln · 3 packages · 0:29 for the full tip".
+- **Rules while a route is out:**
+  - **Put away** is refused while packages are on the bike: "Deliver your packages first".
+  - **Fitting or removing** cargo is refused: "Finish your route first", greyed out in the Garage.
+  - **Bring** moves the bike with its packages.
+  - **Dying** is like getting off: the bike parks with its packages and the next stop's package is
+    in hand.
+  - **No room to park** (the bike goes back to the Garage, an existing rule): every package goes
+    into hands, and the route can be walked or the bike brought out again.
+- **Finishing:** one payment of the route's pay ("Job: Threads Route"), a tip of at most 20% for
+  time, XP and skills by size, +1 ★, one thank-you, and `Stats.ByJob`. Also adds to
+  `Stats.PackagesDelivered` and `Stats.LargestRoute`.
+- **Ending early** (approved): only the delivered packages' shares are paid, once, as "Job: Threads
+  Route (1 of 3)". There's no tip, XP, skills, stars, completion record or thank-you; the packages
+  count in `PackagesDelivered`.
+  - **Quit:** keeps its −1 ★.
+  - **Cancel or leaving:** no penalty.
+  - **Nothing delivered:** nothing paid.
+  - **Never twice:** a `settled` flag is set before paying, and the job is removed at once.
+- **Leaving the game:** `PlayerDataService.beforeRelease` (new) pays a partial route just before
+  the save is written and released. The usual cleanup then finds nothing left.
+- **Persistence limits** (as planned, not a guarantee):
+  - **Server shutdown:** the same hook also runs on `BindToClose`, but ProfileStore's own shutdown
+    may close the save first, and then that partial pay is lost.
+  - **Server crash:** nothing runs, so a partial route is lost. Active routes are never saved.
+
+**Defects found and fixed:**
+- Route slots at first used the single orders' slot names ("Threads order 1"), so a route
+  could have held a single order's slot. They're now "Threads route 1…6"; checked in Studio, a
+  single Threads order is still offered while a route is out.
+- The job card's delivery countdown wrote over the route's "Stop N of M" line. The route now has
+  its own countdown line.
+- The "calls vary" test now simulates 12,000 calls instead of 3,000. With 20 job types, one
+  customer's job sat just under its bar by chance: 0.746 of an even share against 0.75. At 12,000
+  every job clears it, with the routes' share counted as one job type.
+
+**Tests:**
+- **Lune:** 226 pass, with one new test: the route job, pay by packages, eligibility, the call
+  share, riding rules, shares and partial pay. stylua is clean; selene has only the old warning.
+- **Studio (one player):**
+  - **A full route:** ridden with 3 packages on the bike, handed over at 3 doors. It paid $135
+    and a $27 tip (20%), 60 XP, Logistics 60 and Customer Service 20, in one payment.
+  - **While riding at a door:** nothing was handed over. After getting off, it was.
+  - **Getting off:** 1 package into hands, 2 stayed on the parked bike.
+  - **Partial endings:**
+
+    | Ending | Pay | Stars |
+    |---|---|---|
+    | Quit after 1 delivered | $45 | −1 |
+    | Cancel after 2 delivered | $90 | no change |
+    | The leaving cleanup after 1 delivered | $45 | no change |
+    | Quit with nothing delivered | $0 | −1 |
+
+    Each paid once, with the right Bank line, and no reservations were left.
+  - **Eligibility:** no Threads Route offer after 0 or 1 single deliveries; offered after 2.
+  - **Rule checks:**
+    - Accept after the rack was removed: declined with "Needs room for 3 packages".
+    - Remove during a route: refused.
+    - Put away while loaded: refused.
+    - Dying mid-route: the route carried on, with the next package in hand.
+- **Not verified yet:**
+  - **Really leaving the game:** Studio doesn't save, so it isn't checked with a real save.
+  - **A server shutdown.**
+  - **`PackagesDelivered` and `LargestRoute`:** no screen shows them until 7A.4.
+  - **Two players:** 7A.5.
+  - **A phone.**
+
+**Note on parking:** a bike can't be parked on a house's lawn, driveway or doorway (existing rules).
+The nearest spot is the sidewalk, about 26 studs from the door. Getting off there and walking up
+works as planned. Getting off on the lawn sends the bike to the Garage with a message, and the
+route goes on with the packages in hand. The rules are unchanged.
+
+**Performance:** each loaded package is one small mesh (3 at most per bike in this route), drawn
+only when the load changes. There's no collision, queries, touch, mass or per-frame work. Not
+measured on a phone.
+
+**Place:** version 429.
+**Screenshots:** notes folder `phase7a3/`.
+
+**For your review:**
+- How the packages sit on the bike (`phase7a3/1-route-loaded-on-bike.jpg`).
+- Miss Harper's route line and thank-you:
+  - **Call:** "I have several orders ready for customers around Maplewood. Could you take them all
+    on your bike?"
+  - **Thank-you:** "Every order delivered! My customers were thrilled. Thank you for the whole
+    route."

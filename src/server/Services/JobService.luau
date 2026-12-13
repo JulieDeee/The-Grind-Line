@@ -66,6 +66,9 @@ local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Reputation = require(ReplicatedStorage.Shared.Config.Reputation)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
+local DeliveryRoute = require(ReplicatedStorage.Shared.Util.DeliveryRoute)
 local Geometry = require(ReplicatedStorage.Shared.Util.Geometry)
 local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
@@ -81,6 +84,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local PropService = require(script.Parent.PropService)
 local ReputationService = require(script.Parent.ReputationService)
+local CargoService = require(script.Parent.CargoService)
 
 -- How close (across the ground) the player must be to any part of the site to have arrived.
 local ARRIVE_DISTANCE = 6
@@ -120,6 +124,19 @@ type Site = {
 
 export type Phase = "Travel" | "Working"
 
+-- (Milestone 7A) A package on a delivery route: made by the server when the call is accepted, with
+-- its fixed share of the route's pay (shares add up to the pay exactly). Its state only moves as
+-- Util/DeliveryRoute.canMove allows, and only here.
+type Parcel = {
+	id: string,
+	share: number,
+	state: DeliveryRoute.State,
+	stop: number, -- its stop on the route (0 until the route is laid out at the pickup)
+	category: string,
+	pickup: string, -- the counter it comes from (a Config/Groceries.ORDERS job id)
+	drop: string?, -- the house it goes to
+}
+
 type Job = {
 	callId: string,
 	npcId: string,
@@ -154,6 +171,16 @@ type Job = {
 	dropOff: string?,
 	targetSeconds: number?,
 	minSeconds: number?,
+	-- (Milestone 7A) A delivery route: its packages, which package each stop takes (spot index ->
+	-- package index), the shortest time each leg can take (spot index -> seconds since the last
+	-- stop), when the last stop was made, whether the player holds the stack (the bag in hand), and
+	-- whether the route has been paid (once: in full, or the delivered packages' shares).
+	parcels: { Parcel }?,
+	parcelAt: { [number]: number }?,
+	legMin: { [number]: number }?,
+	lastStopAt: number?,
+	holding: boolean?,
+	settled: boolean?,
 	-- The player's tools for this job (Util/Gear), fixed when the call is accepted: each step's
 	-- reach, ahead, pace and spot limit, and the minimum time's scale. Standard tools: the job's own.
 	gear: Gear.Tuned,
@@ -177,6 +204,22 @@ local endedCallbacks: { (player: Player, finished: boolean, reason: EndReason) -
 -- (Milestone 7.4) callback(player, { npcId, jobId, quality }) after a job is finished and paid.
 local completedCallbacks: { (player: Player, info: { npcId: string, jobId: string, quality: number }) -> () } =
 	{}
+-- (Milestone 7A) callback(player, props) whenever a route's packages on the bike change: one prop
+-- name (Config/Props) per loaded package, in stop order (VehicleService draws them).
+local loadCallbacks: { (player: Player, props: { string }) -> () } = {}
+-- (Milestone 7A) Whether the player is riding, and whether their vehicle is out (VehicleService
+-- sets it: it requires this service, so this one can't require it).
+local vehicleCheck: (player: Player) -> (boolean, boolean) = function(_player: Player)
+	return false, false
+end
+-- (Milestone 7A) A route's timing (Util/DeliveryRoute.targetSeconds).
+local ROUTE_TIMING: DeliveryRoute.Timing = {
+	speed = Deliveries.SPEED,
+	slack = Deliveries.SLACK,
+	pathFactor = Deliveries.PATH_FACTOR,
+	stopSeconds = Deliveries.STOP_SECONDS,
+	pickupSeconds = Deliveries.PICKUP_SECONDS,
+}
 
 -- The height of the ground (or sidewalk, path) at x, z: below tree tops and porch roofs.
 local function groundAt(x: number, z: number): number
@@ -447,7 +490,7 @@ local function addDeliverySites(markers: Folder)
 						id = id,
 						jobType = jobId,
 						address = npc.address,
-						property = Groceries.slotProperty(npc.address, n),
+						property = Groceries.slotProperty(npc.address, n, order.slotName),
 						parts = { marker },
 						target = Vector3.zero,
 					}
@@ -1327,6 +1370,88 @@ local function removeExtras(job: Job)
 	table.clear(job.extras)
 end
 
+-- The houses other deliveries are heading to: single orders' drop-offs, and routes' doors not
+-- yet delivered to (each is let go as soon as its package is handed over). Deliveries go to houses
+-- nobody else is heading to when there are enough; houses are never held.
+local function busyDrops(except: Job): { [string]: boolean }
+	local busy = {}
+	for _, other in jobs do
+		if other == except then
+			continue
+		elseif other.parcels then
+			for _, parcel in other.parcels do
+				if parcel.drop and parcel.state ~= "Delivered" then
+					busy[parcel.drop] = true
+				end
+			end
+		elseif other.dropOff then
+			busy[other.dropOff] = true
+		end
+	end
+	return busy
+end
+
+-- The fastest any vehicle that may carry this route goes (the server's limit), for each leg's
+-- shortest time.
+local function fastestFor(route: Deliveries.Route): number
+	local best = 0
+	for _, vehicle in Vehicles.LIST do
+		if table.find(route.transport, vehicle.kind) then
+			best = math.max(best, vehicle.limit)
+		end
+	end
+	return if best > 0 then best else Deliveries.SPEED
+end
+
+-- (Milestone 7A) A route at its pickup: a different house for each package (ones nobody else is
+-- heading to first), the stops in the shortest order over the whole route (Util/DeliveryRoute),
+-- the tip's target time and each leg's shortest time. The stops for the job's Delivery step.
+local function routeLegs(job: Job, site: Site): { [string]: { DogWalks.Stop } }
+	local parcels = job.parcels :: { Parcel }
+	local route = Deliveries.byId[Jobs[job.jobId].cargoRoute :: string]
+	local busy = busyDrops(job)
+	local free, taken = {}, {}
+	for _, address in Groceries.MARKET_ORDERS do
+		if doorstep(address) then
+			table.insert(if busy[address] then taken else free, address)
+		end
+	end
+	for _, list in { free, taken } do
+		for i = #list, 2, -1 do
+			local j = random:NextInteger(1, i)
+			list[i], list[j] = list[j], list[i]
+		end
+	end
+	local houses = table.move(taken, 1, #taken, #free + 1, free)
+	local from = site.parts[1].Position
+	local start = { x = from.X, z = from.Z }
+	local stops: { DeliveryRoute.Stop }, names = {}, {}
+	for i, parcel in parcels do
+		parcel.drop = houses[(i - 1) % math.max(#houses, 1) + 1]
+		local at, name = doorstep(parcel.drop or "")
+		local point = at or from
+		stops[i] = { kind = "Drop", at = { x = point.X, z = point.Z } }
+		names[i] = name
+	end
+	local order = DeliveryRoute.bestOrder(start, stops)
+	local lengths = DeliveryRoute.legs(start, stops, order)
+	job.targetSeconds = DeliveryRoute.targetSeconds(lengths, stops, order, ROUTE_TIMING)
+	local limit = fastestFor(route)
+	local parcelAt, legMin, total, out = {}, {}, 0, {}
+	-- (a route job has one step, its stops: spot k is stop k)
+	for k, i in order do
+		parcels[i].stop = k
+		parcelAt[k] = i
+		legMin[k] = DeliveryRoute.minSeconds(lengths[k], limit)
+		total += legMin[k]
+		table.insert(out, { name = names[i], x = stops[i].at.x, z = stops[i].at.z })
+	end
+	job.parcelAt, job.legMin = parcelAt, legMin
+	job.minSeconds = total
+	job.dropOff = parcels[order[1]].drop
+	return { Delivery = out }
+end
+
 -- The player got to the site: lay out every step's spots and start the clock.
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
@@ -1345,19 +1470,23 @@ local function startWork(job: Job, site: Site)
 	local legs: { [string]: { DogWalks.Stop } } = {}
 	-- A group walk: which dog (its slot in job.pack) changes hands at each stop of a part.
 	local handDogs: { [string]: { number } } = {}
-	if def.steps[1] and def.steps[1].route == "Delivery" then
+	if def.steps[1] and def.steps[1].route == "Delivery" and job.parcels then
+		-- (Milestone 7A) A route: every package picked up now, its doors in the best order.
+		legs = routeLegs(job, site)
+		job.stopNames = {}
+		removeExtras(job) -- the stack on the counter is in the player's hands now
+		for _, parcel in job.parcels do
+			if DeliveryRoute.canMove(parcel.state, "Carried") then
+				parcel.state = "Carried"
+			end
+		end
+	elseif def.steps[1] and def.steps[1].route == "Delivery" then
 		-- An order: picked up now, taken to the customer's front door, or for a shop's order to a
 		-- house no other delivery is heading to (Config/Groceries).
 		local npc = NPCs[job.npcId]
 		local drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
 		if not drop then
-			local busy = {}
-			for _, other in jobs do
-				if other ~= job and other.dropOff then
-					busy[other.dropOff] = true
-				end
-			end
-			drop = Groceries.pickHouse(busy, function(n)
+			drop = Groceries.pickHouse(busyDrops(job), function(n)
 				return random:NextInteger(1, n)
 			end)
 		end
@@ -1558,6 +1687,17 @@ local function standingPlace(job: Job, index: number): Vector3
 	return Vector3.new(at.X, groundAt(at.X, at.Z), at.Z)
 end
 
+-- (Milestone 7A) How many of a route's packages have been handed over.
+local function delivered(job: Job): number
+	local n = 0
+	for _, parcel in job.parcels or {} do
+		if parcel.state == "Delivered" then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
@@ -1596,7 +1736,10 @@ local function send(player: Player, message: string?)
 			clearedCount = cleared,
 			needed = total,
 			minimum = minimum,
-			dogs = if job.pack then #job.pack else nil, -- a group walk: its pay goes by this
+			-- a group walk: its pay goes by the dogs; a delivery route (Milestone 7A) by its packages
+			dogs = if job.pack then #job.pack elseif job.parcels then #job.parcels else nil,
+			packages = if job.parcels then #job.parcels else nil,
+			delivered = if job.parcels then delivered(job) else nil,
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 		}, message)
 	else
@@ -1625,12 +1768,50 @@ local function workInfo(job: Job)
 	}
 end
 
+-- (Milestone 7A) A route that ended before its last stop (quit, cancelled, or the player left):
+-- only the delivered packages' fixed shares are paid, once, with no tip, XP, skills, stars,
+-- completion record or achievement credit (approved 2026-12-12). The packages delivered count in
+-- Stats.PackagesDelivered. Nothing delivered, nothing paid. Returns what to add to the message.
+local function settlePartial(player: Player, job: Job): string?
+	local parcels = job.parcels
+	if not parcels or job.settled then
+		return nil
+	end
+	job.settled = true -- before paying: never twice
+	local def = Jobs[job.jobId]
+	local fullPay = DogWalks.terms(def, #parcels)
+	local pay, _, count = DeliveryRoute.settle(parcels :: any, fullPay)
+	if count == 0 or pay <= 0 then
+		return nil
+	end
+	EconomyService.addCash(player, pay, `Job: {def.displayName} ({count} of {#parcels})`)
+	PlayerDataService.update(player, function(d)
+		d.Stats.BaseEarnings += pay
+		d.Stats.PackagesDelivered += count
+	end)
+	return `${pay} for {count} of {#parcels} delivered`
+end
+
+-- (Milestone 7A) Tells VehicleService which packages are on the bike (none: the route is over).
+local function showOnBike(player: Player, props: { string })
+	for _, callback in loadCallbacks do
+		task.spawn(callback, player, props)
+	end
+end
+
 local function finish(player: Player, finished: boolean, message: string?, reason: EndReason?)
 	local job = jobs[player]
 	if not job then
 		return
 	end
+	local paid = if finished then nil else settlePartial(player, job)
+	if paid then
+		message = if message then `{message}  ·  {paid}` else `Route ended  ·  {paid}`
+	end
 	jobs[player] = nil
+	if job.parcels then
+		showOnBike(player, {})
+	end
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
@@ -1653,6 +1834,86 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	for _, callback in endedCallbacks do
 		task.spawn(callback, player, finished, reason or (if finished then "Finished" else "Cancelled"))
 	end
+end
+
+-- (Milestone 7A) Where a route's packages are, after the player got on or off their bike (or at
+-- the pickup). Getting on loads every package in hands onto the cargo (as much as it holds);
+-- getting off takes the next stop's package into their hands, only that one. With no bike out
+-- (put away, no room to park) everything is in hands. The bag in hand and the packages on the
+-- bike follow, and the job card.
+local function moveLoad(player: Player, job: Job)
+	local parcels, parcelAt = job.parcels, job.parcelAt
+	if not parcels or not parcelAt or job.phase ~= "Working" then
+		return
+	end
+	local riding, out = vehicleCheck(player)
+	local function move(parcel: Parcel, to: DeliveryRoute.State)
+		if DeliveryRoute.canMove(parcel.state, to) then
+			parcel.state = to
+		end
+	end
+	if riding then
+		local room = CargoService.bestCapacity(player)
+		for _, parcel in parcels do
+			if parcel.state == "Loaded" then
+				room -= 1
+			end
+		end
+		for k = 1, #parcels do
+			local parcel = parcels[parcelAt[k]]
+			if parcel and parcel.state == "Carried" and room > 0 then
+				move(parcel, "Loaded")
+				room -= 1
+			end
+		end
+	elseif not out then
+		for _, parcel in parcels do
+			if parcel.state == "Loaded" then
+				move(parcel, "Carried")
+			end
+		end
+	else
+		local stop = nextStop(job)
+		local parcel = stop and parcels[parcelAt[stop]]
+		if parcel and parcel.state == "Loaded" then
+			move(parcel, "Carried")
+		end
+	end
+	-- What it looks like: the bag in hand while any package is, and the loaded ones on the bike.
+	local carried, onBike = 0, {}
+	for k = 1, #parcels do
+		local parcel = parcels[parcelAt[k]]
+		if parcel and parcel.state == "Carried" then
+			carried += 1
+		elseif parcel and parcel.state == "Loaded" then
+			local order = Groceries.ORDERS[parcel.pickup]
+			table.insert(onBike, if order then order.carry else "ShoppingBag")
+		end
+	end
+	if carried > 0 and not job.holding then
+		EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0)
+		job.holding = true
+	elseif carried == 0 and job.holding then
+		EquipmentService.take(player)
+		job.holding = false
+	end
+	showOnBike(player, onBike)
+	send(player)
+end
+
+-- (Milestone 7A) Can this stop's package be handed over now: it's in the player's hands (never
+-- from the bike: getting off alone is never a delivery), they're on foot, and the leg took at
+-- least as long as the fastest vehicle could ride it.
+local function canHandOver(player: Player, job: Job, index: number): boolean
+	local parcel = job.parcels and job.parcelAt and job.parcels[job.parcelAt[index]]
+	if not parcel or not DeliveryRoute.canMove(parcel.state, "Delivered") or parcel.state ~= "Carried" then
+		return false
+	end
+	if vehicleCheck(player) then
+		return false
+	end
+	local since = os.clock() - (job.lastStopAt or job.startedAt or os.clock())
+	return since >= (job.legMin and job.legMin[index] or 0)
 end
 
 -- The site where this customer wants this job done, if the map has one. A shop's orders: the
@@ -1857,6 +2118,30 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		pack = call.pack,
 		gear = gear,
 	}
+	-- (Milestone 7A) A delivery route: its packages, each with its fixed share of the pay.
+	local def = Jobs[call.jobId]
+	local route = def.cargoRoute and Deliveries.byId[def.cargoRoute]
+	if route then
+		local size = Deliveries.sizeOf(route, call.packages or 0) or route.sizes[1]
+		local categories = Deliveries.categoriesFor(route, size.packages)
+		local weights = {}
+		for i, category in categories do
+			weights[i] = Deliveries.WEIGHT[category] or 1
+		end
+		local shares = DeliveryRoute.shares(size.pay, weights)
+		local parcels = {}
+		for i, category in categories do
+			parcels[i] = {
+				id = `{call.id}-P{i}`,
+				share = shares[i],
+				state = "Waiting",
+				stop = 0,
+				category = category,
+				pickup = route.pickupFor[category] or route.pickups[1],
+			}
+		end
+		jobs[player].parcels = parcels
+	end
 	if Jobs[call.jobId].pickupName then
 		task.spawn(setOutOrder, player, jobs[player])
 	end
@@ -1906,11 +2191,13 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local npc = NPCs[job.npcId]
 	local quality = math.clamp(qualityOverride or JobService.quality(job), 0, 1)
 	local tipShare, tier = Quality.tierFor(quality)
-	-- (A group walk pays by how many dogs came along.)
-	local pay, xp = DogWalks.terms(def, if job.pack then #job.pack else nil)
+	-- (A group walk pays by how many dogs came along; a delivery route by its packages.)
+	local count = if job.pack then #job.pack elseif job.parcels then #job.parcels else nil
+	job.settled = true -- a route is paid once: here, in full
+	local pay, xp = DogWalks.terms(def, count)
 	-- Professional skill experience (Config/Skills), from the server's own job record: once, here.
 	-- Better work grows skills faster (Skills.QUALITY_BONUS); pay, tips and XP are not affected.
-	local skills = Skills.awardFor(def, if job.pack then #job.pack else nil, quality)
+	local skills = Skills.awardFor(def, count, quality)
 	local tip = Quality.tip(pay, quality)
 	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
 	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
@@ -1947,6 +2234,10 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		Skills.record(d.SkillStats, skills, Quality.percent(quality))
 		if quality >= 1 then
 			stats.PerfectJobs += 1
+		end
+		if job.parcels then
+			stats.PackagesDelivered += #job.parcels
+			stats.LargestRoute = math.max(stats.LargestRoute, #job.parcels)
 		end
 	end)
 	ContactService.recordJob(player, job.npcId, job.jobId, pay + tip)
@@ -2110,6 +2401,10 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(refused, index) -- not the next stop yet
 			continue
 		end
+		if job.parcels and not canHandOver(player, job, index) then
+			table.insert(refused, index) -- (a route) not in hands, still riding, or too soon
+			continue
+		end
 		local spot = job.spots[index]
 		local tool = job.gear.steps[s]
 		local reach = tool.reach + tool.ahead + REACH_SLACK
@@ -2128,6 +2423,16 @@ local function clearSpots(player: Player, indices: unknown)
 			if job.handOver and job.handOver[index] then
 				handDog(player, job, job.handOver[index])
 			end
+			local parcel = job.parcels and job.parcelAt and job.parcels[job.parcelAt[index]]
+			if parcel then
+				-- (a route) handed over: the next door is the one on the card
+				parcel.state = "Delivered"
+				job.lastStopAt = os.clock()
+				local following = job.parcelAt and job.parcels and job.parcels[job.parcelAt[index + 1]]
+				if following then
+					job.dropOff = following.drop
+				end
+			end
 			advance(player, job, accepted)
 		else
 			table.insert(refused, index)
@@ -2135,6 +2440,9 @@ local function clearSpots(player: Player, indices: unknown)
 	end
 	local step, cleared, total, minimum = progress(job)
 	Net.event("JobProgress"):FireClient(player, step, cleared, total, refused, minimum)
+	if #accepted > 0 and job.parcels then
+		moveLoad(player, job) -- the package left the player's hands
+	end
 	if #accepted > 0 then
 		Net.event("WorkCleared"):FireAllClients(player.UserId, accepted)
 		-- On to the next stop, or the next dirty glass left (and the guide off once there's none).
@@ -2147,12 +2455,57 @@ local function clearSpots(player: Player, indices: unknown)
 	finishIfDone(player, job)
 end
 
+-- (Milestone 7A) Delivery routes and the bike (VehicleService calls these).
+function JobService.isCargoRoute(job: Job): boolean
+	return job.parcels ~= nil
+end
+
+-- How many of the player's route packages are on their bike now.
+function JobService.loadedCount(player: Player): number
+	local n = 0
+	local job = jobs[player]
+	for _, parcel in if job and job.parcels then job.parcels else {} do
+		if parcel.state == "Loaded" then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- The player got on or off their bike (or it was put away): the packages move.
+function JobService.rideChanged(player: Player)
+	local job = jobs[player]
+	if job and job.parcels then
+		moveLoad(player, job)
+	end
+end
+
+function JobService.setVehicleCheck(fn: (player: Player) -> (boolean, boolean))
+	vehicleCheck = fn
+end
+
+-- Runs callback(player, props) whenever the packages on the player's bike change.
+function JobService.onLoad(callback: (player: Player, props: { string }) -> ())
+	table.insert(loadCallbacks, callback)
+end
+
+-- A message on the player's screen when they have no job (an Accept that couldn't go ahead).
+function JobService.tell(player: Player, message: string)
+	if not jobs[player] then
+		Net.event("JobUpdate"):FireClient(player, nil, message)
+	end
+end
+
 -- The player left (a disconnect, a crash, the server closing): no penalty, just free the property
 -- and take the work away. The Studio dev panel runs it too, to test that.
 function JobService.dropFor(player: Player)
 	local job = jobs[player]
 	jobs[player] = nil
 	if job then
+		settlePartial(player, job) -- (a route: the delivered packages' shares, once)
+		if job.parcels then
+			showOnBike(player, {})
+		end
 		JobService.release(player, job.siteId)
 		EquipmentService.take(player)
 		removeExtras(job)
@@ -2177,6 +2530,14 @@ end
 
 function JobService.Start()
 	Players.PlayerRemoving:Connect(JobService.dropFor)
+	-- (Milestone 7A) A player leaving mid-route is paid for what they delivered before their save
+	-- is written and released (dropFor runs again on PlayerRemoving and finds nothing).
+	PlayerDataService.beforeRelease(JobService.dropFor)
+	-- No cargo changes while a route is out (the Garage shows it locked).
+	CargoService.setBusyCheck(function(player: Player)
+		local job = jobs[player]
+		return job ~= nil and job.parcels ~= nil
+	end)
 	-- How long each grocery delivery should take (walks measured once, in the background).
 	task.spawn(measureDeliveries)
 
@@ -2238,6 +2599,10 @@ function JobService.Start()
 					end
 					if first.tool == "PressureWasher" then
 						task.spawn(setOutWasher, player, job)
+					end
+					if job.parcels then
+						job.holding = true -- the stack is in hands (onto the bike if they rode up)
+						moveLoad(player, job)
 					end
 					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 					send(player)

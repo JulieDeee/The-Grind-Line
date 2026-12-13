@@ -57,6 +57,11 @@ type State = {
 }
 
 local states: { [Player]: State } = {}
+-- (Milestone 7A) The delivery route packages on each player's bike: a prop name each, in stop order
+-- (JobService says when they change).
+local loads: { [Player]: { string } } = {}
+-- A package on the cargo is drawn this wide (its biggest side across).
+local PACKAGE_WIDTH = 0.5
 local folder: Folder
 
 -- The space a vehicle needs, for the parking check (never in the world: it only measures).
@@ -116,7 +121,12 @@ local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRule
 		job = if job
 			then {
 				phase = job.phase,
-				onFoot = if JobService.isDelivery(job) then "Delivery" else Vehicles.ON_FOOT[job.jobId],
+				-- (a delivery route, Milestone 7A, is ridden; a single delivery is walked)
+				onFoot = if JobService.isCargoRoute(job)
+					then nil
+					elseif JobService.isDelivery(job) then "Delivery"
+					else Vehicles.ON_FOOT[job.jobId],
+				rides = JobService.isCargoRoute(job),
 			}
 			else nil,
 		onEvent = EventService.isTakingPart(player),
@@ -356,35 +366,58 @@ dressCargo = function(player: Player, body: Model, vehicleId: string, s: State?)
 	if main and main:IsA("BasePart") and typeof(fromMain) == "Vector3" then
 		pivot = main.CFrame * CFrame.new(fromMain)
 	end
+	-- touching nothing, weighing nothing; fixed in place, or welded to the ridden frame
+	local function attach(model: Model)
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.Massless = true
+				part.Anchored = frame == nil
+				if frame then
+					local fixed = Instance.new("WeldConstraint")
+					fixed.Part0 = frame
+					fixed.Part1 = part
+					fixed.Parent = part
+					if s then
+						table.insert(s.welds, fixed)
+					end
+				end
+			end
+		end
+		model.Parent = body
+	end
+	local spots: { CFrame } = {} -- where packages go, the basket's first
 	for _, accessoryId in CargoService.fitOf(player, vehicleId) do
 		local accessory = CargoConfig.byId[accessoryId]
 		if accessory then
 			local o = accessory.offset
 			local at = pivot * CFrame.new(o[1], o[2], o[3])
+			for _, spot in accessory.spots do
+				table.insert(spots, at * CFrame.new(spot[1], spot[2], spot[3]))
+			end
 			local model = PropService.build(accessory.prop, at, 1, nil)
 			if model then
 				model.Name = accessoryId
 				model:SetAttribute("CargoAccessory", accessoryId)
-				for _, part in model:GetDescendants() do
-					if part:IsA("BasePart") then
-						part.CanCollide = false
-						part.CanQuery = false
-						part.CanTouch = false
-						part.Massless = true
-						part.Anchored = frame == nil
-						if frame then
-							local fixed = Instance.new("WeldConstraint")
-							fixed.Part0 = frame
-							fixed.Part1 = part
-							fixed.Parent = part
-							if s then
-								table.insert(s.welds, fixed)
-							end
-						end
-					end
-				end
-				model.Parent = body
+				attach(model)
 			end
+		end
+	end
+	-- (Milestone 7A) A delivery route's loaded packages, one on each spot, their bottoms on it.
+	for i, prop in loads[player] or {} do
+		local spot = spots[i]
+		local model = spot and PropService.build(prop, spot, 1, nil)
+		if model then
+			local _, size = model:GetBoundingBox()
+			model:ScaleTo(model:GetScale() * PACKAGE_WIDTH / math.max(size.X, size.Z, 0.05))
+			local box, scaled = model:GetBoundingBox()
+			local bottom = box.Position - Vector3.new(0, scaled.Y / 2, 0)
+			model:PivotTo(model:GetPivot() + (spot.Position - bottom))
+			model.Name = `Package {i}`
+			model:SetAttribute("CargoAccessory", "Package")
+			attach(model)
 		end
 	end
 end
@@ -419,6 +452,7 @@ local function release(player: Player, s: State)
 	s.jump = nil
 	s.hip = nil
 	s.riding = false
+	player:SetAttribute("Riding", nil) -- (the client holds back a route's hand-over while riding)
 	MovementService.setVehicleSpeed(player, nil)
 end
 
@@ -518,6 +552,7 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	s.model = body
 	s.vehicleId = vehicle.id
 	s.riding = true
+	player:SetAttribute("Riding", true)
 	s.jump = { usePower = humanoid.UseJumpPower, power = humanoid.JumpPower, height = humanoid.JumpHeight }
 	if not vehicle.canJump then
 		humanoid.JumpPower = 0
@@ -556,6 +591,7 @@ function VehicleService.ride(player: Player, asked: unknown): (boolean, string?)
 	if not mount(player, s, vehicle) then
 		return false, VehicleRules.message("NoSpot")
 	end
+	JobService.rideChanged(player) -- (a delivery route: getting on loads the packages)
 	return true, nil
 end
 
@@ -595,9 +631,11 @@ function VehicleService.getOff(player: Player, why: string?): (boolean, string?)
 	local at = vehicle and findSpot(player, vehicle)
 	if vehicle and at then
 		park(player, s, vehicle, at)
+		JobService.rideChanged(player) -- (a delivery route: the next stop's package into hands)
 		return true, why
 	end
 	putAway(player, s)
+	JobService.rideChanged(player) -- (no bike: every package in hands)
 	return true,
 		if why
 			then `{why}. Your bike is back in the Garage`
@@ -605,6 +643,9 @@ function VehicleService.getOff(player: Player, why: string?): (boolean, string?)
 end
 
 function VehicleService.putAway(player: Player): (boolean, string?)
+	if JobService.loadedCount(player) > 0 then
+		return false, VehicleRules.message("Loaded") -- (Milestone 7A) packages are on it
+	end
 	putAway(player, stateOf(player))
 	return true, nil
 end
@@ -654,6 +695,19 @@ function VehicleService.Start()
 	folder.Name = "Vehicles"
 	folder.Parent = Workspace
 
+	-- (Milestone 7A) Delivery routes: JobService asks whether the player is riding and whether their
+	-- bike is out, and says which packages are on it.
+	JobService.setVehicleCheck(function(player: Player)
+		local s = states[player]
+		return s ~= nil and s.riding, s ~= nil and s.model ~= nil
+	end)
+	JobService.onLoad(function(player: Player, props: { string })
+		loads[player] = if #props > 0 then props else nil
+		local s = states[player]
+		if s and s.model and s.vehicleId then
+			dressCargo(player, s.model, s.vehicleId, s)
+		end
+	end)
 	-- (Milestone 7A) a cargo accessory fitted or removed: the Garage shows it at once
 	CargoService.onChanged(function(player: Player, vehicleId: string)
 		local s = states[player]
@@ -714,6 +768,7 @@ function VehicleService.Start()
 			putAway(player, s)
 		end
 		states[player] = nil
+		loads[player] = nil
 	end)
 
 	local getLimiter = RateLimiter.new(3, 0.5)

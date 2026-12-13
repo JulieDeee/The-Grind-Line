@@ -28,6 +28,7 @@ local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
+local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
@@ -36,6 +37,7 @@ local PlayerDataService = require(script.Parent.PlayerDataService)
 local JobService = require(script.Parent.JobService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
+local CargoService = require(script.Parent.CargoService)
 
 type CallInfo = Calls.CallInfo
 
@@ -98,6 +100,34 @@ local function packFor(player: Player, npcId: string, jobId: string): { string }
 	return JobService.packFor(player, npcId, size.dogs)
 end
 
+-- (Milestone 7A) A delivery route: how many packages this player may be offered now, by their
+-- level, their bike's cargo and the relationship first (Config/Deliveries.eligible). 0: not now;
+-- nil: not a route. The Studio dev panel (`dev`) skips the level and the relationship, never the
+-- cargo.
+local function packagesFor(player: Player, jobId: string, dev: boolean?): number?
+	local job = Jobs[jobId]
+	local route = job and job.cargoRoute and Deliveries.byId[job.cargoRoute]
+	if not route then
+		return nil
+	end
+	local capacity = CargoService.bestCapacity(player)
+	local size
+	if dev then
+		size = Deliveries.sizeFor(route, math.huge, capacity)
+	else
+		local data = PlayerDataService.get(player)
+		size = data
+			and Deliveries.eligible(
+				route,
+				ProgressionService.getLevel(player),
+				capacity,
+				data.Stats.ByJob,
+				data.Stats.LargestRoute
+			)
+	end
+	return if size then size.packages else 0
+end
+
 -- Rings with a customer's job. Their job site is reserved for this player while it rings.
 -- A group dog walk also holds the other dogs' homes.
 local function ring(
@@ -106,7 +136,8 @@ local function ring(
 	npcId: string,
 	jobId: string,
 	siteId: string,
-	isCallBack: boolean
+	isCallBack: boolean,
+	packages: number?
 )
 	local pack = packFor(player, npcId, jobId)
 	JobService.reserve(player, siteId, JobService.packHomes(pack))
@@ -121,6 +152,7 @@ local function ring(
 		ringEndsAt = Workspace:GetServerTimeNow() + Calls.RING_SECONDS,
 		isCallBack = if isCallBack then true else nil,
 		pack = pack,
+		packages = packages or packagesFor(player, jobId),
 		line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
 			return rng:NextInteger(1, n)
 		end),
@@ -166,7 +198,12 @@ function CallService.offersFor(player: Player): { Calls.Offer }
 			if customerCalls(npcId, jobId, level, stars) then
 				local job = Jobs[jobId]
 				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId, player)
-				if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
+				if
+					siteId
+					and JobService.isFree(siteId, player)
+					and enoughDogs(player, npcId, jobId)
+					and (packagesFor(player, jobId) or 1) > 0
+				then
 					table.insert(out, { jobId = jobId, npcId = npcId, siteId = siteId })
 				end
 			end
@@ -218,11 +255,15 @@ function CallService.ringJob(player: Player, jobId: string, onlyNpc: string?): b
 	table.sort(ids)
 	-- Take turns: start after whoever called last, so each customer can be tried.
 	local last = table.find(ids, s.lastCaller or "") or 0
+	local packages = packagesFor(player, jobId, true)
+	if packages == 0 then
+		return false -- a route needs cargo room on the bike, even here
+	end
 	for n = 1, #ids do
 		local npcId = ids[(last + n - 1) % #ids + 1]
 		local siteId = JobService.siteFor(npcId, jobId, player)
 		if siteId and JobService.isFree(siteId, player) and enoughDogs(player, npcId, jobId) then
-			ring(player, s, npcId, jobId, siteId, false)
+			ring(player, s, npcId, jobId, siteId, false, packages)
 			return true
 		end
 	end
@@ -275,6 +316,7 @@ local function callBack(player: Player, s: State, callId: string)
 					ReputationService.getStars(player)
 				)
 				and ProgressionService.getLevel(player) >= Jobs[call.jobId].unlockLevel
+				and (packagesFor(player, call.jobId) or 1) > 0
 			then
 				call.calledBack = true
 				ring(player, s, call.npcId, call.jobId, siteId, true)
@@ -416,6 +458,19 @@ function CallService.Start()
 			return
 		end
 		if action == "Accept" or action == "Decline" then
+			local call = s.ringing
+			if
+				action == "Accept"
+				and call
+				and call.id == callId
+				and call.packages
+				and CargoService.bestCapacity(player) < call.packages
+			then
+				-- (Milestone 7A) the cargo was taken off since it rang: the call goes, no penalty
+				answer(player, s, "Declined", 0)
+				JobService.tell(player, `Needs room for {call.packages} packages`)
+				return
+			end
 			if s.ringing and s.ringing.id == callId and not s.active then
 				answer(
 					player,

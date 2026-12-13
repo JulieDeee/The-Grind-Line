@@ -210,6 +210,26 @@ function Deliveries.categoriesFor(route: Route, n: number): { string }
 	return out
 end
 
+-- The size of this route a player may be offered now, or nil: their level and what their vehicle
+-- carries (Deliveries.sizeFor), and the relationship first: `singlesNeeded` finished single
+-- deliveries from its first counter (`byJob`: finished jobs by job id), or for the Main Street
+-- route a finished route of `routeNeeded` packages (`largestRoute`).
+function Deliveries.eligible(
+	route: Route,
+	level: number,
+	capacity: number,
+	byJob: { [string]: number },
+	largestRoute: number
+): Size?
+	if route.singlesNeeded and (byJob[route.pickups[1]] or 0) < route.singlesNeeded then
+		return nil
+	end
+	if route.routeNeeded and largestRoute < route.routeNeeded then
+		return nil
+	end
+	return Deliveries.sizeFor(route, level, capacity)
+end
+
 -- The lowest level the route is offered at.
 function Deliveries.unlockLevel(route: Route): number
 	return route.sizes[1].level
