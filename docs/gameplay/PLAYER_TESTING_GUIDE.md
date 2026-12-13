@@ -73,7 +73,35 @@ Then leave the game, wait one minute, and rejoin.
 | 2.8 | **Partial route:** take a route of 3, deliver one package, then leave the game in the middle of the next stop. Rejoin. | The Bank shows one line, "Job: … Route (1 of 3)", with that package's share. No tip, no XP. It is not paid a second time on the next rejoin. Stars unchanged. |
 | 2.9 | **Packages delivered:** open Skills → Career after a few routes, leave, rejoin. | The "Packages delivered" figure is the same as before leaving. |
 
-## Session 3: the phone (about 35 minutes, Player B's phone)
+## Session 3: the phone (about 50 minutes, Player B's phone)
+
+**R. First of all: the in-game phone upright and sideways (Milestone 7B, about 15 minutes).** Do
+this on an Android phone and on an iPhone if you can. Report anything odd before anything else,
+because the "Rotate to portrait" default depends on it.
+1. **Rotation lock off** (the phone's own setting). Hold the phone sideways and tap the green phone
+   button. The game should turn upright and the in-game phone fill the screen. Close it with the
+   ✕ at the top right: the game turns sideways again. Note whether the turn felt quick and whether
+   anything flickered or jumped.
+2. **Rotation lock on.** Open the in-game phone again. Note what happens: it probably stays
+   sideways. Tap **🔍 Bigger phone** (bottom left of the in-game phone): you should get a big
+   sideways phone you can read without squinting.
+3. In the big sideways phone, tap **Smaller** to go back, and **🔄 Rotate: Off** then **On** to
+   switch the setting. With Rotate off, opening never turns the game upright.
+4. **Movement:** while the in-game phone fills the screen, try the thumbstick and the jump button.
+   The character shouldn't move, and the camera shouldn't spin. Try it on the bike too: the bike
+   stops without getting off. Close the phone: you can move again.
+5. **Reading:** open every app upright, then in the big sideways phone: Grind Line, Bank, Maps,
+   Contacts, Shopping, Inventory, Home, Community, Messages, Garage, Skills. Is the text
+   comfortable at arm's length? Is anything cut off? Are buttons easy to hit? Do lists scroll?
+6. **Turning mid-use:** open Shopping, scroll halfway down, and turn the phone. You should be on the
+   same screen at about the same place.
+7. **Calls:** wait for a call while holding the phone sideways, then another while the in-game phone
+   is upright. The game should never turn by itself for a call. Answer one and decline one; both
+   should be easy to reach.
+8. **Timed job:** accept a job, open the in-game phone upright, turn it a few times, close it. The
+   job's timer should keep running normally (it never pauses or restarts).
+9. **Leaving and rejoining:** set Rotate off and Bigger phone on, leave, rejoin. Both should still be
+   set.
 
 **Measuring:**
 - Turn on **Performance Stats** (Roblox menu → Settings → Performance Stats). It shows frame rate

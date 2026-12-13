@@ -106,6 +106,11 @@ report is reviewed.
 | 5.5 | The bike, the Running Club (banner, circle, HUD, card, the 2-minute route at walking speed) and the achievement notice (Part F ×5, G ×3). | The same. The run's checkpoints and rewards passed in Studio, but the timed route by normal movement is **not verified**: Studio on this PC (7 FPS while testing) was too slow to walk it, so the test moved between checkpoints. On a normal phone it should take about 66 s. | You (guide 3C) | Finished well inside 2:00; prompts easy to tap. | ⏳ | Checkpoint |
 | 5.6 | House Cleaning at 12 Oak Ln: every piece of trash reachable (Part A). | Fixed after your phone test; not retested there. | You | All trash collectable. | ⏳ | Readiness |
 | 5.7 | Furniture and clothing textures appear (Phase 7.6 console: "Asset content representation is being generated" for 11 newer textures). | Roblox prepares new uploads for some time; a phone may show them late. | You (guide 3A) | Textures appear within a few seconds. | ⏳ | Nothing |
+| 5.8 | **Milestone 7B rotation (test first):** with the phone's own rotation lock **off**, opening the in-game phone turns the game upright; closing turns it back. Then with rotation lock **on**. On both an Android phone and an iPhone (Part K). | The simulator turns the screen itself; a real phone's sensor and lock may behave differently. | You (guide 3R) | Unlocked: turns upright and back. Locked: stays sideways; "Bigger phone" gives a readable sideways phone. Report anything odd before the default is final. | ⏳ | 7B default |
+| 5.9 | The thumbstick and jump button don't move the character while the full-screen phone is up, on the bike too; both come back on close (Part K). | Read in ControlModule's source and seen in Studio; never on a real touch screen. | You (guide 3R) | Character and bike stand still; no stray movement; the camera doesn't spin. | ⏳ | Checkpoint |
+| 5.10 | Reading every app upright and with "Bigger phone": comfortable at arm's length, nothing cut off, buttons easy to hit (Part K). | Text sizes were measured in Studio, not read on glass. | You (guide 3R) | Readable without squinting; scroll rather than shrink. | ⏳ | Checkpoint |
+| 5.11 | A call while holding the phone sideways, then while upright; answer and decline both ways (Part K). | The call never turns the screen; the feel needs a real hand. | You (guide 3R) | Answer and Decline easy to reach; no forced rotation. | ⏳ | Checkpoint |
+| 5.12 | The two phone settings (Rotate, Bigger phone) still set after leaving and rejoining the published game (Part K). | Studio doesn't save. | You (guide 3R) | Same as you left them. | ⏳ | Nothing |
 
 ### 6. Performance and assets
 
@@ -799,6 +804,29 @@ Studio test below started from a fresh save.
 | ⏳ Real route times and earnings per minute (guide session 4) | You |
 | ⏳ A server shutdown mid-route (best effort: see MILESTONE_7A_PLAN.md, 7A.5) | Published game, when convenient |
 | ⏳ Mr. Cooper's cargo news arriving in play (tested in Lune; its timing is 30 minutes) | You (guide session 4) |
+
+## Part K: Milestone 7B, the phone upright and sideways
+
+Built in four phases on 2026-12-13 ([PHONE_ORIENTATION_PLAN.md](PHONE_ORIENTATION_PLAN.md),
+section 8). Screenshots of the three layouts on the Galaxy A06 and iPhone 17 Pro: notes folder,
+`phone-orientation/7b-final/`. Studio doesn't save, so every Studio test started from a fresh save.
+
+| Test | Who | State |
+|---|---|---|
+| Lune (236 tests): every device's layout (desktop unchanged, tablets, compact, bigger, upright); 16 px or more upright and bigger; when the screen may turn upright; grid columns; no phone text size under 12 design px (about 280 checked) | Claude | ✅ |
+| Studio, device simulator: iPhone 7, Galaxy A06, iPhone 17 Pro, iPhone 16 Pro Max. Sideways: today's phone with the "Bigger phone" and "Rotate" chips. Bigger: full screen, 16.0 px. Upright: full screen, 16.0–17.6 px. The phone is on screen in every case. | Claude | ✅ |
+| Studio, device simulator: iPad 10th generation and Galaxy Tab A9 keep the sideways panel (14.0–14.4 px, never turned upright, no chips) | Claude | ✅ |
+| Studio, desktop: same size, scale (0.815) and icon positions as before; text that was 9–11 px is now 12 | Claude | ✅ |
+| Studio: all 11 apps opened by tapping, upright and bigger (A06), bigger (17 Pro); smallest text 16.0 px in every app; nothing cut off except the inbox previews (by design) | Claude | ✅ |
+| Studio: opening on a phone with Rotate on turns the screen upright; closing turns it back; an incoming call never turns it | Claude | ✅ |
+| Studio: the full-screen phone stops the character (touch controls off; ControlModule source checked) and brings them back on close and after a respawn; the job stayed active and its timer ran | Claude | ✅ |
+| Studio: the open app, its tab and scroll position kept through rotation (0.50 → 0.50 both ways) | Claude | ✅ |
+| Studio: Rotate off from upright turns the phone sideways and bigger; both settings saved in the session | Claude | ✅ |
+| Studio: calls upright, compact, bigger (wide), and rotated mid-ring; a long job name wraps upright and fits on one line in the wide card; answering starts the job | Claude | ✅ |
+| Studio: a message toast during a call waits until the call ends; the level-up card and achievements wait for the full-screen phone | Claude | ✅ |
+| Studio: console has no script errors | Claude | ✅ |
+
+**Still to test (⏳):** see section 5, rows 5.8 to 5.12, and guide session 3, part R.
 
 ## Part E: deferred
 

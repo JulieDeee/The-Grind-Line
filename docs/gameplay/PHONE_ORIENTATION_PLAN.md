@@ -360,3 +360,86 @@ measured; screenshots in `phone-orientation/7b-phase2/`):
   settings) starts fresh in each playtest. The two phone settings are saved by the same code path
   as Vibrate. Whether they survive a rejoin needs a check in the live game.
 - Place saved (version 439).
+
+### Phase 3: The bigger sideways phone (done 2026-12-13)
+
+Most of this was built in Phase 1: the expanded layout, its left rail, the expanded home screen
+and the wide call screen. This phase checked it on a second phone and fixed what that turned up.
+
+- **Checked on the iPhone 17 Pro** (750 × 323, 562 × 242 design px at 4/3): all 11 apps opened by
+  tapping. The smallest text is 16.0 px in every app, with nothing cut off and no small buttons.
+  The rail's back, Smaller, home and ✕ are 53–58 px on screen. The home screen fits 6 × 2 apps.
+- **Fixed: the chips covered the HUD.** "Bigger phone" and "Rotate" sat beside the top of the
+  phone, over the HUD's level and XP pill (a Phase 1 note, worse on the 17 Pro). They now sit
+  beside the bottom of the phone. That is clear of the cash, level and star pills, and of the
+  thumbstick (A06: chips from x 138, the stick ends at about 125).
+- No other rail changes: it already met the size rules, and the brief asks for no cosmetic polish.
+
+### Phase 4: Testing and closeout (done 2026-12-13)
+
+**Device matrix** (Studio device simulator, the phone open on the home screen; "min" is the
+smallest text on screen):
+
+| Device | Sideways | Bigger sideways | Upright |
+|---|---|---|---|
+| iPhone 7 (666 × 316) | phone, 0.64, chips | full, 1.33, 16.0 px | full, 1.33, 16.0 px |
+| Galaxy A06 (705 × 280) | phone, 0.56, chips | full, 1.33, 16.0 px | full, 1.33, 16.0 px |
+| iPhone 17 Pro (750 × 323) | phone, 0.65, chips | full, 1.33, 16.0 px | full, 1.34, 16.0 px |
+| iPhone 16 Pro Max (830 × 381) | phone, 0.78, chips | full, 1.33, 16.0 px | full, 1.46, 17.6 px |
+| iPad 10th gen (1179 × 761) | panel, 1.20, 14.4 px | (no chips: a tablet) | stays sideways (panel 1.60) |
+| Galaxy Tab A9 (1339 × 740) | panel, 1.17, 14.0 px | (no chips) | stays sideways (panel 1.60) |
+| Desktop (1736 × 683) | unchanged: 0.815, same icon positions | — | — |
+
+The phone frame was fully on screen in every case. A phone asks for `Sensor` while the phone is
+open; a tablet always asks for `LandscapeSensor`.
+
+**Screenshots** (notes folder, `phone-orientation/7b-final/`):
+- Galaxy A06 and iPhone 17 Pro: compact sideways (with the chips), bigger sideways (app and home)
+  and upright home. The A06 also has an upright app.
+- Desktop: a call, unchanged.
+
+**Documents:**
+- [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md) has a new Part K and real-phone rows 5.8
+  to 5.12.
+- [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md) session 3 now starts with part R, the
+  rotation and rotation-lock test, to be done first.
+
+**Checks:**
+- 236 Lune tests passed, 0 failed.
+- stylua is clean; selene shows only the old Apartment shadowing warning.
+- Disk and Studio checksums matched before every playtest.
+- No script errors in the console.
+- Place saved (version 440).
+
+### Closeout
+
+**Status:** Milestone 7B is development complete. Physical-device verification is still open
+(checklist rows 5.8 to 5.12), and Milestone 8 waits for your review of this report.
+
+**Deviations from the approved plan:**
+1. **Desktop text.** The layout is unchanged, but captions that were 9–11 px are now 12, about one
+   pixel bigger on a monitor. This was the simplest way to meet the 16 px floor on the full-screen
+   phone with one set of apps.
+2. **Tablets** keep the sideways panel at 14.0–14.4 px: 16 px would not fit the panel's height.
+   They get no "Bigger phone" and never turn upright, as the plan said.
+3. **The chips moved** beside the bottom of the phone (Phase 3), not beside the top as first built.
+
+**Outstanding (needs real phones or the published game):**
+- How rotation and the rotation lock behave on a real Android phone and iPhone. The "Rotate to
+  portrait" default (on) is provisional until this is reported.
+  - If a phone with rotation lock on stays sideways, the player still gets a readable bigger phone
+    from the "Bigger phone" chip.
+  - **Fallback if rotation misbehaves:** default Rotate to off. Phones then open the bigger sideways
+    phone on first use. That is a one-line default change in `Template.luau` and needs no other
+    code.
+- That the thumbstick and jump button don't move the character on a real touch screen while the
+  full-screen phone is up.
+- Comfort reading at arm's length, and reaching Answer and Decline by hand.
+- That the two settings persist after a rejoin. Studio doesn't save.
+
+**For later milestones** (Business, the Contract Marketplace, bank accounts, reports, employees,
+agreements, fleets, real estate): nothing was built for them, but the phone is ready.
+- A new app builds into `appBody` at whatever width it's given.
+- It uses `PhoneLayout.TEXT` sizes and the 44 px touch rule.
+- It gets the portrait, compact and bigger layouts, rotation and scroll keeping without extra code.
+- The grid scrolls, so more apps fit.

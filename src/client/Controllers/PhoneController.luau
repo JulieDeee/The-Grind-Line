@@ -2150,7 +2150,8 @@ local function build()
 	-- Screen pixels, not the phone's scale, so they're always a comfortable size to tap.
 	ui.chips = make("Frame", {
 		Name = "PhoneChips",
-		AnchorPoint = Vector2.new(1, 0),
+		-- (beside the bottom of the phone: clear of the HUD's cash and level pills at the top left)
+		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(220, 100),
 		BackgroundTransparency = 1,
 		Visible = false,
@@ -2159,6 +2160,7 @@ local function build()
 		make("UIListLayout", {
 			Padding = UDim.new(0, 8),
 			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			VerticalAlignment = Enum.VerticalAlignment.Bottom,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
@@ -2269,7 +2271,7 @@ placeControls = function()
 	local chips = L.kind == "Landscape" and state.open
 	ui.chips.Visible = chips
 	if chips then
-		ui.chips.Position = UDim2.new(0.5, -(W * L.scale / 2) - 12, 1, -(L.h * L.scale + 8))
+		ui.chips.Position = UDim2.new(0.5, -(W * L.scale / 2) - 12, 1, -8)
 	end
 	ui.rotateChip.Text = if state.rotate then "🔄  Rotate: On" else "🔄  Rotate: Off"
 end
