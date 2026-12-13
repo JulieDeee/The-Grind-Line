@@ -4070,8 +4070,18 @@ test("vehicles: who can ride, and when", function()
 	eq(why({ onEvent = true }), "Event", "the Running Club is on foot")
 	eq(why({ job = { phase = "Travel" } }), "ok", "riding to a job")
 	eq(why({ job = { phase = "Working" } }), "Working", "off for the work")
-	eq(why({ job = { phase = "Travel", onFoot = "Delivery" } }), "Delivery", "deliveries are walked")
-	eq(why({ job = { phase = "Working", onFoot = "Delivery" } }), "Delivery", "deliveries, there too")
+	-- (2026-12-13) a single delivery is ridden to the counter (VehicleService gives no onFoot while
+	-- travelling) and walked from the pickup (onFoot "Delivery" once working)
+	eq(why({ job = { phase = "Travel" } }), "ok", "ride to the shop's counter")
+	eq(why({ job = { phase = "Working", onFoot = "Delivery" } }), "Delivery", "the delivery itself is walked")
+	local vs = require("@lune/fs").readFile("src/server/Services/VehicleService.luau")
+	eq(
+		vs:find(
+			'JobService%.isDelivery%(job%) then %(if job%.phase == "Travel"%s+then nil%s+else "Delivery"%)'
+		) ~= nil,
+		true,
+		"VehicleService: on foot only from the pickup"
+	)
 	eq(why({ job = { phase = "Travel", onFoot = "DogWalk" } }), "DogWalk", "dog walks are walked")
 	eq(why({ job = { phase = "Travel", onFoot = "Mowing" } }), "Mowing", "mowing is walked")
 	-- the on-foot jobs are real jobs, and every delivery job starts with a Delivery route

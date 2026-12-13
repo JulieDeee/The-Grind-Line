@@ -933,6 +933,7 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-A6 | Weekly goals: this week's three goals counted from real server events (8 jobs, 3 at Excellent, an Evening Social); 90% jobs didn't count as Excellent; all three gave the Sunglasses once and 1 week on the profile; the Community card showed it | ✅ 2026-12-13 |
 | N-A7 | Economic framework (10.5): prices in hours-of-play bands, no compounding from employees, operating costs and offline income off, business balances private, and nothing in the game reads it yet | ✅ Lune |
 | N-A8 | 10.6 regression, everything together (version 469): all 22 changed files matched Studio; natural on-duty calls with no course: 0 of 7 car washes; during the course: 3 of 7; the course refused below skill level 3; a perfect car wash paid as before with analytics (pay, tip, times, onboarding); a purchase; weekly goal progress; no errors in the console | ✅ 2026-12-13 |
+| N-A10 | Your review requests (version 470): the cha-ching at volume 0.4; a Hardware Delivery ridden to Hartwell's counter, then "Deliveries are on foot" once the box was picked up | ✅ 2026-12-13 |
 | N-A9 | Two players in Studio (Milestone 10 code): the same goals and featured skill, separate progress | ⏳ not run; the open two-player test server predates Milestone 10 |
 
 ### N-C. Still to test (⏳): your part

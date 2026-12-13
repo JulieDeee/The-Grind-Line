@@ -159,6 +159,17 @@ to earn, spend, save and reinvest.
 | **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | **Done 2026-12-13** (no gameplay) |
 | **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | **Done 2026-12-13** (version 469; one player; the two-player run is open, N-A9). [MILESTONE_10_CLOSEOUT.md](MILESTONE_10_CLOSEOUT.md) |
 
+### Your requests during review (2026-12-13, place version 470)
+
+- **The cha-ching is quieter:** volume 0.7 → 0.4.
+- **Single deliveries can be ridden to the shop.** Hardware, Grocery and Threads deliveries work
+  the same way.
+  - You can ride your bike to the counter.
+  - From the pickup to the door is still on foot. That's the timed part, so the tips and minimum
+    times are unchanged.
+  - In Studio, during a Hardware Delivery the bike rode to Hartwell (speed 26). After picking up
+    the box, getting back on was refused with "Deliveries are on foot".
+
 ### 10.1 results: what is measured
 
 `Server/MetricsService` logs to Roblox's AnalyticsService (Creator Hub → Analytics). It only

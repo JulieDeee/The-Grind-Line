@@ -983,7 +983,7 @@ function HudController.Start()
 	local chaChing = Instance.new("Sound")
 	chaChing.Name = "CashSound"
 	chaChing.SoundId = Sounds.Cash
-	chaChing.Volume = 0.7
+	chaChing.Volume = 0.4 -- (0.7 was a little loud, 2026-12-13)
 	chaChing.Parent = SoundService
 	-- the background sounds dip while it plays (it plays as a copy, so it says when it started)
 	chaChing:AddTag(Ambience.KEEP_AUDIBLE_TAG)
