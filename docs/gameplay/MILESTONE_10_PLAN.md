@@ -1,0 +1,487 @@
+# Milestone 10 plan: economy, progression and retention review (proposal for review, 2026-12-13)
+
+**State:** proposal for your review. Nothing is built, and **no payout, price, XP threshold or
+requirement changes** until you approve the adjustments in section 9. Milestone 9 is approved
+([MILESTONE_9_CLOSEOUT.md](MILESTONE_9_CLOSEOUT.md)).
+
+**Aim:** check that Maplewood's economy and progression hold up, fix what doesn't with the
+smallest changes, add gentle reasons to come back, and set the economic rules Westbridge will be
+built on. Then move on to Westbridge.
+
+**Ground rules (yours):** no rebirths, no mandatory daily tasks, no progress resets, no penalties for
+being away, no unnecessary grinding and no pay-to-win. No Robux purchases are built.
+
+## Contents
+
+1. [How the numbers were found](#1-how-the-numbers-were-found)
+2. [The audit: what Maplewood costs and pays today](#2-the-audit-what-maplewood-costs-and-pays-today)
+3. [Earnings per hour](#3-earnings-per-hour)
+4. [Time to Level 10](#4-time-to-level-10)
+5. [Skill levels and certifications](#5-skill-levels-and-certifications)
+6. [Can players afford equipment, the bicycle and cargo?](#6-can-players-afford-equipment-the-bicycle-and-cargo)
+7. [Money after Level 10, exploits and inflation](#7-money-after-level-10-exploits-and-inflation)
+8. [Proposals](#8-proposals)
+9. [Decisions for you](#9-decisions-for-you)
+10. [Phases, time and affected systems](#10-phases-time-and-affected-systems)
+11. [Not in Milestone 10](#11-not-in-milestone-10)
+
+## 1. How the numbers were found
+
+- **The audit reads the real config files** (`Config/Jobs`, `Items`, `Lifestyle`, `Cargo`,
+  `Deliveries`, `DogWalks`, `Quality`, `Skills`, `Levels`, `Calls`). Every price, pay and XP figure
+  below is what the game uses today.
+- **Earnings and pacing come from a model**, the same approach as the Phase 7.1 pacing model
+  (`Util/Pacing`): the expected value of a job when the player takes every call. **It isn't real
+  play.** Session 4 of the testing guide (real pacing) hasn't been done yet, and Studio can't
+  measure it (the test bot can't finish indoor jobs).
+- **Three player profiles:**
+
+| Profile | Time between jobs (call, travel, reward card) | Work speed | Quality | What that means |
+|---|---|---|---|---|
+| Beginner | 90 s | 25% slower than the estimate | 88% | no tip; skill XP ×1 |
+| Intermediate | 60 s | the estimate | 95% | 10% tip; skill XP ×1.25 |
+| Experienced | 45 s | 20% faster (Pro tools, bicycle) | 100% | 20% tip; skill XP ×1.5 |
+
+- **Limits of the model:**
+  - Job lengths are each job's `estimatedSeconds`, not measured times.
+  - Calls are treated as evenly spread over the jobs open at the player's level. The real game
+    offers recently offered job types a little less often.
+  - Running Club XP and lifestyle purchases are left out.
+- Phase 10.1 makes the model a permanent, tested part of the code and adds real measurements from
+  the published game (proposal P1).
+
+## 2. The audit: what Maplewood costs and pays today
+
+### Jobs (23 job types)
+
+Pay is the base pay. Tips add 10% at 95–99% quality and 20% at 100%. "$/min" is pay divided by the
+estimated work time plus 60 s between jobs.
+
+| Level | Job | Pay | XP | Est. work | $/min | Skill XP (base) |
+|---|---|---:|---:|---:|---:|---|
+| 1 | Garden Cleanup | $50 | 25 | 90 s | $20 | Landscaping 25, Customer Service 5 |
+| 1 | Grocery, Hardware, Threads Delivery | $45 | 20 | 60 s | $22 | Logistics 20, CS 10 |
+| 1 | Floor Sweeping | $45 | 20 | 45 s | $25 | Cleaning 20, CS 5 |
+| 1 | Grounds Cleanup | $50 | 25 | 60 s | $25 | Cleaning 25, CS 5 |
+| 2 | Lawn Mowing | $75 | 35 | 90 s | $30 | Landscaping 35, CS 5 |
+| 2 | Car Wash | $100 | 45 | 120 s | $33 | Automotive Care 45, CS 5 |
+| 3 | Dog Walking | $100 | 45 | 115 s | $34 | Animal Care 45, CS 5 |
+| 4 | Group Dog Walk | $125–$175 (by dogs) | 55–75 | 130 s | $39 | Animal Care 55, CS 5 |
+| 4 | Window Cleaning | $125 | 55 | 100 s | $46 | Cleaning 30, Property Maintenance 25, CS 5 |
+| 5 | Threads and Grocery Route (2 packages; 3 from L7) | $90 ($135) | 40 (60) | 70 s | $41 | Logistics 40, CS 15 |
+| 5 | Leaf Blowing | $150 | 65 | 90 s | $60 | Landscaping 65, CS 5 |
+| 6 | Hardware Route (2; 3 from L8) | $100 ($150) | 45 (65) | 75 s | $44 | Logistics 40, CS 15 |
+| 6 | Grounds Gardening | $175 | 75 | 180 s | $43 | Landscaping 75, CS 10 |
+| 6 | **Apartment Cleaning** | $175 | 75 | **60 s** | **$87** | Cleaning 75, CS 5 |
+| 7 | Grounds Mowing | $225 | 95 | 210 s | $50 | Landscaping 95, CS 10 |
+| 7 | **Fence Painting** | $200 | 85 | **60 s** | **$100** | Property Maintenance 85, CS 5 |
+| 8 | **Pressure Washing** | $250 | 100 | **75 s** | **$111** | PM 70, Cleaning 30, CS 5 |
+| 9 | Full Grounds Gardening | $400 | 160 | 300 s | $66 | Landscaping 160, CS 10 |
+| 9 | **House Cleaning** | $300 | 120 | **90 s** | **$120** | Cleaning 120, CS 5 |
+| 10 | Main Street Route (4 packages) | $225 | 100 | 130 s | $71 | Logistics 90, CS 25 |
+
+**Findings:**
+- **XP is consistent:** about 0.4–0.45 XP per $1 of pay on every job.
+- **Pay per minute isn't.** From Level 6 the four short jobs (in bold) pay about twice as much per
+  minute as the long ones opened at the same level. Full Grounds Gardening ($400 for 5 minutes)
+  earns about half as much per minute as House Cleaning ($300 for 1½ minutes). Players who notice
+  will feel the big jobs are a bad deal. **This rests on estimated times**, so it's measured
+  before anything changes (P1, P3).
+
+### Prices
+
+| What | Items | Prices | Opens | Total |
+|---|---|---|---|---:|
+| Professional equipment (Pro tier; Standard tools are free) | 9 | $150–$600 | Levels 2–9 | $2,900 |
+| Cruiser Bicycle | 1 | $300 | Level 5 | $300 |
+| Cargo: Front Cargo Basket, Rear Rack and Panniers | 2 | $100 each | Levels 5 and 7 | $200 |
+| Clothing (Threads) | 10 | $35–$200 | Levels 2–10 | $865 |
+| Accessories (one given at Level 10: the cap) | 6 | $0–$120 | Levels 2–10 | $260 |
+| Furniture: three collections of 12 (one piece per spot in the studio) | 36 | $25–$300 | Levels 2–10 | $1,595 a collection |
+
+- **Pro equipment makes jobs quicker, never better paid** (pay and XP don't depend on tools). The
+  bicycle makes travel quicker and opens delivery routes; cargo adds packages per route.
+- **A complete set for one player:** every tool, the bicycle and cargo ($3,400), one furnished
+  studio ($1,595), the whole wardrobe ($865) and the accessories ($260): **$6,120.**
+- Every item is in cash; lifestyle items already carry a `currency` field, ready for Robux-only
+  items later.
+
+## 3. Earnings per hour
+
+Pay plus tips, accepting every call:
+
+| Level | Beginner | Intermediate | Experienced |
+|---:|---:|---:|---:|
+| 1 | $1,000 | $1,520 | $2,120 |
+| 3 | $1,190 | $1,780 | $2,490 |
+| 5 | $1,510 | $2,250 | $3,150 |
+| 7 | $1,860 | $2,770 | $3,860 |
+| 9 | $2,250 | $3,330 | $4,640 |
+| 10 | $2,300 | $3,400 | $4,730 |
+
+- **Income doubles from Level 1 to Level 10, and skill roughly doubles it again.** An experienced
+  player earns about twice what a beginner earns at the same level. That gap comes from skill
+  (speed and quality), not from purchases, which is the right shape.
+- **Cherry-picking doesn't pay.** A Level 9–10 player who declines everything except the three
+  best-paid jobs per minute makes about $4,000–4,100 an hour, against about $4,700 for taking every
+  call, because each decline costs about 25 seconds (the 20-second wait and the ring). Declining
+  costs no stars, and that's fine.
+
+## 4. Time to Level 10
+
+Target: **about 30–60 minutes** (your brief; the roadmap says "about 1 hour").
+
+| Profile | Level 5 | Level 10 | Jobs | Cash earned by then |
+|---|---:|---:|---:|---:|
+| Beginner | 31:51 | **108:17** | 33 | $3,040 |
+| Intermediate | 23:26 | **80:05** | 33 | $3,360 |
+| Experienced | 18:14 | **62:25** | 33 | $3,650 |
+
+- **Every profile is over the target.** Even the experienced player takes slightly over an hour.
+- **Levels 6–9 are the slow part:** they take about 60% of the time.
+- **Options** (model figures, same three profiles):
+
+| `XP_TO_NEXT` (levels 1→2 … 9→10) | Total XP | Beginner | Intermediate | Experienced | Cash by Level 10 (Intermediate) |
+|---|---:|---:|---:|---:|---:|
+| Today: 25, 60, 90, 120, 150, 180, 210, 240, 270 | 1,345 | 108 min | 80 min | 62 min | $3,360 |
+| A, gentle: 25, 60, 80, 100, 120, 140, 160, 180, 200 | 1,065 | 87 min | 64 min | 50 min | $2,650 |
+| B, to the target: 25, 50, 70, 85, 100, 115, 130, 145, 160 | 880 | 73 min | 54 min | 42 min | $2,190 |
+
+- **Recommendation: B.** It puts the intermediate player inside 30–60 minutes and the experienced
+  one well inside. A beginner still takes about 73 minutes, which is fine for someone learning.
+  - **Nobody loses anything.** Levels come from total XP, so a player below Level 10 moves up.
+    Nobody moves down, and Level 10 players are unaffected.
+  - **Less cash at Level 10** ($2,190 instead of $3,360 for the intermediate player). Section 6
+    shows the tools and bicycle are still affordable soon after.
+- Real session timings (P1) can confirm it before or after the change. B is a one-line change that
+  can be reversed.
+
+## 5. Skill levels and certifications
+
+Skill XP by Level 10, with today's curve:
+
+| Skill | Beginner | Intermediate | Experienced |
+|---|---|---|---|
+| Landscaping | 389 (L2) | 487 (L2) | 584 (L3) |
+| Cleaning | 265 (L2) | 332 (L2) | 398 (L2) |
+| Logistics | 281 (L2) | 352 (L2) | 422 (L2) |
+| Customer Service | 243 (L2) | 304 (L2) | 365 (L2) |
+| Animal Care | 173 (L1) | 216 (L2) | 259 (L2) |
+| Property Maintenance | 130 (L1) | 162 (L1) | 195 (L1) |
+| Automotive Care | 99 (L1) | 124 (L1) | 149 (L1) |
+
+- **Courses and certificates come after Level 10.** That's intended: a course needs skill level 3
+  and a certificate level 5. They give Maplewood a purpose after the player reaches Level 10.
+- **After Level 10, hours of play to reach skill level 5** (the certificate):
+
+| Skill | Taking every call (Intermediate) | Focusing on the skill (declining other calls) |
+|---|---:|---:|
+| Landscaping | 3.2 h | 1.5 h |
+| Cleaning | 4.8 h | 1.6 h |
+| Logistics | 5.4 h | 1.9 h |
+| Property Maintenance | 8.0 h | 2.0 h |
+| Customer Service | 7.4 h | 7.4 h (every job gives it) |
+| Animal Care | 14.5 h | 3.5 h |
+| **Automotive Care** | **32 h** | **6.3 h** |
+
+- **Two skills are starved.**
+  - **Automotive Care** has one job (Car Wash) out of 23. A player focusing on it declines about
+    22 calls per car wash.
+  - **Animal Care** has two jobs (Dog Walking and Group Dog Walk).
+- **Customer Service gets only 5–25 XP a job.**
+- **Skill level 10 (10,000 XP) is a long-term goal:** 3–9 hours for the well-served skills when
+  focusing, 20–40 hours for Animal Care, Automotive Care and Customer Service. As a recognition
+  goal with no gameplay attached, that's acceptable, but Automotive Care is clearly out of line.
+- **The certification requirements themselves are sound:** level 5, the course, 90% average over at
+  least 5 rated jobs. The 90% bar matches what an intermediate player already does (95%).
+- **Recommendation (P4):**
+  - **Keep the thresholds and requirements.**
+  - **Fix the reach of the thin skills without new pay:** while a course is active, about half of
+    calls are for the course's skill ("course focus").
+  - **Add Automotive Care and Animal Care work in Westbridge,** where the roadmap already plans
+    automotive detailing and pet care.
+
+## 6. Can players afford equipment, the bicycle and cargo?
+
+Cash earned (before spending) when each item opens, Beginner / Intermediate, today's curve:
+
+| Item | Price | Opens | All tools, bike and cargo opened so far | Earned by then |
+|---|---:|---:|---:|---:|
+| Pro Gardening Kit | $150 | L2 | $150 | $53 / $59 |
+| Car Detailing Kit, Wide-Deck Mower | $200, $250 | L3 | $600 | $183 / $203 |
+| Multi-Dog Leash | $250 | L4 | $850 | $379 / $419 |
+| Cruiser Bicycle, Front Cargo Basket, Pro Squeegee | $300, $100, $250 | L5 | $1,500 | $644 / $711 |
+| Pro Leaf Blower | $350 | L6 | $1,850 | $978 / $1,080 |
+| Rear Rack and Panniers, Pro Vacuum | $100, $400 | L7 | $2,350 | $1,382 / $1,526 |
+| Pro Paintbrush | $450 | L8 | $2,800 | $1,859 / $2,052 |
+| Pro Pressure Washer | $600 | L9 | $3,400 | $2,410 / $2,659 |
+
+- **Useful purchases are affordable during normal progression.** A player who buys the bicycle and
+  basket first has them at about Level 5–6. Players choose which tools matter to them, and
+  everything is owned about 20–30 minutes after Level 10.
+- **With curve B** the bicycle still comes at about Level 5–6: an intermediate player has earned
+  $554 by Level 5 and $800 by Level 6 (against $711 and $1,080 today). The basket and panniers are
+  cheap, and cargo is reachable when it opens.
+- The Phase 7.1 model agrees: a balanced buyer owns every tool after about 100 minutes; a
+  tools-first buyer after about 87.
+- **Recommendation: no price changes in Maplewood.** One optional tweak (D6): the Pro Gardening
+  Kit opens at Level 2, when the player has earned about $55 of its $150, so the shop shows
+  something nobody can buy for a few minutes. Leave it (a goal to save for) or move it to Level 3.
+
+## 7. Money after Level 10, exploits and inflation
+
+### The main risk: nothing left to spend on
+
+- After Level 10 a player earns **$2,300–4,700 an hour** and has bought everything in about 1–2
+  hours.
+- From then on, cash only piles up. A player who keeps playing for 3–15 hours after Level 10 would
+  hold about **$10,000–50,000** by the time Westbridge opens.
+- **Why it matters:**
+  - if Westbridge's first prices are set as though players arrive with nothing, long-time players
+    will skip its early goals;
+  - if prices are set for the rich, new players can't afford anything.
+- **The fix is in Westbridge's design, not in taking money away.**
+  - Prices are anchored in hours of play at the level (section 8, P7).
+  - There are a few aspirational purchases: vehicles, a business and private property.
+  - No taxes, upkeep, decay or penalties on Maplewood savings.
+
+### Exploit and abuse review
+
+| Risk | Today | Proposal |
+|---|---|---|
+| Dev actions (set level, cash, skill XP) reachable in the live game | ✅ Connected only when `RunService:IsStudio()` | none |
+| A job paying twice | ✅ The job is removed before payment; one finish per job | none |
+| Faking work (clearing spots from afar or too fast) | ✅ The server checks reach, rate and a minimum time for every spot | none |
+| Speed or teleport hacks shortening travel or winning delivery time tips | ⚠️ Deliveries have a minimum time; movement isn't server-authoritative | Evaluate Roblox's **Server Authority** before Westbridge vehicles (it blocks speed and fly hacks); not in Milestone 10 |
+| Cherry-picking calls | ✅ Not profitable (section 3) | Course focus (P4) and the featured skill (P6) must keep it unprofitable; tested |
+| Quit-and-redial loops | ✅ Star loss and growing waits after repeated quits | none |
+| Buying without the cash or level | ✅ Checked on the server | none |
+| Duplicating money across servers | ✅ ProfileStore session locking | none |
+| Leaderboard farming | ✅ No rewards for placement; weekly writes only go up | none |
+| Future: Robux bought as cash, trading, gifting | n/a | Never sell cash for Robux (P8); no trading or gifting in Milestone 10 |
+| Future: business income and employees compounding | n/a | Built into the Westbridge rules (P7): employee pay is a share of the job; no offline income without your approval; hourly caps |
+
+## 8. Proposals
+
+### P1. Measure real play (Phase 10.1)
+
+Studio can't measure real pacing, and testing session 4 is still open. Instrument the published
+game with **AnalyticsService**, Roblox's built-in analytics (dashboards in Creator Hub; no
+external services):
+- **Economy events** for every cash source (job pay, tips, route pay) and sink (each shop
+  category), so the dashboard shows money in and out by level.
+- **A progression funnel** (Level 2 → Level 10) with time played, to see where players stall or
+  leave.
+- **Custom events** for each finished job: job, seconds from accepting to finishing, quality.
+  They give real job lengths to replace `estimatedSeconds` in the model.
+- This stays inside Roblox's limits: at most 10 funnels, 100 event names, 3 custom fields an event.
+
+Also make the model permanent: `Util/EconomyModel` (built on `Util/Pacing`) with Lune tests. They
+print the tables in sections 3–6 from the real configs, so every later price or pay change is
+checked against the targets automatically.
+
+### P2. Level-10 pacing
+
+Adopt XP curve **B** (section 4). It's the only progression threshold change proposed.
+
+### P3. Pay per minute (after real job lengths are in)
+
+- **Rule:** each job's pay follows its real length, so pay per minute rises smoothly with the level
+  and no job is a bad deal.
+- **Recommended, "raise only":** pay goes up on the long jobs that are underpaid (Grounds Gardening,
+  Grounds Mowing, Full Grounds Gardening, Garden Cleanup). No job's pay goes down, so no player
+  ever sees a pay cut.
+  - Cost: about 5–10% more income in Levels 6–10. It's covered by the Westbridge price anchoring
+    (P7).
+  - The exact new figures come to you for approval once real lengths exist (after P1, or from your
+    session 4).
+- **Alternative, "balanced":** raise the long jobs and lower the four short ones, keeping income per
+  hour the same.
+
+### P4. Skill progression
+
+- **Keep** the skill thresholds (0 … 10,000) and the certification requirements. They become
+  confirmed rather than provisional.
+- **Course focus:** while a player is on a course, about half of their calls are for that skill's
+  jobs (the rest stay random). It's a probability change only:
+  - pay, XP and skill XP are unchanged;
+  - other work stays open;
+  - it ends with the course.
+  - Effect: Automotive Care's course (3 car washes) takes about 17 minutes instead of about 3
+    hours.
+  - Course focus only starts once a player is enrolled. Reaching skill level 3 in a thin skill
+    first is what the featured skill of the day (P6) is for.
+- **Westbridge note:** plan Automotive Care and Animal Care assignments there. Automotive detailing
+  and pet care are already on the roadmap's first-business list.
+
+### P5. Affordability
+
+No Maplewood price changes. D6 is the one optional tweak (the Pro Gardening Kit's level).
+
+### P6. Reasons to come back, never obligations
+
+All optional, all without streaks, missed-day penalties or anything that expires and is lost.
+Existing hooks already help: the hourly Running Club, the Evening Social and the weekly Community
+Board.
+
+| Feature | What it does | Why it's safe |
+|---|---|---|
+| **Featured skill of the day** | One of the seven skills each day (a fixed rotation, so every skill comes round weekly). About 1 call in 4 is for it, and jobs in it give +50% skill XP; the Grind Line shows "Today: Automotive Care". On its day Automotive Care grows about 8 times faster (about 460 skill XP an hour instead of 54), so its course level is about an hour of play away. | No cash, so no inflation. It helps the thin skills. Missing a day costs nothing. |
+| **Welcome back** | After 20+ hours away, the next 3 finished jobs give +50% skill XP (and +50% XP below Level 10). A short message from a regular customer. | It rewards coming back, never punishes being away. It doesn't stack or carry over. |
+| **Weekly goals** | Three optional goals each week from a list, e.g. "Finish 3 jobs for returning customers", "Join a community event", "Earn 95% or more on 3 jobs". Each finished goal stamps a Community card; all three give a weekly badge on the profile. | Cosmetic and recognition only. No streak; an unfinished week just ends. |
+
+- The bonus sizes and the rotation are kept in config, ready for **ConfigService** (Roblox's live
+  configs). Later tuning and A/B tests then need no code change. Code defaults apply if a config is
+  missing.
+
+### P7. The economic framework for Westbridge (design and code foundations; no Westbridge content)
+
+One reusable set of rules, in a new `Config/Economy` and the tested `Util/EconomyModel`:
+
+1. **Income bands by level.** The expected hourly income at each level (Intermediate profile) is the
+   unit for everything else.
+   - Maplewood measures about $2,250 at Level 5 and $3,400 at Level 10.
+   - Proposed Westbridge targets: about $4,500 at Level 11, rising to about $9,000 at Level 20.
+   - Real data (P1) adjusts them.
+2. **Prices in hours of play.** Every price is set as "hours at the level it opens", so Westbridge
+   items cost the same effort whatever a player saved in Maplewood:
+
+| Westbridge item (examples, Proposed) | Opens | Hours of play at that level | About |
+|---|---:|---:|---:|
+| Compact car | 12 | 4–6 h | $20,000–30,000 |
+| Cargo van | 13 | 8–10 h | $45,000–55,000 |
+| Business registration (owner-operated) | 15 | 6–8 h | $40,000–50,000 |
+| First employee (hiring cost; wages from job income) | 16 | 2–3 h | $15,000–20,000 |
+| Private property (first home of your own) | 18+ | 15–25 h | $120,000+ |
+
+   - Maplewood savings shorten a goal, but don't skip several. Nothing is taken away.
+3. **Commercial assignments:** pay = the level band's rate × real length × a cargo factor. Larger
+   cargo needs larger vehicles, so vehicles pay back through bigger jobs, not through multipliers
+   on all pay.
+4. **Vehicles:** price, level, speed, cargo capacity, category and allowed assignments come from the
+   existing `Vehicles`, `Cargo` and `Deliveries` configs.
+   - **Operating costs** (fuel, maintenance, insurance, financing) are fields in the framework,
+     defaulted to zero. Each needs your approval before it's switched on.
+5. **Businesses** (one system, categories by profession):
+   - a registration cost;
+   - revenue from contracts and jobs;
+   - expenses (employee pay and equipment);
+   - profit to the owner.
+   - **No offline income** until you approve it.
+6. **Employees:**
+   - each one's pay is a share of the jobs they finish (e.g. 60%), so a business can never lose
+     money by hiring;
+   - output per hour is capped by the jobs available, so income can't compound without limit.
+7. **Contracts:**
+   - recurring commercial work with a fixed number of jobs and a total;
+   - paid per job finished;
+   - no deposits that can be lost.
+8. **XP past a district's cap:** the roadmap's proposed rule (section 10 there) becomes part of the
+   framework: banked XP can take a player to Level 11 but no further.
+
+Built in Milestone 10:
+- the config shape and its defaults;
+- the model's checks: price-to-hours, income bands, employee share, no compounding;
+- the documentation.
+
+Not built: Westbridge's content, vehicles, businesses, employees and contracts.
+
+### P8. A fair Robux framework (written rules only; nothing sold)
+
+**Principles:**
+- Robux buys **looks and fun, never progress.** It never touches pay, XP, skill XP, levels,
+  certifications, reputation or leaderboards.
+- **No cash for Robux,** directly or as a "bonus".
+- **No paid random items** (crates, spins, luck). That also avoids the PolicyService
+  paid-random-item restrictions entirely.
+- Everything that affects play stays buyable with cash. Robux-only items are cosmetic alternatives,
+  never better versions.
+- **Clear prices,** no countdown pressure, no "limited" fear-of-missing-out bundles aimed at
+  children.
+
+**Possible catalog** (all Proposed, later):
+
+| Category | Examples | Type |
+|---|---|---|
+| Home | Robux-only furniture collections and wall art | Developer products or game passes per collection |
+| Clothing | Designer Threads lines, seasonal outfits | Developer products |
+| Bicycle and vehicle looks | Paint, baskets with patterns, bells | Developer products |
+| Phone | Phone cases, wallpapers, ringtones | Developer products |
+| Supporter pass | A name badge on the profile and a supporter outfit | Game pass |
+| Private servers | Roblox's built-in private servers | Roblox setting |
+
+- **Ready already:** items have a `currency` field and the Shopping app can show a Robux price.
+- **Purchases later need:**
+  - `MarketplaceService` with a receipt handler (`ProcessReceipt`), each purchase granted once;
+  - a purchase history in the save;
+  - age-appropriate wording;
+  - a refund and restore process.
+- **Free income from Premium Payouts:** Roblox pays for time spent by Premium players. It rewards
+  making the game enjoyable, not monetizing it.
+
+### P9. Exploit and inflation safeguards
+
+- Tests in the economy model fail if:
+  - cherry-picking ever beats taking every call;
+  - a Westbridge price falls outside its hours-of-play band;
+  - employee or contract income could compound.
+- **Server Authority** is evaluated in the pre-Westbridge performance work (the roadmap's existing
+  requirement), not in Milestone 10.
+
+## 9. Decisions for you
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | Instrument the published game with AnalyticsService (economy events, a Level 2–10 funnel, job length events) | Yes |
+| D2 | Level-10 XP curve: today, A (gentle) or B (to the target) | **B** (25, 50, 70, 85, 100, 115, 130, 145, 160) |
+| D3 | Pay per minute: "raise only" (no pay cuts) or "balanced"; figures to come after real job lengths | Raise only; figures for your approval later |
+| D4 | Confirm skill thresholds and certification requirements as they are (no longer provisional); course focus (half of calls in the course's skill) | Confirm; yes to course focus |
+| D5 | Retention: featured skill of the day, welcome back, weekly goals (any or all) | All three |
+| D6 | Pro Gardening Kit: leave at Level 2 or move to Level 3 | Leave it (a goal to save for) |
+| D7 | Westbridge framework: income bands, prices in hours of play, employee pay as a share, no offline income without approval, operating costs off by default | Approve the rules; the example prices stay Proposed |
+| D8 | Robux framework principles (P8), nothing sold yet | Approve |
+| D9 | Course price: courses stay free (they were free "until Milestone 10") | Free; Westbridge's advanced courses can have a cost |
+
+## 10. Phases, time and affected systems
+
+Times are development time for Claude. Each phase ends as usual: tests, Studio check, save,
+commit, push, docs.
+
+| Phase | What | Needs | Time |
+|---|---|---|---|
+| **10.1 Measurement and the model** | `Util/EconomyModel` and its Lune tests (sections 3–6 from the real configs); AnalyticsService economy events, the progression funnel and job length events; no gameplay change | D1 | 3–4 h |
+| **10.2 Maplewood adjustments** | XP curve B; course focus; the confirmed thresholds; D6 if chosen. P3's pay figures come separately once real lengths exist. | D2, D4, D6 | 2–3 h |
+| **10.3 Retention** | Featured skill of the day, welcome back, weekly goals (server rules, Grind Line and Community app lines, saves), values ready for ConfigService | D5 | 5–7 h |
+| **10.4 Westbridge economic framework and Robux rules** | `Config/Economy` and model checks (bands, price-to-hours, employee share, no compounding, banked XP rule as a tested function); the Robux framework doc; no content | D7, D8 | 3–4 h |
+| **10.5 Testing and closeout** | Lune, Studio (one and two players), the checklist's Part N and a guide session, the closeout | — | 2–3 h |
+
+**Total: about 15–21 hours of development,** plus your published-game check of the analytics and
+retention features. P3's pay figures can arrive during Westbridge work without holding it up.
+
+**Affected systems:**
+
+| Area | Files | Change |
+|---|---|---|
+| Levels | `Config/Levels` | XP curve (D2) |
+| Calls | `CallService`, `Config/Calls` | course focus and the featured skill's call weight |
+| Jobs and skills | `JobService`, `Config/Skills` | featured-skill and welcome-back skill XP bonus (pay untouched) |
+| Analytics (new) | `Services/MetricsService` (new; it wraps Roblox's AnalyticsService), `JobService`, `InventoryService`, `ProgressionService` | events only |
+| Retention (new) | `Services/RetentionService`, `Config/Retention`, `Util/Retention` (pure, tested); `Data/Template` (`Retention = { LastSeen, WelcomeJobs, Week, Goals }`) | new save fields with defaults; no migration risk |
+| Phone | Grind Line (featured skill line), Community app (weekly goals card), profile (weekly badge) | display |
+| Economy framework (new) | `Config/Economy`, `Util/EconomyModel`, tests | no gameplay effect |
+| Docs | this plan, the roadmap, the checklist, the testing guide, the closeout | |
+
+## 11. Not in Milestone 10
+
+- Westbridge content: the district, commercial assignments, cars and vans, businesses, employees,
+  contracts, private property.
+- Any Robux purchase, game pass or developer product.
+- Fuel, maintenance, insurance and financing (fields only, off).
+- Rebirths, resets, mandatory dailies, streaks, penalties for being away.
+- Pay changes before you approve the figures (P3).
+- StreamingEnabled, lighting or shadow changes.
+
+Outstanding checks from earlier milestones stay open and unchanged: the published-game,
+persistence and physical-device checks of Milestones 7, 7A, 7B, 8 and 9 (including M-C4, the
+certificate wall on a second player's own screen), and testing guide session 4 (real pacing),
+which would also confirm D2.

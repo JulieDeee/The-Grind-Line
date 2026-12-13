@@ -914,6 +914,7 @@ check passed. No script errors (only Roblox's "Studio access to APIs" notices).
 | M-C1 | Skill levels, a course in progress (with its count), finished courses and certificates are all still there after leaving and rejoining | ⏳ |
 | M-C2 | A course and a certificate earned through real play (no dev panel) | ⏳ |
 | M-C3 | On your phone: the Training Center and Certification Office prompts, the desk sheet, the Skills app's Career tab, and the wall are readable | ⏳ |
+| M-C4 | Two players, the second player's own screen: the certificate wall shows both certified players, newest first (the Studio two-player test checked the wall on the server and on Player1's screen only; this limitation was accepted on 2026-12-13) | ⏳ |
 
 ## Part E: deferred
 

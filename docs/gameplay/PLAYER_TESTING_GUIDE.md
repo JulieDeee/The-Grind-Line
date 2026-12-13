@@ -202,6 +202,7 @@ several play sessions. Landscaping jobs (Gardening, Lawn Mowing) get there faste
 | 6.5 | Read Skills → Career → "Your next steps". | Suggestions that match what you've actually been doing. Every job stays open. |
 | 6.6 | Once the skill is level 5 with at least 5 rated jobs averaging 90% or better, press E at the Certification Office desk (south wing) and get certified. | "You're now a Certified …". Your name on the wall. The certificate on My Skills, Career and your profile. |
 | 6.7 | Leave and rejoin. | Levels, the course and the certificate are all still there; your name is back on the wall. |
+| 6.8 | With a second account (or a friend) also certified, each looks at the Certification Office wall on their own screen. | Both names, newest first, on both screens. |
 
 ## Sending the results
 

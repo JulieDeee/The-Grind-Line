@@ -4,10 +4,12 @@ Plan: [MILESTONE_9_PLAN.md](MILESTONE_9_PLAN.md). Checklist: Part M of
 [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md). Your sessions: guide session 6 in
 [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md).
 
-**State:** development complete, **for your review**. Studio testing with one and two players is
-done and passed. Published-game and phone checks are open (below), as for Milestones 7, 7A, 7B
-and 8. Milestone 10 doesn't start
-until you've reviewed this closeout.
+**State:** development complete and approved 2026-12-13, with the changes below accepted.
+Studio testing with one and two players is done and passed. The accepted limitation: in the
+two-player test the wall was checked on the server and on Player1's screen, not on Player2's
+screen; that check is M-C4. Published-game and phone checks are open (below), as for Milestones 7, 7A, 7B
+and 8. Milestone 10 is proposed in
+[MILESTONE_10_PLAN.md](MILESTONE_10_PLAN.md) and doesn't start until you approve it.
 
 ## What was built
 
@@ -56,7 +58,8 @@ Automated tests: 257 pass. stylua clean; selene has only the old Apartment warni
 ## Still open (kept in the master checklist and the testing guide)
 
 - **M-C, the published game:** levels, courses and certificates kept after rejoining; a course and
-  certificate earned through real play; readability on your phone.
+  certificate earned through real play; readability on your phone; the wall on a second player's
+  own screen (M-C4).
 - Earlier milestones' published-game, persistence and physical-device checks (Parts K and L-C) are
   unchanged and still open.
 
