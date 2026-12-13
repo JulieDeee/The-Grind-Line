@@ -929,9 +929,11 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-A2 | Analytics (with `MetricsDebug` on): onboarding steps 1–5, the level funnel and time per level, call answers, a quit, a purchase (cash out), job pay (cash in) and the job's three times all logged | ✅ 2026-12-13 |
 | N-A3 | Analytics in Studio send nothing unless `MetricsDebug` is on | ✅ by code and test |
 | N-A4 | Course focus: during the Automotive Care course, 3 of 9 calls were car washes (about 0.4 expected without); with no car wash customer available, calls carried on with other work | ✅ 2026-12-13 |
-
 | N-A5 | Featured skill: a job building today's skill (Logistics) gave +25% of its skill XP (38 = 20 × 1.5 + 8); pay and XP unchanged; the My Skills card shows the skill and the hours left | ✅ 2026-12-13 |
 | N-A6 | Weekly goals: this week's three goals counted from real server events (8 jobs, 3 at Excellent, an Evening Social); 90% jobs didn't count as Excellent; all three gave the Sunglasses once and 1 week on the profile; the Community card showed it | ✅ 2026-12-13 |
+| N-A7 | Economic framework (10.5): prices in hours-of-play bands, no compounding from employees, operating costs and offline income off, business balances private, and nothing in the game reads it yet | ✅ Lune |
+| N-A8 | 10.6 regression, everything together (version 469): all 22 changed files matched Studio; natural on-duty calls with no course: 0 of 7 car washes; during the course: 3 of 7; the course refused below skill level 3; a perfect car wash paid as before with analytics (pay, tip, times, onboarding); a purchase; weekly goal progress; no errors in the console | ✅ 2026-12-13 |
+| N-A9 | Two players in Studio (Milestone 10 code): the same goals and featured skill, separate progress | ⏳ not run; the open two-player test server predates Milestone 10 |
 
 ### N-C. Still to test (⏳): your part
 
@@ -942,6 +944,7 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-C3 | On your phone: the featured skill card on the Skills app's My Skills tab is readable, and after midnight UTC the next skill shows | ⏳ |
 | N-C4 | Published game: weekly goal progress and the weeks completed are kept after leaving and rejoining, and on Monday (00:00 UTC) new goals start while the weeks and gifts stay | ⏳ |
 | N-C5 | On your phone: the Weekly goals card in the Community app and the emblem on a profile are readable | ⏳ |
+| N-C6 | Two accounts in the published game: the same weekly goals and featured skill, each with their own progress; an event counts for each player who finished it (guide 7.6) | ⏳ |
 
 ## Part E: deferred
 

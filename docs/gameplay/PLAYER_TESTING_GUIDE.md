@@ -204,6 +204,21 @@ several play sessions. Landscaping jobs (Gardening, Lawn Mowing) get there faste
 | 6.7 | Leave and rejoin. | Levels, the course and the certificate are all still there; your name is back on the wall. |
 | 6.8 | With a second account (or a friend) also certified, each looks at the Certification Office wall on their own screen. | Both names, newest first, on both screens. |
 
+## Session 7: Milestone 10, economy and retention (one account over a week, your phone; two accounts for 7.6)
+
+Play normally. Everything here is optional to the player, so check that it never feels like a chore.
+
+| # | Do this | Expected |
+|---|---|---|
+| 7.1 | Open Skills → My Skills. | "Today's featured skill" card: the skill, +25% skill XP, the hours left. Readable on your phone. |
+| 7.2 | Finish a job in the featured skill. | Its skill XP is a quarter higher than usual. Pay and XP are unchanged. |
+| 7.3 | Come back after midnight UTC. | The next skill is featured. Nothing was lost for missing a day. |
+| 7.4 | Start a course at the Training Center, then go on duty for 10 minutes. | About half the calls are in the course's skill. Other work still rings, and it doesn't feel forced. |
+| 7.5 | Open Community → Events and scroll to "Weekly goals · optional". Play toward the three goals over the week, leaving and rejoining in between. | Progress is kept between sessions. Each goal finished shows a toast. All three give a free gift in your things (never put on for you) and "1 week completed". The card and the profile emblem are readable on your phone. |
+| 7.6 | With a second account in the same server, both look at their weekly goals and featured skill. | The same goals and featured skill for both, but each has their own progress. One player's job doesn't count for the other. A community event counts for everyone who finished it. |
+| 7.7 | On Monday (00:00 UTC), open the card again. | New goals. The weeks completed and the gifts are still there. An unfinished week cost nothing. |
+| 7.8 | After a day or two of play, open Creator Hub → your game → Analytics. | The economy events (Cash, Gameplay and Shop), the `Levels` funnel, onboarding and the custom events (JobSeconds, CallAnswer and the rest) appear. |
+
 ## Sending the results
 
 Send Claude the session notes, the FPS and memory numbers with the phone model, the pacing log,

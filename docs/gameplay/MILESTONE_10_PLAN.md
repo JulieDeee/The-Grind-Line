@@ -157,7 +157,7 @@ to earn, spend, save and reinvest.
 | **10.3 Featured Skill of the Day** | A daily rotation through the seven skills; +25% skill XP on finished assignments in it; no cash; shown on the Skills app. | **Done 2026-12-13** (version 466) |
 | **10.4 Weekly Goals** | Three optional goals a week, cosmetic rewards from existing items and a profile emblem, shown in the Community app. | **Done 2026-12-13** (version 468) |
 | **10.5 Frameworks** | Westbridge economic framework (`Config/Economy` and tested rules, no gameplay), the Robux framework, and the security review (the speed-hack weakness and the plan for movement validation before Westbridge). | **Done 2026-12-13** (no gameplay) |
-| **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | |
+| **10.6 Testing and closeout** | Lune, Studio (one and two players), checklist Part N, guide session 7, the closeout. | **Done 2026-12-13** (version 469; one player; the two-player run is open, N-A9). [MILESTONE_10_CLOSEOUT.md](MILESTONE_10_CLOSEOUT.md) |
 
 ### 10.1 results: what is measured
 
