@@ -28,8 +28,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetCalls = "RemoteFunction",
 	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
 	CallAction = "RemoteEvent",
-	-- Client -> server: ("Vibrate", on: boolean) a phone setting. Saved; the player's "Vibrate"
-	-- attribute shows the saved value.
+	-- Client -> server: ("Vibrate" | "EventReminders" | "RotatePortrait" | "PhoneExpanded", on: boolean)
+	-- a phone setting. Saved; the player's attribute of the same name shows the saved value.
 	SetSetting = "RemoteEvent",
 	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, step, clearedCount,
 	-- needed, minimum }; the counts are for the current step: needed is all its spots, minimum what

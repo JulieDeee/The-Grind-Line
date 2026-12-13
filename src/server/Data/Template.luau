@@ -158,6 +158,9 @@ local Template: PlayerData = {
 	Settings = {
 		Vibrate = false,
 		EventReminders = true,
+		-- (Milestone 7B) the phone: follow the device upright while it's open; the bigger sideways phone
+		RotatePortrait = true,
+		PhoneExpanded = false,
 		RemindersOff = {},
 	},
 	Events = {},

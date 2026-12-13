@@ -61,6 +61,7 @@ local CargoConfig = require("../src/shared/Config/Cargo")
 local Cargo = require("../src/shared/Util/Cargo")
 local Deliveries = require("../src/shared/Config/Deliveries")
 local DeliveryRoute = require("../src/shared/Util/DeliveryRoute")
+local PhoneLayout = require("../src/shared/Util/PhoneLayout")
 
 local passed, failed = 0, 0
 
@@ -6679,6 +6680,84 @@ test("routes 7A.5: Mr. Cooper's cargo news only with what it goes on", function(
 	local basketAt7 = allNews(7, { CruiserBicycle = true, FrontCargoBasket = true })
 	eq(basketAt7.RearRackPanniers, MessageTexts.PRODUCT_LINES.RearRackPanniers, "basket at 7: the rack")
 	eq(basketAt7.FrontCargoBasket, nil, "never what's owned")
+end)
+
+-- Milestone 7B: the phone's layouts ---------------------------------------------
+test("phone 7B: desktop keeps today's phone", function()
+	local L = PhoneLayout.choose(false, 1736, 741, true)
+	eq(L.kind, "Desktop", "kind")
+	eq(L.w, 300, "w")
+	eq(L.h, 620, "h")
+	eq(L.full, false, "not full")
+	eq(L.scale, math.clamp(741 * 0.74 / 620, 0.55, 1.05), "today's scale")
+	-- a narrow desktop window is still the desktop phone, and never turns upright
+	eq(PhoneLayout.choose(false, 400, 800, false).kind, "Desktop", "narrow window")
+	eq(PhoneLayout.wantsSensor(false, 400, 800, true, true, false), false, "desktop never rotates")
+end)
+
+test("phone 7B: upright phones fill the screen with body text of 16 px or more", function()
+	-- safe areas measured in Studio's device simulator (UI px), and some smaller and larger phones
+	for _, size in { { 359, 682 }, { 402, 812 }, { 440, 900 }, { 375, 620 }, { 393, 790 } } do
+		local L = PhoneLayout.choose(true, size[1], size[2], false)
+		eq(L.kind, "Portrait", `{size[1]}x{size[2]} kind`)
+		eq(L.full, true, "full")
+		assert(math.abs(L.w * L.scale - size[1]) < 0.01, "fills the width")
+		assert(math.abs(L.h * L.scale - size[2]) < 0.01, "fills the height")
+		assert(PhoneLayout.shown(12, L) >= 16 - 1e-9, `12 px body shows at {PhoneLayout.shown(12, L)}`)
+		assert(L.w >= PhoneLayout.MIN_PORTRAIT_W and L.w <= PhoneLayout.W + 1e-9, `design width {L.w}`)
+	end
+	-- short upright phones drop the big clock, tall ones keep it
+	eq(PhoneLayout.choose(true, 359, 682, false).compact, true, "A06 short")
+	eq(PhoneLayout.choose(true, 440, 900, false).compact, false, "Pro Max tall")
+end)
+
+test("phone 7B: a very narrow phone still gets the widest design it can", function()
+	local L = PhoneLayout.choose(true, 320, 540, false)
+	eq(L.kind, "Portrait", "kind")
+	eq(L.w, PhoneLayout.MIN_PORTRAIT_W, "260 wide")
+	assert(PhoneLayout.shown(12, L) > 14.7, "about 14.8 px")
+end)
+
+test("phone 7B: sideways phones: today's phone, or the expanded one at a readable size", function()
+	local L = PhoneLayout.choose(true, 705, 280, false)
+	eq(L.kind, "Landscape", "kind")
+	eq(L.compact, true, "the short phone")
+	eq(L.h, PhoneLayout.H_COMPACT, "h")
+	eq(L.scale, (280 - 16) / 470, "today's scale")
+	local E = PhoneLayout.choose(true, 705, 280, true)
+	eq(E.kind, "Expanded", "expanded")
+	eq(E.full, true, "full")
+	assert(PhoneLayout.shown(12, E) >= 16 - 1e-9, "16 px body")
+	assert(E.h >= PhoneLayout.MIN_EXPANDED_H, "tall enough for the rail")
+	-- a very short screen trades a little size for the rail's height
+	local short = PhoneLayout.choose(true, 640, 240, true)
+	eq(short.h, PhoneLayout.MIN_EXPANDED_H, "200 high")
+	assert(short.w > PhoneLayout.W + PhoneLayout.RAIL, "wider than the phone and its rail")
+end)
+
+test("phone 7B: tablets keep the phone panel, capped, and never turn upright", function()
+	local L = PhoneLayout.choose(true, 1180, 762, true)
+	eq(L.kind, "Tablet", "iPad landscape")
+	eq(L.full, false, "not full")
+	assert(L.scale <= PhoneLayout.TABLET_MAX, "capped")
+	eq(PhoneLayout.choose(true, 820, 1100, false).kind, "Tablet", "iPad upright is still a panel")
+	eq(PhoneLayout.choose(true, 820, 1100, false).scale, PhoneLayout.TABLET_MAX, "the cap")
+	eq(PhoneLayout.wantsSensor(true, 1180, 762, true, true, false), false, "no rotation")
+end)
+
+test("phone 7B: the screen turns upright only when the player opens it with rotation on", function()
+	eq(PhoneLayout.wantsSensor(true, 705, 280, true, true, false), true, "opened, rotation on")
+	eq(PhoneLayout.wantsSensor(true, 359, 682, true, true, false), true, "same when already upright")
+	eq(PhoneLayout.wantsSensor(true, 705, 280, false, true, false), false, "closed")
+	eq(PhoneLayout.wantsSensor(true, 705, 280, true, false, false), false, "rotation off")
+	eq(PhoneLayout.wantsSensor(true, 705, 280, true, true, true), false, "raised by a call")
+end)
+
+test("phone 7B: the home grid fits at least today's four across", function()
+	eq(PhoneLayout.columns(100, 58, 2), 4, "never fewer than 4")
+	eq(PhoneLayout.columns(367, 58, 2), 6, "the A06 expanded phone: 6")
+	-- every app on today's level-10 phone fits in two rows on the A06 expanded phone
+	assert(#Apps.LIST <= 2 * PhoneLayout.columns(367, 58, 2), "two rows")
 end)
 
 print(`\n{passed} passed, {failed} failed`)

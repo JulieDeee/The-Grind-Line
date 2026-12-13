@@ -1,10 +1,10 @@
 # Phone usability: portrait and landscape (investigation and plan for review)
 
 Written 2026-12-13, after real phone play showed the in-game phone is too small to read in
-landscape. This is the investigation the brief asked for: how the phone works today, the
-recommended implementation, the scripts affected, the risks and the effort. **Nothing is built
-yet.** Milestone 7A wasn't interrupted: it was finished first (development complete, awaiting
-review).
+landscape. Sections 1-7 are the investigation the brief asked for: how the phone works today, the
+recommended implementation, the scripts affected, the risks and the effort. **Approved for
+implementation on 2026-12-13 as Milestone 7B**, with decisions 1-4 below accepted; progress is in
+section 8.
 
 Screenshots: notes folder, `phone-orientation/`.
 
@@ -209,3 +209,94 @@ each (tests, Studio checks, save, commit, report).
    the thumbstick visible over the portrait phone.
 4. **Remember the landscape expand choice** between visits (one more saved setting), or reset it
    each visit. Recommended: remember it.
+
+## 8. Implementation (Milestone 7B)
+
+Approved 2026-12-13 with these decisions: 7B before Milestone 8; one phone with compact landscape,
+expanded landscape and full-screen portrait layouts; desktop unchanged; a saved "Rotate to
+portrait" setting, on by default (to be confirmed on real devices); the expanded choice remembered;
+the full-screen phone stops the character on touch; the open app, tabs and scroll position kept
+through rotation.
+
+### Phase 1: Foundation (done 2026-12-13)
+
+**Built**
+- **`src/shared/Util/PhoneLayout.luau` (new):** the layout rules, pure Luau.
+  - Desktop: unchanged (300 × 620, today's scale).
+  - Tablet: a short side of 500 UI px or more. Today's panel, scale capped at 1.6, never turned
+    upright.
+  - Landscape: today's sideways phone.
+  - Expanded: scale 4/3 (12 px design text shows at 16), or less on screens under 200 design px
+    high.
+  - Portrait: scale = the larger of width ÷ 300 and 4/3 (but never narrower than 260 design px),
+    filling the safe area. Short upright phones drop the big clock, as the short phone does.
+- **`PhoneController`:**
+  - `PreferredInput` decides touch or desktop (Roblox's recommendation), replacing the
+    last-input guess.
+  - **Orientation.** Opening the phone on a touch phone with "Rotate to portrait" on sets
+    `Sensor`; closing it sets `LandscapeSensor`. A phone raised by an **incoming call never
+    changes the orientation**: the call is answered the way the device is held.
+  - **Re-layout on screen changes** is debounced by 0.15 s. Only sizes, positions and visibility
+    change: no instance is rebuilt, nothing is sent to the server. The app body's scroll position
+    is kept as a fraction of its length.
+  - **Full-screen phone (Portrait and Expanded):** no bezel, corners, side switch or notch.
+    - A new `PhoneBackdrop` ScreenGui (display order 9, no insets) covers the world, the HUD and
+      the level-up card edge to edge, and takes stray touches so the camera doesn't move.
+    - `GuiService.TouchControlsEnabled` is off while it's up. Roblox's ControlModule then disables
+      the touch controller, so the character stops; a bike stays ridden. It comes back on close and
+      after a respawn.
+  - **New controls:**
+    - Portrait: rotation and close buttons in the status bar.
+    - Expanded: a left rail with back, the app icon and name, Smaller, home and close. The
+      expanded home screen has the Bank widget on the left, the apps in as many columns as fit
+      (6 on a Galaxy A06), and Smaller, rotation and close under the widget.
+    - Landscape: two chips beside the phone, "🔍 Bigger phone" and "🔄 Rotate: On/Off", at
+      44 screen px tall.
+  - Turning rotation off from the upright phone also turns on the expanded phone, so the
+    sideways phone is readable straight away.
+  - **The call screen** has three layouts:
+    - tall;
+    - short, now with the caller's words whenever they fit (so they show in portrait on a
+      Galaxy A06);
+    - wide: three columns (caller, job, Decline and Answer) for the expanded phone.
+  - **The home app grid** is now a padded ScrollingFrame. On desktop and on today's touch phone
+    it doesn't scroll and looks the same as before.
+  - **`PhoneController.IsFullScreen()` and `FullScreenChanged`** are new, and the Phone
+    ScreenGui has a `FullScreen` attribute.
+- **Saved settings:** `Settings.RotatePortrait` (default on) and `Settings.PhoneExpanded`
+  (default off), in the save template. Old saves get them through Reconcile. They are accepted by
+  `SetSetting` and published as player attributes, like Vibrate.
+- **Notices held while the full-screen phone is up:**
+  - The level-up card waits, as it does for a ringing call.
+  - Achievement notices queue until the phone goes down.
+  - A card already on screen is covered and is still there when the phone closes.
+- **Tests:** 7 new PhoneLayout tests: every device's layout; body text of at least 16 px upright
+  and expanded; the tablet cap; when the screen may turn upright; the grid columns. 235 passed,
+  0 failed.
+
+**Checked in Studio** (Galaxy A06, then iPhone 17 Pro, in the device simulator; screenshots in the
+notes folder, `phone-orientation/7b-phase1/`):
+
+| Check | Result |
+|---|---|
+| Touch is detected (`PreferredInput` Touch); the sideways phone shows its chips | ✅ |
+| Opening sets `Sensor`; rotating to portrait gives the full-screen phone (A06: 269 × 495 design, scale 1.333, 12 px text at 16.0; iPhone 17 Pro: 300 × 538, scale 1.337) | ✅ |
+| Backdrop on, touch controls off while full-screen; both restored on close | ✅ |
+| A call arriving while upright shows in portrait with the caller's words; rotating mid-call keeps it ringing in the sideways layout | ✅ |
+| "Bigger phone": the expanded app (rail) and home (6 × 2 grid, all 11 apps); the wide call screen; answering it closes the phone and starts the job | ✅ |
+| The setting is remembered: reopening went straight to the expanded phone on Grind Line | ✅ |
+| Rotating with Grind Line scrolled halfway: same app, same position (0.50 → 0.50) in both directions; the job stayed active throughout | ✅ |
+| Rotation off from the upright phone: the simulator turned back to landscape on its own, the expanded phone came up, and both settings were saved | ✅ |
+| A respawn with the full-screen phone open: the phone stays, touch controls stay off until it closes, then come back | ✅ |
+| Desktop: same size, scale and icon positions as before (first icon at the same screen pixel), no grid scrolling | ✅ |
+| Console: no errors | ✅ |
+
+**Not yet checked (later phases or real devices)**
+- Text in the apps is still today's sizes. On the upright and expanded phone, 12 px body text
+  shows at 16, but 10–11 px captions show at 13–15. Phase 2 raises them.
+- Some text is still truncated, for example a long job name on the wide call card. Phase 2 makes
+  it wrap.
+- The character stopping relies on Roblox's ControlModule. Its source was read in Studio: touch
+  controls disabled with touch input means the touch controller is disabled. It still needs a
+  thumbstick test on a real phone, as do rotation lock and the feel of switching orientation.
+- Place saved (version 435).

@@ -63,6 +63,9 @@ local function publishAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("Stars", data.Stars)
 	player:SetAttribute("Vibrate", data.Settings.Vibrate)
 	player:SetAttribute("EventReminders", data.Settings.EventReminders ~= false)
+	-- (7B) the phone's layout settings
+	player:SetAttribute("RotatePortrait", data.Settings.RotatePortrait ~= false)
+	player:SetAttribute("PhoneExpanded", data.Settings.PhoneExpanded == true)
 	-- Fitness (Milestone 5A.3): the level first, as MovementService picks up the speed when
 	-- FitnessXP changes.
 	local fitnessXp = data.Fitness and data.Fitness.XP or 0
@@ -167,7 +170,12 @@ function PlayerDataService.Start()
 	local settingsLimiter = RateLimiter.new(4, 1)
 	Net.event("SetSetting").OnServerEvent:Connect(function(player: Player, name: unknown, value: unknown)
 		if
-			(name ~= "Vibrate" and name ~= "EventReminders")
+			(
+				name ~= "Vibrate"
+				and name ~= "EventReminders"
+				and name ~= "RotatePortrait"
+				and name ~= "PhoneExpanded"
+			)
 			or type(value) ~= "boolean"
 			or not settingsLimiter:allow(player)
 		then
@@ -176,6 +184,10 @@ function PlayerDataService.Start()
 		PlayerDataService.update(player, function(data)
 			if name == "Vibrate" then
 				data.Settings.Vibrate = value
+			elseif name == "RotatePortrait" then
+				data.Settings.RotatePortrait = value
+			elseif name == "PhoneExpanded" then
+				data.Settings.PhoneExpanded = value
 			else
 				data.Settings.EventReminders = value
 			end

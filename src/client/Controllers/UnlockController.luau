@@ -896,8 +896,9 @@ end
 
 local function show(card: Card)
 	current = card
-	-- the job's or the run's own reward card goes first, and a ringing call (7.5)
-	while os.clock() < waitUntil or PhoneController.IsRinging() do
+	-- the job's or the run's own reward card goes first, a ringing call (7.5), and the full-screen
+	-- phone (7B: the card would be behind it; it shows once the phone goes down)
+	while os.clock() < waitUntil or PhoneController.IsRinging() or PhoneController.IsFullScreen() do
 		task.wait(0.25)
 	end
 	if current ~= card then

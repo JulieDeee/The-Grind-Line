@@ -145,8 +145,19 @@ function AchievementController.Start()
 	local queue: { Notice } = {}
 	local showing = false
 
+	-- (Milestone 7B) While the full-screen phone is up a notice would show behind it, so it waits.
+	-- The phone's ScreenGui says so (requiring PhoneController here would be a require loop).
+	local function phoneFullScreen(): boolean
+		local phone = player.PlayerGui:FindFirstChild("Phone")
+		return phone ~= nil and phone:GetAttribute("FullScreen") == true
+	end
+
 	local function showNext()
 		if showing then
+			return
+		end
+		if phoneFullScreen() and #queue > 0 then
+			task.delay(1, showNext)
 			return
 		end
 		local n = table.remove(queue, 1)

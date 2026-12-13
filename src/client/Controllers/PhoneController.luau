@@ -5,11 +5,19 @@
 --   home bar, or dragging the top edge down lowers it again. The game keeps running behind it.
 -- Touch:   a phone button sits above the jump button. Tapping it slides the phone up to full
 --   height; swipe down on the top edge or tap the home bar to put it away.
+-- Milestone 7B (docs/gameplay/PHONE_ORIENTATION_PLAN.md): on a touch phone the open phone follows
+--   the device upright and then fills the screen (Portrait), and sideways it can be made bigger
+--   (Expanded, the "Bigger phone" chip). One phone, one state: PhoneLayout picks the frame and scale.
+--
+-- Apps (7B): build into the app view (`ui.appBody`) at whatever width it has: Scale widths,
+-- automatic heights, the list scrolls. Never assume the phone's height. Then an app works in every
+-- layout, and the future ones (Business, the Contract Marketplace) will too.
 --
 -- Other controllers can use PhoneController.Open(appId?), .Close(), .IsOpen() and
 -- .SetBadge(appId, count) (e.g. the Grind Line app for incoming calls, Day 4).
 
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +36,7 @@ local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local PhoneLayout = require(ReplicatedStorage.Shared.Util.PhoneLayout)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
@@ -42,11 +51,12 @@ local C = Theme.Colors
 
 local PhoneController = {}
 
--- The phone is laid out at this design size, then scaled to the screen with a UIScale.
-local W, H = 300, 620
-local H_COMPACT = 470 -- short touch screens (landscape phones): no big clock, so icons can be bigger
-local COMPACT_BELOW = 520 -- screen height (points) under which touch uses the compact phone
+-- The phone is laid out at a design size, then scaled to the screen with a UIScale. Which size and
+-- scale (desktop, a tablet, a phone sideways, upright or made bigger) is PhoneLayout's choice (7B).
+local W, H = PhoneLayout.W, PhoneLayout.H
 local BEZEL = 12
+local RAIL = PhoneLayout.RAIL
+local RELAYOUT_DELAY = 0.15 -- (7B) a turning screen settles before the phone lays out again
 
 local PEEK = 150 -- how much of the phone shows at the screen edge while it's down (desktop)
 local MARGIN = 16
@@ -60,9 +70,20 @@ local state = {
 	open = false,
 	touch = false,
 	scale = 1,
-	h = H, -- current phone height (H, or H_COMPACT)
+	h = H, -- current phone height (design px)
 	appId = nil :: string?,
+	layout = PhoneLayout.choose(false, 1280, 720, false),
+	-- (7B) raised by an incoming call: it never turns the screen upright by itself
+	auto = false,
+	-- (7B) saved settings: follow the device upright while the phone is open ("Rotate to portrait"),
+	-- and the bigger sideways phone
+	rotate = true,
+	expanded = false,
 }
+-- (7B) Is the full-screen phone up (upright, or the expanded sideways phone)? Notices that would
+-- show behind it (the level-up card, achievements) wait until it goes down.
+local fullScreen = false
+local fullScreenChanged = Instance.new("BindableEvent")
 local ui: { [string]: any } = {}
 local clockLabels: { TextLabel } = {}
 -- Vibrate mode: calls buzz the phone instead of playing the ringtone. Saved with the player's data
@@ -175,7 +196,17 @@ end
 -- Pieces shared by the home screen and app screens
 ----------------------------------------------------------------------------------------------------
 
-local function statusBar(parent: Instance, color: Color3)
+local statusBars: { Frame } = {}
+local notches: { Frame } = {} -- (7B) a full-screen phone draws none (the real phone has its own)
+
+local function statusBar(parent: Instance, color: Color3): Frame
+	local bar = make("Frame", {
+		Name = "StatusBar",
+		Size = UDim2.new(1, 0, 0, 40),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	parent = bar
 	local clock = text({
 		Name = "Time",
 		Position = UDim2.fromOffset(24, 10),
@@ -216,18 +247,23 @@ local function statusBar(parent: Instance, color: Color3)
 		Parent = parent,
 	})
 	-- Notch
-	make("Frame", {
-		Name = "Notch",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromOffset(90, 22),
-		BackgroundColor3 = BODY,
-		Parent = parent,
-	}, { corner(11) })
+	table.insert(
+		notches,
+		make("Frame", {
+			Name = "Notch",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 8),
+			Size = UDim2.fromOffset(90, 22),
+			BackgroundColor3 = BODY,
+			Parent = parent,
+		}, { corner(11) })
+	)
+	table.insert(statusBars, bar)
+	return bar
 end
 
 -- Thin bar at the bottom of the screen. Tap: leave the app, or put the phone away from home.
-local function homeBar(parent: Instance, color: Color3, onTap: () -> ())
+local function homeBar(parent: Instance, color: Color3, onTap: () -> ()): TextButton
 	local hit = make("TextButton", {
 		Name = "HomeBar",
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -248,6 +284,7 @@ local function homeBar(parent: Instance, color: Color3, onTap: () -> ())
 		Parent = hit,
 	}, { corner(3) })
 	hit.Activated:Connect(onTap)
+	return hit
 end
 
 local function badgeDot(parent: Instance, count: number)
@@ -809,6 +846,10 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 -- Phone position when it's up, and when it's down (peeking on desktop, off screen on touch).
 local function positions(): (UDim2, UDim2)
 	local s = state.scale
+	if state.layout.full then
+		-- (7B) the full-screen phone covers the screen's safe area
+		return UDim2.fromScale(0.5, 0), UDim2.new(0.5, 0, 1, 8)
+	end
 	if state.touch then
 		return UDim2.new(0.5, 0, 1, -(state.h * s + 8)), UDim2.new(0.5, 0, 1, 8)
 	end
@@ -862,14 +903,31 @@ toggleVibrate = function()
 	end
 end
 
-local function setOpen(open: boolean)
+-- (7B) set below, with the layout: the screen around the phone, and the full-screen phone's buttons
+local applyScreen: () -> ()
+local placeControls: () -> ()
+local setRotate: (on: boolean, upright: boolean) -> ()
+local setExpanded: (on: boolean) -> ()
+
+-- Raise or lower the phone. `auto`: raised by an incoming call rather than the player.
+local function setOpen(open: boolean, auto: boolean?)
 	if not ui.gui then
 		return
 	end
+	if open and not state.open then
+		state.auto = auto == true
+	elseif open and not auto then
+		state.auto = false -- the player raised it themselves
+	end
 	state.open = open
+	applyScreen()
 	local openPos, closedPos = positions()
 	ui.holder.Visible = true
+	if ui.slide then
+		ui.slide:Cancel()
+	end
 	local tween = TweenService:Create(ui.holder, SLIDE, { Position = if open then openPos else closedPos })
+	ui.slide = tween
 	tween:Play()
 	if not open and state.touch then
 		tween.Completed:Once(function()
@@ -886,6 +944,7 @@ local function goHome()
 	state.appId = nil
 	ShopApps.reset()
 	local view = ui.appView
+	placeControls()
 	TweenService:Create(view, SLIDE, { Position = UDim2.fromScale(1, 0) }):Play()
 	task.delay(SLIDE.Time, function()
 		if state.appId == nil then
@@ -952,6 +1011,7 @@ local function openApp(id: string)
 	local view = ui.appView
 	view.Position = UDim2.fromScale(1, 0)
 	view.Visible = true
+	placeControls()
 	TweenService:Create(view, SLIDE, { Position = UDim2.fromScale(0, 0) }):Play()
 end
 
@@ -1147,7 +1207,7 @@ local function showCall(call: CallInfo)
 	ui.callView.Visible = true
 	ring.autoOpened = not state.open
 	if not state.open then
-		setOpen(true)
+		setOpen(true, true) -- (7B) never turns the screen: answered the way the device is held
 	end
 	if not call.isCallBack and not vibrate and ui.ringtone.SoundId ~= "" then
 		ui.ringtone.TimePosition = 0
@@ -1222,7 +1282,7 @@ local function buildCallView(screen: Instance)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = C.White,
 		Visible = false,
-		ZIndex = 3,
+		ZIndex = 4,
 		Parent = screen,
 	}, {
 		make("UIGradient", {
@@ -1420,23 +1480,46 @@ local function buildCallView(screen: Instance)
 	end)
 end
 
--- Places the call screen's pieces; the compact phone drops the quote and shrinks the portrait.
-local function layoutCall(compact: boolean)
-	local faceSize = if compact then 64 else 96
-	local top = if compact then 40 else 46
-	ui.callLabel.Position = UDim2.fromOffset(0, top)
-	ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
-	ui.callPortrait.Size = UDim2.fromOffset(faceSize, faceSize)
-	ui.callFace.TextSize = if compact then 24 else 34
-	local y = top + 24 + faceSize + 10
-	ui.callName.Position = UDim2.fromOffset(0, y)
-	ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
-	ui.callQuote.Visible = not compact
-	ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
-	ui.callCard.Position = UDim2.fromOffset(16, if compact then y + 56 else y + 120)
-	for _, b in { ui.declineButton, ui.answerButton } do
-		b.Parent.Position = UDim2.new(b.Parent.Position.X.Scale, 0, 1, if compact then -26 else -40)
+-- Places the call screen's pieces for the phone's height: tall (the full phone), short (a smaller
+-- portrait; the quote goes when there's no room for it) or wide (7B: the expanded sideways phone, in
+-- three columns: the caller, the job, Decline and Answer).
+local function layoutCall(wide: boolean)
+	if wide then
+		ui.callLabel.Position = UDim2.fromOffset(0, 44)
+		ui.callLabel.Size = UDim2.new(0.36, 0, 0, 16)
+		ui.callPortrait.Position = UDim2.new(0.18, 0, 0, 64)
+		ui.callPortrait.Size = UDim2.fromOffset(64, 64)
+		ui.callFace.TextSize = 24
+		ui.callName.Position = UDim2.fromOffset(0, 134)
+		ui.callName.Size = UDim2.new(0.36, 0, 0, 30)
+		ui.callPlace.Position = UDim2.fromOffset(0, 164)
+		ui.callPlace.Size = UDim2.new(0.36, 0, 0, 18)
+		ui.callQuote.Visible = false
+		ui.callCard.Position = UDim2.new(0.36, 0, 0, 52)
+		ui.callCard.Size = UDim2.new(0.38, 0, 0, 104)
+	else
+		local compact = state.h < 560
+		local faceSize = if compact then 64 else 96
+		local top = if compact then 40 else 46
+		ui.callLabel.Position = UDim2.fromOffset(0, top)
+		ui.callLabel.Size = UDim2.new(1, 0, 0, 16)
+		ui.callPortrait.Position = UDim2.new(0.5, 0, 0, top + 24)
+		ui.callPortrait.Size = UDim2.fromOffset(faceSize, faceSize)
+		ui.callFace.TextSize = if compact then 24 else 34
+		local y = top + 24 + faceSize + 10
+		ui.callName.Position = UDim2.fromOffset(0, y)
+		ui.callName.Size = UDim2.new(1, 0, 0, 30)
+		ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
+		ui.callPlace.Size = UDim2.new(1, 0, 0, 18)
+		local quote = not compact or state.h >= 490
+		ui.callQuote.Visible = quote
+		ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
+		ui.callCard.Position = UDim2.fromOffset(16, if quote then y + 120 else y + 56)
+		ui.callCard.Size = UDim2.new(1, -32, 0, 104)
 	end
+	local bottom = if wide then -30 elseif state.h < 560 then -26 else -40
+	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
+	ui.answerButton.Parent.Position = UDim2.new(if wide then 0.92 else 0.73, 0, 1, bottom)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -1492,6 +1575,7 @@ local function build()
 		Visible = vibrate,
 		Parent = switch,
 	}, { corner(2) })
+	ui.ringSwitch = switch
 	switch.Activated:Connect(function()
 		toggleVibrate()
 		shake(ui.body)
@@ -1513,6 +1597,7 @@ local function build()
 		BackgroundColor3 = C.White,
 		Parent = body,
 	}, { corner(34) })
+	ui.screen = screen
 
 	-- Home: wallpaper
 	local home = make("Frame", {
@@ -1531,7 +1616,7 @@ local function build()
 			}),
 		}),
 	})
-	statusBar(home, C.White)
+	ui.homeStatus = statusBar(home, C.White)
 	ui.bigClock = text({
 		Name = "Clock",
 		Position = UDim2.fromOffset(0, 44),
@@ -1597,14 +1682,26 @@ local function build()
 		openApp("Bank")
 	end)
 
-	-- App grid: 4 columns
-	ui.grid = make("Frame", {
+	-- App grid: 4 columns (7B: as many as fit across the expanded phone, which scrolls it). Placed
+	-- by fit(); padded so the badges on the edge icons aren't clipped.
+	ui.grid = make("ScrollingFrame", {
 		Name = "Apps",
-		Position = UDim2.fromOffset(12, 234),
-		Size = UDim2.new(1, -24, 0, 280),
+		Position = UDim2.fromOffset(8, 226),
+		Size = UDim2.new(1, -16, 0, 288),
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = C.White,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
 		Parent = home,
 	}, {
+		make("UIPadding", {
+			PaddingTop = UDim.new(0, 8),
+			PaddingLeft = UDim.new(0, 4),
+			PaddingRight = UDim.new(0, 4),
+		}),
 		make("UIGridLayout", {
 			CellSize = UDim2.fromOffset(60, 86),
 			CellPadding = UDim2.fromOffset(4, 6),
@@ -1633,7 +1730,7 @@ local function build()
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
-	homeBar(home, C.White, function()
+	ui.homeBarHome = homeBar(home, C.White, function()
 		setOpen(false)
 	end)
 
@@ -1648,7 +1745,27 @@ local function build()
 		Parent = screen,
 	})
 	ui.appView = appView
-	statusBar(appView, C.Navy)
+	-- (7B) the expanded sideways phone's rail: back, the app, and Smaller, home and close at its foot
+	ui.rail = make("Frame", {
+		Name = "Rail",
+		Size = UDim2.new(0, RAIL, 1, 0),
+		BackgroundColor3 = C.White,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+		Visible = false,
+		Parent = appView,
+	}, {
+		make("Frame", {
+			Name = "Edge",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			Size = UDim2.new(0, 1, 1, 0),
+			BackgroundColor3 = Color3.fromRGB(226, 231, 238),
+			BorderSizePixel = 0,
+			ZIndex = 0,
+		}),
+	})
+	ui.appStatus = statusBar(appView, C.Navy)
 	local back = make("TextButton", {
 		Name = "Back",
 		Position = UDim2.fromOffset(3, 37),
@@ -1660,6 +1777,7 @@ local function build()
 		TextSize = 36,
 		Parent = appView,
 	})
+	ui.back = back
 	back.Activated:Connect(function()
 		-- Shopping goes back from a product to the catalog; everything else goes home.
 		if ShopApps.back(state.appId) or HomeApp.back(state.appId) or MessagesApp.back(state.appId) then
@@ -1710,10 +1828,70 @@ local function build()
 			PaddingBottom = UDim.new(0, 10),
 		}),
 	})
-	homeBar(appView, C.Navy, goHome)
+	ui.homeBarApp = homeBar(appView, C.Navy, goHome)
 
 	-- Incoming call screen, over everything else on the phone
 	buildCallView(screen)
+
+	-- (7B) The full-screen phone's own buttons, placed by placeControls(): close, "Rotate to
+	-- portrait" on or off, Smaller (back to the sideways phone) and, on the expanded phone's rail,
+	-- home. Over the home screen and apps, under the call screen.
+	local function controlButton(name: string, width: number, label: string, onTap: () -> ()): TextButton
+		local button = make("TextButton", {
+			Name = name,
+			Size = UDim2.fromOffset(width, 40),
+			BackgroundColor3 = C.Navy,
+			BackgroundTransparency = 0.1,
+			Text = label,
+			TextColor3 = C.White,
+			Font = Theme.Fonts.Bold,
+			TextSize = 14,
+			Visible = false,
+			ZIndex = 3,
+			Parent = screen,
+		}, { corner(12) })
+		button.Activated:Connect(onTap)
+		return button
+	end
+	ui.closeButton = controlButton("Close", 40, "", function()
+		setOpen(false)
+	end)
+	for _, angle in { 45, -45 } do -- an X drawn from two bars (the UI font has no ✕ glyph)
+		make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(18, 3),
+			Rotation = angle,
+			BackgroundColor3 = C.White,
+			ZIndex = 3,
+			Parent = ui.closeButton,
+		}, { corner(2) })
+	end
+	ui.rotateButton = controlButton("Rotate", 40, "🔄", function()
+		setRotate(not state.rotate, true)
+	end)
+	ui.rotateSlash = make("Frame", { -- crossed out while rotation is off
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(30, 3),
+		Rotation = -45,
+		BackgroundColor3 = C.Danger,
+		ZIndex = 3,
+		Parent = ui.rotateButton,
+	}, { corner(2) })
+	ui.sizeButton = controlButton("Smaller", 84, "Smaller", function()
+		setExpanded(false)
+	end)
+	ui.homeButton = controlButton("Home", 40, "", goHome)
+	for i = 0, 3 do -- an app grid: four small squares
+		make("Frame", {
+			Position = UDim2.fromOffset(11 + (i % 2) * 10, 11 + (i // 2) * 10),
+			Size = UDim2.fromOffset(8, 8),
+			BackgroundColor3 = C.White,
+			ZIndex = 3,
+			Parent = ui.homeButton,
+		}, { corner(2) })
+	end
 
 	-- Toast for messages like "Messages unlocks at Level 5"
 	ui.toast = make("Frame", {
@@ -1749,6 +1927,7 @@ local function build()
 		ZIndex = 20,
 		Parent = holder,
 	})
+	ui.handle = handle
 	local dragStart: Vector3? = nil
 	handle.InputBegan:Connect(function(input)
 		if
@@ -1909,62 +2088,268 @@ local function build()
 		Parent = ui.buttonBadge,
 	})
 
+	-- (7B) Beside the sideways phone on a touch screen: make it bigger, and rotation on or off.
+	-- Screen pixels, not the phone's scale, so they're always a comfortable size to tap.
+	ui.chips = make("Frame", {
+		Name = "PhoneChips",
+		AnchorPoint = Vector2.new(1, 0),
+		Size = UDim2.fromOffset(220, 100),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = gui,
+	}, {
+		make("UIListLayout", {
+			Padding = UDim.new(0, 8),
+			HorizontalAlignment = Enum.HorizontalAlignment.Right,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	local function chip(order: number, label: string, onTap: () -> ()): TextButton
+		local button = make("TextButton", {
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(0, 44),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = C.Navy,
+			BackgroundTransparency = 0.08,
+			Text = label,
+			TextColor3 = C.White,
+			Font = Theme.Fonts.Bold,
+			TextSize = 16,
+			Parent = ui.chips,
+		}, {
+			corner(22),
+			make("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }),
+			make("UIStroke", {
+				Color = C.Emerald,
+				Thickness = 1.5,
+				Transparency = 0.3,
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			}),
+		})
+		button.Activated:Connect(onTap)
+		return button
+	end
+	ui.biggerChip = chip(1, "🔍  Bigger phone", function()
+		setExpanded(true)
+	end)
+	ui.rotateChip = chip(2, "🔄  Rotate: On", function()
+		setRotate(not state.rotate, false)
+	end)
+
+	-- (7B) Behind the full-screen phone: covers the world, the HUD and the touch controls edge to
+	-- edge (past the safe insets), and takes the touches that miss the phone so the camera stays put.
+	local backdrop = make("ScreenGui", {
+		Name = "PhoneBackdrop",
+		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.None,
+		DisplayOrder = 9, -- over the HUD and the level-up card, under the phone
+		Enabled = false,
+	})
+	make("Frame", {
+		Name = "Cover",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = BODY,
+		BorderSizePixel = 0,
+		Active = true,
+		Parent = backdrop,
+	})
+	ui.backdrop = backdrop
+
 	local playerGui = player:WaitForChild("PlayerGui")
 	gui.Parent = playerGui
 	buttonGui.Parent = playerGui
+	backdrop.Parent = playerGui
 end
 
--- Which layout the last input asked for. Devices with both a touch screen and a keyboard (touch
--- laptops, Studio's device simulator) switch to whichever the player used last.
-local lastInputKind: "touch" | "desktop" | nil = nil
+-- (7B) Which layout the player's input asks for: Roblox's PreferredInput, which follows the input the
+-- player is using on devices with both (touch laptops, Studio's device simulator).
+local function isTouch(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
 
-local function kindOf(inputType: Enum.UserInputType): ("touch" | "desktop")?
-	if inputType == Enum.UserInputType.Touch then
-		return "touch"
-	elseif
-		inputType == Enum.UserInputType.Keyboard
-		or inputType == Enum.UserInputType.MouseButton1
-		or inputType == Enum.UserInputType.MouseMovement
-		or inputType == Enum.UserInputType.MouseWheel
-	then
-		return "desktop"
+-- (7B) The full-screen phone's buttons (close, rotation, Smaller, home) and, beside the sideways
+-- phone, its "Bigger phone" and rotation chips. Where they go depends on the layout and on whether
+-- an app is open (the expanded phone's rail, or under its Bank widget).
+placeControls = function()
+	if not ui.closeButton then
+		return
 	end
-	return nil
+	local L = state.layout
+	local w, h = L.w, L.h
+	local function put(button: GuiObject, x: number?, y: number?)
+		button.Visible = x ~= nil
+		if x and y then
+			button.Position = UDim2.fromOffset(x, y)
+		end
+	end
+	if L.kind == "Portrait" then
+		-- top right, in the status bar
+		put(ui.rotateButton, w - 92, 2)
+		put(ui.closeButton, w - 48, 2)
+		put(ui.sizeButton)
+		put(ui.homeButton)
+	elseif L.kind == "Expanded" and state.appId then
+		-- the foot of the rail
+		put(ui.sizeButton, 6, h - 90)
+		put(ui.homeButton, 6, h - 46)
+		put(ui.closeButton, 50, h - 46)
+		put(ui.rotateButton)
+	elseif L.kind == "Expanded" then
+		-- under the Bank widget
+		put(ui.sizeButton, 12, h - 90)
+		put(ui.rotateButton, 12, h - 46)
+		put(ui.closeButton, 56, h - 46)
+		put(ui.homeButton)
+	else
+		put(ui.rotateButton)
+		put(ui.closeButton)
+		put(ui.sizeButton)
+		put(ui.homeButton)
+	end
+	ui.rotateSlash.Visible = not state.rotate
+	-- The sideways phone: the chips sit to its left, level with its top.
+	local chips = L.kind == "Landscape" and state.open
+	ui.chips.Visible = chips
+	if chips then
+		ui.chips.Position = UDim2.new(0.5, -(W * L.scale / 2) - 12, 1, -(L.h * L.scale + 8))
+	end
+	ui.rotateChip.Text = if state.rotate then "🔄  Rotate: On" else "🔄  Rotate: Off"
 end
 
--- Size the phone to the screen and switch between desktop and touch layouts.
+-- (7B) The screen around the phone: which way the screen turns, and while the full-screen phone is
+-- up, the cover over the world and HUD and no touch controls.
+applyScreen = function()
+	if not ui.gui then
+		return
+	end
+	local size = ui.gui.AbsoluteSize
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		local sensor =
+			PhoneLayout.wantsSensor(state.touch, size.X, size.Y, state.open, state.rotate, state.auto)
+		local orientation = if sensor
+			then Enum.ScreenOrientation.Sensor
+			else Enum.ScreenOrientation.LandscapeSensor
+		if playerGui.ScreenOrientation ~= orientation then
+			playerGui.ScreenOrientation = orientation
+		end
+	end
+	local full = state.open and state.layout.full
+	ui.backdrop.Enabled = full
+	-- The thumbstick and jump button go while the full-screen phone is up, which stops the character
+	-- (a bike rolls to a stop and stays ridden). They come back when it goes down, and after a respawn.
+	if GuiService.TouchControlsEnabled == full then
+		GuiService.TouchControlsEnabled = not full
+	end
+	if full ~= fullScreen then
+		fullScreen = full
+		ui.gui:SetAttribute("FullScreen", full) -- other screens' notices wait for it (no require loop)
+		fullScreenChanged:Fire(full)
+	end
+	placeControls()
+end
+
+-- Size the phone to the screen and pick its layout (PhoneLayout). The phone keeps one set of
+-- instances: only sizes, positions and what's shown change, so the open app, its tab, its scroll
+-- position and a ringing call all stay as they were.
 local function fit()
 	local size = ui.gui.AbsoluteSize
 	if size.Y <= 0 then
 		return
 	end
-	state.touch = if lastInputKind
-		then lastInputKind == "touch"
-		else UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	-- Compact phone on short touch screens: the big clock and date go (the time stays in the status
-	-- bar) and everything moves up, so the phone is shorter and scales up to bigger tap targets.
-	local compact = state.touch and size.Y < COMPACT_BELOW
-	state.h = if compact then H_COMPACT else H
-	ui.holder.Size = UDim2.fromOffset(W, state.h)
-	ui.bigClock.Visible = not compact
-	ui.date.Visible = not compact
-	ui.widget.Position = UDim2.fromOffset(18, if compact then 44 else 140)
-	-- Compact: shorter rows, so three rows of apps (10 apps from Milestone 5) clear the dock.
-	ui.grid.Position = UDim2.fromOffset(12, if compact then 128 else 234)
-	local gridLayout = ui.grid:FindFirstChildOfClass("UIGridLayout")
-	if gridLayout then
-		gridLayout.CellSize = UDim2.fromOffset(60, if compact then 80 else 86)
-		gridLayout.CellPadding = UDim2.fromOffset(4, if compact then 2 else 6)
+	state.touch = isTouch()
+	local before = state.layout
+	local L = PhoneLayout.choose(state.touch, size.X, size.Y, state.expanded)
+	state.layout = L
+	state.h = L.h
+	state.scale = L.scale
+	local expanded = L.kind == "Expanded"
+	-- the open app's place in its list, kept through a change of width (its content re-flows)
+	local body = ui.appBody :: ScrollingFrame
+	local range = body.AbsoluteCanvasSize.Y - body.AbsoluteWindowSize.Y
+	local scrolled = if range > 0 then body.CanvasPosition.Y / range else 0
+
+	-- The frame: a full-screen phone has no bezel, rounded corners, side switch or notch.
+	ui.holder.Size = UDim2.fromOffset(L.w, L.h)
+	local bezel = if L.full then 0 else BEZEL
+	ui.body:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, if L.full then 0 else 44)
+	ui.body:FindFirstChildOfClass("UIStroke").Enabled = not L.full
+	ui.ringSwitch.Visible = not L.full
+	ui.screen.Position = UDim2.fromOffset(bezel, bezel)
+	ui.screen.Size = UDim2.new(1, -bezel * 2, 1, -bezel * 2)
+	ui.screen:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, if L.full then 0 else 34)
+	for _, notch in notches do
+		notch.Visible = not L.full
 	end
-	layoutCall(compact)
-	if state.touch then
-		state.scale = math.min((size.Y - 16) / state.h, (size.X - 2 * MARGIN) / W)
-		ui.holder.AnchorPoint = Vector2.new(0.5, 0)
+	for _, bar in statusBars do
+		local signal = bar:FindFirstChild("Signal")
+		if signal then
+			signal.Visible = L.kind ~= "Portrait" -- its corner holds the close button
+		end
+	end
+	local sw, sh = L.w - bezel * 2, L.h - bezel * 2
+
+	-- Home screen. The short phones (sideways, or a short upright one) drop the big clock and date
+	-- (the time stays in the status bar) and move up. The expanded phone puts the Bank widget on
+	-- the left and the apps beside it, as many across as fit, scrolling.
+	ui.bigClock.Visible = not L.compact
+	ui.date.Visible = not L.compact
+	local gridLayout = ui.grid:FindFirstChildOfClass("UIGridLayout") :: UIGridLayout
+	if expanded then
+		ui.widget.Position = UDim2.fromOffset(12, 44)
+		ui.widget.Size = UDim2.fromOffset(130, 66)
+		ui.widgetCash.TextSize = 22
+		ui.grid.Position = UDim2.fromOffset(146, 32)
+		ui.grid.Size = UDim2.new(1, -154, 1, -38)
+		gridLayout.FillDirectionMaxCells = PhoneLayout.columns(sw - 162, 58, 2)
+		gridLayout.CellSize = UDim2.fromOffset(58, 80)
+		gridLayout.CellPadding = UDim2.fromOffset(2, 4)
 	else
-		state.scale = math.clamp(size.Y * 0.74 / H, 0.55, 1.05)
-		ui.holder.AnchorPoint = Vector2.new(1, 0)
+		local top = if L.compact then 128 else 234
+		ui.widget.Position = UDim2.fromOffset(18, if L.compact then 44 else 140)
+		ui.widget.Size = UDim2.new(1, -36, 0, 76)
+		ui.widgetCash.TextSize = 26
+		-- (an upright phone's grid fills down to the dock; the others keep today's 280)
+		local height = if L.kind == "Portrait" then sh - top - 92 else 280
+		ui.grid.Position = UDim2.fromOffset(8, top - 8)
+		ui.grid.Size = UDim2.new(1, -16, 0, height + 8)
+		gridLayout.FillDirectionMaxCells = 4
+		gridLayout.CellSize =
+			UDim2.fromOffset(math.min(60, math.floor((sw - 36) / 4)), if L.compact then 80 else 86)
+		gridLayout.CellPadding = UDim2.fromOffset(4, if L.compact then 2 else 6)
 	end
+	ui.dock.Visible = not expanded
+	ui.homeBarHome.Visible = not expanded
+
+	-- App screens: a header on top, or the expanded phone's rail down the left.
+	ui.rail.Visible = expanded
+	ui.appStatus.Visible = not expanded
+	ui.homeBarApp.Visible = not expanded
+	if expanded then
+		ui.back.Position = UDim2.fromOffset(4, 4)
+		ui.appIcon.Position = UDim2.fromOffset(54, 11)
+		ui.appTitle.Position = UDim2.fromOffset(10, 52)
+		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, 24)
+		ui.appTitle.TextSize = 16
+		ui.appBody.Position = UDim2.fromOffset(RAIL, 6)
+		ui.appBody.Size = UDim2.new(1, -RAIL, 1, -6)
+	else
+		ui.back.Position = UDim2.fromOffset(3, 37)
+		ui.appIcon.Position = UDim2.fromOffset(44, 44)
+		ui.appTitle.Position = UDim2.fromOffset(82, 42)
+		ui.appTitle.Size = UDim2.new(1, -96, 0, 34)
+		ui.appTitle.TextSize = 22
+		ui.appBody.Position = UDim2.fromOffset(0, 86)
+		ui.appBody.Size = UDim2.new(1, 0, 1, -112)
+	end
+	layoutCall(expanded)
+
+	-- Where the phone sits, and its scale.
+	ui.holder.AnchorPoint = if state.touch then Vector2.new(0.5, 0) else Vector2.new(1, 0)
 	ui.scale.Scale = state.scale
+	if ui.slide then
+		ui.slide:Cancel()
+	end
 	local openPos, closedPos = positions()
 	ui.holder.Position = if state.open then openPos else closedPos
 	ui.holder.Visible = state.open or not state.touch
@@ -1972,6 +2357,22 @@ local function fit()
 	ui.keyHint.Visible = not state.open and not state.touch
 	ui.keyHint.Position = UDim2.new(1, -(W * state.scale + MARGIN + 10), 1, -MARGIN)
 	ui.buttonGui.Enabled = ui.gui.Enabled and state.touch
+	-- Drag the top edge down to put it away: the whole edge, or on a full-screen phone the middle
+	-- (its corners hold the time and the close button); the expanded phone closes from its rail.
+	ui.handle.Visible = not expanded
+	ui.handle.AnchorPoint = Vector2.new(0.5, 0)
+	ui.handle.Position = UDim2.fromScale(0.5, 0)
+	ui.handle.Size = if L.full then UDim2.fromOffset(80, 40) else UDim2.new(1, 0, 0, 40)
+	applyScreen()
+	if scrolled > 0 and (before.w ~= L.w or before.scale ~= L.scale) then
+		task.defer(function()
+			task.wait() -- the list's new height
+			local newRange = body.AbsoluteCanvasSize.Y - body.AbsoluteWindowSize.Y
+			if newRange > 0 then
+				body.CanvasPosition = Vector2.new(0, scrolled * newRange)
+			end
+		end)
+	end
 
 	-- Roblox's default jump button (bottom-right): 70 px on small screens, 120 px otherwise.
 	local camera = Workspace.CurrentCamera
@@ -1985,9 +2386,53 @@ local function fit()
 	end
 end
 
+-- (7B) Re-lay out once a turning or resizing screen has settled.
+local fitToken = 0
+local function requestFit()
+	fitToken += 1
+	local token = fitToken
+	task.delay(RELAYOUT_DELAY, function()
+		if token == fitToken then
+			fit()
+		end
+	end)
+end
+
+-- (7B) The phone's two saved settings (the server keeps them with the player's data; the player's
+-- "RotatePortrait" and "PhoneExpanded" attributes show them).
+setExpanded = function(on: boolean)
+	state.expanded = on
+	Net.event("SetSetting"):FireServer("PhoneExpanded", on)
+	fit()
+end
+
+-- `upright`: switched off from the upright phone, which then turns sideways as the bigger phone, so
+-- it stays readable without rotation.
+setRotate = function(on: boolean, upright: boolean)
+	state.rotate = on
+	Net.event("SetSetting"):FireServer("RotatePortrait", on)
+	if not on and upright and state.layout.kind == "Portrait" and not state.expanded then
+		state.expanded = true
+		Net.event("SetSetting"):FireServer("PhoneExpanded", true)
+	end
+	showToast(
+		if on
+			then "🔄  Rotate on: hold your phone upright"
+			else "🔄  Rotate off: the phone stays sideways"
+	)
+	applyScreen()
+	fit()
+end
+
 ----------------------------------------------------------------------------------------------------
 -- Public API
 ----------------------------------------------------------------------------------------------------
+
+-- (7B) Is the full-screen phone up? And a signal when that changes.
+function PhoneController.IsFullScreen(): boolean
+	return fullScreen
+end
+PhoneController.FullScreenChanged = fullScreenChanged.Event
 
 function PhoneController.Open(appId: string?)
 	setOpen(true)
@@ -2212,16 +2657,21 @@ function PhoneController.Start()
 	refreshWidget()
 	refreshClock()
 
-	ui.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	UserInputService:GetPropertyChangedSignal("KeyboardEnabled"):Connect(fit)
-	UserInputService.LastInputTypeChanged:Connect(function(inputType)
-		local kind = kindOf(inputType)
-		if kind and kind ~= lastInputKind then
-			lastInputKind = kind
-			fit()
-		end
+	ui.gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(requestFit)
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(fit)
+	-- (7B) the phone's saved settings
+	local function readPhoneSettings()
+		state.rotate = player:GetAttribute("RotatePortrait") ~= false
+		state.expanded = player:GetAttribute("PhoneExpanded") == true
+		fit()
+	end
+	player:GetAttributeChangedSignal("RotatePortrait"):Connect(readPhoneSettings)
+	player:GetAttributeChangedSignal("PhoneExpanded"):Connect(readPhoneSettings)
+	readPhoneSettings()
+	-- (7B) after a respawn: the touch controls as the phone needs them (back on unless it's up)
+	player.CharacterAdded:Connect(function()
+		task.defer(applyScreen)
 	end)
-	fit()
 
 	ContextActionService:BindAction("TogglePhone", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin and ui.gui.Enabled then
