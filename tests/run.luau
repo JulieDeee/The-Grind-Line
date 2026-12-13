@@ -6650,6 +6650,36 @@ test("routes 7A.4: the four routes, their pay, eligibility, level cards and the 
 		"news texts"
 	)
 end)
+test("routes 7A.5: Mr. Cooper's cargo news only with what it goes on", function()
+	local function allNews(level: number, owned: { [string]: boolean }): { [string]: string }
+		local state = MessageRules.emptyState()
+		local got = {}
+		for _ = 1, 120 do
+			local news = MessageRules.shopNews(shopArgs({ state = state, owned = owned, level = level }))
+			if not news then
+				break
+			end
+			got[string.match(news.key, "([^|]+)$") :: string] = news.text
+			MessageRules.remember(state, news, 100000)
+			state.ShopBy = {}
+		end
+		return got
+	end
+	local noBike = allNews(10, {})
+	eq(noBike.FrontCargoBasket, nil, "no bike: no basket news")
+	local bikeAt4 = allNews(4, { CruiserBicycle = true })
+	eq(bikeAt4.FrontCargoBasket, nil, "level 4: not yet")
+	local bikeAt7 = allNews(7, { CruiserBicycle = true })
+	eq(
+		bikeAt7.FrontCargoBasket,
+		MessageTexts.PRODUCT_LINES.FrontCargoBasket,
+		"bike at 7: the basket, in its line"
+	)
+	eq(bikeAt7.RearRackPanniers, nil, "no basket: no rack news")
+	local basketAt7 = allNews(7, { CruiserBicycle = true, FrontCargoBasket = true })
+	eq(basketAt7.RearRackPanniers, MessageTexts.PRODUCT_LINES.RearRackPanniers, "basket at 7: the rack")
+	eq(basketAt7.FrontCargoBasket, nil, "never what's owned")
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

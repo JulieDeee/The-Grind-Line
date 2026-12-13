@@ -4,7 +4,7 @@ Added 2026-12-12 (Phase 7.6). Everything here needs real people, real devices or
 so Claude can't do it in Studio. Everything Claude could check in Studio has been done and isn't
 repeated here (see [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md), "Outstanding").
 
-**Time:** about 2 hours in four sessions, which you can do on different days. Session 4 (pacing)
+**Time:** about 2½ hours in four sessions, which you can do on different days. Session 4 (pacing)
 can be your son playing alone.
 
 ## Before you start
@@ -21,7 +21,7 @@ can be your son playing alone.
 - **Write down anything odd**, with the time and what you were doing. A phone screenshot helps.
   Send the notes to Claude afterwards. Nothing gets marked as passed unless you saw it.
 
-## Session 1: two players together (about 35 minutes)
+## Session 1: two players together (about 50 minutes)
 
 | # | Do this | Expected |
 |---|---|---|
@@ -36,6 +36,18 @@ can be your son playing alone.
 | 1.9 | While B is on a job, B leaves the game. A takes jobs for a few minutes. | B's house becomes available again (A can be sent there). |
 | 1.10 | Check both Banks after the jobs. | Each job paid once, to the right player. |
 | 1.11 | At the hour's Running Club (reminder at :55), both join at the fountain and run. Partway round, B leaves the run (walks away or leaves the game). | A finishes normally and gets the run's rewards. B gets nothing for an unfinished run. Nobody else is affected. |
+
+**Delivery routes (Milestone 7A, added 2026-12-13).** Both players need level 5 or more, a bike
+with a Front Cargo Basket, and two single deliveries finished for the same shop (a route is
+offered after that).
+
+| # | Do this | Expected |
+|---|---|---|
+| 1.12 | Both take a route from the **same shop** at the same time (for example two Threads Routes). Both collect at the counter. | Both are given their own packages at the same counter. Each bike shows only its own packages, and each player sees the other's. |
+| 1.13 | A rides to one of B's doors and gets off there. | A can't hand over B's package. Only the owner's door on the owner's route counts. |
+| 1.14 | Both do some other job at a house that's on the other's route. | Neither job is refused or blocked: routes never reserve a house. |
+| 1.15 | B leaves the game partway through a route, after delivering one package. A takes jobs for a few minutes. | B's route slot at the shop comes free. A is still offered routes and singles from that shop. |
+| 1.16 | Check both Banks. | Each finished route paid once, to the right player. |
 
 ## Session 2: leaving and rejoining (about 15 minutes)
 
@@ -57,6 +69,9 @@ Then leave the game, wait one minute, and rejoin.
 | 2.4 | A player who has reached Level 10 | The cap, the Maplewood Professional achievement and Mr. Collins's message are each there once. The Level 10 card does **not** show again. |
 | 2.5 | **The card coming back:** reach a new level, and leave **without** pressing Continue on the card. Rejoin. | The card shows once on rejoining. Press Continue, rejoin again, and it doesn't come back. |
 | 2.6 | Rejoin a third time | Still nothing doubled (cap, message, achievement, purchases). |
+| 2.7 | **Cargo kept:** before leaving, note what's fitted to the bike in the Garage (basket, rack and panniers). | The same cargo is owned and fitted after rejoining. Nothing is charged again. |
+| 2.8 | **Partial route:** take a route of 3, deliver one package, then leave the game in the middle of the next stop. Rejoin. | The Bank shows one line, "Job: … Route (1 of 3)", with that package's share. No tip, no XP. It is not paid a second time on the next rejoin. Stars unchanged. |
+| 2.9 | **Packages delivered:** open Skills → Career after a few routes, leave, rejoin. | The "Packages delivered" figure is the same as before leaving. |
 
 ## Session 3: the phone (about 35 minutes, Player B's phone)
 
@@ -85,6 +100,10 @@ and memory):
 - Equipment: choose a tool in Inventory; it's used on the next job.
 - Bike: take it out, ride (steering and pedaling), park it.
 - Running Club: join, run, finish.
+- A delivery route (level 5 or more, basket fitted): accept the call, collect at the counter, get on
+  the bike to load, follow the arrow, get off at each door and hand over. The "Stop 1 of 3" line
+  on the job card is readable. Note the FPS while riding with the packages on the bike.
+- The Garage's cargo section: fit and remove the basket.
 - Shopping: browse each tab, open a product, buy one cheap thing.
 - Home: place and swap a piece.
 - Wardrobe: wear and remove a piece; the hair switch.
@@ -109,6 +128,7 @@ and don't wait around. Keep a simple log (pen and paper is fine):
 | Each new level | Minutes, level, cash, how many jobs so far |
 | Each purchase | Minutes, what, price |
 | The bicycle | When bought (if bought) |
+| Delivery routes (Milestone 7A) | Each route: which one, how many packages, minutes from accepting to being paid, pay plus tip |
 | Level 10 (or stop) | Minutes, cash, total tips, jobs done; Skills app total XP |
 
 Afterwards, a rough guess of how much time went on travelling, on jobs, and on waiting for calls.

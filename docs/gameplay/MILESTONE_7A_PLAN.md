@@ -934,3 +934,112 @@ warning.
     shops can send you out with two orders at a time."
   - **Rack:** "Ready to carry more? Our Rear Rack and Panniers fit behind your saddle and hold two
     more orders. Stop by Spoke & Pedal!"
+
+### Phase 7A.5: testing and closeout (done 2026-12-13)
+
+**Regression (Studio, one player, fresh save)**
+- Single Grocery, Threads and Hardware deliveries are unchanged: $45, 20 XP, a 20% tip at full
+  quality, Logistics 30 and Customer Service 15 (with the existing quality bonus).
+- The bike, Garage cargo and Shopping kit all worked throughout. The kit was bought, the panniers
+  removed and refitted, and the bike ridden, parked and loaded.
+- No script errors in the console.
+- Earlier phases' Studio checks (7A.2 to 7A.4) weren't repeated.
+
+**Economic review: measured target times, not estimates**
+- Each route's full-tip time was read from the server for 5 generated routes of each kind
+  (Studio, place version 431).
+- Per minute adds the plan's own overhead: 10 s for the call and 13 s to ride to the counter.
+
+| Route | Level | Pay | Target (s), 5 samples | $/min base | $/min with 20% tip | Plan's estimate |
+|---|---:|---:|---|---:|---:|---:|
+| Grocery or Threads double | 5 | $90 | 33–45, typically 37 | 90 | 108 | 83 |
+| Hardware double | 6 | $100 | 34–46, typically 42 | 92 | 111 | 88 |
+| Grocery or Threads triple | 7 | $135 | 45–58, typically 51 | 109 | 131 | 104 |
+| Hardware triple | 8 | $150 | 46–60, typically 53 | 118 | 142 | 111 |
+| Main Street (4 packages, 6 stops) | 10 | $225 | 96–100 | 112 | 135 | 111 |
+
+- **Compared with the plan:** the measured routes are 5–10% faster than the model. A double at
+  level 5 earns about 15% more per minute than Leaf Blowing (78), against the plan's "a little
+  more".
+- **Compared with the high-level jobs:** triples stay below House Cleaning, Fence Painting and
+  Pressure Washing (122–149).
+- **Main Street** sits with the triples, as intended.
+- **These are full-tip times.** Real players stop, steer and park, so real times will be longer.
+- **No change recommended** until session 4 of the guide gives real times. Nothing has been
+  changed.
+
+**Multiplayer: what was investigated, and the capacity**
+- **No per-destination reservations.**
+  - A route prefers doors no other delivery is heading to, and shares doors only when all are
+    busy.
+  - Routes never reserve a house, so no other job is ever blocked.
+  - The shop slot is released at every ending: finish, quit, cancel or disconnect. A death
+    doesn't end the route. Verified in Studio: no reservations left after any ending.
+- **Doorsteps:** routes use the existing front doors of the 8 Maplewood houses. No new houses or
+  delivery points were added.
+- **Packages:** each belongs to one assignment, and only its owner's stop can hand it over (one
+  player in Studio; two players are in the guide).
+- **Theoretical capacity (not verified):**
+  - **Slots:** 18 routes at once: 6 route slots at each of Maple Market (shared by the Grocery
+    and Main Street routes), Threads and Hartwell. Single deliveries keep their own slots.
+  - **Doors:** with 8 doors and 2 to 4 packages a route, about 2 to 3 routes at once never share a
+    door. Beyond that, doors are shared, which works but feels busier.
+  - **A 36-player server:** the comfortable figure is about 3 to 4 routes at once, plus any number
+    of single deliveries. Up to 18 is possible.
+- **Verified capacity:** one player only. Two players are in the guide (session 1, rows 1.12 to
+  1.16).
+
+**Persistence and its limits**
+- **Leaving:** a route's delivered shares are settled before the player's data is released
+  (`PlayerDataService.beforeRelease`, ahead of ProfileStore's `EndSession`), so they're saved with
+  the session's final save. ProfileStore's session lock stops a second server loading the data
+  first.
+- **A server shutdown** settles each player the same way from `BindToClose`. This is best effort:
+  Roblox gives shutdown handlers about 30 seconds.
+- **A server crash** runs no handlers. Anything since ProfileStore's last auto-save (up to 300
+  seconds) is lost, including any shares delivered in that time. This is the same as every other
+  job and purchase. Recovery isn't guaranteed.
+- **A route isn't resumed after rejoining:** packages not yet delivered are simply gone, with no
+  penalty.
+- **Not verified:** Studio doesn't save. Guide session 2 (rows 2.7 to 2.9) covers the published
+  game.
+
+**Performance (Studio on this PC; a phone is still to do)**
+- **Parts:** a loaded bike adds one part per package (two instances each). Three packages added 3
+  parts.
+- **Physics and shadows:** cargo is massless, never collides, touches or blocks raycasts, and
+  keeps its shadow. No per-frame scripts were added.
+- **Frame rate:** Studio's FPS while sitting on the bike was 13.2 empty and 12.9 with 3 packages,
+  the same within noise. Studio here runs slowly (7.6 measured 7 FPS), so these figures only show
+  there's no visible cost. They don't show phone performance.
+- Lighting, shadows and tree shadows are unchanged. StreamingEnabled is untouched.
+- **Physical mobile:** unverified (guide session 3).
+
+**Future compatibility (documentation only)**
+- **Vehicles:** cargo capacity is per vehicle and per accessory (`Config/Cargo`), and routes ask
+  only for the player's best capacity (`CargoService.bestCapacity`). A later car or van can
+  declare a larger capacity and slots without changing the route system.
+- **Routes:** packages, shares and settlement don't depend on the bike, and a route's
+  destinations are a list. Westbridge can add destinations and counters.
+- Nothing for Westbridge, cars, vans or business ownership was built.
+
+**Tests:** 228 pass (one added in 7A.5: Mr. Cooper's cargo news only reaches players who own what
+it goes on). stylua is clean. selene shows only the old Apartment warning.
+
+**Documentation updated**
+- [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md), Part J: Milestone 7A's checks and what's
+  still to test.
+- [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md):
+  - Session 1, rows 1.12 to 1.16: two players on routes.
+  - Session 2, rows 2.7 to 2.9: cargo, partial pay and Packages delivered kept.
+  - Session 3: a route on a phone.
+  - Session 4: logging route times.
+
+**Defects found in 7A.5:** none.
+
+**For your decision**
+1. **Dialogue:** the 7A.4 call lines, thank-yous and Mr. Cooper's news (listed above under 7A.4).
+2. **Economy:** doubles come out about 15% above Leaf Blowing per minute at level 5. The
+   recommendation is no change until real times come in.
+3. **Closeout:** approval of Milestone 7A as development complete, with the player-testing items
+   open. Milestone 8 hasn't been started.

@@ -3,7 +3,8 @@
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
 Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
-the level unlocks in Part H; Milestone 7 (lifestyle) in Part I.
+the level unlocks in Part H; Milestone 7 (lifestyle) in Part I; Milestone 7A (bicycle cargo and
+delivery routes) in Part J.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -767,6 +768,37 @@ milestone in the published game, with two players and on a phone.
 The 7.3 loading delay is fixed (Phase 7.4 above) and the beanie look is backed up
 ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
 
+
+## Part J: Milestone 7A, bicycle cargo and delivery routes
+
+Built in five phases, 2026-12-12 to 2026-12-13 ([MILESTONE_7A_PLAN.md](MILESTONE_7A_PLAN.md),
+"Progress"). Screenshots: notes folder, `phase7a2/` to `phase7a4/`. Studio doesn't save, so every
+Studio test below started from a fresh save.
+
+| Test | Who | State |
+|---|---|---|
+| Lune (228 tests): cargo capacity and fitting, the kit never charged twice, route sizes by level, stop order (each package after its counter), target and minimum times, one-way package states, shares summing exactly to the route pay, settlement once, eligibility, call share, the catalog, level cards, Packages delivered, Mr. Cooper's news only with what it goes on | Claude | ✅ |
+| Studio (play): basket, rack and panniers, and the kit bought in Shopping; fitted and removed in the Garage; seen on the bike (7A.2) | Claude | ✅ |
+| Studio (play): every route at its largest size, ridden end to end: Threads $135, Grocery $135, Hardware $150, Main Street $225, with the approved XP; tips within 20% | Claude | ✅ |
+| Studio (play): Main Street collects at Threads and Hartwell on the way; each package only after its own counter; nothing left on a counter; 4 packages on the bike; "Stop 3 of 6" | Claude | ✅ |
+| Studio (play): nothing handed over while riding; getting off alone delivers nothing; a package in hand after getting off | Claude | ✅ |
+| Studio (play): partial endings. A quit paid the delivered share and cost 1★. A cancel and a disconnect paid the share with no penalty. Nothing delivered paid nothing. Bank line "Job: … (n of m)". Main Street cancel after 1 of 4 paid $61. | Claude | ✅ |
+| Studio (play): no reservations left after any ending | Claude | ✅ |
+| Studio (play): accepting with too little room declined ("Needs room for 3 packages"); cargo can't be removed and the bike can't be put away mid-route | Claude | ✅ |
+| Studio (play): single Grocery, Threads and Hardware deliveries unchanged ($45, 20 XP, 20% tip at full quality) | Claude | ✅ |
+| Studio (play): a loaded bike adds 1 part per package; cargo massless, not colliding, shadows kept; Studio's FPS 13.2 empty and 12.9 with 3 packages (Studio on this PC, not a phone) | Claude | ✅ |
+| Studio (play): console has no script errors | Claude | ✅ |
+
+**Still to test (⏳):**
+
+| Test | Who |
+|---|---|
+| ⏳ Two players: two routes from one shop at once; neither can hand over the other's package; routes never block the other's jobs; leaving mid-route frees the slot (guide 1.12 to 1.16) | Part B, or you (guide session 1) |
+| ⏳ Cargo kept after rejoining; partial pay after leaving credited once; Packages delivered kept (guide 2.7 to 2.9) | You (Part C) |
+| ⏳ A route on a phone: prompts, the job card, the Garage's cargo section, FPS riding loaded (guide session 3) | You (Part D) |
+| ⏳ Real route times and earnings per minute (guide session 4) | You |
+| ⏳ A server shutdown mid-route (best effort: see MILESTONE_7A_PLAN.md, 7A.5) | Published game, when convenient |
+| ⏳ Mr. Cooper's cargo news arriving in play (tested in Lune; its timing is 30 minutes) | You (guide session 4) |
 
 ## Part E: deferred
 
