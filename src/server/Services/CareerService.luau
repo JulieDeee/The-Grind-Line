@@ -251,22 +251,116 @@ local function onJob(player: Player, info: { [string]: any })
 		end
 	end
 	if #raised > 0 or result == "Finished" then
-		AchievementService.check(player) -- Skilled, Expert, a first course
+		AchievementService.check(player) -- Skilled, Expert
 	end
 	if result then
 		refresh(player)
 	end
 end
 
--- (9.3) Called when anyone in the server is newly certified; the certificate wall listens.
-local certificateCallbacks: { () -> () } = {}
-function CareerService.certificatesChanged()
-	for _, callback in certificateCallbacks do
-		task.spawn(callback)
+-- (9.3) The certificate wall in the Certification Office: its six frames show the certified
+-- players in this server (Util/Qualifications.wall: one frame each, newest certificate first).
+-- Their display names are already public in the server; nothing else from the save is shown. An
+-- empty frame stays a plain Maplewood certificate.
+local WALL_PPS = 100 -- the 2 x 1.4 stud certificates are 200 x 140 pixels
+local WALL_INK = Color3.fromRGB(60, 52, 40)
+local WALL_GOLD = Color3.fromRGB(122, 88, 26) -- dark enough to read on the cream paper
+local WALL_FOREST = Color3.fromRGB(20, 83, 45)
+local wallFrames: { { [string]: TextLabel } } = {}
+local wallQueued = false
+
+local function wallText(
+	parent: Instance,
+	y: number,
+	h: number,
+	size: number,
+	color: Color3,
+	font: Enum.Font
+): TextLabel
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Position = UDim2.fromOffset(8, y)
+	t.Size = UDim2.new(1, -16, 0, h)
+	t.Font = font
+	t.TextSize = size
+	t.TextColor3 = color
+	t.TextWrapped = true
+	t.TextScaled = false
+	t.Text = ""
+	t.Parent = parent
+	return t
+end
+
+local function buildWall()
+	local office = Workspace:FindFirstChild("CertificationOffice", true)
+	if not office then
+		return
+	end
+	local parts = {}
+	for _, p in office:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "Certificate" then
+			table.insert(parts, p)
+		end
+	end
+	-- top row first, then left to right as you face the wall from the office (looking toward -Z,
+	-- so left is the lower X)
+	table.sort(parts, function(a, b)
+		if math.abs(a.Position.Y - b.Position.Y) > 0.5 then
+			return a.Position.Y > b.Position.Y
+		end
+		return a.Position.X < b.Position.X
+	end)
+	for _, part in parts do
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "CertificateWall"
+		gui.Face = Enum.NormalId.Back -- the office side
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = WALL_PPS
+		gui.LightInfluence = 0.2
+		gui.Parent = part
+		table.insert(wallFrames, {
+			top = wallText(gui, 10, 16, 12, WALL_GOLD, Enum.Font.BuilderSansExtraBold),
+			name = wallText(gui, 30, 44, 22, WALL_INK, Enum.Font.BuilderSansBold),
+			title = wallText(gui, 76, 32, 13, WALL_FOREST, Enum.Font.BuilderSansBold),
+			foot = wallText(gui, 112, 16, 11, WALL_GOLD, Enum.Font.BuilderSansBold),
+		})
 	end
 end
-function CareerService.onCertificatesChanged(callback: () -> ())
-	table.insert(certificateCallbacks, callback)
+
+local function drawWall()
+	wallQueued = false
+	local people = {}
+	for _, p in Players:GetPlayers() do
+		local data = PlayerDataService.get(p)
+		if data then
+			table.insert(people, { name = p.DisplayName, certified = (data :: any).Certified })
+		end
+	end
+	local entries = Qualifications.wall(people, QualConfig.certificationById, #wallFrames)
+	for i, frame in wallFrames do
+		local e = entries[i]
+		if e then
+			frame.top.Text = "CERTIFIED PROFESSIONAL"
+			frame.name.Text = e.name
+			frame.title.Text = QualConfig.certificationById[e.id].name
+			frame.foot.Text = if e.more > 0
+				then `+{e.more} more · Maplewood Community Center`
+				else "Maplewood Community Center"
+		else
+			frame.top.Text = "CERTIFICATE"
+			frame.name.Text = ""
+			frame.title.Text = "of Professional Standing"
+			frame.foot.Text = "Maplewood Community Center"
+		end
+	end
+end
+
+-- Called when certificates or the players in the server change; draws once per frame at most.
+function CareerService.certificatesChanged()
+	if not wallQueued and #wallFrames > 0 then
+		wallQueued = true
+		task.defer(drawWall)
+	end
 end
 
 -- Finds the open centers' desks in the world and puts a prompt on each.
@@ -323,6 +417,11 @@ end
 
 function CareerService.Start()
 	setUpDesks()
+	buildWall()
+	CareerService.certificatesChanged()
+	PlayerDataService.onLoaded(function()
+		CareerService.certificatesChanged()
+	end)
 	JobService.onCompleted(onJob)
 	local limiter = RateLimiter.new(6, 0.5)
 	Net.event("CareerAction").OnServerEvent:Connect(function(player: Player, action: unknown, arg: unknown)
@@ -341,6 +440,7 @@ function CareerService.Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		open[player] = nil
+		task.delay(1, CareerService.certificatesChanged) -- once they've gone from GetPlayers
 	end)
 end
 

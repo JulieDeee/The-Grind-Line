@@ -16,8 +16,8 @@ published-game, persistence and physical-device checks stay open).
 |---|---|---|
 | 9.1 | Skill levels, the Skills app cards, level-up toast, profile levels, Skilled and Expert | Done (section 8) |
 | 9.2 | Training Center courses | Done (section 9) |
-| 9.3 | Certification Office, certificates, achievements | Next |
-| 9.4 | Career guidance and the reusable center architecture | |
+| 9.3 | Certification Office, certificates, achievements | Done (section 10) |
+| 9.4 | Career guidance and the reusable center architecture | Next |
 | 9.5 | Testing and the Milestone 9 closeout | |
 
 Each phase ends with automated and Studio tests, a save, docs, a commit and a push. Work stops for
@@ -194,7 +194,37 @@ sheet; a course started from its button; real jobs: Landscaping at 80% and an Ap
 didn't count, three Landscaping jobs at 95% counted 1, 2 and finished; the course dropped from the
 phone; no new errors.
 
-## 10. Testing (whole milestone)
+## 10. Phase 9.3: Certification Office (done)
+
+- The Certification Office desk (prompt "Get certified", E) lists the seven certificates, each
+  with its four checks ticked or not (✓/○ with the player's own numbers: "you're level 5", "you
+  have 5", "yours: 95%"). "Get certified" appears only when all four are met; the server checks
+  them again and the player must be at the desk. Titles: Certified Landscaper, Certified
+  Maintenance Technician, Certified Cleaning Professional, Certified Auto Care Technician,
+  Certified Animal Care Specialist, Certified Delivery Specialist, Certified Customer Service
+  Professional.
+- The certificate is permanent (saved with its time, never removed, never rechecked): a later
+  drop in quality doesn't take it away (a Lune test).
+- **The certificate wall:** the office's six frames show the certified players in this server, one
+  frame each, newest certificate first ("CERTIFIED PROFESSIONAL", their display name, the title,
+  "+N more" if they hold others). Empty frames read "Certificate of Professional Standing". It
+  updates when someone is certified, joins or leaves. Display names only (already public in the
+  server); no new DataStores.
+- **Achievements:** "Certified" (first certificate, Gold) and "Certified in Everything" (all seven,
+  Elite). 15 achievements in all. Recognition only.
+- **Profiles:** "Certified" and "Trained" rows in the Career section, by skill.
+- **The Skills app:** a Certificates card in the Career tab (or how to get one), and each skill's
+  card in My Skills shows its certificate, course or course in progress.
+
+Checks: Lune 256 passed (requirements one by one: level 5, the course, at least 5 rated, the 90%
+average with 89.8% refused and exactly 90% accepted, up to the last 20; issued once; the wall's
+order and limit; the achievements). Studio: a full run with real jobs: Landscaping level 5, the
+course over three jobs at 95%, two more jobs, then the desk showed all four checks met; "Get
+certified" issued Certified Landscaper with the toast and the Certified achievement; the desk
+then showed it as certified; the wall's top-left frame showed the player; the profile carried
+the certificate, the course and the skill levels; no new errors. Place version 458.
+
+## 11. Testing (whole milestone)
 
 - Lune: thresholds and levels; course progress (only qualifying jobs at the required quality count,
   once per job, never abandoned or partial ones); certification requirements; next steps; nothing
@@ -203,7 +233,7 @@ phone; no new errors.
   training at once.
 - Published game: levels, courses and certificates kept after rejoining (added to the guide).
 
-## 11. Not in Milestone 9
+## 12. Not in Milestone 9
 
 Westbridge and Levels 11+, business ownership, employees, financing, contracts (the City Contracts
 desk), cars and vans, fuel, maintenance, insurance, fleets, Robux, certified-only assignments, and

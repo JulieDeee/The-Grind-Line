@@ -225,6 +225,29 @@ Achievements.LIST = {
 		rarity = "Gold",
 		requirement = { stat = "TopSkillLevel", count = 10, unit = "level", units = "levels" },
 	},
+	-- Certifications (Milestone 9.3). Recognition only.
+	{
+		id = "CareerCertified",
+		name = "Certified",
+		description = "Earn your first professional certificate at the Certification Office.",
+		category = "Career",
+		group = "Professional skills",
+		icon = "📜",
+		emblem = "1",
+		rarity = "Gold",
+		requirement = { stat = "Certifications", count = 1, unit = "certificate", units = "certificates" },
+	},
+	{
+		id = "CareerMasterOfAll",
+		name = "Certified in Everything",
+		description = "Be certified in all seven professional skills.",
+		category = "Career",
+		group = "Professional skills",
+		icon = "🌟",
+		emblem = "7",
+		rarity = "Elite",
+		requirement = { stat = "Certifications", count = 7, unit = "certificate", units = "certificates" },
+	},
 	-- Community (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 6). Recognition only.
 	{
 		id = "CommunityRunningMates",

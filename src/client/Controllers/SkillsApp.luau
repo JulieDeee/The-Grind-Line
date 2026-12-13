@@ -421,6 +421,29 @@ local function skillCard(body: Instance, order: number, sk: any)
 		if sk.average and sk.rated < sk.jobs then `From {sk.rated} rated jobs` else nil
 	)
 	stat(holder, 8, "Perfect jobs", commas(sk.perfect))
+	-- (9.2, 9.3) the course and certificate for this skill
+	local held = view.career or {}
+	local status = nil
+	for _, id in held.certified or {} do
+		local cert = Qualifications.certificationById[id]
+		if cert and cert.skill == sk.id then
+			status = `📜  {cert.name}`
+		end
+	end
+	if not status then
+		for _, id in held.trained or {} do
+			local course = Qualifications.courseById[id]
+			if course and course.skill == sk.id then
+				status = `✓  Trained: {course.name}`
+			end
+		end
+	end
+	if not status and type(held.training) == "table" and held.training.skill == sk.id then
+		status = `Course in progress: {held.training.jobs} of {held.training.of}`
+	end
+	if status then
+		line(holder, 9, { Text = status, Font = F.Bold, TextSize = 13, TextColor3 = ORANGE_DARK })
+	end
 end
 
 local function mySkills(body: Instance)
@@ -512,14 +535,38 @@ local function career(body: Instance)
 		line(train, 6, { Text = `Trained: {table.concat(trained, ", ")}`, Font = F.Bold, TextSize = 13 })
 	end
 
-	local later = card(body, 4, "Later")
+	-- (9.3) certificates
+	local certs = card(body, 4, "Certificates")
+	heading(certs, 1, "CERTIFICATES")
+	local shown = 0
+	for _, id in held.certified or {} do
+		local cert = Qualifications.certificationById[id]
+		if cert then
+			shown += 1
+			line(
+				certs,
+				1 + shown,
+				{ Text = `📜  {cert.name}`, Font = F.Bold, TextSize = 14, TextColor3 = INK }
+			)
+		end
+	end
+	line(certs, 20, {
+		Text = if shown > 0
+			then "Permanent: no fee, no expiry. Shown on your profile and the Certification Office wall."
+			else "Get certified at the Community Center's Certification Office (south wing): a skill at "
+				.. "level 5, its course finished, and 90% or better over your recent work in it (at least 5 "
+				.. "rated assignments). Free and permanent.",
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+	})
+
+	local later = card(body, 5, "Later")
 	heading(later, 1, "CAREER DEVELOPMENT")
 	line(later, 2, {
 		Text = "More career services will open in a future update. Your experience so far will count toward them.",
 		TextSize = 13,
 	})
 	local coming = {
-		{ "📜", "Certifications" },
 		{ "💼", "Career opportunities" },
 	}
 	for i, c in coming do

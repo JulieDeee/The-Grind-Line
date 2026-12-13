@@ -15,6 +15,8 @@ local Workspace = game:GetService("Workspace")
 
 local Achievements = require(ReplicatedStorage.Shared.Config.Achievements)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
+local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Invites = require(ReplicatedStorage.Shared.Util.Invites)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -542,7 +544,32 @@ local function profilePage(body: Instance, userId: number)
 				else `{skill.icon} {skill.name}`
 		)
 	end
-	stat(career, 10, "Working since", sinceText(card.since))
+	-- (Milestone 9) certificates and courses held, by skill
+	local function skillsOf(ids: { string }?, byId: { [string]: any }): string?
+		local names = {}
+		for _, id in ids or {} do
+			local q = byId[id]
+			local s = nil
+			for _, skill in Skills.LIST do
+				if q and skill.id == q.skill then
+					s = skill
+				end
+			end
+			if s then
+				table.insert(names, `{s.icon} {s.name}`)
+			end
+		end
+		return if #names > 0 then table.concat(names, ", ") else nil
+	end
+	local certified = skillsOf(card.career.certified, Qualifications.certificationById)
+	if certified then
+		stat(career, 9, "Certified", certified)
+	end
+	local trained = skillsOf(card.career.trained, Qualifications.courseById)
+	if trained then
+		stat(career, 10, "Trained", trained)
+	end
+	stat(career, 11, "Working since", sinceText(card.since))
 
 	ctx.sectionTitle(body, 20, "Community")
 	local community = column(body, 21, 6)

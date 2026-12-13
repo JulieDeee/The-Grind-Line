@@ -209,6 +209,37 @@ function Qualifications.held(data: any, field: "Trained" | "Certified", known: {
 	return out
 end
 
+-- (9.3) The Certification Office's wall: one frame per certified player in the server, newest
+-- certificate first, up to `max`. `people` = { { name, certified = save's Certified } }. Each
+-- entry: { name, id (their newest certificate), at, more (how many others they hold) }.
+function Qualifications.wall(people: { any }, known: { [string]: any }, max: number): { any }
+	local out = {}
+	for _, person in people do
+		local newest, at, held = nil, -1, 0
+		for id, when in tableOf(tableOf(person).certified) do
+			if type(id) == "string" and known[id] and type(when) == "number" then
+				held += 1
+				if when > at or (when == at and newest and id < newest) then
+					newest, at = id, when
+				end
+			end
+		end
+		if newest and type(person.name) == "string" then
+			table.insert(out, { name = person.name, id = newest, at = at, more = held - 1 })
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.at ~= b.at then
+			return a.at > b.at
+		end
+		return a.name < b.name
+	end)
+	while #out > max do
+		table.remove(out)
+	end
+	return out
+end
+
 -- One check that later content names as a requirement (a Westbridge job, a contract, a business
 -- category): { skill?, skillLevel?, trained? (course id), certified? (certification id) }. Every
 -- field given must be met. `levelOf(skillId)` gives a skill's level.

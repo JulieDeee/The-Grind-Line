@@ -3809,8 +3809,8 @@ test("achievements: the seven Running Club medals, configured in full", function
 	eq(#medals, #expected, "how many medals")
 	eq(
 		#Achievements.LIST,
-		#expected + 6,
-		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1)"
+		#expected + 8,
+		"and Maplewood Professional (7.5), the three Community ones (8.2), Skilled and Expert (9.1), two certificate ones (9.3)"
 	)
 	local categories = {}
 	for _, c in Achievements.CATEGORIES do
@@ -3930,13 +3930,13 @@ test("achievements: progress, completion and the client's view", function()
 		local _, _, percent = AchievementLogic.summary(Achievements.LIST, owned)
 		return percent
 	end
-	-- 13 achievements since Milestone 9.1
-	eq(#Achievements.LIST, 13, "how many")
-	eq(pct(0), 0, "0 of 13")
-	eq(pct(1), 8, "1 of 13")
-	eq(pct(4), 31, "4 of 13")
-	eq(pct(12), 92, "12 of 13")
-	eq(pct(13), 100, "all")
+	-- 15 achievements since Milestone 9.3
+	eq(#Achievements.LIST, 15, "how many")
+	eq(pct(0), 0, "0 of 15")
+	eq(pct(1), 7, "1 of 15")
+	eq(pct(4), 27, "4 of 15")
+	eq(pct(14), 93, "14 of 15")
+	eq(pct(15), 100, "all")
 	local data = saveWithRuns(6)
 	AchievementLogic.unlock(data, Achievements.LIST, 123, false)
 	local view = AchievementLogic.view(data, Achievements.LIST)
@@ -7268,6 +7268,36 @@ test("certifications 9.3: requirements as approved, permanent", function()
 	eq(QualRules.meets(data, { skill = "Landscaping", skillLevel = 6 }, levels), true, "level")
 	eq(QualRules.meets(data, { skill = "Landscaping", skillLevel = 7 }, levels), false, "level too low")
 	eq(QualRules.meets(data, { trained = "LandscapingCourse" }, levels), true, "trained")
+end)
+
+test("certifications 9.3: the wall, the achievements", function()
+	local known = QualConfig.certificationById
+	local people = {
+		{ name = "Ana", certified = { LandscapingCertified = 100, CleaningCertified = 300 } },
+		{ name = "Ben", certified = { AnimalCareCertified = 200 } },
+		{ name = "Cal", certified = {} },
+		{ name = "Dee", certified = { Gone = 999 } },
+		{ name = "Eve", certified = { LogisticsCertified = 200 } },
+	}
+	local wall = QualRules.wall(people, known, 6)
+	eq(#wall, 3, "one frame per certified player; none for the uncertified or unknown")
+	eq(
+		wall[1].name .. wall[1].id .. wall[1].more,
+		"AnaCleaningCertified1",
+		"newest certificate first, with the count of others"
+	)
+	eq(wall[2].name .. wall[3].name, "BenEve", "ties by name")
+	eq(#QualRules.wall(people, known, 2), 2, "no more than the frames")
+	local certified = Achievements.byId.CareerCertified
+	eq(certified.requirement.stat .. certified.requirement.count, "Certifications1", "first certificate")
+	eq(Achievements.byId.CareerMasterOfAll.requirement.count, #QualConfig.CERTIFICATIONS, "all seven")
+	eq(certified.reward, nil, "recognition only")
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/AchievementService.luau")
+	assert(
+		service:find('Certifications = #Qualifications.held(data, "Certified"', 1, true),
+		"the statistic counts certificates held"
+	)
 end)
 
 test("centers 9.4: Maplewood open, Westbridge planned only", function()
