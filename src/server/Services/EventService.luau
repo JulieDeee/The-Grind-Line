@@ -619,6 +619,39 @@ function EventService.isTakingPart(player: Player): boolean
 	return false
 end
 
+-- (Milestone 8) Can players be invited to this event now? From its reminder (notifyBefore ahead)
+-- until its gathering ends. Returns what an invitation needs, or nil when it's closed.
+function EventService.inviteWindow(eventId: string): { [string]: any }?
+	local event = Events.byId[eventId]
+	if not event then
+		return nil
+	end
+	local t = Workspace:GetServerTimeNow()
+	local override = overrides[event.id]
+	local at = EventClock.at(event, t, override and override.start)
+	local lead = event.notifyBefore or 0
+	local open = at.phase == "Gathering" or (at.phase == "Upcoming" and at.run.start - t <= lead)
+	if not open then
+		return nil
+	end
+	local m = event.meetingPoint
+	return {
+		eventId = event.id,
+		name = event.displayName,
+		icon = event.icon,
+		level = event.requires.level,
+		startsAt = at.run.activeAt,
+		closesAt = at.run.activeAt,
+		meeting = { name = m.name, x = m.x, y = m.y, z = m.z, radius = m.radius },
+	}
+end
+
+-- (Milestone 8) Could this player take part now (level, not on a job or call)?
+function EventService.canJoin(player: Player, eventId: string): boolean
+	local event = Events.byId[eventId]
+	return event ~= nil and canJoin(player, event)
+end
+
 -- Studio testing (DevService): sends the player's views again after a test changed their save.
 function EventService.devResend(player: Player)
 	sendTo(player)

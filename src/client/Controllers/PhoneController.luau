@@ -41,6 +41,7 @@ local PhoneLayout = require(ReplicatedStorage.Shared.Util.PhoneLayout)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ShopApps = require(script.Parent.ShopApps)
 local CommunityApp = require(script.Parent.CommunityApp)
+local PeopleApp = require(script.Parent.PeopleApp)
 local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
@@ -735,6 +736,7 @@ local function dutyCard(parent: Instance, order: number)
 	end)
 end
 
+local customersScreen: (body: Instance) -> ()
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	GrindLine = function(body)
 		local order = 0
@@ -822,40 +824,41 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 		)
 	end,
 
+	-- (Milestone 8) Customers and People tabs (PeopleApp draws the tabs and People)
 	Contacts = function(body)
-		local list = {}
-		for npcId, record in contacts do
-			local npc = NPCs[npcId]
-			if npc then
-				table.insert(list, { npc = npc, record = record })
-			end
-		end
-		table.sort(list, function(a, b)
-			return a.npc.displayName < b.npc.displayName
-		end)
-		local total = 0
-		for _ in NPCs do
-			total += 1
-		end
-		sectionTitle(body, 1, `Customers  ·  {#list} of {total} met`)
-		if #list == 0 then
-			card(body, 2, "No contacts yet", "Customers are added here after their first call.")
-			return
-		end
-		local now = Workspace:GetServerTimeNow()
-		for i, entry in list do
-			contactRow(body, i + 1, entry.npc, entry.record, now)
-		end
-		if #list < total then
-			card(
-				body,
-				#list + 2,
-				"More customers",
-				"New customers start calling as you level up and earn stars."
-			)
-		end
+		PeopleApp.draw(body, customersScreen)
 	end,
 }
+
+-- The Contacts app's Customers tab: the customers met so far.
+function customersScreen(body: Instance)
+	local list = {}
+	for npcId, record in contacts do
+		local npc = NPCs[npcId]
+		if npc then
+			table.insert(list, { npc = npc, record = record })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.npc.displayName < b.npc.displayName
+	end)
+	local total = 0
+	for _ in NPCs do
+		total += 1
+	end
+	sectionTitle(body, 1, `Customers  ·  {#list} of {total} met`)
+	if #list == 0 then
+		card(body, 2, "No contacts yet", "Customers are added here after their first call.")
+		return
+	end
+	local now = Workspace:GetServerTimeNow()
+	for i, entry in list do
+		contactRow(body, i + 1, entry.npc, entry.record, now)
+	end
+	if #list < total then
+		card(body, #list + 2, "More customers", "New customers start calling as you level up and earn stars.")
+	end
+end
 
 ----------------------------------------------------------------------------------------------------
 -- Positioning, opening and closing
@@ -1025,6 +1028,7 @@ local function openApp(id: string)
 	state.appId = id
 	ShopApps.reset()
 	CommunityApp.reset()
+	PeopleApp.reset()
 	if id == "Garage" then
 		GarageApp.reset() -- asks where the vehicles are now
 	end
@@ -2521,6 +2525,11 @@ function PhoneController.OpenWardrobe()
 	PhoneController.Open("Inventory")
 end
 
+-- (Milestone 8) A notice on the phone's toast (SocialController's invitation notes).
+function PhoneController.Toast(message: string)
+	showToast(message)
+end
+
 -- Is a call ringing right now? (The level-up card waits for it.)
 function PhoneController.IsRinging(): boolean
 	return calls.ringing ~= nil
@@ -2615,6 +2624,22 @@ function PhoneController.Start()
 	for appId, screen in CommunityApp.screens do
 		APP_SCREENS[appId] = screen
 	end
+	-- Contacts' People tab (Milestone 8).
+	PeopleApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
 	-- The Garage (Milestone 6.3) too.
 	GarageApp.init({
 		make = make,

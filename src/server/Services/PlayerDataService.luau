@@ -19,6 +19,7 @@ local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Invites = require(ReplicatedStorage.Shared.Util.Invites)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
 local Template = require(script.Parent.Parent.Data.Template)
@@ -66,6 +67,9 @@ local function publishAttributes(player: Player, data: PlayerData)
 	-- (7B) the phone's layout settings
 	player:SetAttribute("RotatePortrait", data.Settings.RotatePortrait ~= false)
 	player:SetAttribute("PhoneExpanded", data.Settings.PhoneExpanded == true)
+	-- (Milestone 8) who can invite me, and career earnings on my profile
+	player:SetAttribute("InviteFrom", Invites.setting(data.Settings.InviteFrom))
+	player:SetAttribute("ShowEarnings", data.Settings.ShowEarnings == true)
 	-- Fitness (Milestone 5A.3): the level first, as MovementService picks up the speed when
 	-- FitnessXP changes.
 	local fitnessXp = data.Fitness and data.Fitness.XP or 0
@@ -169,12 +173,22 @@ function PlayerDataService.Start()
 	-- Phone settings the player changes (saved with their data).
 	local settingsLimiter = RateLimiter.new(4, 1)
 	Net.event("SetSetting").OnServerEvent:Connect(function(player: Player, name: unknown, value: unknown)
+		-- (Milestone 8) "Who can invite me": one of Invites.SETTINGS
+		if name == "InviteFrom" then
+			if Invites.isSetting(value) and settingsLimiter:allow(player) then
+				PlayerDataService.update(player, function(data)
+					data.Settings.InviteFrom = value
+				end)
+			end
+			return
+		end
 		if
 			(
 				name ~= "Vibrate"
 				and name ~= "EventReminders"
 				and name ~= "RotatePortrait"
 				and name ~= "PhoneExpanded"
+				and name ~= "ShowEarnings"
 			)
 			or type(value) ~= "boolean"
 			or not settingsLimiter:allow(player)
@@ -182,7 +196,9 @@ function PlayerDataService.Start()
 			return
 		end
 		PlayerDataService.update(player, function(data)
-			if name == "Vibrate" then
+			if name == "ShowEarnings" then
+				data.Settings.ShowEarnings = value
+			elseif name == "Vibrate" then
 				data.Settings.Vibrate = value
 			elseif name == "RotatePortrait" then
 				data.Settings.RotatePortrait = value

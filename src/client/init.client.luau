@@ -13,6 +13,7 @@ local CONTROLLER_ORDER = {
 	"AmbienceController",
 	"SceneryController",
 	"EventController",
+	"SocialController", -- (Milestone 8) invitations and the block list
 	"AchievementController",
 	"UnlockController",
 	"VehicleController",

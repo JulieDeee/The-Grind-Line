@@ -25,6 +25,43 @@ small for a meaningful cycling route.
 3. Leaderboard: **Professional XP**; the weekly board shows **jobs finished this week**.
 4. Profile earnings: **hidden unless the player opts in**.
 
+**Progress**
+
+| Phase | Status |
+|---|---|
+| 8.1 Social foundation | **Built and checked in Studio (2026-12-13), place version 443, 239 tests pass.** The two-player checks (inviting a real second player, blocking, Friends only) wait for Phase 8.4. |
+| 8.2 Community activities | Not started |
+| 8.3 Leaderboards | Not started |
+| 8.4 Testing and closeout | Not started |
+
+**What Phase 8.1 added**
+- **Contacts has two tabs:** Customers (as before) and People (the other players in this server,
+  friends first, leaving out anyone either side has blocked).
+- **A profile page** for each player: picture, names, level, title, stars; career (jobs, perfect
+  jobs, Professional XP, packages, top three skills, working since); community (Fitness level,
+  runs, achievements); lifestyle (home address, furniture count, vehicle). Career earnings only
+  with the player's own switch. Buttons: **Invite to the Running Club** while it's gathering (or
+  within its 5-minute reminder), and **Block** (Roblox's own block prompt).
+- **Under the People list:** Invite friends to play (Roblox's game invite), See my profile, Who can
+  invite me (Everyone in this server, Friends only, No one), Show career earnings.
+- **The invitation card** at the top of the screen: who, which event, where, a countdown, Not now
+  and On my way (directions to the meeting point). It steps aside while a call rings and comes
+  back afterwards. The sender hears "Not this time" for a decline or an expiry, never which.
+- **Deviations from the plan (small):** the People tab lives in its own module, `PeopleApp`
+  (as CommunityApp does), so PhoneController stays the same size; the remotes are `GetPeople`
+  (added, for the list), `GetProfile`, `SendInvite` (named for what it does), `InviteAnswer`,
+  `SocialUpdate` and `BlockList`. Invitations open from the event's reminder time (5 minutes before)
+  until its gathering ends, and last at most 5 minutes.
+
+**Phase 8.1 checks**
+- Lune: the invitation rules (settings, blocks both ways, busy, one per pair, cooldown after a
+  decline or expiry, three declines, three a minute, closing, leaving) and the public profile (a
+  full save in; every key out is on an allowed list; no cash, Bank, earnings unless opted in).
+- Studio (one player): the People tab and settings (Friends only saved to the attribute), my
+  profile (only allowed fields; Maplewood Professional title), self-invitation refused, the
+  invitation card, the card hiding during a ringing call and returning, Not now, directions on
+  On my way. No errors in the output.
+
 **The aim:** meaningful time with other players, mostly by reusing what Maplewood already has. A
 small, careful milestone, so that finishing Maplewood and starting Westbridge (the Level 30 launch
 path) isn't delayed.
@@ -169,6 +206,7 @@ the property backlog; the Clean-up one removed):
 | `Shared/Util/Invites` | Pure invitation rules (cooldowns, policies per kind, the block list, the three settings), for Lune tests. |
 | `Shared/Util/PublicProfile` | Pure profile builder: the save in, the public card out. Tests prove that cash, the Bank and earnings stay private. |
 | `Client/Controllers/SocialController` | Invitation cards, the block list hand-off, the arrow. |
+| `Client/Controllers/PeopleApp` | (8.1) The Contacts app's tabs, the People list, profile pages and the two settings. |
 | Event plug-in `Gathering` (Evening Social) | Inside EventService, the way `Route` is. |
 
 **Changed**
@@ -180,7 +218,7 @@ the property backlog; the Clean-up one removed):
 | EventService and Config/Events | The Evening Social and its plug-in; runners list; invitations to events. |
 | Config/Achievements and AchievementLogic | The new achievements and their statistics. |
 | PlayerDataService and Template | The settings below; new statistics. |
-| Net | Remotes: `Invite`, `InviteAnswer`, `GetProfile`, `SocialUpdate`, `BlockList`. |
+| Net | Remotes: `GetPeople`, `GetProfile`, `SendInvite`, `InviteAnswer`, `SocialUpdate`, `BlockList`. |
 | A Community Center wall (Studio) | The board's SurfaceGui. |
 
 **Not changed:** HomeService, HomeController, HomeApp and the apartment.

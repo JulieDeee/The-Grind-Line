@@ -28,6 +28,8 @@ local SERVICE_ORDER = {
 	"MessageService", -- (Milestone 7.4: after JobService and EventService)
 	"ProfessionalService", -- (Milestone 7.5: level 10 rewards and the Skills app)
 	"UnlockService",
+	"InviteService", -- (Milestone 8: invitations and the People list; after EventService)
+	"PlayerCardService", -- (Milestone 8: public profiles; after InviteService)
 	"DevService",
 	"DoorService",
 	"ResidentService",

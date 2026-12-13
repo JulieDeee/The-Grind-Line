@@ -348,7 +348,7 @@ The aim is to move the player from doing jobs to running a growing business.
 | 7 | Lifestyle, Messages and Level 10 | Approved as development complete (2026-12-12); verification outstanding (player testing guide) |
 | 7A | Bicycle cargo and multi-stop deliveries | Development complete and approved (2026-12-13); player verification outstanding ([MILESTONE_7A_PLAN.md](../gameplay/MILESTONE_7A_PLAN.md)) |
 | 7B | Phone usability: portrait and landscape | Development complete and approved (2026-12-13), with its three deviations accepted; physical-device verification outstanding ([PHONE_ORIENTATION_PLAN.md](../gameplay/PHONE_ORIENTATION_PLAN.md)) |
-| 8 | Social and community: profiles, invitations to community events, group Running Club, Evening Social, leaderboards | Approved 2026-12-13 with home visits deferred to private property and the Park Clean-up removed ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); in progress |
+| 8 | Social and community: profiles, invitations to community events, group Running Club, Evening Social, leaderboards | Approved 2026-12-13 with home visits deferred to private property and the Park Clean-up removed ([MILESTONE_8_PLAN.md](../gameplay/MILESTONE_8_PLAN.md), [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md)); in progress: Phase 8.1 (People tab, profiles, invitations) built and checked in Studio, place version 443 |
 | 9 | Professional skills and career foundation | Proposed |
 | 10 | Economic balancing and retention review | Proposed |
 | 11 | **Maplewood Internal Readiness** (was "Launch preparation") | Proposed |

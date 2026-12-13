@@ -161,6 +161,10 @@ local Template: PlayerData = {
 		-- (Milestone 7B) the phone: follow the device upright while it's open; the bigger sideways phone
 		RotatePortrait = true,
 		PhoneExpanded = false,
+		-- (Milestone 8) who can invite me (Util/Invites: Everyone, Friends, NoOne); career earnings on
+		-- my public profile
+		InviteFrom = "Everyone",
+		ShowEarnings = false,
 		RemindersOff = {},
 	},
 	Events = {},

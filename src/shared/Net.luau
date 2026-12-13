@@ -28,8 +28,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetCalls = "RemoteFunction",
 	-- Client -> server: ("Accept" | "Decline" | "CallBack", callId: string).
 	CallAction = "RemoteEvent",
-	-- Client -> server: ("Vibrate" | "EventReminders" | "RotatePortrait" | "PhoneExpanded", on: boolean)
-	-- a phone setting. Saved; the player's attribute of the same name shows the saved value.
+	-- Client -> server: ("Vibrate" | "EventReminders" | "RotatePortrait" | "PhoneExpanded" |
+	-- "ShowEarnings", on: boolean) or ("InviteFrom", "Everyone" | "Friends" | "NoOne"): a phone
+	-- setting. Saved; the player's attribute of the same name shows the saved value.
 	SetSetting = "RemoteEvent",
 	-- Server -> client: the active job ({ npcId, jobId, address, target, phase, step, clearedCount,
 	-- needed, minimum }; the counts are for the current step: needed is all its spots, minimum what
@@ -147,6 +148,21 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- after every finished job.
 	GetSkills = "RemoteFunction",
 	SkillsUpdate = "RemoteEvent",
+	-- (Milestone 8, InviteService and PlayerCardService)
+	-- Client -> server: () -> the other players here ({ userId, name, displayName, level, friend }),
+	-- leaving out anyone either side has blocked.
+	GetPeople = "RemoteFunction",
+	-- Client -> server: (userId) -> that player's public profile (Util/PublicProfile Card) or nil.
+	GetProfile = "RemoteFunction",
+	-- Client -> server: (userId, kind "Event", eventId) -> { ok, message? }.
+	SendInvite = "RemoteFunction",
+	-- Client -> server: (inviteId, accept: boolean).
+	InviteAnswer = "RemoteEvent",
+	-- Server -> client: ("Invite", card) an invitation for you; ("Closed", inviteId) it's gone;
+	-- ("Go", { name, x, y, z, radius }) you accepted: directions there; ("Note", text) about one you sent.
+	SocialUpdate = "RemoteEvent",
+	-- Client -> server: ({ userId }) the user ids this player has blocked on Roblox (this session).
+	BlockList = "RemoteEvent",
 }
 
 local function getFolder(): Folder

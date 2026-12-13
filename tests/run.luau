@@ -62,6 +62,8 @@ local Cargo = require("../src/shared/Util/Cargo")
 local Deliveries = require("../src/shared/Config/Deliveries")
 local DeliveryRoute = require("../src/shared/Util/DeliveryRoute")
 local PhoneLayout = require("../src/shared/Util/PhoneLayout")
+local Invites = require("../src/shared/Util/Invites")
+local PublicProfile = require("../src/shared/Util/PublicProfile")
 
 local passed, failed = 0, 0
 
@@ -6756,8 +6758,16 @@ end)
 test("phone 7B: no text in the phone or its apps is below the minimum size", function()
 	local fs = require("@lune/fs")
 	local min = PhoneLayout.TEXT.Min
-	local files =
-		{ "PhoneController", "ShopApps", "CommunityApp", "GarageApp", "HomeApp", "MessagesApp", "SkillsApp" }
+	local files = {
+		"PhoneController",
+		"ShopApps",
+		"CommunityApp",
+		"GarageApp",
+		"HomeApp",
+		"MessagesApp",
+		"SkillsApp",
+		"PeopleApp",
+	}
 	local found = 0
 	for _, name in files do
 		local source = fs.readFile(`src/client/Controllers/{name}.luau`)
@@ -6783,6 +6793,203 @@ test("phone 7B: the home grid fits at least today's four across", function()
 	eq(PhoneLayout.columns(367, 58, 2), 6, "the A06 expanded phone: 6")
 	-- every app on today's level-10 phone fits in two rows on the A06 expanded phone
 	assert(#Apps.LIST <= 2 * PhoneLayout.columns(367, 58, 2), "two rows")
+end)
+
+-- Milestone 8: invitations and public profiles ---------------------------------------------------
+
+local function person(id: number, setting: string?, blocked: { [number]: boolean }?, busy: boolean?)
+	return { userId = id, setting = setting or "Everyone", blocked = blocked or {}, busy = busy == true }
+end
+
+test("social 8: invitations follow the invitee's setting and both block lists", function()
+	local s = Invites.new()
+	local a, b = person(1), person(2)
+	eq(Invites.check(s, "Event", a, b, false, true, 0), true, "everyone in the server")
+	eq(
+		select(2, Invites.check(s, "Event", a, person(2, "Friends"), false, true, 0)),
+		"NotAccepting",
+		"friends only"
+	)
+	eq(Invites.check(s, "Event", a, person(2, "Friends"), true, true, 0), true, "a friend")
+	eq(select(2, Invites.check(s, "Event", a, person(2, "NoOne"), true, true, 0)), "NotAccepting", "no one")
+	eq(
+		select(2, Invites.check(s, "Event", a, person(2, "Everyone", { [1] = true }), false, true, 0)),
+		"NotAccepting",
+		"blocked by the invitee"
+	)
+	eq(
+		select(2, Invites.check(s, "Event", person(1, "Everyone", { [2] = true }), b, false, true, 0)),
+		"NotAccepting",
+		"the inviter blocked them"
+	)
+	eq(select(2, Invites.check(s, "Event", a, a, false, true, 0)), "Self", "not yourself")
+	eq(
+		select(2, Invites.check(s, "Event", a, person(2, nil, nil, true), false, true, 0)),
+		"Busy",
+		"not on a job"
+	)
+	eq(select(2, Invites.check(s, "Event", a, b, false, false, 0)), "Closed", "the event's window closed")
+	eq(select(2, Invites.check(s, "Party", a, b, false, true, 0)), "UnknownKind", "only known kinds")
+	eq(Invites.MESSAGES.NotAccepting, Invites.MESSAGES.Cooldown, "private refusals read the same")
+	eq(Invites.setting("Bogus"), "Everyone", "the default")
+	eq(Invites.setting("Friends"), "Friends", "a saved setting")
+end)
+
+test("social 8: one open invitation per pair, cooldowns, auto-decline and the send limit", function()
+	local s = Invites.new()
+	local a, b, c, d, e = person(1), person(2), person(3), person(4), person(5)
+	local inv = Invites.send(s, "Event", 1, 2, { eventId = "RunningClub" }, 0, 100)
+	eq(inv.expiresAt, 100, "closes with the event's window")
+	eq(select(2, Invites.check(s, "Event", a, b, false, true, 1)), "AlreadyInvited", "one at a time")
+	eq(select(2, Invites.check(s, "Event", b, a, false, true, 1)), "AlreadyInvited", "either way")
+	eq(Invites.answer(s, inv.id, 1, true, 2), nil, "only the invitee answers")
+	assert(Invites.answer(s, inv.id, 2, false, 2), "declined")
+	eq(Invites.answer(s, inv.id, 2, true, 3), nil, "answered once")
+	eq(select(2, Invites.check(s, "Event", a, b, false, true, 3)), "Cooldown", "5 minutes after a decline")
+	eq(Invites.check(s, "Event", a, b, false, true, 2 + Invites.COOLDOWN), true, "then again")
+	-- three declines: refused for the session
+	local t = 1000
+	for _ = 1, 2 do
+		local i = Invites.send(s, "Event", 1, 2, {}, t, nil)
+		Invites.answer(s, i.id, 2, false, t + 1)
+		t += Invites.COOLDOWN + 61
+	end
+	eq(select(2, Invites.check(s, "Event", a, b, false, true, t)), "NotAccepting", "after 3 declines")
+	eq(Invites.check(s, "Event", b, a, false, true, t), true, "the other way is separate")
+	-- the send limit
+	local s2 = Invites.new()
+	Invites.send(s2, "Event", 1, 2, {}, 0, nil)
+	Invites.send(s2, "Event", 1, 3, {}, 1, nil)
+	Invites.send(s2, "Event", 1, 4, {}, 2, nil)
+	eq(select(2, Invites.check(s2, "Event", a, e, false, true, 3)), "TooMany", "3 a minute")
+	eq(Invites.check(s2, "Event", a, e, false, true, 61), true, "a minute later")
+	-- expiry starts a cooldown, a closed window doesn't
+	local gone = Invites.expire(s2, Invites.KINDS.Event.expires + 2)
+	eq(#gone, 3, "all three expired")
+	eq(select(2, Invites.check(s2, "Event", a, c, false, true, 400)), "Cooldown", "after an expiry")
+	local i5 = Invites.send(s2, "Event", 4, 5, { eventId = "X" }, 400, nil)
+	eq(#Invites.close(s2, function(i)
+		return i.payload.eventId == "X"
+	end), 1, "closed")
+	eq(Invites.check(s2, "Event", d, e, false, true, 401), true, "no cooldown after a close")
+	eq(i5.id > 0, true, "ids")
+	-- leaving clears the player's invitations and session records
+	local s3 = Invites.new()
+	local x = Invites.send(s3, "Event", 7, 8, {}, 0, nil)
+	Invites.answer(s3, x.id, 8, false, 1)
+	Invites.send(s3, "Event", 9, 7, {}, 2, nil)
+	eq(#Invites.clearPlayer(s3, 7), 1, "the open one went")
+	eq(Invites.check(s3, "Event", person(7), person(8), false, true, 3), true, "cooldown dropped")
+	eq(#Invites.openFor(s3, 7), 0, "nothing left for them")
+end)
+
+test("social 8: a public profile never carries cash, the Bank, inventory or the home layout", function()
+	local save = {
+		Cash = 98765,
+		TotalXP = 5000,
+		Stars = 4,
+		FirstJoinTime = 1796000000,
+		SkillXP = { Lawn = 300, Cleaning = 120, Delivery = 120, Pets = 10 },
+		Stats = {
+			JobsCompleted = 42,
+			PerfectJobs = 7,
+			LifetimeEarnings = 4321,
+			PackagesDelivered = 9,
+			LargestRoute = 4,
+		},
+		Bank = { Transactions = { { amount = 50, text = "Job" } } },
+		Inventory = { Items = { MowerPro = true }, Equipped = {} },
+		Homes = {
+			Current = "Studio1A",
+			Layouts = {
+				Studio1A = {
+					Spots = { Sofa = "UrbanLivingSofa", Bed = "" },
+					Decor = { Wall1 = "UrbanLivingSkylinePrint" },
+				},
+			},
+		},
+		Contacts = { Henderson = { jobsDone = 3 } },
+		Messages = { List = { { text = "secret" } } },
+		Settings = { ShowEarnings = false, Vibrate = true },
+		Events = { RunningClub = { Completed = 5 } },
+		Achievements = { FirstRun = 1796000100, Gone = 1, MaplewoodProfessional = 1796000200 },
+	}
+	local skills = {
+		{ id = "Lawn", name = "Lawn Care", icon = "🌿" },
+		{ id = "Cleaning", name = "Cleaning", icon = "🧽" },
+		{ id = "Delivery", name = "Delivery", icon = "📦" },
+		{ id = "Pets", name = "Pet Care", icon = "🐕" },
+	}
+	local ctx = {
+		userId = 1,
+		name = "player1",
+		displayName = "Player One",
+		level = 10,
+		title = "Maplewood Professional",
+		fitnessLevel = 3,
+		skills = skills,
+		jobs = {},
+		achievementIds = { FirstRun = true, MaplewoodProfessional = true },
+		achievementsTotal = 15,
+		homeName = "Maplewood Apartments, Studio 1A",
+		vehicle = "Bicycle",
+		summary = WorkHistory.summary,
+	}
+	local card = PublicProfile.build(save, ctx)
+	eq(card.career.jobs, 42, "jobs")
+	eq(card.career.professionalXp, 550, "Professional XP (all skills)")
+	eq(card.career.earnings, nil, "earnings hidden by default")
+	eq(#card.career.topSkills, 3, "top three")
+	eq(card.career.topSkills[1].id, "Lawn", "most first")
+	eq(card.career.topSkills[2].id, "Cleaning", "ties in the skill list's order")
+	eq(card.lifestyle.pieces, 2, "pieces standing (an empty spot isn't one)")
+	eq(card.fitness.runs, 5, "runs")
+	eq(table.concat(card.achievements.earned, ","), "FirstRun,MaplewoodProfessional", "only ones that exist")
+	-- every key that comes out, all the way down
+	local allowed = {
+		userId = true,
+		name = true,
+		displayName = true,
+		level = true,
+		title = true,
+		stars = true,
+		since = true,
+		career = true,
+		jobs = true,
+		perfect = true,
+		professionalXp = true,
+		packages = true,
+		largestRoute = true,
+		topSkills = true,
+		id = true,
+		icon = true,
+		xp = true,
+		earnings = true,
+		fitness = true,
+		runs = true,
+		achievements = true,
+		earned = true,
+		total = true,
+		lifestyle = true,
+		home = true,
+		pieces = true,
+		vehicle = true,
+	}
+	local function walk(t: any, path: string)
+		for k, v in t do
+			if type(k) == "string" then
+				assert(allowed[k], `unexpected key {path}.{k}`)
+			end
+			if type(v) == "table" then
+				walk(v, `{path}.{k}`)
+			end
+			assert(v ~= 98765, `cash leaked at {path}.{k}`)
+			assert(v ~= 4321, `earnings leaked at {path}.{k}`)
+		end
+	end
+	walk(card, "card")
+	save.Settings.ShowEarnings = true
+	eq(PublicProfile.build(save, ctx).career.earnings, 4321, "earnings when the player opts in")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
