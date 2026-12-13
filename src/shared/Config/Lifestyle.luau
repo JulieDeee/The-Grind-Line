@@ -104,6 +104,7 @@ export type LifestyleItem = {
 	art: string?, -- a 2D piece's template image, once made
 	design: ("Proposed" | "Approved")?,
 	grant: { level: number }?, -- given, not sold, on reaching this level
+	availableNote: string?, -- why it can't be bought (a given piece)
 }
 
 local Lifestyle = {}
@@ -461,17 +462,39 @@ Lifestyle.SLOT_NAMES = {
 	Wrist = "Wrist",
 } :: { [string]: string }
 
--- Pieces whose model or art is made: on sale now. Three samples first, for approval (2026-12-12):
--- a 3D head accessory, a replacement top and footwear. The rest show as Coming soon.
+-- Pieces whose model or art is made: on sale now. Three samples came first (a cap, a top and
+-- footwear, approved 2026-12-12); the other 12 and the level 10 cap followed, so all are made.
 Lifestyle.MADE_CLOTHING = {
 	ThreadsBaseballCap = true,
-	ThreadsDenimJacket = true,
+	ThreadsSunglasses = true,
+	ThreadsClassicTShirt = true,
 	ThreadsEverydayRunners = true,
+	ThreadsHiVisVest = true,
+	ThreadsCanvasBackpack = true,
+	ThreadsWorkShirt = true,
+	ThreadsBeanie = true,
+	ThreadsHoodie = true,
+	ThreadsPerformanceRunners = true,
+	ThreadsDenimJacket = true,
+	ThreadsDenimJeans = true,
+	ThreadsWristwatch = true,
+	ThreadsLeatherJacket = true,
+	ThreadsEliteRunners = true,
+	MaplewoodProfessionalCap = true,
 } :: { [string]: boolean }
+
+-- Whether given pieces (the level 10 cap) are handed out yet. Off until Phase 7.5, which adds the
+-- level 10 milestone and its presentation; the cap is made and wearable once owned.
+Lifestyle.GRANTS_ON = false
 
 -- Flat art (a classic shirt or pants template, 585 x 559) for the 2D pieces that are made.
 Lifestyle.ART = {
+	ThreadsClassicTShirt = "rbxassetid://113536955200846",
+	ThreadsWorkShirt = "rbxassetid://138686468849311",
+	ThreadsHoodie = "rbxassetid://85967996497867",
 	ThreadsDenimJacket = "rbxassetid://99946595352237",
+	ThreadsDenimJeans = "rbxassetid://127607692767776",
+	ThreadsLeatherJacket = "rbxassetid://120805145758853",
 } :: { [string]: string }
 
 local CLOTHING: { { [string]: any } } = {
@@ -542,6 +565,7 @@ local function clothing(
 		look = c.look,
 		design = "Approved",
 		grant = grant,
+		availableNote = if grant then `Given free at level {grant.level}, never sold` else nil,
 	}
 end
 

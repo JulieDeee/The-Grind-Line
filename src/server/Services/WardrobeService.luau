@@ -2,14 +2,19 @@
 -- Threads, saved (Data Wardrobe.Worn, Util/Outfit) and put on their character here on the server,
 -- so everyone sees it (Dresser).
 --
--- The client only sends an item id or a slot. Ownership, the slot and the piece are checked here.
--- One piece per slot: wearing a cap takes off the beanie. "Restore" (My own avatar) takes off
--- everything from Threads at once; the player's own avatar was never changed, so it's exactly as
--- it was. A preview puts one piece on for a minute and is never saved.
+-- The client only sends an item id, a slot or "on"/"off". Ownership, the slot and the piece are
+-- checked here. One piece per slot: wearing a cap takes off the beanie. "Restore" (My own avatar)
+-- takes off everything from Threads at once; the player's own avatar was never changed, so it's
+-- exactly as it was. A preview puts one piece on for a minute and is never saved.
+--
+-- "Hide my hair under hats" (Data Wardrobe.HideHair, off by default) is the player's own choice,
+-- saved like the outfit: while a head piece is on, their hair is hidden (never removed), and it
+-- shows again the moment the hat comes off or they go back to their own avatar.
 --
 -- Clothing is cosmetic only: nothing here touches pay, XP, skill XP, reputation, Fitness, speed or
 -- collision. The level 10 cap is given here, once, to anyone at level 10 (on reaching it or on
--- joining), once its model is made. The rest of the level 10 milestone is Phase 7.5.
+-- joining), once Lifestyle.GRANTS_ON is switched on with the rest of the level 10 milestone
+-- (Phase 7.5).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,14 +39,18 @@ export type Result = { ok: boolean, message: string?, preview: string? }
 local previews: { [Player]: { item: any, token: number } } = {}
 local nextToken = 0
 
-local function wornOf(data: any): Outfit.Worn
+local function wardrobeOf(data: any): any
 	if type(data.Wardrobe) ~= "table" then
-		data.Wardrobe = { Worn = {} }
+		data.Wardrobe = { Worn = {}, HideHair = false }
 	end
 	if type(data.Wardrobe.Worn) ~= "table" then
 		data.Wardrobe.Worn = {}
 	end
-	return data.Wardrobe.Worn
+	return data.Wardrobe
+end
+
+local function wornOf(data: any): Outfit.Worn
+	return wardrobeOf(data).Worn
 end
 
 -- The saved outfit, with anything no longer owned or wearable dropped.
@@ -72,18 +81,24 @@ function WardrobeService.dress(player: Player, given: Model?)
 	if preview then
 		worn = Outfit.withPreview(worn, preview.item)
 	end
-	Dresser.dress(character, Outfit.pieces(worn, Lifestyle.WEAR_SLOTS, Lifestyle.get), PropService.homePiece)
+	Dresser.dress(
+		character,
+		Outfit.pieces(worn, Lifestyle.WEAR_SLOTS, Lifestyle.get),
+		PropService.homePiece,
+		{ hideHair = wardrobeOf(data).HideHair == true }
+	)
 end
 
 local function endPreview(player: Player)
 	previews[player] = nil
 end
 
--- Gives the pieces due at the player's level (the level 10 cap), once.
+-- Gives the pieces due at the player's level (the level 10 cap), once. Only once given pieces are
+-- switched on (Lifestyle.GRANTS_ON, Phase 7.5).
 function WardrobeService.grant(player: Player): { string }
 	local given: { string } = {}
 	local level = player:GetAttribute("Level")
-	if type(level) ~= "number" then
+	if not Lifestyle.GRANTS_ON or type(level) ~= "number" then
 		return given
 	end
 	PlayerDataService.update(player, function(data)
@@ -131,6 +146,19 @@ function WardrobeService.act(player: Player, action: string, arg: string?): Resu
 		endPreview(player)
 		task.spawn(WardrobeService.dress, player)
 		return { ok = true }
+	elseif action == "HideHair" then
+		if arg ~= "on" and arg ~= "off" then
+			return { ok = false, message = "Couldn't change that" }
+		end
+		local updated = PlayerDataService.update(player, function(data)
+			wardrobeOf(data).HideHair = arg == "on"
+		end)
+		if not updated then
+			return { ok = false, message = "Your save is still loading" }
+		end
+		task.spawn(WardrobeService.dress, player)
+		InventoryService.refresh(player)
+		return { ok = true }
 	end
 
 	local ok, reason = false, Outfit.REASONS.Unknown :: string?
@@ -157,7 +185,8 @@ function WardrobeService.act(player: Player, action: string, arg: string?): Resu
 	return { ok = true }
 end
 
-local ACTIONS = { Wear = true, Remove = true, Restore = true, Preview = true, EndPreview = true }
+local ACTIONS =
+	{ Wear = true, Remove = true, Restore = true, Preview = true, EndPreview = true, HideHair = true }
 
 function WardrobeService.Start()
 	local limiter = RateLimiter.new(10, 3)

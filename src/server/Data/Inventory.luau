@@ -60,6 +60,9 @@ function Inventory.canBuy(data: any, item: ItemLike?, requirementsMet: boolean):
 	if not item then
 		return false, Inventory.REASONS.Unknown
 	end
+	if (item :: any).grant ~= nil then
+		return false, Inventory.REASONS.NotForSale -- given, never sold (the level 10 cap)
+	end
 	if item.price <= 0 or item.price ~= math.floor(item.price) then
 		return false, Inventory.REASONS.Owned -- free items are already everyone's
 	end

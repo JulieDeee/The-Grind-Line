@@ -2,11 +2,13 @@
 -- sees them. Works on any character: R15 at any body scale (classic or Rthro-shaped) and R6.
 --
 -- The player's own avatar is never changed for good:
---   * a 3D piece is a new accessory, sized to the wearer's head or feet;
+--   * a 3D piece is a new accessory, sized to the wearer's head, torso, wrist or feet;
 --   * a 2D top or pants change the avatar's own Shirt or Pants template, remembering the original;
 --   * the avatar's own pieces that a worn piece stands in for (a hat under the cap, a layered jacket
---     under the denim jacket, layered shoes under the runners) are only hidden, never removed.
--- `undress` puts everything back exactly. Face, skin, body, hair and other accessories are left alone.
+--     under the denim jacket, layered shoes under the runners) are only hidden, never removed;
+--   * with "Hide my hair under hats" on (the player's choice, off by default), hair is hidden the
+--     same way while a head piece is on.
+-- `undress` puts everything back exactly. Face, skin, body and other accessories are left alone.
 --
 -- Nothing added can collide, be touched, be hit by a query or weigh anything, so movement, jobs,
 -- tools, bikes and animations work as before.
@@ -16,6 +18,8 @@ local Dresser = {}
 local PIECE = "ThreadsPiece" -- on everything added here
 local ORIGINAL = "ThreadsOriginal" -- on the avatar's own Shirt / Pants / ShirtGraphic: what it had
 local HIDDEN = "ThreadsHidden" -- on the avatar's own accessory handles: their transparency
+
+export type Options = { hideHair: boolean? }
 
 local A = Enum.AccessoryType
 -- The avatar's own accessory types each slot stands in for while it's worn (hidden, not removed).
@@ -27,6 +31,17 @@ local COVERS: { [string]: { Enum.AccessoryType } } = {
 	Feet = { A.LeftShoe, A.RightShoe },
 	Back = { A.Back },
 }
+
+-- How a head piece sits, by item (a cap has a brim in front; a beanie covers more of the head):
+-- width × the head's width, squash on its height, sink (how much of it is below the head's top),
+-- brim (how far its brim sticks out in front, as a share of the extra depth).
+local HATS: { [string]: { width: number, squash: number, sink: number, brim: number } } = {
+	ThreadsBaseballCap = { width = 1.1, squash = 0.78, sink = 0.38, brim = 0.95 },
+	MaplewoodProfessionalCap = { width = 1.1, squash = 0.78, sink = 0.38, brim = 0.95 },
+	-- (its model is tall for its width: squashed so its cuff sits on the forehead, not the chin)
+	ThreadsBeanie = { width = 1.12, squash = 0.5, sink = 0.2, brim = 0 },
+}
+local HAT = HATS.ThreadsBaseballCap
 
 local function quiet(part: BasePart)
 	part.Anchored = false
@@ -48,9 +63,10 @@ local function meshOf(template: Instance?): MeshPart?
 end
 
 -- A copy of the mesh held at `offset` in `part`'s space. Normally an accessory held by the body's
--- own attachment (`anchorName`: HatAttachment, LeftFootAttachment, ...), the way Roblox attaches
--- every accessory, so it follows the body at any scale. (An accessory without a matching attachment
--- would be pinned to the head by Roblox's old hat rule, so then it's a plain model welded by hand.)
+-- own attachment in that part (`anchorName`: HatAttachment, LeftFootAttachment, ...), the way Roblox
+-- attaches every accessory, so it follows the body at any scale. (An accessory without a matching
+-- attachment would be pinned to the head by Roblox's old hat rule, so then it's a plain model welded
+-- by hand.)
 local function attach(
 	character: Model,
 	name: string,
@@ -95,13 +111,12 @@ local function attach(
 		humanoid:AddAccessory(accessory)
 		handle.Size = size
 		hold.CFrame = holdAt
+		-- Held by this part's attachment, even where another part has one of the same name (an R15
+		-- hand has a wrist attachment too).
 		local weld = handle:FindFirstChild("AccessoryWeld")
 		if weld and weld:IsA("Weld") then
-			if weld.Part0 == handle then
-				weld.C0, weld.C1 = holdAt, anchor.CFrame
-			else
-				weld.C0, weld.C1 = anchor.CFrame, holdAt
-			end
+			weld.Part0, weld.Part1 = handle, part
+			weld.C0, weld.C1 = holdAt, anchor.CFrame
 		end
 	else
 		local holder = Instance.new("Model")
@@ -126,31 +141,111 @@ local function headWidth(head: BasePart): number
 	return if mesh then mesh.Scale.X * head.Size.Y else head.Size.Y * 1.25
 end
 
--- Where a 3D piece goes, by slot. Each returns (body part, size, offset) or nil.
-local PLACE = {}
--- The body attachment that holds each slot's piece.
-local ANCHOR: { [string]: string } = {
-	Head = "HatAttachment",
-	Face = "FaceFrontAttachment",
-	Back = "BodyBackAttachment",
-	Vest = "BodyFrontAttachment",
-	Wrist = "LeftWristRigAttachment",
-}
+local function partOf(character: Model, ...: string): BasePart?
+	for _, name in { ... } do
+		local p = character:FindFirstChild(name)
+		if p and p:IsA("BasePart") then
+			return p
+		end
+	end
+	return nil
+end
 
--- A cap: its crown over the head, the brim forward (-Z), its top just above the head's top.
-function PLACE.Head(character: Model, mesh: MeshPart)
-	local head = character:FindFirstChild("Head")
-	if not (head and head:IsA("BasePart")) then
+local function attachmentY(part: BasePart, name: string, default: number): number
+	local a = part:FindFirstChild(name)
+	return if a and a:IsA("Attachment") then a.Position.Y else default
+end
+
+-- Where a 3D piece goes, by slot. Each returns (body part, size, offset, attachment name) or nil.
+type Place = (Model, MeshPart, string) -> (BasePart?, Vector3?, CFrame?, string?)
+local PLACE: { [string]: Place } = {}
+
+-- A hat: its crown over the head, any brim forward (-Z), sunk onto the head by its own amount.
+function PLACE.Head(character, mesh, id)
+	local head = partOf(character, "Head")
+	if not head then
+		return nil
+	end
+	local fit = HATS[id] or HAT
+	local w = headWidth(head)
+	local base = mesh.Size
+	local s = w * fit.width / base.X
+	local size = Vector3.new(base.X * s, base.Y * s * fit.squash, base.Z * s)
+	local top = attachmentY(head, "HatAttachment", head.Size.Y / 2)
+	local brim = (size.Z - size.X) / 2 -- the brim sticks out in front of the crown
+	return head, size, CFrame.new(0, top - size.Y * fit.sink, -brim * fit.brim), "HatAttachment"
+end
+
+-- Glasses: as wide as the face, the lenses at the eyes, the frame just in front of the face and the
+-- arms back over the ears.
+function PLACE.Face(character, mesh)
+	local head = partOf(character, "Head")
+	if not head then
 		return nil
 	end
 	local w = headWidth(head)
 	local base = mesh.Size
-	local s = w * 1.1 / base.X
-	local size = Vector3.new(base.X * s, base.Y * s * 0.78, base.Z * s)
-	local hat = head:FindFirstChild("HatAttachment")
-	local top = if hat and hat:IsA("Attachment") then hat.Position.Y else head.Size.Y / 2
-	local brim = (size.Z - size.X) / 2 -- the brim sticks out in front of the crown
-	return head, size, CFrame.new(0, top - size.Y * 0.38, -brim * 0.95)
+	local s = w * 0.98 / base.X
+	local size = base * s
+	local face = head:FindFirstChild("FaceFrontAttachment")
+	local fy = if face and face:IsA("Attachment") then face.Position.Y else 0
+	local fz = if face and face:IsA("Attachment") then face.Position.Z else -head.Size.Z / 2
+	return head, size, CFrame.new(0, fy + w * 0.1, fz + size.Z * 0.42), "FaceFrontAttachment"
+end
+
+-- A vest: round the upper body from the shoulders to the waist, over whatever top is worn.
+function PLACE.Vest(character, _mesh)
+	local upper = partOf(character, "UpperTorso", "Torso")
+	if not upper then
+		return nil
+	end
+	local lower = partOf(character, "LowerTorso")
+	local t = upper.Size
+	local height = if lower then t.Y + lower.Size.Y * 0.7 else t.Y * 0.96
+	local size = Vector3.new(t.X * 1.1, height, t.Z * 1.3)
+	local top = t.Y / 2 + 0.04
+	return upper, size, CFrame.new(0, top - size.Y / 2, 0), "BodyFrontAttachment"
+end
+
+-- A backpack: centred on the upper back, its flap facing out (the model's front turned to +Z).
+function PLACE.Back(character, mesh)
+	local upper = partOf(character, "UpperTorso", "Torso")
+	if not upper then
+		return nil
+	end
+	local t = upper.Size
+	local base = mesh.Size
+	local s = t.X * 0.62 / base.X
+	local size = Vector3.new(base.X * s, base.Y * s, base.Z * s * 0.7)
+	return upper,
+		size,
+		CFrame.new(0, -t.Y * 0.04, t.Z / 2 + size.Z * 0.42) * CFrame.Angles(0, math.pi, 0),
+		"BodyBackAttachment"
+end
+
+-- A watch on the left wrist, the dial on the outside of the arm. The model's strap loops round its
+-- X axis with the dial toward -Z; turned so the loop goes round the arm and the dial faces out (-X).
+function PLACE.Wrist(character, mesh)
+	local arm = partOf(character, "LeftLowerArm")
+	local r6 = false
+	if not arm then
+		arm = partOf(character, "Left Arm")
+		r6 = true
+	end
+	if not arm then
+		return nil
+	end
+	local a = arm.Size
+	local around = math.max(a.X, a.Z) * 1.14
+	local band = if r6 then a.Y * 0.13 else a.Y * 0.26
+	local base = mesh.Size
+	local size = Vector3.new(band, around * base.Y / base.Z, around)
+	local y = if r6 then -a.Y / 2 + a.Y * 0.27 else -a.Y / 2 + band / 2 + a.Y * 0.05
+	local turn = CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	return arm,
+		size,
+		CFrame.new(0, y, 0) * turn,
+		if r6 then "LeftGripAttachment" else "LeftWristRigAttachment"
 end
 
 -- One shoe on each foot (R15 feet, or the bottom of R6 legs), sized to the foot.
@@ -184,8 +279,7 @@ local function feet(character: Model): { { part: BasePart, size: Vector3, offset
 	return out
 end
 
-local function hideOwn(character: Model, slot: string)
-	local covers = COVERS[slot]
+local function hideOwn(character: Model, covers: { Enum.AccessoryType }?)
 	if not covers then
 		return
 	end
@@ -228,7 +322,7 @@ local function flat(character: Model, className: "Shirt" | "Pants", art: string)
 	end
 end
 
--- Everything from Threads off; the avatar exactly as it was.
+-- Everything from Threads off; the avatar exactly as it was (hair included).
 function Dresser.undress(character: Model)
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(PIECE) then
@@ -255,8 +349,14 @@ end
 
 -- Puts `pieces` (Lifestyle items, one per slot) on the character, after taking off what was there.
 -- `template(model)` gives a 3D piece's mesh. Returns how many pieces went on.
-function Dresser.dress(character: Model, pieces: { any }, template: (string) -> Instance?): number
+function Dresser.dress(
+	character: Model,
+	pieces: { any },
+	template: (string) -> Instance?,
+	options: Options?
+): number
 	Dresser.undress(character)
+	local hideHair = options ~= nil and options.hideHair == true
 	local worn = 0
 	for _, item in pieces do
 		local ok, err = pcall(function()
@@ -286,24 +386,19 @@ function Dresser.dress(character: Model, pieces: { any }, template: (string) -> 
 					if not place then
 						return
 					end
-					local part, size, offset = place(character, mesh)
-					if not part then
+					local part, size, offset, anchor = place(character, mesh, item.id)
+					if not (part and size and offset) then
 						return
 					end
-					attach(
-						character,
-						`Threads_{item.wear}`,
-						mesh,
-						size,
-						part,
-						offset,
-						ANCHOR[item.wear] or ""
-					)
+					attach(character, `Threads_{item.wear}`, mesh, size, part, offset, anchor or "")
 				end
 			else
 				return
 			end
-			hideOwn(character, item.wear)
+			hideOwn(character, COVERS[item.wear])
+			if item.wear == "Head" and hideHair then
+				hideOwn(character, { A.Hair })
+			end
 			worn += 1
 		end)
 		if not ok then
@@ -314,5 +409,6 @@ function Dresser.dress(character: Model, pieces: { any }, template: (string) -> 
 end
 
 Dresser.PIECE = PIECE
+Dresser.HIDDEN = HIDDEN
 
 return Dresser

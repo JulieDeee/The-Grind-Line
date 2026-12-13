@@ -3,20 +3,23 @@
 Status:
 - **Catalog approved** (2026-12-12): 15 pieces to buy, $1,125, plus the free Maplewood Professional
   Cap at level 10.
-- **Three samples made, for your approval** (Phase 7.3, 2026-12-12): the Navy Baseball Cap, the
-  Denim Jacket and the Everyday Runners. They are on sale now.
-- The other 12 pieces show as **Coming soon**. They are made only after you approve the samples.
+- **All 15 pieces made and on sale** (Phase 7.3, 2026-12-12). The three samples were approved
+  first; the other 12 follow the approved designs, prices, colors and levels.
+- **The Maplewood Professional Cap is made but not given yet.** Its automatic award and the full
+  level 10 milestone are Phase 7.5 (`Lifestyle.GRANTS_ON` is off until then). It is never sold.
+- **"Hide my hair under hats"** is in the Wardrobe (off by default).
 
 Everything below is configurable in `Config/Lifestyle` (the `CLOTHING` table): names, levels,
 prices and designs.
 
 ## Rules for every piece
 
-- **Your avatar stays yours.** Pieces are worn over your own avatar. Your face, skin, body, hair
-  and your own accessories are never changed. While a Threads piece covers a slot, your own item
-  in that slot is hidden; it comes back as soon as the piece comes off.
+- **Your avatar stays yours.** Pieces are worn over your own avatar. Your face, skin and body are
+  never changed, and nothing of your own is ever deleted or replaced for good. While a Threads
+  piece covers a slot, your own item in that slot is hidden; it comes back as soon as the piece
+  comes off.
 - **"My own avatar"** (in the Wardrobe) takes off everything from Threads in one tap and restores
-  exactly what you had.
+  exactly what you had, hair included.
 - **Cosmetic only:** no pay, XP, skill XP, reputation, Fitness, speed or star effect. That includes
   the running shoes.
 - **Owned for good once bought.** Cash only, with a Bank line. No Robux pieces in Milestone 7.
@@ -24,36 +27,38 @@ prices and designs.
   (Hartwell, Threads, Maplewood).
 - **Everyone sees what you wear.** The server dresses your character.
 - **The pieces never touch anything.** No collision, touch or query, and no weight. Movement,
-  bikes and tools are unaffected.
+  bikes, swimming and tools are unaffected.
 
 ## The catalog
 
 | Piece | Group | Slot | Kind | Level | Price | Design | State |
 |---|---|---|---|---|---|---|---|
-| Baseball Cap | Headwear | Head | 3D | 2 | $25 | Navy six-panel cotton cap, curved brim | **Sample, on sale** |
-| Sunglasses | Eyewear | Face | 3D | 2 | $30 | Tortoiseshell frames, smoked lenses | Coming soon |
-| Classic T-Shirt | Tops | Shirt | flat | 2 | $35 | Cream crew-neck tee | Coming soon |
-| Everyday Runners | Footwear | Feet | 3D | 2 | $45 | White with navy accents | **Sample, on sale** |
-| Hi-Vis Work Vest | Workwear | Vest | 3D | 3 | $40 | Fluorescent yellow, silver reflective bands, over your top | Coming soon |
-| Canvas Backpack | Back | Back | 3D | 4 | $50 | Waxed olive canvas, leather straps, brass buckles | Coming soon |
-| Hartwell Work Shirt | Workwear | Shirt | flat | 4 | $60 | **Burgundy**, two chest pockets, stitched Hartwell patch | Coming soon |
-| Knit Beanie | Headwear | Head | 3D | 5 | $35 | Rib-knit charcoal, turned-up cuff | Coming soon |
-| Casual Hoodie | Tops | Shirt | flat | 5 | $75 | Dusty sage fleece | Coming soon |
-| Performance Runners | Footwear | Feet | 3D | 5 | $85 | Charcoal with orange accents | Coming soon |
-| Denim Jacket | Outerwear | Shirt | flat | 6 | $90 | Mid-blue trucker jacket, copper buttons, flap pockets, over a white tee | **Sample, on sale** |
-| Classic Denim Jeans | Bottoms | Pants | flat | 6 | $85 | Medium-blue straight-leg | Coming soon |
-| Wristwatch | Wrist | Wrist | 3D | 8 | $120 | Steel field watch, cream dial, brown leather strap | Coming soon |
-| Leather Jacket | Outerwear | Shirt | flat | 10 | $200 | Dark brown, zip front, snap collar | Coming soon |
-| Maplewood Elite Runners | Footwear | Feet | 3D | 10 | $150 | Forest green and white, subtle gold | Coming soon |
-| Maplewood Professional Cap | Headwear | Head | 3D | 10 | given | Forest green, gold maple leaf | Not made yet |
+| Baseball Cap | Headwear | Head | 3D | 2 | $25 | Navy six-panel cotton cap, curved brim | On sale |
+| Sunglasses | Eyewear | Face | 3D | 2 | $30 | Tortoiseshell frames, smoked lenses | On sale |
+| Classic T-Shirt | Tops | Shirt | flat | 2 | $35 | Cream crew-neck tee | On sale |
+| Everyday Runners | Footwear | Feet | 3D | 2 | $45 | White with navy accents | On sale |
+| Hi-Vis Work Vest | Workwear | Vest | 3D | 3 | $40 | Fluorescent yellow, silver reflective bands, over your top | On sale |
+| Canvas Backpack | Back | Back | 3D | 4 | $50 | Waxed olive canvas, leather straps, brass buckles | On sale |
+| Hartwell Work Shirt | Workwear | Shirt | flat | 4 | $60 | **Burgundy**, two chest pockets, stitched Hartwell patch | On sale |
+| Knit Beanie | Headwear | Head | 3D | 5 | $35 | Rib-knit charcoal, turned-up cuff | On sale |
+| Casual Hoodie | Tops | Shirt | flat | 5 | $75 | Dusty sage fleece | On sale |
+| Performance Runners | Footwear | Feet | 3D | 5 | $85 | Charcoal with orange accents | On sale |
+| Denim Jacket | Outerwear | Shirt | flat | 6 | $90 | Mid-blue trucker jacket, copper buttons, flap pockets, over a white tee | On sale |
+| Classic Denim Jeans | Bottoms | Pants | flat | 6 | $85 | Medium-blue straight-leg | On sale |
+| Wristwatch | Wrist | Wrist | 3D | 8 | $120 | Steel field watch, cream dial, brown leather strap | On sale |
+| Leather Jacket | Outerwear | Shirt | flat | 10 | $200 | Dark brown, zip front, snap collar | On sale |
+| Maplewood Elite Runners | Footwear | Feet | 3D | 10 | $150 | Forest green and white, subtle gold | On sale |
+| Maplewood Professional Cap | Headwear | Head | 3D | 10 | given | Forest green, gold maple leaf | Made; given from Phase 7.5 |
 
-**15 pieces to buy: $1,125.**
+**15 pieces to buy: $1,125.** Ten are Clothing purchases in the Bank, five are Accessory
+purchases (cap, sunglasses, backpack, beanie, watch).
 
 The Maplewood Professional Cap:
-- given once, automatically, when a player reaches level 10, including players who are already
-  there;
-- never sold, never listed in Shopping and never shown as Coming soon;
-- given only once it's made (it isn't yet; the full level 10 milestone is Phase 7.5).
+- will be given once, automatically, when a player reaches level 10, including players who are
+  already there (Phase 7.5, with its full milestone presentation);
+- is never sold and never listed in Shopping. Trying to buy it is refused with "Given free at
+  level 10, never sold";
+- is not on the level-up card's "AT THREADS" list.
 
 **Running shoes:** all three pairs are cosmetic only and have no effect on speed, Fitness or the
 Running Club. Each is one `Feet` piece, so future athletic collections can add more without new
@@ -85,70 +90,118 @@ Wardrobe says "Replaces your …" before you tap. The slots are:
 - **Back:** the backpack.
 - **Wrist:** the watch.
 
-So a jacket and a T-shirt can't be worn together (see the limits below), but a cap, sunglasses, a
-jacket, jeans, runners, a backpack and a watch can all be worn at once.
+So a jacket and a T-shirt can't be worn together (see the limits below), but a hat, sunglasses, a
+top or jacket, the vest, jeans, runners, a backpack and a watch can all be worn at once (eight
+slots).
+
+## Hide my hair under hats
+
+A switch in the Wardrobe, below "My own avatar":
+- **Off by default.** Each player chooses; the choice is saved (`Wardrobe.HideHair`) and comes back
+  after respawning and rejoining.
+- **On:** while a Threads cap or beanie is worn, the player's own hair accessories are hidden, so
+  big hair or a built-in hat no longer swallows the hat.
+- Hair is only hidden, never removed: it comes back as soon as the hat comes off, on "My own
+  avatar", and whenever the switch is turned off. With no hat on, the switch changes nothing.
 
 ## How each kind is worn
 
-- **3D pieces (cap, runners and later the sunglasses, vest, backpack and watch):**
+- **3D pieces (caps, beanie, sunglasses, vest, backpack, watch, runners):**
   - Made with Studio's mesh generator, realistic like the furniture.
-  - Each is sized to the body that wears it (the cap 1.1 × the head's width, each shoe 1.12 × the
-    foot).
-  - Each is held by the body's own attachment, the way Roblox attaches every accessory, so it
-    follows the body at any size and through every animation.
-- **Flat pieces (the jacket, and later the tee, hoodie, work shirt, leather jacket and jeans):**
-  - Drawn on Roblox's classic shirt or pants template.
+  - Each is sized to the body that wears it:
+    - caps 1.1 × the head's width, the beanie 1.12;
+    - sunglasses 0.98 × the head's width, in front of the face;
+    - the vest 1.1 × the torso's width, down over the hips;
+    - the backpack 0.62 × the torso's width, on the back;
+    - the watch round the left wrist (left lower arm; on R6, the bottom of the left arm);
+    - each shoe 1.12 × the foot.
+  - Each is held by the body's own attachment (hat, face, body front, body back, left wrist, feet),
+    the way Roblox attaches every accessory, so it follows the body at any size and through every
+    animation.
+- **Flat pieces (tee, work shirt, hoodie, both jackets, jeans):**
+  - Drawn on Roblox's classic shirt or pants template, in code (C# through PowerShell).
   - Each replaces your shirt or pants only while worn.
 
-## The three samples (2026-12-12)
+## Assets
 
-Screenshots are in the notes folder, `phase73-samples/`.
-
-| Sample | Made from | Asset |
+| Piece | Kind | Asset |
 |---|---|---|
-| Navy Baseball Cap | Studio's mesh generator (prompt "Navy baseball cap, plain…") | mesh 130623540901047, texture 127768033413020 |
-| Everyday Runners | Studio's mesh generator (one white everyday runner with navy accents) | mesh 130502869989647, texture 72612805723497 |
-| Denim Jacket | A shirt template drawn in code (C# through PowerShell) | image 99946595352237 |
+| Baseball Cap | 3D | mesh 130623540901047, texture 127768033413020 |
+| Sunglasses | 3D | mesh 137671725400612, texture 137438891975754 |
+| Classic T-Shirt | flat | image 113536955200846 |
+| Everyday Runners | 3D | mesh 130502869989647, texture 72612805723497 |
+| Hi-Vis Work Vest | 3D | mesh 131023871304345, texture 130295645065718 |
+| Canvas Backpack | 3D | mesh 112014196165812, texture 107234843704413 |
+| Hartwell Work Shirt | flat | image 138686468849311 |
+| Knit Beanie | 3D | mesh 90020250452779, look `ServerStorage.PropLooks.ThreadsBeanie` (below) |
+| Casual Hoodie | flat | image 85967996497867 |
+| Performance Runners | 3D | mesh 73906157995896, texture 89088265059848 |
+| Denim Jacket | flat | image 99946595352237 |
+| Classic Denim Jeans | flat | image 127607692767776 |
+| Wristwatch | 3D | mesh 109439358110067, texture 94567091403280 |
+| Leather Jacket | flat | image 120805145758853 |
+| Maplewood Elite Runners | 3D | mesh 74118755322239, texture 134735747091697 |
+| Maplewood Professional Cap | 3D | mesh 78476443213793, texture 79994333488512 |
 
-Rejected along the way:
+**The beanie's look is saved in the place, not in git.** Every generated beanie came out cream,
+grey, brown or beige. Its texture (110914001934765, the rib knit) is kept as the colour map of a
+SurfaceAppearance tinted charcoal (Color 160, 166, 178), saved as
+`ServerStorage.PropLooks.ThreadsBeanie`. Its Props entry names that look (`withLook`), and the
+prop builder copies it onto the part. A SurfaceAppearance's colour map can't be set by a script,
+so the look has to live in the place. If it is ever missing, the beanie shows its untinted texture
+and the server warns.
+
+Regenerated for colour: the Professional Cap and the Elite Runners first came out bright kelly
+green; both were made again in deep forest green.
+
+Rejected along the way (samples):
 - a royal-blue cap with a red leaf (not navy);
 - a runner with three side stripes (too close to a real brand).
 
-**Body types checked in Studio (play):**
-- the test player's own R15 avatar, which has thick hair with a built-in beanie, shades and a
-  chain;
-- R15 classic (all scales 1);
-- R15 with Rthro proportions (height 1.05, width 0.9, head 0.95, proportion 1, body type 1);
-- R15 slim (height 0.9, width 0.75);
-- R6.
+Screenshots are in the notes folder: `phase73-samples/` (the three samples on five bodies) and
+`phase73-catalog/` (the full catalog worn, tools, bike, swimming, Shopping and the Wardrobe).
 
-**What was checked:**
-- Standing (front, side and back), running and riding the bike.
-- No floating, on all five bodies: every cap sits on its head, and every shoe's sole is at the
-  bottom of its foot.
-- The pieces follow the body through the run cycle and the bike's seated pedalling. Nothing
-  clips the bike.
+## Body types checked
 
-## Limits (Roblox's, and what they mean here)
+**The three samples** (cap, runners, denim jacket) were checked on five bodies: the test player's
+own R15 avatar (thick hair with a built-in beanie, shades and a chain), R15 classic, R15 with Rthro
+proportions, R15 slim and R6. Standing, running and on the bike; nothing floated or clipped.
+
+**The other 12 pieces** were checked on the test player's own R15 avatar only (see the Phase 7.3
+completion in [MILESTONE_7_PLAN.md](MILESTONE_7_PLAN.md)). They are sized from the body's own
+parts, like the samples, but they were not photographed on the other four bodies.
+
+## Limits (accepted for the first release, 2026-12-12)
 
 1. **Outerwear can't layer over a separate top.** A flat jacket and a flat tee both use the one
-   shirt slot. That's why the Denim Jacket's art includes its own white tee. True layering needs
-   Roblox's layered clothing, which needs cages authored in a 3D tool (Blender, which this project
-   doesn't use).
-2. **Layered (3D) clothing isn't used.** Jackets, hoodies and jeans are flat art, so they hug the
-   body rather than hang. They look right on blocky and Rthro bodies, and flatter on very
-   detailed avatars.
+   shirt slot. That's why the jackets' art includes their own undershirt. True layering needs
+   Roblox's layered clothing.
+2. **Clothing is flat.** Jackets, hoodies, shirts and jeans are classic templates, so they hug the
+   body rather than hang. They look right on blocky and Rthro bodies, and flatter on very detailed
+   avatars.
 3. **The same shoe is on both feet.** The generator makes one shoe and Roblox can't mirror a mesh,
    so the left foot wears a copy of the right. On a symmetrical runner this is hard to notice.
 4. **R6 has no feet.** On R6 the runners sit at the bottom of each leg.
-5. **Big hair can swallow a cap.** Hair is never hidden, so on avatars with very full hair or a
-   built-in hat (the test avatar), the cap sinks in and mostly the brim shows. On ordinary hair it
-   sits correctly. **Your choice:** keep it this way, or add an optional "Hide my hair under hats"
-   switch (off by default; hair comes back when the hat comes off).
-6. **Your own hat, top and shoes are hidden while covered.** Wearing the cap hides your own hat
-   accessory; the jacket hides your own layered top; the runners hide your own shoes. All come
-   back on Take off or "My own avatar". Other accessories (hair, glasses, chains) are never
+5. **Big hair can swallow a hat** while "Hide my hair under hats" is off (the default). Turning it
+   on fixes it for that player.
+6. **Your own items are hidden while covered.** The cap or beanie hides your own hat; the
+   sunglasses hide your own face accessory (glasses); the jacket and tops hide your own layered
+   top; the runners hide your own shoes; with the hair switch on, hats also hide your hair. All
+   come back on Take off or "My own avatar". Other accessories (necklaces, chains) are never
    touched.
 7. **Roblox's accessory scaling is switched off for these pieces.** They're already sized to the
-   body. Without this, Roblox shrank the cap again inside an Rthro head; this was found and fixed in
-   testing.
+   body. Without this, Roblox shrank the cap again inside an Rthro head.
+8. **The first player on a new server** is dressed about 15 seconds after the server starts: the
+   3D pieces are built with the home furniture, after the world (measured in Studio: ready at
+   14.6 s). On a running server, a joining or respawning player is dressed as soon as their avatar
+   loads.
+
+## Future lifestyle enhancement: advanced clothing (not in Milestone 7)
+
+Not built, and no outside 3D tools are brought in for it now. Kept here for a later milestone:
+- Roblox layered clothing (3D jackets, hoodies and jeans that drape and layer over a separate top),
+  which needs caged meshes made in a 3D tool;
+- more than one shirt layer (a jacket over a chosen tee);
+- mirrored left and right shoes;
+- footwear shaped for R6;
+- more collections (athletic, seasonal) as new `Feet`, `Head` or `Shirt` pieces, with no new code.

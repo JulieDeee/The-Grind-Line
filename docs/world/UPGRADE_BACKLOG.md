@@ -231,9 +231,13 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 
 ## Clothing (2026-12-12, Milestone 7.3)
 
-- **Caps on big hair:** on avatars with very full hair or a built-in hat, the cap sinks in and
-  mostly the brim shows (hair is never hidden). Option for later, your choice: a "Hide my hair
-  under hats" switch, off by default.
+- **Caps on big hair:** done (Phase 7.3 completion): the optional "Hide my hair under hats" switch
+  in the Wardrobe, off by default. With it off, big hair still swallows a hat.
+- **Advanced clothing (future lifestyle enhancement, accepted as a limit for now):** layered 3D
+  clothing, a jacket over a chosen top, mirrored shoes and R6 footwear. Not before a later
+  milestone; no outside 3D tools for it now.
+- **The 12 newer pieces on other bodies:** checked on the player's own R15 only. Photograph them on
+  R15 classic, Rthro-shaped, slim and R6 like the samples, and tune the fits if needed.
 - **One shoe on both feet:** the generator makes one shoe and Roblox can't mirror a mesh. A
   separate left shoe (a second generation, or a mirrored mesh made outside Studio) would fix it.
 - **Flat jackets, hoodies and jeans:** they hug the body. Real layered clothing (cages) would let

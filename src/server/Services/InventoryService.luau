@@ -71,7 +71,9 @@ function InventoryService.snapshot(player: Player)
 	local worn = if data.Wardrobe and type(data.Wardrobe.Worn) == "table"
 		then table.clone(data.Wardrobe.Worn)
 		else {}
-	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped, worn = worn }
+	-- (7.3) "Hide my hair under hats", the player's choice (off by default)
+	local hideHair = data.Wardrobe ~= nil and data.Wardrobe.HideHair == true
+	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped, worn = worn, hideHair = hideHair }
 end
 
 -- Called after a purchase lands (WardrobeService dresses the player in new clothing).

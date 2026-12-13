@@ -546,6 +546,28 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | Studio (play): at level 10 the unmade cap isn't given, can't be bought or worn | Claude | ✅ |
 | Rojo: Studio matches disk (130 scripts) | Claude | ✅ |
 
+**Phase 7.3 completion (2026-12-12): all 15 pieces, the Professional Cap (given from Phase 7.5) and
+"Hide my hair under hats".** Screenshots: notes folder, `phase73-catalog/`.
+
+| Test | Who | State |
+|---|---|---|
+| Lune: all 16 made (flat with art, 3D with a model); 15 on sale for $1,125; the cap never on sale, refused as not for sale, not given while `GRANTS_ON` is off; the hair switch off by default, saved, the player's choice | Claude | ✅ 201 passed |
+| Studio (play): bought all 15 at level 10: $1,125, 15 Bank lines (10 Clothing, 5 Accessory); a level 10 piece refused at level 1; a duplicate refused; the cap refused ("Given free at level 10, never sold") | Claude | ✅ |
+| Studio (play): the level-up card lists the new Threads pieces; the cap isn't listed | Claude | ✅ |
+| Studio (play): eight pieces at once (beanie, sunglasses, leather jacket, vest, jeans, Elite Runners, backpack, watch) on the player's own R15: front and back screenshots, each piece in place; own shades and shoes hidden, chain kept | Claude | ✅ |
+| Studio (play): conflicting slots: cap replaces beanie; hoodie, work shirt, tee and denim jacket each replace the shirt; one runner replaces another; take off, and take off again refused | Claude | ✅ |
+| Studio (play): hair switch on with the beanie and the Professional Cap (hair hidden); hair back when the hat comes off; Turn off / Turn on from the Wardrobe screen; a bad value refused | Claude | ✅ |
+| Studio (play): respawn with the switch on: all pieces and the hidden hair back | Claude | ✅ |
+| Studio (play): "My own avatar": no Threads part left; hair, glasses, shoes, own shirt and pants back; the switch kept | Claude | ✅ |
+| Studio (play): Try on: one at a time, ends by itself at 60 s | Claude | ✅ |
+| Studio (play): all 20 job tools handed out while dressed; the leaf blower, grocery bags and window pole photographed: nothing clips | Claude | ✅ |
+| Studio (play): bike bought, ridden at 26, got off at 16, while dressed; the backpack clears the seat | Claude | ✅ |
+| Studio (play): jumping (7.2 studs) and swimming (a temporary pool in the playtest) while dressed: pieces stay on | Claude | ✅ |
+| Studio (play): Running Club while dressed: joined, signed in, checkpoints counted at normal speed (the run's timer ended it before the finish) | Claude | ✅ (partial) |
+| Studio (play): Shopping's Clothing (10) and Accessories (5) tabs: every card has its picture, price, level and ✓ Owned; the product page | Claude | ✅ |
+| Studio (play): console has no script errors | Claude | ✅ |
+| Rojo: Studio matches disk (130 scripts) | Claude | ✅ |
+
 **Still to test (⏳):**
 
 | Test | Who |
@@ -555,10 +577,12 @@ Jacket, Everyday Runners). Catalog and limits: [CLOTHING_DESIGNS.md](CLOTHING_DE
 | ⏳ Clothing seen by the other player; "My own avatar" restores the original look | Part B |
 | ⏳ Two players: each sees the other's cap, jacket and runners; each one's Wardrobe, purchases and Bank are their own; one's Try on isn't seen as bought | Part B |
 | ⏳ An outfit comes back after rejoining; a Try on is not kept after rejoining (published game; Studio doesn't save) | You (Part C) |
-| ⏳ The level 10 cap given once on reaching 10 and to a player already at 10, after it's made (Phase 7.5) | Claude (7.5), then you (Part C) |
-| ⏳ Dressed while working: a tool in hand on every job, the dog leash, the mower and the leaf blower; the pieces don't block or clip the tools | Claude |
-| ⏳ Dressed in the Running Club, jumping and swimming; rewards, XP, skill XP, reputation and Fitness the same as undressed | Claude |
-| ⏳ The Wardrobe tab, Shopping's Clothing tab and the product page on a phone: touch targets, scrolling, pictures load as scrolled to | You (Part D) |
+| ⏳ The level 10 cap given once on reaching 10 and to a player already at 10 (it's made; the award is switched on in Phase 7.5) | Claude (7.5), then you (Part C) |
+| ⏳ Dressed while working: a whole job done dressed; the dog leash and the mower looked at (handed out and built, not photographed) | Claude |
+| ⏳ A complete Running Club run dressed; its rewards, XP, skill XP, reputation and Fitness the same as undressed | Claude |
+| ⏳ The 12 newer pieces on R15 classic, Rthro-shaped, slim and R6 bodies (checked on the player's own R15 only; the samples were checked on all five) | Claude |
+| ⏳ The hair switch seen by the other player, and kept after rejoining (published game) | Part B, then you (Part C) |
+| ⏳ The Wardrobe tab, the hair switch, Shopping's Clothing and Accessories tabs and the product page on a phone: touch targets, scrolling, pictures load as scrolled to | You (Part D) |
 | ⏳ The Home app, Wardrobe and Messages on a phone: readable, easy to tap | You (Part D) |
 | ⏳ On a phone, a fully furnished home and scrolling Shopping's Home tab: smooth, memory steady (Studio's memory figures can't stand in for a phone) | You (Part D) |
 | ⏳ Two players buying furniture at once on a fresh server: each gets their own pieces (the server builds the furniture about 15 s after it starts) | Part B |

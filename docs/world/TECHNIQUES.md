@@ -199,3 +199,24 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
   are in the wrong place. For several body types, spawn rigs on the server with
   `Players:CreateHumanoidModelFromDescription` (different Height, Width, Head, Proportion and
   BodyType scales) and dress each one.
+- **When the generator won't give the colour, tint a saved look.** A part's `TextureID` can't be
+  tinted, and a `SurfaceAppearance`'s `ColorMap` can't be set by a script. Make the
+  `SurfaceAppearance` in Edit (colour map = the generated texture, `Color` = the tint), save it in
+  `ServerStorage.PropLooks`, and have the prop copy it onto its part. Dark tints read as black on
+  the avatar; the beanie's charcoal needed a light grey tint (160, 166, 178). Saved looks live in
+  the place, so save the place after making one.
+- **Re-generate for a colour word the generator ignores:** "forest green" came out kelly green
+  until the prompt said "deep dark forest green (#1f4a2c, muted)".
+- **Fit each kind from the body part it rests on:** glasses from the head's width at the face
+  attachment, the vest from the torso's width down over the hips, the backpack at the body's back
+  attachment turned to face backward, the watch round the left lower arm. Tall generated hats (the
+  beanie) need their height squashed and their centre raised so the cuff sits on the forehead and
+  the crown stays above the head.
+- **`AddAccessory` doesn't leave a weld named `AccessoryWeld` here.** Nothing to re-offset; the
+  handle's own attachment holds it.
+- **Hiding hair is a player choice.** Hide hair accessories only while a hat is worn and the
+  player has asked for it (saved per player); keep the original transparency in an attribute and
+  put it back whenever the hat comes off.
+- **Testing swimming where the map has no water:** fill a small block of terrain water far from
+  the map during the playtest (`Terrain:FillBlock(..., Enum.Material.Water)`), swim, then fill it
+  with air. Play changes don't stay in the place.

@@ -2520,7 +2520,7 @@ test("the bicycle is on sale with the Garage (Milestone 6.3)", function()
 	eq(Items.PURCHASE_LABEL[bike.category], "Vehicle Purchase", "the Bank's label")
 	eq(bike.benefits.travelSpeed, 26, "speed")
 	for _, item in Items.LIST do
-		eq(item.available, true, item.id)
+		eq(item.available, (item :: any).grant == nil, `{item.id} on sale (a given piece never is)`)
 	end
 end)
 
@@ -2844,7 +2844,8 @@ test("the Shopping app's tabs and lists", function()
 	for _, tab in { "Clothing", "Accessory" } do
 		local made = 0
 		for id in Lifestyle.MADE_CLOTHING do
-			if (Lifestyle.get(id) :: any).category == tab then
+			local piece = Lifestyle.get(id) :: any
+			if piece.category == tab and not piece.grant then -- (the level 10 cap is given, not sold)
 				made += 1
 			end
 		end
@@ -4618,17 +4619,44 @@ test("threads: the approved catalog, 15 to buy for $1,125 and the level 10 cap (
 	eq(cap.grant.level, 10, "at level 10")
 	eq(cap.available, false, "never on sale")
 	eq(cap.wear, "Head", "a cap")
-	-- three samples first (2026-12-12): a 3D head accessory, a replacement top, footwear
-	local made = {}
-	for id in Lifestyle.MADE_CLOTHING do
-		table.insert(made, id)
-	end
-	table.sort(made)
-	eq(table.concat(made, ","), "ThreadsBaseballCap,ThreadsDenimJacket,ThreadsEverydayRunners", "the samples")
-	eq(Lifestyle.ART.ThreadsDenimJacket ~= nil, true, "the jacket's art")
+	-- the whole catalog is made (the three samples approved 2026-12-12, then the rest): every 3D
+	-- piece has its prop, every flat piece its art
 	local props = fs.readFile("src/shared/Config/Props.luau")
-	for _, id in { "ThreadsBaseballCap", "ThreadsEverydayRunners" } do
-		eq(props:find(`{id} = furniture(`, 1, true) ~= nil, true, `{id}: kept on the server, sent on demand`)
+	local made, onSale, total = 0, 0, 0
+	for _, item in Lifestyle.ITEMS do
+		if item.wear then
+			eq(Lifestyle.MADE_CLOTHING[item.id], true, `{item.id} made`)
+			eq(item.listed, true, `{item.id} listed`)
+			made += 1
+			if item.look == "Shirt2D" or item.look == "Pants2D" then
+				eq(type(Lifestyle.ART[item.id]), "string", `{item.id}: its art`)
+				eq(item.art, Lifestyle.ART[item.id], `{item.id}: worn as its art`)
+				eq(item.model, nil, `{item.id}: no 3D model`)
+			else
+				eq(item.model, item.id, `{item.id}: its model`)
+				eq(
+					props:find(`{item.id} = furniture(`, 1, true) ~= nil
+						or props:find(`{item.id} = withLook(`, 1, true) ~= nil,
+					true,
+					`{item.id}: kept on the server, sent on demand`
+				)
+			end
+			if not item.grant then
+				eq(item.available, true, `{item.id} on sale`)
+				onSale += 1
+				total += item.price
+			end
+		end
+	end
+	eq(made, 16, "15 to buy and the level 10 cap")
+	eq(onSale, 15, "15 on sale")
+	eq(total, 1125, "$1,125 in all")
+	for id in Lifestyle.MADE_CLOTHING do
+		eq(
+			Lifestyle.get(id) ~= nil and (Lifestyle.get(id) :: any).wear ~= nil,
+			true,
+			`{id} is a clothing piece`
+		)
 	end
 end)
 
@@ -4641,7 +4669,8 @@ test("threads: the outfit, one piece a slot, only what you own, my own avatar (7
 	local cap = Lifestyle.get("ThreadsBaseballCap")
 	local jacket = Lifestyle.get("ThreadsDenimJacket")
 	local runners = Lifestyle.get("ThreadsEverydayRunners")
-	local beanie = Lifestyle.get("ThreadsBeanie") -- not made yet
+	local beanie = table.clone(Lifestyle.get("ThreadsBeanie") :: any) -- as if not made yet
+	beanie.listed, beanie.model = false, nil
 	local worn = {}
 	eq(Outfit.wear(worn, cap, false), false, "not owned: refused")
 	eq(next(worn), nil, "nothing changed")
@@ -4654,9 +4683,7 @@ test("threads: the outfit, one piece a slot, only what you own, my own avatar (7
 	eq(worn.Shirt, "ThreadsDenimJacket", "the jacket is the top")
 	eq(worn.Feet, "ThreadsEverydayRunners", "the runners on the feet")
 	-- a second head piece replaces the first (conflicts never stack)
-	local fakeBeanie = table.clone(beanie :: any)
-	fakeBeanie.listed, fakeBeanie.model = true, "ThreadsBeanie"
-	local ok, _, replaced = Outfit.wear(worn, fakeBeanie, true)
+	local ok, _, replaced = Outfit.wear(worn, Lifestyle.get("ThreadsBeanie"), true)
 	eq(ok, true, "a beanie on")
 	eq(replaced, "ThreadsBaseballCap", "it replaced the cap")
 	eq(worn.Head, "ThreadsBeanie", "one head piece")
@@ -4715,11 +4742,52 @@ test("threads: the level 10 cap is given once, at 10, and only once it's made (7
 	local data = { Cash = 1000, Inventory = { Items = {}, Equipped = {}, JobEquipped = {} } }
 	eq(Inventory.owns(data, cap), false, "not owned until given")
 	eq((Inventory.buy(data, cap, true, 0)), false, "can't be bought")
+	eq(select(2, Inventory.canBuy(data, cap, true)), Inventory.REASONS.NotForSale, "refused as not for sale")
+	eq(cap.availableNote, "Given free at level 10, never sold", "and says why")
 	eq(data.Cash, 1000, "nothing charged")
 	local service = fs.readFile("src/server/Services/WardrobeService.luau")
 	eq(service:find("Outfit.grantsDue(Lifestyle.ITEMS, level", 1, true) ~= nil, true, "given by the server")
 	eq(service:find('GetAttributeChangedSignal("Level")', 1, true) ~= nil, true, "on reaching the level")
 	eq(service:find("players already at level 10 get the cap too", 1, true) ~= nil, true, "and on joining")
+	-- made now, but handed out only with the level 10 milestone (Phase 7.5)
+	eq(Lifestyle.get("MaplewoodProfessionalCap").listed, true, "the cap is made")
+	eq(Lifestyle.GRANTS_ON, false, "not handed out until Phase 7.5")
+	eq(service:find("if not Lifestyle.GRANTS_ON", 1, true) ~= nil, true, "the server waits for the switch")
+	eq(Items.get("MaplewoodProfessionalCap") ~= nil, true, "wearable once owned")
+	for _, category in Items.SHOP_CATEGORIES do
+		for _, item in Items.shopList(category.id) do
+			eq(item.id ~= "MaplewoodProfessionalCap", true, "never in Shopping")
+		end
+	end
+end)
+
+test("threads: hide my hair under hats, the player's choice (7.3)", function()
+	local fs = require("@lune/fs")
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(
+		template:find("Wardrobe = { Worn = {}, HideHair = false }", 1, true) ~= nil,
+		true,
+		"off by default, saved"
+	)
+	local service = fs.readFile("src/server/Services/WardrobeService.luau")
+	eq(service:find('action == "HideHair"', 1, true) ~= nil, true, "a Wardrobe action")
+	eq(service:find('if arg ~= "on" and arg ~= "off" then', 1, true) ~= nil, true, "only on or off")
+	eq(
+		service:find("hideHair = wardrobeOf(data).HideHair == true", 1, true) ~= nil,
+		true,
+		"used on every dressing"
+	)
+	local dresser = fs.readFile("src/server/Services/Dresser.luau")
+	eq(
+		dresser:find('if item.wear == "Head" and hideHair then', 1, true) ~= nil,
+		true,
+		"hair hidden only while a head piece is on"
+	)
+	eq(dresser:find("hideOwn(character, { A.Hair })", 1, true) ~= nil, true, "hidden, not removed")
+	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
+	eq(inventory:find("hideHair = hideHair", 1, true) ~= nil, true, "the phone is told")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(shop:find("Hide my hair under hats", 1, true) ~= nil, true, "a switch in the Wardrobe")
 end)
 
 test("threads: bought like any item, worn at once, cosmetic only, seen by everyone (7.3)", function()
@@ -4764,7 +4832,7 @@ test("threads: bought like any item, worn at once, cosmetic only, seen by everyo
 		eq(wardrobe:find(`data.{word}`, 1, true), nil, `the Wardrobe never touches {word}`)
 	end
 	local template = fs.readFile("src/server/Data/Template.luau")
-	eq(template:find("Wardrobe = { Worn = {} }", 1, true) ~= nil, true, "saved")
+	eq(template:find("Wardrobe = { Worn = {}, HideHair = false }", 1, true) ~= nil, true, "saved")
 	local order = fs.readFile("src/server/init.server.luau")
 	local a, b = order:find('"InventoryService"', 1, true), order:find('"WardrobeService"', 1, true)
 	eq(a ~= nil and b ~= nil and a < b, true, "WardrobeService after InventoryService")

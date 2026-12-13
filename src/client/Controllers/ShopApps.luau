@@ -55,6 +55,7 @@ local inv = {
 	equipped = {} :: { [string]: string },
 	jobEquipped = {} :: { [string]: { [string]: string } },
 	worn = {} :: { [string]: string }, -- (Milestone 7.3) clothing worn, slot -> item id
+	hideHair = false, -- (7.3) "Hide my hair under hats", the player's choice
 }
 local selecting = false -- a SelectItem request is on its way
 
@@ -1628,9 +1629,34 @@ local function wardrobePage(body: Instance)
 		"Threads pieces go over your own avatar. Your face, body, hair and accessories never change.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
+	-- "Hide my hair under hats": off by default, saved, and hair shows again when the hat comes off.
+	local hair = stack(body, 2, 6)
+	line(hair, 1, "💇  Hide my hair under hats", { Font = Theme.Fonts.Heavy, TextSize = 14 })
+	line(
+		hair,
+		2,
+		if inv.hideHair
+			then "On: your hair is hidden while you wear a cap or beanie, and comes back when it's off."
+			else "Off: your hair shows under caps and beanies. Turn it on if your hair hides the hat.",
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+	bigButton(
+		hair,
+		3,
+		if inv.hideHair then "Turn off" else "Turn on",
+		if inv.hideHair then "outline" else "primary",
+		function()
+			local turnOn = not inv.hideHair
+			wardrobe(
+				"HideHair",
+				if turnOn then "on" else "off",
+				if turnOn then "Your hair hides under hats" else "Your hair shows under hats"
+			)
+		end
+	)
 	if tryingOn then
 		local item = findItem(tryingOn)
-		local f = stack(body, 2, 6)
+		local f = stack(body, 3, 6)
 		line(
 			f,
 			1,
@@ -1858,6 +1884,7 @@ function ShopApps.setInventory(snapshot: unknown): boolean
 		end
 	end
 	inv.owned, inv.equipped, inv.jobEquipped, inv.worn, inv.loaded = owned, equipped, jobEquipped, worn, true
+	inv.hideHair = s.hideHair == true
 	return true
 end
 

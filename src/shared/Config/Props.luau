@@ -18,6 +18,9 @@ export type Piece = {
 	look: ("Glass" | "Glow")?, -- see-through glass, or a glowing bulb
 	-- Painted one plain color instead of its generated picture (a black TV, a black trash bag).
 	color: Color3?,
+	-- A look saved in the place (ServerStorage.PropLooks.<name>, a SurfaceAppearance made in Studio):
+	-- its picture with a tint, for a color the generator wouldn't give (the charcoal beanie).
+	surface: string?,
 }
 
 export type Light = {
@@ -87,6 +90,12 @@ local function furniture(name: string, mesh: number, texture: number, size: Vect
 	local prop = single(name, mesh, texture, size, turn)
 	prop.forClients = nil
 	prop.onDemand = true
+	return prop
+end
+
+-- A piece whose picture is tinted by a look saved in the place (Piece.surface).
+local function withLook(prop: Prop, look: string): Prop
+	prop.pieces[1].surface = look
 	return prop
 end
 
@@ -732,6 +741,56 @@ local Props: { [string]: Prop } = {
 		130502869989647,
 		72612805723497,
 		Vector3.new(0.419, 0.6, 1.091)
+	),
+	-- The rest of the catalog (2026-12-12, after the samples were approved). Glasses: the arms run back
+	-- (+Z). Vest: hollow, worn round the upper body. Backpack: the flap at the front (-Z), turned to
+	-- face out when worn. Watch: the strap loops round X, the dial toward -Z.
+	ThreadsSunglasses = furniture(
+		"ThreadsSunglasses",
+		137671725400612,
+		137438891975754,
+		Vector3.new(1.05, 0.4, 1.028)
+	),
+	ThreadsHiVisVest = furniture(
+		"ThreadsHiVisVest",
+		131023871304345,
+		130295645065718,
+		Vector3.new(1.524, 2, 1.149)
+	),
+	ThreadsCanvasBackpack = furniture(
+		"ThreadsCanvasBackpack",
+		112014196165812,
+		107234843704413,
+		Vector3.new(0.651, 0.889, 0.7)
+	),
+	ThreadsPerformanceRunners = furniture(
+		"ThreadsPerformanceRunners",
+		73906157995896,
+		89088265059848,
+		Vector3.new(0.42, 0.486, 1.054)
+	),
+	ThreadsWristwatch = furniture(
+		"ThreadsWristwatch",
+		109439358110067,
+		94567091403280,
+		Vector3.new(0.371, 0.592, 0.6)
+	),
+	ThreadsEliteRunners = furniture(
+		"ThreadsEliteRunners",
+		74118755322239,
+		134735747091697,
+		Vector3.new(0.42, 0.49, 0.954)
+	),
+	-- The beanie: the generator's grey rib knit (it never made charcoal) tinted charcoal.
+	ThreadsBeanie = withLook(
+		furniture("ThreadsBeanie", 90020250452779, 110914001934765, Vector3.new(0.662, 0.7, 0.664)),
+		"ThreadsBeanie"
+	),
+	MaplewoodProfessionalCap = furniture(
+		"MaplewoodProfessionalCap",
+		78476443213793,
+		79994333488512,
+		Vector3.new(0.81, 0.729, 1.19)
 	),
 	-- An upright vacuum cleaner (EquipmentService): handle up, the floor head at the bottom.
 	Vacuum = {

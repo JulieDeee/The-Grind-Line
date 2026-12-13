@@ -85,6 +85,17 @@ function PropService.build(name: string, cframe: CFrame, scale: number, parent: 
 			part.Material = Enum.Material.SmoothPlastic
 			part.Reflectance = 0.06
 		end
+		if piece.surface then
+			-- a look saved in the place (ServerStorage.PropLooks): a texture with a tint, which a
+			-- script can't set up while the game runs
+			local looks = ServerStorage:FindFirstChild("PropLooks")
+			local look = looks and looks:FindFirstChild(piece.surface)
+			if look and look:IsA("SurfaceAppearance") then
+				look:Clone().Parent = part
+			else
+				warn(`[PropService] no saved look {piece.surface} for {name}`)
+			end
+		end
 		if piece.look == "Glass" then
 			part.Material = Enum.Material.Glass
 			part.Transparency = 0.55

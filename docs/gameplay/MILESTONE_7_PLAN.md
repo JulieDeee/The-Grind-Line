@@ -4,12 +4,12 @@ Status: **approved** (draft 2, 2026-12-12), with your additions below.
 - **Phase 7.1 (foundation and pacing):** approved as development complete.
 - **Phase 7.2 (Home):** complete. All 36 pieces are made and on sale (2026-12-12); the catalog is
   in [HOME_CATALOG.md](HOME_CATALOG.md).
-- **Phase 7.3 (Threads and the Wardrobe):** built and tested with three samples (2026-12-12), **for your
-  review**. The Wardrobe, Shopping's clothing, the level 10 cap rules and the approved catalog
-  are in. The other 12 pieces wait for your approval of the samples
+- **Phase 7.3 (Threads and the Wardrobe):** complete (2026-12-12), **for your review**. The samples
+  were approved; all 15 pieces are made and on sale, the Maplewood Professional Cap is made (given
+  from Phase 7.5), and "Hide my hair under hats" is in the Wardrobe
   ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
-- Phases 7.4 (Messages), 7.5 (Level 10) and 7.6 (closeout) not started. Milestone 7A and Westbridge
-  are roadmap only.
+- Phases 7.4 (Messages), 7.5 (Level 10) and 7.6 (closeout) not started; 7.4 waits for your review
+  of 7.3. Milestone 7A and Westbridge are roadmap only.
 
 The roadmap row ([MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md), row 7):
 - the apartment's empty furniture spots can be bought and filled;
@@ -220,7 +220,7 @@ catalog, how each piece is worn and Roblox's limits are in
 |---|---|---|
 | 7.1 | **Foundation and pacing:** the catalog, the studio's spots, saved homes and messages, `Util/Pacing` and its tests. | ✅ Approved as development complete (2026-12-12) |
 | 7.2 | **Home:**<br>• The furniture and decoration models for the three collections: realistic, Studio's generator, in proportion with the studio.<br>• Your home on your screen, each piece in its spot as soon as it's bought (no collision, touch or query).<br>• The Home app: My home, Decorations, Properties.<br>• Shopping's Home tab.<br>• The level-up card, with one line per level for its new pieces. | ✅ Complete (2026-12-12): the samples approved, all 36 pieces made, tested and on sale |
-| 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | Built and tested with the three samples (2026-12-12), **for your review** |
+| 7.3 | **Threads and the wardrobe:**<br>• Three samples first for your approval (cap, jacket, runners), then the approved designs.<br>• The Clothing and Accessories tabs.<br>• Inventory's Wardrobe, including "My own avatar".<br>• Everyone sees what you wear.<br>• Checked on R15 sizes and R6. | ✅ Complete (2026-12-12), **for your review**: the samples approved, all 15 pieces and the cap made, the hair switch added |
 | 7.4 | **Messages:**<br>• The app (level 5): conversations by sender, portraits, badges, buttons.<br>• The four kinds.<br>• Saved across rejoining. | Not started |
 | 7.5 | **Level 10:**<br>• The Skills app.<br>• The Maplewood Professional summary.<br>• Mr. Collins's message.<br>• The cap. | Not started |
 | 7.6 | **Testing and closeout:**<br>• Lune and Studio tests.<br>• A fresh save played for real for 30 minutes.<br>• Two players.<br>• A phone check.<br>• The checklist and the docs. | Not started |
@@ -800,12 +800,139 @@ Nothing was changed.
 
 Phase 7.4, Milestone 7A and Westbridge are not started.
 
+## Phase 7.3 completion (2026-12-12)
+
+You approved Phase 7.3 and the three samples, asked for the remaining catalog and an optional "Hide
+my hair under hats", and accepted the economy totals and the clothing limits (flat textures, one
+shirt slot, jackets with their own undershirt, the footwear approach, R6 feet). The designs, prices,
+colors and levels are the approved ones; pay, XP, equipment prices, Fitness and transport are
+unchanged.
+
+### What was made
+
+- **The other 12 pieces**, all on sale (details and assets in
+  [CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)):
+  - 3D, from Studio's mesh generator: Sunglasses, Hi-Vis Work Vest, Canvas Backpack, Knit Beanie,
+    Performance Runners, Wristwatch, Maplewood Elite Runners;
+  - flat art drawn in code: Classic T-Shirt, Hartwell Work Shirt, Casual Hoodie, Classic Denim
+    Jeans, Leather Jacket.
+- **The Maplewood Professional Cap** (forest green, gold maple leaf). It isn't given yet:
+  `Lifestyle.GRANTS_ON` is off until Phase 7.5, which adds the award and the milestone
+  presentation. It is never sold; buying it is refused with "Given free at level 10, never sold".
+- **"Hide my hair under hats"** in the Wardrobe: off by default, saved, and hair always comes back
+  (see CLOTHING_DESIGNS).
+
+### What changed in code
+
+- `Config/Lifestyle`: every piece made; `GRANTS_ON`; the cap's `availableNote`.
+- `Config/Props`: the 8 new 3D pieces; a piece can name a saved look (`surface`, for the beanie).
+- `PropService`: copies a saved look from `ServerStorage.PropLooks` onto the part.
+- `Dresser`: new fits for the face, vest, back and wrist; the beanie's fit; hides hair under a
+  hat when asked; restores everything on undress.
+- `WardrobeService`: the `HideHair` action; the save's `Wardrobe.HideHair`; no gift while
+  `GRANTS_ON` is off.
+- `Data/Inventory`: a given piece can't be bought (`NotForSale`).
+- `InventoryService`, `Data/Template`, `ShopApps`: the hair switch in the snapshot, the save and
+  the Wardrobe.
+
+### Tests (Lune, 201 passed)
+
+- All 16 pieces made: flat ones have art and no model; 3D ones have a Props entry.
+- 15 on sale, $1,125.
+- The cap: never on sale, refused as not for sale, not given while `GRANTS_ON` is off.
+- The hair switch: off by default, saved, the player's own choice.
+- Updated: the outfit test, the save template, the bicycle test and the Shopping tab counts.
+
+Lint clean (one old warning); formatting clean.
+
+### Checks in Studio (one player, play)
+
+Each check below was done by Claude in Studio; screenshots are in the notes folder,
+`phase73-catalog/`.
+
+- **Buying:** at level 10 with $2,000, bought all 15 through the real purchase path:
+  - $1,125 charged, with 15 Bank lines (10 "Clothing Purchase", 5 "Accessory Purchase") totalling
+    −$1,125;
+  - a level 10 piece at level 1 was refused ("Reach level 10");
+  - a second purchase was refused ("You already own this");
+  - the cap was refused ("Given free at level 10, never sold").
+- **Level-up card:** lists the new Threads pieces at their levels; the cap isn't listed.
+- **Eight pieces at once:** beanie, sunglasses, leather jacket, vest, jeans, Elite Runners,
+  backpack and watch, all on together. Front and back photographed: glasses at the eyes, vest over
+  the jacket, backpack on the back, watch on the left wrist, runners on the feet. The player's own
+  shades and shoes were hidden; the chain stayed.
+- **Conflicting slots:** the cap replaced the beanie (one head piece); the hoodie, work shirt, tee
+  and denim jacket each replaced the shirt; the Performance Runners replaced the Elite Runners.
+  Taking off the head piece worked; taking it off again said "Nothing to take off there".
+- **Hair switch:**
+  - on, with the beanie and with the Professional Cap: the player's hair (thick, with a built-in
+    hat) was hidden and the hat sat on the head;
+  - off the head piece: hair back at once, with the switch still on;
+  - the switch from the Wardrobe screen: "Turn off" and "Turn on" both work, with their text;
+  - a bad value was refused.
+- **Respawn** (with the switch on): all 7 worn pieces, the jacket and the hidden hair came back.
+- **"My own avatar":** no Threads part or marker left; the player's hair, glasses and shoes visible
+  again; their own shirt and pants back. The hair switch stayed on for next time.
+- **Try on:** one try-on at a time (a second replaced the first), ending by itself at 60 s.
+- **Job tools,** while dressed: all 20 tools were handed out in turn and built normally. The leaf
+  blower, grocery bags and window pole (the ones nearest the vest, backpack and watch) were
+  photographed: nothing clips.
+- **Bike:** bought, got on, rode at 26, got off back at 16. Seated with everything on, the
+  backpack clears the seat.
+- **Jumping:** a normal 7.2-stud jump, landing normally.
+- **Swimming:** in a small temporary pool made in the playtest (Maplewood has no swimmable water):
+  the swimming state, 12 studs swum, every piece still on.
+- **Running Club:** joined at the fountain, signed in at the start, and the first checkpoints
+  counted at the normal speed while dressed. The two-minute run ended during the check (the
+  event's own timer), so a full run wasn't finished.
+- **Shopping:** Clothing 10, Accessories 5, Home 36. Every card has its picture (3D pieces load as
+  they scroll into view), with price, level and ✓ Owned. The product page shows Wear and Open
+  Wardrobe.
+- **Restarting the server:** the 3D pieces were ready 14.6 s after the server started (limit 8 in
+  CLOTHING_DESIGNS).
+- **Console:** no script errors. The old `203785492` line comes from an avatar item.
+- **Rojo:** Studio matches disk (130 scripts).
+- **Temporary things:** the review folder, the test pool and the test models were removed. Place
+  saved (version 407), with the beanie's look in `ServerStorage.PropLooks`.
+
+**Fixed during testing:**
+- The beanie's model is tall for its width: it first covered the eyes, then sat inside the head.
+  Its fit now puts the cuff on the forehead and the crown above the head (photographed).
+- Buying the cap said "You already own this"; it now says it's given free and never sold.
+
+**Not checked by Claude** (in the checklist):
+- the 12 new pieces on the other four body types (R15 classic, Rthro, slim, R6);
+- a complete Running Club run while dressed;
+- two players, the published game and a phone (below).
+
+### Phase 7.2: all 36 pieces
+
+Confirmed before closing 7.3: all 36 home pieces are made, on sale and tested (Phase 7.2
+completion above). The tests check that all 36 are made and on sale; Shopping showed Home 36 in
+this playtest.
+
+### The economy (accepted, 2026-12-12)
+
+$1,595 per home collection, $4,785 for the furniture, $1,125 for clothing, **$5,910** in total.
+Nothing was rebalanced.
+
+### Open for you
+
+1. **Review Phase 7.3.** Phase 7.4 isn't started until you have.
+2. **Two players** (Part B): the other player sees your clothes, the hair switch and "My own
+   avatar".
+3. **The published game** (Part C): your outfit and the hair switch come back after rejoining.
+4. **A phone** (Part D): the Wardrobe, the hair switch and Shopping's Clothing and Accessories tabs
+   are easy to tap and scroll.
+
 ## Later (not in Milestone 7)
 
 - Private homes with friends invited in, and more properties in the Home app.
 - Skill levels, certifications and career steps (Milestone 9), and their messages.
 - Business opportunities and their messages.
 - Robux items (the `currency` field stays ready).
+- Advanced clothing: layered 3D clothing, a jacket over a chosen top, mirrored shoes, R6 footwear
+  ([CLOTHING_DESIGNS.md](CLOTHING_DESIGNS.md)).
 - Milestone 7A: bicycle cargo and multi-stop deliveries (roadmap).
 - The Westbridge Commercial District at level 11 (roadmap).
 
