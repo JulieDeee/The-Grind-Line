@@ -445,6 +445,15 @@ end
 
 -- Turns the body so its long side runs along `cf`'s look, with its bottom on `cf`.
 local function placeBody(body: Model, cf: CFrame)
+	-- (B2 testing, 2026-12-14) The model has no PrimaryPart, so its pivot doesn't follow the parts
+	-- while they're ridden (welded to the rider, turning with them). Put it back on the frame part
+	-- first (the asset's pivot is turned the same way as that part); otherwise the body is placed
+	-- turned by however far the rider turned on the last ride: often backwards.
+	local main = body:FindFirstChild(body:GetAttribute("FramePart") or "", true)
+	local fromMain = body:GetAttribute("PivotFromFrame")
+	if not body.PrimaryPart and main and main:IsA("BasePart") and typeof(fromMain) == "Vector3" then
+		body.WorldPivot = main.CFrame * CFrame.new(fromMain)
+	end
 	local box, size = body:GetBoundingBox()
 	local pivotInBox = box:ToObjectSpace(body:GetPivot())
 	local turn = if size.X > size.Z then CFrame.Angles(0, math.rad(90), 0) else CFrame.identity

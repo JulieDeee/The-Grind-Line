@@ -552,7 +552,9 @@ So what felt like a freeze was **your character not answering while the connecti
 - **What goes wrong:** the next `placeBody` (parking, or getting back on) lines the stale pivot up with your facing. The bike is then placed turned by however much you turned on the last ride. A ride out and back is about 180°.
 - **Reproduced in Studio** on a throwaway copy of the asset: after a simulated 180° ride, it was placed **180° off**.
 - **The fix:** before placing, reset `WorldPivot` from the frame part (`main.CFrame * pivotFromMain`). With it, the bike was placed **0° off**.
-- **Not applied yet:** it waits for your OK.
+- **Applied with your OK** in `VehicleService.luau` (`placeBody`): when the model has no PrimaryPart, it resets `WorldPivot` from the frame part before placing. It's in the live game's Studio session; not published yet.
+- **Checked in a Studio playtest of the live game** (API access off; the bike and level 10 given with the dev tools, on the in-memory save). Bike vs rider: **0°** on every get-on, ride and park. That covered three get-ons, after rides with turns of 180° and 90° and a 37° turn on foot.
+- **Recorder v8 checked in the same playtest:** the line read `… up 77 sends 1 | … gui +0/-0 heap 941`.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
