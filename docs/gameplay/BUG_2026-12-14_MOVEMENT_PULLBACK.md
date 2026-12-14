@@ -291,7 +291,7 @@ Log `20261214-195520-B` (173 s): **clean.** No freeze (worst frame under 250 ms)
 
 Your description of this morning on the live game: pulled **every other second, about 50 times a minute**, on the bike and on foot. That's a constant disagreement between the phone and the server, not one freeze. None of the test runs came close. Two conditions this morning that the tests didn't have:
 
-1. **A live server that had been running for hours, with other players.** Every test run starts a brand-new, empty server. A server that falls behind over time (a leak, or too much going on) corrects everyone constantly.
+1. **A server well into a session.** ~~Other players~~: the game is invite-only (3 people) and you were alone on the server, so there were none. An empty server shuts down, so this morning's server had been running only as long as your session. A server that falls behind as a session goes on (a leak, or work piling up) would still correct you constantly. That only applies if you'd been playing a while when it started.
 2. **A phone at about 1 GB of memory** (your live stats). A phone short of memory streams parts out and back in over and over. The 512 minimum (508) lets it drop far more than 3000 did, and under Server Authority every hitch is a pull.
 
 **Recorder v3** (test copies only) adds what's needed to tell these apart, on every sample:
