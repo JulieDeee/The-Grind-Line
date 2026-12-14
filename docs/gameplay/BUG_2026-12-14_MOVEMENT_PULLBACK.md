@@ -1,33 +1,151 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: under investigation. Nothing has been changed.** Server Authority and the approved engine settings stay as they are until the cause is confirmed.
+**Status: reopened as a possible regression. Nothing has been changed.**
+- Production (version 513), Server Authority and the approved engine settings are untouched.
+- Nothing is restored or republished without your approval.
 
-## Your report
+## Your reports
 
-| | |
+| | First report | Live evidence: mobile data | Live evidence: Wi-Fi |
+|---|---|---|---|
+| Device | Samsung Galaxy S21 | S21 | S21 |
+| Build | Live 509 (now 513, the same build) | 513 | 513 |
+| Where | Threads three-stop route on the bike; then on foot towards Oak Lane and the market | Street | Grass near the tree line |
+| What | Repeatedly pulled the opposite way from where you were going | Pulled back | **Pulled along the tree line for about 5 seconds** before forward movement returned |
+| Ping | — | 47 ms | 45 ms |
+| CPU / GPU | — | 16.75 / 18.95 ms | 20.01 / 18.48 ms |
+| Memory | — | 1,019 MB | 931 MB |
+| Sent / received | — | 3.26 / 4.63 KB/s | 5.29 / 16.06 KB/s |
+
+**Your key point:** you never saw this before the version 509 / Rojo incident, despite a lot of playtesting. Since then you see it on both Wi-Fi and mobile data at 45–47 ms ping.
+
+## What this changes
+
+- **The connection explanation is withdrawn.**
+  - 45 ms on Wi-Fi is a good connection.
+  - A five-second pull is far longer than any network correction: at that ping, a Server Authority correction settles in about a tenth of a second.
+  - Something is steadily making the server and your phone disagree, or steering the character.
+- **The Rojo incident never reached players.**
+  - The bad copies (510, 511) were never published (Roblox's own version list, below).
+  - Live servers ran 509 until 513 replaced it with the same build.
+  - Your first report was on live 509.
+  - So what changed for you lies between your last good builds and 509, not in the incident.
+- **That narrows it to version 508,** published at 08:23 on 14 Dec, 23 minutes before 509. It held the performance pass, the only engine-level change in that window. See "What changed between 493 and 509" below.
+- **Not reproduced in Studio yet.** The deciding step is the side-by-side test in separate test places. It needs your approval to set up (see the end of this report).
+
+## 1. Timeline: Roblox's published versions against git
+
+Read from Roblox's own version list through Open Cloud (read-only), times in your time zone. Git and Roblox are **not** identical:
+- Several changes were made in Studio and exist only in the place versions: the tree MeshParts, the streaming radius, the furniture cache and the thinning itself.
+- Git holds the code, plus the notes and generator changes about them.
+
+| Published | When | What it contained (git + Studio) |
+|---|---|---|
+| 474 | 13 Dec 20:13 | Before Server Authority |
+| 484 | 13 Dec 21:29 | **Server Authority on.** Your mobile playtest that evening was on this build. |
+| 493 | 13 Dec 22:24 | Bike riding posture (IK), playtest fixes, Main Street lighting. Your phone play overnight, including the performance report, was on this build. |
+| — | 13 Dec 23:03–23:58 | Wallpapers app (in Studio; it went live with 504) |
+| 504 | 14 Dec 08:01 | Single deliveries ridden all the way |
+| 508 | 14 Dec 08:23 | **Performance pass:** trees on MeshParts (Studio); **streaming minimum radius 3000 → 512** (Studio); furniture ready at once (cache in ServerStorage); small code fixes |
+| 509 | 14 Dec 08:46 | Tree line thinned 15% (23 trees moved to ServerStorage) |
+| 510, 511 | 14 Dec 10:26, 10:30 | **Not published.** Autosaves made after Rojo overwrote the map |
+| 512 | 14 Dec 11:10 | Not published: your restore of 509 |
+| 513 | 14 Dec 11:14 | Published: the same build as 509 |
+
+**Last known good build: 493** (13 Dec 22:24). Server Authority was already on in 484 and 493, so Server Authority by itself didn't bring this on. Please confirm whether you also played 504 or 508 for any length of time; that would narrow it further.
+
+## 2. What changed between 493 and 509, and could it contribute?
+
+| Change | Where | Could it cause a pull-back? |
+|---|---|---|
+| **Streaming minimum radius 3000 → 512** (target stays 3000) | Workspace, 508 | **Possible: the leading suspect.** At 3000 your phone always held the whole town. At 512 it may load and unload parts beyond 512 studs, and does so under memory pressure (you were at 0.9–1.0 GB). Under Server Authority the phone predicts with what it has loaded while the server has everything. Studio (a PC with plenty of memory) loads everything, which would explain why Studio doesn't show it. |
+| **Trees on MeshParts** (same meshes and places) | Map, 508 | **Unlikely.** Leaves and branches are non-solid, as before. The only solid part of a tree is its invisible trunk post, and that wasn't changed. Checked: all 198 trees have it, none of the swaying parts are solid, and the sway never moves a trunk. |
+| 23 trees thinned from the tree line | 509 | **Unlikely.** They're in ServerStorage, fully out of the world: nothing invisible was left behind. |
+| Furniture ready at once (a mesh cache in ServerStorage) | 508 | **No.** It only affects furniture in homes. |
+| Code fixes: dogs, phone redraw, tool raycasts, trees after streaming, route guide | 508 | **No.** None moves, steers or collides with a player. |
+| Single deliveries ridden all the way | 504 | **No.** It only decides when riding is allowed. |
+| Wallpapers app | 504 | **No.** Phone pictures only; nothing touches input. |
+| **A Roblox engine update** | Roblox's servers and app | **Possible; can't be seen from here.** Server Authority is new. Roblox updates its servers and the phone app weekly, independent of our versions, so a change on their side between 13 and 14 Dec can't be ruled out. The side-by-side test separates this from our changes: if 493 also pulls today, it's Roblox's side. |
+
+## 3. The Rojo incident: what it touched and what the restore brought back
+
+- **What Rojo can change:** only the folders it is told to manage. Those are the code folders, Lighting, MaterialService, terrain decoration and one Players setting (`CharacterAutoLoads`). It has never managed:
+  - Workspace physics, streaming or Server Authority settings;
+  - StarterPlayer settings, collision groups or the character.
+- **What it overwrote:** the map. The old 10 Dec map came back: SpecialMesh trees, no markers, the thinned trees back. That landed in the unpublished autosaves 510 and 511.
+- **What your restore brought back:** the whole of 509. A place version holds the entire game: every Workspace property, ServerStorage, StarterPlayer and all scripts. Checked after the restore:
+  - the tree, MeshPart and marker counts match 509;
+  - all 171 scripts match the code on disk exactly. No src change was committed after 509 was published, so these are 509's scripts. This can be confirmed byte for byte once version 509 can be downloaded (see section 6).
+  - Nothing was found duplicated, left over or missing.
+- **What a place version doesn't hold** (Game Settings): avatar type, scaling, collisions and animations, server size, products. A restore doesn't touch these, and the incident couldn't have either. Please glance at **Game Settings → Avatar** to confirm nothing there was changed on 13–14 Dec.
+
+## 4. Settings audit (Studio, version 513)
+
+| Area | Value |
 |---|---|
-| Device | Samsung Galaxy S21, on mobile data |
-| Build | Version 513, which is the version 509 build |
-| Where | A Threads three-stop delivery route on the bike. Then **also on foot**, running towards Oak Lane and the market |
-| What | The screen repeatedly pulled you in the opposite direction from where you were trying to go |
+| Server Authority | AuthorityMode **Server** |
+| Streaming | On; minimum **512**, target **3000**; integrity Default; stream-out Default |
+| Physics | Gravity 196.2; fallen-parts height −500; air density 0.0012; no wind |
+| Animation | Client throttling Default; retargeting Default |
+| Character (StarterPlayer) | Walk 16 (the game sets its own speeds); jump power 50; max slope 89°; auto-jump on; touch movement **User Choice**; camera Classic, zoom 0.5–400 |
+| Character model | Standard Roblox character: no custom StarterCharacter, no custom character scripts, no forked PlayerModule. StarterPlayerScripts holds only the game's Client script. |
+| Collision groups | Made by the game at start: Residents never collide with Players or Default (checked on phone and server). No other groups. |
+| Network ownership | Server Authority owns everything on the server. The game never sets network owners. |
 
-## What was checked in the code
+**Can't be read by script.** Please read these seven in Studio's Properties panel (Workspace) and tell me the values:
+- NextGenerationReplication, PlayerScriptsUseInputActionSystem, SignalBehavior and UseFixedSimulation. These should be on / on / Deferred / on.
+- PhysicsSteppingMethod, ModelStreamingBehavior and AvatarUnificationMode.
 
-| Suspect | Finding |
+## 5. Your seven areas: what's been checked
+
+| Area | Result so far |
 |---|---|
-| Game code moving or turning characters | **None.** No script sets a player's position or facing while they move. The one exception is the career desk, which isn't involved. There is no custom speed or teleport check that pulls players back: the speed limit in MovementService is never enforced by our code. |
-| The camera | **Not touched** while walking or riding. Only the shop fitting views move it. |
-| Touch controls | The game uses Roblox's standard controls and has no input code of its own. |
-| The bike | It touches nothing and weighs nothing. The rider's lean is cosmetic, on their own screen only. Since you also felt it on foot, the bike isn't the cause. |
-| The yellow trail | Only draws dots and never moves the player. |
-| Objects only the phone has (residents, walkers, traffic, dogs, the trail) | **None of them can block a player.** The residents have solid parts on the phone only, but their collision group never collides with players, on either the phone or the server. |
+| 1. Server Authority prediction and correction | Logged every misprediction (Roblox's `Misprediction` event) in Studio with no lag, on foot. There were about 1 a second, only at starting and stopping, all tiny (0.02 studs), from Roblox's own running animation and speed. That's the normal level per Roblox's documentation. The live phone can't be logged this way (the event is Studio-only); the diagnostic below does it differently. |
+| 2. Phone against server position and speed | Not yet measured on the phone: needs the diagnostic below. In Studio they agree to within 0.02 studs. |
+| 3. Thumbstick input sticking or pointing the wrong way | The game has no input code, and the phone only hides the thumbstick while the full-screen phone is up (unchanged since before 493). A stuck thumbstick would match "five seconds then it came back". The diagnostic below records the thumbstick's direction against the movement. |
+| 4. Invisible collisions and unexpected forces | None. No game code pushes, pulls or moves players. Nothing invisible is solid except the tree trunk posts, which never move, and the thinned trees are out of the world. Nothing phone-only can block a player. |
+| 5. Streaming | **The leading suspect** (section 2). In Studio everything is loaded, so it can't show there. |
+| 6. Jitter and packet loss | Your 45 ms Wi-Fi result rules the connection out as the main cause. The diagnostic records ping spikes and loss alongside each pull. |
+| 7. Frame-time spikes | Not measurable on the phone yet: the diagnostic records frame time at each pull. |
 
-## What was measured in Studio (one player)
+## 6. The side-by-side test in separate test places (needs your approval)
 
-**How:**
-- Running and riding with keyboard input (Studio's own input, the same path as real controls).
-- With no lag, then Roblox's built-in network presets: **4G/LTE** (about 50 ms each way, jitter, 0.5% packet loss) and **Bad Connection (3G)** (about 150–180 ms each way, heavy jitter).
-- Counted on every frame: **snaps** (the character jumping further than it can move: Server Authority correcting the phone) and frames where it **moved against the controls**.
+Production is not touched at any point. Proposed:
+
+1. **You create a private test experience** in the Creator Dashboard (for example "Grind Line Test"). Only you can play it. It has its own saves: you start fresh there, and I can set the level for testing.
+2. **Copies of builds 493 and 513.** This needs one Open Cloud permission, granted by you in Assistant → MCP Permissions: **`legacy-asset:manage`**. With it, I download the two place files (about the size of the game, read-only, from Roblox). I then publish each into the test experience, one at a time. That also gives the byte-for-byte check of 509's scripts.
+3. **Four configurations,** each played on the same S21, same Wi-Fi, same route (apartments → tree line → Oak Lane → market, then the Threads route), 10 minutes each:
+
+| | Build | Server Authority | Streaming minimum | Tells us |
+|---|---|---|---|---|
+| A | 493 (last good) | On | 3000 | Does the old build still behave today? If it pulls too, it's Roblox's side. |
+| B | 513 (current) | On | 512 | Reproduces it in the test experience |
+| C | 513 | **Off** | 512 | Is Server Authority's correction what pulls you? |
+| D | 513 | On | **3000** | Is the streaming change the cause? |
+
+4. **A diagnostic recorder, in the test copies only.** A small on-screen counter. On every pull it records:
+   - the phone's and the server's position and speed;
+   - the thumbstick direction against the actual movement;
+   - camera direction, frame time, ping and packet loss;
+   - whether parts nearby were streaming in or out.
+
+   Afterwards you copy the log to me. This covers areas 2, 3, 5, 6 and 7 on the real phone, which Studio can't.
+
+**One thing you can check today with no changes:** play the same route on a computer, on Wi-Fi. If it pulls there too, touch input is ruled out.
+
+---
+
+## First round (earlier today, before the Wi-Fi evidence)
+
+**Code checked:**
+- No script moves or turns players; the speed limit in MovementService is never enforced.
+- The camera is untouched while walking or riding.
+- Standard Roblox controls.
+- The bike weighs nothing and touches nothing.
+- The yellow trail only draws.
+- Residents, walkers, traffic and dogs can't block players.
+
+**Studio with Roblox's network presets:**
 
 | Test | Snaps | Moved against the controls |
 |---|---|---|
@@ -35,33 +153,8 @@
 | Running, 4G (2 runs) | 0 | 0 |
 | Running, 3G (5 runs) | 0–5 per run, up to 1.6 studs | 0–4 frames per run |
 | Bike, 3G (3 runs) | 0–2 per run, up to 0.7 studs | 1–2 frames per run |
-| Bike with the camera turning (60°/s): no lag / 4G / 3G | 1 / 2 / 4, all under 1 stud | 0 / 1 / 2 (off course: 8 / 7 / 18 frames) |
+| Bike with the camera turning (60°/s): no lag / 4G / 3G | 1 / 2 / 4, all under 1 stud | 0 / 1 / 2 |
+| Threads route at 4G: hitting 18 Oak Ln's picket fence at bike speed | 7 snaps up to 5.2 studs in 3 s | 7 frames |
+| Running along the north tree line, no lag (misprediction log) | 12 tiny corrections (0.02 studs) | — |
 
-**The Threads route itself, at 4G** (riding to the counter, collecting, loading the bike, riding to stop 1 at 18 Oak Ln):
-- Open riding: a few small snaps (under 0.6 studs).
-- At 18 Oak Ln the rider hit the picket fence beside the front-walk opening at bike speed. That produced **7 snaps up to 5.2 studs** and 7 frames against the controls in about 3 seconds: the clearest pull-back seen.
-- Pushing slowly against the same fence with no lag: no snaps.
-- Riding up the front walk and steps with no lag: 4 snaps.
-
-## What this means so far
-
-- **Confirmed:** Server Authority's corrections do happen. They grow with lag and with collisions: hitting a fence, and possibly kerbs and steps.
-- **Not reproduced:** the strength you describe ("repeatedly pulled the opposite way", even on open streets). Studio's corrections were mostly small.
-- **Studio's limits:** it runs at about 10 frames a second in the background, and its lag presets are steadier than a real mobile connection.
-- **The leading explanation:** a real mobile-data connection (high or spiky ping, or packet loss), combined with Server Authority's corrections. It isn't game code.
-- **Not ruled out:** something on the live server, for example the server running slowly. Studio can't show that.
-
-## The checks that decide it (you, on the S21, about 10 minutes)
-
-1. **Performance Stats on.** When it happens, note the **Ping** and whether it spikes. A screenshot of the bar is best.
-2. **Same place, same run, on Wi-Fi.** Run from the apartments towards Oak Lane and the market, then ride the bike. Then switch the phone to mobile data and repeat the exact same route.
-3. **Developer Console** (type `/console` in chat): open the **Server** view (the toggle at the top). Note the server's **Heartbeat** or frame rate if shown, and any red errors.
-4. Note whether it happens:
-   - in open street, or only near fences, kerbs, steps and doorways;
-   - only while turning the camera.
-
-**How to read the result:**
-- **Only on mobile data, with high or spiky ping:** a network-plus-Server-Authority issue. Claude then brings options for your approval, for example tuning or a fallback.
-- **On Wi-Fi too:** something else (server performance, or a game-side cause Studio can't show). Claude investigates further with your notes.
-
-Server Authority stays on, and nothing is changed, until the cause is confirmed.
+None of these come near a five-second pull.
