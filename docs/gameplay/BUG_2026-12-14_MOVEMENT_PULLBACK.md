@@ -30,7 +30,7 @@
   - Live servers ran 509 until 513 replaced it with the same build.
   - Your first report was on live 509.
   - So what changed for you lies between your last good builds and 509, not in the incident.
-- **That narrows it to version 508,** published at 08:23 on 14 Dec, 23 minutes before 509. It held the performance pass, the only engine-level change in that window. See "What changed between 493 and 509" below.
+- **That narrows it to version 508,** published at 08:23 on 14 Dec, 23 minutes before 509. You played 504 without the pull-back, and 508's performance pass is the only engine-level change since. See "What changed between 504 and 509" below.
 - **Not reproduced in Studio yet.** The deciding step is the side-by-side test in separate test places. It needs your approval to set up (see the end of this report).
 
 ## 1. Timeline: Roblox's published versions against git
@@ -52,9 +52,11 @@ Read from Roblox's own version list through Open Cloud (read-only), times in you
 | 512 | 14 Dec 11:10 | Not published: your restore of 509 |
 | 513 | 14 Dec 11:14 | Published: the same build as 509 |
 
-**Last known good build: 493** (13 Dec 22:24). Server Authority was already on in 484 and 493, so Server Authority by itself didn't bring this on. Please confirm whether you also played 504 or 508 for any length of time; that would narrow it further.
+**Last known good build: 504** (14 Dec 08:01). You confirmed you played on it without the pull-back. Server Authority was already on in 484, 493 and 504, so Server Authority by itself didn't bring this on.
 
-## 2. What changed between 493 and 509, and could it contribute?
+**What went live between 504 and 509:** only version 508's performance pass and version 509's tree thinning. Everything else (wallpapers, single deliveries ridden all the way, the bike posture) was already in 504.
+
+## 2. What changed between 504 and 509, and could it contribute?
 
 | Change | Where | Could it cause a pull-back? |
 |---|---|---|
@@ -63,9 +65,7 @@ Read from Roblox's own version list through Open Cloud (read-only), times in you
 | 23 trees thinned from the tree line | 509 | **Unlikely.** They're in ServerStorage, fully out of the world: nothing invisible was left behind. |
 | Furniture ready at once (a mesh cache in ServerStorage) | 508 | **No.** It only affects furniture in homes. |
 | Code fixes: dogs, phone redraw, tool raycasts, trees after streaming, route guide | 508 | **No.** None moves, steers or collides with a player. |
-| Single deliveries ridden all the way | 504 | **No.** It only decides when riding is allowed. |
-| Wallpapers app | 504 | **No.** Phone pictures only; nothing touches input. |
-| **A Roblox engine update** | Roblox's servers and app | **Possible; can't be seen from here.** Server Authority is new. Roblox updates its servers and the phone app weekly, independent of our versions, so a change on their side between 13 and 14 Dec can't be ruled out. The side-by-side test separates this from our changes: if 493 also pulls today, it's Roblox's side. |
+| **A Roblox engine update** | Roblox's servers and app | **Possible; can't be seen from here.** Server Authority is new. Roblox updates its servers and the phone app weekly, independent of our versions, so a change on their side on 14 Dec can't be ruled out. The side-by-side test separates this from our changes: if 504 also pulls today, it's Roblox's side. |
 
 ## 3. The Rojo incident: what it touched and what the restore brought back
 
@@ -113,12 +113,12 @@ Read from Roblox's own version list through Open Cloud (read-only), times in you
 Production is not touched at any point. Proposed:
 
 1. **You create a private test experience** in the Creator Dashboard (for example "Grind Line Test"). Only you can play it. It has its own saves: you start fresh there, and I can set the level for testing.
-2. **Copies of builds 493 and 513.** This needs one Open Cloud permission, granted by you in Assistant → MCP Permissions: **`legacy-asset:manage`**. With it, I download the two place files (about the size of the game, read-only, from Roblox). I then publish each into the test experience, one at a time. That also gives the byte-for-byte check of 509's scripts.
+2. **Copies of builds 504 and 513.** This needs one Open Cloud permission, granted by you in Assistant → MCP Permissions: **`legacy-asset:manage`**. With it, I download the two place files (about the size of the game, read-only, from Roblox). I then publish each into the test experience, one at a time. That also gives the byte-for-byte check of 509's scripts.
 3. **Four configurations,** each played on the same S21, same Wi-Fi, same route (apartments → tree line → Oak Lane → market, then the Threads route), 10 minutes each:
 
 | | Build | Server Authority | Streaming minimum | Tells us |
 |---|---|---|---|---|
-| A | 493 (last good) | On | 3000 | Does the old build still behave today? If it pulls too, it's Roblox's side. |
+| A | 504 (last good) | On | 3000 | Does the old build still behave today? If it pulls too, it's Roblox's side. |
 | B | 513 (current) | On | 512 | Reproduces it in the test experience |
 | C | 513 | **Off** | 512 | Is Server Authority's correction what pulls you? |
 | D | 513 | On | **3000** | Is the streaming change the cause? |
