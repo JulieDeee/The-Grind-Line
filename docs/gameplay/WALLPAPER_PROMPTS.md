@@ -114,8 +114,8 @@ products be deleted; to retire one, take it off sale in the Creator Dashboard.
 ### Final grouping (your picks, 2026-12-13)
 
 - **Free (F1–F5):** Neon Gaming Room, Mega Shark, Bunny Cloud, Puppy Pile, Spray Wall.
-- **Old defaults (D1–D3):** Maplewood Dusk, Clean Teal, City Glow. Still unsorted: free, coins or
-  dropped is your call.
+- **Also free (F6–F8, your choice):** Maplewood Dusk, Clean Teal, City Glow. 8 free in all.
+  Maplewood Dusk is the suggested starting wallpaper on every phone (not decided yet).
 - **Coins (C01–C10):** Paint Splash, Skate Park, Boombox Burst, Neon Skyline, Kitten Garden, Puppy
   Balloons, Panda Treats, Dragon Storm, Dirt Bike Jump, Astronaut.
 - **5 Robux (R01–R15):** as in the product table. Chrome Wave stays R13 (its product was briefly
