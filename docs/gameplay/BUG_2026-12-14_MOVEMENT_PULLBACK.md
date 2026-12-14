@@ -192,6 +192,7 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 | 4 | **A** (504) | 852 s | **v2** | 0 | **0** | 6 (all under 3 studs) | No freeze over 285 ms. Different route: Oak Lane only from 524 s |
 | 5 | **D** (513, minimum 3000) | 607 s | **v2** | 0 | **0** | 2 (both under 3 studs) | **B's route** (Oak Lane at 34 s, past number 12 at 35 s): no freeze, phone and server never more than 1.8 studs apart |
 | 6 | **B** (513) | 173 s | **v2** | 0 | **0** | 1 (small) | B's route again: **no freeze**, gap at most 2.6 studs |
+| 7 | **B** (513), **your real save** | 363 s | **v3** | 1 | **5** (7, 46, 48, 49, 49 s) | **105** (102 in the first minute) | **3.6 s freeze at 31.7 s**, then the server ran 3.6 s behind: a 74-stud yank and ~100 corrections. **Reproduces this morning** |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -312,6 +313,42 @@ The same build with your real save is untested. Nothing 508 changed in the scrip
 The four test files are rebuilt with it.
 
 **Proposed run:** a **long session on B** (30 minutes or more, walking and riding) to reach this morning's conditions. Tap **Pulled!** as soon as the constant pulling starts. If it starts, the log will show whether the phone's memory, the server's health or neither changed when it began.
+
+### Run 7: build B with your real save (bike, deliveries): reproduced
+
+Your live save, from the account your phone uses, was copied into Grind Line Test: read-only on the live side, and the real game's Studio API setting was turned off again straight after. The test save that account had there is backed up in the B2Diag store. Log `20261214-203429-B` (363 s, recorder v3):
+
+| Time | Phone | Server |
+|---|---|---|
+| to 31.7 s | Walking south, thumb on the stick | Following, about 1 stud behind |
+| 31.7–35.3 s | **Frozen: one frame lasted 3,606 ms** | Keeps walking you with the held stick |
+| 35.3–38.9 s | Recovered. **You've let go; you're standing still** | **Still walking you, another 3.6 s** (the input that piled up during the freeze), 72 studs away by the end |
+| 40.5 s | **Yanked 74 studs** to the server's spot | |
+| 40–44 s | **About 100 corrections in 4 seconds** while the server catches up | |
+| 46–49 s | You marked 4 pulls | |
+| rest of the run | Clean | Healthy throughout: worst frame 24 ms, 58+ FPS, 745 MB, you alone |
+
+102 corrections in the first minute and 3 in the remaining five: that matches "about 50 times a minute", followed by normal play.
+
+**Mechanism, now confirmed twice:**
+1. **The phone freezes for about 3.6 s.** Both freezes lasted almost exactly that long (3,598 and 3,606 ms), 21 and 35 s after joining.
+2. **Server Authority keeps simulating your held input through the freeze, and then replays the backlog**, so the server ends up about a freeze-length behind.
+3. **The corrections that follow drag you back.** A big one comes first, then a burst of small ones until the server has caught up.
+
+**Not the cause:**
+- the server (healthy throughout);
+- the connection (ping about 30 ms);
+- phone memory: steady at 1,376–1,378 MB through the freeze. It was 1,328–1,459 MB with your real save, against no memory reading in earlier runs.
+
+**Tally of phone freezes over 1 s:**
+
+| Build | Runs | Freezes |
+|---|---|---|
+| B (513, minimum 512) | 3 | 2 |
+| A (504) | 1 (14 min) | 0 |
+| D (513, minimum 3000) | 1 (10 min) | 0 |
+
+**Next:** D with your real save, on the same route. If D stays clean with your save too, the streaming cut (3000 → 512) is the cause, and putting it back is the fix to bring you. Recorder v3 also gives D's phone memory, the cost of that fix.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
