@@ -1,6 +1,26 @@
-# Milestone 11 plan: Maplewood Internal Readiness (proposal for review, 2026-12-13)
+# Milestone 11 plan: Maplewood Internal Readiness (approved 2026-12-13)
 
-**State:** **proposed, not started.** Nothing in this plan is built until you approve it.
+**State:** **approved 2026-12-13, in development.** Results are in section 8.
+
+**Your approval (2026-12-13):**
+- The plan is approved as proposed, with every decision in section 6 as recommended.
+- **Test environment:** StreamingEnabled and Server Authority are tested only in the
+  [TESTING] The Grind Line experience, and neither goes into a main experience without your
+  approval.
+  - **Found:** [TESTING] The Grind Line (place 73284063719220) is the only experience this
+    project has. It's the place Rojo syncs to and the one you publish and play. It has its own
+    data stores, and there's no production experience yet, so there's no production player
+    data to protect.
+  - **So:** settings are tried in Studio play tests, where nothing is saved to data stores, and
+    switched back off before every save. A published trial with them on (for your phone) comes
+    to you first.
+- **Server Authority:** switch to the simpler server-side checks if it needs more than about
+  16 hours of rework or makes movement noticeably less responsive.
+- Significant visual changes, lower graphics quality or noticeable gameplay changes come to you
+  first.
+- **Server size:** 36, confirmed.
+- **Still out of scope:** new Maplewood content, economy or progression changes, unnecessary
+  rewrites, and Welcome Back (deferred). Visual quality, shadows and landscaping are kept.
 
 **Aim:** make Maplewood safe and solid enough to build Westbridge on, with as little work as
 possible. Milestone 11 fixes and checks the foundations; it adds no content.
@@ -136,3 +156,139 @@ Maplewood content.
 | Saves and reservations | PlayerDataService, JobService, CallService, EventService | Exit paths and caps (only if the review finds a gap) |
 | Workspace (test copy only) | StreamingEnabled, AuthorityMode and its prerequisites | Set by you in the copy |
 | Docs | This plan, the security review, the master checklist, the testing guide, the roadmap | Results and the merged list |
+
+## 8. Results
+
+### 11.1 Baseline (2026-12-13, Studio, place version 473, one player)
+
+These are Studio figures on the development PC at desktop graphics quality. Studio runs this
+place at about 3–4 FPS here (the PC, not the game), so frame rate isn't meaningful. The
+triangle, draw call and memory figures are. Phone figures come from your phone session
+(checklist 5.1).
+
+**The world**
+
+| Measure | Value |
+|---|---|
+| Instances in the game | 42,336 (18,792 3D objects, 4,927 physics joints, 4,657 values, 1,260 textures, 127 lights) |
+| World parts | 13,714 in the edit place; 14,780 on a client once the game adds props, grass and NPCs |
+| Game scripts' memory | Server 3.8 MB; client 6.9 MB. The largest are JobService (273 KB) and the Residents, Props, Lifestyle and Pedestrians configs (136–202 KB each). |
+| Network | 0.4–0.9 KB/s received by a standing client |
+| NPC humanoids | 8 |
+
+**Rendering at street level** (triangles and draw calls; Roblox suggests about 0.8 million
+triangles and 600 draw calls for 60 FPS on most devices, as a reference, not a limit)
+
+| View | Opaque | Shadows | Draw calls |
+|---|---|---|---|
+| Oak Ln and Birch Ct (Maplewood) | 5.3 M | 20.6 M | 3,586 |
+| Main Street | 2.6 M | 20.9 M | 2,460 |
+| The park | 3.8 M | 14.4 M | 1,160 |
+| High overview of the town | 13.8 M | 10.4 M | 3,203 |
+
+**What it comes from** (hiding each group in turn, from the Oak Ln view)
+
+| Group | Parts | Opaque | Shadows |
+|---|---|---|---|
+| **Map.TreeLine** (the tree line around the town) | 644 (155 trees, 489 meshes, 13 tree shapes) | −2.0 M | −6.9 M |
+| Map.Houses | 928 | −1.2 M | −2.8 M |
+| Map.Trees (street trees) | 84 | −0.35 M | −1.9 M |
+| The park, grass, apartment, skyline, shops (each) | — | under 0.1 M | 0.4–0.9 M |
+
+**The three most expensive things**
+1. **The tree line.** Its trees use an older mesh type (`SpecialMesh`) that Roblox always draws
+   at full detail, however far away. Converting them to `MeshPart`s with automatic detail would
+   keep them identical up close, with their shadows, and draw distant ones with fewer
+   triangles. **That's a visual change at a distance, so it comes to you first** (11.8).
+2. **Shadows** are 3–4 times the visible triangles. Tree-line shadows stay on (your rule);
+   nothing here changes them.
+3. **The houses** (1.2 M visible triangles from one street view). They already use automatic
+   detail (744 meshes, all `Automatic`), so there's no simple win there.
+
+**Not a problem:** script memory, network traffic and NPC numbers are all small.
+
+**Still needed:** your phone's figures on the checklist route (5.1), to see whether the
+triangle counts actually hurt on a phone. Phones draw fewer, simpler objects at a distance on
+their own, so they may be fine.
+
+### 11.2 Streaming compatibility (2026-12-13, Studio; place saved as version 478 with streaming **off**)
+
+Streaming was tried only in Studio play tests, then switched back off (`StreamingEnabled` false,
+target radius 1024, minimum 64, as before) before saving. The live game is unchanged.
+
+**What streaming does here.** At the default radius (1024 studs) the whole town still streams to
+everyone (14,780 parts). At a small radius (160 studs) a player starts with about 7,000 parts and
+the rest arrives as they walk. A Lawn Mowing job at 12 Oak Ln was accepted, walked to and shown
+correctly, with no errors.
+
+**What was fixed** (all of these also work with streaming off; nothing looks different):
+
+| Problem with streaming | Fix |
+|---|---|
+| Trees out of range never swayed, and birds never sang from them | Each tree carries its position as data (`TreeBase`, `TreeHeight`); trees arrive whole (Atomic) and join the list as they stream in, and leave it as they stream out. Tested: 52 trees at spawn, 78 after walking 400 studs and back, all swaying. |
+| Indoor sound was missing in rooms that hadn't streamed in yet | Each room model (18) carries its box as data (`RoomBox`, `RoomSize`) |
+| The bike counter prompt and the shop "Directions" buttons needed the shop counters | The four Main Street counters are always loaded (Persistent). Tested: the prompt is there at spawn. |
+| The apartment's furniture didn't draw if the home model arrived late | The starter studio is always loaded (Persistent); the home redraws when its floor arrives |
+| A bike parked out of range got no Ride prompt | Bikes stream whole (Atomic, set by the server) and the prompt is made again when the bike's parts arrive |
+| Fence paint was lost when a fence streamed out and back in | The paint goes back on when the fence's parts arrive |
+| A run checkpoint far away could sit at the wrong height for good | A missed ground check isn't remembered, so the next look finds the ground |
+
+**Still to know, not blocking:**
+* Directions use pathfinding on each player's screen, which only sees what has streamed in;
+  long routes re-plan as you walk, so they recover.
+* Residents drawn farther than the streaming radius stand on the ground the server gives them.
+  Keep any streaming radius at 420 studs or more (the farthest NPC draw distance), or check this
+  again.
+* Whether to turn streaming on in the live game is **your decision** after the phone figures:
+  with this many parts in a small town, it mostly helps phones' memory, and Westbridge more than
+  Maplewood.
+
+### 11.5 Vehicle architecture (2026-12-13)
+
+Settings and tests only; nothing in the game changes. Each vehicle in `Config/Vehicles` now also
+says its **class** (`Personal`, or `Commercial` for Westbridge's vans and trucks) and its
+**seats**. A new `Vehicles.check` refuses an incomplete or inconsistent entry (unknown kind,
+mount or class, no seats, or an anti-cheat limit that isn't its speed plus the usual margin); the
+tests run it on every vehicle, so a future car or van can't be added without a limit.
+
+What a car or van will reuse, unchanged:
+* **Cargo:** `Config/Cargo` already takes built-in load space (`BUILT_IN`, a trunk or a van's
+  back) and fitted accessories (`VEHICLE_SLOTS`). Tested with a pretend van: 12 units, no
+  accessories needed.
+* **Movement:** MovementService stays the only place a player's speed is set, and the anti-cheat
+  limit follows the vehicle the server put them on.
+* **Riding rules, parking, the Garage and ownership** (Config/Items, slot "Transport") are already
+  per vehicle.
+
+Not built (by design): a driven body with seats ("Seated"), which needs its own driving model.
+Under Server Authority the server moves it from the driver's inputs; under the simpler checks,
+the vehicle's root part is checked against its limit. That's decided when the first car comes
+(Westbridge or later).
+
+### 11.6 Persistence, reservations and stability (2026-12-13)
+
+A full read of the server code. **Save size is safe:** every list that grows has a cap (25 bank
+payments, 60 messages, recent stats), and everything else is keyed by customers, jobs or items,
+so even with Westbridge's customers a save stays far under 100 KB (Roblox allows 4 MB).
+Every remote checks its inputs and is rate limited.
+
+**Fixed:**
+
+| Problem | Effect before | Fix |
+|---|---|---|
+| On a server shutdown, the "settle what's owed" step ran after the save had already closed | A player part-way through a delivery route lost the partial pay, and up to 30 s of play time, on every shutdown (Roblox updates, restarts) | It now runs from the save's own last-save signal, for leaving and for shutdowns, while the save is still open. Checked against the save library's code; the live check is on the list for the next published test. |
+| Everyone was told "Your save was opened on another server" on a normal shutdown | A wrong message | Only shown when another server really took the save |
+| One error in the call, job, vehicle, metrics, pedestrian, resident or door loop stopped it for the whole server | No calls or jobs for anyone until a restart | Each tick is protected: an error is logged and the next tick carries on |
+| A call accepted whose job couldn't start (site just taken, or an error) | That player got no more calls that session, and the site stayed reserved | The call ends, the site is freed and calls carry on |
+| A call could reserve a site and then fail before ringing | The site stayed reserved until the player left | The call is prepared first; the site is reserved last, and only if it's still free |
+| The job loop could be changed while it waited for a tool to load | Possible errors, or a tool given for a job already ended | It works on a copy and re-checks the job after each tool |
+| Rate limiters kept every player who ever used them | A slow memory leak on long-running servers | They let go of players who have left |
+| A leaving player's speed entry could be made again after the cleanup | A tiny leak | Not made for players who have left |
+
+**Checked in Studio:** calls ring and are accepted (a Threads delivery), the job starts, and
+leaving ends the session cleanly, with no new errors. 265 Lune tests pass.
+
+**Left as they are (small, noted):** a player who accepts a job and goes idle holds that site
+until Roblox's 20-minute idle kick; two tiny per-player caches (leaderboard names written,
+friend checks) grow by a few bytes per player per server; character connections are left to
+Roblox to clean up.

@@ -4042,6 +4042,41 @@ test("vehicles: anti-cheat limit by movement mode, never raised for walking", fu
 	eq(Vehicles.WALK_LIMIT > Fitness.MAX_SPEED, true, "walking's limit is above top Fitness")
 end)
 
+test("vehicles 11.5: every entry is complete, and a future van or car fits the same rules", function()
+	for _, v in Vehicles.LIST do
+		local ok, why = Vehicles.check(v)
+		eq(ok, true, `{v.id} is complete ({why})`)
+		eq(v.speed > Fitness.MAX_SPEED, true, `{v.id} is faster than the fastest walk`)
+	end
+	eq(Vehicles.byId.CruiserBicycle.class, "Personal", "the bike is personal transport")
+	eq(Vehicles.byId.CruiserBicycle.seats, 1, "one rider")
+	-- a commercial van as Westbridge would add it (not in the game): the same checks pass, it gets the
+	-- vehicle's own anti-cheat limit, and its load space comes from Config/Cargo's BUILT_IN
+	local van = table.clone(Vehicles.byId.CruiserBicycle) :: any
+	van.id, van.kind, van.mount, van.class, van.seats = "TestVan", "Commercial", "Seated", "Commercial", 2
+	van.speed, van.limit = 40, 40 + Vehicles.MARGIN
+	eq((Vehicles.check(van)), true, "a van entry passes")
+	eq(VehicleRules.limitFor(van.limit, Vehicles.WALK_LIMIT), 44, "its own limit")
+	local Cargo = require("../src/shared/Util/Cargo")
+	local CargoConfig = require("../src/shared/Config/Cargo")
+	CargoConfig.BUILT_IN.TestVan = 12
+	eq(Cargo.capacity("TestVan", nil), 12, "built-in load space, no accessories needed")
+	CargoConfig.BUILT_IN.TestVan = nil
+	-- what's refused
+	local bad = table.clone(van)
+	bad.limit = 99
+	eq(select(2, Vehicles.check(bad)), "limit", "a limit that isn't speed + margin")
+	bad = table.clone(van)
+	bad.class = "Fleet"
+	eq(select(2, Vehicles.check(bad)), "class", "an unknown class")
+	bad = table.clone(van)
+	bad.seats = 0
+	eq(select(2, Vehicles.check(bad)), "seats", "no seats")
+	-- one place sets every player's speed, and the limit follows the mode the server chose
+	local movement = require("@lune/fs").readFile("src/server/Services/MovementService.luau")
+	eq(movement:find("function MovementService.limitFor", 1, true) ~= nil, true, "one limit lookup")
+end)
+
 test("vehicles: who can ride, and when", function()
 	local function sit(over: { [string]: any }?): any
 		local s: { [string]: any } = {

@@ -44,7 +44,14 @@ local loadedCallbacks: { (player: Player, data: PlayerData) -> () } = {}
 -- goes into that save. Must not yield.
 local releaseCallbacks: { (player: Player) -> () } = {}
 
+-- (Milestone 11.6) Players whose before-release work has run (once per session).
+local released: { [Player]: boolean } = {}
+
 local function beforeRelease(player: Player)
+	if released[player] then
+		return
+	end
+	released[player] = true
 	for _, callback in releaseCallbacks do
 		local ok, problem = pcall(callback, player)
 		if not ok then
@@ -108,9 +115,21 @@ local function onPlayerAdded(player: Player)
 	end
 	profile:Reconcile() -- fills in any fields added to Template since this save was made
 
+	-- (Milestone 11.6) The last save, however it comes (leaving, a shutdown, or another server
+	-- taking the save): what's owed is settled first, while the save is still open, so it's in this
+	-- last save. A shutdown's last save is started by ProfileStore's own shutdown handler, which runs
+	-- before ours, so this is where a shutdown is settled. Only a save taken by another server kicks.
+	profile.OnLastSave:Connect(function(reason)
+		if reason ~= "External" then
+			beforeRelease(player)
+		end
+	end)
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
-		if player.Parent == Players then
+		released[player] = nil
+	end)
+	profile.OnLastSave:Connect(function(reason)
+		if reason == "External" and player.Parent == Players then
 			player:Kick(MSG_SESSION_TAKEN)
 		end
 	end)
@@ -141,8 +160,7 @@ end
 local function onPlayerRemoving(player: Player)
 	local profile = profiles[player]
 	if profile then
-		beforeRelease(player)
-		profile:EndSession() -- saves and releases the session lock
+		profile:EndSession() -- settles (OnLastSave), saves and releases the session lock
 	end
 end
 
@@ -157,9 +175,9 @@ end
 function PlayerDataService.Start()
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
-	-- A shutdown: settle what's owed while the saves may still be open. ProfileStore ends the
-	-- sessions on its own shutdown handler, which may run first: then this is lost (documented in
-	-- docs/gameplay/MILESTONE_7A_PLAN.md).
+	-- A shutdown: OnLastSave settles each player as ProfileStore saves them (11.6). This is the
+	-- fallback for when ProfileStore isn't saving (Studio without API access); `released` makes sure
+	-- it never runs twice for anyone.
 	game:BindToClose(function()
 		for player in profiles do
 			beforeRelease(player)

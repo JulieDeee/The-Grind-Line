@@ -8,8 +8,16 @@
 --   * mount "Carried": the vehicle is fixed to the rider and the character moves it (the bicycle;
 --     later a scooter or a motorcycle). The server sets the speed (MovementService's vehicle
 --     layer), so it works the same on every device.
---   * mount "Seated": a driven body with seats (cars, pickups). Not built yet: it needs its own
---     driving model, decided when the first car comes.
+--   * mount "Seated": a driven body with seats (cars, pickups, vans). Not built yet. (Milestone 11.5)
+--     It's a server-run body: under Server Authority the server moves it from the driver's inputs
+--     (the client only predicts), so its speed is its own config and nothing to trust; under the
+--     fallback checks, MovementService.setVehicleSpeed(speed, limit) gives the driver the vehicle's
+--     limit, checked on the vehicle's root part instead of the character.
+--   * class (Milestone 11.5): "Personal" (anyone's own transport) or "Commercial" (vans and trucks
+--     for Westbridge's commercial work; who may own one, and as whose asset, is Config/Economy's).
+--   * seats: the driver plus passengers. Cargo isn't here: it's Config/Cargo (BUILT_IN for a trunk
+--     or a van's load space, VEHICLE_SLOTS for fitted accessories), so CargoService already works
+--     for any vehicle.
 -- Only the Cruiser Bicycle exists now. No fuel, upkeep, damage or customization (not yet).
 
 local Vehicles = {}
@@ -26,11 +34,14 @@ Vehicles.KIND_NAME = {
 	Commercial = "Commercial",
 } :: { [Kind]: string }
 export type Mount = "Carried" | "Seated"
+export type Class = "Personal" | "Commercial"
 
 export type Vehicle = {
 	id: string, -- the same as its Config/Items id
 	kind: Kind,
 	mount: Mount,
+	class: Class, -- (11.5) personal transport, or a commercial vehicle for Westbridge work
+	seats: number, -- (11.5) the rider or driver plus passengers (a bicycle: 1)
 	speed: number, -- studs/s while riding: the same as the item's `benefits.travelSpeed`
 	limit: number, -- the anti-cheat's top speed while riding it: speed + MARGIN
 	prop: string, -- its body (src/kit/Scene asset; Phase 6.2 may change the model)
@@ -83,6 +94,8 @@ Vehicles.LIST = {
 		id = "CruiserBicycle",
 		kind = "Bicycle",
 		mount = "Carried",
+		class = "Personal",
+		seats = 1,
 		speed = 26,
 		limit = 26 + Vehicles.MARGIN,
 		prop = "Bicycle", -- the Spoke & Pedal window bike
@@ -112,6 +125,28 @@ end
 
 function Vehicles.get(id: unknown): Vehicle?
 	return if type(id) == "string" then Vehicles.byId[id] else nil
+end
+
+-- (Milestone 11.5) Is a vehicle entry complete and consistent? A new car, pickup or van must pass
+-- this (the Lune tests run it on every entry), so movement validation never meets a vehicle without
+-- a limit. Returns false and the first problem found.
+function Vehicles.check(v: Vehicle): (boolean, string?)
+	if type(v.id) ~= "string" or v.id == "" then
+		return false, "id"
+	elseif Vehicles.KIND_NAME[v.kind] == nil then
+		return false, "kind"
+	elseif v.mount ~= "Carried" and v.mount ~= "Seated" then
+		return false, "mount"
+	elseif v.class ~= "Personal" and v.class ~= "Commercial" then
+		return false, "class"
+	elseif type(v.seats) ~= "number" or v.seats < 1 or v.seats % 1 ~= 0 then
+		return false, "seats"
+	elseif type(v.speed) ~= "number" or v.speed <= 0 then
+		return false, "speed"
+	elseif v.limit ~= v.speed + Vehicles.MARGIN then
+		return false, "limit" -- every limit is its speed plus the same margin
+	end
+	return true, nil
 end
 
 return Vehicles

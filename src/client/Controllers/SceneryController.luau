@@ -161,17 +161,19 @@ local function startSway()
 	local cfg = Scenery.Sway
 	local wind = Vector3.new(cfg.WIND_X, 0, cfg.WIND_Z).Unit
 	Workspace.GlobalWind = wind * cfg.BREEZE
-	local trees = Trees.all()
-	if #trees == 0 then
-		return
-	end
+	local trees = Trees.all() -- (11.2) the same list, kept up to date as trees stream in and out
 	local axis = Vector3.new(wind.Z, 0, -wind.X) -- leaning about this tips the top downwind
 	local lean = math.rad(cfg.LEAN)
 	local slow, quick = math.pi * 2 / cfg.SLOW, math.pi * 2 / cfg.QUICK
 	-- gusts travel through the trees with the wind, each tree a little out of step
-	local phase: { [Trees.Tree]: number } = {}
-	for _, tree in trees do
-		phase[tree] = -tree.base:Dot(wind) / 14 + random:NextNumber(0, 0.6)
+	local phase: { [Trees.Tree]: number } = setmetatable({}, { __mode = "k" }) :: any
+	local function phaseOf(tree: Trees.Tree): number
+		local p = phase[tree]
+		if not p then
+			p = -tree.base:Dot(wind) / 14 + random:NextNumber(0, 0.6)
+			phase[tree] = p
+		end
+		return p
 	end
 
 	local swaying: { Trees.Tree } = {}
@@ -179,8 +181,16 @@ local function startSway()
 	local parts: { BasePart } = {}
 	local cframes: { CFrame } = {}
 
+	-- (11.2, streaming) only trees whose parts are on this screen are moved
+	local function present(tree: Trees.Tree): boolean
+		local first = tree.parts[1]
+		return first ~= nil and first:IsDescendantOf(Workspace)
+	end
+
 	local function settle(tree: Trees.Tree)
-		Workspace:BulkMoveTo(tree.parts, tree.cframes, Enum.BulkMoveMode.FireCFrameChanged)
+		if present(tree) then
+			Workspace:BulkMoveTo(tree.parts, tree.cframes, Enum.BulkMoveMode.FireCFrameChanged)
+		end
 	end
 
 	local function pick(now: number)
@@ -189,7 +199,7 @@ local function startSway()
 		local near: { { tree: Trees.Tree, d: number } } = {}
 		for _, tree in trees do
 			local d = (tree.base - from).Magnitude
-			if d <= cfg.RANGE then
+			if d <= cfg.RANGE and Trees.load(tree) then
 				table.insert(near, { tree = tree, d = d })
 			end
 		end
@@ -229,7 +239,10 @@ local function startSway()
 		table.clear(parts)
 		table.clear(cframes)
 		for _, tree in swaying do
-			local p = phase[tree]
+			if not present(tree) then
+				continue
+			end
+			local p = phaseOf(tree)
 			local amount = lean
 				* (0.55 + 0.3 * math.sin(now * slow + p) + 0.15 * math.sin(now * quick + p * 2.3))
 			local turn = CFrame.new(tree.base) * CFrame.fromAxisAngle(axis, amount) * CFrame.new(-tree.base)

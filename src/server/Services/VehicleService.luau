@@ -325,6 +325,8 @@ local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
 	body.Name = `{vehicle.id} ({player.Name})`
 	body:SetAttribute("Owner", player.UserId)
 	body:SetAttribute("VehicleId", vehicle.id)
+	-- (11.2, streaming) the bike reaches each screen whole, never half its parts
+	body.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	for _, part in body:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = true
@@ -811,7 +813,13 @@ function VehicleService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(CHECK_SECONDS)
-			check()
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				check()
+			end)
+			if not ok then
+				warn(`[VehicleService] tick: {problem}`)
+			end
 		end
 	end)
 end

@@ -229,13 +229,24 @@ local function watchParked(bike: Instance)
 	if not bike:IsA("Model") or bike:GetAttribute("Owner") ~= player.UserId then
 		return
 	end
+	-- (11.2, streaming) a bike parked far away has no parts on this screen yet, and its parts can
+	-- leave and come back (taking the prompt with them): the prompt is made again when they arrive
+	-- (the server streams a bike whole, Atomic)
+	if not bike:GetAttribute("RideWatched") then
+		bike:SetAttribute("RideWatched", true)
+		bike.DescendantAdded:Connect(function(d)
+			if d:IsA("BasePart") then
+				task.defer(watchParked, bike)
+			end
+		end)
+	end
 	local frame: BasePart? = nil
 	for _, d in bike:GetDescendants() do
 		if d:IsA("BasePart") and (not frame or d.Size.Magnitude > frame.Size.Magnitude) then
 			frame = d
 		end
 	end
-	if not frame or frame:FindFirstChild("RidePrompt") then
+	if not frame or bike:FindFirstChild("RidePrompt", true) then
 		return
 	end
 	local prompt = Instance.new("ProximityPrompt")

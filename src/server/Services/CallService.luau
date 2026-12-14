@@ -152,7 +152,14 @@ local function ring(
 	packages: number?
 )
 	local pack = packFor(player, npcId, jobId)
-	JobService.reserve(player, siteId, JobService.packHomes(pack))
+	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
+	-- never leaves a reservation behind; and a site someone else just took isn't rung about
+	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
+		return rng:NextInteger(1, n)
+	end)
+	if not JobService.reserve(player, siteId, JobService.packHomes(pack)) then
+		return
+	end
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -165,9 +172,7 @@ local function ring(
 		isCallBack = if isCallBack then true else nil,
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
-		line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
-			return rng:NextInteger(1, n)
-		end),
+		line = line,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
@@ -308,7 +313,18 @@ local function answer(player: Player, s: State, status: Calls.Status, gapSeconds
 	addRecent(s, call)
 	send(player)
 	if status == "Accepted" then
-		JobService.begin(player, call)
+		local ok, problem = pcall(JobService.begin, player, call)
+		if not ok then
+			warn(`[CallService] starting {call.jobId}: {problem}`)
+		end
+		-- (11.6) the job didn't start (its site was taken, or an error): the call is over, the site
+		-- is freed and calls carry on, instead of waiting forever for a job that isn't there
+		if not JobService.getJob(player) and s.active == call then
+			s.active = nil
+			JobService.release(player, call.siteId)
+			s.nextAt = os.clock() + gapSeconds
+			send(player)
+		end
 	end
 end
 
@@ -541,15 +557,21 @@ function CallService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(0.25)
-			local clock = os.clock()
-			for player, s in states do
-				if s.ringing then
-					if clock >= s.ringEnds then
-						answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				local clock = os.clock()
+				for player, s in states do
+					if s.ringing then
+						if clock >= s.ringEnds then
+							answer(player, s, "Missed", Calls.IDLE_GAP_SECONDS)
+						end
+					elseif not s.active and not s.offDuty and not s.pausedBy and clock >= s.nextAt then
+						offerNext(player, s)
 					end
-				elseif not s.active and not s.offDuty and not s.pausedBy and clock >= s.nextAt then
-					offerNext(player, s)
 				end
+			end)
+			if not ok then
+				warn(`[CallService] tick: {problem}`)
 			end
 		end
 	end)

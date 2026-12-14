@@ -973,6 +973,9 @@ end
 -- work) until the next fence job there. Which work last coloured a board, so tidying up old work
 -- never undoes newer paint.
 local boardPainter: { [Instance]: Work } = setmetatable({}, { __mode = "k" }) :: any
+-- (11.2, streaming) each board's colour on this screen: its parts can stream out and back in (as
+-- the fence's original grey), so the colour goes back on when they arrive
+local boardColor: { [Instance]: Color3 } = setmetatable({}, { __mode = "k" }) :: any
 
 local function paintBoard(w: Work, index: number, painted: boolean, seconds: number)
 	local board = w.boards and w.boards[index]
@@ -981,6 +984,15 @@ local function paintBoard(w: Work, index: number, painted: boolean, seconds: num
 	end
 	boardPainter[board] = w
 	local color = if painted then FenceColors.PAINTED else FenceColors.WEATHERED
+	if boardColor[board] == nil then
+		board.DescendantAdded:Connect(function(p)
+			local now = boardColor[board]
+			if now and p:IsA("BasePart") then
+				p.Color = now
+			end
+		end)
+	end
+	boardColor[board] = color
 	for _, p in board:GetDescendants() do
 		if p:IsA("BasePart") then
 			if seconds > 0 then

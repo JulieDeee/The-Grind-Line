@@ -2173,7 +2173,8 @@ end
 -- reserved for them (CallService reserves it when the call rings).
 function JobService.begin(player: Player, call: Calls.CallInfo)
 	local siteId = call.siteId
-	if not siteId or not JobService.reserve(player, siteId) or jobs[player] then
+	-- (11.6) an existing job is checked first, so a refused start never leaves a reservation
+	if not siteId or jobs[player] or not JobService.reserve(player, siteId) then
 		return
 	end
 	-- The tools the player chose for this job (Standard unless they own and chose a pro one).
@@ -2706,29 +2707,47 @@ function JobService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
-			for player, job in jobs do
-				local site = sites[job.siteId]
-				if job.phase == "Travel" and site and hasArrived(player, site) then
-					startWork(job, site)
-					kept[job.siteId] = nil -- clients take the old finished work away when this starts
-					local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
-					EquipmentService.give(player, first.tool, aheadOf(job, math.min(job.step, #job.steps)))
-					if first.tool == "Leash" then
-						local npc = NPCs[job.npcId]
-						EquipmentService.walkDog(player, npc and npc.dog)
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				-- (11.6) a copy: handing out a tool can wait for a mesh to load, and jobs can start or
+				-- end meanwhile
+				for player, job in table.clone(jobs) do
+					if jobs[player] ~= job then
+						continue -- ended since this tick began
 					end
-					if first.tool == "PressureWasher" then
-						task.spawn(setOutWasher, player, job)
+					local site = sites[job.siteId]
+					if job.phase == "Travel" and site and hasArrived(player, site) then
+						startWork(job, site)
+						kept[job.siteId] = nil -- clients take the old finished work away when this starts
+						local first = Jobs[job.jobId].steps[math.min(job.step, #job.steps)]
+						EquipmentService.give(
+							player,
+							first.tool,
+							aheadOf(job, math.min(job.step, #job.steps))
+						)
+						if jobs[player] ~= job then
+							continue -- quit or left while the tool was being made
+						end
+						if first.tool == "Leash" then
+							local npc = NPCs[job.npcId]
+							EquipmentService.walkDog(player, npc and npc.dog)
+						end
+						if first.tool == "PressureWasher" then
+							task.spawn(setOutWasher, player, job)
+						end
+						if job.parcels then
+							job.holding = true -- the stack is in hands (onto the bike if they rode up)
+							moveLoad(player, job)
+						end
+						Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
+						send(player)
+					elseif job.phase == "Working" then
+						finishIfDone(player, job)
 					end
-					if job.parcels then
-						job.holding = true -- the stack is in hands (onto the bike if they rode up)
-						moveLoad(player, job)
-					end
-					Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
-					send(player)
-				elseif job.phase == "Working" then
-					finishIfDone(player, job)
 				end
+			end)
+			if not ok then
+				warn(`[JobService] tick: {problem}`)
 			end
 		end
 	end)

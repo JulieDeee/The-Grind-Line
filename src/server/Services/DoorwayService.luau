@@ -60,22 +60,28 @@ function DoorwayService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(CHECK_SECONDS)
-			local t = Workspace:GetServerTimeNow()
-			local people: { (t: number) -> any } = {}
-			for _, id in PedestrianService.ids() do
-				table.insert(people, function(at: number)
-					return PedestrianService.where(id, at)
-				end)
-			end
-			for _, id in ResidentService.ids() do
-				table.insert(people, function(at: number)
-					return ResidentService.where(id, at)
-				end)
-			end
-			for _, w in doors do
-				if someoneNear(w.x, w.z, people, t) then
-					DoorService.hold(w.door, HOLD_SECONDS)
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				local t = Workspace:GetServerTimeNow()
+				local people: { (t: number) -> any } = {}
+				for _, id in PedestrianService.ids() do
+					table.insert(people, function(at: number)
+						return PedestrianService.where(id, at)
+					end)
 				end
+				for _, id in ResidentService.ids() do
+					table.insert(people, function(at: number)
+						return ResidentService.where(id, at)
+					end)
+				end
+				for _, w in doors do
+					if someoneNear(w.x, w.z, people, t) then
+						DoorService.hold(w.door, HOLD_SECONDS)
+					end
+				end
+			end)
+			if not ok then
+				warn(`[DoorwayService] tick: {problem}`)
 			end
 		end
 	end)

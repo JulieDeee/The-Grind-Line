@@ -112,7 +112,11 @@ local function groundAt(x: number, z: number, nearY: number, ignore: { Instance 
 		params.FilterDescendantsInstances = skip
 		local hit = Workspace:Raycast(Vector3.new(x, nearY + 20, z), Vector3.new(0, -60, 0), params)
 		y = if hit then hit.Position.Y else nearY
-		groundCache[key] = y
+		-- (11.2, streaming) a miss may only mean the ground there hasn't streamed in yet: it's not
+		-- kept, so the next look finds the real ground
+		if hit then
+			groundCache[key] = y
+		end
 	end
 	return Vector3.new(x, y :: number, z)
 end

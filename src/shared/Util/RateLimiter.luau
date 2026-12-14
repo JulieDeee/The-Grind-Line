@@ -19,7 +19,8 @@ function RateLimiter.new(capacity: number, refillPerSecond: number, clock: (() -
 		capacity = capacity,
 		refillPerSecond = refillPerSecond,
 		clock = clock or os.clock,
-		buckets = {},
+		-- (11.6) weak keys: a player who has left is let go of without every user calling forget
+		buckets = setmetatable({}, { __mode = "k" }) :: any,
 	}, RateLimiter)
 end
 

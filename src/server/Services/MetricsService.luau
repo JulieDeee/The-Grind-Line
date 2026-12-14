@@ -303,15 +303,21 @@ function MetricsService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(5)
-			local now = os.clock()
-			for player, s in sessions do
-				if player.Parent ~= Players then
-					continue
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				local now = os.clock()
+				for player, s in sessions do
+					if player.Parent ~= Players then
+						continue
+					end
+					checkLevel(player, s)
+					if now - s.tickAt >= Metrics.PLAY_TICK then
+						addPlayTime(player, s)
+					end
 				end
-				checkLevel(player, s)
-				if now - s.tickAt >= Metrics.PLAY_TICK then
-					addPlayTime(player, s)
-				end
+			end)
+			if not ok then
+				warn(`[MetricsService] tick: {problem}`)
 			end
 		end
 	end)

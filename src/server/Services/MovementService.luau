@@ -47,6 +47,9 @@ local function setLayer(player: Player, key: "job" | "vehicle", speed: number?)
 	if speed ~= nil and (type(speed) ~= "number" or speed ~= speed or speed < 0) then
 		return
 	end
+	if player.Parent ~= Players then
+		return -- (11.6) left: never make their entry again after the leave cleanup
+	end
 	local l = layers[player] or {}
 	l[key] = speed
 	layers[player] = l
@@ -63,7 +66,7 @@ end
 -- off. Only VehicleService calls this, when the server itself mounts or dismounts the player.
 local vehicleLimits: { [Player]: number } = {}
 function MovementService.setVehicleSpeed(player: Player, speed: number?, limit: number?)
-	vehicleLimits[player] = if speed ~= nil then limit or speed else nil
+	vehicleLimits[player] = if speed ~= nil and player.Parent == Players then limit or speed else nil
 	setLayer(player, "vehicle", speed)
 end
 

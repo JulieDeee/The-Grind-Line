@@ -99,8 +99,15 @@ local function findRooms(): { Room }
 				end
 				up = up.Parent
 			end
-			local box, size = d:GetBoundingBox()
-			table.insert(rooms, { box = box, half = size / 2, kind = kind })
+			-- (11.2, streaming) the room's box is saved on the model ("RoomBox", "RoomSize", set in
+			-- Studio), since its parts may not be on this screen yet; else measured from the parts
+			local box, size = d:GetAttribute("RoomBox"), d:GetAttribute("RoomSize")
+			if typeof(box) ~= "CFrame" or typeof(size) ~= "Vector3" then
+				box, size = d:GetBoundingBox()
+			end
+			if (size :: Vector3).Magnitude > 0 then
+				table.insert(rooms, { box = box :: CFrame, half = (size :: Vector3) / 2, kind = kind })
+			end
 		end
 	end
 	return rooms

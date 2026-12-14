@@ -151,6 +151,7 @@ local fetching: { [string]: boolean } = {} -- pieces on their way (or that didn'
 local wantedNow: { [string]: boolean } = {} -- the pieces the home shows (or is waiting for)
 local missing = false -- some wanted piece wasn't here at the last drawing
 local redrawQueued = false
+local waitingForFloor = false -- (11.2) the home's floor hasn't streamed in yet
 
 local function render()
 	if folder then
@@ -167,6 +168,16 @@ local function render()
 	local home = Lifestyle.home(snap.current)
 	local floor = home and floorOf(home)
 	if not (home and floor) then
+		-- (11.2, streaming) the home model is kept loaded (Persistent), but it can arrive after the
+		-- home's data: draw it again when its floor arrives
+		local model = home and homeModel(home)
+		if model and not waitingForFloor then
+			waitingForFloor = true
+			model.ChildAdded:Once(function()
+				waitingForFloor = false
+				render()
+			end)
+		end
 		return
 	end
 	local model = homeModel(home) :: Instance

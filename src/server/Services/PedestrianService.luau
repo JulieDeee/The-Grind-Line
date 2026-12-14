@@ -1046,8 +1046,14 @@ function PedestrianService.Start()
 	task.spawn(function()
 		while true do
 			task.wait(CHECK_SECONDS)
-			checkJobs()
-			checkOverdue()
+			-- (Milestone 11.6) one error skips this tick, never the loop for the whole server
+			local ok, problem = pcall(function()
+				checkJobs()
+				checkOverdue()
+			end)
+			if not ok then
+				warn(`[PedestrianService] tick: {problem}`)
+			end
 		end
 	end)
 end
