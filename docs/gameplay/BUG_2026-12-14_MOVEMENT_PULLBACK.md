@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: cause found and fix applied in Studio (2026-12-14), awaiting your publish and a test on the live game.** The streaming minimum is back from 512 to 3000; Server Authority and everything else are unchanged. Two smaller effects are still open (see Run 9).
+**Status: NOT fixed.** The streaming minimum went back to 3000 and was published as version 515 (2026-12-14, 21:11 UTC), but your first live play afterwards was still "so bad". Investigation continues; see "Live retest after 515".
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -387,6 +387,22 @@ What the remaining corrections were:
 - Rojo doesn't manage streaming settings (they aren't in `default.project.json`), so a reconnect won't undo it.
 - **It goes live when you publish.** Then play the live game on the S21 as this morning: bike, a Threads route, some walking, the first minutes after joining included.
 - This reverses the streaming part of 508's performance pass ([PERFORMANCE_RESULTS_2026-12-14.md](PERFORMANCE_RESULTS_2026-12-14.md)). The trees on MeshParts and the other 508 changes stay.
+
+### Live retest after 515: still bad
+
+- You published 515 (the streaming minimum at 3000) and played the live game straight away: "oh man it is so bad".
+- **The live game is identical to build D**, which ran 15 minutes clean in Grind Line Test with your real save:
+  - every one of its 374 scripts matches D by checksum, group by group;
+  - the same streaming settings (3000/3000), Server Authority, gravity, walk speed and jump power;
+  - the same Workspace (18,196 instances).
+- **No code behaves differently in the live game.** The only checks are `RunService:IsStudio()`, which is false in both experiences.
+- **The two experiences' settings match too:** private, the same devices, voice chat on, 13+.
+- **What's left that differs:**
+  - **The experience itself:** its servers, and its data, such as leaderboards and other players' saves.
+  - **The recorder:** D had it, the live game doesn't.
+  - **The conditions you played in:** network, place and time.
+
+So the 3.6 s freezes with the minimum at 512 were real, but they weren't the whole story, or not the main part of it.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
