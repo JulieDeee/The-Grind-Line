@@ -2730,15 +2730,26 @@ section("TreeLine", function()
 	-- between Maplewood and the city.
 	local root = folder(nil, "TreeLine")
 	local r = rng(3, 17)
+	-- (2026-12-14, your call) The perimeter is thinned by 15%: these 23 spots of the north back row
+	-- (spot 1 = the west end, x about -292; 38 spots) stay empty. They were the least visible
+	-- tree-line trees, hidden behind the front row. The trees themselves are kept in the place, in
+	-- ServerStorage.TreeLineThinned. Each tree's look is seeded by its own position, so leaving these
+	-- out changes no other tree. Details: docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md.
+	local THINNED_BACK_ROW = {}
+	for _, spot in { 1, 3, 4, 5, 7, 8, 12, 15, 17, 19, 21, 22, 23, 25, 26, 27, 28, 30, 32, 34, 36, 37, 38 } do
+		THINNED_BACK_ROW[spot] = true
+	end
 	for _, row in { -HALF - 18, -HALF - 34 } do
+		local spot = 0
 		for x = -300, 300, 16 do
-			tree(
-				root,
-				x + r(-5, 5) + (if row == -HALF - 34 then 8 else 0),
-				row + r(-4, 4),
-				r(0.95, 1.45),
-				"Woods"
-			)
+			spot += 1
+			-- (the random numbers are drawn for every spot, so the rows keep their exact positions)
+			local tx = x + r(-5, 5) + (if row == -HALF - 34 then 8 else 0)
+			local tz = row + r(-4, 4)
+			local scale = r(0.95, 1.45)
+			if not (row == -HALF - 34 and THINNED_BACK_ROW[spot]) then
+				tree(root, tx, tz, scale, "Woods")
+			end
 		end
 	end
 	for x = -300, 300, 20 do

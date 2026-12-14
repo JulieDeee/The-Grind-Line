@@ -76,6 +76,10 @@ The same three options with the old mesh type (before the conversion) are in sec
   - Their highest visibility score is 13.6; trees people actually see score 100–380.
   - No tree in town, in the park, in the yards or on Main Street was touched.
 - **Kept, not deleted:** the 23 trees are in `ServerStorage.TreeLineThinned`. Each is marked with where it came from, so any of them can be put back exactly where it stood.
+- **Kept in the town generator too:** `tools/build-map.luau` (the TreeLine section) leaves the same 23 north back-row spots empty, so a rebuilt map keeps the thinning.
+  - Each generator spot was checked against the place: every one lands nearest to the tree that was removed, with at least 3.3 studs to spare to any other tree.
+  - Every other tree keeps its exact position and look.
+  - A unit test checks the list stays at 23 spots, in the north back row only.
 - **Sheet:** `captures/perf_2026-12-14/3_treeline_thinned_15.jpg`. It shows before and after from the same five cameras. The north edge is still a full row.
 
 **Triangle counts (millions), visible / shadow, new mesh type:**
@@ -172,7 +176,63 @@ Visible / shadow triangles (millions):
   - trees and far dogs come back after streaming.
 - Formatting check (StyLua): clean.
 
-## 8. Still to check, and remaining concerns
+## 8. Phone calls (investigated 2026-12-14; nothing changed)
+
+**Your observation (version 508, on the phone):** during a call, the performance graphs showed a lot of orange.
+- Memory 1,118 MB, CPU 34.0 ms, GPU 31.3 ms, about 29 FPS, ping 34 ms.
+- The call was a **real call to your phone**, not a call in the game.
+
+### A real call on the device
+
+During a real call, the phone puts the call first: the call screen, the dialer and the switch of the audio over to the call. Roblox gets less time, and it may be paused for a moment if the call screen covers it. Its graph shows those frames as slow (orange). That comes from the phone itself, not from the game.
+- The readings fit this: 34 ms CPU and 31 ms GPU are at the slow end of your normal version 508 range (22–34 ms).
+- Memory and ping were normal.
+- **To confirm on your phone:** about 30 seconds after a call ends, the graph should be back to your usual numbers at the same spot.
+
+### The in-game ringing call (measured anyway)
+
+**How it was measured:**
+- One spot on a Maplewood street, camera held still.
+- Roblox's frame profiler, counting only the interface's own work: layout, text and drawing the phone screen.
+- Studio's own idle time was left out, because Studio slows itself down when its window isn't in front.
+
+**Measured in Studio** (a desktop computer):
+
+| Step | Interface work per frame |
+|---|---:|
+| Phone down | ~0.12 ms |
+| Phone open on the home screen, nothing moving | ~0.12 ms |
+| **Phone ringing** | **~0.40 ms** |
+| After the call (phone down) | ~0.12 ms |
+| Phone open, only the "buzz" shake running | ~0.22 ms |
+
+- While it rings, the pulsing rings, the wiggling Answer button and the buzz shake move every frame, so the phone screen is redrawn each frame. That costs about **0.3 ms per frame extra**; the buzz is about a third of it.
+- The ringtone's cost was too small to measure.
+- The first 1.6 s of a call (call screen built, phone sliding up, ringtone starting) showed no one-off spike beyond Studio's normal ups and downs.
+
+**Estimated for a phone (not measured):**
+- A phone's processor is a few times slower than the Studio computer, so expect roughly **1–1.5 ms per frame**.
+- That's on a 30–35 ms frame, and only during the 12 seconds a call rings: about 3–5% of a frame, briefly.
+- Your phone's own graphs are the real measure.
+
+**Decision (yours):** the ringing animation, vibration, ringtone and Answer button stay exactly as they are. The cost doesn't justify reducing them, and they give the phone its personality.
+
+## 9. The new performance baseline
+
+**Place version 509** is the baseline from now on:
+- trees on MeshParts with automatic detail;
+- the tree line thinned by 15% (132 trees);
+- streaming at minimum 512 / target 3,000, with the skyline always kept;
+- furniture from the saved meshes;
+- the code fixes in section 5;
+- tree-line and indoor shadows on;
+- the shop lighting and phone effects unchanged.
+
+You'll keep watching performance during normal play on your phone and report any slowdown that recurs or lasts.
+
+**Not planned** unless you ask: further tree thinning, shadow reductions or other visual compromises.
+
+## 10. Still to check, and remaining concerns
 
 - **Your phone test:** the same phone, Automatic graphics, place version 508, at the same spots (apartment, Maplewood street, park, during a dog walk).
 - **Two devices:**

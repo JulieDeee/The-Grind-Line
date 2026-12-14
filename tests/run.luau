@@ -8403,6 +8403,21 @@ test("streaming: trees and far dogs come back", function()
 	assert(dogs:find("FAR = 300", 1, true), "far dogs aren't animated")
 end)
 
+test("the town generator keeps the 15% tree-line thinning", function()
+	local map = fs.readFile("tools/build-map.luau")
+	local list = map:match("for _, spot in (%b{}) do\n%s*THINNED_BACK_ROW%[spot%] = true")
+	assert(list, "the thinned back-row spots are listed")
+	local n = 0
+	for _ in string.gmatch(list, "%d+") do
+		n += 1
+	end
+	eq(n, 23, "23 of the north back row's 38 spots stay empty (15% of the 155-tree line)")
+	assert(
+		map:find("row == -HALF - 34 and THINNED_BACK_ROW[spot]", 1, true),
+		"only the north back row is thinned"
+	)
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
