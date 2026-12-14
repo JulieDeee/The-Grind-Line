@@ -189,6 +189,7 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 | 1 | **A** (504) | 534 s | v1 | 0 | **0** | 5 (0.6 a minute) | Felt normal |
 | 2 | **B** (513) | 481 s | v1 | 0 | **1**, at 9.7 s | 9 (1.1 a minute) | Ping 42 ms, frame 17–19 ms, server 60 FPS, gap 0.0 in the visible samples. The mark came **as you were leaving the apartment**, about 10 s after joining: "it may have been nothing but it felt different". |
 | 3 | **B** (513) | 306 s saved | **v2** | 1 (a 15-stud correction) | **1**, at 34.0 s | 12 | **A 3.6-second phone freeze at 20.8 s**, then pulled back three times at 12 Oak Lane's fence (below) |
+| 4 | **A** (504) | 544 s | **v2** | 0 | **0** | 7 (all 1.7 studs or less) | No freeze (worst frame 132 ms). Different route: Oak Lane only at the end |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -245,6 +246,29 @@ This matches your reports: "pulled along the tree line for about five seconds", 
 - 508 is the build that cut the streaming minimum to 512 and turned the tree line into MeshParts. Either could load work into the first minute of play that 504 did behind the loading screen. Neither is confirmed.
 - The phone-side code 508 changed (dogs, trees, the phone, tool motion) has no loop that could block for seconds.
 - 504 may have frozen too without you noticing. If its freeze happened behind the loading screen, there was nothing to pull.
+
+### Run 4: build A (504) with recorder v2
+
+Log `…-A` (9 parts, 544 s, 4,963 samples): **no freeze, no pull, no mark.**
+- **Frames:** the worst single frame was 132 ms; 4,944 of 4,963 samples were under 50 ms.
+- **Snaps:** 7, all 1.7 studs or less (B's biggest were 15 and 5.6).
+- **Phone-against-server gap:** under 1.3 studs after the first seconds (B reached 26).
+- **Server input lag:** 0.1 s throughout.
+
+**How A compares with B:**
+
+| | A (504) | B (513) |
+|---|---|---|
+| Recorded | 544 s | 306 s |
+| Freezes over 1 s | **0** | **1** (3.6 s, 21 s after joining) |
+| Worst frame otherwise | 132 ms | 147 ms |
+| Biggest correction | 1.7 studs | 15 studs, then 5.6 and 5.3 |
+| Pulls you felt | 0 | 1 |
+| Parts streamed in the first minute | 0 (everything loads before you spawn) | +629 / −707 |
+
+**Caveat: the routes differed.** In A you didn't reach Oak Lane until 524 s. In B you were on Oak Lane 15 s after joining, while the town was still streaming in around you. A streamed plenty during play too (+2,891 / −3,006 over the run, mostly people and props coming and going), so streaming as such isn't what's different. What's different is how much arrives in the first minute.
+
+So far everything points at 508, with the **first minute after joining** on 513 as the danger zone. One run each isn't proof. The next run, **D (513 with the streaming minimum back at 3000), on B's route**, separates the streaming cut from 508's other changes.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
