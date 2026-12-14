@@ -61,6 +61,17 @@ type Card = {
 
 local gui: ScreenGui
 local panel: Frame
+
+-- The space the card has: the screen as laid out now (inside the safe area, after any turn), or
+-- the camera's view before the screen is ready.
+local function screenSize(): Vector2
+	local size = if gui then gui.AbsoluteSize else Vector2.zero
+	if size.X > 0 and size.Y > 0 then
+		return size
+	end
+	local camera = Workspace.CurrentCamera
+	return if camera then camera.ViewportSize else Vector2.new(1280, 720)
+end
 local current: Card? = nil
 local waitUntil = 0 -- os.clock(): a reward card is up until then
 local chime: Sound? = nil
@@ -135,7 +146,9 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 	end
 	local app = Apps.get(e.app)
 	local canOpen = app ~= nil and app.available ~= false and Apps.isUnlocked(app, math.max(level(), e.level))
-	local textWidth = width - 44 - (if canOpen then 74 else 0)
+	-- (playtest 2026-12-13) the row's padding (16), the icon column (38) and the Open button with a
+	-- gap (78): the text used to run 4 px under the button
+	local textWidth = width - 16 - 38 - (if canOpen then 78 else 0)
 
 	local holder = make("Frame", {
 		Name = e.key,
@@ -393,8 +406,7 @@ end
 local function renderMilestone(card: Card)
 	local m = card.milestone :: any
 	local s = m.summary or {}
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	local view = screenSize()
 	local width = math.floor(math.min(400, view.X - 24))
 	local compact = view.Y < 560 -- a phone held sideways
 	local maxHeight = math.floor(view.Y * (if compact then 0.95 else 0.86))
@@ -747,8 +759,7 @@ local function render(card: Card)
 	if stroke then
 		stroke.Color = C.Gold
 	end
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	local view = screenSize()
 	local width = math.floor(math.min(380, view.X - 32))
 	local maxHeight = math.floor(view.Y * 0.8)
 	panel.Size = UDim2.fromOffset(width, 0)
@@ -801,6 +812,7 @@ local function render(card: Card)
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = C.Muted,
+		VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar, -- never over the Open buttons
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -964,6 +976,21 @@ function UnlockController.Start()
 		if current and gui.Enabled then
 			render(current)
 		end
+	end)
+	-- (playtest 2026-12-13) laid out again when the screen turns (portrait and landscape), and
+	-- once the device has finished turning after the full-screen phone closes
+	local relayout = false
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if relayout then
+			return
+		end
+		relayout = true
+		task.delay(0.1, function()
+			relayout = false
+			if current and gui.Enabled then
+				render(current)
+			end
+		end)
 	end)
 
 	task.spawn(function()
