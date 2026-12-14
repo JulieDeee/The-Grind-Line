@@ -25,22 +25,26 @@ Keep the middle and the top quarter calm, because the clock and the app icons si
 | # | Name | Style | Prompt |
 |---|---|---|---|
 | C1 | Paint Splash | paint splash | Explosive splashes of bright paint in orange, cyan and magenta colliding on a clean white background, frozen in mid-air, high-speed photography look |
-| C2 | Night Drift | car guys | A generic unbadged sports coupe drifting on a wet city street at night, tire smoke lit by neon signs with no readable words, reflections on the asphalt, cinematic |
+| C2 | Skate Park (replaced Night Drift, 2026-12-13) | graffiti | A colorful empty concrete skatepark bowl at sunset, the curved walls painted with bold abstract graffiti shapes, arrows and paint drips, a skateboard resting on the edge |
+| ~~C2~~ | ~~Night Drift~~ (removed: real-car look) | car guys | A generic unbadged sports coupe drifting on a wet city street at night, tire smoke lit by neon signs with no readable words, reflections on the asphalt, cinematic |
 | C3 | Spray Wall | graffiti | Close-up of a colorful abstract graffiti mural on a brick wall, bold shapes and drips, no letters or words, sunlight, urban texture |
-| C4 | Garage Glow | car guys | A clean home garage at night with a generic classic muscle car under warm work lights, tool chests and a checkered floor, no brand logos |
+| C4 | Boombox Burst (replaced Garage Glow) | paint splash | A retro boombox with explosive splashes of neon paint bursting out of its speakers like sound waves, dark background |
+| ~~C4~~ | ~~Garage Glow~~ (removed: real-car look) | car guys | A clean home garage at night with a generic classic muscle car under warm work lights, tool chests and a checkered floor, no brand logos |
 | C5 | Neon Skyline | cool | Futuristic city skyline at night with neon purple and teal glow, light trails on a highway below, synthwave mood |
 
 ## 5 Robux (15)
 
 | # | Name | Style | Prompt |
 |---|---|---|---|
-| R1 | Euro Tuner | euro, car guys | A lowered generic European hatchback with wide wheels parked on a cobblestone street in an old European town at golden hour, unbadged, stance style, cinematic |
+| R1 | Vinyl Fire (replaced Euro Tuner) | rock | A spinning black vinyl record with flames and neon paint splashing out of its grooves, sparks, dark smoky background; plain label |
+| ~~R1~~ | ~~Euro Tuner~~ (removed: real-car look) | euro, car guys | A lowered generic European hatchback with wide wheels parked on a cobblestone street in an old European town at golden hour, unbadged, stance style, cinematic |
 | R2 | Autobahn Blur | euro, car guys | A generic sleek grand tourer speeding on a European highway through mountains, motion blur, dramatic sunset sky, unbadged |
 | R3 | Punk Patch | punk | A worn denim jacket covered in colorful abstract patches, safety pins and metal studs, laid flat, gritty texture, no words or symbols |
 | R4 | Amp Stack | rock | A wall of guitar amplifiers and an electric guitar on a smoky stage, dramatic red and blue spotlights, no brand names |
 | R5 | Drip Tag | graffiti | Abstract graffiti shapes in neon green, pink and yellow with long paint drips running down a dark concrete wall, no letters |
 | R6 | Splash Galaxy | paint splash, cool | Swirling paint splashes forming a colorful galaxy on a deep black background, glitter specks like stars |
-| R7 | Midnight Muscle | car guys | A generic American muscle car with glowing headlights on an empty desert road at night under a starry sky, unbadged, dramatic |
+| R7 | Spray Can Burst (replaced Midnight Muscle) | graffiti | Plain unlabeled spray paint cans in midair blasting swirling clouds of magenta, lime, cyan and orange paint, dark concrete wall |
+| ~~R7~~ | ~~Midnight Muscle~~ (removed: real-car look) | car guys | A generic American muscle car with glowing headlights on an empty desert road at night under a starry sky, unbadged, dramatic |
 | R8 | Rooftop Crew Spot | cool | A city rooftop at sunset with string lights, skateboard and boombox resting on a ledge, skyline behind, no people |
 | R9 | Electric Riff | rock | Close-up of an electric guitar's strings and pickups with lightning bolts of electricity crackling around it, dark background, purple and blue |
 | R10 | Mosh Colors | punk | Abstract explosion of torn paper, spikes, chains and bright neon paint in a chaotic punk collage style, no words |
@@ -57,3 +61,12 @@ Keep the middle and the top quarter calm, because the clock and the app icons si
   and plates, so look closely.
 - Suitable for ages 10 and up.
 - Claude shows you the batch before anything is uploaded to Roblox.
+
+## Generated (2026-12-13)
+
+All made in OpenArt with GPT Image 2.5, portrait 9:16 (1008 x 1792), High quality. The files are in
+the project's `wallpapers/` folder (not committed: 2–5 MB each); `wallpapers/WALLPAPERS_SHEET.jpg`
+shows them all. You took four car pictures out (they could fail Roblox's check for real car designs):
+Night Drift, Garage Glow, Euro Tuner and Midnight Muscle, now in `wallpapers/not_used/removed_cars/`.
+Track Day and Autobahn Blur stay. The four replacements have no cars. Wallpapers whose first try
+looked like a real car or had writing were made again; the first tries are in `wallpapers/not_used/`.
