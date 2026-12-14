@@ -946,6 +946,8 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-C4 | Published game: weekly goal progress and the weeks completed are kept after leaving and rejoining, and on Monday (00:00 UTC) new goals start while the weeks and gifts stay | ⏳ |
 | N-C5 | On your phone: the Weekly goals card in the Community app and the emblem on a profile are readable | ⏳ |
 | N-C6 | Two accounts in the published game: the same weekly goals and featured skill, each with their own progress; an event counts for each player who finished it (guide 7.6) | ⏳ |
+| N-C7 | **Accepted limitation (2026-12-13):** two players finishing the same community event in a week whose goals include "Take part in a community event": it counts once for each finisher and not for anyone who left. The Studio two-player test ran in a week with no event goal; the one-player test passed (N-A6). Check in Studio or the published game in a week with the event goal (Event1 is in rotation) | ⏳ |
+| N-C8 | Preferred Work (approved 2026-12-13): in the Grind Line app, pick a skill; about half of calls lean to it when that work is free, other work still rings; during a course the course's skill comes first; "Any work" removes it; the choice is kept after rejoining the published game | ⏳ |
 
 ## Part E: deferred
 

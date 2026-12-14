@@ -4,7 +4,8 @@
 - **Checklist:** Part N of [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md)
 - **Your sessions:** guide session 7 in [PLAYER_TESTING_GUIDE.md](PLAYER_TESTING_GUIDE.md)
 
-**State:** development complete, **awaiting your review.**
+**State:** **approved as development complete on 2026-12-13,** based on these results (see
+"Your decisions" below).
 - Studio testing with one player is done and passed.
 - **The two-player Studio test passed** (N-A9, 2026-12-13, version 470, a fresh test you started):
   - Both players saw the same goals (Finish 10 assignments, Perfect on 2, 2 in a course or the
@@ -20,10 +21,10 @@
   - No script errors; only the usual Studio data store notices.
   - The two-account check in the published game is still N-C6.
 - Published-game and phone checks are open, as for Milestones 7–9.
-- **Two features wait for your approval** and aren't built:
-  - Welcome Back;
-  - Preferred Work.
-- Milestone 11 doesn't start until you approve this closeout.
+- **Welcome Back** is deferred until after Westbridge. **Preferred Work** is approved and built
+  (Studio check in progress; see below).
+- **Milestone 11** is proposed for your review in [MILESTONE_11_PLAN.md](MILESTONE_11_PLAN.md).
+  It doesn't start until you approve it.
 
 ## What was built
 
@@ -60,22 +61,42 @@
 | Security: the speed-hack weakness documented; a movement plan before Westbridge; a duplicate-reward review; financial privacy | ✅ | SECURITY_REVIEW.md. |
 | Reuse phone, achievement, notification and asset systems; no new buildings | ✅ | The Skills and Community app cards, the career toast, existing shop items as gifts, and the profile's stat rows. |
 
-## Decisions for you
+## Your decisions (2026-12-13)
 
-1. **Approve this closeout,** so Milestone 11 can start.
-2. **Welcome Back** (proposal in the plan):
-   - who gets it: players away 3 or more days;
-   - the bonus: +25% regular XP on the next 5 finished assignments;
-   - no timer, at most once in 7 days;
-   - not on leaderboards;
-   - about 2–3 hours to build.
-3. **Preferred Work** (estimate in the plan):
-   - an optional Career-tab setting, changeable at any time;
-   - about 40% of calls in the chosen skill;
-   - a course takes priority;
-   - about 3–4 hours to build.
-4. **Movement validation for Milestone 11.** I recommend Roblox's Server Authority. **It turns on
-   StreamingEnabled**, which needs your approval; the fallback is server-side speed checks.
+1. **Milestone 10 is approved as development complete,** based on the reported results.
+   - **Accepted limitation:** the two-player Studio test couldn't repeat the community-event part,
+     because that week had no event goal. It stays open as N-C7 in the master checklist (and
+     N-C6 in the published game).
+2. **Welcome Back is deferred until after Westbridge development.** The Featured Skill and Weekly
+   Goals already give optional reasons to come back. It's revisited once there's real retention
+   data. The proposal stays in the plan for then.
+3. **Preferred Work is approved as a simple build** that doesn't delay Westbridge:
+   - an optional card in the Grind Line app, defaulting to "Any work";
+   - one of the seven professional skills;
+   - about **50%** of eligible calls lean to it (not the 40% I proposed);
+   - an active training course comes first;
+   - every existing call rule still applies, with other work when none is free;
+   - free to change or remove at any time, and saved;
+   - no change to pay, XP or which jobs exist;
+   - built on the course-focus code.
+   - **Built 2026-12-13** (see "Preferred Work" below).
+4. **Movement validation** moves into the Milestone 11 proposal
+   ([MILESTONE_11_PLAN.md](MILESTONE_11_PLAN.md)), with StreamingEnabled evaluated first in a safe
+   copy.
+
+## Preferred Work (built after approval, 2026-12-13)
+
+- **Where:** a "Preferred work" card in the Grind Line app, under the duty switch. Eight buttons:
+  Any work, and the seven skills.
+- **How it works:** `Calls.focusFor` picks one focus. A course comes first at
+  `COURSE_FOCUS_SHARE` (0.5). Otherwise the preferred skill gets `PREFERRED_WORK_SHARE` (0.5).
+  `Calls.focusOffers` does the rest, as for courses. It only chooses among offers that already
+  passed every call rule, and keeps every offer when either side has nothing free.
+- **Saved:** `Settings.PreferredWork` ("" for any work). The server accepts only a real skill id
+  or "Any". Changing it costs nothing and touches no cash, XP or stars (tested).
+- **Customer Service:** every job builds it, so choosing it changes nothing. The card says so.
+- **Tests:** a new Lune test checks the approved share, course priority, about 50% for each of
+  the six other skills, the fallback, the save default and the Grind Line card.
 
 ## Changes from the plan (for your review)
 

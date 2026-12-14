@@ -35,7 +35,8 @@ your approval first, because the recommended route turns on StreamingEnabled (se
 | Training course progress | Counts finished, paid jobs only. Courses are free and give no cash. | ✅ |
 | Featured Skill of the Day (10.3) | +25% skill XP only on a finished, paid assignment in that skill. No cash and no regular XP. Taking only featured calls isn't more profitable (tested). | ✅ |
 | Weekly Goals (10.4) | Counted only from server-confirmed events. Each job counts at most once per goal (the job's own key), so a featured job that also counts for a course can't count twice. Finishing the week, adding it to Weeks and giving the gift happen in **one** save change, once a week. The gift is an item already in the shop, never cash or XP. | ✅ Tested in Lune and in Studio |
-| Welcome Back (not built) | The proposal avoids rewarding deliberate absence: the same bonus for any absence of 3 days or more, at most once in 7 days, regular XP only, and not counted on leaderboards. | Awaiting approval |
+| Welcome Back (not built) | The proposal avoids rewarding deliberate absence: the same bonus for any absence of 3 days or more, at most once in 7 days, regular XP only, and not counted on leaderboards. | Deferred until after Westbridge (2026-12-13) |
+| Preferred Work (2026-12-13) | Only chooses among calls every rule already allows; changing it is free and touches no cash, XP or stars; only a real skill id or "Any" is saved. | ✅ Tested in Lune |
 | Quit-and-redial loops | Repeated quits cost stars and lengthen the wait for the next call. | ✅ |
 | Call cherry-picking | Not profitable today. Course focus and the featured skill are tested to keep it that way. | ✅ |
 

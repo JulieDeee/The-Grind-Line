@@ -2,8 +2,16 @@
 
 **State:** approved on 2026-12-13 with the revisions below, which **override** the
 recommendations later in this document (sections 1–11 are the original proposal, kept for the
-record). Phases 10.1–10.6 below are the approved scope. Two features wait for your approval before
-they're built: Welcome Back (a proposal) and Preferred Work (an estimate first).
+record). Phases 10.1–10.6 below are the approved scope.
+
+**Closeout approved 2026-12-13** as development complete
+([MILESTONE_10_CLOSEOUT.md](MILESTONE_10_CLOSEOUT.md)). Your decisions on the two proposals:
+- **Welcome Back: deferred until after Westbridge development.** The Featured Skill and Weekly
+  Goals already give optional reasons to return. Revisit it with real retention data. The
+  proposal below is kept for then.
+- **Preferred Work: approved as a simple build and built 2026-12-13.** It's a card in the Grind
+  Line app (not the Career tab), with about **50%** of eligible calls (not 40%). A course comes
+  first, and it uses course focus's code (`Calls.focusFor`, `Calls.focusOffers`).
 
 ## Approved revisions (2026-12-13)
 
