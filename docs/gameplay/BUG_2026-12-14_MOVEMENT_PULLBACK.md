@@ -464,6 +464,7 @@ Log `20261214-220020-v517-p1`: 213 s, alone on a brand-new server.
 
 - **Your moves took up to 2.6 s to reach the server.** Server Authority then corrected you to where the server had you.
 - **Not yet known:** whether the connection itself slowed down (mobile network, signal), or the game sent and received so much that it clogged the connection.
+- **You were on Wi-Fi**, the same Wi-Fi on which Grind Line Test held a steady 30 ms in every run. So far the slow-downs only show up in the live game. That points more towards something the live game sends, and the live experience has data the test copy doesn't (the community board, leaderboards, the other players). **Not proven:** Wi-Fi can slow down too. Recorder v5's traffic figures will tell.
 
 **A bug in recorder v4:** to protect the live game, the server ignored uploads that arrived less than 0.5 s apart. On a slow connection, the phone's 2-second batches arrive bunched together, so exactly the worst stretches were thrown away.
 
