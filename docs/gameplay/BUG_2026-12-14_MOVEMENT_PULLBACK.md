@@ -188,6 +188,7 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 |---|---|---|---|---|---|---|---|
 | 1 | **A** (504) | 534 s | v1 | 0 | **0** | 5 (0.6 a minute) | Felt normal |
 | 2 | **B** (513) | 481 s | v1 | 0 | **1**, at 9.7 s | 9 (1.1 a minute) | Ping 42 ms, frame 17–19 ms, server 60 FPS, gap 0.0 in the visible samples. The mark came **as you were leaving the apartment**, about 10 s after joining: "it may have been nothing but it felt different". |
+| 3 | **B** (513) | 306 s saved | **v2** | 1 (a 15-stud correction) | **1**, at 34.0 s | 12 | **A 3.6-second phone freeze at 20.8 s**, then pulled back three times at 12 Oak Lane's fence (below) |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -211,6 +212,39 @@ Tried in a Studio playtest (added to that session only):
 - the server half received every line.
 
 **Reading the saved logs:** it needs two read-only Open Cloud permissions, granted in Assistant → MCP Permissions: `universe-datastores.objects:list` and `universe-datastores.objects:read`. I only read the `B2Diag` store in Grind Line Test.
+
+### Run 3: build B with recorder v2 (the first full trace)
+
+Log `20261214-184941-B` (306 s saved, 2,735 samples, from Grind Line Test's B2Diag store): 1 mark (34.0 s), 12 snaps, 1 detected pull, 1 stall. Ping 29–32 ms throughout, server 60 FPS.
+
+**What happened, second by second:**
+
+| Time | Phone | Server | What it means |
+|---|---|---|---|
+| 20.8 s | Walking south onto 12 Oak Lane's lawn, thumb on the stick | Following you, 0.4 studs behind | Normal |
+| 20.8–24.4 s | **Frozen: one frame lasted 3,598 ms** (no samples). Thumb still on the stick. | Keeps walking you south with the held stick, 24 studs, into **12 Oak Lane's picket fence**, and starts climbing it | The phone stopped, the server didn't |
+| 24.4–29.5 s | Still where it froze; you steer around | Stuck at the fence, 25 studs away | The phone and the server disagree by up to 26 studs |
+| 29.6 s | **Snapped 15 studs** to the server's spot (detected as PULL #1) | | Server Authority's correction |
+| 25–34 s | | Applies your steering about **1 s late** (normally 0.1 s) | A backlog of input from the freeze |
+| 32.2–33.6 s | You jump the fence and run east | Still behind the fence (late input) | |
+| 32.9, 33.5 s | **Snapped back 5.6 and 5.3 studs** to the same spot behind the fence, twice | | The pull you felt: you marked it at 34.0 s |
+| after 34 s | Normal for the rest of the run: gap under 1 stud, input lag 0.1 s | | |
+
+The tiny snap at 10.4 s (1 stud, the apartment's front door step, "Climbing" for a moment) is unrelated and harmless.
+
+**The mechanism:**
+1. **The phone freezes for a few seconds.** This is the only long freeze in the run: 2,716 of 2,735 samples were under 50 ms, and the next worst was 147 ms.
+2. **The server keeps moving you with the stick you're still holding.** Under Server Authority the server owns your character and carries on with your last input.
+3. **When the phone wakes, Server Authority pulls you to where the server put you.** Then a backlog of input keeps the server about a second behind, so you're pulled back again and again for several seconds.
+
+This matches your reports: "pulled along the tree line for about five seconds", and pulled the opposite way to where you were steering. It isn't the connection (ping 30 ms), and it isn't invisible collision (the fence the server hit is a real, visible fence).
+
+**What's still open: why the phone froze for 3.6 s.**
+- At the freeze, no parts were streaming in or out (the recorder saw none).
+- The freeze came about 20 s after joining, the first time you walked out among the houses on Oak Lane.
+- 508 is the build that cut the streaming minimum to 512 and turned the tree line into MeshParts. Either could load work into the first minute of play that 504 did behind the loading screen. Neither is confirmed.
+- The phone-side code 508 changed (dogs, trees, the phone, tool motion) has no loop that could block for seconds.
+- 504 may have frozen too without you noticing. If its freeze happened behind the loading screen, there was nothing to pull.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
