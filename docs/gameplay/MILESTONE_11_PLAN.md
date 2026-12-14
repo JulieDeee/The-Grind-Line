@@ -123,7 +123,7 @@ Maplewood content.
 | M4 | Server Authority first, with a switch to the fallback checks if it needs more than about 16 hours of rework | Yes |
 | M5 | **Later, with the figures:** switching the real place to streaming and Server Authority | Decide at the 11.3 and 11.4 results, not now |
 | M6 | Optimizations you'd see (for example fewer lights indoors) come to you one by one; invisible ones go ahead | Yes |
-| M7 | Server size: you chose 36 (2026-12-13). Open Cloud shows it's still **50** today. Either grant the "universe.place:write" permission so Claude can set it, or set it yourself in Creator Hub (checklist 2.6) | 36, as you chose |
+| M7 | Server size | **Done 2026-12-13:** you set it to 36 (it was 50); Open Cloud confirms 36 |
 
 ## 7. Affected systems (expected)
 

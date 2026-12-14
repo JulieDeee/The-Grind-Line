@@ -73,7 +73,7 @@ report is reviewed.
 | 2.3 | A real hour at level 5+: how many messages come, and whether that feels right (Part I). | Message frequency was set by defaults, not play. | You (guide 4) | A few per hour, never a flood. | ⏳ | Nothing |
 | 2.4 | A whole job done dressed, with the dog leash and the mower looked at (Part I). | The rewards dressed were checked (row 7.6 below); the look of tools on a dressed avatar wasn't. | Claude, or you while playing | Tools held normally, nothing clipping badly. | ⏳ | Nothing |
 | 2.5 | Your own avatar on the bike saddle (Part G). | Body shapes differ. | You | Seated on the saddle. | ⏳ | Nothing |
-| 2.6 | Server size is 36 (Part G). | A place setting only you can see. | You (Creator Dashboard) | 36. | ⏳ | Launch |
+| 2.6 | Server size is 36 (Part G). | A place setting only you can see. | You (Creator Dashboard) | 36. | ✅ 2026-12-13: you set it (it was 50); Open Cloud reads 36 | Launch |
 
 ### 3. Multiplayer (two real players; single-player checks never stand in)
 
