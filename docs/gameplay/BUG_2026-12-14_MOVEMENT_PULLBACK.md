@@ -67,6 +67,22 @@ Read from Roblox's own version list through Open Cloud (read-only), times in you
 | Code fixes: dogs, phone redraw, tool raycasts, trees after streaming, route guide | 508 | **No.** None moves, steers or collides with a player. |
 | **A Roblox engine update** | Roblox's servers and app | **Possible; can't be seen from here.** Server Authority is new. Roblox updates its servers and the phone app weekly, independent of our versions, so a change on their side on 14 Dec can't be ruled out. The side-by-side test separates this from our changes: if 504 also pulls today, it's Roblox's side. |
 
+### Confirmed from the actual place files (504 against 513, downloaded from Roblox)
+
+Both versions were downloaded with your permission and compared property by property:
+- **Workspace settings:** identical except **StreamingMinRadius 3000 → 512**. These include:
+  - Server Authority and its five prerequisites;
+  - the other streaming settings, physics stepping, gravity and collision groups;
+  - character deletion, avatar unification and animation throttling.
+- **StarterPlayer settings:** identical (speed, slope, auto-jump, touch movement mode, camera, character controller, joint upgrade).
+- **Scripts:** 374 in each, none added or removed. Exactly six changed, all from 508's code fixes and reviewed above: PropService, DogController, NavigationController, PhoneController, ToolMotionController and Trees.
+  - 513's 170 code scripts are identical to the code in git, byte for byte.
+  - The other 203 scripts are vehicle drafts in ServerStorage, where scripts never run; they're the same in both.
+- **Instances:**
+  - Workspace.Map has 670 fewer, from the tree conversion and thinning.
+  - ServerStorage has 223 more, from the thinned trees and the furniture cache.
+  - Every other part of the world is the same size in both.
+
 ## 3. The Rojo incident: what it touched and what the restore brought back
 
 - **What Rojo can change:** only the folders it is told to manage. Those are the code folders, Lighting, MaterialService, terrain decoration and one Players setting (`CharacterAutoLoads`). It has never managed:
@@ -127,31 +143,32 @@ Each build gets the **diagnostic recorder** ([tools/b2-diagnostic](../../tools/b
 
 ### Steps
 
-**You, once:**
-1. Grant the permission **`legacy-asset:manage`** in Roblox Studio's Assistant → MCP Permissions. It lets me download old versions of your own place. Tell me when it's on.
+**Done (2026-12-14):**
+- Permission granted. Versions 504 and 513 downloaded.
+- The four test files are ready in `captures/b2-test/` (never committed). Each has the recorder added and its own setting applied:
 
-**Me:**
-2. Download versions 504 and 513 of the place into `captures/b2-test/` (never committed).
-   - The files are your own place, read-only from Roblox, each about the size of the game.
-   - Then compare 513's scripts with the code on disk: the byte-for-byte check.
+| File | Build |
+|---|---|
+| `A_v504.rbxl` | 504, Server Authority on, streaming minimum 3000 |
+| `B_v513.rbxl` | 513, Server Authority on, streaming minimum 512 |
+| `C_v513_ServerAuthorityOff.rbxl` | 513, Server Authority off (AuthorityMode Automatic) |
+| `D_v513_Streaming3000.rbxl` | 513, streaming minimum 3000 |
 
-**You:**
-3. Open a **second** Studio window: File → Open from File → `GrindLine_v504.rbxl`.
-   - Your production place stays open and untouched in the first window.
+- Checked: each file reads back complete, with every instance kept, plus the two recorder scripts.
+- Checked: all 195,659 Workspace property values compared with Roblox's original. The only differences are rotations tidied by 0.0000001 when the file is saved, the same in all four.
 
-**Me** (in that second window):
-4. Add the recorder and check the build's settings.
-
-**You:**
-5. **File → Publish to Roblox As… → Create new experience**, named **Grind Line Test**. It's private, only you can join.
+**For each build, A first:**
+1. **You:** open a **second** Studio window: File → Open from File → the build's file. Your production place stays open and untouched in the first window.
+2. **Me:** check the copy in that window before you publish: settings, trees and the recorder.
+3. **You:** **File → Publish to Roblox As…**
+   - For A: **Create new experience**, named **Grind Line Test**. It's private: only you can join.
+   - For B, C and D: choose **Grind Line Test**, replacing the previous build.
    - ⚠️ Never choose The Grind Line in this dialog.
-6. Play it on the S21, on Wi-Fi, for about 10 minutes: apartments → tree line (run along it both ways) → Oak Lane → the market, and back.
+4. **Once, after creating Grind Line Test:** match its **Game Settings → Avatar** to The Grind Line's. A new experience starts with Roblox's default avatar settings, and those affect how characters move.
+5. **You:** play it on the S21, on Wi-Fi, for about 10 minutes: apartments → tree line (run along it both ways) → Oak Lane → the market, and back.
    - A bar at the top counts pulls.
    - Tap **Pulled!** whenever you feel one, even if the bar didn't count it.
-7. Tap **Log**. Tap into the text → Select all → Copy. Paste it to me, with the build letter.
-8. Repeat 3–7 for B, C and D. Each time you publish **into Grind Line Test** (Publish As → the existing test experience), replacing the previous build.
-   - For **C**, you switch Server Authority off in the Properties panel (Workspace → AuthorityMode). Scripts can't change it.
-   - For **D**, I set the streaming minimum to 3000.
+6. **You:** tap **Log**, tap into the text → Select all → Copy, and paste it to me with the build letter.
 
 You start fresh at level 1 in the test experience. That's fine, because the pull happens on foot.
 
