@@ -190,7 +190,8 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 | 2 | **B** (513) | 481 s | v1 | 0 | **1**, at 9.7 s | 9 (1.1 a minute) | Ping 42 ms, frame 17–19 ms, server 60 FPS, gap 0.0 in the visible samples. The mark came **as you were leaving the apartment**, about 10 s after joining: "it may have been nothing but it felt different". |
 | 3 | **B** (513) | 398 s | **v2** | 1 (a 15-stud correction) | **1**, at 34.0 s | 14 | **A 3.6-second phone freeze at 20.8 s**, then pulled back three times at 12 Oak Lane's fence (below) |
 | 4 | **A** (504) | 852 s | **v2** | 0 | **0** | 6 (all under 3 studs) | No freeze over 285 ms. Different route: Oak Lane only from 524 s |
-| 5 | **D** (513, minimum 3000) | 364 s | **v2** | 0 | **0** | 2 (both under 3 studs) | **B's route** (Oak Lane at 34 s, past number 12 at 35 s): no freeze, phone and server never more than 1.8 studs apart |
+| 5 | **D** (513, minimum 3000) | 607 s | **v2** | 0 | **0** | 2 (both under 3 studs) | **B's route** (Oak Lane at 34 s, past number 12 at 35 s): no freeze, phone and server never more than 1.8 studs apart |
+| 6 | **B** (513) | 173 s | **v2** | 0 | **0** | 1 (small) | B's route again: **no freeze**, gap at most 2.6 studs |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -266,6 +267,25 @@ All three v2 runs, read in full from the data store. My first read of A and B wa
 - **D, which is 513 with only the streaming minimum put back to 3000, behaved like 504.** It ran on B's route: out of the apartment and down Oak Lane past number 12 within the first minute. It had no freeze and nothing to pull.
 - **Streaming as such isn't the difference.** All three builds stream plenty of parts in their first minute (people, cars and props coming and going). Correction: I said earlier that A streamed nothing in its first minute. That came from the incomplete read, and it was wrong.
 - **So far the freeze happened only with the 512 minimum,** and only once, in B. That fits the streaming cut, but one freeze isn't proof. A second B run that freezes again, against A and D staying clean, would make the case.
+
+### Run 6: build B again, B's route
+
+Log `20261214-195520-B` (173 s): **clean.** No freeze (worst frame under 250 ms), 1 small snap, phone and server never more than 2.6 studs apart, nothing marked. On Oak Lane from 13 s, though not within 20 studs of number 12.
+
+**The freeze didn't come back.** Tally across the four v2 runs:
+
+| Build | Time recorded | Freezes over 1 s | Pulls |
+|---|---|---|---|
+| B (513, minimum 512) | 571 s over 2 runs | 1 | 1 |
+| D (513, minimum 3000) | 607 s | 0 | 0 |
+| A (504) | 852 s | 0 | 0 |
+
+(D's complete log is 607 s; run 5 was read before it finished saving.)
+
+**Where this leaves the cause:**
+- **The pull itself is explained:** a multi-second phone freeze while you hold the stick, then Server Authority's correction, and repeated corrections while the server catches up. Any freeze long enough would do this, on any build.
+- **What's not settled is why the phone froze, and whether 513 freezes more often.** One freeze in about 9½ minutes of B against none in about 24 minutes of A and D leans towards 513 with the 512 minimum, but it's well within chance.
+- **The freeze hit in the first minute after joining.** Short runs (join, walk out, down Oak Lane, leave after about 2 minutes) test that window several times for the same playing time.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
