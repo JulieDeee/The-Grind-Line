@@ -292,3 +292,57 @@ leaving ends the session cleanly, with no new errors. 265 Lune tests pass.
 until Roblox's 20-minute idle kick; two tiny per-player caches (leaderboard names written,
 friend checks) grow by a few bytes per player per server; character connections are left to
 Roblox to clean up.
+
+### 11.3 Movement validation: assessment (2026-12-13)
+
+**What a cheater can gain by moving too fast or flying today:** little. The game never moves
+players itself, and the things that pay for being quick already check speed on the server:
+deliveries refuse a trip faster than the straight line at 24 studs/s (30 on the bike), and the
+Running Club checks every checkpoint at the same limit. Jobs check that the player is at the
+work spot. So the risk is unfairness others can see (someone zooming or flying around town)
+more than unearned pay.
+
+**Option A: Roblox Server Authority** (Roblox's recommended way; blocks speed and fly hacks for
+normal characters). Turning it on also turns on streaming (made compatible in 11.2), a newer
+replication system, deferred signals, the Input Action System for player scripts and a fixed
+physics step. What it may break here, to try:
+* tool strokes (the rake and the hose) that each screen animates itself;
+* the phone hiding the touch controls;
+* the bike, which is fixed to the rider;
+* code that expects signals to fire at once (deferred signals run them a moment later).
+
+**Option B (the fallback): server-side checks.** About 4–6 hours: every second, the server
+compares each player's movement with the top speed for what they're doing (walking 24, on the
+bike 30; `MovementService.limitFor`), allows for falling and lag, and puts anyone clearly too
+fast or flying back where they last stood legitimately. Nothing changes for honest players.
+
+**How it's decided:** a short Studio trial with Server Authority on (you switch it on in
+Studio's Properties; it can't be set by a script), then a walk-through of jobs, the bike, the
+phone and NPCs. If it would take more than about 16 hours to fix what breaks, or play feels
+less responsive, Option B is built instead, as you decided.
+
+### 11.8 Phone performance: the tree line trial (2026-12-13, Studio play test only, nothing saved)
+
+The tree line's 489 meshes were converted to the newer mesh type, on one screen only in a
+throwaway play test, and measured from the same two camera views before and after:
+
+| View | Visible triangles | Shadow triangles | Draw calls |
+|---|---|---|---|
+| Oak Ln, street level | 5.88 M → 5.25 M (−11%) | 19.6 M → 14.8 M (−24%) | 2,317 → 3,182 (**+37%**) |
+| High overview | 13.7 M → 10.6 M (−22%) | 11.1 M → 8.3 M (−25%) | 1,696 → 2,940 (**+73%**) |
+
+The trees looked the same and kept their shadows. But draw calls went up a lot: Roblox draws the
+old meshes in shared batches. On phones, draw calls often cost more than triangles, so **this is
+not a clear win, and nothing changes now.** Whether it's worth it depends on your phone figures
+(checklist 5.1): if the phone is limited by triangles, it may help; if by draw calls, it would
+hurt.
+
+### 11.7 District architecture (2026-12-13)
+
+Decided and written up in [`docs/world/DISTRICT_ARCHITECTURE.md`](../world/DISTRICT_ARCHITECTURE.md):
+Westbridge joins Maplewood by road in the same place, with no teleport. Two small pieces are
+already built: each district has the level at which its customers start calling, and calls only
+come from districts the player has reached (the level-1 starter shortcut stays in Maplewood).
+Nothing changes in Maplewood; checked in Studio, a level-1 player still gets starter calls (Floor
+Sweeping, Threads delivery). The eight steps Westbridge needs first, and where it goes (**your
+decision**, north recommended), are in that document.

@@ -39,6 +39,7 @@ export type NPCDef = {
 	displayName: string,
 	kind: Kind,
 	address: string, -- where the job sites are (matches the site parts' Address attribute)
+	district: string?, -- (11.7) Config/Districts; nil: the first district, Maplewood
 	place: string, -- how the phone describes where they are
 	personality: string, -- for writing their lines; not shown in the game
 	jobs: { string }, -- job ids they want, in the order they'd ask for them

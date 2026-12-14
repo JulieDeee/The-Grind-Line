@@ -2368,6 +2368,33 @@ test("trees sway gently and butterflies stay over the park's beds", function()
 	eq(b.HEIGHT[1] < b.HEIGHT[2] and b.REST[1] < b.REST[2], true, "ranges")
 end)
 
+test("districts 11.7: customers call from districts the player has reached; starters only at home", function()
+	eq(Districts.HOME, "Maplewood", "the first district")
+	eq(Districts.districtOf(nil), "Maplewood", "no district: Maplewood")
+	eq(Districts.Maplewood.unlockLevel, 1, "Maplewood from the start")
+	eq(select(1, Districts.calls(nil, 1)), true, "a Maplewood customer calls a new player")
+	eq(select(2, Districts.calls(nil, 1)), true, "and may ring about a starter job")
+	eq(select(1, Districts.calls("Nowhere", 50)), false, "an unknown district never calls")
+	-- a second district as Westbridge would add it (not in the game)
+	Districts.TestTown = table.clone(Districts.Maplewood)
+	Districts.TestTown.name, Districts.TestTown.unlockLevel = "TestTown", 11
+	eq(select(1, Districts.calls("TestTown", 10)), false, "not before its level")
+	local open, starter = Districts.calls("TestTown", 11)
+	eq(open and not starter, true, "from its level, but no starter shortcut")
+	Districts.TestTown = nil
+	-- every customer today is in a known district
+	for id, npc in NPCs do
+		eq(Districts[Districts.districtOf(npc.district)] ~= nil, true, `{id}'s district`)
+	end
+	-- the call filter asks the districts first
+	local cs = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	eq(
+		cs:find("Districts.calls(npc.district, level)", 1, true) ~= nil,
+		true,
+		"CallService filters by district"
+	)
+end)
+
 test("Maplewood stays a quiet neighborhood, set by district", function()
 	for name, d in Districts do
 		eq(d.name, name, `{name} is named`)

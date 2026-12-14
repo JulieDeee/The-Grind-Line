@@ -33,6 +33,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Deliveries = require(ReplicatedStorage.Shared.Config.Deliveries)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
@@ -191,11 +192,20 @@ local function customerReady(npcId: string, level: number, stars: number): boole
 	return npc ~= nil and level >= npc.levelRequired and stars >= npc.starsRequired
 end
 
--- True if this customer will call this player about this job now: their own level and stars, or
--- any time for a starter job (Config/Jobs `starter`).
+-- True if this customer will call this player about this job now: their district is open to the
+-- player (11.7, Config/Districts), and then their own level and stars, or any time for a starter
+-- job (Config/Jobs `starter`) in the first district.
 local function customerCalls(npcId: string, jobId: string, level: number, stars: number): boolean
+	local npc = NPCs[npcId]
+	if not npc then
+		return false
+	end
+	local open, starterOk = Districts.calls(npc.district, level)
+	if not open then
+		return false
+	end
 	local job = Jobs[jobId]
-	return (job ~= nil and job.starter == true and NPCs[npcId] ~= nil) or customerReady(npcId, level, stars)
+	return (starterOk and job ~= nil and job.starter == true) or customerReady(npcId, level, stars)
 end
 
 -- False for a group dog walk with fewer than 2 dogs free to go on it.

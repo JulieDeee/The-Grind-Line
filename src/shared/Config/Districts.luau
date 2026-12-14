@@ -19,6 +19,9 @@ export type District = {
 	vehicles: number,
 	-- Seconds between a vehicle leaving at the end of a street and the next one coming in.
 	vehicleRespawn: { number },
+	-- (Milestone 11.7, docs/world/DISTRICT_ARCHITECTURE.md) The player level at which this district's
+	-- customers start calling. Maplewood: from the start.
+	unlockLevel: number,
 }
 
 local Districts: { [string]: District } = {
@@ -36,7 +39,32 @@ local Districts: { [string]: District } = {
 		pedestrianAway = { 25, 60 },
 		vehicles = 3,
 		vehicleRespawn = { 15, 40 },
+		unlockLevel = 1,
 	},
 }
 
-return Districts
+-- (11.7) The first district: customers without a `district` (Config/NPCs) live here, and only its
+-- customers ring new players about starter jobs.
+local HOME = "Maplewood"
+
+-- The district a customer lives in (their `district`, or the first district).
+local function districtOf(npcDistrict: string?): string
+	return npcDistrict or HOME
+end
+
+-- (11.7) Does a customer in this district call a player at this level? Their district must be
+-- open to the player; a starter job (Config/Jobs `starter`) skips the customer's own level only in
+-- the first district, so nobody new is rung across town to a district they haven't reached.
+-- Returns: may they call at all, and does the starter-job shortcut apply.
+local function calls(npcDistrict: string?, level: number): (boolean, boolean)
+	local name = districtOf(npcDistrict)
+	local d = Districts[name]
+	if not d or level < d.unlockLevel then
+		return false, false
+	end
+	return true, name == HOME
+end
+
+return setmetatable(Districts, {
+	__index = { HOME = HOME, districtOf = districtOf, calls = calls },
+}) :: any
