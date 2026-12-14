@@ -980,6 +980,19 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O8 | A server shutdown mid-route pays the packages delivered, once, with no "save opened on another server" message (8.8–8.10) | As described | ⏳ | Westbridge |
 | O9 | Preferred Work kept after rejoining (8.7; also N-C8) | Same skill | ⏳ | Westbridge |
 
+### O-D. Mobile playtest fixes (2026-12-13, docs/gameplay/PLAYTEST_2026-12-13_REVIEW.md)
+
+| # | What | Expected | Status |
+|---|---|---|---|
+| O10 | Ride a bike to a mowing job and a dog walk | Riding on the way; off the bike at the lawn or the dog | ✅ Studio · ⏳ phone |
+| O11 | Furniture on a fresh server | Your own pieces in a second or two | ✅ Studio · ⏳ phone |
+| O12 | Miss Reed's apartment job | "2B · upstairs, back stairs"; trail to 2B's door | ✅ Studio · ⏳ phone |
+| O13 | Try on and buy the Leather Jacket (and other Threads tops) over your own avatar | The whole top shows, arms included; your own clothes come back after | ✅ Studio · ⏳ phone |
+| O14 | New in Maplewood card, turning the phone | Text clear of the Open buttons; the card fits after turning | ✅ Studio · ⏳ phone |
+| O15 | Riding the bike: you and a second player watching | Seated on the saddle, hands on the grips, feet on the pedals; right foot down when stopped | ✅ Studio (one player) · ⏳ two players |
+| O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ⏳ |
+| O17 | Trees between the shops; shop lights and dust | Waiting for your approval of the pictures | ⏳ approval |
+
 ## Part E: deferred
 
 | Test | Why |

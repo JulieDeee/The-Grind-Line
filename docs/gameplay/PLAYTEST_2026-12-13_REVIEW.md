@@ -72,3 +72,32 @@ the full-screen phone, the shutdown pay, Preferred Work after rejoining, and two
 | Own furniture first | 3 furniture pieces asked for 3 s after a new server started arrived in 0.4 s (before: about 15 s, after the whole catalogue). | ✅ Studio. The phone check is yours (furniture on a fresh server). |
 | Apartment 2B | Card: "Head to Maplewood Apts 2B · upstairs, back stairs". Pin: "Miss Reed · Apt 2B". The trail goes round the back and up the stair to 2B's door; the door is outlined in gold within about 6 m; in the hall the guide moves on to the room; arriving starts the job. Plates "1B · 2B" over the back door and "1B · 2B ↑" at the stair's foot. | ✅ Studio |
 | Shop light and dust | Before and after pictures of Spoke & Pedal sent for your approval. Not applied yet. | ⏳ Your approval |
+
+## Priority 2 results and the clothing fix (approved 2026-12-13)
+
+| Fix | Tested in Studio | Result |
+|---|---|---|
+| **Threads clothing see-through (priority)** (commit 21440ea) | Cause: Roblox doesn't draw the body under layered clothing, so the game made the avatar's own layered top invisible, which left the torso and arms see-through under the Threads top. Reproduced with a layered zip hoodie: arms and sides missing. After: the avatar's own layered pieces are set aside while a Threads piece covers them and come back afterwards. Tried on the Leather Jacket over the hoodie: full jacket with arms. Threads runners over layered shoes: fine. After the try-on ended the hoodie came back and nothing was left behind. | ✅ Studio. Covers every Threads top, bottom and pair of shoes. Your check: your own avatar on the phone after publishing. |
+| New in Maplewood card (commit 4acb108) | Every row's text now ends 6 px before its Open button (it ran 4 px under it). The card measures the real screen and lays itself out again whenever the screen size changes. Laid out again with no errors. | ✅ Studio. Your check: turn the phone with the card up. |
+| Trees through the shop walls | Both dogwoods narrowed so their canopy stays inside the 10-stud gap; height and spot unchanged. No leaves inside Spoke & Pedal, Threads or Hartwell. Pictures sent; **put back until you approve** (Team Create autosaves). | ⏳ Your approval |
+| Rider's posture (commit 1e6d8a2) | Cause: the bike was too big for a standard avatar (saddle higher than the avatar's hips standing), so the feet could never reach the pedals. The generated animations also didn't reach other players under Server Authority (they saw a standing rider). After: the bike is made to fit the rider's legs (about 72% of its old size for a standard avatar, full size for long legs). The server adds IKControls (hips on the saddle, body leaning forward, hands on the grips, feet on the pedals) that every screen sees. The pedals turn with speed; the right foot goes down when stopped. Tried with small, average and tall avatars. Getting off removes it all. | ✅ Studio. Not tried: a fitted basket or rack on the smaller bike; two players. |
+| Default wallpaper | Waits for the wallpaper pictures (OpenArt sign-in). | ⏳ |
+
+## Wallpaper shop: your decisions (2026-12-13)
+
+- About 20 wallpapers made with OpenArt: cool, graffiti, paint splash, euro, punk, rock, car
+  guys. Portrait, suitable for ages 10+, no logos, real brands or offensive text.
+- **5 for in-game cash** (suggested $1,000 to $3,000 each; your call) and **15 for 5 Robux each**.
+- The default wallpaper stays free.
+
+**Creating the 15 Robux products in Creator Hub (your part):**
+
+1. Go to create.roblox.com, open **Creations**, then The Grind Line experience.
+2. In the left menu open **Monetization > Developer Products**.
+3. Click **Create a Developer Product**. Name: the wallpaper's name (for example "Wallpaper:
+   Neon Drift"). Description: "A phone wallpaper for The Grind Line". Icon: the wallpaper picture
+   (Claude gives you the files). Price: **5**. Click **Create**.
+4. Repeat for all 15. Then copy each product's **ID** (the number on its row, under the "⋯"
+   menu: Copy Asset ID) and send Claude the 15 IDs with their names.
+5. Claude puts the IDs in the wallpaper list. The server confirms each purchase (receipt), saves
+   it to the player once and never charges twice.
