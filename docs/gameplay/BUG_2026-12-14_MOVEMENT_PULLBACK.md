@@ -473,6 +473,36 @@ Log `20261214-220020-v517-p1`: 213 s, alone on a brand-new server.
 - adds the game's own network traffic to every sample (`net in … out …`, KB/s), which answers the question above;
 - shows "B2v5" on the bar.
 
+### Live run 2 (version 518, recorder v5, mobile data): short, sharp slow-downs
+
+Log `20261214-221433-v518-p1`: 333 s, alone on the server.
+
+- **Totals:** 81 corrections, 11 taps.
+- **Between spikes, ping was a steady 45–55 ms.**
+- **The phone was smooth and the server was healthy.**
+
+| Time | Ping | Corrections | Taps | Where |
+|---|---|---|---|---|
+| 6 s | 55 ms | 8 | 1 | Start-up burst, outside the apartment |
+| 148–152 s | up to **687 ms** | 30 | 0 | Beside the Apartment, on the bike |
+| 268–282 s | up to **996 ms** | 37 | 8 | **The Park**, around (-142, -78) |
+| 300–312 s | 204 ms | 4 | 3 | The Park |
+
+- **What the phone sent was steady** at 10–17 KB/s, with no surge before the spikes.
+- **Roblox's received-data reading is 0 on phones**, so v5 couldn't show what arrived.
+- **The Park keeps coming up:**
+  - run 7's 3.6 s freeze was at (-142, -88);
+  - live run 1's slow stretch was at (-150, -100);
+  - this run's worst spike was at (-142, -78).
+- **Hypothesis, not yet verified:** something at those moments downloads a lot onto the phone over the same connection (images, meshes, sounds), and game traffic queues behind it.
+
+**Recorder v6** (in the live game's Studio session, not yet published):
+- logs `assets N`, the number of downloads waiting on the phone (ContentProvider.RequestQueueSize);
+- keeps `net out` (what the phone sends, KB/s) and drops the receive figure;
+- shows "B2v6" on the bar.
+
+Both readings work on a client (checked in a Grind Line Test playtest).
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.

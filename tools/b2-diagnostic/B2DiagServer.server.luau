@@ -1,4 +1,4 @@
--- B2 diagnostic v5: the server half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v6: the server half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- * Ten times a second it sends each player what the SERVER thinks their character is doing
 --   (position, speed, steering, state, the server's frame rate), for the phone half to compare.

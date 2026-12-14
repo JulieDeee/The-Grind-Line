@@ -1,4 +1,4 @@
--- B2 diagnostic v5: the phone half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v6: the phone half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in the
@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Stats = game:GetService("Stats")
+local ContentProvider = game:GetService("ContentProvider")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
@@ -412,14 +413,20 @@ RunService.Heartbeat:Connect(function(dt)
 			)
 		end
 		line ..= string.format(" | mem %d", math.floor(Stats:GetTotalMemoryUsageMb() + 0.5))
-		-- How much the game is sending and receiving (KB/s), to tell the game clogging the
-		-- connection from the connection itself slowing down. Read in a pcall in case a phone
-		-- may not read them.
-		local okNet, inKbps, outKbps = pcall(function()
-			return Stats.DataReceiveKbps, Stats.DataSendKbps
+		-- What the phone is sending (KB/s; the receive figure reads 0 on phones, so it's left
+		-- out) and how many downloads (images, meshes, sounds) are waiting: a queue building up
+		-- just before a slow-down would mean downloads are crowding the connection.
+		local okNet, outKbps = pcall(function()
+			return Stats.DataSendKbps
 		end)
 		if okNet then
-			line ..= string.format(" net in %d out %d", math.floor(inKbps + 0.5), math.floor(outKbps + 0.5))
+			line ..= string.format(" net out %d", math.floor(outKbps + 0.5))
+		end
+		local okQueue, queue = pcall(function()
+			return ContentProvider.RequestQueueSize
+		end)
+		if okQueue then
+			line ..= string.format(" assets %d", queue)
 		end
 		if #names > 0 then
 			line ..= " | " .. table.concat(names, " ")
@@ -432,7 +439,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v5 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v6 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,
