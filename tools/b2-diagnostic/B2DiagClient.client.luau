@@ -1,6 +1,7 @@
--- B2 diagnostic v3 (TEST COPIES ONLY, never production): the phone half.
+-- B2 diagnostic v4: the phone half. Also in the live game for bug B2, with your approval
+-- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
--- happens, and sends it all to the server half (B2DiagServer), which saves it in this test
+-- happens, and sends it all to the server half (B2DiagServer), which saves it in the
 -- experience's data store. Nothing needs copying off the phone.
 --
 -- Each sample: where the phone has you, speed, steering (MoveDirection), camera facing, ping, the
@@ -12,8 +13,8 @@
 -- direction against your steering (BACK = pulled backwards), from where to where, and the state
 -- around it.
 -- On screen: a bar with the counts, "Pulled!" to mark one yourself, and "Log" for the recent
--- trace. Goes in StarterPlayerScripts of a test copy; Rojo never syncs tools/, so it can't reach
--- the live game.
+-- trace. Goes in StarterPlayerScripts (beside Rojo's "Client" folder); Rojo never syncs tools/, so
+-- it is added and removed by hand.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -422,7 +423,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v3 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v4 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,

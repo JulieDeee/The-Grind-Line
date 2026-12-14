@@ -426,6 +426,23 @@ So the 3.6 s freezes with the minimum at 512 were real, but they weren't the who
 - **This start-up burst is separate from the 3.6 s freezes.** It's small (about 1 stud) and lasts under a second. The clean D run (run 9) had a similar burst at 38 s.
 - **Every publish forces a brand-new server**, and so does rejoining an empty game. So this burst may be part of what made the first play after each publish feel bad. It doesn't yet explain how bad the live game was after 515: there's no recording from that session.
 
+### The recorder goes into the live game (your approval, 2026-12-14)
+
+- **Recorder v4** (`tools/b2-diagnostic`) was added to the live game's Studio session, beside Rojo's folders (Rojo leaves it alone):
+  - `ServerScriptService.B2DiagServer`;
+  - `StarterPlayerScripts.B2DiagClient`.
+  The copies in Studio match the files byte for byte. It goes live when you publish.
+- **Changes from v3:**
+  - **Separate logs per player.** Keys are `<UTC time>-v<place version>-p<n>-<part>`.
+  - **At most one upload per player every half second.** Each upload is still capped at 400 lines of up to 800 characters.
+  - **The bar says "B2v4".**
+  - **The header no longer breaks.** Game scripts may not read `StreamingMinRadius` and similar settings. In v3 that error silently dropped the header and the first 2 s of every log, in all the test runs above.
+- **What it changes for players:** nothing in play. Every player sees a small bar with "Pulled!" and "Log" buttons, the other two testers included.
+- **Where the logs go:** the live experience's `B2Diag` data store. Player saves aren't touched.
+- **Reading the logs needs "Enable Studio Access to API Services" turned on in the live game for a moment**, then off again, as for the save copy.
+- **Checked in a Studio playtest:** the bar runs and there are no recorder errors. Server Authority, the streaming minimum of 3000 and everything else are unchanged.
+- **To remove it:** delete both scripts and publish.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.

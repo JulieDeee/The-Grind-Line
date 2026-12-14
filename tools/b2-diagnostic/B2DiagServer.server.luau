@@ -1,11 +1,12 @@
--- B2 diagnostic v3 (TEST COPIES ONLY, never production): the server half.
+-- B2 diagnostic v4: the server half. Also in the live game for bug B2, with your approval
+-- (2026-12-14); remove it from there once B2 is closed.
 -- * Ten times a second it sends each player what the SERVER thinks their character is doing
 --   (position, speed, steering, state, the server's frame rate), for the phone half to compare.
--- * It saves everything the phone half records into this test experience's own data store
+-- * It saves everything the phone half records into the experience's own data store
 --   ("B2Diag"), a minute at a time, so the logs can be read afterwards through Open Cloud without
 --   copying anything off the phone. Keys: "<session>-<part>", session = UTC start time + build.
--- Goes in ServerScriptService of a test copy; Rojo never syncs tools/, so it can't reach the live
--- game.
+-- Goes in ServerScriptService (beside Rojo's "Server" folder, which Rojo leaves alone); Rojo
+-- never syncs tools/, so it is added and removed by hand.
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -14,7 +15,10 @@ local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
-local BUILD = tostring(Workspace:GetAttribute("B2Build") or "?")
+-- Test copies carry a "B2Build" letter; anywhere else the log is labelled with the place version.
+local BUILD = tostring(Workspace:GetAttribute("B2Build") or ("v" .. game.PlaceVersion))
+local joined = 0 -- players this server has logged, so two joining in the same second get separate logs
+local lastUpload: { [Player]: number } = {}
 
 local stateEvent = Instance.new("UnreliableRemoteEvent")
 stateEvent.Name = "B2DiagState"
@@ -97,22 +101,36 @@ local function sessionFor(player: Player): Session
 	local session = sessions[player]
 	if not session then
 		session = {
-			key = os.date("!%Y%m%d-%H%M%S") .. "-" .. BUILD,
+			key = (function()
+				joined += 1
+				return os.date("!%Y%m%d-%H%M%S") .. "-" .. BUILD .. "-p" .. joined
+			end)(),
 			part = 0,
 			lines = {},
 			size = 0,
 			lastSave = os.clock(),
 		}
 		sessions[player] = session
-		local header = string.format(
-			"SESSION build %s | AuthorityMode %s | StreamingMinRadius %d | StreamingTargetRadius %d | server %s",
-			BUILD,
-			tostring(Workspace.AuthorityMode),
-			Workspace.StreamingMinRadius,
-			Workspace.StreamingTargetRadius,
-			game.JobId
+		-- (Game scripts may not read the streaming settings or AuthorityMode: each is read
+		-- in a pcall and shown as "?" if refused, so the header can never stop the log.)
+		local function read(name: string): string
+			local ok, value = pcall(function()
+				return (Workspace :: any)[name]
+			end)
+			return if ok then tostring(value) else "?"
+		end
+		table.insert(
+			session.lines,
+			string.format(
+				"SESSION build %s | place version %d | AuthorityMode %s | StreamingMinRadius %s | StreamingTargetRadius %s | server %s",
+				BUILD,
+				game.PlaceVersion,
+				read("AuthorityMode"),
+				read("StreamingMinRadius"),
+				read("StreamingTargetRadius"),
+				game.JobId
+			)
 		)
-		table.insert(session.lines, header)
 	end
 	return session
 end
@@ -121,6 +139,11 @@ upload.OnServerEvent:Connect(function(player, lines)
 	if type(lines) ~= "table" or #lines > 400 then
 		return
 	end
+	local now = os.clock()
+	if now - (lastUpload[player] or 0) < 0.5 then -- the phone sends every 2 s; ignore anything faster
+		return
+	end
+	lastUpload[player] = now
 	local session = sessionFor(player)
 	for _, line in lines do
 		if type(line) == "string" and #line <= 800 then
@@ -147,6 +170,7 @@ end)
 Players.PlayerRemoving:Connect(function(player)
 	local session = sessions[player]
 	sessions[player] = nil
+	lastUpload[player] = nil
 	if session then
 		save(session)
 	end
