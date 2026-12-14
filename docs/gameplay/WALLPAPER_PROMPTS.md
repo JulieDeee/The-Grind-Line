@@ -80,3 +80,33 @@ the free defaults D1–D3: 28 in all. Two extra bunny versions are in `wallpaper
 Developer products for the 15 Robux wallpapers: Studio's Open Cloud access needs the
 **developer-product:write** permission turned on (Assistant Settings → MCP Permissions) before
 Claude can create them. Universe id 10782431348.
+
+### Cool set for older kids, for coins (your request, 2026-12-13)
+
+Dragon Storm, Dirt Bike Jump, Astronaut, Mega Shark and Neon Gaming Room: **C11–C15**. The full set
+is now 33: free defaults D1–D3, coins C01–C15, Robux R01–R15 (see `wallpapers/WALLPAPERS_SHEET.jpg`).
+You approved all of them on 2026-12-13. Only one of the three similar bunnies is in the set (C08);
+the other two are in `wallpapers/not_used/extra_bunnies/`.
+
+### Developer products (created 2026-12-13 via Open Cloud, universe 10782431348)
+
+All 15 on sale at 5 Robux. They use the default product icon for now. Roblox does not let developer
+products be deleted; to retire one, take it off sale in the Creator Dashboard.
+
+| Wallpaper | Product id |
+|---|---|
+| R01 Vinyl Fire | 3745422413 |
+| R02 Autobahn Blur | 3745422553 |
+| R03 Punk Patch | 3745422559 |
+| R04 Amp Stack | 3745422566 |
+| R05 Drip Tag | 3745422571 |
+| R06 Splash Galaxy | 3745422743 |
+| R07 Spray Can Burst | 3745422747 |
+| R08 Rooftop | 3745422752 |
+| R09 Electric Riff | 3745422758 |
+| R10 Mosh Colors | 3745422763 |
+| R11 Track Day | 3745422895 |
+| R12 Euro Night Market | 3745422903 |
+| R13 Chrome Wave | 3745422909 |
+| R14 Paint Pour | 3745422917 |
+| R15 Stage Lights | 3745422923 |
