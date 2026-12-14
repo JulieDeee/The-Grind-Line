@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: reopened as a possible regression; side-by-side test approved and being set up. Nothing in production has been changed.**
+**Status: cause found and fix applied in Studio (2026-12-14), awaiting your publish and a test on the live game.** The streaming minimum is back from 512 to 3000; Server Authority and everything else are unchanged. Two smaller effects are still open (see Run 9).
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -380,6 +380,13 @@ What the remaining corrections were:
 **The fix to propose:** put the live game's streaming minimum back from 512 to **3000**, as in 504 and build D. Server Authority stays on, and nothing else changes. That reverses one part of 508's performance pass, the part meant for low-memory phones. Waiting for your approval.
 
 **Separate and smaller, for later:** the short bursts of small corrections (D at 39 s) and the 35-stud jump. These happened without any freeze, so they need their own investigation.
+
+### Fix applied (your approval, 2026-12-14)
+
+- In the live game's Studio session ([TESTING] The Grind Line), `Workspace.StreamingMinRadius` was changed from **512 to 3000**, as in 504 and build D. Nothing else changed: target radius 3000, Server Authority (AuthorityMode Server), integrity mode and stream-out behaviour Default.
+- Rojo doesn't manage streaming settings (they aren't in `default.project.json`), so a reconnect won't undo it.
+- **It goes live when you publish.** Then play the live game on the S21 as this morning: bike, a Threads route, some walking, the first minutes after joining included.
+- This reverses the streaming part of 508's performance pass ([PERFORMANCE_RESULTS_2026-12-14.md](PERFORMANCE_RESULTS_2026-12-14.md)). The trees on MeshParts and the other 508 changes stay.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
