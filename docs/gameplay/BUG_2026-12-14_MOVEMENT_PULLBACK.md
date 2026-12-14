@@ -180,6 +180,51 @@ You start fresh at level 1 in the test experience. That's fine, because the pull
 
 **Meanwhile, with no changes:** play the same route on a computer on Wi-Fi. If it pulls there too, touch input is ruled out.
 
+## 7. Test results
+
+All runs in **Grind Line Test**: a private experience (universe 10787583601), separate from The Grind Line. On the S21, on Wi-Fi, on foot, the same route.
+
+| Run | Build | Time | Recorder | Pulls detected | You marked | Snaps (corrections) | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | **A** (504) | 534 s | v1 | 0 | **0** | 5 (0.6 a minute) | Felt normal |
+| 2 | **B** (513) | 481 s | v1 | 0 | **1**, at 9.7 s | 9 (1.1 a minute) | Ping 42 ms, frame 17–19 ms, server 60 FPS, gap 0.0 in the visible samples. The mark came **as you were leaving the apartment**, about 10 s after joining: "it may have been nothing but it felt different". |
+
+**What the two runs say so far:**
+- B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
+- The mark's timing matters. About 10 s after joining is when, at a 512 minimum, the outdoor town is still streaming in. At 504's 3000 minimum, all of it loads before you spawn.
+
+**Recorder v1's blind spots, found from these runs (fixed in v2):**
+1. **Snaps were counted but never logged,** so run 2's nine snaps left no detail.
+2. **A pull made of corrections couldn't trigger the pull detector.** A correction moves you in one frame (about 17 ms), but the detector needed a quarter of a second of continuous wrong-way movement. A rubber-band pull built from a few quick backward snaps never adds up to that. That's very likely why it counted 0 while you felt one.
+3. **Slow-downs, freezes and Roblox's streaming pause weren't recorded.**
+4. **The log only covered pulls,** and had to be copied off the phone by hand.
+
+**Recorder v2** ([tools/b2-diagnostic](../../tools/b2-diagnostic/), test copies only):
+- It records continuously, 10 times a second, and **every snap the moment it happens**: its size, and its direction against your steering (BACK, SIDE or FWD).
+- It records Roblox's **streaming pause**, parts streaming in and out (everywhere, and solid ones near you), and **stalls**.
+- It records the **true phone-against-server gap**: the server's position compared with where your phone had you at that same moment.
+- It saves everything to the test experience's own data store every minute, so nothing needs copying.
+
+Tried in a Studio playtest (added to that session only):
+- normal movement gave no false pulls, backs or stalls;
+- a backward yank by the server while running was logged as **BACK 2.76 studs**, with the gap and the state around it;
+- the server half received every line.
+
+**Reading the saved logs:** it needs two read-only Open Cloud permissions, granted in Assistant → MCP Permissions: `universe-datastores.objects:list` and `universe-datastores.objects:read`. I only read the `B2Diag` store in Grind Line Test.
+
+### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
+
+Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
+
+| Order | Build | Why |
+|---|---|---|
+| 1 | **B** again (v2) | See what run 2's snaps and the mark actually were |
+| 2 | **A** again (v2) | Same measurements on the last good build |
+| 3 | **D** (513 with streaming minimum 3000) | If D looks like A, the 508 streaming change is the cause |
+| 4 | **C** (513 with Server Authority off) | Only if still needed: whether Server Authority's corrections are what you feel |
+
+Production, Server Authority and every approved setting stay as they are until the cause is confirmed and you approve a change.
+
 ---
 
 ## First round (earlier today, before the Wi-Fi evidence)

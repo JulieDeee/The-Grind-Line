@@ -1,15 +1,19 @@
--- B2 diagnostic (TEST COPIES ONLY, never production): the phone half.
--- Watches your own character every frame and catches "pulls": moving against the way you're
--- steering, moving sideways to it, or moving with nothing steering. Each pull is saved with the
--- 2 seconds before it and everything until it ends:
---   * where your phone has you, and where the SERVER has you (B2DiagServer), and the gap
---   * the steering direction (MoveDirection) against the real movement, and the camera's facing
---   * corrections (snaps), frame time, ping, the server's frame rate
---   * touches on the screen (is a finger on the thumbstick side?) and solid parts nearby
---     streaming in or out
--- On screen: a small bar with the counts, a "Pulled!" button to mark one yourself, and "Log" to
--- show everything as text you can select and copy. Goes in StarterPlayerScripts of a test copy;
--- Rojo never syncs tools/, so it can't reach the live game.
+-- B2 diagnostic v2 (TEST COPIES ONLY, never production): the phone half.
+-- Records your own character continuously (10 times a second) and every correction the moment it
+-- happens, and sends it all to the server half (B2DiagServer), which saves it in this test
+-- experience's data store. Nothing needs copying off the phone.
+--
+-- Each sample: where the phone has you, speed, steering (MoveDirection), camera facing, ping, the
+-- worst frame time, fingers on the screen (and on the thumbstick side), Roblox's streaming pause,
+-- parts streaming in and out (everywhere, and solid ones near you), the server's view of you, and
+-- the true phone-against-server gap (the server's position compared with where the phone had you
+-- at that same moment).
+-- Each SNAP (a correction: further in one frame than a character can move): its size and
+-- direction against your steering (BACK = pulled backwards), from where to where, and the state
+-- around it.
+-- On screen: a bar with the counts, "Pulled!" to mark one yourself, and "Log" for the recent
+-- trace. Goes in StarterPlayerScripts of a test copy; Rojo never syncs tools/, so it can't reach
+-- the live game.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,67 +23,30 @@ local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 
-local SAMPLE = 0.1 -- seconds between saved snapshots
-local BEFORE = 2 -- seconds kept before a pull
-local AFTER = 1 -- seconds kept after a pull ends
-local LONGEST = 10 -- seconds: a pull's record stops growing after this
-local KEEP = 8 -- pulls kept (a log a phone can copy)
-local NEAR = 150 -- studs: "nearby" for streaming
+local SAMPLE = 0.1 -- seconds between trace lines
+local SEND_EVERY = 2 -- seconds between uploads
+local NEAR = 150 -- studs: "near you" for streaming
+local SHOWN = 200 -- trace lines shown by the Log button
 
--- What the server last said (B2DiagServer).
-local server = nil :: {
-	at: number,
-	pos: Vector3,
-	vel: Vector3,
-	move: Vector3,
-	state: string,
-	fps: number,
-	worst: number,
-}?
+local started = os.clock()
+local function now(): number
+	return os.clock() - started
+end
+
 local stateEvent = ReplicatedStorage:WaitForChild("B2DiagState", 30)
-if stateEvent then
-	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst)
-		server = { at = at, pos = pos, vel = vel, move = move, state = state, fps = fps, worst = worst }
-	end)
-end
+local upload = ReplicatedStorage:WaitForChild("B2DiagUpload", 30)
 
--- Touches: how many fingers are down, and is one on the thumbstick side (left 40%, lower half)?
-local touches: { [InputObject]: boolean } = {}
-local function thumbSide(input: InputObject): boolean
-	local camera = Workspace.CurrentCamera
-	local size = camera and camera.ViewportSize or Vector2.new(1, 1)
-	return input.Position.X < size.X * 0.4 and input.Position.Y > size.Y * 0.5
+-- Lines waiting to be sent, and the recent ones kept for the Log button.
+local pending: { string } = {}
+local recent: { string } = {}
+local saved = 0
+local function emit(line: string)
+	table.insert(pending, line)
+	table.insert(recent, line)
+	if #recent > SHOWN then
+		table.remove(recent, 1)
+	end
 end
-UserInputService.TouchStarted:Connect(function(input)
-	touches[input] = thumbSide(input)
-end)
-UserInputService.TouchEnded:Connect(function(input)
-	touches[input] = nil
-end)
-
--- Solid parts near you streaming out and in since the last snapshot.
-local streamedOut, streamedIn = 0, 0
-local function nearSolid(d: Instance): boolean
-	if not d:IsA("BasePart") or not d.CanCollide then
-		return false
-	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root or d:IsDescendantOf(character) then
-		return false
-	end
-	return (d.Position - root.Position).Magnitude < NEAR
-end
-Workspace.DescendantRemoving:Connect(function(d)
-	if nearSolid(d) then
-		streamedOut += 1
-	end
-end)
-Workspace.DescendantAdded:Connect(function(d)
-	if nearSolid(d) then
-		streamedIn += 1
-	end
-end)
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -91,6 +58,93 @@ local function xz(v: Vector3): string
 	return "(" .. f1(v.X) .. "," .. f1(v.Z) .. ")"
 end
 
+-- Where the phone had you, by server time (the last 3 seconds), for the true gap.
+type Mark = { at: number, pos: Vector3 }
+local history: { Mark } = {}
+local function phoneAt(at: number): Vector3?
+	local best, bestDiff = nil, math.huge
+	for _, m in history do
+		local d = math.abs(m.at - at)
+		if d < bestDiff then
+			best, bestDiff = m.pos, d
+		end
+	end
+	return if bestDiff < 0.1 then best else nil
+end
+
+-- The server's view (B2DiagServer).
+local server = nil :: {
+	at: number,
+	pos: Vector3,
+	vel: Vector3,
+	move: Vector3,
+	state: string,
+	fps: number,
+	worst: number,
+}?
+local gapNow, gapWorst = 0, 0
+if stateEvent then
+	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst)
+		server = { at = at, pos = pos, vel = vel, move = move, state = state, fps = fps, worst = worst }
+		local mine = phoneAt(at)
+		if mine then
+			gapNow = flat(pos - mine).Magnitude
+			gapWorst = math.max(gapWorst, gapNow)
+		end
+	end)
+end
+
+-- Touches: fingers down, and one on the thumbstick side (left 40%, lower half)?
+local touches: { [InputObject]: boolean } = {}
+UserInputService.TouchStarted:Connect(function(input)
+	local camera = Workspace.CurrentCamera
+	local size = camera and camera.ViewportSize or Vector2.new(1, 1)
+	touches[input] = input.Position.X < size.X * 0.4 and input.Position.Y > size.Y * 0.5
+end)
+UserInputService.TouchEnded:Connect(function(input)
+	touches[input] = nil
+end)
+local function fingers(): (number, boolean)
+	local n, thumb = 0, false
+	for _, onThumb in touches do
+		n += 1
+		thumb = thumb or onThumb
+	end
+	return n, thumb
+end
+
+-- Streaming: parts arriving and leaving everywhere, and solid ones near you.
+local allIn, allOut, nearIn, nearOut = 0, 0, 0, 0
+local function near(d: BasePart): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return root ~= nil
+		and d.CanCollide
+		and not d:IsDescendantOf(character)
+		and (d.Position - root.Position).Magnitude < NEAR
+end
+Workspace.DescendantAdded:Connect(function(d)
+	if d:IsA("BasePart") then
+		allIn += 1
+		if near(d) then
+			nearIn += 1
+		end
+	end
+end)
+Workspace.DescendantRemoving:Connect(function(d)
+	if d:IsA("BasePart") then
+		allOut += 1
+		if near(d) then
+			nearOut += 1
+		end
+	end
+end)
+local pausedSeen = false
+player:GetPropertyChangedSignal("GameplayPaused"):Connect(function()
+	emit(string.format("%7.2f PAUSE %s (Roblox's streaming pause)", now(), tostring(player.GameplayPaused)))
+	pausedSeen = pausedSeen or player.GameplayPaused
+end)
+
 -- The on-screen bar.
 local gui = Instance.new("ScreenGui")
 gui.Name = "B2Diag"
@@ -98,8 +152,8 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 1000
 gui.IgnoreGuiInset = false -- below Roblox's top bar
 local bar = Instance.new("Frame")
-bar.Size = UDim2.fromOffset(330, 30)
-bar.Position = UDim2.new(0.5, -165, 0, 4)
+bar.Size = UDim2.fromOffset(400, 30)
+bar.Position = UDim2.new(0.5, -200, 0, 4)
 bar.BackgroundColor3 = Color3.new(0, 0, 0)
 bar.BackgroundTransparency = 0.35
 bar.Parent = gui
@@ -109,12 +163,13 @@ label.Position = UDim2.fromOffset(6, 0)
 label.BackgroundTransparency = 1
 label.TextColor3 = Color3.new(1, 1, 1)
 label.TextXAlignment = Enum.TextXAlignment.Left
-label.TextSize = 13
+label.TextSize = 12
 label.Font = Enum.Font.GothamMedium
-label.Text = "B2"
+label.Text = "B2 v2"
 label.Parent = bar
-local function button(text: string, x: number, color: Color3): TextButton
+local function button(name: string, text: string, x: number, color: Color3): TextButton
 	local b = Instance.new("TextButton")
+	b.Name = name
 	b.Size = UDim2.fromOffset(58, 24)
 	b.Position = UDim2.new(1, x, 0, 3)
 	b.BackgroundColor3 = color
@@ -125,9 +180,10 @@ local function button(text: string, x: number, color: Color3): TextButton
 	b.Parent = bar
 	return b
 end
-local markButton = button("Pulled!", -126, Color3.fromRGB(200, 60, 60))
-local logButton = button("Log", -64, Color3.fromRGB(60, 110, 200))
+local markButton = button("MarkButton", "Pulled!", -126, Color3.fromRGB(200, 60, 60))
+local logButton = button("LogButton", "Log", -64, Color3.fromRGB(60, 110, 200))
 local logBox = Instance.new("TextBox")
+logBox.Name = "LogBox"
 logBox.Size = UDim2.new(0.9, 0, 0.75, 0)
 logBox.Position = UDim2.new(0.05, 0, 0.12, 0)
 logBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
@@ -143,98 +199,19 @@ logBox.Visible = false
 logBox.Parent = gui
 gui.Parent = player:WaitForChild("PlayerGui")
 
--- Recording.
-type Snap = string
-local ring: { Snap } = {}
-local incidents: { { title: string, lines: { Snap } } } = {}
-local current: { title: string, lines: { Snap }, started: number, cleanSince: number? }? = nil
-local pulls, marks, snaps = 0, 0, 0
-local badTime = 0
+-- Counters.
+local pulls, backs, stalls, marks, snaps = 0, 0, 0, 0, 0
+local badTime, stallTime = 0, 0
+local inPull, inStall = false, false
 local lastPos: Vector3? = nil
-local sinceSample = 0
+local lastVel = Vector3.zero
+local sinceSample, sinceSend = 0, 0
 local worstFrame = 0
-local flagSet: { [string]: boolean } = {} -- what happened since the last snapshot
-local biggestSnap = 0
-local started = os.clock()
-
-local function snapshot(root: BasePart, humanoid: Humanoid, vel: Vector3, flags: string): Snap
-	local camera = Workspace.CurrentCamera
-	local look = camera and flat(camera.CFrame.LookVector) or Vector3.zero
-	local move = flat(humanoid.MoveDirection)
-	local dot = if move.Magnitude > 0.05 and vel.Magnitude > 0.5 then move.Unit:Dot(vel.Unit) else 0
-	local fingers, thumb = 0, false
-	for _, onThumb in touches do
-		fingers += 1
-		thumb = thumb or onThumb
-	end
-	local s = string.format(
-		"%6.1fs me %s v%s %s steer %s dot %s cam %s | ping %d fr %dms fingers %d%s | str -%d/+%d",
-		os.clock() - started,
-		xz(root.Position),
-		xz(vel),
-		f1(vel.Magnitude),
-		xz(move),
-		f1(dot),
-		xz(look),
-		math.floor(player:GetNetworkPing() * 1000 + 0.5),
-		math.floor(worstFrame * 1000 + 0.5),
-		fingers,
-		if thumb then " (thumb)" else "",
-		streamedOut,
-		streamedIn
-	)
-	if server then
-		local gap = flat(server.pos - root.Position).Magnitude
-		s ..= string.format(
-			" | SERVER %s v%s steer %s %s gap %s age %dms sfps %d",
-			xz(server.pos),
-			xz(flat(server.vel)),
-			xz(flat(server.move)),
-			server.state,
-			f1(gap),
-			math.floor((Workspace:GetServerTimeNow() - server.at) * 1000 + 0.5),
-			math.floor(server.fps + 0.5)
-		)
-	end
-	if flags ~= "" then
-		s ..= " | " .. flags
-	end
-	streamedOut, streamedIn = 0, 0
-	worstFrame = 0
-	return s
-end
-
-local function startIncident(why: string)
-	if current then
-		return
-	end
-	local lines = table.clone(ring)
-	current = {
-		title = string.format("%s at %.1fs", why, os.clock() - started),
-		lines = lines,
-		started = os.clock(),
-	}
-end
-
-local function finishIncident()
-	if not current then
-		return
-	end
-	table.insert(incidents, { title = current.title, lines = current.lines })
-	if #incidents > KEEP then
-		table.remove(incidents, 1)
-	end
-	current = nil
-end
+local flags: { [string]: boolean } = {}
 
 markButton.Activated:Connect(function()
 	marks += 1
-	-- your own mark: saved like a pull (the 2 seconds before, and 1 second after)
-	finishIncident()
-	startIncident("YOU MARKED A PULL #" .. marks)
-	if current then
-		current.cleanSince = os.clock()
-	end
+	emit(string.format("%7.2f MARK #%d (you felt a pull)", now(), marks))
 end)
 
 logButton.Activated:Connect(function()
@@ -242,32 +219,31 @@ logButton.Activated:Connect(function()
 		logBox.Visible = false
 		return
 	end
-	local out = {
-		string.format(
-			"B2 diagnostic: %d pulls caught, %d marked by you, %d snaps, %.0f s recorded",
-			pulls,
-			marks,
-			snaps,
-			os.clock() - started
-		),
-	}
-	for i, incident in incidents do
-		table.insert(out, "")
-		table.insert(out, "#" .. i .. " " .. incident.title)
-		for _, line in incident.lines do
-			table.insert(out, line)
-		end
-	end
-	if current then
-		table.insert(out, "")
-		table.insert(out, "(in progress) " .. current.title)
-	end
-	logBox.Text = table.concat(out, "\n")
+	logBox.Text = table.concat(recent, "\n")
 	logBox.Visible = true
 end)
 
+emit(
+	string.format(
+		"%7.2f START device %s, screen %s, touch %s",
+		now(),
+		if UserInputService.TouchEnabled then "touch" else "no touch",
+		tostring(Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize),
+		tostring(UserInputService.TouchEnabled)
+	)
+)
+
 RunService.Heartbeat:Connect(function(dt)
 	worstFrame = math.max(worstFrame, dt)
+	sinceSend += dt
+	if sinceSend >= SEND_EVERY and #pending > 0 and upload then
+		sinceSend = 0
+		local batch = pending
+		pending = {}
+		saved += #batch
+		upload:FireServer(batch)
+	end
+
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -276,86 +252,165 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	local pos = root.Position
-	local vel = if lastPos then flat(pos - lastPos) / dt else Vector3.zero
-	local step = if lastPos then flat(pos - lastPos).Magnitude else 0
-	lastPos = pos
-
-	-- a correction: further in one frame than the character can move
-	local cap = math.max(humanoid.WalkSpeed, 16)
-	if step > cap * dt * 1.6 + 0.3 then
-		snaps += 1
-		flagSet.SNAP = true
-		biggestSnap = math.max(biggestSnap, step)
+	local serverNow = Workspace:GetServerTimeNow()
+	table.insert(history, { at = serverNow, pos = pos })
+	while #history > 0 and serverNow - history[1].at > 3 do
+		table.remove(history, 1)
 	end
 
-	-- a pull: moving against or across the steering, or moving with nothing steering
 	local move = flat(humanoid.MoveDirection)
-	local speed = vel.Magnitude
-	local bad = false
-	if speed > 4 then
-		if move.Magnitude > 0.1 then
-			-- split the movement into along the steering and sideways to it
-			local along = vel:Dot(move.Unit)
-			local sideways = (vel - move.Unit * along).Magnitude
-			if along < -2 then
-				bad = true
-				flagSet.AGAINST = true
-			elseif sideways > 6 then
-				bad = true
-				flagSet.ACROSS = true
-			end
-		elseif humanoid.FloorMaterial ~= Enum.Material.Air then
-			bad = true
-			flagSet.UNSTEERED = true
+	local step = if lastPos then flat(pos - lastPos) else Vector3.zero
+	local vel = step / dt
+	local cap = math.max(humanoid.WalkSpeed, 16)
+
+	-- A correction: further in one frame than the character can move. Logged at once, with its
+	-- direction against the steering (or against the way you were moving, with no steering).
+	if lastPos and step.Magnitude > cap * dt * 1.6 + 0.3 then
+		snaps += 1
+		local ref = if move.Magnitude > 0.1
+			then move.Unit
+			elseif lastVel.Magnitude > 1 then lastVel.Unit
+			else nil
+		local along = if ref then step:Dot(ref) else 0
+		local side = if ref then (step - ref * along).Magnitude else step.Magnitude
+		local kind = if not ref
+			then "NOREF"
+			elseif along < -0.5 then "BACK"
+			elseif side > math.abs(along) then "SIDE"
+			else "FWD"
+		if kind == "BACK" then
+			backs += 1
 		end
-	end
-	if bad then
-		badTime += dt
+		local n, thumb = fingers()
+		emit(
+			string.format(
+				"%7.2f SNAP %s %.2f studs (along %.2f, side %.2f) from %s to %s steer %s v-before %s state %s floor %s dt %dms ping %d gap %s fingers %d%s",
+				now(),
+				kind,
+				step.Magnitude,
+				along,
+				side,
+				xz(lastPos),
+				xz(pos),
+				xz(move),
+				f1(lastVel.Magnitude),
+				humanoid:GetState().Name,
+				humanoid.FloorMaterial.Name,
+				math.floor(dt * 1000 + 0.5),
+				math.floor(player:GetNetworkPing() * 1000 + 0.5),
+				f1(gapNow),
+				n,
+				if thumb then " (thumb)" else ""
+			)
+		)
+		flags["SNAP-" .. kind] = true
 	else
-		badTime = math.max(0, badTime - dt * 2)
+		-- A pull: moving against or across the steering, or moving with nothing steering,
+		-- for a quarter of a second (snap frames are left out: they're counted above).
+		local speed = vel.Magnitude
+		local bad = false
+		if speed > 4 then
+			if move.Magnitude > 0.1 then
+				local along = vel:Dot(move.Unit)
+				local sideways = (vel - move.Unit * along).Magnitude
+				if along < -2 then
+					bad = true
+					flags.AGAINST = true
+				elseif sideways > 6 then
+					bad = true
+					flags.ACROSS = true
+				end
+			elseif humanoid.FloorMaterial ~= Enum.Material.Air then
+				bad = true
+				flags.UNSTEERED = true
+			end
+		end
+		badTime = if bad then badTime + dt else math.max(0, badTime - dt * 2)
+		if badTime > 0.25 and not inPull then
+			inPull = true
+			pulls += 1
+			emit(string.format("%7.2f PULL #%d starts", now(), pulls))
+		elseif badTime == 0 and inPull then
+			inPull = false
+			emit(string.format("%7.2f PULL #%d ends", now(), pulls))
+		end
+		-- A stall: steering, on the ground, but moving at under a third of your speed (also
+		-- happens against walls: read with the positions).
+		local stalled = move.Magnitude > 0.5
+			and humanoid.FloorMaterial ~= Enum.Material.Air
+			and speed < humanoid.WalkSpeed * 0.33
+		stallTime = if stalled then stallTime + dt else 0
+		if stallTime > 0.3 and not inStall then
+			inStall = true
+			stalls += 1
+			emit(string.format("%7.2f STALL #%d starts", now(), stalls))
+		elseif stallTime == 0 and inStall then
+			inStall = false
+			emit(string.format("%7.2f STALL #%d ends", now(), stalls))
+		end
+		lastVel = vel
 	end
-	if badTime > 0.25 and not current then
-		pulls += 1
-		startIncident("PULL #" .. pulls)
-	end
+	lastPos = pos
 
 	sinceSample += dt
 	if sinceSample >= SAMPLE then
 		sinceSample = 0
+		local camera = Workspace.CurrentCamera
+		local look = camera and flat(camera.CFrame.LookVector) or Vector3.zero
+		local n, thumb = fingers()
 		local names = {}
-		for name in flagSet do
-			table.insert(names, if name == "SNAP" then string.format("SNAP %.1f", biggestSnap) else name)
+		for name in flags do
+			table.insert(names, name)
 		end
 		table.sort(names)
-		local snap = snapshot(root, humanoid, vel, table.concat(names, " "))
-		table.clear(flagSet)
-		biggestSnap = 0
-		table.insert(ring, snap)
-		while #ring > BEFORE / SAMPLE do
-			table.remove(ring, 1)
+		local line = string.format(
+			"%7.2f T me %s v %s steer %s cam %s %s floor %s | ping %d fr %dms fingers %d%s paused %s | stream all +%d/-%d near +%d/-%d",
+			now(),
+			xz(pos),
+			f1(vel.Magnitude),
+			xz(move),
+			xz(look),
+			humanoid:GetState().Name,
+			humanoid.FloorMaterial.Name,
+			math.floor(player:GetNetworkPing() * 1000 + 0.5),
+			math.floor(worstFrame * 1000 + 0.5),
+			n,
+			if thumb then " (thumb)" else "",
+			tostring(player.GameplayPaused),
+			allIn,
+			allOut,
+			nearIn,
+			nearOut
+		)
+		if server then
+			line ..= string.format(
+				" | SERVER %s v %s steer %s %s sfps %d gap %s (worst %s)",
+				xz(server.pos),
+				f1(flat(server.vel).Magnitude),
+				xz(flat(server.move)),
+				server.state,
+				math.floor(server.fps + 0.5),
+				f1(gapNow),
+				f1(gapWorst)
+			)
 		end
-		if current then
-			table.insert(current.lines, snap)
-			if badTime == 0 then
-				current.cleanSince = current.cleanSince or os.clock()
-			else
-				current.cleanSince = nil
-			end
-			local now = os.clock()
-			if
-				(current.cleanSince and now - current.cleanSince >= AFTER)
-				or now - current.started > LONGEST
-			then
-				finishIncident()
-			end
+		if #names > 0 then
+			line ..= " | " .. table.concat(names, " ")
 		end
+		emit(line)
+		table.clear(flags)
+		allIn, allOut, nearIn, nearOut = 0, 0, 0, 0
+		worstFrame = 0
+		gapWorst = 0
 	end
 
 	label.Text = string.format(
-		"B2  pulls %d  marked %d  snaps %d  ping %d",
+		"B2v2 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
+		backs,
+		stalls,
 		marks,
 		snaps,
-		math.floor(player:GetNetworkPing() * 1000 + 0.5)
+		saved
 	)
 end)
