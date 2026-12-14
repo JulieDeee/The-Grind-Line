@@ -22,7 +22,7 @@
   - The two-account check in the published game is still N-C6.
 - Published-game and phone checks are open, as for Milestones 7–9.
 - **Welcome Back** is deferred until after Westbridge. **Preferred Work** is approved and built
-  (Studio check in progress; see below).
+  (tested in Studio, version 473; see below).
 - **Milestone 11** is proposed for your review in [MILESTONE_11_PLAN.md](MILESTONE_11_PLAN.md).
   It doesn't start until you approve it.
 
@@ -96,7 +96,19 @@
   or "Any". Changing it costs nothing and touches no cash, XP or stars (tested).
 - **Customer Service:** every job builds it, so choosing it changes nothing. The card says so.
 - **Tests:** a new Lune test checks the approved share, course priority, about 50% for each of
-  the six other skills, the fallback, the save default and the Grind Line card.
+  the six other skills, the fallback, the save default and the Grind Line card. 264 pass.
+- **Studio (version 473, one player, Level 6):**
+  - Animal Care preferred: 9 of 14 calls were dog walks (about half expected; a small sample).
+  - With the Automotive Care course on, still preferring Animal Care: 8 of 12 calls were car
+    washes and none were dog walks, so the course came first.
+  - With too few stars for any car wash customer, the course's calls fell back to other work,
+    as intended.
+  - An unknown value ("Hacker") was ignored. Tapping a skill and "Any work" in the app changed
+    the server's setting and the card at once.
+  - A new player starts on "Any work". "Property Maintenance" shows as "🔧 Maintenance" so it
+    fits its button.
+  - No new errors in the console.
+  - Saving between sessions needs the published game (Studio doesn't save): checklist N-C8.
 
 ## Changes from the plan (for your review)
 

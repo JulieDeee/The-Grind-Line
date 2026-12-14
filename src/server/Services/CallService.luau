@@ -15,6 +15,8 @@
 --   * Quitting a job: the normal wait, longer when the player keeps quitting (Calls.gapAfterQuit).
 --   * (Milestone 10.2) On a training course, about half of calls are for jobs that build its skill
 --     and half are other work (Calls.focusOffers), chosen among the offers every rule allows.
+--   * (Preferred Work) With no course on, a player can choose a preferred skill in the Grind Line
+--     app: about half of calls lean to it in the same way (Calls.focusFor). Saved; "Any" removes it.
 --   * Off duty (the switch in the Grind Line app): no calls ring. Going off duty while a call rings
 --     declines it (no penalty); a job already taken carries on. Back on duty, a call comes a few
 --     seconds later. Off duty lasts for the session.
@@ -36,6 +38,7 @@ local Dialogue = require(ReplicatedStorage.Shared.Util.Dialogue)
 local Qualifications = require(ReplicatedStorage.Shared.Util.Qualifications)
 local QualConfig = require(ReplicatedStorage.Shared.Config.Qualifications)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local ContactService = require(script.Parent.ContactService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 local MetricsService = require(script.Parent.MetricsService)
@@ -60,6 +63,9 @@ type State = {
 	-- Calls paused by a community event the player is taking part in (Milestone 5A, EventService):
 	-- the event's name. Separate from offDuty, so the player's own duty choice is kept.
 	pausedBy: string?,
+	-- (Preferred Work) the skill the player chose in the Grind Line app, saved in
+	-- Settings.PreferredWork; nil for any available work.
+	preferred: string?,
 }
 
 local CallService = {}
@@ -76,6 +82,7 @@ local function stateOf(s: State): Calls.CallState
 		recent = s.recent,
 		offDuty = s.offDuty,
 		paused = s.pausedBy,
+		preferred = s.preferred,
 	}
 end
 
@@ -234,10 +241,12 @@ local function offerNext(player: Player, s: State)
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
 	-- (Milestone 10.2) Course focus: on a course, about half of calls build its skill.
+	-- (Preferred Work) otherwise about half lean to the player's preferred skill, if they chose one.
 	local data = PlayerDataService.get(player)
 	local courseId = data and Qualifications.active(data, QualConfig.courseById)
 	local course = courseId and QualConfig.courseById[courseId]
-	offers = Calls.focusOffers(offers, course and course.skill, Jobs, rng:NextNumber())
+	local focus, share = Calls.focusFor(course and course.skill, s.preferred)
+	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share)
 	local pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
 		return rng:NextNumber()
 	end)
@@ -406,10 +415,11 @@ end
 
 function CallService.Start()
 	JobService.onEnded(endAssignment)
-	PlayerDataService.onLoaded(function(player)
+	PlayerDataService.onLoaded(function(player, data)
 		if states[player] then
 			return
 		end
+		local saved = data and data.Settings and (data.Settings :: any).PreferredWork
 		states[player] = {
 			ringEnds = 0,
 			recent = {},
@@ -419,6 +429,7 @@ function CallService.Start()
 			nextAt = if firstSpawn[player] then firstSpawn[player] + Calls.FIRST_CALL_SECONDS else math.huge,
 			firstCall = true,
 			offDuty = false,
+			preferred = if Skills.isSkill(saved) then saved else nil,
 		}
 		send(player)
 	end)
@@ -458,7 +469,7 @@ function CallService.Start()
 
 	local actionLimiter = RateLimiter.new(6, 2)
 	Net.event("CallAction").OnServerEvent:Connect(function(player: Player, action: unknown, callId: unknown)
-		if type(action) ~= "string" or type(callId) ~= "string" or #callId > 16 then
+		if type(action) ~= "string" or type(callId) ~= "string" or #callId > 24 then
 			return
 		end
 		if not actionLimiter:allow(player) then
@@ -492,6 +503,20 @@ function CallService.Start()
 			end
 		elseif action == "CallBack" then
 			callBack(player, s, callId)
+		elseif action == "Prefer" then
+			-- (Preferred Work) a skill id, or "Any" for any available work. Free, any time.
+			local preferred = if Skills.isSkill(callId) then callId else nil
+			if callId ~= "Any" and not preferred then
+				return
+			end
+			if preferred == s.preferred then
+				return
+			end
+			s.preferred = preferred
+			PlayerDataService.update(player, function(data)
+				(data.Settings :: any).PreferredWork = preferred or ""
+			end)
+			send(player)
 		elseif action == "Duty" then
 			local off = callId == "Off"
 			if off == s.offDuty then

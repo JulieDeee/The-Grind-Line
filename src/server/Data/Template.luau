@@ -70,6 +70,8 @@ export type PlayerData = {
 		EventReminders: boolean, -- a reminder before community events (Milestone 5A)
 		-- Events whose reminder the player switched off in the Community app (Milestone 5A.4).
 		RemindersOff: { [string]: boolean },
+		-- (Preferred Work) a Config/Skills id, or "" for any available work (the default)
+		PreferredWork: string,
 	},
 	-- Community events (Milestone 5A, Config/Events): per event id. LastRewarded is the last run
 	-- rewarded (EventClock.key), so a run is never rewarded twice, on any server.
@@ -185,6 +187,8 @@ local Template: PlayerData = {
 		InviteFrom = "Everyone",
 		ShowEarnings = false,
 		RemindersOff = {},
+		-- (Preferred Work, 2026-12-13) calls lean to this skill (the Grind Line app); "" for any work
+		PreferredWork = "",
 	},
 	Events = {},
 	Weekly = { Week = "", Jobs = 0 },

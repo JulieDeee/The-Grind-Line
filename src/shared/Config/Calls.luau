@@ -46,6 +46,7 @@ export type CallState = {
 	recent: { CallInfo }, -- newest first
 	offDuty: boolean?, -- the player switched calls off (the Grind Line app)
 	paused: string?, -- calls paused for a community event (its name; Milestone 5A)
+	preferred: string?, -- (Preferred Work) the skill the player prefers, nil for any work
 }
 
 -- One call the player could be offered: a job type, the customer who wants it and the site.
@@ -232,6 +233,21 @@ function Calls.focusOffers(
 		return offers
 	end
 	return if roll < (share or Calls.COURSE_FOCUS_SHARE) then inSkill else other
+end
+
+-- (Preferred Work, approved 2026-12-13) an optional setting in the Grind Line app: about this
+-- share of calls favor the player's chosen skill, in the same way as course focus.
+Calls.PREFERRED_WORK_SHARE = 0.5
+
+-- Which skill calls lean to, and how much: an active course comes first (one focus at a time,
+-- never stacked), then the player's preferred work, else none (any available work).
+function Calls.focusFor(courseSkill: string?, preferred: string?): (string?, number)
+	if courseSkill then
+		return courseSkill, Calls.COURSE_FOCUS_SHARE
+	elseif preferred then
+		return preferred, Calls.PREFERRED_WORK_SHARE
+	end
+	return nil, 0
 end
 
 return Calls

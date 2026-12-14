@@ -7685,6 +7685,73 @@ test("course focus 10.2: about half of calls build the course's skill, the rest 
 	)
 end)
 
+test("preferred work: optional, about half of calls, a course first, saved, free to change", function()
+	eq(Calls.PREFERRED_WORK_SHARE, 0.5, "approved share")
+	-- the default is any work: no focus at all
+	local skill, share = Calls.focusFor(nil, nil)
+	eq(skill, nil, "no preference, no course: any available work")
+	eq(share, 0, "no lean")
+	skill, share = Calls.focusFor(nil, "Landscaping")
+	eq(skill, "Landscaping", "the preferred skill")
+	eq(share, Calls.PREFERRED_WORK_SHARE, "its share")
+	-- an active training course takes priority; never both at once
+	skill, share = Calls.focusFor("AutomotiveCare", "Landscaping")
+	eq(skill, "AutomotiveCare", "the course comes first")
+	eq(share, Calls.COURSE_FOCUS_SHARE, "the course's share")
+	-- about half of calls, among offers every rule allowed, falling back when none are free
+	local offers = {}
+	for jobId, job in Jobs do
+		if type(job) == "table" and job.unlockLevel and job.unlockLevel <= 10 then
+			table.insert(offers, { jobId = jobId, npcId = "N", siteId = jobId })
+		end
+	end
+	for _, s in Skills.LIST do
+		local focus, sh = Calls.focusFor(nil, s.id)
+		local inSkill = 0
+		for i = 1, 2000 do
+			local list = Calls.focusOffers(offers, focus, Jobs, (i - 0.5) / 2000, sh)
+			local pick = Calls.pickOffer(list, {}, nil, function()
+				return ((i * 7919) % 1000) / 1000
+			end)
+			if pick and (Jobs[pick.jobId].skills[s.id] or 0) > 0 then
+				inSkill += 1
+			end
+		end
+		local got = inSkill / 2000
+		if s.id == "CustomerService" then
+			eq(got, 1, "every job builds Customer Service")
+		else
+			eq(got > 0.45 and got < 0.55, true, `{s.id}: {math.floor(got * 100)}% of calls`)
+		end
+	end
+	local noCar = {}
+	for _, o in offers do
+		if o.jobId ~= "CarWash" then
+			table.insert(noCar, o)
+		end
+	end
+	local focus, sh = Calls.focusFor(nil, "AutomotiveCare")
+	eq(#Calls.focusOffers(noCar, focus, Jobs, 0.1, sh), #noCar, "no car wash free: other work rings")
+	-- the server: saved, validated, any time, no cost; calls lean only through focusOffers
+	local service = fs.readFile("src/server/Services/CallService.luau")
+	eq(
+		service:find("Calls.focusFor(course and course.skill, s.preferred)", 1, true) ~= nil,
+		true,
+		"course first"
+	)
+	eq(service:find('elseif action == "Prefer" then', 1, true) ~= nil, true, "the Grind Line setting")
+	eq(service:find("Skills.isSkill(callId)", 1, true) ~= nil, true, "only a real skill or Any")
+	eq(service:find('PreferredWork = preferred or ""', 1, true) ~= nil, true, "saved")
+	local prefer = service:match('elseif action == "Prefer" then(.-)elseif action == "Duty"') or ""
+	for _, word in { "Cash", "XP", "Stars", "trySpend", "addCash" } do
+		eq(prefer:find(word, 1, true), nil, `changing it never touches {word}`)
+	end
+	local template = fs.readFile("src/server/Data/Template.luau")
+	eq(template:find('PreferredWork = "",', 1, true) ~= nil, true, "defaults to any available work")
+	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+	eq(phone:find("preferredCard(body, nextOrder())", 1, true) ~= nil, true, "in the Grind Line app")
+end)
+
 test("economy model 10.1: the audit's tables from the real configs, and its rules", function()
 	local EconomyModel = require("../src/shared/Util/EconomyModel")
 	local config = {

@@ -46,6 +46,7 @@ local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
 local SkillsApp = require(script.Parent.SkillsApp)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local HomeController = require(script.Parent.HomeController)
 
 local player = Players.LocalPlayer
@@ -736,6 +737,74 @@ local function dutyCard(parent: Instance, order: number)
 	end)
 end
 
+-- (Preferred Work, approved 2026-12-13) an optional card under the duty switch: any available
+-- work (the default) or one of the seven skills. About half of calls then lean to that skill
+-- (CallService, Calls.focusFor); a training course comes first. Free to change at any time; saved.
+local function preferredCard(parent: Instance, order: number)
+	local chosen: any = nil
+	for _, skill in Skills.LIST do
+		if skill.id == calls.preferred then
+			chosen = skill
+		end
+	end
+	local c = card(
+		parent,
+		order,
+		if chosen then `Preferred work: {chosen.icon} {chosen.name}` else "Preferred work: any",
+		if chosen and chosen.id == "CustomerService"
+			then "Every job builds Customer Service, so calls stay as they are. A training course comes first."
+			elseif
+				chosen
+			then "About half of your calls lean to this work when it's available. A training course comes first. Change it any time."
+			else "Optional. Pick a skill and about half of your calls lean to it. Pay and XP don't change."
+	)
+	local grid = make("Frame", {
+		Name = "PreferredChoices",
+		LayoutOrder = 3,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = c,
+	}, {
+		make("UIPadding", { PaddingTop = UDim.new(0, 6) }),
+		make("UIGridLayout", {
+			CellSize = UDim2.new(0.5, -3, 0, 30),
+			CellPadding = UDim2.fromOffset(6, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+	local choices = { { id = "Any", label = "Any work" } }
+	for _, skill in Skills.LIST do
+		-- ("Property Maintenance" doesn't fit a half-width button)
+		local name = if skill.id == "PropertyMaintenance" then "Maintenance" else skill.name
+		table.insert(choices, { id = skill.id, label = `{skill.icon} {name}` })
+	end
+	for i, choice in choices do
+		local on = (calls.preferred or "Any") == choice.id
+		local button = make("TextButton", {
+			Name = choice.id,
+			LayoutOrder = i,
+			BackgroundColor3 = if on then C.Emerald else Color3.fromRGB(232, 237, 244),
+			AutoButtonColor = not on,
+			Text = choice.label,
+			TextColor3 = if on then C.White else C.Navy,
+			Font = Theme.Fonts.Bold,
+			TextSize = 12,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Parent = grid,
+		}, { corner(15) })
+		button.Activated:Connect(function()
+			if on then
+				return
+			end
+			calls.preferred = if choice.id == "Any" then nil else choice.id
+			Net.event("CallAction"):FireServer("Prefer", choice.id)
+			showToast(if choice.id == "Any" then "Preferred work: any" else `Preferred work: {choice.label}`)
+			renderApp()
+		end)
+	end
+end
+
 local customersScreen: (body: Instance) -> ()
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 	GrindLine = function(body)
@@ -745,6 +814,7 @@ local APP_SCREENS: { [string]: (body: Instance) -> () } = {
 			return order
 		end
 		dutyCard(body, nextOrder())
+		preferredCard(body, nextOrder())
 		local active = calls.active
 		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
 		if activeNpc and activeJob then
@@ -1298,6 +1368,7 @@ local function setCalls(newState: unknown)
 		recent = if type(st.recent) == "table" then st.recent else {},
 		offDuty = st.offDuty == true,
 		paused = if type(st.paused) == "string" then st.paused else nil,
+		preferred = if type(st.preferred) == "string" then st.preferred else nil,
 	}
 	local ringing = calls.ringing
 	if ringing and ring.id ~= ringing.id then
