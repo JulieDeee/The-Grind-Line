@@ -294,6 +294,17 @@ Your description of this morning on the live game: pulled **every other second, 
 1. **A server well into a session.** ~~Other players~~: the game is invite-only (3 people) and you were alone on the server, so there were none. An empty server shuts down, so this morning's server had been running only as long as your session. A server that falls behind as a session goes on (a leak, or work piling up) would still correct you constantly. That only applies if you'd been playing a while when it started.
 2. **A phone at about 1 GB of memory** (your live stats). A phone short of memory streams parts out and back in over and over. The 512 minimum (508) lets it drop far more than 3000 did, and under Server Authority every hitch is a pull.
 
+**Your sequence this morning:** about 30 minutes with no problems. Then you logged off, 509 (the tree thinning) was published, and you rejoined. The pulling started then, on the bike and on foot. So it began on the first join of 509, not after a long session, and it came with your real progress.
+
+**What the test runs have never had: your save.** Grind Line Test has its own data stores, so in every test run you were a fresh player:
+- no bike;
+- no deliveries, and no packages or bags in hand;
+- no progress or skills (speed).
+
+The same build with your real save is untested. Nothing 508 changed in the scripts can explain constant pulls on its own: the dog, phone and held-item changes only reuse objects or skip work. That leaves the build combined with what your character carries and does.
+
+**Proposed next step:** copy your live save, read-only, into Grind Line Test's data store. Then repeat this morning on B: the bike, the Threads three-stop route, packages in hand. Reading the live save changes nothing in the live game, but it does touch the live game's data, so it waits for your approval.
+
 **Recorder v3** (test copies only) adds what's needed to tell these apart, on every sample:
 - the phone's memory;
 - the server's memory, its worst frame, how many players are in it and how long it has been running.
