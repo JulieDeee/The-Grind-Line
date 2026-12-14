@@ -556,6 +556,35 @@ So what felt like a freeze was **your character not answering while the connecti
 - **Checked in a Studio playtest of the live game** (API access off; the bike and level 10 given with the dev tools, on the in-memory save). Bike vs rider: **0°** on every get-on, ride and park. That covered three get-ons, after rides with turns of 180° and 90° and a 37° turn on foot.
 - **Recorder v8 checked in the same playtest:** the line read `… up 77 sends 1 | … gui +0/-0 heap 941`.
 
+### Live run 5 (version 522: recorder v8 and the bike fix)
+
+Log `20261214-234807-v522-p1`: 426 s, 32 corrections, 3 taps. You said the bike works now and there were "a few snapping".
+
+- **The bike works.**
+- **No phone freeze:** no frame over 500 ms, so there's no `LONG` line. The 3.6 s freeze didn't happen this time.
+- **The corrections were small,** 0.5–3 studs each. Earlier runs had 14–74-stud pull-backs.
+- **The game is not flooding your connection:**
+  - After the first 2 s of joining (1,084 KB/s, loading the world), the server sent **2–5 KB/s** and peaked at 37 KB/s.
+  - During the three bad moments it sent **2–5 KB/s**.
+  - The server ran at 60 fps throughout.
+- **The bad moments were short ping spikes** with very little traffic:
+
+| Time | Ping | Corrections |
+|---|---|---|
+| 148–152 s | 46 → 119 → 257 → 134 ms | 7 |
+| 268–274 s | 48 → 75 → 175 → 335 → 132 ms | 11 |
+| 388–392 s | 46 → 93 → 258 → 154 ms | 6 |
+
+- **A new lead.** Each of those three spikes began **0.5–1 s after a short phone hitch** (a frame of 130–170 ms; normal is about 25 ms):
+  - 148.90 s (170 ms) → ping up at 149.6 s;
+  - 268.59 s (129 ms) → ping up at 269.1 s;
+  - 389.20 s (130 ms) → ping up at 390.0 s.
+- **The same hitch also came about every 45 s with no spike after it,** at 280, 324, 370, 414 and 460 s. Unproven.
+- **What the recorder couldn't show:**
+  - Those hitches are below v8's 500 ms `LONG` line, so we don't know what the phone was doing.
+  - The script-memory reading (`heap`) reads 0 on the phone, so it's no use there.
+- **The recorder's own uploads** send 12–17 KB/s for a moment every 2 s, from the phone. That's small, but it's there in every run.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
