@@ -36,6 +36,20 @@ Vehicles.KIND_NAME = {
 export type Mount = "Carried" | "Seated"
 export type Class = "Personal" | "Commercial"
 
+-- (playtest 2026-12-13) How a rider sits on a "Carried" vehicle: points in its main part's own space
+-- at its full size (footprint.y tall), in studs, forward -Z, up +Y, x to the rider's right (the left
+-- side is mirrored). VehicleService fits the body to its rider's legs and places the rider's hips,
+-- hands and feet with IKControls (Roblox's way to pose a character under Server Authority).
+export type Rider = {
+	saddle: { number }, -- the top of the saddle, where the hips sit
+	grip: { number }, -- the right handlebar grip
+	crank: { number }, -- the middle of the cranks (the pedals turn around it)
+	crankRadius: number,
+	pedalX: number, -- how far out each pedal is
+	ground: number, -- where the wheels touch the ground (y)
+	leanDegrees: number, -- the rider's body leans forward this much over the bars
+}
+
 export type Vehicle = {
 	id: string, -- the same as its Config/Items id
 	kind: Kind,
@@ -49,8 +63,13 @@ export type Vehicle = {
 	-- y up, z along)
 	canJump: boolean,
 	-- How riding looks and sounds (Phase 6.2, VehicleController on each player's screen):
-	seatRaise: number, -- studs the rider's hip height goes up while riding (the riding pose sits low)
+	seatRaise: number, -- studs the rider's hip height goes up while riding, for a rider without
+	-- R15 legs (an R15 rider sits on `rider.saddle` instead)
 	leanDegrees: number, -- the most the rider and bike tilt into a turn (own screen only)
+	rider: Rider?, -- where the rider sits and holds on (see Rider)
+	-- (Phase 6.2) Generated riding animations. Not played since the playtest of 2026-12-13: under
+	-- Server Authority animations a client plays on its own reach no one else, and the rider's
+	-- pose now comes from IKControls every screen sees.
 	animations: {
 		ride: string, -- moving: pedaling (its pace follows the speed)
 		stop: string, -- stopped: one foot down
@@ -103,6 +122,16 @@ Vehicles.LIST = {
 		canJump = false,
 		seatRaise = 1.3,
 		leanDegrees = 8,
+		-- Measured on the bike's mesh (2026-12-13).
+		rider = {
+			saddle = { 0, 1.44, 0.9 },
+			grip = { 0.85, 1.5, -0.85 },
+			crank = { 0, -0.8, 0.2 },
+			crankRadius = 0.55,
+			pedalX = 0.6,
+			ground = -1.7,
+			leanDegrees = 25,
+		},
 		-- Made with Studio's animation generator (2026-12-12), published to your inventory.
 		animations = {
 			ride = "rbxassetid://116140935715562", -- "sits on a bicycle seat and pedals"
@@ -125,6 +154,23 @@ end
 
 function Vehicles.get(id: unknown): Vehicle?
 	return if type(id) == "string" then Vehicles.byId[id] else nil
+end
+
+-- (playtest 2026-12-13) The saddle is as far above the lowest pedal as this share of the rider's
+-- legs (the knee nearly straight at the bottom of the turn, as on a real bike), and a body is never
+-- made smaller or bigger than this.
+Vehicles.FIT = { legReach = 1, min = 0.55, max = 1 }
+
+-- How much of its full size a vehicle is made for a rider with legs this long (studs from hip to
+-- ground standing: the R15 humanoid's own HipHeight). The full-size bicycle fits legs of about 3;
+-- a standard avatar's are 2.
+function Vehicles.fitScale(v: Vehicle, legLength: number): number
+	local r = v.rider
+	if not r or type(legLength) ~= "number" or legLength <= 0 then
+		return 1
+	end
+	local drop = r.saddle[2] - (r.crank[2] - r.crankRadius) -- saddle to the lowest pedal
+	return math.clamp(Vehicles.FIT.legReach * legLength / drop, Vehicles.FIT.min, Vehicles.FIT.max)
 end
 
 -- (Milestone 11.5) Is a vehicle entry complete and consistent? A new car, pickup or van must pass

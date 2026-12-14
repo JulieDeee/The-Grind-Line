@@ -1,8 +1,9 @@
 --!strict
 -- Vehicles on this player's screen (Milestone 6.2; the server's VehicleService decides who rides,
 -- where and how fast):
---   * your own riding: the pedaling animation while you move (its pace follows your speed), the
---     one-foot-down pose when you stop. Played on your own character, so everyone sees them.
+--   * every rider's pedals (playtest 2026-12-13): they turn with the rider's speed and the feet
+--     follow them; stopped, the right foot goes down to the ground. The pose itself is the server's
+--     IKControls (VehicleService.poseRider), which every screen sees; this only moves the pedals.
 --   * your own lean: you and the bike tilt slightly into turns. Only on your screen.
 --   * the sounds of every bike being ridden nearby: tyres and chain while moving, louder with
 --     speed, and a soft freewheel tick when slowing to a stop. 3D, from the bike (Audio API).
@@ -42,8 +43,10 @@ type Rider = {
 	audio: { Instance },
 	volume: number,
 	wasMoving: boolean,
+	crank: number, -- the pedals' turn (radians)
+	footDown: number, -- 0 pedaling .. 1 stopped with the right foot on the ground
 	-- own rider only
-	tracks: { ride: AnimationTrack?, stop: AnimationTrack? }?,
+	own: boolean,
 	mount: Weld?,
 	baseC0: CFrame?,
 	lean: number,
@@ -100,41 +103,8 @@ local function audioOn(r: Rider)
 	end)
 end
 
--- The joint between the root and the lower body, whatever kind it is (Motor6D, or the
--- AnimationConstraint R15 avatars get from February 2027). Never edited, only offset per frame.
-local function rootJoint(character: Model): Instance?
-	local lower = character:FindFirstChild("LowerTorso")
-	local joint = lower and lower:FindFirstChild("Root")
-	if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
-		return joint
-	end
-	return nil
-end
-
 local function startOwn(r: Rider)
-	local humanoid = r.character:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	if not animator then
-		return
-	end
-	local function load(id: string): AnimationTrack?
-		local a = Instance.new("Animation")
-		a.AnimationId = id
-		local ok, track = pcall(function()
-			return (animator :: Animator):LoadAnimation(a)
-		end)
-		if not ok or not track then
-			return nil
-		end
-		track.Priority = Enum.AnimationPriority.Action4 -- over walking and running
-		track.Looped = true
-		return track
-	end
-	r.tracks = { ride = load(r.vehicle.animations.ride), stop = load(r.vehicle.animations.stop) }
-	local stop = r.tracks.stop
-	if stop then
-		stop:Play(0.2)
-	end
+	r.own = true
 	local mount = r.frame and r.frame:FindFirstChild("VehicleMount")
 	if mount and mount:IsA("Weld") then
 		r.mount = mount
@@ -143,10 +113,43 @@ local function startOwn(r: Rider)
 end
 
 local function stopOwn(r: Rider)
-	for _, track in r.tracks or {} do
-		track:Stop(0.2)
+	r.own = false
+end
+
+-- (playtest 2026-12-13) Radians the cranks turn for each stud ridden on a full-size bike (about
+-- 75 turns a minute at the bicycle's speed).
+local CRANK_TURN = 0.31
+
+-- Moves a rider's pedals (the attachments the server's IKControls aim the feet at): round the
+-- cranks while moving; stopped, the right foot down beside the bike. The sole sits on the pedal.
+local function turnPedals(r: Rider, speed: number, moving: boolean, dt: number, k: number)
+	local rider = r.vehicle.rider
+	local frame = r.frame
+	if not (rider and frame) then
+		return
 	end
-	r.tracks = nil
+	local left = frame:FindFirstChild("RidePedalLeft")
+	local right = frame:FindFirstChild("RidePedalRight")
+	if not (left and left:IsA("Attachment") and right and right:IsA("Attachment")) then
+		return
+	end
+	local fit = (r.bike:GetAttribute("RiderFit") :: number?) or 1
+	if moving then
+		r.crank = (r.crank + speed * CRANK_TURN / fit * dt) % (2 * math.pi)
+	end
+	r.footDown += ((if moving then 0 else 1) - r.footDown) * k
+	local c, radius = rider.crank, rider.crankRadius
+	local function pedal(x: number, angle: number): Vector3
+		return Vector3.new(rider.pedalX * x, c[2] + radius * math.sin(angle), c[3] - radius * math.cos(angle))
+			* fit
+	end
+	local function sole(side: string): Vector3
+		local foot = r.character:FindFirstChild(`{side}Foot`)
+		return Vector3.new(0, if foot and foot:IsA("BasePart") then foot.Size.Y / 2 else 0.3, 0)
+	end
+	left.Position = pedal(-1, r.crank + math.pi) + sole("Left")
+	local ground = Vector3.new(rider.pedalX + 0.5, rider.ground, c[3]) * fit
+	right.Position = pedal(1, r.crank):Lerp(ground, r.footDown) + sole("Right")
 end
 
 local function addRider(character: Model, bike: Model)
@@ -173,6 +176,9 @@ local function addRider(character: Model, bike: Model)
 		audio = {},
 		volume = 0,
 		wasMoving = false,
+		crank = 0,
+		footDown = 1,
+		own = false,
 		lean = 0,
 	}
 	riders[bike] = r
@@ -363,24 +369,10 @@ local function update(dt: number)
 		end
 		r.wasMoving = moving
 
-		-- your own riding: pedal or stand, and lean into turns
-		local tracks = r.tracks
-		if tracks then
-			local ride, stop = tracks.ride, tracks.stop
-			if moving and ride then
-				if not ride.IsPlaying then
-					ride:Play(0.25)
-					if stop then
-						stop:Stop(0.25)
-					end
-				end
-				ride:AdjustSpeed(math.clamp(speed / r.vehicle.animations.paceAt, 0.4, 1.4))
-			elseif not moving and stop and not stop.IsPlaying then
-				stop:Play(0.3)
-				if ride then
-					ride:Stop(0.3)
-				end
-			end
+		turnPedals(r, speed, moving, dt, k)
+
+		-- your own riding: lean into turns
+		if r.own then
 			local yaw = yawOf(r.root.CFrame)
 			local turnRate = 0
 			if r.lastYaw and dt > 0 then
@@ -402,24 +394,6 @@ local function update(dt: number)
 			if mount and base and mount.Parent then
 				local ground = Vector3.new(0, -((r.bike:GetAttribute("GroundOffset") :: number?) or 3), 0)
 				mount.C0 = CFrame.new(ground) * CFrame.Angles(0, 0, r.lean) * CFrame.new(-ground) * base
-			end
-		end
-	end
-end
-
--- The rider leans with the bike: an offset on the root joint each frame, before physics.
-local function leanBody()
-	local character = player.Character
-	if not character then
-		return
-	end
-	for _, r in riders do
-		if r.character == character and r.tracks and math.abs(r.lean) > 1e-3 then
-			local joint = rootJoint(character)
-			if joint then
-				local height = ((r.bike:GetAttribute("GroundOffset") :: number?) or 3) - 1
-				local offset = CFrame.new(-height * math.sin(r.lean), 0, 0) * CFrame.Angles(0, 0, r.lean);
-				(joint :: any).Transform = offset * (joint :: any).Transform
 			end
 		end
 	end
@@ -449,7 +423,6 @@ function VehicleController.Start()
 	task.spawn(watchCounter)
 
 	RunService.RenderStepped:Connect(update)
-	RunService.PreSimulation:Connect(leanBody)
 end
 
 return VehicleController

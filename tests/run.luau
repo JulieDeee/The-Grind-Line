@@ -4049,6 +4049,36 @@ test("vehicles: each one says how riding looks and sounds (Phase 6.2)", function
 	end
 end)
 
+test("vehicles: the bicycle fits its rider's legs (playtest 2026-12-13)", function()
+	local bike = Vehicles.byId.CruiserBicycle
+	local r = bike.rider :: any
+	eq(r ~= nil, true, "the bicycle says where its rider sits")
+	-- the saddle is above the cranks, the grips ahead of the saddle, the ground under it all
+	eq(r.saddle[2] > r.crank[2] + r.crankRadius and r.grip[3] < r.saddle[3], true, "saddle, cranks and grips")
+	eq(r.ground < r.crank[2] - r.crankRadius, true, "the pedals clear the ground")
+	eq(r.leanDegrees > 0 and r.leanDegrees <= 35, true, "a modest forward lean")
+	-- a standard avatar (legs about 2 studs) gets a smaller bike; long legs the full size
+	local standard = Vehicles.fitScale(bike, 2)
+	eq(standard > 0.6 and standard < 0.8, true, `standard legs: {standard}`)
+	eq(Vehicles.fitScale(bike, 2.4) > standard, true, "longer legs, a bigger bike")
+	eq(Vehicles.fitScale(bike, 6), Vehicles.FIT.max, "never over its full size")
+	eq(Vehicles.fitScale(bike, 0.5), Vehicles.FIT.min, "never under the smallest")
+	eq(Vehicles.fitScale(bike, 0), 1, "no R15 legs: full size")
+	-- the bottom pedal is within the legs' reach at the fitted size
+	local drop = (r.saddle[2] - (r.crank[2] - r.crankRadius)) * standard
+	eq(drop <= 2 * Vehicles.FIT.legReach + 1e-6, true, "the feet reach the lowest pedal")
+end)
+
+test("vehicles: the riding pose comes from server IKControls, not client-only animations", function()
+	local files = require("@lune/fs")
+	local server = files.readFile("src/server/Services/VehicleService.luau")
+	local client = files.readFile("src/client/Controllers/VehicleController.luau")
+	eq(server:find('Instance.new("IKControl")', 1, true) ~= nil, true, "the server makes IKControls")
+	eq(server:find("table.insert(s.welds, ik)", 1, true) ~= nil, true, "they go when the rider gets off")
+	eq(client:find("LoadAnimation", 1, true), nil, "no client-only riding animation (unseen by others)")
+	eq(client:find("RidePedalLeft", 1, true) ~= nil, true, "every screen turns the pedals")
+end)
+
 test("vehicles: riding sets the speed, Fitness never changes it, getting off gives Fitness back", function()
 	local bike = Vehicles.byId.CruiserBicycle
 	local topFitness = Fitness.MAX_SPEED

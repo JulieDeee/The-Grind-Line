@@ -313,6 +313,17 @@ local dressCargo: (player: Player, body: Model, vehicleId: string, s: State?) ->
 
 -- The vehicle's body: a copy of its asset (ServerStorage.GrindLineAssets, the same one the Spoke &
 -- Pedal window shows) at its height, touching nothing. Phase 6.2 gives the bicycle its riding look.
+-- The rider's legs, from hip to ground standing (an R15 humanoid's own hip height), or 0 for a
+-- rig without R15 legs.
+local function legLength(player: Player): number
+	local humanoid = humanoidOf(player)
+	if not humanoid or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return 0
+	end
+	local s = states[player]
+	return (s and s.hip) or humanoid.HipHeight
+end
+
 local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
 	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
 	local source = assets and assets:FindFirstChild(vehicle.prop)
@@ -322,7 +333,10 @@ local function build(player: Player, vehicle: Vehicles.Vehicle): Model?
 	end
 	local body = source:Clone()
 	local _, size = body:GetBoundingBox()
-	body:ScaleTo(body:GetScale() * vehicle.footprint.y / size.Y)
+	-- (playtest 2026-12-13) made to fit its rider's legs, so the feet reach the pedals
+	local fit = Vehicles.fitScale(vehicle, legLength(player))
+	body:ScaleTo(body:GetScale() * vehicle.footprint.y * fit / size.Y)
+	body:SetAttribute("RiderFit", fit)
 	body.Name = `{vehicle.id} ({player.Name})`
 	body:SetAttribute("Owner", player.UserId)
 	body:SetAttribute("VehicleId", vehicle.id)
@@ -396,15 +410,16 @@ dressCargo = function(player: Player, body: Model, vehicleId: string, s: State?)
 		model.Parent = body
 	end
 	local spots: { CFrame } = {} -- where packages go, the basket's first
+	local fit = (body:GetAttribute("RiderFit") :: number?) or 1 -- (the body fits its rider)
 	for _, accessoryId in CargoService.fitOf(player, vehicleId) do
 		local accessory = CargoConfig.byId[accessoryId]
 		if accessory then
 			local o = accessory.offset
-			local at = pivot * CFrame.new(o[1], o[2], o[3])
+			local at = pivot * CFrame.new(o[1] * fit, o[2] * fit, o[3] * fit)
 			for _, spot in accessory.spots do
-				table.insert(spots, at * CFrame.new(spot[1], spot[2], spot[3]))
+				table.insert(spots, at * CFrame.new(spot[1] * fit, spot[2] * fit, spot[3] * fit))
 			end
-			local model = PropService.build(accessory.prop, at, 1, nil)
+			local model = PropService.build(accessory.prop, at, fit, nil)
 			if model then
 				model.Name = accessoryId
 				model:SetAttribute("CargoAccessory", accessoryId)
@@ -418,7 +433,7 @@ dressCargo = function(player: Player, body: Model, vehicleId: string, s: State?)
 		local model = spot and PropService.build(prop, spot, 1, nil)
 		if model then
 			local _, size = model:GetBoundingBox()
-			model:ScaleTo(model:GetScale() * PACKAGE_WIDTH / math.max(size.X, size.Z, 0.05))
+			model:ScaleTo(model:GetScale() * PACKAGE_WIDTH * fit / math.max(size.X, size.Z, 0.05))
 			local box, scaled = model:GetBoundingBox()
 			local bottom = box.Position - Vector3.new(0, scaled.Y / 2, 0)
 			model:PivotTo(model:GetPivot() + (spot.Position - bottom))
@@ -498,6 +513,92 @@ local function park(player: Player, s: State, vehicle: Vehicles.Vehicle, at: CFr
 	return true
 end
 
+-- How far the bottom of the hips is below the middle of the root standing, from the rig's own
+-- Root joint (whatever is playing), or nil for a rig without one.
+local function hipsDrop(character: Model): number?
+	local lower = character:FindFirstChild("LowerTorso")
+	local joint = lower and lower:FindFirstChild("Root")
+	if not (lower and lower:IsA("BasePart") and joint) then
+		return nil
+	end
+	local c0, c1
+	if joint:IsA("Motor6D") then
+		c0, c1 = joint.C0, joint.C1
+	elseif joint:IsA("AnimationConstraint") and joint.Attachment0 and joint.Attachment1 then
+		c0, c1 = joint.Attachment0.CFrame, joint.Attachment1.CFrame
+	else
+		return nil
+	end
+	return -(c0 * c1:Inverse()).Position.Y + lower.Size.Y / 2
+end
+
+-- (playtest 2026-12-13) The riding pose: IKControls lean the body over the bars and put the hands
+-- on the grips and the feet on the pedals, for any body size. Made on the server, they reach every
+-- screen (under Server Authority a pose one client makes is seen by no one else). The targets are
+-- attachments on the frame; each screen turns the pedal ones (VehicleController). Everything made
+-- here goes with the welds when the rider gets off.
+local function poseRider(
+	character: Model,
+	humanoid: Humanoid,
+	frame: BasePart,
+	rider: Vehicles.Rider,
+	fit: number,
+	s: State
+)
+	local function point(name: string, x: number, y: number, z: number, turn: CFrame?): Attachment
+		local a = Instance.new("Attachment")
+		a.Name = name
+		a.CFrame = CFrame.new(x * fit, y * fit, z * fit) * (turn or CFrame.identity)
+		a.Parent = frame
+		table.insert(s.welds, a)
+		return a
+	end
+	local function control(
+		name: string,
+		kind: Enum.IKControlType,
+		from: string,
+		to: string,
+		target: Attachment,
+		pole: Attachment?,
+		priority: number
+	)
+		local chainRoot, endEffector = character:FindFirstChild(from), character:FindFirstChild(to)
+		if not (chainRoot and endEffector) then
+			return
+		end
+		local ik = Instance.new("IKControl")
+		ik.Name = name
+		ik.Type = kind
+		ik.ChainRoot = chainRoot
+		ik.EndEffector = endEffector
+		ik.Target = target
+		ik.Pole = pole
+		ik.Priority = priority
+		ik.Parent = humanoid
+		table.insert(s.welds, ik)
+	end
+	local saddle, grip, crank = rider.saddle, rider.grip, rider.crank
+	local lean = CFrame.Angles(-math.rad(rider.leanDegrees), 0, 0)
+	-- (the upper body alone turns at the waist: a chain of one part; from the hips it barely moves)
+	control(
+		"RideLean",
+		Enum.IKControlType.Rotation,
+		"UpperTorso",
+		"UpperTorso",
+		point("RideLean", 0, saddle[2] + 1, saddle[3], lean),
+		nil,
+		3
+	)
+	for side, x in { Left = -1, Right = 1 } do
+		local hand = point(`RideGrip{side}`, grip[1] * x, grip[2], grip[3])
+		local elbow = point(`RideElbow{side}`, 2 * x, grip[2], saddle[3]) -- out to the side and back
+		control(`RideHand{side}`, Enum.IKControlType.Position, `{side}UpperArm`, `{side}Hand`, hand, elbow, 2)
+		local pedal = point(`RidePedal{side}`, rider.pedalX * x, crank[2], crank[3])
+		local knee = point(`RideKnee{side}`, 0.9 * x, saddle[2], grip[3] - 1.5) -- ahead, over the front wheel
+		control(`RideFoot{side}`, Enum.IKControlType.Position, `{side}UpperLeg`, `{side}Foot`, pedal, knee, 1)
+	end
+end
+
 -- On the vehicle: fixed under the rider, facing their way, at the vehicle's speed.
 local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boolean
 	local humanoid, root = humanoidOf(player)
@@ -511,10 +612,16 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	if not body then
 		return false
 	end
-	-- The riding pose sits low (Phase 6.2's animations), so the rider is raised onto the saddle
-	-- while riding; the bike hangs from the root at the raised height, its wheels on the ground.
+	-- The rider is raised onto the saddle while riding (an R15 rider's hips sit on its top; any
+	-- other rig goes up by seatRaise); the bike hangs from the root, its wheels on the ground.
 	local hip = s.hip or humanoid.HipHeight
 	local raisedHip = hip + vehicle.seatRaise
+	local rider = vehicle.rider
+	local drop = if rider and player.Character then hipsDrop(player.Character) else nil
+	local fit = (body:GetAttribute("RiderFit") :: number?) or 1
+	if rider and drop then
+		raisedHip = (rider.saddle[2] - rider.ground) * fit + drop - root.Size.Y / 2
+	end
 	local look = root.CFrame.LookVector
 	local flat = CFrame.lookAt(root.Position, root.Position + Vector3.new(look.X, 0, look.Z))
 	local feet = flat * CFrame.new(0, -(root.Size.Y / 2 + raisedHip), 0)
@@ -553,6 +660,9 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	table.insert(s.welds, mountWeld)
 	-- where the wheels touch the ground, from the root (the lean turns about it)
 	body:SetAttribute("GroundOffset", root.Size.Y / 2 + raisedHip)
+	if rider and drop and player.Character then
+		poseRider(player.Character, humanoid, frame, rider, fit, s)
+	end
 	body.Parent = player.Character
 	s.hip = hip
 	humanoid.HipHeight = raisedHip
