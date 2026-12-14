@@ -219,6 +219,49 @@ Play normally. Everything here is optional to the player, so check that it never
 | 7.7 | On Monday (00:00 UTC), open the card again. | New goals. The weeks completed and the gifts are still there. An unfinished week cost nothing. |
 | 7.8 | After a day or two of play, open Creator Hub → your game → Analytics. | The economy events (Cash, Gameplay and Shop), the `Levels` funnel, onboarding and the custom events (JobSeconds, CallAnswer and the rest) appear. |
 
+## Session 8: Milestone 11, Server Authority in the published game (about 60 minutes)
+
+Added 2026-12-13. **First publish** version 484 (File → Publish to Roblox): it has Server
+Authority on, with the whole map kept loaded. The game stays private. You need your account
+on a PC and your son's on a phone, in the same server, as in Session 1. Part A is one account,
+your phone.
+
+**A. On your phone, alone (about 25 minutes)**
+
+| # | Do this | Expected |
+|---|---|---|
+| 8.1 | Join on your phone. Time from tapping Play to being able to move. Then walk the performance route from Session 3 (B: apartments, Oak Ln, Birch Ct, Main St, park, Community Center), noting FPS and memory at each stop (Performance Stats, or `/console` → Memory). Note the phone model. | Steady and playable, ideally 30 FPS or better. These numbers are the baseline for Server Authority. |
+| 8.2 | Walk, run, jump, turn quickly, stop suddenly, on grass, pavement and stairs (the apartment steps). | Moves the moment you touch the thumbstick and stops when you let go. No rubber-banding (being pulled back), stutter or sliding. |
+| 8.3 | Ride the bike up and down Main St, turning and stopping. | The same: immediate, smooth, at bike speed. |
+| 8.4 | Open the full-screen phone while walking, then while riding. Try the thumbstick and jump button. Close it. | With the phone up, the thumbstick and jump button are gone and nothing moves (the bike rolls to a stop). They come back on close. |
+| 8.5 | Do a job with a tool (mowing, raking or the hose) and a dog walk. | Tools look and move as before; work counts; the dog follows. |
+| 8.6 | Stand on Main St for a minute. | Walkers and residents walk normally, cars drive and stop at the junctions. |
+| 8.7 | In the Grind Line app, set Preferred Work to a skill (say Animal Care). Leave, rejoin. | Still set to that skill. About half of calls are that kind of work (when your level allows). |
+
+**B. Shutdown during a delivery route (about 10 minutes, any device)**
+
+You need the bike with a basket or rack (a delivery route carries 2 or more packages).
+
+| # | Do this | Expected |
+|---|---|---|
+| 8.8 | Accept a delivery route (Maple Market, Threads or Hartwell) and deliver **one** package, not all. Note your bank balance just before. | — |
+| 8.9 | On a PC: Creator Hub → The Grind Line ([TESTING]) → the ⋯ menu → **Shut Down All Servers** (or **Restart Servers for Updates** if that's the one offered). You're disconnected. | You **don't** see "Your save was opened on another server". |
+| 8.10 | Rejoin. Open Bank. | A payment "Job: … (1 of N)" for the package delivered, paid once. Packages delivered went up by one. |
+
+**C. Two players (about 25 minutes, PC and phone, same server)**
+
+| # | Do this | Expected |
+|---|---|---|
+| 8.11 | Walk around each other, then side by side down Main St, then one follows the other closely. Each watches the other. | The other player moves smoothly on your screen: no jumping, freezing or sliding. |
+| 8.12 | One rides the bike past the other, then both ride together. | Smooth on both screens; seated and pedalling. |
+| 8.13 | Both take jobs at the same time (different houses), including one with a tool. | Both work normally; each sees the other working and their tool moving. |
+| 8.14 | Join a Running Club run together if one is on (or skip). | Both can follow the route and finish. |
+| 8.15 | Anything at all that feels slower, laggier or different from before. | Nothing. Write down anything. |
+
+**Afterwards:** send Claude your notes and the numbers. If Server Authority passes, Claude
+recommends keeping it on, and then prepares a second build with streaming at a normal radius,
+so you can walk the same route on the same phone (8.1) and compare.
+
 ## Sending the results
 
 Send Claude the session notes, the FPS and memory numbers with the phone model, the pacing log,

@@ -1,11 +1,11 @@
-# Master testing checklist: Milestones 3 to 8
+# Master testing checklist: Milestones 3 to 11
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
 Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
 the level unlocks in Part H; Milestone 7 (lifestyle) in Part I; Milestone 7A (bicycle cargo and
 delivery routes) in Part J; Milestone 7B (the phone) in Part K; Milestone 8 (social and community)
-in Part L.
+in Part L; Milestones 9 to 11 in Parts M, N and O.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -949,6 +949,36 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-C6 | Two accounts in the published game: the same weekly goals and featured skill, each with their own progress; an event counts for each player who finished it (guide 7.6) | ⏳ |
 | N-C7 | **Accepted limitation (2026-12-13):** two players finishing the same community event in a week whose goals include "Take part in a community event": it counts once for each finisher and not for anyone who left. The Studio two-player test ran in a week with no event goal; the one-player test passed (N-A6). Check in Studio or the published game in a week with the event goal (Event1 is in rotation) | ⏳ |
 | N-C8 | Preferred Work (approved 2026-12-13): in the Grind Line app, pick a skill; about half of calls lean to it when that work is free, other work still rings; during a course the course's skill comes first; "Any work" removes it; the choice is kept after rejoining the published game | ⏳ |
+
+## Part O: Milestone 11, Westbridge readiness
+
+Added 2026-12-13. Results in [MILESTONE_11_PLAN.md](MILESTONE_11_PLAN.md) section 8; the sorted list
+of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT.md).
+
+### O-A. Claude in Studio (one player)
+
+| # | What | Result |
+|---|---|---|
+| O-A1 | Performance baseline (11.1) | ✅ Recorded 2026-12-13, Studio, version 473 (figures, not a pass) |
+| O-A2 | The game with streaming on at a 160-stud radius: trees sway as they arrive (52 at spawn, 78 after walking out and back), the bike counter prompt, a mowing job at 12 Oak Ln, no errors (11.2) | ✅ 2026-12-13, Studio |
+| O-A3 | Server stability fixes (11.6): calls ring, a job starts, leaving ends cleanly, 265 Lune tests | ✅ 2026-12-13, Studio; the shutdown save itself is O8 |
+| O-A4 | Calls by district (11.7): a level-1 player still gets starter calls; Lune tests for a second district | ✅ 2026-12-13, Studio and Lune |
+| O-A5 | Server Authority trial (11.3–11.4): speed and teleport cheats undone; walking, bike, mowing, tool strokes, dog walk, phone, calls; NPCs and traffic after the route fix; no errors | ✅ 2026-12-13, Studio, one player |
+| O-A6 | Server Authority with everything kept loaded (radius 3,000): 14,901 parts loaded, cheats still undone, no errors; the route fix also works with it off | ✅ 2026-12-13, Studio, version 484 |
+
+### O-C. Still to test (⏳): your part (guide session 8)
+
+| # | What | Expected | Status | Blocks |
+|---|---|---|---|---|
+| O1 | Publish version 484 (Server Authority on) to the private experience | Published | ⏳ | Westbridge |
+| O2 | Phone: loading time, FPS and memory on the route (guide 8.1) | Steady, ideally 30 FPS or better | ⏳ | Westbridge |
+| O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (8.2–8.3) | No rubber-banding or stutter | ⏳ | Westbridge |
+| O4 | Phone: the full-screen phone hides the thumbstick and jump button and nothing moves; both come back (8.4, also row 5.9) | As described | ⏳ | Westbridge |
+| O5 | Jobs with tools, a dog walk, walkers, residents and traffic (8.5–8.6) | As before | ⏳ | Westbridge |
+| O6 | Two players see each other walking, riding and working smoothly (8.11–8.15) | Smooth on both screens | ⏳ | Westbridge |
+| O7 | Streaming at a normal radius, measured on the same phone route (a second build, after O2) | Compared with O2 | ⏳ | Westbridge |
+| O8 | A server shutdown mid-route pays the packages delivered, once, with no "save opened on another server" message (8.8–8.10) | As described | ⏳ | Westbridge |
+| O9 | Preferred Work kept after rejoining (8.7; also N-C8) | Same skill | ⏳ | Westbridge |
 
 ## Part E: deferred
 

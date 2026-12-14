@@ -1,6 +1,6 @@
 # Milestone 11 plan: Maplewood Internal Readiness (approved 2026-12-13)
 
-**State:** **approved 2026-12-13, in development.** Results are in section 8.
+**State:** **development complete 2026-12-13, closeout for your approval** ([MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT.md)). Results are in section 8. Server Authority is approved for the published test build (version 484); your published-game session (guide session 8) is still to do.
 
 **Your approval (2026-12-13):**
 - The plan is approved as proposed, with every decision in section 6 as recommended.
@@ -380,3 +380,40 @@ needed and weren't built.
 **Turning it on in the published game is your decision.** It turns streaming on too (the client
 was made ready for that in 11.2). In Studio, the trial's settings were put back: `AuthorityMode`
 Automatic and streaming off. The place wasn't saved during the trial.
+
+### Published Server Authority test build (approved 2026-12-13; place version 484, saved, not yet published)
+
+**Data isolation, confirmed.** [TESTING] The Grind Line is a separate, **private** experience
+(Open Cloud, 2026-12-13: visibility PRIVATE). Roblox keeps data stores per experience, and
+it's the only experience this project has, so nothing in it touches any other game's player data.
+
+**Streaming can't be off with Server Authority.** Roblox requires streaming to be on whenever
+`AuthorityMode` is Server, and setting Server turns it on. To still measure Server Authority on
+its own, streaming is on but **everything is kept loaded on every screen at all times**: both
+radii are 3,000 studs, and the farthest scenery is about 1,100 studs from the town centre. In
+Studio this loaded 14,901 parts, the same as with streaming off (about 14,800). Streaming's own
+effect (a smaller radius) is measured separately afterwards, on the same phone route.
+
+**Engine settings in version 484**
+
+| Setting | Before Milestone 11 (version 478) | Now (version 484) | How it was read |
+|---|---|---|---|
+| Workspace.AuthorityMode | Automatic | **Server** | script |
+| Workspace.StreamingEnabled | false | true (required by Server Authority) | script |
+| Workspace.StreamingTargetRadius | 1024 | 3000 (everything loaded) | script |
+| Workspace.StreamingMinRadius | 64 | 3000 (everything loaded) | script |
+| Workspace.StreamingIntegrityMode | Default | Default | script |
+| Workspace.StreamOutBehavior | Default | Default | script |
+| Workspace.NextGenerationReplication | off (Roblox's "Removed invalid attribute" note never appeared before the trial) | on (required) | from the docs; scripts can't read it |
+| Workspace.PlayerScriptsUseInputActionSystem | not known (scripts can't read it) | on (required) | from the docs |
+| Workspace.SignalBehavior | not known (scripts can't read it) | Deferred (required) | from the docs |
+| Workspace.UseFixedSimulation | not known (scripts can't read it) | on (required) | from the docs |
+| Models kept whole or always loaded (11.2): trees Atomic, the 4 shop counters and the starter studio Persistent; tree and room data attributes | — | unchanged since version 478 | script |
+
+**Rollback** (if the published test shows a problem): in Studio, select Workspace and set, in
+Properties, `AuthorityMode` Automatic, `StreamingEnabled` off, `StreamingTargetRadius` 1024,
+`StreamingMinRadius` 64, `NextGenerationReplication` off, `PlayerScriptsUseInputActionSystem`
+off, `SignalBehavior` Default and `UseFixedSimulation` off. Then save and publish. The code needs
+no change: everything built in Milestone 11 works with Server Authority off (tested in Studio).
+Version 478 in the place's version history is the last version saved with Server Authority off;
+it has the 11.2 streaming changes but not the later code, so restore it only as a last resort.
