@@ -13,8 +13,7 @@ Rows marked **(blocker)** decide whether Westbridge can be built on Server Autho
 ## Before you start (both sessions)
 
 **The build:** nothing to publish.
-- Version 509 is already the published version of the [TESTING] experience.
-- Version 512 in the version history is the same build, restored on 2026-12-14.
+- **Version 513** is the published version of the [TESTING] experience. It's the version 509 baseline (restored as 512 on 2026-12-14, then published again), checked by Claude.
 - Don't publish from Studio before testing unless Claude asks.
 
 **Your test save.** The shutdown test (Session 1, step 7) needs a delivery route, which needs:

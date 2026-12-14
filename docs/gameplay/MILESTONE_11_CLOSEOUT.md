@@ -9,6 +9,7 @@
 **State: development complete, for your approval.**
 - **Baseline:** place version **509**, the stable Maplewood baseline. It is published to the private [TESTING] experience.
 - **Restored:** after the Rojo incident (section 3), 509 was restored and saved again as version 512, with the same contents.
+- **Published:** you published again as **version 513** (2026-12-14). Claude checked the Studio build it came from: the map, trees, thinning, streaming, Server Authority, lighting and all 171 scripts match version 509 and the committed code. Version 513 is the build to test.
 - **Studio testing:** everything Claude can test in Studio has been done and passed, including O16 and P6 for this closeout.
 - **What's left:** your phone and two-player sessions. The tests that genuinely block building Westbridge are listed in section 5.
 

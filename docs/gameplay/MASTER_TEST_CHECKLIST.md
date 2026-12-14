@@ -975,7 +975,7 @@ MILESTONE_11_CLOSEOUT.md section 5) or **Launch** (needed before the public laun
 
 | # | What | Expected | Status | Blocks |
 |---|---|---|---|---|
-| O1 | Publish the Server Authority build to the private experience | Published | ✅ Version 509 is the published version (version history, 2026-12-14; restored as 512 after the Rojo incident, same build) | — |
+| O1 | Publish the Server Authority build to the private experience | Published | ✅ Version 513 is the published version (2026-12-14): the version 509 build, restored as 512 after the Rojo incident and published again; checked against 509 and the committed code | — |
 | O2 | Phone: loading time, FPS and memory on the route (final guide, Session 1 steps 1–2) | Steady, ideally 30 FPS or better | ⏳ | Westbridge |
 | O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (Session 1 step 3) | No rubber-banding or stutter | ⏳ | Westbridge |
 | O4 | Phone: the full-screen phone hides the thumbstick and jump button and nothing moves; both come back (Session 1 step 4; also row 5.9) | As described | ⏳ | Westbridge |
