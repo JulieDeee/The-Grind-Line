@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: reopened as a possible regression. Nothing has been changed.**
+**Status: reopened as a possible regression; side-by-side test approved and being set up. Nothing in production has been changed.**
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -108,30 +108,60 @@ Read from Roblox's own version list through Open Cloud (read-only), times in you
 | 6. Jitter and packet loss | Your 45 ms Wi-Fi result rules the connection out as the main cause. The diagnostic records ping spikes and loss alongside each pull. |
 | 7. Frame-time spikes | Not measurable on the phone yet: the diagnostic records frame time at each pull. |
 
-## 6. The side-by-side test in separate test places (needs your approval)
+## 6. The side-by-side test (approved 2026-12-14)
 
-Production is not touched at any point. Proposed:
+Production (The Grind Line, version 513) is never opened for editing, restored or published at any point.
 
-1. **You create a private test experience** in the Creator Dashboard (for example "Grind Line Test"). Only you can play it. It has its own saves: you start fresh there, and I can set the level for testing.
-2. **Copies of builds 504 and 513.** This needs one Open Cloud permission, granted by you in Assistant → MCP Permissions: **`legacy-asset:manage`**. With it, I download the two place files (about the size of the game, read-only, from Roblox). I then publish each into the test experience, one at a time. That also gives the byte-for-byte check of 509's scripts.
-3. **Four configurations,** each played on the same S21, same Wi-Fi, same route (apartments → tree line → Oak Lane → market, then the Threads route), 10 minutes each:
+### The four builds
 
 | | Build | Server Authority | Streaming minimum | Tells us |
 |---|---|---|---|---|
-| A | 504 (last good) | On | 3000 | Does the old build still behave today? If it pulls too, it's Roblox's side. |
-| B | 513 (current) | On | 512 | Reproduces it in the test experience |
+| A | 504 (last good) | On | 3000 | Does the old build still behave today? If it pulls too, it's Roblox's side, not ours. |
+| B | 513 (current) | On | 512 | Reproduces the pull in the test experience |
 | C | 513 | **Off** | 512 | Is Server Authority's correction what pulls you? |
-| D | 513 | On | **3000** | Is the streaming change the cause? |
+| D | 513 | On | **3000** | Is the streaming change (508) the cause? |
 
-4. **A diagnostic recorder, in the test copies only.** A small on-screen counter. On every pull it records:
-   - the phone's and the server's position and speed;
-   - the thumbstick direction against the actual movement;
-   - camera direction, frame time, ping and packet loss;
-   - whether parts nearby were streaming in or out.
+Each build gets the **diagnostic recorder** ([tools/b2-diagnostic](../../tools/b2-diagnostic/)). It exists only in the test copies: Rojo never syncs `tools/`, so it can't reach the live game. Tried in Studio:
+- normal walking, stopping, reversing, strafing and diagonals counted no pulls;
+- a forced sideways drag by the server was caught, with the gap between the phone and the server logged.
 
-   Afterwards you copy the log to me. This covers areas 2, 3, 5, 6 and 7 on the real phone, which Studio can't.
+### Steps
 
-**One thing you can check today with no changes:** play the same route on a computer, on Wi-Fi. If it pulls there too, touch input is ruled out.
+**You, once:**
+1. Grant the permission **`legacy-asset:manage`** in Roblox Studio's Assistant → MCP Permissions. It lets me download old versions of your own place. Tell me when it's on.
+
+**Me:**
+2. Download versions 504 and 513 of the place into `captures/b2-test/` (never committed).
+   - The files are your own place, read-only from Roblox, each about the size of the game.
+   - Then compare 513's scripts with the code on disk: the byte-for-byte check.
+
+**You:**
+3. Open a **second** Studio window: File → Open from File → `GrindLine_v504.rbxl`.
+   - Your production place stays open and untouched in the first window.
+
+**Me** (in that second window):
+4. Add the recorder and check the build's settings.
+
+**You:**
+5. **File → Publish to Roblox As… → Create new experience**, named **Grind Line Test**. It's private, only you can join.
+   - ⚠️ Never choose The Grind Line in this dialog.
+6. Play it on the S21, on Wi-Fi, for about 10 minutes: apartments → tree line (run along it both ways) → Oak Lane → the market, and back.
+   - A bar at the top counts pulls.
+   - Tap **Pulled!** whenever you feel one, even if the bar didn't count it.
+7. Tap **Log**. Tap into the text → Select all → Copy. Paste it to me, with the build letter.
+8. Repeat 3–7 for B, C and D. Each time you publish **into Grind Line Test** (Publish As → the existing test experience), replacing the previous build.
+   - For **C**, you switch Server Authority off in the Properties panel (Workspace → AuthorityMode). Scripts can't change it.
+   - For **D**, I set the streaming minimum to 3000.
+
+You start fresh at level 1 in the test experience. That's fine, because the pull happens on foot.
+
+**What decides it:**
+- A pulls → Roblox's side.
+- B pulls and D doesn't → the streaming change.
+- B pulls and C doesn't → Server Authority's corrections.
+- The logs show which: the phone and the server disagreeing about where you are, a finger still on the thumbstick, parts streaming in or out, or a frame-time spike.
+
+**Meanwhile, with no changes:** play the same route on a computer on Wi-Fi. If it pulls there too, touch input is ruled out.
 
 ---
 
