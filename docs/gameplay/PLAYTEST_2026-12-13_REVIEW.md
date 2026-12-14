@@ -63,3 +63,12 @@ course takes the place of Preferred Work while it lasts.
 Your report mentions no movement problems, which is a good sign. It can't be marked as passed
 yet. Still needed: rows 8.1 to 8.15 of the guide, including FPS and memory, the thumbstick under
 the full-screen phone, the shutdown pay, Preferred Work after rejoining, and two players.
+
+## Priority 1 results (approved 2026-12-13; Studio, place version 487, commit ff5eda7)
+
+| Fix | Tested in Studio | Result |
+|---|---|---|
+| Ride to mowing and dog walks | Accepted a mowing job and rode at bike speed; rode up to the lawn's edge: taken off the bike ("Mowing jobs are on foot") and the bike parked beside the lawn; Ride refused while mowing; after finishing, rode away. A dog walk accepted while riding: still riding on the way. | ✅ Studio. Note: arriving in the middle of a lawn (not possible when riding there normally) sends the bike to the Garage, since bikes never park in a work area. |
+| Own furniture first | 3 furniture pieces asked for 3 s after a new server started arrived in 0.4 s (before: about 15 s, after the whole catalogue). | ✅ Studio. The phone check is yours (furniture on a fresh server). |
+| Apartment 2B | Card: "Head to Maplewood Apts 2B · upstairs, back stairs". Pin: "Miss Reed · Apt 2B". The trail goes round the back and up the stair to 2B's door; the door is outlined in gold within about 6 m; in the hall the guide moves on to the room; arriving starts the job. Plates "1B · 2B" over the back door and "1B · 2B ↑" at the stair's foot. | ✅ Studio |
+| Shop light and dust | Before and after pictures of Spoke & Pedal sent for your approval. Not applied yet. | ⏳ Your approval |
