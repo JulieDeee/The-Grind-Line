@@ -1,4 +1,4 @@
--- B2 diagnostic v2 (TEST COPIES ONLY, never production): the server half.
+-- B2 diagnostic v3 (TEST COPIES ONLY, never production): the server half.
 -- * Ten times a second it sends each player what the SERVER thinks their character is doing
 --   (position, speed, steering, state, the server's frame rate), for the phone half to compare.
 -- * It saves everything the phone half records into this test experience's own data store
@@ -11,6 +11,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local BUILD = tostring(Workspace:GetAttribute("B2Build") or "?")
@@ -57,7 +58,10 @@ RunService.Heartbeat:Connect(function(dt)
 				humanoid.MoveDirection,
 				humanoid:GetState().Name,
 				serverFps,
-				worst
+				worst,
+				Stats:GetTotalMemoryUsageMb(),
+				#Players:GetPlayers(),
+				time() -- how long this server has been running
 			)
 		end
 	end

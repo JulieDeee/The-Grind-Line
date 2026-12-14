@@ -1,4 +1,4 @@
--- B2 diagnostic v2 (TEST COPIES ONLY, never production): the phone half.
+-- B2 diagnostic v3 (TEST COPIES ONLY, never production): the phone half.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in this test
 -- experience's data store. Nothing needs copying off the phone.
@@ -19,6 +19,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
@@ -84,8 +85,19 @@ local server = nil :: {
 }?
 local gapNow, gapWorst = 0, 0
 if stateEvent then
-	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst)
-		server = { at = at, pos = pos, vel = vel, move = move, state = state, fps = fps, worst = worst }
+	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst, mem, players, up)
+		server = {
+			at = at,
+			pos = pos,
+			vel = vel,
+			move = move,
+			state = state,
+			fps = fps,
+			worst = worst,
+			mem = mem or 0,
+			players = players or 0,
+			up = up or 0,
+		}
 		local mine = phoneAt(at)
 		if mine then
 			gapNow = flat(pos - mine).Magnitude
@@ -384,16 +396,21 @@ RunService.Heartbeat:Connect(function(dt)
 		)
 		if server then
 			line ..= string.format(
-				" | SERVER %s v %s steer %s %s sfps %d gap %s (worst %s)",
+				" | SERVER %s v %s steer %s %s sfps %d gap %s (worst %s) sworst %dms smem %d players %d up %d",
 				xz(server.pos),
 				f1(flat(server.vel).Magnitude),
 				xz(flat(server.move)),
 				server.state,
 				math.floor(server.fps + 0.5),
 				f1(gapNow),
-				f1(gapWorst)
+				f1(gapWorst),
+				math.floor(server.worst * 1000 + 0.5),
+				math.floor(server.mem + 0.5),
+				server.players,
+				math.floor(server.up)
 			)
 		end
+		line ..= string.format(" | mem %d", math.floor(Stats:GetTotalMemoryUsageMb() + 0.5))
 		if #names > 0 then
 			line ..= " | " .. table.concat(names, " ")
 		end
@@ -405,7 +422,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v2 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v3 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,

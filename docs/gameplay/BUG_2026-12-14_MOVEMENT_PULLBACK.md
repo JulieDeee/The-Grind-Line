@@ -287,6 +287,21 @@ Log `20261214-195520-B` (173 s): **clean.** No freeze (worst frame under 250 ms)
 - **What's not settled is why the phone froze, and whether 513 freezes more often.** One freeze in about 9½ minutes of B against none in about 24 minutes of A and D leans towards 513 with the 512 minimum, but it's well within chance.
 - **The freeze hit in the first minute after joining.** Short runs (join, walk out, down Oak Lane, leave after about 2 minutes) test that window several times for the same playing time.
 
+### This morning was different: constant pulls, not one
+
+Your description of this morning on the live game: pulled **every other second, about 50 times a minute**, on the bike and on foot. That's a constant disagreement between the phone and the server, not one freeze. None of the test runs came close. Two conditions this morning that the tests didn't have:
+
+1. **A live server that had been running for hours, with other players.** Every test run starts a brand-new, empty server. A server that falls behind over time (a leak, or too much going on) corrects everyone constantly.
+2. **A phone at about 1 GB of memory** (your live stats). A phone short of memory streams parts out and back in over and over. The 512 minimum (508) lets it drop far more than 3000 did, and under Server Authority every hitch is a pull.
+
+**Recorder v3** (test copies only) adds what's needed to tell these apart, on every sample:
+- the phone's memory;
+- the server's memory, its worst frame, how many players are in it and how long it has been running.
+
+The four test files are rebuilt with it.
+
+**Proposed run:** a **long session on B** (30 minutes or more, walking and riding) to reach this morning's conditions. Tap **Pulled!** as soon as the constant pulling starts. If it starts, the log will show whether the phone's memory, the server's health or neither changed when it began.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
