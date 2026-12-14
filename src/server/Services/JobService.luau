@@ -1547,7 +1547,12 @@ local function startWork(job: Job, site: Site)
 				or Groceries.targetSeconds(
 					(Vector3.new(at.X, 0, at.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude * 1.4
 				)
-			job.minSeconds = Groceries.minSeconds((at - from).Magnitude)
+			-- (2026-12-14) ridden all the way now: no sooner than the fastest vehicle could get there
+			local fastest = Vehicles.WALK_LIMIT
+			for _, vehicle in Vehicles.LIST do
+				fastest = math.max(fastest, vehicle.limit)
+			end
+			job.minSeconds = DeliveryRoute.minSeconds((at - from).Magnitude, fastest)
 		end
 		job.stopNames = {}
 		removeExtras(job) -- the bags on the counter are in the player's hands now
@@ -1904,8 +1909,8 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 		message = if message then `{message}  ·  {paid}` else `Route ended  ·  {paid}`
 	end
 	jobs[player] = nil
-	if job.parcels then
-		showOnBike(player, {})
+	if job.parcels or job.holding == false then
+		showOnBike(player, {}) -- (a single delivery's bag too, 2026-12-14)
 	end
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
@@ -2545,6 +2550,10 @@ local function clearSpots(player: Player, indices: unknown)
 			table.insert(refused, index) -- (a route) not in hands, still riding, or too soon
 			continue
 		end
+		if not job.parcels and step.kind == "Drop" and vehicleCheck(player) then
+			table.insert(refused, index) -- (a single delivery, 2026-12-14) handed over on foot
+			continue
+		end
 		local spot = job.spots[index]
 		local tool = job.gear.steps[s]
 		local reach = tool.reach + tool.ahead + REACH_SLACK
@@ -2608,7 +2617,7 @@ function JobService.isCargoRoute(job: Job): boolean
 	return job.parcels ~= nil
 end
 
--- How many of the player's route packages are on their bike now.
+-- How many of the player's route packages are on their bike now (a single delivery's bag too).
 function JobService.loadedCount(player: Player): number
 	local n = 0
 	local job = jobs[player]
@@ -2617,7 +2626,34 @@ function JobService.loadedCount(player: Player): number
 			n += 1
 		end
 	end
+	if job and not job.parcels and job.holding == false then
+		n += 1
+	end
 	return n
+end
+
+-- (2026-12-14, your call) A single delivery is ridden all the way. Once it's picked up, the bag
+-- rides in the bike's basket if one is fitted (otherwise it stays in hand), and comes back into
+-- hand when the player gets off. It's handed over on foot, as a route's packages are.
+local function moveBag(player: Player, job: Job)
+	if job.parcels or job.phase ~= "Working" or not JobService.isDelivery(job) then
+		return
+	end
+	local riding = vehicleCheck(player)
+	if riding and CargoService.bestCapacity(player) > 0 then
+		if job.holding ~= false then
+			EquipmentService.take(player)
+			job.holding = false
+		end
+		local order = Groceries.ORDERS[job.jobId]
+		showOnBike(player, { if order then order.carry else "ShoppingBag" })
+	else
+		if job.holding == false then
+			EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0)
+			job.holding = true
+		end
+		showOnBike(player, {})
+	end
 end
 
 -- The player got on or off their bike (or it was put away): the packages move.
@@ -2625,6 +2661,8 @@ function JobService.rideChanged(player: Player)
 	local job = jobs[player]
 	if job and job.parcels then
 		moveLoad(player, job)
+	elseif job then
+		moveBag(player, job)
 	end
 end
 
@@ -2651,8 +2689,8 @@ function JobService.dropFor(player: Player)
 	jobs[player] = nil
 	if job then
 		settlePartial(player, job) -- (a route: the delivered packages' shares, once)
-		if job.parcels then
-			showOnBike(player, {})
+		if job.parcels or job.holding == false then
+			showOnBike(player, {}) -- (a single delivery's bag too, 2026-12-14)
 		end
 		JobService.release(player, job.siteId)
 		EquipmentService.take(player)
@@ -2765,6 +2803,8 @@ function JobService.Start()
 						if job.parcels then
 							job.holding = true -- the stack is in hands (onto the bike if they rode up)
 							moveLoad(player, job)
+						else
+							moveBag(player, job) -- (a single delivery: into the basket if they rode up)
 						end
 						Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 						send(player)

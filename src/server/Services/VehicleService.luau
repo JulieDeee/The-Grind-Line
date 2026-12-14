@@ -121,17 +121,16 @@ local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRule
 		job = if job
 			then {
 				phase = job.phase,
-				-- (a delivery route, Milestone 7A, is ridden; a single delivery can be ridden to the
-				-- shop's counter (2026-12-13, your call) and is walked from the pickup to the door,
-				-- the timed part, so its tip and minimum times are unchanged)
+				-- (a delivery route, Milestone 7A, is ridden. 2026-12-14, your call: a single delivery
+				-- is ridden all the way too, to the counter and on to the door; the bag is handed over
+				-- on foot, as a route's packages are, and its minimum time is at the bike's speed)
 				-- (playtest 2026-12-13, your call) dog walks and mowing are ridden to as well: the
 				-- leash and the mower only come on arrival, and the work itself is on foot
-				onFoot = if JobService.isCargoRoute(job)
+				onFoot = if JobService.isDelivery(job)
 					then nil
 					elseif job.phase == "Travel" then nil
-					elseif JobService.isDelivery(job) then "Delivery"
 					else Vehicles.ON_FOOT[job.jobId],
-				rides = JobService.isCargoRoute(job),
+				rides = JobService.isDelivery(job),
 			}
 			else nil,
 		onEvent = EventService.isTakingPart(player),

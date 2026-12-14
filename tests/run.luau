@@ -4172,21 +4172,34 @@ test("vehicles: who can ride, and when", function()
 	eq(why({ onEvent = true }), "Event", "the Running Club is on foot")
 	eq(why({ job = { phase = "Travel" } }), "ok", "riding to a job")
 	eq(why({ job = { phase = "Working" } }), "Working", "off for the work")
-	-- (2026-12-13) a single delivery is ridden to the counter (VehicleService gives no onFoot while
-	-- travelling) and walked from the pickup (onFoot "Delivery" once working)
+	-- (2026-12-14, your call) a single delivery is ridden all the way, like a route: VehicleService
+	-- gives it no onFoot and `rides`, at the counter and on the way to the door
 	eq(why({ job = { phase = "Travel" } }), "ok", "ride to the shop's counter")
-	eq(why({ job = { phase = "Working", onFoot = "Delivery" } }), "Delivery", "the delivery itself is walked")
+	eq(why({ job = { phase = "Working", rides = true } }), "ok", "ride the bag to the door")
 	local vs = require("@lune/fs").readFile("src/server/Services/VehicleService.luau")
 	eq(why({ job = { phase = "Working", onFoot = "DogWalk" } }), "DogWalk", "dog walks are walked")
 	eq(why({ job = { phase = "Working", onFoot = "Mowing" } }), "Mowing", "mowing is walked")
-	-- (playtest 2026-12-13) every job is ridden to, a single delivery's walked from the pickup:
-	-- VehicleService gives no onFoot while travelling
+	-- every job is ridden to; deliveries (single or route) are ridden all the way
 	eq(
 		vs:find(
-			'elseif job%.phase == "Travel" then nil%s+elseif JobService%.isDelivery%(job%) then "Delivery"'
+			'onFoot = if JobService%.isDelivery%(job%)%s+then nil%s+elseif job%.phase == "Travel" then nil'
 		) ~= nil,
 		true,
-		"VehicleService: no on-foot rule on the way to any job"
+		"VehicleService: no on-foot rule on the way to any job, nor for any delivery"
+	)
+	eq(vs:find("rides = JobService%.isDelivery%(job%)") ~= nil, true, "VehicleService: every delivery rides")
+	-- the bag is handed over on foot (the server refuses it from the bike), and its minimum time is
+	-- at the fastest vehicle's limit
+	local js = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(
+		js:find('not job%.parcels and step%.kind == "Drop" and vehicleCheck%(player%)') ~= nil,
+		true,
+		"JobService: a single delivery's bag isn't handed over from the bike"
+	)
+	eq(
+		js:find("job%.minSeconds = DeliveryRoute%.minSeconds%(%(at %- from%)%.Magnitude, fastest%)") ~= nil,
+		true,
+		"JobService: a single delivery's minimum time is at bike speed"
 	)
 	-- the on-foot jobs are real jobs, and every delivery job starts with a Delivery route
 	for jobId, kind in Vehicles.ON_FOOT do
@@ -6693,11 +6706,8 @@ test("routes 7A.3: the Threads Route job, its pay by packages, eligibility and c
 	eq(VehicleRules.canRide(sit({ phase = "Working", rides = true })), true, "a route at its stops")
 	eq(VehicleRules.canRide(sit({ phase = "Travel", rides = true })), true, "a route on the way")
 	eq(select(2, VehicleRules.canRide(sit({ phase = "Working" }))), "Working", "other work on foot")
-	eq(
-		select(2, VehicleRules.canRide(sit({ phase = "Travel", onFoot = "Delivery" }))),
-		"Delivery",
-		"a single delivery walked"
-	)
+	-- (2026-12-14) a single delivery rides too, at the counter and on to the door
+	eq(VehicleRules.canRide(sit({ phase = "Working", rides = true })), true, "a single delivery ridden")
 	eq(VehicleRules.message("Loaded"), "Deliver your packages first", "put away refused while loaded")
 	-- partial pay: the delivered packages' shares only, which add up to the route's pay
 	local shares = DeliveryRoute.shares(135, { 45, 45, 45 })

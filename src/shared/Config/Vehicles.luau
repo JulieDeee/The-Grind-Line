@@ -98,9 +98,10 @@ Vehicles.PARK = {
 	reach = 10, -- studs: how close the player must be to get on a parked vehicle
 }
 
--- Jobs whose work is done on foot, with the reason the rider is given: dog walks and mowing (and
--- single deliveries, from the pickup). Since the playtest of 2026-12-13 (your call) every job can be
--- ridden to; the rider is taken off the bike when the work starts and can ride again afterwards.
+-- Jobs whose work is done on foot, with the reason the rider is given: dog walks and mowing. Since
+-- the playtest of 2026-12-13 (your call) every job can be ridden to; the rider is taken off the bike
+-- when the work starts and can ride again afterwards. (Deliveries, single or route, are ridden all
+-- the way since 2026-12-14, your call; the bag is handed over on foot.)
 Vehicles.ON_FOOT = {
 	DogWalking = "DogWalk",
 	GroupDogWalk = "DogWalk",

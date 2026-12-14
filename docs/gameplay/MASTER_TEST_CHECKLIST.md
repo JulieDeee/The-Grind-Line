@@ -992,6 +992,7 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O15 | Riding the bike: you and a second player watching | Seated on the saddle, hands on the grips, feet on the pedals; right foot down when stopped | ✅ Studio (one player) · ⏳ two players |
 | O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ⏳ |
 | O17 | Trees between the shops; shop lights and Floor Sweeping dust | No leaves inside the shops; shops lit; dust easy to see | ✅ Studio (trees, lights) · ⏳ phone (dust) |
+| O18 | (2026-12-14, your call) A single Grocery, Threads or Hardware delivery on the bike | Ride to the counter and on to the door. With a basket the bag rides in it (Put away refused: "Deliver your packages first"); without one it stays in hand. Not handed over from the bike: get off at the door. Pay and tip unchanged | ✅ Studio (grocery: refused while riding at the door, delivered after getting off, $54 with the tip) · ⏳ phone |
 
 ## Part E: deferred
 

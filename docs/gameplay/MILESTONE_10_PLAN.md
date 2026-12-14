@@ -177,6 +177,11 @@ to earn, spend, save and reinvest.
     times are unchanged.
   - In Studio, during a Hardware Delivery the bike rode to Hartwell (speed 26). After picking up
     the box, getting back on was refused with "Deliveries are on foot".
+  - **Changed 2026-12-14 (your call: "if you upgrade to a bike you should be able to ride your bike
+    to the deliveries"):** single deliveries are now ridden all the way. The bag rides in the
+    basket if one is fitted (otherwise in hand) and is handed over on foot at the door, as a
+    route's packages are. The minimum time is at the bike's limit (30 studs a second). Pay and the
+    tip are unchanged, so riding earns more per hour. Checklist O18.
 
 ### 10.1 results: what is measured
 

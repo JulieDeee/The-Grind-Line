@@ -940,7 +940,7 @@ function HudController.Start()
 		local done = if packages and atCounter
 			then "get off your bike and pick them up"
 			elseif packages then "get off your bike and hand it over"
-			elseif stepDef and stepDef.kind == "Drop" then "carry the bag to the front door"
+			elseif stepDef and stepDef.kind == "Drop" then "hand the bag over at the front door, on foot"
 			elseif stepDef and stepDef.kind == "Stop" then (if canMoveOn
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
