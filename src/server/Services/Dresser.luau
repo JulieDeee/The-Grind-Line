@@ -5,13 +5,17 @@
 --   * a 3D piece is a new accessory, sized to the wearer's head, torso, wrist or feet;
 --   * a 2D top or pants change the avatar's own Shirt or Pants template, remembering the original;
 --   * the avatar's own pieces that a worn piece stands in for (a hat under the cap, a layered jacket
---     under the denim jacket, layered shoes under the runners) are only hidden, never removed;
+--     under the denim jacket, layered shoes under the runners) are hidden, never removed; layered
+--     clothing is kept aside, out of the character, and put back (playtest 2026-12-13: Roblox
+--     doesn't draw the body under layered clothing, so made invisible it left a see-through hole);
 --   * with "Hide my hair under hats" on (the player's choice, off by default), hair is hidden the
 --     same way while a head piece is on.
 -- `undress` puts everything back exactly. Face, skin, body and other accessories are left alone.
 --
 -- Nothing added can collide, be touched, be hit by a query or weigh anything, so movement, jobs,
 -- tools, bikes and animations work as before.
+
+local ServerStorage = game:GetService("ServerStorage")
 
 local Dresser = {}
 
@@ -288,6 +292,41 @@ local function feet(character: Model): { { part: BasePart, size: Vector3, offset
 	return out
 end
 
+-- (playtest 2026-12-13) The avatar's own layered clothing taken off while a Threads piece covers
+-- it. Roblox doesn't draw the body under layered clothing, so hiding it (Transparency 1) left a see-
+-- through hole where the Threads top should show; it's kept out of the character instead.
+local stashes: { [Model]: Folder } = {}
+
+local function stash(character: Model, accessory: Accessory)
+	local folder = stashes[character]
+	if not folder then
+		local made = Instance.new("Folder")
+		made.Name = "DresserStash"
+		made.Parent = ServerStorage
+		folder = made
+		stashes[character] = made
+		character.AncestryChanged:Connect(function()
+			if not character:IsDescendantOf(game) and stashes[character] == made then
+				stashes[character] = nil
+				made:Destroy()
+			end
+		end)
+	end
+	accessory.Parent = folder
+end
+
+local function unstash(character: Model)
+	local folder = stashes[character]
+	if not folder then
+		return
+	end
+	stashes[character] = nil
+	for _, accessory in folder:GetChildren() do
+		accessory.Parent = character
+	end
+	folder:Destroy()
+end
+
 local function hideOwn(character: Model, covers: { Enum.AccessoryType }?)
 	if not covers then
 		return
@@ -296,7 +335,9 @@ local function hideOwn(character: Model, covers: { Enum.AccessoryType }?)
 		if accessory:IsA("Accessory") and not accessory:GetAttribute(PIECE) then
 			if table.find(covers, accessory.AccessoryType) then
 				local handle = accessory:FindFirstChild("Handle")
-				if handle and handle:IsA("BasePart") and handle:GetAttribute(HIDDEN) == nil then
+				if handle and handle:FindFirstChildOfClass("WrapLayer") then
+					stash(character, accessory)
+				elseif handle and handle:IsA("BasePart") and handle:GetAttribute(HIDDEN) == nil then
 					handle:SetAttribute(HIDDEN, handle.Transparency)
 					handle.Transparency = 1
 				end
@@ -333,6 +374,7 @@ end
 
 -- Everything from Threads off; the avatar exactly as it was (hair included).
 function Dresser.undress(character: Model)
+	unstash(character)
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(PIECE) then
 			child:Destroy()
