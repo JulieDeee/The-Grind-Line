@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Residents = require(ReplicatedStorage.Shared.Config.Residents)
 local Routine = require(ReplicatedStorage.Shared.Util.Routine)
+local LongText = require(ReplicatedStorage.Shared.Util.LongText)
 local JobService = require(script.Parent.JobService)
 
 local ResidentService = {}
@@ -54,7 +55,7 @@ local function publish(l: Live, plan: Routine.Plan)
 	l.plan = plan
 	l.token += 1
 	local token = l.token
-	l.state:SetAttribute("Plan", HttpService:JSONEncode(plan))
+	LongText.set(l.state, "Plan", HttpService:JSONEncode(plan)) -- (11.4) longer than an attribute allows
 	l.state:SetAttribute("Activity", plan.activity)
 	local left = Routine.duration(plan) - (now() - plan.t0)
 	task.delay(math.max(left, 0.1), function()

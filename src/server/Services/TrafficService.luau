@@ -31,6 +31,7 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Residents = require(ReplicatedStorage.Shared.Config.Residents)
 local Traffic = require(ReplicatedStorage.Shared.Config.Traffic)
 local Drive = require(ReplicatedStorage.Shared.Util.Drive)
+local LongText = require(ReplicatedStorage.Shared.Util.LongText)
 local PedestrianService = require(script.Parent.PedestrianService)
 local ResidentService = require(script.Parent.ResidentService)
 
@@ -103,7 +104,7 @@ end
 ----------------------------------------------------------------------------------------------------
 local function setMotion(v: Vehicle, t: number, a: number, vT: number)
 	v.motion = { t0 = t, s0 = v.s, v0 = v.v, a = a, vT = math.max(0, vT) }
-	v.state:SetAttribute("Motion", Drive.encode(v.serial, v.motion))
+	LongText.set(v.state, "Motion", Drive.encode(v.serial, v.motion)) -- (11.4) can pass 50 characters
 end
 
 local function leaveJunctions(v: Vehicle)
@@ -117,8 +118,8 @@ local function takeOff(v: Vehicle, t: number)
 	leaveJunctions(v)
 	v.route = nil
 	v.backAt = t + random:NextNumber(DISTRICT.vehicleRespawn[1], DISTRICT.vehicleRespawn[2])
-	v.state:SetAttribute("Route", "")
-	v.state:SetAttribute("Motion", "")
+	LongText.set(v.state, "Route", "")
+	LongText.set(v.state, "Motion", "")
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -230,7 +231,8 @@ local function comeIn(v: Vehicle, t: number, anywhere: boolean): boolean
 		for _, turn in route.turns do
 			table.insert(signals, { turn.s0, turn.s1, turn.dir })
 		end
-		v.state:SetAttribute(
+		LongText.set(
+			v.state,
 			"Route",
 			HttpService:JSONEncode({
 				serial = v.serial,

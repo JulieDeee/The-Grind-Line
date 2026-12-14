@@ -346,3 +346,37 @@ come from districts the player has reached (the level-1 starter shortcut stays i
 Nothing changes in Maplewood; checked in Studio, a level-1 player still gets starter calls (Floor
 Sweeping, Threads delivery). The eight steps Westbridge needs first, and where it goes (**your
 decision**, north recommended), are in that document.
+
+### 11.3–11.4 Server Authority trial (2026-12-13, Studio, one player; switched back off afterwards)
+
+You switched `AuthorityMode` to Server in Studio. That also turned on streaming (at the normal 1024
+radius), the newer replication, deferred signals, the Input Action System for player scripts and
+the fixed physics step. Then, in play tests:
+
+| Check | Result |
+|---|---|
+| A cheat setting its own walking speed to 100 | Put back to 16 by the server; the character didn't speed off |
+| A cheat teleporting itself 150 studs | Put back where it was |
+| Walking with the keyboard | Normal and immediate (about 23 studs in 2 s) |
+| The bike | Rides at bike speed with the pedalling animation |
+| Lawn mowing at 12 Oak Ln | The mower is pushed properly and mowing counts (17% after one short pass) |
+| Tool strokes (the rake and hose move on each screen) | Still work: the tool really moves on screen |
+| A dog walk | The dog follows 4.5 studs behind |
+| The phone (P), calls, accepting jobs, the job card | Work |
+| Residents, walkers and traffic | **Broke at first**: under Server Authority a text attribute holds at most 50 characters, and their routes are longer. **Fixed** (about an hour): the routes now travel as text values (`Util/LongText`), which works the same with Server Authority off. After the fix: no errors, NPCs walk and cars drive. |
+| Errors | None besides the one fixed above (and Studio's usual "no data stores in Studio" notes) |
+
+**Decision: Server Authority, not the fallback.** The rework was about an hour, far below the
+16-hour limit, and play didn't feel any less responsive in Studio (your own character is
+predicted on your screen, so moving is immediate). The server-side checks (Option B) aren't
+needed and weren't built.
+
+**Not tested yet, and needed before it goes live:**
+* On a real phone: the thumbstick and jump button hiding while the full-screen phone is up
+  (checklist 5.9; the newer input system may handle it differently) and how responsive it feels.
+* Two players at once: each sees the other walking, riding and working smoothly.
+* A published test: the same, with real network delay.
+
+**Turning it on in the published game is your decision.** It turns streaming on too (the client
+was made ready for that in 11.2). In Studio, the trial's settings were put back: `AuthorityMode`
+Automatic and streaming off. The place wasn't saved during the trial.

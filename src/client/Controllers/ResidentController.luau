@@ -22,6 +22,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
+local LongText = require(ReplicatedStorage.Shared.Util.LongText)
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -111,7 +112,7 @@ local function refreshIgnore()
 end
 
 local function readPlan(b: Body)
-	local json = b.state:GetAttribute("Plan")
+	local json = LongText.get(b.state, "Plan") -- (11.4) a StringValue, not an attribute
 	if type(json) == "string" then
 		local ok, plan = pcall(HttpService.JSONDecode, HttpService, json)
 		if ok then
@@ -452,8 +453,7 @@ local function add(state: Instance, group: Group)
 		distance = math.huge,
 	}
 	bodies[`{group.library}/{state.Name}`] = b
-	readPlan(b)
-	state:GetAttributeChangedSignal("Plan"):Connect(function()
+	LongText.onChanged(state, "Plan", function()
 		readPlan(b)
 	end)
 	if group == PEDESTRIANS then

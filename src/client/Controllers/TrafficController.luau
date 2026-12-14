@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Residents = require(ReplicatedStorage.Shared.Config.Residents)
 local Traffic = require(ReplicatedStorage.Shared.Config.Traffic)
 local Drive = require(ReplicatedStorage.Shared.Util.Drive)
+local LongText = require(ReplicatedStorage.Shared.Util.LongText)
 
 local TrafficController = {}
 
@@ -202,7 +203,7 @@ end
 -- Reading what the server sent
 ----------------------------------------------------------------------------------------------------
 local function readRoute(v: Vehicle)
-	local json = v.state:GetAttribute("Route")
+	local json = LongText.get(v.state, "Route") -- (11.4) StringValues, not attributes
 	if type(json) ~= "string" or json == "" then
 		v.serial, v.path, v.motion = nil, nil, nil
 		park(v)
@@ -231,7 +232,7 @@ local function readRoute(v: Vehicle)
 	v.turns = data.turns or {}
 	v.motion = nil
 	-- the motion may have come first
-	local text = v.state:GetAttribute("Motion")
+	local text = LongText.get(v.state, "Motion")
 	if type(text) == "string" then
 		local serial, m = Drive.decode(text)
 		if serial == v.serial then
@@ -241,7 +242,7 @@ local function readRoute(v: Vehicle)
 end
 
 local function readMotion(v: Vehicle)
-	local text = v.state:GetAttribute("Motion")
+	local text = LongText.get(v.state, "Motion")
 	if type(text) ~= "string" then
 		return
 	end
@@ -257,10 +258,10 @@ local function add(state: Instance)
 	end
 	local v: Vehicle = { state = state, turns = {}, wait = 0 }
 	vehicles[state] = v
-	state:GetAttributeChangedSignal("Route"):Connect(function()
+	LongText.onChanged(state, "Route", function()
 		readRoute(v)
 	end)
-	state:GetAttributeChangedSignal("Motion"):Connect(function()
+	LongText.onChanged(state, "Motion", function()
 		readMotion(v)
 	end)
 	readRoute(v)

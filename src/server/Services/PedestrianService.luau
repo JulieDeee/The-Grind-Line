@@ -29,6 +29,7 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local Pedestrians = require(ReplicatedStorage.Shared.Config.Pedestrians)
 local Routine = require(ReplicatedStorage.Shared.Util.Routine)
+local LongText = require(ReplicatedStorage.Shared.Util.LongText)
 local JobService = require(script.Parent.JobService)
 
 local PedestrianService = {}
@@ -262,7 +263,7 @@ local function publish(w: Walker, plan: Routine.Plan, crossings: { Crossing })
 	w.crossings = crossings
 	w.token += 1
 	local token = w.token
-	w.state:SetAttribute("Plan", HttpService:JSONEncode(plan))
+	LongText.set(w.state, "Plan", HttpService:JSONEncode(plan)) -- (11.4) longer than an attribute allows
 	w.state:SetAttribute("Activity", plan.activity)
 	local left = Routine.duration(plan) - (now() - plan.t0)
 	task.delay(math.max(left, 0.1), function()
