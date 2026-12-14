@@ -6,11 +6,19 @@
 
 **State:** development complete, **awaiting your review.**
 - Studio testing with one player is done and passed.
-- **The two-player Studio test hasn't been run.**
-  - The two-player test server still open in Studio was started before Milestone 10 and runs the
-    old code.
-  - I didn't stop it, because you opened it.
-  - That check is N-A9, and N-C6 in the published game.
+- **The two-player Studio test passed** (N-A9, 2026-12-13, version 470, a fresh test you started):
+  - Both players saw the same goals (Finish 10 assignments, Perfect on 2, 2 in a course or the
+    featured skill) and the same featured skill (Animal Care), each at 0.
+  - Player1's two perfect car washes counted only for Player1. Player2 stayed at 0.
+  - Player2's dog walk at 90% counted only for Player2: 1 assignment and 1 featured, not Perfect.
+    Its Animal Care XP was 63 (45 × 1.10 for 90% quality, then × 1.25 featured).
+  - Player1 finished all three goals. Each goal was announced once, then the Sunglasses gift.
+    Player2 still had 1/10, 1/2, 0/2 and no completed week.
+  - Player2 opening Player1's profile saw "1 week completed"; their own showed 0.
+  - This week has no event goal, so the event part wasn't repeated with two players. The
+    one-player test covered it (an event counts for whoever finishes it).
+  - No script errors; only the usual Studio data store notices.
+  - The two-account check in the published game is still N-C6.
 - Published-game and phone checks are open, as for Milestones 7–9.
 - **Two features wait for your approval** and aren't built:
   - Welcome Back;
@@ -82,7 +90,6 @@
 
 ## Still open (kept in the master checklist and the testing guide)
 
-- **N-A9:** two players in Studio with the Milestone 10 code.
 - **N-C1 to N-C6:**
   - analytics in Creator Hub;
   - the feel of course focus;

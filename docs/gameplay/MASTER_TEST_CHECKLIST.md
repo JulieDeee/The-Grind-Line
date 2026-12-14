@@ -934,7 +934,7 @@ changes in this milestone (the Car Wash's minimum time, 35 → 10 s, was your de
 | N-A7 | Economic framework (10.5): prices in hours-of-play bands, no compounding from employees, operating costs and offline income off, business balances private, and nothing in the game reads it yet | ✅ Lune |
 | N-A8 | 10.6 regression, everything together (version 469): all 22 changed files matched Studio; natural on-duty calls with no course: 0 of 7 car washes; during the course: 3 of 7; the course refused below skill level 3; a perfect car wash paid as before with analytics (pay, tip, times, onboarding); a purchase; weekly goal progress; no errors in the console | ✅ 2026-12-13 |
 | N-A10 | Your review requests (version 470): the cha-ching at volume 0.4; a Hardware Delivery ridden to Hartwell's counter, then "Deliveries are on foot" once the box was picked up | ✅ 2026-12-13 |
-| N-A9 | Two players in Studio (Milestone 10 code): the same goals and featured skill, separate progress | ⏳ not run; the open two-player test server predates Milestone 10 |
+| N-A9 | Two players in Studio (Milestone 10 code, version 470): the same goals and featured skill (Animal Care) for both; Player1's jobs counted only for Player1 and Player2's only for Player2; Player2's featured dog walk gave 63 Animal Care XP (45 × 1.10 × 1.25); Player1 finished the week and got the Sunglasses once while Player2 stayed unfinished; Player2 saw Player1's "1 week completed" on the profile; no errors. This week has no event goal, so the event part was covered by the one-player test (N-A6) | ✅ 2026-12-13 |
 
 ### N-C. Still to test (⏳): your part
 
