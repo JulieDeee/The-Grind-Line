@@ -1,5 +1,7 @@
 -- Generates the Maplewood greybox map as Rojo model files in map/.
--- Rojo syncs each file into Workspace.Map live, so Studio updates as soon as a file is written.
+-- (2026-12-14) Rojo no longer syncs these into Workspace.Map: the saved place is the source of truth
+-- (its trees are MeshParts this generator doesn't make). Bring a regenerated section in by hand
+-- with Insert from File; never TreeLine or Trees. See README.md, "Map".
 --
 --   lune run tools/build-map            -- all sections
 --   lune run tools/build-map Roads      -- one section

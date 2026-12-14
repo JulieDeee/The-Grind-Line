@@ -1,6 +1,6 @@
 # Milestone 11 plan: Maplewood Internal Readiness (approved 2026-12-13)
 
-**State:** **development complete 2026-12-13, closeout for your approval** ([MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT.md)). Results are in section 8. Server Authority is approved for the published test build (version 484); your published-game session (guide session 8) is still to do.
+**State:** **development complete 2026-12-13, closeout for your approval** ([MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT.md)). Results are in section 8. Server Authority is approved for the published test build (version 484); your published-game session (guide session 8) is still to do. **Updated 2026-12-14:** version 509 is the published baseline; its final settings are in MILESTONE_11_CLOSEOUT.md section 2, and your steps in MILESTONE_11_FINAL_TESTING.md.
 
 **Your approval (2026-12-13):**
 - The plan is approved as proposed, with every decision in section 6 as recommended.
@@ -394,7 +394,7 @@ radii are 3,000 studs, and the farthest scenery is about 1,100 studs from the to
 Studio this loaded 14,901 parts, the same as with streaming off (about 14,800). Streaming's own
 effect (a smaller radius) is measured separately afterwards, on the same phone route.
 
-**Engine settings in version 484**
+**Engine settings in version 484** (superseded: the final settings, version 509 with streaming min radius 512, are in MILESTONE_11_CLOSEOUT.md section 2)
 
 | Setting | Before Milestone 11 (version 478) | Now (version 484) | How it was read |
 |---|---|---|---|

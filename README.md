@@ -24,7 +24,7 @@ Install the **Rojo** plugin in Roblox Studio (Plugins → Manage Plugins, or `ro
    rojo serve
    ```
 2. In Studio, open `build/TheGrindLine.rbxl` (never another game), then in the Plugins tab open **Rojo**, set the port to **34880**, and click **Connect**. Check the confirmation shows **TheGrindLine** before accepting.
-3. Edit code in `src/`; Studio updates live. The map is generated from code too (see **Map** below).
+3. Edit code in `src/`; Studio updates live. Rojo syncs the code, lighting and materials only. The map (`Workspace.Map`) lives in the saved place; see **Map** below.
 
 ## Checks
 
@@ -52,7 +52,9 @@ The streets, lots and job sites are generated from code so they stay in Git. The
 lune run tools/build-map
 ```
 
-This rewrites `map/*.rbxmx` (Rojo syncs them into `Workspace.Map` live) and checks that every job site is within 25 seconds' walk of the spawn. To preview the layout from above without Studio:
+This rewrites `map/*.rbxmx` and checks that every job site is within 25 seconds' walk of the spawn.
+
+**Rojo doesn't sync the map** (since 2026-12-14). It used to, and on 2026-12-14 a reconnect replaced the Studio-made map with these older files: the MeshPart trees and the 15% tree-line thinning were undone and had to be restored from place version 509. The saved place is now the source of truth for `Workspace.Map`. To bring in a regenerated section, in Studio delete that one folder under `Workspace.Map`, then right-click `Workspace.Map` → **Insert from File…** and pick `map/<Section>.rbxmx`. **Never re-import `TreeLine` or `Trees`**: the place's trees are MeshParts with streaming settings and markers the generator doesn't make (see `docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md`). To preview the layout from above without Studio:
 
 ```powershell
 lune run tools/preview-map

@@ -966,19 +966,24 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O-A5 | Server Authority trial (11.3–11.4): speed and teleport cheats undone; walking, bike, mowing, tool strokes, dog walk, phone, calls; NPCs and traffic after the route fix; no errors | ✅ 2026-12-13, Studio, one player |
 | O-A6 | Server Authority with everything kept loaded (radius 3,000): 14,901 parts loaded, cheats still undone, no errors; the route fix also works with it off | ✅ 2026-12-13, Studio, version 484 |
 
-### O-C. Still to test (⏳): your part (guide session 8)
+### O-C. Still to test (⏳): your part
+
+**Updated 2026-12-14 for version 509** (the stable Maplewood baseline, published). Your steps are
+in [MILESTONE_11_FINAL_TESTING.md](MILESTONE_11_FINAL_TESTING.md) (two sessions), which replaces
+guide session 8. "Blocks" is either **Westbridge** (a genuine blocker for building it; see
+MILESTONE_11_CLOSEOUT.md section 5) or **Launch** (needed before the public launch).
 
 | # | What | Expected | Status | Blocks |
 |---|---|---|---|---|
-| O1 | Publish version 484 (Server Authority on) to the private experience | Published | ⏳ | Westbridge |
-| O2 | Phone: loading time, FPS and memory on the route (guide 8.1) | Steady, ideally 30 FPS or better | ⏳ | Westbridge |
-| O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (8.2–8.3) | No rubber-banding or stutter | ⏳ | Westbridge |
-| O4 | Phone: the full-screen phone hides the thumbstick and jump button and nothing moves; both come back (8.4, also row 5.9) | As described | ⏳ | Westbridge |
-| O5 | Jobs with tools, a dog walk, walkers, residents and traffic (8.5–8.6) | As before | ⏳ | Westbridge |
-| O6 | Two players see each other walking, riding and working smoothly (8.11–8.15) | Smooth on both screens | ⏳ | Westbridge |
-| O7 | Streaming at a normal radius, measured on the same phone route (a second build, after O2) | Compared with O2 | ⏳ | Westbridge |
-| O8 | A server shutdown mid-route pays the packages delivered, once, with no "save opened on another server" message (8.8–8.10) | As described | ⏳ | Westbridge |
-| O9 | Preferred Work kept after rejoining (8.7; also N-C8) | Same skill | ⏳ | Westbridge |
+| O1 | Publish the Server Authority build to the private experience | Published | ✅ Version 509 is the published version (version history, 2026-12-14; restored as 512 after the Rojo incident, same build) | — |
+| O2 | Phone: loading time, FPS and memory on the route (final guide, Session 1 steps 1–2) | Steady, ideally 30 FPS or better | ⏳ | Westbridge |
+| O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (Session 1 step 3) | No rubber-banding or stutter | ⏳ | Westbridge |
+| O4 | Phone: the full-screen phone hides the thumbstick and jump button and nothing moves; both come back (Session 1 step 4; also row 5.9) | As described | ⏳ | Westbridge |
+| O5 | Jobs with tools, a dog walk, walkers, residents and traffic (Session 1 step 5) | As before | ⏳ | Westbridge |
+| O6 | Two players see each other walking, riding and working smoothly (Session 2 steps 1–3) | Smooth on both screens | ⏳ | Westbridge |
+| O7 | Streaming comparison: target radius 3,000 against 1,024 on the same phone route (final guide, section C) | Compared | ⏸ Deferred until Westbridge's greybox exists: today almost everything is within about 1,100 studs, so the builds would measure about the same (closeout section 5) | — |
+| O8 | A server shutdown mid-route pays the packages delivered, once, with no "save opened on another server" message (Session 1 step 7) | As described | ⏳ | Launch |
+| O9 | Preferred Work and the rest of the save kept after rejoining (Session 1 step 8; also N-C8) | Same skill | ⏳ | Launch |
 
 ### O-D. Mobile playtest fixes (2026-12-13, docs/gameplay/PLAYTEST_2026-12-13_REVIEW.md)
 
@@ -990,11 +995,12 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O13 | Try on and buy the Leather Jacket (and other Threads tops) over your own avatar | The whole top shows, arms included; your own clothes come back after | ✅ Studio · ⏳ phone |
 | O14 | New in Maplewood card, turning the phone | Text clear of the Open buttons; the card fits after turning | ✅ Studio · ⏳ phone |
 | O15 | Riding the bike: you and a second player watching | Seated on the saddle, hands on the grips, feet on the pedals; right foot down when stopped | ✅ Studio (one player) · ⏳ two players |
-| O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ⏳ |
+| O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ✅ Studio (2026-12-14: at rider fit 0.72 the basket and rack sit at their full-size spots × 0.72, welded to the frame; 0.000 studs of movement over 35 frames of riding; pictures in captures/m11_closeout) · ⏳ phone |
 | O17 | Trees between the shops; shop lights and Floor Sweeping dust | No leaves inside the shops; shops lit; dust easy to see | ✅ Studio (trees, lights) · ⏳ phone (dust) |
 | O18 | (2026-12-14, your call) A single Grocery, Threads or Hardware delivery on the bike | Ride to the counter and on to the door. With a basket the bag rides in it (Put away refused: "Deliver your packages first"); without one it stays in hand. Not handed over from the bike: get off at the door. Pay and tip unchanged | ✅ Studio (grocery: refused while riding at the door, delivered after getting off, $54 with the tip) · ⏳ phone |
 | O19 | (2026-12-14, closeout) Furniture on a new server | Your own furniture is there when you arrive, not 15–30 s later; nobody sees pieces they don't own | ✅ Studio (ready 0.2 s after a new server starts, was 26.4 s; a given lamp was the only piece sent and shown) · ⏳ joining a server already running (two devices) · ⏳ phone |
 | O20 | (2026-12-14, closeout) Yellow trail from inside the apartment, a shop and outside | The trail appears each time; no leftovers on your character after many jobs | ✅ Studio (5 jobs in a row: apartment ×3, grocery, outside; one guide attachment at a time, removed each time) · ⏳ phone |
+| O21 | (2026-12-14, closeout) Rojo no longer manages `Workspace.Map`; the restored version 509 map and the committed code match Studio | Trees as in 509; every script identical to the files on disk | ✅ Studio (152 tree models, 482 MeshParts, 0 SpecialMesh, 23 in storage; all 171 scripts identical; a unit test keeps the map out of the Rojo project) |
 
 ## Part P: performance pass (2026-12-14, before Milestone 12)
 
@@ -1007,7 +1013,7 @@ Details: `docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md`.
 | P3 | Riding the bike all around town | No buildings or trees popping in; city skyline always there | ✅ Studio (worst case forced: nothing in town unloaded along 1,500 studs) · ⏳ phone |
 | P4 | Trail, job pin and deliveries while riding far | Trail redrawn as you go; pin stays | ✅ Studio (worst case) · ⏳ phone |
 | P5 | Another player's dog seen from far away, then up close | Dog walks with them again when they come back into view | ⏳ two devices |
-| P6 | Cash or stars change while the phone is lowered | The open app shows the new number when you raise the phone | ⏳ phone |
+| P6 | Cash or stars change while the phone is lowered | The open app shows the new number when you raise the phone | ✅ Studio (2026-12-14: Bank open at $1,234, phone lowered, cash set to $5,678, phone raised: $5,678 shown, the old amount nowhere) · ⏳ phone |
 | P7 | Memory over a long session on a low-memory phone | Can now fall when the phone runs short | ⏳ phone |
 | P8 | (your call, 15%) The north tree line from the street, the park and the air | Still a full, natural wooded row; no gaps | ✅ Studio (23 hidden back-row trees moved to storage; same five cameras) · ⏳ phone |
 

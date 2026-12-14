@@ -29,9 +29,6 @@
       }
     },
     "Workspace": {
-      "Map": {
-        "$path": "map"
-      },
       "Terrain": {
         "$properties": {
           "Decoration": true,

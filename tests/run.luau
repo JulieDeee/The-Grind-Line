@@ -8418,6 +8418,14 @@ test("the town generator keeps the 15% tree-line thinning", function()
 	)
 end)
 
+test("Rojo never manages Workspace.Map (it would overwrite the saved place's trees)", function()
+	local project = require("@lune/serde").decode("json", fs.readFile("default.project.json"))
+	local workspace = project.tree.Workspace
+	assert(workspace, "the project still sets Terrain under Workspace")
+	eq(workspace.Map, nil, "Workspace.Map is not in the Rojo project")
+	eq(workspace["$path"], nil, "Workspace itself isn't synced from a folder")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

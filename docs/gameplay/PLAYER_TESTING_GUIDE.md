@@ -221,6 +221,10 @@ Play normally. Everything here is optional to the player, so check that it never
 
 ## Session 8: Milestone 11, Server Authority in the published game (about 60 minutes)
 
+> **Replaced 2026-12-14** by [MILESTONE_11_FINAL_TESTING.md](MILESTONE_11_FINAL_TESTING.md): the
+> same checks for version 509 (already published), in two sessions, with exact measuring steps.
+> Use that guide; this section is kept for the record.
+
 Added 2026-12-13. **First publish** version 484 (File → Publish to Roblox): it has Server
 Authority on, with the whole map kept loaded. The game stays private. You need your account
 on a PC and your son's on a phone, in the same server, as in Session 1. Part A is one account,
