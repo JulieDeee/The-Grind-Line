@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: NOT fixed.** The streaming minimum went back to 3000 and was published as version 515 (2026-12-14, 21:11 UTC), but your first live play afterwards was still "so bad". Investigation continues; see "Live retest after 515".
+**Status: NOT fixed. Caught on the live game (2026-12-14, 22:00 UTC):** the connection between your phone and the server slowed from 30 ms to 2.6 s, while both the phone and the server ran smoothly. See "Live run 1". Whether the game itself or the connection is to blame is the next question.
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -442,6 +442,35 @@ So the 3.6 s freezes with the minimum at 512 were real, but they weren't the who
 - **Reading the logs needs "Enable Studio Access to API Services" turned on in the live game for a moment**, then off again, as for the save copy.
 - **Checked in a Studio playtest:** the bar runs and there are no recorder errors. Server Authority, the streaming minimum of 3000 and everything else are unchanged.
 - **To remove it:** delete both scripts and publish.
+
+### Live run 1 (version 517, recorder v4): caught
+
+Log `20261214-220020-v517-p1`: 213 s, alone on a brand-new server.
+
+- **Totals:** 100 corrections (12, 25, 23 and 40 per minute), 14 taps.
+- **The phone was smooth throughout.** No frame over 250 ms; most were 20–50 ms.
+- **The server was healthy throughout.** 59–60 FPS, worst frame 30 ms.
+
+| Time | Round trip (ping) | What happened |
+|---|---|---|
+| 0–100 s | **30–40 ms** | Clean apart from the start-up burst at 3–4 s (ping briefly 600 ms) |
+| 105–150 s | **180–600 ms**, with gaps | The server lagged 5–40 studs behind; corrections; your taps at 133, 136, 145, 146, 148–150 s |
+| 151–165 s | not recorded | Lost to the v4 upload-limit bug (see below) |
+| 166–174 s | **2,652 ms** | Your phone walked you about 90 studs; **the server still had you standing still**: your input wasn't reaching it |
+| 179 s | 200 ms | **A 65-stud pull-back** once it arrived; the gap was 92 studs |
+| 184–213 s | 100–540 ms | More corrections; your taps at 192, 196–198, 205–208, 212 s |
+
+**What this shows:** this time the pull-backs weren't caused by the phone freezing (no frame over 250 ms) or by the server (healthy).
+
+- **Your moves took up to 2.6 s to reach the server.** Server Authority then corrected you to where the server had you.
+- **Not yet known:** whether the connection itself slowed down (mobile network, signal), or the game sent and received so much that it clogged the connection.
+
+**A bug in recorder v4:** to protect the live game, the server ignored uploads that arrived less than 0.5 s apart. On a slow connection, the phone's 2-second batches arrive bunched together, so exactly the worst stretches were thrown away.
+
+**Recorder v5** (in the live game's Studio session, not yet published):
+- replaces that limit with a bucket: up to 30 uploads at once, refilling one per second;
+- adds the game's own network traffic to every sample (`net in … out …`, KB/s), which answers the question above;
+- shows "B2v5" on the bar.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 

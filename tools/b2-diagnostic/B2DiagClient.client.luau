@@ -1,4 +1,4 @@
--- B2 diagnostic v4: the phone half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v5: the phone half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in the
@@ -412,6 +412,15 @@ RunService.Heartbeat:Connect(function(dt)
 			)
 		end
 		line ..= string.format(" | mem %d", math.floor(Stats:GetTotalMemoryUsageMb() + 0.5))
+		-- How much the game is sending and receiving (KB/s), to tell the game clogging the
+		-- connection from the connection itself slowing down. Read in a pcall in case a phone
+		-- may not read them.
+		local okNet, inKbps, outKbps = pcall(function()
+			return Stats.DataReceiveKbps, Stats.DataSendKbps
+		end)
+		if okNet then
+			line ..= string.format(" net in %d out %d", math.floor(inKbps + 0.5), math.floor(outKbps + 0.5))
+		end
 		if #names > 0 then
 			line ..= " | " .. table.concat(names, " ")
 		end
@@ -423,7 +432,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v4 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v5 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,

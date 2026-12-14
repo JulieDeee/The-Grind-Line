@@ -1,4 +1,4 @@
--- B2 diagnostic v4: the server half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v5: the server half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- * Ten times a second it sends each player what the SERVER thinks their character is doing
 --   (position, speed, steering, state, the server's frame rate), for the phone half to compare.
@@ -18,7 +18,7 @@ local Workspace = game:GetService("Workspace")
 -- Test copies carry a "B2Build" letter; anywhere else the log is labelled with the place version.
 local BUILD = tostring(Workspace:GetAttribute("B2Build") or ("v" .. game.PlaceVersion))
 local joined = 0 -- players this server has logged, so two joining in the same second get separate logs
-local lastUpload: { [Player]: number } = {}
+local buckets: { [Player]: { tokens: number, at: number } } = {}
 
 local stateEvent = Instance.new("UnreliableRemoteEvent")
 stateEvent.Name = "B2DiagState"
@@ -139,11 +139,18 @@ upload.OnServerEvent:Connect(function(player, lines)
 	if type(lines) ~= "table" or #lines > 400 then
 		return
 	end
+	-- At most 30 uploads at once, refilling one a second (the phone sends one every 2 s). A
+	-- bucket, not a gap between uploads: on a slow connection the phone's uploads arrive bunched
+	-- together, and v4's half-second gap threw those away, exactly when they mattered most.
 	local now = os.clock()
-	if now - (lastUpload[player] or 0) < 0.5 then -- the phone sends every 2 s; ignore anything faster
+	local bucket = buckets[player] or { tokens = 30, at = now }
+	buckets[player] = bucket
+	bucket.tokens = math.min(30, bucket.tokens + (now - bucket.at))
+	bucket.at = now
+	if bucket.tokens < 1 then
 		return
 	end
-	lastUpload[player] = now
+	bucket.tokens -= 1
 	local session = sessionFor(player)
 	for _, line in lines do
 		if type(line) == "string" and #line <= 800 then
@@ -170,7 +177,7 @@ end)
 Players.PlayerRemoving:Connect(function(player)
 	local session = sessions[player]
 	sessions[player] = nil
-	lastUpload[player] = nil
+	buckets[player] = nil
 	if session then
 		save(session)
 	end
