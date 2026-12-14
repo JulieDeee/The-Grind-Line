@@ -1009,6 +1009,7 @@ Details: `docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md`.
 | P5 | Another player's dog seen from far away, then up close | Dog walks with them again when they come back into view | ⏳ two devices |
 | P6 | Cash or stars change while the phone is lowered | The open app shows the new number when you raise the phone | ⏳ phone |
 | P7 | Memory over a long session on a low-memory phone | Can now fall when the phone runs short | ⏳ phone |
+| P8 | (your call, 15%) The north tree line from the street, the park and the air | Still a full, natural wooded row; no gaps | ✅ Studio (23 hidden back-row trees moved to storage; same five cameras) · ⏳ phone |
 
 ## Part E: deferred
 

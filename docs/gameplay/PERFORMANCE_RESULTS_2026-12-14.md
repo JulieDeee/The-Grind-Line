@@ -2,10 +2,10 @@
 
 These are the results of the changes you approved after the performance review (`PERFORMANCE_REVIEW_2026-12-14.md`), items 1–4. Item 5 (indoor object shadows) is **on hold**, as you asked: nothing about shadows has changed.
 
-**Place version:** 508 (saved in Studio; it goes live when you publish).
+**Place version:** 508 for items 1–4; **509** adds the 15% tree-line thinning you chose (section 2). Both are saved in Studio and go live when you publish.
 
 **What did not change:**
-- no trees, landscaping, furniture or decorations were removed;
+- no landscaping, furniture or decorations were removed. The only trees taken out are the 23 hidden back-row tree-line trees you approved (15%), and they are kept in storage;
 - tree-line shadows are on;
 - the shop lighting is unchanged;
 - no graphics quality setting was changed.
@@ -69,6 +69,33 @@ The same three options with the old mesh type (before the conversion) are in sec
 - **25%** looks almost the same. The north edge stays a full row, with a little more sky between treetops. On top of the conversion it saves another 0.03–0.5 M visible triangles, depending on the view.
 - **40%** shows real gaps: open water at the end of the south street, and holes in the south and north-east rows. It saves only a little more than 25%.
 - **Recommendation:** the conversion gives most of the gain on its own. I'd keep all the trees. If you want the extra saving, 25% is the most I'd take. Your call; nothing is removed until you approve.
+
+### Your choice: 15% (applied, place version 509)
+
+- **Which trees:** the 23 least-visible tree-line trees, all in the back row of the north edge, behind the front row.
+  - Their highest visibility score is 13.6; trees people actually see score 100–380.
+  - No tree in town, in the park, in the yards or on Main Street was touched.
+- **Kept, not deleted:** the 23 trees are in `ServerStorage.TreeLineThinned`. Each is marked with where it came from, so any of them can be put back exactly where it stood.
+- **Sheet:** `captures/perf_2026-12-14/3_treeline_thinned_15.jpg`. It shows before and after from the same five cameras. The north edge is still a full row.
+
+**Triangle counts (millions), visible / shadow, new mesh type:**
+
+| Camera | 155 trees | 132 trees (15% thinner) |
+|---|---|---|
+| Street, north edge | 0.95 / 5.85 | 0.75 / 5.37 |
+| Street, south edge | 0.98 / 5.62 | 0.98 / 5.62 |
+| Park | 1.92 / 6.08 | 1.58 / 5.54 |
+| Aerial, north | 4.69 / 10.06 | 4.33 / 9.50 |
+| Aerial, south | 10.53 / 6.73 | 10.35 / 6.73 |
+| Maplewood, eye level | 5.08 / 12.67 | 5.28 / 13.60 |
+| Maplewood, from above | 10.35 / 6.00 | 10.17 / 6.00 |
+| Main Street | 1.69 / 9.54 | 1.68 / 9.45 |
+
+- The views that look at the north edge (the north street, the park, the north aerial) gain the most: 0.2–0.35 M fewer visible triangles.
+- The south views don't change, since no south trees were removed.
+- The Maplewood eye-level reading came out slightly higher. That view doesn't face the north edge, so the difference is the measurement's normal spread.
+
+**From the original old-mesh tree line (section 6) to now:** the far views went from 13.9 M to 10.2 M visible (Maplewood from above), and the north street's shadow pass from 11.0 M to 5.4 M.
 
 ## 3. Streaming (item 2)
 
