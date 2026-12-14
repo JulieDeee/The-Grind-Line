@@ -131,13 +131,14 @@ retire one, take it off sale in the Creator Dashboard.
   shrunk copies are in `wallpapers/upload/` and the product icons in `wallpapers/upload/icons/` (not
   committed, like the rest of `wallpapers/`).
 - **The Wallpapers app** (new phone app, open from level 1, green): three sections, Free, Buy with
-  cash and Robux. Tap a picture to see it large, then **Use this wallpaper**, **Buy for $1,000** or
+  cash and Robux. Tap a picture to see it large, then **Use this wallpaper**, **Buy for $300** or
   **Buy for R$ 5**. Owned ones show Use, never Buy; the one in use has a green outline and an "In
   use" tag.
 - **Home screen:** the wallpaper in use fills the phone's home screen, with a soft dark shade at the
   top and bottom so the clock, the Bank card and the app names stay readable on bright pictures.
-- **Cash price:** $1,000 each for now (`Wallpapers.CASH_PRICE`, one number to change). At the
-  economy model's beginner pace that is about an hour of work at level 1. Bought ones show in the Bank
+- **Cash price:** $300 each (your choice, 2026-12-13; `Wallpapers.CASH_PRICE`, one number to change). At the
+  economy model's beginner pace that is about 20 minutes of work at level 1, in line with the
+  furniture ($25–$300) and the tools ($100–$350). Bought ones show in the Bank
   as "Wallpaper Purchase: <name>".
 - **Robux:** the server asks Roblox for the product's purchase prompt; when Roblox sends the receipt
   the server grants the wallpaper once per purchase (it remembers the purchase id), puts it on the
@@ -148,7 +149,7 @@ retire one, take it off sale in the Creator Dashboard.
   save). New players start on Green Ribbons.
 
 **Tested in Studio (2026-12-13):** the list, the cash and Robux sections and the large-picture page
-look right; a cash purchase took $1,000 once with a Bank entry; buying it again, buying without
+look right; a cash purchase took the price once with a Bank entry; buying it again, buying without
 enough cash, and using a Robux wallpaper not owned were all refused with a message; a made-up Robux
 receipt granted Chrome Wave and put it on the phone; the same receipt again granted nothing more; a
 receipt for an unknown product was refused; Puppy Pile on the home screen stays readable.

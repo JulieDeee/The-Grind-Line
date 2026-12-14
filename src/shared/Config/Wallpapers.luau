@@ -27,8 +27,9 @@ local Wallpapers = {}
 -- The wallpaper every phone starts with (the user's pick, "for now", 2026-12-13).
 Wallpapers.DEFAULT = "GreenRibbons"
 
--- Cash price of every Cash wallpaper (the user's suggested range was $1,000 to $3,000).
-Wallpapers.CASH_PRICE = 1000
+-- Cash price of every Cash wallpaper ($300, the user's choice on 2026-12-13: in line with the
+-- furniture and tools, about 20 minutes of work for a new player).
+Wallpapers.CASH_PRICE = 300
 -- Robux price of every Robux wallpaper (each developer product is set to this in Creator Hub).
 Wallpapers.ROBUX_PRICE = 5
 
@@ -144,7 +145,7 @@ function Wallpapers.ofKind(kind: Kind): { Wallpaper }
 	return out
 end
 
--- "Free", "$1,000" or "R$ 5".
+-- "Free", "$300" or "R$ 5".
 function Wallpapers.priceText(w: Wallpaper): string
 	if w.kind == "Free" then
 		return "Free"

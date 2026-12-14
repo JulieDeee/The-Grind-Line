@@ -8279,7 +8279,8 @@ test("wallpapers: 10 free, 10 cash, 15 Robux, unique ids, pictures and products"
 	eq(Wallpapers.get(Wallpapers.DEFAULT).kind, "Free", "the default is free")
 	eq(Wallpapers.forProduct(123), nil, "unknown product")
 	eq(Wallpapers.get(5), nil, "not a string")
-	eq(Wallpapers.priceText(Wallpapers.get("PaintSplash")), "$1,000", "cash price text")
+	eq(Wallpapers.CASH_PRICE, 300, "the user's price")
+	eq(Wallpapers.priceText(Wallpapers.get("PaintSplash")), "$300", "cash price text")
 	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), "R$ 5", "Robux price text")
 	eq(Wallpapers.priceText(Wallpapers.get("SprayWall")), "Free", "free price text")
 end)
@@ -8288,7 +8289,7 @@ test("wallpapers: buying with cash, using, never twice", function()
 	local function lookup(id: string)
 		return Wallpapers.get(id)
 	end
-	local data: any = { Cash = 1500, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
+	local data: any = { Cash = 450, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
 	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "GreenRibbons", "the default")
 	local splash = Wallpapers.get("PaintSplash")
 	eq(WallpaperSave.owns(data, splash), false, "not owned yet")
@@ -8303,24 +8304,24 @@ test("wallpapers: buying with cash, using, never twice", function()
 	-- free and Robux ones aren't sold for cash
 	eq(select(2, WallpaperSave.buy(data, Wallpapers.get("MegaShark"), 1)), "NotForSale", "free")
 	eq(select(2, WallpaperSave.buy(data, Wallpapers.get("ChromeWave"), 1)), "NotForSale", "Robux")
-	eq(data.Cash, 1500, "nothing taken")
+	eq(data.Cash, 450, "nothing taken")
 	-- buy
 	ok = WallpaperSave.buy(data, splash, 42)
 	eq(ok, true, "bought")
-	eq(data.Cash, 500, "price taken")
-	eq(data.Wallpapers.Owned.PaintSplash.price, 1000)
+	eq(data.Cash, 150, "price taken")
+	eq(data.Wallpapers.Owned.PaintSplash.price, 300)
 	eq(data.Wallpapers.Owned.PaintSplash.currency, "Cash")
 	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "PaintSplash", "on the phone at once")
 	-- never twice
 	ok, reason = WallpaperSave.buy(data, splash, 43)
 	eq(ok, false)
 	eq(reason, "Owned")
-	eq(data.Cash, 500, "not charged again")
+	eq(data.Cash, 150, "not charged again")
 	-- not enough cash
 	ok, reason = WallpaperSave.buy(data, Wallpapers.get("SkatePark"), 44)
 	eq(ok, false)
 	eq(reason, "Funds")
-	eq(data.Cash, 500)
+	eq(data.Cash, 150)
 	-- a broken balance is refused
 	local broken: any = { Cash = 0 / 0, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
 	eq(select(2, WallpaperSave.buy(broken, splash, 1)), "Funds", "NaN cash")
