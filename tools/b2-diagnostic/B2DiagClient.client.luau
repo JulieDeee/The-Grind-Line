@@ -1,4 +1,4 @@
--- B2 diagnostic v7: the phone half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v8: the phone half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in the
@@ -87,7 +87,7 @@ local server = nil :: {
 }?
 local gapNow, gapWorst = 0, 0
 if stateEvent then
-	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst, mem, players, up)
+	stateEvent.OnClientEvent:Connect(function(at, pos, vel, move, state, fps, worst, mem, players, up, send)
 		server = {
 			at = at,
 			pos = pos,
@@ -99,6 +99,7 @@ if stateEvent then
 			mem = mem or 0,
 			players = players or 0,
 			up = up or 0,
+			send = send or -1,
 		}
 		local mine = phoneAt(at)
 		if mine then
@@ -461,7 +462,7 @@ RunService.Heartbeat:Connect(function(dt)
 		)
 		if server then
 			line ..= string.format(
-				" | SERVER %s v %s steer %s %s sfps %d gap %s (worst %s) sworst %dms smem %d players %d up %d",
+				" | SERVER %s v %s steer %s %s sfps %d gap %s (worst %s) sworst %dms smem %d players %d up %d sends %d",
 				xz(server.pos),
 				f1(flat(server.vel).Magnitude),
 				xz(flat(server.move)),
@@ -472,7 +473,8 @@ RunService.Heartbeat:Connect(function(dt)
 				math.floor(server.worst * 1000 + 0.5),
 				math.floor(server.mem + 0.5),
 				server.players,
-				math.floor(server.up)
+				math.floor(server.up),
+				math.floor(server.send + 0.5)
 			)
 		end
 		line ..= string.format(" | mem %d", math.floor(Stats:GetTotalMemoryUsageMb() + 0.5))
@@ -505,7 +507,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v7 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v8 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,

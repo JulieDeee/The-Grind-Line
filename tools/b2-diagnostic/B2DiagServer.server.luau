@@ -1,4 +1,4 @@
--- B2 diagnostic v7: the server half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v8: the server half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- * Ten times a second it sends each player what the SERVER thinks their character is doing
 --   (position, speed, steering, state, the server's frame rate), for the phone half to compare.
@@ -47,6 +47,11 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	elapsed = 0
 	local serverFps = frames / math.max(frameTime, 1e-3)
+	-- (v8) What the server is sending in all (KB/s): with one player on the server, what that phone
+	-- receives (a phone can't read its own receive figure). Read in a pcall in case it's refused.
+	local okSend, sendKbps = pcall(function()
+		return Stats.DataSendKbps
+	end)
 	local worst = worstFrame
 	frames, frameTime, worstFrame = 0, 0, 0
 	for _, player in Players:GetPlayers() do
@@ -65,7 +70,8 @@ RunService.Heartbeat:Connect(function(dt)
 				worst,
 				Stats:GetTotalMemoryUsageMb(),
 				#Players:GetPlayers(),
-				time() -- how long this server has been running
+				time(), -- how long this server has been running
+				if okSend then sendKbps else -1
 			)
 		end
 	end

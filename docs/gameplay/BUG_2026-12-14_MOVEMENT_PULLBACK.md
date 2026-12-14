@@ -529,6 +529,31 @@ Log `20261214-231148-v519-p1`: 362 s, 58 corrections, 5 taps.
 - **Checked in a Studio playtest of the live game**, with Studio API access confirmed off first. A forced 0.8 s freeze, 3,000 labels built on one screen, was logged as `LONG 776ms | … frame before: gui:FreezeTest 3001`.
 - **In the live game's Studio session; not published yet.** Server Authority and everything else are unchanged.
 
+### Live run 4 (version 519, recorder v6; v7 wasn't published yet): the slow-downs again
+
+Log `20261214-232538-v519-p1`: 483 s, 81 corrections, 6 taps. You felt "a freeze", but **no phone frame went over 250 ms**.
+
+| Time | Ping | Corrections | Taps |
+|---|---|---|---|
+| 10–20 s | up to 493 ms | 18 | 4 |
+| 150–156 s, on the bike | up to 592 ms (gap 24 studs) | 58 | 1 (and 1 at 162 s) |
+
+So what felt like a freeze was **your character not answering while the connection was slow**. These slow-downs have now shown up in every live session (runs 1–4), on Wi-Fi and on mobile data. The 3.6 s phone freeze is the rarer trigger.
+
+**Recorder v8** (in the live game's Studio session, not yet published; it includes v7):
+- **The server sends `Stats.DataSendKbps`** (what it sends in all, KB/s) with each update.
+- **The phone logs it as `sends N`** on the SERVER part of every sample. With one player on the server, that's what the phone receives, which the phone can't read for itself.
+- **Checked:** a server script may read it (20 KB/s in a Grind Line Test playtest).
+
+### Found along the way: the bike placed backwards (a separate bug)
+
+- **What you saw:** "I face forward but the bike is backwards", almost every time.
+- **Why:** the Bicycle asset is one part, and its model has no PrimaryPart. So the model's pivot doesn't follow it while it's ridden: the part is welded to you and turns with you, but the pivot stays put.
+- **What goes wrong:** the next `placeBody` (parking, or getting back on) lines the stale pivot up with your facing. The bike is then placed turned by however much you turned on the last ride. A ride out and back is about 180°.
+- **Reproduced in Studio** on a throwaway copy of the asset: after a simulated 180° ride, it was placed **180° off**.
+- **The fix:** before placing, reset `WorldPivot` from the frame part (`main.CFrame * pivotFromMain`). With it, the bike was placed **0° off**.
+- **Not applied yet:** it waits for your OK.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
