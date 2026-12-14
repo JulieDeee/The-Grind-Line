@@ -70,3 +70,13 @@ shows them all. You took four car pictures out (they could fail Roblox's check f
 Night Drift, Garage Glow, Euro Tuner and Midnight Muscle, now in `wallpapers/not_used/removed_cars/`.
 Track Day and Autobahn Blur stay. The four replacements have no cars. Wallpapers whose first try
 looked like a real car or had writing were made again; the first tries are in `wallpapers/not_used/`.
+
+### Cute set for coins (your request, 2026-12-13)
+
+For younger players: Puppy Pile, Kitten Garden, Bunny Cloud, Puppy Balloons and Panda Treats, all
+for in-game cash. The coin wallpapers are now **C01–C10** (10 for cash), the Robux ones R01–R15, plus
+the free defaults D1–D3: 28 in all. Two extra bunny versions are in `wallpapers/not_used/extra_bunnies/`.
+
+Developer products for the 15 Robux wallpapers: Studio's Open Cloud access needs the
+**developer-product:write** permission turned on (Assistant Settings → MCP Permissions) before
+Claude can create them. Universe id 10782431348.
