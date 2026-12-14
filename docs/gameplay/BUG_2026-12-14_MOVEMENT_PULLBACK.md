@@ -193,6 +193,7 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 | 5 | **D** (513, minimum 3000) | 607 s | **v2** | 0 | **0** | 2 (both under 3 studs) | **B's route** (Oak Lane at 34 s, past number 12 at 35 s): no freeze, phone and server never more than 1.8 studs apart |
 | 6 | **B** (513) | 173 s | **v2** | 0 | **0** | 1 (small) | B's route again: **no freeze**, gap at most 2.6 studs |
 | 7 | **B** (513), **your real save** | 363 s | **v3** | 1 | **5** (7, 46, 48, 49, 49 s) | **105** (102 in the first minute) | **3.6 s freeze at 31.7 s**, then the server ran 3.6 s behind: a 74-stud yank and ~100 corrections. **Reproduces this morning** |
+| 8 | **B** (513), your real save | 243 s | v3 | 1 (brief) | 0 | 4 (all small) | Meant to be D, but the server started 4 s before D's publish finished, so it ran B. **No freeze**. Phone memory 1,201–1,483 MB |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -344,7 +345,7 @@ Your live save, from the account your phone uses, was copied into Grind Line Tes
 
 | Build | Runs | Freezes |
 |---|---|---|
-| B (513, minimum 512) | 3 | 2 |
+| B (513, minimum 512) | 4 (2 with your real save) | 2 |
 | A (504) | 1 (14 min) | 0 |
 | D (513, minimum 3000) | 1 (10 min) | 0 |
 
