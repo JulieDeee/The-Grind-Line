@@ -404,6 +404,15 @@ What the remaining corrections were:
 
 So the 3.6 s freezes with the minimum at 512 were real, but they weren't the whole story, or not the main part of it.
 
+### Back to back, about 20 minutes later: both clean
+
+- You played Grind Line Test (build D with the recorder) and then the live game (515), on the same Wi-Fi as the bad live play: **"they both seemed clean"**.
+- So **the same live build was bad and then fine**, about 20 minutes apart, on the same Wi-Fi. That rules out the build, the network and the recorder as the whole cause.
+- **The two bad live sessions have one thing in common: both were the first play straight after a publish.**
+  - This morning: 30 minutes fine on 504, then you published 509, rejoined, and it was bad.
+  - This afternoon: you published 515, joined straight away, and it was bad.
+- A fresh server, or the phone loading a new version, may be what goes wrong in those first minutes. **This is a lead to test, not a finding yet.**
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
