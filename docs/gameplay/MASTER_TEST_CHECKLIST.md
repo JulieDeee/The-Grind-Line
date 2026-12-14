@@ -977,7 +977,7 @@ MILESTONE_11_CLOSEOUT.md section 5) or **Launch** (needed before the public laun
 |---|---|---|---|---|
 | O1 | Publish the Server Authority build to the private experience | Published | ✅ Version 513 is the published version (2026-12-14): the version 509 build, restored as 512 after the Rojo incident and published again; checked against 509 and the committed code | — |
 | O2 | Phone: loading time, FPS and memory on the route (final guide, Session 1 steps 1–2) | Steady, ideally 30 FPS or better | ⏳ | Westbridge |
-| O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (Session 1 step 3) | No rubber-banding or stutter | ⏳ | Westbridge |
+| O3 | Phone: walking, running, jumping, stopping, the bike: immediate and smooth (Session 1 step 3) | No rubber-banding or stutter | ⚠️ **Potential blocker** (2026-12-14, S21 on mobile data): pulled the opposite way on a Threads route, then on foot too. Studio: no game code moves players; corrections grow with lag and collisions but weren't reproduced at this strength. Retest on Wi-Fi against mobile data pending: [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md) | Westbridge |
 | O4 | Phone: the full-screen phone hides the thumbstick and jump button and nothing moves; both come back (Session 1 step 4; also row 5.9) | As described | ⏳ | Westbridge |
 | O5 | Jobs with tools, a dog walk, walkers, residents and traffic (Session 1 step 5) | As before | ⏳ | Westbridge |
 | O6 | Two players see each other walking, riding and working smoothly (Session 2 steps 1–3) | Smooth on both screens | ⏳ | Westbridge |

@@ -150,7 +150,7 @@ A test **blocks Westbridge** only if a failure would change how Westbridge is bu
 | # | What | Why it blocks | Guide | Rows |
 |---|---|---|---|---|
 | B1 | **Phone baseline on version 509**: loading time, FPS and memory along the route | Westbridge's budget (how much a second district can hold) is set from these numbers | Session 1, steps 1–2 | O2, P2 (also P3, P8) |
-| B2 | **Server Authority on your phone**: walking, running, the bike, stopping; the full-screen phone hiding the controls; jobs with tools, a dog walk, NPCs and traffic | If movement feels wrong on a phone, Server Authority is rolled back, and Westbridge's movement checks and vehicles are built differently | Session 1, steps 3–5 | O3, O4, O5 |
+| B2 | ⚠️ **Potential blocker, under investigation (2026-12-14):** you were pulled the opposite way on a Threads route and on foot, on mobile data. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). **Server Authority on your phone**: walking, running, the bike, stopping; the full-screen phone hiding the controls; jobs with tools, a dog walk, NPCs and traffic | If movement feels wrong on a phone, Server Authority is rolled back, and Westbridge's movement checks and vehicles are built differently | Session 1, steps 3–5 | O3, O4, O5 |
 | B3 | **Two players** see each other walking, riding and working smoothly | Same reason, for multiplayer | Session 2, steps 1–3 | O6, O15 |
 
 ### Required before the public launch (don't block Westbridge)
