@@ -194,6 +194,7 @@ All runs in **Grind Line Test**: a private experience (universe 10787583601), se
 | 6 | **B** (513) | 173 s | **v2** | 0 | **0** | 1 (small) | B's route again: **no freeze**, gap at most 2.6 studs |
 | 7 | **B** (513), **your real save** | 363 s | **v3** | 1 | **5** (7, 46, 48, 49, 49 s) | **105** (102 in the first minute) | **3.6 s freeze at 31.7 s**, then the server ran 3.6 s behind: a 74-stud yank and ~100 corrections. **Reproduces this morning** |
 | 8 | **B** (513), your real save | 243 s | v3 | 1 (brief) | 0 | 4 (all small) | Meant to be D, but the server started 4 s before D's publish finished, so it ran B. **No freeze**. Phone memory 1,201–1,483 MB |
+| 9 | **D** (513, minimum 3000), **your real save** | 875 s | v3 | 1 | 1 (39 s) | 45 (mostly small) | **No freeze** (worst frame 464 ms). Small correction burst at 39 s; an unexplained 35-stud jump at 117 s |
 
 **What the two runs say so far:**
 - B has twice the corrections of A, plus one pull you felt where A had none. That's consistent with a regression in 508, but one run each is too little to be sure.
@@ -350,6 +351,35 @@ Your live save, from the account your phone uses, was copied into Grind Line Tes
 | D (513, minimum 3000) | 1 (10 min) | 0 |
 
 **Next:** D with your real save, on the same route. If D stays clean with your save too, the streaming cut (3000 → 512) is the cause, and putting it back is the fix to bring you. Recorder v3 also gives D's phone memory, the cost of that fix.
+
+### Run 9: build D (513, streaming minimum 3000) with your real save
+
+Log `20261214-205141-D` (875 s, about 2½ minutes on the bike, recorder v3): **no freeze.** The worst frame was 464 ms; nothing came near B's 3.6 s. 45 snaps, mostly small. Phone memory 991–1,475 MB (average 1,252 MB). The server was healthy (worst frame 31 ms).
+
+What the remaining corrections were:
+
+| Time | What | Verdict |
+|---|---|---|
+| 38.2–39.4 s | **11 small backward corrections (about 1 stud each) in 1.2 s** while you walked north from the apartment. Your phone had you moving faster than the server (16.5 studs/s). **You marked it at 39.3 s.** | A milder, separate effect: no freeze involved. Open |
+| 117 s | Your phone moved you 35 studs in one frame, standing still with no thumb on the stick; the server didn't, and pulled you back | Unexplained. Not traffic: the cars are drawn on your phone but aren't solid. Open |
+| 384 s | A 100-stud jump that the **server** made first (a game move), with your phone following | Normal |
+| 788–792 s | A 0.46 s hitch, then a few small corrections while jumping on wooden floors | Minor |
+
+### Where the cause stands
+
+| Build | Runs | Time | Freezes over 1 s | Big pull-backs (tens of studs) |
+|---|---|---|---|---|
+| **B** (513, minimum 512) | 4 (2 with your real save) | 24 min | **2** (3.6 s each) | **2** (15 and 74 studs) |
+| **D** (513, minimum 3000) | 2 (1 with your real save) | 25 min | **0** | **0** (apart from the unexplained 35-stud jump) |
+| **A** (504) | 1 | 14 min | 0 | 0 |
+
+- **The big pull-back is explained:** a 3.6 s phone freeze, then Server Authority's backlog.
+- **It has only happened with the streaming minimum at 512.** B and D differ in nothing else. On the S21, D used no more memory than B (average 1,252 MB against 1,387 MB).
+- **Caveat:** 2 freezes against 0 over about 25 minutes each is strong but not certain. If both builds froze equally often, D would still go 25 minutes clean about 1 time in 8.
+
+**The fix to propose:** put the live game's streaming minimum back from 512 to **3000**, as in 504 and build D. Server Authority stays on, and nothing else changes. That reverses one part of 508's performance pass, the part meant for low-memory phones. Waiting for your approval.
+
+**Separate and smaller, for later:** the short bursts of small corrections (D at 39 s) and the 35-stud jump. These happened without any freeze, so they need their own investigation.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
