@@ -885,13 +885,16 @@ local TRASH = {
 	{ name = "PaperBall", width = 0.5 },
 }
 
-local function makeDust(w: Work, index: number, image: string, spread: number): BasePart
+local function makeDust(w: Work, index: number, image: string, spread: number, tint: Color3?): BasePart
 	local size = w.def.steps[w.stepOf[index]].cellSize * spread * random:NextNumber(0.9, 1.15)
 	local holder = part(w.folder, Vector3.new(size, size, 0.02), onPaint(w, index, 0.03), Color3.new())
 	holder.Name = "Dust"
 	holder.Transparency = 1
 	local decal = Instance.new("Decal")
 	decal.Texture = image
+	if tint then
+		decal.Color3 = tint
+	end
 	decal.Face = Enum.NormalId.Front
 	decal.Parent = holder
 	return holder
@@ -1036,7 +1039,14 @@ local function makeSpot(w: Work, index: number): Instance?
 	elseif kind == "Trash" then
 		return makeTrash(w, index)
 	elseif kind == "Dust" then
-		return makeDust(w, index, Images.FloorDust, 1.9)
+		-- (playtest 2026-12-13) a shop's floor sweeping: darker dust, easy to see on the shop floors
+		return makeDust(
+			w,
+			index,
+			Images.FloorDust,
+			1.9,
+			if w.jobId == "FloorSweeping" then Color3.fromRGB(70, 66, 62) else nil
+		)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
 	elseif kind == "Stain" then

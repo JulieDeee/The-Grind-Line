@@ -793,7 +793,9 @@ function Storefront.crossGable(
 	return m
 end
 
-export type Interior = { floor: Color3, finish: Build.Finish, ceiling: number }
+-- bright (playtest 2026-12-13, the Main Street shops): brighter ceiling lights that reach the
+-- floor, so the shop and the dust on its floor are easy to see on a phone.
+export type Interior = { floor: Color3, finish: Build.Finish, ceiling: number, bright: boolean? }
 
 -- The sales floor: finished floor, ceiling, and warm ceiling lights (shadows off to stay light on
 -- phones). Home frame (origin at the middle of the building at the ground).
@@ -831,6 +833,16 @@ function Storefront.interior(parent: Instance, origin: CFrame, plan: Home.Plan, 
 			light.Range = 16
 			light.Shadows = false
 			light.Parent = lamp
+			if o.bright then
+				-- shining from a little below the fitting, so it lights the floor and not the ceiling
+				local source = Instance.new("Attachment")
+				source.Name = "LightSource"
+				source.Position = V(0, -2.2, 0)
+				source.Parent = lamp
+				light.Brightness = 1
+				light.Range = 20
+				light.Parent = source
+			end
 		end
 	end
 	Shade.strip(

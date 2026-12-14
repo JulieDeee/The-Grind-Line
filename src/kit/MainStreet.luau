@@ -373,6 +373,7 @@ MainStreet.Shops = {
 			font = font("Montserrat", Enum.FontWeight.ExtraBold),
 		},
 		signAt = { x = -3, y = 12.95, w = 18, h = 2.7 },
+		glow = true, -- (playtest 2026-12-13) the shop looks lit and open
 		floor = rgb(168, 128, 92),
 		floorFinish = F.Hardwood,
 		ceiling = 12.4,
@@ -529,6 +530,7 @@ MainStreet.Shops = {
 			font = font("Montserrat", Enum.FontWeight.ExtraBold),
 		},
 		signAt = { x = -5, y = 12.7, w = 22, h = 2.7 },
+		glow = true, -- (playtest 2026-12-13) the shop looks lit and open
 		floor = rgb(150, 150, 146),
 		floorFinish = F.Concrete,
 		ceiling = 12.4,
@@ -621,7 +623,7 @@ function MainStreet.buildShop(parent: Instance, shop: Shop): Model
 		m,
 		origin,
 		shop.plan,
-		{ floor = shop.floor, finish = shop.floorFinish, ceiling = shop.ceiling }
+		{ floor = shop.floor, finish = shop.floorFinish, ceiling = shop.ceiling, bright = true }
 	)
 	local s = shop.signAt
 	Storefront.sign(m, f, s.x, s.y, s.w, s.h, shop.sign)
@@ -738,12 +740,35 @@ local function gapBed(m: Instance, g: { x0: number, x1: number, tree: boolean, t
 		Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z1 - 2.6), 0.9)
 		Scene.place(bed, "Hydrangea", CFrame.new(cx, 0.8, z1 - 3.0))
 		Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z1 - 2.6), 0.9)
-		Scene.place(
+		local tree = Scene.place(
 			bed,
 			"StoreDogwood",
 			CFrame.new(cx, 0.8, -45) * CFrame.Angles(0, 2.1, 0),
 			g.treeScale or 0.6
 		)
+		if tree then
+			-- (playtest 2026-12-13, your approval) the canopy kept inside the gap, so no leaves
+			-- show inside the shops either side; height and spot unchanged (the street runs along x)
+			local half = w / 2 + 0.2
+			local reach = 0
+			for _, p in tree:GetDescendants() do
+				if p:IsA("BasePart") and p.Name ~= "TrunkCollider" then
+					reach = math.max(reach, math.abs(p.Position.X - cx) + p.ExtentsSize.X / 2)
+				end
+			end
+			local f = math.min(1, half / math.max(reach, 1e-3))
+			for _, p in tree:GetDescendants() do
+				if p:IsA("BasePart") and p.Name ~= "TrunkCollider" then
+					local x = p.Position.X
+					if p.Name == "OuterLeaves" or p.Name == "Trunk" then
+						p.Size = if math.abs(p.CFrame.RightVector.X) > 0.9
+							then V(p.Size.X * f, p.Size.Y, p.Size.Z)
+							else V(p.Size.X, p.Size.Y, p.Size.Z * f)
+					end
+					p.CFrame = CFrame.new(cx + (x - cx) * f - x, 0, 0) * p.CFrame
+				end
+			end
+		end
 		for _, z in { -50.5, -53.5 } do
 			Scene.place(bed, "Boxwood", CFrame.new(g.x0 + 1.4, 0.8, z), 0.9)
 			Scene.place(bed, "Boxwood", CFrame.new(g.x1 - 1.4, 0.8, z), 0.9)

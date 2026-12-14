@@ -991,7 +991,7 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O14 | New in Maplewood card, turning the phone | Text clear of the Open buttons; the card fits after turning | ✅ Studio · ⏳ phone |
 | O15 | Riding the bike: you and a second player watching | Seated on the saddle, hands on the grips, feet on the pedals; right foot down when stopped | ✅ Studio (one player) · ⏳ two players |
 | O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ⏳ |
-| O17 | Trees between the shops; shop lights and dust | Waiting for your approval of the pictures | ⏳ approval |
+| O17 | Trees between the shops; shop lights and Floor Sweeping dust | No leaves inside the shops; shops lit; dust easy to see | ✅ Studio (trees, lights) · ⏳ phone (dust) |
 
 ## Part E: deferred
 
