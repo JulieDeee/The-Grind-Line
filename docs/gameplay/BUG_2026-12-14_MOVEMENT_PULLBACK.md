@@ -413,6 +413,19 @@ So the 3.6 s freezes with the minimum at 512 were real, but they weren't the who
   - This afternoon: you published 515, joined straight away, and it was bad.
 - A fresh server, or the phone loading a new version, may be what goes wrong in those first minutes. **This is a lead to test, not a finding yet.**
 
+### Runs 10 and 11: Grind Line Test (D) on Wi-Fi, on a brand-new server
+
+| Run | Log | Length | Freezes | Snaps | Your taps | What you felt |
+|---|---|---|---|---|---|---|
+| 10 | `20261214-212410-D` | 159 s | 0 | 4 | 0 | Clean |
+| 11 | `20261214-212926-D` | 303 s | 0 | 16 (13 in the first 6 s) | 0 | "Only right after joining" |
+
+- **Both started on a server only 2 s old** (you were its first player).
+- **Run 11:** between 2.3 and 3.0 s you were pulled back about 1 stud, 9 times. Your phone was already walking you, but the server hadn't started simulating your input yet. You felt it as "the same thing once I joined".
+- **After that, the remaining 5 minutes were clean.**
+- **This start-up burst is separate from the 3.6 s freezes.** It's small (about 1 stud) and lasts under a second. The clean D run (run 9) had a similar burst at 38 s.
+- **Every publish forces a brand-new server**, and so does rejoining an empty game. So this burst may be part of what made the first play after each publish feel bad. It doesn't yet explain how bad the live game was after 515: there's no recording from that session.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
