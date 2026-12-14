@@ -107,6 +107,16 @@ products be deleted; to retire one, take it off sale in the Creator Dashboard.
 | R10 Mosh Colors | 3745422763 |
 | R11 Track Day | 3745422895 |
 | R12 Euro Night Market | 3745422903 |
-| R13 Chrome Wave | 3745422909 |
+| R13 Spray Wall (was Chrome Wave; renamed 2026-12-13) | 3745422909 |
 | R14 Paint Pour | 3745422917 |
 | R15 Stage Lights | 3745422923 |
+
+### Final grouping (your picks, 2026-12-13)
+
+- **Free (F1–F5):** Neon Gaming Room, Mega Shark, Bunny Cloud, Puppy Pile, Chrome Wave.
+- **Old defaults (D1–D3):** Maplewood Dusk, Clean Teal, City Glow. Still unsorted: free, coins or
+  dropped is your call.
+- **Coins (C01–C10):** Paint Splash, Skate Park, Boombox Burst, Neon Skyline, Kitten Garden, Puppy
+  Balloons, Panda Treats, Dragon Storm, Dirt Bike Jump, Astronaut.
+- **5 Robux (R01–R15):** as in the product table; Spray Wall took Chrome Wave's spot (R13), and the
+  Chrome Wave product was renamed to Spray Wall, so no product is left unused.
