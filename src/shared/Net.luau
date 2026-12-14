@@ -81,6 +81,15 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	GetInventory = "RemoteFunction",
 	-- Server -> client: the same, after every change.
 	InventoryUpdate = "RemoteEvent",
+	-- Phone wallpapers (Config/Wallpapers, WallpaperService). Client -> server: ("Use", id) put an
+	-- owned or free one on the phone; ("Buy", id) buy a Cash one, or for a Robux one, ask Roblox to
+	-- show its purchase prompt (the server grants it when the receipt comes). Returns { ok,
+	-- message? }.
+	WallpaperAction = "RemoteFunction",
+	-- Server -> client: { current = id, owned = { [id] = true } } after every change.
+	WallpaperUpdate = "RemoteEvent",
+	-- Client asks once on join: the same.
+	GetWallpapers = "RemoteFunction",
 	-- Server -> client: community events (Milestone 5A, EventService). ({ EventView }) each event's
 	-- phase and times plus this player's own part in it; sent on each change. ("Reminder", eventId)
 	-- before one starts; ("Reward", { eventId, fitnessXp, playerXp, level, leveledUp }) after a

@@ -34,6 +34,7 @@ local SERVICE_ORDER = {
 	"LeaderboardService", -- (Milestone 8.3: leaderstats, Professional XP, the Community Board; after JobService)
 	"CareerService", -- (Milestone 9: skill levels, training, certifications; after JobService)
 	"RetentionService", -- (Milestone 10.4: weekly goals; after JobService and InventoryService)
+	"WallpaperService", -- (2026-12-13: phone wallpapers; the only ProcessReceipt)
 	"DevService",
 	"DoorService",
 	"ResidentService",

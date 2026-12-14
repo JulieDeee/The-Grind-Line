@@ -250,6 +250,34 @@ function PlayerDataService.update(player: Player, mutator: (data: PlayerData) ->
 	return true
 end
 
+-- (Wallpapers, Robux receipts) Yields until the player's save as last written to the DataStore
+-- passes `check` (a purchase's grant is in it), saving now and again every 10 s while waiting, as
+-- ProfileStore's developer product guide does. Returns false if the player's session ended first
+-- (Roblox then sends the receipt again on their next visit).
+function PlayerDataService.confirmSaved(player: Player, check: (saved: any) -> boolean): boolean
+	local profile = profiles[player]
+	if not profile then
+		return false
+	end
+	if profile.LastSavedData ~= nil and check(profile.LastSavedData) then
+		return true
+	end
+	while profile:IsActive() do
+		local last = profile.LastSavedData
+		profile:Save()
+		if profile.LastSavedData == last then
+			profile.OnAfterSave:Wait()
+		end
+		if profile.LastSavedData ~= nil and check(profile.LastSavedData) then
+			return true
+		end
+		if profile:IsActive() then
+			task.wait(10)
+		end
+	end
+	return false
+end
+
 -- Runs callback for each player whose data finishes loading (including ones already loaded).
 function PlayerDataService.beforeRelease(callback: (player: Player) -> ())
 	table.insert(releaseCallbacks, callback)

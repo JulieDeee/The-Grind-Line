@@ -46,6 +46,7 @@ local GarageApp = require(script.Parent.GarageApp)
 local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
 local SkillsApp = require(script.Parent.SkillsApp)
+local WallpaperApp = require(script.Parent.WallpaperApp)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local HomeController = require(script.Parent.HomeController)
 
@@ -1107,6 +1108,9 @@ local function openApp(id: string)
 	end
 	MessagesApp.reset()
 	SkillsApp.reset(id) -- (7.5) the Overview, with the latest history
+	if id == "Wallpapers" then
+		WallpaperApp.reset() -- the list, not the last picture looked at
+	end
 	if id == "GrindLine" then
 		markCallsSeen()
 	end
@@ -1746,6 +1750,35 @@ local function build()
 				ColorSequenceKeypoint.new(0.35, Color3.fromRGB(14, 122, 91)),
 				ColorSequenceKeypoint.new(0.8, C.Navy),
 				ColorSequenceKeypoint.new(1, C.Navy),
+			}),
+		}),
+	})
+	-- (2026-12-13) the wallpaper in use (the Wallpapers app), over the green gradient, which shows
+	-- while the picture loads. A soft dark shade at the top and bottom keeps the clock and the app
+	-- names readable on bright pictures.
+	ui.wallpaper = make("ImageLabel", {
+		Name = "Wallpaper",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = WallpaperApp.currentImage(),
+		ScaleType = Enum.ScaleType.Crop,
+		ZIndex = 0,
+		Parent = home,
+	}, {
+		make("Frame", {
+			Name = "Shade",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			ZIndex = 0,
+		}, {
+			make("UIGradient", {
+				Rotation = 90,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.3),
+					NumberSequenceKeypoint.new(0.35, 0.5),
+					NumberSequenceKeypoint.new(0.75, 0.5),
+					NumberSequenceKeypoint.new(1, 0.3),
+				}),
 			}),
 		}),
 	})
@@ -2808,6 +2841,30 @@ function PhoneController.Start()
 		end,
 	})
 	for appId, screen in SkillsApp.screens do
+		APP_SCREENS[appId] = screen
+	end
+	-- The Wallpapers app (2026-12-13).
+	WallpaperApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		showToast = showToast,
+		renderApp = renderApp,
+		appId = function()
+			return state.appId
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+		setWallpaper = function(image: string)
+			if ui.wallpaper then
+				ui.wallpaper.Image = image
+			end
+		end,
+	})
+	for appId, screen in WallpaperApp.screens do
 		APP_SCREENS[appId] = screen
 	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)

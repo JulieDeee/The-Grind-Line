@@ -35,6 +35,8 @@ local Scenery = require("../src/shared/Config/Scenery")
 local Items = require("../src/shared/Config/Items")
 local Garage = require("../src/shared/Util/Garage")
 local Inventory = require("../src/server/Data/Inventory")
+local Wallpapers = require("../src/shared/Config/Wallpapers")
+local WallpaperSave = require("../src/server/Data/WallpaperSave")
 local Gear = require("../src/shared/Util/Gear")
 local Events = require("../src/shared/Config/Events")
 local EventClock = require("../src/shared/Util/EventClock")
@@ -2690,14 +2692,22 @@ test("a first purchase takes about 3 early jobs, and the shop opens in time", fu
 end)
 
 test("phone apps unlock at the approved levels", function()
-	local want =
-		{ Shopping = 2, Inventory = 2, Home = 2, Community = 3, Messages = 5, Garage = 5, Skills = 10 }
+	local want = {
+		Shopping = 2,
+		Inventory = 2,
+		Home = 2,
+		Community = 3,
+		Messages = 5,
+		Garage = 5,
+		Skills = 10,
+		Wallpapers = 1,
+	}
 	for id, lv in want do
 		local app = Apps.get(id)
 		assert(app, `missing app {id}`)
 		eq(app.unlockLevel, lv, id)
 	end
-	eq(#Apps.LIST, 11, "11 apps (Home joined in Milestone 7.2)")
+	eq(#Apps.LIST, 12, "12 apps (Home joined in Milestone 7.2, Wallpapers on 2026-12-13)")
 end)
 
 test("requirements: level now, skill, certification and business later", function()
@@ -8238,6 +8248,119 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		for _, name in fs.readDir(dir) do
 			local text = fs.readFile(`{dir}/{name}`)
 			eq(text:find("Config.Economy", 1, true), nil, `{name} doesn't use the framework yet`)
+		end
+	end
+end)
+
+-- Phone wallpapers (2026-12-13) -------------------------------------------------
+test("wallpapers: 10 free, 10 cash, 15 Robux, unique ids, pictures and products", function()
+	eq(#Wallpapers.ofKind("Free"), 10, "free")
+	eq(#Wallpapers.ofKind("Cash"), 10, "cash")
+	eq(#Wallpapers.ofKind("Robux"), 15, "Robux")
+	local ids, images, products = {}, {}, {}
+	for _, w in Wallpapers.LIST do
+		assert(not ids[w.id], `duplicate id {w.id}`)
+		ids[w.id] = true
+		assert(w.image:match("^rbxassetid://%d+$"), `{w.id} picture`)
+		assert(not images[w.image], `{w.id} shares a picture`)
+		images[w.image] = true
+		eq(Wallpapers.get(w.id), w, w.id)
+		if w.kind == "Robux" then
+			assert(type(w.productId) == "number", `{w.id} has a product`)
+			assert(not products[w.productId], `{w.id} shares a product`)
+			products[w.productId] = true
+			eq(Wallpapers.forProduct(w.productId), w, `{w.id} by product`)
+			eq(w.price, 5, `{w.id} costs 5 Robux`)
+		else
+			eq(w.productId, nil, `{w.id} has no product`)
+			eq(w.price, if w.kind == "Free" then 0 else Wallpapers.CASH_PRICE, `{w.id} price`)
+		end
+	end
+	eq(Wallpapers.get(Wallpapers.DEFAULT).kind, "Free", "the default is free")
+	eq(Wallpapers.forProduct(123), nil, "unknown product")
+	eq(Wallpapers.get(5), nil, "not a string")
+	eq(Wallpapers.priceText(Wallpapers.get("PaintSplash")), "$1,000", "cash price text")
+	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), "R$ 5", "Robux price text")
+	eq(Wallpapers.priceText(Wallpapers.get("SprayWall")), "Free", "free price text")
+end)
+
+test("wallpapers: buying with cash, using, never twice", function()
+	local function lookup(id: string)
+		return Wallpapers.get(id)
+	end
+	local data: any = { Cash = 1500, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
+	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "GreenRibbons", "the default")
+	local splash = Wallpapers.get("PaintSplash")
+	eq(WallpaperSave.owns(data, splash), false, "not owned yet")
+	-- not owned: can't be used
+	local ok, reason = WallpaperSave.select(data, splash)
+	eq(ok, false)
+	eq(reason, "NotOwned")
+	-- free ones are everyone's
+	ok = WallpaperSave.select(data, Wallpapers.get("MegaShark"))
+	eq(ok, true, "free one used")
+	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "MegaShark")
+	-- free and Robux ones aren't sold for cash
+	eq(select(2, WallpaperSave.buy(data, Wallpapers.get("MegaShark"), 1)), "NotForSale", "free")
+	eq(select(2, WallpaperSave.buy(data, Wallpapers.get("ChromeWave"), 1)), "NotForSale", "Robux")
+	eq(data.Cash, 1500, "nothing taken")
+	-- buy
+	ok = WallpaperSave.buy(data, splash, 42)
+	eq(ok, true, "bought")
+	eq(data.Cash, 500, "price taken")
+	eq(data.Wallpapers.Owned.PaintSplash.price, 1000)
+	eq(data.Wallpapers.Owned.PaintSplash.currency, "Cash")
+	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "PaintSplash", "on the phone at once")
+	-- never twice
+	ok, reason = WallpaperSave.buy(data, splash, 43)
+	eq(ok, false)
+	eq(reason, "Owned")
+	eq(data.Cash, 500, "not charged again")
+	-- not enough cash
+	ok, reason = WallpaperSave.buy(data, Wallpapers.get("SkatePark"), 44)
+	eq(ok, false)
+	eq(reason, "Funds")
+	eq(data.Cash, 500)
+	-- a broken balance is refused
+	local broken: any = { Cash = 0 / 0, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
+	eq(select(2, WallpaperSave.buy(broken, splash, 1)), "Funds", "NaN cash")
+	-- an unknown saved choice falls back to the default; a save without the field is repaired
+	local old: any = { Cash = 0 }
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "no field")
+	old.Wallpapers.Current = "Gone"
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "unknown id")
+	old.Wallpapers.Current = "ChromeWave"
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "not owned")
+end)
+
+test("wallpapers: a Robux receipt grants once", function()
+	local data: any = { Cash = 0, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
+	local chrome = Wallpapers.get("ChromeWave") :: any
+	eq(WallpaperSave.grant(data, chrome, "p1", 10), true, "granted")
+	eq(data.Wallpapers.Owned.ChromeWave.currency, "Robux")
+	eq(data.Wallpapers.Current, "ChromeWave", "on the phone")
+	eq(WallpaperSave.receiptSeen(data, "p1"), true)
+	eq(WallpaperSave.grant(data, chrome, "p1", 11), false, "the same receipt again")
+	eq(data.Wallpapers.Owned.ChromeWave.boughtAt, 10, "kept as it was")
+	eq(data.Cash, 0, "no cash involved")
+	-- the receipt list is capped, oldest dropped
+	for i = 1, WallpaperSave.MAX_RECEIPTS + 5 do
+		WallpaperSave.grant(data, chrome, `q{i}`, 12)
+	end
+	eq(#data.Wallpapers.Receipts, WallpaperSave.MAX_RECEIPTS, "capped")
+	eq(WallpaperSave.receiptSeen(data, `q{WallpaperSave.MAX_RECEIPTS + 5}`), true, "newest kept")
+end)
+
+test("the save template has wallpapers", function()
+	local text = fs.readFile("src/server/Data/Template.luau")
+	assert(text:find('Wallpapers = { Current = "", Owned = {}, Receipts = {} }', 1, true), "template field")
+	-- only WallpaperService sets ProcessReceipt
+	for _, dir in { "src/server/Services", "src/client/Controllers" } do
+		for _, name in fs.readDir(dir) do
+			local body = fs.readFile(`{dir}/{name}`)
+			if body:find("ProcessReceipt =", 1, true) then
+				eq(name, "WallpaperService.luau", "one ProcessReceipt")
+			end
 		end
 	end
 end)

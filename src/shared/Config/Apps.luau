@@ -66,6 +66,15 @@ local LIST: { AppDef } = {
 		color = { 234, 88, 12 },
 		unlockLevel = 10, -- (Milestone 7.5) with Maplewood Professional
 	},
+	-- Wallpapers (2026-12-13, Config/Wallpapers): pick, buy and use phone wallpapers. Open from the
+	-- start, since the free ones are everyone's. Green, the phone's own color.
+	{
+		id = "Wallpapers",
+		name = "Wallpapers",
+		icon = "🖼️",
+		color = { 14, 122, 91 },
+		unlockLevel = 1,
+	},
 }
 
 Apps.LIST = LIST

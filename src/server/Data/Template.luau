@@ -136,6 +136,13 @@ export type PlayerData = {
 		Weeks: number,
 		Rewards: { string },
 	},
+	-- Phone wallpapers (2026-12-13, Config/Wallpapers, Data/WallpaperSave): the one in use ("" = the
+	-- default), the bought ones, and the Robux receipts already granted (never granted twice).
+	Wallpapers: {
+		Current: string,
+		Owned: { [string]: { boughtAt: number, price: number, currency: string } },
+		Receipts: { string },
+	},
 }
 
 export type EventStats = {
@@ -216,6 +223,7 @@ local Template: PlayerData = {
 	LastJoinTime = 0,
 	LastSeenTime = 0,
 	Goals = { Week = "", Progress = {}, Done = {}, Seen = {}, Completed = false, Weeks = 0, Rewards = {} },
+	Wallpapers = { Current = "", Owned = {}, Receipts = {} },
 }
 
 return Template

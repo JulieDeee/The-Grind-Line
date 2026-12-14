@@ -90,8 +90,9 @@ the other two are in `wallpapers/not_used/extra_bunnies/`.
 
 ### Developer products (created 2026-12-13 via Open Cloud, universe 10782431348)
 
-All 15 on sale at 5 Robux. They use the default product icon for now. Roblox does not let developer
-products be deleted; to retire one, take it off sale in the Creator Dashboard.
+All 15 on sale at 5 Robux. Each product's icon is a square crop of its wallpaper (set 2026-12-13;
+that icon shows in Roblox's purchase prompt). Roblox does not let developer products be deleted; to
+retire one, take it off sale in the Creator Dashboard.
 
 | Wallpaper | Product id |
 |---|---|
@@ -122,3 +123,34 @@ products be deleted; to retire one, take it off sale in the Creator Dashboard.
   Balloons, Panda Treats, Dragon Storm, Dirt Bike Jump, Astronaut.
 - **5 Robux (R01–R15):** as in the product table. Chrome Wave stays R13 (its product was briefly
   renamed by mistake and is back to "Wallpaper: Chrome Wave").
+
+## In the game (built 2026-12-13)
+
+- **Pictures:** all 35 uploaded to Roblox as images, shrunk to 576×1024 (Roblox's limit is 1024),
+  all approved by Roblox moderation. The image ids are in `src/shared/Config/Wallpapers.luau`. The
+  shrunk copies are in `wallpapers/upload/` and the product icons in `wallpapers/upload/icons/` (not
+  committed, like the rest of `wallpapers/`).
+- **The Wallpapers app** (new phone app, open from level 1, green): three sections, Free, Buy with
+  cash and Robux. Tap a picture to see it large, then **Use this wallpaper**, **Buy for $1,000** or
+  **Buy for R$ 5**. Owned ones show Use, never Buy; the one in use has a green outline and an "In
+  use" tag.
+- **Home screen:** the wallpaper in use fills the phone's home screen, with a soft dark shade at the
+  top and bottom so the clock, the Bank card and the app names stay readable on bright pictures.
+- **Cash price:** $1,000 each for now (`Wallpapers.CASH_PRICE`, one number to change). At the
+  economy model's beginner pace that is about an hour of work at level 1. Bought ones show in the Bank
+  as "Wallpaper Purchase: <name>".
+- **Robux:** the server asks Roblox for the product's purchase prompt; when Roblox sends the receipt
+  the server grants the wallpaper once per purchase (it remembers the purchase id), puts it on the
+  phone, and only tells Roblox the purchase is done once that is saved. If the player leaves first,
+  Roblox sends the receipt again on their next visit. `WallpaperService` is the only script that
+  handles Roblox receipts.
+- **Saved:** the wallpaper in use, the bought ones and the Robux purchase ids (`Wallpapers` in the
+  save). New players start on Green Ribbons.
+
+**Tested in Studio (2026-12-13):** the list, the cash and Robux sections and the large-picture page
+look right; a cash purchase took $1,000 once with a Bank entry; buying it again, buying without
+enough cash, and using a Robux wallpaper not owned were all refused with a message; a made-up Robux
+receipt granted Chrome Wave and put it on the phone; the same receipt again granted nothing more; a
+receipt for an unknown product was refused; Puppy Pile on the home screen stays readable.
+**Not tested yet:** a real Robux purchase (Roblox's test prompt needs a click in a live test, or a
+published game) and the app on a phone.
