@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: NOT fixed. Caught on the live game (2026-12-14, 22:00 UTC):** the connection between your phone and the server slowed from 30 ms to 2.6 s, while both the phone and the server ran smoothly. See "Live run 1". Whether the game itself or the connection is to blame is the next question.
+**Status: NOT fixed (2026-12-14, 23:20 UTC).** Two triggers, both turned into pull-backs by Server Authority: (1) a **3.6 s phone freeze about 20–35 s after joining**, which also happens with the streaming minimum at 3000, so 508's streaming cut was NOT its cause (correction); (2) **short slow-downs in the connection** (200 ms to 2.6 s), on Wi-Fi and on mobile data. See "Live run 3".
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -502,6 +502,22 @@ Log `20261214-221433-v518-p1`: 333 s, alone on the server.
 - shows "B2v6" on the bar.
 
 Both readings work on a client (checked in a Grind Line Test playtest).
+
+### Live run 3 (version 519, recorder v6, mobile data): the 3.6 s freeze, with the minimum at 3000
+
+Log `20261214-231148-v519-p1`: 362 s, 58 corrections, 5 taps.
+
+- **30.7–34.4 s: the phone froze for 3,600 ms** on the road near the Apartment, at (54, -22). It was the same length as run 3 (3,598 ms, at 20.8 s) and run 7 (3,606 ms, at 31.7 s).
+  - Memory was steady at 1,440 MB.
+  - No downloads were waiting (`assets 0`).
+  - Nothing unusual was streaming.
+  - Ping was 44–48 ms.
+- **The live game has had the streaming minimum at 3000 since version 515.** So the freeze is NOT caused by 508's streaming cut. **Correction:** in our earlier tests, D's 25 clean minutes against B's 2 freezes in 24 minutes were chance (the about 1-in-8 caveat). The minimum stays at 3000, as 504 had it; it does no harm.
+- **After the freeze, the server ignored your input for 2.4 s** (36.7–39.1 s) although ping was 44 ms. Your phone walked you 14 studs while the server kept you still. Then the server replayed those moves late, and you were snapped 14 studs (your tap at 39.8 s). This is how Server Authority catches up after a client stall; it isn't our code.
+- **Short ping spikes again:** 327 ms at 150 s and 220 ms at 270 s, each followed by a few corrections.
+- **Downloads are ruled out:** at most 5 were waiting at any bad moment (23 once, at a good moment).
+
+**When the freezes happen:** always about 20–35 s after joining. The first call rings 10 s after you spawn (`Calls.FIRST_CALL_SECONDS`) and is missed 12 s later (`RING_SECONDS`), so the moments around the first call fall in that window. **Unproven lead:** something the phone does once, around the first call, such as building a screen for the first time.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
