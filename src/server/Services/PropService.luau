@@ -25,6 +25,8 @@ local PropService = {}
 local GLOW = Color3.fromRGB(255, 214, 160)
 
 local meshes: { [string]: MeshPart | false } = {} -- "<mesh id>|<fidelity>" -> loaded mesh, or false
+local startedAt = os.clock() -- (2026-12-14) for the furniture timing in the log
+local meshHits, meshLoads = 0, 0 -- meshes taken from ServerStorage.PropMeshCache, and loaded
 local ready = false
 local readyEvent = Instance.new("BindableEvent")
 local homePieces: Folder? = nil -- ServerStorage.HomePieceMeshes, once built
@@ -61,6 +63,17 @@ local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
 	end
 	local cached = meshes[key]
 	if cached == nil then
+		-- (2026-12-14) Built ahead in Studio: ServerStorage.PropMeshCache holds every prop's mesh,
+		-- named by this key, so a new server copies them at once instead of loading each one (the
+		-- furniture took about 15 s). A mesh not in it (a prop added since) still loads as before.
+		local cache = ServerStorage:FindFirstChild("PropMeshCache")
+		local saved = cache and cache:FindFirstChild(key)
+		if saved and saved:IsA("MeshPart") then
+			meshes[key] = saved
+			meshHits += 1
+			return saved
+		end
+		meshLoads += 1
 		meshWaiters[key] = {}
 		local ok, result = pcall(function()
 			return AssetService:CreateMeshPartAsync(Content.fromUri(id), { CollisionFidelity = fidelity })
@@ -408,6 +421,14 @@ function PropService.Start()
 		pieces.Parent = ServerStorage
 		homePieces = pieces
 		piecesEvent:Fire()
+		print(
+			string.format(
+				"[PropService] furniture ready %.1f s after start (meshes: %d from the saved cache, %d loaded)",
+				os.clock() - startedAt,
+				meshHits,
+				meshLoads
+			)
+		)
 	end)
 end
 

@@ -94,6 +94,9 @@ end
 local function clearGuide()
 	if guide then
 		guide.folder:Destroy()
+		-- (2026-12-14) the beam's player end lives on the character, outside the folder: one was
+		-- left behind on every new guide
+		guide.a0:Destroy()
 		guide = nil
 	end
 	route = {}
@@ -251,6 +254,7 @@ local function buildGuide(info: JobInfo)
 		ring = ring,
 		label = tag,
 		dots = dots,
+		at = {}, -- where each shown dot is (nil: hidden)
 		beam = beam,
 		a0 = a0,
 		highlight = highlight,
@@ -517,12 +521,19 @@ local function update()
 	end
 	routeStart = best
 	offRoute = if #route > 0 then bestDist else 0
+	-- (2026-12-14) a dot is moved only when its point changes, and a hidden one is left alone, so
+	-- with no route (or a short one) most dots cost nothing each frame
+	local at = g.at
 	for i, d in g.dots do
 		local p = route[routeStart + i - 1]
 		if p then
-			d.CFrame = flat(p + Vector3.new(0, 0.12, 0))
+			if at[i] ~= p then
+				at[i] = p
+				d.CFrame = flat(p + Vector3.new(0, 0.12, 0))
+			end
 			d.Transparency = 0.15 + 0.45 * (0.5 + 0.5 * math.sin(t * 6 - i * 0.7))
-		else
+		elseif at[i] ~= nil then
+			at[i] = nil
 			d.Transparency = 1
 		end
 	end
@@ -533,6 +544,9 @@ function NavigationController.Start()
 	RunService.Heartbeat:Connect(update)
 
 	-- Redraw the route when the player has moved away from where it was drawn (or it failed).
+	-- (2026-12-14) Also every 150 studs along the way: on a phone that has let far streets go, the
+	-- route is planned through what's loaded, and the streets ahead load as the player goes.
+	local REPLAN_TRAVELLED = 150
 	task.spawn(function()
 		while true do
 			task.wait(REPATH_SECONDS)
@@ -541,7 +555,12 @@ function NavigationController.Start()
 			if guide and current and (current.phase == "Travel" or current.leading == true) and root then
 				local pos = root.Position
 				local moved = if routeFrom then (pos - routeFrom).Magnitude else math.huge
-				if routeFrom == nil or (#route == 0 and moved > REPATH_MOVED) or offRoute > OFF_ROUTE then
+				if
+					routeFrom == nil
+					or (#route == 0 and moved > REPATH_MOVED)
+					or offRoute > OFF_ROUTE
+					or moved > REPLAN_TRAVELLED
+				then
 					computeRoute(pos, current.target)
 				end
 			end
