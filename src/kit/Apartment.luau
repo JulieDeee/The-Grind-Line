@@ -443,6 +443,32 @@ local function upstairs(house: Instance, origin: CFrame, back: CFrame)
 	end
 end
 
+-- (playtest 2026-12-13) Number plates for the upstairs units outside, so a first visit finds them:
+-- "1B · 2B" over the back door, and "1B · 2B ↑" at the foot of the back stair. Its own model, so
+-- it can be added to the saved place without rebuilding the building:
+--   local kit = game.ServerStorage.GrindLineKit:Clone()
+--   require(kit.Apartment).upstairsSigns(workspace.Apartment); kit:Destroy()
+function Apartment.upstairsSigns(m: Instance)
+	local old = m:FindFirstChild("UpstairsSigns")
+	if old then
+		old:Destroy()
+	end
+	local s = Build.model(m, "UpstairsSigns")
+	local origin = CFrame.new(CENTER) * CFrame.Angles(0, math.pi, 0)
+	local back = Home.faceFrame(origin, V(0, 0, Apartment.Plan.hd), V(0, 0, 1))
+	local function plate(x: number, y: number, w: number, text: string)
+		Storefront.sign(s, back, x, y, w, 1.5, {
+			text = text,
+			board = rgb(30, 32, 34),
+			frame = rgb(30, 32, 34),
+			ink = rgb(250, 250, 248),
+			font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
+		})
+	end
+	plate(0, TOP + 8.5, 3.4, "1B · 2B") -- over the back door (4.2 wide, 7.6 high)
+	plate(25, 4.2, 3.4, "1B · 2B ↑") -- the stair's foot is 23.2 along the wall
+end
+
 -- Downstairs 2A (Mr. Davis's): its house cleaning site. The studio itself (the same furniture as
 -- 1A, mirrored) comes from the map (tools/build-map.luau furnishAt); this marks, in world
 -- coordinates, the floor house cleaning vacuums (the living area) and the dusty tops: the desk and
@@ -576,6 +602,7 @@ function Apartment.build(): Model
 	studio2A(house)
 
 	upstairs(house, origin, faces.BackWall[1])
+	Apartment.upstairsSigns(m)
 
 	-- the small front gable over the middle, and the building sign under it
 	Storefront.crossGable(m, origin, plan, c, 12, 18, 42)

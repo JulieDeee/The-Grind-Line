@@ -1751,10 +1751,33 @@ local function delivered(job: Job): number
 	return n
 end
 
+-- (playtest 2026-12-13) An apartment's unit, for the job card and the pin: "Apt 2B", and for an
+-- upstairs unit the way in ("upstairs, back stairs") and a spot just inside its door, in the hall,
+-- where the guide leads first (the pin over the room itself sat right above 2A's front door).
+local function unitInfo(site: Site): (string?, string?, Vector3?, Instance?)
+	local name = if site.floorY then string.match(site.address, "Apts (%w+)$") else nil
+	if not name then
+		return nil, nil, nil, nil
+	end
+	local unit = site.unit
+	local door = unit and unit:FindFirstChild("Door")
+	local hall = unit and unit.Parent
+	if
+		not (site.floorY and site.floorY > 10 and door and door:IsA("Model") and hall and hall:IsA("Model"))
+	then
+		return `Apt {name}`, nil, nil, nil
+	end
+	local at = door:GetPivot().Position
+	local toHall = (hall :: Model):GetPivot().Position.X - at.X
+	local spot = Vector3.new(at.X + math.sign(toHall) * 2, site.floorY :: number, at.Z)
+	return `Apt {name}`, "upstairs, back stairs", spot, door
+end
+
 local function send(player: Player, message: string?)
 	local job = jobs[player]
 	local site = job and sites[job.siteId]
 	if job and site then
+		local unitLabel, unitHint, door, doorModel = unitInfo(site)
 		-- On a walk the guide leads to the next stop, named on its pin. On the way to a grocery
 		-- order the pin names the counter.
 		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
@@ -1794,6 +1817,10 @@ local function send(player: Player, message: string?)
 			packages = if job.parcels then #job.parcels else nil,
 			delivered = if job.parcels then delivered(job) else nil,
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
+			unitLabel = unitLabel,
+			unitHint = unitHint,
+			door = if job.phase == "Travel" then door else nil,
+			doorModel = if job.phase == "Travel" then doorModel else nil,
 		}, message)
 	else
 		Net.event("JobUpdate"):FireClient(player, nil, message)

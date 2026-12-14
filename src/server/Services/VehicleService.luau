@@ -124,11 +124,12 @@ local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRule
 				-- (a delivery route, Milestone 7A, is ridden; a single delivery can be ridden to the
 				-- shop's counter (2026-12-13, your call) and is walked from the pickup to the door,
 				-- the timed part, so its tip and minimum times are unchanged)
+				-- (playtest 2026-12-13, your call) dog walks and mowing are ridden to as well: the
+				-- leash and the mower only come on arrival, and the work itself is on foot
 				onFoot = if JobService.isCargoRoute(job)
 					then nil
-					elseif JobService.isDelivery(job) then (if job.phase == "Travel"
-						then nil
-						else "Delivery")
+					elseif job.phase == "Travel" then nil
+					elseif JobService.isDelivery(job) then "Delivery"
 					else Vehicles.ON_FOOT[job.jobId],
 				rides = JobService.isCargoRoute(job),
 			}

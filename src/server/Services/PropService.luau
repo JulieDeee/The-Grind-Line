@@ -42,10 +42,26 @@ local function isWearPiece(name: string): boolean
 	return piece ~= nil and (piece :: any).wear ~= nil
 end
 
+-- (playtest 2026-12-13) Threads waiting for a mesh or a piece another thread is loading: a
+-- player's own furniture is now built as soon as it's asked for, while the background build runs.
+local meshWaiters: { [string]: { thread } } = {}
+local pieceWaiters: { [string]: { thread } } = {}
+
+local function wake(list: { thread })
+	for _, t in list do
+		task.spawn(t)
+	end
+end
+
 local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
 	local key = `{id}|{fidelity.Name}`
+	while meshes[key] == nil and meshWaiters[key] do
+		table.insert(meshWaiters[key], coroutine.running())
+		coroutine.yield()
+	end
 	local cached = meshes[key]
 	if cached == nil then
+		meshWaiters[key] = {}
 		local ok, result = pcall(function()
 			return AssetService:CreateMeshPartAsync(Content.fromUri(id), { CollisionFidelity = fidelity })
 		end)
@@ -56,6 +72,9 @@ local function meshFor(id: string, fidelity: Enum.CollisionFidelity): MeshPart?
 			cached = false
 		end
 		meshes[key] = cached
+		local list = meshWaiters[key]
+		meshWaiters[key] = nil
+		wake(list)
 	end
 	return cached or nil
 end
@@ -278,6 +297,28 @@ function PropService.homePiece(name: string): Model?
 	return if found and found:IsA("Model") then found else nil
 end
 
+-- (playtest 2026-12-13) A home piece's template, built now if it isn't yet: a player's own
+-- furniture no longer waits for the whole catalogue (about 15 s on a new server). Nil if there's no
+-- such on-demand piece or its mesh won't load.
+function PropService.ensureHomePiece(name: string): Model?
+	local found = PropService.homePiece(name)
+	local prop = Props[name]
+	if found or not (prop and prop.onDemand) or not building then
+		return found
+	end
+	if pieceWaiters[name] then
+		table.insert(pieceWaiters[name], coroutine.running())
+		coroutine.yield()
+		return PropService.homePiece(name)
+	end
+	pieceWaiters[name] = {}
+	PropService.build(name, CFrame.new(), 1, building)
+	local list = pieceWaiters[name]
+	pieceWaiters[name] = nil
+	wake(list)
+	return PropService.homePiece(name)
+end
+
 -- Waits until the home furniture templates are built (shortly after the world is ready).
 function PropService.waitForHomePieces()
 	if not homePieces then
@@ -300,6 +341,11 @@ function PropService.waitUntilReady()
 end
 
 function PropService.Start()
+	-- the on-demand pieces' folder exists from the start, so a player's own pieces can be built
+	-- the moment they're asked for (PropService.ensureHomePiece)
+	local pieces = Instance.new("Folder")
+	pieces.Name = "HomePieceMeshes"
+	building = pieces
 	task.spawn(function()
 		-- Clients clone these (ReplicatedStorage.PropMeshes.<name>), built at the origin, full size.
 		local shared = Instance.new("Folder")
@@ -333,10 +379,7 @@ function PropService.Start()
 
 		-- Home furniture, after the world is ready (36 meshes to load: they mustn't hold up the
 		-- map). It stays here, on the server: HomeService sends a copy to a player only when their
-		-- screen needs it (Props onDemand).
-		local pieces = Instance.new("Folder")
-		pieces.Name = "HomePieceMeshes"
-		building = pieces
+		-- screen needs it (Props onDemand). Pieces a player asked for are already built.
 		-- clothing first (a joining player's outfit waits for it), then the furniture
 		local names = {}
 		for name, prop in Props do
@@ -356,7 +399,7 @@ function PropService.Start()
 				wearReady = true
 				wearEvent:Fire()
 			end
-			PropService.build(name, CFrame.new(), 1, pieces)
+			PropService.ensureHomePiece(name)
 		end
 		if not wearReady then
 			wearReady = true

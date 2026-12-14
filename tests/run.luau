@@ -4137,15 +4137,17 @@ test("vehicles: who can ride, and when", function()
 	eq(why({ job = { phase = "Travel" } }), "ok", "ride to the shop's counter")
 	eq(why({ job = { phase = "Working", onFoot = "Delivery" } }), "Delivery", "the delivery itself is walked")
 	local vs = require("@lune/fs").readFile("src/server/Services/VehicleService.luau")
+	eq(why({ job = { phase = "Working", onFoot = "DogWalk" } }), "DogWalk", "dog walks are walked")
+	eq(why({ job = { phase = "Working", onFoot = "Mowing" } }), "Mowing", "mowing is walked")
+	-- (playtest 2026-12-13) every job is ridden to, a single delivery's walked from the pickup:
+	-- VehicleService gives no onFoot while travelling
 	eq(
 		vs:find(
-			'JobService%.isDelivery%(job%) then %(if job%.phase == "Travel"%s+then nil%s+else "Delivery"%)'
+			'elseif job%.phase == "Travel" then nil%s+elseif JobService%.isDelivery%(job%) then "Delivery"'
 		) ~= nil,
 		true,
-		"VehicleService: on foot only from the pickup"
+		"VehicleService: no on-foot rule on the way to any job"
 	)
-	eq(why({ job = { phase = "Travel", onFoot = "DogWalk" } }), "DogWalk", "dog walks are walked")
-	eq(why({ job = { phase = "Travel", onFoot = "Mowing" } }), "Mowing", "mowing is walked")
 	-- the on-foot jobs are real jobs, and every delivery job starts with a Delivery route
 	for jobId, kind in Vehicles.ON_FOOT do
 		eq(Jobs[jobId] ~= nil, true, `{jobId} is a job`)
@@ -6172,10 +6174,26 @@ test("home: furniture loads on demand, never the whole catalog at once (7.2)", f
 	local prop = fs.readFile("src/server/Services/PropService.luau")
 	eq(prop:find('pieces.Name = "HomePieceMeshes"', 1, true) ~= nil, true, "templates kept on the server")
 	eq(prop:find("pieces.Parent = ServerStorage", 1, true) ~= nil, true, "in ServerStorage")
+	-- the whole catalogue builds in the background after the world is ready (playtest 2026-12-13:
+	-- a piece a player asks for is built at once, not after the whole catalogue)
 	local a, b =
-		prop:find("readyEvent:Fire()", 1, true), prop:find('pieces.Name = "HomePieceMeshes"', 1, true)
-	eq(a ~= nil and b ~= nil and a < b, true, "built after the world is ready, never holding up the map")
+		prop:find("readyEvent:Fire()", 1, true), prop:find("PropService.ensureHomePiece(name)\n", 1, true)
+	eq(
+		a ~= nil and b ~= nil and a < b,
+		true,
+		"the catalogue built after the world is ready, never holding up the map"
+	)
 	local service = fs.readFile("src/server/Services/HomeService.luau")
+	eq(
+		service:find("PropService.waitForHomePieces()", 1, true),
+		nil,
+		"a request never waits for the whole catalogue"
+	)
+	eq(
+		service:find("PropService.ensureHomePiece(name)", 1, true) ~= nil,
+		true,
+		"the pieces asked for are built at once"
+	)
 	eq(service:find("HomeService.MAX_PIECES = 32", 1, true) ~= nil, true, "a cap per player")
 	eq(
 		service:find('(item.category == "Furniture" or (item :: any).wear) and item.model', 1, true) ~= nil,

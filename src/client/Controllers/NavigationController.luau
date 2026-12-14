@@ -45,6 +45,13 @@ type JobInfo = {
 	phase: string,
 	leading: boolean?,
 	stopName: string?,
+	-- (playtest 2026-12-13) an apartment: "Apt 2B" on the pin; for an upstairs unit, a spot just
+	-- inside its door (the guide leads there first) and the door, highlighted when close
+	callId: string?,
+	unitLabel: string?,
+	door: Vector3?,
+	doorModel: Instance?,
+	atDoor: boolean?, -- this guide leads to the door, not yet the room
 }
 
 local job: JobInfo? = nil -- what the guide shows: the job's, or else the event's
@@ -93,11 +100,47 @@ local function clearGuide()
 	routeFrom = nil
 end
 
+local doorPassed: string? = nil -- the job (its call id) whose unit door the player has reached
+local DOOR_REACHED = 7 -- studs from the spot inside the unit's door
+local DOOR_GLOW = 22 -- studs: the door is highlighted this close
+
+-- Heading to an upstairs apartment, the guide leads to the unit's door first, then the room.
+local function aim(info: JobInfo?): JobInfo?
+	if
+		info
+		and info.phase == "Travel"
+		and typeof(info.door) == "Vector3"
+		and (info.callId or "") ~= doorPassed
+	then
+		local copy = table.clone(info)
+		copy.target = info.door :: Vector3
+		copy.atDoor = true
+		return copy
+	end
+	return info
+end
+
 local function buildGuide(info: JobInfo)
 	clearGuide()
 	local folder = Instance.new("Folder")
 	folder.Name = "JobGuide"
 	local target = info.target
+
+	-- the unit's door, outlined in gold once the player is close (update)
+	local highlight: Highlight? = nil
+	if typeof(info.doorModel) == "Instance" and (info.doorModel :: Instance):IsA("Model") then
+		local h = Instance.new("Highlight")
+		h.Name = "DoorHighlight"
+		h.Adornee = info.doorModel
+		h.FillColor = C.Gold
+		h.FillTransparency = 0.75
+		h.OutlineColor = C.Gold
+		h.OutlineTransparency = 0
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.Enabled = false
+		h.Parent = folder
+		highlight = h
+	end
 
 	-- Ring on the ground where the job is
 	local ring =
@@ -203,7 +246,15 @@ local function buildGuide(info: JobInfo)
 	beam.Parent = endPart
 
 	folder.Parent = Workspace
-	guide = { folder = folder, ring = ring, label = tag, dots = dots, beam = beam, a0 = a0 }
+	guide = {
+		folder = folder,
+		ring = ring,
+		label = tag,
+		dots = dots,
+		beam = beam,
+		a0 = a0,
+		highlight = highlight,
+	}
 end
 
 -- The route's points are coarse on slopes (a few studs above the apartment's back stair), so each
@@ -305,6 +356,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 end
 
 local function show(nextJob: JobInfo?)
+	nextJob = aim(nextJob)
 	local previous = job
 	local wasHeading = previous ~= nil and (previous.phase == "Travel" or previous.leading == true)
 	job = nextJob
@@ -429,7 +481,23 @@ local function update()
 	end
 	local npc = NPCs[current.npcId]
 	local name = current.stopName or (if npc then npc.displayName else current.address)
+	if type(current.unitLabel) == "string" and not current.stopName then
+		name = `{name}  ·  {current.unitLabel}`
+	end
 	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`
+	-- an upstairs apartment: at its door, the guide moves on to the room; the door glows when close
+	local door = current.door
+	if typeof(door) == "Vector3" then
+		local toDoor = (door - pos).Magnitude
+		if g.highlight then
+			g.highlight.Enabled = toDoor <= DOOR_GLOW
+		end
+		if current.atDoor and toDoor <= DOOR_REACHED then
+			doorPassed = current.callId or ""
+			show(jobInfo or eventInfo or placeInfo)
+			return
+		end
+	end
 	local pulse = 10 + math.sin(t * 3) * 0.8
 	g.ring.Size = Vector3.new(0.2, pulse, pulse)
 

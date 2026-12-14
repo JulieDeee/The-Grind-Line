@@ -215,7 +215,26 @@ function HomeService.Start()
 		if not pieceLimiter:allow(player) then
 			return nil -- busy: the screen asks again shortly
 		end
-		PropService.waitForHomePieces()
+		-- (playtest 2026-12-13) build just these pieces now, side by side, instead of waiting for
+		-- the whole catalogue (about 15 s on a new server); the rest builds in the background
+		local me = coroutine.running()
+		local left, waiting = 0, false
+		for _, name in names do
+			if SENDABLE[name] and not PropService.homePiece(name) then
+				left += 1
+				task.spawn(function()
+					PropService.ensureHomePiece(name)
+					left -= 1
+					if left == 0 and waiting then
+						task.spawn(me)
+					end
+				end)
+			end
+		end
+		if left > 0 then
+			waiting = true
+			coroutine.yield()
+		end
 		return HomeService.sendPieces(player, names)
 	end
 	Net.event("ReleasePieces").OnServerEvent:Connect(function(player: Player, raw: unknown)

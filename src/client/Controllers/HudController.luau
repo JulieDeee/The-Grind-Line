@@ -759,6 +759,17 @@ local function flyCoins(layer: ScreenGui, from: GuiObject, to: GuiObject, onArri
 	end
 end
 
+-- Where the job card says to head: the stop, or the address with (playtest 2026-12-13) an
+-- upstairs apartment's way in ("Maplewood Apts 2B · upstairs, back stairs").
+local function headTo(current: any): string
+	if current.stopName then
+		return current.stopName
+	elseif type(current.unitHint) == "string" then
+		return `{current.address}  ·  {current.unitHint}`
+	end
+	return current.address
+end
+
 function HudController.Start()
 	local hud = buildHud()
 
@@ -1079,7 +1090,7 @@ function HudController.Start()
 			else
 				lastStep = 0
 				hud.moveOnButton.Visible = false
-				hud.trackerStatus.Text = `📍 Head to {current.stopName or current.address}`
+				hud.trackerStatus.Text = `📍 Head to {headTo(current)}`
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
@@ -1157,8 +1168,7 @@ function HudController.Start()
 		local distance = if root
 			then Vector3.new(current.target.X - root.Position.X, 0, current.target.Z - root.Position.Z).Magnitude
 			else 0
-		hud.trackerStatus.Text =
-			`📍 Head to {current.stopName or current.address}  ·  {Format.distance(distance)}`
+		hud.trackerStatus.Text = `📍 Head to {headTo(current)}  ·  {Format.distance(distance)}`
 	end)
 end
 

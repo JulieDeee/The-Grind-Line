@@ -79,9 +79,9 @@ Vehicles.PARK = {
 	reach = 10, -- studs: how close the player must be to get on a parked vehicle
 }
 
--- Jobs done on foot from accepting the call to the end, so no riding at all (your call, Milestone 6):
--- deliveries (every job whose first step is a Delivery route), dog walks and mowing. Every other
--- job can be ridden to; the rider gets off when the work starts.
+-- Jobs whose work is done on foot, with the reason the rider is given: dog walks and mowing (and
+-- single deliveries, from the pickup). Since the playtest of 2026-12-13 (your call) every job can be
+-- ridden to; the rider is taken off the bike when the work starts and can ride again afterwards.
 Vehicles.ON_FOOT = {
 	DogWalking = "DogWalk",
 	GroupDogWalk = "DogWalk",
