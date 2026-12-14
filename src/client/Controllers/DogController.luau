@@ -152,11 +152,14 @@ local function animFor(breed: DogWalks.Breed, template: Instance): Anim?
 	return anim
 end
 
+-- (2026-12-14) one set of ray settings, reused (it was made new for every ray, several a frame)
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.IgnoreWater = true
+
 local function groundBelow(at: Vector3, ignore: { Instance }): number?
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
+	local params = groundParams
 	params.FilterDescendantsInstances = ignore
-	params.IgnoreWater = true
 	local hit = Workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -14, 0), params)
 	return if hit then hit.Position.Y else nil
 end
@@ -512,7 +515,13 @@ local function step(dog: Dog, dt: number)
 	end
 end
 
+local watched: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
 local function watch(character: Model)
+	if watched[character] then
+		return
+	end
+	watched[character] = true
 	local function update(slot: number)
 		if character:GetAttribute(attr("Dog", slot)) then
 			-- A moment later, so its name, coat, size and nature have all arrived too.
@@ -558,8 +567,36 @@ function DogController.Start()
 		watchPlayer(player)
 	end
 	Players.PlayerAdded:Connect(watchPlayer)
+	-- (2026-12-14, streaming) A walker far away can leave this screen and come back (a phone short
+	-- of memory lets far parts go); their dogs come back with them. Checked every 2 seconds.
+	task.spawn(function()
+		while true do
+			task.wait(2)
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				if character and character.Parent and character:FindFirstChild("HumanoidRootPart") then
+					watch(character)
+					for slot = 1, MAX_DOGS do
+						local walking = dogs[character]
+						if character:GetAttribute(attr("Dog", slot)) and not (walking and walking[slot]) then
+							add(character, slot)
+						end
+					end
+				end
+			end
+		end
+	end)
+	-- (2026-12-14) Dogs too far away to see aren't moved (another player's walk across town); they
+	-- catch up at once when they're near again (step snaps a dog that's fallen far behind).
+	local FAR = 300
 	RunService.RenderStepped:Connect(function(dt)
-		for _, walking in dogs do
+		local camera = Workspace.CurrentCamera
+		local eye = camera and camera.CFrame.Position
+		for owner, walking in dogs do
+			local root = owner:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if eye and root and (root.Position - eye).Magnitude > FAR then
+				continue
+			end
 			for _, dog in walking do
 				step(dog, math.min(dt, 0.1))
 			end

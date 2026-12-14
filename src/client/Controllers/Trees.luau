@@ -107,7 +107,9 @@ function Trees.all(): { Tree }
 		addTree(found, d)
 	end
 	Workspace.DescendantAdded:Connect(function(d)
-		if d:IsA("Model") and d:GetAttribute("TreeBase") ~= nil then
+		-- (2026-12-14) a tree without the attributes (found by its trunk) comes back too, after
+		-- streaming out and in again
+		if (d:IsA("Model") and d:GetAttribute("TreeBase") ~= nil) or d.Name == "TrunkCollider" then
 			addTree(found, d)
 		end
 	end)

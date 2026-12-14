@@ -8376,6 +8376,33 @@ test("the save template has wallpapers", function()
 	end
 end)
 
+-- Performance pass (2026-12-14) ----------------------------------------------------
+
+test("the route guide removes its attachment from the player", function()
+	local nav = fs.readFile("src/client/Controllers/NavigationController.luau")
+	local clear = nav:match("local function clearGuide%(%)(.-)\nend") or ""
+	assert(clear:find("guide.a0:Destroy()", 1, true), "clearGuide destroys the attachment on the player")
+	assert(nav:find("REPLAN_TRAVELLED", 1, true), "the route is planned again after riding a long way")
+end)
+
+test("prop meshes come from the saved cache first", function()
+	local props = fs.readFile("src/server/Services/PropService.luau")
+	local cacheAt = props:find('FindFirstChild("PropMeshCache")', 1, true)
+	local loadAt = props:find("CreateMeshPartAsync", 1, true)
+	assert(cacheAt and loadAt and cacheAt < loadAt, "the saved cache is checked before loading a mesh")
+	-- the furniture a player sees still comes only from their own home (unchanged)
+	local home = fs.readFile("src/server/Services/HomeService.luau")
+	assert(home:find("Inventory.owns(data, item)", 1, true), "placing furniture still checks ownership")
+end)
+
+test("streaming: trees and far dogs come back", function()
+	local trees = fs.readFile("src/client/Controllers/Trees.luau")
+	assert(trees:find('d.Name == "TrunkCollider"', 1, true), "trees without attributes are picked up again")
+	local dogs = fs.readFile("src/client/Controllers/DogController.luau")
+	assert(dogs:find("if watched[character] then", 1, true), "a character is watched once")
+	assert(dogs:find("FAR = 300", 1, true), "far dogs aren't animated")
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

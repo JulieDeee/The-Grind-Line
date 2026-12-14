@@ -1,0 +1,156 @@
+# Performance results, 2026-12-14
+
+These are the results of the changes you approved after the performance review (`PERFORMANCE_REVIEW_2026-12-14.md`), items 1–4. Item 5 (indoor object shadows) is **on hold**, as you asked: nothing about shadows has changed.
+
+**Place version:** 508 (saved in Studio; it goes live when you publish).
+
+**What did not change:**
+- no trees, landscaping, furniture or decorations were removed;
+- tree-line shadows are on;
+- the shop lighting is unchanged;
+- no graphics quality setting was changed.
+
+**Studio numbers vs phone numbers:** these are Studio measurements at the highest quality. A phone runs at a lower quality level, where the far trees switch to their simpler versions sooner, so the phone should gain at least as much as Studio shows. Your phone test is the real measure.
+
+## 1. Trees: newer mesh type (item 1)
+
+- **What changed:** all 175 trees changed part type, keeping the same meshes: 155 in the tree line and 20 in town.
+  - That is 550 tree parts, changed from the old mesh type (SpecialMesh) to MeshParts with automatic level of detail.
+  - Every tree keeps its position, size, rotation, color, material and shadow.
+  - The largest change to any tree's outline is 0.002 studs.
+  - Each tree also got its base and height saved on it. The tree sway uses these to find the tree again after it streams out and back in.
+- **Up close:** a pixel comparison of the close-up screenshot, before and after, differs only by the leaves' wind sway.
+  - The sheet is `captures/perf_2026-12-14/1_trees_meshpart_before_after.jpg`.
+  - Note: the park "before" shot was taken slightly more zoomed out than the "after" shot; the other rows use identical cameras.
+
+**Triangle counts (millions), current tree count.** "Visible" is what the screen draws; "shadow" is the shadow pass.
+
+| Camera | Visible before | Visible after | Change | Shadow before | Shadow after | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| Street, north edge | 0.87 | 0.95 | +0.08 | 10.99 | 5.85 | −47% |
+| Street, south edge | 0.98 | 0.98 | 0 | 7.42 | 5.62 | −24% |
+| Park | 1.77 | 1.92 | +0.15 | 8.47 | 6.08 | −28% |
+| Aerial, north | 5.78 | 4.69 | −19% | 15.23 | 10.06 | −34% |
+| Aerial, south | 13.75 | 10.53 | −23% | 11.53 | 6.73 | −42% |
+| Maplewood, eye level | 5.22 | 5.08 | −3% | 16.62 | 12.67 | −24% |
+| Maplewood, from above | 13.91 | 10.35 | −26% | 10.88 | 6.00 | −45% |
+| Main Street (new spot, after only) | – | 1.69 | – | – | 9.54 | – |
+
+**How to read it:**
+- Views where the trees are close (the two streets, the park) draw the trees in full, as they should: that's what keeps them looking the same up close. The small rises there (+0.08 M, +0.15 M) are within the measurement's spread.
+- Views where most trees are far away (from above, Maplewood) draw 19–26% fewer triangles.
+- The shadow pass is 24–47% lighter in every view, with tree shadows still on. Shadows are drawn from the simpler tree versions.
+- The old Main Street camera turned out to be inside the apartment building, so it has been replaced with a street-level one. It has no "before" number.
+
+## 2. Tree-line thinning: preview only (nothing removed)
+
+- Trees were only hidden on screen for the screenshots and counts. **All 155 tree-line trees are still in the place.**
+- **How the trees were chosen:** from 356 street-level spots, each tree was scored by how much of it can be seen. The least-visible trees were picked, and never two well-seen trees close together.
+  - 25% = 39 trees, mostly the back row of the north edge, hidden behind the front row.
+  - 40% = 62 trees, which reaches trees in the single-row edges.
+- **Sheet:** `captures/perf_2026-12-14/2_treeline_thinning_preview.jpg`. It uses the same five cameras: two streets, the park, and two aerial views.
+
+**Triangle counts (millions), visible / shadow, with the new mesh type:**
+
+| Camera | Current, 155 trees | 25% thinner, 116 trees | 40% thinner, 93 trees |
+|---|---|---|---|
+| Street, north edge | 0.95 / 5.85 | 0.58 / 5.12 | 0.51 / 4.89 |
+| Street, south edge | 0.98 / 5.62 | 0.95 / 5.55 | 0.90 / 5.41 |
+| Park | 1.92 / 6.08 | 1.41 / 5.43 | 1.34 / 5.34 |
+| Aerial, north | 4.69 / 10.06 | 4.11 / 10.58 | 3.91 / 9.78 |
+| Aerial, south | 10.53 / 6.73 | 10.15 / 6.08 | 9.87 / 6.00 |
+| Maplewood, eye level | 5.08 / 12.67 | 5.05 / 12.85 | 4.94 / 12.66 |
+| Maplewood, from above | 10.35 / 6.00 | 10.01 / 6.96 | 9.76 / 5.90 |
+| Main Street | 1.69 / 9.54 | 1.65 / 9.12 | not measured |
+
+The same three options with the old mesh type (before the conversion) are in section 6.
+
+**My read:**
+- **25%** looks almost the same. The north edge stays a full row, with a little more sky between treetops. On top of the conversion it saves another 0.03–0.5 M visible triangles, depending on the view.
+- **40%** shows real gaps: open water at the end of the south street, and holes in the south and north-east rows. It saves only a little more than 25%.
+- **Recommendation:** the conversion gives most of the gain on its own. I'd keep all the trees. If you want the extra saving, 25% is the most I'd take. Your call; nothing is removed until you approve.
+
+## 3. Streaming (item 2)
+
+| Setting | Before | Now |
+|---|---|---|
+| Minimum streaming radius | 3,000 | **512** (≥ 420, the traffic draw distance) |
+| Target streaming radius | 3,000 | 3,000 (unchanged) |
+| Unloading | Default: only when the phone is short on memory | unchanged |
+| City skyline backdrop | streamed like the rest | **always kept loaded**, as it effectively was before |
+
+**What it means:**
+- A phone with enough memory keeps the whole town, exactly as before.
+- A phone short on memory may now let go of areas more than 512 studs away. Before, it wasn't allowed to.
+- The skyline is 664+ studs from the town centre, so it would have been the first thing to go. It is now kept, so the view past the tree line never changes. It is 354 parts, the same as it costs today.
+- Every room's box is saved on the room, so the ambience (indoor sounds) doesn't need the room's parts loaded. Checked: all 18 rooms.
+
+**Worst-case test in Studio:** Studio can't imitate a phone that's short on memory. For one test only, I forced unloading of everything beyond 512 studs, then put the settings back.
+- **Bike ride:** about 1,500 studs at bike speed (30 studs/s), with a grocery delivery running: apartment → Maplewood → east edge → Main Street → Community Center → park → west side.
+  - No town building and no tree was ever missing along the way. All 155 tree-line trees stayed loaded.
+  - The yellow trail was redrawn as the player rode. It blanked for one second during one redraw, and its pin stayed up.
+  - The only thing that unloaded was the skyline, which is now kept.
+- **Not covered by this test:**
+  - the NPC conversations;
+  - the hand-over at the door;
+  - the purchased furniture.
+
+  These run on persistent parts or on the server, and they passed the normal tests in section 5.
+
+## 4. Furniture ready at once (item 3, Milestone 11 closeout)
+
+- **Before:** a new server loaded every prop mesh from Roblox one by one: 97 meshes, furniture ready **26.4 s** after start in today's Studio test (the code notes said about 15 s).
+- **Now:** the 104 prop meshes are saved in the place (`ServerStorage.PropMeshCache`), and a new server copies them instead. Furniture is ready **0.2 s** after start, with all 97 from the saved copy and 0 loaded.
+  - A prop added later that isn't saved yet still loads the old way.
+  - The log line `[PropService] furniture ready …` shows the timing on every start.
+- **Ownership is unchanged:**
+  - The templates stay on the server.
+  - A player is sent only the pieces their own home uses.
+  - Placing a piece still checks that they own it.
+- **Tested:** the test player was given one lamp. It was the only piece sent to them and the only piece drawn in their home.
+- **Not tested in Studio:** joining a server that's already running needs two devices. That path is the same one that already worked (the templates are simply there sooner).
+
+## 5. Code fixes (item 4)
+
+| Fix | Where | Result |
+|---|---|---|
+| **Route guide leak:** the attachment the trail puts on your character is now removed with the trail | NavigationController | Tested: 5 jobs in a row (apartment ×3, inside the grocery, outside). One attachment while a trail shows; none after each job ends. The trail showed every time. |
+| The trail is planned again after riding 150 studs (needed with streaming, since a route can only go through loaded ground) | NavigationController | Tested in the worst-case ride |
+| Trail dots that haven't moved aren't repositioned every frame | NavigationController | Tested (trail looks the same) |
+| Dogs more than 300 studs from your camera aren't animated | DogController | Code + unit check |
+| Another player's dog comes back when that player streams back into view | DogController | ⏳ needs two devices |
+| Ground and wall raycast settings are reused instead of made every frame | DogController, ToolMotionController | Code + unit check |
+| The phone doesn't rebuild the open app while it's lowered; it redraws when raised | PhoneController | ⏳ phone |
+| Trees without saved attributes come back after streaming | Trees | Code + unit check |
+
+## 6. Old mesh type, for reference (before the conversion)
+
+Visible / shadow triangles (millions):
+
+| Camera | Current | 25% thinner | 40% thinner |
+|---|---|---|---|
+| Street, north edge | 0.87 / 10.99 | 0.56 / 8.34 | 0.56 / 7.84 |
+| Street, south edge | 0.98 / 7.42 | 0.95 / 7.33 | 0.90 / 3.45 |
+| Park | 1.77 / 8.47 | 1.41 / 7.30 | 1.34 / 7.03 |
+| Aerial, north | 5.78 / 15.23 | 4.90 / 14.23 | 4.48 / 13.09 |
+| Aerial, south | 13.75 / 11.53 | 12.58 / 9.39 | 11.90 / 10.11 |
+| Maplewood, eye level | 5.22 / 16.62 | 5.22 / 16.52 | 5.16 / 16.42 |
+| Maplewood, from above | 13.91 / 10.88 | 12.72 / 9.30 | 12.04 / 8.74 |
+
+## 7. Automated tests
+
+- Lune: **275 passed, 0 failed**. That includes 3 new checks:
+  - the route guide removes its attachment;
+  - prop meshes come from the saved copy first, and placing furniture still checks ownership;
+  - trees and far dogs come back after streaming.
+- Formatting check (StyLua): clean.
+
+## 8. Still to check, and remaining concerns
+
+- **Your phone test:** the same phone, Automatic graphics, place version 508, at the same spots (apartment, Maplewood street, park, during a dog walk).
+- **Two devices:**
+  - joining a server that's already running (furniture);
+  - seeing another player's dog from far away and then up close.
+- **Indoor object shadows (item 5):** on hold. If the phone numbers still need it, I'll bring before/after screenshots and the expected saving first.
+- **Shadow pass:** it's still large in some views (5–13 M triangles). Most of it now comes from houses, the park and indoor objects, not trees.
+- **Old warning:** the asset warning `rbxassetid://203785492` ("Asset type does not match") still appears on each start. It's harmless, and not part of this pass.

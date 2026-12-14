@@ -993,6 +993,22 @@ of what blocks Westbridge is in [MILESTONE_11_CLOSEOUT.md](MILESTONE_11_CLOSEOUT
 | O16 | A basket or rack fitted to the (now smaller) bike | Sits right on the bike | ⏳ |
 | O17 | Trees between the shops; shop lights and Floor Sweeping dust | No leaves inside the shops; shops lit; dust easy to see | ✅ Studio (trees, lights) · ⏳ phone (dust) |
 | O18 | (2026-12-14, your call) A single Grocery, Threads or Hardware delivery on the bike | Ride to the counter and on to the door. With a basket the bag rides in it (Put away refused: "Deliver your packages first"); without one it stays in hand. Not handed over from the bike: get off at the door. Pay and tip unchanged | ✅ Studio (grocery: refused while riding at the door, delivered after getting off, $54 with the tip) · ⏳ phone |
+| O19 | (2026-12-14, closeout) Furniture on a new server | Your own furniture is there when you arrive, not 15–30 s later; nobody sees pieces they don't own | ✅ Studio (ready 0.2 s after a new server starts, was 26.4 s; a given lamp was the only piece sent and shown) · ⏳ joining a server already running (two devices) · ⏳ phone |
+| O20 | (2026-12-14, closeout) Yellow trail from inside the apartment, a shop and outside | The trail appears each time; no leftovers on your character after many jobs | ✅ Studio (5 jobs in a row: apartment ×3, grocery, outside; one guide attachment at a time, removed each time) · ⏳ phone |
+
+## Part P: performance pass (2026-12-14, before Milestone 12)
+
+Details: `docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md`.
+
+| # | Check | Expected | Result |
+|---|---|---|---|
+| P1 | Trees up close (tree line and town trees) | Look exactly as before; shadows on | ✅ Studio (same outlines to 0.002 studs; same screenshots) · ⏳ phone |
+| P2 | Heavy views: Maplewood, park, dog walk, from the air | Higher FPS than before on the same phone | ⏳ phone (Studio: up to 26% fewer visible and 48% fewer shadow triangles in the far views) |
+| P3 | Riding the bike all around town | No buildings or trees popping in; city skyline always there | ✅ Studio (worst case forced: nothing in town unloaded along 1,500 studs) · ⏳ phone |
+| P4 | Trail, job pin and deliveries while riding far | Trail redrawn as you go; pin stays | ✅ Studio (worst case) · ⏳ phone |
+| P5 | Another player's dog seen from far away, then up close | Dog walks with them again when they come back into view | ⏳ two devices |
+| P6 | Cash or stars change while the phone is lowered | The open app shows the new number when you raise the phone | ⏳ phone |
+| P7 | Memory over a long session on a low-memory phone | Can now fall when the phone runs short | ⏳ phone |
 
 ## Part E: deferred
 

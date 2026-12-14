@@ -79,6 +79,7 @@ local state = {
 	layout = PhoneLayout.choose(false, 1280, 720, false),
 	-- (7B) raised by an incoming call: it never turns the screen upright by itself
 	auto = false,
+	stale = false, -- (2026-12-14) the open app needs redrawing when the phone comes up
 	-- (7B) saved settings: follow the device upright while the phone is open ("Rotate to portrait"),
 	-- and the bigger sideways phone
 	rotate = true,
@@ -1034,6 +1035,11 @@ local function setOpen(open: boolean, auto: boolean?)
 	end
 	state.open = open
 	applyScreen()
+	-- (2026-12-14) money or stars changed while the phone was down: the open app is redrawn now
+	if open and state.stale and state.appId then
+		state.stale = false
+		renderApp()
+	end
 	local openPos, closedPos = positions()
 	ui.holder.Visible = true
 	if ui.slide then
@@ -3018,7 +3024,13 @@ function PhoneController.Start()
 	local function refreshData()
 		refreshWidget()
 		if state.appId then
-			renderApp()
+			-- (2026-12-14) not while the phone is down (every payday redrew a hidden app): it's
+			-- redrawn when the phone comes up
+			if state.open then
+				renderApp()
+			else
+				state.stale = true
+			end
 		end
 	end
 	player:GetAttributeChangedSignal("Cash"):Connect(refreshData)

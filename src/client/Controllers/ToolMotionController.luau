@@ -24,6 +24,12 @@ local MAX_PULL = 1.7
 type State = { restC0: CFrame?, weld: Weld?, strength: number, pull: number }
 local states: { [Model]: State } = {}
 
+-- The wall check's ray settings, shared (its list of characters is refreshed once a frame).
+local wallParams = RaycastParams.new()
+wallParams.FilterType = Enum.RaycastFilterType.Exclude
+wallParams.RespectCanCollide = true
+local wallListAt = -1
+
 local function step(dt: number)
 	local now = os.clock()
 	local seen = {}
@@ -67,16 +73,18 @@ local function step(dt: number)
 			-- Slide a long tool back from a wall in front, so it rests on it instead of going in.
 			local pullTo = 0
 			if motion.wall then
-				local params = RaycastParams.new()
-				params.FilterType = Enum.RaycastFilterType.Exclude
-				params.RespectCanCollide = true
-				local ignore = {}
-				for _, other in Players:GetPlayers() do
-					if other.Character then
-						table.insert(ignore, other.Character)
+				-- (2026-12-14) one set of ray settings, its list of characters made once a frame
+				local params = wallParams
+				if wallListAt ~= now then
+					wallListAt = now
+					local ignore = {}
+					for _, other in Players:GetPlayers() do
+						if other.Character then
+							table.insert(ignore, other.Character)
+						end
 					end
+					params.FilterDescendantsInstances = ignore
 				end
-				params.FilterDescendantsInstances = ignore
 				local ahead = root.CFrame.LookVector
 				for _, point in motion.wall do
 					local from = root.Position + Vector3.new(0, point[1], 0)
