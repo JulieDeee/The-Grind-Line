@@ -519,6 +519,16 @@ Log `20261214-231148-v519-p1`: 362 s, 58 corrections, 5 taps.
 
 **When the freezes happen:** always about 20–35 s after joining. The first call rings 10 s after you spawn (`Calls.FIRST_CALL_SECONDS`) and is missed 12 s later (`RING_SECONDS`), so the moments around the first call fall in that window. **Unproven lead:** something the phone does once, around the first call, such as building a screen for the first time.
 
+### Recorder v7: what a long frame was busy with (your choice: find the freeze first)
+
+- **On any frame over 0.5 s, it writes a `LONG` line:**
+  - the frame's length;
+  - what was created during that frame and during the frame before, grouped by where it went (`gui:<screen>` in PlayerGui, or `ws:<top-level part of Workspace>`), top six by count;
+  - the script memory (`LuaHeap`).
+- **Every sample also gets** `gui +N/-M` (screen elements added and removed) and `heap` (script memory, MB).
+- **Checked in a Studio playtest of the live game**, with Studio API access confirmed off first. A forced 0.8 s freeze, 3,000 labels built on one screen, was logged as `LONG 776ms | … frame before: gui:FreezeTest 3001`.
+- **In the live game's Studio session; not published yet.** Server Authority and everything else are unchanged.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.

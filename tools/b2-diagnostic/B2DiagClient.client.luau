@@ -1,4 +1,4 @@
--- B2 diagnostic v6: the phone half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v7: the phone half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in the
@@ -153,6 +153,53 @@ Workspace.DescendantRemoving:Connect(function(d)
 		end
 	end
 end)
+-- (v7) What gets created in each frame, by where it goes (a screen in PlayerGui, or a top-level
+-- part of Workspace), so a long frame's line says what it was busy building.
+local frameMade: { [string]: number } = {}
+local lastFrameMade: { [string]: number } = {}
+local guiIn, guiOut = 0, 0
+local function topOf(d: Instance, root: Instance): string
+	local node = d
+	while node.Parent and node.Parent ~= root do
+		node = node.Parent
+	end
+	return node.Name
+end
+local function made(key: string)
+	frameMade[key] = (frameMade[key] or 0) + 1
+end
+Workspace.DescendantAdded:Connect(function(d)
+	made("ws:" .. topOf(d, Workspace))
+end)
+local playerGui = player:WaitForChild("PlayerGui")
+playerGui.DescendantAdded:Connect(function(d)
+	guiIn += 1
+	made("gui:" .. topOf(d, playerGui))
+end)
+playerGui.DescendantRemoving:Connect(function()
+	guiOut += 1
+end)
+local function summary(map: { [string]: number }): string
+	local list = {}
+	for key, n in map do
+		table.insert(list, { key = key, n = n })
+	end
+	table.sort(list, function(a, b)
+		return a.n > b.n
+	end)
+	local parts = {}
+	for i = 1, math.min(6, #list) do
+		table.insert(parts, list[i].key .. " " .. list[i].n)
+	end
+	return if #parts > 0 then table.concat(parts, ", ") else "nothing"
+end
+local function scriptHeap(): number?
+	local ok, mb = pcall(function()
+		return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.LuaHeap)
+	end)
+	return if ok then mb else nil
+end
+
 local pausedSeen = false
 player:GetPropertyChangedSignal("GameplayPaused"):Connect(function()
 	emit(string.format("%7.2f PAUSE %s (Roblox's streaming pause)", now(), tostring(player.GameplayPaused)))
@@ -249,6 +296,22 @@ emit(
 
 RunService.Heartbeat:Connect(function(dt)
 	worstFrame = math.max(worstFrame, dt)
+	-- (v7) A long frame: what was created during it and in the frame before.
+	if dt > 0.5 then
+		local heap = scriptHeap()
+		emit(
+			string.format(
+				"%7.2f LONG %dms | made: %s | frame before: %s | script heap %s MB",
+				now(),
+				math.floor(dt * 1000 + 0.5),
+				summary(frameMade),
+				summary(lastFrameMade),
+				if heap then tostring(math.floor(heap + 0.5)) else "?"
+			)
+		)
+	end
+	lastFrameMade = frameMade
+	frameMade = {}
 	sinceSend += dt
 	if sinceSend >= SEND_EVERY and #pending > 0 and upload then
 		sinceSend = 0
@@ -428,6 +491,9 @@ RunService.Heartbeat:Connect(function(dt)
 		if okQueue then
 			line ..= string.format(" assets %d", queue)
 		end
+		local heap = scriptHeap()
+		line ..= string.format(" gui +%d/-%d heap %s", guiIn, guiOut, if heap then tostring(math.floor(heap + 0.5)) else "?")
+		guiIn, guiOut = 0, 0
 		if #names > 0 then
 			line ..= " | " .. table.concat(names, " ")
 		end
@@ -439,7 +505,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v6 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v7 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,
