@@ -603,6 +603,27 @@ Log `20261214-234807-v522-p1`: 426 s, 32 corrections, 3 taps. You said the bike 
 - **Tried and dropped:** splitting the frame by the engine's steps (PreRender, PreAnimation, PreSimulation). In a Studio playtest, a forced 0.3 s script hitch was blamed on drawing, because waiting scripts resume inside that stretch.
 - **Checked in a Studio playtest of the live game** (API access confirmed off). Every engine reading came through from the game script (none showed `?`), and the cap held at about one line a second while Studio hitched on every frame.
 
+### Live run 6 (version 523, recorder v9): the worst slow-down so far, with the game idle
+
+Log `20261215-000502-v523-p1`: 185 s, 28 corrections, 7 taps, ping up to **1,153 ms**, 3 hitches over 0.1 s. No mowing this time, so no 45 s hitches.
+
+- **14–29 s after joining** (riding west, about (-120,0) to (-194,16)): ping went 101 → 144 → 203 → 509 → 590 → 830 → 996 → 1,106 → **1,153 ms** over 3 s, then back to about 60 ms. Smaller spikes followed: 435 ms at 22 s and 310 ms at 29 s.
+- **That stretch carried 5 of the 7 taps** (18.1, 19.5, 23.6, 26.6 and 29.2 s) and most of the corrections. What you feel lines up exactly with the slow-downs.
+- **The game was barely using the connection then:**
+  - the server sent 1–3 KB/s;
+  - the phone sent its usual 1–13 KB/s (the recorder's upload every 2 s);
+  - the download queue was 0 and nothing new streamed in;
+  - phone memory was flat at 1,486 MB, and the frames were normal (at most 72 ms).
+- **Joining itself was finished by about 3 s.** By then 1,955 + 2,969 parts had streamed in and the download queue had cleared from 260 to 0. Ping was 200–500 ms during the join, then about 60 ms from 5 to 13 s, before the 15–19 s spike.
+- **One small game-side hitch,** at 148.6 s (154 ms): a resident's body (`ResidentBodies`, 315 things) was built in one frame. Ping rose to 130 ms just after, with 1 correction and taps at 151.4 and 153.8 s. That one is ours, and it could be spread over a few frames. It's minor.
+- **Recorder note:** the engine timings in the `LONG` lines (frame 16–23 ms) are smoothed and don't capture a single long frame. The phone's own frame time (`fr`) is the one to trust.
+
+**Where this leaves B2:**
+- In every live run since recorder v8, the pull-backs come from **the connection slowing down on its own**: ping jumps to 250–1,150 ms while the game sends and receives only a few KB/s, nothing is downloading, and the phone runs smoothly.
+- Under Server Authority, your moves reach the server late during those moments, and it corrects you back.
+- **The game isn't causing the slow-downs,** as far as the recorder can see. What the game controls is how hard a slow-down is felt.
+- The 3.6 s phone freeze (runs 7 and 3) hasn't come back in runs 4–6.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
