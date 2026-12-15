@@ -715,6 +715,15 @@ Live run 7 is `20261215-002826-v523-p1`, The Grind Line, played straight after C
 2. **A two-player test in Grind Line Test:** check that the other player looks smooth on each screen, and that riding, dogs and job tools look right to the other player.
 3. **Your decision.** Then in The Grind Line's Studio window: Workspace → AuthorityMode → Automatic, and you publish. Streaming and everything else stay as they are.
 
+### Run C2: Grind Line Test version 12 (Server Authority off, with the Ride fix)
+
+Log `20261215-010953-C-p1`: place version 12, `AuthorityMode Automatic`, one player, 243 s on mobile data.
+
+- **0 corrections, 0 pulls, 0 taps,** including a ping spike to 288 ms at about 120 s while riding (speed about 20).
+- **No jumps:** between samples (0.1 s apart) the character never moved more than 8 studs, so the game teleported you nowhere. Riding stretches at 80 s and around 120 s and 180 s.
+- Rojo was reconnected to the live game's Studio window before this run. That window was checked afterwards: the code matches the files (`VehicleService` `ac3ee72c:35105`, recorder `1dce955c:18049` / `d81a43db:6280`), 376 scripts, Workspace 18,196 objects (unchanged), still `AuthorityMode Server`, streaming minimum 3000.
+- **Still not done:** a two-player test.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
