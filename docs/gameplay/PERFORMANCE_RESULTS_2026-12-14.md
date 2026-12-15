@@ -107,7 +107,7 @@ The same three options with the old mesh type (before the conversion) are in sec
 |---|---|---|
 | Minimum streaming radius | 3,000 | **512** (≥ 420, the traffic draw distance) |
 
-> **Reversed 2026-12-14 (bug B2):** with the minimum at 512, the S21 froze for 3.6 s during play, and Server Authority turned that into a big pull-back. The minimum is back to 3,000 (your approval). See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md).
+> **Reversed 2026-12-14 (bug B2):** the minimum is back to 3,000 (your approval). **Correction (2026-12-15):** the 512 minimum did not cause the freezes or the pull-backs; the freezes happened at 3,000 too, and the pull-backs were connection slow-downs that Server Authority turned into corrections. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md).
 | Target streaming radius | 3,000 | 3,000 (unchanged) |
 | Unloading | Default: only when the phone is short on memory | unchanged |
 | City skyline backdrop | streamed like the rest | **always kept loaded**, as it effectively was before |

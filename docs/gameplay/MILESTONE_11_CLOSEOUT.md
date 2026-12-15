@@ -36,8 +36,8 @@
 
 | Setting | Value | Read how |
 |---|---|---|
-| Workspace.AuthorityMode | **Server** (Server Authority) | script, 2026-12-14 |
-| Workspace.StreamingEnabled | true (Server Authority requires it) | script |
+| Workspace.AuthorityMode | **Automatic** (Server Authority off, 2026-12-15, your approval, bug B2; was Server from 484 to 523) | script, 2026-12-15 |
+| Workspace.StreamingEnabled | true (kept on; Server Authority needed it, and nothing else changed with it off) | script |
 | Workspace.StreamingMinRadius | **512** studs (was 3,000 in version 484) | script |
 | Workspace.StreamingTargetRadius | **3,000** studs | script |
 | Workspace.StreamingIntegrityMode | Default | script |
@@ -64,6 +64,8 @@
 **Room markers:** the 18 rooms carry size markers, which streaming-aware code uses to find them.
 
 ### Server Authority configuration
+
+> **Server Authority off (2026-12-15, your approval; set in Studio, waiting for your publish).** Bug B2's pull-backs were connection slow-downs that Server Authority turned into corrections; with it off in Grind Line Test there were none (runs C1 and C2). Only `AuthorityMode` changed: streaming, NextGenerationReplication, the Input Action System, fixed simulation and deferred signals stay as they are. Speed and teleport cheats between jobs are no longer undone; the server's job, delivery and event checks remain (SECURITY_REVIEW.md section 3). The rest of this section describes the setup from 484 to 523.
 
 - **What the server owns:** the server is in charge of every character's movement. Clients predict their own movement so controls feel immediate, and the server corrects anything impossible.
 - **What it blocks:** speed and teleport cheats are undone.
@@ -150,7 +152,7 @@ A test **blocks Westbridge** only if a failure would change how Westbridge is bu
 | # | What | Why it blocks | Guide | Rows |
 |---|---|---|---|---|
 | B1 | **Phone baseline on version 509**: loading time, FPS and memory along the route | Westbridge's budget (how much a second district can hold) is set from these numbers | Session 1, steps 1–2 | O2, P2 (also P3, P8) |
-| B2 | ❌ **Blocker, still failing (2026-12-14): the streaming fix was published as 515 and the live retest was still bad.** you were pulled the opposite way on a Threads route and on foot. Cause: a 3.6 s phone freeze that Server Authority turned into a big drag-back, seen only with 508's streaming minimum of 512. Back to 3000 with your approval; Server Authority unchanged. Still a blocker until the live retest passes. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
+| B2 | ❌ **Blocker until the live retest passes.** You were pulled the opposite way on a Threads route and on foot. **Cause (corrected 2026-12-15):** connection slow-downs that Server Authority turned into corrections. Not the streaming minimum: the freezes happened at 3,000 too. With Server Authority off in Grind Line Test: 0 corrections in two mobile-data runs. **Server Authority off in the live game** (your approval, 2026-12-15): set in Studio, waiting for your publish and a live run. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
 | B3 | **Two players** see each other walking, riding and working smoothly | Same reason, for multiplayer | Session 2, steps 1–3 | O6, O15 |
 
 ### Required before the public launch (don't block Westbridge)
@@ -200,4 +202,4 @@ These are scheduled into the same two sessions where they cost little, so nothin
 
 1. You approve this closeout. Milestone **12.1, the Westbridge Master Blueprint**, can start right away (planning and pictures; no code or map changes).
 2. You run Sessions 1 and 2 of the testing guide; they can run in parallel with 12.1. Claude marks the checklist from your notes and numbers.
-3. If B1–B3 pass, Server Authority stays on and Westbridge's building milestones can begin. If something fails, Claude reports the cause and the options before changing anything.
+3. If B1–B3 pass, Westbridge's building milestones can begin (Server Authority is now off: see bug B2). If something fails, Claude reports the cause and the options before changing anything.

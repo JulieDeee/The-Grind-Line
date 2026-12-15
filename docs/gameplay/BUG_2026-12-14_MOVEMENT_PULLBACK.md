@@ -1,6 +1,8 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status: NOT fixed (2026-12-14, 23:20 UTC).** Two triggers, both turned into pull-backs by Server Authority: (1) a **3.6 s phone freeze about 20–35 s after joining**, which also happens with the streaming minimum at 3000, so 508's streaming cut was NOT its cause (correction); (2) **short slow-downs in the connection** (200 ms to 2.6 s), on Wi-Fi and on mobile data. See "Live run 3".
+**Status (2026-12-15): Server Authority off in the live game's Studio window, with your approval; waiting for your publish and a live run.** Cause: connection slow-downs that Server Authority turned into corrections (see "The pair" and runs C1–C2). The text below is the history.
+
+**Earlier status: NOT fixed (2026-12-14, 23:20 UTC).** Two triggers, both turned into pull-backs by Server Authority: (1) a **3.6 s phone freeze about 20–35 s after joining**, which also happens with the streaming minimum at 3000, so 508's streaming cut was NOT its cause (correction); (2) **short slow-downs in the connection** (200 ms to 2.6 s), on Wi-Fi and on mobile data. See "Live run 3".
 - Production (version 513), Server Authority and the approved engine settings are untouched.
 - Nothing is restored or republished without your approval.
 
@@ -723,6 +725,13 @@ Log `20261215-010953-C-p1`: place version 12, `AuthorityMode Automatic`, one pla
 - **No jumps:** between samples (0.1 s apart) the character never moved more than 8 studs, so the game teleported you nowhere. Riding stretches at 80 s and around 120 s and 180 s.
 - Rojo was reconnected to the live game's Studio window before this run. That window was checked afterwards: the code matches the files (`VehicleService` `ac3ee72c:35105`, recorder `1dce955c:18049` / `d81a43db:6280`), 376 scripts, Workspace 18,196 objects (unchanged), still `AuthorityMode Server`, streaming minimum 3000.
 - **Still not done:** a two-player test.
+
+### Server Authority off in the live game (your approval, 2026-12-15)
+
+- **Changed in the [TESTING] The Grind Line Studio window:** `Workspace.AuthorityMode` Server → **Automatic**. Nothing else: streaming on with the minimum at 3000, the map (Workspace 18,196 objects), the code and the recorder are unchanged. Studio API access was off.
+- **Studio playtest of that window:** the phone owns its character again; walked 24 studs; got on the bike (speed 26, bike under the rider and facing forward); Ride with the bike parked about 70 studs away brought the bike over and didn't move the rider; walking speed back to 16 after getting off. No new console errors. (Studio ran at about 10 frames a second, so measured speeds were low there; the speed settings were right.)
+- **Not done:** a two-player test. You chose to switch first.
+- **Next:** you publish, then play The Grind Line on mobile data, including the Park; Claude reads the log. Going back is one setting (AuthorityMode → Server) and a publish.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
