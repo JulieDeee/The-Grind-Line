@@ -624,6 +624,20 @@ Log `20261215-000502-v523-p1`: 185 s, 28 corrections, 7 taps, ping up to **1,153
 - **The game isn't causing the slow-downs,** as far as the recorder can see. What the game controls is how hard a slow-down is felt.
 - The 3.6 s phone freeze (runs 7 and 3) hasn't come back in runs 4–6.
 
+### Build C set up in Grind Line Test: Server Authority off (your OK, 2026-12-15)
+
+- **Grind Line Test (the test copy) only:**
+  - `Workspace.AuthorityMode` changed from `Server` to `Automatic`. Roblox has only these two; with Automatic, each phone moves its own character.
+  - `B2Build` set to `C`, so its logs read `…-C-p1`.
+- **Same build as the live game otherwise.** The test copy was build D plus recorder v3. It got the bike fix and recorder v9, and then all **376 scripts matched the live game's Studio session exactly** (one digest over every script's path and checksum: `7f2b672d` in both). The streaming radius is 3000 in both.
+- **The live game is unchanged:** its Studio session still reads `AuthorityMode Server`. Nothing in the game's code checks AuthorityMode.
+- **Checked in a Studio playtest of Grind Line Test** (its own data):
+  - the player's device owns the character;
+  - walking gave 0 corrections, with the server a few studs behind while moving (normal without Server Authority);
+  - the bike, given to the Studio test account with the dev tools: riding at speed 26; the bike under the rider (0.0 studs) and facing forward (0°), including getting back on after a 180° ride; walking speed back to 16 after getting off;
+  - no errors.
+- **The comparison:** after you publish Grind Line Test, play it and The Grind Line **back to back on mobile data**, about 5 minutes each, the same way (join, ride, mow in the Park). Tap **Pulled!** when you feel one. Logs: build `C` (Server Authority off) and `v523` (on).
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
