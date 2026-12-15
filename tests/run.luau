@@ -7908,7 +7908,9 @@ test("economy model 10.1: the audit's tables from the real configs, and its rule
 	end
 	-- the audit's figures (2026-12-13), so the model stays the one the decisions were made on
 	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
-	eq(EconomyModel.clock(mid[10].seconds), "80:05", "Intermediate: Level 10 at 80:05")
+	-- (2026-12-15: 80:05 before the two Community Center gardening estimates were shortened to what
+	-- the B2 logs measured; pay and XP unchanged)
+	eq(EconomyModel.clock(mid[10].seconds), "77:53", "Intermediate: Level 10 at 77:53")
 	eq(math.floor(mid[10].cash), 3355, "Intermediate: $3,355 earned by Level 10")
 	eq(#EconomyModel.openAt(config, 10), 23, "23 job types by Level 10")
 	-- better players earn more and level faster; nobody reaches Level 10 without playing

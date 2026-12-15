@@ -328,7 +328,9 @@ local Jobs: { [string]: JobDef } = {
 		pay = 175,
 		xp = 75,
 		skills = { Landscaping = 75, CustomerService = 10 },
-		estimatedSeconds = 180,
+		-- (2026-12-15) Was 180 ("3 min" on the call card). Your B2 logs show the two beds take about
+		-- 40-50 s of work, so the job ends at its 60 s minimum: "75 s" now.
+		estimatedSeconds = 75,
 		minSeconds = 60,
 		completionThreshold = 0.85,
 		steps = {
@@ -416,7 +418,9 @@ local Jobs: { [string]: JobDef } = {
 		pay = 400,
 		xp = 160,
 		skills = { Landscaping = 160, CustomerService = 10 },
-		estimatedSeconds = 300,
+		-- (2026-12-15) Was 300 ("5 min"). Grounds Gardening's two beds take 40-50 s; these four beds
+		-- are 1.85 times the soil plus the walk between the wings: "2 min" now.
+		estimatedSeconds = 150,
 		minSeconds = 100,
 		completionThreshold = 0.85,
 		steps = {
