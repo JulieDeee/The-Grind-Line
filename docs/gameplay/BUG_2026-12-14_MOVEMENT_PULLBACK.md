@@ -640,7 +640,7 @@ Log `20261215-000502-v523-p1`: 185 s, 28 corrections, 7 taps, ping up to **1,153
 
 ### Run C1: Grind Line Test with Server Authority off (mobile data)
 
-Log `20261215-001649-C-p1`: 683 s, header `AuthorityMode Automatic`. No lawn job in the Park came up, so you took the Park cleaning job. You said you "did have issues" (details to come).
+Log `20261215-001649-C-p1`: 683 s, header `AuthorityMode Automatic`. No lawn job in the Park came up, so you took the Park cleaning job. You said **nothing went wrong in Grind Line Test**: the issues you had were in The Grind Line, in the Park (live run 7 below).
 
 - **No pull-backs at all:** 0 PULL events, 0 backwards corrections, 0 taps.
 - **The connection still slowed down 4 times** (334 ms at 120 s, 294 at 240 s, 278 at 360 s, 313 at 540 s), and none of them caused a correction. With Server Authority off, the phone moves its own character, so a slow-down only delays what other players see.
@@ -675,7 +675,7 @@ Live run 7 is `20261215-002826-v523-p1`, The Grind Line, played straight after C
 - **One pair is a small sample,** but it matches every log since recorder v8.
 - **Before Server Authority could go off in the live game** (only with your approval):
   - the Ride-takes-you-to-the-bike teleport has to be fixed and retested (it isn't in the live log; no jump over 20 studs);
-  - whatever issues you had in Grind Line Test need checking. One possibility: the server judges reach for job work from where it has you, which runs a few studs behind without Server Authority;
+  - nothing went wrong in Grind Line Test, you said. It's still worth checking that job work near the edge of your reach always counts: without Server Authority, the server judges reach from where it has you, which runs a few studs behind;
   - a run with two players;
   - what Server Authority protects against has to be weighed: speed and teleport cheats are stopped by the server today.
 
