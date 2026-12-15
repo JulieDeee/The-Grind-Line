@@ -679,6 +679,42 @@ Live run 7 is `20261215-002826-v523-p1`, The Grind Line, played straight after C
   - a run with two players;
   - what Server Authority protects against has to be weighed: speed and teleport cheats are stopped by the server today.
 
+### Preparing Server Authority off (your OK, 2026-12-15; Grind Line Test only so far)
+
+**History.**
+- Server Authority was **off** (`Automatic`) in every version up to 478.
+- It went **on** in version 484 on 13 Dec (Milestone 11.3–11.4), and has been on in every version since, up to 523.
+- Correction to section 1: "504 played clean, so Server Authority by itself didn't bring this on" doesn't hold. Server Authority only pulls back when the connection hiccups, so a clean session on 504 most likely just had a good connection.
+
+**1. Ride took you to the parked bike (Server Authority off): fixed.**
+- **Reproduced** in a Grind Line Test playtest: the rider moved 82 studs to the parked bike.
+- **Cause:** `mount()` moved and welded the parked bike while it was still in the world, so each change reached the screens separately. With Server Authority off, the rider's own screen moves the character, and it got the weld before the move, so it pulled the rider to the bike's old spot.
+- **Fix** (`VehicleService.luau`, `mount()`): `body.Parent = nil` before it's placed and welded, so every screen gets it whole, already in place. This is what `park()` already does the other way.
+- **Checked, Server Authority off:** with the bike parked 80, 91 and 9 studs away, the rider moved 0.0 studs, and the bike was under them (0.0 studs) and facing forward (0°).
+- **Checked, Server Authority on** (Grind Line Test switched to Server for one playtest, then back to Automatic): with the bike 80 studs away, it came to the rider (0.0 studs, 0°).
+- **In both Studio sessions,** matching the file (`ac3ee72c:35105`).
+- **Rojo wasn't syncing** into the live game's window at the time, so the change was applied there by hand and checked against the file.
+
+**2. Job work near the edge of reach: no change needed.**
+- `JobService` already allows `REACH_SLACK = 6` studs for lag when it checks a cleared spot against the server's position.
+- In run C1 the server was usually 1.5–2.5 studs behind your phone (14 studs at worst, during the 334 ms spike).
+- A spot refused during a bad slow-down comes back to be redone. That's the same with Server Authority on, where the server's view lags too.
+
+**3. Cheating without Server Authority** (see SECURITY_REVIEW.md section 3: the game ran this way until 13 Dec):
+- **Still checked by the server:**
+  - each job's minimum time and per-spot rate;
+  - reach to each spot;
+  - delivery legs' minimum times at the fastest allowed speed;
+  - Running Club checkpoint speeds;
+  - rate limits on every request.
+- **Not checked:** a modified phone could walk faster or teleport **between** jobs, which means more jobs an hour (medium impact). There's nothing to steal: no trading or shared balances.
+- **Possible later, if you want it:** the review's fallback, a light server check that moves back only clear cheats. For example, far over the allowed speed for a sustained stretch, or a jump the game didn't make. The margins would have to be generous so it never acts on an honest player catching up after a slow-down. Not built.
+
+**Still to do before switching the live game (your approval):**
+1. **Publish Grind Line Test** (it has the Ride fix) and play it on mobile data, including the bike parked far away.
+2. **A two-player test in Grind Line Test:** check that the other player looks smooth on each screen, and that riding, dogs and job tools look right to the other player.
+3. **Your decision.** Then in The Grind Line's Studio window: Workspace → AuthorityMode → Automatic, and you publish. Streaming and everything else stay as they are.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.

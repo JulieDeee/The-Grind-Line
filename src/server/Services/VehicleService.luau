@@ -620,6 +620,11 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	if not body then
 		return false
 	end
+	-- (B2 testing, 2026-12-15) Out of the world while it's moved under the rider and welded, so every
+	-- screen gets it whole, already in place (as park() does the other way). Moved and welded where it
+	-- stands, the rider's own screen (which moves the character itself with Server Authority off)
+	-- could get the weld before the move and pull the rider to where the bike was parked.
+	body.Parent = nil
 	-- The rider is raised onto the saddle while riding (an R15 rider's hips sit on its top; any
 	-- other rig goes up by seatRaise); the bike hangs from the root, its wheels on the ground.
 	local hip = s.hip or humanoid.HipHeight
