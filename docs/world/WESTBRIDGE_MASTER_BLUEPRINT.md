@@ -1,9 +1,17 @@
 # Westbridge Master Blueprint (Milestone 12.1)
 
-**State: PROPOSED, for your approval (2026-12-15).**
-- This is planning only. Nothing is built, the place is unchanged, and no game code reads this.
-- Permanent construction (12.2 onward) starts only after you approve the layout.
-- Everything here can change at your direction. The items in section 10 are the decisions that are yours.
+**State: APPROVED 2026-12-15.** You approved:
+- Westbridge north of Maplewood; 1,200 × 940 studs, subject to block-model (greybox) testing;
+- moving the distant skyline behind Westbridge while keeping Maplewood's atmosphere;
+- Maple Creek, Westbridge Bridge and the landscaped entrance;
+- the six district locations;
+- Brookhaven reserved to the east, and the west kept open for Belmont and Rosewood Hills;
+- all the proposed street names.
+
+**Next: the greybox (Milestone 12.2), built in the testing copy:** [WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md).
+It refines a few positions in this layout (its section 7 lists them, for your approval). No game
+code reads this blueprint, and permanent construction waits for the greybox and the building
+inventory to be approved.
 
 **Pictures** (drawn to scale from the real parts of place version 527, the stable Maplewood baseline; north is up):
 

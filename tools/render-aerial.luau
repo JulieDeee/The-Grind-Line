@@ -1,6 +1,6 @@
 -- (Milestone 12.1) Renders top-down SVG aerial views of a saved place file, to scale, from its real
 -- parts: north (−Z) is up. Optionally draws the proposed Westbridge layout on top.
---   lune run tools/render-aerial <place.rbxl> <out.svg> <x0> <z0> <x1> <z1> <px-per-stud> [layout]
+--   lune run tools/render-aerial <place.rbxl> <out.svg> <x0> <z0> <x1> <z1> <px-per-stud> [layout [labels module]]
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -11,6 +11,7 @@ local placePath, outPath = args[1], args[2]
 local X0, Z0, X1, Z1 = tonumber(args[3]), tonumber(args[4]), tonumber(args[5]), tonumber(args[6])
 local S = tonumber(args[7])
 local withLayout = args[8] == "layout"
+local layoutModule = args[9] or "./westbridge-layout" -- (12.2) the greybox passes ./westbridge-greybox/layout
 local W, H = math.floor((X1 - X0) * S), math.floor((Z1 - Z0) * S)
 
 local dm = roblox.deserializePlace(fs.readFile(placePath))
@@ -61,12 +62,14 @@ for _, p in parts do
 	if p:IsA("MeshPart") and (p.Name:find("Tree") or p.Parent and p.Parent.Name:find("Tree")) then
 		table.insert(out, string.format('<circle cx="%s" cy="%s" r="%.1f" fill="%s"/>', px(c.X), pz(c.Z), math.max(a[2], b[2]) * S / 2.4, color))
 	else
-		table.insert(out, string.format('<polygon points="%s" fill="%s"/>', table.concat(pts, " "), color))
+		local okT, tr = pcall(function() return p.Transparency end) -- (12.2) see-through parts stay see-through
+		local op = if okT and tr > 0 then string.format(' fill-opacity="%.2f"', 1 - tr) else ""
+		table.insert(out, string.format('<polygon points="%s" fill="%s"%s/>', table.concat(pts, " "), color, op))
 	end
 end
 
 if withLayout then
-	local L = require("./westbridge-layout")
+	local L = require(layoutModule)
 	local function rect(r, fill, op, stroke)
 		return string.format('<rect x="%s" y="%s" width="%.1f" height="%.1f" fill="%s" fill-opacity="%s" stroke="%s" stroke-width="3" stroke-dasharray="%s"/>',
 			px(r.x0), pz(r.z0), (r.x1 - r.x0) * S, (r.z1 - r.z0) * S, fill, op, stroke or fill, r.dash or "none")
