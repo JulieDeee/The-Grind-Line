@@ -115,6 +115,13 @@ built). Its cargo and route design is for any vehicle, not only bicycles.
 
 ## 6. Westbridge, levels 11–20 (Proposed)
 
+**Master Blueprint (Milestone 12.1, Proposed for your approval, 2026-12-15):** [WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md).
+- **Where:** north of Maplewood on Maple Ave's line, 1,200 × 940 studs, entered over Maple Creek by Westbridge Bridge.
+- **Areas:** Westbridge Commons at the gateway, Commerce Park (the first Level 11 work), Motor Row, Downtown Westbridge, the Business District and Westbridge Residential.
+- **Brookhaven** is reserved to the east.
+- **Homes** are built for interchangeable premium interiors.
+- No construction before you approve the layout.
+
 The commercial district. Players get there through the relationships they already have: Maplewood's
 own customers introduce the bigger work. It isn't a separate pile of new jobs.
 

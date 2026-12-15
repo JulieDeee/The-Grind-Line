@@ -1,0 +1,188 @@
+# Westbridge Master Blueprint (Milestone 12.1)
+
+**State: PROPOSED, for your approval (2026-12-15).**
+- This is planning only. Nothing is built, the place is unchanged, and no game code reads this.
+- Permanent construction (12.2 onward) starts only after you approve the layout.
+- Everything here can change at your direction. The items in section 10 are the decisions that are yours.
+
+**Pictures** (drawn to scale from the real parts of place version 527, the stable Maplewood baseline; north is up):
+
+| # | Picture | What it shows |
+|---|---|---|
+| 1 | [1-maplewood-aerial.svg](westbridge/1-maplewood-aerial.svg) | Maplewood from above: the town square, tree line and lots |
+| 2 | [2-surroundings-aerial.svg](westbridge/2-surroundings-aerial.svg) | Maplewood and all the land around it, with today's distant skyline |
+| 3 | [3-westbridge-master-layout.svg](westbridge/3-westbridge-master-layout.svg) | **The proposed master layout**: Westbridge, the roads, the Brookhaven reserve and the land kept open |
+| 4 | [4-westbridge-layout-detail.svg](westbridge/4-westbridge-layout-detail.svg) | Westbridge close up, with the numbered building sites (section 5) |
+
+- Studio view north from Maplewood's edge, showing the open ground where Westbridge would go: `captures/m12_blueprint/north_open_ground_from_maplewood.jpg` (not committed).
+- The pictures are made by `tools/render-aerial.luau` from a place file. The layout data is in `tools/westbridge-layout.luau`, so any change you ask for redraws them exactly.
+
+## 1. Maplewood and its surroundings today (measured from version 527)
+
+| What | Where (studs; north is −Z) |
+|---|---|
+| Maplewood town square | x −242 to 242, z −242 to 242 (484 × 484), with invisible walls at ±243 |
+| Main roads | Main Street east–west (z 0); Maple Ave north–south (x 0); Birch Ct (z 126). Each is 484 long |
+| North of Main Street | the Park (west, x −196 to −72), the Community Center (east, x 16 to 94, z −185 to −64), the Main Street shops (x 22 to 226) and the starter apartment (x −99 to −41) |
+| South of Main Street | the neighbourhood: Oak Ln and Birch Ct houses (z 12 to 285) |
+| Tree line | about 25–70 studs outside the square on all four sides (x ±312, z −285 to 271) |
+| Built ground (flat grass at height 0) | x −700 to 700, z −640 to 320. The most open ground is **north**: 355 studs between the tree line and the ground's edge |
+| Distant skyline (a backdrop, "the player's future") | x −1,100 to 1,100, z −638 to −1,400, up to 552 high |
+| Beyond the built ground | nothing yet; the ground is extended as each district is built |
+
+## 2. Where Westbridge goes, and how big
+
+**Proposed: directly north of Maplewood**, reached by continuing Maple Ave.
+- **Maple Ave already runs out that way.** It's the road the Park and the Community Center face, and DISTRICT_ARCHITECTURE.md recommended this direction.
+- **Downtown can be the city on the horizon.** The skyline that has always been in view becomes a place you can reach. The old backdrop moves back behind it (your decision, section 10).
+- **East stays free for Brookhaven,** the wealthier district, with room for a lake and estates. West stays open for Belmont and Rosewood Hills after Level 30.
+
+| | Proposed |
+|---|---|
+| **Westbridge boundary** | x −600 to 600, z −420 to −1,360: **1,200 × 940 studs**, about 4.8 times Maplewood's square. A commercial district needs bigger lots (warehouses, dealerships, offices) |
+| **Transition** | a landscaped greenbelt between Maplewood's tree line (z −285) and Westbridge (z −420), with **Maple Creek** crossing it (z −372 to −342) |
+| **The entrance** | **Westbridge Bridge** (site 1) carries the boulevard over Maple Creek, with the district sign. The creek gives the district its name and a clear, landscaped crossing |
+| **Ground** | flat at height 0, like Maplewood. The creek is sunk below the ground, and the bridge deck stays level with the road, so walking, riding, roads and ground checks stay flat (DISTRICT_ARCHITECTURE.md item 8 stays "not needed") |
+| **Maplewood's edge** | opens only where Maple Ave crosses its north edge (DISTRICT_ARCHITECTURE.md item 2). The rest of the tree line and walls stay as they are |
+
+## 3. Roads
+
+| Road | Route | Width | Purpose |
+|---|---|---|---|
+| **Westbridge Boulevard** | Maple Ave's continuation: from Maplewood's north edge, over the bridge, straight through Westbridge to North Avenue (about 1,120 studs) | 48: four lanes, a planted median, sidewalks and bike lanes | the connecting boulevard and Westbridge's spine |
+| **Gateway Drive** | east–west at z −500 | 28 | the first street in: Commerce Park, the Commons, Motor Row |
+| **Commerce Way** | east–west at z −770 | 28 | Commerce Park's north side, Downtown's south end, the Business District's south edge |
+| **Market Street** | east–west at z −1,040 | 28 | Downtown's main street, through Bridge Square |
+| **North Avenue** | east–west at z −1,330 | 28 | the northern edge: towers, hotel, corporate campus |
+| **Westbridge Loop** | around the edge (x ±580) | 20 | trucks and vans reach every loading dock without crossing Downtown |
+| **Maple Creek Trail** | along the creek (z −325) | 8 | bikes and walkers; the Bicycle Club's route between the districts |
+| **Brookhaven Road** (later) | Main Street's east end, out to x 760 | 28 | Brookhaven's road from Maplewood. It stays closed (tree line) until Brookhaven |
+| **Eastgate Connector** (later) | Gateway Drive's east end, out to x 760 and down to Brookhaven Road | 24 | links Westbridge and Brookhaven without passing through Maplewood |
+
+## 4. Districts within Westbridge
+
+| Area | Where | Size | What it's for (levels) |
+|---|---|---|---|
+| **Westbridge Commons** | the gateway, both sides of the boulevard (x −200 to 200, z −420 to −680) | 400 × 260 | The civic green you arrive into: Town Hall and municipal offices, the green, a bandstand and event lawn, and the club plaza. Community Center errands (municipal documents, event rentals) start here (11–12) |
+| **Commerce Park** | west of the Commons (x −600 to −200, z −420 to −880) | 400 × 460 | Suppliers and warehouses: the produce distributor, clothing wholesaler, bicycle parts supplier, hardware warehouse, printer and event rentals. The **first Westbridge work** (Level 11 pickups for Maple Market, Threads, Spoke & Pedal, Hartwell Hardware and the Community Center). It's the closest area to Maplewood, so early bicycle trips stay short |
+| **Motor Row** | east of the Commons (x 200 to 600, z −420 to −770) | 400 × 350 | A car dealership, a **commercial vehicle dealer** (cargo vans, Level 13), auto service and detailing, a fuel station and car wash. It sits on Gateway Drive, the first street in |
+| **Downtown Westbridge** | both sides of the boulevard, north of the Commons (x −200 to 200, z −680 to −1,360) | 400 × 680 | Shops and the bank branch, restaurant row, **Bridge Square** (the central plaza), the **Westbridge Enterprise Center** (career and training, provisional name in `Config/CareerCenters`), office towers (the new skyline), a hotel and event venue |
+| **Business District** | east of Downtown (x 200 to 600, z −770 to −1,360) | 400 × 590 | Small business premises (**start a business, Level 15**), office buildings (commercial cleaning contracts), a business park (first employees, 16), business services (registrar, business bank, co-working) and a corporate campus (**recurring contracts, 19**) |
+| **Westbridge Residential** | west of Downtown, behind a planted buffer (x −600 to −200, z −910 to −1,360) | 400 × 450 | Townhomes, apartments and small homes: the "business in Westbridge" step on the roadmap's housing ladder, built for interchangeable premium interiors (section 8). There's also a neighbourhood park and corner shop |
+| **Linear Park buffer** | between Commerce Park and Residential (z −880 to −910) | 400 × 30 | Keeps warehouses and homes apart |
+
+## 5. Proposed building sites
+
+Numbers match picture 4. The sizes are planning figures; each one is settled when that area is designed.
+
+| # | Site | Area | Centre (x, z) | Notes |
+|---|---|---|---|---|
+| 1 | Westbridge Bridge and district sign | Greenbelt | 0, −357 | Entrance landmark over Maple Creek |
+| 2 | Town Hall and municipal offices | Commons | −110, −590 | Mr. Collins's municipal documents; permits later |
+| 3 | Commons Green, bandstand and event lawn | Commons | 110, −590 | Events, decorations, tables and chairs |
+| 4 | Club plaza | Commons | 110, −460 | Bicycle Club and Running Club start (from the backlog) |
+| 5 | Produce distributor | Commerce Park | −500, −590 | Maple Market (Mr. Russo) pickups |
+| 6 | Clothing wholesaler | Commerce Park | −300, −590 | Threads (Miss Harper) |
+| 7 | Bicycle parts supplier | Commerce Park | −500, −700 | Spoke & Pedal (Mr. Cooper) |
+| 8 | Hardware warehouse | Commerce Park | −300, −700 | Hartwell Hardware (Mr. Wilson) |
+| 9 | Printer and sign shop | Commerce Park | −500, −840 | Community Center flyers and print |
+| 10 | Sporting goods and event rentals | Commerce Park | −300, −840 | Community Center equipment and rentals |
+| 11 | Car dealership | Motor Row | 300, −580 | Personal vehicles |
+| 12 | Commercial vehicle dealer | Motor Row | 500, −580 | Cargo vans (13), more capacity (18) |
+| 13 | Auto service and detailing | Motor Row | 300, −700 | Detailing work; luxury detailing grows in Brookhaven |
+| 14 | Fuel station and car wash | Motor Row | 500, −700 | Scenery and small jobs |
+| 15 | Bridge Square | Downtown | 70, −1,010 | Central plaza on Market Street |
+| 16 | Westbridge Enterprise Center | Downtown | −110, −960 | Career guidance and training (14) |
+| 17 | Restaurant row | Downtown | 110, −880 | Restaurants and cafés: deliveries, cleaning |
+| 18 | Shops and the bank branch | Downtown | −110, −760 | Retail and Bank |
+| 19 | Office towers (west) | Downtown | −110, −1,190 | Part of the new skyline |
+| 20 | Office towers (east) | Downtown | 110, −1,190 | Part of the new skyline |
+| 21 | Hotel and event venue | Downtown | 110, −1,290 | Event setup work |
+| 22 | Small business premises | Business District | 300, −860 | Where a player starts a business (15) |
+| 23 | Office buildings | Business District | 500, −900 | Commercial cleaning contracts |
+| 24 | Business park | Business District | 300, −1,150 | Growing businesses, first hires (16) |
+| 25 | Business services | Business District | 500, −1,150 | Registrar, business bank, co-working |
+| 26 | Corporate campus | Business District | 400, −1,290 | Multi-stop and recurring contracts (17, 19) |
+| 27 | Townhomes | Residential | −500, −990 | Premium-interior ready |
+| 28 | Apartments | Residential | −300, −990 | Premium-interior ready |
+| 29 | Small homes | Residential | −500, −1,230 | Premium-interior ready |
+| 30 | Neighbourhood park and corner shop | Residential | −300, −1,230 | Everyday life and small jobs |
+
+## 6. Estimated travel times
+
+Distances are by road: up Maple Ave and Westbridge Boulevard, then across. Speeds are the game's own: walking 16 (21 at the top Fitness level) and the Cruiser bicycle 26. **A van at 40 is only an assumption.** Vehicle speeds need your approval.
+
+| From → to | Road distance | Walking | Bicycle | Van at 40 (assumed) |
+|---|---|---|---|---|
+| Maplewood crossroads → Westbridge Bridge | 357 | 22 s | 14 s | 9 s |
+| Maplewood crossroads → Commons (Town Hall) | 700 | 44 s | 27 s | 18 s |
+| Maplewood crossroads → Commerce Park | 1,100 | 69 s | 42 s | 28 s |
+| Maplewood crossroads → Motor Row | 1,040 | 65 s | 40 s | 26 s |
+| Maplewood crossroads → Downtown (Bridge Square) | 1,080 | 68 s | 42 s | 27 s |
+| Maplewood crossroads → Business District | 1,450 | 91 s | 56 s | 36 s |
+| Maplewood crossroads → Westbridge Residential | 1,510 | 94 s | 58 s | 38 s |
+| Main Street shops → Commerce Park (a Level 11 pickup) | 1,184 | 74 s | 46 s | 30 s |
+| Community Center → Commons (Town Hall) | 630 | 39 s | 24 s | 16 s |
+| Starter apartment → Downtown | 1,106 | 69 s | 43 s | 28 s |
+| Commerce Park → Downtown | 780 | 49 s | 30 s | 20 s |
+| Motor Row → Business District | 410 | 26 s | 16 s | 10 s |
+| Residential → Downtown | 570 | 36 s | 22 s | 14 s |
+| Westbridge corner to corner | 2,050 | 128 s | 79 s | 51 s |
+| Maplewood crossroads → Brookhaven entrance (later) | 1,200 | 75 s | 46 s | 30 s |
+
+**What this means for play:**
+- **Maplewood to the Westbridge Commons** takes under half a minute by bicycle, and the first Westbridge work (Commerce Park) takes under a minute.
+- **Calls:** as DISTRICT_ARCHITECTURE.md item 6 says, Westbridge jobs are offered to players working in or near Westbridge, so nobody is rung across both districts.
+- **Delivery targets** already follow the route length.
+- **Vans:** a full run across Westbridge is under a minute, which is what makes them worth buying (13).
+
+## 7. Brookhaven and beyond
+
+- **Reserved for Brookhaven (Levels 21–30):** east of Maplewood and Westbridge, x 760 to 2,000, z −1,360 to 300. That's about **1,240 × 1,660 studs**, room for upscale homes with pools, a lake and walking trails, golf and a country club, and premium shops.
+  - It's reached by **Brookhaven Road** (from Maplewood's Main Street) and the **Eastgate Connector** (from Westbridge's Gateway Drive), both later.
+  - Nothing is built or opened now: Maplewood's east tree line stays.
+- **Kept open for later (beyond Level 30):** the land west of Maplewood (x −1,300 to −760) for Belmont and Rosewood Hills. Nothing is planned there yet.
+- **The distant skyline** moves back to about z −1,500 or further, so it stays "the city beyond" behind Westbridge's own towers (your decision).
+
+## 8. Residential properties and premium interiors (Confirmed requirement)
+
+Westbridge Residential is the first district built after the Premium Home Design Kits decision (MASTER_DEVELOPMENT_ROADMAP.md, section 8). Every home there is planned so a complete interior can be swapped in:
+
+- **A few standard floor plans per home type** (townhome, apartment, small home), repeated with different exteriors, as in Maplewood. Each design collection is made for one floor plan, so every piece sits exactly in place.
+- **Named rooms and named spots** in every floor plan (living room, kitchen, bathroom, bedrooms), extending the cash furniture spot system in HOME_CATALOG.md. Both cash furniture and premium collections use the same spots.
+- **Surfaces kept separate and swappable:**
+  - wall faces, floors, kitchen units and counters;
+  - bathroom fixtures, light fittings, window treatments and picture hooks.
+
+  A collection replaces them as a set and can switch back, with nothing permanent changed.
+- **The same rules carry on to Brookhaven homes.**
+- **Building them now isn't in scope.** This is a constraint on how Westbridge homes are built in 12.2 onward.
+
+## 9. Technical and performance notes
+
+- **One place, one server,** as decided in Milestone 11 (DISTRICT_ARCHITECTURE.md). Streaming stays as it is (on, minimum and target 3,000), and so do Maplewood's map, trees, shadows and lighting.
+- **A part budget for Westbridge is set from the phone baseline (B1), which is still open.** That figure decides how dense Downtown can be. B1 doesn't block this blueprint, but it does block construction.
+- **The eight district-readiness steps** in DISTRICT_ARCHITECTURE.md come first in 12.2:
+  1. the edge opening;
+  2. site discovery per district;
+  3. grass by area;
+  4. walkers and traffic per district;
+  5. travel-aware calls;
+  6. the phone naming the district;
+  7. and 8. are covered by this layout: the location, and level ground.
+- **Movement validation:** the pre-launch server-side checks (SECURITY_REVIEW.md section 4) must be in place before higher-value commercial contracts (Business District, Level 19).
+
+## 10. Decisions for you
+
+1. **Where:** north of Maplewood, on Maple Ave's line (recommended), or west or east instead.
+2. **Size:** 1,200 × 940 studs (recommended), or smaller (for example 1,000 × 800, which brings everything about 10–15 s closer by bicycle but means smaller lots).
+3. **The distant skyline:** move it back behind Westbridge (recommended), or remove it.
+4. **Maple Creek and Westbridge Bridge** as the entrance (recommended), or a plain landscaped greenbelt with no water.
+5. **Where each area sits** (section 4), especially Commerce Park closest to Maplewood, so the first Level 11 trips are short.
+6. **Brookhaven to the east** (recommended), keeping the west open for Belmont and Rosewood Hills.
+7. **Names:** Westbridge Boulevard, Gateway Drive, Commerce Way, Market Street, North Avenue, Maple Creek, Bridge Square. Change any you like.
+
+## 11. After approval
+
+1. **12.2:** the district-readiness steps (section 9) and a **greybox** of Westbridge in a copy of the place. Simple blocks for the roads, zones and building sites let you ride the distances and approve the feel before any real buildings go in. The streaming comparison (O7) runs then, as planned.
+2. Then each area is built in turn, starting with the Commons and Commerce Park, which Level 11 needs. Each area gets its own plan and your approval, in the same level-by-level way as Maplewood.

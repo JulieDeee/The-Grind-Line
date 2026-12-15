@@ -31,7 +31,7 @@ What makes this workable:
 
 Found by reading every system for "Maplewood is the only district" (2026-12-13). In order:
 
-1. **Where it goes** (**your decision**, with pictures). The open ground is to the **north**:
+1. **Where it goes** (**your decision**, with pictures). **Proposed 2026-12-15:** north, in [WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md). The open ground is to the **north**:
    about 370 studs between the tree line (z −266) and the distant city skyline (z −638), with
    ground already there and Maple Ave running out towards it. The skyline was drawn as "the
    player's future", so the city could stay on the horizon behind Westbridge, or move back.
