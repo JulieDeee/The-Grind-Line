@@ -656,6 +656,29 @@ Log `20261215-001649-C-p1`: 683 s, header `AuthorityMode Automatic`. No lawn job
 - **Ride takes you to the parked bike.** Under Server Authority, `mount()` moves the bike to the rider. Not yet known: whether this happens in The Grind Line (Server Authority on) too, or only with it off. If only with it off, it has to be fixed before Server Authority could be switched off for real.
 - **Mr. Collins's grounds gardening finishes faster than the timer.** `CenterGardening` has an estimate of 300 s and a minimum of 100 s (`GroundsGardening` is separate). Offered as its own task.
 
+### The pair: Server Authority off (C1) against on (live run 7), back to back on mobile data
+
+Live run 7 is `20261215-002826-v523-p1`, The Grind Line, played straight after C1.
+
+| | Grind Line Test, Server Authority **off** | The Grind Line, Server Authority **on** |
+|---|---|---|
+| Length | 683 s | 559 s |
+| Worst ping | 334 ms (4 spikes over 270 ms) | 485 ms (spikes at 211 s and 332 s, among others) |
+| Corrections from the connection | **0** (3 small jumps of 1.7–6.8 studs, plus 2 teleports of 188 and 68 studs while standing) | **19**, all 0.96–2.72 studs, **5 backwards** |
+| Your taps | **0** | **3** |
+| Worst moment | none felt | 451.97–456.86 s in the Park, about (-142,-65): **15 corrections in 5 s** at 136 ms ping, server 5.7 studs behind; taps at 454.6 and 458.9 s |
+
+- **Both were milder than earlier live runs:** the connection was better tonight.
+- **Even so, the difference is the one Server Authority predicts:**
+  - With it on, a hiccup makes the server pull you back to where it last had you.
+  - With it off, your phone keeps moving you and nothing snaps.
+- **One pair is a small sample,** but it matches every log since recorder v8.
+- **Before Server Authority could go off in the live game** (only with your approval):
+  - the Ride-takes-you-to-the-bike teleport has to be fixed and retested (it isn't in the live log; no jump over 20 studs);
+  - whatever issues you had in Grind Line Test need checking. One possibility: the server judges reach for job work from where it has you, which runs a few studs behind without Server Authority;
+  - a run with two players;
+  - what Server Authority protects against has to be weighed: speed and teleport cheats are stopped by the server today.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
