@@ -54,6 +54,13 @@ local wb = {
 	{ id = "Town Hall documents", pay = 190, allow = 0, min = 2, xp = 75, startsInMaplewood = true },
 }
 
+-- (2026-12-15) The provisionally approved rate: $125 per minute of work (was $94).
+local RATE = 125
+for _, j in wb do
+	j.pay = math.floor(RATE * j.min / 5 + 0.5) * 5
+	j.xp = math.floor(0.4 * (j.pay + j.allow) / 5 + 0.5) * 5
+end
+
 local out = {}
 local function line(s: string)
 	table.insert(out, s)

@@ -10,7 +10,7 @@
 - all the proposed street and place names;
 - the size: 1,200 × 940 studs.
 
-**The site inventory (section 4) is provisionally approved:** each building is reviewed again in
+**The 35-site inventory (section 4) is approved (2026-12-15):** each building is reviewed again in
 its own construction phase.
 - **Revised 2026-12-15 for Milestone 12.3 (approved):** Commerce Park's eight businesses (sites 5–10,
   31 and 32; see [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)).

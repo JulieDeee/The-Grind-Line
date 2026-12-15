@@ -2,8 +2,14 @@
 
 **State:**
 - **Studio part:** run 2026-12-15 in **Grind Line Test only**.
-- **Phone part:** **open**. Grind Line Test version 16 is saved with setting C and the stand-in
-  buildings, ready for you to publish to the test experience and check on your phone (section 4).
+- **Studio results accepted for phone checks (2026-12-15).** **Setting C (400 / 800) is approved
+  for published testing in Grind Line Test only.** Server Authority stays off.
+- **Phone part: open.** You publish Grind Line Test version 16 (setting C with the stand-ins) and
+  run the phone comparison (section 5).
+- **The stand-ins stay in place** until both settings (A and C) are tested on the phone under the
+  same conditions.
+- **Then:** the stand-ins are removed, and the results and the recommended setting are written up
+  here.
 
 **Ground rules:**
 - **Grind Line Test only.** Every script checks the place before it changes anything. The live
@@ -142,8 +148,8 @@ tools) for the ride, and finished one Gardening job. That's Grind Line Test's St
      Memory and the frame-time readout), and whether it feels smooth.
    - **The ride:** Maplewood → Bridge Square → back. Note anything that pops in, any gaps, how
      steering feels, and whether Maplewood looks right from the bridge.
-3. **For comparison, setting A on the phone.** I set A again in the test copy (stand-ins kept),
-   save it, you publish it, and you repeat step 2.
+3. **For comparison, setting A on the phone.** I set A again in the test copy (stand-ins kept,
+   so the conditions match), save it, you publish it, and you repeat step 2 at the same spots.
 4. The numbers go into section 6.
 
 **Rollback (after the phone check).** Run in Studio's command bar in the Grind Line Test window,

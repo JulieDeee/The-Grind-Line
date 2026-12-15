@@ -1,7 +1,9 @@
-# Maplewood vs Westbridge earnings (Milestone 12.3, for your decision)
+# Maplewood vs Westbridge earnings (Milestone 12.3)
 
-**State:** Prepared 2026-12-15, before the individual Westbridge job payments are finalized. Nothing
-in the game changes: Maplewood's pay and XP stay as they are.
+**State:** **$125 per minute of work provisionally approved 2026-12-15** (Level 11 job pay about
+$190–500). The target is about 50% more an hour than average Maplewood play, counting travel,
+waiting, work and quality tips. Individual payments are finalized only after the real job times
+from Creator Hub Analytics are reviewed. Maplewood's pay and XP are never reduced.
 
 **What this is:**
 - **Maplewood:** its Level 10 jobs, from the game's real settings (Config/Jobs, Config/Calls,
@@ -32,54 +34,34 @@ Recreate with `lune run tools/westbridge-plan/earnings`.
 | Like for like (bike, 95% quality) | Per minute, all in | Per hour | vs Maplewood |
 |---|---|---|---|
 | Maplewood, Level 10 (all job types evenly) | $78 | **$4,659** | — |
-| Westbridge, Level 11, job to job | $90 | **$5,413** | **+16%** |
-| Westbridge, Level 11, each job starting in Maplewood (with the travel allowance) | $92 | **$5,525** | **+19%** |
-| Maplewood's best five jobs (Home Cleaning, Pressure Washing, Fence Painting, House Cleaning, Center Gardening) | $133–169 | $7,965–10,134 | Westbridge earns **about half** |
+| Westbridge at the first proposal ($94 per work minute), job to job | $90 | $5,413 | +16% |
+| **Westbridge at $125 per work minute (approved), job to job** | **$121** | **$7,243** | **+55%** |
+| **Westbridge at $125, each job starting in Maplewood (with the allowance)** | **$118** | **$7,082** | **+52%** |
+| Westbridge at $125, each job from Maplewood, walking | $107 | $6,390 | +37% |
+| Maplewood's best five jobs (Home Cleaning, Pressure Washing, Fence Painting, House Cleaning, Center Gardening) | $133–169 | $7,965–10,134 | still above, per minute |
 
-**Finding: the proposed Westbridge pay is not yet meaningful progression.**
-- **Close to the average:** on the same footing, Westbridge's Level 11 work earns only about 16–19%
-  more per hour than an average Maplewood hour.
-- **Below the best jobs:** Westbridge pays **$94 per minute of work**, while Maplewood's five best
-  jobs pay **$160–200 per minute of work**. A player who gets those calls earns more in Maplewood.
-- **Why the plan's figure looked better:** the "30–45% more" in the plan came from the economy
-  model's slower Level 10 player (60 s between jobs, $3,396 an hour). On that same slower footing,
-  Westbridge comes to about $4,500 (+33%). Both comparisons are fair; neither makes Westbridge feel
-  like a clear step up.
+**What it means:**
+- **The target is met in the model:** at $125, Westbridge earns about 50–55% more an hour than
+  average Maplewood play by bike. On foot the gain is smaller (+37%), because the trips are longer.
+- **Maplewood's five best jobs still pay more per minute of work** ($160–200). They're 5 of its 23
+  job types, and at Level 11 most calls would be Westbridge's.
+- **XP:** stays at about 0.4 XP per $1 (Maplewood's ratio). Level 11 → 12 (1,800 XP) takes about
+  35–45 minutes of Westbridge work. The approved thresholds are unchanged.
+- **Still to come:** `Config/Economy`'s Level 11 income band ($4,500) is updated to match (about
+  $6,000) when the final numbers are set, after the real job times are reviewed. Nothing in the
+  game has changed yet.
 
-## Recommendation (for your decision)
-
-**Raise the Westbridge rate from $94 to $125 per minute of work** (cargo factors unchanged).
-
-**What it does:**
-- **Westbridge's hour:** about **$7,100** like for like, **about 50% more** than an average
-  Maplewood hour.
-- **Maplewood's best jobs:** still pay more per minute, but they're 5 of 23 job types. At Level 11,
-  most calls would be Westbridge's.
-- **Per-job pay** becomes about **$190–500** (Kitchen supply $190 … Event setup $500). That's above
-  the provisionally approved $190–440 range, so it needs your OK.
-- **XP:** keeps Maplewood's ratio (about 0.4 XP per $1), so Level 11 → 12 (1,800 XP) takes about
-  40 minutes of Westbridge work (about 45 at $94). Raising the 1,800 threshold is an option if
-  you want Level 11 to last longer.
-- **Unchanged:** the travel allowance ($6 per 100 studs) and Maplewood's pay and XP.
-- **A matching update:** `Config/Economy`'s Level 11 income band ($4,500) would rise to about
-  $6,000, so later levels (12–20) keep stepping up from there. Proposed with the final numbers,
-  after the real Maplewood times are in.
-
-**The alternative:** keep $94 per minute (about +16–19%), and rely on bigger cargo, vehicles and
-business ownership for the step up later.
-
-## Detail (model output)
-
+## Detail (model output, at $125 per work minute)
 
 | Case | Wait | Answer | Travel | Work | Card | **Minutes per job** | Pay | Quality tip | Travel allowance | **Cash per job** | Per work minute | **Per minute, all in** | **Per hour** | XP per hour |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Maplewood, Level 10, bike, 95% | 8 s | 4 s | 10 s | 91 s | 5 s | **2.0** | $138 | $14 | $0 | **$153** | $101 | **$78** | **$4,659** | 1812 |
 | Maplewood, Level 10, bike, 100% | 8 s | 4 s | 10 s | 91 s | 5 s | **2.0** | $138 | $28 | $0 | **$166** | $110 | **$85** | **$5,075** | 1812 |
 | Maplewood, Level 10, walking, 95% | 8 s | 4 s | 16 s | 91 s | 5 s | **2.1** | $138 | $14 | $0 | **$153** | $101 | **$74** | **$4,434** | 1725 |
-| Westbridge L11, each job from Maplewood, bike, 95% | 8 s | 4 s | 38 s | 160 s | 5 s | **3.6** | $250 | $25 | $55 | **$331** | $103 | **$92** | **$5,525** | 2044 |
-| Westbridge L11, job to job in Westbridge, bike, 95% | 8 s | 4 s | 6 s | 160 s | 5 s | **3.1** | $250 | $25 | $0 | **$276** | $103 | **$90** | **$5,413** | 2402 |
-| Westbridge L11, job to job in Westbridge, bike, 100% | 8 s | 4 s | 6 s | 160 s | 5 s | **3.1** | $250 | $50 | $0 | **$300** | $113 | **$98** | **$5,899** | 2402 |
-| Westbridge L11, each job from Maplewood, walking, 95% | 8 s | 4 s | 61 s | 160 s | 5 s | **4.0** | $250 | $25 | $55 | **$331** | $103 | **$83** | **$4,985** | 1844 |
+| Westbridge L11, each job from Maplewood, bike, 95% | 8 s | 4 s | 38 s | 160 s | 5 s | **3.6** | $335 | $34 | $55 | **$424** | $138 | **$118** | **$7,082** | 2584 |
+| Westbridge L11, job to job in Westbridge, bike, 95% | 8 s | 4 s | 6 s | 160 s | 5 s | **3.1** | $335 | $34 | $0 | **$369** | $138 | **$121** | **$7,243** | 3037 |
+| Westbridge L11, job to job in Westbridge, bike, 100% | 8 s | 4 s | 6 s | 160 s | 5 s | **3.1** | $335 | $67 | $0 | **$402** | $151 | **$132** | **$7,894** | 3037 |
+| Westbridge L11, each job from Maplewood, walking, 95% | 8 s | 4 s | 61 s | 160 s | 5 s | **4.0** | $335 | $34 | $55 | **$424** | $138 | **$107** | **$6,390** | 2332 |
 
 ### Maplewood's Level 10 jobs, best paid per minute of work first (real configs)
 
@@ -113,18 +95,18 @@ business ownership for the step up later.
 
 | Assignment | Pay | Work time | Per work minute | All in, a minute · an hour | From Maplewood (with allowance), a minute · an hour |
 |---|---|---|---|---|---|
-| Market restock | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Cold-room sort | $280 | 180 s | $93 | $91 · $5,453 | $93 · $5,600 |
-| Dry goods run | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Kitchen supply | $140 | 90 s | $93 | $82 · $4,892 | $88 · $5,263 |
-| Event catering drop | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Hartwell restock | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Yard tidy | $280 | 180 s | $93 | $91 · $5,453 | $93 · $5,600 |
-| Garment collection | $235 | 150 s | $94 | $90 · $5,379 | $88 · $5,261 |
-| Fold and sort | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Fresh linen delivery | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Event setup | $375 | 240 s | $94 | $94 · $5,646 | $96 · $5,740 |
-| Parcel sort | $280 | 180 s | $93 | $91 · $5,453 | $93 · $5,600 |
-| Shop parcels | $235 | 150 s | $94 | $90 · $5,379 | $93 · $5,560 |
-| Commons lawn care | $330 | 210 s | $94 | $93 · $5,600 | $91 · $5,444 |
-| Town Hall documents | $190 | 120 s | $95 | $87 · $5,249 | $85 · $5,110 |
+| Market restock | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Cold-room sort | $375 | 180 s | $125 | $122 · $7,312 | $120 · $7,176 |
+| Dry goods run | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Kitchen supply | $190 | 90 s | $127 | $111 · $6,639 | $110 · $6,585 |
+| Event catering drop | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Hartwell restock | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Yard tidy | $375 | 180 s | $125 | $122 · $7,312 | $120 · $7,176 |
+| Garment collection | $315 | 150 s | $126 | $120 · $7,207 | $117 · $7,049 |
+| Fold and sort | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Fresh linen delivery | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Event setup | $500 | 240 s | $125 | $125 · $7,519 | $123 · $7,385 |
+| Parcel sort | $375 | 180 s | $125 | $122 · $7,312 | $120 · $7,176 |
+| Shop parcels | $315 | 150 s | $126 | $120 · $7,207 | $118 · $7,070 |
+| Commons lawn care | $440 | 210 s | $126 | $124 · $7,467 | $118 · $7,059 |
+| Town Hall documents | $250 | 120 s | $125 | $115 · $6,907 | $112 · $6,724 |

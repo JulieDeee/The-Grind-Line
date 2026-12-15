@@ -19,19 +19,28 @@
      and a working pickup area.
    - **Screenshots come to you for approval** before any other commercial building is built.
    - It must meet or exceed Maplewood's benchmark buildings.
-3. **Then the Commons infrastructure** (bridge, entrance, roads, paths, lake, loop and lighting).
+3. **Build order once phone performance is accepted (2026-12-15):**
+   1. Westbridge Commons infrastructure.
+   2. Westbridge Bridge and entrance.
+   3. Commerce Park infrastructure.
+   4. The Produce Distribution benchmark building, brought to you for visual approval before any
+      other commercial building.
+   - No other optimization or unrelated work unless testing shows a real problem.
 4. **Business inventory:** the clothing wholesaler, bicycle parts supplier and printing company stay
    in Westbridge as future businesses on new sites 33–35.
    - Their Maplewood connections are kept.
-   - The master site inventory is updated: blueprint section 5.
+   - The 35-site inventory is approved (2026-12-15): greybox report section 4 and blueprint
+     section 5.
 
 **Level 11 economy (section 5): provisionally approved.**
-- **What's approved:** the XP thresholds, the $190–440 pay range, the $6 per 100 studs travel
-  allowance and the customer introductions.
-- **Before individual payments are finalized:** the earnings comparison,
-  [WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md). It finds the proposed
-  pay is only about 16–19% above Maplewood like for like, and recommends a higher rate for your
-  decision.
+- **What's approved:** the XP thresholds (1,400 and 1,800) and the accumulated-XP handling
+  (approved 2026-12-15), the $6 per 100 studs travel allowance and the customer introductions.
+- **Pay (provisionally approved 2026-12-15):** **$125 per minute of work**, so Level 11 job pay is
+  about **$190–500**. The target is about 50% more an hour than average Maplewood play, counting
+  travel, waiting, work and quality tips
+  ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)).
+- **Before individual payments are final:** the real job times from Creator Hub Analytics are
+  reviewed with you.
 - **XP:** your question is answered in section 5.
 - **Unchanged:** Maplewood's pay and XP are never reduced.
 
@@ -329,13 +338,16 @@ relationships players already have.
   - **To build it:** when Westbridge opens, the save records each player's leveling XP separately
     from the lifetime total, so the cap can apply. That's a one-time save update, tested in Grind
     Line Test first.
-- **XP for 11 → 12: 1,800** (Proposed): about one hour of Level 11 work.
+- **XP for 11 → 12: 1,800** (approved 2026-12-15): about 35–45 minutes of Level 11 work at $125 per work minute.
 
 ### Pay
 
 **The framework's rule** (Config/Economy, approved rules): pay = the level's hourly target ÷ 60 ÷
 0.8 (the paid share) × the job's real length × a cargo factor.
-- At Level 11 ($4,500 an hour target) that's **about $94 per working minute**.
+- **$125 per working minute** (provisionally approved 2026-12-15; the framework's $4,500 target
+  gave $94). The aim is about **50% more an hour than average Maplewood play**, counting travel,
+  waiting, work and quality tips ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)).
+- Final per-job amounts wait for the real job times from Creator Hub Analytics.
 - The cargo factor is ×1.0 for Standard packages; Large ×1.15 and Bulky ×1.3 come later.
 
 **Travel allowance (new, Proposed):**
@@ -354,27 +366,27 @@ relationships players already have.
 
 | Assignment (Level 11) | From → to | Time (bike) | Work pay | Travel allowance (from Maplewood) | Total | XP | Skill |
 |---|---|---|---|---|---|---|---|
-| Market restock (Produce) | dock → Maple Market | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
-| Cold-room sort (Produce) | inside | 3 min | $280 | $65 | **$345** | 140 | Logistics |
-| Dry goods run (Wholesale food) | dock → Maple Market | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
-| Kitchen supply (Wholesale food) | dock → Catering | 1.5 min | $140 | $65 | **$205** | 80 | Logistics |
-| Event catering drop (Catering) | kitchen → Town Hall or the bandstand | 2.5 min | $235 | $65 | **$300** | 120 | Customer Service |
-| Hartwell restock (Building supplies) | yard → Hartwell Hardware | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
-| Yard tidy (Building supplies) | inside the yard | 3 min | $280 | $65 | **$345** | 140 | Property Maintenance |
-| Garment collection (Laundry) | Threads → laundry | 2.5 min | $235 | $0 (starts in Maplewood) | **$235** | 95 | Cleaning |
-| Fold and sort (Laundry) | inside | 2.5 min | $235 | $65 | **$300** | 120 | Cleaning |
-| Fresh linen delivery (Linen) | dock → Community Center | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
-| Event setup (Event rental) | showroom → event lawn | 4 min | $375 | $65 | **$440** | 175 | Property Maintenance |
-| Parcel sort (Logistics) | inside | 3 min | $280 | $65 | **$345** | 140 | Logistics |
-| Shop parcels (Logistics) | dock → Spoke & Pedal | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
-| Commons lawn care | event lawn | 3.5 min | $330 | $45 | **$375** | 150 | Landscaping |
-| Town Hall documents | Town Hall ⇄ Community Center | 2 min | $190 | $0 | **$190** | 75 | Logistics |
+| Market restock (Produce) | dock → Maple Market | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
+| Cold-room sort (Produce) | inside | 3 min | $375 | $65 | **$440** | 175 | Logistics |
+| Dry goods run (Wholesale food) | dock → Maple Market | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
+| Kitchen supply (Wholesale food) | dock → Catering | 1.5 min | $190 | $65 | **$255** | 100 | Logistics |
+| Event catering drop (Catering) | kitchen → Town Hall or the bandstand | 2.5 min | $315 | $65 | **$380** | 150 | Customer Service |
+| Hartwell restock (Building supplies) | yard → Hartwell Hardware | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
+| Yard tidy (Building supplies) | inside the yard | 3 min | $375 | $65 | **$440** | 175 | Property Maintenance |
+| Garment collection (Laundry) | Threads → laundry | 2.5 min | $315 | $0 (starts in Maplewood) | **$315** | 125 | Cleaning |
+| Fold and sort (Laundry) | inside | 2.5 min | $315 | $65 | **$380** | 150 | Cleaning |
+| Fresh linen delivery (Linen) | dock → Community Center | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
+| Event setup (Event rental) | showroom → event lawn | 4 min | $500 | $65 | **$565** | 225 | Property Maintenance |
+| Parcel sort (Logistics) | inside | 3 min | $375 | $65 | **$440** | 175 | Logistics |
+| Shop parcels (Logistics) | dock → Spoke & Pedal | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
+| Commons lawn care | event lawn | 3.5 min | $440 | $45 | **$485** | 195 | Landscaping |
+| Town Hall documents | Town Hall ⇄ Community Center | 2 min | $250 | $0 | **$250** | 100 | Logistics |
 
 **What it adds up to:**
-- About 15–17 jobs an hour, at about **$4,500–5,000 an hour**: the framework's Level 11 target,
-  and about 30–45% more than Level 10's modelled $3,396.
-- **Flagged for you:** a few Maplewood jobs pay more *per minute of work* (Center Gardening is $400
-  for 150 s). Westbridge jobs earn more *per hour* because there's less waiting.
+- **Work pay about $190–500 a job** (provisionally approved), plus the travel allowance.
+- About **$7,100 an hour** working job to job in Westbridge (bike, 95% quality), about **50% more**
+  than average Maplewood play on the same footing ($4,659). See the earnings comparison.
+- Maplewood's five best jobs still pay more per minute of work; they're 5 of its 23 job types.
 - **These numbers are re-measured** on the real buildings and routes before anything goes live.
 
 ### Customer introductions
@@ -435,12 +447,14 @@ call or message at a time:
 
 | Step | What | Approval needed |
 |---|---|---|
-| 12.3a | Commons infrastructure: bridge and entrance, monument sign, roads and paths, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | Starts once the streaming results are accepted |
-| 12.3b | **Produce Distribution, the first commercial benchmark**: its own architecture, exterior, signage, loading docks, accessible interior, landscaping and a working pickup area | **Screenshots for your approval before any other commercial building** |
-| 12.3c | Town Hall, outside and its working rooms | Screenshots for your approval |
-| 12.3d | The other seven Commerce Park buildings, each with its own architectural identity (section 3's dock and access standards) | Each design shown to you first |
-| 12.3e | The interiors that Level 11 jobs use: counters, docks, sorting and folding floors, the kitchen, the yard | — |
-| 12.3f | Level 11 gameplay: the district-readiness steps (Westbridge in Config/Districts, calls that allow for travel, the phone naming the district, grass areas, walkers and traffic), the jobs, introductions and Level 11 | **The final pay numbers** (see the earnings comparison) |
+| 12.3a | Westbridge Commons infrastructure: roads and paths, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | Starts once phone performance is accepted |
+| 12.3b | Westbridge Bridge and entrance, with the monument sign | — |
+| 12.3c | Commerce Park infrastructure: Service Road, Commerce Way, aprons, truck routes, parking | — |
+| 12.3d | **Produce Distribution, the first commercial benchmark**: its own architecture, exterior, signage, loading docks, accessible interior, landscaping and a working pickup area | **Brought to you for visual approval before any other commercial building** |
+| 12.3e | Town Hall, outside and its working rooms | Screenshots for your approval |
+| 12.3f | The other seven Commerce Park buildings, each with its own architectural identity (section 3's dock and access standards) | Each design shown to you first |
+| 12.3g | The interiors that Level 11 jobs use: counters, docks, sorting and folding floors, the kitchen, the yard | — |
+| 12.3h | Level 11 gameplay: the district-readiness steps (Westbridge in Config/Districts, calls that allow for travel, the phone naming the district, grass areas, walkers and traffic), the jobs, introductions and Level 11 | **The final pay numbers** (after the real job times) |
 
 Each step is checked from the fixed cameras and on your phone before the next starts, and
 checkpointed (commit and tag) once tested.
