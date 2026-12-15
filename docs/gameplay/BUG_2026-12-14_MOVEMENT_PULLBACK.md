@@ -638,6 +638,24 @@ Log `20261215-000502-v523-p1`: 185 s, 28 corrections, 7 taps, ping up to **1,153
   - no errors.
 - **The comparison:** after you publish Grind Line Test, play it and The Grind Line **back to back on mobile data**, about 5 minutes each, the same way (join, ride, mow in the Park). Tap **Pulled!** when you feel one. Logs: build `C` (Server Authority off) and `v523` (on).
 
+### Run C1: Grind Line Test with Server Authority off (mobile data)
+
+Log `20261215-001649-C-p1`: 683 s, header `AuthorityMode Automatic`. No lawn job in the Park came up, so you took the Park cleaning job. You said you "did have issues" (details to come).
+
+- **No pull-backs at all:** 0 PULL events, 0 backwards corrections, 0 taps.
+- **The connection still slowed down 4 times** (334 ms at 120 s, 294 at 240 s, 278 at 360 s, 313 at 540 s), and none of them caused a correction. With Server Authority off, the phone moves its own character, so a slow-down only delays what other players see.
+- **5 position jumps, none from the connection:**
+  - 1.7, 2.4 and 6.8 studs: small;
+  - **188 studs at 393.6 s and 68 studs at 407.9 s**, both while you stood still with ping at 47 ms. These are teleports, not corrections. They fit your report that pressing **Ride with the bike parked elsewhere takes you to the bike instead of bringing the bike to you**.
+- **The short hitches came on the 45 s timer again,** this time without mowing: at 84.46, 129.46, 219.45, 309.45, 354.46, 399.47, 444.46, 489.46 and 534.45 s (120–147 ms each, nothing created).
+  - The four ping spikes each followed one of these hitches within a few seconds (119.8 → 120 s, 240.7 → 240 s, 361.2 → 360 s, 534.5 → 540 s), so the smaller spikes may partly be the phone pausing rather than the network.
+  - The big ones, like run 6's 1,153 ms over 3 s, can't come from a 0.14 s pause.
+- **Not yet compared:** the matching The Grind Line session (Server Authority on). Its log needs the live game's Studio API access.
+
+**Your other reports (not part of B2):**
+- **Ride takes you to the parked bike.** Under Server Authority, `mount()` moves the bike to the rider. Not yet known: whether this happens in The Grind Line (Server Authority on) too, or only with it off. If only with it off, it has to be fixed before Server Authority could be switched off for real.
+- **Mr. Collins's grounds gardening finishes faster than the timer.** `CenterGardening` has an estimate of 300 s and a minimum of 100 s (`GroundsGardening` is separate). Offered as its own task.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.
