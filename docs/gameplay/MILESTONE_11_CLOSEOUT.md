@@ -65,7 +65,7 @@
 
 ### Server Authority configuration
 
-> **Server Authority off (2026-12-15, your approval; set in Studio, waiting for your publish).** Bug B2's pull-backs were connection slow-downs that Server Authority turned into corrections; with it off in Grind Line Test there were none (runs C1 and C2). Only `AuthorityMode` changed: streaming, NextGenerationReplication, the Input Action System, fixed simulation and deferred signals stay as they are. Speed and teleport cheats between jobs are no longer undone; the server's job, delivery and event checks remain (SECURITY_REVIEW.md section 3). The rest of this section describes the setup from 484 to 523.
+> **Server Authority off (2026-12-15, your approval; published as version 525).** Bug B2's pull-backs were connection slow-downs that Server Authority turned into corrections; with it off in Grind Line Test there were none (runs C1 and C2). Only `AuthorityMode` changed: streaming, NextGenerationReplication, the Input Action System, fixed simulation and deferred signals stay as they are. Speed and teleport cheats between jobs are no longer undone; the server's job, delivery and event checks remain (SECURITY_REVIEW.md section 3). The rest of this section describes the setup from 484 to 523.
 
 - **What the server owns:** the server is in charge of every character's movement. Clients predict their own movement so controls feel immediate, and the server corrects anything impossible.
 - **What it blocks:** speed and teleport cheats are undone.
@@ -152,7 +152,7 @@ A test **blocks Westbridge** only if a failure would change how Westbridge is bu
 | # | What | Why it blocks | Guide | Rows |
 |---|---|---|---|---|
 | B1 | **Phone baseline on version 509**: loading time, FPS and memory along the route | Westbridge's budget (how much a second district can hold) is set from these numbers | Session 1, steps 1–2 | O2, P2 (also P3, P8) |
-| B2 | ❌ **Blocker until the live retest passes.** You were pulled the opposite way on a Threads route and on foot. **Cause (corrected 2026-12-15):** connection slow-downs that Server Authority turned into corrections. Not the streaming minimum: the freezes happened at 3,000 too. With Server Authority off in Grind Line Test: 0 corrections in two mobile-data runs. **Server Authority off in the live game** (your approval, 2026-12-15): set in Studio, waiting for your publish and a live run. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
+| B2 | ❌ **Blocker until the live retest passes.** You were pulled the opposite way on a Threads route and on foot. **Cause (corrected 2026-12-15):** connection slow-downs that Server Authority turned into corrections. Not the streaming minimum: the freezes happened at 3,000 too. With Server Authority off in Grind Line Test: 0 corrections in two mobile-data runs. **Server Authority off in the live game** (your approval, 2026-12-15), published as **version 525**. Live run 8: 12 minutes, 0 pull-backs, 0 taps. Passes once ordinary play stays clean. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
 | B3 | **Two players** see each other walking, riding and working smoothly | Same reason, for multiplayer | Session 2, steps 1–3 | O6, O15 |
 
 ### Required before the public launch (don't block Westbridge)

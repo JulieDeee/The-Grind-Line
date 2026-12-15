@@ -1,6 +1,6 @@
 # Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
 
-**Status (2026-12-15): Server Authority off in the live game's Studio window, with your approval; waiting for your publish and a live run.** Cause: connection slow-downs that Server Authority turned into corrections (see "The pair" and runs C1–C2). The text below is the history.
+**Status (2026-12-15): fixed in the live game. Server Authority off (your approval), published as version 525; live run 8: 0 pull-backs, 0 taps, 1 correction of 0.65 studs in 12 minutes.** Cause: connection slow-downs that Server Authority turned into corrections (see "The pair" and runs C1–C2). The text below is the history.
 
 **Earlier status: NOT fixed (2026-12-14, 23:20 UTC).** Two triggers, both turned into pull-backs by Server Authority: (1) a **3.6 s phone freeze about 20–35 s after joining**, which also happens with the streaming minimum at 3000, so 508's streaming cut was NOT its cause (correction); (2) **short slow-downs in the connection** (200 ms to 2.6 s), on Wi-Fi and on mobile data. See "Live run 3".
 - Production (version 513), Server Authority and the approved engine settings are untouched.
@@ -732,6 +732,21 @@ Log `20261215-010953-C-p1`: place version 12, `AuthorityMode Automatic`, one pla
 - **Studio playtest of that window:** the phone owns its character again; walked 24 studs; got on the bike (speed 26, bike under the rider and facing forward); Ride with the bike parked about 70 studs away brought the bike over and didn't move the rider; walking speed back to 16 after getting off. No new console errors. (Studio ran at about 10 frames a second, so measured speeds were low there; the speed settings were right.)
 - **Not done:** a two-player test. You chose to switch first.
 - **Next:** you publish, then play The Grind Line on mobile data, including the Park; Claude reads the log. Going back is one setting (AuthorityMode → Server) and a publish.
+
+### Live run 8: The Grind Line version 525, Server Authority off
+
+Log `20261215-012402-v525-p1`: you published version 525 (`AuthorityMode Automatic`), one player, 746 s (12.4 min) on mobile data, all over Maplewood including the Park and riding.
+
+| | Run 7 (523, Server Authority on) | **Run 8 (525, off)** |
+|---|---|---|
+| Length | 559 s | 746 s |
+| Corrections | 19 (5 back) | **1** (0.65 studs forward, at ping 48) |
+| Pull-backs / taps | 0 / 3 | **0 / 0** |
+| Jumps the game made | none | **none** (never more than 8 studs between samples) |
+| Max ping | 485 ms | 244 ms (also 164 ms) |
+
+- **Long frames:** 5 while joining (building the town, as before) and 12 of 102–152 ms during play with nothing created. These are the same ~45 s phone hitches seen in every run (147, 227, 317, 407, 497, 542, 587, 632 s...). With Server Authority off they caused nothing.
+- **Result:** no pull-backs. B2 is fixed in the live game, pending more ordinary play.
 
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
