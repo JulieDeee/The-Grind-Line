@@ -6,7 +6,13 @@
 - **District decision:** [../world/DISTRICT_ARCHITECTURE.md](../world/DISTRICT_ARCHITECTURE.md)
 - **Checklist:** Parts O and P of [MASTER_TEST_CHECKLIST.md](MASTER_TEST_CHECKLIST.md)
 
-**State: development complete, for your approval.**
+**State: APPROVED 2026-12-15** (the development closeout and the movement pull-back resolution, your approval).
+- **Server Authority stays off** (`AuthorityMode Automatic`): smooth, responsive play comes first (your decision). Simpler server-side movement validation is a pre-launch security requirement (SECURITY_REVIEW.md section 4).
+- **New stable Maplewood baseline:** the Studio build saved as place version **527** on 2026-12-15 (version 526's content without the B2 recorder): Server Authority off, streaming on (minimum and target 3,000), the corrected gardening call times, 374 scripts, Workspace 18,196 objects. Map, trees, shadows and lighting are unchanged. It becomes the live build when you publish it; a local `.rbxl` backup goes in `backups/`.
+- **Milestone 12.1 (Westbridge Master Blueprint) authorized** 2026-12-15: planning only.
+- **Still open, not passed:** the phone performance, multiplayer, persistence and shutdown checks in section 5 (B1, B3 and the pre-launch rows). Nothing untested is marked passed.
+
+**Earlier state (2026-12-14): development complete, for your approval.**
 - **Baseline:** place version **509**, the stable Maplewood baseline. It is published to the private [TESTING] experience.
 - **Restored:** after the Rojo incident (section 3), 509 was restored and saved again as version 512, with the same contents.
 - **Published:** you published again as **version 513** (2026-12-14). Claude checked the Studio build it came from: the map, trees, thinning, streaming, Server Authority, lighting and all 171 scripts match version 509 and the committed code. Version 513 is the build to test.
@@ -152,7 +158,7 @@ A test **blocks Westbridge** only if a failure would change how Westbridge is bu
 | # | What | Why it blocks | Guide | Rows |
 |---|---|---|---|---|
 | B1 | **Phone baseline on version 509**: loading time, FPS and memory along the route | Westbridge's budget (how much a second district can hold) is set from these numbers | Session 1, steps 1–2 | O2, P2 (also P3, P8) |
-| B2 | ❌ **Blocker until the live retest passes.** You were pulled the opposite way on a Threads route and on foot. **Cause (corrected 2026-12-15):** connection slow-downs that Server Authority turned into corrections. Not the streaming minimum: the freezes happened at 3,000 too. With Server Authority off in Grind Line Test: 0 corrections in two mobile-data runs. **Server Authority off in the live game** (your approval, 2026-12-15), published as **version 525**. Live run 8: 12 minutes, 0 pull-backs, 0 taps. Passes once ordinary play stays clean. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
+| B2 | ✅ **Resolved and approved 2026-12-15.** Fixed in version 525 by turning Server Authority off; live run 8: 0 pull-backs in 12 minutes on mobile data. The recorder was removed afterwards. Earlier: ❌ **Blocker until the live retest passes.** You were pulled the opposite way on a Threads route and on foot. **Cause (corrected 2026-12-15):** connection slow-downs that Server Authority turned into corrections. Not the streaming minimum: the freezes happened at 3,000 too. With Server Authority off in Grind Line Test: 0 corrections in two mobile-data runs. **Server Authority off in the live game** (your approval, 2026-12-15), published as **version 525**. Live run 8: 12 minutes, 0 pull-backs, 0 taps. Passes once ordinary play stays clean. See [BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md). |
 | B3 | **Two players** see each other walking, riding and working smoothly | Same reason, for multiplayer | Session 2, steps 1–3 | O6, O15 |
 
 ### Required before the public launch (don't block Westbridge)
@@ -183,7 +189,7 @@ These are scheduled into the same two sessions where they cost little, so nothin
 | Requirement | |
 |---|---|
 | Streaming and Server Authority tested privately only | Yes: in Studio and the private [TESTING] experience |
-| Fallback if Server Authority needs more than about 16 hours or hurts responsiveness | Not needed: about 1 hour of work, responsive in Studio. Your phone checks (B2, B3) confirm it |
+| Fallback if Server Authority needs more than about 16 hours or hurts responsiveness | **Used (2026-12-15):** on phones it turned connection slow-downs into pull-backs, so it's off. The simpler server-side movement checks are a pre-launch requirement |
 | No visual or quality reductions without approval | Only the 15% tree-line thinning, which was your call. Tree-line shadows, landscaping, furniture, shop lighting and the phone's ring effects are unchanged |
 | No Maplewood content, economy or progression changes | None: pay, XP, prices and unlocks are untouched |
 | No new features, optimizations or architecture in this closeout | None, apart from the fix for a genuine problem testing found: Rojo overwriting the map (section 3) |
@@ -200,6 +206,6 @@ These are scheduled into the same two sessions where they cost little, so nothin
 
 ## 8. Next
 
-1. You approve this closeout. Milestone **12.1, the Westbridge Master Blueprint**, can start right away (planning and pictures; no code or map changes).
+1. ✅ You approved this closeout (2026-12-15). Milestone **12.1, the Westbridge Master Blueprint**, can start right away (planning and pictures; no code or map changes).
 2. You run Sessions 1 and 2 of the testing guide; they can run in parallel with 12.1. Claude marks the checklist from your notes and numbers.
 3. If B1–B3 pass, Westbridge's building milestones can begin (Server Authority is now off: see bug B2). If something fails, Claude reports the cause and the options before changing anything.

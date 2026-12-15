@@ -1,4 +1,6 @@
-# Bug: being pulled the opposite way while moving (2026-12-14) — potential B2 blocker
+# Bug: being pulled the opposite way while moving (2026-12-14) — B2, RESOLVED
+
+**Resolution approved 2026-12-15.** Server Authority stays off. The temporary recorder (the B2v9 bar, its client and server scripts and their logging) was removed from both The Grind Line and Grind Line Test on 2026-12-15. Its source stays in `tools/b2-diagnostic/` for reference, not installed anywhere. The logs already written stay in each experience's `B2Diag` data store; nothing writes to it now. This document is kept for future reference.
 
 **Status (2026-12-15): fixed in the live game. Server Authority off (your approval), published as version 525; live run 8: 0 pull-backs, 0 taps, 1 correction of 0.65 studs in 12 minutes.** Cause: connection slow-downs that Server Authority turned into corrections (see "The pair" and runs C1–C2). The text below is the history.
 

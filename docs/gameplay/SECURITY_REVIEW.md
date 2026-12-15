@@ -37,7 +37,7 @@ your approval first, because the recommended route turns on StreamingEnabled (se
 | Weekly Goals (10.4) | Counted only from server-confirmed events. Each job counts at most once per goal (the job's own key), so a featured job that also counts for a course can't count twice. Finishing the week, adding it to Weeks and giving the gift happen in **one** save change, once a week. The gift is an item already in the shop, never cash or XP. | ✅ Tested in Lune and in Studio |
 | Welcome Back (not built) | The proposal avoids rewarding deliberate absence: the same bonus for any absence of 3 days or more, at most once in 7 days, regular XP only, and not counted on leaderboards. | Deferred until after Westbridge (2026-12-13) |
 | Preferred Work (2026-12-13) | Only chooses among calls every rule already allows; changing it is free and touches no cash, XP or stars; only a real skill id or "Any" is saved. | ✅ Tested in Lune |
-| Movement: Server Authority (Milestone 11, 2026-12-13) | **Turned off 2026-12-15 (your approval, bug B2):** it turned connection slow-downs into pull-backs. Section 3's weakness applies again: a modified client can move faster or teleport between jobs. Deliveries, the Running Club, job minimum times, per-spot rates and reach keep their own server checks. | ⚠️ Off. A light server check for clear cheats is possible later (section 4's fallback); not built |
+| Movement: Server Authority (Milestone 11, 2026-12-13) | **Turned off 2026-12-15 (your approval, bug B2):** it turned connection slow-downs into pull-backs. Section 3's weakness applies again: a modified client can move faster or teleport between jobs. Deliveries, the Running Club, job minimum times, per-spot rates and reach keep their own server checks. | ⚠️ Off (your decision, 2026-12-15). Section 4's simpler server-side validation is a **pre-launch requirement**, due before higher-value commercial contracts; not built |
 | Quit-and-redial loops | Repeated quits cost stars and lengthen the wait for the next call. | ✅ |
 | Call cherry-picking | Not profitable today. Course focus and the featured skill are tested to keep it that way. | ✅ |
 
@@ -97,6 +97,15 @@ Roblox now recommends this over hand-written server-side speed and teleport chec
 
 **Milestone 11** (Maplewood readiness, performance, security and testing) is where this belongs.
 Nothing is changed in Milestone 10.
+
+### Decision, 2026-12-15: Server Authority off; simpler movement validation required before launch
+
+- **Server Authority is off** (your decision). On phones it turned short connection slow-downs into pull-backs (bug B2), and smooth, responsive play comes first.
+- **Pre-launch security requirement (Confirmed):** the simpler server-side movement validation above (the fallback).
+  - It must be in place **before higher-value commercial contracts** are introduced (Westbridge's recurring commercial contracts, Level 19 on the roadmap), and in any case before the public launch.
+  - **What it checks:** each character's movement every second or so against the speed MovementService allows (job pace, vehicle, Fitness), with a generous margin. It also catches jumps the game didn't make (not a Ride, a respawn or a game teleport). Clear cheats are moved back, and a job spot reached by a refused move doesn't count.
+  - **What it must never do:** act on an honest player catching up after a connection slow-down. The margins are tuned from real phone logs, the way the B2 recorder measured them: in run C1 the server was 14 studs behind at worst during a 334 ms spike.
+  - It's tested on phones on mobile data, the same way as B2, before it goes live.
 
 ## 5. Keeping financial information private (checked)
 
