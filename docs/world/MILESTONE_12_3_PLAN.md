@@ -1,10 +1,39 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: PROPOSED, for your approval (2026-12-15).** Planning only: nothing here is built.
-- Detailed construction starts only after you approve this plan and the visual direction
-  (section 6).
-- Pay, XP, travel allowances and customer introductions (section 5) are for **separate** approval.
-- Every number below is a starting point, to be set from real play.
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Nothing is built yet.
+
+**Approved:**
+- **The Commons:** the layout, Town Hall, bridge, monument, lake, cycling loop, bandstand, event
+  lawn and club plaza.
+- **Commerce Park:** all eight businesses and their functional layouts.
+
+**Conditions:**
+1. **Each business gets its own architectural identity.** No eight identical warehouses told apart
+   by coloured stripes.
+   - The shared "kit" in picture 9 is **superseded**.
+   - Section 3's dock, door and access standards still apply to every building.
+   - Each building's own look is designed and shown to you in its construction phase.
+2. **Produce Distribution is the first detailed commercial benchmark**, built after the streaming
+   results are accepted.
+   - **It includes:** the exterior, signage, loading docks, the accessible interior, landscaping
+     and a working pickup area.
+   - **Screenshots come to you for approval** before any other commercial building is built.
+   - It must meet or exceed Maplewood's benchmark buildings.
+3. **Then the Commons infrastructure** (bridge, entrance, roads, paths, lake, loop and lighting).
+4. **Business inventory:** the clothing wholesaler, bicycle parts supplier and printing company stay
+   in Westbridge as future businesses on new sites 33–35.
+   - Their Maplewood connections are kept.
+   - The master site inventory is updated: blueprint section 5.
+
+**Level 11 economy (section 5): provisionally approved.**
+- **What's approved:** the XP thresholds, the $190–440 pay range, the $6 per 100 studs travel
+  allowance and the customer introductions.
+- **Before individual payments are finalized:** the earnings comparison,
+  [WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md). It finds the proposed
+  pay is only about 16–19% above Maplewood like for like, and recommends a higher rate for your
+  decision.
+- **XP:** your question is answered in section 5.
+- **Unchanged:** Maplewood's pay and XP are never reduced.
 
 **Builds on:**
 - the approved greybox ([WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md));
@@ -286,8 +315,20 @@ relationships players already have.
   call from Level 11** (Config/Districts `unlockLevel = 11`).
 - **XP to reach Level 11 (from 10): 1,400** (Proposed). That's about one hour at Level 10's pace,
   next to Maplewood's 1,345 for levels 1–10.
-- **Banked XP** (already Proposed in the roadmap): XP earned at Level 10 can take a long-time player
-  to Level 11 but no further. Levels 12+ need newly earned XP.
+- **Yes, the 1,400 is additional XP earned after reaching Level 10** (answering your question).
+  - Reaching Level 10 takes 1,345 XP in total, so Level 11 is at 2,745 XP in total.
+  - Level 10's XP bar restarts at 0 of 1,400.
+- **XP already earned at Level 10 (banked XP):**
+  - **Today:** the game keeps one running XP total, and it keeps growing at Level 10 even though
+    the bar is full. Some long-time players already have hundreds or thousands of XP past Level 10.
+  - **The rule (Proposed in the roadmap, now provisionally approved):** that extra XP counts toward
+    Level 11, up to the full 1,400. A player with 1,400 or more extra reaches Level 11 the moment
+    Westbridge opens; one with 600 extra starts the 1,400 with 600 done.
+  - **It never carries further:** Level 12 and above need XP earned at Level 11 or later.
+  - **Nothing is lost:** the lifetime XP total (profile and achievements) keeps all of it.
+  - **To build it:** when Westbridge opens, the save records each player's leveling XP separately
+    from the lifetime total, so the cap can apply. That's a one-time save update, tested in Grind
+    Line Test first.
 - **XP for 11 → 12: 1,800** (Proposed): about one hour of Level 11 work.
 
 ### Pay
@@ -394,11 +435,12 @@ call or message at a time:
 
 | Step | What | Approval needed |
 |---|---|---|
-| 12.3a | Commons outdoors: bridge and entrance, monument sign, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | This plan and the visual direction |
-| 12.3b | Town Hall, outside and its working rooms | — |
-| 12.3c | Commerce Park outsides: the 8 buildings, docks, aprons, Service Road, parking | — |
-| 12.3d | The interiors that Level 11 jobs use: counters, docks, sorting and folding floors, the kitchen, the yard | — |
-| 12.3e | Level 11 gameplay: the district-readiness steps (Westbridge in Config/Districts, calls that allow for travel, the phone naming the district, grass areas, walkers and traffic), the jobs, introductions and Level 11 | **Section 5's numbers** |
+| 12.3a | Commons infrastructure: bridge and entrance, monument sign, roads and paths, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | Starts once the streaming results are accepted |
+| 12.3b | **Produce Distribution, the first commercial benchmark**: its own architecture, exterior, signage, loading docks, accessible interior, landscaping and a working pickup area | **Screenshots for your approval before any other commercial building** |
+| 12.3c | Town Hall, outside and its working rooms | Screenshots for your approval |
+| 12.3d | The other seven Commerce Park buildings, each with its own architectural identity (section 3's dock and access standards) | Each design shown to you first |
+| 12.3e | The interiors that Level 11 jobs use: counters, docks, sorting and folding floors, the kitchen, the yard | — |
+| 12.3f | Level 11 gameplay: the district-readiness steps (Westbridge in Config/Districts, calls that allow for travel, the phone naming the district, grass areas, walkers and traffic), the jobs, introductions and Level 11 | **The final pay numbers** (see the earnings comparison) |
 
 Each step is checked from the fixed cameras and on your phone before the next starts, and
 checkpointed (commit and tag) once tested.

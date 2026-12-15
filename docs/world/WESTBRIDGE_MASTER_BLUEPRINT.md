@@ -83,18 +83,20 @@ inventory to be approved.
 
 Numbers match picture 4. The sizes are planning figures; each one is settled when that area is designed.
 
+**Revised 2026-12-15 (Milestone 12.3 approved):** Commerce Park now holds eight businesses (5–10, 31, 32), and the clothing wholesaler, bicycle parts supplier and printing company move to new Downtown sites 33–35. The current inventory, with sizes, is in [WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md) section 4.
+
 | # | Site | Area | Centre (x, z) | Notes |
 |---|---|---|---|---|
 | 1 | Westbridge Bridge and district sign | Greenbelt | 0, −357 | Entrance landmark over Maple Creek |
 | 2 | Town Hall and municipal offices | Commons | −110, −590 | Mr. Collins's municipal documents; permits later |
 | 3 | Commons Green, bandstand and event lawn | Commons | 110, −590 | Events, decorations, tables and chairs |
 | 4 | Club plaza | Commons | 110, −460 | Bicycle Club and Running Club start (from the backlog) |
-| 5 | Produce distributor | Commerce Park | −500, −590 | Maple Market (Mr. Russo) pickups |
-| 6 | Clothing wholesaler | Commerce Park | −300, −590 | Threads (Miss Harper) |
-| 7 | Bicycle parts supplier | Commerce Park | −500, −700 | Spoke & Pedal (Mr. Cooper) |
-| 8 | Hardware warehouse | Commerce Park | −300, −700 | Hartwell Hardware (Mr. Wilson) |
-| 9 | Printer and sign shop | Commerce Park | −500, −840 | Community Center flyers and print |
-| 10 | Sporting goods and event rentals | Commerce Park | −300, −840 | Community Center equipment and rentals |
+| 5 | Produce distribution | Commerce Park | −490, −503 | Maple Market (Mr. Russo) restocks; first commercial benchmark |
+| 6 | Commercial laundry | Commerce Park | −296, −503 | Threads (Miss Harper) garments |
+| 7 | Catering company | Commerce Park | −490, −705 | Event catering (Town Hall, bandstand) |
+| 8 | Event equipment rental | Commerce Park | −296, −705 | Event setup (Mr. Collins) |
+| 9 | Building supplies | Commerce Park | −490, −833 | Hartwell Hardware (Mr. Wilson) restocks |
+| 10 | Commercial logistics and warehousing | Commerce Park | −296, −833 | Parcels; Spoke & Pedal (Mr. Cooper) |
 | 11 | Car dealership | Motor Row | 300, −580 | Personal vehicles |
 | 12 | Commercial vehicle dealer | Motor Row | 500, −580 | Cargo vans (13), more capacity (18) |
 | 13 | Auto service and detailing | Motor Row | 300, −700 | Detailing work; luxury detailing grows in Brookhaven |
@@ -115,6 +117,11 @@ Numbers match picture 4. The sizes are planning figures; each one is settled whe
 | 28 | Apartments | Residential | −300, −990 | Premium-interior ready |
 | 29 | Small homes | Residential | −500, −1,230 | Premium-interior ready |
 | 30 | Neighbourhood park and corner shop | Residential | −300, −1,230 | Everyday life and small jobs |
+| 31 | Wholesale food distribution | Commerce Park | −490, −603 | Dry goods, kitchen supply |
+| 32 | Linen supply | Commerce Park | −296, −603 | Community Center linen |
+| 33 | Clothing wholesaler (kept) | Downtown | −118, −950 | Threads (Miss Harper) stock |
+| 34 | Bicycle parts supplier (kept) | Downtown | 118, −818 | Spoke & Pedal (Mr. Cooper) parts |
+| 35 | Printing company and sign shop (kept) | Downtown | −118, −823 | Community Center print, business signs |
 
 ## 6. Estimated travel times
 

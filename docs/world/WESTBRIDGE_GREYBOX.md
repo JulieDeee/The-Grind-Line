@@ -10,9 +10,15 @@
 - all the proposed street and place names;
 - the size: 1,200 × 940 studs.
 
-**The 30-site inventory (section 4) is provisionally approved:** each building is reviewed again in
-its own construction phase. Commerce Park's business list was revised for Milestone 12.3 (see
-[MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)).
+**The site inventory (section 4) is provisionally approved:** each building is reviewed again in
+its own construction phase.
+- **Revised 2026-12-15 for Milestone 12.3 (approved):** Commerce Park's eight businesses (sites 5–10,
+  31 and 32; see [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)).
+- **Kept as future businesses** on new Downtown sites 33–35: the clothing wholesaler, bicycle parts
+  supplier and printing company, which keep their Maplewood connections. Their exact positions are
+  proposed and settled in their construction phases.
+- **35 sites in all.** The greybox labels in Grind Line Test still show the old Commerce Park names
+  until that area is built.
 
 **Still open:**
 - **Phone performance:** stays open until real phone measurements are recorded (section 9).
@@ -82,12 +88,14 @@ roadmap (levels 11–20); pay, XP, prices and job details still need your approv
 | 2 | Town Hall and municipal offices | Commons | Civic | Mr. Collins's municipal documents; business permits later | 11, 15 | 85 × 45 × 34 | front steps, lake |
 | 3 | Bandstand and event lawn | Commons | Civic / events | Community events, decorations, tables and chairs, markets | 11–12 | bandstand 25 × 25 × 10 | lawn 145 × 145 |
 | 4 | Club plaza | Commons | Recreation | Bicycle Club (backlog) and Running Club start; Commons Loop | any | pavilion 70 × 40 × 3 | plaza 150 × 49 |
-| 5 | Produce distributor | Commerce Park | Wholesale | Maple Market (Mr. Russo) pickups; larger loads | 11, 13 | 80 × 124 × 26 | dock apron, car park |
-| 6 | Clothing wholesaler | Commerce Park | Wholesale | Threads (Miss Harper) pickups | 11, 13 | 90 × 124 × 26 | dock apron, car park |
-| 7 | Bicycle parts supplier | Commerce Park | Wholesale | Spoke & Pedal (Mr. Cooper) pickups | 11, 13 | 80 × 132 × 26 | dock apron, car park |
-| 8 | Hardware warehouse | Commerce Park | Wholesale | Hartwell Hardware (Mr. Wilson) pickups | 11, 13 | 90 × 132 × 26 | dock apron, car park |
-| 9 | Printer and sign shop | Commerce Park | Supplier | Community Center flyers and print | 11–12 | 80 × 78 × 26 | dock apron, car park |
-| 10 | Sporting goods and event rentals | Commerce Park | Supplier | Community Center equipment, event rentals | 11–12 | 90 × 78 × 26 | dock apron, car park |
+| 5 | Produce distribution | Commerce Park (west) | Wholesale | Maple Market (Mr. Russo) restocks, cold-room work; **first commercial benchmark** | 11+ | 100 × 70 × 28, 4 docks | dock apron, pickup area, car park |
+| 31 | Wholesale food distribution | Commerce Park (west) | Wholesale | Dry goods for Maple Market, kitchen supply for Catering | 11+ | 100 × 70 × 28, 4 docks | dock apron, car park |
+| 7 | Catering company | Commerce Park (west) | Food service | Event catering drops (Town Hall, bandstand) | 11+ | 70 × 50 × 22, 2 docks + van bay | van bay, car park |
+| 9 | Building supplies | Commerce Park (west) | Trade supplier | Hartwell Hardware (Mr. Wilson) restocks, yard work | 11+ | store 80 × 45 × 24 + yard 60 × 40, 2 docks | covered lumber yard |
+| 6 | Commercial laundry | Commerce Park (east) | Service | Threads (Miss Harper) garment collection, fold and sort | 11+ | 110 × 60 × 26, 3 docks | dock apron, car park |
+| 32 | Linen supply | Commerce Park (east) | Service | Fresh linen for the Community Center, later the hotel | 11+ | 100 × 60 × 26, 3 docks | dock apron, car park |
+| 8 | Event equipment rental | Commerce Park (east) | Rental | Event setup on the lawn and at Town Hall (Mr. Collins) | 11+ | 110 × 60 × 28, 3 docks | dock apron, showroom front |
+| 10 | Commercial logistics and warehousing | Commerce Park (east) | Logistics | Parcel sorting, Spoke & Pedal (Mr. Cooper) parcels | 11+ | 150 × 54 × 32, 6 + 2 docks | truck court, car park |
 | 11 | Car dealership | Motor Row | Retail (vehicles) | Personal vehicles (prices need approval) | 11+ | 85 × 50 × 18 | display lot 90 × 140 |
 | 12 | Commercial vehicle dealer | Motor Row | Retail (vehicles) | Cargo vans; more capacity | 13, 18 | 90 × 55 × 20 | van lot 65 × 140 |
 | 13 | Auto service and detailing | Motor Row | Service | Detailing gigs (luxury detailing grows in Brookhaven) | 12 | 105 × 65 × 16 | service yard 175 × 72 |
@@ -108,6 +116,9 @@ roadmap (levels 11–20); pay, XP, prices and job details still need your approv
 | 28 | Apartments | Residential | Homes (AP-1, AP-2) | Homes to rent; premium-kit ready | to be decided | 88 × 37 × 48 and 85 × 42 × 48 | courtyard, residents' parking |
 | 29 | Small homes | Residential | Homes (SH-1) | Detached homes; premium-kit ready | to be decided | 9 homes, each 26 × 22 × 18 | own garden around each |
 | 30 | Neighbourhood park and corner shop | Residential | Park / shop | Everyday life, small jobs, lawn care | 11+ | shop 30 × 25 × 14 | park 170 × 130 |
+| 33 | Clothing wholesaler (relocated, kept) | Downtown, west of Market Street (infill block at −118, −950) | Wholesale | Threads (Miss Harper) stock; a future business | 12+ (proposed) | block 145 × 149 | loading bay off the side street |
+| 34 | Bicycle parts supplier (relocated, kept) | Downtown, east of Market Street (infill block at 118, −818) | Wholesale | Spoke & Pedal (Mr. Cooper) parts; near the Commons cycling loop | 12+ (proposed) | block 145 × 64 | loading bay, bike racks |
+| 35 | Printing company and sign shop (relocated, kept) | Downtown, west of Market Street (infill block at −118, −823) | Supplier | Community Center flyers and print; signs for new businesses | 12+ (proposed) | block 145 × 74 | loading bay |
 
 Unnumbered **infill** blocks (light grey) line Downtown's streets so they read as streets. Nothing is
 planned in them yet; they're spare sites for later.
