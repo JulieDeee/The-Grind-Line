@@ -303,6 +303,48 @@ The aim is to move the player from doing jobs to running a growing business.
   - elite professional networks.
 - **Belmont and Rosewood Hills** are reserved for this.
 
+### Premium Home Design Kits (Confirmed future monetization feature, 2026-12-15; Documentation only)
+
+Complete, professionally coordinated interiors, sold for **Robux only**. Nothing is built, and nothing in the game presents it yet. It doesn't interrupt current work or the movement bug.
+
+- **Made for one home.** Each collection is designed for one property model and its floor plan, so every piece sits in the right place and the whole interior is cohesive.
+- **What a collection includes:**
+  - painted walls and flooring;
+  - paintings;
+  - furniture;
+  - a complete kitchen;
+  - bathroom furnishings;
+  - lighting;
+  - window treatments;
+  - decorative accessories.
+- **Preview first:** the player sees the whole interior before buying.
+- **Owned for good:** a purchased collection is permanently owned. It can be reapplied, or switched with another owned collection, at no extra charge.
+- **Where:** a **Design Collections** section in the future Home app.
+- **Cash options stay.** The cash furniture and decorating options (HOME_CATALOG.md) remain. Premium collections are cosmetic only: no career or financial advantage.
+- **Architecture:** Westbridge and Brookhaven homes must be built so a complete interior can be swapped in. That means named furniture spots per room, paintable wall and floor surfaces, and kitchen and bathroom fixtures that can be exchanged. Maplewood's homes would need the same before they get collections.
+- **Fits the Robux framework** ([ROBUX_FRAMEWORK.md](../gameplay/ROBUX_FRAMEWORK.md)): cosmetic, shows exactly what you get, the cash route stays, and nothing owned is taken away. Each purchase is recorded once in the save, so switching back costs nothing and a restored save keeps it.
+- **Needs approval:** pricing and each individual design collection.
+
+### Phone Personalization: ringtones first (Proposed, 2026-12-15; Documentation only)
+
+Customizable ringtones, as the first part of a phone personalization system. Nothing is built. The current ringtone, vibration, ringing and Answer button stay exactly as they are until you approve otherwise.
+
+- **Players can:**
+  - browse ringtones in the phone's settings;
+  - listen to a preview before buying or choosing one;
+  - buy additional ringtones and own them permanently;
+  - switch between owned ringtones at any time.
+- **Saved:** the chosen ringtone is kept after leaving and rejoining, next to the existing vibrate setting.
+- **When it plays:** the chosen ringtone plays whenever a customer calls. Vibrate mode still replaces it with a buzz.
+- **Three kinds, for consideration:**
+  - free;
+  - in-game cash;
+  - premium Robux.
+- **Sounds:** every sound must be original or appropriately licensed for use in Roblox, with its source recorded.
+- **Built to grow:** one personalization catalog, so phone cases, wallpapers, notification sounds and interface themes can be added later without a new system. Each entry has a kind, a price and a currency (Free, Cash or Robux, the existing `currency` field).
+- **Fits the Robux framework:** cosmetic only, and cash or free options always exist alongside Robux ones.
+- **Needs approval:** pricing and the sound selections.
+
 ## 9. Pacing targets (Proposed; planning only)
 
 | Levels | Active play (cumulative) |

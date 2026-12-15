@@ -19,9 +19,9 @@ launch, once Levels 1–30 are structurally complete (Milestone 10 approval, sec
 | Product | Example | Roblox product type | Fits the game as |
 |---|---|---|---|
 | Premium clothing and accessories | A designer Threads line | Developer product per item | Items with `currency = "Robux"` in Config/Lifestyle |
-| Furniture collections | A themed living room set | Developer product per collection | Lifestyle bundles (the existing bundle shape) |
+| Premium Home Design Kits (**Confirmed** future feature, 2026-12-15) | A complete interior for one property model: walls, floors, kitchen, bath, furniture, lighting, decor | Developer product per collection, recorded once in the save | A Design Collections section in the Home app ([MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md), section 8) |
 | Vehicle skins and customization | Bicycle paint and baskets; later car wraps | Developer product | A look option on Config/Vehicles entries |
-| Phone themes | Cases, wallpapers, ringtones | Developer product | The phone's Theme colors |
+| Phone personalization (ringtones first, 2026-12-15) | Ringtones; later cases, wallpapers, notification sounds, themes | Developer product per item, alongside free and cash ones | One personalization catalog ([MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md), section 8) |
 | Business branding | A logo, van livery and sign style (Westbridge) | Developer product | A business's look fields |
 | Architectural styles | A premium exterior for your own property (Westbridge and later) | Developer product | A property's style option |
 | Outfit and customization slots | More saved outfits | Developer product (one-off) | Wardrobe outfit slots |
