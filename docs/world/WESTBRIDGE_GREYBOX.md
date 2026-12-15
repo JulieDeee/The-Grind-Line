@@ -1,7 +1,23 @@
-# Westbridge Greybox (Milestone 12.2) — for your approval
+# Westbridge Greybox (Milestone 12.2)
 
-**State:** Built 2026-12-15 in the testing copy, **Grind Line Test**. Waiting for your approval.
-No permanent buildings until you approve the greybox and the building inventory.
+**State: APPROVED 2026-12-15** (layout and design). You approved:
+- the overall layout and district locations;
+- Gateway Drive's move to Westbridge's south edge;
+- the Enterprise Center at the head of the boulevard;
+- Bridge Square beside Restaurant row;
+- Commons Lake and the cycling loop (the Commons Loop);
+- the six relocated tree-line trees;
+- all the proposed street and place names;
+- the size: 1,200 × 940 studs.
+
+**The 30-site inventory (section 4) is provisionally approved:** each building is reviewed again in
+its own construction phase. Commerce Park's business list was revised for Milestone 12.3 (see
+[MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)).
+
+**Still open:**
+- **Phone performance:** stays open until real phone measurements are recorded (section 9).
+- **Streaming test** (authorized 2026-12-15, Grind Line Test only):
+  [WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md).
 
 **Rules followed:**
 - built only in Grind Line Test; the stable Maplewood baseline (production version 527, tag

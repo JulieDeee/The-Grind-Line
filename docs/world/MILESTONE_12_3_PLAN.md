@@ -1,0 +1,428 @@
+# Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
+
+**State: PROPOSED, for your approval (2026-12-15).** Planning only: nothing here is built.
+- Detailed construction starts only after you approve this plan and the visual direction
+  (section 6).
+- Pay, XP, travel allowances and customer introductions (section 5) are for **separate** approval.
+- Every number below is a starting point, to be set from real play.
+
+**Builds on:**
+- the approved greybox ([WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md));
+- the master blueprint ([WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md));
+- the Westbridge economic framework (`src/shared/Config/Economy.luau`, Milestone 10.5);
+- the district architecture ([DISTRICT_ARCHITECTURE.md](DISTRICT_ARCHITECTURE.md)).
+
+**What stays the same:**
+- **Maplewood:** nothing changes there beyond the approved entrance.
+- **Server Authority:** stays off.
+- **Open checks:** every outstanding Maplewood verification and the pre-launch movement checks stay
+  open (section 9).
+
+**Pictures:**
+
+| Picture | What it shows |
+|---|---|
+| [7-commons-site-plan.svg](westbridge/7-commons-site-plan.svg) | Westbridge Commons: every feature and path, to scale |
+| [8-commerce-park-site-plan.svg](westbridge/8-commerce-park-site-plan.svg) | Commerce Park's 8 businesses: buildings, docks, truck routes, parking |
+| [9-visual-direction.svg](westbridge/9-visual-direction.svg) | Front views (elevations) of every building, the materials and the colours |
+| `docs/visual-benchmark/` | Maplewood's benchmark house: the quality bar |
+
+## 1. Quality bar and how it's built
+
+**The architectural quality must meet or exceed Maplewood's benchmark buildings.** In practice:
+- **The same light:** Maplewood's warm afternoon lighting, atmosphere and colour grading
+  (TECHNIQUES.md). Westbridge doesn't get its own lighting.
+- **Real materials and real proportions:**
+  - brick, limestone, painted steel, corrugated cladding, glass and timber;
+  - real door, window and dock heights;
+  - trim, depth and shade at the base of walls (the `Shade.strip` technique);
+  - no flat blocks.
+- **The methods that worked in Maplewood:**
+  - realistic models built in Studio, with Studio's realistic AI generation for props;
+  - the approved tree set (from your pictures) for every tree;
+  - no procedural Blender.
+- **Each building is reviewed from fixed cameras before it's called done:**
+  - three-quarter;
+  - street level;
+  - a phone screen;
+  - the lowest graphics setting.
+- **Built in Grind Line Test first.** It goes into the live place only with your approval.
+
+## 2. Westbridge Commons
+
+| Feature | Design (proposed) | Size (studs) |
+|---|---|---|
+| **Westbridge Bridge and landscaped entrance** | A stone-faced bridge with a gentle arch over Maple Creek. Low stone parapets with lamp posts at each end and the middle. Rocks, reeds and planting along the creek banks. The six relocated trees flank the approach in pairs | deck 60 × 46; parapets 3 high |
+| **"Welcome to Westbridge" monument sign** | A low brick-and-limestone wall with raised metal letters and a small bridge emblem. It stands in a planted bed beside the boulevard just past the bridge, facing arriving traffic, and is lit at night | 36 long × 9 high × 4 deep, in a 50 × 16 bed |
+| **Commons Lake** | Terrain water over a shallow basin with a stone edge. A path all the way round, four benches and a small timber deck you can walk out on | 130 × 115; deck 10 × 20 |
+| **Cycling loop (the Commons Loop)** | Smooth red-brown asphalt, 6 wide, with white edge lines, a lamp every 60 studs and distance markers. Painted crossings where it crosses the boulevard (the Bicycle Club route) | about 1,070 round |
+| **Event lawn** | Level mown lawn (terrain grass) with a gravel service path and power posts at the edges for event stalls | 145 × 145 |
+| **Bandstand** | An open octagonal bandstand: a white timber frame, a shingle roof with a small cupola, three steps up and a railing | 25 across, 22 high |
+| **Club plaza** | Paved plaza with a timber shelter (the club pavilion), 12 bike racks, a water fountain, a notice board (event times) and a start/finish arch for the Running Club and the Bicycle Club | plaza 150 × 49; pavilion 30 × 16 × 12 |
+| **Town Hall** | A two-storey civic building: red brick, limestone trim, a columned entrance porch and a clock tower. Steps **and** a ramp at the entrance, which faces Gateway Drive (the greybox had it facing the lake) | 85 × 40 × 34; tower to 60 |
+| **Landscaping, lighting and pedestrian connections** | Street trees along the boulevard (approved tree set), shrub beds along building fronts, Maplewood-style street lamps, low path lights round the lake. Crosswalks at Gateway Drive and at both loop crossings, a path from the bridge to Town Hall and the club plaza, and sidewalks into Commerce Park | — |
+
+**Town Hall inside** (what players need to use it):
+- **Lobby:** a reception counter.
+- **Municipal counter:** documents now, and business permits at Level 15.
+- **Records room:** where document jobs are picked up.
+- **Upstairs:** offices, closed for now.
+- **Access:** step-free through the ramp. The rule for every interior: an inside door at least 8
+  wide, corridors at least 10 wide, ceilings at least 16 high, and no stairs on a working route.
+
+**Level 11 work in the Commons:**
+
+| Assignment | What the player does | Skill |
+|---|---|---|
+| **Commons lawn care** | Mow the event lawn and Town Hall's lawns (GrassService areas, like Maplewood) | Landscaping |
+| **Town Hall documents** | Carry document packets between Town Hall and the Maplewood Community Center (for Mr. Collins) | Logistics |
+| **Event setup** (with Event Equipment Rental, section 3) | Set out chairs and tables on the event lawn | Property Maintenance |
+| **Plaza and path cleaning** | Pressure-wash the club plaza and the lake path | Property Maintenance |
+
+## 3. Commerce Park: eight businesses
+
+**Layout (picture 8):** eight plots in two columns either side of the **Service Road**.
+- **Loading docks** face the Service Road. Trucks reach them from Gateway Drive, Commerce Way or the
+  Westbridge Loop, without entering the Commons or Downtown.
+- **Customer and staff parking** is on the outer side, away from the trucks.
+- **Each business:**
+  - an **office front** at the street corner with its name;
+  - a **service entrance** (a staff door) beside the docks;
+  - a **pickup counter** inside the office front, where bicycle and on-foot jobs start.
+
+**Site numbers:** sites 5–10 are re-used, and **31 and 32 are new**. The greybox's clothing
+wholesaler, bicycle parts supplier and printer leave Commerce Park, as your list says. Threads and
+Spoke & Pedal stay connected through the new businesses (section 4).
+
+| Site | Business | Column, plot (x, z) | Building (W × D × H) | Loading |
+|---|---|---|---|---|
+| 5 | **Produce distribution** | west, x −572..−408, z −456..−550 | 100 × 70 × 28 (cold store) | 4 dock doors, a refrigerated bay |
+| 31 | **Wholesale food distribution** | west, z −556..−650 | 100 × 70 × 28 | 4 dock doors |
+| 7 | **Catering company** | west, z −656..−754 | 70 × 50 × 22, a commercial kitchen | 2 dock doors and a van bay |
+| 9 | **Building supplies** | west, z −786..−880 (south of Commerce Way) | store 80 × 45 × 24, with a covered drive-through lumber yard 60 × 40 | 2 dock doors; the yard takes pickups |
+| 6 | **Commercial laundry** | east, x −392..−200, z −456..−550 | 110 × 60 × 26 | 3 dock doors |
+| 32 | **Linen supply** | east, z −556..−650 | 100 × 60 × 26 | 3 dock doors |
+| 8 | **Event equipment rental** | east, z −656..−754 | 110 × 60 × 28, with a showroom front | 3 dock doors |
+| 10 | **Commercial logistics and warehousing** | east, z −786..−880 | 150 × 54 × 32 (cross-dock) | 6 dock doors on Commerce Way's side, 2 on the Service Road |
+
+**What every commercial building has** (functional, not painted on):
+- **Loading docks:** dock height 4 above the apron, roll-up doors 12 wide × 14 high, bumpers, a
+  dock light, a numbered sign, and a level apron at least 40 deep for a van or box truck.
+- **Service entrance:** a staff door beside the docks, reachable on foot from the apron.
+- **Ground-level door:** beside the docks, so **a bicycle or a player on foot can use the dock**
+  without a ramp. Level 11 jobs start at the pickup counter or this door.
+- **Inside:**
+  - a working floor (racking or work tables) with aisles at least 10 wide;
+  - a pickup cage;
+  - an office with a counter;
+  - ceilings at least 20 high in the warehouse;
+  - step-free throughout;
+  - clear signs that are readable on a phone.
+- **Vehicle access:** van-sized turning space on every apron. Box-truck turning (Level 18) is checked
+  on the Service Road and Commerce Way.
+
+**Cargo today** (Config/Cargo):
+- The Cruiser Bicycle with both accessories carries **4 Standard packages**.
+- **Large** (2 units), **Bulky** (4, van only) and **Pallet** (16, box truck only) are defined but
+  unused.
+- So **Level 11 uses Standard packages only**. Bigger sizes arrive with cars (12), pickups and vans
+  (13), and box trucks (18).
+
+### 5. Produce distribution
+- **Design:** a cold-store warehouse: white insulated panels, a green fascia band, a glazed office
+  corner, strip curtains in the dock doors, and a refrigeration unit on the roof.
+- **Inside:** a chilled storeroom with crate racking, a sorting table and a pickup counter.
+- **Level 11:**
+  - **Market restock:** boxed produce from the dock to Maple Market (1,081 studs);
+  - **Cold-room sort:** stack incoming crates by type, an indoor task.
+- **Later:**
+  - 12: car-trunk orders;
+  - 13: van loads of crates (Large and Bulky);
+  - 17: a multi-stop run (Maple Market, Catering, restaurants);
+  - 19: a recurring weekly supply agreement.
+- **Ownership:** a player's courier business (15+) can hold a produce route contract.
+- **Connections:** supplies Maple Market (Mr. Russo), Wholesale food, Catering and later the
+  Downtown restaurants.
+- **Vehicles and cargo:** bicycle with Standard boxes (11), van (13), box truck pallets (18).
+
+### 31. Wholesale food distribution
+- **Design:** a warehouse with a brick base, a grey cladding band and a large painted name.
+- **Inside:** dry-goods racking, a cash-and-carry counter and pallet lanes.
+- **Level 11:**
+  - **Dry goods run:** to Maple Market;
+  - **Kitchen supply:** to the Catering company next door (short, inside Commerce Park).
+- **Later:** 13: bulk van orders; 17: multi-stop to Downtown restaurants and the hotel; 19:
+  recurring supply.
+- **Ownership:** a catering or food business (15+) buys its supplies here.
+- **Connections:** Produce distribution, Catering, Maple Market, the Community Center kitchen.
+- **Vehicles and cargo:** bicycle (11), car (12), van (13), box truck (18).
+
+### 7. Catering company
+- **Design:** a smaller building: brick, a striped awning over the office door, a stainless kitchen
+  visible through the windows and a van bay.
+- **Inside:** a commercial kitchen, a packing table and a pickup shelf of covered trays.
+- **Level 11:** **Event catering drop:** carry covered trays to an event: Town Hall, the bandstand,
+  the Community Center.
+- **Later:**
+  - 12: serve at an event (customer service);
+  - 13: van catering for large events;
+  - 17: several events in one run;
+  - 19: a recurring office lunch contract (Business District).
+- **Ownership:** a player catering business (15+). The kitchen can be rented by the hour, later
+  (needs approval; operating costs are off by default).
+- **Connections:** buys from Produce and Wholesale food; uses Linen supply (tablecloths) and Event
+  rental; serves Town Hall, the Community Center and later the hotel.
+- **Vehicles and cargo:** on foot or bicycle with trays (Standard, 11); van (13).
+
+### 9. Building supplies
+- **Design:** a builders' merchant: a timber-clad store front with a canopy, a covered lumber yard,
+  and stacks of lumber, bricks and pipes.
+- **Inside:** aisles of fixings and tools, a trade counter and yard racks.
+- **Level 11:**
+  - **Hartwell restock:** boxed hardware to Hartwell Hardware (Mr. Wilson);
+  - **Yard tidy:** stack lumber in the yard racks.
+- **Later:**
+  - 13: pickup-truck loads (Bulky lumber);
+  - 15: supplies a player's property-maintenance business;
+  - 17: job-site multi-stop deliveries;
+  - 19: a recurring contractor account.
+- **Ownership:** supplies a player's property-maintenance or contracting business (15+).
+- **Connections:** Hartwell Hardware, Town Hall repairs, the future homes in Westbridge
+  Residential.
+- **Vehicles and cargo:** bicycle with small boxes (11), pickup (13), box truck pallets (18).
+
+### 6. Commercial laundry
+- **Design:** a light-industrial building: pale brick, high clerestory windows, steam vents on the
+  roof and a blue fascia band.
+- **Inside:** rows of big washers and dryers, folding tables, rolling linen carts and a pickup
+  counter.
+- **Level 11:**
+  - **Garment collection:** bagged garments from Threads (Miss Harper) to the laundry;
+  - **Fold and sort:** fold towels and linens at the tables, an indoor task.
+- **Later:**
+  - 12: a route of small collections;
+  - 13: van routes;
+  - 17: multi-stop collection rounds (hotel, apartments);
+  - 19: recurring service agreements.
+- **Ownership:** a player laundry or cleaning business (15+) can take on rounds; employees (16)
+  work them.
+- **Connections:** Threads, Linen supply, the Community Center (towels), and later the hotel,
+  restaurants and apartments.
+- **Vehicles and cargo:** bicycle with garment bags (Standard, 11), van (13).
+- **Skill:** Cleaning.
+
+### 32. Linen supply
+- **Design:** the laundry's neighbour and partner: matching pale brick, with a canopy over the
+  delivery bays.
+- **Inside:** shelves of folded linen, a packing table and a rack of hanging cloths.
+- **Level 11:** **Fresh linen delivery:** tablecloths and towels to the Community Center and Town
+  Hall.
+- **Later:** 13: van rounds; 17: restaurant row and the hotel on one run; 19: recurring linen
+  agreements.
+- **Ownership:** part of a player laundry business's rounds (15+).
+- **Connections:** the Commercial laundry (washes the linen), Catering, Event rental, and later
+  Downtown.
+- **Vehicles and cargo:** bicycle (11), van (13).
+
+### 8. Event equipment rental
+- **Design:** a warehouse with a showroom front: big windows showing set-up tables, chairs and a
+  marquee, and a bright awning.
+- **Inside:** stacked chairs, folding tables, marquee frames, staging and a loading cage.
+- **Level 11:** **Event setup:** carry chairs and tables to the event lawn (or the Community Center)
+  and set them out on marked spots, like planting flowers on a garden job.
+- **Later:**
+  - 12: tear-down after events;
+  - 13: van loads for big events (Bulky staging);
+  - 17: several venues in a run;
+  - 19: a recurring Town Hall events contract.
+- **Ownership:** a player events business (15+).
+- **Connections:** the Community Center (Mr. Collins), Town Hall, the Commons, Catering and Linen
+  supply. The Running Club and Bicycle Club events use its equipment.
+- **Vehicles and cargo:** on foot or bicycle with chairs and small items (Standard, 11). Tables and
+  staging need a van (13).
+- **Skills:** Property Maintenance and Customer Service.
+
+### 10. Commercial logistics and warehousing
+- **Design:** the biggest building in Commerce Park: a long cross-dock warehouse with grey ribbed
+  cladding, a red band, numbered docks and a two-storey glass office at the corner.
+- **Inside:** high racking, a parcel-sorting area with zone lanes, a pickup counter and an
+  overhead walkway to the office (seen, not used).
+- **Level 11:**
+  - **Parcel sort:** sort parcels into the right zone lanes, an indoor task;
+  - **Shop parcels:** parts parcels to Spoke & Pedal (Mr. Cooper) and orders to other Maplewood
+    shops.
+- **Later:**
+  - 12: parcel rounds across Maplewood;
+  - 13: van rounds;
+  - 15: **the natural home for a player's courier business** (rent a bay, later);
+  - 16: first employee;
+  - 17: multi-stop contracts;
+  - 18: box-truck pallets;
+  - 19: recurring delivery agreements.
+- **Ownership:** a player courier or logistics business (15+).
+- **Connections:** everyone: inbound goods for all of Commerce Park and every Maplewood shop.
+- **Vehicles and cargo:** bicycle (11), car (12), van (13), box truck (18).
+- **Skill:** Logistics.
+
+## 4. How the businesses connect
+
+- **Food:** Produce + Wholesale food → Catering → events (Town Hall, the Commons, the Community
+  Center) → Maple Market and, later, the Downtown restaurants.
+- **Textiles:** Threads → Commercial laundry ⇄ Linen supply → Catering, Event rental, the Community
+  Center, and later the hotel and apartments.
+- **Events:** the Community Center and Town Hall → Event rental + Catering + Linen → the event lawn
+  and bandstand.
+- **Building:** Hartwell Hardware ⇄ Building supplies → Town Hall repairs and, later, Westbridge
+  Residential.
+- **Goods in:** Logistics → every business, Spoke & Pedal and the Maplewood shops.
+
+Every Maplewood business owner leads somewhere in Westbridge: Westbridge grows out of
+relationships players already have.
+
+## 5. Level 11 proposal (for separate approval)
+
+### Reaching and opening Westbridge
+- **The bridge is open to everyone** (to explore, ride and see the Commons). **Westbridge customers
+  call from Level 11** (Config/Districts `unlockLevel = 11`).
+- **XP to reach Level 11 (from 10): 1,400** (Proposed). That's about one hour at Level 10's pace,
+  next to Maplewood's 1,345 for levels 1–10.
+- **Banked XP** (already Proposed in the roadmap): XP earned at Level 10 can take a long-time player
+  to Level 11 but no further. Levels 12+ need newly earned XP.
+- **XP for 11 → 12: 1,800** (Proposed): about one hour of Level 11 work.
+
+### Pay
+
+**The framework's rule** (Config/Economy, approved rules): pay = the level's hourly target ÷ 60 ÷
+0.8 (the paid share) × the job's real length × a cargo factor.
+- At Level 11 ($4,500 an hour target) that's **about $94 per working minute**.
+- The cargo factor is ×1.0 for Standard packages; Large ×1.15 and Bulky ×1.3 come later.
+
+**Travel allowance (new, Proposed):**
+- **Rate:** $6 for every 100 studs of the road route, worked out at bicycle speed. It's paid the
+  same whether the player walks or rides, so a bicycle (or later a car) saves time, not money.
+- **The delivery leg** (pickup to drop-off) is always paid this way.
+- **Getting there:** when a Westbridge job is accepted in Maplewood, the allowance also covers the
+  road route from Maplewood's crossroads to the pickup: **about $65 for Commerce Park**.
+- **Fair-play rules:**
+  - worked out from fixed points, never from where the player is standing, so it can't be
+    stretched;
+  - capped at 1,500 studs;
+  - the existing minimum delivery times still apply.
+
+**XP:** about **0.4 XP per $1**, Maplewood's ratio.
+
+| Assignment (Level 11) | From → to | Time (bike) | Work pay | Travel allowance (from Maplewood) | Total | XP | Skill |
+|---|---|---|---|---|---|---|---|
+| Market restock (Produce) | dock → Maple Market | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
+| Cold-room sort (Produce) | inside | 3 min | $280 | $65 | **$345** | 140 | Logistics |
+| Dry goods run (Wholesale food) | dock → Maple Market | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
+| Kitchen supply (Wholesale food) | dock → Catering | 1.5 min | $140 | $65 | **$205** | 80 | Logistics |
+| Event catering drop (Catering) | kitchen → Town Hall or the bandstand | 2.5 min | $235 | $65 | **$300** | 120 | Customer Service |
+| Hartwell restock (Building supplies) | yard → Hartwell Hardware | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
+| Yard tidy (Building supplies) | inside the yard | 3 min | $280 | $65 | **$345** | 140 | Property Maintenance |
+| Garment collection (Laundry) | Threads → laundry | 2.5 min | $235 | $0 (starts in Maplewood) | **$235** | 95 | Cleaning |
+| Fold and sort (Laundry) | inside | 2.5 min | $235 | $65 | **$300** | 120 | Cleaning |
+| Fresh linen delivery (Linen) | dock → Community Center | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
+| Event setup (Event rental) | showroom → event lawn | 4 min | $375 | $65 | **$440** | 175 | Property Maintenance |
+| Parcel sort (Logistics) | inside | 3 min | $280 | $65 | **$345** | 140 | Logistics |
+| Shop parcels (Logistics) | dock → Spoke & Pedal | 2.5 min | $235 | $65 | **$300** | 120 | Logistics |
+| Commons lawn care | event lawn | 3.5 min | $330 | $45 | **$375** | 150 | Landscaping |
+| Town Hall documents | Town Hall ⇄ Community Center | 2 min | $190 | $0 | **$190** | 75 | Logistics |
+
+**What it adds up to:**
+- About 15–17 jobs an hour, at about **$4,500–5,000 an hour**: the framework's Level 11 target,
+  and about 30–45% more than Level 10's modelled $3,396.
+- **Flagged for you:** a few Maplewood jobs pay more *per minute of work* (Center Gardening is $400
+  for 150 s). Westbridge jobs earn more *per hour* because there's less waiting.
+- **These numbers are re-measured** on the real buildings and routes before anything goes live.
+
+### Customer introductions
+
+When a player reaches Level 11, the Maplewood owners they already work for introduce them, one
+call or message at a time:
+
+| Order | Who introduces | To | Message (draft) |
+|---|---|---|---|
+| 1 | **Mr. Russo** (Maple Market) | Produce distribution | "My produce supplier in Westbridge needs a reliable courier. I told them about you." |
+| 2 | **Mr. Wilson** (Hartwell Hardware) | Building supplies | "My trade supplier is short-handed. Want the work?" |
+| 3 | **Miss Harper** (Threads) | Commercial laundry | "The laundry that presses my stock needs someone to collect it." |
+| 4 | **Mr. Collins** (Community Center) | Event equipment rental and Town Hall | "We're holding an event on the Commons. Can you help set up?" |
+| 5 | **Mr. Cooper** (Spoke & Pedal) | Commercial logistics | "My parts come through the depot. They're looking for help." |
+| then | the Westbridge businesses themselves | Wholesale food (from Produce), Linen supply (from the laundry), Catering (from Event rental) | — |
+
+- The **first job for each new customer** carries a one-time "new customer" bonus: **$50 and 25
+  XP** (Proposed).
+- **New customer names and portraits need your approval.** The spare Parker and Sullivan portraits
+  can be used. Business names follow your plain-name preference, for example "Westbridge Produce",
+  "Westbridge Laundry".
+
+## 6. Visual direction (for approval)
+
+**Picture 9** shows the front view of every building, with the materials and colours.
+
+- **The Commons, civic and traditional:**
+  - red brick, limestone, white-painted timber and dark shingle;
+  - Town Hall, the bandstand and the monument share one palette, so the Commons reads as one
+    place;
+  - the stone bridge and lamp posts match Maplewood's street furniture.
+- **Commerce Park, clean modern light-industrial:**
+  - a shared kit of insulated panels, ribbed metal cladding, brick bases and glazed office
+    corners;
+  - **one accent colour per business** (fascia band, dock door frames, signs), so each one is easy
+    to find from the road;
+  - roll-up doors, dock lights and bumpers, and painted bay numbers;
+  - planted strips along the street fronts;
+  - tidy, not grimy: it's a place players start a career.
+- **Signs:** plain names in one clear sans-serif, big enough to read on a phone from the street.
+- **Light:** Maplewood's warm afternoon. Windows show lit interiors, and the docks have warm lamps.
+- **Trees and planting:** the approved tree set only, at Maplewood's density along streets; shrub
+  beds along building fronts.
+
+## 7. Performance plan
+
+- **Budgets** (to be confirmed by the streaming test,
+  [WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md)):
+  - the Commons outdoors, about 4,000 parts;
+  - Town Hall, about 1,500;
+  - each Commerce Park building, about 600–900 outside and 800–1,200 inside.
+- **Repeated pieces are built once and reused:** dock doors, lamp posts, racking, chairs.
+- **Interiors:** their contents load only when a player is near, as Maplewood's furniture does
+  today.
+- **Measured on your phone after each area**, against Maplewood's numbers.
+
+## 8. Construction order (after approval)
+
+| Step | What | Approval needed |
+|---|---|---|
+| 12.3a | Commons outdoors: bridge and entrance, monument sign, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | This plan and the visual direction |
+| 12.3b | Town Hall, outside and its working rooms | — |
+| 12.3c | Commerce Park outsides: the 8 buildings, docks, aprons, Service Road, parking | — |
+| 12.3d | The interiors that Level 11 jobs use: counters, docks, sorting and folding floors, the kitchen, the yard | — |
+| 12.3e | Level 11 gameplay: the district-readiness steps (Westbridge in Config/Districts, calls that allow for travel, the phone naming the district, grass areas, walkers and traffic), the jobs, introductions and Level 11 | **Section 5's numbers** |
+
+Each step is checked from the fixed cameras and on your phone before the next starts, and
+checkpointed (commit and tag) once tested.
+
+## 9. Still open (unchanged)
+
+- **Phone performance:**
+  - Maplewood's (B1);
+  - the greybox's, recorded when measured.
+- **Multiplayer:** two-player checks (B3, O6, O15).
+- **Saving and shutdown:** the persistence and shutdown checks (O8, O9).
+- **Movement validation before launch (security):** the server-side checks required before
+  higher-value commercial contracts (SECURITY_REVIEW.md section 4). Server Authority stays off.
+
+## 10. Decisions for you
+
+1. **The Commons design** (section 2).
+2. **Commerce Park:**
+   - the eight-plot layout;
+   - re-using sites 5–10 and adding 31 and 32;
+   - the clothing wholesaler, bicycle parts supplier and printer leaving Commerce Park.
+3. **Each business's design and role** (section 3).
+4. **The visual direction** (section 6 and picture 9).
+5. **Separately: the Level 11 numbers** (section 5): XP 1,400 and 1,800, pay per job, the travel
+   allowance, the new-customer bonus.
+6. **Separately: the introductions:** the order, the drafts, and new names and portraits.
+7. **Westbridge open to everyone to explore, with work from Level 11.**
