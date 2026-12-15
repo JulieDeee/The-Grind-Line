@@ -207,7 +207,7 @@ ServerScriptService (then it also prints each event, for checking).
   `Stats.PlaySeconds` and `LastSeenTime`.
 - The shops hold 115 items, over Roblox's 100 SKUs, so the SKU is the shop and the item is a field.
 - `Util/EconomyModel` reproduces the audit (Intermediate: Level 10 at 80:05, $3,355) and is tested.
-  - **2026-12-15:** the model now gives 77:53 (same $3,355), because two call-card time estimates were shortened to what playtests measured: Grounds Gardening 180 → 75 s, Full Grounds Gardening 300 → 150 s. Pay and XP are unchanged.
+  - **2026-12-15:** the model now gives 77:53 (same $3,355), because two call-card time estimates were shortened to what playtests measured: Grounds Gardening 180 → 75 s, Full Grounds Gardening 300 → 150 s. Pay and XP are unchanged. Live in version 526 (published 2026-12-15, with Server Authority still off).
 
 **Correction to the proposal (section 3): cherry-picking.** The audit only checked Levels 9–10 for
 an experienced player. The tested model now checks every level and profile, accepting only the 3
