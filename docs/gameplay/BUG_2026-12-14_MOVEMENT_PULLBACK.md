@@ -585,6 +585,24 @@ Log `20261214-234807-v522-p1`: 426 s, 32 corrections, 3 taps. You said the bike 
   - The script-memory reading (`heap`) reads 0 on the phone, so it's no use there.
 - **The recorder's own uploads** send 12–17 KB/s for a moment every 2 s, from the phone. That's small, but it's there in every run.
 
+### More on run 5, and recorder v9 (your choice: catch the hitches)
+
+- **The short hitches came on a timer:** at 280.70, 325.70, 370.69, 415.70 and 460.69 s, exactly **45.0 s** apart.
+  - You were moving at mowing pace (about 7.7) for all of them, and you said one bad moment came while mowing in the Park.
+  - The three hitches before the ping spikes (148.90, 268.59 and 389.20 s) were **not** on that 45 s timer.
+- **Ruled out as the 45 s timer:**
+  - the mower's engine sound (a 4.8 s loop);
+  - the mowing job's timings (estimated 90 s, minimum 30 s);
+  - missed calls (they repeat every 57 s: a 12 s ring plus the 45 s gap);
+  - anything in the game's own code. The only 45 s settings are `Calls.IDLE_GAP_SECONDS`, `DogWalks.MIN_SECONDS` and some job minimums, and none of them repeats.
+- **Recorder v9** (in the live game's Studio session; not yet published):
+  - It writes a `LONG` line for any frame **over 0.1 s**, not 0.5 s.
+  - Short hitches are capped at about one line a second (a token bucket), so a slow phone can't flood the log.
+  - Each line has the engine's own timings in ms: frame, drawing on the CPU, drawing on the graphics chip, physics, and the script step (`Stats.FrameTime`, `RenderCPUFrameTime`, `RenderGPUFrameTime`, `PhysicsStepTime`, `HeartbeatTime`).
+  - It also has how many things exist and the change that frame, what was created in that frame and the one before, what was **removed**, and the script memory **before and after** (from `gcinfo()`; the LuaHeap tag read 0 on phones). A drop in memory points at the engine clearing memory.
+- **Tried and dropped:** splitting the frame by the engine's steps (PreRender, PreAnimation, PreSimulation). In a Studio playtest, a forced 0.3 s script hitch was blamed on drawing, because waiting scripts resume inside that stretch.
+- **Checked in a Studio playtest of the live game** (API access confirmed off). Every engine reading came through from the game script (none showed `?`), and the cap held at about one line a second while Studio hitched on every frame.
+
 ### Proposed next runs (each about 10 minutes, same route, same Wi-Fi)
 
 Leaving the apartment is now part of the route: rejoin, then walk out of the apartment.

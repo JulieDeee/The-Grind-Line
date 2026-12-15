@@ -1,4 +1,4 @@
--- B2 diagnostic v8: the phone half. Also in the live game for bug B2, with your approval
+-- B2 diagnostic v9: the phone half. Also in the live game for bug B2, with your approval
 -- (2026-12-14); remove it from there once B2 is closed.
 -- Records your own character continuously (10 times a second) and every correction the moment it
 -- happens, and sends it all to the server half (B2DiagServer), which saves it in the
@@ -180,6 +180,30 @@ end)
 playerGui.DescendantRemoving:Connect(function()
 	guiOut += 1
 end)
+-- (v9) What goes in each frame too, by where it was.
+local frameGone: { [string]: number } = {}
+Workspace.DescendantRemoving:Connect(function(d)
+	local key = "ws:" .. topOf(d, Workspace)
+	frameGone[key] = (frameGone[key] or 0) + 1
+end)
+-- (v9) The engine's own timings for the frame (ms): drawing on the CPU and on the graphics chip,
+-- physics, and the script step; plus how many things exist. If drawing and physics are small in a
+-- long frame, the time went to scripts or to what came in from the server. Each read in a pcall.
+local function engineMs(name: string): string
+	local ok, v = pcall(function()
+		return (Stats :: any)[name]
+	end)
+	return if ok and type(v) == "number" then tostring(math.floor(v * 1000 + 0.5)) else "?"
+end
+local function instanceCount(): number?
+	local ok, v = pcall(function()
+		return Stats.InstanceCount
+	end)
+	return if ok then v else nil
+end
+local lastCount: number? = nil
+-- short hitches (under 0.5 s) at most about one a second, so a slow phone can't flood the log
+local longTokens, longAt = 10, os.clock()
 local function summary(map: { [string]: number }): string
 	local list = {}
 	for key, n in map do
@@ -194,11 +218,15 @@ local function summary(map: { [string]: number }): string
 	end
 	return if #parts > 0 then table.concat(parts, ", ") else "nothing"
 end
+-- (v9) Script memory from gcinfo() (KB): the LuaHeap tag read 0 on phones. A drop across a long
+-- frame means the engine cleared script memory then.
 local function scriptHeap(): number?
-	local ok, mb = pcall(function()
-		return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.LuaHeap)
-	end)
-	return if ok then mb else nil
+	local ok, kb = pcall(gcinfo)
+	return if ok and type(kb) == "number" then kb / 1024 else nil
+end
+local lastHeap: number? = nil
+local function mb(x: number?): string
+	return if x then string.format("%.1f", x) else "?"
 end
 
 local pausedSeen = false
@@ -297,22 +325,40 @@ emit(
 
 RunService.Heartbeat:Connect(function(dt)
 	worstFrame = math.max(worstFrame, dt)
-	-- (v7) A long frame: what was created during it and in the frame before.
-	if dt > 0.5 then
-		local heap = scriptHeap()
+	-- (v7) A long frame: what was created during it and in the frame before. (v9) From 0.1 s, with
+	-- where the time went, what went, and the script memory before and after.
+	local heap = scriptHeap()
+	local count = instanceCount()
+	local tNow = os.clock()
+	longTokens = math.min(10, longTokens + (tNow - longAt))
+	longAt = tNow
+	if dt > 0.5 or (dt > 0.1 and longTokens >= 1) then
+		longTokens = math.max(0, longTokens - 1)
 		emit(
 			string.format(
-				"%7.2f LONG %dms | made: %s | frame before: %s | script heap %s MB",
+				"%7.2f LONG %dms | engine ms: frame %s draw-cpu %s draw-gpu %s physics %s scripts %s | things %s (%+d) | made: %s | frame before: %s | gone: %s | script heap %s -> %s MB",
 				now(),
 				math.floor(dt * 1000 + 0.5),
+				engineMs("FrameTime"),
+				engineMs("RenderCPUFrameTime"),
+				engineMs("RenderGPUFrameTime"),
+				engineMs("PhysicsStepTime"),
+				engineMs("HeartbeatTime"),
+				if count then tostring(count) else "?",
+				if count and lastCount then count - lastCount else 0,
 				summary(frameMade),
 				summary(lastFrameMade),
-				if heap then tostring(math.floor(heap + 0.5)) else "?"
+				summary(frameGone),
+				mb(lastHeap),
+				mb(heap)
 			)
 		)
 	end
+	lastHeap = heap
+	lastCount = count
 	lastFrameMade = frameMade
 	frameMade = {}
+	frameGone = {}
 	sinceSend += dt
 	if sinceSend >= SEND_EVERY and #pending > 0 and upload then
 		sinceSend = 0
@@ -494,7 +540,7 @@ RunService.Heartbeat:Connect(function(dt)
 			line ..= string.format(" assets %d", queue)
 		end
 		local heap = scriptHeap()
-		line ..= string.format(" gui +%d/-%d heap %s", guiIn, guiOut, if heap then tostring(math.floor(heap + 0.5)) else "?")
+		line ..= string.format(" gui +%d/-%d heap %s", guiIn, guiOut, mb(heap))
 		guiIn, guiOut = 0, 0
 		if #names > 0 then
 			line ..= " | " .. table.concat(names, " ")
@@ -507,7 +553,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	label.Text = string.format(
-		"B2v8 pulls %d back %d stall %d mark %d snaps %d | sent %d",
+		"B2v9 pulls %d back %d stall %d mark %d snaps %d | sent %d",
 		pulls,
 		backs,
 		stalls,
