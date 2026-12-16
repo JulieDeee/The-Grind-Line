@@ -23,7 +23,7 @@ local GREEN = rgb(30, 56, 44) -- sign boards (Maplewood's civic green)
 local CREAM = rgb(244, 236, 214)
 local SERIF = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 local LOOP_LOOK = { color = rgb(150, 86, 66), finish = { material = Enum.Material.Asphalt } } -- red-brown
-local WATER = { color = rgb(58, 98, 104), finish = { material = Enum.Material.Glass }, transparency = 0.32, reflectance = 0.14, collide = false, shadow = false }
+local WATER = { color = rgb(64, 96, 86), finish = { material = Enum.Material.SmoothPlastic }, transparency = 0.22, reflectance = 0.08, collide = false, shadow = false } -- (12.3 water pass) a muted blue-green; glass mirrored the sky bright blue
 local BASIN = { color = rgb(66, 62, 50), finish = { material = Enum.Material.Mud } }
 local GROUND = { color = rgb(96, 138, 66), finish = { material = Enum.Material.Grass } }
 
@@ -196,78 +196,117 @@ local function splitGround()
 end
 
 -- (12.3 review) The lake's natural shore, in place of the stone coping: overlapping grass shelves
--- just under the ground (hidden outside the basin) reach 1.5 to 9 over the water, each with an
--- earth margin at the waterline, so the edge curves gently in and out; rocks, reeds and grasses
--- gather at six places, and the shore between them stays open.
+-- just under the ground (hidden outside the basin) reach over the water, each with an earth margin
+-- at the waterline. (12.3 water pass) A more organic outline inside the same basin, so none of the
+-- ground round it is lost: the shore reaches 1.5 to 17 over the water in two broad swells and a
+-- smaller ripple (points and coves), the basin's corners fill in with wide curves, and the deck's
+-- stretch stays narrow. Reeds and wispy grasses stand in irregular clusters along about 35% of the
+-- waterline, with rocks between.
 local SHORE_GRASS = { color = rgb(92, 134, 62), finish = { material = Enum.Material.Grass } }
 local SHORE_EARTH = { color = rgb(112, 96, 72), finish = { material = Enum.Material.Ground } }
 local ROCK = { color = rgb(128, 124, 116), finish = { material = Enum.Material.Rock } }
 local DECK_X = { -128, -92 } -- the deck's stretch of the north shore stays narrow
+local CORNER_R = 34 -- the curves the basin's corners fill in with
+local LAKE_WILLOWS = { { -170.5, -650.5, 25 }, { -50.6, -611, 26 }, { -104, -545.3, 24 } } -- { x, z, height }
+local PERIM = 2 * ((LAKE.x1 - LAKE.x0) + (LAKE.z1 - LAKE.z0))
 
--- Points about every 9 round the basin's edge: { pos, n (into the water), s (distance round) }.
-local function shoreLine()
-	local pts, s = {}, 0
-	local function edge(a, b, n)
-		local len = (b - a).Magnitude
-		local k = math.max(1, math.round(len / 9))
-		for i = 0, k - 1 do
-			table.insert(pts, { pos = a + (b - a) * (i / k), n = n, s = s + len * i / k })
-		end
-		s += len
-	end
+-- The basin's edge at distance s round it (from the north-west corner, clockwise seen from above):
+-- { pos, n (into the water), s }.
+local function shoreAt(s)
 	local x0, x1, z0, z1 = LAKE.x0, LAKE.x1, LAKE.z0, LAKE.z1
-	edge(V(x0, 0, z0), V(x1, 0, z0), V(0, 0, 1))
-	edge(V(x1, 0, z0), V(x1, 0, z1), V(-1, 0, 0))
-	edge(V(x1, 0, z1), V(x0, 0, z1), V(0, 0, -1))
-	edge(V(x0, 0, z1), V(x0, 0, z0), V(1, 0, 0))
+	local w, d = x1 - x0, z1 - z0
+	s = s % PERIM
+	if s < w then return { pos = V(x0 + s, 0, z0), n = V(0, 0, 1), s = s } end
+	if s < w + d then return { pos = V(x1, 0, z0 + s - w), n = V(-1, 0, 0), s = s } end
+	if s < 2 * w + d then return { pos = V(x1 - (s - w - d), 0, z1), n = V(0, 0, -1), s = s } end
+	return { pos = V(x0, 0, z1 - (s - 2 * w - d)), n = V(1, 0, 0), s = s }
+end
+
+-- Points about every 9 round the basin's edge.
+local function shoreLine()
+	local pts = {}
+	local k = math.round(PERIM / 9)
+	for i = 0, k - 1 do
+		table.insert(pts, shoreAt(PERIM * i / k))
+	end
 	return pts
 end
 
--- How far the shore reaches over the water at a shore point: slow, uneven swells.
+-- How far the shore's grass reaches over the water at a shore point: two broad swells and a smaller
+-- ripple, never under the willows' footing.
 local function reach(p)
 	if p.n.Z == 1 and p.pos.X > DECK_X[1] and p.pos.X < DECK_X[2] then return 1.5 end
-	return math.clamp(4.5 + 2.8 * math.sin(p.s / 23 + 0.7) + 1.6 * math.sin(p.s / 9.5 + 2.1), 1.5, 9)
+	local t = p.s / PERIM * math.pi * 2
+	local r = math.clamp(6.5 + 5.5 * math.sin(2 * t + 0.4) + 3.2 * math.sin(3 * t + 1.9) + 1.4 * math.sin(p.s / 9.5 + 2.1), 1.5, 17)
+	for _, w in LAKE_WILLOWS do
+		if (V(w[1], 0, w[2]) - p.pos).Magnitude < 12 then r = math.max(r, 9) end
+	end
+	return r
+end
+
+-- How far a corner's curve reaches in from the edge at a shore point (0 away from the corners).
+local function cornerReach(p)
+	local u
+	if p.n.X == 0 then u = math.min(p.pos.X - LAKE.x0, LAKE.x1 - p.pos.X) else u = math.min(p.pos.Z - LAKE.z0, LAKE.z1 - p.pos.Z) end
+	if u >= CORNER_R then return 0 end
+	return CORNER_R - math.sqrt(CORNER_R ^ 2 - (CORNER_R - u) ^ 2)
+end
+
+-- The waterline at a shore point.
+local function waterline(p)
+	return p.pos + p.n * (math.max(reach(p), cornerReach(p)) + 0.6)
 end
 
 local function shore(m)
 	local sm = WB.model(m, "Shore")
 	local r = Random.new(17)
-	local pts = shoreLine()
-	for _, p in pts do
-		local rad = r:NextNumber(14, 20)
-		local c = p.pos - p.n * (rad - reach(p))
+	for _, p in shoreLine() do
+		local rch = reach(p)
+		local rad = math.max(r:NextNumber(14, 20), rch * 0.6 + 4)
+		local c = p.pos - p.n * (rad - rch)
 		WB.disc(sm, "Grass", c, rad, -3.0, -0.05, SHORE_GRASS)
 		WB.disc(sm, "Earth", c, rad + r:NextNumber(0.8, 1.7), -3.0, -0.5, SHORE_EARTH)
 	end
-	for _, c in { V(LAKE.x0, 0, LAKE.z0), V(LAKE.x1, 0, LAKE.z0), V(LAKE.x0, 0, LAKE.z1), V(LAKE.x1, 0, LAKE.z1) } do
-		local rad = r:NextNumber(10, 13)
-		WB.disc(sm, "Grass", c, rad, -3.0, -0.05, SHORE_GRASS)
-		WB.disc(sm, "Earth", c, rad + 1.2, -3.0, -0.5, SHORE_EARTH)
+	-- the corners: grass and earth filling each corner up to a wide curve
+	for _, c in { { LAKE.x0, LAKE.z0, 1, 1 }, { LAKE.x1, LAKE.z0, -1, 1 }, { LAKE.x0, LAKE.z1, 1, -1 }, { LAKE.x1, LAKE.z1, -1, -1 } } do
+		local x, z, sx, sz = c[1], c[2], c[3], c[4]
+		for _, layer in { { "Grass", SHORE_GRASS, -0.05, 0 }, { "Earth", SHORE_EARTH, -0.5, 1.2 } } do
+			local sq = WB.rect(sm, layer[1], x, z, x + sx * CORNER_R, z + sz * CORNER_R, -3.0, layer[3], layer[2])
+			local hr = CORNER_R - layer[4]
+			local hole = Build.part(nil, "Hole", V(4, hr * 2, hr * 2), CFrame.new(x + sx * CORNER_R, -1.5, z + sz * CORNER_R) * CFrame.Angles(0, 0, math.pi / 2), { shape = Enum.PartType.Cylinder })
+			Build.cut(sq, { hole })
+		end
 	end
 	local life = WB.model(m, "ShoreLife")
-	for i, s in { 22, 150, 212, 290, 362, 448 } do
-		local p = pts[1]
-		for _, q in pts do
-			if q.s <= s then p = q end
-		end
+	-- rocks, half in the water, at eight places
+	for _, s in { 22, 104, 150, 212, 290, 330, 362, 448 } do
+		local p = shoreAt(s)
 		local along = V(p.n.Z, 0, -p.n.X)
-		local reachP = reach(p)
-		local w = p.pos + p.n * (reachP + 0.6) -- the waterline
-		for _ = 1, r:NextInteger(3, 5) do -- rocks, half in the water
-			local at = w + along * r:NextNumber(-4, 4) + p.n * r:NextNumber(-0.5, 1.5)
-			local sz = r:NextNumber(1.1, 2.6)
+		local w = waterline(p)
+		for _ = 1, r:NextInteger(2, 4) do
+			local at = w + along * r:NextNumber(-4, 4) + p.n * r:NextNumber(-0.5, 1.2)
+			local sz = r:NextNumber(1.1, 2.4)
 			Build.part(life, "Rock", V(sz * 1.3, sz * 0.8, sz), CFrame.new(at.X, -0.8, at.Z) * CFrame.Angles(r:NextNumber(-0.3, 0.3), r:NextNumber(0, 6.28), r:NextNumber(-0.3, 0.3)), ROCK)
 		end
-		for _ = 1, (i % 2 == 0 and r:NextInteger(4, 6) or r:NextInteger(2, 3)) do -- reeds at the water
-			local at = w + along * r:NextNumber(-5, 5) - p.n * r:NextNumber(0, 1.2)
-			Scene.place(life, "ParkGrass", CFrame.new(at.X, -0.5, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.15, 1.45))
-		end
-		if reachP >= 3.5 then -- ornamental grasses up on the shore
-			for _ = 1, r:NextInteger(2, 3) do
-				local at = w + along * r:NextNumber(-6, 6) - p.n * r:NextNumber(1.5, reachP - 0.8)
-				Scene.place(life, "ParkGrass", CFrame.new(at.X, -0.05, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.6, 1.9))
+	end
+	-- reeds and wispy grasses in stands of 3 to 13 (now and then a long one), gaps of 6 to 30, each
+	-- plant its own size, turn and spot, from just in the water to a few studs up the shore
+	local g = Random.new(23)
+	local s = g:NextNumber(0, 12)
+	while s < PERIM - 4 do
+		local len = g:NextNumber() < 0.15 and g:NextNumber(14, 22) or g:NextNumber(3, 13)
+		local step = g:NextNumber(1.3, 2.3)
+		local ps = s
+		while ps < s + len do
+			local p = shoreAt(ps)
+			if not (p.n.Z == 1 and p.pos.X > DECK_X[1] - 3 and p.pos.X < DECK_X[2] + 3) then
+				local up = g:NextNumber(-1.0, 3.0)
+				local at = waterline(p) - p.n * up + V(p.n.Z, 0, -p.n.X) * g:NextNumber(-0.6, 0.6)
+				Scene.place(life, "ParkGrass", CFrame.new(at.X, up < 0 and -0.85 or -0.12, at.Z) * CFrame.Angles(0, g:NextNumber(0, 6.28), 0), g:NextNumber(0.7, 1.5))
 			end
+			ps += step * g:NextNumber(0.6, 1.4)
 		end
+		s += len + g:NextNumber(6, 30)
 	end
 end
 
@@ -800,7 +839,7 @@ function Commons.planting()
 	end
 	-- (12.3 review) three weeping willows at the lake's edge, standing on its widest grass shelves
 	-- (north-west, east and south), clear of the rock and reed clusters, leaning over the water
-	for i, w in { { -170.5, -650.5, 25 }, { -50.6, -611, 26 }, { -104, -545.3, 24 } } do
+	for i, w in LAKE_WILLOWS do
 		WB.willow(trees, w[1], w[2], w[3], 120 + i, -0.05)
 	end
 	local beds = WB.model(m, "Beds")

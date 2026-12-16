@@ -21,7 +21,7 @@ local rgb = WB.rgb
 -- Finishes matched to Maplewood (measured in the place, 2026-12-15).
 WB.Look = {
 	walk = { color = rgb(163, 167, 174), finish = { material = Enum.Material.Concrete } }, -- sidewalks
-	asphalt = { color = rgb(146, 146, 148), finish = { material = Enum.Material.Asphalt, variant = "GL_RoadAsphalt1" } }, -- (12.3 review) fresh, fine-aggregate asphalt; Maplewood's cracked GL_Asphalt looked too weathered for Westbridge
+	asphalt = { color = rgb(168, 186, 214), finish = { material = Enum.Material.Asphalt, variant = "GL_RoadAsphalt1" } }, -- (12.3 review, approved) fresh, fine-aggregate asphalt (Maplewood's cracked GL_Asphalt looked too weathered); the cool tint turns the texture's brown into a neutral charcoal grey
 	paint = { color = rgb(225, 225, 220), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
 	yellow = { color = rgb(214, 176, 62), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
 	pavers = { color = rgb(196, 188, 172), finish = { material = Enum.Material.Pavement } }, -- the park's paths
@@ -288,8 +288,9 @@ end)
 ]]
 -- flow: an added drift along X (U on a top face), studs a second, for running water.
 function WB.ripples(part, flow)
-	-- two scales that never line up (19 and 31.5), the larger fainter, so the repeat is hard to see
-	for _, layer in { { tile = 19, clear = 0.76, su = 0.7, sv = 0.3 }, { tile = 31.5, clear = 0.87, su = -0.4, sv = 0.55 } } do
+	-- two scales that never line up (27 and 46.5), the larger fainter, so the repeat is hard to see
+	-- (12.3 water pass: larger and fainter than before, subtle natural ripples)
+	for _, layer in { { tile = 27, clear = 0.84, su = 0.7, sv = 0.3 }, { tile = 46.5, clear = 0.92, su = -0.4, sv = 0.55 } } do
 		local t = Instance.new("Texture")
 		t.Name = "Ripples"
 		t.Face = Enum.NormalId.Top

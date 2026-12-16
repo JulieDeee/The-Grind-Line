@@ -1,9 +1,32 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 24,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 25,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
-infrastructure, and 12.3d **WB Produce**, the approved commercial benchmark. Next: the other seven
-Commerce Park buildings, starting with Wholesale food distribution (site 31).
+infrastructure, and 12.3d **WB Produce**, the approved commercial benchmark. The WB Produce
+interior was approved the same day, then refined:
+- a grey industrial concrete floor;
+- printed produce cartons on slatted pallets;
+- the shared forklift and pallet jack;
+- a hanging RECEPTION sign.
+
+**Creek, trail and lake rework (version 25, 2026-12-16, shown for review):**
+- **Maple Creek** now bends gently and comes and goes in width (water about 9 to 26 wide) beyond
+  the bridge, with one even grass slope down to an earth-and-rock margin. Wispy grasses stand in
+  irregular clusters along about 35% of each bank. Willows, oaks, maples and pines stand on both
+  sides in groups, with open lawn between. A landscaped buffer of trees and shrubs separates the
+  Commerce Park buildings from the trail.
+- **The Maple Creek Trail** curves with the creek (always at least 6.8 from the bank) to its
+  Brookhaven ends at x ±580. Its benches, flower beds at the benches and trail signs, and all 12 path
+  lights are kept.
+- **The lake** has a more organic outline inside the same basin, so no usable ground is lost:
+  wide curved corners, points and coves. Reeds and grasses stand in clusters along about 35% of the
+  waterline, with rocks between. The deck, willows, benches, path and lights are unchanged.
+- **The water** (creek and lake) is a muted blue-green with a calm, non-mirror surface; glass had
+  reflected the sky bright blue. The ripples are larger and fainter, so the repeat is hard to see.
+- **Roads** use the approved warm charcoal asphalt (the far-right sample, no cracks).
+
+Next, once you approve the creek and lake: the other seven Commerce Park buildings, starting with
+Wholesale food distribution (site 31).
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -177,6 +200,28 @@ Spoke & Pedal stay connected through the new businesses (section 4).
   - clear signs that are readable on a phone.
 - **Vehicle access:** van-sized turning space on every apron. Box-truck turning (Level 18) is checked
   on the Service Road and Commerce Way.
+
+**Warehouse standard, laid out for forklift work (12.3 review, 2026-12-16).** The forklift and
+pallet jack are decorative today. They will become drivable later (MASTER_DEVELOPMENT_ROADMAP.md,
+"Warehouse equipment and forklift work"), so every warehouse is laid out for them now.
+
+| Item | Standard |
+|---|---|
+| **Shared equipment** | One forklift, pallet jack and pallet for all of Commerce Park (`tools/westbridge-build/CPKit.luau`). Each business can recolour them. The forklift's body, mast and forks are separate pieces, so the forks can rise and the mast tilt later |
+| **Forklift** | 3.9 wide, 10.9 long with its forks, overhead guard 7.2 high, mast 7.9 |
+| **Pallet** | 4.0 × 3.4 × 0.5. Two to a 9-stud rack bay; loads up to 4.6 high |
+| **Aisles between racks** | At least 11 (a forklift turning into a rack with a pallet needs about 10). 12–13 in new buildings, which is kinder to phone controls |
+| **Cross aisle** along the rack ends | At least 12, kept clear |
+| **Staging lane** in front of each dock door | 9 wide, 13 deep, marked in yellow |
+| **Dock doors** | 9 × 10.8 (the forklift and a loaded pallet fit) |
+| **Forklift parking bay** | Marked, out of the aisles and lanes; forklift work will start and end there |
+
+**Checked at WB Produce (2026-12-16):**
+- the three 11-wide aisles are clear end to end;
+- the cross aisle is 14 wide, with at least 8.4 clear beside the pallet jack;
+- the lanes at docks 3 and 4 are clear;
+- docks 1 and 2 hold two staged pallets each, the loads waiting for a truck;
+- the forklift parks in a marked bay between docks 2 and 3, forks to the wall.
 
 **Cargo today** (Config/Cargo):
 - The Cruiser Bicycle with both accessories carries **4 Standard packages**.
@@ -461,6 +506,10 @@ call or message at a time:
 - **Interiors:** their contents load only when a player is near, as Maplewood's furniture does
   today.
 - **Measured on your phone after each area**, against Maplewood's numbers.
+- **Checkpoint, version 25 (2026-12-16):** Westbridge 8,228 parts and 139 lights; the whole map
+  22,061 parts and 262 lights. The creek is 2,055 parts, the trail 576, the lake 326, WB Produce
+  inside Commerce Park's 2,207. Up from 6,725 Westbridge parts at version 24, almost all of it the
+  creek's new banks and planting; no new lights.
 
 ## 8. Construction order (after approval)
 

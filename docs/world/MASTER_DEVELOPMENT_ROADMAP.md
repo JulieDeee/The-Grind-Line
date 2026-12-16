@@ -203,6 +203,46 @@ without your approval.
   management.
 - **Needs approval:** prices, maintenance, insurance, financing and operating costs.
 
+### Warehouse equipment and forklift work (Planned 2026-12-16; documentation only, not built)
+
+The forklift at WB Produce will become **fully operational for future warehouse assignments**,
+not stay decorative. The gameplay mechanics are **not built yet**.
+
+**What the forklift will eventually do:**
+- drive;
+- raise and lower its forks;
+- collect pallets;
+- carry merchandise;
+- load trucks.
+
+**The pallet jack** follows the same path, for short moves at ground level.
+
+**Reusable across Commerce Park.**
+- One shared forklift, pallet jack and pallet (`tools/westbridge-build/CPKit.luau`), recoloured per
+  business, so every warehouse uses the same equipment and the same future controls.
+- The forklift is already built in separate pieces (body, mast, forks) so the forks can rise and
+  the mast tilt.
+- Each one is marked `Operational = false` until the mechanics arrive.
+
+**Designed in now.** Every warehouse follows the warehouse standard in MILESTONE_12_3_PLAN.md
+(section 3):
+- shelving that a forklift can reach;
+- aisle widths of at least 11, and 12–13 in new buildings;
+- standard pallet sizes;
+- a marked staging lane at every dock door;
+- dock doors that a forklift with a load fits through;
+- a marked forklift parking bay where the work starts and ends.
+
+**Needs approval later:**
+- the controls (phone first);
+- which assignments use the forklift, and at what level;
+- pay and XP;
+- what happens when a load is dropped (no financial penalty is the starting assumption);
+- whether the equipment is shared by players in the same server.
+
+**Who can drive:** only players who hold the **Certified Forklift Operator** credential (section 8,
+"Vocational training and certification").
+
 ## 7. Brookhaven, levels 21–30 (Proposed)
 
 The third district, and the last one needed for the public launch.
@@ -288,6 +328,60 @@ is in [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md).
   - career recommendations;
   - multiple qualifications;
   - business-specific requirements.
+
+### Vocational training and certification (Approved 2026-12-16; space reserved, mechanics not built)
+
+**Where:** a practical training annex at the **Westbridge Enterprise Center** (site 16).
+- It's reserved in Grind Line Test's greybox as **site 16a, "Training annex (reserved)"**, beside
+  the Enterprise Center on its west side (North Avenue runs close behind it, so there's no room at
+  the rear).
+- **The space:**
+  - a 60 × 42 training hall;
+  - a covered link to the Enterprise Center;
+  - a training yard with a dock door;
+  - a gate onto North Avenue.
+- It took the east half of an unassigned infill block. Nothing else moved.
+
+**The first course: forklift certification.**
+1. **Basic controls:** driving, steering and raising and lowering the forks.
+2. **Pallet handling:** collecting, carrying and placing pallets.
+3. **A final simulated loading assignment:** loading a trailer at the training dock.
+
+- **The reward:** passing earns a permanent **Certified Forklift Operator** credential. It unlocks
+  forklift assignments throughout Commerce Park.
+- **The rules:**
+  - free;
+  - repeatable;
+  - mobile-friendly;
+  - about 3–5 minutes;
+  - no financial penalty for failing.
+
+**One framework for every trade.** The course system is built once and reused for future
+vocational training, including:
+- commercial driving;
+- culinary arts;
+- automotive detailing;
+- event management;
+- other professions.
+
+**Each course defines:**
+- its stages;
+- its pass checks;
+- its credential;
+- what the credential unlocks.
+
+**How credentials fit the skills system:**
+- They're separate from regular XP, skill XP, wealth and reputation (Milestone 9's approved
+  "training and certifications").
+- They're never lost.
+- Career guidance can recommend a course from a player's work history.
+
+**Not built yet.** The space is reserved now; construction of the district continues first.
+
+**Needs approval later:**
+- any XP or pay for passing;
+- the levels at which each course opens;
+- the course designs after forklift.
 
 ### Business ownership (Confirmed as a launch requirement; design Proposed)
 
@@ -425,11 +519,11 @@ Customizable ringtones, as the first part of a phone personalization system. Not
 | 12.1 | **Westbridge Master Blueprint**: planning only, no construction | **Approved 2026-12-15** ([WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md)): north of Maplewood, 1,200 × 940 (subject to greybox testing), skyline moved behind Westbridge, Maple Creek and the bridge, the six districts, Brookhaven east, the west kept for Belmont and Rosewood Hills, all street names |
 | 12.2 | **Westbridge Greybox**: roads, sidewalks, bike lanes, creek, bridge, district boundaries and 30 numbered sites as simple blocks, in the testing copy (Grind Line Test) only | **Approved 2026-12-15** ([WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md)): layout, Gateway Drive move, Enterprise Center landmark, Bridge Square, Commons Lake and loop, the six moved trees, all names, 1,200 × 940. The 30-site inventory is provisional (each building reviewed in its phase). Phone performance stays open until measured. Streaming test run in Studio 2026-12-15 (Grind Line Test only). On the phone, today's setting A (3,000 / 3,000) beat setting C (400 / 800): about 5–8% less memory, shorter frames, no freezes. **Setting A approved and kept; investigation closed; stand-ins removed; clean greybox saved as Grind Line Test version 20** ([WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md)) |
 | 12.3 | **Westbridge Commons and Commerce Park construction plan**: buildings, interiors, Level 11 work, pay, XP, travel allowances and customer introductions | **Approved with conditions 2026-12-15** ([MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)). Each business gets its own architectural identity. **Produce Distribution is the first commercial benchmark**, with screenshots for your approval before the other commercial buildings. The Commons infrastructure and the benchmark start once the streaming results are accepted. Level 11 economy: XP thresholds and the accumulated-XP rule approved; **$125 per work minute (job pay about $190–500) provisionally approved**, aiming at about 50% more an hour than average Maplewood play; individual payments are final after the real Creator Hub job times ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)). The clothing wholesaler, bicycle parts supplier and printer are kept on new sites 33–35 |
-| 12.3a | Westbridge Commons infrastructure | Built (Grind Line Test version 21): lake, cycling loop, event lawn and bandstand, club plaza, paths, planting, crosswalks, Town Hall. Three weeping willows added at the lake after the review (version 24) |
-| 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard** |
+| 12.3a | Westbridge Commons infrastructure | Built (Grind Line Test version 21): lake, cycling loop, event lawn and bandstand, club plaza, paths, planting, crosswalks, Town Hall. Three weeping willows added at the lake after the review (version 24). **Version 25:** the lake reshaped inside the same basin (curved corners, points and coves), reeds and grasses along about 35% of the shore, muted blue-green water with fainter ripples (for review) |
+| 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard**. **Version 25 (for review):** the creek reshaped with gentle bends and varying width, grass clusters along about 35% of the banks, trees on both sides with open spaces, a landscaped buffer before Commerce Park, muted blue-green water; the trail curves with the creek; roads in the approved warm charcoal asphalt |
 | 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | Built (version 23); roads widened for trucks; neutral grey aprons and painted accessible stalls after the review. Room for future traffic lights and turning lanes checked and reserved without road rebuilding (UPGRADE_BACKLOG.md) |
-| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours** |
-| 12.3f | The other seven Commerce Park buildings | Next: Wholesale food distribution (site 31), each design shown to you first |
+| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours**. **Interior approved 2026-12-16**, then refined: grey industrial concrete floor, printed produce cartons on slatted pallets, the shared forklift and pallet jack (to become operational later, section 6), a hanging RECEPTION sign, and the forklift parked in a marked bay. Aisles, staging lanes and docks checked against the warehouse standard. The Enterprise Center's training annex is reserved as site 16a (section 8) |
+| 12.3f | The other seven Commerce Park buildings | Next, once you approve the creek and lake (version 25): Wholesale food distribution (site 31), each design shown to you first |
 | 12.4 onward | Westbridge construction, levels 11–20, area by area | Proposed |
 | Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |
 | Final | Integrated testing, optimization, monetization and public launch preparation | Proposed |

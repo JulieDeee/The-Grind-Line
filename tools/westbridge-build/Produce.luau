@@ -26,6 +26,7 @@
 local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Scene = require(script.Parent.Scene)
+local CPKit = require(script.Parent.CPKit) -- the shared forklift, pallet jack and pallets
 
 local Produce = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -55,7 +56,7 @@ local BUFF = { color = rgb(204, 182, 146), finish = { material = Enum.Material.B
 local COPING = { color = rgb(214, 210, 200), finish = { material = Enum.Material.Limestone } }
 local PLINTH = { color = rgb(170, 168, 162), finish = Build.Finish.Concrete }
 local CONCRETE = { color = rgb(144, 148, 154), finish = { material = Enum.Material.Concrete } } -- a neutral grey (12.3 review)
-local FLOORC = { color = rgb(168, 170, 172), finish = { material = Enum.Material.Concrete } } -- sealed concrete, neutral grey
+local FLOORC = { color = rgb(120, 128, 140), finish = { material = Enum.Material.Concrete }, reflectance = 0.04 } -- grey industrial concrete (12.3 review: the lighter grey read beige under the warm lights)
 local ROOF = { color = rgb(196, 198, 196), finish = { material = Enum.Material.Concrete } }
 local GLASS = { color = rgb(150, 178, 186), finish = Build.Finish.Glass, transparency = 0.55, reflectance = 0.12 }
 local TINT = { color = rgb(70, 92, 104), finish = Build.Finish.Glass, transparency = 0.25, reflectance = 0.25 }
@@ -72,13 +73,18 @@ local WOOD = { color = rgb(150, 108, 70), finish = Build.Finish.Wood }
 local INWALL = { color = rgb(236, 234, 228), finish = Build.Finish.Plaster }
 local FABRIC = { color = rgb(52, 96, 66), finish = Build.Finish.Fabric }
 local GHOST = { transparency = 1, collide = false, shadow = false }
+-- (12.3 review) printed produce cartons: five shared carton materials (kraft board, seams, a hand-hold
+-- and the produce's label; MaterialService GL_Carton*), so every load reuses the same five images
+local function carton(variant)
+	return { color = rgb(255, 255, 255), finish = { material = Enum.Material.Cardboard, variant = variant } }
+end
 local LOADS = {
-	{ color = rgb(186, 150, 104), finish = { material = Enum.Material.Cardboard } }, -- kraft cartons
-	{ color = rgb(186, 150, 104), finish = { material = Enum.Material.Cardboard } },
+	carton("GL_CartonApples"),
+	carton("GL_CartonOranges"),
+	carton("GL_CartonLemons"),
+	carton("GL_CartonLettuce"),
+	carton("GL_CartonTomatoes"),
 	{ color = rgb(58, 128, 72) }, -- green produce crates
-	{ color = rgb(226, 196, 84), finish = { material = Enum.Material.Cardboard } }, -- banana boxes
-	{ color = rgb(168, 64, 50), finish = { material = Enum.Material.Cardboard } }, -- tomato trays
-	{ color = rgb(232, 230, 222), finish = { material = Enum.Material.Cardboard } }, -- white produce boxes
 }
 local PRODUCE = { rgb(186, 40, 36), rgb(232, 140, 30), rgb(96, 150, 52), rgb(236, 204, 64), rgb(120, 44, 70) } -- apples, oranges, greens, lemons, plums
 
@@ -676,50 +682,17 @@ local function rackRun(parent, x0, x1, z0, z1, seed)
 	return m
 end
 
--- A floor pallet: two pallets' worth of produce on one base.
+-- A floor load: cartons on a slatted pallet (the standard pallet, CPKit).
 local function floorLoad(parent, r, x0, z0, x1, z1)
-	WB.rect(parent, "Pallet", x0, z0, x1, z1, FLOOR, FLOOR + 0.5, PALLET)
-	WB.rect(parent, "Load", x0 + 0.15, z0 + 0.15, x1 - 0.15, z1 - 0.15, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(3.0, 4.6), LOADS[r:NextInteger(1, #LOADS)])
+	local cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+	CPKit.pallet(parent, CFrame.new(cx, FLOOR, cz))
+	WB.rect(parent, "Load", cx - 1.85, cz - 1.55, cx + 1.85, cz + 1.55, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(3.0, 4.6), LOADS[r:NextInteger(1, #LOADS)])
 end
 
 -- A plastic produce crate of fruit (two parts), bottom centre at `at`.
 local function crate(parent, r, at, colour)
 	WB.rect(parent, "Crate", at.X - 1.0, at.Z - 0.7, at.X + 1.0, at.Z + 0.7, at.Y, at.Y + 1.0, { color = r:NextNumber() < 0.5 and rgb(52, 120, 68) or rgb(44, 92, 150) })
 	WB.rect(parent, "Fruit", at.X - 0.9, at.Z - 0.6, at.X + 0.9, at.Z + 0.6, at.Y + 1.0, at.Y + 1.15, { color = colour or PRODUCE[r:NextInteger(1, #PRODUCE)], finish = { material = Enum.Material.Pebble } })
-end
-
-local function forklift(parent, f)
-	local m = WB.model(parent, "Forklift")
-	local YEL = { color = rgb(232, 176, 30) }
-	box(m, "Body", f, V(-2, 0.9, -1.4), V(2, 3.6, 3.6), YEL)
-	box(m, "Counterweight", f, V(-2.1, 0.9, 3.6), V(2.1, 4.2, 4.6), DARK)
-	box(m, "Seat", f, V(-1, 3.6, 1.2), V(1, 4.3, 2.6), RUBBER)
-	box(m, "SeatBack", f, V(-1, 4.3, 2.4), V(1, 6.0, 2.7), RUBBER)
-	for _, x in { -1.8, 1.8 } do
-		for _, z in { -1.3, 3.4 } do box(m, "GuardPost", f, V(x - 0.12, 3.6, z - 0.12), V(x + 0.12, 8.6, z + 0.12), DARK) end
-		box(m, "Mast", f, V(x * 0.75 - 0.2, 0.9, -2.2), V(x * 0.75 + 0.2, 10.4, -1.7), DARK)
-		box(m, "Fork", f, V(x * 0.45 - 0.25, 2.0, -6.4), V(x * 0.45 + 0.25, 2.2, -2.2), DARK)
-	end
-	box(m, "Guard", f, V(-1.95, 8.6, -1.45), V(1.95, 8.8, 3.55), DARK)
-	box(m, "Carriage", f, V(-1.6, 1.9, -2.3), V(1.6, 4.6, -2.15), DARK)
-	box(m, "Steering", f, V(-0.5, 4.6, -0.6), V(0.5, 4.8, 0.2), DARK)
-	for _, x in { -1.9, 1.9 } do
-		for _, z in { -0.8, 3.2 } do
-			Build.part(m, "Wheel", V(0.8, 1.8, 1.8), f * CFrame.new(x, 0.9, z), { color = RUBBER.color, finish = RUBBER.finish, shape = Enum.PartType.Cylinder })
-		end
-	end
-	box(m, "Pallet", f, V(-2, 2.2, -6.4), V(2, 2.7, -2.4), PALLET)
-	box(m, "Load", f, V(-1.85, 2.7, -6.25), V(1.85, 6.2, -2.55), LOADS[4])
-	return m
-end
-
-local function palletJack(parent, f)
-	local m = WB.model(parent, "PalletJack")
-	for _, x in { -0.9, 0.9 } do box(m, "Fork", f, V(x - 0.35, FLOOR, -4), V(x + 0.35, FLOOR + 0.3, 0), { color = rgb(200, 40, 36) }) end
-	box(m, "Pump", f, V(-1.3, FLOOR, 0), V(1.3, FLOOR + 1.6, 0.8), { color = rgb(200, 40, 36) })
-	local a, b = f * V(0, FLOOR + 1.4, 0.6), f * V(0, FLOOR + 4.2, 1.6)
-	Build.part(m, "Handle", V(0.2, 0.2, (b - a).Magnitude), CFrame.lookAt(a, b) * CFrame.new(0, 0, -(b - a).Magnitude / 2), DARK)
-	return m
 end
 
 -- An office desk along X centred at (x, z), its user to the north (-Z) facing south... or `flip`.
@@ -788,8 +761,15 @@ function Produce.interior()
 			floorLoad(st, r, -464, c + 0.2, -460, c + 4.0)
 		end
 	end
-	forklift(st, CFrame.lookAt(V(-474, FLOOR, -514.5), V(-490, FLOOR, -514.5)))
-	palletJack(st, CFrame.lookAt(V(-470, 0, -529), V(-460, 0, -529)))
+	-- (12.3 review) the shared forklift and pallet jack (CPKit; decorative until forklift work arrives)
+	-- parked in a marked bay between docks 2 and 3, forks to the wall: clear of the aisles, the cross
+	-- aisle, the staff door and the dock lanes (the bay is where forklift work will start and end)
+	WB.rect(st, "ParkingLine", -466.3, -518.5, -466, -514.5, FLOOR, FLOOR + 0.02, L.yellow)
+	local ps = WB.rect(st, "ParkingSign", -453.2, -518.1, -453.0, -514.9, 8.8, 10.6, { color = rgb(234, 178, 28) })
+	WB.signText(ps, Enum.NormalId.Left, "FORKLIFT\nPARKING", BRAND, rgb(26, 26, 28), 40)
+	CPKit.forklift(st, CFrame.lookAt(V(-459.95, FLOOR, -516.5), V(-440, FLOOR, -516.5)))
+	CPKit.palletJack(st, CFrame.lookAt(V(-470, FLOOR, -529), V(-460, FLOOR, -529)))
+	CPKit.palletStack(st, CFrame.new(-476, FLOOR, -540.8), 6) -- empty pallets against the north wall
 	-- the sorting line: two tables of crates and a roller conveyor
 	local so = WB.model(wh, "Sorting")
 	WB.rect(so, "Table", -479, -495.5, -467, -492.5, 3.4, 3.6, METAL)
@@ -858,8 +838,11 @@ function Produce.interior()
 	end
 	Scene.place(rc, "HousePlant", CFrame.new(-550, FLOOR, -482.6), 0.75)
 	Scene.place(rc, "HousePlant", CFrame.new(-529.4, FLOOR, -482.6), 0.75)
-	local rs = WB.rect(rc, "Sign", -541, -483.88, -534, -483.84, 6.8, 8.0, GHOST)
+	-- (12.3 review) a hanging sign in front of the glass, so the lettering is clear of the partition's frames
+	local rs = WB.rect(rc, "Sign", -541, -483.3, -534, -483.0, 6.6, 8.0, { color = rgb(236, 232, 220) })
+	WB.rect(rc, "SignEdge", -541.1, -483.34, -533.9, -482.96, 6.5, 6.6, DARKGREEN)
 	WB.signText(rs, Enum.NormalId.Back, "RECEPTION", SERIF, rgb(34, 70, 46), 40)
+	for _, x in { -539.5, -535.5 } do WB.rect(rc, "SignRod", x - 0.05, -483.2, x + 0.05, -483.1, 8.0, 10.32, DARK) end
 	-- offices behind the glass
 	local of = WB.model(fb, "Offices")
 	desk(of, -546, -486.6, false)

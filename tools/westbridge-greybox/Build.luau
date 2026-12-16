@@ -366,8 +366,24 @@ for j = 0, 2 do for i = 0, 1 do cyl(sq, "Table", 176 - i * 9, -950 - j * 22, 4, 
 f = site(17, "Restaurant row", "Downtown", 40, -862, 190, -905, 24, "restaurants and cafés face the square")
 -- downtown infill (unnumbered): keeps the streets lined, nothing planned in it yet
 local infill = folder("Infill (unassigned)", sites)
-for _, b in { { -190, -786, -45, -860, 30 }, { -190, -875, -45, -1024, 40 }, { 45, -786, 190, -850, 30 }, { -185, -1056, -60, -1090, 45 }, { 60, -1056, 185, -1090, 45 }, { -185, -1240, -70, -1310, 55 } } do
+for _, b in { { -190, -786, -45, -860, 30 }, { -190, -875, -45, -1024, 40 }, { 45, -786, 190, -850, 30 }, { -185, -1056, -60, -1090, 45 }, { 60, -1056, 185, -1090, 45 }, { -185, -1240, -130, -1310, 55 } } do
 	box(infill, "Infill", b[1], b[2], b[3], b[4], 0, b[5], RGB(225, 225, 228), M.SmoothPlastic)
+end
+-- (Milestone 12.3, 2026-12-16) reserved: the Enterprise Center's training annex, beside it on the
+-- west (North Avenue leaves no room behind it). Forklift certification first, more trades later
+-- (MASTER_DEVELOPMENT_ROADMAP.md, Vocational training). A 60 x 42 training hall, a covered link to
+-- the Enterprise Center, and a training yard with a dock door and a gate to North Avenue.
+do
+	local a = folder("16a Training annex (reserved)", sites)
+	local v = box(a, "Volume", -130, -1240, -70, -1282, 0, 26, C.building, M.SmoothPlastic)
+	box(a, "Roof", -130, -1240, -70, -1282, 26, 26.6, C.Downtown, M.SmoothPlastic)
+	lot(a, "Training yard", -130, -1282, -70, -1310)
+	lot(a, "Yard gate", -112, -1310, -88, -1314)
+	box(a, "DockDoor", -106, -1282, -94, -1283.2, 0, 12, RGB(60, 60, 64), M.Metal)
+	box(a, "Link (covered walkway)", -70, -1262, -55, -1270, 0, 12, C.building, M.SmoothPlastic)
+	v:SetAttribute("Site", 16)
+	v:SetAttribute("SiteName", "Training annex (reserved)")
+	label(v, "16a  Training annex (reserved)", "forklift certification · more trades later", 21, C.Downtown:Lerp(RGB(255, 255, 255), 0.7))
 end
 
 -- Business District
