@@ -51,6 +51,43 @@ Its own name, brand and architecture:
 - **Checked:** the rack aisles, the cross aisle, the walkway, every dock lane, the cold-store
   aisles and all the doors are clear.
 
+**Approved 2026-12-16:** the architecture, sawtooth roof, branding, shelving and the individually
+branded cartons. It's a quality benchmark for the remaining Commerce Park buildings. Follow-ups
+done the same day (Grind Line Test version 28):
+- **Cold store:** profiled insulated panels inside and out; a refrigeration unit (an evaporator
+  with two fans and a drip pan) on each room's ceiling; the cooler stocks chilled produce in WB
+  Produce's printed cartons, the freezer frost-tinted wrapped loads.
+- **Aisle signs** at both ends of the three picking aisles ("AISLE 1" to "AISLE 3"), numbered for
+  future picking lists.
+- **The north face** (toward the Maple Creek Trail) now carries the name and keystone; it was
+  blank. The dock-side (east) and car-park (west) names were checked close up.
+- **Trucks:** the dock shelters are soft (a truck passes into them, as a real shelter compresses),
+  so a box truck backs fully onto the bumpers.
+- **Forklift headroom:** the aisle lights were raised to 24.6, above a forklift's mast at the top
+  beam level, and moved clear of the roof girders.
+- **Reserved for gameplay** (inert markers, like the service points): the three picking aisles,
+  the forklift bay, order assembly, the freezer, the cooler and the cold staging area. The forklift
+  bay, staging lanes, order assembly and the rack layout stay as built.
+- **The front maples** (between Keystone and WB Produce) were shrunk to fit the planted strip:
+  their crowns reached through the south wall into the fleet bay. Now 0.45 and 0.39 of a full tree,
+  both clear of the brick.
+
+**Functional checks (2026-12-16):**
+
+| Check | Result |
+|---|---|
+| A box truck (9.5 wide, 11.5 high, 35 long) at each of the four docks | Clear on the pad and the ramp; 2.3 under the shelter head and 6.5 under the canopy; 3.25 to the well walls at docks 1 and 4 |
+| A van (8.7 × 7.8 × 19.9) at the fleet door | Clear |
+| The forklift (3.9 × 10.8) in the three aisles | 13 wide; clear end to end from the floor to 23.8 (a raised mast at the top beam level) |
+| The cross aisle | 14 wide and clear; the forklift bay sits at its dead end, out of the path |
+| The dock doors | 9 × 10: a forklift with a loaded pallet fits |
+| The truck-well ramp | 3.2 rise over 20 (16%): fine for game vehicles, steeper than a real dock ramp |
+
+**Still to test once the mechanics exist:** a truck reversing into each dock from the Service
+Road; the forklift driving, turning into each aisle and placing a pallet at the top level; loading
+a truck across a leveler; the pallet jack in the fleet bay; walking routes for order picking on
+foot.
+
 The shared building pieces (walls with openings, racking, bollards, lights, chairs, bike hoops)
 are now in the Commerce Park kit, so the remaining buildings reuse them. The greybox labels on the
 unbuilt sites no longer carry "Westbridge …" names: they read "own name to come".
@@ -245,6 +282,13 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 | **Staging lane** in front of each dock door | 9 wide, 13 deep, marked in yellow |
 | **Dock doors** | 9 × 10.8 (the forklift and a loaded pallet fit) |
 | **Forklift parking bay** | Marked, out of the aisles and lanes; forklift work will start and end there |
+| **Overhead** (since Keystone Foods) | Lights and fittings over aisles at least 23.9 up (a raised mast at the top beam level), clear of girders |
+| **Aisle signs** (since Keystone Foods) | Numbered at both ends of every picking aisle, hung above 17 |
+| **Dock shelters** (since Keystone Foods) | Soft, not solid, so a truck backs onto the bumpers |
+
+**Training:** one forklift course and one Certified Forklift Operator credential (the Enterprise
+Center's training annex) cover every Commerce Park warehouse. No warehouse gets its own training
+system (confirmed 2026-12-16).
 
 **Checked at WB Produce (2026-12-16):**
 - the three 11-wide aisles are clear end to end;
@@ -278,7 +322,10 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 - **Vehicles and cargo:** bicycle with Standard boxes (11), van (13), box truck pallets (18).
 
 ### 31. Wholesale food distribution
-- **Built as Keystone Foods (version 27, for review):** see the top of this plan.
+- **Built as Keystone Foods, approved 2026-12-16:** see the top of this plan.
+- **Future gameplay** (each part needs its own approval): wholesale order picking, pallet
+  staging, forklift loading and unloading, dry goods deliveries, refrigerated and frozen food
+  deliveries, restaurant and catering supply routes, and inventory replenishment.
 - **Design:** a warehouse with a brick base, a grey cladding band and a large painted name.
 - **Inside:** dry-goods racking, a cash-and-carry counter and pallet lanes.
 - **Level 11:**
@@ -544,6 +591,12 @@ call or message at a time:
 - **Checkpoint, version 27 (2026-12-16):** Westbridge 9,802 parts and 165 lights; the whole map
   23,633 parts and 294 lights. Keystone Foods is 1,555 parts (723 outside, 832 inside, within the
   budget above) and 26 lights; Commerce Park 3,761.
+- **Checkpoint, version 28 (2026-12-16), Keystone approved:** Westbridge 9,842 parts and 165
+  lights; the whole map 23,673 parts and 294 lights. Keystone Foods is 1,595 parts (727 outside,
+  868 inside) and 26 lights; Commerce Park 3,801. The follow-ups added 40 parts and no lights.
+- **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
+  and the building itself) are reported with its review (asked 2026-12-16). Meshes, materials,
+  textures and the shared kit pieces are reused wherever that keeps the quality.
 
 ## 8. Construction order (after approval)
 

@@ -72,6 +72,7 @@ local DAYLIGHT = { color = rgb(176, 200, 210), finish = Build.Finish.Glass, tran
 local METAL = { color = rgb(150, 154, 158), finish = Build.Finish.Metal }
 local DARK = { color = rgb(44, 46, 50), finish = Build.Finish.Metal }
 local RUBBER = { color = rgb(28, 28, 30), finish = { material = Enum.Material.Rubber } }
+local SHELTER = { color = RUBBER.color, finish = RUBBER.finish, collide = false } -- dock shelters: soft curtains a truck backs into
 local SAFETY = { color = rgb(234, 188, 34) }
 local STRIP = { color = rgb(210, 226, 232), finish = Build.Finish.Glass, transparency = 0.6, collide = false, shadow = false }
 local JOINT = { color = rgb(198, 202, 200), finish = Build.Finish.Metal, shadow = false }
@@ -80,7 +81,7 @@ local BEAM = { color = rgb(226, 112, 32) } -- rack beams
 local PALLET = { color = rgb(176, 138, 92), finish = Build.Finish.Wood }
 local WOOD = { color = rgb(150, 108, 70), finish = Build.Finish.Wood }
 local INWALL = { color = rgb(236, 234, 228), finish = Build.Finish.Plaster }
-local INSUL = { color = rgb(232, 236, 238) } -- the cold store's insulated panels
+local INSUL = { color = rgb(236, 240, 242), finish = { material = Enum.Material.Metal, variant = "GL_RibbedCladding" } } -- the cold store's insulated panels (profiled steel faces)
 local FABRIC = { color = rgb(46, 62, 98), finish = Build.Finish.Fabric }
 local MESH = { color = rgb(70, 74, 78), finish = Build.Finish.Metal, transparency = 0.7 }
 local GHOST = { transparency = 1, collide = false, shadow = false }
@@ -97,6 +98,8 @@ local COLD_LOADS = {
 	{ color = rgb(206, 222, 240), finish = { material = Enum.Material.Plastic, variant = "GL_KFWrapped" } },
 	WRAPPED,
 }
+-- the cooler also holds chilled produce bought from WB Produce, in its printed cartons
+local COOLER_LOADS = { carton("GL_CartonLettuce"), carton("GL_CartonTomatoes"), carton("GL_CartonApples"), COLD_LOADS[1] }
 local LEVELS = { FLOOR, 7.0, 13.2, 19.4 } -- the bottoms of the loads: the floor, then three beam levels
 local COLD_LEVELS = { FLOOR, 6.0, 11.2 }
 
@@ -311,7 +314,7 @@ function KF.site()
 			Scene.place(fr, p[1], CFrame.new(x, 0.55, B.z1 + 1.2) * CFrame.Angles(0, pr:NextNumber(0, 6.28), 0), p[2] * pr:NextNumber(0.9, 1.1))
 		end
 	end
-	for i, x in { -505, -470 } do WB.tree(fr, "StoreMaple", x, -559.5, 0.55, 640 + i, 0) end
+	for i, t in { { -505, 0.45 }, { -470, 0.39 } } do WB.tree(fr, "StoreMaple", t[1], -559.5, t[2], 640 + i, 0) end -- crowns clear of the south wall (z -566)
 	-- direction signs on the apron, for drivers coming up the Service Road
 	local function postSign(at, text)
 		local s = WB.model(fr, "DirectionSign")
@@ -417,6 +420,9 @@ function KF.shell()
 	keystone(signs, V(B.x1 + 0.2, BAND_Y + 1.8, -597.5), V(1, 0, 0), V(0, 0, -1), 2.6, 2.9, 0.4)
 	letters(B.x0 - 0.24, -631, B.x0 - 0.22, -600, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Left, "KEYSTONE FOODS") -- reads north to south, after the keystone
 	keystone(signs, V(B.x0 - 0.2, BAND_Y + 1.8, -635), V(-1, 0, 0), V(0, 0, 1), 2.6, 2.9, 0.4)
+	-- and on the north face, to the Maple Creek Trail: reads east to west, after the keystone
+	letters(-517.5, B.z0 - 0.24, -486.5, B.z0 - 0.22, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Front, "KEYSTONE FOODS")
+	keystone(signs, V(-482.5, BAND_Y + 1.8, B.z0 - 0.2), V(0, 0, -1), V(-1, 0, 0), 2.6, 2.9, 0.4)
 	-- the office block: red brick, limestone base, string course, lintels with keystones and coping
 	local fb = WB.model(m, "OfficeBlock")
 	local west = { runsX = false, t = B.x0, out = -1 }
@@ -490,9 +496,9 @@ function KF.docks()
 	for i, c in DOCKS do
 		local d = WB.model(m, "Dock" .. i, { Dock = i, Goods = DOCK_LABEL[i] })
 		local open = i == 2 or i == 3
-		onFace(d, east, "ShelterSide", c - 5.7, c - 4.5, FLOOR, 12.8, 0, 1.6, RUBBER)
-		onFace(d, east, "ShelterSide", c + 4.5, c + 5.7, FLOOR, 12.8, 0, 1.6, RUBBER)
-		onFace(d, east, "ShelterHead", c - 5.7, c + 5.7, 10.8, 12.8, 0, 1.6, RUBBER)
+		onFace(d, east, "ShelterSide", c - 5.7, c - 4.5, FLOOR, 12.8, 0, 1.6, SHELTER)
+		onFace(d, east, "ShelterSide", c + 4.5, c + 5.7, FLOOR, 12.8, 0, 1.6, SHELTER)
+		onFace(d, east, "ShelterHead", c - 5.7, c + 5.7, 10.8, 12.8, 0, 1.6, SHELTER)
 		onFace(d, east, "Nosing", c - 4.5, c + 4.5, FLOOR - 0.35, FLOOR, -0.02, 0.05, SAFETY)
 		for _, s in { -1, 1 } do -- laminated rubber bumpers on steel plates, 1 out from the wall
 			local bc = c + s * 3.6
@@ -613,13 +619,15 @@ function KF.interior()
 	local function highBay(at)
 		local h = Build.part(wh, "HighBay", V(1.2, 2.6, 2.6), CFrame.new(at) * CFrame.Angles(0, 0, math.pi / 2), { color = METAL.color, finish = METAL.finish, shape = Enum.PartType.Cylinder })
 		local lens = Build.part(wh, "HighBayLens", V(0.1, 2.2, 2.2), CFrame.new(at - V(0, 0.65, 0)) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(250, 250, 246), finish = { material = Enum.Material.Neon }, shape = Enum.PartType.Cylinder, shadow = false })
-		WB.rect(wh, "Hanger", at.X - 0.05, at.Z - 0.05, at.X + 0.05, at.Z + 0.05, at.Y + 0.6, 24.8, DARK)
+		WB.rect(wh, "Hanger", at.X - 0.05, at.Z - 0.05, at.X + 0.05, at.Z + 0.05, at.Y + 0.6, SLAB - 0.8, DARK)
 		light(lens, nil, 1.3, 32, rgb(248, 248, 255))
 		return h
 	end
+	-- over the aisles and the cross aisle at 24.6, above a forklift's raised mast at the top beam level:
+	-- between the joists and clear of the girders
 	for _, z in { -630.5, -609.5, -588.5 } do
-		for _, x in { -507, -489 } do highBay(V(x, 22.6, z)) end -- over the aisles, clear of the racks
-		highBay(V(-473, 22.6, z + 1)) -- over the cross aisle
+		for _, x in { -502, -489 } do highBay(V(x, 24.6, z + 1.5)) end
+		highBay(V(-473, 24.6, z + 1.5))
 	end
 	highBay(V(-536, 22.6, -604)) -- the cold-store staging
 	highBay(V(-460, 22.6, -577)) -- the fleet bay
@@ -632,6 +640,16 @@ function KF.interior()
 		WB.rect(wh, "AisleLine", -516, z - 0.15, -480, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow)
 	end
 	WB.rect(wh, "CrossAisleLine", -480.15, B.z0 + 1, -479.85, B.z1 - 1, FLOOR, FLOOR + 0.02, L.yellow)
+	-- aisle signs for order picking, hung over both ends of each aisle (PickAisle = the picking lists' number)
+	for i, z in { -630.5, -609.5, -588.5 } do
+		for _, x in { -479.2, -516.8 } do
+			local s = WB.rect(wh, "AisleSign", x - 0.1, z - 2.4, x + 0.1, z + 2.4, 17.4, 19.6, NAVY)
+			s:SetAttribute("PickAisle", i)
+			WB.signText(s, Enum.NormalId.Right, "AISLE " .. i, SANS, WHITE_TEXT, 40)
+			WB.signText(s, Enum.NormalId.Left, "AISLE " .. i, SANS, WHITE_TEXT, 40)
+			for _, dz in { -1.8, 1.8 } do WB.rect(wh, "SignRod", x - 0.05, z + dz - 0.05, x + 0.05, z + dz + 0.05, 19.6, SLAB - 0.8, DARK) end
+		end
+	end
 	-- the order-assembly lane south of the last rack: six marked pallet spots, orders waiting
 	local oa = WB.model(wh, "OrderAssembly")
 	for k = 0, 6 do
@@ -698,10 +716,19 @@ function KF.interior()
 		WB.signText(sg, Enum.NormalId.Back, i == 1 and "FREEZER  -10°F" or "COOLER  34°F", SANS, i == 1 and WHITE_TEXT or NAVY_TEXT, 40)
 	end
 	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x0 + 0.2, b1 = COLD.x0 + 4.2, levels = COLD_LEVELS, top = 15.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COLD_LOADS, maxH = 4.0, seed = 321 })
-	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x1 - 5.0, b1 = COLD.x1 - 1.0, levels = COLD_LEVELS, top = 15.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COLD_LOADS, maxH = 4.0, seed = 322 })
+	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x1 - 5.0, b1 = COLD.x1 - 1.0, levels = COLD_LEVELS, top = 15.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COOLER_LOADS, maxH = 4.0, seed = 322 })
 	for _, x in { -543.5, -528.5 } do
 		local lp = WB.rect(cs, "ColdLight", x - 1.5, -628, x + 1.5, -624, COLD.h - 0.08, COLD.h, { color = rgb(226, 240, 255), finish = { material = Enum.Material.Neon }, shadow = false })
 		light(lp, nil, 0.9, 18, rgb(214, 232, 255))
+	end
+	-- a refrigeration unit (evaporator) on each room's ceiling at the back, blowing toward the door
+	for _, x in { -541.2, -530.8 } do
+		WB.rect(cs, "Evaporator", x - 3.2, -640.85, x + 3.2, -638.2, 13.4, 15.9, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
+		WB.rect(cs, "EvaporatorGrille", x - 3.0, -638.2, x + 3.0, -638.1, 13.6, 15.7, DARK)
+		for _, dx in { -1.5, 1.5 } do
+			Build.part(cs, "EvaporatorFan", V(0.12, 2.0, 2.0), CFrame.new(x + dx, 14.65, -638.04) * CFrame.Angles(0, math.pi / 2, 0), { color = rgb(150, 154, 158), finish = Build.Finish.Metal, shape = Enum.PartType.Cylinder })
+		end
+		WB.rect(cs, "DripPan", x - 3.3, -640.85, x + 3.3, -638.0, 13.1, 13.4, METAL)
 	end
 	-- cold-store staging, in front of the doors: chilled loads waiting
 	floorLoad(cs, r, -550, -601, -546, -597.6, COLD_LOADS)
@@ -795,6 +822,13 @@ function KF.interior()
 	servicePoint(-549, -589.6, -533, -583, "WillCall")
 	servicePoint(-466, -639, -454, -590, "Deliveries")
 	servicePoint(-466, -584, -454, -570, "Fleet")
+	-- reserved for later gameplay: order picking, forklift work, order assembly, cold storage and staging
+	for i, z in { -630.5, -609.5, -588.5 } do servicePoint(-516, z - 6, -480, z + 6, "PickAisle" .. i) end
+	servicePoint(-480, -641, -466.3, -637, "ForkliftBay")
+	servicePoint(-516, -577.2, -480, -572, "OrderAssembly")
+	servicePoint(COLD.x0, COLD.z0, COLD.split, COLD.z1, "Freezer")
+	servicePoint(COLD.split, COLD.z0, COLD.x1, COLD.z1, "Cooler")
+	servicePoint(COLD.x0, -602, -540.8, -597, "ColdStaging")
 	return m
 end
 

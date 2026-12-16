@@ -101,7 +101,8 @@ around a public place, into a trash bag.
 - **A starter job.** Proposed pay: $50 and 25 XP, Cleaning skill. About 60 seconds; minimum
   25 s. **Changed 2026-12-16 (approved):** each place has its own minimum, since players finished
   well inside 25 s: the playground 10 s, the park's paths 15 s, the Community Center 18 s. Spoke &
-  Pedal's leaf blowing went from 15 s to 10 s at the same time. Pay and XP unchanged.
+  Pedal's leaf blowing went from 15 s to 10 s at the same time. Pay and XP unchanged. Approved for
+  playtesting in Grind Line Test (2026-12-16).
 - **Props:** the house-cleaning trash that's already made (cans, paper, pizza boxes, trash bags).
 
 **Built 2026-12-11** as proposed. What it ended up as:
