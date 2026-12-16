@@ -4,6 +4,8 @@
 --   CPKit.palletJack(parent, cf, opts)  a manual pallet jack
 --   CPKit.pallet(parent, cf)            a slatted wooden pallet (the standard pallet, below)
 --   CPKit.palletStack(parent, cf, n)    n empty pallets stacked
+--   CPKit.wall, runs, onFace, cutOut, light, bollard, chair, bikeHoop, bike, rackRun
+--                                       the shared building pieces (12.3f), at the end
 -- `cf` is the equipment's floor point, facing its forks' direction (-Z, as CFrame.lookAt gives).
 --
 -- Built for future gameplay (12.3 review: the forklift is to become drivable): each forklift is a
@@ -172,6 +174,210 @@ function K.palletJack(parent, f, opts)
 	box(m, "Grip", f * CFrame.new(b) * CFrame.Angles(math.rad(-24), 0, 0), V(-0.55, -0.1, -0.1), V(0.55, 0.12, 0.12), BLACK)
 	for _, x in { -0.5, 0.5 } do
 		box(m, "GripSide", f * CFrame.new(b) * CFrame.Angles(math.rad(-24), 0, 0), V(x - 0.08, -0.6, -0.08), V(x + 0.08, 0, 0.08), BLACK)
+	end
+	return m
+end
+
+
+----------------------------------------------------------------------------------------------------
+-- Shared building pieces (12.3f): the helpers WB Produce introduced, for every later Commerce Park
+-- builder (WB Produce keeps its own copies, written first). The looks are the builder's own.
+----------------------------------------------------------------------------------------------------
+local Scene = require(script.Parent.Scene)
+
+-- A wall from a0 to a1 along X (runsX) or Z, between t0 and t1 across, y0 to y1 high, with openings
+-- { a0, a1, y0, y1 }: cut into columns at every opening's sides, each column stacked round its openings.
+function K.wall(parent, name, runsX, a0, a1, t0, t1, y0, y1, holes, look)
+	local function piece(b0, b1, c0, c1)
+		if b1 - b0 > 0.01 and c1 - c0 > 0.01 then
+			if runsX then
+				WB.rect(parent, name, b0, t0, b1, t1, c0, c1, look)
+			else
+				WB.rect(parent, name, t0, b0, t1, b1, c0, c1, look)
+			end
+		end
+	end
+	holes = holes or {}
+	local cuts = { a0, a1 }
+	for _, h in holes do
+		if h[1] > a0 and h[1] < a1 then table.insert(cuts, h[1]) end
+		if h[2] > a0 and h[2] < a1 then table.insert(cuts, h[2]) end
+	end
+	table.sort(cuts)
+	for i = 1, #cuts - 1 do
+		local b0, b1 = cuts[i], cuts[i + 1]
+		if b1 - b0 > 0.01 then
+			local mid = (b0 + b1) / 2
+			local col = {}
+			for _, h in holes do
+				if mid > h[1] and mid < h[2] then table.insert(col, { h[3], h[4] }) end
+			end
+			table.sort(col, function(p, q) return p[1] < q[1] end)
+			local y = y0
+			for _, c in col do
+				piece(b0, b1, y, math.min(c[1], y1))
+				y = math.max(y, c[2])
+			end
+			piece(b0, b1, y, y1)
+		end
+	end
+end
+
+-- The pieces of [a0, a1] at height y clear of the openings (and 0.3 round them).
+function K.runs(a0, a1, holes, y)
+	local cuts = {}
+	for _, h in holes or {} do
+		if y > h[3] - 0.3 and y < h[4] + 0.3 then table.insert(cuts, { h[1] - 0.3, h[2] + 0.3 }) end
+	end
+	table.sort(cuts, function(p, q) return p[1] < q[1] end)
+	local out, a = {}, a0
+	for _, c in cuts do
+		if c[1] > a then table.insert(out, { a, c[1] }) end
+		a = math.max(a, c[2])
+	end
+	if a1 > a then table.insert(out, { a, a1 }) end
+	return out
+end
+
+-- A strip on one face: f = { runsX, t = the outside plane, out = +1 or -1 }; depth outward from t.
+function K.onFace(parent, f, name, b0, b1, y0, y1, d0, d1, look)
+	local p0, p1 = f.t + f.out * d0, f.t + f.out * d1
+	if f.runsX then
+		return WB.rect(parent, name, b0, math.min(p0, p1), b1, math.max(p0, p1), y0, y1, look)
+	end
+	return WB.rect(parent, name, math.min(p0, p1), b0, math.max(p0, p1), b1, y0, y1, look)
+end
+
+-- Splits each axis-aligned block in `container` that reaches into the rectangle (in plan) into the
+-- pieces round it (kept as they were, tagged CutFor). Run again, it finds nothing left to cut.
+function K.cutOut(container, x0, z0, x1, z1, tag)
+	if not container then return 0 end
+	local n = 0
+	for _, p in container:GetDescendants() do
+		if p:IsA("Part") and p.Shape == Enum.PartType.Block and p.Orientation == Vector3.zero then
+			local b0, b1 = p.Position - p.Size / 2, p.Position + p.Size / 2
+			if b0.X < x1 - 0.01 and b1.X > x0 + 0.01 and b0.Z < z1 - 0.01 and b1.Z > z0 + 0.01 then
+				local function piece(a0, a1, c0, c1)
+					if a1 - a0 > 0.01 and c1 - c0 > 0.01 then
+						local q = p:Clone()
+						q.Size = V(a1 - a0, p.Size.Y, c1 - c0)
+						q.CFrame = CFrame.new((a0 + a1) / 2, p.Position.Y, (c0 + c1) / 2)
+						q:SetAttribute("CutFor", tag)
+						q.Parent = p.Parent
+					end
+				end
+				local m0, m1 = math.max(b0.X, x0), math.min(b1.X, x1)
+				piece(b0.X, m0, b0.Z, b1.Z)
+				piece(m1, b1.X, b0.Z, b1.Z)
+				piece(m0, m1, b0.Z, math.max(b0.Z, z0))
+				piece(m0, m1, math.min(b1.Z, z1), b1.Z)
+				p:Destroy()
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
+-- A light on a part: a SpotLight out of `face`, or a PointLight; no shadows.
+function K.light(part, face, brightness, range, color)
+	local l = Instance.new(face and "SpotLight" or "PointLight")
+	if face then
+		l.Face = face
+		l.Angle = 80
+	end
+	l.Brightness = brightness
+	l.Range = range
+	l.Color = color or rgb(255, 240, 220)
+	l.Shadows = false
+	l.Parent = part
+	return l
+end
+
+-- A safety bollard (yellow, with a dark band) standing at (x, y, z).
+function K.bollard(parent, x, z, y)
+	local b = Build.part(parent, "Bollard", V(3.4, 0.9, 0.9), CFrame.new(x, y + 1.7, z) * CFrame.Angles(0, 0, math.pi / 2), { color = YELLOW.color, shape = Enum.PartType.Cylinder })
+	Build.part(parent, "BollardBand", V(0.3, 0.95, 0.95), CFrame.new(x, y + 2.9, z) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(30, 30, 32), shape = Enum.PartType.Cylinder, shadow = false })
+	return b
+end
+
+-- A chair facing `dir`: a pedestal, a seat and a back.
+function K.chair(parent, at, dir, seat, frame)
+	local m = WB.model(parent, "Chair")
+	local f = CFrame.lookAt(at, at + dir)
+	frame = frame or BLACK
+	box(m, "Foot", f, V(-0.8, 0, -0.8), V(0.8, 0.15, 0.8), frame)
+	box(m, "Stem", f, V(-0.15, 0.15, -0.15), V(0.15, 1.6, 0.15), frame)
+	box(m, "Seat", f, V(-0.9, 1.6, -0.9), V(0.9, 1.95, 0.9), seat or SEAT)
+	box(m, "Back", f, V(-0.9, 1.95, 0.65), V(0.9, 4.0, 0.9), seat or SEAT)
+	return m
+end
+
+-- A bike hoop, its plane along Z.
+function K.bikeHoop(parent, at, look)
+	local h = WB.model(parent, "BikeHoop")
+	look = look or BLACK
+	for _, dz in { -1.1, 1.1 } do
+		WB.rect(h, "Post", at.X - 0.1, at.Z + dz - 0.1, at.X + 0.1, at.Z + dz + 0.1, at.Y, at.Y + 2.8, look)
+	end
+	WB.rect(h, "Bar", at.X - 0.1, at.Z - 1.2, at.X + 0.1, at.Z + 1.2, at.Y + 2.8, at.Y + 3.0, look)
+	return h
+end
+
+-- A bicycle lengthwise along Z (alongZ) or X.
+function K.bike(parent, kind, at, alongZ)
+	local src = game:GetService("ServerStorage").GrindLineAssets:FindFirstChild(kind)
+	local turn = 0
+	if src then
+		local _, s = src:GetBoundingBox()
+		if (s.X > s.Z) == alongZ then turn = math.pi / 2 end
+	end
+	return Scene.place(parent, kind, CFrame.new(at) * CFrame.Angles(0, turn, 0))
+end
+
+-- A pallet-rack run (bays of 9, two pallets to a bay, to the warehouse standard above):
+--   o.a0, o.a1  along the run;  o.b0, o.b1  across it (4 deep single, 8 double, back to back)
+--   o.alongZ    the run goes along Z (else X)
+--   o.levels    the load bottoms, the floor first;  o.top  the uprights' height
+--   o.upright, o.beam, o.pallet  looks;  o.loads  a list of load looks
+--   o.fill (0.85), o.minH (2.6), o.maxH (5.0), o.seed
+function K.rackRun(parent, o)
+	local m = WB.model(parent, "PalletRack")
+	local r = Random.new(o.seed or 1)
+	local function rect(name, a0, b0, a1, b1, y0, y1, look)
+		if o.alongZ then
+			return WB.rect(m, name, b0, a0, b1, a1, y0, y1, look)
+		end
+		return WB.rect(m, name, a0, b0, a1, b1, y0, y1, look)
+	end
+	local lv = o.levels
+	local bays = math.floor((o.a1 - o.a0) / 9 + 0.5)
+	local double = o.b1 - o.b0 > 6
+	local bm = (o.b0 + o.b1) / 2
+	local lines = double and { o.b0 + 0.2, bm, o.b1 - 0.2 } or { o.b0 + 0.2, o.b1 - 0.2 }
+	for i = 0, bays do
+		local a = o.a0 + i * 9
+		for _, b in lines do rect("Upright", a - 0.2, b - 0.2, a + 0.2, b + 0.2, lv[1], o.top, o.upright) end
+	end
+	for k = 2, #lv do
+		for _, b in lines do rect("Beam", o.a0, b - 0.25, o.a1, b + 0.25, lv[k] - 0.6, lv[k], o.beam) end
+	end
+	local faces = double and { { o.b0, bm }, { bm, o.b1 } } or { { o.b0, o.b1 } }
+	for i = 0, bays - 1 do
+		local ac = o.a0 + i * 9 + 4.5
+		for _, f in faces do
+			for _, y in lv do
+				if r:NextNumber() < (o.fill or 0.85) then
+					local d0, d1 = f[1] + 0.35, f[2] - 0.35
+					rect("Pallet", ac - 4.1, d0, ac + 4.1, d1, y, y + 0.5, o.pallet or WOOD)
+					for _, s in { { ac - 3.95, ac - 0.15 }, { ac + 0.15, ac + 3.95 } } do -- two pallet loads to a bay
+						if r:NextNumber() < 0.9 then
+							rect("Load", s[1], d0 + 0.1, s[2], d1 - 0.1, y + 0.5, y + 0.5 + r:NextNumber(o.minH or 2.6, o.maxH or 5.0), o.loads[r:NextInteger(1, #o.loads)])
+						end
+					end
+				end
+			end
+		end
 	end
 	return m
 end

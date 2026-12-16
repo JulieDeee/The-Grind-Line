@@ -1,8 +1,9 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 25,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 26,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
-infrastructure, and 12.3d **WB Produce**, the approved commercial benchmark. The WB Produce
+infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and the first of 12.3f,
+**Keystone Foods** (for review, below). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -25,8 +26,35 @@ interior was approved the same day, then refined:
   reflected the sky bright blue. The ripples are larger and fainter, so the repeat is hard to see.
 - **Roads** use the approved warm charcoal asphalt (the far-right sample, no cracks).
 
-Next, once you approve the creek and lake: the other seven Commerce Park buildings, starting with
-Wholesale food distribution (site 31).
+The creek, trail and lake rework was approved on 2026-12-16.
+
+**Keystone Foods, site 31 (version 26, 2026-12-16, shown for review).** A wholesale food
+distributor supplying restaurants, caterers and the market with dry goods, chilled and frozen food.
+Its own name, brand and architecture:
+- **The warehouse:** charcoal ribbed metal over a red brick base, a deep navy band with the name in
+  white serif letters and a gold keystone, and a sawtooth roof with north-facing windows.
+  Daylight strips in dark frames high on three walls.
+- **The office block:** two storeys of red brick facing the car park, with limestone lintels and
+  keystones, a brick entrance portal under a navy canopy ("ENTRANCE · WILL CALL"), the big gold
+  keystone over the door, and the name on the parapet.
+- **Loading:** four truck docks in a truck well off the Service Road (dock 3 for cold goods; docks
+  2 and 3 open with strip curtains), a dock canopy, and a ground-level fleet door for its own vans.
+- **Inside:** four rack runs of printed Keystone cartons and wrapped loads with aisles 13 wide, a
+  freezer and a cooler with strip curtains, a staging lane at every dock, an order-assembly lane,
+  a marked forklift bay with the shared forklift, and the fleet bay with the pallet jack.
+- **The office block inside:** the lobby with the will-call counter and picked orders, reception,
+  waiting chairs and a product display; desks and a meeting table upstairs.
+- **Outside:** a fenced refrigeration yard with two condensers behind the cold store, a bin pad,
+  a bike rack and bench, planting beds and small oaks and maples.
+- **Checked:** the rack aisles, the cross aisle, the walkway, every dock lane, the cold-store
+  aisles and all the doors are clear.
+
+The shared building pieces (walls with openings, racking, bollards, lights, chairs, bike hoops)
+are now in the Commerce Park kit, so the remaining buildings reuse them. The greybox labels on the
+unbuilt sites no longer carry "Westbridge …" names: they read "own name to come".
+
+Next, once you approve Keystone Foods: the next Commerce Park building, Linen supply (site 32),
+shown to you first.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -248,6 +276,7 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 - **Vehicles and cargo:** bicycle with Standard boxes (11), van (13), box truck pallets (18).
 
 ### 31. Wholesale food distribution
+- **Built as Keystone Foods (version 26, for review):** see the top of this plan.
 - **Design:** a warehouse with a brick base, a grey cladding band and a large painted name.
 - **Inside:** dry-goods racking, a cash-and-carry counter and pallet lanes.
 - **Level 11:**
@@ -510,6 +539,9 @@ call or message at a time:
   22,079 parts and 268 lights. The creek is 2,055 parts, the trail 576, the lake 326, WB Produce
   inside Commerce Park's 2,207. Up from 6,725 Westbridge parts at version 24, almost all of it the
   creek's new banks and planting; the light count is unchanged.
+- **Checkpoint, version 26 (2026-12-16):** Westbridge 9,766 parts and 165 lights; the whole map
+  23,597 parts and 294 lights. Keystone Foods is 1,519 parts (723 outside, 796 inside, within the
+  budget above) and 26 lights; Commerce Park 3,725.
 
 ## 8. Construction order (after approval)
 

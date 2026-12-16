@@ -55,15 +55,16 @@ local WALK_BANDS = { -- { z0, z1, on the Commerce Park side }
 local WALK_X = { { LOOP_W[2], SERVICE.x0 }, { SERVICE.x1, -30 }, { 30, LOOP_E[1] } }
 local AISLE = { -218, -205 } -- the east parking aisle, Gateway Drive to Commerce Way
 
+-- (12.3f) Each business gets its own name and brand when it is built (12.3 review), so the
+-- greybox labels say what it is, not a name. Site 31 is built: Keystone Foods (Keystone.luau).
 local MARKERS = {
-	{ n = 6, name = "Commercial laundry", sub = "Westbridge Laundry · 3 docks", x0 = -348, x1 = -238, z0 = -533, z1 = -473, h = 26, accent = rgb(46, 134, 193) },
-	{ n = 7, name = "Catering company", sub = "Westbridge Catering · kitchen, van bay", x0 = -522, x1 = -452, z0 = -730, z1 = -680, h = 22, accent = rgb(123, 45, 66) },
-	{ n = 8, name = "Event equipment rental", sub = "Westbridge Event Rentals · showroom", x0 = -348, x1 = -238, z0 = -735, z1 = -675, h = 28, accent = rgb(142, 68, 173) },
-	{ n = 9, name = "Building supplies", sub = "Westbridge Building Supply", x0 = -560, x1 = -480, z0 = -880, z1 = -835, h = 24, accent = rgb(230, 126, 34) },
+	{ n = 6, name = "Commercial laundry", sub = "3 docks · own name to come", x0 = -348, x1 = -238, z0 = -533, z1 = -473, h = 26, accent = rgb(46, 134, 193) },
+	{ n = 7, name = "Catering company", sub = "kitchen, van bay · own name to come", x0 = -522, x1 = -452, z0 = -730, z1 = -680, h = 22, accent = rgb(123, 45, 66) },
+	{ n = 8, name = "Event equipment rental", sub = "showroom · own name to come", x0 = -348, x1 = -238, z0 = -735, z1 = -675, h = 28, accent = rgb(142, 68, 173) },
+	{ n = 9, name = "Building supplies", sub = "own name to come", x0 = -560, x1 = -480, z0 = -880, z1 = -835, h = 24, accent = rgb(230, 126, 34) },
 	{ n = 9, name = "Lumber yard", sub = "covered drive-through yard", x0 = -472, x1 = -424, z0 = -875, z1 = -835, h = 18, accent = rgb(230, 126, 34), open = true },
-	{ n = 10, name = "Commercial logistics and warehousing", sub = "Westbridge Logistics · cross-dock", x0 = -376, x1 = -230, z0 = -880, z1 = -831, h = 32, accent = rgb(192, 57, 43) },
-	{ n = 31, name = "Wholesale food distribution", sub = "Westbridge Foods · 4 docks", x0 = -552, x1 = -452, z0 = -638, z1 = -568, h = 28, accent = rgb(212, 160, 23) },
-	{ n = 32, name = "Linen supply", sub = "Westbridge Linen · 3 docks", x0 = -348, x1 = -248, z0 = -633, z1 = -573, h = 26, accent = rgb(26, 163, 154) },
+	{ n = 10, name = "Commercial logistics and warehousing", sub = "cross-dock · own name to come", x0 = -376, x1 = -230, z0 = -880, z1 = -831, h = 32, accent = rgb(192, 57, 43) },
+	{ n = 32, name = "Linen supply", sub = "3 docks · own name to come", x0 = -348, x1 = -248, z0 = -633, z1 = -573, h = 26, accent = rgb(26, 163, 154) },
 }
 -- later districts' greybox sites that reach into Commerce Way's new width
 local TRIMS = { "13 Auto service and detailing", "14 Fuel station and car wash", "18 Shops and the bank branch", "22 Small business premises", "23 Office buildings", "Infill (unassigned)" }
