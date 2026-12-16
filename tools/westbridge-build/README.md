@@ -1,0 +1,47 @@
+# Westbridge builders (Milestone 12.3)
+
+These scripts build the finished Westbridge areas over the greybox, in **Grind Line Test only**.
+Each builder checks the place id and refuses to run anywhere else. They live in `tools/`, not
+`src/`, so Rojo never syncs them into the live game. Workspace.Map stays out of Rojo.
+
+| File | What it builds |
+|---|---|
+| `WB.luau` | Shared helpers: looks (finishes), strips, paths, rounded rectangles, lamps, benches, trees, flower beds, hedges, crosswalks, signs, `setAside` for greybox pieces |
+| `Commons.luau` | Westbridge Commons: lake, cycling loop, event lawn with bandstand, club plaza with pavilion, walking paths, planting, crosswalks |
+| `TownHall.luau` | Westbridge Town Hall: brick and limestone hall, portico, clock tower, step-free ramp, lobby, municipal counter, records room |
+
+## How to run
+
+1. In Studio (Grind Line Test, Edit mode), the modules sit in `ServerStorage.WestbridgeKit`.
+   If a module is missing, create a ModuleScript there with the file's name and paste the file in.
+2. Run in the command bar (or through the Studio MCP):
+
+```lua
+local kit = game.ServerStorage.GrindLineKit:Clone()
+for _, m in game.ServerStorage.WestbridgeKit:GetChildren() do m:Clone().Parent = kit end
+local CHS = game:GetService("ChangeHistoryService")
+local rec = CHS:TryBeginRecording("Westbridge build")
+local ok, err = pcall(function()
+	-- pick one:
+	require(kit.Commons).build("Lake") -- or Loop, EventLawn, ClubPlaza, Paths, Planting, Crossings
+	-- require(kit.TownHall).build()
+end)
+if rec then CHS:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
+kit:Destroy()
+print(ok, err)
+```
+
+The builders reuse the Maplewood kit (`ServerStorage.GrindLineKit`: Build, Scene, Home, Pieces,
+Storefront), so Westbridge uses the same finishes, lamps, benches, trees and window details.
+Each section replaces its own old copy when run again, so a section can be rebuilt on its own.
+
+## Safety rules for these builders
+
+- Never set the `JobType` attribute on a Westbridge part: the job system turns any part with
+  `JobType` into a live job site. Use `PlannedJobType` and `PlannedAddress` instead.
+- Feature hooks are invisible `ServicePoint` parts with `PlaceId` and `Service` attributes
+  (for example `TownHall` / `Reception`). New PlaceIds are inert until game code uses them.
+- Greybox volumes that a finished building replaces are moved, not deleted, to
+  `ServerStorage.GreyboxReplaced/<area>`.
+- Water is a glass "part water" slab: GrassService clears terrain at server start, so terrain
+  water would vanish in play (see UPGRADE_BACKLOG.md).

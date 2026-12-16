@@ -1,0 +1,274 @@
+--!nocheck
+-- (Milestone 12.3) Shared helpers for the Westbridge builders. Grind Line Test ONLY.
+-- These modules live in ServerStorage.WestbridgeKit and run inside a clone of
+-- ServerStorage.GrindLineKit (so the Maplewood kit's Build, Pieces, Scene, Shade, Home and
+-- Storefront are their siblings). Nothing here is synced by Rojo or reaches the live game.
+-- Run: tools/westbridge-build/README.md. Coordinates in studs, north is -Z, ground top is Y 0.
+
+local Build = require(script.Parent.Build)
+local Scene = require(script.Parent.Scene)
+
+local WB = {}
+local V = Vector3.new
+local box = Build.box
+WB.V = V
+
+function WB.rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+local rgb = WB.rgb
+
+-- Finishes matched to Maplewood (measured in the place, 2026-12-15).
+WB.Look = {
+	walk = { color = rgb(163, 167, 174), finish = { material = Enum.Material.Concrete } }, -- sidewalks
+	asphalt = { color = rgb(128, 128, 130), finish = { material = Enum.Material.Asphalt, variant = "GL_Asphalt" } },
+	paint = { color = rgb(225, 225, 220), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
+	yellow = { color = rgb(214, 176, 62), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
+	pavers = { color = rgb(196, 188, 172), finish = { material = Enum.Material.Pavement } }, -- the park's paths
+	brick = { color = rgb(170, 104, 84), finish = { material = Enum.Material.Brick } }, -- forecourt pavers
+	brickBand = { color = rgb(146, 94, 76), finish = { material = Enum.Material.Brick } },
+	stone = { color = rgb(212, 204, 188), finish = { material = Enum.Material.Limestone } },
+	darkStone = { color = rgb(118, 116, 110), finish = { material = Enum.Material.Slate } },
+	mulch = { color = rgb(92, 64, 46), finish = { material = Enum.Material.Ground } },
+	lawn = { color = rgb(186, 158, 255), finish = Build.Finish.Lawn }, -- the lots' tinted GL_Lawn
+	ground = { color = rgb(96, 138, 66), finish = { material = Enum.Material.Grass } },
+	gravel = { color = rgb(178, 170, 156), finish = { material = Enum.Material.Pebble } },
+	timber = { color = rgb(122, 84, 54), finish = Build.Finish.Wood },
+	deck = { color = rgb(150, 112, 78), finish = Build.Finish.Hardwood },
+	metal = { color = rgb(38, 42, 48), finish = Build.Finish.Metal },
+	white = { color = rgb(246, 244, 238) },
+}
+local L = WB.Look
+
+function WB.model(parent, name, attrs)
+	return Build.model(parent, name, attrs)
+end
+
+-- An invisible world-aligned marker: GrassService keeps blades off it (for when Westbridge gets
+-- terrain grass in 12.3h).
+function WB.noGrass(parent, x0, z0, x1, z1)
+	local p = box(parent, "NoGrass", CFrame.new(), V(x0, 0, z0), V(x1, 0.2, z1), { transparency = 1, collide = false, shadow = false })
+	p.CanQuery = false
+	p.CanTouch = false
+	p:SetAttribute("NoGrass", true)
+	return p
+end
+
+-- A flat strip `width` wide from a to b (y ignored), from y0 to y1.
+function WB.strip(parent, name, a, b, width, y0, y1, props)
+	local a2, b2 = V(a.X, 0, a.Z), V(b.X, 0, b.Z)
+	local len = (b2 - a2).Magnitude
+	return Build.part(parent, name, V(width, y1 - y0, len), CFrame.lookAt((a2 + b2) / 2, b2) + V(0, (y0 + y1) / 2, 0), props)
+end
+
+-- A flat disc at `at`, radius r, from y0 to y1.
+function WB.disc(parent, name, at, r, y0, y1, props)
+	local p = table.clone(props or {})
+	p.shape = Enum.PartType.Cylinder
+	return Build.part(parent, name, V(y1 - y0, r * 2, r * 2), CFrame.new(at.X, (y0 + y1) / 2, at.Z) * CFrame.Angles(0, 0, math.pi / 2), p)
+end
+
+-- A world box from (x0, z0) to (x1, z1), y0 to y1.
+function WB.rect(parent, name, x0, z0, x1, z1, y0, y1, props)
+	return box(parent, name, CFrame.new(), V(x0, y0, z0), V(x1, y1, z1), props)
+end
+
+-- A path through points (y ignored): overlapping strips, so the joints never gap.
+function WB.path(parent, name, pts, width, y0, y1, props, closed)
+	local m = WB.model(parent, name)
+	local n = #pts
+	for i = 1, (closed and n or n - 1) do
+		local a, b = pts[i], pts[i % n + 1]
+		local d = V(b.X - a.X, 0, b.Z - a.Z)
+		if d.Magnitude > 0.05 then
+			local u = d.Unit
+			WB.strip(m, name, a - u * width * 0.3, b + u * width * 0.3, width, y0, y1, props)
+		end
+	end
+	return m
+end
+
+-- Points round a rounded rectangle (x0..x1, z0..z1, corner radius r), clockwise from the top left.
+function WB.roundRect(x0, z0, x1, z1, r, per)
+	local pts = {}
+	local corners = { { x1 - r, z0 + r, -90 }, { x1 - r, z1 - r, 0 }, { x0 + r, z1 - r, 90 }, { x0 + r, z0 + r, 180 } }
+	for _, c in corners do
+		for k = 0, per do
+			local a = math.rad(c[3] + 90 * k / per)
+			table.insert(pts, V(c[1] + r * math.cos(a), 0, c[2] + r * math.sin(a)))
+		end
+	end
+	return pts
+end
+
+-- The Maplewood street lamp (StreetLamp, 13 studs) with its warm light.
+function WB.lamp(parent, at, scale)
+	scale = scale or 1
+	local post = Scene.place(parent, "StreetLamp", CFrame.new(at.X, at.Y or 0, at.Z), scale)
+	if not post then return end
+	local bulb = Build.part(post, "Bulb", V(0.5, 0.5, 0.5), CFrame.new(at.X, (at.Y or 0) + 11.6 * scale, at.Z), { transparency = 1, collide = false, shadow = false })
+	local light = Instance.new("PointLight")
+	light.Color = rgb(255, 206, 150)
+	light.Brightness = 1
+	light.Range = 18
+	light.Shadows = false
+	light.Parent = bulb
+	return post
+end
+
+function WB.bench(parent, at, facing)
+	return Scene.place(parent, "Bench", CFrame.lookAt(at, V(facing.X, at.Y, facing.Z)))
+end
+
+function WB.tree(parent, kind, x, z, scale, seed, y)
+	local r = Random.new(seed or math.floor(x * 7 + z * 13))
+	return Scene.place(parent, kind, CFrame.new(x, y or 0, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), scale)
+end
+
+-- A planted bed like the park's: overlapping mulch discs packed with flowers, low at the edge,
+-- taller in the middle. discs = { { dx, dz, r } }.
+local EDGE = { "ParkAlyssum", "ParkAlyssum", "ParkCatmint", "ParkAlyssum" }
+local MIDDLE = { "ParkPhlox", "ParkCatmint", "Cosmos", "ParkSalvia", "ParkPhlox" }
+local CENTER = { "ParkGrass", "ParkSalvia", "Boxwood", "ParkGrass", "ParkHydrangea" }
+function WB.bed(parent, at, discs, seed, low, tree, y)
+	y = y or 0
+	local b = WB.model(parent, "Bed")
+	local r = Random.new(seed)
+	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+	for _, d in discs do
+		local c = at + V(d[1], 0, d[2])
+		WB.disc(b, "Mulch", c, d[3], y, y + 0.3, L.mulch)
+		x0, x1 = math.min(x0, c.X - d[3]), math.max(x1, c.X + d[3])
+		z0, z1 = math.min(z0, c.Z - d[3]), math.max(z1, c.Z + d[3])
+	end
+	WB.noGrass(b, x0 - 0.5, z0 - 0.5, x1 + 0.5, z1 + 0.5)
+	local function depth(p)
+		local best = -math.huge
+		for _, d in discs do
+			local c = at + V(d[1], 0, d[2])
+			best = math.max(best, d[3] - V(p.X - c.X, 0, p.Z - c.Z).Magnitude)
+		end
+		return best
+	end
+	for x = x0 + 0.8, x1 - 0.5, 1.25 do
+		for z = z0 + 0.8, z1 - 0.5, 1.25 do
+			local p = V(x + r:NextNumber(-0.45, 0.45), 0, z + r:NextNumber(-0.45, 0.45))
+			local dp = depth(p)
+			if dp > 0.55 then
+				local list = if dp < 1.5 or low then EDGE elseif dp < 2.8 then MIDDLE else CENTER
+				local kind = list[r:NextInteger(1, #list)]
+				Scene.place(b, kind, CFrame.new(p.X, y + 0.3, p.Z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), r:NextNumber(0.95, 1.25) * (if kind == "ParkAlyssum" then 1.5 else 1))
+			end
+		end
+	end
+	if tree then
+		Scene.place(b, tree, CFrame.new(at.X, y + 0.3, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6), 0), 0.65)
+	end
+	return b
+end
+
+-- A straight hedge of boxwood shrubs from a to b on a mulch strip.
+function WB.hedge(parent, a, b, seed, y)
+	y = y or 0
+	local h = WB.model(parent, "Hedge")
+	local r = Random.new(seed)
+	local d = V(b.X - a.X, 0, b.Z - a.Z)
+	WB.strip(h, "Mulch", a, b, 3, y, y + 0.3, L.mulch)
+	local n = math.max(1, math.floor(d.Magnitude / 2.2))
+	for i = 0, n do
+		local p = a + d * (i / n)
+		Scene.place(h, "Boxwood", CFrame.new(p.X, y + 0.3, p.Z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.0, 1.2))
+	end
+	return h
+end
+
+-- Zebra crosswalk stripes across a road: the crossing runs from a to b (y ignored), stripes
+-- 2 wide every 4 studs, each `long` studs along the crossing direction... laid like Maplewood's
+-- (Stripe 2 x 0.03 x 6, concrete paint).
+function WB.crosswalk(parent, a, b, long, y)
+	local m = WB.model(parent, "Crosswalk")
+	local d = V(b.X - a.X, 0, b.Z - a.Z)
+	local u = d.Unit
+	local n = math.floor(d.Magnitude / 4)
+	for i = 0, n - 1 do
+		local p = a + u * (2 + i * 4 + (d.Magnitude - n * 4) / 2)
+		Build.part(m, "Stripe", V(2, 0.03, long or 6), CFrame.lookAt(V(p.X, 0, p.Z), V(p.X, 0, p.Z) + V(-u.Z, 0, u.X)) + V(0, (y or 0.2) + 0.015, 0), L.paint)
+	end
+	return m
+end
+
+-- A painted line (0.03 thick) from a to b.
+function WB.line(parent, a, b, width, look, y)
+	return WB.strip(parent, "Line", a, b, width, (y or 0.2), (y or 0.2) + 0.03, look or L.paint)
+end
+
+-- A triangle a, b, c (world points) out of two wedges, `thick` thick.
+function WB.triangle(parent, name, a, b, c, thick, props)
+	local ab, ac, bc = b - a, c - a, c - b
+	local abd, acd, bcd = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
+	if abd > acd and abd > bcd then
+		c, a = a, c
+	elseif acd > bcd and acd > abd then
+		a, b = b, a
+	end
+	ab, ac, bc = b - a, c - a, c - b
+	local right = ac:Cross(ab).Unit
+	local up = bc:Cross(right).Unit
+	local back = bc.Unit
+	local height = math.abs(ab:Dot(up))
+	local pr = table.clone(props or {})
+	pr.class = "WedgePart"
+	local w1 = Build.part(parent, name, V(thick, height, math.abs(ab:Dot(back))), CFrame.fromMatrix((a + b) / 2, right, up, back), pr)
+	local w2 = Build.part(parent, name, V(thick, height, math.abs(ac:Dot(back))), CFrame.fromMatrix((a + c) / 2, -right, up, -back), pr)
+	return w1, w2
+end
+
+-- A sign board on two posts with lettering on both faces. f: frame at the ground, facing -Z.
+function WB.signText(part, face, text, font, color, pps)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = pps or 32
+	gui.LightInfluence = 0.8
+	gui.Parent = part
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.FontFace = font or Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
+	label.TextScaled = true
+	label.TextWrapped = true
+	label.Text = text
+	label.TextColor3 = color or rgb(244, 236, 214)
+	label.Parent = gui
+	return gui
+end
+
+-- Moves a greybox piece aside (kept in ServerStorage.GreyboxReplaced/<group>), never deleted.
+function WB.setAside(inst, group)
+	if not inst then return end
+	local SS = game:GetService("ServerStorage")
+	local keep = SS:FindFirstChild("GreyboxReplaced") or Instance.new("Folder", SS)
+	keep.Name = "GreyboxReplaced"
+	local g = keep:FindFirstChild(group) or Instance.new("Folder", keep)
+	g.Name = group
+	inst.Parent = g
+end
+
+-- The finished Westbridge root (Workspace.Westbridge) and one area model inside it.
+function WB.area(name)
+	local root = workspace:FindFirstChild("Westbridge") or Instance.new("Model", workspace)
+	root.Name = "Westbridge"
+	local old = root:FindFirstChild(name)
+	if old then old:Destroy() end
+	return WB.model(root, name)
+end
+
+function WB.countParts(inst)
+	local n = 0
+	for _, d in inst:GetDescendants() do
+		if d:IsA("BasePart") then n += 1 end
+	end
+	return n
+end
+
+return WB
