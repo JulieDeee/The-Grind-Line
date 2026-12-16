@@ -57,8 +57,8 @@ local LANDSCAPED = { -754, -243 } -- street trees and lamps (Downtown's stretch 
 local SERIF = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 local GREEN = rgb(30, 56, 44)
 local CREAM = rgb(244, 236, 214)
-local STONEWALL = { color = rgb(138, 136, 130), finish = { material = Enum.Material.Cobblestone } }
-local SETTS = { color = rgb(124, 120, 114), finish = { material = Enum.Material.Cobblestone } }
+local STONEWALL = { color = rgb(176, 168, 156), finish = { material = Enum.Material.Pavement } } -- (12.3 review) dressed stone blocks, in place of the rubble-like Cobblestone
+local FLAGS = { color = rgb(186, 176, 160), finish = { material = Enum.Material.Pavement } } -- (12.3 review) the bridge median's dressed stone paving, matching the bridge
 local MUD = { color = rgb(112, 96, 72), finish = { material = Enum.Material.Ground } }
 local BEDMUD = { color = rgb(66, 62, 50), finish = { material = Enum.Material.Mud } }
 local WATER = { color = rgb(58, 98, 104), finish = { material = Enum.Material.Glass }, transparency = 0.32, reflectance = 0.14, collide = false, shadow = false }
@@ -163,8 +163,88 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- Creek: the greybox creek (a flat strip) set aside; sloped banks down to water about 5 below the
--- ground, so the bridge's arch shows.
+-- ground, so the bridge's arch shows. (12.3 review) A natural edge in place of the canal look: the
+-- grass runs down to the water, low grass shelves and earth margins jut out unevenly at the
+-- waterline, rocks, reeds and grasses gather in clusters with open bank between, weeping willows
+-- lean over the north bank (eight since the review's approval; the south bank keeps the trail clear),
+-- flowering drifts climb the banks, and the water ripples, drifting downstream.
 ----------------------------------------------------------------------------------------------------
+local SHELF = { color = rgb(90, 130, 60), finish = { material = Enum.Material.Grass } }
+local WATERLINE = CREEK.upper + CREEK.lower * (CREEK.water - CREEK.mid) / (CREEK.toe - CREEK.mid) -- in from the top edge
+local WILLOWS = { -- { x, z, height }; the last four added after the review (on the greenbelt, clear of the street trees)
+	{ -152, -378, 27 }, { 118, -378, 30 }, { 216, -377, 26 }, { 338, -378, 29 },
+	{ -440, -378, 28 }, { -300, -379, 26 }, { 470, -378, 27 }, { 600, -379, 29 },
+}
+-- (12.3 review) The banks' flowering drifts, as in the review's picture: purple catmint and salvia,
+-- white alyssum, pink phlox and ornamental grasses, with the odd rock, up the bank behind the
+-- waterline. Dense near the bridge, medium along the trail's bank, light further out. Their own
+-- random sequence, so the waterline above is unchanged.
+local BANK_PLANTS = { "ParkCatmint", "ParkSalvia", "ParkAlyssum", "ParkPhlox", "ParkGrass", "ParkCatmint", "ParkAlyssum" }
+
+-- The plain bank's height d in from its top edge.
+local function bankY(d)
+	if d <= CREEK.upper then return CREEK.mid * d / CREEK.upper end
+	return CREEK.mid + (CREEK.toe - CREEK.mid) * math.min(d - CREEK.upper, CREEK.lower) / CREEK.lower
+end
+
+-- One bank's waterline, east and west of the bridge: overlapping shelves and margins, sometimes a
+-- stretch of open bank; every few, a cluster of rocks, reeds and grasses at a shelf's tip.
+-- edge: the bank's top edge (z); dir: +1 if the water lies toward +Z.
+local function bankPlanting(life, pr, x, sx, edge, dir)
+	local near = x < 220
+	local trail = dir == -1 and x < 580 -- the south bank, beside Maple Creek Trail
+	local chance = near and 0.9 or (trail and 0.65 or 0.3)
+	if pr:NextNumber() > chance then return end
+	local kind = BANK_PLANTS[pr:NextInteger(1, #BANK_PLANTS)]
+	for _ = 1, near and pr:NextInteger(3, 5) or (trail and pr:NextInteger(2, 4) or pr:NextInteger(1, 2)) do
+		local d = pr:NextNumber(0.5, 3.8)
+		local k = pr:NextNumber() < 0.7 and kind or BANK_PLANTS[pr:NextInteger(1, #BANK_PLANTS)]
+		Scene.place(life, k, CFrame.new(sx * (x + pr:NextNumber(-3.5, 3.5)), bankY(d) - 0.15, edge + dir * d) * CFrame.Angles(0, pr:NextNumber(0, 6.28), 0), pr:NextNumber(1.0, 1.4))
+	end
+	if near and pr:NextNumber() < 0.3 then
+		local d = pr:NextNumber(1.5, 3)
+		rock(life, pr, sx * (x + pr:NextNumber(-4, 4)), bankY(d) - 0.2, edge + dir * d, pr:NextNumber(0.9, 1.6))
+	end
+end
+
+local function bankEdge(shore, life, r, edge, dir, pr)
+	local wl = edge + dir * WATERLINE
+	for _, sx in { -1, 1 } do
+		local x, nextCluster = 37 + r:NextNumber(0, 4), 40 + r:NextNumber(0, 25)
+		while x < 690 do
+			local near = x < 220
+			local reach = r:NextNumber(0.4, near and 3.2 or 2.4)
+			local R = r:NextNumber(4, 8)
+			local c = V(sx * x, 0, wl + dir * (reach - R))
+			if r:NextNumber() < 0.7 then -- a low grass shelf with an earth rim
+				WB.disc(shore, "Shelf", c, R, CREEK.bed, r:NextNumber(-4.65, -4.4), SHELF)
+				WB.disc(shore, "Earth", c, R + r:NextNumber(0.7, 1.4), CREEK.bed, -5.12, MUD)
+			else -- a bare earth or gravel margin
+				WB.disc(shore, "Earth", c, R, CREEK.bed, -5.12, r:NextNumber() < 0.6 and MUD or L.gravel)
+			end
+			if x >= nextCluster then
+				local tip = wl + dir * reach
+				for _ = 1, r:NextInteger(2, near and 5 or 3) do -- rocks half in the water
+					rock(life, r, sx * (x + r:NextNumber(-3, 3)), CREEK.water - 0.1, tip + dir * r:NextNumber(-0.6, 0.8), r:NextNumber(1.1, 2.4))
+				end
+				for _ = 1, r:NextInteger(near and 3 or 2, near and 4 or 3) do -- reeds at the water's edge
+					reeds(life, r, sx * (x + r:NextNumber(-4, 4)), -5.2, tip - dir * r:NextNumber(0, 1.6))
+				end
+				for _ = 1, (near and 1 or r:NextInteger(0, 1)) do -- an ornamental grass up the bank
+					local d = r:NextNumber(2.5, 4.8)
+					Scene.place(life, "ParkGrass", CFrame.new(sx * (x + r:NextNumber(-5, 5)), bankY(d) - 0.3, edge + dir * d) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.5, 1.8))
+				end
+				nextCluster = x + (near and r:NextNumber(22, 48) or r:NextNumber(90, 170))
+			end
+			bankPlanting(life, pr, x, sx, edge, dir)
+			x += near and r:NextNumber(6, 13) or r:NextNumber(14, 34)
+			if r:NextNumber() < 0.22 then
+				x += r:NextNumber(8, 22) -- open bank
+			end
+		end
+	end
+end
+
 function Entrance.creek()
 	local m = section("Creek")
 	WB.setAside(greybox("Ground/MapleCreek"), "Entrance")
@@ -178,32 +258,22 @@ function Entrance.creek()
 		local turn = side == -1 and CFrame.Angles(0, math.pi, 0) or CFrame.new()
 		local zm, zt = edge + dir * c.upper, edge + dir * (c.upper + c.lower)
 		Build.part(m, "Bank", V(2 * X, -c.mid, c.upper), CFrame.new(0, c.mid / 2, (edge + zm) / 2) * turn, { class = "WedgePart", color = L.ground.color, finish = L.ground.finish })
-		Build.part(m, "MudBank", V(2 * X, c.mid - c.toe, c.lower), CFrame.new(0, (c.mid + c.toe) / 2, (zm + zt) / 2) * turn, { class = "WedgePart", color = MUD.color, finish = MUD.finish })
+		Build.part(m, "LowerBank", V(2 * X, c.mid - c.toe, c.lower), CFrame.new(0, (c.mid + c.toe) / 2, (zm + zt) / 2) * turn, { class = "WedgePart", color = L.ground.color, finish = L.ground.finish })
 		WB.rect(m, "Fill", -X, math.min(edge, zm), X, math.max(edge, zm), c.bed, c.mid, BEDMUD)
 		WB.rect(m, "Fill", -X, math.min(zm, zt), X, math.max(zm, zt), c.bed, c.toe, BEDMUD)
 	end
-	WB.rect(m, "Water", -X, c.z0 + c.upper + c.lower - 1, X, c.z1 - c.upper - c.lower + 1, c.bed, c.water, WATER)
+	WB.ripples(WB.rect(m, "Water", -X, c.z0 + c.upper + c.lower - 1, X, c.z1 - c.upper - c.lower + 1, c.bed, c.water, WATER), 1.1)
 	WB.noGrass(m, -X, c.z0, X, c.z1)
-	-- rocks at the waterline and reeds on the mud slope: close together by the bridge, sparse beyond
-	local edgeLife = WB.model(m, "Banks")
-	local r = Random.new(12)
-	for _, side in { -1, 1 } do
-		local edge = side == -1 and c.z0 or c.z1
-		local dir = -side
-		local zm, zt = edge + dir * c.upper, edge + dir * (c.upper + c.lower)
-		for _, sx in { -1, 1 } do
-			local x = 34 + r:NextNumber(0, 3)
-			while x < 680 do
-				local near = x < 150
-				for _ = 1, (near and r:NextInteger(1, 2) or 1) do
-					rock(edgeLife, r, sx * (x + r:NextNumber(-2, 2)), c.water - 0.1, zt - dir * r:NextNumber(0.2, 0.8), r:NextNumber(1.2, 2.2))
-				end
-				for _ = 1, (near and 2 or 1) do
-					local t = r:NextNumber(1.0, 2.6)
-					reeds(edgeLife, r, sx * (x + r:NextNumber(-3, 3)), c.mid - t * (c.mid - c.toe) / c.lower, zm + dir * t)
-				end
-				x += near and r:NextNumber(10, 13) or r:NextNumber(55, 75)
-			end
+	-- the natural waterline, both banks
+	local shore, life = WB.model(m, "Shore"), WB.model(m, "Banks")
+	local r, pr = Random.new(12), Random.new(77)
+	bankEdge(shore, life, r, c.z0, 1, pr)
+	bankEdge(shore, life, r, c.z1, -1, pr)
+	-- weeping willows on the north bank, leaning over the water
+	local willows = WB.model(m, "Willows")
+	for i, w in WILLOWS do
+		if free(w[1], w[2], 2.5, 0.4, 9) then
+			WB.willow(willows, w[1], w[2], w[3], 40 + i)
 		end
 	end
 	return m
@@ -257,7 +327,7 @@ function Entrance.bridge()
 		WB.rect(face, "PierCap", m0 - 0.2, B.cz - 1.2, m1 + 0.2, B.cz + 1.2, 4.1, 4.5, L.stone)
 		-- lamps at each end and the middle, on the sidewalk by the parapet
 		for _, z in { B.z0 + 1.5, B.cz, B.z1 - 1.5 } do
-			WB.lamp(face, V(s * 28.7, 0.8, z))
+			WB.lamp(face, V(s * 28.7, 0.8, z), nil, true) -- bronze: the bridge's alone
 		end
 	end
 	-- planting at the four corners, where the bridge meets the banks
@@ -305,8 +375,11 @@ function Entrance.monument()
 		local face = WB.rect(wall, "Letters", cx - w / 2, z + 0.08, cx + w / 2, z + 0.1, y0, y1, GHOST)
 		WB.signText(face, Enum.NormalId.Back, text, SERIF, rgb(196, 156, 92), 40)
 	end
-	letters("WELCOME TO", 5.3, 6.1, 10)
-	letters("WESTBRIDGE", 2.7, 5.0, 24)
+	letters("WELCOME TO", 5.55, 6.2, 9)
+	letters("WESTBRIDGE", 3.2, 5.35, 23)
+	-- (12.3 review) the tagline: small, understated, a plain dark bronze italic (no raised layer)
+	local tag = WB.rect(wall, "Tagline", cx - 7, wz1 + 0.25, cx + 7, wz1 + 0.27, 2.5, 2.98, GHOST)
+	WB.signText(tag, Enum.NormalId.Back, "Where Opportunity Begins", Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular, Enum.FontStyle.Italic), rgb(112, 86, 50), 60)
 	-- the bridge emblem on the crest: a bronze arch, its deck and the water under it
 	local ez, ey, er = wz1 - 0.4 + 0.06, 7.75, 0.85
 	for k = 0, 6 do
@@ -320,7 +393,8 @@ function Entrance.monument()
 	-- the back, for traffic leaving Westbridge
 	local back = WB.rect(wall, "BackPanel", cx - 10, wz0 - 0.25, cx + 10, wz0, 3.0, 5.6, L.stone)
 	WB.signText(back, Enum.NormalId.Front, "THANK YOU FOR VISITING\nWESTBRIDGE", SERIF, rgb(96, 74, 40), 40)
-	-- uplights in the bed
+	-- warm uplights in the bed (no shadows; cheap). Tagged WestbridgeNightLight so a future
+	-- day/night cycle can switch them on at dusk and off by day.
 	for _, x in { cx - 11, cx, cx + 11 } do
 		local f = Build.part(m, "Uplight", V(0.6, 0.35, 0.6), CFrame.new(x, B + 0.2, wz1 + 3.2) * CFrame.Angles(math.rad(-28), 0, 0), L.metal)
 		local sl = Instance.new("SpotLight")
@@ -331,6 +405,7 @@ function Entrance.monument()
 		sl.Color = rgb(255, 214, 170)
 		sl.Shadows = false
 		sl.Parent = f
+		f:AddTag("WestbridgeNightLight")
 	end
 	-- planting: a boxwood hedge behind, two rows of flowers in front, small maples at the ends
 	local plants = WB.model(m, "Planting")
@@ -403,15 +478,8 @@ function Entrance.trail()
 			WB.bench(fur, V(bx, T.top, T.z0 - 2.4), V(bx, 0, -360))
 		end
 	end
-	for _, s in { -1, 1 } do
-		local x, z = s * 44, T.z0 - 3.4
-		local sgn = WB.model(fur, "TrailSign")
-		for _, dz in { -1.7, 1.7 } do
-			WB.rect(sgn, "Post", x - 0.15, z + dz - 0.15, x + 0.15, z + dz + 0.15, 0, 5.4, L.timber)
-		end
-		local b = WB.rect(sgn, "Board", x - 0.1, z - 2.3, x + 0.1, z + 2.3, 3.2, 5.1, { color = GREEN })
-		WB.signText(b, Enum.NormalId.Left, "MAPLE CREEK\nTRAIL", SERIF, CREAM, 40)
-		WB.signText(b, Enum.NormalId.Right, "MAPLE CREEK\nTRAIL", SERIF, CREAM, 40)
+	for _, s in { -1, 1 } do -- (12.3 review) the trail-sign standard: walnut posts, gabled caps
+		WB.trailSign(fur, V(s * 44, 0, T.z0 - 3.4), true, "MAPLE CREEK\nTRAIL", GREEN, CREAM, SERIF)
 	end
 	for _, s in { -1, 1 } do
 		for x = 52, 252, 40 do
@@ -434,7 +502,7 @@ local function median(parent, z0, z1, planted, seed)
 	WB.rect(md, "Curb", -2.5, z0, 2.5, z0 + 0.5, 0.55, 0.8, curb)
 	WB.rect(md, "Curb", -2.5, z1 - 0.5, 2.5, z1, 0.55, 0.8, curb)
 	if not planted then
-		WB.rect(md, "Setts", -2.5, z0 + 0.5, 2.5, z1 - 0.5, 0.55, 0.72, SETTS)
+		WB.rect(md, "Paving", -2.5, z0 + 0.5, 2.5, z1 - 0.5, 0.55, 0.72, FLAGS)
 		return md
 	end
 	WB.rect(md, "Lawn", -2.5, z0 + 0.5, 2.5, z1 - 0.5, 0.55, 0.72, L.lawn)
@@ -541,7 +609,11 @@ function Entrance.boulevard()
 			if math.abs(z - last) >= 28 and not within(z, CROSSINGS, 4) and not within(z, { { -386, -316 } }, 0) and free(s * 37, z, 2.5, 0.15, 5) then
 				k += 1
 				local maple = k % 2 == 0
-				WB.tree(trees, maple and "StoreMaple" or "StoreOak", s * 37, z, maple and 0.95 or 0.85, 300 + k)
+				-- (12.3 review) none just south of the monument, so drivers and walkers coming over
+				-- the bridge can read it (the rest of the row is unchanged)
+				if not (s == 1 and z > MON.z0 - 1 and z < MON.z1 + 12) then
+					WB.tree(trees, maple and "StoreMaple" or "StoreOak", s * 37, z, maple and 0.95 or 0.85, 300 + k)
+				end
 				last = z
 			end
 		end
@@ -556,7 +628,7 @@ end
 function Entrance.markers()
 	local d = greybox("Districts")
 	if not d then return nil end
-	for _, n in { "Greenbelt", "Westbridge Commons" } do
+	for _, n in { "Greenbelt", "Westbridge Commons", "Commerce Park" } do
 		local p = d:FindFirstChild(n)
 		if p and p.Transparency < 1 then
 			p:SetAttribute("GreyboxTransparency", p.Transparency)

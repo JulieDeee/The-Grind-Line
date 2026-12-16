@@ -195,24 +195,90 @@ local function splitGround()
 	WB.setAside(west, "Commons")
 end
 
+-- (12.3 review) The lake's natural shore, in place of the stone coping: overlapping grass shelves
+-- just under the ground (hidden outside the basin) reach 1.5 to 9 over the water, each with an
+-- earth margin at the waterline, so the edge curves gently in and out; rocks, reeds and grasses
+-- gather at six places, and the shore between them stays open.
+local SHORE_GRASS = { color = rgb(92, 134, 62), finish = { material = Enum.Material.Grass } }
+local SHORE_EARTH = { color = rgb(112, 96, 72), finish = { material = Enum.Material.Ground } }
+local ROCK = { color = rgb(128, 124, 116), finish = { material = Enum.Material.Rock } }
+local DECK_X = { -128, -92 } -- the deck's stretch of the north shore stays narrow
+
+-- Points about every 9 round the basin's edge: { pos, n (into the water), s (distance round) }.
+local function shoreLine()
+	local pts, s = {}, 0
+	local function edge(a, b, n)
+		local len = (b - a).Magnitude
+		local k = math.max(1, math.round(len / 9))
+		for i = 0, k - 1 do
+			table.insert(pts, { pos = a + (b - a) * (i / k), n = n, s = s + len * i / k })
+		end
+		s += len
+	end
+	local x0, x1, z0, z1 = LAKE.x0, LAKE.x1, LAKE.z0, LAKE.z1
+	edge(V(x0, 0, z0), V(x1, 0, z0), V(0, 0, 1))
+	edge(V(x1, 0, z0), V(x1, 0, z1), V(-1, 0, 0))
+	edge(V(x1, 0, z1), V(x0, 0, z1), V(0, 0, -1))
+	edge(V(x0, 0, z1), V(x0, 0, z0), V(1, 0, 0))
+	return pts
+end
+
+-- How far the shore reaches over the water at a shore point: slow, uneven swells.
+local function reach(p)
+	if p.n.Z == 1 and p.pos.X > DECK_X[1] and p.pos.X < DECK_X[2] then return 1.5 end
+	return math.clamp(4.5 + 2.8 * math.sin(p.s / 23 + 0.7) + 1.6 * math.sin(p.s / 9.5 + 2.1), 1.5, 9)
+end
+
+local function shore(m)
+	local sm = WB.model(m, "Shore")
+	local r = Random.new(17)
+	local pts = shoreLine()
+	for _, p in pts do
+		local rad = r:NextNumber(14, 20)
+		local c = p.pos - p.n * (rad - reach(p))
+		WB.disc(sm, "Grass", c, rad, -3.0, -0.05, SHORE_GRASS)
+		WB.disc(sm, "Earth", c, rad + r:NextNumber(0.8, 1.7), -3.0, -0.5, SHORE_EARTH)
+	end
+	for _, c in { V(LAKE.x0, 0, LAKE.z0), V(LAKE.x1, 0, LAKE.z0), V(LAKE.x0, 0, LAKE.z1), V(LAKE.x1, 0, LAKE.z1) } do
+		local rad = r:NextNumber(10, 13)
+		WB.disc(sm, "Grass", c, rad, -3.0, -0.05, SHORE_GRASS)
+		WB.disc(sm, "Earth", c, rad + 1.2, -3.0, -0.5, SHORE_EARTH)
+	end
+	local life = WB.model(m, "ShoreLife")
+	for i, s in { 22, 150, 212, 290, 362, 448 } do
+		local p = pts[1]
+		for _, q in pts do
+			if q.s <= s then p = q end
+		end
+		local along = V(p.n.Z, 0, -p.n.X)
+		local reachP = reach(p)
+		local w = p.pos + p.n * (reachP + 0.6) -- the waterline
+		for _ = 1, r:NextInteger(3, 5) do -- rocks, half in the water
+			local at = w + along * r:NextNumber(-4, 4) + p.n * r:NextNumber(-0.5, 1.5)
+			local sz = r:NextNumber(1.1, 2.6)
+			Build.part(life, "Rock", V(sz * 1.3, sz * 0.8, sz), CFrame.new(at.X, -0.8, at.Z) * CFrame.Angles(r:NextNumber(-0.3, 0.3), r:NextNumber(0, 6.28), r:NextNumber(-0.3, 0.3)), ROCK)
+		end
+		for _ = 1, (i % 2 == 0 and r:NextInteger(4, 6) or r:NextInteger(2, 3)) do -- reeds at the water
+			local at = w + along * r:NextNumber(-5, 5) - p.n * r:NextNumber(0, 1.2)
+			Scene.place(life, "ParkGrass", CFrame.new(at.X, -0.5, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.15, 1.45))
+		end
+		if reachP >= 3.5 then -- ornamental grasses up on the shore
+			for _ = 1, r:NextInteger(2, 3) do
+				local at = w + along * r:NextNumber(-6, 6) - p.n * r:NextNumber(1.5, reachP - 0.8)
+				Scene.place(life, "ParkGrass", CFrame.new(at.X, -0.05, at.Z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.6, 1.9))
+			end
+		end
+	end
+end
+
 function Commons.lake()
 	splitGround()
 	local m = section("Lake")
 	WB.setAside(greybox("Sites/Commons Lake"), "Commons")
-	-- basin, water, coping
+	-- basin and water (with faint moving ripples), and the natural shore
 	WB.rect(m, "Basin", LAKE.x0, LAKE.z0, LAKE.x1, LAKE.z1, -3.6, -3.0, BASIN)
-	WB.rect(m, "Water", LAKE.x0, LAKE.z0, LAKE.x1, LAKE.z1, -3.0, -0.75, WATER)
-	local copingPts = WB.roundRect(LAKE.x0 + 0.8, LAKE.z0 + 0.8, LAKE.x1 - 0.8, LAKE.z1 - 0.8, LAKE.r - 0.8, 5)
-	WB.path(m, "Coping", copingPts, 1.6, -3.0, 0.5, L.stone, true)
-	-- a few stones and reeds along the water's edge inside the coping
-	local r = Random.new(5)
-	for _, at in { V(-170, 0, -600), V(-168, 0, -560), V(-60, 0, -545), V(-50, 0, -620), V(-140, 0, -650), V(-90, 0, -652) } do
-		for k = 1, 3 do
-			local p = at + V(r:NextNumber(-2.5, 2.5), 0, r:NextNumber(-2.5, 2.5))
-			local s = r:NextNumber(1.2, 2.4)
-			Build.part(m, "Rock", V(s * 1.3, s * 0.8, s), CFrame.new(p.X, -0.9, p.Z) * CFrame.Angles(r:NextNumber(-0.3, 0.3), r:NextNumber(0, 6), r:NextNumber(-0.3, 0.3)), { color = rgb(128, 124, 116), finish = { material = Enum.Material.Rock } })
-		end
-	end
+	WB.ripples(WB.rect(m, "Water", LAKE.x0, LAKE.z0, LAKE.x1, LAKE.z1, -3.0, -0.75, WATER))
+	shore(m)
 	-- the lake path (pavers, 6 wide, all the way round)
 	local pathPts = WB.roundRect(LAKE.x0 - 3, LAKE.z0 - 3, LAKE.x1 + 3, LAKE.z1 + 3, LAKE.r + 3, 5)
 	local path = WB.path(m, "LakePath", pathPts, 6, 0, PATH_TOP, L.pavers, true)
@@ -615,6 +681,27 @@ local function planter(parent, at, tree, seed)
 	return m
 end
 
+-- (12.3 review) The plaza's sign at its Gateway Drive edge, in line with the pavilion: stone piers
+-- and a framed green board, lettered on both faces, so the clubs' home reads from the street.
+local function clubSign(parent, at)
+	local m = WB.model(parent, "ClubSign")
+	local x, y, z = at.X, at.Y, at.Z
+	local ghost = { transparency = 1, collide = false, shadow = false }
+	for _, s in { -1, 1 } do
+		WB.rect(m, "Pier", x + s * 6.2 - 0.7, z - 0.7, x + s * 6.2 + 0.7, z + 0.7, y, y + 5.6, L.stone)
+		WB.rect(m, "PierCap", x + s * 6.2 - 0.9, z - 0.9, x + s * 6.2 + 0.9, z + 0.9, y + 5.6, y + 6.0, L.stone)
+	end
+	WB.rect(m, "Frame", x - 5.5, z - 0.25, x + 5.5, z + 0.25, y + 1.9, y + 5.1, { color = rgb(214, 182, 110) })
+	WB.rect(m, "Board", x - 5.4, z - 0.3, x + 5.4, z + 0.3, y + 2.0, y + 5.0, { color = GREEN })
+	for _, s in { -1, 1 } do
+		local face = s == 1 and Enum.NormalId.Back or Enum.NormalId.Front
+		local z0, z1 = math.min(z + s * 0.31, z + s * 0.33), math.max(z + s * 0.31, z + s * 0.33)
+		WB.signText(WB.rect(m, "Title", x - 5, z0, x + 5, z1, y + 3.3, y + 4.7, ghost), face, "CLUB PLAZA", SERIF, CREAM, 40)
+		WB.signText(WB.rect(m, "Clubs", x - 5, z0, x + 5, z1, y + 2.3, y + 3.0, ghost), face, "Westbridge Cycling Club  ·  Running Club", Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular), rgb(214, 182, 110), 60)
+	end
+	return m
+end
+
 function Commons.clubPlaza()
 	local m = section("ClubPlaza")
 	WB.setAside(greybox("Sites/04 Club plaza"), "Commons")
@@ -653,6 +740,7 @@ function Commons.clubPlaza()
 	end
 	drinkingFountain(m, V(139, y, -463))
 	noticeBoard(m, V(139, y, -497))
+	clubSign(m, V(PAVILION.X, y, -459.5))
 	-- lamps and benches round the edge
 	local lamps = WB.model(m, "Lamps")
 	for _, p in { V(40, 0, -459), V(96, 0, -459), V(134, 0, -459), V(186, 0, -459), V(96, 0, -502), V(186, 0, -502) } do
@@ -709,6 +797,11 @@ function Commons.planting()
 		{ "StoreMaple", 188, -575, 0.85 }, { "StoreBirch", 188, -615, 0.8 }, { "StoreOak", 188, -548, 0.9 },
 	} do
 		WB.tree(trees, t[1], t[2], t[3], t[4], 100 + i)
+	end
+	-- (12.3 review) three weeping willows at the lake's edge, standing on its widest grass shelves
+	-- (north-west, east and south), clear of the rock and reed clusters, leaning over the water
+	for i, w in { { -170.5, -650.5, 25 }, { -50.6, -611, 26 }, { -104, -545.3, 24 } } do
+		WB.willow(trees, w[1], w[2], w[3], 120 + i, -0.05)
 	end
 	local beds = WB.model(m, "Beds")
 	-- two flowering dogwoods either side of Town Hall's walk to the lake

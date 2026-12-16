@@ -32,7 +32,7 @@ local SERIF = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontW
 local GREEN = rgb(30, 56, 44)
 local CREAM = rgb(244, 236, 214)
 local BIKE_GREEN = { color = rgb(70, 140, 92), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
-local APRON = { color = rgb(176, 174, 168), finish = Build.Finish.Concrete }
+local APRON = { color = rgb(150, 154, 160), finish = { material = Enum.Material.Concrete } } -- a neutral grey (12.3 review: the warm clean-concrete variant read yellow in the sun)
 local JOINT = { color = rgb(124, 122, 118), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
 local BLUE = { color = rgb(40, 92, 168), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
 local BRICK = { color = rgb(226, 196, 186), finish = Build.Finish.Brick }
@@ -396,14 +396,34 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Parking
 ----------------------------------------------------------------------------------------------------
-local function stalls(parent, x0, x1, zn, zs)
-	-- perpendicular stalls 9 wide from the south end; the first is the accessible stall
+-- (12.3 review) The white wheelchair symbol painted in an accessible stall, centred at (x, z), its top
+-- towards `up` (a unit vector along the ground, away from the driver pulling in): the wheel (a white
+-- ring), then the head, back, seat, leg and arm painted over it.
+local function wheelchairSymbol(parent, x, z, up)
+	local m = WB.model(parent, "WheelchairSymbol")
+	local s = 1.2
+	local right = V(-up.Z, 0, up.X)
+	local function at(u, v) return V(x, 0, z) + up * (u * s) + right * (v * s) end
+	WB.disc(m, "Wheel", at(-0.9, -0.1), 1.75 * s, Y, Y + 0.04, L.paint)
+	WB.disc(m, "WheelHole", at(-0.9, -0.1), 1.3 * s, Y, Y + 0.06, BLUE)
+	WB.disc(m, "Head", at(2.6, -0.5), 0.5 * s, Y, Y + 0.08, L.paint)
+	WB.strip(m, "Back", at(1.8, -0.75), at(-0.5, -0.45), 0.55 * s, Y, Y + 0.08, L.paint)
+	WB.strip(m, "Seat", at(-0.5, -0.7), at(-0.5, 1.2), 0.55 * s, Y, Y + 0.08, L.paint)
+	WB.strip(m, "Leg", at(-0.5, 1.0), at(-2.2, 1.7), 0.5 * s, Y, Y + 0.08, L.paint)
+	WB.strip(m, "Arm", at(1.1, -0.6), at(1.1, 0.8), 0.45 * s, Y, Y + 0.08, L.paint)
+	return m
+end
+
+local function stalls(parent, x0, x1, zn, zs, upX)
+	-- perpendicular stalls 9 wide from the south end; the first is the accessible stall, with the
+	-- symbol facing drivers pulling in (upX: +1 when they drive in towards +X)
 	local k = 1
 	while zs - 9 * k > zn + 3 do
 		paintRect(parent, "StallLine", x0, zs - 9 * k - 0.15, x1, zs - 9 * k + 0.15)
 		k += 1
 	end
 	WB.rect(parent, "AccessibleStall", x0, zs - 8.85, x1, zs - 0.15, Y, Y + 0.02, BLUE)
+	wheelchairSymbol(parent, (x0 + x1) / 2, zs - 4.5, V(upX, 0, 0))
 end
 
 local function accessibleSign(parent, x, z)
@@ -420,7 +440,7 @@ function CP.parking()
 	local west = WB.model(m, "West")
 	for _, p in PLOTS do
 		WB.rect(west, "Lot", LOOP_W[2], p[1], -556, p[2], 0, Y, L.asphalt)
-		stalls(west, LOOP_W[2] + 1, -557, p[1], p[2])
+		stalls(west, LOOP_W[2] + 1, -557, p[1], p[2], 1)
 		accessibleSign(west, -555.7, p[2] - 4.5)
 	end
 	WB.rect(west, "Walkway", -556, PLOTS[3][1], -552, PLOTS[1][2], 0, 0.8, L.walk)
@@ -430,7 +450,7 @@ function CP.parking()
 	WB.rect(east, "Aisle", AISLE[1], PLOTS[3][1], AISLE[2], PLOTS[1][2], 0, Y, L.asphalt)
 	for _, p in PLOTS do
 		WB.rect(east, "Lot", -234, p[1], AISLE[1], p[2], 0, Y, L.asphalt)
-		stalls(east, -233, AISLE[1] - 1, p[1], p[2])
+		stalls(east, -233, AISLE[1] - 1, p[1], p[2], -1)
 		accessibleSign(east, -234.3, p[2] - 4.5)
 	end
 	WB.rect(east, "Walkway", -238, PLOTS[3][1], -234, PLOTS[1][2], 0, 0.8, L.walk)

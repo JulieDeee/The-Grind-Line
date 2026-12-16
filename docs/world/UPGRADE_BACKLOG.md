@@ -266,3 +266,38 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 - Not planned (decided 2026-12-12): a saved delivery queue for routine thank-yous. A thank-you
   still waiting its 20–45 s when the player leaves is simply not sent. One-time progression
   messages (Mr. Collins at level 10) are saved at once and are never lost.
+
+## Westbridge, Milestone 12.3 review (2026-12-16)
+
+- **Bike-lane symbols (approved "eventually"):** white bicycle symbols and arrows on the green
+  bike lanes of the boulevard, Gateway Drive and Commerce Way, at each block start and after each
+  crossing. Flat painted parts like the accessible-stall symbol (TECHNIQUES.md).
+- **Traffic lights (room reserved now):** signal poles go on the corner squares of the boulevard's
+  intersections, about 2.5 studs back from both curbs (x ±27.5 at z −453.5 and −416.5 for Gateway
+  Drive; z −788.5 and −751.5 for Commerce Way), and on the sidewalks at the Service Road (x −415
+  and −385) and Westbridge Loop junctions. All of those spots were checked clear on 2026-12-16.
+  The intersections are 48 × 32 with square corners, which van and box-truck turns already clear.
+- **Turning lanes (no road rebuilding needed):**
+  - *The boulevard:* each direction has 16.8 studs between the median and the bike lane, plus the
+    6-stud median. A left-turn bay at Gateway Drive or Commerce Way comes from shortening the
+    planted median's last 30–40 studs and repainting: a 12-stud through lane and a 10-stud turn
+    bay fit inside today's curbs.
+  - *Gateway Drive and Commerce Way (32 wide):* two 12-stud lanes and two 4-stud bike lanes today.
+    A turn bay at the boulevard means repainting the last 40 studs as 11 + 10 + 11 with the bike
+    lane becoming a shared lane there, or later moving the curb 5 studs into the 5-stud sidewalk
+    and verge (only the curb and sidewalk pieces, not the road).
+- **Maple Creek Trail to the Commons Loop:** the two don't join directly. A rider leaves the trail
+  at the boulevard (x ±30, z −331) and rides about 185 studs of boulevard bike lane, over the
+  bridge and across Gateway Drive, to the loop's south crossing (z −515). A dedicated link (a
+  "Creek Link" path beside the boulevard outside the street trees, with a small timber footbridge
+  beside the main bridge and a marked trail crossing of Gateway Drive) needs your approval.
+- **Water:** Commons Lake and Maple Creek use a part water surface with two drifting ripple layers
+  (the review's option 2, the repeat softened with 19- and 31.5-stud scales). Terrain water would
+  look better up close but costs more on phones; revisit with the phone numbers.
+- **Greybox district films:** Motor Row, Downtown and the other unfinished districts still have
+  their tinted floor films; hide each one (Entrance.markers) as its district is finished, since a
+  film tints anything sunken under it (the produce truck well read orange).
+- **Westbridge night lighting:** the street lamps' lights are on all day in Studio; tie them to a
+  day and night toggle when day and night comes back.
+- **AI material generation:** Studio's material generator failed during 12.3; the clean-concrete
+  and stone looks come from built-in materials for now.

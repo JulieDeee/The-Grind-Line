@@ -40,7 +40,7 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 
 | Group | Assets | Notes |
 |---|---|---|
-| Trees | `StoreBirch`, `StoreMaple`, `StoreOak` (a spreading tree), `StorePine`, `StorePine2`, `StoreDogwood`, `StoreBlossom` | Creator Store leaf trees, normalized: pivot at the base center, no scripts. Dogwood and Blossom are the maple and spreading tree with generated flowers added. `MapMaple` and `MapBirch` are the older code-grown trees. |
+| Trees | `StoreBirch`, `StoreMaple`, `StoreOak` (a spreading tree), `StorePine`, `StorePine2`, `StoreDogwood`, `StoreBlossom` | Creator Store leaf trees, normalized: pivot at the base center, no scripts. Dogwood and Blossom are the maple and spreading tree with generated flowers added. `MapMaple` and `MapBirch` are the older code-grown trees. `StoreWillow` (Westbridge, 12.3) is a weeping willow from the Creator Store (model 357507083, 41 parts), for water's edges only. **Part counts matter:** `StoreMaple`, `StorePine` 2, `StoreOak` 3, `StoreBirch` 39, `StoreWillow` 41, but `StoreDogwood` 211, so the dogwood is for a few feature spots, never rows. |
 | Flowers | `Foxglove`, `Cosmos`, `Daisies`, `Geraniums`, `Asters`, `Petunias`, `Alyssum`; `BlossomWhite`, `BlossomPink`, `BlossomCluster` | AI-generated clumps for beds; the blossoms are for trees. `Salvia` is in `TreeCandidates` because it renders badly. |
 | Shrubs | `Boxwood`, `Hydrangea` | |
 | Yard | `Mailbox`, `Lantern` | |

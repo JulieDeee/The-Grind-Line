@@ -1,6 +1,17 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Nothing is built yet.
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 24,
+2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
+infrastructure, and 12.3d **WB Produce**, the approved commercial benchmark. Next: the other seven
+Commerce Park buildings, starting with Wholesale food distribution (site 31).
+
+**Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
+Commerce Park business gets its **own company name, brand identity, architecture and colour
+palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
+is the quality benchmark, not a template.
+
+**WB Produce supplies** restaurants, caterers, Maple Market, fulfillment work and larger
+distribution contracts.
 
 **Approved:**
 - **The Commons:** the layout, Town Hall, bridge, monument, lake, cycling loop, bandstand, event
@@ -146,6 +157,14 @@ Spoke & Pedal stay connected through the new businesses (section 4).
 **What every commercial building has** (functional, not painted on):
 - **Loading docks:** dock height 4 above the apron, roll-up doors 12 wide × 14 high, bumpers, a
   dock light, a numbered sign, and a level apron at least 40 deep for a van or box truck.
+  - **As built at WB Produce (accepted with the benchmark, 2026-12-16):** a recessed truck well
+    (dock height 3.8) with a 20-stud level pad and a 20-stud ramp (16%) up to the apron, since a
+    fully level 40 can't fit a 3.8 drop inside the plot. Doors 9 wide × 10.8 high with shelters
+    sealing 11.4, sized to the box truck (9.5 wide × 11.5 high). Checked with vans and 24- and
+    30-stud box trucks backed onto every dock: only the bumpers and seals touch; 3.5 studs between
+    parked trucks; 18 studs under the dock canopy; 64 studs from the dock face to the Service
+    Road's far edge (twice a 30-stud truck's length is 60). Later buildings either repeat the well
+    or use a level apron, whichever their plot allows.
 - **Service entrance:** a staff door beside the docks, reachable on foot from the apron.
 - **Ground-level door:** beside the docks, so **a bicycle or a player on foot can use the dock**
   without a ramp. Level 11 jobs start at the pickup counter or this door.

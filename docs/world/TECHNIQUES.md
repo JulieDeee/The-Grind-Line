@@ -220,3 +220,37 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - **Testing swimming where the map has no water:** fill a small block of terrain water far from
   the map during the playtest (`Terrain:FillBlock(..., Enum.Material.Water)`), swim, then fill it
   with air. Play changes don't stay in the place.
+
+## Westbridge (Milestone 12.3)
+
+- **Part water:** a Glass slab (58, 98, 104), 0.32 transparent, a touch reflective, with two
+  drifting ripple textures (`WB.ripples`: Creator Store decal 2295931752, 19- and 31.5-stud tiles
+  that never line up, the larger fainter) moved by one client script. Terrain water can't be used:
+  GrassService clears terrain at server start. Shore shelves are flat discs and rounded strips at
+  slightly different heights, with mud at the waterline.
+- **Tinted floor films tint what's below them:** a transparent coloured film over a sunken area
+  (the greybox district colours) colours everything under it. Hide a district's film as soon as
+  its area is finished (`Entrance.markers`), or every colour test there lies.
+- **Grey concrete in this light:** the warm sun and colour correction turn `GL_CleanConcrete`
+  beige. Plain Concrete with a cool-neutral grey (about 144–150, 148–154, 154–160) reads grey.
+- **Cutting the ground for a recessed area:** `Build.cut` the ground and apron round a truck well,
+  then extend any face that lines up with the cut (the dock face) a few hundredths past it, or the
+  ground's cut face shows through as grass.
+- **Painted symbols:** the accessible-stall wheelchair symbol is flat discs and strips stacked
+  0.02 apart (white on blue), non-colliding and shadowless. Bike-lane symbols will follow the same
+  pattern.
+- **Raised letters and signs:** `WB.signText` on a slim board, TextScaled with a fixed pixels per
+  stud, and the text checked from each side it's read from (a mirrored SurfaceGui reads backwards).
+- **The recreational trail-sign standard (`WB.trailSign`):** two square dark-walnut posts (0.7
+  thick) with gabled caps, a walnut top and bottom rail, and the dark green board (30, 56, 44)
+  with cream serif lettering (244, 236, 214) mounted between the posts, clear of the lettering.
+  Use it for Maple Creek Trail and every trail after it, Brookhaven's included.
+- **Street lamps:** dark cast iron everywhere (the StreetLamp's own texture tinted 40, 40, 42);
+  the bronze finish is for the bridge's lanterns alone (`WB.lamp(..., true)`).
+- **Asphalt:** Westbridge roads use `GL_RoadAsphalt1` at (146, 146, 148): fine aggregate, almost
+  no cracks. Maplewood's cracked `GL_Asphalt` is unchanged and shared, so never edit the variant.
+- **Clearance scans:** before planting near a road, raycast upward along each lane at a van's and
+  a box truck's height; before calling a dock usable, place truck-sized boxes against each dock
+  and list what they overlap (only the bumpers and seals should).
+- **Bank planting without disturbing an approved shape:** give the new planting its own random
+  sequence (`Random.new(77)`) so the approved waterline (`Random.new(12)`) comes out the same.

@@ -21,7 +21,7 @@ local rgb = WB.rgb
 -- Finishes matched to Maplewood (measured in the place, 2026-12-15).
 WB.Look = {
 	walk = { color = rgb(163, 167, 174), finish = { material = Enum.Material.Concrete } }, -- sidewalks
-	asphalt = { color = rgb(128, 128, 130), finish = { material = Enum.Material.Asphalt, variant = "GL_Asphalt" } },
+	asphalt = { color = rgb(146, 146, 148), finish = { material = Enum.Material.Asphalt, variant = "GL_RoadAsphalt1" } }, -- (12.3 review) fresh, fine-aggregate asphalt; Maplewood's cracked GL_Asphalt looked too weathered for Westbridge
 	paint = { color = rgb(225, 225, 220), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
 	yellow = { color = rgb(214, 176, 62), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false },
 	pavers = { color = rgb(196, 188, 172), finish = { material = Enum.Material.Pavement } }, -- the park's paths
@@ -102,10 +102,18 @@ function WB.roundRect(x0, z0, x1, z1, r, per)
 end
 
 -- The Maplewood street lamp (StreetLamp, 13 studs) with its warm light.
-function WB.lamp(parent, at, scale)
+-- A street lamp with its light. (12.3 review) Westbridge's are dark cast iron (the lamp's own texture,
+-- tinted); bronze = true keeps the asset's bronze, which is reserved for the bridge's lanterns.
+local LAMP_IRON = rgb(40, 40, 42)
+function WB.lamp(parent, at, scale, bronze)
 	scale = scale or 1
 	local post = Scene.place(parent, "StreetLamp", CFrame.new(at.X, at.Y or 0, at.Z), scale)
 	if not post then return end
+	if not bronze then
+		for _, d in post:GetDescendants() do
+			if d:IsA("MeshPart") then d.Color = LAMP_IRON end
+		end
+	end
 	local bulb = Build.part(post, "Bulb", V(0.5, 0.5, 0.5), CFrame.new(at.X, (at.Y or 0) + 11.6 * scale, at.Z), { transparency = 1, collide = false, shadow = false })
 	local light = Instance.new("PointLight")
 	light.Color = rgb(255, 206, 150)
@@ -252,6 +260,98 @@ function WB.setAside(inst, group)
 	local g = keep:FindFirstChild(group) or Instance.new("Folder", keep)
 	g.Name = group
 	inst.Parent = g
+end
+
+-- (12.3 review) Faint moving ripples on part water: two tinted, nearly clear ripple textures on the
+-- top face, drifting different ways. Workspace.WestbridgeWaterRipples (a small client-only script,
+-- made here if missing) scrolls every texture tagged WestbridgeRipple, 20 times a second.
+local RIPPLE_IMAGE = "rbxassetid://2295931746" -- Creator Store decal 2295931752 (the review's water option 2; option 3, decal 6388559568, was the first pick)
+local RIPPLE_SCRIPT = [[
+-- Westbridge water: scrolls the ripple textures on Commons Lake and Maple Creek (client only, cheap).
+-- Made by tools/westbridge-build (WB.ripples); not part of the Rojo project.
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local acc = 0
+RunService.Heartbeat:Connect(function(dt)
+	acc += dt
+	if acc < 0.05 then
+		return
+	end
+	acc = 0
+	local t = os.clock()
+	for _, tex in CollectionService:GetTagged("WestbridgeRipple") do
+		local su, sv = tex:GetAttribute("SpeedU") or 0, tex:GetAttribute("SpeedV") or 0
+		tex.OffsetStudsU = (t * su) % tex.StudsPerTileU
+		tex.OffsetStudsV = (t * sv) % tex.StudsPerTileV
+	end
+end)
+]]
+-- flow: an added drift along X (U on a top face), studs a second, for running water.
+function WB.ripples(part, flow)
+	-- two scales that never line up (19 and 31.5), the larger fainter, so the repeat is hard to see
+	for _, layer in { { tile = 19, clear = 0.76, su = 0.7, sv = 0.3 }, { tile = 31.5, clear = 0.87, su = -0.4, sv = 0.55 } } do
+		local t = Instance.new("Texture")
+		t.Name = "Ripples"
+		t.Face = Enum.NormalId.Top
+		t.Texture = RIPPLE_IMAGE
+		t.Color3 = WB.rgb(255, 255, 255)
+		t.StudsPerTileU = layer.tile
+		t.StudsPerTileV = layer.tile
+		t.Transparency = layer.clear
+		t:SetAttribute("SpeedU", layer.su + (flow or 0))
+		t:SetAttribute("SpeedV", layer.sv)
+		t:AddTag("WestbridgeRipple")
+		t.Parent = part
+	end
+	if not workspace:FindFirstChild("WestbridgeWaterRipples") then
+		local s = Instance.new("Script")
+		s.Name = "WestbridgeWaterRipples"
+		s.RunContext = Enum.RunContext.Client
+		s.Source = RIPPLE_SCRIPT
+		s.Parent = workspace
+	end
+	return part
+end
+
+-- (12.3 review) The recreational trail sign, the standard for Maple Creek Trail and its extensions
+-- (Brookhaven too): two square dark-walnut posts with gabled caps, the dark green board with cream
+-- lettering mounted between them in a walnut frame. at = the ground under its middle; alongZ = the
+-- board runs along Z (lettered on both faces, read from +X and -X), else along X.
+local WALNUT = { color = rgb(72, 50, 34), finish = Build.Finish.Wood }
+local WALNUT_CAP = { color = rgb(56, 38, 26), finish = Build.Finish.Wood }
+function WB.trailSign(parent, at, alongZ, text, board, letters, font)
+	local m = WB.model(parent, "TrailSign")
+	local base = CFrame.new(at) * (alongZ and CFrame.new() or CFrame.Angles(0, math.pi / 2, 0))
+	local function put(name, size, x, y, z, props, turn)
+		return Build.part(m, name, size, base * CFrame.new(x, y, z) * (turn or CFrame.new()), props)
+	end
+	for _, z in { -2.65, 2.65 } do
+		put("Post", V(0.7, 5.6, 0.7), 0, 2.8, z, WALNUT)
+		put("CapPlate", V(0.9, 0.16, 0.9), 0, 5.68, z, WALNUT_CAP)
+		local wedge = { class = "WedgePart", color = WALNUT_CAP.color, finish = WALNUT_CAP.finish }
+		put("Cap", V(0.9, 0.34, 0.45), 0, 5.93, z - 0.225, wedge)
+		put("Cap", V(0.9, 0.34, 0.45), 0, 5.93, z + 0.225, wedge, CFrame.Angles(0, math.pi, 0))
+	end
+	put("TopRail", V(0.36, 0.3, 4.6), 0, 5.15, 0, WALNUT)
+	put("BottomRail", V(0.36, 0.3, 4.6), 0, 2.85, 0, WALNUT)
+	local b = put("Board", V(0.2, 2.0, 4.6), 0, 4.0, 0, { color = board or rgb(30, 56, 44) })
+	for _, f in { Enum.NormalId.Left, Enum.NormalId.Right } do
+		WB.signText(b, f, text, font, letters or rgb(244, 236, 214), 40)
+	end
+	return m
+end
+
+-- A weeping willow (GrindLineAssets.StoreWillow, base at its pivot) `height` tall at (x, y, z).
+function WB.willow(parent, x, z, height, seed, y)
+	local src = game:GetService("ServerStorage").GrindLineAssets:FindFirstChild("StoreWillow")
+	if not src then return nil end
+	local r = Random.new(seed)
+	local m = src:Clone()
+	local _, size = m:GetBoundingBox()
+	m:ScaleTo(m:GetScale() * height / size.Y)
+	m:PivotTo(CFrame.new(x, (y or 0) - height * 0.05, z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0)) -- sunk to hide the forked root flare
+	m.Parent = parent
+	return m
 end
 
 -- The finished Westbridge root (Workspace.Westbridge) and one area model inside it.

@@ -6,11 +6,12 @@ Each builder checks the place id and refuses to run anywhere else. They live in 
 
 | File | What it builds |
 |---|---|
-| `WB.luau` | Shared helpers: looks (finishes), strips, paths, rounded rectangles, lamps, benches, trees, flower beds, hedges, crosswalks, signs, `setAside` for greybox pieces |
+| `WB.luau` | Shared helpers: looks (finishes), strips, paths, rounded rectangles, lamps (dark iron; `bronze` for the bridge only), benches, trees, weeping willows, flower beds, hedges, crosswalks, signs, the recreational trail sign (`WB.trailSign`, the standard for every trail), water ripples, `setAside` for greybox pieces |
 | `Commons.luau` | Westbridge Commons: lake, cycling loop, event lawn with bandstand, club plaza with pavilion, walking paths, planting, crosswalks |
 | `TownHall.luau` | Westbridge Town Hall: brick and limestone hall, portico, clock tower, step-free ramp, lobby, municipal counter, records room |
 | `Entrance.luau` | Bridge and entrance, run in this order: Creek (deepened, banks, rocks, reeds), Bridge (stone arch, parapets, lamps), Monument ("Welcome to Westbridge"), Trail (Maple Creek Trail and its crossing), Markers (finished areas' greybox floor films hidden, labels kept), Boulevard (road, paint, medians, sidewalks, lamps, street trees) |
-| `CommercePark.luau` | Commerce Park infrastructure, run in this order: Plots (old sites set aside, new greybox markers, nearby greybox trimmed back from the wider roads), Roads (Gateway Drive and Commerce Way 32 wide, Service Road 24, Westbridge Loops 22, truck turning circle, paint, crosswalks, curb ramps), Walks, Aprons (loading aprons flush with the Service Road), Parking, Streetscape (lamps, street trees, Commerce Park and truck-route signs) |
+| `CommercePark.luau` | Commerce Park infrastructure, run in this order: Plots (old sites set aside, new greybox markers, nearby greybox trimmed back from the wider roads), Roads (Gateway Drive and Commerce Way 32 wide, Service Road 24, Westbridge Loops 22, truck turning circle, paint, crosswalks, curb ramps), Walks, Aprons (loading aprons flush with the Service Road), Parking (with an accessible stall and its painted symbol per lot), Streetscape (lamps, street trees, Commerce Park and truck-route signs) |
+| `Produce.luau` | WB Produce, the Commerce Park benchmark (plot 5), run in this order: Site (truck well, forecourt, planting; **after CommercePark Aprons**, since it cuts the apron), Shell (walls, roofs, bands and signs, glazing, canopy, awning), Docks (four docks: shelters, bumpers, levelers, doors, numbers, signals, lights, the van door), Interior (racking, sorting, the courier bay and pickup cage, reception, offices, pickup hall, service points) |
 
 ## How to run
 
@@ -29,6 +30,7 @@ local ok, err = pcall(function()
 	-- require(kit.Entrance).build("Creek") -- then Bridge, Monument, Trail, Markers, Boulevard
 	-- require(kit.TownHall).build()
 	-- require(kit.CommercePark).build("Plots") -- then Roads, Walks, Aprons, Parking, Streetscape
+	-- require(kit.Produce).build("Site") -- then Shell, Docks, Interior (Site after CommercePark Aprons)
 end)
 if rec then CHS:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
 kit:Destroy()
@@ -48,7 +50,10 @@ Each section replaces its own old copy when run again, so a section can be rebui
 - Greybox volumes that a finished building replaces are moved, not deleted, to
   `ServerStorage.GreyboxReplaced/<area>`.
 - Water is a glass "part water" slab: GrassService clears terrain at server start, so terrain
-  water would vanish in play (see UPGRADE_BACKLOG.md).
+  water would vanish in play (see UPGRADE_BACKLOG.md). Its ripples (`WB.ripples`) are two drifting
+  texture layers, animated on the client by Workspace.WestbridgeWaterRipples.
+- Each Commerce Park business has its own company name, colours and architecture (12.3 review):
+  WB Produce is the quality benchmark, not a template. No business is named after Westbridge.
 - Road widths are sized for the game's vehicles (Config/Traffic: the delivery van is 8.7 studs
   wide, 7.8 high, 19.9 long; a box truck at the same scale is about 9.5 wide and 11.5 high):
   truck routes have 12-stud lanes, and trees beside or between lanes are oaks or set back, so

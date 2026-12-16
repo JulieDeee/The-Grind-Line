@@ -226,6 +226,22 @@ The third district, and the last one needed for the public launch.
   - property maintenance, commercial property services, real estate support and property
     management;
   - high-value deliveries and recurring residential contracts.
+- **Maple Creek Trail extension (Confirmed requirement, added 2026-12-16; not built yet):** extend
+  Maple Creek Trail from Westbridge into Brookhaven, creating a continuous scenic recreational
+  cycling and pedestrian network. The trail passes through:
+  - parks and greenbelts;
+  - lakes and waterfronts;
+  - tree-lined residential neighborhoods;
+  - scenic bridges and natural areas;
+  - rest areas with benches and decorative lighting.
+
+  It supports Cycling Club events, long-distance challenges, Fitness XP and social group rides.
+  Its signs follow the recreational trail-sign standard set on Maple Creek Trail (square
+  dark-walnut posts with gabled caps; the dark green board with cream lettering mounted between
+  them; TECHNIQUES.md). **Connection point reserved in Westbridge:** the trail's east end (x 580,
+  z −335 to −327, on the greenbelt south of Maple Creek) heads straight east along the creek toward
+  the Brookhaven reserve (x 760 onward). The strip from x 580 to 760 along the creek is kept free of
+  buildings, and the trail's west end (x −580) is kept open the same way for later districts.
 
 | Level | Major opportunity (Proposed; set in Brookhaven's own design plan) |
 |---|---|
@@ -409,10 +425,11 @@ Customizable ringtones, as the first part of a phone personalization system. Not
 | 12.1 | **Westbridge Master Blueprint**: planning only, no construction | **Approved 2026-12-15** ([WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md)): north of Maplewood, 1,200 × 940 (subject to greybox testing), skyline moved behind Westbridge, Maple Creek and the bridge, the six districts, Brookhaven east, the west kept for Belmont and Rosewood Hills, all street names |
 | 12.2 | **Westbridge Greybox**: roads, sidewalks, bike lanes, creek, bridge, district boundaries and 30 numbered sites as simple blocks, in the testing copy (Grind Line Test) only | **Approved 2026-12-15** ([WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md)): layout, Gateway Drive move, Enterprise Center landmark, Bridge Square, Commons Lake and loop, the six moved trees, all names, 1,200 × 940. The 30-site inventory is provisional (each building reviewed in its phase). Phone performance stays open until measured. Streaming test run in Studio 2026-12-15 (Grind Line Test only). On the phone, today's setting A (3,000 / 3,000) beat setting C (400 / 800): about 5–8% less memory, shorter frames, no freezes. **Setting A approved and kept; investigation closed; stand-ins removed; clean greybox saved as Grind Line Test version 20** ([WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md)) |
 | 12.3 | **Westbridge Commons and Commerce Park construction plan**: buildings, interiors, Level 11 work, pay, XP, travel allowances and customer introductions | **Approved with conditions 2026-12-15** ([MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)). Each business gets its own architectural identity. **Produce Distribution is the first commercial benchmark**, with screenshots for your approval before the other commercial buildings. The Commons infrastructure and the benchmark start once the streaming results are accepted. Level 11 economy: XP thresholds and the accumulated-XP rule approved; **$125 per work minute (job pay about $190–500) provisionally approved**, aiming at about 50% more an hour than average Maplewood play; individual payments are final after the real Creator Hub job times ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)). The clothing wholesaler, bicycle parts supplier and printer are kept on new sites 33–35 |
-| 12.3a | Westbridge Commons infrastructure | Next, once phone performance is accepted |
-| 12.3b | Westbridge Bridge and entrance | After 12.3a |
-| 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | After 12.3b |
-| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | After 12.3c; **brought to you for visual approval before the other commercial buildings** |
+| 12.3a | Westbridge Commons infrastructure | Built (Grind Line Test version 21): lake, cycling loop, event lawn and bandstand, club plaza, paths, planting, crosswalks, Town Hall. Three weeping willows added at the lake after the review (version 24) |
+| 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard** |
+| 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | Built (version 23); roads widened for trucks; neutral grey aprons and painted accessible stalls after the review. Room for future traffic lights and turning lanes checked and reserved without road rebuilding (UPGRADE_BACKLOG.md) |
+| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours** |
+| 12.3f | The other seven Commerce Park buildings | Next: Wholesale food distribution (site 31), each design shown to you first |
 | 12.4 onward | Westbridge construction, levels 11–20, area by area | Proposed |
 | Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |
 | Final | Integrated testing, optimization, monetization and public launch preparation | Proposed |
