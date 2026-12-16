@@ -92,8 +92,45 @@ The shared building pieces (walls with openings, racking, bollards, lights, chai
 are now in the Commerce Park kit, so the remaining buildings reuse them. The greybox labels on the
 unbuilt sites no longer carry "Westbridge …" names: they read "own name to come".
 
-Next, once you approve Keystone Foods: the next Commerce Park building, Linen supply (site 32),
-shown to you first.
+**Brightwater Linen (site 32), built 2026-12-16 in Grind Line Test version 29, for review.** A
+linen service: it rents out, collects and delivers tablecloths, napkins, towels, sheets and
+uniforms; the laundry next door washes them.
+- **Its own look:** white precast concrete panels with fine reveals on a charcoal plinth; a silver
+  barrel-vault roof with three skylights along the crown, its arched ends and gutters in deep teal;
+  tall slot windows; a lower-case "brightwater" wordmark and a teal wave badge. Palette: white,
+  deep teal, sea glass, light timber. Unlike WB Produce's flat roof and Keystone's sawtooth roof
+  and brick.
+- **Loading:** a loading court recessed under the west arch, with three docks in a truck well
+  (dock 1 takes soiled returns, docks 2 and 3 send clean linen out), soft shelters and strip
+  curtains; a ground-level van door on the south side with its own lane.
+- **Inside:** a soiled-linen room; clean dispatch lanes with linen carts; racking of wrapped linen
+  bales printed Bath Towels, Bed Sheets and Table Linen, with aisles 13 wide and aisle signs;
+  packing tables, a hanging rail of cloths and uniforms, folded-linen shelves, the forklift bay and
+  the fleet bay.
+- **Front:** a two-storey glass entrance under a white canopy with a timber soffit, facing the east
+  car park; the linen counter and a dressed table display, offices, and a meeting room upstairs.
+  Layered planting beds, a monument sign, bike hoops and a bench, oaks and maples.
+- **Reused:** the Commerce Park kit (walls, racking, forklift, pallet jack, bollards, lights,
+  chairs, bike hoops) and Keystone's ribbed cladding for the roof. New: four linen images.
+
+**Functional checks (2026-12-16):**
+
+| Check | Result |
+|---|---|
+| A box truck (9.5 wide, 11.5 high, 35 long) at each of the three docks | Clear on the pad and the ramp, checked against the exact shapes; dock height 3.8 |
+| A van (8.7 × 7.8 × 19.9) in the van bay | Clear; the lane is 32 deep, so a van can swing round and back up to the door |
+| The forklift (3.9 × 10.8) in both aisles | 13 wide; clear end to end from the floor to 16.6 (a raised mast at the top beam level with a load) |
+| The cross aisle | 11.75 wide between the soiled-linen room and the racks; the forklift bay sits at its dead end |
+| The dock doors | 9 × 10; docks 2 and 3 open behind strip curtains, dock 1 closed between loads |
+| The soiled room's cart door, the van door and the front doors | Clear |
+
+**Still to test once the mechanics exist:** a truck reversing into each dock; linen carts rolled
+onto a truck across a leveler; the forklift turning into each aisle and placing a bale at the top
+level; a van backing up to the van door; walking routes for collecting and returning linen at the
+counter.
+
+**Reserved for gameplay** (inert markers): the linen counter, deliveries, soiled returns, the
+fleet bay, both picking aisles, the forklift bay and the packing area.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -392,8 +429,11 @@ system (confirmed 2026-12-16).
 - **Skill:** Cleaning.
 
 ### 32. Linen supply
-- **Design:** the laundry's neighbour and partner: matching pale brick, with a canopy over the
-  delivery bays.
+- **Built as Brightwater Linen, for review (version 29):** see the top of this plan. It has its
+  own white, teal and silver identity rather than the laundry's pale brick.
+- **Future gameplay** (each part needs its own approval): collecting soiled linen from
+  restaurants, caterers and the Community Center; clean linen deliveries; order picking from the
+  bales; van rounds; working with the laundry next door.
 - **Inside:** shelves of folded linen, a packing table and a rack of hanging cloths.
 - **Level 11:** **Fresh linen delivery:** tablecloths and towels to the Community Center and Town
   Hall.
@@ -594,6 +634,9 @@ call or message at a time:
 - **Checkpoint, version 28 (2026-12-16), Keystone approved:** Westbridge 9,842 parts and 165
   lights; the whole map 23,673 parts and 294 lights. Keystone Foods is 1,595 parts (727 outside,
   868 inside) and 26 lights; Commerce Park 3,801. The follow-ups added 40 parts and no lights.
+- **Checkpoint, version 29 (2026-12-16), Brightwater Linen built:** Westbridge 11,132 parts and
+  193 lights; the whole map 24,961 parts and 322 lights. Brightwater Linen is 1,284 parts (626
+  outside, 658 inside) and 28 lights, a fifth fewer parts than Keystone; Commerce Park 5,088.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16). Meshes, materials,
   textures and the shared kit pieces are reused wherever that keeps the quality.
