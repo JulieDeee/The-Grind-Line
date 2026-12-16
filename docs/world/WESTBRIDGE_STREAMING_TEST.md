@@ -4,10 +4,14 @@
 - **Studio part:** run 2026-12-15 in **Grind Line Test only**.
 - **Phone comparison:** done 2026-12-15. Setting C was tested as Grind Line Test version 16 and
   setting A as version 18, both with the same stand-in buildings.
-- **Recommendation: keep setting A** (today's 3,000 / 3,000), section 7. Server Authority stays
-  off.
-- **Stand-ins:** still in Grind Line Test. They're removed once you accept the comparison
-  (section 5).
+- **CLOSED 2026-12-15: setting A (3,000 / 3,000) approved and kept.** The streaming investigation
+  is closed for this stage of development. No further streaming tests or API permissions are
+  needed now. Server Authority stays off.
+- **Cleaned up 2026-12-15:**
+  - **Removed:** all 31 stand-ins (28,618 parts) and the five test attributes.
+  - **Checked:** 13,926 parts, the same as before the test; the greybox's 304 parts and labels are
+    kept.
+- **Checkpoint:** saved as **Grind Line Test version 20**, "clean Westbridge greybox".
 
 **Ground rules:**
 - **Grind Line Test only.** Every script checks the place before it changes anything. The live
@@ -313,6 +317,6 @@ print("Streaming back to", ws.StreamingMinRadius, ws.StreamingTargetRadius, ws.S
 - **If memory becomes a problem on a lower-memory phone later,** the next things to try are Roblox's
   SLIM distant models or a middle radius. Each would be its own test, with your approval.
 
-**Next, once you accept the comparison:** remove the stand-ins and the test labels from Grind Line
-Test (section 5's rollback; the streaming values are already back at A), save, and start the
-approved 12.3 construction sequence.
+**Done 2026-12-15:** you approved keeping setting A. The stand-ins and test labels were removed,
+and the clean greybox was saved as Grind Line Test version 20. Phone checks continue at the major
+12.3 construction checkpoints, against this section's numbers.

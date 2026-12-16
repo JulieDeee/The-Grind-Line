@@ -463,7 +463,11 @@ checkpointed (commit and tag) once tested.
 
 - **Phone performance:**
   - Maplewood's (B1);
-  - the greybox's, recorded when measured.
+  - Westbridge's: streaming setting A measured with a full-size stand-in Westbridge (about
+    1,300 MB, about 17 ms; [WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md)), then
+    re-measured at each major construction checkpoint.
+- **Saving the accumulated-XP rule:** a one-time save update when Westbridge opens (section 5),
+  tested in Grind Line Test first.
 - **Multiplayer:** two-player checks (B3, O6, O15).
 - **Saving and shutdown:** the persistence and shutdown checks (O8, O9).
 - **Movement validation before launch (security):** the server-side checks required before
