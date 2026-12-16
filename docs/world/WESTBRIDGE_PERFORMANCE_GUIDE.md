@@ -60,7 +60,18 @@ inside its warehouse.
 furniture; turning off tree-line or other approved shadows; changing the lighting; lowering the
 graphics quality. The quality level is never set by a script.
 
+**Light effects run only near the player.** Westbridge's particle effects carry the tag
+`NearOnlyEffect`. The game switches them off beyond 300 studs (Config/Scenery `NearOnly`, run by
+SceneryController, the fountain's method). Star Laundry's steam is the first. New effects use the
+same tag.
+
 ## Results
+
+### Version 31 (2026-12-16): Star Laundry approved
+
+- **Counts unchanged:** the approval checks moved carts, tables and pallets only, so Star Laundry
+  is still 1,609 parts and 24 lights.
+- **The steam** now runs only within 300 studs: on near the building, off from Maplewood's park.
 
 ### Version 30 (2026-12-16): Star Laundry built
 

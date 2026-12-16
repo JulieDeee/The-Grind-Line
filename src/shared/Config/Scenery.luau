@@ -95,4 +95,13 @@ Scenery.Butterflies = {
 	SHOW_WITHIN = 80,
 }
 
+-- (12.3) Light effects in Westbridge that run only while you're near, like the fountain: any
+-- particle emitter tagged TAG (Star Laundry's two steam plumes, 3 faint puffs a second each) is
+-- switched on within SHOW_WITHIN studs of the camera and off beyond it.
+Scenery.NearOnly = {
+	TAG = "NearOnlyEffect",
+	SHOW_WITHIN = 300,
+	CHECK_EVERY = 0.5, -- seconds
+}
+
 return Scenery

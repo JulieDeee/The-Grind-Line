@@ -5,7 +5,9 @@
 --     lands;
 --   * a light breeze that the lawn grass bends in, and the trees near you leaning and swaying a
 --     little with it (only the nearest ones, so it costs little however many trees there are);
---   * butterflies fluttering over the park's flower beds and now and then settling on a flower.
+--   * butterflies fluttering over the park's flower beds and now and then settling on a flower;
+--   * (12.3) light effects tagged near-only, such as Star Laundry's steam, running only while
+--     you're near them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -393,6 +395,40 @@ local function startButterflies(folder: Folder)
 	end)
 end
 
+-- Effects that run only near you ----------------------------------------------------------------
+
+-- (12.3) Particle emitters tagged NearOnly (Star Laundry's steam plumes) are switched on only while
+-- the camera is within SHOW_WITHIN of them, as the fountain is. With streaming they come and go,
+-- so the tagged list is read afresh at each check.
+local CollectionService = game:GetService("CollectionService")
+
+local function startNearOnly()
+	local cfg = Scenery.NearOnly
+	while true do
+		local from = cameraPosition()
+		for _, inst in CollectionService:GetTagged(cfg.TAG) do
+			if not inst:IsA("ParticleEmitter") then
+				continue
+			end
+			local emitter = inst :: ParticleEmitter
+			local holder = emitter.Parent
+			local at: Vector3? = nil
+			if holder and holder:IsA("BasePart") then
+				at = (holder :: BasePart).Position
+			elseif holder and holder:IsA("Attachment") then
+				at = (holder :: Attachment).WorldPosition
+			end
+			if at then
+				local near = (at - from).Magnitude <= cfg.SHOW_WITHIN
+				if emitter.Enabled ~= near then
+					emitter.Enabled = near
+				end
+			end
+		end
+		task.wait(cfg.CHECK_EVERY)
+	end
+end
+
 function SceneryController.Start()
 	local folder = Instance.new("Folder")
 	folder.Name = "LocalScenery"
@@ -400,6 +436,7 @@ function SceneryController.Start()
 	task.spawn(startFountain, folder)
 	task.spawn(startSway)
 	task.spawn(startButterflies, folder)
+	task.spawn(startNearOnly)
 end
 
 return SceneryController

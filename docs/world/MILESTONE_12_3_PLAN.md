@@ -3,8 +3,9 @@
 **State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 30,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
-Foods** and **Brightwater Linen** (both approved) and **Star Laundry** (shown for review), all
-below. The WB Produce
+Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
+31 has Star Laundry's approval checks). Next: site 7, **The Copper Spoon Catering Co.**, its
+concept shown for approval before construction. The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -137,8 +138,12 @@ counter.
 **Reserved for gameplay** (inert markers): the linen counter, deliveries, soiled returns, the
 fleet bay, both picking aisles, the forklift bay and the packing area.
 
-**Star Laundry (site 6), built 2026-12-16 in Grind Line Test version 30, shown for review.** The
-commercial laundry processing plant, Brightwater Linen's partner next door: it sorts, washes,
+**Star Laundry (site 6), built 2026-12-16 in Grind Line Test version 30; approved and complete
+the same day** (the traditional industrial architecture, tall windows, tan brick, royal blue trim
+and red-star branding are to be kept, with the windows, landscaping, machines and details as
+built; no blinds and no vegetation removed unless phone testing finds a real performance problem).
+The subtle steam effect is approved. The approval checks are below. The commercial laundry
+processing plant, Brightwater Linen's partner next door: it sorts, washes,
 dries, irons, folds and packs the linen Brightwater collects and sends it back clean, and keeps
 its own customers (Threads' garments, the Community Center's towels).
 - **Its own look:** a buff-brick daylight factory with brick pilasters, tall steel-framed windows
@@ -195,6 +200,87 @@ pickup at the counter; sorting and folding on foot.
 
 **Reserved for gameplay** (inert markers): the laundry counter, soiled intake, the linen transfer,
 the wash floor, the ironer, folding, packing, clean dispatch and the forklift bay.
+
+**Approval checks (2026-12-16, Grind Line Test version 31).** Asked for before the checkpoint; no
+decorative changes. The layout fixes moved only carts, sorting tables and the two staged pallets,
+and the part count is unchanged.
+
+*Clearance.* A walkability map of the whole floor (a player-sized box tested every half stud)
+found the tight spots, and they were fixed:
+- **The wash floor:** three carts stood in the middle of the aisle between the washers and the
+  dryers, leaving about 2.4 either side. They now stand against the washers they empty.
+- **Sorting:** 2.7 between the bins and the sorting tables. The tables moved 0.8, and the soiled
+  carts now stand at the washers' loading doors.
+- **The ironer's feed side:** two carts stood in front of the feed table. They now stand against
+  the wall.
+- **Folding:** two carts stood in the aisle between the table rows. They now stand in the gaps
+  between the tables.
+- **The outbound pallets** at docks 2 and 3 had a cart right behind them, so the forklift couldn't
+  line up. The pallets now stand just inside the strip curtains, with the carts beside them.
+
+| Aisle (at table-top height) | Clear width |
+|---|---|
+| Sorting bins to the sorting tables | 3.5 |
+| Sorting tables to the carts at the washers' loading doors | 3.6 |
+| Carts at the washers to the dryers | 5.0 |
+| Behind the dryers to the ironer | 5.2 |
+| The ironer's feed table to the carts by the wall | 3.7 |
+| Between the folding rows | 5.6 |
+| Folding to the packing tables | 8.6 |
+| The barrier wall to the first folding row | 4.0 |
+| Behind the drop-off counter | 6.0 |
+
+**Result:** with the doors open, a player can walk to every room, every dock door, the transfer door,
+the front entrance and the staff door. All 36 machines and workstations can be reached, each with a
+working spot at least 3 wide. The forklift can line up behind each staged pallet; a player can walk
+in beside them at docks 2 and 3, and the hand-wash door's clean side is clear.
+
+*Clean and soiled kept apart.* With the interior doors shut, there's no gap of even 1 stud between
+the two sides: the barrier wall is unbroken, and the washers pass through it.
+- **Soiled linen** comes in only at dock 1 and the linen transfer door, and is loaded only from
+  the soiled side.
+- **Clean linen** comes out of the washers on the clean side and leaves only through docks 2 and 3.
+- **The only crossing** is the staff door with the hand-wash sink. Every cart is marked Soiled or
+  Clean, so a future job can keep them on their own side.
+
+*The linen transfer entrance.* The transfer door, 10 wide and 9.2 high, opens onto the soiled side.
+It faces Brightwater's van door straight across the yard, 46 apart and in line. Both doors have a
+ramp up to the floor, and only bollards flank the openings.
+- **Clear:** checked for a van (8.7 × 7.8 × 19.9), and on foot with a cart or pallet jack.
+- **Transport jobs:**
+  - **Soiled run:** Brightwater's bagged returns, by van or cart, from its van door to this door.
+  - **Clean run:** wrapped pallets and carts by truck, from Star Laundry's docks 2 and 3 to
+    Brightwater's clean docks, never through the transfer door.
+
+*Machines and workstations are labelled* for the jobs to come (attributes in the builder; nothing
+visible):
+- `Station`: Washer, WasherLoadDoor, Dryer, FlatworkIroner, SortTable, SortBin, FoldTable,
+  PackTable, StretchWrapper, Scale, HandWash, Boiler, GarmentPress, DropOffCounter, LinenCart.
+- `StationNumber`: washers 1–4, dryers 1–5 and so on.
+- `Area`: Soiled, Clean, Barrier, BoilerRoom or Office.
+- **Also:** the washers record that they load from the soiled side and unload to the clean side;
+  the bins record their linen type (Towels, Sheets, TableLinen, Uniforms).
+- **Not used:** `PlaceId`, which marks service points, and `JobType`.
+
+*Laundry cycles let players multitask* (the design rule for the future jobs; pay and XP come to you
+for approval):
+- **A machine runs on its own once loaded.** Loading a washer starts its cycle and frees the player
+  at once, to sort the next batch, load another washer, move a finished load to a dryer, iron or
+  fold.
+- **Four washers and five dryers** let loads overlap, so there is always something to do while
+  machines run.
+- **Each machine shows its state at a glance** (idle, running with time left, done): on its front
+  display, from across the floor, and on the phone.
+- **A finished load waits safely in its machine:** nothing spoils, and doing another task first is
+  never penalised.
+- **No task means watching a timer:** cycles are kept short (set with the real job times), and pay
+  is for the work done, not for time spent waiting.
+- **Each machine keeps its own load** (by its station number), so several cycles run at once, and
+  in multiplayer a load belongs to whoever put it in.
+
+*The steam* is two particle emitters with 3 faint puffs a second each. They now run only while a
+player is within 300 studs (the fountain's method, in SceneryController), so they cost nothing from
+farther away.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -473,7 +559,8 @@ system (confirmed 2026-12-16).
 - **Vehicles and cargo:** bicycle with small boxes (11), pickup (13), box truck pallets (18).
 
 ### 6. Commercial laundry
-- **Built as Star Laundry (version 30, 2026-12-16), shown for review:** see the top of this plan.
+- **Built as Star Laundry (version 30, 2026-12-16), approved and complete (approval checks in
+  version 31):** see the top of this plan.
   Buff brick, cobalt and a red star, with a clerestory monitor and steam stacks. The design notes
   below were the starting brief.
 - **Role (confirmed 2026-12-16):** a separate commercial laundry processing facility, Brightwater
@@ -721,6 +808,10 @@ call or message at a time:
   Still no Westbridge light casts a shadow. Draw calls 59–334 without shadows; the
   Service Road view about 999,000 triangles (950,000 at version 29), after the barrier-wall fix
   above. Details in the performance guide.
+- **Checkpoint, version 31 (2026-12-16), Star Laundry approved:** the approval checks moved carts,
+  tables and pallets only; the counts are unchanged (Star Laundry 1,609 parts and 24 lights). Its
+  steam now runs only within 300 studs. The texture memory rise is investigated in a fresh Studio
+  session (performance guide).
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in

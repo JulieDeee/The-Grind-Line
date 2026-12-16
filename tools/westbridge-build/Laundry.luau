@@ -422,6 +422,7 @@ function SL.shell()
 		pe.LightInfluence = 1
 		pe.Rotation = NumberRange.new(0, 360)
 		pe.RotSpeed = NumberRange.new(-12, 12)
+		pe:AddTag("NearOnlyEffect") -- runs only while a player is near (Config/Scenery NearOnly, SceneryController)
 		pe.Parent = cap
 	end
 	for _, x in { -338, -322, -306 } do
@@ -631,6 +632,19 @@ local function sign(parent, x0, z0, x1, z1, y0, y1, face, s, look, color)
 	return p
 end
 
+-- (gameplay-ready) Each machine and workstation names itself for the laundry jobs to come: the kind
+-- of station, its number, and the area it stands in (Soiled, Clean, Barrier for the pass-through
+-- washers, BoilerRoom, Office). Attributes only: no PlaceId (that marks service points) and never
+-- JobType. Returns `inst`, which may be nil when a generated prop is missing.
+local function station(inst, kind, n, area, extra)
+	if not inst then return nil end
+	inst:SetAttribute("Station", kind)
+	if n then inst:SetAttribute("StationNumber", n) end
+	inst:SetAttribute("Area", area)
+	for k, v in extra or {} do inst:SetAttribute(k, v) end
+	return inst
+end
+
 function SL.interior()
 	local m = section("Interior")
 	local r = Random.new(6)
@@ -655,10 +669,11 @@ function SL.interior()
 	-- the washers: four washer-extractors set in the barrier, loaded from the soiled side (a door on
 	-- the soiled face), emptied on the clean side; a drain along their clean side
 	local ws = WB.model(m, "Washers")
-	for _, x in WASHERS do
-		prop(ws, "LaundryWasher", V(x, FLOOR, -511.2), V(0, 0, 1), 1.1)
+	for i, x in WASHERS do
+		station(prop(ws, "LaundryWasher", V(x, FLOOR, -511.2), V(0, 0, 1), 1.1), "Washer", i, "Barrier", { LoadFrom = "Soiled", UnloadTo = "Clean" })
 		WB.rect(ws, "LoadPanel", x - 2.5, -513.95, x + 2.5, -513.7, FLOOR + 0.6, FLOOR + 7.0, STEEL)
-		Build.part(ws, "LoadDoor", V(0.2, 3.0, 3.0), CFrame.new(x, FLOOR + 3.8, -514.12) * CFrame.Angles(0, math.pi / 2, 0), { color = rgb(170, 196, 206), finish = Build.Finish.Glass, transparency = 0.3, shape = Enum.PartType.Cylinder })
+		local door = Build.part(ws, "LoadDoor", V(0.2, 3.0, 3.0), CFrame.new(x, FLOOR + 3.8, -514.12) * CFrame.Angles(0, math.pi / 2, 0), { color = rgb(170, 196, 206), finish = Build.Finish.Glass, transparency = 0.3, shape = Enum.PartType.Cylinder })
+		station(door, "WasherLoadDoor", i, "Soiled")
 		Build.part(ws, "LoadRing", V(0.15, 3.5, 3.5), CFrame.new(x, FLOOR + 3.8, -514.02) * CFrame.Angles(0, math.pi / 2, 0), { color = DARK.color, finish = DARK.finish, shape = Enum.PartType.Cylinder })
 	end
 	WB.rect(ws, "Drain", -330, -508.0, -302, -507.5, FLOOR, FLOOR + 0.03, DARK)
@@ -667,44 +682,47 @@ function SL.interior()
 	local so = WB.model(m, "SoiledSide")
 	for _, z in { DOCKS[1] - 4.5, DOCKS[1] + 4.5 } do WB.rect(so, "LaneLine", B.x0 + 1, z - 0.15, -335, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 	WB.rect(so, "LaneLine", -335.3, DOCKS[1] - 4.5, -335, DOCKS[1] + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
-	WB.rect(so, "Scale", -334, -522, -330, -518, FLOOR, FLOOR + 0.15, { color = rgb(128, 130, 132), finish = { material = Enum.Material.DiamondPlate } })
+	station(WB.rect(so, "Scale", -334, -522, -330, -518, FLOOR, FLOOR + 0.15, { color = rgb(128, 130, 132), finish = { material = Enum.Material.DiamondPlate } }), "Scale", 1, "Soiled")
 	WB.rect(so, "ScalePost", -329.7, -522, -329.5, -521.8, FLOOR, FLOOR + 4.2, DARK)
 	local sd = WB.rect(so, "ScaleDisplay", -329.9, -522.2, -329.3, -521.6, FLOOR + 4.2, FLOOR + 5.0, DARK)
 	WB.signText(sd, Enum.NormalId.Back, "142 lb", SANS, rgb(90, 230, 120), 40)
-	local bins = { { "TOWELS", rgb(30, 80, 162) }, { "SHEETS", rgb(46, 140, 90) }, { "TABLE LINEN", rgb(214, 160, 40) }, { "UNIFORMS", rgb(196, 60, 50) } }
+	local bins = { { "TOWELS", rgb(30, 80, 162), "Towels" }, { "SHEETS", rgb(46, 140, 90), "Sheets" }, { "TABLE LINEN", rgb(214, 160, 40), "TableLinen" }, { "UNIFORMS", rgb(196, 60, 50), "Uniforms" } }
 	for i = 0, 7 do
 		local x0 = -316 + i * 3.0
 		local b = bins[i % 4 + 1]
-		local bm = WB.model(so, "SortBin")
+		local bm = station(WB.model(so, "SortBin"), "SortBin", i + 1, "Soiled", { LinenType = b[3] })
 		WB.rect(bm, "Bin", x0 + 0.15, B.z0 + 1.1, x0 + 2.85, B.z0 + 3.1, FLOOR, FLOOR + 3.6, { color = b[2], finish = { material = Enum.Material.Plastic } })
 		WB.rect(bm, "Linen", x0 + 0.3, B.z0 + 1.25, x0 + 2.7, B.z0 + 2.95, FLOOR + 3.6, FLOOR + 4.0, BAGS)
 		local lb = WB.rect(bm, "Label", x0 + 0.3, B.z0 + 1.0, x0 + 2.7, B.z0 + 1.05, FLOOR + 5.0, FLOOR + 6.0, WHITE)
 		WB.signText(lb, Enum.NormalId.Back, b[1], SANS, b[2], 40)
 	end
-	for _, x0 in { -315, -303 } do
-		local t = WB.model(so, "SortTable")
-		WB.rect(t, "Top", x0, -524.2, x0 + 8, -521.0, FLOOR + 3.0, FLOOR + 3.2, STEEL)
+	-- (clearance) 3.5 between the bins and the sorting tables, and between the tables and the carts at
+	-- the washers' loading doors
+	for i, x0 in { -315, -303 } do
+		local t = station(WB.model(so, "SortTable"), "SortTable", i, "Soiled")
+		WB.rect(t, "Top", x0, -523.4, x0 + 8, -520.2, FLOOR + 3.0, FLOOR + 3.2, STEEL)
 		for _, x in { x0 + 0.2, x0 + 7.6 } do
-			for _, z in { -524.0, -521.4 } do WB.rect(t, "Leg", x, z, x + 0.2, z + 0.2, FLOOR, FLOOR + 3.0, DARK) end
+			for _, z in { -523.2, -520.6 } do WB.rect(t, "Leg", x, z, x + 0.2, z + 0.2, FLOOR, FLOOR + 3.0, DARK) end
 		end
 		for x = x0 + 0.6, x0 + 6.0, 2.6 do
-			WB.rect(t, "Heap", x, -523.6, x + 2.0, -521.6, FLOOR + 3.2, FLOOR + 3.2 + r:NextNumber(0.4, 0.9), { color = rgb(236, 236, 230), finish = CLOTH })
+			WB.rect(t, "Heap", x, -522.8, x + 2.0, -520.8, FLOOR + 3.2, FLOOR + 3.2 + r:NextNumber(0.4, 0.9), { color = rgb(236, 236, 230), finish = CLOTH })
 		end
 	end
-	for _, c in { { -343.2, -527.6 }, { -339.8, -527.6 }, { -336.4, -527.6 }, { -320.2, -526.4 } } do cart(so, c[1], c[2], true, BIN_SOILED, BAGS) end
-	for _, x in WASHERS do cart(so, x + 0.4, -516.4, true, BIN_SOILED, BAGS) end
-	WB.rect(so, "Sink", -342.6, BAR - 2.2, -340.4, BAR - 0.6, FLOOR, FLOOR + 3.2, STEEL)
+	for _, c in { { -343.2, -527.6 }, { -339.8, -527.6 }, { -336.4, -527.6 }, { -320.2, -526.4 } } do station(cart(so, c[1], c[2], true, BIN_SOILED, BAGS), "LinenCart", nil, "Soiled") end
+	for _, x in WASHERS do station(cart(so, x + 0.4, -515.5, true, BIN_SOILED, BAGS), "LinenCart", nil, "Soiled") end -- at the loading doors
+	station(WB.rect(so, "Sink", -342.6, BAR - 2.2, -340.4, BAR - 0.6, FLOOR, FLOOR + 3.2, STEEL), "HandWash", 1, "Soiled")
 	sign(so, -342.6, BAR - 0.65, -339.6, BAR - 0.6, FLOOR + 4.4, FLOOR + 5.6, Enum.NormalId.Front, "WASH HANDS", WHITE, COBALT_TEXT)
 	sign(so, -329, BAR - 0.65, -303, BAR - 0.6, 10.2, 11.8, Enum.NormalId.Front, "SOILED SIDE · SORT, THEN LOAD", { color = rgb(112, 118, 126) })
 	-- the clean side: the dryers face the washers, the flatwork ironer behind them
 	local dr = WB.model(m, "Dryers")
-	for _, x in DRYERS do
-		prop(dr, "LaundryDryer", V(x, FLOOR, -499.2), V(0, 0, -1), 1.15)
+	for i, x in DRYERS do
+		station(prop(dr, "LaundryDryer", V(x, FLOOR, -499.2), V(0, 0, -1), 1.15), "Dryer", i, "Clean")
 		Build.part(dr, "Duct", V(MON.top - (FLOOR + 8.7), 1.1, 1.1), CFrame.new(x, (FLOOR + 8.7 + MON.top) / 2, -499.2) * CFrame.Angles(0, 0, math.pi / 2), { color = STEEL.color, finish = STEEL.finish, shape = Enum.PartType.Cylinder })
 	end
 	sign(dr, -330, BAR + 0.0, -302, BAR + 0.05, 10.2, 11.8, Enum.NormalId.Back, "CLEAN SIDE · WASH · DRY · IRON · FOLD")
-	for _, c in { { -324.5, -505.2 }, { -317.5, -505.2 }, { -310.5, -505.2 } } do cart(dr, c[1], c[2], true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]) end
-	local ir = WB.model(m, "Ironer") -- part-built: the cobalt base, grey casing, steel rolls, the feed table, a sheet going in, the stacker
+	-- (clearance) the carts stand against the washers they empty, leaving 4.6 open in front of the dryers
+	for _, c in { { -324.5, -507.4 }, { -317.5, -507.4 }, { -310.5, -507.4 } } do station(cart(dr, c[1], c[2], true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
+	local ir = station(WB.model(m, "Ironer"), "FlatworkIroner", 1, "Clean", { FeedSide = "South" }) -- part-built: the cobalt base, grey casing, steel rolls, the feed table, a sheet going in, the stacker
 	WB.rect(ir, "Base", -330, -491.6, -306, -487.2, FLOOR, FLOOR + 2.8, COBALT)
 	WB.rect(ir, "Casing", -330, -491.6, -306, -488.0, FLOOR + 2.8, FLOOR + 5.0, METAL)
 	WB.rect(ir, "Hood", -329.6, -491.2, -306.4, -488.4, FLOOR + 5.0, FLOOR + 5.6, DARK)
@@ -720,7 +738,8 @@ function SL.interior()
 	WB.rect(ir, "Lamp", -331.25, -489.6, -331.2, -489.2, FLOOR + 4.3, FLOOR + 4.6, { color = rgb(40, 200, 80), finish = { material = Enum.Material.Neon }, shadow = false })
 	cp:SetAttribute("Machine", "FlatworkIroner")
 	Build.part(ir, "IronerDuct", V(MON.top - (FLOOR + 5.6), 1.2, 1.2), CFrame.new(-318, (FLOOR + 5.6 + MON.top) / 2, -490) * CFrame.Angles(0, 0, math.pi / 2), { color = STEEL.color, finish = STEEL.finish, shape = Enum.PartType.Cylinder })
-	for _, c in { { -316, -482.6 }, { -310, -482.6 } } do cart(ir, c[1], c[2], true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]) end
+	-- (clearance) against the south wall, leaving 3.6 along the feed table
+	for _, c in { { -316, -480.4 }, { -310, -480.4 } } do station(cart(ir, c[1], c[2], true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
 	-- steam and condensate from the boiler room, along the barrier's clean face to the wash floor
 	for _, y in { 18.2, 19.4 } do
 		Build.part(ir, "SteamPipe", V(PLANT.x0 + 2 - -332, 0.8, 0.8), CFrame.new((PLANT.x0 + 2 + -332) / 2, y, BAR + 0.8), { color = rgb(214, 216, 216), finish = Build.Finish.Metal, shape = Enum.PartType.Cylinder })
@@ -730,15 +749,19 @@ function SL.interior()
 	-- folding and packing: tables between the boiler room door and the office, shelves of folded
 	-- linen on the office wall, clean carts
 	local fo = WB.model(m, "Folding")
+	local nf = 0
 	for _, z in { { -506, -502.6 }, { -497, -493.6 } } do
-		table_(fo, r, -299, -291, z[1], z[2], false)
-		table_(fo, r, -287, -279, z[1], z[2], false)
+		for _, x in { { -299, -291 }, { -287, -279 } } do
+			nf += 1
+			station(table_(fo, r, x[1], x[2], z[1], z[2], false), "FoldTable", nf, "Clean")
+		end
 	end
-	table_(fo, r, -299, -291, -485, -482, true)
-	table_(fo, r, -287, -279, -485, -482, true)
+	station(table_(fo, r, -299, -291, -485, -482, true), "PackTable", 1, "Clean")
+	station(table_(fo, r, -287, -279, -485, -482, true), "PackTable", 2, "Clean")
 	shelves(fo, r, FRONT.x0 - 2.8, FRONT.x0 - 0.3, -509.4, -501)
 	shelves(fo, r, FRONT.x0 - 2.8, FRONT.x0 - 0.3, -491, -480.2)
-	for _, c in { { -295, -499.8 }, { -283, -499.8 }, { -289, -489.2 } } do cart(fo, c[1], c[2], true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]) end
+	-- (clearance) two carts stand between the folding tables, so the aisle between the rows stays open
+	for _, c in { { -289, -504.3, false }, { -289, -495.3, false }, { -289, -489.2, true } } do station(cart(fo, c[1], c[2], c[3], BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
 	sign(fo, -299, BAR + 0.0, -287, BAR + 0.05, 10.2, 11.8, Enum.NormalId.Back, "FOLDING & PACKING")
 	-- outbound staging at docks 2 and 3: Brightwater's linen going back wrapped on pallets, clean
 	-- carts, the stretch wrapper, the forklift bay
@@ -747,17 +770,17 @@ function SL.interior()
 		local c = DOCKS[i]
 		for _, z in { c - 4.5, c + 4.5 } do WB.rect(sg, "LaneLine", B.x0 + 1, z - 0.15, -335, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 		WB.rect(sg, "LaneLine", -335.3, c - 4.5, -335, c + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
-		local px = -338.0
+		local px = -344.3 -- (clearance) just inside the strip curtain, so the forklift lines up behind it clear of the ironer
 		K.pallet(sg, CFrame.new(px, FLOOR, c) * CFrame.Angles(0, math.pi / 2, 0))
 		for _, dz in { -1.0, 1.0 } do
 			for _, dx in { -0.95, 0.95 } do
 				WB.rect(sg, "Bale", px + dx - 0.85, c + dz - 0.9, px + dx + 0.85, c + dz + 0.9, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(3.0, 3.8), LOADS[r:NextInteger(1, #LOADS)])
 			end
 		end
-		cart(sg, -332.4, c, false, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)])
+		station(cart(sg, px, c + 3.3, true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") -- beside the pallet, clear of the hand-wash door
 	end
 	sign(sg, B.x0 + 1.05, -503.5, B.x0 + 1.25, -491.5, 13.0, 14.4, Enum.NormalId.Right, "OUTBOUND · BRIGHTWATER LINEN")
-	local wr = WB.model(sg, "StretchWrapper")
+	local wr = station(WB.model(sg, "StretchWrapper"), "StretchWrapper", 1, "Clean")
 	local wc = V(-325.4, FLOOR, -482.6)
 	Build.part(wr, "Turntable", V(0.6, 5.0, 5.0), CFrame.new(wc.X, FLOOR + 0.3, wc.Z) * CFrame.Angles(0, 0, math.pi / 2), { color = DARK.color, finish = DARK.finish, shape = Enum.PartType.Cylinder })
 	WB.rect(wr, "Mast", wc.X + 3.0, wc.Z - 0.3, wc.X + 3.6, wc.Z + 0.3, FLOOR, FLOOR + 8.0, COBALT)
@@ -781,7 +804,7 @@ function SL.interior()
 	for _, x in { -330, -316, -302 } do highBay(lt, V(x, 21.2, -495), MON.top) end
 	-- the boiler room: the boiler, a hot-water tank, softeners, chemical drums and the dosing panel
 	local pl = WB.model(m, "BoilerRoom")
-	prop(pl, "LaundryBoiler", V(-281, FLOOR, -520.5), V(0, 0, 1), 1.2)
+	station(prop(pl, "LaundryBoiler", V(-281, FLOOR, -520.5), V(0, 0, 1), 1.2), "Boiler", 1, "BoilerRoom")
 	Build.part(pl, "HotWaterTank", V(11, 4.2, 4.2), CFrame.new(-271.6, FLOOR + 5.5, -525.8) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(214, 216, 216), finish = Build.Finish.Metal, shape = Enum.PartType.Cylinder })
 	for _, z in { -517.5, -514.6 } do
 		Build.part(pl, "Softener", V(6, 1.9, 1.9), CFrame.new(-270.6, FLOOR + 3, z) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(30, 80, 162), shape = Enum.PartType.Cylinder })
@@ -816,7 +839,7 @@ function SL.interior()
 	-- the drop-off and pickup counter facing the doors: a cobalt front and a white top, a hanging
 	-- sign; behind it the garment rail (pressed garments in clear bags), the press, wrapped orders
 	local lc = WB.model(fb, "Counter")
-	WB.rect(lc, "Counter", -267.4, -493.2, -256, -491.2, FLOOR, 4.0, COBALT)
+	station(WB.rect(lc, "Counter", -267.4, -493.2, -256, -491.2, FLOOR, 4.0, COBALT), "DropOffCounter", 1, "Office")
 	WB.rect(lc, "CounterTop", -267.6, -493.4, -255.8, -491.0, 4.0, 4.25, WHITE)
 	WB.rect(lc, "Monitor", -262.2, -492.6, -260.2, -492.45, 4.25, 5.6, DARK)
 	for x = -267.0, -264.0, 1.6 do WB.rect(lc, "Order", x, -492.9, x + 1.3, -491.6, 4.25, 4.25 + r:NextNumber(0.6, 1.0), STACKS[r:NextInteger(1, #STACKS)]) end
@@ -833,7 +856,7 @@ function SL.interior()
 			WB.rect(lc, "Garment", x - 0.08, z - 0.9, x + 0.08, z + 0.9, 7.9 - len, 7.9, { color = garments[r:NextInteger(1, #garments)], finish = CLOTH, transparency = 0.08 })
 		end
 	end
-	prop(lc, "LaundryPress", V(-258.5, FLOOR, -507.2), V(0, 0, 1), 1.0)
+	station(prop(lc, "LaundryPress", V(-258.5, FLOOR, -507.2), V(0, 0, 1), 1.0), "GarmentPress", 1, "Office")
 	shelves(lc, r, -253.2, -250.4, -509.4, -500)
 	-- the customer side: waiting chairs, a plant, the star on the wall
 	for _, z in { -489, -486.6, -484.2 } do K.chair(lc, V(-250.6, FLOOR, z), V(-1, 0, 0), FABRIC, DARK) end

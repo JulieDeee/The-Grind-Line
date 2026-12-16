@@ -2383,6 +2383,13 @@ test("trees sway gently and butterflies stay over the park's beds", function()
 	eq(b.HEIGHT[1] < b.HEIGHT[2] and b.REST[1] < b.REST[2], true, "ranges")
 end)
 
+test("near-only effects (Star Laundry's steam) switch off at a distance", function()
+	local n = Scenery.NearOnly
+	eq(n.TAG, "NearOnlyEffect", "the tag the Westbridge builders put on the emitters")
+	eq(n.SHOW_WITHIN >= 100 and n.SHOW_WITHIN <= 400, true, "seen from the nearby streets, culled beyond")
+	eq(n.CHECK_EVERY > 0 and n.CHECK_EVERY <= 1, true, "checked often enough")
+end)
+
 test("districts 11.7: customers call from districts the player has reached; starters only at home", function()
 	eq(Districts.HOME, "Maplewood", "the first district")
 	eq(Districts.districtOf(nil), "Maplewood", "no district: Maplewood")
