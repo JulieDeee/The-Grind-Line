@@ -48,6 +48,9 @@ local X_CUTS = { LOOP_W, { SERVICE.x0 - 2, SERVICE.x1 + 2 }, { -32, 32 }, LOOP_E
 local WEST, EAST = { -452, SERVICE.x0 }, { SERVICE.x1, -348 } -- the apron columns either side of the Service Road
 local PLOTS = { { -550, -456 }, { -650, -556 }, { -749, -656 } } -- { north, south } of each plot row
 local GAPS = { { -556, -550 }, { -656, -650 } } -- between the plot rows
+-- (12.3, approved with The Copper Spoon) the west lot's accessible stall by plot row, where it isn't the
+-- south end: row 3's is opposite The Copper Spoon's entrance (the stall from z -710 to -701)
+local ACCESSIBLE_W = { [3] = -701 }
 local WALK_BANDS = { -- { z0, z1, on the Commerce Park side }
 	{ GATEWAY[1] - 5, GATEWAY[1], true }, { GATEWAY[2], GATEWAY[2] + 5 },
 	{ COMMERCE[2], COMMERCE[2] + 5, true }, { COMMERCE[1] - 5, COMMERCE[1] },
@@ -57,9 +60,9 @@ local AISLE = { -218, -205 } -- the east parking aisle, Gateway Drive to Commerc
 
 -- (12.3f) Each business gets its own name and brand when it is built (12.3 review), so the
 -- greybox labels say what it is, not a name. Built: site 31, Keystone Foods (Keystone.luau); site 32,
--- Brightwater Linen (Linen.luau); site 6, Star Laundry (Laundry.luau).
+-- Brightwater Linen (Linen.luau); site 6, Star Laundry (Laundry.luau); site 7, The Copper Spoon Catering
+-- Co. (CopperSpoon.luau).
 local MARKERS = {
-	{ n = 7, name = "Catering company", sub = "kitchen, van bay · own name to come", x0 = -522, x1 = -452, z0 = -730, z1 = -680, h = 22, accent = rgb(123, 45, 66) },
 	{ n = 8, name = "Event equipment rental", sub = "showroom · own name to come", x0 = -348, x1 = -238, z0 = -735, z1 = -675, h = 28, accent = rgb(142, 68, 173) },
 	{ n = 9, name = "Building supplies", sub = "own name to come", x0 = -560, x1 = -480, z0 = -880, z1 = -835, h = 24, accent = rgb(230, 126, 34) },
 	{ n = 9, name = "Lumber yard", sub = "covered drive-through yard", x0 = -472, x1 = -424, z0 = -875, z1 = -835, h = 18, accent = rgb(230, 126, 34), open = true },
@@ -414,16 +417,18 @@ local function wheelchairSymbol(parent, x, z, up)
 	return m
 end
 
-local function stalls(parent, x0, x1, zn, zs, upX)
-	-- perpendicular stalls 9 wide from the south end; the first is the accessible stall, with the
-	-- symbol facing drivers pulling in (upX: +1 when they drive in towards +X)
+local function stalls(parent, x0, x1, zn, zs, upX, acc)
+	-- perpendicular stalls 9 wide from the south end; the first is the accessible stall (or the one
+	-- whose south line is `acc`), with the symbol facing drivers pulling in (upX: +1 when they drive
+	-- in towards +X)
 	local k = 1
 	while zs - 9 * k > zn + 3 do
 		paintRect(parent, "StallLine", x0, zs - 9 * k - 0.15, x1, zs - 9 * k + 0.15)
 		k += 1
 	end
-	WB.rect(parent, "AccessibleStall", x0, zs - 8.85, x1, zs - 0.15, Y, Y + 0.02, BLUE)
-	wheelchairSymbol(parent, (x0 + x1) / 2, zs - 4.5, V(upX, 0, 0))
+	local a = acc or zs
+	WB.rect(parent, "AccessibleStall", x0, a - 8.85, x1, a - 0.15, Y, Y + 0.02, BLUE)
+	wheelchairSymbol(parent, (x0 + x1) / 2, a - 4.5, V(upX, 0, 0))
 end
 
 local function accessibleSign(parent, x, z)
@@ -438,10 +443,10 @@ function CP.parking()
 	local m = section("Parking")
 	-- west lots: head-in stalls straight off the Westbridge Loop, a walkway along the buildings
 	local west = WB.model(m, "West")
-	for _, p in PLOTS do
+	for k, p in PLOTS do
 		WB.rect(west, "Lot", LOOP_W[2], p[1], -556, p[2], 0, Y, L.asphalt)
-		stalls(west, LOOP_W[2] + 1, -557, p[1], p[2], 1)
-		accessibleSign(west, -555.7, p[2] - 4.5)
+		stalls(west, LOOP_W[2] + 1, -557, p[1], p[2], 1, ACCESSIBLE_W[k])
+		accessibleSign(west, -555.7, (ACCESSIBLE_W[k] or p[2]) - 4.5)
 	end
 	WB.rect(west, "Walkway", -556, PLOTS[3][1], -552, PLOTS[1][2], 0, 0.8, L.walk)
 	for k, g in GAPS do island(west, LOOP_W[2], g[1], -556, g[2], 40 + k, true) end

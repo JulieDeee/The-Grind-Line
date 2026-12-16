@@ -43,6 +43,8 @@ inside its warehouse.
 | Brightwater warehouse | −279, 7, −600 | −330, 6, −606 |
 | Star Laundry entrance | −262, 7, −446 | −262, 6, −480 (north from Gateway Drive to the office front) |
 | Star Laundry wash floor | −299, 8, −503.5 | −322, 4, −506 (the clean side, along the washers) |
+| Copper Spoon entrance | −578, 7, −704 | −532, 6, −704 (east from the parking lot to the front door) |
+| Copper Spoon kitchen hall | −466, 8, −711 | −500, 4, −708 (west along the kitchen hall, from the dish room end) |
 
 ## How to run it
 
@@ -66,6 +68,88 @@ SceneryController, the fountain's method). Star Laundry's steam is the first. Ne
 same tag.
 
 ## Results
+
+### Version 32 (2026-12-16): The Copper Spoon built
+
+**Geometry:**
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 28,727 (+2,152) | 9,027 (+562) | 362 (+16) | 43 (all in Maplewood) |
+| Westbridge | 14,902 (+2,154) | 3,515 | 233 (+16) | **0** |
+| Commerce Park | 8,854 (+2,154) | 1,239 | 153 (+16) | 0 |
+| The Copper Spoon | 2,152 (1,351 outside, 801 inside) | 562 (424 the two dogwoods, 44 the herb beds, 26 the parked van, 63 inside) | 16 | 0 |
+
+- **Commerce Park's two extra parts** are the parking walkway, cut for the curb ramp at the moved
+  accessible stall.
+- **The two dogwoods are 424 parts** (212 each, the existing StoreDogwood model you approved).
+  Without them the outside is 927 parts, at the top of the 600–900 budget. The inside is within
+  800–1,200.
+- WB Produce, Keystone Foods, Brightwater Linen and Star Laundry are unchanged.
+
+**Rendering** (Studio playtest in a fresh session; triangles and draw calls without shadows, then
+the shadow pass):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Service Road, the docks | 1,005,913 | 275 | 13.8M | 597 |
+| Commerce Park from above | 734,889 | 410 | 8.7M | 478 |
+| Keystone warehouse | 133,425 | 63 | 3.1M | 421 |
+| Brightwater entrance | 327,190 | 205 | 0 in this run | — |
+| Brightwater warehouse | 193,430 | 182 | 6.9M | 485 |
+| Star Laundry entrance | 1,190,187 | 253 | 10.4M | 560 |
+| Star Laundry wash floor | 71,699 | 146 | 0 in this run | — |
+| **Copper Spoon entrance** | 614,778 | 287 | 12.0M | 558 |
+| **Copper Spoon kitchen hall** | 36,648 | 78 | 3.1M | 438 |
+
+- **The Copper Spoon entrance, 615,000 triangles and 287 draw calls.** Hiding things one at a time
+  on the test screen shows where they come from:
+  - **The two dogwoods:** about 161,000 triangles, but only 2 draw calls.
+  - **The interiors** seen through the windows: about 59,000 triangles and 31 draw calls.
+  - **The building as a whole hides more than it costs:** with it hidden, the view reads
+    1,256,000, because it blocks the scenery behind it.
+  - **Signs and lettering** (the UI pass) are 172 of the 287 draw calls here (128 at Star
+    Laundry's entrance). The Copper Spoon has 51 lettered signs and labels, the herb-bed labels
+    among them.
+- **Inside the kitchen hall it's light:** 37,000 triangles and 78 draw calls.
+- **From above, The Copper Spoon adds about 76,000 triangles and 66 draw calls** (with it hidden:
+  662,000 and 346). That view is now the highest in draw calls, at 410 against about 600 as the
+  reference point.
+- **The Service Road view** is up 7,000 triangles and 11 draw calls since version 30.
+- **Draw calls stay low everywhere:** 63–410 without shadows.
+
+**Texture memory** (fresh Studio session, as set at version 31): **130 MB at load, 153 MB after
+two minutes** (118 and 126 at version 31).
+- **New images:** 21 of the 39 on Copper Spoon's meshes are new to the world:
+  - **15** are the generated props, one each: the cake, cupcakes, cupcake tray, macarons,
+    centrepiece, chafer, chair, chandelier, display case, decorating turntable, flower wall, mixer,
+    range, combi oven and deck oven.
+  - **6** belong to existing game models not otherwise in the world when measured: the lounge
+    sofa and armchair, the terrace dining set, and three on the game's van (its tyres).
+- **What they cost:** if the generated images are 1024 × 1024 like Star Laundry's, they take
+  about 1.3 MB each compressed (as on most devices), about 20 MB together, and up to 5.3 MB each
+  uncompressed. The rise over version 31 (+11 MB at load, +27 MB after two minutes) fits the new
+  images, though Studio's figure also moves between sessions.
+- **If phone memory is tight later:** the small table-top props (macarons, cupcakes, chafers, the
+  centrepiece and cakes) could use 512 × 512 images, a quarter of the memory, hardly visible at
+  their size. That's a visual change, so only with your approval; not done.
+
+**Memory** (Studio, the player's side; for comparing checkpoints only): textures 141 MB at the end
+of the views, meshes 37 MB, parts 32 MB, physics 230 MB, instances 152 MB, terrain 44 MB,
+interface 40 MB; total 4,024 MB (the fresh session's editor included).
+
+**Instances on the player's side:** 61,702 (58,990 at version 30).
+- Parts 17,999, meshes 10,591, unions 1,308, models 7,643.
+- Surface appearances 1,188.
+- The dogs' 9,550 animation keyframes are unchanged.
+
+**Lighting:** The Copper Spoon adds 16 plain lights (5 outside, 11 inside); none casts a shadow.
+Some fixtures glow without a light inside: the 15 festoon bulbs, the second hood strip, the heat
+lamps, the entrance lanterns and the displays. Westbridge's 233 lights still include **no** shadow casters.
+
+**No particle effects.**
+
+**On your phone:** not measured yet; due at the next phone check.
 
 ### Version 31 (2026-12-16): Star Laundry approved
 

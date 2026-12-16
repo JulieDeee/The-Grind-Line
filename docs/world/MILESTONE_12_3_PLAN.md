@@ -1,11 +1,11 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 30,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 32,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
-31 has Star Laundry's approval checks). Next: site 7, **The Copper Spoon Catering Co.**, its
-concept shown for approval before construction. The WB Produce
+31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.** (its concept
+approved; built in version 32 and shown for review, below). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -282,9 +282,10 @@ for approval):
 player is within 300 studs (the fountain's method, in SceneryController), so they cost nothing from
 farther away.
 
-**The Copper Spoon Catering Co. (site 7): concept shown for approval 2026-12-16; nothing built.**
-The name is yours, subject to final design approval. You asked for an upscale, hospitality-oriented
-business rather than another warehouse. Pictures 10–12 (table below) show the concept.
+**The Copper Spoon Catering Co. (site 7): concept approved 2026-12-16 and built the same day in
+Grind Line Test version 32, shown for review** (what was built and the checks follow the concept).
+The name is yours. You asked for an upscale, hospitality-oriented business rather than another
+warehouse. Pictures 10–12 (table below) show the concept.
 
 *Architecture: the chef's house and the kitchen hall.*
 - **Front house (west):** a two-storey ivory limestone building for guests, with a copper
@@ -383,6 +384,163 @@ head chef's office (with a window over the kitchen), admin, an archive and a kit
 - no particle effects.
 
 Server Authority stays off. The Creek Link proposal stays pending.
+
+**Approved 2026-12-16:** the 80 × 54 footprint and the 30-stud front house; AccanthisADFStd
+(option 1); the colours, materials and design; the two dogwoods, the bay trees, the terrace and the
+herb garden; the accessible parking space moved opposite the entrance; the ground-floor and upstairs
+layouts; the neighbouring buildings and landscaping kept as they are. Particular care asked for the
+pastry kitchen, the tasting room and the event design studio, for the preteen and teenage players.
+
+**Built (Grind Line Test version 32, 2026-12-16), shown for review.** As approved, with the
+neighbouring buildings and landscaping untouched.
+- **The accessible parking space** moved 45 studs south along the west parking row, to opposite
+  the entrance walk, with its sign and symbol, and a new curb ramp up to the walk. The planted
+  island beside its old place is unchanged.
+- **The tasting room:** a walnut table for ten on gold chairs, a wine runner, place settings and
+  roses, a crystal chandelier; a buffet with two chafers; a lounge by the west windows; a chalkboard
+  menu; the window into the pastry kitchen, so guests watch the bakers; French doors to the terrace
+  under a wine awning.
+- **The lobby:** the reception desk (walnut and marble, the brand on its front), two cake display
+  cases and the stair.
+- **The event design studio:**
+  - a round sample table in a blush cloth, with gold chairs, place settings and roses;
+  - a dessert table in mint before a rose flower wall, a neon "Let's celebrate!" and a balloon
+    garland;
+  - a linen swatch rail and a napkin shelf in ten colours;
+  - a dinnerware rack;
+  - a blush accent wall and a chandelier.
+- **The pastry kitchen** (ready for cake decorating, cupcake decorating and dessert preparation
+  later):
+  - a marble decorating island with two cake-decorating and two cupcake-decorating stations, under
+    a hanging sign;
+  - the dessert prep bench under the windows, with two stations and a finished wedding cake on
+    show;
+  - a deck oven, a rack oven with its speed rack, two mixers, a proofer, a blast chiller and a
+    hand-wash sink.
+- **Plating and dispatch:** the packing bench, the plating line under heat lamps, hot and cold
+  holding, the tray rack; the dispatch desk with today's events on the board.
+- **The main kitchen:** separate vegetable and meat-and-fish prep tables, and the back-to-back
+  cooking island under one canopy hood:
+  - ranges, griddle, grill and fryers on one side;
+  - the combi and convection ovens, braising pan and steam kettle on the other.
+- **The back of house:**
+  - the dish room (soiled table by the returns door, dish machine, clean table, pot sink);
+  - the equipment store;
+  - the staff room with lockers, a time clock, a hand-wash and a staff WC;
+  - the dry store, the walk-in cooler (WB Produce crates) and the freezer;
+  - receiving, with Brightwater's linen cage, the scale and a Keystone pallet.
+- **Upstairs:** the owner's office, the meeting room, events and sales with a mood board, the head
+  chef's office, admin, the archive and a kitchenette, off a landing at the top of the stair.
+- **The van court:** three stalls under the walnut-slat ceiling and copper fascia. A catering van
+  is parked in stall 1: the game's van in The Copper Spoon's livery (a wine stripe and the name on
+  both sides), with an invisible collision box, because the game's van has none of its own.
+- **New:** 15 Studio-generated props: the cake, cupcakes, cupcake tray, macarons, centrepiece,
+  chafer, chair, chandelier, display case, decorating turntable, flower wall, mixer, range, combi
+  oven and deck oven. The place settings are built from parts, because their generation failed
+  twice. The cupcake tray came out with every cupcake already frosted.
+- **Reused:** the approved StoreDogwood trees, the lounge sofa and armchair, the terrace dining
+  set, the game's van, Brightwater's folded-linen finish, Brightwater's ribbed metal for the copper
+  roof seams, and the Commerce Park kit.
+- **Fixed during the checks, before review:**
+  - **Light fabrics read dark:** Roblox's fabric material turned the blush napkins brown and the
+    studio's cloths and swatches dull. Light textiles now use a smooth finish, and folded linen
+    uses Brightwater's folded-linen finish.
+  - **Terrace tables:** the dining sets were 1.8 apart; now 4.3.
+  - **The top of the stair:** the passage was 2.25 wide. The archive wall moved back to leave a
+    landing 4.2 deep.
+  - **The owner's office:** the desk chair blocked the door. The desk now faces the door.
+  - **The driver sign** on the Service Road island stood over a boxwood. It moved 2 studs, midway
+    between two boxwoods; the planting is unchanged.
+
+**Approval checks (2026-12-16, Grind Line Test version 32).** Clearance, camera, vehicles and
+workstation access were checked before review.
+
+*Clearance.* A walkability map of the whole site and building (a player-sized box tested every
+half stud) found every room reachable from the parking lot:
+- **Rooms reached on the ground floor:** the tasting room, lobby, event studio, the WC vestibule
+  and both WCs, cleaning, pastry, plating, dispatch, the main kitchen, dish room, equipment store,
+  staff room and staff WC, dry store, cooler, freezer, receiving, van stall 3 and the delivery bay.
+- **The terrace:** all of it.
+- **All 77 ground-floor stations:** reachable, each with a working spot at least 3 wide.
+- **Upstairs**, after the two fixes above: every office, the meeting room's door side, the mood
+  board, the landing, the archive and the kitchenette.
+
+| Aisle (at table-top height) | Clear width |
+|---|---|
+| Pastry: the prep bench to the decorating island | 3.5 |
+| Pastry: the island to the proofer and blast chiller | 3.6 |
+| Pastry: the island to the rack oven | 3.5 |
+| Pastry: the mixers to the island | 6.3 |
+| Plating: the packing bench to the plating line | 3.5 |
+| Plating: the line to hot holding / cold holding | 3.7 / 3.6 |
+| Kitchen: the sinks to the vegetable table | 3.5 |
+| Kitchen: the vegetable to the meat-and-fish table | 3.5 |
+| Kitchen: the meat-and-fish table to the cooking island | 5.2 |
+| Kitchen: the cooking island to the north wall / the ovens' side to the back wall | 6.9 / 7.1 |
+| Dish room: the tables to the pot sink | 4.0 |
+| Staff room: the lockers to the bench | 3.1 (the tightest) |
+| Lobby: the desk to the stair | 4.5 |
+| Studio: the sample table to the dessert table / the napkin shelf | 4.2 / 4.2 |
+
+*The stair and mobile camera* (in a playtest, with the camera at a typical phone angle and distance,
+turned four ways in every room):
+- **The stair:** a player walks up from the lobby to the upper floor in 1.2 seconds, and back down.
+- **The camera never ends up behind a wall.** In the smallest rooms (the staff WC, the dry store,
+  cleaning) it pulls in close, as in Maplewood's small rooms.
+- **The only things ever between the camera and the player** are glass (the entrance door, a
+  studio window) or the receiving strip curtain, where the player stays visible, or a thin
+  decoration for a moment (a balloon, the chalk menu board, archive files).
+
+*Vehicles:*
+
+| Check | Result |
+|---|---|
+| A catering van (19.9 long, 8.7 wide, 7.8 high) into each of the three stalls, straight or turning in from either direction | Clear |
+| The van court's ceiling | 11.4 above the apron, against 8.5 needed |
+| A supplier truck (26 long, 9.6 wide, 11.5 high) at receiving, backing straight in | Clear; the receiving canopy is about 1.4 above the truck |
+| The truck turning in from the north | Clear |
+| The truck turning in from the south | Clips a Service Road street lamp; a truck from that side pulls past and backs in |
+
+*Workstations are labelled* for the jobs to come (attributes in the builder; nothing visible):
+- **66 stations and 15 standing spots.** `Station` names what it is (CakeDecorating,
+  CupcakeDecorating, DessertPrep, DeckOven, RackOven, Mixer, Proofer, BlastChiller, VegPrep,
+  MeatPrep, FishPrep, Range, Griddle, Grill, Fryer, CombiOven, ConvectionOven, BraisingPan,
+  SteamKettle, HotHolding, ColdHolding, DishMachine, SampleTable, LinenSwatches, FlowerWall,
+  DinnerwareDisplay, TastingTable, Reception, DispatchDesk, ReceivingDesk, VanBay and others).
+- `StationNumber`: cake decorating 1–2, fryers 1–2, van bays 1–3 and so on.
+- `Area`: Tasting, Lobby, EventStudio, Pastry, Plating, Dispatch, Kitchen, DishRoom,
+  EquipmentStore, Staff, DryStore, Cooler, Freezer, Receiving, VanCourt or Office.
+- **Equipment that runs by itself** also carries `Timer` (Bake, Roast, Proof, Chill, Mix, Cook,
+  Grill, Fry, Braise, Simmer, Hold or Wash) and `Unattended`.
+- **Not used:** `JobType`. The 12 service points use the new, inert PlaceId `CopperSpoon`.
+
+*Cooking and baking timers let players multitask* (the design rule for the future jobs; pay and XP
+come to you for approval):
+- **Equipment runs on its own once started.** Putting a cake in the deck oven or dough in the
+  proofer starts its timer and frees the player at once, to decorate cupcakes, prep a dessert or
+  plate an order.
+- **Several machines at once:** two mixers, two ovens, the proofer and the blast chiller in the
+  pastry kitchen, and the cooking island's ten appliances, let batches overlap, so there is always
+  something to do.
+- **Each one shows its state at a glance** (idle, running with time left, done), from across the
+  room and on the phone.
+- **Finished food waits safely:** nothing burns or spoils if a player does another task first.
+- **No task means watching a timer:** times are short (set with the real job times), and pay is for
+  the work done.
+
+**Reserved for gameplay** (inert markers): reception, tasting, the event studio, pastry, plating,
+dispatch, the kitchen, the dish room, the equipment store, storage, receiving and the van court.
+
+**For your review:**
+- **The copper mansard** reads quite orange in full sun; the colour is as approved.
+- **The lounge armchair** in the tasting room is royal blue (an existing game model).
+- **The meeting room upstairs:** the table leaves 1.75 at each side, so the window side can't be
+  reached on foot. Left as approved.
+- **The staff room:** 3.1 between the lockers and the bench, the tightest aisle, still passable.
+- **Supplier trucks** turn in from the north, or pull past and back in from the south.
+- **Parts:** 2,152, above the 1,300 estimate. The two approved dogwoods are 424 of them; the
+  outside without them is 927 and the inside 801. 16 lights, none casting a shadow; no particle
+  effects. Performance below (section 7) and in the performance guide.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -919,6 +1077,15 @@ call or message at a time:
   tables and pallets only; the counts are unchanged (Star Laundry 1,609 parts and 24 lights). Its
   steam now runs only within 300 studs. The texture memory rise is investigated in a fresh Studio
   session (performance guide).
+- **Checkpoint, version 32 (2026-12-16), The Copper Spoon built:** Westbridge 14,902 parts and 233
+  lights; the whole map 28,727 parts and 362 lights. The Copper Spoon is 2,152 parts (1,351
+  outside, 801 inside) and 16 lights, none casting a shadow; Commerce Park 8,854. The outside is
+  over the 600–900 budget because of the two approved dogwoods, 424 parts (927 without them).
+  Draw calls 63–410 without shadows (from above, the highest, now includes the new building); the
+  Copper Spoon entrance view about 615,000 triangles and 287 draw calls, the kitchen hall 37,000
+  and 78. Texture memory in a fresh session: 130 MB at load, 153 MB after two minutes (118 and 126
+  at version 31); 21 new images, 15 of them the generated props. Details in the performance guide.
+  Saved as version 33 after the driver sign moved 2 studs; the counts are unchanged.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
