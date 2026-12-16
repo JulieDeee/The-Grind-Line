@@ -506,10 +506,10 @@ call or message at a time:
 - **Interiors:** their contents load only when a player is near, as Maplewood's furniture does
   today.
 - **Measured on your phone after each area**, against Maplewood's numbers.
-- **Checkpoint, version 25 (2026-12-16):** Westbridge 8,228 parts and 139 lights; the whole map
-  22,061 parts and 262 lights. The creek is 2,055 parts, the trail 576, the lake 326, WB Produce
+- **Checkpoint, version 25 (2026-12-16):** Westbridge 8,246 parts and 139 lights; the whole map
+  22,079 parts and 268 lights. The creek is 2,055 parts, the trail 576, the lake 326, WB Produce
   inside Commerce Park's 2,207. Up from 6,725 Westbridge parts at version 24, almost all of it the
-  creek's new banks and planting; no new lights.
+  creek's new banks and planting; the light count is unchanged.
 
 ## 8. Construction order (after approval)
 
