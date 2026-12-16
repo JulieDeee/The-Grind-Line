@@ -17,6 +17,8 @@ local VIEWS = {
 	{ "Keystone warehouse", Vector3.new(-462, 7, -600), Vector3.new(-530, 6, -606) },
 	{ "Brightwater entrance", Vector3.new(-224, 7, -603), Vector3.new(-290, 6, -603) },
 	{ "Brightwater warehouse", Vector3.new(-279, 7, -600), Vector3.new(-330, 6, -606) },
+	{ "Star Laundry entrance", Vector3.new(-262, 7, -446), Vector3.new(-262, 6, -480) },
+	{ "Star Laundry wash floor", Vector3.new(-299, 8, -503.5), Vector3.new(-322, 4, -506) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

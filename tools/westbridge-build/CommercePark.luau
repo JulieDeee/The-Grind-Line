@@ -57,9 +57,8 @@ local AISLE = { -218, -205 } -- the east parking aisle, Gateway Drive to Commerc
 
 -- (12.3f) Each business gets its own name and brand when it is built (12.3 review), so the
 -- greybox labels say what it is, not a name. Built: site 31, Keystone Foods (Keystone.luau); site 32,
--- Brightwater Linen (Linen.luau).
+-- Brightwater Linen (Linen.luau); site 6, Star Laundry (Laundry.luau).
 local MARKERS = {
-	{ n = 6, name = "Commercial laundry", sub = "3 docks · own name to come", x0 = -348, x1 = -238, z0 = -533, z1 = -473, h = 26, accent = rgb(46, 134, 193) },
 	{ n = 7, name = "Catering company", sub = "kitchen, van bay · own name to come", x0 = -522, x1 = -452, z0 = -730, z1 = -680, h = 22, accent = rgb(123, 45, 66) },
 	{ n = 8, name = "Event equipment rental", sub = "showroom · own name to come", x0 = -348, x1 = -238, z0 = -735, z1 = -675, h = 28, accent = rgb(142, 68, 173) },
 	{ n = 9, name = "Building supplies", sub = "own name to come", x0 = -560, x1 = -480, z0 = -880, z1 = -835, h = 24, accent = rgb(230, 126, 34) },

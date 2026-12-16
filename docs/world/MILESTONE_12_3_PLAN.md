@@ -1,9 +1,10 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 29,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 30,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
-Foods** and **Brightwater Linen** (both approved, below). The WB Produce
+Foods** and **Brightwater Linen** (both approved) and **Star Laundry** (shown for review), all
+below. The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -135,6 +136,65 @@ counter.
 
 **Reserved for gameplay** (inert markers): the linen counter, deliveries, soiled returns, the
 fleet bay, both picking aisles, the forklift bay and the packing area.
+
+**Star Laundry (site 6), built 2026-12-16 in Grind Line Test version 30, shown for review.** The
+commercial laundry processing plant, Brightwater Linen's partner next door: it sorts, washes,
+dries, irons, folds and packs the linen Brightwater collects and sends it back clean, and keeps
+its own customers (Threads' garments, the Community Center's towels).
+- **Its own look:** a buff-brick daylight factory with brick pilasters, tall steel-framed windows
+  in cobalt blue, and a brick parapet with a cobalt coping. A raised clerestory monitor over the
+  wash floor; two stainless steam stacks over the boiler room. "STAR LAUNDRY" in white on cobalt
+  sign boards with a red star, and a heritage vertical LAUNDRY blade sign on the Gateway Drive
+  corner. Palette: buff brick, cobalt, white, a red star. Lettering in a condensed bold face, unlike
+  Keystone's serif and Brightwater's rounded letters.
+- **The brick:** Roblox's own brick in a buff colour. The shared foundation brick has a red
+  pattern and read as red brick, too close to Keystone.
+- **Loading:** three docks in a truck well off the Service Road (dock 1 "SOILED IN", closed
+  between loads; docks 2 and 3 "CLEAN OUT", open behind strip curtains), dock canopies, and the
+  north **LINEN TRANSFER** door facing Brightwater's van lane, for the linen going between the two
+  businesses.
+- **Inside, the soiled side** (north): receiving, a platform scale, sorting tables and bins by
+  type (towels, sheets, table linen, uniforms), soiled bags and carts.
+- **The barrier wall** divides soiled from clean, as in a real laundry. The only ways through are
+  four pass-through washer-extractors and a staff door with a hand-wash station.
+- **The clean side** (south): five dryers, a long flatwork ironer, folding and packing tables,
+  shelves of folded linen, outbound staging ("OUTBOUND · BRIGHTWATER LINEN"), a stretch wrapper
+  and the forklift bay.
+- **Also inside:** the boiler room ("STAFF ONLY") and the staff room. The two-storey front office
+  on the Gateway Drive corner has the drop-off and pickup counter, a garment rail and a press;
+  the offices upstairs are seen through the windows, not reachable.
+- **Outside:** a front garden on Gateway Drive with an entrance plaza, boxwood and flower beds,
+  birches, a bench and a bicycle; the monument sign; a truck sign on the Service Road; the bin pad
+  and the transfer yard.
+- **New:** the washers, dryers, boiler and garment press are Studio-generated models. The long
+  ironer is built from parts because its generation came out as a small press. A faint steam
+  plume rises from the two stacks (a new effect, shown for your approval). The entrance doors are
+  walk-through, as at Brightwater; the inner doors are closed.
+- **Reused:** the Commerce Park kit (walls, the forklift, pallets, bollards, lights, chairs, bike
+  hoops and a bicycle), Brightwater's linen images for the wrapped and folded linen, and the site
+  trees and plants.
+- **Performance fix found by the measurement:** at first the barrier wall had an opening cut for
+  each washer, and the narrow pieces between them let the game see through the building. It then
+  drew the scenery behind it: about 550,000 extra triangles from the Service Road. The wall now
+  runs unbroken behind the washers, out of sight inside their bodies, and looks the same.
+
+**Functional checks (2026-12-16):**
+
+| Check | Result |
+|---|---|
+| A box truck (9.5 wide, 11.5 high, 35 long) at each of the three docks | Clear on the pad and the ramp; it touches only the dock bumpers, where it stops; dock height 3.8 |
+| A van (8.7 × 7.8 × 19.9) at the linen transfer door | Clear |
+| The forklift from its bay to dock 3, and along the dock face | Clear |
+| The dock doors | 9 × 10 |
+| The staff door's landing | Clear |
+
+**Still to test once the mechanics exist:** a truck reversing into each dock from the Service
+Road; carts and wrapped loads moved onto a truck across a leveler; the forklift driving from its
+bay to the clean docks; a van backing up to the transfer door; walking routes for drop-off and
+pickup at the counter; sorting and folding on foot.
+
+**Reserved for gameplay** (inert markers): the laundry counter, soiled intake, the linen transfer,
+the wash floor, the ironer, folding, packing, clean dispatch and the forklift bay.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -413,6 +473,9 @@ system (confirmed 2026-12-16).
 - **Vehicles and cargo:** bicycle with small boxes (11), pickup (13), box truck pallets (18).
 
 ### 6. Commercial laundry
+- **Built as Star Laundry (version 30, 2026-12-16), shown for review:** see the top of this plan.
+  Buff brick, cobalt and a red star, with a clerestory monitor and steam stacks. The design notes
+  below were the starting brief.
 - **Role (confirmed 2026-12-16):** a separate commercial laundry processing facility, Brightwater
   Linen's partner: it sorts, washes, dries, folds and packs the linen Brightwater collects, and
   sends it back clean (MASTER_DEVELOPMENT_ROADMAP.md, "Linen and laundry partnership"). It keeps its
@@ -651,6 +714,13 @@ call or message at a time:
   views (about 600 is the reference point); the Service Road view about 950,000 triangles; none
   of Westbridge's 193 lights casts a shadow. Details in
   [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md).
+- **Checkpoint, version 30 (2026-12-16), Star Laundry built:** Westbridge 12,748 parts and 217
+  lights; the whole map 26,575 parts and 346 lights. Star Laundry is 1,609 parts (1,020 outside,
+  589 inside) and 24 lights; Commerce Park 6,700. The outside is a little over the 600–900
+  budget because of the garden: 277 of its parts are the plants and birches (743 without them).
+  Still no Westbridge light casts a shadow. Draw calls 59–334 without shadows; the
+  Service Road view about 999,000 triangles (950,000 at version 29), after the barrier-wall fix
+  above. Details in the performance guide.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in

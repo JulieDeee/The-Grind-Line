@@ -41,6 +41,8 @@ inside its warehouse.
 | Keystone warehouse | −462, 7, −600 | −530, 6, −606 |
 | Brightwater entrance | −224, 7, −603 | −290, 6, −603 |
 | Brightwater warehouse | −279, 7, −600 | −330, 6, −606 |
+| Star Laundry entrance | −262, 7, −446 | −262, 6, −480 (north from Gateway Drive to the office front) |
+| Star Laundry wash floor | −299, 8, −503.5 | −322, 4, −506 (the clean side, along the washers) |
 
 ## How to run it
 
@@ -59,6 +61,76 @@ furniture; turning off tree-line or other approved shadows; changing the lightin
 graphics quality. The quality level is never set by a script.
 
 ## Results
+
+### Version 30 (2026-12-16): Star Laundry built
+
+**Geometry:**
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 26,575 (+1,614) | 8,465 | 346 (+24) | 43 (all in Maplewood) |
+| Westbridge | 12,748 (+1,616) | 2,953 | 217 (+24) | **0** |
+| Commerce Park | 6,700 (+1,612) | 677 | 137 (+24) | 0 |
+| Star Laundry | 1,609 (1,020 outside, 589 inside) | 290 (277 of them the garden's plants and birches) | 24 | 0 |
+
+WB Produce, Keystone Foods and Brightwater Linen are unchanged.
+
+**Rendering** (Studio playtest; triangles and draw calls without shadows, then the shadow pass):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Service Road, the docks | 998,801 | 264 | 12.7M | 410 |
+| Commerce Park from above | 653,461 | 334 | 8.1M | 405 |
+| Keystone warehouse | 127,289 | 59 | 0 in this run (2.5M in the run before) | — |
+| Brightwater entrance | 326,478 | 184 | 8.5M | 455 |
+| Brightwater warehouse | 192,299 | 160 | 6.3M | 399 |
+| Star Laundry entrance | 1,189,478 | 233 | 9.8M | 478 |
+| Star Laundry wash floor | 70,967 | 126 | 6.7M | 426 |
+
+- **Shadow figures vary from run to run.** The shadow map isn't redrawn every frame, so a view
+  can read 0 in one run and millions in the next (the Keystone warehouse and the view from above
+  swapped between the two runs today). Compare the other columns.
+- **A see-through fixed before the review.** In the first measurement the Service Road view was
+  1,541,461 triangles and 377 draw calls. Star Laundry's barrier wall had an opening for each
+  washer. The narrow pieces between them let the game treat the building as see-through, and it
+  drew the scenery behind it. The wall now runs unbroken behind the washers, out of sight inside
+  their bodies: **998,801 triangles and 264 draw calls**. With the old greybox block in Star
+  Laundry's place the view reads 961,666, so the finished building costs about 37,000 more there.
+- **Star Laundry entrance, 1.19M triangles:** the highest view so far, but mostly not the
+  building. To the east, beside it, the view runs on to the Commons and the town entrance; hiding
+  the Commons alone saves 537,000. A solid block in the building's place would read 1,033,000. The
+  rest, about 156,000, is seen through the office's glass corner (its south and east windows;
+  covering the east windows alone saves 108,000). If phone frame rate is low there, blinds in the
+  office's east windows are the option (a visual change, so it needs your approval). Not done.
+- **Brightwater entrance up 73,000 since version 29:** Star Laundry's front garden (the birches
+  and plants), seen past Brightwater's corner; hiding the garden brings the view back to about
+  266,000. The building itself hides more than it shows: with it hidden the view reads 565,000.
+  The trees and planting stay.
+- **Inside Star Laundry, the wash floor is light:** 71,000 triangles and 126 draw calls.
+- **Draw calls stay low everywhere:** 59–334 without shadows, against about 600 as the reference
+  point.
+
+**Memory** (Studio, the player's side; for comparing checkpoints only): textures 143 MB, meshes
+43 MB, parts 30 MB, physics 227 MB, instances 152 MB, terrain 46 MB, interface 39 MB; total 2,953
+MB.
+- **Textures** read 143 MB, up from 75 MB at version 29. Star Laundry brings only four new
+  textures, one per generated machine. Studio's texture figure also holds what the editor has
+  displayed during the session (many review photos today), so it can't be split exactly here. The
+  phone check gives the real figure.
+
+**Instances on the player's side:** 58,990 (what had streamed in at the time).
+- Parts 16,442, meshes 10,029, unions 1,308, models 7,233.
+- Surface appearances 1,184.
+- The dogs' 9,550 animation keyframes are unchanged (see version 29).
+
+**Lighting:** Star Laundry adds 24 plain lights; none casts a shadow. To keep the count down,
+some fixtures glow without a light inside: two of the four high bays over folding and packing, and
+two of the office's four ground-floor panels. Westbridge's 217 lights still include **no** shadow casters.
+
+**New effect:** a faint steam plume from Star Laundry's two stacks (two particle emitters, 3
+puffs a second each). Shown for your approval with the building.
+
+**On your phone:** not measured yet; due at the next phone check.
 
 ### Version 29 (2026-12-16): WB Produce, Keystone Foods and Brightwater Linen built
 
