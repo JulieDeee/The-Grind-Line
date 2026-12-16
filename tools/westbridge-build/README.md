@@ -9,6 +9,7 @@ Each builder checks the place id and refuses to run anywhere else. They live in 
 | `WB.luau` | Shared helpers: looks (finishes), strips, paths, rounded rectangles, lamps, benches, trees, flower beds, hedges, crosswalks, signs, `setAside` for greybox pieces |
 | `Commons.luau` | Westbridge Commons: lake, cycling loop, event lawn with bandstand, club plaza with pavilion, walking paths, planting, crosswalks |
 | `TownHall.luau` | Westbridge Town Hall: brick and limestone hall, portico, clock tower, step-free ramp, lobby, municipal counter, records room |
+| `Entrance.luau` | Bridge and entrance, run in this order: Creek (deepened, banks, rocks, reeds), Bridge (stone arch, parapets, lamps), Monument ("Welcome to Westbridge"), Trail (Maple Creek Trail and its crossing), Markers (finished areas' greybox floor films hidden, labels kept), Boulevard (road, paint, medians, sidewalks, lamps, street trees) |
 
 ## How to run
 
@@ -24,6 +25,7 @@ local rec = CHS:TryBeginRecording("Westbridge build")
 local ok, err = pcall(function()
 	-- pick one:
 	require(kit.Commons).build("Lake") -- or Loop, EventLawn, ClubPlaza, Paths, Planting, Crossings
+	-- require(kit.Entrance).build("Creek") -- then Bridge, Monument, Trail, Markers, Boulevard
 	-- require(kit.TownHall).build()
 end)
 if rec then CHS:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
