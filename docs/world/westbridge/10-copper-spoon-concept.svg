@@ -1,0 +1,494 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1400" viewBox="0 0 1560 1400" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-raw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B8622A"/></marker><marker id="ah-ret" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6E6E6E"/></marker><marker id="ah-guest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6E2034"/></marker><marker id="ah-staff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A4C93"/></marker><pattern id="brick" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#3E3D40"/><path d="M0,5.5 H12 M6,0 V2.75 M0,2.75 H12 M0,2.75 V5.5" stroke="#2C2B2E" stroke-width="0.8"/></pattern><pattern id="ashlar" width="24" height="8" patternUnits="userSpaceOnUse"><rect width="24" height="8" fill="#E8E0CE"/><path d="M0,7.6 H24 M12,0 V7.6" stroke="#D6CCB5" stroke-width="0.8"/></pattern><pattern id="seam" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#B87333"/><path d="M2.5,0 V10" stroke="#8E5528" stroke-width="0.9"/></pattern><pattern id="slats" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#6B4A33"/><path d="M3,0 V6" stroke="#4E3524" stroke-width="1"/></pattern><pattern id="rollup" width="10" height="3" patternUnits="userSpaceOnUse"><rect width="10" height="3" fill="#6A6E74"/><path d="M0,2.6 H10" stroke="#4E5257" stroke-width="0.7"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V6" stroke="#B8622A" stroke-width="0.8" opacity="0.45"/></pattern></defs><rect width="1560" height="1400" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" font-weight="700">The Copper Spoon Catering Co. (site 7): architectural concept, for approval</text>
+<text x="20.0" y="60.0" font-size="12.5" fill="#444">The chef's house and the kitchen hall: an ivory limestone front house with a copper mansard roof for guests, a charcoal-brick kitchen hall with big steel windows behind it, and a covered van court.</text>
+<text x="20.0" y="79.0" font-size="12.5" fill="#444">Front views to scale (7 px per stud). Proposed footprint 80 × 54 (the plan's greybox was 70 × 50); front house 30 tall at the roof, kitchen hall 21 (25 at the roof light). Nothing is built until you approve.</text>
+<text x="20.0" y="118.0" font-size="15" font-weight="700">North front: from Commerce Way</text>
+<rect x="2.0" y="130.0" width="770.0" height="224.0" fill="#EEF3F7" />
+<rect x="2.0" y="354.0" width="770.0" height="5.6" fill="#8B8F86" />
+<rect x="282.0" y="181.8" width="210.0" height="28.7" fill="#3E3D40" />
+<rect x="286.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="289.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="289.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="289.0,190.7 304.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="307.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="310.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="310.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="310.0,190.7 325.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="328.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="331.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="331.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="331.0,190.7 346.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="349.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="352.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="352.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="352.0,190.7 367.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="370.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="373.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="373.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="373.0,190.7 388.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="391.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="394.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="394.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="394.0,190.7 409.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="412.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="415.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="415.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="415.0,190.7 430.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="433.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="436.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="436.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="436.0,190.7 451.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="454.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="457.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="457.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="457.0,190.7 472.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="475.6" y="183.5" width="20.3" height="21.7" fill="#222326" />
+<rect x="478.0" y="186.0" width="15.4" height="16.8" fill="#9DB7C6" />
+<rect x="478.0" y="186.0" width="15.4" height="7.6" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="478.0,190.7 493.4,190.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="279.2" y="176.9" width="215.6" height="4.9" fill="#B87333" />
+<rect x="511.6" y="188.8" width="16.8" height="18.2" fill="#C9CDD1" stroke="#8f9499" stroke-width="0.6"/>
+<rect x="509.5" y="185.3" width="21.0" height="3.5" fill="#9ca1a6" />
+<rect x="539.6" y="188.8" width="16.8" height="18.2" fill="#C9CDD1" stroke="#8f9499" stroke-width="0.6"/>
+<rect x="537.5" y="185.3" width="21.0" height="3.5" fill="#9ca1a6" />
+<rect x="198.0" y="214.0" width="392.0" height="140.0" fill="url(#brick)" />
+<rect x="198.0" y="341.4" width="392.0" height="12.6" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="196.6" y="207.0" width="394.8" height="7.0" fill="#B87333" />
+<rect x="213.0" y="259.2" width="36.4" height="76.3" fill="#222326" />
+<rect x="215.5" y="261.6" width="31.5" height="71.4" fill="#9DB7C6" />
+<rect x="215.5" y="261.6" width="31.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="231.2,333.0 231.2,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="215.5,281.6 247.0,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="212.0" y="334.4" width="38.5" height="3.5" fill="#E8E0CE" />
+<rect x="258.5" y="259.2" width="36.4" height="76.3" fill="#222326" />
+<rect x="261.0" y="261.6" width="31.5" height="71.4" fill="#9DB7C6" />
+<rect x="261.0" y="261.6" width="31.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="276.8,333.0 276.8,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="261.0,281.6 292.5,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="257.5" y="334.4" width="38.5" height="3.5" fill="#E8E0CE" />
+<rect x="335.6" y="259.2" width="36.4" height="76.3" fill="#222326" />
+<rect x="338.0" y="261.6" width="31.5" height="71.4" fill="#9DB7C6" />
+<rect x="338.0" y="261.6" width="31.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="353.8,333.0 353.8,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.0,281.6 369.5,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="334.5" y="334.4" width="38.5" height="3.5" fill="#E8E0CE" />
+<rect x="381.1" y="259.2" width="36.4" height="76.3" fill="#222326" />
+<rect x="383.5" y="261.6" width="31.5" height="71.4" fill="#9DB7C6" />
+<rect x="383.5" y="261.6" width="31.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="399.2,333.0 399.2,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="383.5,281.6 415.0,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="380.0" y="334.4" width="38.5" height="3.5" fill="#E8E0CE" />
+<rect x="426.6" y="259.2" width="36.4" height="76.3" fill="#222326" />
+<rect x="429.0" y="261.6" width="31.5" height="71.4" fill="#9DB7C6" />
+<rect x="429.0" y="261.6" width="31.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="444.8,333.0 444.8,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="429.0,281.6 460.5,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="425.5" y="334.4" width="38.5" height="3.5" fill="#E8E0CE" />
+<rect x="472.1" y="259.2" width="22.4" height="76.3" fill="#222326" />
+<rect x="474.5" y="261.6" width="17.5" height="71.4" fill="#9DB7C6" />
+<rect x="474.5" y="261.6" width="17.5" height="32.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="483.2,333.0 483.2,261.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="474.5,281.6 492.0,281.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="471.0" y="334.4" width="24.5" height="3.5" fill="#E8E0CE" />
+<text x="352.0" y="235.7" font-size="31" text-anchor="middle" dominant-baseline="central" fill="#B87333" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700" letter-spacing="3">THE COPPER SPOON</text>
+<text x="352.0" y="251.8" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#D08A4E" letter-spacing="5">CATERING CO.</text>
+<circle cx="548.0" cy="280.5" r="23.8" fill="#3E3D40" stroke="#B87333" stroke-width="2.2"/>
+<polyline points="536.8,295.2 555.0,272.8" fill="none" stroke="#B87333" stroke-width="3.20" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="559.2" cy="267.2" r="8.0" fill="#B87333" />
+<rect x="30.0" y="196.5" width="168.0" height="157.5" fill="url(#ashlar)" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="30.0" y="341.4" width="168.0" height="12.6" fill="#D3C8AF" />
+<rect x="30.0" y="260.9" width="168.0" height="4.9" fill="#D3C8AF" />
+<rect x="38.4" y="270.0" width="32.2" height="76.3" fill="#D3C8AF" />
+<rect x="41.5" y="274.5" width="25.9" height="67.9" fill="#222326" />
+<rect x="44.0" y="277.0" width="21.0" height="63.0" fill="#9DB7C6" />
+<rect x="44.0" y="277.0" width="21.0" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="54.5,340.0 54.5,277.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="44.0,294.6 65.0,294.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="37.0" y="343.5" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="157.4" y="270.0" width="32.2" height="76.3" fill="#D3C8AF" />
+<rect x="160.5" y="274.5" width="25.9" height="67.9" fill="#222326" />
+<rect x="163.0" y="277.0" width="21.0" height="63.0" fill="#9DB7C6" />
+<rect x="163.0" y="277.0" width="21.0" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="173.5,340.0 173.5,277.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="163.0,294.6 184.0,294.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="156.0" y="343.5" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="80.4" y="272.8" width="67.2" height="74.2" fill="#D3C8AF" />
+<rect x="83.6" y="276.0" width="60.9" height="69.3" fill="#222326" />
+<rect x="86.0" y="278.4" width="56.0" height="64.4" fill="#9DB7C6" />
+<rect x="86.0" y="278.4" width="56.0" height="29.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="100.0,342.8 100.0,278.4" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="114.0,342.8 114.0,278.4" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="128.0,342.8 128.0,278.4" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="86.0,296.4 142.0,296.4" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="79.0" y="270.7" width="70.0" height="6.3" fill="#6E2034" />
+<rect x="41.9" y="202.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="45.0" y="207.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="47.5" y="209.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="47.5" y="209.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="58.0,251.8 58.0,209.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="47.5,221.6 68.5,221.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="40.5" y="255.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="97.9" y="202.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="101.0" y="207.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="103.5" y="209.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="103.5" y="209.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="114.0,251.8 114.0,209.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="103.5,221.6 124.5,221.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="96.5" y="255.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="153.9" y="202.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="157.0" y="207.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="159.5" y="209.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="159.5" y="209.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="170.0,251.8 170.0,209.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="159.5,221.6 180.5,221.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="152.5" y="255.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="25.8" y="195.8" width="176.4" height="8.4" fill="#B87333" />
+<rect x="25.8" y="204.2" width="176.4" height="2.1" fill="#8E5528" />
+<polygon points="28.6,196.5 199.4,196.5 179.8,144.0 48.2,144.0" fill="url(#seam)" stroke="#8E5528" stroke-width="0.8"/>
+<rect x="46.1" y="141.5" width="135.8" height="2.5" fill="#8E5528" />
+<rect x="73.4" y="153.8" width="25.2" height="34.3" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="75.9" y="159.8" width="20.3" height="28.0" fill="#222326" />
+<rect x="78.3" y="162.2" width="15.4" height="23.1" fill="#9DB7C6" />
+<rect x="78.3" y="162.2" width="15.4" height="10.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="78.3,168.7 93.7,168.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="69.9,153.8 102.1,153.8 86.0,141.2" fill="#B87333" stroke="#8E5528" stroke-width="0.6"/>
+<rect x="129.4" y="153.8" width="25.2" height="34.3" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="131.9" y="159.8" width="20.3" height="28.0" fill="#222326" />
+<rect x="134.3" y="162.2" width="15.4" height="23.1" fill="#9DB7C6" />
+<rect x="134.3" y="162.2" width="15.4" height="10.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="134.3,168.7 149.7,168.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="125.9,153.8 158.1,153.8 142.0,141.2" fill="#B87333" stroke="#8E5528" stroke-width="0.6"/>
+<rect x="9.0" y="349.8" width="70.0" height="4.2" fill="#CFC6B4" />
+<rect x="10.1" y="291.0" width="3.5" height="63.0" fill="#222326" />
+<rect x="74.4" y="291.0" width="3.5" height="63.0" fill="#222326" />
+<rect x="9.0" y="286.8" width="71.4" height="4.2" fill="#6B4A33" />
+<circle cx="14.6" cy="298.8" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="23.0" cy="297.8" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="31.4" cy="296.8" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="39.8" cy="295.8" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="48.2" cy="295.6" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="56.6" cy="296.6" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="65.0" cy="297.6" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="73.4" cy="298.6" r="1.5" fill="#FFE3A0" stroke="#c9a85b" stroke-width="0.5"/>
+<circle cx="215.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="247.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="278.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="310.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="341.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="373.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="404.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="436.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="467.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="499.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="530.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="562.0" cy="347.7" r="7.0" fill="#5F7A4A" />
+<circle cx="593.5" cy="347.7" r="7.0" fill="#5F7A4A" />
+<rect x="590.0" y="270.0" width="4.2" height="84.0" fill="#222326" />
+<rect x="736.3" y="270.0" width="4.9" height="84.0" fill="#222326" />
+<rect x="588.6" y="267.2" width="156.8" height="5.6" fill="url(#slats)" />
+<rect x="588.6" y="251.8" width="156.8" height="15.4" fill="#B87333" />
+<text x="667.0" y="259.5" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="2" font-weight="700">CATERING VANS</text>
+<rect x="597.0" y="299.4" width="137.9" height="48.3" fill="#F7F7F5" stroke="#9a9a9a" stroke-width="0.8" rx="4"/>
+<rect x="702.7" y="309.2" width="22.4" height="14.0" fill="#7F9CAD" />
+<rect x="598.4" y="332.3" width="135.1" height="4.9" fill="#6E2034" />
+<circle cx="622.2" cy="347.7" r="8.8" fill="#222326" />
+<circle cx="709.7" cy="347.7" r="8.8" fill="#222326" />
+<circle cx="618.0" cy="317.6" r="9.1" fill="none" stroke="#B87333" stroke-width="1.4"/>
+<text x="658.6" y="315.5" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#8E5528" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700">THE COPPER SPOON</text>
+<text x="658.6" y="323.9" font-size="4.5" text-anchor="middle" dominant-baseline="central" fill="#6E2034" letter-spacing="1.2">CATERING CO.</text>
+<text x="114.0" y="379.0" font-size="11" text-anchor="middle" fill="#444">Front house: tasting room and offices</text>
+<text x="394.0" y="379.0" font-size="11" text-anchor="middle" fill="#444">Kitchen hall: pastry and plating rooms behind the windows</text>
+<text x="667.0" y="379.0" font-size="11" text-anchor="middle" fill="#444">Van court</text>
+<text x="20.0" y="405.0" font-size="15" font-weight="700">West front: the entrance, from the parking lot</text>
+<rect x="9.0" y="417.0" width="420.0" height="224.0" fill="#EEF3F7" />
+<rect x="9.0" y="641.0" width="420.0" height="5.6" fill="#8B8F86" />
+<rect x="30.0" y="483.5" width="378.0" height="157.5" fill="url(#ashlar)" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="30.0" y="628.4" width="378.0" height="12.6" fill="#D3C8AF" />
+<rect x="30.0" y="547.9" width="378.0" height="4.9" fill="#D3C8AF" />
+<rect x="40.5" y="557.0" width="35.0" height="76.3" fill="#D3C8AF" />
+<rect x="43.6" y="561.5" width="28.7" height="67.9" fill="#222326" />
+<rect x="46.1" y="564.0" width="23.8" height="63.0" fill="#9DB7C6" />
+<rect x="46.1" y="564.0" width="23.8" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="58.0,627.0 58.0,564.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="46.1,581.6 69.9,581.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="39.1" y="630.5" width="37.8" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="96.5" y="557.0" width="35.0" height="76.3" fill="#D3C8AF" />
+<rect x="99.7" y="561.5" width="28.7" height="67.9" fill="#222326" />
+<rect x="102.1" y="564.0" width="23.8" height="63.0" fill="#9DB7C6" />
+<rect x="102.1" y="564.0" width="23.8" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="114.0,627.0 114.0,564.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="102.1,581.6 125.9,581.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="95.1" y="630.5" width="37.8" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="313.5" y="557.0" width="35.0" height="76.3" fill="#D3C8AF" />
+<rect x="316.6" y="561.5" width="28.7" height="67.9" fill="#222326" />
+<rect x="319.1" y="564.0" width="23.8" height="63.0" fill="#9DB7C6" />
+<rect x="319.1" y="564.0" width="23.8" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="331.0,627.0 331.0,564.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="319.1,581.6 342.9,581.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="312.1" y="630.5" width="37.8" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="362.5" y="557.0" width="35.0" height="76.3" fill="#D3C8AF" />
+<rect x="365.6" y="561.5" width="28.7" height="67.9" fill="#222326" />
+<rect x="368.1" y="564.0" width="23.8" height="63.0" fill="#9DB7C6" />
+<rect x="368.1" y="564.0" width="23.8" height="28.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="380.0,627.0 380.0,564.0" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="368.1,581.6 391.9,581.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="361.1" y="630.5" width="37.8" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="41.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="45.0" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="47.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="47.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="58.0,538.8 58.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="47.5,508.6 68.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="40.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="97.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="101.0" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="103.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="103.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="114.0,538.8 114.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="103.5,508.6 124.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="96.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="153.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="157.0" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="159.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="159.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="170.0,538.8 170.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="159.5,508.6 180.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="152.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="209.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="213.0" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="215.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="215.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="226.0,538.8 226.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="215.5,508.6 236.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="208.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="265.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="269.0" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="271.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="271.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="282.0,538.8 282.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="271.5,508.6 292.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="264.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="314.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="318.1" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="320.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="320.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="331.0,538.8 331.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="320.5,508.6 341.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="313.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="363.9" y="489.8" width="32.2" height="55.3" fill="#D3C8AF" />
+<rect x="367.1" y="494.3" width="25.9" height="46.9" fill="#222326" />
+<rect x="369.5" y="496.8" width="21.0" height="42.0" fill="#9DB7C6" />
+<rect x="369.5" y="496.8" width="21.0" height="18.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="380.0,538.8 380.0,496.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="369.5,508.6 390.5,508.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="362.5" y="542.3" width="35.0" height="3.5" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="189.6" y="554.2" width="9.8" height="86.8" fill="#D3C8AF" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="252.6" y="554.2" width="9.8" height="86.8" fill="#D3C8AF" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="202.2" y="564.0" width="47.6" height="70.0" fill="#D3C8AF" />
+<rect x="207.8" y="578.0" width="36.4" height="56.0" fill="#6B4A33" />
+<rect x="208.8" y="579.8" width="18.2" height="52.5" fill="#222326" />
+<rect x="211.3" y="582.2" width="13.3" height="47.6" fill="#9DB7C6" />
+<rect x="211.3" y="582.2" width="13.3" height="21.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="211.3,595.5 224.6,595.5" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="224.9" y="579.8" width="18.2" height="52.5" fill="#222326" />
+<rect x="227.4" y="582.2" width="13.3" height="47.6" fill="#9DB7C6" />
+<rect x="227.4" y="582.2" width="13.3" height="21.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="227.4,595.5 240.7,595.5" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="205.3" y="564.4" width="41.3" height="14.7" fill="#222326" />
+<rect x="207.8" y="566.8" width="36.4" height="9.8" fill="#9DB7C6" />
+<rect x="207.8" y="566.8" width="36.4" height="4.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="219.9,576.6 219.9,566.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="232.1,576.6 232.1,566.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="207.8,569.5 244.2,569.5" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="185.4" y="550.7" width="81.2" height="13.3" fill="#B87333" />
+<rect x="185.4" y="564.0" width="81.2" height="1.4" fill="#8E5528" />
+<text x="226.0" y="557.4" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700" letter-spacing="1">THE COPPER SPOON</text>
+<rect x="191.3" y="588.5" width="6.3" height="10.5" fill="#F6D58E" stroke="#8E5528" stroke-width="1.2"/>
+<polygon points="190.0,588.5 199.0,588.5 194.5,584.3" fill="#B87333" />
+<rect x="254.3" y="588.5" width="6.3" height="10.5" fill="#F6D58E" stroke="#8E5528" stroke-width="1.2"/>
+<polygon points="253.0,588.5 262.0,588.5 257.5,584.3" fill="#B87333" />
+<polyline points="188.9,555.6 163.0,555.6" fill="none" stroke="#222326" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="188.9,564.0 178.4,555.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="167.2,555.6 167.2,559.8" fill="none" stroke="#222326" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="167.2" cy="573.8" r="14.0" fill="#3E3D40" stroke="#B87333" stroke-width="1.8"/>
+<polyline points="160.9,580.1 170.7,568.9" fill="none" stroke="#B87333" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="173.2" cy="566.5" r="3.9" fill="#B87333" />
+<rect x="25.8" y="482.8" width="386.4" height="8.4" fill="#B87333" />
+<rect x="25.8" y="491.2" width="386.4" height="2.1" fill="#8E5528" />
+<polygon points="28.6,483.5 409.4,483.5 389.8,431.0 48.2,431.0" fill="url(#seam)" stroke="#8E5528" stroke-width="0.8"/>
+<rect x="46.1" y="428.6" width="345.8" height="2.4" fill="#8E5528" />
+<rect x="101.4" y="440.8" width="25.2" height="34.3" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="103.9" y="446.8" width="20.3" height="28.0" fill="#222326" />
+<rect x="106.3" y="449.2" width="15.4" height="23.1" fill="#9DB7C6" />
+<rect x="106.3" y="449.2" width="15.4" height="10.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="106.3,455.7 121.7,455.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="97.9,440.8 130.1,440.8 114.0,428.2" fill="#B87333" stroke="#8E5528" stroke-width="0.6"/>
+<rect x="213.4" y="440.8" width="25.2" height="34.3" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="215.8" y="446.8" width="20.3" height="28.0" fill="#222326" />
+<rect x="218.3" y="449.2" width="15.4" height="23.1" fill="#9DB7C6" />
+<rect x="218.3" y="449.2" width="15.4" height="10.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="218.3,455.7 233.7,455.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="209.9,440.8 242.1,440.8 226.0,428.2" fill="#B87333" stroke="#8E5528" stroke-width="0.6"/>
+<rect x="318.4" y="440.8" width="25.2" height="34.3" fill="#E8E0CE" stroke="#BFB397" stroke-width="0.6"/>
+<rect x="320.8" y="446.8" width="20.3" height="28.0" fill="#222326" />
+<rect x="323.3" y="449.2" width="15.4" height="23.1" fill="#9DB7C6" />
+<rect x="323.3" y="449.2" width="15.4" height="10.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="323.3,455.7 338.7,455.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="314.9,440.8 347.1,440.8 331.0,428.2" fill="#B87333" stroke="#8E5528" stroke-width="0.6"/>
+<rect x="170.7" y="628.4" width="12.6" height="12.6" fill="#B87333" />
+<rect x="176.2" y="613.0" width="1.7" height="15.4" fill="#6B4A33" />
+<circle cx="177.0" cy="604.6" r="11.2" fill="#4C6B3A" />
+<rect x="268.7" y="628.4" width="12.6" height="12.6" fill="#B87333" />
+<rect x="274.2" y="613.0" width="1.7" height="15.4" fill="#6B4A33" />
+<circle cx="275.0" cy="604.6" r="11.2" fill="#4C6B3A" />
+<circle cx="44.0" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="66.4" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="88.8" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="111.2" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="133.6" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="156.0" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="312.8" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="335.2" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="357.6" cy="635.4" r="7.0" fill="#5F7A4A" />
+<circle cx="380.0" cy="635.4" r="7.0" fill="#5F7A4A" />
+<text x="219.0" y="666.0" font-size="11" text-anchor="middle" fill="#444">Guests come in here: tasting room on the left (north), lobby and reception at the door, the event design studio on the right</text>
+<text x="440.0" y="405.0" font-size="15" font-weight="700">East front: the service side, from the Service Road</text>
+<rect x="450.0" y="417.0" width="462.0" height="224.0" fill="#EEF3F7" />
+<rect x="450.0" y="641.0" width="462.0" height="5.6" fill="#8B8F86" />
+<rect x="464.0" y="483.5" width="378.0" height="17.5" fill="#E8E0CE" />
+<rect x="459.8" y="482.8" width="386.4" height="8.4" fill="#B87333" />
+<rect x="459.8" y="491.2" width="386.4" height="2.1" fill="#8E5528" />
+<polygon points="462.6,483.5 843.4,483.5 823.8,431.0 482.2,431.0" fill="url(#seam)" stroke="#8E5528" stroke-width="0.8"/>
+<rect x="480.1" y="428.6" width="345.8" height="2.4" fill="#8E5528" />
+<rect x="464.0" y="501.0" width="378.0" height="140.0" fill="url(#brick)" />
+<rect x="464.0" y="628.4" width="378.0" height="12.6" fill="#E8E0CE" />
+<rect x="462.6" y="494.0" width="380.8" height="7.0" fill="#B87333" />
+<rect x="632.0" y="466.0" width="56.0" height="28.0" fill="#3E3D40" />
+<rect x="636.5" y="469.1" width="46.9" height="23.1" fill="#222326" />
+<rect x="639.0" y="471.6" width="42.0" height="18.2" fill="#9DB7C6" />
+<rect x="639.0" y="471.6" width="42.0" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="653.0,489.8 653.0,471.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="667.0,489.8 667.0,471.6" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="639.0,476.7 681.0,476.7" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="629.2" y="461.8" width="61.6" height="4.2" fill="#B87333" />
+<rect x="605.0" y="515.4" width="95.9" height="27.3" fill="#222326" />
+<rect x="607.5" y="517.8" width="91.0" height="22.4" fill="#9DB7C6" />
+<rect x="607.5" y="517.8" width="91.0" height="10.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="630.2,540.2 630.2,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="653.0,540.2 653.0,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="675.8,540.2 675.8,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="607.5,524.1 698.5,524.1" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="752.0" y="515.4" width="67.9" height="27.3" fill="#222326" />
+<rect x="754.5" y="517.8" width="63.0" height="22.4" fill="#9DB7C6" />
+<rect x="754.5" y="517.8" width="63.0" height="10.1" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="770.2,540.2 770.2,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="786.0,540.2 786.0,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="801.8,540.2 801.8,517.8" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="754.5,524.1 817.5,524.1" fill="none" stroke="#222326" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="478.0" y="550.0" width="84.0" height="84.0" fill="url(#rollup)" stroke="#2c2c2c" stroke-width="0.8"/>
+<rect x="472.4" y="533.9" width="95.2" height="9.1" fill="#3E3D40" />
+<rect x="472.4" y="531.8" width="95.2" height="2.1" fill="#B87333" />
+<text x="520.0" y="538.5" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="1">RECEIVING · DELIVERIES</text>
+<rect x="604.0" y="571.0" width="42.0" height="63.0" fill="#5C6066" stroke="#2c2c2c" stroke-width="0.8"/>
+<rect x="606.1" y="573.1" width="37.8" height="58.8" fill="url(#rollup)" />
+<text x="625.0" y="564.7" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="1">EQUIPMENT</text>
+<rect x="667.0" y="571.0" width="35.0" height="63.0" fill="#5C6066" stroke="#2c2c2c" stroke-width="0.8"/>
+<rect x="669.1" y="573.1" width="30.8" height="58.8" fill="url(#rollup)" />
+<text x="684.5" y="564.7" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="1">RETURNS</text>
+<rect x="751.0" y="571.0" width="70.0" height="63.0" fill="#5C6066" stroke="#2c2c2c" stroke-width="0.8"/>
+<rect x="753.1" y="573.1" width="65.8" height="58.8" fill="url(#rollup)" />
+<text x="786.0" y="564.7" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="1">DISPATCH</text>
+<rect x="590.7" y="557.0" width="4.2" height="84.0" fill="#222326" opacity="0.95"/>
+<rect x="741.9" y="557.0" width="4.2" height="84.0" fill="#222326" opacity="0.95"/>
+<rect x="893.1" y="557.0" width="4.2" height="84.0" fill="#222326" opacity="0.95"/>
+<rect x="590.0" y="554.2" width="308.0" height="2.8" fill="url(#slats)" />
+<rect x="590.0" y="538.8" width="308.0" height="15.4" fill="#B87333" />
+<text x="744.0" y="546.5" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff" letter-spacing="2" font-weight="700">THE COPPER SPOON · CATERING VANS</text>
+<rect x="622.5" y="586.4" width="60.9" height="51.8" fill="#F7F7F5" opacity="0.55" stroke="#9a9a9a" stroke-width="0.8" stroke-dasharray="3 2" rx="3"/>
+<rect x="720.5" y="586.4" width="60.9" height="51.8" fill="#F7F7F5" opacity="0.55" stroke="#9a9a9a" stroke-width="0.8" stroke-dasharray="3 2" rx="3"/>
+<rect x="818.5" y="586.4" width="60.9" height="51.8" fill="#F7F7F5" opacity="0.55" stroke="#9a9a9a" stroke-width="0.8" stroke-dasharray="3 2" rx="3"/>
+<text x="520.0" y="659.2" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#444">supplier trucks</text>
+<text x="744.0" y="659.2" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#444">three covered van stalls (vans shown faint)</text>
+<text x="20.0" y="704.0" font-size="15" font-weight="700">Colours</text>
+<rect x="20" y="720" width="64" height="42" rx="4" fill="#E8E0CE" stroke="#999" stroke-width="0.8"/>
+<text x="94.0" y="735.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Ivory limestone  #E8E0CE</text>
+<text x="94.0" y="753.0" font-size="11" fill="#555">front house walls, window surrounds, base course</text>
+<rect x="380" y="720" width="64" height="42" rx="4" fill="#3E3D40" stroke="#999" stroke-width="0.8"/>
+<text x="454.0" y="735.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Charcoal brick  #3E3D40</text>
+<text x="454.0" y="753.0" font-size="11" fill="#555">kitchen hall walls, service-yard wall</text>
+<rect x="20" y="774" width="64" height="42" rx="4" fill="#B87333" stroke="#999" stroke-width="0.8"/>
+<text x="94.0" y="789.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Copper  #B87333</text>
+<text x="94.0" y="807.0" font-size="11" fill="#555">mansard roof, cornice, canopies, lettering, lanterns</text>
+<rect x="380" y="774" width="64" height="42" rx="4" fill="#6E2034" stroke="#999" stroke-width="0.8"/>
+<text x="454.0" y="789.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Wine  #6E2034</text>
+<text x="454.0" y="807.0" font-size="11" fill="#555">the brand's accent: awning edge, van stripe, door pulls, menus</text>
+<rect x="20" y="828" width="64" height="42" rx="4" fill="#6B4A33" stroke="#999" stroke-width="0.8"/>
+<text x="94.0" y="843.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Walnut  #6B4A33</text>
+<text x="94.0" y="861.0" font-size="11" fill="#555">entrance doors, canopy ceilings, tasting table, pergola</text>
+<rect x="380" y="828" width="64" height="42" rx="4" fill="#222326" stroke="#999" stroke-width="0.8"/>
+<text x="454.0" y="843.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Black steel  #222326</text>
+<text x="454.0" y="861.0" font-size="11" fill="#555">window frames, railings, canopy posts</text>
+<rect x="20" y="882" width="64" height="42" rx="4" fill="#C9CDD1" stroke="#999" stroke-width="0.8"/>
+<text x="94.0" y="897.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Stainless  #C9CDD1</text>
+<text x="94.0" y="915.0" font-size="11" fill="#555">the kitchen: equipment, hoods, tables, walk-in doors</text>
+<rect x="380" y="882" width="64" height="42" rx="4" fill="#5F7A4A" stroke="#999" stroke-width="0.8"/>
+<text x="454.0" y="897.0" font-size="12.5" font-weight="700" fill="#1d1d1d">Herb green  #5F7A4A</text>
+<text x="454.0" y="915.0" font-size="11" fill="#555">the kitchen herb garden and clipped bays</text>
+<text x="20.0" y="952.0" font-size="11" fill="#555">Distinct from the neighbours: Keystone navy, gold and red brick; WB Produce green and red; Brightwater white and teal; Star Laundry buff, cobalt and a red star.</text>
+<text x="760.0" y="704.0" font-size="15" font-weight="700">Materials</text>
+<text x="760.0" y="728.0" font-size="11.5" fill="#333">Front house: dressed ivory limestone with a tooled base, carved window surrounds and a string course;</text>
+<text x="760.0" y="747.0" font-size="11.5" fill="#333">   a copper standing-seam mansard roof with dormers and a copper cornice.</text>
+<text x="760.0" y="766.0" font-size="11.5" fill="#333">Kitchen hall: charcoal-glazed brick on a limestone base; tall black-steel windows; a copper-capped</text>
+<text x="760.0" y="785.0" font-size="11.5" fill="#333">   roof light along the kitchen; stainless exhaust fans and fridge condensers on the roof.</text>
+<text x="760.0" y="804.0" font-size="11.5" fill="#333">Entrance: walnut-and-glass double doors, a copper canopy, two copper lanterns, a hanging oval sign,</text>
+<text x="760.0" y="823.0" font-size="11.5" fill="#333">   clipped bay trees in copper planters.</text>
+<text x="760.0" y="842.0" font-size="11.5" fill="#333">Van court: black-steel posts, a walnut-slat ceiling, a copper fascia with the name.</text>
+<text x="760.0" y="861.0" font-size="11.5" fill="#333">Inside, guests: warm plaster, an oak herringbone floor, leather chairs, a walnut tasting table.</text>
+<text x="760.0" y="880.0" font-size="11.5" fill="#333">Inside, kitchen: red quarry-tile floor, white tiled walls, stainless equipment under steel hoods.</text>
+<text x="760.0" y="899.0" font-size="11.5" fill="#333">Outside: stone-paved terrace with a steel-and-walnut pergola and festoon lamps; limestone-edged herb</text>
+<text x="760.0" y="918.0" font-size="11.5" fill="#333">   beds (rosemary, lavender, thyme); the service yard behind a charcoal-brick wall with copper gates.</text>
+<text x="20.0" y="986.0" font-size="15" font-weight="700">Name and signage</text>
+<rect x="20" y="1000" width="520" height="150" rx="6" fill="#3E3D40"/>
+<circle cx="96.0" cy="1075.0" r="52.0" fill="#3E3D40" stroke="#B87333" stroke-width="4.7"/>
+<circle cx="96.0" cy="1075.0" r="42.6" fill="none" stroke="#B87333" stroke-width="1.3" opacity="0.7"/>
+<g transform="translate(96.0,1075.0) rotate(-40)"><ellipse cx="0" cy="-15.6" rx="10.4" ry="14.0" fill="#B87333"/><rect x="-2.9" y="-4.2" width="5.7" height="32.2" rx="2.6" fill="#B87333"/></g>
+<text x="170.0" y="1072.0" font-size="33" fill="#B87333" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700" letter-spacing="2">THE COPPER SPOON</text>
+<text x="172.0" y="1100.0" font-size="15" fill="#E8E0CE" letter-spacing="6" font-family="Didot, Bodoni MT, Georgia, serif">CATERING CO.</text>
+<text x="172.0" y="1124.0" font-size="12" fill="#D08A4E" font-style="italic" font-family="Georgia, serif">Weddings · Private parties · Corporate events</text>
+<rect x="560" y="1000" width="520" height="150" rx="6" fill="#E8E0CE" stroke="#c9bfa8"/>
+<circle cx="636.0" cy="1075.0" r="52.0" fill="#E8E0CE" stroke="#B87333" stroke-width="4.7"/>
+<circle cx="636.0" cy="1075.0" r="42.6" fill="none" stroke="#B87333" stroke-width="1.3" opacity="0.7"/>
+<g transform="translate(636.0,1075.0) rotate(-40)"><ellipse cx="0" cy="-15.6" rx="10.4" ry="14.0" fill="#6E2034"/><rect x="-2.9" y="-4.2" width="5.7" height="32.2" rx="2.6" fill="#6E2034"/></g>
+<text x="710.0" y="1072.0" font-size="33" fill="#8E5528" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700" letter-spacing="2">THE COPPER SPOON</text>
+<text x="712.0" y="1100.0" font-size="15" fill="#6E2034" letter-spacing="6" font-family="Didot, Bodoni MT, Georgia, serif">CATERING CO.</text>
+<text x="712.0" y="1124.0" font-size="12" fill="#6B4A33" font-style="italic" font-family="Georgia, serif">Weddings · Private parties · Corporate events</text>
+<text x="1100.0" y="1020.0" font-size="11.5" fill="#333">The logo: a copper spoon in a fine double ring.</text>
+<text x="1100.0" y="1038.0" font-size="11.5" fill="#333">The name in a classic high-contrast serif, in copper;</text>
+<text x="1100.0" y="1056.0" font-size="11.5" fill="#333">"CATERING CO." in spaced capitals beneath.</text>
+<text x="1100.0" y="1074.0" font-size="11.5" fill="#333">In the game: AccanthisADFStd (Roblox's "Bodoni"),</text>
+<text x="1100.0" y="1092.0" font-size="11.5" fill="#333">not used by any other business. A photo of the</text>
+<text x="1100.0" y="1110.0" font-size="11.5" fill="#333">three candidate game fonts comes with this sheet.</text>
+<text x="1100.0" y="1128.0" font-size="11.5" fill="#333">Signs: copper letters on the kitchen hall (Commerce</text>
+<text x="1100.0" y="1146.0" font-size="11.5" fill="#333">Way), a hanging oval sign and the canopy at the</text>
+<text x="1100.0" y="1164.0" font-size="11.5" fill="#333">entrance, the van court fascia, the vans.</text>
+<text x="20.0" y="1176.0" font-size="15" font-weight="700">Catering van</text>
+<rect x="30.0" y="1196.8" width="177.3" height="62.1" fill="#F7F7F5" stroke="#9a9a9a" stroke-width="0.8" rx="4"/>
+<polygon points="30.0,1258.9 30.0,1220.2 49.8,1204.0 76.8,1204.0 76.8,1258.9" fill="#F7F7F5" stroke="#9a9a9a" stroke-width="0.6"/>
+<rect x="42.6" y="1209.4" width="28.8" height="18.0" fill="#7F9CAD" />
+<rect x="31.8" y="1239.1" width="173.7" height="6.3" fill="#6E2034" />
+<circle cx="62.4" cy="1258.9" r="11.2" fill="#222326" />
+<circle cx="174.9" cy="1258.9" r="11.2" fill="#222326" />
+<circle cx="104.7" cy="1220.2" r="11.7" fill="none" stroke="#B87333" stroke-width="1.4"/>
+<text x="156.9" y="1217.5" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#8E5528" font-family="Didot, Bodoni MT, Georgia, serif" font-weight="700">THE COPPER SPOON</text>
+<text x="156.9" y="1228.3" font-size="4.5" text-anchor="middle" dominant-baseline="central" fill="#6E2034" letter-spacing="1.2">CATERING CO.</text>
+<text x="219.0" y="1216.0" font-size="11.5" fill="#333">White, with a wine stripe and the copper logo and name. The game's van is 8.7 × 19.7, so the stalls are 14 wide.</text>
+<text x="219.0" y="1236.0" font-size="11.5" fill="#333">Concept only: whether the catering jobs get their own van comes with the gameplay, for your approval.</text>
+<text x="20.0" y="1296.0" font-size="15" font-weight="700">Why it reads as hospitality, not a warehouse</text>
+<text x="20.0" y="1318.0" font-size="12" fill="#333">· Guests only ever see the front house: real windows and doors at human scale, a canopy, lanterns, a hanging sign, a terrace and a herb garden.</text>
+<text x="20.0" y="1337.0" font-size="12" fill="#333">· No roll-up doors on the public sides: receiving and the van doors are on the Service Road side, the bins behind a brick wall on the south.</text>
+<text x="20.0" y="1356.0" font-size="12" fill="#333">· Warm materials (limestone, copper, walnut) and a pitched copper roof, against the flat roofs and cladding of the rest of Commerce Park.</text>
+<text x="20.0" y="1375.0" font-size="12" fill="#333">· From Commerce Way you see bakers and the plating line through the kitchen hall's windows: the food is the show.</text>
+<text x="860.0" y="1296.0" font-size="15" font-weight="700">Performance budget</text>
+<text x="860.0" y="1318.0" font-size="12" fill="#333">· About 1,300 parts in all (Star Laundry is 1,609); one model per kind of kitchen equipment, reused.</text>
+<text x="860.0" y="1337.0" font-size="12" fill="#333">· At most 20 lights, no shadow casters (as in the rest of Westbridge); festoon lamps glow without lights.</text>
+<text x="860.0" y="1356.0" font-size="12" fill="#333">· About 8 new images (one per generated equipment model), measured in a fresh session.</text>
+<text x="860.0" y="1375.0" font-size="12" fill="#333">· No particle effects (any later steam or heat shimmer would be near-only, like the laundry's).</text></svg>

@@ -1,0 +1,440 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1620" viewBox="0 0 1560 1620" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-raw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B8622A"/></marker><marker id="ah-ret" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6E6E6E"/></marker><marker id="ah-guest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6E2034"/></marker><marker id="ah-staff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A4C93"/></marker><pattern id="brick" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#3E3D40"/><path d="M0,5.5 H12 M6,0 V2.75 M0,2.75 H12 M0,2.75 V5.5" stroke="#2C2B2E" stroke-width="0.8"/></pattern><pattern id="ashlar" width="24" height="8" patternUnits="userSpaceOnUse"><rect width="24" height="8" fill="#E8E0CE"/><path d="M0,7.6 H24 M12,0 V7.6" stroke="#D6CCB5" stroke-width="0.8"/></pattern><pattern id="seam" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="#B87333"/><path d="M2.5,0 V10" stroke="#8E5528" stroke-width="0.9"/></pattern><pattern id="slats" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#6B4A33"/><path d="M3,0 V6" stroke="#4E3524" stroke-width="1"/></pattern><pattern id="rollup" width="10" height="3" patternUnits="userSpaceOnUse"><rect width="10" height="3" fill="#6A6E74"/><path d="M0,2.6 H10" stroke="#4E5257" stroke-width="0.7"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V6" stroke="#B8622A" stroke-width="0.8" opacity="0.45"/></pattern></defs><rect width="1560" height="1620" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" font-weight="700">The Copper Spoon Catering Co. (site 7): site plan and interior layout, for approval</text>
+<text x="20.0" y="60.0" font-size="12.5" fill="#444">Ingredients come in on the south-east, are stored and prepared, cooked in the middle, plated and packed on the north, and leave by van on the east. Guests stay in the front house on the west.</text>
+<text x="20.0" y="96.0" font-size="15" font-weight="700">Site plan</text>
+<rect x="20.0" y="108.0" width="654.0" height="384.0" fill="#7BA05B" />
+<rect x="20.0" y="54.0" width="654.0" height="96.0" fill="#6F6F73" />
+<rect x="98.0" y="150.0" width="480.0" height="15.0" fill="#C9CCD1" />
+<rect x="32.0" y="108.0" width="66.0" height="384.0" fill="#6F6F73" />
+<rect x="578.0" y="108.0" width="72.0" height="384.0" fill="#6F6F73" />
+<polyline points="614.0,492.0 614.0,150.0" fill="none" stroke="#f5d76e" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<polyline points="65.0,492.0 65.0,150.0" fill="none" stroke="#f5d76e" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/>
+<polyline points="20.0,102.0 674.0,102.0" fill="none" stroke="#f5d76e" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="98.0" y="165.0" width="48.0" height="279.0" fill="#6F6F73" />
+<polyline points="101.0,201.0 143.0,201.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,228.0 143.0,228.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,255.0 143.0,255.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,282.0 143.0,282.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,309.0 143.0,309.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,336.0 143.0,336.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,363.0 143.0,363.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,390.0 143.0,390.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="101.0,417.0 143.0,417.0" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="101.0" y="417.0" width="42.0" height="27.0" fill="#2e5fa8" opacity="0.6"/>
+<text x="122.0" y="430.5" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#ffffff">♿</text>
+<rect x="146.0" y="165.0" width="12.0" height="279.0" fill="#C9CCD1" />
+<rect x="98.0" y="444.0" width="48.0" height="18.0" fill="#8fb86a" />
+<rect x="458.0" y="165.0" width="120.0" height="279.0" fill="#A3A7AD" />
+<polyline points="458.0,225.0 578.0,225.0" fill="none" stroke="#8a8e94" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="458.0,285.0 578.0,285.0" fill="none" stroke="#8a8e94" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="458.0,345.0 578.0,345.0" fill="none" stroke="#8a8e94" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="458.0,405.0 578.0,405.0" fill="none" stroke="#8a8e94" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="458.0" y="444.0" width="120.0" height="18.0" fill="#8fb86a" />
+<rect x="158.0" y="462.0" width="420.0" height="30.0" fill="#c7c2b6" />
+<rect x="248.0" y="429.9" width="144.0" height="32.1" fill="#6b5a3e" opacity="0.55"/>
+<text x="368.0" y="478.5" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#333">Keystone Foods (site 31) beyond: maples on its north bed</text>
+<rect x="212.0" y="169.5" width="102.0" height="42.0" fill="#CFC6B4" stroke="#b5ab96" stroke-width="0.8"/>
+<rect x="218.0" y="174.0" width="54.0" height="30.0" fill="none" stroke="#222326" stroke-width="1.2" stroke-dasharray="3 2"/>
+<circle cx="233.0" cy="186.0" r="5.4" fill="#6B4A33" />
+<circle cx="254.0" cy="186.0" r="5.4" fill="#6B4A33" />
+<circle cx="296.0" cy="192.0" r="5.4" fill="#6B4A33" />
+<circle cx="204.5" cy="189.0" r="12.6" fill="#4f7a3b" opacity="0.9"/>
+<circle cx="312.5" cy="187.5" r="12.6" fill="#4f7a3b" opacity="0.9"/>
+<rect x="158.0" y="291.0" width="55.5" height="18.0" fill="#CFC6B4" />
+<rect x="164.0" y="222.0" width="42.0" height="60.0" fill="#5F7A4A" opacity="0.85"/>
+<rect x="164.0" y="318.0" width="42.0" height="48.0" fill="#5F7A4A" opacity="0.85"/>
+<rect x="296.0" y="205.2" width="138.0" height="7.2" fill="#5F7A4A" opacity="0.85"/>
+<circle cx="210.2" cy="285.0" r="4.8" fill="#4C6B3A" />
+<circle cx="210.2" cy="315.0" r="4.8" fill="#4C6B3A" />
+<rect x="218.0" y="216.0" width="72.0" height="162.0" fill="#B87333" stroke="#8E5528" stroke-width="1.2"/>
+<rect x="225.8" y="223.8" width="56.4" height="146.4" fill="#8E5528" />
+<rect x="290.0" y="216.0" width="168.0" height="162.0" fill="#8D9196" stroke="#3E3D40" stroke-width="1.6"/>
+<rect x="296.0" y="282.0" width="120.0" height="24.0" fill="#9DB7C6" stroke="#B87333" stroke-width="1"/>
+<rect x="358.4" y="248.4" width="7.2" height="7.2" fill="#C9CDD1" />
+<rect x="382.4" y="248.4" width="7.2" height="7.2" fill="#C9CDD1" />
+<rect x="400.4" y="344.4" width="7.2" height="7.2" fill="#C9CDD1" />
+<rect x="412.4" y="344.4" width="7.2" height="7.2" fill="#C9CDD1" />
+<text x="254.0" y="297.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">front house</text>
+<text x="374.0" y="258.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">kitchen hall</text>
+<text x="356.0" y="294.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d">roof light</text>
+<rect x="458.0" y="192.0" width="66.0" height="132.0" fill="url(#slats)" opacity="0.55" stroke="#B87333" stroke-width="2"/>
+<rect x="461.0" y="199.9" width="59.1" height="26.1" fill="#F7F7F5" stroke="#6E2034" stroke-width="1" rx="2"/>
+<rect x="461.0" y="241.9" width="59.1" height="26.1" fill="#F7F7F5" stroke="#6E2034" stroke-width="1" rx="2"/>
+<rect x="461.0" y="283.9" width="59.1" height="26.1" fill="#F7F7F5" stroke="#6E2034" stroke-width="1" rx="2"/>
+<rect x="461.0" y="339.6" width="78.0" height="28.8" fill="#f1f1f1" stroke="#555" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="500.0" y="354.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#333">supplier truck</text>
+<rect x="404.0" y="390.0" width="45.0" height="36.0" fill="#3E3D40" />
+<text x="426.5" y="408.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#ffffff">bins</text>
+<rect x="254.0" y="393.0" width="24.0" height="4.5" fill="#222326" />
+<text x="266.0" y="405.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#333">bikes</text>
+<rect x="299.0" y="378.0" width="12.0" height="42.0" fill="#CFC6B4" />
+<polyline points="158.0,414.0 305.0,414.0 305.0,378.0" fill="none" stroke="#6A4C93" stroke-width="1.40" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="344.0" y="78.0" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Commerce Way</text>
+<text x="65.0" y="312.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" transform="rotate(-90 65.0 312.0)">Westbridge Loop</text>
+<text x="614.0" y="312.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" transform="rotate(-90 614.0 312.0)">Service Road</text>
+<text x="122.0" y="312.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" transform="rotate(-90 122.0 312.0)">customer parking</text>
+<text x="263.0" y="180.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">terrace</text>
+<text x="185.0" y="252.0" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff">herb garden</text>
+<text x="185.0" y="300.0" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#333">entry</text>
+<text x="491.0" y="180.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">van court</text>
+<text x="518.0" y="429.0" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#333">apron</text>
+<text x="278.0" y="426.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">service yard</text>
+<circle cx="458.0" cy="152.4" r="4.2" fill="#f5d76e" stroke="#333" stroke-width="0.8"/>
+<circle cx="218.0" cy="152.4" r="4.2" fill="#f5d76e" stroke="#333" stroke-width="0.8"/>
+<g transform="translate(650,138)"><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="18" font-size="12" font-weight="700" text-anchor="middle">N</text></g>
+<g transform="translate(20,510)"><rect width="150" height="6" fill="#fff" stroke="#222"/><rect width="75" height="6" fill="#222"/><text x="150" y="-4" font-size="11" text-anchor="end">50 studs</text></g>
+<text x="20.0" y="536.0" font-size="11.5" fill="#333">· Building 80 × 54 (x −532..−452, z −732..−678): 17 to Commerce Way's sidewalk,</text>
+<text x="20.0" y="554.0" font-size="11.5" fill="#333">   20 to the parking walkway, 22 to Keystone's planting.</text>
+<text x="20.0" y="572.0" font-size="11.5" fill="#333">· The van court canopy stands on the apron (22 deep, leaving 18 to the Service Road);</text>
+<text x="20.0" y="590.0" font-size="11.5" fill="#333">   supplier trucks back up to the receiving door beside it.</text>
+<text x="20.0" y="608.0" font-size="11.5" fill="#333">· Optional, your call: move the accessible parking space from the lot's south end</text>
+<text x="20.0" y="626.0" font-size="11.5" fill="#333">   to opposite the entrance (a change to the approved lot).</text>
+<text x="20.0" y="644.0" font-size="11.5" fill="#333">· Planting for approval: two small dogwoods on the terrace, clipped bays at the door,</text>
+<text x="20.0" y="662.0" font-size="11.5" fill="#333">   herb beds. Nothing removed; Keystone's maples stay as they are.</text>
+<text x="714.0" y="96.0" font-size="15" font-weight="700">Suppliers and routes</text>
+<rect x="714.0" y="108.0" width="454.2" height="414.0" fill="#7BA05B" />
+<rect x="714.0" y="124.1" width="454.2" height="36.8" fill="#6F6F73" />
+<rect x="714.0" y="509.4" width="454.2" height="12.6" fill="#6F6F73" />
+<rect x="732.4" y="108.0" width="25.3" height="414.0" fill="#6F6F73" />
+<rect x="941.7" y="108.0" width="27.6" height="401.3" fill="#6F6F73" />
+<rect x="895.7" y="166.7" width="46.0" height="336.9" fill="#A3A7AD" />
+<rect x="969.3" y="280.5" width="46.0" height="223.1" fill="#A3A7AD" />
+<rect x="780.7" y="380.6" width="115.0" height="106.9" fill="#3f7d3a" stroke="#333" stroke-width="0.8"/>
+<text x="838.2" y="434.0" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">WB Produce</text>
+<rect x="780.7" y="280.5" width="115.0" height="108.1" fill="#26364f" stroke="#333" stroke-width="0.8"/>
+<text x="838.2" y="334.6" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Keystone Foods</text>
+<rect x="1015.3" y="289.7" width="112.7" height="103.5" fill="#e9f2f2" stroke="#333" stroke-width="0.8"/>
+<text x="1071.7" y="341.5" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#1f6f72" font-weight="700">Brightwater Linen</text>
+<rect x="1015.3" y="407.0" width="112.7" height="89.7" fill="#d8c39a" stroke="#333" stroke-width="0.8"/>
+<text x="1071.7" y="451.9" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#203a8f" font-weight="700">Star Laundry</text>
+<rect x="803.7" y="186.2" width="92.0" height="62.1" fill="#B87333" stroke="#333" stroke-width="0.8"/>
+<text x="849.7" y="217.3" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">The Copper Spoon</text>
+<rect x="895.7" y="177.0" width="25.3" height="50.6" fill="#8E5528" opacity="0.7"/>
+<text x="840.5" y="142.5" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff">Commerce Way</text>
+<text x="863.5" y="517.4" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff">Gateway Drive</text>
+<polyline points="895.7,430.0 932.5,430.0 932.5,239.1 894.6,239.1" fill="none" stroke="#3f9d44" stroke-width="2.40" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"/>
+<polyline points="895.7,333.4 923.3,333.4 923.3,246.0 894.6,246.0" fill="none" stroke="#26364f" stroke-width="2.40" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"/>
+<polyline points="969.3,338.0 957.8,338.0 957.8,232.2 894.6,232.2" fill="none" stroke="#2a9d9f" stroke-width="2.40" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"/>
+<polyline points="921.0,188.5 950.9,188.5 950.9,151.7 1036.0,151.7" fill="none" stroke="#B8622A" stroke-width="2.80" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-out)"/>
+<text x="1070.5" y="142.5" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">to events</text>
+<text x="714.0" y="544.0" font-size="11.5" fill="#333">Green: fresh produce from WB Produce (about 170 studs by the Service Road).</text>
+<text x="714.0" y="561.0" font-size="11.5" fill="#333">Navy: wholesale food from Keystone Foods, next door (about 90).</text>
+<text x="714.0" y="578.0" font-size="11.5" fill="#333">Teal: table linens from Brightwater Linen, across the Service Road (about 110);</text>
+<text x="714.0" y="595.0" font-size="11.5" fill="#333">   soiled table linen goes back the same way in bags (washed at Star Laundry).</text>
+<text x="714.0" y="612.0" font-size="11.5" fill="#333">Copper: catering vans out to events (Town Hall, the Commons, the Community</text>
+<text x="714.0" y="629.0" font-size="11.5" fill="#333">   Center, weddings, corporate clients) by Commerce Way.</text>
+<text x="714.0" y="646.0" font-size="11.5" fill="#333">All deliveries arrive at the one receiving door, away from guests.</text>
+<text x="20.0" y="704.0" font-size="15" font-weight="700">Ground floor</text>
+<rect x="20.0" y="722.0" width="48.0" height="512.0" fill="#dfe7d6" />
+<rect x="68.0" y="722.0" width="640.0" height="80.0" fill="#dfe7d6" />
+<rect x="708.0" y="722.0" width="192.0" height="528.0" fill="#A3A7AD" />
+<rect x="708.0" y="738.0" width="176.0" height="352.0" fill="url(#slats)" opacity="0.35" stroke="#B87333" stroke-width="2"/>
+<rect x="877.6" y="734.0" width="6.4" height="8.0" fill="#222326" />
+<rect x="877.6" y="910.0" width="6.4" height="8.0" fill="#222326" />
+<rect x="877.6" y="1086.0" width="6.4" height="8.0" fill="#222326" />
+<rect x="720.0" y="759.2" width="157.6" height="69.6" fill="#F7F7F5" stroke="#6E2034" stroke-width="1.2" rx="6"/>
+<text x="798.4" y="794.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#6E2034">van</text>
+<rect x="720.0" y="871.2" width="157.6" height="69.6" fill="#F7F7F5" stroke="#6E2034" stroke-width="1.2" rx="6"/>
+<text x="798.4" y="906.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#6E2034">van</text>
+<rect x="720.0" y="983.2" width="157.6" height="69.6" fill="#F7F7F5" stroke="#6E2034" stroke-width="1.2" rx="6"/>
+<text x="798.4" y="1018.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#6E2034">van</text>
+<rect x="716.0" y="1132.0" width="184.0" height="76.0" fill="#f4f4f4" stroke="#555" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="812.0" y="1170.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">supplier truck</text>
+<rect x="68.0" y="1234.0" width="640.0" height="16.0" fill="#dfe7d6" />
+<rect x="68.0" y="802.0" width="192.0" height="160.0" fill="#F3E9D6" stroke="#333" stroke-width="1.6"/>
+<rect x="68.0" y="962.0" width="192.0" height="128.0" fill="#F3E9D6" stroke="#333" stroke-width="1.6"/>
+<rect x="68.0" y="1090.0" width="96.0" height="144.0" fill="#F3E9D6" stroke="#333" stroke-width="1.6"/>
+<rect x="164.0" y="1090.0" width="96.0" height="80.0" fill="#F3E9D6" stroke="#333" stroke-width="1.6"/>
+<rect x="164.0" y="1170.0" width="96.0" height="64.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<rect x="260.0" y="802.0" width="144.0" height="128.0" fill="#E1E8EC" stroke="#333" stroke-width="1.6"/>
+<rect x="404.0" y="802.0" width="208.0" height="128.0" fill="#E1E8EC" stroke="#333" stroke-width="1.6"/>
+<rect x="612.0" y="802.0" width="96.0" height="128.0" fill="#F1DCCB" stroke="#333" stroke-width="1.6"/>
+<rect x="260.0" y="930.0" width="352.0" height="160.0" fill="#E1E8EC" stroke="#333" stroke-width="1.6"/>
+<rect x="612.0" y="930.0" width="96.0" height="80.0" fill="#F1DCCB" stroke="#333" stroke-width="1.6"/>
+<rect x="612.0" y="1010.0" width="96.0" height="80.0" fill="#F1DCCB" stroke="#333" stroke-width="1.6"/>
+<rect x="260.0" y="1090.0" width="80.0" height="144.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<rect x="340.0" y="1090.0" width="96.0" height="144.0" fill="#E9E2D0" stroke="#333" stroke-width="1.6"/>
+<rect x="436.0" y="1090.0" width="80.0" height="144.0" fill="#D9E7F2" stroke="#333" stroke-width="1.6"/>
+<rect x="516.0" y="1090.0" width="64.0" height="144.0" fill="#D9E7F2" stroke="#333" stroke-width="1.6"/>
+<rect x="580.0" y="1090.0" width="128.0" height="144.0" fill="#F1DCCB" stroke="#333" stroke-width="1.6"/>
+<rect x="68.0" y="802.0" width="640.0" height="432.0" fill="none" stroke="#222" stroke-width="5"/>
+<rect x="260.0" y="802.0" width="0.1" height="432.0" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="257.6" y="826.0" width="4.8" height="80.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="1"/>
+<rect x="84.0" y="798.0" width="24.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="220.0" y="798.0" width="24.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="280.0" y="798.0" width="36.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="332.0" y="798.0" width="36.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="420.0" y="798.0" width="36.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="472.0" y="798.0" width="36.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="524.0" y="798.0" width="36.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="576.0" y="798.0" width="20.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="64.0" y="820.4" width="8.0" height="27.2" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="64.0" y="884.4" width="8.0" height="27.2" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="64.0" y="1132.4" width="8.0" height="27.2" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="64.0" y="1188.4" width="8.0" height="27.2" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="108.0" y="858.0" width="112.0" height="32.0" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<text x="164.0" y="874.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">tasting table</text>
+<rect x="80.0" y="934.8" width="56.0" height="16.0" fill="#7a5a44" stroke="#555" stroke-width="0.7"/>
+<text x="108.0" y="942.8" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">sofa</text>
+<rect x="96.8" y="912.4" width="22.4" height="14.4" fill="#b59a7e" stroke="#555" stroke-width="0.7"/>
+<rect x="152.0" y="928.4" width="20.0" height="20.0" fill="#7a5a44" stroke="#555" stroke-width="0.7"/>
+<rect x="76.0" y="808.4" width="44.0" height="12.8" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<rect x="148.0" y="994.0" width="20.0" height="64.0" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<text x="158.0" y="1026.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 158.0 1026.0)">desk</text>
+<rect x="196.0" y="966.8" width="59.2" height="12.8" fill="#cfe0e8" stroke="#555" stroke-width="0.7"/>
+<text x="225.6" y="973.2" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">cakes</text>
+<rect x="75.2" y="970.0" width="14.4" height="24.0" fill="#7a5a44" stroke="#555" stroke-width="0.7"/>
+<rect x="80.0" y="1186.0" width="72.0" height="25.6" fill="#f0ebe0" stroke="#555" stroke-width="0.7"/>
+<text x="116.0" y="1198.8" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">sample table</text>
+<rect x="167.2" y="1118.0" width="89.6" height="4.0" fill="#999999" stroke="#555" stroke-width="0.7"/>
+<rect x="210.4" y="1122.0" width="3.2" height="44.8" fill="#999999" stroke="#555" stroke-width="0.7"/>
+<rect x="292.0" y="842.0" width="64.0" height="32.0" fill="#F2F0EB" stroke="#555" stroke-width="0.7"/>
+<text x="324.0" y="858.0" font-size="8.6" text-anchor="middle" dominant-baseline="central" fill="#222">marble bench</text>
+<rect x="376.8" y="810.0" width="22.4" height="43.2" fill="#7d8287" stroke="#555" stroke-width="0.7"/>
+<text x="388.0" y="831.6" font-size="7.7" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 388.0 831.6)">deck oven</text>
+<rect x="376.8" y="859.6" width="22.4" height="35.2" fill="#7d8287" stroke="#555" stroke-width="0.7"/>
+<text x="388.0" y="877.2" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 388.0 877.2)">rack oven</text>
+<rect x="266.4" y="878.0" width="17.6" height="17.6" fill="#9aa0a5" stroke="#555" stroke-width="0.7"/>
+<rect x="266.4" y="902.8" width="17.6" height="17.6" fill="#9aa0a5" stroke="#555" stroke-width="0.7"/>
+<text x="275.2" y="911.6" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 275.2 911.6)">mixers</text>
+<rect x="296.0" y="910.8" width="24.0" height="14.4" fill="#b8bec3" stroke="#555" stroke-width="0.7"/>
+<text x="308.0" y="918.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">proofer</text>
+<rect x="325.6" y="910.8" width="25.6" height="14.4" fill="#b8bec3" stroke="#555" stroke-width="0.7"/>
+<text x="338.4" y="918.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">chiller</text>
+<rect x="276.0" y="808.4" width="84.0" height="12.8" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<rect x="420.0" y="808.4" width="179.2" height="17.6" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<text x="509.6" y="817.2" font-size="8.3" text-anchor="middle" dominant-baseline="central" fill="#222">packing bench · carriers · labels</text>
+<rect x="428.0" y="854.0" width="144.0" height="24.0" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<text x="500.0" y="866.0" font-size="8.0" text-anchor="middle" dominant-baseline="central" fill="#222">plating line under heat lamps</text>
+<rect x="415.2" y="906.0" width="48.8" height="19.2" fill="#9aa0a5" stroke="#555" stroke-width="0.7"/>
+<text x="439.6" y="915.6" font-size="7.2" text-anchor="middle" dominant-baseline="central" fill="#222">hot holding</text>
+<rect x="524.0" y="906.0" width="36.0" height="19.2" fill="#b8d0dc" stroke="#555" stroke-width="0.7"/>
+<text x="542.0" y="915.6" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">cold</text>
+<rect x="565.6" y="906.0" width="41.6" height="19.2" fill="#d9cbb7" stroke="#555" stroke-width="0.7"/>
+<text x="586.4" y="915.6" font-size="6.7" text-anchor="middle" dominant-baseline="central" fill="#222">tray shelf</text>
+<rect x="618.4" y="808.4" width="20.8" height="41.6" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<rect x="640.0" y="906.0" width="61.6" height="18.4" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<text x="670.8" y="915.2" font-size="7.6" text-anchor="middle" dominant-baseline="central" fill="#222">dispatch desk</text>
+<rect x="264.8" y="950.8" width="14.4" height="126.4" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<rect x="304.0" y="986.0" width="24.0" height="80.0" fill="#cfe3cf" stroke="#555" stroke-width="0.7"/>
+<text x="316.0" y="1026.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 316.0 1026.0)">veg</text>
+<rect x="356.0" y="986.0" width="24.0" height="80.0" fill="#efd3d3" stroke="#555" stroke-width="0.7"/>
+<text x="368.0" y="1026.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 368.0 1026.0)">meat, fish</text>
+<rect x="412.0" y="978.0" width="144.0" height="28.0" fill="#8a8f94" stroke="#555" stroke-width="0.7"/>
+<text x="484.0" y="992.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">ranges · griddle · grill · fryers</text>
+<rect x="412.0" y="1006.0" width="144.0" height="28.0" fill="#a2a7ac" stroke="#555" stroke-width="0.7"/>
+<text x="484.0" y="1020.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">combi and convection ovens · braising pan · kettle</text>
+<rect x="624.0" y="936.4" width="28.0" height="20.8" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<text x="638.0" y="946.8" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">clean</text>
+<rect x="652.0" y="936.4" width="28.0" height="20.8" fill="#8a8f94" stroke="#555" stroke-width="0.7"/>
+<text x="666.0" y="946.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">machine</text>
+<rect x="680.0" y="936.4" width="22.4" height="20.8" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<text x="691.2" y="946.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">soiled</text>
+<rect x="620.0" y="982.8" width="27.2" height="21.6" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<text x="633.6" y="993.6" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">pot sink</text>
+<rect x="618.4" y="1015.6" width="84.8" height="11.2" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<text x="660.8" y="1021.2" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">chafers · platters · cambros</text>
+<rect x="618.4" y="1074.8" width="84.8" height="11.2" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<text x="660.8" y="1080.4" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222">linens · glass racks · tables</text>
+<rect x="264.8" y="1106.0" width="11.2" height="116.0" fill="#9a92b0" stroke="#555" stroke-width="0.7"/>
+<rect x="314.4" y="1110.8" width="22.4" height="51.2" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<text x="325.6" y="1136.4" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 325.6 1136.4)">break table</text>
+<rect x="314.4" y="1178.0" width="25.6" height="56.0" fill="#d8d3e3" stroke="#555" stroke-width="0.7"/>
+<text x="327.2" y="1206.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 327.2 1206.0)">WC</text>
+<rect x="279.2" y="1094.8" width="11.2" height="9.6" fill="#C9CDD1" stroke="#555" stroke-width="0.7"/>
+<rect x="344.8" y="1110.0" width="10.4" height="119.2" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<rect x="383.2" y="1114.0" width="11.2" height="100.0" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<rect x="423.2" y="1110.0" width="8.8" height="119.2" fill="#c9b9a5" stroke="#555" stroke-width="0.7"/>
+<rect x="440.8" y="1114.0" width="9.6" height="115.2" fill="#b8cfdc" stroke="#555" stroke-width="0.7"/>
+<rect x="501.6" y="1114.0" width="9.6" height="115.2" fill="#b8cfdc" stroke="#555" stroke-width="0.7"/>
+<rect x="520.8" y="1114.0" width="9.6" height="115.2" fill="#b8cfdc" stroke="#555" stroke-width="0.7"/>
+<rect x="588.0" y="1110.8" width="24.0" height="38.4" fill="#cfe0e8" stroke="#555" stroke-width="0.7"/>
+<text x="600.0" y="1130.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#222" transform="rotate(-90 600.0 1130.0)">linen cage</text>
+<rect x="588.0" y="1198.0" width="32.0" height="20.0" fill="#6B4A33" stroke="#555" stroke-width="0.7"/>
+<text x="604.0" y="1208.0" font-size="9.0" text-anchor="middle" dominant-baseline="central" fill="#222">desk</text>
+<rect x="624.8" y="1208.4" width="20.8" height="19.2" fill="#9aa0a5" stroke="#555" stroke-width="0.7"/>
+<text x="635.2" y="1218.0" font-size="6.7" text-anchor="middle" dominant-baseline="central" fill="#222">scale</text>
+<rect x="114.4" y="846.8" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="114.4" y="893.2" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="136.0" y="846.8" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="136.0" y="893.2" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="157.6" y="846.8" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="157.6" y="893.2" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="179.2" y="846.8" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="179.2" y="893.2" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="200.8" y="846.8" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="200.8" y="893.2" width="11.2" height="8.0" fill="#9a7b5f" />
+<rect x="407.2" y="973.2" width="153.6" height="65.6" fill="none" stroke="#555" stroke-width="1.2" stroke-dasharray="6 3"/>
+<text x="484.0" y="970.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#555">canopy hood over the island</text>
+<rect x="199.2" y="1010.0" width="57.6" height="76.8" fill="#e7dcc6" stroke="#555" stroke-width="0.8"/>
+<polyline points="199.2,1034.0 256.8,1034.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1042.0 256.8,1042.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1050.0 256.8,1050.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1058.0 256.8,1058.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1066.0 256.8,1066.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1074.0 256.8,1074.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="199.2,1082.0 256.8,1082.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="228.0,1030.8 228.0,1086.8" fill="none" stroke="#555" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<text x="228.0" y="1020.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#222">stair</text>
+<circle cx="116.0" cy="1138.0" r="25.6" fill="#f0ebe0" stroke="#555" stroke-width="0.8"/>
+<rect x="62.4" y="1002.0" width="11.2" height="48.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="132.0" y="796.4" width="64.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="280.0" y="1228.4" width="24.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="702.4" y="826.0" width="11.2" height="80.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="702.4" y="962.0" width="11.2" height="40.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="702.4" y="1026.0" width="11.2" height="48.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="702.4" y="1122.0" width="11.2" height="96.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="140.0" y="956.4" width="48.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="254.4" y="934.0" width="11.2" height="24.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="100.0" y="1084.4" width="40.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="168.8" y="1084.4" width="24.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="356.0" y="924.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="468.0" y="924.4" width="48.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="606.4" y="834.0" width="11.2" height="48.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="606.4" y="962.0" width="11.2" height="32.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="606.4" y="1034.0" width="11.2" height="32.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="652.0" y="1004.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="292.0" y="1084.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="372.0" y="1084.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="460.0" y="1084.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="532.0" y="1084.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="580.0" y="1084.4" width="32.0" height="11.2" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="574.4" y="1154.0" width="11.2" height="32.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<rect x="254.4" y="1186.0" width="11.2" height="24.0" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<text x="164.0" y="829.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Tasting and consultation</text>
+<text x="164.0" y="844.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">French doors to the terrace</text>
+<text x="188.0" y="918.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700"></text>
+<text x="188.0" y="934.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">lounge</text>
+<text x="120.0" y="1070.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Reception and lobby</text>
+<text x="116.0" y="1109.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Event design studio</text>
+<text x="116.0" y="1168.4" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700"></text>
+<text x="116.0" y="1183.6" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">round sample table</text>
+<text x="212.0" y="1104.4" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Guest WCs</text>
+<text x="212.0" y="1202.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Cleaning</text>
+<text x="316.0" y="833.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Pastry and bakery</text>
+<text x="508.0" y="838.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Plating and packaging</text>
+<text x="668.0" y="878.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Dispatch</text>
+<text x="668.0" y="894.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">carts · carriers</text>
+<text x="328.0" y="965.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Prep</text>
+<text x="484.0" y="1054.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Hot line</text>
+<text x="284.0" y="1082.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700"></text>
+<text x="284.0" y="1097.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">hand-wash</text>
+<text x="672.8" y="979.6" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Dish room</text>
+<text x="660.0" y="1050.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Equipment store</text>
+<text x="300.0" y="1117.2" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Staff</text>
+<text x="300.0" y="1132.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">lockers</text>
+<text x="392.0" y="1102.8" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Dry store</text>
+<text x="476.0" y="1154.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Walk-in</text>
+<text x="476.0" y="1169.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">cooler</text>
+<text x="548.0" y="1154.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Freezer</text>
+<text x="652.0" y="1162.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Receiving</text>
+<text x="652.0" y="1177.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">pallet staging</text>
+<text x="42.4" y="1026.0" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#6E2034" font-weight="700" transform="rotate(-90 42.4 1026.0)">Guest entrance</text>
+<text x="292.0" y="1244.4" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#6A4C93" font-weight="700">Staff door</text>
+<text x="164.0" y="770.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#3d5a2a" font-weight="700">Terrace and herb garden</text>
+<text x="796.0" y="730.0" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#8E5528" font-weight="700">Van court (covered)</text>
+<polyline points="836.0,1170.0 660.0,1170.0 596.0,1122.0 596.0,1062.8 420.0,1062.8 392.0,1098.0" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"  opacity="0.9"/>
+<polyline points="596.0,1062.8 476.0,1062.8 476.0,1098.0" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"  opacity="0.9"/>
+<polyline points="396.0,1062.8 348.0,1050.0 340.0,1010.0" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-raw)"  opacity="0.9"/>
+<polyline points="340.0,950.8 492.0,950.8 492.0,898.0 580.0,891.6 668.0,850.0 720.8,850.0" fill="none" stroke="#B8622A" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-out)"  opacity="0.9"/>
+<polyline points="484.0,974.0 484.0,952.4" fill="none" stroke="#B8622A" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-out)"  opacity="0.9"/>
+<polyline points="372.0,902.8 372.0,942.0" fill="none" stroke="#B8622A" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-out)"  opacity="0.9"/>
+<polyline points="740.0,982.0 692.0,982.0 692.0,946.0 636.0,946.0 668.0,1046.0 736.0,1050.0" fill="none" stroke="#6E6E6E" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-ret)" stroke-dasharray="6 4" opacity="0.9"/>
+<polyline points="20.0,1026.0 116.0,1026.0 140.0,974.0 156.0,922.0" fill="none" stroke="#6E2034" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-guest)"  opacity="0.9"/>
+<polyline points="292.0,1258.0 292.0,1122.0 304.0,1099.6 304.0,1070.0" fill="none" stroke="#6A4C93" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-staff)" stroke-dasharray="6 4" opacity="0.9"/>
+<text x="946.0" y="704.0" font-size="15" font-weight="700">Upper floor (front house)</text>
+<rect x="946.0" y="802.0" width="96.0" height="112.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="994.0" y="850.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Owner's office</text>
+<text x="994.0" y="866.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444"></text>
+<rect x="1042.0" y="802.0" width="96.0" height="112.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="1090.0" y="850.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Meeting room</text>
+<text x="1090.0" y="866.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">contracts</text>
+<rect x="946.0" y="914.0" width="96.0" height="192.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="994.0" y="1002.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Events and sales</text>
+<text x="994.0" y="1018.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">4 desks · bookings wall</text>
+<rect x="1042.0" y="914.0" width="96.0" height="96.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="1090.0" y="954.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Head chef</text>
+<text x="1090.0" y="970.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">menus</text>
+<rect x="1042.0" y="1010.0" width="96.0" height="96.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<rect x="946.0" y="1106.0" width="96.0" height="128.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="994.0" y="1162.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Admin</text>
+<text x="994.0" y="1178.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">bookings, accounts</text>
+<rect x="1042.0" y="1106.0" width="96.0" height="64.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="1090.0" y="1130.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Archive</text>
+<text x="1090.0" y="1146.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">menus, samples</text>
+<rect x="1042.0" y="1170.0" width="96.0" height="64.0" fill="#E7E2EF" stroke="#333" stroke-width="1.6"/>
+<text x="1090.0" y="1194.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700">Kitchenette</text>
+<text x="1090.0" y="1210.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444">and WC</text>
+<rect x="946.0" y="802.0" width="192.0" height="432.0" fill="none" stroke="#222" stroke-width="5"/>
+<rect x="1077.2" y="1010.0" width="57.6" height="76.8" fill="#e7dcc6" stroke="#555" stroke-width="0.8"/>
+<polyline points="1077.2,1034.0 1134.8,1034.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1042.0 1134.8,1042.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1050.0 1134.8,1050.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1058.0 1134.8,1058.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1066.0 1134.8,1066.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1074.0 1134.8,1074.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1077.2,1082.0 1134.8,1082.0" fill="none" stroke="#999" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1106.0,1030.8 1106.0,1086.8" fill="none" stroke="#555" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1059.6" y="1058.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#444" transform="rotate(-90 1059.6 1058.0)">landing</text>
+<rect x="1135.6" y="930.0" width="4.8" height="72.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="1"/>
+<text x="1155.6" y="966.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#2c4a5a" transform="rotate(-90 1155.6 966.0)">window over the kitchen</text>
+<rect x="966.0" y="798.0" width="24.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="1030.0" y="798.0" width="24.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="1094.0" y="798.0" width="24.0" height="8.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="822.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="886.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="950.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="1014.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="1078.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="1134.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<rect x="942.0" y="1190.0" width="8.0" height="24.0" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<text x="1168.0" y="734.0" font-size="13" font-weight="700">Key</text>
+<rect x="1168" y="758" width="18" height="12" fill="#F3E9D6" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="768.0" font-size="11" fill="#222">Guests</text>
+<rect x="1168" y="776" width="18" height="12" fill="#E1E8EC" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="786.0" font-size="11" fill="#222">Food production</text>
+<rect x="1168" y="794" width="18" height="12" fill="#E9E2D0" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="804.0" font-size="11" fill="#222">Dry storage</text>
+<rect x="1168" y="812" width="18" height="12" fill="#D9E7F2" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="822.0" font-size="11" fill="#222">Cold storage</text>
+<rect x="1168" y="830" width="18" height="12" fill="#F1DCCB" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="840.0" font-size="11" fill="#222">Dispatch, returns, receiving</text>
+<rect x="1168" y="848" width="18" height="12" fill="#E7E2EF" stroke="#333" stroke-width="0.8"/>
+<text x="1194.0" y="858.0" font-size="11" fill="#222">Staff and offices</text>
+<line x1="1168" y1="876" x2="1198" y2="876" stroke="#2F6FB0" stroke-width="2.6"  marker-end="url(#ah-raw)"/>
+<text x="1206.0" y="880.0" font-size="11" fill="#222">Ingredients in</text>
+<line x1="1168" y1="894" x2="1198" y2="894" stroke="#B8622A" stroke-width="2.6"  marker-end="url(#ah-out)"/>
+<text x="1206.0" y="898.0" font-size="11" fill="#222">Food out</text>
+<line x1="1168" y1="912" x2="1198" y2="912" stroke="#6E6E6E" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ah-ret)"/>
+<text x="1206.0" y="916.0" font-size="11" fill="#222">Returns (used equipment)</text>
+<line x1="1168" y1="930" x2="1198" y2="930" stroke="#6E2034" stroke-width="2.6"  marker-end="url(#ah-guest)"/>
+<text x="1206.0" y="934.0" font-size="11" fill="#222">Guests</text>
+<line x1="1168" y1="948" x2="1198" y2="948" stroke="#6A4C93" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ah-staff)"/>
+<text x="1206.0" y="952.0" font-size="11" fill="#222">Staff</text>
+<rect x="1168" y="968" width="18" height="6" fill="#fbfaf7" stroke="#B87333" stroke-width="1"/>
+<text x="1194.0" y="975.0" font-size="11" fill="#222">Door</text>
+<rect x="1168" y="986" width="18" height="5" fill="#9DB7C6" stroke="#2c4a5a" stroke-width="0.8"/>
+<text x="1194.0" y="993.0" font-size="11" fill="#222">Window</text>
+<text x="20.0" y="1322.0" font-size="15" font-weight="700">The ten areas you asked for</text>
+<text x="20.0" y="1344.0" font-size="12" fill="#333">1. Commercial kitchen: the hot line, a back-to-back island under one canopy hood, open to the roof light.</text>
+<text x="20.0" y="1363.0" font-size="12" fill="#333">2. Food preparation: separate vegetable and meat-and-fish tables, prep sinks along the wall.</text>
+<text x="20.0" y="1382.0" font-size="12" fill="#333">3. Ovens and cooking: ranges, griddle, grill, fryers; combi and convection ovens, braising pan, kettle.</text>
+<text x="20.0" y="1401.0" font-size="12" fill="#333">4. Walk-in cooler and dry storage: side by side, plus a freezer, all opening off the back aisle.</text>
+<text x="20.0" y="1420.0" font-size="12" fill="#333">5. Baking and desserts: the pastry kitchen, with its own ovens, mixers, proofer and chiller.</text>
+<text x="20.0" y="1439.0" font-size="12" fill="#333">6. Plating and packaging: a plating line under heat lamps, a packing bench, hot and cold holding.</text>
+<text x="20.0" y="1458.0" font-size="12" fill="#333">7. Catering equipment storage: chafers, platters, cambros, glass racks, linens, folding tables.</text>
+<text x="20.0" y="1477.0" font-size="12" fill="#333">8. Client consultation and tasting: the corner room on Commerce Way, glass into the pastry kitchen.</text>
+<text x="20.0" y="1496.0" font-size="12" fill="#333">9. Reception and offices: the lobby downstairs; owner, events and sales, head chef, admin upstairs.</text>
+<text x="20.0" y="1515.0" font-size="12" fill="#333">10. Catering van loading: a covered van court with three stalls and its own doors.</text>
+<text x="800.0" y="1322.0" font-size="15" font-weight="700">How it works (for the future jobs)</text>
+<text x="800.0" y="1344.0" font-size="12" fill="#333">· One way through: receiving → storage → prep → cooking → plating and packing → dispatch → vans.</text>
+<text x="800.0" y="1363.0" font-size="12" fill="#333">· Used equipment comes back through its own Returns door to the dish room, never through dispatch;</text>
+<text x="800.0" y="1382.0" font-size="12" fill="#333">   once clean it goes to the equipment store, which has its own door to the vans.</text>
+<text x="800.0" y="1401.0" font-size="12" fill="#333">· Raw meat and fish are prepared apart from vegetables, and kept apart from finished food.</text>
+<text x="800.0" y="1420.0" font-size="12" fill="#333">· Staff come in by the south door, past the lockers and a hand-wash sink, straight into the kitchen.</text>
+<text x="800.0" y="1439.0" font-size="12" fill="#333">· Guests never enter the kitchen: they see it through glass (the pastry kitchen, the windows outside).</text>
+<text x="800.0" y="1458.0" font-size="12" fill="#333">· Cooking runs on its own timers, like the laundry machines: ovens, proofer and chiller let players</text>
+<text x="800.0" y="1477.0" font-size="12" fill="#333">   prepare the next dish meanwhile. Every station gets Station, StationNumber and Area labels.</text>
+<text x="800.0" y="1496.0" font-size="12" fill="#333">· Aisles at least 3.5 wide (5 to 7 round the hot line), with a working spot at every station,</text>
+<text x="800.0" y="1515.0" font-size="12" fill="#333">   checked with the same walkability map as Star Laundry before you see it built.</text>
+<text x="800.0" y="1534.0" font-size="12" fill="#333">· Future jobs: food preparation, cooking, deliveries, private parties, corporate events, weddings</text>
+<text x="800.0" y="1553.0" font-size="12" fill="#333">   and full-service contracts (each with its pay and XP for your approval).</text></svg>

@@ -73,6 +73,38 @@ same tag.
   is still 1,609 parts and 24 lights.
 - **The steam** now runs only within 300 studs: on near the building, off from Maplewood's park.
 
+**Texture memory study (fresh Studio session, asked 2026-12-16).** Version 30 read 143 MB of
+textures against 75 MB at version 29.
+
+*Method:* Grind Line Test was closed and reopened, so nothing was cached from earlier work. A
+playtest started before any photos. Texture memory was read on the player's side as the camera
+moved through the fixed views, with Star Laundry's four views last.
+
+*Results:*
+- **Textures load with the world, not with what's on screen.** 118.4 MB as soon as the world had
+  loaded, before any view. Flat through all nine views (+2 MB on Star Laundry's soiled side), and
+  125.9 MB after about two minutes. Everything streams in, so the figure covers all of Westbridge
+  and Maplewood wherever the camera is.
+- **What Star Laundry adds:**
+  - **No new materials:** every material it uses is already used elsewhere.
+  - **Four new images,** one per generated machine (washer, dryer, boiler, press). Each is 1024 ×
+    1024: about 5.3 MB uncompressed, about 1.3 MB compressed as on most devices. **At most about
+    21 MB together.**
+- **Removing a building doesn't free its textures:** removing Star Laundry on the test screen left
+  texture memory unchanged after 30 seconds, because the engine keeps textures cached. So Studio
+  can't measure one building's share by taking it away.
+- **Studio's figure moves between sessions.** The same place reads anywhere from 75 to 143 MB
+  depending on the session. Star Laundry's own images explain at most about 21 MB of the rise.
+
+*What happens now:*
+- **The phone check** (Developer Console, Memory tab) is the measure that counts.
+- **Each checkpoint** reads texture memory the same way from now on, so the figures compare: a
+  fresh session, read at load and again after the views.
+- **Baseline (version 31):** 118 MB at load, 126 MB after two minutes.
+- **If phone memory is tight later:** the four machine images could be reduced to 512 × 512, a
+  quarter of the memory and slightly softer up close. That's a visual change, so only with your
+  approval; not done.
+
 ### Version 30 (2026-12-16): Star Laundry built
 
 **Geometry:**

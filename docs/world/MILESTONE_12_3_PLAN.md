@@ -282,6 +282,108 @@ for approval):
 player is within 300 studs (the fountain's method, in SceneryController), so they cost nothing from
 farther away.
 
+**The Copper Spoon Catering Co. (site 7): concept shown for approval 2026-12-16; nothing built.**
+The name is yours, subject to final design approval. You asked for an upscale, hospitality-oriented
+business rather than another warehouse. Pictures 10–12 (table below) show the concept.
+
+*Architecture: the chef's house and the kitchen hall.*
+- **Front house (west):** a two-storey ivory limestone building for guests, with a copper
+  standing-seam mansard roof, dormers and a copper cornice, and tall black-steel windows in carved
+  surrounds.
+  - **Entrance:** faces the parking lot, with walnut-and-glass doors, a copper canopy, two
+    lanterns, a hanging oval sign and bay trees in copper planters.
+  - **The tasting room** takes the corner on Commerce Way, with French doors to a stone terrace
+    under a pergola.
+- **Kitchen hall (east):** one tall storey of charcoal-glazed brick on a limestone base, with
+  big steel windows. From Commerce Way you see the bakers and the plating line at work.
+  - **On the roof:** a copper-capped roof light runs along the kitchen, with the exhaust fans
+    and fridge condensers.
+  - **Name:** in copper letters on the north wall.
+- **Van court (east, on the apron):** a covered court with black-steel posts, a walnut-slat
+  ceiling and a copper fascia. It has three van stalls and its own Dispatch, Returns and Equipment
+  doors.
+- **Receiving:** a separate receiving door beside the van court for supplier trucks.
+- **Service yard (south):** the bins behind a charcoal-brick wall with copper gates, a bike rack
+  and the staff door.
+- **Not a warehouse:**
+  - Guests only ever see the front house.
+  - No roll-up doors face the public sides.
+  - The materials are warm, and the roof is pitched copper.
+
+*Colours:*
+- ivory limestone #E8E0CE, charcoal brick #3E3D40, copper #B87333;
+- wine #6E2034 as the brand accent, walnut #6B4A33, black steel #222326;
+- stainless #C9CDD1 inside the kitchen, herb green #5F7A4A in the planting.
+
+None of these is used by the neighbours (Keystone navy/gold/red brick, WB Produce green/red,
+Brightwater white/teal, Star Laundry buff/cobalt/red).
+
+*Signage:*
+- **Logo:** a copper spoon in a fine double ring.
+- **Name:** in a classic high-contrast serif, with CATERING CO. in spaced capitals.
+- **In the game:** AccanthisADFStd (Roblox's "Bodoni"), which no other business uses.
+- **Choice:** picture 12 shows it beside Balthazar and RomanAntique on charcoal and on ivory.
+- **Catering vans:** white with a wine stripe and the copper logo.
+
+*Layout (picture 11).* Ground floor:
+- **Front house:**
+  - the tasting and consultation room: a tasting table for 10, a lounge, and a window into the
+    pastry kitchen;
+  - reception and lobby: desk, cake display and stair;
+  - the event design studio: sample tables dressed with Brightwater linens;
+  - guest WCs.
+- **Kitchen hall, north:** the pastry and bakery room, plating and packaging, and dispatch.
+- **Kitchen hall, middle:** the main kitchen:
+  - separate vegetable and meat-and-fish prep tables;
+  - a back-to-back cooking island under one hood (ranges, griddle, grill and fryers on one
+    side; combi and convection ovens, braising pan and kettle on the other);
+  - the dish room and the equipment store on the east.
+- **Kitchen hall, south:** the staff entrance and lockers, the dry store, the walk-in cooler, the
+  freezer and receiving.
+
+Upper floor (front house): the owner's office, a meeting room for contracts, events and sales, the
+head chef's office (with a window over the kitchen), admin, an archive and a kitchenette.
+
+*Flows:*
+- **Food:** receiving → storage → prep → cooking → plating and packing → dispatch → vans.
+- **Returns:** used equipment comes back by its own Returns door to the dish room, then the
+  equipment store.
+- **Guests** stay in the front house.
+- **Staff** come in by the south door, past the lockers and a hand-wash sink.
+
+*Suppliers:*
+- **WB Produce:** fresh produce, about 170 studs by the Service Road.
+- **Keystone Foods:** wholesale food, next door, about 90.
+- **Brightwater Linen:** table linens, across the Service Road, about 110. Soiled linen goes back
+  in bags, to be washed at Star Laundry.
+- All three deliver to the one receiving door.
+
+*For the future jobs:*
+- **Timers:** cooking, proofing and chilling run on their own timers, like the laundry machines.
+- **Labels:** every station gets Station, StationNumber and Area labels.
+- **Aisles** at least 3.5 wide, with 5–7 round the cooking island, checked with the
+  walkability map before you see it built.
+- **The jobs:** food preparation, cooking, deliveries, private parties, corporate events,
+  weddings and full-service contracts. Each needs your approval with its pay and XP.
+
+*Changes from the plan's brief, needing your approval:*
+- **Footprint:** 80 × 54 (x −532..−452, z −732..−678) instead of the greybox's 70 × 50. That
+  leaves 17 to Commerce Way's sidewalk, 20 to the parking walkway and 22 to Keystone's planting.
+- **Height:** the front house is 30 at the roof ridge (the brief said 22); the kitchen hall is 21
+  (25 at the roof light).
+- **The van court canopy** stands on the west apron (22 deep, leaving 18 to the Service Road).
+- **Planting:** two small dogwoods on the terrace, clipped bays at the door and herb beds.
+  Nothing is removed.
+- **Optional:** moving the accessible parking space to opposite the entrance.
+
+*Budget:*
+- about 1,300 parts;
+- at most 20 lights, no shadow casters;
+- about 8 new images;
+- no particle effects.
+
+Server Authority stays off. The Creek Link proposal stays pending.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -351,6 +453,9 @@ distribution contracts.
 | [7-commons-site-plan.svg](westbridge/7-commons-site-plan.svg) | Westbridge Commons: every feature and path, to scale |
 | [8-commerce-park-site-plan.svg](westbridge/8-commerce-park-site-plan.svg) | Commerce Park's 8 businesses: buildings, docks, truck routes, parking |
 | [9-visual-direction.svg](westbridge/9-visual-direction.svg) | Front views (elevations) of every building, the materials and the colours |
+| [10-copper-spoon-concept.svg](westbridge/10-copper-spoon-concept.svg) | The Copper Spoon (site 7) concept: front views, colours, materials, signage, van |
+| [11-copper-spoon-layout.svg](westbridge/11-copper-spoon-layout.svg) | The Copper Spoon: site plan, suppliers and routes, both floors, the flows |
+| [12-copper-spoon-fonts.jpg](westbridge/12-copper-spoon-fonts.jpg) | The three candidate sign fonts as the game renders them |
 | `docs/visual-benchmark/` | Maplewood's benchmark house: the quality bar |
 
 ## 1. Quality bar and how it's built
@@ -525,7 +630,9 @@ system (confirmed 2026-12-16).
 - **Vehicles and cargo:** bicycle (11), car (12), van (13), box truck (18).
 
 ### 7. Catering company
-- **Design:** a smaller building: brick, a striped awning over the office door, a stainless kitchen
+- **Now The Copper Spoon Catering Co. (concept 2026-12-16, for approval):** see the top of this
+  plan and pictures 10–12. It replaces the design line below.
+- **Design (12.2 plan):** a smaller building: brick, a striped awning over the office door, a stainless kitchen
   visible through the windows and a van bay.
 - **Inside:** a commercial kitchen, a packing table and a pickup shelf of covered trays.
 - **Level 11:** **Event catering drop:** carry covered trays to an event: Town Hall, the bandstand,
