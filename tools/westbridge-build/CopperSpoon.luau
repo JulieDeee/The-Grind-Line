@@ -23,7 +23,8 @@
 -- StationNumber, Area; equipment that runs by itself also carries Timer (what it does) and Unattended,
 -- so a later milestone can let players start it and do something else meanwhile. Attributes only: no
 -- mechanics, pay or XP. Game safety: no JobType anywhere; the ServicePoints use the new, inert
--- PlaceId "CopperSpoon". Generated meshes: ServerStorage.GrindLineAssets Catering*. Grind Line Test
+-- PlaceId "CopperSpoon". Generated meshes: ServerStorage.GrindLineAssets Catering*; the
+-- tableware is shared (Hospitality.luau, GrindLineAssets.Tableware). Grind Line Test
 -- ONLY; see README.md: CopperSpoon.build("Site"), then Shell, Service, FrontHouse, Kitchen, Upstairs.
 -- Site must run after CommercePark Parking (it cuts the walkway for the curb ramp).
 
@@ -31,6 +32,7 @@ local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Scene = require(script.Parent.Scene)
 local K = require(script.Parent.CPKit) -- the shared Commerce Park kit
+local Hospitality = require(script.Parent.Hospitality) -- the shared tableware and place setting
 
 local CS = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -867,77 +869,13 @@ local function wallV(parent, u, v0, v1, y0, y1, doors, look)
 	wall(parent, "Wall", false, Z(v0), Z(v1), X(u) - 0.15, X(u) + 0.15, y0, y1, holes, look)
 end
 
--- (12.3 review) A place setting on a table top (y) at (u, v) for a guest facing `dir` (toward the
--- table's middle), as a fine-dining table is laid:
---   a gold charger; a white porcelain plate, its well a shade deeper so the rim reads;
---   the fork on the guest's left, the cloth napkin folded beside it; the knife (blade in) on their
---   right; the dessert spoon above the plate;
---   clear stemware above the knife: a round water goblet and a champagne flute on thin stems;
---   `dish`: a plated tasting dish (a generated model) set in the plate's well.
-local CRYSTAL = { color = rgb(238, 246, 250), finish = Build.Finish.Glass, transparency = 0.6, reflectance = 0.18, collide = false, shadow = false }
-local STEEL = { color = rgb(224, 226, 230), finish = { material = Enum.Material.Metal }, reflectance = 0.3, collide = false, shadow = false }
--- (plain ball and cylinder parts, not stretched sphere meshes: the renderer batches these, where
--- each sphere mesh cost a draw call of its own, 42 of them across the 14 settings)
-local function stemware(parent, f, x, z, y, h, r, flute) -- a stemmed glass, x/z in the setting's frame
-	local m = WB.model(parent, "Glass")
-	local at = (f * CFrame.new(x, 0, z)).Position
-	WB.disc(m, "Foot", at, flute and r * 1.1 or r * 0.75, y, y + 0.02, CRYSTAL)
-	if flute then -- a tall narrow bowl on a short stem
-		WB.disc(m, "Stem", at, 0.022, y + 0.02, y + h * 0.38, CRYSTAL)
-		WB.disc(m, "Bowl", at, r, y + h * 0.38, y + h, CRYSTAL)
-	else -- a round goblet
-		WB.disc(m, "Stem", at, 0.022, y + 0.02, y + h - 2 * r, CRYSTAL)
-		Build.part(m, "Bowl", V(r * 2, r * 2, r * 2), CFrame.new(at.X, y + h - r, at.Z), { color = CRYSTAL.color, finish = CRYSTAL.finish, transparency = CRYSTAL.transparency, reflectance = CRYSTAL.reflectance, shape = BALL, collide = false, shadow = false })
-	end
-	return m
-end
--- (12.3 final corrections) The new stemware and cutlery: five generated models (a water goblet, a
--- champagne flute, a dinner fork, a dinner knife, a dessert spoon), each stood flush on the table, the
--- glasses above and to the right of the plate, off the runner. One place setting uses them (`proto`)
--- for your approval; once approved, every setting does, here and in the event studio, and later
--- Westbridge restaurants and event venues reuse the same five models.
-local function laid(m, kind, f, x, z, lift, facing)
-	return prop(m, kind, (f * CFrame.new(x, lift or 0, z)).Position, facing or f.LookVector, nil, "tiny")
-end
-local function setting(parent, u, v, y, dir, napkin, dish, proto)
-	local m = WB.model(parent, "PlaceSetting")
-	local c = P(u, y, v)
-	local f = CFrame.lookAt(c, c + dir) -- -Z: across the table; +X: the guest's right
-	WB.disc(m, "Charger", c, 0.6, y, y + 0.04, GOLD)
-	WB.disc(m, "Plate", c, 0.47, y + 0.04, y + 0.08, CHINA)
-	WB.disc(m, "Well", c, 0.3, y + 0.08, y + 0.085, deco(rgb(242, 242, 240)))
-	if dish then prop(m, dish, c + V(0, 0.085, 0), -dir, nil, "tiny", 0.56) end
-	-- the napkin, folded in three beside the fork: (final corrections) a little smaller, the same gap
-	-- from the fork at every place, and inside the edge of the round sample table
-	local nap = deco(napkin or rgb(250, 247, 238))
-	Build.part(m, "Napkin", V(0.3, 0.04, 0.54), f * CFrame.new(-1.08, 0.02, 0), nap)
-	Build.part(m, "NapkinFold", V(0.2, 0.025, 0.54), f * CFrame.new(-1.03, 0.052, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
-	if proto and ASSETS and ASSETS:FindFirstChild("CateringGoblet") then
-		-- the fork on the guest's left and the knife on the right, pointing across the table; the
-		-- dessert spoon above the plate, its bowl to the left (on the runner, when there is one); the
-		-- water goblet above the knife, the champagne flute to its right and nearer the guest
-		laid(m, "CateringFork", f, -0.8, 0.02)
-		laid(m, "CateringKnife", f, 0.8, 0.02)
-		laid(m, "CateringSpoon", f, 0, -0.74, 0.021, -f.RightVector)
-		laid(m, "CateringGoblet", f, 0.86, -0.5)
-		laid(m, "CateringFlute", f, 1.12, -0.27)
-		return m
-	end
-	-- the fork: handle toward the guest, the head (with its tines) away
-	local fy = y + 0.015
-	Build.part(m, "ForkHandle", V(0.06, 0.02, 0.4), f * CFrame.new(-0.8, fy - y, 0.1), STEEL)
-	Build.part(m, "ForkHead", V(0.12, 0.015, 0.14), f * CFrame.new(-0.8, fy - y, -0.17), STEEL)
-	Build.part(m, "ForkTines", V(0.11, 0.012, 0.12), f * CFrame.new(-0.8, fy - y, -0.3), { color = STEEL.color, finish = STEEL.finish, reflectance = 0.3, transparency = 0.35, collide = false, shadow = false })
-	-- the knife: handle toward the guest, the blade (its edge toward the plate) away
-	Build.part(m, "KnifeHandle", V(0.07, 0.03, 0.3), f * CFrame.new(0.8, 0.015, 0.16), STEEL)
-	Build.part(m, "KnifeBlade", V(0.08, 0.012, 0.36), f * CFrame.new(0.79, 0.01, -0.17), { color = rgb(236, 238, 242), finish = STEEL.finish, reflectance = 0.45, collide = false, shadow = false })
-	-- the dessert spoon above the plate, its bowl to the guest's left (on the runner, when there is one)
-	Build.part(m, "SpoonHandle", V(0.42, 0.015, 0.05), f * CFrame.new(0.06, 0.03, -0.76), STEEL)
-	WB.disc(m, "SpoonBowl", (f * CFrame.new(-0.24, 0, -0.76)).Position, 0.065, y + 0.022, y + 0.045, STEEL)
-	-- the water goblet above the knife, the champagne flute a little further right
-	stemware(m, f, 0.72, -0.86, y, 0.6, 0.13)
-	stemware(m, f, 1.02, -0.62, y, 0.7, 0.07, true)
-	return m
+-- A place setting on a table top (y) at (u, v) for a guest facing `dir` (toward the table's middle):
+-- the approved setting (12.3 final corrections, approved 2026-12-16), now shared by every Westbridge
+-- restaurant, hospitality business and event venue (Hospitality.luau): a gold charger, a porcelain
+-- plate, the folded napkin, the generated fork, knife and dessert spoon, the water goblet and the
+-- champagne flute above and to the right of the plate; `dish`, a plated tasting dish in the well.
+local function setting(parent, u, v, y, dir, napkin, dish)
+	return Hospitality.placeSetting(parent, P(u, y, v), y, dir, { charger = GOLD, china = CHINA, napkin = napkin, dish = dish })
 end
 
 -- A steel worktable (top at FLOOR + 3) from (u0, v0) to (u1, v1): the top, an undershelf, end legs.
@@ -1072,7 +1010,7 @@ function CS.frontHouse()
 		prop(tt, "CateringChair", P(u, FLOOR, 5.9), V(0, 0, 1), 1, "soft")
 		prop(tt, "CateringChair", P(u, FLOOR, 12.1), V(0, 0, -1), 1, "soft")
 		setting(tt, u, 7.75, top, V(0, 0, 1), nil, DISHES[(i * 2) % 4 + 1])
-		setting(tt, u, 10.25, top, V(0, 0, -1), nil, DISHES[(i * 2 + 1) % 4 + 1], i == 1) -- i == 1: the trial setting
+		setting(tt, u, 10.25, top, V(0, 0, -1), nil, DISHES[(i * 2 + 1) % 4 + 1])
 	end
 	for _, u in { 8.8, 13.8 } do prop(tt, "CateringCenterpiece", P(u, top + 0.02, 9), V(0, 0, 1), 0.68, "tiny") end
 	local ch = prop(ta, "CateringChandelier", P(11.3, CEIL - 3.75, 9), V(0, 0, 1), 1.3, "tiny")
@@ -1152,7 +1090,9 @@ function CS.frontHouse()
 		local a = math.rad(45 + k * 90)
 		local dx, dz = math.cos(a), math.sin(a)
 		prop(stb, "CateringChair", P(5.4 + dx * 3.2, FLOOR, 42.4 + dz * 3.2), V(-dx, 0, -dz), 1, "soft")
-		setting(stb, 5.4 + dx * 1.55, 42.4 + dz * 1.55, FLOOR + 2.5, V(-dx, 0, -dz), napkins[k + 1])
+		-- (final corrections) 1.65 out, not 1.55: the shared setting is 2.4 wide, so on this small round
+		-- table each flute stood almost against the next guest's fork; the napkins stay on the cloth
+		setting(stb, 5.4 + dx * 1.65, 42.4 + dz * 1.65, FLOOR + 2.5, V(-dx, 0, -dz), napkins[k + 1])
 	end
 	-- (12.3 review) the cakes are the focus: the wedding cake raised on a tall porcelain pedestal in the
 	-- middle; either side, a small celebration cake and the cupcakes on stands of different heights;

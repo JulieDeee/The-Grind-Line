@@ -71,6 +71,72 @@ same tag.
 
 ## Results
 
+### Version 38 (2026-12-16): The Copper Spoon approved (checkpoint)
+
+**Studio isn't a phone.** These figures compare one checkpoint with the next. The phone test on a
+physical device is still outstanding.
+
+**Geometry** (version 37 → 38):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 29,010 (−104) | 9,114 (+65) | 363 | 43 (all in Maplewood) |
+| Westbridge | 15,185 (−104) | 3,602 (+65) | 234 | **0** |
+| Commerce Park | 9,137 (−104) | 1,326 (+65) | 154 | 0 |
+| The Copper Spoon | 2,435 (−104): 1,361 outside, 1,074 inside | 649 (+65) | 17 | 0 |
+
+- **The approved place setting at all 14 places.** The 14 settings are 150 parts, 80 of them
+  meshes (the five tableware models each and the ten plated dishes). The settings built from shapes
+  were 262 parts at version 36, so the building is 104 parts lighter than at version 37.
+- **The tableware is shared:** each model is stored once (`GrindLineAssets.Tableware`) and every
+  copy uses the same mesh.
+- **Images:** 47 on the building (41 at version 36): the fork, knife, spoon, fridge, microwave and
+  conference chair. The glasses carry none.
+
+**Rendering** (fresh Studio session, version 38; without shadows, then the shadow pass):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Service Road, the docks | 998,971 | 266 | 9.5M | 293 |
+| Commerce Park from above | 729,515 | 413 | 8.7M | 480 |
+| Keystone warehouse | 133,425 | 64 | 3.1M | 423 |
+| Brightwater entrance | 327,210 | 208 | 9.1M | 603 |
+| Brightwater warehouse | 193,430 | 186 | 0 in this run | — |
+| Star Laundry entrance | 1,194,195 | 274 | 10.5M | 692 |
+| Star Laundry wash floor | 71,699 | 147 | 7.2M | 564 |
+| **Copper Spoon entrance** | 687,363 | 312 | 0 in this run | — |
+| **Copper Spoon kitchen hall** | 35,494 | 78 | 3.1M | 442 |
+| **Copper Spoon tasting room** | 286,652 | 107 | 1.1M | 129 |
+| **Copper Spoon event studio** | 98,764 | 73 | 6.4M | 374 |
+
+- **Draw calls held or fell** where the new tableware is: the tasting room 113 → 107, the entrance
+  320 → 312, the event studio 72 → 73. The renderer groups the identical tableware meshes.
+- **Triangles rose** in those views: the tasting room 238,000 → 287,000, the event studio
+  78,000 → 99,000, the entrance 644,000 → 687,000. The generated glasses and cutlery are more
+  detailed than the shapes they replace. Triangles cost far less than draw calls, and every view
+  stays under the 800,000 reference point except the two that already were (the docks and Star
+  Laundry's entrance, unchanged).
+- **The other buildings' views are unchanged** (within a few draw calls, as between any two runs).
+- **"0 in this run"** means the shadow pass hadn't drawn in that view's 1.5 seconds, as in earlier
+  runs; it isn't a change.
+
+**Texture memory** (fresh Studio session, read at load and after two minutes):
+
+| Run | At load | After two minutes |
+|---|---|---|
+| Version 34 (refinements) | 128 MB | 147 MB |
+| Version 35 | 134 MB | 161 MB |
+| **Version 38 (approved)** | 145 MB | 161 MB |
+
+- **The six new images** are about 8 MB. After two minutes the reading equals version 35's, within
+  Studio's usual drift between sessions.
+
+**Lighting:** unchanged, 17 lights in the building, none casting a shadow.
+
+**Kept until the district-wide performance pass:** the dogwoods and the landscaping (below).
+
+**On your phone:** outstanding until tested on a physical device.
+
 ### Version 37 (2026-12-16): The Copper Spoon final corrections
 
 **Geometry** (before → after):

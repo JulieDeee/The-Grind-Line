@@ -1,12 +1,13 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 37,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 38,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
-31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.** (its concept
-approved; built in version 32; your refinements made in versions 34–36 and your final corrections
-in version 37, shown for approval, below). The WB Produce
+31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.**, **approved and complete** (built in version
+32, refined in versions 34–36, final corrections in versions 37–38; the visual quality benchmark for
+Westbridge's hospitality businesses, below). Next: site 9, building supplies, its concept for your
+approval (section 3). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -649,7 +650,8 @@ as a tall cylinder; both were made again from new descriptions.
   became the backdrop's).
 - **Service points:** the same 12.
 
-**Final corrections (asked 2026-12-16; made in Grind Line Test version 37, shown for approval).**
+**Final corrections (asked 2026-12-16; made in Grind Line Test versions 37–38; approved
+2026-12-16).**
 You called The Copper Spoon the strongest building so far and approved the architecture,
 landscaping, branding, catering van, pastry kitchen and overall design. These are the last
 corrections before final approval. No approved area was redesigned, no job mechanics, pay or XP
@@ -732,6 +734,30 @@ kept exactly):
 - **The station labels and the 12 service points:** unchanged.
 - **Rendering and memory** are measured at the checkpoint, once the trial setting is approved and
   copied to every place.
+
+**Approved and complete (2026-12-16, Grind Line Test version 38).** You approved every final
+correction. The Copper Spoon is now the visual quality benchmark for Westbridge's hospitality
+businesses, as WB Produce is for the warehouses. Version 38:
+- **The approved setting at all 14 places:** the tasting table's 10 and the event studio's 4.
+- **The glasses, after your close-up:**
+  - the shape is unchanged;
+  - they're a little less see-through (25%, was 45%) and a brighter, cooler white;
+  - the table's brown no longer tints the stems and feet tan, so they read as clear crystal.
+- **The round sample table:** its four settings sit 1.65 from the middle (1.55 before). The shared
+  setting is 2.4 wide, so at 1.55 each flute stood almost against the next guest's fork. Every
+  piece stays on the cloth.
+- **Shared, reusable tableware:**
+  - the five models moved to `GrindLineAssets.Tableware`, renamed `TablewareGoblet`,
+    `TablewareFlute`, `TablewareFork`, `TablewareKnife` and `TablewareSpoon`;
+  - the setting itself is a shared builder function, `Hospitality.placeSetting`
+    (`tools/westbridge-build/Hospitality.luau`), so future restaurants, hospitality businesses and
+    event venues lay the same table with one line each;
+  - The Copper Spoon now uses it too.
+- **The 14 settings:** 150 parts (80 of them meshes). The settings built from shapes were 262.
+- **Kept until the district-wide performance pass:** the dogwoods and all the landscaping, as
+  approved.
+- **The phone test** on a physical device stays outstanding.
+- **Checkpoint:** tag `checkpoint-12-3-copper-spoon-approved`.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -1297,6 +1323,18 @@ call or message at a time:
   - **Draw calls and texture memory** are measured at the checkpoint, after the trial place setting
     is approved and copied to every place.
   - **The phone check** on a real device is still due.
+- **Checkpoint, version 38 (2026-12-16), The Copper Spoon approved and complete:**
+  - **Westbridge:** 15,185 parts, 3,602 meshes and 234 lights, none casting a shadow.
+  - **The whole map:** 29,010 parts and 363 lights (43 casting shadows, all in Maplewood).
+  - **Commerce Park:** 9,137 parts.
+  - **The Copper Spoon:** 2,435 parts (1,361 outside, 1,074 inside), 649 meshes and 17 lights, none
+    casting a shadow; 47 images on the building.
+  - **Draw calls** (fresh Studio session, without shadows): 64–413 across the views; the Copper
+    Spoon entrance 312, the tasting room 107, the event studio 73, the kitchen hall 78.
+  - **Texture memory** (fresh session): 145 MB at load, 161 MB after two minutes (134 and 161 at
+    version 35).
+  - **The phone check** on a physical device is still outstanding.
+  - **Tag:** `checkpoint-12-3-copper-spoon-approved`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -1318,6 +1356,23 @@ call or message at a time:
 
 Each step is checked from the fixed cameras and on your phone before the next starts, and
 checkpointed (commit and tag) once tested.
+
+### Building completion checklist (12.3f, Commerce Park)
+
+A business is complete when every step is done, in this order: concept approved, built, your
+corrections, approved, performance measured, checkpoint tagged. The phone test needs a physical
+device and stays open for every building until then.
+
+| Site | Business | Concept | Built | Corrections | Approved | Performance | Checkpoint tag | Phone test |
+|---|---|---|---|---|---|---|---|---|
+| 5 | WB Produce (produce distribution) | The benchmark | Version 23–24 | Interior, version 25 | Yes (the warehouse benchmark) | Version 29 | `checkpoint-12-3d-wb-produce` | Outstanding |
+| 31 | Keystone Foods (wholesale food) | Shown with the build | Version 26 | Versions 27–28 | Yes, version 28 | Version 29 | `checkpoint-12-3-keystone-approved` | Outstanding |
+| 32 | Brightwater Linen (linen supply) | Shown with the build | Version 29 | None needed | Yes, as built | Version 29 | `checkpoint-12-3-linen-approved` | Outstanding |
+| 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
+| 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
+| 9 | Building supplies | **For your approval** | — | — | — | — | — | — |
+| 8 | Event equipment rental | — | — | — | — | — | — | — |
+| 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 
 ## 9. Still open (unchanged)
 
