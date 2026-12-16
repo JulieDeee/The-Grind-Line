@@ -172,20 +172,86 @@ print("Streaming back to", ws.StreamingMinRadius, ws.StreamingTargetRadius, ws.S
   place's version history, or the local copy `backups/GrindLineTest-westbridge-greybox-v14.rbxl`.
 - **The live game** needs no rollback: nothing there changed.
 
-## 6. Phone results (open)
+## 6. Phone results
 
-| Measure | A: today | C: 400 / 800 |
+### Setting C (400 / 800), recorded 2026-12-15
+
+**Conditions:**
+- Grind Line Test as you published it, presumed version 16: setting C with the 31 stand-in
+  buildings (28,618 parts) installed.
+- Nine screenshot readings from the phone's developer stats.
+- Readings are single moments, not continuous profiler recordings. Place names are inferred from
+  what was on screen.
+
+| # | Where | Memory | CPU | GPU | Ping |
+|---|---|---|---|---|---|
+| 1 | Maplewood crossroads | 1,529.03 MB | 23.21 ms | 22.66 ms | 42 ms |
+| 2 | Maplewood residential | 1,500.00 MB | 19.69 ms | 21.46 ms | 34 ms |
+| 3 | Westbridge stand-in shops | 1,524.08 MB | 23.68 ms | 23.43 ms | 43 ms |
+| 4 | Westbridge apartments | 1,319.18 MB | 16.44 ms | 16.75 ms | 31 ms |
+| 5 | Commerce Park | 1,318.65 MB | 15.13 ms | 14.95 ms | 43 ms |
+| 6 | Commons park area | 1,485.98 MB | 18.50 ms | 18.50 ms | 40 ms |
+| 7 | Bridge, facing Maplewood | 1,330.12 MB | 21.09 ms | 20.56 ms | 37 ms |
+| 8 | Linden Court | 1,357.81 MB | 16.21 ms | 16.48 ms | 31 ms |
+| 9 | Westbridge entrance | 1,536.59 MB | 15.80 ms | 14.87 ms | 31 ms |
+
+**Summary:**
+
+| Measure | Setting C | Maplewood baseline (version 508, no Westbridge) |
 |---|---|---|
-| Joining time (tap Play → can move) | — | — |
-| Memory at the crossroads | — | — |
-| Memory at Bridge Square | — | — |
-| Frame time / FPS at the crossroads | — | — |
-| Frame time / FPS at Bridge Square | — | — |
-| Movement and steering | — | — |
-| Pop-in or gaps on the ride | — | — |
+| Memory, average | **1,433.49 MB** | 1,118 MB |
+| Memory, lowest / highest | 1,318.65 / 1,536.59 MB (a 217.94 MB spread) | — |
+| Frame time, average of the slower of CPU and GPU | **19.12 ms** | 22–34 ms (CPU) |
+| Frames per second, estimated | **42–66** | about 29–45 |
+| Ping, average | about 37 ms | — |
 
-**Recommendation pending the phone check:**
-- **C is the candidate for Westbridge**, if the phone shows no visible problems.
+**What it shows:**
+- **Frame times are good.** Every reading is 15–24 ms (about 42–66 FPS), at or below the Maplewood
+  baseline's 22–34 ms, with about three times the world content loaded nearby.
+- **Memory is 28.2% above the Maplewood baseline on average.**
+  - It carries the stand-in Westbridge: 28,618 parts, about twice Maplewood's own.
+  - The baseline was Maplewood alone, so this isn't a like-for-like comparison. The setting A
+    readings below are.
+- **Memory moves with location, as streaming should make it:**
+  - **Lowest (about 1,320 MB)** deep in Westbridge (Commerce Park, the apartments), where much of
+    Maplewood can unload.
+  - **Highest (about 1,500–1,540 MB)** in Maplewood and at the Westbridge entrance, where both
+    districts are within range.
+  - That matches the Studio part counts (section 4).
+**What you noticed on the ride (setting C):**
+- **Joining:** the game loaded immediately (not timed).
+- **One freeze,** when leaving the apartment and turning toward Westbridge.
+  - **Not investigated yet, by your decision:** both settings are compared first.
+  - Recorded so the setting A ride can watch the same moment.
+- **No other freezes, and no movement pull-back.**
+- **No pop-in:** no buildings, trees or other things appearing or disappearing during the ride.
+
+### Setting A (today: 3,000 / 3,000), for comparison: open
+
+**Ready: Grind Line Test version 18** (saved 2026-12-15).
+- **Changed from version 16:** only the three streaming values, back to today's: minimum radius
+  3,000, target radius 3,000, unloading Default. The attribute `StreamingTest` is now `"A"`.
+- **Unchanged from version 16:** everything else, including all 31 stand-ins (28,618 parts),
+  checked before saving; Server Authority off (Automatic); the saved before-values for the
+  rollback.
+- **For a fair comparison:** the same nine spots and the same ride, including leaving the apartment
+  and turning toward Westbridge, where setting C had its one freeze.
+
+| Measure | A | C |
+|---|---|---|
+| Memory, average | — | 1,433.49 MB |
+| Memory, lowest / highest | — | 1,318.65 / 1,536.59 MB |
+| Frame time, average (slower of CPU and GPU) | — | 19.12 ms |
+| Frames per second, estimated | — | 42–66 |
+| Joining time (tap Play → can move) | — | Immediate (not timed) |
+| Movement and steering | — | Normal; no pull-back |
+| Pop-in or gaps on the ride | — | None seen |
+| Freezes | — | One, leaving the apartment toward Westbridge |
+| Ping | — | 31–43 ms |
+
+**Recommendation:**
+- **Pending setting A's readings.** C is the candidate for Westbridge if A uses clearly more memory
+  and the phone shows no visible problems.
 - **For the live game, it is a separate decision for you after Westbridge is built.** It changes
   how Maplewood streams for every player, so it would be checked against the stable Maplewood
   baseline first.
