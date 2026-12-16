@@ -10,6 +10,7 @@ Each builder checks the place id and refuses to run anywhere else. They live in 
 | `Commons.luau` | Westbridge Commons: lake, cycling loop, event lawn with bandstand, club plaza with pavilion, walking paths, planting, crosswalks |
 | `TownHall.luau` | Westbridge Town Hall: brick and limestone hall, portico, clock tower, step-free ramp, lobby, municipal counter, records room |
 | `Entrance.luau` | Bridge and entrance, run in this order: Creek (deepened, banks, rocks, reeds), Bridge (stone arch, parapets, lamps), Monument ("Welcome to Westbridge"), Trail (Maple Creek Trail and its crossing), Markers (finished areas' greybox floor films hidden, labels kept), Boulevard (road, paint, medians, sidewalks, lamps, street trees) |
+| `CommercePark.luau` | Commerce Park infrastructure, run in this order: Plots (old sites set aside, new greybox markers, nearby greybox trimmed back from the wider roads), Roads (Gateway Drive and Commerce Way 32 wide, Service Road 24, Westbridge Loops 22, truck turning circle, paint, crosswalks, curb ramps), Walks, Aprons (loading aprons flush with the Service Road), Parking, Streetscape (lamps, street trees, Commerce Park and truck-route signs) |
 
 ## How to run
 
@@ -27,6 +28,7 @@ local ok, err = pcall(function()
 	require(kit.Commons).build("Lake") -- or Loop, EventLawn, ClubPlaza, Paths, Planting, Crossings
 	-- require(kit.Entrance).build("Creek") -- then Bridge, Monument, Trail, Markers, Boulevard
 	-- require(kit.TownHall).build()
+	-- require(kit.CommercePark).build("Plots") -- then Roads, Walks, Aprons, Parking, Streetscape
 end)
 if rec then CHS:FinishRecording(rec, Enum.FinishRecordingOperation.Commit) end
 kit:Destroy()
@@ -47,3 +49,8 @@ Each section replaces its own old copy when run again, so a section can be rebui
   `ServerStorage.GreyboxReplaced/<area>`.
 - Water is a glass "part water" slab: GrassService clears terrain at server start, so terrain
   water would vanish in play (see UPGRADE_BACKLOG.md).
+- Road widths are sized for the game's vehicles (Config/Traffic: the delivery van is 8.7 studs
+  wide, 7.8 high, 19.9 long; a box truck at the same scale is about 9.5 wide and 11.5 high):
+  truck routes have 12-stud lanes, and trees beside or between lanes are oaks or set back, so
+  their crowns stay out of a van's or box truck's path. Check new planting with an upward
+  raycast scan of each lane before adding trees near a road.

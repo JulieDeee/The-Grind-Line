@@ -34,20 +34,23 @@ local ROAD_Y = 0.2
 -- where the boulevard's paint and medians stop: the trail, cross streets and painted crossings
 local CROSSINGS = {
 	{ -341, -321 }, -- Maple Creek Trail (stop lines at -340 and -322)
-	{ -464, -416 }, -- Gateway Drive
+	{ -464, -406 }, -- Gateway Drive (crosswalks at -459 and -411)
 	{ -524, -506 }, -- Commons Loop, south side
 	{ -679, -661 }, -- Commons Loop, north side
-	{ -784, -756 }, -- Commerce Way
+	{ -799, -741 }, -- Commerce Way (crosswalks at -794 and -746)
 	{ -1054, -1026 }, -- Market Street
 }
-local STREETS = { { -451, -429 }, { -781, -759 }, { -1051, -1029 } } -- cross streets' asphalt
+-- cross streets' asphalt: Gateway Drive and Commerce Way 32 wide since the 12.3 review (12-stud
+-- lanes for vans and box trucks); Market Street still the greybox 22
+local STREETS = { { -451, -419 }, { -786, -754 }, { -1051, -1029 } }
+local WALKZONES = { { -456, -414 }, { -791, -749 }, { -1056, -1024 } } -- the cross streets and their sidewalks
 local MEDIANS = { -- { z0, z1, planted }
-	{ -418, -380, true }, -- north of the bridge
+	{ -408, -380, true }, -- north of the bridge
 	{ -380, -341, false }, -- on the bridge: paved
 	{ -321, -249, true }, -- the south approach
 	{ -506, -462, true }, -- Gateway Drive to the loop
 	{ -661, -524, true }, -- between the loop crossings
-	{ -748, -679, true }, -- the loop to Commerce Way
+	{ -743, -679, true }, -- the loop to Commerce Way
 }
 local LANDSCAPED = { -754, -243 } -- street trees and lamps (Downtown's stretch comes with Downtown)
 
@@ -447,9 +450,8 @@ local function median(parent, z0, z1, planted, seed)
 		end
 	end
 	for i, z in trees do
-		local maple = (i + seed) % 2 == 0
 		WB.disc(md, "Mulch", V(0, 0, z), 1.8, 0.72, 0.78, L.mulch)
-		WB.tree(md, maple and "StoreMaple" or "StoreOak", r:NextNumber(-0.3, 0.3), z, maple and 0.62 or 0.55, seed * 31 + i, 0.72)
+		WB.tree(md, "StoreOak", r:NextNumber(-0.3, 0.3), z, 0.55, seed * 31 + i, 0.72) -- oaks only: their upright crowns clear vans and box trucks in the lanes (12.3 review)
 		for _, dz in { -2.7, 2.7 } do
 			Scene.place(md, "Boxwood", CFrame.new(r:NextNumber(-0.5, 0.5), 0.72, z + dz) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(0.9, 1.1))
 		end
@@ -481,9 +483,22 @@ function Entrance.boulevard()
 				WB.setAside(p, "Boulevard")
 			elseif zBot >= keepZ then
 				if p.Name == "Sidewalk" then
-					WB.rect(walks, "Sidewalk", p.Position.X - p.Size.X / 2, zBot, p.Position.X + p.Size.X / 2, zTop, 0, 0.8, L.walk)
+					for _, piece in gaps(zBot, zTop, WALKZONES) do
+						WB.rect(walks, "Sidewalk", p.Position.X - p.Size.X / 2, piece[1], p.Position.X + p.Size.X / 2, piece[2], 0, 0.8, L.walk)
+					end
 				end
 				WB.setAside(p, "Boulevard")
+			elseif p:IsDescendantOf(workspace) and (p.Name == "Sidewalk" or p.Name == "Median") then
+				-- Downtown's greybox stretch stops short of Commerce Way's wider sidewalk and crosswalk
+				local zMax = p.Name == "Sidewalk" and WALKZONES[2][1] or CROSSINGS[5][1] + 2
+				if zTop > zMax then
+					if p:GetAttribute("GreyboxSize") == nil then
+						p:SetAttribute("GreyboxSize", p.Size)
+						p:SetAttribute("GreyboxPosition", p.Position)
+					end
+					p.Size = V(p.Size.X, p.Size.Y, zMax - zBot)
+					p.Position = V(p.Position.X, p.Position.Y, (zBot + zMax) / 2)
+				end
 			end
 		end
 	end
@@ -523,10 +538,10 @@ function Entrance.boulevard()
 	for _, s in { -1, 1 } do
 		local last = math.huge
 		for z = LANDSCAPED[2] - 9, LANDSCAPED[1] + 2, -3 do
-			if math.abs(z - last) >= 28 and not within(z, CROSSINGS, 4) and not within(z, { { -386, -316 } }, 0) and free(s * 35.5, z, 2.5, 0.15, 5) then
+			if math.abs(z - last) >= 28 and not within(z, CROSSINGS, 4) and not within(z, { { -386, -316 } }, 0) and free(s * 37, z, 2.5, 0.15, 5) then
 				k += 1
 				local maple = k % 2 == 0
-				WB.tree(trees, maple and "StoreMaple" or "StoreOak", s * 35.5, z, maple and 0.95 or 0.85, 300 + k)
+				WB.tree(trees, maple and "StoreMaple" or "StoreOak", s * 37, z, maple and 0.95 or 0.85, 300 + k)
 				last = z
 			end
 		end

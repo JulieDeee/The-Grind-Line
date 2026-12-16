@@ -733,15 +733,16 @@ end
 function Commons.crossings()
 	local m = section("Crossings")
 	local Y = 0.2 -- road surface
-	-- Gateway Drive (asphalt z -451..-429) at the boulevard (asphalt x -24..24)
-	WB.crosswalk(m, V(-27, 0, -451), V(-27, 0, -429), 6, Y)
-	WB.crosswalk(m, V(27, 0, -451), V(27, 0, -429), 6, Y)
+	-- Gateway Drive (asphalt z -451..-419: 32 wide since the 12.3 review, for trucks) at the
+	-- boulevard (asphalt x -24..24)
+	WB.crosswalk(m, V(-27, 0, -451), V(-27, 0, -419), 6, Y)
+	WB.crosswalk(m, V(27, 0, -451), V(27, 0, -419), 6, Y)
 	WB.crosswalk(m, V(-24, 0, -459), V(24, 0, -459), 6, Y)
-	WB.crosswalk(m, V(-24, 0, -421), V(24, 0, -421), 6, Y)
-	WB.line(m, V(3, 0, -416.6), V(24, 0, -416.6), 0.8, L.paint, Y) -- northbound
+	WB.crosswalk(m, V(-24, 0, -411), V(24, 0, -411), 6, Y)
+	WB.line(m, V(3, 0, -406.6), V(24, 0, -406.6), 0.8, L.paint, Y) -- northbound
 	WB.line(m, V(-24, 0, -463.4), V(-3, 0, -463.4), 0.8, L.paint, Y) -- southbound
-	WB.line(m, V(-31.4, 0, -440), V(-31.4, 0, -429), 0.8, L.paint, Y) -- eastbound
-	WB.line(m, V(31.4, 0, -451), V(31.4, 0, -440), 0.8, L.paint, Y) -- westbound
+	WB.line(m, V(-31.4, 0, -435), V(-31.4, 0, -423.4), 0.8, L.paint, Y) -- eastbound
+	WB.line(m, V(31.4, 0, -446.6), V(31.4, 0, -435), 0.8, L.paint, Y) -- westbound
 	-- the loop crossings: zebra stripes plus green bike-crossing edges and stop lines
 	for _, z in { LOOP.z1, LOOP.z0 } do
 		WB.crosswalk(m, V(-24, 0, z), V(24, 0, z), LOOP.w + 2, Y)
