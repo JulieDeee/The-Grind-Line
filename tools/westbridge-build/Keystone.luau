@@ -91,9 +91,10 @@ local function carton(variant)
 end
 local WRAPPED = { color = rgb(240, 232, 218), finish = { material = Enum.Material.Plastic, variant = "GL_KFWrapped" } }
 local LOADS = { carton("GL_KFTomatoes"), carton("GL_KFFlour"), carton("GL_KFRice"), carton("GL_KFPasta"), carton("GL_KFOil"), WRAPPED, WRAPPED }
+-- frozen and chilled loads: the same stretch-wrapped printed cartons, with a cool frosted tint
 local COLD_LOADS = {
-	{ color = rgb(228, 236, 244), finish = { material = Enum.Material.Cardboard } }, -- frozen cartons, frost-white
-	{ color = rgb(206, 222, 236), finish = { material = Enum.Material.Cardboard } },
+	{ color = rgb(224, 234, 246), finish = { material = Enum.Material.Plastic, variant = "GL_KFWrapped" } },
+	{ color = rgb(206, 222, 240), finish = { material = Enum.Material.Plastic, variant = "GL_KFWrapped" } },
 	WRAPPED,
 }
 local LEVELS = { FLOOR, 7.0, 13.2, 19.4 } -- the bottoms of the loads: the floor, then three beam levels
@@ -679,6 +680,9 @@ function KF.interior()
 	wall(cs, "Panel", false, COLD.z0, COLD.z1 - 0.8, COLD.x1 - 0.8, COLD.x1, FLOOR, COLD.h, {}, INSUL)
 	wall(cs, "Panel", false, COLD.z0, COLD.z1 - 0.8, COLD.split - 0.4, COLD.split + 0.4, FLOOR, COLD.h, {}, INSUL)
 	WB.rect(cs, "Ceiling", COLD.x0, COLD.z0, COLD.x1, COLD.z1, COLD.h, COLD.h + 0.6, INSUL)
+	-- panels lining the warehouse's own west and north walls too, so no brick shows inside
+	WB.rect(cs, "Lining", COLD.x0, COLD.z0, COLD.x0 + 0.15, COLD.z1 - 0.8, FLOOR, COLD.h, INSUL)
+	WB.rect(cs, "Lining", COLD.x0 + 0.15, COLD.z0, COLD.x1 - 0.8, COLD.z0 + 0.15, FLOOR, COLD.h, INSUL)
 	WB.rect(cs, "KickPlate", COLD.x0, COLD.z1, COLD.x1 + 0.1, COLD.z1 + 0.1, FLOOR, FLOOR + 1.2, { color = rgb(120, 176, 214) })
 	WB.rect(cs, "KickPlate", COLD.x1, COLD.z0, COLD.x1 + 0.1, COLD.z1 + 0.1, FLOOR, FLOOR + 1.2, { color = rgb(120, 176, 214) })
 	for i, h in coldHoles do
@@ -759,6 +763,17 @@ function KF.interior()
 	Scene.place(rc, "HousePlant", CFrame.new(-550, FLOOR, -568.2), 0.75)
 	-- upstairs, seen through the windows: two desks by the west windows, a meeting table by the south
 	local up = WB.model(ob, "Upstairs")
+	-- finished like the lobby: plaster walls round the windows, a ceiling and carpet
+	local UY0, UY1 = 11.0, 18.32
+	wall(up, "Lining", true, B.x0 + 1, FRONT.x1 - 1, FRONT.z0, FRONT.z0 + 0.1, UY0, UY1, { { -548, -540, 12.4, 16.4 } }, INWALL) -- the window onto the warehouse
+	wall(up, "Lining", false, FRONT.z0 + 0.1, B.z1 - 1, FRONT.x1 - 1.1, FRONT.x1 - 1, UY0, UY1, {}, INWALL)
+	wall(up, "Lining", false, FRONT.z0 + 0.1, B.z1 - 1, B.x0 + 1, B.x0 + 1.1, UY0, UY1, { { -594, -590, 12.0, 15.6 }, { -587, -583, 12.0, 15.6 }, { -579, -575, 12.0, 15.6 }, { -572, -568, 12.0, 15.6 } }, INWALL)
+	wall(up, "Lining", true, B.x0 + 1.1, FRONT.x1 - 1.1, B.z1 - 1.1, B.z1 - 1, UY0, UY1, { { -548, -544, 12.0, 15.6 }, { -538, -534, 12.0, 15.6 }, { -528, -524, 12.0, 15.6 } }, INWALL)
+	WB.rect(up, "Ceiling", B.x0 + 1, FRONT.z0, FRONT.x1 - 1, B.z1 - 1, UY1, 18.4, INWALL)
+	WB.rect(up, "Carpet", B.x0 + 1.1, FRONT.z0 + 0.1, FRONT.x1 - 1.1, B.z1 - 1.1, UY0, UY0 + 0.04, { color = rgb(132, 138, 148), finish = Build.Finish.Fabric })
+	WB.rect(up, "WhiteboardFrame", FRONT.x1 - 1.15, -576.1, FRONT.x1 - 1.1, -569.9, 13.3, 16.3, DARK)
+	WB.rect(up, "Whiteboard", FRONT.x1 - 1.2, -576, FRONT.x1 - 1.15, -570, 13.4, 16.2, { color = rgb(246, 246, 244) })
+	for _, x in { -536, -532.6 } do WB.rect(up, "FileCabinet", x, FRONT.z0 + 0.1, x + 3, FRONT.z0 + 1.6, UY0, 15.0, METAL) end
 	desk(up, -547.5, -590.5, false, 11.0)
 	desk(up, -547.5, -578.5, false, 11.0)
 	WB.rect(up, "Table", -539, -572, -531, -569, 13.6, 13.9, WOOD)
