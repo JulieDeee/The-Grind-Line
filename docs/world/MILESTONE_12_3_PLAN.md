@@ -1,12 +1,12 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 36,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 37,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.** (its concept
-approved; built in version 32; your refinements made in versions 34–36 and shown for final approval,
-below). The WB Produce
+approved; built in version 32; your refinements made in versions 34–36 and your final corrections
+in version 37, shown for approval, below). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -480,7 +480,7 @@ half stud) found every room reachable from the parking lot:
 | Kitchen: the meat-and-fish table to the cooking island | 5.2 |
 | Kitchen: the cooking island to the north wall / the ovens' side to the back wall | 6.9 / 7.1 |
 | Dish room: the tables to the pot sink | 4.0 |
-| Staff room: the lockers to the bench | 3.1 at version 32 (the tightest); 3.85 since the refinements |
+| Staff room: the lockers to the bench | 3.1 at version 32 (the tightest); 3.85 since the refinements; 3.78 to the new locker handles (version 37) |
 | Lobby: the desk to the stair | 4.5 |
 | Studio: the sample table to the dessert table / the napkin shelf | 4.2 / 4.2 |
 
@@ -648,6 +648,90 @@ as a tall cylinder; both were made again from new descriptions.
 - **The station labels:** unchanged in number (66 stations and 15 spots; the flower wall's label
   became the backdrop's).
 - **Service points:** the same 12.
+
+**Final corrections (asked 2026-12-16; made in Grind Line Test version 37, shown for approval).**
+You called The Copper Spoon the strongest building so far and approved the architecture,
+landscaping, branding, catering van, pastry kitchen and overall design. These are the last
+corrections before final approval. No approved area was redesigned, no job mechanics, pay or XP
+changed, and Server Authority stays off.
+
+*New tableware, one trial place setting first* (the tasting table, the south side, second from the
+west):
+- **Five new generated models** replace the glasses and cutlery built from shapes:
+  - a water goblet: a rounded, slightly tapered bowl with a rim, a short stem and a round foot;
+  - a champagne flute: a tall, narrow, gently tapered bowl with a rim, a slender stem and a round
+    foot;
+  - a dinner fork with four tines, a dinner knife with a rounded blade, a dessert spoon.
+- **Each glass is one piece,** so the bowl, stem and foot can't come apart. Each stands flush on the
+  table. They're clear glass, 45% see-through with a light reflection and no image, so the whole
+  shape shows.
+- **Placed as at a fine-dining table:**
+  - the goblet above the knife;
+  - the flute to its right, a little nearer the guest;
+  - both glasses above and to the right of the plate, off the runner;
+  - the fork to the left, the knife to the right, the spoon above the plate.
+- **The napkin** is a little smaller (0.30 by 0.54, was 0.36 by 0.66). It sits the same distance from
+  the fork at every place.
+- **Only the trial setting uses them until you approve it.** Then every setting here and on the
+  event studio's sample table reuses the same five models, and so do the restaurants and event
+  venues still to come in Westbridge.
+- **The models** are CateringGoblet, CateringFlute, CateringFork, CateringKnife and CateringSpoon,
+  in GrindLineAssets. The first fork and knife came out as tiny lumps and were made again from new
+  descriptions.
+
+*The event design studio* (the cakes, stands, pastel colours, moulding, furniture and centrepiece
+kept exactly):
+- **The dinnerware display:**
+  - each of the nine plates stands on its own small gold easel stand (a ledge with a back
+    support), leaning back 12 degrees;
+  - the plates are smaller (0.86 across, was 1.5) and 1.0 apart, so no two touch. The old overlaps
+    made the odd cut-out shapes.
+- **The balloon strings** are a third as thick, pale and half see-through.
+- **The napkins** on the round sample table are smaller and laid the same way at every place.
+
+*The meeting room:*
+- **Four upholstered conference chairs** (generated) replace the gold banquet chairs:
+  - each has a padded charcoal-brown seat, back and arms on a chrome five-star base;
+  - two sit each side of a walnut table for four (3.6 by 2.8);
+  - the table is set across the room, so the chairs take the room's length.
+- **The screen** has a slim graphite frame round a dark glossy screen, switched off, with a small
+  badge on the lower edge.
+- **On the table:** two wine leather portfolios with the copper-spoon emblem for the clients, two
+  menu samples for the hosts, a folded "Tasting Menu" card in the middle and a pen.
+- **Clearance:**
+  - a player walks all the way round (62 points checked with a player-sized box, none blocked);
+  - the narrowest sides are 2.5, west to the wall and east to the screen. They were 2.85, and the
+    upholstered chairs are wider;
+  - north is 3.9 and south 3.2.
+
+*The staff room:*
+- **Eight lockers** in four cabinets of two. Each has its own door, a chrome handle on the free edge,
+  three vents at the top and three at the bottom, and a brass number plate.
+- **The floor** is a neutral grey-beige commercial vinyl instead of the purple.
+- **The break table** stands on two black steel T-legs with an apron, and two mugs are on it.
+- **The bench** is three walnut slats on black steel frames. The table and bench stay where they
+  were.
+- **A compact kitchenette** fits against the WC wall:
+  - an under-counter fridge and a cupboard under a marble worktop, with a microwave on it (both
+    appliances generated);
+  - the notice board moved up 0.9 to clear the microwave.
+- **Clearance:**
+  - 3.8 from the locker handles to the bench (3.85 before);
+  - 6.2 from the lockers to the kitchenette;
+  - the WC door and the time clock are clear.
+
+*Counts* (version 37):
+- **The Copper Spoon:** 2,539 parts (+140).
+  - **Outside:** 1,361 (unchanged).
+  - **Inside:** 1,178 (+140): the locker doors and vents 72, the plate stands 36, and the rest the
+    meeting room's portfolios, menus and screen, the table and bench frames and the kitchenette.
+  - **Meshes:** 584 (+7): the five tableware models, the fridge and the microwave. The conference
+    chairs replace the gold chairs one for one.
+  - **Lights:** 17, unchanged.
+- **Images:** 6 new (the fork, knife, spoon, fridge, microwave and chair; the glasses have none).
+- **The station labels and the 12 service points:** unchanged.
+- **Rendering and memory** are measured at the checkpoint, once the trial setting is approved and
+  copied to every place.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -1203,6 +1287,16 @@ call or message at a time:
   The two dogwoods are recorded as candidates for a shared, reusable tree later, with no change to
   how they look. Studio figures don't confirm phone performance; the phone check is still due.
   Details in the performance guide.
+- **Version 37 (2026-12-16), The Copper Spoon final corrections, for approval:**
+  - **Westbridge:** 15,289 parts and 234 lights.
+  - **The whole map:** 29,114 parts and 363 lights.
+  - **Commerce Park:** 9,241 parts.
+  - **The Copper Spoon:** 2,539 parts (1,361 outside, 1,178 inside), 584 meshes and 17 lights, none
+    casting a shadow.
+  - **Six new images:** the fork, knife, spoon, fridge, microwave and conference chair.
+  - **Draw calls and texture memory** are measured at the checkpoint, after the trial place setting
+    is approved and copied to every place.
+  - **The phone check** on a real device is still due.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in

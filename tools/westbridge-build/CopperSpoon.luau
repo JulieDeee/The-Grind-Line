@@ -97,7 +97,7 @@ local CONCRETE = { color = rgb(150, 154, 160), finish = { material = Enum.Materi
 local PAVERS = { color = rgb(206, 194, 172), finish = { material = Enum.Material.Pavement } }
 local PANEL = { color = rgb(236, 238, 238), finish = { material = Enum.Material.Plastic } } -- the walk-ins' panels
 local CABINET = { color = rgb(246, 244, 238), finish = { material = Enum.Material.Plastic } }
-local VINYL = { color = rgb(120, 112, 140), finish = { material = Enum.Material.Plastic } }
+local VINYL = { color = rgb(178, 174, 166), finish = { material = Enum.Material.Plastic } } -- (final corrections) a neutral commercial vinyl
 local LEATHER = { color = rgb(140, 84, 50), finish = { material = Enum.Material.Leather } }
 local GLASS = { color = rgb(157, 183, 198), finish = Build.Finish.Glass, transparency = 0.5, reflectance = 0.12 }
 local LEAF = { color = GLASS.color, finish = GLASS.finish, transparency = 0.5, reflectance = 0.12, collide = false } -- walk-through door glass
@@ -891,7 +891,15 @@ local function stemware(parent, f, x, z, y, h, r, flute) -- a stemmed glass, x/z
 	end
 	return m
 end
-local function setting(parent, u, v, y, dir, napkin, dish)
+-- (12.3 final corrections) The new stemware and cutlery: five generated models (a water goblet, a
+-- champagne flute, a dinner fork, a dinner knife, a dessert spoon), each stood flush on the table, the
+-- glasses above and to the right of the plate, off the runner. One place setting uses them (`proto`)
+-- for your approval; once approved, every setting does, here and in the event studio, and later
+-- Westbridge restaurants and event venues reuse the same five models.
+local function laid(m, kind, f, x, z, lift, facing)
+	return prop(m, kind, (f * CFrame.new(x, lift or 0, z)).Position, facing or f.LookVector, nil, "tiny")
+end
+local function setting(parent, u, v, y, dir, napkin, dish, proto)
 	local m = WB.model(parent, "PlaceSetting")
 	local c = P(u, y, v)
 	local f = CFrame.lookAt(c, c + dir) -- -Z: across the table; +X: the guest's right
@@ -899,15 +907,27 @@ local function setting(parent, u, v, y, dir, napkin, dish)
 	WB.disc(m, "Plate", c, 0.47, y + 0.04, y + 0.08, CHINA)
 	WB.disc(m, "Well", c, 0.3, y + 0.08, y + 0.085, deco(rgb(242, 242, 240)))
 	if dish then prop(m, dish, c + V(0, 0.085, 0), -dir, nil, "tiny", 0.56) end
+	-- the napkin, folded in three beside the fork: (final corrections) a little smaller, the same gap
+	-- from the fork at every place, and inside the edge of the round sample table
+	local nap = deco(napkin or rgb(250, 247, 238))
+	Build.part(m, "Napkin", V(0.3, 0.04, 0.54), f * CFrame.new(-1.08, 0.02, 0), nap)
+	Build.part(m, "NapkinFold", V(0.2, 0.025, 0.54), f * CFrame.new(-1.03, 0.052, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
+	if proto and ASSETS and ASSETS:FindFirstChild("CateringGoblet") then
+		-- the fork on the guest's left and the knife on the right, pointing across the table; the
+		-- dessert spoon above the plate, its bowl to the left (on the runner, when there is one); the
+		-- water goblet above the knife, the champagne flute to its right and nearer the guest
+		laid(m, "CateringFork", f, -0.8, 0.02)
+		laid(m, "CateringKnife", f, 0.8, 0.02)
+		laid(m, "CateringSpoon", f, 0, -0.74, 0.021, -f.RightVector)
+		laid(m, "CateringGoblet", f, 0.86, -0.5)
+		laid(m, "CateringFlute", f, 1.12, -0.27)
+		return m
+	end
 	-- the fork: handle toward the guest, the head (with its tines) away
 	local fy = y + 0.015
 	Build.part(m, "ForkHandle", V(0.06, 0.02, 0.4), f * CFrame.new(-0.8, fy - y, 0.1), STEEL)
 	Build.part(m, "ForkHead", V(0.12, 0.015, 0.14), f * CFrame.new(-0.8, fy - y, -0.17), STEEL)
 	Build.part(m, "ForkTines", V(0.11, 0.012, 0.12), f * CFrame.new(-0.8, fy - y, -0.3), { color = STEEL.color, finish = STEEL.finish, reflectance = 0.3, transparency = 0.35, collide = false, shadow = false })
-	-- the napkin, folded in three beside the fork
-	local nap = deco(napkin or rgb(250, 247, 238))
-	Build.part(m, "Napkin", V(0.36, 0.05, 0.66), f * CFrame.new(-1.15, 0.025, 0), nap)
-	Build.part(m, "NapkinFold", V(0.24, 0.03, 0.66), f * CFrame.new(-1.08, 0.065, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
 	-- the knife: handle toward the guest, the blade (its edge toward the plate) away
 	Build.part(m, "KnifeHandle", V(0.07, 0.03, 0.3), f * CFrame.new(0.8, 0.015, 0.16), STEEL)
 	Build.part(m, "KnifeBlade", V(0.08, 0.012, 0.36), f * CFrame.new(0.79, 0.01, -0.17), { color = rgb(236, 238, 242), finish = STEEL.finish, reflectance = 0.45, collide = false, shadow = false })
@@ -1052,7 +1072,7 @@ function CS.frontHouse()
 		prop(tt, "CateringChair", P(u, FLOOR, 5.9), V(0, 0, 1), 1, "soft")
 		prop(tt, "CateringChair", P(u, FLOOR, 12.1), V(0, 0, -1), 1, "soft")
 		setting(tt, u, 7.75, top, V(0, 0, 1), nil, DISHES[(i * 2) % 4 + 1])
-		setting(tt, u, 10.25, top, V(0, 0, -1), nil, DISHES[(i * 2 + 1) % 4 + 1])
+		setting(tt, u, 10.25, top, V(0, 0, -1), nil, DISHES[(i * 2 + 1) % 4 + 1], i == 1) -- i == 1: the trial setting
 	end
 	for _, u in { 8.8, 13.8 } do prop(tt, "CateringCenterpiece", P(u, top + 0.02, 9), V(0, 0, 1), 0.68, "tiny") end
 	local ch = prop(ta, "CateringChandelier", P(11.3, CEIL - 3.75, 9), V(0, 0, 1), 1.3, "tiny")
@@ -1189,7 +1209,8 @@ function CS.frontHouse()
 	for _, b in BUNCH do
 		local c = P(10.85 + b[1], b[3], 51.75 + b[2])
 		Build.part(bb, "Balloon", V(0.85, 0.85, 0.85), CFrame.new(c), { color = b[4], finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.12, shape = BALL, collide = false, shadow = false })
-		rod(bb, "String", weight + V(0, 0.32, 0), c - V(0, 0.42, 0), 0.02, deco(rgb(250, 250, 250)))
+		-- (final corrections) fine, pale, half see-through strings
+		rod(bb, "String", weight + V(0, 0.32, 0), c - V(0, 0.42, 0), 0.007, { color = rgb(236, 236, 236), finish = { material = PLAIN }, transparency = 0.35, collide = false, shadow = false })
 	end
 	-- a warm spot over the dessert table, so the cakes catch the light
 	local spot0 = R(es, "CakeSpot", 5.8, 49.4, 6.2, 49.8, CEIL - 0.3, CEIL - 0.05, { color = rgb(34, 35, 38), finish = Build.Finish.Metal, shadow = false })
@@ -1215,11 +1236,21 @@ function CS.frontHouse()
 	end
 	local dw = station(WB.model(es, "DinnerwareRack"), "DinnerwareDisplay", 1, "EventStudio")
 	R(dw, "Back", 1.0, 44.9, 1.15, 48.1, 3.4, 9.4, WALNUT)
+	-- (final corrections) each plate on its own small gold easel stand, smaller and spaced apart, so no
+	-- two plates touch (they overlapped before, which showed as odd cut-out shapes)
 	local plates = { rgb(250, 250, 248), BLUSH, rgb(212, 172, 92), MINT }
 	for k, y in { 3.6, 5.6, 7.6 } do
 		R(dw, "Shelf", 1.0, 44.9, 2.0, 48.1, y - 0.12, y, WALNUT)
 		for j = 0, 2 do
-			Build.part(dw, "Plate", V(0.1, 1.5, 1.5), CFrame.new(P(1.35, y + 0.78, 45.55 + j * 0.95)) * CFrame.Angles(0, 0, 0.12), { color = plates[(k + j) % 4 + 1], shape = CYL, collide = false, shadow = false })
+			local v = 45.5 + j * 1.0
+			local col = plates[(k + j) % 4 + 1]
+			-- the plate leans back 12 degrees on its stand, its lower edge on the stand's ledge
+			local pc = CFrame.new(P(1.5, y + 0.49, v)) * CFrame.Angles(0, 0, 0.21)
+			Build.part(dw, "Plate", V(0.05, 0.86, 0.86), pc, { color = col, shape = CYL, collide = false, shadow = false })
+			Build.part(dw, "PlateWell", V(0.012, 0.52, 0.52), pc * CFrame.new(0.03, 0, 0), { color = col:Lerp(Color3.new(0, 0, 0), 0.06), shape = CYL, collide = false, shadow = false })
+			R(dw, "StandBase", 1.3, v - 0.28, 1.75, v + 0.28, y, y + 0.03, GOLD)
+			R(dw, "StandLip", 1.66, v - 0.22, 1.72, v + 0.22, y + 0.03, y + 0.1, GOLD)
+			rod(dw, "StandBack", P(1.34, y + 0.03, v), P(1.38, y + 0.62, v), 0.035, GOLD)
 		end
 	end
 	prop(es, "CateringChandelier", P(5.4, CEIL - 3.2, 42.4), V(0, 0, 1), 1.1, "tiny")
@@ -1529,16 +1560,63 @@ function CS.kitchen()
 
 	-- the staff room: lockers, a hand-wash, the break table, the time clock and notices, a staff WC
 	local sf = WB.model(m, "Staff")
+	-- (final corrections) neutral commercial vinyl in place of the purple
 	R(sf, "Floor", 24.42, 36.15, 33.85, 52.88, FLOOR, FLOOR + 0.03, VINYL)
-	-- (12.3 review) the aisle widened from 3.1 to 3.9: shallower lockers, a slimmer bench nearer the table
-	for k = 0, 3 do R(sf, "Locker", 24.42, 37.6 + k * 2.4, 25.62, 39.9 + k * 2.4, FLOOR, FLOOR + 7.0, { color = WINE.color, finish = Build.Finish.Metal }) end
+	-- (12.3 review) the aisle widened from 3.1 to 3.9: shallower lockers, a slimmer bench nearer the table.
+	-- (final corrections) eight lockers in four wine cabinets of two, each with its own door, a chrome
+	-- handle on its free edge, vents top and bottom and a brass number plate
+	local VENT = deco(rgb(40, 14, 22))
+	local CHROME = { color = rgb(214, 216, 220), finish = { material = Enum.Material.Metal }, reflectance = 0.25, collide = false, shadow = false }
+	for k = 0, 3 do
+		local v0, v1 = 37.6 + k * 2.4, 39.9 + k * 2.4
+		local lk = WB.model(sf, "Lockers")
+		R(lk, "Cabinet", 24.42, v0, 25.62, v1, FLOOR, FLOOR + 7.0, { color = rgb(78, 24, 38), finish = Build.Finish.Metal })
+		for d = 0, 1 do
+			local a = v0 + 0.06 + d * 1.1
+			local b = a + 1.06
+			R(lk, "Door", 25.62, a, 25.66, b, FLOOR + 0.4, FLOOR + 6.85, { color = WINE.color, finish = Build.Finish.Metal })
+			local hv = d == 0 and b - 0.16 or a + 0.1 -- the two doors hinge on the cabinet's outer sides
+			R(lk, "Handle", 25.66, hv, 25.72, hv + 0.06, FLOOR + 3.3, FLOOR + 3.95, CHROME)
+			for i = 0, 2 do
+				R(lk, "Vent", 25.66, a + 0.25, 25.67, b - 0.25, FLOOR + 6.25 + i * 0.16, FLOOR + 6.3 + i * 0.16, VENT)
+				R(lk, "Vent", 25.66, a + 0.25, 25.67, b - 0.25, FLOOR + 0.7 + i * 0.16, FLOOR + 0.75 + i * 0.16, VENT)
+			end
+			R(lk, "NumberPlate", 25.66, (a + b) / 2 - 0.12, 25.67, (a + b) / 2 + 0.12, FLOOR + 5.7, FLOOR + 5.85, deco(rgb(196, 160, 92), Enum.Material.Metal))
+		end
+	end
 	handWash(sf, 26.4, 36.15, 27.8, 37.5, 3, "Staff")
-	R(sf, "BreakTable", 30.8, 38.6, 33.6, 44.2, FLOOR + 2.5, FLOOR + 2.7, WALNUT)
-	R(sf, "BreakTableBase", 31.8, 40.4, 32.6, 42.4, FLOOR, FLOOR + 2.5, BLACK)
-	R(sf, "Bench", 29.5, 38.8, 30.4, 44.0, FLOOR, FLOOR + 1.6, WALNUT)
+	-- (final corrections) the break table on two black steel T-legs, the bench a slatted walnut seat on
+	-- steel frames, both where they were
+	local bt = WB.model(sf, "BreakTable")
+	R(bt, "Top", 30.8, 38.6, 33.6, 44.2, FLOOR + 2.58, FLOOR + 2.7, WALNUT)
+	R(bt, "Apron", 31.0, 38.8, 33.4, 44.0, FLOOR + 2.45, FLOOR + 2.58, BLACK)
+	for _, v in { 39.7, 43.1 } do
+		R(bt, "Leg", 32.1, v - 0.09, 32.3, v + 0.09, FLOOR + 0.1, FLOOR + 2.45, BLACK)
+		R(bt, "LegFoot", 31.2, v - 0.12, 33.2, v + 0.12, FLOOR, FLOOR + 0.1, BLACK)
+	end
+	for i, v in { 40.4, 42.6 } do
+		WB.disc(bt, "Mug", P(31.6 + i * 0.6, 0, v), 0.11, FLOOR + 2.7, FLOOR + 2.98, deco(i == 1 and rgb(250, 250, 248) or WINE.color))
+	end
+	local bn = WB.model(sf, "Bench")
+	for i = 0, 2 do R(bn, "Slat", 29.5 + i * 0.31, 38.8, 29.76 + i * 0.31, 44.0, FLOOR + 1.45, FLOOR + 1.6, WALNUT) end
+	for _, v in { 39.2, 43.6 } do
+		R(bn, "Rail", 29.55, v - 0.06, 30.35, v + 0.06, FLOOR + 1.33, FLOOR + 1.45, BLACK)
+		for _, u in { 29.55, 30.23 } do R(bn, "Leg", u, v - 0.06, u + 0.12, v + 0.06, FLOOR, FLOOR + 1.33, BLACK) end
+	end
+	-- (final corrections) a compact kitchenette against the WC wall: an under-counter fridge and a
+	-- cupboard under a worktop, the microwave on it (generated models). The notice board moved up
+	-- 0.9 to clear the microwave.
+	local kn = WB.model(sf, "Kitchenette")
+	R(kn, "Worktop", 31.95, 44.45, 33.85, 47.0, FLOOR + 2.85, FLOOR + 3.0, { color = rgb(236, 232, 224), finish = { material = Enum.Material.Marble } })
+	R(kn, "Cupboard", 32.1, 46.3, 33.85, 47.0, FLOOR, FLOOR + 2.85, { color = rgb(236, 232, 224), finish = { material = PLAIN } })
+	R(kn, "Knob", 32.04, 46.4, 32.1, 46.48, FLOOR + 2.3, FLOOR + 2.42, CHROME)
+	if not prop(kn, "CateringMiniFridge", P(33.0, FLOOR, 45.35), V(-1, 0, 0), nil, "solid") then
+		R(kn, "Fridge", 32.15, 44.5, 33.85, 46.2, FLOOR, FLOOR + 2.8, STAIN)
+	end
+	prop(kn, "CateringMicrowave", P(32.95, FLOOR + 3.0, 45.6), V(-1, 0, 0), nil, "tiny")
 	local tc = station(R(sf, "TimeClock", 32.4, 36.15, 33.6, 36.3, 4.4, 5.8, BLACK), "TimeClock", 1, "Staff")
 	text(tc, Enum.NormalId.Back, "TIME\nCLOCK", SANS, rgb(120, 230, 140), 40)
-	local nb = R(sf, "Notices", 33.78, 44.6, 33.85, 46.8, 4.4, 7.4, deco(rgb(196, 160, 116), Enum.Material.Wood))
+	local nb = R(sf, "Notices", 33.78, 44.6, 33.85, 46.8, 5.3, 8.3, deco(rgb(196, 160, 116), Enum.Material.Wood))
 	text(nb, Enum.NormalId.Left, "STAFF NOTICES\nSafety first\nLabel and date", SANS, INK, 40)
 	wallV(sf, 30.8, 47, 52.88, FLOOR, W, { { 49.4, 52 } }, TILE)
 	wallU(sf, 47, 30.8, 33.85, FLOOR, W, {}, TILE)
@@ -1658,20 +1736,49 @@ function CS.upstairs()
 	Scene.place(ow, "HousePlant", CFrame.new(P(12.6, UPPER, 2.2)), 0.8)
 	local ol = R(ow, "LightPanel", 6, 5.6, 9, 7.6, UCEIL - 0.08, UCEIL, NEON)
 	light(ol, nil, 0.9, 22)
-	-- the meeting room: the contracts table, a screen. (12.3 review) A walnut table for four, 3 by 4,
-	-- two gold chairs at each end, so there is 2.8 to walk past on every side (the room is 8.7 wide)
+	-- the meeting room: the contracts table, a screen. (final corrections) Upholstered conference
+	-- chairs (generated) in place of the gold banquet chairs: two each side of a walnut table for four
+	-- (3.6 by 2.8) set across the room, so the chairs take the room's length and there is at least 2.5
+	-- to walk round (the room is 8.7 wide). On the table: two leather portfolios with the copper spoon
+	-- for the clients, menu samples for the hosts, a tasting-menu card. The screen in a slim frame.
 	local mt = WB.model(m, "MeetingRoom")
-	local mu, mv = 19.0, 7.6
+	local mu, mv = 18.98, 7.6
 	local tab = WB.model(mt, "MeetingTable")
-	R(tab, "Top", mu - 1.5, mv - 2.0, mu + 1.5, mv + 2.0, UPPER + 2.42, UPPER + 2.6, WALNUT)
-	R(tab, "Pedestal", mu - 0.3, mv - 1.3, mu + 0.3, mv + 1.3, UPPER + 0.12, UPPER + 2.42, WALNUT)
-	R(tab, "Foot", mu - 0.85, mv - 1.6, mu + 0.85, mv + 1.6, UPPER, UPPER + 0.12, BLACK)
+	R(tab, "Top", mu - 1.8, mv - 1.4, mu + 1.8, mv + 1.4, UPPER + 2.42, UPPER + 2.6, WALNUT)
+	R(tab, "Pedestal", mu - 1.0, mv - 0.25, mu + 1.0, mv + 0.25, UPPER + 0.12, UPPER + 2.42, WALNUT)
+	R(tab, "Foot", mu - 1.35, mv - 0.6, mu + 1.35, mv + 0.6, UPPER, UPPER + 0.12, BLACK)
 	for _, s in { -1, 1 } do
-		for _, w in { -0.78, 0.78 } do prop(mt, "CateringChair", P(mu + w, UPPER, mv + s * 2.55), V(0, 0, -s), 0.92, "soft") end
+		for _, w in { -0.9, 0.9 } do
+			local at = P(mu + w, UPPER, mv + s * 2.15)
+			if not prop(mt, "CateringConferenceChair", at, V(0, 0, -s), nil, "soft") then
+				prop(mt, "CateringChair", at, V(0, 0, -s), 0.92, "soft")
+			end
+		end
 	end
-	R(tab, "Folder", mu - 0.75, mv - 0.6, mu + 0.15, mv + 0.55, UPPER + 2.6, UPPER + 2.64, { color = WINE.color, finish = { material = Enum.Material.Leather }, collide = false, shadow = false })
-	R(tab, "Contract", mu + 0.3, mv - 0.45, mu + 1.0, mv + 0.5, UPPER + 2.6, UPPER + 2.62, deco(rgb(250, 250, 246)))
-	R(mt, "Screen", 23.42, 4.4, 23.5, 10.0, UPPER + 2.2, UPPER + 5.4, BLACK)
+	local ty = UPPER + 2.6
+	local LEATHERW = { color = WINE.color, finish = { material = Enum.Material.Leather }, collide = false, shadow = false }
+	for _, w in { -0.9, 0.9 } do
+		local pf = WB.model(tab, "Portfolio") -- at the clients' places (north)
+		R(pf, "Cover", mu + w - 0.36, mv - 1.25, mu + w + 0.36, mv - 0.3, ty, ty + 0.06, LEATHERW)
+		WB.disc(pf, "Ring", P(mu + w, 0, mv - 0.95), 0.12, ty + 0.06, ty + 0.065, deco(COPPER.color, Enum.Material.Metal))
+		WB.disc(pf, "Logo", P(mu + w, 0, mv - 0.95), 0.095, ty + 0.06, ty + 0.068, deco(CHARP.color))
+		local ms = WB.model(tab, "MenuSample") -- at the hosts' places (south), the top of the page away from them
+		R(ms, "Card", mu + w - 0.3, mv + 0.35, mu + w + 0.3, mv + 1.2, ty, ty + 0.012, deco(rgb(250, 246, 236)))
+		R(ms, "Band", mu + w - 0.3, mv + 0.38, mu + w + 0.3, mv + 0.47, ty + 0.012, ty + 0.016, deco(WINE.color))
+		for k = 0, 3 do R(ms, "Line", mu + w - 0.18, mv + 0.6 + k * 0.13, mu + w + 0.18, mv + 0.63 + k * 0.13, ty + 0.012, ty + 0.014, deco(rgb(150, 140, 130))) end
+	end
+	rod(tab, "Pen", P(mu + 1.4, ty + 0.03, mv - 1.15), P(mu + 1.4, ty + 0.03, mv - 0.5), 0.04, BLACK)
+	local mc = WB.model(tab, "MenuCard") -- a folded card standing in the middle, its two leaves leaning together
+	for _, s in { -1, 1 } do
+		local leaf = Build.part(mc, "Leaf", V(0.62, 0.42, 0.012), CFrame.new(P(mu, ty + 0.203, mv + s * 0.054)) * CFrame.Angles(-s * 0.26, 0, 0), deco(rgb(250, 246, 236)))
+		if s < 0 then text(leaf, Enum.NormalId.Front, "Tasting Menu", SERIF, WINE_TEXT, 60) end
+	end
+	-- a slim graphite frame round a dark glossy screen (switched off: the glass finish caught the sky and
+	-- read bright blue), a small badge on the lower edge
+	local tv = WB.model(mt, "Screen")
+	R(tv, "Frame", 23.36, 4.4, 23.5, 10.0, UPPER + 2.2, UPPER + 5.4, { color = rgb(44, 45, 48), finish = Build.Finish.Metal })
+	R(tv, "Glass", 23.34, 4.5, 23.36, 9.9, UPPER + 2.34, UPPER + 5.3, { color = rgb(16, 17, 20), finish = { material = PLAIN }, reflectance = 0.1, collide = false, shadow = false })
+	R(tv, "Badge", 23.355, 7.1, 23.36, 7.3, UPPER + 2.25, UPPER + 2.29, deco(rgb(200, 202, 206), Enum.Material.Metal))
 	-- events and sales: two desks by the windows, the mood board of colours and flowers
 	local ev = WB.model(m, "EventsAndSales")
 	desk(ev, 4.8, 21.5, V(-1, 0, 0), UPPER)

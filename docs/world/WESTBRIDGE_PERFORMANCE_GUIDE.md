@@ -71,6 +71,35 @@ same tag.
 
 ## Results
 
+### Version 37 (2026-12-16): The Copper Spoon final corrections
+
+**Geometry** (before → after):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 29,114 (+140) | 9,049 (+7) | 363 | 43 (all in Maplewood) |
+| Westbridge | 15,289 (+140) | 3,537 (+7) | 234 | **0** |
+| Commerce Park | 9,241 (+140) | 1,261 (+7) | 154 | 0 |
+| The Copper Spoon | 2,539 (+140): 1,361 outside, 1,178 inside | 584 (+7) | 17 | 0 |
+
+- **Where the 140 parts went:**
+  - the lockers' doors, handles, vents and number plates (72);
+  - the nine plate stands (36);
+  - the rest: the meeting table's portfolios, menu samples, card and framed screen, the break
+    table and bench frames, and the kitchenette.
+- **The trial place setting** is the five tableware models plus the charger, plate, dish and
+  napkin: about 10 fewer parts than the old setting.
+- **7 more meshes:** the five tableware models, the fridge and the microwave. The conference chairs
+  replace the gold chairs one for one.
+- **Reused, not repeated:** the five tableware models are stored once in GrindLineAssets. Every
+  copy uses the same mesh, which the renderer groups, so copying them to all 14 places adds meshes
+  but few draw calls. The glasses carry no image.
+- **New images:** 6, about 1.3 MB each compressed, about 8 MB together.
+- **Rendering and memory** are measured at the checkpoint. That is after the trial setting is
+  approved and copied to all 14 places (the tasting table's 10 and the sample table's 4), so the
+  figures match what you approve.
+- **On a phone:** still outstanding. It needs testing on a physical device.
+
 ### Versions 34–36 (2026-12-16): The Copper Spoon refinements
 
 **Studio isn't a phone.** These figures come from a Studio playtest on this computer. They
@@ -138,7 +167,8 @@ the phone check (the Developer Console's Memory tab on your phone) does that, an
   themselves.
 - **The Copper Spoon now uses 41 images, 27 of them nowhere else in the world.**
 
-**The two dogwoods: a candidate for later optimisation.** They're the approved StoreDogwood
+**The two dogwoods: recorded for a future district-wide performance pass** (confirmed
+2026-12-16). They're the approved StoreDogwood
 model, 212 pieces each (424 of the building's 2,399). From the entrance they're about 161,000
 triangles but only 2 draw calls, because the pieces repeat. They stay exactly as they are. For
 later, recorded here only:
@@ -146,6 +176,8 @@ later, recorded here only:
   mesh with the same look), so each copy costs one object instead of 212 parts.
 - **The rule:** same leaves, same colour, same shape and size; nothing thinned or simplified. This
   needs your approval first, and it would apply wherever the dogwood is used, not only here.
+- **When:** in a district-wide performance pass later, for every dogwood at once. Nothing changes
+  now.
 
 **Lighting:** one more light, the warm spotlight over the dessert table (17 in the building, none
 casting a shadow).
