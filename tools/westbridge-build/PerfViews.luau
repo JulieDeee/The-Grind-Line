@@ -1,0 +1,79 @@
+--!nocheck
+-- Westbridge performance measurement (docs/world/WESTBRIDGE_PERFORMANCE_GUIDE.md).
+-- Paste into Studio's command bar or the MCP's execute_luau, in a playtest, on the CLIENT. It moves
+-- the camera through the fixed views and returns, for each, the triangles and draw calls per
+-- render pass (shadows shown apart), then client memory by category, the instance composition and
+-- the lights. Read-only: it changes nothing in the place and puts the camera back afterwards.
+-- Add each new building's two views (its entrance and inside its warehouse) to VIEWS.
+
+local sas = game:GetService("SceneAnalysisService")
+local Stats = game:GetService("Stats")
+local camera = workspace.CurrentCamera
+
+local VIEWS = {
+	-- { name, camera position, look at }
+	{ "Service Road, the docks", Vector3.new(-400, 8, -665), Vector3.new(-400, 6, -540) },
+	{ "Commerce Park from above", Vector3.new(-250, 80, -520), Vector3.new(-400, 0, -640) },
+	{ "Keystone warehouse", Vector3.new(-462, 7, -600), Vector3.new(-530, 6, -606) },
+	{ "Brightwater entrance", Vector3.new(-224, 7, -603), Vector3.new(-290, 6, -603) },
+	{ "Brightwater warehouse", Vector3.new(-279, 7, -600), Vector3.new(-330, 6, -606) },
+}
+local SETTLE = 1.5 -- seconds for each view to draw before reading it
+local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }
+
+local out = {}
+local function add(s) table.insert(out, s) end
+
+task.wait(4) -- let the client load and stream in first
+local oldType, oldCFrame = camera.CameraType, camera.CFrame
+camera.CameraType = Enum.CameraType.Scriptable
+add("View | triangles | draw calls | shadow triangles | shadow draw calls | passes")
+for _, v in VIEWS do
+	camera.CFrame = CFrame.lookAt(v[2], v[3])
+	task.wait(SETTLE)
+	local ok, tri = pcall(function() return sas:GetTriangleCompositionAsync() end)
+	if ok then
+		local st, sd, passes = 0, 0, {}
+		for _, c in tri.Children do
+			if c.Name == "Shadows" then
+				st, sd = c.Sizes.Triangles, c.Sizes.Drawcalls
+			else
+				table.insert(passes, string.format("%s %d/%d", c.Name, c.Sizes.Triangles, c.Sizes.Drawcalls))
+			end
+		end
+		add(string.format("%s | %d | %d | %d | %d | %s", v[1], tri.Sizes.Triangles - st, tri.Sizes.Drawcalls - sd, st, sd, table.concat(passes, ", ")))
+	else
+		add(v[1] .. " | failed: " .. tostring(tri))
+	end
+end
+camera.CameraType, camera.CFrame = oldType, oldCFrame
+
+local mem = {}
+for _, tag in MEMORY_TAGS do
+	local ok, mb = pcall(function() return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag[tag]) end)
+	table.insert(mem, string.format("%s %.0f", tag, ok and mb or -1))
+end
+add(string.format("Client memory (MB; in Studio this includes the editor): total %.0f; %s", Stats:GetTotalMemoryUsageMb(), table.concat(mem, ", ")))
+
+local ok, inst = pcall(function() return sas:GetInstanceCompositionAsync() end)
+if ok then
+	local cats = {}
+	for _, c in inst.Children or {} do
+		local big = {}
+		for _, k in c.Children or {} do
+			if (k.Size or 0) >= 500 then table.insert(big, k.Name .. " " .. k.Size) end
+		end
+		table.insert(cats, string.format("%s %d%s", c.Name, c.Size or 0, #big > 0 and " (" .. table.concat(big, ", ") .. ")" or ""))
+	end
+	add("Instances on the client: " .. tostring(inst.Size) .. "; " .. table.concat(cats, "; "))
+end
+
+local lights, shadowed = 0, 0
+for _, d in workspace:GetDescendants() do
+	if d:IsA("Light") then
+		lights += 1
+		if d.Shadows then shadowed += 1 end
+	end
+end
+add(string.format("Lights streamed in: %d, of which %d cast shadows", lights, shadowed))
+return table.concat(out, "\n")

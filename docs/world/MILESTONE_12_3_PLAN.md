@@ -1,9 +1,9 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 27,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 29,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
-infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and the first of 12.3f,
-**Keystone Foods** (for review, below). The WB Produce
+infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
+Foods** and **Brightwater Linen** (both approved, below). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -92,9 +92,13 @@ The shared building pieces (walls with openings, racking, bollards, lights, chai
 are now in the Commerce Park kit, so the remaining buildings reuse them. The greybox labels on the
 unbuilt sites no longer carry "Westbridge …" names: they read "own name to come".
 
-**Brightwater Linen (site 32), built 2026-12-16 in Grind Line Test version 29, for review.** A
-linen service: it rents out, collects and delivers tablecloths, napkins, towels, sheets and
-uniforms; the laundry next door washes them.
+**Brightwater Linen (site 32), built 2026-12-16 in Grind Line Test version 29, approved as built
+the same day** (the curved roof, the teal branding, the wrapped linen inventory and its own
+architectural identity are to be kept). A commercial linen rental, supply and distribution
+company: it rents out, collects and delivers tablecloths, napkins, towels, sheets and uniforms.
+**It does no washing:** no washers or dryers are added. Site 6, the commercial laundry, stays a
+separate business that processes Brightwater's linen; how the two work together is in
+MASTER_DEVELOPMENT_ROADMAP.md, "Linen and laundry partnership".
 - **Its own look:** white precast concrete panels with fine reveals on a charcoal plinth; a silver
   barrel-vault roof with three skylights along the crown, its arched ends and gutters in deep teal;
   tall slot windows; a lower-case "brightwater" wordmark and a teal wave badge. Palette: white,
@@ -409,6 +413,10 @@ system (confirmed 2026-12-16).
 - **Vehicles and cargo:** bicycle with small boxes (11), pickup (13), box truck pallets (18).
 
 ### 6. Commercial laundry
+- **Role (confirmed 2026-12-16):** a separate commercial laundry processing facility, Brightwater
+  Linen's partner: it sorts, washes, dries, folds and packs the linen Brightwater collects, and
+  sends it back clean (MASTER_DEVELOPMENT_ROADMAP.md, "Linen and laundry partnership"). It keeps its
+  own customers too (Threads' garments, the Community Center's towels).
 - **Design:** a light-industrial building: pale brick, high clerestory windows, steam vents on the
   roof and a blue fascia band.
 - **Inside:** rows of big washers and dryers, folding tables, rolling linen carts and a pickup
@@ -429,8 +437,9 @@ system (confirmed 2026-12-16).
 - **Skill:** Cleaning.
 
 ### 32. Linen supply
-- **Built as Brightwater Linen, for review (version 29):** see the top of this plan. It has its
-  own white, teal and silver identity rather than the laundry's pale brick.
+- **Built as Brightwater Linen, approved as built 2026-12-16 (version 29):** see the top of this
+  plan. It has its own white, teal and silver identity rather than the laundry's pale brick. A
+  linen rental, supply and distribution company; site 6 washes its linen.
 - **Future gameplay** (each part needs its own approval): collecting soiled linen from
   restaurants, caterers and the Community Center; clean linen deliveries; order picking from the
   bales; van rounds; working with the laundry next door.
@@ -489,7 +498,8 @@ system (confirmed 2026-12-16).
 - **Food:** Produce + Wholesale food → Catering → events (Town Hall, the Commons, the Community
   Center) → Maple Market and, later, the Downtown restaurants.
 - **Textiles:** Threads → Commercial laundry ⇄ Linen supply → Catering, Event rental, the Community
-  Center, and later the hotel and apartments.
+  Center, and later the hotel and apartments. Brightwater Linen owns and delivers the linen; the
+  laundry processes it (confirmed 2026-12-16).
 - **Events:** the Community Center and Town Hall → Event rental + Catering + Linen → the event lawn
   and bandstand.
 - **Building:** Hartwell Hardware ⇄ Building supplies → Town Hall repairs and, later, Westbridge
@@ -637,8 +647,14 @@ call or message at a time:
 - **Checkpoint, version 29 (2026-12-16), Brightwater Linen built:** Westbridge 11,132 parts and
   193 lights; the whole map 24,961 parts and 322 lights. Brightwater Linen is 1,284 parts (626
   outside, 658 inside) and 28 lights, a fifth fewer parts than Keystone; Commerce Park 5,088.
+- **Version 29, full measurement (2026-12-16):** draw calls 59–323 without shadows at the fixed
+  views (about 600 is the reference point); the Service Road view about 950,000 triangles; none
+  of Westbridge's 193 lights casts a shadow. Details in
+  [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md).
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
-  and the building itself) are reported with its review (asked 2026-12-16). Meshes, materials,
+  and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
+  draw calls and lighting measured as in
+  [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md). Meshes, materials,
   textures and the shared kit pieces are reused wherever that keeps the quality.
 
 ## 8. Construction order (after approval)

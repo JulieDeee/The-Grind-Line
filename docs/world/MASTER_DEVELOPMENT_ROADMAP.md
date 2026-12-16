@@ -247,6 +247,67 @@ not stay decorative. The gameplay mechanics are **not built yet**.
 unlock the forklift at WB Produce, Keystone Foods and every later Commerce Park warehouse. No
 business gets a training system of its own.
 
+### Linen and laundry partnership (Confirmed 2026-12-16; documentation only, not built)
+
+Two separate Commerce Park businesses work together, so the linen trade creates transport,
+warehouse, forklift, laundry and delivery work without duplicating a business.
+
+| | **Brightwater Linen** (site 32) | **The commercial laundry** (site 6) |
+|---|---|---|
+| What it is | A commercial linen rental, supply and distribution company. It owns the linen stock | A commercial laundry processing facility |
+| What it does | Supplies restaurants, hotels, caterers and private events; collects used linen; stores, picks, packs and dispatches clean linen | Sorts, washes, dries, folds and packs linen; keeps its own customers too (Threads' garments, the Community Center's towels) |
+| What it doesn't do | No washing: it has no washers or dryers (approved as built, 2026-12-16) | No linen rental or delivery rounds to Brightwater's customers |
+| Built | Version 29, approved | Next to be built (site 6, the plot beside Brightwater) |
+
+**The linen loop:**
+1. **Clean out:** Brightwater picks linen from its racks, packs the orders and sends them from
+   docks 2 and 3 (trucks) or the van door (vans and bicycles) to restaurants, hotels, caterers and
+   events.
+2. **Used linen back:** the same rounds collect used linen. It comes in at dock 1, "soiled in",
+   and waits bagged in Brightwater's soiled-linen room, kept apart from the clean stock.
+3. **To the laundry:** a truck or van takes the bagged linen from Brightwater to the laundry next
+   door, a short run inside Commerce Park.
+4. **Processing:** the laundry sorts, washes, dries, folds and packs it.
+5. **Clean back:** the laundry sends it back wrapped on pallets; Brightwater unloads it with the
+   forklift and puts it away in its racks, ready to go out again.
+
+**Future gameplay it supports** (each needs its own approval, with pay and XP):
+- clean linen deliveries to restaurants;
+- used linen collection;
+- sorting, washing, drying and folding assignments (at the laundry);
+- commercial order preparation: picking and packing at Brightwater;
+- forklift loading and unloading, with the shared Certified Forklift Operator credential;
+- the transfer runs between Brightwater and the laundry, both ways;
+- multi-stop commercial linen routes;
+- private catering and event linen deliveries;
+- hotel supply contracts (once the hotel exists).
+
+**Levels, as in MILESTONE_12_3_PLAN.md section 3 (proposed):**
+- **Brightwater:** Level 11, fresh linen delivery (tablecloths and towels to the Community Center
+  and Town Hall); 13, van rounds; 17, restaurant row and the hotel on one run; 19, recurring linen
+  agreements.
+- **The laundry:** Level 11, garment collection and fold and sort; 12, small collection routes;
+  13, van routes; 17, multi-stop rounds; 19, recurring service agreements.
+- **Skills:** Logistics for the deliveries and transfers, Cleaning for the laundry work.
+- **Ownership (15+):** a player laundry or cleaning business can take on rounds for either.
+
+**Already reserved in Brightwater** (inert service points for later):
+- the soiled returns room and dock 1;
+- the clean deliveries lanes;
+- the fleet bay at the van door;
+- both picking aisles;
+- the forklift bay;
+- the packing area;
+- the linen counter.
+
+The laundry gets matching points when it is built: soiled intake, the wash floor, finishing, and
+clean dispatch.
+
+**Needs approval later:**
+- whether linen stock is tracked as a real count that runs short, or is unlimited;
+- the timings, pay and XP of each assignment;
+- whether a player can run the whole loop alone, or it is split between players and businesses.
+
 ## 7. Brookhaven, levels 21–30 (Proposed)
 
 The third district, and the last one needed for the public launch.
@@ -527,7 +588,7 @@ Customizable ringtones, as the first part of a phone personalization system. Not
 | 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard**. **Version 25 (for review):** the creek reshaped with gentle bends and varying width, grass clusters along about 35% of the banks, trees on both sides with open spaces, a landscaped buffer before Commerce Park, muted blue-green water; the trail curves with the creek; roads in the approved warm charcoal asphalt |
 | 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | Built (version 23); roads widened for trucks; neutral grey aprons and painted accessible stalls after the review. Room for future traffic lights and turning lanes checked and reserved without road rebuilding (UPGRADE_BACKLOG.md) |
 | 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours**. **Interior approved 2026-12-16**, then refined: grey industrial concrete floor, printed produce cartons on slatted pallets, the shared forklift and pallet jack (to become operational later, section 6), a hanging RECEPTION sign, and the forklift parked in a marked bay. Aisles, staging lanes and docks checked against the warehouse standard. The Enterprise Center's training annex is reserved as site 16a (section 8) |
-| 12.3f | The other seven Commerce Park buildings | Creek, trail and lake approved 2026-12-16. **Keystone Foods** (site 31, wholesale food distribution) built in versions 26–28 and **approved 2026-12-16** as the quality benchmark: charcoal ribbed-metal warehouse on a red brick base, navy band with a gold keystone, sawtooth roof, two-storey brick office block with will call, four docks (one for cold goods) and a fleet door, freezer and cooler, racking with aisles 13 wide, finished offices upstairs, aisle signs for order picking, 1,595 parts and 26 lights. **Brightwater Linen** (site 32, linen supply) built in version 29, for review: white precast panels, a silver barrel-vault roof with teal arches and skylights, a loading court with three docks (soiled in, clean out) and a van door, linen racking with aisle signs, a two-storey glass entrance, 1,284 parts and 28 lights. Each next design shown to you first |
+| 12.3f | The other seven Commerce Park buildings | Creek, trail and lake approved 2026-12-16. **Keystone Foods** (site 31, wholesale food distribution) built in versions 26–28 and **approved 2026-12-16** as the quality benchmark: charcoal ribbed-metal warehouse on a red brick base, navy band with a gold keystone, sawtooth roof, two-storey brick office block with will call, four docks (one for cold goods) and a fleet door, freezer and cooler, racking with aisles 13 wide, finished offices upstairs, aisle signs for order picking, 1,595 parts and 26 lights. **Brightwater Linen** (site 32, linen rental, supply and distribution) built in version 29 and **approved as built 2026-12-16**: white precast panels, a silver barrel-vault roof with teal arches and skylights, a loading court with three docks (soiled in, clean out) and a van door, linen racking with aisle signs, a two-storey glass entrance, 1,284 parts and 28 lights. No washing at Brightwater: site 6, the commercial laundry, processes its linen (section 6, "Linen and laundry partnership"). Next: **site 6, the commercial laundry**. Each next design shown to you first. Performance is measured at each checkpoint with [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md) |
 | 12.4 onward | Westbridge construction, levels 11–20, area by area | Proposed |
 | Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |
 | Final | Integrated testing, optimization, monetization and public launch preparation | Proposed |
