@@ -122,6 +122,7 @@ type Site = {
 	around: string?,
 	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
 	coverage: number?, -- litter (Config/Grounds): how much of the place gets a spot, instead of the step's
+	minSeconds: number?, -- litter (Config/Grounds): the place's own minimum time
 }
 
 export type Phase = "Travel" | "Working"
@@ -697,6 +698,7 @@ local function addGroundsSites(markers: Folder)
 				address = npc.address,
 				property = place.name,
 				coverage = place.coverage,
+				minSeconds = place.minSeconds,
 				parts = parts,
 				target = Vector3.zero,
 			}
@@ -1505,6 +1507,9 @@ local function startWork(job: Job, site: Site)
 		-- house lawn (Config/Leaves). The job's own minSeconds is the smallest of them.
 		local place = Leaves.PLACES[site.address]
 		job.minSeconds = if place then place.minSeconds else Leaves.HOUSE_MIN_SECONDS
+	elseif job.jobId == "GroundsCleanup" then
+		-- Grounds cleanup's too: the playground has far less litter than the park's paths (Config/Grounds).
+		job.minSeconds = site.minSeconds
 	end
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()

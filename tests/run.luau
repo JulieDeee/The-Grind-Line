@@ -693,6 +693,19 @@ test("grounds cleanup in the park and at the center", function()
 	eq(callers["GroundsCleanup|Foster"], true, "Mrs. Foster calls about litter from the start")
 	eq(callers["GroundsCleanup|Collins"], true, "Mr. Collins calls about litter from the start")
 	eq(#Grounds.PLACES["Maplewood Park"], 2, "the park's paths and the playground")
+	-- each place's own minimum time (2026-12-16); the job's is the smallest, so none is held longer
+	local smallest = math.huge
+	for _, places in Grounds.PLACES do
+		for _, place in places do
+			eq(place.minSeconds >= 10 and place.minSeconds <= Jobs.GroundsCleanup.estimatedSeconds, true, `{place.name} minimum`)
+			smallest = math.min(smallest, place.minSeconds)
+		end
+	end
+	eq(Jobs.GroundsCleanup.minSeconds, smallest, "the cleanup's minimum is the smallest place's")
+	eq(Grounds.PLACES["Maplewood Park"][2].minSeconds, 10, "the playground: 10 s")
+	local jsrc = require("@lune/fs").readFile("src/server/Services/JobService.luau")
+	eq(jsrc:find('job%.jobId == "GroundsCleanup" then%s+%-%-[^\n]*\n%s+job%.minSeconds = site%.minSeconds') ~= nil, true, "JobService: the cleanup's minimum is its place's")
+	eq(jsrc:find("minSeconds = place%.minSeconds,") ~= nil, true, "JobService: each litter site carries its place's minimum")
 	local names = {}
 	for address, places in Grounds.PLACES do
 		local npcAt = false

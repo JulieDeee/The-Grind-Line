@@ -34,7 +34,7 @@ Leaves.PLACES = {
 	["Spoke & Pedal"] = {
 		areas = { { x = 100, z = -21, w = 36, d = 8 } },
 		piles = { { 84, -19 }, { 116, -19 } },
-		minSeconds = 15,
+		minSeconds = 10, -- the shortest sidewalk (36 by 8): players finished well inside 15 s (2026-12-16)
 	},
 	["Threads"] = {
 		areas = { { x = 148, z = -22.5, w = 38, d = 11 } },

@@ -774,9 +774,9 @@ local Jobs: { [string]: JobDef } = {
 		estimatedSeconds = 90,
 		-- The smallest minimum of any place (was the spec's 50 s until 2026-12-11: players cleared
 		-- the leaves well before it and sat waiting at "Finishing up…"). Each job's own minimum comes
-		-- from its place: 30 s at a house, 15 to 20 s at the shops, the Community Center and the
-		-- Park (Config/Leaves).
-		minSeconds = 15,
+		-- from its place: 30 s at a house, 10 to 20 s at the shops, the Community Center and the
+		-- Park (Config/Leaves; Spoke & Pedal's short sidewalk 10 s since 2026-12-16).
+		minSeconds = 10,
 		completionThreshold = 0.85,
 		steps = {
 			{
@@ -1056,7 +1056,10 @@ local Jobs: { [string]: JobDef } = {
 		xp = 25,
 		skills = { Cleaning = 25, CustomerService = 5 },
 		estimatedSeconds = 60,
-		minSeconds = 25,
+		-- The smallest minimum of any place (was 25 s until 2026-12-16: players cleared the litter well
+		-- before it). Each job's own minimum comes from its place: 10 s at the playground, 15 s on the
+		-- park's paths, 18 s at the Community Center (Config/Grounds).
+		minSeconds = 10,
 		completionThreshold = 0.85,
 		lasting = false,
 		steps = {
