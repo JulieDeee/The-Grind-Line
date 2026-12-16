@@ -2,14 +2,12 @@
 
 **State:**
 - **Studio part:** run 2026-12-15 in **Grind Line Test only**.
-- **Studio results accepted for phone checks (2026-12-15).** **Setting C (400 / 800) is approved
-  for published testing in Grind Line Test only.** Server Authority stays off.
-- **Phone part: open.** You publish Grind Line Test version 16 (setting C with the stand-ins) and
-  run the phone comparison (section 5).
-- **The stand-ins stay in place** until both settings (A and C) are tested on the phone under the
-  same conditions.
-- **Then:** the stand-ins are removed, and the results and the recommended setting are written up
-  here.
+- **Phone comparison:** done 2026-12-15. Setting C was tested as Grind Line Test version 16 and
+  setting A as version 18, both with the same stand-in buildings.
+- **Recommendation: keep setting A** (today's 3,000 / 3,000), section 7. Server Authority stays
+  off.
+- **Stand-ins:** still in Grind Line Test. They're removed once you accept the comparison
+  (section 5).
 
 **Ground rules:**
 - **Grind Line Test only.** Every script checks the place before it changes anything. The live
@@ -226,32 +224,95 @@ print("Streaming back to", ws.StreamingMinRadius, ws.StreamingTargetRadius, ws.S
 - **No other freezes, and no movement pull-back.**
 - **No pop-in:** no buildings, trees or other things appearing or disappearing during the ride.
 
-### Setting A (today: 3,000 / 3,000), for comparison: open
+### Setting A (today: 3,000 / 3,000), recorded 2026-12-15
 
-**Ready: Grind Line Test version 18** (saved 2026-12-15).
-- **Changed from version 16:** only the three streaming values, back to today's: minimum radius
-  3,000, target radius 3,000, unloading Default. The attribute `StreamingTest` is now `"A"`.
-- **Unchanged from version 16:** everything else, including all 31 stand-ins (28,618 parts),
-  checked before saving; Server Authority off (Automatic); the saved before-values for the
-  rollback.
-- **For a fair comparison:** the same nine spots and the same ride, including leaving the apartment
-  and turning toward Westbridge, where setting C had its one freeze.
+**Conditions:**
+- Grind Line Test version 18, published by you: setting A, with the same stand-in buildings.
+- Six screenshot readings from the phone's developer stats; no Maplewood spots this time.
 
-| Measure | A | C |
-|---|---|---|
-| Memory, average | — | 1,433.49 MB |
-| Memory, lowest / highest | — | 1,318.65 / 1,536.59 MB |
-| Frame time, average (slower of CPU and GPU) | — | 19.12 ms |
-| Frames per second, estimated | — | 42–66 |
-| Joining time (tap Play → can move) | — | Immediate (not timed) |
-| Movement and steering | — | Normal; no pull-back |
-| Pop-in or gaps on the ride | — | None seen |
-| Freezes | — | One, leaving the apartment toward Westbridge |
-| Ping | — | 31–43 ms |
+| Where | Memory | CPU | GPU | Ping |
+|---|---|---|---|---|
+| Commerce Park | 1,230.35 MB | 17.73 ms | 10.62 ms | 32 ms |
+| Commons Loop | 1,232.16 MB | 17.51 ms | 17.85 ms | 37 ms |
+| Bridge Square | 1,250.44 MB | 17.31 ms | 13.11 ms | 31 ms |
+| Business District | 1,263.93 MB | 15.27 ms | 12.35 ms | 32 ms |
+| Motor Row | 1,350.37 MB | 17.61 ms | 12.36 ms | 34 ms |
+| Westbridge Bridge | 1,461.02 MB | 17.07 ms | 11.96 ms | 35 ms |
 
-**Recommendation:**
-- **Pending setting A's readings.** C is the candidate for Westbridge if A uses clearly more memory
-  and the phone shows no visible problems.
-- **For the live game, it is a separate decision for you after Westbridge is built.** It changes
-  how Maplewood streams for every player, so it would be checked against the stable Maplewood
-  baseline first.
+**Summary:**
+- **Memory:** average 1,298.05 MB, range 1,230.35–1,461.02 MB.
+- **Frame time:** the slower of CPU and GPU averages 17.14 ms, about 56–65 FPS.
+- **Ping:** average 33.5 ms.
+- **Your ride:** **no freezes.**
+
+### Were the two tests the same apart from the setting?
+
+**Checked:**
+- **The Studio copy published as version 18:**
+  - **Setting A:** 3,000 / 3,000, unloading Default, `StreamingTest = "A"`.
+  - **Stand-ins:** the same 31 stand-in buildings with the same 28,618 parts.
+  - **Server Authority:** off (Automatic).
+- **Between versions 16 and 18, only the three streaming values and that one label were changed.**
+  The stand-ins weren't touched (section 3).
+
+**Not checked:**
+- **The published copy itself.** Reading a place file from Roblox needs an API permission that
+  isn't granted for Grind Line Test, and I don't grant permissions myself. If you want this
+  confirmed, the place's version history in Creator Hub shows which version is published.
+
+**What differed between the two phone tests:**
+- **Places and numbers of readings:** C had 9 readings, 2 of them in Maplewood. A had 6, all in
+  Westbridge.
+- **Single moments, not recordings:** each reading is one moment of one session. Memory on a phone
+  also depends on how long the session has run and what has been looked at.
+
+### The comparison, like for like
+
+| Comparison | A: memory | C: memory | A: frame time (slower of CPU/GPU) | C: frame time |
+|---|---|---|---|---|
+| All readings | 1,298 MB (6) | 1,433 MB (9) | 17.1 ms | 19.1 ms |
+| **Westbridge readings only** | **1,298 MB (6)** | **1,410 MB (7)** | **17.1 ms** | **18.2 ms** |
+| **The same three places** (Commerce Park, the bridge, the Commons) | **1,308 MB** | **1,378 MB** | **17.6 ms** | **18.2 ms** |
+| Commerce Park | 1,230 MB | 1,319 MB | 17.7 ms | 15.1 ms |
+| The bridge | 1,461 MB | 1,330 MB | 17.1 ms | 21.1 ms |
+| The Commons | 1,232 MB | 1,486 MB | 17.9 ms | 18.5 ms |
+| Freezes on the ride | **none** | one (leaving the apartment toward Westbridge) | | |
+
+**What it shows:**
+- **Even counted like for like, setting C saved nothing on your phone.**
+  - Westbridge readings only: A used about **8% less memory** and had about **6% shorter frames**.
+  - The same three places: A used about **5% less memory**.
+  - Single readings go both ways (the bridge favours C), so the honest summary is: no gain from C,
+    and probably a small cost.
+- **Why the Studio part counts didn't carry over (likely, not proven):**
+  - Studio counted what the player *holds*.
+  - On a phone with enough memory, setting A loads everything once when you join and then leaves
+    it alone.
+  - Setting C keeps loading and dropping buildings as you ride. That extra work shows as memory
+    churn and longer frames.
+  - Your one freeze, turning toward Westbridge, fits a large batch of Westbridge buildings arriving
+    at once. It wasn't investigated, as you asked, and it didn't happen with A.
+- **Against the Maplewood baseline:** A's average is 1,298 MB, about **16% above Maplewood alone**
+  (1,118 MB), while carrying a stand-in Westbridge about twice Maplewood's size. Frame times are
+  better than the baseline's 22–34 ms.
+- **The safety net still works:** setting A still unloads content when a phone runs short of
+  memory (Default). That protects lower-memory phones without the constant swapping C causes.
+
+## 7. Recommendation
+
+**Keep setting A, today's 3,000 / 3,000 with Default unloading, for Westbridge and the live game.**
+- **Nothing to change:** it's the live game's current setting and the stable Maplewood baseline's.
+- **It did best on your phone:** lower memory, shorter frames and no freezes, with a full-size
+  stand-in Westbridge loaded.
+- **Setting C is not adopted.**
+
+**Kept open:**
+- **Phone checks as each real area is built** (already in the plan), against these numbers:
+  - about **1,300 MB** in Westbridge;
+  - about **17 ms** frames.
+- **If memory becomes a problem on a lower-memory phone later,** the next things to try are Roblox's
+  SLIM distant models or a middle radius. Each would be its own test, with your approval.
+
+**Next, once you accept the comparison:** remove the stand-ins and the test labels from Grind Line
+Test (section 5's rollback; the streaming values are already back at A), save, and start the
+approved 12.3 construction sequence.
