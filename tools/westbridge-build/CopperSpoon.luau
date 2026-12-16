@@ -155,14 +155,19 @@ end
 
 -- A generated prop from ServerStorage.GrindLineAssets, its base centred at `at`, its front facing
 -- `facing`. mode: "solid" (collides), "soft" (walk-through), "tiny" (walk-through, no shadow).
+-- `fit`: scale it instead so its widest side is that many studs.
 local ASSETS = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
-local function prop(parent, kind, at, facing, scale, mode)
+local function prop(parent, kind, at, facing, scale, mode, fit)
 	local src = ASSETS and ASSETS:FindFirstChild(kind)
 	if not src then
 		warn("[CopperSpoon] missing asset " .. kind)
 		return nil
 	end
 	local m = src:Clone()
+	if fit then
+		local _, s0 = m:GetBoundingBox()
+		scale = fit / math.max(s0.X, s0.Z)
+	end
 	if scale and scale ~= 1 then m:ScaleTo(m:GetScale() * scale) end
 	local boxCF, size = m:GetBoundingBox()
 	local off = m:GetPivot():ToObjectSpace(boxCF)
@@ -220,6 +225,14 @@ local function station(inst, kind, n, area, extra)
 	return inst
 end
 local function timer(kind) return { Timer = kind, Unattended = true } end
+-- (12.3 review) the pastry jobs to come: each station also names its Stage in the bake (Mix, Bake, Proof,
+-- Cool, Prepare, Decorate, Package) and what it takes and gives; the cakes and cupcakes on show carry
+-- ItemState (Plain, Decorated, Boxed), so a job can swap a plain item for a decorated one later
+local function with(a, b)
+	local t = table.clone(a or {})
+	for k, v in b do t[k] = v end
+	return t
+end
 
 -- where a worker stands at a bench (an invisible marker, for the jobs to come)
 local function spot(parent, kind, n, area, u0, v0, u1, v1, y)
@@ -727,9 +740,15 @@ function CS.service()
 		van:SetAttribute("Livery", "The Copper Spoon")
 		van:SetAttribute("Operational", false)
 		van.Parent = vc
-		-- the livery on both sides of the cargo box: a wine stripe on the flat lower band, the name on a
-		-- panel that leans in with the side above it. The van's parts take no queries (the game's model),
-		-- so they are switched on just for these measurements.
+		-- (12.3 review) the livery, the same on both sides, measured from the van's own body so it sits on
+		-- it (the game's van: its parts take no queries, so they are switched on just for this):
+		--   the wine stripe along the lower body, one straight band an even 0.5 deep from the rear corner
+		--   to the front corner, just above the wheel arches: it stands on the body where the side is flat
+		--   and is let into the gentle shoulders over the wheels (0.14 proud), so it never floats or steps;
+		--   on the cargo panel (between the rear corner and the cab door at x -438.6, under the roof) the
+		--   brand mark, the copper spoon in its ring, and THE COPPER SPOON in AccanthisADFStd, CATERING
+		--   CO. smaller underneath, centred as one group. The mark leads, so it is at the rear on one
+		--   side and the front on the other, and the name reads left to right on both.
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Include
 		params.FilterDescendantsInstances = { van }
@@ -740,27 +759,88 @@ function CS.service()
 				table.insert(blind, d)
 			end
 		end
-		local function face(s, y) -- the side's outermost z at height y, over the cargo box
-			local best
-			for _, x in { -449.4, -444.5, -439.6 } do
-				local hit = workspace:Raycast(V(x, y, VANS[1] + s * 8), V(0, 0, -s * 8), params)
-				if not hit then return nil end
-				local z = hit.Position.Z
-				best = best and (s > 0 and math.max(best, z) or math.min(best, z)) or z
-			end
-			return best
+		local function side(s, x, y) -- the side's z at (x, y), nil off the body
+			local hit = workspace:Raycast(V(x, y, VANS[1] + s * 8), V(0, 0, -s * 8), params)
+			return hit and hit.Position.Z
 		end
+		local function outer(s, a, b) return (a and b) and (s > 0 and math.max(a, b) or math.min(a, b)) or a or b end
+		local ST = { x0 = -449.9, x1 = -433.4, y0 = 4.15, y1 = 4.65 } -- the stripe
+		local CP = { x0 = -449.7, x1 = -439.0, y0 = 5.15, y1 = 7.5 } -- the cargo panel (flat; the roof is at 7.9)
+		local LTEXT = rgb(150, 86, 34) -- deep copper, for contrast on white
 		for _, s in { -1, 1 } do
-			local z0, z1, a, b = face(s, 2.9), face(s, 3.5), face(s, 4.3), face(s, 6.1)
-			if z0 and z1 and a and b then
-				local zf = s > 0 and math.max(z0, z1) or math.min(z0, z1)
-				WB.rect(vc, "Stripe", -449.8, math.min(zf, zf + s * 0.04), -438.8, math.max(zf, zf + s * 0.04), 2.9, 3.5, deco(WINE.color))
-				local up = V(0, 6.1 - 4.3, b - a).Unit
-				local out = V(0, -up.Z, up.Y) * s -- away from the van (and a little up)
-				local mid = V(-444.3, (4.3 + 6.1) / 2, (a + b) / 2) + out * 0.06
-				local lp = Build.part(vc, "Lettering", V(9.8, (V(0, 6.1, b) - V(0, 4.3, a)).Magnitude, 0.05), CFrame.fromMatrix(mid, V(1, 0, 0), up), GHOST)
-				lp.CanQuery = false
-				text(lp, s > 0 and Enum.NormalId.Back or Enum.NormalId.Front, "THE COPPER SPOON\nCatering Co.", SERIF, rgb(160, 96, 40))
+			-- the stripe: the side sampled every 0.25 along both its edges; one band from just inside the
+			-- side's innermost point to 0.03 beyond its outermost
+			local zo, zi
+			for k = 0, math.floor((ST.x1 - ST.x0) / 0.25) do
+				local x = ST.x0 + k * 0.25
+				for _, y in { ST.y0, ST.y1 } do
+					local z = side(s, x, y)
+					if z then
+						zo = zo and outer(s, zo, z) or z
+						zi = zi and (s > 0 and math.min(zi, z) or math.max(zi, z)) or z
+					end
+				end
+			end
+			if zo and zi then
+				local front, back = zo + s * 0.03, zi - s * 0.01
+				WB.rect(vc, "Stripe", ST.x0, math.min(front, back), ST.x1, math.max(front, back), ST.y0, ST.y1, deco(WINE.color))
+			end
+			-- the cargo panel's plane: through its outermost points, so nothing sinks into the body
+			local zb, zt
+			for x = CP.x0 + 0.5, CP.x1 - 0.5, 0.5 do
+				zb, zt = outer(s, zb, side(s, x, CP.y0)), outer(s, zt, side(s, x, CP.y1))
+			end
+			if zb and zt then
+				local pb, pt = V(0, CP.y0, zb), V(0, CP.y1, zt)
+				local up = (pt - pb).Unit
+				local out = V(0, -up.Z, up.Y) * s
+				local bulge = 0 -- how far the side stands out of that line anywhere between
+				for x = CP.x0 + 0.5, CP.x1 - 0.5, 1 do
+					for y = CP.y0 + 0.2, CP.y1 - 0.2, 0.3 do
+						local z = side(s, x, y)
+						if z then
+							local t = (y - CP.y0) / (CP.y1 - CP.y0)
+							bulge = math.max(bulge, (z - (zb + (zt - zb) * t)) * s)
+						end
+					end
+				end
+				local function on(x, y, d) -- a point on the panel at (x, height y), d out from it
+					local t = (y - CP.y0) / (CP.y1 - CP.y0)
+					return V(x, y, zb + (zt - zb) * t) + out * (bulge + d)
+				end
+				-- the mark's radius, the gap; the name fills the rest (in this font THE COPPER SPOON sets 7.83
+				-- times as wide as its size, so 8.2 wide makes letters 1.05 tall, 40% up on the old livery)
+				local R0, GAP = 0.95, 0.3
+				local TW = (CP.x1 - CP.x0) - 0.3 - 2 * R0 - GAP
+				local cx = (CP.x0 + CP.x1) / 2
+				local w = 2 * R0 + GAP + TW
+				local markX = cx - s * (w / 2 - R0)
+				local nameX = cx + s * (w / 2 - TW / 2)
+				local yMid = (CP.y0 + CP.y1) / 2
+				-- the mark: copper ring, charcoal disc, the copper spoon at a slant
+				local lm = WB.model(vc, "Logo")
+				local base = CFrame.fromMatrix(on(markX, yMid, 0.02), out, up)
+				local LOOK = { color = COPPER.color, finish = COPPER.finish, shape = CYL, collide = false, shadow = false }
+				Build.part(lm, "Ring", V(0.03, R0 * 2, R0 * 2), base, LOOK)
+				Build.part(lm, "Disc", V(0.03, R0 * 1.8, R0 * 1.8), base * CFrame.new(0.015, 0, 0), { color = CHARP.color, shape = CYL, collide = false, shadow = false })
+				local face = base * CFrame.new(0.035, 0, 0) * CFrame.Angles(math.rad(40), 0, 0) -- as the brand mark, on both sides
+				Build.part(lm, "SpoonBowl", V(0.03, R0 * 0.5, R0 * 0.5), face * CFrame.new(0, R0 * 0.3, 0), LOOK)
+				Build.part(lm, "SpoonHandle", V(0.03, R0 * 0.85, R0 * 0.12), face * CFrame.new(0, -R0 * 0.3, 0), { color = COPPER.color, finish = COPPER.finish, collide = false, shadow = false })
+				for _, d in lm:GetDescendants() do if d:IsA("BasePart") then d.CanQuery = false end end
+				-- the name, and CATERING CO. under it
+				local function line(name, y0, y1, str, color)
+					local mid = on(nameX, (y0 + y1) / 2, 0.04)
+					local lp = Build.part(vc, name, V(TW, (y1 - y0) / up.Y, 0.03), CFrame.fromMatrix(mid, V(1, 0, 0), up), GHOST)
+					lp.CanQuery = false
+					local gui = text(lp, s > 0 and Enum.NormalId.Back or Enum.NormalId.Front, str, SERIF, color, 60)
+					local lab = gui:FindFirstChildOfClass("TextLabel")
+					lab.Size = UDim2.fromScale(1, 1) -- the full panel: the name as large as the panel allows
+					lab.Position = UDim2.fromScale(0, 0)
+					return lp
+				end
+				local top = yMid + 0.82
+				line("Lettering", top - 1.12, top, "THE COPPER SPOON", LTEXT)
+				line("LetteringSub", top - 1.64, top - 1.19, "C A T E R I N G   C O .", WINE_TEXT)
 			end
 		end
 		for _, d in blind do d.CanQuery = false end
@@ -787,17 +867,56 @@ local function wallV(parent, u, v0, v1, y0, y1, doors, look)
 	wall(parent, "Wall", false, Z(v0), Z(v1), X(u) - 0.15, X(u) + 0.15, y0, y1, holes, look)
 end
 
--- A place setting on a table top (y) at (u, v) for a guest facing `dir`: a gold charger, a white
--- plate, a folded napkin, the fork on the guest's left and the knife on their right.
-local function setting(parent, u, v, y, dir, napkin)
+-- (12.3 review) A place setting on a table top (y) at (u, v) for a guest facing `dir` (toward the
+-- table's middle), as a fine-dining table is laid:
+--   a gold charger; a white porcelain plate, its well a shade deeper so the rim reads;
+--   the fork on the guest's left, the cloth napkin folded beside it; the knife (blade in) on their
+--   right; the dessert spoon above the plate;
+--   clear stemware above the knife: a round water goblet and a champagne flute on thin stems;
+--   `dish`: a plated tasting dish (a generated model) set in the plate's well.
+local CRYSTAL = { color = rgb(238, 246, 250), finish = Build.Finish.Glass, transparency = 0.6, reflectance = 0.18, collide = false, shadow = false }
+local STEEL = { color = rgb(224, 226, 230), finish = { material = Enum.Material.Metal }, reflectance = 0.3, collide = false, shadow = false }
+-- (plain ball and cylinder parts, not stretched sphere meshes: the renderer batches these, where
+-- each sphere mesh cost a draw call of its own, 42 of them across the 14 settings)
+local function stemware(parent, f, x, z, y, h, r, flute) -- a stemmed glass, x/z in the setting's frame
+	local m = WB.model(parent, "Glass")
+	local at = (f * CFrame.new(x, 0, z)).Position
+	WB.disc(m, "Foot", at, flute and r * 1.1 or r * 0.75, y, y + 0.02, CRYSTAL)
+	if flute then -- a tall narrow bowl on a short stem
+		WB.disc(m, "Stem", at, 0.022, y + 0.02, y + h * 0.38, CRYSTAL)
+		WB.disc(m, "Bowl", at, r, y + h * 0.38, y + h, CRYSTAL)
+	else -- a round goblet
+		WB.disc(m, "Stem", at, 0.022, y + 0.02, y + h - 2 * r, CRYSTAL)
+		Build.part(m, "Bowl", V(r * 2, r * 2, r * 2), CFrame.new(at.X, y + h - r, at.Z), { color = CRYSTAL.color, finish = CRYSTAL.finish, transparency = CRYSTAL.transparency, reflectance = CRYSTAL.reflectance, shape = BALL, collide = false, shadow = false })
+	end
+	return m
+end
+local function setting(parent, u, v, y, dir, napkin, dish)
 	local m = WB.model(parent, "PlaceSetting")
 	local c = P(u, y, v)
-	WB.disc(m, "Charger", c, 0.58, y, y + 0.05, GOLD)
-	WB.disc(m, "Plate", c, 0.46, y + 0.05, y + 0.1, CHINA)
-	local f = CFrame.lookAt(c, c + dir)
-	Build.part(m, "Napkin", V(0.5, 0.1, 0.32), f * CFrame.new(0, 0.15, 0.05), deco(napkin))
-	Build.part(m, "Fork", V(0.08, 0.03, 0.8), f * CFrame.new(-0.78, 0.02, 0), SILVER)
-	Build.part(m, "Knife", V(0.08, 0.03, 0.8), f * CFrame.new(0.78, 0.02, 0), SILVER)
+	local f = CFrame.lookAt(c, c + dir) -- -Z: across the table; +X: the guest's right
+	WB.disc(m, "Charger", c, 0.6, y, y + 0.04, GOLD)
+	WB.disc(m, "Plate", c, 0.47, y + 0.04, y + 0.08, CHINA)
+	WB.disc(m, "Well", c, 0.3, y + 0.08, y + 0.085, deco(rgb(242, 242, 240)))
+	if dish then prop(m, dish, c + V(0, 0.085, 0), -dir, nil, "tiny", 0.56) end
+	-- the fork: handle toward the guest, the head (with its tines) away
+	local fy = y + 0.015
+	Build.part(m, "ForkHandle", V(0.06, 0.02, 0.4), f * CFrame.new(-0.8, fy - y, 0.1), STEEL)
+	Build.part(m, "ForkHead", V(0.12, 0.015, 0.14), f * CFrame.new(-0.8, fy - y, -0.17), STEEL)
+	Build.part(m, "ForkTines", V(0.11, 0.012, 0.12), f * CFrame.new(-0.8, fy - y, -0.3), { color = STEEL.color, finish = STEEL.finish, reflectance = 0.3, transparency = 0.35, collide = false, shadow = false })
+	-- the napkin, folded in three beside the fork
+	local nap = deco(napkin or rgb(250, 247, 238))
+	Build.part(m, "Napkin", V(0.36, 0.05, 0.66), f * CFrame.new(-1.15, 0.025, 0), nap)
+	Build.part(m, "NapkinFold", V(0.24, 0.03, 0.66), f * CFrame.new(-1.08, 0.065, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
+	-- the knife: handle toward the guest, the blade (its edge toward the plate) away
+	Build.part(m, "KnifeHandle", V(0.07, 0.03, 0.3), f * CFrame.new(0.8, 0.015, 0.16), STEEL)
+	Build.part(m, "KnifeBlade", V(0.08, 0.012, 0.36), f * CFrame.new(0.79, 0.01, -0.17), { color = rgb(236, 238, 242), finish = STEEL.finish, reflectance = 0.45, collide = false, shadow = false })
+	-- the dessert spoon above the plate, its bowl to the guest's left (on the runner, when there is one)
+	Build.part(m, "SpoonHandle", V(0.42, 0.015, 0.05), f * CFrame.new(0.06, 0.03, -0.76), STEEL)
+	WB.disc(m, "SpoonBowl", (f * CFrame.new(-0.24, 0, -0.76)).Position, 0.065, y + 0.022, y + 0.045, STEEL)
+	-- the water goblet above the knife, the champagne flute a little further right
+	stemware(m, f, 0.72, -0.86, y, 0.6, 0.13)
+	stemware(m, f, 1.02, -0.62, y, 0.7, 0.07, true)
 	return m
 end
 
@@ -924,15 +1043,18 @@ function CS.frontHouse()
 		R(tt, "Trestle", u - 0.3, 7.8, u + 0.3, 10.2, FLOOR, top - 0.2, WALNUT)
 		R(tt, "TrestleFoot", u - 0.35, 7.5, u + 0.35, 10.5, FLOOR, FLOOR + 0.3, WALNUT)
 	end
-	R(tt, "Runner", 5.3, 8.4, 17.3, 9.6, top, top + 0.03, deco(WINE.color, Enum.Material.Fabric))
+	-- (12.3 review) a smooth wine runner (satin, not the fabric finish); ivory napkins; a plated tasting
+	-- dish at every place, four kinds in turn (the menu on the chalkboard); smaller centrepieces
+	R(tt, "Runner", 5.3, 8.4, 17.3, 9.6, top, top + 0.02, { color = WINE.color, finish = { material = PLAIN }, reflectance = 0.06, collide = false, shadow = false })
+	local DISHES = { "CateringDishChicken", "CateringDishSalad", "CateringDishTart", "CateringDishMacarons" }
 	for i = 0, 4 do
 		local u = 6.3 + i * 2.5
 		prop(tt, "CateringChair", P(u, FLOOR, 5.9), V(0, 0, 1), 1, "soft")
 		prop(tt, "CateringChair", P(u, FLOOR, 12.1), V(0, 0, -1), 1, "soft")
-		setting(tt, u, 7.75, top, V(0, 0, 1), BLUSH)
-		setting(tt, u, 10.25, top, V(0, 0, -1), BLUSH)
+		setting(tt, u, 7.75, top, V(0, 0, 1), nil, DISHES[(i * 2) % 4 + 1])
+		setting(tt, u, 10.25, top, V(0, 0, -1), nil, DISHES[(i * 2 + 1) % 4 + 1])
 	end
-	for _, u in { 8.8, 13.8 } do prop(tt, "CateringCenterpiece", P(u, top + 0.03, 9), V(0, 0, 1), 0.85, "tiny") end
+	for _, u in { 8.8, 13.8 } do prop(tt, "CateringCenterpiece", P(u, top + 0.02, 9), V(0, 0, 1), 0.68, "tiny") end
 	local ch = prop(ta, "CateringChandelier", P(11.3, CEIL - 3.75, 9), V(0, 0, 1), 1.3, "tiny")
 	R(ta, "ChandelierRod", 11.25, 8.95, 11.35, 9.05, CEIL - 0.6, CEIL, BLACK)
 	local cl = R(ta, "ChandelierLight", 11.1, 8.8, 11.5, 9.2, CEIL - 2.4, CEIL - 2.0, GHOST)
@@ -946,7 +1068,10 @@ function CS.frontHouse()
 	R(ta, "CoffeeTable", 5.0, 15.2, 7.4, 18.4, FLOOR + 1.2, FLOOR + 1.4, WALNUT)
 	R(ta, "CoffeeTableBase", 5.4, 15.6, 7.0, 18.0, FLOOR, FLOOR + 1.2, BLACK)
 	prop(ta, "CateringMacarons", P(6.2, FLOOR + 1.4, 16.8), V(1, 0, 0), 0.6, "tiny")
-	Scene.place(ta, "Armchair", CFrame.lookAt(P(9.8, FLOOR, 16.8), P(4, FLOOR, 16.8)))
+	-- (12.3 review) an ivory upholstered armchair (generated), in place of the royal-blue one
+	if not prop(ta, "CateringArmchair", P(9.8, FLOOR, 16.8), V(-1, 0, 0), 0.94, "solid") then
+		Scene.place(ta, "Armchair", CFrame.lookAt(P(9.8, FLOOR, 16.8), P(4, FLOOR, 16.8)))
+	end
 	Scene.place(ta, "HousePlant", CFrame.new(P(22.6, FLOOR, 13.2)), 0.9)
 	local cb = R(ta, "Chalkboard", 23.32, 10, 23.5, 15.4, 4.2, 8.8, { color = rgb(40, 44, 42), finish = { material = Enum.Material.Slate } })
 	text(cb, Enum.NormalId.Left, "Today's tasting\nlemon tart · rose macarons\nherb chicken · spring salad", SCRIPT, CHALK, 50)
@@ -1001,7 +1126,7 @@ function CS.frontHouse()
 	local c = P(5.4, 0, 42.4)
 	WB.disc(stb, "Cloth", c, 2.25, FLOOR, FLOOR + 2.4, cloth(BLUSH))
 	WB.disc(stb, "Top", c, 2.3, FLOOR + 2.4, FLOOR + 2.5, cloth(rgb(252, 248, 244)))
-	prop(stb, "CateringCenterpiece", P(5.4, FLOOR + 2.5, 42.4), V(0, 0, 1), 0.85, "tiny")
+	prop(stb, "CateringCenterpiece", P(5.4, FLOOR + 2.5, 42.4), V(0, 0, 1), 0.42, "tiny") -- (12.3 review) small and delicate
 	local napkins = { MINT, LAVENDER, LINENS[4], LINENS[6] }
 	for k = 0, 3 do
 		local a = math.rad(45 + k * 90)
@@ -1009,23 +1134,73 @@ function CS.frontHouse()
 		prop(stb, "CateringChair", P(5.4 + dx * 3.2, FLOOR, 42.4 + dz * 3.2), V(-dx, 0, -dz), 1, "soft")
 		setting(stb, 5.4 + dx * 1.55, 42.4 + dz * 1.55, FLOOR + 2.5, V(-dx, 0, -dz), napkins[k + 1])
 	end
+	-- (12.3 review) the cakes are the focus: the wedding cake raised on a tall porcelain pedestal in the
+	-- middle; either side, a small celebration cake and the cupcakes on stands of different heights;
+	-- the macaron tower at the end. Before an ivory wall with box moulding (the rose wall is gone), the
+	-- "Let's celebrate!" sign kept above; the balloons gathered in one corner; a warm spot on the cakes.
 	local dt = station(WB.model(es, "DessertTable"), "DessertDisplay", 1, "EventStudio")
 	R(dt, "Cloth", 2, 48.8, 10, 51.2, FLOOR, FLOOR + 2.6, cloth(MINT))
 	R(dt, "Runner", 2, 49.5, 10, 50.5, FLOOR + 2.6, FLOOR + 2.63, GOLD)
-	prop(dt, "CateringCake", P(6, FLOOR + 2.63, 50), V(0, 0, -1), 1.15, "tiny")
-	prop(dt, "CateringMacarons", P(3.4, FLOOR + 2.63, 50), V(0, 0, -1), 1.0, "tiny")
-	prop(dt, "CateringCupcakes", P(8.6, FLOOR + 2.63, 50), V(0, 0, -1), 1.0, "tiny")
-	station(prop(es, "CateringFlowerWall", P(6, FLOOR, 52.45), V(0, 0, -1), 1.65, "solid"), "FlowerWall", 1, "EventStudio")
-	local ne = R(es, "NeonSign", 2.6, 52.78, 9.4, 52.85, 8.4, 10.4, GHOST)
+	local tt = FLOOR + 2.63
+	local PORCELAIN = deco(rgb(250, 250, 247))
+	local function stand(u, v, h, r) -- a pedestal cake stand: foot, column, plate with a gold rim
+		local s = WB.model(dt, "CakeStand")
+		WB.disc(s, "Foot", P(u, 0, v), r * 0.62, tt, tt + 0.08, PORCELAIN)
+		WB.disc(s, "Column", P(u, 0, v), r * 0.2, tt + 0.08, tt + h - 0.1, PORCELAIN)
+		WB.disc(s, "Rim", P(u, 0, v), r, tt + h - 0.1, tt + h - 0.06, GOLD)
+		WB.disc(s, "Plate", P(u, 0, v), r - 0.04, tt + h - 0.06, tt + h, PORCELAIN)
+		return tt + h
+	end
+	local wcake = prop(dt, "CateringCake", P(6, stand(6, 50, 1.25, 1.12), 50), V(0, 0, -1), 1.0, "tiny")
+	if wcake then wcake:SetAttribute("ItemState", "Decorated") end
+	local sc = prop(dt, "CateringCakeSmall", P(8.1, stand(8.1, 49.9, 0.7, 0.8), 49.9), V(0, 0, -1), 1.0, "tiny")
+	if sc then sc:SetAttribute("ItemState", "Decorated") end
+	local cc = prop(dt, "CateringCupcakes", P(3.95, stand(3.95, 49.9, 0.35, 0.95), 49.9), V(0, 0, -1), 0.9, "tiny")
+	if cc then cc:SetAttribute("ItemState", "Decorated") end
+	prop(dt, "CateringMacarons", P(9.45, tt, 50.2), V(0, 0, -1), 0.8, "tiny")
+	prop(dt, "CateringMacarons", P(2.45, tt, 50.2), V(0, 0, -1), 0.65, "tiny")
+	-- the ivory wall: a painted face, a skirting, a chair rail, three moulded panels, a cornice
+	local bw = station(WB.model(es, "Backdrop"), "Backdrop", 1, "EventStudio")
+	-- a warm ivory, set light: the wall faces away from the sun, and the sky's cool light greys it
+	local IVORYP = { color = rgb(255, 238, 206), finish = Build.Finish.Plaster }
+	local MOULD = { color = rgb(255, 246, 228), finish = Build.Finish.Plaster }
+	-- (on the south wall, whose face is at v 53, between the west wall at u 1 and the accent wall)
+	R(bw, "Face", 1.0, 52.94, 11.8, 53.0, FLOOR, CEIL, IVORYP)
+	R(bw, "Skirting", 1.0, 52.82, 11.8, 52.94, FLOOR, FLOOR + 0.55, MOULD)
+	R(bw, "ChairRail", 1.0, 52.84, 11.8, 52.94, FLOOR + 2.85, FLOOR + 3.0, MOULD)
+	R(bw, "Cornice", 1.0, 52.76, 11.8, 52.94, CEIL - 0.35, CEIL, MOULD)
+	for k = 0, 2 do
+		local u0 = 1.375 + k * 3.45
+		local u1 = u0 + 3.15
+		local y0, y1 = FLOOR + 3.4, FLOOR + 7.0
+		R(bw, "Moulding", u0, 52.86, u1, 52.94, y1 - 0.12, y1, MOULD)
+		R(bw, "Moulding", u0, 52.86, u1, 52.94, y0, y0 + 0.12, MOULD)
+		R(bw, "Moulding", u0, 52.86, u0 + 0.12, 52.94, y0 + 0.12, y1 - 0.12, MOULD)
+		R(bw, "Moulding", u1 - 0.12, 52.86, u1, 52.94, y0 + 0.12, y1 - 0.12, MOULD)
+	end
+	local ne = R(es, "NeonSign", 2.6, 52.86, 9.4, 52.92, 8.4, 10.4, GHOST)
 	ne.CanQuery = false
 	text(ne, Enum.NormalId.Front, "Let's celebrate!", SCRIPT, rgb(255, 120, 190), 60, 2.2)
-	local balloons = { BLUSH, MINT, LAVENDER, LINENS[4], LINENS[8], LINENS[6] }
-	for k = 0, 11 do
-		local t = k / 11
-		local u = 1.6 + t * 8.8
-		local y = 7.3 + math.sin(t * math.pi) * 0.5 + (k % 2) * 0.3
-		Build.part(es, "Balloon", V(0.9, 0.9, 0.9), CFrame.new(P(u, y, 52.1 - (k % 2) * 0.45)), { color = balloons[k % #balloons + 1], finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.12, shape = BALL, collide = false, shadow = false })
+	-- the balloons: a pastel bunch in the corner by the accent wall, tied to a small gold weight
+	local bb = WB.model(es, "Balloons")
+	local weight = P(10.85, FLOOR, 51.75)
+	WB.disc(bb, "Weight", weight, 0.2, FLOOR, FLOOR + 0.32, GOLD)
+	local BUNCH = { { 0.06, 0.05, 9.3, BLUSH }, { -0.55, 0.25, 8.75, MINT }, { 0.42, 0.3, 8.6, LAVENDER }, { -0.15, -0.5, 8.4, LINENS[4] }, { 0.35, -0.35, 9.0, LINENS[6] }, { -0.5, -0.3, 9.6, LINENS[5] } }
+	for _, b in BUNCH do
+		local c = P(10.85 + b[1], b[3], 51.75 + b[2])
+		Build.part(bb, "Balloon", V(0.85, 0.85, 0.85), CFrame.new(c), { color = b[4], finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.12, shape = BALL, collide = false, shadow = false })
+		rod(bb, "String", weight + V(0, 0.32, 0), c - V(0, 0.42, 0), 0.02, deco(rgb(250, 250, 250)))
 	end
+	-- a warm spot over the dessert table, so the cakes catch the light
+	local spot0 = R(es, "CakeSpot", 5.8, 49.4, 6.2, 49.8, CEIL - 0.3, CEIL - 0.05, { color = rgb(34, 35, 38), finish = Build.Finish.Metal, shadow = false })
+	local sl = Instance.new("SpotLight")
+	sl.Face = Enum.NormalId.Bottom
+	sl.Angle = 70
+	sl.Range = 13
+	sl.Brightness = 1.4
+	sl.Color = rgb(255, 232, 200)
+	sl.Shadows = false
+	sl.Parent = spot0
 	R(es, "AccentWall", 11.8, 44.6, 11.85, 52.9, FLOOR, CEIL, { color = rgb(240, 200, 204), finish = Build.Finish.Plaster })
 	local sw = station(WB.model(es, "LinenSwatches"), "LinenSwatches", 1, "EventStudio", { Partner = "Brightwater Linen" })
 	R(sw, "Rail", 11.55, 37.1, 11.7, 44.3, 8.6, 8.8, COPPER)
@@ -1116,8 +1291,10 @@ function CS.kitchen()
 	R(isl, "Top", 30, 6.9, 35, 9.9, FLOOR + 2.85, FLOOR + 3.0, MARBLE)
 	local itop = FLOOR + 3.0
 	for i, u in { 31.3, 33.7 } do
-		station(prop(isl, "CateringDecorating", P(u, itop, 7.7), V(0, 0, -1), 1.0, "tiny"), "CakeDecorating", i, "Pastry")
-		station(prop(isl, "CateringCupcakeTray", P(u, itop, 9.2), V(0, 0, 1), 0.9, "tiny"), "CupcakeDecorating", i, "Pastry")
+		station(prop(isl, "CateringDecorating", P(u, itop, 7.7), V(0, 0, -1), 1.0, "tiny"), "CakeDecorating", i, "Pastry", { Stage = "Decorate", Steps = "Frost, Pipe, Decorate", Takes = "PlainCake", Gives = "DecoratedCake" })
+		-- cupcake station 1 has a tray just out of the oven, not yet frosted; station 2's are finished
+		local cup = station(prop(isl, i == 1 and "CateringCupcakesPlain" or "CateringCupcakeTray", P(u, itop, 9.2), V(0, 0, 1), i == 1 and nil or 0.9, "tiny", i == 1 and 1.35 or nil), "CupcakeDecorating", i, "Pastry", { Stage = "Decorate", Steps = "Frost, Decorate", Takes = "PlainCupcakes", Gives = "DecoratedCupcakes" })
+		if cup then cup:SetAttribute("ItemState", i == 1 and "Plain" or "Decorated") end
 		spot(isl, "CakeDecorating", i, "Pastry", u - 1, 4.6, u + 1, 6.6)
 		spot(isl, "CupcakeDecorating", i, "Pastry", u - 1, 10.2, u + 1, 12.2)
 	end
@@ -1130,15 +1307,20 @@ function CS.kitchen()
 	for _, u in { 31, 34 } do R(isl, "SignRod", u - 0.03, 8.37, u + 0.03, 8.43, 11.4, DECK0, BLACK) end
 	local pb = worktable(pa, "PrepBench", 26, 1.12, 36.6, 3.4)
 	for i, u in { 28.4, 32.4 } do
-		local kit = station(WB.model(pb, "DessertPrep"), "DessertPrep", i, "Pastry")
+		local kit = station(WB.model(pb, "DessertPrep"), "DessertPrep", i, "Pastry", { Stage = "Prepare", Steps = "Batter, Fill, Crumb coat", Gives = "PlainCake" })
 		WB.disc(kit, "Bowl", P(u, 0, 2.2), 0.55, FLOOR + 3.0, FLOOR + 3.5, SILVER)
 		R(kit, "Board", u + 0.8, 1.6, u + 2.2, 2.8, FLOOR + 3.0, FLOOR + 3.08, deco(rgb(176, 136, 96), Enum.Material.Wood))
 		WB.disc(kit, "Tub", P(u - 1.2, 0, 2.3), 0.4, FLOOR + 3.0, FLOOR + 3.7, deco(rgb(250, 248, 240)))
 		spot(kit, "DessertPrep", i, "Pastry", u - 1, 3.6, u + 1.4, 5.4)
 	end
-	prop(pb, "CateringCake", P(35.4, FLOOR + 3.0, 2.3), V(0, 0, 1), 0.9, "tiny")
-	station(prop(pa, "CateringDeckOven", P(39.7, FLOOR, 3.8), V(-1, 0, 0), 1.0, "solid"), "DeckOven", 1, "Pastry", timer("Bake"))
-	local ro = station(WB.model(pa, "RackOven"), "RackOven", 1, "Pastry", timer("Bake"))
+	-- a plain sponge, baked and filled, waiting on prep 2's board to be frosted
+	local plain = prop(pb, "CateringCakePlain", P(33.9, FLOOR + 3.08, 2.2), V(0, 0, 1), nil, "tiny", 1.1)
+	if plain then plain:SetAttribute("ItemState", "Plain") end
+	local done = prop(pb, "CateringCake", P(35.4, FLOOR + 3.0, 2.3), V(0, 0, 1), 0.9, "tiny")
+	if done then done:SetAttribute("ItemState", "Decorated") end
+	local BAKE = with(timer("Bake"), { Stage = "Bake", Bakes = "Cakes, Cupcakes, Tarts" })
+	station(prop(pa, "CateringDeckOven", P(39.7, FLOOR, 3.8), V(-1, 0, 0), 1.0, "solid"), "DeckOven", 1, "Pastry", BAKE)
+	local ro = station(WB.model(pa, "RackOven"), "RackOven", 1, "Pastry", BAKE)
 	R(ro, "Body", 38.6, 7.2, 41.75, 11.6, FLOOR, FLOOR + 8.2, STAIN)
 	R(ro, "Window", 38.52, 7.8, 38.6, 11.0, FLOOR + 1.0, FLOOR + 6.8, { color = rgb(150, 84, 44), finish = Build.Finish.Glass, transparency = 0.15, reflectance = 0.2 })
 	R(ro, "Controls", 38.52, 11.05, 38.6, 11.5, FLOOR + 5.6, FLOOR + 7.4, BLACK)
@@ -1151,9 +1333,9 @@ function CS.kitchen()
 		R(sr, "Tray", 40.25, 12.35, 41.75, 14.45, y, y + 0.08, STAIND)
 		if k % 2 == 0 or k == 3 then R(sr, "Bakes", 40.4, 12.5, 41.6, 14.3, y + 0.08, y + 0.35, deco(k == 3 and rgb(244, 196, 200) or rgb(214, 160, 92))) end
 	end
-	for i, v in { 10.8, 13.8 } do station(prop(pa, "CateringMixer", P(25.5, FLOOR, v), V(1, 0, 0), 1.0, "solid"), "Mixer", i, "Pastry", timer("Mix")) end
-	for i, s in { { 28.5, 31.5, "Proofer", "Proof" }, { 32.2, 35.4, "BlastChiller", "Chill" } } do
-		local cab = station(WB.model(pa, s[3]), s[3], 1, "Pastry", timer(s[4]))
+	for i, v in { 10.8, 13.8 } do station(prop(pa, "CateringMixer", P(25.5, FLOOR, v), V(1, 0, 0), 1.0, "solid"), "Mixer", i, "Pastry", with(timer("Mix"), { Stage = "Mix", Makes = "Batter, Buttercream" })) end
+	for i, s in { { 28.5, 31.5, "Proofer", "Proof", "Proof" }, { 32.2, 35.4, "BlastChiller", "Chill", "Cool" } } do
+		local cab = station(WB.model(pa, s[3]), s[3], 1, "Pastry", with(timer(s[4]), { Stage = s[5] }))
 		R(cab, "Body", s[1], 13.6, s[2], 15.85, FLOOR, FLOOR + 6.5, STAIN)
 		R(cab, "Door", s[1] + 0.2, 13.52, s[2] - 0.2, 13.6, FLOOR + 0.4, FLOOR + 6.1, i == 1 and { color = rgb(170, 190, 200), finish = Build.Finish.Glass, transparency = 0.3 } or STAIND)
 		R(cab, "Handle", s[2] - 0.55, 13.38, s[2] - 0.4, 13.52, FLOOR + 2.4, FLOOR + 4.6, SILVER)
@@ -1173,6 +1355,20 @@ function CS.kitchen()
 	for _, u in { 45.2, 48.0 } do R(bench, "Carrier", u, 1.4, u + 2.4, 3.2, FLOOR + 3.0, FLOOR + 4.7, CARRIER) end
 	Build.part(bench, "FilmRoll", V(1.8, 0.5, 0.5), CFrame.new(P(52.2, FLOOR + 3.25, 2.2)), { color = rgb(226, 236, 240), finish = Build.Finish.Glass, transparency = 0.3, shape = CYL, collide = false })
 	R(bench, "LabelPrinter", 54.2, 1.6, 55.4, 2.8, FLOOR + 3.0, FLOOR + 3.8, deco(rgb(236, 236, 232)))
+	-- (12.3 review) the pastry's last stage too: white cake boxes tied with wine ribbon, ready to go out
+	bench:SetAttribute("Stage", "Package")
+	bench:SetAttribute("Packs", "Catering orders, Cakes, Cupcakes")
+	local boxes = WB.model(bench, "CakeBoxes")
+	boxes:SetAttribute("ItemState", "Boxed")
+	for k, b in { { 55.65, 1.45, 57.25, 3.05, 0.75 }, { 55.75, 1.55, 57.15, 2.95, 0.65 }, { 55.85, 1.65, 57.05, 2.85, 0.55 } } do
+		local y0 = FLOOR + 3.0 + ({ 0, 0.75, 1.4 })[k]
+		R(boxes, "Box", b[1], b[2], b[3], b[4], y0, y0 + b[5], deco(rgb(250, 249, 245)))
+		if k == 3 then
+			local um, vm = (b[1] + b[3]) / 2, (b[2] + b[4]) / 2
+			R(boxes, "Ribbon", um - 0.06, b[2] - 0.01, um + 0.06, b[4] + 0.01, y0 + b[5], y0 + b[5] + 0.02, deco(WINE.color))
+			R(boxes, "Ribbon", b[1] - 0.01, vm - 0.06, b[3] + 0.01, vm + 0.06, y0 + b[5], y0 + b[5] + 0.02, deco(WINE.color))
+		end
+	end
 	for k, u in { 57.5, 60.5, 63.5 } do
 		R(bench, "Trays", u, 1.5, u + 2.2, 3.0, FLOOR + 3.0, FLOOR + 3.0 + 0.3 * k, deco(rgb(220, 222, 224), Enum.Material.Metal))
 	end
@@ -1334,11 +1530,12 @@ function CS.kitchen()
 	-- the staff room: lockers, a hand-wash, the break table, the time clock and notices, a staff WC
 	local sf = WB.model(m, "Staff")
 	R(sf, "Floor", 24.42, 36.15, 33.85, 52.88, FLOOR, FLOOR + 0.03, VINYL)
-	for k = 0, 3 do R(sf, "Locker", 24.42, 37.6 + k * 2.4, 25.9, 39.9 + k * 2.4, FLOOR, FLOOR + 7.0, { color = WINE.color, finish = Build.Finish.Metal }) end
+	-- (12.3 review) the aisle widened from 3.1 to 3.9: shallower lockers, a slimmer bench nearer the table
+	for k = 0, 3 do R(sf, "Locker", 24.42, 37.6 + k * 2.4, 25.62, 39.9 + k * 2.4, FLOOR, FLOOR + 7.0, { color = WINE.color, finish = Build.Finish.Metal }) end
 	handWash(sf, 26.4, 36.15, 27.8, 37.5, 3, "Staff")
 	R(sf, "BreakTable", 30.8, 38.6, 33.6, 44.2, FLOOR + 2.5, FLOOR + 2.7, WALNUT)
 	R(sf, "BreakTableBase", 31.8, 40.4, 32.6, 42.4, FLOOR, FLOOR + 2.5, BLACK)
-	R(sf, "Bench", 29.0, 38.8, 30.2, 44.0, FLOOR, FLOOR + 1.6, WALNUT)
+	R(sf, "Bench", 29.5, 38.8, 30.4, 44.0, FLOOR, FLOOR + 1.6, WALNUT)
 	local tc = station(R(sf, "TimeClock", 32.4, 36.15, 33.6, 36.3, 4.4, 5.8, BLACK), "TimeClock", 1, "Staff")
 	text(tc, Enum.NormalId.Back, "TIME\nCLOCK", SANS, rgb(120, 230, 140), 40)
 	local nb = R(sf, "Notices", 33.78, 44.6, 33.85, 46.8, 4.4, 7.4, deco(rgb(196, 160, 116), Enum.Material.Wood))
@@ -1461,9 +1658,19 @@ function CS.upstairs()
 	Scene.place(ow, "HousePlant", CFrame.new(P(12.6, UPPER, 2.2)), 0.8)
 	local ol = R(ow, "LightPanel", 6, 5.6, 9, 7.6, UCEIL - 0.08, UCEIL, NEON)
 	light(ol, nil, 0.9, 22)
-	-- the meeting room: the contracts table, a screen
+	-- the meeting room: the contracts table, a screen. (12.3 review) A walnut table for four, 3 by 4,
+	-- two gold chairs at each end, so there is 2.8 to walk past on every side (the room is 8.7 wide)
 	local mt = WB.model(m, "MeetingRoom")
-	Scene.place(mt, "DiningSet", CFrame.new(P(19.3, UPPER, 7.2)))
+	local mu, mv = 19.0, 7.6
+	local tab = WB.model(mt, "MeetingTable")
+	R(tab, "Top", mu - 1.5, mv - 2.0, mu + 1.5, mv + 2.0, UPPER + 2.42, UPPER + 2.6, WALNUT)
+	R(tab, "Pedestal", mu - 0.3, mv - 1.3, mu + 0.3, mv + 1.3, UPPER + 0.12, UPPER + 2.42, WALNUT)
+	R(tab, "Foot", mu - 0.85, mv - 1.6, mu + 0.85, mv + 1.6, UPPER, UPPER + 0.12, BLACK)
+	for _, s in { -1, 1 } do
+		for _, w in { -0.78, 0.78 } do prop(mt, "CateringChair", P(mu + w, UPPER, mv + s * 2.55), V(0, 0, -s), 0.92, "soft") end
+	end
+	R(tab, "Folder", mu - 0.75, mv - 0.6, mu + 0.15, mv + 0.55, UPPER + 2.6, UPPER + 2.64, { color = WINE.color, finish = { material = Enum.Material.Leather }, collide = false, shadow = false })
+	R(tab, "Contract", mu + 0.3, mv - 0.45, mu + 1.0, mv + 0.5, UPPER + 2.6, UPPER + 2.62, deco(rgb(250, 250, 246)))
 	R(mt, "Screen", 23.42, 4.4, 23.5, 10.0, UPPER + 2.2, UPPER + 5.4, BLACK)
 	-- events and sales: two desks by the windows, the mood board of colours and flowers
 	local ev = WB.model(m, "EventsAndSales")

@@ -45,6 +45,8 @@ inside its warehouse.
 | Star Laundry wash floor | −299, 8, −503.5 | −322, 4, −506 (the clean side, along the washers) |
 | Copper Spoon entrance | −578, 7, −704 | −532, 6, −704 (east from the parking lot to the front door) |
 | Copper Spoon kitchen hall | −466, 8, −711 | −500, 4, −708 (west along the kitchen hall, from the dish room end) |
+| Copper Spoon tasting room | −510.5, 7.6, −716.6 | −521, 3, −723 (the tasting table, from the pastry window end; since version 35) |
+| Copper Spoon event studio | −521.2, 7.8, −694.2 | −527, 3.2, −684 (the sample table and the dessert table; since version 35) |
 
 ## How to run it
 
@@ -68,6 +70,89 @@ SceneryController, the fountain's method). Star Laundry's steam is the first. Ne
 same tag.
 
 ## Results
+
+### Versions 34–36 (2026-12-16): The Copper Spoon refinements
+
+**Studio isn't a phone.** These figures come from a Studio playtest on this computer. They
+compare one checkpoint with the next, but they don't confirm the game runs well on a phone. Only
+the phone check (the Developer Console's Memory tab on your phone) does that, and it's still due.
+
+**Geometry** (version 36; the refinements, before → after):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 28,974 (+247) | 9,042 (+15) | 363 (+1) | 43 (all in Maplewood) |
+| Westbridge | 15,149 (+247) | 3,530 | 234 (+1) | **0** |
+| Commerce Park | 9,101 (+247) | 1,254 | 154 (+1) | 0 |
+| The Copper Spoon | 2,399 (+247): 1,361 outside, 1,038 inside | 577 (+15) | 17 (+1, the light over the cakes) | 0 |
+
+- **Where the 247 parts went:** mostly the 14 place settings, now 262 parts (about 19 each:
+  charger, plate, the cutlery in two or three pieces each, a folded napkin, two glasses in three
+  pieces each). Then the dessert table with its stands (19), the moulded wall (16), the balloon
+  bunch (13), the cake boxes (5), the meeting table (5) and the van's livery.
+- **15 more meshes,** mostly the ten plated dishes round the tasting table; the other new
+  generated props are the armchair, the plain sponge, the plain cupcakes and the small cake.
+- **The flower wall and the 12-balloon garland are gone.**
+
+**Rendering** (fresh Studio session, version 35; without shadows, then the shadow pass):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Service Road, the docks | 1,003,177 | 271 | 13.4M | 628 |
+| Commerce Park from above | 733,306 | 413 | 8.7M | 544 |
+| Keystone warehouse | 133,425 | 64 | 3.1M | 419 |
+| Brightwater entrance | 327,202 | 207 | 9.1M | 601 |
+| Brightwater warehouse | 193,430 | 187 | 6.9M | 483 |
+| Star Laundry entrance | 1,194,175 | 274 | 10.5M | 688 |
+| Star Laundry wash floor | 71,699 | 147 | 0 in this run | — |
+| **Copper Spoon entrance** | 644,241 | 320 | 12.0M | 622 |
+| **Copper Spoon kitchen hall** | 35,422 | 78 | 1.5M | 141 |
+| **Copper Spoon tasting room** (new view) | 238,051 | 113 | 2.2M | 363 |
+| **Copper Spoon event studio** (new view) | 78,136 | 72 | 7.1M | 514 |
+
+- **The other buildings' views are unchanged** (within a few draw calls, as between any two runs).
+- **The Copper Spoon entrance:** 287 draw calls at version 32, 320 now; about 644,000 triangles
+  (615,000). Through the windows you see the tasting table, so its new place settings count here.
+- **The place settings were made cheaper before you saw them.** At version 34 the glasses' bowls
+  and the spoons' bowls were stretched sphere shapes, which the renderer can't group: in the
+  tasting room view the ten settings cost 44 draw calls. Version 35 builds them from plain ball
+  and cylinder shapes, which it groups. In the tasting room that took 125 draw calls down to 113, and at the entrance 336 down to
+  320. The settings look the same (a round goblet and a champagne flute).
+- **The generated dishes:** about 30,000 triangles and 5 draw calls for all ten plates.
+- **The event studio's new display** (the moulded wall, stands and balloons) is about 4,000
+  triangles and 1 draw call.
+- **Draw calls stay low everywhere:** 64–413 without shadows.
+
+**Texture memory** (fresh Studio session each time, read at load and after two minutes):
+
+| Run | At load | After two minutes |
+|---|---|---|
+| Version 32 (as built) | 130 MB | 153 MB |
+| Version 34 (refinements) | 128 MB | 147 MB |
+| Version 35 (glasses rebuilt from plain shapes; no new images) | 134 MB | 161 MB |
+
+- **The 8 new generated props add 8 images**, about 1.3 MB each compressed, about 10 MB
+  together. The flower wall's image is no longer used in the world.
+- **Versions 34 and 35 differ by 14 MB after two minutes with the same images.** That's Studio's
+  usual drift between sessions, so the refinements' cost is best read as "about 10 MB", the images
+  themselves.
+- **The Copper Spoon now uses 41 images, 27 of them nowhere else in the world.**
+
+**The two dogwoods: a candidate for later optimisation.** They're the approved StoreDogwood
+model, 212 pieces each (424 of the building's 2,399). From the entrance they're about 161,000
+triangles but only 2 draw calls, because the pieces repeat. They stay exactly as they are. For
+later, recorded here only:
+- **One shared tree:** all the game's dogwoods could become one reusable package (or a single
+  mesh with the same look), so each copy costs one object instead of 212 parts.
+- **The rule:** same leaves, same colour, same shape and size; nothing thinned or simplified. This
+  needs your approval first, and it would apply wherever the dogwood is used, not only here.
+
+**Lighting:** one more light, the warm spotlight over the dessert table (17 in the building, none
+casting a shadow).
+
+**No particle effects.**
+
+**On your phone:** not measured yet; still due at the next phone check.
 
 ### Version 32 (2026-12-16): The Copper Spoon built
 

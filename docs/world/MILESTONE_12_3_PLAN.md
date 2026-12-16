@@ -1,11 +1,12 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 32,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 36,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.** (its concept
-approved; built in version 32 and shown for review, below). The WB Produce
+approved; built in version 32; your refinements made in versions 34–36 and shown for final approval,
+below). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -283,7 +284,8 @@ player is within 300 studs (the fountain's method, in SceneryController), so the
 farther away.
 
 **The Copper Spoon Catering Co. (site 7): concept approved 2026-12-16 and built the same day in
-Grind Line Test version 32, shown for review** (what was built and the checks follow the concept).
+Grind Line Test version 32; refined in versions 34–36 and shown for final approval** (what was built,
+the checks and the refinements follow the concept).
 The name is yours. You asked for an upscale, hospitality-oriented business rather than another
 warehouse. Pictures 10–12 (table below) show the concept.
 
@@ -478,7 +480,7 @@ half stud) found every room reachable from the parking lot:
 | Kitchen: the meat-and-fish table to the cooking island | 5.2 |
 | Kitchen: the cooking island to the north wall / the ovens' side to the back wall | 6.9 / 7.1 |
 | Dish room: the tables to the pot sink | 4.0 |
-| Staff room: the lockers to the bench | 3.1 (the tightest) |
+| Staff room: the lockers to the bench | 3.1 at version 32 (the tightest); 3.85 since the refinements |
 | Lobby: the desk to the stair | 4.5 |
 | Studio: the sample table to the dessert table / the napkin shelf | 4.2 / 4.2 |
 
@@ -499,7 +501,7 @@ turned four ways in every room):
 | The van court's ceiling | 11.4 above the apron, against 8.5 needed |
 | A supplier truck (26 long, 9.6 wide, 11.5 high) at receiving, backing straight in | Clear; the receiving canopy is about 1.4 above the truck |
 | The truck turning in from the north | Clear |
-| The truck turning in from the south | Clips a Service Road street lamp; a truck from that side pulls past and backs in |
+| The truck turning in from the south | Clear. *Corrected in the refinements:* version 32's test drove the truck up the wrong lane, hugging the far curb, and so hit that side's street lamp; in the right lane the whole turn is clear (below) |
 
 *Workstations are labelled* for the jobs to come (attributes in the builder; nothing visible):
 - **66 stations and 15 standing spots.** `Station` names what it is (CakeDecorating,
@@ -541,6 +543,111 @@ dispatch, the kitchen, the dish room, the equipment store, storage, receiving an
 - **Parts:** 2,152, above the 1,300 estimate. The two approved dogwoods are 424 of them; the
   outside without them is 927 and the inside 801. 16 lights, none casting a shadow; no particle
   effects. Performance below (section 7) and in the performance guide.
+
+(The armchair, the meeting room, the staff room and the trucks were all taken up in the
+refinements below.)
+
+**Refinements (asked 2026-12-16; made in Grind Line Test versions 34–36, shown for final
+approval in version 36).** You called The Copper Spoon your favourite building so far, approved the
+architecture, exterior, landscaping, identity and the copper roof as built, and asked for these
+refinements before final approval. Nothing else changed: no job mechanics, pay or XP, no
+neighbouring building, and Server Authority stays off.
+
+*The catering van* (measured from the van's own body, the same on both sides):
+- **The stripe:** one straight wine band, an even 0.5 deep, from the rear corner to the front
+  corner, just above the wheel arches. It stands on the body where the side is flat and is let into
+  the gentle shoulders over the wheels, so it never floats, steps or crosses an arch.
+- **The cargo panel**, between the rear corner and the cab door, carries the brand as one centred
+  group: the logo (the copper spoon on charcoal in a copper ring, tilted as on the signs), then
+  **THE COPPER SPOON** in AccanthisADFStd, the approved brand font, with **C A T E R I N G
+  C O .** smaller underneath. The letters are 1.05 tall, 40% larger than before. The logo leads on
+  both sides (at the rear on one side, the front on the other), so the name reads left to right on
+  both.
+- **The old livery's faults:** the stripe was a flat bar at wheel-arch height, floating off the
+  recessed body between the arches. The name panel was the same size on both lines and smaller.
+
+*The tasting and consultation room*, an upscale private dining room for wedding tastings and
+event consultations:
+- **Kept:** the gold chairs, the chandelier, the walnut table, the warm lighting.
+- **New:** an ivory upholstered armchair (generated) in place of the royal-blue one; a smooth wine
+  runner (satin, not fabric); the two centrepieces a fifth smaller.
+- **The place settings,** laid as at a fine-dining table:
+  - a gold charger and a white porcelain plate with a rim;
+  - a fork with tines and a folded ivory cloth napkin to the guest's left, a knife to the right,
+    a dessert spoon above the plate;
+  - a clear water goblet and a champagne flute.
+- **The food:** four plated tasting dishes, generated, served in turn round the table:
+  - herb-crusted chicken on mash with asparagus;
+  - a spring salad with tomatoes and edible flowers;
+  - a lemon tart with berries;
+  - rose macarons with raspberries.
+
+*The event design studio:* the cakes are now the focal point.
+- **The rose flower wall is gone.** An ivory wall with box moulding replaces it: three moulded
+  panels, a chair rail, a skirting and a cornice. "Let's celebrate!" stays above it.
+  - The wall faces away from the afternoon sun, and the sky's cool light made the first ivory
+    look grey. It is set a lighter, warmer cream (#FFEECE), which reads as a soft ivory in the
+    room's light.
+- **The balloons:** six pastel balloons in a bunch in the corner by the accent wall, tied to a
+  small gold weight (the garland of twelve is gone).
+- **The dessert table:**
+  - the wedding cake raised on a tall porcelain pedestal stand with a gold rim, in the middle;
+  - a small pink celebration cake (generated) on a lower stand;
+  - the cupcake tower on a low stand;
+  - macaron towers at both ends;
+  - a warm spotlight over the cakes (the building's 17th light, no shadow).
+- **The round sample table's** centrepiece is half its old size.
+- **Kept:** the pastel linens, the gold chairs, the dinnerware display and the colour samples.
+
+*The pastry kitchen, prepared for the jobs to come* (the layout, the timers and the labels kept;
+no mechanics yet):
+- **Plain and decorated both show:**
+  - a plain filled sponge on the dessert prep board, waiting to be frosted, beside a finished cake;
+  - cupcake station 1 has a tray of plain baked cupcakes, station 2 frosted ones;
+  - white cake boxes tied with wine ribbon on the packing bench.
+  - Each carries `ItemState` (Plain, Decorated or Boxed), so a job can swap a plain item for a
+    decorated one.
+- **The stages, for the future jobs:** bake → cool → prepare → frost and decorate → package.
+  Each station now names its `Stage`:
+  - Mix: the mixers, which make batter and buttercream;
+  - Bake: the deck and rack ovens, which bake cakes, cupcakes and tarts;
+  - Proof: the proofer;
+  - Cool: the blast chiller;
+  - Prepare: the dessert prep stations (batter, fill, crumb coat; they give a plain cake);
+  - Decorate: the cake and cupcake decorating stations (frost, pipe, decorate; they take plain
+    and give decorated);
+  - Package: the packing bench, which packs catering orders, cakes and cupcakes.
+- **The plan for players:** bake, frost, decorate and package cakes and cupcakes themselves. The
+  ovens, proofer and chiller run on their own timers, so a player decorates one batch while the
+  next bakes. Pay and XP come to you for approval first.
+
+*Clearance:*
+- **Supplier trucks from the south:** no lamp needed moving. The full turning path was simulated
+  for a 26-long truck with every pose checked, from the lane to the dock:
+  - **From the south:** up the northbound lane, past the bay, then reversing round a 24-stud arc
+    and straight back to receiving. 117 positions, nothing touched.
+  - **From the north:** the same in the southbound lane. 105 positions, nothing touched.
+  - **Clearance:** 3.2 studs or more from both street lamps all the way.
+  - **The earlier "clips a lamp":** version 32's test drove up the wrong lane, against the far
+    curb.
+- **The meeting room upstairs:** the single dining set (table and chairs in one model) is
+  replaced by a walnut table for four, 3 by 4, with two gold chairs at each end. A player walks
+  all the way round it: the narrowest side is 2.85 (by the screen), the others 4.2–6.
+- **The staff room:** the lockers are 0.28 shallower and the bench slimmer and nearer the table,
+  so the aisle is 3.85 instead of 3.1. The table, the time clock and the hand-wash are where they
+  were.
+
+*Generated:* 8 new props: the armchair, the four dishes, the plain sponge, the plain cupcakes and
+the small cake. Roblox's moderation refused the first chicken dish, and the first salad came out
+as a tall cylinder; both were made again from new descriptions.
+
+*Counts* (version 36):
+- **The Copper Spoon:** 2,399 parts (+247), 1,361 outside (+10, the van) and 1,038 inside (+237,
+  most of them the 14 place settings); 577 meshes; 17 lights, none casting a shadow.
+- **Images:** 41 on the building, 27 used nowhere else.
+- **The station labels:** unchanged in number (66 stations and 15 spots; the flower wall's label
+  became the backdrop's).
+- **Service points:** the same 12.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -1086,6 +1193,16 @@ call or message at a time:
   and 78. Texture memory in a fresh session: 130 MB at load, 153 MB after two minutes (118 and 126
   at version 31); 21 new images, 15 of them the generated props. Details in the performance guide.
   Saved as version 33 after the driver sign moved 2 studs; the counts are unchanged.
+- **Versions 34–36 (2026-12-16), The Copper Spoon refinements, for final approval:** Westbridge
+  15,149 parts and 234 lights; the whole map 28,974 parts and 363 lights. The Copper Spoon is
+  2,399 parts (1,361 outside, 1,038 inside) and 17 lights, none casting a shadow; Commerce Park
+  9,101. Draw calls 64–413 without shadows; the Copper Spoon entrance 320 (287 at version 32),
+  the new tasting room view 113 and the new event studio view 72. The place settings' glasses
+  were rebuilt from plain shapes before review, which saved 12–16 draw calls. Texture memory in
+  fresh sessions: 128–134 MB at load, 147–161 MB after two minutes (8 new images, about 10 MB).
+  The two dogwoods are recorded as candidates for a shared, reusable tree later, with no change to
+  how they look. Studio figures don't confirm phone performance; the phone check is still due.
+  Details in the performance guide.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
