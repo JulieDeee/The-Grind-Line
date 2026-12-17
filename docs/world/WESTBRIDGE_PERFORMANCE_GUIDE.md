@@ -50,6 +50,9 @@ inside its warehouse.
 | Sawyer entrance | −504, 7, −772 | −504, 6, −810 (north from Commerce Way to the porch; since version 39) |
 | Sawyer warehouse | −456, 8, −812 | −476, 4, −840 (the racking and the staging lanes; since version 39) |
 | Sawyer timber shed | −518, 8, −866 | −560, 4, −862 (west along the drive-through lane under the shed; since version 39) |
+| Lakeside entrance | −266, 7, −768 | −266, 6, −730 (south from Commerce Way to the canopy; since version 43) |
+| Lakeside warehouse | −289, 9, −721 | −335, 4, −690 (the racks, storage and staging lanes, from the table storage end; since version 43) |
+| Lakeside showroom | −264, 7.5, −726 | −277, 3, −714 (the wedding display, from the entrance; since version 43) |
 
 ## How to run it
 
@@ -96,6 +99,82 @@ Commerce Park). Published Grind Line Test, with version 42's lettering distances
 - **Network:** low traffic and 33–34 ms ping.
 - **Found on the ride:** the bicycle's sudden hard left turn (testing checklist, Q-B2), being
   investigated separately.
+
+### Version 43 (2026-12-17): Lakeside Event Rentals built (for review)
+
+**Studio isn't a phone.** These figures compare one checkpoint with the next. Version 43 also holds
+the Transportation & Logistics Academy, built at the same time in its own session (its own counts
+are in TRANSPORT_ACADEMY_PLAN.md, section 12).
+
+**Geometry** (version 42 → 43, both buildings):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 34,757 (+3,895) | 9,862 (+618) | 413 (+35) | 43 (all in Maplewood) |
+| Westbridge | 20,938 (+3,897) | 4,350 (+618) | 284 (+35) | **0** |
+| Commerce Park | 14,886 (+3,894) | 2,074 (+618) | 204 (+35) | 0 |
+| Lakeside | 1,653: 796 outside, 857 inside | 289 | 14 | 0 |
+
+- **Lakeside by section:** Site 233; Shell 506; Docks 57; Showroom 299; Studio 165; Warehouse 393.
+  The site's greybox marker and apron piece were set aside, so the totals rose by a few less.
+- **The approved budget** was about 2,000 parts and at most 16 lights.
+- **Images:** 43 on the building, 12 new to the world (the generated event equipment's textures).
+- **Lighting:** 14 plain lights (1 under the canopy, 1 at the docks, 4 in the showroom, 4 upstairs,
+  4 high-bays in the warehouse), none casting a shadow.
+- **Lettering:** 52 lettering panels, with draw distances from `SignDistance` like every building.
+
+**Rendering** (one playtest, version 43, `PerfViews.luau` with the three Lakeside and three academy
+views; without shadows, then the shadow pass; lettering is the UI pass):
+
+| View | Triangles | Draw calls (lettering) | Shadow triangles | Shadow draw calls | Draw calls at version 42 (lettering) |
+|---|---|---|---|---|---|
+| Service Road, the docks | 1,010,186 | 282 (104) | 14.7M | 618 | 266 (98) |
+| Commerce Park from above | 1,745,742 | **614 (185)** | 10.9M | 616 | 466 (129) |
+| Keystone warehouse | 160,354 | 140 (62) | 3.9M | 428 | 64 (13) |
+| Brightwater entrance | 365,480 | 292 (182) | 11.4M | 730 | 225 (125) |
+| Brightwater warehouse | 211,904 | 277 (168) | 9.0M | 615 | 210 (113) |
+| Star Laundry entrance | 1,195,826 | 307 (161) | 0 in this run | — | 279 (133) |
+| Star Laundry wash floor | 73,503 | 191 (131) | 9.2M | 672 | 146 (86) |
+| Copper Spoon entrance | 717,612 | 340 (183) | 14.8M | 817 | 325 (172) |
+| Copper Spoon kitchen hall | 54,844 | 133 (75) | 4.8M | 598 | 83 (26) |
+| Copper Spoon tasting room | 479,068 | 197 (55) | 2.0M | 206 | 128 (20) |
+| Copper Spoon event studio | 185,574 | 135 (33) | 8.3M | 642 | 73 (15) |
+| Sawyer entrance | 174,736 | 185 (90) | 2.5M | 478 | 179 (89) |
+| Sawyer warehouse | 41,882 | 139 (73) | 2.1M | 408 | 129 (63) |
+| Sawyer timber shed | 96,958 | 129 (55) | 0 in this run | — | 54 (16) |
+| **Lakeside entrance** | 3,093,919 | 437 (141) | 16.6M | 836 | new |
+| **Lakeside warehouse** | 432,215 | 288 (157) | 11.8M | 758 | new |
+| **Lakeside showroom** | 184,778 | 249 (147) | 13.4M | 795 | new |
+| Academy entrance | 58,606 | 72 (28) | 0 in this run | — | new |
+| Academy warehouse | 37,508 | 77 (21) | 0 in this run | — | new |
+| Academy yard | 621,220 | 204 (54) | 5.2M | 470 | new |
+
+- **Lakeside's own views** are 249–437 draw calls, under the 600 reference point.
+- **The Lakeside entrance's 3.1 million triangles aren't Lakeside's.** It's the long view past the
+  building down Commerce Way. Hiding parts of the world one at a time in the playtest: the entrance
+  and bridge area carry about 0.60 million, the Commons 0.53 million, Maplewood 0.39 million, the
+  street trees 0.21 million and the park 0.19 million. Hiding Lakeside itself *raises* the view to
+  9.2 million, because the building screens what's behind it.
+- **From above, about 605 draw calls** (614, 607 and 603 across three readings; 466 at version 42),
+  just over the 600 reference point. Hiding each building in turn: Lakeside adds about 57 (14 of
+  them its lettering; its warehouse, seen through the roof lights, and its showroom 13 each, the
+  site 6), the academy about 93. No single part of Lakeside stands out.
+- **Lettering in far views rose, all of it the academy's.** Views of other buildings gained 10–57
+  lettering draw calls although those buildings haven't changed (the Keystone warehouse 13 → 62,
+  the Copper Spoon kitchen hall 26 → 75, the Sawyer timber shed 16 → 55). Turning the academy's
+  lettering off in the playtest brings each back exactly to its version 42 number; Lakeside's
+  lettering adds none there (14 at Brightwater's entrance, its neighbour, as the distance rule
+  intends). 21 of the academy's 68 panels have no draw distance (16 painted ground words, 5
+  liveries), and its others still reach the far views. Lakeside's 52 follow the rule (only the van
+  bay's VANS has no limit, as the rule gives the van stalls). Passed to the academy session.
+- **Shadows:** four views read no shadow pass in this run (as happened at version 40); the shadow
+  figures are listed apart as always and the approved shadows stay.
+
+**Memory** (the same playtest; Studio's totals include the editor, so for comparison only):
+textures 200 MB (196 at version 42), interface 42 MB (38.5), parts 37 MB, meshes 42 MB. 70,312
+instances on the client; 413 lights streamed in, 43 casting shadows (all in Maplewood).
+
+**On your phone:** outstanding until tested on a physical device.
 
 ### Version 42 (2026-12-17): lettering draw distances (checkpoint)
 

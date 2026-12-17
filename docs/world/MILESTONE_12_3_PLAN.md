@@ -10,7 +10,7 @@ Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Buildi
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
 (section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
-18–19) and is being built. The WB
+18–19) and **built in version 43, for your review** (as built, below). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1147,6 +1147,66 @@ use, on the road and site 8's own apron (and, for comparison, also using the Cop
 - Nothing else is affected: the Aprons island, its lamp, the Copper Spoon's van court and Brightwater's
   docks all stay clear.
 
+**As built (version 43, 2026-12-17), for your review.** `tools/westbridge-build/EventRental.luau`
+(Site, Shell, Docks, Showroom, Studio, Warehouse), with the shared event equipment in
+`EventKit.luau`:
+- **Budget:** 1,653 parts (796 outside, 857 inside), 289 meshes and 14 lights, none casting a
+  shadow (about 2,000 and at most 16 approved). 43 images, 12 new to the world.
+- **The showroom's three displays:**
+  - **Elegant wedding reception:** the floral ceremony arch on a white dance floor, blush uplights,
+    a round table for six in ivory with gold chiavari chairs and the full Copper Spoon place
+    settings, and a crystal chandelier over it.
+  - **Private celebration or cocktail reception:** high cocktail tables with champagne flutes, a
+    lounge (sofa, two armchairs, a marble coffee table), the rose flower wall as a photo backdrop
+    and festoon lights overhead.
+  - **Corporate event or conference:** a stage riser with steps and the LAKESIDE lectern in front
+    of the projection screen (the Westbridge Business Forum's welcome slide), blue uplights, a
+    dressed conference table with notepads and water, and theatre seating behind.
+  - Also the samples wall (chair styles on a plinth, fabric swatches, hanging lighting samples;
+    "Plan your event" on its back), reception, two consultation desks, the will-call counter with
+    its hatch to the warehouse, WCs, an office and the stair.
+- **The planning studio upstairs:** the planning table with a venue's floor plan (Commons Lake
+  lawn, 120 guests), swatch books, a tablet and a sample place setting; the materials board
+  (fabrics, woods, finishes); the furniture and tableware catalogues; two mood boards on easels
+  (blush and gold wedding, navy and champagne gala); the design workstation; plum pendants. Next
+  to it: dispatch, with TODAY'S EVENTS and a window over the warehouse, the manager's office, the
+  staff room and the archive.
+- **The warehouse, following the event cycle:**
+  - planning (the studio and dispatch);
+  - preparation (a marked staging lane behind each dock, each event's kit in its lane);
+  - delivery (docks 2–3 load out, the van door and the will-call shelf);
+  - returns (dock 1);
+  - cleaning (the wash bay: sorting tables, two rack washers; soiled linen bagged for
+    Brightwater's pickup, never washed here);
+  - inspection (tent care with the inspection table and the drying loft, the repair bench);
+  - restocking (the racks and storage: glassware and tableware crates and road cases on the
+    crate rack, tent kits on their own rack, banquet-chair stacks and chair carts, folding-table
+    carts and a round-table cart, stage and dance-floor carts, the arches, cocktail tables), with
+    the forklift in its bay on charge.
+- **Reusable for every town:** the 11 `Event…` models in `ServerStorage.GrindLineAssets` (each
+  labelled with `Item`, `Events` and `FirstUsed`) and the set pieces in `EventKit.luau`, for
+  weddings, corporate events, community gatherings, private parties and galas (asset library).
+- **The second accessible stall and its route:** opposite the side door, with a hatched aisle, a
+  curb ramp with a warning strip, then level paving (checked clear) to the side door, and along the
+  walkway and across the forecourt under the canopy to the main entrance.
+- **Vehicle checks, as built** (`event-rental-checks built`: the well's inner faces at z −708 and
+  −664): the same as before building or better.
+  - **Dock 3 southbound** improved for every truck: 3.85 to spare for the 24-long (was 1.8), 3.47
+    for the 30-long (1.5) and 3.08 for the 35-long (1.1).
+  - **Lakeside's own 24-long truck can now also reach dock 3 northbound**, tight, with 0.59 to
+    spare. The 30- and 35-long trucks still can't (−0.1).
+  - **Unchanged:** dock 1 (northbound 1.08–1.85; southbound −0.1), dock 2 both ways for every
+    truck (3.15–3.92 with the other docks in use), the van door 4.92–5.20 even with a 35-long truck
+    on dock 3, and the pup doesn't fit.
+  - **The routing rule stands:** trucks arriving northbound use docks 1–2, southbound docks 2–3.
+- **Small fixes in the build review:** the van bay's "VANS" now reads for a van arriving from the
+  Service Road; the will-call sign reads WILL-CALL over "Order pickup"; every line of TODAY'S EVENTS
+  has the same letter size.
+- **Not built from generated models:** the lectern and the festoon lights are built from parts
+  (generation was unavailable for them).
+- **Not changed:** no jobs, pay, XP or progression. The building carries `PlannedJobType`, never
+  `JobType`; its 8 service points are inert until a later milestone.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -1488,6 +1548,8 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 
 ### 8. Event equipment rental
 - **Approved (2026-12-17):** Lakeside Event Rentals, above (pictures 18–19); vehicle checks done.
+- **Built (version 43, 2026-12-17), for review:** as built, above (`tools/westbridge-build/EventRental.luau`,
+  with the shared event equipment in `EventKit.luau`).
 - **Design:** a warehouse with a showroom front: big windows showing set-up tables, chairs and a
   marquee, and a bright awning.
 - **Inside:** stacked chairs, folding tables, marquee frames, staging and a loading cage.
@@ -1789,6 +1851,26 @@ call or message at a time:
     dropped: both could stop some signs while still visible (performance guide, version 42).
   - **The phone check:** master testing checklist Q3.
   - **Tag:** `checkpoint-12-3-sign-distances`.
+- **Version 43 (2026-12-17), Lakeside Event Rentals built, for review** (the same save holds the
+  Transportation & Logistics Academy, built at the same time in its own session):
+  - **Westbridge:** 20,938 parts (+3,897 since version 42: Lakeside 1,653, the academy the rest),
+    4,350 meshes and 284 lights, none casting a shadow.
+  - **The whole map:** 34,757 parts and 413 lights (43 casting shadows, all in Maplewood).
+  - **Commerce Park:** 14,886 parts.
+  - **Lakeside:** 1,653 parts (796 outside, 857 inside), 289 meshes and 14 lights, none casting a
+    shadow; 43 images on the building, 12 new to the world.
+  - **Draw calls** (one playtest, shadows apart): the Lakeside entrance 437, its warehouse 288, its
+    showroom 249. **From above about 605** (466 at version 42), just over the 600 reference point:
+    Lakeside adds about 57 (14 of them its lettering), the academy about 93.
+  - **Lettering in far views:** draw calls rose in views of other buildings (the Keystone warehouse
+    13 → 62, the Copper Spoon kitchen hall 26 → 75). All of it is the academy's lettering (21 of
+    its panels have no draw distance); Lakeside's adds none there. Passed to the academy session.
+  - **Triangles:** the Lakeside entrance view reads 3.1 million, but it's the long view past the
+    building (the entrance area, the Commons, Maplewood, the street trees); hiding Lakeside raises
+    it to 9.2 million, as the building screens what's behind it.
+  - **Memory** (Studio, comparison only): textures 200 MB (196 at version 42), interface 42 MB.
+  - **The phone check** on a physical device is still outstanding.
+  - **Tag:** `checkpoint-12-3-lakeside-built`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -1825,7 +1907,7 @@ device and stays open for every building until then.
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
-| 8 | Event equipment rental | — | — | — | — | — | — | — |
+| 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43) | For your review | Version 43 | `checkpoint-12-3-lakeside-built` | Outstanding |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 

@@ -39,8 +39,10 @@ local DOCKS = { { z = -671, name = "dock 1" }, { z = -685, name = "dock 2" }, { 
 local VANDOOR = -718
 -- the truck well: its side walls run x -388..-348, 7 out from docks 1 and 3's centres (as at Sawyer),
 -- or with `wide` 9 out (2026-12-17: what the 35-long truck needs, below)
+-- `built`: as built (2026-12-17): the north wall's inner face at -708 as drawn, the south wall's at -664
 local wide = process.args[1] == "wide"
-local WELL = if wide then { zN = -708, zS = -662, x0 = -388 } else { zN = -706, zS = -664, x0 = -388 }
+local built = process.args[1] == "built"
+local WELL = if wide then { zN = -708, zS = -662, x0 = -388 } elseif built then { zN = -708, zS = -664, x0 = -388 } else { zN = -706, zS = -664, x0 = -388 }
 
 local roadOnly = {
 	R(-412, -388, -800, -560, "Service Road"),
