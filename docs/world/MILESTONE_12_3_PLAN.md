@@ -1863,8 +1863,10 @@ call or message at a time:
     showroom 249. **From above about 605** (466 at version 42), just over the 600 reference point:
     Lakeside adds about 57 (14 of them its lettering), the academy about 93.
   - **Lettering in far views:** draw calls rose in views of other buildings (the Keystone warehouse
-    13 → 62, the Copper Spoon kitchen hall 26 → 75). All of it is the academy's lettering (21 of
-    its panels have no draw distance); Lakeside's adds none there. Passed to the academy session.
+    13 → 62, the Copper Spoon kitchen hall 26 → 75). All of it is the academy's lettering, which
+    follows the distance rule exactly: its big ground words and liveries have no limit by the rule,
+    and its other limits reach past those views. Lakeside's adds none there. The academy session
+    is putting the options to cut it, with no visible change, to you.
   - **Triangles:** the Lakeside entrance view reads 3.1 million, but it's the long view past the
     building (the entrance area, the Commons, Maplewood, the street trees); hiding Lakeside raises
     it to 9.2 million, as the building screens what's behind it.

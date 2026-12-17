@@ -164,9 +164,14 @@ views; without shadows, then the shadow pass; lettering is the UI pass):
   the Copper Spoon kitchen hall 26 → 75, the Sawyer timber shed 16 → 55). Turning the academy's
   lettering off in the playtest brings each back exactly to its version 42 number; Lakeside's
   lettering adds none there (14 at Brightwater's entrance, its neighbour, as the distance rule
-  intends). 21 of the academy's 68 panels have no draw distance (16 painted ground words, 5
-  liveries), and its others still reach the far views. Lakeside's 52 follow the rule (only the van
-  bay's VANS has no limit, as the rule gives the van stalls). Passed to the academy session.
+  intends). All 68 of the academy's panels have exactly the distance the rule gives (the academy
+  session rechecked each). 21 have no limit, by the rule: its 16 painted ground words have letters
+  3 to 14 studs tall and its 5 liveries draw their own solid backing, so each would reach past
+  1,000 studs, and the rule leaves those unlimited. Its others reach 200 to 2,800 studs (the
+  warehouse floor words 1,450 to 2,800), more than the 150 to 450 studs to those views. So the rule
+  works as designed; big lettering simply reaches far. Lakeside's 52 follow the same rule (only the
+  van bay's VANS has no limit). The academy session is putting the options to cut this cost, with
+  no visible change, to you.
 - **Shadows:** four views read no shadow pass in this run (as happened at version 40); the shadow
   figures are listed apart as always and the approved shadows stay.
 
