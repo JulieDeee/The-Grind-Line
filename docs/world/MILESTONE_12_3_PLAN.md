@@ -1336,6 +1336,16 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Connections:** everyone: inbound goods for all of Commerce Park and every Maplewood shop.
 - **Vehicles and cargo:** bicycle (11), car (12), van (13), box truck (18).
 - **Skill:** Logistics.
+- **Trucks (added 2026-12-16; for its design approval):** a city tractor-trailer backing into a dock
+  needs 83–93 of paving in front of it, and a parked one reaches 47 from the dock face. Docks on
+  Commerce Way's side would make rigs back across the sidewalk and block Commerce Way. So:
+  - put the docks on a truck court on the site's west side, beside the Service Road's north arm,
+    at least 95 deep from the dock face, entered forward from Commerce Way;
+  - keep that court open opposite Sawyer's truck well: trucks backing into Sawyer's docks swing
+    about 16–28 over it;
+  - round the site's corner at Commerce Way to 20 for rigs turning in from the east.
+  Highway rigs (53-ft trailers) don't fit here; they go to a freight terminal at a district's edge
+  (TRANSPORT_ACADEMY_PLAN.md sections 4 and 6).
 
 ## 4. How the businesses connect
 
@@ -1604,7 +1614,7 @@ device and stays open for every building until then.
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
-| 36 | Transportation & Logistics Academy (training) | Location approved 2026-12-16; the yard for Class A and Class B **shown for your approval** (picture 16 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
+| 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; three street corners for city tractor-trailers **shown for your approval** (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
 
 Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It's built
 later, after its own design approval.
@@ -1636,6 +1646,9 @@ later, after its own design approval.
    allowance, the new-customer bonus.
 6. **Separately: the introductions:** the order, the drafts, and new names and portraits.
 7. **Westbridge open to everyone to explore, with work from Level 11.**
-8. **Site 36, the academy's yard for Class A and Class B** (picture 16 in
-   [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)): the layout, the city tractor-trailers,
-   and Class A road practice kept in the yard.
+8. **Commerce Park's streets for the academy's city tractor-trailers** (section 3 and picture 17 in
+   [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)):
+   - round Copper Spoon's corner (15), WB Produce's corner (15) and the Loop's bend (20; WB
+     Produce's accessible stall moves one space north), plus gate 2's corner inside the academy;
+   - or gate 2's corner only, with Class A practising the round the other way (left turns).
+   The academy's yard and city tractor-trailers were approved 2026-12-16.

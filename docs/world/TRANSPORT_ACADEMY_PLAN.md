@@ -2,10 +2,35 @@
 
 **State:**
 - **Location: APPROVED 2026-12-16** (site 36, part of Commerce Park).
-- **The yard for Class A and Class B: PROPOSED 2026-12-16, for your approval** (section 2).
+- **The yard for Class A and Class B: APPROVED 2026-12-16** (section 2), with city
+  tractor-trailers for Class A.
+- **Class A on Commerce Park's streets: three corner changes PROPOSED 2026-12-16, for your
+  approval** (section 3, picture 17). No existing road changes until you approve.
 - Planning only. Nothing is built, nothing changes in Grind Line Test, and no game code changes.
 
-**Your decisions (2026-12-16):**
+**Your decisions (2026-12-16, second):**
+- **Approved:** the revised layout:
+  - the combined building and training warehouse;
+  - the shared loading docks;
+  - the inspection bay and cargo securement area;
+  - the skills pad;
+  - the six-vehicle fleet.
+- **Approved:** city tractor-trailers for Class A training.
+- **Asked for:** Class A driving shouldn't stay in the yard for good. Transportation and logistics
+  will be an important career and business across The Grind Line. So:
+  - propose the three junction changes city tractor-trailers need, keeping the streets' character,
+    sidewalks, planting and pedestrian safety wherever possible (section 3);
+  - check tractor-trailer access to Commerce Park's businesses, particularly site 10 (section 4);
+  - make sure routes between towns can take highway tractor-trailers without rebuilding districts
+    (section 6);
+  - keep highway tractor-trailers for a later expansion instead of growing the academy (section 6);
+  - keep Class A, Class B and Certified Forklift Operator as separate qualifications (section 6);
+  - make sure the shared pad and docks work for several players at once (section 5);
+  - record the transportation career progression in the master roadmap, as future opportunities.
+- Send the junction changes for approval before any existing road changes. Sawyer's completion
+  carries on separately.
+
+**Your decisions (2026-12-16, first):**
 - The planned forklift training and the planned CDL school are combined into one **Westbridge
   Transportation & Logistics Academy**. Both programs share a warehouse, loading docks, training
   trucks and an outdoor maneuvering yard.
@@ -29,8 +54,13 @@
 - **Site 36 is formally part of Commerce Park** (section 1).
 
 **Pictures:**
+- [17-tractor-trailer-junctions.svg](westbridge/17-tractor-trailer-junctions.svg): **the three
+  corner changes for city tractor-trailers, for approval.** It shows where they are, each corner
+  close up with the checked path, and every turn today and with the changes. It's drawn by
+  [tools/westbridge-plan/junctions-picture.luau](../../tools/westbridge-plan/junctions-picture.luau)
+  (`lune run tools/westbridge-plan/junctions-picture`).
 - [16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg): **the yard for
-  Class A and Class B, for approval.** It shows the layout with every checked path, the fleet to
+  Class A and Class B (approved).** It shows the layout with every checked path, the fleet to
   scale and the results. It's drawn by
   [tools/westbridge-plan/academy-yard.luau](../../tools/westbridge-plan/academy-yard.luau)
   (`lune run tools/westbridge-plan/academy-yard`).
@@ -67,7 +97,7 @@ changing anything. Coordinates are world studs, north is −Z, as in the other W
 - **Sawyer isn't affected.** Site 9 is across the Loop. Gate 1 lines up with Sawyer's customer
   entrance, which stays exactly as designed.
 
-## 2. Class A and Class B: the evaluation (for approval)
+## 2. Class A and Class B: the yard (approved 2026-12-16)
 
 ### The answer
 
@@ -101,7 +131,8 @@ combination vehicle, which is what Class A covers. It's the standard US design v
 - its offset backing doesn't fit the pad (the real test pad for it is about 260 long);
 - a U-turn needs 88 of the yard's 97 width.
 
-Training with highway rigs would need a bigger site. That isn't proposed.
+Training with highway rigs would need a bigger site. That isn't proposed: highway rigs are kept for
+a later expansion (section 6).
 
 ### The fleet
 
@@ -217,26 +248,11 @@ Every move in the yard leaves at least 1.5. The gates and the inspection bay lea
 - The same single credential for every Commerce Park warehouse.
 - The forklift course uses the training warehouse and the docks, as approved.
 
-### On the road (outside the site; nothing changes)
+### On the road
 
-Commerce Park's junctions have square corners, without rounded kerbs. The road-practice round is
-Commerce Way, the Service Road, Gateway Drive and the Loop, back into gate 2. It was checked on the
-measured roads:
-
-| Turn | Van | Box truck | Tractor-trailer |
-|---|---|---|---|
-| Commerce Way east, right onto the Service Road | 4.5 | 2.2 | **no** |
-| The Service Road south, right onto Gateway Drive | 6.8 | 3.2 | **no** |
-| Gateway Drive west, right onto the Loop | 6.5 | 1.7 | **no** |
-| The Loop north, left into gate 2 | 13.0 | 7.7 | **no** |
-
-- **Vans and box trucks** can drive the round, so Class B road practice works on today's streets.
-- **A tractor-trailer** runs over a kerb at every turn of the round. Class A practice therefore
-  stays in the yard. A tractor-trailer can still drive in from Commerce Way and out to it,
-  straight across the Loop (checked above).
-- **Only if you want Class A on the road:** rounded kerb corners at three built junctions, and a
-  wider gate 2 for the left turn in. They'd be sized and checked first. That changes approved
-  roads, so it's an option, not part of this plan.
+The road check in the yard proposal let a truck swing wide into the oncoming lane before a turn.
+It's replaced by the fuller check in section 3, which keeps the truck in its own lane until the
+turn starts.
 
 ### How the courses would use it (a later design; no mechanics now)
 
@@ -249,7 +265,9 @@ measured roads:
      and parallel parking can still be practised in the offset lane.
   3. Alley docking at the two real docks.
   4. Cargo securement at the deck or at a dock.
-  5. Road practice round Commerce Park: vans and box trucks only.
+  5. Road practice round Commerce Park. Vans and box trucks drive it on today's streets.
+     Tractor-trailers drive it the other way round (left turns) on today's streets, and both
+     ways once the corner changes are approved (section 3).
 
 ### What changed from picture 15
 
@@ -263,7 +281,228 @@ measured roads:
   - the fleet shed, with 16-wide bays (they were 14).
 - **Unchanged:** gates 1 and 2, the planting, the frontage walk and the site's size.
 
-## 3. How vehicles enter and leave
+## 3. Class A on Commerce Park's streets: three corners (for approval)
+
+Commerce Park's junctions have square kerb corners. A city tractor-trailer's trailer cuts inside
+its tractor on a turn, so at a square corner its wheels run onto the kerb on every **right** turn.
+Rounding three corners fixes that. Picture 17 shows them.
+
+### The proposal
+
+| | Corner | Change | What else changes |
+|---|---|---|---|
+| **A** | Commerce Way × the Service Road: Copper Spoon's corner | The kerb is rounded to a 15-stud radius (13 is the least that fits) | The sidewalk's end follows the curve. The zebra crossing over the Service Road stays in line with the sidewalk and gets about 7 longer; its kerb ramp is rebuilt on the curve |
+| **B** | The Service Road × Gateway Drive: WB Produce's corner | Rounded to 15 (14 the least) | The same crossing change. WB Produce's direction sign, the street lamp and the stop line stay where they are |
+| **C** | The Loop's bend into Gateway Drive, beside WB Produce's car park | Rounded to 20 (18 still touches) | **The accessible stall at the corner can't stay.** It moves one space north with its sign and painted symbol, and the car park has one space fewer. The store, its corner door, canopy and forecourt are untouched |
+| **G** | Gate 2's south corner, inside the academy | Rounded to 12 | In the academy's own frontage walk (approved, not built). Not an existing road |
+
+**What stays:** every lane width and centre line, every lamp, tree and planting bed, Copper Spoon's
+canopy, every building, and every other sidewalk and crossing (stop lines: below). The roads keep their
+character: square corners everywhere else, the same widths and markings.
+
+**Pedestrians and traffic:**
+- The crossings stay where people walk, in line with the sidewalks. At A and B they get about
+  7 longer.
+- A truck turning at a rounded corner stays off the sidewalk, where people wait to cross.
+- With the changes, trucks turning right swing across the whole street they turn into, so they
+  wait for a gap in oncoming traffic, as on any local street.
+- **Stop lines.** A rig turning into a two-lane street uses both lanes for a moment, so a car
+  waiting right at the stop line of that street holds it up until the car has gone. That's true
+  today too: a box truck turning left from Gateway Drive into the Service Road meets a car waiting
+  at its stop line.
+  - The usual fix is paint only: set the stop lines back. The crossings don't move.
+  - The check sized one: the Service Road's southbound stop line at Gateway Drive moves back
+    about 32.
+  - It can't size the other three yet (the Service Road's at Commerce Way and the Loop's two),
+    because it doesn't model a trailer moving back into its lane after the turn. They'd be sized
+    with the detailed design if you approve the corners.
+
+### How it was checked
+
+- Every turn a truck makes at these corners, for the city tractor-trailer, the box truck and the
+  van, on the streets as measured in Grind Line Test (lanes, kerbs, sidewalks, lamps, signs, car
+  parks and aprons).
+- The usual rules for trucks on local streets:
+  - start the turn in your own lane;
+  - use the whole width of the street you turn into;
+  - never run over a kerb;
+  - keep 1.5 from lamps, signs and fences;
+  - stay off car parks and private aprons.
+- The check is [tools/westbridge-plan/junctions-check.luau](../../tools/westbridge-plan/junctions-check.luau)
+  with [road-grid.luau](../../tools/westbridge-plan/road-grid.luau) (the ground on a half-stud
+  grid, so rounded kerbs are checked as drawn).
+
+| Turn | Today: tractor-trailer, box truck, van | With the changes |
+|---|---|---|
+| **A:** Commerce Way east, right onto the Service Road | **kerb**, fits, fits | fits, fits, fits |
+| **B:** the Service Road south, right onto Gateway Drive | **kerb, kerb**, fits | fits, fits, fits |
+| **C:** Gateway Drive west, right onto the Loop | **kerb, kerb**, fits | fits, fits, fits |
+| **G:** the Loop north, left into gate 2 | **kerb**, fits, fits | fits, fits, fits |
+| **G:** out of gate 2, right onto the Loop south | **kerb**, fits, fits | fits, fits, fits |
+| All seven left turns at A, B and C | fits, fits, fits | fits, fits, fits |
+
+"Kerb" means the trailer's inside wheels run onto the kerb, by up to half a stud.
+
+**What it means:**
+- **With the changes,** a tractor-trailer drives the whole round:
+  - out of gate 2 onto Commerce Way;
+  - right at A down the Service Road, past the docks;
+  - right at B onto Gateway Drive;
+  - right at C up the Loop;
+  - left into gate 2.
+- **Without them, the round the other way already works:** every left turn fits on today's
+  streets. Only gate 2's corner (G, inside the academy) is needed for it. Class A road practice
+  can start with left turns as soon as the academy is built; right turns follow if you approve A,
+  B and C.
+- **Deliveries** coming in by Commerce Way (left into the Service Road) and leaving by Gateway
+  Drive (left) fit today.
+- **Box trucks** touch the kerb at B and C today if they keep strictly to their lane. In practice
+  their drivers swing a little wide and make it. With the changes they clear both.
+
+### Corners not needed now
+
+They're listed so every turn is covered. The numbers match the grey tags in picture 17.
+
+| | Corner | For | Radius | Why not now |
+|---|---|---|---|---|
+| 1 | Star Laundry's corner (Gateway Drive × the Service Road, east side) | Gateway Drive west, right into the Service Road | 18 | Only if rigs should also come in by Gateway Drive. Its lamp and sign would stay |
+| 2 | Site 8's corner (not built) | The Service Road north, right onto Commerce Way east | 15 | Drawn into site 8 when it's designed |
+| 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm | 20 | Drawn into site 10 when it's designed (section 4) |
+| 4 | Sawyer's corner | Out of the north arm, right onto Commerce Way west | 15 | A rig leaving the north arm turns left (east), which fits today |
+
+## 4. Tractor-trailers at Commerce Park's docks, and site 10
+
+Checked with [tools/westbridge-plan/dock-access.luau](../../tools/westbridge-plan/dock-access.luau).
+A back-in is checked in reverse: the truck pulls straight out of the dock, then turns 90 degrees.
+The result is how much paving it needs in front of the dock face.
+
+| Truck | Backing in, trucks docked both sides | Backing in, no neighbours | Parked, reaches from the dock face |
+|---|---|---|---|
+| Box truck | 72 (82 with rigs beside it) | 56 | 36.6 |
+| City tractor-trailer | 83 (93 with rigs beside it) | 73 | 47.1 |
+| Highway rig, 53-ft trailer | 103 (115 with rigs beside it) | 99 | 75.1 |
+
+### The Service Road's docks (WB Produce, Keystone, Star Laundry, Brightwater)
+
+- **What's there:** a 40-deep apron (Brightwater 51) and the 24-wide Service Road, 64 in all. The
+  dock opposite is 104 away (WB Produce and Star Laundry) or 115 (Keystone and Brightwater).
+- **Box trucks:** park inside the apron. Backing in between two docked trucks, they swing about 8
+  over the opposite apron. That's how the street works today.
+- **City tractor-trailers** can back in when the dock opposite is empty. While backing they use the
+  opposite apron and hold up the Service Road for the minute it takes, as at older city
+  warehouses. Parked, a rig sticks about 7 into the Service Road, leaving one lane (17 wide) to pass.
+- **Recommendation:** no change to the built docks. Rig deliveries to these businesses are
+  occasional; their daily deliveries stay with box trucks and vans.
+
+### Sawyer's truck well (site 9; no change to Sawyer)
+
+- The well is 28 wide between walls and 40 deep, off the north arm (24 wide).
+- With a box truck at the other dock, a box truck needs about 80–92 in front of the dock face, and
+  a city rig about 79–91. The well and the arm give 64.
+- **So trucks backing into Sawyer's well swing about 16–28 over site 10's ground across the arm.**
+  Site 10's design should keep that strip open paving.
+- The arm's turning circle (radius 22) is too small for a rig to turn round. A rig reaches Sawyer's
+  docks only through that open strip, so rig deliveries to Sawyer depend on site 10's design.
+
+### Site 10 (the cross-dock, not built)
+
+- **Its greybox faces its docks onto Commerce Way** across a 40-deep apron and the sidewalk. A rig
+  backing in there would need 83–93: it would block Commerce Way and back across the sidewalk.
+  Parked, it would stand over the sidewalk. That isn't safe for people walking.
+- **Recommended for site 10's design, when it comes up** (its own approval):
+  - turn the docks to face a truck court on the site's west side, beside the north arm, at least
+    95 deep from the dock face;
+  - trucks drive in forward from Commerce Way, back in off the street, and never cross a sidewalk;
+  - the same court is the open strip Sawyer's well needs;
+  - round site 10's corner to 20 (corner 3) for rigs turning in from the east.
+- The site is 183 × 89, so a building of about 88 × 89 beside a 95-wide court fits, with room for
+  about five docks 14 apart. This is a check of the room available, not a design.
+- **Highway rigs don't fit site 10:** they need 103–115 in front of the dock. Their freight goes
+  through a terminal at the district's edge (section 6).
+
+## 5. Several players at once in the yard
+
+Checked with [tools/westbridge-plan/academy-sharing.luau](../../tools/westbridge-plan/academy-sharing.luau).
+It takes every checked tractor-trailer path in the approved yard, marks the ground each one covers
+(keeping 1.5 between two trucks), and lists which paths and stations overlap.
+
+**The stations work side by side.** A player books one station at a time:
+- dock 1 and dock 2 (a truck can dock at either with a rig at the other, already checked);
+- the inspection lane (one truck);
+- the securement station (no path crosses it);
+- the pad: two players backing straight down the two lanes, side by side; or one player doing
+  offset backing, which uses both lanes;
+- each of the six fleet bays.
+
+**Four places are shared, one moving truck at a time:**
+
+| Shared place | Whose paths cross there |
+|---|---|
+| **The court** (gate 2, in front of both docks, the pad's north end) | Trucks coming in, trucks going out, docking at dock 1, docking at dock 2 |
+| **Gate 2** | In and out (a truck waiting inside the gate is on the way out) |
+| **The inspection lane** | The truck driving in, and the one inspected there |
+| **The shed's aisle** | Backing into any of the six bays (each bay's swing crosses the aisle) |
+
+**The rules** (for the course design; no mechanics now):
+1. The yard stays one way, as approved.
+2. A truck claims a shared place for one move, about half a minute, then frees it.
+3. A truck coming in has priority, so nobody waits on Commerce Way or the Loop.
+4. Two holding points, each checked clear of every move it waits for:
+   - **inside gate 2,** the rig fully off the Loop and the frontage walk (its front at x −644),
+     while a truck docks;
+   - **in the return lane,** its front at z −688, while a truck comes in or docks.
+5. A truck bound for the fleet shed waits in the inspection lane until the aisle is free.
+6. The pad's start line sits 4 studs inside its north end. Docking at dock 1 then never reaches a
+   truck waiting to start (they overlapped by 3).
+
+**What that gives:** two trucks at the docks (with forklift trainees), one in the inspection
+lane, one at the securement station and two on the pad can all train at once. They take turns
+only for the moves through the court, the gate and the shed's aisle.
+
+## 6. Qualifications, highway rigs and routes between towns
+
+### Three separate qualifications
+
+They're earned separately, and none grants another:
+
+| Qualification | Vehicle | Where it's trained |
+|---|---|---|
+| **Certified Forklift Operator** (unchanged) | Forklift | The training warehouse and the docks |
+| **Class B** | Box truck (vans are the first step) | The yard, then the streets |
+| **Class A** | City tractor-trailer | The yard, then the streets (section 3) |
+
+Whether one needs another first (for example Class B before Class A) is for the course design,
+for your approval.
+
+### Highway rigs: kept for later
+
+- Highway tractor-trailers (48- and 53-ft trailers) are **kept for a later expansion.** The academy
+  doesn't grow, and Commerce Park's streets aren't changed for them.
+- They'd need a bigger yard, and docks with 103–115 of paving in front (section 4).
+
+### Routes between towns: the standard
+
+This is so highway rigs can come later without rebuilding any district:
+1. **The design truck for routes between towns is the 53-ft highway rig** (the US design vehicle
+   WB-67).
+2. **Highway rigs stay on the roads between towns and end at a freight terminal at a district's
+   edge.** There, goods move across the dock to city rigs, box trucks and vans for the trip into
+   town. The built districts never have to take highway rigs.
+3. **The roads not yet built are designed for it from the start.** The Eastgate Connector and
+   Brookhaven Road (both later) get every junction, and the terminal's entrance, checked for the
+   53-ft rig with the same check as section 3, before they're built. Rounded corners cost nothing
+   on new roads.
+4. **The terminal** (its place is for later):
+   - docks with at least 115 of paving in front;
+   - a turnaround inside;
+   - a gate set back far enough that a rig waits off the road.
+   The Eastgate Connector, which runs outside the districts, is the natural corridor.
+5. **Westbridge Boulevard,** the one road between towns already built (48 wide, four lanes):
+   - city rigs use it now;
+   - its junctions are checked for highway rigs before highway freight is added;
+   - any change there is for its own approval.
+
+## 7. How vehicles enter and leave
 
 | Gate | Where | Who | How |
 |---|---|---|---|
@@ -273,13 +512,13 @@ measured roads:
 - **Training trucks never use the Loop north of Commerce Way,** the stretch that passes the
   townhomes.
 - **Real docks:**
-  - Site 10's truck court is about 300 straight along Commerce Way.
-  - Sawyer's and the other docks are off the Service Road; tractor-trailers can't take its corners
-    today.
+  - Site 10 is about 300 straight along Commerce Way. Section 4 recommends turning its docks to a
+    side truck court.
+  - The Service Road's docks and Sawyer's well: section 4.
   - Using another business's docks is for a later, separately approved design.
 - **Forklifts stay inside the academy:** in the warehouse and on the dock levelers, never on a road.
 
-## 4. What it replaces in the earlier plans (approved 2026-12-16)
+## 8. What it replaces in the earlier plans (approved 2026-12-16)
 
 1. **The training annex at the Enterprise Center (site 16a): released.**
    - The academy is the forklift course's home.
@@ -295,27 +534,33 @@ measured roads:
    - the Enterprise Center's career guidance, which can point players to the academy;
    - Maplewood's Training Center courses.
 
-## 5. Not built, no new gameplay
+## 9. Not built, no new gameplay
 
 - Nothing is built, moved or removed in Grind Line Test or the live game, and no place was saved.
-- No new gameplay, controls or mechanics.
+- No road, kerb, sidewalk, crossing or car park is changed. The corner changes are a proposal
+  (section 3).
+- No new gameplay, controls or mechanics. The sharing rules (section 5) and the qualifications
+  (section 6) are for the course design later.
 - Pay, XP, levels, Maplewood and Server Authority are unchanged. `Config/CareerCenters` and all
   other game code are unchanged.
 - Sawyer Lumber's construction carries on as planned.
 
-## 6. Decisions for you
+## 10. Decisions for you
 
-1. **The yard for Class A and Class B** (section 2, picture 16):
-   - the one building;
-   - the one-way yard;
-   - the pad of two long lanes;
-   - the inspection and securement bay;
-   - the fleet shed.
-2. **The fleet:** 2 vans, 2 box trucks and 2 **city** tractor-trailers (day cab, 33-ft trailer).
-   Or keep the site as it is and leave highway rigs out.
-3. **Class A road practice:**
-   - keep it in the yard (recommended, no changes outside the site);
-   - or have the rounded kerb corners sized and checked as an option.
+1. **The three corners for city tractor-trailers** (section 3, picture 17):
+   - **A, B and C, with G inside the academy** (recommended). Class A drives the round both ways
+     and reaches Commerce Park's docks from either direction. At C, the accessible stall moves one
+     space north and WB Produce's car park has one space fewer.
+   - **Or G only.** No existing road changes: Class A road practice runs the round the other way
+     (left turns), and right turns are practised in the yard.
+2. **Site 10's design brief** (section 4), for when site 10 comes up: docks on a side truck court
+   at least 95 deep, and the strip across from Sawyer's well kept open.
+3. **The sharing rules** for the course design (section 5).
+4. **The standard for routes between towns** (section 6): 53-ft rigs stay on the roads between
+   towns and end at a freight terminal at a district's edge.
+
+**Decided 2026-12-16:** the yard (section 2, picture 16) and the fleet of 2 vans, 2 box trucks and
+2 city tractor-trailers.
 
 **Later, each for its own approval:**
 - the academy's architecture, signage and colours;
@@ -323,9 +568,12 @@ measured roads:
 - the commercial driving course: its stages, pass checks and credentials;
 - which levels open each program;
 - any pay or XP for passing;
-- whether a player may drive a training truck outside the academy.
+- whether a player may drive a training truck outside the academy;
+- the freight terminal's place, and checking Westbridge Boulevard for highway rigs;
+- the transportation careers beyond driving (owner-operator to large logistics company), recorded
+  in the master roadmap as future opportunities.
 
-## 7. Alternatives considered for the location (for the record)
+## 11. Alternatives considered for the location (for the record)
 
 | | Size | Verdict |
 |---|---|---|

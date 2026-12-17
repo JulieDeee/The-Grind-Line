@@ -67,6 +67,16 @@ inventory to be approved.
 | **Brookhaven Road** (later) | Main Street's east end, out to x 760 | 28 | Brookhaven's road from Maplewood. It stays closed (tree line) until Brookhaven |
 | **Eastgate Connector** (later) | Gateway Drive's east end, out to x 760 and down to Brookhaven Road | 24 | links Westbridge and Brookhaven without passing through Maplewood |
 
+**Trucks (added 2026-12-16; see [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md) sections 3
+and 6):**
+- **In town:** city tractor-trailers (33-ft trailer), box trucks and vans. Three of Commerce Park's
+  square corners are proposed for rounding, for your approval (picture 17).
+- **Between towns:** the Eastgate Connector and Brookhaven Road are designed for the 53-ft highway
+  tractor-trailer from the start. Every junction and the entrance to a future freight terminal at
+  a district's edge are checked for it before they're built.
+- **Highway rigs** end at that terminal and don't enter the districts, so no district is rebuilt
+  for them. They're kept for a later expansion.
+
 ## 4. Districts within Westbridge
 
 | Area | Where | Size | What it's for (levels) |

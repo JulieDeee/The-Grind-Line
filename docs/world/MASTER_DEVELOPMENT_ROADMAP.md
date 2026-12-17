@@ -328,15 +328,16 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 Approved 2026-12-16; the yard for Class A and Class B Needs approval; documentation only, not built)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; three corner changes for tractor-trailers Need approval; documentation only, not built)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
 a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
 from the real CDL skills test. The plan is
 [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), with the pictures
-[16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg) (the yard, for approval)
-and [15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg) (the
-location).
+[17-tractor-trailer-junctions.svg](westbridge/17-tractor-trailer-junctions.svg) (the corner
+changes, for approval), [16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg)
+(the yard) and [15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg)
+(the location).
 
 - **Location (Approved 2026-12-16):** site 36, the strip between Westbridge Loop and the world's
   west edge: x −698..−594, z −876..−460, 104 × 416.
@@ -345,16 +346,31 @@ location).
     forklift and driving training, and the fence and planting along the world's edge.
 - **Site 16a released (Approved 2026-12-16):** the academy replaces the Enterprise Center's
   training annex as the forklift course's home, and gives commercial driving its home.
-- **Class A and Class B (Needs approval):** a fleet of 2 vans, 2 box trucks and 2 **city**
-  tractor-trailers (a day cab with a 33-ft trailer).
-  - Every move was checked with a truck turning simulator: the gates, the inspection bay, both
-    docks, the skills pad and the fleet bays.
-  - It all fits in 104 × 416 once the yard is rearranged inside the site: the building and
-    warehouse joined, a one-way yard with a covered inspection and securement bay, a pad of two
-    long lanes and a six-bay fleet shed.
-  - Highway tractor-trailers (48- or 53-ft trailers) don't fit.
-  - Commerce Park's square street corners take vans and box trucks but not tractor-trailers, so
-    Class A practice stays in the yard. Rounded kerbs are only an option.
+- **The yard for Class A and Class B (Approved 2026-12-16):**
+  - the building and training warehouse combined, with two shared docks;
+  - a one-way yard with a covered inspection bay and cargo securement area;
+  - a skills pad of two long lanes and a six-bay fleet shed;
+  - a fleet of 2 vans, 2 box trucks and 2 **city** tractor-trailers (a day cab with a 33-ft
+    trailer) for Class A.
+  - It all fits in 104 × 416; every move was checked with a truck turning simulator.
+- **Class A on Commerce Park's streets (Needs approval):** Class A shouldn't stay in the yard for
+  good.
+  - Every left turn already fits a city tractor-trailer. On right turns its trailer runs onto the
+    kerb at three square corners.
+  - Proposed: round those three corners and gate 2's corner (picture 17):
+    - Copper Spoon's corner (15);
+    - WB Produce's corner (15);
+    - the Loop's bend (20; WB Produce's accessible stall moves one space north);
+    - gate 2's corner (12, inside the academy).
+  - Lanes, lamps, trees, planting and buildings stay. No road changes until you approve.
+- **Commerce Park's docks:** a city rig backs into the Service Road's docks when the dock opposite is
+  empty. Site 10's docks should face a side truck court so rigs never back across a sidewalk.
+- **Several players at once:** stations are booked one player each. Moves through the court, gate 2
+  and the shed's aisle take turns, with two holding points.
+- **Qualifications:** Certified Forklift Operator, Class B and Class A stay separate.
+- **Highway tractor-trailers (48- and 53-ft trailers) are kept for later.** The academy doesn't grow
+  for them. Routes between towns are planned for them, ending at a freight terminal at a district's
+  edge. See "Transportation and logistics careers" below.
 - **Unchanged:** one forklift course and one Certified Forklift Operator credential; no new
   gameplay; pay, XP, Maplewood and Server Authority as they are.
 
@@ -515,6 +531,37 @@ vocational training, including:
 - **Later:** several businesses per player, with managers so the player doesn't do every job.
 - **Needs approval** (its own economic design): employee automation, profitability, offline income
   and operating expenses.
+
+### Transportation and logistics careers (Recorded 2026-12-16; future opportunities, not gameplay now)
+
+Transportation and logistics will be an important career and business across The Grind Line. This
+is the progression you set out. **These are future opportunities, not instructions to build
+gameplay now;** each step gets its own design and approval when its milestone comes.
+
+1. **Local delivery driver:** vans, making local deliveries in town.
+2. **Commercial box truck driver:** the Class B qualification, trained at the academy.
+3. **Class A tractor-trailer driver:** the Class A qualification on a city tractor-trailer,
+   trained at the academy, then on Commerce Park's streets.
+4. **Independent owner-operator:** a player owns their truck and takes their own loads (through the
+   business ownership system above).
+5. **Transportation company owner:** a registered company with its own customers and contracts.
+6. **Fleet owner:** several trucks and hired drivers (employees and managers, below).
+7. **Regional transportation and logistics company owner:** routes between towns, with a freight
+   terminal at a district's edge.
+8. **Large-scale distribution and logistics enterprise owner:** terminals, warehouses and fleets
+   across the towns.
+
+What's already planned for it (documentation only, nothing built):
+- **Three separate qualifications:** Certified Forklift Operator, Class B and Class A, each earned
+  on its own ([TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md) section 6).
+- **Highway tractor-trailers (48- and 53-ft trailers) are kept for a later expansion.** The academy
+  doesn't grow for them.
+- **Routes between towns are planned for the 53-ft highway rig.** Highway rigs end at a freight
+  terminal at a district's edge, and city rigs, box trucks and vans make the trips into town, so no
+  district has to be rebuilt. The Eastgate Connector and Brookhaven Road are designed for it from
+  the start.
+- **Site 10's cross-dock** is already planned as the natural home for a player's courier business; its
+  docks should face an off-street truck court (TRANSPORT_ACADEMY_PLAN.md section 4).
 
 ### Employees and managers (Proposed; not in the current milestone)
 
