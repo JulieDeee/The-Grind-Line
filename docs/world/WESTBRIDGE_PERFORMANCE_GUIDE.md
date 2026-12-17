@@ -58,6 +58,8 @@ inside its warehouse.
 | Junction warehouse | −284, 9, −809 | −245, 4, −842 (across the dock aisle, racks and sort floor from the drivers' room corner; since version 48) |
 | Junction truck court | −385, 10, −828 | −300, 4, −830 (east from the Service Road's arm to the four docks; since version 48) |
 | Junction control room | −227.6, 19.3, −813.4 | −237, 12.5, −820.5 (the control desks and the window over the sort floor, upstairs; since version 48) |
+| Town line from Maplewood | 10, 7, −215 | 14, 4, −300 (south along Maple Ave into Westbridge Boulevard, over the joined sidewalks; since version 49) |
+| Gateway Drive's west end | −540, 7, −432 | −610, 2, −438 (west to the finished road end and its planting; since version 49) |
 
 ## How to run it
 
@@ -81,6 +83,66 @@ SceneryController, the fountain's method). Star Laundry's steam is the first. Ne
 same tag.
 
 ## Results
+
+### Version 49 (2026-12-17): Westbridge corrections after the phone playtest (checkpoint)
+
+Street-name signs, the finished road end at Gateway Drive, the town line joined to Maplewood, the
+floating labels for Maple Creek and Commerce Park put away, Junction's correction pass, the grass
+fix for the truck wells, and the academy's lit truck bay (its own session, saved together).
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 37,749 (+156 since version 48) | 10,257 (+42) | 449 (+6) | 43 (all in Maplewood) |
+| Westbridge | 23,936 (+160) | 4,745 | 320 | **0** |
+| Commerce Park | 17,761 (+40) | 2,427 | 240 | 0 |
+| Junction | 2,328 (+8) | 301 | 16 | 0 |
+| Academy | 2,509 | 354 | 41 (+6: the truck bay's 12 high bays replace 6 downlights) | 0 |
+| **Westbridge streets** (new) | **120** | 42 | **0** | 0 |
+
+- **The streets, by section:** Signs 42 parts (seven signposts, two blades each; 28 lettering
+  panels); RoadEnd 57 (the sidewalk round the end, one signpost, a planted bed, an oak and two
+  maples: the 42 meshes); TownLine 21 (the sidewalk taper, the road strip, the paint, and six
+  invisible markers for the grass service). Every lettering panel is on the distance rule.
+- **The four floating labels** (Maple Creek, Maple Creek Trail, Commerce Park, Commerce Park
+  Service Road) are set aside in ServerStorage, not deleted: −4 parts in the map.
+- **No new images or generated meshes:** the trees and planting are the store's, the signs plain
+  parts with lettering.
+
+**Rendering** (one playtest, `PerfViews.luau`, 27 views; shadows apart):
+
+| View | Triangles | Draw calls | Shadow draw calls | At version 48 |
+|---|---|---|---|---|
+| Service Road, the docks | 982,785 | 228 | 491 | 284 |
+| Commerce Park from above | 2,585,814 | 602 | 438 | 670 |
+| Copper Spoon entrance | 1,005,972 | 359 | 567 | 396 |
+| Lakeside entrance | 3,115,449 | 421 | 678 | 454 |
+| Junction entrance | 73,983 | 141 | 483 | 146 |
+| Junction warehouse | 25,566 | 132 | 560 | 133 |
+| Junction truck court | 1,280,784 | 234 | 600 | 264 |
+| Junction control room | 36,312 | 148 | 528 | 151 |
+| Academy yard | 664,942 | 158 | 0 | — |
+| **Town line from Maplewood** | 5,875,934 | 571 | 751 | new |
+| **Gateway Drive's west end** | 689,815 | 64 | 367 | new |
+
+- **Nothing went up.** Every view is level with version 48 or lower, within Studio's difference
+  between runs (about ±20 draw calls; some lower readings, such as from above, are that
+  variation, not a saving).
+- **The town line** is the first fixed view from Maplewood: 571 draw calls, under the 600 reference
+  point. Its 5.9 million triangles are Maplewood's tree line and front-yard trees with Westbridge's
+  boulevard trees behind; the new street pieces there are a few flat parts. It's the baseline for
+  later readings, not a change.
+- **The road end** is a light view: 64 draw calls.
+- **Memory** (Studio, comparison only): textures 264 MB (268 at version 48); 74,859 instances on
+  the player's side.
+- **Grass:** in play there is no terrain anywhere in Westbridge (the truck wells, lake and creek
+  are clear). At the town line, Maplewood's lawn now runs level to the line instead of dipping
+  into a trench; the extra row of ground is under Westbridge's ground, out of sight.
+- **Log:** only Studio's usual data-store notices, the known asset-type notice from an avatar item
+  and the "Removed invalid attribute" builder notes. The bicycle diagnostic is running
+  ("[BikeTurn] watching for sudden bicycle turns").
+
+**On your phone:** the town line, the signs, the road end and the docks are on the testing
+checklist (Q-W).
 
 ### Version 48 (2026-12-17): Junction Freight & Parcel built (for review)
 

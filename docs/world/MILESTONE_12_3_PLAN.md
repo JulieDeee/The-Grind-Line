@@ -14,7 +14,11 @@ below; pictures 13–14). Version 42 adds the approved lettering draw distances 
 built on 2026-12-17** (your final approval, below; tag `checkpoint-12-3-lakeside-approved`). Site
 10, **Junction Freight & Parcel**, was approved for construction on 2026-12-17 (pictures 20–21)
 and is **built in version 48, for your review** (below, "Site 10 built"; tag
-`checkpoint-12-3-junction`). The WB
+`checkpoint-12-3-junction`), with your targeted correction pass in version 49. **Version 49**
+also has the Westbridge corrections from the phone playtest: street-name signs, the finished road
+end at Gateway Drive, the town line joined to Maplewood, the floating labels for Maple Creek and
+Commerce Park put away, and concrete (not lawn) in front of every dock (section 7; tag
+`checkpoint-12-3-westbridge-corrections`). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -2330,6 +2334,45 @@ call or message at a time:
     - the server and player logs show nothing from Junction.
   - **The phone check** on a physical device is still outstanding (testing checklist Q1).
   - **Tag:** `checkpoint-12-3-junction`.
+- **Version 49 (2026-12-17), Westbridge corrections after the phone playtest** (one save with the
+  academy's lit truck bay):
+  - **Floating labels:** Maple Creek, Maple Creek Trail, Commerce Park and Commerce Park Service
+    Road are put away (set aside in ServerStorage, not deleted). The other districts' labels stay
+    over the unfinished areas.
+  - **Street-name signs** in Maplewood's style (navy post, green blade, white lettering): seven
+    corners (Westbridge Blvd at Gateway Dr and Commerce Way, both sides; Service Rd at Gateway Dr
+    and Commerce Way; Westbridge Loop at Commerce Way), plus one at the road end. Each stands at
+    the back of the sidewalk, clear of the walk, the bike lanes and the sight lines.
+  - **The road end at Gateway Drive's west end** (before the academy): the sidewalk carried round
+    the end, a Gateway Dr / Westbridge Loop sign, and a planted bed with an oak and two maples
+    beyond the curb. The road itself is untouched, so it can be extended later by lifting the
+    sidewalk piece and the bed.
+  - **Loading docks:** the grass in front of the docks was the grass service laying lawn into the
+    truck wells in play (decision 9). Fixed in the service itself: no Westbridge building changes.
+  - **The town line:** Maplewood's sidewalks carry on into Westbridge's (a taper round the first
+    lamp), the road's one-stud gap is paved, the centre line opens to the median, and the bike
+    lanes start just past the taper. The pine standing in the east sidewalk by the lamp moved to
+    the greenbelt (your item 7). Maplewood's lawn now runs level to the line (it dipped into a
+    trench in play).
+  - **Junction's correction pass:** the courier sign's posts behind the board, the monument maple
+    smaller and clear of the lettering, the control-room door folded flat clear of the route board,
+    room signs on every office door, medium charcoal carpet upstairs, and (found in this pass) the
+    black kick strip that ran across both office doorways cut at the doors.
+  - **Counts:** Westbridge 23,936 parts, 4,745 meshes and 320 lights, none casting a shadow; the
+    streets 120 parts; Junction 2,328; the academy 2,509 and 41 lights. The whole map 37,749
+    parts, 10,257 meshes and 449 lights (43 casting shadows, all in Maplewood).
+  - **Draw calls:** level with version 48 or lower in every view; the two new views (the town line
+    from Maplewood 571, the road end 64) are the baseline for later readings.
+  - **Playtest:**
+    - walked by a real character from Maplewood into Westbridge on both sidewalks, both road
+      lanes and the bike lane (no step or seam), round the road end, and through Junction: every
+      counter station, the staff side, the stair, every upstairs room, both dispatch desks, the
+      induction stations, all four docks, the four courier bays, the reject bin, the drivers'
+      check-in and receiving's desk, and both rear exits;
+    - in play, no terrain anywhere in Westbridge;
+    - 279 tests pass; the logs show nothing new, and the bicycle diagnostic is running.
+  - **The phone check** on a physical device is outstanding (testing checklist Q-W).
+  - **Tag:** `checkpoint-12-3-westbridge-corrections`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -2367,7 +2410,7 @@ device and stays open for every building until then.
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks); the maple, the black tablecloth and the stair builder's upright ends (version 46) | **Yes, as built** (2026-12-17, version 46: the maple at 70%, the black tablecloth added) | Versions 43, 45 and 46 | `checkpoint-12-3-lakeside-built`, `checkpoint-12-3-lakeside-approved` | Outstanding |
-| 10 | Junction Freight & Parcel (commercial logistics and warehousing) | Approved for construction 2026-12-17 (pictures 20–21), with operational requirements | Version 48 (checked before and as built: docks, Sawyer's strip, forklifts, character access, lighting) | — | — | Version 48 | `checkpoint-12-3-junction` | Outstanding |
+| 10 | Junction Freight & Parcel (commercial logistics and warehousing) | Approved for construction 2026-12-17 (pictures 20–21), with operational requirements | Version 48 (checked before and as built: docks, Sawyer's strip, forklifts, character access, lighting) | Your targeted correction pass (version 49: the courier sign, the monument maple, the control-room door, room signs, charcoal carpet; the doorway kick strips) | — | Versions 48–49 | `checkpoint-12-3-junction`, `checkpoint-12-3-westbridge-corrections` | Outstanding |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 
 Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It was built
@@ -2416,13 +2459,16 @@ built, the counts, where it differs from the plan, and the open crosswalk questi
    Service Road's northbound stop line at Commerce Way moves back 4; the rest stay. Built with the
    academy (version 43, 2026-12-17). The crosswalk over the Loop at Commerce Way waits for a
    decision.
-9. **Grass in Sawyer's, Star Laundry's and Lakeside's truck wells (found 2026-12-17 while checking
-   Junction; not changed).** When the game starts, the grass service lays bladeless ground 4 deep
+9. **Grass in Sawyer's, Star Laundry's and Lakeside's truck wells: resolved in version 49
+   (2026-12-17), without changing the three buildings.** Your corrections list asked for concrete,
+   not grass, in front of every loading dock. The fix went into the grass service instead of the
+   builders: it now lays bladeless ground only inside Maplewood's grass area, so nothing reaches
+   Westbridge's wells, lake or creek. Seen in play: no terrain anywhere in Westbridge, and
+   Maplewood's lawns unchanged. The original finding, for the record: when the game starts, the grass service lays bladeless ground 4 deep
    under every "no grass" marker. These three buildings have a marker over their truck well, so in
    play each well fills to the court's level with lawn: the concrete pad and ramp disappear, a
    player there walks on grass at street level, and Lakeside's parked box truck sits sunk in it
    (seen in a Studio playtest on 2026-12-17; Sawyer's measured the same). It shows only in play,
    not in Studio's edit view. Junction's well had the same problem and is fixed (its markers go
-   round the well). The fix for the other three is the same one-line change to each builder and a
-   rebuild of each building's Site section; nothing visible changes outside the wells. Sawyer,
-   Star Laundry and Lakeside are closed to changes, so this waits for your go-ahead.
+   round the well). The builder change proposed then (a one-line change and a Site rebuild for
+   each of the three) wasn't needed: Sawyer, Star Laundry and Lakeside stay as built.

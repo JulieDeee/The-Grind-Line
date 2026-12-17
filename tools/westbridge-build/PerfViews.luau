@@ -37,6 +37,8 @@ local VIEWS = {
 	{ "Junction warehouse", Vector3.new(-284, 9, -809), Vector3.new(-245, 4, -842) },
 	{ "Junction truck court", Vector3.new(-385, 10, -828), Vector3.new(-300, 4, -830) },
 	{ "Junction control room", Vector3.new(-227.6, 19.3, -813.4), Vector3.new(-237, 12.5, -820.5) },
+	{ "Town line from Maplewood", Vector3.new(10, 7, -215), Vector3.new(14, 4, -300) }, -- since the 2026-12-17 corrections
+	{ "Gateway Drive's west end", Vector3.new(-540, 7, -432), Vector3.new(-610, 2, -438) }, -- since the 2026-12-17 corrections
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

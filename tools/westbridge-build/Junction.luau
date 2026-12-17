@@ -161,7 +161,7 @@ local BALGLASS = { color = rgb(200, 220, 228), finish = Build.Finish.Glass, tran
 local CONCRETE = { color = rgb(144, 148, 154), finish = { material = Enum.Material.Concrete } }
 local FLOORW = { color = rgb(128, 134, 142), finish = { material = Enum.Material.Concrete }, reflectance = 0.03 }
 local OFFLOOR = { color = rgb(186, 186, 182), finish = { material = Enum.Material.SmoothPlastic }, reflectance = 0.05 } -- polished
-local CARPET = { color = rgb(84, 88, 94), finish = { material = Enum.Material.Fabric } } -- upstairs
+local CARPET = { color = rgb(72, 82, 96), finish = { material = Enum.Material.Carpet } } -- upstairs: (2026-12-17 review) a medium charcoal commercial carpet; the Fabric at 84, 88, 94 read nearly black
 local LINING = { color = rgb(244, 242, 236), finish = Build.Finish.Plaster }
 local ROOFM = { color = rgb(120, 124, 128), finish = { material = Enum.Material.Slate } }
 local METAL = { color = rgb(150, 154, 158), finish = Build.Finish.Metal }
@@ -571,9 +571,11 @@ end
 -- lettering; band = a coloured strip across its top (a thin plate of its own).
 local function postSign(parent, name, x0, x1, z, y0, y1, look, f, rows, band)
 	local m = WB.model(parent, name)
-	for _, x in { x0 + 0.5, x1 - 0.5 } do R(m, "Post", x - 0.12, z - 0.12, x + 0.12, z + 0.12, Y, y1, GRAPHM) end
-	local b = R(m, "Board", x0, z - 0.08, x1, z + 0.08, y0, y1, look)
 	local s = f == "S" and 1 or -1
+	-- (2026-12-17 review) the posts stand behind the board, so its face is clean (they went through
+	-- it and showed as black bars on the lettered side)
+	for _, x in { x0 + 0.5, x1 - 0.5 } do R(m, "Post", x - 0.12, math.min(z - s * 0.08, z - s * 0.32), x + 0.12, math.max(z - s * 0.08, z - s * 0.32), Y, y1, GRAPHM) end
+	local b = R(m, "Board", x0, z - 0.08, x1, z + 0.08, y0, y1, look)
 	if band then R(m, "Band", x0, z + s * 0.08, x1, z + s * 0.1, band[1], band[2], band[3]) end
 	local c = R(m, "Lettering", x0, z + s * 0.12, x1, z + s * 0.14, y0, y1, GHOST)
 	c.CanQuery = false
@@ -771,8 +773,10 @@ function JN.site()
 	for i, x in { -360, -337, -314 } do WB.tree(tr, i == 2 and "StoreOak" or "StoreMaple", x, -793.1, 0.6, 1010 + i, 0.3) end
 	for i, x in { -372, -340, -308, -276, -244, -214 } do WB.tree(tr, i % 2 == 0 and "StoreBirch" or "StoreOak", x, -879, 0.62, 1020 + i, 0.3) end
 	WB.tree(tr, "StoreMaple", -298.5, -793.1, 0.5, 1031, 0.3)
-	WB.disc(tr, "TreePit", V(-264, 0, -794.6), 1.6, FLOOR, FLOOR + 0.04, L.mulch)
-	WB.tree(tr, "StoreMaple", -264, -794.6, 0.5, 1032, FLOOR)
+	-- (2026-12-17 review) the forecourt maple moved 4.5 east and a little smaller, so its crown clears
+	-- the monument's east end by about 1.3 and hides none of its lettering from either side
+	WB.disc(tr, "TreePit", V(-259.5, 0, -794.6), 1.6, FLOOR, FLOOR + 0.04, L.mulch)
+	WB.tree(tr, "StoreMaple", -259.5, -794.6, 0.42, 1032, FLOOR)
 	WB.tree(tr, "StoreOak", -202, -798, 0.55, 1033, 0)
 
 	-- signs: TRUCKS · DOCKS 1-4 on the north arm (for trucks heading north), the courier entrance
@@ -941,7 +945,9 @@ function JN.shell()
 	for _, f in { oW, oN } do
 		local a0, a1 = if f.runsX then OFFICE.x0 - 0.12 else OFFICE.z0, if f.runsX then H.x1 - 1 else H.z1 - 1
 		local holes = if f.runsX then wN else wW
-		for _, r in runs(a0, a1, holes, 0.5) do onFace(ow, f, "Kick", r[1], r[2], 0, FLOOR + 0.6, 0, 0.12, GRAPHITE) end
+		-- (cut at y 1.0, inside the kick's height: at 0.5 the doors, which start at FLOOR, weren't cut,
+		-- and the kick ran across both doorways; fixed 2026-12-17)
+		for _, r in runs(a0, a1, holes, 1.0) do onFace(ow, f, "Kick", r[1], r[2], 0, FLOOR + 0.6, 0, 0.12, GRAPHITE) end
 	end
 	local sg = onFace(ow, oN, "Sign", -239.2, -236.6, DOORTOP + 0.3, DOORTOP + 1.3, 0, 0.12, WHITEP)
 	words(sg, FACE.N, { { "OFFICE  ·  STAFF", GRAPH_C, 0.14, 0.86, font = BRAND } }, 40)
@@ -1455,7 +1461,7 @@ local SCREEN = deco(rgb(24, 28, 34), Enum.Material.Glass)
 
 -- An internal doorway: the casing round a0..a1 in a 0.3 wall centred on t (along X or Z), from y to
 -- y + h, and its leaf standing open on the `side` (+1 or -1 across the wall) hinged at a0.
-local function doorway(parent, alongX, t, a0, a1, y, h, side, hinge)
+local function doorway(parent, alongX, t, a0, a1, y, h, side, hinge, flat)
 	local function rr(name, b0, b1, c0, c1, y0, y1, look)
 		if alongX then return R(parent, name, b0, c0, b1, c1, y0, y1, look) end
 		return R(parent, name, c0, b0, c1, b1, y0, y1, look)
@@ -1463,10 +1469,36 @@ local function doorway(parent, alongX, t, a0, a1, y, h, side, hinge)
 	rr("Casing", a0 - 0.12, a0, t - 0.2, t + 0.2, y, y + h + 0.12, GRAPHM)
 	rr("Casing", a1, a1 + 0.12, t - 0.2, t + 0.2, y, y + h + 0.12, GRAPHM)
 	rr("Casing", a0 - 0.12, a1 + 0.12, t - 0.2, t + 0.2, y + h, y + h + 0.12, GRAPHM)
+	if flat then
+		-- (2026-12-17 review) folded right back against the wall's `side` face, beyond the hinge's
+		-- casing: nothing in the room stands in its swing
+		local w = (a1 - a0) - 0.1
+		local b0, b1 = hinge == 1 and a1 + 0.12 or a0 - 0.12 - w, hinge == 1 and a1 + 0.12 + w or a0 - 0.12
+		rr("DoorLeaf", b0, b1, math.min(t + side * 0.2, t + side * 0.32), math.max(t + side * 0.2, t + side * 0.32), y, y + h - 0.05, LEAFL)
+		return
+	end
 	local c0, c1 = t + side * 0.2, t + side * (0.2 + (a1 - a0) - 0.1)
 	-- the leaf stands open on its hinge (the a0 side, or a1 when hinge is 1), clear of the furniture
 	local hx = hinge == 1 and a1 - 0.14 or a0 + 0.02
 	rr("DoorLeaf", hx, hx + 0.12, math.min(c0, c1), math.max(c0, c1), y, y + h - 0.05, LEAFL)
+end
+
+-- (2026-12-17 review) A small room sign centred over a doorway a0..a1 in a wall centred on t (along X
+-- or Z), on the wall's `face` side (+1 or -1 across it), its foot `y` (just above the casing).
+local function roomSign(parent, alongX, t, a0, a1, y, face, text, width)
+	local mid, w = (a0 + a1) / 2, width or 2.4
+	local c0, c1 = t + face * 0.15, t + face * 0.2
+	local b0, b1 = math.min(c0, c1), math.max(c0, c1)
+	local p
+	if alongX then
+		p = R(parent, "RoomSign", mid - w / 2, b0, mid + w / 2, b1, y, y + 0.55, GRAPHITE)
+		words(p, face == 1 and FACE.S or FACE.N, { { text, WHITE_T, 0.2, 0.8, font = BRAND } }, 60)
+	else
+		p = R(parent, "RoomSign", b0, mid - w / 2, b1, mid + w / 2, y, y + 0.55, GRAPHITE)
+		words(p, face == 1 and FACE.E or FACE.W, { { text, WHITE_T, 0.2, 0.8, font = BRAND } }, 60)
+	end
+	p.CanCollide = false
+	return p
 end
 
 -- A desk monitor: the screen (its face to `f`) on a stand, its base centred at `at`.
@@ -1582,6 +1614,7 @@ function JN.office()
 	-- (every doorway is 3.0 wide, 2.86 clear past its open leaf: a player is 2 across)
 	wall(g, "Wall", true, OF.wc.x0 - 0.3, X1, OF.wc.z1, OF.wc.z1 + 0.3, FLOOR, GCEIL, { { -232.7, -229.7, FLOOR, DOORTOP - 0.4 } }, LINING)
 	doorway(g, true, OF.wc.z1 + 0.15, -232.7, -229.7, FLOOR, DOORTOP - 0.4 - FLOOR, -1, 1)
+	roomSign(g, true, OF.wc.z1 + 0.15, -232.7, -229.7, DOORTOP - 0.1, 1, "RESTROOM")
 	asset(g, "SawyerToilet", V(-229.6, FLOOR, OF.wc.z0 + 1.0), V(0, 0, 1))
 	asset(g, "SawyerVanity", V(OF.wc.x0 + 0.8, FLOOR, -817.8), V(1, 0, 0))
 
@@ -1661,7 +1694,10 @@ function JN.office()
 	local RM = OF.rooms
 	-- the control room's south wall (its door to the hall)
 	wall(u, "Wall", true, ST.x1 + 0.3, X1, ST.z1, ST.z1 + 0.3, UP, UCEIL, { { -239.4, -236.4, UP, UP + DH } }, LINING)
-	doorway(u, true, ST.z1 + 0.15, -239.4, -236.4, UP, DH, -1, 1)
+	-- (2026-12-17 review) its leaf folds back flat inside, east of the door: open square it stood in
+	-- front of the routes board and touched the first dispatch chair
+	doorway(u, true, ST.z1 + 0.15, -239.4, -236.4, UP, DH, -1, 1, true)
+	roomSign(u, true, ST.z1 + 0.15, -239.4, -236.4, UP + DH + 0.3, 1, "CONTROL ROOM", 2.7)
 	-- the south rooms: the hall's south wall with a door to each (3.0 wide, each leaf open against
 	-- a divider or the glass), the dividers, the WC's west wall
 	local doors = { { -252.3, -249.3, 1 }, { -248.6, -245.6, 0 }, { -236.3, -233.3, 1 }, { -230.0, -227.0, 1 } }
@@ -1669,6 +1705,9 @@ function JN.office()
 	for _, d in doors do table.insert(holes, { d[1], d[2], UP, UP + DH }) end
 	wall(u, "Wall", true, ST.x0 + 0.3, X1, RM.z0 - 0.3, RM.z0, UP, UCEIL, holes, LINING)
 	for _, d in doors do doorway(u, true, RM.z0 - 0.15, d[1], d[2], UP, DH, 1, d[3]) end
+	for i, name in { "RESTROOM", "BREAKROOM", "TRAINING ROOM", "MANAGER" } do
+		roomSign(u, true, RM.z0 - 0.15, doors[i][1], doors[i][2], UP + DH + 0.3, -1, name, i == 3 and 2.7 or 2.4)
+	end
 	R(u, "Wall", ST.x0, RM.z0 - 0.3, ST.x0 + 0.3, Z1, UP, UCEIL, LINING)
 	for _, x in { RM.wc[2], RM.staff[2], RM.training[2] } do R(u, "Divider", x - 0.15, RM.z0, x + 0.15, Z1, UP, UCEIL, LINING) end
 

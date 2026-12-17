@@ -99,7 +99,9 @@ function GrassService.Start()
 	terrain:SetMaterialColor(Enum.Material.Grass, GRASS)
 	terrain:SetMaterialColor(Enum.Material.LeafyGrass, SHORT_GRASS)
 
-	-- Bladeless ground under everything marked NoGrass (houses, garages, walks).
+	-- Bladeless ground under everything marked NoGrass (houses, garages, walks). Only inside the
+	-- grass area: outside it there is no terrain and no blades to keep off, and filling there would
+	-- lay lawn over Westbridge's lake, creek and sunken truck wells (found 2026-12-17).
 	local function clearUnder(top: number)
 		for _, item in Workspace:GetDescendants() do
 			if item:GetAttribute("NoGrass") == true then
@@ -110,15 +112,14 @@ function GrassService.Start()
 					cf, s = item.CFrame, item.Size
 				end
 				if cf and s then
-					fill(
-						terrain,
-						top,
-						cf.Position.X,
-						cf.Position.Z,
-						s.X + 1,
-						s.Z + 1,
-						Enum.Material.LeafyGrass
-					)
+					-- The footprint (plus 0.5 each side), clipped to the grass area.
+					local x0 = math.max(cf.Position.X - s.X / 2 - 0.5, -half)
+					local x1 = math.min(cf.Position.X + s.X / 2 + 0.5, half)
+					local z0 = math.max(cf.Position.Z - s.Z / 2 - 0.5, -half)
+					local z1 = math.min(cf.Position.Z + s.Z / 2 + 0.5, half)
+					if x1 > x0 and z1 > z0 then
+						fill(terrain, top, (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, Enum.Material.LeafyGrass)
+					end
 				end
 			end
 		end
@@ -186,6 +187,14 @@ function GrassService.Start()
 		-- Couldn't lower them: put the zones back level (tall blades, but nothing to fall into).
 		warn("[GrassService] couldn't lower the grass zones; keeping them level")
 		grow(top)
+	end
+
+	-- Westbridge's ground meets the grass area's north edge (z = -half). Smooth terrain slopes away
+	-- at an edge, which left a trench along the town line with a crack under Westbridge's ground
+	-- part. One more row of voxels north of the edge, at the lowered zones' height (under that part,
+	-- out of sight), keeps the lawn level right up to it (2026-12-17).
+	if Workspace:FindFirstChild("Westbridge") then
+		fill(terrain, top - SINK, 0, -half - 2, half * 2, DEPTH, Enum.Material.LeafyGrass)
 	end
 
 	-- Terrain is in place and level; hide the part ground it replaces.

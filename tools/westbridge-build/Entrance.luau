@@ -80,7 +80,10 @@ local CROSSINGS = {
 -- cross streets' asphalt: Gateway Drive and Commerce Way 32 wide since the 12.3 review (12-stud
 -- lanes for vans and box trucks); Market Street still the greybox 22
 local STREETS = { { -451, -419 }, { -786, -754 }, { -1051, -1029 } }
-local WALKZONES = { { -456, -414 }, { -791, -749 }, { -1056, -1024 } } -- the cross streets and their sidewalks
+-- the cross streets and their sidewalks; and (2026-12-17) the town line's taper, where Streets
+-- TownLine carries Maplewood's sidewalks on into these
+local WALKZONES = { { -456, -414 }, { -791, -749 }, { -1056, -1024 }, { -279, -242 } }
+local PAINT_FROM = -283 -- (2026-12-17) the bike lanes and edge lines start after the town line's taper
 local MEDIANS = { -- { z0, z1, planted }
 	{ -408, -380, true }, -- north of the bridge
 	{ -380, -341, false }, -- on the bridge: paved
@@ -787,7 +790,7 @@ function Entrance.boulevard()
 		WB.rect(road, "Asphalt", -24, p[1], 24, p[2], 0, ROAD_Y, L.asphalt)
 	end
 	local paint = WB.model(m, "Paint")
-	for _, p in gaps(-1215, -243, CROSSINGS) do
+	for _, p in gaps(-1215, PAINT_FROM, CROSSINGS) do
 		for _, s in { -1, 1 } do
 			WB.rect(paint, "BikeLane", math.min(s * 20, s * 24), p[1], math.max(s * 20, s * 24), p[2], ROAD_Y, ROAD_Y + 0.02, BIKE_GREEN)
 			WB.rect(paint, "EdgeLine", s * 19.8 - 0.18, p[1], s * 19.8 + 0.18, p[2], ROAD_Y, ROAD_Y + 0.03, L.paint)
