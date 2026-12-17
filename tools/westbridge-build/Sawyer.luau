@@ -1538,7 +1538,7 @@ function SW.build(name)
 	LIGHTS = 0
 	local m = f()
 	m:SetAttribute("Lights", LIGHTS)
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 SW.STORE, SW.SHED, SW.LANE, SW.WELL, SW.DOCKS, SW.LOT = STORE, SHED, LANE, WELL, DOCKS, LOT

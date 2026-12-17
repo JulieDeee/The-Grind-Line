@@ -1,14 +1,15 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 40,
-2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 42,
+2026-12-17): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.**, **approved and complete** (built in version
 32, refined in versions 34–36, final corrections in versions 37–38; the visual quality benchmark for
 Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Building Supply**,
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
-below; pictures 13–14). Next: site 8, the event equipment rental business, its concept shown to you
+below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
+(section 7). Next: site 8, the event equipment rental business, its concept shown to you
 first. The WB Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -934,6 +935,9 @@ job-site and contractor-account work. Pay and XP are as already written.
   - the 30- and 35-long box trucks use dock 2 only (clear, with less than 0.25 to spare);
   - no truck backs on in one sweep from the northbound half or U-turns round the island, as
     designed.
+- **Rules for the commercial delivery gameplay (2026-12-17):** when deliveries and pickups are
+  built, the 40-long pickup and trailer is routed in from Westbridge Loop northbound only, and the
+  30- and 35-long box trucks are sent to dock 2 only (master testing checklist, Q-D1 and Q-D2).
 - **Forklifts:**
   - both ways along the forklift lane, 0.5;
   - across the vehicle lane into the yard door, 0.5;
@@ -1577,6 +1581,25 @@ call or message at a time:
     version 38); the rise is Sawyer's 31 new images.
   - **The phone check** on a physical device is still outstanding.
   - **Tag:** `checkpoint-12-3-sawyer-approved`.
+- **Checkpoint, version 42 (2026-12-17), lettering draw distances** (approved 2026-12-16):
+  - **What:** each of Westbridge's 309 lettering panels stops drawing once its lettering is about
+    2 pixels tall, too small to read, so without a visible pop: outside at 480 × its line height
+    (at least 200 studs), inside at 400 × (at least 60). The business names, the monument, the dock
+    and truck-route boards, the van stalls and STOP (52) keep no limit. Nothing else changed.
+  - **How:** `tools/westbridge-build/SignDistance.luau`, applied by every builder's `build()`
+    (through `WB.finish`), so rebuilt and new buildings get it too. 0.07 seconds once at build;
+    nothing runs in play.
+  - **Draw calls** (the 14 fixed views, one playtest, shadows apart): 2,767 → 2,627 (−5%); the
+    lettering's own 1,235 → 1,098 (−11%). From above 502 → 466, Star Laundry's entrance 315 → 279,
+    Brightwater's entrance 249 → 225; views inside one building unchanged.
+  - **Frame time:** frame preparation 2.14 → 2.12 ms, no measurable change on this PC; the draw-call
+    saving is graphics work, which shows on a phone.
+  - **Memory:** unchanged (interface 38.6 → 38.5 MB, textures 197 → 196 MB).
+  - **Popping:** from 348 random camera spots, every sign stopped by size and still in plain sight
+    was under 2 pixels tall. A 250-stud limit indoors and a line-of-sight shortcut were tried and
+    dropped: both could stop some signs while still visible (performance guide, version 42).
+  - **The phone check:** master testing checklist Q3.
+  - **Tag:** `checkpoint-12-3-sign-distances`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -1622,6 +1645,10 @@ later, after its own design approval.
 
 ## 9. Still open (unchanged)
 
+- **Phone tests on a physical device:** kept in the master testing checklist, Part Q (each
+  finished building, Westbridge's streaming, the lettering distances).
+- **Rules for the commercial delivery gameplay:** Sawyer's trailer pickups enter northbound only and
+  its largest box trucks use dock 2 (master testing checklist, Q-D).
 - **Phone performance:**
   - Maplewood's (B1);
   - Westbridge's: streaming setting A measured with a full-size stand-in Westbridge (about

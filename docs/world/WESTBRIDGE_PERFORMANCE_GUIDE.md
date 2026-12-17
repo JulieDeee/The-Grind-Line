@@ -74,6 +74,72 @@ same tag.
 
 ## Results
 
+### Version 42 (2026-12-17): lettering draw distances (checkpoint)
+
+**What changed:** every lettering panel in Westbridge (309 `SurfaceGui`s) now stops drawing at the
+distance where its lettering is about **2 pixels tall** on a 1080-line screen (smaller still on a
+phone): too small to read, so it goes without a visible pop (approved 2026-12-16). Nothing else in
+the place changed. `tools/westbridge-build/SignDistance.luau` sets it; every builder applies it to
+the section it builds, so rebuilt and new buildings get it too.
+
+| Lettering | Panels | Stops drawing at |
+|---|---|---|
+| **No limit** | 52 | The business names, the Westbridge monument, the dock and truck-route boards, the van stalls, the STOP sign |
+| **Outside** | 140 | 480 × the line height, at least 200 studs: e.g. accessible parking 320–350, the bridge's MAPLE CREEK 700, the Commerce Park pylon 840, the truck route board 870 |
+| **Inside** | 117 | 400 × the line height, at least 60 studs: product and bin labels from 60, aisle signs about 480–620, the big boards up to 1,530 |
+
+**Rendering** (one playtest, the fixed views, shadows apart as always; run in the order new rule,
+no limits, new rule again, to check the session didn't drift):
+
+| View | Draw calls, no limits (lettering) | Draw calls, new rule (lettering) |
+|---|---|---|
+| Service Road, the docks | 266 (98) | 266 (98) |
+| Commerce Park from above | 502 (163) | **466 (129)** |
+| Keystone warehouse | 64 (13) | 64 (13) |
+| Brightwater entrance | 249 (149) | **225 (125)** |
+| Brightwater warehouse | 227 (129) | **210 (113)** |
+| Star Laundry entrance | 315 (170) | **279 (133)** |
+| Star Laundry wash floor | 161 (101) | **146 (86)** |
+| Copper Spoon entrance | 337 (183) | **325 (172)** |
+| Copper Spoon kitchen hall | 83 (26) | 83 (26) |
+| Copper Spoon tasting room | 128 (20) | 128 (20) |
+| Copper Spoon event studio | 73 (15) | 73 (15) |
+| Sawyer entrance | 179 (89) | 179 (89) |
+| Sawyer warehouse | 129 (63) | 129 (63) |
+| Sawyer timber shed | 54 (16) | 54 (16) |
+| **All 14 views** | **2,767 (1,235)** | **2,627 (1,098)** |
+
+- **140 fewer draw calls across the views (5%), 137 of them lettering (11%).** The views that look
+  across Commerce Park gain most; views inside one building, with its own labels close by, don't
+  change. The first new-rule run, made while the world was still loading, read 2,606; the repeat is
+  shown. Triangles are unchanged (lettering adds almost none).
+- **Frame time:** the time Roblox spends preparing each frame for drawing (MicroProfiler,
+  `RenderView` and `updateRenderQueue`, 15 frames at each view) averaged 2.14 ms with no limits and
+  2.12 ms with the new rule: no measurable difference on this PC. Whole-frame times can't be
+  compared here: Studio's window was in the background, which holds it at about 10 frames a second
+  whatever is drawn. Draw calls are work for the graphics chip and its driver, which is what phones
+  are short of, so the phone test is where it shows.
+- **Memory:** unchanged. Interface 38.6 → 38.5 MB, textures 197 → 196 MB, parts 34 MB. The lettering
+  stays loaded; only its drawing stops.
+- **Processing:** setting all 309 takes 0.07 seconds, once, when a section is built. `MaxDistance`
+  is an engine property: no script runs in play.
+- **Popping:** by its own size rule, a line stops at about 1.6 pixels outside and 1.9 inside (its
+  capitals about 1.1 and 1.3). From 348 random camera spots across Westbridge, standing and from the
+  air, every sign stopped by this rule that was still in plain sight was under 2 pixels tall.
+- **Two shortcuts tried and dropped:**
+  - Stopping every indoor sign at 250 studs saved more (2,766 → 2,516), but 77 indoor signs (the
+    Copper Spoon's tasting and events boards, Sawyer's inbound and outbound boards, aisle signs)
+    were still 3 to 12 pixels tall there, so they could blink off through a window.
+  - Tracing lines of sight out of each room to stop closed-in signs early missed narrow doorways
+    (Keystone's freezer sign showed 4.5 pixels tall through the cold dock's strip curtain), and the
+    thorough version took about four minutes per rebuild.
+- **Each new building** gets the same rule, so the saving grows as Commerce Park fills: from far
+  away, its small labels are never drawn.
+- **Screenshots:** none this time; Studio's viewport wasn't on screen.
+
+**On your phone:** row Q3 in the master testing checklist (lettering appears and disappears without
+a visible pop, names and street signs always there).
+
 ### Version 40 (2026-12-16): Sawyer Lumber & Building Supply approved (checkpoint)
 
 **Studio isn't a phone.** These figures compare one checkpoint with the next. The phone test on a
@@ -135,7 +201,8 @@ same build, saved again after the clearance check.
   - **Possible fix, for your decision:** a draw distance on small lettering (product labels,
     station labels, notices), so it's drawn only when a player is near enough to read it. Big
     signs would keep a long distance. It would cut the UI pass in every view district-wide, but it
-    changes what shows at a distance, so it needs your approval.
+    changes what shows at a distance, so it needs your approval. **Approved 2026-12-16 and done in
+    version 42** (above).
 - **Triangles:** the Copper Spoon entrance (687,000 → 718,000) and tasting room (287,000 →
   330,000) read higher than at version 38 in this run, though those rooms haven't changed. The
   entrance has read between 615,000 and 718,000 across checkpoints with little change in between;

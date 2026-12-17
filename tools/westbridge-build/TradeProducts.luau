@@ -451,6 +451,7 @@ function TP.writeBoard(model, title, entries)
 	local board = model:FindFirstChild("Board")
 	if not board then return end
 	local old = board:FindFirstChild("Lettering")
+	local keep = old and old.MaxDistance or 0 -- its draw distance (SignDistance), kept on a rewrite
 	if old then old:Destroy() end
 	model:SetAttribute("Title", title)
 	model:SetAttribute("Entries", table.concat(entries, "\n"))
@@ -514,6 +515,14 @@ function TP.writeBoard(model, title, entries)
 		y += step
 	end
 	gui.Parent = board
+	-- stop drawing the lettering once it is too small to read (SignDistance), as everywhere in Westbridge;
+	-- the title's size sets the distance, so a rewritten board keeps the one it had
+	if keep > 0 then
+		gui.MaxDistance = keep
+	else
+		local okSD, SD = pcall(require, script.Parent:FindFirstChild("SignDistance"))
+		if okSD and SD then SD.apply(gui) end
+	end
 	return gui
 end
 

@@ -887,7 +887,7 @@ function LN.build(name)
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 LN.B, LN.WELL, LN.DOCKS = B, WELL, DOCKS

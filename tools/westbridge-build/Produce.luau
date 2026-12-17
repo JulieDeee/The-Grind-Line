@@ -896,7 +896,7 @@ function Produce.build(name)
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 Produce.B, Produce.WELL, Produce.DOCKS = B, WELL, DOCKS

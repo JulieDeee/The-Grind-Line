@@ -1,11 +1,11 @@
-# Master testing checklist: Milestones 3 to 11
+# Master testing checklist: Milestones 3 to 12
 
 Every verification still open from Milestone 4 (Living Maplewood) and Milestone 5 (Shopping,
 inventory and equipment), in one list, so each system is tested once. Milestone 5A (Community
 Events) is added as it's built, in Part F; Milestone 6 (the Garage and the bicycle) in Part G;
 the level unlocks in Part H; Milestone 7 (lifestyle) in Part I; Milestone 7A (bicycle cargo and
 delivery routes) in Part J; Milestone 7B (the phone) in Part K; Milestone 8 (social and community)
-in Part L; Milestones 9 to 11 in Parts M, N and O.
+in Part L; Milestones 9 to 11 in Parts M, N and O; Milestone 12 (Westbridge) in Part Q.
 
 Phase 5.5 is **paused** (2026-12-12) while Milestone 5A goes ahead. Nothing in Parts A to D is
 marked passed unless it was tested.
@@ -1016,6 +1016,41 @@ Details: `docs/gameplay/PERFORMANCE_RESULTS_2026-12-14.md`.
 | P6 | Cash or stars change while the phone is lowered | The open app shows the new number when you raise the phone | ✅ Studio (2026-12-14: Bank open at $1,234, phone lowered, cash set to $5,678, phone raised: $5,678 shown, the old amount nowhere) · ⏳ phone |
 | P7 | Memory over a long session on a low-memory phone | Can now fall when the phone runs short | ⏳ phone |
 | P8 | (your call, 15%) The north tree line from the street, the park and the air | Still a full, natural wooded row; no gaps | ✅ Studio (23 hidden back-row trees moved to storage; same five cameras) · ⏳ phone |
+
+## Part Q: Milestone 12, Westbridge
+
+Added 2026-12-17. Each Commerce Park building's own checks (concept, build, corrections, approval,
+performance, checkpoint) are in the building completion checklist in
+[MILESTONE_12_3_PLAN.md](../world/MILESTONE_12_3_PLAN.md) (section 8); its performance figures are
+in [WESTBRIDGE_PERFORMANCE_GUIDE.md](../world/WESTBRIDGE_PERFORMANCE_GUIDE.md). This part keeps the
+tests only a physical phone can do, and the rules the future commercial delivery gameplay must
+follow.
+
+### Q-A. Claude in Studio (one player)
+
+| # | What | Result |
+|---|---|---|
+| Q-A1 | Lettering draw distances (approved 2026-12-16): every sign's lettering stops at about 2 pixels tall; business names, the monument, the dock and truck-route boards and STOP keep no limit | ✅ 2026-12-17, Studio, version 42: 309 panels set (52 no limit, 140 outside, 117 inside); 2,767 → 2,627 draw calls across the 14 fixed views, frame preparation and memory unchanged; from 348 random camera spots, every sign stopped by size and still in plain sight was under 2 pixels |
+
+### Q-C. Still to test (⏳): your part, on a physical phone
+
+The Device Simulator and Studio never stand in for these.
+
+| # | What | Expected | Status |
+|---|---|---|---|
+| Q1 | Each finished Commerce Park building on the phone, in the published Grind Line Test: WB Produce, Keystone Foods, Brightwater Linen, Star Laundry, The Copper Spoon, Sawyer Lumber & Building Supply. Walk round the outside, through the front and the warehouse; Developer Console (`/console` in chat), Memory tab | Steady frame rate, no stutter coming into each building, memory noted against the Maplewood route (O2) | ⏳ |
+| Q2 | Westbridge on the phone: streaming setting A, the route from Maplewood into Westbridge and round Commerce Park (WESTBRIDGE_STREAMING_TEST.md; re-measured at each major construction checkpoint) | Loads as you go, no buildings popping in close by, frame rate and memory noted | ⏳ |
+| Q3 | Sign lettering on the phone (version 42's draw distances): walk and ride along Commerce Way and the Service Road, and look across Commerce Park from the Westbridge Loop | Small lettering fades in and out unnoticed: no visible pop or flicker. Business names, the monument, street, parking and truck-route signs are there whenever they're readable | ⏳ |
+
+### Q-D. Rules for the commercial delivery gameplay (respect these when it's built)
+
+Found in the clearance checks (MILESTONE_12_3_PLAN.md, "Sawyer built", clearance). Delivery
+routes, pickups and dock assignments must follow them; each is tested when the gameplay exists.
+
+| # | Rule | Why | Status |
+|---|---|---|---|
+| Q-D1 | **Sawyer: the 40-long pickup and trailer comes in northbound only.** It enters the timber shed lane from Westbridge Loop northbound (a right turn in), runs through the lane and leaves by the Service Road. It is never routed in southbound | Southbound, the left turn in isn't clear for a rig that long. Northbound it clears with less than 0.25 to spare; through the lane 0.25; out, less than 0.25 | ⏳ Not built (a routing rule for when trailer pickups exist) |
+| Q-D2 | **Sawyer: the largest box trucks (30 and 35 long) use dock 2 only.** Sawyer's 18.5-long truck and 24-long box trucks may use either dock. Every truck comes north on the Service Road, backs on from the road's southbound half and leaves south; none backs on in one sweep from the northbound half or U-turns round the island | Backing onto dock 1, the 30- and 35-long trucks don't clear; onto dock 2 they clear with less than 0.25 to spare | ⏳ Not built (a dock assignment rule for when deliveries to Sawyer exist) |
 
 ## Part E: deferred
 

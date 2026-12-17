@@ -372,4 +372,12 @@ function WB.countParts(inst)
 	return n
 end
 
+-- Finish a built section: give its lettering draw distances (SignDistance: each sign stops drawing
+-- once it is too small to read), then count its parts. Every builder's build() ends with it.
+function WB.finish(m)
+	if not m then return 0 end
+	require(script.Parent.SignDistance).apply(m)
+	return WB.countParts(m)
+end
+
 return WB

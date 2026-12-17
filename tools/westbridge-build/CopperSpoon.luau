@@ -1769,7 +1769,7 @@ function CS.build(name)
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 CS.B, CS.COURT, CS.VANS = B, COURT, VANS

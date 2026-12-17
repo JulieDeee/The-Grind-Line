@@ -472,7 +472,7 @@ function TownHall.build()
 	task.wait()
 	interior(m)
 	grounds(m)
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 return TownHall

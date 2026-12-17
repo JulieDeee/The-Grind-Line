@@ -540,7 +540,7 @@ function CP.build(name)
 	local fn = SECTIONS[name]
 	assert(fn, "unknown section " .. tostring(name))
 	local m = fn()
-	return m, m and WB.countParts(m) or 0
+	return m, m and WB.finish(m) or 0
 end
 
 return CP

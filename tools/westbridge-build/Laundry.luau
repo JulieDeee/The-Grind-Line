@@ -904,7 +904,7 @@ function SL.build(name)
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 SL.B, SL.WELL, SL.DOCKS = B, WELL, DOCKS

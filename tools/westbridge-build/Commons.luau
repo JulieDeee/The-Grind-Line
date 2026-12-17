@@ -902,7 +902,7 @@ function Commons.build(name)
 	local fn = SECTIONS[name]
 	assert(fn, "unknown section " .. tostring(name))
 	local m = fn()
-	return m, WB.countParts(m)
+	return m, WB.finish(m)
 end
 
 Commons.LAKE, Commons.LOOP, Commons.LAWN, Commons.PLAZA, Commons.BAND = LAKE, LOOP, LAWN, PLAZA, BAND
