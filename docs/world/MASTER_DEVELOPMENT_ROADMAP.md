@@ -328,19 +328,33 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; location Needs approval; documentation only, not built)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 Approved 2026-12-16; the yard for Class A and Class B Needs approval; documentation only, not built)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
-a training warehouse, two loading docks, a training fleet (box trucks and vans) and an outdoor
-maneuvering yard sized from the real CDL skills test. The full proposal is in
-[TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), with the picture
-[15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg).
+a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
+from the real CDL skills test. The plan is
+[TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), with the pictures
+[16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg) (the yard, for approval)
+and [15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg) (the
+location).
 
-- **Proposed location (Needs approval):** a new site 36, the empty strip between Westbridge Loop
-  and the world's west edge, beside Commerce Park: x −698..−594, z −876..−460, 104 × 416. Nothing
-  has to move. Its truck gate faces Commerce Way across the Loop.
-- **Once approved:** it replaces the training annex at the Enterprise Center (site 16a) as the
-  forklift course's home, and gives "commercial driving" its home.
+- **Location (Approved 2026-12-16):** site 36, the strip between Westbridge Loop and the world's
+  west edge: x −698..−594, z −876..−460, 104 × 416.
+  - It's part of Commerce Park, whose district now runs from the world's edge (x −700) to x −200.
+  - Also approved: the separate gates for cars and trucks, the buffer to the homes, the shared
+    forklift and driving training, and the fence and planting along the world's edge.
+- **Site 16a released (Approved 2026-12-16):** the academy replaces the Enterprise Center's
+  training annex as the forklift course's home, and gives commercial driving its home.
+- **Class A and Class B (Needs approval):** a fleet of 2 vans, 2 box trucks and 2 **city**
+  tractor-trailers (a day cab with a 33-ft trailer).
+  - Every move was checked with a truck turning simulator: the gates, the inspection bay, both
+    docks, the skills pad and the fleet bays.
+  - It all fits in 104 × 416 once the yard is rearranged inside the site: the building and
+    warehouse joined, a one-way yard with a covered inspection and securement bay, a pad of two
+    long lanes and a six-bay fleet shed.
+  - Highway tractor-trailers (48- or 53-ft trailers) don't fit.
+  - Commerce Park's square street corners take vans and box trucks but not tractor-trailers, so
+    Class A practice stays in the yard. Rounded kerbs are only an option.
 - **Unchanged:** one forklift course and one Certified Forklift Operator credential; no new
   gameplay; pay, XP, Maplewood and Server Authority as they are.
 
@@ -432,16 +446,12 @@ is in [FUTURE_PROPERTY_BACKLOG.md](FUTURE_PROPERTY_BACKLOG.md).
 
 ### Vocational training and certification (Approved 2026-12-16; space reserved, mechanics not built)
 
-**Where:** a practical training annex at the **Westbridge Enterprise Center** (site 16).
-- It's reserved in Grind Line Test's greybox as **site 16a, "Training annex (reserved)"**, beside
-  the Enterprise Center on its west side (North Avenue runs close behind it, so there's no room at
-  the rear).
-- **The space:**
-  - a 60 × 42 training hall;
-  - a covered link to the Enterprise Center;
-  - a training yard with a dock door;
-  - a gate onto North Avenue.
-- It took the east half of an unassigned infill block. Nothing else moved.
+**Where (changed 2026-12-16):** the **Westbridge Transportation & Logistics Academy**, site 36 in
+Commerce Park (the section above and [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)).
+- It has a training warehouse, two docks, a training fleet and a maneuvering yard.
+- **The training annex at the Enterprise Center (site 16a) is released.** It was reserved beside
+  the Enterprise Center as a 60 × 42 hall with a small yard. It goes back to an unassigned
+  Downtown infill block. Its greybox blocks in Grind Line Test stay until that area is built.
 
 **The first course: forklift certification.**
 1. **Basic controls:** driving, steering and raising and lowering the forks.
@@ -623,7 +633,7 @@ Customizable ringtones, as the first part of a phone personalization system. Not
 | 12.3a | Westbridge Commons infrastructure | Built (Grind Line Test version 21): lake, cycling loop, event lawn and bandstand, club plaza, paths, planting, crosswalks, Town Hall. Three weeping willows added at the lake after the review (version 24). **Version 25:** the lake reshaped inside the same basin (curved corners, points and coves), reeds and grasses along about 35% of the shore, muted blue-green water with fainter ripples (for review) |
 | 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard**. **Version 25 (for review):** the creek reshaped with gentle bends and varying width, grass clusters along about 35% of the banks, trees on both sides with open spaces, a landscaped buffer before Commerce Park, muted blue-green water; the trail curves with the creek; roads in the approved warm charcoal asphalt |
 | 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | Built (version 23); roads widened for trucks; neutral grey aprons and painted accessible stalls after the review. Room for future traffic lights and turning lanes checked and reserved without road rebuilding (UPGRADE_BACKLOG.md) |
-| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours**. **Interior approved 2026-12-16**, then refined: grey industrial concrete floor, printed produce cartons on slatted pallets, the shared forklift and pallet jack (to become operational later, section 6), a hanging RECEPTION sign, and the forklift parked in a marked bay. Aisles, staging lanes and docks checked against the warehouse standard. The Enterprise Center's training annex is reserved as site 16a (section 8) |
+| 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours**. **Interior approved 2026-12-16**, then refined: grey industrial concrete floor, printed produce cartons on slatted pallets, the shared forklift and pallet jack (to become operational later, section 6), a hanging RECEPTION sign, and the forklift parked in a marked bay. Aisles, staging lanes and docks checked against the warehouse standard. The Enterprise Center's training annex was reserved as site 16a (section 8); released 2026-12-16 for the Transportation & Logistics Academy (site 36) |
 | 12.3f | The other seven Commerce Park buildings | Creek, trail and lake approved 2026-12-16. **Keystone Foods** (site 31, wholesale food distribution) built in versions 26–28 and **approved 2026-12-16** as the quality benchmark: charcoal ribbed-metal warehouse on a red brick base, navy band with a gold keystone, sawtooth roof, two-storey brick office block with will call, four docks (one for cold goods) and a fleet door, freezer and cooler, racking with aisles 13 wide, finished offices upstairs, aisle signs for order picking, 1,595 parts and 26 lights. **Brightwater Linen** (site 32, linen rental, supply and distribution) built in version 29 and **approved as built 2026-12-16**: white precast panels, a silver barrel-vault roof with teal arches and skylights, a loading court with three docks (soiled in, clean out) and a van door, linen racking with aisle signs, a two-storey glass entrance, 1,284 parts and 28 lights. No washing at Brightwater: site 6, the commercial laundry, processes its linen (section 6, "Linen and laundry partnership"). **Star Laundry** (site 6, the commercial laundry processing plant, Brightwater's partner) built in version 30 and **approved and complete 2026-12-16** (approval checks for clearance, clean/soiled separation, the transfer runs and station labels in version 31; the steam approved and culled beyond 300 studs): a buff-brick daylight factory with cobalt steel windows, a clerestory monitor and steam stacks, a red-star brand and a vertical LAUNDRY blade sign; three docks (soiled in, clean out) and a linen transfer door facing Brightwater; a barrier wall between the soiled and clean sides with four pass-through washers, five dryers, a flatwork ironer, folding and packing; a two-storey front office with the drop-off counter; 1,609 parts and 24 lights. **The Copper Spoon Catering Co.** (site 7, an upscale catering company rather than another warehouse): concept approved 2026-12-16 and built in version 32; the architecture, exterior, landscaping, identity and copper roof approved as built, and your refinements made in versions 34–36 and your final corrections in versions 37–38, **approved and complete 2026-12-16** (version 38, tag `checkpoint-12-3-copper-spoon-approved`; the visual quality benchmark for Westbridge's hospitality businesses; the approved place setting at all 14 places, its five tableware models shared for future restaurants, hospitality businesses and event venues; the final corrections: one trial place setting with new generated stemware and cutlery, shown before it is copied; the dinnerware display on separate stands; upholstered conference chairs, a framed screen and menu samples in the meeting room; lockers with doors, neutral flooring, a new table and bench and a compact kitchenette in the staff room. The refinements: the van's livery on both sides, the tasting room's place settings and plated dishes, the event studio's ivory wall and raised cakes, plain and decorated cakes and cupcakes ready for the future baking jobs, the truck turning paths, the meeting room and staff room aisles): an ivory limestone front house under a copper mansard (the tasting room, lobby, event design studio and offices upstairs) and a charcoal-brick kitchen hall (the pastry kitchen with cake and cupcake decorating stations, plating, dispatch, the main kitchen with one cooking island, the dish room, stores and receiving), a covered van court with a catering van in its livery, the terrace, dogwoods, bay trees and herb garden; the accessible parking space moved opposite the entrance; every workstation labelled, with timers on the equipment that runs by itself; 2,435 parts (424 of them the two dogwoods) and 17 lights; the dogwoods and landscaping kept until the district-wide performance pass; the phone test outstanding. **Next: site 9, Sawyer Lumber & Building Supply: its concept, site plan with every vehicle route and ground plan are shown for your approval (pictures 13–14 in MILESTONE_12_3_PLAN.md).** Each next design shown to you first. Progress per building: the building completion checklist in [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md) (section 8). Performance is measured at each checkpoint with [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md) |
 | 12.4 onward | Westbridge construction, levels 11–20, area by area | Proposed |
 | Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |

@@ -72,7 +72,7 @@ inventory to be approved.
 | Area | Where | Size | What it's for (levels) |
 |---|---|---|---|
 | **Westbridge Commons** | the gateway, both sides of the boulevard (x −200 to 200, z −420 to −680) | 400 × 260 | The civic green you arrive into: Town Hall and municipal offices, the green, a bandstand and event lawn, and the club plaza. Community Center errands (municipal documents, event rentals) start here (11–12) |
-| **Commerce Park** | west of the Commons (x −600 to −200, z −420 to −880) | 400 × 460 | Suppliers and warehouses: the produce distributor, clothing wholesaler, bicycle parts supplier, hardware warehouse, printer and event rentals. The **first Westbridge work** (Level 11 pickups for Maple Market, Threads, Spoke & Pedal, Hartwell Hardware and the Community Center). It's the closest area to Maplewood, so early bicycle trips stay short |
+| **Commerce Park** | west of the Commons (x −700 to −200, z −420 to −880; extended west to the world's edge on 2026-12-16 for site 36) | 500 × 460 | Suppliers and warehouses: the produce distributor, clothing wholesaler, bicycle parts supplier, hardware warehouse, printer and event rentals. The **first Westbridge work** (Level 11 pickups for Maple Market, Threads, Spoke & Pedal, Hartwell Hardware and the Community Center). It's the closest area to Maplewood, so early bicycle trips stay short. West of the Loop: the Transportation & Logistics Academy (site 36, [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) |
 | **Motor Row** | east of the Commons (x 200 to 600, z −420 to −770) | 400 × 350 | A car dealership, a **commercial vehicle dealer** (cargo vans, Level 13), auto service and detailing, a fuel station and car wash. It sits on Gateway Drive, the first street in |
 | **Downtown Westbridge** | both sides of the boulevard, north of the Commons (x −200 to 200, z −680 to −1,360) | 400 × 680 | Shops and the bank branch, restaurant row, **Bridge Square** (the central plaza), the **Westbridge Enterprise Center** (career and training, provisional name in `Config/CareerCenters`), office towers (the new skyline), a hotel and event venue |
 | **Business District** | east of Downtown (x 200 to 600, z −770 to −1,360) | 400 × 590 | Small business premises (**start a business, Level 15**), office buildings (commercial cleaning contracts), a business park (first employees, 16), business services (registrar, business bank, co-working) and a corporate campus (**recurring contracts, 19**) |
@@ -122,6 +122,7 @@ Numbers match picture 4. The sizes are planning figures; each one is settled whe
 | 33 | Clothing wholesaler (kept) | Downtown | −118, −950 | Threads (Miss Harper) stock |
 | 34 | Bicycle parts supplier (kept) | Downtown | 118, −818 | Spoke & Pedal (Mr. Cooper) parts |
 | 35 | Printing company and sign shop (kept) | Downtown | −118, −823 | Community Center print, business signs |
+| 36 | Transportation & Logistics Academy (added 2026-12-16) | Commerce Park, west of the Loop | −646, −668 | Forklift and commercial driving training (Class A and B), x −698..−594, z −876..−460 |
 
 ## 6. Estimated travel times
 

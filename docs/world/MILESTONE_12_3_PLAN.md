@@ -987,6 +987,11 @@ distribution contracts.
   - an **office front** at the street corner with its name;
   - a **service entrance** (a staff door) beside the docks;
   - a **pickup counter** inside the office front, where bicycle and on-foot jobs start.
+- **Site 36, west of the Loop (added 2026-12-16):** the Westbridge Transportation & Logistics
+  Academy, on the strip between Westbridge Loop and the world's edge (x −698..−594,
+  z −876..−460). It's part of Commerce Park: the district now runs from the world's edge (x −700)
+  to x −200. It's a training site, not one of the eight businesses, and isn't built in 12.3. Its
+  plan is [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md).
 
 **Site numbers:** sites 5–10 are re-used, and **31 and 32 are new**. The greybox's clothing
 wholesaler, bicycle parts supplier and printer leave Commerce Park, as your list says. Threads and
@@ -1002,6 +1007,7 @@ Spoke & Pedal stay connected through the new businesses (section 4).
 | 32 | **Linen supply** | east, z −556..−650 | 100 × 60 × 26 | 3 dock doors |
 | 8 | **Event equipment rental** | east, z −656..−754 | 110 × 60 × 28, with a showroom front | 3 dock doors |
 | 10 | **Commercial logistics and warehousing** | east, z −786..−880 | 150 × 54 × 32 (cross-dock) | 6 dock doors on Commerce Way's side, 2 on the Service Road |
+| 36 | **Transportation & Logistics Academy** (training, not a Level 11 business) | west of the Loop, x −698..−594, z −460..−876 | an academy building and a training warehouse joined, 48 × 96, at the north end; the yard, skills pad, inspection bay and fleet shed to the south | 2 docks for box trucks and tractor-trailers, a ground-level door |
 
 **What every commercial building has** (functional, not painted on):
 - **Loading docks:** dock height 4 above the apron, roll-up doors 12 wide × 14 high, bumpers, a
@@ -1045,9 +1051,10 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 | **Aisle signs** (since Keystone Foods) | Numbered at both ends of every picking aisle, hung above 17 |
 | **Dock shelters** (since Keystone Foods) | Soft, not solid, so a truck backs onto the bumpers |
 
-**Training:** one forklift course and one Certified Forklift Operator credential (the Enterprise
-Center's training annex) cover every Commerce Park warehouse. No warehouse gets its own training
-system (confirmed 2026-12-16).
+**Training:** one forklift course and one Certified Forklift Operator credential cover every
+Commerce Park warehouse. No warehouse gets its own training system (confirmed 2026-12-16). The
+course is taught at the Westbridge Transportation & Logistics Academy (site 36, approved
+2026-12-16), which replaces the Enterprise Center's training annex (site 16a, released).
 
 **Checked at WB Produce (2026-12-16):**
 - the three 11-wide aisles are clear end to end;
@@ -1467,6 +1474,10 @@ device and stays open for every building until then.
 | 9 | Sawyer Lumber & Building Supply | **Shown for your approval** (pictures 13–14) | — | — | — | — | — | — |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
+| 36 | Transportation & Logistics Academy (training) | Location approved 2026-12-16; the yard for Class A and Class B **shown for your approval** (picture 16 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
+
+Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It's built
+later, after its own design approval.
 
 ## 9. Still open (unchanged)
 
@@ -1495,3 +1506,6 @@ device and stays open for every building until then.
    allowance, the new-customer bonus.
 6. **Separately: the introductions:** the order, the drafts, and new names and portraits.
 7. **Westbridge open to everyone to explore, with work from Level 11.**
+8. **Site 36, the academy's yard for Class A and Class B** (picture 16 in
+   [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)): the layout, the city tractor-trailers,
+   and Class A road practice kept in the yard.

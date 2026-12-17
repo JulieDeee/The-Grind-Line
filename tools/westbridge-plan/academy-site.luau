@@ -1,4 +1,5 @@
--- (PROPOSED, for approval) Westbridge Transportation & Logistics Academy: where it goes.
+-- (APPROVED 2026-12-16) Westbridge Transportation & Logistics Academy: where it goes. Its yard zoning
+-- (scaled for box trucks) is replaced by academy-yard.luau, picture 16, for Class A and Class B.
 -- Draws one sheet: Commerce Park and the land west of Westbridge Loop with the candidate sites, the
 -- recommended site's zoning (the yard, the training warehouse, the docks, the trucks, the classrooms),
 -- the gates and truck routes, a key map of all of Westbridge, and the comparison of the candidates.
@@ -146,9 +147,9 @@ end
 
 ------------------------------------------------------------------------------------------------
 local sh = sheet(1760, 1530)
-sh.text(20, 36, "Westbridge Transportation & Logistics Academy: proposed location, for approval", 22, 'font-weight="700"')
+sh.text(20, 36, "Westbridge Transportation & Logistics Academy: the location, approved 2026-12-16", 22, 'font-weight="700"')
 sh.text(20, 60, "Forklift training and commercial driving (CDL) in one academy, sharing a training warehouse, loading docks, training trucks and an outdoor maneuvering yard.", 12.5, 'fill="#444"')
-sh.text(20, 79, "Recommended: the empty land between Westbridge Loop and the world's west edge (A, site 36). Nothing is built, and there is no new gameplay, pay or XP. Drawn to scale; north is up.", 12.5, 'fill="#444"')
+sh.text(20, 79, "Approved: the empty land between Westbridge Loop and the world's west edge (A, site 36), now part of Commerce Park. The yard zoning here is replaced by picture 16 (Class A and Class B). Nothing is built.", 12.5, 'fill="#444"')
 
 -- Panel 1: Commerce Park and the land west of the Loop -------------------------------------------
 local X0, Z0, X1, Z1 = -724, -964, -184, -404
@@ -264,7 +265,7 @@ end
 local QX0, QZ0, QX1, QZ1 = -708, -884, -584, -440
 local S2 = 2.45
 local L2, T2 = 906, 112
-sh.text(L2, 102, "A: site 36, zoned (to scale)", 15, 'font-weight="700"')
+sh.text(L2, 102, "A: site 36, first zoning (replaced by picture 16)", 15, 'font-weight="700"')
 local g = panel(sh, L2, T2, QX0, QZ0, S2)
 g.rect(QX0, QZ0, QX1, QZ1, C.grass)
 g.rect(QX0, QZ0, EDGE, QZ1, "url(#void)")

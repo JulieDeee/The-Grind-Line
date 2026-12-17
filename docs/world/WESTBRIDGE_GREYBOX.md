@@ -17,8 +17,13 @@ its own construction phase.
 - **Kept as future businesses** on new Downtown sites 33–35: the clothing wholesaler, bicycle parts
   supplier and printing company, which keep their Maplewood connections. Their exact positions are
   proposed and settled in their construction phases.
-- **35 sites in all.** The greybox labels in Grind Line Test still show the old Commerce Park names
+- **36 sites in all.** The greybox labels in Grind Line Test still show the old Commerce Park names
   until that area is built.
+- **Added 2026-12-16: site 36,** the Transportation & Logistics Academy, on the strip between
+  Westbridge Loop and the world's edge ([TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)).
+  Commerce Park now runs west to the world's edge. The greybox has no block for it, and its
+  boundary kerb at x −600 moves when the academy is built. **Site 16a**, the training annex
+  reserved beside the Enterprise Center, is released.
 
 **Still open:**
 - **Phone performance:** stays open until real phone measurements are recorded (section 9).
@@ -119,6 +124,7 @@ roadmap (levels 11–20); pay, XP, prices and job details still need your approv
 | 33 | Clothing wholesaler (relocated, kept) | Downtown, west of Market Street (infill block at −118, −950) | Wholesale | Threads (Miss Harper) stock; a future business | 12+ (proposed) | block 145 × 149 | loading bay off the side street |
 | 34 | Bicycle parts supplier (relocated, kept) | Downtown, east of Market Street (infill block at 118, −818) | Wholesale | Spoke & Pedal (Mr. Cooper) parts; near the Commons cycling loop | 12+ (proposed) | block 145 × 64 | loading bay, bike racks |
 | 35 | Printing company and sign shop (relocated, kept) | Downtown, west of Market Street (infill block at −118, −823) | Supplier | Community Center flyers and print; signs for new businesses | 12+ (proposed) | block 145 × 74 | loading bay |
+| 36 | Transportation & Logistics Academy (added 2026-12-16) | Commerce Park, west of the Loop (x −698..−594, z −876..−460) | Training | Forklift course and commercial driving (Class A and B); no new gameplay yet | later (proposed) | academy and training warehouse 48 × 96 | yard 97 × 330: docks, skills pad, inspection bay, fleet shed |
 
 Unnumbered **infill** blocks (light grey) line Downtown's streets so they read as streets. Nothing is
 planned in them yet; they're spare sites for later.
