@@ -90,8 +90,14 @@ end
 local SMALL = { collide = false, shadow = false }
 EK.Look = {
 	-- (the Fabric material greys light colours at this scale: light textiles are smooth)
-	linen = look(rgb(250, 248, 242)), -- ivory cloth
+	linen = look(rgb(250, 248, 242)), -- white cloth
 	top = look(rgb(252, 251, 248)),
+	-- (approved 2026-12-17) the tablecloths for event gameplay, both smooth: the ivory of Lakeside's
+	-- wedding display (a shade deeper than the porcelain, so plates, glasses and napkins read on it)
+	-- and a black for corporate events and evening celebrations, with a faint satin sheen (the
+	-- Fabric material turned a black cloth a rough dark brown)
+	ivory = look(rgb(238, 230, 214)),
+	onyx = look(rgb(24, 24, 27), Enum.Material.SmoothPlastic, { reflectance = 0.04 }),
 	steel = look(rgb(196, 200, 204), Enum.Material.Metal),
 	frame = look(rgb(150, 154, 158), Enum.Material.Metal),
 	black = look(rgb(30, 30, 32), Enum.Material.Fabric), -- stage skirting
@@ -108,6 +114,9 @@ EK.Look = {
 	paper = look(rgb(250, 250, 247), Enum.Material.SmoothPlastic, SMALL),
 }
 local LK = EK.Look
+-- The tablecloths a venue or an event job picks from: pass one as both `cloth` and `top`
+-- (EK.roundTable, EK.weddingTable, EK.banquetTable), or as a conference row's `cloth`.
+EK.Cloth = { ivory = LK.ivory, black = LK.onyx, white = LK.linen }
 
 -- A piece from GrindLineAssets, its base centred at `at`, its front facing `facing` (Hospitality.prop:
 -- mode "solid", "soft" (walk-through) or "tiny" (walk-through, no shadow); `fit` scales it so its
@@ -516,7 +525,7 @@ function EK.saveLibrary(assets)
 	end
 	local O, S = V(0, 0, 0), V(0, 0, -1)
 	keep("EventSetWeddingTable", "Wedding table for six: fitted ivory cloth, chiavari chairs, place settings, centrepiece", function(m)
-		EK.weddingTable(m, O, 0, { napkin = rgb(236, 190, 190) })
+		EK.weddingTable(m, O, 0, { napkin = rgb(236, 190, 190), cloth = LK.ivory, top = LK.ivory })
 	end)
 	keep("EventSetConferenceRow", "Conference row: dressed 8-stud table, four banquet chairs, notepads and water", function(m)
 		EK.conferenceRow(m, V(-4, 0, 0), V(4, 0, 0), 0, 4, S, { cloth = look(rgb(94, 43, 92)), runner = look(rgb(217, 192, 140), Enum.Material.Metal, SMALL) })
@@ -525,10 +534,16 @@ function EK.saveLibrary(assets)
 		EK.cocktailGroup(m, { V(-3, 0, 0), V(3, 0, 0), V(0, 0, 4) }, 0)
 	end)
 	keep("EventRoundTable", "Round banquet table for six, fitted floor-length ivory cloth", function(m)
-		EK.roundTable(m, O, 0, 3.0)
+		EK.roundTable(m, O, 0, 3.0, LK.ivory, LK.ivory)
+	end)
+	keep("EventRoundTableBlack", "Round banquet table for six, fitted floor-length black cloth (corporate events, evening celebrations)", function(m)
+		EK.roundTable(m, O, 0, 3.0, LK.onyx, LK.onyx)
 	end)
 	keep("EventBanquetTable", "Banquet table 6 x 2.5, fitted floor-length ivory cloth", function(m)
-		EK.banquetTable(m, CFrame.new(), 6, 2.5, { cloth = LK.linen })
+		EK.banquetTable(m, CFrame.new(), 6, 2.5, { cloth = LK.ivory, top = LK.ivory })
+	end)
+	keep("EventBanquetTableBlack", "Banquet table 6 x 2.5, fitted floor-length black cloth (corporate events, evening celebrations)", function(m)
+		EK.banquetTable(m, CFrame.new(), 6, 2.5, { cloth = LK.onyx, top = LK.onyx })
 	end)
 	keep("EventFoldingTable", "Folding banquet table 6 x 2.5, bare white top on leg frames", function(m)
 		EK.banquetTable(m, CFrame.new(), 6, 2.5)
@@ -573,8 +588,7 @@ function EK.saveLibrary(assets)
 		end
 	end)
 	keep("EventSetGalaTable", "Luxury gala table for eight: black floor-length cloth, gold chiavari chairs, champagne napkins, rose centrepiece", function(m)
-		local black = look(rgb(36, 34, 40), Enum.Material.Fabric)
-		EK.weddingTable(m, O, 0, { r = 3.4, n = 8, cloth = black, top = look(rgb(36, 34, 40)), napkin = rgb(230, 212, 170) })
+		EK.weddingTable(m, O, 0, { r = 3.4, n = 8, cloth = LK.onyx, top = LK.onyx, napkin = rgb(230, 212, 170) })
 	end)
 	keep("EventSetConferenceStage", "Corporate conference stage: 8 x 4 stage with steps, lectern, projection screen, two uplights", function(m)
 		EK.stage(m, -4, -2, 4, 2, 0, 0.8, { steps = "N" })

@@ -633,10 +633,13 @@ function ER.site()
 	-- the sandstone-edged bed on the forecourt between the canopy and the monument. (The finishing
 	-- pass, approved: the maple moved 0.6 east and 2 south, from (-287, -741), so the warehouse's name
 	-- shows better from Commerce Way: its ring now meets the lawn's east edge, and its crown, which
-	-- spreads about 10 each way, stays 1.5 clear of the warehouse wall.)
+	-- spreads about 10 each way, stays 1.5 clear of the warehouse wall.) (Final corrections,
+	-- approved 2026-12-17: at full size it still hid "EVENT RENTALS" from the east wherever it stood,
+	-- so it is 70% of that size, 0.9 further east and 2 nearer the building, its ring 1.5 to meet the
+	-- lawn's east edge (the forecourt paving starts at x -284); the whole sign shows from both ways.)
 	local tr = WB.model(m, "Trees")
-	WB.disc(tr, "TreeRing", V(-286.4, 0, -739), 2.4, 0.3, 0.38, L.mulch)
-	WB.tree(tr, "StoreMaple", -286.4, -739, 0.7, 801, 0.3)
+	WB.disc(tr, "TreeRing", V(-285.5, 0, -737), 1.5, 0.3, 0.38, L.mulch)
+	WB.tree(tr, "StoreMaple", -285.5, -737, 0.49, 801, 0.3)
 	WB.disc(tr, "TreeRing", V(-242.6, 0, -670), 2.0, Y, Y + 0.08, L.mulch)
 	WB.tree(tr, "StoreMaple", -242.6, -670, 0.6, 802, Y)
 	local bed = WB.model(m, "Bed")
@@ -1053,7 +1056,8 @@ function ER.showroom()
 	EK.uplight(wd, V(-270.3, F, -726.2), rgb(255, 196, 206))
 	-- (corrections, 2026-12-17) the cloth a deeper ivory than the porcelain, so the plates, the
 	-- glasses and the napkins read against it (smooth: the Fabric material greys light colours)
-	local IVORYCLOTH = { color = rgb(238, 230, 214), finish = { material = Enum.Material.SmoothPlastic } }
+	-- (approved 2026-12-17: "ivory is good"; the kit's shared ivory option, EK.Cloth)
+	local IVORYCLOTH = EK.Cloth.ivory
 	EK.weddingTable(wd, V(-275.5, 0, -715), F, { napkin = LINENS[1], a0 = math.rad(30), cloth = IVORYCLOTH, top = IVORYCLOTH })
 	H.prop(wd, "CateringChandelier", V(-275.5, CL - 3.1, -715), V(0, 0, 1), 1, "tiny")
 	R(wd, "ChandelierRod", -275.55, -715.05, -275.45, -714.95, CL - 0.6, CL, DARKS)

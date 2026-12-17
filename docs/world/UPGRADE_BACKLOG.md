@@ -306,3 +306,27 @@ stay exactly as they are until this is approved. When it comes back, the plan is
   (the standard is at least 1.0), one handrail. Rebuild it with `Stairs.flight` when you approve a
   refresh; until then it stays as approved. WB Produce's, Keystone's, Brightwater's and Star
   Laundry's upper floors are seen through windows only, with no stair.
+
+## Technical cleanup (2026-12-17)
+
+Not urgent and not visible to players; for a quiet day, each with your approval.
+
+- **"Removed invalid attribute" warnings** (about 500 lines in every playtest log, Lakeside's
+  approval): when the game starts, every text attribute in the world longer than 50 characters
+  is dropped. They are builders' notes: the event and trade pieces' `Source`, `Events`,
+  `FirstUsed`, `Trades`, `Generated` and `Made`, the dogs' `Source`, a few of the academy's
+  (`Corners`, `Courses`, `StopLine`, `Suppliers`). Checked: no game code reads any of them (the
+  game's scripts in `src` and the scripts in Studio), so no gameplay information is lost; the
+  attributes the game uses (`JobType`, `Station` and the rest) are far shorter. The cleanup: keep
+  the long notes on the library originals in ServerStorage only (or shorten them), so the log
+  shows real problems. **Rule from now on:** any attribute the game reads stays under 50
+  characters.
+- **Texture memory** (Studio): 200 MB at version 43, 258 at version 45, mostly Lakeside's finishing
+  pass (four generated pieces about 22 MB, five photographs about 10 MB); WESTBRIDGE_PERFORMANCE_GUIDE.md,
+  version 46. No optimisation pass for now; if the phone shows memory pressure, halve the
+  photographs first.
+- **Dark Fabric surfaces:** the event stage's skirting and carpet still use Roblox's Fabric
+  material, which reads as a rough dark brown at this scale (the reason the black tablecloth is
+  smooth). Left as approved; switch them to the smooth black if you'd like them to match.
+- **Phone testing:** every Commerce Park building's check on a physical phone stays outstanding
+  (MASTER_TEST_CHECKLIST.md, Q1).

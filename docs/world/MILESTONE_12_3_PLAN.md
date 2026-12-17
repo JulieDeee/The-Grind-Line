@@ -10,8 +10,8 @@ Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Buildi
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
 (section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
-18–19), **built in version 43**, and finished and corrected in version 45 (your final
-corrections, below; the maple's size awaits your decision). The WB
+18–19), **built in version 43**, finished and corrected in versions 45 and 46, and **approved as
+built on 2026-12-17** (your final approval, below; tag `checkpoint-12-3-lakeside-approved`). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1280,8 +1280,8 @@ branded vehicles, and asked for six corrections. Nothing else was redesigned.
   hides up to half the sign from the east wherever it stands in its bed, and every spot that would
   clear it is on the entrance walk, the accessible parking or among the display tents. At 70% of its
   size, moved 1 east and 2 toward the building, it clears the sign from the east, the west and
-  straight ahead (a temporary preview, pictures in `captures/lakeside-corrections/`). **Awaiting your
-  decision; the maple is unchanged.**
+  straight ahead (a temporary preview, pictures in `captures/lakeside-corrections/`). **You
+  approved it; done in version 46 (below).**
 - **Lighting:** the wedding chandelier 0.55 (0.9), reach 14 (16); the planning studio's pendant
   0.75 (1.1) and its room glow 0.6 (0.9); the wedding cloth a deeper ivory than the porcelain, so
   the plates, glasses and napkins read against it; the studio's floor plan a warm paper white. No
@@ -1311,6 +1311,45 @@ branded vehicles, and asked for six corrections. Nothing else was redesigned.
   set-up, line-up or preview models.
 - **Checks:** 279 tests pass; performance in section 7 (version 45).
 - **Not changed:** no jobs, pay, XP or progression.
+
+**Your final approval (2026-12-17, version 46).** Lakeside is approved, with these last corrections:
+- **The maple:** 70% of its size, 0.9 further east and 2 nearer the building (the preview you
+  approved), its mulch ring 1.5 to meet the lawn's east edge. Checked along Commerce Way from
+  x −400 to −190, both sidewalks and the lanes: the maple no longer hides any of the warehouse
+  sign from the road in either direction (only a corner of the logo, from the sidewalk right
+  beside the tree). Approaching from the east, the marquee canopy covers the lower half of the
+  sign until you're level with the entrance, as built; the monument sign carries the name there.
+  Pictures in `captures/lakeside-final/`.
+- **Tablecloths:** the wedding display keeps its smooth ivory (you approved it). A smooth black
+  with a faint satin sheen is new, for corporate events and evening celebrations; the rough dark
+  brown came from the Fabric material, and no tablecloth uses it now. Both are the kit's linen
+  options (`EK.Cloth.ivory`, `EK.Cloth.black`, with the old white), and the library has them
+  dressed: `EventRoundTable` and `EventBanquetTable` in ivory, new `EventRoundTableBlack` and
+  `EventBanquetTableBlack`, and the gala table setup in the smooth black (38 event models).
+- **The stair builder** (approved; every future building uses it): one more fix, found from the
+  academy's stair. A sloped board was one tilted box, so at the top of a flight its lower corner
+  leaned out past the last step: Lakeside's glass guards reached 0.9 onto the upper floor, knee
+  to handrail high. The top end of each stringer and guard now stands upright (12 more parts);
+  the stair looks the same. In the playtest a player turned sharply past the guard's end at the
+  top, and walked both flights up and down, with no jumps or falls. The Copper Spoon's stair stays
+  as approved, in the upgrade backlog.
+- **Texture memory, 200 MB → 258 MB** (Studio, comparison only), in two measured steps: 200 → 244
+  with Lakeside's finishing pass alone (nothing else had changed), then 258 with the academy's
+  completion. The finishing pass's images are the cause: about 22 MB for the four new generated
+  pieces (banquet chair, arch, flower wall, centrepiece), about 10 MB for the five photographs,
+  and the rest for the four fabric swatches and the other new pieces. The academy's completion
+  added no images the player loads (its new models stay in ServerStorage; its posters are
+  lettering), and the reading moves by several MB between runs (264 MB in the version 46 run,
+  with no new image), so the last 14 MB is Studio's variation. Recorded; no optimisation pass.
+- **The "Removed invalid attribute" warnings** (about 500 in a playtest log): every text attribute
+  in the world longer than 50 characters is dropped when the game starts (the event and trade
+  pieces' builder notes, the dogs' sources, a few of the academy's notes). No game code reads any
+  of them, so no gameplay information is lost; every attribute the game uses is far shorter. On
+  the technical cleanup list (upgrade backlog).
+- **Version history:** 43, both buildings built (this morning); 44, not either building session's
+  save; 45, the one joint save (the academy completed, Lakeside's finishing pass and corrections);
+  46, these final corrections (Lakeside and the event library only).
+- **Not changed:** no jobs, pay, XP or progression; the phone test stays outstanding.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -1999,6 +2038,19 @@ call or message at a time:
   - **Playtest:** the stair walked up and down; no errors from Lakeside in the output log. 279
     tests pass and the vehicle checks match version 43.
   - **The phone check** on a physical device is still outstanding.
+- **Version 46 (2026-12-17), Lakeside approved:** your final corrections (the maple, the black
+  tablecloth and the library's linen options, the stair builder's upright top ends):
+  - **Lakeside:** 1,964 parts (+12, the stair's upright ends), 316 meshes and 14 lights, none
+    casting a shadow. **Westbridge:** 21,462 parts; **Commerce Park:** 15,410; **the whole map:**
+    35,280 parts and 427 lights (43 casting shadows, all in Maplewood).
+  - **Draw calls** (one playtest; version 45 in brackets): the Lakeside entrance 462 (459), its
+    warehouse 297 (296), its showroom 258 (257), the planning studio 237 (236); from above 613
+    (622).
+  - **Memory** (Studio, comparison only): textures 264 MB (258 at version 45, the same images:
+    Studio's variation between runs). The rise since version 43 and its causes are under "Your
+    final approval" above.
+  - **The phone check** on a physical device is still outstanding.
+  - **Tag:** `checkpoint-12-3-lakeside-approved`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -2035,7 +2087,7 @@ device and stays open for every building until then.
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
-| 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks) | **Yes** (architecture, branding, displays, planning studio, warehouse, equipment and vehicles, 2026-12-17); the maple's size awaits your decision | Versions 43 and 45 | `checkpoint-12-3-lakeside-built`; the approved tag follows the maple decision | Outstanding |
+| 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks); the maple, the black tablecloth and the stair builder's upright ends (version 46) | **Yes, as built** (2026-12-17, version 46: the maple at 70%, the black tablecloth added) | Versions 43, 45 and 46 | `checkpoint-12-3-lakeside-built`, `checkpoint-12-3-lakeside-approved` | Outstanding |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 

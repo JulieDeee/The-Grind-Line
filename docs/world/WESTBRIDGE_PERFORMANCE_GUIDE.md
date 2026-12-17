@@ -101,6 +101,43 @@ Commerce Park). Published Grind Line Test, with version 42's lettering distances
 - **Found on the ride:** the bicycle's sudden hard left turn (testing checklist, Q-B2), being
   investigated separately.
 
+### Version 46 (2026-12-17): Lakeside approved (checkpoint)
+
+Lakeside's final corrections only: the maple at 70%, the black tablecloth and the event library's
+linen options (ServerStorage, not loaded by players), and the stair builder's upright top ends.
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| The whole map | 35,280 (+12) | 427 | 43 (all in Maplewood) |
+| Westbridge | 21,462 (+12) | 298 | **0** |
+| Commerce Park | 15,410 (+12) | 218 | 0 |
+| Lakeside | 1,964 (+12, the stair's upright ends) | 14 | 0 |
+
+| View | Triangles | Draw calls | Shadow draw calls | At version 45 |
+|---|---|---|---|---|
+| Service Road, the docks | 1,009,282 | 278 | 717 | 278 |
+| Commerce Park from above | 1,773,745 | 613 | 638 | 622 |
+| Brightwater entrance | 365,348 | 279 | 726 | 279 |
+| Copper Spoon entrance | 719,280 | 347 | 833 | 345 |
+| **Lakeside entrance** | 3,150,719 | 462 | 888 | 459 |
+| **Lakeside warehouse** | 476,500 | 297 | 792 | 296 |
+| **Lakeside showroom** | 237,734 | 258 | 847 | 257 |
+| **Lakeside planning studio** | 145,936 | 237 | 639 | 236 |
+
+- **Texture memory, 200 MB at version 43 → 258 at version 45 → 264 now** (Studio, comparison
+  only). Measured in steps: 200 → 244 with Lakeside's finishing pass alone, so that pass is the
+  cause: about 22 MB for its four new generated pieces (banquet chair, arch, flower wall,
+  centrepiece), about 10 MB for its five photographs (768 × 512), the rest its fabric swatches
+  and other new pieces. The academy's completion (244 → 258) added no images a player loads, and
+  this run read 264 with the same images as version 45: Studio's reading moves by several MB
+  between runs. Recorded only (no optimisation pass now). If the phone shows memory pressure, the
+  photographs can be halved in size with no visible change at their viewing distance.
+- **Log:** only Studio's usual data-store notices, the known asset-type notice, and the "Removed
+  invalid attribute" lines (text attributes over 50 characters, builder notes only: upgrade
+  backlog, technical cleanup).
+
+**On your phone:** outstanding until tested on a physical device.
+
 ### Version 45 (2026-12-17): Lakeside's finishing pass and final corrections (one save with the academy)
 
 One save for both sessions: Lakeside's finishing pass and your final corrections (the stair rebuilt

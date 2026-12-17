@@ -80,13 +80,33 @@ end
 
 -- A board whose top edge runs from (uA, yA) to (uB, yB), spanning w0..w1 across and reaching `depth`
 -- below that edge, square to it.
-local function board(P, across, parent, name, uA, yA, uB, yB, w0, w1, depth, look)
+-- plumb: the end at the higher of uA, uB stands upright, a box to where it would start leaning out
+-- and a triangle (two wedges) to the upright end. Without it the board is one tilted box with ends
+-- square to the slope, so at the top of a flight its lower corner leans out past the last step
+-- (2026-12-17: Lakeside's glass guards reached 0.9 onto the upper floor, knee to handrail high; the
+-- academy found the same). The lower end stays square: it leans back under the flight, as a real
+-- stringer's foot does, and an upright one would hang below a landing's slab. Use it for anything
+-- seen or walked past at the top (stringers, guards); a box is fine where the ends are buried.
+local function board(P, across, parent, name, uA, yA, uB, yB, w0, w1, depth, look, plumb)
 	local wm = (w0 + w1) / 2
 	local a, b = P(uA, yA, wm), P(uB, yB, wm)
+	if yA > yB then a, b = b, a end -- b is the higher end
 	local up = across:Cross((b - a).Unit)
 	if up.Y < 0 then up = -up end
+	local thick = math.abs(w1 - w0)
+	if plumb then
+		local t = (b - a).Unit
+		local cos = V(t.X, 0, t.Z).Magnitude
+		local b2 = b - V(0, depth / cos, 0) -- under b, the board's thickness square to the slope
+		local c = a + t * (b2 - a):Dot(t) -- where the square end through b2 meets the top edge
+		if (c - a):Dot(t) > 0.05 then
+			Build.part(parent, name, V(thick, depth, (c - a).Magnitude), CFrame.fromMatrix((a + c) / 2 - up * depth / 2, across, up), look)
+			WB.triangle(parent, name, c, b, b2, thick, look)
+			return
+		end
+	end
 	local cf = CFrame.fromMatrix((a + b) / 2 - up * depth / 2, across, up)
-	return Build.part(parent, name, V(math.abs(w1 - w0), depth, (b - a).Magnitude), cf, look)
+	return Build.part(parent, name, V(thick, depth, (b - a).Magnitude), cf, look)
 end
 
 local function rod(parent, name, a, b, s, look)
@@ -153,7 +173,7 @@ function Stairs.flight(parent, name, spec)
 	local sA, sB = u(1) - d * g * 0.5, u(n)
 	for i, kind in sides do
 		local a = if i == 1 then w0 else w1 - st
-		board(P, across, m, "Stringer", sA, nosing(sA) + S.above, sB, nosing(sB) + S.above, a, a + st, drop, L.stringer)
+		board(P, across, m, "Stringer", sA, nosing(sA) + S.above, sB, nosing(sB) + S.above, a, a + st, drop, L.stringer, true)
 		local hA, hB = u(1), u(n) -- the handrail runs from the first nosing to the top one
 		if kind == "wall" then
 			-- on brackets, 0.3 off the wall (the side's outer face)
@@ -170,7 +190,7 @@ function Stairs.flight(parent, name, spec)
 			local inset = spec.guardInset and spec.guardInset[i] or st / 2
 			local wg = if i == 1 then w0 + inset else w1 - inset
 			local gTop = S.rail - 0.1
-			board(P, across, m, "Guard", hA, nosing(hA) + gTop, hB, nosing(hB) + gTop, wg - S.glass / 2, wg + S.glass / 2, (gTop - S.above) * cos, L.glass)
+			board(P, across, m, "Guard", hA, nosing(hA) + gTop, hB, nosing(hB) + gTop, wg - S.glass / 2, wg + S.glass / 2, (gTop - S.above) * cos, L.glass, true)
 			rod(m, "Handrail", P(hA, nosing(hA) + S.rail, wg), P(hB, nosing(hB) + S.rail, wg), S.railSize, L.rail)
 			local posts = spec.posts or {}
 			local h = S.post / 2
