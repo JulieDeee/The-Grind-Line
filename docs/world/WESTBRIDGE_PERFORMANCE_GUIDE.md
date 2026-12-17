@@ -47,6 +47,9 @@ inside its warehouse.
 | Copper Spoon kitchen hall | −466, 8, −711 | −500, 4, −708 (west along the kitchen hall, from the dish room end) |
 | Copper Spoon tasting room | −510.5, 7.6, −716.6 | −521, 3, −723 (the tasting table, from the pastry window end; since version 35) |
 | Copper Spoon event studio | −521.2, 7.8, −694.2 | −527, 3.2, −684 (the sample table and the dessert table; since version 35) |
+| Sawyer entrance | −504, 7, −772 | −504, 6, −810 (north from Commerce Way to the porch; since version 39) |
+| Sawyer warehouse | −456, 8, −812 | −476, 4, −840 (the racking and the staging lanes; since version 39) |
+| Sawyer timber shed | −518, 8, −866 | −560, 4, −862 (west along the drive-through lane under the shed; since version 39) |
 
 ## How to run it
 
@@ -70,6 +73,90 @@ SceneryController, the fountain's method). Star Laundry's steam is the first. Ne
 same tag.
 
 ## Results
+
+### Version 40 (2026-12-16): Sawyer Lumber & Building Supply approved (checkpoint)
+
+**Studio isn't a phone.** These figures compare one checkpoint with the next. The phone test on a
+physical device is still outstanding. Version 39 is the first save with Sawyer; version 40 is the
+same build, saved again after the clearance check.
+
+**Geometry** (version 38 → 40):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 30,862 (+1,852) | 9,244 (+130) | 378 (+15) | 43 (all in Maplewood) |
+| Westbridge | 17,041 (+1,856) | 3,732 (+130) | 249 (+15) | **0** |
+| Commerce Park | 10,992 (+1,855) | 1,456 (+130) | 169 (+15) | 0 |
+| Sawyer | 1,865: 1,304 outside, 561 inside | 130 | 15 | 0 |
+
+- **Sawyer by section:**
+  - Site 273;
+  - Yard 632 (the timber shed, its racks and stock, the outdoor yard, a pickup and trailer);
+  - Shell 324;
+  - Docks 75;
+  - Showroom 347;
+  - Warehouse 214.
+- **The concept's budget** was about 2,000 parts and at most 16 lights.
+- **Images:** 44 on the building, 31 new to the world: 12 drawn packaging, label and texture images
+  (the `GL_SW…` and `GL_Trade…` materials and two decals) and the generated props' textures.
+
+**Rendering** (fresh Studio session, version 40; without shadows, then the shadow pass):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Service Road, the docks | 1,005,701 | 269 | 13.3M | 480 |
+| Commerce Park from above | 939,392 | 477 | 9.0M | 519 |
+| Keystone warehouse | 133,426 | 65 | 3.5M | 480 |
+| Brightwater entrance | 328,310 | 249 | 9.4M | 583 |
+| Brightwater warehouse | 194,557 | 226 | 7.2M | 532 |
+| Star Laundry entrance | 1,191,319 | 295 | 10.7M | 593 |
+| Star Laundry wash floor | 72,165 | 161 | 7.5M | 542 |
+| Copper Spoon entrance | 717,628 | 336 | 12.6M | 644 |
+| Copper Spoon kitchen hall | 44,152 | 82 | 3.8M | 512 |
+| Copper Spoon tasting room | 329,851 | 127 | 2.9M | 461 |
+| Copper Spoon event studio | 98,764 | 73 | 7.3M | 545 |
+| **Sawyer entrance** | 102,068 | 178 | 1.8M | 413 |
+| **Sawyer warehouse** | 40,828 | 129 | 1.1M | 320 |
+| **Sawyer timber shed** | 24,264 | 53 | 1.8M | 362 |
+| Sawyer showroom inside (extra view, −504, 7, −814 → −500, 4, −840) | 58,396 | 155 | 1.1M | 313 |
+| Sawyer landscaping bays (extra view, −460, 7.5, −862 → −460, 1.2, −876) | 14,958 | 66 | 0 in this run | — |
+
+- **Sawyer is light to draw:** its views are 25,000–102,000 triangles and 53–178 draw calls. The
+  big timber shed and yard cost little, because the stock is a few repeated pieces.
+- **From above, 477 draw calls** (413 at version 38), now with Sawyer in the view; still under the
+  600 reference point.
+- **Signs and lettering are drawn everywhere.** Several views of other buildings rose by 10–47
+  draw calls although those buildings haven't changed (Brightwater's entrance 208 → 249, its
+  warehouse 186 → 226, Star Laundry's wash floor 147 → 161, the Copper Spoon's tasting room 107 →
+  127). Hiding Sawyer's 71 lettering panels in a test session brought them back (202, 179, 141,
+  117), all of it in the UI pass. Roblox draws every lettered sign and label (each `SurfaceGui`)
+  wherever the camera is, not only when it's in view, and every building's lettering does the
+  same; with Sawyer gone entirely the numbers matched the panels-hidden run.
+  - **Possible fix, for your decision:** a draw distance on small lettering (product labels,
+    station labels, notices), so it's drawn only when a player is near enough to read it. Big
+    signs would keep a long distance. It would cut the UI pass in every view district-wide, but it
+    changes what shows at a distance, so it needs your approval.
+- **Triangles:** the Copper Spoon entrance (687,000 → 718,000) and tasting room (287,000 →
+  330,000) read higher than at version 38 in this run, though those rooms haven't changed. The
+  entrance has read between 615,000 and 718,000 across checkpoints with little change in between;
+  the tasting room's rise isn't explained yet and is rechecked at the next checkpoint. Triangles
+  cost far less than draw calls, and every view except the two that already were (the docks and
+  Star Laundry's entrance) stays under 800,000.
+
+**Texture memory** (fresh Studio session, read at load and after two minutes):
+
+| Run | At load | After two minutes |
+|---|---|---|
+| Version 38 (The Copper Spoon approved) | 145 MB | 161 MB |
+| **Version 40 (Sawyer approved)** | 143 MB | 177 MB |
+
+- **Sawyer's 31 new images** account for the rise after two minutes, once the camera has visited
+  Sawyer and loaded them; at load (before any view) it's unchanged.
+
+**Lighting:** 15 plain lights in Sawyer (3 in the yard, 2 at the docks, 5 in the showroom, 3 in the
+warehouse, 1 on the site, 1 on the shell), none casting a shadow.
+
+**On your phone:** outstanding until tested on a physical device.
 
 ### Version 38 (2026-12-16): The Copper Spoon approved (checkpoint)
 

@@ -46,11 +46,34 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 | Yard | `Mailbox`, `Lantern` | |
 | Furniture | `Sofa`, `Armchair`, `DiningSet`, `HousePlant` | |
 | Tableware (shared, the `Tableware` folder) | `TablewareGoblet` (water goblet), `TablewareFlute` (champagne flute), `TablewareFork`, `TablewareKnife`, `TablewareSpoon` | AI-generated and approved at The Copper Spoon (2026-12-16) for every Westbridge restaurant, hospitality business and event venue. Each is one MeshPart: the glasses one piece each (bowl, stem and foot), clear glass at 25% transparency with no image; the cutlery lies flat, its head toward -Z. Lay a table with `Hospitality.placeSetting` (`tools/westbridge-build/Hospitality.luau`), never copies. |
+| Trade products (shared) | `TradeFaucet` (kitchen faucet), `TradeSinkDisplay` (sink and vanity display), `TradeDrill` (cordless drill), `TradeCircularSaw`, `TradeToolbox`, `TradeHammer`, `TradeWrench`; `SawyerWireReel` (cable reel), `SawyerCementPallet`, `SawyerLadder` (stepladder), `SawyerWheelbarrow`, `SawyerMixer`, `SawyerCompactor` and `SawyerGenerator` (rental machines), `SawyerToilet`, `SawyerVanity`, `SawyerWaterHeater` | Approved at Sawyer Lumber & Building Supply (2026-12-16) for future construction, electrical, plumbing, landscaping and property-maintenance jobs and businesses. Studio-generated, one mesh each, no scripts. Each carries `Item` (what it is), `Trades` (who uses it) and `FirstUsed`. The displays built from these (faucet stands, fittings, cable, conduit, breaker panels, the switch board, drywall and insulation stacks, power-tool and hand-tool displays) are functions in `TradeProducts.luau` (`tools/westbridge-build/`), so a new business lays them with one line each. |
+| Loose materials (shared) | `TradePileSand` (construction and paving), `TradePileGravel` (driveways, pathways and drainage), `TradePileMulch` (residential and commercial landscaping), `TradePileTopsoil` (gardening, planting and lawn installation); the shapes `TradePileCone` (sand, gravel) and `TradePileMound` (mulch, topsoil) | Approved at Sawyer (2026-12-16). Each pile is one MeshPart, 4.9 × 6.6 at its approved height, with its look; `Item`, `Use` and `Trades` say what it's for. In the builders, `TP.Piles` holds each material's look, shape, height and use, and `TP.pile` lays a heap at any size. For landscaping and construction businesses, yards and job sites. |
+| Trade vehicles | `BoxTruck` (18.5 long), `PickupTruck` (12 long) | Studio-generated parked props (no driving), first used at Sawyer. The utility trailer is built from parts in `Sawyer.luau`. |
+| Commercial whiteboard (code) | `TP.whiteboard(parent, name, cframe, width, height, title, entries)` and `TP.writeBoard(model, title, entries)` | Approved at Sawyer's contractor counter (Today's Orders, 2026-12-16): thin charcoal frame, white board, marker tray, markers and eraser, 9 parts. `writeBoard` rewrites the title and up to 5 entries (shrunk together to fit, never wrapped), ready for live supplier orders and delivery assignments. Its words are stored as the board's `Title` and `Entries` attributes. |
 | Shops | `CrateApples`, `CrateOranges`, `CrateGreens`, `CrateLemons`, `GroceryShelf`, `Bicycle` (cream cruiser), `BikeSport` (black and orange road bike), `Mannequin`, `ClothingRack`, `Bench`, `StreetLamp` (black cast iron, 13 studs) | AI-generated for Main Street. Bikes are long along Z. |
 | Park | `Gazebo` (white octagonal, 17 studs), `ParkFountain` (two-tier stone, 9 studs), `ParkAlyssum`, `ParkCatmint`, `ParkPhlox`, `ParkSalvia`, `ParkGrass` (fountain grass), `ParkHydrangea` (white) | AI-generated for Maplewood Park. The flowers are realistic clumps of about 4,000 triangles in a quiet palette. The gazebo uses invisible collision from `Park.luau`, not its own. |
 | Playground | `PlayStructure` (wooden tower, green roof and slide, 12 studs), `SwingSet` (green A-frame, two swings), `SpringRider` (ladybug) | AI-generated for the Maplewood Park playground. |
 | Scenery (`ReplicatedStorage.Scenery`) | `Butterfly` (monarch, 0.9 studs across) | AI-generated, with `LeftWing`, `RightWing` and `Body` as separate pieces so the wings can beat. Used by `SceneryController`; kept in ReplicatedStorage because every screen clones it. |
 | Not used | `TreeRound`, `TreeOval`, `RefMaple`, `RefBirch`, `RefOak`, `RefPine`, the `TreeCandidates` folder | Kept for reference. Ask before deleting. |
+
+### Trade textures (`MaterialService`)
+
+Printed packaging and stock surfaces, drawn with PowerShell and System.Drawing (`tools/westbridge-build/textures/`, the scripts and the uploaded PNGs). A part's colour tints the image. Each carries a `Use` attribute.
+
+| Material variant | Base | Image | What it is |
+|---|---|---|---|
+| `GL_SWElectrical` | Plastic | 85297287049252 | Shelf of electrical goods: LED lamps, switches, outlets, breakers, boxes, wire |
+| `GL_SWPlumbing` | Plastic | 128889627204674 | Shelf of plumbing goods: faucets, PVC and copper fittings, PEX, valves |
+| `GL_SWBuilding` | Cardboard | 105466634276183 | Shelf of building materials: grout, joint compound, concrete mix, insulation |
+| `GL_SWFasteners` | Cardboard | 101353328950839 | Shelf of fasteners: nails, screws, bolts, anchors, bulk boxes |
+| `GL_SWTools` | Plastic | 134692180488112 | Pegboard tool wall: screwdrivers, levels, saws, hammers, drill kits |
+| `GL_SWLumberSide` | Wood | 132243838024013 | Stacked lumber, the side (boards with grain and gaps) |
+| `GL_SWLumberEnds` | Wood | 137429818683541 | Stacked lumber, board ends with growth rings |
+| `GL_TradeDrywall` | Plaster | 130832888012151 | Stacked drywall sheets with edge labels |
+| `GL_TradeInsulation` | Plastic | 122142026626411 | Wrapped insulation batts, "THERMAL & ACOUSTIC", R-19 |
+| `GL_TradeMulch` | Ground | 101684766195598 | Reddish-brown hardwood bark chips (tint 128, 120, 136; topsoil stays plain dark Ground) |
+
+Two decals: the breaker panel front (112935645043450) and the switch board, "SWITCHES, OUTLETS & DIMMERS" (88377900792976). Labels are drawn as letter outlines and shrunk to fit, never wrapped, so no gaps open inside words (2026-12-16).
 
 ## Game props (`src/shared/Config/Props.luau`)
 

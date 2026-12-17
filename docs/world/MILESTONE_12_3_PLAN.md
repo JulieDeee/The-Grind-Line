@@ -1,14 +1,15 @@
 # Milestone 12.3 — Westbridge Commons and Commerce Park: construction plan
 
-**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 38,
+**State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 40,
 2026-12-16): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
 infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.**, **approved and complete** (built in version
 32, refined in versions 34–36, final corrections in versions 37–38; the visual quality benchmark for
-Westbridge's hospitality businesses, below). Next: site 9, **Sawyer Lumber & Building Supply**,
-its concept is shown for your approval (below; pictures 13–14). The WB Produce
-interior was approved the same day, then refined:
+Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Building Supply**,
+**approved and complete** (built in version 39, final corrections and checkpoint in version 40,
+below; pictures 13–14). Next: site 8, the event equipment rental business, its concept shown to you
+first. The WB Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
 - the shared forklift and pallet jack;
@@ -759,10 +760,10 @@ businesses, as WB Produce is for the warehouses. Version 38:
 - **The phone test** on a physical device stays outstanding.
 - **Checkpoint:** tag `checkpoint-12-3-copper-spoon-approved`.
 
-**Sawyer Lumber & Building Supply (site 9): concept for your approval (2026-12-16).** Nothing is
-built yet. Pictures 13 and 14 (table below) show the concept, the site plan with every vehicle route,
-and the ground plan. The name is a proposal; the alternatives are Hollis Lumber Co. and Plumb Line
-Building Supply, or any name you prefer.
+**Sawyer Lumber & Building Supply (site 9): concept approved 2026-12-16** (the name, branding,
+font, colour palette, architecture, site layout and landscaping); built, corrected and approved in
+versions 39–40 (below the concept). Pictures 13 and 14 (table below) show the concept, the site
+plan with every vehicle route, and the ground plan.
 
 *The swap (approved 2026-12-16).* The greybox had the store on the west and a 48 × 40 yard on the
 east. That left no room for trucks to back onto docks, so the store moves east and the yard west:
@@ -848,6 +849,116 @@ orange, blue and red.
 *The jobs are unchanged* (section 3, site 9, and the Level 11 table): Hartwell restock by bicycle
 from the contractor desk, Yard tidy in the shed's racks, and the later pickup, maintenance,
 job-site and contractor-account work. Pay and XP are as already written.
+
+**Sawyer built (2026-12-16, Grind Line Test version 39).** Built to the approved concept with
+`tools/westbridge-build/Sawyer.luau`; no gameplay, pay, XP, Maplewood or Server Authority changes.
+- **The four departments**, each with recognizable products on organised commercial displays
+  (the shared trade goods in `TradeProducts.luau`):
+  - **plumbing:** faucets on stands, a sink display, boxed fittings (PVC, PEX, copper, valves) and a
+    pipe bin;
+  - **electrical:** cable spools and wire reels, conduit, breaker panels and a switch board;
+  - **building materials:** a cement pallet with pails, insulation rolls, drywall and bulk stock in
+    the warehouse and the yard;
+  - **contractor supplies:** fasteners, power tools, toolboxes, hand tools, a ladder and a
+    wheelbarrow.
+- **Counters:** the contractor service counter (two terminals and the orders whiteboard), the
+  equipment rental counter (a mixer, a compactor and a generator) and two checkouts.
+- **Warehouse:** pallet racking, the order pickup cage, the drywall rack, staging lanes for both
+  docks and the forklift bay.
+- **Walking check:** a player-sized body walks from the front door to every counter, aisle,
+  display and back-room door. The narrowest spots (checkout 2 and the rental counter) are about
+  2.4 wide, as approved. To get there, the wire reels, the cement pallet, the insulation rolls (on
+  top of gondola 2), the ladder and wheelbarrow (in the contractor aisle) and the rental machines
+  (along the rental counter) moved out of the walkways.
+
+*Your refinement pass (2026-12-16):*
+- **The front sign:** the forecourt tree moved west to (−540, −796). From Commerce Way the whole
+  SAWYER board is visible from the far sidewalk all along the frontage (parked cars aside), and
+  from the near sidewalk anywhere from the porch eastward. Only from the west end of the frontage,
+  toward the pylon (which carries the name itself), do the trees hide part of it.
+- **Recognizable products** in every department (above). The printed packaging and labels are drawn
+  images (`tools/westbridge-build/textures/`), since Studio's AI material and texture tools failed
+  that day.
+- **Drywall and insulation** in stacks with layered sheet edges and printed packaging.
+- **The four loose materials** reshaped into natural heaps; mulch then given a lighter,
+  reddish-brown wood-chip texture so it no longer looks like the dark topsoil.
+- **The box truck at the dock:** it stands level on dock 2's pad (all wheels on the pad, its
+  underside at the pad's height, no tilt). The turning circle's raised lip over the top of the well
+  ramp is cut back, so trucks no longer catch on it.
+- **Forklift clearance:** the timber shed's north racks are set back 1.9 from the forklift lane
+  (rack face z −871.9), so a forklift can turn out of its lane with a pallet or a 12-long bundle and
+  load the parked trailer and pickup (results below).
+
+*Final corrections (2026-12-16, version 40):*
+- **Text on the packaging:** stray gaps and broken letters on the electrical display and the
+  insulation packaging, from how Windows drew the letters, are gone. Every label is now drawn as
+  letter outlines and shrunk to fit its box, never wrapped. All the new images were checked and
+  redrawn the same way. The signs keep their "·" separators, as on the other approved buildings.
+- **The Today's Orders board** behind the contractor counter is now a framed commercial whiteboard:
+  - a thin charcoal frame, a clean white board, a marker tray with two markers and an eraser;
+  - "TODAY'S ORDERS" over a rule, then three entries: Hartwell Hardware — Restock, Birch Court —
+    2 Pallets, Customer Pickup — Bay 3;
+  - sharp, evenly spaced type that shrinks together if an entry is long, and never wraps;
+  - above the terminals and clear of the monitors, under the CONTRACTOR SERVICES sign;
+  - **reusable:** `TP.whiteboard` builds one anywhere and `TP.writeBoard` rewrites its title and
+    up to five entries, ready to show live supplier orders and delivery assignments later.
+- **Saved as reusable assets** for future construction, electrical, plumbing, landscaping and
+  property-maintenance jobs and businesses (ASSET_LIBRARY.md, "Trade products"):
+  - the trade models in `GrindLineAssets` (`Trade…`, and Sawyer's generated props, the box truck and
+    the pickup), each labelled with what it is, the trades that use it and where it was first used;
+  - the four heaps as ready models: `TradePileSand` (construction and paving), `TradePileGravel`
+    (driveways, pathways and drainage), `TradePileMulch` (residential and commercial landscaping)
+    and `TradePileTopsoil` (gardening, planting and lawn installation), and as `TP.Piles` for the
+    builders;
+  - the printed packaging and wood-chip textures in `MaterialService` (`GL_SW…`, `GL_Trade…`),
+    each with its use.
+
+*Clearance (re-run on the finished yard, version 40; `tools/westbridge-plan/sawyer-checks.luau`):*
+- **Overhead:**
+  - vehicle lane 14.0;
+  - forklift lane 13.6;
+  - the lane to the exit gantry 15.4;
+  - both dock pads and ramps 16.6;
+  - the yard door 12.6.
+- **The 40-long pickup and trailer:**
+  - in from Westbridge Loop northbound (a right turn): clear, with less than 0.25 to spare.
+    Southbound, the left turn in isn't clear for a rig this long, so it comes in northbound;
+  - through the lane: 0.25 to spare;
+  - out to the Service Road: clear, with less than 0.25 to spare.
+- **The yard's own 28-long pickup and trailer:** in either way, through the lane and out, 0.25–1.0
+  to spare.
+- **The docks:**
+  - every truck parks clear at both docks, 1.0–1.5 each side;
+  - Sawyer's 18.5-long truck and a 24-long box truck back onto either dock from the southbound half
+    and leave south;
+  - the 30- and 35-long box trucks use dock 2 only (clear, with less than 0.25 to spare);
+  - no truck backs on in one sweep from the northbound half or U-turns round the island, as
+    designed.
+- **Forklifts:**
+  - both ways along the forklift lane, 0.5;
+  - across the vehicle lane into the yard door, 0.5;
+  - from the door to both docks' staging lanes, 0.25;
+  - a 12-long bundle along the empty lane, 1.0.
+- **Loading the parked rig from the forklift lane:**
+  - a pallet onto the trailer, 0.5;
+  - a 12-long bundle onto the trailer, 0.25;
+  - a pallet into the pickup's bed, 0.25.
+
+*Counts* (version 40):
+- **Sawyer:** 1,865 parts, within the concept's budget of about 2,000:
+  - **Outside:** 1,304 (the site 273, the yard and timber shed 632, the shell 324, the docks 75).
+  - **Inside:** 561 (the showroom 347, the warehouse 214).
+  - **Meshes:** 130.
+  - **Lights:** 15, none casting a shadow (the budget was 16).
+- **Images:** 44 on the building, 31 new to the world: 12 drawn packaging, label and texture images
+  and the generated props' textures. The concept estimated about 10; the difference is the
+  recognizable products you asked for.
+- **Rendering and memory:** section 7 and the performance guide.
+
+**Approved and complete (2026-12-16, Grind Line Test version 40).** You approved the showroom
+merchandise and the warehouse improvements and asked for no further interior or architectural
+refinements; the text fixes and the whiteboard were made for the checkpoint. The phone test on a
+physical device stays outstanding. **Checkpoint:** tag `checkpoint-12-3-sawyer-approved`.
 
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
@@ -1123,8 +1234,8 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Vehicles and cargo:** on foot or bicycle with trays (Standard, 11); van (13).
 
 ### 9. Building supplies
-- **Now Sawyer Lumber & Building Supply (concept 2026-12-16, for approval):** see the top of this
-  plan and pictures 13–14.
+- **Now Sawyer Lumber & Building Supply (approved and complete 2026-12-16, version 40):** see the
+  top of this plan and pictures 13–14.
 - **Design:** a builders' merchant: a timber-clad store front with a canopy, a covered lumber yard,
   and stacks of lumber, bricks and pipes.
 - **Inside:** aisles of fixings and tools, a trade counter and yard racks.
@@ -1446,6 +1557,25 @@ call or message at a time:
 
 | Step | What | Approval needed |
 |---|---|---|
+- **Checkpoint, version 40 (2026-12-16), Sawyer Lumber & Building Supply approved and complete**
+  (built in version 39; version 40 is the same build, saved again after the clearance check):
+  - **Westbridge:** 17,041 parts (+1,856), 3,732 meshes and 249 lights, none casting a shadow.
+  - **The whole map:** 30,862 parts and 378 lights (43 casting shadows, all in Maplewood).
+  - **Commerce Park:** 10,992 parts.
+  - **Sawyer:** 1,865 parts (1,304 outside, 561 inside), 130 meshes and 15 lights, none casting a
+    shadow; 44 images on the building, 31 new to the world.
+  - **Draw calls** (fresh Studio session, without shadows): 53–477 across the views, all under the
+    600 reference point; the Sawyer entrance 178, the warehouse 129, the timber shed 53, the
+    showroom inside 155. From above 477 (413 at version 38), with Sawyer now in the view.
+  - **Signs and lettering cost draw calls everywhere:** Roblox draws every lettered sign and label
+    in the UI pass wherever the camera is, so Sawyer's 71 lettering panels add 10–47 draw calls to
+    views of other buildings (Brightwater's entrance 202 → 249). Every building's lettering does the
+    same. A draw distance for small lettering would cut it district-wide; it's for your decision,
+    as it changes what shows at a distance (performance guide).
+  - **Texture memory** (fresh session): 143 MB at load, 177 MB after two minutes (145 and 161 at
+    version 38); the rise is Sawyer's 31 new images.
+  - **The phone check** on a physical device is still outstanding.
+  - **Tag:** `checkpoint-12-3-sawyer-approved`.
 | 12.3a | Westbridge Commons infrastructure: roads and paths, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | Starts once phone performance is accepted |
 | 12.3b | Westbridge Bridge and entrance, with the monument sign | — |
 | 12.3c | Commerce Park infrastructure: Service Road, Commerce Way, aprons, truck routes, parking | — |
@@ -1471,7 +1601,7 @@ device and stays open for every building until then.
 | 32 | Brightwater Linen (linen supply) | Shown with the build | Version 29 | None needed | Yes, as built | Version 29 | `checkpoint-12-3-linen-approved` | Outstanding |
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
-| 9 | Sawyer Lumber & Building Supply | **Shown for your approval** (pictures 13–14) | — | — | — | — | — | — |
+| 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 | 36 | Transportation & Logistics Academy (training) | Location approved 2026-12-16; the yard for Class A and Class B **shown for your approval** (picture 16 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |

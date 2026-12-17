@@ -23,6 +23,9 @@ local VIEWS = {
 	{ "Copper Spoon kitchen hall", Vector3.new(-466, 8, -711), Vector3.new(-500, 4, -708) },
 	{ "Copper Spoon tasting room", Vector3.new(-510.5, 7.6, -716.6), Vector3.new(-521, 3, -723) },
 	{ "Copper Spoon event studio", Vector3.new(-521.2, 7.8, -694.2), Vector3.new(-527, 3.2, -684) },
+	{ "Sawyer entrance", Vector3.new(-504, 7, -772), Vector3.new(-504, 6, -810) },
+	{ "Sawyer warehouse", Vector3.new(-456, 8, -812), Vector3.new(-476, 4, -840) },
+	{ "Sawyer timber shed", Vector3.new(-518, 8, -866), Vector3.new(-560, 4, -862) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }
