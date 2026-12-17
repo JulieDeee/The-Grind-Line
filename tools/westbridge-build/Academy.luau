@@ -364,6 +364,31 @@ local function floorWords(parent, at, up, w, h, text, colour, y)
 	return p
 end
 
+-- Several floor words that read the same way (`up`) on one plate with one lettering panel: each word
+-- keeps its place and size, and one panel draws them all (fewer draw calls, the same look; 2026-12-17).
+-- items: { at =, w =, h =, text =, colour = }.
+local function floorWordsSet(parent, up, items, y)
+	local right = V(-up.Z, 0, up.X)
+	local r0, r1, u0, u1 = math.huge, -math.huge, math.huge, -math.huge
+	for _, it in items do
+		local r, u = it.at:Dot(right), it.at:Dot(up)
+		r0, r1 = math.min(r0, r - it.w / 2), math.max(r1, r + it.w / 2)
+		u0, u1 = math.min(u0, u - it.h / 2), math.max(u1, u + it.h / 2)
+	end
+	local W, H, rc, uc = r1 - r0, u1 - u0, (r0 + r1) / 2, (u0 + u1) / 2
+	local c = right * rc + up * uc
+	local p0 = V(c.X, (y or Y) + 0.04, c.Z)
+	local p = Build.part(parent, "FloorWords", V(H, 0.02, W), CFrame.lookAt(p0, p0 + right), { transparency = 1, collide = false, shadow = false })
+	p.CanQuery = false
+	local rows = {}
+	for _, it in items do
+		local r, u = it.at:Dot(right) - rc, it.at:Dot(up) - uc
+		table.insert(rows, { it.text, it.colour or rgb(236, 236, 230), 0.5 - (u + it.h / 2) / H, 0.5 - (u - it.h / 2) / H, x0 = 0.5 + (r - it.w / 2) / W, x1 = 0.5 + (r + it.w / 2) / W })
+	end
+	words(p, Enum.NormalId.Top, rows, 30)
+	return p
+end
+
 -- The white wheelchair symbol in an accessible stall (Commerce Park's), its top towards `up`.
 local function wheelchairSymbol(parent, x, z, up)
 	local m = WB.model(parent, "WheelchairSymbol")
@@ -479,16 +504,22 @@ function AC.site()
 	local wk = WB.model(m, "Walks")
 	local g2s = GATE2.z1 + GRAD -- the walk resumes past corner G
 	R(wk, "FrontageWalk", WALK.x0, SITE.z0, WALK.x1, GATE1.z0 - 2.5, 0, WALKY, L.walk)
-	R(wk, "FrontageWalk", WALK.x0, GATE1.z1 + 2.5, WALK.x1, GATE2.z0 - 2.5, 0, WALKY, L.walk)
+	local LX = { z0 = -791, z1 = -786 } -- the crossing over the Loop's north leg (Streets; 2026-12-17)
+	R(wk, "FrontageWalk", WALK.x0, GATE1.z1 + 2.5, WALK.x1, LX.z0 - 2.5, 0, WALKY, L.walk)
 	R(wk, "FrontageWalk", WALK.x0, g2s + 2.5, WALK.x1, SITE.z1, 0, WALKY, L.walk)
 	local TACTILE = { color = rgb(214, 176, 62), finish = { material = Enum.Material.DiamondPlate }, collide = false }
-	for _, r in { { GATE1.z0 - 2.5, GATE1.z0, "N" }, { GATE1.z1, GATE1.z1 + 2.5, "S" }, { GATE2.z0 - 2.5, GATE2.z0, "N" }, { g2s, g2s + 2.5, "S" } } do
+	-- (north of gate 2 the walk ramps down before the Loop's crossing and stays level with the road to
+	-- the gate, so the crossing lands on it)
+	for _, r in { { GATE1.z0 - 2.5, GATE1.z0, "N" }, { GATE1.z1, GATE1.z1 + 2.5, "S" }, { LX.z0 - 2.5, LX.z0, "N", true }, { g2s, g2s + 2.5, "S" } } do
 		R(wk, "RampBase", WALK.x0, r[1], WALK.x1, r[2], 0, Y, L.walk)
 		ramp(wk, "CurbRamp", WALK.x0, r[1], WALK.x1, r[2], Y, WALKY, r[3], L.walk)
 		-- the tactile warning strip at the ramp's foot (the gate side)
 		local zf = r[3] == "N" and r[2] or r[1]
-		R(wk, "Tactile", WALK.x0 + 0.3, zf, WALK.x1 - 0.3, zf + (r[3] == "N" and -0.8 or 0.8), Y, Y + 0.26, TACTILE)
+		if not r[4] then R(wk, "Tactile", WALK.x0 + 0.3, zf, WALK.x1 - 0.3, zf + (r[3] == "N" and -0.8 or 0.8), Y, Y + 0.26, TACTILE) end
 	end
+	R(wk, "Landing", WALK.x0, LX.z0, WALK.x1, GATE2.z0, 0, Y, L.walk)
+	R(wk, "Tactile", WALK.x1 - 0.8, LX.z0 + 0.3, WALK.x1, LX.z1 - 0.3, Y, Y + 0.26, TACTILE) -- at the Loop's crossing
+	R(wk, "Tactile", WALK.x0 + 0.3, GATE2.z0 - 0.8, WALK.x1 - 0.3, GATE2.z0, Y, Y + 0.26, TACTILE) -- at the gate
 	-- the walk across each gate mouth is marked
 	WB.crosswalk(wk, V((WALK.x0 + WALK.x1) / 2, 0, GATE1.z0), V((WALK.x0 + WALK.x1) / 2, 0, GATE1.z1), 3.4, Y)
 	WB.crosswalk(wk, V((WALK.x0 + WALK.x1) / 2, 0, GATE2.z0), V((WALK.x0 + WALK.x1) / 2, 0, g2s), 3.4, Y)
@@ -1033,11 +1064,13 @@ function AC.warehouse()
 	board(rk, "AisleSign", -686.5, -811.2, -680.5, -810.8, DOCKF + 17.6, DOCKF + 19.4, GREEN, { "S", "N" }, "AISLE A · RACKS 1–2", WHITE_T, 40)
 	for _, x in { -686, -681 } do R(rk, "Hanger", x - 0.05, -811.05, x + 0.05, -810.95, DOCKF + 19.4, ROOF - 2.2, DARK) end
 	local mk = WB.model(m, "Markings")
+	local staging = {}
 	for i, c in DOCKS do
 		outline(mk, c - 4.5, STAGE[1], c + 4.5, STAGE[2] - 0.4, 0.4, YPAINT, DOCKF)
-		floorWords(mk, V(c, 0, STAGE[1] + 2.2), V(0, 0, -1), 7, 1.6, "STAGING " .. i, rgb(214, 176, 62), DOCKF)
+		table.insert(staging, { at = V(c, 0, STAGE[1] + 2.2), w = 7, h = 1.6, text = "STAGING " .. i, colour = rgb(214, 176, 62) })
 		station(R(mk, "StagingLane", c - 4.5, STAGE[1], c + 4.5, STAGE[2], DOCKF, DOCKF + 6, GHOST), "StagingLane", i, "TrainingWarehouse")
 	end
+	floorWordsSet(mk, V(0, 0, -1), staging, DOCKF)
 	for _, p in mk:GetChildren() do if p.Name == "StagingLane" then p.CanQuery = false end end
 	-- the cross aisle's edges (the line at -795 ends at the dock floor's edge)
 	paint(mk, V(IN.x0 + 4.5, 0, -806), V(RAMP.x0 - 0.5, 0, -806), 0.3, YPAINT, DOCKF)
@@ -1106,9 +1139,8 @@ function AC.warehouse()
 	-- the van bay: the van's loading box by the door; the coned practice lane at its north end
 	-- (the van's box and the pallet jack keep clear of the walkway down the east wall)
 	outline(mk, VANBAY.x0 + 1.2, -806, VANBAY.x1 - 2.4, -787, 0.3, YPAINT, FLOOR)
-	floorWords(mk, V(-655.1, 0, -804), V(0, 0, -1), 6, 1.4, "VAN LOADING", rgb(214, 176, 62), FLOOR)
 	paint(mk, V(VANBAY.x0 + 1, 0, -808), V(VANBAY.x1 - 2.2, 0, -808), 0.5, PAINT, FLOOR)
-	floorWords(mk, V(-655.1, 0, -809.1), V(0, 0, -1), 6, 1.2, "PRACTICE LANE", PAINT.color, FLOOR)
+	floorWordsSet(mk, V(0, 0, -1), { { at = V(-655.1, 0, -804), w = 6, h = 1.4, text = "VAN LOADING", colour = rgb(214, 176, 62) }, { at = V(-655.1, 0, -809.1), w = 6, h = 1.2, text = "PRACTICE LANE", colour = PAINT.color } }, FLOOR)
 	local pr = WB.model(m, "PracticeLane")
 	for i, p in { { -657.5, -813 }, { -651.5, -817.5 }, { -657.5, -822 }, { -651.5, -826.5 } } do
 		prop(pr, "AcademyCone", V(p[1], FLOOR, p[2]), V(0, 0, 1), nil, "soft")
@@ -1200,9 +1232,13 @@ local function poster(parent, xWall, zc, yc, band, title, sub, points)
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 60 -- 180 x 252
 	gui.LightInfluence = 0.4
+	-- (drawn in layers, the same kinds together: the bands, the discs, then the lettering font by font;
+	-- nothing overlaps another layer, so it looks the same with fewer draw calls; 2026-12-17)
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 	gui.Parent = sheet
 	local function block(x, y, bw, bh, colour)
 		local f = Instance.new("Frame")
+		f.ZIndex = 1
 		f.BorderSizePixel = 0
 		f.BackgroundColor3 = colour
 		f.Position = UDim2.fromOffset(x, y)
@@ -1216,6 +1252,7 @@ local function poster(parent, xWall, zc, yc, band, title, sub, points)
 		l.Position = UDim2.fromOffset(x, y)
 		l.Size = UDim2.fromOffset(tw, th)
 		l.FontFace = font
+		l.ZIndex = font == BRAND and 3 or font == BODY and 4 or 5
 		l.TextSize = size
 		l.TextWrapped = true
 		l.Text = s
@@ -1238,6 +1275,7 @@ local function poster(parent, xWall, zc, yc, band, title, sub, points)
 	for i, s in points do
 		local y = 62 + (i - 1) * 34
 		local disc = block(12, y + 6, 18, 18, band)
+		disc.ZIndex = 2
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0.5, 0)
 		c.Parent = disc
@@ -1249,10 +1287,12 @@ local function poster(parent, xWall, zc, yc, band, title, sub, points)
 	return m
 end
 
--- A ceiling light panel (glow only, no light object).
-local function panel(parent, x, z, y)
+-- A ceiling light panel: a glow, and with `range` a light (no shadows; 2026-12-17, as the rooms read
+-- too dark with only the lobby's and the lounge's).
+local function panel(parent, x, z, y, range)
 	local p = WB.rect(parent, "LightPanel", x - 1.0, z - 2.0, x + 1.0, z + 2.0, y - 0.06, y, NEON)
 	p.CanCollide = false
+	if range then lamp(p, nil, 0.6, range) end
 	return p
 end
 
@@ -1291,13 +1331,17 @@ function AC.academy()
 		end
 		-- light panels
 		local lp = WB.model(p, "LightPanels")
+		-- lit: two in the big room (the briefing room, the driving classroom), upstairs the forklift
+		-- classroom and the two offices, two more in the reception, and over the stair (which lights
+		-- the landing with the lounge's light; a third there washed it out)
 		for _, x in { -688, -680, -672 } do
-			for _, z in { -869, -859 } do panel(lp, x, z, y1) end
+			for _, z in { -869, -859 } do panel(lp, x, z, y1, x == -680 and 18 or nil) end
 		end
-		for _, x in { -689, -683 } do panel(lp, x, -841, y1) end
-		panel(lp, -672.5, -846, y1)
-		panel(lp, -672.5, -837, y1)
-		for _, z in { -859, -848, -838 } do panel(lp, -657, z, y1) end
+		for _, x in { -689, -683 } do panel(lp, x, -841, y1, lvl == 2 and x == -683 and 15 or nil) end
+		panel(lp, -672.5, -846, y1, lvl == 2 and 11 or nil)
+		panel(lp, -672.5, -837, y1, lvl == 2 and 11 or nil)
+		for _, z in { -859, -848, -838 } do panel(lp, -657, z, y1, lvl == 1 and z ~= -848 and 18 or nil) end
+		if lvl == 2 then panel(lp, -655, -870.5, y1, 30) end
 		panel(lp, -680, -851.5, y1)
 	end
 	local gf, ff = m.GroundFloor, m.FirstFloor
@@ -1478,7 +1522,6 @@ function AC.yard()
 	arrow(mk, V(-606, 0, -777), V(-1, 0, 0))
 	arrow(mk, V(-614, 0, -763), V(1, 0, 0))
 	local gIn = (GATE2.z0 + GATE2.z1) / 2 -- the inbound half is north of this
-	floorWords(mk, V(-620, 0, (GATE2.z0 + gIn) / 2), V(-1, 0, 0), 9, 2.4, "ONE WAY · 5 MPH")
 	for _, z in { -700, -650, -600 } do arrow(mk, V(-635, 0, z), V(0, 0, 1)) end
 	for _, z in { -540, -620, -715 } do arrow(mk, V(-653.5, 0, z), V(0, 0, -1)) end
 	arrow(mk, V(-626, 0, -540), V(-1, 0, 0))
@@ -1492,7 +1535,7 @@ function AC.yard()
 	-- the holding points (section 5 of the plan): inside gate 2 (the pup's front at x -639), in the
 	-- return lane (its front at z -688); gate 2's line and box cover only the inbound half
 	paint(mk, V(-639.5, 0, GATE2.z0 + 1), V(-639.5, 0, gIn - 0.5), 0.8)
-	floorWords(mk, V(-636.5, 0, (GATE2.z0 + gIn) / 2), V(-1, 0, 0), 9, 2, "WAIT HERE")
+	floorWordsSet(mk, V(-1, 0, 0), { { at = V(-620, 0, (GATE2.z0 + gIn) / 2), w = 9, h = 2.4, text = "ONE WAY · 5 MPH" }, { at = V(-636.5, 0, (GATE2.z0 + gIn) / 2), w = 9, h = 2, text = "WAIT HERE" } })
 	station(R(mk, "HoldingPoint", -639.5, GATE2.z0 + 1, -598, gIn - 0.5, Y, Y + 6, GHOST), "HoldingPoint", 1, "Yard", { Waits = "while a truck docks" })
 	paint(mk, V(RETURN.x0 + 1, 0, -688.5), V(RETURN.x1 - 1, 0, -688.5), 0.8)
 	floorWords(mk, V(-653.5, 0, -685.5), V(0, 0, -1), 6, 2, "WAIT HERE")
@@ -1504,13 +1547,14 @@ function AC.yard()
 	local pd = WB.model(m, "SkillsPad")
 	for _, x in { LANES[1][1], LANES[1][2], LANES[2][2] } do paint(pd, V(x, 0, LANE_Z[1]), V(x, 0, LANE_Z[2]), 0.4) end
 	paint(pd, V(LANES[1][1], 0, PAD.z0 + 4), V(LANES[2][2], 0, PAD.z0 + 4), 0.8)
-	floorWords(pd, V(-677, 0, PAD.z0 + 6.5), V(0, 0, 1), 10, 2, "START")
-	floorWords(pd, V(-677, 0, PAD.z0 + 2), V(0, 0, 1), 14, 2.2, "SKILLS PAD")
+	floorWordsSet(pd, V(0, 0, 1), { { at = V(-677, 0, PAD.z0 + 6.5), w = 10, h = 2, text = "START" }, { at = V(-677, 0, PAD.z0 + 2), w = 14, h = 2.2, text = "SKILLS PAD" } })
+	local laneWords = {}
 	for i, ln in LANES do
 		paint(pd, V(ln[1] + 0.5, 0, LANE_Z[2] - 1), V(ln[2] - 0.5, 0, LANE_Z[2] - 1), 0.8)
-		floorWords(pd, V((ln[1] + ln[2]) / 2, 0, LANE_Z[1] + 4), V(0, 0, 1), 9, 2.2, ln[3]) -- read from the start, like START
+		table.insert(laneWords, { at = V((ln[1] + ln[2]) / 2, 0, LANE_Z[1] + 4), w = 9, h = 2.2, text = ln[3] }) -- read from the start, like START
 		station(R(pd, "Lane", ln[1], LANE_Z[1], ln[2], LANE_Z[2], Y, Y + 6, GHOST), "PadLane", i, "Yard", { Exercise = i == 1 and "Straight-line backing" or "Offset backing (both lanes)" })
 	end
+	floorWordsSet(pd, V(0, 0, 1), laneWords)
 	for _, p in pd:GetChildren() do if p.Name == "Lane" then p.CanQuery = false end end
 	local cones = WB.model(pd, "Cones")
 	for _, x in { LANES[1][1] - 0.9, LANES[1][2], LANES[2][2] + 0.9 } do
@@ -1649,18 +1693,22 @@ function AC.yard()
 		table.insert(rows, { i .. "  " .. b.label, WHITE_T, 0.18, 0.82, x0 = 1 - f1 + 0.008, x1 = 1 - f0 - 0.008 })
 	end
 	words(fasc, FACE.N, rows, 30)
+	local bayWords = {}
 	for i, b in BAYS do
 		if i > 1 then paint(sh, V(b.x0, 0, SHED.z0 + 2), V(b.x0, 0, SHED.z1 - 2), 0.4) end
 		local cx = (b.x0 + b.x1) / 2
 		for _, dx in { -3, 3 } do R(sh, "WheelStop", cx + dx - 1.2, SHED.z1 - 3.6, cx + dx + 1.2, SHED.z1 - 2.8, Y, Y + 0.5, { color = rgb(214, 176, 62), finish = { material = Enum.Material.Concrete } }) end
-		floorWords(sh, V(cx, 0, SHED.z0 + 4), V(0, 0, -1), 3, 2.6, tostring(i))
+		table.insert(bayWords, { at = V(cx, 0, SHED.z0 + 4), w = 3, h = 2.6, text = tostring(i) })
 		local bay = R(sh, "Bay", b.x0 + 0.6, SHED.z0 + 1.2, b.x1 - 0.6, SHED.z1 - 0.6, Y, Y + 6, GHOST)
 		bay.CanQuery = false
 		station(bay, "FleetBay", i, "FleetShed", { Vehicle = b.label })
 	end
-	for _, x in { -671, -623 } do
+	floorWordsSet(sh, V(0, 0, -1), bayWords)
+	-- a light over each bay (modest; 2026-12-17: the shed read dark under its roof with two)
+	for _, b in BAYS do
+		local x = (b.x0 + b.x1) / 2
 		local f = R(sh, "LightPanel", x - 1, -488, x + 1, -484, sy - 1.5, sy - 1.4, NEON)
-		lamp(f, Enum.NormalId.Bottom, 1.1, 30)
+		lamp(f, Enum.NormalId.Bottom, 0.8, 26)
 		f:AddTag("WestbridgeNightLight")
 	end
 
@@ -1721,6 +1769,19 @@ local function livery(veh, spots)
 			gui.LightInfluence = 0.8
 			gui.Parent = p
 			for _, r in s[5] do
+				if not r.text then
+					-- a band or a backing is a thin painted plate of its own, just behind the lettering
+					-- (2026-12-17; it was drawn by the lettering, which kept the whole sign in view to
+					-- 1,700 studs: now the plate stays in view like the truck's paint, and the lettering
+					-- goes when its text is too small to read). Seen from the front, the sign's left is
+					-- the plate's +X.
+					local fx0, fx1 = r.x0 or 0, r.x1 or 1
+					local lx, ly = s[3] * (0.5 - (fx0 + fx1) / 2), s[4] * (0.5 - (r.y0 + r.y1) / 2)
+					local b = Build.part(veh, "LiveryPanel", V(s[3] * (fx1 - fx0), s[4] * (r.y1 - r.y0), 0.02), p.CFrame * CFrame.new(lx, ly, 0.01), { color = r.colour, finish = { material = Enum.Material.SmoothPlastic }, collide = false, shadow = false })
+					b.CanQuery = false
+					b.CanTouch = false
+					continue
+				end
 				local f = Instance.new(r.text and "TextLabel" or "Frame")
 				f.BorderSizePixel = 0
 				f.Position = UDim2.fromScale(r.x0 or 0, r.y0)
@@ -1964,6 +2025,11 @@ function AC.streets()
 	local clipped = clipSidewalk(-751.5, -500, -math.huge, CORNERS.A.cx - CORNERS.A.r) -- Commerce Way's south side, A
 		+ clipSidewalk(-453.5, -500, -552, CORNERS.B.cx - CORNERS.B.r) -- Gateway Drive's north side, C and B
 		+ clipSidewalk(-788.5, -300, -368, math.huge) -- Commerce Way's north side, site 10's corner
+		-- (2026-12-17) the crossings' other ends: these sidewalks stop 2.5 short of the kerb, for ramps
+		-- let into their ends (Commerce Park's stood 2.5 out in the road)
+		+ clipSidewalk(-788.5, -492, -569.5, -414.5) -- Commerce Way's north side: the Loop's crossing and the north arm's (Sawyer's side)
+		+ clipSidewalk(-751.5, -300, -385.5, math.huge) -- Commerce Way's south side, east of the Service Road (site 8's side)
+		+ clipSidewalk(-453.5, -300, -385.5, math.huge) -- Gateway Drive's north side, east of the Service Road (Star Laundry's side)
 	local road, walks = WB.model(m, "Road"), WB.model(m, "Sidewalk")
 	-- At a crossing (A, B, site 10's) the curb ramp is let into the sidewalk's end: its foot on the kerb
 	-- where the crossing's centre line (v = SIDE / 2) meets the curve, square to the curve, 3 wide and
@@ -2031,14 +2097,35 @@ function AC.streets()
 	local cw = cp.Roads:FindFirstChild("Crossings")
 	local xing = WB.model(m, "Crossings")
 	for _, s in {
-		{ "A", -751.5, -410.75, { -410, -414, -418 } },
-		{ "B", -453.5, -410.75, { -410, -414, -418 } },
-		{ "T", -788.5, -389.25, { -390, -386, -382, -378 } }, -- (the last one reaches the ramp's foot)
+		{ "A", -751.5, -410.75, { -390, -410, -414, -418 } },
+		{ "B", -453.5, -410.75, { -390, -410, -414, -418 } },
+		{ "T", -788.5, -389.25, { -410, -390, -386, -382, -378 } }, -- (-378 reaches the ramp's foot)
 	} do
 		n += setAside(find(cw, "CurbRamp", s[3], s[2]), "CurbRamp" .. s[1])
 		local stripes = WB.model(xing, "Crosswalk", { Corner = s[1] })
 		for _, x in s[4] do WB.rect(stripes, "Stripe", x - 1, s[2] - 2.5, x + 1, s[2] + 2.5, Y, Y + 0.03, PAINT) end
 	end
+	-- the crossings' other ends, at square kerbs (2026-12-17): the ramp is let into the sidewalk's end,
+	-- the sidewalk's full width, its foot on the kerb; the stripes run on to 1 short of it (above)
+	for _, e in {
+		{ "T_W", -412, -788.5, "W", -410.75 }, -- the north arm's crossing, Sawyer's side
+		{ "A_E", -388, -751.5, "E", -389.25 }, -- the Service Road's crossing at Commerce Way, site 8's side
+		{ "B_E", -388, -453.5, "E", -389.25 }, -- the Service Road's crossing at Gateway Drive, Star Laundry's side
+		{ "Loop_E", -572, -788.5, "E" }, -- the Loop's crossing (below), Commerce Way's side
+	} do
+		if e[5] then n += setAside(find(cw, "CurbRamp", e[5], e[3]), "CurbRamp" .. e[1]) end
+		local x0, x1 = e[4] == "W" and e[2] - 2.5 or e[2], e[4] == "W" and e[2] or e[2] + 2.5
+		R(walks, "RampBase", x0, e[3] - 2.5, x1, e[3] + 2.5, 0, Y, L.walk)
+		ramp(walks, "CurbRamp", x0, e[3] - 2.5, x1, e[3] + 2.5, Y, WALKY, e[4], L.walk):SetAttribute("Corner", e[1])
+	end
+	-- the crossing over the Loop's north leg (approved 2026-12-17), in line with Commerce Way's north
+	-- sidewalk, 2 short of each kerb like the gaps between its stripes. Its west end lands on the
+	-- academy's frontage walk, level with the road there (Site). The Loop's southbound stop line moves
+	-- back 5, 1.4 short of it.
+	local lx = WB.model(xing, "Crosswalk", { Corner = "Loop" })
+	for _, x in { -591, -587, -583, -579, -575 } do WB.rect(lx, "Stripe", x - 1, -791, x + 1, -786, Y, Y + 0.03, PAINT) end
+	n += setAside(find(cp.Roads:FindFirstChild("StopLines"), "StopLine", -588.5, -787.4), "StopLineLoop")
+	R(m, "StopLine", -594, -792.8, -583, -792, Y, Y + 0.03, PAINT)
 
 	-- 3. the Service Road's northbound stop line at Commerce Way: 4 back, 10.4 short of Commerce Way
 	n += setAside(find(cp.Roads:FindFirstChild("StopLines"), "StopLine", -394, -747.6), "StopLine")
@@ -2114,6 +2201,74 @@ function AC.build(name)
 	local m = f()
 	m:SetAttribute("Lights", LIGHTS)
 	return m, WB.finish(m)
+end
+
+----------------------------------------------------------------------------------------------------
+-- The asset library: the academy's reusable pieces, saved for future towns (2026-12-17)
+----------------------------------------------------------------------------------------------------
+-- Each is a copy of the built piece: its pivot at the centre of its footprint at floor level, facing
+-- as built, with the academy's station marks taken off (a builder marks it again where it goes, and
+-- WB.finish sets its lettering's draw distance there). Run after the academy is built, and again
+-- after rebuilding a section it copies from:
+--   require(kit.Academy).saveLibrary(game.ServerStorage.GrindLineAssets)
+local LIBRARY = {
+	{ "AcademyFleetVan", { "Fleet", "Van1" }, "Vehicle", "The game's van in the academy's livery (STUDENT DRIVER plates on both sides). Anchored, no seats or scripts" },
+	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "The 26-ft box truck (Class B), 30.8 long, in the academy's livery: a green band and lettering on both sides, STUDENT DRIVER on the back" },
+	{ "AcademyFleetRig", { "Fleet", "TractorTrailer1" }, "Vehicle", "The day cab and 28-ft pup (Class A), 39.5 long, in the academy's livery" },
+	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down counterbalanced forklift (CPKit.forklift): 3.9 wide, 10.85 long with its forks, mast 7.9 lowered; the body, mast and carriage are separate, so the forks can move later" },
+	{ "AcademyPalletJack", { "Warehouse", "PracticeLane", "PalletJack" }, "Warehouse", "Manual pallet jack (CPKit.palletJack)" },
+	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "A loaded selective pallet-rack run (CPKit.rackRun): 18 long in two 9-stud bays, 4 deep, three levels, blue uprights and orange beams" },
+	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "A slatted pallet, 4.0 x 3.4 (CPKit.pallet)" },
+	{ "AcademyDrivingSimulator", { "Academy", "FirstFloor", "DrivingClassroom", "DrivingSimulator" }, "Training", "Driving simulator: three screens, a steering wheel, a seat and a desk (7.5 x 6 x 3.9)" },
+	{ "AcademyFlatbedDeck", { "Yard", "InspectionBay", "FlatbedDeck" }, "Training", "The cargo securement trainer: a 33-ft flatbed on its landing legs with a bulkhead, stake pockets, a steel coil in a cradle, chained and strapped loads" },
+	{ "AcademyGearRack", { "Yard", "InspectionBay", "GearRack" }, "Training", "Securement gear rack: straps, chains, binders and edge protectors (2.2 x 7 x 16)" },
+	{ "AcademyHalfLandingStair", { "Shell", "Stair" }, "Stair", "Half-landing stair for 15 between floors: two flights of 12 risers of 0.625 on 0.92 goings, 4 wide, oak treads, steel stringers and string, a landing on a trimmer beam and post, glass guards and handrails on every open side. A player walks it without jumping" },
+}
+
+local function libFind(root, path)
+	local x = root
+	for _, n in path do x = x and x:FindFirstChild(n) end
+	return x
+end
+
+function AC.saveLibrary(lib)
+	local wb = workspace:FindFirstChild("Westbridge")
+	local cp = wb and wb:FindFirstChild("CommercePark")
+	local ta = cp and cp:FindFirstChild("TransportAcademy")
+	assert(ta and lib, "saveLibrary: build the academy first, and pass the library folder")
+	local saved = {}
+	local function put(src, name, kind, about)
+		local old = lib:FindFirstChild(name)
+		if old then old:Destroy() end
+		local c = src:Clone()
+		c.Name = name
+		for _, d in { c, table.unpack(c:GetDescendants()) } do
+			for _, a in { "Station", "StationNumber", "Area" } do
+				if d:GetAttribute(a) ~= nil then d:SetAttribute(a, nil) end
+			end
+		end
+		c:SetAttribute("Source", "TransportAcademy")
+		c:SetAttribute("LibraryKind", kind)
+		c:SetAttribute("About", about)
+		local cf, size = c:GetBoundingBox()
+		c.WorldPivot = CFrame.new(cf.Position.X, cf.Position.Y - size.Y / 2, cf.Position.Z)
+		c:PivotTo(CFrame.new())
+		c.Parent = lib
+		table.insert(saved, name)
+	end
+	for _, e in LIBRARY do
+		local src = libFind(ta, e[2])
+		if src then put(src, e[1], e[3], e[4]) else warn("[Academy] library: missing " .. table.concat(e[2], ".")) end
+	end
+	-- the classroom posters, one model each, named by their title (AcademyPosterPreTripInspection ...)
+	for _, p in ta:GetDescendants() do
+		if p:IsA("Model") and p.Name == "Poster" then
+			local t = p:GetAttribute("Poster") or "Poster"
+			local words = (t:lower():gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
+			put(p, "AcademyPoster" .. (words:gsub("%W", "")), "Poster", t .. ": a 3 x 4.2 classroom poster in the academy's colours, framed, its lettering on one SurfaceGui")
+		end
+	end
+	return saved
 end
 
 return AC

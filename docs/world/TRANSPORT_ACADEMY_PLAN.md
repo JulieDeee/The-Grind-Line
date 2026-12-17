@@ -558,6 +558,46 @@ The least radius that clears, rechecked 2026-12-17 (the radius given before is i
 | 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm; also a rig turning left into the north arm from Commerce Way east, once it gets back into its lane (stop lines, above) | 13 | 17 (20) | **Approved at 20 (2026-12-17)**: rounded with the other road changes; site 10's design keeps it (section 4) |
 | 4 | Sawyer's corner | Out of the north arm, right onto Commerce Way west | 12 | 15 (15) | A rig leaving the north arm turns left (east), which fits today |
 
+### The three turns that still don't fit, and the delivery routes (2026-12-17)
+
+You asked for this before the academy is finalized. Nothing was redesigned.
+
+Checked again with the built corners
+([truck-sim.luau](../../tools/westbridge-plan/truck-sim.luau), with the sizes the checks used and
+with the fleet models' own sizes). All three are right turns at corners nobody changed, and a van
+makes each of them:
+
+| Turn | Corner | Pup | Box truck, checked size | Box truck, model | Van |
+|---|---|---|---|---|---|
+| Gateway Drive west, right into the Service Road | 1, Star Laundry's | doesn't fit | doesn't fit | doesn't fit | fits (3.6) |
+| The Service Road north, right onto Commerce Way east | 2, site 8's (Lakeside's front) | doesn't fit | doesn't fit | fits (1.55) | fits (2.95) |
+| Out of the north arm, right onto Commerce Way west | 4, Sawyer's | doesn't fit | doesn't fit | fits (1.55) | fits (2.8) |
+
+"Doesn't fit" means that, kept to its own lanes, the truck or its trailer runs over the kerb. The
+numbers are the clearance in studs (at 1.55 the oncoming lane, not a kerb, is the limit).
+
+**What it means for the future delivery routes** (commercial deliveries are a later milestone,
+testing checklist Q-D3):
+- **Corner 1 matters.** The TRUCK ROUTE sign on the boulevard sends trucks arriving over the bridge
+  onto Gateway Drive ("Commerce Park, next left"), and from there this right turn is the way into
+  the Service Road's docks. Neither the 26-ft box truck nor the pup makes it in its lane; only vans
+  do. Until it's settled, trucks for the Service Road come in along Commerce Way and turn left into
+  the Service Road, which fits every truck. (Getting from the boulevard onto Commerce Way wasn't
+  part of the academy's checks; the delivery milestone checks its whole route.) Leaving, trucks go
+  south to Gateway Drive and turn left towards the boulevard, which fits.
+  The two ways to settle it, for that milestone's own approval: round corner 1 (the pup needs 13,
+  the 33-ft trailer 17–18; Star Laundry's lamp and sign stay), or send trucks by Commerce Way and
+  change the route sign.
+- **Corner 2** is only for trucks leaving the Service Road eastwards along Commerce Way. They can
+  leave by Gateway Drive instead (a left turn, which fits), which is also the way back to the
+  boulevard. The corner is now Lakeside's finished front, so rounding it would change a built site.
+- **Corner 4** is only for trucks leaving the north arm (Sawyer's well, and site 10 later)
+  westwards. They turn left instead (fits), or go straight on down the Service Road and turn right
+  onto Gateway Drive at WB Produce's rounded corner. Pup deliveries to Sawyer depend on site 10's
+  design anyway (section 4).
+- **The academy's own routes use none of the three:** the Class A city route turns right at A, B
+  and C, all rounded.
+
 ## 4. Tractor-trailers at Commerce Park's docks, and site 10
 
 Checked with [tools/westbridge-plan/dock-access.luau](../../tools/westbridge-plan/dock-access.luau).
@@ -815,7 +855,7 @@ This is so highway rigs can come later without rebuilding any district:
 | C. The east edge beside Motor Row | 104 × 300 | About 1,200 by road from Commerce Park, where the road to Brookhaven will leave |
 | The training annex (site 16a) | 75 × 74 | No room for trucks; released |
 
-## 12. Construction (built 2026-12-17, Grind Line Test version 43; corrected 2026-12-17 for final approval)
+## 12. Construction (built 2026-12-17, Grind Line Test version 43; corrected and completed 2026-12-17 for final approval, version 45)
 
 Built in Grind Line Test only, with the approved design: the building, the yard, the fleet and
 the road changes. The builder is
@@ -958,7 +998,8 @@ the wall. Nothing removed. Checked: no planting part touches the shed.
   spare when it swings out with a pallet. The staged pallets moved 2.4 west, leaving a lane 4.9
   wide beside them, enough for the forklift with a 4-ft pallet. The box truck and the pup take two
   pallets side by side (8.2 inside). The vans load with the pallet jack at ground level. The
-  practice pallet moved off the lobby door.
+  practice pallet moved off the lobby door. (Measured again for the final approval, below: that's
+  too little room for players, and the box truck's box is too low for the forklift.)
 
 **5. The fleet's models and the checks:** the parked models are a little smaller than the sizes
 the checks used, never bigger. They're unchanged (you approved them).
@@ -1035,15 +1076,145 @@ view; Studio isn't a phone, so these compare one checkpoint with the last):
   point reached at walking pace, no jumps, no falls.
 - **On your phone:** outstanding until tested on a physical device (testing checklist).
 
-### Waiting for your decision: the crosswalk over the Loop
+### Completed for final approval (2026-12-17)
 
-The plan said a crosswalk over the Loop at Commerce Way comes with the build. It isn't built.
-Wherever it goes, one of the Loop's stop lines moves, and you approved the other stop lines
-unchanged.
+You approved the corrections, kept 18 at Copper Spoon's and WB Produce's corners and the truck
+clearance, and asked for these before the academy is finalized. No gameplay, jobs, pay, XP or
+progression changed.
 
-The recommended place is the north leg, in line with Commerce Way's north sidewalk (z −791..−786).
-The Loop's southbound stop line would move back 5, to 1.4 short of it. It only moves away from the
-junction.
+**1. Lighting.** The rooms had glowing ceiling panels but only two real lights (the lobby's and the
+lounge's). Now (PointLights, warm white, no shadows):
+- the reception: two more, beside the stair and by the entrance;
+- the briefing room and the driving classroom: two each, down the middle of the room;
+- the forklift classroom: one; each instructor's office: one;
+- over the stair: one at the first floor's ceiling, lighting the stairwell from top to bottom and,
+  with the lounge's light, the landing. A third light on the landing washed it out, so it isn't
+  there (tried and compared);
+- the covered fleet parking: a light over each of the six bays, modest (0.8), instead of two.
+The room lights are 0.6: 1.0 made the pale walls glare. The warehouse is unchanged. The academy now
+has 35 lights (21 before), none casting a shadow.
+
+**2. The circled ramp, and two more like it.** At the crossing over the north arm, on Sawyer's side,
+Commerce Park's old curb ramp stood 2.5 out in the road between the last stripe and the sidewalk.
+It's set aside, and the ramp is let into the sidewalk's end: the sidewalk's full width (5), its
+foot on the kerb, with one more stripe running up to it. The same fix at the far ends of the two
+other crossings changed earlier: across the Service Road at Commerce Way (site 8's side) and at
+Gateway Drive (Star Laundry's side). Lakeside's apron and front are untouched; the sidewalk in front
+of them starts 2.5 further east, where its ramp is.
+
+**3. The crosswalk over the Loop: built** where it was recommended, on the north leg in line with
+Commerce Way's north sidewalk (z −791..−786): five stripes, 2 short of each kerb.
+- **East end:** a ramp let into Commerce Way's north sidewalk.
+- **West end:** the academy's frontage walk ramps down before the crossing and runs on at road
+  level to gate 2, so one landing serves both crossings (the Loop and gate 2), with a tactile strip
+  at each.
+- **Stop line:** the Loop's southbound line at Commerce Way moved back 5 (z −787.4 to −792.4), 1.4
+  short of the stripes. The turn that passes it (left into gate 2) still reaches 0 into the queue
+  for the box truck, the pup and the city check, as before.
+
+**4. The stair with a real player** (playtest, 2026-12-17): the game's own character (R15, walking
+speed 16) walked from the lobby up both flights to the first floor and back down, steered from point
+to point as a player's controls would, without jumping.
+- Up in 4.5 seconds, down in 4.2; every point reached; it never jumped, fell or got stuck, and its
+  feet ended at 15.80 on the first floor and 0.77 in the lobby (the floors are 15.8 and 0.8).
+- Climbing the character's state flicked to "climbing" for a single frame three times (0.01
+  seconds; it's how Roblox steps a character up a riser), too short for its climbing pose to show.
+  Coming down: none.
+- The guards held it on the treads all the way; nothing clipped through the soffit, the landing
+  edge or the glass.
+
+**5. Forklifts: clearances measured (a proposal; nothing changed).** The forklift is 3.9 wide, 10.85
+long with its forks, 4.35 between axles, with 3.3 forks and a mast 7.9 high lowered. Turning 90° to
+set a pallet in a rack, its counterweight swings out about 5.6–6.0 from the turning point on its
+front axle (full lock 75–90°). The aisle it needs is that swing, plus 2.0 from the front axle to the
+fork face, plus the pallet's length along the forks, plus clearance (0.5 is the industry minimum).
+
+| Where | Built | Least that works, driven perfectly | Comfortable for players | Verdict |
+|---|---|---|---|---|
+| The rack aisle, between the racks | 12.9 | 11.9–12.4 carrying a pallet by its 3.4 side; 12.5–13.0 by its 4.0 side (the usual way) | about 15 | tight |
+| Beside each pallet in a rack bay (two pallets with their 4.0 sides on a 9-stud beam) | about 0.2 | more than 0 | 0.5 or more | too tight |
+| Over a stored load, under the beam above | 0.24–0.35 | about 0.2, to lift it off | 0.5 | too tight |
+| Beside the staged pallets, on the way to a dock | 4.9 (0.5 a side) | 3.9 | about 1 a side | tight |
+| Dock doors | 9 wide, 10.8 high | 4 wide, 7.9 high | | fine |
+| Dock levelers | 7.2 wide | 4 | | fine |
+| The cross aisle | 18 | about 13 | | fine |
+| The forklift bay | 5.2 (0.65 a side) | 3.9 | | fine |
+| Inside the pup | about 8.3 wide, 9 high | the mast (7.9) clears the roof by about 1; two pallets side by side: 0.2 a side by their 4.0 sides, 0.8 by their 3.4 sides | | tight the way pallets go now |
+| Inside the box truck | under 8 high | the mast is 7.9 | | the forklift doesn't fit: the pallet jack loads it, as at real box trucks |
+
+**Proposed, for your approval before anything moves:**
+1. **Pallets go the usual way round:** forks along the 4.0 side, the 3.4 side in front (as with real
+   48 × 40 pallets). Then each pallet in a rack bay has about 0.6 either side, two side by side in
+   the pup 0.8 a side, and the staged pallets leave 5.5 (0.8 a side). Nothing in the building moves
+   for this: the stored and staged loads are turned.
+2. **The rack aisle widened to 15.5** (2.6 more), since the pallet is then longer on the forks:
+   the east rack run moves 2.6 east, and the forklift's parking and charger move from beside it to
+   the space between the two dock doors (5 × 12.5, clear now; the charger on the wall there). The
+   strip left beside the rack (2.75) stays walkway. The worst case then has 2.5–3 to spare.
+3. **The two upper beam levels raised 0.5** (6.1 and 12.2 above the dock floor), giving every
+   stored load 0.5 under the beam.
+4. **The box truck loaded with the pallet jack and the pup with the forklift** (both are on site;
+   no change).
+5. **When forklift driving is built** (its own milestone): a full lock of at least 80°, a slow creep
+   speed, and fork guides that line the forks up with a pallet within half a stud.
+
+**6. The three turns that don't fit:** documented in section 3 ("The three turns that still don't
+fit"). Corner 1 (Star Laundry's) matters for the future deliveries; nothing was redesigned.
+
+**7. Lettering: fewer draw calls, the same look.**
+- **Floor words that read the same way share one panel:** 21 words on 11 panels (was 21). Every
+  word's place, size, direction and colour was checked identical.
+- **The liveries' bands and backings are thin painted plates** in the same colours, just behind the
+  lettering, instead of being drawn by it. They stay in view like the paint, and the lettering goes
+  when its text is too small to read (330–570 studs instead of 840 to unlimited).
+- **The posters draw in layers** (the bands, the discs, then each font): the same picture, fewer
+  changes between kinds.
+- **A fix in the draw-distance rule** ([SignDistance.luau](../../tools/westbridge-build/SignDistance.luau)):
+  for lettering on a part's top face it read the height from the wrong side of the part, which put
+  a long ground word's reach 3 to 6 times too far. Every section built since has it (the academy,
+  and Lakeside's rebuilt sections). Four panels at The Copper Spoon's service yard (three with no
+  limit, which would get 930; one 920 → 610) and six at Sawyer (its yard's ground words stop at 200,
+  which would become 300–360; two in its warehouse 1,130–1,160 → 1,260–1,280) keep the old reading;
+  that's for a separate decision.
+- **Result:** 63 lettering panels (73), 5 with no limit (21), 1 reaching 1,000 or more (8).
+
+**Performance** (playtest on the client, 2026-12-17, the standard views and the extra ones, with the
+player's character out of view so it isn't counted; Studio isn't a phone, so these compare one
+checkpoint with the last):
+
+| View | Triangles | Draw calls (lettering) | Before (corrections) |
+|---|---|---|---|
+| Academy entrance | 62,778 | 78 (23) | 83 (28) |
+| Academy warehouse | 38,378 | 82 (19) | 84 (21) |
+| Academy yard | 687,324 | 192 (44) | 202 (54) |
+| The stair, from the lobby | 18,648 | 97 (17) | 97 (17) |
+| The driving classroom | 32,877 | 214 (162) | 247 (195) |
+| The fleet shed (new view) | 149,492 | 100 (30) | |
+
+- The 14 new lights added no draw calls (no shadows) and the shadow pass is unchanged.
+- **The academy:** 2,477 parts (+30: the crosswalk over the Loop and its ramps, the livery backing
+  plates and the shed's lights, less 10 floor-word plates), 354 meshes, 35 lights (21), none
+  casting a shadow, 63 lettering panels (73).
+- **The whole place:** 35,269 parts; 427 lights streamed in, 43 casting shadows (all in Maplewood,
+  as before); 71,251 instances on the client; textures 258 MB, interface 48 MB (Studio's totals
+  include the editor). The other standard views read as at the corrections, apart from Lakeside's
+  own (its finishing pass was in the same place).
+- **Regression:** the server started normally; the log had only Studio's usual data-store notices
+  and a known asset-type notice. The academy has no `JobType`, scripts, seats, prompts, click
+  detectors or loose parts, and nothing is operational; the same for the 16 library models. The
+  road and stop-line checks were rerun for every change: the turns through the Loop crosswalk's
+  moved stop line reach 0 into the queue, as before.
+
+**8. Saved for future towns** (in `ServerStorage.GrindLineAssets`, made by `Academy.saveLibrary`;
+[ASSET_LIBRARY.md](ASSET_LIBRARY.md)): the liveried van, box truck and rig; the forklift, pallet
+jack, pallet rack and pallet; the driving simulator, the cargo securement flatbed and the gear rack;
+the half-landing stair; the five posters. Sixteen models, no scripts, no station marks; the day
+cab, box truck, pup and cone were there already.
+
+**9. The save: Grind Line Test version 45** (2026-12-17), the one joint save, made by the Lakeside
+session after both buildings' playtests. It holds this completion and Lakeside's finishing pass. Each
+session committed only its own files and lines. (The academy session saved nothing between version
+43 and this one.)
 
 ## Sources
 

@@ -188,6 +188,11 @@ distance where its lettering is about **2 pixels tall** on a 1080-line screen (s
 phone): too small to read, so it goes without a visible pop (approved 2026-12-16). Nothing else in
 the place changed. `tools/westbridge-build/SignDistance.luau` sets it; every builder applies it to
 the section it builds, so rebuilt and new buildings get it too.
+(Corrected 2026-12-17, version 45: for lettering on a part's top or bottom face, such as floor and
+ground words, it read the lettering's height from the wrong side of the part. Every section built
+since has it: the academy and Lakeside's rebuilt sections. Four panels at The Copper Spoon (its
+service yard) and six at Sawyer (its warehouse and yard) keep the old reading until they're rebuilt
+or the rule is run on them; TRANSPORT_ACADEMY_PLAN.md section 12.)
 
 | Lettering | Panels | Stops drawing at |
 |---|---|---|

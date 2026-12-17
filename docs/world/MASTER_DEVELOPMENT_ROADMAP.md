@@ -328,7 +328,7 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; built in Grind Line Test 2026-12-17, version 43; corrected 2026-12-17 for final approval)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; built in Grind Line Test 2026-12-17, version 43; corrected and completed 2026-12-17 for final approval, version 45)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
 a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
@@ -373,7 +373,7 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   stay as they are.
 - **Construction (go-ahead 2026-12-17; built 2026-12-17, version 43, for review):** the academy,
   its yard and fleet, and the road changes, in Grind Line Test only (TRANSPORT_ACADEMY_PLAN.md
-  section 12). The crosswalk over the Loop at Commerce Way waits for a decision.
+  section 12). The crosswalk over the Loop at Commerce Way was built with the completion below.
   **Corrections for final approval (2026-12-17):** the stair beside the enrollment counter rebuilt
   as a half-landing stair with guards and handrails; Copper Spoon's and WB Produce's corners pulled
   back to 18 (approved 2026-12-17) with their curb ramps let into the sidewalk (site 10's ramp too); the fleet shed's
@@ -381,6 +381,14 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   continuous warehouse walkway. The checks rerun with the fleet models' own sizes all fit. Real driving,
   several players at once, phone driving and the unfinished gate 2 check stay on the testing
   checklist (Part Q, Q4 to Q7).
+  **Completed for final approval (2026-12-17, version 45):** the rooms and stairwell lit (35 lights, none
+  casting shadows) and a light over each fleet bay; the last old curb ramps let into the sidewalks;
+  the crosswalk over the Loop, its stop line 5 back; the stair walked by a player; the lettering's
+  draw calls cut with no visible change; the fleet, warehouse and training equipment, the stair and
+  the posters saved in the asset store for future towns. Forklift clearances were measured and a
+  proposal waits for approval (pallets the usual way round, a 15.5 aisle, beams 0.5 higher). The
+  three right turns that still don't fit are documented; Star Laundry's corner matters for the
+  future deliveries (section 3 of the plan).
 - **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is
   empty; parked, it stays out of the travel lanes but stands about 2 into the bike lane, so the
   future delivery gameplay must keep cyclists safe too (checklist Q-D3). Site 10's docks face a side

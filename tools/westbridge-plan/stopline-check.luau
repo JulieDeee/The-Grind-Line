@@ -42,7 +42,8 @@ line("SRN", "the Service Road, northbound at Commerce Way", -400, -392.75, -747.
 line("SRS", "the Service Road, southbound at Gateway Drive", -407.25, -400, -457.4, -1)
 line("LS", "the Loop, southbound at the bend into Gateway Drive", -589.25, -583, -452.4, -1)
 line("LN", "the Loop, northbound at Commerce Way", -583, -576.75, -752.6, 1)
-line("LNN", "the Loop north of Commerce Way, southbound", -589.25, -583, -787.4, -1)
+-- (moved back 5 on 2026-12-17 for the crosswalk over the Loop's north leg: it was at -787.4)
+line("LNN", "the Loop north of Commerce Way, southbound", -589.25, -583, -792.4, -1)
 line("SRNA", "the Service Road's north arm, southbound at Commerce Way", -407.25, -400, -792.4, -1)
 
 -- each move: the lines its truck sweeps past, and where it gets back into its lane (axis, centre)

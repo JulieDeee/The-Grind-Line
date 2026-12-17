@@ -35,7 +35,10 @@ local function faceSize(p, face)
 	elseif face == Enum.NormalId.Left or face == Enum.NormalId.Right then
 		return s.Z, s.Y
 	end
-	return s.X, s.Z
+	-- (on the top or the bottom the lettering's lines run along the part's Z and its height along X,
+	-- as Studio lays the canvas out: corrected 2026-12-17; it read the height from Z, which put a long
+	-- ground word's reach 3 to 6 times too far, and cut a narrow one's early)
+	return s.Z, s.X
 end
 
 local rp = RaycastParams.new()
