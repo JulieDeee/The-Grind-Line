@@ -69,7 +69,8 @@ type RunState = {
 	rewarded: { [number]: boolean }, -- user ids rewarded this run
 	-- Pressed Leave during the gathering: not gathered again until they step out and back in.
 	left: { [Player]: boolean },
-	reminded: boolean,
+	reminded: { [number]: boolean }, -- user ids reminded this run (each once, as soon as they're free)
+	remindAt: number?, -- the next reminder check (once a second while the window is open)
 	started: boolean,
 	ended: boolean,
 	pacers: { string }?, -- pedestrians borrowed for this run (Route events with pacers)
@@ -497,18 +498,24 @@ local function finishRun(rs: RunState)
 	end
 end
 
+-- (2026-12-17) Checked every second while the reminder window is open, not only as it opens: a
+-- player on a job or with a call ringing is never interrupted, and is reminded once they're free.
 local function remind(rs: RunState)
-	rs.reminded = true
+	local candidates: { EventClock.ReminderCandidate } = {}
+	local byId: { [number]: Player } = {}
 	for _, player in Players:GetPlayers() do
 		local data = PlayerDataService.get(player)
-		if
-			data
-			and remindersOn(data, rs.event.id)
-			and canJoin(player, rs.event)
-			and not CallService.isBusy(player)
-		then
-			Net.event("EventUpdate"):FireClient(player, "Reminder", rs.event.id)
+		if data and not rs.reminded[player.UserId] and remindersOn(data, rs.event.id) then
+			byId[player.UserId] = player
+			table.insert(candidates, {
+				id = player.UserId,
+				on = true,
+				free = canJoin(player, rs.event) and not CallService.isBusy(player),
+			})
 		end
+	end
+	for _, id in EventClock.toRemind(candidates, rs.reminded) do
+		Net.event("EventUpdate"):FireClient(byId[id], "Reminder", rs.event.id)
 	end
 end
 
@@ -539,8 +546,9 @@ local function tickEvent(event: Event, t: number)
 			people = {},
 			rewarded = {},
 			left = {},
-			-- A run already past its reminder time when this server first sees it sends none.
-			reminded = event.notifyBefore == nil or t >= at.run.start - (event.notifyBefore or 0),
+			-- (2026-12-17) Nobody reminded yet; a server that first sees the run partway through its
+			-- reminder window still reminds the players who haven't had it.
+			reminded = {},
 			started = false,
 			ended = false,
 		}
@@ -553,7 +561,8 @@ local function tickEvent(event: Event, t: number)
 	rs.phase = at.phase
 
 	if at.phase == "Upcoming" then
-		if not rs.reminded and event.notifyBefore and t >= at.run.start - event.notifyBefore then
+		if EventClock.reminderOpen(event.notifyBefore, at.run, t) and t >= (rs.remindAt or 0) then
+			rs.remindAt = t + 1
 			remind(rs)
 		end
 	elseif at.phase == "Gathering" then

@@ -9,8 +9,8 @@ Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind 
 Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Building Supply**,
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
-(section 7). Next: site 8, the event equipment rental business. Its concept, **Lakeside Event
-Rentals**, is shown for approval (below; pictures 18–19); nothing is built until you approve. The WB
+(section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
+18–19) and is being built. The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1101,6 +1101,52 @@ approval separately; no pay, XP or progression changes now.
 - the operational layout;
 - the proposed accessible stall.
 
+**Approved (2026-12-17).** The name, logo, Josefin Sans, the colours, the architecture, the
+entrance canopy, the warehouse layout and the business relationships are approved, and so is the
+second accessible stall, given a clear accessible route to the entrance. Your additions:
+- **Showroom:** three distinct event displays: an elegant wedding reception, a corporate event or
+  conference, and a private celebration or cocktail reception.
+- **Planning studio upstairs:** a professional event design business, with material samples,
+  furniture catalogues and event planning displays.
+- **Warehouse storage, as reusable assets:** stackable banquet chairs and chair carts, folding
+  banquet tables, cocktail tables, ceremony arches, modular tents, portable dance floors and
+  stages, decorative lighting, protective tableware and glassware crates, and equipment transport
+  cases. The event equipment is saved in the kit for weddings, corporate events, community
+  gatherings, private parties and galas in every town.
+- The event cycle stays: planning and preparation, delivery, returns, cleaning, inspection and
+  restocking. Brightwater rents and supplies the linen and Star Laundry washes it; Lakeside handles
+  event equipment, furniture, tableware and related services.
+- About 2,000 parts and no more than 16 lights. No new jobs, pay, XP or progression changes.
+
+**Vehicle clearance checks (2026-12-17, before building;**
+`tools/westbridge-plan/event-rental-checks.luau`, the academy's truck simulator). Each truck
+backs into each dock from the Service Road in both directions, with the other docks empty or in
+use, on the road and site 8's own apron (and, for comparison, also using the Copper Spoon's free
+18-stud strip):
+
+| Vehicle | Dock 1 (RETURNS IN) | Dock 2 | Dock 3 | Van door |
+|---|---|---|---|---|
+| 24-long box truck (Lakeside's) | northbound 1.8 to spare; southbound **−0.1** | both ways, 3.9 (8.7 with the docks empty) | southbound 1.8; northbound **−0.1** (0.7 using the Copper Spoon's strip) | – |
+| 30-long box truck | northbound 1.5; southbound **−0.1** | both ways, 3.6 | southbound 1.5; northbound **−0.1** | – |
+| 35-long box truck | northbound 1.1; southbound **−0.1** | both ways, 3.2 | southbound 1.1; northbound **−0.1** | – |
+| Van (19.7 long) | – | – | – | both ways, 4.9–7.5, even with a 35-long truck on dock 3 |
+| Day cab with a 28-ft pup (academy Class A) | does not fit | does not fit | does not fit | – |
+
+- **The one significant issue:** a truck backing in towards the end of the well it is driving
+  away from touches the well's end wall: dock 1 can't be reached southbound and dock 3 can't be
+  reached northbound. It is the same edge effect as at Sawyer. Widening the well by 2 studs at each
+  end only helps the 24-long truck (0.6 to spare), so the well is built as drawn (side walls at
+  z −708 and −664) and Sawyer's routing rule applies: **trucks arriving northbound use docks 1–2,
+  southbound docks 2–3**; dock 2 works both ways for every truck. This goes into the commercial
+  delivery rules with Sawyer's (checklist Q-D).
+- **Pups can't serve Lakeside** (a Service Road dock needs about 80 of paving): its deliveries are
+  box trucks and vans, which suits event equipment. Logistics (site 10) cross-docks anything that
+  arrives by pup.
+- **Brightwater's linen van** is a van, not a truck: it uses Lakeside's ground-level van door, not
+  dock 1, for both the soiled linen and the clean packs.
+- Nothing else is affected: the Aprons island, its lamp, the Copper Spoon's van court and Brightwater's
+  docks all stay clear.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -1441,7 +1487,7 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Vehicles and cargo:** bicycle (11), van (13).
 
 ### 8. Event equipment rental
-- **Concept for approval (2026-12-17):** Lakeside Event Rentals, above (pictures 18–19).
+- **Approved (2026-12-17):** Lakeside Event Rentals, above (pictures 18–19); vehicle checks done.
 - **Design:** a warehouse with a showroom front: big windows showing set-up tables, chairs and a
   marquee, and a bright awning.
 - **Inside:** stacked chairs, folding tables, marquee frames, staging and a loading cage.

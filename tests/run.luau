@@ -3361,6 +3361,42 @@ test("event clock: the same start for any clock time, and the phases in order", 
 	eq(EventClock.at(rc, test0 + 500, test0).run.start, hour + 3600, "next real run")
 end)
 
+test("event reminders: the whole window, each player once, as soon as they're free (2026-12-17)", function()
+	local rc = Events.byId.RunningClub
+	local hour = 1797048000
+	local run = EventClock.at(rc, hour - 600).run
+	eq(run.start, hour, "the run")
+	local before = rc.notifyBefore
+	eq(before, 300, "five minutes before")
+	-- the window: from :55:00 until the start, not only its first moment
+	eq(EventClock.reminderOpen(before, run, hour - 301), false, "too early")
+	eq(EventClock.reminderOpen(before, run, hour - 300), true, "opens at :55")
+	eq(EventClock.reminderOpen(before, run, hour - 120), true, "still open at :58")
+	eq(EventClock.reminderOpen(before, run, hour - 0.1), true, "until the start")
+	eq(EventClock.reminderOpen(before, run, hour), false, "not once it has started")
+	eq(EventClock.reminderOpen(nil, run, hour - 120), false, "an event without reminders")
+	-- busy at :55 (a job, a call ringing), free at :57: reminded then, and only once
+	local sent = {}
+	eq(#EventClock.toRemind({ { id = 1, on = true, free = false } }, sent), 0, "busy: not yet")
+	eq(sent[1], nil, "not marked while busy")
+	local got = EventClock.toRemind({ { id = 1, on = true, free = true } }, sent)
+	eq(#got == 1 and got[1] == 1, true, "free: reminded")
+	eq(#EventClock.toRemind({ { id = 1, on = true, free = true } }, sent), 0, "never twice in a run")
+	-- several players: each one separately; a switched-off one never
+	local many = EventClock.toRemind({
+		{ id = 2, on = true, free = true },
+		{ id = 3, on = false, free = true },
+		{ id = 4, on = true, free = true },
+		{ id = 5, on = true, free = false },
+	}, sent)
+	eq(#many == 2 and many[1] == 2 and many[2] == 4, true, "both free players with it on")
+	eq(sent[3] == nil and sent[5] == nil, true, "off and busy players not marked")
+	-- a player who joins (or whose save loads) at :58 is reminded too
+	eq(#EventClock.toRemind({ { id = 6, on = true, free = true } }, sent), 1, "late joiner reminded")
+	-- the next run starts with a fresh record: everyone is reminded again
+	eq(#EventClock.toRemind({ { id = 1, on = true, free = true } }, {}), 1, "next run: again")
+end)
+
 test("route check: in order, at a real speed, never twice", function()
 	local route = {
 		radius = 9,

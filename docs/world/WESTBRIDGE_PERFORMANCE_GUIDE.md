@@ -74,6 +74,29 @@ same tag.
 
 ## Results
 
+### Phone playtest, 2026-12-17 (your readings, on the bicycle)
+
+Read on a physical phone from the Developer Console while riding round Westbridge (Town Hall and
+Commerce Park). Published Grind Line Test, with version 42's lettering distances.
+
+| Where | Memory | CPU (a frame) | GPU (a frame) | Ping |
+|---|---:|---:|---:|---:|
+| The Copper Spoon | 1,210.81 MB | 17.01 ms | 13.24 ms | 34 ms |
+| Brightwater Linen | 1,179.20 MB | 17.26 ms | 13.26 ms | 33 ms |
+| WB Produce | 1,176.39 MB | 17.14 ms | 13.90 ms | 34 ms |
+| Star Laundry | 1,172.55 MB | 16.43 ms | 15.48 ms | 33 ms |
+| WB Produce's storefront | 1,169.46 MB | 15.42 ms | 13.29 ms | 33 ms |
+
+- **Frame rate:** the slower of CPU and GPU sets it. The CPU's 15.4–17.3 ms is about 58–60 FPS,
+  close to the phone's 60 cap.
+- **Memory:** falling as you rode (1,211 → 1,169 MB). Streaming is releasing what you leave behind,
+  so nothing is building up.
+- **GPU:** highest at Star Laundry (15.5 ms), still under the CPU's time. It's the first place to
+  look if a later building pushes the GPU past the CPU.
+- **Network:** low traffic and 33–34 ms ping.
+- **Found on the ride:** the bicycle's sudden hard left turn (testing checklist, Q-B2), being
+  investigated separately.
+
 ### Version 42 (2026-12-17): lettering draw distances (checkpoint)
 
 **What changed:** every lettering panel in Westbridge (309 `SurfaceGui`s) now stops drawing at the

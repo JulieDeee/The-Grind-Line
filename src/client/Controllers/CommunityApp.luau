@@ -1274,6 +1274,16 @@ function CommunityApp.init(context: { [string]: any })
 		end
 		redrawIfOpen()
 	end)
+	-- (2026-12-17) A reminder that arrives while the full-screen phone is up shows on the phone, since
+	-- the phone covers the game screen's banner (which waits until the phone goes down).
+	EventController.onReminder(function(eventId: string)
+		local backdrop = player:FindFirstChild("PlayerGui")
+		backdrop = backdrop and backdrop:FindFirstChild("PhoneBackdrop")
+		local v = viewOf(eventId)
+		if v and backdrop and backdrop:IsA("ScreenGui") and backdrop.Enabled then
+			ctx.showToast(`⏰ {v.name} starts soon at {v.meeting.name}`)
+		end
+	end)
 	-- Achievements: a new state from the server (an unlock, or the save loading).
 	AchievementController.onChanged(function()
 		if tab == "Achievements" then

@@ -69,4 +69,26 @@ function EventClock.key(eventId: string, run: Run): string
 	return `{eventId}:{math.floor(run.start)}`
 end
 
+-- (2026-12-17) Is a run's reminder window open: from notifyBefore seconds before its start until
+-- the start? Players are reminded at any point in it, not only as it opens, so someone busy then
+-- (on a job, a call ringing), joining late or just loaded still gets theirs.
+function EventClock.reminderOpen(notifyBefore: number?, run: Run, t: number): boolean
+	return notifyBefore ~= nil and t >= run.start - notifyBefore and t < run.start
+end
+
+export type ReminderCandidate = { id: number, on: boolean, free: boolean }
+
+-- Who is reminded now: each player whose reminder is on and who is free, once a run. `sent` (user
+-- id -> true) is the run's own record of who has had it, updated here; every player is separate.
+function EventClock.toRemind(players: { ReminderCandidate }, sent: { [number]: boolean }): { number }
+	local out = {}
+	for _, p in players do
+		if p.on and p.free and not sent[p.id] then
+			sent[p.id] = true
+			table.insert(out, p.id)
+		end
+	end
+	return out
+end
+
 return EventClock

@@ -34,6 +34,7 @@ local onJob = false
 local flash: { text: string, untilAt: number }? = nil
 local shownLeft: { [string]: boolean } = {} -- runs whose "you left" message has shown
 local changedListeners: { () -> () } = {}
+local reminderListeners: { (eventId: string) -> () } = {}
 
 -- Every event as the server last sent it (EventService's views).
 function EventController.getViews(): { { [string]: any } }
@@ -43,6 +44,12 @@ end
 -- Called each time the server sends new views (the Community app redraws).
 function EventController.onChanged(listener: () -> ())
 	table.insert(changedListeners, listener)
+end
+
+-- (2026-12-17) Called when an event's reminder arrives (the Community app shows it on the phone
+-- while the full-screen phone covers the game screen's banner).
+function EventController.onReminder(listener: (eventId: string) -> ())
+	table.insert(reminderListeners, listener)
 end
 
 local function clock(seconds: number): string
@@ -638,15 +645,39 @@ function EventController.Start()
 
 	Net.event("EventUpdate").OnClientEvent:Connect(function(kind: any, arg: any)
 		if kind == "Reminder" then
-			for _, v in views do
-				if v.id == arg then
-					flash = {
-						text = `⏰ {v.name} starts in {clock(v.start - Workspace:GetServerTimeNow())} at {v.meeting.name}`,
-						untilAt = Workspace:GetServerTimeNow() + 8,
-					}
-				end
+			for _, listener in reminderListeners do
+				task.spawn(listener, arg)
 			end
-			render()
+			-- (2026-12-17) The full-screen phone covers this banner: it waits until the phone goes
+			-- down (and is dropped if the event has started by then).
+			task.spawn(function()
+				local backdrop = player:WaitForChild("PlayerGui"):FindFirstChild("PhoneBackdrop")
+				local function startOf(): number?
+					for _, v in views do
+						if v.id == arg then
+							return v.start
+						end
+					end
+					return nil
+				end
+				while
+					backdrop
+					and backdrop:IsA("ScreenGui")
+					and backdrop.Enabled
+					and (startOf() or 0) > Workspace:GetServerTimeNow()
+				do
+					task.wait(0.25)
+				end
+				for _, v in views do
+					if v.id == arg and v.start > Workspace:GetServerTimeNow() then
+						flash = {
+							text = `⏰ {v.name} starts in {clock(v.start - Workspace:GetServerTimeNow())} at {v.meeting.name}`,
+							untilAt = Workspace:GetServerTimeNow() + 8,
+						}
+					end
+				end
+				render()
+			end)
 		elseif kind == "Reward" and type(arg) == "table" then
 			local parts = rewardParts(arg)
 			if arg.leveledUp then
