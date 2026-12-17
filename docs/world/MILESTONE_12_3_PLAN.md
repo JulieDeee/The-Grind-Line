@@ -1827,10 +1827,11 @@ device and stays open for every building until then.
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
-| 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction started 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
+| 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 
-Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It's built
-later, after its own design approval.
+Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It was built
+on 2026-12-17, after its own design approval (TRANSPORT_ACADEMY_PLAN.md section 12: what's
+built, the counts, where it differs from the plan, and the open crosswalk question).
 
 ## 9. Still open (unchanged)
 
@@ -1869,5 +1870,6 @@ later, after its own design approval.
    and 20), gate 2's corner (12) and site 10's corner (20). A and B stay 15 for more room on phone
    controls, though the pup needs 10 and 11. At C, WB Produce's accessible stall moves one space
    north with a curb ramp to the walkway and a grass island, and one regular space goes. The
-   Service Road's northbound stop line at Commerce Way moves back 4; the rest stay. Being built
-   with the academy (construction go-ahead 2026-12-17).
+   Service Road's northbound stop line at Commerce Way moves back 4; the rest stay. Built with the
+   academy (version 43, 2026-12-17). The crosswalk over the Loop at Commerce Way waits for a
+   decision.

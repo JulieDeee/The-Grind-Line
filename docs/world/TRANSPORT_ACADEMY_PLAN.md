@@ -10,8 +10,10 @@
   B 15, C 20 and G 12, site 10's corner 20, the Service Road's northbound stop line at Commerce Way
   back 4 and the other stop lines unchanged, and at C the accessible stall's move, curb ramp and
   grass island. Site 10's truck court stays reserved at least 95 deep.
-- **Construction: started 2026-12-17** (your go-ahead; section 12). The road changes, the testing
-  checklist items and the rules for the delivery gameplay are recorded below.
+- **Construction: BUILT 2026-12-17 in Grind Line Test (version 43), for your review** (section
+  12): the academy, its yard and fleet, and the approved road changes. One question is open there:
+  the crosswalk over the Loop at Commerce Way. The testing checklist items and the rules for the
+  delivery gameplay are recorded below.
 
 **Your decisions (2026-12-17):**
 - **Approved:** the 28-ft pup as the introductory Class A trailer.
@@ -135,7 +137,8 @@ changing anything. Coordinates are world studs, north is −Z, as in the other W
 - **The world's edge.** A solid fence and a planted screen along the west side hide the
   invisible wall at x −700 (approved).
 - **The frontage.** The Loop has no sidewalk on its west side. The academy adds a 4-wide walk
-  inside its east fence, and a crosswalk over the Loop at Commerce Way comes with the build.
+  inside its east fence (built). The crosswalk over the Loop at Commerce Way waits for your
+  decision (section 12): any place for it moves one of the Loop's stop lines.
 - **Sawyer isn't affected.** Site 9 is across the Loop. Gate 1 lines up with Sawyer's customer
   entrance, which stays exactly as designed.
 
@@ -747,11 +750,11 @@ This is so highway rigs can come later without rebuilding any district:
    - the Enterprise Center's career guidance, which can point players to the academy;
    - Maplewood's Training Center courses.
 
-## 9. Not built, no new gameplay
+## 9. No new gameplay
 
-- Nothing is built, moved or removed in Grind Line Test or the live game, and no place was saved.
-- No road, kerb, sidewalk, crossing or car park is changed yet. Corners A, B, C and G are approved,
-  not built (section 3).
+- Built in Grind Line Test only (section 12); nothing changes in the live game.
+- The road changes are the approved ones (section 3), built with the academy. Nothing else on
+  Commerce Park's streets, sidewalks, crossings or car parks changed.
 - No new gameplay, controls or mechanics. The sharing rules (section 5) and the qualifications
   (section 6) are for the course design later.
 - Pay, XP, levels, Maplewood and Server Authority are unchanged. `Config/CareerCenters` and all
@@ -809,6 +812,98 @@ This is so highway rigs can come later without rebuilding any district:
 | B. Site 8's plot (event equipment rental) | 192 × 98 | Too small, and a planned business would have to move |
 | C. The east edge beside Motor Row | 104 × 300 | About 1,200 by road from Commerce Park, where the road to Brookhaven will leave |
 | The training annex (site 16a) | 75 × 74 | No room for trucks; released |
+
+## 12. Construction (built 2026-12-17, Grind Line Test version 43, for your review)
+
+Built in Grind Line Test only, with the approved design: the building, the yard, the fleet and
+the road changes. The builder is
+[tools/westbridge-build/Academy.luau](../../tools/westbridge-build/Academy.luau); the place's model
+is `Westbridge.CommercePark.TransportAcademy`. Run its sections in this order: Site, Shell, Docks,
+Yard, Fleet, Warehouse, Academy, Streets.
+
+### What's built
+
+| Section | What | Parts | Lights |
+|---|---|---|---|
+| Site | The paving, the frontage walk, gates 1 and 2 (with corner G), the fences, the hedge and pines on the west edge, the car park and its markings, bike racks, lamps, planting | 474 | 6 (the lamps' own) |
+| Shell | The academy (graphite panels, the glazed two-storey corner over the feature stair, the green band with the name in Highway Gothic) and the training warehouse (silver ribbed cladding on a concrete dock wall); the entrance and its canopy, the covered walk, the stair and lift | 379 | 1 |
+| Docks | Two docks with shelters, bumpers, levelers, doors, numbers and signals; the canopy; the ground-level door; the staff door | 73 | 2 |
+| Yard | The markings, gate 2's holding points, the inspection and securement canopy with the flatbed deck and gear rack, the skills pad's two lanes and their cones, the fleet shed, the yard lights and signs, gate 2's gate | 328 | 7 |
+| Fleet | Two vans, two box trucks and two day cabs with 28-ft pups, in the academy's livery: four in the shed, a box truck at dock 1 and a rig at dock 2 | 190 | – |
+| Warehouse | The dock floor, the van bay, the ramp between them, guardrails, racks, staging lanes, the forklift bay and practice lane, forklifts | 328 | 3 |
+| Academy | The lobby and enrolment counter, the briefing room, break room, restrooms, the driving and forklift classrooms, the instructors' offices | 243 | 2 |
+| Streets | Commerce Park's approved road changes (below) | 245 | – |
+| **Total** | 329 meshes; 1,689 parts outside, 571 inside | **2,260** | **21**, none casting a shadow |
+
+After the build, Westbridge has 20,938 parts, 4,350 meshes and 284 lights, none casting a shadow;
+Commerce Park has 14,886 parts; the whole map 34,757 parts and 413 lights (the 43 that cast
+shadows are outside Westbridge). The academy's three views are in
+[PerfViews.luau](../../tools/westbridge-build/PerfViews.luau); its draw calls and memory are
+measured in the next playtest run.
+
+**Game safety:** no `JobType` anywhere. The service points use the inert place `TransportAcademy`,
+and the stations carry `Station`, `StationNumber` and `Area` for the courses later. The fleet is
+props: anchored, `Operational = false`, no seats or scripts.
+
+### The fleet's models
+
+The vans are the game's van. The rest are Studio-generated models in
+`ServerStorage.GrindLineAssets`:
+- `AcademyDayCab`, generated and scaled up 1.1;
+- `AcademyBoxTruck`, a generated box truck cut into its parts with its cargo box lengthened to 26,
+  its rear wheels moved back, and frame rails, mud flaps and a bumper added;
+- `AcademyPup`, the 28-ft trailer: the generator only makes short, boxy shapes, so it's the box
+  truck's white cargo box at 28 × 10 on its rear wheels, with the rails, suspension, landing gear,
+  underride bar, reflective tape and tail lights built from parts;
+- `AcademyCone`.
+
+### The road changes (the Streets section)
+
+- **Corners A and B (15):** the sidewalk's end follows the curve. The crossing over the Service Road
+  runs on to the new kerb (two more stripes) and its curb ramp is rebuilt on the curve, square to it
+  and inside the sidewalk's width. WB Produce's direction sign and the lamps stay.
+- **C (20):** the accessible stall moved one space north, with its blue paint, symbol and sign, its
+  back line 1.5 in from the Loop and the strip behind it hatched. A curb ramp at its head leads onto
+  the walkway. The old stall is a grass island with a low kerb 1 back from the road. The car park
+  has 9 spaces.
+- **Site 10's corner (20):** the same as A and B over the north arm. The curve passes 0.3 inside
+  the street lamp's pole, so the sidewalk keeps a small round pad round its base. The lamp stays
+  where it is, and the pad is outside the 13 the trucks need there.
+- **G (12):** built in Site (below).
+- **The stop line:** the Service Road's northbound line at Commerce Way is 4 back (10.4 short of
+  Commerce Way). The other stop lines are unchanged.
+- **How it's built:** Commerce Park's sidewalks are cut back and their first sizes kept, and the
+  parts it replaces are set aside in `ServerStorage.GreyboxReplaced.AcademyStreets`. Run Streets
+  again after CommercePark Roads, Walks or Parking, or Produce or Copper Spoon Site, is rebuilt.
+
+### Where it differs from the plan
+
+- **The car park has 15 spaces, 2 of them accessible, not 16.** The gate, the hatched access aisle
+  and a 13-wide two-way aisle took the room. A one-way aisle didn't work with one gate.
+- **Two levels.** The academy, and the van bay behind the ground-level door, are at ground level,
+  step-free from the car park. The warehouse's dock side is dock-high (3.8 above the yard), so the
+  yard stays flat for the trucks. A ramp inside joins the two.
+- **Corner G is a flush apron.** Gate 2's paving runs 12 past the gate across the frontage walk,
+  so the whole 12-radius curve is level and clear. The walk starts again past it.
+- **The parked trucks are a little shorter than the checked sizes:** the rig is 39.5 long (40.5
+  in the checks) and the box truck 30.8 (35). They're parked props, so nothing depends on it. The
+  driving course will use the checked sizes.
+- **Fixed during the build and checked on screen:**
+  - the floor lettering turned the right way and kept on one line;
+  - gate 2's WAIT HERE line across the inbound half only;
+  - the lane names reading from the start, like START;
+  - the stair's stringers as sloped beams;
+  - the livery panels flat on the trucks' sides.
+
+### Waiting for your decision: the crosswalk over the Loop
+
+The plan said a crosswalk over the Loop at Commerce Way comes with the build. It isn't built.
+Wherever it goes, one of the Loop's stop lines moves, and you approved the other stop lines
+unchanged.
+
+The recommended place is the north leg, in line with Commerce Way's north sidewalk (z −791..−786).
+The Loop's southbound stop line would move back 5, to 1.4 short of it. It only moves away from the
+junction.
 
 ## Sources
 

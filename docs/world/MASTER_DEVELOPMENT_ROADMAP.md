@@ -328,7 +328,7 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; documentation only, not built)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; built in Grind Line Test 2026-12-17, version 43, for review)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
 a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
@@ -371,9 +371,11 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
 - **The 28-ft pup (Approved 2026-12-17):** the introductory Class A trailer. Rechecked with it, the
   yard fits with more room and nothing in it shrinks; the academy's footprint and yard dimensions
   stay as they are.
-- **Construction (go-ahead 2026-12-17):** the academy and the road changes are being built
-  (TRANSPORT_ACADEMY_PLAN.md section 12). Real driving, several players at once, phone driving and
-  the unfinished gate 2 check stay on the testing checklist (Part Q, Q4 to Q7).
+- **Construction (go-ahead 2026-12-17; built 2026-12-17, version 43, for review):** the academy,
+  its yard and fleet, and the road changes, in Grind Line Test only (TRANSPORT_ACADEMY_PLAN.md
+  section 12). The crosswalk over the Loop at Commerce Way waits for a decision. Real driving,
+  several players at once, phone driving and the unfinished gate 2 check stay on the testing
+  checklist (Part Q, Q4 to Q7).
 - **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is
   empty; parked, it stays out of the travel lanes but stands about 2 into the bike lane, so the
   future delivery gameplay must keep cyclists safe too (checklist Q-D3). Site 10's docks face a side

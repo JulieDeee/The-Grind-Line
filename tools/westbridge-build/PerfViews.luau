@@ -26,6 +26,9 @@ local VIEWS = {
 	{ "Sawyer entrance", Vector3.new(-504, 7, -772), Vector3.new(-504, 6, -810) },
 	{ "Sawyer warehouse", Vector3.new(-456, 8, -812), Vector3.new(-476, 4, -840) },
 	{ "Sawyer timber shed", Vector3.new(-518, 8, -866), Vector3.new(-560, 4, -862) },
+	{ "Academy entrance", Vector3.new(-612, 7, -855), Vector3.new(-647, 6, -855) },
+	{ "Academy warehouse", Vector3.new(-652, 9, -786), Vector3.new(-684, 4, -822) },
+	{ "Academy yard", Vector3.new(-600, 16, -745), Vector3.new(-660, 2, -560) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }
