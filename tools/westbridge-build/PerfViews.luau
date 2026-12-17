@@ -29,6 +29,7 @@ local VIEWS = {
 	{ "Lakeside entrance", Vector3.new(-266, 7, -768), Vector3.new(-266, 6, -730) },
 	{ "Lakeside warehouse", Vector3.new(-289, 9, -721), Vector3.new(-335, 4, -690) },
 	{ "Lakeside showroom", Vector3.new(-264, 7.5, -726), Vector3.new(-277, 3, -714) },
+	{ "Lakeside planning studio", Vector3.new(-262, 17, -715), Vector3.new(-276, 13, -722) },
 	{ "Academy entrance", Vector3.new(-612, 7, -855), Vector3.new(-647, 6, -855) },
 	{ "Academy warehouse", Vector3.new(-652, 9, -786), Vector3.new(-684, 4, -822) },
 	{ "Academy yard", Vector3.new(-600, 16, -745), Vector3.new(-660, 2, -560) },

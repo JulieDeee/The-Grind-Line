@@ -26,6 +26,12 @@
 --   Warehouse staging lanes, the van bay, returns and the wash bay, tent care and the drying loft,
 --             repairs, the forklift bay, the racks, chair stacks, table carts, staging and dance
 --             floors, arches, cocktail tables.
+-- The finishing pass (2026-12-17, the review): the warehouse's four high-bays widened to reach the
+-- floor; wall moulding, framed photographs of events Lakeside dressed, panelled reception and
+-- will-call counters; the softer arch, flower wall and centrepieces; real fabric samples (satin,
+-- velvet, cotton, linen in eight colours); banquet seating in the corporate display; working
+-- restroom doors; portfolios, sample books and planners' things upstairs; the truck and van in the
+-- approved livery; the front maple moved so the warehouse's name shows better from Commerce Way.
 -- The equipment is the shared event kit (EventKit.luau, reused in every town). Linen is Brightwater's
 -- (washed by Star Laundry); Lakeside rents equipment, furniture and tableware.
 -- Palette: plum, warm white, dove grey, graphite, champagne; gold chairs. Font: Josefin Sans.
@@ -41,6 +47,7 @@ local Scene = require(script.Parent.Scene)
 local K = require(script.Parent.CPKit)
 local H = require(script.Parent.Hospitality)
 local EK = require(script.Parent.EventKit)
+local Stairs = require(script.Parent.Stairs)
 
 local ER = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -176,9 +183,9 @@ end
 -- The logo: three white marquee peaks (the middle one taller, with a pennant) over a champagne
 -- scalloped valance, on a plum square with a champagne edge; mounted on a face looking along `n`
 -- (horizontal), centred at `at`, `s` studs across.
-local function logo(parent, at, n, s)
+local function logo(parent, at, n, s, up)
 	local m = WB.model(parent, "Logo")
-	local up = V(0, 1, 0)
+	up = up or V(0, 1, 0) -- (a van's side leans in: its own up)
 	local cf = CFrame.fromMatrix(at, up:Cross(n), up, n)
 	local function P(u, v, d) return (cf * CFrame.new(u * s, v * s, d)).Position end
 	box(m, "Edge", cf, V(-0.5 * s, -0.5 * s, 0), V(0.5 * s, 0.5 * s, 0.1), CHAMPL)
@@ -192,6 +199,198 @@ local function logo(parent, at, n, s)
 		Build.part(m, "Scallop", V(0.05, 0.19 * s, 0.19 * s), cf * CFrame.new((-0.285 + k * 0.19) * s, -0.16 * s, 0.185) * CFrame.Angles(0, math.pi / 2, 0), { color = CHAMP_C, finish = Build.Finish.Metal, shape = CYL, collide = false, shadow = false })
 	end
 	return m
+end
+
+----------------------------------------------------------------------------------------------------
+-- The finishing pass (2026-12-17)
+----------------------------------------------------------------------------------------------------
+-- The photographs of events Lakeside has dressed (staged with the event kit on the Commons, taken in
+-- Studio; tools/textures/out, uploaded 2026-12-17).
+local PHOTOS = {
+	ceremony = "rbxassetid://120895587246292", -- a ceremony before the bandstand
+	reception = "rbxassetid://123382876115203", -- a wedding reception under a frame tent
+	garden = "rbxassetid://127320189626321", -- a garden party: flower wall, cocktails, festoons
+	forum = "rbxassetid://94515442939292", -- the business forum in a walled tent
+	community = "rbxassetid://100569220921258", -- a community lunch under a frame tent
+}
+
+-- A framed photograph on a wall: a champagne frame, a white mat, the print, and a small champagne
+-- plaque under it with the caption; `at` = the middle of the frame on the wall's face, `n` = out of
+-- the wall, w = the frame's width (the prints are 3:2).
+local function photo(parent, at, n, w, img, caption)
+	local m = WB.model(parent, "Photo")
+	local up = V(0, 1, 0)
+	local cf = CFrame.fromMatrix(at, up:Cross(n), up, n)
+	local h = w * 0.7
+	box(m, "Frame", cf, V(-w / 2, -h / 2, 0), V(w / 2, h / 2, 0.12), CHAMPL)
+	box(m, "Mat", cf, V(-w / 2 + 0.18, -h / 2 + 0.18, 0.12), V(w / 2 - 0.18, h / 2 - 0.18, 0.14), WHITEL)
+	local pw = w - 0.9
+	local ph = pw * 2 / 3
+	local print = box(m, "Print", cf, V(-pw / 2, -ph / 2, 0.14), V(pw / 2, ph / 2, 0.15), WHITEL)
+	local d = Instance.new("Decal")
+	d.Texture = PHOTOS[img]
+	d.Face = Enum.NormalId.Back -- (the frame's +Z is out of the wall)
+	d.Parent = print
+	print:SetAttribute("Photo", caption)
+	if caption then
+		local pl = box(m, "Plaque", cf, V(-1.2, -h / 2 - 0.62, 0), V(1.2, -h / 2 - 0.22, 0.05), CHAMPL)
+		words(pl, Enum.NormalId.Back, { { caption, PLUM_C, 0.14, 0.86 } }, 60)
+	end
+	return m
+end
+
+-- Subtle wall moulding, after the Copper Spoon's: a skirting, a chair rail, a cornice under the
+-- ceiling and box panels under the rail, on a wall face along X (at z) or along Z (at x), the room
+-- on its `side` (+1/-1), from a0 to a1, the floor y0, the ceiling ceil; `panels` (0: none).
+local MOULD = { color = rgb(251, 248, 242), finish = Build.Finish.Plaster, collide = false }
+local function moulding(parent, alongX, at, side, a0, a1, y0, ceil, panels)
+	local m = WB.model(parent, "Moulding")
+	local function strip(name, u0, u1, v0, v1, d)
+		if alongX then return R(m, name, u0, at, u1, at + side * d, v0, v1, MOULD) end
+		return R(m, name, at, u0, at + side * d, u1, v0, v1, MOULD)
+	end
+	strip("Skirting", a0, a1, y0, y0 + 0.5, 0.1)
+	strip("ChairRail", a0, a1, y0 + 2.85, y0 + 3.0, 0.12)
+	strip("Cornice", a0, a1, ceil - 0.3, ceil, 0.14)
+	local n = panels or math.max(1, math.floor((a1 - a0) / 3.4 + 0.5))
+	if n > 0 then
+		local gap = 0.45
+		local pw = ((a1 - a0) - gap * (n + 1)) / n
+		for k = 0, n - 1 do
+			local u0 = a0 + gap + k * (pw + gap)
+			local u1 = u0 + pw
+			local v0, v1 = y0 + 0.85, y0 + 2.5
+			strip("Panel", u0, u1, v1 - 0.1, v1, 0.06)
+			strip("Panel", u0, u1, v0, v0 + 0.1, 0.06)
+			strip("Panel", u0, u0 + 0.1, v0 + 0.1, v1 - 0.1, 0.06)
+			strip("Panel", u1 - 0.1, u1, v0 + 0.1, v1 - 0.1, 0.06)
+		end
+	end
+	return m
+end
+
+-- Simple raised panelling on a counter's public face (the brand's plum and champagne): a champagne
+-- kick strip, a champagne line under the top, and plum fields on champagne borders; the face along X
+-- (at z) or along Z (at x), out to `side`, from y0 to the top y1; `fields` = { { a0, a1 }, ... }.
+local PLUMF = { color = PLUM_C, collide = false }
+local function counterPanels(parent, alongX, at, side, a0, a1, y0, y1, fields)
+	local m = WB.model(parent, "Panelling")
+	local function slab(name, u0, u1, v0, v1, d, look)
+		if alongX then return R(m, name, u0, at, u1, at + side * d, v0, v1, look) end
+		return R(m, name, at, u0, at + side * d, u1, v0, v1, look)
+	end
+	slab("Kick", a0, a1, y0, y0 + 0.3, 0.05, CHAMPL)
+	slab("TopLine", a0, a1, y1 - 0.42, y1 - 0.32, 0.04, CHAMPL)
+	for _, f in fields do
+		slab("PanelBorder", f[1], f[2], y0 + 0.6, y1 - 0.75, 0.04, CHAMPL)
+		slab("Panel", f[1] + 0.09, f[2] - 0.09, y0 + 0.69, y1 - 0.84, 0.08, PLUMF)
+	end
+	return m
+end
+
+-- A restroom door that works (the game's DoorService: a model tagged "Door", an anchored Hinge, the
+-- Slab and its fittings welded to it; Open/Close, it closes itself): a flush oak door with a steel
+-- lever and back plate each side and a kick plate on the push side, in the opening x0..x1 (y0..y1)
+-- of a wall along X centred on z, hinged at x0, opening into the room on `side` (+1/-1 in z); a
+-- white casing round the opening on the corridor's face.
+local FITTING = { color = rgb(196, 200, 204), finish = Build.Finish.Metal, collide = false, shadow = false }
+local function wcDoor(parent, x0, x1, y0, y1, z, side, wallHalf)
+	local d = Build.model(parent, "RestroomDoor", { OpenAngle = side > 0 and -95 or 95 })
+	d:AddTag("Door")
+	local hx = x0 + 0.08
+	local hinge = R(d, "Hinge", hx - 0.05, z - 0.05, hx + 0.05, z + 0.05, y0 + 0.05, y1 - 0.1, GHOST)
+	local slab = R(d, "Slab", hx, z - 0.08, x1 - 0.06, z + 0.08, y0 + 0.05, y1 - 0.08, OAK)
+	local parts = { slab }
+	for _, s in { -1, 1 } do
+		local f = z + s * 0.08
+		table.insert(parts, R(d, "BackPlate", x1 - 0.5, f, x1 - 0.32, f + s * 0.03, y0 + 3.05, y0 + 3.75, FITTING))
+		table.insert(parts, R(d, "Lever", x1 - 0.95, f + s * 0.03, x1 - 0.32, f + s * 0.13, y0 + 3.36, y0 + 3.46, FITTING))
+	end
+	table.insert(parts, R(d, "KickPlate", hx + 0.12, z - side * 0.08, x1 - 0.18, z - side * 0.1, y0 + 0.1, y0 + 0.85, FITTING))
+	d.PrimaryPart = hinge
+	Build.weldTo(hinge, parts)
+	-- the casing (not part of the door: it stays), its sides 0.1 over the opening so the gaps at the
+	-- door's edges don't show light
+	local cz = z - side * wallHalf
+	R(parent, "Casing", x0 - 0.25, cz, x0 + 0.1, cz - side * 0.06, y0, y1 + 0.25, WHITEL)
+	R(parent, "Casing", x1 - 0.1, cz, x1 + 0.25, cz - side * 0.06, y0, y1 + 0.25, WHITEL)
+	R(parent, "Casing", x0, cz, x1, cz - side * 0.06, y1, y1 + 0.25, WHITEL)
+	return d
+end
+
+-- A fabric fan deck lying on a table: a cover, and sample cards of the real weaves fanned out over it;
+-- `at` = its middle on the table top; samples = { { fabric, colour index (EK.COLOURS) }, ... }.
+local function fanDeck(parent, at, cover, samples)
+	local m = WB.model(parent, "FabricSampleBook")
+	Build.part(m, "Cover", V(1.15, 0.08, 0.72), CFrame.new(at + V(0, 0.04, 0)), deco(cover))
+	for k, s in samples do
+		local a = math.rad(-20 + (k - 1) * 13)
+		local cf = CFrame.new(at + V(0, 0.08 + k * 0.012, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0.12, 0, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+		EK.swatch(m, cf, 0.95, 0.5, s[1], EK.COLOURS[s[2]][2])
+	end
+	return m
+end
+
+-- The approved livery (docs/world/westbridge/18-event-rental-concept.svg) on a vehicle standing square
+-- to the axes, its sides along X either side of z = zc: each plate { x0, x1, y0, y1, rows } is drawn
+-- (a SurfaceGui: rows of { fill = colour } or { text, colour }, with y0/y1, x0/x1 fractions) on a
+-- clear card just off the body, measured from the body itself (its outermost point under the card;
+-- the parts' queries switched on just for this) so it never sinks into it. The same on both sides.
+local function livery(parent, veh, zc, plates)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { veh }
+	local blind = {}
+	for _, d in veh:GetDescendants() do
+		if d:IsA("BasePart") and not d.CanQuery then
+			d.CanQuery = true
+			table.insert(blind, d)
+		end
+	end
+	for _, s in { -1, 1 } do
+		for _, p in plates do
+			local outZ
+			for k = 0, 6 do
+				for j = 0, 3 do
+					local x, y = p.x0 + (p.x1 - p.x0) * (k + 0.5) / 7, p.y0 + (p.y1 - p.y0) * (j + 0.5) / 4
+					local hit = workspace:Raycast(V(x, y, zc + s * 10), V(0, 0, -s * 10), params)
+					if hit then
+						local hz = hit.Position.Z
+						outZ = outZ and (s > 0 and math.max(outZ, hz) or math.min(outZ, hz)) or hz
+					end
+				end
+			end
+			if outZ then
+				local at = V((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, outZ + s * 0.03)
+				local card = Build.part(parent, p.name or "Livery", V(p.x1 - p.x0, p.y1 - p.y0, 0.02), CFrame.lookAt(at, at + V(0, 0, s)), GHOST)
+				card.CanQuery = false
+				card.CanTouch = false
+				local gui = Instance.new("SurfaceGui")
+				gui.Face = Enum.NormalId.Front
+				gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				gui.PixelsPerStud = p.pps or 30
+				gui.LightInfluence = 0.8
+				gui.Parent = card
+				for _, r in p.rows do
+					local f = Instance.new(r.fill and "Frame" or "TextLabel")
+					f.BorderSizePixel = 0
+					f.Position = UDim2.fromScale(r.x0 or 0, r.y0)
+					f.Size = UDim2.fromScale((r.x1 or 1) - (r.x0 or 0), r.y1 - r.y0)
+					if r.fill then
+						f.BackgroundColor3 = r.fill
+					else
+						f.BackgroundTransparency = 1
+						f.Text = r[1]
+						f.TextColor3 = r[2]
+						f.FontFace = r.font or SIGNF
+						f.TextScaled = true
+					end
+					f.Parent = gui
+				end
+			end
+		end
+	end
+	for _, d in blind do d.CanQuery = false end
 end
 
 -- A rod from a to b (not vertical), square section s.
@@ -431,10 +630,13 @@ function ER.site()
 	for _, x in { -316.5, -311.5 } do prop(ty, "tentPallet", V(x, 0.3, -733.2), V(0, 0, -1), nil, "solid") end
 
 	-- trees: a maple on the lawn by the forecourt (clear of the yard fence), one in the staff yard;
-	-- the sandstone-edged bed on the forecourt between the canopy and the monument
+	-- the sandstone-edged bed on the forecourt between the canopy and the monument. (The finishing
+	-- pass, approved: the maple moved 0.6 east and 2 south, from (-287, -741), so the warehouse's name
+	-- shows better from Commerce Way: its ring now meets the lawn's east edge, and its crown, which
+	-- spreads about 10 each way, stays 1.5 clear of the warehouse wall.)
 	local tr = WB.model(m, "Trees")
-	WB.disc(tr, "TreeRing", V(-287, 0, -741), 2.4, 0.3, 0.38, L.mulch)
-	WB.tree(tr, "StoreMaple", -287, -741, 0.7, 801, 0.3)
+	WB.disc(tr, "TreeRing", V(-286.4, 0, -739), 2.4, 0.3, 0.38, L.mulch)
+	WB.tree(tr, "StoreMaple", -286.4, -739, 0.7, 801, 0.3)
 	WB.disc(tr, "TreeRing", V(-242.6, 0, -670), 2.0, Y, Y + 0.08, L.mulch)
 	WB.tree(tr, "StoreMaple", -242.6, -670, 0.6, 802, Y)
 	local bed = WB.model(m, "Bed")
@@ -517,7 +719,9 @@ function ER.shell()
 	glazing(wh, fS, WH.x0 + 2, WH.x1 - 2, 20.6, 23.4, 9)
 	glazing(wh, fW, WH.z0 + 3, WH.z1 - 3, 20.6, 23.4, 9)
 	glazing(wh, fN, YARDDOOR.x0, YARDDOOR.x1, FLOOR, 12.8, 0, true)
-	onFace(wh, fN, "RollerDoor", YARDDOOR.x0 + 0.3, YARDDOOR.x1 - 0.3, 8.4, 12.5, -0.55, -0.4, GALV)
+	-- rolled up under its head like the dock doors (corrections, 2026-12-17: it hung to 8.4, 7.6 clear,
+	-- and the forklift's mast stands 7.9; now 10.2 clear for wet tents out to the tent yard)
+	onFace(wh, fN, "RollerDoor", YARDDOOR.x0 + 0.3, YARDDOOR.x1 - 0.3, 11.0, 12.5, -0.55, -0.4, GALV)
 	onFace(wh, fN, "DoorHead", YARDDOOR.x0, YARDDOOR.x1, 12.8, 13.8, 0, 0.9, GRAPHM)
 	glazing(wh, fS, -300, -296, FLOOR, DOORTOP, 0, true)
 	onFace(wh, fS, "Door", -299.7, -296.3, FLOOR, DOORTOP - 0.3, -0.55, -0.45, GRAPHM)
@@ -707,8 +911,127 @@ function ER.docks()
 	for _, z in { VANDOOR.z0 - 1.4, VANDOOR.z1 + 1.4 } do K.bollard(vd, x - 0.9, z, Y) end
 	servicePoint(vd, x + 1, VANDOOR.z0, x + 13, VANDOOR.z1, "VanDoor")
 
-	-- Lakeside's box truck backed onto dock 3 (its rear on the bumpers)
-	prop(m, "BoxTruck", V(x - 1.6 - 9.25, WELL.pad, DOCKS[3].z), V(-1, 0, 0), nil, "solid")
+	-- Lakeside's box truck backed onto dock 3 (its rear on the bumpers), in the approved livery: on the
+	-- white box LAKESIDE (bold, plum, letter-spaced) over EVENT RENTALS, a plum band along the bottom
+	-- with the range in warm white and a champagne pinstripe over it; the cab's doors plum (the truck
+	-- is one moulded piece, so the doors carry the cab's colour)
+	local truck = prop(m, "BoxTruck", V(x - 1.6 - 9.25, WELL.pad, DOCKS[3].z), V(-1, 0, 0), nil, "solid")
+	if truck then
+		truck:SetAttribute("Livery", "Lakeside Event Rentals")
+		local tcf = truck:GetBoundingBox()
+		local tx, ty = tcf.Position.X, WELL.pad -- (its middle; the cab to the west; the pad under it)
+		livery(m, truck, DOCKS[3].z, {
+			{ name = "LiveryBand", x0 = tx - 3.3, x1 = tx + 8.9, y0 = ty + 3.6, y1 = ty + 5.05, pps = 30, rows = {
+				{ fill = PLUM_C, y0 = 0, y1 = 1 },
+				{ "TENTS  ·  TABLES  ·  CHAIRS  ·  STAGING", WARM_C, y0 = 0.28, y1 = 0.74, x0 = 0.12, x1 = 0.88 },
+			} },
+			{ name = "LiveryPinstripe", x0 = tx - 3.3, x1 = tx + 8.9, y0 = ty + 5.2, y1 = ty + 5.34, pps = 30, rows = {
+				{ fill = CHAMP_C, y0 = 0, y1 = 1 },
+			} },
+			{ name = "LiveryName", x0 = tx - 2.8, x1 = tx + 8.4, y0 = ty + 7.3, y1 = ty + 10.5, pps = 40, rows = {
+				{ "L A K E S I D E", PLUM_C, y0 = 0.04, y1 = 0.6, font = BRAND },
+				{ "E V E N T   R E N T A L S", PLUM_C, y0 = 0.68, y1 = 0.94, x0 = 0.18, x1 = 0.82 },
+			} },
+			{ name = "LiveryCab", x0 = tx - 7.15, x1 = tx - 4.75, y0 = ty + 3.05, y1 = ty + 6.2, pps = 20, rows = {
+				{ fill = PLUM_C, y0 = 0, y1 = 1 },
+			} },
+		})
+	end
+
+	-- Lakeside's van in the VANS bay, backed up to the van door (the game's van, anchored, its seats
+	-- and scripts taken out; it doesn't drive): white, the plum band along the lower body above the
+	-- wheels, the brand mark at the rear of each side and LAKESIDE / EVENT RENTALS in plum ahead of it,
+	-- on the cargo panel (as the Copper Spoon's van: the band and the panel are planes through the
+	-- side's outermost points, so nothing floats or sinks)
+	local src = game:GetService("ReplicatedStorage"):FindFirstChild("Vehicles")
+	src = src and src:FindFirstChild("Van")
+	if src then
+		local van = src:Clone()
+		for _, d in van:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanTouch = false
+			elseif d:IsA("LuaSourceContainer") or d:IsA("VehicleSeat") or d:IsA("Seat") then
+				d:Destroy()
+			end
+		end
+		local VZ = (VANDOOR.z0 + VANDOOR.z1) / 2
+		local c = V(x - 11.5, Y + 0.5, VZ)
+		van:PivotTo(CFrame.lookAt(c, c + V(-1, 0, 0))) -- the cab west, its back to the door
+		local vcf, vs = van:GetBoundingBox()
+		van:PivotTo(van:GetPivot() + V(x - 1.6 - (vcf.Position.X + vs.Z / 2), 0, 0)) -- its rear 1.6 off the wall
+		van.Name = "LakesideVan"
+		van:SetAttribute("Livery", "Lakeside Event Rentals")
+		van:SetAttribute("Operational", false)
+		van.Parent = m
+		vcf, vs = van:GetBoundingBox()
+		local cx = vcf.Position.X
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = { van }
+		local blind = {}
+		for _, d in van:GetDescendants() do
+			if d:IsA("BasePart") and not d.CanQuery then
+				d.CanQuery = true
+				table.insert(blind, d)
+			end
+		end
+		local function side(s, px, py) -- the side's z at (px, py), nil off the body
+			local hit = workspace:Raycast(V(px, py, VZ + s * 8), V(0, 0, -s * 8), params)
+			return hit and hit.Position.Z
+		end
+		local function outer(s, a, b) return (a and b) and (s > 0 and math.max(a, b) or math.min(a, b)) or a or b end
+		-- a plane on the side from height y0 to y1 between u0 and u1 (along X): through the outermost
+		-- points at its two edges, pushed out by the most the side stands proud of it in between
+		local function plane(s, u0, u1, y0, y1)
+			local zb, zt
+			for px = u0 + 0.25, u1 - 0.25, 0.5 do
+				zb, zt = outer(s, zb, side(s, px, y0)), outer(s, zt, side(s, px, y1))
+			end
+			if not (zb and zt) then return nil end
+			local up = (V(0, y1, zt) - V(0, y0, zb)).Unit
+			local out = V(0, -up.Z, up.Y) * s
+			local bulge = 0
+			for px = u0 + 0.25, u1 - 0.25, 0.5 do
+				for py = y0 + 0.1, y1 - 0.1, 0.15 do
+					local pz = side(s, px, py)
+					if pz then bulge = math.max(bulge, (pz - (zb + (zt - zb) * (py - y0) / (y1 - y0))) * s) end
+				end
+			end
+			return function(px, py, d) -- a point on the plane, d out from it
+				return V(px, py, zb + (zt - zb) * (py - y0) / (y1 - y0)) + out * (bulge + d)
+			end, up, out
+		end
+		local BAND = { u0 = cx - 7.6, u1 = cx + 8.9, y0 = Y + 4.1, y1 = Y + 4.75 }
+		local CP = { u0 = cx + 2.0, u1 = cx + 8.7, y0 = Y + 4.95, y1 = Y + 7.3 } -- the cargo panel (the roof: Y + 7.7)
+		for _, s in { -1, 1 } do
+			local on, up = plane(s, BAND.u0, BAND.u1, BAND.y0, BAND.y1)
+			if on then
+				local mid = on((BAND.u0 + BAND.u1) / 2, (BAND.y0 + BAND.y1) / 2, 0.02)
+				local b = Build.part(m, "VanBand", V(BAND.u1 - BAND.u0, (BAND.y1 - BAND.y0) / up.Y, 0.04), CFrame.fromMatrix(mid, V(1, 0, 0), up), deco(PLUM_C))
+				b.CanQuery = false
+			end
+			local onP, upP, outP = plane(s, CP.u0, CP.u1, CP.y0, CP.y1)
+			if onP then
+				local S = 2.0 -- the mark, at the rear
+				local yMid = (CP.y0 + CP.y1) / 2
+				local lm = logo(m, onP(CP.u1 - 0.15 - S / 2, yMid, 0.01), outP, S, upP)
+				for _, d in lm:GetDescendants() do if d:IsA("BasePart") then d.CanQuery = false end end
+				local TW = (CP.u1 - CP.u0) - 0.45 - S - 0.3
+				local nx = CP.u0 + 0.15 + TW / 2
+				local function line(name, y0, y1, rows)
+					local lp = Build.part(m, name, V(TW, (y1 - y0) / upP.Y, 0.02), CFrame.fromMatrix(onP(nx, (y0 + y1) / 2, 0.03), V(1, 0, 0), upP), GHOST)
+					lp.CanQuery = false
+					words(lp, s > 0 and Enum.NormalId.Back or Enum.NormalId.Front, rows, 50)
+				end
+				line("VanName", yMid - 0.05, yMid + 0.95, { { "L A K E S I D E", PLUM_C, 0, 1, font = BRAND, x0 = 0, x1 = 1 } })
+				line("VanNameSub", yMid - 0.65, yMid - 0.2, { { "E V E N T   R E N T A L S", PLUM_C, 0, 1, x0 = 0, x1 = 1 } })
+			end
+		end
+		for _, d in blind do d.CanQuery = false end
+		-- players walk round the parked van, not through it (an invisible box round its body)
+		WB.rect(m, "VanCollider", cx - vs.Z / 2 + 0.3, VZ - vs.X / 2 + 0.65, cx + vs.Z / 2 - 0.3, VZ + vs.X / 2 - 0.65, Y + 0.7, Y + vs.Y - 0.3, { transparency = 1, collide = true, shadow = false })
+	end
 	return m
 end
 
@@ -725,15 +1048,22 @@ function ER.showroom()
 	-- crystal chandelier, blush uplights at the arch
 	local wd = station(WB.model(m, "WeddingDisplay"), "Display", 1, "Showroom", { Theme = "Elegant wedding reception" })
 	EK.danceFloor(wd, -281.4, -724.6, -270.6, -720.2, F)
-	prop(wd, "arch", V(-276, F, -725.9), V(0, 0, 1), 1.25, "soft")
+	prop(wd, "arch", V(-276, F, -725.8), V(0, 0, 1), 1.25, "soft") -- (the softer arch, 2026-12-17)
 	EK.uplight(wd, V(-281.7, F, -726.2), rgb(255, 196, 206))
 	EK.uplight(wd, V(-270.3, F, -726.2), rgb(255, 196, 206))
-	EK.weddingTable(wd, V(-275.5, 0, -715), F, { napkin = LINENS[1], a0 = math.rad(30) })
+	-- (corrections, 2026-12-17) the cloth a deeper ivory than the porcelain, so the plates, the
+	-- glasses and the napkins read against it (smooth: the Fabric material greys light colours)
+	local IVORYCLOTH = { color = rgb(238, 230, 214), finish = { material = Enum.Material.SmoothPlastic } }
+	EK.weddingTable(wd, V(-275.5, 0, -715), F, { napkin = LINENS[1], a0 = math.rad(30), cloth = IVORYCLOTH, top = IVORYCLOTH })
 	H.prop(wd, "CateringChandelier", V(-275.5, CL - 3.1, -715), V(0, 0, 1), 1, "tiny")
 	R(wd, "ChandelierRod", -275.55, -715.05, -275.45, -714.95, CL - 0.6, CL, DARKS)
 	local cl = R(wd, "ChandelierLight", -275.7, -715.2, -275.3, -714.8, CL - 2.2, CL - 1.8, GHOST)
-	lamp(cl, nil, 0.9, 16, rgb(255, 232, 200))
+	lamp(cl, nil, 0.55, 14, rgb(255, 232, 200)) -- (corrections, 2026-12-17) 0.9 over-lit the whites
 	standSign(wd, -270.9, -709.2, F, true, "WEDDINGS", "Ceremonies · receptions")
+	-- (the finishing pass) the wall beside it moulded, with two photographs of weddings Lakeside dressed
+	moulding(wd, false, -283.9, 1, -727, -712.2, F, CL)
+	photo(wd, V(-283.9, F + 5.5, -723.1), OUT.E, 4.6, "ceremony", "The Hughes–Patel wedding · The Commons")
+	photo(wd, V(-283.9, F + 5.5, -716.6), OUT.E, 4.6, "reception", "Wedding reception · The Commons lawn")
 
 	-- 2. a private celebration / cocktail reception (east of the entrance, by the glazing): high
 	-- cocktail tables with champagne, a lounge (sofa, armchairs, a coffee table), the rose flower wall
@@ -747,7 +1077,7 @@ function ER.showroom()
 	WB.disc(cc, "CoffeeTop", V(-251.7, 0, -715.2), 0.95, F + 1.2, F + 1.3, deco(rgb(236, 232, 226), Enum.Material.Marble))
 	H.prop(cc, "TablewareFlute", V(-251.4, F + 1.3, -715), V(0, 0, 1), nil, "tiny")
 	H.prop(cc, "TablewareFlute", V(-252, F + 1.3, -715.5), V(0, 0, 1), nil, "tiny")
-	prop(cc, "CateringFlowerWall", V(-259.2, F, -711.4), V(0, 0, -1), nil, "soft")
+	prop(cc, "flowerWall", V(-259.2, F, -711.4), V(0, 0, -1), 1.6, "soft") -- (roses and hydrangeas, 2026-12-17)
 	EK.stringLights(cc, V(-261.6, CL - 0.6, -726.6), V(-247.6, CL - 0.6, -726.6), 9, 0.9)
 	EK.stringLights(cc, V(-261.6, CL - 0.6, -714.2), V(-247.6, CL - 0.6, -714.2), 9, 0.9)
 	local cg = R(cc, "Glow", -255, -721, -254.6, -720.6, CL - 1.2, CL - 0.8, GHOST)
@@ -768,8 +1098,9 @@ function ER.showroom()
 	words(lf, Enum.NormalId.Front, { { "LAKESIDE", WHITE_T, 0.3, 0.7, font = BRAND } }, 40)
 	EK.uplight(co, V(-247.7, F + 0.8, -709.8), rgb(120, 160, 255))
 	EK.uplight(co, V(-247.7, F + 0.8, -700.2), rgb(120, 160, 255))
-	EK.conferenceRow(co, V(-255.3, 0, -709), V(-255.3, 0, -701), F, 4, V(1, 0, 0), { cloth = { color = PLUM_C }, runner = CHAMPL })
-	EK.chairRow(co, "CateringConferenceChair", V(-260.6, F, -708), V(-260.6, F, -702), 4, V(1, 0, 0))
+	-- (the finishing pass) professional banquet and conference seating, not office chairs
+	EK.conferenceRow(co, V(-255.3, 0, -709), V(-255.3, 0, -701), F, 4, V(1, 0, 0), { cloth = { color = PLUM_C }, runner = CHAMPL, chair = "banquetChair" })
+	EK.chairRow(co, "banquetChair", V(-260.6, F, -708), V(-260.6, F, -702), 4, V(1, 0, 0))
 	local spot = R(co, "TrackLight", -253, -705.4, -251.4, -704.6, CL - 0.25, CL, DARK)
 	lamp(spot, Enum.NormalId.Bottom, 1.4, 14)
 	standSign(co, -262.4, -704, F, true, "CORPORATE", "Conferences · meetings · galas")
@@ -781,12 +1112,36 @@ function ER.showroom()
 	R(sw, "Plinth", -270.6, -709.8, -262.4, -708, F, F + 0.6, OAK)
 	prop(sw, "chiavari", V(-269.2, F + 0.6, -708.9), V(0, 0, -1), nil, "soft")
 	prop(sw, "CateringChair", V(-266.5, F + 0.6, -708.9), V(0, 0, -1), nil, "soft")
-	prop(sw, "CateringConferenceChair", V(-263.8, F + 0.6, -708.9), V(0, 0, -1), nil, "soft")
-	for i = 0, 5 do
-		for j = 0, 1 do
-			local x, y = -270.5 + i * 1.4, F + 3.9 + j * 1.25
-			R(sw, "Swatch", x, -708.1, x + 1.15, -708, y, y + 1.05, deco(LINENS[i * 2 + j + 1], Enum.Material.Fabric))
+	prop(sw, "banquetChair", V(-263.8, F + 0.6, -708.9), V(0, 0, -1), nil, "soft") -- (2026-12-17: the rental banquet chair)
+	-- (the finishing pass) the fabric samples: satin, velvet, cotton and linen (their real weaves),
+	-- each in the eight event colours, ivory to black, the fabric named at the start of its row and
+	-- the colours under the last (the wall faces north: its rows run east to west, as they're read)
+	local X0 = -262.15 -- the wall's east end, less a margin: the names, then the samples
+	local SW, SG = 0.84, 0.07 -- a sample's width, the gap
+	local SX = X0 - 1.35 -- the first sample's east edge
+	for j, fab in EK.FABRICS do
+		local yt = F + 6.12 - (j - 1) * 0.6
+		for i, c in EK.COLOURS do
+			local cx = SX - (i - 1) * (SW + SG) - SW / 2
+			EK.swatch(sw, CFrame.lookAt(V(cx, yt - 0.26, -708.05), V(cx, yt - 0.26, -709)), SW, 0.52, fab, c[2])
 		end
+	end
+	local fl = R(sw, "FabricNames", SX + 0.08, -708.03, X0, -708, F + 3.72, F + 6.12, WHITEL)
+	local rows = {}
+	for j, fab in EK.FABRICS do
+		local t = ((j - 1) * 0.6 + 0.1) / 2.4
+		table.insert(rows, { string.upper(fab), PLUM_C, t, t + 0.3 / 2.4, x0 = 0, x1 = 1 })
+	end
+	words(fl, FACE.N, rows, 60)
+	local cl = R(sw, "ColourNames", SX - 8 * (SW + SG) + SG, -708.03, SX, -708, F + 3.42, F + 3.66, WHITEL)
+	local names = {}
+	for i, c in EK.COLOURS do
+		table.insert(names, { string.upper(c[1]), GRAPH_C, 0.1, 0.9, x0 = (i - 1) / 8 + 0.004, x1 = i / 8 - 0.004 })
+	end
+	for _, l in words(cl, FACE.N, names, 80):GetChildren() do -- one letter size for all eight
+		local tc = Instance.new("UITextSizeConstraint")
+		tc.MaxTextSize = 12
+		tc.Parent = l
 	end
 	words(swall, FACE.N, { { "CHAIRS  ·  FABRICS  ·  LIGHTING", PLUM_C, 0.13, 0.21 } }, 40)
 	words(swall, FACE.S, {
@@ -806,6 +1161,7 @@ function ER.showroom()
 	R(rc, "Desk", -275, -696.2, -267, -694, F, F + 3.4, PLUM)
 	R(rc, "Top", -275.2, -696.4, -266.8, -693.8, F + 3.4, F + 3.6, CHAMP)
 	logo(rc, V(-271, F + 1.9, -696.2), OUT.N, 1.9)
+	counterPanels(rc, true, -696.2, -1, -275, -267, F, F + 3.4, { { -274.7, -272.4 }, { -269.6, -267.3 } }) -- (2026-12-17)
 	R(rc, "Monitor", -272.6, -694.7, -270.4, -694.55, F + 3.9, F + 5.3, DARKS)
 	R(rc, "MonitorStand", -271.6, -694.7, -271.4, -694.5, F + 3.6, F + 3.9, DARKS)
 	prop(rc, "CateringConferenceChair", V(-271, F, -692.6), V(0, 0, -1), nil, "soft")
@@ -829,6 +1185,7 @@ function ER.showroom()
 	local wc = station(WB.model(m, "WillCall"), "WillCall", 1, "Showroom")
 	R(wc, "Counter", -283.9, -712, -281, -700, F, F + 3.4, PLUM)
 	R(wc, "Top", -283.9, -712.2, -280.8, -699.8, F + 3.4, F + 3.6, CHAMP)
+	counterPanels(wc, false, -281, 1, -712, -700, F, F + 3.4, { { -711.6, -708.2 }, { -707.7, -704.3 }, { -703.8, -700.4 } }) -- (2026-12-17)
 	for _, z in { HATCH[1] - 0.3, HATCH[2] } do R(wc, "HatchFrame", -284, z, -283.75, z + 0.3, HATCH[3], HATCH[4], GRAPHM) end
 	R(wc, "HatchFrame", -284, HATCH[1] - 0.3, -283.75, HATCH[2] + 0.3, HATCH[4], HATCH[4] + 0.3, GRAPHM)
 	local wsn = R(wc, "Sign", -283.9, -711, -283.75, -701, HATCH[4] + 0.8, HATCH[4] + 2.6, PLUM)
@@ -843,7 +1200,8 @@ function ER.showroom()
 		R(bb, "LiftDoors", -274.6, -681.6, -272.1, -681.5, y, y + 7.4, STEEL)
 		R(bb, "LiftButton", -271.9, -681.58, -271.6, -681.5, y + 3.6, y + 4.2, DARKS)
 	end
-	wall(bb, "Partition", true, -271.2, -261, -683.2, -682.8, F, CL, { { -270.2, -268.2, F, DOORTOP }, { -265.2, -263.2, F, DOORTOP } }, LINING)
+	-- (the finishing pass) the WC doorways 2.8 wide: at 2 a player (2 across) couldn't get through
+	wall(bb, "Partition", true, -271.2, -261, -683.2, -682.8, F, CL, { { -270.8, -268.0, F, DOORTOP }, { -264.9, -262.1, F, DOORTOP } }, LINING)
 	R(bb, "Partition", -266.2, -682.8, -265.8, -677, F, CL, LINING)
 	R(bb, "Partition", -261.2, -686.2, -260.8, -677, F, CL, LINING)
 	wall(bb, "Partition", true, -260.8, FB.x1 - 1, -686.2, -685.8, F, CL, { { -258.6, -255.6, F, DOORTOP } }, LINING)
@@ -852,6 +1210,17 @@ function ER.showroom()
 		prop(bb, "SawyerVanity", V(x + 2.6, F, -678.1), V(0, 0, -1), nil, "solid")
 	end
 	board(bb, "WCSign", -270.2, -683.35, -266.4, -683.2, DOORTOP + 0.2, DOORTOP + 1.0, GRAPHITE, { "N" }, "Restrooms", WHITE_T, 40)
+	-- (the finishing pass) the restrooms' doors: they open and close (the game's door prompt) and
+	-- swing into the restroom
+	for _, d in { { -270.8, -268.0 }, { -264.9, -262.1 } } do wcDoor(bb, d[1], d[2], F, DOORTOP, -683, 1, 0.2) end
+	-- the showroom's east wall and the office wall moulded, with photographs of a business forum, a
+	-- community lunch and a garden party
+	moulding(m, false, -247, -1, -699.4, -686.2, F, CL)
+	moulding(m, true, -686.2, -1, -255.6, -247, F, CL, 2)
+	moulding(m, true, -686.2, -1, -260.8, -258.6, F, CL, 0)
+	photo(m, V(-247, F + 5.5, -696.0), OUT.W, 4.6, "forum", "Westbridge Business Forum")
+	photo(m, V(-247, F + 5.5, -689.6), OUT.W, 4.6, "community", "Community lunch · The Commons")
+	photo(m, V(-251.3, F + 5.5, -686.2), OUT.N, 4.6, "garden", "Garden party · The Commons")
 	local of = station(WB.model(bb, "Office"), "Office", 1, "Office")
 	R(of, "Desk", -256.5, -679.6, -250.5, -677.3, F + 2.4, F + 2.55, OAK)
 	R(of, "DeskEnd", -256.5, -679.6, -256.3, -677.3, F, F + 2.4, WHITEP)
@@ -863,14 +1232,34 @@ function ER.showroom()
 	for k = 0, 2 do R(of, "Binders", -248.15, -685.2, -247.1, -680.2, F + 1.4 + k * 1.8, F + 2.6 + k * 1.8, deco(({ PLUM_C, rgb(40, 52, 92), rgb(170, 190, 150) })[k + 1])) end
 	prop(of, "HousePlant", V(-249.5, F, -684.4), V(0, 0, 1), nil, "soft")
 
-	-- the dog-leg stair: flight A (x -284..-280) rises south from z -690 to the half landing, flight B
-	-- (x -280..-276) rises north back to z -690 and onto the upper floor
+	-- the dog-leg stair (rebuilt 2026-12-17 with the shared Stairs builder; it had been solid oak step
+	-- blocks from the floor, one wooden mass with a single handrail). Flight A climbs south along the
+	-- west wall from z -690 to the half landing (against the south wall and the lift shaft); flight B
+	-- climbs north from the landing to the upper floor at z -690. A plastered spine wall between them
+	-- carries flight B's inner side and closes flight A's; oak treads, white risers and stringers,
+	-- handrails on both sides of both flights (on the walls along A, on glass guards along B, whose
+	-- sides are open). Under flight B the high end stays open (a plant); its low end, where the soffit
+	-- is under 7 above the floor (Stairs.STD.headroom), is closed off as a stair cupboard so nobody
+	-- walks into it.
 	local st = WB.model(m, "Stair")
 	local r = (UP - FLOOR) / 18
-	for k = 1, 8 do R(st, "Step", -284, -690 + (k - 1) * 1.1, -280, -690 + k * 1.1, F, F + k * r, OAK) end
-	R(st, "Landing", -284, -681.2, -276, -677, F, F + 9 * r, OAK)
-	for j = 1, 8 do R(st, "Step", -280, -681.2 - j * 1.1, -276, -681.2 - (j - 1) * 1.1, F, F + 9 * r + j * r, OAK) end
-	rod(st, "Handrail", V(-275.9, F + 9 * r + 3.2, -681.2), V(-275.9, UP + 3.2, -690), 0.18, CHAMP)
+	local SL = { tread = OAK, riser = LINING, stringer = LINING, soffit = LINING, rail = CHAMP, post = CHAMP, glass = BALGLASS }
+	local SPINE = { -280.15, -279.85 }
+	Stairs.flight(st, "FlightA", { axis = "Z", dir = 1, at = -690, from = STAIR.x0 + 0.1, to = SPINE[1], y = F, risers = 9, rise = r, going = 1.1, sides = { "wall", "wall" }, under = "closed", look = SL })
+	Stairs.landing(st, "Landing", STAIR.x0 + 0.1, -681.3, -275.5, STAIR.z1, F + 9 * r, SL)
+	-- flight B's outer guard stands 0.35 in from its edge, clear of the upstairs balustrade above it
+	local _, fb = Stairs.flight(st, "FlightB", { axis = "Z", dir = -1, at = -681.2, from = SPINE[1], to = STAIR.x1, y = F + 9 * r, risers = 9, rise = r, going = 1.1, sides = { "guard", "guard" }, under = "open", posts = { foot = true, head = false }, guardInset = { 0.1, 0.35 }, look = SL })
+	Stairs.spandrel(st, "Spine", "Z", -690, fb.underside(-690), -681.3, fb.underside(-681.3), SPINE[1], SPINE[2], F, LINING)
+	-- the stair cupboard: its front where the soffit is 7 above the floor, its side under flight
+	-- B's outer stringer, and the strip under the landing beside the lift shaft
+	local zc = -681.2 - ((F + Stairs.STD.headroom) - fb.underside(-681.2)) / (r / 1.1)
+	local cb = WB.model(st, "StairCupboard")
+	R(cb, "Front", SPINE[2], zc - 0.1, STAIR.x1 - 0.2, zc + 0.1, F, fb.underside(zc - 0.1), LINING)
+	Stairs.spandrel(cb, "Side", "Z", zc - 0.1, fb.underside(zc - 0.1), -681.2, fb.underside(-681.2), STAIR.x1 - 0.2, STAIR.x1, F, LINING)
+	R(cb, "Side", STAIR.x1 - 0.2, -681.3, -275.5, STAIR.z1, F, F + 9 * r - 0.6, LINING)
+	R(cb, "Door", -279.1, zc - 0.16, -276.9, zc - 0.1, F + 0.05, F + 5.6, OAK)
+	R(cb, "Pull", -277.35, zc - 0.22, -277.25, zc - 0.16, F + 2.4, F + 3.4, FITTING)
+	prop(st, "HousePlant", V(-278, F, -688.2), V(0, 0, 1), nil, "soft")
 
 	-- the ceiling's light panels
 	for _, p in { { -276, -724 }, { -266, -724 }, { -255, -724 }, { -276, -704 }, { -266, -700 }, { -255, -704 }, { -266, -690 } } do
@@ -892,14 +1281,15 @@ function ER.studio()
 	wall(pt, "Partition", true, FB.x0, -267.7, -693.7, -693.3, U, CEIL, { { -276, -272, U, H8 } }, LINING)
 	R(pt, "Partition", -267.3, -699.7, FB.x1 - 1, -699.3, U, CEIL, LINING)
 	wall(pt, "Partition", true, -267.3, FB.x1 - 1, -685.7, -685.3, U, CEIL, { { -252, -249, U, H8 } }, LINING)
-	wall(pt, "Partition", true, -271.2, -267.7, -683.2, -682.8, U, CEIL, { { -270.6, -268.6, U, H8 } }, LINING)
+	wall(pt, "Partition", true, -271.2, -267.7, -683.2, -682.8, U, CEIL, { { -270.9, -268.1, U, H8 } }, LINING) -- 2.8 wide (the finishing pass)
 	-- the stair's balustrades
 	R(pt, "Balustrade", STAIR.x0, -690.1, -280, -689.9, U, U + 3.4, BALGLASS)
 	R(pt, "Handrail", STAIR.x0, -690.15, -280, -689.85, U + 3.4, U + 3.6, CHAMP)
 	R(pt, "Balustrade", -276.1, STAIR.z0, -275.9, -681.5, U, U + 3.4, BALGLASS)
 	R(pt, "Handrail", -276.15, STAIR.z0, -275.85, -681.5, U + 3.4, U + 3.6, CHAMP)
-	-- the upstairs WC
+	-- the upstairs WC (its door: the finishing pass)
 	prop(pt, "SawyerToilet", V(-269.4, U, -678.6), V(0, 0, -1), nil, "solid")
+	wcDoor(pt, -270.9, -268.1, U, H8, -683, 1, 0.2)
 
 	-- the event planning studio: the planning table (a venue's floor plan, swatch books, a tablet, a
 	-- sample place setting), the materials board, the furniture catalogs, mood boards on easels, the
@@ -908,14 +1298,19 @@ function ER.studio()
 	R(ps, "Top", -273, -722.2, -261, -718.2, U + 2.35, U + 2.5, OAK)
 	R(ps, "Leg", -272.4, -721.6, -272, -718.8, U, U + 2.35, DARK)
 	R(ps, "Leg", -262, -721.6, -261.6, -718.8, U, U + 2.35, DARK)
-	local sheet = R(ps, "FloorPlan", -270.4, -721.6, -264.4, -718.8, U + 2.5, U + 2.52, WHITEL)
+	local sheet = R(ps, "FloorPlan", -270.4, -721.6, -264.4, -718.8, U + 2.5, U + 2.52, deco(rgb(242, 238, 228))) -- (corrections) a warm paper white
 	words(sheet, Enum.NormalId.Top, { { "COMMONS LAKE LAWN  ·  120 GUESTS", PLUM_C, 0.04, 0.16 } }, 50)
 	for i = 0, 2 do
 		for j = 0, 1 do WB.disc(ps, "PlanTable", V(-269.4 + i * 1.5, 0, -720.7 + j * 1.0), 0.32, U + 2.52, U + 2.53, deco(PLUM_C)) end
 	end
 	R(ps, "PlanDanceFloor", -265.2, -721.2, -264.7, -719.4, U + 2.52, U + 2.53, deco(GRAPH_C))
-	for k = 0, 2 do R(ps, "SwatchBook", -272.6, -721.7, -271.2, -720.7, U + 2.5 + k * 0.12, U + 2.62 + k * 0.12, deco(LINENS[k * 3 + 1], Enum.Material.Fabric)) end
+	-- (the finishing pass) a fabric sample book open in a fan, the planner's diary, a tape measure
+	fanDeck(ps, V(-271.9, U + 2.5, -721.15), PLUM_C, { { "satin", 1 }, { "satin", 3 }, { "velvet", 6 }, { "linen", 4 } })
 	R(ps, "Tablet", -272.5, -719.6, -271.3, -718.8, U + 2.5, U + 2.55, DARKS)
+	R(ps, "Diary", -263.9, -721.9, -263.0, -721.25, U + 2.5, U + 2.62, deco(PLUM_C))
+	R(ps, "DiaryBand", -263.55, -721.92, -263.45, -721.23, U + 2.5, U + 2.63, CHAMPL)
+	WB.disc(ps, "TapeMeasure", V(-263.7, 0, -719.1), 0.24, U + 2.5, U + 2.62, deco(rgb(232, 196, 64)))
+	WB.disc(ps, "TapeHub", V(-263.7, 0, -719.1), 0.1, U + 2.62, U + 2.64, DARKS)
 	H.placeSetting(ps, V(-262.4, 0, -720.2), U + 2.5, V(-1, 0, 0), { napkin = LINENS[1] })
 	for _, x in { -270, -267, -264 } do
 		prop(ps, "CateringChair", V(x, U, -723.5), V(0, 0, 1), nil, "soft")
@@ -926,15 +1321,27 @@ function ER.studio()
 		post(ps, "Shade", x, -720.2, U + 5.7, U + 6.4, 1.1, { color = PLUM_C, finish = Build.Finish.Metal, collide = false })
 	end
 	local pl = R(ps, "PendantGlow", -267.3, -720.5, -266.7, -719.9, U + 5.55, U + 5.7, NEON)
-	lamp(pl, Enum.NormalId.Bottom, 1.1, 12)
+	lamp(pl, Enum.NormalId.Bottom, 0.75, 12) -- (corrections, 2026-12-17) 1.1 over-lit the table
 	local mb = station(WB.model(m, "MaterialsBoard"), "Samples", 2, "PlanningStudio")
 	local pin = R(mb, "Board", -283.95, -727, -283.8, -718, U + 1.6, U + 6.8, { color = rgb(196, 160, 116), finish = { material = Enum.Material.Cardboard } })
 	words(pin, FACE.E, { { "MATERIALS  ·  FABRICS  ·  FINISHES", PLUM_C, 0.03, 0.13 } }, 40)
-	local FINISH = { LINENS[1], LINENS[3], LINENS[8], LINENS[9], LINENS[10], LINENS[2], rgb(196, 170, 130), rgb(232, 228, 220), rgb(120, 96, 72), LINENS[4], LINENS[6], LINENS[12] }
+	-- (the finishing pass) the real fabrics top and bottom (satin and velvet; linen and cotton), the
+	-- furniture finishes between (oak, walnut, whitewash, gold)
+	local BOARD = {
+		[0] = { { "linen", 4 }, { "linen", 1 }, { "cotton", 3 }, { "cotton", 8 } },
+		[2] = { { "satin", 1 }, { "satin", 2 }, { "velvet", 6 }, { "velvet", 5 } },
+	}
+	local FINISHES = { { rgb(196, 160, 116), Enum.Material.Wood }, { rgb(110, 78, 54), Enum.Material.Wood }, { rgb(232, 228, 220), Enum.Material.Wood }, { rgb(212, 172, 92), Enum.Material.Metal } }
 	for i = 0, 3 do
 		for j = 0, 2 do
 			local z, y = -726.4 + i * 2.1, U + 2.0 + j * 1.45
-			R(mb, "Sample", -283.8, z, -283.7, z + 1.7, y, y + 1.2, deco(FINISH[i * 3 + j + 1], j == 1 and Enum.Material.Wood or Enum.Material.Fabric))
+			if BOARD[j] then
+				local f = BOARD[j][i + 1]
+				local mid = V(-283.74, y + 0.6, z + 0.85)
+				EK.swatch(mb, CFrame.lookAt(mid, mid + V(1, 0, 0)), 1.7, 1.2, f[1], EK.COLOURS[f[2]][2])
+			else
+				R(mb, "Sample", -283.8, z, -283.7, z + 1.7, y, y + 1.2, deco(FINISHES[i + 1][1], FINISHES[i + 1][2]))
+			end
 		end
 	end
 	prop(mb, "chiavari", V(-281.6, U, -725.8), V(1, 0, 0), nil, "soft")
@@ -949,6 +1356,47 @@ function ER.studio()
 	end
 	local ct = R(cat, "Label", -253.8, -713.15, -247.4, -713.1, U + 6.62, U + 7.2, deco(PLUM_C))
 	words(ct, FACE.N, { { "FURNITURE & TABLEWARE CATALOGS", WHITE_T, 0.1, 0.9 } }, 40)
+	-- (the finishing pass) the portfolio console by the partition: a portfolio of past events open on a
+	-- reading stand (its pages two of the photographs), the bound portfolios between champagne
+	-- bookends, a fabric sample book, ribbon spools, place cards and a pen cup
+	local pc = WB.model(m, "PortfolioConsole")
+	R(pc, "Top", -273.4, -713.1, -266.6, -711.65, U + 2.55, U + 2.7, OAK)
+	R(pc, "End", -273.4, -713.1, -273.2, -711.65, U, U + 2.55, WHITEP)
+	R(pc, "End", -266.8, -713.1, -266.6, -711.65, U, U + 2.55, WHITEP)
+	local T = U + 2.7
+	do
+		local n = V(0, 0.5, -0.866) -- the open portfolio leans back 30 degrees, facing the room
+		local c = V(-271.6, T + 0.05 + 0.365, -712.9 + 0.21)
+		local cf = CFrame.lookAt(c, c + n)
+		R(pc, "ReadingStand", -272.2, -712.6, -271.0, -712.25, T, T + 0.5, OAK)
+		Build.box(pc, "PortfolioCover", cf, V(-1.12, -0.44, 0), V(1.12, 0.44, 0.06), deco(PLUM_C))
+		for k, img in { "ceremony", "reception" } do
+			local u = (k == 1) and -0.55 or 0.55
+			local pg = Build.box(pc, "Page", cf, V(u - 0.52, -0.347, -0.02), V(u + 0.52, 0.347, 0), WHITEL)
+			local d = Instance.new("Decal")
+			d.Texture = PHOTOS[img]
+			d.Face = Enum.NormalId.Front
+			d.Parent = pg
+		end
+	end
+	local BOOKS = { PLUM_C, CHAMP_C, rgb(250, 248, 242), rgb(44, 44, 48) }
+	R(pc, "Bookend", -270.55, -712.85, -270.45, -711.9, T, T + 1.0, CHAMPL)
+	for k, col in BOOKS do
+		local bx = -270.45 + (k - 1) * 0.27
+		R(pc, "Portfolio", bx + 0.02, -712.8, bx + 0.25, -711.95, T, T + 1.25, deco(col))
+	end
+	R(pc, "Bookend", -269.35, -712.85, -269.25, -711.9, T, T + 1.0, CHAMPL)
+	fanDeck(pc, V(-268.3, T, -712.4), rgb(250, 246, 236), { { "linen", 1 }, { "cotton", 2 }, { "velvet", 5 }, { "velvet", 7 } })
+	for k, col in { rgb(236, 190, 190), rgb(168, 184, 152), rgb(230, 212, 170) } do
+		WB.disc(pc, "RibbonSpool", V(-267.35, 0, -712.9 + k * 0.35), 0.17, T, T + 0.22, deco(col))
+	end
+	for k = 0, 1 do R(pc, "PlaceCard", -273.3, -712.95 + k * 0.45, -272.95, -712.9 + k * 0.45, T, T + 0.26, WHITEL) end
+	WB.disc(pc, "PenCup", V(-272.85, 0, -712.0), 0.17, T, T + 0.45, CHAMPL)
+	for k, col in { PLUM_C, GRAPH_C, CHAMP_C } do
+		local p0 = V(-272.85 + (k - 2) * 0.06, T + 0.3, -712.0 + (k - 2) * 0.05)
+		Build.part(pc, "Pen", V(0.05, 0.62, 0.05), CFrame.new(p0 + V(0, 0.31, 0)) * CFrame.Angles(math.rad((k - 2) * 8), 0, math.rad((k - 2) * 10)), deco(col))
+	end
+
 	-- mood boards on easels by the east windows
 	for i, e in { { -722, "BLUSH & GOLD WEDDING", { LINENS[1], LINENS[8], LINENS[11], rgb(170, 190, 150) } }, { -716.5, "NAVY & CHAMPAGNE GALA", { LINENS[10], CHAMP_C, rgb(250, 250, 246), GRAPH_C } } } do
 		local ez = e[1]
@@ -969,7 +1417,7 @@ function ER.studio()
 	for _, z in { -715.8, -713.8 } do R(ws, "Monitor", -283.6, z - 0.95, -283.45, z + 0.95, U + 2.9, U + 4.1, DARKS) end
 	prop(ws, "CateringConferenceChair", V(-280.2, U, -714.8), V(-1, 0, 0), nil, "soft")
 	local sg = R(m, "StudioGlow", -268, -715, -267.4, -714.4, CEIL - 0.3, CEIL - 0.1, GHOST)
-	lamp(sg, nil, 0.9, 22)
+	lamp(sg, nil, 0.6, 22) -- (corrections, 2026-12-17) 0.9, just under the white ceiling, washed the room out
 	servicePoint(ps, -276, -717, -258, -713.5, "Planning", U)
 
 	-- dispatch: the desk under the window over the warehouse, TODAY'S EVENTS
@@ -1089,31 +1537,38 @@ function ER.warehouse()
 		for _, f in { "N", "S" } do words(hs, FACE[f], { { "DOCK " .. d.n .. "  ·  " .. d.use, WHITE_T, 0.14, 0.86 } }, 40) end
 		for _, s in { -1.8, 1.8 } do R(lane, "Hanger", -341.5 + s - 0.03, d.z - 0.03, -341.5 + s + 0.03, d.z + 0.03, 14.8, CY, DARKS) end
 	end
+	-- (corrections, 2026-12-17) the staged kit stands behind each dock's leveller (x -347..-341, the
+	-- plate that bridges to the truck), which stays clear for loading: x -340.9..-335 in each lane
 	-- dock 1, returns in: chair stacks, glass racks and a road case back from an event, a tent kit
-	for _, z in { -674.4, -671.6, -668.8 } do prop(sl, "chairStack", V(-344.6, F, z), V(1, 0, 0), nil, "solid") end
-	EK.crateStack(sl, V(-341.4, F, -673.6), V(1, 0, 0), 4, "glass")
-	EK.crateStack(sl, V(-341.4, F, -671.2), V(1, 0, 0), 3, "glass")
-	EK.roadCase(sl, V(-338.4, F, -669), V(1, 0, 0), "UPLIGHTS")
-	prop(sl, "tentPallet", V(-338.2, F, -673.4), V(1, 0, 0), nil, "solid")
-	-- dock 2, load-out: the morning's wedding (chairs, tables, glassware, crates, the arch, lighting)
-	prop(sl, "chairCart", V(-344.6, F, -687.6), V(1, 0, 0), nil, "solid")
-	prop(sl, "chairCart", V(-344.6, F, -684.4), V(1, 0, 0), nil, "solid")
-	prop(sl, "tableCart", V(-339.6, F, -688.2), V(0, 0, 1), nil, "solid")
-	EK.crateStack(sl, V(-340.6, F, -685.2), V(1, 0, 0), 4, "glass")
-	EK.crateStack(sl, V(-338.4, F, -685.2), V(1, 0, 0), 4, "dish")
-	prop(sl, "arch", V(-340.8, F, -681.6), V(0, 0, 1), 1.1, "soft")
-	EK.roadCase(sl, V(-336.2, F, -685.0), V(1, 0, 0), "FESTOON")
+	-- (laid out from the pieces' measured footprints, each at least 0.1 apart; dock 1's lane keeps to
+	-- its paint, x -336.4, so the walk past the returns washer stays 4.5 wide)
+	prop(sl, "tentPallet", V(-338.9, F, -675.3), V(0, 0, 1), nil, "solid")
+	for _, z in { -672.5, -670.6, -668.7 } do prop(sl, "chairStack", V(-339.95, F, z), V(1, 0, 0), nil, "solid") end
+	EK.crateStack(sl, V(-337.4, F, -672.4), V(1, 0, 0), 4, "glass")
+	EK.crateStack(sl, V(-337.4, F, -670.4), V(1, 0, 0), 3, "glass")
+	EK.roadCase(sl, V(-337.45, F, -667.8), V(1, 0, 0), "UPLIGHTS")
+	-- dock 2, load-out: the morning's wedding (chairs, tables, glassware, crates; its arch and festoon
+	-- lighting go by van, so they wait in the van bay)
+	prop(sl, "tableCart", V(-339.65, F, -686.0), V(1, 0, 0), nil, "solid")
+	EK.crateStack(sl, V(-339.65, F, -680.6), V(1, 0, 0), 4, "glass")
+	prop(sl, "chairCart", V(-336.75, F, -688.0), V(1, 0, 0), nil, "solid")
+	prop(sl, "chairCart", V(-336.75, F, -685.2), V(1, 0, 0), nil, "solid")
+	EK.crateStack(sl, V(-336.75, F, -681.6), V(1, 0, 0), 4, "dish")
 	-- dock 3, load-out: the business forum (stage decks, a dance floor, the sound and screen cases)
-	prop(sl, "stageCart", V(-344.2, F, -699), V(1, 0, 0), nil, "solid")
-	prop(sl, "danceCart", V(-340.4, F, -699), V(1, 0, 0), nil, "solid")
-	EK.roadCase(sl, V(-337.6, F, -697.2), V(1, 0, 0), "AUDIO")
-	EK.roadCase(sl, V(-337.6, F, -700.8), V(1, 0, 0), "SCREEN")
+	prop(sl, "stageCart", V(-338.9, F, -701.8), V(1, 0, 0), nil, "solid")
+	prop(sl, "danceCart", V(-339.85, F, -697.9), V(1, 0, 0), nil, "solid")
+	EK.roadCase(sl, V(-336.85, F, -697.8), V(1, 0, 0), "AUDIO")
+	EK.roadCase(sl, V(-339.85, F, -694.6), V(1, 0, 0), "SCREEN")
 	-- the van bay: will-call orders ready by the van door (the 40th's cocktail set)
 	local vb = station(WB.model(m, "VanBay"), "VanBay", 1, "VanBay")
 	paint(vb, V(WH.x0 + 1, 0, -726.8), V(-335, 0, -726.8), 0.3, YPAINT, F)
 	paint(vb, V(-335, 0, -726.8), V(-335, 0, -708.6), 0.3, YPAINT, F)
 	paint(vb, V(WH.x0 + 1, 0, -708.6), V(-335, 0, -708.6), 0.3, YPAINT, F)
 	for _, z in { -725.4, -722.8 } do prop(vb, "cocktail", V(-337.2, F, z), V(1, 0, 0), nil, "solid") end
+	-- (corrections) the wedding's arch and festoon case (dock 2's lane is full behind its leveller),
+	-- either side of the van door's opening (z -724..-712), clear of the van's loading path
+	prop(vb, "arch", V(-343.6, F, -710.2), V(0, 0, 1), 1.1, "soft")
+	EK.roadCase(vb, V(-345.0, F, -725.6), V(0, 0, 1), "FESTOON")
 	prop(vb, "chairCart", V(-337.4, F, -712.4), V(1, 0, 0), nil, "solid")
 	EK.crateStack(vb, V(-338.0, F, -715.2), V(1, 0, 0), 3, "glass")
 	-- the will-call order shelf: posts, three decks of boxed orders, its sign
@@ -1184,14 +1639,16 @@ function ER.warehouse()
 	prop(rp, "chiavari", V(-287.6, F + 3.0, -678.6), V(-1, 0, 0), nil, "tiny")
 
 	-- the forklift bay by the east wall (dashed bay lines; south of the showroom door's path) and the
-	-- forklift parked on charge, forks to the south
+	-- forklift parked on charge across the bay, its back by the charger and its forks to the west
+	-- (corrections, 2026-12-17: parked lengthwise, forks to the south, its forks stopped 0.4 short of
+	-- the repair bench, so nobody could work at the bench's middle; now 4.8 clear in front of it)
 	local fk = station(WB.model(m, "ForkliftBay"), "ForkliftBay", 1, "Warehouse")
 	for k = 0, 3 do
 		paint(fk, V(-297 + k * 2.8, 0, -692), V(-295.6 + k * 2.8, 0, -692), 0.25, YPAINT, F)
 		paint(fk, V(-297 + k * 2.8, 0, -681), V(-295.6 + k * 2.8, 0, -681), 0.25, YPAINT, F)
 		paint(fk, V(-297, 0, -692 + k * 2.8), V(-297, 0, -690.6 + k * 2.8), 0.25, YPAINT, F)
 	end
-	K.forklift(fk, CFrame.lookAt(V(-291.5, F, -686.5), V(-291.5, F, -680)), { colour = PLUM_C })
+	K.forklift(fk, CFrame.lookAt(V(-290.2, F, -686.8), V(-300, F, -686.8)), { colour = PLUM_C })
 	R(fk, "Charger", -286.4, -690.6, -285.2, -689, F, F + 3.6, { color = rgb(60, 64, 70), finish = Build.Finish.Metal })
 
 	-- storage: the crate rack and the tent-kit rack (aisle 13 between), chair stacks, table carts,
@@ -1256,7 +1713,10 @@ function ER.warehouse()
 	for _, p in { { -330, -715 }, { -300, -715 }, { -330, -680 }, { -300, -680 } } do
 		local fx = R(m, "HighBay", p[1] - 1.2, p[2] - 0.5, p[1] + 1.2, p[2] + 0.5, CY - 0.5, CY, { color = rgb(214, 216, 220), finish = Build.Finish.Metal })
 		R(m, "HighBayLens", p[1] - 1.1, p[2] - 0.4, p[1] + 1.1, p[2] + 0.4, CY - 0.58, CY - 0.5, NEON)
-		lamp(fx, Enum.NormalId.Bottom, 1.3, 28)
+		-- (the finishing pass: brighter where the crews work, the same four lights) a wide beam that
+		-- reaches the floor 24 below: the racks, returns, washing and staging all lit
+		local hb = lamp(fx, Enum.NormalId.Bottom, 2.2, 60)
+		if hb and hb:IsA("SpotLight") then hb.Angle = 120 end
 	end
 	return m
 end

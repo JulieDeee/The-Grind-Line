@@ -1046,7 +1046,7 @@ The Device Simulator and Studio never stand in for these.
 
 | # | What | Expected | Status |
 |---|---|---|---|
-| Q1 | Each finished Commerce Park building on the phone, in the published Grind Line Test: WB Produce, Keystone Foods, Brightwater Linen, Star Laundry, The Copper Spoon, Sawyer Lumber & Building Supply. Walk round the outside, through the front and the warehouse; Developer Console (`/console` in chat), Memory tab | Steady frame rate, no stutter coming into each building, memory noted against the Maplewood route (O2) | ⏳ |
+| Q1 | Each finished Commerce Park building on the phone, in the published Grind Line Test: WB Produce, Keystone Foods, Brightwater Linen, Star Laundry, The Copper Spoon, Sawyer Lumber & Building Supply, Lakeside Event Rentals (and up its stair to the planning studio). Walk round the outside, through the front and the warehouse; Developer Console (`/console` in chat), Memory tab | Steady frame rate, no stutter coming into each building, memory noted against the Maplewood route (O2) | ⏳ |
 | Q2 | Westbridge on the phone: streaming setting A, the route from Maplewood into Westbridge and round Commerce Park (WESTBRIDGE_STREAMING_TEST.md; re-measured at each major construction checkpoint) | Loads as you go, no buildings popping in close by, frame rate and memory noted | ⏳ |
 | Q3 | Sign lettering on the phone (version 42's draw distances): walk and ride along Commerce Way and the Service Road, and look across Commerce Park from the Westbridge Loop | Small lettering fades in and out unnoticed: no visible pop or flicker. Business names, the monument, street, parking and truck-route signs are there whenever they're readable | ⏳ |
 

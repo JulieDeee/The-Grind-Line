@@ -53,6 +53,7 @@ inside its warehouse.
 | Lakeside entrance | −266, 7, −768 | −266, 6, −730 (south from Commerce Way to the canopy; since version 43) |
 | Lakeside warehouse | −289, 9, −721 | −335, 4, −690 (the racks, storage and staging lanes, from the table storage end; since version 43) |
 | Lakeside showroom | −264, 7.5, −726 | −277, 3, −714 (the wedding display, from the entrance; since version 43) |
+| Lakeside planning studio | −262, 17, −715 | −276, 13, −722 (the planning table and the materials board, upstairs; since version 45) |
 
 ## How to run it
 
@@ -99,6 +100,64 @@ Commerce Park). Published Grind Line Test, with version 42's lettering distances
 - **Network:** low traffic and 33–34 ms ping.
 - **Found on the ride:** the bicycle's sudden hard left turn (testing checklist, Q-B2), being
   investigated separately.
+
+### Version 45 (2026-12-17): Lakeside's finishing pass and final corrections (one save with the academy)
+
+One save for both sessions: Lakeside's finishing pass and your final corrections (the stair rebuilt
+with the shared stair builder, softer light in the wedding display and the planning studio, the
+warehouse staging and forklift moved), and the academy's corrections and completion (its own
+counts in TRANSPORT_ACADEMY_PLAN.md).
+
+**Geometry** (version 43 → 45):
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 35,268 (+511) | 9,914 (+52) | 427 (+14, all in the academy) | 43 (all in Maplewood) |
+| Westbridge | 21,450 (+512) | 4,402 (+52) | 298 | **0** |
+| Commerce Park | 15,398 (+512) | 2,126 (+52) | 218 | 0 |
+| Lakeside | 1,952 (+299): 876 outside, 1,076 inside | 316 (+27) | 14 | 0 |
+
+- **Lakeside by section:** Site 233; Shell 506; Docks 137 (+80: the van and both liveries);
+  Showroom 475 (+176: moulding, photographs, counter panels, the restroom doors, the fabric
+  samples, and 48 for the new stair, its railings and the stair cupboard); Studio 208 (+43: the
+  portfolio console, fan decks, the upstairs restroom door); Warehouse 393 (the staged kit moved,
+  none added).
+- **Within the approved budget** of about 2,000 parts and at most 16 lights; no lights were added
+  (the chandelier, the planning studio's pendant and its room glow were turned down).
+- **Images:** 55 on the building (+12: five photographs, four fabrics, the new generated pieces'
+  textures; the corrections added none). **Lettering:** 71 panels (+19: the photograph captions,
+  the fabric and colour names, the liveries), each with its draw distance from `SignDistance`.
+
+**Rendering** (one playtest after the corrections, `PerfViews.luau` with the planning studio view;
+shadows apart):
+
+| View | Triangles | Draw calls | Shadow draw calls | Draw calls at version 43 |
+|---|---|---|---|---|
+| Service Road, the docks | 1,009,276 | 278 | 715 | 282 |
+| Commerce Park from above | 1,812,194 | 622 | 709 | about 605 |
+| Brightwater entrance | 365,332 | 279 | 733 | 292 |
+| Copper Spoon entrance | 718,354 | 345 | 833 | 340 |
+| **Lakeside entrance** | 3,149,363 | 459 | 885 | 437 |
+| **Lakeside warehouse** | 476,499 | 296 | 789 | 288 |
+| **Lakeside showroom** | 237,692 | 257 | 844 | 249 |
+| **Lakeside planning studio** | 145,935 | 236 | 638 | new |
+| Academy entrance | 62,778 | 78 | 0 | (see the academy's plan) |
+| Academy yard | 687,338 | 192 | 470 | (see the academy's plan) |
+
+- **Lakeside's views** are 236–459 draw calls, under the 600 reference point, and within 8–22 of
+  version 43 (the photographs, moulding, fabric samples and livery). The stair and the lighting
+  changes didn't raise them (the showroom 268 and the warehouse 312 after the finishing pass).
+- **From above 622**, about the 600 reference point (605 at version 43, 616 after the finishing
+  pass alone; one playtest's reading).
+- **Memory** (Studio, comparison only): total 2,178 MB (it includes the editor); textures 258 MB
+  (200 at version 43). About 22 MB is Lakeside's four new generated pieces (banquet chair, arch,
+  flower wall, centrepiece) and about 10 MB its five photographs (768 × 512); the corrections
+  added none. If the phone shows memory pressure, the
+  photographs can be halved in size with no visible change at their viewing distance.
+- **Instances** on the player's side 71,251; 427 lights streamed in, 43 casting shadows.
+- **Frame rate** can't be read in Studio here (the playtest window runs in the background).
+
+**On your phone:** outstanding until tested on a physical device.
 
 ### Version 43 (2026-12-17): Lakeside Event Rentals built (for review)
 

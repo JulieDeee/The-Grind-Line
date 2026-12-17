@@ -18,6 +18,16 @@
 --   EventStageCart       stage decks on a deck cart (4.4 x 3.1 x 3.6)
 --   EventRoadCase        a black road case on castors, aluminium edges (3.1 x 3.0 x 2.0)
 --   EventGlassRack       a glassware rack crate of upturned glasses (1.7 x 1.05 x 1.7)
+-- The finishing pass (2026-12-17) added, and the arch was replaced by a softer one:
+--   EventArch            the ceremony arch: ivory chiffon, a garland of roses, hydrangeas and
+--                        eucalyptus along the whole top (5.8 x 5.8 x 1.8; the first arch is kept in
+--                        the library as EventArchGarland)
+--   EventBanquetChair    a padded banquet and conference chair, charcoal on chrome (1.3 x 2.7 x 1.7)
+--   EventFlowerWall      a flower wall backdrop of roses and hydrangeas (3.2 x 3.5 x 0.6; shown at
+--                        1.6 times)
+--   EventCenterpiece     a low dome of blush roses on a gold footed bowl (1.1 x 1.0 x 1.0)
+-- Fabric samples (EK.swatch): satin, velvet, cotton and linen drawn as grey images
+-- (tools/textures/make-fabrics.luau) and tinted to the event colours.
 -- Built from parts (sized here, any size): dressed round and banquet tables, stages, dance floors,
 -- festoon lights, uplights, frame tents (the modular tent structures), the lectern, the projection
 -- screen, tableware crates and crate stacks, and the whole dressed setups (EK.weddingTable,
@@ -44,6 +54,28 @@ EK.ASSET = {
 	stageCart = "EventStageCart",
 	roadCase = "EventRoadCase",
 	glassRack = "EventGlassRack",
+	banquetChair = "EventBanquetChair",
+	flowerWall = "EventFlowerWall",
+	centrepiece = "EventCenterpiece",
+}
+
+-- The fabric samples: one grey image per fabric (a decal's Color3 tints it), and the event colours.
+EK.FABRIC = {
+	satin = "rbxassetid://75480221358041",
+	velvet = "rbxassetid://71522853264195",
+	cotton = "rbxassetid://136197610106193",
+	linen = "rbxassetid://113371350159172",
+}
+EK.FABRICS = { "satin", "velvet", "cotton", "linen" }
+EK.COLOURS = {
+	{ "Ivory", rgb(250, 246, 236) },
+	{ "Champagne", rgb(230, 212, 170) },
+	{ "Blush", rgb(236, 190, 190) },
+	{ "Sage", rgb(168, 184, 152) },
+	{ "Navy", rgb(40, 52, 92) },
+	{ "Burgundy", rgb(122, 36, 58) },
+	{ "Plum", rgb(94, 43, 92) },
+	{ "Black", rgb(44, 44, 48) }, -- (a true black would hide the weave)
 }
 
 -- the kit's lettering (Lakeside's face: Josefin Sans)
@@ -126,6 +158,20 @@ function EK.label(model, dir, text, colour)
 	return EK.words(p, EK.faceToward(p, dir), { { text, colour or rgb(240, 240, 236), 0.38, 0.62 } }, 30)
 end
 
+-- A fabric sample, w by h: `cf` is the middle of its face, looking out of it; fabric is "satin",
+-- "velvet", "cotton" or "linen", colour one of EK.COLOURS' (or any). The part takes the colour too,
+-- so it reads the same from afar.
+function EK.swatch(parent, cf, w, h, fabric, colour)
+	local p = Build.part(parent, "Swatch", V(w, h, 0.04), cf * CFrame.new(0, 0, 0.02), look(colour, Enum.Material.SmoothPlastic, SMALL))
+	local d = Instance.new("Decal")
+	d.Texture = EK.FABRIC[fabric]
+	d.Color3 = colour
+	d.Face = Enum.NormalId.Front
+	d.Parent = p
+	p:SetAttribute("Fabric", fabric)
+	return p
+end
+
 ----------------------------------------------------------------------------------------------------
 -- Tables and seating
 ----------------------------------------------------------------------------------------------------
@@ -171,7 +217,8 @@ end
 
 -- The dressed wedding table (the showroom's, for every venue): a round table for `n` (6 by default)
 -- in ivory, gold chiavari chairs, Hospitality's place setting at every seat, a low floral
--- centrepiece. opts: r (3.0), n, cloth, napkin (a colour), dish (a plated course).
+-- centrepiece (EventCenterpiece, 1.5 across). opts: r (3.0), n, cloth, napkin (a colour), dish (a
+-- plated course), centrepiece (another asset).
 function EK.weddingTable(parent, at, y, opts)
 	opts = opts or {}
 	local r, n = opts.r or 3.0, opts.n or 6
@@ -183,7 +230,7 @@ function EK.weddingTable(parent, at, y, opts)
 		local d = V(math.cos(a), 0, math.sin(a))
 		H.placeSetting(m, V(at.X, 0, at.Z) + d * (r - 0.75), top, -d, { napkin = opts.napkin, dish = opts.dish })
 	end
-	H.prop(m, "CateringCenterpiece", V(at.X, top, at.Z), V(0, 0, 1), 0.5, "tiny")
+	EK.prop(m, opts.centrepiece or "centrepiece", V(at.X, top, at.Z), V(0, 0, 1), nil, "tiny", 1.5)
 	return m, top
 end
 
@@ -198,8 +245,8 @@ function EK.chairRow(parent, kind, a, b, n, facing, mode)
 end
 
 -- A conference table for a classroom layout: a dressed banquet table (opts.cloth) along a..b (its
--- length), n conference chairs behind it facing `facing`, and a notepad and a water glass at
--- each seat.
+-- length), n banquet chairs (opts.chair: another asset) behind it facing `facing`, and a notepad
+-- and a water glass at each seat.
 function EK.conferenceRow(parent, a, b, y, n, facing, opts)
 	opts = opts or {}
 	local m = WB.model(parent, "ConferenceRow")
@@ -213,7 +260,7 @@ function EK.conferenceRow(parent, a, b, y, n, facing, opts)
 	for k = 0, n - 1 do
 		local t = (k + 0.5) / n
 		local p = a:Lerp(b, t)
-		EK.prop(m, opts.chair or "CateringConferenceChair", V(p.X, y, p.Z) + back * ((opts.width or 2.4) / 2 + 0.9), facing, nil, "soft")
+		EK.prop(m, opts.chair or "banquetChair", V(p.X, y, p.Z) + back * ((opts.width or 2.4) / 2 + 0.9), facing, nil, "soft")
 		local seat = V(p.X, top, p.Z) + back * ((opts.width or 2.4) / 2 - 0.55)
 		Build.part(m, "Notepad", V(0.62, 0.04, 0.82), CFrame.lookAt(seat + V(0, 0.02, 0), seat + V(0, 0.02, 0) + facing), LK.paper)
 		H.prop(m, "TablewareGoblet", seat + u * 0.7 + facing.Unit * 0.25, facing, nil, "tiny")
@@ -439,6 +486,122 @@ function EK.roadCase(parent, at, facing, text, mode)
 	local c = EK.prop(parent, "roadCase", at, facing, nil, mode or "solid")
 	if c and text then EK.label(c, facing, text) end
 	return c
+end
+
+----------------------------------------------------------------------------------------------------
+-- The library: ready-made sets for any town
+----------------------------------------------------------------------------------------------------
+-- (the finishing pass, 2026-12-17: "Save all new event-related models as reusable assets") Builds the
+-- part-built equipment and the dressed setups once at the origin and keeps each in `assets`
+-- (ServerStorage.GrindLineAssets) as an EventSet* model, its base centred on its pivot and its front
+-- to -Z like the generated pieces, so a builder places it with EK.prop like any other piece.
+-- Replaces earlier copies. Returns the names.
+local EVENTS = "Weddings, corporate events, community gatherings, private parties, galas"
+function EK.saveLibrary(assets)
+	local made = {}
+	local function keep(name, item, build)
+		local old = assets:FindFirstChild(name)
+		if old then old:Destroy() end
+		local m = Instance.new("Model")
+		m.Name = name
+		build(m)
+		local cf, size = m:GetBoundingBox()
+		m.WorldPivot = CFrame.new(cf.Position.X, cf.Position.Y - size.Y / 2, cf.Position.Z)
+		m:SetAttribute("Item", item)
+		m:SetAttribute("Events", EVENTS)
+		m:SetAttribute("FirstUsed", "Lakeside Event Rentals, Westbridge (Milestone 12.3)")
+		m:SetAttribute("Source", "EventKit.luau, built from parts and the Event pieces (2026-12-17)")
+		m.Parent = assets
+		table.insert(made, name)
+	end
+	local O, S = V(0, 0, 0), V(0, 0, -1)
+	keep("EventSetWeddingTable", "Wedding table for six: fitted ivory cloth, chiavari chairs, place settings, centrepiece", function(m)
+		EK.weddingTable(m, O, 0, { napkin = rgb(236, 190, 190) })
+	end)
+	keep("EventSetConferenceRow", "Conference row: dressed 8-stud table, four banquet chairs, notepads and water", function(m)
+		EK.conferenceRow(m, V(-4, 0, 0), V(4, 0, 0), 0, 4, S, { cloth = look(rgb(94, 43, 92)), runner = look(rgb(217, 192, 140), Enum.Material.Metal, SMALL) })
+	end)
+	keep("EventSetCocktail", "Cocktail set: three high tables in spandex covers with champagne", function(m)
+		EK.cocktailGroup(m, { V(-3, 0, 0), V(3, 0, 0), V(0, 0, 4) }, 0)
+	end)
+	keep("EventRoundTable", "Round banquet table for six, fitted floor-length ivory cloth", function(m)
+		EK.roundTable(m, O, 0, 3.0)
+	end)
+	keep("EventBanquetTable", "Banquet table 6 x 2.5, fitted floor-length ivory cloth", function(m)
+		EK.banquetTable(m, CFrame.new(), 6, 2.5, { cloth = LK.linen })
+	end)
+	keep("EventFoldingTable", "Folding banquet table 6 x 2.5, bare white top on leg frames", function(m)
+		EK.banquetTable(m, CFrame.new(), 6, 2.5)
+	end)
+	keep("EventFrameTent", "Frame tent 20 x 10 (two 10-stud bays), eave 7, peak 10, open sides", function(m)
+		EK.frameTent(m, -10, -5, 10, 5, 0, 7, 10)
+	end)
+	keep("EventFrameTentWalled", "Frame tent 20 x 10 with sidewalls on three sides", function(m)
+		EK.frameTent(m, -10, -5, 10, 5, 0, 7, 10, { walls = { "N", "E", "W" } })
+	end)
+	keep("EventStage", "Stage 8 x 4 of portable decks, 0.8 high, carpeted, skirted, with steps", function(m)
+		EK.stage(m, -4, -2, 4, 2, 0, 0.8, { steps = "S" })
+	end)
+	keep("EventDanceFloor", "Portable dance floor 12 x 12, white gloss panels, aluminium edges", function(m)
+		EK.danceFloor(m, -6, -6, 6, 6, 0)
+	end)
+	keep("EventLectern", "Lectern (podium) in light oak with a plum front panel and microphone", function(m)
+		EK.lectern(m, O, S)
+	end)
+	keep("EventScreen", "Projection screen 8 x 4.4 on a black frame", function(m)
+		EK.screen(m, O, S, 8, 4.4, 0)
+	end)
+	keep("EventUplight", "LED uplight (warm white lens; set the Lens colour to theme)", function(m)
+		EK.uplight(m, O, rgb(255, 214, 170))
+	end)
+	keep("EventFestoon", "Festoon lights, 10 studs, nine warm globe bulbs", function(m)
+		EK.stringLights(m, V(-5, 0, 0), V(5, 0, 0), 9, 0.8)
+	end)
+	keep("EventDishCrates", "Protective tableware crates, three on a crate dolly", function(m)
+		EK.crateStack(m, O, S, 3, "dish")
+	end)
+	keep("EventGlassRacks", "Glassware rack crates, three on a crate dolly", function(m)
+		EK.crateStack(m, O, S, 3, "glass")
+	end)
+	-- the complete setups, one for each kind of event the towns will hold (the guests on the -Z side)
+	keep("EventSetCeremony", "Wedding ceremony: floral arch, white aisle runner, 24 chiavari chairs in four rows", function(m)
+		EK.prop(m, "arch", V(0, 0, 7), S, nil, "solid", 7.2)
+		WB.rect(m, "AisleRunner", -1.2, -6, 1.2, 5.6, 0, 0.03, look(rgb(250, 248, 242), Enum.Material.SmoothPlastic, SMALL))
+		for row = 0, 3 do
+			local z = 3.4 - row * 2.2
+			for _, x in { -5.2, -3.6, -2.0, 2.0, 3.6, 5.2 } do EK.prop(m, "chiavari", V(x, 0, z), V(0, 0, 1), nil, "soft") end
+		end
+	end)
+	keep("EventSetGalaTable", "Luxury gala table for eight: black floor-length cloth, gold chiavari chairs, champagne napkins, rose centrepiece", function(m)
+		local black = look(rgb(36, 34, 40), Enum.Material.Fabric)
+		EK.weddingTable(m, O, 0, { r = 3.4, n = 8, cloth = black, top = look(rgb(36, 34, 40)), napkin = rgb(230, 212, 170) })
+	end)
+	keep("EventSetConferenceStage", "Corporate conference stage: 8 x 4 stage with steps, lectern, projection screen, two uplights", function(m)
+		EK.stage(m, -4, -2, 4, 2, 0, 0.8, { steps = "N" })
+		EK.lectern(m, V(2.2, 0.8, -0.6), S)
+		EK.screen(m, V(-1.2, 0.8, 1.5), S, 5, 2.9, 0)
+		for _, x in { -3.4, 3.4 } do EK.uplight(m, V(x, 0, -2.6), rgb(176, 120, 186)) end
+	end)
+	keep("EventSetCommunityLunch", "Community lunch: two banquet tables end to end in ivory with a sage runner, ten banquet chairs, place settings", function(m)
+		local _, top
+		for _, x in { -3.05, 3.05 } do
+			_, top = EK.banquetTable(m, CFrame.new(x, 0, 0), 6, 2.5, { cloth = LK.linen, runner = look(rgb(168, 184, 152), Enum.Material.SmoothPlastic, SMALL) })
+		end
+		for _, s in { -1, 1 } do
+			for k = 0, 4 do
+				local x = -4.8 + k * 2.4
+				EK.prop(m, "banquetChair", V(x, 0, s * 2.15), V(0, 0, -s), nil, "soft")
+				H.placeSetting(m, V(x, 0, s * 0.5), top, V(0, 0, -s), { napkin = rgb(168, 184, 152) })
+			end
+		end
+	end)
+	keep("EventSetPrivateParty", "Private party: 20 x 10 frame tent, festoon lights, 6 x 6 dance floor, three cocktail tables", function(m)
+		EK.frameTent(m, -10, -5, 10, 5, 0, 7, 10)
+		EK.stringLights(m, V(-10, 7.6, 0), V(10, 7.6, 0), 14, 0.6)
+		EK.danceFloor(m, 2, -3, 8, 3, 0)
+		EK.cocktailGroup(m, { V(-7, 0, -2), V(-3.5, 0, 1.5), V(-7.5, 0, 2.5) }, 0)
+	end)
+	return made
 end
 
 return EK

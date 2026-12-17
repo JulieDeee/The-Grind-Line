@@ -10,7 +10,8 @@ Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Buildi
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
 (section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
-18–19) and **built in version 43, for your review** (as built, below). The WB
+18–19), **built in version 43**, and finished and corrected in version 45 (your final
+corrections, below; the maple's size awaits your decision). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1207,6 +1208,110 @@ use, on the road and site 8's own apron (and, for comparison, also using the Cop
 - **Not changed:** no jobs, pay, XP or progression. The building carries `PlannedJobType`, never
   `JobType`; its 8 service points are inert until a later milestone.
 
+**The finishing pass (2026-12-17; saved with your final corrections in version 45), for your review.** You approved the exterior, the
+brand, the layout and the operations and asked for one targeted interior pass. Nothing was
+redesigned and the footprint is the same.
+- **The warehouse is brighter:** the same four high-bay lights, now brightness 2.2 (1.3), reach 60
+  (28) and spread 120° (80°), so their light reaches the floor 24 below: the storage, returns,
+  washing and staging areas. No lights were added (14 of 16).
+- **The showroom to the Copper Spoon's standard:** skirting, a chair rail, box panels and a cornice
+  on the west and east walls and the office wall; five framed photographs of events staged with
+  the kit on the Commons (a wedding ceremony and reception, a garden party, the Westbridge
+  Business Forum and a community lunch), each with a champagne caption plaque.
+- **Florals:** a softer ceremony arch (ivory chiffon, a garland of roses, hydrangeas and
+  eucalyptus), a rounder rose and hydrangea flower wall, and a low dome of blush roses on a gold
+  bowl on the wedding table.
+- **Fabrics:** the samples wall shows satin, velvet, cotton and linen, each in ivory, champagne,
+  blush, sage, navy, burgundy, plum and black (32 samples, named by row and column).
+- **Corporate seating:** the corporate display uses padded banquet and conference chairs; the
+  rolling office chairs stay in the offices.
+- **Counters:** the reception and will-call counters have plum fields in champagne borders, a
+  champagne kick strip and top line; the reception counter keeps the logo.
+- **Restroom doors:** all three restrooms (two downstairs, one upstairs) have oak doors with steel
+  levers and kick plates that open and close with the game's door prompt, swing into the restroom
+  and close by themselves after 12 seconds. The doorways were 2 wide, the same as a player, so
+  nobody could get in even before the doors: they are now 2.8 wide inside the same walls. Tested
+  in a playtest: the prompt shows, the door opens, a player walks in and out.
+- **Livery:** the approved Lakeside livery on the box truck (the plum band with TENTS · TABLES ·
+  CHAIRS · STAGING, the champagne pinstripe, LAKESIDE EVENT RENTALS, the plum cab doors) and on a
+  van now standing at the van door (the plum band, the logo and the name), both sides.
+- **The planning studio:** a portfolio console with an open portfolio of past events on a reading
+  stand, bound portfolios between champagne bookends, a fabric sample book, ribbon spools, place
+  cards and a pen cup; fabric fan decks, a diary and a tape measure on the planning table; the
+  materials board in the real fabrics with oak, walnut, whitewash and gold finishes.
+- **The maple:** moved 0.6 east and 2 north (as far as its crown can go before the wall). The sign
+  is fully visible from straight ahead and from the west; from the east approach the near sidewalk
+  still loses part of it. Reducing the crown to 70% would clear it from everywhere (awaiting your
+  decision).
+- **Reusable:** 21 `Event…` and `EventSet…` models, including a complete setup for each kind of
+  event (ceremony, wedding table, gala table, conference row and stage, community lunch, cocktail,
+  private party), the fabrics and the photographs (asset library).
+- **Checks:** every walking route (Commerce Way and the accessible stall to the entrance,
+  reception, will-call, the displays, the restrooms and the office; the stair to the studio, the
+  console, the materials board and the upstairs restroom) is clear; the vehicle checks are the same
+  as version 43; the warehouse layout, the forklift's aisles and bay are unchanged; 279 tests pass.
+- **Not changed:** no jobs, pay, XP or progression.
+
+**Your final corrections (2026-12-17, in the same save as the finishing pass).** You approved the
+architecture, branding, showroom displays, planning studio, warehouse design, equipment models and
+branded vehicles, and asked for six corrections. Nothing else was redesigned.
+- **The stair** beside reception was built from solid oak blocks, one per step, stacked from the
+  floor: from the side it read as one wooden mass, with a single handrail and no guards. It is
+  rebuilt the way a real dog-leg stair is:
+  - oak treads with nosings over white risers, between two stringers;
+  - a plastered spine wall between the two flights, and the half landing;
+  - handrails on both sides of both flights: on brackets along the walls, and on top of glass
+    guards along flight B's two open sides, with newel posts;
+  - under flight B, the low end (under 7 high) closed off as a stair cupboard with an oak door; the
+    high end stays open, with a plant.
+  - **Checked:** 18 risers of 0.57 (at most 0.6) and treads 1.1 deep (at least 1.0); at least 8.9
+    clear above every tread (7 needed) and 7.1 or more under flight B's open end; the landing at
+    5.9 meets both flights; the top step arrives level with the upper floor (11.0) in the upstairs
+    corridor. **In a playtest** a player walked from reception up both flights, across the landing,
+    into the upstairs corridor and back down, each leg in about a second, without catching on a
+    step, stalling or bumping their head.
+  - **Shared stair builder:** the cause was the method, not one building. Each building drew its own
+    stair, and the usual way was a solid block per step. `Stairs.luau` (tools/westbridge-build) now
+    builds every new building's stairs this way (README), and `Stairs.check` measures a built
+    flight. The academy's stair was its own design; its session has the builder and will bring any
+    change to you in its own chat. The Copper Spoon's back stair also uses solid blocks; it stays as
+    approved (upgrade backlog).
+- **The maple:** moving it alone can't clear the sign from both directions. At its full size it
+  hides up to half the sign from the east wherever it stands in its bed, and every spot that would
+  clear it is on the entrance walk, the accessible parking or among the display tents. At 70% of its
+  size, moved 1 east and 2 toward the building, it clears the sign from the east, the west and
+  straight ahead (a temporary preview, pictures in `captures/lakeside-corrections/`). **Awaiting your
+  decision; the maple is unchanged.**
+- **Lighting:** the wedding chandelier 0.55 (0.9), reach 14 (16); the planning studio's pendant
+  0.75 (1.1) and its room glow 0.6 (0.9); the wedding cloth a deeper ivory than the porcelain, so
+  the plates, glasses and napkins read against it; the studio's floor plan a warm paper white. No
+  lights added or removed (14) and the global lighting unchanged. Every table setting is already
+  the approved Copper Spoon tableware (charger, plate, goblet, flute, cutlery): the wedding table,
+  the celebration display, the conference rows, the cocktail tables and the studio's sample setting.
+- **The warehouse, verified** against the warehouse standard (section 3):
+  - **Staging:** the staged kit stood on the dock levellers (the plates that bridge to a truck) at
+    all three docks. It now stands behind them, inside each lane's paint, nothing touching; the
+    wedding's arch and festoon case wait in the van bay (they go by van), clear of the van door.
+  - **The forklift:** parked lengthwise, its forks stopped 0.4 short of the repair bench, so nobody
+    could work at the bench's middle. It is now parked across its bay with its back by the charger:
+    4.85 clear in front of the bench. Its real shape, swept through the turn on its drive wheels,
+    turns and drives out into the cross aisle without touching anything.
+  - **The tent-yard roller door** hung to 7.6 above the floor, under the forklift's 7.9 mast. It
+    is now drawn fully rolled up: 10.2 clear.
+  - **Aisles:** the cross aisle 14.5 in front of the forklift bay (12.0 before) and 20 further
+    west; the rack aisle 13.0; the turning squares clear.
+  - **On foot** (a person 2 wide, from the showroom door): every dock plate, the van door, the yard
+    roller door, the rear and staff-yard doors, and every stored item and work area.
+  - **Trucks:** the vehicle checks are identical to version 43 (every dock and the van door, the
+    same clearances); the routing rule stands (northbound docks 1–2, southbound docks 2–3), and
+    the box truck at dock 3 and the van at the van door are where they were.
+- **Reusable:** the 36 event models in `ServerStorage.GrindLineAssets` are unchanged (15 generated
+  pieces, 13 built from parts and 8 complete setups; asset library). No demonstration area or
+  temporary model is in the playable world: nothing outside the towns but the skyline, and no
+  set-up, line-up or preview models.
+- **Checks:** 279 tests pass; performance in section 7 (version 45).
+- **Not changed:** no jobs, pay, XP or progression.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -1873,6 +1978,27 @@ call or message at a time:
   - **Memory** (Studio, comparison only): textures 200 MB (196 at version 42), interface 42 MB.
   - **The phone check** on a physical device is still outstanding.
   - **Tag:** `checkpoint-12-3-lakeside-built`.
+- **Version 45 (2026-12-17), one save for both sessions:** Lakeside's finishing pass and your
+  final corrections, and the academy's corrections and completion (its own counts in
+  TRANSPORT_ACADEMY_PLAN.md):
+  - **Lakeside:** 1,952 parts (+299 since version 43: 876 outside, 1,076 inside; the new stair
+    added 48 of them), 316 meshes and 14 lights (no new ones), none casting a shadow; 55 images and
+    71 lettering panels. Within the approved budget of about 2,000 parts and at most 16 lights.
+  - **Westbridge:** 21,450 parts, 4,402 meshes and 298 lights, none casting a shadow. **The whole
+    map:** 35,268 parts, 9,914 meshes and 427 lights (43 casting shadows, all in Maplewood).
+    **Commerce Park:** 15,398 parts and 218 lights.
+  - **Draw calls** (one playtest, shadows apart; version 43 in brackets): the Lakeside entrance 459
+    (437), its warehouse 296 (288), its showroom 257 (249), the planning studio 236 (new view);
+    from above 622 (605), still about the 600 reference point.
+  - **Triangles:** the Lakeside entrance 3.1 million (the long view past the building, as at
+    version 43), its warehouse 0.48 million, its showroom 0.24 million, the planning studio 0.15
+    million.
+  - **Memory** (Studio, comparison only): textures 258 MB (200 at version 43); about 32 MB of the
+    rise is Lakeside's finishing pass (the four new generated pieces and the five photographs). The
+    corrections added no images. 71,251 instances on the player's side.
+  - **Playtest:** the stair walked up and down; no errors from Lakeside in the output log. 279
+    tests pass and the vehicle checks match version 43.
+  - **The phone check** on a physical device is still outstanding.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -1909,7 +2035,7 @@ device and stays open for every building until then.
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
-| 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43) | For your review | Version 43 | `checkpoint-12-3-lakeside-built` | Outstanding |
+| 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks) | **Yes** (architecture, branding, displays, planning studio, warehouse, equipment and vehicles, 2026-12-17); the maple's size awaits your decision | Versions 43 and 45 | `checkpoint-12-3-lakeside-built`; the approved tag follows the maple decision | Outstanding |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 
