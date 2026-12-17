@@ -84,11 +84,11 @@ local function add(label: string, key: string, vkey: string)
 		print("missing path", key)
 	end
 end
-add("in: gate 2 to the inspection lane", "in_city", "city")
-add("out: return lane to gate 2", "out_city", "city")
-add("docking at dock 1", "dock1_city", "city")
-add("docking at dock 2", "dock2_city", "city")
-add("pad: offset backing", "offset_city", "city")
+add("in: gate 2 to the inspection lane", "in_pup", "pup")
+add("out: return lane to gate 2", "out_pup", "pup")
+add("docking at dock 1", "dock1_pup", "pup")
+add("docking at dock 2", "dock2_pup", "pup")
+add("pad: offset backing", "offset_pup", "pup")
 for bi, b in L.BAYS do add("backing into " .. b.label .. "'s bay", "bay" .. bi, b.key) end
 
 -- Stations (a truck standing still while its driver works)
@@ -99,7 +99,7 @@ local stations = {
 	{ label = "pad: offset lane", cells = rectCells(L.OFFSET) },
 }
 for di, dx in L.DOCKS do
-	local v = V.city
+	local v = V.pup
 	table.insert(stations, { label = "truck at dock " .. di, cells = rectCells({ x0 = dx - v.w / 2, x1 = dx + v.w / 2, z0 = L.DOCK_FACE, z1 = L.DOCK_FACE + v.length }) })
 end
 
@@ -150,8 +150,8 @@ end
 -- Holding points: where a truck waits, off every path it would block. A rig waiting just inside
 -- gate 2 (fully off the Loop and the frontage walk), and one waiting in the return lane.
 local holds = {
-	{ label = "inside gate 2 (front at x -644)", cells = rectCells({ x0 = -644, x1 = -598.5, z0 = -775, z1 = -765.5 }), skip = { [1] = true } },
-	{ label = "return lane (front at z -688)", cells = rectCells({ x0 = -658.5, x1 = -649, z0 = -688, z1 = -642.5 }), skip = { [2] = true } },
+	{ label = string.format("inside gate 2 (front at x %.0f)", -598.5 - V.pup.length), cells = rectCells({ x0 = -598.5 - V.pup.length, x1 = -598.5, z0 = -775, z1 = -765.5 }), skip = { [1] = true } },
+	{ label = "return lane (front at z -688)", cells = rectCells({ x0 = -658.5, x1 = -649, z0 = -688, z1 = -688 + V.pup.length }), skip = { [2] = true } },
 }
 print("\nHolding points against the court's movements (0 = clear):")
 for _, h in holds do

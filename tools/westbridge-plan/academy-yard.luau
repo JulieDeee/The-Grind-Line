@@ -111,8 +111,8 @@ local function fmt(c) return if c then string.format("%.1f", c) else "no" end
 
 ------------------------------------------------------------------------------------------------
 local sh = sheet(1760, 1580)
-sh.text(20, 36, "Westbridge Transportation & Logistics Academy: the yard for Class A and Class B, for approval", 22, 'font-weight="700"')
-sh.text(20, 60, "Site 36 (approved 2026-12-16), 104 × 416. Fleet: 2 vans, 2 box trucks, 2 city tractor-trailers (a day cab with a 33-ft trailer, a Class A combination).", 12.5, 'fill="#444"')
+sh.text(20, 36, "Westbridge Transportation & Logistics Academy: the yard for Class A and Class B (approved 2026-12-16; rechecked for the 28-ft pup 2026-12-17)", 22, 'font-weight="700"')
+sh.text(20, 60, "Site 36 (approved 2026-12-16), 104 × 416. Fleet: 2 vans, 2 box trucks, 2 tractor-trailers for Class A (a day cab with a 28-ft pup trailer, 40.5 long; it replaced a 33-ft trailer on 2026-12-16).", 12.5, 'fill="#444"')
 sh.text(20, 79, "Every move was checked with a truck turning simulator against the buildings, columns, fences, kerbs and parked trucks. Drawn to scale; north is up. Nothing is built.", 12.5, 'fill="#444"')
 
 -- Panel 1: the yard ------------------------------------------------------------------------------
@@ -233,7 +233,7 @@ end
 p.text(-647, -514.5, "fleet shed · 6 covered bays 16 wide", 7.5, 'fill="#222" font-weight="700"')
 -- trucks at the docks: a tractor-trailer at dock 1, a box truck at dock 2
 if docked then
-p.vehicle(V.city, sim.poseFromRear(V.city, L.DOCKS[1], L.DOCK_FACE + 0.5, 90), C.truck, "#2F6FB0")
+p.vehicle(V.pup, sim.poseFromRear(V.pup, L.DOCKS[1], L.DOCK_FACE + 0.5, 90), C.truck, "#2F6FB0")
 p.vehicle(V.box, sim.poseFromRear(V.box, L.DOCKS[2], L.DOCK_FACE + 0.5, 90), C.truck, "#2F6FB0")
 end
 end
@@ -242,15 +242,15 @@ base(p, X0, Z0, X1, Z1, true)
 -- the checked paths (tractor-trailer)
 local function path(key, col)
 	local f = best[key]
-	if f then p.swept(V.city, f.poses, col, 4) end
+	if f then p.swept(V.pup, f.poses, col, 4) end
 end
-path("in_city", PATH.inn)
-path("out_city", PATH.out)
-path("offset_city", PATH.offset)
-local d1 = best.dock1_city
-if d1 then p.swept(V.city, d1.poses, PATH.dock, 4) end
+path("in_pup", PATH.inn)
+path("out_pup", PATH.out)
+path("offset_pup", PATH.offset)
+local d1 = best.dock1_pup
+if d1 then p.swept(V.pup, d1.poses, PATH.dock, 4) end
 local b2 = best.bay2
-if b2 then p.swept(V.city, b2.poses, PATH.bay, 4) end
+if b2 then p.swept(V.pup, b2.poses, PATH.bay, 4) end
 
 -- gates and tags
 p.tag(-591, (L.GATE2.z0 + L.GATE2.z1) / 2, "2", PATH.inn, 8)
@@ -283,7 +283,7 @@ local y = 112
 
 -- The answer
 sh.add(string.format('<rect x="%d" y="%d" width="1250" height="168" fill="#EEF5EA" stroke="#1F7A3A" stroke-width="1.5" rx="6"/>', RX - 10, y - 4))
-sh.text(RX, y + 18, "Yes: Class A and Class B both fit in 104 × 416, with city tractor-trailers and these changes inside the site", 15, 'font-weight="700" fill="#1F7A3A"')
+sh.text(RX, y + 18, "Yes: Class A and Class B both fit in 104 × 416, with tractor-trailers (a day cab and a 28-ft pup) and these changes inside the site", 15, 'font-weight="700" fill="#1F7A3A"')
 sh.lines(RX, y + 42, {
 	"1. The academy building and the training warehouse become one building at the quiet north end. Its two docks face the yard.",
 	"2. The yard runs one way: in at gate 2, down through a covered inspection bay to the fleet shed; out of the shed, up a return lane and out at gate 2.",
@@ -302,7 +302,7 @@ do
 	local fleet = {
 		{ V.van, "van ×2", "8.7 × 19.7" },
 		{ V.box, "box truck ×2", "9.5 × 35 (Class B)" },
-		{ V.city, "city tractor-trailer ×2", "9.5 × 45.5 (Class A)" },
+		{ V.pup, "day cab + 28-ft pup ×2", "9.5 × 40.5 (Class A)" },
 		{ V.wb62, "highway rig, 48-ft trailer", "67.5 long: does not fit" },
 	}
 	for i, f in fleet do
@@ -321,20 +321,20 @@ sh.text(RX, y + 6, "Every move checked: the smallest gap in studs to anything so
 do
 	local cols = { RX, RX + 520, RX + 610, RX + 715, RX + 860 }
 	local hy = y + 30
-	for i, h in { "Move", "Van", "Box truck", "Tractor-trailer", "Highway rig (comparison)" } do
+	for i, h in { "Move", "Van", "Box truck", "Pup (Class A)", "Highway rig (comparison)" } do
 		sh.text(cols[i], hy, h, 11, 'font-weight="700" fill="#222"')
 	end
 	local function c(key) local f = best[key]; return if f then f.c else nil end
 	local rows = {
-		{ "Gate 2 in, from Commerce Way into the inspection bay", c("in_van"), c("in_box"), c("in_city"), c("in_wb62") },
+		{ "Gate 2 in, from Commerce Way into the inspection bay", c("in_van"), c("in_box"), c("in_pup"), c("in_wb62") },
 		{ "Through the inspection bay (20 wide), to the columns", 4.7, 4.2, 4.2, "—" },
-		{ "Gate 2 out, from the return lane into the eastbound lane", c("out_van"), c("out_box"), c("out_city"), c("out_wb62") },
-		{ "Backing onto dock 1, a tractor-trailer at dock 2", "—", c("dock1_box"), c("dock1_city"), c("dock1_wb62") },
-		{ "Backing onto dock 2, a tractor-trailer at dock 1", "—", c("dock2_box"), c("dock2_city"), c("dock2_wb62") },
+		{ "Gate 2 out, from the return lane into the eastbound lane", c("out_van"), c("out_box"), c("out_pup"), c("out_wb62") },
+		{ "Backing onto dock 1, a tractor-trailer at dock 2", "—", c("dock1_box"), c("dock1_pup"), c("dock1_wb62") },
+		{ "Backing onto dock 2, a tractor-trailer at dock 1", "—", c("dock2_box"), c("dock2_pup"), c("dock2_wb62") },
 		{ "Straight-line backing in the 14-wide alley, each side", 2.7, 2.2, 2.2, "—" },
-		{ "Offset backing into the next lane, within the pad", c("offset_van"), c("offset_box"), c("offset_city"), c("offset_wb62") },
+		{ "Offset backing into the next lane, within the pad", c("offset_van"), c("offset_box"), c("offset_pup"), c("offset_wb62") },
 		{ "Backing into its own fleet bay, the other bays full", math.min(c("bay1") or 0, c("bay6") or 0), math.min(c("bay4") or 0, c("bay5") or 0), math.min(c("bay2") or 0, c("bay3") or 0), "—" },
-		{ "U-turn on the open yard: width needed (97 available)", best.uturn_van, best.uturn_box, best.uturn_city, best.uturn_wb62 },
+		{ "U-turn on the open yard: width needed (97 available)", best.uturn_van, best.uturn_box, best.uturn_pup, best.uturn_wb62 },
 	}
 	for r, row in rows do
 		local ry = hy + 20 + (r - 1) * 18
@@ -365,7 +365,7 @@ do
 		"and city delivery trucks alike, so box trucks and tractor-trailers both",
 		"back onto the same docks. Doors 9 × 10.8, 14 apart.",
 		"A truck backs onto either dock with a tractor-trailer on the other,",
-		"using up to 89 of the yard in front of the docks.",
+		"using up to 80 of the yard in front of the docks.",
 		{ "Inspection and securement", true },
 		"A covered drive-through bay (20 × 60) just inside gate 2: the walk-",
 		"round inspection, under lights on a level floor. Beside it, a",
@@ -381,14 +381,14 @@ do
 		{ "Mobile-friendly widths", true },
 		"Pad lanes 14 for a 9.5-wide truck (2.2 each side; the real test gives",
 		"1.75 ft). Inspection bay 20. Shed bays 16. Return lane 15. Every move",
-		"above leaves at least 1.5; the gates and the inspection bay 3.4 or more.",
-		{ "On the road (outside the site, not changed)", true },
-		"Commerce Park's junctions have square corners. Vans and box trucks",
-		"make every turn of the road-practice round. A tractor-trailer can't",
-		"make any right turn there without running over the kerb, so Class A",
-		"practice stays in the yard. Only if you want Class A on the road: rounded",
-		"kerb corners at three built junctions, sized and checked first. That",
-		"changes approved roads, so it's an option, not part of this plan.",
+		"above leaves at least 1.5; the gates and the inspection bay 4.2 or more.",
+		{ "On the road (outside the site)", true },
+		"Commerce Park's square corners A, B and C, and gate 2's (G), are",
+		"approved for rounding (picture 17; not built), so Class A can drive",
+		"the streets too. For the pup, A and B can be smaller (12 and 13",
+		"instead of 15), for your approval; C (20) and G (12) stay. The",
+		"round the other way (left turns) already works on today's streets.",
+		"Vans make every turn today; box trucks touch the kerb at B and C.",
 		{ "Not done", true },
 		"Nothing is built or changed in Grind Line Test. No new gameplay,",
 		"pay or XP; Maplewood and Server Authority unchanged; Sawyer's",
@@ -450,9 +450,9 @@ do
 	local DS = 2.75
 	local views = {
 		{ title = "Dock 1: tractor-trailer (orange), box truck (blue)", x0 = -702, z0 = -794, x1 = -594, z1 = -676,
-			paths = { { "dock1_city", V.city, PATH.dock }, { "dock1_box", V.box, PATH.inn } }, parked = { { V.city, L.DOCKS[2] } } },
+			paths = { { "dock1_pup", V.pup, PATH.dock }, { "dock1_box", V.box, PATH.inn } }, parked = { { V.pup, L.DOCKS[2] } } },
 		{ title = "Dock 2: tractor-trailer (orange), box truck (blue)", x0 = -702, z0 = -794, x1 = -594, z1 = -676,
-			paths = { { "dock2_city", V.city, PATH.dock }, { "dock2_box", V.box, PATH.inn } }, parked = { { V.city, L.DOCKS[1] } } },
+			paths = { { "dock2_pup", V.pup, PATH.dock }, { "dock2_box", V.box, PATH.inn } }, parked = { { V.pup, L.DOCKS[1] } } },
 		{ title = "The six fleet bays, each with the others full", x0 = -702, z0 = -576, x1 = -594, z1 = -456, paths = {}, shed = true },
 	}
 	for i, vw in views do
@@ -486,8 +486,8 @@ do
 	end
 	local bottom = y + 26 + math.max((-676 + 794), (-456 + 576)) * DS
 	sh.lines(RX, bottom + 18, {
-		string.format("Dock 1 uses up to %.0f of the yard in front of the dock, dock 2 up to %.0f, so the docks share the pad's north end. Bays: the van and the first tractor-trailer back in from the", best.dock1_city and best.dock1_city.depth or 0, best.dock2_city and best.dock2_city.depth or 0),
-		"blind side (bays 1 and 2, next to the west fence); the others from the sight side. Tractor-trailers need about 51 in front of the shed, which the yard keeps clear.",
+		string.format("Dock 1 uses up to %.0f of the yard in front of the dock, dock 2 up to %.0f, so the docks share the pad's north end. Bays: the van and the first tractor-trailer back in from the", best.dock1_pup and best.dock1_pup.depth or 0, best.dock2_pup and best.dock2_pup.depth or 0),
+		"blind side (bays 1 and 2, next to the west fence); the others from the sight side. The pups need 46–48 in front of the shed, which the yard keeps clear.",
 	}, 10.5, 15, 'fill="#555"')
 	y = bottom + 18 + 2 * 15 + 8
 end
@@ -497,7 +497,8 @@ sh.add(string.format('<rect x="%d" y="%.0f" width="1240" height="1" fill="#bbb"/
 sh.lines(RX, y + 18, {
 	"Sources: AASHTO design vehicles WB-40, WB-62, WB-67 and SU-30 (Chester County Planning Commission; Iowa DOT Design Manual 6A-2). Dock heights and apron",
 	"depth (Rite-Hite, citing the American Trucking Associations; Link Logistics). The CDL skills test pad (Pennsylvania CDL manual, section 12; Georgia DDS; Massachusetts RMV).",
+	"The 28-ft pup: its kingpin setting from the Wabash operator's manual; its length, width and single axle from dealer listings of 28-ft pups.",
 }, 10.5, 15, 'fill="#555"')
 
-sh.H = math.max(sh.H, math.ceil(y + 60))
+sh.H = math.max(sh.H, math.ceil(y + 76))
 sh.write("docs/world/westbridge/16-transport-academy-yard.svg")

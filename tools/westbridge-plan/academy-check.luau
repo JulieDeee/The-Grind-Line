@@ -60,7 +60,7 @@ local function docked(key: string, x: number, name: string): Rect
 	local v = V[key]
 	return R(x - v.w / 2, x + v.w / 2, L.DOCK_FACE, L.DOCK_FACE + v.length, name)
 end
-local bothDocks = { docked("city", L.DOCKS[1], "the tractor-trailer at dock 1"), docked("city", L.DOCKS[2], "the tractor-trailer at dock 2") }
+local bothDocks = { docked("pup", L.DOCKS[1], "the tractor-trailer at dock 1"), docked("pup", L.DOCKS[2], "the tractor-trailer at dock 2") }
 
 local function both(a: { Rect }, b: { Rect }): { Rect }
 	local out = table.clone(a)
@@ -86,7 +86,7 @@ local best: { [string]: any } = {}
 
 ---------------------------------------------------------------------------------------------------
 print("1. In at gate 2 from Commerce Way, straight into the inspection bay (both docks occupied)")
-for _, key in { "van", "box", "city", "wb62" } do
+for _, key in { "van", "box", "pup", "city", "wb62" } do
 	local v = V[key]
 	local obs = both(solids(bothDocks), roadKerbs)
 	local found
@@ -103,7 +103,7 @@ for _, key in { "van", "box", "city", "wb62" } do
 	if found then best["in_" .. key] = found end
 	line("gate 2 in, into the inspection bay", v, found and found.c, found and ("nearest: " .. found.what) or "")
 end
-for _, key in { "van", "box", "city" } do
+for _, key in { "van", "box", "pup", "city" } do
 	local v = V[key]
 	line("through the inspection bay (20 wide)", v, (L.INSPECT.x1 - L.INSPECT.x0 - v.w) / 2 - 1, "each side, to the columns")
 end
@@ -152,7 +152,7 @@ end
 
 ---------------------------------------------------------------------------------------------------
 print("3. Out: north up the return lane, right at the court, out of gate 2 (both docks occupied)")
-for _, key in { "van", "box", "city", "wb62" } do
+for _, key in { "van", "box", "pup", "city", "wb62" } do
 	local v = V[key]
 	local obs = both(solids(bothDocks), roadKerbs)
 	local found
@@ -172,7 +172,7 @@ end
 
 ---------------------------------------------------------------------------------------------------
 print("4. Alley docking at each dock, sight side (checked by pulling out; the other dock occupied)")
-for _, key in { "box", "city", "wb62" } do
+for _, key in { "box", "pup", "city", "wb62" } do
 	local v = V[key]
 	for di, dx in L.DOCKS do
 		local obs = solids({ bothDocks[3 - di] })
@@ -193,7 +193,7 @@ for _, key in { "box", "city", "wb62" } do
 		line(string.format("dock %d", di), v, found and found.c, found and string.format("nearest: %s; uses %.0f of yard in front of the dock", found.what, found.depth) or "")
 	end
 end
-for _, key in { "box", "city" } do
+for _, key in { "box", "pup", "city" } do
 	local v = V[key]
 	local x = L.DOCKS[2]
 	local obs = solids({ bothDocks[1] })
@@ -211,7 +211,7 @@ end
 
 ---------------------------------------------------------------------------------------------------
 print("5. Skills pad: straight-line backing in the alley, and offset backing into the next lane")
-for _, key in { "van", "box", "city" } do
+for _, key in { "van", "box", "pup", "city" } do
 	local v = V[key]
 	line("straight-line backing, 14-wide alley", v, (14 - v.w) / 2, "each side, to the cones")
 end
@@ -220,7 +220,7 @@ local padWalls = { R(L.PLANT.x0, L.PLANT.x1, L.SITE.z0, L.SITE.z1, "the west fen
 local function angDeg(a: number): number
 	return math.abs(math.deg((a + pi) % (2 * pi) - pi))
 end
-for _, key in { "van", "box", "city", "wb62" } do
+for _, key in { "van", "box", "pup", "city", "wb62" } do
 	local v = V[key]
 	local ax = (L.ALLEY.x0 + L.ALLEY.x1) / 2
 	local found
@@ -258,7 +258,7 @@ end
 
 ---------------------------------------------------------------------------------------------------
 print("6. U-turn on the open yard (not part of the normal loop), width needed out of 97")
-for _, key in { "van", "box", "city", "wb62", "wb67" } do
+for _, key in { "van", "box", "pup", "city", "wb62", "wb67" } do
 	local v = V[key]
 	local poses = sim.run(v, sim.pose(0, 0, 90), { { turn = "R", to = 270 }, { align = 80 } }, 1)
 	local x0, x1 = sim.extent(v, poses)
@@ -287,7 +287,7 @@ local turns = {
 	{ "the Loop north, left into gate 2", { -577.5, -660, 270 }, "x", "L", 180, "z", { -784, -770 } },
 	{ "Commerce Way west, left onto the Service Road", { -330, -776, 180 }, "z", "L", 90, "x", { -412, -400 } },
 }
-for _, key in { "van", "box", "city", "wb62" } do
+for _, key in { "van", "box", "pup", "city", "wb62" } do
 	local v = V[key]
 	for ti, t in turns do
 		local name, s0, lat, dir, h1, eaxis, elane = t[1], t[2], t[3], t[4], t[5], t[6], t[7]

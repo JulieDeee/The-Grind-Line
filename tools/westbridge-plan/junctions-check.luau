@@ -331,4 +331,27 @@ M.PROPOSED = { flares = {}, fillets = {
 	{ x0 = -572, x1 = -557, z0 = -465, z1 = -456, within = { x = -552, z = -471, r = 19 }, name = "the grass island at C" },
 } } :: Design
 
+-- The approved corners at other radii, for checking smaller ones (2026-12-16, the 28-ft pup):
+-- radii like { A = 12, C = 16 }, the rest as approved, 0 leaves a corner square. At C the rest of the
+-- old accessible stall stays a grass island 1 back from the road edge.
+local CORNER_KEYS = { "A", "B", "C", "G" }
+function M.withRadii(radii: { [string]: number }): Design
+	local fillets = {}
+	local rc = 0
+	for i, f in M.PROPOSED.fillets do
+		local r = radii[CORNER_KEYS[i]] or f.r
+		if CORNER_KEYS[i] == "C" then rc = r end
+		if r > 0 then
+			local g = table.clone(f)
+			g.r = r
+			table.insert(fillets, g)
+		end
+	end
+	local walks = {}
+	if rc > 1 then
+		table.insert(walks, { x0 = -572, x1 = -557, z0 = -465, z1 = -456, within = { x = -572 + rc, z = -451 - rc, r = rc - 1 }, name = "the grass island at C" })
+	end
+	return { flares = {}, fillets = fillets, walks = walks } :: Design
+end
+
 return M

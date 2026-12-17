@@ -1340,15 +1340,18 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Connections:** everyone: inbound goods for all of Commerce Park and every Maplewood shop.
 - **Vehicles and cargo:** bicycle (11), car (12), van (13), box truck (18).
 - **Skill:** Logistics.
-- **Trucks (added 2026-12-16; for its design approval):** a city tractor-trailer backing into a dock
-  needs 83–93 of paving in front of it, and a parked one reaches 47 from the dock face. Docks on
-  Commerce Way's side would make rigs back across the sidewalk and block Commerce Way. So:
+- **Trucks (added 2026-12-16, rechecked 2026-12-17 for the academy's 28-ft pup; for its design
+  approval):** a pup backing into a dock needs 80–86 of paving in front of it (the 33-ft trailer
+  83–93), and a parked one reaches 42 from the dock face. Docks on Commerce Way's side would make
+  rigs back across the sidewalk and block Commerce Way. So:
   - put the docks on a truck court on the site's west side, beside the Service Road's north arm,
-    at least 95 deep from the dock face, entered forward from Commerce Way;
+    at least 95 deep from the dock face, entered forward from Commerce Way. The 95 stays reserved
+    (your decision, 2026-12-16), leaving room for longer equipment later;
   - keep that court open opposite Sawyer's truck well: trucks backing into Sawyer's docks swing
-    about 16–28 over it;
-  - round the site's corner at Commerce Way to 20 for rigs turning in from the east, and check it
-    for rigs turning in from the west (they swing towards it getting back into their lane).
+    about 12–28 over it (box trucks set the 28);
+  - round the site's corner at Commerce Way to 20 for rigs turning in from the east (the pup needs
+    13), and check it for rigs turning in from the west (they swing towards it getting back into
+    their lane).
   Highway rigs (53-ft trailers) don't fit here; they go to a freight terminal at a district's edge
   (TRANSPORT_ACADEMY_PLAN.md sections 4 and 6).
 
@@ -1638,7 +1641,7 @@ device and stays open for every building until then.
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
-| 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for city tractor-trailers approved 2026-12-16 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
+| 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; Class A changed to a day cab with a 28-ft pup and rechecked 2026-12-17 (A and B can be smaller, for approval; picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | — | — | — | — | — | — |
 
 Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It's built
 later, after its own design approval.
@@ -1674,9 +1677,11 @@ later, after its own design approval.
    allowance, the new-customer bonus.
 6. **Separately: the introductions:** the order, the drafts, and new names and portraits.
 7. **Westbridge open to everyone to explore, with work from Level 11.**
-8. **Commerce Park's streets for the academy's city tractor-trailers: decided 2026-12-16** (section 3
+8. **Commerce Park's streets for the academy's tractor-trailers: decided 2026-12-16** (section 3
    and picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)). Corners A, B and C are
    rounded (15, 15 and 20) and gate 2's corner (12), as proposed. At C, WB Produce's accessible stall
    moves one space north with a curb ramp to the walkway, and one regular space goes. The stop
    lines were checked with complete turns: one moves back 4 and the rest stay, for your
-   confirmation. Not built yet.
+   confirmation. Not built yet. **Rechecked 2026-12-17 for the 28-ft pup** (the academy's Class A
+   vehicle since 2026-12-16): no corner can be dropped, A and B can be smaller (12 and 13), for
+   your approval; C and G stay, and the stop-line outcome is the same.

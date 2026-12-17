@@ -47,6 +47,10 @@ M.vehicles = {
 	box = vehicle({ key = "box", name = "Box truck", w = 9.5, fo = 4, wb = 21, ro = 10, ctr = 38 }),
 	-- city tractor-trailer: day cab + 33-ft trailer, the AASHTO WB-40 (45.5 long, centreline 36)
 	city = vehicle({ key = "city", name = "City tractor-trailer (33 trailer)", w = 9.5, fo = 3, wb = 12.5, ro = 2.5, ctr = 36, kpf = 3, wb2 = 25.5, tro = 4.5 }),
+	-- (2026-12-16, the Class A vehicle) the same day cab with a 28-ft pup trailer, 40.5 long: a single-axle
+	-- dry van pup, 102 in wide, its kingpin 36 in from the front (Wabash's standard setting) and its
+	-- axle 3 ft from the rear, so 22 ft from kingpin to axle
+	pup = vehicle({ key = "pup", name = "Day cab with a 28-ft pup", w = 9.5, fo = 3, wb = 12.5, ro = 2.5, ctr = 36, kpf = 3, wb2 = 22, tro = 3 }),
 	-- highway tractor-trailers, for comparison: AASHTO WB-62 (48 trailer) and WB-67 (53 trailer)
 	wb62 = vehicle({ key = "wb62", name = "Tractor-trailer, 48 trailer (WB-62)", w = 9.5, fo = 4, wb = 19.5, ro = 2.5, ctr = 41, kpf = 4, wb2 = 41, tro = 3 }),
 	wb67 = vehicle({ key = "wb67", name = "Tractor-trailer, 53 trailer (WB-67)", w = 9.5, fo = 4, wb = 19.5, ro = 2.5, ctr = 41, kpf = 3, wb2 = 45.5, tro = 4.5 }),

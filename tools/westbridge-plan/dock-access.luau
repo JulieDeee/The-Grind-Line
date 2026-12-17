@@ -1,5 +1,7 @@
 --!strict
--- (FOR PLANNING) Can a city tractor-trailer (and a box truck) back into Commerce Park's docks?
+-- (FOR PLANNING) Can a tractor-trailer (and a box truck) back into Commerce Park's docks? The academy's
+-- Class A vehicle is a day cab with a 28-ft pup ("pup", since 2026-12-16); the 33-ft city trailer
+-- ("city") and the 53-ft highway rig ("wb67") are shown for comparison.
 -- Each dock is checked in its own frame: the dock face on z = 0, a docked truck pointing +z with its
 -- rear 1.6 off the face (the bumpers), neighbours docked beside it. A back-in is checked by driving
 -- it in reverse: pulling straight out, then a 90-degree turn at 55-100% of full lock. The result is
@@ -43,23 +45,23 @@ end
 local out = {}
 print("Paving needed in front of a dock face to back in (sight side, both neighbours docked)")
 -- Commerce Park's Service Road docks: doors 13 apart (WB Produce, Keystone, Star Laundry, Brightwater)
-for _, vkey in { "box", "city", "wb67" } do
-	for _, nkey in { "box", "city" } do
+for _, vkey in { "box", "pup", "city", "wb67" } do
+	for _, nkey in { "box", "pup" } do
 		local obs = { dockedRect(nkey, -13, "the truck at the next dock"), dockedRect(nkey, 13, "the truck at the next dock") }
 		local d = need(vkey, 0, obs)
 		out[vkey .. "_13_" .. nkey] = d
-		print(string.format("  docks 13 apart, %-32s with %-9s beside it: %s", V[vkey].name, nkey .. "es", if d then string.format("%.0f", d) else "can't"))
+		print(string.format("  docks 13 apart, %-32s with %-10s beside it: %s", V[vkey].name, if nkey == "box" then "box trucks" else "pups", if d then string.format("%.0f", d) else "can't"))
 	end
 end
 -- Doors 14 apart with no neighbours (the most a dock can be eased), for site 10 and a freight terminal
-for _, vkey in { "box", "city", "wb67" } do
+for _, vkey in { "box", "pup", "city", "wb67" } do
 	local d = need(vkey, 0, {})
 	out[vkey .. "_free"] = d
 	print(string.format("  a dock with no neighbours, %-32s: %s", V[vkey].name, if d then string.format("%.0f", d) else "can't"))
 end
 -- Sawyer's truck well: 28 wide between walls, 40 deep, doors 7 either side of its middle
 print("Sawyer's truck well (28 wide, walled for 40 from the dock face)")
-for _, vkey in { "box", "city" } do
+for _, vkey in { "box", "pup", "city" } do
 	for di, x in { 7, -7 } do
 		local walls = { R(-14 - 1, -14, 0, 40, "the well's wall"), R(14, 14 + 1, 0, 40, "the well's wall") }
 		local obs = { walls[1], walls[2], dockedRect("box", -x, "a box truck at the other dock") }
@@ -69,7 +71,7 @@ for _, vkey in { "box", "city" } do
 	end
 end
 print("Docked, how far a truck reaches from the dock face (bumpers included):")
-for _, vkey in { "van", "box", "city", "wb67" } do
+for _, vkey in { "van", "box", "pup", "city", "wb67" } do
 	print(string.format("  %-32s %.1f", V[vkey].name, BUMP + V[vkey].length))
 end
 return out

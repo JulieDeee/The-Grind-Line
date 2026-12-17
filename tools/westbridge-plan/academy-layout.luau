@@ -49,8 +49,8 @@ L.OFFSET = { x0 = -677, x1 = -663, z0 = -700, z1 = -566 } -- 14 x 134, one lane 
 L.SHED = { x0 = -695, x1 = -599, z0 = -512, z1 = -460 }
 L.BAYS = { -- 16 wide each
 	{ key = "van", x0 = -695, x1 = -679, label = "van 1" },
-	{ key = "city", x0 = -679, x1 = -663, label = "tractor-trailer 1" },
-	{ key = "city", x0 = -663, x1 = -647, label = "tractor-trailer 2" },
+	{ key = "pup", x0 = -679, x1 = -663, label = "tractor-trailer 1" },
+	{ key = "pup", x0 = -663, x1 = -647, label = "tractor-trailer 2" },
 	{ key = "box", x0 = -647, x1 = -631, label = "box truck 1" },
 	{ key = "box", x0 = -631, x1 = -615, label = "box truck 2" },
 	{ key = "van", x0 = -615, x1 = -599, label = "van 2" },

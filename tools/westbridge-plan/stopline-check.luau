@@ -16,7 +16,8 @@
 --
 -- The stop lines are where tools/westbridge-build/CommercePark.luau paints them (CP.roads).
 -- Planning only; nothing is changed.
---   lune run tools/westbridge-plan/stopline-check <move> <city|box> [out.json]
+--   lune run tools/westbridge-plan/stopline-check <move> <vehicle> [out.json] [radii]
+--   (vehicle: pup, box or city; radii like A=12,C=16 for smaller corners, the approved ones when left out)
 --   moves: A_right A_left_cross B_left C_right D_right_out D_left A_left_in A_left_out
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
@@ -83,7 +84,10 @@ end
 
 local key = process.args[1]
 local vehicleKey = process.args[2]
-local outPath = process.args[3]
+local outPath = if process.args[3] and process.args[3] ~= "-" then process.args[3] else nil
+local radii = {}
+for k, r in string.gmatch(process.args[4] or "", "(%a)=(%d+%.?%d*)") do radii[k] = tonumber(r) end
+local design = J.withRadii(radii)
 local def = MOVES[key]
 assert(def, "unknown move " .. tostring(key))
 local mv
@@ -94,7 +98,7 @@ for _, vk in { vehicleKey } do
 	local v = V[vk]
 	local bestFor = {}
 	local fits = 0
-	local r = J.move(v, mv, J.PROPOSED, {
+	local r = J.move(v, mv, design, {
 		recover = def.recover,
 		visit = function(poses, c)
 			fits += 1

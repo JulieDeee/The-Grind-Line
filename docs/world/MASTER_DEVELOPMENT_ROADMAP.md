@@ -350,13 +350,15 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   - the building and training warehouse combined, with two shared docks;
   - a one-way yard with a covered inspection bay and cargo securement area;
   - a skills pad of two long lanes and a six-bay fleet shed;
-  - a fleet of 2 vans, 2 box trucks and 2 **city** tractor-trailers (a day cab with a 33-ft
-    trailer) for Class A.
+  - a fleet of 2 vans, 2 box trucks and 2 tractor-trailers for Class A: **a day cab with a 28-ft
+    pup trailer** (your change, 2026-12-16; it replaced a 33-ft trailer). The pup is the
+    introductory Class A vehicle; standard 48- and 53-ft trailers are kept for the transportation
+    careers later.
   - It all fits in 104 × 416; every move was checked with a truck turning simulator.
 - **Class A on Commerce Park's streets (Approved 2026-12-16):** Class A shouldn't stay in the yard for
   good.
-  - Every left turn already fits a city tractor-trailer. On right turns its trailer runs onto the
-    kerb at three square corners.
+  - Every left turn already fits a tractor-trailer. On right turns its trailer runs onto the kerb
+    at three square corners, with the pup as with the 33-ft trailer.
   - Approved: round those three corners and gate 2's corner (picture 17):
     - Copper Spoon's corner (15);
     - WB Produce's corner (15);
@@ -366,8 +368,13 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   - Buildings, landscaping, lamps, signage and Westbridge's character stay. The stop lines were
     checked with complete turns: one moves back 4 and the rest stay, for your confirmation
     (TRANSPORT_ACADEMY_PLAN.md section 3). Not built yet.
-- **Commerce Park's docks:** a city rig backs into the Service Road's docks when the dock opposite is
-  empty. Site 10's docks should face a side truck court so rigs never back across a sidewalk.
+- **Rechecked for the 28-ft pup (2026-12-17):** the yard fits with more room everywhere a trailer's
+  length counts, and nothing in it shrinks. No corner can be dropped, but A and B can be smaller
+  (12 and 13 instead of 15), for your approval; C (20) and G (12) stay, so the accessible stall at C
+  still moves (TRANSPORT_ACADEMY_PLAN.md section 3).
+- **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is
+  empty; parked, it stays out of the travel lanes. Site 10's docks should face a side truck court
+  (still at least 95 deep, as you asked) so rigs never back across a sidewalk.
 - **Several players at once:** stations are booked one player each. Moves through the court, gate 2
   and the shed's aisle take turns, with two holding points.
 - **Qualifications:** Certified Forklift Operator, Class B and Class A stay separate.
@@ -543,8 +550,9 @@ gameplay now;** each step gets its own design and approval when its milestone co
 
 1. **Local delivery driver:** vans, making local deliveries in town.
 2. **Commercial box truck driver:** the Class B qualification, trained at the academy.
-3. **Class A tractor-trailer driver:** the Class A qualification on a city tractor-trailer,
-   trained at the academy, then on Commerce Park's streets.
+3. **Class A tractor-trailer driver:** the Class A qualification on a day cab with a 28-ft pup
+   trailer (the introductory Class A vehicle), trained at the academy, then on Commerce Park's
+   streets. Standard 48- and 53-ft trailers come with the later steps.
 4. **Independent owner-operator:** a player owns their truck and takes their own loads (through the
    business ownership system above).
 5. **Transportation company owner:** a registered company with its own customers and contracts.
@@ -560,7 +568,7 @@ What's already planned for it (documentation only, nothing built):
 - **Highway tractor-trailers (48- and 53-ft trailers) are kept for a later expansion.** The academy
   doesn't grow for them.
 - **Routes between towns are planned for the 53-ft highway rig.** Highway rigs end at a freight
-  terminal at a district's edge, and city rigs, box trucks and vans make the trips into town, so no
+  terminal at a district's edge, and pups, box trucks and vans make the trips into town, so no
   district has to be rebuilt. The Eastgate Connector and Brookhaven Road are designed for it from
   the start.
 - **Site 10's cross-dock** is already planned as the natural home for a player's courier business; its
