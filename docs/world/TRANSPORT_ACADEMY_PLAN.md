@@ -380,6 +380,8 @@ approved):
 - **G 12**, inside the academy's own land.
 - **Site 10's corner (3) 20**, for trucks turning into the north arm (Sawyer) from Commerce Way. It's
   rounded with the other road changes; site 10's design keeps it.
+- **A and B are now 18 (approved 2026-12-17)**, pulled back during the corrections for final
+  approval (section 12), so the corner and its curb ramp no longer stand out into the street.
 
 The sizing is [tools/westbridge-plan/pup-check.luau](../../tools/westbridge-plan/pup-check.luau)
 (`lune run tools/westbridge-plan/pup-check size A pup`).
@@ -859,7 +861,7 @@ The vans are the game's van. The rest are Studio-generated models in
 
 ### The road changes (the Streets section)
 
-- **Corners A and B (18 since the corrections below; approved at 15):** the sidewalk's end follows
+- **Corners A and B (18, approved 2026-12-17 with the corrections below):** the sidewalk's end follows
   the curve. The crossing over the Service Road runs on towards the new kerb (more stripes), and its
   curb ramp is let into the sidewalk's end on the curve, square to it. WB Produce's direction sign and the lamps stay.
 - **C (20):** the accessible stall moved one space north, with its blue paint, symbol and sign, its
@@ -923,7 +925,8 @@ reaches past the end of a flight (one did, onto the landing, and the walk found 
   ramp is now let into the sidewalk's end: its foot on the kerb, square to the curve, 3 wide and 2
   deep, with the sidewalk built round it.
 - **The kerb is rounded to 18 instead of 15**, one natural curve, 3 further back. That's more
-  road, never less, so every truck check holds or improves (below).
+  road, never less, so every truck check holds or improves (below). **You approved 18 for both A
+  and B on 2026-12-17.**
 
 The other recently changed corners, checked the same way:
 - **WB Produce's (B)** had the same ramp and the same nose: the same fix, 18.

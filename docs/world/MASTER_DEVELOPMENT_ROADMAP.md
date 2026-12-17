@@ -376,7 +376,7 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   section 12). The crosswalk over the Loop at Commerce Way waits for a decision.
   **Corrections for final approval (2026-12-17):** the stair beside the enrollment counter rebuilt
   as a half-landing stair with guards and handrails; Copper Spoon's and WB Produce's corners pulled
-  back to 18 with their curb ramps let into the sidewalk (site 10's ramp too); the fleet shed's
+  back to 18 (approved 2026-12-17) with their curb ramps let into the sidewalk (site 10's ramp too); the fleet shed's
   pines moved clear of its wall, boxwoods along it; ENROLLMENT; five classroom posters; a
   continuous warehouse walkway. The checks rerun with the fleet models' own sizes all fit. Real driving,
   several players at once, phone driving and the unfinished gate 2 check stay on the testing
