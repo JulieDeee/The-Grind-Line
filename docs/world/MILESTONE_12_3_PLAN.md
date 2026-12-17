@@ -6,8 +6,8 @@ infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.**, **approved and complete** (built in version
 32, refined in versions 34–36, final corrections in versions 37–38; the visual quality benchmark for
-Westbridge's hospitality businesses, below). Next: site 9, building supplies, its concept for your
-approval (section 3). The WB Produce
+Westbridge's hospitality businesses, below). Next: site 9, **Sawyer Lumber & Building Supply**,
+its concept is shown for your approval (below; pictures 13–14). The WB Produce
 interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -759,6 +759,96 @@ businesses, as WB Produce is for the warehouses. Version 38:
 - **The phone test** on a physical device stays outstanding.
 - **Checkpoint:** tag `checkpoint-12-3-copper-spoon-approved`.
 
+**Sawyer Lumber & Building Supply (site 9): concept for your approval (2026-12-16).** Nothing is
+built yet. Pictures 13 and 14 (table below) show the concept, the site plan with every vehicle route,
+and the ground plan. The name is a proposal; the alternatives are Hollis Lumber Co. and Plumb Line
+Building Supply, or any name you prefer.
+
+*The swap (approved 2026-12-16).* The greybox had the store on the west and a 48 × 40 yard on the
+east. That left no room for trucks to back onto docks, so the store moves east and the yard west:
+- the two docks face the Service Road in a truck well, exactly as at WB Produce (64 from the dock
+  face to the road's far edge);
+- the drive-through lane runs straight along the back of the site, from Westbridge Loop to the
+  turning circle, so pickups with trailers never turn tightly or reverse;
+- customers park off Westbridge Loop, away from the docks and the lane.
+
+*Your requirements (2026-12-16) and where each one is:*
+- **Separate parking and loading:** the customer parking (6 spaces and 2 accessible) is off
+  Westbridge Loop. The docks are off the Service Road, and the staff area is beside the well.
+- **A drive-through yard for pickups with trailers:**
+  - the lane is 16 wide and runs one way, eastbound;
+  - 14 clear under the shed's trusses;
+  - a 40-long pickup and trailer fits under the 44-long roof while it's loaded;
+  - in at a gate with a gatehouse on Westbridge Loop, out into the turning circle.
+- **Turning and backing for supplier trucks:**
+  - north on the Service Road, reverse onto dock 1 or 2, leave south;
+  - trucks stand 3.5 apart on the docks;
+  - the island's maple in the turning circle stays.
+- **Forklift routes:**
+  - the warehouse's yard door opens onto the lane, which runs to the shed's racks and the outdoor
+    yard;
+  - inside, a 13-wide aisle runs from that door to the staging lanes at the docks;
+  - forklifts cross only the lane, never the parking, the forecourt or the walkway;
+  - two forklift bays, out of the lanes.
+- **Safe walking to the showroom:**
+  - from the parking, down the aisle to a zebra crossing and a plaza;
+  - from Commerce Way's sidewalk, across the forecourt to the porch;
+  - neither route crosses the lane or the truck well;
+  - a staff gate closes the gap between the plaza and the lane.
+- **The departments:**
+  - lumber, in the timber shed: racks N1–N4 and S1–S3, the gatehouse and a cut-to-size saw;
+  - building materials, plumbing and electrical, each with its own aisle in the showroom (bulk
+    building materials are in the warehouse and the yard);
+  - contractor supplies, with the contractor desk, the checkouts and a pickup cage behind the
+    desk.
+- **Outdoor storage:** a yard 88 × 10 along the lane's north side, holding:
+  - fencing panels and posts;
+  - pavers and edging;
+  - landscaping bays for sand, gravel, mulch and topsoil;
+  - bricks and blocks;
+  - the yard's forklift bay.
+
+*Architecture: a timber builders' merchant.*
+- **Store (64 × 44, eaves 20, ridge 26):**
+  - vertical cedar boards on a split-face block base, under a long, low slate standing-seam roof
+    with roof lights;
+  - **Showroom (west part):** big display windows and a timber porch on glulam posts. The porch's
+    gable carries the logo, and an ochre SHOWROOM beam runs above glass sliding doors;
+  - **Warehouse (east part):** the big ochre SAWYER board on Commerce Way, high windows, and an
+    ochre-and-slate canopy over the docks.
+- **Timber shed (44 × 36, eaves 15, ridge 21):**
+  - glulam posts and timber trusses under a galvanised roof;
+  - cantilever racks with slate uprights;
+  - a slatted cedar screen facing the parking;
+  - ochre gantries over the lane's entry and exit.
+- **Pylon sign:** at the corner of Westbridge Loop and Commerce Way.
+- **Planting:** a hedge and fence along the Linear Park, two forecourt trees and the planting strip
+  along Commerce Way, all for your approval.
+
+*Colours:*
+- honey cedar #B9875A, ochre #C98B26 (the brand), slate #3B464E;
+- split-face block #A8A195, galvanised steel #A9B0B4, cream #F2E8D0;
+- the stock itself: pine #E3C690 and brick red #A04A36.
+
+The ochre is deeper and browner than Keystone's gold, and the palette avoids the real chains'
+orange, blue and red.
+
+*Signage:*
+- **Logo:** a carpenter's square around three stacked boards, in a rounded square badge.
+- **Name:** SAWYER in a tall, bold condensed type, with LUMBER & BUILDING SUPPLY in spaced capitals.
+- **In the game:** Roboto Condensed Bold, which no other business uses. I can photograph it beside
+  two other candidates in Studio, as for the Copper Spoon.
+
+*Performance budget:*
+- about 2,000 parts (the Copper Spoon is 2,435);
+- lumber stacks are one generated model per size, reused;
+- at most 16 lights and no shadow casters;
+- about 10 new images, measured in a fresh session.
+
+*The jobs are unchanged* (section 3, site 9, and the Level 11 table): Hartwell restock by bicycle
+from the contractor desk, Yard tidy in the shed's racks, and the later pickup, maintenance,
+job-site and contractor-account work. Pay and XP are as already written.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -831,6 +921,8 @@ distribution contracts.
 | [10-copper-spoon-concept.svg](westbridge/10-copper-spoon-concept.svg) | The Copper Spoon (site 7) concept: front views, colours, materials, signage, van |
 | [11-copper-spoon-layout.svg](westbridge/11-copper-spoon-layout.svg) | The Copper Spoon: site plan, suppliers and routes, both floors, the flows |
 | [12-copper-spoon-fonts.jpg](westbridge/12-copper-spoon-fonts.jpg) | The three candidate sign fonts as the game renders them |
+| [13-building-supplies-concept.svg](westbridge/13-building-supplies-concept.svg) | Sawyer Lumber & Building Supply (site 9) concept: front views, the timber shed's section, colours, materials, signage |
+| [14-building-supplies-layout.svg](westbridge/14-building-supplies-layout.svg) | Sawyer Lumber: site plan with every vehicle route, entries and exits, the ground plan and departments |
 | `docs/visual-benchmark/` | Maplewood's benchmark house: the quality bar |
 
 ## 1. Quality bar and how it's built
@@ -905,7 +997,7 @@ Spoke & Pedal stay connected through the new businesses (section 4).
 | 5 | **Produce distribution** | west, x −572..−408, z −456..−550 | 100 × 70 × 28 (cold store) | 4 dock doors, a refrigerated bay |
 | 31 | **Wholesale food distribution** | west, z −556..−650 | 100 × 70 × 28 | 4 dock doors |
 | 7 | **Catering company** | west, z −656..−754 | 70 × 50 × 22, a commercial kitchen | 2 dock doors and a van bay |
-| 9 | **Building supplies** | west, z −786..−880 (south of Commerce Way) | store 80 × 45 × 24, with a covered drive-through lumber yard 60 × 40 | 2 dock doors; the yard takes pickups |
+| 9 | **Building supplies** | west, z −786..−880 (north of Commerce Way) | store 80 × 45 × 24, with a covered drive-through lumber yard 60 × 40 (concept 2026-12-16: store 64 × 44 east, shed 44 × 36 west) | 2 dock doors; the yard takes pickups |
 | 6 | **Commercial laundry** | east, x −392..−200, z −456..−550 | 110 × 60 × 26 | 3 dock doors |
 | 32 | **Linen supply** | east, z −556..−650 | 100 × 60 × 26 | 3 dock doors |
 | 8 | **Event equipment rental** | east, z −656..−754 | 110 × 60 × 28, with a showroom front | 3 dock doors |
@@ -1024,6 +1116,8 @@ system (confirmed 2026-12-16).
 - **Vehicles and cargo:** on foot or bicycle with trays (Standard, 11); van (13).
 
 ### 9. Building supplies
+- **Now Sawyer Lumber & Building Supply (concept 2026-12-16, for approval):** see the top of this
+  plan and pictures 13–14.
 - **Design:** a builders' merchant: a timber-clad store front with a canopy, a covered lumber yard,
   and stacks of lumber, bricks and pipes.
 - **Inside:** aisles of fixings and tools, a trade counter and yard racks.
@@ -1370,7 +1464,7 @@ device and stays open for every building until then.
 | 32 | Brightwater Linen (linen supply) | Shown with the build | Version 29 | None needed | Yes, as built | Version 29 | `checkpoint-12-3-linen-approved` | Outstanding |
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
-| 9 | Building supplies | **For your approval** | — | — | — | — | — | — |
+| 9 | Sawyer Lumber & Building Supply | **Shown for your approval** (pictures 13–14) | — | — | — | — | — | — |
 | 8 | Event equipment rental | — | — | — | — | — | — | — |
 | 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
 
