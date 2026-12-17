@@ -2373,6 +2373,10 @@ call or message at a time:
     - 279 tests pass; the logs show nothing new, and the bicycle diagnostic is running.
   - **The phone check** on a physical device is outstanding (testing checklist Q-W).
   - **Tag:** `checkpoint-12-3-westbridge-corrections`.
+- **Version 50 (2026-12-17):** Junction's pup trailer at dock 1 closed at the front. The academy's
+  generated pup had no front wall (you could see into the box beside the cab); the academy fixed
+  the shared asset, and Junction's pup, placed before that fix, got the same wall (+1 part,
+  Junction 2,329). A rebuild of Junction's Fleet section picks it up from the asset.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
