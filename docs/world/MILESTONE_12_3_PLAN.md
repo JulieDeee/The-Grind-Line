@@ -1547,16 +1547,6 @@ call or message at a time:
     version 35).
   - **The phone check** on a physical device is still outstanding.
   - **Tag:** `checkpoint-12-3-copper-spoon-approved`.
-- **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
-  and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
-  draw calls and lighting measured as in
-  [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md). Meshes, materials,
-  textures and the shared kit pieces are reused wherever that keeps the quality.
-
-## 8. Construction order (after approval)
-
-| Step | What | Approval needed |
-|---|---|---|
 - **Checkpoint, version 40 (2026-12-16), Sawyer Lumber & Building Supply approved and complete**
   (built in version 39; version 40 is the same build, saved again after the clearance check):
   - **Westbridge:** 17,041 parts (+1,856), 3,732 meshes and 249 lights, none casting a shadow.
@@ -1576,6 +1566,16 @@ call or message at a time:
     version 38); the rise is Sawyer's 31 new images.
   - **The phone check** on a physical device is still outstanding.
   - **Tag:** `checkpoint-12-3-sawyer-approved`.
+- **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
+  and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
+  draw calls and lighting measured as in
+  [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md). Meshes, materials,
+  textures and the shared kit pieces are reused wherever that keeps the quality.
+
+## 8. Construction order (after approval)
+
+| Step | What | Approval needed |
+|---|---|---|
 | 12.3a | Westbridge Commons infrastructure: roads and paths, lake, cycling loop, event lawn, bandstand, club plaza, landscaping and lighting | Starts once phone performance is accepted |
 | 12.3b | Westbridge Bridge and entrance, with the monument sign | — |
 | 12.3c | Commerce Park infrastructure: Service Road, Commerce Way, aprons, truck routes, parking | — |
