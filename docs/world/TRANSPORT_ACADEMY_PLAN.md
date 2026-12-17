@@ -1094,6 +1094,15 @@ lounge's). Now (PointLights, warm white, no shadows):
 The room lights are 0.6: 1.0 made the pale walls glare. The warehouse is unchanged. The academy now
 has 35 lights (21 before), none casting a shadow.
 
+**The fleet shed, again (after your phone playtest, 2026-12-17):** the trucks, bays and walkways
+still read too dark on a phone. The six small downlights lit a circle in the middle of each bay and
+left the aisle in front, the back by the wheel stops, the walls and the roof dark. They're replaced
+by the warehouse's own LED high bays (the same housing, lens and hanger), two over each bay hung
+from its rafter, over the truck's front and back, 16 apart across and 26 along. They're all-round
+lights like the warehouse's (brightness 1.0, reaching 24, just past their own bay), so the roof and
+walls are lit too and the bay reads lit end to end; none casts a shadow. The shed has 12 lights (6);
+the academy 41 (35) and 2,507 parts (+30). Nothing else changed.
+
 **2. The circled ramp, and two more like it.** At the crossing over the north arm, on Sawyer's side,
 Commerce Park's old curb ramp stood 2.5 out in the road between the last stripe and the sidewalk.
 It's set aside, and the ramp is let into the sidewalk's end: the sidewalk's full width (5), its

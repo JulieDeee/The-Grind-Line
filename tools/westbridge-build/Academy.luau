@@ -1665,7 +1665,7 @@ function AC.yard()
 	station(gr, "GearRack", 1, "Yard")
 
 	-- the fleet shed: six covered back-in bays (16 wide), columns at the bays' edges, a ribbed back
-	-- wall and ends, the green fascia with the bays' names, bay lines and wheel stops, two lights
+	-- wall and ends, the green fascia with the bays' names, bay lines and wheel stops, high-bay lights
 	local sh = WB.model(m, "FleetShed")
 	local sy = 18.6
 	for _, x in { -695, -679, -663, -647, -631, -615, -599 } do
@@ -1704,12 +1704,21 @@ function AC.yard()
 		station(bay, "FleetBay", i, "FleetShed", { Vehicle = b.label })
 	end
 	floorWordsSet(sh, V(0, 0, -1), bayWords)
-	-- a light over each bay (modest; 2026-12-17: the shed read dark under its roof with two)
+	-- the lights (2026-12-17, after your phone playtest: the trucks, bays and walkways read dark with
+	-- one small downlight per bay): the warehouse's LED high bays, two over each bay hung from its
+	-- rafter, one over the truck's front and one over its back, so the bay is lit end to end, the
+	-- aisle in front and the walkways between the trucks too. All-round lights like the warehouse's,
+	-- so the roof and walls are lit as well; no shadows. 12 lights, spaced 16 by 26, each reaching
+	-- just past its own bay
 	for _, b in BAYS do
 		local x = (b.x0 + b.x1) / 2
-		local f = R(sh, "LightPanel", x - 1, -488, x + 1, -484, sy - 1.5, sy - 1.4, NEON)
-		lamp(f, Enum.NormalId.Bottom, 0.8, 26)
-		f:AddTag("WestbridgeNightLight")
+		for _, z in { SHED.z0 + 13, SHED.z1 - 13 } do
+			R(sh, "Hanger", x - 0.05, z - 0.05, x + 0.05, z + 0.05, sy - 1.9, sy - 1.4, DARK)
+			WB.disc(sh, "HighBay", V(x, 0, z), 1.1, sy - 2.3, sy - 1.9, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
+			local lens = WB.disc(sh, "Lens", V(x, 0, z), 0.9, sy - 2.35, sy - 2.3, NEON)
+			lamp(lens, nil, 1.0, 24)
+			lens:AddTag("WestbridgeNightLight")
+		end
 	end
 
 	-- yard lights: flood poles by the pad and the yard

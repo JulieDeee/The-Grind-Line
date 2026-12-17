@@ -381,8 +381,9 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   continuous warehouse walkway. The checks rerun with the fleet models' own sizes all fit. Real driving,
   several players at once, phone driving and the unfinished gate 2 check stay on the testing
   checklist (Part Q, Q4 to Q7).
-  **Completed for final approval (2026-12-17, version 45):** the rooms and stairwell lit (35 lights, none
-  casting shadows) and a light over each fleet bay; the last old curb ramps let into the sidewalks;
+  **Completed for final approval (2026-12-17, version 45):** the rooms and stairwell lit, and the
+  fleet shed lit by high bays, two per bay (after your phone playtest); 41 lights, none casting
+  shadows; the last old curb ramps let into the sidewalks;
   the crosswalk over the Loop, its stop line 5 back; the stair walked by a player; the lettering's
   draw calls cut with no visible change; the fleet, warehouse and training equipment, the stair and
   the posters saved in the asset store for future towns. Forklift clearances were measured and a
