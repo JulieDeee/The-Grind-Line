@@ -1023,8 +1023,8 @@ Added 2026-12-17. Each Commerce Park building's own checks (concept, build, corr
 performance, checkpoint) are in the building completion checklist in
 [MILESTONE_12_3_PLAN.md](../world/MILESTONE_12_3_PLAN.md) (section 8); its performance figures are
 in [WESTBRIDGE_PERFORMANCE_GUIDE.md](../world/WESTBRIDGE_PERFORMANCE_GUIDE.md). This part keeps the
-tests only a physical phone can do, and the rules the future commercial delivery gameplay must
-follow.
+tests only a physical phone can do, the rules the future commercial delivery gameplay must
+follow, and the commercial driving tests (Q-E).
 
 ### Q-A. Claude in Studio (one player)
 
@@ -1051,6 +1051,20 @@ routes, pickups and dock assignments must follow them; each is tested when the g
 |---|---|---|---|
 | Q-D1 | **Sawyer: the 40-long pickup and trailer comes in northbound only.** It enters the timber shed lane from Westbridge Loop northbound (a right turn in), runs through the lane and leaves by the Service Road. It is never routed in southbound | Southbound, the left turn in isn't clear for a rig that long. Northbound it clears with less than 0.25 to spare; through the lane 0.25; out, less than 0.25 | ⏳ Not built (a routing rule for when trailer pickups exist) |
 | Q-D2 | **Sawyer: the largest box trucks (30 and 35 long) use dock 2 only.** Sawyer's 18.5-long truck and 24-long box trucks may use either dock. Every truck comes north on the Service Road, backs on from the road's southbound half and leaves south; none backs on in one sweep from the northbound half or U-turns round the island | Backing onto dock 1, the 30- and 35-long trucks don't clear; onto dock 2 they clear with less than 0.25 to spare | ⏳ Not built (a dock assignment rule for when deliveries to Sawyer exist) |
+| Q-D3 | **Cyclists at the Service Road's docks (your requirement, 2026-12-17).** A 28-ft pup parked at a Service Road dock (except Brightwater's) stands about 2 into the bike lane on its side, and a pup backing in crosses it. The delivery gameplay keeps cyclists safe as well as traffic: a pup is booked to these docks only while loading; cyclists are warned and see a clear way round it; it never backs in with a cyclist or player in its path; NPC cyclists, if added, go round it | TRANSPORT_ACADEMY_PLAN.md section 4: parked, a pup reaches 42.1 from the dock face against a 40-deep apron | ⏳ when the gameplay is designed |
+
+### Q-E. Commercial driving (when the academy's trucks can be driven)
+
+Added 2026-12-17 (your decision). The academy's geometry was checked with a truck turning simulator
+(TRANSPORT_ACADEMY_PLAN.md sections 2 to 5); these need real driving. No more geometric changes
+unless one of them, or construction, shows a problem.
+
+| # | What | Expected | Status |
+|---|---|---|---|
+| Q4 | **Gate 2's right turn out, stop line:** the simulator's check of the Loop's northbound stop line at Commerce Way, with a pup turning right out of gate 2 and getting back into its lane, never finished (nor for the 33-ft trailer). A box truck already needs 36 there, so paint can't help; trucks turn out only when the mouth is clear | Drive it: the pup turns out and straightens without touching a car waiting at the stop line when the mouth is clear | ⏳ |
+| Q5 | **Real vehicle handling:** the van, box truck and day cab with 28-ft pup driven through gate 2, the inspection bay, both docks (sight side and blind side), the straight-line and offset backing lanes, the fleet shed, and the round on Commerce Park's streets (corners A, B, C and G, site 10's corner, the Service Road's docks, Sawyer's well) | Each move works as the simulator says, with the clearances in TRANSPORT_ACADEMY_PLAN.md; nothing climbs a kerb or catches a lamp, sign or fence | ⏳ |
+| Q6 | **Several players manoeuvring together:** two or more players driving the academy's trucks at once, with the sharing rules (TRANSPORT_ACADEMY_PLAN.md section 5): stations booked one player each, the court, gate 2 and the shed's aisle taking turns, the two holding points | No one blocks another; whoever waits at a holding point is clear of the other's path; nothing jams | ⏳ |
+| Q7 | **Driving on a phone:** the same moves as Q5 with touch controls, on a typical phone in the published Grind Line Test; corners A and B were kept at 15 for this | Steering and backing are controllable on touch; the corners feel roomy; frame rate steady in the yard and on the streets | ⏳ |
 
 ## Part E: deferred
 

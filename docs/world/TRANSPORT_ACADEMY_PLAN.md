@@ -2,15 +2,33 @@
 
 **State:**
 - **Location: APPROVED 2026-12-16** (site 36, part of Commerce Park).
-- **The yard for Class A and Class B: APPROVED 2026-12-16** (section 2). Class A is a **day cab
-  with a 28-ft pup trailer** (your change, 2026-12-16), rechecked 2026-12-17: it fits with more
-  room, and nothing in the yard shrinks.
-- **Class A on Commerce Park's streets: corners A, B, C and G APPROVED 2026-12-16** (section 3,
-  picture 17). Rechecked for the pup: no corner can be dropped; **A and B can be smaller (12 and 13
-  instead of 15), for your approval**; C and G stay.
-  The stop lines, checked with complete turns for the pup, come out as before: one moves back 4
-  and the rest stay, for your confirmation. Nothing is built yet.
-- Planning only. Nothing is built, nothing changes in Grind Line Test, and no game code changes.
+- **The yard for Class A and Class B: APPROVED 2026-12-16** (section 2), with its footprint and
+  dimensions confirmed 2026-12-17. **Class A: a day cab with a 28-ft pup trailer, APPROVED
+  2026-12-17** as the introductory Class A vehicle; 48- and 53-ft trailers are kept for the
+  transportation careers later.
+- **Class A on Commerce Park's streets: APPROVED 2026-12-17** (section 3, picture 17): corners A 15,
+  B 15, C 20 and G 12, site 10's corner 20, the Service Road's northbound stop line at Commerce Way
+  back 4 and the other stop lines unchanged, and at C the accessible stall's move, curb ramp and
+  grass island. Site 10's truck court stays reserved at least 95 deep.
+- **Construction: started 2026-12-17** (your go-ahead; section 12). The road changes, the testing
+  checklist items and the rules for the delivery gameplay are recorded below.
+
+**Your decisions (2026-12-17):**
+- **Approved:** the 28-ft pup as the introductory Class A trailer.
+- **Kept:** corners A and B at the approved 15, not the smaller 12 and 13 offered for the pup: more
+  room to manoeuvre for players, especially on phone controls.
+- **Approved:** corner A 15, B 15, C 20, G 12; site 10's corner 20; the Service Road's northbound
+  stop line at Commerce Way back 4, the other stop lines unchanged; the accessible stall's move, the
+  curb ramp and the grass island at C; the academy's footprint and yard dimensions as they are; site
+  10's truck court at least 95 deep.
+- **Asked for:** the parked pup's reach into the Service Road's bike lane is handled in the future
+  commercial delivery gameplay, for cyclists as well as traffic (section 4; master testing
+  checklist Q-D3).
+- **Kept for later:** 48- and 53-ft trailers, for the transportation career expansion.
+- **Go-ahead:** academy construction. No more geometric optimisation unless construction or real
+  driving tests show a problem. The unfinished gate 2 right-turn stop-line check, real vehicle
+  handling, several players manoeuvring together and driving on a phone stay on the testing
+  checklist (master testing checklist Q4 to Q7).
 
 **Your decisions (2026-12-16, fourth):**
 - **Changed:** the Class A vehicle is a day cab with a standard 28-ft pup trailer instead of the
@@ -334,37 +352,31 @@ Rounding three corners fixes that. You approved them, with gate 2's corner, on 2
 conditions: accessible walking must be kept at C, and the stop lines' new places must be checked
 with complete turns before the paint is final. Both are below. Picture 17 shows it all.
 
-### With the 28-ft pup (rechecked 2026-12-17)
+### With the 28-ft pup (rechecked 2026-12-17; approved 2026-12-17)
 
 **No corner can be dropped.** At today's square corners the pup's trailer still runs onto the kerb
 at A, B and C on the right-turn round, and turning into gate 2 (G), as the 33-ft trailer did.
 
-**Two corners can be smaller.** The least radius that clears each corner, with the same check as
-before (the other corners as approved):
+The least radius that clears each corner, with the same check as before (the other corners as
+approved):
 
-| | Corner | Box truck | **Pup** | 33-ft trailer | Approved | **Proposed for the pup** |
-|---|---|---|---|---|---|---|
-| **A** | Copper Spoon's | square | **10** | 13 | 15 | **12** |
-| **B** | WB Produce's | 6 | **11** | 14 | 15 | **13** |
-| **C** | The Loop's bend | 12 | **17** | 20 | 20 | **20 (no change)** |
-| **G** | Gate 2's, inside the academy | square | **6** | 10 | 12 | **12 (no change)** |
+| | Corner | Box truck | **Pup** | 33-ft trailer | **Approved 2026-12-17** |
+|---|---|---|---|---|---|
+| **A** | Copper Spoon's | square | **10** | 13 | **15** |
+| **B** | WB Produce's | 6 | **11** | 14 | **15** |
+| **C** | The Loop's bend | 12 | **17** | 20 | **20** |
+| **G** | Gate 2's, inside the academy | square | **6** | 10 | **12** |
+| **3** | Site 10's, Commerce Way × the north arm | – | **13** | 17 | **20** |
 
-The proposed radius is the pup's least plus 2, as before. Box trucks already need B and C rounded a
-little: today they run onto the kerb there if they keep strictly to their lane.
-
-- **A at 12 and B at 13 instead of 15.** Less kerb and sidewalk is rebuilt at Copper Spoon's and WB
-  Produce's corners, and each zebra crossing over the Service Road gets about 5 longer instead of
-  7: a shorter walk for people crossing. Everything else at A and B stays as approved.
-- **C stays 20.** The pup needs 17. Any curve from 17 up cuts about as deep into today's accessible
-  stall, so **the stall still moves one space north**, with its curb ramp, its back line 1.5 in and
-  the grass island, as you accepted. At 20 the pup has room to spare on this tight turn: 11 ways
-  through fit, where the 33-ft trailer had 1.
-- **G stays 12.** It's inside the academy's own land, not built, so it costs nothing, and it
-  leaves room for longer equipment, as you asked for the academy.
-- **The trade-off:** at A 12 and B 13 a 33-ft trailer would run onto the kerb again. It's no longer
-  in the plan, and 48- and 53-ft trailers never come into the built districts (section 6), so the
-  pup and the box truck are the largest trucks these corners serve. If you'd rather keep the
-  approved 15 and 15 for flexibility, everything else in this section still holds.
+- **A and B stay 15 (your decision).** 12 and 13 would have cleared the pup; you kept 15 for more
+  room to manoeuvre, especially for players on phone controls. More road than the pup needs can
+  only help it: every pup result checked at 12 and 13 holds or improves at 15.
+- **C 20.** The stall moves one space north, with its curb ramp, its back line 1.5 in and the
+  grass island. At 20 the pup has room to spare on this tight turn: 11 ways through fit, where the
+  33-ft trailer had 1.
+- **G 12**, inside the academy's own land.
+- **Site 10's corner (3) 20**, for trucks turning into the north arm (Sawyer) from Commerce Way. It's
+  rounded with the other road changes; site 10's design keeps it.
 
 The sizing is [tools/westbridge-plan/pup-check.luau](../../tools/westbridge-plan/pup-check.luau)
 (`lune run tools/westbridge-plan/pup-check size A pup`).
@@ -373,10 +385,11 @@ The sizing is [tools/westbridge-plan/pup-check.luau](../../tools/westbridge-plan
 
 | | Corner | Change | What else changes |
 |---|---|---|---|
-| **A** | Commerce Way × the Service Road: Copper Spoon's corner | The kerb is rounded to a 15-stud radius (12 proposed for the pup, above) | The sidewalk's end follows the curve. The zebra crossing over the Service Road stays in line with the sidewalk and gets about 7 longer; its kerb ramp is rebuilt on the curve |
-| **B** | The Service Road × Gateway Drive: WB Produce's corner | Rounded to 15 (13 proposed for the pup) | The same crossing change. WB Produce's direction sign, the street lamp and the stop line stay where they are |
-| **C** | The Loop's bend into Gateway Drive, beside WB Produce's car park | Rounded to 20 (also for the pup) | **The accessible stall at the corner can't stay.** It moves one space north with its sign and painted symbol, gets a curb ramp to the walkway, and the car park has one space fewer (below). The store, its corner door, canopy and forecourt are untouched |
+| **A** | Commerce Way × the Service Road: Copper Spoon's corner | The kerb is rounded to a 15-stud radius | The sidewalk's end follows the curve. The zebra crossing over the Service Road stays in line with the sidewalk and gets about 7 longer; its kerb ramp is rebuilt on the curve |
+| **B** | The Service Road × Gateway Drive: WB Produce's corner | Rounded to 15 | The same crossing change. WB Produce's direction sign, the street lamp and the stop line stay where they are |
+| **C** | The Loop's bend into Gateway Drive, beside WB Produce's car park | Rounded to 20 | **The accessible stall at the corner can't stay.** It moves one space north with its sign and painted symbol, gets a curb ramp to the walkway, and the car park has one space fewer (below). The store, its corner door, canopy and forecourt are untouched |
 | **G** | Gate 2's south corner, inside the academy | Rounded to 12 | In the academy's own frontage walk (approved, not built). Not an existing road |
+| **3** | Commerce Way × the north arm: site 10's corner (approved 2026-12-17) | Rounded to 20 | The sidewalk's end round site 10's empty lot follows the curve, as at A and B. Site 10 isn't built, so nothing else changes; its design keeps the curve |
 
 **What stays:** every lane width and centre line, every lamp, tree and planting bed, Copper Spoon's
 canopy, every building, and every other sidewalk and crossing (stop lines: below). The roads keep their
@@ -452,9 +465,14 @@ them needs. The stop lines are where they're painted today (CommercePark.luau). 
 | The north arm southbound, at Commerce Way | Left from the Service Road onto Commerce Way | 0 | 0 | 0 |
 | | Left from Commerce Way eastbound into the north arm (to Sawyer) | 49 | Doesn't fit until site 10's corner (3) is rounded | Doesn't fit until site 10's corner (3, not built) is rounded |
 
-The pup was checked with A at 12 and B at 13 (proposed above); the box truck and the 33-ft trailer
-with the approved 15 and 15. The pup needs 50 at A partly because a smaller corner sends it a
-little wider: either way it's far beyond paint.
+The pup was checked with A at 12 and B at 13 (offered before your decision); the box truck and the
+33-ft trailer with 15 and 15. At the approved 15 there's more road, so the pup's figures can only
+stay the same or get smaller: the 4 at the Service Road's line still covers it, and the others stay
+far beyond paint.
+
+**Approved 2026-12-17:** the Service Road's northbound stop line at Commerce Way moves back 4; the
+other stop lines stay. The gate 2 right turn's check (not finished, for the pup or the 33-ft
+trailer) stays on the testing checklist (Q4).
 
 **What it means:**
 - **One paint change works: the Service Road's northbound stop line at Commerce Way moves back 4**
@@ -489,13 +507,14 @@ little wider: either way it's far beyond paint.
   with [road-grid.luau](../../tools/westbridge-plan/road-grid.luau) (the ground on a half-stud
   grid, so rounded kerbs are checked as drawn).
 
-| Turn | Today: pup, box truck, van | With A 12, B 13, C 20, G 12 |
+| Turn | Today: pup, box truck, van | With the approved corners |
 |---|---|---|
 | **A:** Commerce Way east, right onto the Service Road | **kerb**, fits, fits | fits, fits, fits |
 | **B:** the Service Road south, right onto Gateway Drive | **kerb, kerb**, fits | fits, fits, fits |
 | **C:** Gateway Drive west, right onto the Loop | **kerb, kerb**, fits | fits, fits, fits |
 | **G:** the Loop north, left into gate 2 | **kerb**, fits, fits | fits, fits, fits |
 | **G:** out of gate 2, right onto the Loop south | **kerb**, fits, fits | fits, fits, fits |
+| **3:** Commerce Way west, right into the north arm (site 10's corner, approved 2026-12-17) | **kerb, kerb**, fits | fits, fits, fits |
 | All seven left turns at A, B and C | fits, fits, fits | fits, fits, fits |
 
 The pup's results are the same as the 33-ft trailer's: the shorter trailer doesn't free any of
@@ -522,7 +541,8 @@ as for the 33-ft trailer: into the north arm from Commerce Way east needs site 1
 
 ### Corners not needed now
 
-They're listed so every turn is covered. The numbers match the grey tags in picture 17.
+They're listed so every turn is covered. The numbers match the tags in picture 17. Corner 3 was
+approved at 20 on 2026-12-17 (above); 1, 2 and 4 stay square.
 
 The least radius that clears, rechecked 2026-12-17 (the radius given before is in brackets):
 
@@ -530,7 +550,7 @@ The least radius that clears, rechecked 2026-12-17 (the radius given before is i
 |---|---|---|---|---|---|
 | 1 | Star Laundry's corner (Gateway Drive × the Service Road, east side) | Gateway Drive west, right into the Service Road | 13 | 17 (18) | Only if rigs should also come in by Gateway Drive. Its lamp and sign would stay |
 | 2 | Site 8's corner (not built) | The Service Road north, right onto Commerce Way east | 10 | 13 (15) | Drawn into site 8 when it's designed |
-| 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm; also a rig turning left into the north arm from Commerce Way east, once it gets back into its lane (stop lines, above) | 13 | 17 (20) | Drawn into site 10 when it's designed (section 4); keep 20 there |
+| 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm; also a rig turning left into the north arm from Commerce Way east, once it gets back into its lane (stop lines, above) | 13 | 17 (20) | **Approved at 20 (2026-12-17)**: rounded with the other road changes; site 10's design keeps it (section 4) |
 | 4 | Sawyer's corner | Out of the north arm, right onto Commerce Way west | 12 | 15 (15) | A rig leaving the north arm turns left (east), which fits today |
 
 ## 4. Tractor-trailers at Commerce Park's docks, and site 10
@@ -563,6 +583,20 @@ Rechecked 2026-12-17 with the pup:
   off the road.
 - **Recommendation:** no change to the built docks. Rig deliveries to these businesses are
   occasional; their daily deliveries stay with box trucks and vans.
+- **Cyclists (your requirement, 2026-12-17): a requirement for the future commercial delivery
+  gameplay** (master testing checklist Q-D3). A pup parked at these docks (except Brightwater's)
+  stands about 2 into the Service Road's bike lane on its side, and a pup backing in crosses it.
+  When the delivery gameplay is designed, it must keep cyclists safe as well as traffic, for
+  example:
+  - a pup is only booked to a Service Road dock (not Brightwater's) for the time it's loading, and
+    leaves as soon as it's done; box trucks and vans, which stay inside the apron, take the daily
+    deliveries;
+  - while a pup stands in the bike lane, cyclists are warned and see a clear way round it (for
+    example cones and a "bike lane closed ahead, merge" sign, with the travel lane beside it open);
+  - a pup never backs in while a cyclist or another player is in its path, and its backing alarm
+    and lights are on;
+  - where NPC cyclists are added later, they go round a standing truck instead of through it.
+  The design is for that milestone; nothing changes in the game now.
 
 ### Sawyer's truck well (site 9; no change to Sawyer)
 
@@ -726,20 +760,27 @@ This is so highway rigs can come later without rebuilding any district:
 
 ## 10. Decisions for you
 
-1. **Corners A and B for the pup** (section 3): round them to 12 and 13 instead of the approved 15,
-   or keep 15 and 15. C (20) and G (12) stay either way.
-2. **The stop lines** (section 3), checked with complete turns for the pup, as you asked:
-   - move the Service Road's northbound stop line at Commerce Way back 4 (paint only; the pup
-     needs 3.8, the 33-ft trailer 3.4);
-   - keep the others where they are. Paint can't keep a waiting car clear of a truck turning into
-     the Service Road or the Loop, so trucks turn in only when that street's mouth is clear.
-   The outcome is the same as with the 33-ft trailer.
-3. **Site 10's design brief** (section 4), for when site 10 comes up: docks on a side truck court
-   at least 95 deep (kept, as you asked), the strip across from Sawyer's well kept open, and its
-   corner rounded to 20.
-4. **The sharing rules** for the course design (section 5).
-5. **The standard for routes between towns** (section 6): 53-ft rigs stay on the roads between
+1. **Site 10's design brief** (section 4), for when site 10 comes up: docks on a side truck court
+   at least 95 deep (approved), the strip across from Sawyer's well kept open, and its corner at 20
+   (approved; rounded with the other road changes).
+2. **The sharing rules** for the course design (section 5).
+3. **The standard for routes between towns** (section 6): 53-ft rigs stay on the roads between
    towns and end at a freight terminal at a district's edge.
+4. **The academy as built** (section 12), for your review when it's ready.
+
+**Decided 2026-12-17:**
+- the 28-ft pup as the introductory Class A trailer; 48- and 53-ft trailers kept for the
+  transportation careers later;
+- corners A 15, B 15 (kept for more room, especially on phone controls), C 20, G 12 and site 10's
+  corner 20;
+- the Service Road's northbound stop line at Commerce Way back 4; the other stop lines unchanged;
+- at C, the accessible stall's move, its curb ramp and the grass island;
+- the academy's footprint and yard dimensions as they are, and site 10's truck court at least 95
+  deep;
+- cyclists: the parked pup in the bike lane is handled in the future delivery gameplay (section 4);
+- construction goes ahead; no more geometric optimisation unless construction or real driving
+  tests show a problem. Still to test: the gate 2 right turn's stop-line check, real vehicle
+  handling, several players manoeuvring together, and driving on a phone.
 
 **Decided 2026-12-16:**
 - the yard (section 2, picture 16) and the fleet of 2 vans, 2 box trucks and 2 tractor-trailers
@@ -750,8 +791,8 @@ This is so highway rigs can come later without rebuilding any district:
   section 3).
 
 **Later, each for its own approval:**
-- the academy's architecture, signage and colours;
-- the tractor-trailer model;
+- the academy's architecture, signage and colours, and the trucks' models: reviewed as built
+  (section 12);
 - the commercial driving course: its stages, pass checks and credentials;
 - which levels open each program;
 - any pay or XP for passing;

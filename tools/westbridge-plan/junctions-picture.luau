@@ -1,8 +1,7 @@
 -- (2026-12-17) Commerce Park's junctions for the academy's Class A vehicle, a day cab with a 28-ft pup
--- (truck-sim "pup"): corners A, B, C and G. A and B smaller than approved (12 and 13 instead of 15;
--- for approval), C and G as approved. Runs every turn in junctions-check.luau for the pup, a box
--- truck and a van, on the streets as built and with the corners, and draws the corners to scale
--- with the checked paths; the approved A and B are drawn dashed.
+-- (truck-sim "pup"), with the corners as approved on 2026-12-17: A 15, B 15, C 20, G 12 and site 10's
+-- corner (3) 20. Runs every turn in junctions-check.luau for the pup, a box truck and a van, on the
+-- streets as built and with the corners, and draws the corners to scale with the checked paths.
 -- Planning only; nothing in the game reads this, and no road is changed.
 --   lune run tools/westbridge-plan/junctions-picture [results.json]   (about 10 minutes; with a file,
 --   the results are saved there and reused on the next run)
@@ -135,8 +134,10 @@ end
 local serde = require("@lune/serde")
 local cacheFile = require("@lune/process").args[1]
 local t0 = os.clock()
-local APPROVED = J.PROPOSED -- as approved 2026-12-16 (A 15, B 15, C 20, G 12)
-local PROP = J.withRadii({ A = 12, B = 13 }) -- for the pup: A and B smaller, C and G as approved
+-- The approved corners (2026-12-16, kept for the pup on 2026-12-17: A 15, B 15, C 20, G 12), with site
+-- 10's corner (3) at 20, approved 2026-12-17
+local PROP = { flares = J.PROPOSED.flares, walks = J.PROPOSED.walks, fillets = table.clone(J.PROPOSED.fillets) }
+table.insert(PROP.fillets, { cx = -388, cz = -786, sx = 1, sz = -1, r = 20, name = "corner 3 (site 10's corner, not built)" })
 local results = {}
 local paths = {}
 local CLOSE = { A_right = true, B_right = true, C_right = true, D_left = true, D_right_out = true }
@@ -173,9 +174,9 @@ end
 
 ------------------------------------------------------------------------------------------------
 local sh = sheet(1620, 1450)
-sh.text(20, 36, "Commerce Park's junctions for the 28-ft pup: corners A, B, C and G (rechecked 2026-12-17)", 22, 'font-weight="700"')
-sh.text(20, 60, "Class A is now a day cab with a 28-ft pup trailer (40.5 long). Approved 2026-12-16 for the 33-ft trailer: A 15, B 15, C 20, G 12. For the pup, A 12 and B 13 are proposed (the approved", 12.5, 'fill="#444"')
-sh.text(20, 79, "curves dashed); C and G stay. Checked with the truck turning simulator on the streets as built in Grind Line Test (read 2026-12-16). Not built: nothing is changed yet. North is up.", 12.5, 'fill="#444"')
+sh.text(20, 36, "Commerce Park's junctions for the 28-ft pup: corners A, B, C, G and site 10's, approved 2026-12-17", 22, 'font-weight="700"')
+sh.text(20, 60, "Class A is a day cab with a 28-ft pup trailer (40.5 long). Approved: A 15 and B 15 (kept for more room, especially on phone controls), C 20, G 12 and site 10's corner (3) 20.", 12.5, 'fill="#444"')
+sh.text(20, 79, "Checked with the truck turning simulator on the streets as built in Grind Line Test (read 2026-12-16). Not built yet. North is up.", 12.5, 'fill="#444"')
 
 local FIL = {}
 for _, f in PROP.fillets do FIL[f.name] = f end
@@ -252,11 +253,6 @@ local function base(p, X0, Z0, X1, Z1, proposed)
 			p.poly(filletPoly(f), C.new, 'opacity="0.55"')
 			p.line(curve(f), C.removed, 2.2)
 		end
-		-- the approved curve where the pup needs less (A and B), dashed
-		for i, f in APPROVED.fillets do
-			local g = PROP.fillets[i]
-			if g and g.r ~= f.r then p.line(curve(f), "#333", 1.3, 'stroke-dasharray="3 2"') end
-		end
 		-- the crossings at A and B reach the new kerb
 		for _, pair in { { fA, -754, -749 }, { fB, -456, -451 } } do
 			local f = pair[1]
@@ -331,8 +327,8 @@ po.tag(-412 - 9, -754 + 9, "A", C.removed, 10)
 po.tag(-412 - 9, -451 - 9, "B", C.removed, 10)
 po.tag(-572 + 11, -451 - 11, "C", C.removed, 10)
 po.tag(-594 - 8, -756 + 8, "G", C.removed, 9)
-for _, t in { { -388 + 9, -451 - 9, "1" }, { -388 + 9, -754 + 9, "2" }, { -388 + 9, -786 - 9, "3" }, { -412 - 9, -786 - 9, "4" } } do
-	po.tag(t[1], t[2], t[3], C.grey, 8)
+for _, t in { { -388 + 9, -451 - 9, "1" }, { -388 + 9, -754 + 9, "2" }, { -388 + 9, -786 - 9, "3" }, { -412 - 9, -786 - 9, "4" } } do -- 3 approved 2026-12-17
+	po.tag(t[1], t[2], t[3], if t[3] == "3" then C.removed else C.grey, 8)
 end
 sh.add("</g>")
 north(sh, 20 + (OX1 - OX0) * OS - 26, T1 + 30)
@@ -344,16 +340,16 @@ sh.add(string.format('<line x1="24" y1="%d" x2="60" y2="%d" stroke="%s" stroke-w
 sh.text(68, ly + 20, "The same round the other way works on today's streets: every left turn already fits. Only gate 2's corner (inside", 12)
 sh.text(68, ly + 36, "the academy, not built) is needed for it.", 12)
 sh.add(string.format('<rect x="24" y="%d" width="14" height="12" fill="url(#removed)" stroke="#E8743B"/>', ly + 46))
-sh.text(44, ly + 56, "Kerb and sidewalk corner that becomes road; dashed: the approved curve at A and B.   Grey 1–4: corners not needed now.", 12)
+sh.text(44, ly + 56, "Kerb and sidewalk corner that becomes road (A, B, C, G and site 10's corner 3).   Grey 1, 2 and 4: corners not needed now.", 12)
 
 -- Panels 2-5: the corners close up -----------------------------------------------------------------
 local CS = 3.4
 local CW = 90
 local closeups = {
-	{ "A", "A. Copper Spoon's corner (12; approved 15, dashed)", -455, -800, "A_right", "Commerce Way east, right onto the Service Road" },
-	{ "B", "B. WB Produce's corner (13; approved 15, dashed)", -455, -500, "B_right", "The Service Road south, right onto Gateway Drive" },
-	{ "C", "C. The Loop's bend (20, as approved)", -625, -505, "C_right", "Gateway Drive west, right onto the Loop" },
-	{ "G", "G. Gate 2's corner (12, as approved; in the academy)", -655, -810, "D_left", "Left in from the northbound Loop; right out, southbound" },
+	{ "A", "A. Copper Spoon's corner (15, approved)", -455, -800, "A_right", "Commerce Way east, right onto the Service Road" },
+	{ "B", "B. WB Produce's corner (15, approved)", -455, -500, "B_right", "The Service Road south, right onto Gateway Drive" },
+	{ "C", "C. The Loop's bend (20, approved)", -625, -505, "C_right", "Gateway Drive west, right onto the Loop" },
+	{ "G", "G. Gate 2's corner (12, approved; in the academy)", -655, -810, "D_left", "Left in from the northbound Loop; right out, southbound" },
 }
 local LX, LY = 20 + (OX1 - OX0) * OS + 30, 110
 for i, cu in closeups do
@@ -387,7 +383,7 @@ end
 
 -- The table ------------------------------------------------------------------------------------------
 local TY = math.max(ly + 84, LY + 14 + 2 * (CW * CS + 72) + 10)
-sh.text(20, TY, "Every turn checked for the pup: today, and with A 12, B 13, C 20, G 12", 15, 'font-weight="700"')
+sh.text(20, TY, "Every turn checked for the pup: today, and with the approved corners", 15, 'font-weight="700"')
 sh.text(20, TY + 18, "Fits: the truck starts its turn in its own lane, may use the whole street it turns into, never runs over a kerb, and keeps 1.5 from lamps and signs.", 11.5, 'fill="#444"')
 local cols = { 20, 560, 640, 720, 800, 890, 970, 1050 }
 local hy = TY + 42
@@ -422,25 +418,26 @@ for ri, key in order do
 		y += 18
 	end
 end
-sh.text(20, y + 8, "kerb: the trailer's wheels run onto the kerb by up to half a stud. Rows 1–4 (grey) stay as they are; they are listed so you can see every turn.", 11, 'fill="#444"')
+sh.text(20, y + 8, "kerb: the trailer's wheels run onto the kerb by up to half a stud. Rows 1, 2 and 4 stay as they are; they are listed so you can see every turn.", 11, 'fill="#444"')
 
 -- Notes ----------------------------------------------------------------------------------------------
 local nx, ny = 1150, TY + 4
 local notes = {
-	{ "For the 28-ft pup (2026-12-17; not built)", true },
-	{ "A  Copper Spoon's corner: 12 proposed (approved 15; the pup", false },
-	{ "   needs 10). The sidewalk follows the curve; the crossing stays", false },
-	{ "   in line, about 5 longer (7 at 15).", false },
-	{ "B  WB Produce's corner: 13 proposed (approved 15; the pup needs", false },
-	{ "   11). The same crossing change; sign, lamp and stop line stay.", false },
-	{ "C  The Loop's bend: 20, as approved (the pup needs 17). The", false },
-	{ "   accessible stall still moves one space north, with a curb ramp", false },
-	{ "   to the walkway and its back line 1.5 in; the rest of the old", false },
-	{ "   stall becomes a grass island. One regular space fewer.", false },
-	{ "G  Gate 2's south corner: 12, as approved (the pup needs 6).", false },
-	{ "No corner can be dropped: today the pup runs onto all four kerbs.", false },
+	{ "Approved 2026-12-17 for the 28-ft pup (not built yet)", true },
+	{ "A  Copper Spoon's corner: 15 (the pup needs 10; kept at 15 for", false },
+	{ "   more room, especially on phone controls). The sidewalk follows", false },
+	{ "   the curve; the crossing stays in line, about 7 longer.", false },
+	{ "B  WB Produce's corner: 15 (the pup needs 11). The same crossing", false },
+	{ "   change; the sign, lamp and stop line stay.", false },
+	{ "C  The Loop's bend: 20 (the pup needs 17). The accessible stall", false },
+	{ "   moves one space north, with a curb ramp to the walkway and its", false },
+	{ "   back line 1.5 in; the rest of the old stall becomes a grass", false },
+	{ "   island. One regular space fewer.", false },
+	{ "G  Gate 2's south corner: 12 (the pup needs 6).", false },
+	{ "3  Site 10's corner: 20 (the pup needs 13), for trucks turning", false },
+	{ "   into the north arm (Sawyer) from Commerce Way.", false },
 	{ "", false },
-	{ "Stop lines (checked with complete turns)", true },
+	{ "Stop lines (approved 2026-12-17)", true },
 	{ "Orange: the Service Road's northbound line at Commerce Way moves", false },
 	{ "back 4 (the pup needs 3.8), clear of trucks turning left in from", false },
 	{ "the boulevard. The others stay: a pup (9.5 wide) needs the other", false },
@@ -450,7 +447,7 @@ local notes = {
 	{ "Not needed now (grey): the least for the pup", true },
 	{ "1  Star Laundry's corner, 13: only if rigs should also turn right", false },
 	{ "   from Gateway Drive into the Service Road.", false },
-	{ "2, 3  Sites 8 and 10 (not built): 10 and 13; keep 20 at site 10.", false },
+	{ "2  Site 8's corner (not built), 10.", false },
 	{ "4  Sawyer's corner, 12: a rig leaving the north arm turns left", false },
 	{ "   (east) instead, which fits today.", false },
 }

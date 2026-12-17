@@ -69,10 +69,10 @@ inventory to be approved.
 
 **Trucks (added 2026-12-16; see [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md) sections 3
 and 6):**
-- **In town:** tractor-trailers with a 28-ft pup trailer (the academy's Class A vehicle since
-  2026-12-16; it replaced a 33-ft trailer), box trucks and vans. Three of Commerce Park's square
-  corners and gate 2's corner are approved for rounding (2026-12-16, picture 17; not built). For
-  the pup, two of them can be smaller (12 and 13 instead of 15), for approval.
+- **In town:** tractor-trailers with a 28-ft pup trailer (the academy's introductory Class A
+  vehicle, approved 2026-12-17; it replaced a 33-ft trailer), box trucks and vans. Commerce Park's
+  corners A (15), B (15) and C (20), gate 2's (12) and site 10's (20) are approved for rounding
+  (picture 17) and are being built with the academy.
 - **Between towns:** the Eastgate Connector and Brookhaven Road are designed for the 53-ft highway
   tractor-trailer from the start. Every junction and the entrance to a future freight terminal at
   a district's edge are checked for it before they're built.

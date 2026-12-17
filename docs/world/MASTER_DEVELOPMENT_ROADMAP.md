@@ -355,26 +355,29 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
     introductory Class A vehicle; standard 48- and 53-ft trailers are kept for the transportation
     careers later.
   - It all fits in 104 × 416; every move was checked with a truck turning simulator.
-- **Class A on Commerce Park's streets (Approved 2026-12-16):** Class A shouldn't stay in the yard for
-  good.
+- **Class A on Commerce Park's streets (Approved 2026-12-16; confirmed for the pup 2026-12-17):**
+  Class A shouldn't stay in the yard for good.
   - Every left turn already fits a tractor-trailer. On right turns its trailer runs onto the kerb
     at three square corners, with the pup as with the 33-ft trailer.
-  - Approved: round those three corners and gate 2's corner (picture 17):
-    - Copper Spoon's corner (15);
-    - WB Produce's corner (15);
+  - Approved: round those three corners, gate 2's corner and site 10's corner (picture 17):
+    - Copper Spoon's corner (15) and WB Produce's corner (15): the pup needs 10 and 11, but you
+      kept 15 for more room, especially for players on phone controls;
     - the Loop's bend (20; WB Produce's accessible stall moves one space north, with a curb ramp to
-      the walkway, and the car park has one space fewer);
-    - gate 2's corner (12, inside the academy).
-  - Buildings, landscaping, lamps, signage and Westbridge's character stay. The stop lines were
-    checked with complete turns: one moves back 4 and the rest stay, for your confirmation
-    (TRANSPORT_ACADEMY_PLAN.md section 3). Not built yet.
-- **Rechecked for the 28-ft pup (2026-12-17):** the yard fits with more room everywhere a trailer's
-  length counts, and nothing in it shrinks. No corner can be dropped, but A and B can be smaller
-  (12 and 13 instead of 15), for your approval; C (20) and G (12) stay, so the accessible stall at C
-  still moves (TRANSPORT_ACADEMY_PLAN.md section 3).
+      the walkway and a grass island, and the car park has one space fewer);
+    - gate 2's corner (12, inside the academy);
+    - site 10's corner at Commerce Way and the north arm (20, approved 2026-12-17).
+  - Buildings, landscaping, lamps, signage and Westbridge's character stay. Stop lines (approved
+    2026-12-17): the Service Road's northbound line at Commerce Way moves back 4; the rest stay.
+- **The 28-ft pup (Approved 2026-12-17):** the introductory Class A trailer. Rechecked with it, the
+  yard fits with more room and nothing in it shrinks; the academy's footprint and yard dimensions
+  stay as they are.
+- **Construction (go-ahead 2026-12-17):** the academy and the road changes are being built
+  (TRANSPORT_ACADEMY_PLAN.md section 12). Real driving, several players at once, phone driving and
+  the unfinished gate 2 check stay on the testing checklist (Part Q, Q4 to Q7).
 - **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is
-  empty; parked, it stays out of the travel lanes. Site 10's docks should face a side truck court
-  (still at least 95 deep, as you asked) so rigs never back across a sidewalk.
+  empty; parked, it stays out of the travel lanes but stands about 2 into the bike lane, so the
+  future delivery gameplay must keep cyclists safe too (checklist Q-D3). Site 10's docks face a side
+  truck court at least 95 deep (approved 2026-12-17) so rigs never back across a sidewalk.
 - **Several players at once:** stations are booked one player each. Moves through the court, gate 2
   and the shed's aisle take turns, with two holding points.
 - **Qualifications:** Certified Forklift Operator, Class B and Class A stay separate.
