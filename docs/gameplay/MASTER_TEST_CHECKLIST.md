@@ -1055,6 +1055,7 @@ The Device Simulator and Studio never stand in for these.
 | Q-W3 | **The road end at Gateway Drive's west end (version 49)** | Looks finished: the sidewalk round the end, the sign and the planted trees; no bare road edge | ⏳ |
 | Q-W4 | **Loading docks in play (version 49):** WB Produce, Keystone, Brightwater, Star Laundry, Sawyer, Lakeside and Junction | Concrete in front of every dock and in every truck well; no lawn | ⏳ |
 | Q-W5 | **The floating labels (version 49)** | No Maple Creek, Maple Creek Trail, Commerce Park or Commerce Park Service Road labels; the labels over the unfinished districts still show | ⏳ |
+| Q-W6 | **Across the lawns and the bike lanes (version 51):** walk from Maplewood's back lawns north into Westbridge's greenbelt at a few places; ride a bicycle from Maple Ave into the boulevard's east bike lane and back out of the west one | No invisible wall on the lawns; Maplewood's side walls and the world's edges still hold. The dashed green lane leads out along the curb into the solid lane, with a bicycle and arrow in each lane; the trees by the entrance sway gently in place | ⏳ |
 
 ### Q-D. Rules for the commercial delivery gameplay (respect these when it's built)
 

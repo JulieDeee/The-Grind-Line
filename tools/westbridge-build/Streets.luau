@@ -22,8 +22,15 @@
 --             east sidewalk, its lamp and the bike lane moved into the greenbelt. The boulevard's
 --             own sidewalks now start after the taper (z -279) and its bike lanes and edge lines
 --             at z -283 (Entrance Boulevard).
+-- The second pass (after your review of version 49):
+--   BikeLanes the bike lanes carried through the taper to Maple Ave as a dashed lane (white dashes,
+--             green blocks), and a bicycle and arrow in each lane where the solid lane starts.
+--   Greybox   the invisible walls between Maplewood's lawns and Westbridge's, and the purple district
+--             line along Commerce Park's north side, set aside (ServerStorage.GreyboxReplaced).
+--   TreeBases the sway base of each tree that was moved without it brought to its trunk.
 -- Grind Line Test ONLY; see README.md to run: Streets.build("Labels"), then Signs, RoadEnd,
--- TownLine (any order; Signs and RoadEnd after CommercePark Walks).
+-- TownLine, BikeLanes, Greybox, TreeBases (any order; Signs and RoadEnd after CommercePark Walks,
+-- BikeLanes after TownLine).
 
 local WB = require(script.Parent.WB)
 
@@ -231,11 +238,139 @@ function Streets.townLine()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- BikeLanes (the second pass, 2026-12-17)
+----------------------------------------------------------------------------------------------------
+-- The boulevard's bike lanes (x +-20..24, solid green from z -283) carried back through the town
+-- line's taper to Maple Ave as a dashed lane: a dashed white line about 4 in from the tapering curb
+-- and green blocks between it and the curb, so a cyclist from Maple Ave (which has no bike lane)
+-- drifts out with the curb into the lane, and one leaving Westbridge merges back. A bicycle and an
+-- arrow in each lane where the solid lane starts, pointing the way it runs (traffic keeps right: into
+-- Westbridge on the east side, x > 0).
+local BIKE_GREEN = { color = rgb(70, 140, 92), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+local DASH, GAP = 3, 3
+
+-- Dashes along a -> b, the first starting at b and running back towards a.
+local function dashes(parent, name, a, b, width, y1, props)
+	local d = V(b.X - a.X, 0, b.Z - a.Z)
+	local len, u = d.Magnitude, d.Unit
+	local at = 0
+	for _ = 1, 20 do
+		if at + DASH > len then
+			break
+		end
+		WB.strip(parent, name, b - u * at, b - u * (at + DASH), width, Y, y1, props)
+		at += DASH + GAP
+	end
+end
+
+-- A bicycle with its rider and an arrow ahead, white, lying in the lane centred on x = cx with the
+-- wheels at z0, upright for a cyclist riding the way dir points (-1: towards -z). 3.3 wide, 6.3 long.
+local function bikeSymbol(parent, cx, z0, dir)
+	local m = WB.model(parent, "BikeSymbol")
+	local function at(p, y)
+		return V(cx - dir * p[1], y or 0, z0 + dir * p[2])
+	end
+	local function stroke(a, b, w)
+		local pa, pb = at(a), at(b)
+		local u = (pb - pa).Unit
+		WB.strip(m, "Paint", pa - u * w / 2, pb + u * w / 2, w, Y + 0.02, Y + 0.07, L.paint)
+	end
+	local R, F, C, S, H = { -1, 0 }, { 1, 0 }, { -0.05, 0.05 }, { -0.45, 0.95 }, { 0.62, 0.95 }
+	for _, w in { R, F } do
+		WB.disc(m, "Wheel", at(w), 0.62, Y + 0.02, Y + 0.05, L.paint)
+		WB.disc(m, "Wheel", at(w), 0.46, Y + 0.02, Y + 0.06, BIKE_GREEN)
+	end
+	for _, s in { { R, C }, { C, S }, { S, R }, { S, H }, { H, C }, { H, F } } do
+		stroke(s[1], s[2], 0.16)
+	end
+	local hip, shoulder, hand, knee, foot = { -0.42, 1.08 }, { 0.12, 1.95 }, { 0.67, 1.1 }, { 0.28, 0.62 }, { 0.05, -0.15 }
+	stroke(hip, shoulder, 0.3)
+	stroke(shoulder, hand, 0.16)
+	stroke(hip, knee, 0.2)
+	stroke(knee, foot, 0.16)
+	WB.disc(m, "Paint", at({ 0.32, 2.42 }), 0.3, Y + 0.02, Y + 0.07, L.paint)
+	stroke({ 0, 3.3 }, { 0, 4.75 }, 0.3)
+	WB.triangle(m, "Paint", at({ -0.6, 4.7 }, Y + 0.045), at({ 0.6, 4.7 }, Y + 0.045), at({ 0, 5.7 }, Y + 0.045), 0.05, L.paint)
+	return m
+end
+
+function Streets.bikeLanes()
+	local m = section("BikeLanes")
+	for _, s in { -1, 1 } do
+		-- the curb runs from x 14 at the town line (z -242) to 24 at TAPER_END; the lane line 4 inside it
+		-- (the boulevard's line is at 19.8), the green blocks between
+		dashes(m, "LaneLine", V(s * 9.8, 0, -242.5), V(s * 19.8, 0, TAPER_END), 0.36, Y + 0.03, L.paint)
+		dashes(m, "BikeLane", V(s * 11.85, 0, -242.5), V(s * 21.85, 0, TAPER_END), 3.4, Y + 0.02, BIKE_GREEN)
+	end
+	bikeSymbol(m, 22, -290, -1) -- into Westbridge
+	bikeSymbol(m, -22, -300, 1) -- out towards Maplewood, before the lane opens into the taper
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
+-- Greybox (the second pass, 2026-12-17)
+----------------------------------------------------------------------------------------------------
+-- Greybox pieces left in finished places, set aside (ServerStorage.GreyboxReplaced, each with its old
+-- place in "From"): the two invisible walls along Maplewood's north edge (x -244..-31 and 31..244,
+-- between Maplewood's lawns and Westbridge's: one landscape now), and the purple district line along
+-- Commerce Park's north side (x -600..-200, z -413.5). The world's own walls stay (Maplewood's east and
+-- west walls, the walls beyond them along z -243 and those round Westbridge's outer edge), and so do
+-- the district lines round the districts still to be built.
+function Streets.greybox()
+	local gb = workspace:FindFirstChild("WestbridgeGreybox")
+	local n = 0
+	local walls = gb and gb:FindFirstChild("EdgeWalls")
+	for _, name in { "MaplewoodNorthWest", "MaplewoodNorthEast" } do
+		local w = walls and walls:FindFirstChild(name)
+		if w then
+			w:SetAttribute("From", "EdgeWalls/" .. name)
+			WB.setAside(w, "EdgeWalls")
+			n += 1
+		end
+	end
+	local districts = gb and gb:FindFirstChild("Districts")
+	for _, p in districts and districts:GetChildren() or {} do
+		if p.Name == "Boundary" and p:IsA("BasePart") and math.abs(p.Position.Z + 413.5) < 1 and p.Position.X < 0 then
+			p:SetAttribute("From", "Districts/Boundary, Commerce Park north")
+			WB.setAside(p, "DistrictLines")
+			n += 1
+		end
+	end
+	print(string.format("[Streets] Greybox: %d set aside (ServerStorage.GreyboxReplaced)", n))
+	return nil
+end
+
+----------------------------------------------------------------------------------------------------
+-- TreeBases (the second pass, 2026-12-17)
+----------------------------------------------------------------------------------------------------
+-- A tree's TreeBase attribute is where the client's Trees controller pivots its sway. Six of
+-- Maplewood's tree-line trees, moved to line the entrance when the greybox was built, still named the
+-- spots they had stood on (60 to 90 studs away). Each tree whose TreeBase isn't at its trunk gets its
+-- trunk's place and its foot's height now; the rest are left alone.
+function Streets.treeBases()
+	local n = 0
+	for _, d in workspace:GetDescendants() do
+		local b = d:IsA("Model") and d:GetAttribute("TreeBase")
+		local trunk = b and d:FindFirstChild("TrunkCollider")
+		if typeof(b) == "Vector3" and trunk and trunk:IsA("BasePart") and V(trunk.Position.X - b.X, 0, trunk.Position.Z - b.Z).Magnitude > 0.5 then
+			local box, size = d:GetBoundingBox()
+			d:SetAttribute("TreeBase", V(trunk.Position.X, box.Y - size.Y / 2, trunk.Position.Z))
+			n += 1
+		end
+	end
+	print(string.format("[Streets] TreeBases: %d trees' sway bases moved to their trunks", n))
+	return nil
+end
+
 local SECTIONS = {
 	Labels = Streets.labels,
 	Signs = Streets.signs,
 	RoadEnd = Streets.roadEnd,
 	TownLine = Streets.townLine,
+	BikeLanes = Streets.bikeLanes,
+	Greybox = Streets.greybox,
+	TreeBases = Streets.treeBases,
 }
 
 function Streets.build(name)

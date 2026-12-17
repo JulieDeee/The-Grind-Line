@@ -2377,6 +2377,27 @@ call or message at a time:
   generated pup had no front wall (you could see into the box beside the cab); the academy fixed
   the shared asset, and Junction's pup, placed before that fix, got the same wall (+1 part,
   Junction 2,329). A rebuild of Junction's Fleet section picks it up from the asset.
+- **Version 51 (2026-12-17): the town connection, after your review of version 49** (which approved
+  the corrections and the Junction pass). The Streets builder's second pass:
+  - **Lawns open between the towns:** the two invisible greybox walls along Maplewood's north edge
+    (x -244..-31 and 31..244) set aside in `ServerStorage.GreyboxReplaced.EdgeWalls`. In play a
+    test character walked across the lawns both ways at four places and at both of Maplewood's
+    corners, level all the way. The world's own walls hold: Maplewood's east and west walls, the
+    walls beyond them and Westbridge's outer walls. Nothing unfinished is newly reachable (the
+    land beyond the lawns is the finished greenbelt, already open from the boulevard).
+  - **The bike lanes' transition:** carried back through the town line's taper to Maple Ave as a
+    dashed lane (white dashes, green blocks along the curb), and a bicycle and arrow in each lane
+    where the solid lane starts, pointing its way; 60 flat paint parts.
+  - **The purple district line** along Commerce Park's north side set aside; the lines round the
+    unfinished districts stay.
+  - **Tree sway:** six Maplewood tree-line trees, moved by the greybox to line the entrance, still
+    swayed round the spots they had left (60 to 90 studs away); their sway pivots now sit at their
+    trunks. No tree moved.
+  - The asphalt stays as it is on each side (each town its own character). Westbridge 23,997
+    parts, 320 lights; 279 tests pass; logs normal; the bicycle diagnostic still running.
+  - Still outstanding until the phone test: Q-W1 to Q-W6 and the bicycle turn investigation
+    (Q-B2). The version 49 checkpoint and its tag stay as they are.
+  - **Tag:** `checkpoint-12-3-town-connection`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
