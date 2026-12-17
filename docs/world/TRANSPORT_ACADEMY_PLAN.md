@@ -4,9 +4,18 @@
 - **Location: APPROVED 2026-12-16** (site 36, part of Commerce Park).
 - **The yard for Class A and Class B: APPROVED 2026-12-16** (section 2), with city
   tractor-trailers for Class A.
-- **Class A on Commerce Park's streets: three corner changes PROPOSED 2026-12-16, for your
-  approval** (section 3, picture 17). No existing road changes until you approve.
+- **Class A on Commerce Park's streets: corners A, B, C and G APPROVED 2026-12-16** (section 3,
+  picture 17). The stop lines were checked with complete turns: one moves back 4 and the rest stay,
+  for your confirmation (section 3). Nothing is built yet.
 - Planning only. Nothing is built, nothing changes in Grind Line Test, and no game code changes.
+
+**Your decisions (2026-12-16, third):**
+- **Approved:** corners A, B, C and G as proposed. Existing buildings, landscaping, lamps, signage
+  and the overall character of Westbridge are preserved.
+- **Accepted:** moving the accessible parking space and losing one regular space at corner C,
+  provided accessible pedestrian access is maintained (section 3).
+- **Asked for:** validate the stop line setbacks with complete turns, including the truck getting
+  back into its lane, before the paint changes are final (section 3).
 
 **Your decisions (2026-12-16, second):**
 - **Approved:** the revised layout:
@@ -54,8 +63,8 @@
 - **Site 36 is formally part of Commerce Park** (section 1).
 
 **Pictures:**
-- [17-tractor-trailer-junctions.svg](westbridge/17-tractor-trailer-junctions.svg): **the three
-  corner changes for city tractor-trailers, for approval.** It shows where they are, each corner
+- [17-tractor-trailer-junctions.svg](westbridge/17-tractor-trailer-junctions.svg): **the corner
+  changes for city tractor-trailers (approved 2026-12-16).** It shows where they are, each corner
   close up with the checked path, and every turn today and with the changes. It's drawn by
   [tools/westbridge-plan/junctions-picture.luau](../../tools/westbridge-plan/junctions-picture.luau)
   (`lune run tools/westbridge-plan/junctions-picture`).
@@ -281,24 +290,62 @@ turn starts.
   - the fleet shed, with 16-wide bays (they were 14).
 - **Unchanged:** gates 1 and 2, the planting, the frontage walk and the site's size.
 
-## 3. Class A on Commerce Park's streets: three corners (for approval)
+## 3. Class A on Commerce Park's streets: three corners (approved 2026-12-16)
 
 Commerce Park's junctions have square kerb corners. A city tractor-trailer's trailer cuts inside
 its tractor on a turn, so at a square corner its wheels run onto the kerb on every **right** turn.
-Rounding three corners fixes that. Picture 17 shows them.
+Rounding three corners fixes that. You approved them, with gate 2's corner, on 2026-12-16, on two
+conditions: accessible walking must be kept at C, and the stop lines' new places must be checked
+with complete turns before the paint is final. Both are below. Picture 17 shows it all.
 
-### The proposal
+### The approved changes
 
 | | Corner | Change | What else changes |
 |---|---|---|---|
 | **A** | Commerce Way × the Service Road: Copper Spoon's corner | The kerb is rounded to a 15-stud radius (13 is the least that fits) | The sidewalk's end follows the curve. The zebra crossing over the Service Road stays in line with the sidewalk and gets about 7 longer; its kerb ramp is rebuilt on the curve |
 | **B** | The Service Road × Gateway Drive: WB Produce's corner | Rounded to 15 (14 the least) | The same crossing change. WB Produce's direction sign, the street lamp and the stop line stay where they are |
-| **C** | The Loop's bend into Gateway Drive, beside WB Produce's car park | Rounded to 20 (18 still touches) | **The accessible stall at the corner can't stay.** It moves one space north with its sign and painted symbol, and the car park has one space fewer. The store, its corner door, canopy and forecourt are untouched |
+| **C** | The Loop's bend into Gateway Drive, beside WB Produce's car park | Rounded to 20 (18 still touches) | **The accessible stall at the corner can't stay.** It moves one space north with its sign and painted symbol, gets a curb ramp to the walkway, and the car park has one space fewer (below). The store, its corner door, canopy and forecourt are untouched |
 | **G** | Gate 2's south corner, inside the academy | Rounded to 12 | In the academy's own frontage walk (approved, not built). Not an existing road |
 
 **What stays:** every lane width and centre line, every lamp, tree and planting bed, Copper Spoon's
 canopy, every building, and every other sidewalk and crossing (stop lines: below). The roads keep their
 character: square corners everywhere else, the same widths and markings.
+
+### At C: the accessible stall and the walk round the corner (your condition)
+
+**Today** (from the build scripts, CommercePark.luau): WB Produce's car park is level with the
+road, and its stalls are 9 wide and 14 long, nosing in off the Loop. The accessible stall is the
+south one, at the corner, with its sign at the edge of the store's walkway. The walkway and the
+Gateway Drive sidewalk are raised (0.8). There's no ramp from this stall up to the walkway today.
+
+**With the change:**
+1. **The Gateway Drive sidewalk's end follows the curve** with a kerb, as at A and B.
+2. **The Gateway Drive sidewalk still meets the store's walkway at its full width.** The curve passes
+   west of that corner, so the walk from Gateway Drive and the Service Road's crossings to the store
+   doesn't change.
+3. **What's left of the old stall becomes a small grass island**, its low kerb 1 back from the new
+   road edge. A trailer turning at C runs right beside the road edge, so nobody should stand there,
+   and nobody needs to: the walk to the store passes east of it. (Raised walk there was tried
+   first: its kerb would sit where the trailer runs, and the rig wouldn't fit.)
+4. **The accessible stall moves one space north**, with its blue paint, wheelchair symbol and sign.
+   It stays 9 wide.
+5. **A curb ramp at the head of the stall** takes a wheelchair up onto the walkway, like the one at
+   The Copper Spoon's stall. From there it's a few studs along the level walkway to WB Produce's
+   corner door, nearer than from today's stall.
+6. **The stall's back line is painted 1.5 in from the Loop**, with the strip behind it hatched. A car
+   parked to the full 14 would be 1.1 from a rig turning at the curve, and a box truck could touch
+   it. With the line 1.5 in, it's 2.5 from a rig and 1.5 from a box truck, about the same as a car in
+   any stall along the Loop (1.7 from a box truck).
+
+**The car park:** 10 stalls today, 9 with the change (the accessible stall and 8 others): one
+regular space fewer, as you accepted.
+
+**C is tight for a rig.** At 20 (18 touches), only one line through the turn fits a city
+tractor-trailer in the check; box trucks have about 100. It works, but it needs a careful driver.
+It's worth driving in Grind Line Test once it's built, before the course uses it.
+
+These distances were measured on every way a city tractor-trailer or a box truck fits through the
+turn, with [tools/westbridge-plan/corner-c-access.luau](../../tools/westbridge-plan/corner-c-access.luau).
 
 **Pedestrians and traffic:**
 - The crossings stay where people walk, in line with the sidewalks. At A and B they get about
@@ -306,16 +353,48 @@ character: square corners everywhere else, the same widths and markings.
 - A truck turning at a rounded corner stays off the sidewalk, where people wait to cross.
 - With the changes, trucks turning right swing across the whole street they turn into, so they
   wait for a gap in oncoming traffic, as on any local street.
-- **Stop lines.** A rig turning into a two-lane street uses both lanes for a moment, so a car
-  waiting right at the stop line of that street holds it up until the car has gone. That's true
-  today too: a box truck turning left from Gateway Drive into the Service Road meets a car waiting
-  at its stop line.
-  - The usual fix is paint only: set the stop lines back. The crossings don't move.
-  - The check sized one: the Service Road's southbound stop line at Gateway Drive moves back
-    about 32.
-  - It can't size the other three yet (the Service Road's at Commerce Way and the Loop's two),
-    because it doesn't model a trailer moving back into its lane after the turn. They'd be sized
-    with the detailed design if you approve the corners.
+- Stop lines: one moves back 4; the others stay (below).
+
+### Stop lines: checked with complete turns (your condition)
+
+**How:** each turn was driven to the end:
+- the turn, with the approved corners;
+- then the truck straightening up and getting back into its own lane, steering back gently, firmly
+  or at full lock, straight away or a little later;
+- never over a kerb.
+
+A car 6.5 wide waits in the middle of its lane at the stop line, and the truck has to stay 1.5
+short of it. Every way through that fits was tried. The table gives the smallest setback any of
+them needs. The stop lines are where they're painted today (CommercePark.luau). The check is
+[tools/westbridge-plan/stopline-check.luau](../../tools/westbridge-plan/stopline-check.luau).
+
+| Stop line | The turn that passes it | Box truck | City tractor-trailer |
+|---|---|---|---|
+| The Service Road northbound, at Commerce Way | Left from Commerce Way westbound (deliveries from the boulevard) | 1.2 | 3.4 |
+| | Right from Commerce Way eastbound (A) | 38 | 48 |
+| The Service Road southbound, at Gateway Drive | Left from Gateway Drive eastbound | 35 | 53 |
+| The Loop southbound, at its bend (C) | Right from Gateway Drive westbound (C) | 44 | 55 |
+| The Loop northbound, at Commerce Way | Right out of gate 2 (G) | 36 | Not finished (the box truck's 36 already rules out paint) |
+| The Loop southbound, north of Commerce Way | Left from the Loop into gate 2 | 0 | 0 |
+| The north arm southbound, at Commerce Way | Left from the Service Road onto Commerce Way | 0 | 0 |
+| | Left from Commerce Way eastbound into the north arm (to Sawyer) | 49 | Doesn't fit until site 10's corner (3, not built) is rounded |
+
+**What it means:**
+- **One paint change works: the Service Road's northbound stop line at Commerce Way moves back 4**
+  (from 6.4 to 10.4 short of Commerce Way). A car waiting there is then clear of any truck turning
+  left into the Service Road from Commerce Way westbound. That's the way deliveries come in from the
+  boulevard. The zebra crossing doesn't move.
+- **The others can't be fixed with paint.** The Service Road's lanes are 7.25 wide and the Loop's
+  6.25 (each with a bike lane), and a truck is 9.5. So a truck turning into them uses part of the
+  other lane until it straightens: about 35–50 past the stop line for a box truck, 48–55 for a rig.
+  - Stop lines that far back would put waiting cars beside the docks and the car park. For
+    example, the Service Road's at Gateway Drive would be level with WB Produce's truck well.
+  - Drivers wouldn't stop there.
+  - Box trucks have this today too.
+- **So those stop lines stay where they are, and trucks follow the rule box trucks already
+  follow:** turn into the Service Road or the Loop only when no car is waiting at that street's stop
+  line and nothing is coming the other way. The driving course teaches it (Class A and Class B road
+  practice). Nothing new is added to the game now.
 
 ### How it was checked
 
@@ -341,7 +420,10 @@ character: square corners everywhere else, the same widths and markings.
 | **G:** out of gate 2, right onto the Loop south | **kerb**, fits, fits | fits, fits, fits |
 | All seven left turns at A, B and C | fits, fits, fits | fits, fits, fits |
 
-"Kerb" means the trailer's inside wheels run onto the kerb, by up to half a stud.
+"Kerb" means the trailer's inside wheels run onto the kerb, by up to half a stud. These turns finish
+anywhere on the street they turn into. Driven on until the rig is back in its own lane (stop lines,
+above), one left turn also needs a corner that isn't built yet: into the north arm from Commerce Way
+east needs site 10's corner (3).
 
 **What it means:**
 - **With the changes,** a tractor-trailer drives the whole round:
@@ -352,8 +434,8 @@ character: square corners everywhere else, the same widths and markings.
   - left into gate 2.
 - **Without them, the round the other way already works:** every left turn fits on today's
   streets. Only gate 2's corner (G, inside the academy) is needed for it. Class A road practice
-  can start with left turns as soon as the academy is built; right turns follow if you approve A,
-  B and C.
+  can start with left turns as soon as the academy is built; right turns follow once A, B and C
+  are built.
 - **Deliveries** coming in by Commerce Way (left into the Service Road) and leaving by Gateway
   Drive (left) fit today.
 - **Box trucks** touch the kerb at B and C today if they keep strictly to their lane. In practice
@@ -367,7 +449,7 @@ They're listed so every turn is covered. The numbers match the grey tags in pict
 |---|---|---|---|---|
 | 1 | Star Laundry's corner (Gateway Drive × the Service Road, east side) | Gateway Drive west, right into the Service Road | 18 | Only if rigs should also come in by Gateway Drive. Its lamp and sign would stay |
 | 2 | Site 8's corner (not built) | The Service Road north, right onto Commerce Way east | 15 | Drawn into site 8 when it's designed |
-| 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm | 20 | Drawn into site 10 when it's designed (section 4) |
+| 3 | Site 10's corner (not built) | Commerce Way west, right into the north arm; also a rig turning left into the north arm from Commerce Way east, once it gets back into its lane (stop lines, above) | 20 | Drawn into site 10 when it's designed (section 4) |
 | 4 | Sawyer's corner | Out of the north arm, right onto Commerce Way west | 15 | A rig leaving the north arm turns left (east), which fits today |
 
 ## 4. Tractor-trailers at Commerce Park's docks, and site 10
@@ -414,7 +496,8 @@ The result is how much paving it needs in front of the dock face.
     95 deep from the dock face;
   - trucks drive in forward from Commerce Way, back in off the street, and never cross a sidewalk;
   - the same court is the open strip Sawyer's well needs;
-  - round site 10's corner to 20 (corner 3) for rigs turning in from the east.
+  - round site 10's corner to 20 (corner 3) for rigs turning in from the east, and check it for
+    rigs turning in from the west, which swing towards it as they get back into their lane.
 - The site is 183 × 89, so a building of about 88 × 89 beside a 95-wide court fits, with room for
   about five docks 14 apart. This is a check of the room available, not a design.
 - **Highway rigs don't fit site 10:** they need 103–115 in front of the dock. Their freight goes
@@ -537,8 +620,8 @@ This is so highway rigs can come later without rebuilding any district:
 ## 9. Not built, no new gameplay
 
 - Nothing is built, moved or removed in Grind Line Test or the live game, and no place was saved.
-- No road, kerb, sidewalk, crossing or car park is changed. The corner changes are a proposal
-  (section 3).
+- No road, kerb, sidewalk, crossing or car park is changed yet. Corners A, B, C and G are approved,
+  not built (section 3).
 - No new gameplay, controls or mechanics. The sharing rules (section 5) and the qualifications
   (section 6) are for the course design later.
 - Pay, XP, levels, Maplewood and Server Authority are unchanged. `Config/CareerCenters` and all
@@ -547,20 +630,23 @@ This is so highway rigs can come later without rebuilding any district:
 
 ## 10. Decisions for you
 
-1. **The three corners for city tractor-trailers** (section 3, picture 17):
-   - **A, B and C, with G inside the academy** (recommended). Class A drives the round both ways
-     and reaches Commerce Park's docks from either direction. At C, the accessible stall moves one
-     space north and WB Produce's car park has one space fewer.
-   - **Or G only.** No existing road changes: Class A road practice runs the round the other way
-     (left turns), and right turns are practised in the yard.
+1. **The stop lines** (section 3), checked with complete turns as you asked:
+   - move the Service Road's northbound stop line at Commerce Way back 4 (paint only);
+   - keep the others where they are. Paint can't keep a waiting car clear of a truck turning into
+     the Service Road or the Loop, so trucks turn in only when that street's mouth is clear.
+   This replaces the setbacks I suggested before the check.
 2. **Site 10's design brief** (section 4), for when site 10 comes up: docks on a side truck court
    at least 95 deep, and the strip across from Sawyer's well kept open.
 3. **The sharing rules** for the course design (section 5).
 4. **The standard for routes between towns** (section 6): 53-ft rigs stay on the roads between
    towns and end at a freight terminal at a district's edge.
 
-**Decided 2026-12-16:** the yard (section 2, picture 16) and the fleet of 2 vans, 2 box trucks and
-2 city tractor-trailers.
+**Decided 2026-12-16:**
+- the yard (section 2, picture 16) and the fleet of 2 vans, 2 box trucks and 2 city
+  tractor-trailers;
+- corners A, B, C and G as proposed (section 3, picture 17). At C, the accessible stall moves one
+  space north and the car park has one space fewer, provided accessible walking is kept (it is:
+  section 3).
 
 **Later, each for its own approval:**
 - the academy's architecture, signage and colours;

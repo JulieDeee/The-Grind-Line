@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1450" viewBox="0 0 1620 1450" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-rig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-today" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F8A70"/></marker><pattern id="removed" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F6C9A8"/><path d="M0,0 V6" stroke="#E8743B" stroke-width="2"/></pattern><pattern id="acc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DCE6F5"/><path d="M0,0 V6" stroke="#2E5FA8" stroke-width="1.4"/></pattern></defs><rect width="1620" height="1450" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" xml:space="preserve" font-weight="700">Commerce Park's junctions for city tractor-trailers: three corners to round, for approval</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="1450" viewBox="0 0 1620 1450" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-rig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-today" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F8A70"/></marker><pattern id="removed" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#F6C9A8"/><path d="M0,0 V6" stroke="#E8743B" stroke-width="2"/></pattern><pattern id="acc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#DCE6F5"/><path d="M0,0 V6" stroke="#2E5FA8" stroke-width="1.4"/></pattern></defs><rect width="1620" height="1450" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" xml:space="preserve" font-weight="700">Commerce Park's junctions for city tractor-trailers: corners A, B, C and G (approved 2026-12-16)</text>
 <text x="20.0" y="60.0" font-size="12.5" xml:space="preserve" fill="#444">So Class A trucks can drive Commerce Park's streets as well as the academy's yard. Checked with the truck turning simulator on the streets as built in Grind Line Test (read 2026-12-16).</text>
-<text x="20.0" y="79.0" font-size="12.5" xml:space="preserve" fill="#444">City tractor-trailer: a day cab with a 33-ft trailer (45.5 long). Nothing is changed until you approve; drawn to scale, north is up.</text>
+<text x="20.0" y="79.0" font-size="12.5" xml:space="preserve" fill="#444">City tractor-trailer: a day cab with a 33-ft trailer (45.5 long). Approved, not built: nothing is changed yet. Drawn to scale, north is up.</text>
 <text x="20.0" y="102.0" font-size="15" xml:space="preserve" font-weight="700">Where the changes are, and the round a Class A trainee drives</text>
 <clipPath id="clipO"><rect x="20" y="110" width="795" height="765"/></clipPath><g clip-path="url(#clipO)">
 <rect x="20.0" y="110.0" width="795.0" height="765.0" fill="#7BA05B" />
@@ -45,6 +45,13 @@
 <polyline points="225.5,336.5 225.5,791.0" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="500.0,336.5 500.0,791.0" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="500.0,216.5 500.0,288.5" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="500.0" y="351.5" width="18.0" height="1.2" fill="#E8743B" />
+<rect x="500.0" y="345.5" width="18.0" height="1.2" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="482.0" y="780.8" width="18.0" height="1.2" fill="#FFFFFF" />
+<rect x="482.0" y="278.3" width="18.0" height="1.2" fill="#FFFFFF" />
+<rect x="209.0" y="788.3" width="16.5" height="1.2" fill="#FFFFFF" />
+<rect x="225.5" y="338.0" width="16.5" height="1.2" fill="#FFFFFF" />
+<rect x="209.0" y="285.8" width="16.5" height="1.2" fill="#FFFFFF" />
 <rect x="489.5" y="336.5" width="1.8" height="7.5" fill="#FFFFFF" opacity="0.9"/>
 <rect x="493.2" y="336.5" width="1.8" height="7.5" fill="#FFFFFF" opacity="0.9"/>
 <rect x="497.0" y="336.5" width="1.8" height="7.5" fill="#FFFFFF" opacity="0.9"/>
@@ -88,8 +95,12 @@
 <circle cx="248.0" cy="270.5" r="2.5" fill="#7B3FA0" stroke="#fff" stroke-width="0.8"/>
 <circle cx="131.8" cy="465.5" r="1.5" fill="#555" />
 <circle cx="163.2" cy="465.5" r="1.5" fill="#555" />
+<polygon points="245.0,770.0 245.2,770.6 245.4,771.1 245.6,771.7 245.8,772.2 246.1,772.8 246.3,773.4 246.6,773.9 246.9,774.5 247.2,775.1 247.5,775.6 247.9,776.2 248.2,776.8 248.6,777.3 249.0,777.9 249.5,778.4 249.9,779.0 250.4,779.6 250.9,780.1 251.4,780.7 251.9,781.2 252.5,781.8 253.1,782.4 253.8,782.9 254.5,783.5 264.5,783.5 264.5,770.0" fill="#7BA05B" stroke="#C9CCD1" stroke-width="1.2"/>
 <rect x="243.5" y="770.0" width="21.0" height="13.5" fill="none" stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="243.5" y="756.5" width="21.0" height="13.5" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="243.5" y="756.5" width="2.2" height="13.5" fill="#FFFFFF" opacity="0.6"/>
+<rect x="245.8" y="756.5" width="18.8" height="13.5" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="266.0" y="761.0" width="3.0" height="4.5" fill="#EEF1F4" stroke="#2E5FA8" stroke-width="1"/>
+<circle cx="266.4" cy="763.2" r="1.5" fill="#2E5FA8" />
 <text x="131.0" y="417.5" font-size="11" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="#333">the academy</text>
 <text x="131.0" y="438.5" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">(site 36)</text>
 <text x="362.0" y="210.5" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#333">Sawyer (9)</text>
@@ -177,6 +188,13 @@
 <polyline points="409.8,280.4 409.8,1310.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1032.0,280.4 1032.0,1310.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1032.0,8.4 1032.0,171.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="1032.0" y="314.4" width="40.8" height="2.7" fill="#E8743B" />
+<rect x="1032.0" y="300.8" width="40.8" height="2.7" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="991.2" y="1287.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="991.2" y="148.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="372.4" y="1304.5" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="409.8" y="283.8" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="372.4" y="165.5" width="37.4" height="2.7" fill="#FFFFFF" />
 <rect x="1008.2" y="280.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1016.7" y="280.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1025.2" y="280.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
@@ -220,8 +238,12 @@
 <circle cx="460.8" cy="130.8" r="4.1" fill="#7B3FA0" stroke="#fff" stroke-width="0.8"/>
 <circle cx="197.3" cy="572.8" r="3.4" fill="#555" />
 <circle cx="268.7" cy="572.8" r="3.4" fill="#555" />
+<polygon points="453.9,1263.0 454.3,1264.3 454.8,1265.5 455.3,1266.8 455.8,1268.1 456.4,1269.4 457.0,1270.7 457.6,1271.9 458.3,1273.2 459.0,1274.5 459.8,1275.8 460.5,1277.0 461.4,1278.3 462.2,1279.6 463.1,1280.9 464.1,1282.1 465.1,1283.4 466.2,1284.7 467.3,1286.0 468.5,1287.2 469.7,1288.5 471.1,1289.8 472.5,1291.0 474.0,1292.3 475.5,1293.6 498.2,1293.6 498.2,1263.0" fill="#7BA05B" stroke="#C9CCD1" stroke-width="1.2"/>
 <rect x="450.6" y="1263.0" width="47.6" height="30.6" fill="none" stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="450.6" y="1232.4" width="47.6" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="450.6" y="1232.4" width="5.1" height="30.6" fill="#FFFFFF" opacity="0.6"/>
+<rect x="455.7" y="1232.4" width="42.5" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="501.6" y="1242.6" width="6.8" height="10.2" fill="#EEF1F4" stroke="#2E5FA8" stroke-width="1"/>
+<circle cx="502.6" cy="1247.7" r="2.0" fill="#2E5FA8" />
 <polygon points="608.7,257.5 608.7,225.2 547.5,225.2 547.5,257.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="566.2,257.5 566.2,225.2 454.0,225.2 454.0,257.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="618.8,257.5 618.8,225.2 557.6,225.2 557.6,257.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
@@ -473,6 +495,13 @@
 <polyline points="741.8,-739.6 741.8,290.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1364.0,-739.6 1364.0,290.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1364.0,-1011.6 1364.0,-848.4" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="1364.0" y="-705.6" width="40.8" height="2.7" fill="#E8743B" />
+<rect x="1364.0" y="-719.2" width="40.8" height="2.7" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="1323.2" y="267.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="1323.2" y="-871.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="704.4" y="284.5" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="741.8" y="-736.2" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="704.4" y="-854.5" width="37.4" height="2.7" fill="#FFFFFF" />
 <rect x="1340.2" y="-739.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1348.7" y="-739.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1357.2" y="-739.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
@@ -516,8 +545,12 @@
 <circle cx="792.8" cy="-889.2" r="4.1" fill="#7B3FA0" stroke="#fff" stroke-width="0.8"/>
 <circle cx="529.3" cy="-447.2" r="3.4" fill="#555" />
 <circle cx="600.7" cy="-447.2" r="3.4" fill="#555" />
+<polygon points="785.9,243.0 786.3,244.3 786.8,245.5 787.3,246.8 787.8,248.1 788.4,249.4 789.0,250.7 789.6,251.9 790.3,253.2 791.0,254.5 791.8,255.8 792.5,257.0 793.4,258.3 794.2,259.6 795.1,260.9 796.1,262.1 797.1,263.4 798.2,264.7 799.3,266.0 800.5,267.2 801.7,268.5 803.1,269.8 804.5,271.0 806.0,272.3 807.5,273.6 830.2,273.6 830.2,243.0" fill="#7BA05B" stroke="#C9CCD1" stroke-width="1.2"/>
 <rect x="782.6" y="243.0" width="47.6" height="30.6" fill="none" stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="782.6" y="212.4" width="47.6" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="782.6" y="212.4" width="5.1" height="30.6" fill="#FFFFFF" opacity="0.6"/>
+<rect x="787.7" y="212.4" width="42.5" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="833.6" y="222.6" width="6.8" height="10.2" fill="#EEF1F4" stroke="#2E5FA8" stroke-width="1"/>
+<circle cx="834.6" cy="227.7" r="2.0" fill="#2E5FA8" />
 <polygon points="1332.5,-27.3 1364.9,-27.3 1364.9,-88.5 1332.5,-88.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1332.5,-69.8 1364.9,-69.8 1364.9,-182.0 1332.5,-182.0" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1332.5,-17.2 1364.9,-17.2 1364.9,-78.4 1332.5,-78.4" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
@@ -759,6 +792,13 @@
 <polyline points="987.8,-344.6 987.8,685.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1610.0,-344.6 1610.0,685.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="1610.0,-616.6 1610.0,-453.4" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="1610.0" y="-310.6" width="40.8" height="2.7" fill="#E8743B" />
+<rect x="1610.0" y="-324.2" width="40.8" height="2.7" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="1569.2" y="662.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="1569.2" y="-476.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="950.4" y="679.5" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="987.8" y="-341.2" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="950.4" y="-459.5" width="37.4" height="2.7" fill="#FFFFFF" />
 <rect x="1586.2" y="-344.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1594.7" y="-344.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="1603.2" y="-344.6" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
@@ -802,8 +842,12 @@
 <circle cx="1038.8" cy="-494.2" r="4.1" fill="#7B3FA0" stroke="#fff" stroke-width="0.8"/>
 <circle cx="775.3" cy="-52.2" r="3.4" fill="#555" />
 <circle cx="846.7" cy="-52.2" r="3.4" fill="#555" />
+<polygon points="1031.9,638.0 1032.3,639.3 1032.8,640.5 1033.3,641.8 1033.8,643.1 1034.4,644.4 1035.0,645.7 1035.6,646.9 1036.3,648.2 1037.0,649.5 1037.8,650.8 1038.5,652.0 1039.4,653.3 1040.2,654.6 1041.1,655.9 1042.1,657.1 1043.1,658.4 1044.2,659.7 1045.3,661.0 1046.5,662.2 1047.7,663.5 1049.1,664.8 1050.5,666.0 1052.0,667.3 1053.5,668.6 1076.2,668.6 1076.2,638.0" fill="#7BA05B" stroke="#C9CCD1" stroke-width="1.2"/>
 <rect x="1028.6" y="638.0" width="47.6" height="30.6" fill="none" stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="1028.6" y="607.4" width="47.6" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="1028.6" y="607.4" width="5.1" height="30.6" fill="#FFFFFF" opacity="0.6"/>
+<rect x="1033.7" y="607.4" width="42.5" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="1079.6" y="617.6" width="6.8" height="10.2" fill="#EEF1F4" stroke="#2E5FA8" stroke-width="1"/>
+<circle cx="1080.6" cy="622.7" r="2.0" fill="#2E5FA8" />
 <polygon points="1319.3,708.5 1319.3,740.9 1380.5,740.9 1380.5,708.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1361.8,708.5 1361.8,740.9 1474.0,740.9 1474.0,708.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1309.2,708.5 1309.2,740.9 1370.4,740.9 1370.4,708.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
@@ -989,7 +1033,7 @@
 </g>
 <rect x="845" y="502" width="306" height="306" fill="none" stroke="#999"/>
 <text x="845.0" y="824.0" font-size="10.5" xml:space="preserve" fill="#333">Blue: the checked path with the change (it fits).</text>
-<text x="845.0" y="839.0" font-size="10.5" xml:space="preserve" fill="#333">Hatched: the accessible stall, one space north.</text>
+<text x="845.0" y="839.0" font-size="10.5" xml:space="preserve" fill="#333">Blue: the accessible stall, one space north; green: the island.</text>
 <text x="1177.0" y="480.0" font-size="12" xml:space="preserve" font-weight="700">G. Gate 2's corner (12, inside the academy)</text>
 <text x="1177.0" y="495.0" font-size="10.5" xml:space="preserve" fill="#444">Left in from the northbound Loop; right out, southbound</text>
 <clipPath id="clipG"><rect x="1177" y="502" width="306" height="306"/></clipPath><g clip-path="url(#clipG)">
@@ -1035,6 +1079,13 @@
 <polyline points="1421.8,692.4 1421.8,1722.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="2044.0,692.4 2044.0,1722.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
 <polyline points="2044.0,420.4 2044.0,583.6" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<rect x="2044.0" y="726.4" width="40.8" height="2.7" fill="#E8743B" />
+<rect x="2044.0" y="712.8" width="40.8" height="2.7" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="2003.2" y="1699.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="2003.2" y="560.5" width="40.8" height="2.7" fill="#FFFFFF" />
+<rect x="1384.4" y="1716.5" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="1421.8" y="695.8" width="37.4" height="2.7" fill="#FFFFFF" />
+<rect x="1384.4" y="577.5" width="37.4" height="2.7" fill="#FFFFFF" />
 <rect x="2020.2" y="692.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="2028.7" y="692.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
 <rect x="2037.2" y="692.4" width="4.1" height="17.0" fill="#FFFFFF" opacity="0.9"/>
@@ -1078,8 +1129,12 @@
 <circle cx="1472.8" cy="542.8" r="4.1" fill="#7B3FA0" stroke="#fff" stroke-width="0.8"/>
 <circle cx="1209.3" cy="984.8" r="3.4" fill="#555" />
 <circle cx="1280.7" cy="984.8" r="3.4" fill="#555" />
+<polygon points="1465.9,1675.0 1466.3,1676.3 1466.8,1677.5 1467.3,1678.8 1467.8,1680.1 1468.4,1681.4 1469.0,1682.7 1469.6,1683.9 1470.3,1685.2 1471.0,1686.5 1471.8,1687.8 1472.5,1689.0 1473.4,1690.3 1474.2,1691.6 1475.1,1692.9 1476.1,1694.1 1477.1,1695.4 1478.2,1696.7 1479.3,1698.0 1480.5,1699.2 1481.7,1700.5 1483.1,1701.8 1484.5,1703.0 1486.0,1704.3 1487.5,1705.6 1510.2,1705.6 1510.2,1675.0" fill="#7BA05B" stroke="#C9CCD1" stroke-width="1.2"/>
 <rect x="1462.6" y="1675.0" width="47.6" height="30.6" fill="none" stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="1462.6" y="1644.4" width="47.6" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="1462.6" y="1644.4" width="5.1" height="30.6" fill="#FFFFFF" opacity="0.6"/>
+<rect x="1467.7" y="1644.4" width="42.5" height="30.6" fill="url(#acc)" stroke="#2E5FA8" stroke-width="1.2"/>
+<rect x="1513.6" y="1654.6" width="6.8" height="10.2" fill="#EEF1F4" stroke="#2E5FA8" stroke-width="1"/>
+<circle cx="1514.6" cy="1659.7" r="2.0" fill="#2E5FA8" />
 <polygon points="1453.2,959.3 1421.0,959.3 1421.0,1020.5 1453.2,1020.5" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1453.2,1001.8 1421.0,1001.8 1421.0,1114.0 1453.2,1114.0" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
 <polygon points="1453.2,949.2 1421.0,949.2 1421.0,1010.4 1453.2,1010.4" fill="none" stroke="#2F6FB0" stroke-width="0.8" opacity="0.5"/>
@@ -1482,29 +1537,28 @@
 <text x="720.0" y="1313.0" font-size="11.5" xml:space="preserve" fill="#1F7A3A">fits</text>
 <text x="1050.0" y="1313.0" font-size="11.5" xml:space="preserve" fill="#1F7A3A">fits</text>
 <text x="20.0" y="1339.0" font-size="11" xml:space="preserve" fill="#444">kerb: the trailer's wheels run onto the kerb by up to half a stud. Rows 1–4 (grey) stay as they are; they are listed so you can see every turn.</text>
-<text x="1150.0" y="985.0" font-size="12.5" xml:space="preserve" font-weight="700">What would change (for approval)</text>
-<text x="1150.0" y="1002.0" font-size="11.5" xml:space="preserve" fill="#333">A  Copper Spoon's corner: the kerb rounded to 15 (13 is the least</text>
-<text x="1150.0" y="1019.0" font-size="11.5" xml:space="preserve" fill="#333">   that fits). The sidewalk follows the curve; the crossing stays</text>
-<text x="1150.0" y="1036.0" font-size="11.5" xml:space="preserve" fill="#333">   in line and is about 7 longer; its kerb ramp is rebuilt.</text>
-<text x="1150.0" y="1053.0" font-size="11.5" xml:space="preserve" fill="#333">B  WB Produce's corner: rounded to 15 (14 the least). The same</text>
-<text x="1150.0" y="1070.0" font-size="11.5" xml:space="preserve" fill="#333">   crossing change. The direction sign, lamp and stop line stay.</text>
-<text x="1150.0" y="1087.0" font-size="11.5" xml:space="preserve" fill="#333">C  The Loop's bend: rounded to 20 (18 still touches). The</text>
-<text x="1150.0" y="1104.0" font-size="11.5" xml:space="preserve" fill="#333">   accessible stall moves one space north with its sign and</text>
-<text x="1150.0" y="1121.0" font-size="11.5" xml:space="preserve" fill="#333">   symbol; WB Produce's car park has one space fewer. The</text>
-<text x="1150.0" y="1138.0" font-size="11.5" xml:space="preserve" fill="#333">   store, its corner door, canopy and forecourt are untouched.</text>
-<text x="1150.0" y="1155.0" font-size="11.5" xml:space="preserve" fill="#333">G  Gate 2's south corner rounded to 12, in the academy's own</text>
-<text x="1150.0" y="1172.0" font-size="11.5" xml:space="preserve" fill="#333">   frontage walk (approved, not built): no existing road.</text>
-<text x="1150.0" y="1189.0" font-size="11.5" xml:space="preserve" fill="#333"></text>
-<text x="1150.0" y="1206.0" font-size="12.5" xml:space="preserve" font-weight="700">What stays</text>
-<text x="1150.0" y="1223.0" font-size="11.5" xml:space="preserve" fill="#333">Lane widths, centre lines, lamps, trees, planting, Copper Spoon's</text>
-<text x="1150.0" y="1240.0" font-size="11.5" xml:space="preserve" fill="#333">canopy, every building and every other sidewalk and crossing.</text>
-<text x="1150.0" y="1257.0" font-size="11.5" xml:space="preserve" fill="#333">Stop lines: set back where a rig turns in (paint only), so a</text>
-<text x="1150.0" y="1274.0" font-size="11.5" xml:space="preserve" fill="#333">waiting car is clear of its swing; sized with the detailed design.</text>
-<text x="1150.0" y="1291.0" font-size="11.5" xml:space="preserve" fill="#333"></text>
-<text x="1150.0" y="1308.0" font-size="12.5" xml:space="preserve" font-weight="700">Not needed now (grey)</text>
-<text x="1150.0" y="1325.0" font-size="11.5" xml:space="preserve" fill="#333">1  Star Laundry's corner, 18: only if rigs should also turn right</text>
-<text x="1150.0" y="1342.0" font-size="11.5" xml:space="preserve" fill="#333">   from Gateway Drive into the Service Road.</text>
-<text x="1150.0" y="1359.0" font-size="11.5" xml:space="preserve" fill="#333">2, 3  Sites 8 and 10 (not built): 15 and 20, drawn into those</text>
-<text x="1150.0" y="1376.0" font-size="11.5" xml:space="preserve" fill="#333">   sites when they are designed.</text>
-<text x="1150.0" y="1393.0" font-size="11.5" xml:space="preserve" fill="#333">4  Sawyer's corner, 15: a rig leaving the north arm turns left</text>
-<text x="1150.0" y="1410.0" font-size="11.5" xml:space="preserve" fill="#333">   (east) instead, which fits today.</text></svg>
+<text x="1150.0" y="985.0" font-size="12.5" xml:space="preserve" font-weight="700">What changes (approved 2026-12-16; not built)</text>
+<text x="1150.0" y="1002.0" font-size="11.5" xml:space="preserve" fill="#333">A  Copper Spoon's corner rounded to 15. The sidewalk follows the</text>
+<text x="1150.0" y="1019.0" font-size="11.5" xml:space="preserve" fill="#333">   curve; the crossing stays in line, about 7 longer.</text>
+<text x="1150.0" y="1036.0" font-size="11.5" xml:space="preserve" fill="#333">B  WB Produce's corner rounded to 15; the same crossing change.</text>
+<text x="1150.0" y="1053.0" font-size="11.5" xml:space="preserve" fill="#333">   The direction sign, lamp and stop line stay.</text>
+<text x="1150.0" y="1070.0" font-size="11.5" xml:space="preserve" fill="#333">C  The Loop's bend rounded to 20. The accessible stall moves one</text>
+<text x="1150.0" y="1087.0" font-size="11.5" xml:space="preserve" fill="#333">   space north with a curb ramp to the walkway, its back line</text>
+<text x="1150.0" y="1104.0" font-size="11.5" xml:space="preserve" fill="#333">   1.5 in; the rest of the old stall becomes a grass island.</text>
+<text x="1150.0" y="1121.0" font-size="11.5" xml:space="preserve" fill="#333">   One regular space fewer. Tight for a rig: drive it when built.</text>
+<text x="1150.0" y="1138.0" font-size="11.5" xml:space="preserve" fill="#333">G  Gate 2's south corner rounded to 12, inside the academy.</text>
+<text x="1150.0" y="1155.0" font-size="11.5" xml:space="preserve" fill="#333"></text>
+<text x="1150.0" y="1172.0" font-size="12.5" xml:space="preserve" font-weight="700">Stop lines (checked with complete turns)</text>
+<text x="1150.0" y="1189.0" font-size="11.5" xml:space="preserve" fill="#333">Orange: the Service Road's northbound line at Commerce Way moves</text>
+<text x="1150.0" y="1206.0" font-size="11.5" xml:space="preserve" fill="#333">back 4, clear of trucks turning left in from the boulevard.</text>
+<text x="1150.0" y="1223.0" font-size="11.5" xml:space="preserve" fill="#333">The others stay: trucks (9.5 wide) need the other lane for</text>
+<text x="1150.0" y="1240.0" font-size="11.5" xml:space="preserve" fill="#333">35-55 past them, too far to paint. Trucks turn in only when</text>
+<text x="1150.0" y="1257.0" font-size="11.5" xml:space="preserve" fill="#333">the street's mouth is clear, as box trucks do today.</text>
+<text x="1150.0" y="1274.0" font-size="11.5" xml:space="preserve" fill="#333"></text>
+<text x="1150.0" y="1291.0" font-size="12.5" xml:space="preserve" font-weight="700">Not needed now (grey)</text>
+<text x="1150.0" y="1308.0" font-size="11.5" xml:space="preserve" fill="#333">1  Star Laundry's corner, 18: only if rigs should also turn right</text>
+<text x="1150.0" y="1325.0" font-size="11.5" xml:space="preserve" fill="#333">   from Gateway Drive into the Service Road.</text>
+<text x="1150.0" y="1342.0" font-size="11.5" xml:space="preserve" fill="#333">2, 3  Sites 8 and 10 (not built): 15 and 20, drawn into those</text>
+<text x="1150.0" y="1359.0" font-size="11.5" xml:space="preserve" fill="#333">   sites when they are designed.</text>
+<text x="1150.0" y="1376.0" font-size="11.5" xml:space="preserve" fill="#333">4  Sawyer's corner, 15: a rig leaving the north arm turns left</text>
+<text x="1150.0" y="1393.0" font-size="11.5" xml:space="preserve" fill="#333">   (east) instead, which fits today.</text></svg>

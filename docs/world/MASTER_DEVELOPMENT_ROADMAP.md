@@ -328,14 +328,14 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; three corner changes for tractor-trailers Need approval; documentation only, not built)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; documentation only, not built)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
 a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
 from the real CDL skills test. The plan is
 [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), with the pictures
 [17-tractor-trailer-junctions.svg](westbridge/17-tractor-trailer-junctions.svg) (the corner
-changes, for approval), [16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg)
+changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-academy-yard.svg)
 (the yard) and [15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg)
 (the location).
 
@@ -353,16 +353,19 @@ changes, for approval), [16-transport-academy-yard.svg](westbridge/16-transport-
   - a fleet of 2 vans, 2 box trucks and 2 **city** tractor-trailers (a day cab with a 33-ft
     trailer) for Class A.
   - It all fits in 104 × 416; every move was checked with a truck turning simulator.
-- **Class A on Commerce Park's streets (Needs approval):** Class A shouldn't stay in the yard for
+- **Class A on Commerce Park's streets (Approved 2026-12-16):** Class A shouldn't stay in the yard for
   good.
   - Every left turn already fits a city tractor-trailer. On right turns its trailer runs onto the
     kerb at three square corners.
-  - Proposed: round those three corners and gate 2's corner (picture 17):
+  - Approved: round those three corners and gate 2's corner (picture 17):
     - Copper Spoon's corner (15);
     - WB Produce's corner (15);
-    - the Loop's bend (20; WB Produce's accessible stall moves one space north);
+    - the Loop's bend (20; WB Produce's accessible stall moves one space north, with a curb ramp to
+      the walkway, and the car park has one space fewer);
     - gate 2's corner (12, inside the academy).
-  - Lanes, lamps, trees, planting and buildings stay. No road changes until you approve.
+  - Buildings, landscaping, lamps, signage and Westbridge's character stay. The stop lines were
+    checked with complete turns: one moves back 4 and the rest stay, for your confirmation
+    (TRANSPORT_ACADEMY_PLAN.md section 3). Not built yet.
 - **Commerce Park's docks:** a city rig backs into the Service Road's docks when the dock opposite is
   empty. Site 10's docks should face a side truck court so rigs never back across a sidewalk.
 - **Several players at once:** stations are booked one player each. Moves through the court, gate 2

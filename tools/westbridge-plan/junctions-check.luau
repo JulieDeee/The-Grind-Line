@@ -80,7 +80,9 @@ export type Design = {
 	flares: { Rect },
 	gate2Extra: number?, -- studs the gate 2 opening is widened to the south
 	aprons: boolean?, -- private loading aprons count as drivable (dock moves only)
-	cars: { Rect }?, -- cars waiting at stop lines (solid: never touched)
+	cars: { Rect }?, -- cars waiting at stop lines (kept 1.5 from, like a lamp)
+	walks: { any }?, -- ground that becomes a kerbed island or walk (never run over): a Rect, and optionally
+	-- `within = { x, z, r }`, only the part of it within that circle
 }
 
 local function inFillet(f, x: number, z: number): boolean
@@ -114,7 +116,7 @@ function M.ground(design: Design, mask: { Rect }?): (number, number) -> (string?
 			end
 		end
 		for _, r in design.cars or {} do
-			if inR(r, x, z) then return "a car waiting at the stop line", 1 end
+			if inR(r, x, z) then return "a car waiting at the stop line", 2 end
 		end
 		if mask then
 			for _, r in mask do
@@ -132,6 +134,10 @@ function M.ground(design: Design, mask: { Rect }?): (number, number) -> (string?
 		if inR(M.COURT, x, z) or inR(M.COURT2, x, z) or inR(M.COURT3, x, z) then return nil, 0 end
 		for _, f in design.fillets do if inFillet(f, x, z) then return nil, 0 end end
 		for _, r in design.flares do if inR(r, x, z) then return nil, 0 end end
+		for _, w in design.walks or {} do
+			local c = w.within
+			if inR(w, x, z) and (not c or (x - c.x) ^ 2 + (z - c.z) ^ 2 <= c.r * c.r) then return w.name or "a new kerbed island", 1 end
+		end
 		for _, r in APRONS do
 			if inR(r, x, z) then
 				if design.aprons then return nil, 0 end
@@ -216,8 +222,29 @@ for _, f1 in { 1, 0.85, 0.7, 0.55 } do
 	end
 end
 
+-- How far a lane's centre line is to the right of the truck's rear axle (negative: to its left)
+local function rightOf(s: sim.State, axis: string, centre: number): number
+	local tx, tz = if axis == "x" then centre else s.x, if axis == "z" then centre else s.z
+	return (tx - s.x) * -math.sin(s.th) + (tz - s.z) * math.cos(s.th)
+end
+
+-- The lane recovery after a turn: an S (one arc, then the same arc the other way) that moves the
+-- truck sideways by `shift` onto its lane's line, then straight until the trailer is in line. `frac`
+-- is how hard the driver steers (1 = full lock).
+local function recovery(v: sim.Vehicle, shift: number, frac: number): { any }?
+	if math.abs(shift) <= 0.5 then return { { align = 80 }, { d = 10 } } end
+	local k = frac * math.tan(v.steer) / v.wb
+	local c = 1 - math.abs(shift) * k / 2
+	if c < 0 then return nil end -- more than a quarter turn each way: not a lane change
+	local deg = math.deg(math.acos(c))
+	local first, second = if shift > 0 then "R" else "L", if shift > 0 then "L" else "R"
+	return { G.arc(v, first, deg, frac), G.arc(v, second, deg, frac), { align = 80 }, { d = 10 } }
+end
+
 -- Finds the best way through a move: the clearance (>= 1.5 is clear), what limited it, and the poses.
-function M.move(v: sim.Vehicle, mv: any, design: Design)
+-- With opts.recover = { axis, centre }, the truck must also get back into its own lane after the
+-- turn (its centre within 1 of the lane's centre), which is the complete movement.
+function M.move(v: sim.Vehicle, mv: any, design: Design, opts: any?)
 	local b = mv.box
 	local grid = G.layers(b[1], b[3], b[2], b[4], 0.5, M.ground(design, mv.mask))
 	-- the search keeps the way through with the most clearance (a run stops being checked as soon
@@ -226,24 +253,57 @@ function M.move(v: sim.Vehicle, mv: any, design: Design)
 	local lat0, lat1 = mv.range[1], mv.range[2]
 	local s0 = mv.start
 	local tail = mv.tail or { { align = 150 }, { d = 15 } }
+	local rec = opts and opts.recover
 	for _, plan in PLANS do
 		for lat = lat0, lat1 + 1e-6, 1 do
 			for d0 = 0, 130, 2 do
 				local start = if mv.lat == "z" then sim.pose(s0[1], lat, s0[3]) else sim.pose(lat, s0[2], s0[3])
 				local prog = { { d = d0 + 1e-4 } }
 				for _, a in plan do table.insert(prog, G.arc(v, mv.dir, a[1], a[2])) end
-				for _, t in tail do table.insert(prog, t) end
-				local poses = sim.run(v, start, prog, 1)
-				local last = poses[#poses]
-				local e = if mv.finish[1] == "x" then last.x else last.z
-				local okEnd = e >= mv.finish[2] and e <= mv.finish[3]
-				-- turning into the academy, the truck has to fit the gate's opening
-				if mv.key == "D_left" then okEnd = last.x + (if v.wb2 then v.wb2 + (v.tro or 0) else v.ro) <= -599.5 and last.z - 4.75 >= -780 and last.z + 4.75 <= -734 end
-				if okEnd then
-					local c, what = G.clearance2(grid, v, poses, bestC)
-					if c > bestC then
-						bestC = c
-						best = { c = c, what = what, poses = poses, plan = plan, d0 = d0, lat = lat }
+				local runs = {}
+				if rec then
+					-- the turn, then each way of getting back into the lane: straight away or after 12
+					-- more (or once the trailer is in line), steering back gently, firmly or at full lock
+					for _, wait in { 0, 12 } do
+						local p2 = table.clone(prog)
+						if wait > 0 then table.insert(p2, { align = wait }) end
+						local turned = sim.run(v, start, p2, 1)
+						local mid = turned[#turned]
+						local shift = rightOf(mid, rec.axis, rec.centre)
+						for _, frac in { 0.5, 0.75, 1 } do
+							local back = recovery(v, shift, frac)
+							if back then
+								local more = sim.run(v, mid, back, 1)
+								local poses = table.clone(turned)
+								for i = 2, #more do table.insert(poses, more[i]) end
+								table.insert(runs, poses)
+							end
+						end
+					end
+				else
+					for _, t in tail do table.insert(prog, t) end
+					table.insert(runs, sim.run(v, start, prog, 1))
+				end
+				for _, poses in runs do
+					local last = poses[#poses]
+					local okEnd
+					if rec then
+						okEnd = math.abs(rightOf(last, rec.axis, rec.centre)) <= 1
+					else
+						local e = if mv.finish[1] == "x" then last.x else last.z
+						okEnd = e >= mv.finish[2] and e <= mv.finish[3]
+					end
+					-- turning into the academy, the truck has to fit the gate's opening
+					if mv.key == "D_left" then okEnd = last.x + (if v.wb2 then v.wb2 + (v.tro or 0) else v.ro) <= -599.5 and last.z - 4.75 >= -780 and last.z + 4.75 <= -734 end
+					if okEnd then
+						-- with opts.visit, every way through that fits is handed over (its clearance in full)
+						local visit = opts and opts.visit
+						local c, what = G.clearance2(grid, v, poses, if visit then math.min(bestC, 1.5) else bestC)
+						if visit and c >= 1.5 then visit(poses, c) end
+						if c > bestC then
+							bestC = c
+							best = { c = c, what = what, poses = poses, plan = plan, d0 = d0, lat = lat }
+						end
 					end
 				end
 			end
@@ -257,7 +317,7 @@ end
 -- The streets as built (no changes)
 M.TODAY = { fillets = {}, flares = {} } :: Design
 
--- The proposal (FOR APPROVAL): the three built corners rounded for city tractor-trailers, and gate 2's
+-- The approved changes (2026-12-16; not built): the three built corners rounded for city tractor-trailers, and gate 2's
 -- south corner rounded inside site 36 (not built). Sized by _size runs: the smallest radius that
 -- clears, plus about 1 to 2 studs.
 M.PROPOSED = { flares = {}, fillets = {
@@ -265,6 +325,10 @@ M.PROPOSED = { flares = {}, fillets = {
 	{ cx = -412, cz = -451, sx = -1, sz = -1, r = 15, name = "corner B (WB Produce's corner)" },
 	{ cx = -572, cz = -451, sx = 1, sz = -1, r = 20, name = "corner C (the Loop's bend at WB Produce's car park)" },
 	{ cx = -594, cz = -756, sx = -1, sz = 1, r = 12, name = "gate 2's south corner (inside site 36)" },
+}, walks = {
+	-- at C, what is left of the old accessible stall becomes a grass island, its kerb 1 back from the
+	-- new road edge (the curve, radius 20 round -552, -471)
+	{ x0 = -572, x1 = -557, z0 = -465, z1 = -456, within = { x = -552, z = -471, r = 19 }, name = "the grass island at C" },
 } } :: Design
 
 return M

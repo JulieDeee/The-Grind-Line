@@ -70,7 +70,7 @@ inventory to be approved.
 **Trucks (added 2026-12-16; see [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md) sections 3
 and 6):**
 - **In town:** city tractor-trailers (33-ft trailer), box trucks and vans. Three of Commerce Park's
-  square corners are proposed for rounding, for your approval (picture 17).
+  square corners and gate 2's corner are approved for rounding (2026-12-16, picture 17; not built).
 - **Between towns:** the Eastgate Connector and Brookhaven Road are designed for the 53-ft highway
   tractor-trailer from the start. Every junction and the entrance to a future freight terminal at
   a district's edge are checked for it before they're built.

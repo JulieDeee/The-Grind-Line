@@ -1,4 +1,4 @@
--- (FOR APPROVAL) Commerce Park's junctions for city tractor-trailers: the proposed corner changes.
+-- (APPROVED 2026-12-16, not built) Commerce Park's junctions for city tractor-trailers: corners A, B, C and G.
 -- Runs every turn in junctions-check.luau for a city tractor-trailer, a box truck and a van, on the
 -- streets as built and with the proposal, and draws the corners to scale with the checked paths.
 -- Planning only; nothing in the game reads this, and no road is changed.
@@ -170,13 +170,24 @@ end
 
 ------------------------------------------------------------------------------------------------
 local sh = sheet(1620, 1450)
-sh.text(20, 36, "Commerce Park's junctions for city tractor-trailers: three corners to round, for approval", 22, 'font-weight="700"')
+sh.text(20, 36, "Commerce Park's junctions for city tractor-trailers: corners A, B, C and G (approved 2026-12-16)", 22, 'font-weight="700"')
 sh.text(20, 60, "So Class A trucks can drive Commerce Park's streets as well as the academy's yard. Checked with the truck turning simulator on the streets as built in Grind Line Test (read 2026-12-16).", 12.5, 'fill="#444"')
-sh.text(20, 79, "City tractor-trailer: a day cab with a 33-ft trailer (45.5 long). Nothing is changed until you approve; drawn to scale, north is up.", 12.5, 'fill="#444"')
+sh.text(20, 79, "City tractor-trailer: a day cab with a 33-ft trailer (45.5 long). Approved, not built: nothing is changed yet. Drawn to scale, north is up.", 12.5, 'fill="#444"')
 
 local FIL = {}
 for _, f in PROP.fillets do FIL[f.name] = f end
 local fA, fB, fC, fG = PROP.fillets[1], PROP.fillets[2], PROP.fillets[3], PROP.fillets[4]
+
+-- The stop lines near the corners: x range, the line's z, which way the queue runs (+1 south), and
+-- how far it moves back with the changes
+local STOPS = {
+	{ x0 = -400, x1 = -388, z = -747.6, dir = 1, back = 4 }, -- the Service Road northbound, at Commerce Way
+	{ x0 = -412, x1 = -400, z = -457.4, dir = -1, back = 0 }, -- the Service Road southbound, at Gateway Drive
+	{ x0 = -412, x1 = -400, z = -792.4, dir = -1, back = 0 }, -- the north arm southbound, at Commerce Way
+	{ x0 = -594, x1 = -583, z = -452.4, dir = -1, back = 0 }, -- the Loop southbound, at its bend
+	{ x0 = -583, x1 = -572, z = -752.6, dir = 1, back = 0 }, -- the Loop northbound, at Commerce Way
+	{ x0 = -594, x1 = -583, z = -787.4, dir = -1, back = 0 }, -- the Loop southbound, north of Commerce Way
+}
 
 -- The streets and plots, drawn into any panel
 local function base(p, X0, Z0, X1, Z1, proposed)
@@ -221,6 +232,13 @@ local function base(p, X0, Z0, X1, Z1, proposed)
 	p.line({ { -583, -754 }, { -583, -451 } }, C.line, 1, 'stroke-dasharray="6 5"')
 	p.line({ { -400, -754 }, { -400, -451 } }, C.line, 1, 'stroke-dasharray="6 5"')
 	p.line({ { -400, -834 }, { -400, -786 } }, C.line, 1, 'stroke-dasharray="6 5"')
+	-- stop lines (as CommercePark.luau paints them). With the changes, the Service Road's northbound one
+	-- at Commerce Way moves back 4 (stopline-check.luau); the others stay.
+	for _, s in STOPS do
+		local back = if proposed then s.back else 0
+		p.rect(s.x0, s.z + s.dir * back - 0.4, s.x1, s.z + s.dir * back + 0.4, if back > 0 then C.removed else C.white)
+		if back > 0 then p.rect(s.x0, s.z - 0.4, s.x1, s.z + 0.4, "none", 'stroke="#ffffff" stroke-width="0.8" stroke-dasharray="2 2"') end
+	end
 	-- zebra crossings over the Service Road
 	for _, zc in { { -754, -749 }, { -456, -451 } } do
 		for x = -407, -393, 2.5 do p.rect(x, zc[1], x + 1.2, zc[2], C.white, 'opacity="0.9"') end
@@ -248,10 +266,27 @@ local function base(p, X0, Z0, X1, Z1, proposed)
 			p.dot(it.x, it.z, math.max(2.5, 1.2 * p.sc), C.sign, 'stroke="#fff" stroke-width="0.8"')
 		end
 	end
-	-- WB Produce's accessible stall: today at the corner; with the proposal, one space north
+	-- WB Produce's accessible stall: today at the corner (dashed); approved: one space north, with a
+	-- curb ramp to the walkway and its back line 1.5 in. What's left of the old stall becomes a grass
+	-- island, its kerb 1 back from the new road edge.
 	if proposed then
+		local function arc(rr, z0, z1)
+			local pts = {}
+			for i = 0, 24 do
+				local z = z0 + (z1 - z0) * i / 24
+				table.insert(pts, { -552 - math.sqrt(math.max(0, rr * rr - (z + 471) ^ 2)), z })
+			end
+			return pts
+		end
+		local island = arc(19, -465, -456)
+		table.insert(island, { -557, -456 })
+		table.insert(island, { -557, -465 })
+		p.poly(island, C.grass, 'stroke="#C9CCD1" stroke-width="1.2"')
 		p.rect(-571, -465, -557, -456, "none", 'stroke="#2E5FA8" stroke-width="1" stroke-dasharray="3 2"')
-		p.rect(-571, -474, -557, -465, "url(#acc)", 'stroke="#2E5FA8" stroke-width="1.2"')
+		p.rect(-571, -474, -569.5, -465, "#FFFFFF", 'opacity="0.6"')
+		p.rect(-569.5, -474, -557, -465, "url(#acc)", 'stroke="#2E5FA8" stroke-width="1.2"')
+		p.rect(-556, -471, -554, -468, "#EEF1F4", 'stroke="#2E5FA8" stroke-width="1"')
+		p.dot(-555.7, -469.5, math.max(1.5, 0.6 * p.sc), C.accessible)
 	else
 		p.rect(-571, -465, -557, -456, "url(#acc)", 'stroke="#2E5FA8" stroke-width="1.2"')
 	end
@@ -338,7 +373,7 @@ for i, cu in closeups do
 	local note = if res and res.ok then "it fits" else "check failed"
 	sh.text(left, top + CW * CS + 16, string.format("Blue: the checked path with the change (%s).", note), 10.5, 'fill="#333"')
 	if cu[1] == "G" then sh.text(left, top + CW * CS + 31, "Red: out of gate 2, right onto the Loop south.", 10.5, 'fill="#333"') end
-	if cu[1] == "C" then sh.text(left, top + CW * CS + 31, "Hatched: the accessible stall, one space north.", 10.5, 'fill="#333"') end
+	if cu[1] == "C" then sh.text(left, top + CW * CS + 31, "Blue: the accessible stall, one space north; green: the island.", 10.5, 'fill="#333"') end
 	if cu[1] == "A" or cu[1] == "B" then sh.text(left, top + CW * CS + 31, "The crossing stays in line, out to the new kerb.", 10.5, 'fill="#333"') end
 end
 
@@ -384,24 +419,23 @@ sh.text(20, y + 8, "kerb: the trailer's wheels run onto the kerb by up to half a
 -- Notes ----------------------------------------------------------------------------------------------
 local nx, ny = 1150, TY + 4
 local notes = {
-	{ "What would change (for approval)", true },
-	{ "A  Copper Spoon's corner: the kerb rounded to 15 (13 is the least", false },
-	{ "   that fits). The sidewalk follows the curve; the crossing stays", false },
-	{ "   in line and is about 7 longer; its kerb ramp is rebuilt.", false },
-	{ "B  WB Produce's corner: rounded to 15 (14 the least). The same", false },
-	{ "   crossing change. The direction sign, lamp and stop line stay.", false },
-	{ "C  The Loop's bend: rounded to 20 (18 still touches). The", false },
-	{ "   accessible stall moves one space north with its sign and", false },
-	{ "   symbol; WB Produce's car park has one space fewer. The", false },
-	{ "   store, its corner door, canopy and forecourt are untouched.", false },
-	{ "G  Gate 2's south corner rounded to 12, in the academy's own", false },
-	{ "   frontage walk (approved, not built): no existing road.", false },
+	{ "What changes (approved 2026-12-16; not built)", true },
+	{ "A  Copper Spoon's corner rounded to 15. The sidewalk follows the", false },
+	{ "   curve; the crossing stays in line, about 7 longer.", false },
+	{ "B  WB Produce's corner rounded to 15; the same crossing change.", false },
+	{ "   The direction sign, lamp and stop line stay.", false },
+	{ "C  The Loop's bend rounded to 20. The accessible stall moves one", false },
+	{ "   space north with a curb ramp to the walkway, its back line", false },
+	{ "   1.5 in; the rest of the old stall becomes a grass island.", false },
+	{ "   One regular space fewer. Tight for a rig: drive it when built.", false },
+	{ "G  Gate 2's south corner rounded to 12, inside the academy.", false },
 	{ "", false },
-	{ "What stays", true },
-	{ "Lane widths, centre lines, lamps, trees, planting, Copper Spoon's", false },
-	{ "canopy, every building and every other sidewalk and crossing.", false },
-	{ "Stop lines: set back where a rig turns in (paint only), so a", false },
-	{ "waiting car is clear of its swing; sized with the detailed design.", false },
+	{ "Stop lines (checked with complete turns)", true },
+	{ "Orange: the Service Road's northbound line at Commerce Way moves", false },
+	{ "back 4, clear of trucks turning left in from the boulevard.", false },
+	{ "The others stay: trucks (9.5 wide) need the other lane for", false },
+	{ "35-55 past them, too far to paint. Trucks turn in only when", false },
+	{ "the street's mouth is clear, as box trucks do today.", false },
 	{ "", false },
 	{ "Not needed now (grey)", true },
 	{ "1  Star Laundry's corner, 18: only if rigs should also turn right", false },
