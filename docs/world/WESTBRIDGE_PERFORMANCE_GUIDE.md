@@ -54,6 +54,10 @@ inside its warehouse.
 | Lakeside warehouse | −289, 9, −721 | −335, 4, −690 (the racks, storage and staging lanes, from the table storage end; since version 43) |
 | Lakeside showroom | −264, 7.5, −726 | −277, 3, −714 (the wedding display, from the entrance; since version 43) |
 | Lakeside planning studio | −262, 17, −715 | −276, 13, −722 (the planning table and the materials board, upstairs; since version 45) |
+| Junction entrance | −252, 7, −772 | −252, 6, −800 (north from Commerce Way to the forecourt and the counter; since version 48) |
+| Junction warehouse | −284, 9, −809 | −245, 4, −842 (across the dock aisle, racks and sort floor from the drivers' room corner; since version 48) |
+| Junction truck court | −385, 10, −828 | −300, 4, −830 (east from the Service Road's arm to the four docks; since version 48) |
+| Junction control room | −227.6, 19.3, −813.4 | −237, 12.5, −820.5 (the control desks and the window over the sort floor, upstairs; since version 48) |
 
 ## How to run it
 
@@ -77,6 +81,69 @@ SceneryController, the fountain's method). Star Laundry's steam is the first. Ne
 same tag.
 
 ## Results
+
+### Version 48 (2026-12-17): Junction Freight & Parcel built (for review)
+
+**The budget, set before construction:** 2,000–2,500 parts (the concept said about 2,000; the
+operational requirements added the dock equipment, the destination lanes, the exception area and
+the staff rooms), at most 16 lights and none casting a shadow, no new textures or generated meshes
+(the trucks are the academy's, the van the game's, the trees the store's), repeated models for
+racks, cages, parcels and vehicles, and every sign's lettering on the distance rule.
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 37,593 (+2,313 since version 46) | 10,215 | 443 | 43 (all in Maplewood) |
+| Westbridge | 23,776 (+2,314) | 4,703 | 314 | **0** |
+| Commerce Park | 17,721 (+2,311) | 2,427 | 234 | 0 |
+| **Junction** | **2,320** | 301 | **16** | **0** |
+
+- **Junction by section:** Site 505 (250 of the meshes: the hedge, trees and planting; 1 light,
+  the courier canopy); Shell 351
+  (1 light, the entrance canopy); Docks 202 (2: the dock canopy and the drivers' room); Warehouse
+  383 (6 high bays); Sort 368 (none: the high bays light it); Office 334 (6: two panels downstairs,
+  the stair pendant, three panels upstairs); Fleet 177 (the rig, box truck, van and two cargo
+  bikes). Within the budget.
+- **Images:** no new images. 119 surface appearances use 4 existing image ids (the store trees);
+  65 lettering panels, all on the distance rule.
+
+**Rendering** (one playtest, `PerfViews.luau` with the four Junction views; shadows apart):
+
+| View | Triangles | Draw calls | Shadow draw calls | At version 46 |
+|---|---|---|---|---|
+| Service Road, the docks | 1,013,603 | 284 | 661 | 278 |
+| Commerce Park from above | 2,418,363 | 670 | 615 | 613 |
+| Brightwater entrance | 368,436 | 282 | 0 | 279 |
+| Copper Spoon entrance | 1,022,428 | 396 | 411 | 347 |
+| Lakeside entrance | 3,132,743 | 454 | 875 | 462 |
+| **Junction entrance** | 77,439 | 146 | 563 | new |
+| **Junction warehouse** | 29,040 | 133 | 684 | new |
+| **Junction truck court** | 1,297,118 | 264 | 801 | new |
+| **Junction control room** | 39,816 | 151 | 659 | new |
+
+- **Junction's own views** are 133–264 draw calls, well under the 600 reference point. The truck
+  court's 1.3 million triangles are the long view west across the court (Sawyer, the trees and the
+  Commons beyond), as at the Lakeside entrance.
+- **Junction's share of the other views**, measured by hiding it in the playtest (the same method
+  as Lakeside): from above **+27** draw calls (Lakeside added about 57, the academy about 93); the
+  Copper Spoon entrance **+43**, 37 of them its lettering: the logo, name and DOCKS 1–4 on the dock
+  face look west toward the Copper Spoon and keep no limit under the distance rule, like the
+  academy's big lettering. Every other view moved by no more than Studio's difference between two
+  runs (about ±20: the Lakeside entrance read 454 and 407 in two runs with nothing changed).
+  "From above" at 670 is over the 600 reference point (context, not pass or fail); Junction's part
+  of it is small.
+- **Triangles from above** rose 1.77 → 2.42 million; hiding Junction brings the view to 1.80, so
+  about 0.6 million are Junction's, almost all its store trees and hedge seen from the air.
+- **Memory** (Studio, comparison only): textures 268 MB (264 at version 46: the same images,
+  Studio's variation between runs); 74,563 instances on the player's side.
+- **Lighting:** 16 lights, none casting a shadow. Every office, corridor, stair and workstation is
+  in range of at least two lights (the high bays light the sort floor and reach the office through
+  its glazing); the lowest readings are the drivers' check-in and the ground-floor WC, both lit as
+  seen in the screenshots.
+- **Log:** only Studio's usual data-store notices, the known asset-type notice from an avatar item,
+  and the "Removed invalid attribute" builder notes (technical cleanup list). Nothing from
+  Junction.
+
+**On your phone:** outstanding until tested on a physical device (testing checklist Q1).
 
 ### Phone playtest, 2026-12-17 (your readings, on the bicycle)
 

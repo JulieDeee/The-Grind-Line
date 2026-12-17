@@ -33,6 +33,10 @@ local VIEWS = {
 	{ "Academy entrance", Vector3.new(-612, 7, -855), Vector3.new(-647, 6, -855) },
 	{ "Academy warehouse", Vector3.new(-652, 9, -786), Vector3.new(-684, 4, -822) },
 	{ "Academy yard", Vector3.new(-600, 16, -745), Vector3.new(-660, 2, -560) },
+	{ "Junction entrance", Vector3.new(-252, 7, -772), Vector3.new(-252, 6, -800) },
+	{ "Junction warehouse", Vector3.new(-284, 9, -809), Vector3.new(-245, 4, -842) },
+	{ "Junction truck court", Vector3.new(-385, 10, -828), Vector3.new(-300, 4, -830) },
+	{ "Junction control room", Vector3.new(-227.6, 19.3, -813.4), Vector3.new(-237, 12.5, -820.5) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

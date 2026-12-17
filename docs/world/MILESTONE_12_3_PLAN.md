@@ -12,7 +12,9 @@ below; pictures 13–14). Version 42 adds the approved lettering draw distances 
 (section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
 18–19), **built in version 43**, finished and corrected in versions 45 and 46, and **approved as
 built on 2026-12-17** (your final approval, below; tag `checkpoint-12-3-lakeside-approved`). Site
-10's concept, **Junction Freight & Parcel**, is ready for your review (below; pictures 20–21). The WB
+10, **Junction Freight & Parcel**, was approved for construction on 2026-12-17 (pictures 20–21)
+and is **built in version 48, for your review** (below, "Site 10 built"; tag
+`checkpoint-12-3-junction`). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1485,6 +1487,120 @@ name.
 - four docks (dock 4 backed in from the mirror side only), or three, all backed in on the
   driver's side.
 
+**Site 10 built: Junction Freight & Parcel (version 48, 2026-12-17), for your review.** The concept
+was approved for construction on 2026-12-17, subject to operational requirements. The clearance
+checks passed before building, and the build was checked again as built. Built in Grind Line Test
+in seven sections (`tools/westbridge-build/Junction.luau`; the layout is `P.BUILD` in
+`tools/westbridge-plan/logistics-plan.luau`).
+
+*Built as approved:*
+- the name, logo, Titillium Web lettering and the red, graphite, steel grey and white palette; the
+  hub (66 × 60, parapet at 32) with the two-storey glass office at its south-east corner;
+- the monument, the planted strip, hedge and trees, the forecourt with the parcel lockers and
+  bicycle parking;
+- Junction's own fleet in its livery, parked: the day cab and pup at dock 1, the box truck at
+  dock 3, a van at stand A, two cargo bikes. Player businesses stay separate: the hub isn't
+  ownable, stand B and courier bays B1–B2 are marked for independent couriers to rent later, and
+  stand A and bays A1–A2 are Junction's.
+
+*The truck court and docks:* the court is 96 from the dock face to the arm. Four docks: 1–2
+INBOUND, 3–4 OUTBOUND. Each has a dock leveler, rubber bumpers, a dock seal, wheel chocks and
+red/green signal lights, under a steel canopy. The commercial truck entrance (the Service Road's
+north arm) and the courier entrance (Commerce Way, east end) are separate. Signs, stop lines,
+COURIER LANE · KEEP CLEAR across the court's north end, and a safety rail along the well.
+
+*The ground floor, a distribution hub:*
+- the public parcel counter (weighing, scanning, labelling, collection) with its queue and the
+  pickup window for stand C;
+- freight receiving and inspection, inbound and outbound staging, the pallet cross-dock lanes;
+- the induction conveyor and scan arch, the sorter, and ten destination lanes with roll cages:
+  Maplewood, Westbridge Commons, Commerce Park, Motor Row, Downtown, Residential homes, Other
+  towns, two spare lanes (Brookhaven, Wellington and Crownridge take them, from one table in the
+  builder), and Collections;
+- the high racks (four levels, a 16-wide aisle), the forklift bay, and pallet jack parking between
+  the docks;
+- courier bays A, B and C and the load-out doors onto the courier stands;
+- the drivers' check-in room, reached from the truck well by its own steps, the exception area,
+  a ground-floor WC, and marked walkways behind rails, with one marked crossing.
+
+The conveyors, lanes and bays carry attributes for later gameplay (`Conveyor`, `Direction`,
+`Destination`, `LaneNumber`, `Operational = false`) and the belts are tagged, so interactive sorting
+can be added without rebuilding. Nothing moves.
+
+*The upper floor:* the control room with its window over the sort floor, the manager's office,
+the breakroom with lockers and a kitchenette, the training room, a WC and the lift. The stair is
+built with the shared stair builder (two flights of 8 risers of 0.59 on 1.10 goings, and a
+landing). The stairwell, corridors, offices and workstations are lit from the start with 6 plain
+lights; none casts a shadow.
+
+*Checked before building* (`tools/westbridge-plan/junction-checks.luau`, the academy's simulator,
+with the real vehicles as built):
+- Every dock was checked with trucks at the other three:
+  - the box truck backs onto docks 1–2 from the driver's side and docks 3–4 from the mirror side;
+  - the day cab and pup backs onto docks 1–2 from the driver's side, dock 3 from either side and
+    dock 4 from the mirror side;
+  - each stays 1.6 clear of the hub, the walls and the neighbouring truck.
+- Docked, the van reaches 21.5 from the dock face, the box truck 32.4 and the pup 41.1.
+- **Sawyer:** its trucks swing over x −388 to −360 of the court, and Junction's docked trucks reach
+  x −333 at most, so a docked truck at either business never blocks the other. Setting up, a
+  Junction truck reaches x −384 for a few seconds: one truck manoeuvres there at a time (testing
+  checklist Q-D5).
+- **Reversing:** no reversing path crosses the courier lane, the forecourt or a walkway. Drivers
+  walk up their own steps out of the well, clear of the docks.
+- **Forklifts** (the shared forklift, 3.9 × 10.9 with its forks, simulated turning and carrying
+  real pallets): all 23 movements are at least 0.5 clear:
+  - the aisle is 16.0 wide (12.1 is the least the stacking turn needs);
+  - every rack slot on all four levels, in and out;
+  - into all four docks and the trailers;
+  - the cross-dock lanes, receiving, and the parking bay.
+  - The only place a forklift path meets a walkway is the marked crossing, where forklifts give
+    way.
+  - Measured on the built racks:
+    - the beams are at 6.3, 12.4 and 18.5;
+    - the stored loads clear the beam above by 0.65 to 1.53, enough to lift each pallet off its
+      beam;
+    - the top loads (23.8) are 4.2 under the high-bay lights and 5 under the roof;
+    - the forklift's lowered mast (7.9) passes the dock doors (10.8).
+
+*Checked as built (real character playtests in Studio):*
+- **Walked by a character:**
+  - from the street through the lobby, behind the counter, up both flights of the stair to the
+    upper floor, into every room, and down again;
+  - out to the sort floor;
+  - the ground-floor WC;
+  - the dock floor and the receiving door;
+  - from the truck well up the drivers' steps to the check-in screen and back;
+  - Commerce Way's sidewalk to the parcel lockers and the bicycle parking;
+  - the courier lane, the courier stands and the rear lane behind the docks.
+- **Fixed during these checks:**
+  - every doorway is now 3.0 wide (2.9 clear past an open door);
+  - the drivers' door was opened and its glass panel made walk-through;
+  - the drivers' steps were widened to 3.0 between the guard and the wall (at 2.0 a character
+    couldn't climb them);
+  - the counter's staff pass is now 3.2;
+  - the trucks' tyres rest on the pad, and the van sits on the lane.
+- **Grass in the truck well, found in play and fixed:** when the game starts, the grass service
+  lays bladeless ground 4 deep under every "no grass" marker. The marker over the well filled it
+  to the court's level, so the docked trucks sat in lawn. Junction's markers now go round the
+  well, and the well stays concrete in play. **Sawyer, Star Laundry and Lakeside have the same
+  marker over their wells** (found while checking this, not changed: section 10, decision 9).
+- **Lighting:** 16 lights in the whole building (the budget), none casting a shadow; every room
+  and workstation is in range of at least two.
+
+*Performance (budget set before building: 2,000–2,500 parts, at most 16 lights, no shadows, no new
+textures):* 2,320 parts, 301 meshes, 16 lights, none casting a shadow, no new images. Its own
+views are 133–264 draw calls. Junction adds about 27 draw calls to the view from above and 43 at
+the Copper Spoon entrance (its big dock-face lettering, which keeps no limit under the distance
+rule). Details are in section 7 and WESTBRIDGE_PERFORMANCE_GUIDE.md.
+
+*Reusable equipment saved:* the roll cage, the parcel locker bank, a conveyor section, the wheel
+chock and the cargo bike (ASSET_LIBRARY.md).
+
+*Not built, as instructed:* no jobs, certifications, interactive vehicles, payouts, XP, business
+ownership or other gameplay. No `JobType` anywhere: the service points use the inert place
+`JunctionFreight`. The career paths (several players on separate assignments at once) are noted
+on the stations' attributes for later.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -2187,6 +2303,33 @@ call or message at a time:
     final approval" above.
   - **The phone check** on a physical device is still outstanding.
   - **Tag:** `checkpoint-12-3-lakeside-approved`.
+- **Version 48 (2026-12-17), Junction Freight & Parcel built, for review** (version 47 was another
+  save, not this building's):
+  - **Junction:** 2,320 parts (Site 505, Shell 351, Docks 202, Warehouse 383, Sort 368, Office
+    334, Fleet 177), 301 meshes and 16 lights, none casting a shadow; no new images. Within the
+    budget set before building (2,000–2,500 parts, at most 16 lights).
+  - **Westbridge:** 23,776 parts, 4,703 meshes and 314 lights, none casting a shadow. **Commerce
+    Park:** 17,721 parts and 234 lights. **The whole map:** 37,593 parts, 10,215 meshes and 443
+    lights (43 casting shadows, all in Maplewood).
+  - **Draw calls** (one playtest, shadows apart; version 46 in brackets): the Junction entrance
+    146, its warehouse 133, the truck court 264, the control room 151 (all new views); from above
+    670 (613), of which Junction's about 27; the Copper Spoon entrance 396 (347), of which
+    Junction's about 43, mostly its dock-face lettering, which keeps no limit under the distance
+    rule. Other views within Studio's difference between runs.
+  - **Triangles:** Junction's own views 0.03–0.08 million inside and at the entrance; the truck
+    court 1.3 million (the long view west across the court). From above, 2.42 million; about 0.6
+    million of it is Junction's trees and hedge.
+  - **Memory** (Studio, comparison only): textures 268 MB (264 at version 46: the same images,
+    Studio's variation between runs).
+  - **Playtest:**
+    - walked by a real character from the street, through the building, up and down the stair,
+      into every room, and from the truck well up the drivers' steps;
+    - the clearance checks rerun as built: every dock with its neighbours occupied, and 23 of 23
+      forklift movements pass;
+    - 279 tests pass;
+    - the server and player logs show nothing from Junction.
+  - **The phone check** on a physical device is still outstanding (testing checklist Q1).
+  - **Tag:** `checkpoint-12-3-junction`.
 - **After each major building** the cumulative counts (Westbridge, the whole map, Commerce Park
   and the building itself) are reported with its review (asked 2026-12-16), with geometry, memory,
   draw calls and lighting measured as in
@@ -2224,7 +2367,7 @@ device and stays open for every building until then.
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks); the maple, the black tablecloth and the stair builder's upright ends (version 46) | **Yes, as built** (2026-12-17, version 46: the maple at 70%, the black tablecloth added) | Versions 43, 45 and 46 | `checkpoint-12-3-lakeside-built`, `checkpoint-12-3-lakeside-approved` | Outstanding |
-| 10 | Commercial logistics and warehousing (Junction Freight & Parcel, proposed) | For your review (2026-12-17, pictures 20–21) | — | — | — | — | — | — |
+| 10 | Junction Freight & Parcel (commercial logistics and warehousing) | Approved for construction 2026-12-17 (pictures 20–21), with operational requirements | Version 48 (checked before and as built: docks, Sawyer's strip, forklifts, character access, lighting) | — | — | Version 48 | `checkpoint-12-3-junction` | Outstanding |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 
 Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It was built
@@ -2236,7 +2379,9 @@ built, the counts, where it differs from the plan, and the open crosswalk questi
 - **Phone tests on a physical device:** kept in the master testing checklist, Part Q (each
   finished building, Westbridge's streaming, the lettering distances).
 - **Rules for the commercial delivery gameplay:** Sawyer's trailer pickups enter northbound only and
-  its largest box trucks use dock 2 (master testing checklist, Q-D).
+  its largest box trucks use dock 2; Junction's docks each have the side a truck backs in from, the
+  court's west strip is shared with Sawyer one truck at a time, and the courier lane stays clear
+  (master testing checklist, Q-D).
 - **Phone performance:**
   - Maplewood's (B1);
   - Westbridge's: streaming setting A measured with a full-size stand-in Westbridge (about
@@ -2271,3 +2416,13 @@ built, the counts, where it differs from the plan, and the open crosswalk questi
    Service Road's northbound stop line at Commerce Way moves back 4; the rest stay. Built with the
    academy (version 43, 2026-12-17). The crosswalk over the Loop at Commerce Way waits for a
    decision.
+9. **Grass in Sawyer's, Star Laundry's and Lakeside's truck wells (found 2026-12-17 while checking
+   Junction; not changed).** When the game starts, the grass service lays bladeless ground 4 deep
+   under every "no grass" marker. These three buildings have a marker over their truck well, so in
+   play each well fills to the court's level with lawn: the concrete pad and ramp disappear, a
+   player there walks on grass at street level, and Lakeside's parked box truck sits sunk in it
+   (seen in a Studio playtest on 2026-12-17; Sawyer's measured the same). It shows only in play,
+   not in Studio's edit view. Junction's well had the same problem and is fixed (its markers go
+   round the well). The fix for the other three is the same one-line change to each builder and a
+   rebuild of each building's Site section; nothing visible changes outside the wells. Sawyer,
+   Star Laundry and Lakeside are closed to changes, so this waits for your go-ahead.
