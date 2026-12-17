@@ -1860,6 +1860,28 @@ local function assetSize(kind)
 	return s
 end
 
+-- The pup's box is the generated box truck's cargo box taken off its cab, and the cab carried the
+-- box's front, so the box was open at the front: from beside the cab you could see into it and out
+-- through its far side (your phone playtest, 2026-12-17). This closes it with a flat front wall in
+-- the box's off-white, from the floor to the roof, set 0.9 back so the box's front frame stands
+-- proud of it (nearer, the frame's edges came through it). The landing legs mark the front.
+-- Run on the asset in GrindLineAssets (so every builder's pups get it) and on each placed pup.
+function AC.closePupFront(pup)
+	local box = pup and pup:FindFirstChild("CargoBox")
+	if not box or pup:FindFirstChild("FrontWall") then return nil end
+	local leg = pup:FindFirstChild("LandingLeg")
+	local sgn = (leg and box.CFrame:PointToObjectSpace(leg.Position).Z > 0) and 1 or -1
+	local fp = pup:FindFirstChild("FloorPlate")
+	local y0 = fp and (box.CFrame:PointToObjectSpace(fp.Position).Y + fp.Size.Y / 2) or (1 - box.Size.Y / 2)
+	local y1 = box.Size.Y / 2 - 0.25
+	local w = Build.part(pup, "FrontWall", V(box.Size.X - 0.4, y1 - y0, 0.15),
+		box.CFrame * CFrame.new(0, (y0 + y1) / 2, sgn * (box.Size.Z / 2 - 0.9)),
+		{ color = rgb(228, 230, 229), finish = { material = Enum.Material.SmoothPlastic }, collide = false })
+	w.CanQuery = false
+	w.CanTouch = false
+	return w
+end
+
 -- A tractor-trailer: the day cab coupled to the 28-ft pup, its tail at `tail`, its front facing
 -- `facing`. The pup's front sits the cab's TrailerFrontFromFront (11.5) behind the cab's front, its
 -- kingpin over the fifth wheel, 2 clear of the back of the cab: 39.5 long in all.
@@ -1876,6 +1898,7 @@ local function rig(parent, tail, facing, n)
 	m:SetAttribute("Length", math.floor((ps.Z + couple) * 10 + 0.5) / 10)
 	prop(m, "AcademyDayCab", cabFront - facing * (cs.Z / 2), facing, nil, "solid")
 	local pup = prop(m, "AcademyPup", t + facing * (ps.Z / 2), facing, nil, "solid")
+	AC.closePupFront(pup) -- (the asset has its front wall already; this covers an older copy)
 	local box = pup and pup:FindFirstChild("CargoBox")
 	if box then
 		local side = V(-facing.Z, 0, facing.X)
