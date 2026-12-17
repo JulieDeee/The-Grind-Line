@@ -11,7 +11,8 @@ Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Buildi
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
 (section 7). Site 8, **Lakeside Event Rentals**, was **approved on 2026-12-17** (below; pictures
 18–19), **built in version 43**, finished and corrected in versions 45 and 46, and **approved as
-built on 2026-12-17** (your final approval, below; tag `checkpoint-12-3-lakeside-approved`). The WB
+built on 2026-12-17** (your final approval, below; tag `checkpoint-12-3-lakeside-approved`). Site
+10's concept, **Junction Freight & Parcel**, is ready for your review (below; pictures 20–21). The WB
 Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
@@ -1351,6 +1352,139 @@ branded vehicles, and asked for six corrections. Nothing else was redesigned.
   46, these final corrections (Lakeside and the event library only).
 - **Not changed:** no jobs, pay, XP or progression; the phone test stays outstanding.
 
+**Site 10, the logistics hub: concept for review (2026-12-17).** Pictures 20 and 21 (table below)
+show the street and dock fronts, the brand, the site plan with every vehicle route and each dock's
+back-in, the ground floor with the parcel flow, and the office's upper floor. Nothing is built
+until you approve.
+
+*The business.* A parcel and freight hub. Freight comes in by truck from the freight terminal at
+the district's edge (highway rigs never come into Commerce Park), is sorted, and goes out by van,
+car and cargo bike to Commerce Park, the Commons, Maplewood and later Downtown and the homes.
+Pallets for other businesses are cross-docked to box trucks, and some goods are stored on racks
+(the warehousing).
+
+*Name and brand:*
+- **Name:** Junction Freight & Parcel: the place where freight from the roads between towns meets
+  and goes out as local deliveries. Plainer alternatives: Commerce Way Freight & Parcel, or
+  Northside Freight & Parcel.
+- **Logo:** "the junction": three routes meeting and leaving as one arrow, white on a red square.
+- **Font:** Titillium Web Bold, in capitals. It's built into Roblox, and no other Westbridge
+  business uses it.
+- **Colours:** Junction red (the brand, as in the approved visual direction's red band), graphite,
+  steel grey, white and concrete; safety yellow only for dock and yard markings. No neighbour's
+  brand is red.
+
+*Architecture (picture 20):*
+- **The hub:** 66 × 60, a parapet at 32 and 28 clear inside: the tallest building in Commerce Park.
+  The truck court takes the room the greybox gave the building, so its footprint is smaller than
+  Keystone's. Steel-grey ribbed cladding (Keystone's material, lighter) on a 3.6-high concrete
+  plinth, a red parapet band, a band of high windows, and the name on the street face and on the
+  dock face (toward the Service Road).
+- **The office:** two storeys (upper floor at 11) in the hub's south-east corner, glazed floor to
+  ceiling on both street faces in graphite frames, with a red band between the floors. The
+  entrance and PARCEL COUNTER are under a red canopy.
+- **The docks:** four on the west face, 14 apart, doors 9 × 10.8, in a truck well 3.8 deep along
+  the face (a 20 level pad and a 20 ramp, as at WB Produce). Red shelters, a big number over each
+  door, bumpers, dock lights and a steel canopy. Docks 1–2 INBOUND, 3–4 OUTBOUND.
+- **The courier canopy:** a steel canopy 13 high along the hub's east face over van stands A and
+  B; stand C is at the office's counter window (cars and cargo bikes). The load-out doors open
+  onto the stands at ground level.
+- **A red monument** in the forecourt. The forecourt has the parcel lockers, a bicycle rack and
+  two trees.
+- **Landscaping:** a planted strip, a low wall and street trees along Commerce Way in front of the
+  court; a hedge and a row of trees along the back, toward the park buffer and the apartments
+  (site 28). No existing tree changes.
+
+*Site layout and routes (picture 21):*
+- **Trucks use the Service Road, like every Commerce Park delivery.** They turn into the north arm
+  at corner 3 (rounded to 20, approved), drive into the court and back onto a dock; they leave
+  the same way. No truck crosses a sidewalk, uses the courier entrance or backs on a road.
+- **The truck court: 96 from the dock face to the arm** (your minimum is 95). It stays open to the
+  arm along its whole west side, with no kerb, fence, post or parked trailer, so it is also the
+  open strip Sawyer's trucks swing over (12–28) when they back into Sawyer's well.
+- **Couriers (cars and vans) have their own entrance:** in from Commerce Way at the site's east
+  end (in only), north under the canopy to stands A–C, then west along an 18-wide rear lane
+  behind the hub, across the court's north end (painted COURIER LANE · KEEP CLEAR; no truck
+  stands there), round the turning circle and out by the Service Road.
+- **On foot and by bicycle:** from Commerce Way's sidewalk to the forecourt, the entrance, the
+  lockers and the counter window. No walking or cycling route crosses the court or the courier
+  lane's loop.
+- **Drivers** check in at a window at the hub's south-west corner, reached along the planted
+  strip, not through the docking area.
+
+*Truck and van checks (planning, before your review: `tools/westbridge-plan/logistics-checks.luau`,
+the academy's simulator):*
+- **Day cab and 28-ft pup,** trucks docked either side: docks 1–3 back in on the driver's side
+  (the driver can see the trailer); dock 4, nearest Commerce Way, only from the mirror side. Each
+  reaches 80 from the dock face, 16 short of the arm, so no truck backs on a road. A docked pup
+  reaches 42.
+- **Box truck (35 long):** docks 1–2 on the driver's side, docks 3–4 from the mirror side. The
+  delivery rules can book box trucks to docks 1–2 first (testing checklist Q-D).
+- **Van:** turns from the courier lane into the rear lane with 2 clear.
+- **The academy's estimate of "about five docks"** assumed the court ran the site's full depth;
+  the rear courier lane and the planted strip along Commerce Way leave room for four. That keeps
+  cars and vans out of the docking area.
+- **Before building,** as for Lakeside: each truck's whole approach from the arm, with the well's
+  walls, checked in Studio.
+
+*Operations (picture 21, the parcel flow):*
+1. **Freight in** at docks 1–2 (pups and box trucks).
+2. **Induction:** parcels onto the belt.
+3. **The sorter** (the Level 11 parcel sort: the right parcel into the right zone lane).
+4. **Zone lanes** for Maplewood, the Commons, Commerce Park, Downtown, the homes and other towns,
+   each filling cages for a round.
+5. **Load-out:** cages roll out to van stands A–B, the counter window C (cars, cargo bikes) and the
+   parcel counter (customers collecting).
+6. **Pallets** for Commerce Park and other towns cross the floor to the outbound docks 3–4
+   (Lakeside's event kits for other towns, Keystone's overflow, Sawyer's special orders).
+
+Also on the plan:
+- high racking for stored goods, two rows either side of a 13-wide aisle open to the dock area;
+- a forklift bay with charging;
+- courier bays along the east wall (rented to a player's courier business later);
+- the drivers' room;
+- the overhead walkway above the sorter (seen, not used).
+
+Forklifts stay inside: the dock area, the racking aisle and the pallet lanes, never the sort, the
+courier bays or outside.
+
+*The office's upper floor:*
+- the control room, with a window over the sort floor;
+- the manager's office;
+- the staff room with lockers;
+- a training room;
+- WCs;
+- the stair (built with the shared stair builder) and a lift.
+
+*Working with the rest of Westbridge* (future gameplay; each part comes to you with its level, and
+no pay, XP or progression changes now):
+- goods in for every Commerce Park business and the Maplewood shops;
+- Spoke & Pedal (Mr. Cooper): parts parcels by cargo bike (Level 11);
+- Lakeside: new stock in, event kits for venues in other towns cross-docked;
+- Keystone and WB Produce: dry goods and overflow storage (nothing chilled);
+- Sawyer: special orders, and the open strip across the arm;
+- the academy: its Class A graduates drive the pup shuttle from the freight terminal;
+- a player's courier business (15): rents a courier bay and a stand.
+
+*Vehicles and livery:* the courier ladder as planned: cargo bike (11), car (12), van (13), box
+truck (18), plus the hub's day cab and pup. White bodies with a red band, the junction and the
+name.
+
+*Budget:*
+- about 2,000 parts and at most 16 lights, none casting a shadow;
+- repeated models for racks, cages, parcels and vehicles;
+- every sign's lettering gets its draw distance automatically (`WB.finish`);
+- measurements before and after, in section 7.
+
+*For your review:*
+- the name, or one of the alternatives;
+- the brand, font and colours;
+- the architecture;
+- the site layout and routes: trucks by the Service Road, couriers in from Commerce Way, four docks;
+- the operations layout;
+- four docks (dock 4 backed in from the mirror side only), or three, all backed in on the
+  driver's side.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -1427,6 +1561,8 @@ distribution contracts.
 | [14-building-supplies-layout.svg](westbridge/14-building-supplies-layout.svg) | Sawyer Lumber: site plan with every vehicle route, entries and exits, the ground plan and departments |
 | [18-event-rental-concept.svg](westbridge/18-event-rental-concept.svg) | Lakeside Event Rentals (site 8) concept, for approval: front views, the brand, colours, materials, signs, livery |
 | [19-event-rental-layout.svg](westbridge/19-event-rental-layout.svg) | Lakeside Event Rentals: site plan with every vehicle route, the ground plan with the event cycle, the upper floor, the neighbours |
+| [20-logistics-concept.svg](westbridge/20-logistics-concept.svg) | Site 10, Junction Freight & Parcel, concept for review: the street and dock fronts, the brand, colours, materials, signs, livery |
+| [21-logistics-layout.svg](westbridge/21-logistics-layout.svg) | Junction Freight & Parcel: site plan with every route and each dock's back-in, the ground floor with the parcel flow, the office's upper floor |
 | `docs/visual-benchmark/` | Maplewood's benchmark house: the quality bar |
 
 ## 1. Quality bar and how it's built
@@ -2088,7 +2224,7 @@ device and stays open for every building until then.
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |
 | 9 | Sawyer Lumber & Building Supply | Approved (pictures 13–14) | Version 39 | Your refinement pass (version 39) and the final text fixes and orders whiteboard (version 40) | **Yes, version 40** (the merchandise and warehouse approved; no further refinements) | Version 40 | `checkpoint-12-3-sawyer-approved` | Outstanding |
 | 8 | Lakeside Event Rentals (event equipment rental) | Approved 2026-12-17 (pictures 18–19) | Version 43 | Three small fixes in the build review (version 43); the finishing pass and your final corrections (version 45: the stair with the shared stair builder, the lighting, the warehouse checks); the maple, the black tablecloth and the stair builder's upright ends (version 46) | **Yes, as built** (2026-12-17, version 46: the maple at 70%, the black tablecloth added) | Versions 43, 45 and 46 | `checkpoint-12-3-lakeside-built`, `checkpoint-12-3-lakeside-approved` | Outstanding |
-| 10 | Commercial logistics and warehousing | — | — | — | — | — | — | — |
+| 10 | Commercial logistics and warehousing (Junction Freight & Parcel, proposed) | For your review (2026-12-17, pictures 20–21) | — | — | — | — | — | — |
 | 36 | Transportation & Logistics Academy (training) | Location and the yard for Class A and Class B approved 2026-12-16; corners A, B, C and G for tractor-trailers approved 2026-12-16; the 28-ft pup, the corners (A 15, B 15, C 20, G 12, site 10's 20), the stop lines and the accessible stall approved 2026-12-17; construction go-ahead 2026-12-17 (picture 17 in [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md)) | Version 43 (2026-12-17; section 12 there) | — | — | — | — | — |
 
 Site 36 is tracked here with Commerce Park, but it isn't one of 12.3f's buildings. It was built
