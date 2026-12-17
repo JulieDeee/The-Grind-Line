@@ -1101,7 +1101,8 @@ by the warehouse's own LED high bays (the same housing, lens and hanger), two ov
 from its rafter, over the truck's front and back, 16 apart across and 26 along. They're all-round
 lights like the warehouse's (brightness 1.0, reaching 24, just past their own bay), so the roof and
 walls are lit too and the bay reads lit end to end; none casts a shadow. The shed has 12 lights (6);
-the academy 41 (35) and 2,507 parts (+30). Nothing else changed.
+the academy 41 (35) and 2,507 parts (+30). Nothing else changed. Saved in version 49 (the coordinated
+save of the Westbridge corrections).
 
 **The pups' open front (same playtest):** beside the day cab you could see into the trailer and out
 through its far side. The pup's box is the generated box truck's cargo box taken off its cab, and
@@ -1109,8 +1110,8 @@ the cab had carried the box's front. A flat front wall in the box's off-white no
 to roof, set 0.9 back so the box's front frame stands proud of it (`AC.closePupFront`). It's on the
 `AcademyPup` asset, so every builder's pups get it, on both academy rigs (the Fleet section was
 rebuilt) and on the library's `AcademyFleetRig`. The box truck's box is closed behind its cab and
-needed nothing. Junction Freight's rig was placed before the fix; it gets the wall when its fleet is
-next built.
+needed nothing. Saved in version 49 (the academy, 2,509 parts). Junction Freight's rig, placed
+before the fix, was closed the same way by its own session (version 50).
 
 **2. The circled ramp, and two more like it.** At the crossing over the north arm, on Sawyer's side,
 Commerce Park's old curb ramp stood 2.5 out in the road between the last stripe and the sidewalk.
