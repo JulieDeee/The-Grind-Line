@@ -328,6 +328,22 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; location Needs approval; documentation only, not built)
+
+The planned forklift training and the planned CDL school are now one academy. Both programs share
+a training warehouse, two loading docks, a training fleet (box trucks and vans) and an outdoor
+maneuvering yard sized from the real CDL skills test. The full proposal is in
+[TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), with the picture
+[15-transport-academy-location.svg](westbridge/15-transport-academy-location.svg).
+
+- **Proposed location (Needs approval):** a new site 36, the empty strip between Westbridge Loop
+  and the world's west edge, beside Commerce Park: x −698..−594, z −876..−460, 104 × 416. Nothing
+  has to move. Its truck gate faces Commerce Way across the Loop.
+- **Once approved:** it replaces the training annex at the Enterprise Center (site 16a) as the
+  forklift course's home, and gives "commercial driving" its home.
+- **Unchanged:** one forklift course and one Certified Forklift Operator credential; no new
+  gameplay; pay, XP, Maplewood and Server Authority as they are.
+
 ## 7. Brookhaven, levels 21–30 (Proposed)
 
 The third district, and the last one needed for the public launch.

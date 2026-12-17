@@ -1,0 +1,391 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1530" viewBox="0 0 1760 1530" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-truck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-fork" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3B464E"/></marker><marker id="ah-walk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E8B57"/></marker><marker id="ah-car" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A4C93"/></marker><marker id="ah-practice" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B8622A"/></marker><pattern id="hatchA" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V8" stroke="#1F7A3A" stroke-width="1.4" opacity="0.35"/></pattern><pattern id="hatchB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0,0 V8" stroke="#D9822B" stroke-width="1.4" opacity="0.45"/></pattern><pattern id="hatchAcc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V6" stroke="#2E5FA8" stroke-width="1.2" opacity="0.6"/></pattern><pattern id="void" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#3A3F47"/><path d="M0,0 V10" stroke="#555B64" stroke-width="2"/></pattern></defs><rect width="1760" height="1530" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" xml:space="preserve" font-weight="700">Westbridge Transportation &amp; Logistics Academy: proposed location, for approval</text>
+<text x="20.0" y="60.0" font-size="12.5" xml:space="preserve" fill="#444">Forklift training and commercial driving (CDL) in one academy, sharing a training warehouse, loading docks, training trucks and an outdoor maneuvering yard.</text>
+<text x="20.0" y="79.0" font-size="12.5" xml:space="preserve" fill="#444">Recommended: the empty land between Westbridge Loop and the world's west edge (A, site 36). Nothing is built, and there is no new gameplay, pay or XP. Drawn to scale; north is up.</text>
+<text x="20.0" y="102.0" font-size="15" xml:space="preserve" font-weight="700">Where: Commerce Park and the land west of Westbridge Loop</text>
+<rect x="20.0" y="112.0" width="864.0" height="896.0" fill="#7BA05B" />
+<rect x="20.0" y="112.0" width="38.4" height="896.0" fill="url(#void)" />
+<text x="39.2" y="534.4" font-size="10" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 39.2 534.4)" fill="#ffffff">the world ends here today (invisible wall at x -700)</text>
+<rect x="218.4" y="112.0" width="665.6" height="86.4" fill="#EFE3BF" />
+<rect x="263.2" y="150.4" width="256.0" height="35.2" fill="#E2CD8E" stroke="#8a7440" stroke-width="1"/>
+<rect x="263.2" y="112.0" width="256.0" height="35.2" fill="#E2CD8E" stroke="#8a7440" stroke-width="1"/>
+<text x="391.2" y="168.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#5a4a1e" font-weight="700">townhomes (site 27)</text>
+<text x="698.4" y="150.4" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#5a4a1e" font-weight="700">Westbridge Residential</text>
+<rect x="218.4" y="198.4" width="640.0" height="48.0" fill="#6F9A52" />
+<rect x="218.4" y="198.4" width="9.6" height="48.0" fill="#6F9A52" />
+<text x="650.4" y="222.4" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Linear Park (buffer to the homes)</text>
+<rect x="228.0" y="112.0" width="35.2" height="820.8" fill="#6F6F73" />
+<polyline points="245.6,112.0 245.6,931.2" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 6"/>
+<rect x="228.0" y="932.8" width="656.0" height="51.2" fill="#6F6F73" />
+<polyline points="228.0,958.4 884.0,958.4" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="228.0" y="396.8" width="656.0" height="51.2" fill="#6F6F73" />
+<polyline points="263.2,422.4 884.0,422.4" fill="none" stroke="#F5D76E" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="519.2" y="284.8" width="38.4" height="648.0" fill="#6F6F73" />
+<circle cx="538.4" cy="284.8" r="35.2" fill="#6F6F73" />
+<circle cx="538.4" cy="284.8" r="9.6" fill="#8FB86A" />
+<rect x="263.2" y="924.8" width="620.8" height="8.0" fill="#C9CCD1" />
+<rect x="263.2" y="448.0" width="620.8" height="8.0" fill="#C9CCD1" />
+<rect x="263.2" y="388.8" width="620.8" height="8.0" fill="#C9CCD1" />
+<text x="245.6" y="214.4" font-size="10" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 245.6 214.4)" fill="#ffffff" font-weight="700">Westbridge Loop</text>
+<text x="698.4" y="958.4" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Gateway Drive (from the bridge and the Commons)</text>
+<text x="698.4" y="422.4" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Commerce Way</text>
+<text x="538.4" y="694.4" font-size="10" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 538.4 694.4)" fill="#ffffff" font-weight="700">Service Road</text>
+<polyline points="218.4,1008.0 218.4,198.4" fill="none" stroke="#7d4fa0" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="263.2" y="774.4" width="256.0" height="150.4" fill="#DCD6CA" stroke="#555" stroke-width="1.4"/>
+<text x="391.2" y="840.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">5</text>
+<text x="391.2" y="864.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">WB Produce</text>
+<rect x="263.2" y="614.4" width="256.0" height="150.4" fill="#DCD6CA" stroke="#555" stroke-width="1.4"/>
+<text x="391.2" y="680.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">31</text>
+<text x="391.2" y="704.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Keystone Foods</text>
+<rect x="263.2" y="448.0" width="256.0" height="156.8" fill="#DCD6CA" stroke="#555" stroke-width="1.4"/>
+<text x="391.2" y="516.8" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">7</text>
+<text x="391.2" y="540.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">The Copper Spoon</text>
+<rect x="263.2" y="246.4" width="256.0" height="142.4" fill="#F4F2EC" stroke="#555" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="391.2" y="308.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">9</text>
+<text x="391.2" y="332.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Sawyer Lumber (being built)</text>
+<rect x="557.6" y="774.4" width="292.8" height="150.4" fill="#DCD6CA" stroke="#555" stroke-width="1.4"/>
+<text x="704.0" y="840.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">6</text>
+<text x="704.0" y="864.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Star Laundry</text>
+<rect x="557.6" y="614.4" width="292.8" height="150.4" fill="#DCD6CA" stroke="#555" stroke-width="1.4"/>
+<text x="704.0" y="680.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">32</text>
+<text x="704.0" y="704.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Brightwater Linen</text>
+<rect x="557.6" y="448.0" width="292.8" height="156.8" fill="#F4F2EC" stroke="#555" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="704.0" y="516.8" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">8</text>
+<text x="704.0" y="540.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Event equipment rental</text>
+<rect x="557.6" y="246.4" width="292.8" height="142.4" fill="#F4F2EC" stroke="#555" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="704.0" y="308.0" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="800">10</text>
+<text x="704.0" y="332.0" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333">Logistics and warehousing</text>
+<rect x="455.2" y="774.4" width="64.0" height="150.4" fill="#B8B8B8" opacity="0.75"/>
+<rect x="557.6" y="774.4" width="64.0" height="150.4" fill="#B8B8B8" opacity="0.75"/>
+<rect x="263.2" y="774.4" width="25.6" height="150.4" fill="#8a8a8e" opacity="0.75"/>
+<rect x="455.2" y="614.4" width="64.0" height="150.4" fill="#B8B8B8" opacity="0.75"/>
+<rect x="557.6" y="614.4" width="64.0" height="150.4" fill="#B8B8B8" opacity="0.75"/>
+<rect x="263.2" y="614.4" width="25.6" height="150.4" fill="#8a8a8e" opacity="0.75"/>
+<rect x="455.2" y="456.0" width="64.0" height="148.8" fill="#B8B8B8" opacity="0.75"/>
+<rect x="557.6" y="456.0" width="64.0" height="148.8" fill="#B8B8B8" opacity="0.75"/>
+<rect x="263.2" y="456.0" width="25.6" height="148.8" fill="#8a8a8e" opacity="0.75"/>
+<rect x="352.8" y="288.0" width="102.4" height="70.4" fill="#B9875A" opacity="0.55"/>
+<rect x="276.0" y="246.4" width="70.4" height="57.6" fill="#B9875A" opacity="0.35"/>
+<rect x="576.8" y="246.4" width="233.6" height="78.4" fill="#c7c2b6" opacity="0.7"/>
+<rect x="557.6" y="332.8" width="292.8" height="56.0" fill="#B8B8B8" opacity="0.6"/>
+<text x="698.4" y="361.6" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#333">site 10's truck court</text>
+<rect x="551.2" y="448.0" width="307.2" height="156.8" fill="url(#hatchB)" stroke="#D9822B" stroke-width="3" stroke-dasharray="9 5"/>
+<circle cx="832.8" cy="580.8" r="9.0" fill="#D9822B" stroke="#ffffff" stroke-width="1.8"/>
+<text x="832.8" y="580.8" font-size="11.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">B</text>
+<rect x="61.6" y="252.8" width="166.4" height="665.6" fill="url(#hatchA)" stroke="#1F7A3A" stroke-width="3.2"/>
+<rect x="61.6" y="252.8" width="166.4" height="665.6" fill="#1F7A3A" opacity="0.10"/>
+<circle cx="144.8" cy="675.2" r="11.0" fill="#1F7A3A" stroke="#ffffff" stroke-width="1.8"/>
+<text x="144.8" y="675.2" font-size="13.75" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">A</text>
+<text x="144.8" y="710.4" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800" stroke="#1F7A3A" stroke-width="3" paint-order="stroke">recommended</text>
+<text x="144.8" y="729.6" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800" stroke="#1F7A3A" stroke-width="3" paint-order="stroke">site 36</text>
+<text x="144.8" y="748.8" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800" stroke="#1F7A3A" stroke-width="3" paint-order="stroke">104 × 416</text>
+<text x="144.8" y="838.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" stroke="#1F7A3A" stroke-width="2.5" paint-order="stroke">the yard</text>
+<text x="144.8" y="505.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" stroke="#1F7A3A" stroke-width="2.5" paint-order="stroke">warehouse · docks</text>
+<text x="144.8" y="524.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" stroke="#1F7A3A" stroke-width="2.5" paint-order="stroke">training trucks</text>
+<text x="144.8" y="310.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" stroke="#1F7A3A" stroke-width="2.5" paint-order="stroke">classrooms · offices</text>
+<text x="144.8" y="329.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" stroke="#1F7A3A" stroke-width="2.5" paint-order="stroke">parking</text>
+<polyline points="212.0,440.0 530.4,440.0 530.4,948.8 253.6,948.8 253.6,409.6 212.0,409.6" fill="none" stroke="#B8622A" stroke-width="3.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-practice)"  opacity="0.92"/>
+<polyline points="282.4,427.2 698.4,427.2 698.4,387.2" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)" stroke-dasharray="7 4" opacity="0.92"/>
+<circle cx="224.8" cy="422.4" r="8.0" fill="#2F6FB0" stroke="#ffffff" stroke-width="1.8"/>
+<text x="224.8" y="422.4" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">2</text>
+<circle cx="224.8" cy="334.4" r="8.0" fill="#6A4C93" stroke="#ffffff" stroke-width="1.8"/>
+<text x="224.8" y="334.4" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">1</text>
+<text x="208.8" y="598.4" font-size="9" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 208.8 598.4)" fill="#5d3a7a">Westbridge's district line</text>
+<g transform="translate(860,140)"><circle r="17" cy="-2" fill="#ffffff" opacity="0.85"/><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="16" font-size="11" font-weight="700" text-anchor="middle">N</text></g>
+<g transform="translate(24,1030)"><rect width="160.0" height="6" fill="#fff" stroke="#222"/><rect width="80.0" height="6" fill="#222"/><text x="160.0" y="-4" font-size="11" text-anchor="end">100 studs</text></g>
+<line x1="24" y1="1052" x2="58" y2="1052" stroke="#B8622A" stroke-width="3"  marker-end="url(#ah-practice)"/>
+<text x="68.0" y="1056.0" font-size="11" xml:space="preserve" fill="#222">Road practice round Commerce Park: about 1,050 studs; Commerce Way, the Service Road, Gateway Drive, the Loop</text>
+<line x1="24" y1="1071" x2="58" y2="1071" stroke="#2F6FB0" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#ah-truck)"/>
+<text x="68.0" y="1075.0" font-size="11" xml:space="preserve" fill="#222">Trucks to the real docks: site 10's truck court about 300 along Commerce Way, Sawyer's docks about 260</text>
+<rect x="30" y="1084" width="22" height="11" fill="#DCD6CA" stroke="#555"/>
+<text x="68.0" y="1094.0" font-size="11" xml:space="preserve" fill="#222">built and approved</text>
+<rect x="210" y="1084" width="22" height="11" fill="#F4F2EC" stroke="#555" stroke-dasharray="4 3"/>
+<text x="240.0" y="1094.0" font-size="11" xml:space="preserve" fill="#222">planned or being built</text>
+<rect x="404" y="1084" width="22" height="11" fill="url(#hatchA)" stroke="#1F7A3A" stroke-width="2"/>
+<text x="434.0" y="1094.0" font-size="11" xml:space="preserve" fill="#222">A: recommended</text>
+<rect x="544" y="1084" width="22" height="11" fill="url(#hatchB)" stroke="#D9822B" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="574.0" y="1094.0" font-size="11" xml:space="preserve" fill="#222">B: site 8's plot</text>
+<text x="684.0" y="1094.0" font-size="11" xml:space="preserve" fill="#222">C: on the key map</text>
+<text x="906.0" y="102.0" font-size="15" xml:space="preserve" font-weight="700">A: site 36, zoned (to scale)</text>
+<rect x="906.0" y="112.0" width="303.8" height="1087.8" fill="#7BA05B" />
+<rect x="906.0" y="112.0" width="19.6" height="1087.8" fill="url(#void)" />
+<rect x="1185.3" y="112.0" width="24.5" height="1087.8" fill="#6F6F73" />
+<rect x="1185.3" y="1172.9" width="24.5" height="27.0" fill="#6F6F73" />
+<rect x="1185.3" y="352.1" width="24.5" height="78.4" fill="#6F6F73" />
+<rect x="1170.6" y="112.0" width="14.7" height="9.8" fill="#6F9A52" />
+<text x="1197.6" y="660.8" font-size="9.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1197.6 660.8)" fill="#ffffff" font-weight="700">Westbridge Loop</text>
+<text x="1072.6" y="1186.3" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Gateway Drive</text>
+<text x="1197.6" y="391.3" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">→</text>
+<text x="1072.6" y="121.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff">Linear Park</text>
+<rect x="930.5" y="131.6" width="254.8" height="1019.2" fill="#c9d7b8" />
+<rect x="1175.5" y="131.6" width="9.8" height="1019.2" fill="#C9CCD1" />
+<rect x="930.5" y="1141.0" width="245.0" height="9.8" fill="#4F7A3B" />
+<rect x="930.5" y="131.6" width="245.0" height="9.8" fill="#4F7A3B" />
+<rect x="930.5" y="131.6" width="4.9" height="1019.2" fill="#4F7A3B" />
+<rect x="930.5" y="768.6" width="112.7" height="343.0" fill="#8E9297" />
+<rect x="1053.0" y="768.6" width="122.5" height="343.0" fill="#8E9297" />
+<rect x="930.5" y="709.8" width="245.0" height="58.8" fill="#A3A7AB" />
+<rect x="1008.9" y="878.9" width="34.3" height="122.5" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+<rect x="1008.9" y="878.9" width="34.3" height="7.3" fill="#ffffff" opacity="0.45"/>
+<rect x="1008.9" y="994.0" width="34.3" height="7.4" fill="#ffffff" opacity="0.45"/>
+<circle cx="1008.9" cy="878.9" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="878.9" r="2.2" fill="#F08A24" />
+<circle cx="1008.9" cy="903.4" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="903.4" r="2.2" fill="#F08A24" />
+<circle cx="1008.9" cy="927.9" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="927.9" r="2.2" fill="#F08A24" />
+<circle cx="1008.9" cy="952.4" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="952.4" r="2.2" fill="#F08A24" />
+<circle cx="1008.9" cy="976.9" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="976.9" r="2.2" fill="#F08A24" />
+<circle cx="1008.9" cy="1001.4" r="2.2" fill="#F08A24" />
+<circle cx="1043.2" cy="1001.4" r="2.2" fill="#F08A24" />
+<polyline points="933.0,778.4 933.0,1101.8" fill="none" stroke="#ffffff" stroke-width="1.20" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<circle cx="933.0" cy="778.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="827.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="876.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="925.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="974.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="1023.4" r="2.2" fill="#F08A24" />
+<circle cx="933.0" cy="1072.4" r="2.2" fill="#F08A24" />
+<rect x="1053.0" y="883.8" width="34.3" height="115.2" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="1053.0" cy="883.8" r="2.2" fill="#F08A24" />
+<circle cx="1087.3" cy="883.8" r="2.2" fill="#F08A24" />
+<circle cx="1053.0" cy="998.9" r="2.2" fill="#F08A24" />
+<circle cx="1087.3" cy="998.9" r="2.2" fill="#F08A24" />
+<rect x="1141.2" y="883.8" width="34.3" height="115.2" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="1141.2" cy="883.8" r="2.2" fill="#F08A24" />
+<circle cx="1175.5" cy="883.8" r="2.2" fill="#F08A24" />
+<circle cx="1141.2" cy="998.9" r="2.2" fill="#F08A24" />
+<circle cx="1175.5" cy="998.9" r="2.2" fill="#F08A24" />
+<text x="969.7" y="940.1" font-size="10.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 969.7 940.1)" fill="#ffffff" font-weight="800">skills pad 46 × 140</text>
+<text x="1026.1" y="940.1" font-size="8" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1026.1 940.1)" fill="#ffffff">alley 14 × 50</text>
+<text x="1070.2" y="940.1" font-size="8" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1070.2 940.1)" fill="#ffffff">driver side 14 × 47</text>
+<text x="1158.4" y="940.1" font-size="8" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1158.4 940.1)" fill="#ffffff">conventional 14 × 47</text>
+<text x="1114.3" y="940.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1114.3 940.1)" fill="#ffffff" font-weight="800">parallel parking 50 × 140</text>
+<text x="940.3" y="739.2" font-size="8.5" dominant-baseline="central" fill="#333" text-anchor="start">access lane 24</text>
+<text x="986.9" y="1033.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff">forward stop · straight-line</text>
+<text x="986.9" y="1057.7" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff">and offset backing</text>
+<rect x="930.5" y="455.0" width="245.0" height="156.8" fill="#A3A7AB" />
+<rect x="1136.3" y="455.0" width="39.2" height="313.6" fill="#A3A7AB" />
+<rect x="930.5" y="611.8" width="205.8" height="98.0" fill="#A3A7AB" />
+<polyline points="930.5,614.2 930.5,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="936.0" y="619.2" width="23.3" height="85.8" fill="#F4F4F2" stroke="#2F6FB0" stroke-width="1" rx="2"/>
+<polyline points="964.8,614.2 964.8,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="970.3" y="619.2" width="23.3" height="85.8" fill="#F4F4F2" stroke="#2F6FB0" stroke-width="1" rx="2"/>
+<polyline points="999.1,614.2 999.1,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1004.6" y="619.2" width="23.3" height="85.8" fill="#F4F4F2" stroke="#2F6FB0" stroke-width="1" rx="2"/>
+<polyline points="1033.4,614.2 1033.4,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1038.9" y="619.2" width="23.3" height="85.8" fill="#F4F4F2" stroke="#2F6FB0" stroke-width="1" rx="2"/>
+<polyline points="1067.7,614.2 1067.7,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1074.2" y="655.9" width="21.3" height="48.3" fill="#F4F4F2" stroke="#6A4C93" stroke-width="1" rx="2"/>
+<polyline points="1102.0,614.2 1102.0,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1108.5" y="655.9" width="21.3" height="48.3" fill="#F4F4F2" stroke="#6A4C93" stroke-width="1" rx="2"/>
+<polyline points="1136.3,614.2 1136.3,707.4" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="930.5" y="611.8" width="34.3" height="98.0" fill="none" stroke="#C98B26" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="935.4" y="572.6" font-size="8" dominant-baseline="central" fill="#222" font-weight="700" text-anchor="start">6 fleet bays: 4 box trucks, 2 vans</text>
+<text x="935.4" y="597.1" font-size="7.5" dominant-baseline="central" fill="#7a5410" text-anchor="start">bay 1 has the inspection canopy</text>
+<text x="1023.6" y="506.5" font-size="8.5" dominant-baseline="central" fill="#222" font-weight="700" text-anchor="start">dock apron 64 deep</text>
+<text x="1023.6" y="531.0" font-size="7.5" dominant-baseline="central" fill="#333" text-anchor="start">alley docking at the real docks</text>
+<rect x="953.2" y="456.2" width="23.3" height="85.8" fill="#F4F4F2" stroke="#2F6FB0" stroke-width="1" rx="2"/>
+<rect x="930.5" y="337.4" width="156.8" height="117.6" fill="#E1E6EA" stroke="#333" stroke-width="1.6"/>
+<rect x="953.8" y="451.3" width="22.0" height="4.9" fill="#3D4146" />
+<rect x="953.8" y="419.5" width="22.0" height="31.8" fill="none" stroke="#d4a017" stroke-width="1.2"/>
+<text x="964.8" y="435.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#7a5c00" font-weight="700">1</text>
+<rect x="988.1" y="451.3" width="22.0" height="4.9" fill="#3D4146" />
+<rect x="988.1" y="419.5" width="22.0" height="31.8" fill="none" stroke="#d4a017" stroke-width="1.2"/>
+<text x="999.1" y="435.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#7a5c00" font-weight="700">2</text>
+<rect x="1031.0" y="452.5" width="9.8" height="4.9" fill="#f5c242" />
+<text x="1018.7" y="361.9" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#222" font-weight="800">training warehouse 64 × 48</text>
+<text x="1018.7" y="384.0" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333">racks · 13-wide aisles</text>
+<text x="1018.7" y="403.5" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333">forklift bay · practice lane</text>
+<rect x="1087.3" y="337.4" width="88.2" height="117.6" fill="#A3A7AB" />
+<rect x="1175.5" y="357.0" width="9.8" height="68.6" fill="#A3A7AB" />
+<rect x="930.5" y="141.4" width="98.0" height="186.2" fill="#6F6F73" />
+<polyline points="935.4,141.4 963.6,141.4" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="995.4,141.4 1028.5,141.4" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,163.4 963.6,163.4" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="995.4,163.4 1028.5,163.4" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,185.5 963.6,185.5" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="995.4,185.5 1028.5,185.5" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,207.6 963.6,207.6" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="995.4,207.6 1028.5,207.6" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,229.6 963.6,229.6" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="995.4,229.6 1028.5,229.6" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,251.7 963.6,251.7" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,273.7 963.6,273.7" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,295.8 963.6,295.8" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="935.4,317.8 963.6,317.8" fill="none" stroke="#ffffff" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="995.4" y="305.5" width="33.1" height="22.1" fill="#2e5fa8" opacity="0.6"/>
+<rect x="995.4" y="296.7" width="33.1" height="8.8" fill="url(#hatchAcc)" />
+<rect x="995.4" y="274.7" width="33.1" height="22.0" fill="#2e5fa8" opacity="0.6"/>
+<text x="947.7" y="288.4" font-size="7.5" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 947.7 288.4)" fill="#ffffff">14 spaces</text>
+<rect x="1028.5" y="239.4" width="147.0" height="34.3" fill="#6F6F73" />
+<rect x="1175.5" y="239.4" width="9.8" height="34.3" fill="#6F6F73" />
+<rect x="1038.3" y="141.4" width="117.6" height="83.3" fill="#F4E9D4" stroke="#5E4329" stroke-width="1.6"/>
+<text x="1097.1" y="173.2" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#222" font-weight="800">academy building</text>
+<text x="1097.1" y="195.3" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333">classrooms · offices</text>
+<text x="1097.1" y="212.4" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333">48 × 34, two storeys</text>
+<rect x="1155.9" y="141.4" width="19.6" height="83.3" fill="#D9D2C3" />
+<rect x="1038.3" y="278.6" width="137.2" height="49.0" fill="#8FB86A" />
+<polyline points="1048.1,224.7 1048.1,337.4" fill="none" stroke="#C98B26" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<text x="1106.9" y="303.1" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#2f4a22">garden · bike racks</text>
+<polyline points="1200.0,374.2 1111.8,374.2 1111.8,469.7" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)"  opacity="0.92"/>
+<polyline points="1155.9,464.8 1155.9,408.5 1200.0,408.5" fill="none" stroke="#2F6FB0" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)"  opacity="0.92"/>
+<polyline points="1141.2,479.5 1053.0,479.5 1004.0,459.9" fill="none" stroke="#2F6FB0" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)" stroke-dasharray="5 3" opacity="0.92"/>
+<polyline points="1155.9,553.0 1155.9,739.2 1072.6,739.2" fill="none" stroke="#2F6FB0" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)"  opacity="0.92"/>
+<polyline points="1200.0,256.5 979.5,256.5 979.5,195.3" fill="none" stroke="#6A4C93" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-car)"  opacity="0.92"/>
+<polyline points="1180.4,342.3 1180.4,224.7 1163.3,205.1" fill="none" stroke="#2E8B57" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-walk)" stroke-dasharray="2 3" opacity="0.92"/>
+<polyline points="940.3,352.1 940.3,415.8 955.0,435.4" fill="none" stroke="#3B464E" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-fork)" stroke-dasharray="4 3" opacity="0.92"/>
+<circle cx="1192.7" cy="391.3" r="9.0" fill="#2F6FB0" stroke="#ffffff" stroke-width="1.8"/>
+<text x="1192.7" y="391.3" font-size="11.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">2</text>
+<circle cx="1192.7" cy="256.5" r="9.0" fill="#6A4C93" stroke="#ffffff" stroke-width="1.8"/>
+<text x="1192.7" y="256.5" font-size="11.25" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">1</text>
+<g transform="translate(1188,146)"><circle r="17" cy="-2" fill="#ffffff" opacity="0.85"/><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="16" font-size="11" font-weight="700" text-anchor="middle">N</text></g>
+<g transform="translate(906,1222)"><rect width="122.5" height="6" fill="#fff" stroke="#222"/><rect width="61.3" height="6" fill="#222"/><text x="122.5" y="-4" font-size="11" text-anchor="end">50 studs</text></g>
+<text x="1236.0" y="102.0" font-size="15" xml:space="preserve" font-weight="700">Key map: the three candidates and the old annex</text>
+<rect x="1236.0" y="112.0" width="477.8" height="392.0" fill="#7BA05B" />
+<rect x="1236.0" y="112.0" width="7.9" height="392.0" fill="url(#void)" />
+<rect x="1705.9" y="112.0" width="7.9" height="392.0" fill="url(#void)" />
+<rect x="1243.9" y="112.0" width="462.0" height="7.9" fill="url(#void)" />
+<rect x="1408.9" y="370.7" width="132.0" height="85.8" fill="#A9CF8A" />
+<text x="1511.2" y="397.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Commons</text>
+<rect x="1276.9" y="304.7" width="132.0" height="151.8" fill="#F3C99A" />
+<text x="1313.2" y="397.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Commerce Park</text>
+<rect x="1540.9" y="341.0" width="132.0" height="115.5" fill="#E8A3A0" />
+<text x="1606.9" y="397.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Motor Row</text>
+<rect x="1408.9" y="146.3" width="132.0" height="224.4" fill="#A9C4E6" />
+<text x="1511.2" y="298.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Downtown</text>
+<rect x="1540.9" y="146.3" width="132.0" height="194.7" fill="#9ED6CF" />
+<text x="1606.9" y="298.1" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Business District</text>
+<rect x="1276.9" y="146.3" width="132.0" height="148.5" fill="#F1E2A6" />
+<text x="1342.9" y="271.7" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="700">Residential</text>
+<rect x="1276.9" y="294.8" width="132.0" height="9.9" fill="#6F9A52" />
+<rect x="1243.9" y="472.4" width="462.0" height="9.9" fill="#5b9bd5" />
+<text x="1573.9" y="477.3" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff">Maple Creek</text>
+<rect x="1467.0" y="185.9" width="15.8" height="316.8" fill="#6F6F73" />
+<rect x="1278.9" y="446.3" width="392.0" height="10.6" fill="#6F6F73" />
+<rect x="1278.9" y="335.7" width="392.0" height="10.6" fill="#6F6F73" />
+<rect x="1280.9" y="248.3" width="388.1" height="7.3" fill="#6F6F73" />
+<rect x="1280.9" y="150.9" width="388.1" height="10.6" fill="#6F6F73" />
+<rect x="1278.9" y="152.6" width="7.3" height="293.7" fill="#6F6F73" />
+<rect x="1663.7" y="152.6" width="7.3" height="293.7" fill="#6F6F73" />
+<rect x="1339.0" y="312.6" width="7.9" height="133.6" fill="#6F6F73" />
+<rect x="1456.8" y="164.5" width="36.3" height="21.4" fill="#5d7fa8" />
+<text x="1474.9" y="175.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">16</text>
+<rect x="1432.0" y="161.5" width="24.8" height="24.4" fill="#d0d0d0" stroke="#7A7A7A" stroke-width="1.6" stroke-dasharray="4 3"/>
+<text x="1425.4" y="193.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#444">16a annex (released)</text>
+<rect x="1244.6" y="306.0" width="34.3" height="137.3" fill="url(#hatchA)" stroke="#1F7A3A" stroke-width="2.4"/>
+<rect x="1345.6" y="346.3" width="63.4" height="32.3" fill="url(#hatchB)" stroke="#D9822B" stroke-width="2.2" stroke-dasharray="5 3"/>
+<rect x="1670.9" y="344.3" width="34.3" height="99.0" fill="#e7d4f0" stroke="#8E44AD" stroke-width="2.2" stroke-dasharray="5 3"/>
+<circle cx="1261.7" cy="374.7" r="8.0" fill="#1F7A3A" stroke="#ffffff" stroke-width="1.8"/>
+<text x="1261.7" y="374.7" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">A</text>
+<circle cx="1377.2" cy="362.5" r="8.0" fill="#D9822B" stroke="#ffffff" stroke-width="1.8"/>
+<text x="1377.2" y="362.5" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">B</text>
+<circle cx="1688.1" cy="393.8" r="8.0" fill="#8E44AD" stroke="#ffffff" stroke-width="1.8"/>
+<text x="1688.1" y="393.8" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">C</text>
+<text x="1474.9" y="496.1" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">to Maplewood ↓</text>
+<text x="1236.0" y="538.0" font-size="14" xml:space="preserve" font-weight="700" fill="#1F7A3A">Why A</text>
+<text x="1236.0" y="558.0" font-size="11" xml:space="preserve" fill="#333">· Empty land: grass between Westbridge Loop and the world's west</text>
+<text x="1236.0" y="573.5" font-size="11" xml:space="preserve" fill="#333">   edge. No trees and nothing built there; nothing has to move.</text>
+<text x="1236.0" y="589.0" font-size="11" xml:space="preserve" fill="#333">· Truck gate 2 sits straight across from Commerce Way: trucks</text>
+<text x="1236.0" y="604.5" font-size="11" xml:space="preserve" fill="#333">   cross the Loop without turning tightly.</text>
+<text x="1236.0" y="620.0" font-size="11" xml:space="preserve" fill="#333">· The noisy yard is at the Gateway Drive end, about 280 from the</text>
+<text x="1236.0" y="635.5" font-size="11" xml:space="preserve" fill="#333">   nearest home. The quiet academy building faces the Linear Park.</text>
+<text x="1236.0" y="651.0" font-size="11" xml:space="preserve" fill="#333">· One street from the real docks: site 10's truck court about 300</text>
+<text x="1236.0" y="666.5" font-size="11" xml:space="preserve" fill="#333">   along Commerce Way, Sawyer's docks about 260.</text>
+<text x="1236.0" y="682.0" font-size="11" xml:space="preserve" fill="#333">· Gateway Drive's line, the Maple Creek corridor and the land kept</text>
+<text x="1236.0" y="697.5" font-size="11" xml:space="preserve" fill="#333">   for Belmont and Rosewood Hills (x −760 onward) all stay open.</text>
+<text x="1236.0" y="713.0" font-size="11" xml:space="preserve" fill="#333">· A planted screen along the west fence will hide the world's</text>
+<text x="1236.0" y="728.5" font-size="11" xml:space="preserve" fill="#333">   edge, which is bare today.</text>
+<text x="1236.0" y="758.0" font-size="14" xml:space="preserve" font-weight="700">The yard, scaled from the real CDL skills test</text>
+<text x="1236.0" y="778.0" font-size="11" xml:space="preserve" fill="#333">Real test pad (Pennsylvania CDL manual, section 12): a 12-ft alley</text>
+<text x="1236.0" y="793.5" font-size="11" xml:space="preserve" fill="#333">100 ft long, 40 ft wide overall, 80 ft clear at each end (at least</text>
+<text x="1236.0" y="809.0" font-size="11" xml:space="preserve" fill="#333">260 × 40 ft), laid out for tractor-trailers of about 70 ft.</text>
+<text x="1236.0" y="824.5" font-size="11" xml:space="preserve" fill="#333">Scaled to the game's box truck (9.5 × 35): widths from its width</text>
+<text x="1236.0" y="840.0" font-size="11" xml:space="preserve" fill="#333">(9.5 studs = 8.5 ft), lengths from its length (35 for 70 ft).</text>
+<text x="1236.0" y="855.5" font-size="11" xml:space="preserve" fill="#333">· Skills pad 46 × 140: alley 14 × 50, offset lane 32, 45 clear at</text>
+<text x="1236.0" y="871.0" font-size="11" xml:space="preserve" fill="#333">   each end. Forward stop, straight-line and offset backing.</text>
+<text x="1236.0" y="886.5" font-size="11" xml:space="preserve" fill="#333">· Parallel parking 50 × 140: two boxes 14 × 47 (a truck plus 12),</text>
+<text x="1236.0" y="902.0" font-size="11" xml:space="preserve" fill="#333">   driver side and conventional, either side of a 22-wide lane.</text>
+<text x="1236.0" y="917.5" font-size="11" xml:space="preserve" fill="#333">· Alley docking at the two training docks: 64 from the dock face,</text>
+<text x="1236.0" y="933.0" font-size="11" xml:space="preserve" fill="#333">   as at WB Produce. Doors 9 × 10.8.</text>
+<text x="1236.0" y="948.5" font-size="11" xml:space="preserve" fill="#333">· Fleet bays 14 × 40: box truck 9.5 × 35, van 8.7 × 19.7.</text>
+<text x="1236.0" y="964.0" font-size="11" xml:space="preserve" fill="#333">   Forklift 3.9 × 10.9, aisles 13, to the warehouse standard.</text>
+<text x="1236.0" y="993.5" font-size="14" xml:space="preserve" font-weight="700">Gates</text>
+<text x="1236.0" y="1013.5" font-size="11" xml:space="preserve" fill="#333">1  Cars, on foot, bicycles: off the Loop, opposite Sawyer's</text>
+<text x="1236.0" y="1029.0" font-size="11" xml:space="preserve" fill="#333">    customer entrance. Walkers cross at Commerce Way.</text>
+<text x="1236.0" y="1044.5" font-size="11" xml:space="preserve" fill="#333">2  Trucks and vans: straight across from Commerce Way; in and out</text>
+<text x="1236.0" y="1060.0" font-size="11" xml:space="preserve" fill="#333">    the same way. Training trucks never use the Loop past the homes.</text>
+<line x1="1236" y1="1090" x2="1270" y2="1090" stroke="#2F6FB0" stroke-width="3"  marker-end="url(#ah-truck)"/>
+<text x="1280.0" y="1093.5" font-size="11" xml:space="preserve" fill="#222">Trucks and vans (dashed: backing onto a dock)</text>
+<line x1="1236" y1="1108" x2="1270" y2="1108" stroke="#6A4C93" stroke-width="3"  marker-end="url(#ah-car)"/>
+<text x="1280.0" y="1111.5" font-size="11" xml:space="preserve" fill="#222">Cars to the parking</text>
+<line x1="1236" y1="1126" x2="1270" y2="1126" stroke="#2E8B57" stroke-width="3" stroke-dasharray="2 3" marker-end="url(#ah-walk)"/>
+<text x="1280.0" y="1129.5" font-size="11" xml:space="preserve" fill="#222">On foot from Commerce Way</text>
+<line x1="1236" y1="1144" x2="1270" y2="1144" stroke="#3B464E" stroke-width="3" stroke-dasharray="4 3" marker-end="url(#ah-fork)"/>
+<text x="1280.0" y="1147.5" font-size="11" xml:space="preserve" fill="#222">Forklifts: inside the warehouse and onto the docks</text>
+<rect x="16" y="1240" width="1728" height="1" fill="#bbb"/>
+<text x="20.0" y="1262.0" font-size="15" xml:space="preserve" font-weight="700">The candidates compared</text>
+<text x="20.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Candidate</text>
+<text x="250.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Size</text>
+<text x="420.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Truck access</text>
+<text x="640.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Homes</text>
+<text x="860.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Link to Commerce Park</text>
+<text x="1080.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">What would have to move</text>
+<text x="1370.0" y="1286.0" font-size="11.5" xml:space="preserve" font-weight="700" fill="#222">Verdict</text>
+<rect x="16" y="1301" width="6" height="30" fill="#1F7A3A"/>
+<text x="30.0" y="1314.0" font-size="11" xml:space="preserve" font-weight="700" fill="#222">A  West of Westbridge Loop</text>
+<text x="30.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">(site 36, recommended)</text>
+<text x="250.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">104 × 416</text>
+<text x="250.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">x −698..−594, z −876..−460</text>
+<text x="420.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">Own truck gate straight across</text>
+<text x="420.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">from Commerce Way</text>
+<text x="640.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">Yard about 280 from the</text>
+<text x="640.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">nearest home; classrooms nearest</text>
+<text x="860.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">One street from every dock;</text>
+<text x="860.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">site 10 about 300 away</text>
+<text x="1080.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">Nothing: empty grass,</text>
+<text x="1080.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">no trees, nothing built</text>
+<text x="1370.0" y="1314.0" font-size="11" xml:space="preserve" fill="#333">Recommended: everything fits,</text>
+<text x="1370.0" y="1328.0" font-size="10.5" xml:space="preserve" fill="#555">with room to spare</text>
+<rect x="16" y="1341" width="6" height="30" fill="#D9822B"/>
+<text x="30.0" y="1354.0" font-size="11" xml:space="preserve" font-weight="700" fill="#222">B  Site 8's plot</text>
+<text x="30.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">(event equipment rental)</text>
+<text x="250.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">192 × 98</text>
+<text x="250.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">x −392..−200, z −754..−656</text>
+<text x="420.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">The Service Road, shared</text>
+<text x="420.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">with live deliveries</text>
+<text x="640.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">About 160 from homes</text>
+<text x="860.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">In the middle of it,</text>
+<text x="860.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">across from site 10</text>
+<text x="1080.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">Event equipment rental (planned,</text>
+<text x="1080.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">not built) needs a new site</text>
+<text x="1370.0" y="1354.0" font-size="11" xml:space="preserve" fill="#333">Too small: the yard alone needs</text>
+<text x="1370.0" y="1368.0" font-size="10.5" xml:space="preserve" fill="#555">100 × 176, so it would split</text>
+<rect x="16" y="1381" width="6" height="30" fill="#8E44AD"/>
+<text x="30.0" y="1394.0" font-size="11" xml:space="preserve" font-weight="700" fill="#222">C  East edge beside Motor Row</text>
+<text x="30.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">(by the van dealer, site 12)</text>
+<text x="250.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">104 × 300</text>
+<text x="250.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">x 594..698, z −760..−460</text>
+<text x="420.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">Westbridge Loop (east),</text>
+<text x="420.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">Gateway Drive</text>
+<text x="640.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">Far from homes</text>
+<text x="860.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">About 1,200 by road, across</text>
+<text x="860.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">the boulevard: not adjacent</text>
+<text x="1080.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">Nothing, but it is where the road</text>
+<text x="1080.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">to Brookhaven will leave</text>
+<text x="1370.0" y="1394.0" font-size="11" xml:space="preserve" fill="#333">Not near Commerce Park's</text>
+<text x="1370.0" y="1408.0" font-size="10.5" xml:space="preserve" fill="#555">warehouses</text>
+<rect x="16" y="1421" width="6" height="30" fill="#7A7A7A"/>
+<text x="30.0" y="1434.0" font-size="11" xml:space="preserve" font-weight="700" fill="#222">16a  Training annex (as planned)</text>
+<text x="30.0" y="1448.0" font-size="10.5" xml:space="preserve" fill="#555">beside the Enterprise Center</text>
+<text x="250.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">75 × 74</text>
+<text x="250.0" y="1448.0" font-size="10.5" xml:space="preserve" fill="#555">downtown, on North Avenue</text>
+<text x="420.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">Through Downtown</text>
+<text x="640.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">Near Residential</text>
+<text x="860.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">About 1,000 by road</text>
+<text x="1080.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">Nothing</text>
+<text x="1370.0" y="1434.0" font-size="11" xml:space="preserve" fill="#333">No room for trucks; released</text>
+<text x="1370.0" y="1448.0" font-size="10.5" xml:space="preserve" fill="#555">if you approve A</text>
+<text x="20.0" y="1482.0" font-size="11.5" xml:space="preserve" fill="#333">Replaces: the training annex planned for the Enterprise Center (site 16a) as the forklift course's home, and gives commercial driving, until now only a future course, its home. The course rules and the one Certified Forklift Operator credential stay as approved.</text>
+<text x="20.0" y="1499.0" font-size="11.5" xml:space="preserve" fill="#333">Nothing is built and nothing changes in Grind Line Test. No new gameplay, pay or XP; Maplewood and Server Authority are unchanged; Sawyer's construction is not affected. The academy's own design comes to you later.</text></svg>
