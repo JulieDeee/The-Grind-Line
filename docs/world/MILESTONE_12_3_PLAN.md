@@ -9,8 +9,9 @@ Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind 
 Westbridge's hospitality businesses, below) and site 9, **Sawyer Lumber & Building Supply**,
 **approved and complete** (built in version 39, final corrections and checkpoint in version 40,
 below; pictures 13–14). Version 42 adds the approved lettering draw distances across Westbridge
-(section 7). Next: site 8, the event equipment rental business, its concept shown to you
-first. The WB Produce interior was approved the same day, then refined:
+(section 7). Next: site 8, the event equipment rental business. Its concept, **Lakeside Event
+Rentals**, is shown for approval (below; pictures 18–19); nothing is built until you approve. The WB
+Produce interior was approved the same day, then refined:
 - a grey industrial concrete floor;
 - printed produce cartons on slatted pallets;
 - the shared forklift and pallet jack;
@@ -964,6 +965,142 @@ merchandise and the warehouse improvements and asked for no further interior or 
 refinements; the text fixes and the whiteboard were made for the checkpoint. The phone test on a
 physical device stays outstanding. **Checkpoint:** tag `checkpoint-12-3-sawyer-approved`.
 
+**Lakeside Event Rentals (site 8): concept for approval (2026-12-17).** Pictures 18 and 19 (table
+below) show the front views, the brand, the site plan with every vehicle route, the ground plan
+with the event cycle, the upper floor and how the business works with its neighbours. Nothing is
+built until you approve.
+
+*The business.* An event equipment rental house: tents and marquees, tables, chairs, staging and
+dance floors, lighting and heaters, china, glassware and tableware. It equips the events at the
+Commons, Town Hall and the Maplewood Community Center. With the Copper Spoon (the food) and
+Brightwater Linen (the linen) it makes a three-way events partnership.
+
+*Name and brand:*
+- **Name:** Lakeside Event Rentals. It's the Commerce Park business facing the Commons' lake, where
+  Westbridge's events happen. Plainer alternatives: Westbridge Event Rentals (the name on
+  picture 9) or Marquee Event Rentals.
+- **Logo:** three white marquee peaks with a pennant over a champagne scalloped valance, on a plum
+  square.
+- **Font:** Josefin Sans (Bold for the name, Semi Bold for signs). It's built into Roblox, and no
+  other Westbridge business uses it.
+- **Colours:** plum (the brand), warm white, dove grey, graphite and champagne. No neighbour uses
+  them: Brightwater is teal and white, the Copper Spoon copper, Sawyer ochre and slate.
+
+*Architecture:*
+- **The warehouse** (west, on the Service Road): 64 × 64, a parapet at 28 and 24 clear inside
+  (the warehouse standard asks for 23.9 over the aisles). Dove-grey ribbed metal panels (the
+  ribbed cladding material of Keystone's warehouse, in a lighter colour), a plum standing-seam parapet with a champagne coping, a
+  band of high windows, and the name on a warm-white panel facing Commerce Way.
+- **The front block** (east, on the Commerce Way corner): 38 × 52, two storeys (upper floor at
+  11). Smooth warm-white render on a graphite plinth and a plum band between the floors. Full-height
+  showroom glass faces Commerce Way and the east lot, with set tables and gold chairs on show. The
+  name is on its upper east face, toward the lot and the lake.
+- **The marquee canopy** (the signature feature): 32 × 14, three white fabric peaks (15–16 high)
+  on plum masts, with a scalloped plum valance (SHOWROOM · EVENT PLANNING). It stands over the
+  entrance and the paved forecourt, and shows what the business rents.
+- **The tent yard** in front of the warehouse on Commerce Way: a frame tent with its sides rolled
+  up, behind a low plum fence, where tents dry and are inspected.
+- **A plum monument** at the corner of Commerce Way and the east walkway.
+- **Landscaping:**
+  - lawn;
+  - a maple by the tent yard and one at the staff yard's corner;
+  - a sandstone-edged bed by the forecourt;
+  - a hedge along the south boundary with Brightwater.
+
+  No existing tree or landscaping changes.
+
+*Site layout and vehicle routes (picture 19):*
+- **Docks:** three docks in a truck well on site 8's own 40-deep apron off the Service Road, as
+  at Sawyer and WB Produce (doors 9 × 10.8, 14 apart):
+  - dock 1, RETURNS IN, nearest Brightwater;
+  - docks 2 and 3, LOAD-OUT.
+
+  A 12-wide ground-level **van door** at the north end serves Lakeside's vans, the Copper Spoon's
+  catering vans and larger will-call orders.
+- **Box trucks** (Lakeside's are 24 long) reverse onto the docks from the Service Road. The exact
+  turns are tried in the truck simulator before building, as for Sawyer. Any limits go into the
+  rules for commercial delivery gameplay, like Sawyer's (testing checklist Q-D).
+- **The Copper Spoon's vans** cross straight from its van court to the van door.
+- **Linen:** Brightwater's van collects the soiled linen at dock 1 and takes it to its own dock 1
+  (SOILED IN), about 50 south. It goes round the Aprons island by the road, so the island is not
+  changed. On the way back it brings clean packs to the van door.
+- **Customers on foot:**
+  - from the east lot along the walkway, or from Commerce Way's sidewalk, to the entrance under
+    the canopy;
+  - a side door faces the lot;
+  - **proposed:** a second accessible stall opposite the side door (one existing stall
+    repainted), for your approval.
+- **Staff:** a staff yard at the south-east corner, with the staff door, a bicycle rack and the
+  bins behind a plum screen.
+- **The forklift** stays inside, away from the parking and the forecourt. Wet tents go out to the
+  tent yard through a door in the warehouse's north wall.
+
+*Operational layout: the event cycle (picture 19):*
+1. **Plan:** orders are taken in the showroom or the planning studio and go onto the TODAY'S
+   EVENTS board (the approved whiteboard) in the dispatch office.
+2. **Pick** from storage: racking for tableware crates and tent kits, chair stacks, table carts,
+   staging and dance-floor panels.
+3. **Stage:** each event's kit waits in its own marked lane behind a dock.
+4. **Load out:** box trucks at docks 2–3; vans, catering vans and will-call at the van door.
+5. **The event.**
+6. **Return:** everything comes back through dock 1.
+7. **Care:**
+   - the returns and wash bay: sorting tables, rack washers for china and glass, and linen
+     bagged for Brightwater;
+   - tent care: an inspection table and an overhead drying loft;
+   - repairs: a bench and tools, with timber from Sawyer.
+8. **Restock** for the next event.
+
+Also in the plan:
+- **The showroom:** set round tables with the approved tableware and gold chairs, a banquet table,
+  chair styles, fabric and lighting samples, reception, consultation desks, and the will-call
+  counter with a door to the warehouse.
+- **The upper floor:**
+  - the event planning studio, with a meeting table and mood boards;
+  - dispatch, with a window over the warehouse;
+  - the manager's office;
+  - a staff room with lockers;
+  - an archive;
+  - the stair, lift and WCs.
+- **The warehouse standard:** 13-wide aisles, a 13-wide cross aisle kept clear, and a forklift
+  bay out of the lanes.
+
+*Working with the rest of Westbridge.* This is the future gameplay. Each part comes to you for
+approval separately; no pay, XP or progression changes now.
+- **The Copper Spoon** rents tables, chairs, china, glassware and chafing dishes for each catered
+  event. Its dirty dishes come back with the returns and are washed here. The two offer joint
+  wedding and gala packages.
+- **Brightwater Linen** supplies all the linen; Lakeside never washes linen. Soiled linen goes back
+  to Brightwater and on to Star Laundry, as all Brightwater linen does.
+- **Sawyer:** a contractor account for staging repairs.
+- **Logistics (site 10, across Commerce Way) and the academy:**
+  - new stock comes in through logistics;
+  - event kits for venues in other towns are cross-docked to box trucks;
+  - Lakeside's drivers train at the Transportation & Logistics Academy.
+- **Events:**
+  - the Commons: the event lawn, the bandstand, the club plaza, and the Running and Bicycle Club
+    days;
+  - Town Hall;
+  - the Maplewood Community Center (Mr. Collins);
+  - later, the hotel, wedding venues and future towns.
+- **Ready for the jobs:** every zone and station carries inert gameplay markers (Station and
+  StationNumber, as at Sawyer), so the Level 11 event setup and the later jobs (section 3, site 8)
+  can attach to them.
+
+*Budget:*
+- about 2,000 parts and at most 16 lights, none casting a shadow (Sawyer: 1,865 and 15);
+- chairs, tables and crates are repeated models;
+- every sign's lettering gets its draw distance automatically (`WB.finish`);
+- before and after measurements in section 7, as for every building.
+
+*For your approval:*
+- the name, or one of the alternatives;
+- the brand, font and colours;
+- the architecture and the canopy;
+- the site layout and routes;
+- the operational layout;
+- the proposed accessible stall.
+
 **Branding (12.3 review, 2026-12-16):** Westbridge Produce was renamed **WB Produce**. Every other
 Commerce Park business gets its **own company name, brand identity, architecture and colour
 palette**, not named after Westbridge and not a copy of WB Produce with a different sign. WB Produce
@@ -1038,6 +1175,8 @@ distribution contracts.
 | [12-copper-spoon-fonts.jpg](westbridge/12-copper-spoon-fonts.jpg) | The three candidate sign fonts as the game renders them |
 | [13-building-supplies-concept.svg](westbridge/13-building-supplies-concept.svg) | Sawyer Lumber & Building Supply (site 9) concept: front views, the timber shed's section, colours, materials, signage |
 | [14-building-supplies-layout.svg](westbridge/14-building-supplies-layout.svg) | Sawyer Lumber: site plan with every vehicle route, entries and exits, the ground plan and departments |
+| [18-event-rental-concept.svg](westbridge/18-event-rental-concept.svg) | Lakeside Event Rentals (site 8) concept, for approval: front views, the brand, colours, materials, signs, livery |
+| [19-event-rental-layout.svg](westbridge/19-event-rental-layout.svg) | Lakeside Event Rentals: site plan with every vehicle route, the ground plan with the event cycle, the upper floor, the neighbours |
 | `docs/visual-benchmark/` | Maplewood's benchmark house: the quality bar |
 
 ## 1. Quality bar and how it's built
@@ -1302,6 +1441,7 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Vehicles and cargo:** bicycle (11), van (13).
 
 ### 8. Event equipment rental
+- **Concept for approval (2026-12-17):** Lakeside Event Rentals, above (pictures 18–19).
 - **Design:** a warehouse with a showroom front: big windows showing set-up tables, chairs and a
   marquee, and a bright awning.
 - **Inside:** stacked chairs, folding tables, marquee frames, staging and a loading cage.

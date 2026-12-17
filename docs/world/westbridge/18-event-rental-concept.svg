@@ -1,0 +1,399 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-truck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-cycle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E2B5C"/></marker><marker id="ah-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B87333"/></marker><marker id="ah-fork" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E3C40"/></marker><marker id="ah-walk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E8B57"/></marker><marker id="ah-van" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A4C93"/></marker><marker id="ah-event" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker><marker id="ah-linen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0E9DBF"/></marker><pattern id="rib" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#B8B4AE"/><path d="M3.4,0 V10" stroke="#9C9892" stroke-width="1"/><path d="M1.2,0 V10" stroke="#C8C4BE" stroke-width="0.5"/></pattern><pattern id="ribP" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#5E2B5C"/><path d="M3.4,0 V10" stroke="#43203F" stroke-width="1"/></pattern><pattern id="pavers" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#D8CDB4"/><path d="M0,7.6 H8 M7.6,0 V8" stroke="#B8AD94" stroke-width="0.7"/></pattern><pattern id="rollup" width="10" height="3" patternUnits="userSpaceOnUse"><rect width="10" height="3" fill="#6A6E74"/><path d="M0,2.6 H10" stroke="#4E5257" stroke-width="0.7"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V6" stroke="#5E2B5C" stroke-width="1.1" opacity="0.5"/></pattern><pattern id="zebra" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="6" fill="#ffffff" opacity="0.9"/></pattern><pattern id="lawnP" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#8FB86A"/><path d="M1,5 l1,-2 M4,4 l1,-2" stroke="#7BA05B" stroke-width="0.6"/></pattern><pattern id="fabric" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#FBFAF6"/><path d="M0,5.6 H12" stroke="#E4E0D8" stroke-width="0.6"/></pattern></defs><rect width="1600" height="1100" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" font-weight="700">Lakeside Event Rentals (site 8): architectural concept, for approval</text>
+<text x="20.0" y="60.0" font-size="12.5" fill="#444">An event equipment rental house: a dove-grey high-bay warehouse on the Service Road, a white two-storey showroom and planning studio on the Commerce Way corner, and a white marquee canopy at the door that shows what it rents.</text>
+<text x="20.0" y="79.0" font-size="12.5" fill="#444">Front views to scale (6.5 px per stud). Warehouse 64 × 64, parapet 28 (24 clear inside); front block 38 × 52, two storeys, parapet 22; canopy 32 × 14 with three peaks (15–16). Nothing is built until you approve.</text>
+<text x="20.0" y="108.0" font-size="15" font-weight="700">North front: from Commerce Way (looking south; the parking is on the left, the Service Road on the right)</text>
+<rect x="17.0" y="132.0" width="1326.0" height="208.0" fill="#EEF3F7" />
+<rect x="498.0" y="171.0" width="416.0" height="169.0" fill="url(#rib)" />
+<rect x="498.0" y="332.2" width="416.0" height="7.8" fill="#3E3C40" />
+<rect x="495.4" y="158.0" width="421.2" height="13.0" fill="url(#ribP)" />
+<rect x="494.1" y="156.7" width="423.8" height="3.2" fill="#D9C08C" />
+<rect x="515.5" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="517.5" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="517.5" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="537.6,206.1 537.6,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="571.4" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="573.4" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="573.4" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="593.5,206.1 593.5,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="627.4" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="629.3" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="629.3" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="649.5,206.1 649.5,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="683.2" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="685.2" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="685.2" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="705.4,206.1 705.4,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="739.2" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="741.1" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="741.1" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="761.2,206.1 761.2,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="795.1" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="797.0" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="797.0" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="817.1,206.1 817.1,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="850.9" y="185.9" width="44.2" height="22.1" fill="#3E3C40" />
+<rect x="852.9" y="187.9" width="40.3" height="18.2" fill="#9DB7C6" />
+<rect x="852.9" y="187.9" width="40.3" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="873.0,206.1 873.0,187.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="537.0" y="213.9" width="338.0" height="45.5" fill="#F5F1EA" stroke="#D9D3C8" stroke-width="0.8"/>
+<rect x="555.2" y="219.1" width="35.1" height="35.1" rx="5.6" fill="#5E2B5C"/>
+<polygon points="559.4,242.3 564.7,232.8 568.9,237.0 572.8,228.9 576.6,237.0 580.8,232.8 586.1,242.3" fill="#F5F1EA"/>
+<path d="M559.4,242.1 a2.7,2.5 0 0 0 5.3,0 Z" fill="#D9C08C"/>
+<path d="M564.7,242.1 a2.7,2.5 0 0 0 5.3,0 Z" fill="#D9C08C"/>
+<path d="M570.1,242.1 a2.7,2.5 0 0 0 5.3,0 Z" fill="#D9C08C"/>
+<path d="M575.4,242.1 a2.7,2.5 0 0 0 5.3,0 Z" fill="#D9C08C"/>
+<path d="M580.8,242.1 a2.7,2.5 0 0 0 5.3,0 Z" fill="#D9C08C"/>
+<path d="M572.8,228.9 V224.7 L576.3,225.9 L572.8,227.2" fill="#D9C08C" stroke="#F5F1EA" stroke-width="0.4"/>
+<text x="732.0" y="230.2" font-size="34" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="6" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="732.0" y="250.3" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#3E3C40" font-weight="700" letter-spacing="4" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<polygon points="563.0,288.0 589.0,262.0 849.0,262.0 875.0,288.0" fill="url(#fabric)" stroke="#CFC9BE" stroke-width="0.9" opacity="0.93"/>
+<rect x="563.0" y="288.0" width="312.0" height="5.2" fill="#DCD7CE" />
+<rect x="561.4" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="623.8" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="686.2" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="748.6" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="811.0" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="873.4" y="293.2" width="3.2" height="46.8" fill="#9A9A9A" />
+<rect x="564.9" y="293.2" width="308.1" height="46.8" fill="#5A585D" opacity="0.12"/>
+<text x="719.0" y="275.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="1.5" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">TENT YARD</text>
+<rect x="537.0" y="317.9" width="364.0" height="22.1" fill="none" stroke="#5E2B5C" stroke-width="1.2"/>
+<polyline points="537.0,340.0 537.0,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="553.5,340.0 553.5,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="570.1,340.0 570.1,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="586.6,340.0 586.6,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="603.2,340.0 603.2,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="619.7,340.0 619.7,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="636.3,340.0 636.3,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="652.8,340.0 652.8,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="669.4,340.0 669.4,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="685.9,340.0 685.9,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="702.5,340.0 702.5,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="719.0,340.0 719.0,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="735.5,340.0 735.5,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="752.1,340.0 752.1,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="768.6,340.0 768.6,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="785.2,340.0 785.2,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="801.7,340.0 801.7,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="818.3,340.0 818.3,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="834.8,340.0 834.8,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="851.4,340.0 851.4,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="867.9,340.0 867.9,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="884.5,340.0 884.5,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="901.0,340.0 901.0,317.9" fill="none" stroke="#5E2B5C" stroke-width="0.90" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="251.0" y="210.0" width="247.0" height="130.0" fill="#F5F1EA" stroke="#D9D3C8" stroke-width="0.6"/>
+<rect x="247.8" y="197.0" width="253.5" height="13.0" fill="url(#ribP)" />
+<rect x="246.4" y="195.7" width="256.1" height="2.9" fill="#D9C08C" />
+<rect x="251.0" y="334.8" width="247.0" height="5.2" fill="#3E3C40" />
+<rect x="256.9" y="273.0" width="235.3" height="63.7" fill="#3E3C40" />
+<rect x="258.8" y="275.0" width="231.4" height="59.8" fill="#9DB7C6" />
+<rect x="258.8" y="275.0" width="231.4" height="26.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="297.4,334.8 297.4,275.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="335.9,334.8 335.9,275.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="374.5,334.8 374.5,275.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="413.1,334.8 413.1,275.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="451.6,334.8 451.6,275.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="282.2,321.1 323.8,321.1 326.4,334.1 279.6,334.1" fill="#FBFAF6" opacity="0.95"/>
+<rect x="271.1" y="314.0" width="6.5" height="20.1" fill="#C9A646" />
+<rect x="328.3" y="314.0" width="6.5" height="20.1" fill="#C9A646" />
+<circle cx="303.0" cy="314.0" r="4.5" fill="#D9C08C" />
+<polygon points="425.2,321.1 466.8,321.1 469.4,334.1 422.6,334.1" fill="#FBFAF6" opacity="0.95"/>
+<rect x="414.2" y="314.0" width="6.5" height="20.1" fill="#C9A646" />
+<rect x="471.4" y="314.0" width="6.5" height="20.1" fill="#C9A646" />
+<circle cx="446.0" cy="314.0" r="4.5" fill="#D9C08C" />
+<rect x="251.0" y="265.2" width="247.0" height="9.8" fill="#5E2B5C" />
+<rect x="262.1" y="218.4" width="46.1" height="41.6" fill="#3E3C40" />
+<rect x="264.0" y="220.4" width="42.2" height="37.7" fill="#9DB7C6" />
+<rect x="264.0" y="220.4" width="42.2" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="285.1,258.1 285.1,220.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="320.6" y="218.4" width="46.1" height="41.6" fill="#3E3C40" />
+<rect x="322.5" y="220.4" width="42.2" height="37.7" fill="#9DB7C6" />
+<rect x="322.5" y="220.4" width="42.2" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="343.6,258.1 343.6,220.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="379.1" y="218.4" width="46.1" height="41.6" fill="#3E3C40" />
+<rect x="381.0" y="220.4" width="42.2" height="37.7" fill="#9DB7C6" />
+<rect x="381.0" y="220.4" width="42.2" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="402.1,258.1 402.1,220.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="437.6" y="218.4" width="46.1" height="41.6" fill="#3E3C40" />
+<rect x="439.5" y="220.4" width="42.2" height="37.7" fill="#9DB7C6" />
+<rect x="439.5" y="220.4" width="42.2" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="460.6,258.1 460.6,220.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="361.5" y="284.1" width="39.0" height="50.7" fill="#7F9CAD" stroke="#3E3C40" stroke-width="1.4"/>
+<polyline points="381.0,334.8 381.0,284.1" fill="none" stroke="#3E3C40" stroke-width="1.40" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="515.2" y="253.9" width="4.5" height="86.1" fill="#6B4F36" />
+<circle cx="517.5" cy="236.0" r="29.9" fill="#3F6B32" fill-opacity="0.78"/>
+<circle cx="507.0" cy="228.5" r="17.9" fill="#5E8C46" fill-opacity="0.55"/>
+<polygon points="277.0,281.5 311.7,242.5 346.3,281.5" fill="url(#fabric)" stroke="#CFC9BE" stroke-width="0.8"/>
+<polyline points="311.7,242.5 311.7,232.1" fill="none" stroke="#5E2B5C" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="311.7,232.1 320.8,235.0 311.7,237.9" fill="#D9C08C" />
+<polygon points="346.3,281.5 381.0,236.0 415.7,281.5" fill="url(#fabric)" stroke="#CFC9BE" stroke-width="0.8"/>
+<polyline points="381.0,236.0 381.0,225.6" fill="none" stroke="#5E2B5C" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="381.0,225.6 390.1,228.5 381.0,231.4" fill="#D9C08C" />
+<polygon points="415.7,281.5 450.3,242.5 485.0,281.5" fill="url(#fabric)" stroke="#CFC9BE" stroke-width="0.8"/>
+<polyline points="450.3,242.5 450.3,232.1" fill="none" stroke="#5E2B5C" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="450.3,232.1 459.4,235.0 450.3,237.9" fill="#D9C08C" />
+<rect x="275.1" y="281.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="344.4" y="281.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="413.7" y="281.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="483.1" y="281.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="277.0" y="281.5" width="208.0" height="8.5" fill="#5E2B5C" />
+<polygon points="277.0,290.0 284.4,294.5 291.9,290.0" fill="#5E2B5C" />
+<polygon points="291.9,290.0 299.3,294.5 306.7,290.0" fill="#5E2B5C" />
+<polygon points="306.7,290.0 314.1,294.5 321.6,290.0" fill="#5E2B5C" />
+<polygon points="321.6,290.0 329.0,294.5 336.4,290.0" fill="#5E2B5C" />
+<polygon points="336.4,290.0 343.9,294.5 351.3,290.0" fill="#5E2B5C" />
+<polygon points="351.3,290.0 358.7,294.5 366.1,290.0" fill="#5E2B5C" />
+<polygon points="366.1,290.0 373.6,294.5 381.0,290.0" fill="#5E2B5C" />
+<polygon points="381.0,290.0 388.4,294.5 395.9,290.0" fill="#5E2B5C" />
+<polygon points="395.9,290.0 403.3,294.5 410.7,290.0" fill="#5E2B5C" />
+<polygon points="410.7,290.0 418.1,294.5 425.6,290.0" fill="#5E2B5C" />
+<polygon points="425.6,290.0 433.0,294.5 440.4,290.0" fill="#5E2B5C" />
+<polygon points="440.4,290.0 447.9,294.5 455.3,290.0" fill="#5E2B5C" />
+<polygon points="455.3,290.0 462.7,294.5 470.1,290.0" fill="#5E2B5C" />
+<polygon points="470.1,290.0 477.6,294.5 485.0,290.0" fill="#5E2B5C" />
+<text x="381.0" y="285.5" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA" font-weight="700" letter-spacing="1.2" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">SHOWROOM · EVENT PLANNING</text>
+<rect x="195.8" y="332.2" width="71.5" height="7.8" fill="#3E3C40" />
+<rect x="199.0" y="295.8" width="65.0" height="36.4" fill="#5E2B5C" />
+<polygon points="205.1,314.3 207.8,309.4 210.0,311.6 212.0,307.4 214.0,311.6 216.2,309.4 218.9,314.3" fill="#F5F1EA"/>
+<path d="M205.1,314.2 a1.4,1.3 0 0 0 2.8,0 Z" fill="#D9C08C"/>
+<path d="M207.9,314.2 a1.4,1.3 0 0 0 2.8,0 Z" fill="#D9C08C"/>
+<path d="M210.6,314.2 a1.4,1.3 0 0 0 2.8,0 Z" fill="#D9C08C"/>
+<path d="M213.4,314.2 a1.4,1.3 0 0 0 2.8,0 Z" fill="#D9C08C"/>
+<path d="M216.1,314.2 a1.4,1.3 0 0 0 2.8,0 Z" fill="#D9C08C"/>
+<path d="M212.0,307.4 V305.2 L213.8,305.8 L212.0,306.5" fill="#D9C08C" stroke="#F5F1EA" stroke-width="0.2"/>
+<text x="240.6" y="307.5" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA" font-weight="700" letter-spacing="0.8" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="240.6" y="316.0" font-size="4.2" text-anchor="middle" dominant-baseline="central" fill="#D9C08C" font-weight="700" letter-spacing="0.6" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<text x="231.5" y="327.0" font-size="3.6" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA">Tents · Tables · Chairs · Staging</text>
+<rect x="914.0" y="251.6" width="74.8" height="2.0" fill="#3E3C40" />
+<rect x="914.0" y="242.5" width="74.8" height="9.1" fill="#5E2B5C" />
+<polyline points="914.0,267.2 953.0,253.6" fill="none" stroke="#3E3C40" stroke-width="1.40" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="914.0,340.0 914.0,364.7 1044.0,364.7 1174.0,340.0" fill="#9EA2A6" stroke="#7d8186" stroke-width="0.8"/>
+<rect x="917.2" y="290.6" width="117.0" height="63.7" fill="#F4F4F2" stroke="#8a8a8a" stroke-width="0.8"/>
+<rect x="917.2" y="337.4" width="117.0" height="16.9" fill="#5E2B5C" />
+<rect x="917.2" y="334.8" width="117.0" height="2.6" fill="#D9C08C" />
+<text x="988.8" y="308.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="2.5" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="988.8" y="321.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="1.6" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<text x="975.8" y="345.9" font-size="5.6" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA" letter-spacing="0.6">Tents · Tables · Chairs · Staging</text>
+<rect x="1034.2" y="311.4" width="39.0" height="42.9" fill="#5E2B5C" stroke="#555" stroke-width="0.6" rx="3"/>
+<rect x="1049.8" y="316.6" width="16.9" height="15.6" fill="#7F9CAD" />
+<circle cx="936.8" cy="355.6" r="9.1" fill="#2A2A2A" />
+<circle cx="1013.5" cy="355.6" r="9.1" fill="#2A2A2A" />
+<circle cx="1057.6" cy="355.6" r="9.1" fill="#2A2A2A" />
+<rect x="47.5" y="319.2" width="42.9" height="17.5" fill="#D7DCE0" opacity="0.7" stroke="#8a9096" stroke-width="0.8" rx="5"/>
+<rect x="54.0" y="310.1" width="27.3" height="9.1" fill="#D7DCE0" opacity="0.7" stroke="#8a9096" stroke-width="0.8" rx="4"/>
+<rect x="99.5" y="319.2" width="42.9" height="17.5" fill="#D7DCE0" opacity="0.7" stroke="#8a9096" stroke-width="0.8" rx="5"/>
+<rect x="106.0" y="310.1" width="27.3" height="9.1" fill="#D7DCE0" opacity="0.7" stroke="#8a9096" stroke-width="0.8" rx="4"/>
+<rect x="548.4" y="255.5" width="3.2" height="84.5" fill="#3E3C40" />
+<rect x="541.5" y="254.2" width="10.1" height="3.9" fill="#3E3C40" />
+<circle cx="543.5" cy="259.4" r="1.9" fill="#FFE3A0" />
+<rect x="1068.4" y="255.5" width="3.2" height="84.5" fill="#3E3C40" />
+<rect x="1061.5" y="254.2" width="10.1" height="3.9" fill="#3E3C40" />
+<circle cx="1063.5" cy="259.4" r="1.9" fill="#FFE3A0" />
+<rect x="17.0" y="340.0" width="897.0" height="5.2" fill="#8B8F86" />
+<rect x="1174.0" y="340.0" width="169.0" height="5.2" fill="#8B8F86" />
+<text x="95.0" y="362.0" font-size="11" text-anchor="middle" fill="#444">East lot</text>
+<text x="231.5" y="376.0" font-size="11" text-anchor="middle" fill="#444">Monument</text>
+<text x="374.5" y="362.0" font-size="11" text-anchor="middle" fill="#444">Showroom, planning above; the canopy at the door</text>
+<text x="719.0" y="362.0" font-size="11" text-anchor="middle" fill="#444">Warehouse; the tent yard in front</text>
+<text x="1044.0" y="376.0" font-size="11" text-anchor="middle" fill="#444">Docks (west face): Lakeside's truck at dock 3, in the well</text>
+<text x="20.0" y="414.0" font-size="15" font-weight="700">East front: from the parking and the Commons (looking west; Brightwater on the left, Commerce Way on the right)</text>
+<rect x="30.0" y="434.0" width="741.0" height="208.0" fill="#EEF3F7" />
+<text x="36.5" y="622.5" font-size="7" dominant-baseline="central" fill="#8a9096" text-anchor="start">← Brightwater</text>
+<rect x="160.0" y="473.0" width="416.0" height="169.0" fill="url(#rib)" />
+<rect x="157.4" y="460.0" width="421.2" height="13.0" fill="url(#ribP)" />
+<rect x="156.1" y="458.7" width="423.8" height="3.2" fill="#D9C08C" />
+<rect x="171.1" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="173.0" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="173.0" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="195.8,508.1 195.8,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="238.6" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="240.6" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="240.6" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="263.4,508.1 263.4,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="306.2" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="308.2" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="308.2" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="330.9,508.1 330.9,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="373.9" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="375.8" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="375.8" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="398.6,508.1 398.6,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="441.5" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="443.4" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="443.4" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="466.2,508.1 466.2,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="509.1" y="487.9" width="49.4" height="22.1" fill="#3E3C40" />
+<rect x="511.0" y="489.9" width="45.5" height="18.2" fill="#9DB7C6" />
+<rect x="511.0" y="489.9" width="45.5" height="8.2" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="533.8,508.1 533.8,489.9" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="121.0" y="601.7" width="104.0" height="40.3" fill="url(#ribP)" />
+<text x="173.0" y="619.9" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA" font-weight="700" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">STAFF · BINS</text>
+<rect x="238.0" y="512.0" width="338.0" height="130.0" fill="#F5F1EA" stroke="#D9D3C8" stroke-width="0.6"/>
+<rect x="234.8" y="499.0" width="344.5" height="13.0" fill="url(#ribP)" />
+<rect x="233.4" y="497.7" width="347.1" height="2.9" fill="#D9C08C" />
+<rect x="238.0" y="636.8" width="338.0" height="5.2" fill="#3E3C40" />
+<rect x="255.5" y="584.1" width="36.4" height="40.3" fill="#3E3C40" />
+<rect x="257.5" y="586.1" width="32.5" height="36.4" fill="#9DB7C6" />
+<rect x="257.5" y="586.1" width="32.5" height="16.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="273.8,622.5 273.8,586.1" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="307.5" y="584.1" width="36.4" height="40.3" fill="#3E3C40" />
+<rect x="309.5" y="586.1" width="32.5" height="36.4" fill="#9DB7C6" />
+<rect x="309.5" y="586.1" width="32.5" height="16.4" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="325.8,622.5 325.8,586.1" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="366.1" y="575.0" width="204.1" height="63.7" fill="#3E3C40" />
+<rect x="368.0" y="577.0" width="200.2" height="59.8" fill="#9DB7C6" />
+<rect x="368.0" y="577.0" width="200.2" height="26.9" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="408.0,636.8 408.0,577.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="448.1,636.8 448.1,577.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="488.1,636.8 488.1,577.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="528.2,636.8 528.2,577.0" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="238.0" y="567.2" width="338.0" height="9.8" fill="#5E2B5C" />
+<rect x="249.0" y="520.5" width="49.4" height="41.6" fill="#3E3C40" />
+<rect x="251.0" y="522.4" width="45.5" height="37.7" fill="#9DB7C6" />
+<rect x="251.0" y="522.4" width="45.5" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="273.8,560.1 273.8,522.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="314.0" y="520.5" width="49.4" height="41.6" fill="#3E3C40" />
+<rect x="316.0" y="522.4" width="45.5" height="37.7" fill="#9DB7C6" />
+<rect x="316.0" y="522.4" width="45.5" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="338.8,560.1 338.8,522.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="379.1" y="520.5" width="49.4" height="41.6" fill="#3E3C40" />
+<rect x="381.0" y="522.4" width="45.5" height="37.7" fill="#9DB7C6" />
+<rect x="381.0" y="522.4" width="45.5" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="403.8,560.1 403.8,522.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="444.1" y="520.5" width="49.4" height="41.6" fill="#3E3C40" />
+<rect x="446.0" y="522.4" width="45.5" height="37.7" fill="#9DB7C6" />
+<rect x="446.0" y="522.4" width="45.5" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="468.8,560.1 468.8,522.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="509.1" y="520.5" width="49.4" height="41.6" fill="#3E3C40" />
+<rect x="511.0" y="522.4" width="45.5" height="37.7" fill="#9DB7C6" />
+<rect x="511.0" y="522.4" width="45.5" height="17.0" fill="#7F9CAD" opacity="0.35"/>
+<polyline points="533.8,560.1 533.8,522.4" fill="none" stroke="#3E3C40" stroke-width="1.10" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="264.0" y="517.2" width="169.0" height="44.2" fill="#F5F1EA" />
+<rect x="276.4" y="522.4" width="33.8" height="33.8" rx="5.4" fill="#5E2B5C"/>
+<polygon points="280.4,544.7 285.5,535.6 289.5,539.6 293.2,531.9 297.0,539.6 301.0,535.6 306.1,544.7" fill="#F5F1EA"/>
+<path d="M280.4,544.5 a2.6,2.4 0 0 0 5.1,0 Z" fill="#D9C08C"/>
+<path d="M285.5,544.5 a2.6,2.4 0 0 0 5.1,0 Z" fill="#D9C08C"/>
+<path d="M290.7,544.5 a2.6,2.4 0 0 0 5.1,0 Z" fill="#D9C08C"/>
+<path d="M295.8,544.5 a2.6,2.4 0 0 0 5.1,0 Z" fill="#D9C08C"/>
+<path d="M301.0,544.5 a2.6,2.4 0 0 0 5.1,0 Z" fill="#D9C08C"/>
+<path d="M293.2,531.9 V527.8 L296.6,529.0 L293.2,530.2" fill="#D9C08C" stroke="#F5F1EA" stroke-width="0.4"/>
+<text x="374.5" y="534.1" font-size="21" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="3.5" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="374.5" y="551.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#3E3C40" font-weight="700" letter-spacing="2.5" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<rect x="517.5" y="586.1" width="28.6" height="50.7" fill="#7F9CAD" stroke="#3E3C40" stroke-width="1.4"/>
+<polygon points="589.0,583.5 634.5,541.2 680.0,583.5" fill="url(#fabric)" stroke="#CFC9BE" stroke-width="0.8"/>
+<polyline points="634.5,541.2 634.5,530.9" fill="none" stroke="#5E2B5C" stroke-width="1.60" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="634.5,530.9 643.6,533.8 634.5,536.7" fill="#D9C08C" />
+<rect x="587.0" y="583.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="678.1" y="583.5" width="3.9" height="58.5" fill="#5E2B5C" />
+<rect x="589.0" y="583.5" width="91.0" height="8.5" fill="#5E2B5C" />
+<polygon points="589.0,592.0 596.6,596.5 604.2,592.0" fill="#5E2B5C" />
+<polygon points="604.2,592.0 611.8,596.5 619.3,592.0" fill="#5E2B5C" />
+<polygon points="619.3,592.0 626.9,596.5 634.5,592.0" fill="#5E2B5C" />
+<polygon points="634.5,592.0 642.1,596.5 649.7,592.0" fill="#5E2B5C" />
+<polygon points="649.7,592.0 657.2,596.5 664.8,592.0" fill="#5E2B5C" />
+<polygon points="664.8,592.0 672.4,596.5 680.0,592.0" fill="#5E2B5C" />
+<rect x="523.0" y="603.0" width="1.9" height="39.0" fill="#3E3C40" />
+<rect x="517.5" y="603.0" width="13.0" height="11.7" fill="#1F5FA8" />
+<text x="524.0" y="608.9" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#ffffff">♿</text>
+<rect x="196.7" y="562.4" width="4.5" height="79.6" fill="#6B4F36" />
+<circle cx="199.0" cy="544.5" r="29.9" fill="#3F6B32" fill-opacity="0.78"/>
+<circle cx="188.5" cy="537.0" r="17.9" fill="#5E8C46" fill-opacity="0.55"/>
+<rect x="30.0" y="642.0" width="741.0" height="5.2" fill="#8B8F86" />
+<text x="173.0" y="664.0" font-size="11" text-anchor="middle" fill="#444">Staff yard</text>
+<text x="394.0" y="664.0" font-size="11" text-anchor="middle" fill="#444">Front block: offices and showroom below, planning studio above</text>
+<text x="634.5" y="678.0" font-size="11" text-anchor="middle" fill="#444">Canopy, forecourt</text>
+<text x="860.0" y="428.0" font-size="15" font-weight="700">The name and the brand</text>
+<rect x="860.0" y="442.0" width="700.0" height="150.0" fill="#F5F1EA" stroke="#D9D3C8" stroke-width="1" rx="8"/>
+<rect x="883.0" y="462.0" width="110.0" height="110.0" rx="17.6" fill="#5E2B5C"/>
+<polygon points="896.2,534.6 912.7,504.9 925.9,518.1 938.0,492.8 950.1,518.1 963.3,504.9 979.8,534.6" fill="#F5F1EA"/>
+<path d="M896.2,534.1 a8.4,7.7 0 0 0 16.7,0 Z" fill="#D9C08C"/>
+<path d="M912.9,534.1 a8.4,7.7 0 0 0 16.7,0 Z" fill="#D9C08C"/>
+<path d="M929.6,534.1 a8.4,7.7 0 0 0 16.7,0 Z" fill="#D9C08C"/>
+<path d="M946.4,534.1 a8.4,7.7 0 0 0 16.7,0 Z" fill="#D9C08C"/>
+<path d="M963.1,534.1 a8.4,7.7 0 0 0 16.7,0 Z" fill="#D9C08C"/>
+<path d="M938.0,492.8 V479.6 L949.0,483.5 L938.0,487.3" fill="#D9C08C" stroke="#F5F1EA" stroke-width="1.3"/>
+<text x="1010.0" y="514.0" font-size="56" fill="#5E2B5C" font-weight="700" letter-spacing="9" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="1014.0" y="548.0" font-size="22" fill="#3E3C40" font-weight="700" letter-spacing="7" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<text x="1014.0" y="574.0" font-size="13" fill="#8A5487" letter-spacing="1" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">Tents · Tables · Chairs · Staging · Lighting · Tableware</text>
+<text x="860.0" y="616.0" font-size="12.5" fill="#333">Name: Lakeside Event Rentals. It's the Commerce Park business that faces the Commons' lake, where</text>
+<text x="860.0" y="634.0" font-size="12.5" fill="#333">Westbridge's events happen. Plainer choices if you prefer: Westbridge Event Rentals, or Marquee Event Rentals.</text>
+<text x="860.0" y="652.0" font-size="12.5" fill="#333">Logo: three white marquee peaks with a pennant over a champagne scalloped valance, on a plum square.</text>
+<text x="860.0" y="670.0" font-size="12.5" fill="#333">Font: Josefin Sans (Bold for the name, Semi Bold for signs), a clean geometric face no other Westbridge</text>
+<text x="860.0" y="688.0" font-size="12.5" fill="#333">business uses. It's built into Roblox. Here it's shown in a similar face.</text>
+<text x="20.0" y="728.0" font-size="15" font-weight="700">Colours</text>
+<rect x="20.0" y="742.0" width="46.0" height="26.0" fill="#5E2B5C" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="76.0" y="754.0" font-size="13" font-weight="700">Plum</text>
+<text x="76.0" y="767.0" font-size="11" fill="#555">the brand: parapets, the canopy's valance and masts, doors, fences</text>
+<rect x="20.0" y="776.0" width="46.0" height="26.0" fill="#F5F1EA" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="76.0" y="788.0" font-size="13" font-weight="700">Warm white</text>
+<text x="76.0" y="801.0" font-size="11" fill="#555">the front block's render, the name panels, the canopy fabric</text>
+<rect x="20.0" y="810.0" width="46.0" height="26.0" fill="#B8B4AE" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="76.0" y="822.0" font-size="13" font-weight="700">Dove grey</text>
+<text x="76.0" y="835.0" font-size="11" fill="#555">the warehouse's ribbed cladding</text>
+<rect x="20.0" y="844.0" width="46.0" height="26.0" fill="#3E3C40" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="76.0" y="856.0" font-size="13" font-weight="700">Graphite</text>
+<text x="76.0" y="869.0" font-size="11" fill="#555">frames, plinths, dock doors and fittings</text>
+<rect x="20.0" y="878.0" width="46.0" height="26.0" fill="#D9C08C" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="76.0" y="890.0" font-size="13" font-weight="700">Champagne</text>
+<text x="76.0" y="903.0" font-size="11" fill="#555">copings, the valance trim, lettering on plum</text>
+<text x="520.0" y="728.0" font-size="15" font-weight="700">Materials</text>
+<rect x="520.0" y="742.0" width="46.0" height="26.0" fill="url(#rib)" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="576.0" y="754.0" font-size="13" font-weight="700">Ribbed metal panels, dove grey</text>
+<text x="576.0" y="767.0" font-size="11" fill="#555">warehouse walls (Keystone's ribbed cladding material, lighter)</text>
+<rect x="520.0" y="776.0" width="46.0" height="26.0" fill="#F5F1EA" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="576.0" y="788.0" font-size="13" font-weight="700">Smooth render, warm white</text>
+<text x="576.0" y="801.0" font-size="11" fill="#555">the front block; a graphite plinth</text>
+<rect x="520.0" y="810.0" width="46.0" height="26.0" fill="url(#ribP)" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="576.0" y="822.0" font-size="13" font-weight="700">Plum standing-seam metal</text>
+<text x="576.0" y="835.0" font-size="11" fill="#555">parapets and the staff-yard screen</text>
+<rect x="520.0" y="844.0" width="46.0" height="26.0" fill="url(#fabric)" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="576.0" y="856.0" font-size="13" font-weight="700">White marquee fabric on plum masts</text>
+<text x="576.0" y="869.0" font-size="11" fill="#555">the canopy and the tent yard's frame tent</text>
+<rect x="520.0" y="878.0" width="46.0" height="26.0" fill="url(#pavers)" stroke="#999" stroke-width="0.8" rx="4"/>
+<text x="576.0" y="890.0" font-size="13" font-weight="700">Buff pavers</text>
+<text x="576.0" y="903.0" font-size="11" fill="#555">the forecourt; lawn, a maple and a sandstone-edged bed</text>
+<text x="1060.0" y="728.0" font-size="15" font-weight="700">Signs (Josefin Sans; each sign's lettering draws to its own distance)</text>
+<text x="1060.0" y="752.0" font-size="12" fill="#333">• The name panel on the warehouse's north face (Commerce Way).</text>
+<text x="1060.0" y="769.5" font-size="12" fill="#333">• The name on the front block's east face (the lot, the lake).</text>
+<text x="1060.0" y="787.0" font-size="12" fill="#333">• The canopy valance: SHOWROOM · EVENT PLANNING.</text>
+<text x="1060.0" y="804.5" font-size="12" fill="#333">• A plum monument at the corner of Commerce Way and the lot.</text>
+<text x="1060.0" y="822.0" font-size="12" fill="#333">• Docks: RETURNS IN · DOCK 1, LOAD-OUT · DOCKS 2–3,</text>
+<text x="1060.0" y="839.5" font-size="12" fill="#333">   VANS · WILL-CALL at the ground-level door.</text>
+<text x="1060.0" y="857.0" font-size="12" fill="#333">• Inside: zone signs (RETURNS, WASH BAY, TENT CARE, REPAIRS,</text>
+<text x="1060.0" y="874.5" font-size="12" fill="#333">   STORAGE A–D, STAGING by event, WILL-CALL) and the</text>
+<text x="1060.0" y="892.0" font-size="12" fill="#333">   TODAY'S EVENTS board (the approved whiteboard).</text>
+<text x="20.0" y="938.0" font-size="15" font-weight="700">Livery: the box truck (24 long, with a tail lift) and the van</text>
+<rect x="30.0" y="959.2" width="126.0" height="68.6" fill="#F4F4F2" stroke="#8a8a8a" stroke-width="0.8"/>
+<rect x="30.0" y="1009.6" width="126.0" height="18.2" fill="#5E2B5C" />
+<rect x="30.0" y="1006.8" width="126.0" height="2.8" fill="#D9C08C" />
+<text x="107.0" y="978.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="2.5" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="107.0" y="992.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="1.6" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<text x="93.0" y="1018.7" font-size="5.6" text-anchor="middle" dominant-baseline="central" fill="#F5F1EA" letter-spacing="0.6">Tents · Tables · Chairs · Staging</text>
+<rect x="156.0" y="981.6" width="42.0" height="46.2" fill="#5E2B5C" stroke="#555" stroke-width="0.6" rx="3"/>
+<rect x="172.8" y="987.2" width="18.2" height="16.8" fill="#7F9CAD" />
+<circle cx="51.0" cy="1029.2" r="9.8" fill="#2A2A2A" />
+<circle cx="133.6" cy="1029.2" r="9.8" fill="#2A2A2A" />
+<circle cx="181.2" cy="1029.2" r="9.8" fill="#2A2A2A" />
+<rect x="23.0" y="1039.0" width="182.0" height="4.2" fill="#8B8F86" />
+<rect x="250.0" y="978.8" width="119.0" height="49.0" fill="#F4F4F2" stroke="#8a8a8a" stroke-width="0.8" rx="6"/>
+<rect x="250.0" y="1013.8" width="119.0" height="14.0" fill="#5E2B5C" rx="2"/>
+<rect x="343.8" y="984.4" width="19.6" height="16.8" fill="#7F9CAD" rx="1.5"/>
+<rect x="254.2" y="985.8" width="21.0" height="21.0" rx="3.4" fill="#5E2B5C"/>
+<polygon points="256.7,999.7 259.9,994.0 262.4,996.5 264.7,991.7 267.0,996.5 269.5,994.0 272.7,999.7" fill="#F5F1EA"/>
+<path d="M256.7,999.6 a1.6,1.5 0 0 0 3.2,0 Z" fill="#D9C08C"/>
+<path d="M259.9,999.6 a1.6,1.5 0 0 0 3.2,0 Z" fill="#D9C08C"/>
+<path d="M263.1,999.6 a1.6,1.5 0 0 0 3.2,0 Z" fill="#D9C08C"/>
+<path d="M266.3,999.6 a1.6,1.5 0 0 0 3.2,0 Z" fill="#D9C08C"/>
+<path d="M269.5,999.6 a1.6,1.5 0 0 0 3.2,0 Z" fill="#D9C08C"/>
+<path d="M264.7,991.7 V989.2 L266.8,989.9 L264.7,990.6" fill="#D9C08C" stroke="#F5F1EA" stroke-width="0.3"/>
+<text x="306.0" y="992.8" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" letter-spacing="1.2" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">LAKESIDE</text>
+<text x="306.0" y="1002.6" font-size="5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700" font-family="Josefin Sans, Century Gothic, Futura, Avenir, Segoe UI, sans-serif">EVENT RENTALS</text>
+<circle cx="273.8" cy="1029.2" r="9.8" fill="#2A2A2A" />
+<circle cx="345.2" cy="1029.2" r="9.8" fill="#2A2A2A" />
+<rect x="243.0" y="1039.0" width="133.0" height="4.2" fill="#8B8F86" />
+<text x="540.0" y="938.0" font-size="15" font-weight="700">Size and budget</text>
+<text x="540.0" y="962.0" font-size="12" fill="#333">• Plot 110 × 93 (x −348..−238, z −749..−656), with its own 40-deep apron on the Service Road.</text>
+<text x="540.0" y="979.5" font-size="12" fill="#333">• Warehouse 64 × 64, parapet 28, 24 clear inside (the forklift standard needs 23.9).</text>
+<text x="540.0" y="997.0" font-size="12" fill="#333">• Front block 38 × 52, two storeys (floor at 11), parapet 22. Canopy 32 × 14.</text>
+<text x="540.0" y="1014.5" font-size="12" fill="#333">• Three docks in a truck well (doors 9 × 10.8, 14 apart) and a 12-wide ground-level van door.</text>
+<text x="540.0" y="1032.0" font-size="12" fill="#333">• About 2,000 parts and at most 16 lights, none casting a shadow (Sawyer: 1,865 and 15).</text>
+<text x="540.0" y="1049.5" font-size="12" fill="#333">• Chairs, tables and crates are repeated models, so the stock costs little to draw.</text></svg>

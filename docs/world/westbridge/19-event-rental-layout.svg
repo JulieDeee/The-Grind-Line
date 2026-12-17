@@ -1,0 +1,351 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1800" viewBox="0 0 1600 1800" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="ah-truck" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F6FB0"/></marker><marker id="ah-cycle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E2B5C"/></marker><marker id="ah-copper" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B87333"/></marker><marker id="ah-fork" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3E3C40"/></marker><marker id="ah-walk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E8B57"/></marker><marker id="ah-van" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A4C93"/></marker><marker id="ah-event" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker><marker id="ah-linen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0E9DBF"/></marker><pattern id="rib" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#B8B4AE"/><path d="M3.4,0 V10" stroke="#9C9892" stroke-width="1"/><path d="M1.2,0 V10" stroke="#C8C4BE" stroke-width="0.5"/></pattern><pattern id="ribP" width="4" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#5E2B5C"/><path d="M3.4,0 V10" stroke="#43203F" stroke-width="1"/></pattern><pattern id="pavers" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#D8CDB4"/><path d="M0,7.6 H8 M7.6,0 V8" stroke="#B8AD94" stroke-width="0.7"/></pattern><pattern id="rollup" width="10" height="3" patternUnits="userSpaceOnUse"><rect width="10" height="3" fill="#6A6E74"/><path d="M0,2.6 H10" stroke="#4E5257" stroke-width="0.7"/></pattern><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0,0 V6" stroke="#5E2B5C" stroke-width="1.1" opacity="0.5"/></pattern><pattern id="zebra" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="6" fill="#ffffff" opacity="0.9"/></pattern><pattern id="lawnP" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#8FB86A"/><path d="M1,5 l1,-2 M4,4 l1,-2" stroke="#7BA05B" stroke-width="0.6"/></pattern><pattern id="fabric" width="12" height="6" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#FBFAF6"/><path d="M0,5.6 H12" stroke="#E4E0D8" stroke-width="0.6"/></pattern></defs><rect width="1600" height="1800" fill="#fbfaf7"/><text x="20.0" y="36.0" font-size="22" font-weight="700">Lakeside Event Rentals (site 8): operational layout, for approval</text>
+<text x="20.0" y="60.0" font-size="12.5" fill="#444">How the equipment moves: out to events, back for cleaning and repair, and between Lakeside, the Copper Spoon across the Service Road and Brightwater Linen next door.</text>
+<text x="20.0" y="88.0" font-size="15" font-weight="700">Site plan (north up; 3.4 px per stud)</text>
+<rect x="20.0" y="96.0" width="945.2" height="639.2" fill="#EEF0E8" />
+<rect x="20.0" y="96.0" width="945.2" height="47.6" fill="#E7E3DA" />
+<text x="509.6" y="109.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#555">Site 10, commercial logistics (future), across Commerce Way: event kits for other towns</text>
+<rect x="20.0" y="143.6" width="945.2" height="108.8" fill="#6F6F73" />
+<polyline points="20.0,198.0 965.2,198.0" fill="none" stroke="#E3C04A" stroke-width="1.40" stroke-linejoin="round" stroke-linecap="round" />
+<text x="135.6" y="170.8" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Commerce Way</text>
+<rect x="20.0" y="252.4" width="210.8" height="17.0" fill="#C9CCD1" />
+<rect x="312.4" y="252.4" width="571.2" height="17.0" fill="#C9CCD1" />
+<rect x="883.6" y="252.4" width="57.8" height="17.0" fill="#6F6F73" />
+<rect x="941.4" y="252.4" width="23.8" height="17.0" fill="#C9CCD1" />
+<rect x="247.8" y="252.4" width="6.8" height="17.0" fill="#ffffff" />
+<rect x="261.4" y="252.4" width="6.8" height="17.0" fill="#ffffff" />
+<rect x="275.0" y="252.4" width="6.8" height="17.0" fill="#ffffff" />
+<rect x="288.6" y="252.4" width="6.8" height="17.0" fill="#ffffff" />
+<rect x="230.8" y="252.4" width="81.6" height="482.8" fill="#6F6F73" />
+<polyline points="271.6,279.6 271.6,735.2" fill="none" stroke="#ffffff" stroke-width="1.00" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 6"/>
+<text x="271.6" y="640.0" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700" transform="rotate(-90 271.6 640.0)">Service Road</text>
+<rect x="94.8" y="269.4" width="136.0" height="316.2" fill="#B9BCC0" />
+<rect x="312.4" y="269.4" width="136.0" height="316.2" fill="#B9BCC0" />
+<rect x="94.8" y="585.6" width="136.0" height="20.4" fill="#8FB86A" />
+<rect x="312.4" y="585.6" width="136.0" height="20.4" fill="#8FB86A" />
+<rect x="94.8" y="606.0" width="136.0" height="129.2" fill="#B9BCC0" />
+<rect x="312.4" y="606.0" width="136.0" height="129.2" fill="#B9BCC0" />
+<rect x="20.0" y="269.4" width="71.4" height="316.2" fill="#EDE3D6" stroke="#B87333" stroke-width="1"/>
+<rect x="91.4" y="300.0" width="78.2" height="149.6" fill="#D9CBB8" stroke="#B87333" stroke-width="1"/>
+<text x="130.5" y="354.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#7a4b22" font-weight="700">VAN</text>
+<text x="130.5" y="381.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#7a4b22" font-weight="700">COURT</text>
+<rect x="105.0" y="463.2" width="81.6" height="40.8" fill="#D9CBB8" stroke="#B87333" stroke-width="1"/>
+<text x="145.8" y="483.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#7a4b22">receiving</text>
+<text x="54.0" y="429.2" font-size="10" fill="#7a4b22" font-weight="700" transform="rotate(-90 54.0 429.2)" text-anchor="middle">The Copper Spoon</text>
+<rect x="319.2" y="606.0" width="506.6" height="129.2" fill="#E9EEF0" />
+<rect x="445.0" y="667.2" width="343.4" height="68.0" fill="#DDE5EA" stroke="#2F8F8A" stroke-width="1"/>
+<rect x="451.8" y="687.6" width="34.0" height="47.6" fill="#9EA2A6" />
+<rect x="472.2" y="697.8" width="37.4" height="37.4" fill="#CFE7E4" stroke="#2F8F8A" stroke-width="1"/>
+<text x="490.9" y="716.5" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c">dock 1</text>
+<text x="611.6" y="701.2" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c" font-weight="700">Brightwater Linen (dock 1: SOILED IN)</text>
+<rect x="319.2" y="612.8" width="506.6" height="34.0" fill="#BFD39F" />
+<rect x="822.4" y="269.4" width="13.6" height="465.8" fill="#C9CCD1" />
+<rect x="836.0" y="269.4" width="54.4" height="465.8" fill="#8E9196" />
+<rect x="890.4" y="269.4" width="44.2" height="465.8" fill="#6F6F73" />
+<rect x="934.6" y="269.4" width="30.6" height="465.8" fill="#7BA05B" />
+<circle cx="955.0" cy="599.2" r="23.8" fill="#3F6B32" fill-opacity="0.8"/>
+<circle cx="955.0" cy="476.8" r="23.8" fill="#3F6B32" fill-opacity="0.8"/>
+<circle cx="955.0" cy="354.4" r="23.8" fill="#3F6B32" fill-opacity="0.8"/>
+<text x="907.4" y="640.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#ffffff" transform="rotate(-90 907.4 640.0)">east lot</text>
+<rect x="836.0" y="351.0" width="54.4" height="30.6" fill="#1F5FA8" opacity="0.85"/>
+<text x="863.2" y="366.3" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#ffffff">♿</text>
+<text x="863.2" y="337.4" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#1F5FA8">proposed</text>
+<rect x="448.4" y="269.4" width="374.0" height="316.2" fill="#8FB86A" />
+<rect x="312.4" y="408.8" width="68.0" height="149.6" fill="#A9ADB1" />
+<rect x="380.4" y="408.8" width="68.0" height="149.6" fill="#8E9297" />
+<text x="346.4" y="483.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333">ramp</text>
+<text x="414.4" y="415.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff">well</text>
+<rect x="448.4" y="340.8" width="217.6" height="217.6" fill="#CFCCC7" stroke="#3E3C40" stroke-width="1.4"/>
+<rect x="666.0" y="340.8" width="129.2" height="176.8" fill="#F5F1EA" stroke="#5E2B5C" stroke-width="1.6"/>
+<text x="557.2" y="449.6" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#3E3C40" font-weight="700" letter-spacing="1.5">WAREHOUSE</text>
+<text x="557.2" y="476.8" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#555">64 × 64, 28 high</text>
+<text x="730.6" y="415.6" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700">SHOWROOM</text>
+<text x="730.6" y="439.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">planning above</text>
+<rect x="666.0" y="269.4" width="156.4" height="71.4" fill="url(#pavers)" />
+<rect x="672.8" y="286.4" width="108.8" height="47.6" fill="#FBFAF6" opacity="0.85" stroke="#5E2B5C" stroke-width="1.2" stroke-dasharray="4 2"/>
+<circle cx="690.9" cy="310.2" r="4.4" fill="#5E2B5C" />
+<circle cx="727.2" cy="310.2" r="4.4" fill="#5E2B5C" />
+<circle cx="763.5" cy="310.2" r="4.4" fill="#5E2B5C" />
+<text x="727.2" y="277.9" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">marquee canopy</text>
+<rect x="788.4" y="276.2" width="34.0" height="13.6" fill="#5E2B5C" />
+<rect x="669.4" y="317.0" width="23.8" height="17.0" fill="#C9A27A" stroke="#A07850" stroke-width="0.8"/>
+<circle cx="649.0" cy="293.2" r="17.0" fill="#3F6B32" fill-opacity="0.85"/>
+<circle cx="812.2" cy="538.0" r="15.3" fill="#3F6B32" fill-opacity="0.85"/>
+<rect x="455.2" y="276.2" width="190.4" height="57.8" fill="#8FB86A" stroke="#5E2B5C" stroke-width="1.2"/>
+<rect x="475.6" y="283.0" width="149.6" height="44.2" fill="#FBFAF6" stroke="#CFC9BE" stroke-width="1"/>
+<text x="550.4" y="305.1" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700">TENT YARD: drying and inspection</text>
+<rect x="666.0" y="517.6" width="149.6" height="64.6" fill="#E9E6E1" />
+<text x="740.8" y="551.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#555">staff yard: bikes, bins</text>
+<rect x="448.4" y="558.4" width="217.6" height="23.8" fill="#D3D6D9" />
+<rect x="448.4" y="578.8" width="374.0" height="6.8" fill="#4F7A3B" />
+<rect x="443.3" y="519.3" width="6.8" height="30.6" fill="#5E2B5C" />
+<text x="421.2" y="534.6" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">1</text>
+<rect x="443.3" y="471.7" width="6.8" height="30.6" fill="#5E2B5C" />
+<text x="421.2" y="487.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">2</text>
+<rect x="443.3" y="424.1" width="6.8" height="30.6" fill="#5E2B5C" />
+<text x="421.2" y="439.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">3</text>
+<rect x="443.3" y="354.4" width="6.8" height="40.8" fill="#2E6FB0" />
+<rect x="516.4" y="337.4" width="27.2" height="6.8" fill="#5E2B5C" />
+<rect x="662.6" y="534.6" width="6.8" height="13.6" fill="#7A7A7A" />
+<rect x="791.8" y="357.8" width="6.8" height="13.6" fill="#7F9CAD" />
+<rect x="717.0" y="337.4" width="20.4" height="6.8" fill="#7F9CAD" />
+<polyline points="292.0,735.2 292.0,415.6" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)"  opacity="0.92"/>
+<polyline points="251.2,96.0 251.2,198.0 251.2,395.2" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)"  opacity="0.92"/>
+<polyline points="292.0,439.4 400.8,439.4" fill="none" stroke="#2F6FB0" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-truck)" stroke-dasharray="5 3" opacity="0.92"/>
+<text x="237.6" y="130.0" font-size="8" dominant-baseline="central" fill="#2F6FB0" font-weight="700" text-anchor="end">box trucks</text>
+<polyline points="258.0,259.2 258.0,334.0 421.2,374.8" fill="none" stroke="#6A4C93" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-van)"  opacity="0.92"/>
+<polyline points="169.6,374.8 285.2,374.8 387.2,368.0" fill="none" stroke="#B87333" stroke-width="2.40" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-copper)"  opacity="0.92"/>
+<text x="203.6" y="357.8" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#B87333" font-weight="700">catering vans</text>
+<polyline points="434.8,531.2 339.6,544.8 258.0,572.0 258.0,640.0 339.6,694.4 441.6,714.8" fill="none" stroke="#0E9DBF" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-linen)"  opacity="0.92"/>
+<polyline points="441.6,728.4 326.0,721.6 285.2,674.0 285.2,436.0 326.0,388.4 421.2,381.6" fill="none" stroke="#0E9DBF" stroke-width="1.80" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-linen)" stroke-dasharray="4 3" opacity="0.92"/>
+<text x="224.0" y="606.0" font-size="8" dominant-baseline="central" fill="#16867A" font-weight="700" text-anchor="end">linen van</text>
+<polyline points="829.2,436.0 829.2,313.6 740.8,313.6" fill="none" stroke="#2E8B57" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-walk)"  opacity="0.92"/>
+<polyline points="863.2,260.9 774.8,260.9 737.4,300.0" fill="none" stroke="#2E8B57" stroke-width="2.60" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-walk)"  opacity="0.92"/>
+<polyline points="530.0,361.2 530.0,313.6" fill="none" stroke="#3E3C40" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-fork)" stroke-dasharray="3 2" opacity="0.92"/>
+<polyline points="706.8,286.4 740.8,276.2 958.4,276.2" fill="none" stroke="#C0392B" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-event)" stroke-dasharray="6 3" opacity="0.92"/>
+<text x="951.6" y="131.7" font-size="8.5" dominant-baseline="central" fill="#C0392B" font-weight="700" text-anchor="end">to the Commons: the lake path, the event lawn and the bandstand, about 300 east →</text>
+<text x="989.2" y="104.0" font-size="13" font-weight="700">Routes</text>
+<line x1="989.2" y1="126.0" x2="1019.2" y2="126.0" stroke="#2F6FB0" stroke-width="3" marker-end="url(#ah-truck)"/>
+<text x="1029.2" y="130.0" font-size="11" fill="#333">Box trucks (Lakeside's are 24 long): by the Service</text>
+<text x="1029.2" y="144.0" font-size="11" fill="#333">Road from Gateway Drive or Commerce Way, reversing</text>
+<text x="1029.2" y="158.0" font-size="11" fill="#333">onto docks 1–3 in the well. The turns are tried</text>
+<text x="1029.2" y="172.0" font-size="11" fill="#333">in the truck simulator before building, as for</text>
+<text x="1029.2" y="186.0" font-size="11" fill="#333">Sawyer</text>
+<line x1="989.2" y1="202.0" x2="1019.2" y2="202.0" stroke="#6A4C93" stroke-width="3" marker-end="url(#ah-van)"/>
+<text x="1029.2" y="206.0" font-size="11" fill="#333">Lakeside's vans and customers' larger orders: the</text>
+<text x="1029.2" y="220.0" font-size="11" fill="#333">ground-level van door at the north end, at grade</text>
+<line x1="989.2" y1="236.0" x2="1019.2" y2="236.0" stroke="#B87333" stroke-width="3" marker-end="url(#ah-copper)"/>
+<text x="1029.2" y="240.0" font-size="11" fill="#333">The Copper Spoon's catering vans: straight across</text>
+<text x="1029.2" y="254.0" font-size="11" fill="#333">the Service Road from its van court to the van door</text>
+<line x1="989.2" y1="270.0" x2="1019.2" y2="270.0" stroke="#0E9DBF" stroke-width="3" marker-end="url(#ah-linen)"/>
+<text x="1029.2" y="274.0" font-size="11" fill="#333">Linen: Brightwater's van takes soiled cloths and</text>
+<text x="1029.2" y="288.0" font-size="11" fill="#333">napkins from Lakeside's dock 1 to its own dock 1</text>
+<text x="1029.2" y="302.0" font-size="11" fill="#333">(SOILED IN), round the island by the road, and</text>
+<text x="1029.2" y="316.0" font-size="11" fill="#333">brings clean packs to the van door</text>
+<line x1="989.2" y1="332.0" x2="1019.2" y2="332.0" stroke="#2E8B57" stroke-width="3" marker-end="url(#ah-walk)"/>
+<text x="1029.2" y="336.0" font-size="11" fill="#333">Customers on foot: from the east lot or Commerce</text>
+<text x="1029.2" y="350.0" font-size="11" fill="#333">Way to the door under the canopy</text>
+<line x1="989.2" y1="366.0" x2="1019.2" y2="366.0" stroke="#3E3C40" stroke-width="3" marker-end="url(#ah-fork)"/>
+<text x="1029.2" y="370.0" font-size="11" fill="#333">Forklift: wet tents out to the tent yard, through a</text>
+<text x="1029.2" y="384.0" font-size="11" fill="#333">door in the warehouse's north wall</text>
+<line x1="989.2" y1="400.0" x2="1019.2" y2="400.0" stroke="#C0392B" stroke-width="3" marker-end="url(#ah-event)"/>
+<text x="1029.2" y="404.0" font-size="11" fill="#333">Out to events on foot or by bicycle (Level 11):</text>
+<text x="1029.2" y="418.0" font-size="11" fill="#333">chairs and small items to the Commons and Town Hall</text>
+<text x="20.0" y="769.2" font-size="15" font-weight="700">Ground floor: the event cycle (north up; 7.4 px per stud)</text>
+<rect x="20.0" y="779.2" width="947.2" height="740.0" fill="#F4F5F1" />
+<rect x="108.8" y="956.8" width="473.6" height="473.6" fill="#E4E7EA" stroke="#3E3C40" stroke-width="2.2"/>
+<rect x="582.4" y="956.8" width="281.2" height="384.8" fill="#F3E7F1" stroke="#5E2B5C" stroke-width="2.2"/>
+<rect x="108.8" y="1119.6" width="96.2" height="310.8" fill="#FFF4C7" stroke="#E0B400" stroke-width="1.2"/>
+<rect x="108.8" y="956.8" width="96.2" height="148.0" fill="#E3ECF8" stroke="#2E6FB0" stroke-width="1.2"/>
+<rect x="212.4" y="1267.6" width="148.0" height="155.4" fill="#FBE3D6" stroke="#C9733F" stroke-width="1"/>
+<rect x="367.8" y="1267.6" width="118.4" height="155.4" fill="#E0F0EC" stroke="#2F8F8A" stroke-width="1"/>
+<rect x="493.6" y="1267.6" width="81.4" height="155.4" fill="#ECE6D8" stroke="#8C7A4E" stroke-width="1"/>
+<rect x="212.4" y="964.2" width="362.6" height="207.2" fill="#E6E9F2" stroke="#5A6BA0" stroke-width="1"/>
+<rect x="108.8" y="1345.3" width="96.2" height="66.6" fill="none" stroke="#E0B400" stroke-width="1.4" stroke-dasharray="4 2"/>
+<rect x="94.0" y="1345.3" width="14.8" height="66.6" fill="#5E2B5C" />
+<text x="156.9" y="1367.5" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800">DOCK 1</text>
+<text x="156.9" y="1391.9" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">RETURNS IN</text>
+<rect x="108.8" y="1241.7" width="96.2" height="66.6" fill="none" stroke="#E0B400" stroke-width="1.4" stroke-dasharray="4 2"/>
+<rect x="94.0" y="1241.7" width="14.8" height="66.6" fill="#5E2B5C" />
+<text x="156.9" y="1263.9" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800">DOCK 2</text>
+<text x="156.9" y="1288.3" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">LOAD-OUT</text>
+<rect x="108.8" y="1138.1" width="96.2" height="66.6" fill="none" stroke="#E0B400" stroke-width="1.4" stroke-dasharray="4 2"/>
+<rect x="94.0" y="1138.1" width="14.8" height="66.6" fill="#5E2B5C" />
+<text x="156.9" y="1160.3" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800">DOCK 3</text>
+<text x="156.9" y="1184.7" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">LOAD-OUT</text>
+<rect x="94.0" y="986.4" width="14.8" height="88.8" fill="#2E6FB0" />
+<text x="156.9" y="1019.7" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#2E6FB0" font-weight="800">VAN DOOR</text>
+<text x="156.9" y="1045.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#2E6FB0">will-call loads</text>
+<text x="286.4" y="1289.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#8a4a22" font-weight="800">RETURNS AND WASH BAY</text>
+<rect x="227.2" y="1319.4" width="29.6" height="22.2" fill="#E8C6AE" stroke="#C9733F" stroke-width="0.6"/>
+<rect x="271.6" y="1319.4" width="29.6" height="22.2" fill="#E8C6AE" stroke="#C9733F" stroke-width="0.6"/>
+<rect x="316.0" y="1319.4" width="29.6" height="22.2" fill="#E8C6AE" stroke="#C9733F" stroke-width="0.6"/>
+<text x="286.4" y="1360.1" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#8a4a22">sorting tables</text>
+<rect x="219.8" y="1378.6" width="44.4" height="29.6" fill="#C9D3DA" stroke="#5A6770" stroke-width="0.6"/>
+<rect x="271.6" y="1378.6" width="44.4" height="29.6" fill="#C9D3DA" stroke="#5A6770" stroke-width="0.6"/>
+<text x="267.9" y="1393.4" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#333">rack washers</text>
+<rect x="323.4" y="1378.6" width="29.6" height="37.0" fill="#CFE7E4" stroke="#2F8F8A" stroke-width="0.8"/>
+<text x="338.2" y="1397.1" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c">linen</text>
+<text x="427.0" y="1289.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c" font-weight="800">TENT CARE</text>
+<rect x="382.6" y="1312.0" width="88.8" height="29.6" fill="#FFFFFF" stroke="#2F8F8A" stroke-width="0.8"/>
+<text x="427.0" y="1326.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c">inspection table</text>
+<polyline points="375.2,1356.4 478.8,1356.4" fill="none" stroke="#2F8F8A" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<polyline points="375.2,1369.7 478.8,1369.7" fill="none" stroke="#2F8F8A" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<polyline points="375.2,1383.0 478.8,1383.0" fill="none" stroke="#2F8F8A" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<polyline points="375.2,1396.4 478.8,1396.4" fill="none" stroke="#2F8F8A" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<polyline points="375.2,1409.7 478.8,1409.7" fill="none" stroke="#2F8F8A" stroke-width="0.80" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2"/>
+<text x="427.0" y="1411.2" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#1f5f5c">drying loft (overhead)</text>
+<text x="534.3" y="1289.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#6b5a30" font-weight="800">REPAIRS</text>
+<rect x="501.0" y="1312.0" width="66.6" height="18.5" fill="#D9C9A0" stroke="#8C7A4E" stroke-width="0.6"/>
+<text x="534.3" y="1349.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#6b5a30">bench, tools</text>
+<rect x="493.6" y="1186.2" width="74.0" height="59.2" fill="none" stroke="#E0B400" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="530.6" y="1215.8" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#806800">forklift</text>
+<text x="330.8" y="1219.5" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#555">cross aisle 13 (kept clear)</text>
+<rect x="573.5" y="1178.8" width="17.8" height="29.6" fill="#F4F5F1" />
+<text x="589.8" y="1193.6" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#555" transform="rotate(-90 589.8 1193.6)">door</text>
+<text x="393.7" y="982.7" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#34406b" font-weight="800">STORAGE</text>
+<rect x="212.4" y="1001.2" width="29.6" height="155.4" fill="#BCC5DD" stroke="#5A6BA0" stroke-width="0.8"/>
+<polyline points="212.4,1001.2 242.0,1001.2" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1023.4 242.0,1023.4" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1045.6 242.0,1045.6" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1067.8 242.0,1067.8" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1090.0 242.0,1090.0" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1112.2 242.0,1112.2" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="212.4,1134.4 242.0,1134.4" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="338.2" y="1001.2" width="29.6" height="155.4" fill="#BCC5DD" stroke="#5A6BA0" stroke-width="0.8"/>
+<polyline points="338.2,1001.2 367.8,1001.2" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1023.4 367.8,1023.4" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1045.6 367.8,1045.6" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1067.8 367.8,1067.8" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1090.0 367.8,1090.0" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1112.2 367.8,1112.2" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="338.2,1134.4 367.8,1134.4" fill="none" stroke="#5A6BA0" stroke-width="0.60" stroke-linejoin="round" stroke-linecap="round" />
+<text x="227.2" y="1078.9" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#34406b" transform="rotate(-90 227.2 1078.9)">crates</text>
+<text x="353.0" y="1078.9" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#34406b" transform="rotate(-90 353.0 1078.9)">tent kits</text>
+<text x="290.1" y="1078.9" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#555">aisle 13</text>
+<rect x="390.0" y="1016.0" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="390.0" y="1039.7" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="390.0" y="1063.4" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="409.2" y="1016.0" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="409.2" y="1039.7" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="409.2" y="1063.4" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="428.5" y="1016.0" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="428.5" y="1039.7" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="428.5" y="1063.4" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="447.7" y="1016.0" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="447.7" y="1039.7" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="447.7" y="1063.4" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="467.0" y="1016.0" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="467.0" y="1039.7" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<rect x="467.0" y="1063.4" width="11.8" height="11.8" fill="#C9A646" opacity="0.85"/>
+<text x="434.4" y="1086.3" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#34406b">chair stacks</text>
+<rect x="501.0" y="1008.6" width="14.8" height="66.6" fill="#9BA3B5" stroke="#5A6BA0" stroke-width="0.6"/>
+<rect x="524.7" y="1008.6" width="14.8" height="66.6" fill="#9BA3B5" stroke="#5A6BA0" stroke-width="0.6"/>
+<rect x="548.4" y="1008.6" width="14.8" height="66.6" fill="#9BA3B5" stroke="#5A6BA0" stroke-width="0.6"/>
+<text x="530.6" y="1097.4" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#34406b">table carts</text>
+<rect x="493.6" y="1119.6" width="74.0" height="29.6" fill="#C7B7D6" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="530.6" y="1134.4" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">staging, dance floor</text>
+<text x="723.0" y="982.7" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800">SHOWROOM</text>
+<circle cx="649.0" cy="1038.2" r="19.2" fill="#FFFFFF" stroke="#5E2B5C" stroke-width="0.8"/>
+<circle cx="675.6" cy="1038.2" r="4.1" fill="#C9A646" />
+<circle cx="667.8" cy="1057.0" r="4.1" fill="#C9A646" />
+<circle cx="649.0" cy="1064.8" r="4.1" fill="#C9A646" />
+<circle cx="630.2" cy="1057.0" r="4.1" fill="#C9A646" />
+<circle cx="622.4" cy="1038.2" r="4.1" fill="#C9A646" />
+<circle cx="630.2" cy="1019.4" r="4.1" fill="#C9A646" />
+<circle cx="649.0" cy="1011.6" r="4.1" fill="#C9A646" />
+<circle cx="667.8" cy="1019.4" r="4.1" fill="#C9A646" />
+<circle cx="774.8" cy="1038.2" r="19.2" fill="#FFFFFF" stroke="#5E2B5C" stroke-width="0.8"/>
+<circle cx="801.4" cy="1038.2" r="4.1" fill="#C9A646" />
+<circle cx="793.6" cy="1057.0" r="4.1" fill="#C9A646" />
+<circle cx="774.8" cy="1064.8" r="4.1" fill="#C9A646" />
+<circle cx="756.0" cy="1057.0" r="4.1" fill="#C9A646" />
+<circle cx="748.2" cy="1038.2" r="4.1" fill="#C9A646" />
+<circle cx="756.0" cy="1019.4" r="4.1" fill="#C9A646" />
+<circle cx="774.8" cy="1011.6" r="4.1" fill="#C9A646" />
+<circle cx="793.6" cy="1019.4" r="4.1" fill="#C9A646" />
+<rect x="811.8" y="1090.0" width="29.6" height="44.4" fill="#FFFFFF" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="826.6" y="1152.9" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">banquet</text>
+<rect x="678.6" y="1104.8" width="66.6" height="14.8" fill="#EAD9B0" stroke="#8C7A4E" stroke-width="0.6"/>
+<text x="711.9" y="1134.4" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">chair styles · fabric · lighting</text>
+<rect x="589.8" y="1075.2" width="14.8" height="88.8" fill="#D9C08C" />
+<text x="615.7" y="1119.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800" transform="rotate(-90 615.7 1119.6)">WILL-CALL</text>
+<rect x="760.0" y="1186.2" width="74.0" height="22.2" fill="#E7D7E6" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="797.0" y="1226.9" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">consultation desks</text>
+<rect x="649.0" y="1186.2" width="59.2" height="22.2" fill="#E7D7E6" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="678.6" y="1226.9" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">reception</text>
+<rect x="582.4" y="1267.6" width="281.2" height="74.0" fill="#EFEAF5" stroke="#5E2B5C" stroke-width="0.8"/>
+<text x="723.0" y="1304.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">stair and lift · WCs · office</text>
+<rect x="582.4" y="779.2" width="340.4" height="177.6" fill="url(#pavers)" opacity="0.6"/>
+<rect x="597.2" y="838.4" width="236.8" height="103.6" fill="none" stroke="#5E2B5C" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="715.6" y="860.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">canopy over the entrance</text>
+<rect x="693.4" y="949.4" width="44.4" height="14.8" fill="#7F9CAD" />
+<text x="715.6" y="934.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#333">entrance</text>
+<rect x="856.2" y="993.8" width="14.8" height="29.6" fill="#7F9CAD" />
+<rect x="256.8" y="949.4" width="59.2" height="14.8" fill="#5E2B5C" />
+<text x="286.4" y="934.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">yard door</text>
+<rect x="123.6" y="816.2" width="414.4" height="125.8" fill="#8FB86A" opacity="0.55" stroke="#5E2B5C" stroke-width="1"/>
+<text x="330.8" y="879.1" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="700">TENT YARD (drying, inspection)</text>
+<polyline points="745.2,1164.0 582.4,1134.4 464.0,1104.8" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="700.8" cy="1164.0" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="700.8" y="1164.0" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">1</text>
+<circle cx="427.0" cy="1127.0" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="427.0" y="1127.0" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">2</text>
+<polyline points="427.0,1171.4 316.0,1193.6 197.6,1260.2" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="182.8" cy="1223.2" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="182.8" y="1223.2" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">3</text>
+<polyline points="138.4,1275.0 42.2,1275.0" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="68.1" cy="1223.2" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="68.1" y="1223.2" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">4</text>
+<circle cx="68.1" cy="1326.8" r="9" fill="#C0392B" stroke="#ffffff" stroke-width="1.5"/>
+<text x="68.1" y="1326.8" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">5</text>
+<polyline points="42.2,1378.6 197.6,1378.6" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="182.8" cy="1426.7" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="182.8" y="1426.7" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">6</text>
+<polyline points="242.0,1349.0 345.6,1341.6" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="382.6" cy="1278.7" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="382.6" y="1278.7" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">7</text>
+<polyline points="464.0,1312.0 464.0,1201.0 464.0,1171.4" fill="none" stroke="#5E2B5C" stroke-width="2.20" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-cycle)"  opacity="0.92"/>
+<circle cx="493.6" cy="1171.4" r="9" fill="#5E2B5C" stroke="#ffffff" stroke-width="1.5"/>
+<text x="493.6" y="1171.4" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">8</text>
+<text x="993.2" y="779.2" font-size="14" font-weight="700">The event cycle (numbers on the plan)</text>
+<text x="993.2" y="801.2" font-size="11.5" fill="#333">1  Plan: the order is taken in the showroom or the planning studio, and goes</text>
+<text x="993.2" y="817.7" font-size="11.5" fill="#333">    onto TODAY'S EVENTS (the approved whiteboard, in the dispatch office).</text>
+<text x="993.2" y="834.2" font-size="11.5" fill="#333">2  Pick: tables, chairs, tent kits, tableware crates and lighting from storage.</text>
+<text x="993.2" y="850.7" font-size="11.5" fill="#333">3  Stage: each event's kit in its own marked lane behind a dock.</text>
+<text x="993.2" y="867.2" font-size="11.5" fill="#333">4  Load out: box trucks at docks 2–3; vans, catering vans and will-call</text>
+<text x="993.2" y="883.7" font-size="11.5" fill="#333">    orders at the van door.</text>
+<text x="993.2" y="900.2" font-size="11.5" fill="#333">5  The event: delivered, set out, collected again (the jobs, later).</text>
+<text x="993.2" y="916.7" font-size="11.5" fill="#333">6  Return: everything comes back through dock 1, RETURNS IN.</text>
+<text x="993.2" y="933.2" font-size="11.5" fill="#333">7  Care: dishes and glasses washed, tents hung to dry in the loft or the</text>
+<text x="993.2" y="949.7" font-size="11.5" fill="#333">    tent yard, soiled linen bagged for Brightwater, breakages to repairs.</text>
+<text x="993.2" y="966.2" font-size="11.5" fill="#333">8  Restock: clean and checked, back into storage for the next event.</text>
+<text x="993.2" y="1001.2" font-size="14" font-weight="700">Upper floor (front block, floor at 11)</text>
+<rect x="1003.6" y="1021.6" width="197.6" height="270.4" fill="#F3E7F1" stroke="#5E2B5C" stroke-width="1.8"/>
+<rect x="1003.6" y="1021.6" width="197.6" height="83.2" fill="#F7EEDD" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="1102.4" y="1052.8" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C" font-weight="800">EVENT PLANNING STUDIO</text>
+<text x="1102.4" y="1084.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">meeting table, mood boards</text>
+<rect x="1003.6" y="1110.0" width="83.2" height="88.4" fill="#E3ECF8" stroke="#2E6FB0" stroke-width="0.6"/>
+<text x="1045.2" y="1143.8" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#2E6FB0" font-weight="800">DISPATCH</text>
+<text x="1045.2" y="1172.4" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#2E6FB0">window over</text>
+<text x="1045.2" y="1188.0" font-size="6" text-anchor="middle" dominant-baseline="central" fill="#2E6FB0">the warehouse</text>
+<rect x="1092.0" y="1110.0" width="109.2" height="57.2" fill="#EFEAF5" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="1146.6" y="1138.6" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#5E2B5C">manager</text>
+<rect x="1092.0" y="1172.4" width="109.2" height="67.6" fill="#E9E6E1" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="1146.6" y="1206.2" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#555">staff room, lockers</text>
+<rect x="1003.6" y="1203.6" width="83.2" height="88.4" fill="#E9E6E1" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="1045.2" y="1247.8" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#555">stair · lift · WCs</text>
+<rect x="1092.0" y="1245.2" width="109.2" height="46.8" fill="#E9E6E1" stroke="#5E2B5C" stroke-width="0.6"/>
+<text x="1146.6" y="1268.6" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#555">archive, store</text>
+<text x="20.0" y="1559.2" font-size="15" font-weight="700">How it works with its neighbours (each part of the future gameplay comes to you for approval first)</text>
+<rect x="20.0" y="1575.2" width="510.0" height="94.0" fill="#ffffff" stroke="#B87333" stroke-width="1.6" rx="6"/>
+<rect x="20.0" y="1575.2" width="8.0" height="94.0" fill="#B87333" rx="3"/>
+<text x="38.0" y="1595.2" font-size="13" font-weight="700">The Copper Spoon (across the Service Road)</text>
+<text x="38.0" y="1615.2" font-size="11" fill="#333">Rents tables, chairs, china, glassware and chafing dishes for each catered event;</text>
+<text x="38.0" y="1630.2" font-size="11" fill="#333">its vans cross from the van court to Lakeside's van door. Dirty dishes and glasses</text>
+<text x="38.0" y="1645.2" font-size="11" fill="#333">come back with the returns and are washed in the wash bay. Joint wedding and gala packages.</text>
+<rect x="540.0" y="1575.2" width="510.0" height="94.0" fill="#ffffff" stroke="#2F8F8A" stroke-width="1.6" rx="6"/>
+<rect x="540.0" y="1575.2" width="8.0" height="94.0" fill="#2F8F8A" rx="3"/>
+<text x="558.0" y="1595.2" font-size="13" font-weight="700">Brightwater Linen (next door, south)</text>
+<text x="558.0" y="1615.2" font-size="11" fill="#333">Supplies the tablecloths, napkins and chair covers for every order; Lakeside never</text>
+<text x="558.0" y="1630.2" font-size="11" fill="#333">washes linen. Its van collects the soiled linen bagged at returns (dock 1) for its own</text>
+<text x="558.0" y="1645.2" font-size="11" fill="#333">dock 1, SOILED IN, about 50 south; Star Laundry washes it, as for all Brightwater linen.</text>
+<rect x="1060.0" y="1575.2" width="510.0" height="94.0" fill="#ffffff" stroke="#C98B26" stroke-width="1.6" rx="6"/>
+<rect x="1060.0" y="1575.2" width="8.0" height="94.0" fill="#C98B26" rx="3"/>
+<text x="1078.0" y="1595.2" font-size="13" font-weight="700">Sawyer Lumber &amp; Building Supply</text>
+<text x="1078.0" y="1615.2" font-size="11" fill="#333">A contractor account: timber and fixings for staging repairs, tools for the bench.</text>
+<rect x="20.0" y="1679.2" width="510.0" height="94.0" fill="#ffffff" stroke="#2F6FB0" stroke-width="1.6" rx="6"/>
+<rect x="20.0" y="1679.2" width="8.0" height="94.0" fill="#2F6FB0" rx="3"/>
+<text x="38.0" y="1699.2" font-size="13" font-weight="700">Logistics (site 10, across Commerce Way) and the academy</text>
+<text x="38.0" y="1719.2" font-size="11" fill="#333">New stock in; event kits palletised for venues in other towns, cross-docked to box</text>
+<text x="38.0" y="1734.2" font-size="11" fill="#333">trucks. Lakeside's drivers train at the Transportation &amp; Logistics Academy.</text>
+<rect x="540.0" y="1679.2" width="510.0" height="94.0" fill="#ffffff" stroke="#C0392B" stroke-width="1.6" rx="6"/>
+<rect x="540.0" y="1679.2" width="8.0" height="94.0" fill="#C0392B" rx="3"/>
+<text x="558.0" y="1699.2" font-size="13" font-weight="700">Events across Westbridge and Maplewood</text>
+<text x="558.0" y="1719.2" font-size="11" fill="#333">The Commons (the event lawn, the bandstand, the club plaza: concerts, fairs, the</text>
+<text x="558.0" y="1734.2" font-size="11" fill="#333">Bicycle and Running Club days), Town Hall galas, the Maplewood Community Center</text>
+<text x="558.0" y="1749.2" font-size="11" fill="#333">(Mr. Collins); later the hotel, wedding venues and the next towns.</text>
+<rect x="1060.0" y="1679.2" width="510.0" height="94.0" fill="#EADCE8" stroke="#5E2B5C" stroke-width="1.6" rx="6"/>
+<text x="1074.0" y="1699.2" font-size="13" font-weight="700" fill="#5E2B5C">Ready for the jobs (not built now; pay and XP unchanged)</text>
+<text x="1074.0" y="1719.2" font-size="11" fill="#333">Level 11 event setup (the plan's job); later tear-down, van loads, picking an</text>
+<text x="1074.0" y="1734.2" font-size="11" fill="#333">event's kit, washing returns, pitching marquees, multi-venue runs. Every zone</text>
+<text x="1074.0" y="1749.2" font-size="11" fill="#333">and station is labelled in the build so the jobs can attach to it.</text></svg>
