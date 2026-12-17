@@ -328,7 +328,7 @@ clean dispatch.
 - the timings, pay and XP of each assignment;
 - whether a player can run the whole loop alone, or it is split between players and businesses.
 
-### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; built in Grind Line Test 2026-12-17, version 43, for review)
+### Westbridge Transportation & Logistics Academy (Confirmed 2026-12-16; site 36 and the yard Approved 2026-12-16; corners A, B, C and G for tractor-trailers Approved 2026-12-16; built in Grind Line Test 2026-12-17, version 43; corrected 2026-12-17 for final approval)
 
 The planned forklift training and the planned CDL school are now one academy. Both programs share
 a training warehouse, two loading docks, a training fleet and an outdoor maneuvering yard sized
@@ -373,7 +373,12 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   stay as they are.
 - **Construction (go-ahead 2026-12-17; built 2026-12-17, version 43, for review):** the academy,
   its yard and fleet, and the road changes, in Grind Line Test only (TRANSPORT_ACADEMY_PLAN.md
-  section 12). The crosswalk over the Loop at Commerce Way waits for a decision. Real driving,
+  section 12). The crosswalk over the Loop at Commerce Way waits for a decision.
+  **Corrections for final approval (2026-12-17):** the stair beside the enrollment counter rebuilt
+  as a half-landing stair with guards and handrails; Copper Spoon's and WB Produce's corners pulled
+  back to 18 with their curb ramps let into the sidewalk (site 10's ramp too); the fleet shed's
+  pines moved clear of its wall, boxwoods along it; ENROLLMENT; five classroom posters; a
+  continuous warehouse walkway. The checks rerun with the fleet models' own sizes all fit. Real driving,
   several players at once, phone driving and the unfinished gate 2 check stay on the testing
   checklist (Part Q, Q4 to Q7).
 - **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is

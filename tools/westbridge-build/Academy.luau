@@ -32,7 +32,7 @@
 --              ground-level door, the staff door.
 --   Warehouse  the dock floor and the van bay, the ramp, guardrails, racks, staging lanes, the
 --              forklift bay, the practice lane, forklifts, lights, service points.
---   Academy    the rooms: lobby and enrolment counter, briefing room, break room, restrooms,
+--   Academy    the rooms: lobby and enrollment counter, briefing room, break room, restrooms,
 --              driving and forklift classrooms, instructors' offices; furniture, service points.
 --   Yard       markings, the inspection and securement canopy, the flatbed deck and gear rack, the
 --              skills pad's lanes and cones, the fleet shed, yard lights, signs, gate 2's gate.
@@ -143,7 +143,7 @@ local AMBER = { color = rgb(255, 170, 40), finish = { material = Enum.Material.N
 local PAINT = L.paint
 local YPAINT = L.yellow
 local BLUE = { color = rgb(40, 92, 168), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
-local GREEN_WALK = { color = rgb(64, 140, 90), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false } -- (brighter, 2026-12-17)
 local CARTON = { color = rgb(196, 160, 112), finish = { material = Enum.Material.Cardboard } }
 local CARTON2 = { color = rgb(176, 138, 92), finish = { material = Enum.Material.Cardboard } }
 local WRAPPED = { color = rgb(236, 240, 242), finish = { material = Enum.Material.Plastic }, transparency = 0.25 }
@@ -575,11 +575,16 @@ function AC.site()
 	local pl = WB.model(m, "Planting")
 	R(pl, "Mulch", SITE.x0 + 0.3, SITE.z0, B.x0, SITE.z1, 0, 0.3, L.mulch)
 	WB.hedge(pl, V(-696.5, 0, SITE.z0 + 1.5), V(-696.5, 0, B.z1 - 1), 3601)
+	-- the 24 pines end north of the fleet shed: the strip beside its end wall is 3 wide, too narrow
+	-- for a pine's crown (it went through the wall), so a boxwood hedge carries the planting on
 	local r = Random.new(3602)
-	local k = 0
-	for z = B.z1 + 5, SITE.z1 - 5, 13 do
-		k += 1
-		WB.tree(pl, k % 3 == 0 and "StorePine2" or "StorePine", -696.5, z + r:NextNumber(-1.5, 1.5), r:NextNumber(0.74, 0.86), 3610 + k, 0.3)
+	local zA, zB = B.z1 + 5, SHED.z0 - 8
+	for k = 1, 24 do
+		local z = zA + (zB - zA) * (k - 1) / 23
+		WB.tree(pl, k % 3 == 0 and "StorePine2" or "StorePine", -696.5, z + r:NextNumber(-1, 1), r:NextNumber(0.74, 0.86), 3610 + k, 0.3)
+	end
+	for z = SHED.z0 - 1, SHED.z1 - 1.5, 2.1 do
+		Scene.place(pl, "Boxwood", CFrame.new(-696.4, 0.3, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(0.85, 0.95))
 	end
 	WB.hedge(pl, V(CWALK.x0, 0, SITE.z0 - 2), V(FENCE_X, 0, SITE.z0 - 2), 3603)
 	WB.hedge(pl, V(B.x0, 0, SITE.z1 + 2), V(FENCE_X, 0, SITE.z1 + 2), 3604)
@@ -624,6 +629,26 @@ local function curtain(parent, f, a0, a1, y0, y1, bay, transoms)
 	for _, y in transoms do onFace(parent, f, "Transom", a0, a1, y - 0.15, y + 0.15, -0.7, 0.15, GRAPHITED) end
 end
 
+-- The feature stair (rebuilt 2026-12-17): a half-turn stair in the glazed corner. The lower flight
+-- (z -874.9..-871) climbs east along the north glass from x0 to the half landing (x1..xl) beside the
+-- lift; the upper flight (z -870..-866, its stringers just outside its treads) climbs back west to
+-- the first floor's landing at the well's west end, which opens south onto the first floor.
+local STAIR = { x0 = -662.12, x1 = -652, xl = -647.7, going = 0.92, lower = { -874.9, -871 }, upper = { -870, -866 } }
+local GUARD = { color = rgb(170, 196, 206), finish = Build.Finish.Glass, transparency = 0.6, reflectance = 0.1 } -- balustrade glass (solid)
+
+-- A sloping piece in the X-Y plane with plumb ends: its top edge runs from (xA, yA) to (xB, yB), it
+-- spans z0..z1 and reaches `depth` straight down from that edge (two triangles, so nothing passes
+-- its ends).
+local function slope(parent, name, xA, yA, xB, yB, z0, z1, depth, look)
+	local zc = (z0 + z1) / 2
+	local TA, TB = V(xA, yA, zc), V(xB, yB, zc)
+	local BA, BB = V(xA, yA - depth, zc), V(xB, yB - depth, zc)
+	local m = WB.model(parent, name)
+	WB.triangle(m, name, TA, TB, BB, z1 - z0, look)
+	WB.triangle(m, name, TA, BB, BA, z1 - z0, look)
+	return m
+end
+
 function AC.shell()
 	local m = section("Shell")
 	-- floors: the academy's ground floor and first floor (a hole for the stair), the warehouse's floors
@@ -631,14 +656,15 @@ function AC.shell()
 	local fl = WB.model(m, "Floors")
 	WB.rect(fl, "GroundFloor", IN.x0, IN.z0, IN.x1, SPLIT - 0.5, 0, FLOOR, TERRAZZO)
 	WB.rect(fl, "Footing", B.x0, B.z0, B.x1, B.z1, -0.4, 0, PLINTH)
-	-- the first floor: the stair well (x -666..-648, z -875..-866) left open but for the arrival
-	-- landing (x -651..-648, z -871..-866)
+	-- the first floor: the stair well (x -666..-648, z -875..-866) left open but for the stair's
+	-- landing at its west end (x -666..-662.12), which opens south onto the first floor
 	local FS0 = FF - 0.8
 	WB.rect(fl, "FirstFloor", IN.x0, IN.z0, -666, SPLIT - 0.5, FS0, FF, VINYL)
 	WB.rect(fl, "FirstFloor", -666, -866, IN.x1, SPLIT - 0.5, FS0, FF, VINYL)
-	WB.rect(fl, "FirstFloor", -651, -871, IN.x1, -866, FS0, FF, VINYL)
+	WB.rect(fl, "FirstFloor", -666, IN.z0, STAIR.x0, -866, FS0, FF, VINYL)
 	WB.rect(fl, "Ceiling", IN.x0, IN.z0, -666, SPLIT - 0.5, FS0 - 0.1, FS0, CEILING)
 	WB.rect(fl, "Ceiling", -666, -866, IN.x1, SPLIT - 0.5, FS0 - 0.1, FS0, CEILING)
+	WB.rect(fl, "Ceiling", -666, IN.z0, STAIR.x0, -866, FS0 - 0.1, FS0, CEILING)
 
 	-- walls: graphite panels on the academy, silver ribbed cladding over a concrete dock wall on the
 	-- warehouse; the green band round the top
@@ -719,7 +745,7 @@ function AC.shell()
 	local cy = 13.4
 	onFace(en, FE, "Canopy", -866, -844, cy, cy + 0.8, 0, CWALK.x1 - B.x1 + 1, GRAPHITED)
 	local fas = onFace(en, FE, "Fascia", -866, -844, cy - 0.2, cy + 1.8, CWALK.x1 - B.x1 + 0.7, CWALK.x1 - B.x1 + 1.0, GREEN)
-	words(fas, FACE.E, { { "MAIN ENTRANCE · ENROLMENT", WHITE_T, 0.12, 0.88 } }, 40)
+	words(fas, FACE.E, { { "MAIN ENTRANCE · ENROLLMENT", WHITE_T, 0.12, 0.88 } }, 40)
 	for _, z in { -866, -844 } do
 		onFace(en, FE, "CanopyEnd", z - (z < -850 and 0 or 0.3), z + (z < -850 and 0.3 or 0), cy - 0.2, cy + 1.8, 0, CWALK.x1 - B.x1 + 1.0, GREEN)
 	end
@@ -759,31 +785,86 @@ function AC.shell()
 	end
 	R(rf, "Hatch", -660, -840, -656, -836, ROOF, ROOF + 1.2, DARK)
 
-	-- the stair in the glazed corner: two flights and a half landing, oak treads on steel stringers,
-	-- a glass balustrade on the first floor round the stair well
+	-- the stair in the glazed corner (STAIR): 24 risers of 0.625 on 0.92 goings, oak treads. You reach
+	-- its foot past the enrollment counter, under the upper flight. The lower flight stands on a solid
+	-- plastered base with a steel string on its open side; the upper flight is carried by two steel
+	-- stringers from the half landing's beam to the first floor, with a plastered soffit. Glass
+	-- balustrades (solid) with steel handrails on every open side, a wall rail along the glass.
 	local st = WB.model(m, "Stair")
-	local rise = (FF - FLOOR) / 24
-	for k = 0, 11 do -- flight 1: along the north wall, going up westwards
-		local x1 = -651 - k * 0.92
-		WB.rect(st, "Tread", x1 - 0.92, -875, x1, -871, FLOOR, FLOOR + (k + 1) * rise, OAK)
-	end
+	local S, LZ, UZ = STAIR, STAIR.lower, STAIR.upper
+	local rise, g = (FF - FLOOR) / 24, STAIR.going
 	local land = FLOOR + 12 * rise
-	WB.rect(st, "Landing", -666, -875, -662, -866, land - 0.5, land, OAK)
-	WB.rect(st, "LandingSoffit", -666, -875, -662, -866, land - 0.9, land - 0.5, CEILING)
-	for k = 0, 11 do -- flight 2: going up eastwards, to the first floor's arrival landing
-		local x0 = -662 + k * 0.92
-		WB.rect(st, "Tread", x0, -870, x0 + 0.92, -866, land + k * rise - 0.6, land + (k + 1) * rise, OAK)
+	local function lowY(x) return FLOOR + rise + (x - S.x0) * rise / g end -- the lower pitch line (nosings)
+	local function upY(x) return land + rise + (S.x1 - x) * rise / g end -- the upper pitch line
+	-- the lower flight: 11 steps climbing east, the 12th riser onto the half landing
+	for k = 0, 10 do
+		local x0 = S.x0 + k * g
+		local top = FLOOR + (k + 1) * rise
+		R(st, "StepBase", x0, LZ[1], x0 + g, LZ[2], FLOOR, top - 0.2, LINING)
+		R(st, "Tread", x0 - 0.06, LZ[1], x0 + g, LZ[2], top - 0.2, top, OAK)
 	end
-	-- the steel stringers between the flights, sloping with them
-	for _, s in { { V(-651, FLOOR + 0.1, -870.85), V(-662, land - 0.4, -870.85) }, { V(-662, land - 0.6, -870.15), V(-651, FF - 0.6, -870.15) } } do
-		Build.part(st, "Stringer", V(0.3, 1.0, (s[2] - s[1]).Magnitude), CFrame.lookAt((s[1] + s[2]) / 2, s[2]), DARK)
+	slope(st, "String", S.x0 - 0.3, lowY(S.x0 - 0.3) + 0.3, S.x1, lowY(S.x1) + 0.3, LZ[2], LZ[2] + 0.2, 1.3, DARK)
+	-- the half landing: on a steel trimmer beam (bearing on the lower flight's base and the lift core),
+	-- an edge beam along the glass and a post in the corner
+	R(st, "Landing", S.x1, LZ[1], S.xl, UZ[2], land - 0.5, land, OAK)
+	R(st, "LandingSoffit", S.x1, LZ[1], S.xl, UZ[2], land - 0.9, land - 0.5, CEILING)
+	R(st, "Trimmer", S.x1, LZ[1], S.x1 + 0.4, UZ[2], land - 1.5, land - 0.5, DARK)
+	R(st, "EdgeBeam", S.x1 + 0.4, LZ[1], S.xl, LZ[1] + 0.4, land - 1.5, land - 0.5, DARK)
+	R(st, "Post", S.xl - 0.4, LZ[1], S.xl, LZ[1] + 0.4, FLOOR, land - 1.5, DARK)
+	-- the upper flight: 11 steps climbing west, the 12th riser onto the first floor's landing
+	for k = 0, 10 do
+		local x1 = S.x1 - k * g
+		local top = land + (k + 1) * rise
+		R(st, "Step", x1 - g, UZ[1], x1, UZ[2] - 0.3, top - rise - 0.2, top - 0.2, LINING)
+		R(st, "Tread", x1 - g, UZ[1], x1 + 0.06, UZ[2] - 0.3, top - 0.2, top, OAK)
 	end
-	-- the balustrade: glass on the first floor round the well, a steel handrail
-	for _, s in { { -666, -866.2, -651, -866, "x" }, { -651.2, -875, -651, -871, "z" } } do
-		R(st, "Balustrade", s[1], s[2], s[3], s[4], FF, FF + 3.4, LEAF)
+	local function soffitY(x) return upY(x) - 2 * rise - 0.2 end
+	slope(st, "Soffit", S.x0 - 0.8, soffitY(S.x0 - 0.8), S.x1, soffitY(S.x1), UZ[1], UZ[2] - 0.3, 0.25, CEILING)
+	for _, z in { { UZ[1] - 0.3, UZ[1] }, { UZ[2] - 0.3, UZ[2] } } do
+		slope(st, "Stringer", S.x0 + 0.25, upY(S.x0 + 0.25) + 0.35, S.x1, upY(S.x1) + 0.35, z[1], z[2], 2.2, DARK)
 	end
-	WB.rect(st, "Handrail", -666, -866.25, -651, -865.95, FF + 3.4, FF + 3.6, STEEL)
-	WB.rect(st, "Balustrade", -666, -871, -665.8, -866, land, land + 3.4, LEAF)
+
+	-- guarding: glass 2.7 high on the flights (its top 3.0 over the nosings) and 3.4 on the landings
+	local function rail(a, b) return rod(st, "Handrail", a, b, 0.22, STEEL) end
+	local function post(x, z, y0, y1) return R(st, "Newel", x - 0.12, z - 0.12, x + 0.12, z + 0.12, y0, y1, STEEL) end
+	-- the lower flight's open side, and the return across the gap between the flights at the landing
+	local zl = LZ[2] + 0.1
+	slope(st, "Balustrade", S.x0, lowY(S.x0) + 3.0, S.x1, lowY(S.x1) + 3.0, zl - 0.05, zl + 0.05, 2.7, GUARD)
+	rail(V(S.x0 - 0.1, lowY(S.x0 - 0.1) + 3.1, zl), V(S.x1, lowY(S.x1) + 3.1, zl))
+	post(S.x0 - 0.12, zl, FLOOR, lowY(S.x0) + 3.2)
+	R(st, "Balustrade", S.x1 - 0.05, zl, S.x1 + 0.05, UZ[1] - 0.15, land, land + 3.4, GUARD)
+	rail(V(S.x1, land + 3.5, zl), V(S.x1, land + 3.5, UZ[1] - 0.15))
+	post(S.x1, zl, land, land + 3.6)
+	-- the upper flight: its inner side over the gap (the rail runs on round the landing at the top)
+	local zu = UZ[1] - 0.15
+	slope(st, "Balustrade", S.x1, upY(S.x1) + 3.0, S.x0, upY(S.x0) + 3.0, zu - 0.05, zu + 0.05, 2.65, GUARD)
+	rail(V(S.x1, upY(S.x1) + 3.1, zu), V(S.x0, upY(S.x0) + 3.1, zu))
+	post(S.x1, zu, land, upY(S.x1) + 3.2)
+	-- its outer side: glass from the stringer up to the first floor's slab (the lift's wall closes the
+	-- first metre), the rail as far as the slab
+	local zo = UZ[2] - 0.15
+	local xCap = S.x1 - (FS0 - 0.15 - 3.0 - land - rise) * g / rise -- where the rail meets the slab
+	slope(st, "Balustrade", -653, upY(-653) + 3.0, xCap, upY(xCap) + 3.0, zo - 0.05, zo + 0.05, 2.65, GUARD)
+	rail(V(-653, upY(-653) + 3.1, zo), V(xCap + 0.1, upY(xCap + 0.1) + 3.1, zo))
+	for k = 0, 10 do
+		local xa, xb = math.min(S.x1 - k * g, xCap), S.x1 - (k + 1) * g
+		local y0 = upY(xa) + 0.35
+		if xa > xb and y0 < FS0 - 0.4 then R(st, "Balustrade", xb, zo - 0.05, xa, zo + 0.05, y0, FS0 - 0.1, GUARD) end
+	end
+	-- the first floor: round the well (z -866, from the stair's landing to the lift) and along the
+	-- landing's open east side
+	R(st, "Balustrade", S.x0, -865.95, -653, -865.85, FF, FF + 3.4, GUARD)
+	WB.rect(st, "Handrail", S.x0, -866.05, -653, -865.75, FF + 3.4, FF + 3.6, STEEL)
+	R(st, "Balustrade", S.x0 - 0.15, LZ[1], S.x0 - 0.05, zu, FF, FF + 3.4, GUARD)
+	WB.rect(st, "Handrail", S.x0 - 0.25, LZ[1], S.x0 + 0.05, zu + 0.1, FF + 3.4, FF + 3.6, STEEL)
+	post(S.x0 - 0.1, zu, FF, FF + 3.6)
+	post(S.x0, -865.9, FF, FF + 3.6)
+	-- the wall rail along the glass, on brackets
+	local zw = LZ[1] + 0.45
+	rail(V(S.x0 - 0.3, lowY(S.x0 - 0.3) + 2.9, zw), V(S.x1 + 0.3, lowY(S.x1 + 0.3) + 2.9, zw))
+	for x = S.x0 + 0.5, S.x1, 3.2 do
+		R(st, "Bracket", x - 0.06, LZ[1], x + 0.06, zw, lowY(x) + 2.75, lowY(x) + 2.85, STEEL)
+	end
 	-- the lift (between the stair and the entrance): its core, steel doors on both floors (west)
 	local lf = WB.model(m, "Lift")
 	local LX, LZ = { -653, -648 }, { -866, -861 }
@@ -958,15 +1039,55 @@ function AC.warehouse()
 		station(R(mk, "StagingLane", c - 4.5, STAGE[1], c + 4.5, STAGE[2], DOCKF, DOCKF + 6, GHOST), "StagingLane", i, "TrainingWarehouse")
 	end
 	for _, p in mk:GetChildren() do if p.Name == "StagingLane" then p.CanQuery = false end end
-	-- the pedestrian walkway down the west wall to the docks (green) and the cross aisle's edges
-	paint(mk, V(IN.x0 + 1, 0, RACKZ[2] + 1), V(IN.x0 + 1, 0, STAGE[1] - 1), 1.6, GREEN_WALK, DOCKF)
+	-- the cross aisle's edges (the line at -795 ends at the dock floor's edge)
 	paint(mk, V(IN.x0 + 4.5, 0, -806), V(RAMP.x0 - 0.5, 0, -806), 0.3, YPAINT, DOCKF)
-	paint(mk, V(-690.5, 0, -795), V(-667.5 + 9, 0, -795), 0.3, YPAINT, DOCKF)
-	-- a load ready on staging lane 1: pallets of cartons
-	for k, z in { -791.5, -787.5, -783.5 } do
-		local cf = CFrame.new(DOCKS[1], DOCKF, z)
-		K.pallet(rk, cf)
-		WB.rect(rk, "Load", DOCKS[1] - 1.9, z - 1.6, DOCKS[1] + 1.9, z + 1.6, DOCKF + 0.5, DOCKF + 0.5 + 2.6 + k * 0.5, k == 2 and WRAPPED or CARTON)
+	paint(mk, V(-690.5, 0, -795), V(RAMP.x1 - 0.6, 0, -795), 0.3, YPAINT, DOCKF)
+	-- the pedestrian walkways (green, 1.6 wide, a little above the other paint), one route from the
+	-- lobby door: east along the partition to the east wall and down it past the staff door to the
+	-- van door; west across the ramp's foot and up the ramp's west side to the dock floor, then down
+	-- its east strip to dock 2, and west along the cross aisle to the west wall and down it to dock 1.
+	-- White zebra stripes where forklifts cross.
+	local wk = WB.model(m, "Walkways")
+	local WALKY0 = 0.02
+	local function walk(a, b, y, zebra)
+		WB.strip(wk, "Walkway", a, b, 1.6, y + WALKY0, y + WALKY0 + 0.03, GREEN_WALK)
+		if zebra then
+			local d = V(b.X - a.X, 0, b.Z - a.Z)
+			local u, side = d.Unit, V(-d.Unit.Z, 0, d.Unit.X)
+			for t = 0.45, d.Magnitude - 0.3, 1.0 do
+				local p = a + u * t
+				WB.strip(wk, "Zebra", p - side * 0.7, p + side * 0.7, 0.5, y + WALKY0 + 0.03, y + WALKY0 + 0.04, PAINT)
+			end
+		end
+	end
+	-- a plate lying on the ramp (x0..x1, z0..z1), `lift` above its surface
+	local pitch = math.atan((DOCKF - FLOOR) / (RAMP.z1 - RAMP.z0))
+	local function onRamp(name, x0, x1, z0, z1, lift, look)
+		local zm = (z0 + z1) / 2
+		local c = V((x0 + x1) / 2, rampY(zm) + lift / math.cos(pitch), zm)
+		return Build.part(wk, name, V(x1 - x0, 0.03, (z1 - z0) / math.cos(pitch)), CFrame.lookAt(c, c + V(0, 0, 1)) * CFrame.Angles(pitch, 0, 0), look)
+	end
+	local zW = zN + 0.9 -- the walk along the partition
+	local xR = RAMP.x0 + 0.9 -- the ramp's walk, inside its west guardrail
+	walk(V(RAMP.x1, 0, zW), V(IN.x1 - 0.8, 0, zW), FLOOR, true)
+	walk(V(IN.x1 - 0.8, 0, zW - 0.8), V(IN.x1 - 0.8, 0, -786.2), FLOOR)
+	onRamp("Walkway", RAMP.x0 + 0.1, RAMP.x1, zN, zN + 1.8, WALKY0 + 0.015, GREEN_WALK)
+	for x = RAMP.x0 + 2.0, RAMP.x1 - 0.3, 1.0 do
+		onRamp("Zebra", x - 0.25, x + 0.25, zN + 0.1, zN + 1.7, WALKY0 + 0.05, PAINT)
+	end
+	onRamp("Walkway", xR - 0.8, xR + 0.8, zN + 1.8, RAMP.z1, WALKY0 + 0.015, GREEN_WALK)
+	walk(V(xR, 0, RAMP.z1), V(xR, 0, IN.z1 - 0.6), DOCKF)
+	local zX = RACKZ[2] + 4.9 -- the walk along the cross aisle (-807.1)
+	walk(V(RAMP.x0, 0, zX), V(-690, 0, zX), DOCKF, true)
+	walk(V(-690, 0, zX), V(IN.x0 + 0.2, 0, zX), DOCKF)
+	walk(V(IN.x0 + 1, 0, zX + 0.8), V(IN.x0 + 1, 0, IN.z1 - 0.6), DOCKF)
+	-- a load ready on staging lane 1: three pallets of cartons down the lane's west side (four-way
+	-- pallets, forks in from the east), leaving 4.9 clear down its east side for the run into the box
+	-- truck, and 1.6 clear of the dock's edge
+	for k, z in { -791.9, -788.1, -784.3 } do
+		local x = DOCKS[1] - 2.4
+		K.pallet(rk, CFrame.new(x, DOCKF, z))
+		WB.rect(rk, "Load", x - 1.9, z - 1.6, x + 1.9, z + 1.6, DOCKF + 0.5, DOCKF + 0.5 + 2.6 + k * 0.5, k == 2 and WRAPPED or CARTON)
 	end
 
 	-- the forklift bay behind the second rack run (one forklift on charge), a forklift at work in the
@@ -983,19 +1104,21 @@ function AC.warehouse()
 	rod(fk, "Cable", V(-670, DOCKF + 1.8, zN + 0.8), V(-670, DOCKF + 2.6, -828.5), 0.12, DARK)
 
 	-- the van bay: the van's loading box by the door; the coned practice lane at its north end
-	outline(mk, VANBAY.x0 + 1.5, -806, VANBAY.x1 - 1.5, -787, 0.3, YPAINT, FLOOR)
-	floorWords(mk, V(-654.5, 0, -804), V(0, 0, -1), 6, 1.4, "VAN LOADING", rgb(214, 176, 62), FLOOR)
-	paint(mk, V(VANBAY.x0 + 1, 0, -808), V(VANBAY.x1 - 1, 0, -808), 0.5, PAINT, FLOOR)
-	floorWords(mk, V(-654.5, 0, -809.6), V(0, 0, -1), 6, 1.4, "PRACTICE LANE", PAINT.color, FLOOR)
+	-- (the van's box and the pallet jack keep clear of the walkway down the east wall)
+	outline(mk, VANBAY.x0 + 1.2, -806, VANBAY.x1 - 2.4, -787, 0.3, YPAINT, FLOOR)
+	floorWords(mk, V(-655.1, 0, -804), V(0, 0, -1), 6, 1.4, "VAN LOADING", rgb(214, 176, 62), FLOOR)
+	paint(mk, V(VANBAY.x0 + 1, 0, -808), V(VANBAY.x1 - 2.2, 0, -808), 0.5, PAINT, FLOOR)
+	floorWords(mk, V(-655.1, 0, -809.1), V(0, 0, -1), 6, 1.2, "PRACTICE LANE", PAINT.color, FLOOR)
 	local pr = WB.model(m, "PracticeLane")
 	for i, p in { { -657.5, -813 }, { -651.5, -817.5 }, { -657.5, -822 }, { -651.5, -826.5 } } do
 		prop(pr, "AcademyCone", V(p[1], FLOOR, p[2]), V(0, 0, 1), nil, "soft")
 		local _ = i
 	end
-	K.pallet(pr, CFrame.new(-654.5, FLOOR, -829.5))
-	WB.rect(pr, "Load", -656.4, -831.1, -652.6, -827.9, FLOOR + 0.5, FLOOR + 3.4, CARTON2)
+	-- the pallet to pick at the lane's far end (it stood in the lobby door's way)
+	K.pallet(pr, CFrame.new(-654.2, FLOOR, -811.6))
+	WB.rect(pr, "Load", -656.1, -813.2, -652.3, -810.0, FLOOR + 0.5, FLOOR + 3.4, CARTON2)
 	station(pr, "PracticeLane", 1, "TrainingWarehouse")
-	K.palletJack(pr, CFrame.lookAt(V(-650, FLOOR, -800), V(-650, FLOOR, -810)))
+	K.palletJack(pr, CFrame.lookAt(V(-653, FLOOR, -800), V(-653, FLOOR, -810)))
 
 	-- signs: safety on the partition, the ramp's speed sign
 	local sg = WB.model(m, "Signs")
@@ -1060,6 +1183,72 @@ local function screen(parent, x0, z0, x1, z1, y0, y1, face, rows)
 	return s
 end
 
+-- A classroom poster on a wall whose west face is at xWall (added 2026-12-17): a white sheet in a
+-- graphite frame, 3 wide and 4.2 high, centred at (zc, yc); a title band in `band`, a line under
+-- the title, five numbered points and the academy's name at the foot. Fixed text sizes, so every
+-- line reads the same size.
+local BODY = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
+local BODY_B = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local function poster(parent, xWall, zc, yc, band, title, sub, points)
+	local m = WB.model(parent, "Poster", { Poster = title })
+	local w, h = 3.0, 4.2
+	R(m, "Frame", xWall - 0.06, zc - w / 2 - 0.08, xWall, zc + w / 2 + 0.08, yc - h / 2 - 0.08, yc + h / 2 + 0.08, GRAPHITED)
+	local sheet = R(m, "Sheet", xWall - 0.09, zc - w / 2, xWall - 0.06, zc + w / 2, yc - h / 2, yc + h / 2, { color = rgb(250, 250, 246), finish = { material = Enum.Material.SmoothPlastic } })
+	sheet.CanCollide = false
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = FACE.W
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60 -- 180 x 252
+	gui.LightInfluence = 0.4
+	gui.Parent = sheet
+	local function block(x, y, bw, bh, colour)
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = colour
+		f.Position = UDim2.fromOffset(x, y)
+		f.Size = UDim2.fromOffset(bw, bh)
+		f.Parent = gui
+		return f
+	end
+	local function text(parent2, s, x, y, tw, th, size, colour, font, align)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromOffset(x, y)
+		l.Size = UDim2.fromOffset(tw, th)
+		l.FontFace = font
+		l.TextSize = size
+		l.TextWrapped = true
+		l.Text = s
+		l.TextColor3 = colour
+		l.TextXAlignment = align or Enum.TextXAlignment.Left
+		l.TextYAlignment = Enum.TextYAlignment.Center
+		l.Parent = parent2
+		return l
+	end
+	-- (the title and the footer shrink to fit their one line)
+	local function fit(l, max)
+		l.TextScaled = true
+		local k = Instance.new("UITextSizeConstraint")
+		k.MaxTextSize = max
+		k.Parent = l
+	end
+	block(0, 0, 180, 54, band)
+	fit(text(gui, title, 12, 6, 156, 26, 22, WHITE_T, BRAND), 20)
+	text(gui, sub, 12, 32, 156, 16, 11, WHITE_T, BODY)
+	for i, s in points do
+		local y = 62 + (i - 1) * 34
+		local disc = block(12, y + 6, 18, 18, band)
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = disc
+		text(disc, tostring(i), 0, 0, 18, 18, 11, WHITE_T, BODY_B, Enum.TextXAlignment.Center)
+		text(gui, s, 36, y, 134, 30, 12, INK_T, BODY)
+	end
+	block(12, 233, 156, 1, band)
+	fit(text(gui, "WESTBRIDGE TRANSPORTATION & LOGISTICS ACADEMY", 12, 237, 156, 9, 8, GREEN_T, BRAND, Enum.TextXAlignment.Center), 8)
+	return m
+end
+
 -- A ceiling light panel (glow only, no light object).
 local function panel(parent, x, z, y)
 	local p = WB.rect(parent, "LightPanel", x - 1.0, z - 2.0, x + 1.0, z + 2.0, y - 0.06, y, NEON)
@@ -1114,22 +1303,22 @@ function AC.academy()
 	local gf, ff = m.GroundFloor, m.FirstFloor
 	local Y0, Y1 = FLOOR, FF
 
-	-- ground floor: the lobby and the enrolment counter
+	-- ground floor: the lobby and the enrollment counter
 	local lb = WB.model(gf, "Lobby")
 	-- (north of the corridor's mouth at z -853..-850, so the way from the rooms into the lobby is clear)
-	local ct = WB.model(lb, "EnrolmentCounter")
+	local ct = WB.model(lb, "EnrollmentCounter")
 	WB.rect(ct, "Front", -662, -864.5, -661.4, -856, Y0, Y0 + 3.3, GRAPHITE)
 	WB.rect(ct, "Body", -664, -864.5, -662, -856, Y0, Y0 + 3.1, LINING)
 	WB.rect(ct, "Top", -664.2, -864.7, -660.8, -859, Y0 + 3.3, Y0 + 3.5, OAK)
 	WB.rect(ct, "LowTop", -664.2, -859, -660.8, -855.8, Y0 + 2.6, Y0 + 2.8, OAK) -- the lower, accessible end
 	WB.rect(ct, "GreenEdge", -661.45, -864.5, -661.3, -856, Y0 + 2.2, Y0 + 2.6, GREEN)
 	for _, z in { -863, -860.5 } do monitor(ct, -663, z, Y0 + 3.5, "E") end
-	station(ct, "EnrolmentCounter", 1, "Academy")
+	station(ct, "EnrollmentCounter", 1, "Academy")
 	K.chair(ct, V(-665.5, Y0, -861.5), V(1, 0, 0))
-	local en = R(lb, "EnrolmentSign", -666.75, -865, -666.6, -855, Y0 + 9.2, Y0 + 12.4, GREEN)
-	words(en, FACE.E, { { "ENROLMENT", WHITE_T, 0.08, 0.6 }, { "FORKLIFT · CLASS B · CLASS A", WHITE_T, 0.64, 0.92 } }, 40)
+	local en = R(lb, "EnrollmentSign", -666.75, -865, -666.6, -855, Y0 + 9.2, Y0 + 12.4, GREEN)
+	words(en, FACE.E, { { "ENROLLMENT", WHITE_T, 0.08, 0.6 }, { "FORKLIFT · CLASS B · CLASS A", WHITE_T, 0.64, 0.92 } }, 40)
 	logo(lb, V(-666.7, Y0 + 6.6, -860), V(1, 0, 0), 2.6)
-	servicePoint(gf, -660.5, -864.5, -656, -856, "Enrolment", Y0)
+	servicePoint(gf, -660.5, -864.5, -656, -856, "Enrollment", Y0)
 	-- the waiting area by the east windows (clear of the van-bay door), plants; the course board on
 	-- the partition
 	prop(lb, "Sofa", V(-649.8, Y0, -843), V(-1, 0, 0), nil, "solid")
@@ -1195,18 +1384,28 @@ function AC.academy()
 			prop(dc, "CateringConferenceChair", V(x + 2.4, Y1, z), V(-1, 0, 0), nil, "soft")
 		end
 	end
+	-- (its centre 1.2 west of the first build's, so the angled right-hand screen stays inside the wall)
 	local sim = WB.model(dc, "DrivingSimulator")
-	K.chair(sim, V(-670, Y1, -872), V(0, 0, -1))
-	Build.part(sim, "Wheel", V(0.2, 1.6, 1.6), CFrame.new(-670, Y1 + 3.6, -873.4) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.rad(20)), { color = rgb(26, 26, 28), shape = CYL })
+	local SX = -671.2
+	K.chair(sim, V(SX, Y1, -872), V(0, 0, -1))
+	Build.part(sim, "Wheel", V(0.2, 1.6, 1.6), CFrame.new(SX, Y1 + 3.6, -873.4) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.rad(20)), { color = rgb(26, 26, 28), shape = CYL })
 	for k, a in { -1, 0, 1 } do
-		local cfr = CFrame.new(-670 + a * 2.6, Y1 + 5.2, -874.6 + math.abs(a) * 0.4) * CFrame.Angles(0, -a * 0.5, 0)
+		local cfr = CFrame.new(SX + a * 2.6, Y1 + 5.2, -874.6 + math.abs(a) * 0.4) * CFrame.Angles(0, -a * 0.5, 0)
 		local scr = Build.part(sim, "SimScreen", V(2.6, 1.6, 0.12), cfr, { color = rgb(40, 70, 110), finish = { material = Enum.Material.Neon }, shadow = false })
 		local _ = scr
 		local _ = k
 	end
-	WB.rect(sim, "Desk", -672.5, -875, -667.5, -873.6, Y1, Y1 + 3.2, DARK)
+	WB.rect(sim, "Desk", SX - 2.5, -875, SX + 2.5, -873.6, Y1, Y1 + 3.2, DARK)
 	station(sim, "DrivingSimulator", 1, "Academy")
 	station(dc, "Classroom", 2, "Academy", { Room = "Driving classroom" })
+	-- posters on the back wall (east): the walk-round, securing a load, the big trucks' blind spots
+	local TEAL = rgb(0, 104, 74)
+	poster(dc, -667.25, -867.5, Y1 + 6.4, TEAL, "PRE-TRIP INSPECTION", "Walk round before every trip", {
+		"Lights, reflectors and turn signals", "Tires: tread, pressure and damage", "Brakes, air lines and gauges", "Fifth wheel locked, no gap", "Mirrors, glass and wipers" })
+	poster(dc, -667.25, -862.5, Y1 + 6.4, rgb(30, 76, 140), "CARGO SECUREMENT", "Before you roll, and on the road", {
+		"Block, brace or tie down every load", "Tiedown limits: at least half the load's weight", "Enough tiedowns for the load's length", "Recheck within the first 50 miles", "Then every 3 hours or 150 miles" })
+	poster(dc, -667.25, -857.5, Y1 + 6.4, rgb(196, 120, 20), "TRUCK BLIND SPOTS", "Big vehicles can't see everyone", {
+		"In front: up to 20 feet", "Behind: up to 30 feet", "Both sides, the right one widest", "Can't see the mirrors? The driver can't see you", "Wide right turns: never squeeze in" })
 	servicePoint(ff, IN.x0 + 1, IN.z0 + 1, -668, -854, "DrivingClass", Y1)
 	-- the forklift classroom
 	local fc = WB.model(ff, "ForkliftClassroom")
@@ -1218,6 +1417,11 @@ function AC.academy()
 		end
 	end
 	station(fc, "Classroom", 3, "Academy", { Room = "Forklift classroom" })
+	-- posters on the back wall (east): operating safely, the truck's capacity
+	poster(fc, -678.25, -845.5, Y1 + 6.4, rgb(196, 30, 40), "FORKLIFT SAFETY", "Certified operators only", {
+		"Inspect the truck before each shift", "Seat belt on, every time", "Forks low, mast tilted back", "Horn at doors and blind corners", "No passengers, no riders" })
+	poster(fc, -678.25, -840.5, Y1 + 6.4, rgb(196, 120, 20), "LOAD CAPACITY", "Know the limit before you lift", {
+		"Read the data plate first", "Ratings assume a 24-inch load center", "Keep the load low, against the backrest", "On ramps, the load faces uphill", "Never travel with the load raised" })
 	servicePoint(ff, IN.x0 + 1, -849, -679, -834, "ForkliftClass", Y1)
 	-- the instructors' offices
 	local of = WB.model(ff, "Offices")
@@ -1681,9 +1885,11 @@ function AC.streets()
 	-- A corner: (cx, cz) where the two kerbs met, sx/sz the side its plot is on, r the radius. u and v
 	-- measure into the plot from the corner (u along X, v along Z). In the r x r square there,
 	-- everything farther than r from O = (u r, v r) becomes road.
+	-- (A and B were 15: on 2026-12-17 pulled back to 18, as the sidewalk's rounded end stood out into
+	-- the junction; the apex 1.2 farther back, the sidewalk's end 1.8)
 	local CORNERS = {
-		A = { cx = -412, cz = -754, sx = -1, sz = 1, r = 15 }, -- Commerce Way x the Service Road: The Copper Spoon's corner
-		B = { cx = -412, cz = -451, sx = -1, sz = -1, r = 15 }, -- the Service Road x Gateway Drive: WB Produce's corner
+		A = { cx = -412, cz = -754, sx = -1, sz = 1, r = 18 }, -- Commerce Way x the Service Road: The Copper Spoon's corner
+		B = { cx = -412, cz = -451, sx = -1, sz = -1, r = 18 }, -- the Service Road x Gateway Drive: WB Produce's corner
 		C = { cx = -572, cz = -451, sx = 1, sz = -1, r = 20 }, -- the Loop's bend into Gateway Drive, beside WB Produce's car park
 		T = { cx = -388, cz = -786, sx = 1, sz = -1, r = 20 }, -- Commerce Way x the north arm: site 10's corner
 	}
@@ -1755,14 +1961,54 @@ function AC.streets()
 	-- 1. the corners: the sidewalks cut back to the squares, their ends following the curves, and the
 	-- new road (at A, B and site 10's corner over the flush aprons too; at C only where the sidewalk
 	-- was, as the car park beside it is level asphalt already)
-	local clipped = clipSidewalk(-751.5, -500, -math.huge, -427) -- Commerce Way's south side, A
-		+ clipSidewalk(-453.5, -500, -552, -427) -- Gateway Drive's north side, C and B
+	local clipped = clipSidewalk(-751.5, -500, -math.huge, CORNERS.A.cx - CORNERS.A.r) -- Commerce Way's south side, A
+		+ clipSidewalk(-453.5, -500, -552, CORNERS.B.cx - CORNERS.B.r) -- Gateway Drive's north side, C and B
 		+ clipSidewalk(-788.5, -300, -368, math.huge) -- Commerce Way's north side, site 10's corner
 	local road, walks = WB.model(m, "Road"), WB.model(m, "Sidewalk")
+	-- At a crossing (A, B, site 10's) the curb ramp is let into the sidewalk's end: its foot on the kerb
+	-- where the crossing's centre line (v = SIDE / 2) meets the curve, square to the curve, 3 wide and
+	-- 2 deep, none of it past the kerb (it stood out 2.3 into the road before). The sidewalk's end is
+	-- built round it in three fans.
+	local RAMPW, RAMPD = 3, 2
+	local function angleOf(c, u, v)
+		local t = math.atan2(v - c.r, u - c.r)
+		return t < 0 and t + 2 * math.pi or t
+	end
+	local function curbRamp(c)
+		local t = arcAt(c, SIDE / 2)
+		local pu, pv = c.r + c.r * math.cos(t), c.r + c.r * math.sin(t)
+		local au, av = -math.sin(t), math.cos(t) -- along the curve, from v SIDE towards v 0
+		local nu, nv = -math.cos(t), -math.sin(t) -- into the sidewalk
+		local h = RAMPW / 2
+		local L1 = { pu - au * h, pv - av * h }
+		local L2 = { pu + au * h, pv + av * h }
+		local T1 = { L1[1] + nu * RAMPD, L1[2] + nv * RAMPD }
+		local T2 = { L2[1] + nu * RAMPD, L2[2] + nv * RAMPD }
+		return L1, L2, T1, T2
+	end
+	local RAMPED = { A = true, B = true, T = true }
 	for _, key in { "A", "B", "C", "T" } do
 		local c = CORNERS[key]
 		local t5 = arcAt(c, SIDE)
-		fan(walks, "SidewalkEnd", arcPoints({ uv(c, c.r, SIDE) }, c, t5, 1.5 * math.pi, 8), 0, WALKY, L.walk)
+		if RAMPED[key] then
+			local L1, L2, T1, T2 = curbRamp(c)
+			local w = function(p) return uv(c, p[1], p[2]) end
+			local hub = uv(c, c.r, SIDE)
+			local left = arcPoints({ w(T1) }, c, t5, angleOf(c, L1[1], L1[2]), 3)
+			table.insert(left, w(L1))
+			fan(walks, "SidewalkEnd", left, 0, WALKY, L.walk)
+			fan(walks, "SidewalkEnd", { hub, onArc(c, t5), w(T1), w(T2) }, 0, WALKY, L.walk)
+			local right = arcPoints({ w(T2), w(L2) }, c, angleOf(c, L2[1], L2[2]), 1.5 * math.pi, 6)
+			table.insert(right, hub)
+			fan(walks, "SidewalkEnd", right, 0, WALKY, L.walk)
+			local mid = (w(L1) + w(L2) + w(T1) + w(T2)) / 4
+			local out = (w(L1) + w(L2) - w(T1) - w(T2)).Unit
+			local pos = V(mid.X, (Y + WALKY) / 2, mid.Z)
+			local cr = Build.part(walks, "CurbRamp", V(RAMPW, WALKY - Y, RAMPD), CFrame.lookAt(pos, pos + out), { class = "WedgePart", color = L.walk.color, finish = L.walk.finish })
+			cr:SetAttribute("Corner", key)
+		else
+			fan(walks, "SidewalkEnd", arcPoints({ uv(c, c.r, SIDE) }, c, t5, 1.5 * math.pi, 8), 0, WALKY, L.walk)
+		end
 		local vmax = key == "C" and SIDE or c.r
 		fan(road, "Fillet", arcPoints({ uv(c, 0, 0), uv(c, 0, vmax) }, c, arcAt(c, vmax), 1.5 * math.pi, key == "C" and 8 or 12), 0, FILL_Y, L.asphalt)
 	end
@@ -1780,23 +2026,18 @@ function AC.streets()
 	end
 
 	-- 2. the crossings over the Service Road and the north arm: each stays in line with its sidewalk and
-	-- runs on to the new kerb (two more stripes), its curb ramp rebuilt on the curve, square to it, 3 in
-	-- from the cross street (3.5 wide, inside the sidewalk's width)
+	-- runs on towards the new kerb (more stripes; the kerb cuts the last one where it curves across it).
+	-- Commerce Park's old curb ramps are set aside; the new ones are let into the sidewalks' ends (1).
 	local cw = cp.Roads:FindFirstChild("Crossings")
 	local xing = WB.model(m, "Crossings")
 	for _, s in {
-		{ "A", -751.5, -410.75, { -410, -414 } },
-		{ "B", -453.5, -410.75, { -410, -414 } },
-		{ "T", -788.5, -389.25, { -390, -386 } },
+		{ "A", -751.5, -410.75, { -410, -414, -418 } },
+		{ "B", -453.5, -410.75, { -410, -414, -418 } },
+		{ "T", -788.5, -389.25, { -390, -386, -382, -378 } }, -- (the last one reaches the ramp's foot)
 	} do
-		local c = CORNERS[s[1]]
 		n += setAside(find(cw, "CurbRamp", s[3], s[2]), "CurbRamp" .. s[1])
 		local stripes = WB.model(xing, "Crosswalk", { Corner = s[1] })
 		for _, x in s[4] do WB.rect(stripes, "Stripe", x - 1, s[2] - 2.5, x + 1, s[2] + 2.5, Y, Y + 0.03, PAINT) end
-		local p = onArc(c, arcAt(c, 3))
-		local out = (p - uv(c, c.r, c.r)).Unit
-		local pos = p + out * 1.05 + V(0, Y + 0.3, 0)
-		Build.part(xing, "CurbRamp", V(3.5, 0.6, 2.5), CFrame.lookAt(pos, pos + out), { class = "WedgePart", color = L.walk.color, finish = L.walk.finish })
 	end
 
 	-- 3. the Service Road's northbound stop line at Commerce Way: 4 back, 10.4 short of Commerce Way
@@ -1846,7 +2087,7 @@ function AC.streets()
 	fan(isl, "Curb", island(-464.85, -556, -456, 19), 0, 0.65, L.walk)
 	fan(isl, "Lawn", island(-464.35, -556.5, -456.5, 18.5), 0.65, 0.72, L.lawn)
 
-	m:SetAttribute("Corners", "A 15, B 15, C 20, site 10's 20 (G 12 is built in Site)")
+	m:SetAttribute("Corners", "A 18, B 18, C 20, site 10's 20 (G 12 is built in Site)")
 	m:SetAttribute("StopLine", "the Service Road northbound at Commerce Way: 10.4 short (was 6.4)")
 	m:SetAttribute("SidewalksCut", clipped)
 	m:SetAttribute("SetAside", n)

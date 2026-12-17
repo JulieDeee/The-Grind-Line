@@ -320,11 +320,14 @@ M.TODAY = { fillets = {}, flares = {} } :: Design
 -- The approved changes (2026-12-16; not built): the three built corners rounded for city tractor-trailers, and gate 2's
 -- south corner rounded inside site 36 (not built). Sized by _size runs: the smallest radius that
 -- clears, plus about 1 to 2 studs.
+-- (2026-12-17) Now as built: A and B pulled back to 18 (they were 15), and site 10's corner (20,
+-- built with the academy's streets) added.
 M.PROPOSED = { flares = {}, fillets = {
-	{ cx = -412, cz = -754, sx = -1, sz = 1, r = 15, name = "corner A (Copper Spoon's corner)" },
-	{ cx = -412, cz = -451, sx = -1, sz = -1, r = 15, name = "corner B (WB Produce's corner)" },
+	{ cx = -412, cz = -754, sx = -1, sz = 1, r = 18, name = "corner A (Copper Spoon's corner)" },
+	{ cx = -412, cz = -451, sx = -1, sz = -1, r = 18, name = "corner B (WB Produce's corner)" },
 	{ cx = -572, cz = -451, sx = 1, sz = -1, r = 20, name = "corner C (the Loop's bend at WB Produce's car park)" },
 	{ cx = -594, cz = -756, sx = -1, sz = 1, r = 12, name = "gate 2's south corner (inside site 36)" },
+	{ cx = -388, cz = -786, sx = 1, sz = -1, r = 20, name = "site 10's corner (Commerce Way x the north arm)" },
 }, walks = {
 	-- at C, what is left of the old accessible stall becomes a grass island, its kerb 1 back from the
 	-- new road edge (the curve, radius 20 round -552, -471)
@@ -334,7 +337,7 @@ M.PROPOSED = { flares = {}, fillets = {
 -- The approved corners at other radii, for checking smaller ones (2026-12-16, the 28-ft pup):
 -- radii like { A = 12, C = 16 }, the rest as approved, 0 leaves a corner square. At C the rest of the
 -- old accessible stall stays a grass island 1 back from the road edge.
-local CORNER_KEYS = { "A", "B", "C", "G" }
+local CORNER_KEYS = { "A", "B", "C", "G", "T" }
 function M.withRadii(radii: { [string]: number }): Design
 	local fillets = {}
 	local rc = 0

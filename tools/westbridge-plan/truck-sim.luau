@@ -56,6 +56,21 @@ M.vehicles = {
 	wb67 = vehicle({ key = "wb67", name = "Tractor-trailer, 53 trailer (WB-67)", w = 9.5, fo = 4, wb = 19.5, ro = 2.5, ctr = 41, kpf = 3, wb2 = 45.5, tro = 4.5 }),
 }
 
+-- (2026-12-17) The vehicles as built in Grind Line Test, measured there. They are a little shorter
+-- than the planning sizes above: the box truck 30.8 (planned 35), the day cab and pup 39.5 (40.5),
+-- the van 19.9 (19.7). Same widths and the same steering angles as the planning sizes. Run any check
+-- with SIM_MODELS=1 to use these in place of van, box and pup. The day cab's kingpin sits 0.95
+-- behind its rear axle; here it is taken at the axle with the trailer 0.95 longer behind it, which
+-- swings the trailer a little wider than the real one (on the safe side).
+M.models = {
+	van = vehicle({ key = "van", name = "Van (as built)", w = 8.7, fo = 3.5, wb = 12.1, ro = 4.3, ctr = 12.1 * 21 / 12.5 }),
+	box = vehicle({ key = "box", name = "Box truck (as built)", w = 9.5, fo = 2.9, wb = 19.9, ro = 8.0, ctr = 19.9 * 38 / 21 }),
+	pup = vehicle({ key = "pup", name = "Day cab and pup (as built)", w = 9.5, fo = 2.95, wb = 10.6, ro = 2.75, ctr = 10.6 * 36 / 12.5, kpf = 2.05, wb2 = 21.45, tro = 4.5 }),
+}
+if require("@lune/process").env.SIM_MODELS == "1" then
+	for k, v in M.models do M.vehicles[k] = v end
+end
+
 export type State = { x: number, z: number, th: number, ph: number }
 
 -- A pose from the tractor's rear axle position and heading (degrees); the trailer starts in line.

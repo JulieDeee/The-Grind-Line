@@ -204,7 +204,7 @@ driving course and approved separately.
 
 | Zone | Where (x, z) | Size | What's in it |
 |---|---|---|---|
-| **Academy building** (two storeys) | −695..−647, −876..−832 | 48 × 44 | Enrolment counter, forklift and driving classrooms, briefing room, instructors' offices, break room, restrooms |
+| **Academy building** (two storeys) | −695..−647, −876..−832 | 48 × 44 | Enrollment counter, forklift and driving classrooms, briefing room, instructors' offices, break room, restrooms |
 | **Training warehouse** (joined to it) | −695..−647, −832..−780 | 48 × 52 | Racks with 13-wide aisles, a cross aisle at least 12, a 9 × 13 staging lane at each dock, a forklift bay and a coned practice lane; ceiling at least 20, lights at least 23.9 over the aisles; to the Commerce Park warehouse standard |
 | **Two docks** | x −686 and −672 on the south face | doors 9 × 10.8, 14 apart, dock height 3.8 | Plus a ground-level door at x −656 for vans |
 | **Car park** (gate 1) | −641..−598, −876..−790 | 43 × 86 | 16 spaces, 2 accessible, two rows either side of a one-way aisle; bike racks; the covered walk to the entrance |
@@ -813,7 +813,7 @@ This is so highway rigs can come later without rebuilding any district:
 | C. The east edge beside Motor Row | 104 × 300 | About 1,200 by road from Commerce Park, where the road to Brookhaven will leave |
 | The training annex (site 16a) | 75 × 74 | No room for trucks; released |
 
-## 12. Construction (built 2026-12-17, Grind Line Test version 43, for your review)
+## 12. Construction (built 2026-12-17, Grind Line Test version 43; corrected 2026-12-17 for final approval)
 
 Built in Grind Line Test only, with the approved design: the building, the yard, the fleet and
 the road changes. The builder is
@@ -825,15 +825,15 @@ Yard, Fleet, Warehouse, Academy, Streets.
 
 | Section | What | Parts | Lights |
 |---|---|---|---|
-| Site | The paving, the frontage walk, gates 1 and 2 (with corner G), the fences, the hedge and pines on the west edge, the car park and its markings, bike racks, lamps, planting | 474 | 6 (the lamps' own) |
-| Shell | The academy (graphite panels, the glazed two-storey corner over the feature stair, the green band with the name in Highway Gothic) and the training warehouse (silver ribbed cladding on a concrete dock wall); the entrance and its canopy, the covered walk, the stair and lift | 379 | 1 |
+| Site | The paving, the frontage walk, gates 1 and 2 (with corner G), the fences, the hedge, pines and boxwoods on the west edge, the car park and its markings, bike racks, lamps, planting | 499 | 6 (the lamps' own) |
+| Shell | The academy (graphite panels, the glazed two-storey corner over the feature stair, the green band with the name in Highway Gothic) and the training warehouse (silver ribbed cladding on a concrete dock wall); the entrance and its canopy, the covered walk, the half-landing stair with its glass guards and handrails, and the lift | 449 | 1 |
 | Docks | Two docks with shelters, bumpers, levelers, doors, numbers and signals; the canopy; the ground-level door; the staff door | 73 | 2 |
 | Yard | The markings, gate 2's holding points, the inspection and securement canopy with the flatbed deck and gear rack, the skills pad's two lanes and their cones, the fleet shed, the yard lights and signs, gate 2's gate | 328 | 7 |
 | Fleet | Two vans, two box trucks and two day cabs with 28-ft pups, in the academy's livery: four in the shed, a box truck at dock 1 and a rig at dock 2 | 190 | – |
-| Warehouse | The dock floor, the van bay, the ramp between them, guardrails, racks, staging lanes, the forklift bay and practice lane, forklifts | 328 | 3 |
-| Academy | The lobby and enrolment counter, the briefing room, break room, restrooms, the driving and forklift classrooms, the instructors' offices | 243 | 2 |
-| Streets | Commerce Park's approved road changes (below) | 245 | – |
-| **Total** | 329 meshes; 1,689 parts outside, 571 inside | **2,260** | **21**, none casting a shadow |
+| Warehouse | The dock floor, the van bay, the ramp between them, guardrails, racks, staging lanes, the forklift bay and practice lane, forklifts, the green walkways and their zebra crossings | 374 | 3 |
+| Academy | The lobby and enrollment counter, the briefing room, break room, restrooms, the driving and forklift classrooms with their posters, the instructors' offices | 253 | 2 |
+| Streets | Commerce Park's approved road changes (below) | 281 | – |
+| **Total** | 354 meshes; 1,820 parts outside, 627 inside | **2,447** | **21**, none casting a shadow |
 
 After the build, Westbridge has 20,938 parts, 4,350 meshes and 284 lights, none casting a shadow;
 Commerce Park has 14,886 parts; the whole map 34,757 parts and 413 lights (the 43 that cast
@@ -859,14 +859,14 @@ The vans are the game's van. The rest are Studio-generated models in
 
 ### The road changes (the Streets section)
 
-- **Corners A and B (15):** the sidewalk's end follows the curve. The crossing over the Service Road
-  runs on to the new kerb (two more stripes) and its curb ramp is rebuilt on the curve, square to it
-  and inside the sidewalk's width. WB Produce's direction sign and the lamps stay.
+- **Corners A and B (18 since the corrections below; approved at 15):** the sidewalk's end follows
+  the curve. The crossing over the Service Road runs on towards the new kerb (more stripes), and its
+  curb ramp is let into the sidewalk's end on the curve, square to it. WB Produce's direction sign and the lamps stay.
 - **C (20):** the accessible stall moved one space north, with its blue paint, symbol and sign, its
   back line 1.5 in from the Loop and the strip behind it hatched. A curb ramp at its head leads onto
   the walkway. The old stall is a grass island with a low kerb 1 back from the road. The car park
   has 9 spaces.
-- **Site 10's corner (20):** the same as A and B over the north arm. The curve passes 0.3 inside
+- **Site 10's corner (20):** the same as A and B over the north arm (four more stripes). The curve passes 0.3 inside
   the street lamp's pole, so the sidewalk keeps a small round pad round its base. The lamp stays
   where it is, and the pad is outside the 13 the trucks need there.
 - **G (12):** built in Site (below).
@@ -894,6 +894,143 @@ The vans are the game's van. The rest are Studio-generated models in
   - the lane names reading from the start, like START;
   - the stair's stringers as sloped beams;
   - the livery panels flat on the trucks' sides.
+
+### Corrections for final approval (2026-12-17)
+
+You asked for these after the first review. Nothing else was redesigned, and no gameplay, jobs,
+pay, XP or progression changed.
+
+**1. The stair beside the enrollment counter: rebuilt.** The old upper flight ended on a small slab
+boxed in by the lift, its glass didn't stop anyone, and its edges were open. Now it's a half-landing
+stair:
+- the lower flight climbs east along the south wall from the lobby, 11 steps (oak treads on white
+  risers) to a half landing at 8.3, the full width of the stair (x −652..−647.7);
+- the upper flight climbs back west, 11 steps, onto the first floor. The first floor now runs on
+  over the well's north side (the old slab beside the lift is floor);
+- steel stringers, a soffit under the upper flight, a trimmer beam, an edge beam and a post under
+  the landing, so nothing floats;
+- glass guards that stop a player, with handrails and newels, on every open side: both flights, the
+  landing, and the first floor's edge round the well; a wall rail on brackets along the glass.
+
+Checked by walking a player-sized box (1.8 wide, 4.4 tall) from the lobby, under the upper flight,
+up both flights and onto the first floor: nothing in the way, every step 0.625 high (12 risers a
+flight; a player steps them without jumping) and at least 9.7 of headroom (under the upper flight,
+on the lobby side). The guards' sloped glass is built from triangles with plumb ends, so no part
+reaches past the end of a flight (one did, onto the landing, and the walk found it).
+
+**2. Copper Spoon's corner (A): pulled back.** Two things made it stand out into the street:
+- **The curb ramp stood about 2.3 out into the road**, and the sidewalk's raised nose with it. The
+  ramp is now let into the sidewalk's end: its foot on the kerb, square to the curve, 3 wide and 2
+  deep, with the sidewalk built round it.
+- **The kerb is rounded to 18 instead of 15**, one natural curve, 3 further back. That's more
+  road, never less, so every truck check holds or improves (below).
+
+The other recently changed corners, checked the same way:
+- **WB Produce's (B)** had the same ramp and the same nose: the same fix, 18.
+- **Site 10's (20)** had the same ramp: the same fix. Its zebra ended 3.3 short of the new ramp, so
+  it has one more stripe. The street lamp's round pad stays.
+- **C and G** have no crossing on the curve and were fine.
+- At A and B the zebra ends 1.9 short of the ramp's foot, the same as the gaps between its stripes.
+  The bike lanes end where they did. B's stop line stays on the road, and WB Produce's direction
+  sign stands 1.8 back from the new kerb. No hole anywhere in the corners' paving (checked every
+  quarter-stud).
+
+**3. The fleet shed's planting: no longer through the wall.** Four of the 24 pines along the west
+fence grew through the shed's end wall. The 24 pines are now spaced along the fence from the
+academy to 8 short of the shed. Along the shed, 25 boxwoods make a low hedge that stays clear of
+the wall. Nothing removed. Checked: no planting part touches the shed.
+
+**4. Interior finishing:**
+- **ENROLLMENT** everywhere: the lettering, the counter's sign and the service point's name.
+- **Five posters**, in the academy's colours: in the driving classroom PRE-TRIP INSPECTION, CARGO
+  SECUREMENT (tiedowns rated at least half the load's weight; recheck within the first 50 miles,
+  then every 3 hours or 150 miles) and TRUCK BLIND SPOTS; in the forklift classroom FORKLIFT SAFETY
+  and LOAD CAPACITY (the 24-inch load centre). The driving simulator moved 1.2 out of the wall.
+- **The warehouse's walkway is continuous:** a green walkway 1.6 wide from the lobby door along the
+  partition, down the east wall, across the ramp's foot, up the ramp beside its guardrail and on
+  across the dock floor to the docks, with a cross-aisle to the west wall. Wherever forklifts cross
+  it has white zebra bars. The yellow line by the van bay no longer runs on past the ramp.
+- **The forklift has room:** it's 3.9 wide and 10.9 long with its forks, and turns in about 6.7.
+  A right-angle stack at a rack needs 12.4–13.0 of the 13-wide aisle, so it fits, with 0.5–1.0 to
+  spare when it swings out with a pallet. The staged pallets moved 2.4 west, leaving a lane 4.9
+  wide beside them, enough for the forklift with a 4-ft pallet. The box truck and the pup take two
+  pallets side by side (8.2 inside). The vans load with the pallet jack at ground level. The
+  practice pallet moved off the lobby door.
+
+**5. The fleet's models and the checks:** the parked models are a little smaller than the sizes
+the checks used, never bigger. They're unchanged (you approved them).
+
+| | Checked as | The model |
+|---|---|---|
+| Van | 19.7 long, 12.5 between axles | 19.9 long, 12.1 between axles, 8.7 wide |
+| Box truck | 35 long, 21 between axles | 30.8 long, 19.9 between axles, 9.5 wide |
+| Day cab and pup | 40.5 long; cab 12.5 between axles, trailer 22 kingpin to axle | 39.5 long; cab 10.6, trailer 21.45 |
+
+All the checks were run again with the models' own sizes
+([truck-sim.luau](../../tools/westbridge-plan/truck-sim.luau), `SIM_MODELS=1`):
+- **The yard:** everything fits. The fleet bays need 41 and 44 of yard for the rigs (46 and 48 in
+  the plan) and 35–38 for the box trucks; the docks keep 1.6 clear; gate 2, the inspection bay and
+  the return lane 4.2–6.6; the U-turns 47 (van), 77 (box truck) and 70 (rig) of the 97.
+- **The academy's docks** need less yard in front: a box truck 51–71 (56–74 at the checked size),
+  the rig 64–76 (68–80). At Commerce Park's docks, a box truck docked reaches 32.4 from the dock
+  face (36.6 at the checked size) and the rig 41.1 (42.1).
+- **Commerce Park's corners**, the clearance on the rounded corners (1.55 is where the oncoming
+  lane, not a kerb, is the limit):
+
+| Turn | Pup, checked size | Pup, model | Box truck, checked size | Box truck, model |
+|---|---|---|---|---|
+| A, right (Copper Spoon's) | 2.29 (1.58 at 15) | 3.09 | 2.75 | 2.88 |
+| B, right | 1.55 | 2.25 | 1.75 | 1.90 |
+| C, right | 1.99 | 2.62 | 3.16 | 3.64 |
+| Gate 2, right out | 2.25 | 2.81 | 3.33 | 4.16 |
+| Site 10's, right in | 2.48 | 3.44 | 3.21 | 3.76 |
+
+  The vans clear every turn by 2.3–6.1. The three turns that don't fit are at corners nobody
+  changed (Star Laundry's, Sawyer's and site 8's), as before.
+
+**Stop lines, checked again with A and B at 18** (complete turns, the waiting car as before;
+[stopline-check.luau](../../tools/westbridge-plan/stopline-check.luau)):
+
+| Stop line | The turn that passes it | Box truck | Pup |
+|---|---|---|---|
+| The Service Road northbound, at Commerce Way | Left from Commerce Way westbound | 0 (1.2 before) | 0 (3.8 before) |
+| | Right from Commerce Way eastbound (A) | 38.3 (38) | 42.9 (50, checked at 12) |
+| The Service Road southbound, at Gateway Drive | Left from Gateway Drive eastbound | 35.2 (35) | 41.9 (42) |
+| The north arm southbound, at Commerce Way | Left from Commerce Way eastbound into the north arm | 0 (49 before site 10's corner was rounded) | 49 (it didn't fit before) |
+
+Nothing got worse. The approved line 4 back now has room to spare. The others are still far beyond
+what paint can fix, so the rule stays: a truck turns into those streets only when no car is waiting
+at that street's stop line.
+
+**6. Performance and regression** (one playtest after the corrections, `PerfViews.luau` with every
+view; Studio isn't a phone, so these compare one checkpoint with the last):
+- **Counts:** 2,447 parts (+187: the stair 70, the walkways 46, the boxwoods 25, the corners'
+  sidewalk ends and stripe 36, the posters and the rest 10), 354 meshes (+25, the boxwoods), 21
+  lights (unchanged, none casting a shadow), 73 lettering panels (+5, the posters). No new images.
+- **Rendering:**
+
+| View | Triangles | Draw calls (lettering) | At version 43 |
+|---|---|---|---|
+| Academy entrance | 62,772 | 83 (28) | 72 (28) |
+| Academy warehouse | 38,378 | 84 (21) | 77 (21) |
+| Academy yard | 687,150 | 202 (54) | 204 (54) |
+| The stair, from the lobby (extra view) | 18,648 | 97 (17) | new |
+| The driving classroom (extra view) | 32,881 | 247 (195) | new |
+
+- **The posters cost nothing outside their rooms.** Their coloured title bands give them a 700-stud
+  draw distance under the approved rule, so they were switched off in the playtest to check: no
+  standard view changed. Inside the driving classroom they add 43 draw calls.
+- **The rest of the standard views** read the same as at version 43 apart from Lakeside's own (its
+  finishing pass is in the same playtest). Commerce Park from above read 575, 624 and 662 across
+  three readings (about 605 before); it varies run to run.
+- **Memory** (Studio's totals include the editor): textures 256 MB, interface 45 MB; 71,180
+  instances on the client; 413 lights streamed in, 43 casting shadows (all in Maplewood). The
+  playtest also held Lakeside's finishing pass, so these aren't split by building.
+- **Regression:** the server started normally, and the only errors were Studio's usual data-store
+  ones. The academy still has no `JobType`, no scripts, no seats, no prompts and no loose parts, and
+  the fleet is all `Operational = false`. A playtest character walked the stair up and down: every
+  point reached at walking pace, no jumps, no falls.
+- **On your phone:** outstanding until tested on a physical device (testing checklist).
 
 ### Waiting for your decision: the crosswalk over the Loop
 
