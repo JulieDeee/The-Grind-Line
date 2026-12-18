@@ -209,3 +209,24 @@ The first site planted to this standard from the start.
   83,000 of 6.22M triangles (1.3%; the view is mostly the town beyond the building); over the yard
   99,000 of 0.92M (11%); along the west side 60,000 of 3.09M (2%). Shadows 0.65M to 0.80M. Draw
   calls: 1.
+
+## Westbridge Auto Service's planting (2026-12-18, version 67)
+
+Planted to this standard from the start, with the lighter grass. The boxwood is today's until the
+lighter boxwood is imported; then these 56 change with all the others (the town now has 890).
+
+| Plant | Copies | Triangles each | In all |
+|---|---|---|---|
+| `Boxwood` | 56 | 2,996 | 167,776 |
+| `ParkGrassLow` | 15 | 1,494 | 22,410 |
+| **Planting** | | | **190,186 of the 200,000 budget (95%)** |
+| **With the lighter boxwood** (56 × 1,500) | | | **106,410 (53%)** |
+
+- **Where:** the street frontage bed (clipped boxwood and grass clumps), round the accessible
+  space and along the office walk, and a tidy hedge on the side lot lines. No trees.
+- **The red maple the concept showed is left out** (the user asked for it to be checked): the
+  smallest maple's crown is about 12 wide from under 2 high. By the driveway it would hang over the
+  sidewalk and customer space 1, block a driver's view of the walk while turning in, and hide the
+  SERVICE blade sign. The frontage bed is planted instead.
+- **Its share in its views** (hidden on the player's side only): from Commerce Way 168,000 of
+  4.87M triangles and 2 draw calls; over the yard, none (it's all at the front).

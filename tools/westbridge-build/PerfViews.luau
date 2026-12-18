@@ -46,6 +46,9 @@ local VIEWS = {
 	{ "Collision & Recovery from Commerce Way", Vector3.new(312, 7, -768), Vector3.new(318, 6, -690) }, -- since version 61
 	{ "Collision & Recovery repair bays", Vector3.new(304, 8, -696), Vector3.new(330, 3, -660) },
 	{ "Collision & Recovery yard", Vector3.new(290, 12, -612), Vector3.new(350, 2, -640) },
+	{ "Auto Service from Commerce Way", Vector3.new(244, 7, -768), Vector3.new(250, 6, -690) }, -- since version 63
+	{ "Auto Service repair bays", Vector3.new(271, 8.5, -670), Vector3.new(236, 3, -686) },
+	{ "Auto Service yard", Vector3.new(280, 12, -608), Vector3.new(215, 2, -635) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

@@ -84,6 +84,48 @@ same tag.
 
 ## Results
 
+### Motor Row: Westbridge Auto Service (2026-12-18, version 67)
+
+Read by the Motor Row session in its own playtest (stopped). This time only the three new views,
+two of Collision & Recovery's and the town line; the other views weren't read. New in
+`PerfViews.luau`: Auto Service from Commerce Way, inside its repair bays, and over its yard.
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Westbridge Auto Service | 1,369 (1,087 without its 6 vehicles) | 16 | 0 |
+| Motor Row in all | 6,381 | 61 | 0 |
+| Westbridge in all | 30,713 | 381 | 0 |
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Auto Service from Commerce Way | 4,866,121 | 404 to 414 | 18.1M | 624 |
+| Auto Service repair bays | 107,927 | 215 | 12.0M | 626 |
+| Auto Service yard | 4,905,071 to 4,933,363 | 454 to 512 | 13.8M | 783 to 906 |
+| Collision & Recovery from Commerce Way | 989,587 | 337 | 17.5M | 788 to 880 |
+| Collision & Recovery yard | 876,357 | 303 | (0, not drawn at that moment) | |
+| Town line from Maplewood | 6,211,210 to 6,211,294 | 683 to 691 | 20.3M | 754 to 772 |
+
+Client memory 3,271 MB in Studio (with the editor); 510 lights streamed in, 43 casting shadows
+(none of them Motor Row's).
+
+**What the business itself adds** (hidden on the player's side, part by part):
+
+| Hidden | From Commerce Way | Over the yard | Town line |
+|---|---|---|---|
+| Its vehicles (6, from the vehicle library) | 34,000 triangles, 25 draw calls | 10,000, 34 | 17,000, none |
+| Its planting (56 boxwood, 15 grass clumps) | 168,000, 2 | none | none |
+| All of it | the view gets heavier: 9.95M and 1,002 (the building hides the town) | heavier | none (6.24M and 708, within this view's spread) |
+
+- **The yard view looks west** over the Commons to the town: most of its 4.9 million is beyond the
+  fence.
+- **The town line** reads 683 to 691 draw calls, within version 61's spread (616 to 742). Auto
+  Service is outside that camera's view and adds nothing to it.
+- **Collision & Recovery from Commerce Way** reads 0.99 million and 337, against 6.2 million and 874
+  in version 61, twice in this playtest. Nothing at Collision & Recovery changed. The difference is
+  in the town beyond it. It's to be read again with the full set of views at the next measuring
+  playtest (Transportation & Logistics' merge "before" set).
+- **Nothing was changed** to make these readings.
+
 ### Motor Row: Collision & Recovery, the Commerce Way corner and the lighter grass (2026-12-18, version 61)
 
 Read by the Motor Row session in its own playtests (stopped), all 34 views of `PerfViews.luau`.

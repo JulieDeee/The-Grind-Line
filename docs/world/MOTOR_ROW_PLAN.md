@@ -356,6 +356,14 @@ three dealerships must not look alike.
   reception, its low counter and the restroom): Studio, against the built site
 - `tools/westbridge-plan/boxwood-reduce-studio.luau`: the lighter boxwood preview (Studio, nothing
   saved or uploaded; LANDSCAPING_STANDARD.md)
+- `tools/westbridge-plan/motor-row-auto-service.luau`: Westbridge Auto Service's cars (`lune run
+  motor-row-auto-service bays | yardall [space] [car|pickup] | front`) and the work pickup
+  (`pickup [bay]` from the street, `pickupstaged [bay]` into the driveway, `pickupvia [bay]` from
+  the driveway into a bay, `pickupback [bay]` backed in); `auto-service-proposal.luau` draws
+  picture 24
+- `tools/westbridge-plan/auto-service-access-studio.luau`: Westbridge Auto Service's staff reach
+  (`[Auto Service staff]`), the wheelchair routes to the office, its low counter and the restroom,
+  and the workstations by kind (Studio, against the built site)
 
 ## 12. Construction
 
@@ -999,4 +1007,156 @@ then the exact swept path):
 - **First found by the check and fixed in this proposal:** the 53-deep building left the yard too
   tight to park in at all (above).
 
-**Next:** Westbridge Auto Service, built once you approve this proposal.
+**Approved for construction (2026-12-18):** the red brick, cream trim, forest green doors, stepped
+parapet and clock, and the five bays, kept as they are. Seven things to settle before building,
+all answered below.
+
+**Step 4: Westbridge Auto Service, built** (version 67, for your review;
+`tools/westbridge-build/AutoService.luau`, in `Workspace.Westbridge.MotorRow.AutoService`;
+pictures in `captures/auto-service/`). The proposal's layout, unchanged. No gameplay, prices, pay
+or XP: the workstations only name themselves for the jobs to come.
+
+**The seven points:**
+1. **The office's place, in the plan and the front view, agree.** It's at the east end. The plan
+   is drawn with north up, so the office is on its right. The front view is seen from Commerce Way
+   looking south, so east is on the viewer's left and the office is on the left. Picture 24 now
+   labels the front view's east and west ends. As built: the office's glazed door is at the east
+   end, beside the walk.
+2. **The red maple is left out.** Even the town's smallest maple has a crown about 12 wide that
+   starts under 2 high. By the driveway it would hang over the sidewalk and customer space 1. It
+   would block a driver's view of the walk while turning in, and it would hide the SERVICE blade
+   sign. Nothing replaces it: the frontage bed is planted instead. Picture 24 marks it left out.
+3. **The yard** (the simulator, `motor-row-auto-service.luau`, with every other space full):
+   - All 8 spaces take the sedan and the premium SUV, backed in so they leave forwards, at least
+     0.9 clear.
+   - Spaces 1 to 6 take 2 to 4 changes of direction in and 2 to 6 out. Space 7 takes the sedan 4
+     in and 2 out, the SUV 6 and 6.
+   - Space 8, the dead-end corner by the drive, is the tight one: the sedan 6 in and 6 out, the
+     SUV 8 and 8, as yard staff shuffle cars.
+   - **The work pickup doesn't fit a yard space.** It's 21 long and the spaces are 18 deep, so
+     pickups go straight into a bay.
+4. **The bay doors** are 10 wide and 10 high: 10.0 clear above the 0.25 shop floor.
+   - **Cars and SUVs, all five bays:** forwards in from either direction on Commerce Way, and out
+     with one reverse. The tightest moment is 0.4 from a door frame.
+   - **The work pickup** (21.09 long, 8.0 wide at the mirrors, 6.76 high; the library's largest
+     passenger vehicle):
+     - It fits the doors with 1.0 a side at the mirrors and 3.2 of headroom.
+     - It fits a bay: standing 1.4 off the back wall it clears a shut door by about 0.85.
+     - It fits between a lift's posts with 0.35 a side at the mirrors.
+     - It turns into the driveway from either direction. From the driveway it goes forwards into
+       bay 1 in one move, and into bays 2 to 4 with one short reverse (two changes of direction),
+       1.0 clear.
+     - It comes out of bays 1 to 4 with one to three changes of direction.
+     - **Bay 5, the tyre bay, is for cars and SUVs only.** A pickup can't reach it with the
+       customer spaces full, and its tyre machines take the back 4 studs.
+5. **People on foot from Commerce Way and the Commons** (`auto-service-access-studio.luau`, a
+   wheelchair 3 wide on paved surfaces, no step over 0.08):
+   - Commerce Way's walk is carried level across the driveway, striped as a crossing.
+   - From the Commons' side of Commerce Way (west of the lot) to the office door, the low counter
+     and the restroom: reached, level all the way.
+   - From Collision & Recovery's side to the office: reached, level.
+   - From the accessible space to the same three: reached. The largest rise is 0.064, on its kerb
+     ramp, which is in the hatched aisle beside the walk, not in it.
+   - The Commons walk beyond the yard's back fence is untouched.
+
+   The first run found the restroom out of reach: its door was 3.4 wide and opened beside the
+   basin. It's now 3.7 wide (as Collision & Recovery's) at the toilet end. The office's front
+   door was widened to 4.0.
+6. **The lighter planting:** the lighter grass clumps (`ParkGrassLow`, 15) throughout. The 56
+   boxwood are today's boxwood for now. They change to the lighter boxwood with all the others
+   once you've imported it (LANDSCAPING_STANDARD.md).
+7. **Reused, nothing new uploaded:**
+   - From Commercial Motors: the two-post lifts and workbenches (built the same way), the tool
+     chests, the air compressor and the oil drums.
+   - From Collision & Recovery's corrections: the desk computers (counter, manager, parts desk),
+     the break-room table with its banquet chairs, the grab bars and the paint pails (as fluid
+     pails in the fluids room).
+   - From the other businesses: the conference chairs, the coffee brewer, the card terminal, the
+     toilet and vanity, the fridge, a toolbox and wrench.
+   - The vehicles come only from the vehicle library.
+
+**The building as built:** 67 × 45 (x 216–283, z −692 to −647). The red brick with cream trim and
+a forest green name band in cream serif letters, the stepped parapet with its clock, five arched
+bays with green 10 × 10 doors, the green SERVICE blade sign at the west corner, and the office's
+window and door at the east end. The green and cream are a painted (smooth) finish, so they read
+true on the shaded north front. Inside:
+- **The shop:** bay 1 quick service (the oil drain cart, a car in for an oil change), bays 2 and 3
+  two-post lifts (the work pickup on one), bay 4 the wheel alignment rack (a car on it, its console
+  and camera beam), bay 5 the tyre changer and wheel balancer. High-bay lights and air hose reels
+  over the bays, the diagnostics cart, the work-orders board, a tool chest and the compressor.
+- **Behind the bays:** the parts store with its counter, shelving and a computer; the tyre store
+  (racks of car tyres); the fluids room (drums, a spill pallet, the fluid dispensers and pails);
+  the tools and air room with the workbench. Doors to the yard.
+- **The office:** the reception with the service counter, its low section and a computer, the key
+  drop and the waiting chairs with coffee; the accessible restroom; the service manager's office
+  (two screens); the staff room with the break-room table, a counter, sink, fridge and lockers, and
+  its door to the yard.
+
+**The workstations for the gameplay to come** (56 `Station` attributes; nothing works yet):
+
+| Future job | Workstations |
+|---|---|
+| Taking cars in | VehicleCheckIn, KeyDrop, ServiceAdvisor, VehicleInspection, WorkOrders |
+| Servicing and oil changes | RepairBay 1, OilChange, FluidDispensing, Fluids |
+| Diagnostics and repairs | Diagnostics, VehicleLift 1–2, RepairBay 2–3, Workbench, ToolChest 1–2, AirCompressor |
+| Wheel alignment | RepairBay 4, WheelAlignment, AlignmentConsole |
+| Tyres | RepairBay 5, TyreFitting, WheelBalancing, TyreStore |
+| Parts | Parts 1–3, PartsCounter |
+| The front office | Cashier, ServiceManager, WaitingArea |
+| The yard | YardGate, YardSpace 1–8 (WAITING and READY) |
+| The building and lot | Entrance, BayDoor 1–5, CustomerParking 1–5, AccessibleParking, CurbRamp, Restroom, StaffRoom |
+
+**The staff check walks to 71 places:** 53 of those workstations and 18 pieces of furniture and
+equipment (lockers, cabinets, the toilet, basin, sink, fridge, counters, the coffee station and so
+on). The other 3 workstations are a room or a space (the restroom, the staff room, the accessible
+space), checked as routes. **All 71 reached** from the reception, the apron, the yard and Commerce
+Way's walk, as one connected area.
+
+**Checked for clashes:** every solid piece inside against the walls and each other, and the
+vehicles against the equipment. Fixed while building:
+- the staff counter was 0.1 into the east wall;
+- the tool chest stood 0.3 from the pickup's side (it's now a smaller roll cabinet);
+- the diagnostics cart stood in bay 2's doorway;
+- the oil drain cart was within reach of bay 1's car door;
+- the air hoses hung where the open doors roll up;
+- a bay light touched a lift's beam.
+
+What's left touching is meant to: the desk and table chairs tucked in, the sink set in its
+counter, and the lift's arms under the pickup.
+
+**The numbers:**
+
+| | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Westbridge Auto Service | 1,369 (1,087 without its 6 vehicles) | 16 | 0 |
+| Budget | about 2,000 | 16 | 0 |
+
+- **By section:** Site 211, Building 269, Interior 595, Lights 6, Signs 6, Vehicles 282.
+- **Vehicles:** 3 sedans, 2 SUVs and the work pickup.
+- **Lights:** inside 12 (the five high-bay lights and seven room lights); on the building 3 (the
+  office lantern and the two gooseneck lamps on the name band); the yard's flood pole 1.
+- **Planting** (56 boxwood × 2,996, 15 grass × 1,494): 190,186 triangles, 95% of the 200,000
+  budget. With the lighter boxwood it falls to 106,410 (53%).
+- **Views** (read in a playtest, WESTBRIDGE_PERFORMANCE_GUIDE.md):
+  - **From Commerce Way:** 4.87 million triangles and 404 to 414 draw calls. With the business
+    hidden it's 9.95 million and 1,002: the building hides the town beyond it.
+  - **Inside the bays:** 0.11 million and 215.
+  - **Over the yard:** 4.9 million and 454 to 512, mostly the Commons and the town to the west.
+  - **What the business adds:** its vehicles 34,000 triangles and 25 draw calls from the street;
+    its planting 168,000 triangles and 2 draw calls.
+  - **From Maplewood's town line:** nothing you can measure (6.21 million and 683 to 691 with it,
+    6.24 million and 708 with it hidden).
+- **Motor Row in all:** 6,381 parts and 61 lights, none casting shadows. **Westbridge:** 30,713
+  parts and 381 lights, none casting shadows.
+
+**Saved to the master asset library** (`AS.saveLibrary`, ASSET_LIBRARY.md): `AlignmentRack`,
+`TyreChanger`, `WheelBalancer`, `TyreRack` and `OilDrainCart`, for any garage or tyre shop to come.
+
+**Pictures** (`captures/auto-service/`):
+1. from Commerce Way;
+2. the bays (alignment rack, lifts and pickup);
+3. the reception and waiting area;
+4. the yard;
+5. the walk, the accessible space and its kerb ramp.
+
+**Next:** Precision Auto Spa (lot 5), its design proposal.

@@ -34,8 +34,8 @@
 <rect x="54.0" y="199.0" width="3.0" height="420.0" fill="#4f7a3a"/>
 <rect x="291.0" y="199.0" width="6.0" height="420.0" fill="#4f7a3a"/>
 <rect x="54.0" y="619.0" width="243.0" height="6.0" fill="#4f7a3a"/>
-<circle cx="130.5" cy="193.0" r="22" fill="#a8452f" fill-opacity="0.75"/>
-<text x="130.5" y="193.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="600" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">red maple</text>
+<circle cx="130.5" cy="193.0" r="22" fill="none" stroke="#a8452f" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="130.5" y="193.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#a8452f" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">maple: left out</text>
 <rect x="276.0" y="187.0" width="15.0" height="171.0" fill="#d9d6cf"/>
 <line x1="123.0" y1="199.0" x2="123.0" y2="253.0" stroke="#ffffff" stroke-width="1.2"/>
 <line x1="150.0" y1="199.0" x2="150.0" y2="253.0" stroke="#ffffff" stroke-width="1.2"/>
@@ -121,6 +121,9 @@
 <text x="84.0" y="658.0" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">20 studs</text>
 <text x="252.0" y="655.0" font-size="12" font-weight="800" fill="#1d1d1d">N ↑</text>
 <text x="370" y="84" font-size="13" font-weight="800" fill="#1d1d1d">The front, from Commerce Way (67 wide; the concept was 54)</text>
+<text x="370" y="101" font-size="10.5" fill="#555">Seen from the street, looking south: east is on the left, so the office is on the left here and on the right of the north-up plan.</text>
+<text x="372" y="318" font-size="10" font-weight="800" fill="#1d1d1d">◀ EAST (the office)</text>
+<text x="737" y="318" font-size="10" font-weight="800" fill="#1d1d1d" text-anchor="end">WEST (the driveway) ▶</text>
 <rect x="353.5" y="300.0" width="462.0" height="3.3" fill="#b9bcc0"/>
 <rect x="370.0" y="212.0" width="368.5" height="88.0" fill="#9C4A35"/>
 <rect x="368.9" y="208.2" width="370.7" height="3.8" fill="#F1E6CF"/>
@@ -186,9 +189,8 @@
 <text x="394.8" y="240.1" font-size="8" text-anchor="middle" fill="#F1E6CF" font-weight="700">OFFICE</text>
 <rect x="739.6" y="203.8" width="16.5" height="44.0" fill="#2F4F3A" stroke="#F1E6CF" stroke-width="1.5"/>
 <text x="747.8" y="225.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#F1E6CF" font-weight="800" letter-spacing="1" transform="rotate(90 747.8 225.8)">SERVICE</text>
-<rect x="662.0" y="264.2" width="3.9" height="35.8" fill="#6B4F35" opacity="0.6"/>
 <circle cx="664.2" cy="228.5" r="35.8" fill="none" stroke="#a8452f" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="650.5" y="181.2" font-size="9" text-anchor="start" fill="#a8452f" font-weight="700">red maple, in front</text>
+<text x="650.5" y="181.2" font-size="9" text-anchor="start" fill="#a8452f" font-weight="700">red maple: left out (it would hide the sign)</text>
 <rect x="370" y="326" width="22" height="14" rx="2" fill="#9C4A35" stroke="#888" stroke-width="0.6"/>
 <text x="398" y="337" font-size="11" fill="#333">red brick</text>
 <rect x="490" y="326" width="22" height="14" rx="2" fill="#F1E6CF" stroke="#888" stroke-width="0.6"/>
