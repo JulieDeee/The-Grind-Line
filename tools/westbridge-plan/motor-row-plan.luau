@@ -184,6 +184,38 @@ P.CR = {
 	CONTAINER = R(286, 294, -649, -629, "the recovery equipment container"),
 }
 
+-- Westbridge Auto Service (lot 4, x 204..285, z -749..-603; proposed 2026-12-18, for approval). The
+-- approved concept (picture 23) with the passenger bay doors at 10 x 10: the building grows from 54
+-- to 67 wide. West to east: a hedge on the Commons' side, the one-lane drive to the yard, the
+-- building (5 bays, the office at the east end), a hedge to Collision & Recovery. North to south:
+-- the frontage planting, the customer spaces (nose to the street), the apron in front of the bays
+-- (35 deep: cars drive straight in), the building (bays 28 deep, the back rooms behind them), the
+-- yard for cars waiting and finished (fenced, its gate on the drive).
+P.AS = {
+	LOT = R(204, 285, -749, -603, "the lot"),
+	DRIVE = R(205, 225, -754, -749, "the driveway"), -- 20 wide, two-way; Commerce Way's walk carried across it level
+	WEST_HEDGE = R(204, 205, -745, -605), -- on the Commons' side
+	YARD_DRIVE = R(205, 216, -692, -647, "the drive to the yard"), -- one lane, 11 wide, along the west wall
+	BUILDING = R(216, 283, -692, -647, "the service building"), -- 67 x 45, red brick, cream trim (45 deep, not 53: the yard behind needs a 24-deep aisle)
+	OFFICE = R(273.2, 283, -692, -647, "the office"), -- the reception and waiting room at the front
+	BAYS = { 222.2, 233.4, 244.6, 255.8, 267.0 }, -- bay centres, 11.2 apart: doors 10 wide, brick piers 1.2
+	DOOR_W = 10,
+	BAY_Z = -668, -- the bays' back wall: 24 deep (as Collision & Recovery's); the back rooms 21
+	EAST_HEDGE = R(283, 285, -745, -605), -- to the next lot (Collision & Recovery's walk beyond)
+	FRONT_STRIP = R(225, 278, -749, -745, "the frontage planting"),
+	WALK = R(278, 283, -749, -692), -- Commerce Way's sidewalk to the office door, flat
+	-- the customer spaces, 9 x 18 nose to the street (as at Collision & Recovery): 4, the accessible
+	-- one, its hatched aisle with the kerb ramp up to the walk (the walk itself stays flat)
+	STALL_X = { 227, 236, 245, 254, 263, 272 },
+	HATCH = R(272, 278, -745, -727),
+	STALL_Z = { -745, -727 },
+	APRON = R(205, 278, -727, -692, "the apron"),
+	GATE_Z = -692, -- the yard's gate across the drive at the building's front line
+	YARD = R(205, 283, -647, -605, "the yard"), -- the stalls 18 deep, the aisle 24
+	YARD_STALLS = { 207, 216, 225, 234, 243, 252, 261, 270 }, -- cars waiting and finished, 9 x 18, z -623..-605, backed in (they leave forwards)
+	SOUTH_FENCE_Z = -605, -- the yard's fence, the hedge beyond it to the walk from the Commons
+}
+
 -- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the
 -- Loop between Commerce Way's line and Market Street's line, open ground to the world's edge
 P.FLEET_YARD = R(599, 698, -1029, -791, "reserved: the future commercial fleet yard")

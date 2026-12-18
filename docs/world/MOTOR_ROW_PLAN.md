@@ -878,5 +878,125 @@ and in the paint booth. The library has no damaged cars, so these are clean ones
   paint booth, 12 the mixing room, 13 the parts store, 14 the recovery equipment room, 15 the tow
   dispatch office, 16 the staff room, 17 the restroom.
 
-**Next:** Westbridge Auto Service (lot 4, beside it to the west), shown to you before it's built, as
-it grows to about 66 wide.
+**Approved architecturally (2026-12-18), with six minor corrections**, all made in
+`CollisionRecovery.luau` (only the pieces named changed; the building, layout, lights and
+planting stand as approved):
+1. **The staff room:** the dining set (it read as a toy, and its legs ran through the chairs) is
+   now a commercial break-room table: a pale laminate top with a black edge on two black steel
+   T-bases at its ends, and four of the library's stacking banquet chairs on its long sides. The
+   bases are at the table's ends, so no chair meets a leg (the chairs' sides clear the bases by
+   0.1 tucked in).
+2. **The computers** (the estimating desk, the dispatch office's two screens, the parts desk and the
+   mixing room): each screen stands on a neck and foot on the desk top, with a keyboard in front
+   and a mouse on a mouse pad at the user's right. Every piece sits on its desk top.
+3. **The paint mixing room:** the coloured blocks are now a toner rack: three steel shelves between
+   two side panels, each shelf holding seven gallon cans of tinting colour under black mixing lids.
+   The scale and the computer moved to the bench's free end, clear of the rack. Two five-gallon
+   pails stand by the flammables cabinet. Each can is three round parts.
+4. **The restroom grab bars:** round steel bars on posts with round wall flanges. The side bar is
+   on the partition beside the toilet (it floated 0.2 off it), and the rear bar on the back wall
+   above the cistern (it ran through it). Checked: every flange sits on its wall's face (the rear
+   one on the wall's inner lining, which the first try had missed by 0.15), and the rear bar is
+   0.15 above the cistern.
+5. **The reception's furniture doesn't get in the way:** a player-sized check (2 × 2, 5 tall) over
+   the reception's floor from its doors reaches every open spot (233 of them), with no corner cut
+   off, and the wheelchair routes (3 wide) still reach the inside, the low counter and the restroom
+   from the accessible space and from both sides of Commerce Way, the largest rise 0.075.
+6. **The smaller lettering on black:** "REPAIRS · PAINT · 24-HOUR TOWING" on the west name board,
+   "24-HOUR TOWING AND ROADSIDE RECOVERY" on the lane sign and "24-hour towing" on the monument
+   sign are now light grey. The big red "&", the red bands and the red accents stay.
+
+**Checked after the corrections:** no new piece runs into anything (each part tested against
+everything around it); the computers, pails, cans and table stand on their surfaces; the staff
+check reaches all 53 places from the reception, the apron and the yard. **In all now 1,584 parts**
+(the toner rack's 63 cans are most of the 98 added) **and 16 lights.** Saved in version 62.
+Pictures (`captures/collision-recovery/`): 18 the west name board, 19 the monument sign (its red
+band moved below the lettering, which it had half hidden), 20 the staff room, 21 the dispatch
+office's desk, 22 the mixing room, 23 the restroom, 24 the reception, 25 the lane sign.
+
+**Saved to the master asset library** (`CR.saveLibrary`, ASSET_LIBRARY.md): `BreakroomTable`,
+`DeskComputer`, `DeskComputerDual`, `GrabBar`, `PaintCan`, `PaintPail` and `TonerRack`, for the
+rest of Motor Row and every garage, office and break room to come.
+
+**42 workstations or 53?** Both are right; they count different things (recounted after the
+corrections, 2026-12-18):
+- **42 `Station` attributes**: the workstations in the table above.
+- **53 places the staff check walks to: 34 of those workstations and 19 pieces of furniture and
+  equipment.** The other 8 workstations aren't places to walk to: the entrance, the three bay doors
+  and the monument sign are on the building and the signs, which the check walks through and past,
+  and the restroom, the staff room and the accessible space are rooms or a space, checked as routes.
+  The 19 pieces: the four lockers, three cabinets, two air compressors, the tool chest, the
+  flammables cabinet, the panel rack, the toilet, the basin, the staff sink, the fridge, the
+  break-room table, the sofa and the coffee station. The access check now prints the two counts
+  apart.
+
+**Step 4: Westbridge Auto Service, the design proposal** (2026-12-18, for your approval; nothing
+built). Picture 24 (`docs/world/westbridge/24-auto-service-proposal.svg`): the overhead layout and
+the front from Commerce Way. The layout is `motor-row-plan.luau`'s `AS`; the picture is drawn from
+it (`auto-service-proposal.luau`), so the two agree.
+
+**The building: the approved concept** (section 9, picture 23), widened for the 10 × 10 doors:
+- **67 wide and 45 deep** (x 216–283, z −692 to −647). The concept was 54 × 53: wider for the
+  10 × 10 doors, and 8 shallower because the car check found that, behind a 53-deep building, the
+  yard's aisle (16 deep) is too tight for a car to turn into a space; at 45 it's 24 deep, close to
+  Collision & Recovery's working yard (26). The street front is unchanged by this. Red brick, cream
+  trim, green doors; the stepped parapet with its round clock; the green name band with WESTBRIDGE
+  AUTO SERVICE in cream serif letters; cream arched heads over **five green bay doors, 10 × 10, with
+  glazed panels**, facing Commerce Way; the office's window and glazed door at the east end; the
+  projecting SERVICE blade sign at the west corner.
+- **The five bays** (24 deep, as Collision & Recovery's): 1 quick service and oil change, 2 and 3
+  two-post lifts, 4 the wheel alignment rack, 5 tyre fitting and balancing.
+- **Behind the bays** (21 deep): the parts store with its counter, the tyre store, the fluids room,
+  and the tool and air-compressor room, with a door to the yard.
+- **The office** (the east end, 10 wide): reception and waiting at the front (a service counter with
+  a low section, chairs, coffee), the glazed entrance at the walk with a level landing; an
+  accessible restroom; the service manager's office; the staff room and lockers at the back.
+
+**The lot** (81 × 146, x 204–285, z −749 to −603):
+- **One driveway, 20 wide, at the west end** (x 205–225), in line with the drive to the yard.
+  Commerce Way's walk crosses it level, with the bike lane dashed across, as at Collision & Recovery.
+- **Five customer spaces** (9 × 18, nose to the street), the accessible one at the east end next to
+  its hatched aisle, with the kerb ramp in the aisle, beside the walk, not in it. **One fewer than
+  the concept's six:** the wider building and the yard drive take the room. Cars waiting for
+  service or for collection go in the yard instead.
+- **The apron, 35 deep,** between the spaces and the doors: cars drive straight into every bay.
+- **A one-lane drive, 11 wide, down the west side** to **the yard behind** (z −647 to −605), fenced,
+  with **8 spaces** (9 × 18 off a 24-deep aisle; staff back the cars in, so they leave forwards):
+  WAITING (cars in for service) and READY (finished, waiting for their owners).
+  The gate stands open in the day.
+- **People on foot:** a flat walk, 5 wide, from Commerce Way's walk down the east side to the
+  office door, past the accessible space. The yard's back fence has the Commons walk beyond it.
+- **Planting** to the landscaping standard, with the lighter boxwood: brick-edged planters of
+  clipped boxwood along the street front, a red maple on Commerce Way by the driveway (as the
+  concept shows; checked against the view of the building before it stays), a tidy hedge on each
+  side lot line. About 60 boxwood and 20 grass clumps, about 120,000 triangles (budget 200,000).
+
+**Ready for gameplay later** (the workstations name themselves; nothing works): vehicle check-in
+and key drop, the service advisor at the counter, the cashier, diagnostics, oil change, the two
+lifts, wheel alignment, tyre fitting and balancing, the parts counter, the waiting area, and the
+yard's waiting and ready spaces.
+
+**Reused, nothing new to upload:** Commercial Motors' two-post lift and workbenches (built from
+parts), the library's tool chests, air compressor and oil drums, Collision & Recovery's new desk
+computers, break-room table, grab bars and paint cans (for the fluids room), the conference and
+banquet chairs, the coffee brewer, the street maple and the planting. Vehicles only from the
+vehicle library: about six (two on the lifts, one on the alignment rack, three in the yard); they
+lighten when the library's merged bodies arrive. **Budget:** 16 lights, none casting shadows; about
+2,000 parts.
+
+**Checked in the simulator** (`motor-row-auto-service.luau`: the library's sedan, and the premium SUV
+as the largest car the bays take; every customer space and yard space full, 0.8 kept from everything,
+then the exact swept path):
+- **Into the bays from Commerce Way, either direction:** forwards all the way, with no reverse; out
+  again with one reverse, away either way. The tightest moment is 0.4 from a door frame (a sedan is
+  7.2 wide in a 10-wide door), as at Collision & Recovery. Bays 1 and 2 checked with both cars;
+  bays 3 to 5 (the same doors and apron) were still running when this was written.
+- **Into a customer space and out:** the sedan forwards all the way in, one reverse out; the SUV
+  with two small corrections in. At least 0.8 from the cars beside it.
+- **From the bays to the yard and back out to Commerce Way:** it works, with short shunts, as yards
+  do. Backed in, the sedan takes 4 changes of direction in and 2 out; parked nose-in it takes 5 in
+  and 3 to 5 out, and the SUV up to 7, so the yard's spaces are for backing into.
+- **First found by the check and fixed in this proposal:** the 53-deep building left the yard too
+  tight to park in at all (above).
+
+**Next:** Westbridge Auto Service, built once you approve this proposal.
