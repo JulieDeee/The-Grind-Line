@@ -17,7 +17,7 @@
 --   Docks     three docks (soiled in, clean out) with their canopies, the linen transfer door.
 --   Interior  the soiled side (receiving, the scale, sorting), the barrier wall with four pass-through
 --             washer-extractors, the clean side (dryers, the flatwork ironer, folding, packing,
---             outbound staging, the stretch wrapper, the pallet jack), the boiler room, the staff
+--             outbound staging, the stretch wrapper, the pallet jack, the forklift bay), the boiler room, the staff
 --             room, the front office (drop-off counter, garment rail, press, offices upstairs),
 --             service points.
 -- Washers, dryers, the boiler and the garment press are Studio-generated meshes kept in
@@ -776,7 +776,7 @@ function SL.interior()
 	for _, c in { { -289, -504.3, false }, { -289, -495.3, false }, { -289, -489.2, true } } do station(cart(fo, c[1], c[2], c[3], BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
 	sign(fo, -299, BAR + 0.0, -287, BAR + 0.05, 10.2, 11.8, Enum.NormalId.Back, "FOLDING & PACKING")
 	-- outbound staging at docks 2 and 3: Brightwater's linen going back wrapped on pallets, clean
-	-- carts, the stretch wrapper, the pallet jack
+	-- carts, the stretch wrapper, the pallet jack and the forklift bay
 	local sg = WB.model(m, "Outbound")
 	for i = 2, 3 do
 		local c = DOCKS[i]
@@ -802,11 +802,17 @@ function SL.interior()
 	Build.part(wr, "Film", V(1.6, 0.6, 0.6), CFrame.new(wc.X + 2.6, FLOOR + 3.4, wc.Z) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(226, 236, 240), finish = Build.Finish.Glass, transparency = 0.3, shape = Enum.PartType.Cylinder })
 	K.pallet(wr, CFrame.new(wc.X, FLOOR + 0.6, wc.Z))
 	WB.rect(wr, "Wrapped", wc.X - 1.8, wc.Z - 1.7, wc.X + 1.8, wc.Z + 1.7, FLOOR + 1.1, FLOOR + 4.9, LOADS[2])
-	-- (2026-12-17, correction S3, approved 2026-12-18) no forklift: the forklift and its bay along the
-	-- south wall are gone. It had nowhere practical to work here (the lanes are too short before the
-	-- machines for it to turn, and there are no racks), and parked in its bay its back stood 1.75 from
-	-- the stretch wrapper, the only side a pallet can be taken off it. The wrapped pallets go to the
-	-- docks by pallet jack. The pallet jack for the outgoing docks, in a marked
+	-- (2026-12-17, correction S3, approved 2026-12-18) the forklift is kept for other suitable work (the
+	-- approval's condition), parked between docks 2 and 3 with its forks to the pier between the doors
+	-- (0.35 off it) and 0.5 inside the bay's end line. The lane lines are the bay's sides: 3.9 in 4.0,
+	-- as at Produce. Its old bay along the south wall is now the floor the pallet jack turns on at the
+	-- stretch wrapper (parked there, it stood where the jack's operator must stand). With docks 2 and 3
+	-- clear of staged loads it can line up at either door, to unload supplies; the wrapped linen goes
+	-- to the docks by pallet jack
+	WB.rect(sg, "BayLine", -335.3, -499.35, -335.0, -495.65, FLOOR, FLOOR + 0.02, L.yellow)
+	K.forklift(sg, CFrame.lookAt(V(-340.55, FLOOR, -497.5), V(-360, FLOOR, -497.5)), { colour = rgb(30, 80, 162) })
+	sign(sg, -347.0, -499.2, -346.8, -495.8, 9.0, 10.8, Enum.NormalId.Right, "FORKLIFT\nPARKING", SAFETY, rgb(26, 26, 28))
+	-- The pallet jack for the outgoing docks, in a marked
 	-- spot at the north end of the way east of the lanes, beside dock 2: 0.7 from the lane line, its
 	-- forks toward the docks' way south
 	local JX = -332.85
@@ -923,7 +929,8 @@ function SL.interior()
 	servicePoint(-300, BAR, FRONT.x0 - 3, -488, "Folding")
 	servicePoint(-300, -488, FRONT.x0 - 3, -479.5, "Packing")
 	servicePoint(B.x0 + 1, BAR, -335, -486, "CleanDispatch")
-	servicePoint(-334.3, -509.8, -331.4, -503.1, "PalletJack") -- (S3, 2026-12-18) was the forklift bay
+	servicePoint(-347, -499.5, -335, -495.5, "ForkliftBay") -- (S3, 2026-12-18) between docks 2 and 3
+	servicePoint(-334.3, -509.8, -331.4, -503.1, "PalletJack")
 	return m
 end
 

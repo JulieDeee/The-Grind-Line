@@ -32,7 +32,8 @@ Freight & Parcel and the academy for completeness. The findings are the standard
 **Closed 2026-12-18:** all done and checked (the last two sections below). Saved in Grind Line Test
 version 58, the Motor Row session's coordinated save (tag `checkpoint-12-4-commercial-motors`), with
 every builder the same in Studio as on disk. The minor corrections and the vehicle swaps went in
-with version 56.
+with version 56. Star Laundry's forklift, kept as the approval asked and parked in a new bay after
+that save, waits for the next one.
 
 **How each correction is made** (as Lakeside's crate rack was):
 - The smallest change that fixes it; nothing else in the building moves. No trees, landscaping,
@@ -95,7 +96,7 @@ saved in version 58.
 | K4 | Keystone Foods | The top rack level is 5.4 from the top beam to the joists: a tall load needs about 5.45 to be lifted in, the backrest 5.35 | **Done** (Interior rebuilt): the top load level taken off; beams at 7.0 and 13.2, uprights 18.5, loads up to 4.5; 144 places (48 a level, was 192); 0.60–0.97 over every load |
 | K5 | Keystone Foods | The cold store: its ceiling is 4.8 over its top beam (the backrest doesn't fit), and its two drip pans hang 1.9 over that beam in front of the north-end bays (refrigeration) | **Done**: the cold store's walls and ceiling raised to 23.4 (ceiling underside 22.8) inside the building; the building's walls, cladding and window band unchanged (the west band's glass now shows the white cold-store lining). Evaporators 20.2–22.7, drip pans from 19.9: **8.7** over the cold racks' top beam (11.2), 4.7 over the highest stored load. The cold lights at 22.7. Cold racks: beams 6.0 and 11.2, uprights 15.5, loads up to 3.5, 0.64–0.82 over every load. **Finding** (pre-existing, for gameplay testing, Q-F1): the cold store's aisles are 10.3 (freezer) and 9.5 (cooler), not the 20.7 audited: a dividing wall splits the room, and a forklift can't turn into those places |
 | K6 | Keystone Foods | Main aisles 12.9 (workable, under 15.5); room over loads 0.24; the lights 4.4 over the top beam | **Done** (settled by K4): the lights 10.7 over the new top beam (8.7 for the three lenses at the front); the 12.9 aisles kept |
-| S3 | Star Laundry | The lanes are 9.8–11.4 deep before the machines (13 asked) | **Done** (Interior rebuilt): the outgoing docks worked by **pallet jack**, in a marked spot at the north end of the way east of the lanes, 0.7 from the lane line. **The forklift and its bay are gone.** No part of the building suits a forklift (no racks; lanes too short to turn in before the machines), and parked in its bay it stood where the jack's operator stands to take a wrapped pallet off the stretch wrapper. **The hand-wash door** moved to x −301.5..−298.5, just east of the last washer (the proposal said x −333..−330), because the jack needs the whole way east of the lanes to turn. Walkways on both sides reach the new spot 0.6 or more from any lane. The sink and sign moved with it. **The south staff door** is an emergency exit, signed |
+| S3 | Star Laundry | The lanes are 9.8–11.4 deep before the machines (13 asked) | **Done** (Interior rebuilt): the outgoing docks worked by **pallet jack**, in a marked spot at the north end of the way east of the lanes, 0.7 from the lane line. **The forklift is kept** (your condition), in a new marked bay between docks 2 and 3, with its forks to the pier between the doors (the lane lines are its sides, 3.9 in 4.0, as at Produce) and its sign on the pier. Its old bay by the south wall is now the floor the jack turns on at the stretch wrapper: parked there, the forklift stood where the jack's operator stands. With docks 2 and 3 clear of staged loads, it can line up at either door to unload supplies. With loads staged there, it waits. **The hand-wash door** moved to x −301.5..−298.5, just east of the last washer (the proposal said x −333..−330), because the jack needs the whole way east of the lanes to turn. Walkways on both sides reach the new spot 0.6 or more from any lane. The sink and sign moved with it. **The south staff door** is an emergency exit, signed |
 | W4 | Sawyer Lumber | Rack 2 (one bay by the yard door) can't be reached by a forklift: 2.0 to the wall, 2.9 to the pickup cage. It is empty today | **Done** (Warehouse rebuilt): rack 2 removed and **all the stock kept**. Rack 1 has standard pallets, every place filled: its eleven bag pallets (cement, plaster, mortar) and rack 2's insulation, loads up to 4.2. Rack 2's two drywall lifts are too long for a standard place, so they're block-stacked two high on the floor by the yard door (marked `FloorStack`), and a forklift takes them out through that door. Signs updated. **Finding** (for gameplay testing, Q-F3): the stack is reachable but tight. The alternative, drywall in rack 1, would push out four bag pallets |
 | L3 | Lakeside Event Rentals | The lights over the storage aisle are 6.1 over the top beam (8.5 asked) | **Done** (Warehouse rebuilt): shelf decks at 5.8, 10.8 and 15.8, uprights 19.9 (were 22); the lights **9.1** over the top deck; every item kept (the highest at 19.55) |
 | B2 | Brightwater Linen | Door 1's lane is 8.7 deep before the soiled-linen room | **Decided**: accepted as built; dock 1 stays the cart dock into the soiled-linen room, and no forklift goes in. Unchanged |
@@ -120,12 +121,13 @@ drawn closed, so each side was walked separately.
 | Keystone, cold store | Aisles 10.3 and 9.5: no turn in (−0.50). Pre-existing, Q-F1 |
 | Sawyer, rack 1 | Aisle 14.1. Nine of the twelve places are reached (0.35), but the turns sweep 0.8 over the walkway east of the aisle. The south place on each level can't be turned into (−0.49): the run ends at the wall with no 3.2 beyond it. Pre-existing, Q-F2 |
 | Sawyer, drywall stack | Up the lane by the yard door, a reversing quarter turn (0.81), under the stack (0.20), out loaded through the 9-wide yard door (0.30, about 0.4 a side in the door). Tight, Q-F3 |
-| Star Laundry, pallet jack | A wrapped pallet from the stretch wrapper to dock 3's place keeps **0.90** all the way, and to dock 2's **0.48**, both turning on the old forklift bay's floor. From the places it runs straight onto the trucks. With the forklift parked in its old bay, the jack's operator couldn't stand behind the wrapper at all |
+| Star Laundry, pallet jack | A wrapped pallet from the stretch wrapper to dock 3's place keeps **0.90** all the way, and to dock 2's **0.48**, both turning on the old forklift bay's floor. With the forklift parked in its new bay between docks 2 and 3: **0.30** or more to dock 3, 0.45 to dock 2. From the places it runs straight onto the trucks. With the forklift in its old bay, the jack's operator couldn't stand behind the wrapper at all |
+| Star Laundry, forklift | From its bay between docks 2 and 3, with nothing staged in those lanes: lined up at dock 3's door with 0.5 or more, at dock 2's with 0.3 or more. With loads staged in both lanes, it can't leave its bay |
 | Lakeside | Layout unchanged (aisle 12.9, as checked when its rack was corrected) |
 
 **2. Storage places and workstations:** as above for the racks. At Star Laundry the sink is 5.3 from
 the hand-wash door, and the wrapper and both staged places are on the jack's routes. Star Laundry's
-service point `ForkliftBay` became `PalletJack`, at the jack's spot.
+service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at the jack's spot).
 
 **3. People, and the loading routes**
 - Star Laundry: the soiled-side walkway to the hand-wash door (17.0); the door to the sink (5.3);
@@ -145,14 +147,15 @@ service point `ForkliftBay` became `PalletJack`, at the jack's spot.
 |---|---|---|---|---|
 | Westbridge Produce | Interior | 857 → 783 (−74) | 1,435 | 22 |
 | Keystone Foods | Interior | 944 → 969 (+25) | 1,696 | 26 |
-| Star Laundry | Interior | 600 → 556 (−44) | 1,576 | 24 |
+| Star Laundry | Interior | 600 → 619 (+19) | 1,639 | 24 |
 | Sawyer Lumber | Warehouse | 245 → 242 (−3) | 1,957 | 15 |
 | Lakeside Event Rentals | Warehouse | 432 → 432 | 2,015 | 14 |
 | Brightwater Linen | Interior | 679 → 720 (+41) | 1,346 | 28 |
 
-- −55 parts in all. No light added or taken away (Keystone's and Brightwater's moved).
-- Commerce Park: 18,030 parts (2,475 meshes) and 240 lights. Westbridge: 26,275 (5,097) and 335.
-  The whole map: 40,072 and 464 (the 43 casting shadows are all in Maplewood).
+- +8 parts in all. No light added or taken away (Keystone's and Brightwater's moved).
+- Commerce Park: 18,093 parts (2,475 meshes) and 240 lights. Westbridge, with Motor Row's Commercial
+  Motors: 27,500 (5,390) and 349. The whole map: 41,297 and 478 (the 43 casting shadows are all in
+  Maplewood).
 - **Rendering:** to be read in a short playtest with the fixed views (`PerfViews.luau`) once Studio
   is free. The Motor Row session was working in Studio, so none was started here. The Star Laundry
   view is the one to watch: the barrier's opening moved, and an opening there once let the renderer

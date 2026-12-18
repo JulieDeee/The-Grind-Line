@@ -361,12 +361,13 @@ each change to an approved building is reported to you first and made only with 
   2026-12-18, saved in Grind Line Test version 58.
   - Produce's racks re-laid with two 15.5 aisles.
   - Keystone's top rack level taken off, and its cold store raised inside the approved building.
-  - Star Laundry's outgoing docks worked by pallet jack, with no forklift; the hand-wash door moved.
+  - Star Laundry's outgoing docks worked by pallet jack, its forklift parked between docks 2 and 3;
+    the hand-wash door moved.
   - Sawyer's rack 2 removed, all its stock kept.
   - Lakeside's shelf levels lowered.
   - Brightwater's loads capped and its aisle lights raised.
   - Two standard pallets a bay in every rebuilt rack.
-  - Checked: forklift and pallet jack moves, people's routes and the dock lanes. −55 parts, no
+  - Checked: forklift and pallet jack moves, people's routes and the dock lanes. +8 parts, no
     lights added.
   - Kept for gameplay testing ([MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md),
     Q-F): Keystone's cold-store aisles, Sawyer's rack 1 and drywall stack, Star Laundry's jack at

@@ -1,7 +1,7 @@
 # Warehouse corrections: the larger changes, proposed
 
 **Approved 2026-12-18 as recommended, with conditions, and built.** The results, the two changes
-from what is written here (Star Laundry's forklift taken out, its hand-wash door further east) and
+from what is written here (Star Laundry's forklift parked between docks 2 and 3 instead of by the south wall, its hand-wash door further east) and
 the checks are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md).
 
 **Written 2026-12-17, for your decision.** These are the larger items on the

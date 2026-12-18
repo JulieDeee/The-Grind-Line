@@ -1097,7 +1097,7 @@ is tried with real driving. Nothing changes before then unless it gets in the wa
 | Q-F2 | **Sawyer's rack 1:** the south place on each level, and the walkway beside the aisle | The south places can't be turned into (−0.49; the run ends at the wall). The turns into the other nine sweep 0.8 over the walkway east of the aisle | ⏳ |
 | Q-F3 | **Sawyer's drywall floor stack** by the yard door | Reachable but tight: 0.20 under the stack, 0.30 out through the yard door loaded (about 0.4 a side in the door). The alternative is drywall in rack 1, pushing out four bag pallets | ⏳ |
 | Q-F4 | **Sawyer's rack 1, the top level** | 6.2 from the top beam to the roof deck (8.5 asked; the roof is the building's own). The high bays hang over the aisle, not the rack | ⏳ |
-| Q-F5 | **Star Laundry's pallet jack** | Routes from the stretch wrapper to both staged places keep 0.48–0.90. The wrapper's turntable is 0.6 high (a hand jack lifts about 0.5), and at the jack's parked spot the handle is 0.3 from the barrier wall | ⏳ |
+| Q-F5 | **Star Laundry's pallet jack and forklift** | Routes from the stretch wrapper to both staged places keep 0.30–0.90 with the forklift in its bay between docks 2 and 3. The forklift reaches either door only when that lane has nothing staged. The wrapper's turntable is 0.6 high (a hand jack lifts about 0.5), and at the jack's parked spot the handle is 0.3 from the barrier wall | ⏳ |
 | Q-F6 | **Every rebuilt warehouse on a phone** (Produce, Keystone, Star Laundry, Sawyer, Lakeside, Brightwater) | Turning into rack places, the walkways and the moved hand-wash door, with touch controls | ⏳ |
 
 ## Part E: deferred
