@@ -456,7 +456,7 @@ stand in a left-turning truck's sweep.
 The exact radius, stop line places and the exit's new end would be sized with the truck checks and
 drawn for you before anything is built.
 
-**Step 1: the Westbridge Travel Center, as built for your review** (version 56,
+**Step 1: the Westbridge Travel Center** (built in version 56, approved 2026-12-18;
 `tools/westbridge-build/TravelCenter.luau`, in `Workspace.Westbridge.MotorRow.TravelCenter`;
 pictures in `captures/travel-center/`). No gameplay, prices, pay or XP: the workstations only name
 themselves for the jobs to come.
@@ -535,6 +535,42 @@ themselves for the jobs to come.
 - **Overhead:** the lane board is 16.2 clear above the lanes; the canopies are 17 and 14.5.
 - **Pictures:** from above, the corner, the entrance sign, the truck lanes, the parked rigs,
   the pumps, the store front, inside the store, the lounge, a restroom and the porch.
+
+**Approved 2026-12-18:** the exterior, interior, landscaping, signs, parking layout and fuel areas,
+with no more cosmetic work. **Closed out in version 57:**
+- **Staff access** for later cleaning and retail work. A walk check every half stud from the front
+  doors, for a body 1.8 square and 4.8 tall with the doors open, reaches all of these:
+  - behind the checkout counter along its whole length, and the back counter;
+  - both sides and both ends of each gondola, the wall shelves, all three coolers' doors and the
+    coffee bar's whole front;
+  - every toilet (four stalls and three showers), every vanity, both hand dryers, and the inside
+    of all three shower rooms and both restrooms;
+  - the washers, dryers, folding counter, vending machine and drivers' board;
+  - the office desk, safe and filing cabinet, and both stock shelves.
+- **Truck clearance under the overhead signs.** The lane board is the lowest thing over every lane:
+  16.2 above the lanes (its lower chord). Over the diesel lanes the canopy is higher still. The
+  tallest library vehicle, the sleeper rig, is 13.5 high, so 2.7 to spare. Nothing hangs over the
+  apron or the entrance.
+- **Left free for players:**
+  - truck lanes P3, P4, P5 and P7, both diesel lanes and the apron, clear from end to end;
+  - at the car pumps, three of the four pump sides (the parked pickup uses the fourth);
+  - all five store spaces.
+- **Saved to the asset store** (`TC.saveLibrary`; [ASSET_LIBRARY.md](ASSET_LIBRARY.md)), 23 pieces:
+  - fuel: both canopies and the three kinds of dispenser;
+  - signs: the price sign, the monument, the lane board and five road and lot signs;
+  - the flood pole;
+  - fixtures: the gondola, checkout, coffee bar, cooler wall, shower room, two-stall restroom,
+    stock shelving, office desk and folding counter.
+
+  The eight generated store fixtures were saved before.
+- **Development markers:** none of the Travel Center's own are left. The old greybox sites were
+  set aside in version 54. The Motor Row district's planning tile and label cover the whole
+  district, so they stay until Motor Row is finished.
+- **Not built, as you asked:** no fuel use, prices or payment. No laundry, shower, vending machine,
+  fatigue or other lifestyle mechanics: the washers, showers and vending machine are scenery and
+  future workstations. The future fuel system is recorded in the roadmap (section 6, "Fuel").
+- **The parked pickup** is accepted as the off-road variant. The standard commercial pickup is to
+  get conventional wheels and suspension (the vehicle library's work).
 
 **Verification checklist:**
 - The Gateway Drive corner with the corrected box truck (Transportation & Logistics, 2026-12-17):

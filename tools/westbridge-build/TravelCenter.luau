@@ -1545,6 +1545,88 @@ function TC.vehicles()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- The library (approved 2026-12-18): the Travel Center's reusable fixtures, signs and fuel pieces,
+-- copied from the built site into the asset store for later stores, gas stations and truck stops.
+--   require(kit.TravelCenter).saveLibrary(game.ServerStorage.GrindLineAssets)
+-- Each copy: its pivot at the base centre, moved to the origin; the station attributes taken off
+-- (a new site gives its own); `Source`, `LibraryKind`, `About`, `Uses` and `FirstUsed` set.
+----------------------------------------------------------------------------------------------------
+local LIBRARY = {
+	{ "TCCarCanopy", { "Fuel", "CarCanopy" }, "Fuel", "Car fuel canopy, 14.5 clear: the roof and fascia, two columns, two pump islands with bollards and four dispensers; its lights glow at night" },
+	{ "TCDieselCanopy", { "Fuel", "DieselCanopy" }, "Fuel", "Truck diesel canopy, 17 clear over two lanes: six columns, three pump islands, a diesel and a DEF pump at each" },
+	{ "TCCarDispenser", { "Fuel", "CarCanopy", "Dispenser" }, "Fuel", "Car fuel dispenser" },
+	{ "TCDieselDispenser", { "Fuel", "DieselCanopy", "Dispenser" }, "Fuel", "Truck diesel dispenser, set by a rig's tanks" },
+	{ "TCDEFDispenser", { "Fuel", "DieselCanopy", "DEFDispenser" }, "Fuel", "DEF (diesel exhaust fluid) dispenser for trucks" },
+	{ "TCPriceSign", { "Signs", "PriceSign" }, "Sign", "Fuel price sign on timber posts and stone footings: regular, premium and diesel, reading --.-- (no prices yet)" },
+	{ "TCMonumentSign", { "Signs", "MonumentSign" }, "Sign", "Stone-and-timber entrance sign, green panel: WESTBRIDGE TRAVEL CENTER, TRUCK ENTRANCE (re-letter it for another site)" },
+	{ "TCLaneBoard", { "Signs", "LaneBoard" }, "Sign", "Box-truss board over nine truck lanes (TRUCK PARKING P1-P7, DIESEL D1-D2), 16.2 clear, about 143 long, posts at its ends only" },
+	{ "TCSignNoTrucks40", { "Signs", "TruckRouteSign" }, "Sign", "Road sign on a post: NO TRUCKS OVER 40 FT" },
+	{ "TCSignTrucksEntering", { "Signs", "TrucksEnteringSign" }, "Sign", "Road sign on a post: the yellow truck diamond over an ENTERING plaque" },
+	{ "TCSignCarsOnly", { "Signs", "CarsOnlySign" }, "Sign", "Lot sign on a post: CARS ONLY, trucks enter from Gateway Dr (re-letter for another site)" },
+	{ "TCSignTruckExit", { "Signs", "TruckExitSign" }, "Sign", "Lot sign on a post: DO NOT ENTER one way, TRUCK EXIT the other" },
+	{ "TCSignAccessibleParking", { "Signs", "AccessibleSign" }, "Sign", "Blue sign on a post: ACCESSIBLE PARKING, van accessible" },
+	{ "TCFloodPole", { "Lights", "FloodPole" }, "Light", "LED flood pole, 24 high, on a kerb-stone footing, the head on an arm; one light (no shadows), tagged for night glow" },
+	{ "TCGondola", { "Interior", "Shop", "Gondola" }, "Store", "Store gondola run: four stocked shelf units back to back, a snack end cap and a topper sign at each end (12.2 long)" },
+	{ "TCCheckout", { "Interior", "Shop", "Checkout" }, "Store", "Store checkout: the counter with two tills, a back counter with the hot dog roller and a microwave, the hanging CHECKOUT sign" },
+	{ "TCCoffeeBar", { "Interior", "Shop", "CoffeeBar" }, "Store", "Coffee bar: counter, three brewers, a soda fountain, cups, a shelf and the menu board (11.7 long)" },
+	{ "TCCoolerWall", { "Interior", "Shop", "Coolers" }, "Store", "Drinks cooler wall: three three-door coolers (18 long) with the COLD DRINKS board" },
+	{ "TCShowerRoom", { "Interior", "Washrooms", "ShowerRoom" }, "Washroom", "Private shower room: a tiled shower behind a glass door, a toilet, a vanity with a mirror, a towel; a working door" },
+	{ "TCRestroomTwoStall", { "Interior", "Washrooms", "MenRestroom" }, "Washroom", "Restroom with two stalls, a vanity, mirror and hand dryer; working doors" },
+	{ "TCStockShelving", { "Interior", "BackOffice", "StockShelving" }, "Storage", "Stock room shelving with boxed goods" },
+	{ "TCOfficeDesk", { "Interior", "BackOffice", "Desk" }, "Office", "Office desk" },
+	{ "TCFoldingCounter", { "Interior", "Lounge", "FoldingCounter" }, "Laundry", "Laundry folding counter" },
+}
+
+function TC.saveLibrary(lib)
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local mr = workspace:FindFirstChild("Westbridge") and workspace.Westbridge:FindFirstChild("MotorRow")
+	local tc = mr and mr:FindFirstChild("TravelCenter")
+	assert(tc and lib, "saveLibrary: build the Travel Center first, and pass the library folder")
+	local saved = {}
+	for _, e in LIBRARY do
+		local src = tc
+		for _, n in e[2] do src = src and src:FindFirstChild(n) end
+		if src then
+			local old = lib:FindFirstChild(e[1])
+			if old then old:Destroy() end
+			local c = src:Clone()
+			c.Name = e[1]
+			for _, d in { c, table.unpack(c:GetDescendants()) } do
+				for _, a in { "Station", "StationNumber", "Area", "PlannedJobType" } do
+					if d:GetAttribute(a) ~= nil then d:SetAttribute(a, nil) end
+				end
+			end
+			c:SetAttribute("Source", "WestbridgeTravelCenter")
+			c:SetAttribute("LibraryKind", e[3])
+			c:SetAttribute("About", e[4])
+			c:SetAttribute("Uses", "Travel centers, gas stations, stores")
+			c:SetAttribute("FirstUsed", "Westbridge Travel Center")
+			-- the pivot from the world box (a model's own pivot may be tilted, as the diamond sign's)
+			local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
+			for _, d in c:GetDescendants() do
+				if d:IsA("BasePart") then
+					local cf, s = d.CFrame, d.Size / 2
+					local r, u, k = cf.RightVector, cf.UpVector, cf.LookVector
+					local ext = V(
+						math.abs(r.X) * s.X + math.abs(u.X) * s.Y + math.abs(k.X) * s.Z,
+						math.abs(r.Y) * s.X + math.abs(u.Y) * s.Y + math.abs(k.Y) * s.Z,
+						math.abs(r.Z) * s.X + math.abs(u.Z) * s.Y + math.abs(k.Z) * s.Z
+					)
+					lo, hi = lo:Min(cf.Position - ext), hi:Max(cf.Position + ext)
+				end
+			end
+			c.WorldPivot = CFrame.new((lo.X + hi.X) / 2, lo.Y, (lo.Z + hi.Z) / 2)
+			c:PivotTo(CFrame.new())
+			c.Parent = lib
+			table.insert(saved, e[1])
+		else
+			warn("[TravelCenter] library: missing " .. table.concat(e[2], "."))
+		end
+	end
+	return saved
+end
+
 local SECTIONS = {
 	Site = TC.site,
 	Fuel = TC.fuel,
