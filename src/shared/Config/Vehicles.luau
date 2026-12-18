@@ -256,14 +256,14 @@ Vehicles.DRIVEN = {
 			accelTime = 5, -- 0 to 50 in about 5 s, as before
 			launch = 1.1, -- a gentler start (was 1.2 for every vehicle), not a sluggish one
 			throttleRamp = 0.3,
-			brakeDecel = 26, -- firm but not a jolt (was 32); from 50 it stops in about 45 studs
+			brakeDecel = 26, -- firm but not a jolt (was 32); from 50 it stops in about 43 studs
 			brakeRamp = 0.15,
 			coastDecel = 5,
 			steerTime = 0.45,
 			touchSteerTime = 0.6, -- (was 0.45 × 1.3 in the controller)
 			returnTime = 0.35,
 			steerCurve = 1.7,
-			cornerGrip = 20, -- full lock up to about 19 studs/s; at 50 a turn is about half as sharp as before
+			cornerGrip = 20, -- full lock up to about 15 studs/s; at 50 a turn is about half as sharp as before
 			reverseHold = 0.35,
 		},
 		limit = 50 + Vehicles.DRIVE_MARGIN,
