@@ -1292,8 +1292,9 @@ warehouses, are in [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md).
    for the pallet jack too. Noted only: the approved fleet model is unchanged.
 
 **Saved for future towns:** `AcademyPallet`, `AcademyPalletRack` and `AcademyForklift` refreshed in
-`ServerStorage.GrindLineAssets` (`Academy.saveLibrary`), with their new descriptions. **Not saved
-to the place yet:** the Lakeside/Junction session makes the next coordinated save.
+`ServerStorage.GrindLineAssets` (`Academy.saveLibrary`), with their new descriptions. **Saved in
+Grind Line Test version 53** (2026-12-17), the coordinated save made by the Lakeside/Junction
+session, which checked the builders against the repository (2,544 parts, 41 lights).
 
 ## Sources
 

@@ -66,7 +66,10 @@ forklift loads the pup (dock 2).
    "one at a time" rule sign and a mirror. A stair isn't an option: the building is step-free.
 3. **The box truck's floor** is about 2.2 below the dock floor. That's too far for a leveler, for
    both the pallet jack and the forklift. This is noted only: the approved fleet model is unchanged.
-   It matters when loading is built (a lower dock for box trucks, a lift gate, or a higher box).
+   It matters when loading is built. The recommended fix, for approval, is in
+   [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 4: correct the truck (its box raised about 2.2
+   so its floor meets the docks, which are all one height), with tilting levelers, a liftgate
+   variant and ground-level van bays.
 
 ## 4. Future forklift gameplay: approved for exploration, not built
 
@@ -99,7 +102,7 @@ pallets a bay, about 0.2 apart), so they all miss the 0.6 pallet gap. That isn't
 | **Westbridge Produce** | The forklift parks between docks 2 and 3, 0.95 clear of both lanes. Staged pallets off the levelers. 7.2 from the top beam to the joists over the racks | **Rack aisles 10.9** (beam face to beam face), under the old 11 and too narrow for a forklift to turn into a place at all (it needs about 11.4 with the old pallets, 12.0 with the standard ones). Room over loads 0.31. The lights over the middle of the aisles hang only 3.6 over the top beam (8.5 asked). Door 4's lane is only 5.0 deep before the sorting area. No marked walkways |
 | **Keystone Foods** | Cold-store aisle 20.7. The main aisles' dead ends have 3.8 and 4.8 beyond the racks | **The top rack level is too close to the roof:** 5.4 from the top beam (18.6) to the joists (24.0). A tall load (4.8) on its pallet needs about 5.45 to be lifted in, and the forklift's backrest 5.35. The lights over the middle of the aisles are 4.4 over the top beam. **The cold store's** ceiling is 4.8 over its top beam: a load fits under it, the backrest doesn't. Its two drip pans hang only 1.9 over the top beam, in front of the north-end bays. Main aisles 12.9 (workable, under 15.5). Room over loads 0.24. The parked forklift's rear corner is 0.65 inside door 1's lane. No marked walkways |
 | **Star Laundry** (no racks) | Doors and levelers to the old standard | **A pallet and a linen cart stand on the levelers of doors 2 and 3**, blocking both doors. The lanes are 9.8–11.4 deep before the machines (13 asked). No marked walkways |
-| **Lakeside Event Rentals** | Storage aisle 12.9 (workable). Forklift bay away from the docks | **The west storage rack's end reaches 2.2 into door 3's lane**, 7.0 in from the leveler. Staged gear right against the levelers (0.0–0.5). The lights over the aisle are 6.1 over the top beam (8.5 asked). Doors 8.4 wide. No marked walkways |
+| **Lakeside Event Rentals** | Storage aisle 12.9 (workable). Forklift bay away from the docks | The west storage rack's end reached 2.2 into door 3's lane. **Corrected (approved 2026-12-17, version 53):** its bays shortened (7 → 6.2) and the rack moved 1 north, now 0.7 clear of door 3's opening, by Lakeside's session. Staged gear right against the levelers (0.0–0.5). The lights over the aisle are 6.1 over the top beam (8.5 asked). Doors 8.4 wide. No marked walkways |
 | **Sawyer Lumber** | Room over loads 0.70 | **The forklift bay is in rack 1's working aisle:** the parked forklift is 3.05 from the rack face. **Rack 2** (one bay by the yard door) has 2.0 to the wall on one side and 2.9 to the pickup cage on the other, so no forklift can reach it (it's empty today). **A staged pallet stands on door 1's leveler**, and the pallet jack with a cement pallet on door 2's. One walkway |
 | **Brightwater Linen** (also checked) | 13.3 from the top beam to the roof over the racks. Linen carts staged off the levelers | Aisles 12.9 (workable, under 15.5). Room over loads 0.28. The lights over the aisles are 7.0 over the top beam (8.5 asked). Door 1's lane is 8.7 deep before the soiled-linen room. No marked walkways |
 
