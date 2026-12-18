@@ -286,7 +286,17 @@ three dealerships must not look alike.
 - **Quality:** the established Westbridge visual quality; distinct branding for all seven.
 - **Interiors:** working interiors, not decorative shells, with workstations ready for later
   gameplay.
-- **Vehicles:** sized from the approved vehicle dimensions (VEHICLE_LIBRARY.md).
+- **Vehicles:** sized from the approved vehicle dimensions (VEHICLE_LIBRARY.md). The vehicle
+  library and Motor Row's vehicle sequence were approved 2026-12-17 (passed on by the
+  Transportation & Logistics session, which keeps the library):
+  - display spaces filled only from the master vehicle library; until a model exists its place
+    stays empty or shows an approved body, and the builders make no vehicles;
+  - showroom and display spaces at least 10 × 22 for cars and pickups;
+  - commercial service bay doors 14 wide × 16 high (Commercial Motors' truck shop, as its
+    concept already shows);
+  - passenger service bay doors 10 × 10. At Auto Service this replaces the concept's 7.2-wide
+    doors: five 10-wide bays and the office need the building about 66 wide instead of 54 (its
+    lot is 81 wide). The widened front is shown to you before it is built.
 - **Circulation and light:** pedestrian access and vehicle circulation kept; enough light inside
   and out.
 - **Assets:** optimized assets reused where they fit; reusable models saved to the master asset
