@@ -144,6 +144,7 @@ starts from, so the family keeps one look.
 
 | Vehicle | Category | Priority | Target size | Wheelbase, turn | Base model | Gameplay use |
 |---|---|---|---|---|---|---|
+| Parked sedan and parked SUV (`ParkedSedan`, `ParkedSUV`) | Passenger | **1** (approved 2026-12-18; after your pickup approval) | as the traffic sedan and SUV | as the traffic cars | the traffic sedan and SUV, static pieces merged (section 14, "Merging static body pieces") | every parked passenger car, in any neighbourhood or commercial site; moving traffic keeps the traffic cars |
 | Compact car | Passenger | **1** (Economy Motors), **2** (compact delivery car) | 14.5 × 5.9 × 4.8 | 8.9, 17 | the traffic sedan, shortened | affordable personal car; small deliveries |
 | Sedan (dealer copy) | Passenger | **1** | 15.65 × 6.44 × 4.66 (as the traffic sedan) | 9.28, 18 | the traffic sedan | Economy Motors |
 | Premium sedan | Passenger | **1** (Premier Automotive) | 16.5 × 6.3 × 4.8 | 9.9, 19 | the traffic sedan, lengthened, premium wheels, lights and trim | premium personal car |
@@ -771,12 +772,22 @@ uploaded as an image to be kept. From this session, Studio refuses both ways to 
 - sending the pixels to a local helper that saves them as PNG files, which the upload tool then
   sends, is blocked: the helper's address isn't on Studio's list of allowed sites for agents.
 
-**What it needs from you** (either one):
-1. In Studio, turn on the beta feature for uploading assets from scripts (File, Beta Features),
-   with asset uploads allowed for this agent (Studio's Start Page, Background agents,
-   Permissions); or
-2. in Studio's Start Page, Background agents, Permissions: add `localhost:34999` to the allowed
-   sites and allow uploads from a folder in this project.
+**What it needs from you** (corrected 2026-12-18 from Roblox's documentation). Earlier this section
+offered a Studio beta feature as a first choice. That route doesn't work for an agent: Roblox's
+documentation says Studio's own upload function refuses agent code like mine ("UnsupportedContext",
+the error Studio gave), whatever the beta setting. The one route is three permissions on the test
+copy. In Studio, with Grind Line Test open, go to **Start Page, Background agents, Permissions**,
+pick **Grind Line Test** (not The Grind Line) and set:
+1. **Connect to the internet**: on. Studio scripts can then reach the small helper program on
+   this computer.
+2. **Allowed sites** (the HTTP allowlist): add `localhost:34999`, keeping what is already listed.
+   Only this computer's helper answers there.
+3. **Upload folders**: add the project's `assets\vehicles` folder, and make sure **Create and
+   update assets** (`asset:write`) is allowed. Roblox's Balanced preset allows it already.
+
+Then the helper saves the masks as PNG pictures, and the merged pieces as 3D model files, in
+`assets\vehicles`. The upload tool sends them to Roblox from there. The files stay in the project,
+so any later vehicle or neighbourhood can reuse them.
 
 Then `VK.maskPieces` uploads the five masks, and the tow truck's new cab (section 15) with its
 mask, and the library is rebuilt. The Motor Row session then rebuilds its Vehicles sections:
@@ -794,46 +805,89 @@ white (cab, deck and trim together, so the parts match), and the colour asked fo
 model's `PaintWanted` attribute. Once the masks exist, rebuilding the vehicle gives it that
 colour. So a coloured vehicle can't be made with tinted windows or lamps, wherever it is built.
 
-### Merging static body pieces during the paint-mask rebuild (approved 2026-12-18; not started)
+### Merging static body pieces, and the parked cars (approved 2026-12-18; waits for your pickup approval)
 
-**Your decision** (relayed by the Motor Row session): "Coordinate with Transportation & Logistics to
-consolidate static vehicle body meshes during the paint-mask rebuild. Preserve independent wheels,
-glass, lights, paintable surfaces, collision geometry and any components required for future
-gameplay." And: "Do not remove parked vehicles solely to reduce draw calls at this stage."
+**Your decisions.**
+- Relayed by the Motor Row session: "Coordinate with Transportation & Logistics to consolidate
+  static vehicle body meshes during the paint-mask rebuild. Preserve independent wheels, glass,
+  lights, paintable surfaces, collision geometry and any components required for future
+  gameplay." And: "Do not remove parked vehicles solely to reduce draw calls at this stage."
+- Your own, the same day: you approved `ParkedSedan` and `ParkedSUV` for stationary parked
+  vehicles. Maplewood's moving traffic stays unchanged. You approved these merging standards, and
+  asked for:
+  - before-and-after measurements for each vehicle and for all of Motor Row;
+  - parked models that future neighbourhoods and commercial developments can reuse;
+  - no change to the vehicle library until you have tested the work pickup on your phone and
+    approved it.
 
 **Why.** From Maplewood's town line (the town's heaviest view), Collision & Recovery's 8 parked
 vehicles add 66 to 68 draw calls, 560 studs away, and Commercial Motors' 9 add about 25. With all
 of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 guide
 (WESTBRIDGE_PERFORMANCE_GUIDE.md, measured by the Motor Row session).
 
-**What stays a separate piece:**
-- the wheels, each side on its own;
-- glass;
-- every lamp (they light up when driven);
-- each paintable body, with its paint mask;
-- the collision boxes;
-- seats, coupling points and their attachments;
-- moving parts (the tow truck's tilt frame, deck and wheel lift);
-- anything else a driveable version needs.
+**The standards.**
+- **Stays a separate piece:**
+  - the wheels, each side on its own;
+  - glass;
+  - every lamp (they light up when driven);
+  - each paintable body, with its paint mask, so every paint colour still works;
+  - the collision boxes;
+  - seats, coupling points and their attachments;
+  - moving parts (the tow truck's tilt frame, deck and wheel lift);
+  - anything else a driveable version needs.
+- **Merges:** the remaining static pieces of each vehicle (frame rails, bumpers, steps, tanks,
+  trim, unpainted body pieces), joined into as few pieces as their materials allow.
+- **Kept the same:** each library vehicle's name, size, pivot, attachments and attributes, so the
+  builders need no changes. The Motor Row session reruns its Vehicles sections afterwards.
+- **No parked vehicle is removed** for performance.
 
-**What merges:** the remaining static pieces of each vehicle (frame rails, bumpers, steps, tanks,
-trim, unpainted body pieces), joined into as few pieces as their materials allow.
+**The parked sedan and SUV (approved).**
+- `GrindLineAssets.ParkedSedan` and `GrindLineAssets.ParkedSUV` are new library models. They are
+  merged copies of Maplewood's traffic cars (`ReplicatedStorage.Vehicles.Sedan` and `SUV`: 49 and
+  55 parts, 40 and 46 of them MeshParts).
+- Each keeps its traffic car's size, pivot, wheels, glass, lamps and 7 paint colours.
+- They are for parked spots only, never for moving traffic. The traffic cars stay exactly as they
+  are.
+- **Reusable anywhere:** every parked passenger car in a future neighbourhood, lot or commercial
+  site uses these two, through `VehicleKit`, with a colour picked per spot. Collision & Recovery
+  is the first to switch: its 4 sedans and 2 SUVs move to the new names when the Motor Row
+  session reruns its yard.
 
-**Kept the same, so no builder changes:** each library vehicle keeps its name, pivot, size,
-attachments and attributes. The Motor Row session reruns its Vehicles sections afterwards.
+**Before-and-after measurements (asked for 2026-12-18).**
+- **When:**
+  - the "before" set is taken just before the first change, after your pickup approval, so it
+    includes all of Motor Row's work up to then;
+  - the "after" set is taken once Motor Row has rerun its Vehicles sections;
+  - both are taken on the same computer, at the same quality setting (read, never set), in the
+    same views.
+- **Each vehicle**, one copy at a time in an empty spot, its old and new versions side by side:
+  - instances, parts and MeshParts;
+  - triangles and draw calls, with the shadow pass apart (Studio's scene analysis, with the
+    camera on that vehicle alone);
+  - mesh and texture memory;
+  - CPU and GPU frame time, for a row of 20 copies against none, divided by 20. One vehicle's own
+    cost is too small to read alone.
+- **All of Motor Row**, using the fixed views in `tools/westbridge-build/PerfViews.luau`:
+  - Maplewood's town line, the Travel Center, Commercial Motors and Collision & Recovery;
+  - per view: instances, triangles, draw calls (shadows apart), memory (total, graphics and GPU),
+    the main thread's CPU time and the GPU time, averaged over 64 frames from the MicroProfiler.
+- **Where they go:** a table in this section, and the Motor Row views in
+  WESTBRIDGE_PERFORMANCE_GUIDE.md through the Motor Row session.
+- **A caution:** on this laptop Studio's playtest is held back by the graphics chip, at about 100 ms
+  a frame. The numbers compare before with after; they aren't phone frame rates. Your phone test
+  is the real check.
 
-**How and when:**
-- The generated bodies' pieces can only be merged and kept once uploads work, like the paint masks.
-- Plain parts (most of the tow truck's 64) can be joined now with Studio's solid modelling, which
-  needs no upload.
-- **Nothing changes yet:** on 2026-12-18 you asked that every vehicle but the work pickup stay as
-  it is until you approve the pickup. The merging is done with the paint-mask rebuild, after that.
-
-**Proposed, for your OK: the parked sedans and SUVs.** Collision & Recovery's sedans and SUVs are
-copies of Maplewood's traffic cars (`ReplicatedStorage.Vehicles.Sedan` and `SUV`: 49 and 55 parts,
-40 and 46 of them MeshParts). Merging those models would change Maplewood's traffic. Instead I'd
-add merged parked copies to the library (`ParkedSedan`, `ParkedSUV`), the same size and pivot,
-for parked spots only. Collision & Recovery would then point at the new names.
+**How and when.**
+- The generated bodies, the traffic cars' pieces and the masks can only be kept once uploads work.
+  The three settings are listed under "Paint masks" above.
+- Plain parts (most of the tow truck's 64) can be joined with Studio's solid modelling, which needs
+  no upload.
+- **Nothing changes yet.** The order, after your pickup approval:
+  1. the "before" measurements;
+  2. the paint masks and the merging, vehicle by vehicle;
+  3. the parked sedan and SUV;
+  4. the Motor Row session reruns its three Vehicles sections;
+  5. the "after" measurements, then your review.
 
 **Not an option here:** Roblox's SLIM stand-ins only replace models that have streamed out, and
 the 3,000-stud streaming minimum keeps Motor Row loaded from Maplewood.
