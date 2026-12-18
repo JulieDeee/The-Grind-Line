@@ -15,6 +15,10 @@ local Players = game:GetService("Players")
 local CollisionService = {}
 
 CollisionService.GROUP = "Players"
+-- (Vehicle Gameplay M1, 2026-12-18, your decision) Driven vehicles' collision boxes: they meet the
+-- world and each other, and pass through people and riders, so a vehicle never pushes, traps or
+-- flings anyone.
+CollisionService.VEHICLES = "Vehicles"
 
 local function join(part: Instance)
 	if part:IsA("BasePart") then
@@ -32,6 +36,8 @@ end
 function CollisionService.Init()
 	PhysicsService:RegisterCollisionGroup(CollisionService.GROUP)
 	PhysicsService:CollisionGroupSetCollidable(CollisionService.GROUP, CollisionService.GROUP, false)
+	PhysicsService:RegisterCollisionGroup(CollisionService.VEHICLES)
+	PhysicsService:CollisionGroupSetCollidable(CollisionService.VEHICLES, CollisionService.GROUP, false)
 end
 
 function CollisionService.Start()

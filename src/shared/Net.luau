@@ -119,6 +119,22 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	VehicleUpdate = "RemoteEvent",
 	-- Client asks once on join: the same state.
 	GetVehicles = "RemoteFunction",
+	-- Client -> server: driving (Vehicle Gameplay M1, DrivingService). (action, ...): "GetOut",
+	-- "Reset" (upright on a clear spot), "Lamps" ({ lights, signal, brake, reverse }), "Horn"
+	-- (on: boolean), "Answer" (userId, yes: boolean) to a ride request. The driver's device moves the
+	-- vehicle; these never carry a position or a speed.
+	DriveAction = "RemoteEvent",
+	-- Server -> client: ("Seat", { role = "Driver" | "Passenger", model, name, id, seat }) or ("Seat", nil)
+	-- after getting out; ("Request", { userId, name }) someone asks the owner for a ride;
+	-- ("Notice", text).
+	DriveUpdate = "RemoteEvent",
+	-- Client -> server: the private driving test panel (DriveTestService), testers only and only in
+	-- Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "Spawn" (id),
+	-- "Reset", "Remove", "Site" (siteId), "Obstacle" (id), "ClearObstacles".
+	DriveTest = "RemoteEvent",
+	-- Server -> client: (state) the panel's state, sent only to testers: { vehicles, sites, current,
+	-- model, obstacles, message }.
+	DriveTestUpdate = "RemoteEvent",
 	-- Server -> client: level unlocks (UnlockService, Util/Unlocks). ("State", { badges = { [appId]
 	-- = count } }) the phone apps with new things in them; ("Card", { from, to, count, entries =
 	-- { Unlocks.Entry }, nextLevel?, nextName? }) a level-up (or "New in Maplewood" when from ==

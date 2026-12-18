@@ -1,0 +1,256 @@
+--!strict
+-- The private driving test panel and readout (Vehicle Gameplay M0; docs/gameplay/VEHICLE_GAMEPLAY_PLAN.md,
+-- section 6). It appears only once the server says this player is a tester (DriveTestService):
+-- Studio, or a listed tester in Grind Line Test. Everyone else never sees or builds it.
+-- The readout: speed and limit, who moves the vehicle, ping, corrections, frame time.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Net = require(ReplicatedStorage.Shared.Net)
+
+local DriveTestController = {}
+
+local player = Players.LocalPlayer
+
+local MPH = 3600 / 5280 -- studs/s to mph at the plan's scale, 1 stud to 1 ft (44 studs/s is 30 mph)
+
+local gui: ScreenGui? = nil
+local panel: Frame
+local list: ScrollingFrame
+local message: TextLabel
+local readout: TextLabel
+local toggle: TextButton
+local built = false
+local lastData: any = nil
+
+local function corner(parent: Instance, r: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = parent
+end
+
+local function label(parent: Instance, text: string, height: number, bold: boolean?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.new(1, 0, 0, height)
+	l.TextColor3 = Color3.fromRGB(235, 235, 235)
+	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.TextSize = if bold then 15 else 13
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	l.Text = text
+	l.Parent = parent
+	return l
+end
+
+local function button(parent: Instance, text: string, onClick: () -> ()): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 28)
+	b.BackgroundColor3 = Color3.fromRGB(48, 52, 60)
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamMedium
+	b.TextSize = 13
+	b.TextXAlignment = Enum.TextXAlignment.Left
+	b.Text = "  " .. text
+	b.Parent = parent
+	corner(b, 6)
+	b.Activated:Connect(onClick)
+	return b
+end
+
+local function send(action: string, arg: any?)
+	Net.event("DriveTest"):FireServer(action, arg)
+end
+
+local function build()
+	built = true
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "DriveTest"
+	screen.ResetOnSpawn = false
+	screen.DisplayOrder = 8
+	screen.Parent = player:WaitForChild("PlayerGui")
+	gui = screen
+
+	toggle = Instance.new("TextButton")
+	toggle.Name = "Toggle"
+	toggle.AnchorPoint = Vector2.new(1, 0)
+	toggle.Position = UDim2.new(1, -12, 0, 58) -- under Get out, above the driving buttons
+	toggle.Size = UDim2.fromOffset(110, 30)
+	toggle.BackgroundColor3 = Color3.fromRGB(30, 70, 110)
+	toggle.TextColor3 = Color3.new(1, 1, 1)
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 13
+	toggle.Text = "Drive test"
+	toggle.Parent = screen
+	corner(toggle, 8)
+
+	panel = Instance.new("Frame")
+	panel.Name = "Panel"
+	panel.AnchorPoint = Vector2.new(1, 0)
+	panel.Position = UDim2.new(1, -12, 0, 120)
+	panel.Size = UDim2.fromOffset(300, 420)
+	panel.BackgroundColor3 = Color3.fromRGB(22, 24, 28)
+	panel.BackgroundTransparency = 0.08
+	panel.Visible = false
+	panel.Parent = screen
+	corner(panel, 10)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = panel
+	label(panel, "Driving test (testers only)", 20, true)
+	message = label(panel, "", 30)
+	message.Position = UDim2.fromOffset(0, 20)
+	message.TextColor3 = Color3.fromRGB(150, 210, 255)
+
+	list = Instance.new("ScrollingFrame")
+	list.Position = UDim2.fromOffset(0, 54)
+	list.Size = UDim2.new(1, 0, 1, -54)
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 5
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.CanvasSize = UDim2.new()
+	list.Parent = panel
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 4)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = list
+
+	toggle.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+	end)
+
+	-- the readout, top middle, always on for testers
+	readout = Instance.new("TextLabel")
+	readout.Name = "Readout"
+	readout.AnchorPoint = Vector2.new(0.5, 0)
+	readout.Position = UDim2.new(0.5, 0, 0, 8)
+	readout.Size = UDim2.new(1, -420, 0, 56) -- clear of the HUD at the left and Get out at the right
+	local most = Instance.new("UISizeConstraint")
+	most.MaxSize = Vector2.new(560, 56)
+	most.Parent = readout
+	readout.BackgroundColor3 = Color3.fromRGB(16, 18, 20)
+	readout.BackgroundTransparency = 0.3
+	readout.TextColor3 = Color3.fromRGB(230, 240, 230)
+	readout.Font = Enum.Font.Code
+	readout.TextScaled = true
+	local text = Instance.new("UITextSizeConstraint")
+	text.MaxTextSize = 13
+	text.MinTextSize = 7
+	text.Parent = readout
+	readout.Parent = screen
+	corner(readout, 8)
+end
+
+local function fill(data: any)
+	for _, c in list:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local order = 0
+	local function add(o: GuiObject)
+		order += 1
+		o.LayoutOrder = order
+	end
+	local current = data.current
+	add(label(list, if current then `Driving test vehicle: {current}` else "No test vehicle", 18, true))
+	if current then
+		add(button(list, "Reset (upright, clear spot)", function()
+			send("Reset")
+		end))
+		add(button(list, "Remove", function()
+			send("Remove")
+		end))
+	end
+	add(label(list, "Spawn beside you", 18, true))
+	for _, v in data.vehicles or {} do
+		add(button(list, v.name, function()
+			send("Spawn", v.id)
+		end))
+	end
+	add(label(list, `Parked obstacles ({data.obstacles or 0} of 3)`, 18, true))
+	for _, v in data.vehicles or {} do
+		add(button(list, `Park a {v.name} beside you`, function()
+			send("Obstacle", v.id)
+		end))
+	end
+	add(button(list, "Clear obstacles", function()
+		send("ClearObstacles")
+	end))
+	add(label(list, "Test sites", 18, true))
+	for _, s in data.sites or {} do
+		add(button(list, s.name, function()
+			send("Site", s.id)
+		end))
+	end
+end
+
+function DriveTestController.Start()
+	Net.event("DriveTestUpdate").OnClientEvent:Connect(function(data: any)
+		if type(data) ~= "table" then
+			return
+		end
+		if not built then
+			build()
+		end
+		lastData = data
+		fill(data)
+		message.Text = if type(data.message) == "string" then data.message else ""
+	end)
+
+	-- the readout
+	local Driving = require(script.Parent.DrivingController)
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		if not gui then
+			return
+		end
+		acc += dt
+		if acc < 0.2 then
+			return
+		end
+		acc = 0
+		local status, model, role = Driving.status()
+		local ping = math.floor(player:GetNetworkPing() * 1000 + 0.5)
+		local frame = string.format("%.1f ms", status.frameMs)
+		if not model or not role then
+			readout.Text = `Not in a vehicle · ping {ping} ms · frame {frame}`
+			return
+		end
+		local stops = (model:GetAttribute("Stops") :: number?) or 0
+		local fixes = (model:GetAttribute("Fixes") :: number?) or 0
+		local root = model.PrimaryPart
+		local who = if root and root.Anchored
+			then "nothing (parked)"
+			elseif role == "Driver" then (if status.owned then "this device" else "the server (waiting)")
+			else "the driver's device"
+		readout.Text = string.format(
+			"%s · %s · %.0f mph (%.0f studs/s) · limit %d studs/s · moved by %s\nping %d ms · corrections %d · server stops %d · control fixes %d · frame %s",
+			status.id,
+			role,
+			math.abs(status.speed) * MPH,
+			math.abs(status.speed),
+			status.limit,
+			who,
+			ping,
+			status.snaps,
+			stops,
+			fixes,
+			frame
+		)
+	end)
+	-- asking is harmless for non-testers: the server ignores them and never answers
+	task.delay(2, function()
+		if not lastData then
+			send("Hello")
+		end
+	end)
+end
+
+return DriveTestController

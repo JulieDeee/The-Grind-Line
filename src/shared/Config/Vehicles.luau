@@ -174,6 +174,160 @@ function Vehicles.fitScale(v: Vehicle, legLength: number): number
 	return math.clamp(Vehicles.FIT.legReach * legLength / drop, Vehicles.FIT.min, Vehicles.FIT.max)
 end
 
+-- Driven vehicles (Vehicle Gameplay M0, docs/gameplay/VEHICLE_GAMEPLAY_PLAN.md): the "Seated" path,
+-- one entry per library model that can be driven. Kept apart from LIST, which is what players own
+-- (the Garage and the item catalog): nothing here can be bought or saved. Until a vehicle is
+-- approved for players, only testers drive it (DriveTestService). Every figure is in the model's own
+-- frame (its pivot: forward -Z, x to the right, y up from the ground) and in studs.
+export type Lamp = {
+	kind: "Head" | "Tail" | "Brake" | "Reverse" | "Signal",
+	x: number, -- the lamp on the vehicle's left (x < 0, or 0 for a middle lamp)
+	y: number,
+	z: number,
+	w: number,
+	h: number,
+	yaw: number, -- degrees, to sit flat on a corner that curves back (mirrored on the right)
+	mirror: boolean, -- also the same lamp on the right
+}
+export type DriveSeat = { x: number, y: number, z: number } -- where the hips sit; the first is the driver's
+export type Driven = {
+	id: string, -- the library model's name (ServerStorage.GrindLineAssets)
+	name: string, -- what testers see
+	kind: Kind,
+	class: Class,
+	handling: {
+		wheelbase: number,
+		turnRadius: number,
+		topSpeed: number,
+		reverseSpeed: number,
+		accelTime: number,
+		brakeDecel: number,
+		coastDecel: number,
+		steerTime: number,
+		highSpeedSteer: number,
+		reverseHold: number,
+	},
+	limit: number, -- the server's top speed for it: topSpeed + DRIVE_MARGIN
+	wheels: {
+		radius: number,
+		front: number, -- the front axle's z
+		rear: number, -- the rear axle's z
+		track: number, -- across between the tyres' middles
+		travel: number, -- how far each wheel can rise or drop from where it rests
+	},
+	length: number,
+	sides: number, -- the body's half-width: doors, getting in and out
+	seats: { DriveSeat },
+	camera: { distance: number, height: number },
+	lamps: { Lamp },
+	sounds: { engine: string, horn: string, reverseBeep: string? },
+}
+
+-- A driven vehicle's limit is its top speed plus this: more than walking's, since a driver's
+-- device moves the vehicle and a phone's position comes in bursts. To be tuned from phone logs.
+Vehicles.DRIVE_MARGIN = 12
+
+local ENGINE = "rbxassetid://6417198859" -- Maplewood traffic's engine (Config/Traffic)
+local HORN = "rbxassetid://127513531122725" -- "Car Horn" (Creator Store; provisional, for testing)
+
+Vehicles.DRIVEN = {
+	-- The standard work pickup (VEHICLE_LIBRARY.md section 14), the benchmark for M1. Seats and
+	-- lamps are proposals for your approval (pictures), measured on its body's mesh 2026-12-18.
+	WorkPickup = {
+		id = "WorkPickup",
+		name = "Work pickup",
+		kind = "Pickup",
+		class = "Commercial",
+		handling = {
+			wheelbase = 13.44,
+			turnRadius = 25.3,
+			topSpeed = 60, -- about 41 mph
+			reverseSpeed = 15,
+			accelTime = 5,
+			brakeDecel = 32,
+			coastDecel = 5,
+			steerTime = 0.45,
+			highSpeedSteer = 0.32,
+			reverseHold = 0.35,
+		},
+		limit = 60 + Vehicles.DRIVE_MARGIN,
+		wheels = { radius = 1.45, front = -6.82, rear = 6.62, track = 5.84, travel = 0.7 },
+		length = 21,
+		sides = 3.4,
+		-- a crew cab: the driver, a front passenger and three in the back. Both rows sit under the
+		-- flat roof (6.75 high from the windscreen top at z -3.2 to the back wall at z 4); a default
+		-- avatar's head reaches 3.75 above its seat, so the seats are low enough to keep it inside. An
+		-- avatar is about 4 wide across the arms and the cab about 5.6 inside, so the outer seats keep
+		-- arms inside the doors (the windows are painted, and lean in) and neighbours' arms overlap
+		-- within the cab, out of sight.
+		seats = {
+			{ x = -0.7, y = 2.7, z = -1.5 },
+			{ x = 0.7, y = 2.7, z = -1.5 },
+			{ x = -0.6, y = 2.7, z = 2.3 },
+			{ x = 0, y = 2.7, z = 2.3 },
+			{ x = 0.6, y = 2.7, z = 2.3 },
+		},
+		camera = { distance = 23, height = 7 },
+		lamps = {
+			{ kind = "Head", x = -2.64, y = 3.99, z = -9.63, w = 0.66, h = 0.46, yaw = 15, mirror = true },
+			{ kind = "Signal", x = -2.55, y = 3.47, z = -9.49, w = 0.5, h = 0.13, yaw = 30, mirror = true },
+			{ kind = "Tail", x = -3.07, y = 4.25, z = 10.13, w = 0.48, h = 0.85, yaw = -45, mirror = true },
+			{ kind = "Reverse", x = -3.07, y = 3.55, z = 10.13, w = 0.48, h = 0.42, yaw = -45, mirror = true },
+			{ kind = "Brake", x = 0, y = 6.55, z = 3.34, w = 0.5, h = 0.12, yaw = 0, mirror = false },
+		},
+		sounds = { engine = ENGINE, horn = HORN },
+	},
+} :: { [string]: Driven }
+
+function Vehicles.driven(id: unknown): Driven?
+	return if type(id) == "string" then Vehicles.DRIVEN[id] else nil
+end
+
+local LAMP_KINDS = { Head = true, Tail = true, Brake = true, Reverse = true, Signal = true }
+
+-- Is a driven entry complete and consistent? Returns false and the first problem found.
+function Vehicles.checkDriven(d: Driven): (boolean, string?)
+	local h = d.handling
+	if type(d.id) ~= "string" or d.id == "" then
+		return false, "id"
+	elseif Vehicles.KIND_NAME[d.kind] == nil then
+		return false, "kind"
+	elseif d.class ~= "Personal" and d.class ~= "Commercial" then
+		return false, "class"
+	elseif type(h) ~= "table" then
+		return false, "handling"
+	end
+	for _, key in { "wheelbase", "turnRadius", "topSpeed", "reverseSpeed", "accelTime", "brakeDecel", "coastDecel", "steerTime", "reverseHold" } do
+		local v = (h :: any)[key]
+		if type(v) ~= "number" or v <= 0 then
+			return false, `handling.{key}`
+		end
+	end
+	if h.turnRadius <= h.wheelbase then
+		return false, "turnRadius" -- full lock would be past 90 degrees
+	elseif h.reverseSpeed >= h.topSpeed then
+		return false, "reverseSpeed"
+	elseif type(h.highSpeedSteer) ~= "number" or h.highSpeedSteer <= 0 or h.highSpeedSteer > 1 then
+		return false, "handling.highSpeedSteer"
+	elseif d.limit ~= h.topSpeed + Vehicles.DRIVE_MARGIN then
+		return false, "limit"
+	elseif math.abs((d.wheels.rear - d.wheels.front) - h.wheelbase) > 0.05 then
+		return false, "wheels" -- the axles must be a wheelbase apart
+	elseif type(d.seats) ~= "table" or #d.seats < 1 or d.seats[1].x >= 0 then
+		return false, "seats" -- the driver sits on the left
+	elseif d.camera.distance <= 0 or d.camera.height <= 0 then
+		return false, "camera"
+	elseif type(d.sounds.engine) ~= "string" or not d.sounds.engine:match("^rbxassetid://%d+$") then
+		return false, "sounds"
+	end
+	for _, lamp in d.lamps do
+		if not LAMP_KINDS[lamp.kind] or lamp.w <= 0 or lamp.h <= 0 then
+			return false, "lamps"
+		end
+	end
+	return true, nil
+end
+
 -- (Milestone 11.5) Is a vehicle entry complete and consistent? A new car, pickup or van must pass
 -- this (the Lune tests run it on every entry), so movement validation never meets a vehicle without
 -- a limit. Returns false and the first problem found.

@@ -47,6 +47,7 @@ local Community = require("../src/shared/Util/Community")
 local Achievements = require("../src/shared/Config/Achievements")
 local AchievementLogic = require("../src/shared/Util/AchievementLogic")
 local Vehicles = require("../src/shared/Config/Vehicles")
+local Chassis = require("../src/shared/Util/Chassis")
 local VehicleRules = require("../src/shared/Util/VehicleRules")
 local Unlocks = require("../src/shared/Util/Unlocks")
 local Lifestyle = require("../src/shared/Config/Lifestyle")
@@ -8482,6 +8483,167 @@ test("Rojo never manages Workspace.Map (it would overwrite the saved place's tre
 	assert(workspace, "the project still sets Terrain under Workspace")
 	eq(workspace.Map, nil, "Workspace.Map is not in the Rojo project")
 	eq(workspace["$path"], nil, "Workspace itself isn't synced from a folder")
+end)
+
+-- Driving (Vehicle Gameplay M0, docs/gameplay/VEHICLE_GAMEPLAY_PLAN.md) ---------------------------
+
+local PICKUP = (Vehicles.DRIVEN.WorkPickup :: any).handling :: Chassis.Handling
+
+-- Drives a chassis for `seconds` with fixed pedals, 60 frames a second; returns the state.
+local function driveFor(h: Chassis.Handling, s: Chassis.State, input: Chassis.Input, seconds: number): Chassis.State
+	for _ = 1, math.floor(seconds * 60 + 0.5) do
+		Chassis.step(h, s, input, 1 / 60)
+	end
+	return s
+end
+
+test("driving: every driven entry is complete, and none is something players can own", function()
+	local n = 0
+	for id, d in Vehicles.DRIVEN do
+		n += 1
+		local ok, why = Vehicles.checkDriven(d)
+		eq(ok, true, `{id}: {why}`)
+		eq(d.id, id, `{id} is filed under its own id`)
+		eq(Vehicles.get(id), nil, `{id} isn't in the owned list (no buying or saving)`)
+		eq(Items.get(id), nil, `{id} isn't a shop item`)
+		eq(Vehicles.driven(id), d, `{id} found by id`)
+	end
+	eq(n >= 1, true, "at least the work pickup")
+	-- the checks catch mistakes
+	local bad = table.clone(Vehicles.DRIVEN.WorkPickup) :: any
+	bad.limit = 99
+	eq(select(2, Vehicles.checkDriven(bad)), "limit", "a limit that isn't top speed + margin")
+	bad = table.clone(Vehicles.DRIVEN.WorkPickup) :: any
+	bad.seats = { { x = 1.5, y = 3.4, z = -2.6 } }
+	eq(select(2, Vehicles.checkDriven(bad)), "seats", "the driver sits on the left")
+	bad = table.clone(Vehicles.DRIVEN.WorkPickup) :: any
+	bad.handling = table.clone(bad.handling)
+	bad.handling.turnRadius = 10
+	eq(select(2, Vehicles.checkDriven(bad)), "turnRadius", "a turning radius shorter than the wheelbase")
+end)
+
+test("driving: the work pickup's figures are the plan's (top 60, reverse 15, 0 to top in about 5 s)", function()
+	local d = Vehicles.DRIVEN.WorkPickup
+	eq(PICKUP.topSpeed, 60, "top speed")
+	eq(PICKUP.reverseSpeed, 15, "reverse")
+	eq(PICKUP.wheelbase, 13.44, "the model's Wheelbase")
+	eq(PICKUP.turnRadius, 25.3, "the model's TurnRadius")
+	eq(d.limit, 72, "the server's limit")
+	eq(#d.seats, 5, "a crew cab seats 5")
+	-- from a standstill, full gas reaches the top speed in its accelTime, and not much sooner
+	local s = driveFor(PICKUP, Chassis.new(), { gas = 1, brake = 0, steer = 0 }, PICKUP.accelTime - 0.5)
+	eq(s.speed < PICKUP.topSpeed and s.speed > PICKUP.topSpeed * 0.85, true, `nearly there at 4.5 s: {s.speed}`)
+	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 0.6)
+	near(s.speed, PICKUP.topSpeed, "top speed at 5 s", 0.01)
+	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 3)
+	near(s.speed, PICKUP.topSpeed, "and never past it", 1e-9)
+end)
+
+test("driving: full lock runs the front axle on the model's turning circle (as the truck checks)", function()
+	for id, d in Vehicles.DRIVEN do
+		local h = d.handling :: Chassis.Handling
+		local front, rear = Chassis.circles(h)
+		near(front, h.turnRadius, `{id} front axle circle`, 1e-9)
+		near(rear, math.sqrt(h.turnRadius ^ 2 - h.wheelbase ^ 2), `{id} rear axle circle`, 1e-9)
+		-- drive a full circle at walking pace on full lock and measure it
+		local pose = { x = 0, z = 0, heading = 0 }
+		local angle = Chassis.maxAngle(h)
+		local minX, maxX, minZ, maxZ = 0, 0, 0, 0
+		local fminX, fmaxX = math.huge, -math.huge
+		for _ = 1, 4000 do
+			Chassis.advance(h, pose, 0.05, angle)
+			minX, maxX = math.min(minX, pose.x), math.max(maxX, pose.x)
+			minZ, maxZ = math.min(minZ, pose.z), math.max(maxZ, pose.z)
+			local fx = pose.x + math.cos(pose.heading) * h.wheelbase
+			fminX, fmaxX = math.min(fminX, fx), math.max(fmaxX, fx)
+		end
+		near((maxX - minX) / 2, rear, `{id} rear axle's measured radius`, 0.02)
+		near((maxZ - minZ) / 2, rear, `{id} it's a circle`, 0.02)
+		near((fmaxX - fminX) / 2, h.turnRadius, `{id} front axle's measured radius`, 0.02)
+	end
+	-- the pickup's own figures: full lock about 32 degrees, the rear axle on a 21.4 circle
+	near(math.deg(Chassis.maxAngle(PICKUP)), 32.08, "pickup full lock", 0.01)
+	near(select(2, Chassis.circles(PICKUP)), 21.43, "pickup rear axle circle", 0.01)
+end)
+
+test("driving: steering eases in, comes back quicker, and turns less at speed", function()
+	local s = Chassis.new()
+	Chassis.step(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, 1 / 60)
+	eq(s.steer > 0 and s.steer < 0.1, true, "no snap to full lock in one frame")
+	driveFor(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, PICKUP.steerTime)
+	near(s.steer, 1, "full lock after steerTime at a standstill", 1e-6)
+	local back = driveFor(PICKUP, { speed = 0, steer = 1, gear = "Drive", held = 0 }, { gas = 0, brake = 0, steer = 0 }, PICKUP.steerTime / Chassis.RETURN + 0.02)
+	near(back.steer, 0, "back to the middle quicker", 1e-6)
+	-- at the top speed only highSpeedSteer of the lock is used
+	local fast = { speed = PICKUP.topSpeed, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
+	driveFor(PICKUP, fast, { gas = 1, brake = 0, steer = 1 }, 2)
+	near(fast.steer, PICKUP.highSpeedSteer, "steady at speed", 1e-6)
+	-- the yaw rate is speed * tan(angle) / wheelbase; right is +
+	local yaw = Chassis.yawRate(PICKUP, fast)
+	near(yaw, PICKUP.topSpeed * math.tan(PICKUP.highSpeedSteer * Chassis.maxAngle(PICKUP)) / PICKUP.wheelbase, "yaw rate", 1e-9)
+	eq(yaw > 0, true, "steering right turns right")
+	-- a point ahead of the rear axle swings out to the side of the turn; one on the right slows
+	local fwd, side = Chassis.pointVelocity(10, 0.5, 13.44, 0)
+	eq(fwd, 10, "a point on the centreline moves at the rear axle's speed")
+	near(side, 6.72, "and swings right", 1e-9)
+	eq(select(1, Chassis.pointVelocity(10, 0.5, 0, 2)), 9, "the inside of a right turn goes slower")
+end)
+
+test("driving: brakes, stopping distance, and an automatic's reverse", function()
+	-- full brake from the top speed stops within the stopping distance
+	local s = { speed = PICKUP.topSpeed, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
+	local travelled, frames = 0, 0
+	while s.speed > 0 and frames < 1000 do
+		Chassis.step(PICKUP, s, { gas = 0, brake = 1, steer = 0 }, 1 / 60)
+		travelled += s.speed / 60
+		frames += 1
+	end
+	local expected = Chassis.stoppingDistance(PICKUP, PICKUP.topSpeed)
+	near(travelled, expected, `stopped from 60 in about {expected} studs`, 1)
+	eq(expected < 60, true, "a pickup stops from 41 mph inside 60 studs")
+	eq(s.gear, "Drive", "still in drive the moment it stops")
+	-- keeping the brake down at a standstill engages reverse after reverseHold, then drives back
+	driveFor(PICKUP, s, { gas = 0, brake = 1, steer = 0 }, PICKUP.reverseHold + 0.05)
+	eq(s.gear, "Reverse", "the brake held at a standstill engages reverse")
+	driveFor(PICKUP, s, { gas = 0, brake = 1, steer = 0 }, 5)
+	near(s.speed, -PICKUP.reverseSpeed, "backs up at its reverse speed", 1e-6)
+	-- gas brakes while reversing, then holding it goes back to drive
+	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 2)
+	eq(s.gear, "Drive", "gas held at a standstill is drive again")
+	eq(s.speed > 0, true, "and it moves forward")
+	-- a short dab of the brake at a standstill doesn't change gear
+	local t = Chassis.new()
+	driveFor(PICKUP, t, { gas = 0, brake = 1, steer = 0 }, PICKUP.reverseHold * 0.5)
+	driveFor(PICKUP, t, { gas = 0, brake = 0, steer = 0 }, 0.2)
+	eq(t.gear, "Drive", "a dab of the brake stays in drive")
+	-- rolling backwards in drive (pushed, or down a slope) is brought to a stop, not sped up
+	local r = { speed = -5, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
+	driveFor(PICKUP, r, { gas = 1, brake = 0, steer = 0 }, 0.5)
+	eq(r.speed >= 0, true, "gas stops a backward roll first")
+	-- no pedal: it coasts down to a stop, never below zero
+	local c = { speed = 20, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
+	driveFor(PICKUP, c, { gas = 0, brake = 0, steer = 0 }, 10)
+	eq(c.speed, 0, "coasts to a stop")
+	eq(c.gear, "Drive", "and stays in drive")
+end)
+
+test("driving: a trailer settles in behind its tractor on a steady turn (for M7)", function()
+	-- the 53-ft van's kingpin to axle, about 47; the tractor's rear axle on a 60 circle
+	local wb2, R = 47.3, 60
+	local th, ph = 0, 0
+	for _ = 1, 20000 do
+		local ds = 0.1
+		th += ds / R
+		ph = Chassis.trailerHeading(th - ds / R * 0.5, ph, ds, wb2)
+	end
+	-- in a steady turn the trailer's axle runs on a circle sqrt(R^2 - wb2^2) inside the tractor's
+	local articulation = th - ph
+	near(math.sin(articulation), wb2 / R, "the steady articulation angle", 0.01)
+	-- straight ahead it lines up again
+	for _ = 1, 10000 do
+		ph = Chassis.trailerHeading(th, ph, 0.1, wb2)
+	end
+	near(ph, th, "in line again after a straight", 1e-3)
 end)
 
 print(`\n{passed} passed, {failed} failed`)

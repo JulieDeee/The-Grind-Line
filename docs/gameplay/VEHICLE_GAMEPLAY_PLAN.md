@@ -1,7 +1,8 @@
 # Vehicle Gameplay Development Plan
 
-**Status: approved 2026-12-18 for M0 and M1** (your decisions below). Nothing is built yet. The
-other vehicles wait for your own phone test of the work pickup.
+**Status: approved 2026-12-18 for M0 and M1** (your decisions below). **M0 and M1 are built and
+tested in Studio** ([the development report](VEHICLE_GAMEPLAY_M0_M1_REPORT.md)). The other vehicles
+wait for your own phone test of the work pickup.
 - **Measured:** read from Grind Line Test after version 58 on 2026-12-18.
 - **Proposed:** a recommendation or a starting figure. Where your decisions below differ, they win.
 

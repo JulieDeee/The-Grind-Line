@@ -26,6 +26,8 @@ local SERVICE_ORDER = {
 	"AchievementService",
 	"EventService",
 	"VehicleService",
+	"DrivingService", -- (Vehicle Gameplay M1: driven vehicles; after VehicleService and MovementService)
+	"DriveTestService", -- (Vehicle Gameplay M0: the testers' panel; Grind Line Test and Studio only)
 	"MessageService", -- (Milestone 7.4: after JobService and EventService)
 	"ProfessionalService", -- (Milestone 7.5: level 10 rewards and the Skills app)
 	"UnlockService",
