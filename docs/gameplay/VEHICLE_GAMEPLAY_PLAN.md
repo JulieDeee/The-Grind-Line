@@ -1,12 +1,83 @@
 # Vehicle Gameplay Development Plan
 
-**Status: proposed 2026-12-18, waiting for your approval. Nothing is built.**
+**Status: approved 2026-12-18 for M0 and M1** (your decisions below). Nothing is built yet. The
+other vehicles wait for your own phone test of the work pickup.
 - **Measured:** read from Grind Line Test after version 58 on 2026-12-18.
-- **Proposed:** a recommendation or a starting figure, for your approval.
+- **Proposed:** a recommendation or a starting figure. Where your decisions below differ, they win.
 
-No prices, fuel, maintenance, insurance, purchase requirements or career levels are in this plan:
-they belong to Level 11–20 gameplay development. The approved bicycle and its mechanics are not
-touched. Server Authority stays off.
+No prices, purchasing, fuel, maintenance, insurance, vehicle damage, career restrictions or
+commercial driving qualifications are in this plan: they belong to Level 11–20 gameplay
+development. The Cruiser Bicycle system isn't changed unless a compatibility issue is found and you
+approve the change. Server Authority stays off.
+
+## Your decisions (2026-12-18)
+
+**Approved to proceed with M0 and M1.**
+
+**Handling and camera:**
+- arcade-style handling, with realistic differences between vehicle types;
+- automatic transmission;
+- third-person driving as the standard camera; first-person waits for proper cab interiors.
+
+**Network:**
+- the driver's device controls the vehicle, with checks on the server;
+- Server Authority stays off for now.
+
+**People and vehicles:**
+- vehicles pass through pedestrians and bicycle riders, with gentle automatic braking;
+- **soft** vehicle-to-vehicle collisions with no damage. Collision forces are limited, so a
+  vehicle can't deliberately ram, launch or push another player's vehicle.
+
+**Passengers and security:**
+- the owner controls who may get in. Later: Friends, Everyone or Nobody, with the driver's
+  permission as the default;
+- a passenger can't take control without the owner's authorization;
+- no theft, unauthorised spawning or duplication;
+- seats match the real vehicle.
+
+**Also in the shared framework:**
+- safe recovery when a vehicle is overturned, stuck or outside the playable area;
+- getting in and out never leaves anyone trapped in a building or another vehicle;
+- each vehicle's own acceleration, braking, steering and reverse speed;
+- a smooth camera with no excessive shaking, set farther back automatically for larger
+  commercial vehicles;
+- phone driving controls that show only while driving;
+- the phone, navigation and Grind Line notifications still work while driving;
+- disconnects, respawns and abandoned vehicles handled;
+- no needless physics on dealer, parked or display vehicles.
+
+**Who:** the Transportation & Logistics session manages both the vehicle library and the shared
+driving framework. Model preparation and gameplay code stay separate (modular) and documented. It
+coordinates Studio access and saves with the other sessions.
+
+**M0 and M1 include:**
+- the framework's foundations and the vehicle configuration;
+- the private developer test panel;
+- the standard work pickup as the benchmark, with working wheels, steering, braking, reverse,
+  lights, seats, sounds and camera;
+- desktop, tablet, phone and gamepad controls.
+
+**Before the final pickup:** the proposed lamp parts and passenger seat positions go to you as
+pictures for approval. You'll send the testers' names privately.
+
+**Your phone test of the pickup** comes before any other vehicle. Tested and reported:
+- driving round Maplewood and Westbridge;
+- acceleration and braking response;
+- parking and reversing at low speed;
+- tight turns and junctions;
+- hills, kerbs and driveways;
+- getting in and out;
+- passengers;
+- streaming and who controls the vehicle;
+- pull-backs and rubber-banding;
+- performance with several vehicles driving;
+- recovery when stuck or overturned.
+
+**Actual driving clearance** is checked against the earlier calculated turning checks. Matching the
+theoretical turning circle doesn't by itself prove a manoeuvre works.
+
+**Then:** a development report for M0 and M1, and your playtest approval before any other vehicle
+is converted.
 
 ## The plan in brief
 
@@ -434,7 +505,7 @@ They are never saved, are removed when the tester leaves, and are logged in the 
 - **Maplewood's traffic has no physics.** Player vehicles meet it by position (braking), not by
   bumping it.
 
-## 9. Decisions for you (before M1)
+## 9. Decisions for you (before M1): decided 2026-12-18, see "Your decisions" at the top
 1. **The approach:** arcade handling, the driver's device moving the vehicle, and server checks with
    generous margins (sections 2.2 and 2.3).
 2. **People:** vehicles pass through people and riders, with gentle braking. Recommended. The
