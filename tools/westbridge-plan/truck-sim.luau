@@ -66,6 +66,10 @@ M.models = {
 	van = vehicle({ key = "van", name = "Van (as built)", w = 8.7, fo = 3.5, wb = 12.1, ro = 4.3, ctr = 12.1 * 21 / 12.5 }),
 	box = vehicle({ key = "box", name = "Box truck (as built)", w = 9.5, fo = 2.9, wb = 19.9, ro = 8.0, ctr = 19.9 * 38 / 21 }),
 	pup = vehicle({ key = "pup", name = "Day cab and pup (as built)", w = 9.5, fo = 2.95, wb = 10.6, ro = 2.75, ctr = 10.6 * 36 / 12.5, kpf = 2.05, wb2 = 21.45, tro = 4.5 }),
+	-- (2026-12-17) the sleeper tractor and 53-ft dry van (VehicleKit.luau), 73.5 long as the WB-67: the
+	-- tractor's wheelbase 17.3 to the tandem's centre, with the WB-67's steering angle; its kingpin sits
+	-- 1.81 behind the tandem's centre, taken at the axle with the trailer 1.81 longer, as the day cab's
+	sleeper53 = vehicle({ key = "sleeper53", name = "Sleeper tractor and 53-ft van (as built)", w = 8.84, fo = 4.39, wb = 17.29, ro = 4.31, ctr = 17.29 * 41 / 19.5, kpf = 3 - 1.81, wb2 = 45.5 + 1.81, tro = 4.5 }),
 }
 if require("@lune/process").env.SIM_MODELS == "1" then
 	for k, v in M.models do M.vehicles[k] = v end

@@ -8,7 +8,11 @@ saved yet; the Motor Row session makes the next coordinated save):
 - Sawyer's undersized pickup replaced with the standard pickup in Sawyer's colours; the 12-long
   pickup, the 18.5-long box truck and the 95-part sedan archived (section 6);
 - Motor Row's spaces and doors checked for every vehicle meant to use them (section 7);
-- the development checklist (section 8) under way: item 1 done.
+- the box truck's front closed: a front wall in the box above the cab (section 4);
+- the development direction you approved (variety, order of work, playable-ready models, what each
+  new family records) in section 11;
+- the development checklist (section 8) under way: item 1 done; item 2's **sleeper tractor and
+  53-ft dry van built, for your approval** (section 12).
 
 Still true: no vehicle is driveable, and no price, fuel use, purchase, unlock or level rule exists.
 The approved bicycle and its mechanics are untouched.
@@ -102,11 +106,14 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **Standard pickup** (`ReplicatedStorage.Vehicles.Pickup`) | Light commercial | **Approved base.** Ambient traffic; parked prop (Sawyer's yard, from 2026-12-17) | 20.15 × 7.64 × 7.23 (7.94 wide with mirrors) | wheelbase 12.27, overhangs 3.8 / 4.1, wheel radius 1.69; wheels on joints | 50 / 41 / 0 (Sawyer's copy: one invisible box collides) | 7 paint colours; **Sawyer** (slate, SAWYER in ochre on the front doors) | truck-sim `van` covers it; Motor Row's spaces and doors (section 7) | It stands about 0.8 taller than a real full-size pickup (about 6.4): check it before using it on show |
 | ~~Pickup prop, 12 long~~ (`ServerStorage.RetiredAssets.PickupTruck`) | Light commercial | **Retired** (approved 2026-12-17) | 11.96 × 7.0 × 6.21 | one mesh | 1 / 1 / 1 | — | — | Archived. Replaced at Sawyer by the standard pickup |
 | **Cargo van** (`GrindLineAssets.AcademyFleetVan`; traffic `Van`) | Light commercial | **Approved model.** Ambient traffic, and parked props (5) | 19.65 × 8.73 × 7.26 | wheelbase 12.12, **overhangs 3.48 front / 4.27 rear** (measured from the axles), wheel radius 1.35; wheels on joints, doors separate | 40 / 26 / 1 | **4 liveries:** the academy (2), Junction, Lakeside Event Rentals, The Copper Spoon | truck-sim `van` as built (turn 20.3), the academy's yard, Motor Row's bays | Set its `FrontOverhang` and `RearOverhang` attributes to 3.48 and 4.27 (they say 9.83, half the length; the traffic models have the same mistake). 8.73 is wide for a van (a real one is about 7, 8.3 with mirrors): check before building the courier van from it |
-| **26-ft box truck** (`GrindLineAssets.AcademyBoxTruck`; the academy's: `AcademyFleetBoxTruck`) | Medium commercial | **Approved model (Class B), corrected 2026-12-17.** Parked props (5): the academy 2, Junction 1, Lakeside 1, Sawyer 1 (white, a supplier's) | 30.81 × 8.80 box (9.50 at the cab, with mirrors) × **12.48**; **cargo floor 4.07** | wheelbase 19.94, overhangs 2.87 front / 8.00 rear, wheels 2.94 and 3.12 across; turn 36.0 (all unchanged) | 12 / 5 / 12 (a livery adds 6–8 cards) | the academy, Junction, **Lakeside** (plum band, pinstripe, LAKESIDE / EVENT RENTALS, plum cab doors); plain white | section 4's seven checks; truck-sim `box` as built, the academy's yard, Junction's docks, Motor Row's bays (at 35 long) | Separate wheels, one collision box, rear doors that open (a roll-up door part) |
+| **26-ft box truck** (`GrindLineAssets.AcademyBoxTruck`; the academy's: `AcademyFleetBoxTruck`) | Medium commercial | **Approved model (Class B), corrected 2026-12-17.** Parked props (5): the academy 2, Junction 1, Lakeside 1, Sawyer 1 (white, a supplier's) | 30.81 × 8.80 box (9.50 at the cab, with mirrors) × **12.48**; **cargo floor 4.07** | wheelbase 19.94, overhangs 2.87 front / 8.00 rear, wheels 2.94 and 3.12 across; turn 36.0 (all unchanged) | 13 / 5 / 12 (with the front wall; a livery adds 6–8 cards) | the academy, Junction, **Lakeside** (plum band, pinstripe, LAKESIDE / EVENT RENTALS, plum cab doors); plain white | section 4's seven checks; truck-sim `box` as built, the academy's yard, Junction's docks, Motor Row's bays (at 35 long) | Separate wheels, one collision box, rear doors that open (a roll-up door part) |
 | ~~Box truck prop, 18.5 long~~ (`ServerStorage.RetiredAssets.BoxTruck`) | Medium commercial | **Retired** (approved 2026-12-17) | 18.49 × 8.87 × 11.5 | one mesh | 1 / 1 / 1 | — | — | Archived. Replaced at Sawyer and Lakeside by the corrected 26-ft box truck |
 | **Day cab tractor** (`GrindLineAssets.AcademyDayCab`) | Heavy commercial | Approved model, as part of the rig | 16.29 × 10.45 (with mirrors) × 13.43, generated and scaled 1.1 | wheelbase 10.6 as built | 1 / 1 / 1 | — | in the rig | Short for a real day cab (about 19–20). Kept: the academy's yard and every check use it as built |
 | **28-ft pup trailer** (`GrindLineAssets.AcademyPup`) | Heavy commercial | Approved model, as part of the rig | 28.05 × 8.80 × 13.50; **floor 4.5 above the ground** | kingpin 3 from the front, kingpin to axle 21.45 | 39 / 2 / 38 | — | the pup at the academy's dock 2: forklift 0.50 off the walls, mast 0.85 under the roof | Rear doors that open, an inside surface (the mesh is one-sided from inside) |
 | **Day cab + 28-ft pup** (`GrindLineAssets.AcademyFleetRig`) | Heavy commercial | **Approved (Class A).** Parked props (3: the academy 2, Junction 1) | 39.55 long | turn 30.5 as built | 46 / 3 / 40 | the academy, Junction | truck-sim `pup` as built, the academy's yard, corners A/B/C/G, the Travel Center at 40.5 | One collision box per unit |
+| **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12). Not placed yet | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
+| **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12). Not placed yet | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
+| **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
 | Flatbed deck (`GrindLineAssets.AcademyFlatbedDeck`) | Heavy commercial | Existing, static training prop (cargo securement) | 33.06 × 9.6 × 9.6 on landing legs | no wheels | 86 / 0 / 65 | — | — | The start of the flatbed trailer: 48 long, wheels, and under the 80-part budget |
 | **Forklift** (`GrindLineAssets.AcademyForklift`, built by `CPKit.forklift`) | Equipment | **Approved model.** Parked props (11 in 8 buildings) | 10.85 × 3.9 × 7.9 (mast lowered); overhead guard 7.1 | **wheelbase 4.35**, wheels 1.9 and 1.5 across; pivots beside the drive axle, swing 6.2–6.5 | 60 / 0 / 60 | per business (recoloured) | WAREHOUSE_STANDARD.md (aisles, racks, staging, the pup) | The mast must extend; one collision box; propane tank or battery (it parks at a charger) |
 | **Pallet jack** (`GrindLineAssets.AcademyPalletJack`, `CPKit.palletJack`) | Equipment | Approved model. Parked props (9) | 6.12 × 2.40 × 4.76; forks 4.2 long | — | 12 / 0 / 12 | per business | the box truck at the academy's dock 1: 0.75 off its walls | — |
@@ -132,9 +139,9 @@ starts from, so the family keeps one look.
 | Refrigerated box truck | Medium commercial | **1** | 31.5 × 8.8 × as the corrected box truck | 19.94, 36 | the box truck with a fridge unit on the box's front | Commercial Motors; Keystone Foods |
 | Liftgate box truck | Medium commercial | **1** (Commercial Motors may show it) and **3** | the box truck + a fold-under liftgate (about 1 longer) | 19.94, 36 | the box truck | deliveries where there is no dock (section 4) |
 | Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | the box truck's chassis and cab with a tilting deck | towing and recovery |
-| Sleeper tractor | Heavy commercial | **1** | 26 × 8.5 (9.5 with mirrors) × 13.5 | 19.5, 41 | the day cab, with a sleeper and a longer frame | Commercial Motors; parked rigs at the Travel Center |
+| Sleeper tractor | Heavy commercial | **1** | 26 × 8.5 (9.5 with mirrors) × 13.5 | 19.5, 41 | **built 2026-12-17** (section 12): a new generated body, as the day cab was too short to stretch | Commercial Motors; parked rigs at the Travel Center |
 | 48-ft dry van trailer | Heavy commercial | 4 | 48 × 8.5 × 13.5, floor 4.3–4.6 | kingpin to axles 41 | the pup's box, lengthened, tandem axles | later routes |
-| 53-ft dry van trailer | Heavy commercial | **1** (the Travel Center's parked rigs, with the sleeper tractor) | 53 × 8.5 × 13.5, floor 4.3–4.6 | 45.5 | the same | the Travel Center; later routes |
+| 53-ft dry van trailer | Heavy commercial | **1** (the Travel Center's parked rigs, with the sleeper tractor) | 53 × 8.5 × 13.5, floor 4.3–4.6 | 45.5 | **built 2026-12-17** (section 12): the pup, lengthened | the Travel Center; later routes |
 | Refrigerated trailer | Heavy commercial | 4 | 53 × 8.5 × 13.5 + a fridge unit | 45.5 | the 53-ft van | later |
 | Flatbed trailer | Heavy commercial | 4 | 48 × 8.5, deck about 5 | 41 | the academy's flatbed deck | later |
 | Agricultural tractor | Equipment | 4 | 12.5 × 6.5 × 9.0 (with its cab) | 7.5 | a new body | later farm work |
@@ -232,6 +239,13 @@ its floor up instead:
 - Sawyer's dock 2 and Lakeside's dock 3 now have the corrected truck (section 6).
 - `CPKit.settleVehicle` (new, shared) stands a truck in a sloping truck well: its rear wheels on
   the pad, its front wheels on the ramp.
+- **The front wall (2026-12-17, after your picture of Sawyer's dock 2).** The box's mesh has no
+  front face. Once the box was 1.25 times as tall, it stood open above the cab, and from beside
+  the cab you could see into it. A `FrontWall` part closes it, as on the pup:
+  - 0.9 behind the box's front, in the box's colour;
+  - it doesn't collide, touch or take queries;
+  - it is in the library's two trucks and the five placed copies (13 parts each now). The builders
+    copy the library's truck, so a rebuild keeps it.
 
 **The seven checks, made before the copies were replaced** (pictures 4–11 in
 `captures/vehicle-library/`):
@@ -390,10 +404,12 @@ business waits for your review of the one before, and nothing holds up construct
 
 1. **The box truck corrected** (section 4): **done** 2026-12-17. Left for when it becomes
    playable-ready: a roll-up rear door part, one collision box, separate wheels.
-2. **The Travel Center** (next):
+2. **The Travel Center:**
    - until the new models exist: the approved day cab and 28-ft pup in one truck lane, and the
      approved pickup at a car pump;
-   - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs.
+   - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs: **built 2026-12-17, for
+     your approval** (section 12). Once approved, the Motor Row session drops `SleeperRig53` into
+     the truck lanes.
 3. **Westbridge Commercial Motors** (after the Travel Center's review):
    - dealer copies: the standard pickup, the cargo van, the box truck, the day cab and pup;
    - new: **the heavy-duty pickup, the utility truck, the courier van and the refrigerated box
@@ -467,4 +483,120 @@ what each player keeps there. The design and limits need your approval.
   with mirrors, front doors' length) and the targets in section 2.2.
 - **Cargo floors:** a level camera at the rear doors with marks every 0.25 above the ground,
   checked against rays to the floor. (The draft's 2.2 came from a bounding box: section 1.1.)
+- **Triangles:** each mesh's faces counted with `AssetService:CreateEditableMeshAsync` in Edit mode;
+  a plain part counted as 12.
 - **Pictures:** saved in `captures/vehicle-library/` (not committed).
+
+## 11. Variety, order of work and what each family records (approved 2026-12-17)
+
+**Variety.** The dealerships carry enough vehicles to feel real and busy. Each pair keeps a look of
+its own:
+- economy and premium passenger vehicles;
+- standard and heavy-duty pickups;
+- utility trucks;
+- compact courier vans and full-size cargo vans;
+- standard and refrigerated box trucks;
+- day cab and sleeper tractors.
+
+**How they're built:**
+- reusable base models, varied by paint colours, trim, wheels and company liveries;
+- no needless copies, and no more geometry or parts than a model needs;
+- real proportions at the game's quality, never blocky or toy-like.
+
+**Order of work:**
+1. the box truck (done, section 4);
+2. the Travel Center's sleeper tractor and 53-ft trailer (built, section 12);
+3. Commercial Motors' inventory;
+4. Collision & Recovery's flatbed tow trucks;
+5. Auto Service's and Precision Auto Spa's vehicles;
+6. Economy Motors' and Premier Automotive's inventory;
+7. the cargo bicycle and the other Level 11–13 delivery vehicles;
+8. the remaining commercial equipment.
+
+**Playable-ready.** Display and parked vehicles don't drive yet. Each base model is still built so
+that a playable version needs no new model: separate wheels (one part per side of each axle),
+simple collision boxes, a driver's seat point, coupling points and the measurements as attributes.
+
+**Each new family records:**
+- dimensions;
+- part and mesh counts, and triangles where they can be counted;
+- collision;
+- wheelbase and turning;
+- colours and liveries;
+- what it's for in the game;
+- whether it's a display, ambient or playable vehicle;
+- how it fits the roads, spaces, doors and docks it will use.
+
+Each comes with exterior pictures for your approval. When the dealer lots are filled, their total
+cost to the game is measured.
+
+**Not now:** buying vehicles, fuel use, driving, prices, unlock levels, payouts and progression
+changes. The approved bicycle and its mechanics stay as they are. Vehicle work runs alongside Motor
+Row's construction. **This library is the source of every vehicle in The Grind Line.**
+
+## 12. The sleeper tractor and the 53-ft dry van (built 2026-12-17, for your approval)
+
+**Pictures 16–20** in `captures/vehicle-library/`:
+- 16: the tractor's side (in green);
+- 17: both rigs beside the approved day cab rig and box truck;
+- 18: the Keystone Foods rig's side;
+- 19: three of the paint colours;
+- 20: the rear.
+
+**How they were made:**
+- The day cab (16.3 long, wheelbase 10.6) was too short to stretch into a sleeper.
+- Studio's generator was asked for a sleeper tractor several times. It makes short, wide shapes, so
+  the best result (a white long-nose sleeper with a high roof) was rescaled to real proportions:
+  1.28 times as wide, 1.69 times as tall and 1.93 times as long.
+- Its wheels were replaced by the box truck's approved wheels, cut per side.
+- The 53-ft van is the approved 28-ft pup lengthened, so the trailers stay one family.
+- `tools/westbridge-build/VehicleKit.luau` builds all three from the pieces in
+  `GrindLineAssets.VehicleParts`. `VK.saveLibrary(GrindLineAssets)` saves them.
+
+| | Sleeper tractor | 53-ft dry van | The rig |
+|---|---|---|---|
+| Model | `GrindLineAssets.SleeperTractor` | `DryVan53` | `SleeperRig53` (the two, coupled) |
+| Size (measured) | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | 53.0 × 8.5 × 13.5 | 73.5 × 8.84 × 13.5 |
+| A real one | sleepers: 25–27 long, 8.0–8.5 wide, 13.5 high | 53 × 8.5 × 13.5 | the WB-67: 73.5 long |
+| Load height | fifth wheel 4.25 | **floor 4.5**: 0.65 above the docks (approved: trailers 4.3–4.6) | — |
+| Parts / meshes / colliding | 10 / 8 / 2 | 50 / 5 / 1 (a livery adds 4) | 60 / 13 / 3 (budget 80) |
+| Triangles | 11,482: body 4,426, chassis 3,114, wheels 3,942 | about 5,700: meshes 5,159 and 44 plain parts | about 17,200 |
+| Collision | two invisible boxes: the cab (8.1 × 12.85 × 15.3) and the frame (8.2 × 2.8 × 10.6, kept under the trailer's nose). The meshes don't collide, touch or take queries | one box, the body (8.4 × 9.85 × 52.9) | three boxes, none overlapping |
+| Wheelbase | 17.29 to the tandem's centre, axles 4.3 apart; overhangs 4.39 front, 2.16 behind the rear axle | kingpin to the tandem's centre 45.5 (as the WB-67), axles 4.1 apart; 3 ahead of the kingpin, 2.45 behind the rear axle | — |
+| Turning | 36.4: the front axle at full lock, at the WB-67's angle (28.4°) | follows the tractor | truck-sim `sleeper53`: every Travel Center lane, as the WB-67 (below) |
+| Wheels | 6 parts: steer left and right, two drive axles (duals) left and right; 3.44 across | 4 parts (duals) | — |
+| Seat and coupling | `DriverSeat` attachment (left side, 6.4 up); `FifthWheel` (4.25 up) | `KingpinPoint` (4.25 up, 3 from the front) | coupled by them |
+| Colours and liveries | 7 paints: White, Silver, Charcoal, Red, Burgundy, Blue, Green (`VK.paint`) | plain white; a company livery is one lettering card and one painted band a side (`VK.livery`). The first is Keystone Foods | any tractor with any trailer |
+| Use in the game | parked rigs at the Travel Center; Commercial Motors' display (a 13 × 29 space); later Class A work (not set) | the Travel Center; later freight routes (not set) | — |
+| Status | static display and parked prop; playable-ready; `Operational` false | the same | the same |
+
+**How it fits:**
+- **The Travel Center's truck lanes (14 × 84):** 2.6 to spare each side with mirrors, 10.5 in
+  length.
+- **Turning at the Travel Center** (`tools/westbridge-plan/sleeper-check.luau`, with WB-67 rigs
+  parked in the lanes beside; truck-sim `sleeper53`). The built rig does as well as the WB-67 the
+  Travel Center was drawn for (MOTOR_ROW_PLAN.md), or better:
+  - in from the connector: all 9 lanes, at least 2.1 clear (the WB-67: 1.9);
+  - in from town: lanes P3 to D2, as the WB-67 (rigs come in from the connector);
+  - out to Loop East: all 9 lanes, at least 2.5 clear (the WB-67: 2.2);
+  - at the junction, left onto the connector: radius 30, swinging across Loop East's other lane
+    for 60 before it, as planned for rigs.
+  - Turning right onto Gateway Drive it would need radius 44, but that turn is for town trucks;
+    rigs aren't routed that way.
+- **Its diesel lanes:** the lowest part of the canopy is 16.7 up, 3.2 over the rig.
+- **The docks:** the van's floor is 0.65 above them, inside the ±1 standard.
+- **The truck shop's 14 × 16 doors:** 2.6 a side with mirrors, 2.5 overhead.
+- Section 7 checked the target (9.5 wide with mirrors, wheelbase 19.5, turn 41). The built rig is
+  narrower and turns tighter, so section 7's spaces, doors and aprons stand with room to spare.
+
+**Worth knowing:**
+- The paint tints the whole cab. The glass, tyres and dark trim stay dark; the bumper and lamps
+  take a little of the colour. The cab is a Part with a SpecialMesh, because a MeshPart with a
+  texture ignores its colour.
+- The black panels behind the sleeper are the generated cab's side extenders. They don't take the
+  paint, as on many real trucks.
+- The fifth wheel sits where the generator put it, 1.81 behind the drive axles' centre (a real one
+  sits at or just ahead of it). Under the trailer it doesn't show, and the turning check allows for
+  it. The gap between the cab and the trailer is 5.2 (a real one is about 3–5).
+- The van's rear doors are drawn on the box and don't open yet, as on the pup. Its box texture has a
+  slightly uneven dark band along the bottom edge, from the pup's mesh.
