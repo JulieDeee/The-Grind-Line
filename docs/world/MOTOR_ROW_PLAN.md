@@ -3,9 +3,12 @@
 **State (2026-12-17):**
 - The seven-business concept is **approved in principle**.
 - The architectural concepts are **approved with refinements** (section 9).
-- The revised site plan, the truck entrance and the clearance checks below are **for your
-  confirmation**. Construction starts once you confirm them.
-- Nothing is built yet. No change to gameplay, payouts, XP or progression.
+- The revised site plan, the truck entrance and the clearance checks below are **approved**
+  (2026-12-17), with the radius 40 truck apron and Gateway Drive's eastbound stop line 54 back
+  from the corner (section 8).
+- **Construction has started, one business at a time** (section 12). Built so far: the street
+  works the businesses share (version 54, for your review). No change to gameplay, payouts, XP or
+  progression.
 
 **The pictures:**
 - [22-motor-row-site-plan.svg](westbridge/22-motor-row-site-plan.svg): the revised site plan, drawn
@@ -248,13 +251,20 @@ proposed (VEHICLE_LIBRARY.md section 5), for your approval later.
 - the 30 corner at the connector approved in principle;
 - the concepts approved (section 9).
 
-**For your confirmation now:**
-1. **The divided truck entrance** (section 4, picture 24).
+**Approved 2026-12-17:**
+1. **The divided truck entrance** (section 4, picture 24): the textured trailer apron and the
+   landscaped monument island.
 2. **Town trucks turning right onto Gateway Drive:** the mountable truck apron on the Travel
-   Center's corner and Gateway Drive's eastbound stop line set back to x 518 (section 5).
-   - The other way would be no right turn for trucks at that junction, with town trucks going into
-     town by Commerce Way instead. That route would still need its own check.
-3. **The junction's traffic control** when the connector is built (section 5).
+   Center's corner out to radius 40, and Gateway Drive's eastbound stop line set back 54 from the
+   corner, to x 518 (section 5). The apron must look clearly different from the sidewalk and the
+   road. Commercial trucks keep the short route: "We should not unnecessarily restrict commercial
+   truck access or introduce longer delivery routes when a reasonable infrastructure solution is
+   available."
+3. **The junction's traffic control** when the connector is built (section 5): the signals, the
+   trucks' own turning phase and the keep-clear box.
+4. The seven truck spaces, each reached on its own; the two diesel lanes; the revised Commercial
+   Motors display and bays; the reserved fleet yard; the revised Collision & Recovery
+   architecture.
 
 ## 9. The architectural concepts (approved 2026-12-17, with refinements)
 
@@ -307,3 +317,80 @@ three dealerships must not look alike.
 - `tools/westbridge-plan/motor-row.luau`: draws picture 22
 - `tools/westbridge-plan/motor-row-concepts.luau`: draws picture 23
 - `tools/westbridge-plan/motor-row-entrance-view.luau`: draws picture 24
+- `tools/westbridge-plan/motor-row-streets-check.luau`: the right turn onto Gateway Drive rerun
+  against the corner as built (section 12; `SIM_MODELS=1` for the game's own trucks)
+
+## 12. Construction
+
+**Order** (each business built and sent for your review on its own):
+
+| Step | What | Why this order |
+|---|---|---|
+| 0 | **The street works** the businesses share (built, version 54) | every lot fronts them; the corner and stop lines shape the Travel Center's entrance |
+| 1 | **Westbridge Travel Center** (lot 7) | the largest; it carries the truck entrance and the corner |
+| 2 | **Westbridge Commercial Motors** (lot 3) | east of the Loop, beside the fleet yard reserve |
+| 3 | **Motor Row Collision & Recovery** (lot 6) | Commerce Way; its tow trucks use the wide driveway |
+| 4 | **Westbridge Auto Service** (lot 4) | Commerce Way, beside Collision & Recovery |
+| 5 | **Precision Auto Spa** (lot 5) | east of the Loop, at the connector's future corner |
+| 6 | **Economy Motors** (lot 1) | the dealerships last, on the Commons side |
+| 7 | **Premier Automotive** (lot 2) | |
+
+The Travel Center's parked rigs (a sleeper tractor with a 53-ft dry van) and Commercial Motors'
+display vehicles come from the vehicle library, kept by the Transportation & Logistics session.
+
+**The street works, as built (version 54, `tools/westbridge-build/MotorRow.luau`):**
+- **The old greybox sites 11 to 14** (the four-site concept) set aside, with the Loop's old
+  southbound stop line, in `ServerStorage.GreyboxReplaced.MotorRow` (nothing deleted).
+- **New sidewalks** on both sides of the Loop's east side (x 567–572 and 594–599, z −749 to −456;
+  5 wide, 0.8 high, like Commerce Park's).
+- **The Travel Center's corner:**
+  - the kerb for cars at radius 20 (Gateway Drive's north sidewalk now stops at x 532, where the
+    curve begins);
+  - the **mountable truck apron** out to radius 40: red-brown setts, 0.25 above the road and 0.35
+    below the sidewalk, with a light kerb line along its road edge. Grey concrete is the
+    sidewalk, charcoal asphalt the road, red-brown setts the apron;
+  - the sidewalk carried round behind the apron (radius 35 to 40), joining Gateway Drive's and
+    the Loop's sidewalks at the same height.
+- **The crossing over the Loop** just north of the apron (z −497 to −491), with curb ramps let
+  into both sidewalks.
+- **Stop lines:** the Loop's southbound line moved back behind the crossing (z −499.4, 2.4 short
+  of it); Gateway Drive's eastbound line at x 518, across its bike lane too, so cyclists also wait
+  clear of a turning truck.
+- **Street-name signs** in Maplewood's style: Gateway Dr / Westbridge Loop at the Travel Center's
+  corner; Commerce Way / Westbridge Loop at the Travel Center's and Commercial Motors' corners.
+- 318 parts, no lights.
+- Waiting for the connector: the signals, the keep-clear box, the connector's stop line and the
+  Spa's corner. Each business's own driveways are cut when it is built.
+- Rebuilding: run `Streets` again after rebuilding Commerce Park's Roads or Walks (it trims
+  Gateway Drive's north sidewalk and sets the old stop line aside).
+
+**Checked after building:**
+- **Pedestrians.** The sidewalk was walked by rays, every half stud:
+  - round the corner from Gateway Drive onto the Loop, and along both new sidewalks: no gaps and
+    no steps;
+  - the crossing: the curb ramps run 0.8 → 0.2 at both ends;
+  - across the corner the surface steps road 0.20, apron 0.45, sidewalk 0.80, so the apron is a
+    low step that trucks' wheels mount and the sidewalk stays a full kerb above it.
+- **Trucks and cars** (`motor-row-streets-check.luau`). Every way of steering the right turn
+  from the Loop onto Gateway Drive was tried; the figures are for the way that keeps furthest
+  from the sidewalk.
+
+  | Vehicle | Fits | Nearest the sidewalk | Onto the apron |
+  |---|---|---|---|
+  | The game's box truck (30.8 long) | yes | 5.3 | 0.4 |
+  | The game's day cab and 28-ft pup | yes | 2.5 | cab 0, trailer 3.5 |
+  | Box truck at the design size (35 long, wider turning) | yes | 0.0, its body just reaches the sidewalk's edge | 6.9 |
+  | Day cab and pup at the design size | yes | 1.1 | cab 0.1, trailer 5.2 |
+  | A van (car-sized), its own half of Gateway Drive | yes | 14.0 | 0 |
+
+  Cars never need the apron. The design-size box truck has no room to spare at the corner; the
+  game's own box truck has 5.3.
+- **The look:** pictures from above, from Gateway Drive eastbound, from the Loop southbound and
+  from the corner.
+
+**Found, for your decision (not built):**
+- The Loop's east sidewalk ends at z −749 with no crossing at Commerce Way. Someone walking north
+  from Commercial Motors would have to go back to the Travel Center crossing, about 260 studs
+  south. A second crossing over the Loop at Commerce Way would need the Loop's northbound stop
+  line there moved back behind it (it now stands at z −752.2, so cars waiting at it would stand on
+  the crossing).
