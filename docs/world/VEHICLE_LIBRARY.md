@@ -119,7 +119,7 @@ starts from, so the family keeps one look.
 | Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | the box truck's chassis and cab with a tilting deck | towing and recovery |
 | Sleeper tractor | Heavy commercial | **1** | 26 × 8.5 (9.5 with mirrors) × 13.5 | 19.5, 41 | the day cab, with a sleeper and a longer frame | Commercial Motors; parked rigs at the Travel Center |
 | 48-ft dry van trailer | Heavy commercial | 4 | 48 × 8.5 × 13.5, floor 4.3–4.6 | kingpin to axles 41 | the pup's box, lengthened, tandem axles | later routes |
-| 53-ft dry van trailer | Heavy commercial | 4 (1 if the Travel Center opens with parked rigs) | 53 × 8.5 × 13.5, floor 4.3–4.6 | 45.5 | the same | the Travel Center; later routes |
+| 53-ft dry van trailer | Heavy commercial | **1** (the Travel Center's parked rigs, with the sleeper tractor) | 53 × 8.5 × 13.5, floor 4.3–4.6 | 45.5 | the same | the Travel Center; later routes |
 | Refrigerated trailer | Heavy commercial | 4 | 53 × 8.5 × 13.5 + a fridge unit | 45.5 | the 53-ft van | later |
 | Flatbed trailer | Heavy commercial | 4 | 48 × 8.5, deck about 5 | 41 | the academy's flatbed deck | later |
 | Agricultural tractor | Equipment | 4 | 12.5 × 6.5 × 9.0 (with its cab) | 7.5 | a new body | later farm work |
@@ -169,11 +169,13 @@ starts from, so the family keeps one look.
     - travel lanes 11 or more;
     - truck parking lanes 14 × 84;
     - dock doors (section 5);
-    - service-bay doors 14 wide and at least 14 high (the corrected box truck is about 12.9 high, a
-      sleeper tractor 13.5);
+    - truck service-bay doors 14 wide and at least 14 high (the corrected box truck is about 12.9
+      high, a sleeper tractor 13.5). Commercial Motors' truck shop has 14 × 16;
+    - car service-bay doors at least 10 wide × 10 high (proposed: the premium SUV is 6.7 wide, 7.6
+      with mirrors);
     - turning checked at every junction and driveway a vehicle uses.
-    A pickup (20.15) is longer than a car space (18). Commercial Motors' display spaces and any
-    pickup parking are sized for it.
+    A pickup (20.15) is longer than a car space (18). Display spaces are at least 10 × 22 (agreed
+    with Motor Row), and any pickup parking is sized for it.
 12. **Future driving, deliveries and equipment.** Driving is planned as the `Seated` mount already
     described in `Config/Vehicles` (a server-run body moved by the driver's inputs). Not built.
     - Forklift work follows WAREHOUSE_STANDARD.md section 4 (tight steering, a precision mode,
@@ -255,53 +257,57 @@ bays (14 high or more).
 - no driving, prices, fuel or unlocks;
 - Studio changes and saves coordinated with the other sessions (one shared save).
 
-**Priority 1: Motor Row** (in step with its construction, not holding it up):
-1. **Agree the display list and sizes with the Motor Row session.** On show at Commercial Motors:
-   - from approved models: the standard pickup, the cargo van, the box truck, the day cab, the 28-ft
-     pup;
-   - still to build: the heavy-duty pickup, the utility truck, the courier van, the refrigerated box
-     truck, the sleeper tractor.
+**Priority 1: Motor Row**, in its build order (agreed with the Motor Row session, 2026-12-17). Each
+business waits for your review of the one before, and nothing holds up construction:
+- Motor Row's builders make no vehicles. An empty place carries an attribute naming the vehicle
+  meant for it, and the library's copies are dropped in later.
+- **Dealer copies** of approved bodies are static display copies with the playable-ready parts
+  (separate wheels, one collision box, a seat point).
+- **Each new body** comes to you for approval as a picture beside an approved vehicle, with its
+  measurements and turning check.
 
-   Also: 2 tow trucks at Collision & Recovery; cars at Economy Motors and Premier Automotive;
-   service bays 14 wide and at least 14 high.
-2. **The box truck's cargo floor** (section 4): once approved, before it goes on show.
-3. **Dealer copies of the approved bodies:** sedan, SUV, standard pickup, cargo van, box truck, day
-   cab, pup. These are static display copies with the playable-ready parts (wheels, collision box,
-   seat point).
-4. **New bodies, in this order:**
-   1. compact car;
-   2. premium sedan and premium SUV;
-   3. heavy-duty pickup;
-   4. utility truck;
-   5. courier van;
-   6. refrigerated box truck;
-   7. flatbed tow truck;
-   8. sleeper tractor.
-
-   Each comes to you for approval as a picture beside an approved vehicle, with its measurements
-   and turning check.
+1. **The box truck's cargo floor** (section 4), once approved, before it goes on show.
+2. **The Travel Center** (next):
+   - until the new models exist: the approved day cab and 28-ft pup in one truck lane, and the
+     approved pickup at a car pump;
+   - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs.
+3. **Westbridge Commercial Motors** (after the Travel Center's review):
+   - dealer copies: the standard pickup, the cargo van, the box truck, the day cab and pup;
+   - new: **the heavy-duty pickup, the utility truck, the courier van and the refrigerated box
+     truck** (the sleeper tractor comes from step 2);
+   - its truck shop doors are 14 × 16 and its display spaces at least 10 × 22.
+4. **Motor Row Collision & Recovery:** **the 2 flatbed tow trucks**, parked in the fenced yard.
+5. **Auto Service and the Spa:** customer cars in the bays and the wash tunnel:
+   - **the compact car**, the sedan, **the premium SUV**;
+   - the approved Auto Service concept draws its 5 bay doors 7.2 wide, under 0.3 a side for the
+     premium SUV. The Motor Row session will put wider doors (10 or more, item 11 of section 3) to
+     you when Auto Service comes up.
+6. **Economy Motors and Premier Automotive:** the compact car, the sedan, **the premium sedan** and
+   the premium SUV (and a sports car, if Premier should show one).
 
 **Priority 2: Levels 11–13:**
-5. The commercial cargo bicycle: the Junction cargo bike with the Cruiser's rider fit and cargo
+7. The commercial cargo bicycle: the Junction cargo bike with the Cruiser's rider fit and cargo
    slots (a playable entry needs your approval).
-6. The compact delivery car, the pickup, the courier van and the cargo van as Level 11–13 vehicles:
+8. The compact delivery car, the pickup, the courier van and the cargo van as Level 11–13 vehicles:
    their cargo units in `Config/Cargo` and their cargo spaces on the model. Proposed for your
    approval, nothing set.
 
 **Priority 3: commercial equipment:**
-7. Finalize the forklift and pallet jack standards (WAREHOUSE_STANDARD.md):
+9. Finalize the forklift and pallet jack standards (WAREHOUSE_STANDARD.md):
    - the extending mast;
    - one collision box;
    - battery or propane;
-   - the six academy decisions and the warehouse audit's concerns, as you decide them.
-8. Dock compatibility: tilting levelers (with loading gameplay), the liftgate box truck variant,
+   - the three academy decisions (WAREHOUSE_STANDARD.md section 3) and the warehouse audit's
+     concerns, as you decide them.
+10. Dock compatibility: tilting levelers (with loading gameplay), the liftgate box truck variant,
    and the van bays as the ground-level standard.
-9. Reusable equipment assets in the library, each with its measurements.
+11. Reusable equipment assets in the library, each with its measurements.
 
 **Priority 4: later:**
-10. Full-size highway tractors, 48- and 53-ft dry vans, the refrigerated and flatbed trailers.
-11. Freight terminal equipment and specialty vehicles; sports, luxury and performance cars.
-12. The agricultural tractor and utility trailer, then harvesting equipment.
+12. Full-size highway tractors, the 48-ft dry van, the refrigerated and flatbed trailers (the 53-ft
+    van comes in Priority 1).
+13. Freight terminal equipment and specialty vehicles; sports, luxury and performance cars.
+14. The agricultural tractor and utility trailer, then harvesting equipment.
 
 **Housekeeping (small, with your approval):**
 - correct the overhang attributes on the van and the traffic bodies;
