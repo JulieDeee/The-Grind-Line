@@ -130,7 +130,7 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center; Commercial Motors | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
 | **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Keystone Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
 | **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center (P1, P2, P6) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
-| **Commercial Motors' vehicles** (`GrindLineAssets.BoxTruck`, `RefrigeratedBoxTruck`, `CourierVan`, `HeavyDutyPickup`, `WorkPickup`, `UtilityTruck`; `VehicleKit.luau`) | Light and medium commercial | **Approved 2026-12-18** (section 14). Static display at Commercial Motors (not placed yet) | section 14 | section 14 | 11–75 | 7 paint colours | Motor Row's spaces and doors | Paint masks saved (section 14) |
+| **Commercial Motors' vehicles** (`GrindLineAssets.BoxTruck`, `RefrigeratedBoxTruck`, `CourierVan`, `HeavyDutyPickup`, `WorkPickup`, `UtilityTruck`; `VehicleKit.luau`) | Light and medium commercial | **Approved 2026-12-18** (section 14). Static display at Commercial Motors (placed in version 58, unpainted until the masks) | section 14 | section 14 | 11–75 | 7 paint colours | Motor Row's spaces and doors | Paint masks saved (section 14) |
 | **Flatbed tow truck** (`GrindLineAssets.FlatbedTowTruck`, `VK.towTruck`) | Medium commercial | **Built 2026-12-18, for your approval** (section 15). For Collision & Recovery's yard | 29.85 × 8.5 (9.5 with mirrors) × 10.3; deck 21 long, 4.05 up | as the box truck: wheelbase 19.94, turn 36.0 | 64 / 6 / 4 | 7 paint colours | section 15 | your approval |
 | Flatbed deck (`GrindLineAssets.AcademyFlatbedDeck`) | Heavy commercial | Existing, static training prop (cargo securement) | 33.06 × 9.6 × 9.6 on landing legs | no wheels | 86 / 0 / 65 | — | — | The start of the flatbed trailer: 48 long, wheels, and under the 80-part budget |
 | **Forklift** (`GrindLineAssets.AcademyForklift`, built by `CPKit.forklift`) | Equipment | **Approved model.** Parked props (11 in 8 buildings) | 10.85 × 3.9 × 7.9 (mast lowered); overhead guard 7.1 | **wheelbase 4.35**, wheels 1.9 and 1.5 across; pivots beside the drive axle, swing 6.2–6.5 | 60 / 0 / 60 | per business (recoloured) | WAREHOUSE_STANDARD.md (aisles, racks, staging, the pup) | The mast must extend; one collision box; propane tank or battery (it parks at a charger) |
@@ -444,8 +444,9 @@ business waits for your review of the one before, and nothing holds up construct
      playable-ready. The cargo van is left out of the collection;
    - its truck shop doors are 14 × 16 and its display spaces at least 10 × 22 (approved). The
      heavy-duty pickup takes the larger 11 × 24 space (section 7);
-   - left: the paint masks, once they can be uploaded (section 14). Placing the vehicles belongs
-     to the Motor Row session (`CM.SHOW`), told 2026-12-18.
+   - **placed on the lot** by the Motor Row session, saved in version 58 (2026-12-18), now with you
+     for review;
+   - left: the paint masks, once they can be uploaded (section 14), then colours on the lot.
 4. **Motor Row Collision & Recovery:** **the 2 flatbed tow trucks**, parked in the fenced yard:
    **built 2026-12-18, for your approval** (section 15).
 5. **Auto Service and the Spa:** customer cars in the bays and the wash tunnel:
@@ -673,9 +674,23 @@ scenery.
   is fine provided it blocks no walkway or drive;
 - no regenerating approved vehicles, and no long cosmetic work.
 
-**What goes on show** (MOTOR_ROW_PLAN.md, `motor-row-plan.luau`'s `CM.SHOW`): one of each, in three
-rows facing the Loop. Placing them belongs to the Motor Row session, which has the list below
-(2026-12-18). Every one comes from this library.
+**What goes on show** (MOTOR_ROW_PLAN.md; `CM.SHOW` in `motor-row-plan.luau` and
+`CommercialMotors.luau`): one of each, in three rows facing the Loop. Every one comes from this
+library.
+
+**Placed** by the Motor Row session, saved in version 58 (2026-12-18, tag
+`checkpoint-12-4-commercial-motors`), with you for review:
+- row 1: `BoxTruck`, `RefrigeratedBoxTruck`, `AcademyDayCab`;
+- row 2: `SleeperTractor`, `AcademyPup`, `UtilityTruck` (a 25.3 × 13 space);
+- row 3: `CourierVan`, `WorkPickup`, `HeavyDutyPickup` (24.1 × 13, larger than the 11 × 24 asked
+  for);
+- each space is the vehicle's length plus 3, and 13 wide. The pad lies wholly south of every truck
+  move, so nothing stands in a walkway or a drive. The traffic van and pickup aren't used;
+- **unpainted (factory white) for now:** without the paint masks a colour would tint the lights and
+  glass too. When the masks are uploaded, the Motor Row session rebuilds the lot's Vehicles section
+  and adds colours.
+
+The approvals (the rows as first planned):
 
 | Row (as planned) | On show | Library model | State |
 |---|---|---|---|
@@ -763,9 +778,11 @@ uploaded as an image to be kept. From this session, Studio refuses both ways to 
 2. in Studio's Start Page, Background agents, Permissions: add `localhost:34999` to the allowed
    sites and allow uploads from a folder in this project.
 
-Then `VK.maskPieces` uploads the five masks, the library is rebuilt, and the Travel Center's three
-rigs get the masked sleeper body (with the Motor Row session, as their section is theirs). Until
-then the paint works as before.
+Then `VK.maskPieces` uploads the five masks and the library is rebuilt. The Motor Row session then
+rebuilds its two Vehicles sections, Commercial Motors' (adding colours) and the Travel Center's
+(its three rigs, built by `VehicleKit`, pick up the masked sleeper body). They aren't swapped in
+place; the Travel Center's layout and lanes stay as approved. Until then the paint works as
+before.
 
 ### The box truck family (built 2026-12-17, approved 2026-12-18)
 
