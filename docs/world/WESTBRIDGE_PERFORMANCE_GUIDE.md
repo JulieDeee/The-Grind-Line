@@ -125,7 +125,7 @@ each, the camera moved away and back between them; they agreed within a draw cal
 ### Warehouse corrections (2026-12-18, after version 58)
 
 One playtest after the warehouse corrections (saved in versions 56 and 58) with Star Laundry's
-forklift put back, Motor Row's Commercial Motors in place (version 58). Read by the warehouse
+forklift put back, and Motor Row's Travel Center and Commercial Motors in place (version 58). Read by the warehouse
 corrections session; the counts are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md).
 
 | Area | Parts | Meshes | Lights | Casting shadows |
@@ -170,14 +170,15 @@ corrections session; the counts are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORR
   Star Laundry's wash floor −29, Sawyer −11, Lakeside −40. The wash floor's 65.8k triangles show
   the barrier's moved opening doesn't let the Service Road draw through (it once added 570k).
 - **The town line** read 644, then 524 and 590 in a second playtest with nothing changed: it varies
-  more than the other views. Its triangles rose 5.9 → 6.6 million since version 49. Hiding Motor Row
-  in that playtest took off about 0.7 million triangles and about 50 draw calls: Commercial Motors,
-  seen in the distance. Hiding Commerce Park took off about 1.2 million and 120.
+  more than the other views. Its triangles rose 5.9 → 6.6 million since version 49. Hiding all of Motor Row
+  in that playtest took off about 0.7 million triangles and about 50 draw calls. The Motor Row
+  section above splits it by site: mostly the Travel Center (about 0.54 million and 39), and
+  Commercial Motors about 0.09 million and 25. Hiding Commerce Park took off about 1.2 million and 120.
 - **From above** read 639, then 611 and 639: about the 600 reference point, as before.
 - **The planning studio** 281 (236 at version 45) is Lakeside's, untouched by the corrections; worth
   watching in the next run.
 - **Memory** (Studio, comparison only): textures 249 MB (264 at version 49); 80,259 instances on
-  the player's side (74,859 at version 49: Commercial Motors and the vehicle library since). 478
+  the player's side (74,859 at version 49: Motor Row's two sites and the vehicle library since). 478
   lights streamed in, 43 casting shadows.
 - **Log:** only Studio's usual data-store notices, the known asset-type notice from an avatar item
   and the "Removed invalid attribute" builder notes.
