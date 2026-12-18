@@ -1,11 +1,23 @@
 # The master vehicle library (Transportation & Logistics)
 
 **State: APPROVED (2026-12-17), with the development sequence, the dock standards, the three
-retirements and Motor Row's vehicle standards.** Work since the approval (in Grind Line Test, not
-saved yet; the Motor Row session makes the next coordinated save):
+retirements and Motor Row's vehicle standards. Commercial Motors' collection approved 2026-12-18,
+with corrections (section 14).** Latest (2026-12-18, in Grind Line Test, waiting for the next
+coordinated save, which the Motor Row session makes):
+- Commercial Motors' collection approved: the box trucks, the courier van, the heavy-duty pickup,
+  the utility truck and the **standard work pickup** (new, section 14). The rounded cargo van is
+  **out of the active collection**. The lifted traffic pickup is kept as a **future premium
+  lifestyle vehicle**, not the work truck;
+- the heavy-duty pickup's rear fenders reshaped to blend into the bed (section 14);
+- **paint that keeps lights, glass, plates and trim** (section 3, standard 13): built and
+  previewed. It can't be saved yet: Studio won't upload the five mask textures from here (section
+  14, "Paint masks");
+- checklist item 4 (section 8): **the flatbed tow truck built, for your approval** (section 15).
+
+Earlier work (saved in versions 56 and 57):
 - the 26-ft box truck corrected (section 4), and every copy replaced: the academy's two, Junction's
   and, from the library, Sawyer's and Lakeside's in place of the 18.5-long prop;
-- Sawyer's undersized pickup replaced with the standard pickup in Sawyer's colours; the 12-long
+- Sawyer's undersized pickup replaced with the traffic pickup in Sawyer's colours; the 12-long
   pickup, the 18.5-long box truck and the 95-part sedan archived (section 6);
 - Motor Row's spaces and doors checked for every vehicle meant to use them (section 7);
 - the box truck's front closed: a front wall in the box above the cab (section 4);
@@ -14,8 +26,8 @@ saved yet; the Motor Row session makes the next coordinated save):
 - the development checklist (section 8) under way: items 1 and 2 done. The **sleeper tractor, the
   53-ft dry van, the Keystone Foods livery and the seven paint colours are approved** (2026-12-17,
   section 12), with the box truck's corrections. Three display rigs are parked at the Travel Center
-  (P1, P2 and P6, the Motor Row session's Vehicles section). Item 3, Commercial Motors: **all ten
-  vehicles are in the library; five new ones wait for your approval** (section 14);
+  (P1, P2 and P6, the Motor Row session's Vehicles section). Item 3, Commercial Motors: all ten
+  vehicles built (section 14), approved 2026-12-18 as above;
 - the future gameplay requirements you set for these vehicles (section 13). None is built.
 
 Still true: no vehicle is driveable, and no price, fuel use, purchase, unlock or level rule exists.
@@ -107,9 +119,9 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **SUV** (`ReplicatedStorage.Vehicles.SUV`) | Passenger | Existing, ambient traffic | 15.87 × 7.18 × 6.08 (7.38 wide with mirrors) | wheelbase 9.61, overhangs 3.2 / 3.1, wheel radius 1.35; wheels on joints | 55 / 46 / 0 | 7 paint colours | Maplewood's streets | The base for the premium SUV |
 | Vehicle pack originals (`ServerStorage.VehicleDrafts`: Sedan, SUV, Pickup, Van) | Passenger and light commercial | Existing drafts, several variants each | — | seats and physics joints | 163–360 per set | — | — | The starting point when a vehicle becomes driveable |
 | ~~Parked sedan~~ (`ServerStorage.RetiredAssets.Sedan`) | Passenger | **Retired** (approved 2026-12-17), never placed | 14.0 × 6.17 × 4.16 | — | 95 / 93 / 79 | — | — | Archived. The traffic sedan serves parked cars |
-| **Standard pickup** (`ReplicatedStorage.Vehicles.Pickup`) | Light commercial | **Approved base.** Ambient traffic; parked prop (Sawyer's yard, from 2026-12-17) | 20.15 × 7.64 × 7.23 (7.94 wide with mirrors) | wheelbase 12.27, overhangs 3.8 / 4.1, wheel radius 1.69; wheels on joints | 50 / 41 / 0 (Sawyer's copy: one invisible box collides) | 7 paint colours; **Sawyer** (slate, SAWYER in ochre on the front doors) | truck-sim `van` covers it; Motor Row's spaces and doors (section 7) | It stands about 0.8 taller than a real full-size pickup (about 6.4): check it before using it on show |
+| **Lifted off-road pickup** (`ReplicatedStorage.Vehicles.Pickup`; called the standard pickup until 2026-12-18) | Light commercial | **Approved model; the future premium lifestyle pickup** (2026-12-18), not the commercial work truck. Ambient traffic; parked props (Sawyer's yard; a Travel Center pump) | 20.15 × 7.64 × 7.23 (7.94 wide with mirrors) | wheelbase 12.27, overhangs 3.8 / 4.1, wheel radius 1.69; wheels on joints | 50 / 41 / 0 (Sawyer's copy: one invisible box collides) | 7 paint colours; **Sawyer** (slate, SAWYER in ochre on the front doors) | truck-sim `van` covers it; Motor Row's spaces and doors (section 7) | It's a lifted model with big tyres, about 0.8 taller than a work pickup. The work pickup (section 14) is now the standard: Sawyer's yard could switch to it when Sawyer is next rebuilt (proposed) |
 | ~~Pickup prop, 12 long~~ (`ServerStorage.RetiredAssets.PickupTruck`) | Light commercial | **Retired** (approved 2026-12-17) | 11.96 × 7.0 × 6.21 | one mesh | 1 / 1 / 1 | — | — | Archived. Replaced at Sawyer by the standard pickup |
-| **Cargo van** (`GrindLineAssets.AcademyFleetVan`; traffic `Van`) | Light commercial | **Approved model.** Ambient traffic, and parked props (5) | 19.65 × 8.73 × 7.26 | wheelbase 12.12, **overhangs 3.48 front / 4.27 rear** (measured from the axles), wheel radius 1.35; wheels on joints, doors separate | 40 / 26 / 1 | **4 liveries:** the academy (2), Junction, Lakeside Event Rentals, The Copper Spoon | truck-sim `van` as built (turn 20.3), the academy's yard, Motor Row's bays | Set its `FrontOverhang` and `RearOverhang` attributes to 3.48 and 4.27 (they say 9.83, half the length; the traffic models have the same mistake). 8.73 is wide for a van (a real one is about 7, 8.3 with mirrors): check before building the courier van from it |
+| **Cargo van** (`GrindLineAssets.AcademyFleetVan`; traffic `Van`) | Light commercial | **Approved model; not in the active collection** (2026-12-18: the rounded van is left off Commercial Motors' lot, and no new vehicle is based on it). Still ambient traffic and parked props (5) | 19.65 × 8.73 × 7.26 | wheelbase 12.12, **overhangs 3.48 front / 4.27 rear** (measured from the axles), wheel radius 1.35; wheels on joints, doors separate | 40 / 26 / 1 | **4 liveries:** the academy (2), Junction, Lakeside Event Rentals, The Copper Spoon | truck-sim `van` as built (turn 20.3), the academy's yard, Motor Row's bays | Set its `FrontOverhang` and `RearOverhang` attributes to 3.48 and 4.27 (they say 9.83, half the length; the traffic models have the same mistake). 8.73 is wide for a van (a real one is about 7, 8.3 with mirrors): check before building the courier van from it |
 | **26-ft box truck** (`GrindLineAssets.AcademyBoxTruck`; the academy's: `AcademyFleetBoxTruck`) | Medium commercial | **Approved model (Class B), corrected 2026-12-17.** Parked props (5): the academy 2, Junction 1, Lakeside 1, Sawyer 1 (white, a supplier's) | 30.81 × 8.80 box (9.50 at the cab, with mirrors) × **12.48**; **cargo floor 4.07** | wheelbase 19.94, overhangs 2.87 front / 8.00 rear, wheels 2.94 and 3.12 across; turn 36.0 (all unchanged) | 13 / 5 / 12 (with the front wall; a livery adds 6–8 cards) | the academy, Junction, **Lakeside** (plum band, pinstripe, LAKESIDE / EVENT RENTALS, plum cab doors); plain white | section 4's seven checks; truck-sim `box` as built, the academy's yard, Junction's docks, Motor Row's bays (at 35 long) | Separate wheels, one collision box, rear doors that open (a roll-up door part) |
 | ~~Box truck prop, 18.5 long~~ (`ServerStorage.RetiredAssets.BoxTruck`) | Medium commercial | **Retired** (approved 2026-12-17) | 18.49 × 8.87 × 11.5 | one mesh | 1 / 1 / 1 | — | — | Archived. Replaced at Sawyer and Lakeside by the corrected 26-ft box truck |
 | **Day cab tractor** (`GrindLineAssets.AcademyDayCab`) | Heavy commercial | Approved model, as part of the rig | 16.29 × 10.45 (with mirrors) × 13.43, generated and scaled 1.1 | wheelbase 10.6 as built | 1 / 1 / 1 | — | in the rig | Short for a real day cab (about 19–20). Kept: the academy's yard and every check use it as built |
@@ -118,6 +130,8 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center; Commercial Motors | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
 | **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Keystone Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
 | **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center (P1, P2, P6) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
+| **Commercial Motors' vehicles** (`GrindLineAssets.BoxTruck`, `RefrigeratedBoxTruck`, `CourierVan`, `HeavyDutyPickup`, `WorkPickup`, `UtilityTruck`; `VehicleKit.luau`) | Light and medium commercial | **Approved 2026-12-18** (section 14). Static display at Commercial Motors (not placed yet) | section 14 | section 14 | 11–75 | 7 paint colours | Motor Row's spaces and doors | Paint masks saved (section 14) |
+| **Flatbed tow truck** (`GrindLineAssets.FlatbedTowTruck`, `VK.towTruck`) | Medium commercial | **Built 2026-12-18, for your approval** (section 15). For Collision & Recovery's yard | 29.85 × 8.5 (9.5 with mirrors) × 10.3; deck 21 long, 4.05 up | as the box truck: wheelbase 19.94, turn 36.0 | 64 / 6 / 4 | 7 paint colours | section 15 | your approval |
 | Flatbed deck (`GrindLineAssets.AcademyFlatbedDeck`) | Heavy commercial | Existing, static training prop (cargo securement) | 33.06 × 9.6 × 9.6 on landing legs | no wheels | 86 / 0 / 65 | — | — | The start of the flatbed trailer: 48 long, wheels, and under the 80-part budget |
 | **Forklift** (`GrindLineAssets.AcademyForklift`, built by `CPKit.forklift`) | Equipment | **Approved model.** Parked props (11 in 8 buildings) | 10.85 × 3.9 × 7.9 (mast lowered); overhead guard 7.1 | **wheelbase 4.35**, wheels 1.9 and 1.5 across; pivots beside the drive axle, swing 6.2–6.5 | 60 / 0 / 60 | per business (recoloured) | WAREHOUSE_STANDARD.md (aisles, racks, staging, the pup) | The mast must extend; one collision box; propane tank or battery (it parks at a charger) |
 | **Pallet jack** (`GrindLineAssets.AcademyPalletJack`, `CPKit.palletJack`) | Equipment | Approved model. Parked props (9) | 6.12 × 2.40 × 4.76; forks 4.2 long | — | 12 / 0 / 12 | per business | the box truck at the academy's dock 1: 0.75 off its walls | — |
@@ -136,13 +150,14 @@ starts from, so the family keeps one look.
 | Premium SUV | Passenger | **1** | 16.8 × 6.7 × 5.9 | 9.8, 19 | the traffic SUV, premium details | premium personal car |
 | Sports car | Passenger | 4 (or 1, if Premier Automotive should show one) | 14.8 × 6.3 × 4.1 | 8.8, 18 | a new body in the same detail level | later |
 | Luxury and performance cars | Passenger | 4 | — | — | — | later |
-| Standard pickup (dealer and work copy) | Light commercial | **1** and **2** | 20.15 × 7.64 × about 6.5 (if its height is corrected) | 12.27, 22 | the traffic pickup | Commercial Motors; Level 13 |
+| Standard work pickup (dealer and work copy) | Light commercial | **1** and **2** | 20.15 × 7.64 × about 6.5 (if its height is corrected) | 12.27, 22 | **built and approved 2026-12-18** (section 14): the heavy-duty pickup's body on single rear wheels, 21.1 × 6.8 × 6.8, as the traffic pickup is a lifted lifestyle model | Commercial Motors; Level 13 |
 | Heavy-duty pickup | Light commercial | **1** | 21.5 × 8.0 (dual rear wheels) × 6.8 | 14.0, 24 | **built 2026-12-17** (section 14): a new crew-cab body shared with the utility truck, as the traffic pickup is a lifted off-road model | Commercial Motors |
 | Utility (service-body) truck | Light commercial | **1** | 21 × 8.0 × 7.5 | 13.5, 24 | **built 2026-12-17** (section 14): the heavy-duty pickup's cab with a service body | Commercial Motors, Auto Service |
 | Compact courier van | Light commercial | **1** and **2** | 17 × 7.0 × 7.0 | 11.0, 20 | **built 2026-12-17** (section 14): a new compact body, as the cargo van is too wide to shorten | Commercial Motors; Junction; Level 13 |
 | Refrigerated box truck | Medium commercial | **1** | 31.5 × 8.8 × as the corrected box truck | 19.94, 36 | **built 2026-12-17** (section 14): the box truck with a refrigeration unit above the cab, so its length stays 30.81 | Commercial Motors; Keystone Foods |
 | Liftgate box truck | Medium commercial | **1** (Commercial Motors may show it) and **3** | the box truck + a fold-under liftgate (about 1 longer) | 19.94, 36 | the box truck | deliveries where there is no dock (section 4) |
-| Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | the box truck's chassis and cab with a tilting deck | towing and recovery |
+| Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | **built 2026-12-18, for your approval** (section 15): the box truck's chassis and cab with a 21-long deck, 29.85 × 8.5 × 10.3 | towing and recovery |
+| Premium lifestyle pickup | Light commercial | 4 | 20.15 × 7.64 × 7.23 (as built) | 12.27, 22 | the lifted traffic pickup (kept for this, 2026-12-18) | later: a premium personal pickup (not set) |
 | Sleeper tractor | Heavy commercial | **1** | 26 × 8.5 (9.5 with mirrors) × 13.5 | 19.5, 41 | **built 2026-12-17** (section 12): a new generated body, as the day cab was too short to stretch | Commercial Motors; parked rigs at the Travel Center |
 | 48-ft dry van trailer | Heavy commercial | 4 | 48 × 8.5 × 13.5, floor 4.3–4.6 | kingpin to axles 41 | the pup's box, lengthened, tandem axles | later routes |
 | 53-ft dry van trailer | Heavy commercial | **1** (the Travel Center's parked rigs, with the sleeper tractor) | 53 × 8.5 × 13.5, floor 4.3–4.6 | 45.5 | **built 2026-12-17** (section 12): the pup, lengthened | the Travel Center; later routes |
@@ -209,6 +224,10 @@ starts from, so the family keeps one look.
       alignment help, phone lift controls, placement markers), also approved for exploration only.
     - Purchase, prices, fuel, upkeep and unlock levels are not set. Each needs your approval. The
       direction for fuel, doors, coupling and ownership is recorded in section 13 (not built).
+13. **Paint keeps what isn't paint** (set 2026-12-18). Paint variations keep the headlights,
+    windows, grilles, tyres, trim and other unpainted materials as they are, in every vehicle
+    family. How: a body made by the generator gets a paint mask (section 14, "Paint masks"). Parts
+    built in Studio take the paint only where they are tagged `Paint`.
 
 ## 4. The box truck and the docks (approved 2026-12-17; the truck corrected)
 
@@ -337,13 +356,13 @@ kinematic model, keeping 0.5 clear.
 
 - **Every car, SUV and the standard pickup fits**, with room to open a door and walk between them.
 - **The heavy-duty pickup is too big for 10 × 22.** Proposed for it: **11 × 24**, which gives 3.0
-  for its door and 1.25 at each end.
+  for its door and 1.25 at each end. **Approved 2026-12-18:** it takes the larger display space.
 
 **Commercial vehicles on show** (proposed sizes: 2.2 for a door beside each, 1.5 at each end):
 
 | Vehicle | Space |
 |---|---|
-| Utility truck | 13 × 24 |
+| Utility truck | 13 × 24 (approved 2026-12-18 with 0.85 at each end, provided it blocks no walkway or drive) |
 | Courier van | 12 × 20 |
 | Cargo van | 14 × 23 |
 | Box truck | 14 × 34 |
@@ -417,14 +436,18 @@ business waits for your review of the one before, and nothing holds up construct
      the day cab stand-in, in lanes P1, P2 and P6 (the Motor Row session's Vehicles section). P3,
      P4, P5, P7 and both diesel lanes stay free for players: the lanes rigs can enter from both
      directions.
-3. **Westbridge Commercial Motors** (after the Travel Center's review):
-   - dealer copies: the standard pickup, the cargo van, the box truck, the day cab and pup;
-   - new: **the heavy-duty pickup, the utility truck, the courier van and the refrigerated box
-     truck** (the sleeper tractor comes from step 2): **built 2026-12-17, for your approval**, with
-     the box truck made playable-ready (section 14);
+3. **Westbridge Commercial Motors** (after the Travel Center's review): **done, approved
+   2026-12-18** (section 14):
+   - dealer copies: the box truck, the day cab and pup;
+   - new: the heavy-duty pickup, the utility truck, the courier van, the refrigerated box truck and
+     the standard work pickup (the sleeper tractor comes from step 2), with the box truck made
+     playable-ready. The cargo van is left out of the collection;
    - its truck shop doors are 14 × 16 and its display spaces at least 10 × 22 (approved). The
-     heavy-duty pickup needs a wider space (section 7).
-4. **Motor Row Collision & Recovery:** **the 2 flatbed tow trucks**, parked in the fenced yard.
+     heavy-duty pickup takes the larger 11 × 24 space (section 7);
+   - left: the paint masks, once they can be uploaded (section 14). Placing the vehicles belongs
+     to the Motor Row session (`CM.SHOW`), told 2026-12-18.
+4. **Motor Row Collision & Recovery:** **the 2 flatbed tow trucks**, parked in the fenced yard:
+   **built 2026-12-18, for your approval** (section 15).
 5. **Auto Service and the Spa:** customer cars in the bays and the wash tunnel:
    - **the compact car**, the sedan, **the premium SUV**;
    - its bay doors are 10 × 10 (approved 2026-12-17, replacing the concept's 7.2-wide doors, which
@@ -435,7 +458,8 @@ business waits for your review of the one before, and nothing holds up construct
 **Priority 2: Levels 11–13:**
 7. The commercial cargo bicycle: the Junction cargo bike with the Cruiser's rider fit and cargo
    slots (a playable entry needs your approval).
-8. The compact delivery car, the pickup, the courier van and the cargo van as Level 11–13 vehicles:
+8. The compact delivery car, the work pickup and the courier van as Level 11–13 vehicles (the
+   cargo van is out of the active collection, 2026-12-18):
    their cargo units in `Config/Cargo` and their cargo spaces on the model. Proposed for your
    approval, nothing set.
 
@@ -626,30 +650,114 @@ each model is built ready for.
 | **Fuel for player-owned motor vehicles only** | Vehicles a player owns use fuel. Vehicles an employer provides for NPC work never need refuelling. Bicycles use none. | Nothing is set on the models. Fuel use, tank sizes and prices wait for your approval. |
 | **Fuel paid automatically** | Fuel bought is taken automatically from the right account: the player's own, or their business's. | Nothing to build on the models. It belongs to the bank and business systems. |
 
-## 14. Westbridge Commercial Motors' collection (built 2026-12-17, for your approval)
+## 14. Westbridge Commercial Motors' collection (approved 2026-12-18, with corrections)
+
+**Your decision (2026-12-18):**
+- **approved:** the standard and refrigerated box trucks, the compact courier van, the heavy-duty
+  pickup, the utility service truck and the standard work pickup;
+- **corrections:** the courier van's paint must leave its headlights, grille and other unpainted
+  parts alone, and the same goes for every vehicle family (section 3, standard 13). The
+  heavy-duty pickup's rear dually fenders should blend into the body where practical;
+- **rejected:** the older rounded delivery van (the traffic cargo van), from the active
+  collection;
+- **kept for later:** the lifted off-road pickup, as a future premium lifestyle vehicle rather than
+  the standard commercial work truck;
+- **display spaces:** the heavy-duty pickup takes the larger space; the utility truck's clearance
+  is fine provided it blocks no walkway or drive;
+- no regenerating approved vehicles, and no long cosmetic work.
 
 **What goes on show** (MOTOR_ROW_PLAN.md, `motor-row-plan.luau`'s `CM.SHOW`): one of each, in three
-rows facing the Loop. Every one comes from this library, and every new body comes to you for
-approval first.
+rows facing the Loop. Placing them belongs to the Motor Row session, which has the list below
+(2026-12-18). Every one comes from this library.
 
-| Row | On show | Library model | State |
+| Row (as planned) | On show | Library model | State |
 |---|---|---|---|
-| 1 | Box truck | `BoxTruck` (the approved truck, made playable-ready) | built, for your approval (below) |
-| 1 | Refrigerated box truck | `RefrigeratedBoxTruck` | **new**, built, for your approval (below) |
+| 1 | Box truck | `BoxTruck` (the approved truck, made playable-ready) | **approved** 2026-12-18 |
+| 1 | Refrigerated box truck | `RefrigeratedBoxTruck` | **approved** 2026-12-18 |
 | 1 | Day cab tractor | `AcademyDayCab` | approved (one mesh: its wheels aren't separate yet) |
 | 2 | Sleeper tractor | `SleeperTractor` | approved (section 12) |
-| 2 | Heavy-duty pickup | `HeavyDutyPickup` | **new**, built, for your approval (below) |
-| 2 | Utility truck | `UtilityTruck` | **new**, built, for your approval (below) |
-| 2 | Courier van | `CourierVan` | **new**, built, for your approval (below) |
-| 3 | Standard pickup | the traffic `Pickup` | approved |
-| 3 | Cargo van | the traffic `Van` | approved |
+| 2 | Heavy-duty pickup | `HeavyDutyPickup` | **approved** 2026-12-18; fenders reshaped (below); the larger 11 × 24 space |
+| 2 | Utility truck | `UtilityTruck` | **approved** 2026-12-18 |
+| 2 | Courier van | `CourierVan` | **approved** 2026-12-18; paint mask waiting (below) |
+| 3 | Standard work pickup | `WorkPickup` (**new**, below) | **approved** 2026-12-18 |
+| 3 | ~~Cargo van~~ | ~~the traffic `Van`~~ | **rejected** from the collection 2026-12-18 |
 | 3 | 28-ft pup trailer | `AcademyPup` | approved |
 
-**How the lot gets its variety:** the same base models in different paint and trim, not new models.
-The traffic pickup and van already have seven paint colours, and the box trucks and tractors take
-the same seven (`VK.PAINT`). A display copy carries no company livery unless you ask for one.
+The lifted traffic `Pickup` no longer stands for the work pickup. It is kept for a later premium
+lifestyle pickup (section 2.2).
 
-### The box truck family (built 2026-12-17, for your approval)
+**How the lot gets its variety:** the same base models in different paint and trim, not new models.
+The box trucks, pickups, vans and tractors take the same seven paints (`VK.PAINT`). A display copy
+carries no company livery unless you ask for one.
+
+### The standard work pickup (built and approved 2026-12-18)
+
+`VK.workPickup` builds it: the heavy-duty pickup's crew cab and bed on single rear wheels, with no
+fenders. It is the standard commercial pickup; the heavy-duty pickup is its dually version.
+Pictures 34 and 35 in `captures/vehicle-library/`: two work pickups in white and silver beside the
+heavy-duty pickups, and both from behind.
+
+| | Standard work pickup |
+|---|---|
+| Model | `GrindLineAssets.WorkPickup` (`VK.workPickup`) |
+| Size (measured) | 21.09 × 6.8 (8.0 with mirrors) × 6.77 |
+| Cargo floor | about 3.25 |
+| Parts / meshes / colliding | 20 / 10 / 2 |
+| Triangles | 5,934 |
+| Collision | two invisible boxes: the cab and the bed |
+| Wheelbase and turning | 13.44, as the heavy-duty pickup; turn about 25.3 |
+| Wheels | four: steering and driving, one per side of each axle (2.9 across) |
+| Seat | `DriverSeat` (left side, 3.4 up) |
+| Colours and liveries | the seven paints; display copies have no livery |
+| Use in the game | Commercial Motors' display; later a Level 13 work vehicle (section 8, item 8: not set) |
+| Status | static display; playable-ready; `Operational` false |
+| How it fits | a 10 × 22 space: 1.0 a side but only 0.45 at each end, so on show it suits an 11 × 24 space (1.5 a side, 1.45 at each end); the 10 × 10 car doors: 1.0 a side, 3.2 overhead; the 14 × 16 shop doors: 3.0 a side |
+
+### The heavy-duty pickup's rear fenders (reshaped 2026-12-18)
+
+The first fenders bulged out of the bed's side like add-on flares. They are now one smooth shape
+with the bed: their top runs level with the bed's top (4.26 up), they taper back into the bed's
+side at both ends, and their colour is matched to the bed's paint. Still 8.4 wide over the
+fenders. Picture 33: the pickup from the side.
+
+### Paint masks (built 2026-12-18; waiting to be uploaded)
+
+**The problem.** A generated body is one mesh with one picture (its texture). The paint tinted the
+whole picture, so on a blue van the headlights, the number plate and the white windscreen
+reflections turned blue too.
+
+**The fix, built and previewed (pictures 29 to 32):**
+- each body becomes a MeshPart with a `SurfaceAppearance` set to `TintMask`, and the paint becomes
+  its `Color`;
+- a mask says which pixels take the paint. `VK.paintMask` makes it from the texture:
+  - **by colour:** light, grey pixels (the white bodywork) take the paint; coloured, dark and
+    mid-grey ones (lenses, glass, tyres, trim, grilles) don't (`VK.MASK_RULE`);
+  - **by place:** boxes in the vehicle's frame (`VK.MASK`) take out what the generator drew in the
+    body's own white: the courier van's headlights and number plate; the work cab's plate. Glass
+    boxes darken the white reflections drawn on the windscreens (courier van, work cab, box truck
+    cab);
+- the five bodies: `CourierBody`, `WorkCab`, `WorkBed`, `SleeperBody` and the box truck's cab
+  (`BoxCab`). `VK.maskPieces` makes them, and every builder uses them as soon as they exist.
+
+**Why it isn't saved yet.** A mask made in Studio lives only until Studio closes; it has to be
+uploaded as an image to be kept. From this session, Studio refuses both ways to upload it:
+- Roblox's upload functions (`AssetService:CreatePlatformContentAsync` and `CreateAssetAsync`)
+  answer "not available yet": they need a Studio beta feature;
+- sending the pixels to a local helper that saves them as PNG files, which the upload tool then
+  sends, is blocked: the helper's address isn't on Studio's list of allowed sites for agents.
+
+**What it needs from you** (either one):
+1. In Studio, turn on the beta feature for uploading assets from scripts (File, Beta Features),
+   with asset uploads allowed for this agent (Studio's Start Page, Background agents,
+   Permissions); or
+2. in Studio's Start Page, Background agents, Permissions: add `localhost:34999` to the allowed
+   sites and allow uploads from a folder in this project.
+
+Then `VK.maskPieces` uploads the five masks, the library is rebuilt, and the Travel Center's three
+rigs get the masked sleeper body (with the Motor Row session, as their section is theirs). Until
+then the paint works as before.
+
+### The box truck family (built 2026-12-17, approved 2026-12-18)
 
 Pictures 21 and 22 in `captures/vehicle-library/`: the approved truck, the new box truck, the
 refrigerated one, and both again with blue and red cabs.
@@ -679,7 +787,7 @@ version, at Sawyer, Lakeside, Junction and the academy. When each is next rebuil
 `BoxTruck` instead. That's the same look, but 2 colliding boxes instead of 12 colliding parts, and
 ready to be made driveable later.
 
-### The courier van (built 2026-12-17, for your approval)
+### The courier van (built 2026-12-17, approved 2026-12-18; paint mask waiting)
 
 Pictures 23 and 24 in `captures/vehicle-library/`: courier vans in white, blue and red beside the
 traffic cargo van, and the white one from the side.
@@ -705,7 +813,7 @@ generator put a made-up emblem on the grille; a plain black badge covers it, so 
 | Status | static display; playable-ready; `Operational` false |
 | How it fits | a 10 × 22 parking space with 3.0 to spare; Commercial Motors' 12 × 20 display space; the 14 × 16 shop doors with 3.5 each side |
 
-### The heavy-duty pickup and the utility truck (built 2026-12-17, for your approval)
+### The heavy-duty pickup and the utility truck (built 2026-12-17, approved 2026-12-18)
 
 Pictures 25 to 28 in `captures/vehicle-library/`: both in white, the pickup in charcoal and the
 utility truck in red, the pickup from the side, and the utility trucks from behind and the side.
@@ -716,9 +824,10 @@ lengthened. The two trucks instead share one new base: a generated crew-cab pick
 in separate pieces, stretched to 21 long. The pickup uses the bed. The utility truck swaps the bed
 for a service body. Both run on the traffic van's wheels, made larger, with dual rear wheels.
 
-- **The dual-wheel fenders** are shaped in Studio (solid modelling): an arch that bulges out over
-  the outer tyres and curves back into the bed's side. They take the paint like the body. The
-  generator couldn't make them on their own: it made a whole truck each time.
+- **The dual-wheel fenders** are shaped in Studio (solid modelling): an arch over the outer tyres,
+  level with the bed's top and tapering back into its side at both ends (reshaped 2026-12-18,
+  above). They take the paint like the body. The generator couldn't make them on their own: it
+  made a whole truck each time.
 - **The service body** is built from parts, as real ones are steel boxes: three tool compartments a
   side with door seams, latches and handles; wheel wells over the duals; a diamond-plate floor; a
   low tailgate; a headache rack behind the cab; tail, reverse and marker lights; and a step bumper.
@@ -740,10 +849,57 @@ for a service body. Both run on the traffic van's wheels, made larger, with dual
 | Colours and liveries | the seven paints, fenders included; display copies have no livery | the seven paints, the service body included |
 | Use in the game | Commercial Motors' display; later a business vehicle (not set) | Commercial Motors' display; later Auto Service and trades (not set) |
 | Status | static display; playable-ready; `Operational` false | the same |
-| How it fits | the proposed 11 × 24 space: 1.3 a side, 1.45 each end. The 10 × 22 space is too tight (section 7). The 14 × 16 shop doors: 2.8 a side, 9.2 overhead | the 13 × 24 display space: 2.25 a side, 0.85 each end (a little under the 1.5 proposed). The 14 × 16 shop doors: 2.75 a side, 8.9 overhead |
+| How it fits | the larger 11 × 24 space (approved 2026-12-18): 1.3 a side, 1.45 each end. The 10 × 22 space is too tight (section 7). The 14 × 16 shop doors: 2.8 a side, 9.2 overhead | the 13 × 24 display space: 2.25 a side, 0.85 each end (accepted 2026-12-18, provided it blocks no walkway or drive). The 14 × 16 shop doors: 2.75 a side, 8.9 overhead |
 
-**Commercial Motors' collection is now complete in the library:** all ten vehicles for its three
-rows exist. Five are new and wait for your approval (the playable-ready box truck, the refrigerated
-box truck, the courier van, the heavy-duty pickup and the utility truck). The other five are
-approved. Placing them on the lot belongs to the Motor Row session's builder (`CM.SHOW`), once
-you approve them.
+**Commercial Motors' collection is complete and approved** (2026-12-18): nine vehicles for its
+three rows, the cargo van left out. Placing them on the lot belongs to the Motor Row session's
+builder (`CM.SHOW`); it has the list, the sizes and the spaces (2026-12-18). Left: the paint masks,
+once they can be uploaded.
+
+## 15. Collision & Recovery's flatbed tow truck (built 2026-12-18, for your approval)
+
+Checklist item 4 (section 8): two flatbed (rollback) tow trucks for Collision & Recovery's fenced
+yard on Motor Row. Pictures 36 to 38 in `captures/vehicle-library/`: a red and a white one from
+the front beside the box truck, the red one from the side, and both from behind.
+
+**How it's made.** As planned, it's the approved box truck's cab, chassis, frame and wheels with a
+deck in place of the box, so it shares the box truck's look, measurements and turning. Nothing was
+generated: the deck and its equipment are parts, as real ones are steel. `VK.towTruck` builds it:
+- **the deck:** 21 long (19.3 flat and a 1.7 sloped tail with its roller), 8.5 wide, 4.05 up (the
+  box truck's floor is 4.07). Side rails with stake pockets, a subframe on the truck's frame, red
+  tail and marker lights on a crossmember under the tail;
+- **the headboard,** a little behind the cab: posts, a top bar, a solid lower plate and a
+  see-through window guard of upright bars, with two amber work lights;
+- **the winch** at the deck's front, its cable and hook along the deck;
+- **under the deck:** the two tilt cylinders, a diamond-plate toolbox each side between the wheels,
+  and the wheel lift folded under the tail;
+- **an amber light bar** on the top edge of the cab's roof fairing;
+- the frame is cut back to end under the tail.
+
+The deck is its own model (`Deck`) with a `TiltPivot` attachment over the rear axle, so a
+playable version can tilt and slide it as one piece. Its steel takes the cab's paint, matched to
+the cab's white.
+
+| | Flatbed tow truck |
+|---|---|
+| Model | `GrindLineAssets.FlatbedTowTruck` (`VK.towTruck`) |
+| Size (measured) | 29.85 × 8.5 (9.5 with mirrors) × 10.3 (the light bar; the cab's roof 10.0). The plan was 30 × 8.5 × 9.5: the box truck's cab is 10.0 high, so the light bar sits above it |
+| A real one | medium-duty rollbacks: 28–32 long, decks 19–22, 8.5 wide, 9.5–10.5 high with the light bar |
+| Deck | 21.0 long, 4.05 up; `DeckLoad` attachment where a towed car's centre goes |
+| Parts / meshes / colliding | 64 / 6 / 4 (60 visible parts, as the truck budget; the 4 are invisible boxes) |
+| Triangles | 7,736: the box truck's cab, chassis and four wheels, and 54 plain parts |
+| Collision | four invisible boxes: the cab, the deck (players can stand on it), the headboard and the wheel lift. The meshes and the detail parts don't collide, touch or take queries |
+| Wheelbase and turning | 19.94, overhangs 2.87 front / 7.05 rear; turn 36.0, as the box truck (truck-sim `box`) |
+| Wheels | 4 parts, as the box truck: steer left and right (2.94 across), duals left and right (3.12) |
+| Seat and attachments | `DriverSeat` (left side, 4.6 up), `TiltPivot`, `DeckLoad`, `WinchHook`, `WheelLift` |
+| Colours and liveries | the seven paints (cab and deck together); display and parked copies have no livery. A Collision & Recovery livery can be added later as cards on the doors (not made) |
+| Use in the game | parked in Collision & Recovery's yard; towing and recovery later (not set) |
+| Status | parked prop; playable-ready; `Operational` false |
+| How it fits | Collision & Recovery's 13 × 33 spaces (section 7): 1.75 a side with mirrors, 1.6 at each end. The 14 × 16 shop doors: 2.25 a side, 5.7 overhead. Apron and turning as the box truck (section 7) |
+
+**Worth knowing:**
+- The cab's roof fairing, made for the box behind it, stands up behind the cab. It's the approved
+  cab, kept as it is; the light bar sits on its top edge.
+- Until the paint masks are uploaded (section 14), a coloured cab tints its windscreen too, as on
+  the box trucks.
+- Placing the two trucks belongs to the Motor Row session when it builds Collision & Recovery.

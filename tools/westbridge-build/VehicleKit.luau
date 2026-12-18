@@ -17,34 +17,43 @@
 --                              opts.paint for the cab
 --   VK.courierVan(opts)        the compact courier van; opts.paint, opts.livery
 --   VK.heavyDutyPickup(opts)   the crew-cab pickup with dual rear wheels; opts.paint, opts.livery
+--   VK.workPickup(opts)        the standard work pickup: the same cab and bed on single rear wheels
 --   VK.utilityTruck(opts)      the same cab with a service body; opts.paint, opts.livery
+--   VK.towTruck(opts)          the flatbed (rollback) tow truck on the box truck's cab and chassis
 --   VK.makeFlares(VP)          makes the pickup's fenders (FlareL/R) in VP by solid modelling
+--   VK.paintMask(...)          a body's texture with its alpha marking the paintwork (VK.MASK)
+--   VK.maskPieces(VP)          makes and uploads the bodies' paint masks; remakes the bodies with them
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
---                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup and UtilityTruck
+--                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
+--                              UtilityTruck and FlatbedTowTruck
 -- Every model is built at the origin: its pivot on the ground under its middle, its front to -Z.
 -- Place it with PivotTo.
 --
 -- The pieces (GrindLineAssets.VehicleParts, made 2026-12-17):
---   SleeperBody     the cab and sleeper: a Part with a SpecialMesh, from a Studio-generated tractor
---                   with its proportions corrected (x 1.28, to 13.5 high and 26 long). Its texture is
---                   white; paint tints it through the mesh's VertexColor. `Mount` is its place.
+--   SleeperBody     the cab and sleeper, from a Studio-generated tractor with its proportions
+--                   corrected (x 1.28, to 13.5 high and 26 long). `Mount` is its place.
 --   SleeperChassis  the frame, fuel tanks, steps and fifth wheel, generated with the body; scaled so
 --                   the fifth wheel's top is 4.25 (a 53-ft van's floor then sits at 4.5)
 --   SteerL/R, DualL/R  the 26-ft box truck's approved wheels, cut per side, 3.44 across (11R22.5);
 --                   `AxleOffset` is each half's place from its axle's centre
---   CourierBody     the courier van: a Part with a SpecialMesh from a Studio-generated compact van,
---                   scaled 1.14 / 1.04 / 1.50 to 17 long and 7 high; `Mount` is its place
+--   CourierBody     the courier van, from a Studio-generated compact van, scaled 1.14 / 1.04 / 1.50
+--                   to 17 long and 7 high; `Mount` is its place
 --   VanWheelL/R     the traffic van's wheels (tyre and rim), 2.18 across, their pivots at the hub
---   WorkCab, WorkBed  the heavy-duty pickup's cab and bed: Parts with SpecialMeshes from a
---                   Studio-generated crew-cab pickup, scaled 1.0 / 1.15 / 1.6 to 21 long
+--   WorkCab, WorkBed  the pickups' cab and bed, from a Studio-generated crew-cab pickup, scaled
+--                   1.0 / 1.15 / 1.6 to 21 long
+--   BoxCab          the box truck's cab (AcademyBoxTruck's), at its place in the box truck
 --   FlareL/R        the pickup's dual-wheel fenders (VK.makeFlares)
+-- The five painted bodies are MeshParts with a SurfaceAppearance (AlphaMode TintMask): its colour map
+-- is the body's texture with a paint mask in the alpha (VK.paintMask), so paint tints the bodywork
+-- only, and the lights, glass, plates, grilles, tyres and trim keep their own colours. `Mesh`,
+-- `Texture` and `PaintMask` keep the asset ids (made 2026-12-18).
 -- The 53-ft van is the approved 28-ft pup (GrindLineAssets.AcademyPup) lengthened: its box, floor,
 -- frame, gear, suspension and rear, with the tandem slid to 45.5 behind the kingpin (WB-67).
 local VK = {}
 local V = Vector3.new
 
--- Paint (multiplies the white textures: glass, tyres and the dark trim stay dark; plain parts
--- tagged `PaintBase` take that colour times the paint).
+-- Paint: a body's SurfaceAppearance tints its masked paintwork (a Part with a SpecialMesh, the old
+-- way, tints its whole texture); plain parts tagged `PaintBase` take that colour times the paint.
 VK.PAINT = {
 	White = V(1, 1, 1),
 	Silver = V(0.8, 0.82, 0.85),
@@ -147,9 +156,12 @@ function VK.paint(m, paint)
 	local c = if typeof(paint) == "Vector3" then paint else (VK.PAINT[paint] or VK.PAINT.White)
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("Paint") then
+			local sa = d:FindFirstChildWhichIsA("SurfaceAppearance")
 			local sm = d:FindFirstChildWhichIsA("SpecialMesh")
 			local base = d:GetAttribute("PaintBase")
-			if sm then
+			if sa then
+				sa.Color = Color3.new(c.X, c.Y, c.Z)
+			elseif sm then
 				sm.VertexColor = c
 			elseif base then
 				d.Color = Color3.new(base.R * c.X, base.G * c.Y, base.B * c.Z)
@@ -157,6 +169,199 @@ function VK.paint(m, paint)
 		end
 	end
 	m:SetAttribute("Paint", if typeof(paint) == "string" then paint else "Custom")
+end
+
+-- Paint masks (2026-12-18). Which of a body's texture takes the paint: its light grey pixels (the
+-- white bodywork) do, by colour (VK.MASK_RULE: coloured, dark and mid-grey pixels don't, so lights'
+-- lenses, glass, tyres and the dark trim keep their colours). The boxes (in the vehicle's frame) take
+-- out what the generator drew in the body's own white: headlights, number plates. A glass box also
+-- darkens the white reflections drawn on a windscreen to the glass's tone; `maxUp` leaves out the
+-- flatter faces in it (the bonnet's back edge, the roof's front).
+local function mirrored(list)
+	local out = {}
+	for _, b in list do
+		out[#out + 1] = b
+		if b.mirror then
+			out[#out + 1] = { lo = V(-b.hi.X, b.lo.Y, b.lo.Z), hi = V(-b.lo.X, b.hi.Y, b.hi.Z), glass = b.glass, maxUp = b.maxUp }
+		end
+	end
+	return out
+end
+VK.MASK_RULE = { lum0 = 0.5, lum1 = 0.6, sat0 = 0.1, sat1 = 0.16 }
+VK.MASK = {
+	CourierBody = mirrored({
+		{ lo = V(1.25, 2.6, -8.7), hi = V(2.3, 3.07, -7.0), mirror = true }, -- headlight, by the grille
+		{ lo = V(2.3, 2.7, -8.7), hi = V(3.3, 3.2, -6.8), mirror = true }, -- headlight, round the corner
+		{ lo = V(-1.0, 1.1, -8.8), hi = V(1.0, 2.3, -8.0) }, -- the front plate
+		{ lo = V(-2.75, 4.35, -7.3), hi = V(2.75, 5.95, -4.6), glass = true, maxUp = 0.9 }, -- the windscreen
+	}),
+	WorkCab = {
+		{ lo = V(-0.9, 1.3, -10.9), hi = V(0.9, 2.4, -10.0) }, -- the front plate
+		{ lo = V(-2.5, 4.5, -5.6), hi = V(2.5, 6.5, -2.2), glass = true, maxUp = 0.9 }, -- the windscreen
+	},
+	WorkBed = {},
+	SleeperBody = {},
+	BoxCab = {
+		{ lo = V(-3.15, 5.3, -15.5), hi = V(3.15, 8.85, -13.8), glass = true, maxUp = 0.9 }, -- the windscreen
+	},
+}
+
+-- The texture of a mesh (both asset ids) with the paint mask in its alpha, as an EditableImage.
+-- `scale` takes the mesh's own size to the body's, `frame` is the body's place in the vehicle.
+function VK.paintMask(meshId, texId, scale, frame, boxes, rule)
+	local AS = game:GetService("AssetService")
+	rule = rule or VK.MASK_RULE
+	local em = AS:CreateEditableMeshAsync(Content.fromUri(meshId))
+	local img = AS:CreateEditableImageAsync(Content.fromUri(texId))
+	local W, H = img.Size.X, img.Size.Y
+	local buf = img:ReadPixelsBuffer(Vector2.zero, img.Size)
+	local function ramp(x, a, b) return math.clamp((x - a) / (b - a), 0, 1) end
+	for i = 0, W * H - 1 do
+		local o = i * 4
+		local r, g, b = buffer.readu8(buf, o), buffer.readu8(buf, o + 1), buffer.readu8(buf, o + 2)
+		local hi, lo = math.max(r, g, b), math.min(r, g, b)
+		local sat = if hi > 0 then (hi - lo) / hi else 0
+		local a = ramp((r + g + b) / 765, rule.lum0, rule.lum1) * (1 - ramp(sat, rule.sat0, rule.sat1))
+		buffer.writeu8(buf, o + 3, math.floor(a * 255 + 0.5))
+		if i % 262144 == 262143 then task.wait() end
+	end
+	if boxes and #boxes > 0 then
+		local mn, mx = Vector3.one * 1e9, -Vector3.one * 1e9
+		for _, v in em:GetVertices() do
+			local p = em:GetPosition(v)
+			mn = mn:Min(p)
+			mx = mx:Max(p)
+		end
+		local c = (mn + mx) / 2
+		local function inside(p, b)
+			return p.X >= b.lo.X and p.X <= b.hi.X and p.Y >= b.lo.Y and p.Y <= b.hi.Y and p.Z >= b.lo.Z and p.Z <= b.hi.Z
+		end
+		for _, f in em:GetFaces() do
+			local vs, uvs = em:GetFaceVertices(f), em:GetFaceUVs(f)
+			if #vs == 3 and #uvs == 3 then
+				local P, lo3, hi3 = {}, Vector3.one * 1e9, -Vector3.one * 1e9
+				for k = 1, 3 do
+					P[k] = frame * ((em:GetPosition(vs[k]) - c) * scale)
+					lo3 = lo3:Min(P[k])
+					hi3 = hi3:Max(P[k])
+				end
+				local near = {}
+				local n = (P[2] - P[1]):Cross(P[3] - P[1])
+				local up = if n.Magnitude > 1e-9 then math.abs(n.Unit.Y) else 0
+				for _, b in boxes do
+					if hi3.X >= b.lo.X and lo3.X <= b.hi.X and hi3.Y >= b.lo.Y and lo3.Y <= b.hi.Y and hi3.Z >= b.lo.Z and lo3.Z <= b.hi.Z
+						and not (b.maxUp and up > b.maxUp) then
+						near[#near + 1] = b
+					end
+				end
+				if #near > 0 then
+					local U = {}
+					for k = 1, 3 do
+						local uv = em:GetUV(uvs[k])
+						U[k] = Vector2.new(uv.X * W, uv.Y * H)
+					end
+					local d = (U[2].Y - U[3].Y) * (U[1].X - U[3].X) + (U[3].X - U[2].X) * (U[1].Y - U[3].Y)
+					if math.abs(d) > 1e-9 then
+						local x0 = math.max(0, math.floor(math.min(U[1].X, U[2].X, U[3].X)) - 1)
+						local x1 = math.min(W - 1, math.ceil(math.max(U[1].X, U[2].X, U[3].X)) + 1)
+						local y0 = math.max(0, math.floor(math.min(U[1].Y, U[2].Y, U[3].Y)) - 1)
+						local y1 = math.min(H - 1, math.ceil(math.max(U[1].Y, U[2].Y, U[3].Y)) + 1)
+						for py = y0, y1 do
+							for px = x0, x1 do
+								local qx, qy = px + 0.5, py + 0.5
+								local l1 = ((U[2].Y - U[3].Y) * (qx - U[3].X) + (U[3].X - U[2].X) * (qy - U[3].Y)) / d
+								local l2 = ((U[3].Y - U[1].Y) * (qx - U[3].X) + (U[1].X - U[3].X) * (qy - U[3].Y)) / d
+								local l3 = 1 - l1 - l2
+								if l1 >= -0.04 and l2 >= -0.04 and l3 >= -0.04 then
+									local p = P[1] * l1 + P[2] * l2 + P[3] * l3
+									for _, b in near do
+										if inside(p, b) then
+											local o = (py * W + px) * 4
+											buffer.writeu8(buf, o + 3, 0)
+											if b.glass then
+												local r, g, bb = buffer.readu8(buf, o), buffer.readu8(buf, o + 1), buffer.readu8(buf, o + 2)
+												local lum = (r + g + bb) / 765
+												if lum > 0.42 then
+													local k = 0.42 / lum
+													buffer.writeu8(buf, o, math.floor(r * k * 0.85))
+													buffer.writeu8(buf, o + 1, math.floor(g * k))
+													buffer.writeu8(buf, o + 2, math.floor(bb * k))
+												end
+											end
+											break
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	img:WritePixelsBuffer(Vector2.zero, img.Size, buf)
+	em:Destroy()
+	return img
+end
+
+-- Makes the five bodies' paint masks, uploads each as an Image asset (to the Studio user's account),
+-- and remakes each body in VP (GrindLineAssets.VehicleParts) as a MeshPart with its mask. The box
+-- truck's cab comes from AcademyBoxTruck and becomes VP.BoxCab. Run once when the library is made
+-- (it yields); a body already masked is made again from its `Mesh` and `Texture`.
+function VK.maskPieces(VP, only)
+	local AS = game:GetService("AssetService")
+	local list = {}
+	for _, n in { "CourierBody", "WorkCab", "WorkBed", "SleeperBody" } do
+		local p = VP[n]
+		local sm = p:FindFirstChildWhichIsA("SpecialMesh")
+		list[#list + 1] = {
+			name = n,
+			mesh = p:GetAttribute("Mesh") or sm.MeshId,
+			tex = p:GetAttribute("Texture") or sm.TextureId,
+			size = p.Size,
+			mount = p:GetAttribute("Mount"),
+		}
+	end
+	local src = VP.Parent:WaitForChild("AcademyBoxTruck")
+	local cab = src:WaitForChild("Cab")
+	list[#list + 1] = {
+		name = "BoxCab",
+		mesh = cab.MeshId,
+		tex = cab.TextureID,
+		size = cab.Size,
+		mount = CFrame.new(0, VK.BOX.ground, 0) * src:GetPivot():ToObjectSpace(cab.CFrame),
+	}
+	local made = {}
+	for _, t in list do
+		if not only or table.find(only, t.name) then
+			local mp = AS:CreateMeshPartAsync(Content.fromUri(t.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
+			local img = VK.paintMask(t.mesh, t.tex, t.size / mp.MeshSize, t.mount, VK.MASK[t.name])
+			local content = AS:CreatePlatformContentAsync(img, Enum.AssetType.Image, {
+				Name = "Vehicle paint mask " .. t.name,
+				Description = "Vehicle library: " .. t.name .. "'s texture, its alpha marking the paintwork.",
+			})
+			img:Destroy()
+			prop(mp)
+			mp.Name = t.name
+			mp.Size = t.size
+			mp.CFrame = t.mount
+			mp.CastShadow = true
+			mp:SetAttribute("Mount", t.mount)
+			mp:SetAttribute("Paint", true)
+			mp:SetAttribute("Mesh", t.mesh)
+			mp:SetAttribute("Texture", t.tex)
+			mp:SetAttribute("PaintMask", content.Uri)
+			local sa = Instance.new("SurfaceAppearance")
+			sa.AlphaMode = Enum.AlphaMode.TintMask
+			sa.ColorMapContent = content
+			sa.Parent = mp
+			local old = VP:FindFirstChild(t.name)
+			if old then old:Destroy() end
+			mp.Parent = VP
+			made[#made + 1] = t.name .. " " .. content.Uri
+		end
+	end
+	return made
 end
 
 function VK.sleeperTractor(opts)
@@ -388,6 +593,27 @@ function VK.reeferUnit(m, at)
 	return u
 end
 
+-- The box truck's cab, as a part that takes the paint (the masked BoxCab when the library has it).
+local function boxCab(P, p)
+	if P:FindFirstChild("BoxCab") then
+		local c = P.BoxCab:Clone()
+		c.Name = "Cab"
+		c:SetAttribute("Mount", nil)
+		return c
+	end
+	local c = Instance.new("Part")
+	c.Name = "Cab"
+	c.Size = p.Size
+	local sm = Instance.new("SpecialMesh")
+	sm.MeshType = Enum.MeshType.FileMesh
+	sm.MeshId = p.MeshId
+	sm.TextureId = p.TextureID
+	sm.Scale = p.Size / p.MeshSize
+	sm.Parent = c
+	c:SetAttribute("Paint", true)
+	return c
+end
+
 function VK.boxTruck(opts)
 	opts = opts or {}
 	local P = pieces()
@@ -399,21 +625,7 @@ function VK.boxTruck(opts)
 	m.Name = opts.name or (if opts.reefer then "RefrigeratedBoxTruck" else "BoxTruck")
 	for _, p in src:GetChildren() do
 		if p:IsA("BasePart") and not p.Name:find("Wheels") then
-			local c
-			if p.Name == "Cab" then
-				c = Instance.new("Part")
-				c.Name = "Cab"
-				c.Size = p.Size
-				local sm = Instance.new("SpecialMesh")
-				sm.MeshType = Enum.MeshType.FileMesh
-				sm.MeshId = p.MeshId
-				sm.TextureId = p.TextureID
-				sm.Scale = p.Size / p.MeshSize
-				sm.Parent = c
-				c:SetAttribute("Paint", true)
-			else
-				c = p:Clone()
-			end
+			local c = if p.Name == "Cab" then boxCab(P, p) else p:Clone()
 			prop(c)
 			c.CFrame = G * piv:ToObjectSpace(p.CFrame)
 			c.Parent = m
@@ -570,7 +782,7 @@ local function placeWheel(m, w, name, x, y, z)
 end
 
 -- The shared cab: its mesh, covers, front wheels, the rear duals, the cab's collider and the seat.
-local function workCab(m, P)
+local function workCab(m, P, single)
 	local W = VK.WORK
 	local cab = prop(P.WorkCab:Clone())
 	cab.Name = "Cab"
@@ -586,8 +798,12 @@ local function workCab(m, P)
 	local r = W.wheelD / 2
 	for _, s in { { "L", -1 }, { "R", 1 } } do
 		placeWheel(m, vanWheel(P, s[1], W.wheelD), "SteerWheel" .. s[1], s[2] * W.frontX, r, W.frontZ)
-		placeWheel(m, vanWheel(P, s[1], W.wheelD, W.dualWidth), "DriveWheel" .. s[1], s[2] * W.dualOuter, r, W.rearZ)
-		placeWheel(m, vanWheel(P, s[1], W.wheelD, W.dualWidth), "DriveWheel" .. s[1] .. "Inner", s[2] * W.dualInner, r, W.rearZ)
+		if single then
+			placeWheel(m, vanWheel(P, s[1], W.wheelD), "DriveWheel" .. s[1], s[2] * W.frontX, r, W.rearZ)
+		else
+			placeWheel(m, vanWheel(P, s[1], W.wheelD, W.dualWidth), "DriveWheel" .. s[1], s[2] * W.dualOuter, r, W.rearZ)
+			placeWheel(m, vanWheel(P, s[1], W.wheelD, W.dualWidth), "DriveWheel" .. s[1] .. "Inner", s[2] * W.dualInner, r, W.rearZ)
+		end
 	end
 	piece(m, "RearAxle", V(5.0, 0.5, 0.5), CFrame.new(0, r, W.rearZ), DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
 	local col = collider(m, "CabCollider", -W.side, W.side, 1.0, W.roof - 0.05, W.nose + 0.05, W.cabBack)
@@ -596,8 +812,10 @@ local function workCab(m, P)
 end
 
 -- Makes the heavy-duty pickup's dual-wheel fenders (VehicleParts.FlareL and FlareR) by solid
--- modelling: an arch in side view, bulging out over the outer tyres and curving back into the bed's
--- side at the top, with the wheel opening cut out. Run once when the library is made (it yields).
+-- modelling: an arch in side view, bulging out over the outer tyres, with the wheel opening cut out.
+-- Its outer face curves back into the bed's side (3.39 out) at the top and tapers into it at the
+-- front and back, so it grows out of the bed rather than sitting on it (2026-12-18). Run once when
+-- the library is made (it yields).
 function VK.makeFlares(VP)
 	local GS = game:GetService("GeometryService")
 	local W = VK.WORK
@@ -609,17 +827,20 @@ function VK.makeFlares(VP)
 		p.Anchored = true
 		return p
 	end
-	local top, foot, half, x = 3.95, 1.9, 2.75, 3.6
+	local top, foot, half, x = 4.26, 1.9, 2.75, 3.6
 	local c = (top * top - half * half - foot * foot) / (2 * (top - foot))
 	local R = top - c
 	local block = solid(Enum.PartType.Block, V(1.3, top - foot, 2 * half), CFrame.new(x, (top + foot) / 2, W.rearZ))
 	local arch = solid(Enum.PartType.Cylinder, V(2, 2 * R, 2 * R), CFrame.new(x, c, W.rearZ))
 	local bulge = solid(Enum.PartType.Cylinder, V(8, 9.2, 9.2), CFrame.new(-0.42, 1.55, W.rearZ) * Z90)
+	-- upright: 4.25 out over the axle, 3.3 at the ends (2.75 either side)
+	local taper = solid(Enum.PartType.Cylinder, V(8, 8.912, 8.912), CFrame.new(-0.206, 2.9, W.rearZ) * CFrame.Angles(0, 0, math.pi / 2))
 	local hole = solid(Enum.PartType.Cylinder, V(3, 3.4, 3.4), CFrame.new(x, W.wheelD / 2, W.rearZ))
 	-- one operation at a time: IntersectAsync joins all the other parts before intersecting
 	local o = { CollisionFidelity = Enum.CollisionFidelity.Box, SplitApart = false }
 	local f = GS:IntersectAsync(block, { arch }, o)[1]
 	f = GS:IntersectAsync(f, { bulge }, o)[1]
+	f = GS:IntersectAsync(f, { taper }, o)[1]
 	f = GS:SubtractAsync(f, { hole }, o)[1]
 	f.Name = "FlareR"
 	f.UsePartColor = true
@@ -631,7 +852,7 @@ function VK.makeFlares(VP)
 	for _, p in { f, l } do
 		local old = VP:FindFirstChild(p.Name)
 		if old then old:Destroy() end
-		painted(p, Color3.new(0.85, 0.84, 0.81)) -- matched to the cab's white texture
+		painted(p, Color3.new(0.75, 0.73, 0.69)) -- the bed's painted white, as its texture draws it
 		p.Parent = VP
 	end
 end
@@ -640,31 +861,36 @@ function VK.heavyDutyPickup(opts)
 	opts = opts or {}
 	local P = pieces()
 	local W = VK.WORK
+	local single = opts.single
 	local m = Instance.new("Model")
-	m.Name = opts.name or "HeavyDutyPickup"
-	workCab(m, P)
+	m.Name = opts.name or (if single then "WorkPickup" else "HeavyDutyPickup")
+	workCab(m, P, single)
 	local bed = prop(P.WorkBed:Clone())
 	bed.Name = "Bed"
 	bed.CFrame = bed:GetAttribute("Mount")
 	bed:SetAttribute("Mount", nil)
 	bed:SetAttribute("Source", nil)
 	bed.Parent = m
-	for _, n in { "FlareL", "FlareR" } do
-		prop(P[n]:Clone()).Parent = m
+	if not single then
+		for _, n in { "FlareL", "FlareR" } do
+			prop(P[n]:Clone()).Parent = m
+		end
 	end
 	piece(m, "TailgateBadgeCover", V(0.08, 0.36, 0.5), CFrame.new(0, 4.95, 10.47) * Z90, DARK, nil, Enum.PartType.Cylinder)
 	piece(m, "TailgateStrip", V(4.9, 0.32, 0.06), CFrame.new(0, 3.45, 10.47), TRIM)
 	piece(m, "WheelWellRear", V(4.1, 1.5, 3.4), CFrame.new(0, 3.45, W.rearZ), WELL).CastShadow = false
 	collider(m, "BedCollider", -W.side, W.side, 1.9, 5.1, W.cabBack, 10.45)
-	for _, s in { -1, 1 } do
-		local a, b = s * W.side, s * 4.2
-		collider(m, "FenderCollider", math.min(a, b), math.max(a, b), 1.9, 3.95, W.rearZ - 2.7, W.rearZ + 2.7)
+	if not single then
+		for _, s in { -1, 1 } do
+			local a, b = s * W.side, s * 4.2
+			collider(m, "FenderCollider", math.min(a, b), math.max(a, b), 1.9, 4.1, W.rearZ - 2.7, W.rearZ + 2.7)
+		end
 	end
 	m.WorldPivot = CFrame.new()
 	setAll(m, {
 		Length = 21.0,
-		Width = 8.4, -- over the rear fenders
-		WidthMirrors = 8.4,
+		Width = if single then 6.8 else 8.4, -- over the rear fenders
+		WidthMirrors = if single then 8.0 else 8.4,
 		Height = W.roof,
 		Wheelbase = W.rearZ - W.frontZ,
 		FrontOverhang = -W.nose + W.frontZ,
@@ -673,12 +899,20 @@ function VK.heavyDutyPickup(opts)
 		TurnRadius = W.turn,
 		CargoFloor = 3.25,
 		Class = "None",
-		LibraryKind = "HeavyDutyPickup",
+		LibraryKind = if single then "WorkPickup" else "HeavyDutyPickup",
 		Livery = opts.livery or "None",
 		Operational = false,
 	})
 	VK.paint(m, opts.paint or "White")
 	return m
+end
+
+-- The standard work pickup (approved 2026-12-18): the heavy-duty pickup's cab and bed on single rear
+-- wheels. The traffic pickup, a lifted off-road model, is kept for a premium lifestyle pickup later.
+function VK.workPickup(opts)
+	opts = table.clone(opts or {})
+	opts.single = true
+	return VK.heavyDutyPickup(opts)
 end
 
 -- The utility truck: the shared cab with a steel service body built from parts: tool compartments
@@ -759,6 +993,140 @@ function VK.utilityTruck(opts)
 	return m
 end
 
+-- The flatbed (rollback) tow truck (new, 2026-12-18): the approved box truck's cab, chassis, frame
+-- and wheels with a 21-long steel deck built from parts: a headboard a little behind the cab, side
+-- rails with stake pockets, a sloped tail with its roller, the winch and its cable, the tilt
+-- cylinders, a toolbox each side, a wheel lift folded under the tail, and an amber light bar on the
+-- cab. The frame is cut back to end under the tail. The deck is its own model (`Deck`) with a
+-- `TiltPivot` attachment, so a playable version can tilt and slide it as one piece. Its steel takes
+-- the cab's paint (PAINT_WHITE is the cab texture's white, so the two match).
+VK.TOW = {
+	deckFront = -8.25, deckBack = 11.05, tailBack = 12.75, deckY = 4.05, width = 8.5, headboard = 4.0,
+	frameEnd = 12.4, liftBar = 14.2, rear = 14.45,
+}
+local PAINT_WHITE = Color3.new(0.772, 0.767, 0.758)
+
+function VK.towTruck(opts)
+	opts = opts or {}
+	local P = pieces()
+	local src = P.Parent:WaitForChild("AcademyBoxTruck")
+	local B, T = VK.BOX, VK.TOW
+	local G = CFrame.new(0, B.ground, 0)
+	local piv = src:GetPivot()
+	local m = Instance.new("Model")
+	m.Name = opts.name or "FlatbedTowTruck"
+	local keep = { Cab = true, Chassis = true, FrameRail = true, MudFlap = true }
+	for _, p in src:GetChildren() do
+		if p:IsA("BasePart") and keep[p.Name] then
+			local c = if p.Name == "Cab" then boxCab(P, p) else p:Clone()
+			prop(c)
+			c.CFrame = G * piv:ToObjectSpace(p.CFrame)
+			if p.Name == "FrameRail" then
+				local z0 = c.Position.Z - c.Size.Z / 2
+				c.Size = V(c.Size.X, c.Size.Y, T.frameEnd - z0)
+				c.CFrame = CFrame.new(c.Position.X, c.Position.Y, (z0 + T.frameEnd) / 2)
+			end
+			c.Parent = m
+		end
+	end
+	axle(m, P, "Steer", "SteerWheel", B.frontY, B.frontZ, B.frontD)
+	axle(m, P, "Dual", "DriveWheel", B.rearY, B.rearZ, B.rearD)
+	local PAINT = PAINT_WHITE
+	local STEEL, CHROME = Color3.fromRGB(150, 152, 155), Color3.fromRGB(200, 202, 205)
+	local AMBER = Color3.fromRGB(240, 150, 20)
+	local w2, y, f, b = T.width / 2, T.deckY, T.deckFront, T.deckBack
+	local L, zc = b - f, (f + b) / 2
+	-- the deck: its plate, side rails with stake pockets, the subframe on the truck's frame
+	local deck = Instance.new("Model")
+	deck.Name = "Deck"
+	deck.Parent = m
+	local plate = painted(piece(deck, "DeckPlate", V(T.width - 0.5, 0.2, L), CFrame.new(0, y - 0.1, zc), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	for _, s in { -1, 1 } do
+		painted(piece(deck, "SideRail", V(0.25, 0.5, L), CFrame.new(s * (w2 - 0.125), y - 0.1, zc), PAINT, Enum.Material.SmoothPlastic), PAINT)
+		for z = f + 1.5, b - 1, 4.2 do
+			piece(deck, "StakePocket", V(0.06, 0.3, 0.35), CFrame.new(s * (w2 + 0.03), y - 0.12, z), DARK, Enum.Material.Metal)
+		end
+		piece(deck, "Subframe", V(0.45, 0.85, L), CFrame.new(s * 1.55, y - 0.625, zc), DARK, Enum.Material.Metal)
+		piece(deck, "TailLight", V(0.6, 0.28, 0.06), CFrame.new(s * (w2 - 0.7), y - 0.8, T.tailBack - 0.19), Color3.fromRGB(170, 20, 18), Enum.Material.Glass)
+		piece(deck, "MarkerLight", V(0.08, 0.14, 0.3), CFrame.new(s * (w2 + 0.04), y - 0.1, b - 0.6), Color3.fromRGB(190, 30, 25), Enum.Material.Glass)
+		-- the headboard's posts
+		painted(piece(deck, "HeadboardPost", V(0.3, T.headboard, 0.3), CFrame.new(s * (w2 - 0.15), y + T.headboard / 2, f + 0.15), PAINT, Enum.Material.SmoothPlastic), PAINT)
+		-- the tilt cylinder, under the deck
+		local a0, a1 = V(s * 0.75, 2.95, -4.6), V(s * 0.75, 3.45, 0.6)
+		piece(m, "TiltCylinder", V((a1 - a0).Magnitude, 0.3, 0.3), CFrame.lookAt((a0 + a1) / 2, a1) * Z90, DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
+		-- a toolbox under the deck, between the wheels
+		piece(m, "Toolbox", V(1.2, 1.35, 5.6), CFrame.new(s * 3.6, 2.85, -6.2), STEEL, Enum.Material.DiamondPlate)
+		piece(m, "ToolboxSeam", V(0.04, 1.1, 5.3), CFrame.new(s * 4.21, 2.85, -6.2), DARK)
+	end
+	-- the headboard: top bar, a solid lower plate and the window guard
+	painted(piece(deck, "HeadboardTop", V(T.width, 0.3, 0.3), CFrame.new(0, y + T.headboard - 0.15, f + 0.15), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	painted(piece(deck, "HeadboardPlate", V(T.width - 0.6, 1.1, 0.12), CFrame.new(0, y + 0.55, f + 0.15), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	-- the window guard: a see-through grille of upright bars
+	local gh = T.headboard - 1.4
+	local guard = piece(deck, "WindowGuard", V(T.width - 0.6, gh, 0.04), CFrame.new(0, y + 1.1 + gh / 2, f + 0.15), Color3.fromRGB(35, 36, 38), Enum.Material.Metal)
+	guard.Transparency = 0.55
+	for x = -3.3, 3.31, 1.32 do
+		piece(deck, "GuardBar", V(0.1, gh, 0.1), CFrame.new(x, y + 1.1 + gh / 2, f + 0.15), DARK, Enum.Material.Metal)
+	end
+	for _, s in { -1, 1 } do
+		piece(deck, "HeadboardLight", V(0.5, 0.2, 0.08), CFrame.new(s * 1.6, y + T.headboard - 0.15, f + 0.34), AMBER, Enum.Material.Glass)
+	end
+	-- the tail: a slope down to the roller
+	local tl = T.tailBack - b
+	local tail = painted(piece(deck, "Tail", V(T.width - 0.5, 0.55, tl), CFrame.new(0, y - 0.275, b + tl / 2) * CFrame.Angles(0, math.pi, 0), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	local wedge = Instance.new("WedgePart")
+	for _, k in { "Name", "Size", "CFrame", "Color", "Material", "Anchored", "CanCollide", "CanTouch", "CanQuery" } do wedge[k] = tail[k] end
+	for k, v in tail:GetAttributes() do wedge:SetAttribute(k, v) end
+	wedge.Parent = deck
+	tail:Destroy()
+	piece(deck, "TailRoller", V(T.width - 0.6, 0.36, 0.36), CFrame.new(0, y - 0.5, T.tailBack - 0.1), STEEL, Enum.Material.Metal, Enum.PartType.Cylinder)
+	piece(deck, "LightBeam", V(T.width - 0.5, 0.45, 0.25), CFrame.new(0, y - 0.8, T.tailBack - 0.35), DARK, Enum.Material.Metal) -- the tail lights' crossmember
+	-- the winch at the deck's front, its cable and hook along the deck
+	piece(deck, "WinchFrame", V(2.0, 0.7, 0.9), CFrame.new(0, y + 0.35, f + 0.85), DARK, Enum.Material.Metal)
+	piece(deck, "WinchDrum", V(1.5, 0.75, 0.75), CFrame.new(0, y + 0.55, f + 0.85), STEEL, Enum.Material.Metal, Enum.PartType.Cylinder)
+	piece(deck, "WinchCable", V(5.5, 0.07, 0.07), CFrame.new(0, y + 0.06, f + 1.3 + 2.75) * Z90, DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
+	piece(deck, "WinchHook", V(0.3, 0.12, 0.45), CFrame.new(0, y + 0.08, f + 7.05), CHROME, Enum.Material.Metal)
+	-- the wheel lift, folded under the tail
+	local lz = T.liftBar
+	piece(m, "WheelLiftBoom", V(0.6, 0.5, lz - 10.6), CFrame.new(0, 1.85, (lz + 10.6) / 2 - 0.2), DARK, Enum.Material.Metal)
+	piece(m, "WheelLiftBar", V(6.2, 0.35, 0.45), CFrame.new(0, 1.45, lz), DARK, Enum.Material.Metal)
+	for _, s in { -1, 1 } do
+		piece(m, "WheelLiftArm", V(0.32, 0.32, 1.3), CFrame.new(s * 2.6, 1.45, lz - 0.85), STEEL, Enum.Material.Metal)
+	end
+	-- the amber light bar, on the top edge of the cab's roof fairing (z -10.75)
+	piece(m, "LightBar", V(4.4, 0.3, 0.5), CFrame.new(0, B.cabTop + 0.14, -10.98), AMBER, Enum.Material.Glass)
+	-- collision: the cab, the deck (players can stand on it), the headboard, the wheel lift
+	local half = B.length / 2
+	local cab = collider(m, "CabCollider", -4.4, 4.4, 0.75, B.cabTop - 0.05, -half + 0.05, f)
+	collider(m, "DeckCollider", -w2, w2, 0.75, y, f, T.tailBack)
+	collider(m, "HeadboardCollider", -w2, w2, y, y + T.headboard, f, f + 0.3)
+	collider(m, "WheelLiftCollider", -3.1, 3.1, 1.2, 2.1, T.tailBack, T.rear)
+	attach(cab, "DriverSeat", CFrame.new(-1.9, 4.6, -12.3)) -- the driver's hip point, left side
+	attach(plate, "TiltPivot", CFrame.new(0, y - 1.05, b - 3.0)) -- where the deck tilts, over the rear axle
+	attach(plate, "DeckLoad", CFrame.new(0, y, zc + 1.5)) -- a towed car's centre on the deck
+	attach(plate, "WinchHook", CFrame.new(0, y + 0.08, f + 7.05))
+	attach(cab, "WheelLift", CFrame.new(0, 1.45, lz))
+	m.WorldPivot = CFrame.new()
+	setAll(m, {
+		Length = half + T.rear, -- the pivot stays at the box truck's (same axles), 0.5 ahead of the middle
+		Width = T.width,
+		WidthMirrors = B.mirrors,
+		Height = B.cabTop + 0.29, -- the light bar's top
+		Wheelbase = B.rearZ - B.frontZ,
+		FrontOverhang = half + B.frontZ,
+		RearOverhang = T.rear - B.rearZ,
+		WheelRadius = B.rearD / 2,
+		TurnRadius = B.turn,
+		DeckLength = T.tailBack - f,
+		DeckHeight = y,
+		Class = "B",
+		LibraryKind = "FlatbedTowTruck",
+		Livery = opts.livery or "None",
+		Operational = false,
+	})
+	VK.paint(m, opts.paint or "White")
+	return m
+end
 -- Couples a tractor and a trailer (both as built, at the origin) into one model; its pivot on the
 -- ground under the rig's middle.
 function VK.rig(tractor, trailer, name)
@@ -792,7 +1160,7 @@ end
 
 -- Saves the base models into the asset store (A = ServerStorage.GrindLineAssets).
 function VK.saveLibrary(A)
-	for _, n in { "SleeperTractor", "DryVan53", "SleeperRig53", "BoxTruck", "RefrigeratedBoxTruck", "CourierVan", "HeavyDutyPickup", "UtilityTruck" } do
+	for _, n in { "SleeperTractor", "DryVan53", "SleeperRig53", "BoxTruck", "RefrigeratedBoxTruck", "CourierVan", "HeavyDutyPickup", "WorkPickup", "UtilityTruck", "FlatbedTowTruck" } do
 		local old = A:FindFirstChild(n)
 		if old then old:Destroy() end
 	end
@@ -803,7 +1171,9 @@ function VK.saveLibrary(A)
 	VK.boxTruck({ reefer = true }).Parent = A
 	VK.courierVan().Parent = A
 	VK.heavyDutyPickup().Parent = A
+	VK.workPickup().Parent = A
 	VK.utilityTruck().Parent = A
+	VK.towTruck().Parent = A
 end
 
 return VK
