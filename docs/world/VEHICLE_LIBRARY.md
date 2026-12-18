@@ -11,8 +11,11 @@ saved yet; the Motor Row session makes the next coordinated save):
 - the box truck's front closed: a front wall in the box above the cab (section 4);
 - the development direction you approved (variety, order of work, playable-ready models, what each
   new family records) in section 11;
-- the development checklist (section 8) under way: item 1 done; item 2's **sleeper tractor and
-  53-ft dry van built, for your approval** (section 12).
+- the development checklist (section 8) under way: items 1 and 2 done. The **sleeper tractor, the
+  53-ft dry van, the Keystone Foods livery and the seven paint colours are approved** (2026-12-17,
+  section 12), with the box truck's corrections. Three display rigs go to the Travel Center (the
+  Motor Row session's Vehicles section). Item 3, Commercial Motors, is under way;
+- the future gameplay requirements you set for these vehicles (section 13). None is built.
 
 Still true: no vehicle is driveable, and no price, fuel use, purchase, unlock or level rule exists.
 The approved bicycle and its mechanics are untouched.
@@ -111,9 +114,9 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **Day cab tractor** (`GrindLineAssets.AcademyDayCab`) | Heavy commercial | Approved model, as part of the rig | 16.29 × 10.45 (with mirrors) × 13.43, generated and scaled 1.1 | wheelbase 10.6 as built | 1 / 1 / 1 | — | in the rig | Short for a real day cab (about 19–20). Kept: the academy's yard and every check use it as built |
 | **28-ft pup trailer** (`GrindLineAssets.AcademyPup`) | Heavy commercial | Approved model, as part of the rig | 28.05 × 8.80 × 13.50; **floor 4.5 above the ground** | kingpin 3 from the front, kingpin to axle 21.45 | 39 / 2 / 38 | — | the pup at the academy's dock 2: forklift 0.50 off the walls, mast 0.85 under the roof | Rear doors that open, an inside surface (the mesh is one-sided from inside) |
 | **Day cab + 28-ft pup** (`GrindLineAssets.AcademyFleetRig`) | Heavy commercial | **Approved (Class A).** Parked props (3: the academy 2, Junction 1) | 39.55 long | turn 30.5 as built | 46 / 3 / 40 | the academy, Junction | truck-sim `pup` as built, the academy's yard, corners A/B/C/G, the Travel Center at 40.5 | One collision box per unit |
-| **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12). Not placed yet | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
-| **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12). Not placed yet | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
-| **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Built 2026-12-17, for your approval** (section 12) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
+| **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center; Commercial Motors | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
+| **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Keystone Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
+| **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center (P1, P2, P6) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
 | Flatbed deck (`GrindLineAssets.AcademyFlatbedDeck`) | Heavy commercial | Existing, static training prop (cargo securement) | 33.06 × 9.6 × 9.6 on landing legs | no wheels | 86 / 0 / 65 | — | — | The start of the flatbed trailer: 48 long, wheels, and under the 80-part budget |
 | **Forklift** (`GrindLineAssets.AcademyForklift`, built by `CPKit.forklift`) | Equipment | **Approved model.** Parked props (11 in 8 buildings) | 10.85 × 3.9 × 7.9 (mast lowered); overhead guard 7.1 | **wheelbase 4.35**, wheels 1.9 and 1.5 across; pivots beside the drive axle, swing 6.2–6.5 | 60 / 0 / 60 | per business (recoloured) | WAREHOUSE_STANDARD.md (aisles, racks, staging, the pup) | The mast must extend; one collision box; propane tank or battery (it parks at a charger) |
 | **Pallet jack** (`GrindLineAssets.AcademyPalletJack`, `CPKit.palletJack`) | Equipment | Approved model. Parked props (9) | 6.12 × 2.40 × 4.76; forks 4.2 long | — | 12 / 0 / 12 | per business | the box truck at the academy's dock 1: 0.75 off its walls | — |
@@ -203,7 +206,8 @@ starts from, so the family keeps one look.
     described in `Config/Vehicles` (a server-run body moved by the driver's inputs). Not built.
     - Forklift work follows WAREHOUSE_STANDARD.md section 4 (tight steering, a precision mode,
       alignment help, phone lift controls, placement markers), also approved for exploration only.
-    - Purchase, prices, fuel, upkeep and unlock levels are not set. Each needs your approval.
+    - Purchase, prices, fuel, upkeep and unlock levels are not set. Each needs your approval. The
+      direction for fuel, doors, coupling and ownership is recorded in section 13 (not built).
 
 ## 4. The box truck and the docks (approved 2026-12-17; the truck corrected)
 
@@ -407,9 +411,11 @@ business waits for your review of the one before, and nothing holds up construct
 2. **The Travel Center:**
    - until the new models exist: the approved day cab and 28-ft pup in one truck lane, and the
      approved pickup at a car pump;
-   - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs: **built 2026-12-17, for
-     your approval** (section 12). Once approved, the Motor Row session drops `SleeperRig53` into
-     the truck lanes.
+   - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs: **approved 2026-12-17**
+     (section 12). Three display rigs (white, blue, and red with the Keystone Foods van) replace
+     the day cab stand-in, in lanes P1, P2 and P6 (the Motor Row session's Vehicles section). P3,
+     P4, P5, P7 and both diesel lanes stay free for players: the lanes rigs can enter from both
+     directions.
 3. **Westbridge Commercial Motors** (after the Travel Center's review):
    - dealer copies: the standard pickup, the cargo van, the box truck, the day cab and pup;
    - new: **the heavy-duty pickup, the utility truck, the courier van and the refrigerated box
@@ -534,7 +540,11 @@ cost to the game is measured.
 changes. The approved bicycle and its mechanics stay as they are. Vehicle work runs alongside Motor
 Row's construction. **This library is the source of every vehicle in The Grind Line.**
 
-## 12. The sleeper tractor and the 53-ft dry van (built 2026-12-17, for your approval)
+## 12. The sleeper tractor and the 53-ft dry van (approved 2026-12-17)
+
+**Approved:** the sleeper tractor, the 53-ft dry van, the Keystone Foods livery and the seven paint
+colours, as built and shown below. The black panels behind the sleeper and the fifth wheel's place
+are accepted as they are; no more cosmetic work is wanted on them now.
 
 **Pictures 16–20** in `captures/vehicle-library/`:
 - 16: the tractor's side (in green);
@@ -600,3 +610,16 @@ Row's construction. **This library is the source of every vehicle in The Grind L
   it. The gap between the cab and the trailer is 5.2 (a real one is about 3–5).
 - The van's rear doors are drawn on the box and don't open yet, as on the pup. Its box texture has a
   slightly uneven dark band along the bottom edge, from the pup's mesh.
+
+## 13. Future gameplay requirements (set 2026-12-17; not built)
+
+You set these for the vehicles to come. **None is implemented yet:** they are the requirements
+each model is built ready for.
+
+| Requirement | What it means | How the models are ready for it |
+|---|---|---|
+| **Trailer rear doors that work** | Loading and unloading assignments open a trailer's rear doors. | The van and the pup have their doors drawn on the box. Each needs a door part (two swing doors, or a roll-up door), like the box truck's roll-up door already on the list (section 4). |
+| **Coupling and uncoupling** | A tractor hooks up to a trailer and drops it again. | Every tractor has a `FifthWheel` attachment and every trailer a `KingpinPoint` (4.25 up). The van's landing gear is in separate parts, so it can be lowered for a dropped trailer. |
+| **Ownership and registration** | Vehicles fit the future systems for owning and registering them. | Every model names its kind (`LibraryKind`), its class (`Class`: none, B or A) and its company (`Livery`). One base model per kind, so a record only needs the kind, the paint and the livery. Storage stays as proposed in section 9. |
+| **Fuel for player-owned motor vehicles only** | Vehicles a player owns use fuel. Vehicles an employer provides for NPC work never need refuelling. Bicycles use none. | Nothing is set on the models. Fuel use, tank sizes and prices wait for your approval. |
+| **Fuel paid automatically** | Fuel bought is taken automatically from the right account: the player's own, or their business's. | Nothing to build on the models. It belongs to the bank and business systems. |
