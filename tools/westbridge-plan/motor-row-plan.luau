@@ -127,21 +127,24 @@ P.CM = {
 	-- the one driveway across the Loop's east sidewalk: the narrowest that serves every vehicle in its
 	-- bays, in and out (motor-row-commercial.luau, 2026-12-17: z -663.9..-635.5)
 	DRIVE = R(594, 599, -664, -635, "the driveway"),
-	-- the vehicles on show, in 3 rows facing the Loop, south of every truck move (z -612 to -577):
+	-- the vehicles on show, in 3 rows facing the Loop, south of every truck move (z -612 to -573):
 	-- { kind, centre x, centre z, heading (180 = facing west, to the Loop), length, width }
 	SHOW = {},
 }
 do
+	-- as built (CommercialMotors.luau's SHOW, 2026-12-18): rows 13 deep from z -612, each space the
+	-- library vehicle's length and 1.5 at each end, from x 603.5. The traffic cargo van is left out
+	-- (rejected from the collection 2026-12-18); the work pickup replaces the standard pickup.
 	local rows = {
-		{ -607, { { "Box truck", 35, 9.5 }, { "Refrigerated box truck", 35, 9.5 }, { "Day cab tractor", 18, 9.5 } } },
-		{ -594.5, { { "Sleeper tractor", 26, 9.5 }, { "Heavy-duty pickup", 21.5, 8.2 }, { "Utility truck", 21, 8.2 }, { "Courier van", 17, 7 } } },
-		{ -582, { { "Standard pickup", 19.9, 7.9 }, { "Cargo van", 19.9, 8.7 }, { "28-ft pup trailer", 28, 8.5 } } },
+		{ -605.5, { { "Box truck", 30.8, 9.5 }, { "Refrigerated box truck", 30.8, 9.5 }, { "Day cab tractor", 16.3, 10.45 } } },
+		{ -592.5, { { "Sleeper tractor", 26, 8.84 }, { "28-ft pup trailer", 28.1, 8.8 }, { "Utility truck", 22.3, 8.5 } } },
+		{ -579.5, { { "Courier van", 17, 7.0 }, { "Work pickup", 21.1, 8.0 }, { "Heavy-duty pickup", 21.1, 8.4 } } },
 	}
 	for _, row in rows do
-		local x = 601.5
+		local x = 603.5
 		for _, v in row[2] do
-			table.insert(P.CM.SHOW, { v[1], x + v[2] / 2, row[1], 180, v[2], v[3] })
-			x += v[2] + 2.5
+			table.insert(P.CM.SHOW, { v[1], x + 1.5 + v[2] / 2, row[1], 180, v[2], v[3] })
+			x += v[2] + 3
 		end
 	end
 end

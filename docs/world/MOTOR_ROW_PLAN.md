@@ -171,15 +171,20 @@ in each other bay and the vehicles on show in place:
 - **The turns stay clear of the vehicles on show:** they reach south only to z −626; the first
   row starts at z −612.
 - **Customer parking and the showroom walk** are outside every truck's path.
-- **On show:** one of each, in 3 rows facing the Loop:
-  - a standard pickup, a heavy-duty pickup, a utility truck;
-  - a courier van, a cargo van;
-  - a box truck, a refrigerated box truck;
-  - a day cab tractor, a sleeper tractor;
-  - a 28-ft pup trailer.
+- **On show:** one of each, in 3 rows facing the Loop (as built, 2026-12-18):
+  - row 1: a box truck, a refrigerated box truck, a day cab tractor;
+  - row 2: a sleeper tractor, a 28-ft pup trailer, a utility truck;
+  - row 3: a courier van, the standard work pickup, a heavy-duty pickup.
 
-  Their sizes are the vehicle library's (VEHICLE_LIBRARY.md). The three service bays are 16 wide
-  and 45 deep with 14-wide doors.
+  The cargo van was taken out of the collection (2026-12-18). Their sizes are the vehicle
+  library's (VEHICLE_LIBRARY.md section 14). The three service bays are 16 wide and 45 deep with
+  14-wide doors.
+- **Rerun as built (2026-12-18),** with the driveway as built (z −664 to −635), the other bays'
+  trucks parked right up to the work zone's line inside the shop (z −737.5) and the display as
+  built: the box truck, the sleeper and the day cab still get into and out of bays 1 and 2, and
+  the van all three. The least clearance is 1.6 (the box truck into bay 1; the sleeper into bay 1
+  has 1.7, every other move 2.2 to 2.6; the rule is 1.5). The turns reach south only to
+  z −625.4; the first vehicle on show starts at z −610.2.
 
 **The junction of Gateway Drive, the Loop and the Eastgate Connector (motor-row-entrance.luau).**
 With traffic lights when the connector is built, and with cars waiting at red lights:
@@ -321,6 +326,8 @@ three dealerships must not look alike.
   tools/westbridge-plan/motor-row-checks`, about 10 minutes)
 - `tools/westbridge-plan/motor-row-commercial.luau`: Commercial Motors' bays, display and
   driveway (about 15 minutes)
+- `tools/westbridge-plan/commercial-motors-access-studio.luau`: Commercial Motors' staff access,
+  run in Studio's command bar against the built site (prints `[CM access]`)
 - `tools/westbridge-plan/motor-row-entrance.luau`: the entrance study and the junction's stop
   lines (about 6 minutes; add `junction` for the junction alone)
 - `tools/westbridge-plan/motor-row-sim.luau`: shapes and checks shared by the above
@@ -338,7 +345,7 @@ three dealerships must not look alike.
 |---|---|---|
 | 0 | **The street works** the businesses share (built, version 54) | every lot fronts them; the corner and stop lines shape the Travel Center's entrance |
 | 1 | **Westbridge Travel Center** (lot 7) | the largest; it carries the truck entrance and the corner |
-| 2 | **Westbridge Commercial Motors** (lot 3) | east of the Loop, beside the fleet yard reserve |
+| 2 | **Westbridge Commercial Motors** (lot 3; built in version 58 for your review) | east of the Loop, beside the fleet yard reserve |
 | 3 | **Motor Row Collision & Recovery** (lot 6) | Commerce Way; its tow trucks use the wide driveway |
 | 4 | **Westbridge Auto Service** (lot 4) | Commerce Way, beside Collision & Recovery |
 | 5 | **Precision Auto Spa** (lot 5) | east of the Loop, at the connector's future corner |
@@ -571,6 +578,70 @@ with no more cosmetic work. **Closed out in version 57:**
   future workstations. The future fuel system is recorded in the roadmap (section 6, "Fuel").
 - **The parked pickup** is accepted as the off-road variant. The standard commercial pickup is to
   get conventional wheels and suspension (the vehicle library's work).
+
+**Step 2: Westbridge Commercial Motors** (built in version 58 for your review;
+`tools/westbridge-build/CommercialMotors.luau`, in `Workspace.Westbridge.MotorRow.CommercialMotors`;
+pictures in `captures/commercial-motors/`). The approved concept: a navy ribbed-steel truck shop, a
+brick sales office with a glazed corner, the navy pylon, safety-yellow trim. No gameplay, sales,
+prices, pay or XP: the workstations only name themselves for the jobs to come.
+- **Site** (297 parts):
+  - **one driveway** off the Loop (z −664 to −635), the Loop's east sidewalk carried across it
+    level, with ramps at both edges;
+  - the apron in front of the bays, concrete at the bay mouths, painted BAY 1, BAY 2, BAY 3 LIGHT
+    DUTY and yellow lane lines; arrows for traffic keeping right, and SERVICE on the paving;
+  - **4 customer spaces** nose-in to the showroom's walk, the accessible one with its hatched aisle
+    by the doors and a curb ramp onto the walk;
+  - the **display pad** at sidewalk height, 3 rows of spaces 13 deep;
+  - river-rock beds with ornamental grasses, birches (the library has no honey locust; birch is
+    the nearest airy tree), the pylon's planted island, and a hedge along the lot's south line.
+    The beds stop at z −703, so nothing raised stands on the trucks' frontage.
+- **The showroom** (125 parts, 1 light): red-brown brick, a glazed corner on the Loop, the navy
+  fascia lettered WESTBRIDGE COMMERCIAL MOTORS on two faces, glass doors under a navy canopy, and
+  a covered walk to the shop.
+- **The truck shop** (144 parts, 2 lights): a block base and navy ribbed steel, the yellow band,
+  high windows, three **14 × 16 roll-up doors** standing open with BAY signs over them, and TRUCK
+  SERVICE on the side facing the Loop. Inside, a pale steel lining (the navy inside was too dark).
+- **Inside** (307 parts, 9 lights). Working rooms, with workstations for later jobs:
+  - **the sales floor:** two sales desks, a lounge (sofa, two armchairs, a low table), coffee, a TV
+    and the range board (no prices), plants and a brochure stand;
+  - **the back rooms**, with working doors: the office (desk, filing cabinet, accounts board), an
+    accessible restroom, and the staff room (table, counter and sink, fridge);
+  - **the service and parts counter** between the showroom and the shop: two tills, parts
+    shelving, a hanging sign;
+  - **the shop:** two workbenches, two tool chests, an air compressor, four mobile column lifts, a
+    tyre rack, an oil spill pallet, exhaust reels over each bay, the foreman's desk, the safety
+    board, a fire extinguisher and first aid, and a two-post lift in the light-duty bay. The lifts
+    are built from parts: the generated column lift looked like a toy.
+- **Lights** (12 parts, 2 lights): two LED flood poles over the display pad.
+- **Signs** (45 parts): the pylon (a white truck on navy; COMMERCIAL in white, MOTORS in yellow),
+  the accessible-parking sign, and a stand at every vehicle on show (ASK IN THE SHOWROOM).
+- **On show** (231 parts): the **nine vehicles of the approved collection** (VEHICLE_LIBRARY.md
+  section 14), one per space, all facing the Loop: box truck, refrigerated box truck and day cab;
+  sleeper tractor, 28-ft pup and utility truck; courier van, work pickup and heavy-duty pickup. The
+  cargo van is left out, as you decided. **All in fleet white**: paint still tints headlights and
+  grilles until the paint masks can be uploaded (VEHICLE_LIBRARY.md section 14), so the colours
+  wait for that.
+- **In all: 1,161 parts and 14 lights** (the budget is about 2,000 and 16), none casting shadows.
+- **New in the asset store** (realistic, generated in Studio; [ASSET_LIBRARY.md](ASSET_LIBRARY.md)):
+  the tool chest, air compressor, truck tyre and oil drum, for any garage or fleet workshop.
+
+**Checked:**
+- **Staff access** (`commercial-motors-access-studio.luau`): a walk check every half stud from the
+  showroom's doors, for a body 1.8 square and 4.8 tall, reaches **all 37 workstations and
+  fixtures**: both sides of the sales desks, the lounge, the coffee station, the office, the
+  restroom's toilet, basin and dryer, the staff room, behind the service counter, both parts
+  shelves, every bench, chest, lift and rack in the shop, and the two-post lift. (The first run
+  found the restroom door blocked by a sales desk and the sofa boxed in: the desks and lounge were
+  moved to leave a 3.6 aisle.)
+- **Nothing in the trucks' way:** the apron, the driveway and bays 1 and 2 are clear of anything
+  raised. In bay 3 the lift's posts stand 11.4 apart; the widest van is 8.7.
+- **Overhead:** the doors' clear height is 16.25 above the apron; the tallest truck is 13.5.
+- **Trucks:** the rerun as built (section 5): every truck in and out of bays 1 and 2, the van all
+  three, with the other bays occupied and the driveway as built; at least 1.6 clear.
+- **The fleet yard reserve** (x 599–698, z −1029 to −791) and the corridor kept open (z −786 to
+  −749) are untouched; the lot ends at z −749.
+- **Pictures:** from above, the pylon from the Loop, the showroom and shop, the bays, the
+  vehicles on show, the pickups, inside the shop, the sales floor.
 
 **Verification checklist:**
 - The Gateway Drive corner with the corrected box truck (Transportation & Logistics, 2026-12-17):
