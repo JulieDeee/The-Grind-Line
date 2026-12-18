@@ -358,7 +358,7 @@ each change to an approved building is reported to you first and made only with 
   the door, 3.8 of clear floor left at its other end for the forklift, the aisle unchanged.
 - **The warehouse corrections, closed 2026-12-18** ([WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md)):
   the minor corrections (walkways, staging, equipment parking) and the larger changes approved
-  2026-12-18, all in Grind Line Test, waiting for the coordinated save.
+  2026-12-18, saved in Grind Line Test version 58.
   - Produce's racks re-laid with two 15.5 aisles.
   - Keystone's top rack level taken off, and its cold store raised inside the approved building.
   - Star Laundry's outgoing docks worked by pallet jack, with no forklift; the hand-wash door moved.
