@@ -1815,7 +1815,10 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md). For new buildings it replaces the pallet, aisle and
 overhead rows above: pallets the usual way round (3.4 across the forks, 4.0 along them), rack aisles
 15.5, beam levels every 6.1 with 0.6 over each load, 8.5 overhead above the top beam, walkways 0.6
-from forklift lanes. The existing warehouses were audited against it; nothing in them changed.
+from forklift lanes. **The academy's adjustments were approved 2026-12-17; every new warehouse is
+built to it.** The existing warehouses were audited against it (WAREHOUSE_STANDARD.md, section 5).
+One correction is made, with approval: Lakeside's crate rack, clear of dock 3's lane (section 8
+below). The other findings wait for your decision, building by building.
 
 **Training:** one forklift course and one Certified Forklift Operator credential cover every
 Commerce Park warehouse. No warehouse gets its own training system (confirmed 2026-12-16). The
@@ -1956,6 +1959,11 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Approved (2026-12-17):** Lakeside Event Rentals, above (pictures 18–19); vehicle checks done.
 - **Built (version 43, 2026-12-17), for review:** as built, above (`tools/westbridge-build/EventRental.luau`,
   with the shared event equipment in `EventKit.luau`).
+- **Clearance correction (approved 2026-12-17):** the crate rack (the west storage rack) stood 2.4
+  into dock 3's lane. Its bays went from 7 to 6.2 and it moved 1 north. All 24 items kept, 0.62 or
+  more between them and to the uprights; its end 0.7 clear of door 3's opening; 3.8 of clear floor
+  left at its north end (3.2 asked); the aisle between the racks unchanged at 12.9. Only the rack
+  moved: the rest of the warehouse was rebuilt identical, part for part.
 - **Design:** a warehouse with a showroom front: big windows showing set-up tables, chairs and a
   marquee, and a bright awning.
 - **Inside:** stacked chairs, folding tables, marquee frames, staging and a loading cage.

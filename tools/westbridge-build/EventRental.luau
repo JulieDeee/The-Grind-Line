@@ -1659,26 +1659,32 @@ function ER.warehouse()
 	-- staging and dance floors, the arches, cocktail tables
 	local sto = WB.model(m, "Storage")
 	local LV = { F, 6.8, 12.8, 18.8 }
-	local cr = station(rackFrame(sto, -334, -330, -722, 3, 7, LV, 22), "CrateRack", 1, "Storage")
+	-- (clearance correction, 2026-12-17, approved) the crate rack's south end stood 2.4 into dock 3's
+	-- lane (WAREHOUSE_STANDARD.md, section 5). Its bays went from 7 to 6.2 (the two items in each bay
+	-- 1.3 either side of its centre: 0.6 or more between them and to the uprights) and it moved 1
+	-- north: every item kept, its south end 0.7 clear of door 3's opening, 3.8 clear floor at its
+	-- north end for a forklift turning into the last places (3.2 asked)
+	local CR_Z0, CR_BAY, CR_ITEM = -723, 6.2, 1.3
+	local cr = station(rackFrame(sto, -334, -330, CR_Z0, 3, CR_BAY, LV, 22), "CrateRack", 1, "Storage")
 	local CASES = { "FESTOON", "UPLIGHTS", "CHANDELIERS", "PIN SPOTS", "AUDIO", "DRAPES", "CABLES", "CANDELABRA" }
 	local ci = 0
 	for b = 0, 2 do
-		local zc = -722 + b * 7 + 3.5
+		local zc = CR_Z0 + b * CR_BAY + CR_BAY / 2
 		for li, y in LV do
 			local kind = (b + li) % 3
 			if kind == 0 then
 				ci += 1
-				EK.roadCase(cr, V(-332, y, zc - 1.6), V(1, 0, 0), CASES[(ci - 1) % #CASES + 1])
-				EK.roadCase(cr, V(-332, y, zc + 1.6), V(1, 0, 0), CASES[ci % #CASES + 1])
+				EK.roadCase(cr, V(-332, y, zc - CR_ITEM), V(1, 0, 0), CASES[(ci - 1) % #CASES + 1])
+				EK.roadCase(cr, V(-332, y, zc + CR_ITEM), V(1, 0, 0), CASES[ci % #CASES + 1])
 			elseif kind == 1 then
-				EK.crateStack(cr, V(-332, y, zc - 1.6), V(1, 0, 0), 3, "glass", false)
-				EK.crateStack(cr, V(-332, y, zc + 1.6), V(1, 0, 0), 3, "glass", false)
+				EK.crateStack(cr, V(-332, y, zc - CR_ITEM), V(1, 0, 0), 3, "glass", false)
+				EK.crateStack(cr, V(-332, y, zc + CR_ITEM), V(1, 0, 0), 3, "glass", false)
 			else
-				EK.crateStack(cr, V(-332, y, zc - 1.6), V(1, 0, 0), 3, "dish", false)
+				EK.crateStack(cr, V(-332, y, zc - CR_ITEM), V(1, 0, 0), 3, "dish", false)
 				if li == 1 then
-					H.prop(cr, "CateringChandelier", V(-332, y, zc + 1.6), V(1, 0, 0), 0.9, "tiny")
+					H.prop(cr, "CateringChandelier", V(-332, y, zc + CR_ITEM), V(1, 0, 0), 0.9, "tiny")
 				else
-					EK.crateStack(cr, V(-332, y, zc + 1.6), V(1, 0, 0), 3, "dish", false)
+					EK.crateStack(cr, V(-332, y, zc + CR_ITEM), V(1, 0, 0), 3, "dish", false)
 				end
 			end
 		end

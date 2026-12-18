@@ -327,8 +327,16 @@ not stay decorative. The gameplay mechanics are **not built yet**.
 **Provisional minimum standard (2026-12-17):** measured at the academy after its forklift changes
 ([WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md)): rack aisles 15.5, pallets the usual way round,
 beam levels every 6.1, staging off the levelers, the forklift bay out of every lane, 8.5 overhead
-above the top beam, walkways 0.6 from forklift lanes. New warehouses follow it; the older ones were
-audited and wait for decisions.
+above the top beam, walkways 0.6 from forklift lanes. **The academy's forklift adjustments were
+approved 2026-12-17** (aisle 15.5, pallets the usual way round, beams at 6.1 and 12.2, the forklift
+bay and charger between the dock doors), and the standard is the construction standard for every
+new warehouse and storage area, in Westbridge and later towns. The older warehouses were audited;
+each change to an approved building is reported to you first and made only with your approval.
+- **Corrected (approved 2026-12-17):** Lakeside Event Rentals' crate rack stood 2.4 into dock 3's
+  lane. Its bays went from 7 to 6.2 and it moved 1 north: every item kept, its end 0.7 clear of
+  the door, 3.8 of clear floor left at its other end for the forklift, the aisle unchanged.
+- **Reported, waiting for your decision:** the other findings of the audit (WAREHOUSE_STANDARD.md,
+  section 5).
 
 **Approved for exploration (2026-12-17), not built:** tight steering, a slow precision-driving
 mode, forgiving pallet alignment, phone-friendly lift and lower controls, and clear markers for a
