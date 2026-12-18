@@ -150,6 +150,14 @@ in place, so the differences within a round are what count):
   library's work, which fits with the paint-mask rebuild of the bodies); fewer parked vehicles at
   Collision & Recovery (three stand inside the building); or parked vehicles drawn only near the
   player. The first changes nothing on screen.
+- **The user's decisions (2026-12-18):**
+  - **Approved:** the vehicle library merges each vehicle's static body meshes during the paint-mask
+    rebuild, keeping separate the wheels, glass, lights, the paintable surfaces, the collision
+    geometry and anything future gameplay needs. Asked of Transportation & Logistics, who keep the
+    library; Motor Row's parked vehicles pick up the merged bodies when they're in the library.
+  - **Not now:** removing parked vehicles only to save draw calls.
+  - **Approved:** the lighter boxwood everywhere (LANDSCAPING_STANDARD.md); the other repeated plants
+    are on that file's backlog, not delaying Motor Row.
 
 ### Planting: what the boxwood and ornamental grass cost (2026-12-18, version 59)
 

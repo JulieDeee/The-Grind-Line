@@ -101,8 +101,8 @@ for k in seen do
 	per[a] = (per[a] or 0) + 1
 end
 -- the fixtures: every workstation (not whole rooms) and the furniture people use
-local NAMES = { Sofa = 1, DiningSet = 1, CateringMiniFridge = 1, SawyerToilet = 1, SawyerVanity = 1, CMAirCompressor = 1, CMToolChest = 1, Sink = 1, Locker = 1, CoffeeStation = 1, FlammablesCabinet = 1, PanelRack = 1, Cabinet = 1 }
-local fixtures = {}
+local NAMES = { Sofa = 1, BreakTable = 1, CateringMiniFridge = 1, SawyerToilet = 1, SawyerVanity = 1, CMAirCompressor = 1, CMToolChest = 1, Sink = 1, Locker = 1, CoffeeStation = 1, FlammablesCabinet = 1, PanelRack = 1, Cabinet = 1 }
+local fixtures, nStations, nFurniture = {}, 0, 0
 for _, sec in { cr.Interior, cr.Site } do
 	for _, d in sec:GetDescendants() do
 		local st = d:GetAttribute("Station")
@@ -117,6 +117,7 @@ for _, sec in { cr.Interior, cr.Site } do
 				local hx = math.abs(c.RightVector.X) * s.X / 2 + math.abs(c.UpVector.X) * s.Y / 2 + math.abs(c.LookVector.X) * s.Z / 2
 				local hz = math.abs(c.RightVector.Z) * s.X / 2 + math.abs(c.UpVector.Z) * s.Y / 2 + math.abs(c.LookVector.Z) * s.Z / 2
 				local name = if st then st .. tostring(d:GetAttribute("StationNumber") or "") else d.Name
+				if st then nStations += 1 else nFurniture += 1 end
 				table.insert(fixtures, { name = name, x0 = c.Position.X - hx, x1 = c.Position.X + hx, z0 = c.Position.Z - hz, z1 = c.Position.Z + hz })
 			end
 		end
@@ -142,6 +143,6 @@ end
 local ps = {}
 for a, n in per do table.insert(ps, a .. " " .. n) end
 table.sort(ps)
-local msg = string.format("[C&R access] %d spots reached (running total after each start: %s): %s. Fixtures reached %d of %d%s", #cells, table.concat(starts, ", "), table.concat(ps, ", "), reached, #fixtures, if #missing > 0 then "; NOT reached: " .. table.concat(missing, ", ") else "")
+local msg = string.format("[C&R access] %d spots reached (running total after each start: %s): %s. Fixtures reached %d of %d (%d workstations, %d pieces of furniture and equipment)%s", #cells, table.concat(starts, ", "), table.concat(ps, ", "), reached, #fixtures, nStations, nFurniture, if #missing > 0 then "; NOT reached: " .. table.concat(missing, ", ") else "")
 print(msg)
 return msg

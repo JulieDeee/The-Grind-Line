@@ -85,6 +85,7 @@ local BLACK_C = rgb(26, 27, 29)
 local GREY_C = rgb(150, 155, 160) -- the cladding
 local WHITE_T = rgb(250, 250, 246)
 local GREY_T = rgb(96, 102, 110)
+local LIGHT_T = rgb(200, 204, 210) -- (corrections) the smaller lettering on black, light grey to read well
 
 local KERB = { color = rgb(206, 204, 198), finish = { material = Enum.Material.Concrete } }
 local CONC = { color = rgb(160, 162, 160), finish = { material = Enum.Material.Concrete } }
@@ -249,6 +250,87 @@ end
 -- A rod from a to b, square section s.
 local function rod(parent, name, a, b, s, look)
 	return Build.part(parent, name, V(s, s, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), look)
+end
+
+-- (corrections, 2026-12-18) lightweight pieces built from parts, saved to the library by
+-- CR.saveLibrary for the other Motor Row businesses
+-- A round tube from a to b, diameter d.
+local function tube(parent, name, a, b, d, look)
+	local p = table.clone(look)
+	p.shape = Enum.PartType.Cylinder
+	return Build.part(parent, name, V((b - a).Magnitude, d, d), CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0), p)
+end
+
+-- A wall grab bar: a 1.5-inch steel tube 1.5 inches off the wall, on a post and a round flange at
+-- each end screwed to the wall. a and b: the ends' points on the wall face; out: the wall's normal.
+local GRAB = { color = rgb(200, 204, 208), finish = Build.Finish.Metal, collide = false }
+local function grabBar(parent, a, b, out)
+	local m = WB.model(parent, "GrabBar")
+	tube(m, "Tube", a + out * 0.2, b + out * 0.2, 0.14, GRAB)
+	for _, e in { a, b } do
+		tube(m, "Post", e, e + out * 0.2, 0.1, GRAB)
+		tube(m, "Flange", e, e + out * 0.04, 0.3, GRAB)
+	end
+	return m
+end
+
+-- A desk computer: the screen on a stand (a neck behind it and a foot), a keyboard in front, a
+-- mouse on a pad at the user's right. at: the screen's place on the desk top; face: the way the
+-- screen looks (towards its user); reach: the keyboard's distance in front of the screen; screens:
+-- 1 or 2 side by side.
+local KIT = { color = rgb(40, 42, 46), finish = { material = Enum.Material.SmoothPlastic }, collide = false }
+local KEYS = { color = rgb(58, 60, 64), finish = { material = Enum.Material.SmoothPlastic }, collide = false }
+local PAD = { color = rgb(30, 32, 36), finish = { material = Enum.Material.Fabric }, collide = false }
+local function computer(parent, at, face, reach, screens)
+	local m = WB.model(parent, "Computer")
+	local cf = CFrame.lookAt(at, at - face) -- x: the user's right, z: towards the user
+	local function piece(name, size, x, y, z, look) return Build.part(m, name, size, cf * CFrame.new(x, y, z), look) end
+	for i = 1, screens or 1 do
+		local ox = if (screens or 1) == 2 then (i == 1 and -0.95 or 0.95) else 0
+		piece("Screen", V(1.85, 1.1, 0.1), ox, 1.0, 0, { color = SCREEN.color, finish = SCREEN.finish, collide = false })
+		piece("Neck", V(0.22, 0.85, 0.1), ox, 0.485, -0.1, KIT)
+		piece("Foot", V(0.7, 0.06, 0.55), ox, 0.03, -0.05, KIT)
+	end
+	piece("Keyboard", V(1.5, 0.07, 0.5), 0, 0.035, reach, KEYS)
+	piece("MousePad", V(0.6, 0.02, 0.5), 1.1, 0.01, reach, PAD)
+	piece("Mouse", V(0.22, 0.09, 0.36), 1.1, 0.065, reach, KIT)
+	return m
+end
+
+-- A gallon toner can under its mixing lid: the can in its colour's label, the steel rim, the lid.
+local RIM = { color = rgb(186, 190, 194), finish = Build.Finish.Metal, collide = false }
+local MIXLID = { color = rgb(44, 46, 50), finish = { material = Enum.Material.SmoothPlastic }, collide = false }
+local function paintCan(parent, x, z, y, colour)
+	local m = WB.model(parent, "PaintCan")
+	WB.disc(m, "Can", V(x, 0, z), 0.3, y, y + 0.6, { color = colour, finish = { material = Enum.Material.SmoothPlastic }, collide = false })
+	WB.disc(m, "Rim", V(x, 0, z), 0.31, y + 0.6, y + 0.66, RIM)
+	WB.disc(m, "MixingLid", V(x, 0, z), 0.25, y + 0.66, y + 0.76, MIXLID)
+	return m
+end
+
+-- A five-gallon pail with its lid.
+local function paintPail(parent, x, z, y, colour)
+	local m = WB.model(parent, "PaintPail")
+	WB.disc(m, "Pail", V(x, 0, z), 0.5, y, y + 1.2, { color = colour, finish = { material = Enum.Material.SmoothPlastic } })
+	WB.disc(m, "Lid", V(x, 0, z), 0.53, y + 1.2, y + 1.28, { color = colour:Lerp(rgb(0, 0, 0), 0.15), finish = { material = Enum.Material.SmoothPlastic } })
+	return m
+end
+
+-- A commercial break-room table: a laminate top with a black edge band on two black steel
+-- T-bases at its ends, so the chairs on its long sides never meet a leg. Centred on (x, z), its
+-- length along X.
+local LAMINATE = { color = rgb(214, 212, 206), finish = { material = Enum.Material.SmoothPlastic } }
+local TBASE = { color = rgb(32, 33, 36), finish = Build.Finish.Metal }
+local function breakTable(parent, x, z, y)
+	local m = WB.model(parent, "BreakTable")
+	R(m, "Top", x - 2.2, z - 1.25, x + 2.2, z + 1.25, y + 2.42, y + 2.5, LAMINATE)
+	R(m, "EdgeBand", x - 2.22, z - 1.27, x + 2.22, z + 1.27, y + 2.38, y + 2.48, TBASE)
+	for _, ex in { x - 1.7, x + 1.7 } do
+		R(m, "Bracket", ex - 0.12, z - 0.9, ex + 0.12, z + 0.9, y + 2.28, y + 2.38, TBASE)
+		R(m, "Column", ex - 0.12, z - 0.12, ex + 0.12, z + 0.12, y + 0.1, y + 2.28, TBASE)
+		R(m, "Foot", ex - 0.15, z - 0.95, ex + 0.15, z + 0.95, y, y + 0.1, TBASE)
+	end
+	return m
 end
 
 -- (gameplay-ready) a workstation names itself for the jobs to come
@@ -693,7 +775,7 @@ function CR.building()
 	local nw = R(wg, "NameBoard", WING.x0 - 0.34, -700, WING.x0 - 0.3, -672, W_CEIL + 0.4, W_TOP - 0.25, { color = BLACK_C, finish = Build.Finish.Metal, collide = false })
 	words(nw, FACE.W, {
 		{ "COLLISION & RECOVERY", WHITE_T, 0.1, 0.62 },
-		{ "REPAIRS  ·  PAINT  ·  24-HOUR TOWING", RED_C, 0.68, 0.92 },
+		{ "REPAIRS  ·  PAINT  ·  24-HOUR TOWING", LIGHT_T, 0.68, 0.92 },
 	}, 20, BRAND)
 
 	-- the shop: a charcoal block base, grey ribbed cladding to the parapet, a pale liner inside
@@ -743,7 +825,7 @@ function CR.building()
 	local lane = K.onFace(sw, SFE, "LaneSign", -697, -679, 14.3, 17.6, 0, 0.14, { color = BLACK_C, finish = Build.Finish.Metal, collide = false })
 	words(lane, FACE.E, {
 		{ "MOTOR ROW COLLISION & RECOVERY", WHITE_T, 0.08, 0.6 },
-		{ "24-HOUR TOWING AND ROADSIDE RECOVERY", RED_C, 0.66, 0.92 },
+		{ "24-HOUR TOWING AND ROADSIDE RECOVERY", LIGHT_T, 0.66, 0.92 },
 	}, 20, BRAND)
 	for _, h in SHOP_HOLES.E do
 		K.onFace(sw, SFE, "Panel", h[1], h[2], h[3], h[4], -0.35, -0.25, POLY)
@@ -881,7 +963,7 @@ local function reception(m)
 	R(c, "LowBody", 296.6, -698.9, 298.6, -697.6, FLOOR + 0.4, FLOOR + 2.6, BLACK)
 	R(c, "Fascia", 296.45, -697.6, 296.6, -693.0, FLOOR + 1.6, FLOOR + 3.0, REDM)
 	EK.prop(c, "TCPosTerminal", V(297.9, FLOOR + 3.6, -694.0), V(-1, 0, 0), nil, "tiny")
-	R(c, "Monitor", 298.25, -696.8, 298.4, -695.2, FLOOR + 3.8, FLOOR + 5.0, DARK)
+	computer(c, V(297.15, FLOOR + 3.6, -695.8), V(1, 0, 0), 0.95) -- (corrections: on a stand, a keyboard and mouse)
 	chair(rp, 299.7, -694.8, V(-1, 0, 0))
 	station(c, "EstimatingDesk", 1, "Reception", { Does = "Estimates, insurance claims, vehicle check-in" })
 	station(R(rp, "CheckInPoint", 293.6, -697.5, 296.4, -690.5, FLOOR, FLOOR + 6, GHOST), "VehicleCheckIn", 1, "Reception")
@@ -921,7 +1003,7 @@ local function backRooms(m)
 	R(of, "Floor", WI.x0, -685.875, 296.875, -677.125, FLOOR - 0.05, FLOOR, VINYL)
 	door(of, false, -681.4, -678.4, 297, FLOOR, 8.6, DOORW, "Door")
 	local dk = desk(of, WI.x0 + 0.1, -685.6, WI.x0 + 2.6, -679.4, 2.6)
-	for i, z in { -684.6, -682.4 } do R(dk, "Monitor", WI.x0 + 0.3, z - 0.9, WI.x0 + 0.45, z + 0.9, FLOOR + 2.9, FLOOR + 4.1, DARK) end
+	computer(dk, V(WI.x0 + 0.55, FLOOR + 2.6, -683.5), V(1, 0, 0), 0.95, 2) -- (corrections: two screens on stands, a keyboard and mouse)
 	R(dk, "Radio", WI.x0 + 0.5, -680.6, WI.x0 + 1.3, -679.7, FLOOR + 2.6, FLOOR + 3.0, DARK)
 	R(dk, "Handset", WI.x0 + 0.7, -680.4, WI.x0 + 1.1, -680.2, FLOOR + 3.0, FLOOR + 3.6, DARK)
 	chair(of, WI.x0 + 3.4, -682.6, V(-1, 0, 0))
@@ -938,8 +1020,11 @@ local function backRooms(m)
 	R(rr, "Floor", WI.x0, -676.875, 296.875, -670.125, FLOOR - 0.05, FLOOR, WTILE)
 	door(rr, false, -676.6, -672.9, 297, FLOOR, 8.6, DOORW, "Door") -- (3.7 wide, by the toilet: a wheelchair turns in clear of the vanity)
 	EK.prop(rr, "SawyerToilet", V(WI.x0 + 1.45, FLOOR, -675.4), V(1, 0, 0), nil, "solid")
-	R(rr, "GrabBar", WI.x0, -676.7, WI.x0 + 2.8, -676.55, FLOOR + 2.8, FLOOR + 3.0, STEEL)
-	R(rr, "GrabBar", WI.x0, -675.0, WI.x0 + 0.15, -672.4, FLOOR + 2.8, FLOOR + 3.0, STEEL)
+	-- (corrections) the grab bars on posts and flanges into the walls: the side bar on the partition
+	-- beside the toilet, from near the back wall to past its front; the rear bar on the back wall,
+	-- above the cistern (clear of it), its flanges on the lining (0.15 inside the outer wall)
+	grabBar(rr, V(WI.x0 + 0.4, FLOOR + 2.9, -676.875), V(WI.x0 + 4.0, FLOOR + 2.9, -676.875), V(0, 0, 1))
+	grabBar(rr, V(WI.x0 + 0.15, FLOOR + 3.5, -676.45), V(WI.x0 + 0.15, FLOOR + 3.5, -673.85), V(1, 0, 0)) -- (on the wall lining's face)
 	EK.prop(rr, "SawyerVanity", V(294.2, FLOOR, -671.2), V(0, 0, -1), nil, "solid")
 	R(rr, "Mirror", 293.0, -670.31, 295.4, -670.25, FLOOR + 4.2, FLOOR + 7.2, MIRROR)
 	board(rr, "Sign", 297.13, -672.4, 297.2, -671.4, FLOOR + 5, FLOOR + 6.2, "E", { { "RESTROOM", WHITE_T, 0.2, 0.8 } }, SIGNBLUE, 60)
@@ -949,7 +1034,13 @@ local function backRooms(m)
 	local sr = WB.model(br, "StaffRoom")
 	R(sr, "Floor", WI.x0, -669.875, 296.875, WI.z1, FLOOR - 0.05, FLOOR, VINYL)
 	door(sr, false, -667, -664, 297, FLOOR, 8.6, DOORW, "Door")
-	EK.prop(sr, "DiningSet", V(292.4, FLOOR, -661.0), V(1, 0, 0), nil, "solid")
+	-- (corrections) a commercial break-room table on T-bases and four stacking chairs (the library's
+	-- banquet chair) on its long sides, tucked 0.25 under the top, clear of the bases
+	breakTable(sr, 292.6, -660.8, FLOOR)
+	for _, cx in { 291.8, 293.4 } do
+		EK.prop(sr, "EventBanquetChair", V(cx, FLOOR, -662.65), V(0, 0, 1), nil, "soft") -- (north of it, facing it)
+		EK.prop(sr, "EventBanquetChair", V(cx, FLOOR, -658.95), V(0, 0, -1), nil, "soft")
+	end
 	counter(sr, "Counter", WI.x0, -669.75, WI.x0 + 1.9, -666.0, 3.1, { color = rgb(236, 236, 232), finish = { material = Enum.Material.SmoothPlastic } })
 	R(sr, "Sink", WI.x0 + 0.4, -668.6, WI.x0 + 1.5, -667.6, FLOOR + 3.0, FLOOR + 3.12, STEEL)
 	EK.prop(sr, "CateringMiniFridge", V(WI.x0 + 1.0, FLOOR, -665.0), V(1, 0, 0), nil, "solid")
@@ -1137,25 +1228,32 @@ local function backOfShop(m)
 		R(rack, "Panel", 311.75, -672.3, 312.25, -668.2, y + 0.6 + (i - 1) * 1.9, y + 2.2 + (i - 1) * 1.9, { color = c, finish = { material = Enum.Material.SmoothPlastic } })
 	end
 	local pd = desk(ps, 308.0, -673.6, 310.8, -672.2, 3.0, y)
-	R(pd, "Monitor", 308.9, -672.5, 309.9, -672.35, y + 3.2, y + 4.2, DARK)
+	computer(pd, V(309.4, y + 3.0, -672.55), V(0, 0, -1), 0.7) -- (corrections: on a stand, a keyboard and mouse)
 	station(pd, "PartsDesk", 1, "Parts")
 	lamp(panel(ps, 307.2, -662, 2.4, 1.2, S_DECK - 0.4), nil, 0.9, 20)
 
-	-- the paint mixing room: the mixing bench with the tinting rack (tins in rows), the scale and
-	-- its computer, the flammables cabinet
+	-- the paint mixing room: the mixing bench with the toner rack, the scale and its computer, the
+	-- flammables cabinet. (corrections) The rack is three shelves of gallon toner cans under mixing
+	-- lids between two steel side panels, over the bench's north end; the scale and the computer at
+	-- its south end, clear of the rack; two five-gallon pails by the cabinet.
 	local mx = WB.model(bs, "MixingRoom")
 	R(mx, "Floor", MIX.x0 + 0.2, MIX.z0 + 0.2, MIX.x1 - 0.2, MIX.z1 - 0.2, y, y + 0.02, EPOXY)
 	local mb = counter(mx, "MixingBench", MIX.x0 + 0.2, MIX.z0 + 1.0, MIX.x0 + 2.4, MIX.z1 - 1.2, 3.2, { color = rgb(236, 236, 232), finish = { material = Enum.Material.SmoothPlastic } }, { color = rgb(60, 64, 68), finish = Build.Finish.Metal }, y)
+	local rk = WB.model(mb, "TonerRack")
+	local RZ0, RZ1 = MIX.z0 + 1.35, -667.55 -- between the side panels
+	R(rk, "Side", MIX.x0 + 0.2, RZ0 - 0.15, MIX.x0 + 1.4, RZ0, y + 3.2, y + 7.6, BENCHSTEEL)
+	R(rk, "Side", MIX.x0 + 0.2, RZ1, MIX.x0 + 1.4, RZ1 + 0.15, y + 3.2, y + 7.6, BENCHSTEEL)
+	local TONER = { rgb(240, 240, 236), rgb(30, 30, 32), rgb(196, 40, 36), rgb(240, 192, 40), rgb(36, 84, 170), rgb(40, 128, 72), rgb(232, 116, 36), rgb(120, 28, 40), rgb(96, 64, 150), rgb(170, 174, 178) }
 	for row = 0, 2 do
-		local yy = y + 4.0 + row * 1.2
-		R(mb, "RackShelf", MIX.x0 + 0.2, MIX.z0 + 1.2, MIX.x0 + 1.4, MIX.z1 - 1.4, yy, yy + 0.1, BENCHSTEEL)
-		for i = 0, 3 do
-			local z0 = MIX.z0 + 1.5 + i * 2.2
-			R(mb, "Tins", MIX.x0 + 0.35, z0, MIX.x0 + 1.25, z0 + 1.8, yy + 0.1, yy + 0.85, { color = PARTSC[(row * 3 + i) % #PARTSC + 1], finish = Build.Finish.Metal })
+		local yy = y + 4.2 + row * 1.2
+		R(rk, "Shelf", MIX.x0 + 0.2, RZ0, MIX.x0 + 1.4, RZ1, yy, yy + 0.1, BENCHSTEEL)
+		for i = 0, 6 do
+			paintCan(rk, MIX.x0 + 0.8, RZ0 + 0.35 + i * 0.72, yy + 0.1, TONER[(row * 7 + i) % #TONER + 1])
 		end
 	end
-	R(mb, "Scale", MIX.x0 + 0.8, -667.8, MIX.x0 + 1.8, -666.8, y + 3.2, y + 3.45, STEEL)
-	R(mb, "Monitor", MIX.x0 + 0.35, -666.2, MIX.x0 + 0.5, -664.8, y + 3.4, y + 4.5, DARK)
+	R(mb, "Scale", MIX.x0 + 0.8, -667.2, MIX.x0 + 1.8, -666.2, y + 3.2, y + 3.45, STEEL)
+	computer(mb, V(MIX.x0 + 0.6, y + 3.2, -664.6), V(1, 0, 0), 0.9)
+	for i, c in { rgb(236, 236, 232), rgb(40, 92, 168) } do paintPail(mx, 317.4 + i * 1.1, -663.0, y + 0.02, c) end
 	R(mx, "FlammablesCabinet", MIX.x1 - 2.6, MIX.z1 - 1.6, MIX.x1 - 0.3, MIX.z1 - 0.3, y, y + 5.6, YLIFT)
 	local fl = R(mx, "CabinetLabel", MIX.x1 - 2.4, MIX.z1 - 1.64, MIX.x1 - 0.5, MIX.z1 - 1.6, y + 3.8, y + 4.6, { color = rgb(170, 30, 30), finish = { material = Enum.Material.SmoothPlastic }, collide = false })
 	words(fl, FACE.N, { { "FLAMMABLE", WHITE_T, 0.15, 0.85 } }, 40, BRAND)
@@ -1269,13 +1367,13 @@ function CR.signs()
 	R(ms, "Base", cx - 3.4, cz - 0.9, cx + 3.4, cz + 0.9, BED_Y - 0.1, 2.2, BLOCK)
 	R(ms, "BaseCap", cx - 3.55, cz - 1.0, cx + 3.55, cz + 1.0, 2.2, 2.4, COPING)
 	local cab = R(ms, "Cabinet", cx - 3.2, cz - 0.6, cx + 3.2, cz + 0.6, 2.4, 7.6, BLACK)
-	R(ms, "RedBand", cx - 3.25, cz - 0.65, cx + 3.25, cz + 0.65, 3.0, 3.5, REDM)
+	R(ms, "RedBand", cx - 3.25, cz - 0.65, cx + 3.25, cz + 0.65, 2.4, 2.65, REDM) -- (corrections) at the foot, clear of the lettering
 	for _, f in { "N", "S" } do
 		local g = words(cab, FACE[f], {
 			{ "MOTOR ROW", rgb(200, 204, 210), 0.08, 0.24 },
 			{ "COLLISION", WHITE_T, 0.3, 0.52 },
 			{ "& RECOVERY", WHITE_T, 0.54, 0.76 },
-			{ "24-hour towing", RED_C, 0.8, 0.94 },
+			{ "24-hour towing", LIGHT_T, 0.8, 0.94 },
 		}, 30, BRAND)
 		g.LightInfluence = 0 -- lit from within
 	end
@@ -1366,6 +1464,71 @@ function CR.vehicles()
 end
 
 ----------------------------------------------------------------------------------------------------
+-- The master asset library: copies of the pieces built from parts for the corrections (2026-12-18),
+-- for every garage, shop, office and break room to come.
+--   require(kit.CollisionRecovery).saveLibrary(game.ServerStorage.GrindLineAssets)
+-- Each copy: its pivot at the base centre, moved to the origin, the facing it has on site kept (the
+-- computers' users and the grab bar's room side toward +X or +Z as noted); `Source`, `LibraryKind`,
+-- `About`, `Uses` and `FirstUsed` set.
+----------------------------------------------------------------------------------------------------
+local LIBRARY = {
+	{ "BreakroomTable", { "Interior", "BackRooms", "StaffRoom", "BreakTable" }, "Furniture", "Break-room table for four on steel T-bases" },
+	{ "DeskComputer", { "Interior", "Reception", "EstimatingDesk", "Computer" }, "Office", "Desk computer: screen on a stand, keyboard, mouse" },
+	{ "DeskComputerDual", { "Interior", "BackRooms", "Office", "Desk", "Computer" }, "Office", "Desk computer, two screens on stands" },
+	{ "GrabBar", { "Interior", "BackRooms", "Restroom", "GrabBar" }, "Washroom", "Accessible grab bar, 3.6 long (the wall at -Z)" },
+	{ "PaintCan", { "Interior", "BackOfShop", "MixingRoom", "MixingBench", "TonerRack", "PaintCan" }, "Shop", "Gallon toner can under a mixing lid" },
+	{ "PaintPail", { "Interior", "BackOfShop", "MixingRoom", "PaintPail" }, "Shop", "Five-gallon pail with its lid" },
+	{ "TonerRack", { "Interior", "BackOfShop", "MixingRoom", "MixingBench", "TonerRack" }, "Shop", "Toner rack: three shelves of 21 cans" },
+}
+
+function CR.saveLibrary(lib)
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local mr = workspace:FindFirstChild("Westbridge") and workspace.Westbridge:FindFirstChild("MotorRow")
+	local cr = mr and mr:FindFirstChild("CollisionRecovery")
+	assert(cr and lib, "saveLibrary: build Collision & Recovery first, and pass the library folder")
+	local saved = {}
+	for _, e in LIBRARY do
+		local src = cr
+		for _, n in e[2] do src = src and src:FindFirstChild(n) end
+		if src then
+			local old = lib:FindFirstChild(e[1])
+			if old then old:Destroy() end
+			local c = src:Clone()
+			c.Name = e[1]
+			for _, d in { c, table.unpack(c:GetDescendants()) } do
+				for _, a in { "Station", "StationNumber", "Area", "PlannedJobType" } do
+					if d:GetAttribute(a) ~= nil then d:SetAttribute(a, nil) end
+				end
+			end
+			c:SetAttribute("Source", "MotorRowCollisionRecovery")
+			c:SetAttribute("LibraryKind", e[3])
+			c:SetAttribute("About", e[4])
+			c:SetAttribute("Uses", "Garages, body shops, offices, break rooms")
+			c:SetAttribute("FirstUsed", "Motor Row Collision & Recovery")
+			local lo, hi = V(math.huge, math.huge, math.huge), V(-math.huge, -math.huge, -math.huge)
+			for _, d in c:GetDescendants() do
+				if d:IsA("BasePart") then
+					local cf, s = d.CFrame, d.Size / 2
+					local r, u, k = cf.RightVector, cf.UpVector, cf.LookVector
+					local ext = V(
+						math.abs(r.X) * s.X + math.abs(u.X) * s.Y + math.abs(k.X) * s.Z,
+						math.abs(r.Y) * s.X + math.abs(u.Y) * s.Y + math.abs(k.Y) * s.Z,
+						math.abs(r.Z) * s.X + math.abs(u.Z) * s.Y + math.abs(k.Z) * s.Z
+					)
+					lo, hi = lo:Min(cf.Position - ext), hi:Max(cf.Position + ext)
+				end
+			end
+			c.WorldPivot = CFrame.new((lo.X + hi.X) / 2, lo.Y, (lo.Z + hi.Z) / 2)
+			c:PivotTo(CFrame.new())
+			c.Parent = lib
+			table.insert(saved, e[1])
+		else
+			warn("[CollisionRecovery] library: missing " .. table.concat(e[2], "."))
+		end
+	end
+	return saved
+end
+
 local SECTIONS = {
 	Site = CR.site,
 	Building = CR.building,

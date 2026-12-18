@@ -1100,6 +1100,15 @@ is tried with real driving. Nothing changes before then unless it gets in the wa
 | Q-F5 | **Star Laundry's pallet jack and forklift** | Routes from the stretch wrapper to both staged places keep 0.30–0.90 with the forklift in its bay between docks 2 and 3. The forklift reaches either door only when that lane has nothing staged. The wrapper's turntable is 0.6 high (a hand jack lifts about 0.5), and at the jack's parked spot the handle is 0.3 from the barrier wall | ⏳ |
 | Q-F6 | **Every rebuilt warehouse on a phone** (Produce, Keystone, Star Laundry, Sawyer, Lakeside, Brightwater) | Turning into rack places, the walkways and the moved hand-wash door, with touch controls | ⏳ |
 
+### Q-G. QA backlog: town-wide corrections (not blocking the district work)
+
+Added 2026-12-18 at your direction: recorded here, fixed later as one pass across the town, and
+not allowed to delay Motor Row.
+
+| # | What | Measured | Status |
+|---|---|---|---|
+| Q-G1 | **Curb ramps, town-wide:** make the town's usual curb ramp gentler, so every crossing meets the accessible-route limit new sites are held to | The usual ramp (0.6 up over 4) rises 0.12 between half-stud spots; new accessible routes are held to 0.08 (Commercial Motors' and Collision & Recovery's ramps meet it). Found at the Commerce Way crossing (MOTOR_ROW_PLAN.md, the corner). The fix: longer ramps (about 0.6 over 6) wherever the walks allow, checked with the wheelchair route check at each crossing | ⏳ |
+
 ## Part E: deferred
 
 | Test | Why |

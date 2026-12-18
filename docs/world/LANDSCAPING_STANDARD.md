@@ -3,8 +3,8 @@
 *Set 2026-12-18 at the user's request (the Commercial Motors review), and confirmed the same day
 for every future commercial, residential and public-space development. It changes nothing already
 built without approval: replacing or thinning approved planting needs the user's approval first
-(see the performance guide's rule), and planting density is never reduced. The one approved
-change so far is the lighter ornamental grass at the Travel Center and Commercial Motors (below).*
+(see the performance guide's rule), and planting density is never reduced. The approved changes
+so far: the lighter ornamental grass at Motor Row, and the lighter boxwood everywhere (below).*
 
 ## What planting costs (measured 2026-12-18, place version 58)
 
@@ -130,10 +130,25 @@ and just after the swap, with only the swap and Commercial Motors' ramp changed 
   as in version 59): Commercial Motors from the Loop 94,103 → 43,271; its showroom corner 66,656 →
   25,398, and that grass's shadow 0.45M → 0.20M.
 
-## A lighter boxwood: the proposal (waiting for the user's decision)
+## The lighter boxwood: approved, the town's standard boxwood (2026-12-18)
 
-The user is open to uploading a simplified boxwood, provided it keeps today's shape, colour and
-look. **Nothing has been uploaded.**
+**Approved** by the user (2026-12-18): "The visual difference is minimal." It becomes **the
+standard boxwood for all future development, Brookhaven included**, and replaces all 834 copies
+in the place, each keeping its place, turn, size, colour, texture and the beds' density.
+
+**The import file:** `assets/landscaping/BoxwoodLow.obj` (1,500 triangles), made by
+`tools/westbridge-plan/boxwood-obj.luau` from the reduction below, run in Studio. It's already
+turned the way Studio's importer expects, so the imported mesh stands as today's does. It carries
+no texture: today's texture is put on it in Studio.
+
+**How the user imports it** (Studio, Grind Line Test, edit mode):
+1. **File > Import 3D**, choose `assets/landscaping/BoxwoodLow.obj`.
+2. Keep the importer's defaults (one mesh, no rig; the file's units are studs). Press **Import**.
+3. It lands in the Workspace as a `BoxwoodLow` model (or a MeshPart) at the camera. Leave it there;
+   tell Claude it's in. The import uploads the mesh to the user's account.
+4. Claude then: puts today's texture and colour on it, compares it with today's side by side,
+   saves it as `GrindLineAssets.Boxwood`'s mesh, and swaps every copy at once (the same mesh for
+   all, so the town keeps one boxwood). Today's mesh is kept in `ServerStorage.GreyboxReplaced`.
 
 **The comparison** (`captures/landscaping/boxwood-reduced-comparison.png`, today's and the
 reduced one side by side; `boxwood-reduced-in-the-hedge.png`, the reduced one in a hedge row
@@ -144,18 +159,33 @@ quadric edge collapse): **1,500 triangles instead of 2,996**, the same size and 
 today's own texture (asset 78975834484674), so the same colour and leaf pattern. At 1,200 the
 texture starts to smear, so 1,500 is the floor.
 
-**What uploading needs:**
-1. The user's go-ahead (it creates a new mesh asset on their account).
-2. I write the reduced mesh to an OBJ file in the project (the shape and its texture positions).
-3. The user imports that file in Studio (File > Import 3D) to their own account. No new texture
-   is uploaded: the mesh reuses today's.
-4. I put today's texture on the imported mesh, compare it again beside today's in Studio, then
-   swap `GrindLineAssets.Boxwood` for it everywhere at once (834 copies), so the town keeps one
-   boxwood mesh. No copy is moved, removed or resized.
-
-**What it would save:** about half of each view's boxwood share, for example the Travel Center
+**What it saves** (estimated; read again after the swap): about half of each view's boxwood share, for example the Travel Center
 store front 54,000 of its 108,000 (with Collision & Recovery's beyond it), the Academy yard 75,000
 of 150,000 and the town line 0.31M of 0.62M, with the boxwoods' shadows halved too.
+
+## Backlog: other repeated plants worth lightening (recorded 2026-12-18)
+
+The user's direction (2026-12-18): apply the same approach to other frequently repeated
+landscaping where a large cut keeps the look, **without delaying Motor Row**. Nothing here is
+changed until it's shown side by side and approved, one plant at a time, as the boxwood was.
+Counted in the place (copies of each shared mesh in the Workspace, and triangles read in Studio,
+2026-12-18), largest total first. Totals are for the whole place; each view draws only its share.
+
+| Plant | Copies | Triangles each | In all | Next step |
+|---|---|---|---|---|
+| The blossom clusters on `StoreBlossom` and `StoreDogwood` (Maplewood's flowering trees) | 1,920 + 1,920 + 1,424 | 1,500 (`BlossomCluster`), 600 (`BlossomPink`, `BlossomWhite`) | 4.88M | **The largest.** `BlossomCluster` to about 600 like the others would save 1.7M. Trees' shadows stay on |
+| `ParkGrass` (ornamental grass, where it isn't swapped yet) | 747 | 3,921 | 2.93M | `ParkGrassLow` (1,494) is already approved at Motor Row; using it at the creek, the lake, the warehouses and the park saves 1.81M, with the user's go-ahead |
+| `Boxwood` | 834 | 2,996 | 2.50M | **Approved:** the lighter boxwood (1,500) saves 1.25M (above) |
+| `ParkAlyssum` (flower clump) | 317 | 3,998 | 1.27M | to about 1,500 like the boxwood: saves 0.79M |
+| `ParkCatmint` | 211 | 3,944 | 0.83M | the same: saves 0.52M |
+| `ParkPhlox` | 119 | 4,000 | 0.48M | the same: saves 0.30M |
+| `ParkSalvia` | 99 | 4,000 | 0.40M | the same: saves 0.25M |
+| `StoreMaple` | 95 | 3,592 leaves, 4,966 trunk | 0.81M | trees: only if the look holds |
+| `StoreBirch`'s leaf balls, `StoreOak` | 900 and 94 | can't be read | | marketplace meshes not on the user's account: they can't be read or simplified, only replaced, so they stay |
+
+The four flower clumps are 4,000 triangles each, at the top of a feature plant's budget (rule 2),
+and used in beds by the hundred: after the blossoms and the grass, they're the best next step.
+Maplewood's tree line isn't on this list: those trees are never moved or changed.
 
 ## Collision & Recovery's planting (2026-12-18, version 61)
 
