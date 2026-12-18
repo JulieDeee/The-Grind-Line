@@ -794,6 +794,50 @@ white (cab, deck and trim together, so the parts match), and the colour asked fo
 model's `PaintWanted` attribute. Once the masks exist, rebuilding the vehicle gives it that
 colour. So a coloured vehicle can't be made with tinted windows or lamps, wherever it is built.
 
+### Merging static body pieces during the paint-mask rebuild (approved 2026-12-18; not started)
+
+**Your decision** (relayed by the Motor Row session): "Coordinate with Transportation & Logistics to
+consolidate static vehicle body meshes during the paint-mask rebuild. Preserve independent wheels,
+glass, lights, paintable surfaces, collision geometry and any components required for future
+gameplay." And: "Do not remove parked vehicles solely to reduce draw calls at this stage."
+
+**Why.** From Maplewood's town line (the town's heaviest view), Collision & Recovery's 8 parked
+vehicles add 66 to 68 draw calls, 560 studs away, and Commercial Motors' 9 add about 25. With all
+of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 guide
+(WESTBRIDGE_PERFORMANCE_GUIDE.md, measured by the Motor Row session).
+
+**What stays a separate piece:**
+- the wheels, each side on its own;
+- glass;
+- every lamp (they light up when driven);
+- each paintable body, with its paint mask;
+- the collision boxes;
+- seats, coupling points and their attachments;
+- moving parts (the tow truck's tilt frame, deck and wheel lift);
+- anything else a driveable version needs.
+
+**What merges:** the remaining static pieces of each vehicle (frame rails, bumpers, steps, tanks,
+trim, unpainted body pieces), joined into as few pieces as their materials allow.
+
+**Kept the same, so no builder changes:** each library vehicle keeps its name, pivot, size,
+attachments and attributes. The Motor Row session reruns its Vehicles sections afterwards.
+
+**How and when:**
+- The generated bodies' pieces can only be merged and kept once uploads work, like the paint masks.
+- Plain parts (most of the tow truck's 64) can be joined now with Studio's solid modelling, which
+  needs no upload.
+- **Nothing changes yet:** on 2026-12-18 you asked that every vehicle but the work pickup stay as
+  it is until you approve the pickup. The merging is done with the paint-mask rebuild, after that.
+
+**Proposed, for your OK: the parked sedans and SUVs.** Collision & Recovery's sedans and SUVs are
+copies of Maplewood's traffic cars (`ReplicatedStorage.Vehicles.Sedan` and `SUV`: 49 and 55 parts,
+40 and 46 of them MeshParts). Merging those models would change Maplewood's traffic. Instead I'd
+add merged parked copies to the library (`ParkedSedan`, `ParkedSUV`), the same size and pivot,
+for parked spots only. Collision & Recovery would then point at the new names.
+
+**Not an option here:** Roblox's SLIM stand-ins only replace models that have streamed out, and
+the 3,000-stud streaming minimum keeps Motor Row loaded from Maplewood.
+
 ### The box truck family (built 2026-12-17, approved 2026-12-18)
 
 Pictures 21 and 22 in `captures/vehicle-library/`: the approved truck, the new box truck, the
