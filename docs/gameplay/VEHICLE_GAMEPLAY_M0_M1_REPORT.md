@@ -274,8 +274,15 @@ The phone's slower steering used to be a fixed 1.3 times, written into the contr
 the pickup's own `touchSteerTime`. The checks in `Vehicles.checkDriven` keep each figure in a
 sensible range. The server's speed limit follows the top speed (now 62).
 
-**Tests:** the unit tests cover every point above (287 pass). In Studio: waiting for Studio to be
-free, then your phone.
+**Tests:** the unit tests cover every point above (287 pass). In Studio (copied in after version
+67, unsaved until the next save):
+- it drives with no script errors, and the readout shows the new limit, 62;
+- holding Brake brought it to a stop, with 0 server stops and 0 stalls.
+
+Studio ran at about 7 frames a second (148 ms a frame), and the truck gathered speed at about a
+third of its real rate. Studio's physics runs in slow motion when frames are that slow, which is
+the likely cause, but a timing check to confirm it timed out. Your first phone test reached full
+speed, so the phone doesn't have this slowdown. The phone is the real check of the feel.
 
 ## For your approval: the pickup's lamps and seats
 
