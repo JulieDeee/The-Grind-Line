@@ -2,8 +2,9 @@
 -- (Milestone 12.3 corrections, 2026-12-17, after the phone playtest) Westbridge's street finish:
 --   Labels    the floating planning labels over finished places set aside (kept in
 --             ServerStorage.GreyboxReplaced.StreetLabels, each with its old place in "From"):
---             Maple Creek, Maple Creek Trail, Commerce Park and Commerce Park Service Road. The
---             labels over districts still to be built stay.
+--             Maple Creek, Maple Creek Trail, Commerce Park and Commerce Park Service Road; Gateway
+--             Drive's since 2026-12-18 (its street-name signs are up). The labels over districts
+--             still to be built stay.
 --   Signs     street-name signs at the finished intersections, in Maplewood's colours and
 --             lettering (deep green blades, white BuilderSans Bold, a charcoal metal post): two
 --             blades on one post, each naming the street it runs along, lettered on both sides.
@@ -70,6 +71,7 @@ local LABELS = {
 	"Districts/Commerce Park label",
 	"Roads/Commerce Park Service Road/Name",
 	"Roads/Maple Creek Trail/Name",
+	"Roads/Gateway Drive/Name", -- (2026-12-18, the user's request: its street-name signs are up)
 }
 
 function Streets.labels()
