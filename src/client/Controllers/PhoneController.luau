@@ -1263,6 +1263,9 @@ local function hideCall()
 		ui.callView.Visible = false
 		ui.ringtone:Stop()
 	end
+	if ui.driveCall then
+		ui.driveCall.Visible = false
+	end
 end
 
 -- The player tapped Answer/Accept or Decline.
@@ -1282,6 +1285,103 @@ local function respond(action: "Accept" | "Decline")
 	elseif autoOpened and state.appId == nil then
 		setOpen(false)
 	end
+end
+
+-- (Vehicle Gameplay, 2026-12-18) While the player drives, a call doesn't raise the phone: the phone
+-- and its chips would cover the steering and pedals, and a full-screen phone takes every touch. It
+-- rings as a strip across the top of the screen instead, with Decline and Answer, and the driving
+-- controls stay free. Answering works as on the phone (the pin and trail to the job come up), and
+-- opening the phone shows the call as usual. DrivingController sets the player's "DrivingRole"
+-- attribute on this device.
+local function driving(): boolean
+	return player:GetAttribute("DrivingRole") == "Driver"
+end
+
+local function buildDriveCall()
+	local strip = make("Frame", {
+		Name = "DriveCall",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 6),
+		Size = UDim2.new(0.46, 0, 0, 64),
+		BackgroundColor3 = BODY,
+		Visible = false,
+		Parent = ui.gui,
+	}, {
+		corner(18),
+		make("UIStroke", { Color = C.Emerald, Thickness = 2, Transparency = 0.3 }),
+		make("UISizeConstraint", { MinSize = Vector2.new(280, 64), MaxSize = Vector2.new(400, 64) }),
+	})
+	ui.driveCall = strip
+	ui.driveFace = text({
+		Name = "Face",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 10, 0.5, 0),
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundTransparency = 0,
+		Text = "",
+		TextColor3 = C.Navy,
+		Font = Theme.Fonts.Heavy,
+		TextSize = 18,
+		Parent = strip,
+	})
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = ui.driveFace })
+	ui.driveName = text({
+		Name = "Caller",
+		Position = UDim2.fromOffset(62, 9),
+		Size = UDim2.new(1, -176, 0, 22),
+		Text = "",
+		Font = Theme.Fonts.Heavy,
+		TextSize = 16,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = strip,
+	})
+	ui.driveJob = text({
+		Name = "Job",
+		Position = UDim2.fromOffset(62, 33),
+		Size = UDim2.new(1, -176, 0, 20),
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 14,
+		TextColor3 = C.Gold,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = strip,
+	})
+	local function stripButton(name: string, x: number, color: Color3, icon: string, onTap: () -> ()): TextButton
+		local button = make("TextButton", {
+			Name = name,
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, x, 0.5, 0),
+			Size = UDim2.fromOffset(48, 48),
+			BackgroundColor3 = color,
+			Text = icon,
+			TextColor3 = C.White,
+			Font = Theme.Fonts.Bold,
+			TextSize = 22,
+			Parent = strip,
+		}, { make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+		if icon == "" then
+			for _, angle in { 45, -45 } do
+				make("Frame", {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(20, 4),
+					Rotation = angle,
+					BackgroundColor3 = C.White,
+					Parent = button,
+				}, { corner(2) })
+			end
+		end
+		button.Activated:Connect(onTap)
+		return button
+	end
+	stripButton("Decline", -62, C.Danger, "", function()
+		respond("Decline")
+	end)
+	ui.driveAnswer = stripButton("Answer", -8, C.Emerald, "📞", function()
+		respond("Accept")
+	end)
 end
 
 local function showCall(call: CallInfo)
@@ -1329,8 +1429,30 @@ local function showCall(call: CallInfo)
 	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
 	ui.callView.Visible = true
 	layoutCall(state.layout ~= nil and state.layout.kind == "Expanded") -- (7B) room for a long job name
+	if not ui.driveCall then
+		buildDriveCall()
+	end
+	ui.driveFace.Text = ui.callFace.Text
+	ui.driveFace.BackgroundColor3 = ui.callFace.BackgroundColor3
+	-- (the caller's photo too, when they have one)
+	local callPhoto = ui.callFace:FindFirstChild("Photo") :: ImageLabel?
+	local stripPhoto = ui.driveFace:FindFirstChild("Photo") :: ImageLabel?
+	if callPhoto and callPhoto.Visible then
+		if not stripPhoto then
+			stripPhoto = callPhoto:Clone()
+			;(stripPhoto :: ImageLabel).Parent = ui.driveFace
+		end
+		local image = stripPhoto :: ImageLabel
+		image.Image = callPhoto.Image
+		image.Visible = true
+	elseif stripPhoto then
+		stripPhoto.Visible = false
+	end
+	ui.driveName.Text = npc.displayName
+	ui.driveJob.Text = `{ui.callPay.Text}  ·  {ui.callJob.Text}`
+	ui.driveAnswer.Text = ui.answerButton.Text
 	ring.autoOpened = not state.open
-	if not state.open then
+	if not state.open and not driving() then
 		setOpen(true, true) -- (7B) never turns the screen: answered the way the device is held
 	end
 	if not call.isCallBack and not vibrate and ui.ringtone.SoundId ~= "" then
@@ -1352,6 +1474,8 @@ local function showCall(call: CallInfo)
 				stroke.Transparency = 0.3 + 0.7 * p
 			end
 			ui.answerButton.Rotation = if t % 1.2 < 0.5 then math.sin(t * 20) * 10 else 0
+			ui.driveCall.Visible = driving() and not state.open
+			ui.driveAnswer.Rotation = ui.answerButton.Rotation
 			-- On vibrate the buzz is longer and stronger, like a real phone on silent.
 			local buzz = not call.isCallBack and (if vibrate then t % 1.4 < 0.6 else t % 2 < 0.35)
 			local strength = if vibrate then 4 else 3
@@ -1362,6 +1486,7 @@ local function showCall(call: CallInfo)
 			stroke.Transparency = 1
 		end
 		ui.answerButton.Rotation = 0
+		ui.driveAnswer.Rotation = 0
 		ui.body.Position = UDim2.new()
 	end)
 end
@@ -2890,6 +3015,18 @@ function PhoneController.Start()
 		state.expanded = player:GetAttribute("PhoneExpanded") == true
 		fit()
 	end
+	-- (Vehicle Gameplay) getting in or out of a driver's seat while a call rings: the phone the call
+	-- raised goes down for the strip, or comes back up for the call when the player gets out
+	player:GetAttributeChangedSignal("DrivingRole"):Connect(function()
+		if ring.id == nil or not ring.autoOpened then
+			return
+		end
+		if driving() and state.open and state.auto then
+			setOpen(false)
+		elseif not driving() and not state.open then
+			setOpen(true, true)
+		end
+	end)
 	player:GetAttributeChangedSignal("RotatePortrait"):Connect(readPhoneSettings)
 	player:GetAttributeChangedSignal("PhoneExpanded"):Connect(readPhoneSettings)
 	readPhoneSettings()

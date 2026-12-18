@@ -38,6 +38,16 @@ local JUMP = 25 -- studs beyond what the limit allows in one check: a jump the g
 local OVER_CHECKS = 3 -- checks in a row over the limit before it counts
 local REQUEST_SECONDS = 30 -- how long a ride request waits for the owner
 local RESUME_SECONDS = 3 -- after the server stops a vehicle, the driver may go on after this
+-- (B2, 2026-12-18) When the driver's connection stalls, the server's copy of the vehicle stands still
+-- and then catches up in one go. A check during the stall would see that catch-up as a jump and stop
+-- the vehicle behind where its driver sees it: a pull-back. So while nothing fresh has come from the
+-- driver's device the check waits, and the next one allows for the whole time since the last fresh
+-- position (never more than the vehicle could really drive in that time).
+local STALE_SECONDS = CHECK_SECONDS
+-- (2026-12-18) Where a vehicle is put down (spawned, reset): the most its wheels either side may differ
+-- in height. Its collision boxes clear a kerb, so without this it could be put across a kerb or onto a
+-- median's planting. Slopes along the road are fine.
+local MAX_STEP = 0.35
 
 export type Ride = {
 	id: string,
@@ -54,6 +64,7 @@ export type Ride = {
 	over: number,
 	stops: number,
 	fixes: number, -- times control had to be given back to the driver
+	stalls: number, -- checks that waited for the driver's connection
 	safe: CFrame?,
 	safeAt: number,
 	requests: { [Player]: { seat: number, at: number } },
@@ -127,23 +138,27 @@ local function groundAt(model: Model, at: Vector3, above: number?, depth: number
 	return Workspace:Raycast(at + Vector3.new(0, above or 6, 0), Vector3.new(0, -((above or 6) + (depth or 14)), 0), params)
 end
 
--- A level pose on the ground at `at` facing `look`, its wheels on the ground.
-local function levelAt(ride: Ride, at: Vector3, look: Vector3): CFrame
+-- A level pose on the ground at `at` facing `look`, its wheels on the ground; and how much higher one
+-- side's wheels stand than the other's there (a kerb, a median's edge; a wheel over nothing is too much).
+local function levelAt(ride: Ride, at: Vector3, look: Vector3): (CFrame, number)
 	local w = ride.driven.wheels
 	local base = CFrame.lookAt(at, at + look)
 	local sum, n = 0, 0
+	local side = { 0, 0 }
 	for _, z in { w.front, w.rear } do
-		for _, x in { -w.track / 2, w.track / 2 } do
+		for i, x in { -w.track / 2, w.track / 2 } do
 			local hit = groundAt(ride.model, (base * CFrame.new(x, 0, z)).Position)
 			if hit then
 				sum += hit.Position.Y
 				n += 1
+				side[i] += hit.Position.Y
 			end
 		end
 	end
 	local y = if n > 0 then sum / n else at.Y
 	local p = Vector3.new(at.X, y, at.Z)
-	return CFrame.lookAt(p, p + look)
+	local step = if n == 4 then math.abs(side[1] - side[2]) / 2 else math.huge
+	return CFrame.lookAt(p, p + look), step
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -383,8 +398,8 @@ function DrivingService.reset(ride: Ride, why: string?): boolean
 		local at = here + off
 		local hit = groundAt(ride.model, at, 10, 30)
 		if hit and hit.Normal.Y > 0.85 then
-			local cf = levelAt(ride, hit.Position, look)
-			if fits(ride, cf) then
+			local cf, step = levelAt(ride, hit.Position, look)
+			if step <= MAX_STEP and fits(ride, cf) then
 				place(ride, cf)
 				print(`[Driving] {ride.owner.Name}'s {ride.id} reset ({why or "asked"})`)
 				return true
@@ -401,8 +416,8 @@ end
 
 -- Would the vehicle fit, level on the ground at `at` facing `look`? Returns the pose if so.
 function DrivingService.poseAt(ride: Ride, at: Vector3, look: Vector3): CFrame?
-	local cf = levelAt(ride, at, look)
-	return if fits(ride, cf) then cf else nil
+	local cf, step = levelAt(ride, at, look)
+	return if step <= MAX_STEP and fits(ride, cf) then cf else nil
 end
 
 -- Moves it (and whoever is in it) to a pose found by poseAt. The streaming is the caller's.
@@ -611,6 +626,7 @@ function DrivingService.spawn(owner: Player, id: string, at: CFrame, test: boole
 		over = 0,
 		stops = 0,
 		fixes = 0,
+		stalls = 0,
 		safe = nil,
 		safeAt = 0,
 		requests = {},
@@ -765,6 +781,14 @@ local function check()
 			ride.fixes += 1
 			root:SetNetworkOwner(driver)
 		end
+		if root.ReceiveAge > STALE_SECONDS then
+			-- (a vehicle standing still sends nothing either: only a moving one's silence is a stall)
+			if root.AssemblyLinearVelocity.Magnitude > 2 then
+				ride.stalls += 1
+				model:SetAttribute("Stalls", ride.stalls)
+			end
+			continue
+		end
 		local p = root.Position
 		local dt = math.max(now - ride.lastAt, 1e-3)
 		local flat = Vector3.new(p.X - ride.lastPos.X, 0, p.Z - ride.lastPos.Z).Magnitude
@@ -791,6 +815,7 @@ local function check()
 		end
 		model:SetAttribute("Stops", ride.stops)
 		model:SetAttribute("Fixes", ride.fixes)
+		model:SetAttribute("Stalls", ride.stalls)
 	end
 end
 

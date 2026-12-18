@@ -1,7 +1,8 @@
 # Vehicle Gameplay M0 and M1: development report (2026-12-18)
 
-**Status: built and tested in Studio; waiting for your approval of the pickup's lamps and seats and
-for your own playtest.** No other vehicle is converted until you approve. The plan is
+**Status: development accepted (2026-12-18). Final QA approval waits for your own test of the
+pickup, on your phone too, and for your approval of its lamps and seats.** The follow-ups you asked
+for are [below](#follow-ups-after-your-review-2026-12-18). No other vehicle is converted until you approve. The plan is
 [VEHICLE_GAMEPLAY_PLAN.md](VEHICLE_GAMEPLAY_PLAN.md).
 
 Nothing here touches pay, XP, money, the Garage, saved vehicles, jobs, Maplewood, the bicycle or
@@ -103,6 +104,116 @@ pickup, 14.0 and 24.
     seated;
   - the test readout fits the space between the HUD and Get out.
 
+## Follow-ups after your review (2026-12-18)
+
+You accepted development and are holding final QA until you've driven the pickup. Before any other
+vehicle is converted, you asked for the six things below. All are done and tested in Studio. No other
+vehicle was touched.
+
+### 1. Calls no longer cover the driving controls
+
+- **Before:** on a phone, a call raised the phone at the bottom middle of the screen. Its "Bigger
+  phone" and "Rotate" buttons sat over the steering slider, and a bigger phone covered everything.
+- **Now, while you drive:**
+  - the call shows as a slim bar at the top: the caller, the pay and the job, with **Decline** and
+    **Answer**;
+  - the phone stays down, so every driving control stays clear and keeps working;
+  - Answer starts the job as usual, and Decline declines it;
+  - if you get out while it's still ringing, the phone comes up as it does on foot.
+- Passengers and players on foot get the phone as before.
+- **Tested** on the emulated iPhone 17 Pro, driving:
+  - the bar sits between the HUD and Get out and covers no control;
+  - Answer accepted a Car Wash call: the server recorded it as accepted, the job started, and the
+    driver kept control;
+  - the job's Quit button sits clear above the ◀ button.
+- **My own cards moved too.** The ride-request card and the driving notices now sit above the
+  steering slider, left of the buttons. On a short screen (a phone held sideways) the card is slimmer
+  and the notice goes under it. Checked with both showing: nothing overlaps.
+- This needed a small change in `PhoneController.luau` (the phone's code, not part of my work), made
+  at your request.
+
+### 2. The DEV panel
+
+- It only ever runs in Studio, as before. It never appears in Grind Line Test or the live game, and
+  the server ignores its requests there, so only people in your Studio can use it.
+- **On a touch screen** it now starts folded, as a small "DEV · tap to show" tab at the left edge,
+  clear of the thumbstick, the jump button and the phone.
+- **While you drive** it's hidden. It comes back when you get out.
+- This needed a small change in `DevPanelController.luau` (not part of my work), made at your request.
+- The driving test panel is the one testers use in Grind Line Test. Who gets it, and how to add
+  them, is in [VEHICLE_TESTING_GUIDE.md](VEHICLE_TESTING_GUIDE.md).
+
+### 3. Studio's frame rate (report only: nothing changed)
+
+Measured with the MicroProfiler and Roblox's scene analysis, in a Studio play test at the Maplewood
+spawn, in Studio's normal 1411 × 741 view.
+
+| Finding | Measured |
+|---|---|
+| Studio's play test runs at about 9–10 fps | GPU time 98 ms a frame (86–109 ms over 64 frames). The main thread waits about 80 ms of each frame for the graphics card ("Present") |
+| The graphics card is the limit, not the game's code | Scripts under 1 ms a frame on the main thread; physics step 1.9 ms; heartbeat 1.3 ms |
+| **Shadows are the largest cost** | At the spawn the camera sees 0.7 M triangles in 269 draw calls, but the shadow pass draws 24.1 M triangles in 2,313 draw calls. With shadows switched off for one reading (in my test only, put back at once), GPU time fell from about 100–136 ms to 41.5 ms |
+| Much of it is there whatever you look at | Looking at the empty sky: 57 ms of GPU time, with 9.4 M shadow triangles in 1,809 draw calls. At the ground: 77 ms. At the town: 105–112 ms |
+| Studio's quality setting multiplies it | Studio's play quality is at its maximum (level 21). The same view and window in Edit mode (Studio's quality level 1): 4.1 ms of GPU time and 59.5 fps |
+| This computer's graphics | Intel's integrated graphics in a Core Ultra 7 155U (a low-power laptop chip), on mains power, Balanced power plan |
+| Screen effects cost little | Bloom, sun rays, colour correction and the atmosphere switched off together (test only): no measurable change |
+| More scenery than on 14 December | Maplewood from above: 15.9 M triangles and 1,442 draw calls (10.2 M and 921 then). The 14 December review measured about 31 ms of GPU time; today's 98 ms is about three times that. Shadow triangles are similar (21.6 M then, 24.1 M now), so the added scenery and the shadow pass's draw calls are the likely difference, but these figures alone don't account for all of it |
+| Lights | 494 lights on. 43 cast shadows (38 in Maplewood, 5 in the apartment), 11 of them within 150 studs of the spawn. The shadow maps hold 281 MB of graphics memory |
+| What the client loads | 147,130 instances and 44,983 parts at the spawn: the streaming minimum of 3,000 studs keeps almost the whole map loaded |
+
+What it means:
+- Phones choose their graphics quality automatically, so Studio's 9 fps isn't a phone number. Your
+  phone's readout is the real measure.
+- In Studio's play test the server runs in the same program and slows with it (its heartbeat ran at
+  about 11 a second). The driving step allows at most 0.1 s a frame, so at Studio's frame rate the
+  pickup speeds up at about 60% of its real rate. Judge the pickup's feel on the phone, not in
+  Studio.
+- Studio's play quality is a Studio setting (Studio Settings → Rendering, Quality Level), not part
+  of the game. I haven't changed it or anything else.
+- Options for later, your decision: the 14 December review's item 5 (no shadows on small objects
+  inside buildings that sunlight never reaches; the tree-line shadows stay), and a look at the 43
+  shadow-casting lights.
+
+### 4. The B2 movement pull-back
+
+- B2 ([BUG_2026-12-14_MOVEMENT_PULLBACK.md](BUG_2026-12-14_MOVEMENT_PULLBACK.md)) came from Server
+  Authority correcting players during connection slow-downs (200 ms to 2.6 s) and a phone freeze. It
+  was resolved on 15 December by turning Server Authority off. It is still off, and the vehicles
+  don't use it.
+- **On foot:** nothing in the driving code corrects or moves players, except putting them at their
+  door when they get out and moving testers to a test site. Walking speed goes back to normal (16)
+  when they get out (checked).
+- **Driving:** the server's checks never drag a vehicle back, but they can stop it where the server
+  last saw it. I found one way that could look like B2: after a connection stall of more than about
+  half a second at 60 studs/s, the catch-up would have looked like a jump, and the server would have
+  stopped the pickup behind where the driver saw it.
+- **Fixed:** when the driver's device hasn't sent a fresh position for more than a quarter of a
+  second, the check now waits. The next check allows for the whole time since, and never more than
+  the vehicle could really drive in it, so a cheat gains nothing. The readout counts these waits as
+  "stalls", and only while the vehicle is moving.
+- **Tested** with Studio's network settings (500 ms delay plus up to 500 ms jitter, twice for a
+  second while driving): 0 corrections, 0 server stops, 0 control fixes, "moved by this device"
+  throughout. The longest stall in that run was 0.32 s at about 20 studs/s (Studio's frame rate kept
+  the speed down), which the old check would also have let through. So the run shows the new check
+  doesn't get in the way; the stop it prevents is shown by the arithmetic above, not reproduced.
+
+### 5. Also fixed: spawning across a kerb
+
+At the Boulevard test site, Spawn put the pickup half onto the planted median. Its collision boxes
+cleared the kerb, but the body rested on a tree's trunk and wouldn't move. Spawn, reset and the
+test sites now only put a vehicle down where the wheels on each side are within 0.35 studs of the
+same height. At the same spot it now goes down in the lane.
+
+### 6. Testing guide
+
+[VEHICLE_TESTING_GUIDE.md](VEHICLE_TESTING_GUIDE.md) covers:
+- opening the private test panel;
+- adding testers;
+- your phone drive through Maplewood, Westbridge and Motor Row;
+- 17 two-player tests: passengers, ride requests, seat ownership and vehicle collisions.
+
+Unit tests: 285 passed.
+
 ## For your approval: the pickup's lamps and seats
 
 The pictures are `captures/vehicle-library/pickup-lamps-front.jpg`, `pickup-lamps-rear.jpg`,
@@ -122,10 +233,7 @@ The pictures are `captures/vehicle-library/pickup-lamps-front.jpg`, `pickup-lamp
 
 ## Found for other areas (not changed)
 
-- **The phone and driving on a phone screen.** When a call rings, the call card comes up in the
-  middle of the screen. Its "Bigger phone" and "Rotate" buttons sit over the steering slider. It
-  would help if the phone kept its card clear of the driving controls while the player drives. The
-  card's Answer and Decline buttons are reachable.
+- **The phone and driving on a phone screen:** resolved at your request (follow-up 1).
 - **Studio notes:**
   - the Assistant's code runner resets a scripted camera after each run, so a camera seen in
     Studio tests that way isn't the game's;
@@ -134,8 +242,8 @@ The pictures are `captures/vehicle-library/pickup-lamps-front.jpg`, `pickup-lamp
 ## Not tested yet
 
 - **Two or more real players:** ride requests, passengers seeing the driver's movement, and two
-  vehicles bumping. Studio's single-player test can't show these. Grind Line Test with a second
-  account can, once `DriveTesters` lists both.
+  vehicles bumping. Studio's single-player test can't show these. The tests are written up in
+  [VEHICLE_TESTING_GUIDE.md](VEHICLE_TESTING_GUIDE.md), section 5.
 - **A real phone:** the emulator shows the layout, not how the controls feel.
 - **Manoeuvres at the sites:** driving into Motor Row's spaces, doors and docks by hand. This is part
   of your playtest.
@@ -143,6 +251,7 @@ The pictures are `captures/vehicle-library/pickup-lamps-front.jpg`, `pickup-lamp
 ## Next
 
 1. Your approval of the lamp and seat pictures (or changes).
-2. Who tests in Grind Line Test: their user ids go in ServerStorage's `DriveTesters` attribute.
+2. Who tests in Grind Line Test: their user ids go in ServerStorage's `DriveTesters` attribute
+   ([VEHICLE_TESTING_GUIDE.md](VEHICLE_TESTING_GUIDE.md), section 2).
 3. Your playtest of the pickup, on a phone too. Only then are the other vehicles converted, in the
    plan's order.

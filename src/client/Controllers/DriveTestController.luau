@@ -225,13 +225,14 @@ function DriveTestController.Start()
 		end
 		local stops = (model:GetAttribute("Stops") :: number?) or 0
 		local fixes = (model:GetAttribute("Fixes") :: number?) or 0
+		local stalls = (model:GetAttribute("Stalls") :: number?) or 0
 		local root = model.PrimaryPart
 		local who = if root and root.Anchored
 			then "nothing (parked)"
 			elseif role == "Driver" then (if status.owned then "this device" else "the server (waiting)")
 			else "the driver's device"
 		readout.Text = string.format(
-			"%s · %s · %.0f mph (%.0f studs/s) · limit %d studs/s · moved by %s\nping %d ms · corrections %d · server stops %d · control fixes %d · frame %s",
+			"%s · %s · %.0f mph (%.0f studs/s) · limit %d studs/s · moved by %s\nping %d ms · corrections %d · server stops %d · stalls %d · control fixes %d · frame %s",
 			status.id,
 			role,
 			math.abs(status.speed) * MPH,
@@ -241,6 +242,7 @@ function DriveTestController.Start()
 			ping,
 			status.snaps,
 			stops,
+			stalls,
 			fixes,
 			frame
 		)

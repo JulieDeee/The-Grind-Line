@@ -100,6 +100,8 @@ local touchPanel: Frame
 local keysHint: TextLabel
 local gasPedal: TextButton
 local brakePedal: TextButton
+local buttonRow: Frame
+local placeCards: () -> () -- (below: where the notice and ride requests go)
 local phoneCheck = 0
 local getOutButton: TextButton
 local requestCard: Frame
@@ -484,6 +486,7 @@ local function setupGui()
 	row.Size = UDim2.fromOffset(300, 44)
 	row.BackgroundTransparency = 1
 	row.Parent = touchPanel
+	buttonRow = row
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
@@ -545,6 +548,7 @@ local function setupGui()
 	noticeLabel.TextColor3 = Color3.new(1, 1, 1)
 	noticeLabel.Font = Enum.Font.GothamMedium
 	noticeLabel.TextSize = 16
+	noticeLabel.TextWrapped = true
 	noticeLabel.Visible = false
 	corner(noticeLabel, 8)
 	-- (notices and ride requests live in their own always-on screen: they show when not driving too)
@@ -560,7 +564,7 @@ local function setupGui()
 	requestCard.Name = "RideRequest"
 	requestCard.AnchorPoint = Vector2.new(0.5, 0)
 	requestCard.Position = UDim2.new(0.5, 0, 0, 140)
-	requestCard.Size = UDim2.fromOffset(360, 92)
+	requestCard.Size = UDim2.fromOffset(360, 84)
 	requestCard.BackgroundColor3 = Color3.fromRGB(24, 26, 30)
 	requestCard.BackgroundTransparency = 0.1
 	requestCard.Visible = false
@@ -576,9 +580,9 @@ local function setupGui()
 	text.TextSize = 16
 	text.TextWrapped = true
 	text.Parent = requestCard
-	local yes = button(requestCard, "Allow", UDim2.fromOffset(150, 38), UDim2.new(0, 12, 1, -10), Vector2.new(0, 1))
+	local yes = button(requestCard, "Allow", UDim2.new(0.5, -18, 0, 36), UDim2.new(0, 12, 1, -8), Vector2.new(0, 1))
 	yes.BackgroundColor3 = Color3.fromRGB(40, 120, 60)
-	local no = button(requestCard, "Not now", UDim2.fromOffset(150, 38), UDim2.new(1, -12, 1, -10), Vector2.new(1, 1))
+	local no = button(requestCard, "Not now", UDim2.new(0.5, -18, 0, 36), UDim2.new(1, -12, 1, -8), Vector2.new(1, 1))
 	local asking: number? = nil
 	local function answer(ok: boolean)
 		if asking then
@@ -586,6 +590,7 @@ local function setupGui()
 		end
 		asking = nil
 		requestCard.Visible = false
+		placeCards()
 	end
 	yes.Activated:Connect(function()
 		answer(true)
@@ -598,11 +603,13 @@ local function setupGui()
 			asking = data.userId
 			text.Text = `{data.name} would like a ride`
 			requestCard.Visible = true
+			placeCards()
 			local was = data.userId
 			task.delay(25, function()
 				if asking == was then
 					asking = nil
 					requestCard.Visible = false
+					placeCards()
 				end
 			end)
 		elseif kind == "Notice" and type(data) == "string" then
@@ -631,12 +638,57 @@ local function clearOfPhone()
 	brakePedal.Position = UDim2.new(1, -136 - shift, 1, -36)
 end
 
+-- The notice and the ride-request card sit top middle. On a phone while driving that's where the
+-- buttons and the brake are, so there they move into the clear space between the HUD at the left
+-- and the buttons at the right, above the steering slider (and below where the phone rings).
+placeCards = function()
+	local text = requestCard:FindFirstChild("Text") :: TextLabel
+	if touchPanel.Visible and buttonRow then
+		local right = buttonRow.AbsolutePosition.X - 8
+		local width = math.max(math.min(right - 48, 420), 200)
+		local bottom = touchPanel.AbsoluteSize.Y - 126 -- (above the steering slider)
+		noticeLabel.AnchorPoint = Vector2.new(1, 0)
+		noticeLabel.Size = UDim2.fromOffset(width, 44)
+		noticeLabel.TextSize = 14
+		requestCard.AnchorPoint = Vector2.new(1, 0)
+		if 128 + 84 <= bottom then
+			-- room for both: the notice above, the card below it
+			noticeLabel.Position = UDim2.fromOffset(right, 78)
+			requestCard.Position = UDim2.fromOffset(right, 128)
+			requestCard.Size = UDim2.fromOffset(math.min(width, 360), 84)
+			text.Position = UDim2.fromOffset(12, 8)
+			text.Size = UDim2.new(1, -24, 0, 30)
+		else
+			-- a short screen (a phone held sideways): a slimmer card on top, and while it shows,
+			-- the notice under it
+			requestCard.Position = UDim2.fromOffset(right, 78)
+			requestCard.Size = UDim2.fromOffset(math.min(width, 360), 70)
+			text.Position = UDim2.fromOffset(12, 5)
+			text.Size = UDim2.new(1, -24, 0, 20)
+			local top = if requestCard.Visible then 78 + 70 + 6 else 78
+			noticeLabel.Position = UDim2.fromOffset(right, top)
+			noticeLabel.Size = UDim2.fromOffset(width, math.clamp(bottom - top, 30, 44))
+		end
+	else
+		text.Position = UDim2.fromOffset(12, 8)
+		text.Size = UDim2.new(1, -24, 0, 30)
+		noticeLabel.AnchorPoint = Vector2.new(0.5, 0)
+		noticeLabel.Position = UDim2.new(0.5, 0, 0, 96)
+		noticeLabel.Size = UDim2.fromOffset(420, 34)
+		noticeLabel.TextSize = 16
+		requestCard.AnchorPoint = Vector2.new(0.5, 0)
+		requestCard.Position = UDim2.new(0.5, 0, 0, 140)
+		requestCard.Size = UDim2.fromOffset(360, 84)
+	end
+end
+
 local function layout()
 	local touchScreen = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	touchPanel.Visible = role == "Driver" and touchScreen
 	if touchPanel.Visible then
 		clearOfPhone()
 	end
+	placeCards()
 	keysHint.Visible = not touchScreen
 	if role == "Driver" then
 		keysHint.Text = if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -731,6 +783,8 @@ local function begin(kind: string, model: Model)
 		return
 	end
 	role = kind
+	-- (the phone rings as a strip at the top while the player drives, clear of the controls)
+	player:SetAttribute("DrivingRole", kind)
 	current = b
 	state = Chassis.new()
 	exiting = false
@@ -769,6 +823,7 @@ local function finish()
 		return
 	end
 	role = nil
+	player:SetAttribute("DrivingRole", nil)
 	current = nil
 	dropRig()
 	context.Enabled = false
@@ -785,6 +840,8 @@ local function finish()
 	if h then
 		camera.CameraSubject = h
 	end
+	touchPanel.Visible = false
+	placeCards()
 	gui.Enabled = false
 end
 
@@ -1159,6 +1216,7 @@ function DrivingController.Start()
 		if phoneCheck > 0.5 and touchPanel.Visible then
 			phoneCheck = 0
 			clearOfPhone()
+			placeCards()
 		end
 		local cam = Workspace.CurrentCamera
 		local camPos = cam.CFrame.Position

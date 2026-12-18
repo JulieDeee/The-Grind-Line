@@ -9,6 +9,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -89,10 +90,33 @@ function DevPanelController.Start()
 	body.Parent = frame
 	local bodyLayout = layout:Clone()
 	bodyLayout.Parent = body
+	local function show(open: boolean)
+		body.Visible = open
+		title.Text = if open then "DEV (Studio only)  ·  tap to hide" else "DEV  ·  tap to show"
+		frame.Size = UDim2.fromOffset(if open then 270 else 140, 0)
+	end
 	title.Activated:Connect(function()
-		body.Visible = not body.Visible
-		title.Text = if body.Visible then "DEV (Studio only)  ·  tap to hide" else "DEV  ·  tap to show"
+		show(not body.Visible)
 	end)
+	-- (Vehicle Gameplay, 2026-12-18) On a touch screen (the device emulator) it folds to a small tab at
+	-- the left edge, clear of the thumbstick, the jump button and the driving controls; it opens with
+	-- a tap. While the player drives it's off altogether, and back when they get out.
+	local function fit()
+		if UserInputService.PreferredInput == Enum.PreferredInput.Touch then
+			frame.AnchorPoint = Vector2.new(0, 0.5)
+			frame.Position = UDim2.new(0, 16, 0.5, 0)
+			show(false)
+		else
+			frame.AnchorPoint = Vector2.new(0, 1)
+			frame.Position = UDim2.new(0, 16, 1, -16)
+		end
+	end
+	fit()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(fit)
+	local function onDriving()
+		gui.Enabled = player:GetAttribute("DrivingRole") ~= "Driver"
+	end
+	player:GetAttributeChangedSignal("DrivingRole"):Connect(onDriving)
 
 	-- A row of buttons sharing the width.
 	local function row(buttons: { { text: string, color: Color3, onTap: () -> () } }): { TextButton }
