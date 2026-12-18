@@ -5,17 +5,19 @@
 -- clock; five 10 x 10 bays (quick service and oil, two lifts, wheel alignment, tyres); the office at
 -- the east end (reception and waiting, an accessible restroom, the service manager, the staff room);
 -- the parts store, tyre store, fluids room and tools room behind the bays; five customer spaces (the
--- accessible one by the walk) and a fenced yard of eight spaces behind, reached by a one-lane drive.
+-- accessible one by the walk) and a fenced yard of seven spaces behind, reached by a one-lane drive.
+-- Every bay and space says which vehicles fit it (Fits; FitNote where one doesn't): Car, SUV, Pickup.
 -- The layout is tools/westbridge-plan/motor-row-plan.luau's AS, checked by motor-row-auto-service.luau
 -- (a sedan and the premium SUV into every bay, the work pickup into bays 1 to 4; cars backed into
--- all eight yard spaces and out onto Commerce Way both ways).
+-- all seven yard spaces and out onto Commerce Way both ways; the eighth, at the dead end, needed 6 to 8
+-- changes of direction, so since 2026-12-18 its corner is a hatched turning area).
 --
 -- Sections, in Workspace.Westbridge.MotorRow.AutoService, run in this order (after MotorRow Streets
 -- and CommerceCrossing, and after CollisionRecovery Site, which cuts the same sidewalk part):
 --   Site      the driveway (Commerce Way's south walk carried across it level, the bike lane dashed),
 --             the front lot, the customer spaces (the accessible one, its hatched aisle and a kerb
 --             ramp of 1 in 12 beside the walk), the walk to the office, the yard drive and its gate,
---             the yard (eight spaces, WAITING and READY), the fences, the planting. It cuts Commerce
+--             the yard (seven spaces, WAITING and READY), the fences, the planting. It cuts Commerce
 --             Way's south sidewalk and bike lane at the driveway, their sizes before kept in
 --             attributes: run it again after Streets, CommerceCrossing or CollisionRecovery Site.
 --   Building  the brick building: the five sectional doors under cream arches, the green name band,
@@ -73,8 +75,15 @@ local LANDING = box(275, 278, -734, -731)
 local GATE_Z = -692
 local YARD_DRIVE = box(205, 216, -692, -647)
 local YARD = box(205, 283, -647, -605)
-local YARD_STALLS = { 207, 216, 225, 234, 243, 252, 261, 270 } -- 9 x 18, backed in
+local YARD_STALLS = { 207, 216, 225, 234, 243, 252, 261 } -- 9 x 18, backed in (the eighth, x 270, taken out 2026-12-18)
 local YARD_Z = { -623, -605 }
+-- what each bay and parking space takes (the library's classes: Car = compact, sedan, premium sedan;
+-- SUV = SUV, premium SUV; Pickup = the work pickup, checked, and the shorter off-road pickup). Not
+-- served: the heavy-duty pickup, vans and trucks (Commercial Motors' truck shop).
+local FITS_ALL, FITS_CARS = "Car, SUV, Pickup", "Car, SUV"
+local SHORT = "18 deep: a pickup is 21"
+local BAY_FITS = { FITS_ALL, FITS_ALL, FITS_ALL, FITS_CARS, FITS_CARS }
+local BAY_NOTE = { nil, nil, nil, "The rack is too short for a pickup", "A pickup can't make the turn in" }
 
 ----------------------------------------------------------------------------------------------------
 -- Looks: red brick, cream trim, forest green (the approved concept)
@@ -499,12 +508,12 @@ function AS.site()
 	for i = 1, 5 do
 		local cx = (STALL_X[i] + STALL_X[i + 1]) / 2
 		R(st, "WheelStop", cx - 2.6, STALL_Z[1] + 2.8, cx + 2.6, STALL_Z[1] + 3.4, Y, Y + 0.45, KERB) -- (the cars' noses clear of the bed)
-		station(R(st, "CustomerSpace", STALL_X[i] + 0.2, STALL_Z[1], STALL_X[i + 1] - 0.2, STALL_Z[2], Y, Y + 5, GHOST), "CustomerParking", i, "Customers", { Accessible = i == 5 })
+		station(R(st, "CustomerSpace", STALL_X[i] + 0.2, STALL_Z[1], STALL_X[i + 1] - 0.2, STALL_Z[2], Y, Y + 5, GHOST), "CustomerParking", i, "Customers", { Accessible = i == 5, Fits = FITS_CARS, FitNote = SHORT })
 	end
 	local acc = WB.model(st, "AccessibleSpace")
 	R(acc, "Blue", STALL_X[5] + 0.3, STALL_Z[1] + 3.6, STALL_X[6] - 0.3, STALL_Z[2] - 1, Y, Y + 0.02, BLUE)
 	wheelchair(acc, V(SIGN_X, 0, -735.5), V(0, 0, -1), 1.2, Y)
-	station(acc, "AccessibleParking", 1, "Customers")
+	station(acc, "AccessibleParking", 1, "Customers", { Fits = FITS_CARS, FitNote = SHORT })
 	for k, bx in BAYS do
 		floorWords(mk, V(0, 0, 1), { { at = V(bx, 0, GATE_Z - 3.4), w = 7, h = 2.8, text = "BAY " .. k } }, Y + 0.012)
 	end
@@ -514,12 +523,19 @@ function AS.site()
 	local XL = YARD_STALLS[#YARD_STALLS] + 9
 	paint(ys, V(XL, 0, YARD_Z[1]), V(XL, 0, YARD_Z[2] - 0.3), 0.3)
 	paint(ys, V(YARD_STALLS[1], 0, YARD_Z[1]), V(XL, 0, YARD_Z[1]), 0.3)
+	-- (2026-12-18) where the eighth space was: a turning area, hatched yellow, kept clear
+	local ta = WB.model(ys, "TurningArea", { Kind = "Keep clear: turning" })
+	for k = 0, 4 do
+		local z0 = YARD_Z[1] + 1 + k * 3.6
+		paint(ta, V(XL + 1, 0, z0), V(XL + 9, 0, math.min(z0 + 8, YARD_Z[2] - 1)), 0.3, YPAINT)
+	end
+	paint(ta, V(XL + 0.5, 0, YARD_Z[2] - 0.8), V(XL + 11.5, 0, YARD_Z[2] - 0.8), 0.3, YPAINT)
 	for i, x in YARD_STALLS do
 		local ready = i > 4
-		station(R(ys, "YardSpace", x + 0.2, YARD_Z[1], x + 8.8, YARD_Z[2], Y, Y + 5, GHOST), "YardSpace", i, "Yard", { Holds = if ready then "Ready for collection" else "Waiting for service" })
+		station(R(ys, "YardSpace", x + 0.2, YARD_Z[1], x + 8.8, YARD_Z[2], Y, Y + 5, GHOST), "YardSpace", i, "Yard", { Holds = if ready then "Ready for collection" else "Waiting for service", Fits = FITS_CARS, FitNote = SHORT })
 	end
 	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[1] + 18, 0, YARD_Z[1] - 2.4), w = 15, h = 3, text = "WAITING" } })
-	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[5] + 18, 0, YARD_Z[1] - 2.4), w = 12, h = 3, text = "READY" } })
+	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[5] + 13.5, 0, YARD_Z[1] - 2.4), w = 12, h = 3, text = "READY" } })
 
 	print("[AutoService] Site: built; Commerce Way's walk and bike lane cut at the driveway")
 	return m
@@ -673,7 +689,7 @@ function AS.building()
 	local dr = WB.model(m, "BayDoors")
 	for k, bx in BAYS do
 		arch(dr, bx)
-		station(sectionalDoor(dr, k, k == 1 or k == 3 or k == 4), "BayDoor", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k] })
+		station(sectionalDoor(dr, k, k == 1 or k == 3 or k == 4), "BayDoor", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k], Fits = BAY_FITS[k], FitNote = BAY_NOTE[k] })
 		R(dr, "DoorSill", bx - DOOR_W / 2, BLD.z0, bx + DOOR_W / 2, SI.z0, 0, SHOPY, SEALED)
 	end
 
@@ -952,7 +968,7 @@ end
 local function quickServiceBay(parent, bx)
 	local m = WB.model(parent, "QuickService", { Bay = 1 })
 	local y = SHOPY
-	station(oilDrainCart(m, SI.x0 + 1.15, BAY_Z - 1.35), "OilChange", 1, "Shop", { Does = "Oil and filter, fluids, checks" }) -- (in the back corner, clear of the car)
+	station(oilDrainCart(m, SI.x0 + 1.15, BAY_Z - 1.35), "OilChange", 1, "Shop", { Does = "Oil and filter, fluids, checks", Fits = FITS_ALL }) -- (in the back corner, clear of the car)
 	local rl = WB.model(m, "FluidReels", { Holds = "Oil, transmission fluid, coolant, air" })
 	R(rl, "Rail", SI.x0, -686.2, SI.x0 + 0.25, -677.8, y + 7.6, y + 7.9, BENCHSTEEL)
 	for i, c in { rgb(196, 140, 40), rgb(170, 30, 34), rgb(40, 140, 80), rgb(40, 92, 168) } do
@@ -985,7 +1001,7 @@ local function twoPostLift(parent, k, bx, zc, n)
 	end
 	R(m, "Beam", bx - 5.55, zc - 0.5, bx + 5.55, zc + 0.5, y + 12.4, y + 13.0, GREYP)
 	R(m, "ControlBox", bx + 4.95 - 0.5, zc + 0.6, bx + 4.95 + 0.5, zc + 0.95, y + 4.2, y + 5.6, DARK)
-	return station(m, "VehicleLift", n, "Shop")
+	return station(m, "VehicleLift", n, "Shop", { Fits = FITS_ALL })
 end
 local function diagnosticsCart(parent, x, z)
 	local dc = WB.model(parent, "DiagnosticsCart")
@@ -1023,7 +1039,7 @@ local function alignmentRack(parent, bx, zc)
 	R(cs, "Screen", bx - 4.42, -684.0, bx - 4.38, -682.8, y + 3.6, y + 4.8, { color = rgb(60, 140, 200), finish = { material = Enum.Material.Neon }, collide = false, shadow = false })
 	R(cs, "Monitor", bx - 4.6, -684.1, bx - 4.42, -682.7, y + 3.5, y + 4.9, DARK)
 	station(cs, "AlignmentConsole", 1, "Shop")
-	return station(m, "WheelAlignment", 1, "Shop", { Does = "Four-wheel alignment" })
+	return station(m, "WheelAlignment", 1, "Shop", { Does = "Four-wheel alignment", Fits = FITS_CARS, FitNote = BAY_NOTE[4] })
 end
 
 -- Bay 5, tyres: the tyre changer and the wheel balancer along the back wall (the car stops 4 short
@@ -1067,7 +1083,7 @@ local function tyreRack(parent, x0, z0, z1, levels)
 end
 local function tyreBay(parent, bx)
 	local m = WB.model(parent, "TyreBay", { Bay = 5 })
-	station(tyreChanger(m, bx + 3.4, -670.0), "TyreFitting", 1, "Shop", { Does = "Tyres off and on" })
+	station(tyreChanger(m, bx + 3.4, -670.0), "TyreFitting", 1, "Shop", { Does = "Tyres off and on", Fits = FITS_CARS, FitNote = BAY_NOTE[5] })
 	station(wheelBalancer(m, bx - 2.0, -669.4), "WheelBalancing", 1, "Shop")
 	R(m, "WeightsCabinet", bx - 0.2, BAY_Z - 0.6, bx + 1.4, BAY_Z - 0.2, SHOPY + 4.0, SHOPY + 6.0, BENCHSTEEL)
 	return m
@@ -1107,7 +1123,7 @@ local function shopFloor(m)
 		WB.disc(hb, "Housing", V(bx, 0, -684), 0.9, DECKY - 2.2, DECKY - 1.6, DARK)
 		local lens = WB.disc(hb, "Lens", V(bx, 0, -684), 0.8, DECKY - 2.26, DECKY - 2.2, NEON)
 		lamp(lens, Enum.NormalId.Bottom, 1.4, 26)
-		station(R(sh, "BayPoint", bx - 5.5, SI.z0, bx + 5.5, BAY_Z - 4.4, y, y + 6, GHOST), "RepairBay", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k] })
+		station(R(sh, "BayPoint", bx - 5.5, SI.z0, bx + 5.5, BAY_Z - 4.4, y, y + 6, GHOST), "RepairBay", k, "Shop", { BayKind = ({ "Quick service and oil", "Lift", "Lift", "Wheel alignment", "Tyres" })[k], Fits = BAY_FITS[k], FitNote = BAY_NOTE[k] })
 	end
 	station(R(sh, "InspectionPoint", BAYS[2] - 4.2, zc - 8, BAYS[2] + 4.2, zc + 8, y, y + 6, GHOST), "VehicleInspection", 1, "Shop")
 end

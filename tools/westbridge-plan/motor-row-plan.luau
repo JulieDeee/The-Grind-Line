@@ -212,8 +212,61 @@ P.AS = {
 	APRON = R(205, 278, -727, -692, "the apron"),
 	GATE_Z = -692, -- the yard's gate across the drive at the building's front line
 	YARD = R(205, 283, -647, -605, "the yard"), -- the stalls 18 deep, the aisle 24
-	YARD_STALLS = { 207, 216, 225, 234, 243, 252, 261, 270 }, -- cars waiting and finished, 9 x 18, z -623..-605, backed in (they leave forwards)
+	YARD_STALLS = { 207, 216, 225, 234, 243, 252, 261 }, -- cars waiting and finished, 9 x 18, z -623..-605, backed in (they leave forwards);
+	-- seven since 2026-12-18 (the user's review): the eighth (x 270, at the dead end) took 6 to 8 changes
+	-- of direction; its corner is a hatched turning area
 	SOUTH_FENCE_Z = -605, -- the yard's fence, the hedge beyond it to the walk from the Commons
+}
+
+-- Precision Auto Spa (lot 5, x 599..698, z -560..-456, east of Loop East; proposed 2026-12-18, for
+-- approval). The approved concept (picture 22's site plan, picture 23's look) checked and drawn to
+-- size. Everything flows one way, forwards: in off the Loop, east along the two pay lanes, round
+-- the north-east corner into the express wash tunnel (south), out of it west along the south side,
+-- then north up the aisle past the vacuums and the detailing studio, and out onto the Loop beside
+-- the way in. Detailing starts with the tunnel wash: the car turns off the aisle into a bay.
+P.SPA = {
+	LOT = R(599, 698, -560, -456, "the lot"),
+	IN = R(594, 599, -556, -540, "the way in"), -- 16 wide (into either pay lane), across Loop East's east walk
+	OUT = R(594, 599, -532, -519, "the way out"), -- 13 wide; the walk carried between them
+	-- the pay lanes, eastbound, 10 wide: lane 1 (north) and lane 2, each with its pay station on the
+	-- driver's (left) side: lane 1's on a narrow island at the lot's north edge, lane 2's on the
+	-- island between. The island ends at x 648 so lane 2's cars can move over before the turn.
+	PAY = R(599, 677, -560, -536, "the pay lanes"), -- lane 1 10 wide at its pay station, lane 2 10.5
+	KIOSK1 = R(630, 640, -560, -558.5, "lane 1's pay station"),
+	ISLAND2 = R(624, 648, -548.5, -546.5, "the island between the pay lanes"),
+	KIOSK_X = { 635, 644 }, -- where each lane's driver pays
+	LANE1_Z = -553.5, -- the lanes' centre lines
+	LANE2_Z = -541.25,
+	CANOPY = R(620, 652, -560, -536.5, "the pay lane canopy"),
+	TURN = R(668, 698, -560, -536.5, "the turn into the tunnel"),
+	-- the express wash tunnel: 17 wide inside (x 678..695), 60 long (the concept's 66 less 6: the
+	-- check found a car leaving a 66-long tunnel has no room to turn along the south side), the cars
+	-- going south; its first 22 is the loading area, where the car lines up on the conveyor
+	TUNNEL = R(677, 696, -536.5, -476.5, "the wash tunnel"),
+	TUNNEL_IN = R(678, 695, -536.5, -476.5),
+	TUNNEL_X = 685.5, -- the conveyor's line (the cars' centre line)
+	CONVEYOR = { -514.5, -484.5 }, -- where the front wheels join and leave the conveyor
+	EXIT = R(619.5, 698, -476.5, -456.3, "the exit lane"), -- west along the south side
+	AISLE = R(619.5, 634, -536.5, -476.5, "the aisle"), -- one way, north
+	-- the walk in from Loop East along the pay lanes' south kerb to the studio's door; the lane out
+	WALK_IN = R(599, 634, -536, -532.5, "the walk in from Loop East"), -- 3.5 wide
+	OUTLANE = R(599, 634, -532.5, -519, "the lane out"), -- west to the way out
+	BED = R(634, 677, -536, -534.5, "the studio's front bed"),
+	-- the detailing studio (36 x 56, the approved size): the reception and lounge at the north end,
+	-- three bays behind with 10 x 10 doors on the aisle side, the flush walk in front of them
+	STUDIO = R(638, 674, -534.5, -478.5, "the detailing studio"),
+	OFFICE_Z = { -534.5, -523.5 },
+	DETAIL_DOORS = { -516, -501, -486 }, -- door centres, each bay 15 x 35
+	DETAIL_DOOR_W = 12, -- 12 x 10 glazed doors; staff back the cars in (10 wide left bay 3 unusable)
+	FRONT_WALK = R(634, 638, -534.5, -478.5, "the flush walk along the studio"),
+	SIDE = R(674, 677, -534.5, -476.5, "the service strip"),
+	SOUTH_BED = R(634, 677, -478.5, -476.5, "the studio's south bed"),
+	-- the vacuum stalls: 3, angled 60 (cars turn left off the aisle, nose west-north-west), 9 x 18;
+	-- the first (nearest the walk) the accessible one, its hatched aisle beside it
+	VAC_AREA = R(599, 619.5, -519, -471, "the vacuum stalls"),
+	VAC = { -511.8, -495.6, -485.2 }, -- each parked car's centre z, at x 609.8, heading 210
+	VAC_X = 609.8,
+	CORNER = R(599, 619.5, -471, -456, "the corner: the birch grove"), -- and the connector's later fillet
 }
 
 -- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the

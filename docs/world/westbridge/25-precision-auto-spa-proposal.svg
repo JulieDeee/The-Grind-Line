@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1AA3A3"/></marker>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#7C7D81"/><path d="M0,0 V5" stroke="#5B8BD6" stroke-width="1.6"/></pattern></defs>
+<rect width="1240" height="800" fill="#ffffff"/>
+<text x="24" y="30" font-size="20" font-weight="800" fill="#1d1d1d">Precision Auto Spa: the design proposal (for your approval)</text>
+<text x="24" y="50" font-size="12" fill="#555">Lot 5, 99 × 104, east of Loop East. The approved concept drawn to size and checked with the library's cars. Customers drive one way, forwards all the way. North is up.</text>
+<rect x="24.0" y="70.0" width="493.2" height="468.0" fill="#eef0ea"/>
+<rect x="153.6" y="70.0" width="356.4" height="32.4" fill="#cfd3d6"/>
+<text x="330.0" y="86.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">Westbridge Commercial Motors</text>
+<rect x="153.6" y="100.6" width="356.4" height="3.6" fill="#4f7a3a"/>
+<rect x="56.4" y="70.0" width="79.2" height="446.4" fill="#5f6266"/>
+<line x1="96.0" y1="70.0" x2="96.0" y2="516.4" stroke="#ffffff" stroke-width="1" stroke-dasharray="8 6"/>
+<rect x="38.4" y="70.0" width="18.0" height="446.4" fill="#d9d6cf"/>
+<rect x="135.6" y="70.0" width="18.0" height="446.4" fill="#d9d6cf"/>
+<rect x="24.0" y="516.4" width="111.6" height="21.6" fill="#5f6266"/>
+<rect x="153.6" y="498.4" width="356.4" height="18.0" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="330.0" y="507.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#777" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">the Eastgate Connector's walk (later)</text>
+<text x="76.2" y="322.0" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 76.2 322.0)">Loop East</text>
+<rect x="153.6" y="124.0" width="356.4" height="374.4" fill="#9BC277"/>
+<rect x="153.6" y="124.0" width="280.8" height="86.4" fill="#7c7f83"/>
+<rect x="402.0" y="124.0" width="108.0" height="84.6" fill="#7c7f83"/>
+<rect x="438.0" y="208.6" width="61.2" height="216.0" fill="#7c7f83"/>
+<rect x="227.4" y="424.6" width="282.6" height="72.7" fill="#7c7f83"/>
+<rect x="227.4" y="208.6" width="52.2" height="216.0" fill="#7c7f83"/>
+<rect x="153.6" y="223.0" width="126.0" height="48.6" fill="#7c7f83"/>
+<rect x="153.6" y="271.6" width="73.8" height="172.8" fill="#7c7f83"/>
+<rect x="135.6" y="138.4" width="18.0" height="57.6" fill="#7c7f83"/>
+<rect x="135.6" y="224.8" width="18.0" height="46.8" fill="#7c7f83"/>
+<rect x="135.6" y="138.4" width="18.0" height="57.6" fill="#d9d6cf" opacity="0.55"/>
+<rect x="135.6" y="224.8" width="18.0" height="46.8" fill="#d9d6cf" opacity="0.55"/>
+<rect x="153.6" y="210.4" width="126.0" height="12.6" fill="#d9d6cf"/>
+<rect x="279.6" y="215.8" width="14.4" height="201.6" fill="#d9d6cf"/>
+<rect x="279.6" y="210.4" width="154.8" height="5.4" fill="#EDEDE8"/>
+<rect x="279.6" y="417.4" width="154.8" height="7.2" fill="#EDEDE8"/>
+<rect x="423.6" y="215.8" width="10.8" height="208.8" fill="#EDEDE8"/>
+<rect x="502.8" y="208.6" width="7.2" height="216.0" fill="#EDEDE8"/>
+<rect x="153.6" y="497.3" width="356.4" height="1.1" fill="#4f7a3a"/>
+<rect x="153.6" y="444.4" width="73.8" height="54.0" fill="#EDEDE8"/>
+<circle cx="175.2" cy="462.4" r="11.9" fill="#8DB36A" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="202.2" cy="480.4" r="11.9" fill="#8DB36A" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="178.8" cy="487.6" r="11.9" fill="#8DB36A" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="209.4" cy="457.0" r="11.9" fill="#8DB36A" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="162.6" cy="475.0" r="11.9" fill="#8DB36A" fill-opacity="0.85" stroke="#ffffff" stroke-width="1.2"/>
+<text x="191.4" y="471.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">birch grove</text>
+<rect x="265.2" y="124.0" width="36.0" height="5.4" fill="#c9c5bb"/>
+<rect x="243.6" y="165.4" width="86.4" height="7.2" fill="#c9c5bb"/>
+<line x1="155.4" y1="169.4" x2="243.6" y2="169.4" stroke="#ffffff" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="279.6" y="124.0" width="7.2" height="5.0" fill="#1AA3A3"/>
+<rect x="312.0" y="166.5" width="7.2" height="5.0" fill="#1AA3A3"/>
+<rect x="229.2" y="124.0" width="115.2" height="84.6" fill="#1AA3A3" fill-opacity="0.18" stroke="#1AA3A3" stroke-width="1.5"/>
+<text x="286.8" y="137.7" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">pay 1</text>
+<text x="286.8" y="180.9" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">pay 2</text>
+<text x="204.0" y="147.4" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="600" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">lane 1</text>
+<text x="204.0" y="190.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="600" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">lane 2</text>
+<rect x="434.4" y="208.6" width="68.4" height="216.0" fill="#FFFFFF" stroke="#9aa6ab" stroke-width="1"/>
+<rect x="438.0" y="208.6" width="61.2" height="216.0" fill="#DDE3E6"/>
+<rect x="438.0" y="208.6" width="61.2" height="46.8" fill="#e8f6f8"/>
+<line x1="455.6" y1="284.2" x2="455.6" y2="399.4" stroke="#2F3236" stroke-width="1.6"/>
+<rect x="440.2" y="302.2" width="56.9" height="3.2" fill="#1AA3A3" fill-opacity="0.55"/>
+<rect x="440.2" y="327.4" width="56.9" height="3.2" fill="#1AA3A3" fill-opacity="0.55"/>
+<rect x="440.2" y="352.6" width="56.9" height="3.2" fill="#1AA3A3" fill-opacity="0.55"/>
+<rect x="440.2" y="377.8" width="56.9" height="3.2" fill="#1AA3A3" fill-opacity="0.55"/>
+<text x="474.0" y="340.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1AA3A3" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(90 474.0 340.0)">EXPRESS WASH TUNNEL · 17 × 60</text>
+<text x="450.6" y="253.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#3c6b73" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(90 450.6 253.6)">loading</text>
+<text x="465.0" y="413.8" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#3c6b73" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">dryers</text>
+<rect x="294.0" y="215.8" width="129.6" height="201.6" fill="#FFFFFF" stroke="#9aa6ab" stroke-width="1"/>
+<rect x="296.2" y="218.0" width="125.3" height="37.4" fill="#f1f5f6"/>
+<rect x="296.2" y="256.8" width="98.6" height="158.4" fill="#eef0f0"/>
+<rect x="396.2" y="256.8" width="25.2" height="158.4" fill="#e3e7e8"/>
+<line x1="296.2" y1="309.4" x2="394.8" y2="309.4" stroke="#c8d0d4" stroke-width="0.8" stroke-dasharray="3 3"/>
+<line x1="296.2" y1="363.4" x2="394.8" y2="363.4" stroke="#c8d0d4" stroke-width="0.8" stroke-dasharray="3 3"/>
+<line x1="395.5" y1="255.4" x2="395.5" y2="417.4" stroke="#9aa6ab" stroke-width="1"/>
+<line x1="358.8" y1="215.8" x2="358.8" y2="255.4" stroke="#9aa6ab" stroke-width="1"/>
+<line x1="380.4" y1="215.8" x2="380.4" y2="255.4" stroke="#9aa6ab" stroke-width="1"/>
+<line x1="294.0" y1="255.4" x2="423.6" y2="255.4" stroke="#9aa6ab" stroke-width="1"/>
+<text x="326.4" y="230.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">reception</text>
+<text x="326.4" y="242.8" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">&amp; lounge</text>
+<text x="369.6" y="235.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">WC</text>
+<text x="402.0" y="235.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">staff</text>
+<rect x="292.2" y="260.8" width="4.0" height="43.2" fill="#1AA3A3"/>
+<text x="344.4" y="282.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1AA3A3" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">DETAIL BAY 1</text>
+<rect x="292.2" y="314.8" width="4.0" height="43.2" fill="#1AA3A3"/>
+<text x="344.4" y="336.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1AA3A3" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">DETAIL BAY 2</text>
+<rect x="292.2" y="368.8" width="4.0" height="43.2" fill="#1AA3A3"/>
+<text x="344.4" y="390.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#1AA3A3" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">DETAIL BAY 3</text>
+<text x="409.9" y="300.4" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#555" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(90 409.9 300.4)">supplies</text>
+<text x="409.9" y="379.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#555" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(90 409.9 379.6)">wash plant</text>
+<rect x="292.2" y="226.6" width="4.0" height="10.8" fill="#9fd3dc"/>
+<polygon points="173.7,271.7 160.7,294.2 211.3,323.3 224.2,300.9" fill="#c9d8ef" stroke="#555" stroke-width="0.8"/>
+<circle cx="163.7" cy="277.4" r="4.0" fill="#1AA3A3"/>
+<polygon points="173.7,330.0 160.7,352.5 211.3,381.6 224.2,359.2" fill="#f2f2ee" stroke="#555" stroke-width="0.8"/>
+<circle cx="163.7" cy="335.7" r="4.0" fill="#1AA3A3"/>
+<polygon points="173.7,367.5 160.7,389.9 211.3,419.1 224.2,396.6" fill="#f2f2ee" stroke="#555" stroke-width="0.8"/>
+<circle cx="163.7" cy="373.1" r="4.0" fill="#1AA3A3"/>
+<text x="192.5" y="297.5" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#1f4f90" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">♿</text>
+<polygon points="171.7,302.5 162.7,318.1 213.2,347.3 222.2,331.7" fill="url(#hatch)"/>
+<text x="191.4" y="424.6" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">vacuums</text>
+<polyline points="106.8,448.0 115.8,196.0 157.2,167.2 247.2,167.2" fill="none" stroke="#1AA3A3" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<polyline points="344.4,147.4 416.4,163.6 459.6,192.4 465.0,232.0" fill="none" stroke="#1AA3A3" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<polyline points="465.0,390.4 445.2,451.6 373.2,462.4 294.0,462.4" fill="none" stroke="#1AA3A3" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<polyline points="279.6,458.8 254.4,412.0 254.4,286.0 229.2,246.4 160.8,246.4" fill="none" stroke="#1AA3A3" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<polyline points="146.4,246.4 106.8,239.2 106.8,124.0" fill="none" stroke="#1AA3A3" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<text x="384.0" y="476.8" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">exit lane →</text>
+<text x="254.4" y="340.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 254.4 340.0)">aisle ↑</text>
+<text x="211.2" y="246.4" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">out</text>
+<text x="168.0" y="167.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">in</text>
+<line x1="301.2" y1="523.6" x2="373.2" y2="523.6" stroke="#1d1d1d" stroke-width="2"/>
+<text x="337.2" y="530.8" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">20 studs</text>
+<text x="459.6" y="530.8" font-size="12" font-weight="800" fill="#1d1d1d">N ↑</text>
+<text x="540" y="90" font-size="13" font-weight="800" fill="#1d1d1d">From Loop East: the pay canopy, the detailing studio, the tunnel behind</text>
+<rect x="540.0" y="250.0" width="540.0" height="3.0" fill="#b9bcc0"/>
+<rect x="667.5" y="165.0" width="300.0" height="85.0" fill="#eef3f5" stroke="#c8d0d4" stroke-width="1"/>
+<path d="M 667.5 165.0 Q 817.5 135.0 967.5 165.0 Z" fill="#eef3f5" stroke="#c8d0d4" stroke-width="1"/>
+<rect x="682.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="717.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="752.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="787.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="822.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="857.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="892.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="927.5" y="168.0" width="22.5" height="7.0" fill="#4FD3E8" opacity="0.8"/>
+<rect x="677.5" y="180.0" width="280.0" height="70.0" fill="#FFFFFF" stroke="#c8d0d4" stroke-width="1"/>
+<path d="M 670.0 180.0 Q 817.5 145.0 965.0 180.0 Z" fill="#FFFFFF" stroke="#c8d0d4" stroke-width="1"/>
+<rect x="677.5" y="187.0" width="280.0" height="9.0" fill="#1AA3A3"/>
+<rect x="740.0" y="200.0" width="60.0" height="50.0" fill="#9fd3dc" stroke="#2F3236" stroke-width="2"/>
+<line x1="740.0" y1="237.5" x2="800.0" y2="237.5" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="740.0" y1="225.0" x2="800.0" y2="225.0" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="740.0" y1="212.5" x2="800.0" y2="212.5" stroke="#2F3236" stroke-width="0.8"/>
+<rect x="815.0" y="200.0" width="60.0" height="50.0" fill="#9fd3dc" stroke="#2F3236" stroke-width="2"/>
+<line x1="815.0" y1="237.5" x2="875.0" y2="237.5" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="815.0" y1="225.0" x2="875.0" y2="225.0" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="815.0" y1="212.5" x2="875.0" y2="212.5" stroke="#2F3236" stroke-width="0.8"/>
+<rect x="890.0" y="200.0" width="60.0" height="50.0" fill="#9fd3dc" stroke="#2F3236" stroke-width="2"/>
+<line x1="890.0" y1="237.5" x2="950.0" y2="237.5" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="890.0" y1="225.0" x2="950.0" y2="225.0" stroke="#2F3236" stroke-width="0.8"/>
+<line x1="890.0" y1="212.5" x2="950.0" y2="212.5" stroke="#2F3236" stroke-width="0.8"/>
+<rect x="682.5" y="200.0" width="45.0" height="46.0" fill="#9fd3dc" stroke="#2F3236" stroke-width="2"/>
+<rect x="692.5" y="208.0" width="15.0" height="42.0" fill="#bfe3ea" stroke="#2F3236" stroke-width="2"/>
+<text x="830.0" y="169.0" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#1AA3A3" font-weight="800" letter-spacing="1.5">PRECISION AUTO SPA</text>
+<path d="M 717.5 160.5 Q 723.5 172.5 717.5 175.5 Q 711.5 172.5 717.5 160.5 Z" fill="#1AA3A3"/>
+<rect x="550.0" y="185.0" width="117.5" height="7.5" fill="#1AA3A3"/>
+<rect x="552.0" y="192.5" width="3.5" height="57.5" fill="#2F3236"/>
+<rect x="664.0" y="192.5" width="3.0" height="57.5" fill="#2F3236"/>
+<rect x="550.0" y="225.0" width="7.0" height="25.0" fill="#2F3236"/>
+<rect x="550.5" y="227.0" width="6.0" height="7.0" fill="#4FD3E8"/>
+<rect x="609.0" y="225.0" width="7.0" height="25.0" fill="#2F3236"/>
+<rect x="609.5" y="227.0" width="6.0" height="7.0" fill="#4FD3E8"/>
+<text x="609.0" y="180.5" font-size="8" text-anchor="middle" fill="#1AA3A3" font-weight="800">PAY HERE</text>
+<rect x="1018.5" y="205.0" width="3.0" height="45.0" fill="#f4f4f0" stroke="#888" stroke-width="0.6"/>
+<circle cx="1020.0" cy="185.0" r="21.0" fill="#8DB36A" fill-opacity="0.8"/>
+<rect x="1043.5" y="205.0" width="3.0" height="45.0" fill="#f4f4f0" stroke="#888" stroke-width="0.6"/>
+<circle cx="1045.0" cy="185.0" r="21.0" fill="#8DB36A" fill-opacity="0.8"/>
+<rect x="1053.5" y="205.0" width="3.0" height="45.0" fill="#f4f4f0" stroke="#888" stroke-width="0.6"/>
+<circle cx="1055.0" cy="185.0" r="21.0" fill="#8DB36A" fill-opacity="0.8"/>
+<rect x="540" y="272" width="22" height="14" rx="2" fill="#FFFFFF" stroke="#888" stroke-width="0.6"/>
+<text x="568" y="283" font-size="11" fill="#333">white walls, curved roofs</text>
+<rect x="705" y="272" width="22" height="14" rx="2" fill="#1AA3A3" stroke="#888" stroke-width="0.6"/>
+<text x="733" y="283" font-size="11" fill="#333">teal glass, signs, canopy</text>
+<rect x="870" y="272" width="22" height="14" rx="2" fill="#DDE3E6" stroke="#888" stroke-width="0.6"/>
+<text x="898" y="283" font-size="11" fill="#333">pale grey</text>
+<rect x="1035" y="272" width="22" height="14" rx="2" fill="#2F3236" stroke="#888" stroke-width="0.6"/>
+<text x="1063" y="283" font-size="11" fill="#333">charcoal</text>
+<text x="540" y="318" font-size="13" font-weight="800" fill="#1d1d1d">The tunnel's entrance, from the pay lanes</text>
+<rect x="560.0" y="367.0" width="171.0" height="153.0" fill="#eef3f5" stroke="#c8d0d4"/>
+<path d="M 560.0 367.0 Q 645.5 331.0 731.0 367.0 Z" fill="#eef3f5" stroke="#c8d0d4"/>
+<rect x="560.0" y="367.0" width="171.0" height="10.8" fill="#1AA3A3"/>
+<path d="M 573.5 520.0 L 573.5 439.0 Q 636.5 398.5 699.5 439.0 L 699.5 520.0 Z" fill="#164a5c"/>
+<path d="M 573.5 520.0 L 573.5 439.0 Q 636.5 398.5 699.5 439.0 L 699.5 520.0" fill="none" stroke="#4FD3E8" stroke-width="5"/>
+<text x="636.5" y="390.4" font-size="15" text-anchor="middle" fill="#1AA3A3" font-weight="800">EXPRESS WASH</text>
+<text x="776.5" y="536.0" font-size="10" text-anchor="middle" fill="#555">the arch lit blue; opening 14 wide, 10 high at the sides; inside 17 wide</text>
+<rect x="791.0" y="473.2" width="12.6" height="46.8" fill="#2F3236"/>
+<rect x="792.4" y="480.4" width="9.9" height="14.4" fill="#4FD3E8"/>
+<text x="797.3" y="466.0" font-size="10" text-anchor="middle" fill="#555">pay station</text>
+<path d="M 881.0 520.0 L 881.0 448.0 Q 908.0 425.5 935.0 448.0 L 935.0 461.5" fill="none" stroke="#1AA3A3" stroke-width="5"/>
+<rect x="872.9" y="491.2" width="16.2" height="28.8" fill="#2F3236"/>
+<path d="M 935.0 461.5 Q 944.0 493.0 926.0 506.5" fill="none" stroke="#2F3236" stroke-width="2"/>
+<text x="908.0" y="418.3" font-size="10" text-anchor="middle" fill="#555">vacuum station</text>
+<text x="540" y="568" font-size="12" fill="#1d1d1d" font-weight="800">The flow (one way, forwards; checked with the sedan and the premium SUV)</text>
+<text x="540" y="585" font-size="11" fill="#333" font-weight="400">• In off Loop East (16 wide) to two pay lanes (10 and 10.5 wide), each pay station on the driver's side;</text>
+<text x="540" y="599" font-size="11" fill="#333" font-weight="400">   round the corner into the tunnel (60 long: the concept's 66 left no room to turn out);</text>
+<text x="540" y="614" font-size="11" fill="#333" font-weight="400">   out west along the south side, north up the aisle past 3 vacuum stalls (one accessible)</text>
+<text x="540" y="628" font-size="11" fill="#333" font-weight="400">   and the detailing bays, and out onto the Loop beside the way in.</text>
+<text x="540" y="643" font-size="11" fill="#333" font-weight="400">• Cars and SUVs only. A pickup can't turn into or out of the tunnel on a lot this size, and</text>
+<text x="540" y="657" font-size="11" fill="#333" font-weight="400">   the detailing bays are reached through it, so gameplay never sends a pickup here.</text>
+<text x="540" y="672" font-size="12" fill="#1d1d1d" font-weight="800">The detailing studio (36 × 56, as approved)</text>
+<text x="540" y="689" font-size="11" fill="#333" font-weight="400">• Reception and lounge, an accessible restroom, the staff room at the north end; 3 bays</text>
+<text x="540" y="703" font-size="11" fill="#333" font-weight="400">   (15 × 28), glazed doors 12 × 10 on the aisle: staff back cars in, so they leave forwards;</text>
+<text x="540" y="718" font-size="11" fill="#333" font-weight="400">   supplies and the wash plant along the back.</text>
+<text x="540" y="732" font-size="12" fill="#1d1d1d" font-weight="800">Ready for gameplay later (identified, not working)</text>
+<text x="540" y="749" font-size="11" fill="#333" font-weight="400">• Pay stations, tunnel loading, the wash, vacuums, detailing bays, reception, cashier.</text>
+<text x="540" y="764" font-size="12" fill="#1d1d1d" font-weight="800">Reused: the library's workshop, office and restroom pieces; birches and the lighter grass.</text>
+<text x="540" y="781" font-size="11" fill="#333" font-weight="400">New for the library: the pay station, vacuum station and tunnel equipment. 16 lights, ~2,000 parts.</text>
+</svg>

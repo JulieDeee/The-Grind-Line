@@ -124,6 +124,10 @@ Client memory 3,271 MB in Studio (with the editor); 510 lights streamed in, 43 c
   in version 61, twice in this playtest. Nothing at Collision & Recovery changed. The difference is
   in the town beyond it. It's to be read again with the full set of views at the next measuring
   playtest (Transportation & Logistics' merge "before" set).
+  **On the list for the next coordinated performance audit** (asked 2026-12-18): read Collision &
+  Recovery from Commerce Way and over its yard several times in one playtest, with the town line
+  view beside them, and record which reading holds (0.99 million and 337, or 6.2 million and 874)
+  and why they differ. Nothing is to be changed at Collision & Recovery for it.
 - **Nothing was changed** to make these readings.
 
 ### Motor Row: Collision & Recovery, the Commerce Way corner and the lighter grass (2026-12-18, version 61)

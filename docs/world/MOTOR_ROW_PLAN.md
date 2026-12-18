@@ -364,6 +364,9 @@ three dealerships must not look alike.
 - `tools/westbridge-plan/auto-service-access-studio.luau`: Westbridge Auto Service's staff reach
   (`[Auto Service staff]`), the wheelchair routes to the office, its low counter and the restroom,
   and the workstations by kind (Studio, against the built site)
+- `tools/westbridge-plan/motor-row-spa.luau`: Precision Auto Spa's cars (`lune run motor-row-spa
+  in | tunnel | exit | vac | vacout | detail | detailout [which] [pickup]`, a few minutes each);
+  `spa-proposal.luau` draws picture 25
 
 ## 12. Construction
 
@@ -1092,7 +1095,8 @@ true on the shaded north front. Inside:
   (two screens); the staff room with the break-room table, a counter, sink, fridge and lockers, and
   its door to the yard.
 
-**The workstations for the gameplay to come** (56 `Station` attributes; nothing works yet):
+**The workstations for the gameplay to come** (56 `Station` attributes as built, 55 since yard
+space 8 was taken out, below; nothing works yet):
 
 | Future job | Workstations |
 |---|---|
@@ -1103,14 +1107,15 @@ true on the shaded north front. Inside:
 | Tyres | RepairBay 5, TyreFitting, WheelBalancing, TyreStore |
 | Parts | Parts 1–3, PartsCounter |
 | The front office | Cashier, ServiceManager, WaitingArea |
-| The yard | YardGate, YardSpace 1–8 (WAITING and READY) |
+| The yard | YardGate, YardSpace 1–7 (WAITING and READY; 1–8 as built) |
 | The building and lot | Entrance, BayDoor 1–5, CustomerParking 1–5, AccessibleParking, CurbRamp, Restroom, StaffRoom |
 
 **The staff check walks to 71 places:** 53 of those workstations and 18 pieces of furniture and
 equipment (lockers, cabinets, the toilet, basin, sink, fridge, counters, the coffee station and so
 on). The other 3 workstations are a room or a space (the restroom, the staff room, the accessible
 space), checked as routes. **All 71 reached** from the reception, the apron, the yard and Commerce
-Way's walk, as one connected area.
+Way's walk, as one connected area. (Rerun with seven yard spaces, 2026-12-18: 70 places, 52
+workstations and the same 18 pieces, all reached; the routes unchanged. See "56 and 53" below.)
 
 **Checked for clashes:** every solid piece inside against the walls and each other, and the
 vehicles against the equipment. Fixed while building:
@@ -1159,4 +1164,147 @@ counter, and the lift's arms under the pickup.
 4. the yard;
 5. the walk, the accessible space and its kerb ramp.
 
-**Next:** Precision Auto Spa (lot 5), its design proposal.
+**Approved (2026-12-18), pending your final look.** Your six final instructions, done:
+
+1. **The yard has seven spaces** (`AutoService.luau` 84213 270879768, rebuilt in Studio). Space 8,
+   the dead-end corner by the drive, is gone; its place is painted as a **turning area** (yellow
+   diagonals, "Keep clear: turning"), so staff have room to shunt and nothing parks there. Checked
+   without it (`motor-row-auto-service.luau`): spaces 6 and 7 take the same moves as before (the
+   sedan 4 in and 2 to 4 out, the SUV 4 to 6 each way), so the gain is the hardest space gone (it
+   took the SUV 8 changes of direction each way) and the room it frees, not easier turns for the
+   others. Putting it back is one line in the builder, if you want the eighth space.
+2. **Which vehicles fit where.** Every bay, bay door and parking space carries a `Fits` attribute
+   (and a `FitNote` where something doesn't fit), so gameplay never sends a vehicle where it can't
+   go. Car: the compact, the sedan and the premium sedan. SUV: the SUV and the premium SUV. Pickup:
+   the work pickup and the lifted off-road pickup (shorter, 20.15, and narrower at the mirrors, 7.94,
+   so it fits wherever the work pickup does).
+
+   | Place | Fits | Why not the others |
+   |---|---|---|
+   | Bay 1, quick service and oil change | Car, SUV, Pickup | |
+   | Bays 2 and 3, the two-post lifts | Car, SUV, Pickup | (a pickup has 0.35 a side between the posts) |
+   | Bay 4, wheel alignment | Car, SUV | The rack is too short for a pickup: its rear wheels would sit off the runways' ends (the off-road pickup's by only 0.13 inside, too close) |
+   | Bay 5, tyres | Car, SUV | A pickup can't make the turn in with the customer spaces full, and the tyre machines take the back 4 |
+   | Customer spaces 1–5 and the accessible space | Car, SUV | 18 deep: a pickup is 21 |
+   | Yard spaces 1–7 | Car, SUV | 18 deep: a pickup is 21. Pickups waiting go straight into bays 1 to 3 |
+
+   **Not served at Auto Service:** the heavy-duty pickup (8.6 at the mirrors: 0.7 a side in a 10-wide
+   door, too tight), the utility truck, vans and box trucks. They go to Commercial Motors' truck
+   shop. (The vehicle library lists the utility truck for Auto Service's own use later: it's 21
+   long, so a place for it is settled when it's assigned.)
+3. **56 and 53.** The 56 named workstations as built were all counted; the access report walked
+   staff to 53 of them because the other 3 are areas, not things to stand beside: the **restroom**
+   and the **accessible parking space** are checked by the wheelchair routes, and the **staff room**
+   by the staff walk through it. With space 8 gone it's **55** workstations: 52 walked to (and the
+   18 pieces of furniture, 70 places, all reached) plus the same 3 areas, every route still level
+   (the largest rise 0.064, on the kerb ramp).
+4. **The five new pieces are in the shared library** (`ServerStorage.GrindLineAssets`, saved since
+   version 67): `AlignmentRack`, `TyreChanger`, `WheelBalancer`, `TyreRack`, `OilDrainCart`.
+   ASSET_LIBRARY.md now lists them for Motor Row's other businesses, the training facilities and
+   Brookhaven.
+5. **Collision & Recovery's readings** are on the list for the next coordinated performance audit
+   (WESTBRIDGE_PERFORMANCE_GUIDE.md): read several times in one playtest, with the town line beside
+   them, to find which holds and why.
+6. **The Studio comment correction** (the builder's header: the work pickup goes into bays 1 to 4)
+   was made once the other session's playtest had finished, and saved in version 69.
+
+**As it stands:** 1,373 parts, 16 lights, none casting shadows; 55 workstations.
+
+**Next:** Precision Auto Spa (lot 5), its design proposal (Step 5, below).
+
+**Step 5: Precision Auto Spa, the design proposal** (2026-12-18, for your approval; nothing built).
+Picture 25 (`docs/world/westbridge/25-precision-auto-spa-proposal.svg`): the overhead layout, the
+view from Loop East and the tunnel's entrance. The layout is `motor-row-plan.luau`'s `SPA`; the
+picture is drawn from it (`spa-proposal.luau`) and every move below is checked on it
+(`motor-row-spa.luau`).
+
+**The look: the approved concept** (section 9, picture 23), unchanged: white walls and curved
+roofs, a teal glass band, charcoal trim and pale grey; PRECISION AUTO SPA in teal letters with the
+water drop; the tunnel's entrance arch lit blue with EXPRESS WASH over it; the teal pay canopy.
+
+**What changed from the concept, and why** (each found by the car check; the lot, 99 × 104, and the
+studio's 36 × 56 as in section 3):
+- **The tunnel is 60 long, not 66, and 17 wide inside, not 16.** At 66 the SUV had about half a
+  stud to turn out of it at the far end. The extra width lets cars straighten up for the conveyor
+  after the turn in.
+- **The pay lanes are 10 and 10.5 wide** (the concept's were about 9.25). Narrower, the SUV
+  couldn't turn into them off the Loop. The island between them stops short (x 648) so lane 2's
+  cars can turn for the tunnel.
+- **Three vacuum stalls** (the concept said "vacuum bays" without a number), angled, the first
+  accessible with its hatched aisle. Three is what fits: the detailing bays opposite need the rest
+  of the room.
+- **The detailing bays' doors are 12 wide, 10 high,** and staff back the cars in, so they leave
+  forwards. With 10-wide doors, or driven in nose first, the bay nearest the exit couldn't be
+  reached or left with cars at the vacuums.
+
+**The flow (customers drive one way, forwards all the way):**
+1. In off Loop East by the way in (16 wide), from either direction.
+2. Into either pay lane; the pay station is on the driver's side, under the teal canopy (32 ×
+   23.5).
+3. Round the corner into the tunnel: the loading area (the first 22, where the attendant lines
+   cars up), the conveyor (30), the wash, the dryers at the far end.
+4. Out of the tunnel and west along the exit lane (20 wide), on the lot's south side.
+5. North up the aisle (one way), past the vacuum stalls on the left and the detailing bays on the
+   right.
+6. Out onto the Loop by the way out (13 wide), beside the way in, turning either way.
+
+**People on foot:** Loop East's walk carries level across both ways. The walk in (3.5 wide), between
+the pay lanes and the way out, leads to the studio's front walk (4 wide) and the reception's door
+without crossing a lane. Detailing customers hand over at the bay doors, on the front walk.
+
+**The detailing studio (36 × 56):**
+- **The north end** (11 deep): the reception and lounge with the cashier's counter and its low
+  section, glazed to the walk; an accessible restroom; the staff room.
+- **Three detailing bays,** 15 × 28 each, with glazed 12 × 10 doors on the aisle.
+- **Along the back** (8 deep): supplies, and the wash plant (water reclaim, chemicals, the
+  compressor).
+- **Heights:** the studio 14 to the eaves under its curved roof; the tunnel 17.
+
+**Which vehicles:** cars and SUVs everywhere. Each pay lane, the tunnel, the vacuum stalls and the
+bays will carry `Fits` = "Car, SUV", as Auto Service's do. **Pickups aren't served.** The work
+pickup can't make the turn into the pay lanes or into the tunnel, or the turn out of it (it needs
+about 22 beyond the door; the exit lane is 20). The detailing bays are reached only through the
+tunnel. Making room would need a different lot plan, so it isn't proposed.
+
+**Ready for gameplay later** (named, not working): the pay stations (2), tunnel loading (the
+attendant), the wash tunnel and its conveyor, the vacuum stations (3), the detailing bays (3) and
+their doors, the reception, the cashier, the lounge, supplies, the wash plant, the restroom and the
+staff room.
+
+**Planting** (the concept's, to the landscaping standard):
+- white gravel beds along the studio's front and south side, round the tunnel and on the corner;
+- blue fescue in the gravel: the lighter grass (`ParkGrassLow`) in a blue-grey;
+- a grove of five white birches (`StoreBirch`) on the corner. The corner stays open for the
+  Eastgate Connector's radius later.
+- No hedges or boxwood: the concept has none.
+
+**Reused:**
+- the library's workbenches, tool chests and air compressor;
+- the desk computers, card terminal, chairs and coffee brewer;
+- the toilet and vanity, the fridge and the lockers;
+- `StoreBirch` and `ParkGrassLow`;
+- cars only from the vehicle library (about five: two in the bays, one at a pay station, one in the
+  tunnel, one at a vacuum).
+
+**New for the library** (built from parts, for car washes and fuel stations to come, the training
+facilities and Brookhaven):
+- the pay station;
+- the vacuum station (arch, hose and canister);
+- the tunnel's equipment (the wash arches, side brushes, the dryers, the conveyor's guide rail).
+
+**Budget:** 16 lights, none casting shadows: the tunnel 5, the canopy 4, the bays 3, the reception
+and rooms 3, the vacuums 1. The blue arch glows by its material, not a light. About 2,000 parts.
+
+**Checked in the simulator** (the library's sedan, and the premium SUV as the largest car; 0.8
+kept from everything, the pay lanes 0.6 from their kerbs as guided lanes, then the exact swept path):
+- **In off Loop East to either pay station,** from either direction: forwards all the way, 0.8
+  clear.
+- **From either pay station into the tunnel:** forwards all the way, 1.0 to 1.2 clear.
+- **Off the conveyor and away onto the Loop,** north or south: forwards all the way, 0.9 to 1.0
+  clear, past cars at every vacuum.
+- **Into each vacuum stall:** forwards all the way, 1.0 to 1.1 clear. **Out:** one short reverse,
+  away either way, 1.0 to 1.3 clear.
+- **Into the detailing bays** (staff, from the conveyor): one reverse into each bay, 1.0 to 1.3
+  clear. **Out:** forwards all the way, except the SUV from bay 2, which takes two small shunts;
+  0.9 to 1.3 clear.
+- **The work pickup:** no way into the pay lanes, into the tunnel or out of it (above).

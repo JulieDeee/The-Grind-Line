@@ -21,6 +21,9 @@ local T = require("./tow-planner")
 local P = require("./motor-row-plan")
 local R = P.R
 local AS = P.AS
+-- (2026-12-18, the user's review) the yard has seven spaces since then: the eighth, at the dead end,
+-- took 6 to 8 changes of direction. Checked without it: spaces 6 and 7 take the same as before (the
+-- sedan 4 in and 2 to 4 out, the SUV 4 to 6), so it bought no easier turns, only no 8-change space.
 
 local sedan: any = { name = "a sedan", w = 7.2, fo = 3.2, wb = 9.28, ro = 3.2, ctr = 17.5 }
 local suv: any = { name = "the premium SUV", w = 7.6, fo = 3.5, wb = 9.8, ro = 3.5, ctr = 19 }
