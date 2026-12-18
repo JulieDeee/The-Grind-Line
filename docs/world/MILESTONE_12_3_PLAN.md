@@ -1811,6 +1811,12 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 | **Aisle signs** (since Keystone Foods) | Numbered at both ends of every picking aisle, hung above 17 |
 | **Dock shelters** (since Keystone Foods) | Soft, not solid, so a truck backs onto the bumpers |
 
+**Provisional minimum standard (2026-12-17):** measured at the academy's training warehouse, in
+[WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md). For new buildings it replaces the pallet, aisle and
+overhead rows above: pallets the usual way round (3.4 across the forks, 4.0 along them), rack aisles
+15.5, beam levels every 6.1 with 0.6 over each load, 8.5 overhead above the top beam, walkways 0.6
+from forklift lanes. The existing warehouses were audited against it; nothing in them changed.
+
 **Training:** one forklift course and one Certified Forklift Operator credential cover every
 Commerce Park warehouse. No warehouse gets its own training system (confirmed 2026-12-16). The
 course is taught at the Westbridge Transportation & Logistics Academy (site 36, approved

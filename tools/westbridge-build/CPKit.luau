@@ -20,6 +20,9 @@
 --   aisles     11 or more between racks (a right-angle turn with a pallet needs about 10);
 --              12 to 13 in new buildings, for phone controls
 --   staging    a 9-wide lane, 13 or more deep, in front of every dock door
+-- The provisional minimum standard measured at the academy (2026-12-17, WAREHOUSE_STANDARD.md)
+-- turns pallets the usual way round and widens the aisles: K.PALLET_STANDARD, rackRun's o.slot,
+-- the forklift's opts.pallet. Every older warehouse keeps K.PALLET until it's reviewed.
 local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 
@@ -28,6 +31,9 @@ local V, rgb = WB.V, WB.rgb
 local box = Build.box
 
 K.PALLET = { w = 4.0, d = 3.4, h = 0.5 }
+-- The same pallet the usual way round (as with real 48 x 40 pallets): its runners and the forks
+-- along its 4.0 side, the 3.4 side facing the forklift (2026-12-17, WAREHOUSE_STANDARD.md).
+K.PALLET_STANDARD = { w = 3.4, d = 4.0, h = 0.5 }
 
 local YELLOW = { color = rgb(234, 178, 28) }
 local IRON = { color = rgb(52, 54, 58), finish = Build.Finish.Metal } -- counterweight, mast
@@ -56,10 +62,11 @@ local function rod(parent, name, f, a, b, s, look)
 end
 
 -- A slatted pallet: three runners and five deck boards. cf at the pallet's bottom centre; its
--- width along X, depth along Z.
-function K.pallet(parent, cf)
+-- width along X, depth along Z (the runners, and the forks, run along Z). size: K.PALLET (the
+-- default) or K.PALLET_STANDARD.
+function K.pallet(parent, cf, size)
 	local m = WB.model(parent, "Pallet")
-	local P = K.PALLET
+	local P = size or K.PALLET
 	for _, x in { -P.w / 2 + 0.25, 0, P.w / 2 - 0.25 } do
 		box(m, "Runner", cf, V(x - 0.25, 0, -P.d / 2), V(x + 0.25, P.h - 0.12, P.d / 2), WOOD)
 	end
@@ -79,7 +86,8 @@ function K.palletStack(parent, cf, n)
 end
 
 -- The forklift. opts.load = a look for a carton load on the forks (on a pallet), opts.lift = how
--- high the forks are raised (0 = on the floor), opts.colour = the body colour.
+-- high the forks are raised (0 = on the floor), opts.colour = the body colour, opts.pallet = the
+-- pallet's size (K.PALLET, the default, or K.PALLET_STANDARD), against the backrest.
 function K.forklift(parent, f, opts)
 	opts = opts or {}
 	local fl = WB.model(parent, "Forklift", { Asset = "Forklift", Operational = false })
@@ -149,9 +157,10 @@ function K.forklift(parent, f, opts)
 		box(car, "ForkBlade", g, V(x - 0.25, 0.05, -6.1), V(x + 0.25, 0.25, -2.62), BLACK)
 	end
 	if opts.load then
-		local p = g * CFrame.new(0, 0.25, -4.35) -- the runners lie along the forks
-		K.pallet(car, p)
-		box(car, "Load", p, V(-1.85, K.PALLET.h, -1.55), V(1.85, K.PALLET.h + 3.4, 1.55), opts.load)
+		local P = opts.pallet or K.PALLET
+		local p = g * CFrame.new(0, 0.25, -2.65 - P.d / 2) -- the runners lie along the forks
+		K.pallet(car, p, P)
+		box(car, "Load", p, V(0.15 - P.w / 2, P.h, 0.15 - P.d / 2), V(P.w / 2 - 0.15, P.h + 3.4, P.d / 2 - 0.15), opts.load)
 	end
 	return fl
 end
@@ -341,6 +350,10 @@ end
 --   o.levels    the load bottoms, the floor first;  o.top  the uprights' height
 --   o.upright, o.beam, o.pallet  looks;  o.loads  a list of load looks
 --   o.fill (0.85), o.minH (2.6), o.maxH (5.0), o.seed
+--   o.slot      a pallet size (K.PALLET_STANDARD): two separate pallets to a bay, as deep as the
+--               rack, evenly spaced (0.6 apart and from the uprights for 3.4-wide pallets), each
+--               with its own load; else one pallet slab along the bay with two loads (K.PALLET)
+--   o.keep(bay, face, level, slot)  with o.slot: false leaves that place empty
 function K.rackRun(parent, o)
 	local m = WB.model(parent, "PalletRack")
 	local r = Random.new(o.seed or 1)
@@ -363,11 +376,24 @@ function K.rackRun(parent, o)
 		for _, b in lines do rect("Beam", o.a0, b - 0.25, o.a1, b + 0.25, lv[k] - 0.6, lv[k], o.beam) end
 	end
 	local faces = double and { { o.b0, bm }, { bm, o.b1 } } or { { o.b0, o.b1 } }
+	local S = o.slot
 	for i = 0, bays - 1 do
 		local ac = o.a0 + i * 9 + 4.5
-		for _, f in faces do
-			for _, y in lv do
-				if r:NextNumber() < (o.fill or 0.85) then
+		for fi, f in faces do
+			for k, y in lv do
+				if S then
+					local gap = (9 - 0.4 - 2 * S.w) / 3
+					local dm = (f[1] + f[2]) / 2
+					local d0, d1 = dm - S.d / 2, dm + S.d / 2
+					for s = 1, 2 do
+						local c0 = o.a0 + i * 9 + 0.2 + gap * s + S.w * (s - 1)
+						local fill = r:NextNumber() < (o.fill or 0.85)
+						if fill and (not o.keep or o.keep(i + 1, fi, k, s)) then
+							rect("Pallet", c0, d0, c0 + S.w, d1, y, y + S.h, o.pallet or WOOD)
+							rect("Load", c0 + 0.1, d0 + 0.1, c0 + S.w - 0.1, d1 - 0.1, y + S.h, y + S.h + r:NextNumber(o.minH or 2.6, o.maxH or 5.0), o.loads[r:NextInteger(1, #o.loads)])
+						end
+					end
+				elseif r:NextNumber() < (o.fill or 0.85) then
 					local d0, d1 = f[1] + 0.35, f[2] - 0.35
 					rect("Pallet", ac - 4.1, d0, ac + 4.1, d1, y, y + 0.5, o.pallet or WOOD)
 					for _, s in { { ac - 3.95, ac - 0.15 }, { ac + 0.15, ac + 3.95 } } do -- two pallet loads to a bay

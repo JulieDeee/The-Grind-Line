@@ -1177,6 +1177,9 @@ fork face, plus the pallet's length along the forks, plus clearance (0.5 is the 
 5. **When forklift driving is built** (its own milestone): a full lock of at least 80°, a slow creep
    speed, and fork guides that line the forks up with a pallet within half a stud.
 
+**Approved 2026-12-17: 1–4 built and verified** (below, "Forklift clearances: changes 1–3 built");
+5 is approved for exploration in the gameplay milestone, not built.
+
 **6. The three turns that don't fit:** documented in section 3 ("The three turns that still don't
 fit"). Corner 1 (Star Laundry's) matters for the future deliveries; nothing was redesigned.
 
@@ -1234,6 +1237,63 @@ cab, box truck, pup and cone were there already.
 session after both buildings' playtests. It holds this completion and Lakeside's finishing pass. Each
 session committed only its own files and lines. (The academy session saved nothing between version
 43 and this one.)
+
+### Forklift clearances: changes 1–3 built (2026-12-17)
+
+You approved changes 1–3, and 4 (the pallet jack for the box truck, the forklift for the pup), so
+the warehouse works comfortably on phones and keyboards without perfect driving. Built in Grind Line
+Test: the warehouse section was rebuilt (the academy 2,544 parts, was 2,509; 41 lights, none casting
+a shadow). No forklift driving, jobs, pay, XP or progression.
+
+- **Pallets the usual way round** (`CPKit.PALLET_STANDARD`: 3.4 across the forks, 4.0 along them):
+  the rack loads, the staged loads, the practice-lane pallet and the forklift's carried load. Each
+  rack bay holds two separate pallets, 0.6 apart (`rackRun`'s new `o.slot`).
+- **The rack aisle widened to 15.5** (12.9): the east rack run moved 2.6 east (x −674.4..−670.4).
+  The aisle sign, its hangers and the high bay over the aisle moved to the aisle's new middle
+  (x −682.2).
+- **The forklift bay and charger between the two dock doors** (x −681.5..−676.5, from the wall to
+  z −794): a yellow line across its mouth, the charger on the wall with its cables, and a
+  FORKLIFT BAY · CHARGING sign at 8.6–10.0, above the parked forklift's mast. The old bay beside the
+  racks became walkway.
+- **The upper beams raised:** the second beam 0.5 (5.6 → 6.1), and the top beam with it
+  (11.2 → 12.2), so each gap grew 0.5 and the beams sit at 6.1 and 12.2 above the dock floor, as
+  approved. The uprights are 17.4.
+- **Staging:** two pallets side by side in each dock lane, 1.4 apart, off the leveler. (A first
+  layout put one on dock 1's leveler, blocking the door. It was moved.) The pallet jack stands at
+  dock 1's west pallet, for the box truck.
+- **Walkways:** the east dock-floor walk is striped where forklifts cross it, between the ramp and
+  the staging lanes. Ten zebra bars mark where the ramp meets the dock floor.
+- **CPKit** only gained options: `PALLET_STANDARD`, a size for `pallet`, the forklift's
+  `opts.pallet`, and `rackRun`'s `o.slot` and `o.keep`. Every other building's defaults are
+  unchanged.
+
+**Verified.** The minimum standard taken from these measurements, and the audit of the other
+warehouses, are in [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md).
+
+| Check | Result |
+|---|---|
+| The forklift down the aisle, loaded and empty | 5.8 to the racks either side |
+| Turning 90° into a rack place, loaded | 2.4–3.0 to spare beyond 0.5 at the rack face (empty: 3.1–3.6) at 18 of the 24 places. **The 6 north-end places don't fit:** the partition is 1.5 past the rack ends, and about 3.2 is needed |
+| Every rack level | 0.6 beside every pallet. 0.74 or more over every stored load. A 4.4 load lifted in keeps about 0.45 under the beam above |
+| The staged pallets | Set down with the other place full: 0.95–1.25. Reached from the rack aisle: 0.76–1.35 (dock 1's west pallet once the pallet jack is moved away) |
+| Loading the pup by forklift, loaded, from each staged place | 0.50 to its walls. Its roof (8.75) clears the mast by 0.85 |
+| Loading the box truck by pallet jack | 0.75 to its walls |
+| Both dock doors with the forklift at its charger | Nothing on either leveler or in either doorway. The forklift is 0.55 inside the bay's side lines, with its forks 0.75 behind the mouth line |
+| Pedestrians | Walkways 0.6–1.7 from the forklift lanes, striped where forklifts cross. The ramp is shared (below) |
+| Overhead | 23.95 over the rack aisle, 23.8 over the staging lanes: 11.6 over the top beam. A mast raised to the top level reaches about 20.3, 3.7 under the lights |
+
+**For your decision:**
+1. **The six north-end rack places:** move both rack runs about 2.0 south (the cross aisle goes
+   from 18 to 16), or leave those places empty.
+2. **The ramp between the van bay and the dock floor** is shared by forklifts and people: 4.3 left
+   beside its walkway, 0.2 a side, with nothing between them. Widen it about 1.0 into the van bay
+   for a guard-railed walkway (a layout change), or post a "one at a time" sign and a mirror.
+3. **The box truck's floor is about 2.2 below the dock floor.** That's more than a leveler bridges,
+   for the pallet jack too. Noted only: the approved fleet model is unchanged.
+
+**Saved for future towns:** `AcademyPallet`, `AcademyPalletRack` and `AcademyForklift` refreshed in
+`ServerStorage.GrindLineAssets` (`Academy.saveLibrary`), with their new descriptions. **Not saved
+to the place yet:** the Lakeside/Junction session makes the next coordinated save.
 
 ## Sources
 

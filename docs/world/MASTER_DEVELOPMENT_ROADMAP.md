@@ -233,6 +233,17 @@ not stay decorative. The gameplay mechanics are **not built yet**.
 - dock doors that a forklift with a load fits through;
 - a marked forklift parking bay where the work starts and ends.
 
+**Provisional minimum standard (2026-12-17):** measured at the academy after its forklift changes
+([WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md)): rack aisles 15.5, pallets the usual way round,
+beam levels every 6.1, staging off the levelers, the forklift bay out of every lane, 8.5 overhead
+above the top beam, walkways 0.6 from forklift lanes. New warehouses follow it; the older ones were
+audited and wait for decisions.
+
+**Approved for exploration (2026-12-17), not built:** tight steering, a slow precision-driving
+mode, forgiving pallet alignment, phone-friendly lift and lower controls, and clear markers for a
+correctly placed pallet. Forklift work should need skill but stay enjoyable; players shouldn't need
+real forklift experience to finish an assignment.
+
 **Needs approval later:**
 - the controls (phone first);
 - which assignments use the forklift, and at what level;
@@ -386,8 +397,10 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
   shadows; the last old curb ramps let into the sidewalks;
   the crosswalk over the Loop, its stop line 5 back; the stair walked by a player; the lettering's
   draw calls cut with no visible change; the fleet, warehouse and training equipment, the stair and
-  the posters saved in the asset store for future towns. Forklift clearances were measured and a
-  proposal waits for approval (pallets the usual way round, a 15.5 aisle, beams 0.5 higher). The
+  the posters saved in the asset store for future towns. Forklift clearances were measured; changes
+  1–3 were approved and built the same day (pallets the usual way round, a 15.5 aisle, beams at 6.1
+  and 12.2, the forklift bay and charger between the dock doors), verified, and written up as the
+  provisional minimum warehouse standard ([WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md)). The
   three right turns that still don't fit are documented; Star Laundry's corner matters for the
   future deliveries (section 3 of the plan).
 - **Commerce Park's docks:** a pup backs into the Service Road's docks when the dock opposite is

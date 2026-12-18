@@ -88,6 +88,13 @@ local BAYS = { -- 16 wide each (academy-layout.luau)
 local RAMP = { x0 = -667, x1 = -661, z0 = IN.z0 + 43.5, z1 = -805 } -- z -831.5..-805, down to the north
 local VANBAY = { x0 = -661, x1 = IN.x1 } -- at ground level, z -831.5..-781
 local RACKZ = { -830, -812 } -- the racks (along Z), two bays of 9
+-- the two rack runs (x), 4 deep, facing a 15.5-wide aisle (beam face to beam face), and their load
+-- levels above the dock floor: every stored load 0.5 or more under the beam above (the provisional
+-- warehouse standard, 2026-12-17; the aisle was 12.9 and the levels 0, 5.6, 11.2)
+local RACKX = { { IN.x0, IN.x0 + 4 }, { -674.4, -670.4 } }
+local LEVELS = { 0, 6.1, 12.2 }
+-- the forklift bay between the dock doors, between the staging lanes, the charger on the wall
+local BAY = { x0 = -681.5, x1 = -676.5, z0 = -794, z1 = IN.z1 }
 local STAGE = { -794, -781 } -- the staging lanes, 9 x 13 in front of each dock door
 
 -- levels
@@ -1051,23 +1058,27 @@ function AC.warehouse()
 	end
 	WB.rect(sx, "Girder", -672 - 0.5, zN, -672 + 0.5, IN.z1, ROOF - 3.0, ROOF - 0.8, DARK)
 
-	-- racks: two single runs along Z facing a 13-wide aisle (blue uprights, orange beams), the cross
-	-- aisle in front of them, a staging lane at each dock door
+	-- racks: two single runs along Z facing a 15.5-wide aisle (blue uprights, orange beams), the
+	-- cross aisle in front of them, a staging lane at each dock door. Two pallets to a bay the usual
+	-- way round (3.4 along the beam, 4.0 deep, 0.6 apart and from the uprights); rack 1's second
+	-- place on level 2 of its first bay is left for the load the working forklift is setting there.
 	local rk = WB.model(m, "Racks")
 	local UPRIGHT = { color = rgb(40, 84, 150), finish = Build.Finish.Metal }
 	local BEAM = { color = rgb(226, 118, 34), finish = Build.Finish.Metal }
-	for i, b in { { IN.x0, IN.x0 + 4 }, { -677, -673 } } do
-		local run = K.rackRun(rk, { alongZ = true, a0 = RACKZ[1], a1 = RACKZ[2], b0 = b[1], b1 = b[2], levels = { DOCKF, DOCKF + 5.6, DOCKF + 11.2 },
-			top = DOCKF + 16.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = { CARTON, CARTON2, WRAPPED }, seed = 360 + i, fill = 0.8, maxH = 4.4 })
+	for i, b in RACKX do
+		local run = K.rackRun(rk, { alongZ = true, a0 = RACKZ[1], a1 = RACKZ[2], b0 = b[1], b1 = b[2], levels = { DOCKF + LEVELS[1], DOCKF + LEVELS[2], DOCKF + LEVELS[3] },
+			top = DOCKF + LEVELS[3] + 5.2, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = { CARTON, CARTON2, WRAPPED }, seed = 360 + i, fill = 0.8, maxH = 4.4,
+			slot = K.PALLET_STANDARD, keep = function(bay, _, level, s) return not (i == 1 and bay == 1 and level == 2 and s == 2) end })
 		station(run, "Rack", i, "TrainingWarehouse")
 	end
-	board(rk, "AisleSign", -686.5, -811.2, -680.5, -810.8, DOCKF + 17.6, DOCKF + 19.4, GREEN, { "S", "N" }, "AISLE A · RACKS 1–2", WHITE_T, 40)
-	for _, x in { -686, -681 } do R(rk, "Hanger", x - 0.05, -811.05, x + 0.05, -810.95, DOCKF + 19.4, ROOF - 2.2, DARK) end
+	local ac = (RACKX[1][2] + RACKX[2][1]) / 2 -- the aisle's centre line
+	board(rk, "AisleSign", ac - 3, -811.2, ac + 3, -810.8, DOCKF + 17.6, DOCKF + 19.4, GREEN, { "S", "N" }, "AISLE A · RACKS 1–2", WHITE_T, 40)
+	for _, x in { ac - 2.5, ac + 2.5 } do R(rk, "Hanger", x - 0.05, -811.05, x + 0.05, -810.95, DOCKF + 19.4, ROOF - 2.2, DARK) end
 	local mk = WB.model(m, "Markings")
 	local staging = {}
 	for i, c in DOCKS do
 		outline(mk, c - 4.5, STAGE[1], c + 4.5, STAGE[2] - 0.4, 0.4, YPAINT, DOCKF)
-		table.insert(staging, { at = V(c, 0, STAGE[1] + 2.2), w = 7, h = 1.6, text = "STAGING " .. i, colour = rgb(214, 176, 62) })
+		table.insert(staging, { at = V(c, 0, STAGE[1] + 1.0), w = 6, h = 1.2, text = "STAGING " .. i, colour = rgb(214, 176, 62) })
 		station(R(mk, "StagingLane", c - 4.5, STAGE[1], c + 4.5, STAGE[2], DOCKF, DOCKF + 6, GHOST), "StagingLane", i, "TrainingWarehouse")
 	end
 	floorWordsSet(mk, V(0, 0, -1), staging, DOCKF)
@@ -1109,32 +1120,48 @@ function AC.warehouse()
 		onRamp("Zebra", x - 0.25, x + 0.25, zN + 0.1, zN + 1.7, WALKY0 + 0.05, PAINT)
 	end
 	onRamp("Walkway", xR - 0.8, xR + 0.8, zN + 1.8, RAMP.z1, WALKY0 + 0.015, GREEN_WALK)
-	walk(V(xR, 0, RAMP.z1), V(xR, 0, IN.z1 - 0.6), DOCKF)
+	-- (zebra bars where forklifts leave the ramp's top for the cross aisle, and back: 2026-12-17)
+	walk(V(xR, 0, RAMP.z1), V(xR, 0, STAGE[1] - 1), DOCKF, true)
+	walk(V(xR, 0, STAGE[1] - 1), V(xR, 0, IN.z1 - 0.6), DOCKF)
 	local zX = RACKZ[2] + 4.9 -- the walk along the cross aisle (-807.1)
 	walk(V(RAMP.x0, 0, zX), V(-690, 0, zX), DOCKF, true)
 	walk(V(-690, 0, zX), V(IN.x0 + 0.2, 0, zX), DOCKF)
 	walk(V(IN.x0 + 1, 0, zX + 0.8), V(IN.x0 + 1, 0, IN.z1 - 0.6), DOCKF)
-	-- a load ready on staging lane 1: three pallets of cartons down the lane's west side (four-way
-	-- pallets, forks in from the east), leaving 4.9 clear down its east side for the run into the box
-	-- truck, and 1.6 clear of the dock's edge
-	for k, z in { -791.9, -788.1, -784.3 } do
-		local x = DOCKS[1] - 2.4
-		K.pallet(rk, CFrame.new(x, DOCKF, z))
-		WB.rect(rk, "Load", x - 1.9, z - 1.6, x + 1.9, z + 1.6, DOCKF + 0.5, DOCKF + 0.5 + 2.6 + k * 0.5, k == 2 and WRAPPED or CARTON)
+	-- loads ready on both staging lanes (2026-12-17): two pallets side by side the usual way round
+	-- (forks in from the north), off the dock leveler (z -787..-781) so the way into the truck stays
+	-- clear, 2.4 either side of the lane's centre (1.4 apart: a forklift carrying one passes the
+	-- other with 0.5 to spare while it eases in to 1.75 off the trailer's centre line, which keeps
+	-- it 0.5 off the trailer's walls). Picked from the cross aisle and taken straight in. Dock 1's
+	-- are for the box truck, with the pallet jack's forks under one (the forklift's mast doesn't fit
+	-- the box truck); dock 2's are for the pup, by forklift.
+	for i, c in DOCKS do
+		for s, dx in { -2.4, 2.4 } do
+			local x, z = c + dx, -789.4
+			K.pallet(rk, CFrame.new(x, DOCKF, z), K.PALLET_STANDARD)
+			local k = (2 * i + s) % 3
+			WB.rect(rk, "Load", x - 1.6, z - 1.9, x + 1.6, z + 1.9, DOCKF + 0.5, DOCKF + 0.5 + 2.8 + k * 0.5, k == 1 and WRAPPED or (k == 2 and CARTON2 or CARTON))
+		end
 	end
+	local jack = K.palletJack(rk, CFrame.lookAt(V(DOCKS[1] - 2.4, DOCKF, -791.6), V(DOCKS[1] - 2.4, DOCKF, -781)))
+	station(jack, "PalletJack", 2, "TrainingWarehouse", { Dock = 1 })
 
-	-- the forklift bay behind the second rack run (one forklift on charge), a forklift at work in the
-	-- aisle, the charger on the partition
+	-- the forklift bay between the dock doors (5 wide, out of the lanes and the aisles): the forklift
+	-- backed in on charge, forks lowered towards the cross aisle; the charger and its sign on the wall.
+	-- A forklift at work in the aisle, setting a load on rack 1. (Until 2026-12-17 the bay was behind
+	-- the second rack run, where the aisle's widening put the rack.)
 	local fk = WB.model(m, "Forklifts")
-	outline(mk, -672.8, RACKZ[1], RAMP.x0 - 0.6, RACKZ[2], 0.3, YPAINT, DOCKF)
-	floorWords(mk, V(-670, 0, RACKZ[2] - 2), V(0, 0, -1), 5, 1.2, "FORKLIFT BAY", rgb(214, 176, 62), DOCKF)
-	local f1 = K.forklift(fk, CFrame.lookAt(V(-670, DOCKF, -823.5), V(-670, DOCKF, -813.5)), {})
+	paint(mk, V(BAY.x0 + 0.2, 0, BAY.z0), V(BAY.x1 - 0.2, 0, BAY.z0), 0.4, YPAINT, DOCKF)
+	local bx = (BAY.x0 + BAY.x1) / 2
+	local f1 = K.forklift(fk, CFrame.lookAt(V(bx, DOCKF, BAY.z1 - 1.4 - 4.75), V(bx, DOCKF, BAY.z0)), {})
 	station(f1, "Forklift", 1, "TrainingWarehouse", { ForkliftBay = true })
-	local f2 = K.forklift(fk, CFrame.lookAt(V(-683.2, DOCKF, -824.5), V(-693, DOCKF, -824.5)), { load = CARTON, lift = 5.6 })
+	local f2 = K.forklift(fk, CFrame.lookAt(V(RACKX[1][2] + 0.55 + 2.65 + K.PALLET_STANDARD.d, DOCKF, RACKZ[1] + 6.5), V(IN.x0, DOCKF, RACKZ[1] + 6.5)),
+		{ load = CARTON, lift = LEVELS[2] - 0.1, pallet = K.PALLET_STANDARD })
 	station(f2, "Forklift", 2, "TrainingWarehouse")
-	R(fk, "Charger", -671.2, zN, -668.8, zN + 0.8, DOCKF + 1.6, DOCKF + 5.2, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
-	R(fk, "ChargerLED", -670.3, zN + 0.8, -669.7, zN + 0.84, DOCKF + 4.4, DOCKF + 4.7, { color = rgb(40, 200, 80), finish = { material = Enum.Material.Neon }, shadow = false })
-	rod(fk, "Cable", V(-670, DOCKF + 1.8, zN + 0.8), V(-670, DOCKF + 2.6, -828.5), 0.12, DARK)
+	R(fk, "Charger", bx - 1.2, BAY.z1 - 0.8, bx + 1.2, BAY.z1, DOCKF + 1.6, DOCKF + 5.2, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
+	R(fk, "ChargerLED", bx - 0.3, BAY.z1 - 0.84, bx + 0.3, BAY.z1 - 0.8, DOCKF + 4.4, DOCKF + 4.7, { color = rgb(40, 200, 80), finish = { material = Enum.Material.Neon }, shadow = false })
+	rod(fk, "Cable", V(bx - 0.6, DOCKF + 1.8, BAY.z1 - 0.85), V(bx - 0.6, DOCKF + 0.3, BAY.z1 - 1.1), 0.12, DARK)
+	rod(fk, "Cable", V(bx - 0.6, DOCKF + 0.3, BAY.z1 - 1.1), V(bx - 0.6, DOCKF + 1.2, BAY.z1 - 1.5), 0.12, DARK)
+	board(fk, "BaySign", BAY.x0 + 0.6, BAY.z1 - 0.12, BAY.x1 - 0.6, BAY.z1, DOCKF + 8.6, DOCKF + 10.0, GREEN, { "N" }, "FORKLIFT BAY · CHARGING", WHITE_T, 50)
 
 	-- the van bay: the van's loading box by the door; the coned practice lane at its north end
 	-- (the van's box and the pallet jack keep clear of the walkway down the east wall)
@@ -1146,9 +1173,9 @@ function AC.warehouse()
 		prop(pr, "AcademyCone", V(p[1], FLOOR, p[2]), V(0, 0, 1), nil, "soft")
 		local _ = i
 	end
-	-- the pallet to pick at the lane's far end (it stood in the lobby door's way)
-	K.pallet(pr, CFrame.new(-654.2, FLOOR, -811.6))
-	WB.rect(pr, "Load", -656.1, -813.2, -652.3, -810.0, FLOOR + 0.5, FLOOR + 3.4, CARTON2)
+	-- the pallet to pick at the lane's far end (it stood in the lobby door's way), the usual way round
+	K.pallet(pr, CFrame.new(-654.2, FLOOR, -811.9), K.PALLET_STANDARD)
+	WB.rect(pr, "Load", -655.8, -813.8, -652.6, -810.0, FLOOR + 0.5, FLOOR + 3.4, CARTON2)
 	station(pr, "PracticeLane", 1, "TrainingWarehouse")
 	K.palletJack(pr, CFrame.lookAt(V(-653, FLOOR, -800), V(-653, FLOOR, -810)))
 
@@ -1163,7 +1190,7 @@ function AC.warehouse()
 
 	-- lights: high bays over the aisle, the docks and the van bay (24 above the dock floor)
 	local lt = WB.model(m, "Lights")
-	for _, p in { { -683.5, -820 }, { -679, -798 }, { -654.5, -806 } } do
+	for _, p in { { (RACKX[1][2] + RACKX[2][1]) / 2, -820 }, { -679, -798 }, { -654.5, -806 } } do
 		R(lt, "Hanger", p[1] - 0.05, p[2] - 0.05, p[1] + 0.05, p[2] + 0.05, DOCKF + 24.4, ROOF - 2.2, DARK)
 		local f = WB.disc(lt, "HighBay", V(p[1], 0, p[2]), 1.1, DOCKF + 24.0, DOCKF + 24.4, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
 		local lens = WB.disc(lt, "Lens", V(p[1], 0, p[2]), 0.9, DOCKF + 23.95, DOCKF + 24.0, NEON)
@@ -2247,10 +2274,10 @@ local LIBRARY = {
 	{ "AcademyFleetVan", { "Fleet", "Van1" }, "Vehicle", "The game's van in the academy's livery (STUDENT DRIVER plates on both sides). Anchored, no seats or scripts" },
 	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "The 26-ft box truck (Class B), 30.8 long, in the academy's livery: a green band and lettering on both sides, STUDENT DRIVER on the back" },
 	{ "AcademyFleetRig", { "Fleet", "TractorTrailer1" }, "Vehicle", "The day cab and 28-ft pup (Class A), 39.5 long, in the academy's livery" },
-	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down counterbalanced forklift (CPKit.forklift): 3.9 wide, 10.85 long with its forks, mast 7.9 lowered; the body, mast and carriage are separate, so the forks can move later" },
+	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down counterbalanced forklift (CPKit.forklift): 3.9 wide, 10.85 long with its forks, mast 7.9 lowered; the body, mast and carriage are separate, so the forks can move later; opts.pallet = CPKit.PALLET_STANDARD carries a pallet the usual way round" },
 	{ "AcademyPalletJack", { "Warehouse", "PracticeLane", "PalletJack" }, "Warehouse", "Manual pallet jack (CPKit.palletJack)" },
-	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "A loaded selective pallet-rack run (CPKit.rackRun): 18 long in two 9-stud bays, 4 deep, three levels, blue uprights and orange beams" },
-	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "A slatted pallet, 4.0 x 3.4 (CPKit.pallet)" },
+	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "A loaded selective pallet-rack run (CPKit.rackRun): 18 long in two 9-stud bays, 4 deep, beams at 6.1 and 12.2 above the floor, two separate pallets a bay 0.6 apart (o.slot), blue uprights and orange beams (WAREHOUSE_STANDARD.md)" },
+	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "A slatted pallet the usual way round: 3.4 across the forks, 4.0 along them (CPKit.pallet with CPKit.PALLET_STANDARD)" },
 	{ "AcademyDrivingSimulator", { "Academy", "FirstFloor", "DrivingClassroom", "DrivingSimulator" }, "Training", "Driving simulator: three screens, a steering wheel, a seat and a desk (7.5 x 6 x 3.9)" },
 	{ "AcademyFlatbedDeck", { "Yard", "InspectionBay", "FlatbedDeck" }, "Training", "The cargo securement trainer: a 33-ft flatbed on its landing legs with a bulkhead, stake pockets, a steel coil in a cradle, chained and strapped loads" },
 	{ "AcademyGearRack", { "Yard", "InspectionBay", "GearRack" }, "Training", "Securement gear rack: straps, chains, binders and edge protectors (2.2 x 7 x 16)" },
