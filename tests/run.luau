@@ -8322,8 +8322,8 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 end)
 
 -- Phone wallpapers (2026-12-13) -------------------------------------------------
-test("wallpapers: 10 free, 10 cash, 15 Robux, unique ids, pictures and products", function()
-	eq(#Wallpapers.ofKind("Free"), 10, "free")
+test("wallpapers: 11 free, 10 cash, 15 Robux, unique ids, pictures, thumbnails and products", function()
+	eq(#Wallpapers.ofKind("Free"), 11, "free")
 	eq(#Wallpapers.ofKind("Cash"), 10, "cash")
 	eq(#Wallpapers.ofKind("Robux"), 15, "Robux")
 	local ids, images, products = {}, {}, {}
@@ -8333,6 +8333,18 @@ test("wallpapers: 10 free, 10 cash, 15 Robux, unique ids, pictures and products"
 		assert(w.image:match("^rbxassetid://%d+$"), `{w.id} picture`)
 		assert(not images[w.image], `{w.id} shares a picture`)
 		images[w.image] = true
+		-- a thumbnail of its own, never the full picture (2026-12-18)
+		assert(w.thumb:match("^rbxassetid://%d+$"), `{w.id} thumbnail`)
+		assert(not images[w.thumb], `{w.id}'s thumbnail is another picture`)
+		images[w.thumb] = true
+		-- one or more known themes, none twice
+		assert(#w.themes >= 1, `{w.id} has a theme`)
+		local seen = {}
+		for _, theme in w.themes do
+			assert(table.find(Wallpapers.THEMES, theme), `{w.id}: unknown theme {theme}`)
+			assert(not seen[theme], `{w.id}: {theme} twice`)
+			seen[theme] = true
+		end
 		eq(Wallpapers.get(w.id), w, w.id)
 		if w.kind == "Robux" then
 			assert(type(w.productId) == "number", `{w.id} has a product`)
@@ -8346,6 +8358,8 @@ test("wallpapers: 10 free, 10 cash, 15 Robux, unique ids, pictures and products"
 		end
 	end
 	eq(Wallpapers.get(Wallpapers.DEFAULT).kind, "Free", "the default is free")
+	eq(Wallpapers.DEFAULT, "BlueHour", "Julie's pick (2026-12-18)")
+	eq(Wallpapers.get("GreenRibbons").kind, "Free", "the old default stays free")
 	eq(Wallpapers.forProduct(123), nil, "unknown product")
 	eq(Wallpapers.get(5), nil, "not a string")
 	eq(Wallpapers.CASH_PRICE, 300, "the user's price")
@@ -8359,7 +8373,7 @@ test("wallpapers: buying with cash, using, never twice", function()
 		return Wallpapers.get(id)
 	end
 	local data: any = { Cash = 450, Wallpapers = { Current = "", Owned = {}, Receipts = {} } }
-	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "GreenRibbons", "the default")
+	eq(WallpaperSave.current(data, lookup, Wallpapers.DEFAULT), "BlueHour", "the default")
 	local splash = Wallpapers.get("PaintSplash")
 	eq(WallpaperSave.owns(data, splash), false, "not owned yet")
 	-- not owned: can't be used
@@ -8396,11 +8410,134 @@ test("wallpapers: buying with cash, using, never twice", function()
 	eq(select(2, WallpaperSave.buy(broken, splash, 1)), "Funds", "NaN cash")
 	-- an unknown saved choice falls back to the default; a save without the field is repaired
 	local old: any = { Cash = 0 }
-	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "no field")
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "BlueHour", "no field")
 	old.Wallpapers.Current = "Gone"
-	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "unknown id")
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "BlueHour", "unknown id")
 	old.Wallpapers.Current = "ChromeWave"
-	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "not owned")
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "BlueHour", "not owned")
+	-- a player who picked Green Ribbons keeps it after the default changed (2026-12-18)
+	old.Wallpapers.Current = "GreenRibbons"
+	eq(WallpaperSave.current(old, lookup, Wallpapers.DEFAULT), "GreenRibbons", "a picked one is kept")
+end)
+
+test("wallpapers: the 35 of 2026-12-13 keep their ids, pictures, prices and products", function()
+	-- kind, picture id and (Robux) developer product, as shipped; saves and receipts depend on them
+	local SHIPPED = {
+		GreenRibbons = "Free 89809887403254",
+		CleanGreen = "Free 99908746688197",
+		CleanTeal = "Free 135697977407002",
+		MaplewoodDusk = "Free 131844460095002",
+		CityGlow = "Free 75668078497697",
+		NeonGamingRoom = "Free 87818883606964",
+		MegaShark = "Free 96684514499491",
+		BunnyCloud = "Free 84526910932558",
+		PuppyPile = "Free 97525351698495",
+		SprayWall = "Free 136056095338097",
+		PaintSplash = "Cash 135417079744898",
+		SkatePark = "Cash 82522660699764",
+		BoomboxBurst = "Cash 110643575911646",
+		NeonSkyline = "Cash 127563722496298",
+		KittenGarden = "Cash 127723571241481",
+		PuppyBalloons = "Cash 95707151833355",
+		PandaTreats = "Cash 90806019609624",
+		DragonStorm = "Cash 105265712554508",
+		DirtBikeJump = "Cash 87143939623034",
+		Astronaut = "Cash 93810239887501",
+		VinylFire = "Robux 83720137408362 3745422413",
+		AutobahnBlur = "Robux 84990997498825 3745422553",
+		PunkPatch = "Robux 100862300547439 3745422559",
+		AmpStack = "Robux 114131130055297 3745422566",
+		DripTag = "Robux 117893426212175 3745422571",
+		SplashGalaxy = "Robux 125955385355629 3745422743",
+		SprayCanBurst = "Robux 77434961446926 3745422747",
+		Rooftop = "Robux 73717995128110 3745422752",
+		ElectricRiff = "Robux 78909700491440 3745422758",
+		MoshColors = "Robux 85562367456620 3745422763",
+		TrackDay = "Robux 128205768490407 3745422895",
+		EuroNightMarket = "Robux 70888073489544 3745422903",
+		ChromeWave = "Robux 104576708725397 3745422909",
+		PaintPour = "Robux 134189949109836 3745422917",
+		StageLights = "Robux 100467451819229 3745422923",
+	}
+	local count = 0
+	for id, spec in SHIPPED do
+		count += 1
+		local w = Wallpapers.get(id)
+		assert(w, `{id} is still there`)
+		local kind, image, product = spec:match("^(%a+) (%d+) ?(%d*)$")
+		eq(w.kind, kind, `{id} kind`)
+		eq(w.image, `rbxassetid://{image}`, `{id} picture`)
+		eq(w.productId, if product ~= "" then tonumber(product) else nil, `{id} product`)
+	end
+	eq(count, 35, "all 35")
+end)
+
+test("wallpapers: themes filter, and unpriced designs stay hidden", function()
+	-- THEMES has no repeats
+	local seen = {}
+	for _, theme in Wallpapers.THEMES do
+		assert(not seen[theme], `{theme} twice`)
+		seen[theme] = true
+	end
+	-- no filter: the list as it is
+	local all = Wallpapers.LIST
+	eq(Wallpapers.withTheme(all, nil), all, "all")
+	-- a theme: only its wallpapers, in list order
+	local animals = Wallpapers.withTheme(all, "Animals")
+	assert(#animals > 0, "some animals")
+	local last = 0
+	for _, w in animals do
+		assert(Wallpapers.hasTheme(w, "Animals"), `{w.id} is an animal`)
+		local at = table.find(all, w) :: number
+		assert(at > last, "list order")
+		last = at
+	end
+	eq(#Wallpapers.withTheme(all, "Nope"), 0, "unknown theme")
+	-- themesIn: only themes with something to show, in THEMES order
+	local free = Wallpapers.ofKind("Free")
+	local themes = Wallpapers.themesIn(free)
+	local at = 0
+	for _, theme in themes do
+		assert(#Wallpapers.withTheme(free, theme) > 0, `{theme} has a free one`)
+		local i = table.find(Wallpapers.THEMES, theme) :: number
+		assert(i > at, "THEMES order")
+		at = i
+	end
+	eq(table.find(themes, "Fantasy"), nil, "no free fantasy wallpaper, so no chip")
+	eq(#Wallpapers.themesIn({}), 0, "nothing, no themes")
+	-- unpriced designs: unique ids that aren't in LIST, two pictures each, never usable
+	for _, d in Wallpapers.PENDING do
+		eq(Wallpapers.get(d.id), nil, `{d.id} is not for sale or use`)
+		assert(not seen[d.id], `duplicate design {d.id}`)
+		seen[d.id] = true
+		assert(d.image:match("^rbxassetid://%d+$"), `{d.id} picture`)
+		assert(d.thumb:match("^rbxassetid://%d+$") and d.thumb ~= d.image, `{d.id} thumbnail`)
+		for _, theme in d.themes do
+			assert(table.find(Wallpapers.THEMES, theme), `{d.id}: unknown theme {theme}`)
+		end
+	end
+end)
+
+test("wallpapers: the screen can move into Shopping › Phone Studio as it is", function()
+	-- P12.2: Phone Studio hosts this same screen, so nothing about wallpapers is built twice. The
+	-- screen is public, and only showing() decides whether it is on view (the host's
+	-- ctx.isShowing, else the Wallpapers app), so updates redraw it wherever it is hosted.
+	local src = require("@lune/fs").readFile("src/client/Controllers/WallpaperApp.luau")
+	eq(src:find("\nWallpaperApp%.render = render\n") ~= nil, true, "the screen is public")
+	eq(
+		src:find("WallpaperApp%.screens = {%s+Wallpapers = render,%s+}") ~= nil,
+		true,
+		"still the Wallpapers app"
+	)
+	eq(
+		src:find("if ctx%.isShowing then%s+return ctx%.isShowing%(%) == true") ~= nil,
+		true,
+		"the host can say"
+	)
+	local _, appChecks = src:gsub('ctx%.appId%(%) == "Wallpapers"', "")
+	eq(appChecks, 1, "the app id is checked in showing() only")
+	local _, uses = src:gsub("showing%(%)", "")
+	eq(uses, 4, "showing() defined once and used by show, updates and the first load")
 end)
 
 test("wallpapers: a Robux receipt grants once", function()

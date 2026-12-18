@@ -3,9 +3,25 @@
 -- Buy with cash and Robux. Tap one to see it large, then Use it, or Buy it (cash), or Buy it with
 -- Robux (Roblox's own purchase prompt). Owned ones always show Use, never Buy.
 --
+-- Built for a collection of 100 and more (2026-12-18):
+--   * The grid shows small thumbnails (216x384), and each loads only when it comes within a
+--     screen of the visible part of the list, so a long list costs little memory or download.
+--   * The large preview and the home screen use the full picture (576x1024). The preview shows
+--     the thumbnail at once, and the full picture covers it as soon as it has loaded.
+--   * A row of filters: All, Owned, and each theme that has a wallpaper (Config/Wallpapers.THEMES).
+--   * Every picture is marked: "In use" with a green outline, "Owned", "Free", or its price.
+--   * Back from a large picture returns to the same place in the list.
+--
 -- Every change goes through the server (WallpaperAction); WallpaperService checks ownership and
 -- prices and sends the result back (WallpaperUpdate). The home screen shows the wallpaper in use
 -- (ctx.setWallpaper).
+--
+-- Hosting (P12.2): this module is the whole Wallpapers screen. It draws into whatever body it is
+-- given, and keeps its own list, filters, lazy loading, purchases and server calls. Today the
+-- phone hosts it as the "Wallpapers" app. In the redesign, Shopping › Phone Studio hosts the same
+-- screen: it calls WallpaperApp.render(body) and WallpaperApp.reset() on entry, and passes
+-- ctx.isShowing() (true while the Wallpapers screen is on view) so updates redraw it there.
+-- Without ctx.isShowing, "showing" means the open app is "Wallpapers", as before.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,6 +40,7 @@ local ROBUX_GOLD = Color3.fromRGB(217, 154, 28)
 local TOUCH = 44 -- smallest touch target, in phone points
 local ASPECT = 9 / 16 -- the pictures are portrait 9:16
 local GAP = 8 -- between pictures in the grid
+local OWNED = "Owned" -- the filter for the player's own (not a theme name)
 
 local WallpaperApp = {}
 
@@ -31,7 +48,13 @@ local ctx: { [string]: any } = {}
 local current = Wallpapers.DEFAULT
 local owned: { [string]: boolean } = {}
 local selected: string? = nil -- the wallpaper shown large, or nil for the list
+local filter: string? = nil -- nil for All, OWNED, or a theme
+local listScroll: Vector2? = nil -- where the list was when a picture was opened
 local busy = false
+
+-- Thumbnails waiting to load: each tile's button and picture, until it is near the visible part.
+local waiting: { { button: ImageButton, image: string } } = {}
+local lazyConnections: { RBXScriptConnection } = {}
 
 local function make(...)
 	return ctx.make(...)
@@ -64,7 +87,60 @@ local function owns(w: Wallpapers.Wallpaper): boolean
 	return w.kind == "Free" or owned[w.id] == true
 end
 
--- A small pill over a picture's corner: "In use", "Owned" or the price.
+-- Lazy thumbnails ---------------------------------------------------------------------------
+
+local function stopLazy()
+	for _, c in lazyConnections do
+		c:Disconnect()
+	end
+	table.clear(lazyConnections)
+	table.clear(waiting)
+end
+
+-- Loads the thumbnails within a screen above or below the visible part of the list.
+local function loadNear(scroller: ScrollingFrame)
+	local top = scroller.AbsolutePosition.Y
+	local height = scroller.AbsoluteSize.Y
+	local from, to = top - height, top + height * 2
+	local i = 1
+	while i <= #waiting do
+		local item = waiting[i]
+		local button = item.button
+		if button.Parent == nil then
+			stopLazy() -- the list is gone (redrawn, or another app opened)
+			return
+		end
+		local y = button.AbsolutePosition.Y
+		if y + button.AbsoluteSize.Y >= from and y <= to then
+			button.Image = item.image
+			waiting[i] = waiting[#waiting]
+			waiting[#waiting] = nil
+		else
+			i += 1
+		end
+	end
+	if #waiting == 0 then
+		stopLazy()
+	end
+end
+
+local function startLazy(scroller: Instance)
+	if not scroller:IsA("ScrollingFrame") or #waiting == 0 then
+		return
+	end
+	local function check()
+		loadNear(scroller)
+	end
+	table.insert(lazyConnections, scroller:GetPropertyChangedSignal("CanvasPosition"):Connect(check))
+	table.insert(lazyConnections, scroller:GetPropertyChangedSignal("AbsoluteSize"):Connect(check))
+	-- the grid's cells get their places a frame or two after they are made
+	table.insert(lazyConnections, scroller:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(check))
+	task.defer(check)
+end
+
+-- The list -------------------------------------------------------------------------------------
+
+-- A small pill over a picture's corner: "In use", "Owned", "Free" or the price.
 local function tag(parent: Instance, w: Wallpapers.Wallpaper)
 	local label, bg, fg
 	if w.id == current then
@@ -100,14 +176,15 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 	local button = make("ImageButton", {
 		Name = w.id,
 		LayoutOrder = order,
-		BackgroundColor3 = C.Navy2,
-		Image = w.image,
+		BackgroundColor3 = C.Navy2, -- shown until the thumbnail loads
+		Image = "", -- set by loadNear
 		ScaleType = Enum.ScaleType.Crop,
 		AutoButtonColor = true,
 		Parent = parent,
 	}, {
 		corner(10),
-	})
+	}) :: ImageButton
+	table.insert(waiting, { button = button, image = w.thumb })
 	if w.id == current then
 		make("UIStroke", {
 			Color = C.Emerald,
@@ -134,6 +211,8 @@ local function tile(parent: Instance, order: number, w: Wallpapers.Wallpaper)
 	})
 	tag(button, w)
 	button.Activated:Connect(function()
+		local body = parent.Parent
+		listScroll = if body and body:IsA("ScrollingFrame") then body.CanvasPosition else nil
 		selected = w.id
 		ctx.renderApp()
 		ctx.scrollTop()
@@ -184,33 +263,136 @@ local function sectionNote(body: Instance, order: number, s: string)
 	})
 end
 
+-- The filters, in a row that scrolls sideways: All, Owned, then each theme with a wallpaper.
+local function filters(body: Instance, order: number)
+	local row = make("ScrollingFrame", {
+		Name = "Filters",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, TOUCH),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		Parent = body,
+	}, {
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+		}),
+	})
+	local choices: { { label: string, value: string? } } = {
+		{ label = "All", value = nil },
+		{ label = OWNED, value = OWNED },
+	}
+	for _, theme in Wallpapers.themesIn(Wallpapers.LIST) do
+		table.insert(choices, { label = theme, value = theme })
+	end
+	for i, choice in choices do
+		local on = filter == choice.value
+		local chip = make("TextButton", {
+			Name = choice.label,
+			LayoutOrder = i,
+			Size = UDim2.fromOffset(0, TOUCH - 8),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = if on then GREEN else GREEN_LIGHT,
+			Text = choice.label,
+			TextColor3 = if on then C.White else GREEN,
+			Font = F.Bold,
+			TextSize = 13,
+			Parent = row,
+		}, {
+			corner(18),
+			make("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }),
+		})
+		chip.Activated:Connect(function()
+			if filter ~= choice.value then
+				filter = choice.value
+				local keep = row.CanvasPosition -- the chips stay where they were
+				local host = row.Parent
+				ctx.renderApp()
+				ctx.scrollTop()
+				local newRow = host and host:FindFirstChild("Filters")
+				if newRow and newRow:IsA("ScrollingFrame") then
+					task.defer(function()
+						newRow.CanvasPosition = keep
+					end)
+				end
+			end
+		end)
+	end
+end
+
+-- The wallpapers of one section that pass the filter.
+local function shown(kind: Wallpapers.Kind): { Wallpapers.Wallpaper }
+	local list = Wallpapers.ofKind(kind)
+	if filter == OWNED then
+		local out = {}
+		for _, w in list do
+			if owns(w) then
+				table.insert(out, w)
+			end
+		end
+		return out
+	end
+	return Wallpapers.withTheme(list, filter)
+end
+
 local function list(body: Instance)
 	local now = Wallpapers.get(current)
+	local have = 0
+	for _, w in Wallpapers.LIST do
+		if owns(w) then
+			have += 1
+		end
+	end
+	local yours = `You have {have} of {#Wallpapers.LIST}.`
 	ctx.card(
 		body,
 		1,
 		"Your phone's wallpaper",
-		if now then `In use: {now.name}. Tap a picture to see it large.` else "Tap a picture to see it large."
+		if now
+			then `In use: {now.name}. {yours} Tap a picture to see it large.`
+			else `{yours} Tap a picture to see it large.`
 	)
-	local order = 2
+	filters(body, 2)
+	local order = 3
+	local any = false
 	for _, section in Wallpapers.SECTIONS do
-		ctx.sectionTitle(body, order, section.title)
-		order += 1
-		if section.kind == "Cash" then
-			sectionNote(
-				body,
-				order,
-				`{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each, from your Bank.`
-			)
+		local items = shown(section.kind)
+		if #items > 0 then
+			any = true
+			ctx.sectionTitle(body, order, `{section.title} ({#items})`)
 			order += 1
-		elseif section.kind == "Robux" then
-			sectionNote(body, order, `R$ {Wallpapers.ROBUX_PRICE} each, through Roblox. Buy once, keep it.`)
+			if section.kind == "Cash" then
+				sectionNote(
+					body,
+					order,
+					`{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each, from your Bank.`
+				)
+				order += 1
+			elseif section.kind == "Robux" then
+				sectionNote(
+					body,
+					order,
+					`R$ {Wallpapers.ROBUX_PRICE} each, through Roblox. Buy once, keep it.`
+				)
+				order += 1
+			end
+			grid(body, order, items)
 			order += 1
 		end
-		grid(body, order, Wallpapers.ofKind(section.kind))
-		order += 1
 	end
+	if not any then
+		sectionNote(body, order, "Nothing here yet.")
+	end
+	startLazy(body)
 end
+
+-- One wallpaper, large ------------------------------------------------------------------------
 
 local function act(action: string, w: Wallpapers.Wallpaper)
 	if busy then
@@ -273,8 +455,17 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 	}, { corner(22) })
 	back.Activated:Connect(function()
 		selected = nil
+		local was = listScroll
+		listScroll = nil
 		ctx.renderApp()
 		ctx.scrollTop()
+		if was and body:IsA("ScrollingFrame") then
+			-- back to the same place, once the list has its height
+			task.defer(function()
+				task.wait()
+				body.CanvasPosition = was
+			end)
+		end
 	end)
 	-- the picture, large, in a phone-shaped frame
 	local frame = make("Frame", {
@@ -287,16 +478,29 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 	}, {
 		make("UIListLayout", { HorizontalAlignment = Enum.HorizontalAlignment.Center }),
 	})
+	-- The thumbnail at once (the list already loaded it), and the full picture over it: an image
+	-- still loading draws nothing, so the thumbnail shows until the full one arrives. (Not hidden
+	-- with ImageTransparency = 1 until IsLoaded: Roblox never loads a fully transparent image.)
 	local picture = make("ImageLabel", {
 		Name = "Picture",
 		Size = UDim2.fromOffset(150, 267),
 		BackgroundColor3 = C.Navy2,
-		Image = w.image,
+		Image = w.thumb,
 		ScaleType = Enum.ScaleType.Crop,
 		Parent = frame,
 	}, {
 		corner(16),
 		make("UIStroke", { Color = C.Navy, Thickness = 3 }),
+	})
+	make("ImageLabel", {
+		Name = "Full",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = w.image,
+		ScaleType = Enum.ScaleType.Crop,
+		Parent = picture,
+	}, {
+		corner(16),
 	})
 	-- 62% of the screen's width, 9:16
 	local function fit()
@@ -320,7 +524,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 		LayoutOrder = 2,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = status,
+		Text = `{status}\n{table.concat(w.themes, " · ")}`,
 		TextColor3 = INK_MUTED,
 		Font = F.Medium,
 		TextSize = 13,
@@ -346,6 +550,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 end
 
 local function render(body: Instance)
+	stopLazy()
 	local w = selected and Wallpapers.get(selected)
 	if w then
 		detail(body, w)
@@ -381,20 +586,33 @@ local function setView(raw: unknown): boolean
 	return true
 end
 
+-- Is the Wallpapers screen on view? The host can say (ctx.isShowing); otherwise it is the app.
+local function showing(): boolean
+	if ctx.isShowing then
+		return ctx.isShowing() == true
+	end
+	return ctx.appId ~= nil and ctx.appId() == "Wallpapers"
+end
+
 WallpaperApp.screens = {
 	Wallpapers = render,
 }
 
--- Opening the app starts on the list.
+-- The screen itself, for a host other than the Wallpapers app (Shopping › Phone Studio).
+WallpaperApp.render = render
+
+-- Opening the app starts on the list, unfiltered.
 function WallpaperApp.reset()
 	selected = nil
+	filter = nil
+	listScroll = nil
 end
 
 -- Shows one wallpaper large (when the app is open).
 function WallpaperApp.show(id: string)
 	if Wallpapers.get(id) then
 		selected = id
-		if ctx.appId and ctx.appId() == "Wallpapers" then
+		if showing() then
 			ctx.renderApp()
 			ctx.scrollTop()
 		end
@@ -410,7 +628,7 @@ end
 function WallpaperApp.init(context: { [string]: any })
 	ctx = context
 	Net.event("WallpaperUpdate").OnClientEvent:Connect(function(raw: unknown)
-		if setView(raw) and ctx.appId() == "Wallpapers" then
+		if setView(raw) and showing() then
 			ctx.renderApp()
 		end
 	end)
@@ -418,7 +636,7 @@ function WallpaperApp.init(context: { [string]: any })
 		local ok, raw = pcall(function()
 			return Net.func("GetWallpapers"):InvokeServer()
 		end)
-		if ok and setView(raw) and ctx.appId() == "Wallpapers" then
+		if ok and setView(raw) and showing() then
 			ctx.renderApp()
 		end
 	end)

@@ -146,7 +146,7 @@ retire one, take it off sale in the Creator Dashboard.
   Roblox sends the receipt again on their next visit. `WallpaperService` is the only script that
   handles Roblox receipts.
 - **Saved:** the wallpaper in use, the bought ones and the Robux purchase ids (`Wallpapers` in the
-  save). New players start on Green Ribbons.
+  save). New players started on Green Ribbons until 2026-12-18; they now start on Blue Hour (below).
 
 **Tested in Studio (2026-12-13):** the list, the cash and Robux sections and the large-picture page
 look right; a cash purchase took the price once with a Bank entry; buying it again, buying without
@@ -155,3 +155,66 @@ receipt granted Chrome Wave and put it on the phone; the same receipt again gran
 receipt for an unknown product was refused; Puppy Pile on the home screen stays readable.
 **Not tested yet:** a real Robux purchase (Roblox's test prompt needs a click in a live test, or a
 published game) and the app on a phone.
+
+## Room for 75–100+ designs (built 2026-12-18)
+
+Your approval (2026-12-18): Blue Hour becomes the default, and the app gets ready for a collection
+of 75–100+ designs. The 35 above keep their pictures, ids, prices and products, and nobody's save
+changes.
+
+- **New default: Blue Hour** (concept B of the P12.2 refinements, your pick). It is free, it comes
+  first in the list, and its picture is `137888129896861`. A player whose saved wallpaper is empty
+  gets Blue Hour; a player who picked Green Ribbons keeps it, and Green Ribbons stays free.
+- **Thumbnails:** every wallpaper has two pictures. The list shows a small one (216×384, about a
+  seventh of the full one's memory); the large preview and the home screen show the full one
+  (576×1024). 100 full pictures would hold about 236 MB of memory on a phone; 100 thumbnails hold
+  about 33 MB.
+- **Lazy loading:** a tile asks for its thumbnail only when it comes within one screen of being
+  seen. Scrolling loads the next ones, and leaving the app stops it.
+- **The preview:** it shows the thumbnail at once, then the full picture covers it as soon as it
+  has loaded.
+- **Themes:** each wallpaper has one or more of Abstract, Animals, City, Music, Street art,
+  Vehicles, Sports, Space, Nature, Gaming and Fantasy (`Wallpapers.THEMES`). The chips across the
+  top read All, Owned, then only the themes that have at least one wallpaper. Each section shows
+  its count, and an empty section is hidden.
+- **Back keeps your place:** after a preview, the list opens where you left it.
+- **Labels:** the one in use has a green outline and "In use"; the rest say Owned, Free, $300 or
+  R$ 5. The card at the top reads "In use: <name>. You have N of M."
+- **Moving into Shopping › Phone Studio (P12.2):** the whole screen is one module,
+  `WallpaperApp`. It draws into whatever space it is given and keeps its own list, filters,
+  loading, purchases and server calls. Phone Studio will host that same screen: it calls
+  `WallpaperApp.render(body)`, and passes `isShowing` so updates redraw it there. Nothing about
+  wallpapers gets built twice, and the `Wallpapers` app id, saves and purchases stay as they are.
+  A test checks this.
+- **All 37 new pictures** (Blue Hour, its thumbnail and the 35 thumbnails) were approved by Roblox
+  moderation on 2026-12-18. The thumbnail ids are in `src/shared/Config/Wallpapers.luau`.
+
+### Adding new designs (the ~40 coming)
+
+1. Put the pictures in `wallpapers/new/`, named the way they should be listed, letters, digits,
+   `_` and `-` only (for example `NightDrive.png`). Portrait 9:16 at 1024 px tall or more is best.
+   The tool crops the middle of anything else to 9:16 and says so.
+2. Run `& tools/wallpapers/prepare.ps1` in PowerShell. For each picture it writes
+   `wallpapers/upload/<name>.jpg` (576×1024) and `wallpapers/upload/thumbs/<name>.jpg` (216×384).
+   It skips pictures already done; `-Force` redoes them.
+3. Run `lune run tools/wallpapers/serve` (it serves those files on localhost:34999), and upload
+   each full picture and each thumbnail with Studio's image upload. Keep both ids, then stop the
+   server.
+4. Add each one to `Wallpapers.PENDING` with its name, both ids and its themes. A design there is
+   unpriced: the game never shows it, sells it or lets anyone use it (a test checks this).
+5. **You decide each price.** When you say which are free, cash or Robux, each one moves from
+   `PENDING` into `LIST` with `free(...)`, `cash(...)` or `robux(...)`. A Robux one needs its own
+   developer product first, created through Open Cloud like the 15 above. Then the tests run and
+   it goes into the next coordinated save.
+
+**Tested in Studio (2026-12-18):**
+- Blue Hour is on a new player's home screen.
+- The 13 chips show. Animals shows its 6, and the Robux section hides when it is empty. Owned
+  shows the 11 free ones.
+- Only the tiles near the screen loaded (17 of 36 at the top, more while scrolling).
+- Back from a preview returned to the same place.
+- The full picture loaded over the thumbnail.
+- Using Green Ribbons moved the outline and "In use" to it.
+- No errors in the output.
+
+**Not tested yet:** the app on a real phone.
