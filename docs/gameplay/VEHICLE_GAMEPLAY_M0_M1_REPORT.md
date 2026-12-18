@@ -2,7 +2,8 @@
 
 **Status: development accepted (2026-12-18). Final QA approval waits for your own test of the
 pickup, on your phone too, and for your approval of its lamps and seats.** The follow-ups you asked
-for are [below](#follow-ups-after-your-review-2026-12-18). No other vehicle is converted until you approve. The plan is
+for are [below](#follow-ups-after-your-review-2026-12-18). Your first phone test (2026-12-18): it
+drives well, but was easy to lose control at speed, so the handling was retuned (follow-up 7). No other vehicle is converted until you approve. The plan is
 [VEHICLE_GAMEPLAY_PLAN.md](VEHICLE_GAMEPLAY_PLAN.md).
 
 Nothing here touches pay, XP, money, the Garage, saved vehicles, jobs, Maplewood, the bicycle or
@@ -213,6 +214,68 @@ same height. At the same spot it now goes down in the lane.
 - 17 two-player tests: passengers, ride requests, seat ownership and vehicle collisions.
 
 Unit tests: 285 passed.
+
+### 7. Handling retuned after your phone test (2026-12-18)
+
+Your test: it drives well, but "it is easy to lose control" at speed. You approved this retune for
+the standard work pickup only. Nothing else changed: no other vehicle is converted until your final
+approval.
+
+**Why it was easy to lose control.**
+- The pickup reached 60 studs/s (about 41 mph), more than twice Maplewood's traffic (26) and the
+  bicycle (26).
+- The steering stayed sharp at speed. At 40–50 studs/s a full turn of the wheel still swung the
+  truck around at about 53 degrees a second, as fast as at 30.
+- The truck never slid: its grip is far above anything the steering asks for. So "losing control"
+  was the speed and the sharp steering, not drifting.
+
+**What changed** (the pickup's figures in `Config/Vehicles`; measured with
+`lune run tools/drive-check/handling`, at 60 frames a second):
+
+| | Before | Now |
+|---|---|---|
+| Top speed | 60 studs/s (about 41 mph) | **50** (about 34 mph) |
+| 0 to the top | about 5 s | about 5 s (half speed at 2.5 s) |
+| The start | the pull at a standstill 1.2 × its average | **1.1 ×**, and the gas comes on over 0.3 s, so a tap is never a lurch |
+| Full brake | 32 studs/s², at once | **26**, coming on over 0.15 s; from 50 it stops in about 43 studs, in 1.7 s |
+| Reverse | 15 studs/s | **12** (about 8 mph), for parking and backing onto docks |
+| Steering at walking pace | 89% of full lock at 10 studs/s | **all of it** (parking, docks and yards) |
+| Steering at speed | 53° a second at 50 (a straight-line cut in lock) | **23° a second** at 50: the lock eases off progressively as the speed rises, so a turn never pulls sideways harder than about 20 studs/s² |
+| The phone's slider | even all the way | **finer in the middle**: halfway along steers 28%, a quarter 7%; a thumb resting within 5% of the middle steers nothing |
+| Letting go | back to straight in about 0.37 s | about 0.4 s, settling in gently at the end, never past the middle |
+
+| Speed (studs/s) | 10 | 20 | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| Turn rate before | 23°/s | 39°/s | 50°/s | 54°/s | 53°/s |
+| Turn rate now | 27°/s | 48°/s | 38°/s | 29°/s | 23°/s |
+
+**How each of your checks is met:**
+- *Smooth as the speed changes:* the lock allowed changes gradually with speed, by at most 1% for
+  each 0.1 studs/s. Holding the wheel over while slowing, the steering grows back no faster than
+  its own rate.
+- *Not sluggish:* half speed in 2.5 s, and full lock below about 15 studs/s.
+- *Letting go of the slider:* the steering eases back to straight in about 0.4 s.
+- *Braking:* fully on within 0.15 s; a 0.1 s tap at 30 takes off only 1.5 studs/s.
+- *Reverse:* 12 studs/s at most.
+- *No pulling, drifting or sudden hard turns:*
+  - the slider's dead zone stops pulling;
+  - the grip holds the truck to its path;
+  - each frame's steering change is capped.
+
+**Each vehicle its own character (your rule).** Every figure is now its own setting in each
+vehicle's `handling`, explained in `Util/Chassis`:
+- **speed:** `topSpeed`, `reverseSpeed`;
+- **acceleration:** `accelTime`, `launch`, `throttleRamp`;
+- **braking:** `brakeDecel`, `brakeRamp`, `coastDecel`;
+- **steering:** `steerTime`, `touchSteerTime`, `returnTime`, `steerCurve` (the slider's feel),
+  `cornerGrip` (how the lock eases off at speed).
+
+The phone's slower steering used to be a fixed 1.3 times, written into the controller. It is now
+the pickup's own `touchSteerTime`. The checks in `Vehicles.checkDriven` keep each figure in a
+sensible range. The server's speed limit follows the top speed (now 62).
+
+**Tests:** the unit tests cover every point above (287 pass). In Studio: waiting for Studio to be
+free, then your phone.
 
 ## For your approval: the pickup's lamps and seats
 

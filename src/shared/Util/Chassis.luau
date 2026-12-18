@@ -16,19 +16,35 @@
 -- The pedals, as an automatic: gas speeds up and brake slows. Holding the brake at a standstill
 -- engages reverse; then the brake pedal drives backwards and gas brakes. Holding gas at a standstill
 -- goes back to drive.
+--
+-- Every figure that sets how a vehicle drives is in its Handling (Config/Vehicles), so each vehicle
+-- can have its own character: speed, acceleration, braking and steering, set one by one.
 
 local Chassis = {}
 
 export type Handling = {
 	wheelbase: number, -- studs between the axles (the model's Wheelbase)
 	turnRadius: number, -- the front axle's middle at full lock (the model's TurnRadius)
+	-- speed
 	topSpeed: number, -- studs/s forward
-	reverseSpeed: number, -- studs/s backward
+	reverseSpeed: number, -- studs/s backward (slow, for parking and backing onto docks)
+	-- acceleration
 	accelTime: number, -- seconds from a standstill to the top speed, full gas, level road
+	launch: number, -- the pull at a standstill against its average: 1 is even all the way; more is
+	-- a stronger start that eases off toward the top (1 to 1.4)
+	throttleRamp: number, -- seconds for the gas to come fully on when pressed (a button or key is
+	-- all or nothing; this keeps the start smooth)
+	-- braking
 	brakeDecel: number, -- studs/s² with the brake fully down
+	brakeRamp: number, -- seconds for the brake to come fully on (short: responsive, never a jolt)
 	coastDecel: number, -- studs/s² with neither pedal (engine braking and rolling)
-	steerTime: number, -- seconds from straight ahead to full lock
-	highSpeedSteer: number, -- the share of full lock left at the top speed (steadier at speed)
+	-- steering
+	steerTime: number, -- seconds from straight ahead to full lock (keys and sticks)
+	touchSteerTime: number, -- the same on a phone's steering slider
+	returnTime: number, -- seconds from full lock back to straight once the steering is let go
+	steerCurve: number, -- the slider's and stick's feel: 1 is even; more makes the middle finer
+	cornerGrip: number, -- studs/s²: the most sideways pull a turn may ask for. All of the lock is
+	-- there at low speeds; above them the lock eases off, smoothly, so a turn at speed stays gentle
 	reverseHold: number, -- seconds holding the other pedal at a standstill to change direction
 }
 
@@ -39,31 +55,63 @@ export type State = {
 	steer: number, -- -1 to 1: the share of full lock (+ right)
 	gear: Gear,
 	held: number, -- seconds the other pedal has been held at a standstill
+	gas: number?, -- the pedals as they are now (0 to 1), easing on toward what's pressed
+	brake: number?,
 }
 
 export type Input = {
 	gas: number, -- 0 to 1
 	brake: number, -- 0 to 1
 	steer: number, -- -1 (left) to 1 (right)
+	touch: boolean?, -- steering from a phone's slider
 }
 
 export type Pose = { x: number, z: number, heading: number } -- the rear axle's middle; radians
 
 -- Slower than this (studs/s) counts as standing still, for changing direction.
 Chassis.STILL = 0.4
--- Returning the wheel toward the middle is this much quicker than turning it.
-Chassis.RETURN = 1.6
-
--- The pull eases off toward the top speed: 1.2 times its average at a standstill, 0.8 at the top.
-local TAPER_START, TAPER_END = 1.2, 0.8
+-- The steering's dead zone: a thumb resting this close to the slider's middle (or a stick's) steers
+-- nothing, so nothing pulls to one side.
+Chassis.DEADZONE = 0.05
+-- Near its goal the steering settles in over about this long (seconds), instead of stopping short.
+Chassis.SETTLE = 0.06
+-- How sharply the lock's limit at speed rounds off at the low-speed end: higher is a tighter bend.
+local REACH_SOFTNESS = 6
 
 function Chassis.new(): State
-	return { speed = 0, steer = 0, gear = "Drive", held = 0 }
+	return { speed = 0, steer = 0, gear = "Drive", held = 0, gas = 0, brake = 0 }
 end
 
 -- Full lock (radians).
 function Chassis.maxAngle(h: Handling): number
 	return math.asin(math.clamp(h.wheelbase / h.turnRadius, 0, 1))
+end
+
+-- The steering asked for, from -1 to 1: a dead zone in the middle, then the curve, so that small
+-- movements of a thumb or a stick make small corrections. Keys (only -1, 0 or 1) are unchanged.
+function Chassis.shape(h: Handling, x: number): number
+	local a = math.abs(x)
+	if a <= Chassis.DEADZONE then
+		return 0
+	end
+	a = math.min((a - Chassis.DEADZONE) / (1 - Chassis.DEADZONE), 1)
+	return math.sign(x) * a ^ h.steerCurve
+end
+
+-- The share of full lock the steering may use at a speed. Slow, all of it. Faster, the angle whose
+-- turn pulls sideways at cornerGrip (speed² × tan(angle) / wheelbase), so the lock eases off
+-- progressively as the speed rises and comes back as it falls. A smooth curve, no sudden change.
+local function soft(r: number): number
+	return (1 + r ^ -REACH_SOFTNESS) ^ (-1 / REACH_SOFTNESS)
+end
+function Chassis.reach(h: Handling, speed: number): number
+	local full = Chassis.maxAngle(h)
+	local v2 = speed * speed
+	if v2 < 1e-6 or full <= 0 then
+		return 1
+	end
+	local r = math.atan(h.cornerGrip * h.wheelbase / v2) / full
+	return math.min(soft(r) / soft(math.pi / 2 / full), 1)
 end
 
 -- The circles at full lock: the front axle's middle (the turning radius) and the rear axle's.
@@ -73,20 +121,38 @@ function Chassis.circles(h: Handling): (number, number)
 end
 
 -- Acceleration (studs/s²) at full gas, at a speed, for a gear whose top is `top`, reached in `time`.
+-- The pull starts at `launch` times its average and eases to (2 - launch) times it at the top:
 -- dv/dt = base * (S - (S - E) v / top) reaches `top` in exactly `time` with this base.
-function Chassis.pull(top: number, time: number, v: number): number
-	local base = top * math.log(TAPER_START / TAPER_END) / ((TAPER_START - TAPER_END) * time)
-	return base * (TAPER_START - (TAPER_START - TAPER_END) * math.clamp(v / top, 0, 1))
+function Chassis.pull(top: number, time: number, v: number, launch: number?): number
+	local S = math.clamp(launch or 1.2, 1, 1.9)
+	local E = 2 - S
+	local share = math.clamp(v / top, 0, 1)
+	if S - E < 1e-6 then
+		return top / time -- even all the way
+	end
+	local base = top * math.log(S / E) / ((S - E) * time)
+	return base * (S - (S - E) * share)
+end
+
+-- A pedal comes on over `ramp` seconds and lets go at once.
+local function ease(now: number, want: number, ramp: number, dt: number): number
+	if want <= now or ramp <= 0 then
+		return want
+	end
+	return math.min(want, now + dt / ramp)
 end
 
 -- One frame: changes `s` in place and returns it.
 function Chassis.step(h: Handling, s: State, input: Input, dt: number): State
-	local gas = math.clamp(input.gas, 0, 1)
-	local brake = math.clamp(input.brake, 0, 1)
+	local wantGas = math.clamp(input.gas, 0, 1)
+	local wantBrake = math.clamp(input.brake, 0, 1)
+	local gas = ease(s.gas or 0, wantGas, h.throttleRamp, dt)
+	local brake = ease(s.brake or 0, wantBrake, h.brakeRamp, dt)
+	s.gas, s.brake = gas, brake
 
-	-- Changing direction, only at a standstill
+	-- Changing direction, only at a standstill (by what's pressed, not how far it has come on)
 	local still = math.abs(s.speed) < Chassis.STILL
-	local wantsOther = if s.gear == "Drive" then brake > 0.5 and gas < 0.1 else gas > 0.5 and brake < 0.1
+	local wantsOther = if s.gear == "Drive" then wantBrake > 0.5 and wantGas < 0.1 else wantGas > 0.5 and wantBrake < 0.1
 	if still and wantsOther then
 		s.held += dt
 		if s.held >= h.reverseHold then
@@ -109,7 +175,7 @@ function Chassis.step(h: Handling, s: State, input: Input, dt: number): State
 		-- rolling the other way (pushed, or back down a slope): it comes to a stop
 		along = math.min(0, along + (h.brakeDecel * math.max(go, stop) + h.coastDecel) * dt)
 	else
-		local accel = go * Chassis.pull(top, time, along)
+		local accel = go * Chassis.pull(top, time, along, h.launch)
 		local decel = stop * h.brakeDecel + (if go < 0.05 then h.coastDecel else 0)
 		along = math.max(0, along + (accel - decel) * dt)
 		if along > top then
@@ -118,14 +184,18 @@ function Chassis.step(h: Handling, s: State, input: Input, dt: number): State
 	end
 	s.speed = along * dir
 
-	-- Steering eases in and out, and turns less at speed
-	local reach = 1 - (1 - h.highSpeedSteer) * math.clamp(math.abs(s.speed) / h.topSpeed, 0, 1)
-	local target = math.clamp(input.steer, -1, 1) * reach
-	local rate = dt / h.steerTime
-	if math.abs(target) < math.abs(s.steer) or target * s.steer < 0 then
-		rate *= Chassis.RETURN
+	-- Steering: shaped (dead zone and curve), held within the lock this speed allows, and moved
+	-- toward at a steady rate that settles in gently at the end. Back toward straight (let go, or
+	-- the speed rising) it goes at returnTime's rate.
+	local target = Chassis.shape(h, math.clamp(input.steer, -1, 1)) * Chassis.reach(h, s.speed)
+	local back = math.abs(target) < math.abs(s.steer) or target * s.steer < 0
+	local over = if back then h.returnTime elseif input.touch then h.touchSteerTime else h.steerTime
+	local rate = dt / over
+	local diff = target - s.steer
+	s.steer += math.clamp(diff * math.min(1, dt / Chassis.SETTLE), -rate, rate)
+	if math.abs(target - s.steer) < 1e-4 then
+		s.steer = target
 	end
-	s.steer += math.clamp(target - s.steer, -rate, rate)
 	return s
 end
 
@@ -145,9 +215,14 @@ function Chassis.pointVelocity(speed: number, yaw: number, ahead: number, right:
 	return speed - right * yaw, ahead * yaw
 end
 
--- How far it takes to stop from a speed, brake fully down.
+-- How far it takes to stop from a speed, brake pressed fully (as it comes on over brakeRamp).
 function Chassis.stoppingDistance(h: Handling, speed: number): number
-	return speed * speed / (2 * (h.brakeDecel + h.coastDecel))
+	local decel = h.brakeDecel + h.coastDecel
+	local ramp = h.brakeRamp
+	-- during the ramp the brake builds evenly from nothing: about half its force on average
+	local lost = h.brakeDecel * ramp / 2
+	local v = math.max(speed - (h.coastDecel * ramp + lost), 0)
+	return (speed + v) / 2 * ramp + v * v / (2 * decel)
 end
 
 -- Moves a pose along by `ds` studs (negative backwards) at the front wheels' angle `angle`.

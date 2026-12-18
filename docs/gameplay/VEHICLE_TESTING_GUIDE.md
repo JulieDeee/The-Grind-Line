@@ -79,6 +79,23 @@ On the phone, check:
 - the readout: note any server stops, corrections or control fixes, and the frame time in each
   area.
 
+**The handling, after the retune of 2026-12-18** (the report's follow-up 7). The top speed is now
+50, so the readout's limit shows 62. Try:
+- **at speed** on the Boulevard: hold Gas to the top, then steer gently, then firmly. The truck
+  should bend smoothly into the turn, never swing round;
+- **slowing in a turn:** keep the wheel over while braking. The turn should tighten gradually as
+  you slow, without a sudden swing;
+- **letting go:** lift your thumb mid-turn. The steering should ease back to straight in under
+  half a second, and the truck shouldn't pull to either side afterwards;
+- **small corrections:** small thumb movements near the middle of the slider should make small
+  changes;
+- **braking:** a tap slows a little, holding Brake stops firmly and evenly, from 50 in about 43
+  studs;
+- **pulling away:** smooth, not sluggish: about half the top speed in 2½ seconds;
+- **reverse:** back into a truck parking space at the Travel Center, or onto a Commerce Park dock.
+  Reverse goes up to 12 studs a second;
+- **tight turns** at walking pace: full lock, the same turning circle as before.
+
 ## 5. Two-player tests
 
 **Set-up**, either:

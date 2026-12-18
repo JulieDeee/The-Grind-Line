@@ -195,6 +195,12 @@ Gravity is real.
   on 36, exactly the figures the truck simulator used for every yard, dock and junction. So
   anything checked there works when driven.
 - Steering eases in and out with no twitch, and turns less at speed, so phones stay steady.
+  Since 2026-12-18 the lock eases off progressively with speed, by the sideways pull a turn may
+  ask for (`cornerGrip`), and the phone's slider is finer in the middle.
+- **Each vehicle's own character** (your rule, 2026-12-18): speed, acceleration, braking and
+  steering sensitivity are separate figures in each vehicle's `handling` (`Config/Vehicles`; each
+  one explained in `Util/Chassis`). `lune run tools/drive-check/handling <vehicle>` prints how a
+  vehicle drives with its figures. The work pickup's are in the M0/M1 report's follow-up 7.
 - **Weight and handling:** heavier vehicles take longer to gather speed, stop and change steering.
   Each vehicle has its own figures (a loaded truck later a little more).
 - **Ground and suspension:** a ray from each wheel finds the road every frame. The body follows
@@ -215,7 +221,7 @@ is about 30 mph.
 
 | Vehicle | Top speed | Reverse | 0 to top | Turning circle (measured) |
 |---|---|---|---|---|
-| Work pickup | 60 studs/s (about 41 mph) | 15 | about 5 s | 25.3 |
+| Work pickup | **50 studs/s (about 34 mph)**, retuned 2026-12-18 after your phone test (was 60) | **12** (was 15) | about 5 s | 25.3 |
 | Cars | 60–70 | 15 | 4–5 s | 17–19 (library targets) |
 | Courier van | 55 | 15 | 6 s | 20.4 |
 | Box trucks | 50 | 12 | 9 s | 36.0 |

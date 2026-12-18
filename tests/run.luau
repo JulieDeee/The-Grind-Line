@@ -8522,21 +8522,30 @@ test("driving: every driven entry is complete, and none is something players can
 	eq(select(2, Vehicles.checkDriven(bad)), "turnRadius", "a turning radius shorter than the wheelbase")
 end)
 
-test("driving: the work pickup's figures are the plan's (top 60, reverse 15, 0 to top in about 5 s)", function()
+test("driving: the work pickup's figures (top 50, reverse 12, 0 to top in about 5 s; retuned 2026-12-18)", function()
 	local d = Vehicles.DRIVEN.WorkPickup
-	eq(PICKUP.topSpeed, 60, "top speed")
-	eq(PICKUP.reverseSpeed, 15, "reverse")
+	eq(PICKUP.topSpeed, 50, "top speed")
+	eq(PICKUP.reverseSpeed, 12, "reverse")
 	eq(PICKUP.wheelbase, 13.44, "the model's Wheelbase")
 	eq(PICKUP.turnRadius, 25.3, "the model's TurnRadius")
-	eq(d.limit, 72, "the server's limit")
+	eq(d.limit, 62, "the server's limit")
 	eq(#d.seats, 5, "a crew cab seats 5")
-	-- from a standstill, full gas reaches the top speed in its accelTime, and not much sooner
+	-- from a standstill, full gas reaches the top speed in about its accelTime, and not much sooner
 	local s = driveFor(PICKUP, Chassis.new(), { gas = 1, brake = 0, steer = 0 }, PICKUP.accelTime - 0.5)
 	eq(s.speed < PICKUP.topSpeed and s.speed > PICKUP.topSpeed * 0.85, true, `nearly there at 4.5 s: {s.speed}`)
-	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 0.6)
-	near(s.speed, PICKUP.topSpeed, "top speed at 5 s", 0.01)
+	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 0.5 + PICKUP.throttleRamp + 0.1)
+	near(s.speed, PICKUP.topSpeed, "top speed by 5 s and the gas's ramp", 0.2)
 	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 3)
 	near(s.speed, PICKUP.topSpeed, "and never past it", 1e-9)
+	-- a gentle start, not a sluggish one: half the top speed in 2 to 3 s
+	local g = driveFor(PICKUP, Chassis.new(), { gas = 1, brake = 0, steer = 0 }, 2.5)
+	eq(g.speed > PICKUP.topSpeed * 0.45 and g.speed < PICKUP.topSpeed * 0.6, true, `half speed at 2.5 s: {g.speed}`)
+	local first = driveFor(PICKUP, Chassis.new(), { gas = 1, brake = 0, steer = 0 }, 1 / 60)
+	eq(first.speed < Chassis.pull(PICKUP.topSpeed, PICKUP.accelTime, 0, PICKUP.launch) / 60, true, "the gas comes on over its ramp")
+	-- the pull: launch times the average at a standstill, easing off toward the top; launch 1 is even
+	eq(Chassis.pull(50, 5, 0, 1.1) > Chassis.pull(50, 5, 40, 1.1), true, "eases off toward the top")
+	near(Chassis.pull(50, 5, 0, 1), 10, "launch 1 pulls evenly", 1e-9)
+	near(Chassis.pull(50, 5, 30, 1), 10, "all the way", 1e-9)
 end)
 
 test("driving: full lock runs the front axle on the model's turning circle (as the truck checks)", function()
@@ -8566,27 +8575,107 @@ test("driving: full lock runs the front axle on the model's turning circle (as t
 	near(select(2, Chassis.circles(PICKUP)), 21.43, "pickup rear axle circle", 0.01)
 end)
 
-test("driving: steering eases in, comes back quicker, and turns less at speed", function()
+test("driving: steering eases in, settles, comes back smoothly when let go", function()
 	local s = Chassis.new()
 	Chassis.step(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, 1 / 60)
 	eq(s.steer > 0 and s.steer < 0.1, true, "no snap to full lock in one frame")
-	driveFor(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, PICKUP.steerTime)
-	near(s.steer, 1, "full lock after steerTime at a standstill", 1e-6)
-	local back = driveFor(PICKUP, { speed = 0, steer = 1, gear = "Drive", held = 0 }, { gas = 0, brake = 0, steer = 0 }, PICKUP.steerTime / Chassis.RETURN + 0.02)
-	near(back.steer, 0, "back to the middle quicker", 1e-6)
-	-- at the top speed only highSpeedSteer of the lock is used
+	driveFor(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, PICKUP.steerTime + 0.4)
+	near(s.steer, 1, "full lock after steerTime, settling in", 1e-6)
+	-- let go: back to straight within returnTime and the settling, never past the middle
+	local back = { speed = 0, steer = 1, gear = "Drive" :: Chassis.Gear, held = 0 }
+	local lowest = 1
+	for _ = 1, math.floor((PICKUP.returnTime + 0.4) * 60) do
+		Chassis.step(PICKUP, back, { gas = 0, brake = 0, steer = 0 }, 1 / 60)
+		lowest = math.min(lowest, back.steer)
+	end
+	near(back.steer, 0, "back to the middle when let go", 1e-6)
+	eq(lowest >= 0, true, "and never swings past it")
+	-- each frame's change is small, slowing as it arrives (no jerk at the end)
+	local t = { speed = 0, steer = 1, gear = "Drive" :: Chassis.Gear, held = 0 }
+	local steps = {}
+	for i = 1, 40 do
+		local before = t.steer
+		Chassis.step(PICKUP, t, { gas = 0, brake = 0, steer = 0 }, 1 / 60)
+		steps[i] = before - t.steer
+	end
+	eq(steps[1] <= 1 / 60 / PICKUP.returnTime + 1e-9, true, "no faster than returnTime's rate")
+	local last = 0
+	for i = 40, 1, -1 do
+		if steps[i] > 1e-9 then
+			last = i
+			break
+		end
+	end
+	eq(last > 1 and steps[last] < steps[1] * 0.5, true, "the last steps are small ones")
+	-- a phone's slider turns at touchSteerTime's rate
+	local p = Chassis.new()
+	Chassis.step(PICKUP, p, { gas = 0, brake = 0, steer = 1, touch = true }, 1 / 60)
+	near(p.steer, 1 / 60 / PICKUP.touchSteerTime, "the phone's rate", 1e-9)
+end)
+
+test("driving: the lock eases off progressively with speed, and comes back as it slows", function()
+	local full = Chassis.maxAngle(PICKUP)
+	near(Chassis.reach(PICKUP, 0), 1, "all of it at a standstill", 1e-12)
+	eq(Chassis.reach(PICKUP, 10) > 0.995, true, "all but nothing at 10 (parking, docks, yards)")
+	eq(Chassis.reach(PICKUP, 15) > 0.98, true, "nearly all at 15 (junction turns)")
+	-- smooth and always less as the speed rises: no step anywhere
+	local prev = 1
+	for i = 1, 600 do
+		local v = i * 0.1
+		local r = Chassis.reach(PICKUP, v)
+		eq(r <= prev + 1e-12, true, `never more at {v}`)
+		eq(prev - r < 0.01, true, `no sudden change at {v}`)
+		prev = r
+	end
+	-- at speed a turn's sideways pull stays within cornerGrip
+	for _, v in { 25, 30, 40, 50, 60 } do
+		local a = Chassis.reach(PICKUP, v) * full
+		eq(v * v * math.tan(a) / PICKUP.wheelbase <= PICKUP.cornerGrip * 1.01, true, `within the grip at {v}`)
+	end
+	-- at the top speed about half as sharp as the old settings' 46-53 degrees a second
 	local fast = { speed = PICKUP.topSpeed, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
 	driveFor(PICKUP, fast, { gas = 1, brake = 0, steer = 1 }, 2)
-	near(fast.steer, PICKUP.highSpeedSteer, "steady at speed", 1e-6)
-	-- the yaw rate is speed * tan(angle) / wheelbase; right is +
+	near(fast.steer, Chassis.reach(PICKUP, PICKUP.topSpeed), "steady at speed", 1e-6)
 	local yaw = Chassis.yawRate(PICKUP, fast)
-	near(yaw, PICKUP.topSpeed * math.tan(PICKUP.highSpeedSteer * Chassis.maxAngle(PICKUP)) / PICKUP.wheelbase, "yaw rate", 1e-9)
+	near(yaw, PICKUP.topSpeed * math.tan(fast.steer * full) / PICKUP.wheelbase, "yaw rate", 1e-9)
+	eq(math.deg(yaw) < 26, true, `gentle at the top: {math.deg(yaw)} degrees a second`)
 	eq(yaw > 0, true, "steering right turns right")
+	-- slowing with the wheel held over: the lock grows back a little each frame, never a jump
+	local slow = { speed = PICKUP.topSpeed, steer = fast.steer, gear = "Drive" :: Chassis.Gear, held = 0 }
+	local before, jump = slow.steer, 0
+	for _ = 1, 150 do
+		Chassis.step(PICKUP, slow, { gas = 0, brake = 0.4, steer = 1 }, 1 / 60)
+		jump = math.max(jump, math.abs(slow.steer - before))
+		before = slow.steer
+	end
+	eq(jump <= 1 / 60 / PICKUP.steerTime + 1e-9, true, "no faster than the steering's own rate")
 	-- a point ahead of the rear axle swings out to the side of the turn; one on the right slows
 	local fwd, side = Chassis.pointVelocity(10, 0.5, 13.44, 0)
 	eq(fwd, 10, "a point on the centreline moves at the rear axle's speed")
 	near(side, 6.72, "and swings right", 1e-9)
 	eq(select(1, Chassis.pointVelocity(10, 0.5, 0, 2)), 9, "the inside of a right turn goes slower")
+end)
+
+test("driving: the slider is finer in the middle, with a small dead zone; keys are unchanged", function()
+	eq(Chassis.shape(PICKUP, 0), 0, "straight")
+	eq(Chassis.shape(PICKUP, Chassis.DEADZONE * 0.9), 0, "a thumb resting near the middle steers nothing")
+	eq(Chassis.shape(PICKUP, -Chassis.DEADZONE * 0.9), 0, "either side")
+	eq(Chassis.shape(PICKUP, 1), 1, "a key, or the slider at its end, is full")
+	eq(Chassis.shape(PICKUP, -1), -1, "both ways")
+	near(Chassis.shape(PICKUP, -0.5), -Chassis.shape(PICKUP, 0.5), "the same both ways", 1e-12)
+	eq(Chassis.shape(PICKUP, 0.5) < 0.35, true, "halfway along is well under half the steering")
+	eq(Chassis.shape(PICKUP, 0.25) < 0.1, true, "small movements make small corrections")
+	local prev = 0
+	for i = 1, 100 do
+		local y = Chassis.shape(PICKUP, i / 100)
+		eq(y >= prev, true, `more slider is never less steering ({i})`)
+		prev = y
+	end
+	-- held near the middle, nothing pulls
+	local s = Chassis.new()
+	s.speed = 30
+	driveFor(PICKUP, s, { gas = 0.5, brake = 0, steer = 0.03, touch = true }, 3)
+	eq(s.steer, 0, "a slight resting offset doesn't pull")
 end)
 
 test("driving: brakes, stopping distance, and an automatic's reverse", function()
@@ -8599,14 +8688,24 @@ test("driving: brakes, stopping distance, and an automatic's reverse", function(
 		frames += 1
 	end
 	local expected = Chassis.stoppingDistance(PICKUP, PICKUP.topSpeed)
-	near(travelled, expected, `stopped from 60 in about {expected} studs`, 1)
-	eq(expected < 60, true, "a pickup stops from 41 mph inside 60 studs")
+	near(travelled, expected, `stopped from 50 in about {expected} studs`, 1.5)
+	eq(expected < 50, true, "a pickup stops from 34 mph inside 50 studs")
+	eq(frames / 60 < 2, true, `and in under 2 seconds: {frames / 60}`)
 	eq(s.gear, "Drive", "still in drive the moment it stops")
+	-- responsive but never a jolt: the brake is fully on within brakeRamp
+	local b = { speed = 30, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
+	Chassis.step(PICKUP, b, { gas = 0, brake = 1, steer = 0 }, 1 / 60)
+	eq(30 - b.speed < (PICKUP.brakeDecel + PICKUP.coastDecel) / 60, true, "the first frame's braking is part of it")
+	driveFor(PICKUP, b, { gas = 0, brake = 1, steer = 0 }, PICKUP.brakeRamp)
+	eq(b.brake, 1, "fully on after brakeRamp")
+	driveFor(PICKUP, b, { gas = 0, brake = 0, steer = 0 }, 1 / 60)
+	eq(b.brake, 0, "and off at once when let go")
 	-- keeping the brake down at a standstill engages reverse after reverseHold, then drives back
 	driveFor(PICKUP, s, { gas = 0, brake = 1, steer = 0 }, PICKUP.reverseHold + 0.05)
 	eq(s.gear, "Reverse", "the brake held at a standstill engages reverse")
 	driveFor(PICKUP, s, { gas = 0, brake = 1, steer = 0 }, 5)
 	near(s.speed, -PICKUP.reverseSpeed, "backs up at its reverse speed", 1e-6)
+	eq(PICKUP.reverseSpeed <= 12, true, "slow enough to back onto a dock")
 	-- gas brakes while reversing, then holding it goes back to drive
 	driveFor(PICKUP, s, { gas = 1, brake = 0, steer = 0 }, 2)
 	eq(s.gear, "Drive", "gas held at a standstill is drive again")

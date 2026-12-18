@@ -195,16 +195,24 @@ export type Driven = {
 	name: string, -- what testers see
 	kind: Kind,
 	class: Class,
+	-- how it drives: every figure on its own, so each vehicle has its own character (what each one
+	-- means: Util/Chassis, the Handling type)
 	handling: {
 		wheelbase: number,
 		turnRadius: number,
 		topSpeed: number,
 		reverseSpeed: number,
 		accelTime: number,
+		launch: number,
+		throttleRamp: number,
 		brakeDecel: number,
+		brakeRamp: number,
 		coastDecel: number,
 		steerTime: number,
-		highSpeedSteer: number,
+		touchSteerTime: number,
+		returnTime: number,
+		steerCurve: number,
+		cornerGrip: number,
 		reverseHold: number,
 	},
 	limit: number, -- the server's top speed for it: topSpeed + DRIVE_MARGIN
@@ -238,19 +246,27 @@ Vehicles.DRIVEN = {
 		name = "Work pickup",
 		kind = "Pickup",
 		class = "Commercial",
+		-- Retuned 2026-12-18 after your phone test ("easy to lose control"): slower, a gentler start,
+		-- steering that eases off progressively at speed, a finer middle on the slider.
 		handling = {
 			wheelbase = 13.44,
 			turnRadius = 25.3,
-			topSpeed = 60, -- about 41 mph
-			reverseSpeed = 15,
-			accelTime = 5,
-			brakeDecel = 32,
+			topSpeed = 50, -- about 34 mph (was 60); Maplewood's traffic cruises at 26
+			reverseSpeed = 12, -- about 8 mph (was 15): for parking and backing onto docks
+			accelTime = 5, -- 0 to 50 in about 5 s, as before
+			launch = 1.1, -- a gentler start (was 1.2 for every vehicle), not a sluggish one
+			throttleRamp = 0.3,
+			brakeDecel = 26, -- firm but not a jolt (was 32); from 50 it stops in about 45 studs
+			brakeRamp = 0.15,
 			coastDecel = 5,
 			steerTime = 0.45,
-			highSpeedSteer = 0.32,
+			touchSteerTime = 0.6, -- (was 0.45 × 1.3 in the controller)
+			returnTime = 0.35,
+			steerCurve = 1.7,
+			cornerGrip = 20, -- full lock up to about 19 studs/s; at 50 a turn is about half as sharp as before
 			reverseHold = 0.35,
 		},
-		limit = 60 + Vehicles.DRIVE_MARGIN,
+		limit = 50 + Vehicles.DRIVE_MARGIN,
 		wheels = { radius = 1.45, front = -6.82, rear = 6.62, track = 5.84, travel = 0.7 },
 		length = 21,
 		sides = 3.4,
@@ -297,7 +313,24 @@ function Vehicles.checkDriven(d: Driven): (boolean, string?)
 	elseif type(h) ~= "table" then
 		return false, "handling"
 	end
-	for _, key in { "wheelbase", "turnRadius", "topSpeed", "reverseSpeed", "accelTime", "brakeDecel", "coastDecel", "steerTime", "reverseHold" } do
+	for _, key in {
+		"wheelbase",
+		"turnRadius",
+		"topSpeed",
+		"reverseSpeed",
+		"accelTime",
+		"launch",
+		"throttleRamp",
+		"brakeDecel",
+		"brakeRamp",
+		"coastDecel",
+		"steerTime",
+		"touchSteerTime",
+		"returnTime",
+		"steerCurve",
+		"cornerGrip",
+		"reverseHold",
+	} do
 		local v = (h :: any)[key]
 		if type(v) ~= "number" or v <= 0 then
 			return false, `handling.{key}`
@@ -307,8 +340,12 @@ function Vehicles.checkDriven(d: Driven): (boolean, string?)
 		return false, "turnRadius" -- full lock would be past 90 degrees
 	elseif h.reverseSpeed >= h.topSpeed then
 		return false, "reverseSpeed"
-	elseif type(h.highSpeedSteer) ~= "number" or h.highSpeedSteer <= 0 or h.highSpeedSteer > 1 then
-		return false, "handling.highSpeedSteer"
+	elseif h.launch < 1 or h.launch > 1.4 then
+		return false, "handling.launch"
+	elseif h.steerCurve < 1 or h.steerCurve > 3 then
+		return false, "handling.steerCurve"
+	elseif h.throttleRamp > 1 or h.brakeRamp > 0.5 then
+		return false, "handling.ramps" -- longer would feel like lag
 	elseif d.limit ~= h.topSpeed + Vehicles.DRIVE_MARGIN then
 		return false, "limit"
 	elseif math.abs((d.wheels.rear - d.wheels.front) - h.wheelbase) > 0.05 then

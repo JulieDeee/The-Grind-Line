@@ -905,6 +905,7 @@ local function drive(b: Body, dt: number)
 		gas = math.max(axis("Gas"), touch.gas),
 		brake = math.max(math.abs(axis("Brake")), touch.brake),
 		steer = math.clamp(axis("Steer") + touch.steer, -1, 1),
+		touch = touchScreen,
 	}
 	if exiting then
 		input.gas, input.brake = 0, 1
@@ -931,12 +932,8 @@ local function drive(b: Body, dt: number)
 			end
 		end
 	end
-	local handling = h
-	if touchScreen then
-		handling = table.clone(h)
-		handling.steerTime = h.steerTime * 1.3 -- a little smoother on phones
-	end
-	Chassis.step(handling, state, input, dt)
+	-- (on a phone the steering uses the vehicle's touchSteerTime; the slider's curve is in Chassis)
+	Chassis.step(h, state, input, dt)
 
 	-- the wheels on the ground: springs hold the body up at its designed height
 	local m = root.AssemblyMass
