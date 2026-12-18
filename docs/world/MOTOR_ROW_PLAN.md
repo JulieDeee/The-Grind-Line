@@ -339,6 +339,23 @@ three dealerships must not look alike.
 - `tools/westbridge-plan/motor-row-entrance-view.luau`: draws picture 24
 - `tools/westbridge-plan/motor-row-streets-check.luau`: the right turn onto Gateway Drive rerun
   against the corner as built (section 12; `SIM_MODELS=1` for the game's own trucks)
+- `tools/westbridge-plan/motor-row-cw-corner.luau`: the Commerce Way corner's turns with the box
+  truck, flatbed tow truck, day cab and pup and van as built, and the stop lines (`SIM_MODELS=1`,
+  about 3 minutes)
+- `tools/westbridge-plan/motor-row-tc-exit.luau`: every Travel Center lane's way out with the exit
+  shortened for that corner
+- `tools/westbridge-plan/motor-row-cw-corner-access-studio.luau`: walking and wheelchair routes
+  round that corner and across its crossing (Studio)
+- `tools/westbridge-plan/tow-planner.luau`: a route finder that reverses (for a vehicle in a lot
+  narrower than its turning circle); `motor-row-cr-layouts.luau` compared Collision & Recovery's
+  layouts with it, and `motor-row-collision.luau` checks the one built: the tow trucks in and out of
+  both spaces, cars into every bay and the booth (`lune run motor-row-collision tow1 | tow2 | cars`
+  to run the parts side by side, a few minutes each)
+- `tools/westbridge-plan/collision-recovery-access-studio.luau` (staff reach, prints
+  `[C&R access]`) and `collision-recovery-public-access-studio.luau` (the wheelchair routes to the
+  reception, its low counter and the restroom): Studio, against the built site
+- `tools/westbridge-plan/boxwood-reduce-studio.luau`: the lighter boxwood preview (Studio, nothing
+  saved or uploaded; LANDSCAPING_STANDARD.md)
 
 ## 12. Construction
 
@@ -422,7 +439,8 @@ z −749 with no way across; approved 2026-12-17, built, saved with the Travel C
   as far as z −734, so a car waiting at the line stays clear of it. The old line is set aside in
   `ServerStorage.GreyboxReplaced.MotorRow`.
 - **Bicycle lanes:** unchanged. Commerce Way's lanes end at the Loop as before; the crossing and
-  the stop line are on the Loop, which has no bicycle lane.
+  the stop line are on the Loop, which has no bicycle lane. (Since version 61 the south lane
+  follows the rounded corner onto the Loop: below.)
 - 11 parts, no lights. Rebuilding: run `CommerceCrossing` again after `Streets`, and after
   rebuilding Commerce Park's Roads or Walks.
 - **Checked:**
@@ -465,6 +483,41 @@ stand in a left-turning truck's sweep.
 
 The exact radius, stop line places and the exit's new end would be sized with the truck checks and
 drawn for you before anything is built.
+
+**Built in version 61, as you approved (2026-12-18).** `MotorRow.luau`'s `CommerceCrossing` section
+and the Travel Center's Site:
+- **The corner rounded to radius 20** (centre 552, −734). Commerce Way's south sidewalk and its
+  bicycle lane follow the curve round onto the Loop, so neither ends at a square corner any more.
+  Inside the curve, lawn with five of the lighter grass clumps and a boulder, kept low and to its
+  west side, clear of drivers' view of the crossing and the truck exit.
+- **The crossing moved** 16 further south on the Loop, to z −738 to −733, the same design (stripes,
+  curb ramps at both ends, a landing on the east side).
+- **The stop lines:** the Loop's northbound line set back to z −710; a new line on Commerce Way
+  eastbound at x 547, 25 back from the junction.
+- **The Travel Center's truck exit** now starts at z −732 (was −739), just south of the crossing;
+  its exit court stops at the curve, and its wall and exit sign moved with it.
+- **The day cab and pup keep to Gateway Drive** for the right turn, as approved.
+- **Checked with the vehicles as built** (`motor-row-cw-corner.luau`, `SIM_MODELS=1`):
+
+  | Turn | Box truck (30.8, turning 36) | Flatbed tow truck (29.85, turning 36) | Van |
+  |---|---|---|---|
+  | Right from Commerce Way into the Loop | fits (18 ways); uses the northbound lane to z −715.6, behind the −710 stop line; a car waiting at that line 3.0 clear; 0.4 from the west curb ramp | the same | fits (624 ways); 3.4 clear of a waiting car |
+  | Left from the Loop onto Commerce Way | fits (104 ways); uses the eastbound lane from x 565.6, ahead of the x 547 stop line; a car waiting there 4.0 clear | fits (140 ways); 4.0 clear | fits, keeping to its side |
+
+  The day cab and pup still can't make the right turn (it keeps to Gateway Drive, as approved) and
+  make the left with 2.3 to spare of a waiting car.
+- **The Travel Center's truck exit** (`motor-row-tc-exit.luau`): every truck (both tractor-trailers,
+  the day cab and pup, the box truck) still leaves from every one of its nine lanes, at least 2.0
+  clear, crossing the Loop's west sidewalk between z −731.5 and −656.2.
+- **Its parking and truck access are unchanged:** the nine truck lanes, both diesel lanes, the
+  pumps and the five store spaces stand as approved. Only the empty north-west corner of the exit
+  court became the planted curve.
+- **People on foot and in wheelchairs** (`motor-row-cw-corner-access-studio.luau`): from Commerce
+  Way's south walk round the curve to the Loop's west walk, level all the way (81 long); across the
+  new crossing to the Loop's east walk, reached. The crossing's curb ramps are the town's usual
+  size, a rise of 0.12 between half-stud spots, steeper than the 0.08 a new accessible route is
+  held to here (Commercial Motors' and Collision & Recovery's ramps meet 0.08). Making the town's
+  ramps gentler is a town-wide change, for your decision.
 
 **Step 1: the Westbridge Travel Center** (built in version 56, approved 2026-12-18;
 `tools/westbridge-build/TravelCenter.luau`, in `Workspace.Westbridge.MotorRow.TravelCenter`;
@@ -592,7 +645,12 @@ safety-yellow trim. No gameplay, sales, prices, pay or XP: the workstations only
 for the jobs to come.
 
 **Your review (2026-12-18):** layout, interiors, service bays, the display's arrangement and the
-landscaping approved; performance accepted. Changed in version 59 at your request:
+landscaping approved; performance accepted. **Version 59 and the revised exterior approved the same
+day: Commercial Motors is architecturally complete.** Since then (version 61), as you asked: the
+accessible ramp moved into the hatched aisle (below), the colour mix approved for when the paint
+masks exist, the lighter ornamental grass swapped in clump for clump
+([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)), and the remaining purple lines left until the
+neighbouring sites are finished. Changed in version 59 at your request:
 - **The showroom's finish:** light gray architectural masonry instead of the red brick. It's
   `GL_GrayMasonry`, a large-format ground-face block generated in Studio: a new material, as no
   light gray stone existed. A slim safety-yellow band now runs under the navy fascia on all four
@@ -606,7 +664,7 @@ landscaping approved; performance accepted. Changed in version 59 at your reques
   yard reserve, and south of Commercial Motors, beside the Auto Spa's lot. Those pieces come off
   as those sites are finished (add a span to `CLEARED` in MotorRow.luau and run Boundaries again).
 - **The vehicles' colours, for when the paint masks exist:** the nine stay where they are. The
-  proposed mix (yours to change before it's painted):
+  mix (approved 2026-12-18):
   - box truck white, refrigerated box truck white, day cab red;
   - sleeper tractor blue, pup white, utility truck white;
   - courier van silver, work pickup charcoal, heavy-duty pickup blue.
@@ -615,7 +673,8 @@ landscaping approved; performance accepted. Changed in version 59 at your reques
   Both the Travel Center's and Commercial Motors' Vehicles sections will be rebuilt once
   Transportation & Logistics has the masked bodies.
 - **The planting stays as approved.** The lighter look-alikes and the new landscaping standard are
-  in [LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md). Nothing was replaced.
+  in [LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md). In version 59 nothing was replaced; in
+  version 61 the lighter grass replaced the old clump for clump, as you approved.
 - **Site** (297 parts):
   - **one driveway** off the Loop (z −664 to −635), the Loop's east sidewalk carried across it
     level, with ramps at both edges;
@@ -677,10 +736,10 @@ landscaping approved; performance accepted. Changed in version 59 at your reques
     depth, straight up to the doors. Its sides are drops, so a wheelchair coming along the walk
     can't get past it, and there's no flat landing in front of the doors. Players on foot step
     over it as usual.
-  - **Proposed fix, waiting for your decision** (the layout is approved, so it wasn't changed):
-    move the ramp out of the walk into the head of the hatched aisle (the same 4 × 4 ramp, at
-    z −721 to −717). The walk in front of the doors is then flat and unbroken from the Loop to the
-    covered walk. The aisle keeps 14 of its 18 length clear beside the van's side door.
+  - **Fixed in version 61, as you approved:** the ramp moved out of the walk into the head of the
+    hatched aisle (the same 4 × 4 ramp, at z −721 to −717). The walk in front of the doors is flat
+    and unbroken from the Loop to the covered walk, with a level landing at the showroom doors. The
+    aisle keeps 14 of its 18 length clear beside the van's side door.
   - **The covered walk to the shop's staff door is 2.9 clear** (the shop's base cap stands 0.1
     proud), just under the 3 a public route needs. It's a staff walk, so it stays.
 - **Nothing in the trucks' way:** the apron, the driveway and bays 1 and 2 are clear of anything
@@ -708,46 +767,116 @@ landscaping approved; performance accepted. Changed in version 59 at your reques
   sidewalk's edge at that corner (0.0). The junction stays as built unless the final vehicle tests
   show a problem.
 
-**Step 3: Motor Row Collision & Recovery** (lot 6; being prepared, not built). The approved plan
-(picture 22) and concept (section 9), worked up for building. Nothing that waits for your decision
-goes in.
-- **The lot:** 76 × 146 (x 285–361, z −749 to −603), fronting Commerce Way. Its neighbours are
-  Westbridge Auto Service to the west, the Travel Center's planted buffer to the east and the
-  walk from the Commons to the south. Commerce Way here is 32 wide (two lanes and a bike lane each
-  side), its south walk 5.
-- **One driveway, 22 wide** (x 334–356) for the tow trucks, with Commerce Way's walk carried across
-  it level and ramps at the edges, as at Commercial Motors.
-- **The customer side, at the front:** 5 spaces along the frontage, the accessible one at the west
-  end nearest the reception, with its hatched aisle. **Learning from Commercial Motors:** its curb
-  ramp sits outside the walk, so the walk to the doors stays flat and unbroken with a level
-  landing at the door. A walk links Commerce Way's sidewalk to the reception. Street trees go along
-  the frontage.
-- **The building, 54 × 48** (x 289–343, z −698 to −650):
-  - **the reception and office** at the west end. The refinement gives it more depth and glass: a
-    glazed front standing forward of the shop, glass on its north and west faces, with the
-    estimating desk, a waiting area, the office and a restroom behind;
-  - **three repair bays** with 10 × 10 doors facing the front lot (the passenger-vehicle door
-    size): a frame straightening bench, a lift, and a prep bay;
-  - **the paint booth** at the back as a closed room with its own doors and a mixing room beside
-    it, and a 10 × 10 door on the south face to the yard;
-  - **the look:** industrial grey cladding, red and black branding, as approved.
-- **The recovery yard** (x 287–359, z −646 to −607), fenced and screened, with the gate off the
-  east aisle (x 345–359) that runs from the driveway. It holds rows of damaged cars and **two
-  13 × 33 tow truck spaces, left empty** until you approve the tow truck. A hedge runs along the
-  south line.
-- **Planting** to the new standard ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)): within
-  the 200,000-triangle budget, full at the frontage and the reception, lawn and trees along the
-  yard's screen.
-- **Waiting for your decisions, so not in the plan's build:**
-  - the flatbed tow truck (VEHICLE_LIBRARY.md section 15);
-  - the Commerce Way corner (above). Until it's decided, a tow truck leaving turns left (west)
-    along Commerce Way; the checks below confirm that turn. Turning right to reach the Loop
-    southbound needs the rounded corner.
-- **Checked before it's built:**
-  - the tow truck's size (the box truck's, turning 36) in from both directions on Commerce Way, to
-    both yard spaces and out again;
-  - a car into and out of each bay;
-  - the accessible route, using the Commercial Motors check;
-  - staff reach to every workstation.
+**Step 3: Motor Row Collision & Recovery** (built in version 61 for your review;
+`tools/westbridge-build/CollisionRecovery.luau`, in `Workspace.Westbridge.MotorRow.CollisionRecovery`;
+pictures in `captures/collision-recovery/`). Construction approved 2026-12-18: a glass-fronted
+reception, a flat accessible entrance, three repair bays, a paint booth, a fenced recovery yard and
+two flatbed tow-truck spaces. The concept as approved (section 9): industrial grey, red and black.
+No gameplay, prices, pay or XP: the workstations only name themselves for the jobs to come.
 
-  A plan picture comes with the results.
+**The layout as built** (`motor-row-plan.luau`'s `CR`). The flatbed tow truck as built turns in 36,
+wider than the 76-wide lot, so it can't turn round without reversing. It comes in forwards, swings
+west across the front lot, backs down a 25-wide lane east of the shop into its space, and leaves
+forwards. That lane is why the building is 47 wide, not the plan's 54.
+- **The lot:** 76 × 146 (x 285–361, z −749 to −603), on Commerce Way.
+- **One driveway, 22 wide** (x 334–356). Commerce Way's south walk is carried across it level with
+  ramps at its edges, and the bicycle lane is dashed across it.
+- **The front lot:** 4 customer spaces nose to the street, the accessible one at the west end with
+  its hatched aisle. **Its kerb ramp is in the aisle, beside the walk, not in it** (Commercial
+  Motors' lesson), so the walk to the reception is flat, with a level landing at the doors. A
+  flush, hatched island by the driveway: the tow trucks swing over it turning in (raised, it costs
+  them two more reverses). Paved to the east lot line, for the same reason.
+- **The building** (x 289–336, z −700 to −650):
+  - **the reception wing** (12.5 wide): the reception, glazed on its north and west faces and
+    standing 2 forward of the shop, with a recessed glass entrance on the west walk; behind it a
+    corridor to the tow dispatch office, the restroom and the staff room;
+  - **the shop** (34.5 wide): grey ribbed cladding on a charcoal block base, red and black
+    branding, **three repair bays** 11.5 wide and 24 deep with **10 × 10 roll-up doors** facing the
+    front lot;
+  - **the paint booth** behind bay 3 (13 × 24), a closed room with a 10 × 10 door from the bay and
+    one to the yard, the paint mixing room beside it, the parts store and the recovery equipment
+    room behind bays 1 and 2.
+- **The lane** (x 336–361), from the front lot to the yard's gate at z −698 (two leaves, standing
+  open).
+- **The recovery yard** (z −650 to −605), fenced: **the two 13 × 33 tow-truck spaces** at its east
+  end, 5 spaces for damaged cars, the recovery equipment container, and a staff door to the wing.
+
+**Inside** (385 parts, 10 lights), working rooms with their workstations:
+- **the reception:** the estimating desk with a low counter for wheelchair users, a terminal and
+  a screen; the vehicle check-in point; a waiting chair, sofa, coffee and a screen;
+- **the bays:** the inspection bay, the frame straightening bench with its measuring system, the
+  lift with diagnostics, the prep bay, workbenches and tool chests;
+- **the paint booth** (daylight panels and side lights in their frames), its controls, the mixing
+  room with its scales and racks;
+- **the parts store** (shelving and the parts desk), **the recovery equipment room** (straps,
+  chains, dollies), **the tow dispatch office** (desk, board, radio), **the staff room** and an
+  **accessible restroom**.
+
+**The workstations for the gameplay to come** (42 `Station` attributes; nothing works yet):
+
+| Future job | Workstations |
+|---|---|
+| Vehicle inspections | VehicleCheckIn, VehicleInspection, EstimatingDesk |
+| Diagnostics | Diagnostics, VehicleLift |
+| Repairs | RepairBay 1–3, Workbench, ToolChest, Parts 1–3, PartsDesk, WorkOrders |
+| Bodywork | FrameBench, BodyMeasuring |
+| Painting | PaintPrep, PaintBooth, BoothControls, PaintMixing |
+| Towing and roadside recovery | TowDispatch, TowTruckSpace 1–2, RecoveryEquipment, RecoveryKit, YardGate, YardSpace 1–5 |
+| The building | Entrance, BayDoor 1–3, WaitingArea, AccessibleParking, MonumentSign, Office, StaffRoom, Restroom |
+
+**Planting** to the landscaping standard: 36 boxwood and 19 of the lighter grass clumps, 136,242
+triangles (the budget is 200,000), and three birches along the yard's south strip. Changed while it
+was checked, before you saw it: the two street maples came out (they hid the whole building from
+Commerce Way), the south strip got birches (the maples' crowns hung over the yard), and two birches
+by the reception came out (their leaves grew through the wall). Details in
+[LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md).
+
+**Lights and signs:** 16 lights (the budget), none casting shadows; the yard's flood pole and six
+outdoor glow parts tagged for night. The monument sign, the accessible-parking sign and the yard's
+signs.
+
+**Vehicles** (440 parts), all from the vehicle library: **two flatbed tow trucks, white** until the
+paint masks are fixed, as you asked; library cars in the yard, on the frame bench, in the prep bay
+and in the paint booth. The library has no damaged cars, so these are clean ones.
+
+**In all: 1,486 parts and 16 lights** (the budget is about 2,000 and 16).
+
+**Checked:**
+- **The tow trucks** (`motor-row-collision.luau`, the truck as built: 29.85 long, wheelbase 19.94,
+  turning 36), with the other tow truck parked and every car in place:
+  - into either space from either direction on Commerce Way with one reverse, at least 1.6 clear;
+  - out of space 1 forwards both ways; out of space 2 forwards to the west, and to the east with one
+    8-stud shunt (two changes of direction), 1.6 clear.
+- **Cars:** into every bay from both directions and out again, and from the yard into the paint
+  booth. The doors are 10 wide and a sedan 6.5, and the tightest moment is 0.4 from a door frame.
+- **Accessible routes** (`collision-recovery-public-access-studio.luau`, a wheelchair 3 wide on
+  paved surfaces, no step over 0.08):
+  - from the accessible space to inside the reception, the low counter and the restroom: reached,
+    largest rise 0.075 (its kerb ramp);
+  - from Commerce Way's walk west of the lot to the same three: reached, level all the way;
+  - from Commerce Way's walk east of the driveway to the reception: reached, level (across the
+    driveway).
+
+  The first run found the restroom out of reach: the estimating desk and a coffee table pinched the
+  way, and the inner doors were too narrow. The desk was shortened, the table removed, one of two
+  waiting chairs removed, and the reception's back door and the restroom door widened to 3.7.
+- **Staff** (`collision-recovery-access-studio.luau`, a person 1.8 square and 4.8 tall from the
+  reception, the bays' apron and the yard): **all 53 workstations and fixtures reached**; the wing,
+  the shop, the bays, the lane and the yard are one connected area.
+- **Performance** (WESTBRIDGE_PERFORMANCE_GUIDE.md, version 61): inside the bays 0.08 million
+  triangles and 169 draw calls; over the yard 0.92 million and 315; from Commerce Way 6.2 million
+  and 874, most of it the town beyond (the view gets heavier with the business hidden). From
+  Maplewood's town line, 560 studs away, it costs about 75 draw calls, nearly all its parked
+  vehicles' separate meshes. Options for that are in the guide; none taken.
+- **The fleet yard reserve and corridor** are untouched (the lot is west of them).
+- **Development markers:** the ground beside the lot looks brown because the greybox's Motor Row
+  planning tile (a thin reddish plate over the grass, `WestbridgeGreybox.Districts`) still covers
+  the unbuilt lots. It goes when Motor Row is finished, as the purple lines do.
+- **Pictures** (`captures/collision-recovery/`): 1 from the street, 2 from above, 3 the overhead
+  layout (north up), 4 the entrance and west side, 5 the bays and the tow lane, 6 the recovery yard,
+  7 the reception desk, 8 the waiting area, 9 the repair bays, 10 the frame bench and lift, 11 the
+  paint booth, 12 the mixing room, 13 the parts store, 14 the recovery equipment room, 15 the tow
+  dispatch office, 16 the staff room, 17 the restroom.
+
+**Next:** Westbridge Auto Service (lot 4, beside it to the west), shown to you before it's built, as
+it grows to about 66 wide.

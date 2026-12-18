@@ -84,6 +84,73 @@ same tag.
 
 ## Results
 
+### Motor Row: Collision & Recovery, the Commerce Way corner and the lighter grass (2026-12-18, version 61)
+
+Read by the Motor Row session in its own playtests (stopped), all 34 views of `PerfViews.luau`.
+Three are new: Collision & Recovery from Commerce Way, inside its repair bays, and over its yard.
+Since version 59: Collision & Recovery built; the Commerce Way corner rounded; the Travel Center's
+truck exit shortened; Commercial Motors' ramp moved; the lighter grass at the Travel Center and
+Commercial Motors (before and after in [LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)).
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Collision & Recovery | 1,486 | 16 | 0 |
+| The Travel Center (its corner planting added) | 1,707 | 15 | 0 |
+| Commercial Motors | 1,161 | 14 | 0 |
+| The streets and the Commerce Way corner | 560 | 0 | 0 |
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Collision & Recovery from Commerce Way | 6,219,665 | 874 | 18.5M | 1,018 |
+| Collision & Recovery repair bays | 76,965 | 169 | 0 | 0 |
+| Collision & Recovery yard | 924,193 | 315 | 14.1M | 1,215 |
+| Travel Center store front | 300,759 | 166 | 9.88M | 747 |
+| Travel Center store | 635,515 | 262 | 12.1M | 747 |
+| Commercial Motors from the Loop | 204,191 | 153 | 4.49M | 645 |
+| Commercial Motors truck shop | 30,972 | 30 | 0 | 0 |
+| Town line from Maplewood | 6,718,001 | 742 | 21.3M | 795 |
+
+The other 26 views read within the usual run-to-run spread of version 58's. Client memory 2,597 MB in
+Studio (with the editor); 83,168 instances; 494 lights streamed in, 43 of them casting shadows (none
+of them Motor Row's).
+
+**The view from Commerce Way is the town behind the business, not the business.** With Collision &
+Recovery hidden on the player's side, section by section, the view rises to 10.99 million
+triangles: the building hides the town beyond it. What the business itself adds:
+
+| Hidden | From Commerce Way | Over the yard |
+|---|---|---|
+| Its vehicles (8, from the vehicle library) | 43,000 triangles | 51,000 triangles; 440 of the view's draw calls, almost all in the shadow pass |
+| Its planting (36 boxwood, 19 grass clumps) | 83,000 | 99,000 |
+| Its building and inside | the view gets heavier (the town shows through) | the view gets heavier (the town shows through) |
+
+- **The Travel Center's store front** reads 300,759, up from 274,110: Collision & Recovery's
+  frontage planting is in that view's distance (hidden, it reads 252,823, 8% below version 59's,
+  the lighter grass's saving).
+- **Nothing was changed** to make these readings; the guide's rule holds.
+
+**The town line from Maplewood, with Motor Row hidden in parts on the player's side** (two rounds,
+each pair read seconds apart; this view's draw calls vary between runs, 616 to 742 with everything
+in place, so the differences within a round are what count):
+
+| Hidden | Triangles saved | Draw calls saved |
+|---|---|---|
+| Collision & Recovery's 8 vehicles | 0.03M to 0.04M | 66 to 68 |
+| Collision & Recovery, all of it | 0.14M to 0.18M | 72 to 82 |
+| The streets and the Commerce Way corner | none (−0.01M) | none |
+| The Travel Center and Commercial Motors | 0.45M to 0.48M | 44 to 51 |
+| All of Motor Row | 0.75M to 0.77M | 135 to 151 |
+
+- **Collision & Recovery is 560 studs from that camera and costs it about 75 draw calls, nearly
+  all its parked vehicles.** The vehicle library's passenger cars are 50 to 56 parts each, 40 to 46
+  of them separate meshes (the sedan and SUV), and the tow trucks 64. Each separate mesh is drawn
+  on its own at any distance. Commercial Motors' nine vehicles cost that view about 25.
+- **The town line is above the 600 reference point again** with Collision & Recovery in place.
+  Options, none taken (the user's decision): the vehicle library merges each car's meshes (the
+  library's work, which fits with the paint-mask rebuild of the bodies); fewer parked vehicles at
+  Collision & Recovery (three stand inside the building); or parked vehicles drawn only near the
+  player. The first changes nothing on screen.
+
 ### Planting: what the boxwood and ornamental grass cost (2026-12-18, version 59)
 
 Read by the Motor Row session for the landscaping study ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)),

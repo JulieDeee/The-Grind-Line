@@ -23,13 +23,15 @@
 --            - street-name signs in Maplewood's style at the three corners
 --            The signals, the keep-clear box and the connector's stop line come with the Eastgate
 --            Connector (approved, later). Each business's Site section cuts its own driveways.
---   CommerceCrossing  the second crossing over the Loop's east side, at Commerce Way (approved
---            2026-12-17), after Streets: in line with Commerce Way's south sidewalk, as the
---            academy's crossing is with its north one; curb ramps at both ends (Commerce Way's walk
---            stops 2.5 short of the kerb for the west one; a landing beside the east one at the
---            end of the Loop's east walk); the Loop's northbound stop line moved back behind it, far
---            enough that a van turning right out of Commerce Way, swinging wide round the square
---            corner, passes clear of a car waiting there (tools/westbridge-plan/motor-row-cw-crossing)
+--   CommerceCrossing  the Commerce Way corner and the second crossing over the Loop's east side,
+--            after Streets. Rounded 2026-12-18 (approved): the Travel Center's corner kerb at
+--            radius 20, Commerce Way's walk, its eastbound bike lane and the line beside it carried
+--            round the curve; the crossing (curb ramps at both ends, a level landing behind each)
+--            where the curve ends, z -738..-733, with the Travel Center's truck exit just south of
+--            it; the stop lines set back for a box truck or the tow truck turning (the Loop's
+--            northbound one at z -710, Commerce Way's eastbound one at x 547). Day cabs with pups
+--            keep to Gateway Drive. Checks: tools/westbridge-plan/motor-row-cw-corner.luau (the
+--            vehicles as built) and motor-row-tc-exit.luau (every truck out of every lane).
 --   Boundaries  the greybox's purple district lines taken off beside finished Motor Row sites (the
 --            user, 2026-12-18): each line is set aside whole (ServerStorage.GreyboxReplaced.MotorRow)
 --            and put back only where the land beside it is still unbuilt. Add a span to CLEARED as
@@ -53,8 +55,16 @@ local R_CARS, R_APRON = 20, 40
 local STOP_GATEWAY_EB = 518 -- Gateway Drive's eastbound stop line (x)
 local STOP_LOOP_SB = -499.4 -- the Loop's southbound stop line (its south edge)
 local XING = { z0 = -497, z1 = -491 } -- the crossing over the Loop, just north of the apron
-local XING_CW = { z0 = -754, z1 = -749 } -- the crossing at Commerce Way, in line with its south sidewalk
-local STOP_LOOP_NB = -731.8 -- the Loop's northbound stop line at Commerce Way (its south edge)
+-- The Commerce Way corner (rounded 2026-12-18, approved): the kerb at radius 20 round (552, -734), from
+-- Commerce Way's south kerb (552, -754) to the Loop's west kerb (572, -734); the crossing over the Loop
+-- where the curve ends, the Travel Center's truck exit just south of it (tools/westbridge-plan:
+-- motor-row-cw-corner.luau for the turns, motor-row-tc-exit.luau for the exit)
+local R_CW = 20
+local CWX, CWZ = CX - R_CW, -754 + R_CW -- the curve's centre (552, -734)
+local CW_WALK = { z0 = -754, z1 = -749 } -- Commerce Way's south sidewalk
+local XING_CW = { z0 = -738, z1 = -733 } -- the crossing over the Loop at Commerce Way
+local STOP_LOOP_NB = -710 -- the Loop's northbound stop line at Commerce Way (its south edge)
+local STOP_CW_EB = 547 -- Commerce Way's eastbound stop line (its west edge), across the bike lane too
 
 -- looks
 local APRON = { color = rgb(140, 84, 66), finish = { material = Enum.Material.Cobblestone } } -- red-brown setts: not the walk's grey, not the road's charcoal, not the plazas' brick
@@ -284,11 +294,13 @@ function MR.streets()
 	local WX = { x0 = CX - SIDE, x1 = CX } -- the west walk (the Travel Center's side)
 	local EX = { x0 = 594, x1 = 594 + SIDE } -- the east walk (the Spa's and Commercial Motors' side)
 	local RAMPD = 2.5
-	R(walks, "Sidewalk", WX.x0, -749, WX.x1, XING.z0, 0, WALKY, L.walk)
+	-- (north of Commerce Way's crossing the west walk is CommerceCrossing's: round the corner's curve)
+	R(walks, "Sidewalk", WX.x0, XING_CW.z1, WX.x1, XING.z0, 0, WALKY, L.walk)
 	R(walks, "Sidewalk", WX.x0, XING.z0, WX.x1 - RAMPD, XING.z1, 0, WALKY, L.walk)
 	R(walks, "RampBase", WX.x1 - RAMPD, XING.z0, WX.x1, XING.z1, 0, Y, L.walk)
 	ramp(walks, "CurbRamp", WX.x1 - RAMPD, XING.z0, WX.x1, XING.z1, Y, WALKY, "W", L.walk)
-	R(walks, "Sidewalk", EX.x0, -749, EX.x1, XING.z0, 0, WALKY, L.walk)
+	R(walks, "Sidewalk", EX.x0, CW_WALK.z0, EX.x1, XING_CW.z0, 0, WALKY, L.walk) -- (from Commerce Way's kerb line; CommerceCrossing's ramp between)
+	R(walks, "Sidewalk", EX.x0, XING_CW.z1, EX.x1, XING.z0, 0, WALKY, L.walk)
 	R(walks, "Sidewalk", EX.x0 + RAMPD, XING.z0, EX.x1, XING.z1, 0, WALKY, L.walk)
 	R(walks, "RampBase", EX.x0, XING.z0, EX.x0 + RAMPD, XING.z1, 0, Y, L.walk)
 	ramp(walks, "CurbRamp", EX.x0, XING.z0, EX.x0 + RAMPD, XING.z1, Y, WALKY, "E", L.walk)
@@ -311,7 +323,7 @@ function MR.streets()
 	local signs = WB.model(m, "Signs")
 	local t = math.pi / 4
 	streetSign(signs, ax + (R_APRON - SIDE + 0.5) * math.cos(t), az + (R_APRON - SIDE + 0.5) * math.sin(t), GATEWAY, LOOP) -- the Travel Center's corner
-	streetSign(signs, WX.x0 + 0.5, -749 - 0.5, COMMERCE, LOOP) -- Commerce Way x the Loop: the Travel Center's corner (on Commerce Way's walk)
+	streetSign(signs, CWX + (R_CW - SIDE + 0.5) * math.cos(-t), CWZ + (R_CW - SIDE + 0.5) * math.sin(-t), COMMERCE, LOOP) -- Commerce Way x the Loop: the Travel Center's corner (at the back of the curve's walk)
 	streetSign(signs, EX.x1 - 0.5, -749 + 0.5, COMMERCE, LOOP) -- and Commercial Motors' corner (the walk's end)
 
 	print(string.format("[MotorRow] Streets: built; %d Commerce Park piece(s) set aside", n))
@@ -329,49 +341,84 @@ function MR.commerceCrossing()
 	local z0, z1 = XING_CW.z0, XING_CW.z1
 	local RAMPD = 2.5
 	local EX0 = 594 -- the Loop's east kerb
+	local N = 16
 
-	-- 1. Commerce Way's south sidewalk stops 2.5 short of the kerb, for the west curb ramp; its first
-	-- size and place are kept in attributes (as Gateway Drive's), so a rerun starts from the sidewalk
-	-- as Walks built it
-	local n = 0
-	for _, p in cp.Walks:GetChildren() do
-		if p.Name == "Sidewalk" and p:IsA("BasePart") then
-			local s, c = p:GetAttribute("MotorRowSize") or p.Size, p:GetAttribute("MotorRowPosition") or p.Position
-			if math.abs(c.Z - (z0 + z1) / 2) < 0.1 and math.abs(c.X + s.X / 2 - CX) < 0.1 then
-				p:SetAttribute("MotorRowSize", s)
-				p:SetAttribute("MotorRowPosition", c)
-				local a0, a1 = c.X - s.X / 2, CX - RAMPD
-				p.Size = V(a1 - a0, s.Y, s.Z)
-				p.Position = V((a0 + a1) / 2, c.Y, c.Z)
-				n += 1
+	-- 1. Commerce Way's south sidewalk, its eastbound bike lane and the line beside it stop where the
+	-- corner's curve starts (x 552); their first sizes and places are kept in attributes (as Gateway
+	-- Drive's walk), so a rerun starts from them as Commerce Park built them
+	local function trim(container, name, zc, what)
+		local n = 0
+		for _, p in container:GetChildren() do
+			if p.Name == name and p:IsA("BasePart") then
+				local s, c = p:GetAttribute("MotorRowSize") or p.Size, p:GetAttribute("MotorRowPosition") or p.Position
+				if math.abs(c.Z - zc) < 0.1 and math.abs(c.X + s.X / 2 - CX) < 3 then
+					p:SetAttribute("MotorRowSize", s)
+					p:SetAttribute("MotorRowPosition", c)
+					local a0 = c.X - s.X / 2
+					p.Size = V(CWX - a0, s.Y, s.Z)
+					p.Position = V((a0 + CWX) / 2, c.Y, c.Z)
+					n += 1
+				end
 			end
 		end
+		assert(n == 1, "CommerceCrossing: " .. what .. " not found")
 	end
-	assert(n == 1, "CommerceCrossing: Commerce Way's south sidewalk not found")
+	trim(cp.Walks, "Sidewalk", (CW_WALK.z0 + CW_WALK.z1) / 2, "Commerce Way's south sidewalk")
+	local cw = cp.Roads:FindFirstChild("CommerceWay")
+	assert(cw, "CommerceCrossing: Commerce Way's road not found")
+	trim(cw, "BikeLane", -756, "Commerce Way's eastbound bike lane")
+	trim(cw, "EdgeLine", -758.2, "the line beside it")
+	local function lookOf(name, zc)
+		for _, p in cw:GetChildren() do
+			if p.Name == name and p:IsA("BasePart") and math.abs(p.Position.Z - zc) < 0.1 then
+				return { color = p.Color, finish = { material = p.Material } }, p.Position.Y - p.Size.Y / 2, p.Position.Y + p.Size.Y / 2
+			end
+		end
+		error("CommerceCrossing: " .. name .. " not found")
+	end
 
-	-- 2. the curb ramps, the walk's full depth, their foot on the kerb (as the other crossings'): the
-	-- west one at the end of Commerce Way's walk, the east one with a landing beside it where the
-	-- Loop's east walk ends
+	-- 2. the corner: asphalt out to the new kerb (radius 20), and the walk round it (radius 15 to 20)
+	-- from Commerce Way's walk to the Loop's west walk. The walk's band ends at the crossing (z -738);
+	-- a level landing beside the curb ramp takes it on to the Loop's walk at z -733
+	local corner = WB.model(m, "Corner", { KerbRadius = R_CW })
+	local function arcTo(r, zEnd, n)
+		return arc(CWX, CWZ, r, -math.pi / 2, math.asin((zEnd - CWZ) / r), n)
+	end
+	fan(corner, "Asphalt", { CX, CW_WALK.z0 }, arc(CWX, CWZ, R_CW, -math.pi / 2, 0, N), 0, Y, L.asphalt)
+	band(corner, "Sidewalk", arcTo(R_CW, z0, N), arcTo(R_CW - SIDE, z0, N), 0, WALKY, L.walk)
+	-- the bike lane and its line carried round the curve to the crossing, so a rider keeps to the
+	-- kerb turning right onto the Loop
+	local bikeLook, by0, by1 = lookOf("BikeLane", -756)
+	local lineLook, ly0, ly1 = lookOf("EdgeLine", -758.2)
+	band(corner, "BikeLane", arcTo(R_CW + 4, z0 - 1, N), arcTo(R_CW, z0 - 1, N), by0, by1, bikeLook)
+	band(corner, "EdgeLine", arcTo(R_CW + 4.4, z0 - 1, N), arcTo(R_CW + 4, z0 - 1, N), ly0, ly1, lineLook)
+
+	-- 3. the curb ramps, the walk's full depth, their foot on the kerb (as the other crossings'): the
+	-- west one with a level landing behind it (the Travel Center's side), the east one let into the
+	-- Loop's east walk with a landing beside it
 	local walks = WB.model(m, "Sidewalks")
+	R(walks, "Sidewalk", CX - SIDE, z0, CX - RAMPD, z1, 0, WALKY, L.walk)
 	R(walks, "RampBase", CX - RAMPD, z0, CX, z1, 0, Y, L.walk)
 	ramp(walks, "CurbRamp", CX - RAMPD, z0, CX, z1, Y, WALKY, "W", L.walk)
 	R(walks, "Sidewalk", EX0 + RAMPD, z0, EX0 + SIDE, z1, 0, WALKY, L.walk)
 	R(walks, "RampBase", EX0, z0, EX0 + RAMPD, z1, 0, Y, L.walk)
 	ramp(walks, "CurbRamp", EX0, z0, EX0 + RAMPD, z1, Y, WALKY, "E", L.walk)
 
-	-- 3. the stripes (2 wide, 4 apart, 2 short of each kerb)
+	-- 4. the stripes (2 wide, 4 apart, 2 short of each kerb)
 	local xw = WB.model(m, "Crosswalk", { Crossing = "Westbridge Loop at Commerce Way" })
 	for x = CX + 3, EX0 - 3, 4 do R(xw, "Stripe", x - 1, z0, x + 1, z1, Y, Y + 0.03, PAINT) end
 
-	-- 4. the Loop's northbound stop line moves back behind the crossing: 17 back, as a van turning
-	-- right out of Commerce Way swings wide round the square corner into this lane as far as z -734
-	-- (motor-row-cw-crossing.luau), and a car waiting at the line keeps clear of it
+	-- 5. stop lines, set back so a box truck or the tow truck turning right off Commerce Way, which
+	-- uses the northbound lane as far as z -715.6, passes 3 clear of a car waiting at the Loop's line;
+	-- and one turning left out of the Loop, which uses the eastbound lane from x 565.6, passes 4
+	-- clear of a car at Commerce Way's (motor-row-cw-corner.luau, the vehicles as built)
 	local stops = cp.Roads:FindFirstChild("StopLines")
 	local k = setAside(find(stops, "StopLine", 588.5, -752.6), "StopLineLoopNorthboundCW")
 	local sl = WB.model(m, "StopLines")
 	R(sl, "StopLine", CX + 11, STOP_LOOP_NB - 0.8, EX0, STOP_LOOP_NB, Y, Y + 0.03, PAINT):SetAttribute("Approach", "Westbridge Loop northbound (set back for turns)")
+	R(sl, "StopLine", STOP_CW_EB, -769.4, STOP_CW_EB + 0.8, CW_WALK.z0, Y, Y + 0.035, PAINT):SetAttribute("Approach", "Commerce Way eastbound (set back for turns)")
 
-	print(string.format("[MotorRow] CommerceCrossing: built; Commerce Way's walk trimmed; %d stop line set aside", k))
+	print(string.format("[MotorRow] CommerceCrossing: the corner rounded (radius %d), the crossing at z %d..%d; Commerce Way's walk and bike lane trimmed; %d stop line set aside", R_CW, z0, z1, k))
 	return m
 end
 

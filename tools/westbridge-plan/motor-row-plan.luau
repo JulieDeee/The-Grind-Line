@@ -149,6 +149,41 @@ do
 	end
 end
 
+-- Motor Row Collision & Recovery (lot 6, x 285..361, z -749..-603), revised 2026-12-18 for the
+-- flatbed tow truck as built. The lot (76 wide) is narrower than the tow truck's turning circle, so
+-- it can't turn round without reversing: it comes in forwards, swings west across the front lot,
+-- then backs down the east lane into its space, and leaves forwards (motor-row-collision.luau finds
+-- and checks every move). That lane needs 25 of width, so the shop is 47 wide, not the plan's 54.
+P.CR = {
+	LOT = R(285, 361, -749, -603, "the lot"),
+	DRIVE = R(334, 356, -754, -749, "the driveway"), -- Commerce Way's walk carried across it, level
+	SHOP = R(289, 336, -698, -650, "the shop"),
+	RECEPTION = R(289, 301.5, -700, -686, "the reception"), -- glazed north and west, 2 forward of the shop
+	BAYS = { 307.25, 318.75, 330.25 }, -- bay centres, 11.5 wide; doors 10 wide on the north face
+	DOOR_W = 10,
+	BAY_Z = -674, -- the bays' back wall: 24 deep
+	BOOTH = R(323, 336, -674, -650, "the paint booth"), -- doors north (from bay 3) and south (the yard)
+	BOOTH_DOOR = 330.25,
+	WEST_WALK = R(285, 289, -749, -686), -- from Commerce Way's sidewalk to the reception's west door
+	FRONT_STRIP = R(289, 334, -749, -745, "the frontage planting"),
+	ISLAND = R(330, 334, -745, -727, "the painted island by the driveway"), -- flush, hatched: the tow trucks swing over it turning in (raised, it costs two more reverses)
+	-- the customer spaces, nose to the street: the hatch, the accessible space, 3 more
+	STALL_X = { 289, 294, 303, 312, 321, 330 },
+	STALL_Z = { -745, -727 },
+	-- the front lot is paved to the east lot line (a kerb on it): the tow trucks swing their rear
+	-- overhang over it coming in from the west (a planting strip there costs two more reverses)
+	EAST_KERB = R(360.3, 361, -749, -698, "the kerb on the east lot line"),
+	LANE = R(336, 361, -698, -650, "the tow trucks' lane"),
+	GATE_Z = -698, -- the yard's gate across the lane, its two leaves open against the shop and the fence
+	FENCE_E = 360.3, -- the fence's inside face on the east lot line
+	YARD = R(285, 361, -650, -605, "the recovery yard"),
+	-- the two approved 13 x 33 spaces (VEHICLE_LIBRARY.md section 7), nose north, side by side at the
+	-- yard's east end: 1.75 each side of a truck (with its mirrors), 1.6 at each end
+	TOW = { R(334.3, 347.3, -640, -607, "tow truck space 1"), R(347.3, 360.3, -640, -607, "tow truck space 2") },
+	YARD_STALLS = { 289, 298, 307, 316, 325 }, -- damaged cars, nose north, 9 wide, z -625..-607
+	CONTAINER = R(286, 294, -649, -629, "the recovery equipment container"),
+}
+
 -- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the
 -- Loop between Commerce Way's line and Market Street's line, open ground to the world's edge
 P.FLEET_YARD = R(599, 698, -1029, -791, "reserved: the future commercial fleet yard")

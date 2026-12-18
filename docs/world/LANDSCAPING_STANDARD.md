@@ -1,9 +1,10 @@
 # Landscaping standard: performance-conscious planting
 
-*Set 2026-12-18 at the user's request (the Commercial Motors review). It applies to every new
-business and residential development from now on. It changes nothing already built: the approved
-planting stays exactly as it is, and replacing or thinning any of it needs the user's approval
-first (see the performance guide's rule).*
+*Set 2026-12-18 at the user's request (the Commercial Motors review), and confirmed the same day
+for every future commercial, residential and public-space development. It changes nothing already
+built without approval: replacing or thinning approved planting needs the user's approval first
+(see the performance guide's rule), and planting density is never reduced. The one approved
+change so far is the lighter ornamental grass at the Travel Center and Commercial Motors (below).*
 
 ## What planting costs (measured 2026-12-18, place version 58)
 
@@ -77,19 +78,19 @@ the player's side only, then put back):
    side by side with the current one at a normal viewing distance, approved by the user, and then
    swapped everywhere at once, so the town keeps one shared mesh per plant.
 
-## Lighter look-alikes (2026-12-18, investigated only; nothing replaced)
+## Lighter look-alikes (investigated 2026-12-18)
 
-Kept in `ServerStorage.LandscapingCandidates`, none in use. Pictures are in
+The candidates are kept in `ServerStorage.LandscapingCandidates`. Pictures are in
 `captures/landscaping/` (not committed).
 
 | Candidate | Triangles | Against today's | Looks |
 |---|---|---|---|
-| `ParkGrassLow1500` | 1,494 | 62% fewer than 3,921 | **A close match**: the same tan plumes and green blades and the same size; a little looser |
+| `ParkGrassLow1500` | 1,494 | 62% fewer than 3,921 | **A close match**: the same tan plumes and green blades and the same size; a little looser. **Approved and in use** as `ParkGrassLow` (below) |
 | `ParkGrassLow800` | 795 | 80% fewer | Too thin (1.4 wide instead of 2.5): reads as thinned |
 | `BoxwoodLow600`, `BoxwoodLow1200` | 1,406 and 4,062 | the second is heavier | Darker and spikier; not the same look |
 | `BoxwoodLowHint`, `BoxwoodLowHint2` (made from a picture of today's) | 1,068 and 1,200 | 64% and 60% fewer than 2,996 | The right shape and size, but a darker green; not the same look |
 
-**What each would save** (triangles; draw calls stay the same):
+**What each would save**, estimated before the swap (triangles; draw calls stay the same):
 
 | View | Lighter grass only | Grass and a matched boxwood at about 1,200 |
 |---|---|---|
@@ -99,6 +100,82 @@ Kept in `ServerStorage.LandscapingCandidates`, none in use. Pictures are in
 | Town line from Maplewood | 0.48M (7%) | 0.85M (13%), shadows 2.3M |
 | Academy yard | 68,000 (10%) | 158,000 (24%), shadows 1.3M |
 
-**For the boxwood**, the generator doesn't reproduce today's light yellow-green. The way to keep
-exactly the same look is a reduced copy of today's mesh that wears its own texture. That means
-uploading a new mesh to the user's account, so it's asked first and not done.
+## The lighter ornamental grass: approved and swapped (2026-12-18, version 61)
+
+**Approved** by the user on the condition that its look, size and density match the approved
+landscaping. It's `GrindLineAssets.ParkGrassLow` (1,494 triangles, from `ParkGrassLow1500`;
+`Scene.luau` places it at the same height, 2.6, as `ParkGrass`).
+
+- **Swapped** at the Travel Center (34 clumps) and Commercial Motors (43), clump for clump: the
+  same places, turns and sizes (the builders' grass helper now places `ParkGrassLow`). Nothing was
+  removed or thinned. The Travel Center's new planted corner at Commerce Way (5 clumps) and
+  Collision & Recovery (19) use it from the start.
+- **Not swapped:** the rest of the town (the creek at the entrance, the lake, the warehouses)
+  keeps `ParkGrass` until the user asks for it there.
+
+**Before and after** (Studio playtest, the player's side, read twice; the same views just before
+and just after the swap, with only the swap and Commercial Motors' ramp changed in between):
+
+| View | Before | After | Saved | Shadow triangles | Draw calls |
+|---|---|---|---|---|---|
+| Commercial Motors from the Loop | 252,499 | 194,214 | 58,285 (23%) | 4.35M → 3.90M | 151 → 150 |
+| Commercial Motors from the Commerce Way corner | 505,600 | 430,326 | 75,274 (15%) | 6.59M → 6.12M | 92 → 92 |
+| Travel Center store front | 274,110 | 252,267 | 21,843 (8%) | 9.57M → 9.22M | 164 → 164 |
+| Motor Row from above (from the north-west, 120 up) | 1,119,190 | 963,814 | 155,376 (14%) | 17.09M → 16.72M | 360 → 360 |
+| Town line from Maplewood | 6,566,235 | 6,529,794 | 36,441 (0.6%) | 21.25M → 21.14M | 643 → 644 |
+
+- The savings are what the estimate said (Commercial Motors from the Loop: 58,000 estimated,
+  58,285 measured). The town line hardly moves, as most of its grass is the creek's, not swapped.
+- **The grass's own share, read again with Collision & Recovery built** (each plant hidden in turn,
+  as in version 59): Commercial Motors from the Loop 94,103 → 43,271; its showroom corner 66,656 →
+  25,398, and that grass's shadow 0.45M → 0.20M.
+
+## A lighter boxwood: the proposal (waiting for the user's decision)
+
+The user is open to uploading a simplified boxwood, provided it keeps today's shape, colour and
+look. **Nothing has been uploaded.**
+
+**The comparison** (`captures/landscaping/boxwood-reduced-comparison.png`, today's and the
+reduced one side by side; `boxwood-reduced-in-the-hedge.png`, the reduced one in a hedge row
+between today's): at a normal viewing distance they read the same.
+
+**What it is:** today's boxwood mesh, simplified (`tools/westbridge-plan/boxwood-reduce-studio.luau`,
+quadric edge collapse): **1,500 triangles instead of 2,996**, the same size and outline, wearing
+today's own texture (asset 78975834484674), so the same colour and leaf pattern. At 1,200 the
+texture starts to smear, so 1,500 is the floor.
+
+**What uploading needs:**
+1. The user's go-ahead (it creates a new mesh asset on their account).
+2. I write the reduced mesh to an OBJ file in the project (the shape and its texture positions).
+3. The user imports that file in Studio (File > Import 3D) to their own account. No new texture
+   is uploaded: the mesh reuses today's.
+4. I put today's texture on the imported mesh, compare it again beside today's in Studio, then
+   swap `GrindLineAssets.Boxwood` for it everywhere at once (834 copies), so the town keeps one
+   boxwood mesh. No copy is moved, removed or resized.
+
+**What it would save:** about half of each view's boxwood share, for example the Travel Center
+store front 54,000 of its 108,000 (with Collision & Recovery's beyond it), the Academy yard 75,000
+of 150,000 and the town line 0.31M of 0.62M, with the boxwoods' shadows halved too.
+
+## Collision & Recovery's planting (2026-12-18, version 61)
+
+The first site planted to this standard from the start.
+
+| Plant | Copies | Triangles each | In all |
+|---|---|---|---|
+| `Boxwood` | 36 | 2,996 | 107,856 |
+| `ParkGrassLow` | 19 | 1,494 | 28,386 |
+| **Planting** | | | **136,242 of the 200,000 budget (68%)** |
+| `StoreBirch` (trees, not counted) | 3 | | along the yard's south strip |
+
+- **Where:** full at the street frontage, round the accessible space and along the reception's
+  west walk. Lawn and three birches along the back. Inside the reception, one house plant.
+- **Changed before submitting** (its own planting, not yet approved): two street maples came out
+  of the frontage bed, as they hid the whole building from Commerce Way (Commercial Motors has
+  none there either); the maples planned for the south strip became birches, as the maples'
+  crowns hung over the yard; and two birches by the reception came out, as their leaves grew
+  through the wall into the staff room. Shrub and grass beds fill those spots.
+- **Its share in its views** (hidden on the player's side only, read twice): from Commerce Way
+  83,000 of 6.22M triangles (1.3%; the view is mostly the town beyond the building); over the yard
+  99,000 of 0.92M (11%); along the west side 60,000 of 3.09M (2%). Shadows 0.65M to 0.80M. Draw
+  calls: 1.

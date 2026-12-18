@@ -84,6 +84,7 @@ local ASSETS: { [string]: AssetInfo } = {
 	ParkPhlox = { height = 1.8 },
 	ParkSalvia = { height = 2.0 },
 	ParkGrass = { height = 2.6 },
+	ParkGrassLow = { height = 2.6 }, -- its lighter look-alike (1,494 triangles), approved 2026-12-18 for Motor Row
 	ParkHydrangea = { height = 2.6 },
 	PlayStructure = { height = 12, collide = "solid" },
 	SwingSet = { height = 9, collide = "solid" },

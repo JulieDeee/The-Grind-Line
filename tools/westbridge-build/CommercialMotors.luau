@@ -256,9 +256,9 @@ local function floorWords(parent, up, items, y)
 	return p
 end
 
--- Ornamental grass and the odd boulder, seeded.
+-- Ornamental grass (the lighter look-alike since 2026-12-18) and the odd boulder, seeded.
 local function grass(parent, r, x, z, y)
-	return Scene.place(parent, "ParkGrass", CFrame.new(x, y or 0.1, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.0, 1.35))
+	return Scene.place(parent, "ParkGrassLow", CFrame.new(x, y or 0.1, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.0, 1.35))
 end
 local function boulder(parent, r, x, z, s, y)
 	return Build.part(parent, "Boulder", V(s * 1.35, s * 0.75, s), CFrame.new(x, (y or 0) + s * 0.25, z) * CFrame.Angles(r:NextNumber(-0.25, 0.25), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2)), ROCK)
@@ -398,13 +398,12 @@ function CM.site()
 	R(pv, "DisplayPad", PAD.x0, PAD.z0, PAD.x1, PAD.z1, 0, WALKY, PADC)
 	R(pv, "PadEdge", PAD.x0 + 2, PAD.z0, PAD.x1, PAD.z0 + 0.35, WALKY, WALKY + 0.01, JOINT) -- the kerb's edge line
 
-	-- 4. walks (0.8): the showroom walk from the Loop's sidewalk (a kerb ramp from the accessible
-	-- space's aisle up to the doors) and the walk between the buildings
+	-- 4. walks (0.8): the showroom walk from the Loop's sidewalk, flat and unbroken to the doors; a
+	-- kerb ramp in the head of the accessible space's hatched aisle up to it (moved out of the walk
+	-- 2026-12-18, approved, so the walk past it stays level); the walk between the buildings
 	local wk = WB.model(m, "Walks")
-	R(wk, "ShowroomWalk", SHOW_WALK.x0, SHOW_WALK.z0, 610.5, SHOW_WALK.z1, 0, WALKY, L.walk)
-	R(wk, "ShowroomWalk", 614.5, SHOW_WALK.z0, SHOW_WALK.x1, SHOW_WALK.z1, 0, WALKY, L.walk)
-	R(wk, "RampBase", 610.5, SHOW_WALK.z0, 614.5, SHOW_WALK.z1, 0, Y, L.walk)
-	ramp(wk, "CurbRamp", 610.5, SHOW_WALK.z0, 614.5, SHOW_WALK.z1, Y, WALKY, "N", L.walk)
+	R(wk, "ShowroomWalk", SHOW_WALK.x0, SHOW_WALK.z0, SHOW_WALK.x1, SHOW_WALK.z1, 0, WALKY, L.walk)
+	ramp(wk, "CurbRamp", 610.5, STALL_Z[1], 614.5, STALL_Z[1] + 4, Y, WALKY, "N", L.walk)
 	R(wk, "LinkWalk", LINK.x0, LINK.z0, LINK.x1, LINK.z1, 0, WALKY, L.walk)
 
 	-- 5. planting: river-rock beds with ornamental grasses and boulders (hard-wearing, low, nothing
@@ -443,7 +442,7 @@ function CM.site()
 	local st = WB.model(mk, "CustomerSpaces")
 	for _, x in { 624, 633 } do paint(st, V(x, 0, STALL_Z[1]), V(x, 0, STALL_Z[2] - 0.3), 0.35) end
 	for _, x in { 610, 615 } do paint(st, V(x, 0, STALL_Z[1]), V(x, 0, STALL_Z[2] - 0.3), 0.35, BLUE) end
-	for z = STALL_Z[1] + 2, STALL_Z[2] - 2, 3 do paint(st, V(610.1, 0, z), V(614.9, 0, z + 2.6), 0.3, BLUE) end -- the aisle hatched
+	for z = STALL_Z[1] + 5, STALL_Z[2] - 2, 3 do paint(st, V(610.1, 0, z), V(614.9, 0, z + 2.6), 0.3, BLUE) end -- the aisle hatched behind the ramp
 	for _, x in { 605.5, 619.5, 628.5, 637.5 } do R(st, "WheelStop", x - 2.6, STALL_Z[1] + 1.8, x + 2.6, STALL_Z[1] + 2.4, Y, Y + 0.45, KERB) end
 	local acc = WB.model(st, "AccessibleSpace")
 	R(acc, "Blue", 601.3, STALL_Z[1] + 2.6, 609.7, STALL_Z[2] - 1, Y, Y + 0.02, BLUE)

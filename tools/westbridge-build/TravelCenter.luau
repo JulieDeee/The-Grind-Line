@@ -77,7 +77,11 @@ local ENTRY_ISLAND = box(522, 540, -510, -472) -- raised and planted, the monume
 local GATE = box(366, 532, -456, -451) -- the truck entrance across Gateway Drive's sidewalk (the
 -- corner's curved sidewalk carries on from x 532)
 local COURT = box(366, 567, -747, LANE_Z0) -- the exit court: trucks turn round and leave by the Loop
-local EXIT_GATE = box(567, 572, -739, -655) -- where leaving trucks cross the Loop's sidewalk
+local EXIT_GATE = box(567, 572, -732, -655) -- where leaving trucks cross the Loop's sidewalk (from z -732
+-- since 2026-12-18, just south of the crossing at the rounded Commerce Way corner: every truck still
+-- leaves every lane, motor-row-tc-exit.luau)
+local CW_CORNER = { x = 552, z = -734, r = 15 } -- the corner's curved walk (MotorRow CommerceCrossing): the
+-- court stops at x 552 north of z -734, planted inside the walk's curve
 local DIESEL_CANOPY = box(LANES[8].x0 - 3, LANES_X1, LANE_Z0, LANE_Z0 + 48)
 local DRIVERS_WALK = box(LANES_X1, 512, LANE_Z0, LANE_Z1) -- from the lanes to the drivers' door
 local BUILDING = box(514, 565, -654, -600) -- the store (a porch along its front, z -605..-600)
@@ -216,9 +220,9 @@ local function planter(parent, name, x0, z0, x1, z1)
 	return m
 end
 
--- Meadow planting: grass clumps and the odd boulder, seeded.
+-- Meadow planting: grass clumps (the lighter look-alike since 2026-12-18) and the odd boulder, seeded.
 local function grass(parent, r, x, z, y)
-	return Scene.place(parent, "ParkGrass", CFrame.new(x, y or 0.1, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.0, 1.35))
+	return Scene.place(parent, "ParkGrassLow", CFrame.new(x, y or 0.1, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(1.0, 1.35))
 end
 local function boulder(parent, r, x, z, s, y)
 	return Build.part(parent, "Boulder", V(s * 1.35, s * 0.75, s), CFrame.new(x, (y or 0) + s * 0.25, z) * CFrame.Angles(r:NextNumber(-0.25, 0.25), r:NextNumber(0, 6.28), r:NextNumber(-0.2, 0.2)), ROCK)
@@ -348,8 +352,9 @@ function TC.site()
 	R(pv, "Asphalt", APRON.x0, LANE_Z1, APRON.x1, -459, 0, Y, L.asphalt) -- the truck apron
 	R(pv, "Asphalt", APRON.x1, -510, ENTRY_ISLAND.x0, -472, 0, Y, L.asphalt) -- the apron's flare
 	R(pv, "Asphalt", APRON.x1, -472, ENTRY_APRON.x0, -459, 0, Y, L.asphalt)
-	R(pv, "Asphalt", COURT.x0, COURT.z0, COURT.x1 - 2, COURT.z1, 0, Y, L.asphalt) -- the exit court
-	R(pv, "Asphalt", COURT.x1 - 2, COURT.z0, COURT.x1, EXIT_GATE.z0, 0, Y, L.asphalt)
+	R(pv, "Asphalt", COURT.x0, COURT.z0, CW_CORNER.x, COURT.z1, 0, Y, L.asphalt) -- the exit court
+	R(pv, "Asphalt", CW_CORNER.x, CW_CORNER.z, COURT.x1 - 2, COURT.z1, 0, Y, L.asphalt)
+	R(pv, "Asphalt", COURT.x1 - 2, CW_CORNER.z, COURT.x1, EXIT_GATE.z0, 0, Y, L.asphalt)
 	R(pv, "Concrete", APRON.x0, LANE_Z0, MEDIAN.x0, LANE_Z1, 0, Y, CONC) -- the parking lanes
 	R(pv, "Concrete", MEDIAN.x1, LANE_Z0, LANES_X1, LANE_Z1, 0, Y, CONC) -- the diesel lanes
 	for _, l in LANES do
@@ -389,7 +394,7 @@ function TC.site()
 	for _, z in { MEDIAN.z0, MEDIAN.z1 - 0.6 } do R(pl, "MedianNose", MEDIAN.x0, z, MEDIAN.x1, z + 0.6, 0.5, 0.53, YPAINT) end
 	local ks = planter(pl, "KerbStrip", KERB_STRIP.x0, KERB_STRIP.z0, KERB_STRIP.x1, KERB_STRIP.z1)
 	for z = KERB_STRIP.z0 + 4, KERB_STRIP.z1 - 3, 7 do
-		Scene.place(ks, r:NextNumber() < 0.5 and "Boxwood" or "ParkGrass", CFrame.new(511, PLANT_Y, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(0.8, 1.0))
+		Scene.place(ks, r:NextNumber() < 0.5 and "Boxwood" or "ParkGrassLow", CFrame.new(511, PLANT_Y, z) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), r:NextNumber(0.8, 1.0))
 	end
 	R(pl, "Lawn", CAR_LOT.x0, CAR_LOT.z1, CAR_LOT.x1, -510, 0, 0.1, L.lawn)
 	for x = 516, 563, 6 do grass(pl, r, x + r:NextNumber(-1, 1), -512, 0.1) end
@@ -422,9 +427,20 @@ function TC.site()
 	WB.hedge(pl, V(363.5, 0, BUFFER.z0 + 3), V(363.5, 0, BUFFER.z1 - 3), 7103, 0.1)
 	-- the stone wall along Commerce Way (fieldstone, a slate cap), lawn either side of it
 	local sw = WB.model(pl, "StoneWall")
-	R(sw, "Lawn", COURT.x0, -749, COURT.x1, COURT.z0, 0, 0.1, L.lawn)
-	R(sw, "Wall", COURT.x0 + 1, WALL_Z[1], COURT.x1 - 1, WALL_Z[2], 0, 2.4, STONE)
-	R(sw, "Cap", COURT.x0 + 0.8, WALL_Z[1] - 0.15, COURT.x1 - 0.8, WALL_Z[2] + 0.15, 2.4, 2.7, CAPSTONE)
+	R(sw, "Lawn", COURT.x0, -749, CW_CORNER.x, COURT.z0, 0, 0.1, L.lawn)
+	R(sw, "Wall", COURT.x0 + 1, WALL_Z[1], CW_CORNER.x - 1, WALL_Z[2], 0, 2.4, STONE)
+	R(sw, "Cap", COURT.x0 + 0.8, WALL_Z[1] - 0.15, CW_CORNER.x - 0.8, WALL_Z[2] + 0.15, 2.4, 2.7, CAPSTONE)
+	-- the Commerce Way corner (rounded 2026-12-18): lawn inside the curved walk, grasses and a
+	-- boulder kept to its west side, clear of drivers' view of the crossing and the truck exit
+	local cc = { V(CW_CORNER.x, 0, CW_CORNER.z) }
+	for i = 0, 12 do
+		local t = -math.pi / 2 + (math.pi / 2) * i / 12
+		table.insert(cc, V(CW_CORNER.x + CW_CORNER.r * math.cos(t), 0, CW_CORNER.z + CW_CORNER.r * math.sin(t)))
+	end
+	local cwc = flat(pl, "CommerceCorner", cc, 0, 0.1, L.lawn)
+	local rc = Random.new(7104) -- (its own seed: the planting after it keeps its look)
+	for _, q in { { 554, -746 }, { 557.5, -744 }, { 554.5, -742 }, { 556.5, -739.5 }, { 553.5, -737.5 } } do grass(cwc, rc, q[1], q[2]) end
+	boulder(cwc, rc, 559.5, -741, 1.8)
 
 	-- 8. markings: lane lines and numbers, the walkway along the lane mouths, TRUCKS ONLY and the
 	-- arrows on the apron, EXIT in the court; the car side's spaces (the accessible one in front of
@@ -1461,7 +1477,7 @@ function TC.signs()
 		{ "Trucks: enter from Gateway Dr", BLACK_T, 0.56, 0.9 },
 	})
 	-- the truck exit: DO NOT ENTER to the Loop, TRUCK EXIT to the court
-	local ex, ez = EXIT_GATE.x0 + 0.6, EXIT_GATE.z0 - 2
+	local ex, ez = EXIT_GATE.x0 - 0.8, EXIT_GATE.z0 - 3.5 -- (in the planted corner, off the crossing's landing)
 	local xs = postSign(m, "TruckExitSign", ex, ez, WALKY, 2.4, 2.4, WALKY + 5.4, E, SIGNR, {
 		{ "DO NOT", WHITE_T, 0.16, 0.44 },
 		{ "ENTER", WHITE_T, 0.5, 0.8 },
