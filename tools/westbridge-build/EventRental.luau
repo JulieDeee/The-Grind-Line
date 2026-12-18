@@ -1556,29 +1556,33 @@ function ER.warehouse()
 		local hs = R(lane, "LaneSign", -341.5 - 2.2, d.z - 0.06, -341.5 + 2.2, d.z + 0.06, 13.4, 14.8, PLUM)
 		for _, f in { "N", "S" } do words(hs, FACE[f], { { "DOCK " .. d.n .. "  ·  " .. d.use, WHITE_T, 0.14, 0.86 } }, 40) end
 		for _, s in { -1.8, 1.8 } do R(lane, "Hanger", -341.5 + s - 0.03, d.z - 0.03, -341.5 + s + 0.03, d.z + 0.03, 14.8, CY, DARKS) end
+		-- (2026-12-17, correction L1) the kit line (white), 0.25-0.4 in from the leveller: the staged
+		-- kit stands behind it
+		R(lane, "KitLine", -340.75, d.z - 4.35, -340.6, d.z + 4.35, F, F + 0.03, PAINT)
 	end
 	-- (corrections, 2026-12-17) the staged kit stands behind each dock's leveller (x -347..-341, the
-	-- plate that bridges to the truck), which stays clear for loading: x -340.9..-335 in each lane
-	-- dock 1, returns in: chair stacks, glass racks and a road case back from an event, a tent kit
-	-- (laid out from the pieces' measured footprints, each at least 0.1 apart; dock 1's lane keeps to
-	-- its paint, x -336.4, so the walk past the returns washer stays 4.5 wide)
-	prop(sl, "tentPallet", V(-338.9, F, -675.3), V(0, 0, 1), nil, "solid")
-	for _, z in { -672.5, -670.6, -668.7 } do prop(sl, "chairStack", V(-339.95, F, z), V(1, 0, 0), nil, "solid") end
-	EK.crateStack(sl, V(-337.4, F, -672.4), V(1, 0, 0), 4, "glass")
-	EK.crateStack(sl, V(-337.4, F, -670.4), V(1, 0, 0), 3, "glass")
-	EK.roadCase(sl, V(-337.45, F, -667.8), V(1, 0, 0), "UPLIGHTS")
+	-- plate that bridges to the truck), which stays clear for loading. Since correction L1 it starts
+	-- behind the kit line, at least 0.45 in from the leveller, and keeps inside its lane's paint
+	-- (x -340.55..-335.15; laid out from the pieces' measured footprints, each at least 0.1 apart).
+	-- Dock 1, returns in: chair stacks, glass racks and a road case back from an event, a tent kit
+	-- (the walk past the returns washer keeps 4.4 to the washer)
+	prop(sl, "tentPallet", V(-338.89, F, -673.25), V(1, 0, 0), nil, "solid")
+	for _, p in { { -339.63, -670.1 }, { -339.63, -668.0 }, { -337.79, -670.1 } } do prop(sl, "chairStack", V(p[1], F, p[2]), V(0, 0, 1), nil, "solid") end
+	EK.crateStack(sl, V(-336.2, F, -674.3), V(1, 0, 0), 4, "glass")
+	EK.crateStack(sl, V(-336.2, F, -672.25), V(1, 0, 0), 3, "glass")
+	EK.roadCase(sl, V(-337.12, F, -667.98), V(0, 0, 1), "UPLIGHTS")
 	-- dock 2, load-out: the morning's wedding (chairs, tables, glassware, crates; its arch and festoon
 	-- lighting go by van, so they wait in the van bay)
-	prop(sl, "tableCart", V(-339.65, F, -686.0), V(1, 0, 0), nil, "solid")
-	EK.crateStack(sl, V(-339.65, F, -680.6), V(1, 0, 0), 4, "glass")
-	prop(sl, "chairCart", V(-336.75, F, -688.0), V(1, 0, 0), nil, "solid")
-	prop(sl, "chairCart", V(-336.75, F, -685.2), V(1, 0, 0), nil, "solid")
-	EK.crateStack(sl, V(-336.75, F, -681.6), V(1, 0, 0), 4, "dish")
+	prop(sl, "tableCart", V(-339.35, F, -686.1), V(1, 0, 0), nil, "solid")
+	EK.crateStack(sl, V(-339.5, F, -681.7), V(1, 0, 0), 4, "glass")
+	prop(sl, "chairCart", V(-336.6, F, -688.2), V(1, 0, 0), nil, "solid")
+	prop(sl, "chairCart", V(-336.6, F, -685.9), V(1, 0, 0), nil, "solid")
+	EK.crateStack(sl, V(-336.4, F, -683.6), V(1, 0, 0), 4, "dish")
 	-- dock 3, load-out: the business forum (stage decks, a dance floor, the sound and screen cases)
-	prop(sl, "stageCart", V(-338.9, F, -701.8), V(1, 0, 0), nil, "solid")
-	prop(sl, "danceCart", V(-339.85, F, -697.9), V(1, 0, 0), nil, "solid")
-	EK.roadCase(sl, V(-336.85, F, -697.8), V(1, 0, 0), "AUDIO")
-	EK.roadCase(sl, V(-339.85, F, -694.6), V(1, 0, 0), "SCREEN")
+	prop(sl, "stageCart", V(-338.73, F, -701.08), V(1, 0, 0), nil, "solid")
+	prop(sl, "danceCart", V(-336.0, F, -702.0), V(1, 0, 0), nil, "solid")
+	EK.roadCase(sl, V(-339.52, F, -697.16), V(1, 0, 0), "AUDIO")
+	EK.roadCase(sl, V(-336.22, F, -696.46), V(1, 0, 0), "SCREEN")
 	-- the van bay: will-call orders ready by the van door (the 40th's cocktail set)
 	local vb = station(WB.model(m, "VanBay"), "VanBay", 1, "VanBay")
 	paint(vb, V(WH.x0 + 1, 0, -726.8), V(-335, 0, -726.8), 0.3, YPAINT, F)
@@ -1670,6 +1674,19 @@ function ER.warehouse()
 	end
 	K.forklift(fk, CFrame.lookAt(V(-290.2, F, -686.8), V(-300, F, -686.8)), { colour = PLUM_C })
 	R(fk, "Charger", -286.4, -690.6, -285.2, -689, F, F + 3.6, { color = rgb(60, 64, 70), finish = Build.Finish.Metal })
+
+	-- (2026-12-17, correction L2) marked walkways, green, with white zebra bars where forklifts cross:
+	-- from the showroom door along the main aisle's north side to the docks (bars across the approach
+	-- to dock 3's lane and the storage aisle's mouth); from the staff door west to the wash bay, with
+	-- a branch to the rear door; and a crossing of the main aisle between the two, by the wash bay
+	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	local wk = WB.model(m, "Walkway")
+	for _, s in { { -334.25, -700.2, -285.0, -698.6 }, { -286.6, -698.6, -285.0, -694.0 }, { -312.4, -672.4, -285.0, -670.8 },
+		{ -298.8, -670.8, -297.2, -665.0 }, { -314.0, -698.6, -312.4, -670.8 } } do
+		R(wk, "Walk", s[1], s[2], s[3], s[4], F, F + 0.02, GREEN_WALK)
+	end
+	for x = -333.75, -316.75, 1.0 do R(wk, "Zebra", x - 0.25, -700.0, x + 0.25, -698.8, F + 0.02, F + 0.03, PAINT) end
+	for z = -698.1, -686.1, 1.0 do R(wk, "Zebra", -313.8, z - 0.25, -312.6, z + 0.25, F + 0.02, F + 0.03, PAINT) end
 
 	-- storage: the crate rack and the tent-kit rack (aisle 13 between), chair stacks, table carts,
 	-- staging and dance floors, the arches, cocktail tables

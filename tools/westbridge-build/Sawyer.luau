@@ -1507,14 +1507,27 @@ function SW.warehouse()
 		station(st, "Staging", i, "Warehouse", { Dock = i })
 		board(sg, "Sign", STORE.x1 - 1.1, c - 3, STORE.x1 - 1.05, c + 3, 13.0, 14.4, OCHRE, { "W" }, name, SLATE_T, 40)
 	end
-	for k = 0, 1 do -- loads waiting at the outbound lane (job-site deliveries)
-		local z = DOCKS[1] - 2.2
-		local x = SX0 + 0.8 + k * 3.9
-		K.pallet(sg, CFrame.new(x + 2, FLOOR, z + 2))
-		WB.rect(sg, "Load", x + 0.2, z + 0.4, x + 3.8, z + 3.6, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(2.2, 3.6), k == 0 and LUMBER.side or WRAP)
+	-- (2026-12-17, warehouse corrections W2 and W3) Two marked places in each lane, off the dock
+	-- leveler: 1.4 apart, their centres 2.4 either side of the lane's centre, 0.4 in from the leveler
+	-- (white: a back line and the line between them). The job-site loads wait in dock 1's places, the
+	-- cement just taken off the box truck in one of dock 2's; the pallet jack in its own spot.
+	local PX1 = INNER.x1 - 6.4 -- the places' leveler side (the levelers run x INNER.x1 - 6 .. INNER.x1)
+	for _, c in DOCKS do
+		WB.rect(sg, "PlaceLine", PX1 - 4.35, c - 4.2, PX1 - 4.2, c + 4.2, FLOOR, FLOOR + 0.02, PAINT)
+		WB.rect(sg, "PlaceLine", PX1 - 4.2, c - 0.075, PX1, c + 0.075, FLOOR, FLOOR + 0.02, PAINT)
 	end
-	prop(sg, "SawyerCementPallet", V(SX0 + 6, FLOOR, DOCKS[2]), V(1, 0, 0), nil, "solid", 4.0)
-	K.palletJack(sg, CFrame.lookAt(V(SX0 + 10.5, FLOOR, DOCKS[2] + 3.0), V(SX0 + 4, FLOOR, DOCKS[2] + 3.0)), { colour = rgb(59, 70, 78) })
+	for k = 0, 1 do -- loads waiting at the outbound lane (job-site deliveries)
+		local cz, x = DOCKS[1] + (k == 0 and -2.4 or 2.4), PX1 - 4.0
+		K.pallet(sg, CFrame.new(x + 2, FLOOR, cz))
+		WB.rect(sg, "Load", x + 0.2, cz - 1.6, x + 3.8, cz + 1.6, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(2.2, 3.6), k == 0 and LUMBER.side or WRAP)
+	end
+	prop(sg, "SawyerCementPallet", V(PX1 - 2.0, FLOOR, DOCKS[2] - 2.4), V(0, 0, 1), nil, "solid", 4.0)
+	-- the pallet jack's spot: south of dock 1's lane, clear of it and of the walkway from the staff door
+	local JZ = DOCKS[1] + 6.4
+	K.palletJack(sg, CFrame.lookAt(V(INNER.x1 - 3.1, FLOOR, JZ), V(SX0, FLOOR, JZ)), { colour = rgb(59, 70, 78) })
+	for _, s in { { INNER.x1 - 7.6, JZ - 1.45, INNER.x1 - 0.9, JZ - 1.3 }, { INNER.x1 - 7.6, JZ + 1.3, INNER.x1 - 0.9, JZ + 1.45 }, { INNER.x1 - 7.6, JZ - 1.3, INNER.x1 - 7.45, JZ + 1.3 }, { INNER.x1 - 1.05, JZ - 1.3, INNER.x1 - 0.9, JZ + 1.3 } } do
+		WB.rect(sg, "JackSpotLine", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, YPAINT)
+	end
 	local ps = WB.model(m, "ParcelShelf")
 	station(ps, "ParcelShelf", 1, "Warehouse", { For = "Bicycle collections" })
 	for _, x in { STORE.x1 - 10, STORE.x1 - 2.4 } do WB.rect(ps, "Post", x, INNER.z0, x + 0.2, INNER.z0 + 1.6, FLOOR, FLOOR + 6.8, SLATEM) end
@@ -1529,18 +1542,25 @@ function SW.warehouse()
 	end
 	board(ps, "Sign", STORE.x1 - 10, INNER.z0 + 0.02, STORE.x1 - 2.2, INNER.z0 + 0.1, FLOOR + 7.2, FLOOR + 8.4, OCHRE, { "S" }, "PARCELS · BIKE COLLECTIONS", SLATE_T, 40)
 	servicePoint(m, STORE.x1 - 10, INNER.z0, STORE.x1 - 1, -844.5, "BikeCollections")
-	-- the forklift bay at the aisle's south end, out of the lanes; the forklift; a walkway from the
-	-- staff door across the aisle to the showroom door
+	-- the forklift bay between the dock doors (2026-12-17, correction W1: it stood in rack 1's working
+	-- aisle): 5 wide between the two lanes, its mouth line in line with theirs; the forklift backed
+	-- in, forks lowered towards the aisle, 0.5 inside the lanes' lines; its sign between the lanes'
 	local fb = WB.model(m, "ForkliftBay")
-	for _, s in { { -477, -823, -468, -822.7 }, { -477, -823, -476.7, -811.4 }, { -468.3, -823, -468, -811.4 } } do
-		WB.rect(fb, "BayLine", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, YPAINT)
-	end
-	K.forklift(fb, CFrame.lookAt(V(-472.5, FLOOR, -816.3), V(-472.5, FLOOR, -823)), { colour = rgb(201, 139, 38) })
-	board(fb, "Sign", -476.6, INNER.z1 - 0.1, -468.4, INNER.z1 - 0.02, 9.0, 10.2, OCHRE, { "N" }, "FORKLIFT BAY", SLATE_T, 50)
+	local BZ = (DOCKS[1] + DOCKS[2]) / 2
+	WB.rect(fb, "BayLine", SX0, BZ - 2.5, SX0 + 0.3, BZ + 2.5, FLOOR, FLOOR + 0.02, YPAINT)
+	K.forklift(fb, CFrame.lookAt(V(INNER.x1 - 5.35, FLOOR, BZ), V(SX0, FLOOR, BZ)), { colour = rgb(201, 139, 38) })
+	board(fb, "Sign", STORE.x1 - 1.1, BZ - 1.9, STORE.x1 - 1.05, BZ + 1.9, 13.0, 14.2, OCHRE, { "W" }, "FORKLIFT BAY", SLATE_T, 50)
+	-- the walkway from the staff door across the aisle to the showroom door (0.6 off the lanes'
+	-- lines since 2026-12-17), with white zebra bars where forklifts cross it: in front of dock 1's
+	-- lane and the forklift bay, and across rack 1's aisle. Two more (W3): along the order pickup
+	-- cage to its gate, and from the ground-level door along the parcel shelf.
 	local wk = WB.model(m, "Walkway")
-	for _, s in { { -467.6, -814.4, STORE.x1 - 1, -812.2 }, { -467.6, -831.8, -465.6, -814.4 }, { SPLIT + 0.5, -831.8, -467.6, -829.6 } } do
+	for _, s in { { -467.6, -814.4, STORE.x1 - 1, -812.2 }, { -467.6, -831.8, SX0 - 0.6, -814.4 }, { SPLIT + 0.5, -831.8, -467.6, -829.6 },
+		{ -477.2, -841.0, -475.6, -831.8 }, { -462.0, -851.0, INNER.x1, -849.4 } } do
 		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
 	end
+	for z = -831.3, -819.0, 1.0 do WB.rect(wk, "Zebra", -467.4, z - 0.25, SX0 - 0.8, z + 0.25, FLOOR + 0.02, FLOOR + 0.03, PAINT) end
+	for x = -477.0, -468.0, 1.0 do WB.rect(wk, "Zebra", x - 0.25, -831.6, x + 0.25, -829.8, FLOOR + 0.02, FLOOR + 0.03, PAINT) end
 	-- the warehouse's high-bay lights (3)
 	for _, p in { { -470, -846 }, { -470, -830 }, { -460, -821 } } do
 		local f = WB.rect(m, "HighBay", p[1] - 1, p[2] - 1, p[1] + 1, p[2] + 1, 18.0, 18.4, NEON)

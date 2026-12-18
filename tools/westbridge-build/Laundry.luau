@@ -648,6 +648,13 @@ end
 function SL.interior()
 	local m = section("Interior")
 	local r = Random.new(6)
+	-- (2026-12-17, corrections S1 and S2) two marked staging places in each dock lane (white: a back
+	-- line and the line between them): 1.4 apart, their centres 2.4 either side of the lane's centre,
+	-- 0.6 in from the leveler (the levelers run x -347 .. -341); the back line 0.75 inside the mouth
+	local function places(parent, c)
+		WB.rect(parent, "PlaceLine", -336.2, c - 4.2, -336.05, c + 4.2, FLOOR, FLOOR + 0.02, L.paint)
+		WB.rect(parent, "PlaceLine", -340.4, c - 0.075, -336.2, c + 0.075, FLOOR, FLOOR + 0.02, L.paint)
+	end
 	-- the barrier wall: the soiled side north, the clean side south; the only ways through are the
 	-- washers and a staff door with a hand-wash station. Partitions for the boiler and staff rooms.
 	-- The washers pass through the wall rather than through openings cut in it: the wall runs on
@@ -682,6 +689,7 @@ function SL.interior()
 	local so = WB.model(m, "SoiledSide")
 	for _, z in { DOCKS[1] - 4.5, DOCKS[1] + 4.5 } do WB.rect(so, "LaneLine", B.x0 + 1, z - 0.15, -335, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 	WB.rect(so, "LaneLine", -335.3, DOCKS[1] - 4.5, -335, DOCKS[1] + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
+	places(so, DOCKS[1]) -- the carts and bags coming off the truck
 	station(WB.rect(so, "Scale", -334, -522, -330, -518, FLOOR, FLOOR + 0.15, { color = rgb(128, 130, 132), finish = { material = Enum.Material.DiamondPlate } }), "Scale", 1, "Soiled")
 	WB.rect(so, "ScalePost", -329.7, -522, -329.5, -521.8, FLOOR, FLOOR + 4.2, DARK)
 	local sd = WB.rect(so, "ScaleDisplay", -329.9, -522.2, -329.3, -521.6, FLOOR + 4.2, FLOOR + 5.0, DARK)
@@ -770,14 +778,17 @@ function SL.interior()
 		local c = DOCKS[i]
 		for _, z in { c - 4.5, c + 4.5 } do WB.rect(sg, "LaneLine", B.x0 + 1, z - 0.15, -335, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 		WB.rect(sg, "LaneLine", -335.3, c - 4.5, -335, c + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
-		local px = -344.3 -- (clearance) just inside the strip curtain, so the forklift lines up behind it clear of the ironer
-		K.pallet(sg, CFrame.new(px, FLOOR, c) * CFrame.Angles(0, math.pi / 2, 0))
-		for _, dz in { -1.0, 1.0 } do
-			for _, dx in { -0.95, 0.95 } do
-				WB.rect(sg, "Bale", px + dx - 0.85, c + dz - 0.9, px + dx + 0.85, c + dz + 0.9, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(3.0, 3.8), LOADS[r:NextInteger(1, #LOADS)])
+		-- (2026-12-17, correction S1: the pallet and the cart stood on the leveler, blocking the door)
+		-- the wrapped pallet waits in the first place, the clean cart in the second
+		places(sg, c)
+		local px, pz = -338.4, c - 2.4
+		K.pallet(sg, CFrame.new(px, FLOOR, pz))
+		for _, dz in { -0.85, 0.85 } do
+			for _, dx in { -1.0, 1.0 } do
+				WB.rect(sg, "Bale", px + dx - 0.9, pz + dz - 0.8, px + dx + 0.9, pz + dz + 0.8, FLOOR + 0.5, FLOOR + 0.5 + r:NextNumber(3.0, 3.8), LOADS[r:NextInteger(1, #LOADS)])
 			end
 		end
-		station(cart(sg, px, c + 3.3, true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") -- beside the pallet, clear of the hand-wash door
+		station(cart(sg, px, c + 2.4, true, BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean")
 	end
 	sign(sg, B.x0 + 1.05, -503.5, B.x0 + 1.25, -491.5, 13.0, 14.4, Enum.NormalId.Right, "OUTBOUND · BRIGHTWATER LINEN")
 	local wr = station(WB.model(sg, "StretchWrapper"), "StretchWrapper", 1, "Clean")
@@ -790,8 +801,19 @@ function SL.interior()
 	-- the forklift bay along the south wall, clear of the staff door: the forklift faces the docks
 	WB.rect(sg, "BayLine", -342, -485.4, -329, -485.1, FLOOR, FLOOR + 0.02, L.yellow)
 	WB.rect(sg, "BayLine", -342.3, -485.4, -342, B.z1 - 1, FLOOR, FLOOR + 0.02, L.yellow)
-	K.forklift(sg, CFrame.lookAt(V(-335.5, FLOOR, -482.2), V(-360, FLOOR, -482.2)), { colour = rgb(30, 80, 162) })
+	-- (2026-12-17) 0.1 further east, so it stands 0.5 inside the bay's west line (it was 0.4)
+	K.forklift(sg, CFrame.lookAt(V(-335.4, FLOOR, -482.2), V(-360, FLOOR, -482.2)), { colour = rgb(30, 80, 162) })
 	sign(sg, -339.5, B.z1 - 1.2, -334.5, B.z1 - 1.0, 9.0, 10.8, Enum.NormalId.Front, "FORKLIFT\nPARKING", SAFETY, rgb(26, 26, 28))
+	-- (2026-12-17, correction S2) marked walkways, green: on the clean side from the office door
+	-- through the folding area and along the aisle between the dryers and the ironer; on the soiled
+	-- side along the aisle between the sorting tables and the washers' loading doors. Neither crosses
+	-- a forklift route. (The two staff doors by the docks open beside the dock lanes, with only the
+	-- forklift's way east of the lanes to reach them: a walkway there needs a layout change)
+	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	local wk = WB.model(m, "Walkway")
+	for _, s in { { -270.8, -499.8, -268.3, -495.0 }, { -300.9, -499.8, -270.8, -498.2 }, { -300.9, -498.2, -299.3, -495.0 }, { -330.0, -495.0, -299.3, -493.4 }, { -329.5, -519.2, -295.0, -517.6 } } do
+		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
+	end
 	-- lights: high bays over the soiled side, the docks, folding and packing; under the monitor
 	local lt = WB.model(m, "Lights")
 	local hang = EAVE - 0.6 -- the deck's underside

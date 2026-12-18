@@ -753,12 +753,17 @@ function Produce.interior()
 	WB.rect(wh, "StagingLine", -480.15, B.z0 + 1, -479.85, FRONT.z0 - 1, FLOOR, FLOOR + 0.02, L.yellow)
 	-- dock staging: a lane marked in front of each door, loads waiting at the open docks
 	local st = WB.model(wh, "Staging")
+	-- (2026-12-17, correction P3) two marked places in each lane (white: a back line and the line
+	-- between them): 1.4 apart, their centres 2.4 either side of the lane's centre, 1.0 in from the
+	-- leveler (the levelers run x -459 .. -453). The loads wait in the places of docks 1 and 2
 	for i, c in DOCKS do
 		for _, z in { c - 4.5, c + 4.5 } do WB.rect(st, "LaneLine", -466, z - 0.15, B.x1 - 1, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 		WB.rect(st, "LaneLine", -466.3, c - 4.5, -466, c + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
+		WB.rect(st, "PlaceLine", -464.35, c - 4.2, -464.2, c + 4.2, FLOOR, FLOOR + 0.02, L.paint)
+		WB.rect(st, "PlaceLine", -464.2, c - 0.075, -460, c + 0.075, FLOOR, FLOOR + 0.02, L.paint)
 		if i <= 2 then
-			floorLoad(st, r, -464, c - 4.0, -460, c - 0.2)
-			floorLoad(st, r, -464, c + 0.2, -460, c + 4.0)
+			floorLoad(st, r, -464, c - 4.1, -460, c - 0.7)
+			floorLoad(st, r, -464, c + 0.7, -460, c + 4.1)
 		end
 	end
 	-- (12.3 review) the shared forklift and pallet jack (CPKit; decorative until forklift work arrives)
@@ -768,7 +773,13 @@ function Produce.interior()
 	local ps = WB.rect(st, "ParkingSign", -453.2, -518.1, -453.0, -514.9, 8.8, 10.6, { color = rgb(234, 178, 28) })
 	WB.signText(ps, Enum.NormalId.Left, "FORKLIFT\nPARKING", BRAND, rgb(26, 26, 28), 40)
 	CPKit.forklift(st, CFrame.lookAt(V(-459.95, FLOOR, -516.5), V(-440, FLOOR, -516.5)))
-	CPKit.palletJack(st, CFrame.lookAt(V(-470, FLOOR, -529), V(-460, FLOOR, -529)))
+	-- (2026-12-17, correction P3) the pallet jack in its own marked spot by the wall between docks 1
+	-- and 2 (it stood in the cross aisle), its forks to the aisle, 0.4 clear of both lanes' lines
+	local JZ = (DOCKS[1] + DOCKS[2]) / 2
+	CPKit.palletJack(st, CFrame.lookAt(V(-456.1, FLOOR, JZ), V(-466, FLOOR, JZ)))
+	for _, s in { { -460.6, JZ - 1.45, -453.9, JZ - 1.3 }, { -460.6, JZ + 1.3, -453.9, JZ + 1.45 }, { -460.6, JZ - 1.3, -460.45, JZ + 1.3 }, { -454.05, JZ - 1.3, -453.9, JZ + 1.3 } } do
+		WB.rect(st, "JackSpotLine", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, L.yellow)
+	end
 	CPKit.palletStack(st, CFrame.new(-476, FLOOR, -540.8), 6) -- empty pallets against the north wall
 	-- the sorting line: two tables of crates and a roller conveyor
 	local so = WB.model(wh, "Sorting")
@@ -781,8 +792,25 @@ function Produce.interior()
 		Scene.place(so, kind, CFrame.new(-479 + k * 2.6, 3.6, -494) * CFrame.Angles(0, r:NextNumber(-0.2, 0.2), 0))
 	end
 	for x = -477.5, -469, 3 do crate(so, r, V(x, 3.35, -497.4)) end
-	WB.rect(so, "Scale", -466, -495, -464, -493, FLOOR, FLOOR + 0.3, METAL)
-	WB.rect(so, "ScaleDisplay", -465.2, -495.2, -464.8, -494.8, FLOOR + 0.3, 4.6, DARK)
+	-- (2026-12-17, correction P2) the floor scale by the table's south side: it stood in door 4's lane,
+	-- leaving the lane 5.0 deep before it; the lane is now clear for its full 13
+	WB.rect(so, "Scale", -469, -491.9, -467, -489.9, FLOOR, FLOOR + 0.3, METAL)
+	WB.rect(so, "ScaleDisplay", -468.2, -492.1, -467.8, -491.7, FLOOR + 0.3, 4.6, DARK)
+	-- (2026-12-17, correction P1) marked walkways, green, with white zebra bars where forklifts cross:
+	-- from the west staff door along the front block's wall, past the order-pickup hall's doorway, to
+	-- the sorting line (bars where forklifts turn at the racks' west end); and from the north staff
+	-- door along the north wall to the dock wall, 0.65 from lane 1 (bars across the cross aisle)
+	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	local wk = WB.model(wh, "Walkway")
+	for _, s in { { -550.9, -492.7, -481.0, -491.1 }, { -550.9, -500.0, -549.3, -492.7 }, { -470.0, -542.9, -453.1, -541.3 } } do
+		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
+	end
+	for k = 0, 6 do
+		local x, z = -550.4 + k, -499.5 + k
+		WB.rect(wk, "Zebra", x - 0.25, -492.5, x + 0.25, -491.3, FLOOR + 0.02, FLOOR + 0.03, L.paint)
+		WB.rect(wk, "Zebra", -550.7, z - 0.25, -549.5, z + 0.25, FLOOR + 0.02, FLOOR + 0.03, L.paint)
+	end
+	for k = 0, 3 do WB.rect(wk, "Zebra", -469.75 + k, -542.7, -469.25 + k, -541.5, FLOOR + 0.02, FLOOR + 0.03, L.paint) end
 	-- the van and courier bay: a marked bay, courier bikes, the packing bench
 	local vb = WB.model(m, "VanBay")
 	WB.rect(vb, "BayLine", -474, VAN.z0 - 0.15, B.x1 - 1, VAN.z0 + 0.15, FLOOR, FLOOR + 0.02, L.yellow)

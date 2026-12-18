@@ -665,24 +665,48 @@ function KF.interior()
 	for x = -517, -483, 6 do -- hatching
 		WB.rect(wh, "WalkwayMark", x - 1.2, -570, x + 1.2, -569, FLOOR, FLOOR + 0.02, walkLine)
 	end
+	-- (2026-12-17, correction K2) more marked walkways, green, with white zebra bars where forklifts
+	-- cross: from the north staff door down the passage beside the cold store and the office block to
+	-- the south walkway (bars across the ends of the three aisles and the way into the cold store);
+	-- a branch along the office block to its warehouse door; and a crossing of the cross aisle from
+	-- the south walkway to the fleet bay
+	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	local wk = WB.model(wh, "Walkway")
+	for _, s in { { -519.9, -640.9, -518.3, -571.7 }, { -530.0, -598.7, -519.9, -597.1 }, { -479.7, -569.4, -466.6, -567.8 } } do
+		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
+	end
+	local function zebraZ(z0, n) for k = 0, n - 1 do WB.rect(wk, "Zebra", -519.7, z0 + k - 0.25, -518.5, z0 + k + 0.25, FLOOR + 0.02, FLOOR + 0.03, L.paint) end end
+	zebraZ(-636.1, 12) -- aisle 1's end
+	zebraZ(-615.1, 18) -- aisle 2's end and the way into the cold store
+	zebraZ(-594.1, 12) -- aisle 3's end
+	for k = 0, 9 do WB.rect(wk, "Zebra", -529.75 + k, -598.5, -529.25 + k, -597.3, FLOOR + 0.02, FLOOR + 0.03, L.paint) end
+	for k = 0, 12 do WB.rect(wk, "Zebra", -479.45 + k, -569.2, -478.95 + k, -568.0, FLOOR + 0.02, FLOOR + 0.03, L.paint) end
 	-- dock staging: a lane marked in front of each door, loads waiting at the open docks
 	local st = WB.model(wh, "Staging")
+	-- (2026-12-17, correction K3) two marked places in each lane (white: a back line and the line
+	-- between them): 1.4 apart, their centres 2.4 either side of the lane's centre, 1.0 in from the
+	-- leveler (the levelers run x -459 .. -453). The loads wait in the places of docks 2 and 3
 	for i, c in DOCKS do
 		for _, z in { c - 4.5, c + 4.5 } do WB.rect(st, "LaneLine", -466, z - 0.15, B.x1 - 1, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 		WB.rect(st, "LaneLine", -466.3, c - 4.5, -466, c + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
+		WB.rect(st, "PlaceLine", -464.35, c - 4.2, -464.2, c + 4.2, FLOOR, FLOOR + 0.02, L.paint)
+		WB.rect(st, "PlaceLine", -464.2, c - 0.075, -460, c + 0.075, FLOOR, FLOOR + 0.02, L.paint)
 		if i == 2 then
-			floorLoad(st, r, -464, c - 4.0, -460, c - 0.2)
-			floorLoad(st, r, -464, c + 0.2, -460, c + 4.0)
+			floorLoad(st, r, -464, c - 4.1, -460, c - 0.7)
+			floorLoad(st, r, -464, c + 0.7, -460, c + 4.1)
 		elseif i == 3 then
-			floorLoad(st, r, -464, c - 4.0, -460, c - 0.2, COLD_LOADS)
+			floorLoad(st, r, -464, c - 4.1, -460, c - 0.7, COLD_LOADS)
 		end
 	end
-	-- the forklift bay at the cross aisle's north end, beside the first rack (clear of aisle 1's mouth
-	-- and dock 1's lane); the forklift parked forks-down toward the rack end
-	WB.rect(st, "BayLine", -480, -636.95, -466.3, -636.65, FLOOR, FLOOR + 0.02, L.yellow)
-	local ps = WB.rect(st, "ParkingSign", -477.5, B.z0 + 1, -472.5, B.z0 + 1.2, 9.0, 10.8, SAFETY)
-	WB.signText(ps, Enum.NormalId.Back, "FORKLIFT\nPARKING", SANS, rgb(26, 26, 28), 40)
-	K.forklift(st, CFrame.lookAt(V(-473.6, FLOOR, -638.9), V(-490, FLOOR, -638.9)))
+	-- the forklift bay between dock 4 and the fleet bay (2026-12-17, correction K1: it was at the
+	-- cross aisle's north end, its rear in the way into dock 1's lane): between dock 4's lane line and
+	-- the fleet bay's line, its own mouth line in line with the lanes'; the forklift 1.15 inside the
+	-- lines, forks to the wall, both doors clear
+	local FZ = (DOCKS[4] + 4.5 + FLEET.z0 - 1) / 2
+	WB.rect(st, "BayLine", -466.3, DOCKS[4] + 4.5, -466, FLEET.z0 - 1, FLOOR, FLOOR + 0.02, L.yellow)
+	local ps = WB.rect(st, "ParkingSign", B.x1 - 1.2, FZ - 1.85, B.x1 - 1, FZ + 1.85, 9.0, 10.8, SAFETY)
+	WB.signText(ps, Enum.NormalId.Left, "FORKLIFT\nPARKING", SANS, rgb(26, 26, 28), 40)
+	K.forklift(st, CFrame.lookAt(V(-459.95, FLOOR, FZ), V(-440, FLOOR, FZ)))
 	-- the fleet bay inside the ground-level door: a marked bay, orders staged, the pallet jack
 	local fb = WB.model(wh, "FleetBay")
 	WB.rect(fb, "BayLine", -466, FLEET.z0 - 1.15, B.x1 - 1, FLEET.z0 - 0.85, FLOOR, FLOOR + 0.02, L.yellow)

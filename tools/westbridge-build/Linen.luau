@@ -741,6 +741,15 @@ function LN.interior()
 	-- the walkway along the front block (green-edged), office door to both staff doors
 	local walkLine = { color = rgb(70, 150, 96), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
 	WB.rect(wh, "WalkwayLine", RACK.a1 + 1.4, B.z0 + 1, RACK.a1 + 1.7, B.z1 - 1, FLOOR, FLOOR + 0.02, walkLine)
+	-- (2026-12-17, correction B1) the walkways marked green: along the front block between the two
+	-- staff doors, a branch to the front block's back door, and along the packing area to the fleet
+	-- bay, with white zebra bars where it passes the cross aisle's south end
+	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
+	local wk = WB.model(wh, "Walkway")
+	for _, s in { { -279.3, B.z0 + 1, -277.7, B.z1 - 1 }, { -277.7, -604.8, FRONT.x0 - 1, -603.2 }, { -321.0, -582.6, -279.3, -581.0 } } do
+		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
+	end
+	for k = 0, 11 do WB.rect(wk, "Zebra", -320.75 + k, -582.4, -320.25 + k, -581.2, FLOOR + 0.02, FLOOR + 0.03, L.paint) end
 	-- the soiled-linen room: its own walls and ceiling, a cart door with a strip curtain, the dock 1 lane
 	local so = WB.model(m, "SoiledRoom")
 	wall(so, "Panel", true, SOIL.x0, SOIL.x1, SOIL.z1 - 0.3, SOIL.z1, FLOOR, SOIL.h, {}, INWALL)
@@ -758,15 +767,20 @@ function LN.interior()
 	local sl = WB.rect(so, "LightPanel", -330.5, -621, -326.5, -619, SOIL.h - 0.08, SOIL.h, NEON)
 	light(sl, nil, 0.9, 18)
 	for _, x in { -333.8, -330.2, -326.6 } do cart(so, x, -627.6, true, BIN_SOILED, BAGS) end
-	for _, z in { -618.2, -613.8 } do cart(so, -327.6, z, false, BIN_SOILED, BAGS) end
+	for _, z in { -618.4, -613.6 } do cart(so, -327.6, z, false, BIN_SOILED, BAGS) end -- in dock 1's marked places
 	-- the clean lanes at docks 2 and 3, linen carts waiting behind the levelers; lane lines
 	local st = WB.model(m, "Dispatch")
 	for i, c in DOCKS do
 		for _, z in { c - 4.5, c + 4.5 } do WB.rect(st, "LaneLine", DOCKX + 1, z - 0.15, -323, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow) end
 		WB.rect(st, "LaneLine", -323.3, c - 4.5, -323, c + 4.5, FLOOR, FLOOR + 0.02, L.yellow)
+		-- (2026-12-17, correction B1) marked cart staging at each door (white): a line 0.4 in from the
+		-- leveler (the levelers run x -336 .. -330) and the line between the two places, their centres
+		-- 2.4 either side of the lane's centre; the carts clear of the lane's mouth line
+		WB.rect(st, "PlaceLine", -329.6, c - 4.35, -329.45, c + 4.35, FLOOR, FLOOR + 0.02, L.paint)
+		WB.rect(st, "PlaceLine", -329.45, c - 0.075, -323.3, c + 0.075, FLOOR, FLOOR + 0.02, L.paint)
 		if i > 1 then
-			for _, x in { -327.6, -324.4 } do
-				for _, dz in { -2.2, 2.2 } do cart(st, x, c + dz, false, BIN_CLEAN, STACKS[r:NextInteger(1, 2)]) end
+			for _, x in { -327.9, -324.7 } do
+				for _, dz in { -2.4, 2.4 } do cart(st, x, c + dz, false, BIN_CLEAN, STACKS[r:NextInteger(1, 2)]) end
 			end
 		end
 	end
@@ -779,7 +793,8 @@ function LN.interior()
 	WB.rect(fb, "BayLine", -321, -624.85, -309, -624.55, FLOOR, FLOOR + 0.02, L.yellow)
 	local ps = WB.rect(fb, "ParkingSign", -317.5, B.z0 + 1, -312.5, B.z0 + 1.2, 9.0, 10.8, SAFETY)
 	WB.signText(ps, Enum.NormalId.Back, "FORKLIFT\nPARKING", SANS, rgb(26, 26, 28), 40)
-	K.forklift(fb, CFrame.lookAt(V(-315.0, FLOOR, -627), V(-330, FLOOR, -627)), { colour = rgb(18, 112, 116) })
+	-- (2026-12-17) 0.25 further east: its fork tips stood 0.1 into the soiled room's wall
+	K.forklift(fb, CFrame.lookAt(V(-314.75, FLOOR, -627), V(-330, FLOOR, -627)), { colour = rgb(18, 112, 116) })
 	-- the packing area south of the racks: three tables, the hanging rail along the wall
 	local pa = WB.model(m, "PackArea")
 	for _, t in { { -307, -301 }, { -299, -293 }, { -291, -285 } } do packTable(pa, r, t[1], t[2], -586.2, -583.2) end
