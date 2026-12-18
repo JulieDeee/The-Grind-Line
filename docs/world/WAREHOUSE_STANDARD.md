@@ -44,8 +44,8 @@ so the overhead rule below allows for a mast up to 7.9 above the forks.
 | **Cross aisle** at the rack ends | 12 (unchanged) | 18 |
 | **Staging** in front of each dock door | Off the leveler. Two pallets side by side, 1.4 apart, their centres 2.4 either side of the lane's centre line, starting at least 0.4 in from the leveler. Nothing stands on a leveler or in a doorway | As listed. A loaded forklift sets a pallet down with the other place full keeping 0.95–1.25, and reaches each staged place from the rack aisle keeping 0.76–1.35 |
 | **Into a trailer** | **0.5** between a loaded forklift (or a pallet jack) and the walls | The pup, by forklift: 0.50. The box truck, by pallet jack: 0.75 |
-| **Trailer floor height** | Within about 1 of the dock floor, so a leveler can bridge it (about 12% slope) | The pup: 0.7 above (fine). The box truck: about 2.2 below (a concern, below) |
-| **Dock doors and levelers** | Doors 9 wide × 10.8 high, levelers 7.2 wide (unchanged) | As listed |
+| **Trailer floor height** | Within about 1 of the dock floor, so a leveler can bridge it (about 12% slope) | The pup: 0.7 above. The box truck (corrected 2026-12-17): 0.27 above at dock 1. Both fine |
+| **Dock doors and levelers** | Doors 9 wide × 10.8 high, levelers 7.2 wide (unchanged). The approved dock standard is below | As listed |
 | **Inside a trailer** | 8.4 wide; the lowered mast 0.5 under the roof | The pup: 8.4 wide, 8.75 high (the mast clears by 0.85) |
 | **Forklift bay** | Marked, with its charger, out of every lane, aisle and walkway. The parked forklift at least 0.5 inside its lines. Both dock doors usable with it parked | Between the two dock doors: sides 0.55 inside the lines, forks 0.75 behind the bay line, 0.52 from the charger's cable. Nothing on either leveler or doorway |
 | **Overhead** over aisles and 1.5 in front of every rack face | **8.5 above the top beam** (forks 0.15 over it, a mast up to 7.9 above the forks, about 0.45 to spare); **23.9** over the aisles in a three-level high bay (unchanged) | 11.6 above the top beam; 23.95 over the rack aisle (a light's lens), 23.8 over the staging lanes (a girder), 17.6 over the cross aisle (an aisle sign, beyond the rack ends) |
@@ -64,12 +64,24 @@ forklift loads the pup (dock 2).
    people. Its walkway (1.6) leaves a forklift 4.3, 0.2 a side, with nothing between. Either widen
    the ramp about 1.0 into the van bay for a guard-railed walkway (a layout change), or post a
    "one at a time" rule sign and a mirror. A stair isn't an option: the building is step-free.
-3. **The box truck's floor** is about 2.2 below the dock floor. That's too far for a leveler, for
-   both the pallet jack and the forklift. This is noted only: the approved fleet model is unchanged.
-   It matters when loading is built. The recommended fix, for approval, is in
-   [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 4: correct the truck (its box raised about 2.2
-   so its floor meets the docks, which are all one height), with tilting levelers, a liftgate
-   variant and ground-level van bays.
+3. ~~The box truck's floor~~: **settled 2026-12-17.** The draft's "2.2 below the dock" was a
+   measuring mistake (the bottom of the box mesh's bounding box, not its floor). The floor was
+   3.93, already level with the docks. The approved correction made the box taller from its floor
+   up instead of raising it: the floor is now 4.07, 0.27 above dock 1, and the roof 12.48
+   ([VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) sections 1.1 and 4).
+
+## 3a. Loading dock standards (approved 2026-12-17)
+
+The same standard is in [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 5, with the reasons.
+
+| Standard | Size |
+|---|---|
+| **New loading dock doors, minimum** | **9 wide × 10 high**, with a 7.2-wide dock plate |
+| **Preferred** | **9 × 10.8** (the Commerce Park standard, as at the academy) |
+| **Existing doors that work** | **Unchanged**: the older 9 × 10 doors (WB Produce, Keystone Foods, Brightwater Linen, Star Laundry, Sawyer), and Junction's and Lakeside's 8.4 × 10.6 roller doors |
+| **Dock height** | One height everywhere: about 3.85 above where trucks stand, as all 25 docks are built. No dock is changed |
+| **Dock plates** | Adjustable, tilting ±1 (about 12% over a 6-long plate) to bridge a vehicle's floor and the dock. The box truck stands 0.6 below to 0.3 above a dock, the pup 0.6–0.7 above. Built with loading gameplay; drawn flat until then |
+| **Ground-level loading** | Kept for vans, pickups and cargo bicycles: the van bays at WB Produce, Lakeside, Brightwater Linen, The Copper Spoon and the academy. Liftgate box trucks (approved for later) use them too |
 
 ## 4. Future forklift gameplay: approved for exploration, not built
 
@@ -84,7 +96,8 @@ none is built now:
 
 Notes for that milestone, from these checks:
 - The dock levelers are drawn flat. The pup's floor is 0.7 above the dock floor, so a leveler
-  should tilt up to it (about 12%).
+  should tilt up to it (about 12%). Adjustable dock plates are now the approved standard (3a).
+- The box truck's rear doors are drawn on its box and don't open yet. Loading needs a door part.
 - The pup at dock 2 has its rear doors closed, and its box is a mesh that is one-sided from inside.
   Loading needs the doors open and an inside surface.
 - The forklift model carries a propane tank but parks at a battery charger. Pick one.

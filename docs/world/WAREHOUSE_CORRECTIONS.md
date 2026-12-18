@@ -59,10 +59,10 @@ session edits that building's builder. The Motor Row session keeps this list.
 
 | # | Where | Change | Status |
 |---|---|---|---|
-| V1 | Sawyer Lumber, dock 2 | The 18.5-long box truck prop replaced with the corrected 26-ft box truck (its box raised about 2.2 so its floor meets the dock) | To do, once the corrected truck is built |
-| V2 | Sawyer Lumber | The 12-long pickup replaced with the standard pickup in Sawyer's colours | To do |
-| V3 | Lakeside Event Rentals, dock 3 | The 18.5-long box truck prop replaced with the corrected box truck | To do, once the corrected truck is built |
-| V4 | Junction Freight & Parcel, dock 3 | Its fleet box truck becomes the corrected box truck (the same model, updated in the asset store; Junction's Fleet section rebuilt) | To do, once the corrected truck is built |
+| V1 | Sawyer Lumber, dock 2 | The 18.5-long box truck prop replaced with the corrected 26-ft box truck (its box made taller from the floor up: the floor was already at the docks, and the "2.2 below" was a measuring mistake, VEHICLE_LIBRARY.md section 1.1) | **Done** in Grind Line Test (Sawyer Docks rebuilt): floor 0.31 below the dock. Waiting for the next save |
+| V2 | Sawyer Lumber | The 12-long pickup replaced with the standard pickup in Sawyer's colours | **Done** (Sawyer Yard rebuilt). Waiting for the next save |
+| V3 | Lakeside Event Rentals, dock 3 | The 18.5-long box truck prop replaced with the corrected box truck | **Done** (`EventRental.luau`, Lakeside Docks rebuilt), its approved livery redrawn for the longer box: floor 0.32 below the dock. Waiting for the next save |
+| V4 | Junction Freight & Parcel, dock 3 | Its fleet box truck becomes the corrected box truck (the same model, updated in the asset store; Junction's Fleet section rebuilt) | **Done** (no code change): floor 0.57 below the dock. Waiting for the next save. Optional: its rear tyres stand 0.13 into the pad (Junction's own lowering); `CPKit.settleVehicle` would fix it |
 
 ## Larger changes (proposed first, then built once you decide)
 

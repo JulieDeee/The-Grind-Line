@@ -6,6 +6,8 @@
 --   CPKit.palletStack(parent, cf, n)    n empty pallets stacked
 --   CPKit.wall, runs, onFace, cutOut, light, bollard, chair, bikeHoop, bike, rackRun
 --                                       the shared building pieces (12.3f), at the end
+--   CPKit.settleVehicle(v, facing)      stands a placed library vehicle on sloping ground (a
+--                                       truck well's ramp): its rear and front wheels both touch
 -- `cf` is the equipment's floor point, facing its forks' direction (-Z, as CFrame.lookAt gives).
 --
 -- Built for future gameplay (12.3 review: the forklift is to become drivable): each forklift is a
@@ -406,6 +408,54 @@ function K.rackRun(parent, o)
 		end
 	end
 	return m
+end
+
+-- Stands a placed vehicle on the ground under its wheels (docs/world/VEHICLE_LIBRARY.md, 2026-12-17):
+-- it turns the vehicle about the ground under its rearmost wheels until its frontmost wheels touch
+-- too (on a truck well's ramp, say), level across. Wheels are parts whose names contain "wheel",
+-- "tyre" or "tire"; `facing` is the vehicle's front (level). The ground is anything outside the
+-- vehicle that collides. Sets PitchDegrees; returns the pitch in degrees.
+function K.settleVehicle(v, facing)
+	local f = V(facing.X, 0, facing.Z).Unit
+	local side = f:Cross(V(0, 1, 0))
+	local rearW, frontW
+	for _, d in v:GetDescendants() do
+		local n = d.Name:lower()
+		if d:IsA("BasePart") and (n:find("wheel") or n:find("tyre") or n:find("tire")) then
+			if not rearW or d.Position:Dot(f) < rearW.Position:Dot(f) then rearW = d end
+			if not frontW or d.Position:Dot(f) > frontW.Position:Dot(f) then frontW = d end
+		end
+	end
+	if not rearW or rearW == frontW then return 0 end
+	local function half(p, dir)
+		local r = p.CFrame:VectorToObjectSpace(dir)
+		return 0.5 * (math.abs(r.X) * p.Size.X + math.abs(r.Y) * p.Size.Y + math.abs(r.Z) * p.Size.Z)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { v }
+	params.RespectCanCollide = true
+	local function ground(w)
+		local across, best = math.max(half(w, side) - 0.4, 0), -math.huge
+		for _, s in { -1, 0, 1 } do
+			local o = w.Position + side * (s * across) + V(0, half(w, V(0, 1, 0)), 0)
+			local hit = workspace:Raycast(o, V(0, -20, 0), params)
+			if hit then best = math.max(best, hit.Position.Y) end
+		end
+		return best > -math.huge and best or nil
+	end
+	local gR, gF = ground(rearW), ground(frontW)
+	if not (gR and gF) then return 0 end
+	local bR = rearW.Position.Y - half(rearW, V(0, 1, 0))
+	local bF = frontW.Position.Y - half(frontW, V(0, 1, 0))
+	local L = (frontW.Position - rearW.Position):Dot(f)
+	local a = math.atan2(gF - gR, L) - math.atan2(bF - bR, L)
+	local p = V(rearW.Position.X, bR, rearW.Position.Z)
+	local c = CFrame.lookAt(p, p + f)
+	v:PivotTo(CFrame.new(0, gR - bR, 0) * c * CFrame.Angles(a, 0, 0) * c:Inverse() * v:GetPivot())
+	local deg = math.floor(math.deg(a) * 10 + 0.5) / 10
+	v:SetAttribute("PitchDegrees", deg)
+	return deg
 end
 
 return K

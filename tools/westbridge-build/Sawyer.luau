@@ -31,8 +31,10 @@
 --              forklift bay, the parcel shelf, the service points.
 -- Game safety: no JobType anywhere; the ServicePoints use the new, inert PlaceId "SawyerLumber";
 -- workstations carry Station, StationNumber and Area for the jobs to come (attributes only: no
--- mechanics, pay or XP). Generated props: ServerStorage.GrindLineAssets Sawyer*, PickupTruck and
--- BoxTruck (the utility trailer is built from parts). The refinement pass (2026-12-16) added the
+-- mechanics, pay or XP). Generated props: ServerStorage.GrindLineAssets Sawyer* (the utility trailer
+-- is built from parts). Vehicles come from the master vehicle library (docs/world/VEHICLE_LIBRARY.md,
+-- 2026-12-17): the 26-ft box truck (AcademyBoxTruck) and the game's pickup in Sawyer's colours
+-- replaced the undersized PickupTruck and BoxTruck props, now retired. The refinement pass (2026-12-16) added the
 -- recognizable displays from TradeProducts (faucets, the sink, fittings, the pipe bin, cable spools,
 -- conduit, breaker panels, the switch board, power tools, toolboxes, hand tools), the drywall and
 -- insulation stacks and the natural heaps; it is shared with the trade businesses to come. Grind Line Test ONLY; see README.md: Sawyer.build("Site"), then Yard,
@@ -212,8 +214,61 @@ local function prop(parent, kind, at, facing, scale, mode, fit)
 	return m
 end
 
+local words
+
+-- The game's pickup (the master vehicle library's standard pickup: ReplicatedStorage.Vehicles.Pickup,
+-- 20.15 long), anchored, no seats or scripts, in Sawyer's slate with the name on its front doors in
+-- ochre; its rear bumper at `rearAt` (on the ground), its front facing `facing`. One invisible box
+-- collides.
+local function pickup(parent, rearAt, facing)
+	local vs = game:GetService("ReplicatedStorage"):FindFirstChild("Vehicles")
+	local src = vs and vs:FindFirstChild("Pickup")
+	if not src then
+		warn("[Sawyer] missing the game's pickup")
+		return nil
+	end
+	local v = src:Clone()
+	for _, d in v:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			if d:GetAttribute("Paint") then d.Color = SLATE.color end
+		elseif d:IsA("LuaSourceContainer") or d:IsA("VehicleSeat") or d:IsA("Seat") then
+			d:Destroy()
+		end
+	end
+	v:PivotTo(CFrame.lookAt(rearAt, rearAt + facing)) -- its pivot is its tyres' bottom
+	local cf, size = v:GetBoundingBox()
+	local back = (cf.Position - rearAt):Dot(facing) - size.Z / 2
+	v:PivotTo(v:GetPivot() - facing * back)
+	v.Name = "Pickup"
+	v:SetAttribute("Vehicle", "Standard pickup")
+	v:SetAttribute("Livery", "Sawyer Lumber & Building Supply")
+	v:SetAttribute("Operational", false)
+	v.Parent = parent
+	cf, size = v:GetBoundingBox()
+	local side = facing:Cross(V(0, 1, 0))
+	local col = Build.part(v, "PickupCollider", V(size.X - 1.3, size.Y - 1.0, size.Z - 0.6), cf * CFrame.new(0, 0.2, 0), { transparency = 1, collide = true, shadow = false })
+	col.CanQuery = false
+	for _, n in { "LF_door", "RF_door" } do
+		local door = v:FindFirstChild(n, true)
+		if door then
+			local out = (door.Position - cf.Position):Dot(side) > 0 and side or -side
+			local at = door.Position + out * (math.abs(door.CFrame:VectorToObjectSpace(out).X) * door.Size.X / 2 + 0.06) + V(0, 0.15, 0)
+			local card = Build.part(v, "DoorName", V(3.0, 1.3, 0.02), CFrame.lookAt(at, at + out), { transparency = 1, collide = false, shadow = false })
+			card.CanQuery = false
+			words(card, Enum.NormalId.Front, {
+				{ "SAWYER", OCHRE_T, 0.02, 0.62 },
+				{ "LUMBER & BUILDING SUPPLY", WHITE_T, 0.66, 0.98 },
+			}, 60)
+		end
+	end
+	return v
+end
+
 -- Lettering on a part's face: rows { text, colour, top, bottom (fractions), x0 =, x1 =, align = }.
-local function words(part, face, rows, pps)
+function words(part, face, rows, pps)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = face
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -826,10 +881,11 @@ function SW.yard()
 	local gb = R(gan, "Beam", gx - 0.6, LANE.z0 - 1.2, gx + 0.6, LANE.z1 + 1.2, 15.6, 17.6, OCHRE)
 	words(gb, FACE.W, { { "EXIT TO THE SERVICE ROAD · CLEARANCE 15 FT", SLATE_T, 0.12, 0.88 } }, 40)
 	words(gb, FACE.E, { { "NO ENTRY · ONE WAY", SLATE_T, 0.12, 0.88 } }, 40)
-	-- a customer's pickup and trailer loading decking at S2, the forklift beside it
+	-- Sawyer's pickup and trailer loading decking at S2, the forklift beside it (the pickup's rear
+	-- bumper at x -536.5, at the trailer's coupler)
 	local veh = WB.model(m, "Vehicles")
 	local pz = (LANE.fork + LANE.z1) / 2
-	prop(veh, "PickupTruck", V(-530.5, Y, pz), V(1, 0, 0), nil, "solid")
+	pickup(veh, V(-536.5, Y, pz), V(1, 0, 0))
 	-- the utility trailer, built from parts (its generation failed twice): a plank deck on a steel
 	-- frame, wheels under fenders, low side rails, the mesh ramp gate up, the A-frame tongue on the
 	-- pickup's hitch; decking already loaded
@@ -1099,8 +1155,22 @@ function SW.docks()
 	onFace(sd, FE, "Canopy", STAFFDOOR[1] - 0.6, STAFFDOOR[2] + 0.6, STAFFDOOR[3] + 0.4, STAFFDOOR[3] + 0.7, 0, 2.2, SLATEM)
 	local sds = onFace(sd, FE, "Sign", STAFFDOOR[1] + 0.3, STAFFDOOR[2] - 0.3, STAFFDOOR[3] + 1.0, STAFFDOOR[3] + 1.8, 0, 0.15, SLATE)
 	words(sds, FACE.E, { { "STAFF", CREAM_T, 0.1, 0.9 } }, 50)
-	-- a supplier's box truck backed onto dock 2 (receiving)
-	prop(m, "BoxTruck", V(WELL.x0 + 10.25, WELL.pad, DOCKS[2]), V(1, 0, 0), nil, "solid") -- rear on the bumpers
+	-- a supplier's box truck (the library's 26-ft box truck, plain white) backed onto dock 2
+	-- (receiving): its rear on the bumpers, its front wheels up the well's ramp
+	local bt = ASSETS and ASSETS:FindFirstChild("AcademyBoxTruck")
+	if bt then
+		local _, bs = bt:GetBoundingBox()
+		local truck = prop(m, "AcademyBoxTruck", V(WELL.x0 + 1.0 + bs.Z / 2, WELL.pad, DOCKS[2]), V(1, 0, 0), nil, "solid")
+		if truck then
+			truck.Name = "BoxTruck"
+			truck:SetAttribute("Asset", "AcademyBoxTruck")
+			truck:SetAttribute("Vehicle", "26-ft box truck")
+			truck:SetAttribute("Operational", false)
+			K.settleVehicle(truck, V(1, 0, 0))
+		end
+	else
+		warn("[Sawyer] missing the box truck")
+	end
 	-- the yard door on the north wall: rolled up, bollards, the convex mirror, an amber beacon, the
 	-- forklift-crossing blade sign for drivers heading east
 	local yd = WB.model(m, "YardDoor")

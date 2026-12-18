@@ -2272,7 +2272,7 @@ end
 --   require(kit.Academy).saveLibrary(game.ServerStorage.GrindLineAssets)
 local LIBRARY = {
 	{ "AcademyFleetVan", { "Fleet", "Van1" }, "Vehicle", "The game's van in the academy's livery (STUDENT DRIVER plates on both sides). Anchored, no seats or scripts" },
-	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "The 26-ft box truck (Class B), 30.8 long, in the academy's livery: a green band and lettering on both sides, STUDENT DRIVER on the back" },
+	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "The 26-ft box truck (Class B), 30.8 long and 12.5 high (cargo floor 4.1), in the academy's livery: a green band and lettering on both sides, STUDENT DRIVER on the back" },
 	{ "AcademyFleetRig", { "Fleet", "TractorTrailer1" }, "Vehicle", "The day cab and 28-ft pup (Class A), 39.5 long, in the academy's livery" },
 	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down counterbalanced forklift (CPKit.forklift): 3.9 wide, 10.85 long with its forks, mast 7.9 lowered; the body, mast and carriage are separate, so the forks can move later; opts.pallet = CPKit.PALLET_STANDARD carries a pallet the usual way round" },
 	{ "AcademyPalletJack", { "Warehouse", "PracticeLane", "PalletJack" }, "Warehouse", "Manual pallet jack (CPKit.palletJack)" },

@@ -893,7 +893,10 @@ The vans are the game's van. The rest are Studio-generated models in
 `ServerStorage.GrindLineAssets`:
 - `AcademyDayCab`, generated and scaled up 1.1;
 - `AcademyBoxTruck`, a generated box truck cut into its parts with its cargo box lengthened to 26,
-  its rear wheels moved back, and frame rails, mud flaps and a bumper added;
+  its rear wheels moved back, and frame rails, mud flaps and a bumper added. **Corrected
+  2026-12-17 (approved):** the box made 1.25 times as tall from its floor up (roof 10.65 → 12.48,
+  floor 3.93 → 4.07) and the rear frame rails moved inboard of the tyres. The Fleet was rebuilt
+  with it (208 parts; the academy 2,544). See [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 4;
 - `AcademyPup`, the 28-ft trailer: the generator only makes short, boxy shapes, so it's the box
   truck's white cargo box at 28 × 10 on its rear wheels, with the rails, suspension, landing gear,
   underride bar, reflective tape and tail lights built from parts;
@@ -1288,8 +1291,10 @@ warehouses, are in [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md).
 2. **The ramp between the van bay and the dock floor** is shared by forklifts and people: 4.3 left
    beside its walkway, 0.2 a side, with nothing between them. Widen it about 1.0 into the van bay
    for a guard-railed walkway (a layout change), or post a "one at a time" sign and a mirror.
-3. **The box truck's floor is about 2.2 below the dock floor.** That's more than a leveler bridges,
-   for the pallet jack too. Noted only: the approved fleet model is unchanged.
+3. ~~The box truck's floor~~: **settled 2026-12-17.** The "2.2 below" was a measuring mistake; the
+   floor was already level with the docks. The approved correction made the box taller (roof
+   12.48, floor 4.07, 0.27 above dock 1), and the Fleet was rebuilt with it. See
+   [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 4.
 
 **Saved for future towns:** `AcademyPallet`, `AcademyPalletRack` and `AcademyForklift` refreshed in
 `ServerStorage.GrindLineAssets` (`Academy.saveLibrary`), with their new descriptions. **Saved in

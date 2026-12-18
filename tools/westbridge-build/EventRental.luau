@@ -916,29 +916,45 @@ function ER.docks()
 
 	-- Lakeside's box truck backed onto dock 3 (its rear on the bumpers), in the approved livery: on the
 	-- white box LAKESIDE (bold, plum, letter-spaced) over EVENT RENTALS, a plum band along the bottom
-	-- with the range in warm white and a champagne pinstripe over it; the cab's doors plum (the truck
-	-- is one moulded piece, so the doors carry the cab's colour)
-	local truck = prop(m, "BoxTruck", V(x - 1.6 - 9.25, WELL.pad, DOCKS[3].z), V(-1, 0, 0), nil, "solid")
+	-- with the range in warm white and a champagne pinstripe over it; the cab's doors plum. The truck
+	-- is the library's 26-ft box truck (VEHICLE_LIBRARY.md: the 18.5-long prop it replaces is
+	-- retired, 2026-12-17). The livery is drawn on it standing level, then it is settled on the well
+	-- (rear wheels on the pad, front wheels up the ramp) with the livery on it.
+	local bt = "AcademyBoxTruck"
+	local src = game:GetService("ServerStorage"):FindFirstChild("GrindLineAssets")
+	src = src and src:FindFirstChild(bt)
+	local truck = src and prop(m, bt, V(x - 1.6 - src:GetExtentsSize().Z / 2, WELL.pad, DOCKS[3].z), V(-1, 0, 0), nil, "solid")
 	if truck then
+		truck.Name = "BoxTruck"
+		truck:SetAttribute("Asset", bt)
+		truck:SetAttribute("Vehicle", "26-ft box truck")
 		truck:SetAttribute("Livery", "Lakeside Event Rentals")
-		local tcf = truck:GetBoundingBox()
-		local tx, ty = tcf.Position.X, WELL.pad -- (its middle; the cab to the west; the pad under it)
-		livery(m, truck, DOCKS[3].z, {
-			{ name = "LiveryBand", x0 = tx - 3.3, x1 = tx + 8.9, y0 = ty + 3.6, y1 = ty + 5.05, pps = 30, rows = {
+		truck:SetAttribute("Operational", false)
+		local box = truck:FindFirstChild("CargoBox", true)
+		local _, ts = truck:GetBoundingBox()
+		local rear, ty = x - 1.6, WELL.pad -- (the cab to the west; the pad under it)
+		local bx0, bx1 = rear - (box and box.Size.Z or 26), rear -- the box, along x
+		local bm = (bx0 + bx1) / 2
+		local front = rear - ts.Z
+		livery(truck, truck, DOCKS[3].z, {
+			{ name = "LiveryBand", x0 = bx0 + 0.5, x1 = bx1 - 0.4, y0 = ty + 3.65, y1 = ty + 5.1, pps = 30, rows = {
 				{ fill = PLUM_C, y0 = 0, y1 = 1 },
-				{ "TENTS  ·  TABLES  ·  CHAIRS  ·  STAGING", WARM_C, y0 = 0.28, y1 = 0.74, x0 = 0.12, x1 = 0.88 },
+				{ "TENTS  ·  TABLES  ·  CHAIRS  ·  STAGING", WARM_C, y0 = 0.28, y1 = 0.74, x0 = 0.25, x1 = 0.75 },
 			} },
-			{ name = "LiveryPinstripe", x0 = tx - 3.3, x1 = tx + 8.9, y0 = ty + 5.2, y1 = ty + 5.34, pps = 30, rows = {
+			{ name = "LiveryPinstripe", x0 = bx0 + 0.5, x1 = bx1 - 0.4, y0 = ty + 5.25, y1 = ty + 5.39, pps = 30, rows = {
 				{ fill = CHAMP_C, y0 = 0, y1 = 1 },
 			} },
-			{ name = "LiveryName", x0 = tx - 2.8, x1 = tx + 8.4, y0 = ty + 7.3, y1 = ty + 10.5, pps = 40, rows = {
+			{ name = "LiveryName", x0 = bm - 8, x1 = bm + 8, y0 = ty + 6.55, y1 = ty + 11.12, pps = 40, rows = {
 				{ "L A K E S I D E", PLUM_C, y0 = 0.04, y1 = 0.6, font = BRAND },
 				{ "E V E N T   R E N T A L S", PLUM_C, y0 = 0.68, y1 = 0.94, x0 = 0.18, x1 = 0.82 },
 			} },
-			{ name = "LiveryCab", x0 = tx - 7.15, x1 = tx - 4.75, y0 = ty + 3.05, y1 = ty + 6.2, pps = 20, rows = {
+			{ name = "LiveryCab", x0 = front + 1.1, x1 = front + 3.9, y0 = ty + 3.3, y1 = ty + 6.0, pps = 20, rows = {
 				{ fill = PLUM_C, y0 = 0, y1 = 1 },
 			} },
 		})
+		K.settleVehicle(truck, V(-1, 0, 0))
+	else
+		warn("[EventRental] missing the box truck")
 	end
 
 	-- Lakeside's van in the VANS bay, backed up to the van door (the game's van, anchored, its seats
