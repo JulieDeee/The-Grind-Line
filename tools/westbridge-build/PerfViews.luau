@@ -49,6 +49,9 @@ local VIEWS = {
 	{ "Auto Service from Commerce Way", Vector3.new(244, 7, -768), Vector3.new(250, 6, -690) }, -- since version 63
 	{ "Auto Service repair bays", Vector3.new(271, 8.5, -670), Vector3.new(236, 3, -686) },
 	{ "Auto Service yard", Vector3.new(280, 12, -608), Vector3.new(215, 2, -635) },
+	{ "Auto Spa from the Loop", Vector3.new(584, 7, -560), Vector3.new(650, 6, -515) }, -- since the spa's build
+	{ "Auto Spa wash tunnel", Vector3.new(684, 13, -530), Vector3.new(686, 4, -497) },
+	{ "Auto Spa detailing bays", Vector3.new(640, 9, -480), Vector3.new(660, 3, -505) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

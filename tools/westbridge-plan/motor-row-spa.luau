@@ -62,7 +62,10 @@ local FIXED = {
 	R(SP.TUNNEL.x0, SP.TUNNEL_IN.x0, SP.TUNNEL.z0, SP.TUNNEL.z1, "the tunnel's wall"),
 	R(SP.TUNNEL_IN.x1, SP.TUNNEL.x1, SP.TUNNEL.z0, SP.TUNNEL.z1, "the tunnel's wall"),
 	R(SP.TUNNEL.x1, 698, SP.TUNNEL.z0, SP.TUNNEL.z1, "the strip east of the tunnel"),
-	SP.SIDE, SP.SOUTH_BED, SP.WALK_IN, SP.CORNER,
+	SP.SIDE, SP.SOUTH_BED, SP.WALK_IN, SP.CORNER, SP.LANDING, -- (the tunnel's equipment isn't here: the conveyor carries the car)
+	R(SP.VAC_PED[1][1] - 0.6, SP.VAC_PED[1][1] + 0.6, SP.VAC_PED[1][2] - 0.6, SP.VAC_PED[1][2] + 0.6, "a vacuum station"),
+	R(SP.VAC_PED[2][1] - 0.6, SP.VAC_PED[2][1] + 0.6, SP.VAC_PED[2][2] - 0.6, SP.VAC_PED[2][2] + 0.6, "a vacuum station"),
+	R(SP.VAC_PED[3][1] - 0.6, SP.VAC_PED[3][1] + 0.6, SP.VAC_PED[3][2] - 0.6, SP.VAC_PED[3][2] + 0.6, "a vacuum station"),
 	R(599, 698, -456.3, -451, "the lot's south edge (the connector's walk, later)"),
 }
 local ST = SP.STUDIO
@@ -73,13 +76,13 @@ local function studio(open: number?): { any }
 	return {
 		R(ST.x0, ST.x1, ST.z0, zc - DW, "the studio"),
 		R(ST.x0, ST.x1, zc + DW, ST.z1, "the studio"),
-		R(ST.x1 - 1, ST.x1, zc - DW, zc + DW, "the bay's back wall"),
+		R(SP.BAY_BACK, ST.x1, zc - DW, zc + DW, "the bay's back wall"),
 	}
 end
 local function vacCars(skip: number?): { any }
 	local out = {}
 	for i, z in SP.VAC do
-		if i ~= skip then table.insert(out, S.rr(SP.VAC_X, z, 210, 16, 7.2, "a car at a vacuum")) end
+		if i ~= skip then table.insert(out, S.rr(SP.VAC_X, z, 210, 16.8, 7.6, "a car at a vacuum")) end
 	end
 	return out
 end
@@ -163,7 +166,7 @@ if MODE == "in" then
 				for _, o in L.obstacles do
 					if o == SP.ISLAND2 then table.insert(near, R(o.x0, o.x1, o.z0 + 0.2, o.z1 - 0.2, o.name))
 					elseif o == SP.KIOSK1 then table.insert(near, R(o.x0, o.x1, o.z0, o.z1 - 0.2, o.name))
-					elseif o == SP.WALK_IN or o == SP.BED then table.insert(near, R(o.x0, o.x1, o.z0 + 0.2, o.z1, o.name))
+					elseif o == SP.WALK_IN or o == SP.BED or o == SP.LANDING then table.insert(near, R(o.x0, o.x1, o.z0 + 0.2, o.z1, o.name))
 					else table.insert(near, o) end
 				end
 				L.obstacles = near
@@ -214,9 +217,9 @@ elseif MODE == "detail" or MODE == "detailout" then
 	for _, v in CARS do
 		for _, k in list(ARGS[2], #SP.DETAIL_DOORS) do
 			local zc = SP.DETAIL_DOORS[k]
-			local L = layout(cat(studio(k), vacCars()), { R(ST.x0, ST.x1 - 1, zc - DW, zc + DW, "the bay") }, false)
+			local L = layout(cat(studio(k), vacCars()), { R(ST.x0, SP.BAY_BACK, zc - DW, zc + DW, "the bay") }, false)
 			-- staff back the cars in (BACKIN), so they leave forwards, as in Auto Service's yard
-			local bay = poseAt(v, ST.x1 - 4 - v.length / 2, zc, if BACKIN then 180 else 0)
+			local bay = poseAt(v, SP.BAY_BACK - SP.BAY_REAR - v.length / 2, zc, if BACKIN then 180 else 0)
 			bay.len = 30
 			if MODE == "detail" then
 				local line, ok = run(v, L, 0.8, conveyorOut(v), bay)

@@ -251,20 +251,32 @@ P.SPA = {
 	-- the walk in from Loop East along the pay lanes' south kerb to the studio's door; the lane out
 	WALK_IN = R(599, 634, -536, -532.5, "the walk in from Loop East"), -- 3.5 wide
 	OUTLANE = R(599, 634, -532.5, -519, "the lane out"), -- west to the way out
-	BED = R(634, 677, -536, -534.5, "the studio's front bed"),
+	BED = R(638, 677, -536, -534.5, "the studio's front bed"),
+	-- (construction, 2026-12-18) the walk in arrives at a raised landing at the reception's door (0.8,
+	-- level from the Loop's walk), which ramps down (1 in 12) to the flush front walk along the bays
+	LANDING = R(634, 638, -536, -522.9, "the landing and its ramp"), LANDING_RAMP = { -529.5, -522.9 }, -- (0.55 in 6.6: 1 in 12)
+	RECEPTION_DOOR = { -533.9, -529.9 },
+	CROSSWALK = R(619.5, 634, -500, -496, "the crossing from the vacuums"), -- (flush, painted)
+	-- the vacuum stations: stall 1's at the head of its hatched aisle (on the driver's side), the
+	-- others ahead of their stall's nose, on its right (the stalls are 9 apart square to them)
+	VAC_PED = { { 601.5, -508.2 }, { 601.3, -501.8 }, { 601.3, -491.4 } },
+	BAY_BACK = 666, -- the detailing bays' back wall (28 deep; the supplies and the wash plant behind)
+	BAY_REAR = 3.5, -- a car backed in stops 3.5 off it
+	-- the tunnel's equipment, at rest, keeps to the sides: a car (7.6 wide, on the line x 685.5) has 0.5
+	WASH_WEST = R(678, 681.2, -513, -480, "the tunnel's equipment"), WASH_EAST = R(689.8, 695, -513, -480, "the tunnel's equipment"),
 	-- the detailing studio (36 x 56, the approved size): the reception and lounge at the north end,
 	-- three bays behind with 10 x 10 doors on the aisle side, the flush walk in front of them
 	STUDIO = R(638, 674, -534.5, -478.5, "the detailing studio"),
 	OFFICE_Z = { -534.5, -523.5 },
 	DETAIL_DOORS = { -516, -501, -486 }, -- door centres, each bay 15 x 35
 	DETAIL_DOOR_W = 12, -- 12 x 10 glazed doors; staff back the cars in (10 wide left bay 3 unusable)
-	FRONT_WALK = R(634, 638, -534.5, -478.5, "the flush walk along the studio"),
-	SIDE = R(674, 677, -534.5, -476.5, "the service strip"),
+	FRONT_WALK = R(634, 638, -522.9, -478.5, "the flush walk along the studio"),
+	SIDE = R(674, 677, -534.5, -478.5, "the service walk (staff)"),
 	SOUTH_BED = R(634, 677, -478.5, -476.5, "the studio's south bed"),
 	-- the vacuum stalls: 3, angled 60 (cars turn left off the aisle, nose west-north-west), 9 x 18;
 	-- the first (nearest the walk) the accessible one, its hatched aisle beside it
 	VAC_AREA = R(599, 619.5, -519, -471, "the vacuum stalls"),
-	VAC = { -511.8, -495.6, -485.2 }, -- each parked car's centre z, at x 609.8, heading 210
+	VAC = { -511.0, -494.8, -484.4 }, -- (2026-12-18: 0.8 south, so an SUV at stall 1 keeps 0.5 off the way out) -- each parked car's centre z, at x 609.8, heading 210
 	VAC_X = 609.8,
 	CORNER = R(599, 619.5, -471, -456, "the corner: the birch grove"), -- and the connector's later fillet
 }

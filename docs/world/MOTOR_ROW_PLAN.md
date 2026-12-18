@@ -1308,3 +1308,211 @@ kept from everything, the pay lanes 0.6 from their kerbs as guided lanes, then t
   clear. **Out:** forwards all the way, except the SUV from bay 2, which takes two small shunts;
   0.9 to 1.3 clear.
 - **The work pickup:** no way into the pay lanes, into the tunnel or out of it (above).
+
+**Approved for construction (2026-12-18):** the white exterior, curved roofs, teal accents, glazed
+detailing doors and lit tunnel entrance; the revised sizes and the one-way flow. **The Auto Service
+corrections are accepted and its seven-space yard stays.**
+
+**Step 5: Precision Auto Spa, built** (version 74, for your review;
+`tools/westbridge-build/AutoSpa.luau`, in `Workspace.Westbridge.MotorRow.AutoSpa`; pictures in
+`captures/auto-spa/`). The approved layout, unchanged. No gameplay and nothing moves: the wash
+equipment is built ready for animation, and the workstations only name themselves for the jobs to
+come.
+
+**The building as built:**
+- **The studio** (36 × 56, white, 14 to the eaves): the curved roof rises to 21, with a teal edge.
+  The teal glass band carries RECEPTION and DETAILING STUDIO, and PRECISION AUTO SPA in teal sits on
+  the west gable under the water drop. Three glazed 12 × 10 detailing doors face the aisle (each
+  with four glass sections that can lift later), and the reception's glazed corner and door open
+  onto the landing.
+- **The canopy** over the pay lanes: white, curved, teal fascia, four columns, four downlights.
+- **The tunnel** (19 × 60 outside, 17 inside, 17 to the eaves under its own curved roof): high teal
+  windows; the entrance arch with a deep teal surround and a blue neon outline (it glows by its
+  material: no light); EXPRESS WASH over it, and THANK YOU · DRIVE SAFELY over the exit.
+- **Inside the studio:**
+  - The reception: the service counter with its low section, the card terminal and a computer;
+    the lounge (four chairs at the window into bay 1, coffee); the wash menu.
+  - The accessible restroom: toilet, grab bars, vanity, mirror.
+  - The staff room: lockers, a counter and sink, a fridge, the break-room table.
+  - Three detailing bays, each with a hose and vacuum boom overhead, a cart by the door, a drain,
+    a stop line and a light.
+  - Behind the bays: the supplies room (shelving, the utility sink) and the wash plant (two
+    reclaim tanks, the pumps, the chemical drums, the control panel and pipes to the tunnel).
+- **Outside:**
+  - Both driveways, with Loop East's walk carried level across them and striped.
+  - The two pay islands.
+  - The walk in, the landing and its 1-in-12 ramp with handrails, the flush front walk along the
+    bays, and the crossing from the vacuums.
+  - The three angled vacuum spaces (the first accessible, with its hatched aisle and symbol), the
+    service walk with the attendant's pad.
+  - The gravel beds with the lighter grass (32), and the birch grove (5) on the corner.
+- **Cars,** from the vehicle library only: a sedan paying in lane 1, an SUV on the conveyor, a sedan
+  at vacuum 2, an SUV and a sedan backed into bays 1 and 3.
+
+**Your eight instructions:**
+
+1. **Cars and SUVs only, documented. The lot isn't redesigned.** Every place a vehicle goes carries
+   `Fits` = "Car, SUV" and `FitNote` = "No pickups, vans or trucks (tight tunnel turns)". The spa
+   itself carries `VehicleClasses` = "Car, SUV" and `ServesPickups` = false. Car means the
+   compact, the sedan and the premium sedan; SUV means the SUV and the premium SUV.
+
+   | Place | Fits | Why not the others |
+   |---|---|---|
+   | Pay lanes 1 and 2 (and their pay stations) | Car, SUV | The work pickup can't turn into them off the Loop |
+   | The wash tunnel: loading area and conveyor | Car, SUV | A pickup can't make the turn in or the turn out (it needs about 22 beyond the door; the exit lane is 20) |
+   | Vacuum spaces 1–3 (and their stations) | Car, SUV | Reached only through the tunnel |
+   | Detailing bays 1–3 (and their doors) | Car, SUV | Reached only through the tunnel |
+
+   **For gameplay later:**
+   - Never send a pickup, van, box truck or utility truck here. Their washing goes to a future
+     truck wash.
+   - The tallest library SUV (6.58 high) passes 1.1 under the top brush at rest (7.7 above the
+     floor). The overhead dryer is at 8.65.
+2. **Waiting cars stay clear of Loop East and its sidewalk.** Each pay lane holds two cars, the one
+   paying and one waiting 3 behind it, wholly on the lot. The worst case is two premium SUVs in
+   lane 1: the waiting one's rear stops at x 605.9. That's 6.9 clear of the sidewalk and 4.9 clear
+   of the driveway's ramp. A third car would stand on the sidewalk, so each lane carries
+   `QueueCapacity` = 2 and `QueueEndX` = 602, and gameplay never queues more. Neither waiting car
+   touches an island or a canopy column. The tunnel holds three (one loading, two on the
+   conveyor), and a paid car waits at its pay station while the tunnel is full. **Loop East has no
+   bike lane along this lot**, so there's none to keep clear.
+3. **The vacuums and the bays work together with the exit open.**
+   - With every vacuum space taken by an SUV-sized car, the cars stay 0.5 clear of the aisle and
+     0.5 clear of the way out.
+   - Cars being detailed, and their work zones, are inside the studio.
+   - The exit is driven with every vacuum space full: off the conveyor and out either way,
+     forwards all the way, 0.9 to 1.0 clear.
+   - The only shared moment is staff moving a car into or out of a bay across the aisle. **For
+     gameplay:** a bay's car moves only when the aisle is clear.
+4. **Step-free routes for wheelchair users** (`spa-access-studio.luau`: a wheelchair 3 wide on paved
+   surfaces, no step over 0.08):
+
+   | From | To the reception | The low counter | The restroom | The accessible vacuum |
+   |---|---|---|---|---|
+   | Loop East's walk, from the north | reached, level | reached, level | reached, level | reached, by the ramp |
+   | Loop East's walk, from the south | reached | reached | reached | reached |
+   | The accessible vacuum space's aisle | reached, by the crossing and the ramp | reached | reached | reached, beside it |
+
+   The largest step on any route is 0.075, where the walk across the way out meets the walk in.
+   The ramp rises 0.55 in 6.6 (1 in 12), with handrails both sides and 3.55 clear between them.
+   The first run found the rails 3.36 apart, which is legal but too tight for the check's
+   half-stud grid, so they were set 0.15 wider.
+5. **Built for animation later, nothing moving now.** Each piece of wash equipment is its own model
+   with an invisible `Pivot` part (the axis it would turn about) as its primary part.
+   - Each says what it is and how it would move: `Equipment`, `Motion` (Spin, Spray, Blow,
+     Travel or Signal), `Axis`, `Side` (L, the driver's side, or R) and `Animated` = false.
+   - The pieces:
+     - the correlator;
+     - the conveyor, with six separate rollers;
+     - the entry signal (STOP/GO);
+     - four spray arches: pre-soak, triple foam, rinse and spot-free. Each has its nozzle points
+       (`Nozzle` attachments) for spray effects.
+     - two wheel brushes;
+     - two wrap-around brushes (they spin, and swing about their wall mounts);
+     - the top brush (it spins and lifts);
+     - two side dryers and the overhead dryer.
+   - At rest everything keeps to the sides, 0.5 clear of the widest SUV, or overhead.
+   - The detailing doors' four glass sections are separate models too.
+6. **Room to work round the cars.** Each bay has a `WorkZone`: the largest car plus 3 all round,
+   from 3 in front of its nose to 0.5 off the back wall, 7 high.
+   - Checked empty in all three bays. The carts stand by the doors outside them, and the hose
+     booms hang above them (the nozzle at 7.7, the zone's top at 7.25).
+   - The bays are 15 wide, so the largest SUV has 3.7 a side, and 3.5 behind it to the back wall.
+7. **Saved to the shared library** (`ServerStorage.GrindLineAssets`, ASSET_LIBRARY.md):
+   `PayStation`, `VacuumStation`, `WashConveyor`, `WashSprayArch`, `WashWheelBrush`,
+   `WashWrapBrush`, `WashTopBrush`, `WashDryer`, `WashDryerTop` and `DetailingCart`.
+8. **Within the budget:**
+
+   | | Parts | Lights | Casting shadows |
+   |---|---|---|---|
+   | Precision Auto Spa | 1,355 (1,093 without its 5 cars) | 16 | 0 |
+   | Budget | about 2,000 | 16 | 0 |
+
+   - **By section:** Site 338, Building 315, Tunnel 111, Interior 255, Stations 60, Signs 14,
+     Vehicles 262.
+   - **Lights:** the canopy 4, the tunnel 5, the bays 3, the reception, restroom and staff room 1
+     each, the vacuums' pole 1.
+
+**Vehicle clearances** (`motor-row-spa.luau`, the library's sedan and the premium SUV, with the
+vacuum spaces full of SUV-sized cars; every move fits):
+
+| Move | Sedan | Premium SUV |
+|---|---|---|
+| In off Loop East to either pay station, from either direction | forwards, 0.8–0.9 clear | forwards, 0.8 clear |
+| From either pay station into the tunnel | forwards, 1.0–1.1 | forwards, 1.1–1.2 |
+| Off the conveyor and away onto the Loop, north or south | forwards, 1.0 | forwards, 0.9–1.0 |
+| Into each vacuum space | forwards, 1.0 | forwards, 1.0–1.1 |
+| Out of each vacuum space, away either way | one short reverse, 1.0–1.2 | one short reverse, 1.0–1.2 |
+| Into each detailing bay (staff, backed in) | one reverse, 0.9–1.1 | one reverse, 0.9–1.1 |
+| Out of each detailing bay, away either way | forwards, 0.9–1.1 | bay 1 forwards; bays 2 and 3 two small shunts; 1.0–1.1 |
+
+**Checked for clashes in Studio:**
+- The five cars stand clear of everything around them. The SUV on the conveyor has the rollers
+  under its floor, between its wheels, touching nothing.
+- The tunnel's path for the widest SUV is clear above the conveyor. Only the guide rails and
+  rollers lie in it, low down.
+- The bays' work zones are empty.
+
+Fixed while building:
+- The grass in the narrow beds beside the studio reached through its walls (0.3 into the office,
+  just into bay 3). They're now smaller, closer together, and set back 0.1 to 0.2 from the walls.
+- A step from the reception into bay 1 reached into its work zone. It's shortened.
+
+**The workstations for the gameplay to come** (32 `Station` attributes, plus the 15 pieces of wash
+equipment; nothing works yet):
+
+| Future job | Workstations |
+|---|---|
+| Paying | PayLane 1–2, PayStation 1–2 |
+| The wash tunnel | AttendantPad, TunnelLoading, WashTunnel (with its 15 pieces of equipment) |
+| Vacuums | VacuumSpace 1–3, VacuumStation 1–3 (1 accessible) |
+| Detailing | DetailingBay 1–3, HoseBoom 1–3, DetailingCart 1–3, DetailingCheckIn, DetailingSupplies |
+| The front office | ServiceAdvisor, Cashier, WaitingArea |
+| Behind the scenes | WashPlant, StaffRoom |
+| The building and lot | Crossing, Ramp, Restroom |
+
+**The staff check walks to 51 places, all reached:**
+- 17 workstations and 15 pieces of wash equipment.
+- 19 pieces of furniture and equipment: lockers, counters, the sink, fridge, toilet and vanity,
+  shelving, the tanks, pumps and control panel.
+- They're reached from the reception, the bays, the lot, the tunnel and the service walk, which
+  make one connected area.
+- The other 15 workstations are areas (the lanes, spaces, bays, tunnel, rooms, the crossing and
+  the ramp), checked as routes.
+
+**The views** (read in a playtest, WESTBRIDGE_PERFORMANCE_GUIDE.md):
+
+| View | Triangles | Draw calls | Shadow pass |
+|---|---|---|---|
+| The spa from Loop East | 706,216 | 165 | 7.1 million, 1,078 |
+| Inside the wash tunnel | 96,749 | 89 | 12.7 million, 1,175 |
+| The detailing bays | 270,572 | 204 | 6.7 million, 805 |
+
+- **Compared in the same playtest:** Commercial Motors from the Loop 164,409 and 131; Auto Service's
+  repair bays 107,831 and 209.
+- **The shadow pass** is the sun's shadows: the tree lines stay on, and the spa's lights cast
+  none.
+- **Motor Row in all:** 7,742 parts and 77 lights. **Westbridge:** 32,074 parts and 397 lights.
+  None casting shadows.
+
+**Found, not changed:** a purple greybox planning strip (`WestbridgeGreybox.Districts.Boundary`,
+x 599–600, z −566 to −420, 0.3 high) runs along the spa's frontage under the lot's edge. It stands
+0.1 above the paving and shows as a purple line beside Loop East's walk (picture 13). It's waiting
+on your decision.
+
+**Pictures** (`captures/auto-spa/`):
+1. from Loop East;
+2. from above, the southwest;
+3. the pay lanes;
+4. the tunnel's entrance;
+5. inside the tunnel;
+6. the exit and dryers;
+7. the ramp and the reception's door;
+8. the reception;
+9. the accessible restroom;
+10. the detailing bays;
+11. the vacuums;
+12. the wash plant room;
+13. the greybox strip, seen in a playtest.
+
+**Next:** Economy Motors (lot 1), its design proposal (Step 6, below).

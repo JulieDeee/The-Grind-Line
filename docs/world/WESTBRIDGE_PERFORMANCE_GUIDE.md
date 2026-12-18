@@ -84,6 +84,36 @@ same tag.
 
 ## Results
 
+### Motor Row: Precision Auto Spa (2026-12-18, version 74)
+
+Read by the Motor Row session in its own playtest (stopped), each view twice, settling 2.5 seconds
+before each reading; the two passes agreed. New in `PerfViews.luau`: the spa from Loop East, inside
+its wash tunnel, and over its detailing bays. Only these and two comparison views were read.
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Precision Auto Spa | 1,355 (1,093 without its 5 cars) | 16 | 0 |
+| Motor Row in all | 7,742 | 77 | 0 |
+| Westbridge in all | 32,074 | 397 | 0 |
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Auto Spa from the Loop | 706,216 | 165 | 7.1M | 1,078 |
+| Auto Spa wash tunnel | 96,749 | 89 | 12.7M | 1,175 |
+| Auto Spa detailing bays | 270,572 | 204 | 6.7M | 805 |
+| Commercial Motors from the Loop (comparison) | 164,409 | 131 | | |
+| Auto Service repair bays (comparison) | 107,831 | 209 | | |
+
+- Client memory 3,127 MB in Studio (with the editor): Lua heap 992, graphics textures 208,
+  physics parts 373.
+- 526 lights streamed in, 43 casting shadows, none of them Motor Row's. The spa's 1,355 parts
+  were all streamed in.
+- About 20 frames a second in Studio looking at the spa, with the editor running. That's not a
+  phone reading.
+- **The shadow pass** is the sun's: the tree lines stay on. The tunnel view's 12.7 million is the
+  town beyond its open ends, not the tunnel.
+- **Nothing was changed** to make these readings.
+
 ### Motor Row: Westbridge Auto Service (2026-12-18, version 67)
 
 Read by the Motor Row session in its own playtest (stopped). This time only the three new views,
