@@ -637,10 +637,11 @@ are accepted as they are; no more cosmetic work is wanted on them now.
 - The van's rear doors are drawn on the box and don't open yet, as on the pup. Its box texture has a
   slightly uneven dark band along the bottom edge, from the pup's mesh.
 
-## 13. Future gameplay requirements (set 2026-12-17; not built)
+## 13. Future gameplay requirements (set 2026-12-17, fuel confirmed 2026-12-18; not built)
 
 You set these for the vehicles to come. **None is implemented yet:** they are the requirements
-each model is built ready for.
+each model is built ready for. MASTER_DEVELOPMENT_ROADMAP.md section 6 ("Fuel") records the same
+fuel decisions.
 
 | Requirement | What it means | How the models are ready for it |
 |---|---|---|
@@ -648,7 +649,13 @@ each model is built ready for.
 | **Coupling and uncoupling** | A tractor hooks up to a trailer and drops it again. | Every tractor has a `FifthWheel` attachment and every trailer a `KingpinPoint` (4.25 up). The van's landing gear is in separate parts, so it can be lowered for a dropped trailer. |
 | **Ownership and registration** | Vehicles fit the future systems for owning and registering them. | Every model names its kind (`LibraryKind`), its class (`Class`: none, B or A) and its company (`Livery`). One base model per kind, so a record only needs the kind, the paint and the livery. Storage stays as proposed in section 9. |
 | **Fuel for player-owned motor vehicles only** | Vehicles a player owns use fuel. Vehicles an employer provides for NPC work never need refuelling. Bicycles use none. | Nothing is set on the models. Fuel use, tank sizes and prices wait for your approval. |
+| **Fuel used only while driving** (2026-12-18) | A vehicle uses fuel only while it is being driven, never while parked, stored or on show. | Nothing to build on the models: display and parked copies are `Operational` false. |
 | **Fuel paid automatically** | Fuel bought is taken automatically from the right account: the player's own, or their business's. | Nothing to build on the models. It belongs to the bank and business systems. |
+
+**Not yet (your words, 2026-12-18):** "No fuel mechanics, pricing or payment interfaces should be
+implemented yet." And: "Do not implement laundry, shower, vending machine, fatigue or other
+lifestyle mechanics at this stage." The Travel Center's showers and vending machines stay
+scenery.
 
 ## 14. Westbridge Commercial Motors' collection (approved 2026-12-18, with corrections)
 
@@ -684,7 +691,10 @@ rows facing the Loop. Placing them belongs to the Motor Row session, which has t
 | 3 | 28-ft pup trailer | `AcademyPup` | approved |
 
 The lifted traffic `Pickup` no longer stands for the work pickup. It is kept for a later premium
-lifestyle pickup (section 2.2).
+lifestyle pickup (section 2.2). Your words (2026-12-18): "The oversized pickup is acceptable as an
+off-road variant, but our standard commercial pickup should have conventional wheels and
+suspension." So the Travel Center's pump and Sawyer's yard keep it as the off-road variant, and
+`WorkPickup`, on conventional wheels, is the standard commercial pickup.
 
 **How the lot gets its variety:** the same base models in different paint and trim, not new models.
 The box trucks, pickups, vans and tractors take the same seven paints (`VK.PAINT`). A display copy
