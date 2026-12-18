@@ -20,9 +20,11 @@
 --   VK.workPickup(opts)        the standard work pickup: the same cab and bed on single rear wheels
 --   VK.utilityTruck(opts)      the same cab with a service body; opts.paint, opts.livery
 --   VK.towTruck(opts)          the flatbed (rollback) tow truck on the box truck's cab and chassis
+--   VK.towCabMesh()            the box truck's cab without its roof fairing, as an EditableMesh
 --   VK.makeFlares(VP)          makes the pickup's fenders (FlareL/R) in VP by solid modelling
 --   VK.paintMask(...)          a body's texture with its alpha marking the paintwork (VK.MASK)
 --   VK.maskPieces(VP)          makes and uploads the bodies' paint masks; remakes the bodies with them
+--                              (and uploads the tow truck's cab, VP.TowCab)
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -42,6 +44,9 @@
 --   WorkCab, WorkBed  the pickups' cab and bed, from a Studio-generated crew-cab pickup, scaled
 --                   1.0 / 1.15 / 1.6 to 21 long
 --   BoxCab          the box truck's cab (AcademyBoxTruck's), at its place in the box truck
+--   TowCab          the same cab without the roof fairing (VK.towCabMesh), for the tow truck; made by
+--                   VK.maskPieces once Studio lets scripts upload (until then the tow truck keeps
+--                   the box truck's cab)
 --   FlareL/R        the pickup's dual-wheel fenders (VK.makeFlares)
 -- The five painted bodies are MeshParts with a SurfaceAppearance (AlphaMode TintMask): its colour map
 -- is the body's texture with a paint mask in the alpha (VK.paintMask), so paint tints the bodywork
@@ -152,8 +157,30 @@ local function axle(m, P, kind, name, y, z, d)
 	end
 end
 
+-- Paint never tints glass, lights, grilles, tyres or trim (the user's rule, 2026-12-18, for every
+-- vehicle). A body that has no paint mask yet (a textured Part or MeshPart without a TintMask
+-- SurfaceAppearance) would tint its whole picture, glass and lamps included, so a vehicle with such a
+-- body stays factory white, all its paintwork with it so the parts match. The paint asked for is kept
+-- in `PaintWanted` until the masks exist (VK.maskPieces), when rebuilding it paints it.
+local function unmasked(d)
+	if d:FindFirstChildWhichIsA("SurfaceAppearance") then return false end
+	local sm = d:FindFirstChildWhichIsA("SpecialMesh")
+	if sm then return sm.TextureId ~= "" end
+	return d:IsA("MeshPart") and d.TextureID ~= ""
+end
+
 function VK.paint(m, paint)
 	local c = if typeof(paint) == "Vector3" then paint else (VK.PAINT[paint] or VK.PAINT.White)
+	local wanted = nil
+	if c ~= VK.PAINT.White then
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("Paint") and unmasked(d) then
+				wanted = if typeof(paint) == "string" then paint else "Custom"
+				c = VK.PAINT.White
+				break
+			end
+		end
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d:GetAttribute("Paint") then
 			local sa = d:FindFirstChildWhichIsA("SurfaceAppearance")
@@ -168,7 +195,8 @@ function VK.paint(m, paint)
 			end
 		end
 	end
-	m:SetAttribute("Paint", if typeof(paint) == "string" then paint else "Custom")
+	m:SetAttribute("Paint", if wanted then "White" elseif typeof(paint) == "string" then paint else "Custom")
+	m:SetAttribute("PaintWanted", wanted)
 end
 
 -- Paint masks (2026-12-18). Which of a body's texture takes the paint: its light grey pixels (the
@@ -205,6 +233,7 @@ VK.MASK = {
 		{ lo = V(-3.15, 5.3, -15.5), hi = V(3.15, 8.85, -13.8), glass = true, maxUp = 0.9 }, -- the windscreen
 	},
 }
+VK.MASK.TowCab = VK.MASK.BoxCab -- the same cab, in the same place
 
 -- The texture of a mesh (both asset ids) with the paint mask in its alpha, as an EditableImage.
 -- `scale` takes the mesh's own size to the body's, `frame` is the body's place in the vehicle.
@@ -324,18 +353,38 @@ function VK.maskPieces(VP, only)
 	end
 	local src = VP.Parent:WaitForChild("AcademyBoxTruck")
 	local cab = src:WaitForChild("Cab")
+	local boxMount = CFrame.new(0, VK.BOX.ground, 0) * src:GetPivot():ToObjectSpace(cab.CFrame)
 	list[#list + 1] = {
 		name = "BoxCab",
 		mesh = cab.MeshId,
 		tex = cab.TextureID,
 		size = cab.Size,
-		mount = CFrame.new(0, VK.BOX.ground, 0) * src:GetPivot():ToObjectSpace(cab.CFrame),
+		mount = boxMount,
 	}
+	-- the tow truck's cab without the fairing: its mesh is uploaded first, then masked as BoxCab is
+	-- (written 2026-12-18 while Studio refused uploads from scripts, so not yet run)
+	if not only or table.find(only, "TowCab") then
+		local em = VK.towCabMesh()
+		local content = AS:CreatePlatformContentAsync(em, Enum.AssetType.Mesh, {
+			Name = "Vehicle library TowCab",
+			Description = "Vehicle library: the box truck's cab without its roof fairing, for the flatbed tow truck.",
+		})
+		em:Destroy()
+		list[#list + 1] = {
+			name = "TowCab",
+			mesh = content.Uri,
+			tex = cab.TextureID,
+			base = boxMount, -- its bottom stays where the box truck cab's is
+			baseSize = cab.Size,
+		}
+	end
 	local made = {}
 	for _, t in list do
 		if not only or table.find(only, t.name) then
 			local mp = AS:CreateMeshPartAsync(Content.fromUri(t.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
-			local img = VK.paintMask(t.mesh, t.tex, t.size / mp.MeshSize, t.mount, VK.MASK[t.name])
+			local size = t.size or mp.MeshSize
+			local mount = t.mount or (t.base * CFrame.new(0, (size.Y - t.baseSize.Y) / 2, 0))
+			local img = VK.paintMask(t.mesh, t.tex, size / mp.MeshSize, mount, VK.MASK[t.name])
 			local content = AS:CreatePlatformContentAsync(img, Enum.AssetType.Image, {
 				Name = "Vehicle paint mask " .. t.name,
 				Description = "Vehicle library: " .. t.name .. "'s texture, its alpha marking the paintwork.",
@@ -343,10 +392,10 @@ function VK.maskPieces(VP, only)
 			img:Destroy()
 			prop(mp)
 			mp.Name = t.name
-			mp.Size = t.size
-			mp.CFrame = t.mount
+			mp.Size = size
+			mp.CFrame = mount
 			mp.CastShadow = true
-			mp:SetAttribute("Mount", t.mount)
+			mp:SetAttribute("Mount", mount)
 			mp:SetAttribute("Paint", true)
 			mp:SetAttribute("Mesh", t.mesh)
 			mp:SetAttribute("Texture", t.tex)
@@ -993,18 +1042,74 @@ function VK.utilityTruck(opts)
 	return m
 end
 
--- The flatbed (rollback) tow truck (new, 2026-12-18): the approved box truck's cab, chassis, frame
--- and wheels with a 21-long steel deck built from parts: a headboard a little behind the cab, side
--- rails with stake pockets, a sloped tail with its roller, the winch and its cable, the tilt
--- cylinders, a toolbox each side, a wheel lift folded under the tail, and an amber light bar on the
--- cab. The frame is cut back to end under the tail. The deck is its own model (`Deck`) with a
--- `TiltPivot` attachment, so a playable version can tilt and slide it as one piece. Its steel takes
--- the cab's paint (PAINT_WHITE is the cab texture's white, so the two match).
+-- The flatbed (rollback) tow truck (new, 2026-12-18): the approved box truck's chassis, frame and
+-- wheels with a 21-long deck built from parts: a headboard a little behind the cab, side rails with
+-- stake pockets, a sloped tail with its roller, the winch and its cable, the tilt cylinders, a
+-- toolbox each side, a wheel lift folded under the tail, and an amber light bar on the cab. The frame
+-- is cut back to end under the tail.
+-- The user's corrections (2026-12-18):
+--   * the cab has no roof fairing: VP.TowCab (VK.towCabMesh), once Studio lets scripts upload it;
+--     until then the box truck's own cab, fairing and all (`opts.cab` lends one for a preview);
+--   * the amber light bar sits on the cab's roof (on the fairing's top edge until TowCab exists);
+--   * the loading surface (deck and tail) is dark textured steel; the side rails and the headboard
+--     are the painted edges;
+--   * the moving parts are separate models, each pivoted where it moves, for towing later:
+--       TiltFrame  the subframe; tilts at its `TiltPivot`, over the rear axle
+--       Deck       the bed, headboard, winch, tail and lights; slides back along the tilt frame
+--                  and tilts with it
+--       WheelLift  the boom, cross bar and arms; swings down at `WheelLiftPivot`, holds a vehicle
+--                  at `LiftPoint`
+--     Each model's pivot is its pivot point. Static for now: anchored, nothing moves.
+-- The chassis, wheelbase, length and turning circle are the approved ones, unchanged.
 VK.TOW = {
 	deckFront = -8.25, deckBack = 11.05, tailBack = 12.75, deckY = 4.05, width = 8.5, headboard = 4.0,
 	frameEnd = 12.4, liftBar = 14.2, rear = 14.45,
+	roofCut = 1.8, -- the cab's roof line, in its mesh's own space from its middle (the fairing is above)
+	lightZ = -13.0, -- the light bar's middle, over the cab
+	liftPivotZ = 10.4, -- where the wheel lift's boom starts
 }
 local PAINT_WHITE = Color3.new(0.772, 0.767, 0.758)
+local DECK_STEEL = Color3.fromRGB(72, 74, 78) -- dark charcoal steel
+
+-- The box truck's cab with its roof fairing taken off (2026-12-18): every point above the roof line
+-- (VK.TOW.roofCut) is brought down onto it, so the fairing's top becomes a flat roof; its sides and
+-- back, flattened to nothing, are left out, and the faces that moved are lit flat. Returns an
+-- EditableMesh in the cab mesh's own space (which is the cab's size: scale 1). Made in Studio, it's
+-- kept only once uploaded (VK.maskPieces).
+function VK.towCabMesh()
+	local AS = game:GetService("AssetService")
+	local P = pieces()
+	local cab = P.Parent:WaitForChild("AcademyBoxTruck"):WaitForChild("Cab")
+	local em = AS:CreateEditableMeshAsync(Content.fromUri(cab.MeshId))
+	local cut = VK.TOW.roofCut
+	for _, f in em:GetFaces() do
+		local vs = em:GetFaceVertices(f)
+		local p1, p2, p3 = em:GetPosition(vs[1]), em:GetPosition(vs[2]), em:GetPosition(vs[3])
+		if p1.Y > cut and p2.Y > cut and p3.Y > cut then
+			local n = (p2 - p1):Cross(p3 - p1)
+			if n.Magnitude < 1e-9 or n.Unit.Y < 0.3 then
+				em:RemoveFace(f)
+			end
+		end
+	end
+	local moved = {}
+	for _, v in em:GetVertices() do
+		local p = em:GetPosition(v)
+		if p.Y > cut then
+			em:SetPosition(v, V(p.X, cut, p.Z))
+			moved[v] = true
+		end
+	end
+	for _, f in em:GetFaces() do
+		local vs = em:GetFaceVertices(f)
+		if moved[vs[1]] or moved[vs[2]] or moved[vs[3]] then
+			local n = em:AddNormal()
+			em:SetFaceNormals(f, { n, n, n })
+		end
+	end
+	em:RemoveUnused()
+	return em
+end
 
 function VK.towTruck(opts)
 	opts = opts or {}
@@ -1015,7 +1120,10 @@ function VK.towTruck(opts)
 	local piv = src:GetPivot()
 	local m = Instance.new("Model")
 	m.Name = opts.name or "FlatbedTowTruck"
-	local keep = { Cab = true, Chassis = true, FrameRail = true, MudFlap = true }
+	local towCab = opts.cab or P:FindFirstChild("TowCab")
+	local keep = { Cab = towCab == nil, Chassis = true, FrameRail = true, MudFlap = true }
+	local srcCab = src:WaitForChild("Cab")
+	local cabMount = G * piv:ToObjectSpace(srcCab.CFrame)
 	for _, p in src:GetChildren() do
 		if p:IsA("BasePart") and keep[p.Name] then
 			local c = if p.Name == "Cab" then boxCab(P, p) else p:Clone()
@@ -1029,6 +1137,18 @@ function VK.towTruck(opts)
 			c.Parent = m
 		end
 	end
+	-- the cab without its fairing: its bottom where the box truck cab's is; its roof at roofY
+	local roofY = nil
+	if towCab then
+		local c = prop(towCab:Clone())
+		c.Name = "Cab"
+		c.CFrame = cabMount * CFrame.new(0, (c.Size.Y - srcCab.Size.Y) / 2, 0)
+		c.CastShadow = true
+		c:SetAttribute("Mount", nil)
+		c:SetAttribute("Paint", true)
+		c.Parent = m
+		roofY = cabMount.Y + T.roofCut * srcCab.Size.Y / srcCab.MeshSize.Y
+	end
 	axle(m, P, "Steer", "SteerWheel", B.frontY, B.frontZ, B.frontD)
 	axle(m, P, "Dual", "DriveWheel", B.rearY, B.rearZ, B.rearD)
 	local PAINT = PAINT_WHITE
@@ -1036,22 +1156,28 @@ function VK.towTruck(opts)
 	local AMBER = Color3.fromRGB(240, 150, 20)
 	local w2, y, f, b = T.width / 2, T.deckY, T.deckFront, T.deckBack
 	local L, zc = b - f, (f + b) / 2
-	-- the deck: its plate, side rails with stake pockets, the subframe on the truck's frame
+	local tiltAt = CFrame.new(0, y - 1.05, b - 3.0) -- where the deck tilts, over the rear axle
+	-- the tilt frame: the subframe on the truck's frame
+	local tilt = Instance.new("Model")
+	tilt.Name = "TiltFrame"
+	tilt.Parent = m
+	-- the deck: its plate, side rails with stake pockets, lights, headboard, tail and winch
 	local deck = Instance.new("Model")
 	deck.Name = "Deck"
 	deck.Parent = m
-	local plate = painted(piece(deck, "DeckPlate", V(T.width - 0.5, 0.2, L), CFrame.new(0, y - 0.1, zc), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	local plate = piece(deck, "DeckPlate", V(T.width - 0.5, 0.2, L), CFrame.new(0, y - 0.1, zc), DECK_STEEL, Enum.Material.DiamondPlate)
+	local sub
 	for _, s in { -1, 1 } do
 		painted(piece(deck, "SideRail", V(0.25, 0.5, L), CFrame.new(s * (w2 - 0.125), y - 0.1, zc), PAINT, Enum.Material.SmoothPlastic), PAINT)
 		for z = f + 1.5, b - 1, 4.2 do
 			piece(deck, "StakePocket", V(0.06, 0.3, 0.35), CFrame.new(s * (w2 + 0.03), y - 0.12, z), DARK, Enum.Material.Metal)
 		end
-		piece(deck, "Subframe", V(0.45, 0.85, L), CFrame.new(s * 1.55, y - 0.625, zc), DARK, Enum.Material.Metal)
+		sub = piece(tilt, "Subframe", V(0.45, 0.85, L), CFrame.new(s * 1.55, y - 0.625, zc), DARK, Enum.Material.Metal)
 		piece(deck, "TailLight", V(0.6, 0.28, 0.06), CFrame.new(s * (w2 - 0.7), y - 0.8, T.tailBack - 0.19), Color3.fromRGB(170, 20, 18), Enum.Material.Glass)
 		piece(deck, "MarkerLight", V(0.08, 0.14, 0.3), CFrame.new(s * (w2 + 0.04), y - 0.1, b - 0.6), Color3.fromRGB(190, 30, 25), Enum.Material.Glass)
 		-- the headboard's posts
 		painted(piece(deck, "HeadboardPost", V(0.3, T.headboard, 0.3), CFrame.new(s * (w2 - 0.15), y + T.headboard / 2, f + 0.15), PAINT, Enum.Material.SmoothPlastic), PAINT)
-		-- the tilt cylinder, under the deck
+		-- the tilt cylinder, from the truck's frame up to the tilt frame
 		local a0, a1 = V(s * 0.75, 2.95, -4.6), V(s * 0.75, 3.45, 0.6)
 		piece(m, "TiltCylinder", V((a1 - a0).Magnitude, 0.3, 0.3), CFrame.lookAt((a0 + a1) / 2, a1) * Z90, DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
 		-- a toolbox under the deck, between the wheels
@@ -1071,12 +1197,11 @@ function VK.towTruck(opts)
 	for _, s in { -1, 1 } do
 		piece(deck, "HeadboardLight", V(0.5, 0.2, 0.08), CFrame.new(s * 1.6, y + T.headboard - 0.15, f + 0.34), AMBER, Enum.Material.Glass)
 	end
-	-- the tail: a slope down to the roller
+	-- the tail: a slope down to the roller, the same dark steel as the deck
 	local tl = T.tailBack - b
-	local tail = painted(piece(deck, "Tail", V(T.width - 0.5, 0.55, tl), CFrame.new(0, y - 0.275, b + tl / 2) * CFrame.Angles(0, math.pi, 0), PAINT, Enum.Material.SmoothPlastic), PAINT)
+	local tail = piece(deck, "Tail", V(T.width - 0.5, 0.55, tl), CFrame.new(0, y - 0.275, b + tl / 2) * CFrame.Angles(0, math.pi, 0), DECK_STEEL, Enum.Material.DiamondPlate)
 	local wedge = Instance.new("WedgePart")
 	for _, k in { "Name", "Size", "CFrame", "Color", "Material", "Anchored", "CanCollide", "CanTouch", "CanQuery" } do wedge[k] = tail[k] end
-	for k, v in tail:GetAttributes() do wedge:SetAttribute(k, v) end
 	wedge.Parent = deck
 	tail:Destroy()
 	piece(deck, "TailRoller", V(T.width - 0.6, 0.36, 0.36), CFrame.new(0, y - 0.5, T.tailBack - 0.1), STEEL, Enum.Material.Metal, Enum.PartType.Cylinder)
@@ -1087,31 +1212,49 @@ function VK.towTruck(opts)
 	piece(deck, "WinchCable", V(5.5, 0.07, 0.07), CFrame.new(0, y + 0.06, f + 1.3 + 2.75) * Z90, DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
 	piece(deck, "WinchHook", V(0.3, 0.12, 0.45), CFrame.new(0, y + 0.08, f + 7.05), CHROME, Enum.Material.Metal)
 	-- the wheel lift, folded under the tail
-	local lz = T.liftBar
-	piece(m, "WheelLiftBoom", V(0.6, 0.5, lz - 10.6), CFrame.new(0, 1.85, (lz + 10.6) / 2 - 0.2), DARK, Enum.Material.Metal)
-	piece(m, "WheelLiftBar", V(6.2, 0.35, 0.45), CFrame.new(0, 1.45, lz), DARK, Enum.Material.Metal)
+	local lz, lp = T.liftBar, T.liftPivotZ
+	local lift = Instance.new("Model")
+	lift.Name = "WheelLift"
+	lift.Parent = m
+	local boom = piece(lift, "WheelLiftBoom", V(0.6, 0.5, lz - 0.2 - lp), CFrame.new(0, 1.85, (lz - 0.2 + lp) / 2), DARK, Enum.Material.Metal)
+	local bar = piece(lift, "WheelLiftBar", V(6.2, 0.35, 0.45), CFrame.new(0, 1.45, lz), DARK, Enum.Material.Metal)
 	for _, s in { -1, 1 } do
-		piece(m, "WheelLiftArm", V(0.32, 0.32, 1.3), CFrame.new(s * 2.6, 1.45, lz - 0.85), STEEL, Enum.Material.Metal)
+		piece(lift, "WheelLiftArm", V(0.32, 0.32, 1.3), CFrame.new(s * 2.6, 1.45, lz - 0.85), STEEL, Enum.Material.Metal)
 	end
-	-- the amber light bar, on the top edge of the cab's roof fairing (z -10.75)
-	piece(m, "LightBar", V(4.4, 0.3, 0.5), CFrame.new(0, B.cabTop + 0.14, -10.98), AMBER, Enum.Material.Glass)
-	-- collision: the cab, the deck (players can stand on it), the headboard, the wheel lift
+	-- the amber light bar, on the cab's roof (one part: the truck stays at 60 visible parts)
+	local AMBER_BAR = V(4.4, 0.3, 0.5)
+	if roofY then
+		piece(m, "LightBar", AMBER_BAR, CFrame.new(0, roofY + 0.15, T.lightZ), AMBER, Enum.Material.Glass)
+	else
+		-- (the box truck's cab) on the top edge of its roof fairing
+		piece(m, "LightBar", AMBER_BAR, CFrame.new(0, B.cabTop + 0.14, -10.98), AMBER, Enum.Material.Glass)
+	end
+	local top = if roofY then math.max(roofY + 0.3, y + T.headboard) else B.cabTop + 0.29
+	-- collision: the cab, the deck (players can stand on it), the headboard, the wheel lift; each
+	-- moving part's box is in its model, so it moves with it
 	local half = B.length / 2
-	local cab = collider(m, "CabCollider", -4.4, 4.4, 0.75, B.cabTop - 0.05, -half + 0.05, f)
-	collider(m, "DeckCollider", -w2, w2, 0.75, y, f, T.tailBack)
-	collider(m, "HeadboardCollider", -w2, w2, y, y + T.headboard, f, f + 0.3)
-	collider(m, "WheelLiftCollider", -3.1, 3.1, 1.2, 2.1, T.tailBack, T.rear)
+	local cab = collider(m, "CabCollider", -4.4, 4.4, 0.75, (roofY or B.cabTop) - 0.05, -half + 0.05, f)
+	collider(deck, "DeckCollider", -w2, w2, 0.75, y, f, T.tailBack)
+	collider(deck, "HeadboardCollider", -w2, w2, y, y + T.headboard, f, f + 0.3)
+	collider(lift, "WheelLiftCollider", -3.1, 3.1, 1.2, 2.1, T.tailBack, T.rear)
 	attach(cab, "DriverSeat", CFrame.new(-1.9, 4.6, -12.3)) -- the driver's hip point, left side
-	attach(plate, "TiltPivot", CFrame.new(0, y - 1.05, b - 3.0)) -- where the deck tilts, over the rear axle
+	attach(sub, "TiltPivot", tiltAt)
 	attach(plate, "DeckLoad", CFrame.new(0, y, zc + 1.5)) -- a towed car's centre on the deck
-	attach(plate, "WinchHook", CFrame.new(0, y + 0.08, f + 7.05))
-	attach(cab, "WheelLift", CFrame.new(0, 1.45, lz))
+	attach(plate, "HookPoint", CFrame.new(0, y + 0.08, f + 7.05)) -- the winch hook, at rest
+	attach(boom, "WheelLiftPivot", CFrame.new(0, 1.85, lp))
+	attach(bar, "LiftPoint", CFrame.new(0, 1.45, lz)) -- where a towed vehicle's wheels are held
+	tilt.WorldPivot = tiltAt
+	deck.WorldPivot = tiltAt
+	lift.WorldPivot = CFrame.new(0, 1.85, lp)
+	tilt:SetAttribute("Moves", "Tilts at TiltPivot")
+	deck:SetAttribute("Moves", "Slides back along the tilt frame and tilts with it")
+	lift:SetAttribute("Moves", "Swings down at WheelLiftPivot and reaches back")
 	m.WorldPivot = CFrame.new()
 	setAll(m, {
 		Length = half + T.rear, -- the pivot stays at the box truck's (same axles), 0.5 ahead of the middle
 		Width = T.width,
 		WidthMirrors = B.mirrors,
-		Height = B.cabTop + 0.29, -- the light bar's top
+		Height = top,
 		Wheelbase = B.rearZ - B.frontZ,
 		FrontOverhang = half + B.frontZ,
 		RearOverhang = T.rear - B.rearZ,
@@ -1127,6 +1270,7 @@ function VK.towTruck(opts)
 	VK.paint(m, opts.paint or "White")
 	return m
 end
+
 -- Couples a tractor and a trailer (both as built, at the origin) into one model; its pivot on the
 -- ground under the rig's middle.
 function VK.rig(tractor, trailer, name)
