@@ -54,18 +54,19 @@ P.MIDWALK = R(204, 361, -603, -597) -- the walk from the Commons into Motor Row
 -- Drive to line up between parked rigs, and the exit court 83 to turn round.)
 P.LANE_W = 14
 P.LANE_Z1 = -580 -- the lanes' south end
-P.LANE_Z0 = P.LANE_Z1 - 84 -- each lane 84 long: one 53-ft rig, or two box trucks one behind the other
+P.LANE_Z0 = P.LANE_Z1 - 84 -- each lane 84 long: one truck, up to a 53-ft rig (one vehicle per lane: a second one behind
+-- it would be blocked in, so it is not counted)
 P.APRON = R(366, 510, P.LANE_Z1, -456, "the truck apron") -- trucks line up for their lane here
-P.APRON_FLARE = R(510, 545, -510, -456, "the apron's east flare") -- for the turn into the diesel lanes
+P.APRON_FLARE = R(510, 540, -510, -456, "the apron's east flare") -- for the turn into the diesel lanes
 P.LANES = {} -- { x = centre, kind = "park" | "diesel", n }
 do
 	local x = 368
-	for n = 1, 6 do
+	for n = 1, 7 do -- 7 parking lanes (your choice, 2026-12-17)
 		table.insert(P.LANES, { x = x + 7, kind = "park", n = n, x0 = x, x1 = x + 14 })
 		x += 14
 	end
 	x += 3 -- a pump island
-	for n = 1, 3 do
+	for n = 1, 2 do -- 2 diesel lanes
 		table.insert(P.LANES, { x = x + 7, kind = "diesel", n = n, x0 = x, x1 = x + 14 })
 		x += 14 + 3
 	end
@@ -75,16 +76,17 @@ for _, l in P.LANES do
 	if l.kind == "diesel" then
 		-- beside the cab of a rig drawn up to the lane's north end
 		table.insert(P.ISLANDS, R(l.x0 - 3, l.x0, P.LANE_Z0 + 4, P.LANE_Z0 + 44, "a pump island"))
-		if l.n == 3 then table.insert(P.ISLANDS, R(l.x1, l.x1 + 3, P.LANE_Z0 + 4, P.LANE_Z0 + 44, "a pump island")) end
+		if l.n == 2 then table.insert(P.ISLANDS, R(l.x1, l.x1 + 3, P.LANE_Z0 + 4, P.LANE_Z0 + 44, "a pump island")) end
 	end
 end
-P.DIESEL_CANOPY = R(451, 506, P.LANE_Z0, P.LANE_Z0 + 48, "the diesel canopy")
+P.LANES_X1 = P.ISLANDS[#P.ISLANDS].x1 -- the east end of the lanes, the last pump island included
+P.DIESEL_CANOPY = R(P.LANES[8].x0 - 3, P.LANES_X1, P.LANE_Z0, P.LANE_Z0 + 48, "the diesel canopy")
 -- the lines between parking lanes are paint only; a low kerb runs between the parking lanes and the
 -- diesel lanes
 P.EXIT_COURT = R(366, 567, -747, P.LANE_Z0, "the exit court") -- trucks turn here and leave by Loop East
 
 -- The car side, east of the truck lanes: cars never use the truck apron (a kerb and planting between)
-P.DRIVERS_WALK = R(506, 512, P.LANE_Z0, P.LANE_Z1, "the drivers' walk") -- from the lanes to the drivers' door
+P.DRIVERS_WALK = R(P.LANES_X1, 512, P.LANE_Z0, P.LANE_Z1, "the drivers' walk") -- from the lanes to the drivers' door
 P.BUILDING = R(514, 565, -654, -600, "the travel center building") -- store, restrooms, showers, lounge
 P.STORE_STALLS = R(516, 565, -600, -582) -- 5 parking spaces in front of the store
 P.CAR_AISLE = R(512, 567, -582, -558)
@@ -93,10 +95,59 @@ P.CANOPY = R(516, 563, -556, -530, "the car fuel canopy")
 P.CAR_ISLANDS = { R(527, 530, -552, -534), R(549, 552, -552, -534) } -- 2 dispensers on each
 P.CAR_EXIT_LANE = R(512, 567, -530, -514)
 P.CAR_OUT = R(567, 572, -530, -514, "the car exit")
-P.CORNER = R(545, 567, -510, -456, "the corner: planting and the price sign")
+P.CORNER = R(540, 567, -510, -456, "the corner: planting and the price sign")
 
 -- Where the trucks cross the sidewalks (from motor-row-checks.luau's swept paths, 2026-12-17)
-P.TRUCK_GATE = R(366, 544, -456, -451, "the truck entrance") -- across Gateway's sidewalk
+P.TRUCK_GATE = R(366, 538, -456, -451, "the truck entrance") -- across Gateway's sidewalk
 P.EXIT_GATE = R(567, 572, -739, -655, "the truck exit onto Loop East")
+-- The entrance divided (motor-row-entrance.luau, 2026-12-17): cabs and box trucks cross the sidewalk
+-- only between x 367 and 514, trailers alone x 514..535, and no truck comes within 2 of x 521..540 north
+-- of z -472. So the east end is a mountable textured apron (low rounded edge: trailer wheels only) and
+-- behind it a raised, planted island with the monument sign; the black asphalt opening is x 366..512.
+P.ENTRANCE_APRON = R(512, 538, -472, -456, "the mountable apron (trailers only)")
+P.ENTRANCE_ISLAND = R(522, 540, -510, -472, "the planted island and monument sign")
+
+-- Westbridge Commercial Motors (revised 2026-12-17: one of each kind of commercial vehicle on show,
+-- not 13 pickups). One driveway on the Loop (both ways, trucks and cars). North: the sales showroom
+-- (on the Loop's corner) with 4 customer spaces in front, and the truck service building with 3 bays
+-- facing south onto a paved apron. South: the vehicles on show. Trucks drive into a bay forwards and
+-- back out onto the apron (motor-row-commercial.luau checks every move).
+P.CM = {
+	SHOWROOM = R(601, 645, -746, -725, "the sales showroom"),
+	SHOW_WALK = R(601, 645, -725, -721), -- the walk in front of the showroom
+	SERVICE = R(648, 697, -746, -700, "the truck service building"),
+	BAYS = { 656.5, 672.5, 688.5 }, -- bay centres: doors 14 wide on the south face, bays 16 wide, 45 deep
+	DOOR = 14,
+	BACK = -745, -- the bays' back wall (inside face)
+	-- 4 customer spaces, nose in to the showroom: 9 wide, 18 deep; the first is the accessible space
+	-- with its 5-wide hatched aisle beside it
+	STALL_X = { 601, 615, 624, 633 },
+	STALL_W = 9,
+	STALL_Z = { -721, -703 },
+	-- the one driveway across the Loop's east sidewalk: the narrowest that serves every vehicle in its
+	-- bays, in and out (motor-row-commercial.luau, 2026-12-17: z -663.9..-635.5)
+	DRIVE = R(594, 599, -664, -635, "the driveway"),
+	-- the vehicles on show, in 3 rows facing the Loop, south of every truck move (z -612 to -577):
+	-- { kind, centre x, centre z, heading (180 = facing west, to the Loop), length, width }
+	SHOW = {},
+}
+do
+	local rows = {
+		{ -607, { { "Box truck", 35, 9.5 }, { "Refrigerated box truck", 35, 9.5 }, { "Day cab tractor", 18, 9.5 } } },
+		{ -594.5, { { "Sleeper tractor", 26, 9.5 }, { "Heavy-duty pickup", 21.5, 8.2 }, { "Utility truck", 21, 8.2 }, { "Courier van", 17, 7 } } },
+		{ -582, { { "Standard pickup", 19.9, 7.9 }, { "Cargo van", 19.9, 8.7 }, { "28-ft pup trailer", 28, 8.5 } } },
+	}
+	for _, row in rows do
+		local x = 601.5
+		for _, v in row[2] do
+			table.insert(P.CM.SHOW, { v[1], x + v[2] / 2, row[1], 180, v[2], v[3] })
+			x += v[2] + 2.5
+		end
+	end
+end
+
+-- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the
+-- Loop between Commerce Way's line and Market Street's line, open ground to the world's edge
+P.FLEET_YARD = R(599, 698, -1029, -791, "reserved: the future commercial fleet yard")
 
 return P

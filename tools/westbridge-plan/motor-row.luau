@@ -162,13 +162,19 @@ local function walkArc(cx, cz, sx, sz, r0, r1)
 end
 
 -- The truck paths drawn (the simulator's best ways, as checked in motor-row-checks.luau) ----------
-local CORNER_RIG, CORNER_TOWN = 30, 20 -- the junction's corners (motor-row-checks.luau, 2026-12-17)
-local rigIn = M.gateIn("wb67", P.LANES[4], "connector")
-local rigOut = M.laneOut("wb67", P.LANES[4])
-local rigHome = M.junction("wb67", "connector", CORNER_RIG, M.RIG_SWING)
+-- the junction's corners (motor-row-checks.luau and motor-row-entrance.luau, 2026-12-17): the connector's
+-- corner at 30 for rigs going home; the Travel Center's corner kerb at 20 for cars, with a mountable
+-- truck apron out to 40 for town trucks' trailers
+local CORNER_RIG, CORNER_TOWN, CORNER_APRON = 30, 20, 40
+-- with traffic waiting at red lights: rigs use the connector's westbound lane only to x 660 (its stop
+-- line at 663), town trucks Gateway Drive's eastbound lane only from x 524 (its stop line at 518)
+local STOP_CONNECTOR, STOP_GATEWAY_EB = 663, 518
+local rigIn = M.gateIn("wb67", P.LANES[3], "connector")
+local rigOut = M.laneOut("wb67", P.LANES[3])
+local rigHome = M.junction("wb67", "connector", CORNER_RIG, M.RIG_SWING, STOP_CONNECTOR - 3)
 local dieselIn = M.gateIn("wb67", P.LANES[8], "connector")
-local townIn = M.gateIn("box", P.LANES[3], "town")
-local townHome = M.junction("box", "gateway", CORNER_TOWN)
+local townIn = M.gateIn("box", P.LANES[5], "town")
+local townHome = M.junction("box", "gateway", CORNER_APRON, 19, STOP_GATEWAY_EB + 6)
 assert(rigIn and rigOut and rigHome and dieselIn and townIn and townHome, "a drawn truck path no longer fits")
 local function centre(poses, stride, from, to)
 	local pts = {}
@@ -346,7 +352,7 @@ do
 	-- truck side
 	p.R(P.APRON, C.truckA)
 	p.R(P.APRON_FLARE, C.truckA)
-	p.rect(366, P.LANE_Z0, 506, P.LANE_Z1, C.truckA)
+	p.rect(366, P.LANE_Z0, P.LANES_X1, P.LANE_Z1, C.truckA)
 	p.R(P.EXIT_COURT, C.truckA)
 	drive(P.TRUCK_GATE.x0, P.TRUCK_GATE.x1, -456, -451)
 	drive(567, 572, P.EXIT_GATE.z0, P.EXIT_GATE.z1)
@@ -354,20 +360,26 @@ do
 	for _, l in P.LANES do
 		if l.kind == "park" then
 			p.line({ { l.x0, P.LANE_Z0 }, { l.x0, P.LANE_Z1 } }, "#ffffff", 1.2)
-			if l.n == 6 then p.line({ { l.x1, P.LANE_Z0 }, { l.x1, P.LANE_Z1 } }, "#ffffff", 1.2) end
+			if l.n == 7 then p.line({ { l.x1, P.LANE_Z0 }, { l.x1, P.LANE_Z1 } }, "#ffffff", 1.2) end
 		end
 		p.text(l.x, P.LANE_Z1 - 4, (if l.kind == "park" then "P" else "D") .. l.n, 8.5, 'fill="#ffffff" font-weight="700"')
 	end
 	for _, i in P.ISLANDS do p.R(i, C.island) end
-	-- trucks parked: 53-ft, 48-ft, (free), 53-ft, two box trucks, a pup; a 53-ft at diesel 2
+	-- the lane board over the lane mouths (a gantry, 16 clear) and the light poles (none in a truck's path)
+	p.line({ { 363, P.LANE_Z1 + 1 }, { P.LANES_X1 + 2, P.LANE_Z1 + 1 } }, "#2f3236", 2.2)
+	for _, q in { { 364, -520 }, { 364, -600 }, { 364, -660 }, { 364, -720 }, { 507, -610 }, { 507, -650 }, { 511, -560 }, { 533, -500 }, { 440, -746 }, { 520, -746 } } do
+		p.circle(q[1], q[2], 1.6, "#FFF6C8", 'stroke="#2f3236" stroke-width="1"')
+	end
+	-- trucks parked, one to a lane (a second truck behind would be blocked in, so it isn't counted):
+	-- 53-ft, 48-ft, (free), 53-ft, (free), a pup, a box truck; a 53-ft at diesel 2
 	parked("wb67", P.LANES[1])
 	parked("wb62", P.LANES[2])
 	parked("wb67", P.LANES[4])
-	parked("box", P.LANES[5])
-	parked("box", P.LANES[5], false, 40)
 	parked("pup", P.LANES[6])
-	parked("wb67", P.LANES[8], true)
+	parked("box", P.LANES[7])
+	parked("wb67", P.LANES[9], true)
 	p.text(P.LANES[3].x, -625, "free", 8.5, 'fill="#ffffff" font-style="italic"')
+	p.text(P.LANES[5].x, -625, "free", 8.5, 'fill="#ffffff" font-style="italic"')
 	p.R(P.DIESEL_CANOPY, "#ffffff", 'fill-opacity="0.22" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="4 3"')
 	p.label((P.DIESEL_CANOPY.x0 + P.DIESEL_CANOPY.x1) / 2, P.DIESEL_CANOPY.z0 + 6, "diesel canopy", 8.5, "700")
 	-- car side
@@ -387,9 +399,17 @@ do
 	p.line({ { 511, -580 }, { 511, -512 } }, C.hedge, 3) -- kerb and planting between trucks and cars
 	p.rect(512, -514, 567, -510, C.lawn)
 	p.R(P.CORNER, C.lawn)
-	p.rect(551, -494, 561, -491, "#2f3236") -- the price sign
-	p.text(556, -488, "price sign", 7.5, 'fill="#1d1d1d" ' .. HALO)
+	-- the entrance (motor-row-entrance.luau): a raised planted island where no truck comes, and a
+	-- mountable textured apron where only trailers sweep; the sidewalk marked across the entrance
+	p.R(P.ENTRANCE_ISLAND, C.lawn, 'stroke="#E2E0DA" stroke-width="1.4"')
+	p.R(P.ENTRANCE_APRON, "url(#mountable)")
+	for x = P.TRUCK_GATE.x0 + 1, P.TRUCK_GATE.x1 - 2, 4 do p.rect(x, -455.6, x + 2, -451.4, "#ffffff") end
+	p.rect(524.5, -476, 537.5, -474, "#2F5A3C") -- the monument sign
+	p.text(531, -480, "sign", 7, 'fill="#1d1d1d" ' .. HALO)
+	p.rect(546, -481, 554, -479, "#2f3236") -- the price sign
+	p.text(550, -485, "price sign", 7.5, 'fill="#1d1d1d" ' .. HALO)
 	p.tree(553, -503, 4.5)
+	p.tree(530, -500, 3.5)
 	p.label(438, -722, "exit court", 10, "600")
 	p.label(438, -520, "truck apron", 10, "600")
 	p.label(437, -505, "trucks turn in from Gateway Drive and drive straight into a lane", 8.5, "500")
@@ -424,40 +444,78 @@ do -- the spa: pay lanes, an express wash tunnel, vacuums, detailing bays
 	p.tree(688, -459, 4.5)
 end
 
-do -- commercial motors: pickups and vans along Loop East, box trucks, sales and a 3-bay truck shop
-	p.rect(599, -747, 697, -570, C.lotA)
-	drive(594, 599, -745, -725)
-	drive(594, 599, -592, -574)
-	for k = 0, 12 do car(609, -716 + k * 9.5, 180, nil, 18, 7.5) end
-	building(P.R(644, 696, -745, -686), "Commercial Motors", "sales + 3 truck bays")
-	doorsV(644, -745, -700, 3, 11)
-	glassH(644, 696, -686)
-	for k = 0, 3 do
-		local x = 652 + k * 13
-		p.poly(turned(x, -660, 270, 35, 9), C.truck, 'stroke="#33363a" stroke-width="0.7"')
-		p.poly(turned(x, -660 - 13, 270, 9, 9), "#2F5D8C", 'stroke="#33363a" stroke-width="0.7"')
+do -- commercial motors (motor-row-commercial.luau): a showroom, a 3-bay truck service building, one
+	-- driveway, and one of each commercial vehicle on show in 3 rows south of every truck move
+	local CM = P.CM
+	p.rect(599, -747, 698, -570, C.lotA)
+	drive(594, 599, CM.DRIVE.z0, CM.DRIVE.z1)
+	building(CM.SHOWROOM, "Commercial Motors", "sales showroom", 9.5)
+	glassH(CM.SHOWROOM.x0, CM.SHOWROOM.x1, CM.SHOWROOM.z1)
+	p.R(CM.SHOW_WALK, C.walk)
+	building(CM.SERVICE, "truck service", "bays 1–2 trucks, 3 light duty", 9.5)
+	for _, bx in CM.BAYS do p.rect(bx - CM.DOOR / 2, CM.SERVICE.z1 - 1, bx + CM.DOOR / 2, CM.SERVICE.z1 + 1, "url(#rollup)", 'stroke="#2f3236" stroke-width="0.5"') end
+	-- 4 customer spaces, nose in to the showroom: the first accessible, with its hatched aisle
+	local sz0, sz1 = CM.STALL_Z[1], CM.STALL_Z[2]
+	p.rect(CM.STALL_X[1] + CM.STALL_W, sz0, CM.STALL_X[2], sz1, "url(#hatchB)")
+	p.rect(CM.STALL_X[1] + 2.5, sz0 + 6, CM.STALL_X[1] + 6.5, sz0 + 10, "#2F5DA8")
+	for k, sx in CM.STALL_X do
+		p.line({ { sx, sz0 }, { sx, sz1 } }, "#ffffff", 1.2)
+		p.line({ { sx + CM.STALL_W, sz0 }, { sx + CM.STALL_W, sz1 } }, "#ffffff", 1.2)
+		if k > 1 and k < 4 then car(sx + CM.STALL_W / 2, sz0 + 9, 270) end
 	end
-	for k = 0, 4 do car(652 + k * 10, -628, 270, "#F4F4F2", 20, 7.5) end
-	stalls(644, 10.4, 5, -604, -586)
-	car(649, -595, 270) car(670, -595, 270)
+	-- the vehicles on show (facing the Loop)
+	local SHORT = {
+		["Box truck"] = "box", ["Refrigerated box truck"] = "reefer box", ["Day cab tractor"] = "day cab",
+		["Sleeper tractor"] = "sleeper", ["Heavy-duty pickup"] = "HD pickup", ["Utility truck"] = "utility",
+		["Courier van"] = "courier", ["Standard pickup"] = "pickup", ["Cargo van"] = "cargo van",
+		["28-ft pup trailer"] = "pup trailer",
+	}
+	for _, v in CM.SHOW do
+		local name, cx, cz, h, len, wid = v[1], v[2], v[3], v[4], v[5], v[6]
+		p.poly(turned(cx, cz, h, len, wid), if name == "28-ft pup trailer" then "#E8E3D6" else C.truck, 'stroke="#33363a" stroke-width="0.7"')
+		if name ~= "28-ft pup trailer" then
+			local cab = math.min(9, len * 0.32)
+			p.poly(turned(cx - len / 2 + cab / 2, cz, h, cab, wid), "#1F3A5F", 'fill-opacity="0.85"')
+		end
+		p.text(cx + 2, cz, SHORT[name] or name, 6.5, 'fill="#1d1d1d" font-weight="600"')
+	end
+	p.label(648, -617, "one of each on show", 8.5, "700")
 	p.rect(599, -568, 698, -560, C.lawn)
 	for x = 612, 690, 26 do p.tree(x, -564, 4.2) end
 end
 
--- remaining land: the strip in line with Commerce Way, and the land north of it on Loop East
+-- The commercial fleet yard: reserved (2026-12-17), not to be built yet; the Commerce Way corridor kept open
 p.rect(599, -786, 698, -749, "url(#spare)")
 p.rect(599, ZN, 698, -791, "url(#spare)")
 p.rect(599, ZN, 698, -786, "none", 'stroke="#7a6b3a" stroke-width="1.4" stroke-dasharray="6 4"')
-p.label(648, -767.5, "kept open in line with Commerce Way", 8.5, "600")
-p.label(648, -830, "remaining land for later", 11, "700")
-p.label(648, -818, "99 × 238, on to z −1029", 9, "600")
-p.line({ { 648, -803 }, { 648, -846 } }, "#7a6b3a", 2, 'marker-end="url(#ah-spare)"')
+p.label(648, -767.5, "kept open: Commerce Way's future extension", 8.5, "600")
+p.label(648, -834, "reserved: commercial fleet yard", 10.5, "700")
+p.label(648, -822, "(not built yet) 99 × 238, to z −1029", 9, "600")
+p.line({ { 648, -806 }, { 648, -846 } }, "#7a6b3a", 2, 'marker-end="url(#ah-spare)"')
 
--- The rounded corner at Gateway Drive x Loop East (north-west), for town trucks turning right
+-- The junction of Gateway Drive, Loop East and the connector: traffic control (motor-row-entrance.luau)
 do
-	local fp, fcx, fcz = filletPts(572, -451, -1, -1, CORNER_TOWN)
+	-- the Travel Center's corner: a mountable truck apron out to radius 40 for town trucks' trailers,
+	-- the kerb for cars at radius 20, and the sidewalk carried round behind the apron
+	local ap, acx, acz = filletPts(572, -451, -1, -1, CORNER_APRON)
+	p.poly(ap, "url(#mountable)")
+	local fp = filletPts(572, -451, -1, -1, CORNER_TOWN)
 	p.poly(fp, C.asphalt)
-	p.poly(walkArc(fcx, fcz, -1, -1, CORNER_TOWN - 5, CORNER_TOWN), C.walk, NEW)
+	p.poly(walkArc(acx, acz, -1, -1, CORNER_APRON - 5, CORNER_APRON), C.walk, NEW)
+	-- the crossing over the Loop, just north of the apron, and the keep-clear box on the northbound lane
+	p.rect(572, -497, 594, -491, C.asphalt)
+	for x = 573, 592, 3 do p.rect(x, -496.5, x + 1.5, -491.5, "#ffffff") end
+	p.rect(583.3, -490, 593.7, -452, "url(#keepclear)")
+	p.text(588.5, -471, "KEEP CLEAR", 6.5, 'fill="#ffffff" font-weight="800"', -90)
+	-- stop lines: the Loop southbound, Gateway Drive eastbound (set back to x 518), the connector
+	-- westbound (later: set back to x 663, beyond the rig's swing)
+	p.line({ { 572.5, -499 }, { 582.5, -499 } }, "#ffffff", 2.2)
+	p.line({ { STOP_GATEWAY_EB, -434.5 }, { STOP_GATEWAY_EB, -423.5 } }, "#ffffff", 2.2)
+	p.text(STOP_GATEWAY_EB - 3, -413, "stop line", 7.5, 'fill="#1d1d1d" text-anchor="end" ' .. HALO)
+	p.line({ { STOP_CONNECTOR, -446.5 }, { STOP_CONNECTOR, -435.5 } }, "#ffffff", 2.2, 'stroke-dasharray="3 2"')
+	p.text(STOP_CONNECTOR, -456, "stop line (later)", 7.5, 'fill="#1d1d1d" ' .. HALO)
+	-- the signals (with the connector)
+	for _, q in { { 569.5, -500 }, { 566, -416 }, { 628, -456 } } do p.circle(q[1], q[2], 2, "#2f3236", 'stroke="#F2C230" stroke-width="1"') end
 end
 
 ------------------------------------------------------------------------------------------------
@@ -481,7 +539,9 @@ p.flow({ { 280, -429 }, { 305, -429 }, { 309, -445 }, { 309, -490 } }, "car", ni
 p.flow({ { 230, -762 }, { 268, -762 }, { 273, -748 }, { 273, -712 } }, "car", nil, 1.8)
 p.flow({ { 320, -762 }, { 340, -762 }, { 345, -748 }, { 345, -712 } }, "car", nil, 1.8)
 p.flow({ { 588.5, -500 }, { 588.5, -551 }, { 610, -551 } }, "car", nil, 1.8)
-p.flow({ { 577.5, -700 }, { 577.5, -735 }, { 610, -735 } }, "car", nil, 1.8)
+p.flow({ { 588.5, -600 }, { 588.5, -642 }, { 606, -642 }, { 606, -696 } }, "car", nil, 1.8) -- into Commercial Motors
+p.flow({ { 577.5, -735 }, { 577.5, -658 }, { 600, -655 }, { 640, -662 }, { 656.5, -690 }, { 656.5, -735 } }, "town", "7 4", 2) -- a truck into bay 1
+p.label(596.5, -649, "driveway", 6.5, "600", -90)
 -- people walking
 p.flow({ { 196, -600 }, { 356, -600 } }, "walk", "5 4", 2)
 p.flow({ { 509, -598 }, { 509, -626 }, { 512, -629 } }, "walk", "5 4", 2)
@@ -497,7 +557,7 @@ p.tag(217, -717, "4")
 p.tag(299, -716, "6")
 p.tag(529, -614, "7")
 p.tag(606, -484, "5")
-p.tag(631, -741, "3")
+p.tag(640, -688, "3")
 p.label(465, -700, "Westbridge Travel Center", 12, "800")
 
 -- north arrow and scale bar
@@ -535,11 +595,12 @@ sw(C.roof, 'stroke="#4A4E53" stroke-width="1.2"', "building (bay doors shown as 
 sw(C.lotA, "", "display lot, parking and drives (white lines: parking spaces)")
 sw("url(#pavers)", "", "plaza and the walk from the Commons")
 sw(C.truckA, "", "Travel Center truck apron, lanes and exit court")
+sw("url(#mountable)", "", "mountable truck apron (only trailer wheels cross it)")
 sw("#ffffff", 'fill-opacity="0.4" stroke="#888" stroke-dasharray="4 3"', "fuel canopy (pump islands dark)")
-sw(C.walk, NEW, "new sidewalk (Westbridge Loop, both sides)")
+sw(C.walk, NEW, "new sidewalk; white bars: a marked crossing")
 sw(C.concrete, 'stroke="#9a9ea3"', "driveway across a sidewalk")
-sw(C.lawn, "", "planting; trees and hedges in dark green")
-sw("url(#spare)", 'stroke="#7a6b3a" stroke-dasharray="6 4"', "remaining land, free for later")
+sw(C.lawn, "", "planting; trees and hedges in dark green; lights: pale dots")
+sw("url(#spare)", 'stroke="#7a6b3a" stroke-dasharray="6 4"', "reserved land (fleet yard; Commerce Way's extension)")
 sw(C.asphalt, LATER, "the Eastgate Connector and its corner (later)")
 sw(FLOW.rig, 'fill-opacity="0.4"', "53-ft rig's swept path (the simulator's)")
 sw(nil, nil, "highway rigs: in, park, out, home to the connector", "rig")
@@ -547,9 +608,9 @@ sw(nil, 'stroke-dasharray="7 4"', "town trucks (pup, box truck)", "town")
 sw(nil, nil, "cars", "car")
 sw(nil, 'stroke-dasharray="5 4"', "people walking", "walk")
 
-ky += 10
-text(KX, ky, "The seven businesses", 15, 'fill="#1d1d1d" font-weight="800"')
-ky += 8
+ky += 6
+text(KX, ky, "The seven businesses (concepts approved 2026-12-17)", 14, 'fill="#1d1d1d" font-weight="800"')
+ky += 6
 local function biz(n, name, size, what)
 	ky += 14
 	add(string.format('<circle cx="%d" cy="%d" r="9" fill="%s"/><text x="%d" y="%d" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800">%s</text>', KX + 9, ky - 4, C.red, KX + 9, ky - 4, n))
@@ -561,41 +622,42 @@ local function dims(r) return string.format("%d × %d", math.floor(r.x1 - r.x0 +
 local L = P.LOTS
 biz("1", "Economy Motors", dims(L.economy), { "about 13 cars on show, sales office, 2-bay prep garage" })
 biz("2", "Premier Automotive", dims(L.premier), { "glass showroom, display plaza with a turntable podium" })
-biz("3", "Westbridge Commercial Motors", dims(L.commercial), { "pickups, vans, box trucks; sales + 3 truck bays" })
+biz("3", "Westbridge Commercial Motors", dims(L.commercial), {
+	"one of each commercial vehicle on show (10), showroom,",
+	"3 service bays (2 truck, 1 light duty), one driveway",
+})
 biz("4", "Westbridge Auto Service", dims(L.service), { "5 service bays, customer parking, a waiting yard" })
 biz("5", "Precision Auto Spa", dims(L.spa), { "express wash tunnel, 2 pay lanes, vacuums, 3 detail bays" })
 biz("6", "Motor Row Collision & Recovery", dims(L.collision), { "3 repair bays, paint booth, fenced tow-truck yard" })
 biz("7", "Westbridge Travel Center", dims(L.travel), {
-	"6 truck parking lanes (one 53-ft rig, or two box trucks,",
-	"each), 3 diesel lanes under a canopy, 4 car pumps (8 cars),",
-	"store, restrooms, driver showers and lounge; trucks and",
-	"cars kept apart: trucks by Gateway Drive and the exit court,",
-	"cars by their own driveways on Westbridge Loop",
+	"7 truck parking lanes (one truck each) and 2 diesel lanes,",
+	"4 car pumps, store, restrooms, showers, drivers' lounge;",
+	"trucks by Gateway Drive, cars by their own driveways",
 })
 
-ky += 10
-text(KX, ky, "Checked in the simulator", 15, 'fill="#1d1d1d" font-weight="800"')
-ky = lines(KX, ky + 18, {
-	"Every lane, in and out, for the 53-ft and 48-ft rigs (in from",
-	"the connector), the pup and the box truck, with rigs parked",
-	"either side. No reversing.",
-	"Rigs come in from the connector and go home to it; they",
-	"never go further into town (Westbridge's truck rule).",
-	"Rigs turning home need the corner rounded (radius 30) and",
-	"swing across Westbridge Loop's other lane near the corner.",
-}, 10.5, 13.5, 'fill="#333"')
-
 ky += 8
-text(KX, ky, "For your decision", 15, 'fill="#1d1d1d" font-weight="800"')
-ky = lines(KX, ky + 18, {
-	"• Use the land east of Westbridge Loop (3 and 5)?",
-	"• 6 truck parking lanes and 3 diesel lanes, not 10–12",
-	"   spaces: about 9 lanes in all is the most this land holds",
-	"• A wide truck entrance on Gateway Drive (the sidewalk",
-	"   crosses it as one long driveway)",
-	"• Rigs going home: the corner at the connector rounded",
-	"   (radius 30), once the connector is built",
-}, 10.5, 13.5, 'fill="#333"')
+text(KX, ky, "Checked in the simulator", 14, 'fill="#1d1d1d" font-weight="800"')
+ky = lines(KX, ky + 17, {
+	"Travel Center: all 9 lanes in and out for the 53-ft and 48-ft",
+	"rigs, the pup and the box truck, trucks parked either side;",
+	"7 independent spaces (no truck parked behind another).",
+	"Entrance: cabs use x 367–514; the rest is apron and island.",
+	"Commercial Motors: box, reefer box, sleeper, day cab into and",
+	"out of bays 1–2, vans all 3, past the vehicles on show.",
+	"Junction (signals, with the connector): rigs turn home on",
+	"their own green; the connector's stop line set back to",
+	"x 663, a keep-clear box on the Loop; town trucks turn",
+	"right onto Gateway Drive over the corner's truck apron,",
+	"with its eastbound stop line set back to x 518.",
+}, 10.5, 13, 'fill="#333"')
+
+ky += 6
+text(KX, ky, "For your decision", 14, 'fill="#1d1d1d" font-weight="800"')
+ky = lines(KX, ky + 17, {
+	"• Town trucks turning right onto Gateway Drive: the truck",
+	"   apron on the corner and the stop line set back (as drawn)",
+	"• The divided truck entrance (picture 24)",
+}, 10.5, 13, 'fill="#333"')
 
 -- write
 local defs = {}
@@ -607,6 +669,8 @@ local pats = {
 	'<pattern id="pavers" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#D8CDB4"/><path d="M0,7.6 H8 M7.6,0 V8" stroke="#B8AD94" stroke-width="0.7"/></pattern>',
 	'<pattern id="rollup" width="10" height="3" patternUnits="userSpaceOnUse"><rect width="10" height="3" fill="#4E5257"/><path d="M0,2.6 H10" stroke="#2f3236" stroke-width="0.7"/></pattern>',
 	'<pattern id="spare" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#E9E1C0"/><path d="M0,0 V9" stroke="#C8B979" stroke-width="2"/></pattern>',
+	'<pattern id="mountable" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#9A5B45"/><rect width="2.6" height="1.6" fill="#A8664F"/><rect x="3" y="2" width="2.6" height="1.6" fill="#8E523E"/></pattern>',
+	'<pattern id="keepclear" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#6F6F73"/><path d="M0,0 V6" stroke="#F2C230" stroke-width="1.4"/></pattern>',
 	'<pattern id="hatchB" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#7C7D81"/><path d="M0,0 V5" stroke="#5B8BD6" stroke-width="1.6"/></pattern>',
 }
 local svg = string.format('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Segoe UI, Arial, sans-serif"><defs>%s%s</defs><rect width="%d" height="%d" fill="#ffffff"/>', W, H, W, H, table.concat(defs), table.concat(pats), W, H)

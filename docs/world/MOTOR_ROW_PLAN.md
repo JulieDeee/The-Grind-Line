@@ -1,11 +1,20 @@
 # Motor Row: the revised site plan (Milestone 12.4)
 
-**State: FOR YOUR APPROVAL (2026-12-17).** Nothing is built. Construction starts only after you
-approve the site plan. No change to gameplay, payouts, XP or progression.
+**State (2026-12-17):**
+- The seven-business concept is **approved in principle**.
+- The architectural concepts are **approved with refinements** (section 9).
+- The revised site plan, the truck entrance and the clearance checks below are **for your
+  confirmation**. Construction starts once you confirm them.
+- Nothing is built yet. No change to gameplay, payouts, XP or progression.
 
-**The picture:** [22-motor-row-site-plan.svg](westbridge/22-motor-row-site-plan.svg), drawn to
-scale (2 pixels per stud; 1 stud is about 1 ft) from the street positions read out of Grind Line
-Test, with the truck paths from the simulator.
+**The pictures:**
+- [22-motor-row-site-plan.svg](westbridge/22-motor-row-site-plan.svg): the revised site plan, drawn
+  to scale (2 pixels per stud; 1 stud is about 1 ft) from the street positions read out of Grind
+  Line Test, with the truck paths from the simulator.
+- [23-motor-row-concepts.svg](westbridge/23-motor-row-concepts.svg): the seven businesses' street
+  elevations, all at one scale.
+- [24-travel-center-entrance.svg](westbridge/24-travel-center-entrance.svg): the truck entrance as
+  seen from Gateway Drive, with a small plan of it.
 
 ## 1. What changed from the old concept
 
@@ -26,13 +35,15 @@ revised concept has the seven businesses you listed, and no rental center:
 The plots are combined where the bigger businesses need it: the Travel Center takes the whole
 eastern part of the block in one piece, and Commercial Motors has the largest dealer lot.
 
-The roles the blueprint gave the old sites carry over as they are: personal vehicles at Economy
-Motors and Premier Automotive (site 11's role), commercial vehicles at Commercial Motors (site
-12's role), servicing and detailing at Auto Service and the Spa (site 13), and fuel and the car
-wash at the Travel Center and the Spa (site 14). Nothing new is unlocked and no level, price or
-payout changes.
+The roles the blueprint gave the old sites carry over as they are:
+- personal vehicles at Economy Motors and Premier Automotive (site 11's role);
+- commercial vehicles at Commercial Motors (site 12's role);
+- servicing and detailing at Auto Service and the Spa (site 13);
+- fuel and the car wash at the Travel Center and the Spa (site 14).
 
-## 2. The land
+Nothing new is unlocked and no level, price or payout changes.
+
+## 2. The land (approved 2026-12-17)
 
 Motor Row sits between the Commons (west), Gateway Drive (south), Commerce Way (north) and the
 east side of the Westbridge Loop.
@@ -40,15 +51,17 @@ east side of the Westbridge Loop.
 | Land | Where (studs) | Size | Use |
 |---|---|---|---|
 | The block | x 204 to 567, z −456 to −749 | 363 × 293 | businesses 1, 2, 4, 6 and 7 |
-| The strip east of the Loop | x 599 to 698, z −456 to −749 | 99 × 293 | businesses 3 and 5 (**decision 1**) |
-| North of Commerce Way, on the Loop | x 599 to 698, z −791 to −1,029 | 99 × 238 | **free for later** |
-| In line with Commerce Way | x 599 to 698, z −749 to −786 | 99 × 37 | kept open, in case Commerce Way is ever extended east |
+| The strip east of the Loop | x 599 to 698, z −456 to −749 | 99 × 293 | businesses 3 and 5 (approved) |
+| In line with Commerce Way | x 599 to 698, z −749 to −786 | 99 × 37 | **kept open** for Commerce Way's future extension east |
+| North of Commerce Way, on the Loop | x 599 to 698, z −791 to −1,029 | 99 × 238 | **reserved for the future commercial fleet yard** (section 7); not built |
 
 - The block starts at x 204, just clear of the Commons' east path and lamps (x 202).
 - The strip east of the Loop is open ground today. It lies just outside the old district line
-  (x 600); today's world edge is at x 700. The Brookhaven reserve (x 760 onward) is untouched.
-- The Westbridge Loop's east side has no sidewalks today. The plan adds one on each side
-  (5 wide, like the others).
+  (x 600); today's world edge is at x 700.
+- **Kept as they are:** the Brookhaven reserve (x 760 onward), the Commons and every existing
+  tree.
+- The Westbridge Loop's east side has no sidewalks today. The plan adds one on each side (5 wide,
+  like the others).
 
 ## 3. The seven lots
 
@@ -56,7 +69,7 @@ east side of the Westbridge Loop.
 |---|---|---|---|---|---|
 | 1 | Economy Motors | 76 × 141 | 10,716 | about 13 cars on show in two rows, 8 customer spaces, a sales office (32 × 24) and a 2-bay prep garage | Gateway Drive |
 | 2 | Premier Automotive | 81 × 141 | 11,421 | a glass showroom (67 × 44), a paved display plaza with a turntable podium, a display row on Gateway Drive, 6 customer spaces (one accessible) | Gateway Drive |
-| 3 | Westbridge Commercial Motors | 99 × 183 | 18,117 | 13 pickups along the Loop, 4 box trucks and 5 vans on show, sales office and a 3-bay truck shop (52 × 59), 5 customer spaces; a drive aisle wide enough for box trucks | two on the Loop |
+| 3 | Westbridge Commercial Motors | 99 × 183 | 18,117 | a sales showroom (44 × 21), a truck service building (49 × 46) with 3 bays, 4 customer spaces (one accessible), one of each commercial vehicle on show (section 5) | one on the Loop, 28 wide |
 | 4 | Westbridge Auto Service | 81 × 146 | 11,826 | service building (54 × 53) with 5 bays, 6 customer spaces, a yard for cars waiting and done | Commerce Way |
 | 5 | Precision Auto Spa | 99 × 104 | 10,296 | 2 pay lanes, an express wash tunnel (16 × 66), vacuum bays, a detailing building with 3 bays (36 × 56) | in and out, side by side, on the Loop |
 | 6 | Motor Row Collision & Recovery | 76 × 146 | 11,096 | body shop (54 × 48) with 3 repair bays and a paint booth, 5 customer spaces, a fenced yard for damaged cars and 2 flatbed tow trucks | Commerce Way (22 wide for the tow trucks) |
@@ -73,15 +86,18 @@ Drive and leave by the Loop. Cars use the east part, with their own driveways on
 and planting run between the two.
 
 **The truck side** (drive-through, no reversing):
-- **6 truck parking lanes**, 14 wide and 84 long. Each holds one 53-ft tractor-trailer, or two box
-  trucks one behind the other.
-- **3 commercial diesel lanes** under a canopy, with pump islands beside the cab of a rig pulled up
-  to the front.
+- **7 truck parking lanes** (P1–P7), 14 wide and 84 long.
+  - Each holds **one** truck, up to a 53-ft tractor-trailer.
+  - A second truck parked behind another would be blocked in, so tandem parking isn't counted:
+    **7 independent spaces**.
+- **2 commercial diesel lanes** (D1, D2) under a canopy, with pump islands beside the cab of a rig
+  pulled up to the front.
 - **The truck apron** between Gateway Drive and the lanes, 124 deep: rigs line up with their lane
   here.
+- **The lane board:** a gantry over the lane mouths (16 clear) with a sign for each lane.
 - **The exit court** behind the lanes, 83 deep: trucks drive straight out of their lane, turn round
   and leave by the Loop.
-- **The drivers' walk** from the lanes to the drivers' door of the building.
+- **The drivers' walk** from the lanes to the drivers' door of the building, marked.
 
 **The car side:**
 - 4 gas pumps under a canopy (2 islands, 8 cars at once), one-way: in from the Loop at the north
@@ -92,99 +108,202 @@ and planting run between the two.
 **The building** (51 × 54): the convenience store, restrooms, driver showers and the drivers'
 lounge. The customer door faces the car side; the drivers' door faces the truck lanes.
 
-**How many truck spaces.** You asked for about 10–12, subject to the land. **The land holds 6
-parking lanes and 3 diesel lanes.** Every 53-ft rig has to swing in off Gateway Drive and needs
-about 120 studs of straight run to line up between parked rigs, plus 83 at the back to turn round.
-Angled and back-in spaces were tried in the simulator first and gave only 1–6 spaces on this land,
-because each turn needs about 36 studs plus 50–90 for the trailer to straighten. With the drive-
-through lanes, the yard holds about 9 lanes in all, and the easternmost lanes already need the
-apron widened to the east. So the plan gives 6 rig spaces (up to 12 for box trucks and pups parked
-two to a lane) and 3 diesel lanes.
+**Lighting:** tall LED poles on the lot line, the drivers' walk, the kerb between trucks and cars
+and the entrance island, none in a truck's path; both canopies lit underneath.
+
+**The truck entrance on Gateway Drive** (picture 24). The entrance study laid every truck's way into
+every lane onto a 1-stud grid:
+- **Cabs and box trucks** cross the sidewalk only between x 367 and 514.
+- **Only trailers** sweep x 514 to 535.
+- **No truck comes within 2 studs** of a strip 18 × 38 behind that.
+
+So the entrance is divided:
+- **The black asphalt opening** is x 366–512 (146 wide; the old plan had 178).
+- **A mountable textured apron** covers the east 26 (red-brown pavers, low rounded edge): only
+  trailer wheels cross it.
+- **A raised, planted island** behind the apron carries the monument sign (truck entrance, lanes
+  P1–P7 and D1–D2), joined to the corner planting.
+- **The sidewalk** is carried straight across at sidewalk level, marked as a crossing; trucks give
+  way to people on foot.
+- **Signs and markings:** a TRUCKS warning sign for westbound traffic; TRUCKS ONLY, arrows, lane
+  numbers and lane lines painted on the apron.
+- **No further narrowing:**
+  - A raised island inside the opening isn't possible: cabs cross the whole of it on the way into
+    the 9 lanes.
+  - Narrowing it further would mean rigs weaving an S of 26–35 degrees on the apron into most
+    lanes, too hard to drive.
 
 ## 5. Checked in the simulator
 
-The simulator (tools/westbridge-plan/motor-row-checks.luau) ran every lane in and out for the 53-ft
-rig (WB-67), the 48-ft rig (WB-62), the academy's day cab with its 28-ft pup, and the box truck,
-with rigs parked in the lanes either side, keeping at least 1.5 studs from parked trucks, pump
-islands and the building, and never running over a kerb.
+**The Travel Center (7 + 2 lanes; motor-row-checks.luau, 2026-12-17).** Every lane in and out for
+the 53-ft rig (WB-67), the 48-ft rig (WB-62), the academy's day cab with its 28-ft pup, and the box
+truck. Trucks are parked in the lanes either side; every truck keeps at least 1.5 studs from parked
+trucks, pump islands and the building, and never runs over a kerb.
 
 | Truck | In from the connector (right turn off Gateway Drive) | In from town (left turn) | Out (exit court, then right onto the Loop) |
 |---|---|---|---|
-| 53-ft rig (WB-67) | all 9 lanes, at least 1.9 clear | lanes P3 to D3 (rigs don't come from town) | all 9 lanes, at least 2.2 clear |
-| 48-ft rig (WB-62) | all 9 lanes, at least 2.1 clear | lanes P3 to D3 | all 9 lanes, at least 2.2 clear |
-| Day cab + 28-ft pup | all 9 lanes, at least 2.2 clear | lanes P2 to D3, at least 2.2 clear | all 9 lanes, at least 2.2 clear |
-| Box truck | lanes P2 to D3, at least 3.7 clear | all 9 lanes, at least 3.7 clear | all 9 lanes, at least 2.2 clear |
+| 53-ft rig (WB-67) | all 9 lanes, at least 1.9 clear | lanes P3 to D2 (rigs don't come from town) | all 9 lanes, at least 2.2 clear |
+| 48-ft rig (WB-62) | all 9 lanes, at least 2.1 clear | lanes P3 to D2 | all 9 lanes, at least 2.2 clear |
+| Day cab + 28-ft pup | all 9 lanes, at least 2.2 clear | lanes P2 to D2, at least 2.2 clear | all 9 lanes, at least 2.2 clear |
+| Box truck | lanes P2 to D2, at least 3.7 clear | all 9 lanes, at least 3.7 clear | all 9 lanes, at least 2.2 clear |
 
-So every lane can be reached and left by every truck, from at least one direction. Leaving, a rig's
-trailer swings about 6 studs into the Loop's northbound lane as it turns onto the Loop.
+So every lane can be reached and left by every truck, from at least one direction. Rigs coming in
+from the connector keep to their own half of Gateway Drive.
 
-Where the trucks cross the sidewalks (all lanes, all four trucks): Gateway Drive's sidewalk between
-x 366 and 543, and the Loop's new west sidewalk between z −738 and −656. The driveways are drawn to
-those widths.
+Where the trucks cross the sidewalks: Gateway Drive's sidewalk between x 366 and 536 (the
+entrance, section 4), and the Loop's new west sidewalk between z −738 and −656 (the exit).
+
+**Westbridge Commercial Motors (motor-row-commercial.luau).** With the customer spaces full, a truck
+in each other bay and the vehicles on show in place:
+
+| Vehicle | Bays 1 and 2 | Bay 3 (light duty) |
+|---|---|---|
+| Box truck (checked at 35 long, the library's is 30.8: a margin) | in and out, at least 1.6 clear | not used: too long to back out |
+| Sleeper tractor (no trailer) | in and out, at least 1.7 clear | not used |
+| Day cab tractor (no trailer) | in and out, at least 2.2 clear | not used |
+| Van (stands for pickups and vans) | in and out, at least 2.6 clear | in and out, at least 2.6 clear |
+
+- **One driveway**, z −664 to −635 (28 wide), serves every vehicle: in from the north (a left turn
+  off the southbound lane), out either way.
+- **The turns stay clear of the vehicles on show:** they reach south only to z −626; the first
+  row starts at z −612.
+- **Customer parking and the showroom walk** are outside every truck's path.
+- **On show:** one of each, in 3 rows facing the Loop:
+  - a standard pickup, a heavy-duty pickup, a utility truck;
+  - a courier van, a cargo van;
+  - a box truck, a refrigerated box truck;
+  - a day cab tractor, a sleeper tractor;
+  - a 28-ft pup trailer.
+
+  Their sizes are the vehicle library's (VEHICLE_LIBRARY.md). The three service bays are 16 wide
+  and 45 deep with 14-wide doors.
+
+**The junction of Gateway Drive, the Loop and the Eastgate Connector (motor-row-entrance.luau).**
+With traffic lights when the connector is built, and with cars waiting at red lights:
+
+| Move | What it needs |
+|---|---|
+| A rig turning left onto the connector (going home) | its own green; the connector's corner rounded to 30; it cuts across the connector's westbound lane to x 660, so **that lane's stop line goes at x 663**; its trailer sweeps the Loop's northbound lane for about 35 studs, so **a keep-clear box** goes there (z −451 to −490) |
+| A town truck (box truck, pup) turning right onto Gateway Drive | its own green; **a mountable truck apron** on the Travel Center's corner out to radius 40 (the kerb for cars stays at 20; the sidewalk runs round behind the apron); the box truck's front still swings into the eastbound lane, so **Gateway Drive's eastbound stop line goes at x 518** |
+| Rigs coming in from the connector | stay in their own lane: no conflict with oncoming traffic |
+
+**The signals' phases:**
+1. Gateway Drive and the connector straight on.
+2. Left turns from Gateway Drive into the Loop.
+3. The Loop alone, on demand (trucks leaving), with every other approach red.
+
+There is no turn on red into the Loop. The crossing over the Loop moves to just north of the
+apron (z −491 to −497).
+
+**Ambient traffic and players:**
+- Ambient traffic (Maplewood's today) will obey the signals when it reaches Westbridge, and it
+  already gives way to players.
+- How players' own driving treats red lights is a later Transportation & Logistics decision.
 
 **Westbridge's truck rule is kept:** highway rigs come in from the Eastgate Connector and go home
 to it. They use only the last stretch of Gateway Drive and the Loop's east side, and never go
-further into town.
-
-**The junction (Gateway Drive, the Loop and the connector)**, for trucks leaving by the Loop:
-
-| Truck | Left onto the connector (going home) | Right onto Gateway Drive (into town) |
-|---|---|---|
-| 53-ft rig (WB-67) | corner radius 30, swinging across the Loop's other lane for about the last 60 studs | would need a 46 corner: not planned, rigs don't go into town |
-| 48-ft rig (WB-62) | corner radius 22, the same swing | would need a 42 corner: not planned |
-| Day cab + 28-ft pup | a square corner is enough | corner radius 20 (planned, the Travel Center's corner) |
-| Box truck | a square corner is enough | corner radius 14 (the planned 20 covers it) |
-
-The connector's corner is rounded to 30 for the 53-ft rig. It only matters once the connector is
-built.
+further into town. Truck-route signs ("no trucks over 40 ft") stand on Gateway Drive west of the
+Travel Center's entrance, and on the Loop north of the Travel Center's exit.
 
 ## 6. Sidewalks, crossings and signs
 
 - **New sidewalks:** both sides of the Loop's east side, and the connector's north side when it is
   built.
 - **Driveways across sidewalks:** each is drawn where the vehicles cross (concrete, level with the
-  walk). The Travel Center's truck entrance is the long one (**decision 3**).
-- **Rounded corners:** the Travel Center's corner at Gateway Drive and the Loop (radius 20, for
-  town trucks turning right onto Gateway Drive), and later the Spa's corner where the connector
-  joins (radius 30, for rigs going home).
-- **The remaining street signs**, in the approved Maplewood style at the back corner of a sidewalk,
-  go up with the new sidewalks: Gateway Drive × Westbridge Loop at the Travel Center's corner,
-  Commerce Way × Westbridge Loop at the Travel Center's corner and at Commercial Motors' corner.
+  walk). The Travel Center's truck entrance is the long one (section 4).
+- **Corners:**
+  - **The Travel Center's corner** at Gateway Drive and the Loop: the kerb at radius 20, with a
+    mountable truck apron out to radius 40.
+  - **The Spa's corner** where the connector joins: radius 30, for rigs going home (later).
+- **The remaining street signs**, in the approved Maplewood style at the back corner of a
+  sidewalk, go up with the new sidewalks:
+  - Gateway Drive × Westbridge Loop at the Travel Center's corner;
+  - Commerce Way × Westbridge Loop at the Travel Center's corner and at Commercial Motors' corner.
+
   The sign at the Spa's corner waits for the connector.
 
-## 7. Remaining land for later
+## 7. Three kinds of truck parking (confirmed 2026-12-17)
 
-- **North of Commerce Way on the Loop:** 99 × 238, the biggest piece left in Westbridge's east.
-- **In line with Commerce Way:** 99 × 37, kept open.
-- **The connector's corridor** (x 700 to 760) stays outside today's world until the connector is
-  built.
+| Kind | What it is for | Where |
+|---|---|---|
+| **The Travel Center** | short stops between assignments, not storage | Motor Row: 7 lanes |
+| **A commercial fleet yard** | storage for player-owned trucks and trailers (gated parking, trucking offices, fleet spaces to rent, security lighting, dispatch) | **reserved**: north of Commerce Way on the Loop's east side, 99 × 238. Surveyed in Studio 2026-12-17: open ground, nothing on it but the ground, the old district line and the edge wall. **Not built yet** |
+| **A future freight terminal** | staging for loading, unloading and dispatch | at a district's edge, later |
 
-## 8. For your decision
+**Kept free:**
+- the fleet yard's land;
+- the strip in line with Commerce Way (its extension east);
+- the connector's corridor (x 700 to 760, outside today's world).
 
-1. **Use the strip east of the Loop** for Commercial Motors and the Spa? It is open ground just
-   outside the old district line. Without it the seven businesses don't fit, and I would redraw the
-   plan with a smaller Travel Center.
-2. **6 truck parking lanes and 3 diesel lanes** instead of 10–12 spaces (section 4). The split
-   between parking and diesel lanes can change (for example 7 and 2); I would re-run the truck
-   checks for it.
-3. **The truck entrance on Gateway Drive is wide**, about 178 studs, because each rig turns
-   straight from the street into its own lane. The truck exit across the Loop's new sidewalk is
-   about 84. The sidewalk carries straight across it in
-   concrete, marked as a crossing. A narrower gate would need a deeper yard than the block has.
-4. **Rigs going home** need the Spa's corner rounded (radius 30) and swing across the Loop's other
-   lane for about the last 60 studs before Gateway Drive; cars turning into the Loop wait for them.
-   This applies only once the connector is built.
+With 36 players a server can't show every vehicle a player owns, so **vehicle storage** is
+proposed (VEHICLE_LIBRARY.md section 5), for your approval later.
 
-## 9. Not changing
+## 8. Your decisions
 
-Gameplay, payouts, XP and progression; the Commons, Commerce Park and every existing tree; the
-streets, except the new sidewalks, the driveways and the rounded corners above.
+**Already decided (2026-12-17):**
+- the strip east of the Loop is used;
+- 7 parking lanes and 2 diesel lanes;
+- variety at Commercial Motors;
+- the fleet yard reserved;
+- the 30 corner at the connector approved in principle;
+- the concepts approved (section 9).
 
-## 10. The planning files
+**For your confirmation now:**
+1. **The divided truck entrance** (section 4, picture 24).
+2. **Town trucks turning right onto Gateway Drive:** the mountable truck apron on the Travel
+   Center's corner and Gateway Drive's eastbound stop line set back to x 518 (section 5).
+   - The other way would be no right turn for trucks at that junction, with town trucks going into
+     town by Commerce Way instead. That route would still need its own check.
+3. **The junction's traffic control** when the connector is built (section 5).
 
-- `tools/westbridge-plan/motor-row-plan.luau`: the layout (lots, lanes, apron, canopy, gates)
-- `tools/westbridge-plan/motor-row-moves.luau`: the truck movements
-- `tools/westbridge-plan/motor-row-checks.luau`: runs every movement (`lune run
-  tools/westbridge-plan/motor-row-checks`, about 11 minutes)
-- `tools/westbridge-plan/motor-row-sim.luau`: shapes and checks shared by the two above
+## 9. The architectural concepts (approved 2026-12-17, with refinements)
+
+Each business keeps its own architecture, colours, signs and planting through construction; the
+three dealerships must not look alike.
+
+| # | Business | Approved, and to carry through |
+|---|---|---|
+| 1 | Economy Motors | as presented: approachable and affordable |
+| 2 | Premier Automotive | a genuinely premium interior: elegant flooring, lit vehicle displays, a customer lounge, professional sales areas; an aspirational dealership |
+| 3 | Westbridge Commercial Motors | the vehicles on show and the service bays sized from the master vehicle library; enough variety without crowding the lot |
+| 4 | Westbridge Auto Service | the red brick, cream trim, green doors and its traditional character |
+| 5 | Precision Auto Spa | the white and teal, the curved roof, the express wash tunnel, vacuum stations and the detailing bays |
+| 6 | Motor Row Collision & Recovery | **refinement:** the reception and office front gets more depth and glass. Kept: the industrial grey, red and black branding, the repair bays, the paint booth and the screened recovery yard |
+| 7 | Westbridge Travel Center | stone, timber and forest green; a proper American travel center: a welcoming store, the drivers' lounge, restrooms and showers, car fuel and commercial diesel clearly apart, good lighting over the truck parking and fuelling areas, clearly marked pedestrian routes, commercial vehicle signs. 7 + 2 lanes, as checked in section 5 |
+
+**How it is built (your requirements):**
+- **Order:** each business is built and sent for your review on its own, as Commerce Park was.
+- **Quality:** the established Westbridge visual quality; distinct branding for all seven.
+- **Interiors:** working interiors, not decorative shells, with workstations ready for later
+  gameplay.
+- **Vehicles:** sized from the approved vehicle dimensions (VEHICLE_LIBRARY.md).
+- **Circulation and light:** pedestrian access and vehicle circulation kept; enough light inside
+  and out.
+- **Assets:** optimized assets reused where they fit; reusable models saved to the master asset
+  library.
+- **Land kept free:** the fleet yard reserve and the connector corridor.
+- **No gameplay yet:** no new gameplay, vehicle purchases, prices, payouts, XP or progression.
+
+## 10. Not changing
+
+- Gameplay, payouts, XP and progression.
+- The Commons, Commerce Park, the Brookhaven reserve and every existing tree.
+- The streets, except the new sidewalks, the driveways, the corner treatments and the markings
+  above.
+
+## 11. The planning files
+
+- `tools/westbridge-plan/motor-row-plan.luau`: the layout (lots, lanes, apron, canopy, gates,
+  the entrance's island and apron, Commercial Motors, the fleet yard reserve)
+- `tools/westbridge-plan/motor-row-moves.luau`: the truck movements (the junction moves can be
+  limited to set the stop lines)
+- `tools/westbridge-plan/motor-row-checks.luau`: runs every Travel Center movement (`lune run
+  tools/westbridge-plan/motor-row-checks`, about 10 minutes)
+- `tools/westbridge-plan/motor-row-commercial.luau`: Commercial Motors' bays, display and
+  driveway (about 15 minutes)
+- `tools/westbridge-plan/motor-row-entrance.luau`: the entrance study and the junction's stop
+  lines (about 6 minutes; add `junction` for the junction alone)
+- `tools/westbridge-plan/motor-row-sim.luau`: shapes and checks shared by the above
 - `tools/westbridge-plan/motor-row.luau`: draws picture 22
+- `tools/westbridge-plan/motor-row-concepts.luau`: draws picture 23
+- `tools/westbridge-plan/motor-row-entrance-view.luau`: draws picture 24

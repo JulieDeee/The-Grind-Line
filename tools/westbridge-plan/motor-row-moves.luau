@@ -44,7 +44,7 @@ local function obstaclesFor(lane: any): { any }
 end
 
 -- The yard's paving: the apron, the lanes, the exit court and its gate
-local YARD = { P.APRON, P.APRON_FLARE, P.TRUCK_GATE, R(366, 506, P.LANE_Z0, P.LANE_Z1), P.EXIT_COURT, P.EXIT_GATE }
+local YARD = { P.APRON, P.APRON_FLARE, P.TRUCK_GATE, R(366, P.LANES_X1, P.LANE_Z0, P.LANE_Z1), P.EXIT_COURT, P.EXIT_GATE }
 local function with(list: { any }, more: { any }): { any }
 	local out = table.clone(list)
 	for _, m in more do table.insert(out, m) end
@@ -142,7 +142,10 @@ end
 -- "gateway": Loop East southbound, right onto Gateway Drive westbound (lane z -447..-435).
 -- `setback`: how far north of Gateway Drive the northbound stop line on Loop East is set back (a
 -- turning rig's trailer may sweep across the northbound lane south of it); 19 is a usual stop line.
-function M.junction(vkey: string, turn: string, r: number, setback: number?)
+-- `limit` (for placing the stop lines): the turn may use the other direction's lane only up to here.
+-- "connector": the westbound lane only west of x = limit; "gateway": the eastbound lane only east
+-- of x = limit, and the turn must end in its own lane. Without it, the whole street.
+function M.junction(vkey: string, turn: string, r: number, setback: number?, limit: number?)
 	local v = V[vkey]
 	local allowed = {
 		R(572, 583, -760, -451, "Loop East's southbound lane"), -- its own lane until the junction
@@ -151,16 +154,28 @@ function M.junction(vkey: string, turn: string, r: number, setback: number?)
 	local dir, target
 	if turn == "connector" then
 		dir, target = "L", -429
-		table.insert(allowed, R(560, 760, -451, -419))
+		if limit then
+			table.insert(allowed, R(560, 760, -435, -419)) -- its own (eastbound) half
+			table.insert(allowed, R(560, limit, -451, -435)) -- the westbound half, up to the limit
+		else
+			table.insert(allowed, R(560, 760, -451, -419))
+		end
 		if r > 0 then table.insert(allowed, S.fillet(594, -451, 1, -1, r, "the corner")) end
 	else
 		dir, target = "R", -441
-		table.insert(allowed, R(360, 594, -451, -419))
+		if limit then
+			table.insert(allowed, R(360, 594, -451, -435)) -- its own (westbound) half
+			table.insert(allowed, R(limit, 594, -435, -419)) -- the eastbound half, from the limit
+		else
+			table.insert(allowed, R(360, 594, -451, -419))
+		end
 		if r > 0 then table.insert(allowed, S.fillet(572, -451, -1, -1, r, "the corner")) end
 	end
 	-- as in junctions-check.luau, it may finish its turn anywhere across the street's two lanes (the
 	-- right turn onto Gateway Drive), then moves back into its own lane
-	local targets = if turn == "connector" then { target } else { -444, -441, -438, -435, -432, -429, -426 }
+	local targets = if turn == "connector" then { target }
+		elseif limit then { -443, -441, -439 }
+		else { -444, -441, -438, -435, -432, -429, -426 }
 	local best
 	for _, plan in S.plans(90) do
 		local prog = S.turn(v, dir, plan)
@@ -223,5 +238,8 @@ end
 -- How far north of Gateway Drive a rig turning left onto the connector swings across Loop East's
 -- other lane (cars turning into Loop East wait for it there)
 M.RIG_SWING = 60
+
+-- for the entrance study (motor-row-entrance.luau)
+M.obstaclesFor, M.YARD, M.with = obstaclesFor, YARD, with
 
 return M
