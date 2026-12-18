@@ -368,7 +368,8 @@ each change to an approved building is reported to you first and made only with 
   - Brightwater's loads capped and its aisle lights raised.
   - Two standard pallets a bay in every rebuilt rack.
   - Checked: forklift and pallet jack moves, people's routes and the dock lanes. +8 parts, no
-    lights added.
+    lights added; every warehouse view draws less than at its last reading (PerfViews,
+    2026-12-18).
   - Kept for gameplay testing ([MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md),
     Q-F): Keystone's cold-store aisles, Sawyer's rack 1 and drywall stack, Star Laundry's jack at
     the wrapper.

@@ -156,11 +156,22 @@ service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at t
 - Commerce Park: 18,093 parts (2,475 meshes) and 240 lights. Westbridge, with Motor Row's Commercial
   Motors: 27,500 (5,390) and 349. The whole map: 41,297 and 478 (the 43 casting shadows are all in
   Maplewood).
-- **Rendering:** to be read in a short playtest with the fixed views (`PerfViews.luau`) once Studio
-  is free. The Motor Row session was working in Studio, so none was started here. The Star Laundry
-  view is the one to watch: the barrier's opening moved, and an opening there once let the renderer
-  draw the Service Road behind (+570k triangles). The opening is a full door panel, and the
-  barrier's narrowest piece is now 13.5 wide (it was 1.0).
+- **Rendering** (one playtest with `PerfViews.luau`, 2026-12-18, after version 58 with Star Laundry's
+  forklift back; shadows apart). Every warehouse view is lower than its last reading:
+
+  | View | Triangles | Draw calls | Last reading |
+  |---|---|---|---|
+  | Keystone warehouse | 150,846 | 109 | 140 (version 43) |
+  | Brightwater warehouse | 198,689 | 241 | 277 (version 43) |
+  | Star Laundry wash floor | 65,805 | 162 | 191 (version 43) |
+  | Star Laundry entrance | 1,181,915 | 297 | 307 (version 43) |
+  | Sawyer warehouse | 27,204 | 128 | 139 (version 43) |
+  | Lakeside warehouse | 448,928 | 256 | 296 (version 45) |
+  | Service Road, the docks | 981,666 | 225 | 228 (version 49) |
+
+  The Star Laundry wash floor was the view to watch: an opening in the barrier once let the
+  renderer draw the Service Road behind (+570k triangles). At 65.8k triangles it doesn't. Produce
+  has no inside view (its interior lost 74 parts). The full run is in the performance guide.
 
 **5. Overhead now** (the lowest light or ceiling above the top beam; 8.5 asked): Produce 10.7;
 Keystone 10.7 (8.7 under the three front lenses); the cold store 8.7 (drip pans); Brightwater 8.7;

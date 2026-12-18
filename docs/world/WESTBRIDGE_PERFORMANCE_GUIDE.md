@@ -84,6 +84,66 @@ same tag.
 
 ## Results
 
+### Warehouse corrections (2026-12-18, after version 58)
+
+One playtest after the warehouse corrections (saved in versions 56 and 58) with Star Laundry's
+forklift put back, Motor Row's Commercial Motors in place (version 58). Read by the warehouse
+corrections session; the counts are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md).
+
+| Area | Parts | Meshes | Lights | Casting shadows |
+|---|---|---|---|---|
+| The whole map | 41,297 | 10,902 | 478 | 43 (all in Maplewood) |
+| Westbridge | 27,500 | 5,390 | 349 | **0** |
+| Commerce Park | 18,093 | 2,475 | 240 | 0 |
+
+**Rendering** (`PerfViews.luau`, 27 views; shadows apart):
+
+| View | Triangles | Draw calls | Shadow draw calls | Last reading |
+|---|---|---|---|---|
+| Service Road, the docks | 981,666 | 225 | 457 | 228 (version 49) |
+| Commerce Park from above | 2,590,232 | 639 | 497 | 602 (version 49) |
+| Keystone warehouse | 150,846 | **109** | 352 | 140 (version 43) |
+| Brightwater entrance | 354,114 | 261 | 580 | 282 (version 48) |
+| Brightwater warehouse | 198,689 | **241** | 0 in this run | 277 (version 43) |
+| Star Laundry entrance | 1,181,915 | 297 | 0 in this run | 307 (version 43) |
+| Star Laundry wash floor | 65,805 | **162** | 562 | 191 (version 43) |
+| Copper Spoon entrance | 1,014,011 | 375 | 696 | 359 (version 49) |
+| Copper Spoon kitchen hall | 50,128 | 111 | 202 | 133 (version 43) |
+| Copper Spoon tasting room | 478,022 | 176 | 525 | 197 (version 43) |
+| Copper Spoon event studio | 201,022 | 97 | 512 | 135 (version 43) |
+| Sawyer entrance | 163,322 | 182 | 537 | 185 (version 43) |
+| Sawyer warehouse | 27,204 | **128** | 465 | 139 (version 43) |
+| Sawyer timber shed | 92,395 | 141 | 556 | 129 (version 43) |
+| Lakeside entrance | 3,116,465 | 418 | 683 | 421 (version 49) |
+| Lakeside warehouse | 448,928 | **256** | 667 | 296 (version 45) |
+| Lakeside showroom | 207,657 | 225 | 680 | 257 (version 45) |
+| Lakeside planning studio | 427,375 | 281 | 605 | 236 (version 45) |
+| Academy entrance | 55,528 | 66 | 0 in this run | 78 (version 45) |
+| Academy warehouse | 33,110 | 73 | 326 | 77 (version 43) |
+| Academy yard | 663,481 | 155 | 362 | 158 (version 49) |
+| Junction entrance | 73,983 | 141 | 560 | 141 (version 49) |
+| Junction warehouse | 25,636 | 136 | 634 | 132 (version 49) |
+| Junction truck court | 1,232,664 | 244 | 672 | 234 (version 49) |
+| Junction control room | 36,382 | 151 | 603 | 148 (version 49) |
+| Town line from Maplewood | 6,618,728 | 644 | 668 | 571 (version 49) |
+| Gateway Drive's west end | 689,802 | 63 | 367 | 64 (version 49) |
+
+- **The warehouse views are all lower** than their last readings: Keystone −31, Brightwater −36,
+  Star Laundry's wash floor −29, Sawyer −11, Lakeside −40. The wash floor's 65.8k triangles show
+  the barrier's moved opening doesn't let the Service Road draw through (it once added 570k).
+- **The town line** read 644, then 524 and 590 in a second playtest with nothing changed: it varies
+  more than the other views. Its triangles rose 5.9 → 6.6 million since version 49. Hiding Motor Row
+  in that playtest took off about 0.7 million triangles and about 50 draw calls: Commercial Motors,
+  seen in the distance. Hiding Commerce Park took off about 1.2 million and 120.
+- **From above** read 639, then 611 and 639: about the 600 reference point, as before.
+- **The planning studio** 281 (236 at version 45) is Lakeside's, untouched by the corrections; worth
+  watching in the next run.
+- **Memory** (Studio, comparison only): textures 249 MB (264 at version 49); 80,259 instances on
+  the player's side (74,859 at version 49: Commercial Motors and the vehicle library since). 478
+  lights streamed in, 43 casting shadows.
+- **Log:** only Studio's usual data-store notices, the known asset-type notice from an avatar item
+  and the "Removed invalid attribute" builder notes.
+
 ### Version 49 (2026-12-17): Westbridge corrections after the phone playtest (checkpoint)
 
 Street-name signs, the finished road end at Gateway Drive, the town line joined to Maplewood, the
