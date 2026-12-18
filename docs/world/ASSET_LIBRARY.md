@@ -66,6 +66,7 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 | Playground | `PlayStructure` (wooden tower, green roof and slide, 12 studs), `SwingSet` (green A-frame, two swings), `SpringRider` (ladybug) | AI-generated for the Maplewood Park playground. |
 | Scenery (`ReplicatedStorage.Scenery`) | `Butterfly` (monarch, 0.9 studs across) | AI-generated, with `LeftWing`, `RightWing` and `Body` as separate pieces so the wings can beat. Used by `SceneryController`; kept in ReplicatedStorage because every screen clones it. |
 | Not used | `TreeRound`, `TreeOval`, `RefMaple`, `RefBirch`, `RefOak`, `RefPine`, the `TreeCandidates` folder | Kept for reference. Ask before deleting. |
+| Lighter planting look-alikes, not used (`ServerStorage.LandscapingCandidates`, 2026-12-18) | `ParkGrassLow1500` (1,494 triangles, a close match for `ParkGrass`), `ParkGrassLow800`, `BoxwoodLow600`, `BoxwoodLow1200`, `BoxwoodLowHint`, `BoxwoodLowHint2` | AI-generated with a triangle limit for the landscaping study ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)). None replaces anything until the user approves; the boxwoods come out darker than today's. |
 
 ### Trade textures (`MaterialService`)
 
@@ -85,6 +86,13 @@ Printed packaging and stock surfaces, drawn with PowerShell and System.Drawing (
 | `GL_TradeMulch` | Ground | 101684766195598 | Reddish-brown hardwood bark chips (tint 128, 120, 136; topsoil stays plain dark Ground) |
 
 Two decals: the breaker panel front (112935645043450) and the switch board, "SWITCHES, OUTLETS & DIMMERS" (88377900792976). Labels are drawn as letter outlines and shrunk to fit, never wrapped, so no gaps open inside words (2026-12-16).
+
+### Building finishes (`MaterialService`, generated in Studio)
+
+| Material variant | Base | First used | What it is |
+|---|---|---|---|
+| `GL_GrayMasonry` | Concrete | Westbridge Commercial Motors' showroom (2026-12-18, version 59) | Light gray architectural masonry: large ground-face blocks in running bond, 10 studs a tile. Tint near white (240, 241, 240) for a light gray; darker tints give a mid-gray block. For modern showrooms, offices and service buildings |
+| `GL_GrayStone` | Limestone | not used | Light gray stone panels, generated beside the masonry. Its mixed gray and buff stones looked busier, so the masonry was chosen |
 
 ### Event fabrics and photographs (Lakeside's finishing pass, 2026-12-17)
 

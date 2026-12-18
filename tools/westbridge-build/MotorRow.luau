@@ -30,6 +30,10 @@
 --            end of the Loop's east walk); the Loop's northbound stop line moved back behind it, far
 --            enough that a van turning right out of Commerce Way, swinging wide round the square
 --            corner, passes clear of a car waiting there (tools/westbridge-plan/motor-row-cw-crossing)
+--   Boundaries  the greybox's purple district lines taken off beside finished Motor Row sites (the
+--            user, 2026-12-18): each line is set aside whole (ServerStorage.GreyboxReplaced.MotorRow)
+--            and put back only where the land beside it is still unbuilt. Add a span to CLEARED as
+--            each business is finished, and run it again.
 -- Grind Line Test ONLY (asserts the place id). No JobType anywhere. Run: README.md.
 
 local WB = require(script.Parent.WB)
@@ -371,10 +375,84 @@ function MR.commerceCrossing()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- Boundaries: the purple district lines off the finished sites
+----------------------------------------------------------------------------------------------------
+-- { key, the whole line's centre (x, z), runs along X, the spans cleared along it }
+local CLEARED = {
+	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 } } }, -- Commercial Motors' frontage, to the crossing's landing
+	{ "Boundary north (z -414)", 400, -413.5, true, { { 361, 600 } } }, -- the Travel Center and its corner
+}
+
+function MR.boundaries()
+	local gb = workspace:FindFirstChild("WestbridgeGreybox")
+	local districts = gb and gb:FindFirstChild("Districts")
+	if not districts then return nil end
+	local function kept(key)
+		local keep = game:GetService("ServerStorage"):FindFirstChild("GreyboxReplaced")
+		local g = keep and keep:FindFirstChild("MotorRow")
+		if not g then return nil end
+		for _, o in g:GetChildren() do
+			if o:GetAttribute("MotorRowKey") == key then return o end
+		end
+		return nil
+	end
+	local lines, pieces = 0, 0
+	for _, c in CLEARED do
+		local key, alongX, spans = c[1], c[4], c[5]
+		-- the whole line: set aside on the first run, found there afterwards
+		local whole = kept(key)
+		if not whole then
+			setAside(find(districts, "Boundary", c[2], c[3]), key)
+			whole = kept(key)
+		end
+		for _, o in districts:GetChildren() do -- the pieces an earlier run put back
+			if o:GetAttribute("BoundaryOf") == key then o:Destroy() end
+		end
+		if whole then
+			lines += 1
+			local p, s = whole.Position, whole.Size
+			local half = (if alongX then s.X else s.Z) / 2
+			local mid0 = if alongX then p.X else p.Z
+			local rest = { { mid0 - half, mid0 + half } }
+			for _, sp in spans do -- what's left once each cleared span is taken out
+				local nxt = {}
+				for _, r in rest do
+					if sp[2] <= r[1] or sp[1] >= r[2] then
+						table.insert(nxt, r)
+					else
+						if sp[1] > r[1] then table.insert(nxt, { r[1], sp[1] }) end
+						if sp[2] < r[2] then table.insert(nxt, { sp[2], r[2] }) end
+					end
+				end
+				rest = nxt
+			end
+			for _, r in rest do
+				local piece = whole:Clone()
+				piece:SetAttribute("MotorRowKey", nil)
+				piece:SetAttribute("BoundaryOf", key)
+				local len, mid = r[2] - r[1], (r[1] + r[2]) / 2
+				if alongX then
+					piece.Size = Vector3.new(len, s.Y, s.Z)
+					piece.CFrame = CFrame.new(mid, p.Y, p.Z)
+				else
+					piece.Size = Vector3.new(s.X, s.Y, len)
+					piece.CFrame = CFrame.new(p.X, p.Y, mid)
+				end
+				piece.Parent = districts
+				pieces += 1
+			end
+		end
+	end
+	print(string.format("[MotorRow] Boundaries: %d lines set aside whole, %d pieces put back beside unbuilt land", lines, pieces))
+	return nil
+end
+
 local SECTIONS = {
 	Greybox = MR.greybox,
 	Streets = MR.streets,
 	CommerceCrossing = MR.commerceCrossing,
+	Boundaries = MR.boundaries,
 }
 
 function MR.build(name)

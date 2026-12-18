@@ -12,8 +12,9 @@
 --             pad (3 rows), river-rock beds, grasses, birches and a hedge on the lot line, and the
 --             markings. It cuts the Loop's east sidewalk (MotorRow Streets) at the driveway, its
 --             first size kept in attributes: run it again after Streets is rebuilt.
---   Showroom  the sales building: brick, a glazed corner, the navy fascia lettered, the canopy over
---             the doors, the covered walk to the shop.
+--   Showroom  the sales building: light gray architectural masonry (it replaced the first red brick,
+--             2026-12-18), a glazed corner, the navy fascia lettered with a slim yellow band under
+--             it, the canopy over the doors, the covered walk to the shop.
 --   Shop      the truck service building: a block base and navy ribbed steel, three bays with open
 --             roll-up doors 14 wide and 16 high, the bay signs, the yellow band, high windows.
 --   Interior  the sales floor (two sales desks, the lounge, coffee), the office, restroom and staff
@@ -102,11 +103,12 @@ local function shown(s)
 end
 
 ----------------------------------------------------------------------------------------------------
--- Looks: navy steel, safety yellow, red-brown brick, steel grey (the approved concept)
+-- Looks: navy steel, safety yellow, light gray masonry, steel grey (the approved concept; the
+-- showroom's red-brown brick became light gray masonry at the user's request, 2026-12-18)
 ----------------------------------------------------------------------------------------------------
 local NAVY_C = rgb(31, 58, 95) -- #1F3A5F
 local YELLOW_C = rgb(242, 194, 48) -- #F2C230
-local BRICK_C = rgb(142, 75, 50) -- #8E4B32
+local MASONRY_C = rgb(240, 241, 240) -- near white: the generated GL_GrayMasonry's own grey shows through as light gray
 local WHITE_T = rgb(250, 250, 246)
 local GREY_T = rgb(96, 102, 110)
 
@@ -122,7 +124,7 @@ local YPAINT = { color = YELLOW_C, finish = { material = Enum.Material.SmoothPla
 local GHOST = { transparency = 1, collide = false, shadow = false }
 local NEON = { color = rgb(255, 246, 228), finish = { material = Enum.Material.Neon }, collide = false, shadow = false }
 
-local BRICK = { color = BRICK_C, finish = { material = Enum.Material.Brick } }
+local MASONRY = { color = MASONRY_C, finish = { material = Enum.Material.Concrete, variant = "GL_GrayMasonry" } } -- large-format ground-face units
 local NAVY = { color = NAVY_C, finish = Build.Finish.Metal }
 local RIBBED = { color = NAVY_C, finish = { material = Enum.Material.Metal, variant = "GL_RibbedCladding" } }
 local BLOCK = { color = rgb(167, 173, 179), finish = { material = Enum.Material.Concrete } } -- #A7ADB3
@@ -483,7 +485,7 @@ function CM.site()
 end
 
 ----------------------------------------------------------------------------------------------------
--- The showroom: brick to the fascia, a glazed corner on the Loop and the customer spaces, the navy
+-- The showroom: light gray masonry to the fascia, a glazed corner on the Loop and the customer spaces, the navy
 -- fascia lettered, a steel canopy over the doors; a flat roof behind the fascia, a ceiling at 12.
 ----------------------------------------------------------------------------------------------------
 local FLOOR, SR_TOP, SR_FASCIA, SR_CEIL = WALKY, 17.5, 13.8, 12
@@ -546,7 +548,8 @@ function CM.showroom()
 	R(fl, "SalesFloor", SI.x0, BACKZ, SI.x1, SI.z1, FLOOR - 0.05, FLOOR, TILEF)
 	R(fl, "PartsFloor", 631, SI.z0, SI.x1, BACKZ, FLOOR - 0.05, FLOOR, TILEF)
 
-	-- walls: brick to the coping, a white lining inside; the navy fascia, a metal coping
+	-- walls: light gray masonry to the coping, a white lining inside; the navy fascia with a slim
+	-- safety-yellow band under it (ties the showroom to the shop's yellow band), a metal coping
 	local wl = WB.model(m, "Walls")
 	local SPEC = { -- face, runs along X, a0, a1, outside t0..t1, lining t0..t1, holes
 		{ FS, true, SR.x0, SR.x1, SR.z1 - 0.7, SR.z1, SR.z1 - 0.85, SR.z1 - 0.7, SR_HOLES.S },
@@ -556,13 +559,14 @@ function CM.showroom()
 	}
 	for _, s in SPEC do
 		local f, alongX, a0, a1, holes = s[1], s[2], s[3], s[4], s[9]
-		K.wall(wl, "Brick", alongX, a0, a1, s[5], s[6], 0, SR_TOP, holes, BRICK)
+		K.wall(wl, "Masonry", alongX, a0, a1, s[5], s[6], 0, SR_TOP, holes, MASONRY)
 		local l0, l1 = a0, a1
 		if alongX then l0, l1 = SI.x0, SI.x1 end
 		K.wall(wl, "Lining", alongX, l0, l1, s[7], s[8], FLOOR, SR_CEIL, holes, LINING)
 		local c0, c1 = a0, a1
 		if not alongX then c0, c1 = SR.z0, SR.z1 end
 		K.onFace(wl, f, "Fascia", c0 - 0.3, c1 + 0.3, SR_FASCIA, SR_TOP, 0, 0.3, NAVY)
+		K.onFace(wl, f, "AccentBand", c0 - 0.12, c1 + 0.12, SR_FASCIA - 0.35, SR_FASCIA, 0, 0.12, YMETAL)
 		if f == FN or f == FW then K.onFace(wl, f, "Plinth", c0, c1, 0, 0.8, 0, 0.12, KERB) end -- (the walks meet the others)
 	end
 	for _, c in { { SR.x0 - 0.3, SR.z0 - 0.3, SR.x1 + 0.3, SR.z0 + 0.7 }, { SR.x0 - 0.3, SR.z1 - 0.7, SR.x1 + 0.3, SR.z1 + 0.3 }, { SR.x0 - 0.3, SR.z0 + 0.7, SR.x0 + 0.7, SR.z1 - 0.7 }, { SR.x1 - 0.7, SR.z0 + 0.7, SR.x1 + 0.3, SR.z1 - 0.7 } } do

@@ -328,6 +328,9 @@ three dealerships must not look alike.
   driveway (about 15 minutes)
 - `tools/westbridge-plan/commercial-motors-access-studio.luau`: Commercial Motors' staff access,
   run in Studio's command bar against the built site (prints `[CM access]`)
+- `tools/westbridge-plan/commercial-motors-public-access-studio.luau`: the wheelchair routes from
+  the accessible space, the Loop's walk and the Commerce Way crossing to the showroom's doors, the
+  display and the covered walk (Studio, against the built site)
 - `tools/westbridge-plan/motor-row-entrance.luau`: the entrance study and the junction's stop
   lines (about 6 minutes; add `junction` for the junction alone)
 - `tools/westbridge-plan/motor-row-sim.luau`: shapes and checks shared by the above
@@ -345,7 +348,7 @@ three dealerships must not look alike.
 |---|---|---|
 | 0 | **The street works** the businesses share (built, version 54) | every lot fronts them; the corner and stop lines shape the Travel Center's entrance |
 | 1 | **Westbridge Travel Center** (lot 7) | the largest; it carries the truck entrance and the corner |
-| 2 | **Westbridge Commercial Motors** (lot 3; built in version 58 for your review) | east of the Loop, beside the fleet yard reserve |
+| 2 | **Westbridge Commercial Motors** (lot 3; built in version 58; approved but for the showroom's finish, restyled in version 59 for your final approval) | east of the Loop, beside the fleet yard reserve |
 | 3 | **Motor Row Collision & Recovery** (lot 6) | Commerce Way; its tow trucks use the wide driveway |
 | 4 | **Westbridge Auto Service** (lot 4) | Commerce Way, beside Collision & Recovery |
 | 5 | **Precision Auto Spa** (lot 5) | east of the Loop, at the connector's future corner |
@@ -572,7 +575,9 @@ with no more cosmetic work. **Closed out in version 57:**
   The eight generated store fixtures were saved before.
 - **Development markers:** none of the Travel Center's own are left. The old greybox sites were
   set aside in version 54. The Motor Row district's planning tile and label cover the whole
-  district, so they stay until Motor Row is finished.
+  district, so they stay until Motor Row is finished. The purple district line along Gateway
+  Drive's south walk, from the Travel Center's west edge to the corner, came off in version 59
+  (MotorRow's Boundaries section; see Commercial Motors below).
 - **Not built, as you asked:** no fuel use, prices or payment. No laundry, shower, vending machine,
   fatigue or other lifestyle mechanics: the washers, showers and vending machine are scenery and
   future workstations. The future fuel system is recorded in the roadmap (section 6, "Fuel").
@@ -582,8 +587,35 @@ with no more cosmetic work. **Closed out in version 57:**
 **Step 2: Westbridge Commercial Motors** (built in version 58 for your review;
 `tools/westbridge-build/CommercialMotors.luau`, in `Workspace.Westbridge.MotorRow.CommercialMotors`;
 pictures in `captures/commercial-motors/`). The approved concept: a navy ribbed-steel truck shop, a
-brick sales office with a glazed corner, the navy pylon, safety-yellow trim. No gameplay, sales,
-prices, pay or XP: the workstations only name themselves for the jobs to come.
+sales office with a glazed corner (first brick, now light gray masonry), the navy pylon,
+safety-yellow trim. No gameplay, sales, prices, pay or XP: the workstations only name themselves
+for the jobs to come.
+
+**Your review (2026-12-18):** layout, interiors, service bays, the display's arrangement and the
+landscaping approved; performance accepted. Changed in version 59 at your request:
+- **The showroom's finish:** light gray architectural masonry instead of the red brick. It's
+  `GL_GrayMasonry`, a large-format ground-face block generated in Studio: a new material, as no
+  light gray stone existed. A slim safety-yellow band now runs under the navy fascia on all four
+  faces, matching the shop's band. Unchanged: the navy fascia and its lettering, the black frames,
+  the glass corner, the footprint, windows, doors and the inside (+4 parts). Pictures 9 to 13 in
+  `captures/commercial-motors/`, for your final approval.
+- **The purple boundary lines:** the greybox's district line is off along Commercial Motors'
+  frontage (z −754 to −566) and along Gateway Drive in front of the Travel Center (x 361 to the
+  corner). Each line was set aside whole in `ServerStorage.GreyboxReplaced.MotorRow`, with the
+  pieces beside unbuilt land put back. It still shows north of Commerce Way, beside the empty fleet
+  yard reserve, and south of Commercial Motors, beside the Auto Spa's lot. Those pieces come off
+  as those sites are finished (add a span to `CLEARED` in MotorRow.luau and run Boundaries again).
+- **The vehicles' colours, for when the paint masks exist:** the nine stay where they are. The
+  proposed mix (yours to change before it's painted):
+  - box truck white, refrigerated box truck white, day cab red;
+  - sleeper tractor blue, pup white, utility truck white;
+  - courier van silver, work pickup charcoal, heavy-duty pickup blue.
+
+  Only painted body panels take colour: never headlights, grilles, glass, mirrors, tyres or trim.
+  Both the Travel Center's and Commercial Motors' Vehicles sections will be rebuilt once
+  Transportation & Logistics has the masked bodies.
+- **The planting stays as approved.** The lighter look-alikes and the new landscaping standard are
+  in [LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md). Nothing was replaced.
 - **Site** (297 parts):
   - **one driveway** off the Loop (z −664 to −635), the Loop's east sidewalk carried across it
     level, with ramps at both edges;
@@ -595,9 +627,9 @@ prices, pay or XP: the workstations only name themselves for the jobs to come.
   - river-rock beds with ornamental grasses, birches (the library has no honey locust; birch is
     the nearest airy tree), the pylon's planted island, and a hedge along the lot's south line.
     The beds stop at z −703, so nothing raised stands on the trucks' frontage.
-- **The showroom** (125 parts, 1 light): red-brown brick, a glazed corner on the Loop, the navy
-  fascia lettered WESTBRIDGE COMMERCIAL MOTORS on two faces, glass doors under a navy canopy, and
-  a covered walk to the shop.
+- **The showroom** (129 parts, 1 light): light gray masonry (red-brown brick in version 58), a
+  glazed corner on the Loop, the navy fascia lettered WESTBRIDGE COMMERCIAL MOTORS on two faces with
+  a slim yellow band under it, glass doors under a navy canopy, and a covered walk to the shop.
 - **The truck shop** (144 parts, 2 lights): a block base and navy ribbed steel, the yellow band,
   high windows, three **14 × 16 roll-up doors** standing open with BAY signs over them, and TRUCK
   SERVICE on the side facing the Loop. Inside, a pale steel lining (the navy inside was too dark).
@@ -621,7 +653,8 @@ prices, pay or XP: the workstations only name themselves for the jobs to come.
   cargo van is left out, as you decided. **All in fleet white**: paint still tints headlights and
   grilles until the paint masks can be uploaded (VEHICLE_LIBRARY.md section 14), so the colours
   wait for that.
-- **In all: 1,161 parts and 14 lights** (the budget is about 2,000 and 16), none casting shadows.
+- **In all: 1,165 parts and 14 lights** (the budget is about 2,000 and 16), none casting shadows
+  (1,161 in version 58).
 - **New in the asset store** (realistic, generated in Studio; [ASSET_LIBRARY.md](ASSET_LIBRARY.md)):
   the tool chest, air compressor, truck tyre and oil drum, for any garage or fleet workshop.
 
@@ -633,13 +666,31 @@ prices, pay or XP: the workstations only name themselves for the jobs to come.
   shelves, every bench, chest, lift and rack in the shop, and the two-post lift. (The first run
   found the restroom door blocked by a sales desk and the sofa boxed in: the desks and lounge were
   moved to leave a 3.6 aisle.)
+- **The accessible route and the walks** (`commercial-motors-public-access-studio.luau`, version
+  59). A wheelchair 3 wide is moved over paved surfaces only, with no step or lip over 0.08 between
+  half-stud spots:
+  - **From the accessible space to inside the front doors: reached**, 22.5 long: up the hatched
+    aisle, the curb ramp and through the doors. The ramp is the town's usual size (0.6 up over 4).
+  - **From the Loop's walk and the Commerce Way crossing to the vehicle display: reached**, level
+    all the way (the walk crosses the driveway level and the display pad is at walk height).
+  - **Not reached: the doors from the Loop's walk.** The curb ramp runs the walk's full 4-stud
+    depth, straight up to the doors. Its sides are drops, so a wheelchair coming along the walk
+    can't get past it, and there's no flat landing in front of the doors. Players on foot step
+    over it as usual.
+  - **Proposed fix, waiting for your decision** (the layout is approved, so it wasn't changed):
+    move the ramp out of the walk into the head of the hatched aisle (the same 4 × 4 ramp, at
+    z −721 to −717). The walk in front of the doors is then flat and unbroken from the Loop to the
+    covered walk. The aisle keeps 14 of its 18 length clear beside the van's side door.
+  - **The covered walk to the shop's staff door is 2.9 clear** (the shop's base cap stands 0.1
+    proud), just under the 3 a public route needs. It's a staff walk, so it stays.
 - **Nothing in the trucks' way:** the apron, the driveway and bays 1 and 2 are clear of anything
   raised. In bay 3 the lift's posts stand 11.4 apart; the widest van is 8.7.
 - **Overhead:** the doors' clear height is 16.25 above the apron; the tallest truck is 13.5.
 - **Trucks:** the rerun as built (section 5): every truck in and out of bays 1 and 2, the van all
   three, with the other bays occupied and the driveway as built; at least 1.6 clear.
 - **The fleet yard reserve** (x 599–698, z −1029 to −791) and the corridor kept open (z −786 to
-  −749) are untouched; the lot ends at z −749.
+  −749) are untouched; the lot ends at z −749. The truck manoeuvring space (the apron, driveway
+  and bays) is unchanged in version 59: only the showroom's walls and the greybox line changed.
 - **Performance** (WESTBRIDGE_PERFORMANCE_GUIDE.md, after version 58): from the Loop 150 draw
   calls and 0.25 million triangles; inside the truck shop 31 and 0.04 million (the reference point
   is about 600 and 0.8 million). From Maplewood's town line, Commercial Motors adds about 25 draw

@@ -84,6 +84,25 @@ same tag.
 
 ## Results
 
+### Planting: what the boxwood and ornamental grass cost (2026-12-18, version 59)
+
+Read by the Motor Row session for the landscaping study ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)),
+in its own playtest (stopped). Each plant type was hidden in turn on the player's side only, then
+put back. The showroom's new masonry adds 4 parts (Commercial Motors 1,165); nothing else changed.
+
+| View | Triangles | Grass | Boxwood | Draw calls (all in place → both hidden) | Shadow triangles | Planting's share of them |
+|---|---|---|---|---|---|---|
+| Commercial Motors from the Loop | 252,498 | 94,103 | 0 | 150 → 150 | 4.41M | 2.22M |
+| Commercial Motors showroom corner (new reading) | 159,359 | 66,656 | 0 | 112 → 111 | 1.29M | 0.58M |
+| Travel Center store front | 274,110 | 35,288 | 68,908 | 164 → 162 | 9.60M | 3.40M |
+| Town line from Maplewood | 6.59M | 0.77M | 0.62M | 633 → 641 | 20.6M | 4.50M |
+| Academy yard | 663,477 | 109,779 | 149,791 | 155 → 153 | 5.62M | 2.08M |
+
+- **Draw calls don't move**: each plant is one shared mesh drawn in batches. The cost is triangles
+  (a fifth to two fifths of each view) and the shadow pass.
+- **Nothing was changed.** The lighter look-alikes, what they would save, and the standard for new
+  sites are in LANDSCAPING_STANDARD.md. Any swap needs your approval first.
+
 ### Motor Row: the Travel Center and Commercial Motors (2026-12-18, version 58)
 
 Read by the Motor Row session in a playtest right after the warehouse corrections' run, with nothing
