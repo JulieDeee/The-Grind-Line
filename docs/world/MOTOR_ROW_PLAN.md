@@ -456,6 +456,86 @@ stand in a left-turning truck's sweep.
 The exact radius, stop line places and the exit's new end would be sized with the truck checks and
 drawn for you before anything is built.
 
+**Step 1: the Westbridge Travel Center, as built for your review** (version 56,
+`tools/westbridge-build/TravelCenter.luau`, in `Workspace.Westbridge.MotorRow.TravelCenter`;
+pictures in `captures/travel-center/`). No gameplay, prices, pay or XP: the workstations only name
+themselves for the jobs to come.
+- **Site** (424 parts), as approved (section 4):
+  - the truck apron, the 7 parking lanes and 2 diesel lanes, the exit court, and the divided
+    entrance (the asphalt opening, the red-brown mountable apron, the planted island);
+  - the car side: one-way through the pumps, and 5 store spaces with the accessible space and its
+    aisle in front of the doors (a curb ramp up to the porch);
+  - the drivers' walk, the kerb and planting between trucks and cars, the hedge beside the
+    neighbours, the stone wall along Commerce Way, and the markings.
+- **Fuel** (252 parts, 4 lights):
+  - the diesel canopy (17 clear), with a diesel pump and a DEF pump by each rig's tanks;
+  - the car canopy (14.5 clear) over two islands with four pumps.
+- **The store** (318 parts, 1 light):
+  - a lodge in fieldstone, timber boarding and a forest-green metal roof;
+  - a timber porch along the front, with the entrance gable and the name board;
+  - the drivers' door on the truck side under its own hood and sign, and a staff back door.
+- **Inside** (307 parts, 4 lights). Functional rooms, with workstations for later jobs:
+  - **the store:** two gondola runs with snack end caps, wall shelving, three glass-door drinks
+    coolers, the coffee bar (three brewers, a soda fountain), and the checkout (two tills, a hot
+    dog roller, a microwave);
+  - **the drivers' lounge:** two washers and two dryers with a folding counter, a vending machine,
+    a sofa, an armchair, a table, a TV and the drivers' board;
+  - **washrooms:** three shower rooms off a corridor (each with a toilet and a basin), and men's
+    and women's restrooms with two stalls each;
+  - **back of house:** the office (desk, safe, camera screen) and the stock room (shelving, the
+    receiving point by the back door);
+  - 12 working doors.
+- **Lights** (46 parts, 6 lights): seven LED flood poles, 24 high. Six give light; the seventh only
+  glows. They stand:
+  - on the lawn along the lot line, behind the hedge;
+  - on stone piers in the wall along Commerce Way;
+  - at the drivers' walk and on the entrance island.
+
+  None stands where a truck may drive.
+- **Signs** (96 parts):
+  - the stone-and-timber monument on the entrance island (TRUCK ENTRANCE, P1–P7, D1–D2);
+  - the price sign by the Loop. Its boards read --.--, as no prices are set;
+  - the lane board over the lane mouths (16 clear), a sign over each lane. It spans from the lawn
+    to the drivers' walk with no post between the lanes;
+  - NO TRUCKS OVER 40 FT on Gateway Drive west of the entrance, and on the Loop north of the exit;
+  - TRUCKS ENTERING for westbound traffic, CARS ONLY at the north driveway, and DO NOT ENTER /
+    TRUCK EXIT at the exit;
+  - the accessible parking sign.
+- **Vehicles** (235 parts), from the vehicle library only (`VehicleKit.luau`), all parked props:
+  - three sleeper rigs (the sleeper tractor and 53-ft dry van, approved 2026-12-17), drawn up to
+    the front of their lanes: a white one in P1, a blue one in P2, and a red one with the Keystone
+    Foods livery in P6;
+  - the standard pickup at a car pump.
+
+  P3, P4, P5, P7 and both diesel lanes stay free for players: these are the lanes a rig can reach
+  from either direction. The rigs stand 13.5 high; the lane board is 16.2 clear.
+- **In all: 1,678 parts and 15 lights** (the budget is about 2,000 and 16), none casting shadows.
+- **New in the asset store** (realistic, generated in Studio; [ASSET_LIBRARY.md](ASSET_LIBRARY.md)):
+  the drinks cooler, snack end cap, coffee brewer, soda fountain, hot dog roller, store till,
+  vending machine and ice freezer, for any later store, gas station or break room.
+
+**Checked:**
+- **People on foot.** Rays at walking height, for a body 2 wide, with the doors open, along these
+  routes:
+  - the front door to the checkout, the coolers, the coffee bar, both restrooms and every stall;
+  - the drivers' door through the lounge to all three showers;
+  - every store aisle (3 to 4 wide);
+  - the checkout to the office, the stock room and the back door.
+
+  All are clear. From the accessible space, the aisle's curb ramp runs 0.2 → 0.8 onto the porch,
+  with no step.
+- **Trucks** (`tools/westbridge-plan/travel-center-furniture-check.luau`): the 53-ft and 48-ft
+  rigs, the day cab with a pup and the box truck, each into and out of the lanes nearest the lane
+  board's columns and the walk's flood pole (P1, P7, D1, D2), in from the connector and from town.
+  The least clearance is **3.9** (the 48-ft rig into P1 from the connector, to the board's west
+  column); the rule is 1.5. A first board with a column on the median left only 1.5, so that column
+  was taken out and the board spans the lanes from the lawn to the drivers' walk. The other poles
+  and signs stand outside the yard the trucks may use. The parked rigs were checked with the
+  library's sleeper rig by the vehicle session (VEHICLE_LIBRARY.md section 12).
+- **Overhead:** the lane board is 16.2 clear above the lanes; the canopies are 17 and 14.5.
+- **Pictures:** from above, the corner, the entrance sign, the truck lanes, the parked rigs,
+  the pumps, the store front, inside the store, the lounge, a restroom and the porch.
+
 **Verification checklist:**
 - The Gateway Drive corner with the corrected box truck (Transportation & Logistics, 2026-12-17):
   its box was raised to meet the docks; its length (30.81), width (9.50 with mirrors), wheelbase
