@@ -398,9 +398,70 @@ display vehicles come from the vehicle library, kept by the Transportation & Log
 - **The look:** pictures from above, from Gateway Drive eastbound, from the Loop southbound and
   from the corner.
 
-**Found, for your decision (not built):**
-- The Loop's east sidewalk ends at z −749 with no crossing at Commerce Way. Someone walking north
-  from Commercial Motors would have to go back to the Travel Center crossing, about 260 studs
-  south. A second crossing over the Loop at Commerce Way would need the Loop's northbound stop
-  line there moved back behind it (it now stands at z −752.2, so cars waiting at it would stand on
-  the crossing).
+**The crossing at Commerce Way** (found after version 54: the Loop's east sidewalk ended at
+z −749 with no way across; approved 2026-12-17, built, saved with the Travel Center): the
+`CommerceCrossing` section.
+- **The crossing** over the Loop in line with Commerce Way's south sidewalk (z −754 to −749), as
+  the academy's crossing over the Loop's north leg is in line with Commerce Way's north sidewalk:
+  the same stripes (2 wide, 4 apart, 2 short of each kerb).
+- **Curb ramps at both ends**, the walk's full depth, their foot on the kerb: Commerce Way's south
+  sidewalk now stops 2.5 short of the kerb (x 569.5, its first size kept in attributes) for the
+  west ramp; the east ramp has a landing beside it where the Loop's east sidewalk ends.
+- **The Loop's northbound stop line** moved back behind the crossing, to z −732.6 (17 back): a van
+  turning right out of Commerce Way swings wide round the square corner into the northbound lane
+  as far as z −734, so a car waiting at the line stays clear of it. The old line is set aside in
+  `ServerStorage.GreyboxReplaced.MotorRow`.
+- **Bicycle lanes:** unchanged. Commerce Way's lanes end at the Loop as before; the crossing and
+  the stop line are on the Loop, which has no bicycle lane.
+- 11 parts, no lights. Rebuilding: run `CommerceCrossing` again after `Streets`, and after
+  rebuilding Commerce Park's Roads or Walks.
+- **Checked:**
+  - Pedestrians, by rays every quarter stud: across the crossing the surface runs sidewalk 0.80,
+    ramp 0.80 → 0.20, road 0.20 (stripes flush), ramp 0.20 → 0.80, landing 0.80, at both its north
+    and middle lines; the Loop's west sidewalk meets the corner and the west ramp, and the east
+    sidewalk meets the landing and the east ramp, with no gaps. The street-name blades overhead
+    (9.6 and up) are the only things over the walk.
+  - Vehicles (`motor-row-cw-crossing.luau`, planning sizes and as built). Vans make every turn: right
+    out of Commerce Way 0.1 to 2.0 from the corner's curb ramp, left onto Commerce Way 12.9 from it.
+    Trucks: see the next item.
+  - Overhead: the street-name blades stop at the kerb line (Maplewood's rule: no blade over a
+    lane), so a truck that keeps off the kerb passes clear of them, the 12.48-high box truck too.
+  - Pictures from above and from the corner.
+
+**Found while checking the crossing, for your decision (nothing changed): the Commerce Way
+corner.** The Loop's junction with Commerce Way has square corners. It was built for cars before
+Motor Row, and the earlier junction checks covered only Commerce Park's west side.
+
+| Turn | Van | Box truck | Tow truck (planned) | Day cab and pup |
+|---|---|---|---|---|
+| Right out of Commerce Way into the Loop southbound | fits | **does not fit**: it would run over the corner, where people now wait at the crossing; fits with the corner rounded to 20 | **does not fit**; fits with the corner rounded to 20 | **does not fit**, even with the corner rounded to 35 |
+| Left off the Loop onto Commerce Way | fits | fits; its rear swings 1.9–2.9 over the centre line where cars leave the junction, and it sweeps Commerce Way's eastbound lane from x 560–566 | fits; 0.8 over the centre line, sweeps from x 567 | fits; 3.8–5.8 over the centre line, sweeps from x 550–553 |
+
+Commerce Way's eastbound lane has no stop line at the Loop, so a car waiting there to turn would
+stand in a left-turning truck's sweep.
+
+**Proposed** (the same approach as the Gateway Drive corner; not built):
+1. Round the Travel Center's corner at Commerce Way for box trucks and tow trucks (radius about
+   20), with the sidewalk carried round behind it.
+2. Move this crossing to just past the curve on the Loop (about 20 further south), the same design.
+3. Set the Loop's northbound stop line back to about z −710, where a box truck turning right swings
+   wide into that lane.
+4. Add a stop line on Commerce Way eastbound at the Loop, set back about 25 from the junction,
+   clear of left-turning trucks.
+5. Shorten the Travel Center's truck exit onto the Loop at its north end to suit (its trucks turn
+   right, away from this corner).
+6. The day cab and pup keep to Gateway Drive for this movement; a corner big enough for them would
+   take the Travel Center's exit court.
+
+The exact radius, stop line places and the exit's new end would be sized with the truck checks and
+drawn for you before anything is built.
+
+**Verification checklist:**
+- The Gateway Drive corner with the corrected box truck (Transportation & Logistics, 2026-12-17):
+  its box was raised to meet the docks; its length (30.81), width (9.50 with mirrors), wheelbase
+  (19.94), overhangs and turning circle (36) are unchanged, and the checks' as-built box truck uses
+  those figures, so the corner keeps 5.3 from the sidewalk (rerun
+  `SIM_MODELS=1 lune run tools/westbridge-plan/motor-row-streets-check`).
+- Still on the list: the box truck at its planning size (35 long, a wider turn) just reaches the
+  sidewalk's edge at that corner (0.0). The junction stays as built unless the final vehicle tests
+  show a problem.

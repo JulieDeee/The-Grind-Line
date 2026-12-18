@@ -23,6 +23,13 @@
 --            - street-name signs in Maplewood's style at the three corners
 --            The signals, the keep-clear box and the connector's stop line come with the Eastgate
 --            Connector (approved, later). Each business's Site section cuts its own driveways.
+--   CommerceCrossing  the second crossing over the Loop's east side, at Commerce Way (approved
+--            2026-12-17), after Streets: in line with Commerce Way's south sidewalk, as the
+--            academy's crossing is with its north one; curb ramps at both ends (Commerce Way's walk
+--            stops 2.5 short of the kerb for the west one; a landing beside the east one at the
+--            end of the Loop's east walk); the Loop's northbound stop line moved back behind it, far
+--            enough that a van turning right out of Commerce Way, swinging wide round the square
+--            corner, passes clear of a car waiting there (tools/westbridge-plan/motor-row-cw-crossing)
 -- Grind Line Test ONLY (asserts the place id). No JobType anywhere. Run: README.md.
 
 local WB = require(script.Parent.WB)
@@ -42,6 +49,8 @@ local R_CARS, R_APRON = 20, 40
 local STOP_GATEWAY_EB = 518 -- Gateway Drive's eastbound stop line (x)
 local STOP_LOOP_SB = -499.4 -- the Loop's southbound stop line (its south edge)
 local XING = { z0 = -497, z1 = -491 } -- the crossing over the Loop, just north of the apron
+local XING_CW = { z0 = -754, z1 = -749 } -- the crossing at Commerce Way, in line with its south sidewalk
+local STOP_LOOP_NB = -731.8 -- the Loop's northbound stop line at Commerce Way (its south edge)
 
 -- looks
 local APRON = { color = rgb(140, 84, 66), finish = { material = Enum.Material.Cobblestone } } -- red-brown setts: not the walk's grey, not the road's charcoal, not the plazas' brick
@@ -305,9 +314,67 @@ function MR.streets()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- CommerceCrossing: the crossing over the Loop at Commerce Way
+----------------------------------------------------------------------------------------------------
+function MR.commerceCrossing()
+	local cp = workspace:FindFirstChild("Westbridge") and workspace.Westbridge:FindFirstChild("CommercePark")
+	assert(cp and cp:FindFirstChild("Walks") and cp:FindFirstChild("Roads"), "CommerceCrossing: build CommercePark Roads and Walks first")
+	assert(root():FindFirstChild("Streets"), "CommerceCrossing: build Streets first")
+	local m = section("CommerceCrossing")
+	local z0, z1 = XING_CW.z0, XING_CW.z1
+	local RAMPD = 2.5
+	local EX0 = 594 -- the Loop's east kerb
+
+	-- 1. Commerce Way's south sidewalk stops 2.5 short of the kerb, for the west curb ramp; its first
+	-- size and place are kept in attributes (as Gateway Drive's), so a rerun starts from the sidewalk
+	-- as Walks built it
+	local n = 0
+	for _, p in cp.Walks:GetChildren() do
+		if p.Name == "Sidewalk" and p:IsA("BasePart") then
+			local s, c = p:GetAttribute("MotorRowSize") or p.Size, p:GetAttribute("MotorRowPosition") or p.Position
+			if math.abs(c.Z - (z0 + z1) / 2) < 0.1 and math.abs(c.X + s.X / 2 - CX) < 0.1 then
+				p:SetAttribute("MotorRowSize", s)
+				p:SetAttribute("MotorRowPosition", c)
+				local a0, a1 = c.X - s.X / 2, CX - RAMPD
+				p.Size = V(a1 - a0, s.Y, s.Z)
+				p.Position = V((a0 + a1) / 2, c.Y, c.Z)
+				n += 1
+			end
+		end
+	end
+	assert(n == 1, "CommerceCrossing: Commerce Way's south sidewalk not found")
+
+	-- 2. the curb ramps, the walk's full depth, their foot on the kerb (as the other crossings'): the
+	-- west one at the end of Commerce Way's walk, the east one with a landing beside it where the
+	-- Loop's east walk ends
+	local walks = WB.model(m, "Sidewalks")
+	R(walks, "RampBase", CX - RAMPD, z0, CX, z1, 0, Y, L.walk)
+	ramp(walks, "CurbRamp", CX - RAMPD, z0, CX, z1, Y, WALKY, "W", L.walk)
+	R(walks, "Sidewalk", EX0 + RAMPD, z0, EX0 + SIDE, z1, 0, WALKY, L.walk)
+	R(walks, "RampBase", EX0, z0, EX0 + RAMPD, z1, 0, Y, L.walk)
+	ramp(walks, "CurbRamp", EX0, z0, EX0 + RAMPD, z1, Y, WALKY, "E", L.walk)
+
+	-- 3. the stripes (2 wide, 4 apart, 2 short of each kerb)
+	local xw = WB.model(m, "Crosswalk", { Crossing = "Westbridge Loop at Commerce Way" })
+	for x = CX + 3, EX0 - 3, 4 do R(xw, "Stripe", x - 1, z0, x + 1, z1, Y, Y + 0.03, PAINT) end
+
+	-- 4. the Loop's northbound stop line moves back behind the crossing: 17 back, as a van turning
+	-- right out of Commerce Way swings wide round the square corner into this lane as far as z -734
+	-- (motor-row-cw-crossing.luau), and a car waiting at the line keeps clear of it
+	local stops = cp.Roads:FindFirstChild("StopLines")
+	local k = setAside(find(stops, "StopLine", 588.5, -752.6), "StopLineLoopNorthboundCW")
+	local sl = WB.model(m, "StopLines")
+	R(sl, "StopLine", CX + 11, STOP_LOOP_NB - 0.8, EX0, STOP_LOOP_NB, Y, Y + 0.03, PAINT):SetAttribute("Approach", "Westbridge Loop northbound (set back for turns)")
+
+	print(string.format("[MotorRow] CommerceCrossing: built; Commerce Way's walk trimmed; %d stop line set aside", k))
+	return m
+end
+
 local SECTIONS = {
 	Greybox = MR.greybox,
 	Streets = MR.streets,
+	CommerceCrossing = MR.commerceCrossing,
 }
 
 function MR.build(name)
