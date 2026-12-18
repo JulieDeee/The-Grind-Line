@@ -40,7 +40,11 @@ local WELL = { x0 = -452, x1 = -412, z0 = -642, z1 = -587, pad = -3.0, base = -3
 local DOCKS = { -634, -621, -608, -595 } -- dock door centres (z) on the east face, 9 wide
 local DOCK_LABEL = { "DRY", "DRY", "COLD", "DRY" } -- dock 3 lines up with aisle 2 and the cold store
 local FLEET = { z0 = -583, z1 = -571 } -- the ground-level fleet door, 12 wide
-local COLD = { x0 = -551, x1 = -521, z0 = -641, z1 = -611, split = -536, h = 16 } -- freezer | cooler
+-- (2026-12-17, correction K5, approved 2026-12-18) the cold store's walls raised from 16.0 to 22.8 (its
+-- ceiling 22.8..23.4, under the roof steel at 24.0), so a forklift's mast clears its top beam by 8.5
+-- and the evaporators hang 8.7 over it; only its own inside walls and linings: the building's walls,
+-- cladding and window band are unchanged
+local COLD = { x0 = -551, x1 = -521, z0 = -641, z1 = -611, split = -536, h = 22.8 } -- freezer | cooler
 local FLOOR = 0.8 -- level with the walkway
 local TOP = 28.0 -- the warehouse parapet
 local BRICK_TOP = 10.0 -- the red brick base
@@ -100,7 +104,9 @@ local COLD_LOADS = {
 }
 -- the cooler also holds chilled produce bought from WB Produce, in its printed cartons
 local COOLER_LOADS = { carton("GL_CartonLettuce"), carton("GL_CartonTomatoes"), carton("GL_CartonApples"), COLD_LOADS[1] }
-local LEVELS = { FLOOR, 7.0, 13.2, 19.4 } -- the bottoms of the loads: the floor, then three beam levels
+-- (2026-12-17, corrections K4 and K6, approved 2026-12-18) the top load level taken off: the top beam
+-- at 13.2, 10.7 under the high-bay lenses and 11.6 under the roof joists (at 19.4 it was 4.5 and 5.4)
+local LEVELS = { FLOOR, 7.0, 13.2 } -- the bottoms of the loads: the floor, then two beam levels
 local COLD_LEVELS = { FLOOR, 6.0, 11.2 }
 
 local function root()
@@ -632,9 +638,11 @@ function KF.interior()
 	highBay(V(-536, 22.6, -604)) -- the cold-store staging
 	highBay(V(-460, 22.6, -577)) -- the fleet bay
 	highBay(V(-500, 22.6, -569.5)) -- the walkway and order assembly
-	-- dry-goods racking: four runs of four bays, aisles 13 wide between them (the warehouse standard)
+	-- dry-goods racking: four runs of four bays, aisles 13 wide between them (the warehouse standard).
+	-- (2026-12-17, corrections K6 and A1, approved 2026-12-18) loads up to 4.5, 0.6 under the beam
+	-- above; two standard pallets to a bay the usual way round; the 12.9 aisles kept (workable)
 	for i, run in { { -641, -637 }, { -624, -616 }, { -603, -595 }, { -582, -578 } } do
-		K.rackRun(wh, { a0 = -516, a1 = -480, b0 = run[1], b1 = run[2], levels = LEVELS, top = 24.0, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = LOADS, maxH = 4.8, seed = 310 + i })
+		K.rackRun(wh, { a0 = -516, a1 = -480, b0 = run[1], b1 = run[2], levels = LEVELS, top = 18.5, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = LOADS, maxH = 4.5, slot = K.PALLET_STANDARD, seed = 310 + i })
 	end
 	for _, z in { -636.6, -624.4, -615.6, -603.4, -594.6, -582.4, -577.6 } do
 		WB.rect(wh, "AisleLine", -516, z - 0.15, -480, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow)
@@ -739,20 +747,25 @@ function KF.interior()
 		local sg = onFace(cs, f, "Sign", h[1] - 0.5, h[2] + 0.5, 11.6, 13.4, 0, 0.2, i == 1 and { color = rgb(42, 96, 160) } or { color = rgb(120, 176, 214) })
 		WB.signText(sg, Enum.NormalId.Back, i == 1 and "FREEZER  -10°F" or "COOLER  34°F", SANS, i == 1 and WHITE_TEXT or NAVY_TEXT, 40)
 	end
-	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x0 + 0.2, b1 = COLD.x0 + 4.2, levels = COLD_LEVELS, top = 15.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COLD_LOADS, maxH = 4.0, seed = 321 })
-	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x1 - 5.0, b1 = COLD.x1 - 1.0, levels = COLD_LEVELS, top = 15.4, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COOLER_LOADS, maxH = 4.0, seed = 322 })
+	-- (2026-12-17, corrections K5 and A1, approved 2026-12-18) loads up to 3.5, 0.6 under the beam
+	-- above; two standard pallets to a bay the usual way round
+	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x0 + 0.2, b1 = COLD.x0 + 4.2, levels = COLD_LEVELS, top = 15.5, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COLD_LOADS, maxH = 3.5, slot = K.PALLET_STANDARD, seed = 321 })
+	K.rackRun(cs, { alongZ = true, a0 = -640, a1 = -613, b0 = COLD.x1 - 5.0, b1 = COLD.x1 - 1.0, levels = COLD_LEVELS, top = 15.5, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = COOLER_LOADS, maxH = 3.5, slot = K.PALLET_STANDARD, seed = 322 })
+	-- the lights on the raised ceiling, their reach lengthened by the 6.8 they went up (the floor lit as before)
 	for _, x in { -543.5, -528.5 } do
 		local lp = WB.rect(cs, "ColdLight", x - 1.5, -628, x + 1.5, -624, COLD.h - 0.08, COLD.h, { color = rgb(226, 240, 255), finish = { material = Enum.Material.Neon }, shadow = false })
-		light(lp, nil, 0.9, 18, rgb(214, 232, 255))
+		light(lp, nil, 0.9, 18 + (COLD.h - 16), rgb(214, 232, 255))
 	end
-	-- a refrigeration unit (evaporator) on each room's ceiling at the back, blowing toward the door
+	-- a refrigeration unit (evaporator) on each room's ceiling at the back, blowing toward the door:
+	-- raised with the ceiling (EY), the drip pans 8.7 over the top beam
+	local EY = COLD.h - 16
 	for _, x in { -541.2, -530.8 } do
-		WB.rect(cs, "Evaporator", x - 3.2, -640.85, x + 3.2, -638.2, 13.4, 15.9, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
-		WB.rect(cs, "EvaporatorGrille", x - 3.0, -638.2, x + 3.0, -638.1, 13.6, 15.7, DARK)
+		WB.rect(cs, "Evaporator", x - 3.2, -640.85, x + 3.2, -638.2, 13.4 + EY, 15.9 + EY, { color = rgb(214, 218, 222), finish = Build.Finish.Metal })
+		WB.rect(cs, "EvaporatorGrille", x - 3.0, -638.2, x + 3.0, -638.1, 13.6 + EY, 15.7 + EY, DARK)
 		for _, dx in { -1.5, 1.5 } do
-			Build.part(cs, "EvaporatorFan", V(0.12, 2.0, 2.0), CFrame.new(x + dx, 14.65, -638.04) * CFrame.Angles(0, math.pi / 2, 0), { color = rgb(150, 154, 158), finish = Build.Finish.Metal, shape = Enum.PartType.Cylinder })
+			Build.part(cs, "EvaporatorFan", V(0.12, 2.0, 2.0), CFrame.new(x + dx, 14.65 + EY, -638.04) * CFrame.Angles(0, math.pi / 2, 0), { color = rgb(150, 154, 158), finish = Build.Finish.Metal, shape = Enum.PartType.Cylinder })
 		end
-		WB.rect(cs, "DripPan", x - 3.3, -640.85, x + 3.3, -638.0, 13.1, 13.4, METAL)
+		WB.rect(cs, "DripPan", x - 3.3, -640.85, x + 3.3, -638.0, 13.1 + EY, 13.4 + EY, METAL)
 	end
 	-- cold-store staging, in front of the doors: chilled loads waiting
 	floorLoad(cs, r, -550, -601, -546, -597.6, COLD_LOADS)

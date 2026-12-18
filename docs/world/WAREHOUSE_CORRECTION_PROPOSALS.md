@@ -1,6 +1,10 @@
 # Warehouse corrections: the larger changes, proposed
 
-**Written 2026-12-17, for your decision. Nothing here is built.** These are the larger items on the
+**Approved 2026-12-18 as recommended, with conditions, and built.** The results, the two changes
+from what is written here (Star Laundry's forklift taken out, its hand-wash door further east) and
+the checks are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md).
+
+**Written 2026-12-17, for your decision.** These are the larger items on the
 consolidated checklist ([WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md)): P4–P6, K4–K6, S3
 (with Star Laundry's staff-door access, as you asked), W4, L3, B2–B3 and A1. The standard is
 [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md). Everything was measured in Grind Line Test after

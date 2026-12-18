@@ -1434,43 +1434,40 @@ function SW.warehouse()
 	local CEMENT = { color = rgb(170, 170, 166), finish = { material = Enum.Material.Plastic } } -- wrapped bags (Fabric renders near-black)
 	local PLASTER = { color = rgb(236, 232, 222), finish = { material = Enum.Material.Plastic } }
 	local MORTAR = { color = rgb(204, 192, 170), finish = { material = Enum.Material.Plastic } }
-	local DRYWALL = { color = rgb(236, 236, 232) }
-	local INSUL = { color = rgb(236, 170, 176), finish = { material = Enum.Material.Plastic } }
-	-- pallet racking (the shared standard): cement, plaster and mortar by the showroom wall; drywall
-	-- and insulation by the yard door
+	-- pallet racking (the shared standard): cement, plaster, mortar and insulation by the showroom
+	-- wall; drywall block-stacked on the floor by the yard door.
+	-- (2026-12-17, corrections W4 and A1, approved 2026-12-18) rack 2 (one bay by the yard door) is
+	-- gone: the pickup cage stood 3.0 in front of it, so no forklift could reach it. All its stock is
+	-- kept, and all of rack 1's: rack 1 now holds two standard pallets to a bay, every place filled
+	-- (its eleven bag pallets and rack 2's insulation, loads up to 4.2 so they keep 0.6 under the beam
+	-- above and the uprights 0.3 over the top ones); rack 2's two drywall lifts, too long for a
+	-- standard place, are block-stacked two high on the floor beside the yard door, long side to the
+	-- east, where a forklift takes them out through the yard door
 	local rk = WB.model(m, "Racking")
 	local R1 = K.rackRun(rk, { a0 = -829, a1 = -811, b0 = SPLIT + 0.5, b1 = SPLIT + 4.5, alongZ = true, levels = { FLOOR, 7.2, 13.4 }, top = 18.4,
-		upright = SLATEM, beam = OCHRE, pallet = PALLET, loads = { CEMENT, PLASTER, MORTAR }, fill = 0.95, minH = 3.0, maxH = 4.6, seed = 7 })
-	station(R1, "PalletRack", 1, "Warehouse", { Stock = "Cement, plaster, mortar" })
-	local R2 = K.rackRun(rk, { a0 = SPLIT + 0.5, a1 = SPLIT + 9.5, b0 = INNER.z0, b1 = INNER.z0 + 4, levels = { FLOOR, 7.2, 13.4 }, top = 18.4,
-		upright = SLATEM, beam = OCHRE, pallet = PALLET, loads = { DRYWALL, INSUL, DRYWALL }, fill = 0.95, minH = 2.4, maxH = 4.2, seed = 8 })
-	station(R2, "PalletRack", 2, "Warehouse", { Stock = "Drywall, insulation" })
-	-- each pallet's loads become layered drywall bundles (one stack the pallet's length) or bagged
-	-- insulation bales (TradeProducts)
-	local loads, pallets = {}, {}
-	for _, p in R2:GetChildren() do
-		if p.Name == "Load" then table.insert(loads, p) elseif p.Name == "Pallet" then table.insert(pallets, p) end
+		upright = SLATEM, beam = OCHRE, pallet = PALLET, loads = { CEMENT, PLASTER, MORTAR }, fill = 1, minH = 3.0, maxH = 4.2, slot = K.PALLET_STANDARD, seed = 7 })
+	station(R1, "PalletRack", 1, "Warehouse", { Stock = "Cement, plaster, mortar, insulation" })
+	-- the insulation in the floor place at the north end, nearest the yard door: bagged bales (TradeProducts)
+	local ins
+	for _, l in R1:GetChildren() do
+		if l.Name == "Load" and l.Position.Y < FLOOR + 4 and (not ins or l.Position.Z < ins.Position.Z) then ins = l end
 	end
-	for i, pl in pallets do
-		local top = pl.Position.Y + pl.Size.Y / 2
-		local on, dry, hMax = {}, false, 0
-		for _, l in loads do
-			if math.abs(l.Position.Y - l.Size.Y / 2 - top) < 0.05 and math.abs(l.Position.X - pl.Position.X) < pl.Size.X / 2 then
-				table.insert(on, l)
-				dry = dry or l.Color.G > 0.85
-				hMax = math.max(hMax, l.Size.Y)
-			end
-		end
-		if dry then
-			TP.drywall(R2, CFrame.new(pl.Position.X, top, pl.Position.Z), V(pl.Size.X - 0.3, hMax, pl.Size.Z - 0.2), Random.new(60 + i))
-		else
-			for j, l in on do TP.insulation(R2, CFrame.new(l.Position.X, top, l.Position.Z), l.Size, Random.new(70 + i * 3 + j)) end
-		end
-		for _, l in on do l:Destroy() end
+	TP.insulation(R1, CFrame.new(ins.Position.X, ins.Position.Y - ins.Size.Y / 2, ins.Position.Z), V(ins.Size.X, 4.15, ins.Size.Z), Random.new(74))
+	ins:Destroy()
+	-- the drywall floor stack: each lift on its pallet, layered bundles (TradeProducts), 0.1 of dunnage
+	-- between the lifts
+	local ds = WB.model(rk, "DrywallStack")
+	station(ds, "FloorStack", 1, "Warehouse", { Stock = "Drywall" })
+	local DX0, DX1, DZ0, DZ1 = -476.9, -473.6, -850.6, -842.4
+	local dy = FLOOR
+	for i, h in { 3.72, 3.86 } do
+		R(ds, "Pallet", DX0, DZ0, DX1, DZ1, dy, dy + 0.5, PALLET)
+		TP.drywall(ds, CFrame.new((DX0 + DX1) / 2, dy + 0.5, (DZ0 + DZ1) / 2) * CFrame.Angles(0, math.pi / 2, 0), V(DZ1 - DZ0 - 0.3, h, DX1 - DX0 - 0.2), Random.new(61 + i))
+		dy += 0.5 + h + 0.1
 	end
-	local rt = board(rk, "RackSign", SPLIT + 4.6, -828.6, SPLIT + 4.7, -820.6, 19.0, 20.6, OCHRE, { "E" }, "CEMENT · PLASTER · MORTAR", SLATE_T, 40)
+	local rt = board(rk, "RackSign", SPLIT + 4.6, -828.6, SPLIT + 4.7, -820.6, 19.0, 20.6, OCHRE, { "E" }, "CEMENT · PLASTER · MORTAR · INSULATION", SLATE_T, 40)
 	rt.Name = "RackSign"
-	board(rk, "RackSign", SPLIT + 1, INNER.z0 + 4.1, SPLIT + 9, INNER.z0 + 4.2, 19.0, 20.6, OCHRE, { "S" }, "DRYWALL · INSULATION", SLATE_T, 40)
+	board(rk, "RackSign", SPLIT + 1, INNER.z0 + 4.1, SPLIT + 9, INNER.z0 + 4.2, 19.0, 20.6, OCHRE, { "S" }, "DRYWALL", SLATE_T, 40)
 	-- the order pickup cage behind the contractor counter: mesh walls, a gate, shelving with orders
 	local cg = WB.model(m, "PickupCage")
 	station(cg, "PickupCage", 1, "Warehouse")

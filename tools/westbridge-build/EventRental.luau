@@ -1691,14 +1691,17 @@ function ER.warehouse()
 	-- storage: the crate rack and the tent-kit rack (aisle 13 between), chair stacks, table carts,
 	-- staging and dance floors, the arches, cocktail tables
 	local sto = WB.model(m, "Storage")
-	local LV = { F, 6.8, 12.8, 18.8 }
+	-- (2026-12-17, correction L3, approved 2026-12-18) the shelf levels every 5.0 (they were every 6.0):
+	-- the tallest items keep 0.6 under the beam above, the top beam is 9.0 under the lights (it was
+	-- 6.1), and every item moved down with its level; the uprights 0.3 over the top items
+	local LV = { F, 5.8, 10.8, 15.8 }
 	-- (clearance correction, 2026-12-17, approved) the crate rack's south end stood 2.4 into dock 3's
 	-- lane (WAREHOUSE_STANDARD.md, section 5). Its bays went from 7 to 6.2 (the two items in each bay
 	-- 1.3 either side of its centre: 0.6 or more between them and to the uprights) and it moved 1
 	-- north: every item kept, its south end 0.7 clear of door 3's opening, 3.8 clear floor at its
 	-- north end for a forklift turning into the last places (3.2 asked)
 	local CR_Z0, CR_BAY, CR_ITEM = -723, 6.2, 1.3
-	local cr = station(rackFrame(sto, -334, -330, CR_Z0, 3, CR_BAY, LV, 22), "CrateRack", 1, "Storage")
+	local cr = station(rackFrame(sto, -334, -330, CR_Z0, 3, CR_BAY, LV, 19.9), "CrateRack", 1, "Storage")
 	local CASES = { "FESTOON", "UPLIGHTS", "CHANDELIERS", "PIN SPOTS", "AUDIO", "DRAPES", "CABLES", "CANDELABRA" }
 	local ci = 0
 	for b = 0, 2 do
@@ -1722,7 +1725,7 @@ function ER.warehouse()
 			end
 		end
 	end
-	local tk = station(rackFrame(sto, -317, -313, -722, 3, 7, LV, 22), "TentKitRack", 1, "Storage")
+	local tk = station(rackFrame(sto, -317, -313, -722, 3, 7, LV, 19.9), "TentKitRack", 1, "Storage")
 	for b = 0, 2 do
 		local zc = -722 + b * 7 + 3.5
 		for _, y in LV do

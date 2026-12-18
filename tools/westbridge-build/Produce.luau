@@ -645,41 +645,16 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Interior
 ----------------------------------------------------------------------------------------------------
-local LEVELS = { FLOOR, 7.2, 13.6, 20.0 } -- the bottoms of the loads: the floor, then three beam levels
+-- (2026-12-17, corrections P5, P6 and A1, approved 2026-12-18) three load levels at the warehouse
+-- standard's 6.1 (WAREHOUSE_STANDARD.md): the floor, then beams at 6.9 and 13.0; loads up to 4.4, 0.6
+-- under the beam above; the top beam 10.7 under the high-bay lenses. (It was four levels, the top beam
+-- at 20.0: the lights 3.7 over it, and the roof joists too low for any light to clear it by 8.5.)
+local LEVELS = { FLOOR, 6.9, 13.0 } -- the bottoms of the loads: the floor, then two beam levels
 
--- A pallet-rack run along X from x0 to x1 (bays of 9), z0 to z1 deep (4 single, 8 double, back to back).
+-- A pallet-rack run along X from x0 to x1 (bays of 9), z0 to z1 deep (4 single, 8 double, back to back):
+-- the shared rack (CPKit.rackRun), two standard pallets to a bay the usual way round, each with its load
 local function rackRun(parent, x0, x1, z0, z1, seed)
-	local m = WB.model(parent, "PalletRack")
-	local r = Random.new(seed)
-	local bays = math.floor((x1 - x0) / 9 + 0.5)
-	local double = z1 - z0 > 6
-	local zm = (z0 + z1) / 2
-	local lines = double and { z0 + 0.2, zm, z1 - 0.2 } or { z0 + 0.2, z1 - 0.2 }
-	for i = 0, bays do
-		local x = x0 + i * 9
-		for _, z in lines do WB.rect(m, "Upright", x - 0.2, z - 0.2, x + 0.2, z + 0.2, FLOOR, 26.0, BLUE) end
-	end
-	for k = 2, #LEVELS do
-		for _, z in lines do WB.rect(m, "Beam", x0, z - 0.25, x1, z + 0.25, LEVELS[k] - 0.6, LEVELS[k], ORANGE) end
-	end
-	local faces = double and { { z0, zm }, { zm, z1 } } or { { z0, z1 } }
-	for i = 0, bays - 1 do
-		local bx = x0 + i * 9 + 4.5
-		for _, f in faces do
-			for _, y in LEVELS do
-				if r:NextNumber() < 0.85 then
-					local d0, d1 = f[1] + 0.35, f[2] - 0.35
-					WB.rect(m, "Pallet", bx - 4.1, d0, bx + 4.1, d1, y, y + 0.5, PALLET)
-					for _, s in { { bx - 3.95, bx - 0.15 }, { bx + 0.15, bx + 3.95 } } do -- two pallet loads to a bay
-						if r:NextNumber() < 0.9 then
-							WB.rect(m, "Load", s[1], d0 + 0.1, s[2], d1 - 0.1, y + 0.5, y + 0.5 + r:NextNumber(2.6, 5.0), LOADS[r:NextInteger(1, #LOADS)])
-						end
-					end
-				end
-			end
-		end
-	end
-	return m
+	return CPKit.rackRun(parent, { a0 = x0, a1 = x1, b0 = z0, b1 = z1, levels = LEVELS, top = 18.2, upright = BLUE, beam = ORANGE, pallet = PALLET, loads = LOADS, minH = 2.6, maxH = 4.4, slot = CPKit.PALLET_STANDARD, seed = seed })
 end
 
 -- A floor load: cartons on a slatted pallet (the standard pallet, CPKit).
@@ -741,13 +716,16 @@ function Produce.interior()
 		return h
 	end
 	for _, x in { -535, -510, -485, -463 } do
-		for _, z in { -533.5, -514.5 } do highBay(V(x, 24.4, z)) end -- over the aisles, clear of the racks
+		for _, z in { -533.5, -514.5 } do highBay(V(x, 24.4, z)) end -- over aisle 1, and over aisle 2's north edge (P4)
 	end
 	highBay(V(-471, 24.4, -479))
+	-- (2026-12-17, correction P4, approved 2026-12-18) two rack aisles of 15.5, the standard for new
+	-- buildings (they were 10.9, too narrow for a forklift to turn into a place): run 2 moved 4.6 south;
+	-- run 3 made single, its north face only, its back 3.1 from the front walkway
 	rackRun(wh, -544, -481, -543, -539, 11) -- against the north wall
-	rackRun(wh, -544, -481, -528, -520, 12)
-	rackRun(wh, -544, -481, -509, -501, 13)
-	for _, z in { -538.6, -528.4, -519.6, -509.4, -500.6 } do
+	rackRun(wh, -544, -481, -523.4, -515.4, 12)
+	rackRun(wh, -544, -481, -499.8, -495.8, 13)
+	for _, z in { -538.6, -523.8, -515.0, -500.2 } do
 		WB.rect(wh, "AisleLine", -544, z - 0.15, -481, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow)
 	end
 	WB.rect(wh, "StagingLine", -480.15, B.z0 + 1, -479.85, FRONT.z0 - 1, FLOOR, FLOOR + 0.02, L.yellow)

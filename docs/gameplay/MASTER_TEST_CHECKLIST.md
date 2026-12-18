@@ -1084,6 +1084,22 @@ unless one of them, or construction, shows a problem.
 | Q6 | **Several players manoeuvring together:** two or more players driving the academy's trucks at once, with the sharing rules (TRANSPORT_ACADEMY_PLAN.md section 5): stations booked one player each, the court, gate 2 and the shed's aisle taking turns, the two holding points | No one blocks another; whoever waits at a holding point is clear of the other's path; nothing jams | ⏳ |
 | Q7 | **Driving on a phone:** the same moves as Q5 with touch controls, on a typical phone in the published Grind Line Test; corners A and B were kept at 15 for this | Steering and backing are controllable on touch; the corners feel roomy; frame rate steady in the yard and on the streets | ⏳ |
 
+### Q-F. Warehouse work (when forklift and pallet jack work is built)
+
+Added 2026-12-18, when the warehouse corrections closed (your decision: the warehouses are revisited
+in gameplay testing, not refined before the job mechanics). Measured in Grind Line Test
+([WAREHOUSE_CORRECTIONS.md](../world/WAREHOUSE_CORRECTIONS.md), the checks after the changes). Each
+is tried with real driving. Nothing changes before then unless it gets in the way of play.
+
+| # | What | Measured | Status |
+|---|---|---|---|
+| Q-F1 | **Keystone's cold store:** the freezer's and cooler's rack places | Aisles 10.3 and 9.5 (a dividing wall splits the room): a forklift's quarter turn into a place doesn't fit (−0.50). Try a forklift there; if it can't work them, pallet jack picking or fewer places | ⏳ |
+| Q-F2 | **Sawyer's rack 1:** the south place on each level, and the walkway beside the aisle | The south places can't be turned into (−0.49; the run ends at the wall). The turns into the other nine sweep 0.8 over the walkway east of the aisle | ⏳ |
+| Q-F3 | **Sawyer's drywall floor stack** by the yard door | Reachable but tight: 0.20 under the stack, 0.30 out through the yard door loaded (about 0.4 a side in the door). The alternative is drywall in rack 1, pushing out four bag pallets | ⏳ |
+| Q-F4 | **Sawyer's rack 1, the top level** | 6.2 from the top beam to the roof deck (8.5 asked; the roof is the building's own). The high bays hang over the aisle, not the rack | ⏳ |
+| Q-F5 | **Star Laundry's pallet jack** | Routes from the stretch wrapper to both staged places keep 0.48–0.90. The wrapper's turntable is 0.6 high (a hand jack lifts about 0.5), and at the jack's parked spot the handle is 0.3 from the barrier wall | ⏳ |
+| Q-F6 | **Every rebuilt warehouse on a phone** (Produce, Keystone, Star Laundry, Sawyer, Lakeside, Brightwater) | Turning into rack places, the walkways and the moved hand-wash door, with touch controls | ⏳ |
+
 ## Part E: deferred
 
 | Test | Why |

@@ -3,8 +3,9 @@
 **Status: provisional, 2026-12-17.** Measured at the Westbridge Transportation & Logistics Academy's
 training warehouse in Grind Line Test after changes 1–3 of the forklift clearance proposal (approved
 2026-12-17; [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md), section 12). New warehouses are
-built to it. Older warehouses keep their layout until each one is reviewed (the audit below; nothing
-in them was changed).
+built to it. The older warehouses were audited (section 5). **Their corrections were approved and
+made on 2026-12-18** ([WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md)). They will be looked at
+again in gameplay testing, once forklift and pallet jack work exists.
 
 **The aim:** warehouses laid out so phone and keyboard players can work them comfortably, without
 needing perfect driving. Forklift driving isn't built yet. The forklift and pallet jack are still
@@ -50,6 +51,8 @@ so the overhead rule below allows for a mast up to 7.9 above the forks.
 | **Forklift bay** | Marked, with its charger, out of every lane, aisle and walkway. The parked forklift at least 0.5 inside its lines. Both dock doors usable with it parked | Between the two dock doors: sides 0.55 inside the lines, forks 0.75 behind the bay line, 0.52 from the charger's cable. Nothing on either leveler or doorway |
 | **Overhead** over aisles and 1.5 in front of every rack face | **8.5 above the top beam** (forks 0.15 over it, a mast up to 7.9 above the forks, about 0.45 to spare); **23.9** over the aisles in a three-level high bay (unchanged) | 11.6 above the top beam; 23.95 over the rack aisle (a light's lens), 23.8 over the staging lanes (a girder), 17.6 over the cross aisle (an aisle sign, beyond the rack ends) |
 | **Walkways** | Green and step-free; **0.6** or more from any forklift lane or staging line; zebra stripes wherever they cross a forklift route. No walkway on a ramp a forklift uses unless a guard rail separates them | The west wall walk 1.7 from lane 1; the east dock-floor walk 0.6 from lane 2 (1.17 along its striped part); the cross-aisle walk striped across; 10 zebra bars where the ramp meets the dock floor. The ramp is shared (a concern, below) |
+| **Pallet jack route** (added 2026-12-18) | **0.3** or more along the route. A jack spins about its load rollers, and its handle and operator swing out about 6.8 from them, so it needs open floor to turn where a narrow way meets a lane | Star Laundry: from the stretch wrapper to the staged places, 0.90 (dock 3) and 0.48 (dock 2) |
+| **Forklift or pallet jack** (added 2026-12-18) | A forklift where it has racks to work and room to turn. Where the lanes are too short before fixed machines and there are no racks, the docks are worked by pallet jack, with no forklift parked on the floor the jack turns on | Star Laundry (lanes 9.8–11.4 before its machines): pallet jack only |
 
 **Which equipment loads what** (at the academy): the pallet jack loads the box truck (dock 1); the
 forklift loads the pup (dock 2).
@@ -106,7 +109,14 @@ Notes for that milestone, from these checks:
 ## 5. The existing warehouses, audited (2026-12-17, read-only)
 
 Measured in Grind Line Test against the minimums above. **Nothing was changed.** These are concerns
-to decide on, building by building. The older buildings all use the old pallet direction (two 4.0
+to decide on, building by building.
+
+**Since corrected (2026-12-18):** every finding below was corrected as approved, or accepted
+([WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORRECTIONS.md), with the checks after). Kept for gameplay
+testing ([MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md), Q-F): Keystone's
+cold-store aisles (10.3 and 9.5, not the 20.7 below), Sawyer's rack 1 (its south place, the walkway
+its turns sweep, and the roof 6.2 over its top beam), Sawyer's drywall floor stack, and Star
+Laundry's jack at the stretch wrapper. The older buildings all use the old pallet direction (two 4.0
 pallets a bay, about 0.2 apart), so they all miss the 0.6 pallet gap. That isn't repeated below.
 
 | Warehouse | Meets the standard | Concerns |
@@ -131,4 +141,13 @@ pallets a bay, about 0.2 apart), so they all miss the 0.6 pallet gap. That isn't
   tightest bend is checked against the forklift's turning circle.
 - **Trailers:** walls 4.2 either side of the trailer's centre line, from the leveler to the front.
 - **Overhead:** the lowest part above 8 over each aisle, and over each rack plus 1.5 in front of it.
+- **Every rack place at once** (added 2026-12-18): `tools/westbridge-plan/warehouse-corrections-studio.luau`,
+  run in Studio (`_G.WarehouseChecks`). It finds every `PalletRack` run and every face with an aisle
+  of 6 or more, and for each place it runs a loaded forklift's quarter turn in and the push. It
+  reports the aisle, the least clearance for the turn and the push, and the tightest place.
+- **A pallet jack's route** (added 2026-12-18): a search over the jack's positions (steps of 0.4
+  and 10°). It spins about its load rollers and runs straight, carrying a 4.0 × 3.4 wrapped pallet,
+  with its operator 2.0 wide behind the handle. It keeps the route with the most room.
+- **People:** Studio's pathfinding (radius 1, no jumping) between the walkways, doors and
+  workstations. Doors drawn closed are walked to from each side.
 - All in Grind Line Test. Nothing was measured in the live game.

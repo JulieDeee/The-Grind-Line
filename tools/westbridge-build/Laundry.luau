@@ -17,7 +17,7 @@
 --   Docks     three docks (soiled in, clean out) with their canopies, the linen transfer door.
 --   Interior  the soiled side (receiving, the scale, sorting), the barrier wall with four pass-through
 --             washer-extractors, the clean side (dryers, the flatwork ironer, folding, packing,
---             outbound staging, the stretch wrapper, the forklift bay), the boiler room, the staff
+--             outbound staging, the stretch wrapper, the pallet jack), the boiler room, the staff
 --             room, the front office (drop-off counter, garment rail, press, offices upstairs),
 --             service points.
 -- Washers, dryers, the boiler and the garment press are Studio-generated meshes kept in
@@ -662,14 +662,17 @@ function SL.interior()
 	-- solid wall (with openings, it saw past the narrow pieces between them and drew the scenery
 	-- beyond the building through the transfer door and the south windows: +570k triangles from
 	-- the Service Road).
+	-- (2026-12-17, correction S3, approved 2026-12-18) the hand-wash door moved from beside the dock
+	-- lanes (x -346 .. -343) to just east of the last washer (x -301.5 .. -298.5), where walkways on both
+	-- sides reach it 0.6 or more from any lane; the way east of the lanes is left to the pallet jack
 	local wa = WB.model(m, "Walls")
-	local barHoles = { { -346, -343, FLOOR, 8.8 }, { -285, -281, FLOOR, 8.8 }, { -266, -263, FLOOR, 8.8 } }
+	local barHoles = { { -301.5, -298.5, FLOOR, 8.8 }, { -285, -281, FLOOR, 8.8 }, { -266, -263, FLOOR, 8.8 } }
 	wall(wa, "Barrier", true, B.x0 + 1, B.x1 - 1, BAR - 0.6, BAR, FLOOR, EAVE - 0.6, barHoles, INWALL)
 	wall(wa, "Partition", false, B.z0 + 1, BAR - 0.6, PLANT.x0 - 0.3, PLANT.x0, FLOOR, EAVE - 0.6, {}, INWALL)
 	wall(wa, "Partition", false, B.z0 + 1, BAR - 0.6, PLANT.x1 - 0.3, PLANT.x1, FLOOR, EAVE - 0.6, {}, INWALL)
 	wall(wa, "Partition", false, BAR, B.z1 - 1, FRONT.x0 - 0.3, FRONT.x0, FLOOR, EAVE - 0.6, { { -499, -495, FLOOR, 8.8 }, { -506, -500, 12.6, 17.0 } }, INWALL)
 	WB.rect(wa, "OfficeGlass", FRONT.x0 - 0.2, -506, FRONT.x0 - 0.1, -500, 12.6, 17.0, GLASS)
-	for _, d in { { -346, -343, true }, { -285, -281, true }, { -266, -263, true } } do
+	for _, d in { { -301.5, -298.5, true }, { -285, -281, true }, { -266, -263, true } } do
 		WB.rect(wa, "Door", d[1], BAR - 0.4, d[2], BAR - 0.2, FLOOR, 8.8, { color = rgb(30, 80, 162), finish = Build.Finish.Metal })
 	end
 	WB.rect(wa, "Door", FRONT.x0 - 0.2, -499, FRONT.x0 - 0.1, -495, FLOOR, 8.8, { color = rgb(30, 80, 162), finish = Build.Finish.Metal })
@@ -718,8 +721,9 @@ function SL.interior()
 	end
 	for _, c in { { -343.2, -527.6 }, { -339.8, -527.6 }, { -336.4, -527.6 }, { -320.2, -526.4 } } do station(cart(so, c[1], c[2], true, BIN_SOILED, BAGS), "LinenCart", nil, "Soiled") end
 	for _, x in WASHERS do station(cart(so, x + 0.4, -515.5, true, BIN_SOILED, BAGS), "LinenCart", nil, "Soiled") end -- at the loading doors
-	station(WB.rect(so, "Sink", -342.6, BAR - 2.2, -340.4, BAR - 0.6, FLOOR, FLOOR + 3.2, STEEL), "HandWash", 1, "Soiled")
-	sign(so, -342.6, BAR - 0.65, -339.6, BAR - 0.6, FLOOR + 4.4, FLOOR + 5.6, Enum.NormalId.Front, "WASH HANDS", WHITE, COBALT_TEXT)
+	-- the hand-wash station beside the staff door through the barrier (moved with it, S3)
+	station(WB.rect(so, "Sink", -298.2, BAR - 2.2, -296.0, BAR - 0.6, FLOOR, FLOOR + 3.2, STEEL), "HandWash", 1, "Soiled")
+	sign(so, -298.2, BAR - 0.65, -295.2, BAR - 0.6, FLOOR + 4.4, FLOOR + 5.6, Enum.NormalId.Front, "WASH HANDS", WHITE, COBALT_TEXT)
 	sign(so, -329, BAR - 0.65, -303, BAR - 0.6, 10.2, 11.8, Enum.NormalId.Front, "SOILED SIDE · SORT, THEN LOAD", { color = rgb(112, 118, 126) })
 	-- the clean side: the dryers face the washers, the flatwork ironer behind them
 	local dr = WB.model(m, "Dryers")
@@ -772,7 +776,7 @@ function SL.interior()
 	for _, c in { { -289, -504.3, false }, { -289, -495.3, false }, { -289, -489.2, true } } do station(cart(fo, c[1], c[2], c[3], BIN_CLEAN, STACKS[r:NextInteger(1, #STACKS)]), "LinenCart", nil, "Clean") end
 	sign(fo, -299, BAR + 0.0, -287, BAR + 0.05, 10.2, 11.8, Enum.NormalId.Back, "FOLDING & PACKING")
 	-- outbound staging at docks 2 and 3: Brightwater's linen going back wrapped on pallets, clean
-	-- carts, the stretch wrapper, the forklift bay
+	-- carts, the stretch wrapper, the pallet jack
 	local sg = WB.model(m, "Outbound")
 	for i = 2, 3 do
 		local c = DOCKS[i]
@@ -798,20 +802,29 @@ function SL.interior()
 	Build.part(wr, "Film", V(1.6, 0.6, 0.6), CFrame.new(wc.X + 2.6, FLOOR + 3.4, wc.Z) * CFrame.Angles(0, 0, math.pi / 2), { color = rgb(226, 236, 240), finish = Build.Finish.Glass, transparency = 0.3, shape = Enum.PartType.Cylinder })
 	K.pallet(wr, CFrame.new(wc.X, FLOOR + 0.6, wc.Z))
 	WB.rect(wr, "Wrapped", wc.X - 1.8, wc.Z - 1.7, wc.X + 1.8, wc.Z + 1.7, FLOOR + 1.1, FLOOR + 4.9, LOADS[2])
-	-- the forklift bay along the south wall, clear of the staff door: the forklift faces the docks
-	WB.rect(sg, "BayLine", -342, -485.4, -329, -485.1, FLOOR, FLOOR + 0.02, L.yellow)
-	WB.rect(sg, "BayLine", -342.3, -485.4, -342, B.z1 - 1, FLOOR, FLOOR + 0.02, L.yellow)
-	-- (2026-12-17) 0.1 further east, so it stands 0.5 inside the bay's west line (it was 0.4)
-	K.forklift(sg, CFrame.lookAt(V(-335.4, FLOOR, -482.2), V(-360, FLOOR, -482.2)), { colour = rgb(30, 80, 162) })
-	sign(sg, -339.5, B.z1 - 1.2, -334.5, B.z1 - 1.0, 9.0, 10.8, Enum.NormalId.Front, "FORKLIFT\nPARKING", SAFETY, rgb(26, 26, 28))
+	-- (2026-12-17, correction S3, approved 2026-12-18) no forklift: the forklift and its bay along the
+	-- south wall are gone. It had nowhere practical to work here (the lanes are too short before the
+	-- machines for it to turn, and there are no racks), and parked in its bay its back stood 1.75 from
+	-- the stretch wrapper, the only side a pallet can be taken off it. The wrapped pallets go to the
+	-- docks by pallet jack. The pallet jack for the outgoing docks, in a marked
+	-- spot at the north end of the way east of the lanes, beside dock 2: 0.7 from the lane line, its
+	-- forks toward the docks' way south
+	local JX = -332.85
+	K.palletJack(sg, CFrame.lookAt(V(JX, FLOOR, -507.8), V(JX, FLOOR, -490)), { colour = rgb(30, 80, 162) })
+	for _, s in { { -334.3, -509.8, -331.4, -509.65 }, { -334.3, -503.25, -331.4, -503.1 }, { -334.3, -509.65, -334.15, -503.25 }, { -331.55, -509.65, -331.4, -503.25 } } do
+		WB.rect(sg, "JackSpotLine", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, L.yellow)
+	end
+	-- the staff door by the docks is kept as an emergency exit only (S3): no walkway can reach it 0.6
+	-- off the lanes, so staff come and go through the office
+	sign(sg, -346.2, B.z1 - 1.2, -342.8, B.z1 - 1.0, 9.2, 10.2, Enum.NormalId.Front, "EMERGENCY EXIT", { color = rgb(24, 132, 66) }, WHITE_TEXT)
 	-- (2026-12-17, correction S2) marked walkways, green: on the clean side from the office door
 	-- through the folding area and along the aisle between the dryers and the ironer; on the soiled
 	-- side along the aisle between the sorting tables and the washers' loading doors. Neither crosses
-	-- a forklift route. (The two staff doors by the docks open beside the dock lanes, with only the
-	-- forklift's way east of the lanes to reach them: a walkway there needs a layout change)
+	-- a forklift route. (2026-12-17, S3, approved 2026-12-18) and from the moved hand-wash door, on
+	-- both sides, to those walkways
 	local GREEN_WALK = { color = rgb(40, 158, 88), finish = { material = Enum.Material.Concrete }, collide = false, shadow = false }
 	local wk = WB.model(m, "Walkway")
-	for _, s in { { -270.8, -499.8, -268.3, -495.0 }, { -300.9, -499.8, -270.8, -498.2 }, { -300.9, -498.2, -299.3, -495.0 }, { -330.0, -495.0, -299.3, -493.4 }, { -329.5, -519.2, -295.0, -517.6 } } do
+	for _, s in { { -270.8, -499.8, -268.3, -495.0 }, { -300.9, -499.8, -270.8, -498.2 }, { -300.9, -498.2, -299.3, -495.0 }, { -330.0, -495.0, -299.3, -493.4 }, { -329.5, -519.2, -295.0, -517.6 }, { -300.9, BAR, -299.3, -499.8 }, { -300.9, -517.6, -299.3, BAR - 0.6 } } do
 		WB.rect(wk, "Walk", s[1], s[2], s[3], s[4], FLOOR, FLOOR + 0.02, GREEN_WALK)
 	end
 	-- lights: high bays over the soiled side, the docks, folding and packing; under the monitor
@@ -910,7 +923,7 @@ function SL.interior()
 	servicePoint(-300, BAR, FRONT.x0 - 3, -488, "Folding")
 	servicePoint(-300, -488, FRONT.x0 - 3, -479.5, "Packing")
 	servicePoint(B.x0 + 1, BAR, -335, -486, "CleanDispatch")
-	servicePoint(-342, -485, -329, B.z1 - 1, "ForkliftBay")
+	servicePoint(-334.3, -509.8, -331.4, -503.1, "PalletJack") -- (S3, 2026-12-18) was the forklift bay
 	return m
 end
 

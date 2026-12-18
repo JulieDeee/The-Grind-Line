@@ -710,9 +710,11 @@ function LN.interior()
 		light(lens, nil, 1.3, 32, rgb(248, 250, 255))
 		return h
 	end
+	-- (2026-12-17, correction B3, approved 2026-12-18) the six lights over the aisles raised 1.6: their
+	-- lenses at 20.7, 8.7 over the top beam, the fittings 3.9 under the lowest roof rib (shorter hangers)
 	for _, z in AISLES do
-		for _, x in { -302, -289 } do highBay(V(x, 19.8, z)) end
-		highBay(V(-315, 19.8, z))
+		for _, x in { -302, -289 } do highBay(V(x, 21.4, z)) end
+		highBay(V(-315, 21.4, z))
 	end
 	highBay(V(-315, 19.8, -582))
 	highBay(V(-295.5, 19.8, -581.5)) -- packing
@@ -720,9 +722,11 @@ function LN.interior()
 	highBay(V(-329.5, 19.8, -590))
 	highBay(V(-329.5, 19.8, -581)) -- the fleet bay
 	highBay(V(-277, 19.8, -603)) -- the walkway
-	-- pallet racking of wrapped linen: three runs of three bays, aisles 13 wide (the warehouse standard)
+	-- pallet racking of wrapped linen: three runs of three bays, aisles 13 wide (the warehouse standard).
+	-- (2026-12-17, corrections B3 and A1, approved 2026-12-18) loads up to 3.9, 0.6 under the beam
+	-- above; two standard pallets to a bay the usual way round; the 12.9 aisles kept (workable)
 	for i, run in RUNS do
-		K.rackRun(wh, { a0 = RACK.a0, a1 = RACK.a1, b0 = run[1], b1 = run[2], levels = LEVELS, top = RACK_TOP, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = LOADS, minH = 2.6, maxH = 4.4, seed = 320 + i })
+		K.rackRun(wh, { a0 = RACK.a0, a1 = RACK.a1, b0 = run[1], b1 = run[2], levels = LEVELS, top = RACK_TOP, upright = UPRIGHT, beam = BEAM, pallet = PALLET, loads = LOADS, minH = 2.6, maxH = 3.9, slot = K.PALLET_STANDARD, seed = 320 + i })
 	end
 	for _, z in { -624.6, -612.4, -603.6, -591.4, -586.6 } do
 		WB.rect(wh, "AisleLine", RACK.a0, z - 0.15, RACK.a1, z + 0.15, FLOOR, FLOOR + 0.02, L.yellow)
