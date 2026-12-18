@@ -247,7 +247,8 @@ Vehicles.DRIVEN = {
 		kind = "Pickup",
 		class = "Commercial",
 		-- Retuned 2026-12-18 after your phone test ("easy to lose control"): slower, a gentler start,
-		-- steering that eases off progressively at speed, a finer middle on the slider.
+		-- steering that eases off progressively at speed, a finer middle on the slider. Its steering
+		-- was then loosened the same day after your second test ("the turning radius is really bad").
 		handling = {
 			wheelbase = 13.44,
 			turnRadius = 25.3,
@@ -262,8 +263,9 @@ Vehicles.DRIVEN = {
 			steerTime = 0.45,
 			touchSteerTime = 0.6, -- (was 0.45 × 1.3 in the controller)
 			returnTime = 0.35,
-			steerCurve = 1.7,
-			cornerGrip = 20, -- full lock up to about 15 studs/s; at 50 a turn is about half as sharp as before
+			steerCurve = 1.3, -- halfway along the slider steers 38% (was 1.7: 28%, too little)
+			cornerGrip = 30, -- full lock up to about 20 studs/s, for town corners (was 20: about 15);
+			-- at 50 a full turn needs about an 83-stud circle (first tune 54, then 125)
 			reverseHold = 0.35,
 		},
 		limit = 50 + Vehicles.DRIVE_MARGIN,

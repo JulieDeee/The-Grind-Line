@@ -8617,7 +8617,11 @@ test("driving: the lock eases off progressively with speed, and comes back as it
 	local full = Chassis.maxAngle(PICKUP)
 	near(Chassis.reach(PICKUP, 0), 1, "all of it at a standstill", 1e-12)
 	eq(Chassis.reach(PICKUP, 10) > 0.995, true, "all but nothing at 10 (parking, docks, yards)")
-	eq(Chassis.reach(PICKUP, 15) > 0.98, true, "nearly all at 15 (junction turns)")
+	eq(Chassis.reach(PICKUP, 15) > 0.99, true, "nearly all at 15 (junction turns)")
+	eq(Chassis.reach(PICKUP, 20) > 0.97, true, "nearly all at 20 (town corners)")
+	-- a town corner at 25 studs/s still fits in a 25-stud circle (full lock is 21.4)
+	local at25 = Chassis.reach(PICKUP, 25) * full
+	eq(PICKUP.wheelbase / math.tan(at25) < 25, true, "a 25-stud corner at 25 studs/s")
 	-- smooth and always less as the speed rises: no step anywhere
 	local prev = 1
 	for i = 1, 600 do
@@ -8632,13 +8636,14 @@ test("driving: the lock eases off progressively with speed, and comes back as it
 		local a = Chassis.reach(PICKUP, v) * full
 		eq(v * v * math.tan(a) / PICKUP.wheelbase <= PICKUP.cornerGrip * 1.01, true, `within the grip at {v}`)
 	end
-	-- at the top speed about half as sharp as the old settings' 46-53 degrees a second
+	-- at the top speed gentler than the first settings' 53 degrees a second, but still a turn
 	local fast = { speed = PICKUP.topSpeed, steer = 0, gear = "Drive" :: Chassis.Gear, held = 0 }
 	driveFor(PICKUP, fast, { gas = 1, brake = 0, steer = 1 }, 2)
 	near(fast.steer, Chassis.reach(PICKUP, PICKUP.topSpeed), "steady at speed", 1e-6)
 	local yaw = Chassis.yawRate(PICKUP, fast)
 	near(yaw, PICKUP.topSpeed * math.tan(fast.steer * full) / PICKUP.wheelbase, "yaw rate", 1e-9)
-	eq(math.deg(yaw) < 26, true, `gentle at the top: {math.deg(yaw)} degrees a second`)
+	eq(math.deg(yaw) < 40, true, `gentle at the top: {math.deg(yaw)} degrees a second`)
+	eq(math.deg(yaw) > 30, true, `but not numb: {math.deg(yaw)} degrees a second`)
 	eq(yaw > 0, true, "steering right turns right")
 	-- slowing with the wheel held over: the lock grows back a little each frame, never a jump
 	local slow = { speed = PICKUP.topSpeed, steer = fast.steer, gear = "Drive" :: Chassis.Gear, held = 0 }
@@ -8663,8 +8668,9 @@ test("driving: the slider is finer in the middle, with a small dead zone; keys a
 	eq(Chassis.shape(PICKUP, 1), 1, "a key, or the slider at its end, is full")
 	eq(Chassis.shape(PICKUP, -1), -1, "both ways")
 	near(Chassis.shape(PICKUP, -0.5), -Chassis.shape(PICKUP, 0.5), "the same both ways", 1e-12)
-	eq(Chassis.shape(PICKUP, 0.5) < 0.35, true, "halfway along is well under half the steering")
-	eq(Chassis.shape(PICKUP, 0.25) < 0.1, true, "small movements make small corrections")
+	eq(Chassis.shape(PICKUP, 0.5) < 0.42, true, "halfway along is under half the steering")
+	eq(Chassis.shape(PICKUP, 0.5) > 0.33, true, "but a part-way thumb still turns")
+	eq(Chassis.shape(PICKUP, 0.25) < 0.18, true, "small movements make small corrections")
 	local prev = 0
 	for i = 1, 100 do
 		local y = Chassis.shape(PICKUP, i / 100)

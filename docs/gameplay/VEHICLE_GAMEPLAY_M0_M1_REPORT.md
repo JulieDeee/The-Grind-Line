@@ -217,6 +217,8 @@ Unit tests: 285 passed.
 
 ### 7. Handling retuned after your phone test (2026-12-18)
 
+*Its steering was loosened after your second test: see section 8. The rest stands.*
+
 Your test: it drives well, but "it is easy to lose control" at speed. You approved this retune for
 the standard work pickup only. Nothing else changed: no other vehicle is converted until your final
 approval.
@@ -283,6 +285,42 @@ Studio ran at about 7 frames a second (148 ms a frame), and the truck gathered s
 third of its real rate. Studio's physics runs in slow motion when frames are that slow, which is
 the likely cause, but a timing check to confirm it timed out. Your first phone test reached full
 speed, so the phone doesn't have this slowdown. The phone is the real check of the feel.
+
+### 8. Steering loosened after your second phone test (2026-12-18)
+
+You published section 7 and reported: "the turning radius is really bad now". Two of its settings
+added up:
+- the lock eased off from about 15 studs/s, so at 30 even the slider all the way over needed a
+  45-stud circle (35 before the retune);
+- the slider's finer middle was too strong: halfway along steered only 28%, so a part-way thumb
+  turned very wide at every speed (an 85-stud circle at walking pace, 50 before).
+
+**What changed** (only `cornerGrip` and `steerCurve`; everything else in section 7 stays):
+
+| | First tune | Section 7 | Now |
+|---|---|---|---|
+| `cornerGrip` (studs/s²) | (none) | 20 | **30** |
+| `steerCurve` | even | 1.7 | **1.3** |
+| Slider a quarter / half / three quarters | 25% / 50% / 75% | 7% / 28% / 59% | **13% / 38% / 67%** |
+| Full lock up to | (89% at 10) | about 15 studs/s | **about 20 studs/s** |
+
+Turning circle (rear axle, studs) with the slider all the way over:
+
+| Speed (studs/s) | 10 | 20 | 25 | 30 | 40 | 50 |
+|---|---|---|---|---|---|---|
+| First tune | 24.8 | 29.1 | 31.7 | 34.7 | 42.5 | 54.3 |
+| Section 7 | 21.5 | 23.9 | 32.0 | 45.1 | 80.0 | 125.0 |
+| **Now** | **21.5** | **22.0** | **24.3** | **30.9** | **53.4** | **83.3** |
+
+- **Town corners:** up to 30 studs/s it now turns tighter than either earlier setting.
+- **Top speed:** at 40–50 the steering stays gentler than the first tune's, which you found easy to
+  lose control with. The turn rate at 50 is 34° a second (first tune 53, section 7 23).
+- **Part-way slider:** halfway along at 30 studs/s now needs an 86-stud circle (first tune 72,
+  section 7 165).
+
+**Tests:** 287 pass. The checks now ask for nearly all the lock at 20, a 25-stud corner at 25, and
+a turn at the top speed between 30° and 40° a second. The new figures were copied into Studio's
+`Config/Vehicles` (see the save notes); they reach your phone when you publish.
 
 ## For your approval: the pickup's lamps and seats
 

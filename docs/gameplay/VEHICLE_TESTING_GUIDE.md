@@ -94,7 +94,11 @@ On the phone, check:
 - **pulling away:** smooth, not sluggish: about half the top speed in 2½ seconds;
 - **reverse:** back into a truck parking space at the Travel Center, or onto a Commerce Park dock.
   Reverse goes up to 12 studs a second;
-- **tight turns** at walking pace: full lock, the same turning circle as before.
+- **tight turns** at walking pace: full lock, the same turning circle as before;
+- **town corners** (after the steering was loosened, the report's section 8): take a normal
+  junction corner at about 20 studs a second, the readout's figure. With the slider all the way
+  over the truck should get round without running wide. Then try one at 30: it should still make
+  the corner.
 
 ## 5. Two-player tests
 
