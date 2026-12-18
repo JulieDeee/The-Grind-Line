@@ -39,6 +39,10 @@ local VIEWS = {
 	{ "Junction control room", Vector3.new(-227.6, 19.3, -813.4), Vector3.new(-237, 12.5, -820.5) },
 	{ "Town line from Maplewood", Vector3.new(10, 7, -215), Vector3.new(14, 4, -300) }, -- since the 2026-12-17 corrections
 	{ "Gateway Drive's west end", Vector3.new(-540, 7, -432), Vector3.new(-610, 2, -438) }, -- since the 2026-12-17 corrections
+	{ "Travel Center store front", Vector3.new(539, 7, -568), Vector3.new(539, 6, -610) }, -- Motor Row, since version 58
+	{ "Travel Center store", Vector3.new(561, 8, -606), Vector3.new(520, 3, -640) },
+	{ "Commercial Motors from the Loop", Vector3.new(583, 7, -590), Vector3.new(640, 6, -700) },
+	{ "Commercial Motors truck shop", Vector3.new(651, 9, -704), Vector3.new(690, 4, -738) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

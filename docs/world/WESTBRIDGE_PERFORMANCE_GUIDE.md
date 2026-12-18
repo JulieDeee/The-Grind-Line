@@ -84,6 +84,44 @@ same tag.
 
 ## Results
 
+### Motor Row: the Travel Center and Commercial Motors (2026-12-18, version 58)
+
+Read by the Motor Row session in a playtest right after the warehouse corrections' run, with nothing
+changed in between. Four new views in `PerfViews.luau`: the Travel Center's store front (from the car
+pumps) and inside its store, Commercial Motors from the Loop and inside its truck shop. The other 27
+views read as in the run below, within the usual variation between runs (Star Laundry's entrance
+278, the others within 4).
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| The Travel Center | 1,678 | 15 | 0 |
+| Commercial Motors | 1,161 | 14 | 0 |
+
+| View | Triangles | Draw calls | Shadow draw calls |
+|---|---|---|---|
+| Travel Center store front | 274,134 | 164 | 576 |
+| Travel Center store | 934,751 | 337 | 576 |
+| Commercial Motors from the Loop | 252,450 | 150 | 478 |
+| Commercial Motors truck shop | 38,254 | **31** | 292 |
+
+**The town line from Maplewood, with each site hidden in turn on the player's side** (three readings
+each, the camera moved away and back between them; they agreed within a draw call):
+
+| | Triangles | Draw calls |
+|---|---|---|
+| Everything in place | 6.59M | 644 |
+| The Travel Center hidden | 6.05M | 605 |
+| Commercial Motors hidden | 6.50M | 619 |
+| Both hidden | 5.93M | 566 |
+
+- **Commercial Motors** costs that view about 0.09 million triangles and 25 draw calls; **the
+  Travel Center** about 0.54 million and 39. Its planting (137 boxwood and 34 grass clumps along
+  the kerb strip, realistic meshes of a few thousand triangles each) and its three parked rigs are
+  the largest pieces. With both hidden the view is back where it was at version 49 (566; 571 then).
+- The town line is about the 600 reference point with Motor Row in place. Every Motor Row view of
+  its own is well under it. Nothing was changed: the guide's rule (no cuts to planting, trees,
+  shadows or quality without your approval) holds.
+
 ### Warehouse corrections (2026-12-18, after version 58)
 
 One playtest after the warehouse corrections (saved in versions 56 and 58) with Star Laundry's

@@ -640,6 +640,10 @@ prices, pay or XP: the workstations only name themselves for the jobs to come.
   three, with the other bays occupied and the driveway as built; at least 1.6 clear.
 - **The fleet yard reserve** (x 599–698, z −1029 to −791) and the corridor kept open (z −786 to
   −749) are untouched; the lot ends at z −749.
+- **Performance** (WESTBRIDGE_PERFORMANCE_GUIDE.md, after version 58): from the Loop 150 draw
+  calls and 0.25 million triangles; inside the truck shop 31 and 0.04 million (the reference point
+  is about 600 and 0.8 million). From Maplewood's town line, Commercial Motors adds about 25 draw
+  calls and 0.09 million triangles in the distance (the Travel Center about 39 and 0.54 million).
 - **Pictures:** from above, the pylon from the Loop, the showroom and shop, the bays, the
   vehicles on show, the pickups, inside the shop, the sales floor.
 
