@@ -707,3 +707,47 @@ landscaping approved; performance accepted. Changed in version 59 at your reques
 - Still on the list: the box truck at its planning size (35 long, a wider turn) just reaches the
   sidewalk's edge at that corner (0.0). The junction stays as built unless the final vehicle tests
   show a problem.
+
+**Step 3: Motor Row Collision & Recovery** (lot 6; being prepared, not built). The approved plan
+(picture 22) and concept (section 9), worked up for building. Nothing that waits for your decision
+goes in.
+- **The lot:** 76 × 146 (x 285–361, z −749 to −603), fronting Commerce Way. Its neighbours are
+  Westbridge Auto Service to the west, the Travel Center's planted buffer to the east and the
+  walk from the Commons to the south. Commerce Way here is 32 wide (two lanes and a bike lane each
+  side), its south walk 5.
+- **One driveway, 22 wide** (x 334–356) for the tow trucks, with Commerce Way's walk carried across
+  it level and ramps at the edges, as at Commercial Motors.
+- **The customer side, at the front:** 5 spaces along the frontage, the accessible one at the west
+  end nearest the reception, with its hatched aisle. **Learning from Commercial Motors:** its curb
+  ramp sits outside the walk, so the walk to the doors stays flat and unbroken with a level
+  landing at the door. A walk links Commerce Way's sidewalk to the reception. Street trees go along
+  the frontage.
+- **The building, 54 × 48** (x 289–343, z −698 to −650):
+  - **the reception and office** at the west end. The refinement gives it more depth and glass: a
+    glazed front standing forward of the shop, glass on its north and west faces, with the
+    estimating desk, a waiting area, the office and a restroom behind;
+  - **three repair bays** with 10 × 10 doors facing the front lot (the passenger-vehicle door
+    size): a frame straightening bench, a lift, and a prep bay;
+  - **the paint booth** at the back as a closed room with its own doors and a mixing room beside
+    it, and a 10 × 10 door on the south face to the yard;
+  - **the look:** industrial grey cladding, red and black branding, as approved.
+- **The recovery yard** (x 287–359, z −646 to −607), fenced and screened, with the gate off the
+  east aisle (x 345–359) that runs from the driveway. It holds rows of damaged cars and **two
+  13 × 33 tow truck spaces, left empty** until you approve the tow truck. A hedge runs along the
+  south line.
+- **Planting** to the new standard ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md)): within
+  the 200,000-triangle budget, full at the frontage and the reception, lawn and trees along the
+  yard's screen.
+- **Waiting for your decisions, so not in the plan's build:**
+  - the flatbed tow truck (VEHICLE_LIBRARY.md section 15);
+  - the Commerce Way corner (above). Until it's decided, a tow truck leaving turns left (west)
+    along Commerce Way; the checks below confirm that turn. Turning right to reach the Loop
+    southbound needs the rounded corner.
+- **Checked before it's built:**
+  - the tow truck's size (the box truck's, turning 36) in from both directions on Commerce Way, to
+    both yard spaces and out again;
+  - a car into and out of each bay;
+  - the accessible route, using the Commercial Motors check;
+  - staff reach to every workstation.
+
+  A plan picture comes with the results.
