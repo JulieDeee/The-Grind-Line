@@ -776,14 +776,17 @@ uploaded as an image to be kept. From this session, Studio refuses both ways to 
 offered a Studio beta feature as a first choice. That route doesn't work for an agent: Roblox's
 documentation says Studio's own upload function refuses agent code like mine ("UnsupportedContext",
 the error Studio gave), whatever the beta setting. The one route is three permissions on the test
-copy. In Studio, with Grind Line Test open, go to **Start Page, Background agents, Permissions**,
-pick **Grind Line Test** (not The Grind Line) and set:
-1. **Connect to the internet**: on. Studio scripts can then reach the small helper program on
-   this computer.
-2. **Allowed sites** (the HTTP allowlist): add `localhost:34999`, keeping what is already listed.
-   Only this computer's helper answers there.
-3. **Upload folders**: add the project's `assets\vehicles` folder, and make sure **Create and
-   update assets** (`asset:write`) is allowed. Roblox's Balanced preset allows it already.
+copy. They are saved per game, so set them with **Grind Line Test** open in Studio:
+- **Where:** click **MCP** in the bottom-right corner of Studio, then the **MCP Permissions** tab.
+  The other way in is **Assistant**, then **…**, **Settings**, **MCP Permissions**. Corrected
+  2026-12-18: the "Start Page, Background agents" path given earlier was wrong.
+- **What to set:**
+  1. **Connect to the internet**: on. Then, in its **HTTP domain allow list**, add
+     `localhost:34999`, keeping what is already listed. Only this computer's helper answers there.
+  2. **Publish & manage assets**: `asset:read` and `asset:write` on.
+  3. **Upload folders**: add the project's `assets\vehicles` folder.
+- **Good to know:** uploads become permanent assets owned by the game's owner. Only the Creator
+  Dashboard can remove them.
 
 Then the helper saves the masks as PNG pictures, and the merged pieces as 3D model files, in
 `assets\vehicles`. The upload tool sends them to Roblox from there. The files stay in the project,
