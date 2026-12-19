@@ -246,7 +246,21 @@ standards agreed with Residential.
 
 ### Ready for Julie's decision now
 
-Nothing is waiting. **Approved 2026-12-19:** the Enterprise Center's concept
+**Interior Design's seven decisions** (from the swappable-interior standard, agreed with
+Residential in 6594960; details in [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md)
+section 7). No interior is built until they're decided. The recommendation for each is to approve:
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Where a home's inside is drawn | Only on the owner's own screen; others see closed blinds |
+| 2 | A second bed for a second bedroom | Buy each piece you place (the alternative: one purchase covers every room) |
+| 3 | Walls and floors in Roblox's own materials, any colour | Approve (no uploads needed) |
+| 4 | A new single bed in all three collections, for the townhome's third bedroom | Approve |
+| 5 | Paint and flooring for cash, chosen per room | Approve |
+| 6 | A new home comes with plain walls and floors, a kitchen, a bathroom, laundry, lights and blinds; your furniture moves with you | Approve |
+| 7 | Design Kits: one per home type, preview first, switch free, back to your own design in one tap | Approve |
+
+**Approved 2026-12-19:** the Enterprise Center's concept
 ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower
 between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. All its
 decisions are now answered, and World builds it. **Also chosen 2026-12-19:** Sedan A and SUV B for the
