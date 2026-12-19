@@ -10,7 +10,18 @@ areas have been verified as safe."
 **What it's for:** the 34 Level 11 assignments held because their work areas are, or will be,
 vehicle ground ([WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), section 4).
 These are Commerce Park's truck wells, dock aprons, van lanes and courts, and the academy's court,
-yard, car park and fleet. Nothing is built yet. This is the design, for Julie and T&L to check.
+yard, car park and fleet. This is the design, for Julie and T&L to check.
+
+**Built so far** (branch `gameplay/vehicle-safety`, c644daf; not on main or in Studio yet):
+- `Config/VehicleZones`: the zones list (empty until T&L checks the first ones), the margin, today's
+  and the planned kinds, and the pure functions: overlap, the zones an area touches, busy, whether
+  an area's zones are all checked, and what's wrong with a list.
+- `VehicleSafetyService`: busy zones from `DrivingService.rides()` and ridden bikes, or a booking.
+  A zone counts as clear only after 5 s clear. It has `isBusy`, `anyBusy`, `onChange`, `book` and
+  `release`. If the list has a problem, every zone counts as busy. Nothing goes on the Player.
+  With no zones listed, it does nothing.
+- Tests: 322 pass. Still to build: the zones themselves, the call check, the pause in each job, and
+  the first releases (section 5).
 
 ## What moves today, and later (T&L's facts, 2026-12-19)
 
@@ -58,7 +69,7 @@ zone can't be forgotten.
 
 A zone is busy when either:
 - **Presence:** a vehicle stands or moves inside its box plus margin. The server checks each
-  second, and at once when a vehicle gets in or out:
+  second:
   - every ride DrivingService holds, seated or parked (a parked truck in a well blocks it too);
   - every bike VehicleService has someone riding, at its rider's position.
 
@@ -135,9 +146,9 @@ waits only for its zones and its Studio check (section 5).
 
 1. **Check the zones:** each zone's box, kinds and margin, starting with the academy's (from your
    audit) and Commerce Park's wells and lanes.
-2. **A read-only list of rides:** something like `DrivingService.rides()`, each ride's root part,
-   kind and whether someone is seated. `rideOf` and `ridesOf` work per player today. A bike's place
-   comes from `VehicleService.isRiding` and the rider's character, which is enough.
+2. **A read-only list of rides:** done. T&L added `DrivingService.rides()` (e201ae7): every
+   vehicle out, seated or parked, with its kind, class and whole box. A bike's place comes from
+   `VehicleService.isRiding` and the rider's character.
 3. **Later, when vans and trucks drive:** their jobs call `VehicleSafety.book` for their dock or
    course zone. Decide on the vehicle side's warning or speed limit in an active work zone (your
    call).
