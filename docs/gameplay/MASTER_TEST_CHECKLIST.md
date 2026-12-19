@@ -1111,8 +1111,15 @@ not allowed to delay Motor Row.
 
 ## Part R: F07.3 clothing repairs (2026-12-18)
 
-The clothing repairs are in Grind Line Test (Studio, waiting for the coordinated save) and are not published. The
-optimized meshes are files only (`assets/threads-optimized`) and are not uploaded.
+**Ready to test (2026-12-19):** Julie published Grind Line Test version 86, which has everything below.
+- The clothing repairs (saved in version 76).
+- The scalable loading (version 78): everything loads at join while the catalog fits 60 pieces of
+  content. Past that, the player's own outfit loads first, and owned pieces follow in the background.
+- **The ten optimized 3D meshes (version 80).** Every 3D piece now uses its optimized mesh, with the
+  same texture. The original mesh ids are kept in `Config/Props` for rollback.
+
+**After Part R passes:** the one-day layered blazer trial. The six pilot items in the 22-item scope
+depend on how the trial goes.
 
 ### R-A. Claude in Studio (one player)
 
@@ -1128,7 +1135,10 @@ optimized meshes are files only (`assets/threads-optimized`) and are not uploade
 | Seated with vest, backpack, cap, glasses, watch and runners | ✅ Seated normally. Every piece is massless, with no collision, touch or queries |
 | Shadows off on small pieces (20 dressed bodies) | ✅ Sunglasses and watch (40 pieces): 1–6 ms either way, within the swing between runs, so shadows stay on. All 140 pieces: off was faster in both runs, but the readings swung 46 ms; a phone measurement would settle it |
 | The ten 3D meshes reduced to budget | ✅ 69,440 → 23,118 triangles. Comparisons are in `captures/f07_3/meshes` |
-| Lune | ✅ 291 passed |
+| The ten optimized meshes uploaded and in the game (version 80) | ✅ All passed moderation. Each is within 0.5% of the original's size and faces the same way, with the same texture. In Play, on three bodies: caps and beanie facing forward, glasses, vest and watch in place, backpack flap out, shoes pointing forward. Captures are in `captures/f07_3/perf` |
+| The 140-piece benchmark, before and after the swap (one session) | ✅ Scene triangles 1,061,678 → 423,602. Shadow triangles about 70% fewer. Draw calls 189 both. Frame time 52.8 → 39.6 ms, FPS 19.0 → 25.4 (Studio) |
+| Background loading after join | ✅ It waits while the game's own download queue is busy, and loads four pieces at a time (tested by its code checks; the catalog fits the join budget today, so it doesn't run yet) |
+| Lune | ✅ 294 passed |
 | Not reproduced | The F07.2 see-through could not be forced on demand this session: an unloaded picture swapped in by hand kept the old shirt showing until it arrived |
 
 ### R-B. Still to test (⏳): your part
@@ -1144,7 +1154,8 @@ optimized meshes are files only (`assets/threads-optimized`) and are not uploade
 | R7 | Published Grind Line Test, two players | Change outfits and the hair choice; rejoin | Each sees the other's change cleanly. Outfit and hair choice are kept after rejoining | ⏳ |
 | R8 | Published | Reset your character | The outfit comes back | ⏳ |
 | R9 | Phone | Ride the bike and drive the pickup wearing backpack and vest; do a job with tools | Nothing in the way, nothing pokes through the seat | ⏳ |
-| R10 | Your decision | Look at `captures/f07_3/meshes/all_ten_compare.png` | Approve the optimized meshes for upload, or not | ⏳ |
+| R10 | Your decision | Look at `captures/f07_3/meshes/all_ten_compare.png` | Approve the optimized meshes for upload, or not | ✅ Approved 2026-12-18 (F07.3 review), in the game since version 80 |
+| R11 | Phone | Wear each 3D piece: the three caps, sunglasses, vest, backpack, watch and the three runners | They look as before: badges at the front, the backpack flap facing out, the shoes pointing forward. Only the watch, beanie and Elite Runners are slightly softer up close | ⏳ |
 
 A two-player Studio run (Part B, where you press Start) can come before R7 if you want it.
 
