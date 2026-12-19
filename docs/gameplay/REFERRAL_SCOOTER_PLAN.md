@@ -79,10 +79,10 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 | P2 | **How often one friend counts** | **Once, ever.** A friend who comes back, joins again or plays on another device doesn't count again |
 | P3 | **Safeguards against fake accounts** | Count at most **3 referrals a day** for each player (10 still takes at least 4 days). No account-age rule, because real new friends often make new accounts. Executive Development reviews unusual numbers after launch |
 | P4 | **If you're offline when your friend reaches Level 4** | It counts anyway. Your phone shows it the next time you join, with progress like "7 of 10" |
-| P5 | **How it rides** | Like the bike: stand on it, the server sets the speed. Speed **28** (C3), anti-cheat limit **32** (28 + the standard 4). Same on-foot rules for jobs as the bike. **No cargo accessories**, so the bike stays the better choice for multi-package routes |
+| P5 | **How it rides** | Like the bike: stand on it, the server sets the speed. Speed **28** (C3), anti-cheat limit **32** (28 + the standard 4). Same on-foot rules for jobs as the bike. **No jumping**, like the bike. **No cargo accessories**, so the bike stays the better choice for multi-package routes |
 | P6 | **Owning it** | Yours **for good**: it can't be sold, traded, gifted or lost, and there's one per player. It's kept in the Garage and taken out like the bike |
-| P7 | **Its look and colours** | One original design (sleek deck, tall stem, front and rear lights), made with Studio's realistic generation, in **4 colours** you can change for free in the Garage. Pictures to Julie before it's built in |
-| P8 | **Its name** | **"Electric Scooter"** (plain, like "Cruiser Bicycle") |
+| P7 | **Its look and colours** | The vehicle library's standard: **three generated candidates (Scooter A, B and C)**, original designs with a sleek deck, a tall stem and front and rear lights, and Julie picks one from the pictures. **4 colours**, free to change in the Garage, taken from the library's own paint list (White, Silver, Charcoal, Red, Burgundy, Blue, Green) |
+| P8 | **Its name** | **"Electric Scooter"** (plain, like "Cruiser Bicycle"). Its id is `ElectricScooter` in both `Config/Vehicles` and `Config/Items`, like the bike's |
 | P9 | **Where players see it before they've earned it** | In the **Garage**, as a locked card with progress ("Invite friends: 3 of 10"), and in Shopping's Vehicles tab marked **"Referral reward · not for sale"**, with an Invite button. Never a price |
 | P10 | **A welcome gift for the invited friend** | **None at launch**, to keep the economy as it is. The friend sees a "You joined with [display name]" welcome. (Roblox suggests rewarding both sides; Julie can add one later) |
 | P11 | **What's saved** | Each invited player's own record notes that they came through a referral and whether it has counted. The inviter's record holds only their count. Both records are keyed by the player's own user id, so the right-to-be-forgotten tool works |
@@ -104,7 +104,7 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 
 | Department | What it delivers | Needs first | Estimate |
 |---|---|---|---|
-| **03 Transportation & Logistics** | The scooter spec. The model in the vehicle library: deck, stem, handlebar, two wheels, lights and paintable surfaces, kept light. The `Config/Vehicles` entry ("Carried", standing rider, speed 28, limit 32). Standing ride and stopped poses, and an electric hum. Fit checks: parking, doors, ramps, the phone's controls | Julie's approval of P5–P8 and the pictures | **5 working days** (spec ½; model 2; ride, poses and sound 1½; checks 1) |
+| **03 Transportation & Logistics** | The scooter spec. The model in the vehicle library: deck, stem, handlebar, two wheels, lights and paintable surfaces, kept light. The `Config/Vehicles` entry ("Carried", standing rider, speed 28, limit 32). Standing ride and stopped poses, and an electric hum. Fit checks: parking, doors, ramps, the phone's controls | Julie's approval of P5–P8 and the pictures | **5 working days** (spec ½; model 2, including the three candidates; ride, poses and sound 1½; checks 1). T&L's notes: the rider's pose is bicycle-only today, so a standing rider is a new branch beside the bike's, which stays as it is. If the pose needs more tuning on phones, it takes 2 days and the checks ½ |
 | **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only (what it must do is below the table). Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id | **5 working days** (spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½) |
 | **12 UI/UX & Phone** | Garage: the locked card with progress, then the owned scooter and its colours. Shopping: "Referral reward · not for sale" with an Invite button. People: the Invite button using the approved message. The "Scooter earned" card and the friend's welcome card. Every screen on phones | Gameplay's field names; Marketing's wording; T&L's pictures | **3 working days** (3½ with a live colour preview, P14; Department 12's estimate, 2026-12-19) |
 | **Marketing & Monetization** (no session; message below) | Banner text and image. The notification string. The store page's mention. Launch posts. A check that nothing suggests the scooter can be bought. The analytics funnel (P13) with Gameplay | Julie's approval of P12 | **2 working days**, plus about 30 minutes of Julie's Creator Hub steps |
@@ -140,8 +140,8 @@ It works in Grind Line Test only, never in the live game.
 | When | What | Who |
 |---|---|---|
 | Any time **by January 9** | Julie decides P1–P13 (no department needs them sooner) | Julie |
-| Late December, optional | The scooter spec and three looks to choose from, on disk only, after the sedan and SUV | T&L |
-| **Jan 9–12** | The specs: the referral rules and field names (Gameplay), the screens (Department 12), the wording (Marketing), the test plan (QA). Julie picks the look | All five |
+| Late December, optional | The scooter spec and three written looks, on disk only, after the sedan and SUV (generating pictures needs Studio) | T&L |
+| **Jan 9–12** | T&L's first scooter Studio turn generates candidates A, B and C, and Julie picks one. The specs: the referral rules and field names (Gameplay), the screens (Department 12), the wording (Marketing), the test plan (QA) | All five |
 | Jan 12–16 | The model and ride (T&L) and the referral rules (Gameplay, written and tested off Studio first), in parallel | T&L, Gameplay |
 | Jan 16–21 | The phone screens (Department 12), once Gameplay's field names are fixed. Marketing's banner and texts | Department 12, Marketing |
 | Jan 21–23 | Everything together in Grind Line Test with the test switch; QA's Studio and two-player passes | QA, all |
@@ -186,7 +186,14 @@ isn't set, so the scooter only has to be ready by then.
 ## 9. Messages to departments
 
 **Delivered by Executive Development on 2026-12-19** (each asked to acknowledge in one line):
-Transportation & Logistics, Gameplay Development, UI/UX & Phone, Quality Assurance.
+- **Acknowledged:**
+  - Transportation & Logistics: 5 days;
+  - UI/UX & Phone: 3 days, or 3½ with a live colour preview;
+  - Quality Assurance: 3½ days.
+- **Waiting to acknowledge:** Gameplay Development.
+
+**Marketing & Monetization:** Julie had Executive Development start its session on 2026-12-19, with
+the message below as its first assignment.
 
 **For Julie to forward to Marketing & Monetization** (no session exists):
 
