@@ -247,9 +247,11 @@ initials until then.
      - Junction's rear lane and truck court;
      - Sawyer's pickup in its lane;
      - the three delivery vans' detailing, at the Copper Spoon's van court, Junction's courier
-       stand and Lakeside's apron. They carry `Vehicle` = "Delivery van" from World's turn (0d338a3),
-       and roofs don't block detailing, which casts only onto the vehicle's own parts. But they
-       stand where the vans drive;
+       stand and Lakeside's apron. They stand where the vans drive. **They need `Vehicle` first:**
+       World took it back out of their builders (35826da), so they carry none on disk or in Studio.
+       When the rule lands, World puts it back (one line in each of the three builders, and a set
+       in Studio at a World turn). Roofs don't block detailing, which casts only onto the
+       vehicle's own parts. The box truck and the pickup already carry `Vehicle`;
      - the boulevard medians (T&L's answer).
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
@@ -281,8 +283,8 @@ initials until then.
 
 - **The window pane test** on each building, with spot counts and paths. World's buildings'
   paths are in its audit. Executive Development agreed to Motor Row's being tested too.
-- **The `Vehicle` attribute** on Lakeside's box truck, the three vans and Motor Row's cars, as they
-  stand in Studio, with each one's size (for reach on a tall vehicle). World's scripts are ready
+- **The `Vehicle` attribute** on Lakeside's box truck, the three vans (none expected now) and
+  Motor Row's cars, as they stand in Studio, with each one's size (for reach on a tall vehicle). World's scripts are ready
   (`world-l11-checks/` in the shared notes). Detailing takes any value, so only its presence matters. The Travel Center's module in
   Studio differs from disk.
 - **The leaf raycast under trees**, on the lake path and the trail.
