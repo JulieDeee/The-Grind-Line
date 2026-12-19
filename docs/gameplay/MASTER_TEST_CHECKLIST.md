@@ -33,6 +33,22 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
+## ⏳ The player-data fix: Robux purchases, a full save, jobs and settings (your list, 2026-12-19 late)
+
+Gameplay's fix (8f463f1, in Studio, not published) stops a full Player from cutting a job, a
+purchase or a Robux receipt off partway. You approved publishing it, and the driving fix,
+separately from Levels 11 and 12. The check is in
+[PLAYER_DATA_FIX_CHECK.md](PLAYER_DATA_FIX_CHECK.md).
+- **Your seven items, each as rows:**
+  - Gameplay runs them in Studio on a save filled to the limit, using its receipt hooks;
+  - you run the rows on Grind Line Test: a real purchase, rejoining, and your own save.
+- **Only you buy anything with Robux.**
+- **To settle first (Executive Development):** the Robux wallpapers are products in The Grind
+  Line's universe, so a purchase on Grind Line Test will probably be refused. Your rows stop at
+  J1 if it is. The choices are Studio's own test prompt, test products for the test copy, or the
+  live game after publishing.
+- **Not resolved until the Studio rows pass, then yours.** No publication is authorized by it.
+
 ## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; the 2-player run and your phone are left
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
@@ -81,7 +97,8 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   Then it's resolved.
 - **Three small findings from the retest** (details in the retest):
   - getting into the pickup from the bike sends the bike back to the Garage when there's no safe
-    spot (as intended), but you aren't told. T&L has offered a one-line fix;
+    spot (as intended), but you aren't told. You approved the message, and T&L adds it in its next
+    turn;
   - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button. Gameplay
     has fixed it on its branch (474f975: hidden while you're in a vehicle). It's rechecked on the
     emulator once it's in Studio.
@@ -1365,7 +1382,9 @@ A row that breaks one of these is a defect, not an accepted limitation.
 
 **"On" means visible from outside** (agreed with Fashion). A Threads piece that's attached but
 hidden by the avatar's own clothes counts as **not on**, in K3, K4 and the Wardrobe's "✓ Wearing".
-Today the Wardrobe checks attachment, not sight.
+Today the Wardrobe checks attachment, not sight. Your direction (2026-12-19, late): "Verify actual
+visible clothing and accessories, not just the Wearing indicator." So every K row and avatar row
+passes on what can be seen from outside; "✓ Wearing" alone never passes one.
 
 **How each avatar is put on in Studio** (the method Part R used):
 - The server loads the character as that avatar with

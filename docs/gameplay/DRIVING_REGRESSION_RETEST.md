@@ -236,7 +236,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | P3 | all | Remove while seated (cancel) | You're put out beside where it was, the controls are gone, and jumping works |
 | P4 | all | Spawn again after Remove (restart), and spawn while one is already out (switch) | A new pickup each time, the old one gone, and E1 works |
 | P5 | all | A test site, then get in there | You arrive, and E1 and E3 work there |
-| P6 | all | Park an obstacle beside you, then Clear obstacles | Both work. An obstacle is your own parked pickup, so you can drive it: that's how the panel has worked since it was built (12-18) |
+| P6 | all | Park an obstacle beside you, then Clear obstacles | Both work. An obstacle is your own parked pickup, so you can drive it: that's how the panel has worked since it was built (12-18), and you decided to keep it (2026-12-19, late) |
 
 ### Getting in and out
 
@@ -382,7 +382,7 @@ After both, it's "fixed in Studio, waiting for the phone".
 
 | # | Finding | Owner | Status |
 |---|---|---|---|
-| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L (a one-line fix offered to Executive Development) | ⏳ Waits for your yes, through Executive Development. T&L re-runs E2 on the emulator in the same turn it goes in |
+| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ⏳ Approved by you (2026-12-19, late). T&L adds it in its next turn and re-runs E2 on the emulator in the same turn: the message shows when the bike goes back to the Garage |
 | 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | Fixed on main (78b515c; QA read it), not yet in Studio. Rechecked by "Next in Studio", step 1 |
 | 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | Fixed on Gameplay's branch (gameplay/reconcile, 474f975; QA read it), not yet in Studio. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
 
