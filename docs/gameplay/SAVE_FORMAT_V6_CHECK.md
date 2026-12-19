@@ -65,6 +65,14 @@ loaded, until the server closes.
 - The version 6 step can't throw: it only sets one number from `TotalXP`.
 - If it were interrupted, `DataVersion` would still read 5, so the step would simply run again.
 - So this isn't a risk for this move. Whether to guard later steps is Gameplay's call.
+- **Answered by Gameplay** (on gameplay/reconcile, 875875d, not yet on main). The update now runs
+  all or nothing, inside a `pcall`:
+  - a failed step leaves the save exactly as it was loaded;
+  - the session ends, and the player is sent out with "We couldn't load your Grind Line save. Your
+    progress is safe";
+  - a save from a newer server still gets "This server is out of date".
+
+  Its tests are on that branch. A9 is ticked once they pass on main.
 
 ## Part B: the Studio rehearsal (Gameplay or QA, in a booked Studio turn)
 
@@ -77,12 +85,20 @@ Studio runs version 6 already. **What Studio can't do** (corrected 2026-12-19, f
 So the rehearsal needs a version 5 save made inside the play. Saves that last between plays are
 tested only on Grind Line Test (Part C).
 
-1. **A version 5 save to rehearse on.**
-   - Gameplay adds a Studio-only start that opens the play on a version 5 save, then lets the
-     5→6 move run at load.
-   - The save uses the figures you write down from your phone (Part C, step 1), or A1's totals.
-   - **Until that start exists, Part B can't run.** Part A's tests stand for S1 and S3, and the
-     result says so.
+1. **A version 5 save to rehearse on: Gameplay's version 5 start** (built on its branch
+   gameplay/reconcile, 875875d; in Studio after Gameplay's next Studio turn).
+   - Before Play, in Edit mode: `game.ServerStorage:SetAttribute("StudioV5Start", "xp=…")`, with
+     `cash=…` and `stars=…` if wanted. A bare number is the total XP.
+   - The play opens on a version 5 save holding a little of everything a player keeps: skills,
+     finished jobs, owned and equipped items (the bicycle and the Professional leaf blower), worn
+     clothing, a furnished home, a contact and an achievement.
+   - The 5→6 move runs at load, and the output prints what changed.
+   - Run it once for each of A1's totals, and once with the XP you write down from your phone (Part
+     C, step 1).
+   - Clear it afterwards: `SetAttribute("StudioV5Start", nil)`. It never applies to a tester's
+     save, and the published game never reads it.
+   - **Until it's in Studio, Part B can't run.** Part A's tests stand for S1 and S3, and the result
+     says so.
 2. **Before and after (S1, S3).** Print the version 5 save as it was made, then after joining
    (version 6). Compare every field.
    - **Good:** only `DataVersion` and `UnleveledXP` differ.
@@ -93,11 +109,11 @@ tested only on Grind Line Test (Part C).
      shutdowns (S4, S5) are tested on Grind Line Test, in Part C.
 4. **The tester saves: not in Studio.** They're kept in their own DataStore, and switching rejoins
    you. Neither works in Studio with API access off. They're checked on Grind Line Test, in C9.
-5. **A forced load failure (S2).** If Gameplay has a Studio-only switch that makes the load fail
-   (the scooter plan's C14 asks for one), use it.
+5. **A forced load failure (S2).** The version 5 start with `fail` (for example
+   `"xp=4000,fail"`) makes the move fail on purpose.
    - **Good:** you're sent out with "We couldn't load your Grind Line save. Your progress is safe",
-     you never play on an empty save, and the version 5 save is unchanged afterwards.
-   - Without the switch, A7, A9 and the code review stand for this, and the result says so.
+     and you never play on an empty save. The output says the save was left as it was.
+   - Until it's in Studio, A7, A9 and the code review stand for this, and the result says so.
 6. **Results** go in the table at the end, marked "Studio, a version 5 save made in the play".
 
 ## Part C: publication day (Grind Line Test only)
