@@ -64,6 +64,12 @@ kept its lines in one `Entries` text; it now keeps `Entry1`, `Entry2` ... and `E
 | Generated | 2026-12-17 Studio mesh (T&L Academy) | 2026-12-17 Studio mesh generation (Transportation & Logistics Academy) | Junction's AcademyDayCab |
 | Source | Creator Store 357507083 (HD Willow), no scripts | Creator Store 357507083 (HD Willow Tree), no scripts | StoreWillow and the willows at the creek and the Commons (15) |
 | Use | Restaurants, hospitality and event venues | Restaurants, hospitality businesses and event venues in Westbridge (Hospitality.luau) | the Tableware folder |
+| Use | Electrical shelf: lamps, switches, outlets, wire | Shelf of electrical goods: LED lamps, switches, outlets, breakers, boxes, wire | MaterialService.GL_SWElectrical (2026-12-19, evening) |
+| Use | Plumbing shelf: faucets, fittings, PEX, valves | Shelf of plumbing goods: faucets, PVC and copper fittings, PEX, valves | MaterialService.GL_SWPlumbing (2026-12-19, evening) |
+| Use | Building shelf: grout, joint compound, concrete | Shelf of building materials: grout, joint compound, concrete mix, insulation | MaterialService.GL_SWBuilding (2026-12-19, evening) |
+| Use | Fasteners shelf: nails, screws, bolts, anchors | Shelf of fasteners: nails, screws, bolts, anchors, bulk boxes | MaterialService.GL_SWFasteners (2026-12-19, evening) |
+| Use | Pegboard tool wall: screwdrivers, saws, hammers | Pegboard tool wall: screwdrivers, levels, saws, hammers, drill kits | MaterialService.GL_SWTools (2026-12-19, evening) |
+| Use | Reddish-brown hardwood bark chips (mulch) | Landscaping mulch: reddish-brown hardwood bark chips (tint 128, 120, 136) | MaterialService.GL_TradeMulch (2026-12-19, evening) |
 | SetAsideFor | Q-T4 walking room: the soiled walkway | Q-T4 walking room: the soiled walkway: it stood at a washer's loading door, 3.5 from the sort tables | Star Laundry's set-aside linen carts (2) |
 | SetAsideFor | Q-T4 walking room: the ironer's feed aisle | Q-T4 walking room: the ironer's feed aisle: it stood 3.6 behind the feed table | Star Laundry's set-aside linen carts (2) |
 | SetAsideFor | Q-T4 walking room: behind the counter | Q-T4 walking room: behind the counter: the first garment rail stood 3.2 behind it (the second rail stays) | Star Laundry's first garment rail, its posts and garments (13) |

@@ -29,8 +29,7 @@ local RS = {}
 local V, L = WB.V, WB.Look
 local Y, WALK_Y = 0.2, 0.8 -- the road's top, the sidewalks'
 -- Where a band of the street bends, neighbouring pieces overlap a little on the inside of the bend;
--- every other piece stands this much lower, so their tops never fight
--- (WillowCrescent.LOW)
+-- they stand 0, 0.01 or 0.02 lower in turn (WillowCrescent.piece), so their tops never fight
 local KEY = "ResidentialStreets" -- the attributes and set-aside group this builder uses
 
 local function V3(p, y) return V(p[1], y or 0, p[2]) end
