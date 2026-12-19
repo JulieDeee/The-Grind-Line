@@ -1432,7 +1432,7 @@ passes on what can be seen from outside; "✓ Wearing" alone never passes one.
 | A0 | Your own, exactly as on your phone | A slim Marketplace body (a "syaa cleo girl" bundle, custom skin tone) with a large dynamic head; height 0.90, width 0.70, depth 0.85. A layered full outfit filed as pants, with a crop top and sneakers built in. Over it, a layered cropped sweater and layered long hair; under it, classic shirt and pants |
 | A1 | Standard R15 | Studio's account (the ROBLOX Boy package), and the all-zero blocky body |
 | A2 | Realistic human-style (PBR skin) | Base Body Parker, Base Body Harper, and the Marketplace's Anime Girl |
-| A3 | Realistic proportions without a PBR skin | Rthro Dennis (outfit 605) and Lindsey (607) |
+| A3 | Realistic proportions without a PBR skin | Two Rthro bodies without a PBR skin. (Outfits 605 and 607, first named here as Rthro Dennis and Lindsey, load classic blocky bodies, so they're replaced: Fashion's choice) |
 | A4 | Slender | Your body (A0's), and a standard body at width 0.70 and height 0.90 |
 | A5 | Blockier | The widest and shortest scales; a blocky Marketplace body |
 | A6 | Already wearing layered clothing | Each case on its own: **(i)** one layered item covering several slots, like your outfit; **(ii)** long layered sleeves over the wrist; **(iii)** layered shoes; **(iv)** layered hair under a hat |
@@ -1452,16 +1452,16 @@ passes on what can be seen from outside; "✓ Wearing" alone never passes one.
 | K8 | A second player looks at you (2 players) | They see the same outfit, with nothing missing |
 | K9 | Walk, ride the bike and sit in the pickup, dressed | Nothing in the way, nothing pokes through the seat |
 
-**A likely failure, from Fashion's code reading (2026-12-19), to confirm or rule out with A0 in
-Fashion's next Studio turn.** Three pieces don't set aside the avatar's own 3D clothing that covers
-them:
-- the vest (its slot sets nothing aside);
-- the watch (the same);
-- the runners (they set aside only pieces filed as shoes, not shoes built into an outfit).
-
-On your avatar these would sit under your own outfit, sweater and sneakers, while the Wardrobe says
-"✓ Wearing". Studio's account has no 3D top, and its shoes are separate items, so all three showed
-there.
+**A likely failure from Fashion's code reading (2026-12-19), now resolved in Studio.** Three pieces
+didn't set aside the avatar's own 3D clothing that covers them: the vest, the watch, and the
+runners (they set aside only pieces filed as shoes, not shoes built into an outfit). On your
+avatar they would have sat under your own outfit, sweater and sneakers while the Wardrobe said
+"✓ Wearing".
+- **With Fashion's new code (7518f07, in Studio, not published):** on A0 the vest and watch show
+  over your own layered outfit.
+- The runners are left off, and the phone says why before you pay: your outfit's built-in
+  sneakers cover the feet.
+- The Wardrobe now says "✓ Wearing" only for what shows.
 
 **For your decisions once the matrix runs:**
 1. **Classic tops and pants on PBR bodies** (A2, and A6 on A2). They can't show: that was found in
@@ -1474,19 +1474,37 @@ there.
    slot** (from A0 and A6 (i)). For example, the runners against an outfit with sneakers, pants
    and a top built in. Either the whole outfit is set aside while they're worn, or the runners say
    they can't show over that outfit.
+   - **Fashion's new code does the second:** the runners are refused, with the reason, before you
+     pay, and your own sneakers stay. Confirm it or choose the first.
+3. **Four fit questions from Fashion's Studio run** (2026-12-19 late). They're marked "your
+   decision" below, not fails to fix now. Executive Development puts them to you in one approval
+   request. By your rule each would be a defect unless you decide otherwise.
+   - **(a) Classic clothing on bodies with their own texture layout** (A2's Anime Girl). It has no
+     PBR skin, so classic goes on, but it doesn't show properly: bare legs and odd patches on the
+     arms. The Wardrobe still says "✓ Wearing" there, so by the agreed rule it counts as not on.
+   - **(b) The runners on blocky bodies** (A1's all-zero body: only a thin strip shows; A5: mostly
+     inside the lower legs). On A5 the vest is also a small bib on the wide chest.
+   - **(c) The runners on tall feet** (A4, your body without your clothes): bulky, and the toes
+     poke out at the front.
+   - **(d) The vest over layered tops** (A2's Parker and Harper): the bundle's red layered tank top
+     shows through the vest, on Harper's chest and at Parker's neckline.
 
-**Results** (write the failing K numbers in Notes):
+**Results** (Fashion's Studio run, by sight in Play, on 7518f07, 2026-12-19 late; K1–K5 only).
+- **Not run in Studio yet:** K6–K9 (hair choice, reset and rejoin, a second player, and driving)
+  on the new bodies, and the phone screens' new words by sight.
+- **Your phone run is the authority.**
+- Write the failing K numbers in Notes.
 
 | # | Studio K1–K9 | Phone K1–K9 | Notes |
 |---|---|---|---|
-| A0 | ⏳ (close, not exact) | ⏳ (the authority) | |
-| A1 | ⏳ | ⏳ (a second account, if you have one) | |
-| A2 | ⏳ | ⏳ (a second account, if you have one) | |
-| A3 | ⏳ | – | |
-| A4 | ⏳ | ⏳ (your own, in A0) | |
-| A5 | ⏳ | – | |
-| A6 (i)–(iv) | ⏳ | ⏳ ((i) and (iv) on your own, in A0) | |
-| A7 | ⏳ | ⏳ (your own, in A0) | |
+| A0 | ✅ K1–K5; K6–K9 ⏳ (close, not exact) | ⏳ (the authority) | The cap, glasses, vest, watch and backpack show over your own layered outfit. The runners are refused with the reason before paying (decision 2). The classic hoodie and jeans are refused (PBR body). Nothing of yours is removed |
+| A1 | ✅ K1–K5 on Studio's account, plus a slim and a wide, short version; all-zero body: your decision (b); K6–K9 ⏳ | ⏳ (a second account, if you have one) | All 8 pieces show. The account's own layered shoes and dreads are set aside under the runners and cap, and come back after. On the all-zero body all show except the runners, a thin strip |
+| A2 | Parker and Harper: your decision (d); Anime Girl: your decision (a); K6–K9 ⏳ | ⏳ (a second account, if you have one) | Parker and Harper: the 3D pieces show, and classic is refused (PBR); the tank top shows through the vest. Anime Girl (Marketplace bundle 337240): see (a) |
+| A3 | ⏳ (needs the right bodies) | – | Outfits 605 and 607 loaded classic blocky bodies, not Rthro, so they didn't test this row. Everything showed on them. The rerun needs two real Rthro bodies without a PBR skin |
+| A4 | Your body: your decision (c); the standard body at width 0.70 and height 0.90 ⏳; K6–K9 ⏳ | ⏳ (your own, in A0) | The runners show on your body, but bulky, with the toes poking out |
+| A5 | Your decision (b); K6–K9 ⏳ | – | A blocky Marketplace body (bundle 65611690738797): classic shows. The runners are mostly inside the lower legs, and the vest is a small bib. The widest, shortest scales are A1's wide, short version: all showed |
+| A6 (i)–(iv) | ✅ K1–K5 for (i)–(iv); K6–K9 ⏳ | ⏳ ((i) and (iv) on your own, in A0) | (i): the runners are refused over an outfit with built-in sneakers, and its sneakers stay visible. (ii): the watch shows over long layered sleeves. (iii) and (iv): all 8 pieces show, and the layered shoes and hair come back after |
+| A7 | ✅ K3 for the caps and sunglasses; the beanie not reported; K6–K9 ⏳ | ⏳ (your own, in A0) | The caps and glasses sit right on large heads |
 
 **Agreed with Fashion:** ✅ 2026-12-19, with Fashion's changes (the method, the Studio account,
 Avatar Settings, the named avatars, A6's four cases, A7, and "visible from outside").
