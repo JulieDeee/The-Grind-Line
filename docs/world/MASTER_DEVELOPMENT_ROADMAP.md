@@ -82,6 +82,44 @@ Every item below carries one of these labels:
   in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md). Portraits are no
   longer a blocker.
 
+### Westbridge homes (Confirmed 2026-12-19; approved to start immediately)
+
+- **The plan** ([WESTBRIDGE_RESIDENTIAL_PLAN.md](WESTBRIDGE_RESIDENTIAL_PLAN.md); Julie reviewed
+  3f2787f, and edd9a37 is the same plan without dates, with World's street answers) is approved:
+  - 16 three-storey townhomes, 10 apartments in two buildings and 9 two-storey detached homes: 35
+    purchasable residences;
+  - the bigger sizes, the site layout, the architecture and the materials;
+  - the street adjustments, subject to World's access and clearance checks (World has agreed all
+    four).
+- **Exteriors:**
+  - townhomes vary their brick colours, doors, window boxes and planting;
+  - detached homes vary their porches, shutters, doors, roofs and planting, and have usable private
+    backyards;
+  - the apartment buildings get attractive entrances, proper signs, warm lighting and landscaped
+    courtyards;
+  - the park stays, with paths to the streets and the trail network.
+- **Floor plans** are approved, with these refinements:
+  - a laundry closet in each apartment;
+  - stairs, doors and halls checked against real Roblox character sizes and phone movement;
+  - rooms that fit the existing furniture;
+  - working access to balconies and gardens.
+- **Who owns what:**
+  - **Residential:** exteriors, shells, floor plans, doors, windows, stairs, room boundaries,
+    furniture positions, swappable interior surfaces, addresses and entrances.
+  - **Interior Design:** furniture collections, kitchen and bathroom finishes, interior lighting,
+    floors and walls, accessories, standard interior packages and Premium Home Design Kits.
+  - The two agree their technical standards before any interior is built.
+- **The swappable-interior architecture is approved.** A Premium Design Kit replaces a whole interior
+  without touching the exterior or the floor plan. Homes stay persistent and private: residence,
+  address, furniture and customisation carry across servers.
+- **Performance first:**
+  - build one townhome, one detached home and one apartment building;
+  - measure each (parts, triangles, draw calls, memory, lighting, phone performance);
+  - optimise the shared pieces before duplicating them.
+  - The apartments are finished properly, not left for a deadline.
+- **In parallel:** prices, level requirements, buying and ownership, each brought to Julie as a
+  proposal when ready.
+
 ### Done
 
 - **Version 86 published to Grind Line Test** by Julie (2026-12-19). Studio is open again, with a
@@ -105,16 +143,24 @@ Every item below carries one of these labels:
   Julie checks her account on roblox.com. Studio work with assets already in the place goes on.
 - **Possible cause, unconfirmed:** Roblox may treat photorealistic faces as images of real people.
   If so, the photorealistic standard needs a different way into the game.
+- **Julie's check (2026-12-19):** Roblox moderated image asset 73119793551848, an AI-generated
+  portrait from the library. Julie has asked for a manual review: it's a fictional character, not a
+  real person, and contains no personal information. **Uploads stay paused until her account is
+  clear.** No more photorealistic portraits are uploaded until the review is decided, because each
+  rejection can add to the account's record.
+- **What it holds up:** the four remaining Level 11 portraits (Contacts can show initials until
+  then), T&L's sedan and SUV, and any department's new meshes or images. Residential's homes, World's
+  fixes and Gameplay's code need no uploads.
 
 ### Level 11: what's left until Julie can play it
 
 | Task | Who | Waiting on |
 |---|---|---|
-| Messages (D5) | Gameplay, Dept 12 | — |
-| The Studio save copy in Studio, verified | Gameplay | Before any version-6 code runs in Studio |
-| The level cap and banked XP | Gameplay | The save copy |
-| Westbridge's district entry (D1) | World | — |
-| Calls (D2): travel and bonus lines | Gameplay, Dept 12 | — |
+| Messages (D5) | Gameplay, Dept 12 | **Built and tested** on `gameplay/level11` (300 tests); goes in at Gameplay's Studio turn |
+| The Studio save copy in Studio, verified | Gameplay | **Built and tested** on the branch; goes in first and is checked before any version-6 code runs in Studio |
+| The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check |
+| Westbridge's district entry (D1) | World | In Studio now |
+| Calls (D2): travel and bonus lines | Gameplay, Dept 12 | **The call card's fields are built** on the branch; the code that fills them comes next |
 | The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
 | Contacts with the new portraits | Gameplay, Dept 12 | **Blocked:** 7 of 11 uploaded; uploads paused (below) |
@@ -127,13 +173,11 @@ These came with recommendations and are only waiting on Julie:
 | Decision | Recommendation | Unblocks |
 |---|---|---|
 | D4: the homes' type and district fields | Approve as proposed | Residential's edit, ready to go in |
-| The Westbridge homes plan ([edd9a37](WESTBRIDGE_RESIDENTIAL_PLAN.md): 35 homes, sizes, fronts, floor plans; buying and moving later; World has agreed all four street asks) | Approve as recommended | Residential's build |
 | The Enterprise Center: its name, plus the turning circle, the hotel wall at x 72, and registration and licensing at the Center | Approve all three | World's Enterprise Center |
 | A tester-only shortcut to start at Level 10 or 11, never touching real progress | Yes | Testing Level 11 without the ~3-hour climb |
 | Movement validation's timing | After the private playtests, before Level 11 goes public | Planning only |
 | Westbridge's four Maps places | As proposed; Brookhaven hidden until built | Dept 12's Maps |
 | The Business District: outer walls now, or wait for Business Development | Outer walls now | World |
-| Who builds interiors: start Interior Design, or give the standard to Residential | — (Julie's call) | Homes' interiors |
 
 Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
 Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
@@ -1290,7 +1334,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 20** | The January 8 scope (above) | As recommended above |
 | **Dec 20** | The Enterprise Center's name and concept | Keep "Westbridge Enterprise Center" |
 | **Dec 20** | Three changes the Enterprise Center needs (ENTERPRISE_CENTER_PLAN.md): a turning circle at the boulevard's end; the future hotel's west wall moved from x 60 to x 72; registration and licensing at the Center, with site 25 keeping the business bank and co-working | World Development: approve all three |
-| **Dec 20** | Publish the freeze build to Grind Line Test on January 5, not January 6, so fixes get two days (MOBILE_PLAYTEST_V86.md) | QA: yes |
+| **Dec 20** | ~~Publish the freeze build to Grind Line Test on January 5, not January 6~~ **Moot (2026-12-19):** the freeze build goes to Grind Line Test as soon as its Studio checks pass (MOBILE_PLAYTEST_V86.md, d7d609a) | — |
 | **Dec 20** | **The Grind Line Test publications before January 8** (Executive Development's proposal, 2026-12-19). Julie publishes each one from Studio after the usual checks: **Dec 31**, Level 11 on her phone, after the Dec 30 test; **Jan 3, evening**, once building stops, because Department 12's P12.2 device tests on her phone (Jan 4–5) need both its sessions' work published by the morning of Jan 4, and Studio progress no longer reaches her phone save from Dec 21; **Jan 5**, the freeze build with the fixes. **At the first one that carries the new save format (version 6; Dec 31 if approved, otherwise Jan 5), Executive Development runs QA's save-move check** (MOBILE_PLAYTEST_V86.md): Julie's version 86 phone tests come before it; Julie writes down her level, XP, cash, stars and what she owns; Executive Development notes the last version anyone can roll back to; the old servers are shut down when it's published; on her first join she checks everything matches, nothing is doubled and XP past Level 10 counts toward Level 11, before any other phone test | All three |
 | **Dec 20** | D4: the homes' type and district fields | Approve as proposed |
 | **Dec 21** | The Level 11 job inventory (sent Dec 19) | The deliveries, 3–4 service jobs, event setup, the Spa's car wash |
@@ -1657,7 +1701,7 @@ the bicycle):
 | **December 27** | Julie | The edge-buffer proposal (Q-T7) in her decision batch |
 | **By January 2** | World | The safe edges, if approved. The full buffer after January 8, unless it's small |
 | **January 2** | World | The labels (Q-T10), item W15 as planned; earlier if a turn frees |
-| **January 3** | Executive Development, QA | The repeat-route test again after the freeze, to compare |
+| **When building stops for the content freeze** (was January 3) | Executive Development, QA | The repeat-route test again after the freeze, to compare (REPEAT_ROUTE_TEST.md runs 3 and 4) |
 
 **Acknowledged (2026-12-19):**
 - **World Development:**
@@ -1697,8 +1741,8 @@ the bicycle):
       larger of the two.
   - **Normal or a leak:** memory that levels off from lap 2 is normal. A rise every lap is a leak.
   - **Comparisons:** Studio is compared only with Studio.
-  - **MOBILE_PLAYTEST_V86.md now has** the January 5 retests of Q-T4, Q-T5, Q-T6 and Q-T9, and the
-    January 3 rerun.
+  - **MOBILE_PLAYTEST_V86.md now has** the retests of Q-T4, Q-T5, Q-T6 and Q-T9 (each once its fix is
+    saved) and the rerun when building stops for the freeze (undated since d7d609a).
 
 ## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
 
