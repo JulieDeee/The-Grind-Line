@@ -1,17 +1,49 @@
 # Customer portrait register
 
-Kept by Executive Development. Gameplay sets each customer's `portrait` in `Config/NPCs` from the asset
-ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never a first name (Julie,
-2026-12-19).
+Kept by Executive Development. Gameplay sets each customer's `portrait` in `Config/NPCs` from the
+asset ids in **Part 1** only.
 
-## The current set: the 11 Level 11 contacts (made by Julie, 2026-12-19)
+**Two parts, kept apart on purpose** (Julie, 2026-12-19, late):
+- **Part 1, the current soft-3D production standard:** the only portraits that may be uploaded or
+  used.
+- **Part 2, the retired photorealistic library:** history only. Nothing in Part 2 is ever uploaded,
+  used or reused, under any name.
 
-- **The files:** `customers/New Customers/`, which now holds only this set. Julie removed the retired
-  library from it. The style is soft 3D on a grey background, square 1024 by 1024, head and shoulders.
-- **Matched by Executive Development** from clothing and role; Julie can swap any pair.
-- **Uploaded 2026-12-19** by Executive Development: one test image, then three batches, with no errors.
-  Gameplay sets each id as the customer's `portrait` in `Config/NPCs` (`rbxassetid://<id>`).
+**The check before any upload:** a portrait may be uploaded only if its file is listed in a Part 1
+table and is in `customers/New Customers/`. A file found anywhere else, or listed only in Part 2, is
+not used. This includes everything in `customers/Portrait Uploads/`.
 
+# Part 1: the current soft-3D production standard
+
+## The standard
+
+- **Style:** soft 3D character portraits, like Maplewood's and the current Westbridge set. Never
+  photorealistic.
+- **Format:** a neutral grey background, square 1024 × 1024, consistent head-and-shoulders framing.
+- **Clothes:** professional work clothes that suit the character's job, with no logos or lettering.
+- **Customers:** diverse and distinctive. One face, one character: a face is never given to two
+  unrelated characters, and two characters never share a surname.
+- **Names:** always Mr., Mrs. or Ms. and a surname, never a first name (Julie, 2026-12-19).
+- **Who makes them:** Julie, in OpenArt. The masters go in `customers/New Customers/` (kept out of
+  git, like all of `customers/`), and are never edited.
+- **Until a portrait is uploaded and verified,** Contacts show the customer's initials.
+  - **Verified means:** the upload went through, and the asset is confirmed to have passed
+    moderation.
+  - Only then does Gameplay set its id.
+- **Excluded:** any single asset that was moderated, or isn't cleared, stays out.
+
+## Maplewood's portraits (approved for continued use)
+
+Maplewood's existing soft-3D customer and resident portraits, already in `Config/NPCs`, are
+approved for continued use (Julie, 2026-12-19, evening). They are not replaced.
+
+## The current Westbridge set: the 11 Level 11 contacts (made by Julie, 2026-12-19)
+
+- **The files:** `customers/New Customers/`, which holds only Part 1 portraits.
+- **Matched by Executive Development** from clothing and role. Julie can swap any pair.
+- **Uploaded 2026-12-19** by Executive Development: one test image, then three batches, with no
+  errors. Gameplay sets each id as the customer's `portrait` in `Config/NPCs`
+  (`rbxassetid://<id>`).
 | # | File | Customer | Business, role | Look | Asset ID |
 |---|---|---|---|---|---|
 | 5 | `openart-image_1797690782710_8e88a678_1797690782786_db016ed0.png` | **Mr. Ortiz** | Westbridge Produce, warehouse manager | Dark hair, beard, green polo | 136379213647585 |
@@ -26,95 +58,73 @@ ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never 
 | 6 | `openart-image_1797690784529_a95742f5_1797690784588_651eb428.png` | **Mr. Dawson** | Westbridge Travel Center, manager | Greying hair and beard, green work shirt | 108141066703651 |
 | 8 | `openart-image_1797690785029_67c2d186_1797690785149_49c95d9c.png` | **Mr. Delgado** | Precision Auto Spa, owner | Dark hair, beard, black polo with teal trim | 120743905155581 |
 
-## Proposed: the new Level 11 customers (for Julie's portraits; the names need her OK)
+## Approved: the seven new customers (Julie, 2026-12-19, late; portraits to come)
 
-Julie asked for one list of the five Motor Row managers and the CDL Academy's customer, to make their
-portraits in OpenArt (2026-12-19, late). Drafted by Executive Development, which built Motor Row, and
-from T&L's academy audit. **Every name, age and look is a proposal.** Contacts show initials until the
-portraits are in.
+**Approved:** all seven profiles, including Ms. Tran as Westbridge's parks supervisor.
+- **The portraits:** Julie prepares all seven in the soft-3D style above.
+- **Until they're in:** Contacts use initials until each portrait is uploaded and verified.
+- **When one arrives:** Executive Development uploads it, records its file and asset id here, and
+  then Gameplay sets it.
 
-- **Surnames:** checked against every customer and draft name already in use, and none repeats one.
-- **Initials:** none of the six shares a first letter with any existing customer, so their initials
-  stand apart in Contacts. Only the optional Ms. Tran would share one, with Mr. Turner.
-- **Looks:** chosen to stand apart from the current 11 (several of whom have beards, blazers or
-  ponytails).
-- **The style for all of them:** the current set's. Soft 3D, a neutral grey background, square 1024 ×
-  1024, head and shoulders, work clothes for the role. No logos or lettering on the clothes.
+**About the seven:**
+- **Surnames:** checked against every customer and draft name already in use. None repeats one.
+- **Initials:** none of the first six shares a first letter with any existing customer. Ms. Tran
+  shares hers with Mr. Turner.
+- **Looks:** chosen to stand apart from the current 11, several of whom have beards, blazers or
+  ponytails.
 
-| # | Customer | Business, role | Age | Personality, and how they sound on a call | Proposed appearance |
-|---|---|---|---|---|---|
-| 1 | **Mr. Turner** | Westbridge Commercial Motors, general manager | about 52 | A former fleet mechanic who knows trucks inside out. Practical and plain-spoken: "The truck shop floor's a mess after the week we've had. Can you sort it?" | Black man, short grey-flecked hair, clean-shaven, a warm half-smile. Navy polo with a thin yellow stripe at the collar (the dealership's navy and yellow), reading glasses tucked in the placket |
-| 2 | **Ms. Jensen** | Motor Row Collision & Recovery, shop manager | about 40 | Calm under pressure. She runs the tow dispatch and the paint booth's schedule, and is precise and quick: "Yard's full and the bay apron needs washing before the next tow comes in." | White woman, dark brown hair in a single braid over one shoulder, a few freckles. Charcoal work shirt with an orange safety stripe across the chest |
-| 3 | **Mr. Ellis** | Westbridge Auto Service, service manager | about 61 | Old-school and friendly. He knows every regular by their car, is chatty and never hurried: "Morning! The service hall could do with a proper sweep, if you've got the time." | Hispanic man, silver hair combed back, a neat silver moustache, laugh lines. Bottle-green work shirt with a plain cream name patch (the shop's green bay doors and cream lettering) |
-| 4 | **Ms. Young** | Economy Motors, sales manager | about 33 | Upbeat and energetic, always closing a deal. Keen to keep the lot looking its best: "We've got buyers coming at noon, and two of the cars on the east row need detailing!" | South Asian woman, long dark hair in a sleek low bun, small gold studs, a big smile. Bright cobalt-blue polo |
-| 5 | **Mr. Quinn** | Premier Automotive, general manager | about 46 | Polished, courteous and exacting about presentation. Quietly particular: "The showroom glass must be spotless before this afternoon's handover. Thank you." | White man, dark hair neatly styled and greying at the temples, clean-shaven. Charcoal suit, a white open-collar shirt, no tie |
-| 6 | **Mrs. Ingram** | The Transportation & Logistics Academy, facilities manager | about 55 | A former long-haul driver and driving instructor. Safety first, encouraging and organised: "The training warehouse needs sweeping. Stay clear of the court; it's a working yard." | Black woman, short natural grey hair, round tortoiseshell glasses. Dark green fleece jacket over a collared shirt, with a plain lanyard |
+| # | Customer | Business, role | Age | Personality, and how they sound on a call | Appearance | Portrait file | Asset ID |
+|---|---|---|---|---|---|---|---|
+| 1 | **Mr. Turner** | Westbridge Commercial Motors, general manager | about 52 | A former fleet mechanic who knows trucks inside out. Practical and plain-spoken: "The truck shop floor's a mess after the week we've had. Can you sort it?" | Black man, short grey-flecked hair, clean-shaven, a warm half-smile. Navy polo with a thin yellow stripe at the collar (the dealership's navy and yellow), reading glasses tucked in the placket | to come | — |
+| 2 | **Ms. Jensen** | Motor Row Collision & Recovery, shop manager | about 40 | Calm under pressure. She runs the tow dispatch and the paint booth's schedule, and is precise and quick: "Yard's full and the bay apron needs washing before the next tow comes in." | White woman, dark brown hair in a single braid over one shoulder, a few freckles. Charcoal work shirt with an orange safety stripe across the chest | to come | — |
+| 3 | **Mr. Ellis** | Westbridge Auto Service, service manager | about 61 | Old-school and friendly. He knows every regular by their car, is chatty and never hurried: "Morning! The service hall could do with a proper sweep, if you've got the time." | Hispanic man, silver hair combed back, a neat silver moustache, laugh lines. Bottle-green work shirt with a plain cream name patch (the shop's green bay doors and cream lettering) | to come | — |
+| 4 | **Ms. Young** | Economy Motors, sales manager | about 33 | Upbeat and energetic, always closing a deal. Keen to keep the lot looking its best: "We've got buyers coming at noon, and two of the cars on the east row need detailing!" | South Asian woman, long dark hair in a sleek low bun, small gold studs, a big smile. Bright cobalt-blue polo | to come | — |
+| 5 | **Mr. Quinn** | Premier Automotive, general manager | about 46 | Polished, courteous and exacting about presentation. Quietly particular: "The showroom glass must be spotless before this afternoon's handover. Thank you." | White man, dark hair neatly styled and greying at the temples, clean-shaven. Charcoal suit, a white open-collar shirt, no tie | to come | — |
+| 6 | **Mrs. Ingram** | The Transportation & Logistics Academy, facilities manager | about 55 | A former long-haul driver and driving instructor. Safety first, encouraging and organised: "The training warehouse needs sweeping. Stay clear of the court; it's a working yard." | Black woman, short natural grey hair, round tortoiseshell glasses. Dark green fleece jacket over a collared shirt, with a plain lanyard | to come | — |
+| 7 | **Ms. Tran** | Westbridge's parks supervisor (Town Hall's parks department): the Commons, Maple Creek Trail, Motor Row's walk and the boulevard medians | about 38 | Cheerful and outdoorsy, proud of the Commons: "The event lawn took a beating at the weekend. Could you give it a mow?" | Vietnamese woman, shoulder-length black hair tucked behind her ears, a sunny expression. Olive-green parks jacket with a small plain leaf badge | to come | — |
 
-**Why the academy's customer is its facilities manager:** the role that calls about cleaning, rather than
-its director. That keeps the director free for the courses T&L builds later.
+**Why the academy's customer is its facilities manager:** that's the role that calls about
+cleaning. It leaves the director free for the courses T&L builds later.
 
-**Only if Julie says yes to a parks customer** (question 2 in the approval request):
+**The Enterprise Center's grounds:** still Julie's question A4. If they're included, they need a
+building manager, and none is drafted.
 
-| # | Customer | Role | Age | Personality | Proposed appearance |
-|---|---|---|---|---|---|
-| 7 | **Ms. Tran** | Westbridge's parks supervisor (Town Hall's parks department), for the Commons, Maple Creek Trail, Motor Row's walk and the boulevard medians | about 38 | Cheerful and outdoorsy, proud of the Commons: "The event lawn took a beating at the weekend. Could you give it a mow?" | Vietnamese woman, shoulder-length black hair tucked behind her ears, a sunny expression. Olive-green parks jacket with a small plain leaf badge |
+# Part 2: RETIRED, the photorealistic library (history only)
 
-**If the Enterprise Center's grounds are included** (question 4), it would need a building manager as
-well. Executive Development recommends leaving them out for now, so no profile is drafted.
-## History: the retired photorealistic library
+> **RETIRED (Julie, 2026-12-19): never upload, use or reuse any portrait in Part 2.**
+> - **The rule:** after Roblox moderated one of them, nothing in this library or in
+>   `customers/Portrait Uploads/` is uploaded or used anywhere: not in the game, the store page or
+>   the trailer.
+> - **Asset ids:** every one in Part 2 is retired.
+> - **Files:** the upload copies in `customers/Portrait Uploads/` share surnames with current
+>   customers (for example `customer_bennett.png`). They are the retired pictures, never the
+>   current ones.
+> - **Kept:** the Level 11 casting it began (names, roles, businesses) stands, with Julie's soft-3D
+>   portraits in Part 1.
 
-> **RETIRED (Julie, 2026-12-19): do not upload or use any portrait listed here.** After Roblox
-> moderated one of them, nothing in this library or `customers/Portrait Uploads/` is uploaded or used
-> anywhere: not in the game, the store page or the trailer. The 7 asset ids below are not to be used.
-> The Level 11 casting (names, roles, businesses) still stands, with Julie's own 11 portraits above.
->
-> **Maplewood's existing portraits are approved for continued use** (Julie, 2026-12-19 evening): the
-> soft 3D customer and resident portraits already in `Config/NPCs`. They are not replaced. Any single
-> asset that was moderated or isn't cleared stays excluded.
+## Retired: the old standard
 
-Julie's master library of customer and employer portraits for every district of The Grind Line.
-Kept by Executive Development; Gameplay sets each customer's `portrait` in `Config/NPCs` from the
-asset ids here. Started 2026-12-19.
-
-## The standard (Julie, 2026-12-19)
-
-- Photorealistic portraits on a neutral grey background.
-- Consistent head-and-shoulders framing.
-- Professional clothing that suits each character's job.
-- Diverse, distinctive customers.
-- **One face, one character.** A face is never given to two unrelated characters, and two characters
-  never share a surname.
+- ~~Photorealistic portraits on a neutral grey background.~~ Replaced by Part 1's soft-3D standard.
 - ~~New customers come from this library. Maplewood's original portraits will be swapped for faces
-  from it later.~~ **Superseded 2026-12-19 (evening):** Maplewood keeps its original portraits, and
-  new customers get portraits Julie makes, registered in "The current set" above.
+  from it later.~~ Superseded 2026-12-19 (evening): Maplewood keeps its own portraits, and new
+  customers get soft-3D portraits Julie makes.
 
-## The files
+## Retired: the old files and uploads
 
-- **Masters:** `customers/New Customers/` (Julie's folder, kept out of git like all of `customers/`).
-  Never edited.
-- **Upload copies:** `customers/Portrait Uploads/customer_<surname>.png`. Each is a square crop from
-  the top of the master, 1024 × 1024. The phone shows portraits as circles cut from the middle of the
-  picture, so the square keeps the face centred and the hair uncut.
-- **How many:** 84 portraits were found (30 named ones, labelled N, and 54 from the unpacked
-  download, labelled Z). Julie counted 100, so **16 haven't been found**. Any missing ones go in
-  `customers/New Customers/`, and they're added here as Z55 onwards.
-- **Upload:** done by Executive Development through Studio, between other sessions' turns. Then the
-  asset id goes in the table and Gameplay gets it.
-- **2026-12-19 upload:** 7 of the 11 went through. The other 4 (Hayes, Bennett, Dawson, Delgado)
-  failed with HTTP 403 "User is moderated": Julie's account picked up a moderation action partway
-  through the batch. **All uploads are paused** until Julie has checked her account. The 7 ids aren't
-  given to Gameplay until they're confirmed to have passed moderation.
+- **The masters** were once in `customers/New Customers/`. Julie removed them, and that folder now
+  holds only Part 1 portraits.
+- **The upload copies,** `customers/Portrait Uploads/customer_<surname>.png`, are all retired.
+- **Counts:** 84 were found, labelled N1–N30 and Z1–Z54.
+- **The 2026-12-19 upload of 11 of them:** 7 went through, and 4 failed with HTTP 403 "User is
+  moderated". The moderation cleared the same day, but the whole library was then retired. None of
+  its ids is used.
 
-## The Level 11 contacts (cast 2026-12-19)
+## Retired: the first Level 11 casting (to library faces; names kept, faces replaced)
 
-Nine keep their draft names. Two take the name of Julie's existing character, as she allowed:
-- **Ms. Laurent** becomes **Ms. Moretti**. N10 is the only portrait in chef's whites, and she's
-  The Copper Spoon's head chef.
-- **Ms. Sullivan** becomes **Ms. Vasquez**. N27 wears a work uniform, which suits Brightwater
-  Linen's dispatch lead.
-
-The old 3D spares, Parker and Sullivan, aren't used.
-
+The casting chose these retired faces. The names, roles and businesses were kept, with Julie's
+soft-3D portraits in Part 1 instead. Two names changed then:
+- Ms. Laurent became Ms. Moretti;
+- Ms. Sullivan became Ms. Vasquez.
 | Contact | Business, role | Portrait | Why it fits |
 |---|---|---|---|
 | Mr. Ortiz | Westbridge Produce, warehouse manager | Z33 | Canvas work jacket; brisk and fair |
@@ -129,9 +139,7 @@ The old 3D spares, Parker and Sullivan, aren't used.
 | Mr. Dawson | Westbridge Travel Center, manager | Z37 | Canvas vest over denim: a former long-haul driver |
 | Mr. Delgado | Precision Auto Spa, owner | Z35 | Sharp and well kept: a perfectionist about cars |
 
-Six women and five men, of mixed ages and backgrounds.
-
-## The full library
+## Retired: the full photorealistic library (never upload or use any of it)
 
 | ID | File | Look | Character | Business | Role | District | Asset ID | Used | Notes |
 |---|---|---|---|---|---|---|---|---|---|
