@@ -16,6 +16,114 @@ Every item below carries one of these labels:
 | **Documentation only** | Written down for the future. Nothing is built, and nothing in the game presents it. |
 | **Needs approval** | A decision still open. Nothing is built until you decide. |
 
+## 0. How we work now, and the work list (Julie, 2026-12-19)
+
+### The direction (Confirmed)
+
+- **Milestones are reached by finishing, not by date.**
+  - January 8 is no longer a hard deadline. The launch can move a week or more for a better game.
+  - No gameplay feature is cut to meet a date.
+- **Approved work starts as soon as its resources and dependencies allow.**
+  - Departments work in parallel wherever it's safe.
+  - Nothing waits for a scheduled approval date when Julie is available to decide now.
+- **Fewer messages:** no repeated status reports. Julie hears about finished work, genuine blockers
+  and important decisions.
+- **This roadmap tracks completed work and remaining tasks.** The dated schedules in section 13 are
+  history.
+- **These stay:** coordinated Studio access, testing, save protection and version control.
+- **The level loop:** build a level until it works → Gameplay tests it → Julie plays it → fix what
+  she finds → finalise its economy → the next level. Level 11 first, then on through Level 30.
+- **The scooter** stays in the backlog until core gameplay has progressed enough.
+
+### Level 11 (Confirmed 2026-12-19; approved to start immediately)
+
+- **The jobs:** all 15 jobs in [LEVEL_11_JOB_INVENTORY.md](../gameplay/LEVEL_11_JOB_INVENTORY.md)
+  are approved. Earnings and XP stay provisional until playtesting.
+  - The warehouse sweep, pressure washing and exterior detailing must not be dropped.
+- **More service jobs:** Westbridge must not feel like a delivery simulator. Gameplay adds commercial
+  service jobs wherever existing mechanics, equipment and workstations can be reused, assessing:
+  - Sawyer Lumber yard organization;
+  - Precision Auto Spa interior cleaning;
+  - Commercial Motors showroom cleaning;
+  - Premier Automotive window cleaning;
+  - Economy Motors vehicle washing;
+  - the Commercial Driving Academy's grounds;
+  - Lakeside Event Rentals event tear-down;
+  - commercial lawn mowing and grounds maintenance;
+  - fence painting where it fits.
+  No new systems where existing ones do the job.
+- **Job mix:** the incoming-call selection must stop deliveries dominating the general pool. It gives
+  a balance of maintenance, cleaning, automotive, logistics and business work. Preferred work stays
+  for players who choose logistics or another category.
+- **Economy, all subject to playtesting:**
+  - the $125 per minute work rate;
+  - delivery driving counted as paid work time;
+  - travel allowances from Maplewood, without paying the delivery leg twice;
+  - the existing quality-based tips;
+  - the one-time $50 and 25 XP bonus for each new customer;
+  - Standard equipment compatibility and the existing Professional equipment benefits;
+  - the approved XP requirements.
+  - Allowances and bonuses must not be farmable by accepting and abandoning jobs.
+- **Customers:** the names and roles are approved; names may change to match a portrait. The
+  introduction system is approved, and missed or declined calls never stop a player meeting a new
+  customer for good.
+- **Mr. Collins's welcome message**, word for word: "Congratulations! You've built a great
+  reputation here in Maplewood. Businesses across Westbridge are looking for reliable people like
+  you, and I've been putting in a good word. Keep an eye on your phone — new opportunities are
+  coming your way."
+- **Before public launch:** the one-active-assignment-per-customer limit is reviewed. With 36 players
+  a server, several independent assignments can run at one business wherever practical, without
+  players interfering with each other.
+- **Save protection:** Studio's own save copy is approved, subject to verification. The migration,
+  backup and recovery safeguards stay. **The new save format is not published until it's verified
+  and Julie approves the publication.**
+- **Portraits:** Julie's photorealistic library (grey background, head and shoulders) is the
+  standard for all customers. Maplewood's will be swapped later. The 11 Level 11 contacts are cast
+  in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md). Portraits are no
+  longer a blocker.
+
+### Done
+
+- **Version 86 published to Grind Line Test** by Julie (2026-12-19). Studio is open again, with a
+  priority queue instead of dated slots (`next-coordinated-save.md`).
+- **The Studio save copy** is built and tested off Studio (Gameplay, branch `gameplay/level11`).
+- **The portrait library is registered (84 found)** and the 11 Level 11 contacts are cast. Their
+  square upload copies are in `customers/Portrait Uploads/`.
+
+### Level 11: what's left until Julie can play it
+
+| Task | Who | Waiting on |
+|---|---|---|
+| The floating bicycle fix (Q-T6) | T&L | In Studio now |
+| Messages (D5) | Gameplay, Dept 12 | — |
+| The Studio save copy in Studio, verified | Gameplay | Before any version-6 code runs in Studio |
+| The level cap and banked XP | Gameplay | The save copy |
+| Westbridge's district entry (D1) | World | — |
+| Calls (D2): travel and bonus lines | Gameplay, Dept 12 | — |
+| The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
+| The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
+| Contacts with the new portraits | Gameplay, Dept 12 | Executive Development uploads the 11 portraits when Studio is free |
+| Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
+
+### Ready for Julie's decision now
+
+These came with recommendations and are only waiting on Julie:
+
+| Decision | Recommendation | Unblocks |
+|---|---|---|
+| D4: the homes' type and district fields | Approve as proposed | Residential's edit, ready to go in |
+| The Westbridge homes plan ([20b9548](WESTBRIDGE_RESIDENTIAL_PLAN.md): 35 homes, sizes, fronts, floor plans; buying and moving later) | Approve as recommended | Residential's build |
+| The Enterprise Center: its name, plus the turning circle, the hotel wall at x 72, and registration and licensing at the Center | Approve all three | World's Enterprise Center |
+| A tester-only shortcut to start at Level 10 or 11, never touching real progress | Yes | Testing Level 11 without the ~3-hour climb |
+| Movement validation's timing | After the private playtests, before Level 11 goes public | Planning only |
+| Westbridge's four Maps places | As proposed; Brookhaven hidden until built | Dept 12's Maps |
+| The Business District: outer walls now, or wait for Business Development | Outer walls now | World |
+| Who builds interiors: start Interior Design, or give the standard to Residential | — (Julie's call) | Homes' interiors |
+
+Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
+Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
+Economy Motors, Auto Service, Junction and Town Hall.
+
 ## 1. Public launch (Confirmed)
 
 - The Grind Line does **not** launch publicly after Maplewood or at Level 10.
@@ -1012,7 +1120,11 @@ Not every possible business, vehicle, property or cosmetic is needed: complete, 
 with enough content to show the progression. Final content counts, monetization and launch
 acceptance criteria will be approved separately.
 
-## 13. The January 8 private playtest, Levels 1–30: dependencies and schedule risks (Proposed 2026-12-18; the date is Confirmed)
+## 13. The January 8 private playtest, Levels 1–30: dependencies and schedule risks (History: superseded 2026-12-19)
+
+> **History.** On 2026-12-19 Julie replaced the dated plan with completion-based milestones, and
+> January 8 is no longer a hard deadline. The current direction, decisions and work list are in
+> section 0. The dates below are kept only as a record; nothing waits for them.
 
 **The date stays January 8, 2027** (Julie, 2026-12-18). It's a private playtest of Levels 1–30 on
 Grind Line Test. On December 18 that left 21 days. Department 12 (UI/UX & Phone) found
@@ -1048,7 +1160,7 @@ reports" below once they arrive.
 | D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | **Gameplay's fields Dec 20; World's shop paths Dec 24.** World adds one named marker at each business's door (a short Studio slot, Dec 23), because the counters' markers all share one name |
 | D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | **Gameplay: fields Dec 22.** Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval (Dec 23)** |
 | D3 Credentials | Gameplay Development (shape confirmed 2026-12-18); Transportation & Logistics | No date | Gameplay recommends none for January 8. Ships with no entries by design; they come with the academy's courses, whose **design needs Julie's approval** |
-| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | **Gameplay: Dec 30**, for about 9 Westbridge customers. **Names by Dec 21 need Julie.** **Julie makes the 9 new portraits, by Dec 27** (confirmed 2026-12-19; Parker and Sullivan cover two) |
+| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | **Gameplay: Dec 30**, for about 9 Westbridge customers. Names approved (2026-12-19). **Portraits done:** the 11 are cast from Julie's library (CUSTOMER_PORTRAIT_REGISTER.md) |
 | L4 Garage: owning cars and trucks | Transportation & Logistics | Phone ready Dec 22 | Only the bicycle can be owned. **Prices, levels, buying and the next driving phase need Julie's approval** |
 | L7 Inventory: the Commercial equipment tier | Gameplay Development | Phone ready Dec 31 | Gameplay recommends **no Commercial tier for January 8** (Julie to confirm by Dec 26) |
 | Level 11 itself: jobs, the level cap above 10 | Gameplay Development | Before any Westbridge play | **Level 11 complete Dec 30; Level 12 Jan 2**, capped at 12 for the playtest. Needs Julie's job list and names by Dec 21, and World Development's Westbridge district entry by Dec 22 |
@@ -1183,7 +1295,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 26** | Downtown's restaurants, shops and bank: names and identities | — |
 | **Dec 26** | The Commercial tier for January 8 | Not for January 8 |
 | **Dec 26** | Westbridge walkers and traffic | Defer |
-| **Dec 27** | 9 new customer portraits | **Julie makes them** (confirmed 2026-12-19). Their style is still to settle |
+| **Dec 27** | 9 new customer portraits | **Settled 2026-12-19:** cast from Julie's photorealistic library (CUSTOMER_PORTRAIT_REGISTER.md) |
 | **Dec 27** | The Business District: outer walls now, or wait for Business Development | Outer walls now |
 | **Dec 27** | The new sedan and SUV (Transportation & Logistics' pictures) | — |
 | **Dec 28** | The Level 12 job list | Multi-stop routes, event tear-down, parcel rounds |
@@ -1293,7 +1405,7 @@ comes up (section 14).
 | Dec 22 | A tester-only level shortcut in Grind Line Test | Yes |
 | Dec 22 | Movement validation after the playtest, before Level 11 goes live | Yes |
 | Dec 23 | The new-customer bonus ($50 and 25 XP, once per customer) | Yes |
-| Dec 27 | 9 new customer portraits (Parker and Sullivan cover two) | **Julie makes them** (confirmed 2026-12-19) |
+| Dec 27 | 9 new customer portraits (Parker and Sullivan cover two) | **Settled 2026-12-19:** all 11 cast from Julie's library |
 | Dec 28 | The Level 12 job list | Multi-stop rounds, event tear-down |
 | Dec 29 | Final pay: a screenshot of Creator Hub's job-time dashboard, or the model's numbers marked provisional | The screenshot |
 
@@ -1338,15 +1450,10 @@ comes up (section 14).
     plan's 35–45 minutes is intended (approved December 15);
   - **a fresh tester needs about 78 minutes to Level 10, then about 1 hour 40 minutes more to
     Level 12.** That's why the tester shortcut (December 22) matters.
-- **Settled (2026-12-19): Julie makes the 9 new customer portraits**, by December 27: Mr. Ortiz,
-  Mrs. Becker, Ms. Laurent, Mr. Sawyer, Mrs. Chen, Mr. Hayes and Mrs. Bennett first, then Mr. Dawson
-  and Mr. Delgado (Motor Row). Names may still change on December 21.
-  - **Open: their style.** The 18 portraits in the game are soft 3D-animated, head and shoulders,
-    square, on outdoor backgrounds. A set of 30 made on December 18 (the `customers/New Customers`
-    folder, not in git) is photo-realistic on a plain grey backdrop, and includes a realistic
-    Mrs. Kim. Four of its names match the draft customers (Bennett, Sawyer, Hayes, Chen).
-  - **Delivery:** the pictures go in the `customers` folder as `customer_<surname>.png`. Executive
-    Development uploads them and gives Gameplay the image ids for Contacts.
+- **Portraits, settled (2026-12-19):** Julie's photorealistic library is the standard. All 11
+  contacts are cast from it (CUSTOMER_PORTRAIT_REGISTER.md); Ms. Laurent becomes Ms. Sofia Moretti
+  and Ms. Sullivan becomes Ms. Elena Vasquez, to match Julie's characters. Executive Development
+  uploads them and gives Gameplay the image ids.
 - **Gameplay's own work, planned:** JobService looks only in Maplewood's fixed job folders today,
   and has to find Westbridge's job sites too.
 
