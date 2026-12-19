@@ -616,7 +616,8 @@ function PA.building()
 	for _, z in { -574.5, -564 } do R(gl, "Mullion", SR.x1 - 0.55, z - 0.15, SR.x1 - 0.05, z + 0.15, FLOOR, GLASS_TOP, CHARM) end
 
 	-- the vehicle door: glazed sections in charcoal frames (shut), its jambs and header
-	local vd = WB.model(gl, "VehicleDoor", { Width = CAR_DOOR[2] - CAR_DOOR[1], Height = 10, Kind = "Glazed sectional" })
+	-- NotWindow: its glass is a door's, so the window job leaves it out (Gameplay's Windows.NOT_WINDOW)
+	local vd = WB.model(gl, "VehicleDoor", { Width = CAR_DOOR[2] - CAR_DOOR[1], Height = 10, Kind = "Glazed sectional", NotWindow = true })
 	local SEC = { FLOOR, 3.3, 5.8, 8.3, 10.8 }
 	for k = 1, 4 do
 		R(vd, "Glass", CAR_DOOR[1] + 0.2, zg - 0.05, CAR_DOOR[2] - 0.2, zg + 0.05, SEC[k] + 0.08, SEC[k + 1] - 0.08, DOORGLASS)
@@ -827,7 +828,7 @@ local function backRooms(m)
 			station(r, "SalesManager", 1, "Offices")
 		else -- the keys and parts room: the key cabinet, shelving of parts and accessories
 			R(r, "Floor", x0 + 0.125, PI.z0, x1, BACK_Z - 0.125, FLOOR - 0.05, FLOOR, VINYL)
-			local kc = WB.model(r, "KeyCabinet")
+			local kc = WB.model(r, "KeyCabinet", { NotWindow = true }) -- cabinet glass, not window work
 			R(kc, "Cabinet", x0 + 0.4, PI.z0 + 0.05, x0 + 2.8, PI.z0 + 0.4, FLOOR + 3.6, FLOOR + 6.4, WALNUT)
 			R(kc, "Glass", x0 + 0.55, PI.z0 + 0.4, x0 + 2.65, PI.z0 + 0.45, FLOOR + 3.75, FLOOR + 6.25, GLASS)
 			for row = 0, 1 do
