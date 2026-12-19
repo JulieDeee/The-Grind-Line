@@ -26,7 +26,7 @@ What it's based on:
     is the word scam ads use.
   - The friend's notification **doesn't mention the scooter.** The friend gets no gift (P10), so a
     mention could read as a promise.
-- **A timing gap to settle by January 9 (section 9).** Roblox's referral system only works once the
+- **A timing gap, now settled: Julie chose option A on 2026-12-19 (section 9).** Roblox's referral system only works once the
   game has been public for a day, so friends invited on launch day may not count. Recommendation:
   the scooter's referral screens switch on with the banner, the day after launch.
 - **The buy-check (section 7):**
@@ -212,12 +212,18 @@ layout and the in-game spelling stay Department 12's. Placeholders are in [brack
 launch check in the plan). Not before, so no post promises something that isn't working yet. The
 launch-day post for the game itself doesn't mention the scooter.
 
-**Short** (group shout or a one-line update):
+**Update announcement** (Roblox allows 60 characters at most, one every three days):
+> New: earn the Electric Scooter by inviting friends
+
+That's 50 characters.
+
+**Short** (a group shout, if Julie has a group, or a social post):
 > New: the Electric Scooter, a reward you can't buy. Invite friends who are new to The Grind Line.
 > When 10 of them reach Level 4, it's yours for good. Open your phone's People app and tap Invite
 > friends to play.
 
-**Full** (the game page's update or event text):
+**Full** (an Experience Event's description, with the banner render as its own thumbnail; Roblox
+event text, not the 60-character update):
 > **The Electric Scooter is here**
 >
 > It's a vehicle you can't buy. You earn it by inviting friends.
@@ -391,7 +397,14 @@ Roblox's docs name no built-in referral dashboard, so these events are our only 
 
 ---
 
-## 9. Timing: the day-one gap (decision D1, by January 9)
+## 9. Timing: the day-one gap (D1: decided, option A)
+
+**Decided by Julie, 2026-12-19** (via Executive Development):
+- The referral campaign stays inactive until Roblox's referral system is eligible and working.
+- Before launch, the platform's actual requirements are confirmed. That's on the pre-launch
+  checklist for Marketing and Executive Development.
+
+What follows is the reasoning, kept for the record.
 
 **The gap:**
 - Roblox's referral system is open to a game "live for at least one day".
@@ -406,8 +419,19 @@ Roblox's docs name no built-in referral dashboard, so these events are our only 
 | **A (recommended)** | The scooter's referral screens switch on **with the banner**, the day after launch: the Garage card's progress, Shopping's Invite button, People's progress line. The scooter's Garage card can show "Coming soon" on day one | No invite is wasted. The store line and posts go out the same day |
 | B | Everything switches on at launch, as the plan says now | Simpler, but day-one invites may not count, and the first complaints come on launch day |
 
-Gameplay's spec (January 9–12) needs this answer, so it's due **January 9** with P1–P13. Executive
-Development switches it on at publication either way.
+**A is decided.** Gameplay's January 9–12 spec builds the switch-on.
+
+**What gets confirmed before launch** (Marketing and Executive Development, written by January 22,
+checked again on launch day):
+- the game is public and has been live at least a day;
+- it meets the Community Standards;
+- the banner's fields;
+- a notification string for each experience;
+- `ReferredByPlayerId` arriving on a real referred join.
+
+**Who can see the game also matters here.** A game published without the full content-rating
+questionnaire reaches only age-checked players aged 16 and over (`STORE_PAGE_AND_LAUNCH_MARKETING.md`,
+7.1), so most invited friends couldn't even join.
 
 ---
 
@@ -415,7 +439,7 @@ Development switches it on at publication either way.
 
 | # | Decision | Recommended | Needed by |
 |---|---|---|---|
-| D1 | When the scooter's referral screens switch on (section 9) | A: with the banner, the day after launch | **January 9** (Gameplay's spec) |
+| D1 | When the scooter's referral screens switch on (section 9) | **Decided 2026-12-19: A**, inactive until Roblox's referral system is eligible and working | Done |
 | D2 | No Robux product for the scooter, not even colours (7.3) | Yes | **January 9** |
 | D3 | P12: drop "ride free"; no scooter in the friend's notification | Yes | **January 9** (with P12) |
 | D4 | The friend's notification string and the inviter's prompt line (section 3) | N-A, and the prompt line in 3.2 | **January 12**: Department 12 builds the invite from January 16 |
