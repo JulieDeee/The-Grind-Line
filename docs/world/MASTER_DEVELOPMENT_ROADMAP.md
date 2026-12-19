@@ -216,8 +216,24 @@ standards agreed with Residential.
   - an item counts as equipped only when it's visible on the character;
   - players never buy clothing they can't wear;
   - no catalog expansion and no layered blazer trial until this is fixed.
-- **Studio:** first in the queue after the current turn. Then it's re-tested on Julie's phone after a
-  Grind Line Test publication.
+- **The main cause is found (Fashion, 2026-12-19).** Roblox now refuses any attribute string longer
+  than 50 characters:
+  - The Wardrobe writes the worn items' ids on the character before dressing. With three or more
+    pieces, that list passes 50, so the write fails and dressing stops.
+  - The outfit is still saved and shown as "Wearing", but nothing is put on, including after a
+    rejoin or reset. This has been so since version 78.
+  - "Not for your avatar" comes from modern (PBR) avatar bodies; Julie's current avatar shows no
+    block.
+  - **Fashion is fixing all three:**
+    - a short code for the outfit, so dressing can never stop;
+    - classic tops and pants on PBR bodies;
+    - the Wardrobe showing only what's actually on the character.
+- **The same limit affects the whole game.** The engine drops longer saved attributes at load, on
+  library pieces, vehicles, props and animals. Every department has been told to check its builders and
+  code. The Travel Center builder is fixed (7acd4b3). Executive Development scans the whole place at
+  its next Studio turn and gives each owner its list.
+- **Studio:** Fashion holds it now. Then it's re-tested on Julie's phone after a Grind Line Test
+  publication.
 
 ### Ready for Julie's decision now
 
