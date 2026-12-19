@@ -1,0 +1,246 @@
+# Westbridge Residential: the homes (sites 27, 28 and 29)
+
+**State:**
+- **The homes plan: for your approval, Wednesday December 23** (pictures 30, 31 and 32). Nothing
+  is built. The approved greybox (2026-12-15) still stands: grey blocks for the townhomes, the
+  apartments and the small homes.
+- **The 35 purchasable properties: for your decision, Tuesday December 22** (decision 1). These
+  35 homes are Executive Development's recommendation for them.
+- **Building, if you approve:** December 26 to January 2 in Grind Line Test, taking turns in
+  Studio with World Development. World Development builds the streets on Thursday December 24.
+- **Written by** Residential Development, 2026-12-19.
+
+Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
+`lune run tools/westbridge-plan/residential` from the repository root):
+- [30: the site plan](westbridge/30-residential-site-plan.svg). Every home, garden, driveway and
+  tree on its lot, the streets around them, and what's asked of World Development (in orange).
+- [31: the fronts](westbridge/31-residential-fronts.svg). A run of four townhomes, two small
+  homes, apartment block A, and the materials, lighting and budget.
+- [32: the floor plans](westbridge/32-residential-floor-plans.svg). The four floor plans with
+  their rooms and furniture spots, the studio for comparison, and the swappable-interior standard.
+
+## Your decisions
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | **The 35 purchasable properties** (due Tuesday December 22): 16 townhomes, 10 flats in two apartment blocks and 9 small homes, all in Westbridge Residential. Maplewood's homes stay as they are: customers live in 11 of them, and flat 1A is the player's studio | Approve: the 35 are these homes |
+| 2 | **Bigger homes than the greybox** (section 2). At the game's furniture size, the greybox's townhome (20 × 22, two storeys) and small home (26 × 22, one storey) would be smaller inside than the studio | Approve: townhomes 19 × 30 with three storeys, small homes 32 × 24 with two |
+| 3 | **The fronts** (picture 31): brick townhomes with stoops and railed gardens; small homes with front gables, porches and lap siding; buff-brick apartment blocks with balconies | Approve |
+| 4 | **The four floor plans and the swappable-interior standard** (picture 32, section 4) | Approve |
+| 5 | **Four asks of World Development** (section 3, picture 30). A: a sidewalk strip beside the end townhomes. B: Willow Crescent's north side 12 studs south, so homes 5 and 6 get front yards. C: sidewalks on both sides of the crescent and kerb cuts at the driveways. D: the parking's way in from Market Street | Approve all four. If B can't move, home 6 goes to the west side |
+| 6 | **Names and addresses** | 1–16 Linden Court (the townhomes); Linden Court Apartments, flats A1–A5 and B1–B5; 1–9 Willow Crescent (the small homes) |
+| 7 | **Lighting**: a small light over each front door and the two apartment entrances, and a few low lamps on the courtyard walks. None casts a shadow. Trees cast shadows, as always. Nothing changes the place's lighting | Approve |
+| 8 | **For January 8: the outsides only.** The homes, gardens, trees and walks are built, with doors closed and blinds drawn in the windows. Nothing is for sale and there are no interiors. The apartment blocks are built last, so they are the part that waits if time or the phone readings run short | Approve |
+
+**Not decided here:**
+- **Prices, levels, buying, renting and moving in** go to the housing plan, due Sunday January 3.
+  Gameplay's framework proposes a flat at Level 14, a townhome at Level 17 and a house at Level
+  19; those are yours to approve with that plan. Until buying is approved, no home has a level in
+  the game's data.
+- **Who builds the interiors** is your decision on Thursday December 24: Interior Design, or
+  Residential Development if you give it the standard in section 4.
+
+## 1. The idea
+
+Westbridge Residential is the step after the studio. A flat is the first move, a townhome is a
+proper house on a shared courtyard, and a small home has its own garden and driveway on the
+crescent, which makes it the top of Westbridge. Brookhaven, later, is the step after that.
+
+Every home is one of four floor plans, so one Premium Home Design Kit fits every home of its type.
+Each repeat has its own colours: eight brick colours round the townhome rows, nine siding colours
+round the crescent. This follows Maplewood, where three house designs repeat in different colours.
+
+## 2. The homes
+
+Sizes are the outside walls, in studs. The studio is 26 × 33, one room (about 860).
+
+| Type | Homes | Size | Storeys | Floor area | What it has |
+|---|---|---|---|---|---|
+| **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 30 | 3 | about 1,710 | Living room; kitchen and dining across the back; WC; three bedrooms (the main one with an en-suite); a study; a stoop and a railed front garden |
+| **Flat, AP-1** | 5 in block A (A1–A5) | 37 × 37 | 1 | about 1,370 | Open living, kitchen and dining at the front; two bedrooms; a bathroom; a balcony on the upper floors |
+| **Flat, AP-2** | 5 in block B (B1–B5) | 36 × 42 | 1 | about 1,510 | The same rooms, a little bigger |
+| **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 | 2 | about 1,540 | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
+
+**The townhomes.** Three storeys of brick: red, buff, brown, painted cream, deep red, grey,
+terracotta and painted sage, round the rows. Cast-stone lintels and sills, black sash windows, a
+cornice and a parapet. Each has a stoop with iron rails, a railed front garden and window boxes.
+
+**The apartment blocks.** The greybox's two footprints (block A 88 × 37, block B 85 × 42), but
+three storeys, about 38 high, instead of 48.
+- Warm buff brick over a darker ground storey, black window frames, a flat roof behind a low
+  parapet.
+- A charcoal core in the middle of each block: the stair with its tall window, the lift, and
+  glass entrance doors under a canopy reading LINDEN COURT APARTMENTS (the name is proposed).
+- Two flats a floor, one each side of the core. On the ground floor, one flat's place holds the
+  lobby and the bike room, so each block has five flats.
+- Flats A1 and B1 are on the ground floor, step-free from the entrance, with a terrace instead of
+  a balcony.
+- Block A's entrance faces the apartment courtyard; block B's faces the residents' parking.
+
+**The small homes.** Two storeys under a front gable with deep eaves and dark shingles, lap siding
+and a full-width porch on stone piers with tapered columns. The nine colours are sage, slate blue,
+clay red, cream, olive, warm grey, ochre, deep green and dusk blue. Homes on the other side of
+their driveway use the plan mirrored.
+
+## 3. The site
+
+The district is x −600 to −200, z −910 to −1,360: Market Street across the middle, North Avenue
+along the north edge, Westbridge Loop on the west and Downtown on the east. Linden Court runs from
+Market Street south to the Linear Park buffer, between the townhomes and the apartments.
+
+**The townhomes (site 27).** Two rows of eight between the Loop and Linden Court (x −566 to −414).
+- The north row backs onto Market Street (back walls at z −1,020) and faces south.
+- The south row backs onto the Linear Park (back walls at z −914) and faces north.
+- Between them is a shared courtyard, 152 × 34: a lawn with six trees, benches, and a walk out to
+  Linden Court and the Loop. Each home has a 6-deep railed front garden on the courtyard.
+- Along the back of each row runs a 4-deep strip with a low brick wall and planting.
+
+**The apartments (site 28).** Block A sits between Linden Court and the parking, beside Market
+Street. Block B sits south of the parking, beside the Linear Park. Between them is the apartment
+courtyard, with lawn, five trees and walks to both entrances. The residents' parking has 16
+spaces, one of them accessible, and is reached from Market Street (ask D).
+
+**The small homes (site 29).** Nine homes round the outside of Willow Crescent, each facing the
+crescent. Homes 1–3 are on the west side, 4–7 on the north side (4 and 7 turned to face the
+corners), and 8–9 on the east side. World Development's neighbourhood park and corner shop
+(site 30) are inside and beside the crescent.
+
+Each lot has:
+- a front walk to the porch;
+- a driveway with a parking pad beside the home, on the side nearer the street;
+- 2 to 5 library trees (maples, oaks, birches and dogwoods), front and back, at most 30,000
+  planting triangles (trees not counted).
+
+Measured on the plan (with ask B), from the porch's edge to the sidewalk:
+
+| Home | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Front yard | 27 | 23 | 30 | 31 | 16 | 13 | 35 | 24 | 11 |
+| Driveway | 33 | 33 | 33 | 38 | 21 | 21 | 45 | 30 | 28 |
+
+No two lots overlap.
+
+**Asked of World Development** (marked A to D on picture 30):
+- **A.** A 6-stud sidewalk strip on the Loop's east side, beside the townhomes. The greybox puts
+  the end homes right against the asphalt.
+- **B.** Willow Crescent's north side moved 12 studs south (the dashed orange line is today's).
+  Homes 5 and 6 then get front yards of 13 to 18 instead of 1 to 7. The park loses about 7 at its
+  north edge.
+- **C.** A 5-stud sidewalk on both sides of the crescent, and a kerb cut at each driveway. The
+  positions are fixed by the approved plan.
+- **D.** The parking's way in from Market Street, 14 wide.
+- **If B can't move:** home 6 goes to the west side, and the north side keeps three homes.
+
+## 4. Inside: the swappable-interior standard
+
+This is how every home is built, so a Design Collection can replace a whole interior (the
+blueprint's section 8):
+1. **Named rooms:** Living, Kitchen, Dining, Hall, Bedroom 1–3, Bathroom, En-suite, WC, Study,
+   Den. Each room is its own model inside the home.
+2. **Named furniture spots in every room**, in the studio's shape (the same fields as the
+   studio's in `Config/Lifestyle`: id, name, position, size, which way it faces). Cash furniture
+   and Design Collections use the same spots. The sizes in picture 32 are the studio's: a bed
+   spot is 8.7 × 12.7.
+3. **Separate surfaces in every room:** each wall face, the floor and the ceiling are their own
+   parts, so paint, wallpaper and flooring change as a set and can change back.
+4. **Separate sets:** kitchen units and counters, bathroom fixtures, light fittings, window
+   treatments and picture hooks. A collection replaces a set, never the building.
+5. **One plan per type:** the 16 townhomes share TH-1 and the 9 small homes SH-1 (a kit mirrors
+   with the home). Each block's flats are AP-1 or AP-2.
+6. **The shell is fixed:** outside walls, windows, doors, stairs and the core never change, so
+   the fronts in picture 31 stay as approved whatever is inside.
+
+For January 8 only the shells are built. The rooms, spots and surfaces come with the interiors,
+from Monday January 11, with whoever you choose on December 24.
+
+## 5. The budget (measured at each checkpoint)
+
+| Item | Plan |
+|---|---|
+| **Parts** | About 16,000 in all: townhomes 4,000, small homes 6,300, apartments 3,600, gardens 2,000. One model per home type, copied, so the copies share their meshes |
+| **Lights** | About 40, none casting a shadow |
+| **Planting** | At most 30,000 triangles a lot (the landscaping standard); library trees only, every tree casting shadows |
+| **New generated meshes** | None planned: the Maplewood house kit's pieces, restyled, and the Westbridge textures |
+| **Windows** | Drawn blinds, one shared panel, until the interiors exist, so no empty room shows |
+
+**This is the biggest single addition to Westbridge so far.** Westbridge has about 21,450 parts
+today, and these 35 homes would add about three quarters again. That is why each home type is
+measured as soon as it's built (December 27, 29 and 31), and why the apartments come last. If the
+readings leave no room:
+1. the apartment blocks stay greybox for January 8;
+2. then the backs and sides of the homes lose their framed windows and get one panel a floor
+   instead. The fronts stay as approved.
+
+## 6. What it does
+
+**On January 8** it is a neighbourhood you can walk round: the courtyards, the crescent, every
+stoop, porch, walk and driveway. Doors are closed and nothing is for sale. No gameplay, pay or XP
+changes.
+
+**Later**, with the housing plan (January 3) and the interiors (from January 11), these are the
+homes the player rents or buys: a flat, then a townhome, then a small home.
+
+## 7. Questions for other departments
+
+| Who | Question | By | If not answered |
+|---|---|---|---|
+| World Development | Asks A to D (section 3); the streets' final line and width | Tuesday December 22 | The fallback for B (home 6 to the west side); the lots wait for the streets |
+| World Development | The planting budget for the district | Tuesday December 22 | 30,000 triangles a lot, as in the landscaping standard |
+| Fashion & Lifestyle | An hour on December 20 or 21 for the D4 edit to `Config/Lifestyle` (booked in the save notes) | Monday December 21 | The D4 edit moves to the first free hour after |
+
+Gameplay needs nothing from this plan for January 8.
+
+## 8. The checks
+
+**Before building (on disk):**
+- every lot, driveway and the townhome rows clear of each other and of the streets (the picture
+  tool prints this: no overlaps today);
+- every front yard at least 10 deep, every driveway reaching the asphalt;
+- the step-free routes to flats A1 and B1 and to the accessible parking space.
+
+**After building (in Studio, then a short measuring playtest at the end of Saturday January 2):**
+- the part, light and planting counts against section 5, for each home type as it's finished;
+- walking every stoop, porch, walk and driveway, and driving into every driveway;
+- nothing left of the greybox's sites 27, 28 and 29;
+- the phone check with the other departments' work, as booked.
+
+## 9. The build plan
+
+- **Builder:** `tools/westbridge-build/Residential.luau`. Like the other builders it checks the
+  place id (Grind Line Test only) and uses the shared `WB` and `Stairs` helpers.
+- **Where:** everything in `Workspace.Westbridge.Residential`. One model per home type, copied
+  for each home with its own colours.
+- **What it replaces:** the greybox's grey blocks for sites 27, 28 and 29. These are moved to
+  `ServerStorage.GreyboxReplaced`, not deleted, as with the earlier builds.
+- **Studio turns** (confirmed by Executive Development in the save notes; shared with World
+  Development, one session at a time, each turn claimed and cleared):
+  - **Saturday December 26 and Sunday December 27:** the townhomes.
+  - **Monday December 28 and Tuesday December 29:** the small homes (Gameplay's turn goes first
+    on December 28 if it needs it).
+  - **Wednesday December 30:** no Residential turn.
+  - **Thursday December 31:** the apartment blocks.
+  - **Friday January 1 and Saturday January 2:** the finishing, the gardens and the trees. The
+    measuring playtest and the phone check come at the end of January 2.
+  - Building stops on Sunday January 3.
+- **Each day:** the builder and its checksum go under "Next save" for Executive Development, and
+  the files are committed with explicit paths only.
+- **Not in this build:**
+  - the interiors, furniture spots and Design Kits (from January 11);
+  - `Config/Lifestyle` entries for these homes (they come with the interiors and the housing plan);
+  - prices, buying and renting (the housing plan, January 3);
+  - the park and the corner shop (World Development, site 30).
+
+## 10. Brookhaven: planning sizes for World Development
+
+World Development asked for these by Monday December 21, to lay out Brookhaven's lots. They are
+planning sizes only: Brookhaven's homes are designed later, with the same swappable-interior
+standard (section 4).
+
+| Type | Planning count | Lot | Home | What else is on the lot |
+|---|---|---|---|---|
+| **Estate** | 8 to 12 | about 120 × 160 | about 60 × 44, two storeys | A 3-car garage (about 36 × 24), a pool about 16 × 36 with a paved terrace round it, a front lawn and a back garden |
+| **Executive townhome** | 10 to 14 | 26 × 80 | 26 × 44, three storeys | A garage at the back on a service lane, a small back garden |
+| **Condominium block** | 1 | — | about 120 × 64, six storeys | Built round a pool court, with parking for the residents |
+
+The estates are the top of the housing ladder, so their lots are much bigger than a Westbridge
+small home's. These sizes include the gardens and pools; World Development decides the streets.
