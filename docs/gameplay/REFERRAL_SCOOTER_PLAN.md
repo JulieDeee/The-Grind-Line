@@ -114,8 +114,8 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
   costs $300 at Level 5. A player who earns the scooter early will likely never buy the bike.
   Proposal P5 keeps the bike useful for deliveries.
 - **Earnings:** players get to jobs about 8% faster than on the bike, and faster still than on
-  foot at Levels 1–4. Gameplay checks the effect on earnings per hour; the travel allowance is
-  paid by distance, so it doesn't change.
+  foot at Levels 1–4. Gameplay checks the effect on earnings per hour. Pay is fixed per job (the
+  travel allowance was removed on 2026-12-19), so faster travel only means more jobs an hour.
 
 ---
 
@@ -172,7 +172,7 @@ none today.
 | About Jan 26 | Julie's approval: the look, the ride, the screens | Julie |
 | **Public launch** | The scooter ships switched on. **One day after the game goes public**, Julie publishes the reward banner in Creator Hub, and QA checks the first real referral | Executive Development, Julie, QA |
 
-**Where it fits:** January is also when Levels 13–30 and Brookhaven are built for the Level 30
+**Where it fits:** January is also when Levels 13–30 and Cedarbrook are built for the Level 30
 launch. The scooter takes about a week of each of T&L's and Gameplay's time. If Levels 13–30 run
 late, Executive Development moves the scooter's build later, never the levels. The launch date
 isn't set, so the scooter only has to be ready by then.
@@ -200,7 +200,7 @@ isn't set, so the scooter only has to be ready by then.
 | R1 | **It can't be tested end to end before launch.** Roblox only gives referral data in a public game that's been live a day, and Studio can't produce it | Gameplay's test switch fakes a referred join in Grind Line Test only. QA checks the real thing on launch day, with Julie and a friend |
 | R2 | **Fake accounts** made to earn the scooter | Level 4 for each friend, once per friend, 3 a day, the counts watched after launch (P1–P3) |
 | R3 | **It undercuts the bike** (faster, earlier, free) | No cargo (P5). Gameplay checks the effect on earnings |
-| R4 | **January is full** with Levels 13–30 and Brookhaven | The scooter moves later, never the levels. About a week of T&L's and Gameplay's time each |
+| R4 | **January is full** with Levels 13–30 and Cedarbrook | The scooter moves later, never the levels. About a week of T&L's and Gameplay's time each |
 | R5 | **Marketing & Monetization has no session** | Julie forwards its message (below), or Executive Development starts a session if she prefers |
 | R6 | **Roblox's banner must describe the reward accurately** | Marketing's wording matches the approved rules exactly; Executive Development checks before Julie publishes it |
 | R7 | **Saved data errors** could lose or duplicate a player's credits or the scooter | Counts are saved with retries and never reset by a failed load. Both the referral records and the main save are tested failing (C14), with recovery checked |

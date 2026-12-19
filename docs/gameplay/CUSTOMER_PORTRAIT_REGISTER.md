@@ -28,12 +28,14 @@ ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never 
 
 ## History: the retired photorealistic library
 
-> **RETIRED (Julie, 2026-12-19): do not upload or use any portrait listed here.** After Roblox moderated
-> one of them, Julie is having every customer and resident portrait redone. Nothing in this library,
-> in `customers/` (the old 3D files) or `customers/Portrait Uploads/`, is uploaded or used
+> **RETIRED (Julie, 2026-12-19): do not upload or use any portrait listed here.** After Roblox
+> moderated one of them, nothing in this library or `customers/Portrait Uploads/` is uploaded or used
 > anywhere: not in the game, the store page or the trailer. The 7 asset ids below are not to be used.
-> Until the new portraits exist, the phone shows initials. The Level 11 casting (names, roles,
-> businesses) still stands; only the pictures change.
+> The Level 11 casting (names, roles, businesses) still stands, with Julie's own 11 portraits above.
+>
+> **Maplewood's existing portraits are approved for continued use** (Julie, 2026-12-19 evening): the
+> soft 3D customer and resident portraits already in `Config/NPCs`. They are not replaced. Any single
+> asset that was moderated or isn't cleared stays excluded.
 
 Julie's master library of customer and employer portraits for every district of The Grind Line.
 Kept by Executive Development; Gameplay sets each customer's `portrait` in `Config/NPCs` from the
@@ -47,8 +49,9 @@ asset ids here. Started 2026-12-19.
 - Diverse, distinctive customers.
 - **One face, one character.** A face is never given to two unrelated characters, and two characters
   never share a surname.
-- New customers come from this library. Maplewood's original portraits (the soft 3D style) will be
-  swapped for faces from it later, so everything matches.
+- ~~New customers come from this library. Maplewood's original portraits will be swapped for faces
+  from it later.~~ **Superseded 2026-12-19 (evening):** Maplewood keeps its original portraits, and
+  new customers get portraits Julie makes, registered in "The current set" above.
 
 ## The files
 
