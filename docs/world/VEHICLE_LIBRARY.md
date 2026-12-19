@@ -928,7 +928,8 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   WESTBRIDGE_PERFORMANCE_GUIDE.md through the Motor Row session.
 - **Started 2026-12-18** after your approval of the pickup and of this work. **The before set is
   taken:** the counts, and the playtest measurements (14 vehicles and 17 Motor Row views, Studio
-  after version 80).
+  after version 80). **The after set is taken too** (version 85): the masks and the tow truck's
+  new cab cost nothing measurable; the parked sedan and SUV, the main saving, wait for your choice.
 - **A caution:** on this laptop Studio's playtest is held back by the graphics chip, at about 100 ms
   a frame. The numbers compare before with after; they aren't phone frame rates. Your phone test
   is the real check.
