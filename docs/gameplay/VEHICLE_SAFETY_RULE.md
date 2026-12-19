@@ -12,16 +12,22 @@ vehicle ground ([WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMEN
 These are Commerce Park's truck wells, dock aprons, van lanes and courts, and the academy's court,
 yard, car park and fleet. This is the design, for Julie and T&L to check.
 
-**Built so far** (branch `gameplay/vehicle-safety`, c644daf; not on main or in Studio yet):
-- `Config/VehicleZones`: the zones list (empty until T&L checks the first ones), the margin, today's
-  and the planned kinds, and the pure functions: overlap, the zones an area touches, busy, whether
-  an area's zones are all checked, and what's wrong with a list.
+**Built so far** (branch `gameplay/vehicle-safety`, c644daf and a1124c7; not on main or in Studio
+yet):
+- `Config/VehicleZones`: the zones list (empty until T&L checks the first ones), the margin, the
+  game's own vehicle kinds, an optional list of library models, and the pure functions: overlap,
+  the zones an area touches, busy, whether an area's zones are all checked, and what's wrong with a
+  list.
 - `VehicleSafetyService`: busy zones from `DrivingService.rides()` and ridden bikes, or a booking.
   A zone counts as clear only after 5 s clear. It has `isBusy`, `anyBusy`, `onChange`, `book` and
   `release`. If the list has a problem, every zone counts as busy. Nothing goes on the Player.
   With no zones listed, it does nothing.
 - Tests: 322 pass. Still to build: the zones themselves, the call check, the pause in each job, and
   the first releases (section 5).
+- **When it can go into Studio:** after the driving fix is published. `DrivingService.rides()` is
+  on disk only, on purpose: Studio keeps the driving fix's DrivingService so the fix publishes with
+  nothing from Level 11 (Julie). T&L puts the new DrivingService into Studio then, or says yes to
+  Gameplay doing it.
 
 ## What moves today, and later (T&L's facts, 2026-12-19)
 
@@ -36,8 +42,11 @@ yard, car park and fleet. This is the design, for Julie and T&L to check.
   run on its court, lanes, pad and docks.
 - **The server already knows every vehicle that can move:** DrivingService has each ride and who's
   seated in it, VehicleService each ridden bike. The vehicle library gives each base model a
-  `kind` (Bicycle, Pickup, and later Van, BoxTruck, DayCab) and a `class` (Personal,
-  Commercial).
+  `kind` (`Config/Vehicles.Kind`: Bicycle, Motorcycle, Car, Pickup, Luxury or Commercial) and a
+  `class` (Personal or Commercial). The planned vans, box trucks and day cabs are library base
+  models of kind Commercial, not kinds of their own (T&L).
+- **A parked bike isn't counted,** only a ridden one. The bike's parking already refuses work areas
+  (2 studs' clearance from any `WorkArea`, T&L).
 
 ## The rule in one line
 
@@ -50,14 +59,22 @@ area is clear. A delivery or course never waits for a cleaning job.
 ### 1. Vehicle zones (config, `Config/VehicleZones`)
 
 Every piece of vehicle ground is a named box: x0..x1, z0..z1 and a height range. The boxes come
-from the builders' coordinates in World's, Executive Development's and T&L's audits. Each zone
+from the builders' coordinates in World's, Executive Development's and T&L's audits. **A box covers
+the vehicles' swept path, not just the paving** (T&L): where a rig swings across a whole street at
+a gate or corner (the academy's gate 2 and corner G), and the docks' backing approach. Each zone
 has:
-- **`uses`:** what it's for: a dock, a drive, a lane, a car park aisle, a course;
-- **`kinds`:** the vehicle kinds that may use it, now and later. A truck well: Bicycle, Van,
-  BoxTruck, DayCab. The academy's skills pad: Pickup, Van, BoxTruck, DayCab;
-- **`margin`:** how far around the box still counts, 3 studs unless T&L sets another.
+- **`uses`:** what it's for: a dock, a drive, a lane, a car park aisle, a court, a course;
+- **`kinds`:** the vehicle kinds that use it, now and later, from `Config/Vehicles.Kind`. A truck
+  well: Bicycle and Commercial. The academy's skills pad: Pickup and Commercial. **This is for
+  checking only. Presence ignores kind:** any ride or ridden bike in the box makes it busy, since a
+  pickup in a truck well is as much in a worker's way as a truck;
+- **`ids`** (optional): if a zone ever needs some models of a kind but not others, say vans but not
+  rigs, it lists library model names instead of a new kind;
+- **`margin`:** how far around the box still counts, 3 studs unless T&L sets another. 3 is enough
+  where the box already covers the approach.
 
-T&L checks each zone's box and kinds. That's the "verified as safe" step for the zone (section 4).
+T&L checks each zone's box, kinds and margin against the builders and against how the vehicles
+actually move. That's the "verified as safe" step for the zone (section 4).
 
 ### 2. Each held assignment names its zones
 
@@ -98,9 +115,10 @@ through the job's own messages (no new replicated player data, per the attribute
   - **Never a failure or a penalty:** a pause never cancels, fails or costs a star.
   - **A long pause** (proposal for Julie): after 2 minutes paused, the worker may hand the job back
     with no star lost, for the work done so far or none (her call). Nothing else changes about pay.
-- **The vehicle side** (T&L's, later): a driver entering a zone where someone is working could get
-  a warning, or a walking-pace limit. That's T&L's call. The worker's job pausing comes first, and
-  doesn't depend on it.
+- **The vehicle side** (T&L's, later): T&L leans towards a notice on the driver's screen when
+  entering a zone where someone is working ("Someone's working here: take it slowly"), and no hard
+  speed limit yet. T&L decides when vans and trucks are designed. The worker's job pausing comes
+  first, and doesn't depend on it.
 
 ### 5. Releasing a held assignment
 
@@ -122,7 +140,7 @@ Released is a field on the assignment, so the tests can hold that nothing unrele
 |---|---|---|
 | What makes a zone busy | a ridden bike, a tester's pickup, any parked ride | the same, plus every van and truck, which are DrivingService rides |
 | Bookings | none | truck deliveries book their dock; the academy's courses book their lanes and pad |
-| What changes in this rule | — | nothing: new zones or kinds go in the config, and new jobs call `book` |
+| What changes in this rule | — | nothing: new zones go in the config, new models are kind Commercial, and new jobs call `book` |
 
 ## Can some held jobs go earlier? (Executive Development's question)
 
@@ -145,13 +163,13 @@ waits only for its zones and its Studio check (section 5).
 ## What T&L is asked for
 
 1. **Check the zones:** each zone's box, kinds and margin, starting with the academy's (from your
-   audit) and Commerce Park's wells and lanes.
+   audit) and Commerce Park's wells and lanes. T&L is ready for Gameplay's draft.
 2. **A read-only list of rides:** done. T&L added `DrivingService.rides()` (e201ae7): every
    vehicle out, seated or parked, with its kind, class and whole box. A bike's place comes from
    `VehicleService.isRiding` and the rider's character.
-3. **Later, when vans and trucks drive:** their jobs call `VehicleSafety.book` for their dock or
-   course zone. Decide on the vehicle side's warning or speed limit in an active work zone (your
-   call).
+3. **Later, when vans and trucks drive:** their jobs call `VehicleSafetyService.book` for their
+   dock or course zone. The driver's notice or speed limit in an active work zone is T&L's call
+   then (its lean: a notice, no hard limit).
 
 ## For Julie
 
