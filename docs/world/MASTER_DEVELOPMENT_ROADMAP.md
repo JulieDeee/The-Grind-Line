@@ -495,6 +495,13 @@ standards agreed with Residential.
   - **Also live in version 87** (found by Dept 12): PlayerDataService.update rewrites the Player's attributes after every change. On a full Player that can throw, so a job completion or a purchase stops after its data change has already been applied.
     - **The Robux wallpaper receipt:** goes through it. It can't grant twice, but it may never be acknowledged.
     - **The fix:** Gameplay makes those writes unable to throw, first in its next Studio turn.
+  - **Gameplay's fix** (499f723 on gameplay/reconcile, 319 tests; not in Studio yet):
+    - **What filled the Player:** a full save came to about 1,281 bytes. Two groups nothing read were most of it: `Equip_` (460) and `SkillXP_` (268). They're no longer written.
+    - **After it:** the worst case is 553 bytes on the server and 754 on a player's own copy.
+    - **No more refused writes stopping anything:** Player writes go through `Util/PlayerAttributes.set`, which can't throw. So a job completion or a purchase can no longer stop midway.
+    - **The budget is in code,** with a test that fails on any unlisted name or a worst case over 896 bytes.
+    - **The rule** is in [PLAYER_ATTRIBUTE_BUDGET.md](../gameplay/PLAYER_ATTRIBUTE_BUDGET.md) (ff907b9): a new Player attribute needs Gameplay's agreement through Executive Development.
+    - **Fashion** moves its notes into a "Threads" Folder. **T&L** may guard `DrivingRole`.
   - **The phone:** writes nothing on the Player.
   - Every department has the rule (Executive Development, 2026-12-19).
 - **Julie on version 87 until then:** skip the pickup steps. If she's stuck, Reset Character gets her out.
