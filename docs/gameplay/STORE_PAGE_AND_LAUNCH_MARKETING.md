@@ -89,9 +89,13 @@ on December 20–23. There's no pink anywhere.
 - **Captures:** the game shows the old green (`#10B981`) until the new kit is in, about
   December 24–31. Captures for the thumbnails and the trailer come once the Levels 1–30 look is
   settled (section 9), so they'll show the new colours.
-- **Characters' portraits:** where a thumbnail or the trailer shows a customer's portrait (T1, and
-  the trailer's first shot), it's from Julie's photorealistic portrait library: head and
-  shoulders on a grey background, the game's standard for customers since 2026-12-19.
+- **Characters' portraits:** after a Roblox moderation action on one portrait (2026-12-19), Julie
+  is having every customer and resident portrait redone.
+  - **The current library (`customers/New Customers`) is never used** in a thumbnail, the trailer,
+    the icon or anything else that's uploaded.
+  - T1 and the trailer's first shot show a customer's portrait, so they're captured **only once
+    the new set is in the game**. That's one more step before the thumbnails are final (7.2).
+  - The other thumbnails and shots show no portrait, so they don't wait.
 
 ---
 
@@ -171,7 +175,7 @@ all in the game.
 
 | # | The journey | What Julie captures | Edit prompt (before the common text) | Alt text |
 |---|---|---|---|---|
-| **T1** | **Humble beginnings: the call** | Morning on Oak Ln outside the studio. The phone open on an incoming customer call, with the customer's portrait, the avatar in plain starter clothes | Make it an early golden-hour morning with dew-fresh grass and soft sunbeams between the maple trees. The phone screen stays sharp and bright | A player's phone ringing with a customer's job on a sunny small-town street |
+| **T1** | **Humble beginnings: the call** | Morning on Oak Ln outside the studio. The phone open on an incoming customer call, with the customer's portrait (from the new set only, section 2), the avatar in plain starter clothes | Make it an early golden-hour morning with dew-fresh grass and soft sunbeams between the maple trees. The phone screen stays sharp and bright | A player's phone ringing with a customer's job on a sunny small-town street |
 | **T2** | **The first jobs** | Mowing a lawn on Oak Ln with stripes showing, the mower in frame. A dog walk with three dogs passing on the sidewalk in the background, if it can be caught | Bright summer midday, deep green lawn stripes, fresh-cut-grass sparkle in the air | A player mowing a lawn while another walks three dogs past the houses |
 | **T3** | **Career success** | The Pro Pressure Washer cleaning a driveway, a clean stripe through the dirt. Or the Westbridge academy yard with its trucks [check what launches] | Late afternoon, the clean stripe gleaming, water spray catching the sun | A player using a professional pressure washer on a driveway |
 | **T4** | **Business ownership** | The player's own business: its sign, its van, a worker. **Waits for business ownership to be built**. Until then, Motor Row or Commerce Park with a work van | Confident afternoon light on the storefront, the van clean and bright | A player outside their own business with its work van |
@@ -207,7 +211,7 @@ banner render in 16:9 (scooter doc, 2.1).
 
 | # | Time | Shot | Camera | Caption (optional) |
 |---|---|---|---|---|
-| 1 | 0–3 s | The phone rings in the morning; the customer's portrait | Close on the phone, the street soft behind | *Answer the call* |
+| 1 | 0–3 s | The phone rings in the morning; the customer's portrait (the new set only, section 2) | Close on the phone, the street soft behind | *Answer the call* |
 | 2 | 3–7 s | The avatar steps out of the studio onto Oak Ln and accepts | Follow from behind, low | – |
 | 3 | 7–11 s | Mowing stripes; cut to a three-dog walk | Side tracking; overhead | – |
 | 4 | 11–14 s | Paid: the Wallet line; the level-up card | Close on the phone | *Level up* |
@@ -346,7 +350,7 @@ Marketing brings each one when it's ready, not on a set date.
 | **With the monetization proposal** | The brand position, the line and the description draft (sections 2 and 3) |
 | **With the monetization proposal** | The icon concept (I-A, I-B or I-C) |
 | **With Julie's naming decisions** (Executive Development) | Brookhaven and Keystone Foods in marketing (section 8) |
-| **Once the Levels 1–30 look is settled** | The six thumbnails' scenes. Julie captures and generates them |
+| **Once the Levels 1–30 look is settled** (and, for T1, once the new portraits are in) | The six thumbnails' scenes. Julie captures and generates them |
 | **L − 7** (7.2) | The Opening Day event, a Roblox group or not, and the update texts |
 | **After launch week** | Whether to spend on Ads Manager, and how much |
 
