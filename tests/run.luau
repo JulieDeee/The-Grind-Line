@@ -1042,7 +1042,7 @@ test("Level 11: a customer is only ever Mr., Mrs. or Ms. and their surname (Juli
 			table.insert(words, w)
 		end
 		surnames[words[#words]] = true
-		if #words > 1 and not words[1]:find("%.$") and words[1] ~= "Miss" then
+		if #words > 1 and not words[1]:find("%.$") then
 			firstNames[words[1]] = true -- (a name written without a title, e.g. a Maplewood one)
 		end
 	end
@@ -1055,7 +1055,7 @@ test("Level 11: a customer is only ever Mr., Mrs. or Ms. and their surname (Juli
 					break
 				end
 				local before = text:sub(math.max(1, i - 5), i - 1)
-				local titled = before:find("Mrs%. $") or before:find("Mr%. $") or before:find("Ms%. $") or before:find("Miss $")
+				local titled = before:find("Mrs%. $") or before:find("Mr%. $") or before:find("Ms%. $")
 				local business = text:sub(j + 1, j + 7) == " Lumber" -- Sawyer Lumber, the business
 				eq(titled ~= nil or business, true, `{where}: "{name}" with its title`)
 				at = j + 1
@@ -1074,16 +1074,44 @@ test("Level 11: a customer is only ever Mr., Mrs. or Ms. and their surname (Juli
 			end
 		end
 	end
+	-- every customer, Maplewood's included (Ms. Shah, Ms. Reed and Ms. Harper, 2026-12-19): no
+	-- first name and no "Miss"
 	for id, npc in NPCs do
-		if npc.district == "Westbridge" then
-			eq(npc.displayName:match("^Mrs?%. %u%a+$") ~= nil or npc.displayName:match("^Ms%. %u%a+$") ~= nil, true, `{id}: "{npc.displayName}"`)
-			walk(npc.lines, id)
-			walk(npc.needs, id)
-		end
+		eq(
+			npc.displayName:match("^Mrs?%. %u%a+$") ~= nil or npc.displayName:match("^Ms%. %u%a+$") ~= nil,
+			true,
+			`{id}: "{npc.displayName}"`
+		)
+		walk(npc.lines, id)
+		walk(npc.needs, id)
 	end
 	check(Texts.WESTBRIDGE_WELCOME.text, "the welcome")
 	for _, entry in Texts.WESTBRIDGE_INTROS do
 		check(entry.text, `the introduction of {entry.about[1]}`)
+	end
+	for id, text in Texts.INTROS do
+		check(text, `the introduction of {id}`)
+	end
+	-- the first names and titles these three used to have
+	local said = {}
+	local function collect(value: any)
+		if type(value) == "string" then
+			table.insert(said, value)
+		elseif type(value) == "table" then
+			for _, v in value do
+				collect(v)
+			end
+		end
+	end
+	for _, npc in NPCs do
+		table.insert(said, npc.displayName)
+		collect(npc.lines)
+		collect(npc.needs)
+	end
+	collect(Texts.INTROS)
+	local all = table.concat(said, "\n")
+	for _, old in { "Priya", "Miss " } do
+		eq(all:find(old, 1, true), nil, `nobody is called "{old}" any more`)
 	end
 end)
 
@@ -1229,6 +1257,46 @@ test("Studio's version 5 start: the 5 -> 6 update runs on it and changes nothing
 	local a2 = load:find("Migrations.run(profile.Data", 1, true)
 	eq(a1 ~= nil and a2 ~= nil and a1 < a2, true, "Studio only, before the update")
 	eq(src:find("ServerStorage:GetAttribute(V5Start.ATTRIBUTE)", 1, true) ~= nil, true, "from ServerStorage's attribute")
+end)
+
+test("Studio's made-up receipts and refused save: what they read, and only in Studio (QA, 2026-12-19)", function()
+	local fs = require("@lune/fs")
+	local StudioReceipt = require("../src/server/Data/StudioReceipt")
+	local s = StudioReceipt.parse("send") :: any
+	eq(s ~= nil and s.id == nil and s.twice == false and s.leave == false, true, "send: the defaults")
+	s = StudioReceipt.parse("") :: any
+	eq(s ~= nil and s.product == nil and s.wallpaper == nil, true, "nothing: the defaults too")
+	s = StudioReceipt.parse("id=a1 wallpaper=VinylFire twice leave") :: any
+	eq(s.id == "a1" and s.wallpaper == "VinylFire" and s.twice and s.leave, true, "every word")
+	s = StudioReceipt.parse("product=12345 user=99") :: any
+	eq(s.product == 12345 and s.user == 99, true, "a product and a player by number")
+	eq(StudioReceipt.parse("product=abc"), nil, "a product must be a number")
+	eq(StudioReceipt.parse("user=-3"), nil, "so must a player")
+	eq(StudioReceipt.parse("id=has space"), nil, "an id is one word")
+	eq(StudioReceipt.parse("id=" .. string.rep("x", 41)), nil, "at most 40 characters")
+	eq(StudioReceipt.parse("id=a;b"), nil, "letters, digits, - and _ only")
+	eq(StudioReceipt.parse("wallpaper=VinylFire product=1"), nil, "not both")
+	eq(StudioReceipt.parse("refund"), nil, "an unknown word")
+	eq(StudioReceipt.parse(5), nil, "not text")
+	eq(#StudioReceipt.summary(string.rep("y", 40), "NotProcessedYet", 12.34) <= 50, true, "the summary fits 50")
+	eq(StudioReceipt.summary("a1", "PurchaseGranted", 0.42), "a1: PurchaseGranted 0.4s", "the summary")
+	-- wired only in Studio: DevService connects it after its IsStudio return, and the refused save
+	-- is read only when IS_STUDIO
+	local dev = fs.readFile("src/server/Services/DevService.luau")
+	local start = dev:find("function DevService.Start()", 1, true) :: number
+	local gate = dev:find("if not RunService:IsStudio() then\n\t\treturn\n\tend", start, true)
+	local watch = dev:find("GetAttributeChangedSignal(StudioReceipt.ATTRIBUTE)", 1, true)
+	eq(gate ~= nil and watch ~= nil and watch > (gate :: number), true, "the receipts are connected after the Studio check")
+	eq(dev:find("GetAttributeChangedSignal(StudioReceipt.SAVE_FAIL)", 1, true) ~= nil, true, "and the refused save's note")
+	eq(dev:find("WallpaperService.processReceipt, receipt", 1, true) ~= nil, true, "through the game's own handler")
+	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
+	eq(
+		pds:find("if IS_STUDIO and ServerStorage:GetAttribute(StudioReceipt.SAVE_FAIL) == true then", 1, true) ~= nil,
+		true,
+		"PlayerDataService reads StudioSaveFail only in Studio"
+	)
+	local _, reads = pds:gsub("StudioReceipt%.", "")
+	eq(reads, 1, "and only there")
 end)
 
 test("the testers' save shortcut is hidden while seated in a vehicle (QA's driving retest, finding 2)", function()
@@ -7193,7 +7261,7 @@ test("messages 7.4: introductions come once, only when the customer is really re
 	eq(m.kind, "NewCustomer", "an introduction")
 	eq(
 		m.text,
-		"Hello! I'm Harper, the owner of Threads on Main Street. I hear you've been doing some excellent work around Maplewood.",
+		"Hello! I'm Ms. Harper, the owner of Threads on Main Street. I hear you've been doing some excellent work around Maplewood.",
 		"her words"
 	)
 	eq(m.button and m.button.Kind, "Directions", "directions to Threads")

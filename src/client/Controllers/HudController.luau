@@ -1018,9 +1018,11 @@ function HudController.Start()
 			return
 		end
 		hud.tracker.Visible = false
+		-- Under "JOB COMPLETE", so the job's own name reads right whatever it is: "Mrs. Becker's
+		-- storefront windows", "Mr. Brooks's fence painting".
 		hud.rewardTitle.Text = if npc
-			then `{npc.displayName}'s {string.lower(def.displayName)} is done`
-			else `{def.displayName} is done`
+			then `{npc.displayName}'s {string.lower(def.displayName)}`
+			else def.displayName
 		local pay = tonumber(r.pay) or 0
 		local tip = tonumber(r.tip) or 0
 		hud.rewardPay.Text = `+{Format.cash(tonumber(r.total) or pay + tip)}`

@@ -58,6 +58,13 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
          not The Grind Line's.
        - Gameplay reads `game.GameId` and the prompt's exact words at its next Studio turn,
          without tapping Buy.
+       - **Read in Studio (Gameplay, slot 2a, 2026-12-19): the prompt does open.** `game.GameId`
+         is 10787583601 (Grind Line Test), yet Buy on Amp Stack (product 3745422566, The Grind
+         Line's) opened Studio's own sheet: "Buy item", "Wallpaper: Amp Stack", 5 Robux, "This is a
+         test purchase. Your account will not be charged.", and a Buy button. From that place, Roblox's
+         product info for Vinyl Fire (3745422413) also reads "Wallpaper: Vinyl Fire", 5 Robux, for
+         sale. Buy wasn't tapped and the sheet was closed, so whether the test purchase completes is
+         still unknown.
      - **(b) Test products in Grind Line Test's universe,** used only by the test copy. That's
        Gameplay's work.
        - On Grind Line Test, each purchase spends 5 of your real Robux.
@@ -85,9 +92,9 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
    while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
    print(if n < 60 then `QA fill (server): refused after {n} more` else "QA fill (server): no refusal by 60")
    ```
-   - With the fix, a well-used save (`"xp=4000 full"`) has 19 Player attributes: about 430 bytes by
-     Roblox's own count (486 by the budget's estimate), so about 600 bytes are free (Gameplay, in
-     Studio).
+   - With the fix, a well-used save (`"xp=4000 full"`) has 17 Player attributes: about 375 bytes by
+     Roblox's own count (427 by the budget's estimate), so about 650 bytes are free (Gameplay, in
+     Studio, slot 2a). Fashion's Wearing moved to the character (7518f07), which has 2.
    - The fill takes the rest, so every new attribute is refused: the worst case. A real save has
      room, so an old value on the phone (G6, G8) shows only on a Player filled on purpose like this.
    - The filler isn't saved, and the play's save is gone when it stops.
@@ -103,7 +110,8 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
      the game's own handler, for the first Robux wallpaper the player doesn't own, with a new
      purchase id. The game clears the attribute once read, so the same words can be sent again.
      Extra words:
-     - `id=g1`: the purchase id. The same id again resends it;
+     - `id=g1`: the purchase id. The same id again resends it, for the same player and product
+       (fixed in slot 2a: before, a resend naming only the id picked the next unowned wallpaper);
      - `wallpaper=<id>`, or `product=<number>` for a product that isn't a wallpaper;
      - `user=<number>`: the receipt's PlayerId, for someone not in the server;
      - `twice`: the same receipt twice at once;
@@ -162,14 +170,14 @@ unless the row says otherwise.
 | Row | Studio (Gameplay, full save) | Grind Line Test (you) | Notes |
 |---|---|---|---|
 | X1 The repair build alone | – | ⏳ | |
-| G1, J2 Acknowledgement | ⏳ | ⏳ | |
-| G2 Retry | ⏳ | – (J5) | |
-| G3, J3, J4 No duplicates | ⏳ | ⏳ | |
-| G4, J5 No lost purchases, disconnecting | ⏳ | ⏳ | |
+| G1, J2 Acknowledgement | ✅ | ⏳ | G1: PurchaseGranted once the save held it; Vinyl Fire owned and in use; one "Vinyl Fire is yours. It's on your phone now." |
+| G2 Retry | ✅ | – (J5) | (a) No answer during 30 s of refused saves; PurchaseGranted 0.4 s after clearing, owned once, one message. (b) PurchaseGranted at once, no second message. (c) NotProcessedYet, nothing changed. (d) NotProcessedYet, with "a receipt for an unknown product 1" |
+| G3, J3, J4 No duplicates | ✅ | ⏳ | (a) PurchaseGranted each time; each id in the save once; Vinyl Fire's bought-at time unchanged. (b) Two PurchaseGranted answers, one grant, one message. (c) "You already own this wallpaper", no prompt. Three messages in all, one per grant |
+| G4, J5 No lost purchases, disconnecting | ✅ | ⏳ | NotProcessedYet after 10.1 s; "g4: still waiting when tragic_alec left; the save released now holds the grant" |
 | J4 Ownership after rejoining | – | ⏳ | |
-| G5, G6 Cash purchases | ⏳ | – | |
-| G7, G8, J6 Jobs and settings on a full save | ⏳ | ⏳ | |
-| G9, J7 Logs | ⏳ | ⏳ | |
+| G5, G6 Cash purchases | ✅ | – | G5: leaving at once (twice) gave none of it ($2,500, not owned, no Bank entry); leaving straight after the server's buy gave all of it ($2,200, owned, one entry). G6: Paint Splash ($300) and the Urban Living Industrial Table Clock ($25): each taken once ($2,500 → $2,200 → $2,175), owned, one Bank entry each, answered in 0.4 s and 0.2 s; the HUD's cash counts down at once |
+| G7, G8, J6 Jobs and settings on a full save | ✅ | ⏳ | G7, at 100%: Mr. Collins's windows +$150 +55 XP, Mrs. Becker's storefront windows +$378 +125 XP, Mr. Dawson's forecourt wash +$450 +150 XP, Mr. Ortiz's frontage leaves +$378 +125 XP, which reached Level 12 (the XP before it was set by script to 10 short). Each landed once with its card; the HUD shows "Level 12 · MAX"; the next call rang. G8: all six settings and each invite choice switched and back within 0.2 s on the filled Player; none snapped back; the save matches |
+| G9, J7 Logs | ⚠️ | ⏳ | L1 none. L3 none (no new attribute was needed, so the fill caused no warning). No error from WallpaperService, PlayerDataService or a job service. **L2 fails, from the map, not this fix:** at Play start, "Removed invalid attribute" for FirstUsed, About, Trades, Events and Source on SawyerToilet, SawyerVanity, TradeWrench, TradeToolbox, CMToolChest, CMAirCompressor, CMTruckTyre, EventBanquetChair, FloodPole1–4 and TCSignAccessibleParking. Some are over 50 characters (FloodPole About 115), but some aren't (SawyerToilet FirstUsed 48). Also, before this fix: "rbxassetid://203785492 … Asset type does not match requested type", 3 times |
 
 **Not resolved until every Studio row passes, then your rows.** No publication is authorized by
 this check: you decide when to publish.

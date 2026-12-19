@@ -24,7 +24,7 @@ Groceries.COUNTER = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }
 -- work area), so a shop's windows and sidewalk can still be worked; a grocery order still holds
 -- the customer's whole property (one at a time).
 --   * Hartwell Hardware: Mr. Wilson's orders, a taped cardboard box, to a house in Maplewood.
---   * Threads: Miss Harper's orders, a boutique shopping bag, to a house in Maplewood.
+--   * Threads: Ms. Harper's orders, a boutique shopping bag, to a house in Maplewood.
 --   * (Level 11) Westbridge's businesses: one Standard package from a counter to another shop's
 --     counter (`drops`), most of them from Westbridge to Maplewood. Westbridge's counters are given
 --     as a spot on the floor in front of them (`at`): their service points share one name, so a

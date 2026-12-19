@@ -35,6 +35,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
 local Inventory = require(script.Parent.Parent.Data.Inventory)
 local SaveKeys = require(script.Parent.Parent.Data.SaveKeys)
+local StudioReceipt = require(script.Parent.Parent.Data.StudioReceipt)
 local Template = require(script.Parent.Parent.Data.Template)
 local TesterStart = require(script.Parent.Parent.Data.TesterStart)
 local V5Start = require(script.Parent.Parent.Data.V5Start)
@@ -451,6 +452,13 @@ function PlayerDataService.confirmSaved(player: Player, check: (saved: any) -> b
 		return true
 	end
 	while profile:IsActive() do
+		-- (2026-12-19) Studio only, for QA's purchase checks: the DataStore refusing on purpose
+		-- (ServerStorage's StudioSaveFail, Data/StudioReceipt). Nothing counts as saved until it's
+		-- cleared; the published game never reads it.
+		if IS_STUDIO and ServerStorage:GetAttribute(StudioReceipt.SAVE_FAIL) == true then
+			task.wait(10)
+			continue
+		end
 		local last = profile.LastSavedData
 		profile:Save()
 		if profile.LastSavedData == last then

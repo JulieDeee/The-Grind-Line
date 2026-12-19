@@ -141,12 +141,12 @@ local NPCs: { [string]: NPCDef } = {
 				"Hi, it's Mr. Alvarez from Oak Lane. I hear you do {work}. {need} Interested?",
 			},
 			returning = {
-				"Hey, it's Alvarez again! {last} looked great last time. {need}",
+				"Hey, it's Mr. Alvarez again! {last} looked great last time. {need}",
 				"Hey! You helped me with {last} before, right? {need} Can you swing by?",
 			},
 			regular = {
 				"Hey, my go-to helper! {need} You know the drill.",
-				"Alvarez here. Between soccer practice and work, I'd be lost without you. {need}",
+				"Mr. Alvarez here. Between soccer practice and work, I'd be lost without you. {need}",
 			},
 		},
 		needs = {
@@ -175,7 +175,7 @@ local NPCs: { [string]: NPCDef } = {
 	},
 	Priya = {
 		id = "Priya",
-		displayName = "Priya Shah",
+		displayName = "Ms. Shah",
 		portrait = "rbxassetid://123682519627101",
 		kind = "Homeowner",
 		address = "14 Oak Ln",
@@ -188,15 +188,15 @@ local NPCs: { [string]: NPCDef } = {
 		lines = {
 			first = {
 				"Hi! Mrs. Henderson gave me your number. She says you do careful {work}. {need}",
-				"Hello, this is Priya on Oak Lane. Do you do {work}? {need}",
+				"Hello, this is Ms. Shah on Oak Lane. Do you do {work}? {need}",
 			},
 			returning = {
-				"Hi, it's Priya! {last} still looks spotless from last time. {need}",
+				"Hi, it's Ms. Shah! {last} still looks spotless from last time. {need}",
 				"Hello again! I was really happy with {last}. {need}",
 			},
 			regular = {
 				"Hi! You're the only one I call now. {need}",
-				"Priya here. I know you'll do it right. {need}",
+				"Ms. Shah here. I know you'll do it right. {need}",
 			},
 		},
 		needs = {
@@ -229,11 +229,11 @@ local NPCs: { [string]: NPCDef } = {
 				"Hello. I was told you're looking for {work}. {need} Could you come by?",
 			},
 			returning = {
-				"Brooks again. You did a fine job on {last}. {need}",
+				"Mr. Brooks again. You did a fine job on {last}. {need}",
 				"It's Mr. Brooks. {last} still looks good. {need} Same deal as before?",
 			},
 			regular = {
-				"Brooks here. You're the most dependable kid on the block. {need}",
+				"Mr. Brooks here. You're the most dependable kid on the block. {need}",
 				"It's me again. Wouldn't call anybody else. {need}",
 			},
 		},
@@ -404,12 +404,12 @@ local NPCs: { [string]: NPCDef } = {
 				"Hi! Do you do {work}? {need}",
 			},
 			returning = {
-				"Hey, it's Kim! {last} looked amazing in my photos. {need}",
+				"Hey, it's Ms. Kim! {last} looked amazing in my photos. {need}",
 				"Hey again! {last} still looks great. {need}",
 			},
 			regular = {
 				"Hey! My favorite helper. {need}",
-				"It's Kim, back from another trip! {need}",
+				"It's Ms. Kim, back from another trip! {need}",
 			},
 		},
 		needs = {
@@ -486,11 +486,11 @@ local NPCs: { [string]: NPCDef } = {
 				"Hey! Quick call from the hospital. Do you do {work}? {need}",
 			},
 			returning = {
-				"It's Davis. {last} saved me last time. {need}",
+				"It's Mr. Davis. {last} saved me last time. {need}",
 				"Hey again! You did {last} so fast. {need}",
 			},
 			regular = {
-				"Davis here, on another double. You're the best. {need}",
+				"Mr. Davis here, on another double. You're the best. {need}",
 				"It's me. I don't know what I'd do without you. {need}",
 			},
 		},
@@ -507,7 +507,7 @@ local NPCs: { [string]: NPCDef } = {
 	},
 	Reed = {
 		id = "Reed",
-		displayName = "Miss Reed",
+		displayName = "Ms. Reed",
 		portrait = "rbxassetid://125129656749237",
 		kind = "Apartment",
 		address = "Maplewood Apts 2B",
@@ -519,16 +519,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hi! This is Miss Reed in 2B. A neighbor said you do {work}. {need}",
+				"Hi! This is Ms. Reed in 2B. A neighbor said you do {work}. {need}",
 				"Hello! I got your name for {work}. {need} I'll have cookies ready.",
 			},
 			returning = {
-				"Miss Reed again! {last} came out so nice. {need}",
+				"Ms. Reed again! {last} came out so nice. {need}",
 				"Hi again! I was really happy with {last}. {need}",
 			},
 			regular = {
 				"Hi! I baked banana bread and saved you some. {need}",
-				"It's Miss Reed. You're always so thorough. {need}",
+				"It's Ms. Reed. You're always so thorough. {need}",
 			},
 		},
 		needs = {
@@ -563,16 +563,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hello! Russo here, from Maple Market. Everybody says you do good {work}. {need}",
+				"Hello! Mr. Russo here, from Maple Market. Everybody says you do good {work}. {need}",
 				"Hi, this is Mr. Russo at the market. I need help with some {work}. {need}",
 			},
 			returning = {
-				"Russo again! My customers noticed {last}. {need}",
-				"Hey, it's Russo! Great work on {last}. {need}",
+				"Mr. Russo again! My customers noticed {last}. {need}",
+				"Hey, it's Mr. Russo! Great work on {last}. {need}",
 			},
 			regular = {
-				"My favorite helper! Russo here. {need} There's a peach in it for you.",
-				"It's Russo. You're practically staff now! {need}",
+				"My favorite helper! Mr. Russo here. {need} There's a peach in it for you.",
+				"It's Mr. Russo. You're practically staff now! {need}",
 			},
 		},
 		needs = {
@@ -605,16 +605,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hey! Cooper from Spoke & Pedal. I heard you're the one to call for {work}. {need}",
+				"Hey! Mr. Cooper from Spoke & Pedal. I heard you're the one to call for {work}. {need}",
 				"Hey, it's Mr. Cooper at the bike shop. You do {work}, right? {need}",
 			},
 			returning = {
-				"Cooper again! {last} looked sharp. {need}",
+				"Mr. Cooper again! {last} looked sharp. {need}",
 				"Hey! {last} still looks great. {need}",
 			},
 			regular = {
-				"Hey, it's Cooper. You're the best on the block. {need}",
-				"Cooper here. You know the shop by now. {need}",
+				"Hey, it's Mr. Cooper. You're the best on the block. {need}",
+				"Mr. Cooper here. You know the shop by now. {need}",
 			},
 		},
 		needs = {
@@ -626,7 +626,7 @@ local NPCs: { [string]: NPCDef } = {
 	},
 	Harper = {
 		id = "Harper",
-		displayName = "Miss Harper",
+		displayName = "Ms. Harper",
 		portrait = "rbxassetid://98753071207666",
 		kind = "Business",
 		address = "Threads",
@@ -644,15 +644,15 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hello! This is Miss Harper at Threads. I'm told your {work} is excellent. {need}",
-				"Hi, Miss Harper from Threads. I need someone careful for {work}. {need}",
+				"Hello! This is Ms. Harper at Threads. I'm told your {work} is excellent. {need}",
+				"Hi, Ms. Harper from Threads. I need someone careful for {work}. {need}",
 			},
 			returning = {
-				"Miss Harper again. Customers complimented {last}. {need}",
+				"Ms. Harper again. Customers complimented {last}. {need}",
 				"Hello again! {last} was just right. {need}",
 			},
 			regular = {
-				"It's Miss Harper. I won't trust anyone else with the shop now. {need}",
+				"It's Ms. Harper. I won't trust anyone else with the shop now. {need}",
 				"Hi, it's me! You always make the shop look its best. {need}",
 			},
 		},
@@ -691,16 +691,16 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hello there. Wilson, from Hartwell Hardware. I hear you do good {work}. {need}",
+				"Hello there. Mr. Wilson, from Hartwell Hardware. I hear you do good {work}. {need}",
 				"Hi, this is Mr. Wilson at the hardware store. I could use a hand with some {work}. {need}",
 			},
 			returning = {
-				"Wilson again. {last} held up nicely. {need}",
+				"Mr. Wilson again. {last} held up nicely. {need}",
 				"Hello again. Folks noticed {last}. {need}",
 			},
 			regular = {
-				"It's Wilson. You work like a pro, so I call you first. {need}",
-				"Wilson here. You know how I like it by now. {need}",
+				"It's Mr. Wilson. You work like a pro, so I call you first. {need}",
+				"Mr. Wilson here. You know how I like it by now. {need}",
 			},
 		},
 		needs = {
@@ -968,7 +968,7 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 0,
 		lines = {
 			first = {
-				"Hello, this is Mrs. Chen at Star Laundry. Miss Harper recommends you for {work}. {need}",
+				"Hello, this is Mrs. Chen at Star Laundry. Ms. Harper recommends you for {work}. {need}",
 				"Mrs. Chen, Star Laundry. I have {work} for you. {need}",
 			},
 			returning = {

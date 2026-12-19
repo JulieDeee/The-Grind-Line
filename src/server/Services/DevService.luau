@@ -3,16 +3,21 @@
 -- Lets us test each job, level and star gates, quality and tips, quitting, disconnects, which
 -- customers can call and property reservations.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
+local StudioReceipt = require(script.Parent.Parent.Data.StudioReceipt)
+local WallpaperSave = require(script.Parent.Parent.Data.WallpaperSave)
 local AchievementService = require(script.Parent.AchievementService)
 local CallService = require(script.Parent.CallService)
 local CareerService = require(script.Parent.CareerService)
@@ -29,12 +34,132 @@ local ProfessionalService = require(script.Parent.ProfessionalService)
 local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 local UnlockService = require(script.Parent.UnlockService)
+local WallpaperService = require(script.Parent.WallpaperService)
 
 local DevService = {}
 
 local function report(player: Player, text: string)
 	Net.event("DevReport"):FireClient(player, text)
 	print(`[Dev] {player.Name}: {text}`)
+end
+
+-- (2026-12-19) Studio's made-up Robux receipts, for QA's purchase checks (Data/StudioReceipt).
+-- Receipts still waiting, per player and purchase id: how many sends of it are still waiting.
+local receiptsWaiting: { [Player]: { [string]: number } } = {}
+local receiptCount = 0
+-- What each purchase id was first sent for, so sending an id again is a true resend: Roblox
+-- resends a receipt unchanged, for the same player and product.
+local receiptsSent: { [string]: { user: number, product: number } } = {}
+
+local function sendReceipt(value: unknown)
+	local spec, problem = StudioReceipt.parse(value)
+	if not spec then
+		warn(`[StudioReceipt] can't read "{tostring(value)}": {problem}`)
+		return
+	end
+	local earlier = if spec.id then receiptsSent[spec.id] else nil
+	local first = Players:GetPlayers()[1]
+	local userId = spec.user
+		or (if earlier then earlier.user else nil)
+		or (if first then first.UserId else nil)
+	if not userId then
+		warn("[StudioReceipt] nobody is in the game to send it for (try user=<number>)")
+		return
+	end
+	local target = Players:GetPlayerByUserId(userId)
+	local product: number?, name = spec.product, "not a wallpaper"
+	if spec.wallpaper then
+		local w = Wallpapers.get(spec.wallpaper)
+		if not w or not w.productId then
+			warn(`[StudioReceipt] "{spec.wallpaper}" isn't a Robux wallpaper`)
+			return
+		end
+		product, name = w.productId, w.name
+	elseif product or earlier then
+		product = product or (earlier :: any).product
+		local w = Wallpapers.forProduct(product :: number)
+		if w then
+			name = w.name
+		end
+	else
+		local data = if target then PlayerDataService.get(target) else nil
+		for _, w in Wallpapers.ofKind("Robux") do
+			if w.productId and not (data and WallpaperSave.owns(data, w)) then
+				product, name = w.productId, w.name
+				break
+			end
+		end
+		if not product then
+			warn("[StudioReceipt] the player owns every Robux wallpaper (try wallpaper=<id>)")
+			return
+		end
+	end
+	receiptCount += 1
+	local id = spec.id or `studio-{os.time()}-{receiptCount}`
+	if not receiptsSent[id] then
+		receiptsSent[id] = { user = userId, product = product :: number }
+	end
+	local receipt = {
+		PlayerId = userId,
+		ProductId = product,
+		PurchaseId = id,
+		CurrencySpent = Wallpapers.ROBUX_PRICE,
+		CurrencyType = Enum.CurrencyType.Robux,
+		PlaceIdWherePurchased = game.PlaceId,
+	}
+	local sends = if spec.twice then 2 else 1
+	print(
+		`[StudioReceipt] {id} ({name}, product {product}) {if earlier then "sent again" else "sent"}{if spec.twice
+			then " twice at once"
+			else ""}{if target then "" else ", for a player who isn't in the server"}`
+	)
+	local waiting = if target then receiptsWaiting[target] or {} else nil
+	if target and waiting then
+		receiptsWaiting[target] = waiting
+		waiting[id] = (waiting[id] or 0) + sends
+	end
+	local function one()
+		local started = os.clock()
+		local ok, decision = pcall(WallpaperService.processReceipt, receipt)
+		local text = if ok then (decision :: EnumItem).Name else `error: {decision}`
+		local seconds = os.clock() - started
+		print(`[StudioReceipt] {id} ({name}): {text} after {string.format("%.1f", seconds)} s`)
+		ServerStorage:SetAttribute(StudioReceipt.LAST, StudioReceipt.summary(id, text, seconds))
+		if waiting and waiting[id] then
+			waiting[id] -= 1
+			if waiting[id] <= 0 then
+				waiting[id] = nil
+			end
+		end
+	end
+	for _ = 1, sends do
+		task.spawn(one)
+	end
+	if spec.leave and target then
+		task.delay(StudioReceipt.LEAVE_AFTER, function()
+			if target.Parent == Players then
+				target:Kick("Studio test: left during a receipt (StudioReceipt leave)")
+			end
+		end)
+	end
+end
+
+-- A player leaving with a receipt still waiting: does the save released now hold it?
+local function receiptsOnLeaving(player: Player)
+	local waiting = receiptsWaiting[player]
+	receiptsWaiting[player] = nil
+	if not waiting then
+		return
+	end
+	local data = PlayerDataService.get(player)
+	for id in waiting do
+		local held = data ~= nil and WallpaperSave.receiptSeen(data, id)
+		print(
+			`[StudioReceipt] {id}: still waiting when {player.Name} left; the save released now {if held
+				then "holds the grant"
+				else "doesn't hold it"}`
+		)
+	end
 end
 
 -- Total XP at the start of a level.
@@ -373,6 +498,25 @@ function DevService.Start()
 			handler(player, arg)
 		end
 	end)
+
+	-- (2026-12-19) Studio's made-up Robux receipts and a refused save (Data/StudioReceipt)
+	ServerStorage:GetAttributeChangedSignal(StudioReceipt.ATTRIBUTE):Connect(function()
+		local value = ServerStorage:GetAttribute(StudioReceipt.ATTRIBUTE)
+		if value == nil then
+			return
+		end
+		ServerStorage:SetAttribute(StudioReceipt.ATTRIBUTE, nil)
+		sendReceipt(value)
+	end)
+	ServerStorage:GetAttributeChangedSignal(StudioReceipt.SAVE_FAIL):Connect(function()
+		local on = ServerStorage:GetAttribute(StudioReceipt.SAVE_FAIL) == true
+		print(
+			`[StudioReceipt] StudioSaveFail {if on
+				then "on: every save counts as refused, and a receipt waits"
+				else "off: saves count again"}`
+		)
+	end)
+	PlayerDataService.beforeRelease(receiptsOnLeaving)
 end
 
 return DevService
