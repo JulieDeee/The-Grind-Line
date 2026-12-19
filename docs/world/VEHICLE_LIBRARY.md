@@ -1253,7 +1253,11 @@ gameplay.
 - **Lifted:** the account was cleared the same day.
 - **No interim cars:** none from plain parts, and no reuse of the traffic cars' meshes.
 
-### The candidates (made 2026-12-19, waiting for your choice)
+### The candidates (made 2026-12-19)
+
+**Chosen 2026-12-19: Sedan A** (the modern family sedan) **and SUV B** (the three-row family SUV).
+They become `Sedan`, `SUV`, `ParkedSedan` and `ParkedSUV` through the build above (steps 3 to 9).
+**Nothing is replaced before you approve the finished pair.**
 
 **Pictures:** `captures/vehicle-library/car-candidates/`.
 - **Two sheets:** `Sedan-candidates.jpg` and `SUV-candidates.jpg`.
