@@ -7,13 +7,13 @@ today's available vehicles and future commercial vans and trucks. We should not 
 this system when commercial driving becomes available." "Release held assignments once their work
 areas have been verified as safe."
 
-**What it's for:** the 34 Level 11 assignments held because their work areas are, or will be,
+**What it's for:** the 35 Level 11 assignments held because their work areas are, or will be,
 vehicle ground ([WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), section 4).
 These are Commerce Park's truck wells, dock aprons, van lanes and courts, and the academy's court,
 yard, car park and fleet. This is the design, for Julie and T&L to check.
 
-**Built so far** (branch `gameplay/vehicle-safety`, c644daf, a1124c7, 80869e2 and bfb2ff0; not
-on main or in Studio yet):
+**Built so far** (branch `gameplay/vehicle-safety`, c644daf, a1124c7, 80869e2, bfb2ff0 and 54ff894;
+not on main or in Studio yet):
 - `Config/VehicleZones`: the zones list, the margin, the game's own vehicle kinds, an optional list
   of library models, whether a parked ride counts, and the pure functions: overlap, a turned ride's
   box, the zones an area touches, busy, whether an area's zones are all checked, and what's wrong
@@ -22,15 +22,16 @@ on main or in Studio yet):
   A zone counts as clear only after 5 s clear. It has `isBusy`, `anyBusy`, `onChange`, `book` and
   `release`. If the list has a problem, every zone counts as busy. Nothing goes on the Player.
   With no zones listed, it does nothing.
-- **The zones, checked by T&L** (2026-12-19, against the builders on disk; bfb2ff0): 27 zones, 26
-  checked.
+- **The zones, checked by T&L** (2026-12-19, against the builders on disk; bfb2ff0 and 54ff894):
+  all 27 checked.
   - **The academy's 13:** gate 2 with corner G, the court, the court's paving north-east of the
     building, the two dock doors, the van bay door, the inspection lane (to its painted ends), the
     return lane, the skills pad, the shed's bays, the van bay, the dock floor's staging lanes, the
     car park aisle and gate 1.
   - **Commerce Park's 14:** the seven truck wells, plus Junction's truck court, rear lane and
     courier lane, the Copper Spoon's van court with its way in, Lakeside's van apron, Brightwater's
-    van lane and Sawyer's lane.
+    van lane carried on over Star Laundry's transfer yard (the linen shuttle's path), and Sawyer's
+    lane.
   - **The wall and road rule:** a box beside a wall, the academy's fence or the Service Road stops
     3.5 short of it. Its margin then ends outside the wall, and passing traffic on the road never
     counts. A rig backing into a well reaches the well with its trailer first, so its own box
@@ -61,12 +62,16 @@ on main or in Studio yet):
   - **Junction's windows:** the 4 panes on the office's east face (x −226) stand in the courier
     lane, so they wait for its release. The job is the other 6 panes for now: about 186 of glass,
     82 spots and 135 s. At the release, the 4 rejoin it or become a small job of their own.
-- **A third finding, for Executive Development:** Star Laundry's transfer yard wash (Mrs. Chen, ⑥ in
-  the inventory, about 144 spots and 195 s) adjoins Brightwater's van lane.
-  - The yard is x −348..−300, z −544..−530, and its bin pad x −298..−286, z −541..−530. The van
-    lane is x −348..−300, z −576..−544.
-  - The lane's margin reaches z −541, over the yard's north strip.
-  - Brightwater's van lane stays unchecked until it's decided. Nothing else waits on it.
+- **A third finding, decided** (Executive Development, under Julie's vehicle rule, 2026-12-19; in
+  the inventory): Star Laundry's transfer yard wash (Mrs. Chen, ⑥, about 144 spots and 195 s)
+  adjoins Brightwater's van lane.
+  - **What T&L found:** open paving, with nothing between them. The yard (x −348..−300,
+    z −544..−530) carries Brightwater's van lane on to a marked van bay at Star's linen transfer
+    door, and the vans shuttle linen between the two.
+  - **So:** one zone covers the shuttle's whole path, z −572.5..−533.5, stopping 3.5 short of each
+    building's wall. The yard wash, with its bin pad, is held under the rule like the others: it
+    pauses while a ridden bike or driven vehicle is in the zone, and resumes 5 s after. It moved
+    from confirmed to held in the inventory (89 confirmed, 35 held now).
 - Tests: 323 pass. Still to build: the call check, the pause in each job, and the first releases
   (section 5).
 - **When it can go into Studio:** after the driving fix is published. `DrivingService.rides()` is
@@ -123,7 +128,7 @@ actually move. That's the "verified as safe" step for the zone (section 4).
 
 ### 2. Each held assignment names its zones
 
-Each of the 34 assignments' work areas lists the zones it overlaps. **The tests work the overlap
+Each of the 35 assignments' work areas lists the zones it overlaps. **The tests work the overlap
 out from the boxes.** An assignment whose area touches a zone can't leave its zones unlisted, so a
 zone can't be forgotten.
 

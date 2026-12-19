@@ -33,14 +33,14 @@ Nothing is built. Customers, pay and XP are proposals for Julie.
 |---|---|---|---|---|---|
 | Properties | 8 | 7 | 5 | 1 | **21** |
 | New assignments | 63 | 40 | 31 | 17 | **151** |
-| Confirmed | 33 | 24 | 29 | 4 | **90** |
+| Confirmed | 32 | 24 | 29 | 4 | **89** |
 | Studio check (C) | 7 | 16 | 2 | 2 | **27** |
-| Vehicle rule (V) | 23 | — | — | 11 (3 also need a check) | **34** |
+| Vehicle rule (V) | 24 | — | — | 11 (3 also need a check) | **35** |
 
 - **Unique mechanics: 7**, all existing (section 1), plus Town Hall's document delivery. **No new
   mechanic is needed**, the academy included.
 - **Today's Level 11 assignments:** 8, so **159** Level 11 assignments in all. If every check
-  failed and nothing were released, 98.
+  failed and nothing were released, 97.
 - **If the Enterprise Center is included:** 6 more, all confirmed.
 - **Municipal** is Town Hall, the Commons, the Entrance and Maple Creek Trail, Motor Row's public
   walk and the boulevard medians.
@@ -81,7 +81,7 @@ shortest approved jobs.
 
 ## 1. The mechanics, and where each is reused
 
-The counts are the 117 confirmed and Studio-check assignments. The 34 held for the vehicle rule are
+The counts are the 116 confirmed and Studio-check assignments. The 35 held for the vehicle rule are
 in section 4.
 
 | Mechanic | Today's Level 11 job | New assignments | Where |
@@ -89,7 +89,7 @@ in section 4.
 | Floor sweeping | Mr. Hayes's warehouse | 20 | Commerce Park's warehouses and plants, Town Hall, Motor Row's showrooms, shops and halls, the academy's two floors |
 | Window cleaning | Mrs. Becker's storefront | 13 (all need the pane test) | Commerce Park's glass fronts, Motor Row, the academy's front |
 | Leaf blowing | Mr. Ortiz's frontage | 19 | forecourts, plazas, gardens, the lake path, the trail, Motor Row |
-| Pressure washing | Mr. Dawson's forecourt | 21 | service yards, car parks, the plaza, the bridge, Motor Row's aprons and lanes, the academy's covered walk and securement station |
+| Pressure washing | Mr. Dawson's forecourt | 20 | service yards, car parks, the plaza, the bridge, Motor Row's aprons and lanes, the academy's covered walk and securement station |
 | Lawn mowing | Mrs. Bennett's lawn | 13 | Star Laundry, Lakeside, the Commons, the Travel Center, the boulevard medians |
 | Grounds and yard cleanup | Mr. Sawyer's lane | 20 | car parks, yards, the plaza, the lake path, the trail, Motor Row's yards, the academy's frontage walk |
 | Vehicle detailing | Mr. Delgado's car | 11 | Lakeside's box truck, Economy Motors' cars (7), Premier's display cars (3) |
@@ -133,7 +133,6 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | **Star Laundry** (Mrs. Chen) | ①+② plant sweep, clean and soiled sides (one job) | ~131 | 90 s | |
 | | ④ windows **C** | 90 | 150 s | |
 | | ⑤ front garden leaves, in two halves | ~157 each | 135 s each | two assignments; they share the lawn with the mowing |
-| | ⑥ transfer yard wash | ~144 | 195 s | |
 | | ⑧ front lawn mowing | ~318 | 120 s | |
 | | ⑨ east lot cleanup | ~17 | 75 s | |
 | **Brightwater Linen** (Ms. Vasquez) | ①+② hall sweep (one job) | ~110 | 75 s | |
@@ -331,16 +330,19 @@ initials until then.
    - The same assignment doesn't ring twice in a row, and Maplewood's work in the window isn't
      crowded out.
    - The six-level window, its fallback and Preferred Work work as they do now.
-3. **The vehicle rule** (for the 34 held back). Julie approved developing it on 2026-12-19; the
+3. **The vehicle rule** (for the 35 held back). Julie approved developing it on 2026-12-19; the
    design is [VEHICLE_SAFETY_RULE.md](VEHICLE_SAFETY_RULE.md), with T&L.
    - Commerce Park's truck wells are where today's Level 11 deliveries dock. Its van lanes, van
      courts and aprons are drives too.
    - A job there needs a rule that it never runs while a vehicle uses the area, and never blocks a
      delivery.
-   - Until then, these wait. **Commerce Park (23):**
+   - Until then, these wait. **Commerce Park (24):**
      - the seven dock aprons' washes (12 assignments, in halves);
      - the Copper Spoon's van court;
      - Brightwater's van lane and Lakeside's van apron (2 each, in halves);
+     - Star Laundry's transfer yard wash (Mrs. Chen, ⑥, about 144 spots and 195 s). It was confirmed,
+       but T&L found it's the vans' ground too: open paving carrying Brightwater's van lane on to a
+       marked van bay at Star's linen transfer door. It goes with its bin pad;
      - Junction's rear lane and truck court;
      - Sawyer's pickup in its lane;
      - the three delivery vans' detailing, at the Copper Spoon's van court, Junction's courier
@@ -357,18 +359,17 @@ initials until then.
        lane. Once T&L checks the lane's zone, it pauses while any ridden bike or driven vehicle is
        in the lane, and resumes 5 s after. Nothing else about it changes;
      - **Junction's 4 east-face window panes** wait for the courier lane's release (section 2);
-     - **Star Laundry's transfer yard wash** (Mrs. Chen, ⑥) adjoins Brightwater's van lane: its
-       north edge (z −544) is the lane's south edge. T&L's answer on what divides them decides it:
-       - **open paving:** the wash comes under the van lane's zone. It pauses while a ridden bike or
-         driven vehicle is in the lane, and resumes 5 s after. Nothing else about it changes;
-       - **a wall or curb:** the lane's zone stops 3.5 short of it, and the wash stays a free job.
+     - **Star Laundry's transfer yard wash** (Mrs. Chen, ⑥) adjoins Brightwater's van lane, and
+       T&L found open paving between them. So it comes under one zone with the lane, the linen
+       shuttle's whole path. It pauses while a ridden bike or driven vehicle is in it, and resumes
+       5 s after. Nothing else about it changes. It's released with the others once its Studio walk
+       is done.
    - **Parked rides** (T&L's design point, Executive Development, under Julie's vehicle rule,
      2026-12-19): a ride counts while someone is seated in it. A parked, empty one counts only in a
      dock zone, except the academy's fleet shed, where the parked fleet is what's washed. So a
      parked car or a tester's pickup never pauses a car park, court or lane job.
-   - **The zones:** 27 in `Config/VehicleZones` (branch `gameplay/vehicle-safety`, bfb2ff0). T&L
-     checked them against the builders on disk, and 26 are marked checked. Brightwater's van lane
-     waits for T&L's answer on the transfer yard.
+   - **The zones:** 27 in `Config/VehicleZones` (branch `gameplay/vehicle-safety`), all checked by
+     T&L against the builders on disk.
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
    field names.
@@ -388,7 +389,7 @@ initials until then.
    - still waiting on Julie: Level 12's four properties at Level 11 (her A1), and the Enterprise
      Center (A4);
    - each job's pay and XP go to Julie before it's offered, as always.
-4. **Wave C:** the 34 on drives, docks and the academy's yard, once the vehicle rule is in. Each is
+4. **Wave C:** the 35 on drives, docks and the academy's yard, once the vehicle rule is in. Each is
    released when its area is checked as safe under the rule.
 5. **For each wave:**
    - place the areas;
