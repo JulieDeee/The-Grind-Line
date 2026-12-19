@@ -1231,8 +1231,11 @@ recommendation per item.
   - Studio playtests share Grind Line Test's data store, so Julie's own save moves too;
   - version 86 then won't load it (safely: nothing is lost) until the next Grind Line Test
     publication;
-  - **so Julie's phone tests of version 86 come before December 21.** This also makes the
-    December 31 interim publication more useful.
+  - **Resolved the same day:** from December 21, Studio uses its own copy of each save
+    (`Studio_Player_<id>`, filled read-only from the real one), so Julie's phone save stays on
+    version 5 until a version-6 build is published. It also stops Studio's SetLevel and Reset
+    overwriting her real save. About half a day of Gameplay's, absorbed. **The effect for every
+    department:** Studio progress no longer reaches Julie's phone save.
 
 ### Immediate focus (Julie, 2026-12-19)
 
