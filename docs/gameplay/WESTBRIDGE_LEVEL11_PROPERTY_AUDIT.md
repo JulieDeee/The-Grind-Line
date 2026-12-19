@@ -57,8 +57,9 @@ For every row, also give:
    checked with a character in Studio before the job is final.
 3. **Pay and XP follow the time** at Level 11's approved rate: the 17 approved jobs work out at
    about $125 and 50 XP per estimated minute. A bigger property gets a bigger job and pay only
-   where the real time justifies it. Julie approves every figure. Nothing is raised to make up
-   for the travel allowance (her decision, 2026-12-19).
+   where the real time justifies it. Julie approves every figure. There's no travel allowance
+   and no new-customer bonus (her decision, 2026-12-19): a job pays its own pay and the quality
+   tip, and nothing else.
 
 ## 3. What the building needs (not new mechanics)
 

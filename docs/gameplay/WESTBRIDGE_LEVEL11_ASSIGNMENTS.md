@@ -396,7 +396,8 @@ initials until then.
    - measure each job's time in Studio with a character;
    - bring the pay and XP to Julie at Level 11's approved rate (about $125 and 50 XP per estimated
      minute);
-   - nothing is raised to make up for the travel allowance.
+   - there's no travel allowance and no new-customer bonus (Julie, 2026-12-19): a job pays its
+     own pay and the quality tip, and nothing else.
 
 ## 6. Studio checks before building (read-only)
 
