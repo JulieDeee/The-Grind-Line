@@ -3,7 +3,10 @@
 **Status: development accepted (2026-12-18). Final QA approval waits for your own test of the
 pickup, on your phone too, and for your approval of its lamps and seats.** The follow-ups you asked
 for are [below](#follow-ups-after-your-review-2026-12-18). Your first phone test (2026-12-18): it
-drives well, but was easy to lose control at speed, so the handling was retuned (follow-up 7). No other vehicle is converted until you approve. The plan is
+drives well, but was easy to lose control at speed, so the handling was retuned (follow-up 7).
+After the second, the turning circle was too wide, so the steering was loosened (follow-up 8).
+Your third phone test (Grind Line Test version 70): "much better. the speed and turning radius
+work so much better". No other vehicle is converted until you approve. The plan is
 [VEHICLE_GAMEPLAY_PLAN.md](VEHICLE_GAMEPLAY_PLAN.md).
 
 Nothing here touches pay, XP, money, the Garage, saved vehicles, jobs, Maplewood, the bicycle or
@@ -321,6 +324,9 @@ Turning circle (rear axle, studs) with the slider all the way over:
 **Tests:** 287 pass. The checks now ask for nearly all the lock at 20, a 25-stud corner at 25, and
 a turn at the top speed between 30° and 40° a second. The new figures were copied into Studio's
 `Config/Vehicles` (see the save notes); they reach your phone when you publish.
+
+**Your phone test of it** (Grind Line Test version 70, 2026-12-18): "much better. the speed and
+turning radius work so much better".
 
 ## For your approval: the pickup's lamps and seats
 
