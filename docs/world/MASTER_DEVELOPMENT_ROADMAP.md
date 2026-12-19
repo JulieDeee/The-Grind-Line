@@ -711,6 +711,18 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Levels 11 and 12: in Studio and tested (Gameplay, 2026-12-19, late; 91c0d94 and 8f463f1; not published).** Studio matched main for all 22 modules. Version 6 runs only in Studio (V6_APPROVED = false).
+- **The progression:** levels go to 12. From 10 to 11 takes 1,400 XP, and from 11 to 12 takes 3,000.
+- **The jobs:** Level 11 offers 8 Westbridge jobs, and Level 12 adds 9.
+- **The introductions:** each comes at its own level, and none comes early.
+- **The calls:** within the six-level window, 38 jobs are on offer at Level 11 and 40 at Level 12.
+- **The reward card:** base pay, tip, quality, XP and star, with no travel or bonus rows. The pay figures are provisional until measured and approved.
+- **The attribute fix on a full player:** a version 5 save moved to version 6 with 19 attributes and no payload warning. A forced update failure left the save untouched.
+  - **The server's payload:** about 430 of 1,024 bytes, by Roblox's count.
+  - **Not yet:** QA's full-limit job and purchase rows (G6–G8), in Gameplay's slot 2a.
+- **Not checked:** real touch, two players, rejoining.
+- **Text fixes in slot 2a,** under Julie's naming rule: Ms. Shah, Ms. Reed and Ms. Harper (were Priya Shah, Miss Reed and Miss Harper), and the "… is done" line.
+
 **Gameplay's reconciled Level 11 and 12 jobs: APPROVED by Julie (2026-12-19, late; the approval table above)** (branch `gameplay/reconcile`, 9354d5a; not in
 Studio yet; 313 tests pass). There are **17 jobs**: the inventory's 15 plus Mr. Sawyer's yard
 cleanup and Mrs. Bennett's Town Hall lawn, both added during the build. The levels are proposed.
