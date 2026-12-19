@@ -183,13 +183,13 @@ exists, the phone shows initials. The record of what happened:
 | Task | Who | Waiting on |
 |---|---|---|
 | Messages (D5) | Gameplay, Dept 12 | **Built and tested** on `gameplay/level11` (300 tests); goes in at Gameplay's Studio turn |
-| The Studio save copy in Studio, verified | Gameplay | **Built and tested** on the branch; goes in first and is checked before any version-6 code runs in Studio |
-| The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check |
-| Westbridge's district entry (D1) | World | In Studio now |
+| The Studio save copy in Studio, verified | Gameplay | **Built and tested** on the branch; goes in first. Studio's API access is off (Julie's setting), so no Studio play can touch a real save; it's checked on its in-memory path now (Executive Development's call, 2026-12-19). The copy-from-real-save check comes before any version-6 publication, and Julie decides then how it's run |
+| The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check. **Gated to run only in Studio** until Julie approves the version-6 publication, so a Grind Line Test publication in the meantime stays on the current save format |
+| Westbridge's district entry (D1) | World | **Published** (version 87) |
 | Calls (D2): travel and bonus lines | Gameplay, Dept 12 | **The call card's fields are built** on the branch; the code that fills them comes next |
 | The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
-| Contacts for the Westbridge customers | Gameplay, Dept 12 | Initials until Julie's redone portraits exist; Level 11 doesn't wait for them |
+| Contacts for the Westbridge customers | Gameplay, Dept 12 | The 11 portraits are uploaded (ids in the register); Gameplay sets them at its Studio turn |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
 
 ### Approved by Julie, 2026-12-19 ("Approve all", as recommended)
