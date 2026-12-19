@@ -23,7 +23,8 @@ Gameplay keeps this budget (Executive Development, 2026-12-19). The list itself 
 
 ## What was on the Player (before 2026-12-19)
 
-The worst case for a well-used save was about **1,281 bytes**:
+The worst case for a well-used save was about **1,281 bytes**. 109 of them were Fashion's two
+Threads testing notes, since deleted (7518f07), so they're not listed here:
 
 | Writer | Attributes | Worst case |
 |---|---|---|
@@ -32,7 +33,6 @@ The worst case for a well-used save was about **1,281 bytes**:
 | InventoryService (Gameplay) | `Equip_` for each tool slot with a pro item (14 slots; 12 have one) | 460 |
 | MovementService (Gameplay) | WalkSpeed, WalkSpeedFrom | 57 |
 | VehicleService (T&L) | Riding | 17 |
-| WardrobeService (Fashion) | ThreadsLeftOff, ThreadsScreenWait | 109 |
 
 Both big groups were never read:
 - **`Equip_`:** nothing read it since it was added in Milestone 5.1. Other players see the tool
@@ -57,12 +57,17 @@ and 12 and from the driving fix.
   children replicate to every client, just as its attributes do (Julie: "Do not simply move
   excessive data elsewhere without considering replication and performance").
 
-**Measured in Studio** (2026-12-19, a well-used save: Level 10 or 11, a pro item in every tool
-slot, every skill): 19 attributes on the Player, about 430 bytes by Roblox's own count and 486 by
-the estimate. No `Equip_` or `SkillXP_`, and no "Attribute total payload" line. Julie asked for the
-figure again once T&L's `DrivingRole` guard and Fashion's changes are in Studio too; Gameplay
-measures it then. The server's figure is the one held to the limit. The player's own copy is
-given too, for performance.
+**Measured in Studio, the final figure Julie asked for** (Gameplay, slot 2a, 2026-12-19 late). T&L's
+`DrivingRole` guard and Fashion's changes (7518f07) were in Studio. The save was well used:
+`"xp=4000 full"`, Level 11, a pro item in every tool slot, XP in every skill.
+- **The server (held to the limit):** 17 attributes. That's about 375 bytes by Roblox's own count
+  (38 of the 60 small numbers an empty Player takes still fit) and 427 by the estimate. No `Equip_`,
+  `SkillXP_` or Threads note, and no "Attribute total payload" line.
+- **The player's own copy (for performance):** the same 17, 427 by the estimate, nothing extra.
+  `Riding` and `DrivingRole` show only while riding or driving.
+- **The character:** Fashion's ThreadsOn and ThreadsWearing, about 47 bytes by the estimate.
+- Before Fashion's changes it was 19 attributes on the Player, about 430 bytes (486 by the
+  estimate).
 
 ## The budget now
 
@@ -71,18 +76,19 @@ given too, for performance.
 | Gameplay: PlayerDataService | Cash, Level, XPIntoLevel, XPForNext, TotalXP, Stars, Vibrate, EventReminders, RotatePortrait, PhoneExpanded, InviteFrom, ShowEarnings, FitnessLevel, FitnessXP, DataLoaded | server | 370 |
 | Gameplay: MovementService | WalkSpeed, WalkSpeedFrom | server | 57 |
 | T&L: VehicleService | Riding | server | 17 |
-| Fashion: WardrobeService | ThreadsLeftOff, ThreadsScreenWait | server | 109 |
-| **The server's attributes: every screen sees them, and the limit applies** | | | **553** |
+| **The server's attributes: every screen sees them, and the limit applies** | | | **444** |
 | T&L: DrivingController | DrivingRole | own screen | 30 |
-| Fashion: ClothingLoader | ThreadsJoinMode, ThreadsJoinPieces, ThreadsJoinSeconds, ThreadsJoinRetried, ThreadsJoinFailed | own screen | 171 |
-| **A player's own copy, for performance only** | | | **754** |
+| **A player's own copy, for performance only** | | | **474** |
 
 - **The budget is 896 bytes, for the server's attributes.** The last 128 of the 1,024 are a
-  margin, because the cost is an estimate. Room left: **343 bytes**, about ten more numbers or
+  margin, because the cost is an estimate. Room left: **452 bytes**, about thirteen more numbers or
   booleans.
+- **Fashion's seven Threads testing notes are deleted** (7518f07), from the code and from the list:
+  ThreadsLeftOff and ThreadsScreenWait (server, 109 bytes), and ThreadsJoinMode, ThreadsJoinPieces,
+  ThreadsJoinSeconds, ThreadsJoinRetried and ThreadsJoinFailed (own screen, 171 bytes).
 - **The own-screen ones** aren't held to the limit, since nothing refuses them (T&L). They're kept
   listed and small, because every attribute is something that screen holds and watches. The tests
-  still hold the stricter sum, 754 within 896, which costs nothing today.
+  still hold the stricter sum, 474 within 896, which costs nothing today.
 - **Who reads them:** the phone (Department 12) reads PlayerDataService's money, level and six
   settings, and also FitnessXP, WalkSpeed, WalkSpeedFrom and DrivingRole. The phone writes nothing
   on the Player. Renaming or moving any of these needs Department 12 to follow (and Dept 03 to
@@ -110,16 +116,13 @@ given too, for performance.
 4. **Never write an attribute in the middle of a step** that must finish (getting in, completing a
    job, a purchase). Write it last, or through `PlayerAttributes.set` or a `pcall`, so a refusal
    can't stop the step.
-5. **Diagnostics for testing** (Fashion's `ThreadsJoin…`) count like anything else. Take them off
-   when the test is done, or keep them in the budget.
+5. **Diagnostics for testing** count like anything else. Take them off when the test is done, or
+   keep them in the budget.
 
 ## Notes for the other owners
 
 - **T&L:** `DrivingController` now sets `DrivingRole` last in getting in, in a `pcall` (78b515c),
   so a full Player can't stop it.
-- **Fashion:** the five `ThreadsJoin…` diagnostics are 171 bytes of a player's own copy. Being
-  own-screen, they don't count against the server's limit. They're listed, so they're fine; remove
-  them when Part R's checks are finished, as test diagnostics (rule 5).
 
 ## How it's checked
 
