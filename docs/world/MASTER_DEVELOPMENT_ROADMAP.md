@@ -965,6 +965,14 @@ These must be in place, playable and working together before the public launch:
 - **Security (Confirmed 2026-12-15):** simpler server-side movement validation, in place before higher-value commercial contracts (SECURITY_REVIEW.md section 4). Server Authority stays off.
 - **Monetization:** optional monetization.
 
+**Mandatory pre-launch checklist items** (Julie, 2026-12-19). Each is done by Julie in Creator Hub
+or confirmed by Executive Development before the public launch:
+- [ ] **Data deletion (right to be forgotten):** register the data store key templates in Creator
+  Hub → Data Stores Manager → RTBF Deletion: the main save's `Player_{UserId}` and the per-player
+  `User_{UserId}` records (leaderboards, the scooter's referrals). The tool is a Roblox beta.
+- [ ] **The scooter's referral banner:** published by Julie one day after the game goes public
+  (REFERRAL_SCOOTER_PLAN.md).
+
 Not every possible business, vehicle, property or cosmetic is needed: complete, reusable systems
 with enough content to show the progression. Final content counts, monetization and launch
 acceptance criteria will be approved separately.
@@ -1179,6 +1187,167 @@ recommendation per item.
 - **Unbuilt areas in the playtest:** greybox blocks and floating labels. Julie decides how they
   look by January 2.
 
+### Immediate focus (Julie, 2026-12-19)
+
+In this order:
+1. Level 11 gameplay development (Gameplay).
+2. Version 86's publication to Grind Line Test, after the approved publication checks (Julie
+   publishes; Executive Development coordinates).
+3. The sedan and SUV (Transportation & Logistics).
+4. The Enterprise Center's construction (World Development).
+5. "Maplewood residential development", in Julie's words (Residential Development). Residential's
+   current plan is Westbridge Residential's homes. Whether Julie means Maplewood itself is being
+   confirmed with her (2026-12-19).
+6. The outstanding Westbridge QA corrections from Julie's playtesting (below; World Development).
+
+The scooter is planned, with no more discussion before January 9 unless a critical dependency
+comes up (section 14).
+
+### Level 11: consolidated status (Executive Development, 2026-12-19)
+
+**Where it stands:**
+- Levels 1–10 are built and approved.
+- For Level 11, Julie has approved:
+  - the XP to reach Levels 11 and 12 (1,400 and 1,800);
+  - the banked-XP rule;
+  - the travel allowance ($6 per 100 studs);
+  - the introductions' order.
+- Gameplay's job list, `docs/gameplay/LEVEL_11_JOB_INVENTORY.md` (commit 5954cc9), waits for
+  Julie's review.
+- Nothing is built yet. `Levels.MAX_LEVEL` is still 10.
+
+**The proposal (Gameplay):**
+- **Jobs:** 15 job types for 11 new Westbridge customers, on foot or by bicycle, with no new
+  equipment.
+  - Ten deliveries and event setup, from the 12.3 plan.
+  - Five new commercial service jobs.
+  - If time runs short, jobs 13–15 go first.
+- **Pay:** each job pays $250–$565 including travel. That's provisional, at $125 a minute of
+  work, until the real job times are in.
+- **Where:** Commerce Park, the Commons, Town Hall and two Motor Row lots (the Travel Center and the
+  Spa).
+- **Westbridge opens at Level 11** with a welcome from Mr. Collins, then introductions from the
+  existing customers.
+- **The cap moves to Level 12 for the playtest,** with about four longer delivery rounds at Level
+  12.
+- **A tester-only shortcut** so playtesters don't need 2 hours 20 minutes to reach Level 11.
+
+**Julie's decisions for Level 11:**
+
+| By | Decision | Recommendation |
+|---|---|---|
+| Dec 20 | The January 8 scope: Levels 11–12 | Yes |
+| Dec 21 | The 15 jobs; the 11 customers' names and roles; the introductions' wording; what waits until after January 8 | As proposed |
+| Dec 21 | How travel reads: the delivery leg paid as work time, as in the 12.3 pay table, not twice | As proposed |
+| Dec 22 | A tester-only level shortcut in Grind Line Test | Yes |
+| Dec 22 | Movement validation after the playtest, before Level 11 goes live | Yes |
+| Dec 23 | The new-customer bonus ($50 and 25 XP, once per customer) | Yes |
+| Dec 27 | 9 new customer portraits (Parker and Sullivan cover two) | Julie makes or approves them |
+| Dec 28 | The Level 12 job list | Multi-stop rounds, event tear-down |
+| Dec 29 | Final pay: a screenshot of Creator Hub's job-time dashboard, or the model's numbers marked provisional | The screenshot |
+
+**What it depends on:**
+- **Julie publishing version 86.** Studio is on hold until then, and Gameplay's Studio turns start
+  the day after (Dec 20, 21, 22, 23). Code is written and tested off Studio meanwhile. Every day
+  the publication waits pushes those turns.
+- **World Development:** Westbridge's district entry (D1), so its customers can call, by
+  December 22.
+- **Department 12:**
+  - the call card's travel and bonus lines (D2, Gameplay's fields by Dec 22);
+  - Messages (D5, Dec 20);
+  - Contacts (L3), ready Dec 30–31.
+- **Business Development** co-owns the customers but has no session. Gameplay's draft waits for
+  it, and Julie's approval stands in meanwhile.
+- **Not needed:** vehicles, the Commercial tier, credentials or the Enterprise Center (it opens
+  after Level 14 is approved).
+
+**When it's playable:**
+- **Dec 23:** the job markers placed, and a first one-player check in Studio.
+- **Dec 30:** Level 11 complete, with its Westbridge customers in, and a one-player Studio test.
+- **Jan 2:** Level 12 complete.
+- **Jan 3–4:** a one-player test of Levels 10–12, then a two-player test.
+- **Jan 5:** the content freeze. Its build goes to Grind Line Test on January 5 or 6, so Julie can
+  play it on her phone before January 8.
+- **Proposed (Executive Development):** a private Grind Line Test publication on **December 31**,
+  after the December 30 test, so Julie plays Level 11 on her phone a week before the playtest. It
+  would follow the same publication checks as version 86.
+
+**Schedule margin:** Gameplay needs 13–15 working days, and there are 13 before January 4. It only
+fits if the December 20–23 approvals come on time: each day's delay costs about a day of Level 12.
+
+### Westbridge QA corrections from Julie's playtesting (assigned to World Development, 2026-12-19)
+
+These are outstanding items from Julie's earlier Westbridge playtesting, not a new district
+expansion. They fit around the remaining Westbridge construction. Julie's requirements:
+
+**Q-T1. Maple Creek Trail: tree placement** (built by `Entrance.luau`, sections Creek and Trail):
+- the trees are too close to the riding and walking path: move them farther back from the trail;
+- keep branches and foliage out of the riding path;
+- stop trees blocking the player's camera while cycling or walking;
+- check trunks, branches and collision geometry along the entire trail;
+- keep the natural, landscaped greenway look;
+- **reposition the existing trees rather than removing them** (Julie's approval, 2026-12-19, to
+  move these trees; tree-line shadows stay on);
+- test the whole trail on the bicycle in both directions.
+
+**Q-T2. Maple Creek bridges, three of them:**
+- **Bridge 1:** near the beginning of the trail.
+- **Bridge 2:** about halfway along, connecting to the developed side of Westbridge.
+- **Bridge 3:** near the far end.
+
+Each bridge:
+- **Use and size:**
+  - for pedestrians, bicycles and electric kick scooters;
+  - no motor vehicles other than permitted personal mobility vehicles;
+  - wide enough for players going both ways;
+  - smooth, step-free approaches.
+- **Look:**
+  - suitable railings and realistic structural supports;
+  - styled like Westbridge's landscaped recreational areas;
+  - keeps Maple Creek's natural look;
+  - optimized, mobile-friendly assets.
+- **Connections:**
+  - joins sidewalks or bicycle paths directly on both sides;
+  - never ends in grass without a connecting path.
+
+**Q-T3. Trail connectivity:**
+- review the whole trail and its connections to Westbridge;
+- players can reach it easily from the surrounding neighbourhoods, the commercial areas and the
+  Commons cycling loop;
+- it should feel like a useful transport and recreation route, not an isolated path.
+
+The backlog's proposed "Creek Link" from the trail to the Commons Loop (UPGRADE_BACKLOG.md) is
+part of this review.
+
+**Q-T4. Star Laundry: walking clearance.** Check that players can walk comfortably through Star
+Laundry, and fix what's too tight:
+- walkways;
+- doors;
+- between machines and staging.
+
+This reopens one warehouse item that was otherwise closed until the job mechanics come; Julie
+listed it on 2026-12-19. The closest recorded findings are checklist Q-F5 (the pallet jack's and
+forklift's routes keep 0.30–0.90) and WAREHOUSE_CORRECTIONS.md's people routes.
+
+**The approval process for the bridges and connections (Julie's):** before building, World
+Development sends Julie:
+- an overhead map with the three bridge locations;
+- the proposed bridge designs;
+- the path connections on both sides of each bridge;
+- any landscaping adjustments;
+- the estimated performance impact.
+
+Once she approves, World builds them, then walks and cycles the trail and bridges in playtests.
+The tree moves (Q-T1) and Star Laundry (Q-T4) don't need that step: Julie has already asked for
+them. Pictures before and after go to her.
+
+**Scheduling (Executive Development's proposal; World Development to confirm):**
+- **Q-T1 and Q-T4:** World's first free Studio turn after the publication and T&L's slot, before
+  the Enterprise Center on December 22. Otherwise December 24, with the Directions markers.
+- **The bridge proposal (Q-T2 and Q-T3):** in Julie's December 23 batch.
+- **The bridges' construction:** December 31 – January 1, in World's turns beside Residential.
+- **The playtests:** on foot and by bicycle, before building stops on January 3.
+
 ## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
 
 Since 2026-12-19, Executive Development is the project's central coordinator. Every new feature
@@ -1189,7 +1358,7 @@ Julie approves is listed here, with:
 
 | Feature | Confirmed by Julie | Open decisions (proposed) | Departments | Plan | Status |
 |---|---|---|---|---|---|
-| **Referral-Exclusive Electric Scooter** | 2026-12-19: a stand-up electric kick scooter (not a Vespa or a moped); from Level 1; top speed 28 studs/s; earned only through 10 successful friend referrals; never sold for cash or Robux; for the public launch, without delaying January 8 | P1–P13: what counts as a referral (a new player reaching Level 4), once per friend, 3 a day, counts while offline, how it rides, owning it, look and colours, name, where it's shown, no gift for the friend, saved data, banner wording, measuring. **Needed by January 9** | T&L, Gameplay, UI/UX & Phone, Marketing & Monetization (no session: Julie forwards), QA | `docs/gameplay/REFERRAL_SCOOTER_PLAN.md` | Planned. Work starts January 9; about 3 weeks; on at the public launch |
+| **Referral-Exclusive Electric Scooter** | 2026-12-19: a stand-up electric kick scooter (not a Vespa or a moped); from Level 1; top speed 28 studs/s; earned only through 10 successful friend referrals; never sold for cash or Robux; for the public launch, without delaying January 8 Also confirmed 2026-12-19 (C7–C15): a live 3D colour preview, reusable for future vehicles; no jumping; the library's paints; three concepts; Gameplay's 7 days; cross-server tracking, analytics and test-only commands; main-save failure tests; no more discussion until January 9. **Open:** P1–P4, P6, P8–P13 (what counts as a referral, once per friend, 3 a day, offline credit, owning it, name, where it's shown, no gift for the friend, saved data, banner wording, measuring), needed by January 9 | T&L, Gameplay, UI/UX & Phone, Marketing & Monetization (no session: Julie forwards), QA | `docs/gameplay/REFERRAL_SCOOTER_PLAN.md` | Planned (about 22 working days). Work starts January 9; on at the public launch |
 | Our own sedan and SUV | 2026-12-18: original, light models, with independent wheels, glass and lights, paintable bodies, consistent sizes, shared driveable and display versions; the current ones stay until approved | The pictures (candidates A–C) | T&L; Executive Development reruns Motor Row's vehicles | `docs/world/VEHICLE_LIBRARY.md` section 16 | First Studio slot after the publication |
 | Red paintable day cab | 2026-12-18: a future T&L replacement; the white one stays meanwhile | — | T&L | VEHICLE_LIBRARY.md; UPGRADE_BACKLOG.md "Motor Row follow-ups" | Waiting for the next library approval |
 | Premium Home Design Kits | 2026-12-15: a future Robux-only monetization feature | Everything; documentation only | Interior Design (no session), Residential | Section 8 above | Not started |
