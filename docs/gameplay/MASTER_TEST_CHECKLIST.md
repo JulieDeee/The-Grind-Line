@@ -80,8 +80,9 @@ It isn't known whether that was on your phone (version 87) or in Studio.
 - **Two small findings from the retest** (neither blocks it; details in the retest):
   - getting into the pickup from the bike sends the bike back to the Garage when there's no safe
     spot (as intended), but you aren't told. T&L has offered a one-line fix;
-  - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button
-    (Gameplay's).
+  - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button. Gameplay
+    has fixed it on its branch (474f975: hidden while you're in a vehicle). It's rechecked on the
+    emulator once it's in Studio.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
