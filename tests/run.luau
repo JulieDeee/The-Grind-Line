@@ -5313,8 +5313,14 @@ test("vehicles: parking only somewhere safe", function()
 			-- bike's mounting never fail on a player's full attributes")
 			{
 				dsrc,
-				"if VehicleService%.isRiding%(player%) then%s+VehicleService%.getOff%(player%)",
+				"if VehicleService%.isRiding%(player%) then%s+%-%-[^\n]*%s+local _, put = VehicleService%.getOff%(player%)",
 				"driving: bike off first",
+			},
+			-- (Julie, 2026-12-19) no safe spot sends the bike back to the Garage, and the player is told
+			{
+				dsrc,
+				"local _, put = VehicleService%.getOff%(player%)%s+if put then%s+notice%(player, put%)",
+				"driving: the bike's back-in-the-Garage message is shown",
 			},
 		}
 	do

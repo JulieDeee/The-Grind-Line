@@ -518,7 +518,11 @@ function DrivingService.sit(player: Player, ride: Ride, index: number): (boolean
 		return false, "Wait until it stops"
 	end
 	if VehicleService.isRiding(player) then
-		VehicleService.getOff(player)
+		-- (no safe spot beside the door sends the bike back to the Garage: say so; Julie 2026-12-19)
+		local _, put = VehicleService.getOff(player)
+		if put then
+			notice(player, put)
+		end
 	end
 	-- no jumping out: "Get out" puts them somewhere safe
 	savedJump[player] = { humanoid.JumpPower, humanoid.JumpHeight }
