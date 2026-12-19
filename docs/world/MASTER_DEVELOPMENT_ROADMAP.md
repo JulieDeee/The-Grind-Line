@@ -653,7 +653,12 @@ Pay and XP stay as in the game until the playtest measures them.
   XP a job). The playtest measures it, and any raise is Julie's call.
 
 **Coming to Julie when ready (nothing to decide yet):**
-- **The Enterprise Center: approved; World proceeds with construction (Julie, 2026-12-19).** Sent for review on 2026-12-19, 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
+- **The Enterprise Center: approved (Julie, 2026-12-19). Its construction is complete for this phase** (World: built to the approved plan in version 87; the sedan and SUV clear its circle, 468e7ec). **Still open:**
+  - a driving playtest round the circle and lay-by, after T&L's fix;
+  - its Maps entry (Dept 12);
+  - Gameplay opening its desks.
+
+  The upper floors and the hotel are left out by design. Sent for review on 2026-12-19, 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
 - **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
   vehicle (T&L).
 - **The glass-front interior proposal:** whose interior shows when several players own the address
