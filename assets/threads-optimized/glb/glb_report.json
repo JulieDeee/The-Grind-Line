@@ -1,0 +1,42 @@
+{
+ "MaplewoodProfessionalCap": {
+  "triangles": 2474,
+  "bytes": 71100
+ },
+ "ThreadsBaseballCap": {
+  "triangles": 2452,
+  "bytes": 68972
+ },
+ "ThreadsBeanie": {
+  "triangles": 2466,
+  "bytes": 94392
+ },
+ "ThreadsCanvasBackpack": {
+  "triangles": 2926,
+  "bytes": 102704
+ },
+ "ThreadsEliteRunners": {
+  "triangles": 2466,
+  "bytes": 78436
+ },
+ "ThreadsEverydayRunners": {
+  "triangles": 2454,
+  "bytes": 82916
+ },
+ "ThreadsHiVisVest": {
+  "triangles": 2970,
+  "bytes": 88284
+ },
+ "ThreadsPerformanceRunners": {
+  "triangles": 2450,
+  "bytes": 75760
+ },
+ "ThreadsSunglasses": {
+  "triangles": 1476,
+  "bytes": 56908
+ },
+ "ThreadsWristwatch": {
+  "triangles": 984,
+  "bytes": 42500
+ }
+}

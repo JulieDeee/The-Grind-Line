@@ -5007,22 +5007,20 @@ test("threads: the level 10 cap is given once, at 10, and only once it's made (7
 	end
 end)
 
-test("threads: hide my hair under hats, the player's choice (7.3)", function()
+test("threads: your hair under hats, Hide unless the player keeps it (7.3, F07.3)", function()
 	local fs = require("@lune/fs")
 	local template = fs.readFile("src/server/Data/Template.luau")
-	eq(
-		template:find("Wardrobe = { Worn = {}, HideHair = false }", 1, true) ~= nil,
-		true,
-		"off by default, saved"
-	)
+	eq(template:find("Wardrobe = { Worn = {}, HideHair = false }", 1, true) ~= nil, true, "saved")
+	eq(template:find("HatHair: string?", 1, true) ~= nil, true, "the choice is saved")
 	local service = fs.readFile("src/server/Services/WardrobeService.luau")
 	eq(service:find('action == "HideHair"', 1, true) ~= nil, true, "a Wardrobe action")
 	eq(service:find('if arg ~= "on" and arg ~= "off" then', 1, true) ~= nil, true, "only on or off")
 	eq(
-		service:find("hideHair = wardrobeOf(data).HideHair == true", 1, true) ~= nil,
+		service:find('return if wardrobeOf(data).HatHair == "Keep" then "Keep" else "Hide"', 1, true) ~= nil,
 		true,
-		"used on every dressing"
+		"hidden unless kept (F07.2: big hair swallowed the hats)"
 	)
+	eq(service:find("hair = hairOf(data),", 1, true) ~= nil, true, "used on every dressing")
 	local dresser = fs.readFile("src/server/Services/Dresser.luau")
 	eq(
 		dresser:find('if item.wear == "Head" and hideHair then', 1, true) ~= nil,
@@ -5030,13 +5028,86 @@ test("threads: hide my hair under hats, the player's choice (7.3)", function()
 		"hair hidden only while a head piece is on"
 	)
 	eq(dresser:find("hideOwn(character, { A.Hair })", 1, true) ~= nil, true, "hidden, not removed")
+	eq(dresser:find("character:SetAttribute(HAIR_COVERS, true)", 1, true) ~= nil, true, "kept hair that covers the hat is told")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	eq(inventory:find("hideHair = hideHair", 1, true) ~= nil, true, "the phone is told")
 	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
-	eq(shop:find("Hide my hair under hats", 1, true) ~= nil, true, "a switch in the Wardrobe")
+	eq(shop:find("Your hair under hats", 1, true) ~= nil, true, "the choice in the Wardrobe")
+	eq(shop:find("hairChoice(priceCard, 6)", 1, true) ~= nil, true, "and on every hat's page")
 end)
 
-test("threads: bought like any item, worn at once, cosmetic only, seen by everyone (7.3)", function()
+test("threads: safe changes, modern bodies, fast taps (F07.3)", function()
+	local fs = require("@lune/fs")
+	local fit = fs.readFile("src/shared/Util/ClassicFit.luau")
+	eq(fit:find('FindFirstChildOfClass("SurfaceAppearance")', 1, true) ~= nil, true, "a PBR skin blocks classic clothing")
+	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
+	eq(inventory:find("ClassicFit.blocks(player.Character, item)", 1, true) ~= nil, true, "never sold to a body that can't show it")
+	local service = fs.readFile("src/server/Services/WardrobeService.luau")
+	eq(service:find("local why = unfit(player, item)", 1, true) ~= nil, true, "nor tried on or worn")
+	eq(service:find("WardrobeService.READY_WAIT", 1, true) ~= nil, true, "a saved outfit waits for the screen")
+	eq(service:find("if generation[player] ~= mine then", 1, true) ~= nil, true, "the newest change wins")
+	local dresser = fs.readFile("src/server/Services/Dresser.luau")
+	eq(dresser:find("if skip[item.id] or not Dresser.canShow(character, item) then", 1, true) ~= nil, true, "left off, own clothes on")
+	local before = dresser:find("Everything is worked out before anything comes off", 1, true) or 0
+	local off = dresser:find("Dresser.undress(character)\n\tlocal worn = 0", 1, true) or 0
+	eq(before > 0 and off > before, true, "worked out first, then one step")
+	local loader = fs.readFile("src/client/Controllers/ClothingLoader.luau")
+	eq(loader:find("ContentProvider:PreloadAsync", 1, true) ~= nil, true, "loaded at join")
+	eq(loader:find("load(plan.first)", 1, true) ~= nil, true, "the first part, before Ready")
+	eq(loader:find('InvokeServer("Ready", failed)', 1, true) ~= nil, true, "the server is told")
+	local order = fs.readFile("src/client/init.client.luau")
+	eq(order:find('"ClothingLoader"', 1, true) ~= nil, true, "started on every screen")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(shop:find("ClothingLoader.ensure(item)", 1, true) ~= nil, true, "loaded before it's sent")
+	eq(shop:find("One moment: still changing your outfit", 1, true) ~= nil, true, "a tap mid-change is answered")
+	eq(shop:find('"Wear it now"', 1, true) ~= nil, true, "Wear right after buying")
+	eq(shop:find('"Not for your avatar"', 1, true) ~= nil, true, "said before anyone pays")
+end)
+
+test("threads: clothing loading scales with the catalog (F07.3)", function()
+	local ClothingPlan = require("../src/shared/Util/ClothingPlan")
+	local small = { Cap = { "m1", "t1" }, Tee = { "p1" }, Runners = { "m2", "t1" } }
+	local plan = ClothingPlan.atJoin(small, nil, nil, 10)
+	eq(plan.mode, "all", "a small catalog loads whole")
+	eq(#plan.first, 4, "each piece of content once (a shared texture counted once)")
+	eq(#plan.soon, 0, "nothing left for later")
+	-- past the budget: own outfit first, then owned pieces while the budget lasts, nothing else
+	local big: { [string]: { string } } = {}
+	for i = 1, 40 do
+		big["Item" .. i] = { "mesh" .. i, "tex" .. i }
+	end
+	plan = ClothingPlan.atJoin(big, { "Item1", "Item2" }, { "Item2", "Item3", "Item4", "Item5" }, 8)
+	eq(plan.mode, "some", "a big catalog doesn't load whole")
+	eq(table.concat(plan.first, ","), "mesh1,tex1,mesh2,tex2", "the player's outfit first")
+	eq(table.concat(plan.soon, ","), "mesh3,tex3,mesh4,tex4", "then what they own, up to the budget")
+	eq(#ClothingPlan.atJoin(big, {}, {}, 8).first, 0, "nothing worn: nothing waited for")
+	-- other players' outfits, as their characters list them
+	eq(table.concat(ClothingPlan.wearing("Item1,Nope,Item1,Item2", big), ","), "Item1,Item2", "known pieces, once each")
+	eq(#ClothingPlan.wearing(nil, big), 0, "no attribute: nothing")
+	-- today's catalog (16 pieces) still loads whole at join, as F07.3 was tested
+	local count = 0
+	for _, item in Lifestyle.ITEMS do
+		local piece = item :: any
+		if type(piece.art) == "string" then
+			count += 1
+		elseif type(piece.wear) == "string" and piece.model then
+			count += 2 -- a mesh and its texture
+		end
+	end
+	eq(count > 0 and count <= ClothingPlan.JOIN_BUDGET, true, `today's {count} pieces of content fit the budget`)
+	-- wired up: the loader follows the plan, other players' outfits are listed, pages prefetch
+	local fs = require("@lune/fs")
+	local loader = fs.readFile("src/client/Controllers/ClothingLoader.luau")
+	eq(loader:find("ClothingPlan.atJoin(content, worn, owned)", 1, true) ~= nil, true, "own outfit first when big")
+	eq(loader:find('GetAttributeChangedSignal("ThreadsWearing")', 1, true) ~= nil, true, "others' outfits load")
+	local service = fs.readFile("src/server/Services/WardrobeService.luau")
+	eq(service:find('character:SetAttribute("ThreadsWearing"', 1, true) ~= nil, true, "each character lists its outfit")
+	eq(service:find('what == "Mine"', 1, true) ~= nil, true, "the screen can ask for its own outfit")
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(select(2, shop:gsub("ClothingLoader.prefetch%(item%)", "")) >= 2, true, "product page and Wardrobe prefetch")
+end)
+
+test("threads: bought like any item, worn from the purchase card, cosmetic only, seen by everyone (7.3, F07.3)", function()
 	local fs = require("@lune/fs")
 	local runners = Items.get("ThreadsEverydayRunners") :: any
 	local data = {
@@ -5054,7 +5125,9 @@ test("threads: bought like any item, worn at once, cosmetic only, seen by everyo
 	local poor = { Cash = 10, Inventory = { Items = {}, Equipped = {}, JobEquipped = {} } }
 	eq((Inventory.buy(poor, runners, true, 0)), false, "cash checked")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
-	eq(inventory:find("Outfit.wear(data.Wardrobe.Worn, item, true)", 1, true) ~= nil, true, "worn at once")
+	-- (F07.3) not put on by buying: the purchase card's "Wear it now" loads it first
+	eq(inventory:find("Outfit.wear(data.Wardrobe.Worn, item, true)", 1, true), nil, "not worn by buying")
+	eq(data.Wardrobe.Worn[runners.wear], nil, "the outfit unchanged")
 	eq(Items.PURCHASE_LABEL.Clothing, "Clothing Purchase", "the Bank line")
 	-- dressed on the server (everyone sees it), never changing collision or movement
 	local dresser = fs.readFile("src/server/Services/Dresser.luau")

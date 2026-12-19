@@ -2,6 +2,7 @@
 
 local CONTROLLER_ORDER = {
 	"HudController",
+	"ClothingLoader", -- (F07.3) loads the Threads pictures and models at join, before anyone wears them
 	"PhoneController",
 	"NavigationController",
 	"WorkController",

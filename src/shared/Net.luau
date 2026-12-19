@@ -162,6 +162,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- slot), ("Restore"), ("Preview", itemId) or ("EndPreview"); returns { ok, message?, preview? }.
 	-- What's worn comes back in InventoryUpdate (`worn`).
 	WardrobeAction = "RemoteFunction",
+	-- (F07.3, ClothingLoader) Client -> server: ("Assets") -> { [itemId]: { mesh, image } } the 3D
+	-- pieces' meshes and textures; ("Mine") -> { worn, owned } item ids, for a catalog too big to load
+	-- whole at join (Util/ClothingPlan); ("Ready", { failed itemId }) once this screen has loaded the
+	-- first part (a saved outfit waits for it; a piece whose picture failed stays off).
+	WardrobeLoad = "RemoteFunction",
 	-- The Messages app (Milestone 7.4, MessageService). Client -> server: the inbox,
 	-- { list = { message }, unread }. Server -> client: MessagesUpdate with the same, when it changes.
 	GetMessages = "RemoteFunction",

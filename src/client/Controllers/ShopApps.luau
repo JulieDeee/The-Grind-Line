@@ -21,6 +21,8 @@ local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
+local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local ClothingLoader = require(script.Parent.ClothingLoader)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -61,7 +63,7 @@ local inv = {
 	equipped = {} :: { [string]: string },
 	jobEquipped = {} :: { [string]: { [string]: string } },
 	worn = {} :: { [string]: string }, -- (Milestone 7.3) clothing worn, slot -> item id
-	hideHair = false, -- (7.3) "Hide my hair under hats", the player's choice
+	hideHair = true, -- (F07.3) "Your hair under hats": hidden unless the player keeps it
 }
 local selecting = false -- a SelectItem request is on its way
 
@@ -69,6 +71,10 @@ local selecting = false -- a SelectItem request is on its way
 local invTab: "Equipment" | "Wardrobe" = "Equipment"
 local tryingOn: string? = nil
 local dressing = false -- a WardrobeAction is on its way
+-- (F07.3) What the Wardrobe is doing, shown on the button that started it ("Loading…",
+-- "Putting it on…"); key: the item id, slot or action.
+local changing: { key: string, text: string }? = nil
+local wardrobe: (action: string, arg: string?, done: string?) -> () -- (defined with the product page)
 
 -- Pictures for items with no prop to show (or before the prop has loaded), by slot.
 local SLOT_ICON = {
@@ -164,6 +170,17 @@ local function isWorn(item: Items.ItemDef): boolean
 	return wear ~= nil and inv.worn[wear] == item.id
 end
 
+-- (F07.3) A classic top or pants this player's avatar body can't show (Util/ClassicFit): never
+-- tried on, sold or put on; owned ones stay owned.
+local function unfitHere(item: Items.ItemDef): boolean
+	return isClothing(item) and ClassicFit.blocks(ctx.player.Character, item)
+end
+
+-- (F07.3) The words on a Wardrobe button while its change is under way, or nil.
+local function busyText(key: string?): string?
+	return if changing and key and changing.key == key then changing.text else nil
+end
+
 -- Any catalog entry by id, on sale or not (clothing that's still coming shows in Shopping).
 local function findItem(id: string?): Items.ItemDef?
 	if not id then
@@ -209,7 +226,7 @@ local function jobNames(item: Items.ItemDef): { string }
 end
 
 -- Where a product stands for this player, and the words for it.
-type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available"
+type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Available" | "Unfit"
 local function statusOf(item: Items.ItemDef): (Status, string)
 	if owns(item) then
 		if isWorn(item) then
@@ -219,6 +236,9 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 	end
 	if not item.available or Items.isRobux(item) then
 		return "ComingSoon", item.availableNote or "Coming soon"
+	end
+	if unfitHere(item) then
+		return "Unfit", "Not for your avatar" -- (F07.3) said before anyone pays
 	end
 	local met, why = Items.requirementsMet(item, { level = ctx.level() })
 	if not met then
@@ -242,6 +262,7 @@ local STATUS_COLORS: { [Status]: { Color3 } } = {
 	Locked = { LINE, INK_MUTED },
 	Funds = { AMBER_BG, AMBER_INK },
 	Available = { C.EmeraldLight, C.EmeraldDark },
+	Unfit = { LINE, INK_MUTED },
 }
 
 -- The tool a job uses in a slot: the job's own choice, else the slot's, else Standard.
@@ -887,20 +908,25 @@ drawSheet = function()
 		local toInventory = bigButton(
 			buttons,
 			1,
-			if isClothing(item) then "Wardrobe" else `Open {nextApp}`,
-			"outline",
+			if isClothing(item) then "Wear it now" else `Open {nextApp}`,
+			if isClothing(item) then "primary" else "outline",
 			function()
 				if os.clock() - (sheet.doneAt or 0) < 0.6 then
 					return
 				end
 				closeSheet()
-				invTab = if isClothing(item) then "Wardrobe" else "Equipment"
+				if isClothing(item) then
+					-- (F07.3) put on through the Wardrobe's safe path: loaded first, then worn
+					wardrobe("Wear", item.id, `Wearing the {item.name}`)
+					return
+				end
+				invTab = "Equipment"
 				ctx.openApp(nextApp)
 			end
 		)
 		toInventory.Size = UDim2.new(0.5, -4, 1, 0)
 		toInventory.TextSize = 14
-		local done = bigButton(buttons, 2, "Done", "primary", function()
+		local done = bigButton(buttons, 2, "Done", if isClothing(item) then "outline" else "primary", function()
 			if os.clock() - (sheet.doneAt or 0) < 0.6 then
 				return
 			end
@@ -1355,16 +1381,57 @@ end
 ----------------------------------------------------------------------------------------------------
 
 -- (Milestone 7.3) Wardrobe actions: wear, take off, my own avatar, try on.
-local function wardrobe(action: string, arg: string?, done: string?)
+-- (F07.3) A piece is loaded on this screen before the server is asked to put it on (a piece that
+-- can't load is never sent, so the player's own clothes stay on); the button says what's happening;
+-- a tap while a change is under way gets "One moment" instead of nothing.
+function wardrobe(action: string, arg: string?, done: string?)
 	if dressing then
+		ctx.showToast("One moment: still changing your outfit")
+		return
+	end
+	local item = if action == "Wear" or action == "Preview" then findItem(arg) else nil
+	if item and unfitHere(item) then
+		ctx.showToast(ClassicFit.MESSAGE)
 		return
 	end
 	dressing = true
+	local state = {
+		key = arg or action,
+		text = if action == "Remove"
+			then "Taking off…"
+			elseif action == "Restore" then "Changing back…"
+			elseif action == "HideHair" then "Changing…"
+			elseif action == "EndPreview" then "Stopping…"
+			else "Putting it on…",
+	}
+	changing = state
+	ctx.renderApp()
 	task.spawn(function()
+		if item then
+			if not ClothingLoader.isReady(item) then
+				state.text = "Loading…"
+				ctx.renderApp()
+			end
+			local loaded = ClothingLoader.ensure(item)
+			if loaded ~= "ready" then
+				dressing = false
+				changing = nil
+				ctx.showToast(
+					if loaded == "failed"
+						then `The {item.name} couldn't load. Your own clothes stay on.`
+						else `The {item.name} is still loading. Try again in a moment.`
+				)
+				ctx.renderApp()
+				return
+			end
+			state.text = "Putting it on…"
+			ctx.renderApp()
+		end
 		local ok, result = pcall(function()
 			return Net.func("WardrobeAction"):InvokeServer(action, arg)
 		end)
 		dressing = false
+		changing = nil
 		if ok and type(result) == "table" and result.ok == true then
 			if action == "Preview" then
 				tryingOn = arg
@@ -1396,6 +1463,62 @@ local function wardrobe(action: string, arg: string?, done: string?)
 	end)
 end
 
+-- (F07.3) "Your hair under hats": Hide (unless chosen) or Keep, the player's choice, shown on every
+-- hat's page and in the Wardrobe. Hair is only ever hidden, never changed: it's back exactly as it
+-- was when the hat comes off.
+local function hairChoice(parent: Instance, order: number)
+	local f = make("Frame", {
+		LayoutOrder = order,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = parent,
+	}, { list(6) })
+	line(f, 1, "💇  Your hair under hats", { Font = Theme.Fonts.Heavy, TextSize = 14 })
+	local character = ctx.player.Character
+	local covers = not inv.hideHair
+		and character ~= nil
+		and character:GetAttribute("ThreadsHairCoversHat") == true
+	line(
+		f,
+		2,
+		if inv.hideHair
+			then "Hidden while you wear a Threads cap or beanie, and back exactly as it was when the hat comes off."
+			elseif covers then "Kept: your hair is covering your hat right now. Hide it to see the hat."
+			else "Kept: your hair shows with the hat. Big hairstyles can cover it.",
+		{ TextColor3 = if covers then AMBER_INK else INK_MUTED, TextSize = 12 }
+	)
+	local buttons = make("Frame", {
+		LayoutOrder = 3,
+		Size = UDim2.new(1, 0, 0, 40),
+		BackgroundTransparency = 1,
+		Parent = f,
+	}, { list(8, true) })
+	local working = busyText("on") or busyText("off")
+	local function choice(order2: number, label: string, arg: string, hides: boolean)
+		local chosen = inv.hideHair == hides
+		local b = bigButton(
+			buttons,
+			order2,
+			if chosen then `✓ {label}` else working or label,
+			if chosen then "primary" elseif working then "disabled" else "outline",
+			if chosen or working
+				then nil
+				else function()
+					wardrobe(
+						"HideHair",
+						arg,
+						if hides then "Your hair hides under hats" else "Your hair shows under hats"
+					)
+				end
+		)
+		b.Size = UDim2.new(0.5, -4, 1, 0)
+		b.TextSize = 14
+	end
+	choice(1, "Hide my hair", "on", true)
+	choice(2, "Keep my hair", "off", false)
+end
+
 local function product(body: Instance)
 	local item = findItem(shop.itemId)
 	if not item then
@@ -1405,6 +1528,9 @@ local function product(body: Instance)
 	end
 	local status, label = statusOf(item)
 	local tier = Items.tier(item)
+	if (item :: any).wear then
+		ClothingLoader.prefetch(item) -- (F07.3) clothing: ready by the time Try on or Wear is tapped
+	end
 	picture(body, item, UDim2.new(1, 0, 0, 180), { order = 1 })
 
 	local head = make("Frame", {
@@ -1476,7 +1602,13 @@ local function product(body: Instance)
 		end
 		if isClothing(item) then
 			local wear = (item :: any).wear
-			if isWorn(item) then
+			local working = busyText(item.id) or busyText(wear)
+			if working then
+				bigButton(priceCard, 3, working, "disabled")
+			elseif unfitHere(item) then
+				-- (F07.3) still owned; it just can't go on this avatar's body
+				bigButton(priceCard, 3, "Can't show on your avatar", "disabled")
+			elseif isWorn(item) then
 				bigButton(priceCard, 3, "Take off", "outline", function()
 					wardrobe("Remove", wear, `Took off the {item.name}`)
 				end)
@@ -1513,10 +1645,18 @@ local function product(body: Instance)
 		end)
 	end
 	-- Clothing: try it on first (Milestone 7.3). Not saved, gone after a minute.
-	if isClothing(item) and item.listed and status ~= "Owned" and status ~= "Equipped" then
-		bigButton(priceCard, 5, "Try on for a minute", "outline", function()
+	if isClothing(item) and unfitHere(item) then
+		-- (F07.3) said before anyone pays; nothing to try on
+		line(priceCard, 5, ClassicFit.MESSAGE, { TextColor3 = INK_MUTED, TextSize = 12 })
+	elseif isClothing(item) and item.listed and status ~= "Owned" and status ~= "Equipped" then
+		local working = busyText(item.id)
+		bigButton(priceCard, 5, working or "Try on for a minute", if working then "disabled" else "outline", function()
 			wardrobe("Preview", item.id)
 		end)
+	end
+	-- (F07.3) Hats: the player's hair under them, chosen right here.
+	if isClothing(item) and (item :: any).wear == "Head" then
+		hairChoice(priceCard, 6)
 	end
 
 	-- What it's for.
@@ -1736,7 +1876,14 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 	local wear = (item :: any).wear
 	local other = inv.worn[wear]
 	local otherItem = other and other ~= item.id and findItem(other)
-	if otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
+	local unfit = unfitHere(item)
+	if status == "Owned" or wearing then
+		ClothingLoader.prefetch(item) -- (F07.3) theirs: ready before they tap Wear
+	end
+	if unfit then
+		-- (F07.3) a classic piece this avatar's body can't show: said here, before trying or buying
+		line(info, 3, "Classic tops and pants can't show on your avatar", { TextColor3 = AMBER_INK, TextSize = 12 })
+	elseif otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
 		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 12 })
 	end
 	local buttons = make("Frame", {
@@ -1755,27 +1902,32 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 		b.Size = UDim2.new(0.5, -4, 1, 0)
 		b.TextSize = 14
 	end
+	local working = busyText(item.id) or busyText(wear)
 	if wearing then
-		half(1, "Take off", "outline", function()
+		half(1, working or "Take off", if working then "disabled" else "outline", function()
 			wardrobe("Remove", wear, `Took off the {item.name}`)
 		end)
 	elseif status == "Owned" then
-		half(1, "Wear", "primary", function()
-			wardrobe("Wear", item.id, `Wearing the {item.name}`)
-		end)
+		if unfit then
+			half(1, "Can't show here", "disabled") -- (F07.3) still yours; just not on this body
+		else
+			half(1, working or "Wear", if working then "disabled" else "primary", function()
+				wardrobe("Wear", item.id, `Wearing the {item.name}`)
+			end)
+		end
 	else
 		half(
 			1,
-			if trying then "Trying on…" else "Try on",
-			if trying then "disabled" else "outline",
+			if unfit then "Can't try on" elseif trying then "Trying on…" else working or "Try on",
+			if unfit or trying or working then "disabled" else "outline",
 			function()
 				wardrobe("Preview", item.id)
 			end
 		)
 		half(
 			2,
-			if status == "Available" then `Buy {Items.priceText(item)}` else "In Shopping",
-			"outline",
+			if unfit then "Not for you" elseif status == "Available" then `Buy {Items.priceText(item)}` else "In Shopping",
+			if unfit then "disabled" else "outline",
 			function()
 				ctx.openApp("Shopping")
 				ShopApps.show(nil, item.id)
@@ -1801,40 +1953,26 @@ local function wardrobePage(body: Instance)
 		if #worn == 0 then "Your own avatar" else joinNames(worn),
 		{ Font = Theme.Fonts.Heavy, TextSize = 15 }
 	)
-	bigButton(top, 3, "My own avatar", if #worn == 0 then "disabled" else "outline", function()
-		wardrobe("Restore", nil, "Back to your own avatar")
-	end)
+	local restoring = busyText("Restore")
+	bigButton(
+		top,
+		3,
+		restoring or "My own avatar",
+		if #worn == 0 or restoring then "disabled" else "outline",
+		function()
+			wardrobe("Restore", nil, "Back to your own avatar")
+		end
+	)
 	line(
 		top,
 		4,
 		"Threads pieces go over your own avatar. Your face, body, hair and accessories never change.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
-	-- "Hide my hair under hats": off by default, saved, and hair shows again when the hat comes off.
-	local hair = stack(body, 2, 6)
-	line(hair, 1, "💇  Hide my hair under hats", { Font = Theme.Fonts.Heavy, TextSize = 14 })
-	line(
-		hair,
-		2,
-		if inv.hideHair
-			then "On: your hair is hidden while you wear a cap or beanie, and comes back when it's off."
-			else "Off: your hair shows under caps and beanies. Turn it on if your hair hides the hat.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
-	)
-	bigButton(
-		hair,
-		3,
-		if inv.hideHair then "Turn off" else "Turn on",
-		if inv.hideHair then "outline" else "primary",
-		function()
-			local turnOn = not inv.hideHair
-			wardrobe(
-				"HideHair",
-				if turnOn then "on" else "off",
-				if turnOn then "Your hair hides under hats" else "Your hair shows under hats"
-			)
-		end
-	)
+	-- (F07.3) "Your hair under hats": Hide (unless chosen) or Keep, saved, and hair shows again
+	-- exactly as it was when the hat comes off. (7.3's "Hide my hair under hats" switch was off by
+	-- default, and big hair swallowed the hats.)
+	hairChoice(stack(body, 2, 6), 1)
 	if tryingOn then
 		local item = findItem(tryingOn)
 		local f = stack(body, 3, 6)

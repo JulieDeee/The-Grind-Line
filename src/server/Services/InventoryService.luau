@@ -14,7 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
-local Outfit = require(ReplicatedStorage.Shared.Util.Outfit)
+local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -72,8 +72,8 @@ function InventoryService.snapshot(player: Player)
 	local worn = if data.Wardrobe and type(data.Wardrobe.Worn) == "table"
 		then table.clone(data.Wardrobe.Worn)
 		else {}
-	-- (7.3) "Hide my hair under hats", the player's choice (off by default)
-	local hideHair = data.Wardrobe ~= nil and data.Wardrobe.HideHair == true
+	-- (7.3, F07.3) "Your hair under hats": Hide unless the player chose Keep (Data HatHair)
+	local hideHair = not (data.Wardrobe ~= nil and data.Wardrobe.HatHair == "Keep")
 	return { owned = owned, equipped = equipped, jobEquipped = jobEquipped, worn = worn, hideHair = hideHair }
 end
 
@@ -131,6 +131,11 @@ end
 -- Buys an item for the player. Returns { ok, reason, message }.
 function InventoryService.buy(player: Player, itemId: unknown): Result
 	local item = Items.get(itemId)
+	-- (F07.3) a classic top or pants this avatar's body can't show is never sold to it (the phone
+	-- says so before anyone pays; Util/ClassicFit)
+	if item and (item :: any).wear and ClassicFit.blocks(player.Character, item) then
+		return { ok = false, reason = "Unfit", message = ClassicFit.MESSAGE }
+	end
 	local ok, reason = false, Inventory.REASONS.Unknown :: string?
 	local updated = PlayerDataService.update(player, function(data)
 		local met = item ~= nil and (Items.requirementsMet(item, standingOf(data)))
@@ -145,9 +150,10 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 			)
 			if item.category == "Furniture" then
 				HomeService.autoPlace(data, item) -- in its place at once (Milestone 7.2)
-			elseif (item :: any).wear and data.Wardrobe then
-				Outfit.wear(data.Wardrobe.Worn, item, true) -- worn at once (Milestone 7.3)
 			end
+			-- (F07.3) Clothing is no longer put on by buying it: the purchase card offers "Wear it
+			-- now", which loads the piece on the player's screen first (ClothingLoader), so their own
+			-- clothes never come off before the new piece can be drawn.
 		end
 	end)
 	if not updated then

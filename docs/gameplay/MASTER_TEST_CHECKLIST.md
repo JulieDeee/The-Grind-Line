@@ -1109,6 +1109,45 @@ not allowed to delay Motor Row.
 |---|---|---|---|
 | Q-G1 | **Curb ramps, town-wide:** make the town's usual curb ramp gentler, so every crossing meets the accessible-route limit new sites are held to | The usual ramp (0.6 up over 4) rises 0.12 between half-stud spots; new accessible routes are held to 0.08 (Commercial Motors' and Collision & Recovery's ramps meet it). Found at the Commerce Way crossing (MOTOR_ROW_PLAN.md, the corner). The fix: longer ramps (about 0.6 over 6) wherever the walks allow, checked with the wheelchair route check at each crossing | ⏳ |
 
+## Part R: F07.3 clothing repairs (2026-12-18)
+
+The clothing repairs are in Grind Line Test (Studio, waiting for the coordinated save) and are not published. The
+optimized meshes are files only (`assets/threads-optimized`) and are not uploaded.
+
+### R-A. Claude in Studio (one player)
+
+| Check | Result |
+|---|---|
+| The Threads pictures and 3D models load at join (two sessions) | ✅ Pictures 3.9–4.4 s, models 4.4–4.9 s, 0 failed. The first outfit waited 3.8–4.4 s for them |
+| Leather Jacket over your own layered red tank top, never shown before that session | ✅ The whole jacket showed in the first frame, with no see-through torso. Restore brought the tank top back |
+| Eight Wear/Remove calls fired at once | ✅ All answered in 1.6 s, ending in one complete outfit |
+| A piece the screen reports as failed | ✅ Wear refused ("That piece hasn't loaded on your screen"), own clothes kept. After respawn it stayed off; once the screen reported it loaded, the server put it on |
+| Modern bodies (Harper, Riley, Andi) | ✅ Classic top and pants left off; own layered clothes kept; cap and runners on. Classic and blocky bodies wore all four |
+| Cap and beanie fit | ✅ Sit above the eyes on classic, blocky and modern heads (before: over the eyes, and modern head crowns poked through) |
+| Hair under hats | ✅ Hide (default) hides it. Keep shows it, with a warning when it covers the hat. Hat off: the hair is back exactly, nothing left marked |
+| Seated with vest, backpack, cap, glasses, watch and runners | ✅ Seated normally. Every piece is massless, with no collision, touch or queries |
+| Shadows off on small pieces (20 dressed bodies) | ✅ Sunglasses and watch (40 pieces): 1–6 ms either way, within the swing between runs, so shadows stay on. All 140 pieces: off was faster in both runs, but the readings swung 46 ms; a phone measurement would settle it |
+| The ten 3D meshes reduced to budget | ✅ 69,440 → 23,118 triangles. Comparisons are in `captures/f07_3/meshes` |
+| Lune | ✅ 291 passed |
+| Not reproduced | The F07.2 see-through could not be forced on demand this session: an unloaded picture swapped in by hand kept the old shirt showing until it arrived |
+
+### R-B. Still to test (⏳): your part
+
+| # | Where | Do | Expect | Status |
+|---|---|---|---|---|
+| R1 | Phone | Buy a Threads top | The purchase card offers **Wear it now**. Tapping it puts the top on; Done leaves your clothes as they are | ⏳ |
+| R2 | Phone | Wear a top over your own avatar's clothes, then My own avatar | The whole top shows at once, with no see-through torso. Your own clothes come back | ⏳ |
+| R3 | Phone | Tap Wear on several pieces quickly | "One moment: still changing your outfit", then one complete outfit | ⏳ |
+| R4 | Phone, a realistic (modern) avatar | Open a classic top or pants | "Can't show on your avatar": no try-on, buy or wear. Owned ones stay in the Wardrobe as "Can't show here". 3D pieces still work | ⏳ |
+| R5 | Phone | Cap, Professional Cap and beanie; Hide my hair / Keep my hair; take the hat off | Brim above the eyes. Both hair choices work. Your hair comes back exactly | ⏳ |
+| R6 | Phone on mobile data | Join and wear something straight away | "Loading…", then it goes on, or "still loading, try again". Never half-dressed | ⏳ |
+| R7 | Published Grind Line Test, two players | Change outfits and the hair choice; rejoin | Each sees the other's change cleanly. Outfit and hair choice are kept after rejoining | ⏳ |
+| R8 | Published | Reset your character | The outfit comes back | ⏳ |
+| R9 | Phone | Ride the bike and drive the pickup wearing backpack and vest; do a job with tools | Nothing in the way, nothing pokes through the seat | ⏳ |
+| R10 | Your decision | Look at `captures/f07_3/meshes/all_ten_compare.png` | Approve the optimized meshes for upload, or not | ⏳ |
+
+A two-player Studio run (Part B, where you press Start) can come before R7 if you want it.
+
 ## Part E: deferred
 
 | Test | Why |

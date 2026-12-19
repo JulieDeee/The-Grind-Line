@@ -105,11 +105,13 @@ export type PlayerData = {
 		Layouts: { [string]: { Spots: { [string]: string }, Decor: { [string]: string } } },
 	},
 	-- Clothing worn (Milestone 7.3, Util/Outfit): one Threads piece per slot (slot -> item id). What's
-	-- owned is in Inventory.Items. The player's own avatar is never saved or changed. HideHair: the
-	-- player's "Hide my hair under hats" choice (off by default).
+	-- owned is in Inventory.Items. The player's own avatar is never saved or changed. HatHair (F07.3):
+	-- the player's "Your hair under hats" choice, "Keep" or "Hide"; unset means Hide (big hair
+	-- swallowed the hats). HideHair: the 7.3 switch it replaces, kept in step (true = Hide).
 	Wardrobe: {
 		Worn: { [string]: string },
 		HideHair: boolean?,
+		HatHair: string?,
 	},
 	-- Messages (Milestone 7, Config/Messages, Util/Inbox): newest first, capped. Fixed texts from the
 	-- game only; job offers stay on Grind Line.

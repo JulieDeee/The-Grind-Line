@@ -8,22 +8,34 @@
 --     under the denim jacket, layered shoes under the runners) are hidden, never removed; layered
 --     clothing is kept aside, out of the character, and put back (playtest 2026-12-13: Roblox
 --     doesn't draw the body under layered clothing, so made invisible it left a see-through hole);
---   * with "Hide my hair under hats" on (the player's choice, off by default), hair is hidden the
---     same way while a head piece is on.
+--   * (F07.3) under a Threads hat the player's hair is hidden the same way unless they chose to keep
+--     it ("Your hair under hats": Hide, the default, or Keep). F07.2: big hair swallowed the hats.
+--   * (F07.3) a classic top or pants never goes on a body that can't show it (Util/ClassicFit: the
+--     modern PBR bodies), and never when its picture failed to load on the wearer's screen: the
+--     player's own clothes stay on, so nobody is left undressed or see-through.
 -- `undress` puts everything back exactly. Face, skin, body and other accessories are left alone.
+-- A whole change (everything off, the new outfit on) happens in one step, with nothing that waits,
+-- so no screen ever sees half of one.
 --
 -- Nothing added can collide, be touched, be hit by a query or weigh anything, so movement, jobs,
 -- tools, bikes and animations work as before.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+
+local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
 
 local Dresser = {}
 
 local PIECE = "ThreadsPiece" -- on everything added here
 local ORIGINAL = "ThreadsOriginal" -- on the avatar's own Shirt / Pants / ShirtGraphic: what it had
 local HIDDEN = "ThreadsHidden" -- on the avatar's own accessory handles: their transparency
+-- (F07.3) on the character while a kept hairstyle covers the Threads hat (the phone says so)
+local HAIR_COVERS = "ThreadsHairCoversHat"
 
-export type Options = { hideHair: boolean? }
+-- hair: "Hide" (hidden under a Threads hat, the default) or "Keep". skip: item ids not to put on
+-- (their picture failed to load on the wearer's screen).
+export type Options = { hideHair: boolean?, hair: string?, skip: { [string]: boolean }? }
 
 local BLOCKY_TORSO = "7430071038" -- the mesh of R15's default blocky UpperTorso (PLACE.Vest)
 
@@ -38,14 +50,17 @@ local COVERS: { [string]: { Enum.AccessoryType } } = {
 	Back = { A.Back },
 }
 
--- How a head piece sits, by item (a cap has a brim in front; a beanie covers more of the head):
--- width × the head's width, squash on its height, sink (how much of it is below the head's top),
--- brim (how far its brim sticks out in front, as a share of the extra depth).
-local HATS: { [string]: { width: number, squash: number, sink: number, brim: number } } = {
-	ThreadsBaseballCap = { width = 1.1, squash = 0.78, sink = 0.38, brim = 0.95 },
-	MaplewoodProfessionalCap = { width = 1.1, squash = 0.78, sink = 0.38, brim = 0.95 },
-	-- (its model is tall for its width: squashed so its cuff sits on the forehead, not the chin)
-	ThreadsBeanie = { width = 1.12, squash = 0.5, sink = 0.2, brim = 0 },
+-- How a head piece sits, by item, measured on the head itself (F07.3): from the top of the head
+-- down to the eye line (FaceFrontAttachment) is the head's "brow depth". width × the head's width;
+-- depth: the hat's height as a share of the brow depth; crown: how far its top rises above the head,
+-- as a share of the brow depth; brim: how far its brim sticks out in front, as a share of the extra
+-- depth. (7.3's fixed share of the hat's own height sat the caps over the eyes on classic heads and
+-- let modern heads' crowns come through: F07.2, tuned on its five bodies 2026-12-18.)
+local HATS: { [string]: { width: number, depth: number, crown: number, brim: number } } = {
+	ThreadsBaseballCap = { width = 1.1, depth = 0.95, crown = 0.12, brim = 0.95 },
+	MaplewoodProfessionalCap = { width = 1.1, depth = 0.95, crown = 0.12, brim = 0.95 },
+	-- (a knit beanie rises higher above the head than a cap; its cuff sits just above the brows)
+	ThreadsBeanie = { width = 1.12, depth = 1.0, crown = 0.24, brim = 0 },
 }
 local HAT = HATS.ThreadsBaseballCap
 
@@ -166,7 +181,8 @@ end
 type Place = (Model, MeshPart, string) -> (BasePart?, Vector3?, CFrame?, string?)
 local PLACE: { [string]: Place } = {}
 
--- A hat: its crown over the head, any brim forward (-Z), sunk onto the head by its own amount.
+-- A hat: its crown just over the top of the head, its lower edge above the eyes, any brim forward
+-- (-Z). (F07.3) The top is the head's own top: a modern head's HatAttachment can sit well below it.
 function PLACE.Head(character, mesh, id)
 	local head = partOf(character, "Head")
 	if not head then
@@ -176,10 +192,15 @@ function PLACE.Head(character, mesh, id)
 	local w = headWidth(head)
 	local base = mesh.Size
 	local s = w * fit.width / base.X
-	local size = Vector3.new(base.X * s, base.Y * s * fit.squash, base.Z * s)
 	local top = attachmentY(head, "HatAttachment", head.Size.Y / 2)
+	if head:IsA("MeshPart") then
+		top = math.max(top, head.Size.Y / 2)
+	end
+	local eye = attachmentY(head, "FaceFrontAttachment", 0)
+	local depth = math.max(top - eye, w * 0.35)
+	local size = Vector3.new(base.X * s, depth * fit.depth, base.Z * s)
 	local brim = (size.Z - size.X) / 2 -- the brim sticks out in front of the crown
-	return head, size, CFrame.new(0, top - size.Y * fit.sink, -brim * fit.brim), "HatAttachment"
+	return head, size, CFrame.new(0, top + depth * fit.crown - size.Y / 2, -brim * fit.brim), "HatAttachment"
 end
 
 -- Glasses: as wide as the face, the lenses at the eyes, the frame just in front of the face and the
@@ -346,6 +367,42 @@ local function hideOwn(character: Model, covers: { Enum.AccessoryType }?)
 	end
 end
 
+-- (F07.3) The highest point of a part's box, in the head's own space.
+local function topIn(head: BasePart, part: BasePart): number
+	local half = part.Size / 2
+	local top = -math.huge
+	for _, x in { -1, 1 } do
+		for _, y in { -1, 1 } do
+			for _, z in { -1, 1 } do
+				local corner = part.CFrame:PointToWorldSpace(Vector3.new(half.X * x, half.Y * y, half.Z * z))
+				top = math.max(top, head.CFrame:PointToObjectSpace(corner).Y)
+			end
+		end
+	end
+	return top
+end
+
+-- (F07.3) Whether the player's own hair, shown, rises above the Threads hat's crown (it hides the
+-- hat: F07.2's beanie vanished in dreads with a built-in beanie).
+local function hairCoversHat(character: Model): boolean
+	local head = partOf(character, "Head")
+	local hat = character:FindFirstChild("Threads_Head")
+	local hatHandle = hat and hat:FindFirstChild("Handle")
+	if not (head and hatHandle and hatHandle:IsA("BasePart")) then
+		return false
+	end
+	local hatTop = topIn(head, hatHandle)
+	for _, accessory in character:GetChildren() do
+		if accessory:IsA("Accessory") and accessory.AccessoryType == A.Hair and not accessory:GetAttribute(PIECE) then
+			local handle = accessory:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") and handle.Transparency < 1 and topIn(head, handle) > hatTop then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- The avatar's own Shirt or Pants, made to show `art` (made new if it had none).
 local function flat(character: Model, className: "Shirt" | "Pants", art: string)
 	local own = character:FindFirstChildOfClass(className)
@@ -375,6 +432,7 @@ end
 -- Everything from Threads off; the avatar exactly as it was (hair included).
 function Dresser.undress(character: Model)
 	unstash(character)
+	character:SetAttribute(HAIR_COVERS, nil)
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(PIECE) then
 			child:Destroy()
@@ -398,28 +456,56 @@ function Dresser.undress(character: Model)
 	end
 end
 
+-- (F07.3) Whether a piece can go on this character now: a classic top or pants needs a body that
+-- shows classic clothing (Util/ClassicFit). 3D pieces fit every body.
+function Dresser.canShow(character: Model, item: any): boolean
+	return not ClassicFit.blocks(character, item)
+end
+
 -- Puts `pieces` (Lifestyle items, one per slot) on the character, after taking off what was there.
--- `template(model)` gives a 3D piece's mesh. Returns how many pieces went on.
+-- `template(model)` gives a 3D piece's mesh. Returns how many pieces went on, and the ids of those
+-- left off (this body can't show them, or their picture failed to load): for those the player's own
+-- clothes stay on.
 function Dresser.dress(
 	character: Model,
 	pieces: { any },
 	template: (string) -> Instance?,
 	options: Options?
-): number
-	Dresser.undress(character)
-	local hideHair = options ~= nil and options.hideHair == true
-	local worn = 0
+): (number, { string })
+	-- Everything is worked out before anything comes off, so the change is one step.
+	local skip = if options and options.skip then options.skip else {}
+	local keepHair = options ~= nil and options.hair == "Keep"
+	local hideHair = not keepHair
+	local leftOff: { string } = {}
+	local ready: { { item: any, mesh: MeshPart? } } = {}
 	for _, item in pieces do
+		if skip[item.id] or not Dresser.canShow(character, item) then
+			table.insert(leftOff, item.id)
+		elseif item.model then
+			local ok, mesh = pcall(function()
+				return meshOf(template(item.model))
+			end)
+			if ok and mesh then
+				table.insert(ready, { item = item, mesh = mesh })
+			else
+				table.insert(leftOff, item.id)
+			end
+		elseif item.art then
+			table.insert(ready, { item = item })
+		end
+	end
+
+	Dresser.undress(character)
+	local worn = 0
+	for _, entry in ready do
+		local item = entry.item
 		local ok, err = pcall(function()
 			if item.look == "Shirt2D" and item.art then
 				flat(character, "Shirt", item.art)
 			elseif item.look == "Pants2D" and item.art then
 				flat(character, "Pants", item.art)
 			elseif item.model then
-				local mesh = meshOf(template(item.model))
-				if not mesh then
-					return
-				end
+				local mesh = entry.mesh :: MeshPart
 				if item.look == "Shoes3D" then
 					for i, foot in feet(character) do
 						attach(
@@ -449,6 +535,8 @@ function Dresser.dress(
 			hideOwn(character, COVERS[item.wear])
 			if item.wear == "Head" and hideHair then
 				hideOwn(character, { A.Hair })
+			elseif item.wear == "Head" and hairCoversHat(character) then
+				character:SetAttribute(HAIR_COVERS, true) -- kept by choice; the phone says so
 			end
 			worn += 1
 		end)
@@ -456,10 +544,11 @@ function Dresser.dress(
 			warn(`[Dresser] {item.id}: {err}`)
 		end
 	end
-	return worn
+	return worn, leftOff
 end
 
 Dresser.PIECE = PIECE
 Dresser.HIDDEN = HIDDEN
+Dresser.HAIR_COVERS = HAIR_COVERS
 
 return Dresser

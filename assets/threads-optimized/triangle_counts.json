@@ -1,0 +1,292 @@
+[
+  {
+    "id": "ThreadsSunglasses",
+    "title": "Sunglasses",
+    "budget": 1500,
+    "original_triangles": 4374,
+    "optimized_triangles": 1476,
+    "reduction_pct": 66.3,
+    "uv_seam_edges": 1146,
+    "decimate_ratio": 0.3377,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      1.05,
+      1.028,
+      0.4
+    ],
+    "size_optimized": [
+      1.0497,
+      1.0278,
+      0.4013
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.031,
+    "surface_p99_pct": 0.092,
+    "surface_max_pct": 0.116,
+    "texels_median": 0.59,
+    "texels_p95": 3.49,
+    "share_within_4_texels_pct": 95.7
+  },
+  {
+    "id": "ThreadsWristwatch",
+    "title": "Wristwatch",
+    "budget": 1000,
+    "original_triangles": 7308,
+    "optimized_triangles": 984,
+    "reduction_pct": 86.5,
+    "uv_seam_edges": 1543,
+    "decimate_ratio": 0.1348,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.372,
+      0.6,
+      0.592
+    ],
+    "size_optimized": [
+      0.3719,
+      0.5984,
+      0.5911
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 1,
+    "surface_mean_pct": 0.095,
+    "surface_p99_pct": 0.364,
+    "surface_max_pct": 0.544,
+    "texels_median": 1.46,
+    "texels_p95": 20.37,
+    "share_within_4_texels_pct": 85.5
+  },
+  {
+    "id": "ThreadsBaseballCap",
+    "title": "Baseball Cap",
+    "budget": 2500,
+    "original_triangles": 6210,
+    "optimized_triangles": 2452,
+    "reduction_pct": 60.5,
+    "uv_seam_edges": 645,
+    "decimate_ratio": 0.3952,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.847,
+      1.1859,
+      0.75
+    ],
+    "size_optimized": [
+      0.8478,
+      1.187,
+      0.75
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.034,
+    "surface_p99_pct": 0.085,
+    "surface_max_pct": 0.106,
+    "texels_median": 0.51,
+    "texels_p95": 2.07,
+    "share_within_4_texels_pct": 99.0
+  },
+  {
+    "id": "MaplewoodProfessionalCap",
+    "title": "Professional Cap",
+    "budget": 2500,
+    "original_triangles": 6146,
+    "optimized_triangles": 2474,
+    "reduction_pct": 59.7,
+    "uv_seam_edges": 713,
+    "decimate_ratio": 0.4028,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.81,
+      1.19,
+      0.728
+    ],
+    "size_optimized": [
+      0.8101,
+      1.1899,
+      0.7281
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.033,
+    "surface_p99_pct": 0.087,
+    "surface_max_pct": 0.164,
+    "texels_median": 0.52,
+    "texels_p95": 2.31,
+    "share_within_4_texels_pct": 98.6
+  },
+  {
+    "id": "ThreadsBeanie",
+    "title": "Knit Beanie",
+    "budget": 2500,
+    "original_triangles": 9884,
+    "optimized_triangles": 2466,
+    "reduction_pct": 75.1,
+    "uv_seam_edges": 1981,
+    "decimate_ratio": 0.2497,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.662,
+      0.6637,
+      0.7
+    ],
+    "size_optimized": [
+      0.6607,
+      0.6607,
+      0.6965
+    ],
+    "folded_faces": 1,
+    "degenerate_samples": 7,
+    "surface_mean_pct": 0.122,
+    "surface_p99_pct": 1.129,
+    "surface_max_pct": 2.105,
+    "texels_median": 1.1,
+    "texels_p95": 7.04,
+    "share_within_4_texels_pct": 90.0
+  },
+  {
+    "id": "ThreadsEverydayRunners",
+    "title": "Everyday Runners (one shoe)",
+    "budget": 2500,
+    "original_triangles": 7270,
+    "optimized_triangles": 2454,
+    "reduction_pct": 66.2,
+    "uv_seam_edges": 1290,
+    "decimate_ratio": 0.3377,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.418,
+      1.091,
+      0.6
+    ],
+    "size_optimized": [
+      0.4192,
+      1.0908,
+      0.599
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.047,
+    "surface_p99_pct": 0.142,
+    "surface_max_pct": 0.207,
+    "texels_median": 0.65,
+    "texels_p95": 3.04,
+    "share_within_4_texels_pct": 97.1
+  },
+  {
+    "id": "ThreadsPerformanceRunners",
+    "title": "Performance Runners (one shoe)",
+    "budget": 2500,
+    "original_triangles": 7176,
+    "optimized_triangles": 2450,
+    "reduction_pct": 65.9,
+    "uv_seam_edges": 937,
+    "decimate_ratio": 0.3416,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.42,
+      1.054,
+      0.486
+    ],
+    "size_optimized": [
+      0.419,
+      1.0541,
+      0.4861
+    ],
+    "folded_faces": 1,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.041,
+    "surface_p99_pct": 0.118,
+    "surface_max_pct": 0.207,
+    "texels_median": 0.64,
+    "texels_p95": 2.86,
+    "share_within_4_texels_pct": 97.8
+  },
+  {
+    "id": "ThreadsEliteRunners",
+    "title": "Elite Runners (one shoe)",
+    "budget": 2500,
+    "original_triangles": 6768,
+    "optimized_triangles": 2466,
+    "reduction_pct": 63.6,
+    "uv_seam_edges": 1098,
+    "decimate_ratio": 0.3645,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.42,
+      0.954,
+      0.49
+    ],
+    "size_optimized": [
+      0.4201,
+      0.9539,
+      0.489
+    ],
+    "folded_faces": 1,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.037,
+    "surface_p99_pct": 0.106,
+    "surface_max_pct": 0.199,
+    "texels_median": 0.63,
+    "texels_p95": 3.5,
+    "share_within_4_texels_pct": 96.2
+  },
+  {
+    "id": "ThreadsHiVisVest",
+    "title": "Hi-Vis Vest",
+    "budget": 3000,
+    "original_triangles": 6102,
+    "optimized_triangles": 2970,
+    "reduction_pct": 51.3,
+    "uv_seam_edges": 887,
+    "decimate_ratio": 0.487,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      1.524,
+      1.1494,
+      2.0
+    ],
+    "size_optimized": [
+      1.5241,
+      1.1495,
+      2.001
+    ],
+    "folded_faces": 0,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.024,
+    "surface_p99_pct": 0.075,
+    "surface_max_pct": 0.111,
+    "texels_median": 0.44,
+    "texels_p95": 2.06,
+    "share_within_4_texels_pct": 98.6
+  },
+  {
+    "id": "ThreadsCanvasBackpack",
+    "title": "Canvas Backpack",
+    "budget": 3000,
+    "original_triangles": 8202,
+    "optimized_triangles": 2926,
+    "reduction_pct": 64.3,
+    "uv_seam_edges": 1738,
+    "decimate_ratio": 0.3569,
+    "seam_pin_factor": 0.0,
+    "size_original": [
+      0.652,
+      0.7,
+      0.89
+    ],
+    "size_optimized": [
+      0.6519,
+      0.6993,
+      0.8898
+    ],
+    "folded_faces": 1,
+    "degenerate_samples": 0,
+    "surface_mean_pct": 0.046,
+    "surface_p99_pct": 0.141,
+    "surface_max_pct": 0.231,
+    "texels_median": 0.62,
+    "texels_p95": 3.34,
+    "share_within_4_texels_pct": 96.3
+  }
+]
