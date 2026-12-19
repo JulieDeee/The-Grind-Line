@@ -1280,7 +1280,7 @@ function VK.towTruck(opts)
 	deck.WorldPivot = tiltAt
 	lift.WorldPivot = CFrame.new(0, 1.85, lp)
 	tilt:SetAttribute("Moves", "Tilts at TiltPivot")
-	deck:SetAttribute("Moves", "Slides back along the tilt frame and tilts with it")
+	deck:SetAttribute("Moves", "Slides back on the tilt frame and tilts with it") -- (50 characters at most)
 	lift:SetAttribute("Moves", "Swings down at WheelLiftPivot and reaches back")
 	m.WorldPivot = CFrame.new()
 	setAll(m, {

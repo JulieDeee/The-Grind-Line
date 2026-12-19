@@ -164,7 +164,7 @@ local function root()
 		Business = "Westbridge Transportation & Logistics Academy",
 		Site = 36,
 		SiteName = "Transportation & Logistics Academy",
-		Courses = "Certified Forklift Operator; Class B (box truck); Class A (day cab and 28-ft pup); cargo van",
+		Courses = "Forklift, Class B, Class A, cargo van", -- (attribute text: 50 characters at most)
 		PlannedJobType = "TransportAcademy", -- inert until a later milestone (never JobType)
 		PlannedAddress = "Westbridge Loop, opposite Commerce Way",
 		Ownable = false, -- a college, not a business to own
@@ -2233,8 +2233,8 @@ function AC.streets()
 	fan(isl, "Curb", island(-464.85, -556, -456, 19), 0, 0.65, L.walk)
 	fan(isl, "Lawn", island(-464.35, -556.5, -456.5, 18.5), 0.65, 0.72, L.lawn)
 
-	m:SetAttribute("Corners", "A 18, B 18, C 20, site 10's 20 (G 12 is built in Site)")
-	m:SetAttribute("StopLine", "the Service Road northbound at Commerce Way: 10.4 short (was 6.4)")
+	m:SetAttribute("Corners", "A 18, B 18, C 20, site 10's 20, G 12 in Site") -- (50 characters at most)
+	m:SetAttribute("StopLine", "Service Road north at Commerce Way: 10.4 short") -- (was 6.4)
 	m:SetAttribute("SidewalksCut", clipped)
 	m:SetAttribute("SetAside", n)
 	m:SetAttribute("PartsCut", cut)
@@ -2270,18 +2270,21 @@ end
 -- WB.finish sets its lettering's draw distance there). Run after the academy is built, and again
 -- after rebuilding a section it copies from:
 --   require(kit.Academy).saveLibrary(game.ServerStorage.GrindLineAssets)
+-- `About` is short: Roblox refuses attribute text over 50 characters (2026-12-19). The full
+-- descriptions are in docs/world/ASSET_LIBRARY.md (the "Academy library" row).
+local ABOUT_MAX = 50
 local LIBRARY = {
-	{ "AcademyFleetVan", { "Fleet", "Van1" }, "Vehicle", "The game's van in the academy's livery (STUDENT DRIVER plates on both sides). Anchored, no seats or scripts" },
-	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "The 26-ft box truck (Class B), 30.8 long and 12.5 high (cargo floor 4.1), in the academy's livery: a green band and lettering on both sides, STUDENT DRIVER on the back" },
-	{ "AcademyFleetRig", { "Fleet", "TractorTrailer1" }, "Vehicle", "The day cab and 28-ft pup (Class A), 39.5 long, in the academy's livery" },
-	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down counterbalanced forklift (CPKit.forklift): 3.9 wide, 10.85 long with its forks, mast 7.9 lowered; the body, mast and carriage are separate, so the forks can move later; opts.pallet = CPKit.PALLET_STANDARD carries a pallet the usual way round" },
+	{ "AcademyFleetVan", { "Fleet", "Van1" }, "Vehicle", "The academy's van with STUDENT DRIVER plates" },
+	{ "AcademyFleetBoxTruck", { "Fleet", "BoxTruck1" }, "Vehicle", "26-ft box truck (Class B) in the academy's livery" },
+	{ "AcademyFleetRig", { "Fleet", "TractorTrailer1" }, "Vehicle", "Day cab and 28-ft pup (Class A), 39.5 long" },
+	{ "AcademyForklift", { "Warehouse", "Forklifts", "Forklift" }, "Warehouse", "Sit-down forklift, 3.9 x 10.85, mast 7.9 lowered" },
 	{ "AcademyPalletJack", { "Warehouse", "PracticeLane", "PalletJack" }, "Warehouse", "Manual pallet jack (CPKit.palletJack)" },
-	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "A loaded selective pallet-rack run (CPKit.rackRun): 18 long in two 9-stud bays, 4 deep, beams at 6.1 and 12.2 above the floor, two separate pallets a bay 0.6 apart (o.slot), blue uprights and orange beams (WAREHOUSE_STANDARD.md)" },
-	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "A slatted pallet the usual way round: 3.4 across the forks, 4.0 along them (CPKit.pallet with CPKit.PALLET_STANDARD)" },
-	{ "AcademyDrivingSimulator", { "Academy", "FirstFloor", "DrivingClassroom", "DrivingSimulator" }, "Training", "Driving simulator: three screens, a steering wheel, a seat and a desk (7.5 x 6 x 3.9)" },
-	{ "AcademyFlatbedDeck", { "Yard", "InspectionBay", "FlatbedDeck" }, "Training", "The cargo securement trainer: a 33-ft flatbed on its landing legs with a bulkhead, stake pockets, a steel coil in a cradle, chained and strapped loads" },
-	{ "AcademyGearRack", { "Yard", "InspectionBay", "GearRack" }, "Training", "Securement gear rack: straps, chains, binders and edge protectors (2.2 x 7 x 16)" },
-	{ "AcademyHalfLandingStair", { "Shell", "Stair" }, "Stair", "Half-landing stair for 15 between floors: two flights of 12 risers of 0.625 on 0.92 goings, 4 wide, oak treads, steel stringers and string, a landing on a trimmer beam and post, glass guards and handrails on every open side. A player walks it without jumping" },
+	{ "AcademyPalletRack", { "Warehouse", "Racks", "PalletRack" }, "Warehouse", "Loaded pallet-rack run, 18 long, two 9-stud bays" },
+	{ "AcademyPallet", { "Warehouse", "Racks", "Pallet" }, "Warehouse", "Slatted pallet, 3.4 across the forks, 4.0 along" },
+	{ "AcademyDrivingSimulator", { "Academy", "FirstFloor", "DrivingClassroom", "DrivingSimulator" }, "Training", "Driving simulator: three screens, 7.5 x 6 x 3.9" },
+	{ "AcademyFlatbedDeck", { "Yard", "InspectionBay", "FlatbedDeck" }, "Training", "Cargo securement trainer: a 33-ft flatbed" },
+	{ "AcademyGearRack", { "Yard", "InspectionBay", "GearRack" }, "Training", "Securement gear rack (2.2 x 7 x 16)" },
+	{ "AcademyHalfLandingStair", { "Shell", "Stair" }, "Stair", "Half-landing stair, 15 between floors, 4 wide" },
 }
 
 local function libFind(root, path)
@@ -2295,6 +2298,9 @@ function AC.saveLibrary(lib)
 	local cp = wb and wb:FindFirstChild("CommercePark")
 	local ta = cp and cp:FindFirstChild("TransportAcademy")
 	assert(ta and lib, "saveLibrary: build the academy first, and pass the library folder")
+	for _, e in LIBRARY do -- checked before anything is saved, so a long text can't stop it halfway
+		assert(#e[4] <= ABOUT_MAX, `saveLibrary: {e[1]}'s About is over {ABOUT_MAX} characters`)
+	end
 	local saved = {}
 	local function put(src, name, kind, about)
 		local old = lib:FindFirstChild(name)
@@ -2324,7 +2330,7 @@ function AC.saveLibrary(lib)
 		if p:IsA("Model") and p.Name == "Poster" then
 			local t = p:GetAttribute("Poster") or "Poster"
 			local words = (t:lower():gsub("(%a)(%w*)", function(a, b) return a:upper() .. b end))
-			put(p, "AcademyPoster" .. (words:gsub("%W", "")), "Poster", t .. ": a 3 x 4.2 classroom poster in the academy's colours, framed, its lettering on one SurfaceGui")
+			put(p, "AcademyPoster" .. (words:gsub("%W", "")), "Poster", string.sub(t .. ", a framed 3 x 4.2 poster", 1, ABOUT_MAX))
 		end
 	end
 	return saved
