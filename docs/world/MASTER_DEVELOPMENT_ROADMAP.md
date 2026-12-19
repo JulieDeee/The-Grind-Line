@@ -221,9 +221,10 @@ standards agreed with Residential.
 
 ### Ready for Julie's decision now
 
-| Decision | Recommendation | Unblocks |
-|---|---|---|
-| The Enterprise Center's concept ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower between limestone fins, a lantern crown with a bronze spire; 150 high, the spire to 190 (the greybox's approved size). Left out of the batch Julie approved earlier | Approve | World's Enterprise Center builder |
+Nothing is waiting. **Approved 2026-12-19:** the Enterprise Center's concept
+([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower
+between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. All its
+decisions are now answered, and World builds it.
 
 Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
 Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
