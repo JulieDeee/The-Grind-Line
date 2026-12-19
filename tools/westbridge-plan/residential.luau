@@ -404,21 +404,21 @@ do
 	}, 11, 15)
 	y += 150
 
-	s.text(X + 16, y, "For January 8 (if you approve on December 23)", 15, 'font-weight="800" fill="' .. C.ink .. '"')
+	s.text(X + 16, y, "The first build (once you approve)", 15, 'font-weight="800" fill="' .. C.ink .. '"')
 	y += 22
 	s.lines(X + 16, y, {
 		"Outsides only: the homes, gardens, trees and walks, doors closed,",
 		"blinds down in the windows. Nothing for sale, no interiors.",
-		"Dec 26–27 townhomes · Dec 28–29 small homes · Dec 31 the apartment",
-		"blocks · Jan 1–2 the finishing and the phone check. The apartments",
-		"are last: if time or the phone budget runs short, they stay greybox.",
+		"In order, each measured as it's built: the townhomes, the small homes,",
+		"the apartment blocks, then the finishing and the phone check. The",
+		"apartments are last: if the phone budget runs short, they stay greybox.",
 	}, 11, 15)
 	y += 92
 
 	s.text(X + 16, y, "Not decided here", 15, 'font-weight="800" fill="' .. C.ink .. '"')
 	y += 22
 	s.lines(X + 16, y, {
-		"Prices, levels, buying, renting and moving: the housing plan (January 3).",
+		"Prices, levels, buying, renting and moving: the housing plan, next.",
 		"Gameplay's framework proposes a flat at Level 14, a townhome at 17 and a",
 		"house at 19; those are yours to approve with that plan.",
 		"Names and addresses: proposed in the plan (Linden Court, Willow Crescent).",
@@ -444,7 +444,7 @@ end
 local function window(e, x0, y0, x1, y1, frame, lintel)
 	e.rect(x0 - 0.5, y1, x1 + 0.5, y1 + 0.8, lintel or C.stone)
 	e.rect(x0 - 0.4, y0 - 0.6, x1 + 0.4, y0, lintel or C.stone)
-	e.rect(x0, y0, x1, y1, "#e8e2d6") -- drawn blinds, for January 8
+	e.rect(x0, y0, x1, y1, "#e8e2d6") -- drawn blinds, until the interiors exist
 	e.rect(x0 + 0.25, y0 + 0.25, x1 - 0.25, (y0 + y1) / 2 - 0.15, C.glass, 'opacity="0.7"')
 	e.rect(x0, y0, x1, y1, "none", 'stroke="' .. frame .. '" stroke-width="1.6"')
 	e.line({ { x0, (y0 + y1) / 2 }, { x1, (y0 + y1) / 2 } }, frame, 1.2)
@@ -649,7 +649,7 @@ do
 		"If the phone readings leave no room, the apartment blocks wait: they're built last.",
 	}, 11, 15)
 	y += 100
-	s.text(876, y, "Until the interiors exist (January 8)", 12, 'font-weight="700" fill="' .. C.ink .. '"')
+	s.text(876, y, "Until the interiors exist (the first build)", 12, 'font-weight="700" fill="' .. C.ink .. '"')
 	s.lines(876, y + 18, {
 		"Front doors closed. Each window shows drawn blinds (one shared panel), so no empty room shows.",
 		"Every stoop, porch, walk and driveway can be walked; nothing is for sale.",
@@ -893,8 +893,8 @@ do
 		"5. One plan per type: the 16 townhomes share TH-1, the 9 small homes SH-1 (mirrored where needed; a kit mirrors with the home), each block's flats AP-1 or AP-2.",
 		"6. The shell is fixed: outside walls, windows, doors, stairs and the core never change, so the fronts in picture 31 stay as approved whatever is inside.",
 		"",
-		"For January 8 only the shells are built (doors closed, blinds down). The rooms, spots and surfaces follow with the interiors (from January 11), with Interior Design",
-		"or with Residential Development if you give it the standard (your decision, December 24). The furniture sizes here are the studio's; a bed spot is 8.7 × 12.7.",
+		"The first build is the shells only (doors closed, blinds down). The rooms, spots and surfaces follow with the interiors, built by Interior Design",
+		"or by Residential Development if you give it the standard (your decision). The furniture sizes here are the studio's; a bed spot is 8.7 × 12.7.",
 	}, 12, 20)
 
 	s.write("docs/world/westbridge/32-residential-floor-plans.svg")

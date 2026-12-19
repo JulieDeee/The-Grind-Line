@@ -1,13 +1,13 @@
 # Westbridge Residential: the homes (sites 27, 28 and 29)
 
 **State:**
-- **The homes plan: for your approval, Wednesday December 23** (pictures 30, 31 and 32). Nothing
-  is built. The approved greybox (2026-12-15) still stands: grey blocks for the townhomes, the
-  apartments and the small homes.
-- **The 35 purchasable properties: for your decision, Tuesday December 22** (decision 1). These
-  35 homes are Executive Development's recommendation for them.
-- **Building, if you approve:** December 26 to January 2 in Grind Line Test, taking turns in
-  Studio with World Development. World Development builds the streets on Thursday December 24.
+- **The homes plan: for your approval** (pictures 30, 31 and 32). Nothing is built. The approved
+  greybox (2026-12-15) still stands: grey blocks for the townhomes, the apartments and the small
+  homes.
+- **The 35 purchasable properties: for your decision** (decision 1). These 35 homes are Executive
+  Development's recommendation for them.
+- **Building, if you approve:** in Grind Line Test as soon as World Development has finished
+  Willow Crescent and Linden Court, in Studio turns shared with World Development (section 9).
 - **Written by** Residential Development, 2026-12-19.
 
 Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
@@ -23,22 +23,22 @@ Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | **The 35 purchasable properties** (due Tuesday December 22): 16 townhomes, 10 flats in two apartment blocks and 9 small homes, all in Westbridge Residential. Maplewood's homes stay as they are: customers live in 11 of them, and flat 1A is the player's studio | Approve: the 35 are these homes |
+| 1 | **The 35 purchasable properties:** 16 townhomes, 10 flats in two apartment blocks and 9 small homes, all in Westbridge Residential. Maplewood's homes stay as they are: customers live in 11 of them, and flat 1A is the player's studio | Approve: the 35 are these homes |
 | 2 | **Bigger homes than the greybox** (section 2). At the game's furniture size, the greybox's townhome (20 × 22, two storeys) and small home (26 × 22, one storey) would be smaller inside than the studio | Approve: townhomes 19 × 30 with three storeys, small homes 32 × 24 with two |
 | 3 | **The fronts** (picture 31): brick townhomes with stoops and railed gardens; small homes with front gables, porches and lap siding; buff-brick apartment blocks with balconies | Approve |
 | 4 | **The four floor plans and the swappable-interior standard** (picture 32, section 4) | Approve |
 | 5 | **Four asks of World Development** (section 3, picture 30). A: a sidewalk strip beside the end townhomes. B: Willow Crescent's north side 12 studs south, so homes 5 and 6 get front yards. C: sidewalks on both sides of the crescent and kerb cuts at the driveways. D: the parking's way in from Market Street | Approve all four. If B can't move, home 6 goes to the west side |
 | 6 | **Names and addresses** | 1–16 Linden Court (the townhomes); Linden Court Apartments, flats A1–A5 and B1–B5; 1–9 Willow Crescent (the small homes) |
 | 7 | **Lighting**: a small light over each front door and the two apartment entrances, and a few low lamps on the courtyard walks. None casts a shadow. Trees cast shadows, as always. Nothing changes the place's lighting | Approve |
-| 8 | **For January 8: the outsides only.** The homes, gardens, trees and walks are built, with doors closed and blinds drawn in the windows. Nothing is for sale and there are no interiors. The apartment blocks are built last, so they are the part that waits if time or the phone readings run short | Approve |
+| 8 | **The first build: the outsides only.** The homes, gardens, trees and walks are built, with doors closed and blinds drawn in the windows. Nothing is for sale and there are no interiors until the housing plan and the interiors are approved. The apartment blocks are built last, so they are the part that waits if the phone readings leave no room | Approve |
 
 **Not decided here:**
-- **Prices, levels, buying, renting and moving in** go to the housing plan, due Sunday January 3.
+- **Prices, levels, buying, renting and moving in** go to the housing plan, which follows this one.
   Gameplay's framework proposes a flat at Level 14, a townhome at Level 17 and a house at Level
   19; those are yours to approve with that plan. Until buying is approved, no home has a level in
   the game's data.
-- **Who builds the interiors** is your decision on Thursday December 24: Interior Design, or
-  Residential Development if you give it the standard in section 4.
+- **Who builds the interiors** is a separate decision of yours: Interior Design, or Residential
+  Development if you give it the standard in section 4.
 
 ## 1. The idea
 
@@ -150,8 +150,8 @@ blueprint's section 8):
 6. **The shell is fixed:** outside walls, windows, doors, stairs and the core never change, so
    the fronts in picture 31 stay as approved whatever is inside.
 
-For January 8 only the shells are built. The rooms, spots and surfaces come with the interiors,
-from Monday January 11, with whoever you choose on December 24.
+The first build is the shells only. The rooms, spots and surfaces come with the interiors, built
+by whoever you choose.
 
 ## 5. The budget (measured at each checkpoint)
 
@@ -165,30 +165,29 @@ from Monday January 11, with whoever you choose on December 24.
 
 **This is the biggest single addition to Westbridge so far.** Westbridge has about 21,450 parts
 today, and these 35 homes would add about three quarters again. That is why each home type is
-measured as soon as it's built (December 27, 29 and 31), and why the apartments come last. If the
-readings leave no room:
-1. the apartment blocks stay greybox for January 8;
+measured as soon as it's built, and why the apartments come last. If the readings leave no room:
+1. the apartment blocks stay greybox until there is room;
 2. then the backs and sides of the homes lose their framed windows and get one panel a floor
    instead. The fronts stay as approved.
 
 ## 6. What it does
 
-**On January 8** it is a neighbourhood you can walk round: the courtyards, the crescent, every
-stoop, porch, walk and driveway. Doors are closed and nothing is for sale. No gameplay, pay or XP
-changes.
+**Once the outsides are built** it is a neighbourhood you can walk round: the courtyards, the
+crescent, every stoop, porch, walk and driveway. Doors are closed and nothing is for sale. No
+gameplay, pay or XP changes.
 
-**Later**, with the housing plan (January 3) and the interiors (from January 11), these are the
-homes the player rents or buys: a flat, then a townhome, then a small home.
+**Later**, with the housing plan and the interiors, these are the homes the player rents or buys:
+a flat, then a townhome, then a small home.
 
 ## 7. Questions for other departments
 
 | Who | Question | By | If not answered |
 |---|---|---|---|
-| World Development | Asks A to D (section 3); the streets' final line and width | Tuesday December 22 | The fallback for B (home 6 to the west side); the lots wait for the streets |
-| World Development | The planting budget for the district | Tuesday December 22 | 30,000 triangles a lot, as in the landscaping standard |
-| Fashion & Lifestyle | An hour on December 20 or 21 for the D4 edit to `Config/Lifestyle` (booked in the save notes) | Monday December 21 | The D4 edit moves to the first free hour after |
+| World Development | Asks A to D (section 3); the streets' final line and width | Before the streets are built | The fallback for B (home 6 to the west side); the lots wait for the streets |
+| World Development | The planting budget for the district | Before the gardens are planted | 30,000 triangles a lot, as in the landscaping standard |
 
-Gameplay needs nothing from this plan for January 8.
+Gameplay needs nothing from this plan for the first build. Fashion & Lifestyle has agreed the D4
+edit to `Config/Lifestyle` (the studio's type and district), which goes in separately.
 
 ## 8. The checks
 
@@ -198,7 +197,7 @@ Gameplay needs nothing from this plan for January 8.
 - every front yard at least 10 deep, every driveway reaching the asphalt;
 - the step-free routes to flats A1 and B1 and to the accessible parking space.
 
-**After building (in Studio, then a short measuring playtest at the end of Saturday January 2):**
+**After building (in Studio, then a short measuring playtest at the end of the last turn):**
 - the part, light and planting counts against section 5, for each home type as it's finished;
 - walking every stoop, porch, walk and driveway, and driving into every driveway;
 - nothing left of the greybox's sites 27, 28 and 29;
@@ -212,22 +211,19 @@ Gameplay needs nothing from this plan for January 8.
   for each home with its own colours.
 - **What it replaces:** the greybox's grey blocks for sites 27, 28 and 29. These are moved to
   `ServerStorage.GreyboxReplaced`, not deleted, as with the earlier builds.
-- **Studio turns** (confirmed by Executive Development in the save notes; shared with World
-  Development, one session at a time, each turn claimed and cleared):
-  - **Saturday December 26 and Sunday December 27:** the townhomes.
-  - **Monday December 28 and Tuesday December 29:** the small homes (Gameplay's turn goes first
-    on December 28 if it needs it).
-  - **Wednesday December 30:** no Residential turn.
-  - **Thursday December 31:** the apartment blocks.
-  - **Friday January 1 and Saturday January 2:** the finishing, the gardens and the trees. The
-    measuring playtest and the phone check come at the end of January 2.
-  - Building stops on Sunday January 3.
-- **Each day:** the builder and its checksum go under "Next save" for Executive Development, and
-  the files are committed with explicit paths only.
+- **Studio turns**, taken in the save notes' priority order as each piece is ready, shared with
+  World Development, one session at a time, each turn claimed and cleared. The order:
+  1. the townhomes, measured as soon as they're built;
+  2. the small homes, measured;
+  3. the apartment blocks, measured (the part that waits if the readings leave no room);
+  4. the finishing, the gardens and the trees, then the short measuring playtest and the phone
+     check at the end of the turn, never while another session is building.
+- **After each turn:** the builder and its checksum go under "Next save" for Executive
+  Development, and the files are committed with explicit paths only.
 - **Not in this build:**
-  - the interiors, furniture spots and Design Kits (from January 11);
+  - the interiors, furniture spots and Design Kits;
   - `Config/Lifestyle` entries for these homes (they come with the interiors and the housing plan);
-  - prices, buying and renting (the housing plan, January 3);
+  - prices, buying and renting (the housing plan);
   - the park and the corner shop (World Development, site 30).
 
 ## 10. Brookhaven: planning sizes for World Development
