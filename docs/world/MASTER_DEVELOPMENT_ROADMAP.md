@@ -240,9 +240,11 @@ standards agreed with Residential.
 Nothing is waiting. **Approved 2026-12-19:** the Enterprise Center's concept
 ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower
 between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. All its
-decisions are now answered, and World builds it.
+decisions are now answered, and World builds it. **Also chosen 2026-12-19:** Sedan A and SUV B for the
+vehicle library (T&L, 6532046). T&L builds them in Studio after Fashion's clothing turn. The paint
+masks need Studio's assistant allowlist to accept the asset helper again, which is Julie's setting.
 
-Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
+Coming when ready: the edge buffer (World's packet), the
 Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
 Economy Motors, Auto Service, Junction and Town Hall.
 
