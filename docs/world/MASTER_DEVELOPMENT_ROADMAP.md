@@ -711,6 +711,17 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Fashion's turn (slot 2, 2026-12-19, late; 7518f07, in Studio, not published).**
+- **Julie's avatar, by sight:** the cap, sunglasses, vest, watch and backpack show over her own layered outfit. The runners can't show over its built-in sneakers, so they're no longer put on or sold to her, and the phone says why before anyone pays.
+- **"✓ Wearing"** now means the piece shows.
+- **Her clothes stay on:** nothing of a player's own is removed.
+- **The three 1,024-byte repairs:** done.
+  - The seven Threads testing notes are deleted (nothing read them), leaving no Threads attribute on the Player and freeing 109 bytes on the server.
+  - A refused write now clears ThreadsOn instead of leaving a stale list.
+  - The clothing pictures are kept on the server, not in attributes.
+- **Checks:** a full Player and a full character passed. 323 tests pass.
+- **Four fit questions** went to Julie as part F of the approval request: classic clothing on some Marketplace bodies, runners on blocky bodies and on tall feet, the vest over layered tops.
+
 **The 2-player driving run (Julie started it; T&L drove both players in Studio, 2026-12-19, late).** Seven rows pass: asking, allowing and refusing a ride, passenger seat controls, parking, lights and horn, the bike. Both saves were unchanged, with no warnings. Two small faults, affecting testers only today:
 - **Finding 1 (M4):** a passenger can get out while the vehicle is moving. Only the passenger's screen checks the speed, and the server doesn't check again.
 - **Finding 2 (M7):** after riding the bike to the pickup and getting in, the bike button stays on "Get off", so the first tap does nothing. It predates today's changes.

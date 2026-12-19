@@ -4,9 +4,11 @@ One request, as Julie asked, covering:
 - **A.** the four customer questions for the Level 11 expansion;
 - **B.** the detached house at 32 × 26, with the corrected lots;
 - **C.** Interior Design's four glass-front decisions;
-- **E.** how a real Robux purchase gets tested before any publication.
+- **E.** how a real Robux purchase gets tested before any publication;
+- **F.** four clothing-fit questions from Fashion's avatar tests (added 2026-12-19, late);
+- **G.** when T&L fixes the two small driving faults from the 2-player run (added 2026-12-19, late).
 
-**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C and E.
+**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F and G.
 
 **D** lists the new customers' names for her portraits. Each part gives the recommendation
 first. Nothing here is built, and nothing is published.
@@ -140,3 +142,30 @@ Nothing is created or changed in Creator Hub without Julie.
 
 **Measured so far** (QA, by Roblox's own count): a well-used save carries 19 player attributes,
 about 430 of the 1,024 bytes. The final figure comes after every department's change is in Studio.
+
+## F. Clothing fit on players' own avatars (Fashion, 2026-12-19, late)
+
+**What Fashion built and checked in Studio (7518f07, not published):**
+- **Your avatar:** the Threads cap, sunglasses, vest, watch and backpack all show over your own layered outfit.
+- **The runners:** they can't show over your outfit's built-in sneakers. So the game no longer puts them on, and it doesn't sell them to you. Before anyone pays, the phone says: "Your own outfit covers your feet, so these wouldn't show. Your own clothes stay on."
+- **"✓ Wearing"** now means the piece actually shows.
+- **Your clothes stay on:** nothing of a player's own is removed, as you ruled.
+
+**Your decisions:** four cases from the avatar tests, none built. Pictures in `captures/f07_5/`.
+
+| # | The case | The options | Recommendation |
+|---|---|---|---|
+| F1 | **Classic hoodie and jeans on some Marketplace bodies.** A body with its own texture layout (e.g. the "Anime Girl" bundle) takes them, and the Wardrobe says Wearing, but they don't show: bare legs, odd patches. A script can't tell these bodies apart. Other Marketplace bodies show classic clothing fine. | (a) refuse classic pieces on every non-Roblox body, which also refuses bodies where they work; or (b) accept that a few show wrong | **(b)**: keep them on sale. The free try-on before buying lets the player see it first. Refusing every Marketplace body would take working clothes from many players. |
+| F2 | **Runners on blocky bodies.** They sit mostly inside the lower legs, and only a strip or the toe tips show. | (a) fit them to the lower leg's footprint; or (b) refuse them there | **(a), with F3 as one shoe-fit job.** Until it's built, refuse them on those bodies, with the reason before paying, as for covered feet. |
+| F3 | **Runners on tall, heel-shaped feet** (your own body without your clothes). They show, but look bulky, and the toes poke out at the front. | (a) a lower, wider shoe; or (b) refuse them there | **(a)**, in the same shoe-fit job as F2, and refused with the reason until then. |
+| F4 | **The vest over a layered top.** The red layered tank top in two Roblox bundles shows through the vest's chest or neckline. | (a) size the vest out from the player's own top; or (b) accept some poke-through | **(a)**: size it out. Until then the vest stays on sale, since it mostly shows correctly. |
+
+**Still yours, as before:** letting a player choose to set their own outfit aside (your decision 6 in F07.5) stays a design. Nothing is built without your approval.
+
+## G. When the two driving faults are fixed (T&L, 2026-12-19, late)
+
+Your 2-player test passed 7 of 8 rows, with both saves unchanged. It found two small faults. Today they can only affect testers:
+- **G1:** a passenger can get out while the vehicle is moving. Only the passenger's screen checks the speed. The fix is for the server to check too.
+- **G2:** after riding the bike to a vehicle and getting in, the bike button stays on "Get off", so the first tap does nothing. It came in with version 87's bike change.
+
+**Recommendation:** fix both after the driving fix is published. T&L fixes them now with a test each, and keeps them out of Studio until after publication, so the release isn't delayed. **The other option:** put them in this release, with a short recheck first.
