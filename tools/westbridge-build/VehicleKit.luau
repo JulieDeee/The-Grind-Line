@@ -23,8 +23,11 @@
 --   VK.towCabMesh()            the box truck's cab without its roof fairing, as an EditableMesh
 --   VK.makeFlares(VP)          makes the pickup's fenders (FlareL/R) in VP by solid modelling
 --   VK.paintMask(...)          a body's texture with its alpha marking the paintwork (VK.MASK)
---   VK.maskPieces(VP)          makes and uploads the bodies' paint masks; remakes the bodies with them
---                              (and uploads the tow truck's cab, VP.TowCab)
+--   VK.maskPieces(VP, only, ids)  the bodies' paint masks in two steps: sends them to the helper;
+--                              then, given the uploads' ids, remakes the bodies with them (and the
+--                              tow truck's cab, VP.TowCab)
+--   VK.saveImage(img, name)    sends a picture to the helper (assets/vehicles/<name>.png)
+--   VK.saveMeshes(name, groups)  sends meshes to the helper (assets/vehicles/<name>.glb)
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -192,6 +195,11 @@ function VK.paint(m, paint)
 				sm.VertexColor = c
 			elseif base then
 				d.Color = Color3.new(base.R * c.X, base.G * c.Y, base.B * c.Z)
+			elseif d:IsA("MeshPart") and d.TextureID == "" then
+				-- a plain untextured panel (the traffic sedan's and SUV's, and so the parked ones):
+				-- coloured directly, as Maplewood's traffic does (fixed 2026-12-18; until then it
+				-- stayed white while the model's Paint attribute named the colour)
+				d.Color = Color3.new(c.X, c.Y, c.Z)
 			end
 		end
 	end
@@ -333,12 +341,28 @@ function VK.paintMask(meshId, texId, scale, frame, boxes, rule)
 	return img
 end
 
--- Makes the five bodies' paint masks, uploads each as an Image asset (to the Studio user's account),
--- and remakes each body in VP (GrindLineAssets.VehicleParts) as a MeshPart with its mask. The box
--- truck's cab comes from AcademyBoxTruck and becomes VP.BoxCab. Run once when the library is made
--- (it yields); a body already masked is made again from its `Mesh` and `Texture`.
-function VK.maskPieces(VP, only)
+-- The bodies' paint masks, in two steps, since Studio won't upload them itself (reworked 2026-12-18):
+--   VK.maskPieces(VP, only)       makes each body's texture with its paint mask in the alpha and
+--                                 sends it to the helper as Mask<Name>.png. The tow truck's cab needs
+--                                 its own mesh first: until ids.TowCabMesh is given it sends
+--                                 TowCabMesh.glb instead. Returns what it sent.
+--   VK.maskPieces(VP, only, ids)  with the uploads' ids ({ CourierBody = "rbxassetid://...", ...,
+--                                 TowCabMesh = the cab's mesh id }) remakes each of those bodies in VP
+--                                 (GrindLineAssets.VehicleParts) as a MeshPart with its mask.
+-- The bodies: CourierBody, WorkCab, WorkBed, SleeperBody, the box truck's cab (from AcademyBoxTruck;
+-- it becomes VP.BoxCab) and TowCab. A body already masked is made again from its `Mesh` and `Texture`.
+local function meshSize(em)
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, v in em:GetVertices() do
+		local p = em:GetPosition(v)
+		lo, hi = lo:Min(p), hi:Max(p)
+	end
+	return hi - lo
+end
+function VK.maskPieces(VP, only, ids)
 	local AS = game:GetService("AssetService")
+	ids = ids or {}
+	local made = {}
 	local list = {}
 	for _, n in { "CourierBody", "WorkCab", "WorkBed", "SleeperBody" } do
 		local p = VP[n]
@@ -361,53 +385,57 @@ function VK.maskPieces(VP, only)
 		size = cab.Size,
 		mount = boxMount,
 	}
-	-- the tow truck's cab without the fairing: its mesh is uploaded first, then masked as BoxCab is
-	-- (written 2026-12-18 while Studio refused uploads from scripts, so not yet run)
+	-- the tow truck's cab: the box truck's without the fairing; its bottom stays where that cab's is
 	if not only or table.find(only, "TowCab") then
 		local em = VK.towCabMesh()
-		local content = AS:CreatePlatformContentAsync(em, Enum.AssetType.Mesh, {
-			Name = "Vehicle library TowCab",
-			Description = "Vehicle library: the box truck's cab without its roof fairing, for the flatbed tow truck.",
-		})
+		if ids.TowCabMesh then
+			list[#list + 1] = {
+				name = "TowCab",
+				mesh = ids.TowCabMesh,
+				tex = cab.TextureID,
+				size = meshSize(em), -- its true size, whatever units the upload used
+				base = boxMount,
+				baseSize = cab.Size,
+			}
+		else
+			local _, answer = VK.saveMeshes("TowCabMesh", { { name = "TowCab", pieces = { { em = em, scale = Vector3.one, cf = CFrame.identity } } } })
+			made[#made + 1] = "TowCabMesh.glb: " .. answer
+		end
 		em:Destroy()
-		list[#list + 1] = {
-			name = "TowCab",
-			mesh = content.Uri,
-			tex = cab.TextureID,
-			base = boxMount, -- its bottom stays where the box truck cab's is
-			baseSize = cab.Size,
-		}
 	end
-	local made = {}
 	for _, t in list do
 		if not only or table.find(only, t.name) then
 			local mp = AS:CreateMeshPartAsync(Content.fromUri(t.mesh), { CollisionFidelity = Enum.CollisionFidelity.Box })
 			local size = t.size or mp.MeshSize
 			local mount = t.mount or (t.base * CFrame.new(0, (size.Y - t.baseSize.Y) / 2, 0))
-			local img = VK.paintMask(t.mesh, t.tex, size / mp.MeshSize, mount, VK.MASK[t.name])
-			local content = AS:CreatePlatformContentAsync(img, Enum.AssetType.Image, {
-				Name = "Vehicle paint mask " .. t.name,
-				Description = "Vehicle library: " .. t.name .. "'s texture, its alpha marking the paintwork.",
-			})
-			img:Destroy()
-			prop(mp)
-			mp.Name = t.name
-			mp.Size = size
-			mp.CFrame = mount
-			mp.CastShadow = true
-			mp:SetAttribute("Mount", mount)
-			mp:SetAttribute("Paint", true)
-			mp:SetAttribute("Mesh", t.mesh)
-			mp:SetAttribute("Texture", t.tex)
-			mp:SetAttribute("PaintMask", content.Uri)
-			local sa = Instance.new("SurfaceAppearance")
-			sa.AlphaMode = Enum.AlphaMode.TintMask
-			sa.ColorMapContent = content
-			sa.Parent = mp
-			local old = VP:FindFirstChild(t.name)
-			if old then old:Destroy() end
-			mp.Parent = VP
-			made[#made + 1] = t.name .. " " .. content.Uri
+			local mask = ids[t.name]
+			if not mask then
+				local img = VK.paintMask(t.mesh, t.tex, size / mp.MeshSize, mount, VK.MASK[t.name])
+				made[#made + 1] = `Mask{t.name}.png: ` .. VK.saveImage(img, "Mask" .. t.name)
+				img:Destroy()
+				mp:Destroy()
+			else
+				prop(mp)
+				mp.Name = t.name
+				mp.Size = size
+				mp.CFrame = mount
+				mp.CastShadow = true
+				mp:SetAttribute("Mount", mount)
+				mp:SetAttribute("Paint", true)
+				mp:SetAttribute("Mesh", t.mesh)
+				mp:SetAttribute("Texture", t.tex)
+				mp:SetAttribute("PaintMask", mask)
+				local sa = Instance.new("SurfaceAppearance")
+				sa.AlphaMode = Enum.AlphaMode.TintMask
+				sa.ColorMapContent = Content.fromUri(mask)
+				sa.Parent = mp
+				local old = VP:FindFirstChild(t.name)
+				if old then
+					old:Destroy()
+				end
+				mp.Parent = VP
+				made[#made + 1] = t.name .. " " .. mask
+			end
 		end
 	end
 	return made
@@ -1300,6 +1328,137 @@ function VK.rig(tractor, trailer, name)
 		Operational = false,
 	})
 	return m
+end
+
+-- Saving what Studio makes (2026-12-18). A picture or a mesh made in Studio lives only until
+-- Studio closes, and Studio won't upload one from an agent's code. So these send it to the helper
+-- (tools/vehicle-assets/helper.luau, on http://localhost:34999), which writes it as a file in
+-- assets/vehicles; the MCP's open_cloud_invoke then uploads the file with the Assets API.
+VK.HELPER = "http://localhost:34999"
+local CHUNK = 900000 -- characters per request
+
+local ENC = {}
+for i, c in string.split("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", "") do
+	ENC[i - 1] = string.byte(c)
+end
+local function base64(b)
+	local n = buffer.len(b)
+	local out = buffer.create(((n + 2) // 3) * 4)
+	local i, o = 0, 0
+	while i + 2 < n do
+		local v = buffer.readu8(b, i) * 65536 + buffer.readu8(b, i + 1) * 256 + buffer.readu8(b, i + 2)
+		buffer.writeu8(out, o, ENC[v // 262144])
+		buffer.writeu8(out, o + 1, ENC[v // 4096 % 64])
+		buffer.writeu8(out, o + 2, ENC[v // 64 % 64])
+		buffer.writeu8(out, o + 3, ENC[v % 64])
+		i += 3
+		o += 4
+		if i % 300000 == 0 then
+			task.wait() -- keep Studio responsive
+		end
+	end
+	if n - i == 1 then
+		local v = buffer.readu8(b, i) * 65536
+		buffer.writeu8(out, o, ENC[v // 262144])
+		buffer.writeu8(out, o + 1, ENC[v // 4096 % 64])
+		buffer.writestring(out, o + 2, "==")
+	elseif n - i == 2 then
+		local v = buffer.readu8(b, i) * 65536 + buffer.readu8(b, i + 1) * 256
+		buffer.writeu8(out, o, ENC[v // 262144])
+		buffer.writeu8(out, o + 1, ENC[v // 4096 % 64])
+		buffer.writeu8(out, o + 2, ENC[v // 64 % 64])
+		buffer.writestring(out, o + 3, "=")
+	end
+	return buffer.tostring(out)
+end
+
+local function post(path, text)
+	local H = game:GetService("HttpService")
+	local parts = math.max(1, math.ceil(#text / CHUNK))
+	local answer
+	for i = 1, parts do
+		local r = H:RequestAsync({
+			Url = `{VK.HELPER}{path}&part={i}&of={parts}`,
+			Method = "POST",
+			Headers = { ["Content-Type"] = "text/plain" },
+			Body = string.sub(text, (i - 1) * CHUNK + 1, i * CHUNK),
+		})
+		assert(r.Success, `the helper answered {r.StatusCode}: {r.Body}`)
+		answer = r.Body
+	end
+	return answer
+end
+
+-- Sends an EditableImage to the helper, which writes assets/vehicles/<name>.png.
+function VK.saveImage(img, name)
+	return post(`/png?name={name}&w={img.Size.X}&h={img.Size.Y}`, base64(img:ReadPixelsBuffer(Vector2.zero, img.Size)))
+end
+
+-- Sends meshes to the helper, which writes them as one assets/vehicles/<name>.glb: one mesh, and
+-- so one MeshPart once uploaded, per group. Each group is { name = string, pieces = { ... } }; a
+-- piece is { em = EditableMesh, scale = Vector3 (Size / MeshSize), cf = CFrame } or a block
+-- { box = Vector3 (its size), cf = CFrame }, its cf in `frame`'s space. Returns each group's box
+-- in that space, { [name] = { centre = Vector3, size = Vector3 } }: the upload centres each mesh
+-- on its own box, so a MeshPart of that Size at frame * CFrame.new(centre) fits exactly.
+local BOX_FACES = {
+	{ Vector3.xAxis, Vector3.yAxis, Vector3.zAxis }, { -Vector3.xAxis, Vector3.yAxis, -Vector3.zAxis },
+	{ Vector3.yAxis, Vector3.zAxis, Vector3.xAxis }, { -Vector3.yAxis, Vector3.zAxis, -Vector3.xAxis },
+	{ Vector3.zAxis, Vector3.xAxis, Vector3.yAxis }, { -Vector3.zAxis, Vector3.xAxis, -Vector3.yAxis },
+}
+function VK.saveMeshes(name, groups)
+	local meshes, boxes = {}, {}
+	for _, g in groups do
+		local P, N, U, I = {}, {}, {}, {}
+		local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+		local function corner(p, n, uv)
+			table.insert(P, p.X)
+			table.insert(P, p.Y)
+			table.insert(P, p.Z)
+			table.insert(N, n.X)
+			table.insert(N, n.Y)
+			table.insert(N, n.Z)
+			table.insert(U, uv.X)
+			table.insert(U, uv.Y)
+			table.insert(I, #I)
+			lo, hi = lo:Min(p), hi:Max(p)
+		end
+		for _, pc in g.pieces do
+			local cf = pc.cf
+			if pc.box then
+				local h = pc.box / 2
+				for _, f in BOX_FACES do
+					local nrm, a, b = f[1], f[2], f[3] -- a × b = nrm: counter-clockwise from outside
+					local c = nrm * h
+					local da, db = a * h, b * h
+					local q = { c - da - db, c + da - db, c + da + db, c - da + db }
+					local n = cf:VectorToWorldSpace(nrm)
+					for _, k in { 1, 2, 3, 1, 3, 4 } do
+						corner(cf * q[k], n, Vector2.zero)
+					end
+				end
+			else
+				local em, s = pc.em, pc.scale
+				for _, f in em:GetFaces() do
+					local vs, ns, us = em:GetFaceVertices(f), em:GetFaceNormals(f), em:GetFaceUVs(f)
+					for c = 1, 3 do
+						local p = cf * (em:GetPosition(vs[c]) * s)
+						local n = ns and ns[c] and em:GetNormal(ns[c])
+						n = if n then cf:VectorToWorldSpace(n / s).Unit else Vector3.yAxis
+						corner(p, n, if us and us[c] then em:GetUV(us[c]) else Vector2.zero)
+					end
+				end
+			end
+			task.wait()
+		end
+		local centre = (lo + hi) / 2
+		for k = 1, #P, 3 do -- centred on its box, as the upload will be
+			P[k], P[k + 1], P[k + 2] = P[k] - centre.X, P[k + 1] - centre.Y, P[k + 2] - centre.Z
+		end
+		boxes[g.name] = { centre = centre, size = hi - lo }
+		table.insert(meshes, { name = g.name, positions = P, normals = N, uvs = U, indices = I })
+	end
+	local H = game:GetService("HttpService")
+	return boxes, post(`/glb?name={name}`, H:JSONEncode({ meshes = meshes }))
 end
 
 -- Saves the base models into the asset store (A = ServerStorage.GrindLineAssets).

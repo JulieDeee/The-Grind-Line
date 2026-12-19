@@ -904,6 +904,13 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
     and tyres aren't Paint parts, so they keep their colours.
   - **What it changes:** nothing anyone can see. Only Economy Motors paints sedans and SUVs, and it
     already gives them the same colours; its workaround can then come out.
+  - **Done on disk 2026-12-18** after your approval (`VK.paint`'s fourth case). It reaches Studio
+    with the next copy of `VehicleKit`, and the world when the builders rerun.
+- **The upload route, built 2026-12-18:** `tools/vehicle-assets/helper.luau` takes what Studio
+  makes and writes it in `assets/vehicles`: masks as PNG files (`VK.saveImage`) and merged meshes
+  as GLB files (`VK.saveMeshes`). `open_cloud_invoke` uploads them from there with the Assets API.
+  `VK.maskPieces` now works in two steps: send the masks, then remake the bodies with the uploads'
+  ids. Tested on this computer; the first real upload waits for a Studio slot.
 
 **Not an option here:** Roblox's SLIM stand-ins only replace models that have streamed out, and
 the 3,000-stud streaming minimum keeps Motor Row loaded from Maplewood.
