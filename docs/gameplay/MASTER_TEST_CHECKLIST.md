@@ -1458,7 +1458,8 @@ runners (they set aside only pieces filed as shoes, not shoes built into an outf
 avatar they would have sat under your own outfit, sweater and sneakers while the Wardrobe said
 "✓ Wearing".
 - **With Fashion's new code (7518f07, in Studio, not published):** on A0 the vest and watch show
-  over your own layered outfit.
+  over your own layered outfit. But your black crop top shows through the vest's chest (question
+  (d) below; `captures/f07_5/q4_julie_croptop_through_vest.jpg`).
 - The runners are left off, and the phone says why before you pay: your outfit's built-in
   sneakers cover the feet.
 - The Wardrobe now says "✓ Wearing" only for what shows.
@@ -1475,19 +1476,25 @@ avatar they would have sat under your own outfit, sweater and sneakers while the
    and a top built in. Either the whole outfit is set aside while they're worn, or the runners say
    they can't show over that outfit.
    - **Fashion's new code does the second:** the runners are refused, with the reason, before you
-     pay, and your own sneakers stay. Confirm it or choose the first.
+     pay, and your own sneakers stay. It's in Executive Development's approval request as F0, for
+     you to confirm. Executive Development notes it's the option your rule already requires:
+     nothing of a player's own is removed without a wardrobe design you approve.
 3. **Four fit questions from Fashion's Studio run** (2026-12-19 late). They're marked "your
    decision" below, not fails to fix now. Executive Development puts them to you in one approval
-   request. By your rule each would be a defect unless you decide otherwise.
+   request. By your rule each would be a defect unless you decide otherwise. Fashion's pictures
+   are in `captures/f07_5/`.
    - **(a) Classic clothing on bodies with their own texture layout** (A2's Anime Girl). It has no
      PBR skin, so classic goes on, but it doesn't show properly: bare legs and odd patches on the
      arms. The Wardrobe still says "✓ Wearing" there, so by the agreed rule it counts as not on.
    - **(b) The runners on blocky bodies** (A1's all-zero body: only a thin strip shows; A5: mostly
-     inside the lower legs). On A5 the vest is also a small bib on the wide chest.
+     inside the lower legs).
    - **(c) The runners on tall feet** (A4, your body without your clothes): bulky, and the toes
      poke out at the front.
-   - **(d) The vest over layered tops** (A2's Parker and Harper): the bundle's red layered tank top
-     shows through the vest, on Harper's chest and at Parker's neckline.
+   - **(d) The vest's fit** (F4 in the request):
+     - **over layered tops:** on your own avatar (A0), your black crop top shows through the
+       vest's chest. On A2's Parker and Harper, the bundle's red layered tank top shows through,
+       on Harper's chest and at Parker's neckline;
+     - **its size on a wide chest:** on A5's blocky body it's a small bib.
 
 **Results** (Fashion's Studio run, by sight in Play, on 7518f07, 2026-12-19 late; K1–K5 only).
 - **Not run in Studio yet:** K6–K9 (hair choice, reset and rejoin, a second player, and driving)
@@ -1497,12 +1504,12 @@ avatar they would have sat under your own outfit, sweater and sneakers while the
 
 | # | Studio K1–K9 | Phone K1–K9 | Notes |
 |---|---|---|---|
-| A0 | ✅ K1–K5; K6–K9 ⏳ (close, not exact) | ⏳ (the authority) | The cap, glasses, vest, watch and backpack show over your own layered outfit. The runners are refused with the reason before paying (decision 2). The classic hoodie and jeans are refused (PBR body). Nothing of yours is removed |
+| A0 | ✅ K1, K2, K5; K3 and K4: the vest is your decision (d), the rest show; K6–K9 ⏳ (close, not exact) | ⏳ (the authority) | The cap, glasses, vest, watch and backpack show over your own layered outfit, but your black crop top shows through the vest's chest (corrected by Fashion after its first report). The runners are refused with the reason before paying (decision 2). The classic hoodie and jeans are refused (PBR body). Nothing of yours is removed |
 | A1 | ✅ K1–K5 on Studio's account, plus a slim and a wide, short version; all-zero body: your decision (b); K6–K9 ⏳ | ⏳ (a second account, if you have one) | All 8 pieces show. The account's own layered shoes and dreads are set aside under the runners and cap, and come back after. On the all-zero body all show except the runners, a thin strip |
 | A2 | Parker and Harper: your decision (d); Anime Girl: your decision (a); K6–K9 ⏳ | ⏳ (a second account, if you have one) | Parker and Harper: the 3D pieces show, and classic is refused (PBR); the tank top shows through the vest. Anime Girl (Marketplace bundle 337240): see (a) |
-| A3 | ⏳ (needs the right bodies) | – | Outfits 605 and 607 loaded classic blocky bodies, not Rthro, so they didn't test this row. Everything showed on them. The rerun needs two real Rthro bodies without a PBR skin |
+| A3 | ⏳ (needs the right bodies) | – | Outfits 605 and 607 loaded classic blocky bodies, not Rthro, so they didn't test this row. Everything showed on them. Fashion reruns it with two real Rthro bodies without a PBR skin in its next Studio turn |
 | A4 | Your body: your decision (c); the standard body at width 0.70 and height 0.90 ⏳; K6–K9 ⏳ | ⏳ (your own, in A0) | The runners show on your body, but bulky, with the toes poking out |
-| A5 | Your decision (b); K6–K9 ⏳ | – | A blocky Marketplace body (bundle 65611690738797): classic shows. The runners are mostly inside the lower legs, and the vest is a small bib. The widest, shortest scales are A1's wide, short version: all showed |
+| A5 | Your decisions (b) and (d); K6–K9 ⏳ | – | A blocky Marketplace body (bundle 65611690738797): classic shows. The runners are mostly inside the lower legs, and the vest is a small bib. The widest, shortest scales are A1's wide, short version: all showed |
 | A6 (i)–(iv) | ✅ K1–K5 for (i)–(iv); K6–K9 ⏳ | ⏳ ((i) and (iv) on your own, in A0) | (i): the runners are refused over an outfit with built-in sneakers, and its sneakers stay visible. (ii): the watch shows over long layered sleeves. (iii) and (iv): all 8 pieces show, and the layered shoes and hair come back after |
 | A7 | ✅ K3 for the caps and sunglasses; the beanie not reported; K6–K9 ⏳ | ⏳ (your own, in A0) | The caps and glasses sit right on large heads |
 
