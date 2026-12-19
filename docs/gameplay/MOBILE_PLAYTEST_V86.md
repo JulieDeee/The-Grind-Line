@@ -45,9 +45,9 @@ These are the checks QA expects are most likely to fail:
 
 1. **Publish version 86** to Grind Line Test only (File → Publish to Roblox). Executive
    Development gives you the published version number. Never publish the live game.
-   - **Deadline:** do this session, and the repeat-route test on version 86, before the first
-     build with the level cap (data version 6) is published to Grind Line Test. That's December 31
-     if approved, otherwise January 5.
+   - **Before the save format changes:** do this session, and the repeat-route test on version
+     86, before the first build with the level cap (data version 6) is published to Grind Line
+     Test. That publication has no date: it waits for Gameplay's verification and your approval.
    - Your first join on that build moves your save to version 6, and version 86 then refuses it.
      Nothing is lost, but version 86 can't be tested on your phone after that.
 2. **Join a new server.** Servers that were already running keep the old version, and the
@@ -518,60 +518,95 @@ marks the master testing checklist only from what you report: a check you didn't
 QA also adds the Motor Row rows (M1 to M8) and files each failure with the department that owns
 it.
 
-## The January 5 checklist pass (QA's plan)
+## The checklist pass before the Levels 1–30 playtest (QA's plan)
 
-The roadmap's section 13 proposes a content freeze on January 5, the release candidate on
-Grind Line Test on January 6, January 7 for fixes only, and the private playtest on January 8.
-This is QA's part, as a short plan for approval.
+Milestones now follow finished work, not dates (your direction, 2026-12-19). The private playtest
+of Levels 1–30 has no fixed date, and nothing is cut to meet one. Each step below starts when the
+work it checks is finished, not on a day. This is QA's part, as a short plan for approval.
 
-**January 2 to 4 (no Studio time needed):**
+**After this session (no Studio time needed):**
 1. Fold this playtest's results into the master checklist, and list a retest for every failure
    fixed since.
-2. Sort every open row into three groups: blocks January 8, checked on January 5, or after January
-   8. The sorting follows your scope decision due December 22.
-3. Collect each department's own checks for its new content by January 3, the last day for
-   field-name changes.
+2. Sort every open row into three groups: blocks the private playtest, checked at the content
+   freeze, or after the playtest. The sorting follows your scope decision.
+3. Collect each department's own checks for its new content as each piece is finished, and all of
+   them before the content freeze, when field names stop changing.
    - Department 12: the phone kit, the home screen, charcoal Shopping, Phone Studio and Wallet.
    - Fashion: the 22 items.
    - Transportation & Logistics: the sedan and SUV.
    - Gameplay Development: Level 11 onward, if it's in scope.
    - World and Residential Development: their buildings.
-4. Write a shorter phone script for January 5: the new content, plus a retest of this session's
-   failures and of the heaviest views.
+4. Write a shorter phone script for the freeze pass: the new content, plus a retest of this
+   session's failures and of the heaviest views.
 
-**As each correction on Level 11's path is saved (December 20 onward; roadmap section 13):**
+**As each correction on Level 11's path is saved (roadmap section 13):**
 
 QA reads the fixing department's report and pictures straight away. Each correction is then checked
-on the phone in the next phone session, and again in the January 5 phone pass.
-- **Q-T5, Town Hall** (World, December 21; Mrs. Bennett's path). Walk in on foot.
+on the phone in the next phone session, and again in the freeze phone pass.
+- **Q-T5, Town Hall** (World; Mrs. Bennett's path). Walk in on foot.
   - Reception, municipal services, records and the corridors are evenly and warmly lit.
   - The world's lighting is unchanged, and Town Hall has 16 lights at most, none casting shadows.
   - The directional sign no longer blocks the door behind the Town Hall sign, and the reception
     sign is properly mounted.
   - Every door works, and nothing is in the way of walking in.
-- **Q-T6, the floating bicycle** (Transportation & Logistics, by December 23). Get off the bike
-  and into a pickup several times.
+- **Q-T6, the floating bicycle** (Transportation & Logistics). Get off the bike and into a pickup
+  several times.
   - The bike stays on the ground where you left it. It never floats, and never follows or attaches
     to the pickup.
   - Getting back on works, and the bike is removed when you leave the game.
   - The diagnostics name the bicycle's states apart from the motor vehicle's.
   - The bike's handling and the driving are unchanged.
   - The repeat-route laps cover it as well.
-- **Q-T9, Express Wash's lit trim** (Executive Development, December 20; Mr. Delgado's path).
-  Look from the Loop.
+- **Q-T9, Express Wash's lit trim** (Executive Development; Mr. Delgado's path). Look from the
+  Loop.
   - The blue neon outline and the teal surround read as one smooth line, with no breaks at the
     joints or where the arc meets the posts.
   - The Auto Spa still has 16 lights, none casting shadows.
-- **Q-T4, Star Laundry's walking clearance** (World, December 21; Mrs. Chen's path).
+- **Q-T4, Star Laundry's walking clearance** (World; Mrs. Chen's path).
   - Walk every walkway, through every door, and between the machines and the staging, with nothing
     to squeeze past or catch on.
   - Each piece taken out is in `ServerStorage.GreyboxReplaced`, listed with pictures from before
     and after.
 
-**January 3 (after building stops):** the repeat-route test again, in Studio (Executive
-Development) and on your phone, compared with the December runs (REPEAT_ROUTE_TEST.md).
+**At the first version-6 publication: saved progress past Level 10** (roadmap risk 7).
+- This runs at the first Grind Line Test publication with the level cap (data version 6). That
+  publication needs Gameplay's verification and your approval, and has no date.
+- Your version 86 tests (this script and the repeat-route test) come before it.
+- Your first join on that build is the only real test of moving your own save from version 5 to 6.
+  Studio can't show it, because Studio works on its own copy of each save.
+- **Before publishing:**
+  - Write down your level, XP, cash, stars and what you own: the Garage, the Wardrobe, Home and the
+    wallpapers.
+  - Executive Development notes which version is live, as the last rollback point.
+- **At publishing:** shut down the old servers (Creator Hub → the game → ⋯ → Shut Down All
+  Servers), so nobody lands on a version 5 server with a moved save.
+- **First join:**
+  - Everything you wrote down is unchanged, nothing is doubled, and you're not sent out.
+  - XP earned past Level 10's old cap counts toward Level 11.
+- Join with a fresh save too.
+- **No rollback after this.** Once saves are on version 6, older builds can't load them. A failure
+  here is fixed forward, so it's checked before any other phone test on that build.
 
-**January 5 (the freeze):**
+**Level 11, once it works end to end:**
+1. **Gameplay tests it first,** in Studio, from Level 10 to a finished Level 11 job and its pay.
+   QA reads Gameplay's report and pictures before anything goes to your phone.
+2. **Then you, on your phone,** when Executive Development asks you to play it, on the Grind Line
+   Test build it names. Level 11 needs the
+   level cap, so that build is version 6 or later: if it's the first one, the save-move check above
+   comes first.
+   - You reach Level 11, and it unlocks what Gameplay's report says it unlocks.
+   - A Level 11 call, from accepting it to the job's pay, works with the controls you use in
+     Maplewood.
+   - Accepting a call and then abandoning it pays neither the travel allowance nor the
+     new-customer bonus.
+   - Missing or declining a new customer's call never stops you meeting that customer later.
+   - Readings at the new job's places, on the readings sheet in section 11.
+3. **Each later level** is checked the same way once it works end to end: Gameplay first, then you.
+
+**When building stops (the content freeze):** the repeat-route test again, in Studio (Executive
+Development) and on your phone, compared with the version 86 runs (REPEAT_ROUTE_TEST.md).
+
+**At the content freeze:**
 1. **The freeze save.** Executive Development makes one coordinated save, and QA records its
    version and file list.
 2. **Automated and read-only checks** (QA, in a booked Studio slot):
@@ -581,45 +616,28 @@ Development) and on your phone, compared with the December runs (REPEAT_ROUTE_TE
    - Lights casting shadows and each district's part count are unchanged, or explained.
    - The testers' list is still set.
 3. **One Studio playtest** (one player, then stopped):
-   - **Studio has its own copy of each save** since December 21 (`Studio_Player_<id>`). Nothing
-     done in Studio reaches your phone. Make a fresh copy first, with Gameplay's Studio-only
-     command, so Studio starts from what your phone has. Studio results and phone results come
-     from separate saves, and each is reported as one or the other;
+   - **Studio has its own copy of each save** (`Studio_Player_<id>`). Nothing done in Studio
+     reaches your phone. Make a fresh copy first, with Gameplay's Studio-only command, so Studio
+     starts from what your phone has. Studio results and phone results come from separate saves,
+     and each is reported as one or the other;
    - spawn, the first call, every app opening, no script errors;
    - the new content's Studio checks;
    - PerfViews for any new building.
 4. **A two-player check:** you and a second player, or Studio's two-player test (Part B). Cover
    jobs at the same time, one job per house, seeing each other's clothing and vehicles, and ride
-   requests. The January 8 playtest will have several players at once.
-5. **The phone pass** (you, 30 to 40 minutes) on the freeze version, published to Grind Line Test.
-   - QA recommends publishing the freeze on January 5 rather than waiting for January 6, so
-     fixes get two days instead of one.
+   requests. The private playtest will have several players at once.
+5. **The phone pass** (you, 30 to 40 minutes) on the freeze build, published to Grind Line Test.
+   - QA recommends publishing the freeze build as soon as steps 2 and 3 pass, so the phone pass
+     isn't left waiting and fixes start sooner.
    - That's for you and Executive Development to decide.
-6. **Saved progress past Level 10** (roadmap risk 7). **Moved:** this runs at the **first
-   version-6 publication**, not necessarily on January 5. That's December 31 if approved,
-   otherwise January 5.
-   - Your first join on that build is the only real test of moving your own save from version 5
-     to 6. Studio can't show it, because Studio now works on its own copy.
-   - **Before publishing:**
-     - Write down your level, XP, cash, stars and what you own: the Garage, the Wardrobe, Home and
-       the wallpapers.
-     - Executive Development notes which version is live, as the last rollback point.
-   - **At publishing:** shut down the old servers (Creator Hub → the game → ⋯ → Shut Down All
-     Servers), so nobody lands on a version 5 server with a moved save.
-   - **First join:**
-     - Everything you wrote down is unchanged, nothing is doubled, and you're not sent out.
-     - XP earned past Level 10's old cap counts toward Level 11.
-   - Join with a fresh save too.
-   - **No rollback after this.** Once saves are on version 6, older builds can't load them. A
-     failure here is fixed forward, so it's checked before any other phone test on that build.
 
-**End of January 5:**
-1. **Triage.** Every failure gets an owner and a call: blocks January 8, or not.
-2. **The report** goes to Executive Development the same evening.
-3. **January 6 and 7:** fixes only. Each fix is retested on the release candidate.
+**After the freeze phone pass:**
+1. **Triage.** Every failure gets an owner and a call: blocks the private playtest, or not.
+2. **The report** goes to Executive Development the same day.
+3. **Until the playtest:** fixes only. Each fix is retested on the release candidate.
 
 **Exit criteria (proposed):**
 - no critical defect open;
-- every check in the January 8 scope passed, or accepted by you;
+- every check in the private playtest's scope passed, or accepted by you;
 - all tests pass, and Studio matches the repository;
 - phone frame rate in the same places no worse than this session's.
