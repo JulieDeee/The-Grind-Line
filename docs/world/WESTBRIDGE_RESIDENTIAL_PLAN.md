@@ -56,7 +56,7 @@ Sizes are the outside walls, in studs. The studio is 26 × 33, one room (about 8
 
 | Type | Homes | Size | Storeys | Floor area | What it has |
 |---|---|---|---|---|---|
-| **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 30 | 3 | about 1,710 | Living room; kitchen and dining across the back; WC; three bedrooms (the main one with an en-suite); a study; a stoop and a railed front garden |
+| **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 30 | 3 | about 1,710 | Living room; kitchen and dining across the back, its door onto a raised terrace; WC; a bathroom with laundry; three bedrooms (doubles at the front, a single or a study at the back); a stoop and a railed front garden. Refined 2026-12-19: see section 4 |
 | **Flat, AP-1** | 5 in block A (A1–A5) | 37 × 37 | 1 | about 1,370 | Open living, kitchen and dining at the front; two bedrooms; a bathroom; a balcony on the upper floors |
 | **Flat, AP-2** | 5 in block B (B1–B5) | 36 × 42 | 1 | about 1,510 | The same rooms, a little bigger |
 | **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 | 2 | about 1,540 | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
@@ -171,25 +171,68 @@ Homes 2 and 3 have paired driveways, side by side, so their two cuts meet: build
 
 ## 4. Inside: the swappable-interior standard
 
-This is how every home is built, so a Design Collection can replace a whole interior (the
-blueprint's section 8):
-1. **Named rooms:** Living, Kitchen, Dining, Hall, Bedroom 1–3, Bathroom, En-suite, WC, Study,
-   Den. Each room is its own model inside the home.
-2. **Named furniture spots in every room**, in the studio's shape (the same fields as the
-   studio's in `Config/Lifestyle`: id, name, position, size, which way it faces). Cash furniture
-   and Design Collections use the same spots. The sizes in picture 32 are the studio's: a bed
-   spot is 8.7 × 12.7.
-3. **Separate surfaces in every room:** each wall face, the floor and the ceiling are their own
-   parts, so paint, wallpaper and flooring change as a set and can change back.
-4. **Separate sets:** kitchen units and counters, bathroom fixtures, light fittings, window
-   treatments and picture hooks. A collection replaces a set, never the building.
-5. **One plan per type:** the 16 townhomes share TH-1 and the 9 small homes SH-1 (a kit mirrors
-   with the home). Each block's flats are AP-1 or AP-2.
-6. **The shell is fixed:** outside walls, windows, doors, stairs and the core never change, so
-   the fronts in picture 31 stay as approved whatever is inside.
+Agreed by Residential and Interior Design on 2026-12-19. The full standard is
+`docs/world/SWAPPABLE_INTERIOR_STANDARD.md`. In short:
+1. **The shell** (Residential) is the same for everyone. It is the outside walls, roof, floors,
+   partition walls, stairs, doors, windows and blinds. It never changes, so the fronts in
+   picture 31 stay as approved whatever is inside.
+2. **The frame** (Residential) is data only, in `Config/HomePlans`. It holds each plan's rooms,
+   wall faces, floors and ceilings, light points, kitchen and bathroom places, windows, furniture
+   spots and kept-clear walkways.
+3. **The interior** (Interior Design) is the finishes, kitchens, bathrooms, lights, window
+   treatments and furniture. It is drawn on the owner's screen only, as the studio's furniture
+   is today. Everyone else sees the blinds.
+4. **One plan per type:** a TH-1 kit fits all 16 townhomes, and an SH-1 kit fits every small
+   home, mirrored or not. Each block's flats are AP-1 or AP-2.
+5. **Room to move:**
+   - Every room door keeps a 4 × 4 area clear inside it.
+   - Every walkway is at least 3 wide (2.5 beside a bed).
+   - Stairs rise at most 0.6 a step, on treads at least 1.0 deep, with 7 headroom.
 
-The first build is the shells only. The rooms, spots and surfaces come with the interiors, built
-by whoever you choose.
+### The townhome, refined (2026-12-19)
+
+The approved stair box (9 × 8) couldn't hold a real stair. Each storey is 11, which takes 19
+steps of 0.58 on treads of 1.0. So the stair is now a U across the middle of the house: two
+flights, each 3.6 wide (3.0 between the handrails), with the hall beside them. Picture 32 shows
+the result.
+- **Ground floor:**
+  - the living room across the front (17 × 11);
+  - the hall, and a WC under the stair (5.3 × 3.6);
+  - the kitchen and dining across the back (17 × 8.8).
+  - The back door opens onto a terrace level with the kitchen floor (18.2 × 3.6). It has a
+    parapet and railing, and a privacy wall each side. This is a visible change to the back of
+    the row.
+- **First floor:** Bedroom 2 at the front (17 × 11) and the bathroom with laundry at the back
+  (17 × 8.8).
+- **Second floor:** the main bedroom at the front (17 × 11) and Bedroom 3 or a study at the back
+  (17 × 8.8, a single bed).
+- **Lost to the stair: the en-suite.** Making the townhomes 19 × 32 would give it back. The
+  courtyard would narrow to about 30 and the front gardens to 5. This is Julie's call.
+
+### The small home, refined (2026-12-19)
+
+The approved 5-wide hall couldn't hold a real stair either. The house is 22 deep inside, and a
+straight stair of 18 steps needs that much plus room at each end. So:
+- **The storey is 10.4** (floors at 2.0 and 12.4, the eaves at 23.0). The house is about 1 lower
+  than in the first picture 31.
+- **The hall is 8 wide, in the middle,** so the front door is centred.
+  - Two steps go up to a landing across the back of the hall.
+  - The stair then turns and climbs to a landing at the front, over the front door.
+  - Upstairs, a gallery with a glass guard runs beside the stairwell.
+  - Every room upstairs opens off the landing, the gallery or the back of the hall.
+- **The Den and Bedroom 2 are 11 wide,** as Interior Design asked, so a double bed fits.
+- **Ground floor:**
+  - living, kitchen and dining are one room, 11 × 22, with the back door;
+  - the den (11 × 13) and the bath and laundry (11 × 8.6) are across the hall.
+- **First floor:**
+  - Bedroom 1 (11 × 13), with a dressing room behind it, and the bathroom;
+  - Bedroom 2 (11 × 13) and the study (11 × 8.6).
+- **Three designs, three homes each,** each home its own colour (picture 31):
+  - **Craftsman:** tapered columns on stone piers, a shingled gable with a window, a glazed door.
+  - **Colonial:** square columns, shutters, a panelled door under a transom, a round gable vent.
+  - **Cottage:** slim posts with brackets, window boxes, a little gable over the steps, a
+    board-and-batten gable.
+  - Each home also has its own planting, and a fenced back garden with a patio.
 
 ## 5. The budget (measured at each checkpoint)
 

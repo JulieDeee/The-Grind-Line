@@ -510,45 +510,100 @@ local function townhome(e, x0, i)
 	for k = 0, 10 do e.line({ { x0 + 8.4 + k, 0 }, { x0 + 8.4 + k, 2.6 } }, C.iron, 0.6) end
 end
 
-local function smallHome(e, x0, colour, mirror)
+-- style: "craftsman" (tapered columns on stone piers, a shingled gable with a window, a glazed door),
+-- "colonial" (square columns, shutters, a panelled door under a transom, a round vent in the gable) or
+-- "cottage" (slim posts with brackets, window boxes, a gable over the steps, a board-and-batten gable)
+local function smallHome(e, x0, colour, mirror, style)
+	style = style or "craftsman"
 	local W = 32
 	local function X(a) return if mirror then x0 + W - a else x0 + a end
-	local function R(a0, b0, a1, b1, fill, extra) e.rect(X(a0), b0, X(a1), b1, fill, extra) end
+	local function R(a0, b0, a1, b1, fill, extra) e.rect(math.min(X(a0), X(a1)), b0, math.max(X(a0), X(a1)), b1, fill, extra) end
 	local trim = C.trim
 	-- the stone base and walls
+	-- (refined 2026-12-19: the hall is in the middle and 8 wide, so the door is centred; a storey is
+	-- 10.4, floors at 2.0 and 12.4, the eaves at 23.0)
 	R(0, 0, W, 2.0, C.stoneDark)
-	R(0, 2.0, W, 23.5, colour)
-	for yy = 3.0, 13.0, 1.1 do e.line({ { X(0), yy }, { X(W), yy } }, "#000000", 0.35, 'opacity="0.16"') end -- lap siding
+	R(0, 2.0, W, 23.0, colour)
+	for yy = 3.0, 11.8, 1.1 do e.line({ { X(0), yy }, { X(W), yy } }, "#000000", 0.35, 'opacity="0.16"') end -- lap siding
 	-- the front gable: shingles, deep eaves, exposed rafter tails
-	local ridge = 23.5 + 16 * math.tan(math.rad(30))
-	e.poly({ { X(-1.6), 22.6 }, { X(W / 2), ridge + 0.9 }, { X(W + 1.6), 22.6 } }, C.roof)
-	e.poly({ { X(0.4), 23.5 }, { X(W / 2), ridge - 0.6 }, { X(W - 0.4), 23.5 } }, colour)
-	for yy = 24.2, ridge - 1.2, 0.9 do e.line({ { X(0.6), yy }, { X(W - 0.6), yy } }, "#000000", 0.3, 'opacity="0.18"') end
-	e.rect(X(W / 2 - 2.2), 26.2, X(W / 2 + 2.2), 29.6, "#e8e2d6", 'stroke="' .. trim .. '" stroke-width="1.4"') -- gable window
-	R(0, 13.0, W, 13.8, trim) -- the band between the floors
-	-- the porch: low hipped roof, three tapered columns on stone piers, three steps
-	R(1.0, 11.2, W - 1.0, 12.6, C.roof)
-	R(1.4, 10.6, W - 1.4, 11.2, trim)
-	for _, cx in { 2.6, 16.0, 29.4 } do
-		R(cx - 1.4, 2.0, cx + 1.4, 5.6, C.stoneDark)
-		e.poly({ { X(cx - 1.0), 5.6 }, { X(cx - 0.55), 10.6 }, { X(cx + 0.55), 10.6 }, { X(cx + 1.0), 5.6 } }, trim)
+	local ridge = 23.0 + 16 * math.tan(math.rad(30))
+	e.poly({ { X(-1.6), 22.1 }, { X(W / 2), ridge + 0.9 }, { X(W + 1.6), 22.1 } }, C.roof)
+	e.poly({ { X(0.4), 23.0 }, { X(W / 2), ridge - 0.6 }, { X(W - 0.4), 23.0 } }, colour)
+	if style == "cottage" then -- board and batten in the gable
+		for xx = 3, W - 3, 1.2 do
+			local top = 23.0 + (W / 2 - math.abs(xx - W / 2)) * math.tan(math.rad(30)) - 0.8
+			if top > 23.4 then e.line({ { X(xx), 23.2 }, { X(xx), top } }, "#000000", 0.3, 'opacity="0.2"') end
+		end
+	else
+		for yy = 23.7, ridge - 1.2, 0.9 do
+			local hw = (ridge - 0.6 - yy) / math.tan(math.rad(30)) - 0.4 -- inside the gable's triangle
+			e.line({ { X(W / 2 - hw), yy }, { X(W / 2 + hw), yy } }, "#000000", 0.3, 'opacity="0.18"')
+		end
 	end
-	R(4.2, 4.6, 14.6, 5.0, trim) -- porch rail, left
-	R(17.4, 4.6, 27.8, 5.0, trim)
-	for st = 0, 2 do R(16.6 - 0.0, st * 0.66, 20.4, (st + 1) * 0.66, C.stone) end
-	-- the door (off centre, at the hall) and the ground-floor windows
-	R(16.8, 2.0, 20.2, 9.4, "#5a3b2a")
-	R(17.3, 7.4, 19.7, 8.9, C.glass)
-	window(e, math.min(X(3.0), X(13.0)), 4.0, math.max(X(3.0), X(13.0)), 9.6, trim, trim)
-	e.line({ { X(6.3), 4.0 }, { X(6.3), 9.6 } }, trim, 1.2)
-	e.line({ { X(9.7), 4.0 }, { X(9.7), 9.6 } }, trim, 1.2)
-	window(e, math.min(X(23.0), X(29.0)), 4.0, math.max(X(23.0), X(29.0)), 9.6, trim, trim)
-	-- upstairs: the bedrooms' windows
-	window(e, math.min(X(3.5), X(12.5)), 15.8, math.max(X(3.5), X(12.5)), 21.4, trim, trim)
-	e.line({ { X(8.0), 15.8 }, { X(8.0), 21.4 } }, trim, 1.2)
-	window(e, math.min(X(23.5), X(28.5)), 15.8, math.max(X(23.5), X(28.5)), 21.4, trim, trim)
-	R(18.0, 16.4, 20.6, 20.6, "#e8e2d6", 'stroke="' .. trim .. '" stroke-width="1.2"') -- the landing window
-	R(17.8, 10.0, 19.2, 10.5, "#f6e3a8") -- porch light
+	if style == "colonial" then
+		e.circle(X(W / 2), 27.0, 1.7, "#e8e2d6") -- a round louvered vent
+		for k = -2, 2 do e.line({ { X(W / 2 - 1.3), 27.0 + k * 0.5 }, { X(W / 2 + 1.3), 27.0 + k * 0.5 } }, trim, 0.6) end
+	else
+		e.rect(X(W / 2 - 2.2), 25.4, X(W / 2 + 2.2), 28.8, "#e8e2d6", 'stroke="' .. trim .. '" stroke-width="1.4"') -- gable window
+	end
+	R(0, 11.8, W, 12.6, trim) -- the band between the floors
+	-- the porch: low hipped roof, four columns (two flanking the steps), four steps
+	R(1.0, 10.0, W - 1.0, 11.4, C.roof)
+	R(1.4, 9.6, W - 1.4, 10.0, trim)
+	for _, cx in { 2.6, 11.8, 20.2, 29.4 } do
+		if style == "craftsman" then -- tapered on stone piers
+			R(cx - 1.4, 2.0, cx + 1.4, 5.0, C.stoneDark)
+			e.poly({ { X(cx - 1.0), 5.0 }, { X(cx - 0.55), 9.6 }, { X(cx + 0.55), 9.6 }, { X(cx + 1.0), 5.0 } }, trim)
+		elseif style == "colonial" then -- square, full height, with a base and a cap
+			R(cx - 0.65, 2.0, cx + 0.65, 2.6, trim)
+			R(cx - 0.5, 2.6, cx + 0.5, 9.2, trim)
+			R(cx - 0.65, 9.2, cx + 0.65, 9.6, trim)
+		else -- slim posts with brackets
+			R(cx - 0.3, 2.0, cx + 0.3, 9.6, trim)
+			e.poly({ { X(cx - 0.3), 9.6 }, { X(cx - 1.3), 9.6 }, { X(cx - 0.3), 8.4 } }, trim)
+			e.poly({ { X(cx + 0.3), 9.6 }, { X(cx + 1.3), 9.6 }, { X(cx + 0.3), 8.4 } }, trim)
+		end
+	end
+	R(4.0, 4.4, 10.4, 4.8, trim) -- porch rails
+	R(21.6, 4.4, 28.0, 4.8, trim)
+	for st = 0, 3 do R(13.4, st * 0.5, 18.6, (st + 1) * 0.5, C.stone) end
+	if style == "cottage" then -- a small gable over the steps
+		e.poly({ { X(12.6), 11.0 }, { X(16), 13.4 }, { X(19.4), 11.0 } }, C.roof)
+		e.poly({ { X(13.4), 11.0 }, { X(16), 12.8 }, { X(18.6), 11.0 } }, trim)
+	end
+	-- the door (centred, at the hall)
+	if style == "colonial" then -- panelled, under a transom
+		R(14.3, 2.0, 17.7, 8.6, "#2f3e52")
+		R(14.7, 2.6, 15.85, 5.0, "#26354a"); R(16.15, 2.6, 17.3, 5.0, "#26354a")
+		R(14.7, 5.6, 15.85, 8.0, "#26354a"); R(16.15, 5.6, 17.3, 8.0, "#26354a")
+		R(14.3, 8.8, 17.7, 9.4, C.glass, 'stroke="' .. trim .. '" stroke-width="0.6"')
+	elseif style == "cottage" then -- a round-topped window
+		R(14.3, 2.0, 17.7, 9.4, "#7a3b2e")
+		e.circle(X(16), 7.6, 0.9, C.glass)
+	else -- three lights over a panel
+		R(14.3, 2.0, 17.7, 9.4, "#5a3b2a")
+		R(14.8, 7.4, 17.2, 8.9, C.glass)
+		e.line({ { X(15.6), 7.4 }, { X(15.6), 8.9 } }, "#5a3b2a", 0.6)
+		e.line({ { X(16.4), 7.4 }, { X(16.4), 8.9 } }, "#5a3b2a", 0.6)
+	end
+	-- the windows: shutters (colonial) or window boxes (cottage)
+	local wins = { { 3.0, 10.5, 4.0, 9.4 }, { 22.5, 28.5, 4.0, 9.4 }, { 3.0, 10.0, 14.8, 20.4 }, { 22.5, 28.5, 14.8, 20.4 } }
+	for i, w in wins do
+		window(e, math.min(X(w[1]), X(w[2])), w[3], math.max(X(w[1]), X(w[2])), w[4], trim, trim)
+		if style == "colonial" then
+			local sw = 1.5 -- as the builder hangs them
+			R(w[1] - 0.6 - sw, w[3], w[1] - 0.6, w[4], "#2f3e52")
+			R(w[2] + 0.6, w[3], w[2] + 0.6 + sw, w[4], "#2f3e52")
+		elseif style == "cottage" and i <= 2 then
+			R(w[1] - 0.2, w[3] - 1.8, w[2] + 0.2, w[3] - 0.7, "#5a3b2a")
+			for k = 0, math.floor(w[2] - w[1]) do e.circle(X(w[1] + 0.4 + k), w[3] - 0.5, 0.5, if k % 2 == 0 then "#d9a441" else "#c8384a") end
+		end
+	end
+	e.line({ { X(5.5), 4.0 }, { X(5.5), 9.4 } }, trim, 1.2)
+	e.line({ { X(8.0), 4.0 }, { X(8.0), 9.4 } }, trim, 1.2)
+	e.line({ { X(6.5), 14.8 }, { X(6.5), 20.4 } }, trim, 1.2)
+	R(14.5, 15.4, 17.5, 19.8, "#e8e2d6", 'stroke="' .. trim .. '" stroke-width="1.2"') -- the landing window
+	R(15.4, 9.1, 16.6, 9.5, "#f6e3a8") -- porch light
 end
 
 local function apartmentBlockA(e)
@@ -614,14 +669,18 @@ do
 	}, 11, 15, 'fill="' .. C.grey .. '"')
 
 	-- the small homes: two, the second mirrored
-	panel(s, 860, 72, 756, 520, "Small homes (SH-1): two of the nine, the second mirrored")
+	panel(s, 860, 72, 756, 520, "Small homes (SH-1): the three designs, three homes each (the middle one mirrored)")
 	s.add('<rect x="866" y="104" width="744" height="440" fill="url(#sky)"/>')
-	local h = view(s, 884, 530, 0, 0, 9.2, true)
-	h.rect(-2, -1.2, 76, 0, "#9cc47a")
-	smallHome(h, 0, SIDING[1][2], false)
-	smallHome(h, 40, SIDING[2][2], true)
-	s.lines(876, 560, {
-		"Two storeys under a front gable with deep eaves and shingles; lap siding; a full-width porch on stone piers.",
+	local h = view(s, 878, 500, 0, 0, 6.75, true)
+	h.rect(-2, -1.2, 106, 0, "#9cc47a")
+	smallHome(h, 0, SIDING[1][2], false, "craftsman")
+	smallHome(h, 36, SIDING[4][2], true, "colonial")
+	smallHome(h, 72, SIDING[3][2], false, "cottage")
+	s.lines(876, 530, {
+		"Two storeys under a front gable with deep eaves; lap siding; a full-width porch; the door centred on an 8-wide hall.",
+		"Craftsman: tapered columns on stone piers, a shingled gable with a window, a glazed door.",
+		"Colonial: square columns, shutters, a panelled door under a transom, a round vent in the gable.",
+		"Cottage: slim posts with brackets, window boxes, a little gable over the steps, a board-and-batten gable.",
 		"Nine colours, one each: sage, slate blue, clay red, cream, olive, warm grey, ochre, deep green, dusk blue.",
 	}, 11, 15, 'fill="' .. C.grey .. '"')
 
@@ -702,13 +761,28 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 	for _, r in floor.rooms do
 		local fill = if r.kind == "stair" then C.stair elseif r.kind == "core" then C.core else C.room
 		v.rect(r[1] + 0.25, r[2] + 0.25, r[3] - 0.25, r[4] - 0.25, fill)
-		if r.kind == "stair" then
-			local n = 8
-			for i = 1, n - 1 do
-				local z = r[2] + (r[4] - r[2]) * i / n
-				v.line({ { r[1] + 0.5, z }, { r[3] - 0.5, z } }, "#8f877a", 0.8)
+		if r.kind == "stair" and r.treads ~= false then
+			if r.axis == "x" then -- a flight running across the plan: a tread line every stud
+				for x = r[1] + 1, r[3] - 0.5, 1 do
+					v.line({ { x, r[2] + 0.5 }, { x, r[4] - 0.5 } }, "#8f877a", 0.8)
+				end
+			elseif r.axis == "z" then -- a flight running front to back: a tread line every stud
+				for z = r[2] + 1, r[4] - 0.5, 1 do
+					v.line({ { r[1] + 0.5, z }, { r[3] - 0.5, z } }, "#8f877a", 0.8)
+				end
+			else
+				local n = 8
+				for i = 1, n - 1 do
+					local z = r[2] + (r[4] - r[2]) * i / n
+					v.line({ { r[1] + 0.5, z }, { r[3] - 0.5, z } }, "#8f877a", 0.8)
+				end
 			end
 		end
+	end
+	-- doors inside the home: d.z, a doorway along x in a partition at that z; d.x, along z at that x
+	for _, d in floor.innerDoors or {} do
+		if d.z then v.rect(d[1], d.z - 0.3, d[2], d.z + 0.3, "#c9a27a")
+		else v.rect(d.x - 0.3, d[1], d.x + 0.3, d[2], "#c9a27a") end
 	end
 	for _, w in floor.windows or {} do
 		if w.wall == "front" then v.rect(w[1], -0.2, w[2], 1.0, C.glass)
@@ -741,42 +815,60 @@ end
 
 local TH1 = {
 	w = 19, d = 30,
-	extra = { { 2.6, -4, 6.6, 0, C.stone }, { 7, -4, 19, -1.2, "#cfe3b8", name = "railed front garden" } },
+	-- (refined 2026-12-19, as built: tools/westbridge-build/Residential.luau) the stair is a U across
+	-- the middle (flights 3.6 wide, 19 steps a storey) between partitions at lz 12.0-12.4 and 19.8-20.2
+	extra = {
+		{ 2.7, -4.4, 7.5, -0.1, C.stone }, { 0, -5.6, 2.7, -0.1, "#cfe3b8" }, { 7.5, -5.6, 19, -0.1, "#cfe3b8", name = "front garden" },
+		{ 0, 30, 19, 34, "#e3dccb", name = "terrace" },
+	},
 	floors = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Living room" }, { 1, 12, 5, 20, name = "WC", size = false }, { 5, 12, 9, 20, name = "Hall", size = false },
-				{ 9, 12, 18, 20, name = "Stair", kind = "stair", size = false }, { 1, 20, 18, 29, name = "Kitchen and dining" },
+				{ 1, 1, 18, 12, name = "Living room" }, { 1, 12, 5, 20.2, name = "Hall", size = false, lz = 2 },
+				{ 5.1, 12.4, 10.4, 16, name = "WC", size = false }, { 10.6, 12.4, 14, 16, kind = "core" },
+				{ 5, 16.2, 14, 19.8, kind = "stair", axis = "x" }, { 14, 12.4, 18, 19.8, kind = "stair", treads = false },
+				{ 1, 20.2, 18, 29, name = "Kitchen and dining" },
 			},
-			windows = { { 9.4, 16.8, wall = "front" }, { 2.8, 7.8, wall = "back" } },
-			doors = { { 2.9, 6.5, wall = "front" }, { 11, 14.6, wall = "back" } },
+			windows = { { 10.2, 17.6, wall = "front" }, { 2.8, 7.4, wall = "back" } },
+			doors = { { 3.3, 6.9, wall = "front" }, { 12.1, 15.7, wall = "back" } },
+			innerDoors = { { 12.5, 15.5, x = 5 } },
 			spots = {
-				{ 12.6, 1.4, 17.8, 11.6, name = "sofa" }, { 1.2, 2.4, 3.3, 10.4, name = "TV" }, { 7.4, 4.0, 10.4, 9.0, name = "table" },
-				{ 7.0, 21.6, 12.0, 26.4, name = "dining" }, { 1.2, 26.6, 18, 29, name = "kitchen units" },
+				{ 7.4, 1.2, 18, 4.8, name = "sofa" }, { 10.0, 10.3, 15.4, 11.9, name = "TV" }, { 10.7, 5.8, 14.7, 8.6, name = "table" },
+				{ 12.5, 20.4, 17.5, 24.1, name = "dining" }, { 1.0, 25.8, 8.6, 29, name = "kitchen" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Bedroom 2" }, { 1, 12, 9, 20, name = "Bathroom", size = false },
-				{ 9, 12, 18, 20, name = "Stair", kind = "stair", size = false }, { 1, 20, 18, 29, name = "Bedroom 3" },
+				{ 1, 1, 18, 12, name = "Bedroom 2" }, { 1, 12.4, 5, 19.8, name = "Hall", size = false },
+				{ 5, 12.4, 14, 16, kind = "stair", axis = "x" }, { 5, 16.2, 14, 19.8, kind = "stair", axis = "x" },
+				{ 14, 12.4, 18, 19.8, kind = "stair", treads = false },
+				{ 1, 20.2, 18, 29, name = "Bathroom, laundry" },
 			},
 			windows = { { 2.8, 7.4, wall = "front" }, { 11.6, 16.2, wall = "front" }, { 2.8, 7.4, wall = "back" }, { 11.6, 16.2, wall = "back" } },
-			spots = { { 3.0, 1.6, 15.7, 10.3, name = "bed" }, { 3.0, 20.2, 15.7, 28.9, name = "bed" } },
+			innerDoors = { { 1.2, 4.8, z = 12.2 }, { 1.2, 4.8, z = 20 } },
+			spots = { { 5.3, 1.0, 18, 9.7, name = "bed" } },
 		},
 		{
 			title = "Second floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Main bedroom" }, { 1, 12, 9, 20, name = "En-suite", size = false },
-				{ 9, 12, 18, 20, name = "Landing", kind = "stair", size = false }, { 1, 20, 18, 29, name = "Study" },
+				{ 1, 1, 18, 12, name = "Main bedroom" }, { 1, 12.4, 5, 19.8, name = "Landing", size = false },
+				{ 5, 12.4, 14, 16, kind = "stair", axis = "x" }, { 5, 16.2, 14, 19.8, kind = "stair", treads = false },
+				{ 14, 12.4, 18, 19.8, kind = "stair", treads = false },
+				{ 1, 20.2, 18, 29, name = "Bedroom 3 or study" },
 			},
 			windows = { { 2.8, 7.4, wall = "front" }, { 11.6, 16.2, wall = "front" }, { 2.8, 7.4, wall = "back" }, { 11.6, 16.2, wall = "back" } },
-			spots = { { 3.0, 1.6, 15.7, 10.3, name = "bed" }, { 3.0, 24.8, 10.0, 28.6, name = "desk" } },
+			innerDoors = { { 1.2, 4.8, z = 12.2 }, { 1.2, 4.8, z = 20 } },
+			spots = { { 5.3, 1.0, 18, 9.7, name = "bed" }, { 6.0, 20.4, 18, 26.4, name = "single bed" }, { 1.2, 25.0, 5.6, 28.8, name = "desk" } },
 		},
 	},
 }
 
+-- (refined 2026-12-19) the approved 5-wide hall couldn't hold a real stair: a storey (10.4) takes 18
+-- steps on treads of 1.0, and the house is 22 deep inside. The hall is now 8 wide (7.2 inside),
+-- with the Den and Bedroom 2 11 wide each side: two steps up to a landing across the back of the
+-- hall, then the main flight back up to a landing at the front, and a gallery beside the stairwell.
 local SH1 = {
 	w = 32, d = 24,
 	extra = { { 2, -5, 30, 0, "#efe9da", name = "porch" } },
@@ -784,24 +876,37 @@ local SH1 = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 16, 14, name = "Living room" }, { 16, 1, 21, 23, name = "Hall", kind = "stair", size = false, lz = 4 },
-				{ 21, 1, 31, 14, name = "Den or bedroom" }, { 1, 14, 16, 23, name = "Kitchen and dining" }, { 21, 14, 31, 23, name = "Bath and laundry" },
+				{ 1, 1, 12, 23, name = "Living, kitchen and dining" },
+				{ 12.4, 1, 19.6, 4.4, name = "Hall", size = false }, { 16, 4.4, 19.6, 18.4, size = false },
+				{ 12.4, 4.4, 16, 19.4, kind = "stair", axis = "z" }, { 16, 18.4, 19.6, 19.4, kind = "stair", axis = "z" },
+				{ 12.4, 19.4, 19.6, 23, kind = "stair", treads = false },
+				{ 20, 1, 31, 14, name = "Den or bedroom" }, { 20, 14.4, 31, 23, name = "Bath and laundry" },
 			},
-			windows = { { 3, 13, wall = "front" }, { 23, 29, wall = "front" }, { 3, 11, wall = "back" }, { 24, 28, wall = "back" }, { 4, 10, wall = "left" } },
-			doors = { { 16.8, 20.2, wall = "front" }, { 12.4, 15.6, wall = "back" } },
+			windows = {
+				{ 3.0, 10.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 1.8, 5.8, wall = "back" }, { 23, 28, wall = "back" },
+				{ 3, 9, wall = "left" }, { 15, 19, wall = "left" }, { 4, 10, wall = "right" },
+			},
+			doors = { { 14.3, 17.7, wall = "front" }, { 7.6, 11.0, wall = "back" } },
+			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 6, 9, x = 19.8 }, { 14.6, 17.6, x = 19.8 } },
 			spots = {
-				{ 1.3, 2.2, 6.5, 12.8, name = "sofa" }, { 13.8, 3.0, 15.9, 11.0, name = "TV" }, { 8.0, 5.0, 11.0, 10.0, name = "table" },
-				{ 21.6, 1.2, 30.3, 13.9, name = "bed" }, { 6.0, 15.0, 11.0, 20.0, name = "dining" }, { 1.2, 20.6, 10.0, 23, name = "kitchen units" },
+				{ 1.2, 1.6, 4.8, 12.2, name = "sofa" }, { 10.2, 3.0, 11.8, 10.0, name = "TV" }, { 5.6, 5.0, 8.6, 9.0, name = "table" },
+				{ 22.3, 1.2, 31, 13.9, name = "bed" }, { 3.5, 13.6, 9.5, 17.6, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 16, 14, name = "Bedroom 1" }, { 16, 1, 21, 23, name = "Landing", kind = "stair", size = false, lz = 4 }, { 21, 1, 31, 14, name = "Bedroom 2" },
-				{ 1, 14, 9, 23, name = "Bathroom", size = false }, { 9, 14, 16, 23, name = "Dressing", size = false }, { 21, 14, 31, 23, name = "Study" },
+				{ 1, 1, 12, 14, name = "Bedroom 1" }, { 1, 14.4, 5.2, 23, name = "Dressing", size = false }, { 5.6, 14.4, 12, 23, name = "Bathroom" },
+				{ 12.4, 1, 19.6, 4.4, name = "Landing", size = false }, { 12.4, 4.4, 16, 17.4, kind = "stair", axis = "z" },
+				{ 16, 4.4, 19.6, 17.4, size = false }, { 12.4, 17.4, 19.6, 23, size = false },
+				{ 20, 1, 31, 14, name = "Bedroom 2" }, { 20, 14.4, 31, 23, name = "Study" },
 			},
-			windows = { { 3.5, 7.8, wall = "front" }, { 8.2, 12.5, wall = "front" }, { 23.5, 28.5, wall = "front" }, { 3, 7, wall = "back" }, { 24, 28, wall = "back" }, { 18, 20.6, wall = "front" } },
-			spots = { { 2.0, 1.4, 14.7, 10.1, name = "bed" }, { 21.6, 1.2, 30.3, 13.9, name = "bed" }, { 22.0, 19.0, 29.0, 22.5, name = "desk" } },
+			windows = {
+				{ 3, 10, wall = "front" }, { 14.5, 17.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 7, 10, wall = "back" }, { 22, 29, wall = "back" },
+				{ 4, 10, wall = "left" }, { 17, 20, wall = "left" }, { 4, 10, wall = "right" }, { 16, 20, wall = "right" },
+			},
+			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 1.3, 4.3, x = 19.8 }, { 17.6, 20.6, x = 12.2 }, { 14.6, 17.6, x = 19.8 }, { 1.6, 4.6, z = 14.2 } },
+			spots = { { 1.0, 1.2, 9.7, 13.9, name = "bed" }, { 22.3, 1.2, 31, 13.9, name = "bed" }, { 21.0, 19.6, 28.0, 23, name = "desk" } },
 		},
 	},
 }
@@ -868,20 +973,41 @@ do
 	local k = 7.2
 	-- TH-1: three floors
 	panel(s, 24, 72, 760, 330, "TH-1 townhome · 19 × 30 · three storeys · 16 homes · about 1,710 in all")
-	for i, f in TH1.floors do floorPlan(s, 50 + (i - 1) * 245, 160, k, TH1, f, f.title) end
+	for i, f in TH1.floors do floorPlan(s, 44 + (i - 1) * 168, 172, 6.6, TH1, f, f.title) end
+	s.lines(560, 128, {
+		"Refined for the stair standard:",
+		"a U across the middle, 19 steps",
+		"a storey, each flight 3.6 wide.",
+		"",
+		"Three bedrooms: doubles at the",
+		"front (17 × 11), and a single",
+		"bed or a study at the back.",
+		"",
+		"The en-suite gave way to the",
+		"stair. At 19 × 32 it comes back",
+		"(your call).",
+		"",
+		"The back door opens onto a",
+		"terrace level with the kitchen.",
+	}, 12, 18)
 	-- SH-1: two floors
 	panel(s, 800, 72, 816, 330, "SH-1 small home · 32 × 24 · two storeys · 9 homes · about 1,540 in all")
 	for i, f in SH1.floors do floorPlan(s, 830 + (i - 1) * 290, 166, k, SH1, f, f.title) end
-	s.lines(1392, 150, {
-		"The den is a third bedroom or a",
-		"home office: the player decides.",
+	s.lines(1392, 128, {
+		"Refined for the stair standard:",
+		"the hall is 8 wide. Two steps up",
+		"to a landing at the back, then",
+		"the stair turns and climbs to a",
+		"landing at the front; a gallery",
+		"runs beside the stairwell.",
 		"",
-		"The bath and laundry are by the",
-		"back door, for the garden.",
+		"The den and Bedroom 2 are 11",
+		"wide, for a double bed.",
 		"",
-		"Homes on the other side of their",
-		"drive use the plan mirrored",
-		"(picture 30).",
+		"Living, kitchen and dining are",
+		"one room, with the back door.",
+		"",
+		"Mirrored homes: picture 30.",
 	}, 12, 18)
 
 	-- the flats, the studio
@@ -907,17 +1033,17 @@ do
 	}, 12, 18)
 
 	-- the standard
-	panel(s, 24, 934, 1592, 330, "The swappable-interior standard (what every home is built with, so a Design Collection can replace a whole interior)")
+	panel(s, 24, 934, 1592, 330, "The swappable-interior standard (agreed by Residential and Interior Design, 2026-12-19: docs/world/SWAPPABLE_INTERIOR_STANDARD.md)")
 	s.lines(44, 984, {
-		"1. Named rooms: Living, Kitchen, Dining, Hall, Bedroom 1–3, Bathroom, En-suite, WC, Study, Den. Each room is its own model inside the home.",
-		"2. Named furniture spots in every room, in the studio's shape (Config/Lifestyle HOMES: id, name, x, z, w, d, which way it faces). Cash furniture and Design Collections use the same spots.",
-		"3. Separate surfaces in every room: each wall face, the floor and the ceiling are their own parts, so paint, wallpaper and flooring change as a set and can change back.",
-		"4. Separate sets: kitchen units and counters, bathroom fixtures, light fittings, window treatments, picture hooks. A collection replaces a set, never the building.",
-		"5. One plan per type: the 16 townhomes share TH-1, the 9 small homes SH-1 (mirrored where needed; a kit mirrors with the home), each block's flats AP-1 or AP-2.",
-		"6. The shell is fixed: outside walls, windows, doors, stairs and the core never change, so the fronts in picture 31 stay as approved whatever is inside.",
+		"1. The shell, the same for everyone (Residential): outside walls, roof, floors, partition walls, stairs, doors, windows and blinds. It never changes, so the fronts in picture 31 stay as approved.",
+		"2. The frame, data only (Residential, in Config/HomePlans): the rooms, each wall face, floor and ceiling, light points, kitchen and bathroom places, windows, furniture spots, kept-clear walkways.",
+		"3. The interior (Interior Design): finishes, kitchens, bathrooms, lights, window treatments, furniture. Drawn on the owner's screen only, as the studio's furniture is today; everyone else sees the blinds.",
+		"4. A Design Kit fills one plan's frame: a TH-1 kit fits all 16 townhomes, an SH-1 kit every small home (mirrored or not). It can't touch the outside or the floor plan.",
+		"5. Names the interior is drawn from: each storey's floor part (Floor0–Floor2), each blind (Blind.<Room>.Window<n>), the front door (Door.Front), the home's id and address.",
+		"6. The budget: a view inside a home reads no more than the busiest outdoor view of its type. If one does, the interior is cut down, never the shell, the town or the trees' shadows.",
 		"",
-		"The first build is the shells only (doors closed, blinds down). The rooms, spots and surfaces follow with the interiors, built by Interior Design",
-		"or by Residential Development if you give it the standard (your decision). The furniture sizes here are the studio's; a bed spot is 8.7 × 12.7.",
+		"The shells come first, built and measured one of each type (doors closed, blinds down). Interior Design brings its decisions on the interiors to you as one list.",
+		"The furniture sizes here are the studio's: a bed spot is 8.7 × 12.7. Every room door keeps a 4 × 4 area clear inside it, and every walkway is at least 3 wide (2.5 beside a bed).",
 	}, 12, 20)
 
 	s.write("docs/world/westbridge/32-residential-floor-plans.svg")
