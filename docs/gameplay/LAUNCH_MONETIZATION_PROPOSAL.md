@@ -3,6 +3,9 @@
 Marketing & Monetization. **Draft 0, 2026-12-19, written from the repository only.** The departments'
 answers (due January 14) turn it into the proposal Julie receives on **January 22**.
 
+**Answers received so far:** Fashion & Lifestyle (2026-12-19, `marketing-answers-fashion.md` in the
+shared notes). They're folded into products 3 and 10a and into section 3.
+
 **Status: Proposed. Nothing here is approved.**
 - Every product, price and level is Julie's decision.
 - Nothing is made in Creator Hub, Studio or `src/` until she approves it.
@@ -14,9 +17,9 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
 - **Today:** 27 wallpapers at 5 Robux each. That's **135 Robux at most per player**, once.
 - **Proposed for launch:** 10 product lines.
   - Launch priority 1 is clothing, a furniture collection, wallpaper packs and a Welcome Pack.
-  - Priority 2 adds ringtones, outfit slots, phone frames, profile frames, a studio Design Kit and
-    car paint finishes.
-  - Together they raise what one player could spend on everything to **about 3,500 Robux**. This
+  - Priority 2 adds the two career prestige sets, ringtones, outfit slots, phone frames, profile
+    frames, a studio Design Kit and car paint finishes.
+  - Together they raise what one player could spend on everything to **about 4,150 Robux**. This
     is a ceiling, not a forecast.
 - **Everything stays cosmetic.** Every product passes Julie's principle and the Robux framework's
   six rules (section 1).
@@ -29,7 +32,8 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
   That's about **4 working days** (Gameplay and Department 12) before any single product (section
   3).
 - **The biggest unknowns:**
-  - how many premium pieces Fashion can make;
+  - how many premium pieces Fashion can make. **Answered:** 16 pieces in 8–9 days, and the
+    prestige sets in 5–6 more;
   - who makes furniture and Design Kits while Interior Design has no session;
   - whether players own drivable cars at launch, which decides paint finishes and wheels.
 
@@ -87,15 +91,16 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
 |---|---|---|---|---|---|---|---|---|
 | 1 | Premium wallpaper packs (6 designs each) | 49 per pack | 1 | One-time product | Dept 12, Marketing's prompts | ½ per pack (+ Julie's OpenArt time) | Medium | **P1** |
 | 2 | Ringtones | 25 each; pack of 5 for 99 | 1 | One-time product | Dept 12 | 3 (the system), then ¼ per sound | Medium–High | **P2** |
-| 3a | Premium clothing pieces | 49–149 | 2 | One-time product | Fashion & Lifestyle | ½–1 per piece (Fashion to confirm) | **High** | **P1** |
-| 3b | Outfit collections (5 pieces, sold as a set) | 349 | 2 (prestige sets: 11 or 21) | One-time product | Fashion & Lifestyle | 3–4 per set | **High** | **P1** |
+| 3a | Premium clothing pieces (3D accessories, flat tops and trousers) | 49–99 | 2 | One-time product | Fashion & Lifestyle | ½ per 3D piece, ¼ per flat piece (Fashion) | **High** | **P1** |
+| 3b | Outfit collections (5 pieces, sold as a set): Lakeside Weekend, Midnight Street | 349 | 2 | One-time product | Fashion & Lifestyle | 2½–3 per set (Fashion) | **High** | **P1** |
+| 3c | Career prestige sets (5 pieces): Westbridge Professional, Maplewood Business Owner | 349 | 11 and 21 | One-time product | Fashion & Lifestyle | 5–6 for both (Fashion) | High | **P2** |
 | 4 | Premium Home Design Kits | 599 (studio); 799 (larger homes) | When you have that home | One-time product | Interior Design (no session), Residential, Dept 12 | 5 for the system, plus 3 per kit | High | Studio kit **P2**; others **P3** |
 | 5 | Exclusive furniture collection | 25–149 a piece; 599 the set | The spot's level (3–10) | One-time product | Interior Design or Residential | 3 per 12-piece collection | Medium–High | **P1** (one collection) |
 | 6 | Car paint finishes (Metallic, Pearl, Matte, Candy) | 99 each; all four 299 | First personal car | One-time product | T&L, Dept 12 | 2 | High | **P2** if cars ship; otherwise P3 |
 | 7 | Custom wheels | 149 per style | First personal car | One-time product | T&L | 3, then ½ per style | High | **P3** |
 | 8 | Wardrobe Plus: 7 more saved outfits (3 free, 10 with it) | 99 | 2 | **Pass** | Dept 12, Gameplay, Fashion | 2 | Medium | **P2** |
 | 9 | Designer Plus: 4 more saved designs per home (1 free, 5 with it) | 99 | 2 | **Pass** | Dept 12, Residential, Gameplay | 2 | Low at launch (one home) | **P3** |
-| 10a | Welcome Pack: a premium starter outfit, 3 premium wallpapers and a ringtone (if ready) | 149 | 1 | One-time product, once per player | Fashion, Dept 12 | 1 (from P1 content) | **High** for new players | **P1** |
+| 10a | Welcome Pack: a 4-piece starter outfit only in the pack, 3 premium wallpapers and a ringtone (if ready) | 149 | 1 | One-time product, once per player | Fashion, Dept 12 | 2 for the outfit (Fashion), ½ for the pack | **High** for new players | **P1** |
 | 10b | Phone frames (the phone's on-screen frame) | 29 each | 1 | One-time product | Dept 12 | 1½, then ¼ each | Medium | **P2** |
 | 10c | Profile frames and banners (the People app's profile card) | 49 each | 1 | One-time product | Dept 12, Gameplay | 1½, then ¼ each | Medium (others see it) | **P2** |
 | 10d | A Premium members' gift: a free phone frame for Roblox Premium members | Free | 1 | Roblox Premium check | Dept 12 | ½ | Low; supports Premium Payouts | **P2** |
@@ -138,16 +143,43 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
   - a Robux-only line of pieces in the same slots as Threads;
   - **outfit collections** of 5 pieces, each a complete look, sold only as a set. Its pieces aren't
     sold alone, so nobody pays twice;
-  - **career prestige collections**, for example a Westbridge professional set at Level 11 and a
-    business owner's set at Level 21. You buy them with Robux, but you must also reach the level.
-- **Prices:** pieces 49 (cap, sunglasses) to 149 (jacket). Collections 349.
-- **Build:**
+  - **career prestige collections:** you buy them with Robux, but you must also reach the level.
+- **Fashion's themes:**
+
+  | Set | Pieces |
+  |---|---|
+  | **Lakeside Weekend** | Bucket hat, linen camp shirt, chino shorts, boat shoes, tortoiseshell sunglasses |
+  | **Midnight Street** | Ribbed knit cap, zip hoodie with reflective piping, cargo trousers, high-top sneakers, sling pack |
+  | **Westbridge Professional** (Level 11) | White shirt and navy tie, tailored trousers, oxfords, messenger bag, steel watch |
+  | **Maplewood Business Owner** (Level 21) | Waistcoat and shirt, pressed trousers, brogues, gold watch, fedora |
+
+  All original, with no real brands.
+- **Prices:** pieces **49–99**, collections **349**.
+  - A 149 jacket only makes sense as layered clothing.
+  - Layered clothing isn't in the launch count: the blazer trial waits for Part R, and Julie's rule
+    allows no fallback to classic clothing.
+  - So the premium line is 3D accessories and flat tops and trousers, as the catalogue is today.
+    Layered jackets could follow after launch.
+- **Build** (Fashion's answers):
   - Fashion's meshes at the F07.4 standard;
-  - `currency = "Robux"` entries in `Config/Lifestyle`. The field exists, and the server already
-    refuses cash for them;
-  - the shared purchase path (section 3).
-- **Count:** P1 proposes **2 collections and 6 single pieces** (16 pieces). Fashion's answer sets
-  the real number beside its 22-item scope.
+  - `currency = "Robux"` in `Config/Lifestyle`. This already refuses cash, shows the Robux icon, and
+    works in the Wardrobe and in preloading. Past the 60-piece join budget, priority loading takes
+    over by itself (about 68 with everything);
+  - **Robux previews: Fashion, ½ day.** Today anyone can preview any piece for a minute, and
+    everyone sees it, so a Robux piece could be worn free by re-previewing. A Robux preview is
+    shown only to the player, or gets a cooldown;
+  - **a set field: Fashion and Dept 12, ½ day.** A collection is one developer product granting its
+    5 pieces, and its pieces are never sold alone;
+  - the shared purchase path and screen (F1, F2). Until then, Robux pieces show "Coming soon"
+    (`ShopApps.statusOf`);
+  - for prestige sets, the level lock is shown before the Robux price.
+- **Count and days** (Fashion, beside the 22-item scope):
+  - P1's 2 collections and 6 single pieces (16 pieces): **8–9 days**, comfortable by
+    mid-February;
+  - the two prestige sets: **5–6 more days**;
+  - the Welcome outfit: **2 days**.
+- **What sets the pace:** Julie's review round per collection and her upload approvals, not
+  Fashion's days.
 - **Why it appeals:** everyone sees what you wear. It's the strongest self-expression product.
 
 **4. Premium Home Design Kits (confirmed future feature)**
@@ -203,8 +235,13 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
 - **Why P3:** worth more once players own more than one home. It pairs with Design Kits.
 
 **10a. Welcome Pack**
-- **What:** for new players, once. A premium starter outfit, 3 premium wallpapers and a ringtone
-  if ringtones are ready. Fixed contents, no cash and no XP.
+- **What:** for new players, once. Fixed contents, no cash and no XP:
+  - a **4-piece starter outfit**: a cap, tee, joggers and sneakers in one clear colourway, so a new
+    player looks different straight away (Fashion, 2 days). Its pieces are **only in the pack**, so
+    nobody pays twice;
+  - 3 premium wallpapers;
+  - a ringtone, if ringtones are ready.
+- **"Once per player"** is the purchase path's job (F1).
 - **Price:** 149, a clear saving on the parts.
 - **Why P1:** a first purchase is the biggest step for most players. The pack reuses P1 content.
 
@@ -250,8 +287,8 @@ data yet.
 | | Products | Ceiling |
 |---|---|---|
 | Today | 27 wallpapers | 135 |
-| **P1** | + 2 wallpaper packs (98), 2 outfit collections and 6 pieces (about 1,230), one furniture collection set (599), the Welcome Pack (149) | **about 2,210** |
-| **P1 + P2** | + ringtones (about 100), Wardrobe Plus (99), 3 phone frames (87), 3 profile frames (147), the studio Design Kit (599), all four paint finishes (299) | **about 3,540** |
+| **P1** | + 2 wallpaper packs (98), 2 outfit collections and 6 pieces at 49–99 (about 1,140), one furniture collection set (599), the Welcome Pack (149) | **about 2,120** |
+| **P1 + P2** | + the 2 prestige sets (698), ringtones (about 100), Wardrobe Plus (99), 3 phone frames (87), 3 profile frames (147), the studio Design Kit (599), all four paint finishes (299) | **about 4,150** |
 
 **After launch, measured with F3:**
 - the share of players who buy anything;
@@ -266,7 +303,7 @@ Prices are reviewed only with that data, and only with Julie's approval.
 
 | From | The question |
 |---|---|
-| **Fashion & Lifestyle** | How many premium pieces could you make by the launch, at the F07.4 standard, beside the 22-item scope? Your days per piece and per 5-piece set? Which themes? |
+| **Fashion & Lifestyle** | **Answered 2026-12-19** (product 3 and 10a) |
 | **Residential Development** | A studio Design Kit: can its walls and floor be made swappable without redoing approved work? Furniture until Interior Design opens: you, or wait? Home visits at launch? |
 | **Transportation & Logistics** | Will players own drivable cars at launch, and from which level? Paint finishes on the masks: feasible, and how long? Wheel swaps on the sedan and SUV? |
 | **UI/UX & Phone (Department 12)** | Your days for ringtones, pack products, phone and profile frames, the "Buy with Robux" screen and the Wardrobe's outfits? |
