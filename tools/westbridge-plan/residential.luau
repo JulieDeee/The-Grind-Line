@@ -453,7 +453,7 @@ do
 	swatch(s, X + 16, y, C.tree, "a tree (2–5 a lot; library maples, oaks, birches)")
 	swatch(s, X + 16, y + 22, C.paving, "walks, driveways and parking pads")
 	swatch(s, X + 16, y + 44, C.askFill, "asked of World Development")
-	swatch(s, X + 280, y, C.core, "stair and lift core")
+	swatch(s, X + 280, y, C.core, "stair core")
 	swatch(s, X + 280, y + 22, C.iron, "entrance canopy")
 	swatch(s, X + 280, y + 44, C.access, "accessible space")
 
@@ -994,7 +994,7 @@ local AP2 = {
 -- Block A's core, 14 wide between the two flats (block B's is 13 wide and 42 deep, the same way
 -- round): the lobby behind the glass entrance, open to the roof behind the tall window; each upper
 -- floor's landing has both flats' doors and a glass guard over the lobby; the stair is a U (20 steps
--- of 0.58 a storey, flights 3.6 wide, a half landing 4 deep); the lift beside it.
+-- of 0.58 a storey, flights 3.6 wide, a half landing 4 deep); a closed service space beside it (no lift).
 local COREA = {
 	w = 14, d = 37,
 	floors = {
@@ -1002,7 +1002,7 @@ local COREA = {
 			title = "Core: ground",
 			rooms = {
 				{ 0, 1, 14, 23, name = "Lobby", size = false }, { 6, 23, 9.6, 32, kind = "stair", axis = "z" }, { 10, 23, 13.6, 32, kind = "stair", axis = "z" },
-				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 30, name = "Lift", size = false, kind = "core" }, { 0.4, 30.4, 5.6, 36, kind = "core" },
+				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 36, name = "Service", size = false, kind = "core" },
 			},
 			doors = { { 2, 12, wall = "front" }, { 16.9, 20.5, wall = "left" }, { 16.9, 20.5, wall = "right" } },
 		},
@@ -1011,7 +1011,7 @@ local COREA = {
 			rooms = {
 				{ 0, 1, 14, 16, kind = "stair", treads = false, name = "Open", size = false }, { 0, 16, 14, 23, name = "Landing", size = false },
 				{ 6, 23, 9.6, 32, kind = "stair", axis = "z" }, { 10, 23, 13.6, 32, kind = "stair", axis = "z" },
-				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 30, name = "Lift", size = false, kind = "core" }, { 0.4, 30.4, 5.6, 36, kind = "core" },
+				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 36, name = "Service", size = false, kind = "core" },
 			},
 			doors = { { 16.9, 20.5, wall = "left" }, { 16.9, 20.5, wall = "right" } },
 		},
@@ -1078,7 +1078,7 @@ do
 	}, 12, 18)
 
 	-- the flats, the studio
-	panel(s, 24, 418, 1592, 500, "The flats · two a floor round the stair and lift core · 10 flats · and the studio for comparison")
+	panel(s, 24, 418, 1592, 500, "The flats · two a floor round the stair core · 10 flats · and the studio for comparison")
 	floorPlan(s, 60, 520, 8.2, AP1, AP1.floors[1], AP1.floors[1].title)
 	floorPlan(s, 440, 520, 8.2, AP2, AP2.floors[1], AP2.floors[1].title)
 	floorPlan(s, 860, 486, 8.2, STUDIO, STUDIO.floors[1], STUDIO.floors[1].title)
@@ -1103,7 +1103,7 @@ do
 		"Beside the studio: block A's core (refined). The lobby",
 		"is open to the roof behind the tall window. Each floor's",
 		"landing has both flats' doors, the stair (a U, 20 steps a",
-		"storey, each flight 3.6 wide) and the lift. Each flat now has",
+		"storey, each flight 3.6 wide), and no lift. Each flat now has",
 		"a laundry closet (4.0 × 4.2) off its hall.",
 	}, 12, 18)
 

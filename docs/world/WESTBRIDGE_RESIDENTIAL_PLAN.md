@@ -69,7 +69,7 @@ cornice and a parapet. Each has a stoop with iron rails, a railed front garden a
 three storeys, about 38 high, instead of 48.
 - Warm buff brick over a darker ground storey, black window frames, a flat roof behind a low
   parapet.
-- A charcoal core in the middle of each block: the lobby with its tall window, the stair, the lift, and
+- A charcoal core in the middle of each block: the lobby with its tall window, the stair (no lift), and
   glass entrance doors under a canopy reading LINDEN COURT APARTMENTS (the name is proposed).
 - Two flats a floor, one each side of the core. On the ground floor, one flat's place holds the
   lobby and the bike room, so each block has five flats.
@@ -256,9 +256,10 @@ closet, real character sizes and furniture (picture 32):
 - **The core** (14 wide in block A, 13 in block B):
   - the lobby behind the glass entrance, open to the roof behind the tall window;
   - on each upper floor, a landing with both flats' front doors and a glass guard over the lobby;
-  - the stair, a U with flights 3.6 wide and a half landing 4 deep, and the lift beside it.
-- **The lift:** built with its doors closed. A working lift would be a Gameplay feature, for
-  Julie to decide.
+  - the stair, a U with flights 3.6 wide and a half landing 4 deep, and beside it a closed service
+    space for the risers and meters.
+- **No lift** (Julie, 2026-12-19: stairs only, no working lifts). The space it had is the closed
+  service space, plain walls in the lobby and on the landings.
 - **The fronts** (picture 31): a stone band at the first floor, the balcony door between the
   living-room window and the wide window, and two warm lights under the canopy. Flat A1 has a
   walled terrace.
