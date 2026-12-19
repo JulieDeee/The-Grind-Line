@@ -80,8 +80,10 @@ Every item below carries one of these labels:
 - **Portraits (revised the same day):** after Roblox moderated one of the photorealistic library's
   portraits, **Julie is having every customer and resident portrait redone.** Nothing on file is
   uploaded or used. The Level 11 casting (names, roles, businesses) in
-  [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md) stands; the phone
-  shows initials until the new pictures exist. Portraits don't hold up Level 11.
+  [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md) stands.
+  **Julie made the 11 Level 11 portraits, and they were uploaded on 2026-12-19 with no errors**
+  (ids in the register; Gameplay sets them in `Config/NPCs`). Customers are only ever Mr., Mrs. or
+  Ms. and a surname. Maplewood's residents are still to be redone by Julie.
 
 ### Westbridge homes (Confirmed 2026-12-19; approved to start immediately)
 
@@ -241,8 +243,27 @@ standards agreed with Residential.
   library pieces, vehicles, props and animals. Every department has been told to check its builders and
   code. The Travel Center builder is fixed (7acd4b3). Executive Development scans the whole place at
   its next Studio turn and gives each owner its list.
-- **Studio:** Fashion holds it now. Then it's re-tested on Julie's phone after a Grind Line Test
-  publication.
+- **Fixed and verified in Studio (Fashion, 87ef918, 2026-12-19). In Studio, not yet saved or
+  published:**
+  - **The fix:**
+    - the outfit is written as a short code (16 characters for a whole outfit);
+    - a piece counts as worn only once it's on the body;
+    - Wardrobe and Shopping say "Wearing" only for those, with "Put on again" for a saved piece
+      that isn't showing.
+  - **Checked on several bodies:**
+    - Julie's own avatar: all 8 pieces visible, and back within 7 seconds of a reset;
+    - blocky, Rthro and slim bodies;
+    - three modern PBR bodies.
+  - **Not testable in Studio:** rejoining and two players. Julie's phone re-test covers them (R7).
+- **Next:** Executive Development saves the place after T&L's car turn. Julie publishes to Grind Line
+  Test and re-tests Part R on her phone, with the new check R12 and the log checks L1 and L2.
+- **Julie's decision, after Part R passes (not a blocker):** classic 2D tops and pants can't show on
+  modern PBR bodies. Fashion tried; they draw scrambled. The shop refuses them honestly before
+  purchase. Supporting those bodies needs 3D layered versions, the same technology as the blazer
+  trial.
+- **The attribute scan is done** (2026-12-19, read-only): 1,083 over-long strings in 136 groups,
+  mostly World's Commerce Park and event kit, then Motor Row's, the academy's and the dogs'. Each
+  owner has its list (`attribute-scan-2026-12-19.md` in the shared notes). No game code reads them.
 
 ### Ready for Julie's decision now
 
