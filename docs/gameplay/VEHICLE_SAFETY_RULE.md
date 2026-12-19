@@ -12,26 +12,46 @@ vehicle ground ([WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMEN
 These are Commerce Park's truck wells, dock aprons, van lanes and courts, and the academy's court,
 yard, car park and fleet. This is the design, for Julie and T&L to check.
 
-**Built so far** (branch `gameplay/vehicle-safety`, c644daf and a1124c7; not on main or in Studio
-yet):
-- `Config/VehicleZones`: the zones list (empty until T&L checks the first ones), the margin, the
-  game's own vehicle kinds, an optional list of library models, and the pure functions: overlap,
-  the zones an area touches, busy, whether an area's zones are all checked, and what's wrong with a
-  list.
+**Built so far** (branch `gameplay/vehicle-safety`, c644daf, a1124c7, 80869e2 and bfb2ff0; not
+on main or in Studio yet):
+- `Config/VehicleZones`: the zones list, the margin, the game's own vehicle kinds, an optional list
+  of library models, whether a parked ride counts, and the pure functions: overlap, a turned ride's
+  box, the zones an area touches, busy, whether an area's zones are all checked, and what's wrong
+  with a list.
 - `VehicleSafetyService`: busy zones from `DrivingService.rides()` and ridden bikes, or a booking.
   A zone counts as clear only after 5 s clear. It has `isBusy`, `anyBusy`, `onChange`, `book` and
   `release`. If the list has a problem, every zone counts as busy. Nothing goes on the Player.
   With no zones listed, it does nothing.
-- **The draft zones** (80869e2), 24 for T&L's check, none checked yet:
-  - the academy's 10: gate 2 with corner G, the court, the inspection and return lanes, the skills
-    pad, the shed's bays, the van bay, the dock floor's staging lanes, the car park aisle and gate 1;
-  - Commerce Park's 14: the seven truck wells, each with its side of the Service Road, plus
-    Junction's truck court, rear lane and courier lane, the Copper Spoon's van court, Lakeside's van
-    apron, Brightwater's van lane and Sawyer's lane.
-  - A box beside a wall or the academy's fence stops 3.5 short of it, so its margin ends outside
-    and never reaches the floor or walk beyond.
-  - A test holds every held work area to at least one zone, and 11 confirmed neighbours clear of all
-    of them.
+- **The zones, checked by T&L** (2026-12-19, against the builders on disk; bfb2ff0): 27 zones, 26
+  checked.
+  - **The academy's 13:** gate 2 with corner G, the court, the court's paving north-east of the
+    building, the two dock doors, the van bay door, the inspection lane (to its painted ends), the
+    return lane, the skills pad, the shed's bays, the van bay, the dock floor's staging lanes, the
+    car park aisle and gate 1.
+  - **Commerce Park's 14:** the seven truck wells, plus Junction's truck court, rear lane and
+    courier lane, the Copper Spoon's van court with its way in, Lakeside's van apron, Brightwater's
+    van lane and Sawyer's lane.
+  - **The wall and road rule:** a box beside a wall, the academy's fence or the Service Road stops
+    3.5 short of it. Its margin then ends outside the wall, and passing traffic on the road never
+    counts. A rig backing into a well reaches the well with its trailer first, so its own box
+    covers the swing.
+  - **The wells are sunk:** their pads are at −3.0, so their zones start at y −4.
+  - **Not zones, on purpose:** the Service Road's length and the Loop. Nothing works on them, and as
+    zones they'd pause every well and car park job for each passing bike.
+  - **The tests:**
+    - every held work area, and each well's floor, has at least one zone;
+    - 12 confirmed neighbours are clear of all of them;
+    - Junction's 4 east-face panes and Star Laundry's transfer yard are each under exactly one zone.
+- **Parked rides (T&L's design point):** a ride counts while someone is seated in it. A parked, empty
+  ride counts only in a dock zone, where the cleaning is under a parked truck. The fleet shed is a
+  dock, but its parked fleet is what the fleet's jobs wash, so it doesn't count there.
+  - **Without this:** one parked car would pause the car park's cleanup, and a tester's pickup left
+    in the court would pause the court wash, until they left.
+  - **Why it's safe:** DrivingService anchors a ride as its driver gets out, so an empty ride never
+    moves.
+- **A turned ride's box** is its half-size times the size of each of its directions, so a rig at an
+  angle gets a bigger box, never a smaller one. A ridden bike's box is 3 studs each way, whichever
+  way it points.
 - **Two findings from the draft, decided** (Executive Development, under Julie's vehicle rule,
   2026-12-19; in the inventory, 52e4753):
   - **Today's Sawyer lane cleanup** (Mr. Sawyer's approved job) is in Sawyer's lane. Nothing drives
@@ -41,8 +61,14 @@ yet):
   - **Junction's windows:** the 4 panes on the office's east face (x −226) stand in the courier
     lane, so they wait for its release. The job is the other 6 panes for now: about 186 of glass,
     82 spots and 135 s. At the release, the 4 rejoin it or become a small job of their own.
-- Tests: 323 pass. Still to build: T&L's check of the zones, the call check, the pause in each job,
-  and the first releases (section 5).
+- **A third finding, for Executive Development:** Star Laundry's transfer yard wash (Mrs. Chen, ⑥ in
+  the inventory, about 144 spots and 195 s) adjoins Brightwater's van lane.
+  - The yard is x −348..−300, z −544..−530, and its bin pad x −298..−286, z −541..−530. The van
+    lane is x −348..−300, z −576..−544.
+  - The lane's margin reaches z −541, over the yard's north strip.
+  - Brightwater's van lane stays unchecked until it's decided. Nothing else waits on it.
+- Tests: 323 pass. Still to build: the call check, the pause in each job, and the first releases
+  (section 5).
 - **When it can go into Studio:** after the driving fix is published. `DrivingService.rides()` is
   on disk only, on purpose: Studio keeps the driving fix's DrivingService so the fix publishes with
   nothing from Level 11 (Julie). T&L puts the new DrivingService into Studio then, or says yes to
@@ -106,7 +132,8 @@ zone can't be forgotten.
 A zone is busy when either:
 - **Presence:** a vehicle stands or moves inside its box plus margin. The server checks each
   second:
-  - every ride DrivingService holds, seated or parked (a parked truck in a well blocks it too);
+  - every ride DrivingService holds while someone is seated in it, and a parked, empty one only in
+    a dock zone (a parked truck in a well blocks it; the fleet shed is the exception);
   - every bike VehicleService has someone riding, at its rider's position.
 
   This covers today's bikes and pickups, and any van or truck later, with no change: they're all
@@ -157,7 +184,7 @@ Released is a field on the assignment, so the tests can hold that nothing unrele
 
 | | Today | When commercial driving comes |
 |---|---|---|
-| What makes a zone busy | a ridden bike, a tester's pickup, any parked ride | the same, plus every van and truck, which are DrivingService rides |
+| What makes a zone busy | a ridden bike, a driven pickup, a parked ride in a dock | the same, plus every van and truck, which are DrivingService rides |
 | Bookings | none | truck deliveries book their dock; the academy's courses book their lanes and pad |
 | What changes in this rule | — | nothing: new zones go in the config, new models are kind Commercial, and new jobs call `book` |
 
@@ -181,8 +208,9 @@ waits only for its zones and its Studio check (section 5).
 
 ## What T&L is asked for
 
-1. **Check the zones:** each zone's box, kinds and margin, starting with the academy's (from your
-   audit) and Commerce Park's wells and lanes. T&L is ready for Gameplay's draft.
+1. **Check the zones:** done (2026-12-19). T&L checked each box against the builders on disk;
+   its notes are `tl-vehicle-zones-check.md` in Executive Development's shared notes. Gameplay made
+   the changes (bfb2ff0).
 2. **A read-only list of rides:** done. T&L added `DrivingService.rides()` (e201ae7): every
    vehicle out, seated or parked, with its kind, class and whole box. A bike's place comes from
    `VehicleService.isRiding` and the rider's character.
