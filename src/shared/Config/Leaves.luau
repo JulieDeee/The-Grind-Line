@@ -12,7 +12,10 @@
 
 local Leaves = {}
 
-export type Area = { x: number, z: number, w: number, d: number } -- middle, width (x), depth (z)
+-- Middle, width (x), depth (z). (Level 11) `y`: the ground's top there, where the ground under
+-- the middle isn't it (a tree, a planter or a dining set stands there, or a gap): without it the
+-- marker goes on whatever is under the middle (World's Studio check, 2026-12-19).
+export type Area = { x: number, z: number, w: number, d: number, y: number? }
 export type Place = { areas: { Area }, piles: { { number } }, minSeconds: number } -- piles: { x, z }
 
 -- The shortest a job can take (s), by place: a house lawn has about 200 leaves and takes 30 to 40 s;

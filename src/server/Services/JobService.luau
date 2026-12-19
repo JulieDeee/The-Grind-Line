@@ -103,6 +103,11 @@ local random = Random.new()
 
 type Pane = {
 	part: BasePart, -- the glass
+	-- (Level 11) The glass as a pane, however the part is turned: x across it, y up it, at its
+	-- middle (Config/Windows.axes).
+	face: CFrame,
+	width: number,
+	height: number,
 	normal: Vector3, -- out of the building, across the ground
 	stand: Vector3, -- where a player stands to clean it (on the ground)
 }
@@ -322,10 +327,10 @@ end
 
 -- Where a player stands to clean the glass `across` studs from a pane's middle: straight out from
 -- it, or a little to either side (a bench or a produce stand may be in the way). nil if blocked.
-local function standFor(part: BasePart, normal: Vector3, across: number): Vector3?
+local function standFor(face: CFrame, normal: Vector3, across: number): Vector3?
 	for _, out in Windows.STAND do
 		for _, side in { 0, -1.2, 1.2 } do
-			local at = (part.CFrame * Vector3.new(across + side, 0, 0)) + normal * out
+			local at = (face * Vector3.new(across + side, 0, 0)) + normal * out
 			local ground = groundAt(at.X, at.Z)
 			if standable(at.X, ground, at.Z) then
 				return Vector3.new(at.X, ground, at.Z)
@@ -335,31 +340,156 @@ local function standFor(part: BasePart, normal: Vector3, across: number): Vector
 	return nil
 end
 
+-- (Level 11) How far a look from `from` along the unit `dir` gets, up to `length`, before
+-- something solid stops it. See-through and non-colliding parts (leaves, markers) and players
+-- don't stop it; glass stops it only if `glassStops`.
+local function lookFrom(
+	from: Vector3,
+	dir: Vector3,
+	length: number,
+	ignore: { Instance },
+	glassStops: boolean
+): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip = table.clone(ignore)
+	local start, gone = from, 0
+	for _ = 1, 12 do
+		params.FilterDescendantsInstances = skip
+		local hit = Workspace:Raycast(start, dir * (length - gone), params)
+		if not hit then
+			return length
+		end
+		gone += (hit.Position - start).Magnitude
+		local part = hit.Instance
+		if
+			not part:IsA("BasePart")
+			or (
+				part.CanCollide
+				and part.Transparency < 0.95
+				and (glassStops or part.Material ~= Enum.Material.Glass)
+			)
+		then
+			return gone
+		end
+		table.insert(skip, part)
+		start = hit.Position
+	end
+	return gone
+end
+
+-- (Level 11) Which way is out of the building from a pane, across the ground (Config/Windows):
+-- the side with open sky above its looks out, else, with sky on both, a level look that goes
+-- clearly farther. Where that can't tell, a pane built Maplewood's way (thin along its own z,
+-- outside Workspace.Westbridge) has its back facing out, as the house kit makes it; any other pane
+-- gives nil and is left out.
+local function outdoorOf(
+	part: BasePart,
+	face: CFrame,
+	width: number,
+	through: Vector3,
+	kitRule: boolean,
+	ignore: { Instance }
+): Vector3?
+	local flat = Vector3.new(through.X, 0, through.Z).Unit
+	local looks: { Windows.Look } = {}
+	for i, dir in { flat, -flat } do
+		local from = face.Position + dir * Windows.PROBE_OUT
+		local starts = { from }
+		local chest = groundAt(from.X, from.Z) + Windows.CHEST
+		if from.Y - chest >= 1 then
+			table.insert(starts, Vector3.new(from.X, chest, from.Z))
+		end
+		local sky, reach = false, 0
+		for _, start in starts do
+			for _, across in { -width / 3, 0, width / 3 } do
+				local at = start + face.RightVector * across
+				local length = lookFrom(at, dir, Windows.REACH, ignore, true)
+				reach = math.max(reach, length)
+				-- Open sky above this look, at its start or a little way out (past an awning).
+				local out = 0
+				while not sky do
+					sky = lookFrom(at + dir * out, Vector3.yAxis, Windows.SKY_UP, ignore, false)
+						>= Windows.SKY_UP
+					out += Windows.SKY_STEP
+					if out > math.min(length - 0.5, Windows.SKY_SEARCH) then
+						break
+					end
+				end
+			end
+		end
+		looks[i] = { sky = sky, reach = reach }
+	end
+	local side = Windows.outdoor(looks[1], looks[2])
+	if side then
+		return if side == 1 then flat else -flat
+	end
+	if kitRule then
+		local back = -part.CFrame.LookVector
+		return Vector3.new(back.X, 0, back.Z).Unit
+	end
+	return nil
+end
+
 -- The building's panes a player can clean from the ground (Config/Windows).
 local function windowPanes(building: Instance): { Pane }
 	local found = {}
+	local westbridge = Workspace:FindFirstChild("Westbridge")
+	local kitBuilt = not (westbridge and building:IsDescendantOf(westbridge))
+	local ignore: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
 	for _, part in building:GetDescendants() do
 		if
 			not part:IsA("BasePart")
 			or not Windows.PANES[part.Name]
 			or part.Material ~= Enum.Material.Glass
-			or part.Size.Z > math.min(part.Size.X, part.Size.Y)
 		then
 			continue
 		end
-		-- The back of the glass faces outdoors (the shutters and trim sit there).
-		local back = -part.CFrame.LookVector
-		local flat = Vector3.new(back.X, 0, back.Z)
-		if flat.Magnitude < 0.9 then
+		-- (Level 11) Not a vehicle's window (a showroom car's door glass), and not glass a builder
+		-- marks `NotWindow = true` (a key cabinet, a door on a stand), on the part or on anything
+		-- above it in the building (Config/Windows.NOT_WINDOW).
+		local skip = part:GetAttribute(Windows.NOT_WINDOW) == true
+		local above = part.Parent
+		while not skip and above and above ~= building do
+			skip = above:GetAttribute(Windows.NOT_WINDOW) == true
+				or (above:IsA("Model") and above:GetAttribute("Vehicle") ~= nil)
+			above = above.Parent
+		end
+		if skip then
+			continue
+		end
+		-- The glass as a pane: thin through, upright, however the part is turned.
+		local r = part.CFrame
+		local vectors = { r.RightVector, r.UpVector, -r.LookVector }
+		local sizes = { part.Size.X, part.Size.Y, part.Size.Z }
+		local through, up, across = Windows.axes(sizes, {
+			math.abs(vectors[1].Y),
+			math.abs(vectors[2].Y),
+			math.abs(vectors[3].Y),
+		})
+		if not through or not up or not across then
 			continue -- not upright
 		end
-		local normal = flat.Unit
+		local upward = if vectors[up].Y < 0 then -vectors[up] else vectors[up]
+		local face = CFrame.fromMatrix(part.Position, vectors[across], upward)
+		local width, height = sizes[across], sizes[up]
+		table.insert(ignore, part)
+		local normal = outdoorOf(part, face, width, vectors[through], kitBuilt and through == 3, ignore)
+		table.remove(ignore)
+		if not normal then
+			continue -- no side is clearly outdoors: a partition, a cabinet, a booth
+		end
 		-- Somewhere along the pane a player can stand, nearest its middle first.
-		local half = math.max(0, part.Size.X / 2 - 0.75)
+		local half = math.max(0, width / 2 - 0.75)
 		local stand: Vector3? = nil
 		for n = 0, math.ceil(half / 1.5) * 2 do
-			local across = math.clamp(math.ceil(n / 2) * 1.5 * (if n % 2 == 0 then 1 else -1), -half, half)
-			stand = standFor(part, normal, across)
+			local acrossBy = math.clamp(math.ceil(n / 2) * 1.5 * (if n % 2 == 0 then 1 else -1), -half, half)
+			stand = standFor(face, normal, acrossBy)
 			if stand then
 				break
 			end
@@ -367,10 +497,17 @@ local function windowPanes(building: Instance): { Pane }
 		if not stand then
 			continue
 		end
-		local top = part.Position.Y + part.Size.Y / 2 - stand.Y
+		local top = part.Position.Y + height / 2 - stand.Y
 		local middle = part.Position.Y - stand.Y
 		if top <= Windows.MAX_TOP and middle >= Windows.MIN_MIDDLE then
-			table.insert(found, { part = part, normal = normal, stand = stand })
+			table.insert(found, {
+				part = part,
+				face = face,
+				width = width,
+				height = height,
+				normal = normal,
+				stand = stand,
+			})
 		end
 	end
 	return found
@@ -584,7 +721,7 @@ local function addLeafSites(markers: Folder)
 				marker.CanTouch = false
 				marker.Transparency = 1
 				marker.Size = Vector3.new(area.w, 0.2, area.d)
-				marker.Position = Vector3.new(area.x, groundAt(area.x, area.z) - 0.1, area.z)
+				marker.Position = Vector3.new(area.x, (area.y or groundAt(area.x, area.z)) - 0.1, area.z)
 				marker.Parent = markers
 				table.insert(parts, marker)
 			end
@@ -806,7 +943,7 @@ local function addWashSites(markers: Folder)
 				marker.CanTouch = false
 				marker.Transparency = 1
 				marker.Size = Vector3.new(area.w, 0.2, area.d)
-				marker.Position = Vector3.new(area.x, groundAt(area.x, area.z) - 0.1, area.z)
+				marker.Position = Vector3.new(area.x, (area.y or groundAt(area.x, area.z)) - 0.1, area.z)
 				marker.Parent = markers
 				table.insert(parts, marker)
 			end
@@ -1496,8 +1633,8 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 	for i, pane in panes do
 		-- Only the patches a player can stand in front of (or close beside).
 		cellsOf[i] = {}
-		for _, cell in Windows.cells(pane.part.Size.X, pane.part.Size.Y, step.cellSize) do
-			if standFor(pane.part, pane.normal, cell[1]) then
+		for _, cell in Windows.cells(pane.width, pane.height, step.cellSize) do
+			if standFor(pane.face, pane.normal, cell[1]) then
 				table.insert(cellsOf[i], cell)
 			end
 		end
@@ -1508,7 +1645,7 @@ local function layoutWindowSpots(site: Site, step: Jobs.Step): ({ Vector3 }, { V
 	for _, i in Windows.choose(counts, distances, Windows.MAX_SPOTS) do
 		local pane = panes[i]
 		for _, cell in cellsOf[i] do
-			local at = pane.part.CFrame * Vector3.new(cell[1], cell[2], 0)
+			local at = pane.face * Vector3.new(cell[1], cell[2], 0)
 			table.insert(spots, at + pane.normal * 0.05)
 			table.insert(normals, pane.normal)
 		end

@@ -1699,6 +1699,67 @@ test("window cleaning", function()
 	end
 end)
 
+test(
+	"window cleaning: a pane's outdoor side, however the glass is turned (World's Studio check, 2026-12-19)",
+	function()
+		-- The thin axis is through the glass, then the one standing up, then the one across.
+		local through, up, across = Windows.axes({ 6, 8, 0.2 }, { 0, 1, 0 })
+		eq(`{through},{up},{across}`, "3,2,1", "a house-kit pane: thin along its own z")
+		through, up, across = Windows.axes({ 0.2, 8, 6 }, { 0, 1, 0 })
+		eq(
+			`{through},{up},{across}`,
+			"1,2,3",
+			"an unturned pane facing east or west: thin along x, across along z"
+		)
+		through, up, across = Windows.axes({ 6, 0.2, 8 }, { 0, 0, 1 })
+		eq(`{through},{up},{across}`, "2,3,1", "turned on its side: its z stands up")
+		eq(Windows.axes({ 6, 0.2, 8 }, { 0, 1, 0 }), nil, "lying flat (a skylight) isn't a window")
+		eq(Windows.axes({ 6, 8, 0.2 }, { 0.7, 0.7, 0 }), nil, "leaning, with nothing upright")
+		through = Windows.axes({ 0.2, 8, 0.2 }, { 0, 1, 0 })
+		eq(through, 3, "on a tie the thin one is z, the house kit's way")
+		-- Open sky on one side decides; with sky on both, a level look clearly farther; else nobody
+		-- can tell. (Sky counts a little way out along the look, so an awning's side has it.)
+		local street, room = { sky = true, reach = 60 }, { sky = false, reach = 14 }
+		eq(Windows.outdoor(street, room), 1, "the side under open sky")
+		eq(Windows.outdoor(room, street), -1, "the other side under open sky")
+		eq(
+			Windows.outdoor({ sky = false, reach = 30 }, { sky = false, reach = 38 }),
+			nil,
+			"a partition: neither clearly"
+		)
+		-- An Enterprise Center interview booth: a long lobby one way, a short one the other, a
+		-- ceiling over both. Reach alone never decides it.
+		eq(
+			Windows.outdoor({ sky = false, reach = 60 }, { sky = false, reach = 25 }),
+			nil,
+			"a booth in a lobby: no sky either side, however far one looks"
+		)
+		eq(Windows.outdoor(street, { sky = true, reach = 55 }), nil, "a booth in the open: neither clearly")
+		eq(
+			Windows.outdoor({ sky = true, reach = 20 }, { sky = true, reach = 30 }),
+			-1,
+			"sky on both sides: a margin of exactly 10 is enough"
+		)
+		eq(
+			Windows.SKY_SEARCH < 10.5 and Windows.SKY_SEARCH >= 7.5,
+			true,
+			"the sky search measured on the place"
+		)
+		-- Builders mark glass that isn't a window by this name (Executive Development's Premier).
+		eq(Windows.NOT_WINDOW, "NotWindow", "the builders' marker keeps its name")
+		-- (Level 11) A leaf or wash area can give its own ground height.
+		for address, place in Leaves.PLACES do
+			for i, area in place.areas do
+				eq(
+					area.y == nil or type(area.y) == "number",
+					true,
+					`{address} area {i}: y is a number if given`
+				)
+			end
+		end
+	end
+)
+
 test("grocery delivery", function()
 	local job = Jobs.GroceryDelivery
 	eq(#job.steps, 1, "one step: deliver")
