@@ -116,7 +116,7 @@ Each lot has:
 **The backs (World's check, 2026-12-19, evening).** Behind the lots are the Loop (homes 1–3),
 North Avenue's south sidewalk (4–7) and Downtown (8–9). The approved positions already put the back
 gardens of homes 5, 6 and 7 over North Avenue's sidewalk, by up to 4, and a 26-deep house would add
-2. **Proposed fix (for Julie, with the 32 × 26 size):**
+2. **Proposed fix (for Julie, with the 32 × 26 size; World rechecked it and agrees):**
 - Each home moves forward along its own front direction. Its driveway stays on the same line, so
   World's kerb cuts don't move; only the front yard gets shorter. Every back fence then stands at
   least 1 inside the street:
