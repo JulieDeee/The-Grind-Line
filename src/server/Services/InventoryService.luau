@@ -34,7 +34,7 @@ local function lookup(id: string): Inventory.ItemLike?
 end
 
 local function standingOf(data): Items.Standing
-	return { level = Levels.fromTotalXp(data.TotalXP).level, skillXP = data.SkillXP }
+	return { level = Levels.ofData(data).level, skillXP = data.SkillXP }
 end
 
 -- Every tool slot that has items, once (furniture and clothing aren't tools: Inventory.isCosmetic).

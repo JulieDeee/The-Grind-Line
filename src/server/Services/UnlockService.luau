@@ -80,7 +80,7 @@ local function check(player: Player)
 	if not data then
 		return
 	end
-	local level = Levels.fromTotalXp(data.TotalXP).level
+	local level = Levels.ofData(data).level
 	local u = data.Unlocks
 	if not u.Started then
 		PlayerDataService.update(player, function(d: any)

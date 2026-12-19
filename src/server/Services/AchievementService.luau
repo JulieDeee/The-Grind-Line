@@ -9,8 +9,8 @@
 -- An achievement is unlocked at most once (AchievementLogic.unlock skips owned ones, inside the
 -- same save update) and is never removed. No rewards: recognition only for now.
 --
--- (Milestone 7.5) The level counts too (`PlayerLevel`, from TotalXP). An achievement the level-up
--- card announces (`announcedBy = "LevelCard"`, Maplewood Professional) is saved and shown in the
+-- (Milestone 7.5) The level counts too (`PlayerLevel`, from leveling XP: Config/Levels.ofData). An
+-- achievement the level-up card announces (`announcedBy = "LevelCard"`, Maplewood Professional) is saved and shown in the
 -- collection but gets no notice of its own: the card is its one celebration.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,7 +31,7 @@ local AchievementService = {}
 -- Statistics worked out from other configs (AchievementLogic can't require them).
 local function extraOf(data: any): { [string]: number }
 	return {
-		PlayerLevel = Levels.fromTotalXp(data.TotalXP or 0).level,
+		PlayerLevel = Levels.ofData(data).level,
 		-- (Milestone 9.1) the highest level among the professional skills
 		TopSkillLevel = SkillLevels.highest(data, Skills.LIST),
 		-- (Milestone 9.3) certificates held

@@ -61,7 +61,7 @@ end
 
 local function levelOf(player: Player): number
 	local data = PlayerDataService.get(player)
-	return if data then Levels.fromTotalXp(data.TotalXP).level else 1
+	return if data then Levels.ofData(data).level else 1
 end
 
 local function onboarding(player: Player, step: number)
@@ -201,7 +201,7 @@ local function checkLevel(player: Player, s: Session)
 	if not data then
 		return
 	end
-	local level = Levels.fromTotalXp(data.TotalXP).level
+	local level = Levels.ofData(data).level
 	if level <= s.level then
 		return
 	end
@@ -242,7 +242,7 @@ local function onLoaded(player: Player, data: any)
 		return
 	end
 	local now = os.clock()
-	local level = Levels.fromTotalXp(data.TotalXP).level
+	local level = Levels.ofData(data).level
 	local isNew = (tonumber(data.Stats.JobsCompleted) or 0) == 0 and level == 1
 	sessions[player] = {
 		joinedAt = now,

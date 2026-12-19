@@ -1,6 +1,7 @@
 --!strict
 -- Upgrades saved data from older versions, one step at a time.
--- No Roblox APIs and no requires, so it can be unit-tested with Lune.
+-- No requires and, apart from the version-6 gate's Studio check below, no Roblox APIs, so it can
+-- be unit-tested with Lune (which has no `game`, so it runs as version 6).
 --
 -- To change the shape of saved data:
 --   1. Bump CURRENT_VERSION.
@@ -9,7 +10,18 @@
 
 local Migrations = {}
 
-Migrations.CURRENT_VERSION = 5
+-- (Executive Development, 2026-12-19) Version 6, the save format with levels to 12 and the
+-- banked-XP rule, runs only in Studio until Julie approves its publication. A Grind Line Test or
+-- live server stays on version 5 with levels to 10, exactly as before, so a publication in the
+-- meantime never moves a real save. Once she approves, set V6_APPROVED to true here AND in
+-- Config/Levels (a test checks they agree). Step 5 -> 6 stays defined; it only runs once
+-- CURRENT_VERSION is 6.
+Migrations.V6_APPROVED = false
+Migrations.V6 = Migrations.V6_APPROVED
+	or typeof(game) ~= "Instance"
+	or game:GetService("RunService"):IsStudio()
+
+Migrations.CURRENT_VERSION = if Migrations.V6 then 6 else 5
 
 -- What each job gave in professional skill experience on 2026-12-09, when SkillXP was added
 -- (Config/Jobs `skills`), for the backfill below. Copied here on purpose: a shipped step must
@@ -200,6 +212,24 @@ Migrations.STEPS[4] = function(data: any)
 			rename(choice)
 		end
 	end
+end
+
+-- Where Level 11 starts in leveling XP when Westbridge opens: Maplewood's 1,345 plus the 1,400 from
+-- 10 to 11. Copied on purpose, like SKILL_BACKFILL: a shipped step must never change, so a later
+-- change to Config/Levels doesn't change what this step set aside.
+Migrations.LEVEL_11_STARTS_AT = 2745
+
+-- 5 -> 6 (Level 11, Westbridge; docs/world/MILESTONE_12_3_PLAN.md section 5, approved
+-- 2026-12-15): banked XP. Until now the game kept one XP total, which went on growing at Level 10.
+-- That extra XP counts toward Level 11 up to the full 1,400 and never further, so anything past
+-- the start of Level 11 is set aside in UnleveledXP. It stays in TotalXP (the lifetime total:
+-- profile and achievements), and Config/Levels.levelXp leaves it out of the level. So a player
+-- with 600 XP past Level 10 starts Level 11's 1,400 with 600 done, and one with 1,400 or more is
+-- at Level 11 with 0 of the 1,800 to Level 12. New players start at version 6 with nothing set
+-- aside. Nothing else is touched: no cash, no skill XP, no TotalXP change.
+Migrations.STEPS[5] = function(data: any)
+	local total = if type(data.TotalXP) == "number" then math.max(0, math.floor(data.TotalXP)) else 0
+	data.UnleveledXP = math.max(0, total - Migrations.LEVEL_11_STARTS_AT)
 end
 
 return Migrations

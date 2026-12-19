@@ -2326,8 +2326,8 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local featured = Retention.featuredSkill(os.time())
 	local featuredExtra = Retention.applyFeatured(skills, featured)
 	local tip = Quality.tip(pay, quality)
-	local levelBefore = Levels.fromTotalXp(data.TotalXP).level
-	local levelAfter = Levels.fromTotalXp(data.TotalXP + xp).level
+	local levelBefore = Levels.ofData(data).level
+	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp).level
 	local starsBefore = data.Stars
 	Net.event("JobReward"):FireClient(player, {
 		npcId = job.npcId,

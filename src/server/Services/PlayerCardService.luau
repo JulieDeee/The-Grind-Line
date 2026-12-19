@@ -69,7 +69,7 @@ function PlayerCardService.cardFor(target: Player): PublicProfile.Card?
 		return nil
 	end
 	local d = data :: any
-	local level = Levels.fromTotalXp(d.TotalXP).level
+	local level = Levels.ofData(d).level
 	-- the home's address (its `name` is written for its owner: "Your studio")
 	local home = Lifestyle.HOMES[d.Homes and d.Homes.Current] or Lifestyle.HOMES[Lifestyle.FIRST_HOME]
 	return PublicProfile.build(d, {

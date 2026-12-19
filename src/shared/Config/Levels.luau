@@ -1,12 +1,35 @@
 --!strict
--- Level curve for Phase 1 (Maplewood, levels 1–10).
+-- The level curve: Maplewood (levels 1–10), then Westbridge (Level 11 on).
 -- XP_TO_NEXT[n] = XP needed to go from level n to level n + 1.
--- Tuned so the first job (25 XP) levels the player up, and level 10 takes roughly 90 minutes.
--- This module has no requires and no Roblox APIs, so it can be unit-tested with Lune.
+-- Maplewood's part is tuned so the first job (25 XP) levels the player up, and level 10 takes
+-- roughly 90 minutes. Westbridge's steps (approved 2026-12-15, docs/world/MILESTONE_12_3_PLAN.md
+-- section 5): 1,400 XP from 10 to 11 (about an hour at Level 10's pace) and 1,800 from 11 to 12
+-- (about 40 minutes of Level 11 work).
+--
+-- Leveling XP and lifetime XP (Level 11, the banked-XP rule): the save keeps one lifetime total,
+-- TotalXP, which only ever grows. A player's leveling XP is that total less `UnleveledXP`, the XP
+-- the Westbridge save update set aside (Data/Migrations step 5 -> 6): XP earned past Level 10
+-- before Westbridge opened counts toward Level 11 up to the full 1,400, and never further. Read a
+-- player's level with `Levels.ofData(data)`, never `fromTotalXp(data.TotalXP)`.
+--
+-- This module has no requires and, apart from the version-6 gate's Studio check below, no Roblox
+-- APIs, so it can be unit-tested with Lune (which has no `game`, so it runs as version 6).
 
 local Levels = {}
 
-Levels.MAX_LEVEL = 10
+-- (Executive Development, 2026-12-19) Version 6, the save format with levels to 12 and the
+-- banked-XP rule, runs only in Studio until Julie approves its publication. A Grind Line Test or
+-- live server stays on version 5 with levels to 10, exactly as before, so a publication in the
+-- meantime never moves a real save. Once she approves, set V6_APPROVED to true here AND in
+-- Data/Migrations (a test checks they agree).
+Levels.V6_APPROVED = false
+Levels.V6 = Levels.V6_APPROVED or typeof(game) ~= "Instance" or game:GetService("RunService"):IsStudio()
+
+-- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
+Levels.MAX_LEVEL = if Levels.V6 then 12 else 10
+
+-- Maplewood's last level. The Maplewood pacing models stop here.
+Levels.MAPLEWOOD_MAX_LEVEL = 10
 
 Levels.XP_TO_NEXT = {
 	25, -- 1 -> 2
@@ -18,6 +41,8 @@ Levels.XP_TO_NEXT = {
 	210, -- 7 -> 8
 	240, -- 8 -> 9
 	270, -- 9 -> 10
+	1400, -- 10 -> 11 (Westbridge)
+	1800, -- 11 -> 12
 }
 
 export type LevelInfo = {
@@ -27,7 +52,7 @@ export type LevelInfo = {
 	isMax: boolean,
 }
 
--- Players store total XP; the level is always derived from it.
+-- The level for an amount of leveling XP.
 function Levels.fromTotalXp(totalXp: number): LevelInfo
 	local remaining = math.max(0, math.floor(totalXp))
 	local level = 1
@@ -40,6 +65,36 @@ function Levels.fromTotalXp(totalXp: number): LevelInfo
 		level += 1
 	end
 	return { level = Levels.MAX_LEVEL, xpIntoLevel = remaining, xpForNext = 0, isMax = true }
+end
+
+-- The leveling XP at which `level` starts (1 -> 0, 2 -> 25, 10 -> 1,345, 11 -> 2,745).
+function Levels.xpToReach(level: number): number
+	local total = 0
+	for n = 1, math.clamp(math.floor(level), 1, Levels.MAX_LEVEL) - 1 do
+		total += Levels.XP_TO_NEXT[n]
+	end
+	return total
+end
+
+-- The curve up to `maxLevel`, for models that stop there (Maplewood's pacing: MAPLEWOOD_MAX_LEVEL).
+function Levels.curveTo(maxLevel: number): { number }
+	local out = {}
+	for n = 1, math.clamp(math.floor(maxLevel), 1, Levels.MAX_LEVEL) - 1 do
+		out[n] = Levels.XP_TO_NEXT[n]
+	end
+	return out
+end
+
+-- A player's leveling XP: their lifetime TotalXP less the XP set aside by the Westbridge update.
+function Levels.levelXp(data: any): number
+	local total = if type(data) == "table" and type(data.TotalXP) == "number" then data.TotalXP else 0
+	local aside = if type(data) == "table" and type(data.UnleveledXP) == "number" then data.UnleveledXP else 0
+	return math.max(0, math.floor(total) - math.max(0, math.floor(aside)))
+end
+
+-- A player's level, from their save.
+function Levels.ofData(data: any): LevelInfo
+	return Levels.fromTotalXp(Levels.levelXp(data))
 end
 
 return Levels

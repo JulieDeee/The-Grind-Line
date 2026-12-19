@@ -36,7 +36,7 @@ local WardrobeService = require(script.Parent.WardrobeService)
 local ProfessionalService = {}
 
 local function levelOf(data: any): number
-	return Levels.fromTotalXp(data.TotalXP or 0).level
+	return Levels.ofData(data).level
 end
 
 -- Gives every milestone reward due at the player's level that they don't have yet. Safe to call

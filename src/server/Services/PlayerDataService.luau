@@ -66,7 +66,7 @@ local function beforeRelease(player: Player)
 end
 
 local function publishAttributes(player: Player, data: PlayerData)
-	local info = Levels.fromTotalXp(data.TotalXP)
+	local info = Levels.ofData(data)
 	player:SetAttribute("Cash", data.Cash)
 	player:SetAttribute("Level", info.level)
 	player:SetAttribute("XPIntoLevel", info.xpIntoLevel)

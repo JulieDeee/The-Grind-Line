@@ -387,9 +387,9 @@ local function reward(rs: RunState, player: Player, part: Part)
 		completed = stats.Completed
 		stats.Distance += distance
 		fitBefore, fitAfter = Fitness.addTo(data, fitnessXp)
-		before = Levels.fromTotalXp(data.TotalXP).level
+		before = Levels.ofData(data).level
 		data.TotalXP += playerXp
-		after = Levels.fromTotalXp(data.TotalXP).level
+		after = Levels.ofData(data).level
 	end)
 	part.status = "Finished"
 	CallService.setPaused(player, nil)

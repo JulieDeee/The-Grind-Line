@@ -39,10 +39,11 @@ Metrics.EVENTS = {
 	WeeklyGoalDone = "WeeklyGoalDone", -- (10.4) an optional weekly goal finished
 }
 
--- The level funnel: one step per level (1-10 in Maplewood). Roblox counts each step once per player,
--- so it shows where players stop.
+-- The level funnel: one step per level (1-10 in Maplewood, 11-12 in Westbridge since Level 11).
+-- Roblox counts each step once per player, so it shows where players stop. Keep it equal to
+-- Config/Levels.MAX_LEVEL: Westbridge's real level times are what its final pay waits on.
 Metrics.LEVEL_FUNNEL = "Levels"
-Metrics.MAX_FUNNEL_LEVEL = 10
+Metrics.MAX_FUNNEL_LEVEL = 12
 
 -- The onboarding funnel (new players only): Roblox's first-time-user chart.
 Metrics.ONBOARDING = {

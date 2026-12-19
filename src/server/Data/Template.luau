@@ -28,7 +28,11 @@ export type Contact = {
 export type PlayerData = {
 	DataVersion: number,
 	Cash: number,
-	TotalXP: number,
+	TotalXP: number, -- lifetime XP; it only ever grows
+	-- (Level 11) Lifetime XP that doesn't count toward levels: what the Westbridge save update set
+	-- aside past the start of Level 11 (Migrations step 5 -> 6). A player's level comes from
+	-- TotalXP less this (Config/Levels.ofData). Never changed after that step, except by DevService.
+	UnleveledXP: number,
 	-- Professional skill experience (Config/Skills): skill id -> total, from finished jobs. Separate
 	-- from TotalXP; a skill appears the first time it is earned.
 	SkillXP: { [string]: number },
@@ -159,6 +163,7 @@ local Template: PlayerData = {
 	DataVersion = Migrations.CURRENT_VERSION,
 	Cash = 0,
 	TotalXP = 0,
+	UnleveledXP = 0,
 	SkillXP = {},
 	SkillStats = {},
 	Stars = 0,
