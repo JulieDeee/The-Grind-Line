@@ -285,8 +285,10 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 | **New** (7) | a parks customer for the Commons, the trail, Motor Row's walk and the boulevard medians; managers for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier; the academy's director or facilities manager |
 | **If the Enterprise Center is included** | its building manager |
 
-None of the new ones is named yet. Executive Development is drafting the list for Julie's
-portraits.
+Proposed names, waiting for Julie's OK, are in
+[CUSTOMER_PORTRAIT_REGISTER.md](CUSTOMER_PORTRAIT_REGISTER.md), "Proposed": Mr. Turner, Ms. Jensen,
+Mr. Ellis, Ms. Young, Mr. Quinn, Mrs. Ingram (the academy), and Ms. Tran (the parks customer, only
+if Julie chooses one). Until she answers, the game keeps "new manager" and initials.
 
 **Why bring Level 12's four in at 11:**
 - Their businesses have the maintenance Julie wants at Level 11, and her rule keeps it there.
