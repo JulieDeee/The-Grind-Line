@@ -580,6 +580,54 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Gameplay's reconciled Level 11 and 12 jobs** (branch `gameplay/reconcile`, 9354d5a; not in
+Studio yet; 313 tests pass). There are **17 jobs**: the inventory's 15 plus Mr. Sawyer's yard
+cleanup and Mrs. Bennett's Town Hall lawn, both added during the build. The levels are proposed.
+Pay and XP stay as in the game until the playtest measures them.
+- **Level 11, 8 jobs:**
+  - storefront windows (Mrs. Becker);
+  - frontage leaves (Mr. Ortiz);
+  - warehouse sweep (Mr. Hayes);
+  - forecourt pressure wash (Mr. Dawson);
+  - exterior detail (Mr. Delgado);
+  - yard cleanup (Mr. Sawyer);
+  - Town Hall lawn (Mrs. Bennett);
+  - Town Hall documents (Mrs. Bennett).
+
+  The documents are Level 11's one delivery: Gameplay's call, since Town Hall isn't a business.
+- **Level 12, 9 jobs:**
+  - market restock (Mr. Ortiz);
+  - dry goods run and kitchen supply (Mrs. Becker);
+  - catering drop (Ms. Moretti);
+  - Hartwell restock (Mr. Sawyer);
+  - garment collection (Mrs. Chen);
+  - linen delivery (Ms. Vasquez);
+  - shop parcels (Mr. Hayes);
+  - event setup (Ms. Parker).
+
+  Mrs. Chen, Ms. Vasquez, Ms. Parker and Ms. Moretti are introduced at Level 12.
+- **Three changed wordings, for Julie's approval:**
+  - Mr. Russo: "Mr. Ortiz needs someone reliable";
+  - Mr. Collins's Commons message split into Mrs. Bennett's at Level 11 and Ms. Parker's at Level 12;
+  - Mr. Ortiz: "Harvest Foods next door…".
+- **Done in code:**
+  - the travel allowance and bonus are out (a job pays its pay plus the tip, and abandoning pays
+    nothing);
+  - 3,000 XP from Level 11 to 12;
+  - Harvest Foods in every player-facing text.
+- **The six-level window:** it's configurable (`Calls.LEVELS_BELOW = 5`).
+  - Calls already ringing or accepted carry on when a player levels up.
+  - Old customers stay in Contacts.
+  - There's no extra weighting toward new jobs: the window already shifts the mix, and the playtest
+    measures it.
+- **Its effect on Maplewood, as Julie's examples set it** ("Level 10: Jobs from Levels 5–10"): from
+  Level 7, Level 1's work stops ringing.
+  - Levels 7–10 keep 13–16 job kinds (was 19–23) and 16–17 customers. The multi-stop routes stay.
+  - It goes live with the version-6 publication. Until then, published Maplewood is unchanged.
+  - The alternative, if Julie prefers: the window only from Level 11.
+- **Pay note:** no amount was raised to replace the removed travel allowance (about $50–65 and 20–25
+  XP a job). The playtest measures it, and any raise is Julie's call.
+
 **Coming to Julie when ready (nothing to decide yet):**
 - **The Enterprise Center: sent to Julie for visual review on 2026-12-19,** 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
 - **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
