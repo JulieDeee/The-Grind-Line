@@ -134,6 +134,14 @@ Every item below carries one of these labels:
   - with no ground nearby, it goes back to the Garage;
   - 20 on/off cycles leave nothing behind.
   The phone check comes at the next publication.
+- **The planning labels (Q-T10) are hidden in play** (World, 4a76e55). The 30 floating labels over
+  Westbridge's greybox, and any added later, stay visible in Studio's edit view only. Nothing was
+  deleted, and it's playtested. Hiding the planning films and tidying unbuilt sites (the rest of W15)
+  is still to do.
+- **The empty flower beds (Q-T8): decided, with Gameplay.** The bare beds are the 16 porch beds at
+  Maplewood's 8 homes, and each is the Gardening job's work area. Planting them would block the job,
+  so each server starts with the job's own finished flowers in them instead. A Gardening job still
+  clears and replants them, with the same pay and work. No uploads are needed.
 
 ### Resolved: asset uploads paused (2026-12-19)
 
@@ -178,7 +186,7 @@ exists, the phone shows initials. The record of what happened:
 | Decision | Approved | Goes to |
 |---|---|---|
 | D4: the homes' type and district fields in `Config/Lifestyle` | As proposed | Residential, next Studio turn |
-| The Enterprise Center | The name "Westbridge Enterprise Center"; the turning circle at the boulevard's end; the future hotel's west wall at x 72; registration and licensing at the Center (site 25 keeps the business bank and co-working) | World |
+| The Enterprise Center | The name "Westbridge Enterprise Center"; the turning circle at the boulevard's end (56 across, as in the plan since 9825c39; the first-drawn 48 fails the van's clearance); the future hotel's west wall at x 72; registration and licensing at the Center (site 25 keeps the business bank and co-working) | World |
 | A tester-only shortcut to start at Level 10 or 11 in Grind Line Test | Yes, never touching real progress; built with Level 11 | Gameplay |
 | Movement validation's timing | After the private playtests, before Level 11 goes public | Gameplay (later) |
 | Westbridge's four Maps places | As proposed; Brookhaven hidden until built | World, Dept 12 |
