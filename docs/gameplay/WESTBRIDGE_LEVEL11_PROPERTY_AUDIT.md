@@ -17,12 +17,13 @@ what the real properties hold.
 | Area | Properties | Who | State |
 |---|---|---|---|
 | Motor Row | the seven businesses and the public walk | Executive Development | Done: [MOTOR_ROW_LEVEL11_JOB_AUDIT.md](../world/MOTOR_ROW_LEVEL11_JOB_AUDIT.md) (41 possible) |
-| Commerce Park | Westbridge Produce (5), Star Laundry (6), The Copper Spoon (7), Lakeside Event Rentals (8), Sawyer Lumber (9), Junction Freight & Parcel (10), Harvest Foods (31), Brightwater Linen (32) | World | Open |
-| The Commons | Town Hall (2), the bandstand and event lawn (3), the club plaza (4), the green and its walks | World | Open |
-| Other completed properties | any other finished commercial or public property (World says which: for example the bridge and district sign's grounds, Bridge Square if it's built) | World | Open |
+| Commerce Park | Westbridge Produce (5), Star Laundry (6), The Copper Spoon (7), Lakeside Event Rentals (8), Sawyer Lumber (9), Junction Freight & Parcel (10), Harvest Foods (31), Brightwater Linen (32) | World | Done: [LEVEL_11_WORK_AREAS.md](../world/LEVEL_11_WORK_AREAS.md) |
+| The Commons | Town Hall (2), the bandstand and event lawn (3), the club plaza (4), the green and its walks | World | Done (same doc) |
+| Other completed properties | any other finished commercial or public property (World says which: for example the bridge and district sign's grounds, Bridge Square if it's built) | World | Done: the Entrance and trail, and the Enterprise Center (same doc) |
 | The academy | the Transportation & Logistics Academy (36) | T&L | Open (through Executive Development) |
 
-Gameplay merges the answers, decides the final assignments, and brings pay and XP to Julie.
+Gameplay merges the answers, decides the final assignments, and brings pay and XP to Julie. The merged
+inventory is [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMENTS.md).
 
 ## 1. What each existing mechanic needs from the audit
 
