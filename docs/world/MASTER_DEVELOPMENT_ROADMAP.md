@@ -652,6 +652,27 @@ Pay and XP stay as in the game until the playtest measures them.
 - **Pay note:** no amount was raised to replace the removed travel allowance (about $50–65 and 20–25
   XP a job). The playtest measures it, and any raise is Julie's call.
 
+**The detached house at 32 × 26** (Residential, [picture 32](westbridge/32-residential-floor-plans.svg);
+WESTBRIDGE_RESIDENTIAL_PLAN.md section 4).
+- **The problem:** at 32 × 24, no layout fits both Julie's dressing room and a comfortable double
+  bed.
+- **The proposal:** 2 deeper at the back, with the porch, front and driveway unchanged:
+  - a straight stair;
+  - the dressing room (7.2 × 7) over the front door, between the landing and bedroom 1;
+  - both bedrooms 11 × 14.6, with a double bed and room to walk at its side and foot;
+  - a separate living room with a sofa, TV and coffee table;
+  - a kitchen with a table for four and a fridge place;
+  - the den, study, bathroom, driveway and fenced garden kept.
+- **The garden** moves back 2 and keeps its size. World is checking the lots.
+- **What waits on it:** the detached-house prototype.
+
+Also done:
+- the townhome at 19 × 32 with its en-suite (94c518f);
+- apartments with stairs only.
+
+**Correction:** with 5-deep front gardens, the townhome courtyard is 32 wide, not 30. World is
+agreeing it.
+
 **Coming to Julie when ready (nothing to decide yet):**
 - **The Enterprise Center: approved (Julie, 2026-12-19). Its construction is complete for this phase** (World: built to the approved plan in version 87; the sedan and SUV clear its circle, 468e7ec). **Still open:**
   - a driving playtest round the circle and lay-by, after T&L's fix;
