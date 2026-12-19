@@ -3,7 +3,8 @@
 One request, as Julie asked, covering:
 - **A.** the four customer questions for the Level 11 expansion;
 - **B.** the detached house at 32 × 26, with the corrected lots;
-- **C.** Interior Design's four glass-front decisions.
+- **C.** Interior Design's four glass-front decisions;
+- **E.** how a real Robux purchase gets tested before any publication.
 
 **D** lists the new customers' proposed names for her portraits. Each part gives the recommendation
 first. Nothing here is built, and nothing is published.
@@ -16,7 +17,7 @@ Gameplay is consolidating it into one list with the academy, as Julie asked.
 | # | Question | Recommendation | Why |
 |---|---|---|---|
 | A1 | Bring Level 12's four customers (Ms. Moretti, Mrs. Chen, Ms. Vasquez, Ms. Parker) in at **Level 11**, for their businesses' maintenance work? Their delivery and logistics jobs stay at Level 12 | **Yes** | Her rule keeps maintenance at Level 11, and their businesses have it. Level 12 then brings new work from people the player knows, and it needs no extra customers. **The cost:** their four approved introductions move to Level 11 and need rewording. Gameplay drafts the new wording for her approval |
-| A2 | A **new parks customer** for the Commons, Maple Creek Trail and Motor Row's walk (17 jobs), rather than giving them all to Mrs. Bennett? | **Yes** | Calls skip the last caller, so spreading the work keeps calls varied. Mrs. Bennett keeps Town Hall. The proposed customer is Ms. Tran (D7) |
+| A2 | A **new parks customer** for the Commons, Maple Creek Trail, Motor Row's walk and the boulevard medians, rather than giving them all to Mrs. Bennett? | **Yes** | Calls skip the last caller, so spreading the work keeps calls varied. Mrs. Bennett keeps Town Hall. The proposed customer is Ms. Tran (D7) |
 | A3 | **Five Motor Row managers**, one each for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier? | **Yes** | Five of Motor Row's seven businesses have no customer today. Mr. Dawson and Mr. Delgado already cover the other two. The proposed customers are D1–D5 |
 | A4 | Open the **Enterprise Center's grounds** at Level 11 (6 jobs, with a building manager), before the building opens at Levels 14–20? | **Not now** | The list is already well above her 60–85 estimate, and this saves a customer. The grounds can come in when the building opens |
 
@@ -109,3 +110,31 @@ style is the current set's: soft 3D, a grey background, 1024 × 1024, head and s
 - No surname repeats an existing customer's.
 - D1–D6 each start with a letter no existing customer uses, so their initials stand apart in
   Contacts until the portraits come.
+
+## E. How a real Robux purchase gets tested (QA and Gameplay)
+
+**Why it's needed:** for the player-data repair, Julie asked QA to verify purchases:
+- acknowledgement;
+- retries;
+- no duplicate or lost purchases;
+- ownership after rejoining;
+- a disconnect mid-purchase.
+
+**What Studio can cover:** Gameplay's Studio hooks send made-up receipts through the game's own
+purchase code (QA's rows G1–G9). They don't cover a real Roblox purchase prompt, or rejoining as the
+same player.
+
+**Why Studio's own test purchases probably won't work:** Studio's place belongs to Grind Line Test's
+game, while the wallpapers are sold as products of the live game. Gameplay confirms this at its next
+Studio turn, without buying anything.
+
+| # | Option | What it means |
+|---|---|---|
+| E1 | **Test copies of the wallpaper products in Grind Line Test's game** (recommended) | Julie creates them in Creator Hub (nobody else does), at the same prices. Studio's own test purchases of them are then free, so the whole purchase flow can be tested before anything reaches the live game. Her own purchases on Grind Line Test would spend real Robux, so they're optional |
+| E2 | **Check purchases on the live game after publishing** | Nothing new in Creator Hub. But the real purchase checks come only after the repair is live, so a problem would reach players first |
+
+**Recommendation: E1.** It's the only way to see a real purchase work before players can buy.
+Nothing is created or changed in Creator Hub without Julie.
+
+**Measured so far** (QA, by Roblox's own count): a well-used save carries 19 player attributes,
+about 430 of the 1,024 bytes. The final figure comes after every department's change is in Studio.
