@@ -8,7 +8,11 @@
 --   * Only its owner can get on, move it or put it away (the actions only ever touch the caller's
 --     own vehicle; there is no seat for anyone else to use).
 --   * It comes out, and parks, only somewhere safe: outdoors, on level ground off the road, clear
---     of doors, of every job's work area and of anything solid (VehicleRules.spotOk).
+--     of doors, of every job's work area and of anything solid (VehicleRules.spotOk). (Q-T6,
+--     2026-12-19) The ground is within a step of the rider's feet, and clear of every motor
+--     vehicle, so a bike is never left in the air on a pickup or a roof.
+--   * (Q-T6) Never with a motor vehicle: no riding or getting it out while seated (in a car or any
+--     seat), and a rider who takes a car's seat gets off first (DrivingService.sit).
 --   * Parked or ridden it touches nothing (no collision, no queries), so it can never block a
 --     doorway, a shop or anyone's work, nor push anybody.
 --   * Riding: MovementService's vehicle layer sets the speed (26 for the bicycle) and its own
@@ -134,6 +138,9 @@ local function situation(player: Player, vehicle: Vehicles.Vehicle): VehicleRule
 			}
 			else nil,
 		onEvent = EventService.isTakingPart(player),
+		-- (Q-T6, 2026-12-19) in a seat (a pickup's, or any other): never on the bike, which would
+		-- otherwise ride along fixed to the seated rider
+		seated = humanoid ~= nil and humanoid.SeatPart ~= nil,
 	}
 end
 
@@ -176,6 +183,7 @@ local function whyNot(player: Player, s: State): { [string]: { ride: string?, br
 			then VehicleRules.message("NotLoaded")
 			elseif sit.level < sit.unlockLevel then VehicleRules.message("Level")
 			elseif not sit.alive then VehicleRules.message("Dead")
+			elseif sit.seated then VehicleRules.message("Seated")
 			elseif indoors() then VehicleRules.message("Indoors")
 			else nil
 		out[id] = { ride = ride, bring = bring }
@@ -233,8 +241,50 @@ local function nearestDoor(at: Vector3): number
 	return best
 end
 
--- Looks at a place (across the ground) and says what's there. `yaw`: the way the vehicle would face.
-local function probe(at: Vector3, yaw: CFrame, vehicle: Vehicles.Vehicle?): (VehicleRules.Spot, Vector3?)
+-- (Q-T6, 2026-12-19) Motor vehicles: a bike is never parked on, in or beside one. (A driven
+-- pickup's collision boxes are solid, so probe()'s ray finds its roof as "ground": that's how a bike
+-- was left on a cab roof, in the air once the pickup drove off. The step rule stops that; this
+-- also keeps it clear of the sides, the mirrors and the doors.) A motor vehicle is a model with the
+-- library's `Operational` or `Wheelbase` attribute, or one in DrivingService's folder.
+local function inMotorVehicle(part: BasePart): boolean
+	local m = part:FindFirstAncestorWhichIsA("Model")
+	while m do
+		if
+			m:GetAttribute("Operational") ~= nil
+			or m:GetAttribute("Wheelbase") ~= nil
+			or (m.Parent ~= nil and m.Parent.Name == "DrivenVehicles")
+		then
+			return true
+		end
+		m = m:FindFirstAncestorWhichIsA("Model")
+	end
+	return false
+end
+
+-- Is any motor vehicle's solid part within the gap of the parking box `box` (a vehicle's footprint
+-- where it would stand)? Beside one is fine, a gap away: a fleet lot's spaces stay usable.
+local function byVehicle(box: CFrame, size: Vector3): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignoreList()
+	params.RespectCanCollide = true -- (collision boxes are solid, whatever their CanQuery)
+	local gap = PARK.vehicleGap * 2
+	for _, part in Workspace:GetPartBoundsInBox(box, size + Vector3.new(gap, 0, gap), params) do
+		if inMotorVehicle(part) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Looks at a place (across the ground) and says what's there. `yaw`: the way the vehicle would face;
+-- `feet`: the height of the rider's feet, when parking beside them.
+local function probe(
+	at: Vector3,
+	yaw: CFrame,
+	vehicle: Vehicles.Vehicle?,
+	feet: number?
+): (VehicleRules.Spot, Vector3?)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignoreList()
@@ -260,6 +310,9 @@ local function probe(at: Vector3, yaw: CFrame, vehicle: Vehicles.Vehicle?): (Veh
 		~= nil
 	spot.doorDistance = nearestDoor(ground)
 	spot.inWorkArea = JobService.inWorkArea(ground, PARK.workClearance)
+	if feet then
+		spot.step = ground.Y - feet
+	end
 	if vehicle then
 		local overlap = OverlapParams.new()
 		overlap.FilterType = Enum.RaycastFilterType.Exclude
@@ -271,22 +324,25 @@ local function probe(at: Vector3, yaw: CFrame, vehicle: Vehicles.Vehicle?): (Veh
 		clearance.Size = size - Vector3.new(0, 0.2, 0)
 		clearance.CFrame = CFrame.new(ground + Vector3.new(0, 0.3 + size.Y / 2, 0)) * yaw.Rotation
 		spot.blocked = #Workspace:GetPartsInPart(clearance, overlap) > 0
+		spot.byVehicle = byVehicle(clearance.CFrame, clearance.Size) -- (Q-T6)
 	end
 	return spot, ground
 end
 
 -- A safe place to park beside the player (facing the way they face), or nil.
 local function findSpot(player: Player, vehicle: Vehicles.Vehicle): CFrame?
-	local _, root = humanoidOf(player)
-	if not root then
+	local humanoid, root = humanoidOf(player)
+	if not (humanoid and root) then
 		return nil
 	end
 	local look = root.CFrame.LookVector
 	local yaw = CFrame.lookAt(Vector3.zero, Vector3.new(look.X, 0, look.Z).Unit)
 	local base = CFrame.new(root.Position) * yaw
+	-- (Q-T6) the rider's feet (on the bike, its raised hip height puts them where its wheels are)
+	local feet = root.Position.Y - root.Size.Y / 2 - humanoid.HipHeight
 	for _, offset in VehicleRules.ring(PARK.nearest, PARK.farthest) do
 		local at = base:PointToWorldSpace(Vector3.new(offset.x, 0, offset.z))
-		local spot, ground = probe(at, yaw, vehicle)
+		local spot, ground = probe(at, yaw, vehicle, feet)
 		if ground and VehicleRules.spotOk(spot, PARK) then
 			return CFrame.new(ground) * yaw
 		end
@@ -736,6 +792,8 @@ function VehicleService.bring(player: Player, asked: unknown): (boolean, string?
 		return false, VehicleRules.message(if sit.loaded then "NotOwned" else "NotLoaded")
 	elseif sit.level < sit.unlockLevel then
 		return false, VehicleRules.message("Level")
+	elseif sit.seated then
+		return false, VehicleRules.message("Seated") -- (Q-T6) never brought to a car's seat
 	elseif not outdoors(player) then
 		return false, VehicleRules.message("Indoors")
 	end
@@ -798,8 +856,11 @@ local function check()
 		if s.riding then
 			local ok, reason = VehicleRules.canRide(situation(player, vehicle))
 			if not ok then
-				-- (dying needs no message: the respawn says it all)
-				local why = if reason == "Dead" then nil else VehicleRules.message(reason)
+				-- (dying needs no message: the respawn says it all; nor sitting down, Q-T6: the bike
+				-- simply parks beside the seat)
+				local why = if reason == "Dead" or reason == "Seated"
+					then nil
+					else VehicleRules.message(reason)
 				local _, message = VehicleService.getOff(player, why)
 				send(player, message)
 			end

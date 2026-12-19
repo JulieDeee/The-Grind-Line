@@ -238,6 +238,16 @@ local function watchParked(bike: Instance)
 	-- (11.2, streaming) a bike parked far away has no parts on this screen yet, and its parts can
 	-- leave and come back (taking the prompt with them): the prompt is made again when they arrive
 	-- (the server streams a bike whole, Atomic)
+	-- the prompt is on only while the bike is parked: once you ride, the same model moves onto your
+	-- character
+	local function parkedNow()
+		local prompt = bike:FindFirstChild("RidePrompt", true)
+		if prompt and prompt:IsA("ProximityPrompt") then
+			prompt.Enabled = bike.Parent ~= nil
+				and bike.Parent.Name == "Vehicles"
+				and bike.Parent.Parent == Workspace
+		end
+	end
 	if not bike:GetAttribute("RideWatched") then
 		bike:SetAttribute("RideWatched", true)
 		bike.DescendantAdded:Connect(function(d)
@@ -245,6 +255,8 @@ local function watchParked(bike: Instance)
 				task.defer(watchParked, bike)
 			end
 		end)
+		-- (Q-T11, 2026-12-19) connected once per bike, not again each time its parts stream back in
+		bike:GetPropertyChangedSignal("Parent"):Connect(parkedNow)
 	end
 	local frame: BasePart? = nil
 	for _, d in bike:GetDescendants() do
@@ -264,14 +276,7 @@ local function watchParked(bike: Instance)
 	prompt.RequiresLineOfSight = false
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.Parent = frame
-	-- only while it's parked: once you ride, the same model moves onto your character
-	local function parkedNow()
-		prompt.Enabled = bike.Parent ~= nil
-			and bike.Parent.Name == "Vehicles"
-			and bike.Parent.Parent == Workspace
-	end
 	parkedNow()
-	bike:GetPropertyChangedSignal("Parent"):Connect(parkedNow)
 	prompt.Triggered:Connect(function()
 		Net.event("VehicleAction"):FireServer("Ride")
 	end)

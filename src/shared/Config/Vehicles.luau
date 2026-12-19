@@ -96,6 +96,10 @@ Vehicles.PARK = {
 	minUpright = 0.9, -- the ground's normal's Y (about 25 degrees of slope at most)
 	headroom = 40, -- studs of open sky above it (indoors has a ceiling)
 	reach = 10, -- studs: how close the player must be to get on a parked vehicle
+	-- (Q-T6, 2026-12-19) studs the ground may be above or below the rider's feet: a curb or a step,
+	-- never a roof, a vehicle or an invisible box (a bike was seen floating where a pickup had been)
+	maxStep = 2,
+	vehicleGap = 0.5, -- studs kept clear of any motor vehicle's box
 }
 
 -- Jobs whose work is done on foot, with the reason the rider is given: dog walks and mowing. Since

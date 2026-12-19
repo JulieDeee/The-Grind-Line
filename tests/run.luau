@@ -4249,6 +4249,10 @@ test("vehicles: who can ride, and when", function()
 	eq(why({ level = 4 }), "Level", "below level 5")
 	eq(why({ loaded = false }), "NotLoaded", "save loading")
 	eq(why({ alive = false }), "Dead", "dead")
+	-- (Q-T6, 2026-12-19) never on the bike while seated: in a pickup it would ride along
+	eq(why({ seated = true }), "Seated", "seated in a vehicle")
+	eq(why({ seated = false }), "ok", "not seated")
+	eq(VehicleRules.message("Seated"), "Get out of the vehicle first", "seated message")
 	eq(why({ onEvent = true }), "Event", "the Running Club is on foot")
 	eq(why({ job = { phase = "Travel" } }), "ok", "riding to a job")
 	eq(why({ job = { phase = "Working" } }), "Working", "off for the work")
@@ -4322,6 +4326,40 @@ test("vehicles: parking only somewhere safe", function()
 	eq(why({ doorDistance = 5 }), "Doorway", "a doorway")
 	eq(why({ inWorkArea = true }), "WorkArea", "someone's work area")
 	eq(why({ blocked = true }), "Blocked", "something in the way")
+	-- (Q-T6, 2026-12-19) a bike was seen floating where a pickup had been: never on, in or under a
+	-- motor vehicle, and only on ground within a step of the rider's feet
+	eq(why({ byVehicle = true }), "Vehicle", "on, in or under a motor vehicle")
+	eq(Vehicles.PARK.maxStep, 2, "a step of 2 at most")
+	eq(why({ step = 1.5 }), "ok", "up a curb")
+	eq(why({ step = -1.5 }), "ok", "down a curb")
+	eq(why({ step = 4.2 }), "Step", "a pickup's bed or a roof")
+	eq(why({ step = -3 }), "Step", "well below the rider")
+	eq(why({ step = nil }), "ok", "no rider to measure from (getting it out)")
+	local fs = require("@lune/fs")
+	local vsrc = fs.readFile("src/server/Services/VehicleService.luau")
+	local dsrc = fs.readFile("src/server/Services/DrivingService.luau")
+	for _, c in
+		{
+			{ vsrc, "seated = humanoid ~= nil and humanoid%.SeatPart ~= nil", "bike: seated from the seat" },
+			{ vsrc, "spot%.step = ground%.Y %- feet", "bike: the step from the rider's feet" },
+			{ vsrc, "spot%.byVehicle = byVehicle%(", "bike: parked clear of motor vehicles" },
+			{
+				vsrc,
+				'elseif sit%.seated then%s+return false, VehicleRules%.message%("Seated"%)',
+				"bike: not brought seated",
+			},
+			{ vsrc, "GetPartBoundsInBox%(box, size %+", "bike: motor vehicles found round the spot" },
+			{ dsrc, 'player:SetAttribute%("Driving", ride%.id%)', "driving: Driving set when seated" },
+			{ dsrc, 'player:SetAttribute%("Driving", nil%)', "driving: Driving cleared on leaving" },
+			{
+				dsrc,
+				"if VehicleService%.isRiding%(player%) then%s+VehicleService%.getOff%(player%)",
+				"driving: bike off first",
+			},
+		}
+	do
+		eq(c[1]:find(c[2]) ~= nil, true, c[3])
+	end
 	-- the places tried: all within the parking ring, the player's right side first
 	local ring = VehicleRules.ring(Vehicles.PARK.nearest, Vehicles.PARK.farthest)
 	eq(#ring >= 36, true, "enough places tried")

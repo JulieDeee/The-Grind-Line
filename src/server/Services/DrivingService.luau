@@ -14,6 +14,10 @@
 --     there. Four times a second the server checks speed, jumps and the map's edge, with generous
 --     margins. It never drags a moving vehicle back: a clear cheat stops and parks it where it is.
 --   * Parked: level on the ground, anchored, nobody's physics.
+--   * Getting in on a bike: the rider gets off first, and the bike parks clear of every motor
+--     vehicle (VehicleService); it never rides along (Q-T6, 2026-12-19). While seated the player's
+--     `Driving` attribute is the vehicle's id (`DrivingSeat` "Driver" or "Passenger"), apart from
+--     the bike's own `Riding`.
 --   * Getting out: beside your door on clear ground, else the other side, else behind or ahead.
 --   * Vehicles pass through people (the "Vehicles" collision group doesn't meet "Players").
 
@@ -522,6 +526,10 @@ function DrivingService.sit(player: Player, ride: Ride, index: number): (boolean
 	seat:Sit(humanoid)
 	seatedIn[player] = ride
 	seatedAt[player] = os.clock()
+	-- (Q-T6, 2026-12-19) what the player is in, apart from the bike's own `Riding`, so diagnostics
+	-- and the client tell a bicycle from a motor vehicle: its library id, and the seat
+	player:SetAttribute("Driving", ride.id)
+	player:SetAttribute("DrivingSeat", if index == 1 then "Driver" else "Passenger")
 	ride.model:AddPersistentPlayer(player)
 	local d = ride.driven
 	MovementService.setVehicleSpeed(player, d.handling.topSpeed, d.limit)
@@ -554,6 +562,8 @@ function DrivingService.leave(player: Player, why: string?)
 	local index = seatIndex(ride, player) or 1
 	seatedIn[player] = nil
 	seatedAt[player] = nil
+	player:SetAttribute("Driving", nil)
+	player:SetAttribute("DrivingSeat", nil)
 	local humanoid, hrp = humanoidOf(player)
 	for _, seat in ride.seats do
 		local weld = seat:FindFirstChild("SeatWeld")

@@ -18,6 +18,7 @@ export type Reason =
 	| "Indoors"
 	| "TooFar"
 	| "NoSpot"
+	| "Seated" -- (Q-T6, 2026-12-19) in a car or any seat: the bike never rides along with a vehicle
 
 -- What the server knows about the player when they ask to ride (or while they ride).
 export type Situation = {
@@ -31,6 +32,7 @@ export type Situation = {
 	-- `rides`: a delivery route (Milestone 7A), ridden all the way: on the bike at every phase
 	job: { phase: string, onFoot: string?, rides: boolean? }?,
 	onEvent: boolean, -- signed in to a community event (gathered or running)
+	seated: boolean?, -- (Q-T6) sitting in a seat: a motor vehicle's, or any other
 }
 
 -- Can the player be on their vehicle now? The order says which reason is given first.
@@ -43,6 +45,8 @@ function VehicleRules.canRide(s: Situation): (boolean, Reason?)
 		return false, "Level"
 	elseif not s.alive then
 		return false, "Dead"
+	elseif s.seated then
+		return false, "Seated"
 	elseif s.onEvent then
 		return false, "Event"
 	elseif s.job and s.job.onFoot then
@@ -68,17 +72,36 @@ export type Spot = {
 	doorDistance: number, -- to the nearest door's middle
 	inWorkArea: boolean, -- inside (or right by) a job's work area
 	blocked: boolean, -- something solid where it would stand
+	-- (Q-T6, 2026-12-19: a bike was seen floating where a pickup had been)
+	step: number?, -- how far the ground there is above (+) or below (-) the rider's feet
+	byVehicle: boolean?, -- within a small gap of a motor vehicle's solid parts (a step check alone
+	-- would still let a bike be left touching one)
 }
 
-export type SpotReason = "NoGround" | "Slope" | "Road" | "Indoors" | "Doorway" | "WorkArea" | "Blocked"
+export type SpotReason =
+	"NoGround"
+	| "Slope"
+	| "Road"
+	| "Indoors"
+	| "Doorway"
+	| "WorkArea"
+	| "Blocked"
+	| "Step"
+	| "Vehicle"
 
-export type ParkRules = { doorClearance: number, minUpright: number }
+-- `maxStep`: the most the ground may be above or below the rider's feet, so a bike is never left
+-- on a roof, a wall, a vehicle or an invisible box, in the air
+export type ParkRules = { doorClearance: number, minUpright: number, maxStep: number? }
 
 -- Is this a safe place to leave a vehicle: outdoors, level, off the road, clear of doors, work
 -- areas and anything solid?
 function VehicleRules.spotOk(spot: Spot, rules: ParkRules): (boolean, SpotReason?)
 	if not spot.ground then
 		return false, "NoGround"
+	elseif spot.byVehicle then
+		return false, "Vehicle"
+	elseif spot.step and rules.maxStep and math.abs(spot.step) > rules.maxStep then
+		return false, "Step"
 	elseif spot.upright < rules.minUpright then
 		return false, "Slope"
 	elseif spot.roofed then
@@ -126,6 +149,7 @@ local MESSAGES: { [string]: string } = {
 	TooFar = "Walk over to your bike to get on",
 	Loaded = "Deliver your packages first",
 	NoSpot = "No room here: try a more open spot",
+	Seated = "Get out of the vehicle first",
 }
 
 function VehicleRules.message(reason: string?): string
