@@ -894,7 +894,8 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   No Studio setting changes this, and copying another creator's meshes into new uploads isn't an
   option. `VK.parkedCar` is written and ready (it merges by look: one `Paint` part, one `Glass`
   part and so on), and works for any car whose meshes the game's owner has rights to. Nothing was
-  built or uploaded.
+  built or uploaded. (Our own cars, section 16, come in a handful of parts already, so they don't
+  need it.)
 - **Decided 2026-12-18: our own sedan and SUV** (option 1, section 16). The choices were:
   1. **Our own sedan and SUV** for the library, made like the other library vehicles (Studio's
      generator, with paint masks), then merged. The best saving, but a new look: pictures for your
@@ -1243,6 +1244,25 @@ finished and optimized, the same process becomes the standard for future vehicle
 **When:** after the Grind Line Test publication (Studio is held until it's done; this slot is
 first in the queue after it). This is the vehicle library's own work, apart from the Westbridge
 gameplay.
+
+**Held, 2026-12-19: Roblox refuses uploads from the account.**
+- **What happened:** the first attempt to generate the six candidates failed. Roblox answered "User
+  is moderated" (HTTP 403). The other departments' uploads failed the same way, and nothing was
+  added to the place.
+- **Until the account is clear:** no uploads, no generating and no imports. Executive Development
+  gives the all-clear.
+- **No interim cars:** none from plain parts (the blocky look you ruled out), and no reuse of the
+  traffic cars' meshes. Those belong to another creator.
+- **Ready for the turn after the all-clear** (in `VehicleKit`, on disk; Studio's copy is updated
+  in that turn):
+  - `VK.carStats` measures each candidate at the library's size: size, scale, wheelbase, track,
+    wheel size, parts and triangles;
+  - `VK.lineUp` sets each kind's three candidates in a row beside today's car and the work pickup,
+    labelled, and gives the camera views: front, rear and three-quarter of the row; then, nose to
+    tail, the side of each and a close-up;
+  - `VK.carPieces`, `VK.carSource`, `VK.car` and `VK.saveCars` build the chosen ones.
+- **Wheels:** the four are told apart by where they are (front is -Z, left is -X), not by the
+  generator's names, so a left and right swapped by the generator can't mirror them.
 
 ### The red paintable day cab (a future asset replacement)
 

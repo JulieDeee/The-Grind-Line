@@ -29,6 +29,10 @@
 --   VK.saveImage(img, name)    sends a picture to the helper (assets/vehicles/<name>.png)
 --   VK.saveMeshes(name, groups)  sends meshes to the helper (assets/vehicles/<name>.glb)
 --   VK.parkedCar(name, ids)   ParkedSedan / ParkedSUV: the traffic cars merged, in two steps
+--   VK.carStats, VK.lineUp, VK.clearLineUp   our own sedan and SUV: the candidates' measurements
+--                              and pictures (the section "Our own sedan and SUV")
+--   VK.carPieces, VK.carSource, VK.car, VK.saveCars   the chosen ones: pieces, original files,
+--                              Sedan / SUV and ParkedSedan / ParkedSUV
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -1622,6 +1626,533 @@ function VK.parkedCar(name, ids)
 	m.Name = name
 	m:SetAttribute("ParkedOf", VK.PARKED[name])
 	return m
+end
+
+-- Our own sedan and SUV (decided 2026-12-18, VEHICLE_LIBRARY.md section 16): the foundation of the
+-- game's passenger cars, in place of the traffic cars' stand-ins (another creator's meshes, which
+-- can't be read or merged). Each is one car from Studio's generator, made in its parts (the
+-- generator's own segmentation, VK.CAR_PARTS), scaled to the size the sites were built for.
+-- Candidates first (the user's rule: at least three looks each, labelled Sedan A, B and C and SUV
+-- A, B and C, chosen by the user):
+--   VK.carStats(kind, gen)     a candidate's measurements at the library's size: its size, scale,
+--                              wheels and triangles (from the meshes)
+--   VK.lineUp(kind, list, at)  the candidates beside today's car and the work pickup, labelled, in
+--                              Workspace.TL_CarCandidates; returns the camera views for pictures
+--   VK.clearLineUp()           removes the line-up (the generated candidates stay where they are)
+-- Then, for the chosen ones (two steps for the paint mask, as VK.maskPieces):
+--   VK.carPieces(VP, kind, gen)        sends the body's paint mask to the helper (Mask<Kind>Body.png)
+--   VK.carPieces(VP, kind, gen, mask)  with the uploaded mask's id, makes the pieces in VP:
+--     <Kind>Body          the paintable body (SurfaceAppearance TintMask; `Finish` "Standard": a
+--                         premium finish later changes its surface maps, never the mesh or the mask)
+--     <Kind>Glass, <Kind>HeadLamps, <Kind>TailLamps
+--     <Kind>Wheel         the front left wheel, placed four times (the right side turned half round),
+--                         so the four draw as one; `WheelStyle` "Standard" (another wheel of the same
+--                         size can take its place later: not built)
+--   VK.carSource(kind, gen)    the original files: assets/vehicles/<Kind>Source.glb and
+--                              <Kind>Texture.png through the helper, and the generated model in
+--                              GrindLineAssets.VehicleSources as <Kind>Generated
+--   VK.car(kind, opts)         Sedan / SUV (a `DriverSeat` point), or with opts.parked the
+--                              ParkedSedan / ParkedSUV (the same parts, no seat point); opts.paint
+--   VK.saveCars(A)             saves Sedan, SUV, ParkedSedan and ParkedSUV into GrindLineAssets
+VK.CAR = {
+	-- the most each may measure (with mirrors), so it fits every place the stand-in does
+	Sedan = { size = V(6.4, 5.1, 15.6), paint = "White" },
+	SUV = { size = V(7.3, 6.5, 15.8), paint = "White" },
+}
+VK.CAR_PARTS = {
+	"body",
+	"windows",
+	"headlights",
+	"taillights",
+	"front left wheel",
+	"front right wheel",
+	"rear left wheel",
+	"rear right wheel",
+}
+
+local function findPart(gen, word)
+	for _, d in gen:GetDescendants() do
+		if d:IsA("MeshPart") and string.find(string.lower(d.Name), word, 1, true) then
+			return d
+		end
+	end
+	return nil
+end
+
+-- A generated part's colour texture: its TextureID, or its SurfaceAppearance's colour map.
+local function texOf(p)
+	local sa = p:FindFirstChildWhichIsA("SurfaceAppearance")
+	if p.TextureID ~= "" then
+		return p.TextureID, sa
+	end
+	return sa and (sa.ColorMapContent.Uri or sa.ColorMap), sa
+end
+
+-- The generated car's frame: from its own space to the car's (its front to -Z, the ground at 0, the
+-- middle over the origin) and one scale for all three axes, the most that keeps it within `size`
+-- (nothing is stretched). The headlights say where its front is.
+local function carFrame(gen, size)
+	local cf, box = gen:GetBoundingBox()
+	local head, tail = findPart(gen, "head"), findPart(gen, "tail")
+	assert(head and tail, "the candidate has no headlights or taillights part (VK.CAR_PARTS)")
+	local f = cf:VectorToObjectSpace(head.Position - tail.Position)
+	local turn
+	if math.abs(f.X) > math.abs(f.Z) then
+		turn = CFrame.Angles(0, if f.X > 0 then math.pi / 2 else -math.pi / 2, 0)
+	else
+		turn = if f.Z > 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
+	end
+	local b = turn:VectorToWorldSpace(box)
+	b = V(math.abs(b.X), math.abs(b.Y), math.abs(b.Z))
+	local k = math.min(size.X / b.X, size.Y / b.Y, size.Z / b.Z)
+	local function place(p)
+		return turn:VectorToWorldSpace(cf:PointToObjectSpace(p)) * k + V(0, b.Y * k / 2, 0)
+	end
+	local function mount(p)
+		return CFrame.new(place(p.Position)) * turn * (cf.Rotation:Inverse() * p.CFrame.Rotation)
+	end
+	return place, mount, k, b * k
+end
+
+-- The four wheels by where they are (the generator's own left and right can be either way round):
+-- front is -Z, left is -X.
+local function carWheels(gen, place)
+	local list = {}
+	for _, d in gen:GetDescendants() do
+		if d:IsA("MeshPart") and string.find(string.lower(d.Name), "wheel", 1, true) then
+			table.insert(list, { part = d, at = place(d.Position) })
+		end
+	end
+	assert(#list == 4, `the candidate has {#list} wheel parts, not 4`)
+	table.sort(list, function(a, b)
+		return a.at.Z < b.at.Z
+	end)
+	local function lr(a, b)
+		if a.at.X < b.at.X then
+			return a, b
+		end
+		return b, a
+	end
+	local fl, fr = lr(list[1], list[2])
+	local rl, rr = lr(list[3], list[4])
+	return { FL = fl, FR = fr, RL = rl, RR = rr }
+end
+
+local function triangles(p)
+	local ok, em = pcall(function()
+		return game:GetService("AssetService"):CreateEditableMeshAsync(Content.fromUri(p.MeshId))
+	end)
+	if not ok then
+		return nil
+	end
+	local n = #em:GetFaces()
+	em:Destroy()
+	return n
+end
+
+function VK.carStats(kind, gen)
+	local place, _, k, size = carFrame(gen, VK.CAR[kind].size)
+	local w = carWheels(gen, place)
+	local parts, tris, texes = 0, 0, {}
+	local per = {}
+	for _, d in gen:GetDescendants() do
+		if d:IsA("MeshPart") then
+			parts += 1
+			local n = triangles(d)
+			tris += n or 0
+			table.insert(per, `{d.Name} {n or "?"}`)
+			local t = texOf(d)
+			if t then
+				texes[t] = true
+			end
+		end
+	end
+	local nTex = 0
+	for _ in texes do
+		nTex += 1
+	end
+	local wheel = w.FL.part
+	return {
+		kind = kind,
+		scale = k,
+		length = size.Z,
+		width = size.X,
+		height = size.Y,
+		wheelbase = ((w.RL.at.Z + w.RR.at.Z) - (w.FL.at.Z + w.FR.at.Z)) / 2,
+		track = ((w.FR.at.X - w.FL.at.X) + (w.RR.at.X - w.RL.at.X)) / 2,
+		wheelDiameter = math.max(wheel.Size.Y, wheel.Size.Z) * k,
+		parts = parts,
+		triangles = tris,
+		textures = nTex,
+		perPart = table.concat(per, ", "),
+	}
+end
+
+-- A copy of a car at `cf` (its pivot on the ground under its middle), scaled to the library's size.
+local function carCopy(kind, gen, cf)
+	local _, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local m = Instance.new("Model")
+	for _, d in gen:GetDescendants() do
+		if d:IsA("MeshPart") then
+			local q = prop(d:Clone())
+			for _, c in q:GetChildren() do
+				if not c:IsA("SurfaceAppearance") then
+					c:Destroy()
+				end
+			end
+			q.Size = d.Size * k
+			q.CFrame = cf * mount(d)
+			q.Parent = m
+		end
+	end
+	return m
+end
+
+local function label(m, text, y)
+	local cf = m:GetBoundingBox()
+	local a = Instance.new("Part")
+	a.Name = "Label"
+	a.Anchored = true
+	a.CanCollide = false
+	a.CanQuery = false
+	a.CanTouch = false
+	a.Transparency = 1
+	a.Size = V(0.2, 0.2, 0.2)
+	a.CFrame = CFrame.new(cf.X, y, cf.Z)
+	a.Parent = m
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromScale(9, 2.2)
+	g.AlwaysOnTop = true
+	g.LightInfluence = 0
+	g.Parent = a
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundColor3 = Color3.fromRGB(24, 26, 30)
+	t.BackgroundTransparency = 0.15
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.TextScaled = true
+	t.FontFace = SANS
+	t.Text = text
+	t.Parent = g
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0.2, 0)
+	c.Parent = t
+end
+
+-- Today's car (the traffic stand-in) and the work pickup, for the pictures: anchored, no scripts.
+local function reference(src, cf)
+	local m = src:Clone()
+	for _, d in m:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Seat") or d:IsA("VehicleSeat") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+		end
+	end
+	-- the traffic cars and the library's face their pivot's look: turned as `cf`, then moved so the
+	-- middle of the box's bottom is on `cf`
+	m:PivotTo(cf)
+	local bcf, size = m:GetBoundingBox()
+	local bottom = bcf.Position - V(0, size.Y / 2, 0)
+	m:PivotTo(m:GetPivot() + (cf.Position - bottom))
+	return m
+end
+
+-- The line-up: `list` = { { name = "Sedan A", gen = <generated model> }, ... }; `at` is the ground
+-- point (a CFrame: its look is the cars' front) at the row's middle. Two layouts, both returned as
+-- camera views ({ name, camera = { x, y, z }, look = { x, y, z } }):
+--   layout "row" (the default): side by side, 11 apart, for the front, rear and three-quarter views
+--   layout "column": nose to tail, 21 apart, turned to face along the line, for the side views and
+--   each car's own three-quarter close-up
+function VK.lineUp(kind, list, at, layout)
+	VK.clearLineUp()
+	local folder = Instance.new("Folder")
+	folder.Name = "TL_CarCandidates"
+	local RS = game:GetService("ReplicatedStorage")
+	local A = game:GetService("ServerStorage"):WaitForChild("GrindLineAssets")
+	local cars = {}
+	for _, c in list do
+		table.insert(cars, { name = c.name, make = function(cf)
+			return carCopy(kind, c.gen, cf)
+		end })
+	end
+	local today = RS:FindFirstChild("Vehicles") and RS.Vehicles:FindFirstChild(kind)
+	if today then
+		table.insert(cars, { name = `Today's {string.lower(kind) == "suv" and "SUV" or "sedan"}`, make = function(cf)
+			return reference(today, cf)
+		end })
+	end
+	if A:FindFirstChild("WorkPickup") then
+		table.insert(cars, { name = "Work pickup", make = function(cf)
+			return reference(A.WorkPickup, cf)
+		end, gap = 3 })
+	end
+	local column = layout == "column"
+	local n = #cars
+	local views = {}
+	local function v(name, cam, look)
+		table.insert(views, { name = name, camera = { cam.X, cam.Y, cam.Z }, look = { look.X, look.Y, look.Z } })
+	end
+	if not column then
+		local gap = 11
+		for i, c in cars do
+			local x = (i - (n + 1) / 2) * gap + (c.gap or 0)
+			local m = c.make(at * CFrame.new(x, 0, 0))
+			m.Name = c.name
+			label(m, c.name, at.Y + 9.5)
+			m.Parent = folder
+		end
+		local mid = at.Position + V(0, 2.6, 0)
+		local half = n * gap / 2 + 3
+		local d = half / 1.165 * 1.1 -- (the viewport shows about 49 degrees either side)
+		v("front", at:PointToWorldSpace(V(0, 5, -d)), mid)
+		v("rear", at:PointToWorldSpace(V(0, 5, d)), mid)
+		v("three-quarter front", at:PointToWorldSpace(V(-d * 0.55, 7, -d * 0.85)), mid)
+		v("three-quarter rear", at:PointToWorldSpace(V(d * 0.55, 7, d * 0.85)), mid)
+	else
+		-- each car faces along the line (-X in `at`'s frame), the driver's side toward +Z
+		local face = at * CFrame.Angles(0, math.pi / 2, 0)
+		local step = 21
+		local x0 = -(n - 1) * step / 2
+		for i, c in cars do
+			local x = x0 + (i - 1) * step
+			local cf = face + at:VectorToWorldSpace(V(x, 0, 0))
+			local m = c.make(cf)
+			m.Name = c.name
+			label(m, c.name, at.Y + 9.5)
+			m.Parent = folder
+			local centre = cf.Position + V(0, 2.6, 0)
+			v(`{c.name}: three-quarter`, centre + at:VectorToWorldSpace(V(-10, 3.5, 11)), centre)
+			v(`{c.name}: side`, centre + at:VectorToWorldSpace(V(0, 1.5, 15)), centre)
+		end
+		local half = (n - 1) * step / 2 + 11
+		v("side, all", at:PointToWorldSpace(V(0, 5, half / 1.165 * 1.05)), at.Position + V(0, 2.6, 0))
+	end
+	folder.Parent = workspace
+	return views
+end
+
+function VK.clearLineUp()
+	local old = workspace:FindFirstChild("TL_CarCandidates")
+	if old then
+		old:Destroy()
+	end
+end
+
+-- Makes the pieces in VP from the chosen generated car (see above).
+function VK.carPieces(VP, kind, gen, mask, boxes)
+	local place, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local body = findPart(gen, "body")
+	local bodyTex, bodySA = texOf(body)
+	if not mask then
+		local img = VK.paintMask(body.MeshId, bodyTex, body.Size * k / body.MeshSize, mount(body), boxes or {})
+		local answer = VK.saveImage(img, `Mask{kind}Body`)
+		img:Destroy()
+		return answer
+	end
+	local made = {}
+	local function keep(p, name)
+		local q = prop(p:Clone())
+		q.Name = kind .. name
+		q.Size = p.Size * k
+		q.CFrame = mount(p)
+		q.CastShadow = true
+		q:SetAttribute("Mount", q.CFrame)
+		local old = VP:FindFirstChild(q.Name)
+		if old then
+			old:Destroy()
+		end
+		q.Parent = VP
+		made[#made + 1] = q
+		return q
+	end
+	local b = keep(body, "Body")
+	b:SetAttribute("Paint", true)
+	b:SetAttribute("Mesh", body.MeshId)
+	b:SetAttribute("Texture", bodyTex)
+	b:SetAttribute("PaintMask", mask)
+	b:SetAttribute("Finish", "Standard")
+	for _, d in b:GetChildren() do
+		if d:IsA("SurfaceAppearance") then
+			d:Destroy()
+		end
+	end
+	b.TextureID = ""
+	local sa = if bodySA then bodySA:Clone() else Instance.new("SurfaceAppearance")
+	sa.AlphaMode = Enum.AlphaMode.TintMask
+	sa.ColorMapContent = Content.fromUri(mask)
+	sa.Parent = b
+	keep(findPart(gen, "window"), "Glass")
+	keep(findPart(gen, "headlight"), "HeadLamps")
+	keep(findPart(gen, "taillight"), "TailLamps")
+	local w4 = carWheels(gen, place)
+	local w = keep(w4.FL.part, "Wheel")
+	w:SetAttribute("Hub", w4.FL.at)
+	w:SetAttribute("WheelStyle", "Standard")
+	w:SetAttribute("WheelWidth", w.Size.X)
+	b:SetAttribute("FrontAxle", (w4.FL.at.Z + w4.FR.at.Z) / 2)
+	b:SetAttribute("RearAxle", (w4.RL.at.Z + w4.RR.at.Z) / 2)
+	b:SetAttribute("TrackFront", (w4.FR.at.X - w4.FL.at.X) / 2)
+	b:SetAttribute("TrackRear", (w4.RR.at.X - w4.RL.at.X) / 2)
+	b:SetAttribute("WheelRadius", math.max(w.Size.Y, w.Size.Z) / 2)
+	-- the body's width without its mirrors: its widest point below them (under 45% of its height)
+	local em = game:GetService("AssetService"):CreateEditableMeshAsync(Content.fromUri(body.MeshId))
+	local lo3, hi3 = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, v in em:GetVertices() do
+		local p = em:GetPosition(v)
+		lo3, hi3 = lo3:Min(p), hi3:Max(p)
+	end
+	local c, sc, mcf = (lo3 + hi3) / 2, b.Size / (hi3 - lo3), b.CFrame
+	local top, half, pts = 0, 0, {}
+	for _, v in em:GetVertices() do
+		local p = mcf * ((em:GetPosition(v) - c) * sc)
+		pts[#pts + 1] = p
+		top = math.max(top, p.Y)
+	end
+	for _, p in pts do
+		if p.Y < top * 0.45 then
+			half = math.max(half, math.abs(p.X))
+		end
+	end
+	em:Destroy()
+	b:SetAttribute("Width", 2 * half)
+	return made
+end
+
+-- The chosen car's original files (see above).
+function VK.carSource(kind, gen)
+	local AS = game:GetService("AssetService")
+	local _, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local groups, ems, texes, sent = {}, {}, {}, {}
+	for _, d in gen:GetDescendants() do
+		if d:IsA("MeshPart") then
+			local em = AS:CreateEditableMeshAsync(Content.fromUri(d.MeshId))
+			ems[#ems + 1] = em
+			local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+			for _, v in em:GetVertices() do
+				local p = em:GetPosition(v)
+				lo, hi = lo:Min(p), hi:Max(p)
+			end
+			table.insert(groups, { name = d.Name, pieces = { { em = em, scale = d.Size * k / (hi - lo), cf = mount(d), origin = (lo + hi) / 2 } } })
+			local t = texOf(d)
+			if t and not texes[t] then
+				texes[t] = true
+				local img = AS:CreateEditableImageAsync(Content.fromUri(t))
+				local n = `{kind}Texture` .. (if #sent > 0 then tostring(#sent + 1) else "")
+				sent[#sent + 1] = `{n}.png: ` .. VK.saveImage(img, n)
+				img:Destroy()
+			end
+		end
+	end
+	local _, answer = VK.saveMeshes(kind .. "Source", groups)
+	for _, em in ems do
+		em:Destroy()
+	end
+	table.insert(sent, 1, `{kind}Source.glb: {answer}`)
+	local A = game:GetService("ServerStorage"):WaitForChild("GrindLineAssets")
+	local folder = A:FindFirstChild("VehicleSources") or Instance.new("Folder")
+	folder.Name = "VehicleSources"
+	folder.Parent = A
+	local keepGen = gen:Clone()
+	keepGen.Name = kind .. "Generated"
+	local old = folder:FindFirstChild(keepGen.Name)
+	if old then
+		old:Destroy()
+	end
+	keepGen.Parent = folder
+	return table.concat(sent, "\n")
+end
+
+-- A sedan or an SUV from its pieces, at the origin, its front to -Z, as every library vehicle.
+function VK.car(kind, opts)
+	opts = opts or {}
+	local P = pieces()
+	local m = Instance.new("Model")
+	m.Name = (if opts.parked then "Parked" else "") .. kind
+	local body
+	for _, n in { "Body", "Glass", "HeadLamps", "TailLamps" } do
+		local q = prop(P[kind .. n]:Clone())
+		q.Name = n
+		q.CFrame = q:GetAttribute("Mount")
+		q:SetAttribute("Mount", nil)
+		q.Parent = m
+		if n == "Body" then
+			body = q
+		end
+	end
+	local src = P[kind .. "Wheel"]
+	local hub = src:GetAttribute("Hub")
+	local rel = CFrame.new(hub):ToObjectSpace(src:GetAttribute("Mount"))
+	local r = body:GetAttribute("WheelRadius")
+	local axles = {
+		{ "Steer", body:GetAttribute("FrontAxle"), body:GetAttribute("TrackFront") },
+		{ "Drive", body:GetAttribute("RearAxle"), body:GetAttribute("TrackRear") },
+	}
+	for _, a in axles do
+		for _, s in { { "L", -1 }, { "R", 1 } } do
+			local q = prop(src:Clone())
+			q.Name = a[1] .. "Wheel" .. s[1]
+			local h = CFrame.new(s[2] * a[3], hub.Y, a[2])
+			q.CFrame = if s[2] < 0 then h * rel else h * CFrame.Angles(0, math.pi, 0) * rel
+			q:SetAttribute("Mount", nil)
+			q:SetAttribute("Hub", nil)
+			q:SetAttribute("Axle", a[1])
+			q:SetAttribute("Side", s[1])
+			q:SetAttribute("WheelRadius", r)
+			q:SetAttribute("HubPoint", h.Position) -- (for a wheel swap later)
+			q.Parent = m
+		end
+	end
+	-- the collision boxes: the body to the waist, the cabin above it
+	local cf, size = m:GetBoundingBox()
+	local lo, hi = cf.Position - size / 2, cf.Position + size / 2
+	local glass = m.Glass
+	local gl, gh = glass.Position - glass.Size / 2, glass.Position + glass.Size / 2
+	local bodyW = body:GetAttribute("Width") or (size.X - 0.6)
+	local col = collider(m, "BodyCollider", -bodyW / 2 + 0.05, bodyW / 2 - 0.05, 0.45, gl.Y, lo.Z + 0.05, hi.Z - 0.05)
+	collider(m, "CabinCollider", gl.X + 0.1, gh.X - 0.1, gl.Y, hi.Y - 0.05, gl.Z + 0.2, gh.Z - 0.2)
+	if not opts.parked then
+		-- the driver's hip point: left side, behind the windscreen's foot (set properly when driving
+		-- this car is approved)
+		attach(col, "DriverSeat", CFrame.new(-bodyW * 0.2, gl.Y - 0.9, gl.Z + (gh.Z - gl.Z) * 0.42))
+	end
+	m.WorldPivot = CFrame.new()
+	local wb = axles[2][2] - axles[1][2]
+	setAll(m, {
+		Length = size.Z,
+		Width = bodyW,
+		WidthMirrors = size.X,
+		Height = size.Y,
+		Wheelbase = wb,
+		FrontOverhang = axles[1][2] - lo.Z,
+		RearOverhang = hi.Z - axles[2][2],
+		WheelRadius = r,
+		TurnRadius = math.sqrt(wb * wb + (wb / math.tan(math.rad(36)) + axles[1][3]) ^ 2),
+		Class = "None",
+		LibraryKind = kind,
+		Livery = "None",
+		Operational = false,
+		Parked = opts.parked or nil,
+		ParkedOf = if opts.parked then kind else nil,
+	})
+	VK.paint(m, opts.paint or VK.CAR[kind].paint)
+	return m
+end
+
+function VK.saveCars(A)
+	for _, kind in { "Sedan", "SUV" } do
+		for _, parked in { false, true } do
+			local m = VK.car(kind, { parked = parked })
+			local old = A:FindFirstChild(m.Name)
+			if old then
+				old:Destroy()
+			end
+			m.Parent = A
+		end
+	end
 end
 
 -- Saves the base models into the asset store (A = ServerStorage.GrindLineAssets).
