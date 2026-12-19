@@ -54,7 +54,7 @@ separately from Levels 11 and 12. The check is in
   save, a resend, two at once, and leaving partway. They go into Studio at Gameplay's next turn.
 - **Not resolved until the Studio rows pass, then yours.** No publication is authorized by it.
 
-## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; only the 2-player run and your phone are left
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; one older passenger bug (M4) needs your call, then your phone
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
@@ -90,40 +90,46 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   - **Your own save** is never touched in Studio, and is checked unchanged on the phone.
 - **Before any publication,** T&L reports the cause, the fix and the results. All three are now
   reported.
-- **Not resolved until the Studio retest passes** (your direction). Every one-player Studio row
-  now passes or is explained, on the desktop and the phone emulator, as an existing player with
-  the player's attributes full. That includes the recheck after the last two driving fixes (T&L,
-  2026-12-19 late). Still to run:
-  - **in Studio:** the 2-player run (M1–M8). Studio is held for it. You press Start, and T&L drives
-    both players; Executive Development has your steps;
-  - **on your phone,** after you publish: real touch (H1–H5, and U4, which needs two fingers),
-    rejoining on your real save (R3–R5, I2), and a job with a Professional tool (O3).
+- **Not resolved until the Studio retest passes** (your direction). Every Studio row now passes or
+  is explained, as an existing player with the player's attributes full, **except M4** (the
+  2-player run, 2026-12-19 late, which you started).
+  - **M4: a passenger can get out while the pickup is moving.** It's older than version 87 (there
+    since M0/M1, 12-18), and only testers drive today.
+  - **Your call:** fix it before the repair is published, or publish with it open. T&L has
+    proposed a small server check. QA recommends fixing it first, then running M4 again.
+  - **Then, on your phone after you publish:** real touch (H1–H5, and U4, which needs two
+    fingers), rejoining on your real save (R3–R5, I2), a job with a Professional tool (O3), and
+    the passenger's view and the wheels (M4, M6).
 
   Then it's resolved.
-- **Three small findings from the retest** (details in the retest):
+- **Five small findings from the retest** (details in the retest):
   - ✅ getting into the pickup from the bike now tells you when the bike goes back to the Garage
-    (you approved it; T&L, c575e8d, in Studio, rechecked on the emulator);
+    (you approved it; T&L, c575e8d, in Studio, rechecked);
   - testers only: on an iPhone in landscape, "Test saves" covered the drive Reset button. Gameplay
     has fixed it (hidden while you're in a vehicle), in Studio. A look in a real seat is still to
-    do, in the 2-player run or on your phone;
+    do, on your phone;
   - ✅ QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
-    T&L now sets it last, in a pcall (78b515c, in Studio, rechecked).
+    T&L now sets it last, in a pcall (78b515c, in Studio, rechecked);
+  - ❌ a passenger can get out while moving (M4, above);
+  - the bike button stays "Get off" after getting into the pickup from the bike, until tapped.
+    New with version 87's bike change, testers only; T&L has proposed a fix (your call). New row
+    E8 checks it.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
 | Item | Desktop | Emulator | 2 players | Your phone |
 |---|---|---|---|---|
-| Existing ownership and equipment (S1–S2, O1–O4) | ✅ (O3 partly: a job is for the phone) | – (desktop stands) | ⏳ | ⏳ |
-| The bicycle: ride, bring, store, retrieve (B1–B6) | ✅ | – (rode and got off) | ⏳ | ⏳ |
-| The pickup: spawn, reset, remove, sites (P1–P6) | ✅ (P6 corrected: an obstacle is your own pickup) | ✅ P1–P5 | ⏳ | ⏳ |
-| Getting in and out, with the causes (E1–E7) | ✅ | ✅ E1–E6 (E2: finding 1) | ⏳ | ⏳ |
-| Steering, gas, brake, reversing (C1–C6) | ✅ C2–C6 | ✅ C1, C3–C5 | ⏳ | ⏳ |
-| Unexpected steering, sudden direction changes (U1–U7) | ✅ U1–U3, U6, U7 | ✅ U5 | ⏳ | ⏳ (with U4) |
-| Driving while using the phone (F1–F5) | ✅ | – (desktop stands) | ⏳ | ⏳ |
-| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1–R2 | – (desktop stands) | ⏳ | ⏳ |
-| Multiplayer driving (M1–M8) | – | – | ⏳ | ⏳ |
+| Existing ownership and equipment (S1–S2, O1–O4) | ✅ (O3 partly: a job is for the phone) | – (desktop stands) | – (desktop stands) | ⏳ |
+| The bicycle: ride, bring, store, retrieve (B1–B6) | ✅ | – (rode and got off) | – (desktop stands) | ⏳ |
+| The pickup: spawn, reset, remove, sites (P1–P6) | ✅ (P6 corrected: an obstacle is your own pickup) | ✅ P1–P5 | – (desktop stands) | ⏳ |
+| Getting in and out, with the causes (E1–E8) | ✅ E1–E7; E8 ⏳ (new) | ✅ E1–E6 (E2: finding 1) | – (desktop stands) | ⏳ |
+| Steering, gas, brake, reversing (C1–C6) | ✅ C2–C6 | ✅ C1, C3–C5 | – (desktop stands) | ⏳ |
+| Unexpected steering, sudden direction changes (U1–U7) | ✅ U1–U3, U6, U7 | ✅ U5 | – (desktop stands) | ⏳ (with U4) |
+| Driving while using the phone (F1–F5) | ✅ | – (desktop stands) | – (desktop stands) | ⏳ |
+| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1–R2 | – (desktop stands) | – (desktop stands) | ⏳ |
+| Multiplayer driving (M1–M8) | – | – | ✅ M1–M3, M5–M8; ❌ M4 | ⏳ |
 | Real touch on your phone (H1–H5) | – | – | – | ⏳ |
-| Your save kept safe (I1–I3) | ✅ I1; I3: no driving errors (L3's `Equip_` refusals are tracked in L3) | ✅ I1 | ⏳ | ⏳ |
+| Your save kept safe (I1–I3) | ✅ I1; I3: no driving errors (L3's `Equip_` refusals are tracked in L3) | ✅ I1 | ✅ I1 (both players) | ⏳ |
 
 ## Every playtest, in Studio or published: the three log checks (from 2026-12-19)
 

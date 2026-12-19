@@ -1,15 +1,19 @@
 # Driving regression: can't get out, no gas or brake (2026-12-19)
 
-**Status: ❌ OPEN: the cause is found and fixed in Studio, and every one-player Studio row passes
-or is explained** (as an existing player, with the player's attributes full), including the
-recheck after the last two driving fixes (T&L, Slot 1a, 2026-12-19 late). Still to run:
-- in Studio: the 2-player run (M1–M8). Studio is held for it. You press Start, and T&L drives both
-  players; Executive Development has your steps;
-- your phone, once you publish the fix: real touch (H1–H5 and U4), rejoining on your real save
+**Status: ❌ OPEN: the cause is found and fixed in Studio. Every Studio row passes or is explained
+except M4** (as an existing player, with the player's attributes full; the 2-player run, 2026-12-19
+late).
+- **M4 failed:** a passenger can get out while the pickup is moving. That's an older bug, there
+  since the pickup first drove (M0/M1, 12-18), not version 87's. Only testers drive today.
+  - **Your call:** fix it before the repair is published (T&L has proposed a small server check,
+    and M4 is run again), or publish the repair with it open, as a known testers-only bug.
+  - QA recommends fixing it first. It's small, it's in getting out, which is what this repair is
+    about, and it doesn't change how the pickup drives.
+- **Your phone, once you publish the fix:** real touch (H1–H5 and U4), rejoining on your real save
   (R3–R5, I2), a job with a Professional tool (O3), and the rows marked "all".
 
-Three small findings came out of the retest. Two are fixed and rechecked in Studio; the third is
-in Studio and waits for a look in a real seat (see "Findings" below).
+Five small findings came out of the retest (see "Findings" below). Two are fixed and rechecked in
+Studio, one is in Studio waiting for a look in a real seat, and two have fixes proposed.
 
 T&L's fix is 32f3b1f, plus 51598f9 for a second, older bug. Neither is published yet. Found by you
 in a playtest on 2026-12-19. It isn't yet known whether that was on your phone (Grind Line Test
@@ -253,6 +257,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | E5 | all | Get back in, then out again, five times | The same every time, with nothing left behind: no stuck seat, no duplicate controls |
 | E6 | all | **The cause:** reverse at full reverse speed, then tap Get out (desktop: F) | It stops within about a second, without lurching forward, and you're out beside the door |
 | E7 | all | Reverse slowly, tap Get out, then press Gas straight away | It still stops and you get out. Nothing is left held |
+| E8 | all | Get into the pickup from the bike (E2), then look at the bike button, and again after getting out | The bike button says Ride (not "Get off"), whether the bike parked nearby or went back to the Garage. Tapping it does what it says (finding 5) |
 
 ### Steering, acceleration, braking and reversing
 
@@ -305,7 +310,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | M2 | 2P | Player 1 says yes | Player 2 is in the passenger seat and sees only Get out (desktop: F) |
 | M3 | 2P | Player 1 says no to another request | Player 2 sees "… said no this time" |
 | M4 | 2P | Player 1 drives with player 2 aboard | Player 2's view follows smoothly. Both get out cleanly when stopped. Player 2 moving: "Wait until it stops" |
-| M5 | 2P | Player 2 tries the driver's door | "Only its owner drives it" |
+| M5 | 2P | Player 2 goes to the driver's door | Player 2 sees no Drive prompt there (it shows to the owner only, since M0/M1); the other doors say Get in. Player 2 can't drive it. ("Only its owner drives it" is the server's backstop, not reached in normal play.) |
 | M6 | 2P | Player 2 watches player 1 drive past, then stands in its way | Smooth, with the wheels turning, the lamps and the horn. It passes through player 2 without pushing them |
 | M7 | 2P | Both ride bikes side by side, then one gets into the pickup from the bike | Both bikes ride normally. The bike left behind parks on the ground |
 | M8 | 2P | Player 1 gets out while player 2 is a passenger | The pickup parks. Player 2 can get out with Get out |
@@ -355,20 +360,24 @@ opening while rolling. The other rows run the same server and driving code as th
 desktop result stands for them in Studio. Your phone run checks every row marked "all" again, on a
 real phone.
 
+**QA's call on the 2-player run.** It ran the M rows, the ones that need two players, and I1
+for both saves. The other groups' 2-player cells stand on the desktop result, for the same reason:
+the same code, and your phone run repeats them.
+
 | Group | Desktop | Emulator | 2 players | Phone (Grind Line Test, version …) | Notes |
 |---|---|---|---|---|---|
-| S1–S2, O1–O4 Ownership | ✅ S1, S2, O1, O2, O4; O3 partly | – (desktop stands) | ⏳ | ⏳ | **S2:** every row played with the attributes full. The screen's own `DrivingRole` write went through each time (the controls came up), so the screen didn't refuse it. In Slot 1a, after 78b515c, both sides were filled: the server refused after 21 more, and the screen's copy never refused (200 attributes). Everything still worked. **O:** the bike kept its basket and panniers (capacity 4) through riding, getting in, resetting and riding again; the outfit stayed at 7 pieces. **O3:** the Professional tools stayed equipped after driving; doing a job with one is for the phone run |
-| B1–B6 The bicycle | ✅ | – (rode and got off on the first run) | ⏳ | ⏳ | Get off: parked upright on the ground. Bring here: parked 5 studs away, on the ground. B6: "Get out of the vehicle first" |
-| P1–P6 The pickup | ✅ | ✅ P1–P5 | ⏳ | ⏳ | The old pickup went when a new one spawned, and getting into the new one worked. Sites: Maplewood, LoopWest, the Boulevard. **P6:** parking and clearing work, and an obstacle can be driven by its owner, as the panel was built (the row is corrected) |
-| E1–E7 In and out | ✅ | ✅ E1–E6 | ⏳ | ⏳ | E1 failed before the fix, on this save, and passed after. Slot 1a: E1 and E3 again on both, and E2 twice on the emulator, with the Garage message (finding 1). E6: stopped and out within 1 s. E7: at −12 and −4.8, nothing left held. **E2 on the emulator:** the bike went back to the Garage, because the road beside the door isn't a safe spot (Q-T6, as intended). But the message saying so is dropped (finding 1) |
-| C1–C6 Driving | ✅ C2–C6 | ✅ C1, C3–C5 | ⏳ | ⏳ (C1 with a screenshot) | Pulled away to 43 studs/s; braked to a stop in a straight line; reversed at 12; out of reverse with Gas, smoothly. C6: H, L, Q, E, X and R. **C1 for testers:** "Test saves" covers the drive Reset button on the iPhone in landscape (finding 2) |
-| U1–U7 Unexpected steering | ✅ U1–U3, U6, U7 | ✅ U5 | ⏳ | ⏳ (with U4) | U1: straight, 0.5° in 1.2 s. U2: no spin or snap, upright 0.994 or more. U3: no jump. U6: at 50 studs/s over three curbs and two junctions, the heading moved 0.33° at most and it drifted 0.46 studs. U7: corrections 0, server stops 0, control fixes 0, stalls 4 at 6 fps. U5: the heading never moved. U4 needs two fingers: phone only |
-| F1–F5 The phone | ✅ | – (desktop stands; the phone run checks the strip on a phone screen) | ⏳ | ⏳ | F3: no change to money. F4: the phone opened with P mid-drive and closed, and the controls still worked |
-| R1–R2 Reset | ✅ | – (desktop stands) | ⏳ | ⏳ | R2: the bike was still owned and fitted. Ride is refused indoors ("Step outside", by design) and works outside |
+| S1–S2, O1–O4 Ownership | ✅ S1, S2, O1, O2, O4; O3 partly | – (desktop stands) | – (desktop stands) | ⏳ | **S2:** every row played with the attributes full. The screen's own `DrivingRole` write went through each time (the controls came up), so the screen didn't refuse it. In Slot 1a, after 78b515c, both sides were filled: the server refused after 21 more, and the screen's copy never refused (200 attributes). Everything still worked. **O:** the bike kept its basket and panniers (capacity 4) through riding, getting in, resetting and riding again; the outfit stayed at 7 pieces. **O3:** the Professional tools stayed equipped after driving; doing a job with one is for the phone run |
+| B1–B6 The bicycle | ✅ | – (rode and got off on the first run) | – (desktop stands) | ⏳ | Get off: parked upright on the ground. Bring here: parked 5 studs away, on the ground. B6: "Get out of the vehicle first" |
+| P1–P6 The pickup | ✅ | ✅ P1–P5 | – (desktop stands) | ⏳ | The old pickup went when a new one spawned, and getting into the new one worked. Sites: Maplewood, LoopWest, the Boulevard. **P6:** parking and clearing work, and an obstacle can be driven by its owner, as the panel was built (the row is corrected) |
+| E1–E8 In and out | ✅ E1–E7; E8 ⏳ (new) | ✅ E1–E6 | – (desktop stands) | ⏳ | E1 failed before the fix, on this save, and passed after. Slot 1a: E1 and E3 again on both, and E2 twice on the emulator, with the Garage message (finding 1). E6: stopped and out within 1 s. E7: at −12 and −4.8, nothing left held. **E2 on the emulator:** the bike went back to the Garage, because the road beside the door isn't a safe spot (Q-T6, as intended). But the message saying so is dropped (finding 1) |
+| C1–C6 Driving | ✅ C2–C6 | ✅ C1, C3–C5 | – (desktop stands) | ⏳ (C1 with a screenshot) | Pulled away to 43 studs/s; braked to a stop in a straight line; reversed at 12; out of reverse with Gas, smoothly. C6: H, L, Q, E, X and R. **C1 for testers:** "Test saves" covers the drive Reset button on the iPhone in landscape (finding 2) |
+| U1–U7 Unexpected steering | ✅ U1–U3, U6, U7 | ✅ U5 | – (desktop stands) | ⏳ (with U4) | U1: straight, 0.5° in 1.2 s. U2: no spin or snap, upright 0.994 or more. U3: no jump. U6: at 50 studs/s over three curbs and two junctions, the heading moved 0.33° at most and it drifted 0.46 studs. U7: corrections 0, server stops 0, control fixes 0, stalls 4 at 6 fps. U5: the heading never moved. U4 needs two fingers: phone only |
+| F1–F5 The phone | ✅ | – (desktop stands; the phone run checks the strip on a phone screen) | – (desktop stands) | ⏳ | F3: no change to money. F4: the phone opened with P mid-drive and closed, and the controls still worked |
+| R1–R2 Reset | ✅ | – (desktop stands) | – (desktop stands) | ⏳ | R2: the bike was still owned and fitted. Ride is refused indoors ("Step outside", by design) and works outside |
 | R3–R5 Rejoin | – | – | – | ⏳ | |
-| M1–M8 Multiplayer | – | – | ⏳ | ⏳ | Needs you to press Start |
+| M1–M8 Multiplayer | – | – | ✅ M1–M3, M5–M8; ❌ M4 | ⏳ | M4: Player 2 got out at over 6 studs/s with no "Wait until it stops" (finding 4). M5 as corrected. M6: the lamp, the horn on Player 2's screen, and driven through Player 2 without moving them (wheels not measured). M7: the bike parked on the sidewalk once, went to the Garage with its message once, then the bike button stayed "Get off" (finding 5). M8: the pickup parked, then Player 2 got out |
 | H1–H5 Real touch | – | – | – | ⏳ | |
-| I1–I3 Your save | ✅ I1; I3 ✅ for driving | ✅ I1 | ⏳ | ⏳ | I1, at the end of the third run: Level 10, $5,000, 1,345 XP, 0 stars, the same 13 items owned and 14 equipped, 7 pieces worn, and the bike still fitted. Studio never touched your save. **I3:** no driving errors. But Inventory's `Equip_` writes are refused at the limit (master checklist L3), which is tracked there with Executive Development for every department. This regression doesn't wait on it |
+| I1–I3 Your save | ✅ I1; I3 ✅ for driving | ✅ I1 | ✅ I1 (both players) | ⏳ | I1, at the end of the third run: Level 10, $5,000, 1,345 XP, 0 stars, the same 13 items owned and 14 equipped, 7 pieces worn, and the bike still fitted. Studio never touched your save. **I3:** no driving errors. But Inventory's `Equip_` writes are refused at the limit (master checklist L3), which is tracked there with Executive Development for every department. This regression doesn't wait on it |
 
 **Next in Studio:**
 1. ✅ **The recheck after 78b515c and c575e8d** (T&L, Slot 1a, 2026-12-19 late; Studio = disk for
@@ -385,10 +394,18 @@ real phone.
    - **I1:** unchanged on both runs. **Logs:** no driving, bike or attribute warnings or errors.
    - **Not reported:** finding 2's look in a real seat (no Test saves button while seated). It
      can be done in the 2-player run or on your phone.
-2. **The 2-player run (M1–M8).** You press Start (Test → Clients and Servers, 2 players), and T&L
-   drives both.
+2. **The 2-player run (M1–M8)** (2026-12-19 late; you started it, T&L drove both windows; both
+   players set up as in S1; the windows ran at 2–6 frames a second):
+   - ✅ M1, M2, M3, M6, M7 and M8. M5 as corrected: the driver's door shows Drive only to its
+     owner.
+   - ❌ **M4:** finding 4.
+   - **Left for your phone:** the passenger's view following smoothly (M4) and the wheels turning
+     (M6). Neither can be judged at 2–6 frames a second.
+   - **I1:** both saves unchanged, with no driving, bike or attribute warnings.
+3. **When findings 4 and 5 are fixed** (if you approve): M4 again in a 2-player run (you press
+   Start), and E8 on the desktop.
 
-After it, it's "fixed in Studio, waiting for the phone".
+After that, it's "fixed in Studio, waiting for the phone".
 
 ## Findings from the retest
 
@@ -397,5 +414,13 @@ After it, it's "fixed in Studio, waiting for the phone".
 | 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ✅ Approved by you (2026-12-19, late). Fixed in Studio (c575e8d; QA read it): getting in from the bike passes on the bike's message. E2 passed twice on the emulator, with "No room to park here: it's back in the Garage" where nowhere was safe |
 | 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | ✅ Fixed in Studio (78b515c; QA read it) and rechecked ("Next in Studio", step 1). The screen's copy turned out never to apply the limit, so this write couldn't have failed; the guard stays as insurance |
 | 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | **In Studio** (Gameplay, 2026-12-19 late: TesterController, blob a33651d21f75; on main in 91c0d94; QA read it), waiting for Executive Development's next save. Gameplay checked it in Play by setting DrivingRole by hand, not in a real seat. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
+| 4 | **A passenger can get out while the pickup is moving** (M4). Only the passenger's own screen checks the speed before asking to get out, and on a laggy screen the pickup's speed can read 0 while it moves. The server doesn't check again. There since the pickup first drove (M0/M1, 12-18), not version 87's. Only testers drive today | T&L (a server check proposed to Executive Development) | ⏳ Your call: fix before publishing, or publish with it open (QA recommends fixing it first). Then M4 again in a 2-player run |
+| 5 | **The bike button stays "Get off" after getting into the pickup from the bike** (M7), until tapped. Getting in parks the bike or sends it to the Garage, but doesn't tell the screen. New with version 87's bike change (Q-T6, a3cc09c). Testers only today | T&L (fix proposed) | ⏳ Your call. Then E8 |
+
+**Seen in the 2-player run, not driving faults** (for later):
+- riding up to the driver's door once offered the rear door's Get in, though the driver's door was
+  nearer;
+- an open chat bar covers the top of the bike button;
+- in Studio only, the DEV panel covers the ride request card's Allow button.
 
 Write the failing row's number and what happened in Notes.
