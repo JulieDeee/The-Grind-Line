@@ -206,6 +206,29 @@ do
 		print(string.format("home %s: front yard %.1f to the sidewalk, driveway %.1f long", h.id, h.yard, h.reach))
 	end
 	print("home bounding-box overlaps:", clashes)
+
+	-- Ask C's kerb cuts, for World Development: where each driveway's middle line meets the
+	-- asphalt's edge, the driveway's width (10), the cut (the driveway plus 1 each side, 12) and how
+	-- long the cut is along the kerb (longer where the driveway meets the crescent at an angle).
+	print("| Home | Driveway meets the asphalt at (x, z) | Driveway runs toward | Angle off square | Cut along the kerb |")
+	print("|---|---|---|---|---|")
+	for _, h in HOMES do
+		local q = homePt(h, h.s * 23, -h.reach)
+		local best, t = math.huge, nil
+		for i = 1, #CRES - 1 do
+			local a, b = CRES[i], CRES[i + 1]
+			local dx, dz = b[1] - a[1], b[2] - a[2]
+			local u = math.clamp(((q[1] - a[1]) * dx + (q[2] - a[2]) * dz) / (dx * dx + dz * dz), 0, 1)
+			local d = math.sqrt((q[1] - a[1] - dx * u) ^ 2 + (q[2] - a[2] - dz * u) ^ 2)
+			if d < best then
+				local len = math.sqrt(dx * dx + dz * dz)
+				best, t = d, { dx / len, dz / len }
+			end
+		end
+		local sin = math.abs(t[1] * h.f[2] - t[2] * h.f[1]) -- the driveway against the kerb line
+		local angle = math.deg(math.acos(math.clamp(sin, 0, 1)))
+		print(string.format("| %s | (%.1f, %.1f) | (%.2f, %.2f) | %.0f° | %.1f |", h.id, q[1], q[2], h.f[1], h.f[2], angle, 12 / sin))
+	end
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -389,18 +412,18 @@ do
 	}, 11, 15)
 	y += 92
 
-	s.text(X + 16, y, "Asked of World Development (orange)", 15, 'font-weight="800" fill="' .. C.ask .. '"')
+	s.text(X + 16, y, "Asked of World Development (orange): all agreed", 15, 'font-weight="800" fill="' .. C.ask .. '"')
 	y += 22
 	s.lines(X + 16, y, {
 		"A  A 6-stud sidewalk strip on the Loop's east side, beside the townhomes",
 		"    (the greybox puts the end homes against the asphalt).",
 		"B  Willow Crescent's north side 12 studs south (the dashed line is today's),",
 		"    so homes 5 and 6 get front yards (13–18 instead of 1–7). The park",
-		"    loses about 7 at its north edge.",
+		"    grows north to the new inner sidewalk (about z −1,243).",
 		"C  A 5-stud sidewalk on both sides of the crescent, and a kerb cut at each",
 		"    driveway (positions with the approved plan).",
 		"D  The parking's way in from Market Street, 14 wide.",
-		"If B can't move: home 6 goes to the west side and the north keeps three.",
+		"World Development agreed all four on 2026-12-19, once you approve.",
 	}, 11, 15)
 	y += 150
 

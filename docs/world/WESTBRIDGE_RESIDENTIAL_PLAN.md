@@ -27,7 +27,7 @@ Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
 | 2 | **Bigger homes than the greybox** (section 2). At the game's furniture size, the greybox's townhome (20 × 22, two storeys) and small home (26 × 22, one storey) would be smaller inside than the studio | Approve: townhomes 19 × 30 with three storeys, small homes 32 × 24 with two |
 | 3 | **The fronts** (picture 31): brick townhomes with stoops and railed gardens; small homes with front gables, porches and lap siding; buff-brick apartment blocks with balconies | Approve |
 | 4 | **The four floor plans and the swappable-interior standard** (picture 32, section 4) | Approve |
-| 5 | **Four asks of World Development** (section 3, picture 30). A: a sidewalk strip beside the end townhomes. B: Willow Crescent's north side 12 studs south, so homes 5 and 6 get front yards. C: sidewalks on both sides of the crescent and kerb cuts at the driveways. D: the parking's way in from Market Street | Approve all four. If B can't move, home 6 goes to the west side |
+| 5 | **Four asks of World Development** (section 3, picture 30). A: a sidewalk strip beside the end townhomes. B: Willow Crescent's north side 12 studs south, so homes 5 and 6 get front yards. C: sidewalks on both sides of the crescent and kerb cuts at the driveways. D: the parking's way in from Market Street. **World Development has agreed all four** (2026-12-19) and builds them once you approve | Approve all four |
 | 6 | **Names and addresses** | 1–16 Linden Court (the townhomes); Linden Court Apartments, flats A1–A5 and B1–B5; 1–9 Willow Crescent (the small homes) |
 | 7 | **Lighting**: a small light over each front door and the two apartment entrances, and a few low lamps on the courtyard walks. None casts a shadow. Trees cast shadows, as always. Nothing changes the place's lighting | Approve |
 | 8 | **The first build: the outsides only.** The homes, gardens, trees and walks are built, with doors closed and blinds drawn in the windows. Nothing is for sale and there are no interiors until the housing plan and the interiors are approved. The apartment blocks are built last, so they are the part that waits if the phone readings leave no room | Approve |
@@ -120,16 +120,54 @@ Measured on the plan (with ask B), from the porch's edge to the sidewalk:
 
 No two lots overlap.
 
-**Asked of World Development** (marked A to D on picture 30):
-- **A.** A 6-stud sidewalk strip on the Loop's east side, beside the townhomes. The greybox puts
-  the end homes right against the asphalt.
+**Asked of World Development** (marked A to D on picture 30). **All four agreed on 2026-12-19**,
+with the lines and widths below. World Development builds them in its own Studio turns once you
+approve: the crescent and its sidewalks first, then A and D alongside the homes.
+- **A.** A 6-wide sidewalk strip on the Loop's east side, beside the townhomes (x −572 to −566,
+  z −1,024 to −910, 0.8 high, with a kerb on the Loop). The greybox puts the end homes right
+  against the asphalt.
+  - At its north end it meets Market Street's south sidewalk level, with a kerb ramp to the
+    crossing.
+  - The Linear Park has no path yet, so at the south end (z −910) the strip ends in a kerb ramp.
+    When the park is finished, its path joins the strip there.
+  - The townhome courtyard's west walk joins it with no step.
 - **B.** Willow Crescent's north side moved 12 studs south (the dashed orange line is today's).
-  Homes 5 and 6 then get front yards of 13 to 18 instead of 1 to 7. The park loses about 7 at its
-  north edge.
-- **C.** A 5-stud sidewalk on both sides of the crescent, and a kerb cut at each driveway. The
-  positions are fixed by the approved plan.
-- **D.** The parking's way in from Market Street, 14 wide.
-- **If B can't move:** home 6 goes to the west side, and the north side keeps three homes.
+  - The new centre-line points are (−462, −1,230), (−400, −1,256), (−325, −1,250) and
+    (−272, −1,211). The asphalt stays 16 wide, built as a smooth curve.
+  - Homes 5 and 6 then get front yards of 13 to 18 instead of 1 to 7.
+  - The park grows north to the new inner sidewalk, at about z −1,243.
+  - Home 6 stays on the north side.
+- **C.** A 5-wide sidewalk on both sides of the crescent, so the crescent is 26 wide in all.
+  - One kerb cut at each driveway: the driveway's 10 plus 1 of slope each side, with the walk
+    level across it.
+  - A kerb ramp at each corner where the crescent meets Market Street.
+- **D.** The parking's way in from Market Street: x −262 to −248, 14 wide, from Market Street's
+  south kerb (z −1,029) to the parking (z −1,022).
+  - It's two-way for cars, and the van fits one way at a time.
+  - The sidewalk runs level across it, and the bike lane gets a green dashed crossing.
+  - Planting within 10 of each side stays below 3 high, so drivers can see people on the walk.
+    No tree in this plan is that close.
+
+**The kerb cuts (ask C), for World Development.** Every driveway is 10 wide, so every cut is 12
+(1 of slope each side). These positions are where each driveway's middle line meets the edge of
+the asphalt, with the plan as drawn. The cut runs a little longer along the kerb where a driveway
+meets the curve at an angle. North is −z.
+
+| Home | Driveway meets the asphalt at (x, z) | The driveway runs | Angle off square | Cut along the kerb |
+|---|---|---|---|---|
+| 1 | (−503.0, −1,115.0) | east | 0° | 12.0 |
+| 2 | (−503.0, −1,173.0) | east | 0° | 12.0 |
+| 3 | (−503.0, −1,185.0) | east | 0° | 12.0 |
+| 4 | (−473.2, −1,227.6) | south-east (29.5° south of east) | 7° | 12.1 |
+| 5 | (−397.0, −1,263.5) | south | 5° | 12.0 |
+| 6 | (−363.0, −1,261.0) | south | 5° | 12.0 |
+| 7 | (−278.5, −1,225.3) | south-west (52° south of west) | 1° | 12.0 |
+| 8 | (−259.5, −1,192.0) | west | 14° | 12.4 |
+| 9 | (−258.0, −1,127.0) | west | 16° | 12.5 |
+
+Homes 2 and 3 have paired driveways, side by side, so their two cuts meet: build them as one cut,
+24 long (z −1,191 to −1,167). The picture tool prints this table
+(`lune run tools/westbridge-plan/residential`).
 
 ## 4. Inside: the swappable-interior standard
 
@@ -183,7 +221,7 @@ a flat, then a townhome, then a small home.
 
 | Who | Question | By | If not answered |
 |---|---|---|---|
-| World Development | Asks A to D (section 3); the streets' final line and width | Before the streets are built | The fallback for B (home 6 to the west side); the lots wait for the streets |
+| World Development | Asks A to D (section 3); the streets' final line and width | **Answered 2026-12-19**: all four agreed, with the lines and widths in section 3 | — |
 | World Development | The planting budget for the district | Before the gardens are planted | 30,000 triangles a lot, as in the landscaping standard |
 
 Gameplay needs nothing from this plan for the first build. Fashion & Lifestyle has agreed the D4
