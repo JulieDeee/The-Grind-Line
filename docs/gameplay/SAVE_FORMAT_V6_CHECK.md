@@ -15,7 +15,10 @@ Read from the code on main (`src/server/Data/Migrations.luau`, `PlayerDataServic
   `TotalXP`, your lifetime total.
 - **What you see:**
   - XP earned past Level 10 (which starts at 1,345) counts toward Level 11, up to its full 1,400.
-  - With 2,745 or more in all, you're at Level 11 with 0 of the 1,800 to Level 12.
+  - With 2,745 or more in all, you're at Level 11 with 0 of the 3,000 to Level 12. That's the
+    roadmap's rule since 2026-12-19 (section 0). The code on main still reads 1,800 (`Config/Levels`
+    and the comment in `Migrations`), so Gameplay changes it before this publication. The move
+    itself doesn't depend on that figure.
   - XP beyond that is kept in your lifetime total (profile and achievements), not in the level.
 - **New players** start at version 6, with nothing set aside.
 - **It's switched off outside Studio until you approve it.** `V6_APPROVED` is false in
@@ -44,7 +47,7 @@ QA ticks each one against the test's name.
 
 | # | Test | Expected | Status |
 |---|---|---|---|
-| A1 | A version 5 save at each of these XP totals: 0, 1,344, 1,345, 2,744, 2,745, 2,746, 4,545 and 50,000 | Moves to version 6. `UnleveledXP` is the total minus 2,745, never below 0. The level and the XP toward the next one match the rule above | ⏳ |
+| A1 | A version 5 save at each of these XP totals: 0, 1,344, 1,345, 2,744, 2,745, 2,746, 5,745 (the start of Level 12) and 50,000 | Moves to version 6. `UnleveledXP` is the total minus 2,745, never below 0. The level and the XP toward the next one match the rule above | ⏳ |
 | A2 | A version 5 save with a missing or broken `TotalXP` (absent, text, negative) | Moves to version 6 with `UnleveledXP` 0, and nothing else changed | ⏳ |
 | A3 | A full version 5 save, every field filled (cash, stars, Fitness, skills, the Garage, the Wardrobe and outfit, the home, wallpapers, settings, messages, achievements, weekly goals, stats) | After the move, every field is identical apart from `DataVersion` and `UnleveledXP` | ⏳ |
 | A4 | A version 6 save loaded again, three times | Unchanged each time: the step never runs twice | ⏳ |
@@ -95,6 +98,7 @@ move: your real save, copied.
 2. **Executive Development notes** which version is live, as the last version 5 build.
 3. **Gameplay confirms:**
    - `V6_APPROVED` is on in both places;
+   - `Config/Levels` has 3,000 XP from Level 11 to 12;
    - Lune passes, and A1 to A9 are ticked;
    - Part B passed;
    - the recovery procedure (Part D) is written, and the rollback decision (Part E) is made.

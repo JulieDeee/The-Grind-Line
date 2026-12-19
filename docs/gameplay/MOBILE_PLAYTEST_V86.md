@@ -680,8 +680,10 @@ Q-T1 (T6) and Q-T10 (T5). Q-T9 isn't in version 87.
    - You reach Level 11, and it unlocks what Gameplay's report says it unlocks.
    - A Level 11 call, from accepting it to the job's pay, works with the controls you use in
      Maplewood.
-   - Accepting a call and then abandoning it pays neither the travel allowance nor the
-     new-customer bonus.
+   - The call card shows the job's fixed pay. The job pays it once, with the quality tip, as in
+     Maplewood (roadmap section 0).
+   - Accepting a call and then abandoning it earns nothing, so no reward can be collected by
+     accepting and abandoning calls.
    - Missing or declining a new customer's call never stops you meeting that customer later.
    - Readings at the new job's places, on the readings sheet in section 11.
 3. **Each later level** is checked the same way once it works end to end: Gameplay first, then you.
