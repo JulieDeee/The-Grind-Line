@@ -59,7 +59,7 @@ Sizes are the outside walls, in studs. The studio is 26 × 33, one room (about 8
 | **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 30 | 3 | about 1,710 | Living room; kitchen and dining across the back, its door onto a raised terrace; WC; a bathroom with laundry; three bedrooms (doubles at the front, a single or a study at the back); a stoop and a railed front garden. Refined 2026-12-19: see section 4 |
 | **Flat, AP-1** | 5 in block A (A1–A5) | 37 × 37 | 1 | about 1,370 | Open living, kitchen and dining at the front; two bedrooms; a bathroom; a balcony on the upper floors |
 | **Flat, AP-2** | 5 in block B (B1–B5) | 36 × 42 | 1 | about 1,510 | The same rooms, a little bigger |
-| **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 | 2 | about 1,540 | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
+| **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 (32 × 26 proposed, section 4) | 2 | about 1,540 (1,660) | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
 
 **The townhomes.** Three storeys of brick: red, buff, brown, painted cream, deep red, grey,
 terracotta and painted sage, round the rows. Cast-stone lintels and sills, black sash windows, a
@@ -212,24 +212,47 @@ the result.
 ### The small home, refined (2026-12-19)
 
 The approved 5-wide hall couldn't hold a real stair either. The house is 22 deep inside, and a
-straight stair of 18 steps needs that much plus room at each end. So:
-- **The storey is 10.4** (floors at 2.0 and 12.4, the eaves at 23.0). The house is about 1 lower
-  than in the first picture 31.
-- **The hall is 8 wide, in the middle,** so the front door is centred.
-  - Two steps go up to a landing across the back of the hall.
-  - The stair then turns and climbs to a landing at the front, over the front door.
-  - Upstairs, a gallery with a glass guard runs beside the stairwell.
-  - Every room upstairs opens off the landing, the gallery or the back of the hall.
-- **The Den and Bedroom 2 are 11 wide,** as Interior Design asked, so a double bed fits.
-- **Ground floor:**
-  - living, kitchen and dining are one room, 11 × 22, with the back door;
-  - the den (11 × 13) and the bath and laundry (11 × 8.6) are across the hall.
+straight stair of 18 steps needs that much plus room at each end. The first refinement made the hall
+8 wide, in the middle, with two steps up to a landing at the back and the stair climbing back to a
+landing at the front. It had no place for the dressing room beside a double bed, and its open-plan
+living room had no room for a coffee table.
+
+**Julie's answers (2026-12-19, evening):** the main bedroom takes a double bed comfortably; the
+living room takes a sofa, a TV and a coffee table; dining, preferably for four; a fridge place; a
+functional dressing room; keep the study, the den, the driveway and the private garden. Joining the
+dressing room to the bathroom wasn't her choice.
+
+**Why the house grows 2 deeper (proposed, for Julie to approve).** At 32 × 24 no layout holds all of
+that. Every side room is 11 wide, and a double bed (8.2 × 11.5) with its walk beside it takes all 11
+and nearly all of a 13-deep room, so a dressing room can only open off the walk's ends; there it
+cuts the bathroom or the study off from the hall. A straight stair from the front hall would free
+the space over the front door for the dressing room, but at 22 deep inside it leaves landings too
+short for the doors beside them. At 32 × 26 it all fits:
+- **The front doesn't change:** the porch, the gable, every front window and the front door. The
+  house is 2 deeper at the back, so the back garden moves back 2 and keeps its size (World to check
+  the lots).
+- **The stair** climbs straight from the front hall (3.6 deep) to a landing at the back, 18 steps of
+  0.578 on treads of 1.0, with a corridor beside it downstairs and a gallery upstairs. Nothing
+  steps in the hall any more.
+- **Ground floor** (picture 32):
+  - the **living room** (11 × 12), a room of its own off the front hall. The sofa stands on the left
+    wall, facing the TV on the stair wall, with the coffee table between them, as in the townhome.
+    Nobody walks through it;
+  - the **kitchen and dining** (11 × 11.6), open to the back hall: the run under the back window,
+    the fridge's place beside it, and a table for four by the side window;
+  - the **back hall** with the back door, now in the middle of the back wall;
+  - the **den or bedroom** (11 × 13), as before, and the **bath and laundry** (11 × 10.6), off the
+    corridor near the back door.
 - **First floor:**
-  - Bedroom 1 (11 × 13) and the bathroom behind it (11 × 8.6, with two frosted windows). **The
-    approved dressing room is joined to the bathroom:** a door into it from Bedroom 1 left no place
-    for the double bed (8.2 wide, 11.5 long) that cleared both doors, and a door from the bathroom
-    left no wall for a full bath. For Julie to confirm;
-  - Bedroom 2 (11 × 13) and the study (11 × 8.6).
+  - the **dressing room** (7.2 × 7) over the front door, with the landing window: wardrobes each side
+    of the window and a dressing table under it. Its door is on the gallery, and it opens into
+    Bedroom 1;
+  - **Bedroom 1** (11 × 14.6): the double bed's headboard on the back wall, 2.5 to walk at its side
+    (where the dressing room's door opens) and 3.1 at its foot, under the front window;
+  - **Bedroom 2** (11 × 14.6), the same, its door on the gallery;
+  - the **bathroom** (11 × 9), off the landing at the back, with a full bath and room for a shower;
+  - the **study** (11 × 9), off the gallery.
+- **About 1,660** in all (1,540 at 32 × 24).
 - **Three designs, three homes each,** each home its own colour (picture 31):
   - **Craftsman:** tapered columns on stone piers, a shingled gable with a window, a glazed door.
   - **Colonial:** square columns, shutters, a panelled door under a transom, a round gable vent.

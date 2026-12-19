@@ -126,7 +126,7 @@ local PARKING = { x0 = -295, x1 = -215, z0 = -1022, z1 = -965 }
 
 -- Small homes (SH-1): 32 wide, 24 deep, two storeys, a 5-deep front porch, each facing the crescent.
 -- c is the body's centre; f the way the front faces (towards the street); s the driveway's side.
-local SH = { w = 32, d = 24, porch = 5 }
+local SH = { w = 32, d = 26, porch = 5 } -- 2 deeper at the back (proposed 2026-12-19, evening)
 local HOMES = {
 	{ id = "1", c = { -548, -1092 }, f = { 1, 0 }, s = 1 },
 	{ id = "2", c = { -548, -1150 }, f = { 1, 0 }, s = -1 },
@@ -881,49 +881,57 @@ local TH1 = {
 	},
 }
 
--- (refined 2026-12-19) the approved 5-wide hall couldn't hold a real stair: a storey (10.4) takes 18
--- steps on treads of 1.0, and the house is 22 deep inside. The hall is now 8 wide (7.2 inside),
--- with the Den and Bedroom 2 11 wide each side: two steps up to a landing across the back of the
--- hall, then the main flight back up to a landing at the front, and a gallery beside the stairwell.
+-- (refined 2026-12-19, evening, for Julie's answers: a double bed and a dressing room upstairs, a
+-- sofa, TV and coffee table, dining for four and a fridge place downstairs) 32 x 26, two storeys.
+-- The house is 2 deeper at the back than the approved 32 x 24; the front is unchanged. The stair
+-- climbs straight from the front hall to a landing at the back (18 steps of 0.578 on treads of 1.0),
+-- so upstairs the space over the front door is free: the dressing room, between the gallery and
+-- Bedroom 1. Downstairs the living room is a room of its own off the front hall; the kitchen and
+-- dining open off the back hall, by the back door.
 local SH1 = {
-	w = 32, d = 24,
+	w = 32, d = 26,
 	extra = { { 2, -5, 30, 0, "#efe9da", name = "porch" } },
 	floors = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 12, 23, name = "Living, kitchen and dining" },
-				{ 12.4, 1, 19.6, 4.4, name = "Hall", size = false }, { 16, 4.4, 19.6, 18.4, size = false },
-				{ 12.4, 4.4, 16, 19.4, kind = "stair", axis = "z" }, { 16, 18.4, 19.6, 19.4, kind = "stair", axis = "z" },
-				{ 12.4, 19.4, 19.6, 23, kind = "stair", treads = false },
-				{ 20, 1, 31, 14, name = "Den or bedroom" }, { 20, 14.4, 31, 23, name = "Bath and laundry" },
+				{ 1, 1, 12, 13, name = "Living room", lz = 1.9 }, { 1, 13.4, 12, 25, name = "Kitchen and dining", lx = 5.6, lz = 6.9 },
+				{ 12.4, 1, 19.6, 4.6, name = "Hall", size = false }, { 16.2, 4.6, 19.6, 21.6, size = false },
+				{ 12.4, 4.6, 16, 21.6, kind = "stair", axis = "z" },
+				{ 12.4, 21.6, 19.6, 25, name = "Back hall", size = false },
+				{ 20, 1, 31, 14, name = "Den or bedroom" }, { 20, 14.4, 31, 25, name = "Bath and laundry" },
 			},
 			windows = {
 				{ 3.0, 10.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 1.8, 5.8, wall = "back" }, { 23, 28, wall = "back" },
-				{ 3, 9, wall = "left" }, { 15, 19, wall = "left" }, { 4, 10, wall = "right" },
+				{ 3, 9, wall = "left" }, { 14.6, 18.6, wall = "left" }, { 4, 10, wall = "right" },
 			},
-			doors = { { 14.3, 17.7, wall = "front" }, { 7.6, 11.0, wall = "back" } },
-			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 6, 9, x = 19.8 }, { 14.6, 17.6, x = 19.8 } },
+			doors = { { 14.3, 17.7, wall = "front" }, { 14.3, 17.7, wall = "back" } },
+			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 21.8, 24.8, x = 12.2, open = true }, { 6, 9, x = 19.8 }, { 15.4, 18.4, x = 19.8 } },
 			spots = {
-				{ 1.2, 2.2, 6.4, 12.8, name = "sofa" }, { 9.7, 4.8, 11.8, 12.8, name = "TV" },
-				{ 22.5, 1.2, 31, 13.9, name = "bed" }, { 1.0, 13.2, 6.0, 17.0, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
-				{ 9.0, 14.0, 12.0, 17.0, name = "fridge" },
+				{ 1.2, 2.2, 6.4, 12.8, name = "sofa" }, { 6.6, 5.0, 9.6, 10.0, name = "table" }, { 9.9, 5.0, 12.0, 13.0, name = "TV" },
+				{ 22.5, 1.2, 31, 13.9, name = "bed" },
+				{ 1.2, 13.6, 8.0, 18.8, name = "dining (4)" }, { 1.0, 21.8, 8.0, 25, name = "kitchen" }, { 1.0, 18.8, 4.0, 21.8, name = "fridge" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 12, 14, name = "Bedroom 1" }, { 1, 14.4, 12, 23, name = "Bathroom" },
-				{ 12.4, 1, 19.6, 4.4, name = "Landing", size = false }, { 12.4, 4.4, 16, 17.4, kind = "stair", axis = "z" },
-				{ 16, 4.4, 19.6, 17.4, size = false }, { 12.4, 17.4, 19.6, 23, size = false },
-				{ 20, 1, 31, 14, name = "Bedroom 2" }, { 20, 14.4, 31, 23, name = "Study" },
+				{ 1, 1, 12, 15.6, name = "Bedroom 1" }, { 1, 16, 12, 25, name = "Bathroom" },
+				{ 12.4, 1, 19.6, 8, name = "Dressing", lz = 4.8 },
+				{ 12.4, 8.4, 16, 21.6, kind = "stair", axis = "z" }, { 16.2, 8.4, 19.6, 21.6, size = false },
+				{ 12.4, 21.6, 19.6, 25, name = "Landing", size = false },
+				{ 20, 1, 31, 15.6, name = "Bedroom 2" }, { 20, 16, 31, 25, name = "Study" },
 			},
 			windows = {
-				{ 3, 10, wall = "front" }, { 14.5, 17.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 7, 10, wall = "back" }, { 22, 29, wall = "back" },
+				{ 3, 10, wall = "front" }, { 14.5, 17.5, wall = "front" }, { 22.5, 28.5, wall = "front" },
+				{ 7, 10, wall = "back" }, { 14.5, 17.5, wall = "back" }, { 22, 29, wall = "back" },
 				{ 4, 10, wall = "left" }, { 17, 20, wall = "left" }, { 4, 10, wall = "right" }, { 16, 20, wall = "right" },
 			},
-			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 1.3, 4.3, x = 19.8 }, { 17.6, 20.6, x = 12.2 }, { 14.6, 17.6, x = 19.8 } },
-			spots = { { 1.0, 1.2, 9.5, 13.9, name = "bed" }, { 22.5, 1.2, 31, 13.9, name = "bed" }, { 21.0, 19.6, 28.0, 23, name = "desk" } },
+			innerDoors = { { 4.6, 7.6, x = 12.2 }, { 16.4, 19.4, z = 8.2 }, { 9, 12, x = 19.8 }, { 17, 20, x = 19.8 }, { 21.8, 24.8, x = 12.2 } },
+			spots = {
+				{ 1.0, 4.1, 9.5, 15.6, name = "bed" }, { 22.5, 4.1, 31, 15.6, name = "bed" }, { 21.0, 21.6, 28.0, 25, name = "desk" },
+				{ 12.4, 1.0, 19.6, 3.0, name = "wardrobes" },
+			},
 		},
 	},
 }
@@ -1058,23 +1066,25 @@ do
 		"terrace level with the kitchen.",
 	}, 12, 18)
 	-- SH-1: two floors
-	panel(s, 800, 72, 816, 330, "SH-1 small home · 32 × 24 · two storeys · 9 homes · about 1,540 in all")
+	panel(s, 800, 72, 816, 330, "SH-1 small home · 32 × 26 (proposed: 2 deeper at the back) · two storeys · 9 homes · about 1,660")
 	for i, f in SH1.floors do floorPlan(s, 830 + (i - 1) * 290, 166, k, SH1, f, f.title) end
 	s.lines(1392, 128, {
-		"Refined for the stair standard:",
-		"the hall is 8 wide. Two steps up",
-		"to a landing at the back, then",
-		"the stair turns and climbs to a",
-		"landing at the front; a gallery",
-		"runs beside the stairwell.",
+		"For Julie's answers: the stair",
+		"climbs straight from the front",
+		"hall to a landing at the back.",
 		"",
-		"The den and Bedroom 2 are 11",
-		"wide, for a double bed.",
+		"Upstairs, over the front door:",
+		"the dressing room, between the",
+		"gallery and Bedroom 1. Both",
+		"bedrooms take a double bed with",
+		"room to walk at its side and foot.",
 		"",
-		"Living, kitchen and dining are",
-		"one room, with the back door.",
+		"Downstairs: the living room on",
+		"its own (sofa, TV, coffee table);",
+		"kitchen, dining for four and the",
+		"fridge by the back hall and door.",
 		"",
-		"Mirrored homes: picture 30.",
+		"The front doesn't change.",
 	}, 12, 18)
 
 	-- the flats, the studio
