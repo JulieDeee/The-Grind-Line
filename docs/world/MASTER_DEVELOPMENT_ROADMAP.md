@@ -574,10 +574,14 @@ the office windows (they're architecture).
 | **A** | A single ear of wheat, 1.1 × 2.9 | 42 | **A**: clearest at sign distance, cleanest beside the serif letters, lightest |
 | **B** | A sheaf of three tied ears, 2.6 × 2.9 (about the keystone's size) | 144 | |
 
-**Julie chose A, the single ear of wheat (2026-12-19).** World builds it at its next Studio turn, with the sign renames.
+**Julie chose A, the single ear of wheat (2026-12-19).** World builds it at its next Studio turn.
+- **Done in Studio, not yet saved (World, 8490eec):** Harvest Foods' 11 sign labels and Premier's reference renamed, with internal ids kept.
+- **Still to rename:**
+  - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
+  - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
 **Coming to Julie when ready (nothing to decide yet):**
-- **The Enterprise Center,** for visual review (World).
+- **The Enterprise Center: sent to Julie for visual review on 2026-12-19,** 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
 - **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
   vehicle (T&L).
 - **The glass-front interior proposal:** whose interior shows when several players own the address
