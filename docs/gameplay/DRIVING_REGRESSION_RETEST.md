@@ -12,8 +12,8 @@ late).
 - **Your phone, once you publish the fix:** real touch (H1–H5 and U4), rejoining on your real save
   (R3–R5, I2), a job with a Professional tool (O3), and the rows marked "all".
 
-Five small findings came out of the retest (see "Findings" below). Two are fixed and rechecked in
-Studio, one is in Studio waiting for a look in a real seat, and two have fixes proposed.
+Five small findings came out of the retest (see "Findings" below). Three are fixed and rechecked in
+Studio, and two have fixes proposed.
 
 T&L's fix is 32f3b1f, plus 51598f9 for a second, older bug. Neither is published yet. Found by you
 in a playtest on 2026-12-19. It isn't yet known whether that was on your phone (Grind Line Test
@@ -392,8 +392,7 @@ the same code, and your phone run repeats them.
      parked on the median's edge (no message due, none shown); on the skills pad, all asphalt, it
      went to the Garage with "No room to park here: it's back in the Garage", still fitted.
    - **I1:** unchanged on both runs. **Logs:** no driving, bike or attribute warnings or errors.
-   - **Not reported:** finding 2's look in a real seat (no Test saves button while seated). It
-     can be done in the 2-player run or on your phone.
+   - **Finding 2's look in a real seat** was done in the 2-player run instead, and passed.
 2. **The 2-player run (M1–M8)** (2026-12-19 late; you started it, T&L drove both windows; both
    players set up as in S1; the windows ran at 2–6 frames a second):
    - ✅ M1, M2, M3, M6, M7 and M8. M5 as corrected: the driver's door shows Drive only to its
@@ -413,9 +412,9 @@ After that, it's "fixed in Studio, waiting for the phone".
 |---|---|---|---|
 | 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ✅ Approved by you (2026-12-19, late). Fixed in Studio (c575e8d; QA read it): getting in from the bike passes on the bike's message. E2 passed twice on the emulator, with "No room to park here: it's back in the Garage" where nowhere was safe |
 | 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | ✅ Fixed in Studio (78b515c; QA read it) and rechecked ("Next in Studio", step 1). The screen's copy turned out never to apply the limit, so this write couldn't have failed; the guard stays as insurance |
-| 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | **In Studio** (Gameplay, 2026-12-19 late: TesterController, blob a33651d21f75; on main in 91c0d94; QA read it), waiting for Executive Development's next save. Gameplay checked it in Play by setting DrivingRole by hand, not in a real seat. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
+| 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | ✅ **Passed in a real seat** in the 2-player run (2026-12-19 late): Player1 in the driver's seat had no Test saves button, Player2 on foot had it, and it came back when Player1 got out. **In Studio** (Gameplay, 2026-12-19 late: TesterController, blob a33651d21f75; on main in 91c0d94; QA read it), waiting for Executive Development's next save. Gameplay checked it in Play by setting DrivingRole by hand, not in a real seat. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. (a) and (b) passed in a real seat; (c) is a look for your phone |
 | 4 | **A passenger can get out while the pickup is moving** (M4). Only the passenger's own screen checks the speed before asking to get out, and on a laggy screen the pickup's speed can read 0 while it moves. The server doesn't check again. There since the pickup first drove (M0/M1, 12-18), not version 87's. Only testers drive today | T&L (a server check proposed to Executive Development) | ⏳ Your call: fix before publishing, or publish with it open (QA recommends fixing it first). Then M4 again in a 2-player run |
-| 5 | **The bike button stays "Get off" after getting into the pickup from the bike** (M7), until tapped. Getting in parks the bike or sends it to the Garage, but doesn't tell the screen. New with version 87's bike change (Q-T6, a3cc09c). Testers only today | T&L (fix proposed) | ⏳ Your call. Then E8 |
+| 5 | **The bike button stays "Get off" after getting into the pickup from the bike** (M7), so the first tap only brings the button up to date. Getting in parks the bike or sends it to the Garage, but doesn't tell the screen. New with version 87's bike change (Q-T6, a3cc09c). Testers only today | T&L (fix proposed) | ⏳ Your call. Then E8 |
 
 **Seen in the 2-player run, not driving faults** (for later):
 - riding up to the driver's door once offered the rear door's Get in, though the driver's door was

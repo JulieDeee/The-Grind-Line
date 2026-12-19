@@ -105,9 +105,9 @@ It isn't known whether that was on your phone (version 87) or in Studio.
 - **Five small findings from the retest** (details in the retest):
   - ✅ getting into the pickup from the bike now tells you when the bike goes back to the Garage
     (you approved it; T&L, c575e8d, in Studio, rechecked);
-  - testers only: on an iPhone in landscape, "Test saves" covered the drive Reset button. Gameplay
-    has fixed it (hidden while you're in a vehicle), in Studio. A look in a real seat is still to
-    do, on your phone;
+  - ✅ testers only: on an iPhone in landscape, "Test saves" covered the drive Reset button. Gameplay
+    has fixed it (hidden while you're in a vehicle), in Studio, and it passed in a real seat in the
+    2-player run;
   - ✅ QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
     T&L now sets it last, in a pcall (78b515c, in Studio, rechecked);
   - ❌ a passenger can get out while moving (M4, above);
