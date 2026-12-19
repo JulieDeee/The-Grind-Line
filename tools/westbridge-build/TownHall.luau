@@ -260,6 +260,27 @@ local function tower(m)
 	return t
 end
 
+-- (Q-T5, 2026-12-19, Julie's phone playtest) Daytime light inside: a ceiling pendant with a dark
+-- bronze body and a warm diffuser on two hangers, and one PointLight that casts no shadows. No
+-- Lighting changes. 12 of them and the two forecourt lamps: 14 lights, within a business's 16.
+local BRONZE = { color = rgb(62, 50, 36), finish = F.Metal }
+local function pendant(parent, x, z)
+	local m = WB.model(parent, "Pendant")
+	local y = CEIL - 3.2
+	WB.rect(m, "Body", x - 1.6, z - 1.6, x + 1.6, z + 1.6, y, y + 0.4, BRONZE)
+	local d = WB.rect(m, "Diffuser", x - 1.45, z - 1.45, x + 1.45, z + 1.45, y - 0.08, y, { color = rgb(250, 234, 204), finish = { material = Enum.Material.Neon }, collide = false, shadow = false })
+	for _, s in { -1, 1 } do
+		WB.rect(m, "Hanger", x + s * 1.2 - 0.04, z - 0.04, x + s * 1.2 + 0.04, z + 0.04, y + 0.4, CEIL, BRONZE)
+	end
+	local l = Instance.new("PointLight")
+	l.Color = rgb(255, 236, 210)
+	l.Brightness = 0.85
+	l.Range = 22
+	l.Shadows = false
+	l.Parent = d
+	return m
+end
+
 local function servicePoint(parent, x0, z0, x1, z1, service)
 	local p = WB.rect(parent, "ServicePoint", x0, z0, x1, z1, FLOOR0, FLOOR0 + 6, { transparency = 1, collide = false, shadow = false })
 	p.CanQuery = false
@@ -334,18 +355,41 @@ end
 local function interior(m)
 	local inside = WB.model(m, "Inside")
 	Storefront.interior(inside, ORIGIN, TownHall.Plan, { floor = rgb(206, 200, 188), finish = { material = Enum.Material.Marble }, ceiling = CEIL })
+	-- (Q-T5) the pendants below replace the kit's six ceiling panels, whose lights were too dim for
+	-- the hall (0.3 bright, reaching 16 from 16 up): 12 pendants and the 2 forecourt lamps, 14 lights
+	for _, d in inside:GetDescendants() do
+		if d.Name == "CeilingLight" then d:Destroy() end
+	end
 	local west, east = CX - 17.5, CX + 17.5
 	partition(inside, west)
 	partition(inside, east)
 	-- lobby: the reception counter facing the entrance, benches, a directory
 	local lobby = WB.model(inside, "Lobby")
 	counter(lobby, CX - 6, CX + 6, FRONT_Z - 11, 2.4, 1)
+	-- (Q-T5) the RECEPTION sign hangs from the ceiling on two bronze rods with a rail along its top
+	-- (it used to float behind the counter with nothing holding it)
 	signBoard(lobby, CX - 4, FRONT_Z - 12.6, CX + 4, FRONT_Z - 12.4, FLOOR0 + 6.5, FLOOR0 + 8.3, Enum.NormalId.Back, "RECEPTION")
+	WB.rect(lobby, "SignRail", CX - 4.1, FRONT_Z - 12.65, CX + 4.1, FRONT_Z - 12.35, FLOOR0 + 8.3, FLOOR0 + 8.45, BRONZE)
+	for _, x in { CX - 3, CX + 3 } do
+		WB.rect(lobby, "SignHanger", x - 0.05, FRONT_Z - 12.55, x + 0.05, FRONT_Z - 12.45, FLOOR0 + 8.45, CEIL, BRONZE)
+	end
 	servicePoint(lobby, CX - 5, FRONT_Z - 9.8, CX + 5, FRONT_Z - 6.5, "Reception")
 	for _, x in { west + 3, east - 3 } do
 		Scene.place(lobby, "Bench", CFrame.lookAt(V(x, FLOOR0, FRONT_Z - 6), V(CX, FLOOR0, FRONT_Z - 6)))
 	end
-	signBoard(lobby, CX - 5, BACK_Z + 1.0, CX + 5, BACK_Z + 1.2, FLOOR0 + 6, FLOOR0 + 9.6, Enum.NormalId.Back, "WESTBRIDGE TOWN HALL\nReception · Municipal Services →\n← Records")
+	-- (Q-T5) the directory goes up over the back door: it hung across the door's top, where the door
+	-- swings, so it blocked the way out to the lake
+	signBoard(lobby, CX - 5, BACK_Z + 1.0, CX + 5, BACK_Z + 1.2, FLOOR0 + 9.9, FLOOR0 + 13.1, Enum.NormalId.Back, "WESTBRIDGE TOWN HALL\nReception · Municipal Services →\n← Records")
+	-- (Q-T5) lights: the lobby 4, beside each way through to the halls 2, municipal services 3, records 3
+	local lights = WB.model(inside, "Lights")
+	for _, p in { { CX - 9, FRONT_Z - 7 }, { CX + 9, FRONT_Z - 7 }, { CX - 9, BACK_Z + 9 }, { CX + 9, BACK_Z + 9 }, { west + 3.5, CZ }, { east - 3.5, CZ } } do
+		pendant(lights, p[1], p[2])
+	end
+	for _, x in { (CX + HW + east) / 2, (CX - HW + west) / 2 } do
+		for _, z in { FRONT_Z - 7, CZ, BACK_Z + 7 } do
+			pendant(lights, x, z)
+		end
+	end
 	-- municipal hall (east): a long counter with glass screens, waiting seats
 	local muni = WB.model(inside, "MunicipalHall")
 	local mx0, mx1 = east + 2, CX + HW - 3
@@ -390,7 +434,8 @@ local function grounds(m)
 	WB.rect(g, "Edge", x1, FRONT_Z, x1 + 0.6, -456, 0, WALK_Y + 0.05, STONE)
 	WB.noGrass(g, x0 - 1, BACK_Z - 6, x1 + 1, -456)
 	-- raised beds along the front, a boxwood hedge with hydrangeas
-	for _, b in { { x0 + 1, CX - 16.5 }, { CX + 16.5, x1 - 1 } } do
+	-- (Q-T5) the east bed starts past the ramp's landing, which now reaches the wall
+	for _, b in { { x0 + 1, CX - 16.5 }, { CX + 23.8, x1 - 1 } } do
 		WB.rect(g, "BedCurb", b[1], FRONT_Z + 0.2, b[2], FRONT_Z + 4.4, WALK_Y, WALK_Y + 0.7, STONE)
 		WB.rect(g, "BedSoil", b[1] + 0.4, FRONT_Z + 0.2, b[2] - 0.4, FRONT_Z + 4.0, WALK_Y + 0.7, WALK_Y + 0.75, L.mulch)
 		WB.hedge(g, V(b[1] + 1.2, 0, FRONT_Z + 2.9), V(b[2] - 1.2, 0, FRONT_Z + 2.9), math.floor(b[1]), WALK_Y + 0.45)
@@ -401,7 +446,10 @@ local function grounds(m)
 	end
 	-- the ramp (east of the steps): along the front, 1 in 10, with a landing onto the portico deck
 	local rz0, rz1 = FRONT_Z + 4.6, FRONT_Z + 10
-	WB.rect(g, "Landing", CX + 15.4, rz0, CX + 23.4, rz1, 0, FLOOR0, STONE)
+	-- (Q-T5) the landing reaches the front wall, so ramp users pass behind the east column onto the
+	-- portico deck (it met the deck only where that column's plinth stands, leaving 0.8 to squeeze
+	-- through); a rail guards its open east side north of the ramp
+	WB.rect(g, "Landing", CX + 15.4, FRONT_Z, CX + 23.4, rz1, 0, FLOOR0, STONE)
 	local rampLen = 18
 	Build.part(g, "Ramp", V(rz1 - rz0, FLOOR0 - WALK_Y, rampLen), CFrame.new(CX + 23.4 + rampLen / 2, WALK_Y + (FLOOR0 - WALK_Y) / 2, (rz0 + rz1) / 2) * CFrame.Angles(0, -math.pi / 2, 0), { class = "WedgePart", color = LIME, finish = STONE.finish })
 	local rail = { color = rgb(32, 36, 34), finish = F.Metal }
@@ -417,6 +465,11 @@ local function grounds(m)
 	local a, b = V(CX + 15.4, FLOOR0 + 3.4, zr), V(CX + 23.4, FLOOR0 + 3.4, zr)
 	Build.part(g, "HandRail", V(0.25, 0.25, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), rail)
 	a, b = V(CX + 23.4, FLOOR0 + 3.4, zr), V(CX + 23.4 + rampLen, WALK_Y + 3.4, zr)
+	Build.part(g, "HandRail", V(0.25, 0.25, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), rail)
+	local xe = CX + 23.4 - 0.3
+	post(xe, FRONT_Z + 0.4, FLOOR0)
+	post(xe, rz0, FLOOR0)
+	a, b = V(xe, FLOOR0 + 3.4, FRONT_Z + 0.4), V(xe, FLOOR0 + 3.4, rz0)
 	Build.part(g, "HandRail", V(0.25, 0.25, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), rail)
 	local sign = WB.rect(g, "RampSign", CX + 23.4 + rampLen + 1.5, rz1 + 0.6, CX + 23.4 + rampLen + 4.5, rz1 + 0.7, WALK_Y + 2.6, WALK_Y + 4.2, { color = rgb(30, 56, 44) })
 	WB.signText(sign, Enum.NormalId.Back, "STEP-FREE ENTRANCE ←", SERIF, rgb(244, 236, 214), 40)

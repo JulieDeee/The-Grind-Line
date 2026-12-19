@@ -380,4 +380,140 @@ function WB.finish(m)
 	return WB.countParts(m)
 end
 
+-- (Q-T4, 2026-12-19) Walking room inside a building, measured rather than read off the plan. The
+-- floor o.x0..o.x1, o.z0..o.z1 (at height o.y) in o.cell-stud squares (0.5); a square is blocked
+-- where anything that collides stands between o.y + 0.4 and o.y + 5, a player's body. An open
+-- square's room is the clear width there (twice its distance to the nearest blocked square, to
+-- within a quarter stud). For each route { name, from, to } it finds the roomiest way and reports its
+-- narrowest place and what stands either side; "NO WAY THROUGH" where nothing connects them.
+-- Returns the report's lines, the narrowest first. Nothing is changed.
+function WB.walkSurvey(o)
+	local cell = o.cell or 0.5
+	local nx, nz = math.ceil((o.x1 - o.x0) / cell), math.ceil((o.z1 - o.z0) / cell)
+	local n = nx * nz
+	local params = OverlapParams.new()
+	params.RespectCanCollide = true
+	local y0, y1 = o.y + 0.4, o.y + 5
+	local box = V(cell * 0.98, y1 - y0, cell * 0.98)
+	local function centre(i, k) return o.x0 + (i + 0.5) * cell, o.z0 + (k + 0.5) * cell end
+	local d = table.create(n, math.huge)
+	for k = 0, nz - 1 do
+		for i = 0, nx - 1 do
+			local cx, cz = centre(i, k)
+			if #workspace:GetPartBoundsInBox(CFrame.new(cx, (y0 + y1) / 2, cz), box, params) > 0 then d[k * nx + i + 1] = 0 end
+		end
+		if k % 20 == 0 then task.wait() end
+	end
+	-- distance to the nearest blocked square (outside the survey counts as blocked): two chamfer passes
+	local a, b = cell, cell * math.sqrt(2)
+	local function get(i, k)
+		if i < 0 or k < 0 or i >= nx or k >= nz then return 0 end
+		return d[k * nx + i + 1]
+	end
+	for k = 0, nz - 1 do
+		for i = 0, nx - 1 do
+			local j = k * nx + i + 1
+			d[j] = math.min(d[j], get(i - 1, k) + a, get(i, k - 1) + a, get(i - 1, k - 1) + b, get(i + 1, k - 1) + b)
+		end
+	end
+	for k = nz - 1, 0, -1 do
+		for i = nx - 1, 0, -1 do
+			local j = k * nx + i + 1
+			d[j] = math.min(d[j], get(i + 1, k) + a, get(i, k + 1) + a, get(i + 1, k + 1) + b, get(i - 1, k + 1) + b)
+		end
+	end
+	local function room(j) return d[j] > 0 and 2 * d[j] - cell / 2 or 0 end
+	local function index(p)
+		local i, k = math.floor((p.X - o.x0) / cell), math.floor((p.Z - o.z0) / cell)
+		local best, bd
+		for di = -4, 4 do -- the nearest open square within 2 studs
+			for dk = -4, 4 do
+				local ii, kk = i + di, k + dk
+				if ii >= 0 and kk >= 0 and ii < nx and kk < nz and d[kk * nx + ii + 1] > 0 then
+					local dist = di * di + dk * dk
+					if not bd or dist < bd then best, bd = kk * nx + ii + 1, dist end
+				end
+			end
+		end
+		return best
+	end
+	-- the squares within a stud of a route's ends always count as roomy enough, so an end placed
+	-- beside a counter or a machine doesn't stand in for the narrowest place along the way
+	local zone = {}
+	local function setZone(s, e)
+		table.clear(zone)
+		for _, j in { s, e } do
+			local i, k = (j - 1) % nx, (j - 1) // nx
+			local r = math.ceil(1 / cell)
+			for di = -r, r do
+				for dk = -r, r do
+					local ii, kk = i + di, k + dk
+					if ii >= 0 and kk >= 0 and ii < nx and kk < nz and d[kk * nx + ii + 1] > 0 then zone[kk * nx + ii + 1] = true end
+				end
+			end
+		end
+	end
+	-- the way from s to e using only squares with at least `t` room (its squares, or nil)
+	local function way(s, e, t)
+		local from, queue, head = { [s] = 0 }, { s }, 1
+		while queue[head] do
+			local j = queue[head]
+			head += 1
+			if j == e then
+				local path = {}
+				while j ~= 0 do table.insert(path, j); j = from[j] end
+				return path
+			end
+			local i, k = (j - 1) % nx, (j - 1) // nx
+			for _, dd in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+				local ii, kk = i + dd[1], k + dd[2]
+				local jj = kk * nx + ii + 1
+				if ii >= 0 and kk >= 0 and ii < nx and kk < nz and not from[jj] and (room(jj) >= t or zone[jj]) then
+					from[jj] = j
+					table.insert(queue, jj)
+				end
+			end
+		end
+		return nil
+	end
+	local out = {}
+	for _, r in o.routes do
+		local s, e = index(r[2]), index(r[3])
+		local line
+		if not (s and e) then
+			line = { -1, string.format("%s: an end stands inside something (check the point)", r[1]) }
+		else
+			setZone(s, e)
+			local lo, hi = 0, 30
+			if not way(s, e, cell / 4) then
+				line = { 0, string.format("%s: NO WAY THROUGH", r[1]) }
+			else
+				for _ = 1, 12 do
+					local mid = (lo + hi) / 2
+					if way(s, e, mid) then lo = mid else hi = mid end
+				end
+				local path = way(s, e, lo)
+				local nj, nr = path[1], math.huge
+				for _, j in path do
+					if not zone[j] and room(j) < nr then nj, nr = j, room(j) end
+				end
+				if nr == math.huge then nr = room(nj) end -- a short route: all of it near its ends
+				local cx, cz = centre((nj - 1) % nx, (nj - 1) // nx)
+				local names, seen = {}, {}
+				for _, p in workspace:GetPartBoundsInBox(CFrame.new(cx, (y0 + y1) / 2, cz), V(nr + 1.2, y1 - y0, nr + 1.2), params) do
+					local who = p.Parent and p.Parent:IsA("Model") and p.Parent.Name ~= "Walls" and p.Parent or p
+					local nm = who.Name .. (who ~= p and ("." .. p.Name) or "")
+					if not seen[nm] then seen[nm] = true; table.insert(names, nm) end
+				end
+				line = { nr, string.format("%s: narrowest %.1f at (%.1f, %.1f), by %s", r[1], nr, cx, cz, table.concat(names, ", ")) }
+			end
+		end
+		table.insert(out, line)
+	end
+	table.sort(out, function(p, q) return p[1] < q[1] end)
+	local lines = {}
+	for _, l in out do table.insert(lines, l[2]) end
+	return lines
+end
+
 return WB

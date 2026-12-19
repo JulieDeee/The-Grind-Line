@@ -2421,7 +2421,7 @@ test("districts 11.7: customers call from districts the player has reached; star
 	eq(select(1, Districts.calls(nil, 1)), true, "a Maplewood customer calls a new player")
 	eq(select(2, Districts.calls(nil, 1)), true, "and may ring about a starter job")
 	eq(select(1, Districts.calls("Nowhere", 50)), false, "an unknown district never calls")
-	-- a second district as Westbridge would add it (not in the game)
+	-- a made-up second district, added and taken away again
 	Districts.TestTown = table.clone(Districts.Maplewood)
 	Districts.TestTown.name, Districts.TestTown.unlockLevel = "TestTown", 11
 	eq(select(1, Districts.calls("TestTown", 10)), false, "not before its level")
@@ -2439,6 +2439,56 @@ test("districts 11.7: customers call from districts the player has reached; star
 		true,
 		"CallService filters by district"
 	)
+end)
+
+test("districts D1: the phone's Maps order, each district's ground and its places", function()
+	local orders, list = {}, {}
+	for name, d in Districts do
+		table.insert(list, d)
+		if d.order then
+			eq(orders[d.order], nil, `{name}'s Maps order is its own`)
+			orders[d.order] = name
+		end
+		local a = d.area
+		if a then
+			eq(a.minX < a.maxX and a.minZ < a.maxZ, true, `{name}'s area is a rectangle`)
+		end
+		for i, p in d.places or {} do
+			eq(#p.name > 0, true, `{name} place {i} has a name`)
+			eq(#p.detail > 0 and #p.detail <= 48, true, `{name} place {i} has one short line`)
+			eq(p.level == nil or p.level >= d.unlockLevel, true, `{name} place {i} not before its district`)
+		end
+	end
+	-- no two districts' ground overlaps, so a player stands in one at most
+	for i = 1, #list do
+		for j = i + 1, #list do
+			local a, b = list[i].area, list[j].area
+			if a and b then
+				local overlap = a.minX < b.maxX and b.minX < a.maxX and a.minZ < b.maxZ and b.minZ < a.maxZ
+				eq(overlap, false, `{list[i].name} and {list[j].name} don't overlap`)
+			end
+		end
+	end
+	local m, w = Districts.Maplewood, Districts.Westbridge
+	eq(m.order, 1, "Maplewood first in Maps")
+	eq(#m.places, 5, "Maplewood's five places, as the phone has shown them since Milestone 8")
+	eq(m.places[1].name, "Maplewood Apartments", "the player's home first")
+	eq(w.order, 2, "Westbridge second")
+	eq(w.area.maxZ, m.area.minZ, "the two meet at Maple Creek's south bank")
+	eq(#w.places, 4, "Westbridge's four finished areas")
+	-- Westbridge's customers call from Level 11, never about starter jobs
+	eq(w.unlockLevel, 11, "Westbridge from Level 11")
+	eq(select(1, Districts.calls("Westbridge", 10)), false, "not before Level 11")
+	local open, starter = Districts.calls("Westbridge", 11)
+	eq(open and not starter, true, "from Level 11, with no starter shortcut")
+	-- nobody walks or drives in Westbridge yet: the services run Maplewood's entry by name
+	eq(next(w.pedestrians), nil, "no walkers in Westbridge")
+	eq(w.vehicles, 0, "no traffic in Westbridge")
+	local fs = require("@lune/fs")
+	for _, file in { "PedestrianService", "TrafficService" } do
+		local src = fs.readFile(`src/server/Services/{file}.luau`)
+		eq(src:find("= Districts.Maplewood", 1, true) ~= nil, true, `{file} runs Maplewood's entry only`)
+	end
 end)
 
 test("Maplewood stays a quiet neighborhood, set by district", function()

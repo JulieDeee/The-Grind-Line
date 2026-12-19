@@ -453,9 +453,12 @@ function SL.shell()
 	end
 	-- staff doors, each with a small cobalt hood and a wall light
 	local sd = WB.model(m, "StaffDoors")
-	for _, d in { { FACES.S, STAFF_S }, { FACES.N, STAFF_N } } do
+	-- (Q-T4, 2026-12-19) the staff room's door out to the staff walk is walk-through, as the entrance
+	-- is (it was solid: nobody could use it); the one by the docks stays a closed emergency exit
+	for _, d in { { FACES.S, STAFF_S }, { FACES.N, STAFF_N, true } } do
 		local f, h = d[1], d[2]
-		onFace(sd, f, "StaffDoor", h[1], h[2], FLOOR, 8.8, -0.6, -0.4, { color = rgb(30, 80, 162), finish = Build.Finish.Metal })
+		local door = onFace(sd, f, "StaffDoor", h[1], h[2], FLOOR, 8.8, -0.6, -0.4, { color = rgb(30, 80, 162), finish = Build.Finish.Metal, collide = not d[3] })
+		if d[3] then door:SetAttribute("WalkThrough", true) end
 		onFace(sd, f, "DoorFrame", h[1] - 0.25, h[2] + 0.25, 8.8, 9.1, -0.1, 0.1, STONE)
 		onFace(sd, f, "DoorHood", h[1] - 1, h[2] + 1, 10.4, 10.7, 0, 2.2, COBALT)
 		local lens = onFace(sd, f, "WallLight", h[2] + 1.4, h[2] + 2.2, 9.4, 10.1, 0, 0.5, NEON)
@@ -632,6 +635,17 @@ local function sign(parent, x0, z0, x1, z1, y0, y1, face, s, look, color)
 	return p
 end
 
+-- (Q-T4) the inside doors, open: each leaf at its hinge, square to the wall, on the side with room
+-- (x0, z0, x1, z1): the hand-wash door and the boiler and staff room doors into the soiled side's
+-- rooms, the office door into the clean side south of the walkway
+local OPEN_DOORS = {
+	{ -301.5, BAR - 3.6, -301.3, BAR - 0.6 }, -- the hand-wash door (3 wide), hinged on its west side
+	{ -285.0, BAR - 4.6, -284.8, BAR - 0.6 }, -- the boiler room (4 wide)
+	{ -266.0, BAR - 3.6, -265.8, BAR - 0.6 }, -- the staff room (3 wide)
+	{ FRONT.x0 - 4.3, -495.2, FRONT.x0 - 0.3, -495.0 }, -- the office (4 wide), hinged on its south side
+}
+local DOOR_OPEN = { color = rgb(30, 80, 162), finish = Build.Finish.Metal, collide = false }
+
 -- (gameplay-ready) Each machine and workstation names itself for the laundry jobs to come: the kind
 -- of station, its number, and the area it stands in (Soiled, Clean, Barrier for the pass-through
 -- washers, BoilerRoom, Office). Attributes only: no PlaceId (that marks service points) and never
@@ -672,10 +686,10 @@ function SL.interior()
 	wall(wa, "Partition", false, B.z0 + 1, BAR - 0.6, PLANT.x1 - 0.3, PLANT.x1, FLOOR, EAVE - 0.6, {}, INWALL)
 	wall(wa, "Partition", false, BAR, B.z1 - 1, FRONT.x0 - 0.3, FRONT.x0, FLOOR, EAVE - 0.6, { { -499, -495, FLOOR, 8.8 }, { -506, -500, 12.6, 17.0 } }, INWALL)
 	WB.rect(wa, "OfficeGlass", FRONT.x0 - 0.2, -506, FRONT.x0 - 0.1, -500, 12.6, 17.0, GLASS)
-	for _, d in { { -301.5, -298.5, true }, { -285, -281, true }, { -266, -263, true } } do
-		WB.rect(wa, "Door", d[1], BAR - 0.4, d[2], BAR - 0.2, FLOOR, 8.8, { color = rgb(30, 80, 162), finish = Build.Finish.Metal })
-	end
-	WB.rect(wa, "Door", FRONT.x0 - 0.2, -499, FRONT.x0 - 0.1, -495, FLOOR, 8.8, { color = rgb(30, 80, 162), finish = Build.Finish.Metal })
+	-- (Q-T4, 2026-12-19) the four inside doors stand open against the wall (they were solid slabs
+	-- across their openings: nobody could walk from the office into the plant, or into the boiler
+	-- and staff rooms); open, they never collide
+	for _, s in OPEN_DOORS do WB.rect(wa, "DoorOpen", s[1], s[2], s[3], s[4], FLOOR, 8.8, DOOR_OPEN) end
 	-- the washers: four washer-extractors set in the barrier, loaded from the soiled side (a door on
 	-- the soiled face), emptied on the clean side; a drain along their clean side
 	local ws = WB.model(m, "Washers")
@@ -934,6 +948,126 @@ function SL.interior()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- (Q-T4, Julie's phone playtest 2026-12-19: "a furniture reduction") Star Laundry's walking room.
+-- SL.survey() measures the people's routes (WB.walkSurvey: the narrowest place on each and what
+-- stands there). SL.clearance() corrects the standing building in place (it isn't rebuilt): the
+-- inside doors opened and the staff room's outside door made walk-through, as SL.interior and
+-- SL.shell now build them, and the pieces in REDUCE set aside in
+-- ServerStorage.GreyboxReplaced.StarLaundry (kept, never deleted), each marked with why.
+----------------------------------------------------------------------------------------------------
+local ROUTES = {
+	{ "front doors to the counter (customers' side)", V(-253.5, 0, -480), V(-261, 0, -489.6) },
+	{ "front doors to behind the counter", V(-253.5, 0, -480), V(-262, 0, -494.8) },
+	{ "behind the counter through the office door", V(-262, 0, -494.8), V(-271, 0, -497.4) },
+	{ "office door to the folding aisle", V(-271, 0, -497.4), V(-285, 0, -499.8) },
+	{ "folding aisle to the packing tables", V(-285, 0, -499.8), V(-285, 0, -487.5) },
+	{ "folding aisle to the hand-wash door (clean side)", V(-285, 0, -499.8), V(-300.1, 0, -508.8) },
+	{ "through the hand-wash door", V(-300.1, 0, -508.8), V(-300.1, 0, -512.2) },
+	{ "hand-wash door to the soiled walkway's west end", V(-300.1, 0, -512.2), V(-327, 0, -519.2) },
+	{ "soiled walkway to the sorting bins", V(-310, 0, -518.4), V(-305, 0, -525.2) },
+	{ "soiled walkway to the scale", V(-327, 0, -519.2), V(-332, 0, -520) },
+	{ "soiled walkway to the transfer door", V(-327, 0, -519.2), V(-328, 0, -527.8) },
+	{ "folding area into the boiler room", V(-283, 0, -507.5), V(-283, 0, -513) },
+	{ "boiler room door to the dosing panel", V(-283, 0, -513), V(-288.5, 0, -518) },
+	{ "behind the counter into the staff room", V(-262, 0, -494.8), V(-264, 0, -514) },
+	{ "staff room to its outside door", V(-264, 0, -514), V(-260.5, 0, -528.6) },
+	{ "clean walkway to the dryers' fronts", V(-300.1, 0, -499), V(-316, 0, -505) },
+	{ "clean walkway along the ironer's aisle", V(-300.1, 0, -494.2), V(-329, 0, -494.2) },
+	{ "ironer's aisle round to its feed table", V(-329, 0, -494.2), V(-318, 0, -483.8) },
+}
+function SL.survey()
+	return WB.walkSurvey({ x0 = B.x0, z0 = B.z0, x1 = B.x1, z1 = B.z1, y = FLOOR, routes = ROUTES })
+end
+
+-- What the survey found too tight (2026-12-19, measured piece to piece; the doorways are their own
+-- width, 3 to 4, and stay). { name, x, z, why } sets aside the one piece called `name` nearest
+-- (x, z); { name, x0, z0, x1, z1, why } every piece called `name` whose middle is in that box.
+-- Each is set aside and listed in the report. 14 of the 18 linen carts stay.
+local CARTS_SOILED = "the soiled walkway: it stood at a washer's loading door, 3.5 from the sort tables"
+local CARTS_IRONER = "the ironer's feed aisle: it stood 3.6 behind the feed table"
+local RAIL_1 = "behind the counter: the first garment rail stood 3.2 behind it (the second rail stays)"
+local REDUCE = {
+	{ "LinenCart", -305.6, -515.5, CARTS_SOILED },
+	{ "LinenCart", -312.6, -515.5, CARTS_SOILED },
+	{ "LinenCart", -316.0, -480.4, CARTS_IRONER },
+	{ "LinenCart", -310.0, -480.4, CARTS_IRONER },
+	{ "Rail", -258.0, -497.5, RAIL_1 },
+	{ "RailPost", -262.5, -498.5, -253.5, -496.5, RAIL_1 },
+	{ "Garment", -262.0, -498.5, -254.0, -496.5, RAIL_1 },
+}
+
+-- The interior piece called `name` whose middle is nearest (x, z), within 1.5.
+local function pieceAt(m, name, x, z)
+	local best, bd = nil, 1.5
+	for _, d in m:GetDescendants() do
+		if d.Name == name and (d:IsA("Model") or d:IsA("BasePart")) then
+			local cf = d:IsA("Model") and d:GetBoundingBox() or d.CFrame
+			local dist = math.sqrt((cf.Position.X - x) ^ 2 + (cf.Position.Z - z) ^ 2)
+			if dist < bd then best, bd = d, dist end
+		end
+	end
+	return best
+end
+
+-- Every interior piece called `name` whose middle is in the box x0..x1, z0..z1.
+local function piecesIn(m, name, x0, z0, x1, z1)
+	local found = {}
+	for _, d in m:GetDescendants() do
+		if d.Name == name and (d:IsA("Model") or d:IsA("BasePart")) then
+			local p = (d:IsA("Model") and d:GetBoundingBox() or d.CFrame).Position
+			if p.X >= x0 and p.X <= x1 and p.Z >= z0 and p.Z <= z1 then table.insert(found, d) end
+		end
+	end
+	return found
+end
+
+local function reduce(m)
+	local done = {}
+	for _, p in REDUCE do
+		local why = p[#p]
+		local pieces = #p == 6 and piecesIn(m, p[1], p[2], p[3], p[4], p[5]) or { pieceAt(m, p[1], p[2], p[3]) }
+		for _, piece in pieces do
+			local at = (piece:IsA("Model") and piece:GetBoundingBox() or piece.CFrame).Position
+			piece:SetAttribute("SetAsideFor", "Q-T4 walking room: " .. why)
+			WB.setAside(piece, "StarLaundry")
+			table.insert(done, string.format("set aside %s at (%.1f, %.1f): %s", p[1], at.X, at.Z, why))
+		end
+		if #pieces == 0 then
+			table.insert(done, string.format("not found (already set aside?): %s near (%.1f, %.1f)", p[1], p[2], p[3]))
+		end
+	end
+	return done
+end
+
+function SL.clearance()
+	local r = root()
+	local inside, shell = r:FindFirstChild("Interior"), r:FindFirstChild("Shell")
+	assert(inside and shell, "Clearance: Star Laundry's Shell and Interior must stand")
+	local report = {}
+	local walls = inside:FindFirstChild("Walls")
+	if walls and not walls:FindFirstChild("DoorOpen") then
+		for _, d in walls:GetChildren() do
+			if d.Name == "Door" and d:IsA("BasePart") then
+				d:SetAttribute("SetAsideFor", "Q-T4: replaced by the open door")
+				WB.setAside(d, "StarLaundry")
+			end
+		end
+		for _, s in OPEN_DOORS do WB.rect(walls, "DoorOpen", s[1], s[2], s[3], s[4], FLOOR, 8.8, DOOR_OPEN) end
+		table.insert(report, "the four inside doors opened (the closed slabs set aside)")
+	end
+	local sd = shell:FindFirstChild("StaffDoors")
+	for _, d in sd and sd:GetChildren() or {} do
+		if d.Name == "StaffDoor" and d:IsA("BasePart") and d.Position.Z < B.z0 + 1 and d.CanCollide then
+			d.CanCollide = false
+			d:SetAttribute("WalkThrough", true)
+			table.insert(report, "the staff room's outside door made walk-through")
+		end
+	end
+	for _, s in reduce(inside) do table.insert(report, s) end
+	return report
+end
+
 local SECTIONS = {
 	Site = SL.site,
 	Shell = SL.shell,
@@ -943,9 +1077,11 @@ local SECTIONS = {
 
 function SL.build(name)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	if name == "Clearance" then return SL.clearance() end -- (Q-T4) corrects in place, returns the report
 	local f = SECTIONS[name]
 	assert(f, "unknown section " .. tostring(name))
 	local m = f()
+	if name == "Interior" and #REDUCE > 0 then reduce(m) end -- (Q-T4) a rebuild keeps the reduction
 	return m, WB.finish(m)
 end
 

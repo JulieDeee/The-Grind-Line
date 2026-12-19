@@ -382,6 +382,102 @@ local function bankPiece(parent, xa, xb, side)
 	Build.part(parent, "Ground", V(len, 2, reach), at(mid + o * (reach / 2) + V(0, -1, 0)), GROUND)
 end
 
+----------------------------------------------------------------------------------------------------
+-- (Q-T1, Julie's phone playtest 2026-12-19) The trail's trees stand back from it: no leaf or branch
+-- over the trail or within CLEAR of its edges, measured from each tree as it stands (its random turn
+-- included), so nothing brushes a rider and the camera behind a bicycle stays clear. Trees are moved,
+-- never removed: each keeps its kind, size and turn. The creek places its trees by this rule, and
+-- the Clearance section moves the ones already standing.
+----------------------------------------------------------------------------------------------------
+local CLEAR = 2.5
+local HALF_W = (TRAIL.z1 - TRAIL.z0) / 2
+
+-- A placed model's reach from its pivot: west and east (x offsets), north (-Z) and south (+Z).
+local function spread(model)
+	local at = model:GetPivot().Position
+	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") then
+			local cf, s = p.CFrame, p.Size / 2
+			local hx = math.abs(cf.XVector.X) * s.X + math.abs(cf.YVector.X) * s.Y + math.abs(cf.ZVector.X) * s.Z
+			local hz = math.abs(cf.XVector.Z) * s.X + math.abs(cf.YVector.Z) * s.Y + math.abs(cf.ZVector.Z) * s.Z
+			x0, x1 = math.min(x0, p.Position.X - hx), math.max(x1, p.Position.X + hx)
+			z0, z1 = math.min(z0, p.Position.Z - hz), math.max(z1, p.Position.Z + hz)
+		end
+	end
+	return x0 - at.X, x1 - at.X, at.Z - z0, z1 - at.Z
+end
+
+-- The trail's nearest edge across world x0..x1: side 1 its south edge (the largest z), side -1 its
+-- north edge (the smallest z); nil where the span misses the trail.
+local function trailEdge(x0, x1, side)
+	local best
+	for x = math.floor(x0), math.ceil(x1) do
+		local ax = math.abs(x)
+		if ax >= TRAIL.x0 and ax <= TRAIL.x1 then
+			local e = trailMid(x) + side * HALF_W
+			if best == nil or (side == 1 and e > best) or (side == -1 and e < best) then best = e end
+		end
+	end
+	return best
+end
+
+-- Is a tree standing at (x, z) clear of the trail? Trees south of it (side 1) keep their leaves
+-- CLEAR beyond its south edge, and the south bank's willows beyond its north edge.
+local function trailClear(model, x, z, side)
+	local w, e, north, south = spread(model)
+	if side == 1 then
+		local edge = trailEdge(x + w, x + e, 1)
+		return edge == nil or z - north >= edge + CLEAR - 0.01, edge and edge + CLEAR + north
+	end
+	local edge = trailEdge(x + w, x + e, -1)
+	return edge == nil or z + south <= edge - CLEAR + 0.01, edge and edge - CLEAR - south
+end
+
+-- Moves a placed tree in x/z only (its turn and height kept), carrying its sway base along.
+local function shift(model, x, z)
+	local at = model:GetPivot()
+	local d = V(x - at.X, 0, z - at.Z)
+	if d.Magnitude < 0.01 then return end
+	if model:GetAttribute("MovedFrom") == nil then model:SetAttribute("MovedFrom", V(at.X, at.Y, at.Z)) end
+	model:PivotTo(at + d)
+	local base = model:GetAttribute("TreeBase")
+	if typeof(base) == "Vector3" then model:SetAttribute("TreeBase", base + d) end
+end
+
+-- A grove tree south of the trail, standing at (x, z) with its list's `back`: moved back until its
+-- leaves clear the trail (with 40% of its old spread kept, so the row doesn't line up), then on in
+-- 3-stud steps to a free spot. Returns where it stands, and whether that spot is clear.
+local function standBack(tree, x, z, back)
+	local ok, need = trailClear(tree, x, z, 1)
+	if ok then return z, true end
+	local target = need + 0.4 * back
+	for k = 0, 8 do
+		local tz = target + k * 3
+		if free(x, tz, 2, 0.4, 9, { tree }) then
+			shift(tree, x, tz)
+			return tz, true
+		end
+	end
+	shift(tree, x, target)
+	return target, false
+end
+
+-- A willow on the south bank whose canopy reaches the trail goes across to the north bank's line
+-- (6 back from the top of the bank), sliding along it to a free spot; willows stay by the water.
+local function willowAcross(tree, x, z)
+	if trailClear(tree, x, z, -1) then return x, z, true end
+	for _, dx in { 0, 6, -6, 12, -12, 18, -18 } do
+		local nx = x + dx
+		local nz = creekEdge(nx, -1) - 6
+		if free(nx, nz, 2.5, 0.4, 9, { tree }) then
+			shift(tree, nx, nz)
+			return nx, nz, true
+		end
+	end
+	return x, z, false
+end
+
 function Entrance.creek()
 	local m = section("Creek")
 	WB.setAside(greybox("Ground/MapleCreek"), "Entrance")
@@ -416,7 +512,8 @@ function Entrance.creek()
 	for i, w in WILLOWS do
 		local z = creekEdge(w[1], w[3]) + w[3] * (w[3] == -1 and 6 or 3)
 		if free(w[1], z, 2.5, 0.4, 9) then
-			WB.willow(willows, w[1], z, w[2], 40 + i)
+			local tree = WB.willow(willows, w[1], z, w[2], 40 + i)
+			if tree and w[3] == 1 then willowAcross(tree, w[1], z) end -- (Q-T1)
 		end
 	end
 	-- groves: mature oaks and smaller maples both sides; pines, oaks and shrubs screening Commerce Park
@@ -425,7 +522,8 @@ function Entrance.creek()
 		local x, side, back = t[1], t[4], t[5]
 		local z = side == -1 and math.max(creekEdge(x, -1) - back, -397) or trailMid(x) + 4 + back
 		if free(x, z, 2, 0.4, 9) then
-			WB.tree(groves, t[2], x, z, t[3], 900 + i)
+			local tree = WB.tree(groves, t[2], x, z, t[3], 900 + i)
+			if tree and side == 1 then standBack(tree, x, z, back) end -- (Q-T1)
 		end
 	end
 	local g = Random.new(55)
@@ -863,6 +961,73 @@ function Entrance.markers()
 	return nil
 end
 
+----------------------------------------------------------------------------------------------------
+-- Clearance (Q-T1): moves the creek's standing trees by the rule above (the creek isn't rebuilt),
+-- then looks along the whole trail for any tree, from any builder or the map, whose leaves still
+-- reach over it or within CLEAR. Run again, it moves nothing more. Returns the report's lines.
+----------------------------------------------------------------------------------------------------
+local function treeOf(part)
+	local node = part.Parent
+	while node and node ~= workspace do
+		if node:IsA("Model") and (node:FindFirstChild("TrunkCollider") or string.find(node.Name, "^Store") or string.find(node.Name, "Willow")) then
+			return node
+		end
+		node = node.Parent
+	end
+	return nil
+end
+
+function Entrance.trailOverhangs()
+	local low, order = {}, {}
+	for _, s in { -1, 1 } do
+		for x = TRAIL.x0, TRAIL.x1, 2 do
+			local wx = s * x
+			for _, p in workspace:GetPartBoundsInBox(CFrame.new(wx, 30.3, trailMid(wx)), V(2, 59.4, 2 * (HALF_W + CLEAR))) do
+				local t = p.Transparency < 0.99 and treeOf(p)
+				if t then
+					if not low[t] then table.insert(order, t) end
+					low[t] = math.min(low[t] or math.huge, p.Position.Y - p.Size.Y / 2)
+				end
+			end
+		end
+	end
+	local out = {}
+	for _, t in order do
+		local at = t:GetPivot().Position
+		table.insert(out, string.format("%s at (%.1f, %.1f): leaves over the trail from %.1f up", t:GetFullName(), at.X, at.Z, low[t]))
+	end
+	return out
+end
+
+function Entrance.clearance()
+	local creek = root():FindFirstChild("Creek")
+	assert(creek, "Clearance: build the Creek first")
+	local report = {}
+	local function line(t, from, to, ok)
+		table.insert(report, string.format("%s %s: (%.1f, %.1f) -> (%.1f, %.1f)%s", ok and "moved" or "STUCK", t.Name, from.X, from.Z, to.X, to.Z, ok and "" or " (no free spot: check by eye)"))
+	end
+	local willows = creek:FindFirstChild("Willows")
+	for _, t in willows and willows:GetChildren() or {} do
+		local at = t:GetPivot().Position
+		if t:IsA("Model") and at.Z > creekMid(at.X) then
+			local nx, nz, ok = willowAcross(t, at.X, at.Z)
+			if not ok or math.abs(nx - at.X) + math.abs(nz - at.Z) > 0.01 then line(t, at, V(nx, 0, nz), ok) end
+		end
+	end
+	local groves = creek:FindFirstChild("Groves")
+	for _, t in groves and groves:GetChildren() or {} do
+		local at = t:GetPivot().Position
+		if t:IsA("Model") and t:FindFirstChild("TrunkCollider") and at.Z > creekMid(at.X) then
+			local back = at.Z - (trailMid(at.X) + HALF_W)
+			local nz, ok = standBack(t, at.X, at.Z, back)
+			if not ok or math.abs(nz - at.Z) > 0.01 then line(t, at, V(at.X, 0, nz), ok) end
+		end
+	end
+	table.insert(report, "-- still over the trail or within " .. CLEAR .. " of it:")
+	for _, s in Entrance.trailOverhangs() do table.insert(report, s) end
+	return report
+end
+
 local SECTIONS = {
 	Creek = Entrance.creek,
 	Bridge = Entrance.bridge,
@@ -874,6 +1039,7 @@ local SECTIONS = {
 
 function Entrance.build(name)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	if name == "Clearance" then return Entrance.clearance() end -- (Q-T1) moves trees, returns the report
 	local fn = SECTIONS[name]
 	assert(fn, "unknown section " .. tostring(name))
 	local m = fn()
