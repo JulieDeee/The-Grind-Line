@@ -1,0 +1,111 @@
+# Approval request for Julie (2026-12-19, late)
+
+One request, as Julie asked, covering:
+- **A.** the four customer questions for the Level 11 expansion;
+- **B.** the detached house at 32 × 26, with the corrected lots;
+- **C.** Interior Design's four glass-front decisions.
+
+**D** lists the new customers' proposed names for her portraits. Each part gives the recommendation
+first. Nothing here is built, and nothing is published.
+
+## A. The Level 11 expansion: four customer questions (Gameplay)
+
+The inventory is [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md).
+Gameplay is consolidating it into one list with the academy, as Julie asked.
+
+| # | Question | Recommendation | Why |
+|---|---|---|---|
+| A1 | Bring Level 12's four customers (Ms. Moretti, Mrs. Chen, Ms. Vasquez, Ms. Parker) in at **Level 11**, for their businesses' maintenance work? Their delivery and logistics jobs stay at Level 12 | **Yes** | Her rule keeps maintenance at Level 11, and their businesses have it. Level 12 then brings new work from people the player knows, and it needs no extra customers. **The cost:** their four approved introductions move to Level 11 and need rewording. Gameplay drafts the new wording for her approval |
+| A2 | A **new parks customer** for the Commons, Maple Creek Trail and Motor Row's walk (17 jobs), rather than giving them all to Mrs. Bennett? | **Yes** | Calls skip the last caller, so spreading the work keeps calls varied. Mrs. Bennett keeps Town Hall. The proposed customer is Ms. Tran (D7) |
+| A3 | **Five Motor Row managers**, one each for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier? | **Yes** | Five of Motor Row's seven businesses have no customer today. Mr. Dawson and Mr. Delgado already cover the other two. The proposed customers are D1–D5 |
+| A4 | Open the **Enterprise Center's grounds** at Level 11 (6 jobs, with a building manager), before the building opens at Levels 14–20? | **Not now** | The list is already well above her 60–85 estimate, and this saves a customer. The grounds can come in when the building opens |
+
+**Already decided by Julie:**
+- **The academy's work** is included, with its own new customer (D6).
+- **Big properties** are split into manageable jobs.
+- **Held jobs** come in once the vehicle safety rule shows their areas are safe.
+
+## B. The detached house at 32 × 26, with the corrected lots (Residential)
+
+Pictures: [32, the floor plans](westbridge/32-residential-floor-plans.svg) and
+[30, the site plan](westbridge/30-residential-site-plan.svg).
+
+**B1. The house at 32 × 26: recommended Yes.**
+- **The problem at 32 × 24:** no layout fits both her dressing room and a comfortable double bed.
+- **The change:** 2 deeper at the back. The porch, the front and the driveway are unchanged.
+- **What it gives:**
+  - a straight stair;
+  - the dressing room (7.2 × 7) over the front door, between the landing and bedroom 1, with
+    wardrobes either side of the window;
+  - both bedrooms 11 × 14.6, each with a double bed and room to walk at its side and foot;
+  - a living room of its own, with a sofa, TV and coffee table;
+  - a kitchen with a table for four and a fridge place;
+  - the den, study, bathroom, driveway and fenced garden kept.
+
+**B2. The lot fix: recommended Yes, at either size.**
+- **The problem:** World found that in the approved site plan, the back gardens of homes 5, 6 and 7
+  cross North Avenue's south sidewalk by up to 4.
+- **The fix:** move those homes forward on their lots, towards the crescent. The driveways and the
+  kerb cuts stay; only the front lawns get shorter.
+  - **At 32 × 26:**
+    - homes 1–3 forward 2;
+    - home 5 forward 5;
+    - home 6 forward 3;
+    - home 7 forward 4.5;
+    - homes 4, 8 and 9 don't move.
+
+    Homes 5 and 6 get back gardens 8 deep instead of 10; the others keep 10.
+  - **At 32 × 24:** only homes 5, 6 and 7 move (5, 3 and 2.4), and every garden stays 10 deep.
+- **After it:** every fence is at least 1 inside the lot. The shortest front lawns (homes 5, 6 and 9)
+  are 10–11 from the porch to the sidewalk.
+- **In Studio now:** only home 1 is built, and it's clear, so nothing is wrong yet.
+
+**Already settled:**
+- the townhome at 19 × 32 with its en-suite;
+- the courtyard at 32 wide (agreed with World);
+- the apartments with stairs only.
+
+## C. Whose interior shows through a glass front (Interior Design)
+
+Picture: [34, the glass-front interiors](westbridge/34-glass-front-interiors.svg). The proposal is
+[GLASS_FRONT_INTERIORS_PROPOSAL.md](GLASS_FRONT_INTERIORS_PROPOSAL.md).
+
+**The question:** when several players own the same address and are on one server, whose interior
+shows through the glass? Julie has already decided that glass fronts show the owner's real interior,
+never a stand-in.
+
+| # | Decision | Recommendation | Why |
+|---|---|---|---|
+| C1 | **Who is shown:** the owner who is at home. If none is at home, the last one shown, while they're still on the server; then the owner who has been on longest. Inside a home, each screen shows only the household it draws | **Approve** | The home shows whoever lives there right now, and it changes only at a door. Nobody is seen standing inside someone else's furniture |
+| C2 | **No owner of that address on the server:** the curtains are drawn and the lights are off | **Approve** | It never shows generic furniture, or the home of someone who isn't in the game with you |
+| C3 | **The shown owner can draw their curtains** from the Home app | **Approve** | Passers-by then see the owner's own curtains, and glass-front owners keep a way to be private |
+| C4 | **The flats' glass balcony doors keep their blind**, so the flats stay standard homes | **Approve** | The door is narrow, upstairs, and already has its blind. Glass fronts are for homes designed around them |
+
+**For information:**
+- **Passers-by:** they see a lighter version: only the rooms behind the glass, the nearest three homes
+  at most, full detail within about 40 studs, and the big pieces out to about 150.
+- **None of the 35 approved Westbridge homes has a glass front.** The rule is for homes designed
+  later.
+- **Interior Design's other rules:** it keeps every instance under 512 bytes of attributes and puts
+  nothing on the Player.
+
+## D. The new customers' proposed names (for the portraits)
+
+The full profiles (role, age, personality, how they sound on a call, and the proposed look) are in
+[CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md), under "Proposed". The
+style is the current set's: soft 3D, a grey background, 1024 × 1024, head and shoulders.
+
+| # | Customer | Business, role | Age |
+|---|---|---|---|
+| D1 | Mr. Turner | Westbridge Commercial Motors, general manager | about 52 |
+| D2 | Ms. Jensen | Motor Row Collision & Recovery, shop manager | about 40 |
+| D3 | Mr. Ellis | Westbridge Auto Service, service manager | about 61 |
+| D4 | Ms. Young | Economy Motors, sales manager | about 33 |
+| D5 | Mr. Quinn | Premier Automotive, general manager | about 46 |
+| D6 | Mrs. Ingram | The T&L Academy, facilities manager | about 55 |
+| D7 | Ms. Tran | Westbridge parks supervisor (only if A2 is yes) | about 38 |
+
+**On the names:**
+- No surname repeats an existing customer's.
+- D1–D6 each start with a letter no existing customer uses, so their initials stand apart in
+  Contacts until the portraits come.
