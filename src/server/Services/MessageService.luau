@@ -274,6 +274,10 @@ local function westbridgeArgs(
 				then contact.jobsDone
 				else 0
 		end,
+		levelOf = function(npcId: string): number
+			local npc = NPCs[npcId]
+			return if npc then npc.levelRequired else math.huge
+		end,
 		joinedAt = joinedAt[player] or now,
 		now = now,
 		state = state,

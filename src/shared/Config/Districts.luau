@@ -120,9 +120,8 @@ local function calls(npcDistrict: string?, level: number): (boolean, boolean)
 	return true, name == HOME
 end
 
--- (Level 11) The district a spot on the map is in (its `area`), or nil outside every area: where
--- a call's site and the player are, for the travel allowance (Config/Calls.travelFor). On a line
--- between two, the first by name.
+-- (Level 11) The district a spot on the map is in (its `area`), or nil outside every area. On a
+-- line between two, the first by name.
 local function at(x: number, z: number): string?
 	local names = {}
 	for name in Districts do

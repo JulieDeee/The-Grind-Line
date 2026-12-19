@@ -3,7 +3,9 @@
 -- panel to start a test save at Level 10 or 11, go back to it, or go back to your own save. It
 -- appears only once the server says this player is a tester (Studio, or a listed tester in Grind
 -- Line Test). Everyone else never sees or builds it. While a test save is open, its button says so
--- in amber, so it's never mistaken for your own save.
+-- in amber, so it's never mistaken for your own save. While the player is seated in a vehicle the
+-- shortcut is hidden (2026-12-19, QA's driving retest finding 2): on a phone in landscape its button
+-- covered the drive controls' Reset. It comes back on getting out, with the panel closed.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -107,6 +109,17 @@ local function build()
 	toggle.Activated:Connect(function()
 		panel.Visible = not panel.Visible
 	end)
+
+	-- hidden while seated: DrivingController sets DrivingRole on this player while in a vehicle
+	local function seated()
+		local inVehicle = player:GetAttribute("DrivingRole") ~= nil
+		toggle.Visible = not inVehicle
+		if inVehicle then
+			panel.Visible = false
+		end
+	end
+	player:GetAttributeChangedSignal("DrivingRole"):Connect(seated)
+	seated()
 end
 
 local function button(text: string, order: number, onClick: () -> ())

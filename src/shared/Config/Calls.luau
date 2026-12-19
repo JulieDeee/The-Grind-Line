@@ -2,7 +2,7 @@
 -- Incoming job calls: timing, who calls next, and how a call's outcome is shown.
 -- See docs/DESIGN_BRIEF_RESPONSE.md section 2.6 and mockups/index.html section 7.
 
-local Districts = if script then require(script.Parent.Districts) else (require :: any)("./Districts")
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 
 local Calls = {}
 
@@ -40,13 +40,6 @@ export type CallInfo = {
 	pack: { string }?,
 	-- (Milestone 7A) A delivery route: how many packages (its pay goes by this, DogWalks.terms).
 	packages: number?,
-	-- (D2, Level 11) Dollars of travel allowance this call pays, paid with the job on completion
-	-- only: getting there from Maplewood (approved rule: $6 per 100 studs of road at bicycle speed).
-	-- Nil for a job in Maplewood. A delivery's own leg is paid as work time, not travel.
-	travel: number?,
-	-- (D2, Level 11) The one-time first-job bonus for a new customer, if this call carries it. Paid
-	-- with the job on completion only, once per customer ever.
-	newCustomer: { cash: number, xp: number }?,
 }
 
 export type CallState = {
@@ -56,6 +49,9 @@ export type CallState = {
 	offDuty: boolean?, -- the player switched calls off (the Grind Line app)
 	paused: string?, -- calls paused for a community event (its name; Milestone 5A)
 	preferred: string?, -- (Preferred Work) the skill the player prefers, nil for any work
+	-- (2026-12-19) the last calls came partly from work below the six-level window, because the
+	-- window had too little free right then (Calls.widen). The phone doesn't promise the span then.
+	fallback: boolean?,
 }
 
 -- One call the player could be offered: a job type, the customer who wants it and the site.
@@ -94,6 +90,149 @@ end
 -- The delivery cap for a player at this level, or nil below DELIVERY_CAP_FROM_LEVEL.
 function Calls.deliveryShareFor(level: number): number?
 	return if level >= Calls.DELIVERY_CAP_FROM_LEVEL then Calls.DELIVERY_SHARE_MAX else nil
+end
+
+-- (Julie, 2026-12-19 evening: permanent) Rolling eligibility: calls come only for work from the
+-- player's level and the LEVELS_BELOW levels under it (Level 11: 6–11; Level 20: 15–20). It
+-- follows the level on its own, however many levels there are.
+-- An offer's level is the level it first rings at: its job's level or its customer's, whichever
+-- is higher (a Level 6 customer's sweeping is Level 6 work), or the job's own level for starter
+-- work, which rings before its customer is due (Config/Jobs `starter`).
+-- Only what rings is chosen this way. A call already ringing, missed or declined, and a job
+-- under way, carry on as they are when the player levels up; old customers stay in Contacts and
+-- call again for any of their work that is still in the window.
+-- It comes with the new progression (version 6, Config/Levels V6): until Julie approves that
+-- publication only Studio uses it, so a publication in the meantime leaves Maplewood's calls as
+-- they are. False: every level the player has reached is open, as before.
+-- (Julie, 2026-12-19 late: approved, Maplewood included) When the window has too little, the
+-- fallback is Calls.widen.
+Calls.LEVELS_BELOW = 5
+Calls.WINDOW = Levels.V6
+
+function Calls.offerLevel(jobLevel: number, customerLevel: number?, starter: boolean?): number
+	if starter then
+		return jobLevel
+	end
+	return math.max(jobLevel, customerLevel or 1)
+end
+
+-- Is work of this offer level open to a player at this level?
+function Calls.inWindow(offerLevel: number, playerLevel: number): boolean
+	if not Calls.WINDOW then
+		return offerLevel <= playerLevel
+	end
+	return offerLevel <= playerLevel and offerLevel >= playerLevel - Calls.LEVELS_BELOW
+end
+
+-- Is work of this offer level below the player's window (reached, but too old to call)? Never
+-- with the window off.
+function Calls.belowWindow(offerLevel: number, playerLevel: number): boolean
+	return Calls.WINDOW and offerLevel < playerLevel - Calls.LEVELS_BELOW
+end
+
+-- (Julie, 2026-12-19 late: "Provide a fallback when there are insufficient available assignments
+-- within the current six-level window" and "Preserve preferred-work functionality") The fallback:
+--   * too few: when the window has fewer than FALLBACK_MIN_JOBS different jobs free right now
+--     (other players at the properties, customers resting, few jobs at that level), work from
+--     below the window comes back, the nearest level first, one level at a time, until there are
+--     that many (or nothing is left). Three, so the pick can still avoid repeating the last two
+--     jobs (Calls.pickOffer);
+--   * a focus with nothing: when the player's course or preferred skill has no work in the window,
+--     that skill's work from the nearest level below that has some comes back too, so the lean
+--     to it (Calls.focusOffers) still works (Animal Care has no work in the window from Level 10).
+-- Never work above the player's level or not unlocked, never anything a call rule refuses
+-- (`resolve` gives the offer only if the customer, property and job are all free now). Returns
+-- the offers and whether any came from below the window.
+Calls.FALLBACK_MIN_JOBS = 3
+
+export type Older = { jobId: string, npcId: string, level: number }
+
+function Calls.widen(
+	offers: { Offer },
+	older: { Older },
+	resolve: (candidate: Older) -> Offer?,
+	focus: string?,
+	jobs: { [string]: any }
+): ({ Offer }, boolean)
+	if #older == 0 then
+		return offers, false
+	end
+	local out = table.clone(offers)
+	local kinds: { [string]: boolean } = {}
+	local count = 0
+	local function add(offer: Offer)
+		table.insert(out, offer)
+		if not kinds[offer.jobId] then
+			kinds[offer.jobId] = true
+			count += 1
+		end
+	end
+	for _, offer in offers do
+		if not kinds[offer.jobId] then
+			kinds[offer.jobId] = true
+			count += 1
+		end
+	end
+	local function builds(jobId: string): boolean
+		local job = jobs[jobId]
+		local gives = focus and job and job.skills and job.skills[focus]
+		return type(gives) == "number" and gives > 0
+	end
+	local sorted = table.clone(older)
+	table.sort(sorted, function(a, b)
+		if a.level ~= b.level then
+			return a.level > b.level
+		end
+		return if a.jobId == b.jobId then a.npcId < b.npcId else a.jobId < b.jobId
+	end)
+	local tried: { [Older]: Offer | false } = {}
+	local function try(c: Older): Offer?
+		local got = tried[c]
+		if got == nil then
+			got = resolve(c) or false
+			tried[c] = got
+		end
+		return if got then got else nil
+	end
+	local added = false
+	local i = 1
+	while count < Calls.FALLBACK_MIN_JOBS and i <= #sorted do
+		local level = sorted[i].level
+		while i <= #sorted and sorted[i].level == level do
+			local offer = try(sorted[i])
+			if offer then
+				add(offer)
+				added = true
+			end
+			i += 1
+		end
+	end
+	if focus then
+		local has = false
+		for _, offer in out do
+			if builds(offer.jobId) then
+				has = true
+				break
+			end
+		end
+		if not has then
+			local found: number? = nil
+			for _, c in sorted do
+				if found and c.level ~= found then
+					break
+				end
+				if builds(c.jobId) then
+					local offer = try(c)
+					if offer and not table.find(out, offer) then
+						add(offer)
+						added = true
+						found = c.level
+					end
+				end
+			end
+		end
+	end
+	return out, added
 end
 
 -- Job-first: picks a job type, then a customer who wants it. Job types offered in the last two
@@ -231,54 +370,6 @@ function Calls.gapAfterQuit(quitTimes: { number }, now: number, normalGap: numbe
 	end
 	local list = Calls.REPEAT_QUIT_GAP_SECONDS
 	return math.max(normalGap, list[math.min(recent - 1, #list)])
-end
-
--- (Level 11) The travel allowance (approved 2026-12-15): a fixed amount for the road from
--- Maplewood to the part of Westbridge a job starts in, from the greybox's measured routes ($6 per
--- 100 studs, from fixed points, never from where the player stands: Commerce Park's pickups about
--- 1,080 studs, Motor Row 838). A customer's `area` (Config/NPCs) -> dollars.
-Calls.TRAVEL = { CommercePark = 65, MotorRow = 50 } :: { [string]: number }
--- The allowance's XP, as for pay: about 0.4 XP a dollar, to the nearest 5 ($65: 25, $50: 20).
-Calls.TRAVEL_XP_PER_DOLLAR = 0.4
--- (Level 11, approved 2026-12-19 subject to playtesting) once for each new customer, on the first
--- job finished for them.
-Calls.NEW_CUSTOMER_BONUS = { cash = 50, xp = 25 }
-
--- The allowance a call pays, or nil: only for a job that starts outside Maplewood (`jobDistrict`,
--- where its site is), for a customer with an area, when the call rings while the player is in
--- Maplewood (`playerDistrict`). Job to job in Westbridge pays none, and a delivery's own leg is paid
--- as work, never as travel. Paid with the job on completion only, so accepting and abandoning
--- earns nothing.
-function Calls.travelFor(area: string?, jobDistrict: string?, playerDistrict: string?): number?
-	local amount = if area then Calls.TRAVEL[area] else nil
-	if
-		not amount
-		or jobDistrict == nil
-		or jobDistrict == Districts.HOME
-		or playerDistrict ~= Districts.HOME
-	then
-		return nil
-	end
-	return amount
-end
-
--- The XP an allowance gives (0 for none).
-function Calls.travelXp(dollars: number?): number
-	if not dollars or dollars <= 0 then
-		return 0
-	end
-	return math.floor(dollars * Calls.TRAVEL_XP_PER_DOLLAR / 5 + 0.5) * 5
-end
-
--- The one-time bonus a call carries, or nil: a customer outside Maplewood (`npcDistrict`) whose
--- first job for this player isn't finished yet (`jobsDone`, from Contacts: it rises only when a
--- job is finished, and it's saved). Declined, missed and abandoned calls never use it up, and a
--- finished job can't earn it twice. JobService checks again when the job is finished.
-function Calls.newCustomerFor(npcDistrict: string?, jobsDone: number?): { cash: number, xp: number }?
-	if npcDistrict == nil or npcDistrict == Districts.HOME or (jobsDone or 0) > 0 then
-		return nil
-	end
-	return { cash = Calls.NEW_CUSTOMER_BONUS.cash, xp = Calls.NEW_CUSTOMER_BONUS.xp }
 end
 
 -- A missed or declined call can be called back once, if nothing else is going on.

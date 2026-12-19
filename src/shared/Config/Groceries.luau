@@ -99,7 +99,7 @@ Groceries.ORDERS = {
 		drops = { { name = "Maple Market's counter", counter = Groceries.COUNTER } },
 	},
 	DryGoodsRun = { -- Mrs. Becker: dry goods to Maple Market
-		at = { -541, 0.8, -586.3 }, -- Keystone Foods' will-call counter
+		at = { -541, 0.8, -586.3 }, -- Harvest Foods' will-call counter
 		shelf = { -541, 4, -590.8 },
 		carry = "HartwellBox",
 		scale = 1.3,

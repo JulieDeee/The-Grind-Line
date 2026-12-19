@@ -69,8 +69,24 @@ Migrations.STEPS[1] = function(data: any)
 	end
 end
 
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for k, v in value do
+		out[k] = deepCopy(v)
+	end
+	return out
+end
+
 -- Returns ok, message. Not ok means the data must not be used (e.g. it was saved by a newer
--- server version than this one); the caller should end the session and kick the player.
+-- server version than this one, or a step failed); the caller should end the session and kick the
+-- player.
+-- (2026-12-19, before the version 6 publication) All or nothing: the steps run on a copy, and the
+-- save takes the result only once every step has finished. A step that fails (an error, or a
+-- missing step) leaves the save exactly as it was loaded, never half updated, so the session that
+-- ends next saves the original back unchanged.
 function Migrations.run(
 	data: any,
 	steps: { [number]: (data: any) -> () }?,
@@ -92,18 +108,34 @@ function Migrations.run(
 	if version > current then
 		return false, `data version {version} is newer than server version {current}`
 	end
-
-	while version < current do
-		local step = allSteps[version]
-		if not step then
-			return false, `missing migration step {version} -> {version + 1}`
-		end
-		step(data)
-		version += 1
+	if version == current then
 		data.DataVersion = version
+		return true, nil
 	end
 
-	data.DataVersion = version
+	local work = deepCopy(data)
+	local ok, err = pcall(function()
+		while version < current do
+			local step = allSteps[version]
+			if not step then
+				error(`missing migration step {version} -> {version + 1}`, 0)
+			end
+			step(work)
+			version += 1
+			work.DataVersion = version
+		end
+	end)
+	if not ok then
+		return false, `the save update failed, and the save was left as it was: {err}`
+	end
+	for k in data do
+		if work[k] == nil then
+			data[k] = nil
+		end
+	end
+	for k, v in work do
+		data[k] = v
+	end
 	return true, nil
 end
 
@@ -225,7 +257,7 @@ Migrations.LEVEL_11_STARTS_AT = 2745
 -- the start of Level 11 is set aside in UnleveledXP. It stays in TotalXP (the lifetime total:
 -- profile and achievements), and Config/Levels.levelXp leaves it out of the level. So a player
 -- with 600 XP past Level 10 starts Level 11's 1,400 with 600 done, and one with 1,400 or more is
--- at Level 11 with 0 of the 1,800 to Level 12. New players start at version 6 with nothing set
+-- at Level 11 with 0 of the 3,000 to Level 12. New players start at version 6 with nothing set
 -- aside. Nothing else is touched: no cash, no skill XP, no TotalXP change.
 Migrations.STEPS[5] = function(data: any)
 	local total = if type(data.TotalXP) == "number" then math.max(0, math.floor(data.TotalXP)) else 0

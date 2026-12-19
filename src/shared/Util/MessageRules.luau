@@ -444,6 +444,7 @@ export type WestbridgeArgs = {
 	unlockLevel: number, -- Westbridge's (Config/Districts)
 	known: (npcId: string) -> boolean, -- in Contacts, or introduced
 	jobsDone: (npcId: string) -> number, -- jobs finished for this customer (Contacts)
+	levelOf: ((npcId: string) -> number)?, -- a customer's level (Config/NPCs levelRequired)
 	joinedAt: number,
 	now: number,
 	state: State,
@@ -477,13 +478,16 @@ function MessageRules.westbridgeDue(a: WestbridgeArgs): Outgoing?
 		return nil
 	end
 	for _, entry in a.texts.WESTBRIDGE_INTROS do
-		local pending = false
+		local pending, ready = false, true
 		for _, id in entry.about do
 			if not a.known(id) then
 				pending = true
 			end
+			if a.levelOf and a.levelOf(id) > a.level then
+				ready = false -- (2026-12-19) a Level 12 customer waits for Level 12
+			end
 		end
-		if not pending then
+		if not pending or not ready then
 			continue
 		end
 		if entry.after and a.jobsDone(entry.after) < 1 then

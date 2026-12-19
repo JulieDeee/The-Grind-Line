@@ -41,8 +41,8 @@ export type NPCDef = {
 	address: string, -- where the job sites are (matches the site parts' Address attribute)
 	district: string?, -- (11.7) Config/Districts; nil: the first district, Maplewood
 	place: string, -- how the phone describes where they are
-	-- (Level 11) The part of their district their business is in, for the travel allowance
-	-- (Config/Calls TRAVEL: "CommercePark", "MotorRow"). Nil: no allowance (Maplewood's customers).
+	-- (Level 11) The part of their district their business is in ("CommercePark", "Commons",
+	-- "MotorRow"). Nil for Maplewood's customers.
 	area: string?,
 	personality: string, -- for writing their lines; not shown in the game
 	jobs: { string }, -- job ids they want, in the order they'd ask for them
@@ -823,7 +823,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Westbridge Produce, Commerce Park",
 		personality = "Warehouse manager at Westbridge Produce; an early riser, brisk and fair, proud of fresh produce.",
-		jobs = { "MarketRestock", "FrontageLeaves" },
+		jobs = { "FrontageLeaves", "MarketRestock" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -855,18 +855,18 @@ local NPCs: { [string]: NPCDef } = {
 		displayName = "Mrs. Becker",
 		portrait = "rbxassetid://111928550106367",
 		kind = "Business",
-		address = "Keystone Foods",
+		address = "Harvest Foods", -- (Keystone Foods until 2026-12-19)
 		district = "Westbridge",
 		area = "CommercePark",
-		place = "Keystone Foods, Commerce Park",
-		personality = "Operations manager at Keystone Foods; organised and exacting, with a dry sense of humour.",
-		jobs = { "DryGoodsRun", "KitchenSupply", "StorefrontWindows" },
+		place = "Harvest Foods, Commerce Park",
+		personality = "Operations manager at Harvest Foods; organised and exacting, with a dry sense of humour.",
+		jobs = { "StorefrontWindows", "DryGoodsRun", "KitchenSupply" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
 			first = {
-				"Mrs. Becker, Keystone Foods. Mr. Ortiz vouches for you, so let's see about {work}. {need}",
-				"Hello, this is Mrs. Becker at Keystone Foods. I have {work} for you. {need}",
+				"Mrs. Becker, Harvest Foods. Mr. Ortiz vouches for you, so let's see about {work}. {need}",
+				"Hello, this is Mrs. Becker at Harvest Foods. I have {work} for you. {need}",
 			},
 			returning = {
 				"Mrs. Becker. {last} went exactly to schedule, which almost never happens. {need}",
@@ -898,7 +898,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "The Copper Spoon, Commerce Park",
 		personality = "Head chef at The Copper Spoon; warm, particular about presentation, always busy.",
 		jobs = { "CateringDrop" },
-		levelRequired = 11,
+		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
 			first = {
@@ -931,7 +931,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Sawyer Lumber & Building Supply, Commerce Park",
 		personality = "Owner of Sawyer Lumber & Building Supply; a straight-talking tradesman, generous with advice.",
-		jobs = { "HartwellRestock", "YardCleanup" },
+		jobs = { "YardCleanup", "HartwellRestock" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -964,7 +964,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Star Laundry, Commerce Park",
 		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
 		jobs = { "GarmentCollection" },
-		levelRequired = 11,
+		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
 			first = {
@@ -997,7 +997,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Brightwater Linen, Commerce Park",
 		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
 		jobs = { "LinenDelivery" },
-		levelRequired = 11,
+		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
 			first = {
@@ -1031,7 +1031,7 @@ local NPCs: { [string]: NPCDef } = {
 		place = "Lakeside Event Rentals, Commerce Park",
 		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
 		jobs = { "EventSetup" },
-		levelRequired = 11,
+		levelRequired = 12, -- (Julie, 2026-12-19 evening: Level 12's commercial work)
 		starsRequired = 0,
 		lines = {
 			first = {
@@ -1063,7 +1063,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Junction Freight & Parcel, Commerce Park",
 		personality = "Hub supervisor at Junction Freight & Parcel; steady and practical, runs to the minute.",
-		jobs = { "ShopParcels", "WarehouseSweep" },
+		jobs = { "WarehouseSweep", "ShopParcels" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {

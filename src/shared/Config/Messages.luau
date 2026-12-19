@@ -107,7 +107,7 @@ Messages.PLACES = {
 	-- (Level 11) Westbridge's businesses, at the counter or place their jobs start (their service
 	-- points share one name, so a path can't pick one out). Checked with the first playtest.
 	WestbridgeProduce = { name = "Westbridge Produce", at = { -511, 0.8, -475.5 }, radius = 10 },
-	KeystoneFoods = { name = "Keystone Foods", at = { -541, 0.8, -586.3 }, radius = 10 },
+	KeystoneFoods = { name = "Harvest Foods", at = { -541, 0.8, -586.3 }, radius = 10 },
 	CopperSpoon = { name = "The Copper Spoon", at = { -460.5, 0.8, -687.5 }, radius = 10 },
 	SawyerLumber = { name = "Sawyer Lumber", at = { -497, 0.8, -817 }, radius = 10 },
 	StarLaundry = { name = "Star Laundry", at = { -258, 0.8, -485 }, radius = 10 },

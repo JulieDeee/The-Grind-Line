@@ -24,16 +24,20 @@ local ServerStorage = game:GetService("ServerStorage")
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
+local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
+local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Invites = require(ReplicatedStorage.Shared.Util.Invites)
 local PlayerAttributes = require(ReplicatedStorage.Shared.Util.PlayerAttributes)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
+local Inventory = require(script.Parent.Parent.Data.Inventory)
 local SaveKeys = require(script.Parent.Parent.Data.SaveKeys)
 local Template = require(script.Parent.Parent.Data.Template)
 local TesterStart = require(script.Parent.Parent.Data.TesterStart)
+local V5Start = require(script.Parent.Parent.Data.V5Start)
 local TesterSaveService = require(script.Parent.TesterSaveService)
 
 export type PlayerData = Template.PlayerData
@@ -125,6 +129,82 @@ local function fillStudioCopy(player: Player, profile: any): boolean
 	return true
 end
 
+-- (2026-12-19) Studio only: a version 5 save to start the play on, if ServerStorage's
+-- StudioV5Start attribute asks for one (Data/V5Start); nil otherwise.
+local function studioV5Start(profile: any): V5Start.Spec?
+	local value = ServerStorage:GetAttribute(V5Start.ATTRIBUTE)
+	if value == nil then
+		return nil
+	end
+	local spec = V5Start.parse(value)
+	if not spec then
+		warn(`[V5Start] can't read StudioV5Start "{tostring(value)}" (try "xp=4000"); a normal Studio save`)
+		return nil
+	end
+	local slots = {}
+	for _, id in V5Start.SAMPLE.items do
+		local item = Items.get(id)
+		if item then
+			slots[id] = item.slot
+		end
+	end
+	local contactIds = {}
+	for id, npc in NPCs do
+		if npc.district == nil and npc.jobs[1] ~= nil then
+			table.insert(contactIds, id)
+		end
+	end
+	table.sort(contactIds)
+	local wear = nil
+	for _, item in Lifestyle.forSale() do
+		if item.category == "Clothing" and item.wear and (wear == nil or item.id < wear.id) then
+			wear = { slot = item.wear :: string, id = item.id }
+		end
+	end
+	-- ("full") a pro item in every tool slot, the longest id for each (Data/Inventory's tool rule),
+	-- and every skill
+	local tools: { [string]: string } = {}
+	local skills: { string } = {}
+	if spec.full then
+		for _, skill in Skills.LIST do
+			table.insert(skills, skill.id)
+		end
+		local best: { [string]: string } = {}
+		for _, item in Items.LIST do
+			if
+				item.slot
+				and not Inventory.isCosmetic(item)
+				and not Inventory.isFitted(item)
+				and not Items.isStandard(item)
+			then
+				local was = best[item.slot]
+				if was == nil or #item.id > #was or (#item.id == #was and item.id < was) then
+					best[item.slot] = item.id
+				end
+			end
+		end
+		for slot, id in best do
+			tools[id] = slot
+		end
+	end
+	local contact = contactIds[1]
+	V5Start.fill(profile.Data, spec, {
+		template = Template :: any,
+		slots = slots,
+		tools = tools,
+		skills = skills,
+		contact = if contact then { id = contact, job = NPCs[contact].jobs[1] } else nil,
+		wear = wear,
+		achievement = nil,
+	}, os.time())
+	print(
+		`[V5Start] Studio: starting on a version 5 save ({spec.xp} XP, ${spec.cash}, {spec.stars} stars{if spec.full
+			then ", a pro item in every tool slot and every skill"
+			else ""}{if spec.fail then ", the update set to fail" else ""})`
+	)
+	return spec
+end
+
 -- (Level 11) A new test save's start (Data/TesterStart).
 local function startTestSave(profile: any, choice: TesterStart.Choice)
 	local slots = {}
@@ -168,14 +248,50 @@ local function onPlayerAdded(player: Player)
 
 	profile:AddUserId(player.UserId) -- GDPR / right-to-erasure support
 
-	local ok, message = Migrations.run(profile.Data)
+	-- (2026-12-19) Studio only: the version 5 start, for rehearsing the save update (Data/V5Start)
+	local v5 = if IS_STUDIO and tester == nil then studioV5Start(profile) else nil
+	local before = if v5 then V5Start.deepCopy(profile.Data) else nil
+
+	local ok, message =
+		Migrations.run(profile.Data, if v5 and v5.fail then V5Start.failingSteps(Migrations.STEPS) else nil)
 	if not ok then
 		warn(`[PlayerDataService] Refusing to use data for {player.UserId}: {message}`)
-		profile:EndSession()
-		player:Kick(MSG_NEWER_DATA)
+		if before then
+			local changed = V5Start.differences(before, profile.Data)
+			print(
+				`[V5Start] the update failed; the save is {if #changed == 0
+					then "exactly as it was"
+					else `CHANGED: {table.concat(changed, "; ")}`}`
+			)
+		end
+		profile:EndSession() -- the save, unchanged (Migrations.run is all or nothing)
+		local newer = message ~= nil and message:find("is newer than server version", 1, true) ~= nil
+		player:Kick(if newer then MSG_NEWER_DATA else MSG_LOAD_FAILED)
 		return
 	end
 	profile:Reconcile() -- fills in any fields added to Template since this save was made
+	if before then
+		local changed = V5Start.differences(before, profile.Data)
+		local expected, other = {}, {}
+		for _, line in changed do
+			if line:match("^DataVersion:") or line:match("^UnleveledXP:") then
+				table.insert(expected, line)
+			else
+				table.insert(other, line)
+			end
+		end
+		local info = Levels.ofData(profile.Data)
+		print(
+			`[V5Start] moved to version {profile.Data.DataVersion}: {table.concat(expected, "; ")}. Level {info.level}, {info.xpIntoLevel} of {info.xpForNext}`
+		)
+		if #other == 0 then
+			print(
+				"[V5Start] nothing else changed: cash, XP, stars, skills, jobs, items, clothing, home and contacts as they were"
+			)
+		else
+			warn(`[V5Start] ALSO CHANGED, not expected: {table.concat(other, "; ")}`)
+		end
+	end
 	local freshTest = tester ~= nil and TesterStart.needsStart(profile.Data, tester)
 	if tester and freshTest then
 		startTestSave(profile, tester)

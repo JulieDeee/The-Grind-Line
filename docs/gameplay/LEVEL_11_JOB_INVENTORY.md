@@ -1,6 +1,73 @@
 # Level 11 job inventory (proposal for Julie, 2026-12-18)
 
-**State: proposal, waiting for your approval.** Nothing is built.
+## Current: Julie's directive of 2026-12-19 (evening). Where anything below disagrees, this wins
+
+- **Removed completely:** the travel allowance, and the new-customer bonus ($50 and 25 XP). A job
+  pays its fixed pay and the quality tip, nothing else. Pay and XP are each the job's own number,
+  never worked out from each other, and both are measured in the playtest before they're final.
+- **Level 11 to 12 needs 3,000 XP** (was 1,800). Level 12 starts at 5,745 XP in all.
+- **Level 11 is Maplewood's kinds of work at a larger scale; Level 12 has the commercial supplier,
+  catering, event and business delivery jobs.** Nothing built was deleted: only levels changed.
+- **Calls come for work from the player's level and the five below it** (Level 11: 6–11, Level 12:
+  7–12). It comes with version 6, so for now only Studio uses it.
+- **Keystone Foods is Harvest Foods** in every text players see. Ids keep the old name: World's
+  `KeystoneFoods` model and the `KeystoneFoods` Directions target.
+
+**The reconciled list: 17 jobs.** The inventory's 15, plus the yard cleanup and the Town Hall lawn,
+which were added while it was built. Pay and XP are as in the game, provisional. "Level" is
+**proposed for Julie's confirmation**.
+
+| # | Job | Customer | Works like | Pay | XP | Level |
+|---|---|---|---|---|---|---|
+| 11 | Storefront windows | Mrs. Becker, Harvest Foods | Window cleaning | $315 | 125 | **11** |
+| 12 | Frontage leaf clearing | Mr. Ortiz, Westbridge Produce | Leaf blowing | $315 | 125 | **11** |
+| 13 | Warehouse floor sweep | Mr. Hayes, Junction Freight & Parcel | Floor sweeping | $250 | 100 | **11** |
+| 14 | Forecourt pressure wash | Mr. Dawson, Westbridge Travel Center | Pressure washing | $375 | 150 | **11** |
+| 15 | Exterior detail | Mr. Delgado, Precision Auto Spa | The car wash | $315 | 125 | **11** |
+| — | Yard cleanup | Mr. Sawyer, Sawyer Lumber | Grounds cleanup | $250 | 100 | **11** |
+| — | Town Hall lawn | Mrs. Bennett, Town Hall | Grounds mowing | $440 | 175 | **11** |
+| 9 | Town Hall documents | Mrs. Bennett, Town Hall | A delivery | $250 | 100 | **11** (see below) |
+| 1 | Market restock | Mr. Ortiz, Westbridge Produce | A delivery | $315 | 125 | **12** |
+| 2 | Dry goods run | Mrs. Becker, Harvest Foods | A delivery | $315 | 125 | **12** |
+| 3 | Kitchen supply | Mrs. Becker, Harvest Foods | A delivery | $190 | 75 | **12** |
+| 4 | Event catering drop | Ms. Moretti, The Copper Spoon | A delivery | $315 | 125 | **12** |
+| 5 | Hartwell restock | Mr. Sawyer, Sawyer Lumber | A delivery | $315 | 125 | **12** |
+| 6 | Garment collection | Mrs. Chen, Star Laundry | A delivery | $315 | 125 | **12** |
+| 7 | Fresh linen delivery | Ms. Vasquez, Brightwater Linen | A delivery | $315 | 125 | **12** |
+| 8 | Shop parcels | Mr. Hayes, Junction Freight & Parcel | A delivery | $315 | 125 | **12** |
+| 10 | Event setup | Ms. Parker, Lakeside Event Rentals | Planting | $500 | 200 | **12** |
+
+- **Town Hall documents at Level 11** is the one judgement call. The directive lists deliveries at
+  Level 11 and business deliveries at Level 12. Town Hall's papers aren't a business's, so they are
+  Level 11's one Westbridge delivery. Maplewood's deliveries from Levels 6–10 are in the window too.
+  It's one number to change if Julie wants it at Level 12.
+- **The customers:** Mr. Ortiz, Mrs. Becker, Mr. Sawyer, Mr. Hayes, Mrs. Bennett, Mr. Dawson and
+  Mr. Delgado call from Level 11 (each has Level 11 work, and asks for it first). Mrs. Chen,
+  Ms. Vasquez, Ms. Parker and Ms. Moretti, whose only work is Level 12's, call from Level 12.
+- **The introductions follow:**
+  - At Level 11: Mr. Collins's welcome; then Mr. Ortiz, Mr. Sawyer, Mrs. Bennett, Mr. Hayes,
+    Mrs. Becker, Mr. Dawson and Mr. Delgado.
+  - At Level 12: Mrs. Chen, Ms. Parker, Ms. Vasquez and Ms. Moretti.
+  - **Three wordings changed, for Julie's approval:**
+    - Mr. Russo's: "Mr. Ortiz needs someone reliable" (was "a reliable courier": Mr. Ortiz's
+      Level 11 work is the leaves).
+    - Mr. Collins's Commons message is now two. Mrs. Bennett's at Level 11: "Mrs. Bennett at Town
+      Hall has papers to carry and a lawn to keep. I've told Town Hall you're the one to call."
+      Ms. Parker's at Level 12: "We're holding an event on the Commons. Ms. Parker at Lakeside
+      Event Rentals needs help setting up."
+    - Mr. Ortiz's says "Harvest Foods next door…".
+- **Pay doesn't yet include the travel time** the allowance used to cover (it was $50–65 and
+  20–25 XP a job). The directive says fixed pay is balanced on work, difficulty and typical travel
+  time, with the final numbers from the playtest. So the amounts are left as they were, to be
+  measured.
+
+Everything from here down is the 2026-12-18 proposal, **kept as the record**. Its travel allowance,
+new-customer bonus, XP worked out from pay, 1,800 XP to Level 12 and single Level 11 job set are
+superseded by the section above.
+
+---
+
+**State (2026-12-18): proposal, waiting for your approval.** Nothing is built.
 - **Pay:** worked out with the rules you approved on 2026-12-15, at the provisional $125 per minute
   of work. Every amount is re-measured on the real buildings and routes before it goes live.
 - **What this answers:** the December 17 direction asked for "the Level 11 job inventory, its
@@ -18,14 +85,19 @@
 2. **The customers' names and roles** (section 4). (Approved 2026-12-19, with titles and surnames
    only; Julie's new portraits set the same day.)
 3. **The introduction wording** (section 5).
-4. **The new-customer bonus:** $50 and 25 XP on the first job for each new customer.
-5. **How the travel allowance reads** (section 1): the delivery leg is paid as work time, as in the
-   12.3 pay table, not a second time as allowance.
+4. ~~**The new-customer bonus:** $50 and 25 XP on the first job for each new customer.~~
+   **Superseded 2026-12-19 (evening): removed completely.**
+5. ~~**How the travel allowance reads** (section 1): the delivery leg is paid as work time, as in the
+   12.3 pay table, not a second time as allowance.~~ **Superseded 2026-12-19 (evening): the
+   allowance is removed completely.**
 6. **What waits until after January 8** (section 3).
 
 The Level 12 jobs (section 6) are for your decision by December 28, not now.
 
 ## 1. How the numbers are worked out
+
+> **Superseded 2026-12-19 (evening):** the travel allowance, the allowance by area, XP worked out
+> from pay and the new-customer bonus below. See "Current" at the top.
 
 | Rule | Value | State |
 |---|---|---|
@@ -61,6 +133,9 @@ delivery is one Standard package. **No Commercial equipment tier is needed.**
 
 ### A. Deliveries and event setup (from the 12.3 plan; amounts unchanged)
 
+> **Superseded 2026-12-19 (evening):** the "Travel" and "Total" columns, and the XP that included
+> the allowance's. These jobs, except Town Hall documents, are now Level 12's.
+
 | # | Job | Customer | What the player does | Works like | Work time | Pay | Travel | Total | XP | Skill |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Market restock | Westbridge Produce | Boxed produce from the pickup counter to Maple Market's counter | A hardware delivery | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
@@ -75,6 +150,8 @@ delivery is one Standard package. **No Commercial equipment tier is needed.**
 | 10 | Event setup | Lakeside Event Rentals | Chairs and tables from the showroom set out on marked spots on the event lawn | Planting flowers on a garden job | 4 min | $500 | $65 | **$565** | 225 | Property Maintenance |
 
 ### B. Commercial service jobs (new: the December 17 "Commercial Services")
+
+> **Superseded 2026-12-19 (evening):** the "Travel" and "Total" columns. These stay at Level 11.
 
 Maplewood's service jobs on commercial sites, with bigger areas. The times are estimates for the
 sites named, re-measured once the sites are marked.
@@ -172,7 +249,10 @@ Notes:
 
 ## 6. Level 12: a preview (for your decision by December 28)
 
-Level 12 needs 1,800 XP (approved). These are bigger versions of the Level 11 work: routes with
+> **Superseded 2026-12-19 (evening):** Level 12 needs 3,000 XP, its jobs are now the commercial
+> ones above, and nothing pays "+ travel". These rounds stay ideas for later.
+
+~~Level 12 needs 1,800 XP (approved).~~ These are bigger versions of the Level 11 work: routes with
 several stops, as in Maplewood's delivery routes. The bike's basket and rack carry the packages, as
 in Maplewood; a single delivery stays possible on foot.
 
@@ -191,8 +271,8 @@ The 12.3 plan's "car-trunk orders" at Level 12 need cars that can be bought, so 
 - **Job markers:** added to existing named counters and workstations by a script in the repository,
   in one Studio slot (booked for December 23, after the Studio hold). No building is moved or
   rebuilt.
-- **Builds on Maplewood's systems:** the level cap and banked-XP rule, the call card's travel and
-  bonus lines (which Department 12 is building against), and Messages, Contacts and the level-up
-  card.
+- **Builds on Maplewood's systems:** the level cap and banked-XP rule, ~~the call card's travel and
+  bonus lines (which Department 12 is building against),~~ (superseded 2026-12-19: no such lines)
+  and Messages, Contacts and the level-up card.
 - **Pay final:** after the real job times. A screenshot of Creator Hub's job-time dashboard by
   December 29 is enough; otherwise the playtest runs on these numbers, marked provisional.

@@ -155,8 +155,13 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 	Offers = function(player)
 		local lines = {}
 		local level, stars = ProgressionService.getLevel(player), ReputationService.getStars(player)
-		table.insert(lines, `Level {level}, {stars} ★. Calls possible now:`)
-		local offers = CallService.offersFor(player)
+		local offers, fallback = CallService.offersFor(player)
+		table.insert(
+			lines,
+			`Level {level}, {stars} ★. Calls possible now{if fallback
+				then " (too few in the six-level window: older work added)"
+				else ""}:`
+		)
 		table.sort(offers, function(a, b)
 			return if a.jobId == b.jobId then a.npcId < b.npcId else a.jobId < b.jobId
 		end)

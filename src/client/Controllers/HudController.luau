@@ -605,11 +605,8 @@ local function buildHud()
 		return left, right
 	end
 	local _, rewardBase = line(1, "Base pay")
-	-- (Level 11) the travel allowance and the new-customer bonus, shown only when paid
-	local rewardTravelName, rewardTravel = line(2, "Travel allowance")
-	local rewardBonusName, rewardBonus = line(3, "New customer bonus")
-	local rewardTipName, rewardTip = line(4, "Customer tip")
-	local _, rewardQuality = line(5, "Quality")
+	local rewardTipName, rewardTip = line(2, "Customer tip")
+	local _, rewardQuality = line(3, "Quality")
 	local rewardExtras = Instance.new("Frame")
 	rewardExtras.LayoutOrder = 5
 	rewardExtras.BackgroundTransparency = 1
@@ -684,10 +681,6 @@ local function buildHud()
 		keepButton = keepButton,
 		abandonButton = abandonButton,
 		rewardBase = rewardBase,
-		rewardTravelName = rewardTravelName,
-		rewardTravel = rewardTravel,
-		rewardBonusName = rewardBonusName,
-		rewardBonus = rewardBonus,
 		rewardTipName = rewardTipName,
 		rewardTip = rewardTip,
 		rewardQuality = rewardQuality,
@@ -1032,15 +1025,6 @@ function HudController.Start()
 		local tip = tonumber(r.tip) or 0
 		hud.rewardPay.Text = `+{Format.cash(tonumber(r.total) or pay + tip)}`
 		hud.rewardBase.Text = Format.cash(pay)
-		local travel = tonumber(r.travel) or 0
-		local bonus = if type(r.newCustomer) == "table" then tonumber(r.newCustomer.cash) or 0 else 0
-		local travelRow = hud.rewardTravelName.Parent :: Frame
-		travelRow.Visible = travel > 0
-		hud.rewardTravel.Text = `+{Format.cash(travel)}`
-		local bonusRow = hud.rewardBonusName.Parent :: Frame
-		bonusRow.Visible = bonus > 0
-		hud.rewardBonus.Text = `+{Format.cash(bonus)}`
-		hud.rewardBonus.TextColor3 = C.Gold
 		local share = math.floor((tonumber(r.tipShare) or 0) * 100 + 0.5)
 		hud.rewardTipName.Text = if share > 0 then `Customer tip  ({share}%)` else "Customer tip"
 		hud.rewardTip.Text = if tip > 0 then `+{Format.cash(tip)}` else "—"

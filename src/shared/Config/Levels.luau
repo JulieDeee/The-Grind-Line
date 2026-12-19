@@ -3,8 +3,8 @@
 -- XP_TO_NEXT[n] = XP needed to go from level n to level n + 1.
 -- Maplewood's part is tuned so the first job (25 XP) levels the player up, and level 10 takes
 -- roughly 90 minutes. Westbridge's steps (approved 2026-12-15, docs/world/MILESTONE_12_3_PLAN.md
--- section 5): 1,400 XP from 10 to 11 (about an hour at Level 10's pace) and 1,800 from 11 to 12
--- (about 40 minutes of Level 11 work).
+-- section 5): 1,400 XP from 10 to 11 (about an hour at Level 10's pace). From 11 to 12, 3,000 XP
+-- (Julie, 2026-12-19 evening: from Level 11 progression is more substantial).
 --
 -- Leveling XP and lifetime XP (Level 11, the banked-XP rule): the save keeps one lifetime total,
 -- TotalXP, which only ever grows. A player's leveling XP is that total less `UnleveledXP`, the XP
@@ -42,7 +42,7 @@ Levels.XP_TO_NEXT = {
 	240, -- 8 -> 9
 	270, -- 9 -> 10
 	1400, -- 10 -> 11 (Westbridge)
-	1800, -- 11 -> 12
+	3000, -- 11 -> 12
 }
 
 export type LevelInfo = {

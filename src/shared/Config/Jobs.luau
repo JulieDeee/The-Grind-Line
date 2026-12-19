@@ -1140,13 +1140,14 @@ local Jobs: { [string]: JobDef } = {
 		},
 	},
 }
--- Level 11: Westbridge (docs/gameplay/LEVEL_11_JOB_INVENTORY.md) --------------------------------
--- Approved for the build on 2026-12-19; pay and XP stay provisional until the playtest. Pay is
--- $125 for each minute of work (a delivery's leg counts as work), to the nearest $5; XP about 0.4
--- for each $1, to the nearest 5. The travel allowance and the new-customer bonus come on top, with
--- their own XP (Config/Calls). Every job works with the free Standard tools; Professional tools
--- help as they do in Maplewood (Config/Items). Skill experience follows Maplewood's scale: the
--- job's XP in its main skills, and some Customer Service.
+-- Levels 11 and 12: Westbridge (docs/gameplay/LEVEL_11_JOB_INVENTORY.md) ----------------------
+-- Julie, 2026-12-19 (evening): Level 11 is Maplewood's kinds of work at a larger scale (windows,
+-- leaves, sweeping, pressure washing, the car wash, grounds, the Town Hall lawn and its papers);
+-- Level 12 has the commercial supplier, catering, event and business delivery jobs. Each job pays a
+-- fixed amount and the quality tip, nothing else. Pay and XP are each the job's own number, set
+-- separately; both are starting values until the playtest measures them. Every job works with the
+-- free Standard tools; Professional tools help as they do in Maplewood (Config/Items). Skill
+-- experience follows Maplewood's scale: the job's XP in its main skills, and some Customer Service.
 
 local function copySteps(steps: { Step }): { Step }
 	local out = {}
@@ -1171,11 +1172,12 @@ end
 
 -- A Westbridge delivery: one Standard package from a counter to another counter
 -- (Config/Groceries ORDERS `drops`), tipped for being on time, as Hartwell's are. Carried as a
--- box, or as Threads' bag with `bag`.
+-- box, or as Threads' bag with `bag`. A business delivery is Level 12 work unless it says
+-- otherwise (`unlockLevel`).
 local function delivery(def: { [string]: any }, bag: boolean?): JobDef
 	local from = if bag then Jobs.ThreadsDelivery else Jobs.HardwareDelivery
 	local out = table.clone(def) :: any
-	out.unlockLevel = 11
+	out.unlockLevel = def.unlockLevel or 12
 	out.steps = copySteps(from.steps)
 	out.completionThreshold = from.completionThreshold
 	out.tipFrom = from.tipFrom
@@ -1207,7 +1209,7 @@ Jobs.DryGoodsRun = delivery({
 	xp = 125,
 	skills = { Logistics = 125, CustomerService = 10 },
 	estimatedSeconds = 150,
-	pickupName = "Keystone Foods' counter",
+	pickupName = "Harvest Foods' counter",
 })
 Jobs.KitchenSupply = delivery({
 	id = "KitchenSupply",
@@ -1219,7 +1221,7 @@ Jobs.KitchenSupply = delivery({
 	xp = 75,
 	skills = { Logistics = 75, CustomerService = 10 },
 	estimatedSeconds = 90,
-	pickupName = "Keystone Foods' counter",
+	pickupName = "Harvest Foods' counter",
 })
 Jobs.CateringDrop = delivery({
 	id = "CateringDrop",
@@ -1287,6 +1289,7 @@ Jobs.TownHallDocuments = delivery({
 	work = "a document run",
 	done = "the papers",
 	order = 38,
+	unlockLevel = 11, -- Town Hall's own papers, not a business delivery: Level 11's delivery
 	pay = 250,
 	xp = 100,
 	skills = { Logistics = 100, CustomerService = 10 },
@@ -1304,7 +1307,7 @@ Jobs.EventSetup = {
 	work = "an event setup",
 	done = "the setup",
 	order = 39,
-	unlockLevel = 11,
+	unlockLevel = 12,
 	pay = 500,
 	xp = 200,
 	skills = { PropertyMaintenance = 200, CustomerService = 10 },

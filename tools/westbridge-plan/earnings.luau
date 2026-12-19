@@ -1,3 +1,9 @@
+-- SUPERSEDED 2026-12-19 (evening, Julie's directive; docs/world/MASTER_DEVELOPMENT_ROADMAP.md
+-- section 0): the travel allowance, the new-customer bonus, XP worked out from pay (0.4 a dollar,
+-- below) and the single Level 11 job set this models are all gone. Jobs now pay a fixed amount and
+-- the quality tip, XP is set on its own, and the commercial jobs are Level 12's. Kept as the
+-- record of the 12.3 proposal: don't use its figures for current numbers.
+--
 -- (Milestone 12.3) Maplewood vs Westbridge earnings, per job, per minute and per hour, with the
 -- time split into waiting, answering, travel, work and the reward card. Maplewood's jobs come from
 -- the real configs (Config/Jobs, Config/Calls, Config/Quality); Westbridge's are the PROPOSED

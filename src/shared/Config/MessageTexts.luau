@@ -301,6 +301,9 @@ MessageTexts.INTRO_BUTTONS = {
 -- first finished job for that customer, or 20 minutes (Messages.FREQUENCY.westbridge), so a missed
 -- or declined call never stops a player meeting anyone. Wording from
 -- docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 5.
+-- (Julie, 2026-12-19 evening) An introduction comes once the player reaches its customers' level
+-- (Config/NPCs `levelRequired`): Level 11's customers first, then Level 12's. Mr. Collins's Commons
+-- message is two, one for each level, and Mr. Ortiz's no longer asks for a courier.
 export type WestbridgeIntro =
 	{ from: string, about: { string }, after: string?, text: string, button: Button }
 
@@ -316,10 +319,11 @@ local function directions(name: string, target: string): Button
 end
 
 MessageTexts.WESTBRIDGE_INTROS = {
+	-- Level 11
 	{
 		from = "Russo",
 		about = { "Ortiz" },
-		text = "My produce comes from Westbridge Produce, over the bridge. Mr. Ortiz needs a reliable courier, and I told them about you.",
+		text = "My produce comes from Westbridge Produce, over the bridge. Mr. Ortiz needs someone reliable, and I told them about you.",
 		button = directions("Westbridge Produce", "WestbridgeProduce"),
 	},
 	{
@@ -329,16 +333,10 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		button = directions("Sawyer Lumber", "SawyerLumber"),
 	},
 	{
-		from = "Harper",
-		about = { "Chen" },
-		text = "Star Laundry presses my stock. Mrs. Chen needs someone to collect it from the shop.",
-		button = directions("Star Laundry", "StarLaundry"),
-	},
-	{
 		from = "Collins",
-		about = { "Parker", "Bennett" },
-		text = "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals needs help setting up, and Mrs. Bennett at Town Hall has papers to carry.",
-		button = directions("Lakeside Event Rentals", "LakesideEventRentals"),
+		about = { "Bennett" },
+		text = "Mrs. Bennett at Town Hall has papers to carry and a lawn to keep. I've told Town Hall you're the one to call.",
+		button = directions("Town Hall", "TownHall"),
 	},
 	{
 		from = "Cooper",
@@ -350,8 +348,34 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		from = "Ortiz",
 		about = { "Becker" },
 		after = "Ortiz",
-		text = "Keystone Foods next door supplies the same shops we do. I've put your name forward with Mrs. Becker.",
-		button = directions("Keystone Foods", "KeystoneFoods"),
+		text = "Harvest Foods next door supplies the same shops we do. I've put your name forward with Mrs. Becker.",
+		button = directions("Harvest Foods", "KeystoneFoods"),
+	},
+	{
+		from = "Hayes",
+		about = { "Dawson" },
+		after = "Hayes",
+		text = "Our drivers fuel up at the Westbridge Travel Center. Mr. Dawson wants the forecourt kept clean.",
+		button = directions("the Travel Center", "TravelCenter"),
+	},
+	{
+		from = "Priya",
+		about = { "Delgado" },
+		text = "Precision Auto Spa on Motor Row gives my car its proper clean. Mr. Delgado is hiring help.",
+		button = directions("Precision Auto Spa", "AutoSpa"),
+	},
+	-- Level 12
+	{
+		from = "Harper",
+		about = { "Chen" },
+		text = "Star Laundry presses my stock. Mrs. Chen needs someone to collect it from the shop.",
+		button = directions("Star Laundry", "StarLaundry"),
+	},
+	{
+		from = "Collins",
+		about = { "Parker" },
+		text = "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals needs help setting up.",
+		button = directions("Lakeside Event Rentals", "LakesideEventRentals"),
 	},
 	{
 		from = "Chen",
@@ -366,19 +390,6 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		after = "Parker",
 		text = "The Copper Spoon caters our events. Ms. Moretti needs trays carried.",
 		button = directions("The Copper Spoon", "CopperSpoon"),
-	},
-	{
-		from = "Hayes",
-		about = { "Dawson" },
-		after = "Hayes",
-		text = "Our drivers fuel up at the Westbridge Travel Center. Mr. Dawson wants the forecourt kept clean.",
-		button = directions("the Travel Center", "TravelCenter"),
-	},
-	{
-		from = "Priya",
-		about = { "Delgado" },
-		text = "Precision Auto Spa on Motor Row gives my car its proper clean. Mr. Delgado is hiring help.",
-		button = directions("Precision Auto Spa", "AutoSpa"),
 	},
 } :: { WestbridgeIntro }
 

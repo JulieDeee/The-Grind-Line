@@ -20,8 +20,9 @@ Windows.BUILDINGS = {
 	["Threads"] = { "MainStreet", "Clothing" },
 	["Hartwell Hardware"] = { "MainStreet", "Hardware" },
 	["Community Center"] = { "CommunityCenter" },
-	-- (Level 11) Keystone Foods' brick office front (Mrs. Becker): only the office block's glass.
-	["Keystone Foods"] = { "Westbridge", "CommercePark", "KeystoneFoods", "Shell", "OfficeBlock" },
+	-- (Level 11) Harvest Foods' brick office front (Mrs. Becker): only the office block's glass. The
+	-- model keeps its old name, KeystoneFoods (World, 2026-12-19).
+	["Harvest Foods"] = { "Westbridge", "CommercePark", "KeystoneFoods", "Shell", "OfficeBlock" },
 } :: { [string]: { string } }
 
 -- Glass parts that are windows (not mirrors, door slabs, garage lites or the thin side lights).

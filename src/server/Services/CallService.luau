@@ -67,6 +67,8 @@ type State = {
 	-- (Preferred Work) the skill the player chose in the Grind Line app, saved in
 	-- Settings.PreferredWork; nil for any available work.
 	preferred: string?,
+	-- (2026-12-19) the last offers came partly from below the six-level window (Calls.widen)
+	fallback: boolean?,
 }
 
 local CallService = {}
@@ -84,6 +86,7 @@ local function stateOf(s: State): Calls.CallState
 		offDuty = s.offDuty,
 		paused = s.pausedBy,
 		preferred = s.preferred,
+		fallback = s.fallback,
 	}
 end
 
@@ -161,22 +164,6 @@ local function ring(
 	if not JobService.reserve(player, siteId, JobService.packHomes(pack)) then
 		return
 	end
-	-- (Level 11) the travel allowance and the one-time new-customer bonus, worked out as it rings
-	-- (Config/Calls): shown on the call card, paid only when the job is finished (JobService)
-	local npc = NPCs[npcId]
-	local sitePos = JobService.sitePosition(siteId)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local standing = if root and root:IsA("BasePart")
-		then Districts.at(root.Position.X, root.Position.Z)
-		else nil
-	local travel = Calls.travelFor(
-		npc and npc.area,
-		if sitePos then Districts.at(sitePos.X, sitePos.Z) else nil,
-		standing
-	)
-	local data = PlayerDataService.get(player)
-	local contact = data and data.Contacts[npcId]
-	local newCustomer = if npc then Calls.newCustomerFor(npc.district, contact and contact.jobsDone) else nil
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -190,8 +177,6 @@ local function ring(
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
 		line = line,
-		travel = travel,
-		newCustomer = newCustomer,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
@@ -254,33 +239,69 @@ local function enoughDogs(player: Player, npcId: string, jobId: string): boolean
 	return pack == nil or #pack >= 2
 end
 
+-- (Julie, 2026-12-19 evening) The level a customer's job first rings at (Config/Calls.offerLevel),
+-- for the player's six-level window.
+local function offerLevelOf(npc: any, job: any): number
+	local home = Districts.districtOf(npc.district) == Districts.HOME
+	return Calls.offerLevel(job.unlockLevel, npc.levelRequired, home and job.starter == true)
+end
+
+-- The call this customer's job would be now, if its property and everything it needs are free.
+local function available(player: Player, npcId: string, jobId: string): Calls.Offer?
+	local siteId = JobService.siteFor(npcId, jobId, player)
+	if
+		siteId
+		and JobService.isFree(siteId, player)
+		and enoughDogs(player, npcId, jobId)
+		and (packagesFor(player, jobId) or 1) > 0
+	then
+		return { jobId = jobId, npcId = npcId, siteId = siteId }
+	end
+	return nil
+end
+
 -- Every call the player could get right now: each job their level unlocks, from each customer
--- who wants it and will call them, at a property nobody else has.
-function CallService.offersFor(player: Player): { Calls.Offer }
+-- who wants it and will call them, at a property nobody else has, within the six-level window.
+-- When the window has too little free, or nothing for `focus` (the course or preferred skill),
+-- the nearest work below it comes back (Calls.widen); the second result says so.
+function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }, boolean)
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
 	local out = {}
+	local older: { Calls.Older } = {}
 	for npcId, npc in NPCs do
 		for _, jobId in npc.jobs do
-			if customerCalls(player, npcId, jobId, level, stars) then
-				local job = Jobs[jobId]
-				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId, player)
-				if
-					siteId
-					and JobService.isFree(siteId, player)
-					and enoughDogs(player, npcId, jobId)
-					and (packagesFor(player, jobId) or 1) > 0
-				then
-					table.insert(out, { jobId = jobId, npcId = npcId, siteId = siteId })
+			local job = Jobs[jobId]
+			if job and level >= job.unlockLevel and customerCalls(player, npcId, jobId, level, stars) then
+				local offerLevel = offerLevelOf(npc, job)
+				if Calls.inWindow(offerLevel, level) then
+					local offer = available(player, npcId, jobId)
+					if offer then
+						table.insert(out, offer)
+					end
+				elseif Calls.belowWindow(offerLevel, level) then
+					table.insert(older, { jobId = jobId, npcId = npcId, level = offerLevel })
 				end
 			end
 		end
 	end
-	return out
+	return Calls.widen(out, older, function(c)
+		return available(player, c.npcId, c.jobId)
+	end, focus, Jobs)
 end
 
 local function offerNext(player: Player, s: State)
-	local offers = CallService.offersFor(player)
+	-- (Milestone 10.2) Course focus: on a course, about half of calls build its skill.
+	-- (Preferred Work) otherwise about half lean to the player's preferred skill, if they chose one.
+	local data = PlayerDataService.get(player)
+	local courseId = data and Qualifications.active(data, QualConfig.courseById)
+	local course = courseId and QualConfig.courseById[courseId]
+	local focus, share = Calls.focusFor(course and course.skill, s.preferred)
+	local offers, fallback = CallService.offersFor(player, focus)
+	if (s.fallback == true) ~= fallback then
+		s.fallback = fallback or nil
+		send(player)
+	end
 	if s.firstCall then
 		s.firstCall = false
 		if RunService:IsStudio() and firstSpawn[player] then
@@ -295,12 +316,6 @@ local function offerNext(player: Player, s: State)
 	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
-	-- (Milestone 10.2) Course focus: on a course, about half of calls build its skill.
-	-- (Preferred Work) otherwise about half lean to the player's preferred skill, if they chose one.
-	local data = PlayerDataService.get(player)
-	local courseId = data and Qualifications.active(data, QualConfig.courseById)
-	local course = courseId and QualConfig.courseById[courseId]
-	local focus, share = Calls.focusFor(course and course.skill, s.preferred)
 	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share)
 	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
 	local deliveryShare = Calls.deliveryShareFor(ProgressionService.getLevel(player))

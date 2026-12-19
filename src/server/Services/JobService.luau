@@ -151,9 +151,6 @@ type Job = {
 	siteId: string,
 	phase: Phase,
 	acceptedAt: number,
-	-- (Level 11) from the call (Config/Calls): paid with the job when it's finished, never before
-	travel: number?,
-	newCustomer: { cash: number, xp: number }?,
 	-- Set when the player arrives (Working):
 	startedAt: number?,
 	-- (Milestone 10.1) os.clock() when the last step was done (MetricsService: any wait after it)
@@ -2332,14 +2329,6 @@ function JobService.siteFor(npcId: string, jobId: string, player: Player?): stri
 end
 
 -- True if nobody else has the site's property reserved (one job per property at a time).
--- (Level 11) Where a job site starts (its first part: the pin, or a delivery's pickup), for the
--- travel allowance's district check (Config/Calls.travelFor).
-function JobService.sitePosition(siteId: string): Vector3?
-	local site = sites[siteId]
-	local part = site and site.parts[1]
-	return if part then part.Position else nil
-end
-
 function JobService.isFree(siteId: string, player: Player?): boolean
 	local site = sites[siteId]
 	if not site then
@@ -2525,8 +2514,6 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		cleared = {},
 		pack = call.pack,
 		gear = gear,
-		travel = call.travel,
-		newCustomer = call.newCustomer,
 	}
 	-- (Milestone 7A) A delivery route: its packages, each with its fixed share of the pay.
 	local def = Jobs[call.jobId]
@@ -2612,19 +2599,10 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local featured = Retention.featuredSkill(os.time())
 	local featuredExtra = Retention.applyFeatured(skills, featured)
 	local tip = Quality.tip(pay, quality)
-	-- (Level 11) the travel allowance and the one-time new-customer bonus (Config/Calls), from the
-	-- call: paid here, with a finished job only. The bonus is checked again now (Contacts' jobsDone
-	-- is still this customer's count before this job), so it's paid once per customer, ever.
-	local travel = if job.travel and job.travel > 0 then job.travel else 0
-	local bonus = job.newCustomer
-	local contact = data.Contacts[job.npcId]
-	if bonus and contact and contact.jobsDone > 0 then
-		bonus = nil
-	end
-	local extraCash = travel + (if bonus then bonus.cash else 0)
-	local extraXp = Calls.travelXp(travel) + (if bonus then bonus.xp else 0)
+	-- (Julie, 2026-12-19 evening) a job pays its fixed pay and the quality tip, nothing else: the
+	-- travel allowance and the new-customer bonus were removed completely.
 	local levelBefore = Levels.ofData(data).level
-	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp + extraXp).level
+	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp).level
 	local starsBefore = data.Stars
 	Net.event("JobReward"):FireClient(player, {
 		npcId = job.npcId,
@@ -2632,12 +2610,10 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		pay = pay,
 		tip = tip,
 		tipShare = tipShare,
-		total = pay + tip + extraCash,
+		total = pay + tip,
 		quality = Quality.percent(quality),
 		tier = tier,
-		xp = xp + extraXp,
-		travel = if travel > 0 then travel else nil, -- (Level 11)
-		newCustomer = bonus,
+		xp = xp,
 		level = levelAfter,
 		skills = skills,
 		skillMultiplier = Skills.multiplierFor(quality),
@@ -2654,22 +2630,11 @@ function JobService.complete(player: Player, qualityOverride: number?)
 			{ kind = "Tip", id = job.jobId }
 		)
 	end
-	if travel > 0 then
-		EconomyService.addCash(player, travel, "Travel allowance", { kind = "Travel", id = job.jobId })
-	end
-	if bonus then
-		EconomyService.addCash(
-			player,
-			bonus.cash,
-			`New customer: {if npc then npc.displayName else def.displayName}`,
-			{ kind = "NewCustomer", id = job.npcId }
-		)
-	end
 	MetricsService.jobFinished(player, job.jobId, tier, job.acceptedAt, job.startedAt, job.workDoneAt)
 	if featuredExtra > 0 then
 		MetricsService.event(player, "FeaturedSkillJob", featuredExtra, featured, job.jobId) -- (10.3)
 	end
-	ProgressionService.addXp(player, xp + extraXp)
+	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	PlayerDataService.update(player, function(d)
 		local stats = d.Stats

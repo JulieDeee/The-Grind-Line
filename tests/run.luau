@@ -136,22 +136,23 @@ test("negative or fractional XP is handled", function()
 end)
 
 -- Level 11: Westbridge's steps and the banked-XP rule (MILESTONE_12_3_PLAN.md section 5) ---------
-test("Level 11: the approved Westbridge steps (1,400 to Level 11, 1,800 to Level 12)", function()
+test("Level 11: the approved Westbridge steps (1,400 to Level 11, 3,000 to Level 12)", function()
 	eq(Levels.XP_TO_NEXT[10], 1400, "10 -> 11")
-	eq(Levels.XP_TO_NEXT[11], 1800, "11 -> 12")
+	eq(Levels.XP_TO_NEXT[11], 3000, "11 -> 12 (Julie, 2026-12-19 evening)")
 	eq(Levels.xpToReach(1), 0, "level 1 starts at 0")
 	eq(Levels.xpToReach(2), 25, "level 2")
 	eq(Levels.xpToReach(10), 1345, "Maplewood's 1,345")
 	eq(Levels.xpToReach(11), 2745, "Level 11 at 2,745")
-	eq(Levels.xpToReach(12), 4545, "Level 12 at 4,545")
+	eq(Levels.xpToReach(12), 5745, "Level 12 at 5,745")
 	local ten = Levels.fromTotalXp(1345)
 	eq(ten.level, 10, "Level 10")
 	eq(ten.xpForNext, 1400, "Level 10's bar is out of 1,400 now")
 	eq(ten.isMax, false, "Level 10 is no longer the cap")
 	eq(Levels.fromTotalXp(2744).level, 10, "one short of Level 11")
 	eq(Levels.fromTotalXp(2745).level, 11, "Level 11")
-	eq(Levels.fromTotalXp(2745).xpForNext, 1800, "out of 1,800")
-	eq(Levels.fromTotalXp(4545).level, 12, "Level 12")
+	eq(Levels.fromTotalXp(2745).xpForNext, 3000, "out of 3,000")
+	eq(Levels.fromTotalXp(5744).level, 11, "one short of Level 12")
+	eq(Levels.fromTotalXp(5745).level, 12, "Level 12")
 	-- Maplewood's pacing models stop at 10
 	local maplewood = Levels.curveTo(Levels.MAPLEWOOD_MAX_LEVEL)
 	eq(#maplewood, 9, "nine Maplewood steps")
@@ -197,19 +198,19 @@ test("Level 11: banked XP, the one-time save update (5 -> 6)", function()
 	local exact = migrated(2745)
 	eq(exact.UnleveledXP, 0, "nothing set aside")
 	eq(Levels.ofData(exact).level, 11, "Level 11 the moment Westbridge opens")
-	eq(Levels.ofData(exact).xpIntoLevel, 0, "0 of 1,800")
-	-- far past it: Level 11 with 0 of 1,800; the rest is set aside, never lost
+	eq(Levels.ofData(exact).xpIntoLevel, 0, "0 of 3,000")
+	-- far past it: Level 11 with 0 of 3,000; the rest is set aside, never lost
 	local lots = migrated(10000)
 	eq(lots.UnleveledXP, 10000 - 2745, "the rest set aside")
 	eq(lots.TotalXP, 10000, "the lifetime total keeps all of it")
 	eq(Levels.ofData(lots).level, 11, "never carries past Level 11")
 	eq(Levels.ofData(lots).xpIntoLevel, 0, "Level 12 needs XP earned at Level 11")
 	-- then XP earned at Level 11 counts in full
-	lots.TotalXP += 900
+	lots.TotalXP += 1500
 	eq(Levels.ofData(lots).level, 11, "still Level 11")
-	eq(Levels.ofData(lots).xpIntoLevel, 900, "900 of 1,800")
-	lots.TotalXP += 900
-	eq(Levels.ofData(lots).level, 12, "Level 12 after 1,800 more")
+	eq(Levels.ofData(lots).xpIntoLevel, 1500, "1,500 of 3,000")
+	lots.TotalXP += 1500
+	eq(Levels.ofData(lots).level, 12, "Level 12 after 3,000 more")
 	-- runs once: loading again changes nothing
 	local before = lots.UnleveledXP
 	eq((Migrations.run(lots)), true, "loads again")
@@ -256,45 +257,248 @@ test("Level 11: Westbridge's district calls from Level 11; Districts.at says whe
 	eq(select(2, src:gsub("Districts%.Maplewood", "")) >= 2, true, "walkers and traffic still run Maplewood's entry by name")
 end)
 
-test("Level 11: the travel allowance and the new-customer bonus can't be farmed", function()
-	eq(Calls.TRAVEL.CommercePark, 65, "Commerce Park $65 (approved 2026-12-15)")
-	eq(Calls.TRAVEL.MotorRow, 50, "Motor Row $50")
-	eq(Calls.travelXp(65), 25, "$65: 25 XP (0.4 a dollar, to the nearest 5)")
-	eq(Calls.travelXp(50), 20, "$50: 20 XP")
-	eq(Calls.travelXp(nil) + Calls.travelXp(0), 0, "none: no XP")
-	-- the allowance: only from Maplewood, to a job that starts outside it
-	eq(Calls.travelFor("CommercePark", "Westbridge", "Maplewood"), 65, "rung in Maplewood: paid")
-	eq(Calls.travelFor("CommercePark", "Westbridge", "Westbridge"), nil, "job to job in Westbridge: none")
-	eq(Calls.travelFor("CommercePark", "Maplewood", "Maplewood"), nil, "a job starting in Maplewood: none")
-	eq(Calls.travelFor("CommercePark", "Westbridge", nil), nil, "on the bridge or off the map: none")
-	eq(Calls.travelFor(nil, "Westbridge", "Maplewood"), nil, "a customer without an area: none")
-	eq(Calls.travelFor("Nowhere", "Westbridge", "Maplewood"), nil, "an unknown area: none")
-	-- the bonus: Westbridge's customers, until the first job for them is finished
-	eq(Calls.newCustomerFor(nil, 0), nil, "Maplewood's customers: never")
-	eq(Calls.newCustomerFor("Maplewood", 0), nil, "Maplewood by name: never")
-	local b = Calls.newCustomerFor("Westbridge", 0)
-	eq(b ~= nil and b.cash == 50 and b.xp == 25, true, "a new Westbridge customer: $50 and 25 XP")
-	eq(Calls.newCustomerFor("Westbridge", nil) ~= nil, true, "not met yet: still new")
-	eq(Calls.newCustomerFor("Westbridge", 1), nil, "after one finished job: never again")
-	b.cash = 999
-	eq(Calls.NEW_CUSTOMER_BONUS.cash, 50, "each call gets its own copy")
-	-- paid with a finished job only, checked again then, never on accepting or abandoning
+test("Levels 11–12: no travel allowance and no new-customer bonus (Julie, 2026-12-19 evening)", function()
 	local fs = require("@lune/fs")
+	for _, name in { "TRAVEL", "TRAVEL_XP_PER_DOLLAR", "NEW_CUSTOMER_BONUS", "travelFor", "travelXp", "newCustomerFor" } do
+		eq((Calls :: any)[name], nil, `Config/Calls has no {name}`)
+	end
 	local js = fs.readFile("src/server/Services/JobService.luau")
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	for _, src in { js, cs, hud } do
+		eq(src:find("Travel allowance", 1, true), nil, "no allowance anywhere")
+		eq(src:find("newCustomer", 1, true), nil, "no bonus field anywhere")
+		eq(src:find("New customer", 1, true), nil, "no bonus line anywhere")
+	end
+	eq(cs:find("travel =", 1, true), nil, "a call carries no allowance")
+	-- a finished job pays its pay and the quality tip, and its own XP: nothing else
 	local complete = js:match("function JobService%.complete(.-)\nend\n")
 	eq(complete ~= nil, true, "JobService.complete found")
-	eq(select(2, js:gsub('"Travel allowance"', "")), 1, "the allowance is paid in one place")
-	eq(complete:find('"Travel allowance"', 1, true) ~= nil, true, "that place is the finished job")
-	eq(complete:find("New customer: ", 1, true) ~= nil, true, "and so is the bonus")
-	eq(complete:find("contact.jobsDone > 0 then\n\t\tbonus = nil", 1, true) ~= nil, true, "the bonus is re-checked when paid")
+	eq(complete:find("total = pay + tip,", 1, true) ~= nil, true, "the reward card's total")
+	eq(complete:find("ProgressionService.addXp(player, xp)", 1, true) ~= nil, true, "the job's XP only")
+	local _, payments = complete:gsub("EconomyService%.addCash%(", "")
+	eq(payments, 2, "two payments: the pay and the tip")
 	local quit = js:match("function JobService%.abandon(.-)\nend\n") or ""
 	eq(quit:find("addCash", 1, true), nil, "abandoning pays nothing")
-	local cs = fs.readFile("src/server/Services/CallService.luau")
-	eq(cs:find("travel = travel,\n\t\tnewCustomer = newCustomer,", 1, true) ~= nil, true, "the call carries both (D2)")
-	eq(cs:find("Calls.newCustomerFor(npc.district, contact and contact.jobsDone)", 1, true) ~= nil, true, "from Contacts' saved count")
+	-- and the texts players see say nothing about either
+	local texts = fs.readFile("src/shared/Config/MessageTexts.luau") .. fs.readFile("src/shared/Config/NPCs.luau")
+	for _, word in { "allowance", "bonus" } do
+		eq(texts:lower():find(word, 1, true), nil, `no "{word}" in the messages or customers' lines`)
+	end
 end)
 
-test("Level 11: Westbridge's 11 customers, their jobs and where each is done", function()
+-- (Julie, 2026-12-19 evening, permanent) Calls come for work from the player's level and the five
+-- below it, and the rule follows the level on its own.
+test("the six-level window: calls only for work from the player's level and the five below", function()
+	eq(Calls.LEVELS_BELOW, 5, "the player's level and the five below")
+	eq(Calls.WINDOW, Levels.V6, "it comes with version 6 (Studio only until Julie approves)")
+	eq(Calls.WINDOW, true, "Lune runs as version 6")
+	eq(Calls.inWindow(6, 11) and Calls.inWindow(11, 11), true, "Level 11: 6 to 11")
+	eq(Calls.inWindow(5, 11) or Calls.inWindow(12, 11), false, "not 5, not 12")
+	eq(Calls.inWindow(15, 20) and not Calls.inWindow(14, 20), true, "Level 20: 15 to 20")
+	eq(Calls.inWindow(55, 60) and not Calls.inWindow(54, 60), true, "Level 60: 55 to 60")
+	eq(Calls.inWindow(1, 1) and Calls.inWindow(1, 6) and not Calls.inWindow(1, 7), true, "Level 1's work until Level 6")
+	-- an offer's level: the higher of its job's and its customer's, or the job's for starter work
+	eq(Calls.offerLevel(1, 6), 6, "a Level 6 customer's Level 1 job is Level 6 work")
+	eq(Calls.offerLevel(8, 1), 8, "a Level 8 job for a Level 1 customer is Level 8 work")
+	eq(Calls.offerLevel(1, 6, true), 1, "starter work rings before its customer is due")
+	eq(Calls.offerLevel(4, nil), 4, "no customer level")
+	-- CallService chooses what rings with it, and nothing else
+	local cs = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	local offers = cs:match("function CallService%.offersFor(.-)\nend\n") or ""
+	eq(offers:find("if Calls.inWindow(offerLevel, level) then", 1, true) ~= nil, true, "offersFor keeps to the window")
+	eq(select(2, cs:gsub("Calls%.inWindow%(", "")), 1, "and only there")
+	-- every level to the top has work in several kinds, from several customers, and room for
+	-- players at once (one job per customer's property at a time): measured from the roster, with
+	-- every Westbridge customer met
+	for level = 1, Levels.MAX_LEVEL do
+		local jobs, kinds, customers = {}, {}, {}
+		local nJobs, nKinds, nCustomers, deliveries, all = 0, 0, 0, 0, 0
+		for npcId, npc in NPCs do
+			if type(npc) ~= "table" or npc.id ~= npcId then
+				continue
+			end
+			local open, starterOk = Districts.calls(npc.district, level)
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				local starter = starterOk and job.starter == true
+				local ready = level >= npc.levelRequired or starter
+				local offerLevel = Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter)
+				if open and ready and level >= job.unlockLevel and Calls.inWindow(offerLevel, level) then
+					all += 1
+					if Calls.isDelivery(job) then
+						deliveries += 1
+					end
+					if not jobs[jobId] then
+						jobs[jobId], nJobs = true, nJobs + 1
+					end
+					for skill in job.skills or {} do
+						if skill ~= "CustomerService" and not kinds[skill] then
+							kinds[skill], nKinds = true, nKinds + 1
+						end
+					end
+					if not customers[npcId] then
+						customers[npcId], nCustomers = true, nCustomers + 1
+					end
+				end
+			end
+		end
+		local least = if level == 1 then 1 else 3
+		eq(nJobs >= least, true, `Level {level}: {nJobs} kinds of job`)
+		eq(nKinds >= (if level <= 2 then 1 else 3), true, `Level {level}: {nKinds} skills`)
+		eq(nCustomers >= (if level == 1 then 3 else 8), true, `Level {level}: {nCustomers} customers can call`)
+		if level >= 11 then
+			eq(deliveries / all <= 0.5, true, `Level {level}: deliveries are {deliveries} of {all} offers`)
+		end
+	end
+end)
+
+-- (Julie, 2026-12-19 late) The window is approved, Maplewood included, with: a fallback when the
+-- window has too little; Preferred Work kept; nothing under way interrupted by a level-up;
+-- customers kept in Contacts; relationships, stars, skills and history kept.
+test("the six-level window's fallback, and Julie's requirements for the window", function()
+	local fs = require("@lune/fs")
+	local jobs = {
+		A = { skills = { Cleaning = 10 } },
+		B = { skills = { Cleaning = 10 } },
+		C = { skills = { Landscaping = 10 } },
+		D = { skills = { AnimalCare = 10 } },
+		E = { skills = { AnimalCare = 10 } },
+		F = { skills = { Logistics = 10 } },
+	}
+	local function offer(jobId, npcId)
+		return { jobId = jobId, npcId = npcId, siteId = npcId .. "Site" }
+	end
+	local function free(c)
+		return offer(c.jobId, c.npcId)
+	end
+	local function kinds(list)
+		local seen, out = {}, {}
+		for _, o in list do
+			if not seen[o.jobId] then
+				seen[o.jobId] = true
+				table.insert(out, o.jobId)
+			end
+		end
+		table.sort(out)
+		return table.concat(out, ",")
+	end
+	eq(Calls.FALLBACK_MIN_JOBS, 3, "three, so the pick can avoid the last two jobs")
+	-- enough in the window: nothing changes
+	local enough = { offer("A", "n1"), offer("B", "n2"), offer("C", "n3") }
+	local older = {
+		{ jobId = "F", npcId = "o1", level = 4 },
+		{ jobId = "D", npcId = "o2", level = 3 },
+		{ jobId = "E", npcId = "o3", level = 2 },
+	}
+	local out, fallback = Calls.widen(enough, older, free, nil, jobs)
+	eq(#out == 3 and fallback == false, true, "three kinds: no fallback")
+	local same, f0 = Calls.widen(enough, {}, free, "AnimalCare", jobs)
+	eq(same == enough and f0 == false, true, "nothing below the window: as it was")
+	-- too few: the nearest level below first, a whole level at a time, until there are three
+	out, fallback = Calls.widen({ offer("A", "n1") }, older, free, nil, jobs)
+	eq(kinds(out), "A,D,F", "Levels 4 then 3 come back, not 2")
+	eq(fallback, true, "and it says so")
+	-- the call rules still decide: work that isn't free now is skipped
+	out = Calls.widen({ offer("A", "n1") }, older, function(c)
+		return if c.jobId == "F" then nil else free(c)
+	end, nil, jobs)
+	eq(kinds(out), "A,D,E", "a busy property is skipped, the next level comes back")
+	-- nothing in the window at all: as much as there is
+	out, fallback = Calls.widen({}, older, free, nil, jobs)
+	eq(kinds(out) == "D,E,F" and fallback, true, "an empty window still has calls")
+	-- a whole level comes back together, not part of it
+	local sameLevel = {
+		{ jobId = "D", npcId = "o1", level = 4 },
+		{ jobId = "E", npcId = "o2", level = 4 },
+		{ jobId = "F", npcId = "o3", level = 4 },
+	}
+	out = Calls.widen({ offer("A", "n1"), offer("B", "n2") }, sameLevel, free, nil, jobs)
+	eq(kinds(out), "A,B,D,E,F", "all of Level 4")
+	-- Preferred Work (or a course): the skill with nothing in the window gets its nearest work back
+	out, fallback = Calls.widen(enough, older, free, "AnimalCare", jobs)
+	eq(kinds(out), "A,B,C,D", "Animal Care's nearest level, only that skill")
+	eq(fallback, true, "and it says so")
+	out, fallback = Calls.widen(enough, older, free, "Cleaning", jobs)
+	eq(#out == 3 and fallback == false, true, "a skill with work in the window: nothing added")
+	out = Calls.widen(enough, older, free, "Fitness", jobs)
+	eq(#out, 3, "a skill nobody has: nothing added")
+	local deep = {
+		{ jobId = "F", npcId = "o1", level = 4 },
+		{ jobId = "D", npcId = "o2", level = 2 },
+		{ jobId = "E", npcId = "o3", level = 2 },
+		{ jobId = "D", npcId = "o4", level = 1 },
+	}
+	out = Calls.widen(enough, deep, free, "AnimalCare", jobs)
+	eq(#out, 5, "both of Level 2's dog walks, not Level 1's")
+	-- the roster: at every level, every skill the player has reached work in still has work to lean
+	-- to (Animal Care has none in the window from Level 10), with everyone free
+	for level = 1, Levels.MAX_LEVEL do
+		local inside, below = {}, {}
+		local skills = {}
+		for npcId, npc in NPCs do
+			if type(npc) ~= "table" or npc.id ~= npcId then
+				continue
+			end
+			local open, starterOk = Districts.calls(npc.district, level)
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				local starter = starterOk and job.starter == true
+				if open and (level >= npc.levelRequired or starter) and level >= job.unlockLevel then
+					local offerLevel = Calls.offerLevel(job.unlockLevel, npc.levelRequired, starter)
+					for skill in job.skills or {} do
+						skills[skill] = true
+					end
+					if Calls.inWindow(offerLevel, level) then
+						table.insert(inside, offer(jobId, npcId))
+					elseif Calls.belowWindow(offerLevel, level) then
+						table.insert(below, { jobId = jobId, npcId = npcId, level = offerLevel })
+					end
+				end
+			end
+		end
+		for skill in skills do
+			local got = Calls.widen(inside, below, free, skill, Jobs)
+			local has = false
+			for _, o in got do
+				if (Jobs[o.jobId].skills or {})[skill] then
+					has = true
+				end
+			end
+			eq(has, true, `Level {level}: Preferred Work "{skill}" still has calls`)
+		end
+	end
+	-- CallService: the fallback after every call rule, with the course or preferred skill
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	local offersFor = cs:match("function CallService%.offersFor(.-)\nend\n") or ""
+	eq(offersFor:find("return Calls.widen(out, older, function(c)", 1, true) ~= nil, true, "offersFor widens")
+	eq(offersFor:find("return available(player, c.npcId, c.jobId)", 1, true) ~= nil, true, "only free work comes back")
+	eq(offersFor:find("level >= job.unlockLevel and customerCalls(", 1, true) ~= nil, true, "only unlocked work, only customers who call")
+	local next = cs:match("local function offerNext(.-)\nend\n") or ""
+	local f1 = next:find("local focus, share = Calls.focusFor(", 1, true)
+	local f2 = next:find("CallService.offersFor(player, focus)", 1, true)
+	local f3 = next:find("Calls.focusOffers(offers, focus, Jobs", 1, true)
+	eq(f1 ~= nil and f2 ~= nil and f3 ~= nil and f1 < f2 and f2 < f3, true, "the focus is known before the offers")
+	eq(cs:find("fallback = s.fallback,", 1, true) ~= nil, true, "the phone hears of the fallback")
+	-- nothing under way is interrupted: the window only chooses what rings next. A call ringing, a
+	-- job under way and a missed call's call-back don't go through it, and a level-up doesn't touch
+	-- calls (JobService only reports it)
+	local callBack = cs:match("Calls%.canCallBack%(call%)(.-)ring%(player, s, call%.npcId") or ""
+	eq(#callBack > 0 and callBack:find("inWindow", 1, true) == nil and callBack:find("offersFor", 1, true) == nil, true, "a call-back isn't held to the window")
+	eq(select(2, cs:gsub("CallService%.offersFor%(", "")) , 2, "offersFor is used only to choose the next call (and its definition)")
+	local progression = fs.readFile("src/server/Services/ProgressionService.luau")
+	eq(progression:find("CallService", 1, true) == nil, true, "a level-up never reaches the calls")
+	-- customers stay in Contacts; relationships, stars, skills and history are kept: the window and
+	-- its fallback never write the save
+	local window = cs:match("local function offerLevelOf(.-)\nlocal function offerNext") or ""
+	eq(#window > 0, true, "found")
+	eq(window:find("PlayerDataService.update", 1, true) == nil and window:find("Contacts", 1, true) == nil, true, "never writes the save")
+	local callsSource = fs.readFile("src/shared/Config/Calls.luau")
+	local widen = callsSource:match("function Calls%.widen(.-)\nend\n") or ""
+	eq(#widen > 0 and widen:find("Contacts", 1, true) == nil and widen:find("Stars", 1, true) == nil, true, "pure")
+end)
+
+test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is done", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local fs = require("@lune/fs")
 	local AREAS = { CommercePark = true, MotorRow = true, Commons = true }
@@ -316,7 +520,13 @@ test("Level 11: Westbridge's 11 customers, their jobs and where each is done", f
 		end
 		count += 1
 		eq(npc.district, "Westbridge", `{id} is in Westbridge`)
-		eq(npc.levelRequired, 11, `{id} calls from Level 11`)
+		-- (Julie, 2026-12-19 evening) a customer's level is the lowest of their jobs'
+		local lowest = math.huge
+		for _, jobId in npc.jobs do
+			lowest = math.min(lowest, Jobs[jobId].unlockLevel)
+		end
+		eq(npc.levelRequired, lowest, `{id} calls from Level {lowest}`)
+		eq(Jobs[npc.jobs[1] ].unlockLevel, lowest, `{id} asks for their Level {lowest} work first`)
 		eq(npc.starsRequired, 0, `{id}: no stars beyond the Maplewood record`)
 		eq(AREAS[npc.area :: string], true, `{id} is in a part of town`)
 		eq(npc.kind == "Business" or npc.kind == "Community", true, `{id} kind`)
@@ -326,8 +536,8 @@ test("Level 11: Westbridge's 11 customers, their jobs and where each is done", f
 			local job = Jobs[jobId]
 			eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{id} says what {jobId} they need`)
 			eq(job ~= nil, true, `{id}: {jobId} is a job`)
-			eq(job.unlockLevel, 11, `{jobId} from Level 11`)
-			eq(job.xp, math.floor(job.pay * 0.4 / 5 + 0.5) * 5, `{jobId}: about 0.4 XP a dollar`)
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12, true, `{jobId}: Level 11 or 12`)
+			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
 				eq(Windows.BUILDINGS[npc.address] ~= nil, true, `{jobId}: {npc.address}'s glass`)
@@ -364,7 +574,7 @@ test("Level 11: Westbridge's 11 customers, their jobs and where each is done", f
 	end
 	-- Event setup (job 10): like planting, a mark for every piece, each step its own
 	local setup = Jobs.EventSetup
-	eq(setup.pay == 500 and setup.xp + Calls.travelXp(Calls.TRAVEL.CommercePark) == 225, true, "Event setup: $500, 225 XP with the allowance's")
+	eq(setup.pay == 500 and setup.xp == 200, true, "Event setup: $500 and 200 XP")
 	local event
 	for _, site in WorkSites.LIST do
 		if site.jobId == "EventSetup" then
@@ -409,14 +619,34 @@ test("Level 11: Westbridge's 11 customers, their jobs and where each is done", f
 	for jobId, pay in PAY do
 		eq(Jobs[jobId] and Jobs[jobId].pay, pay, `{jobId} pays ${pay}`)
 	end
-	local cp, mr = Calls.travelXp(Calls.TRAVEL.CommercePark), Calls.travelXp(Calls.TRAVEL.MotorRow)
-	eq(Jobs.MarketRestock.xp + cp, 150, "Market restock: 150 XP with the allowance's")
-	eq(Jobs.KitchenSupply.xp + cp, 100, "Kitchen supply: 100")
-	eq(Jobs.GarmentCollection.xp, 125, "Garment collection: 125, no allowance (it starts in Maplewood)")
-	eq(Jobs.TownHallDocuments.xp, 100, "Town Hall documents: 100")
-	eq(Jobs.WarehouseSweep.xp + cp, 125, "Warehouse sweep: 125")
-	eq(Jobs.ForecourtWash.xp + mr, 170, "Forecourt wash: 170")
-	eq(Jobs.ExteriorDetail.xp + mr, 145, "Exterior detail: 145")
+	-- XP is each job's own number (provisional until the playtest), never worked out from pay
+	local XP = {
+		MarketRestock = 125, KitchenSupply = 75, GarmentCollection = 125, TownHallDocuments = 100,
+		WarehouseSweep = 100, ForecourtWash = 150, ExteriorDetail = 125,
+	}
+	for jobId, xp in XP do
+		eq(Jobs[jobId].xp, xp, `{jobId}: {xp} XP`)
+	end
+	-- (Julie, 2026-12-19 evening) Level 11 is Maplewood's kinds of work at a larger scale; Level 12
+	-- the commercial supplier, catering, event and business delivery jobs
+	local LEVEL = {
+		StorefrontWindows = 11, FrontageLeaves = 11, WarehouseSweep = 11, ForecourtWash = 11,
+		ExteriorDetail = 11, YardCleanup = 11, TownHallLawn = 11, TownHallDocuments = 11,
+		MarketRestock = 12, DryGoodsRun = 12, KitchenSupply = 12, CateringDrop = 12,
+		HartwellRestock = 12, GarmentCollection = 12, LinenDelivery = 12, ShopParcels = 12,
+		EventSetup = 12,
+	}
+	local n = 0
+	for jobId, job in Jobs do
+		if job.unlockLevel >= 11 then
+			n += 1
+			eq(job.unlockLevel, LEVEL[jobId], `{jobId}: Level {LEVEL[jobId]}`)
+		end
+	end
+	eq(n, 17, "17 Westbridge jobs: the inventory's 15, the yard cleanup and the Town Hall lawn")
+	for jobId, level in LEVEL do
+		eq(Jobs[jobId] ~= nil and Jobs[jobId].unlockLevel, level, `{jobId} exists at Level {level}`)
+	end
 	-- Maplewood's jobs on commercial sites: the same steps (copies), the same tools
 	local LIKE = {
 		StorefrontWindows = "WindowCleaning",
@@ -480,6 +710,9 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 			jobsDone = function(id)
 				return done[id] or 0
 			end,
+			levelOf = function(id)
+				return NPCs[id].levelRequired
+			end,
 			joinedAt = joined,
 			now = now,
 			state = state,
@@ -511,13 +744,27 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 	end
 	eq(
 		table.concat(order, ","),
-		"Ortiz,Sawyer,Chen,Parker+Bennett,Hayes,Delgado,Becker,Vasquez,Moretti,Dawson",
-		"everyone met, none blocked by a missed call"
+		"Ortiz,Sawyer,Bennett,Hayes,Delgado,Becker,Dawson",
+		"Level 11's customers met, none blocked by a missed call"
 	)
-	eq(state.Intros.Parker ~= nil and state.Intros.Bennett ~= nil, true, "one message, two customers")
 	eq(state.Intros.Collins, nil, "the sender isn't the one introduced")
 	now += f.westbridge.fallbackSeconds * 2
+	eq(MessageRules.westbridgeDue(args()), nil, "and Level 12's wait for Level 12")
+	-- (2026-12-19 evening) Level 12's four come once the player reaches Level 12
+	level = 12
+	local order12 = {}
+	for _ = 1, 30 do
+		now += gap
+		local msg = MessageRules.westbridgeDue(args())
+		if msg then
+			table.insert(order12, table.concat(msg.about :: { string }, "+"))
+			MessageRules.remember(state, msg, now)
+		end
+	end
+	eq(table.concat(order12, ","), "Chen,Parker,Vasquez,Moretti", "then Level 12's, the same way")
+	now += f.westbridge.fallbackSeconds * 2
 	eq(MessageRules.westbridgeDue(args()), nil, "and then no more")
+	level = 11
 	-- A finished job for Mr. Ortiz brings Mrs. Becker at the next gap; a customer already in
 	-- Contacts (they called) isn't introduced.
 	state = MessageRules.emptyState()
@@ -530,7 +777,7 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 	done.Ortiz = 1
 	now += gap
 	local next = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
-	eq(table.concat(next.about :: { string }, "+"), "Chen", "Mr. Sawyer already known: Mrs. Chen next")
+	eq(table.concat(next.about :: { string }, "+"), "Bennett", "Mr. Sawyer already known: Mrs. Bennett next")
 	MessageRules.remember(state, next, now)
 	local order2 = {}
 	for _ = 1, 4 do
@@ -541,7 +788,7 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 			MessageRules.remember(state, msg, now)
 		end
 	end
-	eq(table.concat(order2, ","), "Parker+Bennett,Hayes,Becker,Delgado", "Mrs. Becker as soon as Mr. Ortiz's job is done")
+	eq(table.concat(order2, ","), "Hayes,Becker,Delgado", "Mrs. Becker as soon as Mr. Ortiz's job is done")
 	-- Maplewood's own introductions leave Westbridge's customers to this chain
 	local plain = MessageRules.introsDue(NPCs, MessageTexts, 11, 5, {}, MessageRules.emptyState())
 	for _, id in plain do
@@ -840,6 +1087,160 @@ test("Level 11: a customer is only ever Mr., Mrs. or Ms. and their surname (Juli
 	end
 end)
 
+-- (2026-12-19, Julie's conditions for publishing version 6) A save update is all or nothing: a
+-- step that fails leaves the save exactly as it was loaded.
+test("a save update is all or nothing: a failed step leaves the save as it was", function()
+	local fs = require("@lune/fs")
+	local V5Start = require("../src/server/Data/V5Start")
+	local save = { DataVersion = 1, Cash = 10, Stats = { ByJob = { Gardening = 2 } }, Keep = { 1, 2 } }
+	local original = V5Start.deepCopy(save)
+	local steps = {
+		[1] = function(d)
+			d.Cash = 999
+			d.Stats.ByJob.Gardening = 0
+			d.Added = true
+		end,
+		[2] = function(d)
+			d.Keep = nil
+			error("boom", 0)
+		end,
+	}
+	local ok, msg = Migrations.run(save, steps, 3)
+	eq(ok, false, "refused")
+	eq(msg ~= nil and msg:find("left as it was", 1, true) ~= nil and msg:find("boom", 1, true) ~= nil, true, msg)
+	eq(#V5Start.differences(original, save), 0, "not a single change, not even the first step's")
+	-- a missing step: the same
+	local ok2 = Migrations.run(save, { [1] = steps[1] }, 3)
+	eq(ok2, false, "a missing step is refused")
+	eq(#V5Start.differences(original, save), 0, "and changes nothing")
+	-- when every step finishes, the save takes all of it, removals included
+	steps[2] = function(d)
+		d.Keep = nil
+	end
+	local top = save
+	eq((Migrations.run(save, steps, 3)), true, "all steps")
+	eq(save == top and save.DataVersion == 3 and save.Cash == 999 and save.Added == true and save.Keep == nil, true, "the result, in the same table")
+	-- PlayerDataService: a failed update ends the session with the save unchanged, and says so
+	local src = fs.readFile("src/server/Services/PlayerDataService.luau")
+	eq(src:find("player:Kick(if newer then MSG_NEWER_DATA else MSG_LOAD_FAILED)", 1, true) ~= nil, true, "the right message")
+end)
+
+-- (2026-12-19, for QA's SAVE_FORMAT_V6_CHECK.md Part B) Studio's version 5 start: the save update
+-- from 5 to 6 runs at load on a version 5 save, and changes nothing but the version and the XP set
+-- aside.
+test("Studio's version 5 start: the 5 -> 6 update runs on it and changes nothing else", function()
+	local fs = require("@lune/fs")
+	local V5Start = require("../src/server/Data/V5Start")
+	-- the real template (it requires Migrations by its Studio path)
+	local Template = require("@lune/luau").load(fs.readFile("src/server/Data/Template.luau"), {
+		debugName = "Template",
+		environment = {
+			script = { Parent = { Migrations = Migrations } },
+			require = function(m)
+				return m
+			end,
+		},
+	})()
+	eq(Template.DataVersion, 6, "the template is version 6 (Lune runs as version 6)")
+	-- the attribute (at most 50 characters)
+	eq(V5Start.parse("xp=4000").xp, 4000, "xp=")
+	eq(V5Start.parse(2745).xp, 2745, "a bare number")
+	eq(V5Start.parse("5745").xp, 5745, "a number as text")
+	local s = V5Start.parse("xp=4000 cash=1234 stars=12 fail") :: any
+	eq(s.cash == 1234 and s.stars == 12 and s.fail == true, true, "cash, stars, fail")
+	eq(V5Start.parse("cash=10"), nil, "no XP: no start")
+	eq(V5Start.parse("xp=4000 teleport"), nil, "an unknown word: no start")
+	eq(V5Start.parse(nil) == nil and V5Start.parse(true) == nil, true, "nothing")
+	eq(#V5Start.ATTRIBUTE <= 50, true, "a short name")
+	local function context()
+		local slots = {}
+		for _, id in V5Start.SAMPLE.items do
+			eq(Items.get(id) ~= nil, true, `{id} is an item`)
+			slots[id] = Items.get(id).slot
+		end
+		local wear
+		for _, item in Lifestyle.forSale() do
+			if item.category == "Clothing" and item.wear and (wear == nil or item.id < wear.id) then
+				wear = { slot = item.wear, id = item.id }
+			end
+		end
+		eq(wear ~= nil, true, "a piece of clothing to wear")
+		return {
+			template = Template,
+			slots = slots,
+			contact = { id = "Henderson", job = NPCs.Henderson.jobs[1] },
+			wear = wear,
+			furniture = { home = Lifestyle.FIRST_HOME, spot = "Bed", id = "SampleBed" },
+			achievement = "FirstJob",
+		}
+	end
+	-- QA's A1 totals: each moves to version 6 with only the version and the XP set aside changed
+	for _, xp in { 0, 1344, 1345, 2744, 2745, 2746, 5745, 50000 } do
+		local data = {}
+		V5Start.fill(data, V5Start.parse(`xp={xp}`) :: any, context(), 1000000)
+		eq(data.DataVersion == 5 and data.UnleveledXP == nil and data.TotalXP == xp, true, `{xp}: a version 5 save`)
+		eq(data.Inventory.Items.CruiserBicycle ~= nil and next(data.Wardrobe.Worn) ~= nil, true, `{xp}: things to keep`)
+		local before = V5Start.deepCopy(data)
+		eq((Migrations.run(data)), true, `{xp}: updated`)
+		local changed = V5Start.differences(before, data)
+		local set = math.max(0, xp - Levels.xpToReach(11))
+		local want = { "DataVersion: 5 -> 6", `UnleveledXP: nil -> {set}` }
+		table.sort(want)
+		eq(table.concat(changed, " | "), table.concat(want, " | "), `{xp}: only the version and the XP set aside`)
+		local info = Levels.ofData(data)
+		eq(info.level, math.min(Levels.fromTotalXp(xp).level, 11), `{xp}: never past Level 11 from old XP`)
+	end
+	-- "fail": the update stops half way and the save is exactly as it was
+	local data = {}
+	V5Start.fill(data, V5Start.parse("xp=4000 fail") :: any, context(), 1000000)
+	local before = V5Start.deepCopy(data)
+	local ok = Migrations.run(data, V5Start.failingSteps(Migrations.STEPS))
+	eq(ok, false, "refused")
+	eq(#V5Start.differences(before, data), 0, "the save exactly as it was")
+	-- "full": a pro item in every tool slot and every skill, and still only the version changes
+	local full = V5Start.parse("xp=4000 full") :: any
+	eq(full.full == true and full.fail == false, true, "full")
+	eq(V5Start.parse("xp=4000").full, false, "not full unless asked")
+	local ctx = context()
+	ctx.tools = { ProLeafBlower = Items.get("ProLeafBlower").slot }
+	local skillIds = {}
+	for _, skill in Skills.LIST do
+		table.insert(skillIds, skill.id)
+	end
+	ctx.skills = skillIds
+	data = {}
+	V5Start.fill(data, full, ctx, 1000000)
+	for _, skill in Skills.LIST do
+		eq((data.SkillXP[skill.id] or 0) >= 200, true, `full: {skill.id} has XP`)
+	end
+	eq(data.SkillXP.Landscaping, 600, "full: a sample skill's XP kept")
+	before = V5Start.deepCopy(data)
+	eq((Migrations.run(data)), true, "full: updated")
+	eq(table.concat(V5Start.differences(before, data), " | "), "DataVersion: 5 -> 6 | UnleveledXP: nil -> 1255", "full: only the version and the XP set aside")
+	local pdsFull = fs.readFile("src/server/Services/PlayerDataService.luau")
+	eq(pdsFull:find("and not Inventory.isCosmetic(item)\n\t\t\t\tand not Inventory.isFitted(item)", 1, true) ~= nil, true, "full: tools by Data/Inventory's rule")
+	-- the differences say where and what
+	local d = V5Start.differences({ a = 1, b = { c = 2 }, x = 9 }, { a = 1, b = { c = 3 }, y = 1, x = 9 }, { x = true })
+	eq(table.concat(d, " | "), "b.c: 2 -> 3 | y: nil -> 1", "paths, before and after")
+	-- PlayerDataService: only in Studio, never on a tester's save, and before the update
+	local src = fs.readFile("src/server/Services/PlayerDataService.luau")
+	local load = src:match("local function onPlayerAdded(.-)\nend\n") or ""
+	local a1 = load:find("local v5 = if IS_STUDIO and tester == nil then studioV5Start(profile) else nil", 1, true)
+	local a2 = load:find("Migrations.run(profile.Data", 1, true)
+	eq(a1 ~= nil and a2 ~= nil and a1 < a2, true, "Studio only, before the update")
+	eq(src:find("ServerStorage:GetAttribute(V5Start.ATTRIBUTE)", 1, true) ~= nil, true, "from ServerStorage's attribute")
+end)
+
+test("the testers' save shortcut is hidden while seated in a vehicle (QA's driving retest, finding 2)", function()
+	local src = require("@lune/fs").readFile("src/client/Controllers/TesterController.luau")
+	local built = src:match("local function build%(%)(.-)\nend\n") or ""
+	eq(built:find('player:GetAttributeChangedSignal("DrivingRole"):Connect(seated)', 1, true) ~= nil, true, "follows DrivingRole")
+	eq(built:find("toggle.Visible = not inVehicle", 1, true) ~= nil, true, "the button hides while seated")
+	eq(built:find("panel.Visible = false", 1, true) ~= nil, true, "the panel closes")
+	local driving = require("@lune/fs").readFile("src/client/Controllers/DrivingController.luau")
+	eq(driving:find('"DrivingRole", kind)', 1, true) ~= nil and driving:find('"DrivingRole", nil)', 1, true) ~= nil, true, "DrivingController sets and clears DrivingRole")
+end)
+
 test("the Player's attributes stay within Roblox's 1,024 bytes (2026-12-19)", function()
 	local fs = require("@lune/fs")
 	local PlayerAttributes = require("../src/shared/Util/PlayerAttributes")
@@ -1000,6 +1401,22 @@ test("version 6 runs only in Studio until Julie approves its publication (2026-1
 	eq(liveLevels.ofData(save).isMax, true, "the top level")
 	-- the testers' shortcut offers Level 11 only where it exists
 	eq(table.concat(TesterStart.levelsUpTo(10), ","), "10", "published: only Level 10")
+	-- the six-level window comes with version 6: published, Maplewood's calls stay as they are
+	local callsSource = require("@lune/fs").readFile("src/shared/Config/Calls.luau")
+	local liveCalls = luau.load(
+		(callsSource:gsub("local Levels = if script then require%(script%.Parent%.Levels%) else %(require :: any%)%(\"%./Levels\"%)", "local Levels = ...")),
+		{ debugName = "Calls" }
+	)(liveLevels)
+	local studioCalls = luau.load(
+		(callsSource:gsub("local Levels = if script then require%(script%.Parent%.Levels%) else %(require :: any%)%(\"%./Levels\"%)", "local Levels = ...")),
+		{ debugName = "Calls" }
+	)(studioLevels)
+	eq(liveCalls.WINDOW, false, "published: no window")
+	eq(liveCalls.inWindow(1, 10), true, "published: Level 1's work still rings at Level 10")
+	eq(studioCalls.WINDOW, true, "Studio: the window")
+	eq(studioCalls.inWindow(1, 10), false, "Studio: Level 10's calls are from Levels 5–10")
+	eq(liveCalls.belowWindow(1, 10), false, "published: nothing is below a window, so no fallback")
+	eq(studioCalls.belowWindow(1, 10), true, "Studio: Level 1's work is below Level 10's window")
 	eq(table.concat(TesterStart.levelsUpTo(12), ","), "10,11", "Studio: 10 and 11")
 	local service = require("@lune/fs").readFile("src/server/Services/TesterSaveService.luau")
 	eq(service:find("TesterStart.levelsUpTo(Levels.MAX_LEVEL)", 1, true) ~= nil, true, "the panel's levels")
@@ -6536,6 +6953,7 @@ test("messages 7.4: every job can be thanked, every customer introduces themselv
 	end
 	-- (Level 11) every Westbridge customer is introduced once, by someone they know
 	local introduced = {}
+	local introLevel: number? = nil
 	for i, entry in MessageTexts.WESTBRIDGE_INTROS do
 		eq(NPCs[entry.from] ~= nil, true, `introduction {i} is from a customer`)
 		eq(validButton(entry.button) and entry.button.Kind == "Directions", true, `introduction {i} has directions`)
@@ -6552,6 +6970,13 @@ test("messages 7.4: every job can be thanked, every customer introduces themselv
 		end
 		-- its sender is met first: a Maplewood customer or one introduced before it
 		eq(NPCs[entry.from].district == nil or (introduced[entry.from] or i) < i, true, `introduction {i}'s sender is known`)
+		-- (2026-12-19 evening) one level per introduction, Level 11's before Level 12's
+		local level = NPCs[entry.about[1] ].levelRequired
+		for _, id in entry.about do
+			eq(NPCs[id].levelRequired, level, `introduction {i}: one level`)
+		end
+		eq(level >= (introLevel or 0), true, `introduction {i}: in level order`)
+		introLevel = level
 	end
 	for npcId, npc in NPCs do
 		if npc.district ~= nil then
@@ -9051,7 +9476,7 @@ test("course focus 10.2: about half of calls build the course's skill, the rest 
 	local service = require("@lune/fs").readFile("src/server/Services/CallService.luau")
 	eq(service:find("Calls.focusOffers(offers", 1, true) ~= nil, true, "the call picker uses it")
 	eq(
-		service:find("local offers = CallService.offersFor(player)", 1, true) ~= nil,
+		service:find("local offers, fallback = CallService.offersFor(player, focus)", 1, true) ~= nil,
 		true,
 		"after every call rule"
 	)
