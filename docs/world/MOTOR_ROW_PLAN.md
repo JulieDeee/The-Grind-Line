@@ -367,6 +367,13 @@ three dealerships must not look alike.
 - `tools/westbridge-plan/motor-row-spa.luau`: Precision Auto Spa's cars (`lune run motor-row-spa
   in | tunnel | exit | vac | vacout | detail | detailout [which] [pickup]`, a few minutes each);
   `spa-proposal.luau` draws picture 25
+- `tools/westbridge-plan/spa-access-studio.luau`: Precision Auto Spa's staff reach (`[Spa staff]`),
+  the wheelchair routes to the reception, its low counter, the restroom and the accessible vacuum
+  station, and the workstations and wash equipment by kind (Studio, against the built site)
+- `tools/westbridge-plan/motor-row-economy.luau`: Economy Motors' cars, checked in the legs a
+  driver takes (`lune run motor-row-economy enter | leave | in | out | show | showout | prep |
+  prepout [which] [pickup]`, two to five minutes a move; run the modes side by side);
+  `economy-proposal.luau` draws picture 26
 
 ## 12. Construction
 
@@ -1495,10 +1502,14 @@ equipment; nothing works yet):
 - **Motor Row in all:** 7,742 parts and 77 lights. **Westbridge:** 32,074 parts and 397 lights.
   None casting shadows.
 
-**Found, not changed:** a purple greybox planning strip (`WestbridgeGreybox.Districts.Boundary`,
-x 599–600, z −566 to −420, 0.3 high) runs along the spa's frontage under the lot's edge. It stands
-0.1 above the paving and shows as a purple line beside Loop East's walk (picture 13). It's waiting
-on your decision.
+**The purple district line along the frontage is off** (version 75). The greybox's district line
+(`WestbridgeGreybox.Districts.Boundary`, x 599–600, 0.3 high) ran along the spa's walk. It stood
+0.1 above the paving and showed as a purple line beside Loop East's walk (picture 13). It came
+off by the procedure agreed for Commercial Motors: once a site is finished, its frontage's span
+is added to `CLEARED` in MotorRow.luau and Boundaries is run again (the line is set aside whole
+in `ServerStorage.GreyboxReplaced.MotorRow`, and the pieces beside unbuilt land put back). The
+piece beside the connector's unbuilt land (z −456 to −420) stays. Picture 14 shows the walk
+without it.
 
 **Pictures** (`captures/auto-spa/`):
 1. from Loop East;
@@ -1513,6 +1524,140 @@ on your decision.
 10. the detailing bays;
 11. the vacuums;
 12. the wash plant room;
-13. the greybox strip, seen in a playtest.
+13. the greybox strip, seen in a playtest;
+14. the frontage without it (version 75).
 
 **Next:** Economy Motors (lot 1), its design proposal (Step 6, below).
+
+**Step 6: Economy Motors, the design proposal** (2026-12-18, for your approval; nothing built).
+Picture 26 (`docs/world/westbridge/26-economy-motors-proposal.svg`): the overhead layout, the view
+from Gateway Drive and the two buildings' rooms. The layout is `motor-row-plan.luau`'s `EM`; the
+picture is drawn from it (`economy-proposal.luau`) and every move below is checked on it
+(`motor-row-economy.luau`).
+
+**The look: the approved concept** (section 9, picture 23), unchanged:
+- **The sales pavilion:** cream stucco, an orange fascia with ECONOMY MOTORS in bold navy
+  letters, a wide storefront and an orange canopy over the doors.
+- **The prep garage:** light ribbed metal, two bays and a navy band.
+- **The signs:** a navy pylon by the driveway with an orange panel (ECONOMY MOTORS, new & used),
+  and orange and navy pennants strung over the lot.
+- **Low planting,** so every car on show can be seen.
+
+**What changed from the concept, and why** (the lot, 76 × 141, and the two buildings, 32 × 24
+each, as in section 3):
+- **The cars on show stand in two rows running back from the street, with one aisle between
+  them.** The approved display space is now at least 10 × 22 (section 9). Rows across the lot would
+  each need their own aisle, and the lot isn't deep enough for that. Two rows along one 24-wide
+  aisle hold the concept's 13: the west row 7, the east row 6. They're backed in, so they face the
+  aisle, and a test drive leaves forwards.
+- **Four customer spaces, not eight** (one accessible), in front of the pavilion. Eight side by
+  side, with the accessible space's 5-wide aisle, need 77 across; the lot is 76, and the display
+  rows need the rest of it. The east row's far end is kept clear as a turning area: a customer
+  space there couldn't be reached from the aisle, and its car left the SUV 3 to 5 shunts out of the
+  spaces beside it. If you'd rather have more customer spaces, the west row's far space could
+  become a fifth (12 on show); it would be checked first.
+- **The driveway is in the middle of the frontage** (20 wide, two-way), in line with the aisle. The
+  site plan had it a little west.
+- **The accessible aisle's kerb ramp is 4 wide,** at the porch end. The rest of the hatched aisle is
+  level paint. With a kerb along the whole aisle, no car could back out of the accessible space.
+- **The lift's posts stand 10.4 apart, not 9.4.** Any closer, and the premium SUV can't steer into
+  bay 1 or back out of it.
+
+**The flow:**
+1. In off Gateway Drive from either direction, straight up the aisle.
+2. Customers park nose in, in front of the pavilion.
+3. Staff bring cars out of the prep garage onto the apron and back them into the rows.
+4. A test drive leaves its space forwards, down the aisle and out onto Gateway Drive either way.
+
+Cars for sale arrive driven in: the vehicle library has no car carrier.
+
+**People on foot:**
+- **The walk:** 4 wide, up the lot's east edge, from Gateway Drive's sidewalk to the pavilion's
+  porch, beside the Travel Center's hedge. It's level with the sidewalk and crosses no lane. It
+  carries on to the lot's far edge, ready for the walk from the Commons.
+- **The accessible space** is beside the walk, with its hatched aisle and the kerb ramp up to the
+  porch.
+- **Gateway Drive:** its sidewalk carries level across the driveway, and the bike lane is dashed
+  through it.
+
+**The sales pavilion (32 × 24):**
+- **The sales floor:** the welcome desk by the doors; three sales desks, each with a computer and
+  two chairs; the waiting area with coffee by the east window.
+- **Along the back:** the finance office (where a sale is signed and paid), the sales manager's
+  office with the key cabinet, an accessible restroom and the staff room.
+
+**The prep garage (32 × 24):** where cars are got ready for sale. Two bays, each 15 wide, with
+10 × 10 doors (the approved passenger size):
+- **Bay 1:** inspection and service, with the two-post lift, the tool chest and the oil drain cart.
+- **Bay 2:** washing and detailing, with the detailing cart, a hose reel and a floor drain.
+- **Along the back wall:** the workbench, a tyre rack, the air compressor and supplies.
+
+**Which vehicles fit where: cars and SUVs only, as at the spa.** Car means the compact, the sedan
+and the premium sedan; SUV means the SUV and the premium SUV. Every display space, customer space
+and prep bay will carry `Fits` = "Car, SUV" and `FitNote` = "No pickups, vans or trucks (the prep
+bays)"; the dealership `VehicleClasses` = "Car, SUV" and `ServesPickups` = false.
+
+| Place | Fits | Why not the others |
+|---|---|---|
+| The driveway and the aisle | Car, SUV, Pickup | (the work pickup drives in and out forwards, either way) |
+| The 13 display spaces | Car, SUV | A pickup can't be got ready for sale here (the prep bays, below). The rows themselves would hold one in all but the two spaces nearest the street, where the frontage beds leave it no room to turn |
+| Prep bays 1 and 2 | Car, SUV | A pickup fits inside (1.5 from the back wall, 1 inside the door) but can't turn out: at 21 long, it has no room between the door and the customer spaces |
+| Customer spaces 1–3 and the accessible space | Car, SUV | 18 deep: a pickup is 21 |
+
+Making room for pickups would need a bigger apron in front of the prep garage, and fewer cars on
+show, so it isn't proposed.
+
+**Ready for gameplay later** (named, not working):
+- the 13 display spaces, the test drive's start and the keys;
+- the welcome desk, the sales desks, the finance office and the sales manager;
+- the prep bays (inspection, detailing), the lift and the workbench;
+- the customer spaces, the waiting area, the restroom and the staff room.
+
+**Planting:**
+- **The frontage:** low bedding either side of the driveway. The concept's marigolds and rudbeckia
+  aren't in the library, so the library's salvia, phlox and alyssum, with the lighter grass
+  (`ParkGrassLow`). Marigolds and rudbeckia can be generated if you'd like them.
+- **The sides:** a low clipped hedge on Premier Automotive's side, and a low planted strip between
+  the east row and the walk.
+- **No trees on the frontage:** they'd hide the cars, as at Collision & Recovery.
+
+**Reused:**
+- the library's tool chest, air compressor, tyre rack, oil drain cart, and the spa's detailing
+  cart;
+- the desk computers, office desk, chairs, coffee brewer and card terminal;
+- the toilet and vanity, the fridge and the lockers;
+- the Travel Center's flood poles, which also carry the pennant lines;
+- cars only from the vehicle library: the sedan and the SUV in their seven paints. The compact car
+  and premium sedan join the rows when they're built.
+
+**New for the library** (built from parts):
+- **The two-post lift.** Auto Service's lifts are built into its own builder.
+- **The pennant line,** for any dealer, fair or event.
+
+**Budget:**
+- **16 lights, none casting shadows:** the lot's 4 flood poles, the porch 1, the pavilion 7 (the
+  sales floor 3, the offices 2, the restroom and the staff room 1 each), the garage 3 and the light
+  over its doors 1. The pylon glows by its material.
+- **About 2,000 parts,** about 800 of them in the 15 cars: 13 on show, a customer's and one on the
+  lift.
+
+**When it's built:** the purple district line along Gateway Drive's far side, opposite the lot
+(x 285 to 361), comes off by the procedure agreed for finished sites, as it did opposite the Travel
+Center.
+
+**Checked in the simulator** (the library's sedan, and the premium SUV as the largest car; every
+other space full; 0.8 kept from everything, then the exact swept path):
+- **In off Gateway Drive and up the aisle,** from either direction: forwards all the way, 1.0 to
+  1.8 clear. **Down the aisle and away,** either way: forwards all the way, 0.9 to 1.2 clear.
+- **Into the customer spaces and the accessible space:** forwards all the way, 1.0 clear. **Out:**
+  one reverse, 0.9 to 1.0 clear; the SUV from space 2 takes two small shunts more.
+- **Staff backing cars onto show** (from the apron): one reverse into each space, 1.0 to 2.2 clear.
+  The two spaces nearest the street take up to three changes of direction, and the sedan comes 0.7
+  from the frontage bed's edge backing into the west row's.
+- **Test drives out of each space,** forwards down the aisle: forwards all the way from the back
+  spaces; one short reverse from the second spaces, one or two from the first; 1.0 to 2.1 clear.
+- **Into the prep bays:** forwards all the way, 1.0 to 1.2 clear, between the lift's posts. **Out:**
+  one reverse, 0.8 to 1.1 clear.
+- **The work pickup:** in and out of the lot forwards both ways, 1.0 to 1.3 clear; out of the
+  display spaces (but the first two) forwards, with up to four shunts; no way out of either prep
+  bay.

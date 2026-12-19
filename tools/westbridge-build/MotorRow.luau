@@ -427,7 +427,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- { key, the whole line's centre (x, z), runs along X, the spans cleared along it }
 local CLEARED = {
-	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 } } }, -- Commercial Motors' frontage, to the crossing's landing
+	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 }, { -566, -456 } } }, -- Commercial Motors' frontage, to the crossing's landing; the Auto Spa's (2026-12-18)
 	{ "Boundary north (z -414)", 400, -413.5, true, { { 361, 600 } } }, -- the Travel Center and its corner
 }
 

@@ -281,6 +281,50 @@ P.SPA = {
 	CORNER = R(599, 619.5, -471, -456, "the corner: the birch grove"), -- and the connector's later fillet
 }
 
+-- Economy Motors (lot 1, x 285..361, z -597..-456, on Gateway Drive; proposed 2026-12-18, for
+-- approval). The approved concept (picture 23: a cream stucco sales pavilion with an orange fascia, a
+-- ribbed-metal prep garage with 2 bays, a navy pylon, pennants) on the lot drawn to the approved
+-- display size (10 x 22, section 9). One two-way driveway in the middle of the frontage leads
+-- straight up a 24-wide aisle between two rows of cars on show (backed in, so they face the aisle
+-- and leave forwards on a test drive), to an apron in front of the buildings: the prep garage
+-- (west) and the sales pavilion (east), with the customer spaces in front of the pavilion. People
+-- on foot come up a walk along the east edge, off Gateway Drive's sidewalk, with no lane to cross.
+P.EM = {
+	LOT = R(285, 361, -597, -456, "the lot"),
+	DRIVE = R(311, 331, -456, -451, "the driveway"), -- 20 wide, two-way; Gateway's walk carried across it level, the bike lane dashed
+	WEST_HEDGE = R(285, 287, -597, -456, "the low hedge on Premier Automotive's side"),
+	FRONT_BED_W = R(287, 309, -459, -456, "the frontage bed"),
+	FRONT_BED_E = R(333, 355, -459, -456, "the frontage bed"),
+	PYLON = { 307.6, -457.5 }, -- the navy pylon's post, in the bed beside the driveway
+	AISLE = R(309, 333, -529, -456, "the aisle"),
+	-- the cars on show: 10 x 22 spaces, backed in from the aisle (noses to it); the west row 7, the
+	-- east row 6 and, at its north end, a hatched turning area, kept clear. A customer space there
+	-- couldn't be reached from the aisle, and its car left the SUV 3 to 5 shunts out of customer
+	-- spaces 2 and 3, not 1 (motor-row-economy.luau, 2026-12-18)
+	COL_W = R(287, 309, -529, -459), COL_E = R(333, 355, -529, -459),
+	SHOW_W = { -464, -474, -484, -494, -504, -514, -524 }, -- centres z (west row: x 287..309)
+	SHOW_E = { -464, -474, -484, -494, -504, -514 }, -- (east row: x 333..355)
+	SHOW_FRONT = 1.5, -- a car's nose this far off the aisle's edge
+	TURN_AREA = R(333, 355, -529, -519, "the turning area (kept clear)"),
+	EAST_STRIP = R(355, 357, -529, -459, "the planting strip along the walk"),
+	EAST_WALK = R(357, 361, -597, -456, "the walk from Gateway Drive"), -- 4 wide, level with the sidewalk (0.8)
+	APRON = R(287, 357, -551, -529, "the apron"),
+	PREP_APRON = R(287, 316, -573, -551, "in front of the prep garage"),
+	-- the customer spaces in front of the pavilion, nose to its porch: 3, the accessible one, its
+	-- hatched aisle by the walk (a kerb ramp up to the porch at its north end)
+	CUST_X = { 316, 325, 334 }, ACCESS_X = 343, HATCH = R(352, 357, -569, -551, "the accessible space's aisle"),
+	CUST_Z = { -569, -551 },
+	HATCH_RAMP = R(353, 357, -569, -561.8, "the kerb ramp up to the porch"), -- (4 wide, 0.6 up at 1 in 12; the rest of the aisle is flush paint, 1 of it beside the space)
+	PORCH = R(325, 357, -573, -569, "the pavilion's porch"), -- level with the walk (0.8), under the orange canopy
+	SALES = R(325, 357, -597, -573, "the sales pavilion"), -- 32 x 24, as approved
+	SALES_DOOR = { 346, 350 }, -- x: the glazed doors, near the walk and the accessible space
+	GAP = R(319, 325, -597, -573, "between the buildings"),
+	PREP = R(287, 319, -597, -573, "the prep garage"), -- 32 x 24: 2 bays 15 wide, doors 10 x 10 on the south face
+	PREP_DOORS = { 295, 311 }, -- door centres
+	PREP_DOOR_W = 10,
+	PREP_BACK = -596.5, -- the bays' back wall (inside face)
+}
+
 -- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the
 -- Loop between Commerce Way's line and Market Street's line, open ground to the world's edge
 P.FLEET_YARD = R(599, 698, -1029, -791, "reserved: the future commercial fleet yard")
