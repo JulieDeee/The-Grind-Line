@@ -61,6 +61,10 @@ Both big groups were never read:
 
 - **The budget is 896 bytes.** The last 128 of the 1,024 are a margin, because the cost is an
   estimate. Room left: **142 bytes**, about four more numbers or booleans.
+- **Who reads them:** the phone (Department 12) reads PlayerDataService's money, level and six
+  settings, and also FitnessXP, WalkSpeed, WalkSpeedFrom and DrivingRole. The phone writes nothing
+  on the Player. Renaming or moving any of these needs Department 12 to follow (and Dept 03 to
+  review PhoneController), so ask first.
 - **The Level 11 and 12 work and version 6 add nothing on the Player.** The Studio-only
   `StudioV5Start` is on ServerStorage.
 
