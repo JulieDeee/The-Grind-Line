@@ -45,6 +45,11 @@ These are the checks QA expects are most likely to fail:
 
 1. **Publish version 86** to Grind Line Test only (File → Publish to Roblox). Executive
    Development gives you the published version number. Never publish the live game.
+   - **Deadline:** do this session, and the repeat-route test on version 86, before the first
+     build with the level cap (data version 6) is published to Grind Line Test. That's December 31
+     if approved, otherwise January 5.
+   - Your first join on that build moves your save to version 6, and version 86 then refuses it.
+     Nothing is lost, but version 86 can't be tested on your phone after that.
 2. **Join a new server.** Servers that were already running keep the old version, and the
    driving testers' list is only read when a server starts. You can tell you're on the new
    version when the Wallpapers app reads "… of 71" (W1), and PREMIER on Premier's monument is
@@ -576,6 +581,10 @@ Development) and on your phone, compared with the December runs (REPEAT_ROUTE_TE
    - Lights casting shadows and each district's part count are unchanged, or explained.
    - The testers' list is still set.
 3. **One Studio playtest** (one player, then stopped):
+   - **Studio has its own copy of each save** since December 21 (`Studio_Player_<id>`). Nothing
+     done in Studio reaches your phone. Make a fresh copy first, with Gameplay's Studio-only
+     command, so Studio starts from what your phone has. Studio results and phone results come
+     from separate saves, and each is reported as one or the other;
    - spawn, the first call, every app opening, no script errors;
    - the new content's Studio checks;
    - PerfViews for any new building.
@@ -586,11 +595,23 @@ Development) and on your phone, compared with the December runs (REPEAT_ROUTE_TE
    - QA recommends publishing the freeze on January 5 rather than waiting for January 6, so
      fixes get two days instead of one.
    - That's for you and Executive Development to decide.
-6. **Saved progress past Level 10** (roadmap risk 7). This only works in the published copy, so
-   it goes with the phone pass.
-   - Join with your existing save: level, XP, cash and purchases are unchanged.
-   - Earn XP past Level 10's old cap: it counts toward Level 11 correctly.
+6. **Saved progress past Level 10** (roadmap risk 7). **Moved:** this runs at the **first
+   version-6 publication**, not necessarily on January 5. That's December 31 if approved,
+   otherwise January 5.
+   - Your first join on that build is the only real test of moving your own save from version 5
+     to 6. Studio can't show it, because Studio now works on its own copy.
+   - **Before publishing:**
+     - Write down your level, XP, cash, stars and what you own: the Garage, the Wardrobe, Home and
+       the wallpapers.
+     - Executive Development notes which version is live, as the last rollback point.
+   - **At publishing:** shut down the old servers (Creator Hub → the game → ⋯ → Shut Down All
+     Servers), so nobody lands on a version 5 server with a moved save.
+   - **First join:**
+     - Everything you wrote down is unchanged, nothing is doubled, and you're not sent out.
+     - XP earned past Level 10's old cap counts toward Level 11.
    - Join with a fresh save too.
+   - **No rollback after this.** Once saves are on version 6, older builds can't load them. A
+     failure here is fixed forward, so it's checked before any other phone test on that build.
 
 **End of January 5:**
 1. **Triage.** Every failure gets an owner and a call: blocks January 8, or not.

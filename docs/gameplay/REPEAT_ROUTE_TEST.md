@@ -13,7 +13,7 @@ play. Riding the same route several times and reading the same places each lap t
 | Run | Who | Where | When |
 |---|---|---|---|
 | 1 | Executive Development | Studio, a playtest (one player, then stopped) | December 20, with the coordinated save |
-| 2 | Julie | Your phone, Grind Line Test version 86 | When you test the publication, in its own sitting |
+| 2 | Julie | Your phone, Grind Line Test version 86 | When you test the publication, in its own sitting, and **before the first version-6 build is published** (December 31 if approved, otherwise January 5): after that, version 86 refuses your save |
 | 3 | Executive Development | Studio | January 3, after building stops |
 | 4 | Julie | Your phone, the newest Grind Line Test build | January 3, after building stops |
 
