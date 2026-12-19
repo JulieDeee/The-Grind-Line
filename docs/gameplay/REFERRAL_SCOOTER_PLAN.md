@@ -104,13 +104,23 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 | Department | What it delivers | Needs first | Estimate |
 |---|---|---|---|
 | **03 Transportation & Logistics** | The scooter spec. The model in the vehicle library: deck, stem, handlebar, two wheels, lights and paintable surfaces, kept light. The `Config/Vehicles` entry ("Carried", standing rider, speed 28, limit 32). Standing ride and stopped poses, and an electric hum. Fit checks: parking, doors, ramps, the phone's controls | Julie's approval of P5–P8 and the pictures | **5 working days** (spec ½; model 2; ride, poses and sound 1½; checks 1) |
-| **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only, so a referred join can be faked in testing. Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id | **5 working days** (spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½) |
+| **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only (what it must do is below the table). Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id | **5 working days** (spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½) |
 | **12 UI/UX & Phone** | Garage: the locked card with progress, then the owned scooter and its colours. Shopping: "Referral reward · not for sale" with an Invite button. People: the Invite button using the approved message. The "Scooter earned" card and the friend's welcome card. Every screen on phones | Gameplay's field names; Marketing's wording; T&L's pictures | **3 working days** |
 | **Marketing & Monetization** (no session; message below) | Banner text and image. The notification string. The store page's mention. Launch posts. A check that nothing suggests the scooter can be bought. The analytics funnel (P13) with Gameplay | Julie's approval of P12 | **2 working days**, plus about 30 minutes of Julie's Creator Hub steps |
-| **09 Quality Assurance** | The test plan. A Studio pass with the test switch. A two-player pass in Grind Line Test. The first real referral checked on launch day | Everything above | **3 working days** (plan ½; Studio 1; Grind Line Test 1; launch day ½) |
+| **09 Quality Assurance** | The test plan. A Studio pass with the test switch. A two-player pass in Grind Line Test, covering every phone screen state. A retest after fixes. The first real referral checked on launch day | Everything above; movement validation, for the speed-limit check | **3½ working days** (plan ½; Studio 1; Grind Line Test 1; retest ½; launch day ½; QA's estimate, 2026-12-19) |
 | **00 Executive Development** | Coordination, Studio turns, saves, the publication with the switch on at launch, and the roadmap | — | **1 working day** spread across the work |
 
-**Total:** about **19 working days** of work. With work running side by side, it's about
+**What Gameplay's test switch must do** (QA, 2026-12-19). Without these, 10 friends can't be tested:
+1. Fake a referred join, and credit that friend's Level 4 straight away. Grind Line Test has no
+   developer panel, so otherwise each friend takes 15–20 minutes of real play.
+2. Move the day for the 3-a-day limit, so one pass doesn't spread over two calendar days.
+3. Make a save fail on purpose (R7). Studio can't save, so this is the only way to test it.
+4. Set an inviter's count (for example to 9), so the grant at 10 and every "N of 10" screen can
+   be reached quickly.
+
+It works in Grind Line Test only, never in the live game.
+
+**Total:** about **19½ working days** of work. With work running side by side, it's about
 **3 weeks** from start to Julie's final approval.
 
 ---
@@ -143,6 +153,7 @@ isn't set, so the scooter only has to be ready by then.
    agreed).
 4. **Marketing's approved wording** comes before Department 12's invite message and the banner.
 5. **Movement validation** (the security work before launch) includes the scooter's limit of 32.
+   QA's speed-limit check waits for it.
 6. **Saved progress past Level 10**, and saving in the published game, must already work.
 7. **A public game, live for a day**, comes before the referral system can work at all (R1).
 
