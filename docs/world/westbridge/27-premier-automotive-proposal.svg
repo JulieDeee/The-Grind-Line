@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8a6d3b"/></marker>
+<marker id="ahn" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f4f90"/></marker>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#77797d"/><path d="M0,0 V5" stroke="#5B8BD6" stroke-width="1.6"/></pattern>
+<pattern id="setts" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e4ddd0"/><path d="M0,6 H6 M6,0 V6" stroke="#d2c9b8" stroke-width="0.8"/></pattern>
+<pattern id="trav" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" fill="#D9CBB0"/><path d="M0,5.5 H10" stroke="#c9b99b" stroke-width="1"/></pattern></defs>
+<rect width="1240" height="900" fill="#ffffff"/>
+<text x="24" y="30" font-size="20" font-weight="800" fill="#1d1d1d">Premier Automotive: the design proposal (for your approval)</text>
+<text x="24" y="50" font-size="12" fill="#555">Lot 2, 81 × 141, on Gateway Drive. The approved concept drawn to size with the approved 10 × 22 display spaces, and checked with the library's cars. North is up.</text>
+<rect x="24.0" y="70.0" width="353.1" height="683.1" fill="#eef0ea"/>
+<rect x="24.0" y="584.8" width="353.1" height="105.6" fill="#5f6266"/>
+<rect x="24.0" y="584.8" width="353.1" height="13.2" fill="#6c7a63"/>
+<rect x="24.0" y="677.2" width="353.1" height="13.2" fill="#6c7a63"/>
+<line x1="24.0" y1="637.6" x2="377.1" y2="637.6" stroke="#ffffff" stroke-width="1" stroke-dasharray="8 6"/>
+<rect x="24.0" y="568.3" width="353.1" height="16.5" fill="#d9d6cf"/>
+<rect x="24.0" y="690.4" width="353.1" height="16.5" fill="#d9d6cf"/>
+<text x="189.0" y="617.8" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">Gateway Drive</text>
+<text x="189.0" y="591.4" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="600" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">bike lane</text>
+<rect x="24.0" y="103.0" width="46.2" height="465.3" fill="#dfe8d4"/>
+<text x="47.1" y="324.1" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#666" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 47.1 324.1)">the Commons</text>
+<rect x="337.5" y="103.0" width="39.6" height="465.3" fill="#e3e6de"/>
+<rect x="337.5" y="103.0" width="6.6" height="465.3" fill="#5E8C46"/>
+<text x="360.6" y="324.1" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#666" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 360.6 324.1)">Economy Motors (built)</text>
+<rect x="24.0" y="83.2" width="353.1" height="19.8" fill="#ffffff" stroke="#999" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="202.2" y="93.1" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#777" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">the walk from the Commons (later)</text>
+<rect x="70.2" y="103.0" width="267.3" height="465.3" fill="#9BC277"/>
+<rect x="261.6" y="482.5" width="75.9" height="85.8" fill="#6f7276"/>
+<rect x="129.6" y="482.5" width="132.0" height="72.6" fill="#6f7276"/>
+<rect x="83.4" y="403.3" width="254.1" height="79.2" fill="#6f7276"/>
+<rect x="83.4" y="343.9" width="46.2" height="59.4" fill="#6f7276"/>
+<rect x="129.6" y="343.9" width="194.7" height="59.4" fill="#6f7276"/>
+<rect x="307.8" y="343.9" width="16.5" height="59.4" fill="url(#hatch)"/>
+<rect x="264.9" y="568.3" width="66.0" height="16.5" fill="#6f7276"/>
+<rect x="264.9" y="568.3" width="66.0" height="16.5" fill="#d9d6cf" opacity="0.55"/>
+<rect x="264.9" y="584.8" width="66.0" height="13.2" fill="#6f7276" opacity="0.35"/>
+<rect x="83.4" y="343.9" width="46.2" height="23.8" fill="#8d9094"/>
+<rect x="309.4" y="343.9" width="13.2" height="23.8" fill="#9aa3ad"/>
+<rect x="70.2" y="103.0" width="13.2" height="465.3" fill="#d9d6cf"/>
+<rect x="83.4" y="103.0" width="13.2" height="145.2" fill="#d9d6cf"/>
+<rect x="83.4" y="248.2" width="254.1" height="95.7" fill="url(#setts)"/>
+<rect x="317.7" y="103.0" width="19.8" height="145.2" fill="#bfcfae"/>
+<rect x="83.4" y="482.5" width="46.2" height="85.8" fill="#7a6450"/>
+<rect x="129.6" y="555.1" width="132.0" height="13.2" fill="#7a6450"/>
+<rect x="324.3" y="343.9" width="13.2" height="59.4" fill="#7a6450"/>
+<circle cx="132.9" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="139.5" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="146.1" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="152.7" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="159.3" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="165.9" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="172.5" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="179.1" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="185.7" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="192.3" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="198.9" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="205.5" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="212.1" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="218.7" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="225.3" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="231.9" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="238.5" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="245.1" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="251.7" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="258.3" cy="559.7" r="3.1" fill="#2F4F2F"/>
+<circle cx="136.2" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="146.1" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="156.0" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="165.9" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="175.8" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="185.7" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="195.6" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="205.5" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="215.4" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="225.3" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="235.2" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="245.1" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="255.0" cy="565.0" r="2.6" fill="#B9AE7A"/>
+<circle cx="90.0" cy="545.2" r="3.0" fill="#B9AE7A"/>
+<circle cx="99.9" cy="541.9" r="3.0" fill="#B9AE7A"/>
+<circle cx="113.1" cy="541.9" r="3.0" fill="#B9AE7A"/>
+<circle cx="123.0" cy="545.2" r="3.0" fill="#B9AE7A"/>
+<circle cx="90.0" cy="492.4" r="3.0" fill="#B9AE7A"/>
+<circle cx="123.0" cy="492.4" r="3.0" fill="#B9AE7A"/>
+<circle cx="103.2" cy="489.1" r="3.0" fill="#B9AE7A"/>
+<circle cx="330.9" cy="350.5" r="2.6" fill="#B9AE7A"/>
+<circle cx="330.9" cy="360.4" r="2.6" fill="#B9AE7A"/>
+<circle cx="330.9" cy="370.3" r="2.6" fill="#B9AE7A"/>
+<circle cx="330.9" cy="380.2" r="2.6" fill="#B9AE7A"/>
+<circle cx="330.9" cy="390.1" r="2.6" fill="#B9AE7A"/>
+<rect x="88.3" y="554.4" width="36.3" height="4.0" fill="#2B2D31"/>
+<text x="106.5" y="570.6" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">monument sign</text>
+<circle cx="106.5" cy="515.5" r="19.8" fill="#9E2A2B" opacity="0.55"/>
+<text x="106.5" y="515.5" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">maple</text>
+<line x1="129.6" y1="482.5" x2="129.6" y2="555.1" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="162.6" y1="482.5" x2="162.6" y2="555.1" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="195.6" y1="482.5" x2="195.6" y2="555.1" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="228.6" y1="482.5" x2="228.6" y2="555.1" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="261.6" y1="482.5" x2="261.6" y2="555.1" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="129.6" y1="343.9" x2="129.6" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="159.3" y1="343.9" x2="159.3" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="189.0" y1="343.9" x2="189.0" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="218.7" y1="343.9" x2="218.7" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="248.4" y1="343.9" x2="248.4" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="278.1" y1="343.9" x2="278.1" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<line x1="307.8" y1="343.9" x2="307.8" y2="403.3" stroke="#ffffff" stroke-width="0.8"/>
+<polygon points="134.2,550.1 158.0,550.1 158.0,497.3 134.2,497.3" fill="#1d1d1f" stroke="#555" stroke-width="0.8"/>
+<polygon points="136.1,535.4 156.1,535.4 156.1,526.4 136.1,526.4" fill="#cfe0ea" opacity="0.9"/>
+<polygon points="167.2,550.1 191.0,550.1 191.0,497.3 167.2,497.3" fill="#8A8F96" stroke="#555" stroke-width="0.8"/>
+<polygon points="169.1,535.4 189.1,535.4 189.1,526.4 169.1,526.4" fill="#cfe0ea" opacity="0.9"/>
+<polygon points="200.2,550.1 224.0,550.1 224.0,497.3 200.2,497.3" fill="#F4F4F2" stroke="#555" stroke-width="0.8"/>
+<polygon points="202.1,535.4 222.1,535.4 222.1,526.4 202.1,526.4" fill="#cfe0ea" opacity="0.9"/>
+<polygon points="233.2,550.1 257.0,550.1 257.0,497.3 233.2,497.3" fill="#2F5D8C" stroke="#555" stroke-width="0.8"/>
+<polygon points="235.1,535.4 255.1,535.4 255.1,526.4 235.1,526.4" fill="#cfe0ea" opacity="0.9"/>
+<polygon points="214.7,349.2 193.0,349.2 193.0,400.7 214.7,400.7" fill="#e8e8e4" stroke="#555" stroke-width="0.8"/>
+<polygon points="213.0,363.6 194.7,363.6 194.7,372.3 213.0,372.3" fill="#cfe0ea" opacity="0.9"/>
+<polygon points="303.8,349.2 282.1,349.2 282.1,400.7 303.8,400.7" fill="#e8e8e4" stroke="#555" stroke-width="0.8"/>
+<polygon points="302.1,363.6 283.8,363.6 283.8,372.3 302.1,372.3" fill="#cfe0ea" opacity="0.9"/>
+<text x="316.1" y="383.5" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#1f4f90" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">♿</text>
+<circle cx="231.9" cy="296.0" r="33.0" fill="#f3f1ec" stroke="#9aa0a6" stroke-width="1.6"/>
+<circle cx="231.9" cy="296.0" r="31.0" fill="none" stroke="#E9D9A8" stroke-width="1.2"/>
+<polygon points="210.4,275.9 202.5,297.6 253.4,316.2 261.3,294.5" fill="#1d1d1f" stroke="#555" stroke-width="0.8"/>
+<polygon points="224.0,282.9 217.4,301.1 226.0,304.2 232.7,286.0" fill="#cfe0ea" opacity="0.9"/>
+<text x="299.6" y="296.0" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">turntable podium</text>
+<text x="208.8" y="442.9" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">aisle (two-way) ↔</text>
+<text x="195.6" y="488.4" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">4 on show, facing the street</text>
+<text x="218.7" y="334.7" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">customer spaces</text>
+<text x="106.5" y="383.5" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">ramp</text>
+<text x="106.5" y="395.0" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="600" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">(staff)</text>
+<text x="76.8" y="373.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 76.8 373.6)">walk</text>
+<text x="139.5" y="274.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#6b5a3e" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">display plaza</text>
+<text x="299.6" y="522.1" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke" transform="rotate(-90 299.6 522.1)">lane</text>
+<circle cx="127.0" cy="485.1" r="2.3" fill="#5c6166"/>
+<circle cx="330.9" cy="393.4" r="2.3" fill="#5c6166"/>
+<rect x="96.6" y="103.0" width="221.1" height="145.2" fill="#f7f6f3" stroke="#8f9297" stroke-width="1.2"/>
+<rect x="96.6" y="103.0" width="52.8" height="145.2" fill="url(#trav)"/>
+<rect x="149.4" y="246.2" width="168.3" height="3.3" fill="#a9c6d3" stroke="#2B2D31" stroke-width="0.8"/>
+<rect x="152.7" y="245.6" width="33.0" height="4.6" fill="#e6f2f7" stroke="#2B2D31" stroke-width="1.2"/>
+<rect x="294.6" y="245.6" width="16.5" height="4.6" fill="#e6f2f7" stroke="#2B2D31" stroke-width="1.2"/>
+<rect x="94.6" y="205.3" width="4.0" height="13.2" fill="#e6f2f7" stroke="#2B2D31" stroke-width="1"/>
+<rect x="86.7" y="99.7" width="240.9" height="161.7" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="228.6" y="142.6" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="800" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">SHOWROOM</text>
+<text x="123.0" y="185.5" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#6b5a3e" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">lounge</text>
+<text x="169.2" y="238.3" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">vehicle door</text>
+<text x="297.9" y="238.3" font-size="6.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">doors</text>
+<polyline points="314.4,621.1 314.4,456.1 149.4,456.1 106.5,423.1 106.5,324.1" fill="none" stroke="#8a6d3b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<polyline points="278.1,423.1 278.1,522.1 278.1,614.5" fill="none" stroke="#8a6d3b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah)" opacity="0.9"/>
+<text x="235.2" y="433.0" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-weight="700" stroke="#3a3d41" stroke-width="2.2" paint-order="stroke">in · out</text>
+<polyline points="76.8,576.5 76.8,225.1 92.0,211.9" fill="none" stroke="#1f4f90" stroke-width="2.2" marker-end="url(#ahn)"/>
+<polyline points="316.1,357.1 304.5,251.5" fill="none" stroke="#1f4f90" stroke-width="2.2" marker-end="url(#ahn)"/>
+<line x1="96.6" y1="743.2" x2="162.6" y2="743.2" stroke="#1d1d1d" stroke-width="2"/>
+<text x="129.6" y="731.6" font-size="8" text-anchor="middle" dominant-baseline="central" fill="#1d1d1d" font-weight="600" stroke="#ffffff" stroke-width="2.2" paint-order="stroke">20 studs</text>
+<text x="248.4" y="749.8" font-size="12" font-weight="800" fill="#1d1d1d">N ↑</text>
+<text x="420" y="88" font-size="13" font-weight="800" fill="#1d1d1d">From Gateway Drive: the granite sign, the cars on show, the glass showroom under its floating roof</text>
+<rect x="420.0" y="318.0" width="615.6" height="6.1" fill="#b9bcc0"/>
+<rect x="480.8" y="158.4" width="121.6" height="159.6" fill="url(#trav)"/>
+<text x="541.6" y="200.2" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#7d8086" font-weight="300" letter-spacing="1">PREMIER</text>
+<rect x="602.4" y="158.4" width="387.6" height="153.5" fill="#a9c6d3" stroke="#2B2D31" stroke-width="2"/>
+<line x1="667.0" y1="311.9" x2="667.0" y2="158.4" stroke="#2B2D31" stroke-width="1.6"/>
+<line x1="731.6" y1="311.9" x2="731.6" y2="158.4" stroke="#2B2D31" stroke-width="1.6"/>
+<line x1="796.2" y1="311.9" x2="796.2" y2="158.4" stroke="#2B2D31" stroke-width="1.6"/>
+<line x1="860.8" y1="311.9" x2="860.8" y2="158.4" stroke="#2B2D31" stroke-width="1.6"/>
+<line x1="925.4" y1="311.9" x2="925.4" y2="158.4" stroke="#2B2D31" stroke-width="1.6"/>
+<rect x="610.0" y="235.9" width="76.0" height="76.0" fill="#cfe3ec" stroke="#2B2D31" stroke-width="2"/>
+<rect x="936.8" y="251.1" width="38.0" height="60.8" fill="#cfe3ec" stroke="#2B2D31" stroke-width="2"/>
+<rect x="458.0" y="143.2" width="554.8" height="15.2" fill="#FFFFFF" stroke="#b5b8bc" stroke-width="1"/>
+<rect x="602.4" y="153.8" width="387.6" height="4.6" fill="#2B2D31"/>
+<rect x="716.4" y="307.4" width="76.0" height="4.6" fill="#f3f1ec"/>
+<rect x="822.8" y="307.4" width="76.0" height="4.6" fill="#f3f1ec"/>
+<ellipse cx="792.4" cy="308.9" rx="76.0" ry="6.8" fill="#E9E6E1" stroke="#9aa0a6" stroke-width="1"/>
+<path d="M 728.6 302.0 L 728.6 289.2 Q 763.5 286.7 773.4 273.2 L 815.8 273.2 Q 838.2 286.7 853.2 290.3 L 853.2 302.0 Z" fill="#1d1d1f" stroke="#444" stroke-width="1"/>
+<circle cx="753.5" cy="300.1" r="8.7" fill="#2a2a2a"/>
+<circle cx="828.3" cy="300.1" r="8.7" fill="#2a2a2a"/>
+<rect x="569.0" y="290.6" width="51.7" height="20.5" fill="#1d1d1f" rx="5" stroke="#444" stroke-width="1"/>
+<rect x="575.0" y="280.8" width="39.5" height="11.4" fill="#1d1d1f" rx="6" stroke="#444" stroke-width="1"/>
+<rect x="578.1" y="283.0" width="33.4" height="7.6" fill="#cfe0ea"/>
+<rect x="571.2" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="610.0" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="569.3" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="613.4" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="645.0" y="290.6" width="51.7" height="20.5" fill="#8A8F96" rx="5" stroke="#444" stroke-width="1"/>
+<rect x="651.0" y="280.8" width="39.5" height="11.4" fill="#8A8F96" rx="6" stroke="#444" stroke-width="1"/>
+<rect x="654.1" y="283.0" width="33.4" height="7.6" fill="#cfe0ea"/>
+<rect x="647.2" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="686.0" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="645.3" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="689.4" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="721.0" y="290.6" width="51.7" height="20.5" fill="#F4F4F2" rx="5" stroke="#444" stroke-width="1"/>
+<rect x="727.0" y="280.8" width="39.5" height="11.4" fill="#F4F4F2" rx="6" stroke="#444" stroke-width="1"/>
+<rect x="730.1" y="283.0" width="33.4" height="7.6" fill="#cfe0ea"/>
+<rect x="723.2" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="762.0" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="721.3" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="765.4" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="797.0" y="290.6" width="51.7" height="20.5" fill="#2F5D8C" rx="5" stroke="#444" stroke-width="1"/>
+<rect x="803.0" y="280.8" width="39.5" height="11.4" fill="#2F5D8C" rx="6" stroke="#444" stroke-width="1"/>
+<rect x="806.1" y="283.0" width="33.4" height="7.6" fill="#cfe0ea"/>
+<rect x="799.2" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="838.0" y="296.0" width="8.4" height="3.8" fill="#f5f1d8"/>
+<rect x="797.3" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="841.4" y="307.4" width="6.8" height="10.6" fill="#2a2a2a"/>
+<rect x="500.9" y="295.2" width="5.3" height="22.8" fill="#4a3a2e"/>
+<ellipse cx="503.6" cy="269.4" rx="45.6" ry="31.9" fill="#9E2A2B"/>
+<rect x="461.8" y="284.6" width="83.6" height="33.4" fill="#2B2D31"/>
+<text x="503.6" y="296.0" font-size="15" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="300" letter-spacing="2">PREMIER</text>
+<text x="503.6" y="307.4" font-size="9.5" text-anchor="middle" dominant-baseline="central" fill="#C9CDD2" font-weight="400" letter-spacing="1.5">AUTOMOTIVE</text>
+<ellipse cx="560.6" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="575.8" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="591.0" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="606.2" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="621.4" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="636.6" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="651.8" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="667.0" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="682.2" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="697.4" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="712.6" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="727.8" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="743.0" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="758.2" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="773.4" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="788.6" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="803.8" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="819.0" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="834.2" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<ellipse cx="849.4" cy="312.7" rx="8.4" ry="5.7" fill="#2F4F2F"/>
+<path d="M 561.4 315.7 Q 563.6 298.2 568.2 295.2 Q 572.8 298.2 575.0 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 584.2 315.7 Q 586.4 298.2 591.0 295.2 Q 595.6 298.2 597.8 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 607.0 315.7 Q 609.2 298.2 613.8 295.2 Q 618.4 298.2 620.6 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 629.8 315.7 Q 632.0 298.2 636.6 295.2 Q 641.2 298.2 643.4 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 652.6 315.7 Q 654.8 298.2 659.4 295.2 Q 664.0 298.2 666.2 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 675.4 315.7 Q 677.6 298.2 682.2 295.2 Q 686.8 298.2 689.0 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 698.2 315.7 Q 700.4 298.2 705.0 295.2 Q 709.6 298.2 711.8 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 721.0 315.7 Q 723.2 298.2 727.8 295.2 Q 732.4 298.2 734.6 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 743.8 315.7 Q 746.0 298.2 750.6 295.2 Q 755.2 298.2 757.4 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 766.6 315.7 Q 768.8 298.2 773.4 295.2 Q 778.0 298.2 780.2 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 789.4 315.7 Q 791.6 298.2 796.2 295.2 Q 800.8 298.2 803.0 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 812.2 315.7 Q 814.4 298.2 819.0 295.2 Q 823.6 298.2 825.8 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<path d="M 835.0 315.7 Q 837.2 298.2 841.8 295.2 Q 846.4 298.2 848.6 315.7 Z" fill="#B9AE7A" opacity="0.9"/>
+<rect x="420" y="334" width="22" height="14" rx="2" fill="#2B2D31" stroke="#888" stroke-width="0.6"/>
+<text x="448" y="345" font-size="11" fill="#333">charcoal frame, granite sign</text>
+<rect x="590" y="334" width="22" height="14" rx="2" fill="#D9CBB0" stroke="#888" stroke-width="0.6"/>
+<text x="618" y="345" font-size="11" fill="#333">travertine end wall</text>
+<rect x="760" y="334" width="22" height="14" rx="2" fill="#C9CDD2" stroke="#888" stroke-width="0.6"/>
+<text x="788" y="345" font-size="11" fill="#333">stone grey</text>
+<rect x="930" y="334" width="22" height="14" rx="2" fill="#FFFFFF" stroke="#888" stroke-width="0.6"/>
+<text x="958" y="345" font-size="11" fill="#333">the white roof blade</text>
+<text x="420" y="378" font-size="13" font-weight="800" fill="#1d1d1d">Inside the showroom (67 × 44): polished stone floor, lit displays, the lounge, the sales and finance areas</text>
+<rect x="420.0" y="392.0" width="415.4" height="272.8" fill="#f4f3f0" stroke="#8f9297" stroke-width="2"/>
+<rect x="420.0" y="466.4" width="99.2" height="198.4" fill="#efe6d6"/>
+<rect x="420.0" y="392.0" width="74.4" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="457.2" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">staff</text>
+<rect x="494.4" y="392.0" width="43.4" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="516.1" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">WC ♿</text>
+<rect x="537.8" y="392.0" width="43.4" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="559.5" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">WC ♿</text>
+<rect x="581.2" y="392.0" width="62.0" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="612.2" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">finance</text>
+<rect x="643.2" y="392.0" width="62.0" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="674.2" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">finance</text>
+<rect x="705.2" y="392.0" width="62.0" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="736.2" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">manager</text>
+<rect x="767.2" y="392.0" width="68.2" height="74.4" fill="#e9e7e2" stroke="#b9bcc0" stroke-width="1"/>
+<text x="801.3" y="429.2" font-size="8.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">keys, parts</text>
+<rect x="426.2" y="469.5" width="86.8" height="12.4" fill="#b88a5a"/>
+<text x="469.6" y="490.0" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">coffee bar</text>
+<rect x="432.4" y="534.6" width="49.6" height="15.5" fill="#8c8f94"/>
+<rect x="432.4" y="550.1" width="15.5" height="34.1" fill="#8c8f94"/>
+<rect x="463.4" y="578.0" width="37.2" height="18.6" fill="#d9cbb0" stroke="#b5a688" stroke-width="0.8"/>
+<text x="469.6" y="621.4" font-size="9" text-anchor="middle" dominant-baseline="central" fill="#6b5a3e" font-weight="800">the lounge</text>
+<rect x="417.5" y="584.2" width="5.0" height="24.8" fill="#d8eef8" stroke="#2B2D31" stroke-width="1.2"/>
+<text x="405.1" y="596.6" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700">side door</text>
+<rect x="525.4" y="528.4" width="62.0" height="132.7" fill="#e5eef3" stroke="#7aa0b4" stroke-dasharray="3 2"/>
+<text x="556.4" y="503.6" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#3c6b80" font-weight="700">handover bay</text>
+<rect x="612.2" y="522.2" width="62.0" height="124.0" fill="#fbfaf7" stroke="#E9C46A" stroke-width="1.6"/>
+<text x="643.2" y="584.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#8a6d3b" font-weight="700">lit plinth</text>
+<rect x="699.0" y="522.2" width="62.0" height="124.0" fill="#fbfaf7" stroke="#E9C46A" stroke-width="1.6"/>
+<text x="730.0" y="584.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#8a6d3b" font-weight="700">lit plinth</text>
+<rect x="609.1" y="475.7" width="31.0" height="12.4" fill="#c5d3da" stroke="#8fa3ad" stroke-width="0.8"/>
+<text x="624.6" y="496.2" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">desk 1</text>
+<rect x="677.3" y="475.7" width="31.0" height="12.4" fill="#c5d3da" stroke="#8fa3ad" stroke-width="0.8"/>
+<text x="692.8" y="496.2" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">desk 2</text>
+<rect x="745.5" y="475.7" width="31.0" height="12.4" fill="#c5d3da" stroke="#8fa3ad" stroke-width="0.8"/>
+<text x="761.0" y="496.2" font-size="7" text-anchor="middle" dominant-baseline="central" fill="#333" font-weight="600">desk 3</text>
+<rect x="795.1" y="565.6" width="31.0" height="12.4" fill="#2B2D31"/>
+<text x="810.6" y="553.2" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700">reception</text>
+<rect x="525.4" y="661.1" width="62.0" height="7.4" fill="#d8eef8" stroke="#2B2D31" stroke-width="1.2"/>
+<rect x="792.0" y="661.1" width="31.0" height="7.4" fill="#d8eef8" stroke="#2B2D31" stroke-width="1.2"/>
+<text x="556.4" y="678.4" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700">vehicle door</text>
+<text x="807.5" y="678.4" font-size="7.5" text-anchor="middle" dominant-baseline="central" fill="#2B2D31" font-weight="700">doors</text>
+<text x="420" y="702" font-size="12" fill="#1d1d1d" font-weight="800">The lot (checked with the sedan and the premium SUV, every other space full)</text>
+<text x="420" y="719" font-size="11" fill="#333" font-weight="400">• One two-way driveway (20) at the lot's east end, a 23-wide lane behind it; the sidewalk carried across level.</text>
+<text x="420" y="733" font-size="11" fill="#333" font-weight="400">• 4 cars on show along Gateway Drive in 10 × 22 spaces, driven in nose first so they face the street; out with one reverse.</text>
+<text x="420" y="748" font-size="11" fill="#333" font-weight="400">• 6 customer spaces (one accessible, nearest the main doors), nose in to the plaza's kerb; one reverse out.</text>
+<text x="420" y="762" font-size="11" fill="#333" font-weight="400">• The display plaza: stone setts, level with the walk; the turntable podium; staff cars up the ramp at the aisle's west end only.</text>
+<text x="420" y="777" font-size="11" fill="#333" font-weight="400">• People on foot: the walk (4 wide) up the west edge to the lounge's side door and the plaza; no lane to cross.</text>
+<text x="420" y="791" font-size="11" fill="#333" font-weight="400">• Checked: in and out forwards either way; every space, the turntable and the vehicle door.</text>
+<text x="420" y="806" font-size="12" fill="#1d1d1d" font-weight="800">The showroom (as the concept: 67 × 44, travertine end, full-height glass, the floating white roof blade)</text>
+<text x="420" y="823" font-size="11" fill="#333" font-weight="400">• Lounge, coffee bar; the handover bay; two cars on lit plinths; 3 sales desks; reception; 2 finance offices, the manager,</text>
+<text x="420" y="837" font-size="11" fill="#333" font-weight="400">   keys and parts, 2 accessible restrooms and the staff room. Cars and SUVs only, as at Economy Motors.</text>
+<text x="420" y="852" font-size="12" fill="#1d1d1d" font-weight="800">Reused: desks, chairs, computers, the coffee bar and lounge seats, restroom pieces, lockers, flood poles; cars from the library.</text>
+<text x="420" y="869" font-size="11" fill="#333" font-weight="400">New for the library (from parts): the turntable podium and the lit display plinth. 16 lights, none casting shadows.</text>
+</svg>

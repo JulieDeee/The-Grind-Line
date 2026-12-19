@@ -325,6 +325,68 @@ P.EM = {
 	PREP_BACK = -596.5, -- the bays' back wall (inside face)
 }
 
+-- Premier Automotive (lot 2, x 204..285, z -597..-456, on Gateway Drive: for the design proposal,
+-- 2026-12-18). The approved concept (picture 23: quiet luxury, a glass showroom 67 x 44 with a
+-- travertine end wall under a floating white roof blade, a black granite monument sign, ornamental
+-- grasses, clipped hedging, maples) on the lot, with section 3's paved display plaza and turntable
+-- podium, the display row on Gateway Drive and 6 customer spaces (one accessible). The driveway is at
+-- the lot's east end; the lane behind it is 23 wide (as Economy Motors' aisle behind its 20-wide
+-- mouth), so a car turning left in off Gateway Drive has room. Cars turn west into the aisle: customers
+-- into their spaces, staff on to the aisle's west end and up the plaza's ramp, by the showroom's
+-- vehicle door (and to the turntable). The accessible space is at the row's east end, straight across
+-- the plaza from the main doors. People on foot: the walk up the lot's west edge (from Gateway Drive,
+-- later the Commons) to the lounge's side door and the plaza; from the customer spaces straight
+-- across the plaza to the main doors.
+P.PA = {
+	LOT = R(204, 285, -597, -456, "the lot"),
+	WALK = R(204, 208, -597, -456, "the walk from Gateway Drive"), -- 4 wide, level with the sidewalk (0.8), on to the walk from the Commons
+	SIGN_BED = R(208, 222, -482, -456, "the sign bed"), -- the granite monument sign at its front, a maple behind
+	SIGN = R(209.5, 220.5, -460.2, -459, "the monument sign"), -- (a low black granite slab, 4.4 high, set 3 back from the sidewalk)
+	MAPLE = { 215, -472 }, -- (the library's maple: its crown about 12 wide stays inside the bed)
+	FRONT_BED = R(222, 262, -460, -456, "the frontage bed"), -- low grasses and clipped hedging in front of the display row
+	DRIVE = R(263, 283, -456, -451, "the driveway"), -- 20 wide, two-way; Gateway's walk carried across it level, the bike lane dashed
+	LANE_IN = R(262, 285, -482, -456, "the driveway's lane"), -- (23 wide, up to Economy Motors' hedge)
+	-- the display row on Gateway Drive: 4 spaces 10 x 22, driven in nose first from the aisle, so the
+	-- cars face the street; out with one reverse
+	SHOW = R(222, 262, -482, -460),
+	SHOW_X = { 227, 237, 247, 257 }, -- centres x
+	SHOW_FRONT = 1.5, -- a car's nose this far off the frontage bed
+	AISLE = R(208, 285, -506, -482, "the aisle"),
+	-- north of the aisle: the plaza's ramp (west), the customer spaces nose in to the plaza's kerb (five,
+	-- then the accessible space nearest the main doors, its hatched aisle on the east with a kerb ramp up
+	-- to the plaza at its north end), and a bed by the lane
+	PLAZA_LANE = R(208, 222, -524, -506, "the plaza's ramp lane"), -- (staff only)
+	PLAZA_RAMP = R(208, 222, -524, -516.8, "the plaza's drive-on ramp"), -- (0.6 up at 1 in 12)
+	CUST_X = { 222, 231, 240, 249, 258 }, ACCESS_X = 267, -- each 9 wide; the row x 222..281
+	HATCH = R(276, 281, -524, -506, "the accessible space's aisle"),
+	HATCH_RAMP = R(276.5, 280.5, -524, -516.8, "the kerb ramp up to the plaza"), -- (4 wide, 0.6 up at 1 in 12; set 0.5 inside the hatch, so a car in the space keeps its 0.8 margin)
+	LANE_BED = R(281, 285, -524, -506, "the bed by the lane"),
+	CUST_Z = { -524, -506 },
+	PLAZA = R(208, 285, -553, -524, "the display plaza"), -- paved in stone, level with the walk (0.8)
+	TURNTABLE = { 253, -538.5, 10 }, -- centre x, z, radius: the turntable podium, 0.4 up
+	SHOWROOM = R(212, 279, -597, -553, "the showroom"), -- 67 x 44, as approved
+	TRAVERTINE = { 212, 228 }, -- x: the travertine end (west), the lounge inside it; glass from 228 to 279
+	CAR_DOOR = { 229, 239 }, -- x: the glazed vehicle door (10 x 10, the approved passenger size), by the ramp
+	DOORS = { 272, 277 }, -- x: the main glazed doors, by the accessible space
+	SIDE_DOOR = { -566, -562 }, -- z: the lounge's side door on the west face, off the walk
+	-- inside (approved 2026-12-18): the lounge in the travertine end; the hall (polished stone) in
+	-- three parts: the handover bay inside the vehicle door, the two lit plinths (their cars side-on to
+	-- the glass, facing east, as showrooms show them), the sales area by the main doors (the reception
+	-- desk and three sales desks); the back rooms. Staff drive in through the vehicle door and turn
+	-- onto either plinth (motor-row-premier.luau's plinth modes: a car can't turn round in the hall to
+	-- face the glass)
+	HALL = R(228, 278.4, -585, -553.6, "the showroom's hall"),
+	LOUNGE = R(212.6, 228, -585, -553.6, "the lounge"),
+	BACK_Z = -585, -- the back rooms' wall
+	HANDOVER = R(229, 239, -576, -553.6, "the handover bay"),
+	PLINTHS = { R(243, 263, -567, -557, "plinth 1"), R(243, 263, -581, -571, "plinth 2") }, -- each 20 x 10, 0.3 high, a lit edge
+	DESKS_Z = { -567, -573.5, -580 }, DESK_X = { 272.8, 274.8 }, -- the sales desks (2 x 4) down the east glass: customers west, staff east
+	DESK_ZONE = R(270.8, 277, -582.2, -564.8, "the sales desks and their chairs"),
+	RECEPTION = R(266, 271, -562, -558, "the reception desk"), -- (just inside the main doors, its staff side north)
+	SIDE_W = R(208, 212, -597, -553, "beside the showroom (west)"), -- (paved, level with the walk)
+	SIDE_E = R(279, 285, -597, -553, "beside the showroom (east)"),
+}
+
 -- The future commercial fleet yard (reserved 2026-12-17, not to be built yet): the land east of the
 -- Loop between Commerce Way's line and Market Street's line, open ground to the world's edge
 P.FLEET_YARD = R(599, 698, -1029, -791, "reserved: the future commercial fleet yard")
