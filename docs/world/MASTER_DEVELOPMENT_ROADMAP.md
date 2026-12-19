@@ -47,6 +47,8 @@ district between Westbridge and Brookhaven, with farms, a dairy, plant nurseries
 agricultural equipment, and farmland to buy or lease. It would supply Westbridge Produce, Keystone
 Foods, restaurants, catering, florists and landscaping businesses. **No land is set aside and
 nothing is built until you review the wider world map.** No level range yet.
+**Julie, 2026-12-19:** the land for a proposed farming operation **near Hartwell Hardware and the
+end of Westbridge** is kept free (section 13, Q-T7).
 
 ## 3. Game identity (Confirmed)
 
@@ -964,6 +966,11 @@ These must be in place, playable and working together before the public launch:
 - **Foundations:** reliable persistence, multiplayer scale and mobile optimization.
 - **Security (Confirmed 2026-12-15):** simpler server-side movement validation, in place before higher-value commercial contracts (SECURITY_REVIEW.md section 4). Server Authority stays off.
 - **Monetization:** optional monetization.
+  - **The monetization principle (Confirmed, Julie, 2026-12-19):** players can progress through
+    their careers without spending Robux. Premium purchases mainly offer personalization,
+    lifestyle, exclusivity and self-expression.
+  - **Today's ceiling is too low:** 135 Robux per player (27 wallpapers at 5) isn't enough for the
+    long-term business model. A comprehensive launch proposal is due January 22 (section 14).
 
 **Mandatory pre-launch checklist items** (Julie, 2026-12-19). Each is done by Julie in Creator Hub
 or confirmed by Executive Development before the public launch:
@@ -972,6 +979,10 @@ or confirmed by Executive Development before the public launch:
   `User_{UserId}` records (leaderboards, the scooter's referrals). The tool is a Roblox beta.
 - [ ] **The scooter's referral banner:** published by Julie one day after the game goes public
   (REFERRAL_SCOOTER_PLAN.md).
+- [ ] **Roblox's referral requirements confirmed** shortly before launch, against Roblox's current
+  docs: the game's eligibility, how long it must be live, Community Standards, and whether
+  first-day joins carry the referrer. **The referral campaign stays switched off until the system
+  is eligible and working** (Julie, 2026-12-19). Executive Development and Marketing & Monetization.
 
 Not every possible business, vehicle, property or cosmetic is needed: complete, reusable systems
 with enough content to show the progression. Final content counts, monetization and launch
@@ -1348,6 +1359,117 @@ them. Pictures before and after go to her.
 - **The bridges' construction:** December 31 – January 1, in World's turns beside Residential.
 - **The playtests:** on foot and by bicycle, before building stops on January 3.
 
+### More corrections from Julie's phone playtest (2026-12-19)
+
+**The rules (Julie's):**
+- a targeted correction pass on the existing world, **not a wholesale rebuild**;
+- keep the established architecture, branding, gameplay systems and player progression;
+- keep pedestrian and bicycle routes clear;
+- each department reports its changes, test results and unresolved issues.
+
+**Three of these are on Level 11's path:** Town Hall (Mrs. Bennett), the Auto Spa (Mr. Delgado)
+and Star Laundry (Mrs. Chen, Q-T4). The bicycle (Q-T6) is too: Level 11 is played on foot or by
+bike. They come first.
+
+**Q-T5. Town Hall** (World Development):
+- **Lighting:**
+  - better interior lighting in reception, municipal services, records and the corridors between;
+  - balanced, welcoming daytime light;
+  - **the world's lighting stays as it is:** no Lighting changes. New lights stay within the
+    16-light budget, none casting shadows. The builder (`TownHall.luau`) has no lights today.
+- **Signs:**
+  - move the directional sign that blocks the door behind the Town Hall sign;
+  - mount the reception sign properly.
+- **Doors:** check the doors work and nothing blocks people walking in.
+
+**Q-T6. The bicycle and vehicle states** (Transportation & Logistics):
+- **The bug:** a floating bicycle was seen during a dismount and the move into a pickup truck.
+- **Check the bike's:** ground placement, weld cleanup, anchoring, ownership, and the mount and
+  dismount transitions.
+- **Rules:**
+  - bicycles never follow or attach to motor vehicles;
+  - the vehicle diagnostics tell bicycle and motor vehicle states apart;
+  - the working bicycle controls and the driving systems stay as they are.
+- **The bike's cleanup** is part of Q-T11 too.
+
+**Q-T7. The world's edges** (World Development):
+- **First, inspect:** is the blue expanse at the edges water, exposed sky or missing terrain?
+- **Then propose a light, natural buffer around Westbridge,** so the map never ends abruptly:
+  - open countryside, rolling terrain, distant woodland and natural waterways;
+  - space kept for future regional roads and expansion corridors;
+  - **the proposed farming operation's land near Hartwell Hardware and the end of Westbridge
+    kept free;**
+  - **Westbridge doesn't become an island, and there's no coast,** without Julie's approval;
+  - safe, natural edges, so players and vehicles can't fall off the world;
+  - no dense vegetation and no fully built background districts.
+- **Approval before building (Executive Development's reading; Julie can waive it):** it's new
+  world architecture, so as with the bridges, World sends Julie first:
+  - an overhead map;
+  - the buffer's design;
+  - the kept corridors and farmland;
+  - the performance estimate.
+
+**Q-T8. Residential flower beds** (World Development; Residential Development for any bed on its
+lots):
+- find the empty residential flower beds and plant them with lightweight landscaping: the light
+  beds already used in Maplewood;
+- Westbridge Residential is still greybox, so these may be Maplewood's or the town line's. World
+  lists where they are, with pictures.
+
+**Q-T9. Express Wash's lit trim** (Executive Development; Precision Auto Spa):
+- **What was wrong:** the entrance arch's blue neon outline and its teal surround are built from
+  straight pieces:
+  - they bent about 13° at each joint of the arc;
+  - the arc met the side posts at about 37°, 0.1 stud apart.
+- **The fix:** a round cap at every joint, so the outline reads as one line. It's in `AutoSpa.luau`
+  as of 2026-12-19: 22 small parts, no lights.
+- **Applied in Studio** in Executive Development's first turn.
+
+**Q-T10. Planning labels** (World Development, its item W15):
+- hide the floating development labels in normal play;
+- keep them visible in Studio's edit view.
+
+**Q-T11. Phone performance** (QA leads the test; Executive Development measures in Studio and
+keeps the performance guide; World reviews collision and vegetation; Transportation & Logistics
+the bicycle):
+- **Julie's phone readings:** memory about 1,035–1,475 MB; ping 31–35 ms.
+- **To investigate:**
+  - streaming;
+  - what stays loaded;
+  - unneeded collision geometry;
+  - how complex the vegetation is;
+  - whether bicycles are cleaned up.
+- **The repeat-route test:** the same route several times, recording memory and frame times on
+  each lap. Memory that levels off is normal loading; memory that keeps climbing is a leak.
+- **Findings first.** Any cut to visuals, trees, shadows or graphics quality needs Julie's approval
+  (the standing rule). Tree-line shadows stay on.
+
+**How it joins the earlier corrections:**
+- **Q-T1 to Q-T4:** the trail's trees, the bridges, the connections and Star Laundry.
+- **Star Laundry (Q-T4):** Julie now calls it a furniture reduction. World may take out pieces that
+  make it too tight. They're set aside in `ServerStorage.GreyboxReplaced`, never deleted, and listed
+  with pictures before and after.
+- **The farming operation:**
+  - no earlier written request was found, in the repository or in any department's session. Maple
+    Creek Valley (section 2) is the only farming note;
+  - recorded now as Julie's: its land is kept free (Q-T7);
+  - its plan is for Julie to schedule. Section 2 waits for her review of the wider world map.
+
+**Scheduling (Executive Development's proposal):**
+
+| When | Who | What |
+|---|---|---|
+| **Now** (no Studio) | T&L; QA; World; Executive Development | T&L reads the bike's code. QA writes the repeat-route test sheet. World inspects the edges and Town Hall without changing anything. The Express Wash fix is on disk |
+| **T&L's first slot** after the publication | T&L | Reproduce the floating bike. Fixed by December 23, before Gameplay's first Level 11 check |
+| **December 20** | Executive Development | The Express Wash joints (15 minutes) and a repeat-route baseline in Studio (about 1 hour), with the coordinated save |
+| **When Julie tests version 86 on her phone** | Julie, with QA's sheet | The repeat-route test on the phone |
+| **December 21** | World | Town Hall (Q-T5) beside Q-T1 and Q-T4: about 3 hours in all. Fallback December 24 |
+| **December 24** | World | The flower beds (Q-T8), with the Directions markers |
+| **December 27** | Julie | The edge-buffer proposal (Q-T7) in her decision batch |
+| **By January 2** | World | The safe edges, if approved. The full buffer after January 8, unless it's small |
+| **January 2** | World | The labels (Q-T10), item W15 as planned; earlier if a turn frees |
+| **January 3** | Executive Development, QA | The repeat-route test again after the freeze, to compare |
+
 ## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
 
 Since 2026-12-19, Executive Development is the project's central coordinator. Every new feature
@@ -1358,8 +1480,9 @@ Julie approves is listed here, with:
 
 | Feature | Confirmed by Julie | Open decisions (proposed) | Departments | Plan | Status |
 |---|---|---|---|---|---|
-| **Referral-Exclusive Electric Scooter** | 2026-12-19: a stand-up electric kick scooter (not a Vespa or a moped); from Level 1; top speed 28 studs/s; earned only through 10 successful friend referrals; never sold for cash or Robux; for the public launch, without delaying January 8 Also confirmed 2026-12-19 (C7–C15): a live 3D colour preview, reusable for future vehicles; no jumping; the library's paints; three concepts; Gameplay's 7 days; cross-server tracking, analytics and test-only commands; main-save failure tests; no more discussion until January 9. **Open:** P1–P4, P6, P8–P13 (what counts as a referral, once per friend, 3 a day, offline credit, owning it, name, where it's shown, no gift for the friend, saved data, banner wording, measuring), needed by January 9 | T&L, Gameplay, UI/UX & Phone, Marketing & Monetization (no session: Julie forwards), QA | `docs/gameplay/REFERRAL_SCOOTER_PLAN.md` | Planned (about 22 working days). Work starts January 9; on at the public launch |
+| **Referral-Exclusive Electric Scooter** | 2026-12-19: a stand-up electric kick scooter (not a Vespa or a moped); from Level 1; top speed 28 studs/s; earned only through 10 successful friend referrals; never sold for cash or Robux; for the public launch, without delaying January 8 Also confirmed 2026-12-19 (C7–C15): a live 3D colour preview, reusable for future vehicles; no jumping; the library's paints; three concepts; Gameplay's 7 days; cross-server tracking, analytics and test-only commands; main-save failure tests; no more discussion until January 9. **Open:** P1–P4, P6, P8–P13 (what counts as a referral, once per friend, 3 a day, offline credit, owning it, name, where it's shown, no gift for the friend, saved data, banner wording, measuring), needed by January 9 | T&L, Gameplay, UI/UX & Phone, Marketing & Monetization (no session: Julie forwards), QA | `docs/gameplay/REFERRAL_SCOOTER_PLAN.md` | Planning closed until January 9 (C16). About 22 working days from then. The referral campaign stays off until Roblox's system is eligible and working (C17) |
 | Our own sedan and SUV | 2026-12-18: original, light models, with independent wheels, glass and lights, paintable bodies, consistent sizes, shared driveable and display versions; the current ones stay until approved | The pictures (candidates A–C) | T&L; Executive Development reruns Motor Row's vehicles | `docs/world/VEHICLE_LIBRARY.md` section 16 | First Studio slot after the publication |
 | Red paintable day cab | 2026-12-18: a future T&L replacement; the white one stays meanwhile | — | T&L | VEHICLE_LIBRARY.md; UPGRADE_BACKLOG.md "Motor Row follow-ups" | Waiting for the next library approval |
-| Launch monetization and the store page | Section 12: "optional monetization" at launch | M2, the launch Robux list (today only 27 wallpapers at 5 Robux), by Jan 22; M3, the store page (description, icon, thumbnails), before launch; M5, Robux sales in analytics, by Jan 22 | Marketing & Monetization | Shared notes `dept-status-marketing.md` | Drafts from Jan 15 |
+| **Launch monetization proposal** | 2026-12-19: a comprehensive proposal is due **January 22**, under the monetization principle in section 12. It covers premium wallpapers, personalized ringtones, premium clothing and outfit collections, the Premium Home Design Kits, exclusive furniture collections, vehicle paint finishes, custom wheels, extra saved outfits, extra saved interior designs, and other cosmetic and lifestyle purchases. For each product: name and description, Robux price, level, one-time or repeatable, development needs, department, time, expected appeal, launch priority. **No products, prices or Creator Hub changes without Julie's approval** | Every price and product; which ones make launch | Marketing & Monetization, with Fashion & Lifestyle, Interior Design (no session: Julie forwards), Residential, T&L and UI/UX | Marketing's proposal (to come) | Assigned 2026-12-19; no Studio time |
+| **Store page and launch marketing** | 2026-12-19: plan the game description, the icon, six promotional thumbnails, a launch trailer storyboard, the brand positioning and the player acquisition strategy, using the OpenArt production workflow (`docs/gameplay/WALLPAPER_PROMPTS.md`). The story: from humble beginnings to career success, business ownership and an upgraded lifestyle | All of it | Marketing & Monetization | To come | Assigned 2026-12-19; no Studio time |
 | Premium Home Design Kits | 2026-12-15: a future Robux-only monetization feature | Everything; documentation only | Interior Design (no session), Residential | Section 8 above | Not started |

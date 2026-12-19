@@ -800,6 +800,24 @@ local function tunnelShell(m)
 			Build.part(ar, layer[6], V(layer[4] - layer[3], layer[2], (b - a).Magnitude + 0.08), CFrame.fromMatrix(V(mid.X, mid.Y, (layer[3] + layer[4]) / 2), V(0, 0, 1), V(-d.Y, d.X, 0)), layer[5])
 		end
 	end
+	-- the joints (2026-12-19, after Julie's phone playtest: "misaligned illuminated trim joints"):
+	-- a round cap wherever two straight pieces meet, so the outline reads as one line. The arc's
+	-- pieces kinked about 13 degrees at each joint, and the jambs met its tilted ends (about 37
+	-- degrees, the arch being shallow) 0.1 apart. The neon cap stands 0.005 proud of the strip.
+	local joints = {}
+	for k = 1, #pts do
+		table.insert(joints, off(k, 0.5))
+	end
+	for _, side in { { ARCH.x0 - 1.0, ARCH.x0 }, { ARCH.x1, ARCH.x1 + 1.0 } } do
+		table.insert(joints, V((side[1] + side[2]) / 2, ARCH.side + 0.3, 0))
+	end
+	for _, cap in { { 0.26, zf0 - 0.065, zf0, NEONB, "NeonJoint" }, { 1.0, zf0, zf1, DEEP, "SurroundJoint" } } do
+		local look = table.clone(cap[4])
+		look.shape = Enum.PartType.Cylinder
+		for _, p in joints do
+			Build.part(ar, cap[5], V(cap[3] - cap[2], cap[1], cap[1]), CFrame.fromMatrix(V(p.X, p.Y, (cap[2] + cap[3]) / 2), V(0, 0, 1), V(0, 1, 0)), look)
+		end
+	end
 	-- the roof and its end walls
 	barrel(t, false, TUN.z0 - 0.4, TUN.z1 + 0.4, TUN_PTS, 0.6, 0.4, ROOF)
 	gable(t, false, TUN.z0, TUN.z0 + 1, TUN_PTS, TUN_EAVE, WHITE)

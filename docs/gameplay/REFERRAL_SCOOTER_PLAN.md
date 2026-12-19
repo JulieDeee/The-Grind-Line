@@ -33,6 +33,9 @@ Executive Development, 2026-12-19. **Status: Proposed for Julie's review.** Juli
 | C14 | **The main save's failure is tested after all.** Earned referral credits and scooter ownership must never be permanently lost or duplicated if a player's main save fails. QA and Gameplay agree the failure and recovery tests in the January 9–12 spec |
 | C15 | **No more scooter discussions before January 9**, unless a critical dependency comes up. Marketing & Monetization may carry on planning and its monetization audit, without changing the game or any existing product |
 
+| C16 | **The scooter's planning milestone is closed until January 9** (Julie, 2026-12-19) |
+| C17 | **The referral campaign stays inactive until Roblox's referral system is eligible and operational** (this settles Marketing's D1 in favour of option A). **The actual platform requirements are confirmed before launch** (a pre-launch checklist item) |
+
 The rest of P1–P13 is still open, for Julie by January 9.
 
 ---
