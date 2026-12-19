@@ -123,6 +123,15 @@ Every item below carries one of these labels:
 
 ### Done
 
+- **The daily executive briefing runs automatically** (Julie, 2026-12-19). It's a scheduled task in the
+  Claude app, `grind-line-daily-briefing`, every day at 7:35 AM Eastern so it's ready by 8:00.
+  - **What it does:** it reads commits, these docs, the shared notes and each department's latest
+    report, with no Studio changes, commits or messages.
+  - **Where it goes:** each run appears under Scheduled in the sidebar and is saved to
+    `briefings/<date>.md`, which isn't committed. The latest copy is `daily-briefing-latest.md` in the
+    shared notes.
+  - **What it can't cover:** the briefing doesn't replace urgent escalation, which Executive
+    Development still does at once.
 - **Version 86 published to Grind Line Test** by Julie (2026-12-19). Studio is open again, with a
   priority queue instead of dated slots (`next-coordinated-save.md`).
 - **The Studio save copy** is built and tested off Studio (Gameplay, branch `gameplay/level11`).
