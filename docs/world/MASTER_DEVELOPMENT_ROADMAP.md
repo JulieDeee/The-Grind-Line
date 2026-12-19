@@ -634,7 +634,7 @@ Pay and XP stay as in the game until the playtest measures them.
 - **Limits:** it never offers work above the player's level or work not yet unlocked. It never writes the save.
 - **Calls under way:** a ringing call, a job in progress or a call-back never goes through the window.
 
-**Gameplay's sizing rate for the expansion's figures:** about $125 and 50 XP per estimated minute. This is a proposal: every figure goes to Julie.
+**Gameplay's sizing rate for the expansion's figures:** about $125 and 50 XP per estimated minute, the provisionally approved Level 11 rate. Every job's figures still go to Julie after its time is measured.
 - **Level 11, 8 jobs:**
   - storefront windows (Mrs. Becker);
   - frontage leaves (Mr. Ortiz);
@@ -678,6 +678,34 @@ Pay and XP stay as in the game until the playtest measures them.
   - The alternative, if Julie prefers: the window only from Level 11.
 - **Pay note:** no amount was raised to replace the removed travel allowance (about $50–65 and 20–25
   XP a job). The playtest measures it, and any raise is Julie's call.
+
+**The Level 11 expansion: four questions** (Gameplay, [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), 682c439; nothing built).
+
+**The inventory:**
+- **The count:** 94 new Level 11 assignments on top of today's 8, so 102.
+  - 76 are firm; 18 wait on read-only Studio checks. Even if every check fails, it's 84.
+  - Each has at least about 75 seconds of real work. Smaller areas are merged or held in reserve.
+- **The mechanics:** the 7 existing ones; none is new. Town Hall's documents stay the one exception.
+- **Properties and customers:** 19 properties, 17 customers.
+- **Most at once:** about 100 players, one per work area.
+- **All at Level 11,** per Julie's rule, in two waves:
+  - **Wave A:** 28 assignments at today's customers, needing no new ones.
+  - **Wave B:** after these answers.
+- **Not counted:** the academy's part, still to come from T&L.
+
+**The questions:**
+1. **Level 12's four customers at Level 11?** Ms. Moretti, Mrs. Chen, Ms. Vasquez and Ms. Parker. Gameplay proposes bringing them in at Level 11 for their businesses' maintenance, keeping their logistics jobs at 12.
+   - **The cost:** their four approved introductions move to Level 11 and need rewording, which Gameplay drafts for Julie.
+   - **The alternative:** a second manager at each business.
+2. **A new parks customer** for the Commons, the trail and Motor Row's walk (17 assignments), rather than Mrs. Bennett. It keeps calls varied.
+3. **Five Motor Row managers:** Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier.
+4. **The Enterprise Center's grounds at Level 11** (5 assignments, with a building manager), or none until it opens at Level 14.
+
+**New customers need names and portraits.** Contacts show initials until the portraits come.
+
+**Gameplay's own tuning:**
+- **The window height limit stays at 12.** Raising it would lengthen Maplewood's live jobs for the same pay. Town Hall's, Sawyer's south and the Copper Spoon's kitchen windows go to the reserve list.
+- **Leaves and washing** get separate areas wherever a property has both.
 
 **The detached house at 32 × 26** (Residential, [picture 32](westbridge/32-residential-floor-plans.svg);
 WESTBRIDGE_RESIDENTIAL_PLAN.md section 4).
