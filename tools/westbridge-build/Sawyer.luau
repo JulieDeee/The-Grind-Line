@@ -154,7 +154,7 @@ local function root()
 		Business = "Sawyer Lumber & Building Supply",
 		Site = 9,
 		SiteName = "Building supplies",
-		Suppliers = "Brightwater Linen (staff uniforms); Hartwell Hardware buys from Sawyer",
+		Suppliers = "Brightwater Linen (uniforms); sells to Hartwell", -- (attribute text: 50 at most)
 		PlannedJobType = "BuildingSupplies", -- inert until a later milestone (never JobType)
 		PlannedAddress = "Commerce Way and the Service Road",
 		Ownable = true, -- business ownership comes later

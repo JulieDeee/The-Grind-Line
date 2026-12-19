@@ -141,7 +141,7 @@ local function root()
 		Business = "Lakeside Event Rentals",
 		Site = 8,
 		SiteName = "Event equipment rental",
-		Suppliers = "Brightwater Linen (linen rental; Star Laundry washes it); works with The Copper Spoon (catering)",
+		Suppliers = "Brightwater Linen; with The Copper Spoon", -- (attribute text: 50 at most; the linen is washed at Star Laundry)
 		PlannedJobType = "EventRentals", -- inert until a later milestone (never JobType)
 		PlannedAddress = "Commerce Way and the Service Road",
 		Ownable = true, -- business ownership comes later

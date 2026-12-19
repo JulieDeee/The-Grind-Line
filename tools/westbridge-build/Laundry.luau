@@ -1029,7 +1029,7 @@ local function reduce(m)
 		local pieces = #p == 6 and piecesIn(m, p[1], p[2], p[3], p[4], p[5]) or { pieceAt(m, p[1], p[2], p[3]) }
 		for _, piece in pieces do
 			local at = (piece:IsA("Model") and piece:GetBoundingBox() or piece.CFrame).Position
-			piece:SetAttribute("SetAsideFor", "Q-T4 walking room: " .. why)
+			piece:SetAttribute("SetAsideFor", "Q-T4 walking room") -- (the reason is in the report: attribute text is 50 at most)
 			WB.setAside(piece, "StarLaundry")
 			table.insert(done, string.format("set aside %s at (%.1f, %.1f): %s", p[1], at.X, at.Z, why))
 		end

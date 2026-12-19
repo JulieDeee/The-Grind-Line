@@ -2032,11 +2032,15 @@ end
 ----------------------------------------------------------------------------------------------------
 -- The library (new freight and parcel equipment, for later sites): JN.saveLibrary(folder)
 ----------------------------------------------------------------------------------------------------
+-- `About` is short: Roblox refuses attribute text over 50 characters (2026-12-19). The full
+-- descriptions are in docs/world/ASSET_LIBRARY.md (the "Freight and parcel equipment" row).
+local ABOUT_MAX = 50
+local CONVEYOR_ABOUT = "Belt conveyor section, 9 x 2, top 2.6 high"
 local LIBRARY = {
-	{ "JunctionRollCage", { "Sort", "Lanes", "Lane1", "RollCage" }, "Freight", "Parcel roll cage, 2.4 x 2.4 x 5.4: a galvanised base on four castors, mesh back and sides, the front open; parcels inside" },
-	{ "JunctionCargoBike", { "Fleet", "CargoBike1" }, "Vehicle", "Junction's cargo bike, 7.5 long: a red parcel box over the front wheel, graphite frame, JUNCTION PARCEL on both sides (one card). Not rideable" },
-	{ "ParcelLockerBank", { "Site", "ParcelLockers" }, "Parcel", "Parcel locker bank, 6.2 wide x 7.2 high: 13 doors round a screen, a red header reading PARCEL LOCKERS, graphite plinth" },
-	{ "WheelChock", { "Docks", "Dock2", "WheelChock" }, "Freight", "Wheel chock: a yellow rubber wedge (0.9 x 0.8 x 1.4) with a steel handle, for any dock" },
+	{ "JunctionRollCage", { "Sort", "Lanes", "Lane1", "RollCage" }, "Freight", "Parcel roll cage, 2.4 x 2.4 x 5.4, on castors" },
+	{ "JunctionCargoBike", { "Fleet", "CargoBike1" }, "Vehicle", "Junction's cargo bike, 7.5 long. Not rideable" },
+	{ "ParcelLockerBank", { "Site", "ParcelLockers" }, "Parcel", "Parcel locker bank, 13 doors, 6.2 x 7.2" },
+	{ "WheelChock", { "Docks", "Dock2", "WheelChock" }, "Freight", "Wheel chock with a steel handle, for any dock" },
 }
 
 function JN.saveLibrary(lib)
@@ -2044,6 +2048,10 @@ function JN.saveLibrary(lib)
 	local cp = wb and wb:FindFirstChild("CommercePark")
 	local jn = cp and cp:FindFirstChild("JunctionFreight")
 	assert(jn and lib, "saveLibrary: build Junction first, and pass the library folder")
+	for _, e in LIBRARY do -- checked before anything is saved, so a long text can't stop it halfway
+		assert(#e[4] <= ABOUT_MAX, `saveLibrary: {e[1]}'s About is over {ABOUT_MAX} characters`)
+	end
+	assert(#CONVEYOR_ABOUT <= ABOUT_MAX, "saveLibrary: the conveyor's About is too long")
 	local saved = {}
 	local function put(src, name, kind, about)
 		local old = lib:FindFirstChild(name)
@@ -2075,7 +2083,7 @@ function JN.saveLibrary(lib)
 	-- a straight 9-stud conveyor section (the belt, rails and legs the sort floor is built from)
 	local tmp = Instance.new("Model")
 	local sec = belt(tmp, "ParcelConveyorSection", -4.5, -1.0, 4.5, 1.0, "East")
-	put(sec, "ParcelConveyorSection", "Parcel", "Belt conveyor section, 9 long x 2 wide, its top 2.6 above the floor: black belt (tagged JunctionConveyor), steel side rails, graphite legs; Conveyor and Direction attributes, Operational false")
+	put(sec, "ParcelConveyorSection", "Parcel", CONVEYOR_ABOUT)
 	tmp:Destroy()
 	return saved
 end

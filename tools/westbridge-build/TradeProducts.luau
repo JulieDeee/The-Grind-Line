@@ -440,7 +440,9 @@ end
 -- the longest entry would not fit). f: the centre of the board's back on the wall face, LookVector
 -- out of the wall. Use it for order boards, supplier orders, delivery assignments, job lists.
 -- TP.writeBoard rewrites the lettering in place, so a later live feed only has to call it; the
--- current title and entries are kept as the model's Title and Entries attributes (one per line).
+-- current title and entries are kept as the model's Title, EntryCount and Entry1, Entry2 ...
+-- attributes (each cut to 50 characters, the most Roblox takes in an attribute's text since
+-- 2026-12-19; the lettering itself is never cut).
 TP.BoardFont = {
 	title = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold),
 	entry = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium),
@@ -453,8 +455,22 @@ function TP.writeBoard(model, title, entries)
 	local old = board:FindFirstChild("Lettering")
 	local keep = old and old.MaxDistance or 0 -- its draw distance (SignDistance), kept on a rewrite
 	if old then old:Destroy() end
-	model:SetAttribute("Title", title)
-	model:SetAttribute("Entries", table.concat(entries, "\n"))
+	local function fit(s) -- the longest start of s, whole characters, within 50 bytes
+		if #s <= 50 then return s end
+		local last = 0
+		for pos, cp in utf8.codes(s) do
+			local e = pos + #utf8.char(cp) - 1
+			if e > 50 then break end
+			last = e
+		end
+		return s:sub(1, last)
+	end
+	model:SetAttribute("Title", fit(title))
+	model:SetAttribute("Entries", nil) -- (one joined text, before 2026-12-19)
+	for i = 1, math.max(#entries, model:GetAttribute("EntryCount") or 0) do
+		model:SetAttribute("Entry" .. i, entries[i] and fit(entries[i]) or nil)
+	end
+	model:SetAttribute("EntryCount", #entries)
 	local W, H = board.Size.X * BOARD_PPS, board.Size.Y * BOARD_PPS
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Lettering"

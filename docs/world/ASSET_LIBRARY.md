@@ -38,6 +38,9 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 
 ## Asset store (`ServerStorage.GrindLineAssets`)
 
+The `About` and `Item` texts on the saved models are short: Roblox refuses attribute text over
+50 characters since 2026-12-19. The descriptions in this table are the full ones.
+
 | Group | Assets | Notes |
 |---|---|---|
 | Trees | `StoreBirch`, `StoreMaple`, `StoreOak` (a spreading tree), `StorePine`, `StorePine2`, `StoreDogwood`, `StoreBlossom` | Creator Store leaf trees, normalized: pivot at the base center, no scripts. Dogwood and Blossom are the maple and spreading tree with generated flowers added. `MapMaple` and `MapBirch` are the older code-grown trees. `StoreWillow` (Westbridge, 12.3) is a weeping willow from the Creator Store (model 357507083, 41 parts), for water's edges only. **Part counts matter:** `StoreMaple`, `StorePine` 2, `StoreOak` 3, `StoreBirch` 39, `StoreWillow` 41, but `StoreDogwood` 211, so the dogwood is for a few feature spots, never rows. |

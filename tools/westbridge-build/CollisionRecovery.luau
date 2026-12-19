@@ -513,7 +513,7 @@ function CR.site()
 	-- ramp for vehicles in its outer 1.5, a ramp down into the lot behind it), the crossing marked
 	-- (people on foot have the right of way); the bike lane dashed across it
 	local bike, by0, by1 = cutCommerceWay()
-	local dw = WB.model(m, "Driveway", { Crossing = "Commerce Way south sidewalk at Collision & Recovery" })
+	local dw = WB.model(m, "Driveway", { Crossing = "Commerce Way south walk at Collision & Recovery" })
 	driveRamp(dw, DRIVE.x0, -754, DRIVE.x1, -752.5, "S")
 	R(dw, "Sidewalk", DRIVE.x0, -752.5, DRIVE.x1, -749, 0, WALKY, L.walk)
 	driveRamp(dw, DRIVE.x0, -749, DRIVE.x1, -747, "N")
