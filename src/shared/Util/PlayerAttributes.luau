@@ -63,14 +63,6 @@ PlayerAttributes.LIST = {
 	-- Transportation & Logistics
 	e("Riding", "boolean", "VehicleService", "server"),
 	e("DrivingRole", "string", "DrivingController", "client", 9), -- Driver or Passenger
-	-- Fashion
-	e("ThreadsLeftOff", "string", "WardrobeService", "server", 50),
-	e("ThreadsScreenWait", "number", "WardrobeService", "server"),
-	e("ThreadsJoinMode", "string", "ClothingLoader", "client", 4), -- all or some
-	e("ThreadsJoinPieces", "number", "ClothingLoader", "client"),
-	e("ThreadsJoinSeconds", "number", "ClothingLoader", "client"),
-	e("ThreadsJoinRetried", "number", "ClothingLoader", "client"),
-	e("ThreadsJoinFailed", "number", "ClothingLoader", "client"),
 } :: { Entry }
 
 local byName: { [string]: Entry } = {}

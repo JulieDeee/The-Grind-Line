@@ -72,8 +72,8 @@ function ClothingPlan.atJoin(content: Content, worn: { string }?, owned: { strin
 	return { mode = "some", first = first, soon = soon }
 end
 
--- (Part R) Lists of pieces kept on characters and players as attributes (ThreadsWearing, ThreadsOn,
--- ThreadsLeftOff) are written two characters per piece: its place in the catalog in base 36. Roblox
+-- (Part R) Lists of pieces kept on characters as attributes (ThreadsWearing, ThreadsOn) are
+-- written two characters per piece: its place in the catalog in base 36. Roblox
 -- refuses attribute text over 50 characters, and "id,id,..." passed that at three pieces: the
 -- refusal stopped the dressing, so a saved outfit of three or more never went on (Part R, v86).
 -- MAX_WORN pieces take 32 characters.

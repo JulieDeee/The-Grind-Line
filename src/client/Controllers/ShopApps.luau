@@ -22,6 +22,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -181,13 +182,25 @@ local function showing(item: Items.ItemDef): boolean
 		return false
 	end
 	local on = ClothingPlan.decode(character:GetAttribute("ThreadsOn"), WEAR_ORDER)
-	return table.find(on, item.id) ~= nil and ClothingLoader.state(item) ~= "failed"
+	-- (2026-12-19) and the player's own clothes don't hide it (Util/OwnClothes)
+	return table.find(on, item.id) ~= nil
+		and ClothingLoader.state(item) ~= "failed"
+		and not OwnClothes.hides(character, item)
 end
 
 -- (F07.3) A classic top or pants this player's avatar body can't show (Util/ClassicFit): never
 -- tried on, sold or put on; owned ones stay owned.
-local function unfitHere(item: Items.ItemDef): boolean
+-- (2026-12-19) So is a piece the player's own clothes, kept on, would hide (Util/OwnClothes: shoes
+-- built into their own outfit swallowed the runners, and this said "Wearing").
+local function classicHere(item: Items.ItemDef): boolean
 	return isClothing(item) and ClassicFit.blocks(ctx.player.Character, item)
+end
+local function unfitHere(item: Items.ItemDef): boolean
+	return classicHere(item) or (isClothing(item) and OwnClothes.hides(ctx.player.Character, item))
+end
+-- Why, in full.
+local function unfitMessage(item: Items.ItemDef): string
+	return if classicHere(item) then ClassicFit.MESSAGE else OwnClothes.MESSAGE
 end
 
 -- (F07.3) The words on a Wardrobe button while its change is under way, or nil.
@@ -257,7 +270,8 @@ local function statusOf(item: Items.ItemDef): (Status, string)
 		return "ComingSoon", item.availableNote or "Coming soon"
 	end
 	if unfitHere(item) then
-		return "Unfit", "Not for your avatar" -- (F07.3) said before anyone pays
+		-- (F07.3) said before anyone pays
+		return "Unfit", if classicHere(item) then "Not for your avatar" else "Hidden by your own clothes"
 	end
 	local met, why = Items.requirementsMet(item, { level = ctx.level() })
 	if not met then
@@ -1411,7 +1425,7 @@ function wardrobe(action: string, arg: string?, done: string?)
 	end
 	local item = if action == "Wear" or action == "Preview" then findItem(arg) else nil
 	if item and unfitHere(item) then
-		ctx.showToast(ClassicFit.MESSAGE)
+		ctx.showToast(unfitMessage(item))
 		return
 	end
 	dressing = true
@@ -1644,8 +1658,13 @@ local function product(body: Instance)
 			if working then
 				bigButton(priceCard, 3, working, "disabled")
 			elseif unfitHere(item) then
-				-- (F07.3) still owned; it just can't go on this avatar's body
-				bigButton(priceCard, 3, "Can't show on your avatar", "disabled")
+				-- (F07.3) still owned; it just can't go on this avatar's body (or would be hidden)
+				bigButton(
+					priceCard,
+					3,
+					if classicHere(item) then "Can't show on your avatar" else "Hidden by your own clothes",
+					"disabled"
+				)
 			elseif isWorn(item) and not showing(item) then
 				-- (Part R) saved, but not on the body: say so, and let them put it on again
 				bigButton(priceCard, 3, "Put it on again", "primary", function()
@@ -1690,7 +1709,7 @@ local function product(body: Instance)
 	-- Clothing: try it on first (Milestone 7.3). Not saved, gone after a minute.
 	if isClothing(item) and unfitHere(item) then
 		-- (F07.3) said before anyone pays; nothing to try on
-		line(priceCard, 5, ClassicFit.MESSAGE, { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(priceCard, 5, unfitMessage(item), { TextColor3 = INK_MUTED, TextSize = 12 })
 	elseif isClothing(item) and item.listed and status ~= "Owned" and status ~= "Equipped" then
 		local working = busyText(item.id)
 		bigButton(priceCard, 5, working or "Try on for a minute", if working then "disabled" else "outline", function()
@@ -1913,7 +1932,8 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 		2,
 		if trying
 			then "👀 Trying on (not saved)"
-			elseif missing and unfitHere(item) then "⚠ Saved, but can't show on this avatar's body"
+			elseif missing and classicHere(item) then "⚠ Saved, but can't show on this avatar's body"
+			elseif missing and unfitHere(item) then "⚠ Saved, but hidden by your own clothes"
 			elseif missing then "⚠ Saved, but not showing on your avatar"
 			elseif status == "Owned" then "In your wardrobe"
 			else label,
@@ -1931,8 +1951,14 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 		ClothingLoader.prefetch(item) -- (F07.3) theirs: ready before they tap Wear
 	end
 	if unfit then
-		-- (F07.3) a classic piece this avatar's body can't show: said here, before trying or buying
-		line(info, 3, "Classic tops and pants can't show on your avatar", { TextColor3 = AMBER_INK, TextSize = 12 })
+		-- (F07.3) a classic piece this avatar's body can't show, or (2026-12-19) one their own clothes
+		-- would hide: said here, before trying or buying
+		line(
+			info,
+			3,
+			if classicHere(item) then "Classic tops and pants can't show on your avatar" else OwnClothes.SHORT,
+			{ TextColor3 = AMBER_INK, TextSize = 12 }
+		)
 	elseif otherItem and (status == "Owned" or status == "Available" or status == "Funds") then
 		line(info, 3, `Replaces your {otherItem.name}`, { TextColor3 = INK_MUTED, TextSize = 12 })
 	end
@@ -1999,13 +2025,15 @@ local function wardrobePage(body: Instance)
 	-- What's on now, and "My own avatar".
 	local top = stack(body, 1, 8)
 	-- (Part R) only what is actually on the body; saved pieces that aren't are counted apart
-	local worn, missing, unfitSaved = {}, 0, 0
+	local worn, missing, unfitSaved, hiddenSaved = {}, 0, 0, 0
 	for _, slot in Lifestyle.WEAR_SLOTS do
 		local item = findItem(inv.worn[slot])
 		if item and showing(item) then
 			table.insert(worn, item.name)
-		elseif item and unfitHere(item) then
+		elseif item and classicHere(item) then
 			unfitSaved += 1 -- (Part R) a classic piece this body can't show, said apart
+		elseif item and unfitHere(item) then
+			hiddenSaved += 1 -- (2026-12-19) one their own clothes hide, said apart
 		elseif item then
 			missing += 1
 		end
@@ -2017,7 +2045,7 @@ local function wardrobePage(body: Instance)
 		if #worn == 0 then "Your own avatar" else joinNames(worn),
 		{ Font = Theme.Fonts.Heavy, TextSize = 15 }
 	)
-	if missing > 0 or unfitSaved > 0 then
+	if missing > 0 or unfitSaved > 0 or hiddenSaved > 0 then
 		local notes = {}
 		if missing > 0 then
 			table.insert(
@@ -2032,6 +2060,9 @@ local function wardrobePage(body: Instance)
 				notes,
 				"Classic tops and pants can't show on this avatar's body; your own clothes stay on."
 			)
+		end
+		if hiddenSaved > 0 then
+			table.insert(notes, OwnClothes.MESSAGE)
 		end
 		line(top, 3, "⚠ " .. table.concat(notes, " "), { TextColor3 = AMBER_INK, TextSize = 12 })
 	end

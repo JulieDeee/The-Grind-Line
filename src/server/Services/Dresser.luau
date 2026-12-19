@@ -13,6 +13,8 @@
 --   * (F07.3) a classic top or pants never goes on a body that can't show it (Util/ClassicFit: the
 --     modern PBR bodies), and never when its picture failed to load on the wearer's screen: the
 --     player's own clothes stay on, so nobody is left undressed or see-through.
+--   * (2026-12-19) nor does a piece the player's own clothes, kept on, would hide (Util/OwnClothes:
+--     shoes built into an outfit swallowed the runners); their own clothes stay on.
 -- `undress` puts everything back exactly. Face, skin, body and other accessories are left alone.
 -- (Part R) `dress` reports what actually went on: a piece counts only once it's on the body (a 3D
 -- piece held to it), so the Wardrobe never says "Wearing" for a piece that isn't there.
@@ -26,14 +28,34 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 
 local Dresser = {}
 
 local PIECE = "ThreadsPiece" -- on everything added here
-local ORIGINAL = "ThreadsOriginal" -- on the avatar's own Shirt / Pants / ShirtGraphic: what it had
-local HIDDEN = "ThreadsHidden" -- on the avatar's own accessory handles: their transparency
 -- (F07.3) on the character while a kept hairstyle covers the Threads hat (the phone says so)
 local HAIR_COVERS = "ThreadsHairCoversHat"
+
+-- (2026-12-19) What Threads changed on the avatar's own pieces, to put back, per character: the
+-- picture an own Shirt / Pants / ShirtGraphic showed, and an own accessory's transparency. Kept here
+-- on the server, not in attributes: a picture's address can pass Roblox's 50 characters, and an
+-- instance's attributes share 1,024 bytes, so a refused write stopped the piece; nothing else reads
+-- them, so nothing needs them sent to anyone.
+local kept: { [Model]: { [Instance]: any } } = {}
+local function keptFor(character: Model): { [Instance]: any }
+	local record = kept[character]
+	if not record then
+		local made = {}
+		kept[character] = made
+		record = made
+		character.AncestryChanged:Connect(function()
+			if not character:IsDescendantOf(game) and kept[character] == made then
+				kept[character] = nil
+			end
+		end)
+	end
+	return record
+end
 
 -- hair: "Hide" (hidden under a Threads hat, the default) or "Keep". skip: item ids not to put on
 -- (their picture failed to load on the wearer's screen).
@@ -42,15 +64,9 @@ export type Options = { hideHair: boolean?, hair: string?, skip: { [string]: boo
 local BLOCKY_TORSO = "7430071038" -- the mesh of R15's default blocky UpperTorso (PLACE.Vest)
 
 local A = Enum.AccessoryType
--- The avatar's own accessory types each slot stands in for while it's worn (hidden, not removed).
-local COVERS: { [string]: { Enum.AccessoryType } } = {
-	Head = { A.Hat },
-	Face = { A.Face },
-	Shirt = { A.TShirt, A.Shirt, A.Sweater, A.Jacket },
-	Pants = { A.Pants, A.Shorts, A.DressSkirt },
-	Feet = { A.LeftShoe, A.RightShoe },
-	Back = { A.Back },
-}
+-- The avatar's own accessory types each slot stands in for while it's worn (hidden, not removed;
+-- Util/OwnClothes keeps the list, which the phone reads too).
+local COVERS = OwnClothes.COVERS
 
 -- How a head piece sits, by item, measured on the head itself (F07.3): from the top of the head
 -- down to the eye line (FaceFrontAttachment) is the head's "brow depth". width × the head's width;
@@ -392,8 +408,8 @@ local function hideOwn(character: Model, covers: { Enum.AccessoryType }?)
 				local handle = accessory:FindFirstChild("Handle")
 				if handle and handle:FindFirstChildOfClass("WrapLayer") then
 					stash(character, accessory)
-				elseif handle and handle:IsA("BasePart") and handle:GetAttribute(HIDDEN) == nil then
-					handle:SetAttribute(HIDDEN, handle.Transparency)
+				elseif handle and handle:IsA("BasePart") and keptFor(character)[handle] == nil then
+					keptFor(character)[handle] = handle.Transparency
 					handle.Transparency = 1
 				end
 			end
@@ -442,8 +458,8 @@ local function flat(character: Model, className: "Shirt" | "Pants", art: string)
 	local own = character:FindFirstChildOfClass(className)
 	local property = if className == "Shirt" then "ShirtTemplate" else "PantsTemplate"
 	if own then
-		if own:GetAttribute(ORIGINAL) == nil then
-			own:SetAttribute(ORIGINAL, (own :: any)[property])
+		if keptFor(character)[own] == nil then
+			keptFor(character)[own] = (own :: any)[property]
 		end
 		(own :: any)[property] = art
 	else
@@ -456,8 +472,8 @@ local function flat(character: Model, className: "Shirt" | "Pants", art: string)
 	if className == "Shirt" then
 		-- an avatar's own T-shirt picture would sit on top of the new top
 		local graphic = character:FindFirstChildOfClass("ShirtGraphic")
-		if graphic and graphic:GetAttribute(ORIGINAL) == nil then
-			graphic:SetAttribute(ORIGINAL, graphic.Graphic)
+		if graphic and keptFor(character)[graphic] == nil then
+			keptFor(character)[graphic] = graphic.Graphic
 			graphic.Graphic = ""
 		end
 	end
@@ -467,11 +483,12 @@ end
 function Dresser.undress(character: Model)
 	unstash(character)
 	character:SetAttribute(HAIR_COVERS, nil)
+	local record = kept[character] or {}
 	for _, child in character:GetChildren() do
 		if child:GetAttribute(PIECE) then
 			child:Destroy()
-		elseif child:GetAttribute(ORIGINAL) ~= nil then
-			local was = child:GetAttribute(ORIGINAL)
+		elseif record[child] ~= nil then
+			local was = record[child]
 			if child:IsA("Shirt") then
 				child.ShirtTemplate = was
 			elseif child:IsA("Pants") then
@@ -479,21 +496,35 @@ function Dresser.undress(character: Model)
 			elseif child:IsA("ShirtGraphic") then
 				child.Graphic = was
 			end
-			child:SetAttribute(ORIGINAL, nil)
+			record[child] = nil
 		elseif child:IsA("Accessory") then
 			local handle = child:FindFirstChild("Handle")
-			if handle and handle:IsA("BasePart") and handle:GetAttribute(HIDDEN) ~= nil then
-				handle.Transparency = handle:GetAttribute(HIDDEN)
-				handle:SetAttribute(HIDDEN, nil)
+			if handle and handle:IsA("BasePart") and record[handle] ~= nil then
+				handle.Transparency = record[handle]
+				record[handle] = nil
 			end
 		end
 	end
 end
 
 -- (F07.3) Whether a piece can go on this character now: a classic top or pants needs a body that
--- shows classic clothing (Util/ClassicFit). 3D pieces fit every body.
-function Dresser.canShow(character: Model, item: any): boolean
-	return not ClassicFit.blocks(character, item)
+-- shows classic clothing (Util/ClassicFit). (2026-12-19) And the player's own clothes, kept on,
+-- mustn't hide it (Util/OwnClothes): shoes built into their own outfit swallowed the Threads runners.
+-- `aside`: the own accessory types the outfit going on sets aside.
+function Dresser.canShow(character: Model, item: any, aside: { [Enum.AccessoryType]: boolean }?): boolean
+	if ClassicFit.blocks(character, item) then
+		return false
+	end
+	-- the avatar's own pieces: those on the character and those kept aside now (they come back
+	-- when the piece that set them aside comes off)
+	local own = character:GetChildren()
+	local folder = stashes[character]
+	if folder then
+		for _, accessory in folder:GetChildren() do
+			table.insert(own, accessory)
+		end
+	end
+	return not OwnClothes.hides(character, item, aside, own)
 end
 
 -- Puts `pieces` (Lifestyle items, one per slot) on the character, after taking off what was there.
@@ -512,8 +543,16 @@ function Dresser.dress(
 	local hideHair = not keepHair
 	local leftOff: { string } = {}
 	local ready: { { item: any, mesh: MeshPart? } } = {}
+	-- (2026-12-19) the own clothes this outfit sets aside can't hide its other pieces
+	local goingOn: { any } = {}
 	for _, item in pieces do
-		if skip[item.id] or not Dresser.canShow(character, item) then
+		if not skip[item.id] and not ClassicFit.blocks(character, item) then
+			table.insert(goingOn, item)
+		end
+	end
+	local aside = OwnClothes.setAside(goingOn)
+	for _, item in pieces do
+		if skip[item.id] or not Dresser.canShow(character, item, aside) then
 			table.insert(leftOff, item.id)
 		elseif item.model then
 			local ok, mesh = pcall(function()
@@ -532,6 +571,7 @@ function Dresser.dress(
 	Dresser.undress(character)
 	local worn = 0
 	local on: { string } = {}
+	local hairCovers = false
 	for _, entry in ready do
 		local item = entry.item
 		local ok, result = pcall(function(): boolean
@@ -582,7 +622,7 @@ function Dresser.dress(
 			if item.wear == "Head" and hideHair then
 				hideOwn(character, { A.Hair })
 			elseif item.wear == "Head" and hairCoversHat(character) then
-				character:SetAttribute(HAIR_COVERS, true) -- kept by choice; the phone says so
+				hairCovers = true -- kept by choice; the phone says so (told after the change)
 			end
 			return true
 		end)
@@ -605,11 +645,17 @@ function Dresser.dress(
 			table.insert(leftOff, item.id)
 		end
 	end
+	if hairCovers then
+		-- (2026-12-19) written once the change is done, and never able to stop it (a character's
+		-- attributes share 1,024 bytes)
+		pcall(function()
+			character:SetAttribute(HAIR_COVERS, true)
+		end)
+	end
 	return worn, leftOff, on
 end
 
 Dresser.PIECE = PIECE
-Dresser.HIDDEN = HIDDEN
 Dresser.HAIR_COVERS = HAIR_COVERS
 
 return Dresser

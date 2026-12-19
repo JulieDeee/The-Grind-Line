@@ -196,15 +196,6 @@ function ClothingLoader.state(item: any): State
 	return if ids then stateOf(ids) else "loading"
 end
 
--- (F07.3) How the join went, on the local player for testing (any script on this screen can read
--- it): ThreadsJoinMode ("all" or "some"), ThreadsJoinPieces (content loaded first),
--- ThreadsJoinSeconds, ThreadsJoinRetried and ThreadsJoinFailed.
-local function note(name: string, value: number | string)
-	pcall(function()
-		Players.LocalPlayer:SetAttribute(name, value)
-	end)
-end
-
 -- Item ids from a server list, unknown ones left out.
 local function knownIds(list: unknown): { string }
 	local out: { string } = {}
@@ -294,13 +285,13 @@ function ClothingLoader.Start()
 			local owned = if okMine and type(mine) == "table" then knownIds(mine.owned) else {}
 			plan = ClothingPlan.atJoin(content, worn, owned)
 		end
-		note("ThreadsJoinMode", plan.mode)
-		note("ThreadsJoinPieces", #plan.first)
 		load(plan.first)
 
 		-- Tell the server once the first part is in (or after FIRST_SECONDS), with any pictures that
 		-- failed. A failure is tried again (the first try at join can fail: playtest 2026-12-18).
-		local retries, retried = 0, 0
+		-- (2026-12-19) How the join went is no longer noted on the Player (ThreadsJoin…): its
+		-- attributes share 1,024 bytes with every other department's, and nothing read them.
+		local retries = 0
 		while os.clock() - started < ClothingLoader.FIRST_SECONDS do
 			local loading, failed = false, {}
 			for _, id in plan.first do
@@ -315,21 +306,11 @@ function ClothingLoader.Start()
 			end
 			if not loading and retries < 4 then
 				retries += 1
-				retried += #failed
 				task.wait(0.5 * retries)
 				load(failed)
 			end
 			task.wait(0.1)
 		end
-		local stillFailed = 0
-		for _, id in plan.first do
-			if states[id] ~= "ready" then
-				stillFailed += 1
-			end
-		end
-		note("ThreadsJoinSeconds", math.round((os.clock() - started) * 100) / 100)
-		note("ThreadsJoinRetried", retried)
-		note("ThreadsJoinFailed", stillFailed)
 		for itemId in pictures do
 			local picture = content[itemId]
 			if picture and states[picture[1]] == "failed" then

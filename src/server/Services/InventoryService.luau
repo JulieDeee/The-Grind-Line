@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -123,6 +124,10 @@ function InventoryService.buy(player: Player, itemId: unknown): Result
 	-- says so before anyone pays; Util/ClassicFit)
 	if item and (item :: any).wear and ClassicFit.blocks(player.Character, item) then
 		return { ok = false, reason = "Unfit", message = ClassicFit.MESSAGE }
+	end
+	-- (2026-12-19) nor one the player's own clothes, kept on, would hide (Util/OwnClothes)
+	if item and (item :: any).wear and OwnClothes.hides(player.Character, item) then
+		return { ok = false, reason = "Unfit", message = OwnClothes.MESSAGE }
 	end
 	local ok, reason = false, Inventory.REASONS.Unknown :: string?
 	local updated = PlayerDataService.update(player, function(data)

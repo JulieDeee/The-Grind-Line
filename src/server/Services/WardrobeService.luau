@@ -38,6 +38,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local OwnClothes = require(ReplicatedStorage.Shared.Util.OwnClothes)
 local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Outfit = require(ReplicatedStorage.Shared.Util.Outfit)
@@ -76,6 +77,10 @@ local function mark(target: Instance, name: string, value: any)
 	end)
 	if not ok then
 		warn(`[Wardrobe] {name}: {err}`)
+		-- (2026-12-19) never leave the last value standing: the phone would read an old list
+		pcall(function()
+			target:SetAttribute(name, nil)
+		end)
 	end
 end
 
@@ -150,20 +155,20 @@ function WardrobeService.dress(player: Player, given: Model?)
 	end
 	mark(character, "ThreadsWearing", ClothingPlan.encode(ids, ORDER))
 	local screen = screens[player]
-	local done, _, leftOff, on = pcall(Dresser.dress, character, pieces, PropService.homePiece, {
+	local done, result, _, on = pcall(Dresser.dress, character, pieces, PropService.homePiece, {
 		hideHair = hairOf(data) == "Hide",
 		hair = hairOf(data),
 		skip = if screen then screen.failed else nil,
 	})
 	if not done then
-		warn(`[Wardrobe] dressing {player.Name}: {leftOff}`)
-		leftOff, on = ids, {}
+		warn(`[Wardrobe] dressing {player.Name}: {result}`)
+		on = {}
 	end
 	-- (Part R) what is actually on the body: the phone says "Wearing" only for these
 	mark(character, "ThreadsOn", ClothingPlan.encode(on, ORDER))
-	-- (F07.3) for testing: what stayed off, and how long the screen was waited for
-	mark(player, "ThreadsLeftOff", ClothingPlan.encode(leftOff, ORDER))
-	mark(player, "ThreadsScreenWait", math.round(waitedReady * 10) / 10)
+	-- (2026-12-19) nothing more on the Player: its attributes share 1,024 bytes with every other
+	-- department's, and the testing notes that were here (ThreadsLeftOff, ThreadsScreenWait) were
+	-- never read
 end
 
 -- (F07.3) The 3D pieces' meshes and textures, item id -> { mesh = ids, image = ids }
@@ -209,6 +214,10 @@ end
 local function unfit(player: Player, item: any): string?
 	if ClassicFit.blocks(player.Character, item) then
 		return ClassicFit.MESSAGE
+	end
+	-- (2026-12-19) nor one the player's own clothes, kept on, would hide (Util/OwnClothes)
+	if OwnClothes.hides(player.Character, item) then
+		return OwnClothes.MESSAGE
 	end
 	local screen = screens[player]
 	if screen and type(item) == "table" and screen.failed[item.id] then
