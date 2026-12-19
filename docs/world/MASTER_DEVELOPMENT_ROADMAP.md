@@ -89,12 +89,27 @@ Every item below carries one of these labels:
 - **The Studio save copy** is built and tested off Studio (Gameplay, branch `gameplay/level11`).
 - **The portrait library is registered (84 found)** and the 11 Level 11 contacts are cast. Their
   square upload copies are in `customers/Portrait Uploads/`.
+- **The floating bicycle (Q-T6) is fixed and tested in Studio** (T&L, a3cc09c):
+  - the bike parks only on ground near the rider's feet, never on a vehicle;
+  - there's no Ride or Retrieve while seated;
+  - with no ground nearby, it goes back to the Garage;
+  - 20 on/off cycles leave nothing behind.
+  The phone check comes at the next publication.
+
+### Blocker: asset uploads paused (2026-12-19)
+
+- **What happened:** while uploading the 11 portraits, 7 went through. Then Roblox refused the rest
+  with HTTP 403 "User is moderated", so Julie's account picked up a moderation action partway
+  through the batch.
+- **What's paused:** every department's uploads (images, meshes, audio, generation, imports), until
+  Julie checks her account on roblox.com. Studio work with assets already in the place goes on.
+- **Possible cause, unconfirmed:** Roblox may treat photorealistic faces as images of real people.
+  If so, the photorealistic standard needs a different way into the game.
 
 ### Level 11: what's left until Julie can play it
 
 | Task | Who | Waiting on |
 |---|---|---|
-| The floating bicycle fix (Q-T6) | T&L | In Studio now |
 | Messages (D5) | Gameplay, Dept 12 | — |
 | The Studio save copy in Studio, verified | Gameplay | Before any version-6 code runs in Studio |
 | The level cap and banked XP | Gameplay | The save copy |
@@ -102,7 +117,7 @@ Every item below carries one of these labels:
 | Calls (D2): travel and bonus lines | Gameplay, Dept 12 | — |
 | The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
-| Contacts with the new portraits | Gameplay, Dept 12 | Executive Development uploads the 11 portraits when Studio is free |
+| Contacts with the new portraits | Gameplay, Dept 12 | **Blocked:** 7 of 11 uploaded; uploads paused (below) |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
 
 ### Ready for Julie's decision now
@@ -112,7 +127,7 @@ These came with recommendations and are only waiting on Julie:
 | Decision | Recommendation | Unblocks |
 |---|---|---|
 | D4: the homes' type and district fields | Approve as proposed | Residential's edit, ready to go in |
-| The Westbridge homes plan ([20b9548](WESTBRIDGE_RESIDENTIAL_PLAN.md): 35 homes, sizes, fronts, floor plans; buying and moving later) | Approve as recommended | Residential's build |
+| The Westbridge homes plan ([edd9a37](WESTBRIDGE_RESIDENTIAL_PLAN.md): 35 homes, sizes, fronts, floor plans; buying and moving later; World has agreed all four street asks) | Approve as recommended | Residential's build |
 | The Enterprise Center: its name, plus the turning circle, the hotel wall at x 72, and registration and licensing at the Center | Approve all three | World's Enterprise Center |
 | A tester-only shortcut to start at Level 10 or 11, never touching real progress | Yes | Testing Level 11 without the ~3-hour climb |
 | Movement validation's timing | After the private playtests, before Level 11 goes public | Planning only |

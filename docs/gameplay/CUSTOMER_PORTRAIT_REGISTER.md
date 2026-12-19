@@ -27,6 +27,10 @@ asset ids here. Started 2026-12-19.
   `customers/New Customers/`, and they're added here as Z55 onwards.
 - **Upload:** done by Executive Development through Studio, between other sessions' turns. Then the
   asset id goes in the table and Gameplay gets it.
+- **2026-12-19 upload:** 7 of the 11 went through. The other 4 (Hayes, Bennett, Dawson, Delgado)
+  failed with HTTP 403 "User is moderated": Julie's account picked up a moderation action partway
+  through the batch. **All uploads are paused** until Julie has checked her account. The 7 ids aren't
+  given to Gameplay until they're confirmed to have passed moderation.
 
 ## The Level 11 contacts (cast 2026-12-19)
 
@@ -60,20 +64,20 @@ Six women and five men, of mixed ages and backgrounds.
 |---|---|---|---|---|---|---|---|---|---|
 | N1 | `customer_kim.png` | Woman, long dark wavy hair, olive shirt, canvas apron | Mrs. Kim (Maplewood) | | | | | Reserved | Realistic remake of Maplewood's Mrs. Kim (9 Birch Ct): reserved for the Maplewood swap |
 | N2 | `openart-01-carlos-hernandez_1797653112115_40294954.png` | Man, greying hair, beard, canvas vest, green shirt | Carlos Hernandez (file name) | | | | | Free |  |
-| N3 | `openart-01-evelyn-bennett_1797652587769_ef179f4c.png` | Older woman, grey bob, pearl earrings, cream cardigan | **Mrs. Evelyn Bennett** | Town Hall | Town clerk | Westbridge: the Commons | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_bennett.png` |
+| N3 | `openart-01-evelyn-bennett_1797652587769_ef179f4c.png` | Older woman, grey bob, pearl earrings, cream cardigan | **Mrs. Evelyn Bennett** | Town Hall | Town clerk | Westbridge: the Commons | Blocked: "User is moderated" | **Level 11** | Upload copy `Portrait Uploads/customer_bennett.png` |
 | N4 | `openart-01-victoria-sterling_1797652712856_357faeac.png` | Woman, blonde waves, black blazer | Victoria Sterling (file name) | | | | | Free |  |
 | N5 | `openart-02-alexander-grant_1797652712890_0e1cba76.png` | Man, close-cropped hair, charcoal suit, white shirt | Alexander Grant (file name) | | | | | Free | Maplewood already has a Grant (7 Birch Ct): a candidate for that swap, or use another surname |
 | N6 | `openart-02-marcus-coleman_1797652587618_c2df33d5.png` | Man, shaved head, grey beard, black polo | Marcus Coleman (file name) | | | | | Free |  |
 | N7 | `openart-02-marisol-vega_1797653112206_13cca0f8.png` | Woman, curly hair, denim work shirt | Marisol Vega (file name) | | | | | Free |  |
 | N8 | `openart-03-olivia-park_1797652712821_e8761405.png` | Woman, glasses, dark bob, burgundy blazer | Olivia Park (file name) | | | | | Free |  |
 | N9 | `openart-03-rafael-santiago_1797653112258_7d9bdfa7.png` | Older man, grey hair, moustache, denim work shirt | Rafael Santiago (file name) | | | | | Free |  |
-| N10 | `openart-03-sofia-moretti_1797652587607_a83232f8.png` | Woman, dark hair pinned up, chef's whites, apron | **Ms. Sofia Moretti (was Ms. Laurent)** | The Copper Spoon Catering Co. | Head chef | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_moretti.png` |
+| N10 | `openart-03-sofia-moretti_1797652587607_a83232f8.png` | Woman, dark hair pinned up, chef's whites, apron | **Ms. Sofia Moretti (was Ms. Laurent)** | The Copper Spoon Catering Co. | Head chef | Westbridge: Commerce Park | `rbxassetid://79358542227196` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_moretti.png` |
 | N11 | `openart-04-daniela-morales_1797653112206_a55eff3a.png` | Woman, dark shoulder-length hair, charcoal blazer, burgundy top | Daniela Morales (file name) | | | | | Free |  |
-| N12 | `openart-04-daniel-sawyer_1797652587766_59b20521.png` | Man, tousled hair, grey beard, green plaid flannel | **Mr. Daniel Sawyer** | Sawyer Lumber & Building Supply | Owner | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_sawyer.png` |
+| N12 | `openart-04-daniel-sawyer_1797652587766_59b20521.png` | Man, tousled hair, grey beard, green plaid flannel | **Mr. Daniel Sawyer** | Sawyer Lumber & Building Supply | Owner | Westbridge: Commerce Park | `rbxassetid://118464197064583` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_sawyer.png` |
 | N13 | `openart-04-malcolm-hayes_1797652712967_f843359d.png` | Man, swept grey hair, grey beard, navy suit and tie | Malcolm Hayes (file name) | | | | | Free | Its file says Malcolm Hayes, but Hayes is taken (Junction Freight): use another surname |
 | N14 | `openart-05-isabella-romano_1797652712960_d4b5b3f0.png` | Woman, auburn curls, rust blouse | Isabella Romano (file name) | | | | | Free |  |
 | N15 | `openart-05-luis-castillo_1797653112345_ca2b65cd.png` | Man, short hair, beard, olive field jacket | Luis Castillo (file name) | | | | | Free |  |
-| N16 | `openart-05-natalie-chen_1797652587573_7114dac2.png` | Woman, black bob, cream blazer, sage blouse | **Mrs. Natalie Chen** | Star Laundry | Manager | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_chen.png` |
+| N16 | `openart-05-natalie-chen_1797652587573_7114dac2.png` | Woman, black bob, cream blazer, sage blouse | **Mrs. Natalie Chen** | Star Laundry | Manager | Westbridge: Commerce Park | `rbxassetid://78379222132775` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_chen.png` |
 | N17 | `openart-06-carmen-navarro_1797653112118_3fa29435.png` | Woman, brown bob, cream blazer | Carmen Navarro (file name) | | | | | Free |  |
 | N18 | `openart-06-derek-sullivan_1797652712874_ea5a609d.png` | Man, reddish-brown hair, beard, tan canvas jacket | Derek Sullivan (file name) | | | | | Free | Its file says Derek Sullivan; the surname is free again since Brightwater's contact is now Ms. Vasquez |
 | N19 | `openart-06-gabriel-mendoza_1797652587657_83a4ca6e.png` | Man, dark hair, stubble, green polo | Gabriel Mendoza (file name) | | | | | Free |  |
@@ -84,7 +88,7 @@ Six women and five men, of mixed ages and backgrounds.
 | N24 | `openart-08-tiana-brooks_1797653112119_dec9833d.png` | Woman, curly hair up, dark jacket, blue shirt | Tiana Brooks (file name) | | | | | Free | Maplewood already has a Brooks (18 Oak Ln): a candidate for that swap, or use another surname |
 | N25 | `openart-08-vincent-rossi_1797652712882_8cca7a44.png` | Man, greying hair, navy blazer, dark shirt | Vincent Rossi (file name) | | | | | Free |  |
 | N26 | `openart-09-amelia-brooks_1797652588255_477891fd.png` | Woman, blonde side braid, overalls | Amelia Brooks (file name) | | | | | Free | Maplewood already has a Brooks (18 Oak Ln): a candidate for that swap, or use another surname |
-| N27 | `openart-09-elena-vasquez_1797652712930_a8175f50.png` | Woman, dark ponytail, dark work shirt with blue panels | **Ms. Elena Vasquez (was Ms. Sullivan)** | Brightwater Linen | Dispatch lead | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_vasquez.png` |
+| N27 | `openart-09-elena-vasquez_1797652712930_a8175f50.png` | Woman, dark ponytail, dark work shirt with blue panels | **Ms. Elena Vasquez (was Ms. Sullivan)** | Brightwater Linen | Dispatch lead | Westbridge: Commerce Park | `rbxassetid://113856989870421` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_vasquez.png` |
 | N28 | `openart-09-patrick-oconnor_1797653112173_cd61b4ed.png` | Older man, red-grey beard, plaid shirt, brown vest | Patrick O'Connor (file name) | | | | | Free |  |
 | N29 | `openart-10-ingrid-fischer_1797653112189_2b6ae354.png` | Woman, glasses, blonde bob, green blazer | Ingrid Fischer (file name) | | | | | Free |  |
 | N30 | `openart-10-theodore-whitmore_1797652712822_83ebc17b.png` | Older man, white hair and beard, tweed jacket | Theodore Whitmore (file name) | | | | | Free |  |
@@ -97,7 +101,7 @@ Six women and five men, of mixed ages and backgrounds.
 | Z7 | `openart-gpt-image-2-6-sunburst-edit-1_1797652916243_689fcc6d.png` | Man, beard, maroon shirt, black apron | — | | | | | Free |  |
 | Z8 | `openart-gpt-image-2-6-sunburst-edit-1_1797652916751_7f1a13fa.png` | Woman, braided updo, royal-blue blazer | — | | | | | Free |  |
 | Z9 | `openart-gpt-image-2-6-sunburst-edit-1_1797652918230_4a04a5d9.png` | Woman, grey-streaked dark hair, sage wrap top | — | | | | | Free |  |
-| Z10 | `openart-gpt-image-2-6-sunburst-edit-1_1797652919247_6b68c571.png` | Woman, big curly hair, pink blouse, gold hoops | **Ms. Parker** | Lakeside Event Rentals | Event planner | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_parker.png` |
+| Z10 | `openart-gpt-image-2-6-sunburst-edit-1_1797652919247_6b68c571.png` | Woman, big curly hair, pink blouse, gold hoops | **Ms. Parker** | Lakeside Event Rentals | Event planner | Westbridge: Commerce Park | `rbxassetid://84438695880803` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_parker.png` |
 | Z11 | `openart-gpt-image-2-6-sunburst-edit-1_1797653217121_e13eb565.png` | Man, beard, grey hoodie, white tee | — | | | | | Free |  |
 | Z12 | `openart-gpt-image-2-6-sunburst-edit-1_1797653217947_de3ba795.png` | Young man, wavy blond hair, navy sweater | — | | | | | Free |  |
 | Z13 | `openart-gpt-image-2-6-sunburst-edit-1_1797653221162_a54ac8ac.png` | Woman, short grey-black curls, burgundy cardigan | — | | | | | Free |  |
@@ -119,12 +123,12 @@ Six women and five men, of mixed ages and backgrounds.
 | Z29 | `openart-gpt-image-2-6-sunburst-edit-1_1797653369436_2f7f3b49.png` | Older man, white hair and beard, mustard sweater | — | | | | | Free |  |
 | Z30 | `openart-gpt-image-2-6-sunburst-edit-1_1797653480430_c7a929dd.png` | Woman, dark hair, burgundy blazer | — | | | | | Free |  |
 | Z31 | `openart-gpt-image-2-6-sunburst-edit-1_1797653480852_8acad432.png` | Woman, red ponytail, green quilted vest | — | | | | | Free |  |
-| Z32 | `openart-gpt-image-2-6-sunburst-edit-1_1797653483823_d2091fa5.png` | Man, glasses, grey beard, navy quilted vest | **Mr. Hayes** | Junction Freight & Parcel | Hub supervisor | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_hayes.png` |
-| Z33 | `openart-gpt-image-2-6-sunburst-edit-1_1797653484021_366b11bc.png` | Man, grey beard, tan canvas jacket, olive shirt | **Mr. Ortiz** | Westbridge Produce | Warehouse manager | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_ortiz.png` |
+| Z32 | `openart-gpt-image-2-6-sunburst-edit-1_1797653483823_d2091fa5.png` | Man, glasses, grey beard, navy quilted vest | **Mr. Hayes** | Junction Freight & Parcel | Hub supervisor | Westbridge: Commerce Park | Blocked: "User is moderated" | **Level 11** | Upload copy `Portrait Uploads/customer_hayes.png` |
+| Z33 | `openart-gpt-image-2-6-sunburst-edit-1_1797653484021_366b11bc.png` | Man, grey beard, tan canvas jacket, olive shirt | **Mr. Ortiz** | Westbridge Produce | Warehouse manager | Westbridge: Commerce Park | `rbxassetid://135328507045287` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_ortiz.png` |
 | Z34 | `openart-gpt-image-2-6-sunburst-edit-1_1797653484267_c74be540.png` | Woman, long dark braid, canvas apron | — | | | | | Free |  |
-| Z35 | `openart-gpt-image-2-6-sunburst-edit-1_1797653485137_758f2a0d.png` | Man, salt-and-pepper hair, stubble, dark grey shirt | **Mr. Delgado** | Precision Auto Spa | Owner | Westbridge: Motor Row | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_delgado.png` |
+| Z35 | `openart-gpt-image-2-6-sunburst-edit-1_1797653485137_758f2a0d.png` | Man, salt-and-pepper hair, stubble, dark grey shirt | **Mr. Delgado** | Precision Auto Spa | Owner | Westbridge: Motor Row | Blocked: "User is moderated" | **Level 11** | Upload copy `Portrait Uploads/customer_delgado.png` |
 | Z36 | `openart-gpt-image-2-6-sunburst-edit-1_1797653485749_974802ac.png` | Woman, locs, royal-blue blazer | — | | | | | Free |  |
-| Z37 | `openart-gpt-image-2-6-sunburst-edit-1_1797653486200_0f53cfbc.png` | Older man, grey beard, brown canvas vest, denim shirt | **Mr. Dawson** | Westbridge Travel Center | Manager | Westbridge: Motor Row | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_dawson.png` |
+| Z37 | `openart-gpt-image-2-6-sunburst-edit-1_1797653486200_0f53cfbc.png` | Older man, grey beard, brown canvas vest, denim shirt | **Mr. Dawson** | Westbridge Travel Center | Manager | Westbridge: Motor Row | Blocked: "User is moderated" | **Level 11** | Upload copy `Portrait Uploads/customer_dawson.png` |
 | Z38 | `openart-gpt-image-2-6-sunburst-edit-1_1797653486918_44232251.png` | Man, dark hair, beard, red plaid shirt | — | | | | | Free |  |
 | Z39 | `openart-gpt-image-2-6-sunburst-edit-1_1797653488456_af2cd2e3.png` | Older man, grey hair, moustache, dark work shirt | — | | | | | Free |  |
 | Z40 | `openart-gpt-image-2-6-sunburst-edit-1_1797653678769_4f785620.png` | Woman, wavy brown hair, cream blazer | — | | | | | Free |  |
@@ -140,5 +144,5 @@ Six women and five men, of mixed ages and backgrounds.
 | Z50 | `openart-gpt-image-2-6-sunburst-edit-1_1797653766953_63bb02b8.png` | Woman, curly hair, plum blazer | — | | | | | Free |  |
 | Z51 | `openart-gpt-image-2-6-sunburst-edit-1_1797653767205_2413891e.png` | Man, grey hair, goatee, black suit, burgundy tie | — | | | | | Free |  |
 | Z52 | `openart-gpt-image-2-6-sunburst-edit-1_1797653767425_eb8aa049.png` | Man, beard, green cardigan, blue shirt | — | | | | | Free |  |
-| Z53 | `openart-gpt-image-2-6-sunburst-edit-1_1797653769004_b4da82a4.png` | Older woman, silver-blonde hair, navy blazer, brooch | **Mrs. Becker** | Keystone Foods | Operations manager | Westbridge: Commerce Park | upload pending | **Level 11** | Upload copy `Portrait Uploads/customer_becker.png` |
+| Z53 | `openart-gpt-image-2-6-sunburst-edit-1_1797653769004_b4da82a4.png` | Older woman, silver-blonde hair, navy blazer, brooch | **Mrs. Becker** | Keystone Foods | Operations manager | Westbridge: Commerce Park | `rbxassetid://87782083957068` (moderation not yet confirmed) | **Level 11** | Upload copy `Portrait Uploads/customer_becker.png` |
 | Z54 | `openart-image_1797653531303_d15aeb4d_1797653531413_d639f1f6.png` | Woman, dark shoulder-length hair, cream cardigan | — | | | | | Free |  |
