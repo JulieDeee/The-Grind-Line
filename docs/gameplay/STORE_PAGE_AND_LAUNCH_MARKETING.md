@@ -70,7 +70,25 @@ ownership and an upgraded lifestyle.
 | **Four pillars** | **The call:** customers phone you with real jobs. **The career:** skills, pro equipment, the academy, certifications. **The business:** your own company, staff and contracts. **The life:** your look, your home, your ride |
 | **Voice** | Plain, warm and confident. Short sentences. Talk about what the player does, never "the best" or "the #1" |
 | **Never** | Free Robux. Guarantees. Countdowns. Real brands. Other games' names. Claims about earnings in the real world |
-| **Look** | Realistic small-town America at golden hour and blue hour. The phone's emerald Grind Line green as the accent. Royal blue second |
+| **Look** | Realistic small-town America at golden hour and blue hour. The phone's emerald Grind Line green as the accent. Royal blue second (values below) |
+
+**The phone's colours** (Department 12, 2026-12-19). They're final once the phone kit's tokens land
+on December 20–23. There's no pink anywhere.
+
+| On the phone | Values | Marketing's use (proposed) |
+|---|---|---|
+| Grind Line emerald (icon gradient) | `#3DDC97` → `#04805A` | The accent: the icon's rim light, thumbnail highlights |
+| Shopping royal blue (icon gradient) | `#4F8FF9` → `#1B3FB5` | Second colour |
+| Shopping banner (royal-blue gradient) | `#4A86F7` → `#2457D6` → `#1A3AA6` | Banners and title cards |
+| Shopping accent text on charcoal | `#7AA2FF` | Blue text or lines on a dark background |
+| Shopping charcoal page | `#1B1C21` → `#121316` | Dark backgrounds: the trailer's title cards, I-C's background if it goes dark |
+| White glyphs and type | `#FFFFFF` | Text |
+
+- **In OpenArt prompts,** name the colour and add its value, for example "emerald green
+  (#3DDC97)". The generator may not match it exactly, so Julie checks the result beside the phone.
+- **Captures:** the game shows the old green (`#10B981`) until the new kit is in, about
+  December 24–31. Captures for the thumbnails and the trailer come after January 8, so they'll
+  show the new colours.
 
 ---
 
@@ -323,4 +341,4 @@ generated text, as the wallpapers were checked.
 - **World Development and T&L:** where Brookhaven and Keystone Foods would be renamed, if Julie
   decides to.
 - **Department 12:** the emerald and royal-blue values, so the icon and thumbnails match the
-  phone.
+  phone. **Received 2026-12-19** (section 2), final after December 20–23.
