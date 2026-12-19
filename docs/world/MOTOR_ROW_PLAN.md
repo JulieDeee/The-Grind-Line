@@ -374,6 +374,9 @@ three dealerships must not look alike.
   driver takes (`lune run motor-row-economy enter | leave | in | out | show | showout | prep |
   prepout [which] [pickup]`, two to five minutes a move; run the modes side by side);
   `economy-proposal.luau` draws picture 26
+- `tools/westbridge-plan/em-access-studio.luau`: Economy Motors' staff reach (`[Economy Motors staff]`),
+  the wheelchair routes to the pavilion, its low counter, a sales desk, the waiting area, the finance
+  office and the restroom, and the workstations by kind (Studio, against the built site)
 
 ## 12. Construction
 
@@ -1527,6 +1530,9 @@ without it.
 13. the greybox strip, seen in a playtest;
 14. the frontage without it (version 75).
 
+**Approved on the construction report (2026-12-18).** Its requirements for the gameplay to come
+are in section 13.
+
 **Next:** Economy Motors (lot 1), its design proposal (Step 6, below).
 
 **Step 6: Economy Motors, the design proposal** (2026-12-18, for your approval; nothing built).
@@ -1661,3 +1667,99 @@ other space full; 0.8 kept from everything, then the exact swept path):
 - **The work pickup:** in and out of the lot forwards both ways, 1.0 to 1.3 clear; out of the
   display spaces (but the first two) forwards, with up to four shunts; no way out of either prep
   bay.
+
+**Approved for construction (2026-12-18), with your decisions:**
+1. All 13 cars on show and the four customer spaces stay.
+2. The turning area at the east row's far end stays, kept clear.
+3. Cars and SUVs only. Pickups are sold at Commercial Motors.
+4. The salvia, phlox and alyssum stay; no new flower assets.
+5. The 0.7 from the frontage bed (the sedan backing into the west row's first space) is accepted
+   for now, and goes on the list for the driving tests (section 13).
+6. The approved architecture, asset reuse and performance requirements apply.
+**Built (versions 76 and 77, 2026-12-18), for your review:** `EconomyMotors.luau`, in
+`Workspace.Westbridge.MotorRow.EconomyMotors`. Built as approved: the cream pavilion with its
+orange fascia and canopy, the ribbed-metal prep garage with its navy band, the navy pylon, the
+pennant lines, 13 cars on show in two rows, the four customer spaces and the turning area kept
+clear.
+
+**Changed while building (its own work, not yet approved):**
+- **The planting, spaced to the planting budget.** As first planted, the beds and the strip came to
+  395,000 triangles, about twice the 200,000 a business is allowed. The salvia, phlox and alyssum
+  stay, spaced with mulch between (18 clumps); the strip by the walk holds the lighter grass; the
+  hedge is whole. It's now 259,000 (130%), and 184,000 (92%) once the lighter boxwood you approved is
+  imported (LANDSCAPING_STANDARD.md). The plants were also set back and the salvia made a little
+  smaller, so they stay inside their kerbs: as first planted they spilled 0.8 into the first display
+  spaces.
+- **The display cars' paint.** The library's paint function leaves the sedan's and the SUV's plain
+  body panels white, so the builder paints them as Maplewood's traffic does (the library's seven
+  colours; glass, lights and tyres untouched). Transportation & Logistics has been told.
+- **For people to get about** (the access check, below): the welcome desk is shorter (2.4), leaving
+  a wheelchair's way past it to the waiting area; the finance and manager's desks are shorter, so
+  their staff walk round to their chairs; in the staff room the counter and sink stand under the
+  window and the table is moved, so the lockers, the counter and the fridge can be reached; the
+  finance office's filing cabinet is on its east wall.
+- **Bay 1:** the car on the lift is raised to working height (5.2), so staff walk under it to the
+  bay's back; the lift's control box is on the bay's side wall beside the post; and the garage doors
+  run on high-lift tracks, so the open door sits 1.65 above the raised car.
+- **A short tyre shelf built from parts** stands in for the library's tyre rack, which is 14 long
+  and has no room beside a car.
+
+**Workstations (39, for the jobs to come):**
+
+| Future job | Workstations |
+|---|---|
+| Selling | WelcomeDesk 1 (with a low counter), SalesDesk 1–3, WaitingArea, TestDriveStart |
+| The lot | DisplaySpace 1–13 (`Fits` = "Car, SUV"), CustomerSpace 1–4 (4 accessible), TurningArea (kept clear) |
+| The offices | FinanceOffice, SalesManager, Keys (the key cabinet) |
+| Preparing cars | PrepBay 1–2, BayDoor 1–2, VehicleLift, Workbench, HoseReel |
+| The building and lot | Crossing, Walk, Ramp, Restroom (accessible), StaffRoom |
+
+**Checks:**
+- **Clearances as built** (each car's box against everything solid round it): the 13 cars on show
+  stand clear by more than 3, but the first space of each row, 1.0 to 1.5 from the frontage beds'
+  plants; the customer's car 1.0 from the porch's kerb, as planned; the car on the lift 2.0 from
+  each post and 1.65 under the open door. The four flood poles stand where planned, clear of the
+  spaces.
+- **Staff reach** (`em-access-studio.luau`): every one of the 32 workstations and fittings (10
+  workstations, 22 pieces of furniture and equipment), through every door and round every desk.
+- **Wheelchair routes:** from the accessible space's aisle and from Gateway Drive's sidewalk on
+  both sides of the driveway, all 7 places: the porch, inside the doors, the low counter, a sales
+  desk, the waiting area, the finance office and the restroom. No step on the way (the largest rise
+  0.05).
+- **The lights:** 16, none casting shadows: the lot's 4 flood poles, the canopy's downlight, the
+  light over the garage doors, the sales floor 3, the offices 2, the restroom and the staff room 1
+  each, the garage 3. The pylon's panel glows by its material.
+- **Parts:** 1,560, 792 of them in the 15 cars (13 on show, the customer's and the one on the lift).
+  Motor Row 9,302, 93 lights; Westbridge 33,639, 413 lights; none casting shadows.
+- **Performance** (WESTBRIDGE_PERFORMANCE_GUIDE.md): from Gateway Drive 3.13M to 3.14M triangles
+  and 616 to 650 draw calls, most of it the town beyond (Economy Motors itself about 240,000 and 130
+  as first planted, 140,000 less since); the sales floor 528,000 and 303; the prep bay 21,000 and
+  135.
+
+**The purple district line** opposite the lot, across Gateway Drive (x 285 to 361), is off, by the
+procedure agreed for finished sites (version 76).
+
+**Pictures** (`captures/economy-motors/`): 1 from Gateway Drive; 2 from above; 3 the driveway and
+the frontage; 4 the pavilion's front; 5 the accessible space and its aisle; 6 the sales floor; 7 the
+finance office; 8 the accessible restroom; 9 prep bay 1 and the lift; 10 prep bay 2, the detailing
+bay; 11 the staff room.
+
+## 13. Requirements for the gameplay to come
+
+Set as each business is approved. Nothing here is built yet: these are the rules the gameplay
+must keep when it comes, and the checks to make once vehicles can be driven.
+
+**Precision Auto Spa** (approved 2026-12-18):
+- **The pay lanes' queue:** never more cars than fit. Each lane holds two (`QueueCapacity` = 2,
+  `QueueEndX` = 602), so no car waits on Loop East or across its sidewalk; a third waits off site.
+- **The detailing bays:** a car moves into or out of a bay only when the shared aisle is clear.
+- **Which vehicles:** jobs and customers are cars and SUVs only (`Fits` = "Car, SUV"); never a
+  pickup, van or truck.
+
+**Economy Motors** (approved for construction 2026-12-18):
+- **Which vehicles:** cars and SUVs only, on show, in the prep bays and in the customer spaces.
+  Pickups are sold at Commercial Motors.
+- **The turning area** at the east row's far end is never used for parking or display.
+- **For the driving tests:** backing a sedan into the west row's first space (the one nearest the
+  street) came 0.7 from the frontage bed's edge in the simulator, under the usual 0.8. Accepted
+  for now; check it when cars can be driven.

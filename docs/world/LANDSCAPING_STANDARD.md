@@ -230,3 +230,34 @@ lighter boxwood is imported; then these 56 change with all the others (the town 
   SERVICE blade sign. The frontage bed is planted instead.
 - **Its share in its views** (hidden on the player's side only): from Commerce Way 168,000 of
   4.87M triangles and 2 draw calls; over the yard, none (it's all at the front).
+
+## Economy Motors' planting (2026-12-18, versions 76 and 77)
+
+Planted to the approved design, with the salvia, phlox and alyssum the user chose to keep (no new
+flower assets). The boxwood is today's until the lighter boxwood is imported; then these 50 change
+with all the others.
+
+| Plant | Copies | Triangles each | In all |
+|---|---|---|---|
+| `Boxwood` | 50 | 2,996 | 149,800 |
+| `ParkGrassLow` | 25 | 1,494 | 37,350 |
+| `ParkSalvia` | 4 | 4,000 | 16,000 |
+| `ParkPhlox` | 5 | 4,000 | 20,000 |
+| `ParkAlyssum` | 9 | 3,998 | 35,982 |
+| **Planting** | | | **259,132: 130% of the 200,000 budget** |
+| **With the lighter boxwood** (50 × 1,500) | | | **184,332 (92%)** |
+
+- **Where:** the frontage beds either side of the driveway (salvia at the back, phlox, alyssum along
+  the kerb, grass at the ends); the planted strip between the east display row and the walk (the
+  lighter grass, mulch between); and the clipped hedge along Premier Automotive's side, the whole
+  lot line. No trees on the frontage: they'd hide the cars.
+- **Over the budget until the lighter boxwood is imported.** The hedge alone is 149,800, and the
+  flowers are the library's heaviest plants (4,000 a clump). The approved design keeps both, so the
+  rest was spaced instead.
+- **Changed before submitting** (its own planting, not yet approved): as first planted, the beds
+  and the strip came to 394,672 triangles (197%). The flowers are now spaced with mulch between them
+  (18 clumps), and the strip holds the lighter grass only. The plants were also set back and the
+  salvia made a little smaller (0.82), so they stay inside their kerbs: as first planted they spilled
+  0.8 into the first display spaces and 0.6 onto the walk.
+- **Its share in its views** (hidden on the player's side only): from Gateway Drive, as first
+  planted, 393,000 of 3.28M triangles; spaced, the view fell by about 140,000 (3.13M to 3.14M).

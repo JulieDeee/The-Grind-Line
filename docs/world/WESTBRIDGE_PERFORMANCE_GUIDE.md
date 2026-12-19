@@ -84,6 +84,40 @@ same tag.
 
 ## Results
 
+### Motor Row: Economy Motors (2026-12-18, versions 76 and 77)
+
+Read by the Motor Row session in its own playtests (stopped), each view twice, settling 2 seconds
+before each reading; the passes agreed. New in `PerfViews.luau`: Economy Motors from Gateway Drive,
+its sales floor and its prep bay. Read first in version 76 as built, then again in version 77 after
+the planting was spaced to the planting budget (below).
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Economy Motors | 1,560 (768 without its 15 cars) | 16 | 0 |
+| Motor Row in all | 9,302 | 93 | 0 |
+| Westbridge in all | 33,639 | 413 | 0 |
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Economy Motors from Gateway | 3,126,724 to 3,142,714 (3,278,914 as first planted) | 616 to 650 (661) | 17.0M | 712 |
+| Economy Motors sales floor | 527,962 | 303 to 304 | 16.2M | 1,005 to 1,018 |
+| Economy Motors prep bay | 20,869 | 135 | 12.0M | 785 |
+| Auto Spa from the Loop (comparison, version 76) | 705,944 to 706,216 | 164 to 165 | | |
+| Commercial Motors from the Loop (comparison, version 76) | 178,894 | 144 | | |
+
+- **What the Gateway view is made of** (version 76, as first planted; parts hidden on the player's
+  side only, then put back): Economy Motors itself added about 240,000 triangles and 130 draw calls
+  (its 15 cars about 200,000 and 135); the rest is the town beyond it, along Gateway Drive and over
+  the Travel Center. Spacing the planting took about 140,000 off the view.
+- Client memory 3,137 to 3,334 MB in Studio (with the editor): Lua heap 1,017, graphics textures
+  219, physics parts 382 (version 76).
+- 542 lights streamed in, 43 casting shadows, none of them Motor Row's. Economy Motors' parts were
+  all streamed in.
+- About 9 to 21 frames a second in Studio with the editor running. That's not a phone reading.
+- **The shadow pass** is the sun's: the tree lines stay on.
+- **Nothing was changed** to make these readings; the planting was spaced for the planting budget
+  (LANDSCAPING_STANDARD.md), not for a number here.
+
 ### Motor Row: Precision Auto Spa (2026-12-18, version 74)
 
 Read by the Motor Row session in its own playtest (stopped), each view twice, settling 2.5 seconds
