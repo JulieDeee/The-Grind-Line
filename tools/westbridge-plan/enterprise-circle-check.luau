@@ -4,8 +4,9 @@
 -- circle the plan uses (in northbound on the east side, round, out southbound on the west side)
 -- at every steering angle it has, centred on the circle. The script reports how close its body
 -- comes to the outer kerb and how close its inner rear wheel comes to the island, for the circle as
--- drawn (outer radius 24) and as proposed (28). The sedan's and SUV's sizes are planning sizes until
--- Transportation & Logistics gives the new models' (asked for by Dec 21). Planning only.
+-- drawn (outer radius 24) and as proposed (28, built). The sedan and SUV are T&L's new models as
+-- measured (VEHICLE_LIBRARY.md section 16; overhangs split evenly), at the planning turning radii;
+-- until 2026-12-19 this used planning sizes.
 --   lune run tools/westbridge-plan/enterprise-circle-check
 local sim = require("./truck-sim")
 
@@ -18,8 +19,8 @@ local function vehicle(v: any): any
 	return v
 end
 local cars = {
-	vehicle({ key = "sedan", name = "Sedan (planning size)", w = 6.2, fo = 3.1, wb = 9.4, ro = 3.5, ctr = 17.5 }),
-	vehicle({ key = "suv", name = "SUV (planning size)", w = 6.6, fo = 3.2, wb = 9.8, ro = 3.6, ctr = 19 }),
+	vehicle({ key = "sedan", name = "Sedan (measured)", w = 6.4, fo = 2.785, wb = 10.03, ro = 2.785, ctr = 17.5 }),
+	vehicle({ key = "suv", name = "SUV (measured)", w = 7.3, fo = 2.85, wb = 10.10, ro = 2.85, ctr = 19 }),
 	sim.vehicles.van,
 	sim.models.van,
 }

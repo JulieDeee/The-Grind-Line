@@ -214,7 +214,7 @@ opens it by changing its status in `Config/CareerCenters`.
 | Who | Question | By | If not answered |
 |---|---|---|---|
 | Gameplay | What Level 14's career guidance and Level 20's milestone need inside: more desks, a stage, a waiting area? | **Answered Dec 19** | The six desks as drawn, with the attributes and clear floor in section 4 |
-| Transportation & Logistics | The sizes of the new sedan and SUV, for the turning check (the van's 8.7 × 19.7 is known) | Dec 21 | The check uses planning sizes for the car and SUV |
+| Transportation & Logistics | The sizes of the new sedan and SUV, for the turning check (the van's 8.7 × 19.7 is known) | **Answered** (VEHICLE_LIBRARY.md section 16) | Rechecked 2026-12-19 with the measured cars: round the built circle (28) the sedan (15.6 × 6.4) clears the kerb by 4.0 and the island by 3.9, the SUV (15.8 × 7.3) both by 3.5 |
 | Department 12 | The Center added to Westbridge's Maps places once it's built | after Dec 23 | — |
 
 ## 8. The checks
