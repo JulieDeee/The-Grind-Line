@@ -11,7 +11,10 @@ calendar day; launch-day items count from the launch.
 
 **Status: Proposed. Nothing here is approved.**
 - Every product, price and level is Julie's decision.
-- Nothing is made in Creator Hub, Studio or `src/` until she approves it.
+- Nothing is made in Creator Hub, Studio or `src/` until she approves it. No unapproved Robux
+  product or price is built (Julie, 2026-12-19).
+- There's no public launch authorisation yet. Before any launch action, Roblox's current rules
+  for products and purchases are checked again (purchase verification, store page plan 7.2).
 
 ---
 
@@ -46,9 +49,9 @@ calendar day; launch-day items count from the launch.
 
 ## 1. The rules every product passes
 
-**Julie's principle (confirmed 2026-12-19, roadmap section 12):**
+**Julie's principle (confirmed 2026-12-19, roadmap section 12; restated that evening):**
 - players can progress through their careers without spending Robux;
-- premium purchases mainly offer personalization, lifestyle, exclusivity and self-expression.
+- premium purchases are mainly lifestyle customisation, personalisation and cosmetic exclusivity.
 
 **The Robux framework's rules** (`ROBUX_FRAMEWORK.md`):
 1. **Progress isn't for sale.** Robux never changes pay, XP, skills, levels, courses,

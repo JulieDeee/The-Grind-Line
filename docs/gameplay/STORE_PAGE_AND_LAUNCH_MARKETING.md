@@ -36,9 +36,10 @@ ownership and an upgraded lifestyle.
     Moderate rating, and Kids and Select checks on Julie's account. Those include an age check,
     2FA, and either two months of Premium or a refundable 1,000 Robux fee.
   - This has lead time, so it goes on the pre-launch checklist now.
-- **Two names to check before any marketing (section 8):**
-  - **Brookhaven** is also the name of one of Roblox's most-played games.
-  - **Keystone Foods** is the name of a real food company.
+- **The two names are decided (Julie, 2026-12-19, section 8):** the Level 21–30 district
+  Brookhaven is renamed **Cedarbrook**, and Keystone Foods is renamed **Harvest Foods**.
+- **There's no public launch authorisation yet.** The countdown (7.2) starts only when Julie
+  authorises the launch. The five launch requirements stay on the checklist (7.2).
 
 ---
 
@@ -89,13 +90,15 @@ on December 20–23. There's no pink anywhere.
 - **Captures:** the game shows the old green (`#10B981`) until the new kit is in, about
   December 24–31. Captures for the thumbnails and the trailer come once the Levels 1–30 look is
   settled (section 9), so they'll show the new colours.
-- **Characters' portraits:** after a Roblox moderation action on one portrait (2026-12-19), Julie
-  is having every customer and resident portrait redone.
-  - **The current library (`customers/New Customers`) is never used** in a thumbnail, the trailer,
-    the icon or anything else that's uploaded.
-  - T1 and the trailer's first shot show a customer's portrait, so they're captured **only once
-    the new set is in the game**. That's one more step before the thumbnails are final (7.2).
-  - The other thumbnails and shots show no portrait, so they don't wait.
+- **Characters' portraits** (Julie, 2026-12-19 evening, after a Roblox moderation action on one
+  portrait):
+  - **Approved for store images:** Maplewood's existing customer and resident portraits, and the 11
+    new Westbridge portraits, which are uploaded.
+  - **Never used:** the moderated portrait, and any portrait file that isn't already in the game
+    and approved.
+  - T1 and the trailer's first shot are on Oak Ln, so they show a Maplewood customer's call.
+    Executive Development confirms the chosen customer isn't the moderated one before Julie
+    captures it.
 
 ---
 
@@ -175,12 +178,12 @@ all in the game.
 
 | # | The journey | What Julie captures | Edit prompt (before the common text) | Alt text |
 |---|---|---|---|---|
-| **T1** | **Humble beginnings: the call** | Morning on Oak Ln outside the studio. The phone open on an incoming customer call, with the customer's portrait (from the new set only, section 2), the avatar in plain starter clothes | Make it an early golden-hour morning with dew-fresh grass and soft sunbeams between the maple trees. The phone screen stays sharp and bright | A player's phone ringing with a customer's job on a sunny small-town street |
+| **T1** | **Humble beginnings: the call** | Morning on Oak Ln outside the studio. The phone open on an incoming customer call, with an approved Maplewood customer's portrait (never the moderated one, section 2), the avatar in plain starter clothes | Make it an early golden-hour morning with dew-fresh grass and soft sunbeams between the maple trees. The phone screen stays sharp and bright | A player's phone ringing with a customer's job on a sunny small-town street |
 | **T2** | **The first jobs** | Mowing a lawn on Oak Ln with stripes showing, the mower in frame. A dog walk with three dogs passing on the sidewalk in the background, if it can be caught | Bright summer midday, deep green lawn stripes, fresh-cut-grass sparkle in the air | A player mowing a lawn while another walks three dogs past the houses |
 | **T3** | **Career success** | The Pro Pressure Washer cleaning a driveway, a clean stripe through the dirt. Or the Westbridge academy yard with its trucks [check what launches] | Late afternoon, the clean stripe gleaming, water spray catching the sun | A player using a professional pressure washer on a driveway |
 | **T4** | **Business ownership** | The player's own business: its sign, its van, a worker. **Waits for business ownership to be built**. Until then, Motor Row or Commerce Park with a work van | Confident afternoon light on the storefront, the van clean and bright | A player outside their own business with its work van |
 | **T5** | **The upgraded life** | The studio furnished with a full collection (Urban Living). The avatar in the Leather Jacket and Elite Runners, the TV on | Warm evening interior light, cozy lamps, the city glowing through the window | A player relaxing in their furnished home in a new jacket and sneakers |
-| **T6** | **Your empire, with friends** | Three or four friends on Main Street at blue hour, in their best outfits, bike parked. Later: Brookhaven's upscale street, once it's built | Blue-hour sky, shop windows glowing, soft street-light bokeh | Friends together on a lit-up main street at dusk |
+| **T6** | **Your empire, with friends** | Three or four friends on Main Street at blue hour, in their best outfits, bike parked. Later: Cedarbrook's upscale street, once it's built | Blue-hour sky, shop windows glowing, soft street-light bokeh | Friends together on a lit-up main street at dusk |
 
 **Order and testing:**
 - **T1 is the main thumbnail.**
@@ -211,7 +214,7 @@ banner render in 16:9 (scooter doc, 2.1).
 
 | # | Time | Shot | Camera | Caption (optional) |
 |---|---|---|---|---|
-| 1 | 0–3 s | The phone rings in the morning; the customer's portrait (the new set only, section 2) | Close on the phone, the street soft behind | *Answer the call* |
+| 1 | 0–3 s | The phone rings in the morning; an approved Maplewood customer's portrait (section 2) | Close on the phone, the street soft behind | *Answer the call* |
 | 2 | 3–7 s | The avatar steps out of the studio onto Oak Ln and accepts | Follow from behind, low | – |
 | 3 | 7–11 s | Mowing stripes; cut to a three-dog walk | Side tracking; overhead | – |
 | 4 | 11–14 s | Paid: the Wallet line; the level-up card | Close on the phone | *Level up* |
@@ -279,6 +282,20 @@ steps, every other channel below would reach only players aged 16 and over.
 
 ### 7.2 The plan
 
+**There's no public launch authorisation yet** (Julie, 2026-12-19). Nothing in this section starts
+until she gives it.
+
+**The five launch requirements stay on the checklist** (Julie, 2026-12-19). Before any launch
+action, Roblox's current requirements are checked again, because they change:
+
+| Requirement | What it means here | Where |
+|---|---|---|
+| **Audience eligibility** | The Kids and Select checks on Julie's account, and the 16+ trial after launch | 7.1 |
+| **Content ratings** | The full questionnaire, so the game isn't left at "Content May Vary" | 7.1 |
+| **Data deletion** | The saves' keys registered so Roblox's deletion requests are handled | Roadmap's pre-launch item; scooter plan C13 |
+| **Purchase verification** | Each product's real price matches the game's config, and one real purchase is checked in the public game | Monetization proposal, F2 and section 3's cautions |
+| **Referral eligibility** | The referral screens stay off until Roblox's referral system is eligible and working | Scooter doc, section 9 (D1 = A) |
+
 **The launch countdown.** Since 2026-12-19 the launch is a milestone, not a date: it moves if the
 game needs it to. Everything launch-related counts from the day the game goes public (L), so it
 moves with it. Executive Development names L once it's set.
@@ -331,8 +348,8 @@ strongest acquisition tools are inside the game:
 
 | Name | Where | Why it matters | Recommendation (Julie's call) |
 |---|---|---|---|
-| **Brookhaven** | The Level 21–30 district (89 mentions in the repo) | One of Roblox's most-played games has the same name. On the store page it could read as using another game's name to be found, which Roblox's advice warns against | Leave it out of the description, thumbnails, ads and posts. Julie may also want to consider whether the district keeps the name for the public launch; World Development and Gameplay would weigh the cost |
-| **Keystone Foods** | A Westbridge business and its 53-ft trailer livery (57 mentions) | It's also the name of a real food company | Kept out of every marketing image. Julie decides whether the game keeps the name |
+| **Cedarbrook** (was Brookhaven) | The Level 21–30 district | **Decided by Julie, 2026-12-19.** Brookhaven is one of Roblox's most-played games, so it could have read as borrowing its name. A search for a Roblox game called Cedarbrook found none (2026-12-19) | Fine on the store page, in thumbnails and in posts once the district is built and renamed in the game |
+| **Harvest Foods** (was Keystone Foods) | A Westbridge business and its 53-ft trailer livery | **Decided by Julie, 2026-12-19.** For information only: real grocers also use the name, an independent group in the Pacific Northwest, and an Arkansas chain that may have closed. It's a common pair of words, so the risk is low, like Threads | Fine in the game. In marketing, the livery isn't readable up close and the name isn't used as a headline |
 | **Threads** | The clothing shop | Also the name of a well-known social app. A common clothing word, so low risk | Fine in the game. Not used as a headline in ads |
 
 **For every capture:** Marketing checks signs, liveries and plates for real brands and readable
@@ -349,8 +366,8 @@ Marketing brings each one when it's ready, not on a set date.
 | **Early** (it sets when players under 16 can be reached) | The audience route (7.1): the refundable 1,000 Robux fee, or Premium or Plus for two months. Then the questionnaire |
 | **With the monetization proposal** | The brand position, the line and the description draft (sections 2 and 3) |
 | **With the monetization proposal** | The icon concept (I-A, I-B or I-C) |
-| **With Julie's naming decisions** (Executive Development) | Brookhaven and Keystone Foods in marketing (section 8) |
-| **Once the Levels 1–30 look is settled** (and, for T1, once the new portraits are in) | The six thumbnails' scenes. Julie captures and generates them |
+| **Decided 2026-12-19** | Brookhaven becomes Cedarbrook and Keystone Foods becomes Harvest Foods (section 8) |
+| **Once the Levels 1–30 look is settled** | The six thumbnails' scenes. Julie captures and generates them |
 | **L − 7** (7.2) | The Opening Day event, a Roblox group or not, and the update texts |
 | **After launch week** | Whether to spend on Ads Manager, and how much |
 
@@ -366,7 +383,7 @@ Marketing brings each one when it's ready, not on a set date.
   - the captures, the OpenArt images and the trailer recording, at her pace once the Levels 1–30
     look is settled;
   - every Creator Hub step.
-- **World Development and T&L:** where Brookhaven and Keystone Foods would be renamed, if Julie
-  decides to.
+- **World Development and T&L:** the renames to Cedarbrook and Harvest Foods in the game, signs
+  and liveries included, before any capture shows them.
 - **Department 12:** the emerald and royal-blue values, so the icon and thumbnails match the
   phone. **Received 2026-12-19** (section 2), final after December 20–23.
