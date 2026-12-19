@@ -1000,28 +1000,38 @@ reports" below once they arrive.
 
 | What | Owner → for | Needed by | Where it stands |
 |---|---|---|---|
-| D1 Districts: Westbridge's places, area and order, for the phone's Maps and status bar | World Development → Department 12 | **Dec 26** | Not started: `Config/Districts` has only Maplewood |
-| D4 Homes: each home's type and district, for the Home app | Residential Development → Department 12 | **Dec 25** | Not started: one home (the studio) |
-| D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | Not started |
-| D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | Not started. Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval** |
-| D3 Credentials | Gameplay Development (confirm the shape); Transportation & Logistics | No date | Ships with no entries by design; they come with the academy's courses, whose **design needs Julie's approval** |
-| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | Not started. **New names and portraits need Julie's approval** |
+| D1 Districts: Westbridge's places, area and order, for the phone's Maps and status bar | World Development → Department 12 | **Dec 26** | **World Development: ready Dec 22.** Westbridge's four Maps places for Julie on Dec 21; Brookhaven hidden until built |
+| D4 Homes: each home's type and district, for the Home app | Residential Development → Department 12 | **Dec 25** | **Residential: ready Dec 20.** It covers the studio, the only home for January 8 |
+| D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | **Gameplay's fields Dec 20; World's shop paths Dec 24.** World adds one named marker at each business's door (a short Studio slot, Dec 23), because the counters' markers all share one name |
+| D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | **Gameplay: fields Dec 22.** Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval (Dec 23)** |
+| D3 Credentials | Gameplay Development (shape confirmed 2026-12-18); Transportation & Logistics | No date | Gameplay recommends none for January 8. Ships with no entries by design; they come with the academy's courses, whose **design needs Julie's approval** |
+| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | **Gameplay: Dec 30**, for about 9 Westbridge customers. **Names by Dec 21 and about 7 portraits by Dec 27 need Julie** (Parker and Sullivan cover two) |
 | L4 Garage: owning cars and trucks | Transportation & Logistics | Phone ready Dec 22 | Only the bicycle can be owned. **Prices, levels, buying and the next driving phase need Julie's approval** |
-| L7 Inventory: the Commercial equipment tier | Gameplay Development | Phone ready Dec 31 | **Needs Julie's approval** |
-| Level 11 itself: jobs, the level cap above 10 | Gameplay Development | Before any Westbridge play | Not built: `Levels.MAX_LEVEL` is 10; the Level 11 thresholds (1,400 and 1,800 XP) were approved 2026-12-15 |
+| L7 Inventory: the Commercial equipment tier | Gameplay Development | Phone ready Dec 31 | Gameplay recommends **no Commercial tier for January 8** (Julie to confirm by Dec 26) |
+| Level 11 itself: jobs, the level cap above 10 | Gameplay Development | Before any Westbridge play | **Level 11 complete Dec 30; Level 12 Jan 2**, capped at 12 for the playtest. Needs Julie's job list and names by Dec 21, and World Development's Westbridge district entry by Dec 22 |
+| The job spots in Westbridge's buildings | Gameplay Development's list (Dec 21) → World Development marks them (Dec 23–24) | Dec 24 | Each link waits on the one before |
+| Westbridge's streets for the homes | World Development → Residential Development | Dec 26 | Only if the homes go in (Julie, Dec 23) |
+| A way for playtesters to reach Level 11 | Gameplay Development | Dec 23 | Grind Line Test keeps its own saves, so testers start at Level 1, about 2 hours 20 minutes from Westbridge. **A tester-only shortcut needs Julie's OK (Dec 22)** |
 | Field names on the phone's side | Any owner → Department 12 (through Executive Development) | **Jan 3** | Open |
 
 ### Key dates
 
 | Date | What |
 |---|---|
-| Dec 19 | World Development and Gameplay Development start their new focus; the department reports come in |
-| Dec 22 | Garage ready on the phone. **Proposed:** Julie decides the January 8 scope (risk 1) |
-| Dec 25 | D4 homes |
-| Dec 26 | D1 districts and D5 messages |
-| Dec 28 | D2 the call |
-| Dec 30–31 | The phone's Maps, Grind Line, Contacts and Inventory ready |
-| Jan 3 | Last day for field-name changes |
+| Dec 19 | Gameplay sends Julie the Level 11 job inventory; World Development starts the Enterprise Center |
+| Dec 20 | **Julie: the January 8 scope**, the Enterprise Center's name and concept, the D4 fields. D4 and D5's fields in |
+| Dec 21 | **Julie's first approval batch:** the Level 11 jobs, Westbridge customers' names and introductions, the Maps places. Gameplay's job-spot list to World Development |
+| Dec 22 | **Julie:** the tester shortcut, movement validation's timing, the 35 properties; phone readings from this publication. D1 and D2 in; Westbridge's district entry; Garage ready on the phone; Brookhaven blueprint and Residential plan sent for review |
+| Dec 23 | **Julie:** the new-customer bonus, the Brookhaven blueprint, the Westbridge homes plan and whether they're in, buying and moving kept out. Job spots and door markers in (Studio) |
+| Dec 24 | **Julie:** who builds interiors. World's shop paths in |
+| Dec 24–26 | Holidays: code only, no playtests or reviews on Dec 24–25 |
+| Dec 26–27 | **Julie:** Downtown's businesses, the Commercial tier (confirm none), walkers and traffic, the portraits, the Business District's outer walls. Enterprise Center finished; Bridge Square and Market Street; homes' outsides begin |
+| Dec 28–29 | **Julie:** the Level 12 job list, the final pay. Restaurant row; the shops and bank |
+| Dec 30 | Level 11 complete; Westbridge customers in; one-player test. Brookhaven greybox |
+| Dec 31–Jan 1 | Holidays: Level 12 code only |
+| Jan 2 | Level 12 complete; unbuilt sites tidied (**Julie: how they look**); the last phone readings of building |
+| **Jan 3** | **Building stops** (world and homes). Final pay in. Field names frozen. Final performance report |
+| Jan 4 | Two-player test (Julie presses Start); fixes |
 | **Proposed:** Jan 5 | Content freeze: one coordinated save; QA's full checklist and a phone pass |
 | **Proposed:** Jan 6 | The release candidate published to Grind Line Test; Jan 7 for fixes only |
 | Jan 8 | The private playtest |
@@ -1031,10 +1041,11 @@ reports" below once they arrive.
 1. **Levels 11–30 have almost no gameplay yet.** Westbridge has its buildings and workstations,
    but no Level 11 job exists, the level cap is 10, and Brookhaven (Levels 21–30) has no
    buildings at all. Twenty levels of jobs, customers and unlocks in 21 days isn't realistic.
-   **Julie's decision is needed by December 22:** the minimum the playtest must show. A proposal
-   for that decision: Levels 11–15 playable in Westbridge (commercial pickups and deliveries,
-   Westbridge customers, the travel allowance), with Levels 16–30 left for later playtests. No
-   placeholder content either way.
+   **Julie's decision is needed by December 20**, the earliest date any department needs it.
+   Executive Development first proposed Levels 11–15. **The department reports show 11–12 is what's
+   realistic**, and Executive Development now recommends it (see "The recommended scope" below).
+   Level 13 needs vehicle buying, Level 14 the Enterprise Center's courses, and Level 15 the
+   business system, whose department has no session. No placeholder content either way.
 2. **Approvals are the bottleneck.** About ten decisions sit with Julie before content can go in:
    - pay and the new-customer bonus;
    - Westbridge customers' names and portraits;
@@ -1058,9 +1069,9 @@ reports" below once they arrive.
    **The integrated mobile playtest after this publication** should run soon, to find limits
    before more is built. The lighter boxwood is still waiting to be imported.
 6. **Security before higher-value contracts.** The simpler server-side movement validation is
-   required before higher-value commercial contracts (SECURITY_REVIEW.md). If Level 11 pays more
-   than Maplewood, it is needed first. **Proposed:** Gameplay Development schedules it with
-   Level 11.
+   required before higher-value commercial contracts (SECURITY_REVIEW.md). Gameplay Development
+   recommends doing it after the private playtest and before Level 11 reaches the live game, since
+   Grind Line Test is private (**Julie: by December 22**).
 7. **Saved progress past Level 10.** Raising the cap touches every player's saved XP and level.
    This needs a test on Grind Line Test's data before the playtest (QA).
 8. **No sessions for QA, Business Development or Interior Design.**
@@ -1075,5 +1086,92 @@ reports" below once they arrive.
 
 ### Department reports
 
-*(To come: World Development, Gameplay Development and Residential Development, 2026-12-18 and
-19.)*
+Received 2026-12-18. The full reports are in the shared notes folder (`dept-status-world.md`,
+`dept-status-gameplay.md`, `dept-status-residential.md`). None of them changed the place or the
+repository.
+
+| Department | Built and approved | Proposed for January 8 | After January 8 |
+|---|---|---|---|
+| **World Development** | Westbridge: 3 of 6 areas (the Commons and bridge, Commerce Park and the academy, Motor Row). Downtown, the Business District and Westbridge Residential are greybox. Brookhaven: reserved land only | D1 (Dec 22), the shop paths (Dec 24) and the job spots. The Enterprise Center (Dec 26). Downtown's core: Bridge Square, Market Street, Restaurant row, the shops and bank (Dec 26–29). The Business District's first premises, as outer walls with one fitted unit (Jan 2, **at risk**). Brookhaven's blueprint (Dec 22) and a greybox reached by the Eastgate Connector (Dec 30). Unbuilt sites tidied (Jan 2) | Brookhaven's construction (a first area about Jan 20), the office towers, the hotel and the rest of the Business District (Jan 9–16), Westbridge Residential's surroundings, walkers and traffic |
+| **Gameplay Development** | Levels 1–10 (testing still open: real pacing, saving when published, two players, phones). For Level 11, approved so far: the XP thresholds, banked XP, the travel allowance and the introductions' order | **Levels 11 and 12**: about 12 Level 11 job types and 4 bigger Level 12 jobs, for about 9 Westbridge customers, on foot or by bicycle, in Commerce Park, the Commons and part of Motor Row. The cap at Level 12 for the playtest. D5's fields (Dec 20), D2's (Dec 22). A tester-only level shortcut, if approved | Levels 13–30: vehicle buying, courses and credentials, the Commercial tier, businesses and employees, Brookhaven's jobs |
+| **Residential Development** | Maplewood's 12 homes (8 houses, 4 flats): 11 lived in by customers, plus the player's studio. Westbridge Residential: greybox (16 townhomes, 9 small homes, 2 apartment blocks) | D4 (Dec 20). Finished outsides for the townhomes and small homes, with gardens and closed doors, nothing for sale (Dec 26–Jan 2), **only if** Julie approves the plan by Dec 23 | Interiors (Jan 11–29), buying and moving (plan Jan 3; built Jan 11–22 after approval), Brookhaven's homes (February) |
+
+### The recommended scope for January 8 (for Julie's decision by December 20)
+
+From the three reports, Executive Development recommends:
+1. **Gameplay:** Levels 1–10 as today, and **Levels 11 and 12** in Westbridge, capped at 12, with a
+   tester-only shortcut to start at Level 10 or 11. No Commercial tier, credentials, vehicle
+   buying, businesses or employees yet.
+2. **The world:** Westbridge's three built areas, plus the Enterprise Center and Downtown's core,
+   and the Business District's first premises if time allows. **Brookhaven:** an approved blueprint
+   and a greybox only. Unbuilt sites shown as plain lawn behind finished streets.
+3. **Homes:** the studio in the Home app (D4). Westbridge's townhome and small-home outsides only if
+   the plan is approved by December 23. No buying, moving or interiors.
+4. **The phone:** every app ready for Levels 11–30, showing what the departments add (Department
+   12's plan).
+
+**What this means for the Level 30 launch** (section 12): Levels 13–30 and Brookhaven become the
+work for January and February, after the playtest. The launch date isn't set, so nothing is moved.
+
+### Julie's decisions, in date order (from all departments)
+
+| Needed by | Decision | Department's recommendation |
+|---|---|---|
+| **Dec 20** | The January 8 scope (above) | As recommended above |
+| **Dec 20** | The Enterprise Center's name and concept | Keep "Westbridge Enterprise Center" |
+| **Dec 20** | D4: the homes' type and district fields | Approve as proposed |
+| **Dec 21** | The Level 11 job inventory (sent Dec 19) | The deliveries, 3–4 service jobs, event setup, the Spa's car wash |
+| **Dec 21** | About 9 Westbridge customers' names, and the introductions' wording | Plain business names, one contact each |
+| **Dec 21** | Westbridge's four Maps places | As proposed; Brookhaven hidden until built |
+| **Dec 22** | How playtesters reach Level 11 | A tester-only shortcut, never touching real progress |
+| **Dec 22** | Movement validation's timing | After the private playtest, before Level 11 goes live |
+| **Dec 22** | What the "35 purchasable properties" are | Probably Westbridge Residential's homes, with the number of flats set to make 35 (Maplewood's 12 are all lived in) |
+| **Dec 22** | Phone readings after this publication: Motor Row, Commerce Park, the town line | Needed before Downtown's size is set |
+| **Dec 22** | Import the lighter boxwood (File → Import 3D) | Now, so Downtown is planted with it |
+| **Dec 22** | Final looks: Economy Motors, Auto Service, Junction, Town Hall (Premier is approved) | Not blocking |
+| **Dec 23** | The new-customer bonus ($50 and 25 XP, once per customer) | Approve as proposed |
+| **Dec 23** | The Brookhaven blueprint; Maplewood's east tree line | Approve the blueprint; leave Maplewood's edge as it is |
+| **Dec 23** | The Westbridge homes plan, and whether their outsides go in for January 8 | — |
+| **Dec 23** | Keep buying and moving homes out of January 8 | Yes |
+| **Dec 24** | Who builds interiors: start Interior Design, or give the standard to Residential | — |
+| **Dec 26** | Downtown's restaurants, shops and bank: names and identities | — |
+| **Dec 26** | The Commercial tier for January 8 | Not for January 8 |
+| **Dec 26** | Westbridge walkers and traffic | Defer |
+| **Dec 27** | About 7 new customer portraits | — |
+| **Dec 27** | The Business District: outer walls now, or wait for Business Development | Outer walls now |
+| **Dec 27** | The new sedan and SUV (Transportation & Logistics' pictures) | — |
+| **Dec 28** | The Level 12 job list | Multi-stop routes, event tear-down, parcel rounds |
+| **Dec 29** | Final pay per job | Send the job-time screenshot, or play on the model's numbers, marked provisional |
+| **Jan 2** | How unbuilt sites look | Hide the labels and films; plain lawn behind finished streets |
+| After | The housing plan (Jan 3); Brookhaven's homes (by Jan 8); a streaming re-test (Jan 9) | — |
+
+**Proposed (Executive Development):** to keep this manageable, Executive Development sends these as
+**one approval batch each on December 20, 21, 23 and 27**, each with the pictures and one
+recommendation per item.
+
+### Further risks from the reports
+
+- **The build time only just fits.** Gameplay needs 13–15 working days, and there are 13 from
+  December 19 to January 4. This holds only if the December 20–23 approvals come on time: each
+  day's delay costs about a day of Level 12. Residential's outsides lose a day for each day past
+  December 26.
+- **Studio slots, December 21 to January 4:**
+  - World Development needs about 8;
+  - Gameplay needs Dec 23, Dec 28 if necessary, Dec 30 and Jan 3–4;
+  - Residential needs Dec 26 to Jan 2;
+  - Transportation & Logistics needs one straight after this publication.
+
+  Executive Development books them in `next-coordinated-save.md`. Code is written and tested off
+  Studio first.
+- **Phones:** not measured since December 17, before Junction and all of Motor Row (about 12,500
+  more parts). With streaming at 3,000, every phone keeps all of Westbridge loaded. If memory
+  passes about 1,200 MB, Downtown gets smaller (Julie's call). Readings are needed from this
+  publication by December 22.
+- **The Level 11 chain:** the job list, then the spots, then D1 and D5, then the playtest. Each
+  link waits on the one before.
+- **Interiors and the Business District have no owner** (no Interior Design or Business
+  Development session).
+- **`Config/Lifestyle` is shared** by Residential (homes) and Fashion (clothing). They take turns,
+  and the disk copy is checked against Studio after each edit (December 19–20).
+- **Unbuilt areas in the playtest:** greybox blocks and floating labels. Julie decides how they
+  look by January 2.
