@@ -9,8 +9,9 @@
 
 ## 1. Where Department 05 stands today
 
-**Who works on it:** no one yet. Department 05 has no session, so Executive Development keeps this
-plan until Julie decides who takes it (decision 7 below).
+**Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.
+Its starting brief is [DEPARTMENT_05_STARTING_BRIEF.md](DEPARTMENT_05_STARTING_BRIEF.md). Until it starts,
+Executive Development keeps this plan.
 
 **What already exists:**
 
@@ -157,7 +158,7 @@ None of these blocks Level 11 or 12.
 | 4 | Players hiring other players | Later, after the multiplayer tests, or never | Later |
 | 5 | Running costs (rent, fuel, maintenance, insurance) | Stay off until the housing and vehicle economies are set, or design them now | Stay off |
 | 6 | The unlock levels | Keep 15–20 as outlined, or review them after Levels 11 and 12 are played | Review after |
-| 7 | Who takes Department 05 | A Business & Economy session for design work only (no Studio), now; or Executive Development keeps it until Level 12 is playable | A design-only session now |
+| 7 | Who takes Department 05 | A Business & Economy session for design work only (no Studio), now; or Executive Development keeps it until Level 12 is playable | **Decided 2026-12-19:** Julie is starting a Department 05 session |
 
 ## 5. Build order (Proposed; completion-based)
 
