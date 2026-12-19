@@ -67,7 +67,14 @@ Every item below carries one of these labels:
 - **The list:** one list of the five Motor Row managers and the academy's customer, with names, roles, ages, personalities and looks, for her OpenArt portraits. Drafted in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md).
 - **Until the portraits come:** Contacts use initials.
 
-**One approval request** for:
+**Later the same night (Confirmed):**
+- **The customers:** Julie approved all seven customer profiles, including **Ms. Tran** as Westbridge's parks supervisor. She's in the expanded Level 11 inventory. That settles A2, A3 and D of the approval request.
+- **The portraits:** Julie prepares all seven in the soft-3D style. Contacts use initials until each one is uploaded and verified.
+- **The register:** it now keeps the current soft-3D standard (Part 1) apart from the retired photorealistic library (Part 2).
+- **Carry on:** with approved work, without waiting for her remaining decisions. "No publication is authorized at this time."
+- **Reporting:** she confirmed this reporting and coordination approach going forward.
+
+**One approval request** ([APPROVAL_REQUEST_2026-12-19.md](APPROVAL_REQUEST_2026-12-19.md), sent with its pictures) for:
 - the four customer questions;
 - the detached house at 32 × 26 with the corrected lots;
 - Interior Design's four glass-front decisions, with images.

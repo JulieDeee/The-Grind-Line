@@ -6,7 +6,9 @@ One request, as Julie asked, covering:
 - **C.** Interior Design's four glass-front decisions;
 - **E.** how a real Robux purchase gets tested before any publication.
 
-**D** lists the new customers' proposed names for her portraits. Each part gives the recommendation
+**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C and E.
+
+**D** lists the new customers' names for her portraits. Each part gives the recommendation
 first. Nothing here is built, and nothing is published.
 
 ## A. The Level 11 expansion: four customer questions (Gameplay)
@@ -17,8 +19,8 @@ Gameplay is consolidating it into one list with the academy, as Julie asked.
 | # | Question | Recommendation | Why |
 |---|---|---|---|
 | A1 | Bring Level 12's four customers (Ms. Moretti, Mrs. Chen, Ms. Vasquez, Ms. Parker) in at **Level 11**, for their businesses' maintenance work? Their delivery and logistics jobs stay at Level 12 | **Yes** | Her rule keeps maintenance at Level 11, and their businesses have it. Level 12 then brings new work from people the player knows, and it needs no extra customers. **The cost:** their four approved introductions move to Level 11 and need rewording. Gameplay drafts the new wording for her approval |
-| A2 | A **new parks customer** for the Commons, Maple Creek Trail, Motor Row's walk and the boulevard medians, rather than giving them all to Mrs. Bennett? | **Yes** | Calls skip the last caller, so spreading the work keeps calls varied. Mrs. Bennett keeps Town Hall. The proposed customer is Ms. Tran (D7) |
-| A3 | **Five Motor Row managers**, one each for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier? | **Yes** | Five of Motor Row's seven businesses have no customer today. Mr. Dawson and Mr. Delgado already cover the other two. The proposed customers are D1–D5 |
+| A2 ✅ **Approved** | A **new parks customer** for the Commons, Maple Creek Trail, Motor Row's walk and the boulevard medians, rather than giving them all to Mrs. Bennett? | **Yes** | Calls skip the last caller, so spreading the work keeps calls varied. Mrs. Bennett keeps Town Hall. The proposed customer is Ms. Tran (D7) |
+| A3 ✅ **Approved** | **Five Motor Row managers**, one each for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier? | **Yes** | Five of Motor Row's seven businesses have no customer today. Mr. Dawson and Mr. Delgado already cover the other two. The proposed customers are D1–D5 |
 | A4 | Open the **Enterprise Center's grounds** at Level 11 (6 jobs, with a building manager), before the building opens at Levels 14–20? | **Not now** | The list is already well above her 60–85 estimate, and this saves a customer. The grounds can come in when the building opens |
 
 **Already decided by Julie:**
@@ -90,10 +92,10 @@ never a stand-in.
 - **Interior Design's other rules:** it keeps every instance under 512 bytes of attributes and puts
   nothing on the Player.
 
-## D. The new customers' proposed names (for the portraits)
+## D. The new customers' names: ✅ all seven approved (Julie, 2026-12-19, late)
 
 The full profiles (role, age, personality, how they sound on a call, and the proposed look) are in
-[CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md), under "Proposed". The
+[CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md), under "Part 1 → Approved: the seven new customers". The
 style is the current set's: soft 3D, a grey background, 1024 × 1024, head and shoulders.
 
 | # | Customer | Business, role | Age |
@@ -104,7 +106,7 @@ style is the current set's: soft 3D, a grey background, 1024 × 1024, head and s
 | D4 | Ms. Young | Economy Motors, sales manager | about 33 |
 | D5 | Mr. Quinn | Premier Automotive, general manager | about 46 |
 | D6 | Mrs. Ingram | The T&L Academy, facilities manager | about 55 |
-| D7 | Ms. Tran | Westbridge parks supervisor (only if A2 is yes) | about 38 |
+| D7 | Ms. Tran | Westbridge parks supervisor | about 38 |
 
 **On the names:**
 - No surname repeats an existing customer's.
