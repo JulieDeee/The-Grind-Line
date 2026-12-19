@@ -1,48 +1,55 @@
 # Driving regression: can't get out, no gas or brake (2026-12-19)
 
-**Status: ❌ OPEN: the cause is found and fixed in Studio, and the core Studio rows pass. The rest
-of the Studio rows, and your phone, are still to run** (T&L, 51598f9, 2026-12-19; not yet
-published). Found by you in a playtest on 2026-12-19. It isn't yet known whether that was on your
-phone (Grind Line Test version 87) or in Studio, so this retest covers both.
+**Status: ❌ OPEN: the cause is found and fixed in Studio, and the Studio retest as an existing
+player passed.** Still to run:
+- in Studio: the attribute-limit stress test (S2), P6, C6, E7, U6 and U7 on the desktop; the
+  emulator's remaining rows (U4 and U5 are touch-only); and the 2-player run (you press Start);
+- your phone, once you publish the fix.
 
-## The cause and the fix (T&L, 51598f9; QA read the change)
+T&L's fix is 32f3b1f, plus 51598f9 for a second, older bug. Neither is published yet. Found by you
+in a playtest on 2026-12-19. It isn't yet known whether that was on your phone (Grind Line Test
+version 87) or in Studio, so this retest covers both.
 
-- **The cause: "Get out" pressed while reversing.** Getting out holds the stop pedal until the
-  pickup has stopped, then gets you out. It always held the brake. In reverse the brake is the
-  reverse pedal, so the pickup reversed at full reverse speed for good. Then:
-  - it never stopped, so you never got out;
-  - while getting out holds the pedal, your own Gas and Brake are ignored.
-- **T&L reproduced it in Studio before the fix:** reversing, then F. The pickup held reverse for
-  6 seconds and more, and Gas did nothing.
-- **Not new in version 87.** It's been in the code since the pickup first drove (M1, d0d254e,
-  2026-12-18), and only shows when Get out is pressed while backing up.
-- **The fix:** getting out holds the pedal that stops it in the gear it's in (the gas in reverse,
-  the brake in drive). That's one line in DrivingController and a small function in Chassis.
-  - QA checked that the gear only changes after a held stop, so getting out fires first.
-  - There's a new test: from full reverse it stops in under 3 seconds, still in reverse. 313 tests
-    pass, including the pickup's locked handling test.
-  - Nothing else changed: no handling, controls, seats or panel.
-- **QA's two suspects below are ruled out** by T&L in Studio. `[Driving] … in seat 1` printed after
-  every get-in, and at join there was no DrivingController error, with DrivingInputs present.
+## The cause and the fix (T&L, 32f3b1f and 51598f9; QA read both changes)
+
+- **The cause: a full set of player attributes** (32f3b1f).
+  - A player's attributes share 1,024 bytes. Past that, Roblox refuses any new one: "Attribute
+    total payload exceeds 1024 bytes".
+  - Version 87's bike fix (Q-T6, a3cc09c) wrote two new ones, `Driving` and `DrivingSeat`, in the
+    middle of getting in: after you were seated and jumping was switched off, but before the
+    pickup was unparked and your screen got its controls.
+  - On a well-used save (skills, equipped tools, phone settings, clothing notes), that write is
+    refused, so getting in stops halfway. You sit with no Gas, Brake or Get out, and can't jump
+    out: both of your symptoms.
+  - **QA's first suspect was the right place.** QA couldn't see why those two lines would fail;
+    the limit is the reason.
+  - **A blank Studio save hides it,** because it has few attributes. That's why T&L's first retest
+    missed it, and why you asked for the retest to play as an existing player.
+  - **Reproduced in Studio** as an existing player (Level 10, the bike with its basket and
+    panniers, every Professional tool, $5,000). The error was at DrivingService line 531.
+- **The fix:** getting in and out write nothing on the player, as in version 86. Nothing ever read
+  `Driving` or `DrivingSeat`, so they're removed.
+  - The bike's own `Riding` is now set last when you get on, and a refusal can't stop getting on.
+  - 314 tests pass, including one that getting in writes nothing on the player. The pickup's
+    locked handling test still passes.
+- **A second, older bug with the same symptoms** (51598f9). Pressing Get out while reversing held
+  the brake, which in reverse is the reverse pedal, so the pickup reversed for good. It's been
+  there since the pickup first drove (M1). Getting out now holds whichever pedal stops it in its
+  gear. QA checked that the gear only changes after a held stop, so getting out fires first.
+- **Nothing else changed:** no handling, controls, seats or panel.
+- **The same limit affects other departments.** On that save, Inventory's `Equip_` writes (the
+  tools other players see on you) were refused too. T&L has reported it to Executive Development.
+  Every playtest now checks for it (master checklist L3).
 - **Still open: whether your Gas and Brake were literally not on screen.** If so, that isn't
   reproduced. They show in Studio's phone emulator, but only when Roblox reports touch as your
-  main input; a keyboard or controller connected to the phone hides them (since M1). A screenshot
+  main input. A keyboard or controller connected to the phone hides them (since M1). A screenshot
   from your next phone test settles it (row C1).
-- **Transportation & Logistics leads the fix.** QA wrote this retest and records the results.
-- **Nothing here is marked resolved until the Studio retest passes** (your direction): on a
-  desktop, in Studio's phone emulator, and on Studio's 2-player local server. Then your phone, on
-  the next Grind Line Test publication.
-- **Before any publication,** T&L reports the cause, the fix and the Studio results (your
-  direction, 2026-12-19 late).
-- **Your direction:** restore what worked, with no unnecessary changes to the driving mechanics.
-- **The retest plays as a real player with an existing save,** not only a blank Studio profile,
-  and your own save is never put at risk (your direction, 2026-12-19 late).
 
 **What you saw:**
 - you can't get out of the vehicle;
 - when you try to drive, the gas and brake controls are missing.
 
-## What QA found in the code (read only, 2026-12-19; both suspects since ruled out)
+## What QA found in the code (read only, 2026-12-19; the first suspect was the cause)
 
 1. **What changed since version 86.** Only one change in version 87 touches a driving file: the
    bike fix, Q-T6 (a3cc09c). The later changes Studio has (the Studio save copy, the level cap, the
@@ -69,7 +76,17 @@ phone (Grind Line Test version 87) or in Studio, so this retest covers both.
    - The check: the client log right after joining, not after sitting, for an error from
      DrivingController. On your phone that's the Developer Console → Log → Client.
 
-   T&L confirms or rules out both suspects in Studio.
+   **Result:** the first suspect was the cause (through the 1,024-byte limit, above), and the
+   second is ruled out: there was no DrivingController error at join, and DrivingInputs was there.
+
+6. **One more write of the same kind, on the screen itself** (QA, 2026-12-19, after the fix).
+   When the controls start, the screen sets `DrivingRole` on the player
+   (`DrivingController.begin`, line 787). That's before it turns on the controls, and it isn't
+   guarded. The phone reads it to ring as a strip while you drive.
+   - If that write were ever refused, getting in would stop the same way: seated, no controls.
+   - It passed in T&L's existing-player retest, so it isn't failing on that save.
+   - It's still the pattern the fix removes, so S2 below tests it at the limit. QA suggested T&L
+     guard it, or set it after the controls are on.
 
 ## What the retest covers (your list, 2026-12-19 late)
 
@@ -81,7 +98,7 @@ phone (Grind Line Test version 87) or in Studio, so this retest covers both.
 | Steering, acceleration, braking and reversing | C1–C6 |
 | Unexpected steering and sudden direction changes | U1–U7 |
 | Driving while using the phone | F1–F5 |
-| Existing ownership and saved equipment | S1, O1–O4, I1 |
+| Existing ownership and saved equipment | S1, S2 (a full save), O1–O4, I1 |
 | Reset and rejoin | R1–R5 |
 | Multiplayer driving | M1–M8, on Studio's 2-player local server |
 | Physical mobile controls | H1–H5, on your phone |
@@ -147,6 +164,26 @@ phone (Grind Line Test version 87) or in Studio, so this retest covers both.
    - the client log has no error from DrivingController;
    - in Studio, `game.ReplicatedStorage:FindFirstChild("DrivingInputs")` in the client's command
      bar finds the folder. The controls' setup only adds it once it has finished.
+9. **For S2, the attribute-limit stress test** (Studio desktop, one play, after S1). Fill the
+   player's attributes until Roblox refuses a new one.
+   - On the server (Test → the Server view's command bar):
+     ```lua
+     local p = game.Players:GetPlayers()[1]
+     local n = 0
+     while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
+     print("QA fill (server): a new attribute was refused after", n)
+     ```
+   - Then on the screen (the Client view's command bar):
+     ```lua
+     local p = game.Players.LocalPlayer
+     local n = 0
+     while n < 60 and pcall(p.SetAttribute, p, "QAFillC" .. n, "xxxxxxxxxx") do n += 1 end
+     print("QA fill (screen): a new attribute was refused after", n)
+     ```
+   - The cap of 60 (about 1,700 bytes) keeps each loop from running for ever. If one reaches 60,
+     that side doesn't apply the limit: note it.
+   - Stop the play afterwards. The filler attributes aren't saved, and a Studio save is gone when
+     the play stops anyway.
 
 ## The checks
 
@@ -157,6 +194,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | # | Where | Do | Expected |
 |---|---|---|---|
 | S1 | D, Em, 2P | Set up the existing player (before the retest, step 5) | Level 10. The Garage has the bike with the basket and panniers on it. Every Professional tool is owned and equipped. The cash shows. Write it all down for I1 |
+| S2 | D | **The stress test:** with the player's attributes full (before the retest, step 9), spawn the pickup, get in by walking up, drive, get out. Then ride the bike, get off, and wait for a call while driving | Seated with the controls, and out again, every time. The bike gets on and off, with at most one "[Vehicles] … couldn't set Riding" warning. Note whether the call rings as the strip (that needs `DrivingRole`). Copy every other attribute error in the output into Notes: each names a feature that also breaks on a full save, for Executive Development |
 | O1 | all | After the pickup checks, open the Garage | The bike and its basket and panniers are still owned and on |
 | O2 | all | Get into the pickup from the bike (E2), get out, then ride again | The bike still has its basket and panniers, and rides as before |
 | O3 | all | After driving, take a job that uses a Professional tool | The Professional tool comes out, not the Standard one |
@@ -268,34 +306,47 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 |---|---|---|---|
 | I1 | all | At the end, compare with what you wrote down (S1, or before starting on the phone) | Cash, XP, level, stars, the Garage, the Wardrobe and what's equipped unchanged, apart from pay from any job you did. Test vehicles never touch the inventory, the Garage, money or XP |
 | I2 | Ph | Leave and rejoin | The same again after rejoining |
-| I3 | all | The logs (master checklist L1 and L2) | No "exceeds 50 character limit"; "Removed invalid attribute" only for the known names |
+| I3 | all | The logs (master checklist L1, L2 and L3) | No "exceeds 50 character limit"; "Removed invalid attribute" only for the known names; no "Attribute total payload exceeds 1024 bytes" |
 
 ## Results
 
 **Only when every Studio row passes** (desktop, emulator and 2 players) does the regression go to
 "fixed in Studio, waiting for the phone". It's marked resolved only after the phone run too.
 
-**T&L's Studio run, 2026-12-19 evening, with the fix (51598f9).** The emulator was an iPhone 17
-Pro, in landscape. It played on a new Studio save with only the bike given (DEV panel, Level 5),
-not yet as the existing player in S1. Details: T&L's note `tl-driving-regression-results.md`, in
-the shared notes.
+**T&L's Studio runs, 2026-12-19:**
+- **The first run, with 51598f9 only, on a blank Studio save.** It passed, but missed the real
+  cause, because a blank save has few attributes.
+- **The second run, with both fixes (32f3b1f and 51598f9), as the existing player in S1.** The
+  setup: Level 10, the bike with its basket and panniers fitted, every Professional tool, and
+  $5,000, through the DEV panel and the Garage's own Fit.
+- **The emulator:** an iPhone 17 Pro, in landscape.
+- **Studio ran at about 6 frames a second in the background**, so game time ran at a third of real
+  time. That slows everything evenly and changes no result.
+- **A leftover from setting Level 10:** the "Maplewood Professional" card shows, which a real save
+  wouldn't.
+- **Details:** T&L's note `tl-driving-regression-results.md`, in the shared notes.
 
 | Group | Desktop | Emulator | 2 players | Phone (Grind Line Test, version …) | Notes |
 |---|---|---|---|---|---|
-| S1, O1–O4 Ownership | ⏳ | ⏳ | ⏳ | ⏳ | Not run: this play wasn't set up as an existing player |
-| B1–B6 The bicycle | B6 ✅; Ride and Get off ✅; the rest ⏳ | Ride and Get off ✅; the rest ⏳ | ⏳ | ⏳ | B6: "Get out of the vehicle first". After getting out, the bike rode and parked (E2: on the ground, 17 studs off). The Garage's Bring here, Store and Retrieve weren't run |
-| P1–P6 The pickup | P1–P5 ✅; P6 ⏳ | P1 ✅, P5 ✅; the rest ⏳ | ⏳ | ⏳ | P2: still seated with the controls. P5: Maplewood |
-| E1–E7 In and out | E1–E6 ✅; E7 ⏳ | E1, E3, E4, E6 ✅; E2, E5, E7 ⏳ | ⏳ | ⏳ | E6 (the cause): stopped and out within 1 s; on the emulator, by tapping. E5: 5 of 5 |
-| C1–C6 Driving | C2 ✅; C3–C5 ✅ (W, S, D); C6 ⏳ | C1 ✅; C3–C5 ✅ (tapped); C6 ⏳ | ⏳ | ⏳ (C1 with a screenshot) | Emulator: the slider held right turned it 15° in 1.6 s at 10 studs/s. C3 at the limit and C5's parking space weren't named |
-| U1–U7 Unexpected steering | ⏳ | ⏳ | ⏳ | ⏳ | Not run |
-| F1–F5 The phone | ⏳ | ⏳ | ⏳ | ⏳ | Not run |
-| R1–R2 Reset | R1 ✅; R2 ⏳ | ⏳ | ⏳ | ⏳ | R1: the controls went, the pickup parked and was free, back in, driven, out |
+| S1–S2, O1–O4 Ownership | S1 ✅, O1–O4 ✅; S2 ⏳ | ⏳ | ⏳ | ⏳ | O: the bike kept its basket and panniers (capacity 4) through riding, getting in, resetting and riding again. The tools stayed Professional. The outfit stayed at 7 pieces |
+| B1–B6 The bicycle | ✅ | ⏳ (rode and got off on the first run) | ⏳ | ⏳ | Get off: parked upright on the ground. Bring here: parked 5 studs away, on the ground. B6: "Get out of the vehicle first" |
+| P1–P6 The pickup | P1–P5 ✅; P6 ⏳ | P1 ✅, P5 ✅ (first run); the rest ⏳ | ⏳ | ⏳ | The old pickup went when a new one spawned. Sites: Maplewood, LoopWest, the Boulevard |
+| E1–E7 In and out | E1–E6 ✅; E7 ⏳ | E1, E3, E4 ✅; E6 ✅ (first run); E2, E5, E7 ⏳ | ⏳ | ⏳ | E1 failed before the fix, on this save, and passed after. E6: stopped and out within 1 s |
+| C1–C6 Driving | C2–C5 ✅; C6 ⏳ | C1 ✅; C3–C5 ✅ (first run, by tapping); C6 ⏳ | ⏳ | ⏳ (C1 with a screenshot) | Pulled away to 43 studs/s; braked to a stop in a straight line; reversed at 12; out of reverse with Gas, smoothly |
+| U1–U7 Unexpected steering | U1–U3 ✅; U6–U7 ⏳ | ⏳ (U4, U5 are touch-only) | ⏳ | ⏳ | U1: straight, 0.5° in 1.2 s. U2: no spin or snap, upright 0.994 or more. U3: no jump |
+| F1–F5 The phone | ✅ | ⏳ | ⏳ | ⏳ | F3: no change to money. F4: the phone opened with P mid-drive and closed, and the controls still worked |
+| R1–R2 Reset | ✅ | ⏳ | ⏳ | ⏳ | R2: the bike was still owned and fitted. Ride is refused indoors ("Step outside", by design) and works outside |
 | R3–R5 Rejoin | – | – | – | ⏳ | |
 | M1–M8 Multiplayer | – | – | ⏳ | ⏳ | Needs you to press Start |
 | H1–H5 Real touch | – | – | – | ⏳ | |
-| I1–I3 Your save | I1 partly ✅; I3 ✅ | I1 partly ✅ | ⏳ | ⏳ | I1: level and cash unchanged by driving, and no driving code reads or writes the save. The Garage and Wardrobe wait for S1. I3: no driving errors; "Removed invalid attribute" only for the known texts |
+| I1–I3 Your save | I1 ✅; I3 ❌ | ⏳ | ⏳ | ⏳ | I1: Level 10, $5,000 and 1,345 XP at both ends; 13 items owned and 14 slots equipped, unchanged; 7 pieces worn, unchanged. Studio never touched your save. **I3:** no driving errors, but on this save Inventory's `Equip_` writes are refused by the 1,024-byte limit (master checklist L3). That's not a driving error; it's open with Executive Development for every department |
 
-**Next in Studio:** S1 (as an existing player), then the ⏳ Studio rows above, then the 2-player
-run. After that it's "fixed in Studio, waiting for the phone".
+**Next in Studio:**
+1. On the desktop: S2, then P6, C6, E7, U6 and U7.
+2. On the emulator: the rows not yet run there, starting with the touch ones (E6 on this save, U4,
+   U5, F1 and F2).
+3. The 2-player run (you press Start).
+
+After that it's "fixed in Studio, waiting for the phone". I3 waits on L3.
 
 Write the failing row's number and what happened in Notes.

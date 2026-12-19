@@ -33,20 +33,28 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
-## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio, retest partly passed
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio, retest as an existing player passed
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
 - **Transportation & Logistics leads the fix; QA checks it.**
-- **The cause (T&L, 51598f9; QA read the change):** "Get out" pressed while reversing.
-  - Getting out held the brake until the pickup stopped. In reverse, the brake is the reverse
-    pedal, so it reversed for good: you couldn't get out, and your own Gas and Brake were
-    ignored.
-  - It's been in the code since the pickup first drove (M1), so it isn't new in version 87.
-  - The fix holds the pedal that stops it in the gear it's in. Nothing else changed, and 313
-    tests pass.
-  - It's in Studio, listed for the next save, and not yet published.
-- **QA's two suspects** (the bike fix, and the controls failing at join) are ruled out.
+- **The cause (T&L, 32f3b1f; QA read the change): a full set of player attributes.**
+  - A player's attributes share 1,024 bytes, and past that Roblox refuses any new one.
+  - Version 87's bike fix (Q-T6) wrote two new ones in the middle of getting in: after you were
+    seated, before your screen got its controls.
+  - On a well-used save that write is refused, so you sat with no Gas, Brake or Get out and
+    couldn't jump out.
+  - A blank Studio save hides it. That's why the retest now plays as an existing player, as you
+    asked.
+  - The fix: getting in writes nothing on the player, as in version 86. 314 tests pass, with the
+    handling unchanged.
+- **A second, older bug with the same symptoms** (51598f9): Get out pressed while reversing held
+  the reverse pedal, so the pickup reversed for good. Fixed too.
+- **Both fixes are in Studio, listed for the next save, and not yet published.**
+- **QA's first suspect (the bike fix's two lines) was the cause.** The second (the controls
+  failing at join) is ruled out.
+- **The same limit affects other departments:** on that save, Inventory's `Equip_` writes were
+  refused too. It's open with Executive Development, and every playtest now checks L3.
 - **Still open: whether Gas and Brake were literally not on screen.** That isn't reproduced. They
   hide when a keyboard or controller is connected to the phone. A screenshot from your next phone
   test settles it.
@@ -54,42 +62,55 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   existing player (your direction, 2026-12-19 late).
   - **In Studio,** each play is set up through the game's own paths: Level 10, the bike with its
     basket and panniers, every Professional tool, and cash. Gameplay's version 5 start, once it's
-    in Studio, makes it a saved version 5 player.
+    in Studio, makes it a saved version 5 player. S2 also fills the player's attributes to the
+    limit on purpose.
   - **Runs:** a desktop, the phone emulator, and the 2-player local server.
   - **On your phone, on Grind Line Test:** what needs your real save and real touch.
   - **Your own save** is never touched in Studio, and is checked unchanged on the phone.
-- **Before any publication,** T&L reports the cause, the fix and the results. The cause and fix
-  are reported; the results so far are below.
-- **Not resolved until the Studio retest passes** (your direction). T&L's first run passed the
-  core rows, but it wasn't yet set up as an existing player, and several groups weren't run. Then
-  the phone run on the next Grind Line Test publication closes it.
+- **Before any publication,** T&L reports the cause, the fix and the results. All three are now
+  reported.
+- **Not resolved until the Studio retest passes** (your direction). The desktop run as an existing
+  player passed every group it covered. Still to run in Studio:
+  - S2, P6, C6, E7, U6 and U7 on the desktop;
+  - the emulator's remaining rows;
+  - the 2-player run (you press Start).
+
+  Then the phone run on the next Grind Line Test publication closes it.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
 | Item | Desktop | Emulator | 2 players | Your phone |
 |---|---|---|---|---|
-| Existing ownership and equipment (S1, O1–O4) | ⏳ | ⏳ | ⏳ | ⏳ |
-| The bicycle: ride, bring, store, retrieve (B1–B6) | partly ✅ (B6; ride and get off) | partly ✅ (ride and get off) | ⏳ | ⏳ |
+| Existing ownership and equipment (S1–S2, O1–O4) | ✅ S1, O1–O4; S2 ⏳ | ⏳ | ⏳ | ⏳ |
+| The bicycle: ride, bring, store, retrieve (B1–B6) | ✅ | ⏳ | ⏳ | ⏳ |
 | The pickup: spawn, reset, remove, sites (P1–P6) | ✅ P1–P5; P6 ⏳ | partly ✅ (P1, P5) | ⏳ | ⏳ |
-| Getting in and out, with the cause (E1–E7) | ✅ E1–E6; E7 ⏳ | partly ✅ (E1, E3, E4, E6) | ⏳ | ⏳ |
+| Getting in and out, with the causes (E1–E7) | ✅ E1–E6; E7 ⏳ | partly ✅ (E1, E3, E4, E6) | ⏳ | ⏳ |
 | Steering, gas, brake, reversing (C1–C6) | ✅ C2–C5; C6 ⏳ | ✅ C1, C3–C5; C6 ⏳ | ⏳ | ⏳ |
-| Unexpected steering, sudden direction changes (U1–U7) | ⏳ | ⏳ | ⏳ | ⏳ |
-| Driving while using the phone (F1–F5) | ⏳ | ⏳ | ⏳ | ⏳ |
-| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1; R2 ⏳ | ⏳ | ⏳ | ⏳ |
+| Unexpected steering, sudden direction changes (U1–U7) | ✅ U1–U3; U6–U7 ⏳ | ⏳ | ⏳ | ⏳ |
+| Driving while using the phone (F1–F5) | ✅ | ⏳ | ⏳ | ⏳ |
+| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1–R2 | ⏳ | ⏳ | ⏳ |
 | Multiplayer driving (M1–M8) | – | – | ⏳ | ⏳ |
 | Real touch on your phone (H1–H5) | – | – | – | ⏳ |
-| Your save kept safe (I1–I3) | partly ✅ (level, cash, logs) | partly ✅ (level, cash) | ⏳ | ⏳ |
+| Your save kept safe (I1–I3) | ✅ I1; ❌ I3 (L3: Inventory's `Equip_`, not driving) | ⏳ | ⏳ | ⏳ |
 
-## Every playtest, in Studio or published: the two log checks (from 2026-12-19)
+## Every playtest, in Studio or published: the three log checks (from 2026-12-19)
 
 Roblox now refuses any attribute string over 50 characters, on every instance (found by Fashion,
 2026-12-19; it's what broke clothing in Part R). Setting a longer one throws an error, and a longer
-one saved in the place is removed when the game loads. Every playtest from now on checks both:
+one saved in the place is removed when the game loads.
+
+All of an instance's attributes together may also hold only 1,024 bytes, about each name plus its
+value plus 10. Past that, Roblox refuses any new one (found by T&L, 2026-12-19; it's what broke
+getting into the pickup). A player with a well-used save is already near it. A refused write in
+the middle of a step stops that step there.
+
+Every playtest from now on checks all three:
 
 | # | Check | Where to look | Expected |
 |---|---|---|---|
 | L1 | No "exceeds 50 character limit" errors | Studio: the Output window, for the whole playtest. Published or on a phone: the Developer Console (`/console` in chat) → Log, both Server and Client | None |
 | L2 | No "Removed invalid attribute" warnings | Studio: the Output window as Play starts. Published or on a phone: the Developer Console → Log → Server | None |
+| L3 | No "Attribute total payload exceeds 1024 bytes" errors | The same places as L1, for the whole playtest. Studio checks need an existing player's setup: a blank Studio save is far below the limit and hides it | None. **Known, 2026-12-19:** on T&L's existing-player save, Inventory's `Equip_` writes were refused (the tools other players see on you). That's open with Executive Development for every department |
 
 - Each result says which build it was, and whether it was Studio or published.
 - A line that does appear is copied whole into the notes: it names the attribute.

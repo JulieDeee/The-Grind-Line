@@ -120,9 +120,13 @@ These are the checks QA expects are most likely to fail:
    1 in the readings sheet (section 11).
 3. **J-L3. Textures.** Look at your furniture and clothing (5.7).
    - **Good:** every texture appears within a few seconds. Nothing stays grey or blank.
-4. **J-L4. The log checks** (master checklist L1 and L2). Open the Developer Console (`/console`
-   in chat) and its Log. Look at the Server log, then the Client log, using the search box for
-   `50 character` and then `Removed invalid attribute`.
+4. **J-L4. The log checks** (master checklist L1, L2 and L3). Open the Developer Console
+   (`/console` in chat) and its Log. Look at the Server log, then the Client log, using the search
+   box for `50 character`, then `Removed invalid attribute`, then `1024 bytes`.
+   - **L3:** "Attribute total payload exceeds 1024 bytes" is a finding wherever it appears:
+     screenshot it. Your real save is the fullest one there is, so this check matters most on your
+     phone. On version 87 it's expected when you get into the pickup (the driving regression, fixed
+     in Studio).
    - **Good on version 87:**
      - **L1:** no "exceeds 50 character limit" at all. Any line is a finding: screenshot it.
      - **L2:** "Removed invalid attribute" lines are expected for these names only, which their
@@ -379,14 +383,16 @@ The bike's steering was checked on the ride (T4). This section is the work picku
 panel, and the bike beside it (Q-T6). Come here on the bike. Your account is on the testers' list,
 so **Drive test** shows at the top right. If it doesn't, note that and skip V1 to V6.
 
-**Open regression (2026-12-19):** on version 87, tapping Get out **while reversing** leaves the
-pickup reversing for good, with your Gas and Brake ignored and no way out. Its fix is in Studio,
-not yet published, and has its own retest:
-[DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md). On version 87:
-- stop fully before tapping Get out;
-- if it happens anyway, use the Roblox menu → Reset Character to get out;
-- if Gas and Brake are ever not on screen at all, take a screenshot, and note whether a keyboard
-  or controller is connected.
+**Open regression (2026-12-19): on version 87, skip V1 to V6.** Getting into the pickup on a
+well-used save like yours stops halfway, leaving you seated with no Gas, Brake or Get out. A
+player's attributes have run out of room (1,024 bytes), so a new one written while getting in is
+refused. Tapping Get out while reversing does the same.
+- **Both are fixed in Studio, not yet published,** with their own retest:
+  [DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md).
+- **If you do get in on version 87:** use the Roblox menu → Reset Character to get out.
+- **Run V1 to V6 again once the fix is published.** Stop fully before tapping Get out.
+- **If Gas and Brake are ever not on screen at all,** take a screenshot, and note whether a
+  keyboard or controller is connected.
 
 1. **V1. Spawning, and getting in from the bike** (Q-T6). At the Travel Center's truck parking,
    where the ground is open, tap Drive test → Spawn beside you: Work Pickup. Then ride the bike
@@ -719,8 +725,9 @@ Development) and on your phone, compared with the version 87 runs (REPEAT_ROUTE_
      own save is checked on Grind Line Test. Studio results and phone results come from separate
      saves, and each is reported as one or the other;
    - spawn, the first call, every app opening, no script errors;
-   - the log checks (master checklist L1 and L2): no "Removed invalid attribute" in the Output as
-     Play starts, and no "exceeds 50 character limit" during the playtest;
+   - the log checks (master checklist L1, L2 and L3): no "Removed invalid attribute" in the Output
+     as Play starts, and no "exceeds 50 character limit" or "Attribute total payload exceeds 1024
+     bytes" during the playtest. L3 needs an existing player's setup: a blank Studio save hides it;
    - the new content's Studio checks;
    - PerfViews for any new building.
 4. **A two-player check:** you and a second player, or Studio's two-player test (Part B). Cover

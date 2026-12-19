@@ -157,7 +157,7 @@ test on this build):
 | C5 | While you're in the game, Executive Development shuts down all servers. Finish a job just before | You're sent out. On rejoining, everything is there, including that last job's pay | S5 |
 | C6 | Join on a second device (a computer) while you're in on the phone | The phone says "Your save was opened on another server". Nothing is doubled on either device | S2, S4, S5 |
 | C7 | A fresh save: a second account joining for the first time (your son's, or a new one) | It starts at version 6 at Level 1, with nothing set aside | S1 |
-| C8 | The log checks (master checklist L1 and L2), and the server log for "Refusing to use data" or "DataStore error" | None of those lines | S2 |
+| C8 | The log checks (master checklist L1, L2 and L3), and the server log for "Refusing to use data" or "DataStore error" | None of those lines | S2 |
 | C9 | Open the testers' shortcut: a test save at Level 10, then one at Level 11. Then go back to your own save | Each test save opens at its level. Your own save is just as you wrote it down, and the test saves are untouched by it | S3, S4 |
 
 ## Part D: the recovery procedure (written before publishing)
