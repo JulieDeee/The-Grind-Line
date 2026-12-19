@@ -549,6 +549,18 @@ standards agreed with Residential.
   - the detached house keeps a functional dressing room and a double bed in a refined plan (not the
     recommended merge).
 
+**Harvest Foods' emblem** (World, [picture 33](westbridge/33-harvest-foods-emblem.svg), 226e52b).
+The rename leaves the old gold keystone on the navy band, so World proposes a wheat mark in the same
+gold, in all six places. The letters, colours and lighting stay, and so do the stone keystones over
+the office windows (they're architecture).
+
+| Option | What it is | Parts added | Recommendation |
+|---|---|---|---|
+| **A** | A single ear of wheat, 1.1 × 2.9 | 42 | **A**: clearest at sign distance, cleanest beside the serif letters, lightest |
+| **B** | A sheaf of three tied ears, 2.6 × 2.9 (about the keystone's size) | 144 | |
+
+Nothing changes in Studio until Julie picks. World then builds it at its next Studio turn.
+
 **Coming to Julie when ready (nothing to decide yet):**
 - **The Enterprise Center,** for visual review (World).
 - **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
