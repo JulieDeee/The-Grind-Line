@@ -18,6 +18,65 @@ Every item below carries one of these labels:
 
 ## 0. How we work now, and the work list (Julie, 2026-12-19)
 
+### Julie's consolidated response, 2026-12-19 (late): decisions (Confirmed)
+
+"No publication is authorized by this message."
+
+**The Level 11 expansion:** "I am very pleased with the additional job opportunities identified across Westbridge."
+- **One inventory:** Gameplay consolidates Commerce Park, Motor Row, the municipal properties and the CDL Academy, without double-counting. It distinguishes:
+  - unique mechanics;
+  - individual assignments;
+  - confirmed locations;
+  - assignments needing Studio verification;
+  - assignments waiting for vehicle safety.
+- **Big properties** are split into manageable jobs. Her example: Economy Motors' 13 display cars are washed over several smaller jobs, not one.
+- **Mechanics:** existing ones are reused wherever possible.
+
+**Vehicle safety:** develop the rule.
+- It accounts for today's vehicles and for future commercial vans and trucks, without a redesign when commercial driving arrives.
+- Held jobs are released once their areas are verified safe.
+
+**Transportation:**
+- Test obstacles stay as they are.
+- The bike's "returned to the Garage" message is **approved**.
+- Complete the protected driving-label integration and QA's driving regression tests.
+- T&L says when Julie can start the 2-player Studio test.
+
+**The player-data repair:** the separate technical approach is **approved**.
+- The driving and player-data fixes stay publishable apart from Levels 11 and 12.
+- **Because Robux purchases are affected, QA verifies:**
+  - successful purchase acknowledgement;
+  - receipt retry handling;
+  - no duplicate rewards;
+  - no lost purchases;
+  - ownership persistence after rejoining;
+  - recovery if a player disconnects during a transaction;
+  - full-save job completion and settings changes.
+- **Measured data use:** the server and client figures are confirmed after all departments' changes.
+- **New replicated player data** must be reviewed by Gameplay before it's introduced. This is a standing requirement.
+- "Do not simply move excessive data elsewhere without considering replication and performance."
+
+**Fashion:**
+- **Continue:** the avatar investigation and the three repairs.
+- **Players keep their own Roblox appearance** wherever reasonably supported.
+- **Players' own layered clothing:** never removed automatically without an appropriate wardrobe design and her approval.
+- **Verify:** the clothing and accessories actually visible, not just the Wearing indicator.
+- **Avatar Settings:** Julie checks them herself.
+
+**Customer portraits:**
+- **The list:** one list of the five Motor Row managers and the academy's customer, with names, roles, ages, personalities and looks, for her OpenArt portraits. Drafted in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md).
+- **Until the portraits come:** Contacts use initials.
+
+**One approval request** for:
+- the four customer questions;
+- the detached house at 32 × 26 with the corrected lots;
+- Interior Design's four glass-front decisions, with images.
+
+**Coordination:**
+- **Studio:** departments watch Studio availability and claim it themselves.
+- **Safeguards:** keep coordinated access, save protection and the publication safeguards.
+- **Reporting:** only completed work, real blockers and decisions. No repeated reminders or scheduling discussions.
+
 ### Julie's directive, 2026-12-19 (evening): the current decisions (Confirmed)
 
 Julie confirmed these after reviewing the daily briefing, this roadmap, the residential plan, the
