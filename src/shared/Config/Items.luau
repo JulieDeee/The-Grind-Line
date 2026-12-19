@@ -141,8 +141,13 @@ Items.SHOP_CATEGORIES = {
 } :: { { id: Category, name: string } }
 
 local GARDEN_JOBS = { "Gardening", "GroundsGardening", "CenterGardening" }
-local MOW_JOBS = { "LawnMowing", "GroundsMowing" }
 local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
+-- (Level 11) Westbridge's jobs that work like Maplewood's (Config/Jobs `like`) use the same tools.
+local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn" }
+local CAR_JOBS = { "CarWash", "ExteriorDetail" }
+local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows" }
+local BLOWER_JOBS = { "LeafBlowing", "FrontageLeaves" }
+local WASHER_JOBS = { "PressureWashing", "ForecourtWash" }
 
 local function standard(
 	slot: string,
@@ -182,30 +187,24 @@ local LIST: { ItemDef } = {
 	standard(
 		"CarCare",
 		"Standard Car Wash Kit",
-		{ "CarWash" },
+		CAR_JOBS,
 		"SpongeStd",
 		{ "SpongeStd", "ClothStd", "NozzleStd" }
 	),
 	standard("Leash", "Standard Leash", DOG_JOBS),
-	standard(
-		"WindowTools",
-		"Standard Squeegee",
-		{ "WindowCleaning" },
-		"SqueegeeStd",
-		{ "SqueegeeStd", "WasherStd" }
-	),
-	standard("Blower", "Standard Leaf Blower", { "LeafBlowing" }, "BlowerStd"),
+	standard("WindowTools", "Standard Squeegee", WINDOW_JOBS, "SqueegeeStd", { "SqueegeeStd", "WasherStd" }),
+	standard("Blower", "Standard Leaf Blower", BLOWER_JOBS, "BlowerStd"),
 	standard("Vacuum", "Standard Vacuum", { "HouseCleaning", "HomeCleaning" }, "VacuumStd"),
 	standard("Paintbrush", "Standard Paintbrush", { "FencePainting" }, "PaintBrushStd"),
 	standard(
 		"PressureWasher",
 		"Standard Pressure Washer",
-		{ "PressureWashing" },
+		WASHER_JOBS,
 		"WasherGunStd",
 		{ "WasherGunStd", "WasherMachineStd" }
 	),
-	standard("Broom", "Standard Push Broom", { "FloorSweeping" }, "BroomStd"),
-	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup" }, "TrashBag"),
+	standard("Broom", "Standard Push Broom", { "FloorSweeping", "WarehouseSweep" }, "BroomStd"),
+	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup", "YardCleanup" }, "TrashBag"),
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------
 	{
@@ -262,7 +261,7 @@ local LIST: { ItemDef } = {
 		slot = "CarCare",
 		price = 200,
 		requires = { level = 3 },
-		jobs = { "CarWash" },
+		jobs = CAR_JOBS,
 		benefits = {
 			summary = "Wider sponge and cloth, and a rinse that reaches farther.",
 			steps = { Mud = { reach = 4.0 }, Rinse = { reach = 4.6 }, Polish = { reach = 4.0 } },
@@ -352,7 +351,7 @@ local LIST: { ItemDef } = {
 		slot = "WindowTools",
 		price = 250,
 		requires = { level = 5 },
-		jobs = { "WindowCleaning" },
+		jobs = WINDOW_JOBS,
 		benefits = {
 			summary = "Washes and squeegees faster on a wider blade.",
 			steps = { Grime = { reach = 3.0, pace = 8 }, Squeegee = { reach = 3.0, pace = 8 } },
@@ -371,7 +370,7 @@ local LIST: { ItemDef } = {
 		slot = "Blower",
 		price = 350,
 		requires = { level = 6 },
-		jobs = { "LeafBlowing" },
+		jobs = BLOWER_JOBS,
 		benefits = {
 			summary = "Blows a wider path of leaves, faster.",
 			-- Measured in Studio: pace alone gained nothing (a player walking the yard never blows 10
@@ -429,7 +428,7 @@ local LIST: { ItemDef } = {
 		slot = "PressureWasher",
 		price = 600,
 		requires = { level = 9 },
-		jobs = { "PressureWashing" },
+		jobs = WASHER_JOBS,
 		benefits = {
 			summary = "A wider jet with a longer reach, cleaning faster.",
 			steps = { Stain = { reach = 2.2, ahead = 4.2, pace = 4.0 } },

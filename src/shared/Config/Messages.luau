@@ -65,7 +65,8 @@ Messages.KINDS = {
 	Employee = { id = "Employee", name = "Your team", enabled = false, later = "Business ownership" },
 	Supplier = { id = "Supplier", name = "Supplier", enabled = false, later = "Business ownership" },
 	Property = { id = "Property", name = "Property", enabled = false, later = "Private homes" },
-	District = { id = "District", name = "New district", enabled = false, later = "Westbridge (level 11)" },
+	-- (Level 11) Mr. Collins's Westbridge welcome: sent once (MessageState.Milestones), never trimmed.
+	District = { id = "District", name = "New district", enabled = true, keep = true },
 	Achievement = { id = "Achievement", name = "Recognition", enabled = false, later = "Later milestone" },
 	Investment = { id = "Investment", name = "Investment", enabled = false, later = "Later milestone" },
 } :: { [string]: Kind }
@@ -103,6 +104,19 @@ Messages.PLACES = {
 	},
 	-- the Running Club's meeting point (Config/Events)
 	Fountain = { name = "the park fountain", at = { -150, 0.35, -108 }, radius = 18 },
+	-- (Level 11) Westbridge's businesses, at the counter or place their jobs start (their service
+	-- points share one name, so a path can't pick one out). Checked with the first playtest.
+	WestbridgeProduce = { name = "Westbridge Produce", at = { -511, 0.8, -475.5 }, radius = 10 },
+	KeystoneFoods = { name = "Keystone Foods", at = { -541, 0.8, -586.3 }, radius = 10 },
+	CopperSpoon = { name = "The Copper Spoon", at = { -460.5, 0.8, -687.5 }, radius = 10 },
+	SawyerLumber = { name = "Sawyer Lumber", at = { -497, 0.8, -817 }, radius = 10 },
+	StarLaundry = { name = "Star Laundry", at = { -258, 0.8, -485 }, radius = 10 },
+	BrightwaterLinen = { name = "Brightwater Linen", at = { -261.1, 0.8, -603 }, radius = 10 },
+	LakesideEventRentals = { name = "Lakeside Event Rentals", at = { -279.25, 0.8, -706 }, radius = 10 },
+	JunctionFreight = { name = "Junction Freight & Parcel", at = { -224.5, 0.8, -811.2 }, radius = 10 },
+	TownHall = { name = "Westbridge Town Hall", at = { -142.5, 2.6, -478.15 }, radius = 10 },
+	TravelCenter = { name = "the Westbridge Travel Center", at = { 539.5, 0.2, -543 }, radius = 16 },
+	AutoSpa = { name = "Precision Auto Spa", at = { 654, 0.25, -516 }, radius = 12 },
 } :: { [string]: Place }
 
 -- What a message's one button can do:
@@ -149,6 +163,10 @@ Messages.FREQUENCY = {
 	},
 	-- Introductions: once per customer, when the player can first work for them and hasn't met them.
 	intro = { gapSeconds = 300 },
+	-- (Level 11) Westbridge's welcome and introductions (MessageRules.westbridgeDue): one every 3
+	-- minutes from the welcome on; one that waits on a first job is due anyway 20 minutes after
+	-- that customer was introduced. Proposed with the Level 11 build, for the playtest.
+	westbridge = { gapSeconds = 180, fallbackSeconds = 1200 },
 	-- Shop news: each product at most once, never one the player owns; one every 30 min at most, the
 	-- same shop at most once an hour.
 	shop = { gapSeconds = 1800, perShopSeconds = 3600 },

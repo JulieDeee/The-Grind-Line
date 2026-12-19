@@ -39,6 +39,9 @@ export type Outgoing = {
 	button: Button?,
 	key: string, -- what to remember it by in MessageState
 	shop: string?, -- shop news: the Config/Messages SHOPS id (for its own spacing)
+	-- (Level 11) a Westbridge introduction: the customers it introduces (its sender is whoever
+	-- introduces them). Nil: the sender introduces themself, as in Maplewood.
+	about: { string }?,
 }
 
 local MessageRules = {}
@@ -182,6 +185,7 @@ function MessageRules.introsDue(
 	for id, npc in npcs do
 		if
 			texts.INTROS[id]
+			and npc.district == nil -- (Level 11) Westbridge's come through its own chain (westbridgeDue)
 			and not met[id]
 			and state.Intros[id] == nil
 			and level >= npc.levelRequired
@@ -432,6 +436,74 @@ function MessageRules.nextDue(a: DueArgs): Outgoing?
 	return nil
 end
 
+-- (Level 11) What Westbridge's welcome and introductions need to know about the player now.
+export type WestbridgeArgs = {
+	config: any, -- Config/Messages (FREQUENCY)
+	texts: any, -- Config/MessageTexts (WESTBRIDGE_WELCOME, WESTBRIDGE_INTROS)
+	level: number,
+	unlockLevel: number, -- Westbridge's (Config/Districts)
+	known: (npcId: string) -> boolean, -- in Contacts, or introduced
+	jobsDone: (npcId: string) -> number, -- jobs finished for this customer (Contacts)
+	joinedAt: number,
+	now: number,
+	state: State,
+}
+
+-- (Level 11, the system approved 2026-12-19) The Westbridge message due now, if any: Mr. Collins's
+-- welcome once the player reaches Westbridge's level, then one introduction at a time
+-- (FREQUENCY.westbridge.gapSeconds apart), in WESTBRIDGE_INTROS order. One that waits on the
+-- player's first finished job for a customer (`after`) is also due once that customer has been
+-- introduced for fallbackSeconds, so missed or declined calls never stop a player meeting anyone;
+-- while it waits, the ones after it still come. Westbridge's customers call only once introduced
+-- (CallService), and MessageService doesn't hold these during a job.
+function MessageRules.westbridgeDue(a: WestbridgeArgs): Outgoing?
+	local f = a.config.FREQUENCY
+	if a.level < a.unlockLevel or a.state.Started == nil or a.now - a.joinedAt < f.joinQuietSeconds then
+		return nil
+	end
+	local welcome = a.texts.WESTBRIDGE_WELCOME
+	local welcomedAt = a.state.Milestones[welcome.id]
+	if welcomedAt == nil then
+		return {
+			kind = "District",
+			from = welcome.from,
+			text = welcome.text,
+			button = if welcome.button then table.clone(welcome.button) else nil,
+			key = `milestone:{welcome.id}`,
+		}
+	end
+	local w = f.westbridge
+	if since(math.max(a.state.LastIntro or 0, welcomedAt), a.now) < w.gapSeconds then
+		return nil
+	end
+	for _, entry in a.texts.WESTBRIDGE_INTROS do
+		local pending = false
+		for _, id in entry.about do
+			if not a.known(id) then
+				pending = true
+			end
+		end
+		if not pending then
+			continue
+		end
+		if entry.after and a.jobsDone(entry.after) < 1 then
+			local introduced = a.state.Intros[entry.after]
+			if since(if introduced ~= nil then introduced else welcomedAt, a.now) < w.fallbackSeconds then
+				continue -- not yet: the next one may be due
+			end
+		end
+		return {
+			kind = "NewCustomer",
+			from = entry.from,
+			text = entry.text,
+			button = if entry.button then table.clone(entry.button) else nil,
+			key = `intro:{entry.about[1]}`,
+			about = table.clone(entry.about),
+		}
+	end
+	return nil
+end
+
 -- The first inbox when Messages opens: up to two introductions, then a community message or shop
 -- news, at most FREQUENCY.firstInbox in all. Customers already met are marked so they never get an
 -- introduction (MessageService saves `metIntros`).
@@ -476,8 +548,12 @@ function MessageRules.remember(state: State, m: Outgoing, now: number)
 	end
 	state.LastAny = now
 	if m.kind == "NewCustomer" then
-		state.Intros[m.from] = now
+		for _, id in m.about or { m.from } do
+			state.Intros[id] = now
+		end
 		state.LastIntro = now
+	elseif m.kind == "District" then
+		state.Milestones[string.sub(m.key, #"milestone:" + 1)] = now -- (Level 11) once ever
 	elseif m.kind == "Community" then
 		state.Community[string.sub(m.key, #"community:" + 1)] = now
 		state.LastCommunity = now

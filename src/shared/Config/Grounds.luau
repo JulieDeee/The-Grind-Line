@@ -59,6 +59,18 @@ Grounds.PLACES = {
 			},
 		},
 	},
+	-- (Level 11) Sawyer Lumber's yard (Mr. Sawyer): offcuts and scrap along the open yard lane
+	-- (paving top y 0.2), not the rack pad behind it, where the lumber racks stand.
+	["Sawyer Lumber"] = {
+		{
+			name = "Sawyer Lumber yard",
+			coverage = 0.18, -- of about 155 cells: about 28 pieces
+			minSeconds = 30,
+			areas = {
+				{ x0 = -572, x1 = -417, z0 = -870, z1 = -854, y = 0.2 }, -- the yard lane
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 return Grounds

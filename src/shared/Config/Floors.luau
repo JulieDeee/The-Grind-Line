@@ -64,6 +64,14 @@ Floors.PLACES = {
 		areas = { { x0 = 51, x1 = 81.4, z0 = -136.4, z1 = -99.6 } },
 		keepOut = { { x0 = 50, x1 = 54.5, z0 = -116, z1 = -109 } }, -- reception, by the door
 	},
+	-- (Level 11) Junction Freight & Parcel's sort floor (Mr. Hayes), on the green walkway paint
+	-- (y 0.83). The racks, the sorter and the lanes stand on most of it: spots under them are left
+	-- out, so the sweep follows the walkways and the open floor.
+	["Junction Freight & Parcel"] = {
+		y = 0.83,
+		areas = { { x0 = -291, x1 = -227, z0 = -859, z1 = -822 } },
+		keepOut = {},
+	},
 } :: { [string]: Place }
 
 return Floors

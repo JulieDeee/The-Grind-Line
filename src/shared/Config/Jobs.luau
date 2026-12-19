@@ -68,6 +68,7 @@ export type Kind =
 	| "Dust"
 	| "Paint"
 	| "Stain"
+	| "Setup" -- (Level 11) a chair or table set down on its mark (event setup)
 
 -- What the player holds (EquipmentService builds it).
 export type Tool =
@@ -91,6 +92,7 @@ export type Tool =
 	| "Broom"
 	| "Box"
 	| "ShoppingBag"
+	| "Hands" -- (Level 11) nothing held: event setup's chairs and tables are carried by hand
 
 export type Step = {
 	label: string, -- what to do, shown on the job card: "Mow the lawn"
@@ -113,7 +115,8 @@ export type Step = {
 	-- of its dusty furniture.
 	-- "Fence": the pickets and posts of the lot's picket fence (src/kit/Fences.luau), one spot each.
 	-- "Paving": a house's driveway and front walk, or the leaf blowing places (Config/Leaves).
-	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving")?,
+	-- (Level 11) "Layout": the marks of the site's layout (Config/WorkSites), each step its own.
+	surface: ("Car" | "Window" | "Route" | "Yard" | "Room" | "Furniture" | "Fence" | "Paving" | "Layout")?,
 	route: ("Collect" | "Out" | "Extras" | "Back" | "Delivery")?,
 	inOrder: boolean?, -- only the next spot can be cleared (a walk's stops)
 	moveOnLabel: string?, -- the Next step button's text for this step
@@ -1137,5 +1140,293 @@ local Jobs: { [string]: JobDef } = {
 		},
 	},
 }
+-- Level 11: Westbridge (docs/gameplay/LEVEL_11_JOB_INVENTORY.md) --------------------------------
+-- Approved for the build on 2026-12-19; pay and XP stay provisional until the playtest. Pay is
+-- $125 for each minute of work (a delivery's leg counts as work), to the nearest $5; XP about 0.4
+-- for each $1, to the nearest 5. The travel allowance and the new-customer bonus come on top, with
+-- their own XP (Config/Calls). Every job works with the free Standard tools; Professional tools
+-- help as they do in Maplewood (Config/Items). Skill experience follows Maplewood's scale: the
+-- job's XP in its main skills, and some Customer Service.
+
+local function copySteps(steps: { Step }): { Step }
+	local out = {}
+	for i, step in steps do
+		out[i] = table.clone(step)
+	end
+	return out
+end
+
+-- A Westbridge job that works like a Maplewood one (`like`): the same steps, its own numbers.
+local function commercial(base: string, def: { [string]: any }): JobDef
+	local from = Jobs[base]
+	local out = table.clone(def) :: any
+	out.like = base
+	out.unlockLevel = 11
+	out.steps = copySteps(from.steps)
+	out.completionThreshold = from.completionThreshold
+	out.tipFrom = from.tipFrom
+	out.lasting = from.lasting
+	return out :: JobDef
+end
+
+-- A Westbridge delivery: one Standard package from a counter to another counter
+-- (Config/Groceries ORDERS `drops`), tipped for being on time, as Hartwell's are. Carried as a
+-- box, or as Threads' bag with `bag`.
+local function delivery(def: { [string]: any }, bag: boolean?): JobDef
+	local from = if bag then Jobs.ThreadsDelivery else Jobs.HardwareDelivery
+	local out = table.clone(def) :: any
+	out.unlockLevel = 11
+	out.steps = copySteps(from.steps)
+	out.completionThreshold = from.completionThreshold
+	out.tipFrom = from.tipFrom
+	out.lasting = from.lasting
+	out.minSeconds = from.minSeconds -- each trip's own minimum comes from the distance
+	return out :: JobDef
+end
+
+-- A. Deliveries and event setup
+Jobs.MarketRestock = delivery({
+	id = "MarketRestock",
+	displayName = "Market Restock",
+	work = "a produce delivery",
+	done = "the delivery",
+	order = 30,
+	pay = 315,
+	xp = 125,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Westbridge Produce's counter",
+})
+Jobs.DryGoodsRun = delivery({
+	id = "DryGoodsRun",
+	displayName = "Dry Goods Run",
+	work = "a dry goods delivery",
+	done = "the delivery",
+	order = 31,
+	pay = 315,
+	xp = 125,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Keystone Foods' counter",
+})
+Jobs.KitchenSupply = delivery({
+	id = "KitchenSupply",
+	displayName = "Kitchen Supply Run",
+	work = "a kitchen supply run",
+	done = "the delivery",
+	order = 32,
+	pay = 190,
+	xp = 75,
+	skills = { Logistics = 75, CustomerService = 10 },
+	estimatedSeconds = 90,
+	pickupName = "Keystone Foods' counter",
+})
+Jobs.CateringDrop = delivery({
+	id = "CateringDrop",
+	displayName = "Event Catering Drop",
+	work = "a catering drop",
+	done = "the trays",
+	order = 33,
+	pay = 315,
+	xp = 125,
+	skills = { CustomerService = 125, Logistics = 10 },
+	estimatedSeconds = 150,
+	pickupName = "The Copper Spoon's kitchen",
+})
+Jobs.HartwellRestock = delivery({
+	id = "HartwellRestock",
+	displayName = "Hartwell Restock",
+	work = "a hardware restock",
+	done = "the delivery",
+	order = 34,
+	pay = 315,
+	xp = 125,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Sawyer Lumber's checkout",
+})
+Jobs.GarmentCollection = delivery({
+	id = "GarmentCollection",
+	displayName = "Garment Collection",
+	work = "a garment collection",
+	done = "the garments",
+	order = 35,
+	pay = 315,
+	xp = 125,
+	skills = { Cleaning = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Threads' counter",
+}, true)
+Jobs.LinenDelivery = delivery({
+	id = "LinenDelivery",
+	displayName = "Fresh Linen Delivery",
+	work = "a linen delivery",
+	done = "the linen",
+	order = 36,
+	pay = 315,
+	xp = 125,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Brightwater Linen's counter",
+}, true)
+Jobs.ShopParcels = delivery({
+	id = "ShopParcels",
+	displayName = "Shop Parcels",
+	work = "a parcel delivery",
+	done = "the parcels",
+	order = 37,
+	pay = 315,
+	xp = 125,
+	skills = { Logistics = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	pickupName = "Junction Freight's pickup window",
+})
+Jobs.TownHallDocuments = delivery({
+	id = "TownHallDocuments",
+	displayName = "Town Hall Documents",
+	work = "a document run",
+	done = "the papers",
+	order = 38,
+	pay = 250,
+	xp = 100,
+	skills = { Logistics = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	pickupName = "the Community Center's lobby",
+})
+
+-- 10. Event setup (Ms. Parker): the chairs and tables for an event on the Commons, set down on
+-- marks on the event lawn, as flowers are planted on a garden job. They stay set out until the
+-- next event setup (JobService). No tool: carried by hand. Each piece takes a moment to set
+-- down (`pace`), so the time is the setting out, not the walking.
+Jobs.EventSetup = {
+	id = "EventSetup",
+	displayName = "Event Setup",
+	work = "an event setup",
+	done = "the setup",
+	order = 39,
+	unlockLevel = 11,
+	pay = 500,
+	xp = 200,
+	skills = { PropertyMaintenance = 200, CustomerService = 10 },
+	estimatedSeconds = 240,
+	minSeconds = 90,
+	completionThreshold = 0.85,
+	steps = {
+		{
+			label = "Set out the chairs",
+			kind = "Setup",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 2.5,
+			coverage = 1,
+			reach = 2.5,
+			ahead = 0,
+			pace = 0.5, -- a chair every 2 seconds
+			maxPerSecond = 0.75,
+			hint = "Every chair in place earns a bigger tip",
+		},
+		{
+			label = "Set out the tables",
+			kind = "Setup",
+			tool = "Hands",
+			surface = "Layout",
+			cellSize = 5,
+			coverage = 1,
+			reach = 3,
+			ahead = 0,
+			pace = 0.25, -- a table every 4 seconds
+			maxPerSecond = 0.4,
+		},
+	},
+} :: JobDef
+
+-- B. Commercial service jobs: Maplewood's, on commercial sites
+Jobs.StorefrontWindows = commercial("WindowCleaning", {
+	id = "StorefrontWindows",
+	displayName = "Storefront Windows",
+	work = "storefront window cleaning",
+	done = "the windows",
+	order = 40,
+	pay = 315,
+	xp = 125,
+	skills = { Cleaning = 65, PropertyMaintenance = 60, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 60,
+})
+Jobs.FrontageLeaves = commercial("LeafBlowing", {
+	id = "FrontageLeaves",
+	displayName = "Frontage Leaf Clearing",
+	work = "leaf clearing",
+	done = "the frontage",
+	order = 41,
+	pay = 315,
+	xp = 125,
+	skills = { Landscaping = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 40, -- its place's (Config/Leaves)
+})
+Jobs.WarehouseSweep = commercial("FloorSweeping", {
+	id = "WarehouseSweep",
+	displayName = "Warehouse Floor Sweep",
+	work = "a floor sweep",
+	done = "the sort floor",
+	order = 42,
+	pay = 250,
+	xp = 100,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 45,
+})
+Jobs.ForecourtWash = commercial("PressureWashing", {
+	id = "ForecourtWash",
+	displayName = "Forecourt Pressure Wash",
+	work = "pressure washing",
+	done = "the forecourt",
+	order = 43,
+	pay = 375,
+	xp = 150,
+	skills = { PropertyMaintenance = 105, Cleaning = 45, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 90,
+})
+Jobs.ExteriorDetail = commercial("CarWash", {
+	id = "ExteriorDetail",
+	displayName = "Exterior Detail",
+	work = "an exterior detail",
+	done = "the car",
+	order = 44,
+	pay = 315,
+	xp = 125,
+	skills = { AutomotiveCare = 125, CustomerService = 10 },
+	estimatedSeconds = 150,
+	minSeconds = 30,
+})
+
+-- C. (Julie, 2026-12-19: Westbridge mustn't feel like a delivery simulator) More service work that
+-- reuses Maplewood's mechanics as they are, for the approved customers.
+Jobs.YardCleanup = commercial("GroundsCleanup", {
+	id = "YardCleanup",
+	displayName = "Yard Cleanup",
+	work = "a yard cleanup",
+	done = "the yard",
+	order = 45,
+	pay = 250,
+	xp = 100,
+	skills = { Cleaning = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 30, -- its place's (Config/Grounds)
+})
+Jobs.TownHallLawn = commercial("GroundsMowing", {
+	id = "TownHallLawn",
+	displayName = "Town Hall Lawn",
+	work = "lawn mowing",
+	done = "the lawn",
+	order = 46,
+	pay = 440,
+	xp = 175,
+	skills = { Landscaping = 175, CustomerService = 10 },
+	estimatedSeconds = 210, -- about the park's mowing area (Config/WorkSites)
+	minSeconds = 70,
+})
 
 return Jobs

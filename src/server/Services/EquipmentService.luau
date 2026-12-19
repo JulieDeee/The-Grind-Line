@@ -1184,7 +1184,7 @@ local function build(player: Player)
 		pressureWasher(model, root, humanoid, holding.ahead)
 	elseif holding.tool == "TrashBag" then
 		trashBag(model, root, humanoid)
-	else
+	elseif holding.tool ~= "Hands" then -- (Level 11) event setup: nothing held
 		inHand(model, character, holding.tool)
 		if holding.tool == "Brush" then
 			paintCan(model, character) -- (after the brush is welded: the can goes in the other hand)

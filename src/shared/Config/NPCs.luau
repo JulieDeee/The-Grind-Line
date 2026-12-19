@@ -41,6 +41,9 @@ export type NPCDef = {
 	address: string, -- where the job sites are (matches the site parts' Address attribute)
 	district: string?, -- (11.7) Config/Districts; nil: the first district, Maplewood
 	place: string, -- how the phone describes where they are
+	-- (Level 11) The part of their district their business is in, for the travel allowance
+	-- (Config/Calls TRAVEL: "CommercePark", "MotorRow"). Nil: no allowance (Maplewood's customers).
+	area: string?,
 	personality: string, -- for writing their lines; not shown in the game
 	jobs: { string }, -- job ids they want, in the order they'd ask for them
 	levelRequired: number, -- player level before they call
@@ -798,6 +801,384 @@ local NPCs: { [string]: NPCDef } = {
 			PressureWashing = { "The plaza and the benches need a good wash." },
 			GroundsMowing = { "The lawn inside the loop and out by the sidewalk needs mowing." },
 			GroundsCleanup = { "After the weekend there's litter along the paths and round the playground." },
+		},
+	},
+	----------------------------------------------------------------------------------------------
+	-- (Level 11) Westbridge: one contact for each business (docs/gameplay/LEVEL_11_JOB_INVENTORY.md
+	-- section 4; names and roles approved 2026-12-19, two renamed to Julie's existing characters).
+	-- (Julie, 2026-12-19) A customer is only ever "Mr.", "Mrs." or "Ms." and their surname: never a
+	-- first name, never the surname alone, in their name or in anyone's lines.
+	-- They call from Level 11, once introduced (MessageTexts.WESTBRIDGE_INTROS), with no stars
+	-- needed beyond the player's Maplewood record. The portraits are Julie's new set, uploaded
+	-- 2026-12-19 (docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md). No bodies in the town yet
+	-- (Config/Residents).
+	----------------------------------------------------------------------------------------------
+	Ortiz = {
+		id = "Ortiz",
+		displayName = "Mr. Ortiz",
+		portrait = "rbxassetid://136379213647585",
+		kind = "Business",
+		address = "Westbridge Produce",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Westbridge Produce, Commerce Park",
+		personality = "Warehouse manager at Westbridge Produce; an early riser, brisk and fair, proud of fresh produce.",
+		jobs = { "MarketRestock", "FrontageLeaves" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Morning! Mr. Ortiz, Westbridge Produce. Mr. Russo says you're the one for {work}. {need}",
+				"Hi, this is Mr. Ortiz at Westbridge Produce. I need help with {work}. {need}",
+			},
+			returning = {
+				"Mr. Ortiz again. {last} was right on time. {need}",
+				"Good to hear you're free! After {last}, you're my first call. {need}",
+			},
+			regular = {
+				"It's Mr. Ortiz. The trucks are in and I need you. {need}",
+				"Morning, partner! Fresh stock waits for no one. {need}",
+			},
+		},
+		needs = {
+			MarketRestock = {
+				"Maple Market's morning boxes are packed and waiting at our pickup counter.",
+				"Mr. Russo is low on tomatoes and greens. The boxes are at our counter.",
+			},
+			FrontageLeaves = {
+				"The front walk and the forecourt are covered in leaves before the buyers come.",
+			},
+		},
+	},
+	Becker = {
+		id = "Becker",
+		displayName = "Mrs. Becker",
+		portrait = "rbxassetid://111928550106367",
+		kind = "Business",
+		address = "Keystone Foods",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Keystone Foods, Commerce Park",
+		personality = "Operations manager at Keystone Foods; organised and exacting, with a dry sense of humour.",
+		jobs = { "DryGoodsRun", "KitchenSupply", "StorefrontWindows" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Mrs. Becker, Keystone Foods. Mr. Ortiz vouches for you, so let's see about {work}. {need}",
+				"Hello, this is Mrs. Becker at Keystone Foods. I have {work} for you. {need}",
+			},
+			returning = {
+				"Mrs. Becker. {last} went exactly to schedule, which almost never happens. {need}",
+				"You again, and I'm glad. {last} was well done. {need}",
+			},
+			regular = {
+				"Mrs. Becker here. You're on my list of people who get things right. {need}",
+				"It's Mrs. Becker. I'll keep this short, because you'll be quick. {need}",
+			},
+		},
+		needs = {
+			DryGoodsRun = {
+				"Maple Market's order of flour, rice and canned goods is at our will-call counter.",
+			},
+			KitchenSupply = { "The Copper Spoon next door needs their kitchen order before the lunch rush." },
+			StorefrontWindows = {
+				"The office windows out front are streaked, and we have buyers visiting today.",
+			},
+		},
+	},
+	Moretti = { -- (was Ms. Laurent until 2026-12-19: one of Julie's existing characters)
+		id = "Moretti",
+		displayName = "Ms. Moretti",
+		portrait = "rbxassetid://71059082753638",
+		kind = "Business",
+		address = "The Copper Spoon",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "The Copper Spoon, Commerce Park",
+		personality = "Head chef at The Copper Spoon; warm, particular about presentation, always busy.",
+		jobs = { "CateringDrop" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello! Ms. Moretti, head chef at The Copper Spoon. Ms. Parker says you're careful with {work}. {need}",
+				"Hi, this is Ms. Moretti at The Copper Spoon. I need help with {work}. {need}",
+			},
+			returning = {
+				"Ms. Moretti again! {last} arrived looking perfect. {need}",
+				"It's me again. After {last}, I wouldn't trust anyone else with my trays. {need}",
+			},
+			regular = {
+				"Ms. Moretti here, a little out of breath as usual. {need}",
+				"My favourite courier! {need}",
+			},
+		},
+		needs = {
+			CateringDrop = {
+				"The trays for today's event are covered and ready at our kitchen door.",
+				"An afternoon reception needs its trays. Carry them level, please!",
+			},
+		},
+	},
+	Sawyer = {
+		id = "Sawyer",
+		displayName = "Mr. Sawyer",
+		portrait = "rbxassetid://109451657438329",
+		kind = "Business",
+		address = "Sawyer Lumber",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Sawyer Lumber & Building Supply, Commerce Park",
+		personality = "Owner of Sawyer Lumber & Building Supply; a straight-talking tradesman, generous with advice.",
+		jobs = { "HartwellRestock", "YardCleanup" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Mr. Sawyer, of Sawyer Lumber. Mr. Wilson at Hartwell says you're good for {work}. {need}",
+				"Hi, Mr. Sawyer here, Sawyer Lumber. I could use a hand with {work}. {need}",
+			},
+			returning = {
+				"Mr. Sawyer again. {last} was good, honest work. {need}",
+				"Back for more? Good. {last} was done right. {need}",
+			},
+			regular = {
+				"It's Mr. Sawyer. Measure twice, cut once, and call you first. {need}",
+				"Mr. Sawyer here. Got a job with your name on it. {need}",
+			},
+		},
+		needs = {
+			HartwellRestock = { "Hartwell Hardware's restock is boxed up at our checkout." },
+			YardCleanup = { "The yard is full of offcuts and scrap after a big week. It needs picking up." },
+		},
+	},
+	Chen = {
+		id = "Chen",
+		displayName = "Mrs. Chen",
+		portrait = "rbxassetid://73481481813686",
+		kind = "Business",
+		address = "Star Laundry",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Star Laundry, Commerce Park",
+		personality = "Manager at Star Laundry; calm and precise, nothing leaves the plant creased.",
+		jobs = { "GarmentCollection" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello, this is Mrs. Chen at Star Laundry. Miss Harper recommends you for {work}. {need}",
+				"Mrs. Chen, Star Laundry. I have {work} for you. {need}",
+			},
+			returning = {
+				"Mrs. Chen again. {last} came in without a crease. {need}",
+				"Hello again. {last} was handled with care. {need}",
+			},
+			regular = {
+				"Mrs. Chen here. I know my garments are safe with you. {need}",
+				"It's Mrs. Chen. Another collection, if you have time. {need}",
+			},
+		},
+		needs = {
+			GarmentCollection = {
+				"Threads has garments bagged for pressing. Please bring them to our counter.",
+			},
+		},
+	},
+	Vasquez = { -- (was Ms. Sullivan until 2026-12-19: one of Julie's existing characters)
+		id = "Vasquez",
+		displayName = "Ms. Vasquez",
+		portrait = "rbxassetid://114465086556244",
+		kind = "Business",
+		address = "Brightwater Linen",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Brightwater Linen, Commerce Park",
+		personality = "Dispatch lead at Brightwater Linen; friendly and quick, always on the move.",
+		jobs = { "LinenDelivery" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! Ms. Vasquez, dispatch at Brightwater Linen. Mrs. Chen says you're great at {work}. {need}",
+				"Hey there, Ms. Vasquez from Brightwater Linen! We need help with {work}. {need}",
+			},
+			returning = {
+				"Ms. Vasquez again! {last} got there in no time. {need}",
+				"Hi again! After {last}, you're officially on my dispatch board. {need}",
+			},
+			regular = {
+				"It's Ms. Vasquez, on the run as always! {need}",
+				"Hey, it's Ms. Vasquez. Got a minute? {need}",
+			},
+		},
+		needs = {
+			LinenDelivery = {
+				"Fresh tablecloths and towels are folded at our counter for an event today.",
+				"A linen order is waiting at our counter, clean and pressed.",
+			},
+		},
+	},
+	Parker = {
+		id = "Parker",
+		displayName = "Ms. Parker",
+		portrait = "rbxassetid://102089332060133",
+		kind = "Business",
+		address = "Lakeside Event Rentals",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Lakeside Event Rentals, Commerce Park",
+		personality = "Event planner at Lakeside Event Rentals; cheerful and energetic, full of ideas.",
+		jobs = { "EventSetup" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi! I'm Ms. Parker from Lakeside Event Rentals. Mr. Collins says you're a star at {work}. {need}",
+				"Hello! Ms. Parker, event planner at Lakeside. I need help with {work}. {need}",
+			},
+			returning = {
+				"Ms. Parker again! Everyone loved {last}. {need}",
+				"It's me! After {last}, I have so many ideas for you. {need}",
+			},
+			regular = {
+				"Ms. Parker here, with another event! {need}",
+				"Hi, it's Ms. Parker. You make my events look easy. {need}",
+			},
+		},
+		needs = {
+			EventSetup = {
+				"There's an event on the Commons. The chairs and tables need setting out on the lawn.",
+			},
+		},
+	},
+	Hayes = {
+		id = "Hayes",
+		displayName = "Mr. Hayes",
+		portrait = "rbxassetid://73813278289023",
+		kind = "Business",
+		address = "Junction Freight & Parcel",
+		district = "Westbridge",
+		area = "CommercePark",
+		place = "Junction Freight & Parcel, Commerce Park",
+		personality = "Hub supervisor at Junction Freight & Parcel; steady and practical, runs to the minute.",
+		jobs = { "ShopParcels", "WarehouseSweep" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Mr. Hayes, Junction Freight & Parcel. Mr. Cooper says you're reliable with {work}. {need}",
+				"Mr. Hayes here, at the Junction hub. I need someone for {work}. {need}",
+			},
+			returning = {
+				"Mr. Hayes again. {last} was on the minute. {need}",
+				"Mr. Hayes. {last} kept the whole hub on schedule. {need}",
+			},
+			regular = {
+				"Mr. Hayes. Right on time, as always, I hope. {need}",
+				"It's Mr. Hayes. The hub runs better with you. {need}",
+			},
+		},
+		needs = {
+			ShopParcels = { "Spoke & Pedal's parts parcels are at our pickup window." },
+			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
+		},
+	},
+	Bennett = {
+		id = "Bennett",
+		displayName = "Mrs. Bennett",
+		portrait = "rbxassetid://115632929263425",
+		kind = "Community",
+		address = "Westbridge Town Hall",
+		district = "Westbridge",
+		area = "Commons",
+		place = "Westbridge Town Hall, the Commons",
+		personality = "The town clerk at Westbridge Town Hall; courteous and careful, knows everyone in town.",
+		jobs = { "TownHallDocuments", "TownHallLawn" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Good afternoon, this is Mrs. Bennett, the town clerk. Mr. Collins speaks highly of your {work}. {need}",
+				"Hello, Mrs. Bennett at Westbridge Town Hall. I'd be grateful for help with {work}. {need}",
+			},
+			returning = {
+				"Mrs. Bennett again. {last} was handled beautifully. {need}",
+				"Hello again. The mayor noticed {last}. {need}",
+			},
+			regular = {
+				"Mrs. Bennett here. Everyone at Town Hall knows your name now. {need}",
+				"Good day, it's Mrs. Bennett. {need}",
+			},
+		},
+		needs = {
+			TownHallDocuments = {
+				"The Community Center has papers for the council meeting. Please bring them to our reception.",
+			},
+			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
+		},
+	},
+	Dawson = {
+		id = "Dawson",
+		displayName = "Mr. Dawson",
+		portrait = "rbxassetid://108141066703651",
+		kind = "Business",
+		address = "Westbridge Travel Center",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Westbridge Travel Center, Motor Row",
+		personality = "Manager of the Westbridge Travel Center; easygoing, a former long-haul driver.",
+		jobs = { "ForecourtWash" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hey there, Mr. Dawson at the Travel Center. Mr. Hayes says you're good at {work}. {need}",
+				"Howdy, Mr. Dawson here, Westbridge Travel Center. Got some {work} for you. {need}",
+			},
+			returning = {
+				"Mr. Dawson again. {last} looked better than new. {need}",
+				"Hey, it's Mr. Dawson. The drivers noticed {last}. {need}",
+			},
+			regular = {
+				"Mr. Dawson here. Twenty years on the road, and nobody cleans like you. {need}",
+				"It's Mr. Dawson. Pull in when you can. {need}",
+			},
+		},
+		needs = {
+			ForecourtWash = { "The forecourt by the pumps is stained with oil and tyre marks." },
+		},
+	},
+	Delgado = {
+		id = "Delgado",
+		displayName = "Mr. Delgado",
+		portrait = "rbxassetid://120743905155581",
+		kind = "Business",
+		address = "Precision Auto Spa",
+		district = "Westbridge",
+		area = "MotorRow",
+		place = "Precision Auto Spa, Motor Row",
+		personality = "Owner of Precision Auto Spa; a perfectionist about cars, quick to praise good work.",
+		jobs = { "ExteriorDetail" },
+		levelRequired = 11,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Mr. Delgado, Precision Auto Spa. Ms. Shah says you're careful with {work}. {need}",
+				"Hello, this is Mr. Delgado at Precision Auto Spa. I need a hand with {work}. {need}",
+			},
+			returning = {
+				"Mr. Delgado again. {last} was flawless. {need}",
+				"Mr. Delgado. {last}? Beautiful work. {need}",
+			},
+			regular = {
+				"It's Mr. Delgado. Only you get my best customers' cars. {need}",
+				"Mr. Delgado here. A car's waiting, and it deserves you. {need}",
+			},
+		},
+		needs = {
+			ExteriorDetail = { "A customer's car is in detailing bay 1 for a wash, rinse and polish." },
 		},
 	},
 }

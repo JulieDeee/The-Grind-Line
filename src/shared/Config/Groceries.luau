@@ -25,7 +25,23 @@ Groceries.COUNTER = { "MainStreet", "Grocery", "Counter", "PurchasePoint" }
 -- the customer's whole property (one at a time).
 --   * Hartwell Hardware: Mr. Wilson's orders, a taped cardboard box, to a house in Maplewood.
 --   * Threads: Miss Harper's orders, a boutique shopping bag, to a house in Maplewood.
-export type Order = { counter: { string }, carry: string, scale: number, slots: number, slotName: string? }
+--   * (Level 11) Westbridge's businesses: one Standard package from a counter to another shop's
+--     counter (`drops`), most of them from Westbridge to Maplewood. Westbridge's counters are given
+--     as a spot on the floor in front of them (`at`): their service points share one name, so a
+--     path can't pick one out (tools/westbridge-build).
+-- (Level 11) A counter to deliver to: a part under Workspace (its middle, on its floor), or a spot.
+export type Point = { name: string, counter: { string }?, at: { number }? }
+export type Order = {
+	counter: { string }?, -- the pickup: the counter's purchase point under Workspace
+	at: { number }?, -- (Level 11) or a spot on the floor in front of the counter { x, y, z }
+	shelf: { number }?, -- (Level 11) where an `at` counter's package waits { x, y, z }, set on the
+	-- counter top found below it (nil: none shown)
+	carry: string,
+	scale: number,
+	slots: number,
+	slotName: string?,
+	drops: { Point }?, -- (Level 11) delivered to one of these, at random (nil: a house in Maplewood)
+}
 Groceries.ORDERS = {
 	GroceryDelivery = { counter = Groceries.COUNTER, carry = "GroceryBag", scale = 1.2, slots = 1 },
 	HardwareDelivery = {
@@ -71,6 +87,93 @@ Groceries.ORDERS = {
 		scale = 1.3,
 		slots = 6,
 		slotName = "route",
+	},
+	-- (Level 11) Westbridge (docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 2A). Three of each
+	-- can be out at once, so several players can work for one business.
+	MarketRestock = { -- Mr. Ortiz: boxed produce to Maple Market
+		at = { -511, 0.8, -475.5 }, -- Westbridge Produce's order pickup
+		shelf = { -511, 4.25, -480.4 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Maple Market's counter", counter = Groceries.COUNTER } },
+	},
+	DryGoodsRun = { -- Mrs. Becker: dry goods to Maple Market
+		at = { -541, 0.8, -586.3 }, -- Keystone Foods' will-call counter
+		shelf = { -541, 4, -590.8 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "Maple Market's counter", counter = Groceries.COUNTER } },
+	},
+	KitchenSupply = { -- Mrs. Becker: supplies next door to The Copper Spoon's kitchen
+		at = { -541, 0.8, -586.3 },
+		shelf = { -541, 4, -590.8 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = { { name = "The Copper Spoon's receiving door", at = { -460.5, 0.8, -687.5 } } },
+	},
+	CateringDrop = { -- Ms. Moretti: covered trays to Town Hall or the bandstand
+		at = { -460.5, 0.8, -687.5 }, -- The Copper Spoon's receiving
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = {
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{ name = "the bandstand", at = { 110, 2.6, -634 } },
+		},
+	},
+	HartwellRestock = { -- Mr. Sawyer: boxed hardware to Hartwell Hardware
+		at = { -497, 0.8, -817 }, -- Sawyer Lumber's checkout
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = {
+			{
+				name = "Hartwell Hardware's counter",
+				counter = { "MainStreet", "Hardware", "Counter", "PurchasePoint" },
+			},
+		},
+	},
+	GarmentCollection = { -- Mrs. Chen: bagged garments from Threads to the laundry
+		counter = { "MainStreet", "Clothing", "Counter", "PurchasePoint" },
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 3,
+		drops = { { name = "Star Laundry's counter", at = { -258, 0.8, -485 } } },
+	},
+	LinenDelivery = { -- Ms. Vasquez: tablecloths and towels to the Community Center or Town Hall
+		at = { -261.1, 0.8, -603 }, -- Brightwater Linen's counter
+		carry = "ThreadsBag",
+		scale = 1.25,
+		slots = 3,
+		drops = {
+			{
+				name = "the Community Center's lobby",
+				counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+			},
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+		},
+	},
+	ShopParcels = { -- Mr. Hayes: parts parcels to Spoke & Pedal
+		at = { -224.5, 0.8, -811.2 }, -- Junction Freight & Parcel's pickup window
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 3,
+		drops = {
+			{
+				name = "Spoke & Pedal's counter",
+				counter = { "MainStreet", "BikeShop", "Counter", "PurchasePoint" },
+			},
+		},
+	},
+	TownHallDocuments = { -- Mrs. Bennett: papers from the Community Center to Town Hall
+		counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
+		carry = "HartwellBox",
+		scale = 1,
+		slots = 3,
+		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },
 	},
 } :: { [string]: Order }
 

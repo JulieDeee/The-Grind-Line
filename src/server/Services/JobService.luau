@@ -51,6 +51,7 @@
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
@@ -75,6 +76,7 @@ local Gear = require(ReplicatedStorage.Shared.Util.Gear)
 local Grid = require(ReplicatedStorage.Shared.Util.Grid)
 local Steps = require(ReplicatedStorage.Shared.Util.Steps)
 local Windows = require(ReplicatedStorage.Shared.Config.Windows)
+local WorkSites = require(ReplicatedStorage.Shared.Config.WorkSites)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -123,6 +125,8 @@ type Site = {
 	keepOut: { Floors.Area }?, -- a floor: where no dust goes (behind the counter, where the owner works)
 	coverage: number?, -- litter (Config/Grounds): how much of the place gets a spot, instead of the step's
 	minSeconds: number?, -- litter (Config/Grounds): the place's own minimum time
+	car: Model?, -- (Level 11) a car washed where it stands, not a lot's "Car" (Config/WorkSites)
+	layout: { y: number, marks: { WorkSites.Mark } }?, -- (Level 11) event setup's marks
 }
 
 export type Phase = "Travel" | "Working"
@@ -147,6 +151,9 @@ type Job = {
 	siteId: string,
 	phase: Phase,
 	acceptedAt: number,
+	-- (Level 11) from the call (Config/Calls): paid with the job when it's finished, never before
+	travel: number?,
+	newCustomer: { cash: number, xp: number }?,
 	-- Set when the player arrives (Working):
 	startedAt: number?,
 	-- (Milestone 10.1) os.clock() when the last step was done (MetricsService: any wait after it)
@@ -171,6 +178,8 @@ type Job = {
 	handOver: { [number]: number }?,
 	-- Fence painting: the picket or post each spot paints (spot i, pieces[i]).
 	boards: { Instance }?,
+	-- (Level 11) event setup: the piece for each mark (spot index) and the way its front faces
+	setupItems: { [number]: { item: string, facing: Vector3 } }?,
 	-- Grocery deliveries: where the bags go (the name on the job card), the time to beat for the tip and the shortest
 	-- possible trip (seconds from the pickup).
 	dropOff: string?,
@@ -442,6 +451,19 @@ local function findPath(path: { string }): Instance?
 	return at
 end
 
+-- (Level 11) Where a counter is (Config/Groceries): its spot on the floor in front of it, or the
+-- middle of its part, on that part's floor. Nil if the part isn't in the place.
+local function counterPoint(point: { counter: { string }?, at: { number }? }): Vector3?
+	if point.at then
+		return Vector3.new(point.at[1], point.at[2], point.at[3])
+	end
+	local found = if point.counter then findPath(point.counter) else nil
+	if found and found:IsA("BasePart") then
+		return Vector3.new(found.Position.X, found.Position.Y - found.Size.Y / 2, found.Position.Z)
+	end
+	return nil
+end
+
 -- Where the bags are handed over for a drop-off ("Apartment" or a house address): on the ground
 -- just outside the front door, and what the pin calls it. nil if the door isn't in the place.
 local function doorstep(drop: string): (Vector3?, string)
@@ -486,8 +508,8 @@ local slotsByKey: { [string]: { string } } = {}
 -- shop's other jobs aren't held.
 local function addDeliverySites(markers: Folder)
 	for jobId, order in Groceries.ORDERS do
-		local point = findPath(order.counter)
-		if not (point and point:IsA("BasePart")) then
+		local spot = counterPoint(order)
+		if not spot then
 			warn(`[JobService] no counter for {jobId}`)
 			continue
 		end
@@ -499,8 +521,7 @@ local function addDeliverySites(markers: Folder)
 		marker.CanTouch = false
 		marker.Transparency = 1
 		marker.Size = Vector3.new(4, 0.2, 4)
-		local bottom = point.Position.Y - point.Size.Y / 2
-		marker.Position = Vector3.new(point.Position.X, bottom, point.Position.Z)
+		marker.Position = spot
 		marker.Parent = markers
 		counterMarkers[jobId] = marker
 		for _, npc in NPCs do
@@ -824,6 +845,162 @@ local function addWashSites(markers: Folder)
 	end
 end
 
+-- (Level 11) Config/WorkSites: a lawn's invisible markers, or one marker by a car in a bay.
+local function workCar(car: { under: { string }, near: { number } }): Model?
+	local folder = findPath(car.under)
+	local best: Model?, nearest = nil, math.huge
+	for _, model in if folder then folder:GetDescendants() else {} do
+		if model:IsA("Model") and model:GetAttribute("Vehicle") ~= nil then
+			local at = model:GetPivot().Position
+			local d = Vector2.new(at.X - car.near[1], at.Z - car.near[2]).Magnitude
+			if d < nearest then
+				best, nearest = model, d
+			end
+		end
+	end
+	return if nearest < 12 then best else nil
+end
+
+local function addWorkSites(markers: Folder)
+	for _, entry in WorkSites.LIST do
+		local key = `{entry.address}|{entry.jobId}`
+		local wanted = false
+		for _, npc in NPCs do
+			wanted = wanted or (npc.address == entry.address and table.find(npc.jobs, entry.jobId) ~= nil)
+		end
+		if siteByAddress[key] or not wanted or not Jobs[entry.jobId] then
+			continue
+		end
+		local car = if entry.car then workCar(entry.car) else nil
+		if entry.car and not car then
+			warn(`[JobService] no car for {entry.jobId} at {entry.address}`)
+			continue
+		end
+		local parts: { BasePart } = {}
+		local function marker(name: string, size: Vector3, top: Vector3)
+			local m = Instance.new("Part")
+			m.Name = name
+			m.Anchored = true
+			m.CanCollide = false
+			m.CanQuery = false
+			m.CanTouch = false
+			m.Transparency = 1
+			m.Size = size
+			m.Position = top - Vector3.new(0, size.Y / 2, 0)
+			m.Parent = markers
+			table.insert(parts, m)
+		end
+		for i, area in entry.areas or {} do
+			marker(
+				`{entry.jobId} {i}`,
+				Vector3.new(area.x1 - area.x0, 0.2, area.z1 - area.z0),
+				Vector3.new((area.x0 + area.x1) / 2, area.y, (area.z0 + area.z1) / 2)
+			)
+		end
+		if entry.at then
+			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(entry.at[1], entry.at[2], entry.at[3]))
+		end
+		local layout = entry.layout
+		if layout and #layout.marks > 0 then
+			local x, z = 0, 0
+			for _, mark in layout.marks do
+				x += mark.x / #layout.marks
+				z += mark.z / #layout.marks
+			end
+			marker(entry.jobId, Vector3.new(4, 0.2, 4), Vector3.new(x, layout.y, z))
+		end
+		if #parts == 0 then
+			continue
+		end
+		local id = `{entry.address}:{entry.jobId}`
+		sites[id] = {
+			id = id,
+			jobType = entry.jobId,
+			address = entry.address,
+			property = entry.property or entry.address,
+			parts = parts,
+			target = Vector3.zero,
+			car = car,
+			layout = entry.layout,
+		}
+		siteByAddress[key] = id
+	end
+end
+
+-- (Level 11) Event setup's chairs and tables, by site: set out as each mark is done (everyone sees
+-- them), kept once the job is finished until the next setup there, taken away if it isn't. The
+-- event kit's pieces (ServerStorage.GrindLineAssets, tools/westbridge-build/EventKit.luau: each
+-- one's front is -Z of its pivot), else a plain white folding chair.
+local setOut: { [string]: Folder } = {}
+
+local function clearSetOut(siteId: string)
+	local folder = setOut[siteId]
+	if folder then
+		folder:Destroy()
+		setOut[siteId] = nil
+	end
+end
+
+local function plainChair(): Model
+	local chair = Instance.new("Model")
+	local white = Color3.fromRGB(242, 240, 234)
+	local function piece(size: Vector3, at: Vector3)
+		local p = Instance.new("Part")
+		p.Size = size
+		p.CFrame = CFrame.new(at)
+		p.Color = white
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = chair
+	end
+	piece(Vector3.new(1.3, 0.15, 1.3), Vector3.new(0, 1.5, 0)) -- the seat
+	piece(Vector3.new(1.3, 1.4, 0.12), Vector3.new(0, 2.3, 0.6)) -- the back (the front is -Z)
+	for _, leg in { { -0.55, -0.55 }, { 0.55, -0.55 }, { -0.55, 0.55 }, { 0.55, 0.55 } } do
+		piece(Vector3.new(0.12, 1.45, 0.12), Vector3.new(leg[1], 0.725, leg[2]))
+	end
+	return chair
+end
+
+local function setOutPiece(job: Job, index: number)
+	local spec = job.setupItems and job.setupItems[index]
+	local spot = job.spots[index]
+	if not (spec and spot) then
+		return
+	end
+	local folder = setOut[job.siteId]
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = `EventSetup {job.siteId}`
+		folder.Parent = Workspace
+		setOut[job.siteId] = folder
+	end
+	local assets = ServerStorage:FindFirstChild("GrindLineAssets")
+	local source = assets and assets:FindFirstChild(spec.item)
+	local model: Model
+	if source and source:IsA("Model") then
+		model = source:Clone()
+	elseif source and source:IsA("BasePart") then
+		model = Instance.new("Model")
+		source:Clone().Parent = model
+	else
+		model = plainChair()
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+		elseif d:IsA("LuaSourceContainer") or d:IsA("Seat") then
+			d:Destroy()
+		end
+	end
+	model.Name = spec.item
+	model:PivotTo(CFrame.lookAt(spot, spot + spec.facing))
+	local cf, size = model:GetBoundingBox()
+	model:PivotTo(model:GetPivot() + Vector3.new(0, spot.Y - (cf.Position.Y - size.Y / 2), 0))
+	model.Parent = folder
+end
+
 -- Paper lawn bags where the piles were, once the leaves are done: everyone sees them, and they
 -- go after a while.
 local BAGS_STAY = 90
@@ -861,20 +1038,30 @@ local function measureDeliveries()
 			continue -- (a delivery route: timed from its legs)
 		end
 		local drops = {}
-		if jobId == "GroceryDelivery" then
-			table.insert(drops, "Apartment")
-		end
-		for _, address in Groceries.MARKET_ORDERS do
-			table.insert(drops, address)
-		end
-		for _, npc in NPCs do
-			local drop = Groceries.dropOffKind(npc.kind, npc.address)
-			if drop and table.find(npc.jobs, jobId) and not table.find(drops, drop) then
-				table.insert(drops, drop)
+		local counters: { [string]: Vector3 } = {}
+		local order = Groceries.ORDERS[jobId]
+		if order and order.drops then
+			-- (Level 11) another business's counter
+			for _, point in order.drops do
+				counters[point.name] = counterPoint(point)
+				table.insert(drops, point.name)
+			end
+		else
+			if jobId == "GroceryDelivery" then
+				table.insert(drops, "Apartment")
+			end
+			for _, address in Groceries.MARKET_ORDERS do
+				table.insert(drops, address)
+			end
+			for _, npc in NPCs do
+				local drop = Groceries.dropOffKind(npc.kind, npc.address)
+				if drop and table.find(npc.jobs, jobId) and not table.find(drops, drop) then
+					table.insert(drops, drop)
+				end
 			end
 		end
 		for _, drop in drops do
-			local to = doorstep(drop)
+			local to = if order and order.drops then counters[drop] else doorstep(drop)
 			if not to then
 				continue
 			end
@@ -900,19 +1087,44 @@ end
 -- when they pick it up). Loads in the background; dropped if the job has moved on by then.
 local function setOutOrder(player: Player, job: Job)
 	local order = Groceries.ORDERS[job.jobId]
-	local point = order and findPath(order.counter)
-	local counter = point and point.Parent
-	local top = counter and counter:FindFirstChild("Top")
-	if not (order and top and top:IsA("BasePart")) then
+	if not order then
 		return
 	end
-	-- Along the counter (its long side), a different place for each order.
-	local along = if top.Size.X > top.Size.Z then top.CFrame.RightVector else top.CFrame.LookVector
-	local long = math.max(top.Size.X, top.Size.Z)
-	local at = top.Position
-		+ Vector3.new(0, top.Size.Y / 2, 0)
-		+ along * random:NextNumber(-long * 0.35, long * 0.1)
-	local bag = PropService.build(order.carry, CFrame.new(at) * top.CFrame.Rotation, order.scale, nil)
+	local place: CFrame
+	if order.shelf then
+		-- (Level 11) a Westbridge counter: on its top under the spot, a little to one side for each order
+		local shelf = order.shelf
+		local x, z = shelf[1] + random:NextNumber(-1.5, 1.5), shelf[3]
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local ignore: { Instance } = {}
+		for _, other in Players:GetPlayers() do
+			if other.Character then
+				table.insert(ignore, other.Character)
+			end
+		end
+		params.FilterDescendantsInstances = ignore
+		local hit = Workspace:Raycast(Vector3.new(x, shelf[2] + 3, z), Vector3.new(0, -6, 0), params)
+		if not hit then
+			return
+		end
+		place = CFrame.new(hit.Position)
+	else
+		local point = if order.counter then findPath(order.counter) else nil
+		local counter = point and point.Parent
+		local top = counter and counter:FindFirstChild("Top")
+		if not (top and top:IsA("BasePart")) then
+			return
+		end
+		-- Along the counter (its long side), a different place for each order.
+		local along = if top.Size.X > top.Size.Z then top.CFrame.RightVector else top.CFrame.LookVector
+		local long = math.max(top.Size.X, top.Size.Z)
+		local at = top.Position
+			+ Vector3.new(0, top.Size.Y / 2, 0)
+			+ along * random:NextNumber(-long * 0.35, long * 0.1)
+		place = CFrame.new(at) * top.CFrame.Rotation
+	end
+	local bag = PropService.build(order.carry, place, order.scale, nil)
 	if not bag then
 		return
 	elseif jobs[player] ~= job or job.phase ~= "Travel" then
@@ -1016,6 +1228,7 @@ local function scanSites()
 	addGroundsSites(markers)
 	addFenceSites()
 	addWashSites(markers)
+	addWorkSites(markers)
 	-- The pin goes on the site's first part (SitePart 1), not between parts: two garden beds
 	-- can be far apart, and a pin between them would be too far from either to count as there.
 	for _, site in sites do
@@ -1147,6 +1360,9 @@ end
 
 -- The car parked at a car-wash site (PropService puts it in the lot when the server starts).
 local function carAt(site: Site): Model?
+	if site.car then
+		return if site.car.Parent then site.car else nil
+	end
 	local lot = site.parts[1] and site.parts[1].Parent
 	local car = lot and lot:FindFirstChild("Car")
 	return if car and car:IsA("Model") then car else nil
@@ -1163,8 +1379,9 @@ local function layoutCarSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vect
 	end
 	local cf, size = car:GetBoundingBox()
 	local body = {}
-	for _, p in car:GetChildren() do
-		if p:IsA("BasePart") and p.Name ~= "Lights" then
+	-- (Level 11) a library car's body is in its own models; its collider can't be hit anyway
+	for _, p in if site.car then car:GetDescendants() else car:GetChildren() do
+		if p:IsA("BasePart") and p.Name ~= "Lights" and p.Name ~= "Collider" then
 			table.insert(body, p)
 		end
 	end
@@ -1537,6 +1754,10 @@ local function startWork(job: Job, site: Site)
 		-- Grounds cleanup's too: the playground has far less litter than the park's paths (Config/Grounds).
 		job.minSeconds = site.minSeconds
 	end
+	if site.layout then
+		clearSetOut(site.id) -- (Level 11) a new event: the last one's pieces go
+		job.setupItems = {}
+	end
 	job.startedAt = os.clock()
 	job.stepStartedAt = os.clock()
 	job.spots, job.normals, job.steps, job.counts = {}, {}, {}, {}
@@ -1563,15 +1784,25 @@ local function startWork(job: Job, site: Site)
 		-- An order: picked up now, taken to the customer's front door, or for a shop's order to a
 		-- house no other delivery is heading to (Config/Groceries).
 		local npc = NPCs[job.npcId]
-		local drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
-		if not drop then
-			drop = Groceries.pickHouse(busyDrops(job), function(n)
-				return random:NextInteger(1, n)
-			end)
+		local order = Groceries.ORDERS[job.jobId]
+		local at: Vector3?, name: string, drop: string
+		if order and order.drops and #order.drops > 0 then
+			-- (Level 11) a business's package, to another business's counter (inside, on its floor)
+			local point = order.drops[random:NextInteger(1, #order.drops)]
+			at, name, drop = counterPoint(point), point.name, point.name
+		else
+			drop = npc and Groceries.dropOffKind(npc.kind, npc.address)
+				or Groceries.pickHouse(busyDrops(job), function(n)
+					return random:NextInteger(1, n)
+				end)
+			at, name = doorstep(drop)
 		end
-		local at, name = doorstep(drop)
 		if at then
-			legs = { Delivery = { { name = name, x = at.X, z = at.Z } } }
+			local stop: any = { name = name, x = at.X, z = at.Z }
+			if order and order.drops then
+				stop.y = at.Y
+			end
+			legs = { Delivery = { stop } }
 			local from = site.parts[1].Position
 			job.dropOff = if drop == "Apartment" then Groceries.APARTMENT_NAME else drop
 			job.targetSeconds = deliveryTargets[`{job.jobId}|{drop}`]
@@ -1635,6 +1866,22 @@ local function startWork(job: Job, site: Site)
 			local pieces
 			positions, faces, pieces = layoutFenceSpots(site)
 			job.boards = pieces -- (the fence is the only step: spot i paints pieces[i])
+		elseif step.surface == "Layout" then
+			-- (Level 11) this step's marks, each with its piece
+			positions = {}
+			local first0 = #job.spots + 1
+			for _, mark in if site.layout then site.layout.marks else {} do
+				if mark.step == s then
+					local a = math.rad(mark.facing)
+					local items = job.setupItems :: { [number]: { item: string, facing: Vector3 } }
+					items[first0 + #positions] = {
+						item = mark.item,
+						facing = Vector3.new(math.sin(a), 0, -math.cos(a)),
+					}
+					table.insert(positions, Vector3.new(mark.x, (site.layout :: any).y, mark.z))
+				end
+			end
+			faces = table.create(#positions, Vector3.yAxis)
 		elseif step.surface == "Furniture" then
 			positions = layoutFurnitureSpots(site, step)
 			faces = table.create(#positions, Vector3.yAxis)
@@ -1946,6 +2193,9 @@ local function finish(player: Player, finished: boolean, message: string?, reaso
 	JobService.release(player, job.siteId)
 	EquipmentService.take(player)
 	removeExtras(job)
+	if job.setupItems and not finished then
+		clearSetOut(job.siteId) -- (Level 11) an event setup left unfinished: nothing stays
+	end
 	if job.phase == "Working" and finished and Jobs[job.jobId].lasting ~= false then
 		-- The finished work stays done (everyone sees it) until the next job of this type here.
 		local done = workInfo(job)
@@ -2082,6 +2332,14 @@ function JobService.siteFor(npcId: string, jobId: string, player: Player?): stri
 end
 
 -- True if nobody else has the site's property reserved (one job per property at a time).
+-- (Level 11) Where a job site starts (its first part: the pin, or a delivery's pickup), for the
+-- travel allowance's district check (Config/Calls.travelFor).
+function JobService.sitePosition(siteId: string): Vector3?
+	local site = sites[siteId]
+	local part = site and site.parts[1]
+	return if part then part.Position else nil
+end
+
 function JobService.isFree(siteId: string, player: Player?): boolean
 	local site = sites[siteId]
 	if not site then
@@ -2267,6 +2525,8 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		cleared = {},
 		pack = call.pack,
 		gear = gear,
+		travel = call.travel,
+		newCustomer = call.newCustomer,
 	}
 	-- (Milestone 7A) A delivery route: its packages, each with its fixed share of the pay.
 	local def = Jobs[call.jobId]
@@ -2352,8 +2612,19 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	local featured = Retention.featuredSkill(os.time())
 	local featuredExtra = Retention.applyFeatured(skills, featured)
 	local tip = Quality.tip(pay, quality)
+	-- (Level 11) the travel allowance and the one-time new-customer bonus (Config/Calls), from the
+	-- call: paid here, with a finished job only. The bonus is checked again now (Contacts' jobsDone
+	-- is still this customer's count before this job), so it's paid once per customer, ever.
+	local travel = if job.travel and job.travel > 0 then job.travel else 0
+	local bonus = job.newCustomer
+	local contact = data.Contacts[job.npcId]
+	if bonus and contact and contact.jobsDone > 0 then
+		bonus = nil
+	end
+	local extraCash = travel + (if bonus then bonus.cash else 0)
+	local extraXp = Calls.travelXp(travel) + (if bonus then bonus.xp else 0)
 	local levelBefore = Levels.ofData(data).level
-	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp).level
+	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp + extraXp).level
 	local starsBefore = data.Stars
 	Net.event("JobReward"):FireClient(player, {
 		npcId = job.npcId,
@@ -2361,10 +2632,12 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		pay = pay,
 		tip = tip,
 		tipShare = tipShare,
-		total = pay + tip,
+		total = pay + tip + extraCash,
 		quality = Quality.percent(quality),
 		tier = tier,
-		xp = xp,
+		xp = xp + extraXp,
+		travel = if travel > 0 then travel else nil, -- (Level 11)
+		newCustomer = bonus,
 		level = levelAfter,
 		skills = skills,
 		skillMultiplier = Skills.multiplierFor(quality),
@@ -2381,11 +2654,22 @@ function JobService.complete(player: Player, qualityOverride: number?)
 			{ kind = "Tip", id = job.jobId }
 		)
 	end
+	if travel > 0 then
+		EconomyService.addCash(player, travel, "Travel allowance", { kind = "Travel", id = job.jobId })
+	end
+	if bonus then
+		EconomyService.addCash(
+			player,
+			bonus.cash,
+			`New customer: {if npc then npc.displayName else def.displayName}`,
+			{ kind = "NewCustomer", id = job.npcId }
+		)
+	end
 	MetricsService.jobFinished(player, job.jobId, tier, job.acceptedAt, job.startedAt, job.workDoneAt)
 	if featuredExtra > 0 then
 		MetricsService.event(player, "FeaturedSkillJob", featuredExtra, featured, job.jobId) -- (10.3)
 	end
-	ProgressionService.addXp(player, xp)
+	ProgressionService.addXp(player, xp + extraXp)
 	ReputationService.recordJobFinished(player)
 	PlayerDataService.update(player, function(d)
 		local stats = d.Stats
@@ -2600,6 +2884,9 @@ local function clearSpots(player: Player, indices: unknown)
 			job.counts[s] += 1
 			job.earned[s] += 1
 			table.insert(accepted, index)
+			if step.kind == "Setup" then
+				setOutPiece(job, index) -- (Level 11) the chair or table, on its mark
+			end
 			if job.handOver and job.handOver[index] then
 				handDog(player, job, job.handOver[index])
 			end

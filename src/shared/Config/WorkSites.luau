@@ -1,0 +1,89 @@
+--!strict
+-- (Level 11) Job sites set out here rather than by a part on the map: Westbridge's buildings
+-- carry only PlannedJobType (tools/westbridge-build/README.md), so nothing there becomes a job
+-- site by itself. JobService makes each one for the customer at `address` who lists `jobId`.
+--
+-- Places are world studs from the builders (tools/westbridge-build), checked in Studio with the
+-- first playtest. Jobs that work like window cleaning, leaf blowing, floor sweeping, grounds
+-- cleanup or pressure washing find their places in Config/Windows, Leaves, Floors and Grounds,
+-- as Maplewood's do; this list is for the rest (a lawn, a car).
+--
+-- No requires and no Roblox APIs (Lune tests).
+
+export type Area = { x0: number, x1: number, z0: number, z1: number, y: number } -- y: the top
+
+-- (Level 11) One mark of a layout: where a piece goes, which piece (a ServerStorage.GrindLineAssets
+-- model, tools/westbridge-build/EventKit.luau), the way its front faces (degrees from north, -Z,
+-- turning toward east, +X) and the job step it belongs to.
+export type Mark = { x: number, z: number, item: string, facing: number, step: number }
+
+export type Site = {
+	address: string, -- the customer's (Config/NPCs)
+	jobId: string,
+	-- Invisible markers over these areas, the work on their tops (a lawn's grass).
+	areas: { Area }?,
+	-- Or one marker here { x, y, z }: the pin and where the player arrives (a car's bay).
+	at: { number }?,
+	-- A car washed where it stands: the vehicle model under this folder of Workspace nearest the
+	-- point { x, z } (the library's cars are all named Sedan or SUV, so a path can't pick one).
+	car: { under: { string }, near: { number } }?,
+	-- (Level 11) Marks where pieces are set out (event setup), on the ground (top `y`): the marker
+	-- goes at their middle.
+	layout: { y: number, marks: { Mark } }?,
+	-- The work area it holds while someone works there (default: the address).
+	property: string?,
+}
+
+local WorkSites = {}
+
+-- (Level 11) An event on the Commons (Ms. Parker): four rows of ten chairs on the event lawn
+-- facing the bandstand (at x 110, z -634, its steps and their flower beds to z -615.5), and five
+-- cocktail tables behind them. Lawn top y 0.12 (tools/westbridge-build/Commons.luau).
+local function commonsEvent(): { y: number, marks: { Mark } }
+	local marks = {}
+	for row = 0, 3 do
+		for seat = 0, 9 do
+			table.insert(
+				marks,
+				{ x = 98.75 + seat * 2.5, z = -611 + row * 3.5, item = "EventChiavari", facing = 0, step = 1 }
+			)
+		end
+	end
+	for t = 0, 4 do
+		table.insert(marks, { x = 100 + t * 5, z = -594, item = "EventCocktailTable", facing = 0, step = 2 })
+	end
+	return { y = 0.12, marks = marks }
+end
+
+WorkSites.LIST = {
+	-- Mrs. Bennett (Town Hall): the lawn east of the forecourt, in three strips either side of its
+	-- two trees (at x -76 and -54). Lawn top y 0.12.
+	{
+		address = "Westbridge Town Hall",
+		jobId = "TownHallLawn",
+		areas = {
+			{ x0 = -97.5, x1 = -79, z0 = -506, z1 = -457, y = 0.12 },
+			{ x0 = -73, x1 = -57, z0 = -506, z1 = -457, y = 0.12 },
+			{ x0 = -51, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
+		},
+		property = "Westbridge Town Hall lawn",
+	},
+	-- Ms. Parker (Lakeside Event Rentals): the event lawn on the Commons, a short walk from the
+	-- rental showroom.
+	{
+		address = "Lakeside Event Rentals",
+		jobId = "EventSetup",
+		layout = commonsEvent(),
+		property = "Westbridge Commons event lawn",
+	},
+	-- Mr. Delgado (Precision Auto Spa): the SUV backed into detailing bay 1 (the bay floor's top
+	-- is y 0.25).
+	{
+		address = "Precision Auto Spa",
+		jobId = "ExteriorDetail",
+		at = { 654, 0.25, -516 },
+		car = { under = { "Westbridge", "MotorRow", "AutoSpa", "Vehicles" }, near = { 654, -516 } },
+	},
+} :: { Site }
+
+return WorkSites

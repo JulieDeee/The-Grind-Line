@@ -161,6 +161,22 @@ local function ring(
 	if not JobService.reserve(player, siteId, JobService.packHomes(pack)) then
 		return
 	end
+	-- (Level 11) the travel allowance and the one-time new-customer bonus, worked out as it rings
+	-- (Config/Calls): shown on the call card, paid only when the job is finished (JobService)
+	local npc = NPCs[npcId]
+	local sitePos = JobService.sitePosition(siteId)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local standing = if root and root:IsA("BasePart")
+		then Districts.at(root.Position.X, root.Position.Z)
+		else nil
+	local travel = Calls.travelFor(
+		npc and npc.area,
+		if sitePos then Districts.at(sitePos.X, sitePos.Z) else nil,
+		standing
+	)
+	local data = PlayerDataService.get(player)
+	local contact = data and data.Contacts[npcId]
+	local newCustomer = if npc then Calls.newCustomerFor(npc.district, contact and contact.jobsDone) else nil
 	nextId += 1
 	s.ringing = {
 		id = tostring(nextId),
@@ -174,6 +190,8 @@ local function ring(
 		pack = pack,
 		packages = packages or packagesFor(player, jobId),
 		line = line,
+		travel = travel,
+		newCustomer = newCustomer,
 	}
 	s.ringEnds = os.clock() + Calls.RING_SECONDS
 	s.lastCaller = npcId
@@ -195,13 +213,35 @@ end
 -- True if this customer will call this player about this job now: their district is open to the
 -- player (11.7, Config/Districts), and then their own level and stars, or any time for a starter
 -- job (Config/Jobs `starter`) in the first district.
-local function customerCalls(npcId: string, jobId: string, level: number, stars: number): boolean
+-- (Level 11) Does the player know this customer: introduced (Westbridge's messages,
+-- MessageService) or in their Contacts?
+local function knows(player: Player, npcId: string): boolean
+	local data = PlayerDataService.get(player) :: any
+	if not data then
+		return false
+	end
+	local contacts, state = data.Contacts, data.MessageState
+	return (type(contacts) == "table" and contacts[npcId] ~= nil)
+		or (type(state) == "table" and type(state.Intros) == "table" and state.Intros[npcId] ~= nil)
+end
+
+local function customerCalls(
+	player: Player,
+	npcId: string,
+	jobId: string,
+	level: number,
+	stars: number
+): boolean
 	local npc = NPCs[npcId]
 	if not npc then
 		return false
 	end
 	local open, starterOk = Districts.calls(npc.district, level)
 	if not open then
+		return false
+	end
+	-- (Level 11) outside Maplewood, only once introduced
+	if Districts.districtOf(npc.district) ~= Districts.HOME and not knows(player, npcId) then
 		return false
 	end
 	local job = Jobs[jobId]
@@ -222,7 +262,7 @@ function CallService.offersFor(player: Player): { Calls.Offer }
 	local out = {}
 	for npcId, npc in NPCs do
 		for _, jobId in npc.jobs do
-			if customerCalls(npcId, jobId, level, stars) then
+			if customerCalls(player, npcId, jobId, level, stars) then
 				local job = Jobs[jobId]
 				local siteId = job and level >= job.unlockLevel and JobService.siteFor(npcId, jobId, player)
 				if
@@ -366,6 +406,7 @@ local function callBack(player: Player, s: State, callId: string)
 				and siteId
 				and JobService.isFree(siteId, player)
 				and customerCalls(
+					player,
 					call.npcId,
 					call.jobId,
 					ProgressionService.getLevel(player),

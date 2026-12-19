@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
@@ -250,6 +251,35 @@ local function occupied(player: Player): boolean
 	return JobService.getJob(player) ~= nil or EventService.isTakingPart(player)
 end
 
+-- (Level 11) What Westbridge's welcome and introductions need to know (MessageRules.westbridgeDue).
+local function westbridgeArgs(
+	player: Player,
+	data: any,
+	state: MessageRules.State,
+	now: number
+): MessageRules.WestbridgeArgs
+	local contacts = if type(data.Contacts) == "table" then data.Contacts else {}
+	local westbridge = Districts.Westbridge
+	return {
+		config = Messages,
+		texts = MessageTexts,
+		level = ProgressionService.getLevel(player),
+		unlockLevel = if westbridge then westbridge.unlockLevel else math.huge,
+		known = function(npcId: string): boolean
+			return contacts[npcId] ~= nil or state.Intros[npcId] ~= nil
+		end,
+		jobsDone = function(npcId: string): number
+			local contact = contacts[npcId]
+			return if type(contact) == "table" and type(contact.jobsDone) == "number"
+				then contact.jobsDone
+				else 0
+		end,
+		joinedAt = joinedAt[player] or now,
+		now = now,
+		state = state,
+	}
+end
+
 -- Sends the routine message due now, if any.
 local function tick(player: Player)
 	local data = PlayerDataService.get(player)
@@ -261,10 +291,17 @@ local function tick(player: Player)
 		startFor(player)
 		return
 	end
+	local now = os.time()
+	-- (Level 11) Westbridge's welcome and introductions aren't held during a job (only the badge
+	-- changes): a player who works back to back still meets every customer.
+	local westbridge = MessageRules.westbridgeDue(westbridgeArgs(player, data, state, now))
+	if westbridge and deliver(player, westbridge) then
+		MessageService.send(player)
+		return
+	end
 	if occupied(player) then
 		return
 	end
-	local now = os.time()
 	local m = MessageRules.nextDue(dueArgs(player, data, state, now))
 	if m and deliver(player, m) then
 		MessageService.send(player)

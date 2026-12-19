@@ -45,6 +45,24 @@ MessageTexts.FAMILY = {
 	PressureWashing = "Washing",
 	FloorSweeping = "Sweeping",
 	GroundsCleanup = "Cleanup",
+	-- (Level 11) Westbridge's jobs thank like the Maplewood work they're like
+	MarketRestock = "Delivery",
+	DryGoodsRun = "Delivery",
+	KitchenSupply = "Delivery",
+	CateringDrop = "Delivery",
+	HartwellRestock = "Delivery",
+	GarmentCollection = "Delivery",
+	LinenDelivery = "Delivery",
+	ShopParcels = "Delivery",
+	TownHallDocuments = "Delivery",
+	StorefrontWindows = "Windows",
+	FrontageLeaves = "Leaves",
+	WarehouseSweep = "Sweeping",
+	ForecourtWash = "Washing",
+	ExteriorDetail = "Car",
+	YardCleanup = "Cleanup",
+	TownHallLawn = "Lawn",
+	EventSetup = "Event",
 } :: { [string]: string }
 
 MessageTexts.THANKS = {
@@ -179,6 +197,17 @@ MessageTexts.THANKS = {
 			"Thanks for helping keep things clean.",
 		},
 	},
+	-- (Level 11) event setup
+	Event = {
+		great = {
+			"Every chair is in its row and the tables look lovely. The guests will be so impressed!",
+			"The lawn looks ready for a celebration. Thank you!",
+		},
+		good = {
+			"Thanks for setting everything out for the event.",
+			"Thanks for helping us get ready on time.",
+		},
+	},
 } :: { [string]: { great: { string }, good: { string } } }
 
 -- Added after the line, sometimes, by how well they know the player: New (their first job),
@@ -265,6 +294,93 @@ MessageTexts.INTRO_BUTTONS = {
 	Collins = { Label = "Open Community", Kind = "OpenApp", Target = "Community" },
 	Foster = { Label = "Directions to the park", Kind = "Directions", Target = "Fountain" },
 } :: { [string]: Button }
+
+-- (Level 11, approved 2026-12-19) Westbridge. Mr. Collins's welcome when a player reaches Level 11
+-- (Julie's wording), then the introductions in this order, each with Directions to the business
+-- (MessageRules.westbridgeDue). `from` introduces `about`; one with `after` waits for the player's
+-- first finished job for that customer, or 20 minutes (Messages.FREQUENCY.westbridge), so a missed
+-- or declined call never stops a player meeting anyone. Wording from
+-- docs/gameplay/LEVEL_11_JOB_INVENTORY.md section 5.
+export type WestbridgeIntro =
+	{ from: string, about: { string }, after: string?, text: string, button: Button }
+
+MessageTexts.WESTBRIDGE_WELCOME = {
+	id = "WestbridgeWelcome",
+	from = "Collins",
+	text = "Congratulations! You've built a great reputation here in Maplewood. Businesses across Westbridge are looking for reliable people like you, and I've been putting in a good word. Keep an eye on your phone — new opportunities are coming your way.",
+	button = nil :: Button?,
+}
+
+local function directions(name: string, target: string): Button
+	return { Label = `Directions to {name}`, Kind = "Directions", Target = target }
+end
+
+MessageTexts.WESTBRIDGE_INTROS = {
+	{
+		from = "Russo",
+		about = { "Ortiz" },
+		text = "My produce comes from Westbridge Produce, over the bridge. Mr. Ortiz needs a reliable courier, and I told them about you.",
+		button = directions("Westbridge Produce", "WestbridgeProduce"),
+	},
+	{
+		from = "Wilson",
+		about = { "Sawyer" },
+		text = "My trade supplier, Sawyer Lumber in Commerce Park, is short-handed. Mr. Sawyer could use you. Want the work?",
+		button = directions("Sawyer Lumber", "SawyerLumber"),
+	},
+	{
+		from = "Harper",
+		about = { "Chen" },
+		text = "Star Laundry presses my stock. Mrs. Chen needs someone to collect it from the shop.",
+		button = directions("Star Laundry", "StarLaundry"),
+	},
+	{
+		from = "Collins",
+		about = { "Parker", "Bennett" },
+		text = "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals needs help setting up, and Mrs. Bennett at Town Hall has papers to carry.",
+		button = directions("Lakeside Event Rentals", "LakesideEventRentals"),
+	},
+	{
+		from = "Cooper",
+		about = { "Hayes" },
+		text = "My parts come through Junction Freight & Parcel. Mr. Hayes is looking for help.",
+		button = directions("Junction Freight & Parcel", "JunctionFreight"),
+	},
+	{
+		from = "Ortiz",
+		about = { "Becker" },
+		after = "Ortiz",
+		text = "Keystone Foods next door supplies the same shops we do. I've put your name forward with Mrs. Becker.",
+		button = directions("Keystone Foods", "KeystoneFoods"),
+	},
+	{
+		from = "Chen",
+		about = { "Vasquez" },
+		after = "Chen",
+		text = "We wash Brightwater Linen's tablecloths. Ms. Vasquez needs deliveries done.",
+		button = directions("Brightwater Linen", "BrightwaterLinen"),
+	},
+	{
+		from = "Parker",
+		about = { "Moretti" },
+		after = "Parker",
+		text = "The Copper Spoon caters our events. Ms. Moretti needs trays carried.",
+		button = directions("The Copper Spoon", "CopperSpoon"),
+	},
+	{
+		from = "Hayes",
+		about = { "Dawson" },
+		after = "Hayes",
+		text = "Our drivers fuel up at the Westbridge Travel Center. Mr. Dawson wants the forecourt kept clean.",
+		button = directions("the Travel Center", "TravelCenter"),
+	},
+	{
+		from = "Priya",
+		about = { "Delgado" },
+		text = "Precision Auto Spa on Motor Row gives my car its proper clean. Mr. Delgado is hiring help.",
+		button = directions("Precision Auto Spa", "AutoSpa"),
+	},
+} :: { WestbridgeIntro }
 
 ----------------------------------------------------------------------------------------------------
 -- C. Shop news: a real product the player can buy now and doesn't own, from the shop that sells it.

@@ -88,6 +88,7 @@ local SHOWN_FROM_START = {
 	Dust = true,
 	Paint = true,
 	Stain = true,
+	Setup = true, -- (Level 11) the whole event layout's marks, chairs and tables alike
 }
 
 type Work = {
@@ -1019,10 +1020,25 @@ local function unpaint(w: Work)
 	end
 end
 
+-- (Level 11) An event setup's mark on the lawn: a white chalk cross where a chair or table goes
+-- (the server sets the piece down; everyone sees it).
+local CHALK = Color3.fromRGB(246, 246, 240)
+local function makeMark(w: Work, spot: Vector3): Model
+	local mark = Instance.new("Model")
+	mark.Name = "SetupMark"
+	local turn = CFrame.new(spot + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, math.rad(45), 0)
+	part(mark, Vector3.new(1.1, 0.02, 0.16), turn, CHALK, Enum.Material.SmoothPlastic)
+	part(mark, Vector3.new(0.16, 0.02, 1.1), turn, CHALK, Enum.Material.SmoothPlastic)
+	mark.Parent = w.folder
+	return mark
+end
+
 local function makeSpot(w: Work, index: number): Instance?
 	local spot = w.spots[index]
 	local kind = kindOf(w, index)
-	if kind == "Grass" then
+	if kind == "Setup" then
+		return makeMark(w, spot)
+	elseif kind == "Grass" then
 		return makeTuft(w, index)
 	elseif kind == "Weed" then
 		return makeWeed(w, spot)
@@ -1129,6 +1145,12 @@ local function showCleared(w: Work, index: number)
 	elseif kind == "Blow" then
 		w.visuals[index] = nil
 		blowToPile(w, index, visual, w.loading == true)
+	elseif kind == "Setup" then
+		-- (Level 11) the piece is on its mark (the server's): the chalk goes
+		w.visuals[index] = nil
+		if visual then
+			visual:Destroy()
+		end
 	elseif kind == "Plant" then
 		if visual then
 			visual:Destroy()

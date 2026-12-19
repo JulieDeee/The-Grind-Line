@@ -58,6 +58,21 @@ Leaves.PLACES = {
 		piles = { { -141, -84 }, { -141, -48 } },
 		minSeconds = 20,
 	},
+	-- (Level 11) Westbridge Produce's frontage (Mr. Ortiz): the paved forecourt along the front,
+	-- 100 by 12, the piles at its two ends.
+	["Westbridge Produce"] = {
+		areas = { { x = -502, z = -462, w = 100, d = 12 } },
+		piles = { { -549, -459 }, { -455, -459 } },
+		minSeconds = 40,
+	},
+	-- (Level 11) The Westbridge Travel Center's car fuel forecourt (Mr. Dawson's pressure washing):
+	-- the west lane and the middle lane between the pump islands, clear of the islands (x 527-530,
+	-- 549-552) and of the pickup parked in the east lane.
+	["Westbridge Travel Center"] = {
+		areas = { { x = 521.5, z = -543, w = 10, d = 26 }, { x = 539.5, z = -543, w = 18, d = 26 } },
+		piles = {},
+		minSeconds = 60,
+	},
 } :: { [string]: Place }
 
 -- The two piles on a house's lawn: on its street edge (the side away from the house), a quarter
