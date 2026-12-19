@@ -52,13 +52,18 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
    - Roblox will probably refuse a purchase in the test copy. That's why the version 86 playtest
      only asked you to look at the prompt and Cancel (W7).
    - **Choices, for Julie:**
-     - **(a) Studio's own purchase prompt.** Roblox's Studio prompt is a test purchase that
-       charges nothing, and it sends a real receipt to the game. It works only if the place Studio
-       opens belongs to The Grind Line's universe. Gameplay can check that (`game.GameId` in
-       Studio should be 10782431348) and read out what the prompt says before anyone taps Buy.
-       It's your OK, and you tap it.
+     - **(a) Studio's own purchase prompt: probably not possible.** Roblox's Studio prompt is a
+       test purchase that charges nothing, but only for products of the place's own universe.
+       - By our docs, Studio's place (120349618372230) is Grind Line Test, universe 10787583601,
+         not The Grind Line's.
+       - Gameplay reads `game.GameId` and the prompt's exact words at its next Studio turn,
+         without tapping Buy.
      - **(b) Test products in Grind Line Test's universe,** used only by the test copy. That's
-       Gameplay's work. Each purchase spends 5 of your real Robux.
+       Gameplay's work.
+       - On Grind Line Test, each purchase spends 5 of your real Robux.
+       - Because Studio's place is in that universe too, Studio's own prompt would then also work,
+         as a test purchase that charges nothing. That gives a full Roblox-to-game run in Studio
+         as well, with your OK.
      - **(c) Your phone on the live game, after publication.** That makes J1–J5 a check after
        publishing, not before.
    - Until it's settled, J1 checks what Roblox shows and stops there if the purchase is refused.
@@ -80,21 +85,38 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
    while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
    print("QA fill (server): a new attribute was refused after", n)
    ```
-   - With the fix, a well-used save uses about 486 of the 1,024 bytes (Gameplay's measure in Studio,
-     19 attributes). The fill takes the rest, so every new attribute is refused: the worst case.
+   - With the fix, a well-used save (`"xp=4000 full"`) has 19 Player attributes: about 430 bytes by
+     Roblox's own count (486 by the budget's estimate), so about 600 bytes are free (Gameplay, in
+     Studio).
+   - The fill takes the rest, so every new attribute is refused: the worst case. A real save has
+     room, so an old value on the phone (G6, G8) shows only on a Player filled on purpose like this.
    - The filler isn't saved, and the play's save is gone when it stops.
 3. **Keep the Output open** for the log checks (master checklist L1–L3).
    - "[PlayerAttributes] … wasn't set" is expected at most once per attribute, and is fine.
    - "[PlayerDataService] … attributes not refreshed" is fine too, but note it.
    - Any other error, or anything that stops partway, is a fail: copy it into Notes.
-4. **The receipt hooks are Gameplay's.** Server code run from Studio's command bar gets its own
-   copy of the game's modules, not the running game's. So Gameplay provides a Studio-only way to:
-   - send a made-up receipt into the running game's `processReceipt` and print its answer;
-   - force the save to fail for one receipt;
-   - send the same receipt again;
-   - make the player leave partway through a receipt.
-
-   Gameplay names them here before the run.
+4. **The receipt hooks (Gameplay, gameplay/receipt-hooks, 9ae91b4; QA read them).** They go into
+   Studio at Gameplay's next turn. They're Studio only: DevService connects nothing outside Studio.
+   Set them from the command bar during Play; the running game reacts. Server code run from the
+   command bar gets its own copy of the modules, which is why they're needed.
+   - `game.ServerStorage:SetAttribute("StudioReceipt", "send")` sends one made-up receipt through
+     the game's own handler, for the first Robux wallpaper the player doesn't own, with a new
+     purchase id. The game clears the attribute once read, so the same words can be sent again.
+     Extra words:
+     - `id=g1`: the purchase id. The same id again resends it;
+     - `wallpaper=<id>`, or `product=<number>` for a product that isn't a wallpaper;
+     - `user=<number>`: the receipt's PlayerId, for someone not in the server;
+     - `twice`: the same receipt twice at once;
+     - `leave`: the player is removed 1 s after it's sent.
+   - `game.ServerStorage:SetAttribute("StudioSaveFail", true)` makes every save count as refused
+     for a receipt's wait, until it's set back to nil.
+     - Only the receipt's wait sees it. ProfileStore's own autosave still writes to Studio's
+       in-memory store, so don't read the store during G2a: the receipt's answer is the check.
+   - **What it prints:** `[StudioReceipt] g1 (<wallpaper>): PurchaseGranted after 0.4 s`, also kept
+     on ServerStorage's `StudioReceiptLast`.
+     - When a player leaves with a receipt waiting, it also prints
+       `[StudioReceipt] g4: still waiting when <name> left; the save released now holds the grant`,
+       or "doesn't hold it".
 
 ## Studio checks (Gameplay runs them on the full save; QA has no Studio turn)
 
@@ -103,10 +125,10 @@ unless the row says otherwise.
 
 | # | Your item | Do | Expected |
 |---|---|---|---|
-| G1 | Successful purchase acknowledgement | Send one receipt | The answer is PurchaseGranted, and only after the save is written (the save as last written holds the purchase id). The phone shows "<name> is yours. It's on your phone now." once. The wallpaper is owned, in use, and in the Owned chip |
-| G2 | Receipt retry handling | (a) Force the save to fail, send a receipt, wait 30 s, then clear the failure. (b) Send the same receipt again. (c) Send a receipt for a player who isn't in the server. (d) Send one for a product that isn't a wallpaper | (a) No PurchaseGranted while the save fails: the game keeps trying, every 10 s. The message may already show, since the grant is in the save the game holds. Once the failure clears, PurchaseGranted within about 10 s, with the wallpaper owned once and one message. (b) PurchaseGranted at once, with no second message. (c) NotProcessedYet, and nothing changes. (d) NotProcessedYet, with "[WallpaperService] a receipt for an unknown product …" |
-| G3 | No duplicate rewards | (a) Send G1's receipt again, then a third time. (b) Send one receipt twice at once. (c) On a Robux wallpaper already owned, tap Buy | (a) PurchaseGranted each time, with no second message. The purchase id is in the save once, and the wallpaper's bought-at time doesn't change. (b) The same: one grant, one message. (c) "You already own this wallpaper", and no Roblox prompt opens |
-| G4 | No lost purchases; disconnecting mid-receipt | Send a receipt and have the player leave before the save is written. If the local server keeps the play's save when a player leaves, join again as the same player | The answer is NotProcessedYet, so Roblox would send it again on the next visit. The save released when the player left holds the grant (server log). On joining again, the resent receipt finds it granted: PurchaseGranted, owned once, no second message |
+| G1 | Successful purchase acknowledgement | `"send id=g1"` | The answer is PurchaseGranted, and only after the save is written (the save as last written holds the purchase id). The phone shows "<name> is yours. It's on your phone now." once. The wallpaper is owned, in use, and in the Owned chip |
+| G2 | Receipt retry handling | (a) `StudioSaveFail` on, then `"send id=g2"`. Wait 30 s, then set `StudioSaveFail` to nil. (b) `"send id=g2"` again. (c) `"send user=1"` (nobody in the server has that id). (d) `"send product=1"` (not a wallpaper) | (a) No answer while the save fails: the game keeps trying, every 10 s. The message may already show, since the grant is in the save the game holds. Once the failure clears, PurchaseGranted within about 10 s, with the wallpaper owned once and one message. (b) PurchaseGranted at once, with no second message. (c) NotProcessedYet, and nothing changes. (d) NotProcessedYet, with "[WallpaperService] a receipt for an unknown product …" |
+| G3 | No duplicate rewards | (a) `"send id=g1"` again, then a third time. (b) `"send id=g3 twice"`. (c) On a Robux wallpaper already owned, tap Buy | (a) PurchaseGranted each time, with no second message. The purchase id is in the save once, and the wallpaper's bought-at time doesn't change. (b) Two answers, both PurchaseGranted, but one grant and one message. (c) "You already own this wallpaper", and no Roblox prompt opens |
+| G4 | No lost purchases; disconnecting mid-receipt | `StudioSaveFail` on, then `"send id=g4 leave"`. The save is still refused when the player leaves 1 s later | The answer is NotProcessedYet, so Roblox would send it again on the next visit. "still waiting when <name> left; the save released now holds the grant". Joining again as the same player can't happen in Studio: Play Solo ends with the leave, and a local server gives each new client a new id. So the rejoin is your J5. Set `StudioSaveFail` back to nil for the next play |
 | G5 | Disconnecting during a cash purchase | Buy a cash wallpaper ($300) and leave at once | Either the money, the wallpaper and the Bank entry are all there, or none is. Never one without the others |
 | G6 | Full-save purchase with cash | On the full save, buy a cash wallpaper and one Shopping item | Money is taken once, the item is owned, one Bank entry each, and the "Buy" step finishes (the screen updates). Note whether the HUD's cash updates at once (that's the Player's `Cash`) |
 | G7 | Full-save job completion | On the full save, finish one job of each kind you can reach quickly, at least one that levels you up | Pay and XP land once, the completion card shows, and the next job is offered. Level and XP show the new values. Nothing stops partway |

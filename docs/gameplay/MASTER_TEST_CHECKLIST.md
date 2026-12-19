@@ -45,8 +45,13 @@ separately from Levels 11 and 12. The check is in
 - **Only you buy anything with Robux.**
 - **To settle first (Executive Development):** the Robux wallpapers are products in The Grind
   Line's universe, so a purchase on Grind Line Test will probably be refused. Your rows stop at
-  J1 if it is. The choices are Studio's own test prompt, test products for the test copy, or the
-  live game after publishing.
+  J1 if it is. Studio's own test prompt probably can't help: Studio's place is in Grind Line
+  Test's universe too (Gameplay confirms at its next turn). So the choices are:
+  - test products for the test copy. Your purchases on Grind Line Test spend real Robux, and
+    Studio could then also test them for free;
+  - or the live game, after publishing.
+- **Gameplay's Studio hooks are built** (9ae91b4; QA read them): a made-up receipt, a refused
+  save, a resend, two at once, and leaving partway. They go into Studio at Gameplay's next turn.
 - **Not resolved until the Studio rows pass, then yours.** No publication is authorized by it.
 
 ## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; the 2-player run and your phone are left
@@ -138,7 +143,7 @@ Every playtest from now on checks all three:
 |---|---|---|---|
 | L1 | No "exceeds 50 character limit" errors | Studio: the Output window, for the whole playtest. Published or on a phone: the Developer Console (`/console` in chat) → Log, both Server and Client | None |
 | L2 | No "Removed invalid attribute" warnings | Studio: the Output window as Play starts. Published or on a phone: the Developer Console → Log → Server | None |
-| L3 | No "Attribute total payload exceeds 1024 bytes" errors | The same places as L1, for the whole playtest. Studio checks need an existing player's setup: a blank Studio save is far below the limit and hides it | None. **Known, 2026-12-19:** on T&L's existing-player save, Inventory's `Equip_` writes were refused. **In Studio since late 2026-12-19:** Gameplay's fix (8f463f1) stops `Equip_` and `SkillXP_` (nothing read them). A well-used save (`"xp=4000 full"`) now has 19 Player attributes, about 486 of the 1,024 bytes, and no L3 line (Gameplay's measure). Not published yet, and every department still keeps to the budget ([PLAYER_ATTRIBUTE_BUDGET.md](PLAYER_ATTRIBUTE_BUDGET.md)) |
+| L3 | No "Attribute total payload exceeds 1024 bytes" errors | The same places as L1, for the whole playtest. Studio checks need an existing player's setup: a blank Studio save is far below the limit and hides it | None. **Known, 2026-12-19:** on T&L's existing-player save, Inventory's `Equip_` writes were refused. **In Studio since late 2026-12-19:** Gameplay's fix (8f463f1) stops `Equip_` and `SkillXP_` (nothing read them). A well-used save (`"xp=4000 full"`) now has 19 Player attributes, about 430 of the 1,024 bytes by Roblox's own count, and no L3 line (Gameplay's measure). Not published yet, and every department still keeps to the budget ([PLAYER_ATTRIBUTE_BUDGET.md](PLAYER_ATTRIBUTE_BUDGET.md)) |
 
 - Each result says which build it was, and whether it was Studio or published.
 - A line that does appear is copied whole into the notes: it names the attribute.
