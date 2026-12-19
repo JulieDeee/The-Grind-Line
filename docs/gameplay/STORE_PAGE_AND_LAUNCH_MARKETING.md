@@ -222,9 +222,25 @@ question ("no age-restricted content").
 - ID verification if 18 or over;
 - 2FA;
 - **either** two consecutive months of Roblox Premium or Plus, **or** a one-time **1,000 Robux
-  fee**, refunded once the game keeps 25 highly engaged players for 60 days;
+  fee**, refundable. The refund terms differ between Roblox's pages: 25 highly engaged players for
+  60 days on the publish page, 90 days in the Kids and Select FAQ. Julie reads the current terms
+  before paying;
 - the full Content Ratings Questionnaire (15–60 minutes), giving Minimal, Mild or Moderate;
 - passing Roblox's Kids and Select evaluation.
+
+**Even with all of this done, under-16s can't join on launch day** (Executive Development's check
+of Roblox's docs, 2026-12-19):
+- a new game starts as a **trial for age-checked players aged 16+**;
+- it opens wider only after **100 unique plays by highly engaged players within 60 days**, plus a
+  safety review.
+
+**What that means for launch week:**
+- The first audience is 16+.
+- The launch plan (7.2) and the scooter's first referrals reach older players first. The younger
+  core audience follows once the trial is passed.
+- Ads aimed at Kids and Select, and claims like "for all ages", wait until then.
+- Getting those 100 engaged plays quickly is launch week's first goal. Playtesters aged 16+, the
+  Opening Day event and Julie's own network help.
 
 The Grind Line's own content (jobs, a town, no violence) should rate Minimal. But without these
 steps, every other channel below would reach only players aged 16 and over.
