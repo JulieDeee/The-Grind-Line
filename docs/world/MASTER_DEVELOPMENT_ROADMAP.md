@@ -711,13 +711,18 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Gameplay's window fix (slot 6, 2026-12-19, late; e5ddc1c): saved as version 92, not published.**
+- **What changed:** the window job now works out each pane's outdoor side itself. A side is outdoors if there's open sky within 7.5 studs past the glass, so panes under awnings and canopies count. Vehicle glass and anything marked `NotWindow` are left out. No pay, XP or prices changed.
+- **The read-only check:** Maplewood's 13 window buildings come out the same as before. Westbridge matches World's pane list on 16 of 17 buildings.
+- **The exception, Lakeside:** 9 panes instead of 10. The pane under the 26-stud marquee has no open sky in reach on either side, so it's left out rather than cleaned from inside.
+- **In Play:** Mrs. Becker's, Mr. Russo's and Ms. Harper's jobs laid out from outside (80, 60 and 75 spots a step), with no errors. 325 tests pass.
+
 **Executive Development's turn (slot 5, 2026-12-19, late) and the coordinated save: version 91 (not published).**
 - **Saved in version 91:** every department's late-evening work listed for the save. Before saving, 227 of 229 scripts matched disk. The two exceptions were expected: T&L's read-only `rides()` is held on disk on purpose, and one command-bar measuring script isn't a kit module.
 - **Express Wash's lit trim (Q-T9):** the 22 joint caps are on the built arch; the outline reads as one line.
 - **Long attributes:** 143 copies shortened (Motor Row's businesses, the Travel Center and Commercial Motors library pieces, and the two sign copies at the Enterprise Center). A scan of the whole place (164,534 instances) finds no game attribute over 50 characters, and Play starts with no "Removed invalid attribute" line. That was the last failure in Gameplay's G9.
 - **Markers for Gameplay's jobs:** Commercial Motors' 9 spec stands are no longer taken for cars by detailing, and Premier's vehicle door and key cabinet are left out of window cleaning.
 - **The repeat-route test, Studio run 1 (Q-T11):** normal loading, no leak. Four laps of QA's route: the server's instance count at Maplewood was identical after every lap, each pickup's 96 instances were all removed, and memory by category stayed flat. Figures in WESTBRIDGE_PERFORMANCE_GUIDE.md.
-- **Next in Studio:** Gameplay's window fix.
 
 **Residential's turn (slot 4, 2026-12-19, late; ef933c8 and e279a8a, in Studio, not published).**
 - **D4:** Studio 1A shows "Studio, Maplewood".
