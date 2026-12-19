@@ -6,9 +6,11 @@
 -- Julie's order (2026-12-19): one representative home of each type first, measured (parts,
 -- triangles, draw calls, memory, lights, the phone), the reusable pieces optimised, and only then
 -- the copies. So each home is built on its own, under Workspace.Westbridge.Residential:
---   Residential.build("Site")      -- sets the greybox's north townhome block aside
+--   Residential.build("Site")      -- sets the greybox's north townhome block, small home 1 and block A aside
 --   Residential.build("Townhome")  -- LindenCourt01 (TH-1), the north row's west end
 --   Residential.build("SmallHome") -- WillowCrescent1 (SH-1, the craftsman), the crescent's first
+--   Residential.build("Apartments") -- Linden Court Apartments block A: five AP-1 flats, the core, the
+--                                     bike room and the grounds round it
 --   Residential.measure()          -- counts for each built home (read-only)
 --   Residential.check()            -- the stairs against Stairs.STD and the walking room on each floor
 --   Residential.VIEWS              -- the camera views for PerfViews (triangles, draw calls)
@@ -139,7 +141,7 @@ end
 -- glass, a cast-stone lintel and sill, and the blind inside. The blind is the standard's
 -- `Blind.<Room>.Window<n>` (tag HomeBlind): everyone but the home's owner sees it drawn.
 local function window(parent, f, w, hh, room, n, frosted)
-	local m = WB.model(parent, "Window." .. room .. "." .. n)
+	local m = WB.model(parent, if room then "Window." .. room .. "." .. n else "Window")
 	local b, z0, z1 = 0.22, -0.45, -0.2
 	local function bar(name, x0, y0, x1, y1, za, zb)
 		return Build.box(m, name, f, V(x0, y0, za or z0), V(x1, y1, zb or z1), Look.frame)
@@ -158,11 +160,13 @@ local function window(parent, f, w, hh, room, n, frosted)
 	Build.box(m, "Glass", f, V(-w / 2 + b, b + 0.1, -0.36), V(w / 2 - b, hh - b, -0.32), if frosted then Look.frosted else Look.glass)
 	Build.box(m, "Lintel", f, V(-w / 2 - 0.4, hh, 0), V(w / 2 + 0.4, hh + 0.8, 0.12), Look.stone)
 	Build.box(m, "Sill", f, V(-w / 2 - 0.25, -0.3, -0.5), V(w / 2 + 0.25, 0.06, 0.32), Look.stone)
-	local blind = Build.box(m, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.08, 0.45, -0.86), V(w / 2 - 0.08, hh - 0.04, -0.8), Look.blind)
-	blind.CanCollide = false
-	blind:AddTag("HomeBlind")
-	blind:SetAttribute("Room", room)
-	blind:SetAttribute("Window", n)
+	if room then -- (none in a home's common parts, such as the flats' bike room)
+		local blind = Build.box(m, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.08, 0.45, -0.86), V(w / 2 - 0.08, hh - 0.04, -0.8), Look.blind)
+		blind.CanCollide = false
+		blind:AddTag("HomeBlind")
+		blind:SetAttribute("Room", room)
+		blind:SetAttribute("Window", n)
+	end
 	return m
 end
 
@@ -1082,6 +1086,553 @@ local function smallHome(parent, n)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- AP-1, the flats: Linden Court Apartments, block A (88 x 37, three storeys)
+----------------------------------------------------------------------------------------------------
+-- Refined 2026-12-19 (plan section 4, "The flats and the core"; pictures 31 and 32). Two flats a
+-- floor round a middle core. On the ground floor the bike room takes the east flat's place, so the
+-- block has five flats: A1 (ground, west, step-free, with a walled terrace), A2 and A3 (first floor,
+-- west and east), A4 and A5 (second floor). The east flats are the west ones mirrored.
+--   Block coordinates: lx from the block's west end (its left as seen from the courtyard), lz back
+--   from the front wall's outer face (the front faces south, onto the courtyard).
+--   A flat (plan x from its end wall, z back from the front): living, kitchen and dining across the
+--   front, with a glazed door to the balcony; behind it the hall, open to the kitchen at its right
+--   end; off the hall Bedroom 1 (13 x 20), a laundry closet (4.0 x 4.2), the bathroom (an L round
+--   the closet) and Bedroom 2 (13 x 14.2). The front door is in the wall to the core.
+--   The core (lx 37-51): the lobby behind the glass entrance, open to the roof behind the tall
+--   window; on each upper floor a landing with both flats' front doors and a glass guard over the
+--   lobby; a U stair (20 steps of 0.58 a storey, flights 3.6 wide) and the lift, its doors closed.
+local AP = {
+	W = 88, D = 37, CORE = { 37, 51 },
+	BRICK = 0.5, INNER = 1.0,
+	F = { 1.2, 12.8, 24.4 }, -- the storeys' floor tops (11.6 apart)
+	ROOF = 36.0, PARAPET = 37.0, CORETOP = 37.6,
+	BAND = { 11.6, 12.3 }, -- the stone band over the ground storey
+	SLAB = 0.6, BOARD = 0.1,
+	RISE = 11.6 / 20,
+	DOOR = { w = 3.6, h = 7.6 }, -- a flat's front door, in the wall to the core
+	ENTRY = { 16.9, 20.5 }, -- where it stands along that wall (plan z)
+	ROOMDOOR = { w = 3.0, h = 7.6 },
+	BALCONY = { 8, 30, 6 }, -- plan x 8-30, 6 deep (the upper flats)
+	TERRACE = { 2, 30, 6 }, -- A1's
+	ORIGIN = { x0 = -388, z0 = -985, sx = 1, sz = -1 },
+	GROUND = "#b48f62", UPPER = "#c9a77c", -- the bricks: darker on the ground storey
+	FLATDOOR = "#2f3e52",
+}
+-- Each storey's openings in a flat's walls, plan terms: { along0, along1, sill, head (above the
+-- floor), room, n }. The front's glazed door is the living room's second "window" (its blind).
+AP.FRONT = {
+	{ 2.0, 11.4, 2.6, 9.4, "Living", 1 },
+	{ 12.8, 16.4, 0, 8.0, "Living", 2, door = true },
+	{ 17.8, 30.0, 2.6, 9.4, "Living", 3 },
+}
+AP.END = { { 4, 12, 2.6, 9.4, "Living", 4 }, { 24, 32, 2.6, 8.6, "Bedroom1", 1 } }
+AP.BACK = { { 16.5, 20.5, 4.0, 8.6, "Bathroom", 1, frosted = true }, { 25, 33, 2.6, 8.6, "Bedroom2", 1 } }
+AP.BIKES = { 4, 33, 0.8, 9.4 } -- the bike room's glazed front, in the east flat's place
+AP.FLATS = { -- id, storey, side (1 west, 2 east, mirrored)
+	{ "A1", 1, 1 }, { "A2", 2, 1 }, { "A3", 2, 2 }, { "A4", 3, 1 }, { "A5", 3, 2 },
+}
+
+local APLook = {
+	concrete = { color = rgb(176, 172, 164), finish = Build.Finish.Concrete },
+	charcoal = { color = rgb(74, 76, 80), finish = Build.Finish.Concrete }, -- the core's panels
+	dark = { color = rgb(43, 43, 45), finish = Build.Finish.Metal }, -- the canopy, the sign
+	steel = { color = rgb(184, 188, 192), finish = Build.Finish.Metal }, -- the lift's doors
+	bronze = { color = rgb(92, 78, 60), finish = Build.Finish.Metal }, -- the post boxes
+	lamp = { color = rgb(255, 228, 186), finish = { material = Enum.Material.Neon }, collide = false, shadow = false },
+}
+
+local function apFrame(side) -- a flat's plan frame: the east flats mirrored
+	local o = AP.ORIGIN
+	return frameOf({ x0 = if side == 1 then o.x0 else o.x0 + o.sx * AP.W, z0 = o.z0, sx = if side == 1 then o.sx else -o.sx, sz = o.sz })
+end
+local function apCeil(s) return (if s < 3 then AP.F[s + 1] else AP.ROOF) - AP.SLAB end
+local function apOpenings(list, y)
+	local ops = {}
+	for _, o in list do table.insert(ops, { o[1], o[2], y + o[3], y + o[4] }) end
+	return ops
+end
+
+-- A wall of plain parts round any openings, even two in one column (a window over a door): it is
+-- sliced along its length at every opening's edge. Same terms as wall().
+local function gridWall(h, m, name, along, s0, s1, t0, t1, y0, y1, holes, look)
+	local cuts = { s0, s1 }
+	for _, o in holes do
+		table.insert(cuts, math.clamp(o[1], s0, s1))
+		table.insert(cuts, math.clamp(o[2], s0, s1))
+	end
+	table.sort(cuts)
+	local function r(a, b, ya, yb)
+		if b - a < 0.01 or yb - ya < 0.01 then return end
+		if along == "x" then h.rect(m, name, a, t0, b, t1, ya, yb, look) else h.rect(m, name, t0, a, t1, b, ya, yb, look) end
+	end
+	for i = 1, #cuts - 1 do
+		local a, b = cuts[i], cuts[i + 1]
+		if b - a > 0.01 then
+			local spans = {}
+			for _, o in holes do
+				if o[1] < b - 0.005 and o[2] > a + 0.005 then table.insert(spans, { o[3], o[4] }) end
+			end
+			table.sort(spans, function(p, q) return p[1] < q[1] end)
+			local y = y0
+			for _, sp in spans do
+				r(a, b, y, math.max(y, sp[1]))
+				y = math.max(y, sp[2])
+			end
+			r(a, b, y, y1)
+		end
+	end
+end
+
+-- A warm light fitting: a small glowing part with a light that casts no shadow.
+local function warmLight(parent, name, size, cf, range, brightness, shape)
+	local p = Build.part(parent, name, size, cf, { color = APLook.lamp.color, finish = APLook.lamp.finish, collide = false, shadow = false, shape = shape })
+	local l = Instance.new("PointLight")
+	l.Color = rgb(255, 214, 160)
+	l.Brightness = brightness or 0.7
+	l.Range = range or 14
+	l.Shadows = false
+	l.Parent = p
+	return p
+end
+
+-- The balcony's glazed door: black frames, two glazed leaves (kept shut), the stone lintel and
+-- threshold, and the living room's blind inside (Blind.Living.Window2).
+local function glazedDoor(parent, f, w, hh, room, n)
+	local m = WB.model(parent, "Window." .. room .. "." .. n)
+	local b, z0, z1 = 0.22, -0.45, -0.2
+	local bars = {}
+	local function bar(x0, y0, x1, y1)
+		table.insert(bars, Build.box(nil, "Frame", f, V(x0, y0, z0), V(x1, y1, z1), Look.frame))
+	end
+	bar(-w / 2, 0, -w / 2 + b, hh)
+	bar(w / 2 - b, 0, w / 2, hh)
+	bar(-w / 2 + b, hh - b, w / 2 - b, hh)
+	bar(-0.1, 0, 0.1, hh - b) -- the leaves' meeting stiles
+	bar(-w / 2 + b, 0, -0.1, 0.7) -- their bottom rails
+	bar(0.1, 0, w / 2 - b, 0.7)
+	Build.merge(m, "Frame", bars, true)
+	Build.box(m, "Glass", f, V(-w / 2 + b, 0.7, -0.36), V(w / 2 - b, hh - b, -0.32), Look.glass)
+	Build.box(m, "Lintel", f, V(-w / 2 - 0.4, hh, 0), V(w / 2 + 0.4, hh + 0.8, 0.12), Look.stone)
+	Build.box(m, "Threshold", f, V(-w / 2, -0.1, -1.0), V(w / 2, 0.02, 0.3), Look.stone)
+	for _, x in { -0.4, 0.4 } do
+		Build.box(m, "Handle", f, V(x - 0.06, 3.3, -0.2), V(x + 0.06, 4.4, -0.08), Look.brass)
+	end
+	local blind = Build.box(m, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.08, 0.45, -0.86), V(w / 2 - 0.08, hh - 0.04, -0.8), Look.blind)
+	blind.CanCollide = false
+	blind:AddTag("HomeBlind")
+	blind:SetAttribute("Room", room)
+	blind:SetAttribute("Window", n)
+	return m
+end
+
+-- An upper flat's balcony: a concrete slab off the front wall and a glass guard on three sides in a
+-- black channel with a black top rail (each merged into one piece).
+local function balcony(parent, hf, y)
+	local m = WB.model(parent, "Balcony")
+	local x0, x1, d = AP.BALCONY[1], AP.BALCONY[2], AP.BALCONY[3]
+	local top = y - 0.1 + 3.4
+	hf.rect(m, "Slab", x0, -d, x1, 0, y - 0.7, y - 0.1, APLook.concrete)
+	local glass, metal = {}, {}
+	local function g(a0, b0, a1, b1) table.insert(glass, hf.rect(nil, "Glass", a0, b0, a1, b1, y + 0.1, top - 0.16, Stairs.Look.glass)) end
+	local function k(a0, b0, a1, b1, ya, yb) table.insert(metal, hf.rect(nil, "Rail", a0, b0, a1, b1, ya, yb, Look.iron)) end
+	g(x0 + 0.1, -d + 0.12, x1 - 0.1, -d + 0.2)
+	g(x0 + 0.12, -d + 0.2, x0 + 0.2, -0.05)
+	g(x1 - 0.2, -d + 0.2, x1 - 0.12, -0.05)
+	k(x0, -d, x1, -d + 0.32, y - 0.1, y + 0.1) -- the channel
+	k(x0, -d + 0.32, x0 + 0.32, 0, y - 0.1, y + 0.1)
+	k(x1 - 0.32, -d + 0.32, x1, 0, y - 0.1, y + 0.1)
+	k(x0, -d, x1, -d + 0.32, top - 0.16, top) -- the top rail
+	k(x0, -d + 0.32, x0 + 0.32, 0, top - 0.16, top)
+	k(x1 - 0.32, -d + 0.32, x1, 0, top - 0.16, top)
+	Build.merge(m, "Guard", glass, true)
+	Build.merge(m, "Rails", metal, true)
+	return m
+end
+
+-- A bike rack: a hoop along plan z (the bikes stand along it), standing on the floor at y.
+local function bikeRack(parent, h, x, z, y)
+	local parts = {}
+	for _, dz in { -1.1, 1.1 } do
+		table.insert(parts, h.rect(nil, "Leg", x - 0.13, z + dz - 0.13, x + 0.13, z + dz + 0.13, y, y + 2.7, APLook.steel))
+	end
+	table.insert(parts, h.rect(nil, "Top", x - 0.13, z - 1.24, x + 0.13, z + 1.24, y + 2.7, y + 2.96, APLook.steel))
+	return Build.merge(parent, "BikeRack", parts, true)
+end
+
+-- One flat: its floor part, lining, floor, windows and blinds, front door, partitions and room
+-- doors, and its balcony (A1: the terrace). The brick outside is the block's (apExterior).
+local function apFlat(parent, id, s, side)
+	local hf = apFrame(side)
+	local F, y, cy = AP.F, AP.F[s], apCeil(s)
+	local IN, BR = AP.INNER, AP.BRICK
+	local m = WB.model(parent, "LindenApartments" .. id, {
+		HomeId = "LindenApartments" .. id, Plan = "AP1", Mirrored = side == 2, Address = "Flat " .. id .. ", Linden Court Apartments",
+	})
+	m:AddTag("Home")
+
+	local floors = WB.model(m, "Floors")
+	floors.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	local up = Vector3.yAxis
+	local fp = Build.part(floors, "Floor0", V(37, 0.1, AP.D), CFrame.fromMatrix(hf.P(18.5, y - 0.05, AP.D / 2), up:Cross(hf.front), up), { transparency = 1, collide = false, shadow = false })
+	fp.CanQuery, fp.CanTouch = false, false
+	fp:AddTag("HomeFloor")
+	fp:SetAttribute("Storey", 0)
+
+	local shell = WB.model(m, "Shell")
+	-- the floor (the ground floor's oak on the foundation; above, a slab whose underside is the
+	-- ceiling below), and the lining inside the brick round the openings
+	if s > 1 then hf.rect(shell, "Slab", BR, BR, 36, AP.D - BR, y - AP.SLAB, y - AP.BOARD, Look.ceiling) end
+	hf.rect(shell, "Boards", BR, BR, 36, AP.D - BR, y - AP.BOARD, y, Look.oak)
+	wall(hf, shell, "Lining", "x", BR, 36, BR, IN, y, cy, apOpenings(AP.FRONT, y), Look.plaster)
+	wall(hf, shell, "Lining", "x", BR, 36, AP.D - IN, AP.D - BR, y, cy, apOpenings(AP.BACK, y), Look.plaster)
+	wall(hf, shell, "Lining", "z", IN, AP.D - IN, BR, IN, y, cy, apOpenings(AP.END, y), Look.plaster)
+	-- the wall to the core (plaster both sides) with the front door; it runs through the floor's slab
+	wall(hf, shell, "CoreWall", "z", BR, AP.D - BR, 36, 37, if s == 1 then y - AP.BOARD else y - AP.SLAB, cy, { { AP.ENTRY[1], AP.ENTRY[2], y, y + AP.DOOR.h } }, Look.plaster)
+
+	for _, o in AP.FRONT do
+		local f = hf.face((o[1] + o[2]) / 2, 0, hf.front, y + o[3])
+		if o.door then glazedDoor(shell, f, o[2] - o[1], o[4] - o[3], o[5], o[6])
+		else window(shell, f, o[2] - o[1], o[4] - o[3], o[5], o[6], o.frosted) end
+	end
+	for _, o in AP.END do
+		window(shell, hf.face(0, (o[1] + o[2]) / 2, -hf.right, y + o[3]), o[2] - o[1], o[4] - o[3], o[5], o[6], o.frosted)
+	end
+	for _, o in AP.BACK do
+		window(shell, hf.face((o[1] + o[2]) / 2, AP.D, hf.back, y + o[3]), o[2] - o[1], o[4] - o[3], o[5], o[6], o.frosted)
+	end
+	local fd = hf.face(37, (AP.ENTRY[1] + AP.ENTRY[2]) / 2, hf.right, y)
+	local door = shutDoor(shell, fd, AP.DOOR.w, AP.DOOR.h, 1.0, hex(AP.FLATDOOR), "Door.Front")
+	if door then door:AddTag("HomeDoor") end
+	Home.number(shell, fd, if side == 1 then 3.4 else -3.4, 5.6, id, 0.02)
+
+	-- the partitions (plaster, floor to ceiling) and the room doors, standing open
+	local P = WB.model(m, "Partitions")
+	local RD = AP.ROOMDOOR
+	local function dop(a) return { a, a + RD.w, y, y + RD.h } end
+	wall(hf, P, "Partition", "x", IN, 24, 15.6, 16.0, y, cy, nil, Look.plaster) -- living / Bedroom 1 and the hall
+	wall(hf, P, "Partition", "z", 16.0, AP.D - IN, 14.0, 14.4, y, cy, { dop(16.9) }, Look.plaster) -- Bedroom 1
+	wall(hf, P, "Partition", "x", 14.4, 36, 21.4, 21.8, y, cy, { dop(15.0), dop(19.2), dop(23.6) }, Look.plaster) -- the hall's back
+	wall(hf, P, "Partition", "z", 21.8, 26.4, 18.4, 18.8, y, cy, nil, Look.plaster) -- the laundry closet's side
+	wall(hf, P, "Partition", "x", 14.4, 18.4, 26.0, 26.4, y, cy, nil, Look.plaster) -- and its back
+	wall(hf, P, "Partition", "z", 21.8, AP.D - IN, 22.6, 23.0, y, cy, nil, Look.plaster) -- bathroom / Bedroom 2
+	local f1 = hf.face(14.0, 16.9 + RD.w / 2, -hf.right, y)
+	roomDoor(P, f1, RD.w, RD.h, 0.4, hingeTowards(f1, hf.front)) -- Bedroom 1
+	roomDoor(P, hf.face(15.0 + RD.w / 2, 21.8, hf.back, y), RD.w, RD.h, 0.4, nil) -- the laundry closet: a cased opening
+	local f2 = hf.face(19.2 + RD.w / 2, 21.8, hf.back, y)
+	roomDoor(P, f2, RD.w, RD.h, 0.4, hingeTowards(f2, hf.right)) -- the bathroom
+	local f3 = hf.face(23.6 + RD.w / 2, 21.8, hf.back, y)
+	roomDoor(P, f3, RD.w, RD.h, 0.4, hingeTowards(f3, -hf.right)) -- Bedroom 2
+
+	if s > 1 then
+		balcony(m, hf, y)
+	else
+		-- A1's terrace: level with the floor, on a brick base with a low brick wall and stone coping
+		local t = WB.model(m, "Terrace")
+		local x0, x1, d = AP.TERRACE[1], AP.TERRACE[2], AP.TERRACE[3]
+		local B = brick(AP.GROUND)
+		hf.rect(t, "TerraceWall", x0, -d, x1, -d + 0.4, 0, y + 1.2, B)
+		hf.rect(t, "TerraceWall", x0, -d + 0.4, x0 + 0.4, 0, 0, y + 1.2, B)
+		hf.rect(t, "TerraceWall", x1 - 0.4, -d + 0.4, x1, 0, 0, y + 1.2, B)
+		hf.rect(t, "Fill", x0 + 0.4, -d + 0.4, x1 - 0.4, 0, 0, y - AP.BOARD, B)
+		hf.rect(t, "Paving", x0 + 0.4, -d + 0.4, x1 - 0.4, 0, y - AP.BOARD, y, WB.Look.pavers)
+		hf.rect(t, "Coping", x0 - 0.05, -d - 0.05, x1 + 0.05, -d + 0.45, y + 1.2, y + 1.4, Look.stone)
+		hf.rect(t, "Coping", x0 - 0.05, -d + 0.45, x0 + 0.45, 0, y + 1.2, y + 1.4, Look.stone)
+		hf.rect(t, "Coping", x1 - 0.45, -d + 0.45, x1 + 0.05, 0, y + 1.2, y + 1.4, Look.stone)
+		for _, x in { x0 + 1.6, x1 - 1.6 } do
+			Scene.place(t, "Boxwood", CFrame.new(hf.P(x, y, -d + 1.6)) * CFrame.Angles(0, x, 0), 1.1)
+		end
+	end
+	return m
+end
+
+-- The block's outside: the foundation, the brick of each flat's place storey by storey round its
+-- openings (the bike room's glazed front on the ground floor's east side), the stone band and
+-- coping, and the roof. The core's panels are apCore's.
+local function apExterior(parent, hb)
+	local ext = WB.model(parent, "Exterior")
+	local F, W, D, BR = AP.F, AP.W, AP.D, AP.BRICK
+	hb.rect(ext, "Foundation", 0, 0, W, D, 0, F[1] - AP.BOARD, Look.base)
+	for side = 1, 2 do
+		local hf = apFrame(side)
+		for s = 1, 3 do
+			local y0 = if s == 1 then F[1] - AP.BOARD elseif s == 2 then AP.BAND[2] else F[3]
+			local y1 = if s == 1 then AP.BAND[1] elseif s == 2 then F[3] else AP.PARAPET
+			local B = brick(if s == 1 then AP.GROUND else AP.UPPER)
+			local front = if s == 1 and side == 2 then { { AP.BIKES[1], AP.BIKES[2], F[1] + AP.BIKES[3], F[1] + AP.BIKES[4] } } else apOpenings(AP.FRONT, F[s])
+			wall(hf, ext, "Brick", "x", 0, 37, 0, BR, y0, y1, front, B)
+			wall(hf, ext, "Brick", "x", 0, 37, D - BR, D, y0, y1, apOpenings(AP.BACK, F[s]), B)
+			wall(hf, ext, "Brick", "z", BR, D - BR, 0, BR, y0, y1, apOpenings(AP.END, F[s]), B)
+		end
+		-- the band (through the brick, a little proud) and the parapet's coping
+		local p = 0.15
+		hf.rect(ext, "Band", -p, -p, 37, BR, AP.BAND[1], AP.BAND[2], Look.stone)
+		hf.rect(ext, "Band", -p, D - BR, 37, D + p, AP.BAND[1], AP.BAND[2], Look.stone)
+		hf.rect(ext, "Band", -p, BR, BR, D - BR, AP.BAND[1], AP.BAND[2], Look.stone)
+		hf.rect(ext, "Coping", -p, -p, 37, BR + p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
+		hf.rect(ext, "Coping", -p, D - BR - p, 37, D + p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
+		hf.rect(ext, "Coping", -p, BR + p, BR + p, D - BR - p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
+	end
+	hb.rect(ext, "RoofSlab", BR, BR, W - BR, D - BR, AP.ROOF - AP.SLAB, AP.ROOF, Look.ceiling)
+	hb.rect(ext, "Roof", BR, BR, W - BR, D - BR, AP.ROOF, AP.ROOF + 0.1, Look.roof)
+	return ext
+end
+
+-- The bike room, in the east flat's place on the ground floor: concrete floor, plaster lining, the
+-- glazed front, racks along the back wall with a few bikes, a light, and its door from the lobby.
+local function apBikeRoom(parent)
+	local hf = apFrame(2)
+	local y, cy, BR, IN = AP.F[1], apCeil(1), AP.BRICK, AP.INNER
+	local m = WB.model(parent, "BikeRoom")
+	hf.rect(m, "Floor", BR, BR, 36, AP.D - BR, y - AP.BOARD, y, APLook.concrete)
+	local g = AP.BIKES
+	wall(hf, m, "Lining", "x", BR, 36, BR, IN, y, cy, { { g[1], g[2], y + g[3], y + g[4] } }, Look.plaster)
+	wall(hf, m, "Lining", "x", BR, 36, AP.D - IN, AP.D - BR, y, cy, apOpenings(AP.BACK, y), Look.plaster)
+	wall(hf, m, "Lining", "z", IN, AP.D - IN, BR, IN, y, cy, apOpenings(AP.END, y), Look.plaster)
+	wall(hf, m, "CoreWall", "z", BR, AP.D - BR, 36, 37, y - AP.BOARD, cy, { { AP.ENTRY[1], AP.ENTRY[2], y, y + AP.DOOR.h } }, Look.plaster)
+	for _, o in AP.END do
+		window(m, hf.face(0, (o[1] + o[2]) / 2, -hf.right, y + o[3]), o[2] - o[1], o[4] - o[3], nil, nil, o.frosted)
+	end
+	for _, o in AP.BACK do
+		window(m, hf.face((o[1] + o[2]) / 2, AP.D, hf.back, y + o[3]), o[2] - o[1], o[4] - o[3], nil, nil, true)
+	end
+	-- the glazed front: black frames in five bays, one pane, a stone sill
+	local w, hh = g[2] - g[1], g[4] - g[3]
+	local f = hf.face((g[1] + g[2]) / 2, 0, hf.front, y + g[3])
+	local bars = {}
+	local function bar(x0, y0, x1, y1) table.insert(bars, Build.box(nil, "Frame", f, V(x0, y0, -0.6), V(x1, y1, -0.3), Look.frame)) end
+	bar(-w / 2, 0, -w / 2 + 0.25, hh)
+	bar(w / 2 - 0.25, 0, w / 2, hh)
+	bar(-w / 2 + 0.25, 0, w / 2 - 0.25, 0.25)
+	bar(-w / 2 + 0.25, hh - 0.25, w / 2 - 0.25, hh)
+	for k = 1, 4 do
+		local x = -w / 2 + k * w / 5
+		bar(x - 0.1, 0.25, x + 0.1, hh - 0.25)
+	end
+	Build.merge(m, "Glazing", bars, true)
+	Build.box(m, "Glass", f, V(-w / 2 + 0.25, 0.25, -0.47), V(w / 2 - 0.25, hh - 0.25, -0.43), Look.glass)
+	Build.box(m, "Sill", f, V(-w / 2 - 0.2, -0.3, -0.6), V(w / 2 + 0.2, 0.02, 0.3), Look.stone)
+	Build.box(m, "Lintel", f, V(-w / 2 - 0.4, hh, 0), V(w / 2 + 0.4, hh + 0.8, 0.12), Look.stone)
+	-- racks along the back wall, and four bikes
+	local racks = WB.model(m, "Racks")
+	for k = 0, 5 do
+		local x = 6 + k * 4.6
+		bikeRack(racks, hf, x, AP.D - 3.4, y)
+		if k % 2 == 0 or k == 5 then
+			local kind = if k % 4 == 0 then "Bicycle" else "BikeSport"
+			Scene.place(racks, kind, CFrame.lookAt(hf.P(x + 0.7, y, AP.D - 3.4), hf.P(x + 0.7, y, AP.D - 10)))
+		end
+	end
+	local fd = hf.face(37, (AP.ENTRY[1] + AP.ENTRY[2]) / 2, hf.right, y)
+	shutDoor(m, fd, AP.DOOR.w, AP.DOOR.h, 1.0, hex(AP.FLATDOOR), "Door.BikeRoom")
+	Home.number(m, fd, -3.4, 5.6, "Bikes", 0.02)
+	warmLight(m, "CeilingLight", V(0.2, 2.2, 2.2), CFrame.new(hf.P(18, cy - 0.1, 18.5)) * CFrame.Angles(0, 0, math.pi / 2), 20, 0.8, Enum.PartType.Cylinder)
+	return m
+end
+
+-- The core: the charcoal panels front and back (the entrance, the tall window, the stair's
+-- windows), the lobby, the landings and their guards, the stair, the lift, the canopy and its sign.
+local function apCore(parent, hb)
+	local core = WB.model(parent, "Core")
+	local F, D = AP.F, AP.D
+	local c0, c1 = AP.CORE[1], AP.CORE[2]
+	local y0 = F[1] - AP.BOARD
+	local ENT = { 39, 49, y0, 10.2 }
+	local TALL = { 40, 48, 14.6, 33.8 }
+	local STAIRWIN = { { 44.6, 49.8, F[1] + 5.8 + 2.6, F[1] + 5.8 + 8.0 }, { 44.6, 49.8, F[2] + 5.8 + 2.6, F[2] + 5.8 + 8.0 } }
+	gridWall(hb, core, "Panels", "x", c0, c1, 0, 1.0, y0, AP.CORETOP, { ENT, TALL }, APLook.charcoal)
+	gridWall(hb, core, "Panels", "x", c0, c1, D - 0.5, D, y0, AP.CORETOP, STAIRWIN, APLook.charcoal)
+	gridWall(hb, core, "Lining", "x", c0, c1, D - 1.0, D - 0.5, y0, AP.ROOF - AP.SLAB, STAIRWIN, Look.plaster)
+	-- the panels' joints: one over the canopy, one at the top floor either side of the tall window
+	for _, r in { { c0, c1, AP.BAND[1] + 0.3 }, { c0, TALL[1], F[3] - 0.3 }, { TALL[2], c1, F[3] - 0.3 } } do
+		hb.rect(core, "Reveal", r[1], -0.04, r[2], 0, r[3] - 0.06, r[3] + 0.06, APLook.dark)
+	end
+	hb.rect(core, "Cap", c0 - 0.1, -0.1, c1 + 0.1, 1.1, AP.CORETOP, AP.CORETOP + 0.15, APLook.dark)
+	hb.rect(core, "Cap", c0 - 0.1, D - 0.6, c1 + 0.1, D + 0.1, AP.CORETOP, AP.CORETOP + 0.15, APLook.dark)
+
+	-- the entrance: glass doors between sidelights under a transom, kept shut
+	local fe = hb.face((ENT[1] + ENT[2]) / 2, 0, hb.front, F[1])
+	local ew, eh = ENT[2] - ENT[1], ENT[4] - F[1]
+	local bars = {}
+	local function bar(f, x0, ya, x1, yb) table.insert(bars, Build.box(nil, "Frame", f, V(x0, ya, -0.62), V(x1, yb, -0.38), Look.frame)) end
+	bar(fe, -ew / 2, 0, -ew / 2 + 0.25, eh)
+	bar(fe, ew / 2 - 0.25, 0, ew / 2, eh)
+	bar(fe, -ew / 2 + 0.25, eh - 0.25, ew / 2 - 0.25, eh)
+	bar(fe, -ew / 2 + 0.25, 7.7, ew / 2 - 0.25, 7.95) -- the transom
+	for _, x in { -2.9, 2.9 } do bar(fe, x - 0.12, 0, x + 0.12, 7.7) end
+	bar(fe, -0.1, 0, 0.1, 7.7) -- the doors' meeting stiles
+	bar(fe, -2.78, 0, -0.1, 0.5) -- their kick rails
+	bar(fe, 0.1, 0, 2.78, 0.5)
+	Build.merge(core, "EntranceFrame", bars, true)
+	Build.box(core, "EntranceGlass", fe, V(-ew / 2 + 0.25, 0, -0.52), V(ew / 2 - 0.25, eh - 0.25, -0.48), Look.glass)
+	for _, x in { -0.5, 0.5 } do
+		Build.box(core, "PullHandle", fe, V(x - 0.07, 2.6, -0.38), V(x + 0.07, 5.6, -0.24), APLook.steel)
+	end
+	Build.box(core, "Threshold", fe, V(-ew / 2, -0.1, -1.0), V(ew / 2, 0.02, 0.2), Look.stone)
+	Build.box(core, "Intercom", fe, V(ew / 2 + 0.4, 3.6, 0), V(ew / 2 + 1.0, 5.2, 0.08), APLook.steel)
+
+	-- the tall window over the canopy, lighting the lobby
+	local ft = hb.face((TALL[1] + TALL[2]) / 2, 0, hb.front, TALL[3])
+	local tw, th = TALL[2] - TALL[1], TALL[4] - TALL[3]
+	bars = {}
+	bar(ft, -tw / 2, 0, -tw / 2 + 0.25, th)
+	bar(ft, tw / 2 - 0.25, 0, tw / 2, th)
+	bar(ft, -tw / 2 + 0.25, 0, tw / 2 - 0.25, 0.25)
+	bar(ft, -tw / 2 + 0.25, th - 0.25, tw / 2 - 0.25, th)
+	for k = 1, 4 do bar(ft, -tw / 2 + 0.25, k * 4.2 - 0.1, tw / 2 - 0.25, k * 4.2 + 0.1) end
+	Build.merge(core, "TallWindowFrame", bars, true)
+	Build.box(core, "TallWindowGlass", ft, V(-tw / 2 + 0.25, 0.25, -0.52), V(tw / 2 - 0.25, th - 0.25, -0.48), Look.glass)
+	-- the stair's windows at the back, over each half landing
+	for _, o in STAIRWIN do
+		local fw = hb.face((o[1] + o[2]) / 2, D, hb.back, o[3])
+		local ww, wh = o[2] - o[1], o[4] - o[3]
+		bars = {}
+		bar(fw, -ww / 2, 0, -ww / 2 + 0.22, wh)
+		bar(fw, ww / 2 - 0.22, 0, ww / 2, wh)
+		bar(fw, -ww / 2 + 0.22, 0, ww / 2 - 0.22, 0.22)
+		bar(fw, -ww / 2 + 0.22, wh - 0.22, ww / 2 - 0.22, wh)
+		bar(fw, -0.09, 0.22, 0.09, wh - 0.22)
+		Build.merge(core, "StairWindowFrame", bars, true)
+		Build.box(core, "StairWindowGlass", fw, V(-ww / 2 + 0.22, 0.22, -0.52), V(ww / 2 - 0.22, wh - 0.22, -0.48), Look.glass)
+	end
+
+	-- the canopy over the entrance on two tie rods, the name on it, and two warm lights under it
+	hb.rect(core, "Canopy", c0 - 1, -5, c1 + 1, 0, 10.8, 11.8, APLook.dark)
+	for _, x in { c0 + 0.5, c1 - 0.5 } do
+		rod(core, "TieRod", hb.P(x, 11.8, -4.6), hb.P(x, 16.0, 0), 0.12, Look.iron)
+	end
+	local sign = hb.rect(core, "Sign", 38.6, -5.0, 49.4, -4.8, 11.8, 13.2, APLook.dark)
+	WB.signText(sign, Enum.NormalId.Back, "LINDEN COURT APARTMENTS", Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold), rgb(244, 240, 230), 40)
+	for _, x in { c0 + 1.2, c1 - 1.2 } do
+		warmLight(core, "CanopyLight", V(0.12, 0.9, 0.9), CFrame.new(hb.P(x, 10.74, -2.5)) * CFrame.Angles(0, 0, math.pi / 2), 16, 0.9, Enum.PartType.Cylinder)
+	end
+
+	-- the lobby: a stone floor, post boxes and two plants by the door, wall lights
+	local lobby = WB.model(core, "Lobby")
+	hb.rect(lobby, "Floor", c0, 1.0, c1, D - 1.0, y0, F[1], Look.stone)
+	hb.rect(lobby, "PostBoxes", c0, 4, c0 + 0.8, 10, F[1] + 2.6, F[1] + 6.8, APLook.bronze)
+	for _, x in { c0 + 1.4, c1 - 1.4 } do
+		Scene.place(lobby, "HousePlant", CFrame.new(hb.P(x, F[1], 2.6)))
+	end
+	for _, x in { c0 + 0.12, c1 - 0.12 } do
+		warmLight(lobby, "WallLight", V(0.24, 1.4, 0.7), CFrame.new(hb.P(x, F[1] + 8.4, 11)), 18, 0.8)
+	end
+
+	-- the landings on the upper floors, each with a glass guard over the lobby and a light; the top
+	-- floor's guard over the stair well
+	local rail = Stairs.STD.rail
+	for s = 2, 3 do
+		local y = F[s]
+		hb.rect(core, "LandingSlab", c0, 16, c1, 23, y - AP.SLAB, y - AP.BOARD, Look.ceiling)
+		hb.rect(core, "LandingFloor", c0, 16, c1, 23, y - AP.BOARD, y, Look.stone)
+		local g0, g1, gz = hb.X(c0), hb.X(c1), hb.Z(16.1)
+		Build.part(core, "Guard", V(math.abs(g1 - g0), rail - 0.2, 0.08), CFrame.new((g0 + g1) / 2, y + 0.1 + (rail - 0.2) / 2, gz), Stairs.Look.glass)
+		rod(core, "Handrail", V(g0, y + rail, gz), V(g1, y + rail, gz), Stairs.STD.railSize, Stairs.Look.rail)
+		warmLight(core, "LandingLight", V(0.2, 1.8, 1.8), CFrame.new(hb.P(44, apCeil(s) - 0.1, 19.5)) * CFrame.Angles(0, 0, math.pi / 2), 16, 0.7, Enum.PartType.Cylinder)
+	end
+	do
+		local y = F[3]
+		local g0, g1, gz = hb.X(47.4), hb.X(c1), hb.Z(22.9)
+		Build.part(core, "Guard", V(math.abs(g1 - g0), rail - 0.2, 0.08), CFrame.new((g0 + g1) / 2, y + 0.1 + (rail - 0.2) / 2, gz), Stairs.Look.glass)
+		rod(core, "Handrail", V(g0, y + rail, gz), V(g1, y + rail, gz), Stairs.STD.railSize, Stairs.Look.rail)
+	end
+
+	-- the stair: flight A up beside the wall to the east flats, the half landing, flight B back
+	-- beside the lift; the spine between the flights; closed in under the ground floor's flights
+	local stair = WB.model(core, "Stair")
+	for s = 1, 2 do
+		local _, A = Stairs.flight(stair, "FlightA" .. s, {
+			axis = "Z", dir = hb.sz, at = hb.Z(23), from = hb.X(47.4), to = hb.X(c1), y = F[s],
+			risers = 10, rise = AP.RISE, going = 1.0, sides = { "wall", "wall" }, under = if s == 1 then "closed" else "open",
+		})
+		Stairs.landing(stair, "Landing" .. s, hb.X(43.4), hb.Z(32), hb.X(c1), hb.Z(D - 1.0), A.top)
+		Stairs.flight(stair, "FlightB" .. s, {
+			axis = "Z", dir = -hb.sz, at = hb.Z(32), from = hb.X(43.4), to = hb.X(47.0), y = A.top,
+			risers = 10, rise = AP.RISE, going = 1.0, sides = { "wall", "wall" }, under = if s == 1 then "closed" else "open",
+		})
+	end
+	hb.rect(stair, "Spine", 47.0, 23, 47.4, 32, F[1], apCeil(3), Look.plaster)
+	hb.rect(stair, "UnderStair", 43.4, 22.8, 47.0, 23.0, F[1], F[1] + 5.8, Look.plaster)
+
+	-- the lift: its shaft (front wall with a door on each floor, side and back walls), the doors
+	-- closed, a call button and the floor's number over each
+	local lift = WB.model(core, "Lift")
+	local holes = {}
+	for s = 1, 3 do table.insert(holes, { 38.6, 41.8, F[s], F[s] + AP.DOOR.h }) end
+	gridWall(hb, lift, "Shaft", "x", c0, 43.4, 23.0, 23.4, y0, apCeil(3), holes, Look.plaster)
+	hb.rect(lift, "Shaft", 43.0, 23.4, 43.4, D - 1.0, y0, apCeil(3), Look.plaster)
+	hb.rect(lift, "Shaft", c0, 30.0, 43.0, 30.4, y0, apCeil(3), Look.plaster)
+	for s = 1, 3 do
+		local y = F[s]
+		local fl = hb.face(40.2, 23.0, hb.front, y)
+		Build.box(lift, "LiftDoor", fl, V(-1.6, 0, -0.3), V(-0.02, AP.DOOR.h, -0.18), APLook.steel)
+		Build.box(lift, "LiftDoor", fl, V(0.02, 0, -0.3), V(1.6, AP.DOOR.h, -0.18), APLook.steel)
+		Build.box(lift, "LiftFrame", fl, V(-1.85, 0, 0), V(-1.6, AP.DOOR.h + 0.25, 0.08), APLook.steel)
+		Build.box(lift, "LiftFrame", fl, V(1.6, 0, 0), V(1.85, AP.DOOR.h + 0.25, 0.08), APLook.steel)
+		Build.box(lift, "LiftFrame", fl, V(-1.6, AP.DOOR.h, 0), V(1.6, AP.DOOR.h + 0.25, 0.08), APLook.steel)
+		Build.box(lift, "CallButton", fl, V(2.3, 3.6, 0), V(2.7, 4.6, 0.06), APLook.steel)
+		local ind = Build.box(lift, "Indicator", fl, V(-0.5, AP.DOOR.h + 0.5, 0), V(0.5, AP.DOOR.h + 1.2, 0.06), APLook.dark)
+		WB.signText(ind, Enum.NormalId.Back, tostring(s), Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold), rgb(255, 196, 120), 40)
+	end
+	hb.rect(lift, "Overrun", c0, 23.0, 43.4, 30.4, AP.ROOF, AP.ROOF + 3.0, APLook.charcoal)
+	return core
+end
+
+-- Grounds: the step-free way in (a forecourt level with the lobby, a gentle ramp, a paved landing),
+-- the walks to Linden Court and into the courtyard, planted beds, two trees, two lamps, and the
+-- planting along Market Street and beside the parking.
+local function apGrounds(parent, hb)
+	local g = WB.model(parent, "Grounds")
+	local F = AP.F
+	local B = brick(AP.GROUND)
+	local y = F[1]
+	hb.rect(g, "Forecourt", 34, -6, 54, 0, 0, y - AP.BOARD, B)
+	hb.rect(g, "Paving", 34, -6, 54, 0, y - AP.BOARD, y, WB.Look.pavers)
+	-- the ramp: 0.95 over 12 (about 1 in 12.6) down to the landing
+	local rise, run = y - 0.25, 12
+	local rc = hb.P(44, 0.25 + rise / 2, -6 - run / 2)
+	Build.part(g, "Ramp", V(10, rise, run), CFrame.new(rc) * CFrame.Angles(0, math.atan2(-hb.front.X, -hb.front.Z), 0), { class = "WedgePart", color = WB.Look.pavers.color, finish = WB.Look.pavers.finish })
+	hb.rect(g, "Landing", 36, -22, 52, -18, 0.25, 0.32, WB.Look.pavers)
+	hb.rect(g, "Walk", 0, -21.5, 36, -17.5, 0.25, 0.32, WB.Look.pavers) -- west, to Linden Court
+	hb.rect(g, "Walk", 42, -34, 46, -22, 0.25, 0.32, WB.Look.pavers) -- south, into the courtyard
+	-- beds: beside the ramp, between the terrace, the forecourt and the bike room, and in front of
+	-- the bike room's glazing
+	WB.bed(g, hb.P(36.5, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, 701, false, nil, 0.25)
+	WB.bed(g, hb.P(51.5, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, 702, false, nil, 0.25)
+	WB.bed(g, hb.P(32, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, 703, true, nil, 0.25)
+	WB.bed(g, hb.P(56, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, 704, true, nil, 0.25)
+	WB.bed(g, hb.P(72, 0, -3), { { -10, 0, 2.4 }, { -5, 0, 2.6 }, { 0, 0, 2.6 }, { 5, 0, 2.6 }, { 10, 0, 2.4 } }, 705, true, nil, 0.25)
+	WB.bed(g, hb.P(16, 0, -8), { { -9, 0, 1.8 }, { -3, 0, 2.0 }, { 3, 0, 2.0 }, { 9, 0, 1.8 } }, 706, true, nil, 0.25)
+	-- two of the courtyard's trees (picture 30) and two lamps on the walks (no shadows)
+	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 1.0, 711, 0.25)
+	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.9, 712, 0.25)
+	WB.lamp(g, V(hb.X(34.5), 0.32, hb.Z(-23)))
+	WB.lamp(g, V(hb.X(18), 0.32, hb.Z(-23)))
+	-- along Market Street (behind) and beside the parking (east): a mulch strip with boxwoods
+	hb.rect(g, "Mulch", 0, AP.D, AP.W, AP.D + 2, 0, 0.2, WB.Look.mulch)
+	hb.rect(g, "Mulch", AP.W, 0, AP.W + 4, AP.D + 2, 0, 0.2, WB.Look.mulch)
+	for k = 0, 11 do
+		local x = 4 + k * 7.3
+		Scene.place(g, "Boxwood", CFrame.new(hb.P(x, 0.2, AP.D + 1)) * CFrame.Angles(0, k * 1.3, 0), 0.9)
+	end
+	for k = 0, 4 do
+		Scene.place(g, "Boxwood", CFrame.new(hb.P(AP.W + 2, 0.2, 3.5 + k * 7.5)) * CFrame.Angles(0, k * 2.1, 0), 0.9)
+	end
+	return g
+end
+
+local function apartmentBlock(parent)
+	local hb = frameOf(AP.ORIGIN)
+	local m = WB.model(parent, "LindenCourtApartmentsA", { Block = "A", Plan = "AP1" })
+	m:AddTag("ApartmentBlock")
+	apExterior(m, hb)
+	apCore(m, hb)
+	apBikeRoom(m)
+	for _, f in AP.FLATS do apFlat(m, f[1], f[2], f[3]) end
+	apGrounds(m, hb)
+	return m
+end
+
+----------------------------------------------------------------------------------------------------
 -- Sections
 ----------------------------------------------------------------------------------------------------
 local function residentialRoot()
@@ -1094,12 +1645,22 @@ function Residential.build(section)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
 	local res = residentialRoot()
 	if section == "Site" then
-		-- the greybox's north townhome block (its volume, roof and party walls), and small home 1's
-		-- volume and roof; the courtyard lot, the south block and the other homes stay until theirs
-		-- are built
+		-- the greybox's north townhome block (its volume, roof and party walls), small home 1's
+		-- volume and roof, and apartment block A's volume and roof; the courtyard lots, the parking,
+		-- the south townhome block, block B and the other homes stay until theirs are built
 		local n = 0
 		local c1 = SH.HOMES[1].c
+		local o = AP.ORIGIN
 		for _, f in workspace:GetDescendants() do
+			if f.Name == "28 Apartments" and (f:IsA("Folder") or f:IsA("Model")) then
+				for _, c in f:GetChildren() do
+					local p = c:IsA("BasePart") and c.Position
+					if p and (c.Name == "Volume" or c.Name == "Roof") and p.X > o.x0 and p.X < o.x0 + AP.W and p.Z < o.z0 and p.Z > o.z0 - AP.D then
+						WB.setAside(c, "Residential")
+						n += 1
+					end
+				end
+			end
 			if f.Name == "27 Townhomes" and (f:IsA("Folder") or f:IsA("Model")) then
 				for _, c in f:GetChildren() do
 					if c:IsA("BasePart") and (c.Name == "Volume" or c.Name == "Roof" or c.Name == "Party wall") and c.Position.Z < -1000 then
@@ -1127,16 +1688,21 @@ function Residential.build(section)
 		local old = sh:FindFirstChild("WillowCrescent1")
 		if old then old:Destroy() end
 		return WB.finish(smallHome(sh, 1))
+	elseif section == "Apartments" then
+		local ap = res:FindFirstChild("Apartments") or WB.model(res, "Apartments")
+		local old = ap:FindFirstChild("LindenCourtApartmentsA")
+		if old then old:Destroy() end
+		return WB.finish(apartmentBlock(ap))
 	end
 	error("Residential: no section " .. tostring(section))
 end
 
--- Counts for each built home: parts (plain, merged, meshes), lights and how many cast shadows, and
--- the parts that cast shadows, by the home's models (read-only).
+-- Counts for each built home, and for an apartment block as a whole: parts (plain, merged, meshes),
+-- lights and how many cast shadows, and the parts by the home's (or block's) models (read-only).
 function Residential.measure()
 	local lines = {}
 	for _, home in residentialRoot():GetDescendants() do
-		if home:IsA("Model") and home:HasTag("Home") then
+		if home:IsA("Model") and (home:HasTag("Home") or home:HasTag("ApartmentBlock")) then -- a block's line counts its flats too
 			local parts, unions, meshes, lights, shadows, casters = 0, 0, 0, 0, 0, 0
 			local by = {}
 			for _, sec in home:GetChildren() do
@@ -1210,8 +1776,61 @@ local function checkSmallHome(out)
 	end
 end
 
+-- Block A: the core's four flights, and the walking room on each floor (the lobby, A1, the
+-- landings, A2 and A3 (mirrored), A4).
+local function checkApartments(out)
+	local block = residentialRoot():FindFirstChild("LindenCourtApartmentsA", true)
+	if not block then
+		table.insert(out, "LindenCourtApartmentsA isn't built")
+		return
+	end
+	table.insert(out, "LindenCourtApartmentsA:")
+	for _, f in block.Core.Stair:GetChildren() do
+		if f:GetAttribute("Risers") then
+			local _, line = Stairs.check(f, {})
+			table.insert(out, "  " .. line)
+		end
+	end
+	local hb = frameOf(AP.ORIGIN)
+	local function P(lx, lz) return hb.P(lx, 0, lz) end
+	local function flat(side, name) -- a flat's routes, from the front door through the hall
+		local function Q(x, z) return P(if side == 1 then x else AP.W - x, z) end
+		return {
+			{ name .. ": front door to the balcony door", Q(35.2, 18.7), Q(14.6, 1.8) },
+			{ name .. ": hall to Bedroom 1", Q(20, 18.7), Q(7, 26) },
+			{ name .. ": hall to the laundry closet", Q(16.4, 18.7), Q(16.4, 22.8) },
+			{ name .. ": hall to the bathroom", Q(20.7, 18.7), Q(18, 31) },
+			{ name .. ": hall to Bedroom 2", Q(30, 18.7), Q(25, 30) },
+		}
+	end
+	local core = {
+		{
+			{ "entrance to the foot of the stair", P(44, 2.2), P(49.2, 22.4) },
+			{ "lobby to A1's door", P(44, 10), P(37.8, 18.7) },
+			{ "lobby to the bike room's door", P(44, 10), P(50.2, 18.7) },
+			{ "lobby to the lift", P(44, 10), P(40.2, 22.2) },
+		},
+		{ { "landing to flight A's foot", P(40, 19), P(49.2, 22.4) }, { "flight B's head to A2's door", P(45.2, 22.4), P(37.8, 18.7) } },
+		{ { "landing to A4's door", P(45.2, 22.4), P(37.8, 18.7) }, { "landing to A5's door", P(45.2, 22.4), P(50.2, 18.7) } },
+	}
+	local routes = { table.clone(core[1]), table.clone(core[2]), table.clone(core[3]) }
+	for _, r in flat(1, "A1") do table.insert(routes[1], r) end
+	for _, r in flat(1, "A2") do table.insert(routes[2], r) end
+	for _, r in flat(2, "A3") do table.insert(routes[2], r) end
+	for _, r in flat(1, "A4") do table.insert(routes[3], r) end
+	local x0, x1 = math.min(hb.X(0), hb.X(AP.W)), math.max(hb.X(0), hb.X(AP.W))
+	local z0, z1 = math.min(hb.Z(0), hb.Z(AP.D)), math.max(hb.Z(0), hb.Z(AP.D))
+	for s = 1, 3 do
+		table.insert(out, "  Floor " .. (s - 1) .. ":")
+		for _, line in WB.walkSurvey({ x0 = x0, z0 = z0, x1 = x1, z1 = z1, y = AP.F[s], cell = 0.5, routes = routes[s] }) do
+			table.insert(out, "    " .. line)
+		end
+	end
+end
+
 function Residential.check()
 	local out = {}
+	checkApartments(out)
 	checkSmallHome(out)
 	local home = residentialRoot():FindFirstChild("LindenCourt01", true)
 	if not home then
@@ -1255,6 +1874,19 @@ do -- small home 1's: from the crescent, its porch, the living room, the hall an
 		{ "Small home 1 living room", P(10.5, 7.5, 3), P(3, 6, 20) },
 		{ "Small home 1 hall and stair", P(17.5, 7.5, 2.5), P(14, 10, 16) },
 		{ "Small home 1 back garden", P(34, 6, 33), P(8, 6, 22) },
+	} do
+		table.insert(Residential.VIEWS, v)
+	end
+end
+do -- apartment block A's: from the courtyard, the entrance, the lobby, flat A2's living room, the back
+	local hb = frameOf(AP.ORIGIN)
+	local F = AP.F
+	for _, v in {
+		{ "Apartments A from the courtyard", hb.P(44, 8, -48), hb.P(44, 17, 0) },
+		{ "Apartments A entrance", hb.P(52, 6.5, -17), hb.P(44, 7, 0) },
+		{ "Apartments A lobby", hb.P(44, F[1] + 5.5, 3), hb.P(44, F[2] + 6, 19) },
+		{ "Flat A2 living room", hb.P(31, F[2] + 5.5, 13), hb.P(4, F[2] + 4, 5) },
+		{ "Apartments A from Market Street", hb.P(30, 7, 50), hb.P(44, 16, 37) },
 	} do
 		table.insert(Residential.VIEWS, v)
 	end

@@ -243,7 +243,8 @@ closet, real character sizes and furniture (picture 32):
 - **The front door opens into a hall** that is open to the kitchen at its right end. Off the hall:
   - Bedroom 1 (13 × 20, or 13 × 24 in AP-2): the bed's headboard on the back wall, the window
     beside it in the block's end wall;
-  - **a laundry closet, 4.2 × 4.2 clear** (Interior Design asked for at least 3.5 × 3.5);
+  - **a laundry closet, 4.0 × 4.2 clear** (Interior Design asked for at least 3.5 × 3.5), open to
+    the hall (its doors come with the laundry set);
   - the bathroom (8.2 × 9.6, or 8.2 × 13.6), through a short entry;
   - Bedroom 2 (13 × 14.2, or 12 × 18.2): the headboard on the hall wall, the window at the
     bed's foot, 4.3 (3.3) to walk beside the bed.

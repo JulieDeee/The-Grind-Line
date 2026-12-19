@@ -615,8 +615,8 @@ local function apartmentBlockA(e)
 	local brick, frame = "#c9a77c", "#2b2b2b"
 	e.rect(0, 0, W, 1.2, C.stoneDark)
 	e.rect(0, 1.2, W, 36.0, brick)
-	e.rect(0, 1.2, W, 12.2, "#b48f62") -- a darker ground storey, to a stone band at the first floor
-	e.rect(0, 12.2, W, 12.9, "#d8cfbf")
+	e.rect(0, 1.2, W, 11.6, "#b48f62") -- a darker ground storey, to a stone band at the first floor
+	e.rect(0, 11.6, W, 12.3, "#d8cfbf")
 	e.rect(-0.3, 36.0, W + 0.3, 37.0, brick)
 	e.rect(-0.4, 37.0, W + 0.4, 37.6, "#d8cfbf") -- the parapet's coping
 	-- the core: charcoal panels with the tall window over the lobby, the entrance and its canopy
@@ -929,7 +929,7 @@ local SH1 = {
 -- The flats (refined 2026-12-19 for the standard, as tools/westbridge-build/Residential.luau builds
 -- them). The front door from the core's landing opens into the hall, which is open to the kitchen at
 -- its right end. Off the hall: Bedroom 1 (13 wide, the bed's headboard on the back wall, the window
--- beside it in the block's end wall), a laundry closet (4.2 x 4.2 clear), the bathroom through a
+-- beside it in the block's end wall), a laundry closet (4.0 x 4.2 clear), the bathroom through a
 -- short entry, and Bedroom 2 (the headboard on the hall wall, the window at the bed's foot). A
 -- glazed door (3.6) opens onto the balcony. Every door is 3.0 (3.6 for the front and balcony doors)
 -- with its casing clear of the walls round it.
@@ -941,8 +941,8 @@ local AP1 = {
 			title = "AP-1: one flat (block A, 37 × 37)",
 			rooms = {
 				{ 1, 1, 36, 15.6, name = "Living, kitchen and dining" }, { 14.4, 16, 36, 21.4, name = "Hall", size = false },
-				{ 1, 16, 14, 36, name = "Bedroom 1", lz = 3.5 }, { 14.4, 21.8, 18.6, 26.0 },
-				{ 19.0, 21.8, 22.6, 26.9 }, { 14.4, 26.4, 22.6, 36, name = "Bathroom" }, { 23, 21.8, 36, 36, name = "Bedroom 2", lz = 10 },
+				{ 1, 16, 14, 36, name = "Bedroom 1", lz = 3.5 }, { 14.4, 21.8, 18.4, 26.0 },
+				{ 18.8, 21.8, 22.6, 26.9 }, { 14.4, 26.4, 22.6, 36, name = "Bathroom" }, { 23, 21.8, 36, 36, name = "Bedroom 2", lz = 10 },
 			},
 			windows = {
 				{ 2, 11.4, wall = "front" }, { 17.8, 30, wall = "front" }, { 16.5, 20.5, wall = "back" }, { 25, 33, wall = "back" },
@@ -950,11 +950,11 @@ local AP1 = {
 			},
 			doors = { { 16.9, 20.5, wall = "right" }, { 12.8, 16.4, wall = "front" } },
 			innerDoors = {
-				{ 24, 36, z = 15.8, open = true }, { 16.9, 19.9, x = 14.2 }, { 15.0, 18.0, z = 21.6 }, { 19.3, 22.3, z = 21.6 }, { 23.6, 26.6, z = 21.6 },
+				{ 24, 36, z = 15.8, open = true }, { 16.9, 19.9, x = 14.2 }, { 15.0, 18.0, z = 21.6 }, { 19.2, 22.2, z = 21.6 }, { 23.6, 26.6, z = 21.6 },
 			},
 			spots = {
 				{ 2.4, 10.4, 13.0, 15.6, name = "sofa" }, { 24.0, 5.5, 29.0, 10.5, name = "dining" }, { 33.4, 2.0, 36.0, 15.0, name = "kitchen" },
-				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 23.4, 18.6, 26.0, name = "laundry" },
+				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 23.4, 18.4, 26.0, name = "laundry" },
 			},
 		},
 	},
@@ -968,8 +968,8 @@ local AP2 = {
 			title = "AP-2: one flat (block B, 36 × 42)",
 			rooms = {
 				{ 1, 1, 35, 16.6, name = "Living, kitchen and dining" }, { 14.4, 17, 35, 22.4, name = "Hall", size = false },
-				{ 1, 17, 14, 41, name = "Bedroom 1", lz = 5 }, { 14.4, 22.8, 18.6, 27.0 },
-				{ 19.0, 22.8, 22.6, 27.9 }, { 14.4, 27.4, 22.6, 41, name = "Bathroom" }, { 23, 22.8, 35, 41, name = "Bedroom 2", lz = 15 },
+				{ 1, 17, 14, 41, name = "Bedroom 1", lz = 5 }, { 14.4, 22.8, 18.4, 27.0 },
+				{ 18.8, 22.8, 22.6, 27.9 }, { 14.4, 27.4, 22.6, 41, name = "Bathroom" }, { 23, 22.8, 35, 41, name = "Bedroom 2", lz = 15 },
 			},
 			windows = {
 				{ 2, 11.4, wall = "front" }, { 17.8, 29, wall = "front" }, { 16.5, 20.5, wall = "back" }, { 25, 33, wall = "back" },
@@ -977,11 +977,11 @@ local AP2 = {
 			},
 			doors = { { 17.9, 21.5, wall = "right" }, { 12.8, 16.4, wall = "front" } },
 			innerDoors = {
-				{ 24, 35, z = 16.8, open = true }, { 17.9, 20.9, x = 14.2 }, { 15.0, 18.0, z = 22.6 }, { 19.3, 22.3, z = 22.6 }, { 23.4, 26.4, z = 22.6 },
+				{ 24, 35, z = 16.8, open = true }, { 17.9, 20.9, x = 14.2 }, { 15.0, 18.0, z = 22.6 }, { 19.2, 22.2, z = 22.6 }, { 23.4, 26.4, z = 22.6 },
 			},
 			spots = {
 				{ 2.4, 11.4, 13.0, 16.6, name = "sofa" }, { 23.0, 5.5, 28.0, 10.5, name = "dining" }, { 32.4, 2.0, 35.0, 16.0, name = "kitchen" },
-				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 24.4, 18.6, 27.0, name = "laundry" },
+				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 24.4, 18.4, 27.0, name = "laundry" },
 			},
 		},
 	},
@@ -1100,7 +1100,7 @@ do
 		"is open to the roof behind the tall window. Each floor's",
 		"landing has both flats' doors, the stair (a U, 20 steps a",
 		"storey, each flight 3.6 wide) and the lift. Each flat now has",
-		"a laundry closet (4.2 × 4.2) off its hall.",
+		"a laundry closet (4.0 × 4.2) off its hall.",
 	}, 12, 18)
 
 	-- the standard

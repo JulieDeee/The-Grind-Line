@@ -278,14 +278,14 @@
 <rect x="70.2" y="530.2" width="282.9" height="115.6" fill="#f4efe4" />
 <rect x="180.1" y="653.2" width="173.0" height="40.2" fill="#f4efe4" />
 <rect x="70.2" y="653.2" width="102.5" height="159.9" fill="#f4efe4" />
-<rect x="180.1" y="700.8" width="30.3" height="30.3" fill="#f4efe4" />
-<rect x="217.8" y="700.8" width="25.4" height="37.7" fill="#f4efe4" />
+<rect x="180.1" y="700.8" width="28.7" height="30.3" fill="#f4efe4" />
+<rect x="216.2" y="700.8" width="27.1" height="37.7" fill="#f4efe4" />
 <rect x="180.1" y="738.5" width="63.1" height="74.6" fill="#f4efe4" />
 <rect x="250.6" y="700.8" width="102.5" height="112.3" fill="#f4efe4" />
 <rect x="256.8" y="647.1" width="98.4" height="4.9" fill="#f4efe4" />
 <rect x="174.0" y="658.6" width="4.9" height="24.6" fill="#c9a27a" />
 <rect x="183.0" y="694.7" width="24.6" height="4.9" fill="#c9a27a" />
-<rect x="218.3" y="694.7" width="24.6" height="4.9" fill="#c9a27a" />
+<rect x="217.4" y="694.7" width="24.6" height="4.9" fill="#c9a27a" />
 <rect x="253.5" y="694.7" width="24.6" height="4.9" fill="#c9a27a" />
 <rect x="76.4" y="518.4" width="77.1" height="9.8" fill="#8fb3c9" />
 <rect x="206.0" y="518.4" width="100.0" height="9.8" fill="#8fb3c9" />
@@ -305,8 +305,8 @@
 <text x="139.1" y="763.1" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bed</text>
 <rect x="283.9" y="698.8" width="71.3" height="104.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
 <text x="319.5" y="750.8" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bed</text>
-<rect x="178.1" y="711.9" width="34.4" height="21.3" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
-<text x="195.3" y="722.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">laundry</text>
+<rect x="178.1" y="711.9" width="32.8" height="21.3" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="194.5" y="722.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">laundry</text>
 <text x="211.7" y="575.5" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Living, kitchen and dining</text>
 <text x="211.7" y="598.9" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">35 × 14.6</text>
 <text x="266.6" y="673.3" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Hall</text>
@@ -324,14 +324,14 @@
 <rect x="450.2" y="530.2" width="274.7" height="123.8" fill="#f4efe4" />
 <rect x="560.1" y="661.5" width="164.8" height="40.2" fill="#f4efe4" />
 <rect x="450.2" y="661.5" width="102.5" height="192.7" fill="#f4efe4" />
-<rect x="560.1" y="709.0" width="30.3" height="30.3" fill="#f4efe4" />
-<rect x="597.9" y="709.0" width="25.4" height="37.7" fill="#f4efe4" />
+<rect x="560.1" y="709.0" width="28.7" height="30.3" fill="#f4efe4" />
+<rect x="596.2" y="709.0" width="27.1" height="37.7" fill="#f4efe4" />
 <rect x="560.1" y="746.7" width="63.1" height="107.4" fill="#f4efe4" />
 <rect x="630.6" y="709.0" width="94.3" height="145.1" fill="#f4efe4" />
 <rect x="636.8" y="655.3" width="90.2" height="4.9" fill="#f4efe4" />
 <rect x="554.0" y="666.8" width="4.9" height="24.6" fill="#c9a27a" />
 <rect x="563.0" y="702.9" width="24.6" height="4.9" fill="#c9a27a" />
-<rect x="598.3" y="702.9" width="24.6" height="4.9" fill="#c9a27a" />
+<rect x="597.4" y="702.9" width="24.6" height="4.9" fill="#c9a27a" />
 <rect x="631.9" y="702.9" width="24.6" height="4.9" fill="#c9a27a" />
 <rect x="456.4" y="518.4" width="77.1" height="9.8" fill="#8fb3c9" />
 <rect x="586.0" y="518.4" width="91.8" height="9.8" fill="#8fb3c9" />
@@ -351,8 +351,8 @@
 <text x="519.1" y="804.1" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bed</text>
 <rect x="655.7" y="707.0" width="71.3" height="104.1" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
 <text x="691.3" y="759.0" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">bed</text>
-<rect x="558.1" y="720.1" width="34.4" height="21.3" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
-<text x="575.3" y="730.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">laundry</text>
+<rect x="558.1" y="720.1" width="32.8" height="21.3" fill="#dce8f5" stroke="#2F6FB0" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"/>
+<text x="574.5" y="730.7" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2F6FB0">laundry</text>
 <text x="587.6" y="579.6" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Living, kitchen and dining</text>
 <text x="587.6" y="603.0" font-size="8.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">34 × 15.6</text>
 <text x="642.5" y="681.5" font-size="9.5" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d" font-weight="600">Hall</text>
@@ -454,7 +454,7 @@
 <text x="1190.0" y="758.0" font-size="12" fill="#1d1d1d">is open to the roof behind the tall window. Each floor's</text>
 <text x="1190.0" y="776.0" font-size="12" fill="#1d1d1d">landing has both flats' doors, the stair (a U, 20 steps a</text>
 <text x="1190.0" y="794.0" font-size="12" fill="#1d1d1d">storey, each flight 3.6 wide) and the lift. Each flat now has</text>
-<text x="1190.0" y="812.0" font-size="12" fill="#1d1d1d">a laundry closet (4.2 × 4.2) off its hall.</text>
+<text x="1190.0" y="812.0" font-size="12" fill="#1d1d1d">a laundry closet (4.0 × 4.2) off its hall.</text>
 <rect x="24" y="934" width="1592" height="330" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
 <text x="38.0" y="958.0" font-size="15" font-weight="700" fill="#1d1d1d">The swappable-interior standard (agreed by Residential and Interior Design, 2026-12-19: docs/world/SWAPPABLE_INTERIOR_STANDARD.md)</text>
 <text x="44.0" y="984.0" font-size="12" fill="#1d1d1d">1. The shell, the same for everyone (Residential): outside walls, roof, floors, partition walls, stairs, doors, windows and blinds. It never changes, so the fronts in picture 31 stay as approved.</text>
