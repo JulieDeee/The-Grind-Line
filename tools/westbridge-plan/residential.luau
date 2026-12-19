@@ -110,12 +110,12 @@ local CRES = { { -470, -1051 }, { -495, -1110 }, { -495, -1185 }, { -462, -1230 
 local CRES_HALF = 8 -- 16 of asphalt
 local CRES_WALK = 5 -- a sidewalk each side (asked of World Development)
 
--- Townhomes (TH-1): two rows of 8, each home 19 wide and 30 deep, three storeys, both rows facing the
+-- Townhomes (TH-1): two rows of 8, each home 19 wide and 32 deep, three storeys, both rows facing the
 -- shared courtyard between them. x -566..-414 (a 6-stud sidewalk strip on the Loop side).
-local TH = { w = 19, d = 30, x0 = -566, n = 8 }
-local TH_NORTH = { back = -1020, front = -990 } -- the row beside Market Street; its front faces south (+z)
-local TH_SOUTH = { back = -914, front = -944 } -- the row beside the Linear Park; its front faces north (-z)
-local COURT = { z0 = -984, z1 = -950 } -- the shared courtyard, between the two rows' front gardens
+local TH = { w = 19, d = 32, x0 = -566, n = 8 } -- 32 deep (Julie, 2026-12-19, evening: the en-suite back)
+local TH_NORTH = { back = -1020, front = -988 } -- the row beside Market Street; its front faces south (+z)
+local TH_SOUTH = { back = -914, front = -946 } -- the row beside the Linear Park; its front faces north (-z)
+local COURT = { z0 = -983, z1 = -951 } -- the shared courtyard, between the two rows' front gardens (5 deep)
 
 -- Apartments: the greybox's two blocks, three storeys, two flats a floor round a middle core; the
 -- ground floor has the lobby and the bike room in one flat's place, so five flats a block.
@@ -306,8 +306,8 @@ do
 			v.rect(x0, row.back, x0 + TH.w, row.front, col, 'stroke="#4a3a30" stroke-width="0.8"')
 			v.rect(x0 + 0.3, row.back, x0 + TH.w - 0.3, row.back + (if dir > 0 then 1.4 else -1.4), C.roof, 'opacity="0.45"') -- parapet line at the back
 			-- front garden behind a railing, the stoop on the door side
-			v.rect(x0, row.front, x0 + TH.w, row.front + dir * 6, "#9cc47a")
-			v.line({ { x0, row.front + dir * 6 }, { x0 + TH.w, row.front + dir * 6 } }, C.iron, 1)
+			v.rect(x0, row.front, x0 + TH.w, row.front + dir * 5, "#9cc47a")
+			v.line({ { x0, row.front + dir * 5 }, { x0 + TH.w, row.front + dir * 5 } }, C.iron, 1)
 			v.rect(x0 + 2.6, row.front, x0 + 6.6, row.front + dir * 4, C.stone)
 			v.label(x0 + TH.w / 2, (row.back + row.front) / 2, tostring((r - 1) * 8 + i + 1), 9, 'fill="#ffffff" stroke="#333"')
 		end
@@ -315,7 +315,7 @@ do
 		v.rect(TH.x0, row.back, TH.x0 + TH.w * TH.n, row.back - dir * 4, C.hedge)
 	end
 	v.label(-490, -976.5, "townhomes 1–8 face south, 9–16 face north", 9)
-	v.label(-490, -957.5, "shared courtyard 152 × 34", 9)
+	v.label(-490, -957.5, "shared courtyard 152 × 32", 9)
 
 	-- Apartments: courtyard, parking, the two blocks with their cores
 	v.rect(APT_COURT.x0, APT_COURT.z0, APT_COURT.x1, APT_COURT.z1, C.lawn)
@@ -793,6 +793,10 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 			end
 		end
 	end
+	-- a room inside another (an en-suite): its partitions, 0.4 thick, on its outline
+	for _, r in floor.rooms do
+		if r.partition then v.rect(r[1] - 0.2, r[2] - 0.2, r[3] + 0.2, r[4] + 0.2, "none", 'stroke="' .. C.wall .. '" stroke-width="' .. (0.4 * k) .. '"') end
+	end
 	-- doors inside the home: d.z, a doorway along x in a partition at that z; d.x, along z at that x
 	for _, d in floor.innerDoors or {} do
 		local fill = if d.open then C.room else "#c9a27a"
@@ -830,53 +834,56 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 end
 
 local TH1 = {
-	w = 19, d = 30,
-	-- (refined 2026-12-19, as built: tools/westbridge-build/Residential.luau) the stair is a U across
-	-- the middle (flights 3.6 wide, 19 steps a storey) between partitions at lz 12.0-12.4 and 19.8-20.2
+	w = 19, d = 32,
+	-- (refined 2026-12-19, evening, for Julie's answer: 19 x 32 to restore the en-suite, as
+	-- tools/westbridge-build/Residential.luau builds it) the front rooms are 13 deep; the stair is a U
+	-- across the middle (flights 3.6 wide, 19 steps a storey) between partitions at lz 14.0-14.4 and
+	-- 21.8-22.2; the en-suite takes the main bedroom's front left corner and window
 	extra = {
-		{ 2.7, -4.4, 7.5, -0.1, C.stone }, { 0, -5.6, 2.7, -0.1, "#cfe3b8" }, { 7.5, -5.6, 19, -0.1, "#cfe3b8", name = "front garden" },
-		{ 0, 30, 19, 34, "#e3dccb", name = "terrace" },
+		{ 2.7, -4.4, 7.5, -0.1, C.stone }, { 0, -4.6, 2.7, -0.1, "#cfe3b8" }, { 7.5, -4.6, 19, -0.1, "#cfe3b8", name = "front garden" },
+		{ 0, 32, 19, 36, "#e3dccb", name = "terrace" },
 	},
 	floors = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Living room", lx = 3.9, lz = 6.5 }, { 1, 12, 5, 20.2, name = "Hall", size = false, lz = 2 },
-				{ 5.1, 12.4, 10.4, 16, name = "WC", size = false }, { 10.6, 12.4, 14, 16, kind = "core" },
-				{ 5, 16.2, 14, 19.8, kind = "stair", axis = "x" }, { 14, 12.4, 18, 19.8, kind = "stair", treads = false },
-				{ 1, 20.2, 18, 29, name = "Kitchen and dining" },
+				{ 1, 1, 18, 14, name = "Living room", lx = 3.9, lz = 7.5 }, { 1, 14, 5, 22.2, name = "Hall", size = false, lz = 2 },
+				{ 5.1, 14.4, 10.4, 18, name = "WC", size = false }, { 10.6, 14.4, 14, 18, kind = "core" },
+				{ 5, 18.2, 14, 21.8, kind = "stair", axis = "x" }, { 14, 14.4, 18, 21.8, kind = "stair", treads = false },
+				{ 1, 22.2, 18, 31, name = "Kitchen and dining", lx = 9.5, lz = 6.7 },
 			},
 			windows = { { 10.2, 17.6, wall = "front" }, { 2.8, 7.4, wall = "back" } },
 			doors = { { 3.3, 6.9, wall = "front" }, { 12.1, 15.7, wall = "back" } },
-			innerDoors = { { 12.5, 15.5, x = 5 } },
+			innerDoors = { { 14.5, 17.5, x = 5 } },
 			spots = {
-				{ 7.4, 1.2, 18.0, 6.4, name = "sofa" }, { 8.7, 9.8, 16.7, 11.9, name = "TV" }, { 10.2, 6.6, 15.2, 9.6, name = "table" },
-				{ 12.6, 20.7, 17.6, 24.9, name = "dining" }, { 1.0, 25.8, 8.6, 29, name = "kitchen" }, { 8.0, 20.2, 11.0, 23.2, name = "fridge" },
+				{ 7.4, 1.2, 18.0, 6.4, name = "sofa" }, { 8.7, 11.9, 16.7, 14.0, name = "TV" }, { 10.2, 7.8, 15.2, 10.8, name = "table" },
+				{ 12.6, 22.7, 17.6, 26.9, name = "dining" }, { 1.0, 27.8, 8.6, 31, name = "kitchen" }, { 8.0, 22.2, 11.0, 25.2, name = "fridge" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Bedroom 2" }, { 1, 12.4, 5, 19.8, name = "Hall", size = false },
-				{ 5, 12.4, 14, 16, kind = "stair", axis = "x" }, { 5, 16.2, 14, 19.8, kind = "stair", axis = "x" },
-				{ 14, 12.4, 18, 19.8, kind = "stair", treads = false },
-				{ 1, 20.2, 18, 29, name = "Bathroom, laundry" },
+				{ 1, 1, 18, 14, name = "Bedroom 2" }, { 1, 14.4, 5, 21.8, name = "Hall", size = false },
+				{ 5, 14.4, 14, 18, kind = "stair", axis = "x" }, { 5, 18.2, 14, 21.8, kind = "stair", axis = "x" },
+				{ 14, 14.4, 18, 21.8, kind = "stair", treads = false },
+				{ 1, 22.2, 18, 31, name = "Bathroom, laundry" },
 			},
 			windows = { { 2.8, 7.4, wall = "front" }, { 11.6, 16.2, wall = "front" }, { 2.8, 7.4, wall = "back" }, { 11.6, 16.2, wall = "back" } },
-			innerDoors = { { 1.2, 4.8, z = 12.2 }, { 1.2, 4.8, z = 20 } },
+			innerDoors = { { 1.2, 4.8, z = 14.2 }, { 1.2, 4.8, z = 22 } },
 			spots = { { 5.3, 1.0, 18, 9.7, name = "bed" } },
 		},
 		{
 			title = "Second floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Main bedroom" }, { 1, 12.4, 5, 19.8, name = "Landing", size = false },
-				{ 5, 12.4, 14, 16, kind = "stair", axis = "x" }, { 5, 16.2, 14, 19.8, kind = "stair", treads = false },
-				{ 14, 12.4, 18, 19.8, kind = "stair", treads = false },
-				{ 1, 20.2, 18, 29, name = "Bedroom 3 or study" },
+				{ 1, 1, 18, 14, name = "Main bedroom", size = false, lx = 4.9, lz = 11.6 }, { 1, 1, 7.4, 9.4, name = "En-suite", partition = true },
+				{ 1, 14.4, 5, 21.8, name = "Landing", size = false },
+				{ 5, 14.4, 14, 18, kind = "stair", axis = "x" }, { 5, 18.2, 14, 21.8, kind = "stair", treads = false },
+				{ 14, 14.4, 18, 21.8, kind = "stair", treads = false },
+				{ 1, 22.2, 18, 31, name = "Bedroom 3 or study", lz = 3.3 },
 			},
 			windows = { { 2.8, 7.4, wall = "front" }, { 11.6, 16.2, wall = "front" }, { 2.8, 7.4, wall = "back" }, { 11.6, 16.2, wall = "back" } },
-			innerDoors = { { 1.2, 4.8, z = 12.2 }, { 1.2, 4.8, z = 20 } },
-			spots = { { 5.3, 1.0, 18, 9.7, name = "bed" }, { 6.0, 20.4, 18, 26.4, name = "single bed" }, { 1.2, 25.0, 5.6, 28.8, name = "desk" } },
+			innerDoors = { { 1.2, 4.8, z = 14.2 }, { 1.2, 4.8, z = 22 }, { 1.8, 4.8, z = 9.6 } },
+			spots = { { 9.8, 2.5, 18, 14, name = "bed" }, { 7.0, 25.6, 18, 31, name = "single bed" }, { 1.2, 27.0, 5.6, 30.8, name = "desk" } },
 		},
 	},
 }
@@ -1047,20 +1054,20 @@ do
 		"One plan per home type, so one Premium Home Design Kit fits every home of its type. Fronts at the top. Blue: furniture spots, at the game's furniture sizes.")
 	local k = 7.2
 	-- TH-1: three floors
-	panel(s, 24, 72, 760, 330, "TH-1 townhome · 19 × 30 · three storeys · 16 homes · about 1,710 in all")
-	for i, f in TH1.floors do floorPlan(s, 44 + (i - 1) * 168, 172, 6.6, TH1, f, f.title) end
+	panel(s, 24, 72, 760, 330, "TH-1 townhome · 19 × 32 · three storeys · 16 homes · about 1,820 in all")
+	for i, f in TH1.floors do floorPlan(s, 44 + (i - 1) * 168, 170, 6.3, TH1, f, f.title) end
 	s.lines(560, 128, {
-		"Refined for the stair standard:",
-		"a U across the middle, 19 steps",
-		"a storey, each flight 3.6 wide.",
+		"Grown to 19 × 32 for the",
+		"en-suite (Julie, 2026-12-19):",
+		"the front rooms are 13 deep.",
 		"",
-		"Three bedrooms: doubles at the",
-		"front (17 × 11), and a single",
-		"bed or a study at the back.",
+		"The stair is a U across the",
+		"middle, 19 steps a storey,",
+		"each flight 3.6 wide.",
 		"",
-		"The en-suite gave way to the",
-		"stair. At 19 × 32 it comes back",
-		"(your call).",
+		"The main bedroom's en-suite",
+		"(a shower room) takes its",
+		"front left window, frosted.",
 		"",
 		"The back door opens onto a",
 		"terrace level with the kitchen.",

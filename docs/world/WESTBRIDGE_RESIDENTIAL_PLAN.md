@@ -56,7 +56,7 @@ Sizes are the outside walls, in studs. The studio is 26 × 33, one room (about 8
 
 | Type | Homes | Size | Storeys | Floor area | What it has |
 |---|---|---|---|---|---|
-| **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 30 | 3 | about 1,710 | Living room; kitchen and dining across the back, its door onto a raised terrace; WC; a bathroom with laundry; three bedrooms (doubles at the front, a single or a study at the back); a stoop and a railed front garden. Refined 2026-12-19: see section 4 |
+| **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 32 | 3 | about 1,820 | Living room; kitchen and dining across the back, its door onto a raised terrace; WC; a bathroom with laundry; three bedrooms (doubles at the front, the main one with an en-suite; a single or a study at the back); a stoop and a railed front garden. Refined 2026-12-19: see section 4 |
 | **Flat, AP-1** | 5 in block A (A1–A5) | 37 × 37 | 1 | about 1,370 | Open living, kitchen and dining at the front; two bedrooms; a bathroom; a balcony on the upper floors |
 | **Flat, AP-2** | 5 in block B (B1–B5) | 36 × 42 | 1 | about 1,510 | The same rooms, a little bigger |
 | **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 (32 × 26 proposed, section 4) | 2 | about 1,540 (1,660) | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
@@ -91,8 +91,10 @@ Market Street south to the Linear Park buffer, between the townhomes and the apa
 **The townhomes (site 27).** Two rows of eight between the Loop and Linden Court (x −566 to −414).
 - The north row backs onto Market Street (back walls at z −1,020) and faces south.
 - The south row backs onto the Linear Park (back walls at z −914) and faces north.
-- Between them is a shared courtyard, 152 × 34: a lawn with six trees, benches, and a walk out to
-  Linden Court and the Loop. Each home has a 6-deep railed front garden on the courtyard.
+- Between them is a shared courtyard, 152 × 32: a lawn with six trees, benches, and a walk out to
+  Linden Court and the Loop. Each home has a 5-deep railed front garden on the courtyard. (It was
+  152 × 34, with 6-deep gardens, before the homes grew 2 deeper towards it; World to agree the
+  change.)
 - Along the back of each row runs a 4-deep strip with a low brick wall and planting.
 
 **The apartments (site 28).** Block A sits between Linden Court and the parking, beside Market
@@ -193,21 +195,29 @@ Agreed by Residential and Interior Design on 2026-12-19. The full standard is
 
 The approved stair box (9 × 8) couldn't hold a real stair. Each storey is 11, which takes 19
 steps of 0.58 on treads of 1.0. So the stair is now a U across the middle of the house: two
-flights, each 3.6 wide (3.0 between the handrails), with the hall beside them. Picture 32 shows
-the result.
+flights, each 3.6 wide (3.0 between the handrails), with the hall beside them. At 19 × 30 that
+cost the en-suite, so **Julie grew the townhome to 19 × 32 (2026-12-19, evening), subject to the
+measured prototype**: the extra 2 make the front rooms 13 deep. Picture 32 shows the result.
 - **Ground floor:**
-  - the living room across the front (17 × 11);
+  - the living room across the front (17 × 13): the sofa on the front wall facing the TV on the
+    stair wall, the coffee table between them;
   - the hall, and a WC under the stair (5.3 × 3.6);
   - the kitchen and dining across the back (17 × 8.8).
   - The back door opens onto a terrace level with the kitchen floor (18.2 × 3.6). It has a
     parapet and railing, and a privacy wall each side. This is a visible change to the back of
     the row.
-- **First floor:** Bedroom 2 at the front (17 × 11) and the bathroom with laundry at the back
-  (17 × 8.8).
-- **Second floor:** the main bedroom at the front (17 × 11) and Bedroom 3 or a study at the back
-  (17 × 8.8, a single bed).
-- **Lost to the stair: the en-suite.** Making the townhomes 19 × 32 would give it back. The
-  courtyard would narrow to about 30 and the front gardens to 5. This is Julie's call.
+- **First floor:** Bedroom 2 at the front (17 × 13, a double bed) and the bathroom with laundry at
+  the back (17 × 8.8).
+- **Second floor:**
+  - the main bedroom at the front (17 × 13), the double bed's headboard on the stair wall;
+  - **its en-suite**, a shower room (6.4 × 8.4) in the front left corner, entered from the
+    bedroom beside the landing door. It takes the left front window, so that window is
+    **frosted** (the glass fronts show the owner's interior to others);
+  - Bedroom 3 or a study at the back (17 × 8.8, a single bed).
+- **The street and the courtyard:** the backs stay where they are (Market Street and the Linear
+  Park), so each row is 2 deeper towards the courtyard. With the front gardens at 5 (from 6), the
+  courtyard is 152 × 32 (from 34). Keeping the gardens at 6 would make it 30. The courtyard's
+  trees, benches and walk all still fit. World to agree.
 
 ### The small home, refined (2026-12-19)
 
