@@ -25,6 +25,8 @@ local ClothingLoader = {}
 
 ClothingLoader.WAIT_SECONDS = 8 -- how long a tap waits for a piece before saying it's still loading
 ClothingLoader.FIRST_SECONDS = 15 -- longest the join's first part is waited for before "Ready"
+ClothingLoader.BATCH = 4 -- pieces of content per background download
+ClothingLoader.QUIET_QUEUE = 8 -- the game's downloads waiting above which background clothing waits
 
 type State = "loading" | "ready" | "failed"
 type Kind = "image" | "mesh"
@@ -119,6 +121,27 @@ local function stateOf(ids: { string }): State
 		end
 	end
 	return if loading then "loading" else "ready"
+end
+
+-- Loads `ids` in the background: a few at a time, and only while the game's own downloads (the world
+-- streaming in, a vehicle, a job's props) aren't waiting, so clothing a player might wear later never
+-- holds up what they're doing now. Doesn't wait.
+local function loadQuietly(ids: { string })
+	task.spawn(function()
+		local i = 1
+		while i <= #ids do
+			while ContentProvider.RequestQueueSize > ClothingLoader.QUIET_QUEUE do
+				task.wait(0.5)
+			end
+			local batch = table.move(ids, i, math.min(i + ClothingLoader.BATCH - 1, #ids), 1, {})
+			load(batch)
+			local waited = 0
+			while stateOf(batch) == "loading" and waited < 10 do
+				waited += task.wait(0.2)
+			end
+			i += ClothingLoader.BATCH
+		end
+	end)
 end
 
 -- Waits (up to WAIT_SECONDS) for a piece to be ready on this screen. Returns "ready", "failed" (it
@@ -317,8 +340,9 @@ function ClothingLoader.Start()
 			report()
 		end
 
-		-- then what they own (past the budget), and whatever anyone in the server puts on
-		load(plan.soon)
+		-- then what they own (past the budget: in the background), and whatever anyone in the server
+		-- puts on (needed on screen now, so it's loaded at once, like any outfit the engine shows)
+		loadQuietly(plan.soon)
 		followWearing()
 	end)
 end

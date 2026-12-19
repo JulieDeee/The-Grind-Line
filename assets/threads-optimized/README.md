@@ -54,7 +54,25 @@ All three are hard to see at in-game size.
 **Upload files:** `glb/` holds the same ten meshes as GLB, the format Open Cloud accepts.
 - Made by [tools/f073_obj_to_glb.py](../../tools/f073_obj_to_glb.py).
 - Mesh only, upright (Y up, in studs), with no node transform.
+- Turned half round the up axis: Roblox's glTF importer takes +Z as the front, so an unturned file
+  arrives facing backwards. The first watch upload, asset 97898138624420, came in turned this way and
+  is not used.
 - Approved for upload by Department 07 on 2026-12-18.
+
+**Uploaded 2026-12-18** as Model assets on Julie's account. All ten passed moderation.
+
+| Piece | Model asset | Original mesh (rollback) |
+|---|---|---|
+| Threads Baseball Cap | 115359397230906 | 130623540901047 |
+| Threads Beanie | 131461472019814 | 90020250452779 |
+| Maplewood Professional Cap | 86770225416317 | 78476443213793 |
+| Threads Sunglasses | 100486963046307 | 137671725400612 |
+| Threads Hi-Vis Vest | 108755027974627 | 131023871304345 |
+| Threads Canvas Backpack | 84646700213485 | 112014196165812 |
+| Threads Everyday Runners | 71883732798320 | 130502869989647 |
+| Threads Performance Runners | 100512320740554 | 73906157995896 |
+| Threads Elite Runners | 104553357349080 | 74118755322239 |
+| Threads Wristwatch | 102488644193986 (mesh 96418472017926) | 109439358110067 |
 
 **To use them after approval**
 1. Import each OBJ as a MeshPart.

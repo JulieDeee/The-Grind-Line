@@ -5123,6 +5123,8 @@ test("threads: bought like any item, worn from the purchase card, cosmetic only,
 	eq(data.Cash, 55, "not charged twice")
 	eq(data.Inventory.Equipped[runners.slot], nil, "never a tool")
 	local poor = { Cash = 10, Inventory = { Items = {}, Equipped = {}, JobEquipped = {} } }
+	eq(loader:find("loadQuietly(plan.soon)", 1, true) ~= nil, true, "owned pieces load in the background")
+	eq(loader:find("ContentProvider.RequestQueueSize > ClothingLoader.QUIET_QUEUE", 1, true) ~= nil, true, "after the game's own downloads")
 	eq((Inventory.buy(poor, runners, true, 0)), false, "cash checked")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	-- (F07.3) not put on by buying: the purchase card's "Wear it now" loads it first

@@ -740,15 +740,18 @@ local Props: { [string]: Prop } = {
 	-- Threads clothing (Milestone 7.3, Config/Lifestyle): AI-generated, the front facing -Z. Kept on
 	-- the server like the furniture (on demand). WardrobeService sizes each piece to the wearer's head
 	-- or feet, so these are only the generated sizes. A shoe is one shoe, worn on each foot.
+	-- (F07.3, 2026-12-18) The meshes are the optimized uploads (69,440 triangles down to 23,118 for
+	-- the ten); each original id is kept beside it for rollback (assets/threads-optimized/README.md).
+	-- Textures, sizes, items and prices are unchanged.
 	ThreadsBaseballCap = furniture(
 		"ThreadsBaseballCap",
-		130623540901047,
+		125247689989336, -- was 130623540901047
 		127768033413020,
 		Vector3.new(0.847, 0.75, 1.186)
 	),
 	ThreadsEverydayRunners = furniture(
 		"ThreadsEverydayRunners",
-		130502869989647,
+		88334815846057, -- was 130502869989647
 		72612805723497,
 		Vector3.new(0.419, 0.6, 1.091)
 	),
@@ -757,48 +760,49 @@ local Props: { [string]: Prop } = {
 	-- face out when worn. Watch: the strap loops round X, the dial toward -Z.
 	ThreadsSunglasses = furniture(
 		"ThreadsSunglasses",
-		137671725400612,
+		110391672627241, -- was 137671725400612
 		137438891975754,
 		Vector3.new(1.05, 0.4, 1.028)
 	),
 	ThreadsHiVisVest = furniture(
 		"ThreadsHiVisVest",
-		131023871304345,
+		87328969175463, -- was 131023871304345
 		130295645065718,
 		Vector3.new(1.524, 2, 1.149)
 	),
 	ThreadsCanvasBackpack = furniture(
 		"ThreadsCanvasBackpack",
-		112014196165812,
+		114948750335038, -- was 112014196165812
 		107234843704413,
 		Vector3.new(0.651, 0.889, 0.7)
 	),
 	ThreadsPerformanceRunners = furniture(
 		"ThreadsPerformanceRunners",
-		73906157995896,
+		129042371859814, -- was 73906157995896
 		89088265059848,
 		Vector3.new(0.42, 0.486, 1.054)
 	),
 	ThreadsWristwatch = furniture(
 		"ThreadsWristwatch",
-		109439358110067,
+		96418472017926, -- was 109439358110067
 		94567091403280,
 		Vector3.new(0.371, 0.592, 0.6)
 	),
 	ThreadsEliteRunners = furniture(
 		"ThreadsEliteRunners",
-		74118755322239,
+		140628692982755, -- was 74118755322239
 		134735747091697,
 		Vector3.new(0.42, 0.49, 0.954)
 	),
-	-- The beanie: the generator's grey rib knit (it never made charcoal) tinted charcoal.
+	-- The beanie: the generator's grey rib knit (it never made charcoal) tinted charcoal. Mesh was
+	-- 90020250452779.
 	ThreadsBeanie = withLook(
-		furniture("ThreadsBeanie", 90020250452779, 110914001934765, Vector3.new(0.662, 0.7, 0.664)),
+		furniture("ThreadsBeanie", 111634347052593, 110914001934765, Vector3.new(0.662, 0.7, 0.664)),
 		"ThreadsBeanie"
 	),
 	MaplewoodProfessionalCap = furniture(
 		"MaplewoodProfessionalCap",
-		78476443213793,
+		107215514459349, -- was 78476443213793
 		79994333488512,
 		Vector3.new(0.81, 0.729, 1.19)
 	),
