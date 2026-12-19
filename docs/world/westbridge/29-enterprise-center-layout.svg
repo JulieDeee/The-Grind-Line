@@ -168,42 +168,55 @@
 <text x="407.0" y="939.2" font-size="9" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">galleries above on three sides: offices, closed for now</text>
 <circle cx="407.0" cy="866.6" r="9.2" fill="#f5c242" stroke="#222" stroke-width="0.8"/>
 <text x="407.0" y="849.4" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">light sculpture</text>
-<rect x="77.0" y="1064.6" width="39.6" height="19.8" fill="#b69a73" />
-<circle cx="86.9" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="106.7" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="96.8" cy="1054.0" r="5.9" fill="#333" />
-<rect x="136.4" y="1064.6" width="39.6" height="19.8" fill="#b69a73" />
-<circle cx="146.3" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="166.1" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="156.2" cy="1054.0" r="5.9" fill="#333" />
-<rect x="195.8" y="1064.6" width="39.6" height="19.8" fill="#b69a73" />
-<circle cx="205.7" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="225.5" cy="1093.6" r="5.9" fill="#555" />
-<circle cx="215.6" cy="1054.0" r="5.9" fill="#333" />
-<rect x="63.8" y="952.4" width="145.2" height="13.2" fill="#b69a73" />
-<rect x="110.0" y="955.7" width="6.6" height="6.6" fill="#fff" />
-<rect x="156.2" y="955.7" width="6.6" height="6.6" fill="#fff" />
-<rect x="63.8" y="846.8" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="100.1" y="846.8" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="136.4" y="846.8" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="172.7" y="846.8" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="63.8" y="870.6" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="100.1" y="870.6" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="136.4" y="870.6" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="172.7" y="870.6" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="63.8" y="894.3" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="100.1" y="894.3" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="136.4" y="894.3" width="26.4" height="9.2" fill="#9aa6b3" />
-<rect x="172.7" y="894.3" width="26.4" height="9.2" fill="#9aa6b3" />
+<rect x="70.4" y="1054.0" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="70.4" y="1106.8" width="52.8" height="4.0" fill="#2F6FB0" />
+<rect x="77.0" y="1110.8" width="39.6" height="19.8" fill="#b69a73" />
+<circle cx="96.8" cy="1141.2" r="5.9" fill="#333" />
+<rect x="129.8" y="1054.0" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="129.8" y="1106.8" width="52.8" height="4.0" fill="#2F6FB0" />
+<rect x="136.4" y="1110.8" width="39.6" height="19.8" fill="#b69a73" />
+<circle cx="156.2" cy="1141.2" r="5.9" fill="#333" />
+<rect x="189.2" y="1054.0" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="189.2" y="1106.8" width="52.8" height="4.0" fill="#2F6FB0" />
+<rect x="195.8" y="1110.8" width="39.6" height="19.8" fill="#b69a73" />
+<circle cx="215.6" cy="1141.2" r="5.9" fill="#333" />
+<rect x="87.6" y="939.2" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="83.6" y="939.2" width="4.0" height="52.8" fill="#2F6FB0" />
+<rect x="70.4" y="932.6" width="13.2" height="66.0" fill="#b69a73" />
+<rect x="73.7" y="949.1" width="6.6" height="6.6" fill="#fff" />
+<rect x="73.7" y="975.5" width="6.6" height="6.6" fill="#fff" />
+<rect x="57.2" y="846.8" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="86.9" y="846.8" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="116.6" y="846.8" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="146.3" y="846.8" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="57.2" y="870.6" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="86.9" y="870.6" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="116.6" y="870.6" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="146.3" y="870.6" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="57.2" y="894.3" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="86.9" y="894.3" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="116.6" y="894.3" width="23.1" height="9.2" fill="#9aa6b3" />
+<rect x="146.3" y="894.3" width="23.1" height="9.2" fill="#9aa6b3" />
 <rect x="63.8" y="813.8" width="79.2" height="5.3" fill="#333" />
-<rect x="182.6" y="817.1" width="33.0" height="13.2" fill="#b69a73" />
+<rect x="179.3" y="834.3" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="179.3" y="830.3" width="52.8" height="4.0" fill="#2F6FB0" />
+<rect x="189.2" y="817.1" width="33.0" height="13.2" fill="#b69a73" />
+<rect x="618.2" y="1027.6" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="618.2" y="1080.4" width="52.8" height="4.0" fill="#2F6FB0" />
+<rect x="684.2" y="1027.6" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="684.2" y="1080.4" width="52.8" height="4.0" fill="#2F6FB0" />
 <rect x="605.0" y="1084.4" width="145.2" height="13.2" fill="#b69a73" />
-<rect x="651.2" y="1087.7" width="6.6" height="6.6" fill="#fff" />
-<rect x="697.4" y="1087.7" width="6.6" height="6.6" fill="#fff" />
+<rect x="641.3" y="1087.7" width="6.6" height="6.6" fill="#fff" />
+<rect x="707.3" y="1087.7" width="6.6" height="6.6" fill="#fff" />
+<rect x="706.6" y="939.2" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="759.4" y="939.2" width="4.0" height="52.8" fill="#2F6FB0" />
 <rect x="763.4" y="932.6" width="4.0" height="66.0" fill="#333" />
 <rect x="591.8" y="932.6" width="46.2" height="39.6" fill="#fff" stroke="#6d675c"/>
 <rect x="651.2" y="932.6" width="46.2" height="39.6" fill="#fff" stroke="#6d675c"/>
-<rect x="591.8" y="879.8" width="52.8" height="13.2" fill="#b69a73" />
+<rect x="568.0" y="827.0" width="52.8" height="52.8" fill="#2F6FB0" fill-opacity="0.13"/>
+<rect x="620.8" y="827.0" width="4.0" height="52.8" fill="#2F6FB0" />
+<rect x="624.8" y="820.4" width="13.2" height="66.0" fill="#b69a73" />
+<circle cx="645.9" cy="853.4" r="5.9" fill="#333" />
 <rect x="763.4" y="813.8" width="4.0" height="52.8" fill="#333" />
 <rect x="671.0" y="820.4" width="66.0" height="33.0" fill="#b69a73" />
 <circle cx="680.9" cy="811.8" r="5.3" fill="#555" />
@@ -212,19 +225,21 @@
 <circle cx="700.7" cy="862.0" r="5.3" fill="#555" />
 <circle cx="720.5" cy="811.8" r="5.3" fill="#555" />
 <circle cx="720.5" cy="862.0" r="5.3" fill="#555" />
-<circle cx="129.8" cy="1038.2" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="129.8" y="1038.2" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">1</text>
-<circle cx="136.4" cy="935.9" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="136.4" y="935.9" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">2</text>
-<circle cx="225.5" cy="873.2" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="225.5" y="873.2" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">3</text>
-<circle cx="677.6" cy="1067.9" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="677.6" y="1067.9" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">4</text>
-<circle cx="710.6" cy="985.4" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="710.6" y="985.4" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">5</text>
-<circle cx="618.2" cy="853.4" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
-<text x="618.2" y="853.4" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">6</text>
-<text x="146.3" y="1137.2" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#3f6b32">CAREERS AND TRAINING</text>
+<polyline points="443.3,831.6 562.1,831.6" fill="none" stroke="#8a5a2b" stroke-width="2.0" stroke-linejoin="round" stroke-dasharray="3 2"/>
+<text x="502.7" y="845.5" font-size="8" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#8a5a2b">wall kept clear</text>
+<circle cx="215.6" cy="1034.9" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="215.6" y="1034.9" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">1</text>
+<circle cx="169.4" cy="965.6" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="169.4" y="965.6" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">2</text>
+<circle cx="205.7" cy="902.2" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="205.7" y="902.2" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">3</text>
+<circle cx="753.5" cy="1044.8" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="753.5" y="1044.8" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">4</text>
+<circle cx="674.3" cy="992.0" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="674.3" y="992.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">5</text>
+<circle cx="704.0" cy="896.3" r="13.9" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+<text x="704.0" y="896.3" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#1d1d1d">6</text>
+<text x="123.2" y="1028.3" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#3f6b32">CAREERS AND TRAINING</text>
 <text x="667.7" y="1137.2" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-weight="800" fill="#8a5a2b">BUSINESS SERVICES</text>
 <text x="407.0" y="1179.4" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#2E8B57">from the forecourt ↑</text>
 <g transform="translate(44,1204)"><rect width="66.0" height="7" fill="#fff" stroke="#222"/><rect width="33.0" height="7" fill="#222"/><text x="66.0" y="-5" font-size="11" text-anchor="end">10 studs</text></g>
@@ -258,16 +273,18 @@
 <text x="860.0" y="894.0" font-size="12" fill="#1d1d1d">Commercial contracts</text>
 <text x="1140.0" y="894.0" font-size="11" fill="#555">the contracts desk, a whiteboard, a meeting room</text>
 <text x="1500.0" y="894.0" font-size="12" fill="#1d1d1d">17, 19</text>
-<text x="818.0" y="936.0" font-size="12" fill="#1d1d1d">Each desk is a marked service point, as at Town Hall. None works until Gameplay opens the</text>
-<text x="818.0" y="953.0" font-size="12" fill="#1d1d1d">center; it's listed as Planned today, so nothing appears on it.</text>
-<text x="818.0" y="970.0" font-size="12" fill="#1d1d1d"></text>
-<text x="818.0" y="987.0" font-size="12" fill="#1d1d1d">One question for you and Business Development: desk 4 overlaps the business services</text>
-<text x="818.0" y="1004.0" font-size="12" fill="#1d1d1d">building (site 25: registrar, business bank, co-working). Proposed: registration and licensing</text>
-<text x="818.0" y="1021.0" font-size="12" fill="#1d1d1d">here, where Config/CareerCenters puts them; site 25 keeps the business bank and co-working.</text>
-<text x="818.0" y="1038.0" font-size="12" fill="#1d1d1d"></text>
-<text x="818.0" y="1055.0" font-size="12" fill="#1d1d1d">The rules every interior keeps: doors at least 8 wide, the atrium and openings at least 10,</text>
-<text x="818.0" y="1072.0" font-size="12" fill="#1d1d1d">ceilings at least 16, no stair on a working route (the stair only reaches the closed gallery).</text>
-<text x="818.0" y="1089.0" font-size="12" fill="#1d1d1d">Staff reach behind every counter; wheelchair routes from the drop-off to every desk.</text>
-<text x="818.0" y="1106.0" font-size="12" fill="#1d1d1d"></text>
-<text x="818.0" y="1123.0" font-size="12" fill="#1d1d1d">Lights (16, none casting shadows): the atrium's sculpture 3, the two wings 6, the classroom 2,</text>
-<text x="818.0" y="1140.0" font-size="12" fill="#1d1d1d">the meeting room 1, the restrooms 1, the canopy 2, the service door 1.</text></svg>
+<text x="818.0" y="936.0" font-size="12" fill="#1d1d1d">Each desk is an invisible service point (blue), as at Town Hall: PlaceId EnterpriseCenter, 8 wide</text>
+<text x="818.0" y="953.0" font-size="12" fill="#1d1d1d">and 6 high on the public side, with 8 studs of clear floor in front (pale blue). Nothing appears</text>
+<text x="818.0" y="970.0" font-size="12" fill="#1d1d1d">until Gameplay opens the center; it stays Planned through January 8.</text>
+<text x="818.0" y="987.0" font-size="12" fill="#1d1d1d"></text>
+<text x="818.0" y="1004.0" font-size="12" fill="#1d1d1d">One question for you and Business Development: desk 4 overlaps the business services</text>
+<text x="818.0" y="1021.0" font-size="12" fill="#1d1d1d">building (site 25: registrar, business bank, co-working). Proposed: registration and licensing</text>
+<text x="818.0" y="1038.0" font-size="12" fill="#1d1d1d">here, where Config/CareerCenters puts them; site 25 keeps the business bank and co-working.</text>
+<text x="818.0" y="1055.0" font-size="12" fill="#1d1d1d"></text>
+<text x="818.0" y="1072.0" font-size="12" fill="#1d1d1d">The rules every interior keeps: doors at least 8 wide, the atrium and openings at least 10,</text>
+<text x="818.0" y="1089.0" font-size="12" fill="#1d1d1d">ceilings at least 16, no stair on a working route (the stair only reaches the closed gallery).</text>
+<text x="818.0" y="1106.0" font-size="12" fill="#1d1d1d">Every counter has a staff side; wheelchair routes from the drop-off to every desk.</text>
+<text x="818.0" y="1123.0" font-size="12" fill="#1d1d1d">The atrium's north wall east of the lifts stays clear, for a possible board later.</text>
+<text x="818.0" y="1140.0" font-size="12" fill="#1d1d1d"></text>
+<text x="818.0" y="1157.0" font-size="12" fill="#1d1d1d">Lights (16, none casting shadows): the atrium's sculpture 3, the two wings 6, the classroom 2,</text>
+<text x="818.0" y="1174.0" font-size="12" fill="#1d1d1d">the meeting room 1, the restrooms 1, the canopy 2, the service door 1.</text></svg>

@@ -105,25 +105,41 @@ as at WB Produce and Town Hall.
 | Vestibule | x −12 to 12, z −1,240 to −1,248 | The two sliding doors |
 | Atrium | x −24 to 24, z −1,248 to −1,290, three storeys high | The welcome desk, two lounges, and a hanging light sculpture. Galleries above on three sides are offices, closed for now |
 | Lifts | x −14 to 14 at the back | Scenery: the doors don't open |
-| West wing, **Careers and training** | x −55 to −24 | Desk 1 career guidance (three advisers' desks), desk 2 the certification counter, desk 3 a classroom for 12. At the back, a stair to the closed gallery and a store |
-| East wing, **Business services** | x 24 to 55 | Desk 4 a two-window registration and licensing counter. Desk 5 recruitment: a jobs board and two interview booths. Desk 6 commercial contracts: the contracts desk, a whiteboard, and a meeting room for 8. At the back, the service room, restrooms and a staff room |
+| West wing, **Careers and training** | x −55 to −24 | Desk 1 career guidance: three advisers' desks facing north, the advisers by the front glass. Desk 2: the certification counter along the west wall. Desk 3: a classroom for 12 facing the board, the instructor's desk at its east end. At the back, a stair to the closed gallery and a store |
+| East wing, **Business services** | x 24 to 55 | Desk 4: a registration and licensing counter with two windows 10 apart. Desk 5 recruitment: a jobs board on the east wall and two interview booths. Desk 6 commercial contracts: the contracts desk facing the room's opening, a whiteboard, and a meeting table for 8. At the back, the service room, restrooms and a staff room |
 
 Each room opens 10 wide onto the atrium.
 
-**The six desks** come from `Config/CareerCenters`:
+**The six desks.** Gameplay confirmed on 2026-12-19 that the six desks as drawn are all Levels 14
+and 20 need (`gameplay-enterprise-center-answer.md` in the shared notes):
+- every player gets their own prompt, so nobody queues;
+- courses count real jobs out in the city, so the classroom is scenery;
+- Level 20's milestone happens on the phone, like Level 10's.
 
-| Desk | Service (`offers`) | Levels |
-|---|---|---|
-| 1 | Career guidance | 14 |
-| 2 | Specialized certifications | 14 on |
-| 3 | Advanced training | 14 on |
-| 4 | Business registration and licensing | 15 |
-| 5 | Employee recruitment | 16 |
-| 6 | Commercial contracts | 17, 19 |
+So there are no extra desks, no stage and no waiting area. The attributes are Gameplay's:
 
-Each desk is a part named `ServicePoint` with `PlaceId` and `Service` attributes, as at Town Hall.
-CareerService only adds prompts to an open center's service points. The Center stays **Planned**,
-so nothing appears on the desks until Gameplay opens it.
+| Desk | Where the service point is | `Service` | Levels |
+|---|---|---|---|
+| 1 | One on each of the three advisers' desks | `CareerGuidance` | 14 |
+| 2 | The certification counter | `SpecializedCertification` | 14 on |
+| 3 | The instructor's desk | `AdvancedTraining` | 14 on |
+| 4 | Window 1 / window 2 | `BusinessRegistration` / `Licensing` | 15 |
+| 5 | The jobs board | `EmployeeRecruitment` | 16 |
+| 6 | The contracts desk | `CommercialContracts` | 17, 19 |
+
+**Each service point:**
+- an invisible part named `ServicePoint` with `PlaceId = "EnterpriseCenter"` and its `Service`,
+  as at Town Hall;
+- no `JobType`;
+- 8 wide and 6 high from the floor, on the public side of its counter;
+- 8 studs of clear floor in front (the prompt shows within 8). Every clear floor reaches its room's
+  opening onto the atrium.
+
+Picture 29 shows them in blue, with the clear floor in pale blue.
+
+CareerService only adds prompts to an open center's service points. The Center stays **Planned**
+through January 8, so nothing appears on the desks. Gameplay opens it in config after you approve
+Level 14.
 
 **The interior rules:**
 - doors at least 8 wide;
@@ -131,6 +147,10 @@ so nothing appears on the desks until Gameplay opens it.
 - ceilings at least 16;
 - no stair on a working route (the one stair only leads to the closed gallery);
 - every counter has a staff side.
+
+**A free wall.** The atrium's north wall east of the lift lobby (19 studs) is kept clear of
+furniture, in case you want a board of the city's Level 20 business owners later. Nothing is
+proposed yet.
 
 ## 5. The budget (the Westbridge standard)
 
@@ -160,7 +180,7 @@ opens it by changing its status in `Config/CareerCenters`.
 
 | Who | Question | By | If not answered |
 |---|---|---|---|
-| Gameplay | What Level 14's career guidance and Level 20's milestone need inside: more desks, a stage, a waiting area? | Dec 21 | The six desks as drawn, with the atrium kept clear |
+| Gameplay | What Level 14's career guidance and Level 20's milestone need inside: more desks, a stage, a waiting area? | **Answered Dec 19** | The six desks as drawn, with the attributes and clear floor in section 4 |
 | Transportation & Logistics | The sizes of the new sedan and SUV, for the turning check (the van's 8.7 × 19.7 is known) | Dec 21 | The check uses planning sizes for the car and SUV |
 | Department 12 | The Center added to Westbridge's Maps places once it's built | after Dec 23 | — |
 
@@ -176,6 +196,8 @@ opens it by changing its status in `Config/CareerCenters`.
 - the part, light and planting counts against section 5;
 - the four new fixed views;
 - driving round the circle and walking every desk;
+- every service point's attributes listed (`PlaceId`, `Service`, no `JobType`), its 8 × 6 size,
+  and its 8 studs of clear floor;
 - nothing left of the greybox's site 16 block.
 
 ## 9. The build plan
@@ -189,10 +211,11 @@ opens it by changing its status in `Config/CareerCenters`.
 - **What it replaces:** the greybox's site 16 block, its forecourt, about the boulevard's last 55
   studs, and that stretch of North Avenue's sidewalk. These are moved to `ServerStorage.GreyboxReplaced`,
   not deleted, as with the earlier builds.
-- **Studio slots** (booked in `next-coordinated-save.md`; Executive Development confirms the order):
-  - **Tuesday December 22:** the shell, the forecourt, the circle and the lay-by.
-  - **Wednesday December 23:** the inside, the planting, the lights and the fixed views. Then one
-    short measuring playtest.
+- **Studio slots** (confirmed by Executive Development in `next-coordinated-save.md`):
+  - **Tuesday December 22, after D1 in the morning:** the shell, the forecourt, the circle and
+    the lay-by.
+  - **Wednesday December 23, after Gameplay's markers:** the inside, the planting, the lights and
+    the fixed views. The short measuring playtest comes last in the day.
   - **Saturday December 26:** corrections after your review.
 - **Each day:** the builder and its checksum go under "Next save" for Executive Development, and
   the files are committed with explicit paths only.

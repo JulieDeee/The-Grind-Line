@@ -454,28 +454,50 @@ do
 	g.label(0, -1273, "galleries above on three sides: offices, closed for now", 9, 'fill="' .. C.grey .. '"')
 	g.circle(0, -1284, 1.4, "#f5c242", 'stroke="#222" stroke-width="0.8"')
 	g.label(0, -1286.6, "light sculpture", 8, 'fill="' .. C.grey .. '"')
-	-- west wing: careers and training
+	-- Each desk's service point (blue: 8 wide on the public side, PlaceId "EnterpriseCenter") and the
+	-- 8 studs of clear floor in front of it (pale blue), as Gameplay asked on 2026-12-19. Every clear
+	-- floor reaches its room's 10-wide opening onto the atrium.
+	local function servicePoint(x0, z0, x1, z1, cx0, cz0, cx1, cz1)
+		g.rect(cx0, cz0, cx1, cz1, C.access, 'fill-opacity="0.13"')
+		g.rect(x0, z0, x1, z1, C.access)
+	end
+	-- west wing, desk 1: three advisers' desks facing north, the advisers by the front glass
 	for i = 0, 2 do
 		local x = -50 + i * 9
-		g.rect(x, -1254, x + 6, -1251, "#b69a73") g.circle(x + 1.5, -1249.6, 0.9, "#555") g.circle(x + 4.5, -1249.6, 0.9, "#555") g.circle(x + 3, -1255.6, 0.9, "#333")
+		servicePoint(x - 1, -1247.6, x + 7, -1247, x - 1, -1255.6, x + 7, -1247.6)
+		g.rect(x, -1247, x + 6, -1244, "#b69a73") g.circle(x + 3, -1242.4, 0.9, "#333")
 	end
-	g.rect(-52, -1271, -30, -1269, "#b69a73") g.rect(-45, -1270.5, -44, -1269.5, "#fff") g.rect(-38, -1270.5, -37, -1269.5, "#fff")
-	-- the classroom's 12 seats in three rows facing the board, all inside the room (z -1294..-1276)
-	for row = 0, 2 do for col = 0, 3 do g.rect(-52 + col * 5.5, -1287 + row * 3.6, -48 + col * 5.5, -1285.6 + row * 3.6, "#9aa6b3") end end
-	g.rect(-52, -1292, -40, -1291.2, "#333") g.rect(-34, -1291.5, -29, -1289.5, "#b69a73")
-	-- east wing: business services
-	g.rect(30, -1251, 52, -1249, "#b69a73") g.rect(37, -1250.5, 38, -1249.5, "#fff") g.rect(44, -1250.5, 45, -1249.5, "#fff")
-	g.rect(54, -1274, 54.6, -1264, "#333") -- the jobs board
+	-- desk 2: the certification counter along the west wall, its staff behind it
+	servicePoint(-49, -1273, -48.4, -1265, -48.4, -1273, -40.4, -1265)
+	g.rect(-51, -1274, -49, -1264, "#b69a73") g.rect(-50.5, -1271.5, -49.5, -1270.5, "#fff") g.rect(-50.5, -1267.5, -49.5, -1266.5, "#fff")
+	-- desk 3: the classroom's 12 seats facing the board, the instructor's desk to the east
+	for row = 0, 2 do for col = 0, 3 do g.rect(-53 + col * 4.5, -1287 + row * 3.6, -49.5 + col * 4.5, -1285.6 + row * 3.6, "#9aa6b3") end end
+	g.rect(-52, -1292, -40, -1291.2, "#333")
+	servicePoint(-34.5, -1289.5, -26.5, -1288.9, -34.5, -1288.9, -26.5, -1280.9)
+	g.rect(-33, -1291.5, -28, -1289.5, "#b69a73")
+	-- east wing, desk 4: the two windows 10 apart, so their service points don't overlap
+	servicePoint(32, -1251.6, 40, -1251, 32, -1259.6, 40, -1251.6)
+	servicePoint(42, -1251.6, 50, -1251, 42, -1259.6, 50, -1251.6)
+	g.rect(30, -1251, 52, -1249, "#b69a73") g.rect(35.5, -1250.5, 36.5, -1249.5, "#fff") g.rect(45.5, -1250.5, 46.5, -1249.5, "#fff")
+	-- desk 5: the jobs board on the east wall, and the two interview booths
+	servicePoint(53.4, -1273, 54, -1265, 45.4, -1273, 53.4, -1265)
+	g.rect(54, -1274, 54.6, -1264, "#333")
 	g.rect(28, -1274, 35, -1268, "#fff", 'stroke="#6d675c"') g.rect(37, -1274, 44, -1268, "#fff", 'stroke="#6d675c"')
-	g.rect(28, -1282, 36, -1280, "#b69a73") g.rect(54, -1292, 54.6, -1284, "#333")
+	-- desk 6: the contracts desk facing the opening, the whiteboard and the meeting table for 8
+	servicePoint(32.4, -1290, 33, -1282, 24.4, -1290, 32.4, -1282)
+	g.rect(33, -1291, 35, -1281, "#b69a73") g.circle(36.2, -1286, 0.9, "#333")
+	g.rect(54, -1292, 54.6, -1284, "#333")
 	g.rect(40, -1291, 50, -1286, "#b69a73") for _, x in { 41.5, 44.5, 47.5 } do g.circle(x, -1292.3, 0.8, "#555") g.circle(x, -1284.7, 0.8, "#555") end
+	-- Gameplay's optional free wall: 19 studs of the atrium's north wall, east of the lift lobby
+	g.line({ { 5.5, -1289.3 }, { 23.5, -1289.3 } }, "#8a5a2b", 2, 'stroke-dasharray="3 2"')
+	g.label(14.5, -1287.2, "wall kept clear", 8, 'fill="#8a5a2b"')
 	-- the six desks, numbered
-	local desks = { { -42, -1258, 1 }, { -41, -1273.5, 2 }, { -27.5, -1283, 3 }, { 41, -1253.5, 4 }, { 46, -1266, 5 }, { 32, -1286, 6 } }
+	local desks = { { -29, -1258.5, 1 }, { -36, -1269, 2 }, { -30.5, -1278.6, 3 }, { 52.5, -1257, 4 }, { 40.5, -1265, 5 }, { 45, -1279.5, 6 } }
 	for _, d in desks do
 		g.circle(d[1], d[2], 2.1, "#ffffff", 'stroke="#222" stroke-width="1.6"')
 		g.label(d[1], d[2], tostring(d[3]), 10, 'font-weight="800" fill="#1d1d1d"')
 	end
-	g.label(-39.5, -1243, "CAREERS AND TRAINING", 10, 'font-weight="800" fill="#3f6b32"')
+	g.label(-43, -1259.5, "CAREERS AND TRAINING", 10, 'font-weight="800" fill="#3f6b32"')
 	g.label(39.5, -1243, "BUSINESS SERVICES", 10, 'font-weight="800" fill="#8a5a2b"')
 	g.label(0, -1236.6, "from the forecourt ↑", 10, 'fill="#2E8B57"')
 	s.add(string.format('<g transform="translate(%d,%d)"><rect width="%s" height="7" fill="#fff" stroke="#222"/><rect width="%s" height="7" fill="#222"/><text x="%s" y="-5" font-size="11" text-anchor="end">10 studs</text></g>', 44, 1204, f1(10 * 6.6), f1(5 * 6.6), f1(10 * 6.6)))
@@ -502,8 +524,9 @@ do
 		s.text(1500, y, r[4], 12, 'fill="' .. C.ink .. '"')
 	end
 	s.lines(818, 936, {
-		"Each desk is a marked service point, as at Town Hall. None works until Gameplay opens the",
-		"center; it's listed as Planned today, so nothing appears on it.",
+		"Each desk is an invisible service point (blue), as at Town Hall: PlaceId EnterpriseCenter, 8 wide",
+		"and 6 high on the public side, with 8 studs of clear floor in front (pale blue). Nothing appears",
+		"until Gameplay opens the center; it stays Planned through January 8.",
 		"",
 		"One question for you and Business Development: desk 4 overlaps the business services",
 		"building (site 25: registrar, business bank, co-working). Proposed: registration and licensing",
@@ -511,7 +534,8 @@ do
 		"",
 		"The rules every interior keeps: doors at least 8 wide, the atrium and openings at least 10,",
 		"ceilings at least 16, no stair on a working route (the stair only reaches the closed gallery).",
-		"Staff reach behind every counter; wheelchair routes from the drop-off to every desk.",
+		"Every counter has a staff side; wheelchair routes from the drop-off to every desk.",
+		"The atrium's north wall east of the lifts stays clear, for a possible board later.",
 		"",
 		"Lights (16, none casting shadows): the atrium's sculpture 3, the two wings 6, the classroom 2,",
 		"the meeting room 1, the restrooms 1, the canopy 2, the service door 1.",
