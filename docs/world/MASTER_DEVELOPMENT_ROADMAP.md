@@ -1501,6 +1501,19 @@ the bicycle):
   - Julie gave World no earlier farming request either.
 - **Transportation & Logistics:** the code read today; the bug reproduced in its first slot; fixed
   by Dec 23, ahead of the sedan and SUV. The bike's controls and the driving are unchanged.
+- **QA:** the repeat-route test sheet is done: `docs/gameplay/REPEAT_ROUTE_TEST.md` (commit 3a3afea).
+  - **The route:** a lap of about 5–6 minutes by bike, from Maplewood Apartments to the Travel
+    Center's truck parking and back. It includes a dismount, the Work Pickup out and back, and a
+    check that the parked bike stays on the ground (Q-T6).
+  - **The laps:** 4–5, plus a reading just after joining.
+  - **Where to read the numbers on a phone:**
+    - the Developer Console (/console in chat): memory and ping, and memory by category;
+    - Performance Stats (Roblox menu → Settings): CPU and GPU frame times. FPS is 1000 ÷ the
+      larger of the two.
+  - **Normal or a leak:** memory that levels off from lap 2 is normal. A rise every lap is a leak.
+  - **Comparisons:** Studio is compared only with Studio.
+  - **MOBILE_PLAYTEST_V86.md now has** the January 5 retests of Q-T4, Q-T5, Q-T6 and Q-T9, and the
+    January 3 rerun.
 
 ## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
 
