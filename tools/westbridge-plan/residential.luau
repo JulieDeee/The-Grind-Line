@@ -124,17 +124,21 @@ local BLOCK_B = { x0 = -300, x1 = -215, z0 = -960, z1 = -918, core0 = -264, core
 local APT_COURT = { x0 = -388, x1 = -305, z0 = -980, z1 = -918 }
 local PARKING = { x0 = -295, x1 = -215, z0 = -1022, z1 = -965 }
 
--- Small homes (SH-1): 32 wide, 24 deep, two storeys, a 5-deep front porch, each facing the crescent.
--- c is the body's centre; f the way the front faces (towards the street); s the driveway's side.
+-- Small homes (SH-1): 32 wide, 26 deep (proposed; 24 approved), two storeys, a 5-deep front porch,
+-- each facing the crescent. fwd: how far a home stands forward of where the approved plan put its front
+-- wall, so its back garden stays 1 inside the street behind it (World's check, 2026-12-19); garden: the
+-- back garden's depth to the fence (10 unless given).
+-- c is the approved body's centre (32 x 24); f the way the front faces (towards the street); s the
+-- driveway's side.
 local SH = { w = 32, d = 26, porch = 5 } -- 2 deeper at the back (proposed 2026-12-19, evening)
 local HOMES = {
-	{ id = "1", c = { -548, -1092 }, f = { 1, 0 }, s = 1 },
-	{ id = "2", c = { -548, -1150 }, f = { 1, 0 }, s = -1 },
-	{ id = "3", c = { -548, -1208 }, f = { 1, 0 }, s = 1 },
+	{ id = "1", c = { -548, -1092 }, f = { 1, 0 }, s = 1, fwd = 2 },
+	{ id = "2", c = { -548, -1150 }, f = { 1, 0 }, s = -1, fwd = 2 },
+	{ id = "3", c = { -548, -1208 }, f = { 1, 0 }, s = 1, fwd = 2 },
 	{ id = "4", c = { -505, -1272 }, a = 29.5, s = -1 },
-	{ id = "5", c = { -420, -1296 }, f = { 0, 1 }, s = 1 },
-	{ id = "6", c = { -340, -1294 }, f = { 0, 1 }, s = -1 },
-	{ id = "7", c = { -262, -1284 }, a = 127.8, s = -1 },
+	{ id = "5", c = { -420, -1296 }, f = { 0, 1 }, s = 1, fwd = 5, garden = 8 },
+	{ id = "6", c = { -340, -1294 }, f = { 0, 1 }, s = -1, fwd = 3, garden = 8 },
+	{ id = "7", c = { -262, -1284 }, a = 127.8, s = -1, fwd = 4.5 },
 	{ id = "8", c = { -218, -1215 }, f = { -1, 0 }, s = 1 },
 	{ id = "9", c = { -218, -1150 }, f = { -1, 0 }, s = -1 },
 }
@@ -143,7 +147,8 @@ local TREES_PER_LOT = { 3, 2, 4, 5, 3, 4, 2, 3, 5 } -- 2 to 5 a lot, front and b
 for _, h in HOMES do
 	if h.a then h.f = { math.cos(math.rad(h.a)), math.sin(math.rad(h.a)) } end
 	h.r = { -h.f[2], h.f[1] } -- the home's side direction
-	h.p = { h.c[1] + h.f[1] * SH.d / 2, h.c[2] + h.f[2] * SH.d / 2 } -- the middle of the front wall
+	local ahead = 12 + (h.fwd or 0) -- the approved front wall (half of 24 from c), then fwd
+	h.p = { h.c[1] + h.f[1] * ahead, h.c[2] + h.f[2] * ahead } -- the middle of the front wall
 end
 -- A point in a home's own frame: lx across the front, lz back from the front wall (porch is -5..0).
 local function homePt(h, lx, lz) return { h.p[1] + h.r[1] * lx - h.f[1] * lz, h.p[2] + h.r[2] * lx - h.f[2] * lz } end
@@ -355,6 +360,7 @@ do
 		local col = SIDING[i][2]
 		v.poly(homeQuad(h, h.s * 18, -h.reach, h.s * 28, 16), C.paving) -- the driveway and its parking pad
 		v.poly(homeQuad(h, -2, -h.reach + 0.1, 2, -SH.porch), C.patio) -- the front walk
+		v.poly(homeQuad(h, -22, SH.d, 22, SH.d + (h.garden or 10)), C.lawnDark, 'stroke="#8a6a48" stroke-width="0.8"') -- the fenced back garden
 		v.poly(homeQuad(h, -14, -SH.porch, 14, 0), C.trim, 'stroke="#777" stroke-width="0.7"')
 		v.poly(homeQuad(h, -16, 0, 16, SH.d), col, 'stroke="#3a3a3a" stroke-width="0.9"')
 		local ridge = { homePt(h, 0, 0.6), homePt(h, 0, SH.d - 0.6) }
@@ -380,10 +386,10 @@ do
 	panel(s, X, 72, 536, 1240, nil)
 	s.text(X + 16, 100, "What's on the plan", 17, 'font-weight="800" fill="' .. C.ink .. '"')
 	local rows = {
-		{ "Townhomes 1–16", "TH-1 · 19 × 30 · 3 storeys", "two rows of 8 round a shared courtyard" },
+		{ "Townhomes 1–16", "TH-1 · 19 × 32 · 3 storeys", "two rows of 8 round a shared courtyard" },
 		{ "Flats A1–A5", "AP-1 · 37 × 37 · one floor", "block A, 3 storeys, lobby on the ground floor" },
 		{ "Flats B1–B5", "AP-2 · 36 × 42 · one floor", "block B, 3 storeys, bike room on the ground floor" },
-		{ "Small homes 1–9", "SH-1 · 32 × 24 · 2 storeys", "a porch, a driveway and a garden each" },
+		{ "Small homes 1–9", "SH-1 · 32 × 26 (proposed) · 2 storeys", "a porch, a driveway and a garden each" },
 	}
 	local y = 128
 	for _, r in rows do
@@ -1110,8 +1116,8 @@ do
 		"How big each home is, outside walls:",
 		"• the studio: 26 × 33, one room (about 860)",
 		"• a flat: 1,370 (AP-1) or 1,510 (AP-2), one floor",
-		"• a small home: 1,540 over two floors, its own garden",
-		"• a townhome: 1,710 over three floors",
+		"• a small home: 1,660 over two floors, its own garden",
+		"• a townhome: 1,820 over three floors",
 		"",
 		"Each type is a clear step from the studio. The flat is",
 		"the first step; the small home's own garden and drive",

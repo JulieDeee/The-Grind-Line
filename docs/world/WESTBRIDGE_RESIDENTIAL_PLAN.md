@@ -113,12 +113,27 @@ Each lot has:
 - 2 to 5 library trees (maples, oaks, birches and dogwoods), front and back, at most 30,000
   planting triangles (trees not counted).
 
-Measured on the plan (with ask B), from the porch's edge to the sidewalk:
+**The backs (World's check, 2026-12-19, evening).** Behind the lots are the Loop (homes 1–3),
+North Avenue's south sidewalk (4–7) and Downtown (8–9). The approved positions already put the back
+gardens of homes 5, 6 and 7 over North Avenue's sidewalk, by up to 4, and a 26-deep house would add
+2. **Proposed fix (for Julie, with the 32 × 26 size):**
+- Each home moves forward along its own front direction. Its driveway stays on the same line, so
+  World's kerb cuts don't move; only the front yard gets shorter. Every back fence then stands at
+  least 1 inside the street:
+  - homes 1–3 forward 2;
+  - home 5 forward 5 and home 6 forward 3, with back gardens 8 deep (10 elsewhere);
+  - home 7 forward 4.5;
+  - homes 4, 8 and 9 stay.
+- The back lawn outside the fence stops at the street's edge, as the front lawn does.
+- If the house stays 32 × 24, homes 5, 6 and 7 move forward 5, 3 and 2.4, all gardens stay 10
+  deep, and homes 1–3 stay.
+
+Measured on the plan (with ask B and the fix above), from the porch's edge to the sidewalk:
 
 | Home | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|
-| Front yard | 27 | 23 | 30 | 31 | 16 | 13 | 35 | 24 | 11 |
-| Driveway | 33 | 33 | 33 | 38 | 21 | 21 | 45 | 30 | 28 |
+| Front yard | 25 | 21 | 28 | 31 | 11 | 10 | 30 | 24 | 11 |
+| Driveway | 31 | 31 | 31 | 38 | 16 | 18 | 40 | 30 | 28 |
 
 No two lots overlap.
 
@@ -239,8 +254,8 @@ cuts the bathroom or the study off from the hall. A straight stair from the fron
 the space over the front door for the dressing room, but at 22 deep inside it leaves landings too
 short for the doors beside them. At 32 × 26 it all fits:
 - **The front doesn't change:** the porch, the gable, every front window and the front door. The
-  house is 2 deeper at the back, so the back garden moves back 2 and keeps its size (World to check
-  the lots).
+  house is 2 deeper at the back, so the back garden moves back 2 and keeps its size, except at homes
+  5 and 6, where North Avenue leaves room for 8 (section 3: some homes stand a little forward).
 - **The stair** climbs straight from the front hall (3.6 deep) to a landing at the back, 18 steps of
   0.578 on treads of 1.0, with a corridor beside it downstairs and a gallery upstairs. Nothing
   steps in the hall any more.
