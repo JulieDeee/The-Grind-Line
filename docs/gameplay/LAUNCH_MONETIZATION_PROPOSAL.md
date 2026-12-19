@@ -3,8 +3,9 @@
 Marketing & Monetization. **Draft 0, 2026-12-19, written from the repository only.** The departments'
 answers (due January 14) turn it into the proposal Julie receives on **January 22**.
 
-**Answers received so far:** Fashion & Lifestyle (2026-12-19, `marketing-answers-fashion.md` in the
-shared notes). They're folded into products 3 and 10a and into section 3.
+**Answers received so far** (in the shared notes), folded into the products and into section 3:
+- Fashion & Lifestyle (2026-12-19, `marketing-answers-fashion.md`): products 3 and 10a;
+- Department 12 (2026-12-19, `marketing-answers-dept12.md`): products 1, 2, 8, 10b and 10c, and F2.
 
 **Status: Proposed. Nothing here is approved.**
 - Every product, price and level is Julie's decision.
@@ -29,7 +30,7 @@ shared notes). They're folded into products 3 and 10a and into section 3.
   - Robux sales in analytics;
   - game-pass checks.
 
-  That's about **4 working days** (Gameplay and Department 12) before any single product (section
+  That's about **5 working days** (Gameplay and Department 12) before any single product (section
   3).
 - **The biggest unknowns:**
   - how many premium pieces Fashion can make. **Answered:** 16 pieces in 8–9 days, and the
@@ -89,8 +90,8 @@ shared notes). They're folded into products 3 and 10a and into section 3.
 
 | # | Product | Proposed price | From level | Kind | Department | Days | Appeal | Priority |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Premium wallpaper packs (6 designs each) | 49 per pack | 1 | One-time product | Dept 12, Marketing's prompts | ½ per pack (+ Julie's OpenArt time) | Medium | **P1** |
-| 2 | Ringtones | 25 each; pack of 5 for 99 | 1 | One-time product | Dept 12 | 3 (the system), then ¼ per sound | Medium–High | **P2** |
+| 1 | Premium wallpaper packs (6 designs each) | 49 per pack | 1 | One-time product | Dept 12, Marketing's prompts | 1–1½ for the pack system (Dept 12), then ½ per pack (+ Julie's OpenArt time) | Medium | **P1** |
+| 2 | Ringtones | 25 each; pack of 5 for 99 | 1 | One-time product | Dept 12; who makes the sounds is open | 1½–2½ for the system (Dept 12), then ¼ per tone | Medium–High | **P2** |
 | 3a | Premium clothing pieces (3D accessories, flat tops and trousers) | 49–99 | 2 | One-time product | Fashion & Lifestyle | ½ per 3D piece, ¼ per flat piece (Fashion) | **High** | **P1** |
 | 3b | Outfit collections (5 pieces, sold as a set): Lakeside Weekend, Midnight Street | 349 | 2 | One-time product | Fashion & Lifestyle | 2½–3 per set (Fashion) | **High** | **P1** |
 | 3c | Career prestige sets (5 pieces): Westbridge Professional, Maplewood Business Owner | 349 | 11 and 21 | One-time product | Fashion & Lifestyle | 5–6 for both (Fashion) | High | **P2** |
@@ -98,11 +99,11 @@ shared notes). They're folded into products 3 and 10a and into section 3.
 | 5 | Exclusive furniture collection | 25–149 a piece; 599 the set | The spot's level (3–10) | One-time product | Interior Design or Residential | 3 per 12-piece collection | Medium–High | **P1** (one collection) |
 | 6 | Car paint finishes (Metallic, Pearl, Matte, Candy) | 99 each; all four 299 | First personal car | One-time product | T&L, Dept 12 | 2 | High | **P2** if cars ship; otherwise P3 |
 | 7 | Custom wheels | 149 per style | First personal car | One-time product | T&L | 3, then ½ per style | High | **P3** |
-| 8 | Wardrobe Plus: 7 more saved outfits (3 free, 10 with it) | 99 | 2 | **Pass** | Dept 12, Gameplay, Fashion | 2 | Medium | **P2** |
+| 8 | Wardrobe Plus: 7 more saved outfits (3 free, 10 with it) | 99 | 2 | **Pass** | Fashion (saving, the pass) with Gameplay; Dept 12 (screens) | 1½–2 for the screens (Dept 12); saving and the pass still to estimate | Medium | **P2** |
 | 9 | Designer Plus: 4 more saved designs per home (1 free, 5 with it) | 99 | 2 | **Pass** | Dept 12, Residential, Gameplay | 2 | Low at launch (one home) | **P3** |
 | 10a | Welcome Pack: a 4-piece starter outfit only in the pack, 3 premium wallpapers and a ringtone (if ready) | 149 | 1 | One-time product, once per player | Fashion, Dept 12 | 2 for the outfit (Fashion), ½ for the pack | **High** for new players | **P1** |
-| 10b | Phone frames (the phone's on-screen frame) | 29 each | 1 | One-time product | Dept 12 | 1½, then ¼ each | Medium | **P2** |
-| 10c | Profile frames and banners (the People app's profile card) | 49 each | 1 | One-time product | Dept 12, Gameplay | 1½, then ¼ each | Medium (others see it) | **P2** |
+| 10b | Phone frames (the phone's on-screen frame) | 29 each | 1 | One-time product | Dept 12 | 1½–2, then ¼ each (Dept 12) | Low–Medium: barely visible on small phones' full-screen layouts | **P2** |
+| 10c | Profile frames and banners (the People app's profile card) | 49 each | 1 | One-time product | Dept 12, with the player card service's owner | 1–1½, then 0.1 each (Dept 12) | Medium (others see it) | **P2** |
 | 10d | A Premium members' gift: a free phone frame for Roblox Premium members | Free | 1 | Roblox Premium check | Dept 12 | ½ | Low; supports Premium Payouts | **P2** |
 | 10e | Business branding: logo, van livery, sign style | 199 | When you own a business | One-time product | Business Development, T&L | Not estimated (business design not settled) | High for owners | **P3** |
 | 10f | Notification sounds | 15 each | 1 | One-time product | Dept 12 | With ringtones | Low | **P3** |
@@ -122,9 +123,15 @@ shared notes). They're folded into products 3 and 10a and into section 3.
 - **The existing 27 stay at 5 Robux** (Julie's price). One option for Julie: new single wallpapers
   at 15.
 - **Build:**
-  - a "pack" product that grants several wallpapers (½ day, once);
+  - a "pack" product that grants several wallpapers (Department 12, 1–1½ days, once):
+    - a pack list in `Config/Wallpapers`;
+    - a receipt rule that grants the whole pack, keeping the once-per-purchase and
+      save-before-grant rules;
+    - a pack card showing how many of its wallpapers the player already owns;
   - each pack's config;
   - one developer product per pack.
+- **For Julie:** a player who already owns some of a pack's wallpapers either pays the full price,
+  or the pack hides once they own them all.
 - **Why P1:** the system is built. Each pack is quick, and it lifts the wallpaper ceiling from 135.
 
 **2. Ringtones**
@@ -132,9 +139,19 @@ shared notes). They're folded into products 3 and 10a and into section 3.
   settings. The chosen ringtone plays on every customer call, and Vibrate still replaces it.
 - **The mix:** 2–3 free, some for cash, some for Robux.
 - **Build:**
-  - Department 12's ringtone system (about 2½ days) and its save (½ day);
-  - sounds that are original or licensed for use in Roblox. Each source is recorded, as the
-    roadmap requires. Whether Creator Store audio may be sold as a Robux item needs checking.
+  - **Department 12's ringtone system:** 1½–2½ days (P12.2's estimate):
+    - `Config/Ringtones` and a saved `Ringtones` table;
+    - buying and using them, like the wallpapers;
+    - previews only the player hears;
+    - calls ringing with the chosen tone, through Roblox's current Audio API.
+  - **Where it sits:** the Ringtones screen goes in Phone Studio beside Wallpapers, hidden until
+    Julie approves it (P12.2 decisions 3, 4 and 13).
+  - **Today's ring stays the free default, "Classic".** Vibrate, the ring effects and the driving
+    call strip stay as they are. T&L reviews anything that touches the strip.
+  - **The sounds** (Department 12): original short tones made for The Grind Line and uploaded by
+    the game's owner, so the game has the right to sell them. Not other creators' Creator Store
+    tracks, and not licensed or recognisable music, for a paid item.
+  - **Who makes the tones is open.** It isn't a Department 12 skill, so it's Julie's decision 10.
 - **Why it appeals:** calls are the game's core loop. A player hears their ringtone many times
   every session.
 
@@ -221,8 +238,15 @@ shared notes). They're folded into products 3 and 10a and into section 3.
 
 **8. Wardrobe Plus (game pass)**
 - **What:** save and switch whole outfits. Everyone gets 3 slots free; Wardrobe Plus adds 7.
-- **Build:** a new Wardrobe "Outfits" feature (Department 12, 1 day), its save (Gameplay, ½ day)
-  and the pass check (½ day).
+- **Build:**
+  - **the screens** (Department 12, 1½–2 days):
+    - the outfit list;
+    - "save what I'm wearing", with a name;
+    - wear, rename and delete;
+    - the locked slots, which offer the pass;
+  - **saving outfits on the server, and the pass:** Fashion, with Gameplay for saved data. Their
+    days are still to estimate;
+  - **the pass check** (F4).
 - **Why a pass:**
   - it shows on the game's Store tab;
   - at 99 it qualifies to be promoted on Roblox's Buy Robux page, which takes passes "greater than
@@ -258,12 +282,12 @@ shared notes). They're folded into products 3 and 10a and into section 3.
 
 ---
 
-## 3. What everything shares: build once (about 4 working days)
+## 3. What everything shares: build once (about 5 working days)
 
 | # | Foundation | Who | Days |
 |---|---|---|---|
 | F1 | **One Robux purchase path for every item type.** One `ProcessReceipt` (today only `WallpaperService` sets it): product id → what it grants, each PurchaseId granted once, `PurchaseGranted` only after the save succeeds (SECURITY_REVIEW.md), restored with the save | Gameplay | 1½ |
-| F2 | **One "Buy with Robux" screen** in Shopping, the Wardrobe, the Home app and the Garage. The price is shown with the Robux icon before Roblox's prompt | Dept 12 | 1 |
+| F2 | **One "Buy with Robux" screen** in Shopping, the Wardrobe, the Home app and the Garage: the item's picture and name, the price with the Robux icon, then Roblox's prompt. The price comes from config, and a pre-publish check compares it with the real product price on Roblox, so the two never differ | Dept 12 | 2 (1 for the shared screen, ¼ for each app) |
 | F3 | **Robux sales in analytics:** a Robux currency and the Shop sink (framework section 5; status report M5) | Gameplay | ½ |
 | F4 | **Game-pass checks**, for Wardrobe Plus and Designer Plus | Gameplay | ½ |
 | F5 | **A test that no Robux product touches progression** (framework section 5), in Lune | Gameplay | ½ |
@@ -306,7 +330,7 @@ Prices are reviewed only with that data, and only with Julie's approval.
 | **Fashion & Lifestyle** | **Answered 2026-12-19** (product 3 and 10a) |
 | **Residential Development** | A studio Design Kit: can its walls and floor be made swappable without redoing approved work? Furniture until Interior Design opens: you, or wait? Home visits at launch? |
 | **Transportation & Logistics** | Will players own drivable cars at launch, and from which level? Paint finishes on the masks: feasible, and how long? Wheel swaps on the sedan and SUV? |
-| **UI/UX & Phone (Department 12)** | Your days for ringtones, pack products, phone and profile frames, the "Buy with Robux" screen and the Wardrobe's outfits? |
+| **UI/UX & Phone (Department 12)** | **Answered 2026-12-19** (products 1, 2, 8, 10b, 10c and F2) |
 | **Gameplay Development** | F1–F5: are the days right? (Answer after January 8.) |
 | **Interior Design** (no session; Executive Development forwards) | Who makes the furniture collection and the kits, and when could the swappable-interior standard exist? |
 
@@ -324,3 +348,7 @@ The questionnaires are in the shared notes: `marketing-monetization-questionnair
 6. **The Premium members' gift:** yes or no.
 7. **Who makes furniture and Design Kits** until Interior Design has a session.
 8. **New single wallpapers:** 5 Robux, as now, or 15.
+9. **A wallpaper pack you partly own:** full price, or the pack hides once you own all of it
+   (Department 12's question).
+10. **Who makes the ringtones:** original tones uploaded by the game's owner. Department 12 can't
+    make the sounds.
