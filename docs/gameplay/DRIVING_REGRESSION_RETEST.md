@@ -27,6 +27,18 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
 4. **How T&L can tell.** A successful get-in prints `[Driving] <name> in seat 1 of …` in the
    server output. If that line is missing, getting in stopped before the controls were sent, and
    the error says where. On your phone the same shows in the Developer Console → Log → Server.
+5. **The second suspect: the driving controls fail to start when you join.** It would explain why
+   it broke with no change to the driving code. It came from T&L's idea that Roblox changed its
+   input system, which the driving controls use.
+   - When you join, the driving controls set up their keys and buttons, then start listening for
+     "you're seated".
+   - If the setup fails (for example, the engine no longer accepts a key binding it used to), the
+     listening never starts. Getting in would then always leave you with no controls, on a desktop
+     and a phone alike.
+   - The check: the client log right after joining, not after sitting, for an error from
+     DrivingController. On your phone that's the Developer Console → Log → Client.
+
+   T&L confirms or rules out both suspects in Studio.
 
 **Three of your checks have nothing built to test yet** (for you to confirm):
 - **Normal driving outside the driving test:** no motor vehicle can be driven outside the testers'
@@ -55,6 +67,10 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
    Each check below is done in all three, unless it says otherwise.
 6. **Keep the output or the Developer Console's Server log open.** After every get-in, the
    `[Driving] … in seat …` line must appear, with no error from DrivingService or VehicleService.
+7. **At join, before anything else:**
+   - the client log has no error from DrivingController;
+   - in Studio, `game.ReplicatedStorage:FindFirstChild("DrivingInputs")` in the client's command
+     bar finds the folder. The controls' setup only adds it once it has finished.
 
 ## The checks
 
