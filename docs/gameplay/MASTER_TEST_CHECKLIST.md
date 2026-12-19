@@ -72,17 +72,21 @@ It isn't known whether that was on your phone (version 87) or in Studio.
 - **Not resolved until the Studio retest passes** (your direction). Every one-player Studio row
   now passes or is explained, on the desktop and the phone emulator, as an existing player with
   the player's attributes full. Still to run:
-  - **in Studio:** the 2-player run (M1–M8). You press Start, and T&L drives both players;
+  - **in Studio:** a short recheck once T&L's guard for the screen's own `DrivingRole` write
+    (78b515c, finding 3) is in Studio: getting in and out, the full-attributes test, and a call
+    while driving. Then the 2-player run (M1–M8). You press Start, and T&L drives both players;
   - **on your phone,** after you publish: real touch (H1–H5, and U4, which needs two fingers),
     rejoining on your real save (R3–R5, I2), and a job with a Professional tool (O3).
 
   Then it's resolved.
-- **Two small findings from the retest** (neither blocks it; details in the retest):
+- **Three small findings from the retest** (details in the retest):
   - getting into the pickup from the bike sends the bike back to the Garage when there's no safe
     spot (as intended), but you aren't told. T&L has offered a one-line fix;
   - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button. Gameplay
     has fixed it on its branch (474f975: hidden while you're in a vehicle). It's rechecked on the
     emulator once it's in Studio.
+  - QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
+    T&L now sets it last, in a pcall (78b515c, on main), and it's rechecked in Studio first.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 

@@ -2,11 +2,13 @@
 
 **Status: ❌ OPEN: the cause is found and fixed in Studio, and every one-player Studio row passes
 or is explained** (as an existing player, with the player's attributes full). Still to run:
-- in Studio: the 2-player run (M1–M8). You press Start, and T&L drives both players;
+- in Studio: a short recheck once T&L's guard for the screen's own write (78b515c) is in Studio,
+  and the 2-player run (M1–M8). You press Start, and T&L drives both players;
 - your phone, once you publish the fix: real touch (H1–H5 and U4), rejoining on your real save
   (R3–R5, I2), a job with a Professional tool (O3), and the rows marked "all".
 
-Two small findings came out of the retest, and neither blocks it (see "Findings" below).
+Three small findings came out of the retest. Only the third changed the driving code, and it
+gets its Studio recheck first (see "Findings" below).
 
 T&L's fix is 32f3b1f, plus 51598f9 for a second, older bug. Neither is published yet. Found by you
 in a playtest on 2026-12-19. It isn't yet known whether that was on your phone (Grind Line Test
@@ -89,6 +91,18 @@ version 87) or in Studio, so this retest covers both.
    - It passed in T&L's existing-player retest, so it isn't failing on that save.
    - It's still the pattern the fix removes, so S2 below tests it at the limit. QA suggested T&L
      guard it, or set it after the controls are on.
+   - **Fixed by T&L (78b515c, on main; QA read it), not yet in Studio.** `DrivingRole` is now set
+     last, after the controls and the screen's panel are on, in a pcall with a warning. Clearing
+     it when you get out is in a pcall too. 314 tests pass, including one that the write is
+     guarded and comes last.
+   - **If it's refused now,** you still get the controls and Get out, and the screen warns
+     "DrivingController: the player's DrivingRole wasn't set". Three things that follow it then
+     don't change while you drive:
+     - a ringing call opens the phone instead of showing the strip;
+     - the DEV panel stays on screen (Studio only);
+     - the testers' "Test saves" button stays on screen (finding 2's fix uses it too).
+
+     None of them stops you driving.
 
 ## What the retest covers (your list, 2026-12-19 late)
 
@@ -196,7 +210,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | # | Where | Do | Expected |
 |---|---|---|---|
 | S1 | D, Em, 2P | Set up the existing player (before the retest, step 5) | Level 10. The Garage has the bike with the basket and panniers on it. Every Professional tool is owned and equipped. The cash shows. Write it all down for I1 |
-| S2 | D | **The stress test:** with the player's attributes full (before the retest, step 9), spawn the pickup, get in by walking up, drive, get out. Then ride the bike, get off, and wait for a call while driving | Seated with the controls, and out again, every time. The bike gets on and off, with at most one "[Vehicles] … couldn't set Riding" warning. Note whether the call rings as the strip (that needs `DrivingRole`). Copy every other attribute error in the output into Notes: each names a feature that also breaks on a full save, for Executive Development |
+| S2 | D | **The stress test:** with the player's attributes full (before the retest, step 9), spawn the pickup, get in by walking up, drive, get out. Then ride the bike, get off, and wait for a call while driving | Seated with the controls, and out again, every time. The bike gets on and off, with at most one "[Vehicles] … couldn't set Riding" warning. Note whether the call rings as the strip (that needs `DrivingRole`). With the screen side filled too and 78b515c in Studio, at most one "DrivingController: the player's DrivingRole wasn't set" warning per get-in, and the call opens the phone instead of the strip. Copy every other attribute error in the output into Notes: each names a feature that also breaks on a full save, for Executive Development |
 | O1 | all | After the pickup checks, open the Garage | The bike and its basket and panniers are still owned and on |
 | O2 | all | Get into the pickup from the bike (E2), get out, then ride again | The bike still has its basket and panniers, and rides as before |
 | O3 | all | After driving, take a job that uses a Professional tool | The Professional tool comes out, not the Standard one |
@@ -352,14 +366,24 @@ real phone.
 | H1–H5 Real touch | – | – | – | ⏳ | |
 | I1–I3 Your save | ✅ I1; I3 ✅ for driving | ✅ I1 | ⏳ | ⏳ | I1, at the end of the third run: Level 10, $5,000, 1,345 XP, 0 stars, the same 13 items owned and 14 equipped, 7 pieces worn, and the bike still fitted. Studio never touched your save. **I3:** no driving errors. But Inventory's `Equip_` writes are refused at the limit (master checklist L3), which is tracked there with Executive Development for every department. This regression doesn't wait on it |
 
-**Next in Studio:** only the 2-player run (M1–M8). You press Start (Test → Clients and Servers,
-2 players), and T&L drives both. After that it's "fixed in Studio, waiting for the phone".
+**Next in Studio:**
+1. **Once T&L's 78b515c is in Studio** (T&L checks disk = Studio), a short recheck as the
+   existing player. 78b515c changed how the controls start, so this one recheck is required:
+   - E1 and E3 on the desktop and the emulator: get in by walking up and by the prompt, drive, get
+     out;
+   - S2 with the screen side filled too (before the retest, step 9);
+   - F1 and F2: a call while driving.
+2. **The 2-player run (M1–M8).** You press Start (Test → Clients and Servers, 2 players), and T&L
+   drives both. It can run in the same turn as step 1.
 
-## Findings from the retest (neither blocks it)
+After both, it's "fixed in Studio, waiting for the phone".
+
+## Findings from the retest
 
 | # | Finding | Owner | Status |
 |---|---|---|---|
-| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L (a one-line fix offered to Executive Development) | ⏳ |
+| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L (a one-line fix offered to Executive Development) | ⏳ Waits for your yes, through Executive Development. T&L re-runs E2 on the emulator in the same turn it goes in |
+| 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | Fixed on main (78b515c; QA read it), not yet in Studio. Rechecked by "Next in Studio", step 1 |
 | 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | Fixed on Gameplay's branch (gameplay/reconcile, 474f975; QA read it), not yet in Studio. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
 
 Write the failing row's number and what happened in Notes.
