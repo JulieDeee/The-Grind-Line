@@ -687,7 +687,7 @@ Pay and XP stay as in the game until the playtest measures them.
   - 85 are firm; 18 wait on read-only Studio checks. Even if every check fails, it's 93.
   - Each has at least about 75 seconds of real work. Rooms too small on their own are merged into one job per business, or held in reserve.
   - **By mechanic:** sweeping 18, windows 12, leaves 19, washing 19, mowing 12, cleanup 19, detailing 4.
-  - **Held back:** 21 more, at Commerce Park's truck wells and van lanes and on the medians.
+  - **Held back:** 24 more, at Commerce Park's truck wells and van lanes, on the medians, and detailing the three delivery vans where they stand on the drives (inventory 4bc946d).
     - **Why:** a player on foot could be where a truck backs in for a delivery.
     - **What they wait for:** a rule that a job never runs while a vehicle uses its area and never blocks a delivery.
     - **Who builds it:** Gameplay, with T&L. It's code, not a new mechanic.
@@ -698,7 +698,7 @@ Pay and XP stay as in the game until the playtest measures them.
 - **All at Level 11,** per Julie's rule, in two waves:
   - **Wave A:** 27 assignments at today's customers, needing no new ones.
   - **Wave B:** after these answers.
-  - **Wave C:** the 21, after the vehicle rule.
+  - **Wave C:** the 24, after the vehicle rule.
 - **Not counted:** the academy's part, still to come from T&L.
 
 **The questions:**
