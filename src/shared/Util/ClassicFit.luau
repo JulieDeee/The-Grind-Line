@@ -6,6 +6,12 @@
 -- three such bodies, with Threads art and with Marketplace shirts alike). So a classic piece is
 -- refused for that body: not tried on, sold or put on, and the player's own clothes stay on.
 --
+-- (Part R, 2026-12-19) Setting that skin aside while the piece is worn was tried and doesn't work:
+-- these bodies' surfaces are laid out for their own skin, not for the classic clothing template, so
+-- the Threads tee drew as a band across the chest and the jeans as patches (Base Body Harper, and
+-- the Marketplace's Anime Girl). Classic pieces can't be made to fit them; 3D (layered) tops and
+-- pants can.
+--
 -- Used by the server (the rules) and the phone (the words, before anyone pays). 3D pieces fit every
 -- body, so only Shirt2D and Pants2D are ever blocked.
 

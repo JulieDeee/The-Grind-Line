@@ -14,6 +14,8 @@
 --     modern PBR bodies), and never when its picture failed to load on the wearer's screen: the
 --     player's own clothes stay on, so nobody is left undressed or see-through.
 -- `undress` puts everything back exactly. Face, skin, body and other accessories are left alone.
+-- (Part R) `dress` reports what actually went on: a piece counts only once it's on the body (a 3D
+-- piece held to it), so the Wardrobe never says "Wearing" for a piece that isn't there.
 -- A whole change (everything off, the new outfit on) happens in one step, with nothing that waits,
 -- so no screen ever sees half of one.
 --
@@ -83,11 +85,27 @@ local function meshOf(template: Instance?): MeshPart?
 	return template:FindFirstChildWhichIsA("MeshPart", true)
 end
 
+-- (Part R) Whether a piece's handle is in the character and held to it (a weld, or the RigidConstraint
+-- Roblox uses under the Avatar Joint Upgrade).
+local function held(handle: BasePart, character: Model): boolean
+	if not handle:IsDescendantOf(character) then
+		return false
+	end
+	for _, d in handle:GetChildren() do
+		if d:IsA("JointInstance") and d.Part0 and d.Part1 and d.Enabled then
+			return true
+		elseif d:IsA("RigidConstraint") and d.Attachment0 and d.Attachment1 and d.Enabled then
+			return true
+		end
+	end
+	return false
+end
+
 -- A copy of the mesh held at `offset` in `part`'s space. Normally an accessory held by the body's
 -- own attachment in that part (`anchorName`: HatAttachment, LeftFootAttachment, ...), the way Roblox
 -- attaches every accessory, so it follows the body at any scale. (An accessory without a matching
 -- attachment would be pinned to the head by Roblox's old hat rule, so then it's a plain model welded
--- by hand.)
+-- by hand.) Returns the handle.
 local function attach(
 	character: Model,
 	name: string,
@@ -96,7 +114,7 @@ local function attach(
 	part: BasePart,
 	offset: CFrame,
 	anchorName: string
-)
+): BasePart
 	local handle = mesh:Clone()
 	handle.Name = "Handle"
 	for _, d in handle:GetChildren() do
@@ -139,6 +157,21 @@ local function attach(
 			weld.Part0, weld.Part1 = handle, part
 			weld.C0, weld.C1 = holdAt, anchor.CFrame
 		end
+		-- (Part R) Under the Avatar Joint Upgrade (live in December 2026) Roblox holds an accessory
+		-- with a RigidConstraint instead of a weld: the same rule, this part's own attachment.
+		for _, d in handle:GetChildren() do
+			if d:IsA("RigidConstraint") then
+				d.Attachment0, d.Attachment1 = hold, anchor
+			end
+		end
+		if not held(handle, character) then
+			-- nothing holds it (Roblox's way changed again): welded by hand, so it's never left behind
+			local own = Instance.new("Weld")
+			own.Name = "ThreadsWeld"
+			own.Part0, own.Part1 = handle, part
+			own.C0, own.C1 = holdAt, anchor.CFrame
+			own.Parent = handle
+		end
 	else
 		local holder = Instance.new("Model")
 		holder.Name = name
@@ -151,6 +184,7 @@ local function attach(
 		weld.Parent = handle
 		holder.Parent = character
 	end
+	return handle
 end
 
 -- How wide the head looks: a MeshPart head's own size, or an R6 head's mesh scale.
@@ -463,15 +497,15 @@ function Dresser.canShow(character: Model, item: any): boolean
 end
 
 -- Puts `pieces` (Lifestyle items, one per slot) on the character, after taking off what was there.
--- `template(model)` gives a 3D piece's mesh. Returns how many pieces went on, and the ids of those
--- left off (this body can't show them, or their picture failed to load): for those the player's own
--- clothes stay on.
+-- `template(model)` gives a 3D piece's mesh. Returns how many pieces went on, the ids of those left
+-- off (this body can't show them, their picture failed to load, or they couldn't be put on): for
+-- those the player's own clothes stay on; and (Part R) the ids of those actually on the body.
 function Dresser.dress(
 	character: Model,
 	pieces: { any },
 	template: (string) -> Instance?,
 	options: Options?
-): (number, { string })
+): (number, { string }, { string })
 	-- Everything is worked out before anything comes off, so the change is one step.
 	local skip = if options and options.skip then options.skip else {}
 	local keepHair = options ~= nil and options.hair == "Keep"
@@ -497,9 +531,10 @@ function Dresser.dress(
 
 	Dresser.undress(character)
 	local worn = 0
+	local on: { string } = {}
 	for _, entry in ready do
 		local item = entry.item
-		local ok, err = pcall(function()
+		local ok, result = pcall(function(): boolean
 			if item.look == "Shirt2D" and item.art then
 				flat(character, "Shirt", item.art)
 			elseif item.look == "Pants2D" and item.art then
@@ -507,8 +542,12 @@ function Dresser.dress(
 			elseif item.model then
 				local mesh = entry.mesh :: MeshPart
 				if item.look == "Shoes3D" then
-					for i, foot in feet(character) do
-						attach(
+					local shoes = feet(character)
+					if #shoes == 0 then
+						return false
+					end
+					for i, foot in shoes do
+						local handle = attach(
 							character,
 							`Threads_{item.wear}{i}`,
 							mesh,
@@ -517,20 +556,27 @@ function Dresser.dress(
 							foot.offset,
 							foot.anchor
 						)
+						if not held(handle, character) then
+							return false
+						end
 					end
 				else
 					local place = PLACE[item.wear]
 					if not place then
-						return
+						return false
 					end
 					local part, size, offset, anchor = place(character, mesh, item.id)
 					if not (part and size and offset) then
-						return
+						return false
 					end
-					attach(character, `Threads_{item.wear}`, mesh, size, part, offset, anchor or "")
+					local handle =
+						attach(character, `Threads_{item.wear}`, mesh, size, part, offset, anchor or "")
+					if not held(handle, character) then
+						return false
+					end
 				end
 			else
-				return
+				return false
 			end
 			hideOwn(character, COVERS[item.wear])
 			if item.wear == "Head" and hideHair then
@@ -538,13 +584,28 @@ function Dresser.dress(
 			elseif item.wear == "Head" and hairCoversHat(character) then
 				character:SetAttribute(HAIR_COVERS, true) -- kept by choice; the phone says so
 			end
-			worn += 1
+			return true
 		end)
-		if not ok then
-			warn(`[Dresser] {item.id}: {err}`)
+		if ok and result == true then
+			worn += 1
+			table.insert(on, item.id)
+		else
+			if not ok then
+				warn(`[Dresser] {item.id}: {result}`)
+			end
+			-- (Part R) reported, never counted as on, and no half of it left behind (one shoe)
+			for _, child in character:GetChildren() do
+				if
+					child:GetAttribute(PIECE)
+					and string.find(child.Name, `Threads_{item.wear}`, 1, true) == 1
+				then
+					child:Destroy()
+				end
+			end
+			table.insert(leftOff, item.id)
 		end
 	end
-	return worn, leftOff
+	return worn, leftOff, on
 end
 
 Dresser.PIECE = PIECE

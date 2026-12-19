@@ -5175,6 +5175,53 @@ test("threads: safe changes, modern bodies, fast taps (F07.3)", function()
 	eq(shop:find('"Not for your avatar"', 1, true) ~= nil, true, "said before anyone pays")
 end)
 
+test("threads: Part R, a whole outfit goes on and the Wardrobe tells the truth (v86 failure)", function()
+	local fs = require("@lune/fs")
+	local ClothingPlan = require("../src/shared/Util/ClothingPlan")
+	-- every attribute list fits Roblox's 50 characters, however full the outfit
+	local order = ClothingPlan.order(Lifestyle.ITEMS)
+	eq(#order > 0, true, "the wearable pieces are numbered")
+	local every = ClothingPlan.encode(order, order)
+	eq(#every <= ClothingPlan.ATTRIBUTE_LIMIT, true, `the longest list is {#every} characters`)
+	local outfit = {}
+	for _, item in Lifestyle.ITEMS do
+		local piece = item :: any
+		if type(piece.wear) == "string" and not table.find(outfit, piece.id) and #outfit < 8 then
+			table.insert(outfit, piece.id)
+		end
+	end
+	eq(table.concat(ClothingPlan.decode(ClothingPlan.encode(outfit, order), order), ","), table.concat(outfit, ","), "read back the same")
+	eq(#ClothingPlan.decode("zz,,", order), 0, "nonsense reads as nothing")
+	-- a catalog of 1,296 pieces still numbers
+	local huge: { string } = {}
+	for i = 1, 1296 do
+		table.insert(huge, "P" .. i)
+	end
+	eq(ClothingPlan.decode(ClothingPlan.encode({ "P1296", "P37" }, huge), huge)[1], "P1296", "the last piece")
+	-- the server never lets an attribute stop the dressing, and says what is actually on
+	local service = fs.readFile("src/server/Services/WardrobeService.luau")
+	eq(service:find('table.concat(ids, ",")', 1, true), nil, "no long id lists")
+	eq(service:find("target:SetAttribute(name, value)", 1, true) ~= nil, true, "attributes set safely")
+	eq(service:find('mark(character, "ThreadsOn", ClothingPlan.encode(on, ORDER))', 1, true) ~= nil, true, "what's on the body")
+	local dresser = fs.readFile("src/server/Services/Dresser.luau")
+	eq(dresser:find("table.insert(on, item.id)", 1, true) ~= nil, true, "counted only once it's on")
+	eq(dresser:find("if not held(handle, character) then", 1, true) ~= nil, true, "a 3D piece must be held to the body")
+	eq(dresser:find('d:IsA("RigidConstraint")', 1, true) ~= nil, true, "the Avatar Joint Upgrade's accessory joint")
+	-- (Part R) a modern body's skin is never set aside: classic clothing draws wrong on those bodies
+	eq(dresser:find("setSkinAside", 1, true), nil, "the avatar's skin is never touched")
+	-- the phone says "Wearing" only for what is on the body
+	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
+	eq(
+		shop:find('if showing(item)\n\t\t\t\t\tthen "✓ Wearing"\n\t\t\t\t\telseif unfitHere(item) then "Saved, can\'t show here"\n\t\t\t\t\telse "Saved, not showing"', 1, true)
+			~= nil,
+		true,
+		"Wearing only when on, and why not"
+	)
+	eq(shop:find("Saved, but not showing on your avatar", 1, true) ~= nil, true, "the Wardrobe says when it isn't")
+	eq(shop:find('GetAttributeChangedSignal("ThreadsOn")', 1, true) ~= nil, true, "redrawn when it changes")
+	eq(shop:find("while not showing(item) and waited < WEAR_CONFIRM_SECONDS do", 1, true) ~= nil, true, "a tap waits to see it on")
+end)
+
 test("threads: clothing loading scales with the catalog (F07.3)", function()
 	local ClothingPlan = require("../src/shared/Util/ClothingPlan")
 	local small = { Cap = { "m1", "t1" }, Tee = { "p1" }, Runners = { "m2", "t1" } }
@@ -5192,9 +5239,14 @@ test("threads: clothing loading scales with the catalog (F07.3)", function()
 	eq(table.concat(plan.first, ","), "mesh1,tex1,mesh2,tex2", "the player's outfit first")
 	eq(table.concat(plan.soon, ","), "mesh3,tex3,mesh4,tex4", "then what they own, up to the budget")
 	eq(#ClothingPlan.atJoin(big, {}, {}, 8).first, 0, "nothing worn: nothing waited for")
-	-- other players' outfits, as their characters list them
-	eq(table.concat(ClothingPlan.wearing("Item1,Nope,Item1,Item2", big), ","), "Item1,Item2", "known pieces, once each")
-	eq(#ClothingPlan.wearing(nil, big), 0, "no attribute: nothing")
+	-- other players' outfits, as their characters list them (Part R: two characters a piece)
+	local bigOrder: { string } = {}
+	for i = 1, 40 do
+		table.insert(bigOrder, "Item" .. i)
+	end
+	local listed = ClothingPlan.encode({ "Item1", "Nope", "Item1", "Item2" }, bigOrder)
+	eq(table.concat(ClothingPlan.wearing(listed, big, bigOrder), ","), "Item1,Item2", "known pieces, once each")
+	eq(#ClothingPlan.wearing(nil, big, bigOrder), 0, "no attribute: nothing")
 	-- today's catalog (16 pieces) still loads whole at join, as F07.3 was tested
 	local count = 0
 	for _, item in Lifestyle.ITEMS do
@@ -5214,7 +5266,7 @@ test("threads: clothing loading scales with the catalog (F07.3)", function()
 	eq(loader:find("loadQuietly(plan.soon)", 1, true) ~= nil, true, "owned pieces load in the background")
 	eq(loader:find("ContentProvider.RequestQueueSize > ClothingLoader.QUIET_QUEUE", 1, true) ~= nil, true, "after the game's own downloads")
 	local service = fs.readFile("src/server/Services/WardrobeService.luau")
-	eq(service:find('character:SetAttribute("ThreadsWearing"', 1, true) ~= nil, true, "each character lists its outfit")
+	eq(service:find('mark(character, "ThreadsWearing", ClothingPlan.encode(ids, ORDER))', 1, true) ~= nil, true, "each character lists its outfit")
 	eq(service:find('what == "Mine"', 1, true) ~= nil, true, "the screen can ask for its own outfit")
 	local shop = fs.readFile("src/client/Controllers/ShopApps.luau")
 	eq(select(2, shop:gsub("ClothingLoader.prefetch%(item%)", "")) >= 2, true, "product page and Wardrobe prefetch")

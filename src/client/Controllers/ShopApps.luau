@@ -22,6 +22,7 @@ local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local ClothingLoader = require(script.Parent.ClothingLoader)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Theme = require(ReplicatedStorage.Shared.Theme)
@@ -170,6 +171,19 @@ local function isWorn(item: Items.ItemDef): boolean
 	return wear ~= nil and inv.worn[wear] == item.id
 end
 
+-- (Part R) Whether a piece is actually on this player's character now: the server lists what went
+-- on the body (the character's ThreadsOn) and it has loaded on this screen. "Wearing" is said only
+-- for these; a saved piece that isn't on says so (v86 said "Wearing" for pieces that never went on).
+local WEAR_ORDER = ClothingPlan.order(Lifestyle.ITEMS)
+local function showing(item: Items.ItemDef): boolean
+	local character = ctx.player.Character
+	if not character then
+		return false
+	end
+	local on = ClothingPlan.decode(character:GetAttribute("ThreadsOn"), WEAR_ORDER)
+	return table.find(on, item.id) ~= nil and ClothingLoader.state(item) ~= "failed"
+end
+
 -- (F07.3) A classic top or pants this player's avatar body can't show (Util/ClassicFit): never
 -- tried on, sold or put on; owned ones stay owned.
 local function unfitHere(item: Items.ItemDef): boolean
@@ -230,7 +244,12 @@ type Status = "Owned" | "Equipped" | "ComingSoon" | "Locked" | "Funds" | "Availa
 local function statusOf(item: Items.ItemDef): (Status, string)
 	if owns(item) then
 		if isWorn(item) then
-			return "Equipped", "✓ Wearing"
+			-- (Part R) "Wearing" only once it's on the body
+			return "Equipped",
+				if showing(item)
+					then "✓ Wearing"
+					elseif unfitHere(item) then "Saved, can't show here"
+					else "Saved, not showing"
 		end
 		return "Owned", "✓ Owned"
 	end
@@ -1384,6 +1403,7 @@ end
 -- (F07.3) A piece is loaded on this screen before the server is asked to put it on (a piece that
 -- can't load is never sent, so the player's own clothes stay on); the button says what's happening;
 -- a tap while a change is under way gets "One moment" instead of nothing.
+local WEAR_CONFIRM_SECONDS = 14 -- (Part R) longest a tap waits to see the piece on the body
 function wardrobe(action: string, arg: string?, done: string?)
 	if dressing then
 		ctx.showToast("One moment: still changing your outfit")
@@ -1430,9 +1450,27 @@ function wardrobe(action: string, arg: string?, done: string?)
 		local ok, result = pcall(function()
 			return Net.func("WardrobeAction"):InvokeServer(action, arg)
 		end)
+		-- (Part R) a piece counts as on only once the server has it on the body (ThreadsOn): wait for
+		-- that, still showing "Putting it on…", and say plainly if it doesn't come
+		local onBody = true
+		if item and ok and type(result) == "table" and result.ok == true then
+			local waited = 0
+			while not showing(item) and waited < WEAR_CONFIRM_SECONDS do
+				waited += task.wait(0.1)
+			end
+			onBody = showing(item)
+		end
 		dressing = false
 		changing = nil
-		if ok and type(result) == "table" and result.ok == true then
+		if ok and type(result) == "table" and result.ok == true and not onBody then
+			tryingOn = nil
+			local name = if item then item.name else "piece"
+			ctx.showToast(
+				if action == "Preview"
+					then `The {name} couldn't go on your avatar. Try again in a moment.`
+					else `The {name} is saved but isn't showing on your avatar. Tap Put on again.`
+			)
+		elseif ok and type(result) == "table" and result.ok == true then
 			if action == "Preview" then
 				tryingOn = arg
 				local id = arg
@@ -1608,6 +1646,11 @@ local function product(body: Instance)
 			elseif unfitHere(item) then
 				-- (F07.3) still owned; it just can't go on this avatar's body
 				bigButton(priceCard, 3, "Can't show on your avatar", "disabled")
+			elseif isWorn(item) and not showing(item) then
+				-- (Part R) saved, but not on the body: say so, and let them put it on again
+				bigButton(priceCard, 3, "Put it on again", "primary", function()
+					wardrobe("Wear", item.id, `Wearing the {item.name}`)
+				end)
 			elseif isWorn(item) then
 				bigButton(priceCard, 3, "Take off", "outline", function()
 					wardrobe("Remove", wear, `Took off the {item.name}`)
@@ -1863,12 +1906,19 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 	local status, label = statusOf(item)
 	local wearing = status == "Equipped"
 	local trying = tryingOn == item.id
+	-- (Part R) saved as worn, but not on the body (yet): said in amber, never "Wearing"
+	local missing = wearing and not showing(item)
 	line(
 		info,
 		2,
-		if trying then "👀 Trying on (not saved)" elseif status == "Owned" then "In your wardrobe" else label,
+		if trying
+			then "👀 Trying on (not saved)"
+			elseif missing and unfitHere(item) then "⚠ Saved, but can't show on this avatar's body"
+			elseif missing then "⚠ Saved, but not showing on your avatar"
+			elseif status == "Owned" then "In your wardrobe"
+			else label,
 		{
-			TextColor3 = if wearing or trying then C.EmeraldDark else INK_MUTED,
+			TextColor3 = if missing then AMBER_INK elseif wearing or trying then C.EmeraldDark else INK_MUTED,
 			Font = Theme.Fonts.Bold,
 			TextSize = 12,
 		}
@@ -1903,7 +1953,16 @@ local function wardrobeRow(parent: Instance, order: number, item: Items.ItemDef)
 		b.TextSize = 14
 	end
 	local working = busyText(item.id) or busyText(wear)
-	if wearing then
+	-- (Part R) a saved piece that isn't on: put it on again (a classic piece this body can't show
+	-- only offers Take off, below)
+	if missing and not unfit then
+		half(1, working or "Put on again", if working then "disabled" else "primary", function()
+			wardrobe("Wear", item.id, `Wearing the {item.name}`)
+		end)
+		half(2, "Take off", if working then "disabled" else "outline", function()
+			wardrobe("Remove", wear, `Took off the {item.name}`)
+		end)
+	elseif wearing then
 		half(1, working or "Take off", if working then "disabled" else "outline", function()
 			wardrobe("Remove", wear, `Took off the {item.name}`)
 		end)
@@ -1939,11 +1998,16 @@ end
 local function wardrobePage(body: Instance)
 	-- What's on now, and "My own avatar".
 	local top = stack(body, 1, 8)
-	local worn = {}
+	-- (Part R) only what is actually on the body; saved pieces that aren't are counted apart
+	local worn, missing, unfitSaved = {}, 0, 0
 	for _, slot in Lifestyle.WEAR_SLOTS do
 		local item = findItem(inv.worn[slot])
-		if item then
+		if item and showing(item) then
 			table.insert(worn, item.name)
+		elseif item and unfitHere(item) then
+			unfitSaved += 1 -- (Part R) a classic piece this body can't show, said apart
+		elseif item then
+			missing += 1
 		end
 	end
 	line(top, 1, "WEARING", { TextColor3 = INK_MUTED, Font = Theme.Fonts.Bold, TextSize = 12 })
@@ -1953,19 +2017,37 @@ local function wardrobePage(body: Instance)
 		if #worn == 0 then "Your own avatar" else joinNames(worn),
 		{ Font = Theme.Fonts.Heavy, TextSize = 15 }
 	)
+	if missing > 0 or unfitSaved > 0 then
+		local notes = {}
+		if missing > 0 then
+			table.insert(
+				notes,
+				if missing == 1
+					then "1 saved piece isn't showing on your avatar: tap Put on again below."
+					else `{missing} saved pieces aren't showing on your avatar: tap Put on again below.`
+			)
+		end
+		if unfitSaved > 0 then
+			table.insert(
+				notes,
+				"Classic tops and pants can't show on this avatar's body; your own clothes stay on."
+			)
+		end
+		line(top, 3, "⚠ " .. table.concat(notes, " "), { TextColor3 = AMBER_INK, TextSize = 12 })
+	end
 	local restoring = busyText("Restore")
 	bigButton(
 		top,
-		3,
+		4,
 		restoring or "My own avatar",
-		if #worn == 0 or restoring then "disabled" else "outline",
+		if (#worn == 0 and missing == 0 and unfitSaved == 0) or restoring then "disabled" else "outline",
 		function()
 			wardrobe("Restore", nil, "Back to your own avatar")
 		end
 	)
 	line(
 		top,
-		4,
+		5,
 		"Threads pieces go over your own avatar. Your face, body, hair and accessories never change.",
 		{ TextColor3 = INK_MUTED, TextSize = 12 }
 	)
@@ -2243,6 +2325,19 @@ end
 
 function ShopApps.init(context: { [string]: any })
 	ctx = context
+	-- (Part R) what's on the body changes after a tap, a respawn or a rejoin: redraw what's open
+	local function watchBody(character: Model)
+		character:GetAttributeChangedSignal("ThreadsOn"):Connect(function()
+			local open = ctx.appId()
+			if open == "Shopping" or open == "Inventory" then
+				ctx.renderApp()
+			end
+		end)
+	end
+	if ctx.player.Character then
+		watchBody(ctx.player.Character)
+	end
+	ctx.player.CharacterAdded:Connect(watchBody)
 	-- The tool models load in the background; a picture drawn before its model arrived stays
 	-- empty, so load them once and redraw Shopping or Inventory if it's on screen.
 	task.spawn(function()

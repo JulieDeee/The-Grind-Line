@@ -23,6 +23,11 @@
 --     can't show it (Util/ClassicFit), stays off and the player's own clothes stay on;
 --   * fast taps: the newest change wins, an older one still waiting is dropped.
 --
+-- (Part R) Each character's ThreadsOn lists what is actually on its body after each dressing
+-- (Dresser), and the phone says "Wearing" only for those: a saved piece that isn't on says so. The
+-- lists are written short (Util/ClothingPlan.encode): Roblox refuses attribute text over 50
+-- characters, and the refusal stopped every outfit of three or more pieces from going on (v86).
+--
 -- Clothing is cosmetic only: nothing here touches pay, XP, skill XP, reputation, Fitness, speed or
 -- collision. The level 10 cap is given here, once, to anyone at level 10 (on reaching it or on
 -- joining; Lifestyle.GRANTS_ON, on since Phase 7.5, with ProfessionalService's milestone). It's
@@ -33,6 +38,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local ClassicFit = require(ReplicatedStorage.Shared.Util.ClassicFit)
+local ClothingPlan = require(ReplicatedStorage.Shared.Util.ClothingPlan)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Outfit = require(ReplicatedStorage.Shared.Util.Outfit)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
@@ -60,6 +66,18 @@ local generation: { [Player]: number } = {}
 -- (F07.3) The 3D pieces' meshes and textures, for screens to load at join (built once).
 type PieceContent = { mesh: { string }, image: { string } }
 local assetList: { [string]: PieceContent }? = nil
+-- (Part R) The wearable pieces' numbering for the short lists (ClothingPlan.encode).
+local ORDER = ClothingPlan.order(Lifestyle.ITEMS)
+
+-- (Part R) An attribute set so it can never stop the dressing.
+local function mark(target: Instance, name: string, value: any)
+	local ok, err = pcall(function()
+		target:SetAttribute(name, value)
+	end)
+	if not ok then
+		warn(`[Wardrobe] {name}: {err}`)
+	end
+end
 
 local function wardrobeOf(data: any): any
 	if type(data.Wardrobe) ~= "table" then
@@ -130,17 +148,22 @@ function WardrobeService.dress(player: Player, given: Model?)
 	for _, piece in pieces do
 		table.insert(ids, piece.id)
 	end
-	character:SetAttribute("ThreadsWearing", table.concat(ids, ","))
+	mark(character, "ThreadsWearing", ClothingPlan.encode(ids, ORDER))
 	local screen = screens[player]
-	local _, leftOff =
-		Dresser.dress(character, pieces, PropService.homePiece, {
-			hideHair = hairOf(data) == "Hide",
-			hair = hairOf(data),
-			skip = if screen then screen.failed else nil,
-		})
+	local done, _, leftOff, on = pcall(Dresser.dress, character, pieces, PropService.homePiece, {
+		hideHair = hairOf(data) == "Hide",
+		hair = hairOf(data),
+		skip = if screen then screen.failed else nil,
+	})
+	if not done then
+		warn(`[Wardrobe] dressing {player.Name}: {leftOff}`)
+		leftOff, on = ids, {}
+	end
+	-- (Part R) what is actually on the body: the phone says "Wearing" only for these
+	mark(character, "ThreadsOn", ClothingPlan.encode(on, ORDER))
 	-- (F07.3) for testing: what stayed off, and how long the screen was waited for
-	player:SetAttribute("ThreadsLeftOff", table.concat(leftOff, ","))
-	player:SetAttribute("ThreadsScreenWait", math.round(waitedReady * 10) / 10)
+	mark(player, "ThreadsLeftOff", ClothingPlan.encode(leftOff, ORDER))
+	mark(player, "ThreadsScreenWait", math.round(waitedReady * 10) / 10)
 end
 
 -- (F07.3) The 3D pieces' meshes and textures, item id -> { mesh = ids, image = ids }

@@ -72,14 +72,62 @@ function ClothingPlan.atJoin(content: Content, worn: { string }?, owned: { strin
 	return { mode = "some", first = first, soon = soon }
 end
 
--- The item ids in a character's ThreadsWearing attribute ("id,id,..."), unknown ones left out.
-function ClothingPlan.wearing(value: unknown, content: Content): { string }
+-- (Part R) Lists of pieces kept on characters and players as attributes (ThreadsWearing, ThreadsOn,
+-- ThreadsLeftOff) are written two characters per piece: its place in the catalog in base 36. Roblox
+-- refuses attribute text over 50 characters, and "id,id,..." passed that at three pieces: the
+-- refusal stopped the dressing, so a saved outfit of three or more never went on (Part R, v86).
+-- MAX_WORN pieces take 32 characters.
+ClothingPlan.ATTRIBUTE_LIMIT = 50
+local DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+-- The wearable pieces' ids in catalog order (the numbering both ends use; the server and every
+-- screen run the same catalog).
+function ClothingPlan.order(items: { any }): { string }
+	local out: { string } = {}
+	for _, item in items do
+		if type(item) == "table" and type(item.wear) == "string" and type(item.id) == "string" then
+			table.insert(out, item.id)
+		end
+	end
+	return out
+end
+
+-- `ids` as an attribute value: two characters each, unknown ones left out, at most MAX_WORN.
+function ClothingPlan.encode(ids: { string }, order: { string }): string
+	local out: { string } = {}
+	for _, id in ids do
+		local n = table.find(order, id)
+		if n and n <= 36 * 36 and #out < ClothingPlan.MAX_WORN then
+			local i = n - 1
+			local hi, lo = i // 36 + 1, i % 36 + 1
+			table.insert(out, string.sub(DIGITS, hi, hi) .. string.sub(DIGITS, lo, lo))
+		end
+	end
+	return table.concat(out)
+end
+
+-- The ids in an attribute value written by `encode`, each once, unknown ones left out.
+function ClothingPlan.decode(value: unknown, order: { string }): { string }
 	local out: { string } = {}
 	if type(value) ~= "string" then
 		return out
 	end
-	for id in string.gmatch(value, "[^,]+") do
-		if content[id] and not table.find(out, id) and #out < ClothingPlan.MAX_WORN then
+	for pair in string.gmatch(value, "%w%w") do
+		local hi = string.find(DIGITS, string.sub(pair, 1, 1), 1, true)
+		local lo = string.find(DIGITS, string.sub(pair, 2, 2), 1, true)
+		local id = hi and lo and order[(hi - 1) * 36 + lo]
+		if id and not table.find(out, id) and #out < ClothingPlan.MAX_WORN then
+			table.insert(out, id)
+		end
+	end
+	return out
+end
+
+-- The item ids in a character's ThreadsWearing attribute, unknown ones left out.
+function ClothingPlan.wearing(value: unknown, content: Content, order: { string }): { string }
+	local out: { string } = {}
+	for _, id in ClothingPlan.decode(value, order) do
+		if content[id] then
 			table.insert(out, id)
 		end
 	end

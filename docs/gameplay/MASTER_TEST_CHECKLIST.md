@@ -1131,7 +1131,8 @@ not allowed to delay Motor Row.
 "Not for your avatar". Shoes, sunglasses, the Canvas Backpack and the Watch showed as worn in the
 Wardrobe but weren't on your character. Fashion leads the fix, and Gameplay supports. Fashion found
 the cause: Roblox now refuses attribute strings over 50 characters (the log checks L1 and L2 at the
-top). R1 to R9 and R11 are retested on the Grind Line Test build with the fix.
+top). R1 to R9, R11 and R12 are retested on the Grind Line Test build with the fix. **The fix is
+built and checked in Studio (R-C below); it waits for the next save and a publication.**
 
 **Ready to test (2026-12-19):** Julie published Grind Line Test version 86, which has everything below.
 - The clothing repairs (saved in version 76).
@@ -1163,6 +1164,44 @@ depend on how the trial goes.
 | Lune | ✅ 294 passed |
 | Not reproduced | The F07.2 see-through could not be forced on demand this session: an unloaded picture swapped in by hand kept the old shirt showing until it arrived |
 
+### R-C. The v86 failure: cause, fix and Claude's checks in Studio (2026-12-19)
+
+**Cause (one, shared by every symptom).** The server wrote your outfit onto your character as a
+list ("ThreadsHoodie,ThreadsDenimJeans,…"). With three or more pieces it went over Roblox's new
+50-character limit, the write failed, and putting the outfit on stopped before any piece went on.
+The outfit was still saved, so the Wardrobe said "Wearing", and the same failure came back after
+every rejoin and reset. Your avatar's body wasn't the cause: tops and pants fit it (it has no PBR
+skin), and "Not for your avatar" came from the same failed step.
+
+**Fix.** The outfit is written in a short code: 2 characters a piece, 16 for a whole outfit, about
+3% of the limit even with a 1,000-piece catalog. A piece counts as worn only once it's held to the
+body. The server reports which pieces are actually on, and the Wardrobe and Shopping say
+"✓ Wearing" only for those. A saved piece that isn't on says so, with **Put on again**. A classic
+top or pants saved from another avatar but blocked on a modern body says "Saved, can't show here",
+with **Take off** only. Scripts: `ClothingPlan`, `Dresser`, `WardrobeService`, `ShopApps`,
+`ClothingLoader` (`ClassicFit` gets a comment only). Not yet saved: listed for Executive Development's
+next save.
+
+**Tried and dropped: classic tops and pants on modern bodies.** Setting the PBR skin aside while a
+classic piece is worn makes the picture draw, but scrambled: on Base Body Harper the T-shirt was a
+band across the chest and the jeans were patches; on the Marketplace's Anime Girl the jeans
+stopped at the knee. Those bodies' surfaces aren't laid out for the classic clothing template, so
+the honest "Can't show on your avatar" (before anyone pays) stays. Tops and pants for those bodies
+would have to be 3D (layered) pieces: your decision, the blazer trial's technology.
+
+| Check (Studio, the real player character each time) | Result |
+|---|---|
+| Your own avatar, all 8 slots (cap, sunglasses, hoodie, vest, jeans, runners, backpack, watch) | ✅ All on and visible, front and back. Your layered skate shoes set aside under the runners and back after; dreads under the cap; your chain kept. Captures `partR_julie_full_outfit_front/back` |
+| The same, reset | ✅ Back on in 5.6–7.2 s, all 8. Every 3D piece held to the body, fully visible on your screen |
+| Wardrobe and Shopping | ✅ "✓ Wearing" for all 8. With the backpack taken off the body behind the game's back: "⚠ 1 saved piece isn't showing", the backpack row says so, **Put on again** put it back |
+| Blocky body (all-zero R15) | ✅ All 8, classic hoodie and jeans drawn properly |
+| Rthro (Dennis bundle, full Rthro scale) | ✅ All on, classic pieces drawn properly. The bundle's own pants took the jeans picture and get theirs back on undress |
+| Slim proportions (full slender, narrow width) | ✅ All on |
+| Modern PBR bodies: Parker, Harper (with layered hoodie and sweats), Anime Girl | ✅ The 3D pieces all on. The saved hoodie and jeans left off and named by the server; the Wardrobe: "Classic tops and pants can't show on this avatar's body; your own clothes stay on", and those two rows offer only Take off. Shopping: "Saved, can't show here" |
+| Rejoin | ⚠️ **Not testable in this Studio:** its data store access is off, so every playtest starts with fresh data. Joining goes through the same dressing step as the reset above. R7 checks it in the published game |
+| Two players | ⚠️ Not run (Studio's two-player test needs you to press Start). R7 covers it |
+| Lune | ✅ 296 passed, including a Part R test that every outfit code fits the limit |
+
 ### R-B. Still to test (⏳): your part
 
 | # | Where | Do | Expect | Status |
@@ -1178,6 +1217,7 @@ depend on how the trial goes.
 | R9 | Phone | Ride the bike and drive the pickup wearing backpack and vest; do a job with tools | Nothing in the way, nothing pokes through the seat | ⏳ |
 | R10 | Your decision | Look at `captures/f07_3/meshes/all_ten_compare.png` | Approve the optimized meshes for upload, or not | ✅ Approved 2026-12-18 (F07.3 review), in the game since version 80 |
 | R11 | Phone | Wear each 3D piece: the three caps, sunglasses, vest, backpack, watch and the three runners | They look as before: badges at the front, the backpack flap facing out, the shoes pointing forward. Only the watch, beanie and Elite Runners are slightly softer up close | ⏳ |
+| R12 | Phone, once the Part R fix is published | Wear a whole outfit: a cap, sunglasses, a top, the vest, jeans, runners, the backpack and the watch. Then open the Wardrobe | Every piece is on your character and the Wardrobe says "✓ Wearing" for each. In the Developer Console: no "exceeds 50 character limit" (L1) | ⏳ |
 
 A two-player Studio run (Part B, where you press Start) can come before R7 if you want it.
 

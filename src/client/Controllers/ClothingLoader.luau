@@ -219,10 +219,11 @@ local function knownIds(list: unknown): { string }
 end
 
 -- What other players put on (their character's ThreadsWearing, set by the server) loads here too.
+local ORDER = ClothingPlan.order(Lifestyle.ITEMS) -- (Part R) the short lists' numbering
 local function followWearing()
 	local function follow(character: Model)
 		local function update()
-			local ids = ClothingPlan.wearing(character:GetAttribute("ThreadsWearing"), content)
+			local ids = ClothingPlan.wearing(character:GetAttribute("ThreadsWearing"), content, ORDER)
 			load(ClothingPlan.contentOf(ids, content))
 		end
 		character:GetAttributeChangedSignal("ThreadsWearing"):Connect(update)
