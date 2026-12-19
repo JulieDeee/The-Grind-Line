@@ -980,7 +980,6 @@ function ER.docks()
 		local vcf, vs = van:GetBoundingBox()
 		van:PivotTo(van:GetPivot() + V(x - 1.6 - (vcf.Position.X + vs.Z / 2), 0, 0)) -- its rear 1.6 off the wall
 		van.Name = "LakesideVan"
-		van:SetAttribute("Vehicle", "Delivery van") -- (Level 11) its kind: vehicle detailing takes any Vehicle model
 		van:SetAttribute("Livery", "Lakeside Event Rentals")
 		van:SetAttribute("Operational", false)
 		van.Parent = m
