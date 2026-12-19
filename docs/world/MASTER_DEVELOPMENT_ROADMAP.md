@@ -1557,8 +1557,8 @@ comes up (section 14).
   - **a fresh tester needs about 78 minutes to Level 10, then about 1 hour 40 minutes more to
     Level 12.** That's why the tester shortcut (December 22) matters.
 - **Portraits, settled (2026-12-19):** Julie's photorealistic library is the standard. All 11
-  contacts are cast from it (CUSTOMER_PORTRAIT_REGISTER.md); Ms. Laurent becomes Ms. Sofia Moretti
-  and Ms. Sullivan becomes Ms. Elena Vasquez, to match Julie's characters. Executive Development
+  contacts are cast from it (CUSTOMER_PORTRAIT_REGISTER.md); Ms. Laurent becomes Ms. Moretti
+  and Ms. Sullivan becomes Ms. Vasquez, to match Julie's characters. Executive Development
   uploads them and gives Gameplay the image ids.
 - **Gameplay's own work, planned:** JobService looks only in Maplewood's fixed job folders today,
   and has to find Westbridge's job sites too.

@@ -1,8 +1,35 @@
 # Customer portrait register
 
+Kept by Executive Development. Gameplay sets each customer's `portrait` in `Config/NPCs` from the asset
+ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never a first name (Julie,
+2026-12-19).
+
+## The current set: the 11 Level 11 contacts (made by Julie, 2026-12-19)
+
+- **The files:** `customers/New Customers/`, which now holds only this set. Julie removed the retired
+  library from it. The style is soft 3D on a grey background, square 1024 by 1024, head and shoulders.
+- **Matched by Executive Development** from clothing and role; Julie can swap any pair.
+- **Upload:** one test image first, then the rest in small batches, stopping at the first error.
+
+| # | File | Customer | Business, role | Look | Asset ID |
+|---|---|---|---|---|---|
+| 5 | `openart-image_1797690782710_8e88a678_1797690782786_db016ed0.png` | **Mr. Ortiz** | Westbridge Produce, warehouse manager | Dark hair, beard, green polo | upload pending |
+| 11 | `openart-wr3NqOLYwbetB5XYbAc62_ZxI4rTD4_1797690790588_9584ade0.png` | **Mrs. Becker** | Keystone Foods, operations manager | Blonde, glasses, navy blazer | upload pending |
+| 2 | `openart-2HUOJuOCw0VuwlgmwF96_QbBVu2mD_1797690790844_65d0d46c.png` | **Ms. Moretti** | The Copper Spoon Catering Co., head chef | Chef's whites, hair pinned up | upload pending |
+| 1 | `openart-17kMC4qKgNe1Qjvx5vCc4_kt46Sixw_1797690796321_a9242209.png` | **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | Beard, red plaid flannel | upload pending |
+| 10 | `openart-KrKYeFqBrtxR9n_gtg7ax_JF5ieRl6_1797690794864_8c8b5cdd.png` | **Mrs. Chen** | Star Laundry, manager | Black bob, dark blazer, lilac blouse | upload pending |
+| 3 | `openart-aJqwAYnTWMZWFreB_GCoj_ySRSFnpI_1797690794814_b4fff138.png` | **Ms. Vasquez** | Brightwater Linen, dispatch lead | Ponytail, teal zip jacket | upload pending |
+| 9 | `openart-image_1797690786678_cde88c8a_1797690786936_8feea23b.png` | **Ms. Parker** | Lakeside Event Rentals, event planner | Red hair, cardigan, pink blouse | upload pending |
+| 7 | `openart-image_1797690784706_72f2913d_1797690784910_7309e0ee.png` | **Mr. Hayes** | Junction Freight & Parcel, hub supervisor | Glasses, grey beard, navy quilted vest | upload pending |
+| 4 | `openart-h4WZ38y4U_4SQIH9uvz-__6nh3aiZz_1797690816971_672b1338.png` | **Mrs. Bennett** | Town Hall, town clerk | Grey curls, pearls, burgundy blazer | upload pending |
+| 6 | `openart-image_1797690784529_a95742f5_1797690784588_651eb428.png` | **Mr. Dawson** | Westbridge Travel Center, manager | Greying hair and beard, green work shirt | upload pending |
+| 8 | `openart-image_1797690785029_67c2d186_1797690785149_49c95d9c.png` | **Mr. Delgado** | Precision Auto Spa, owner | Dark hair, beard, black polo with teal trim | upload pending |
+
+## History: the retired photorealistic library
+
 > **RETIRED (Julie, 2026-12-19): do not upload or use any portrait listed here.** After Roblox moderated
 > one of them, Julie is having every customer and resident portrait redone. Nothing in this library,
-> in `customers/`, `customers/New Customers/` or `customers/Portrait Uploads/`, is uploaded or used
+> in `customers/` (the old 3D files) or `customers/Portrait Uploads/`, is uploaded or used
 > anywhere: not in the game, the store page or the trailer. The 7 asset ids below are not to be used.
 > Until the new portraits exist, the phone shows initials. The Level 11 casting (names, roles,
 > businesses) still stands; only the pictures change.
@@ -42,9 +69,9 @@ asset ids here. Started 2026-12-19.
 ## The Level 11 contacts (cast 2026-12-19)
 
 Nine keep their draft names. Two take the name of Julie's existing character, as she allowed:
-- **Ms. Laurent** becomes **Ms. Sofia Moretti**. N10 is the only portrait in chef's whites, and she's
+- **Ms. Laurent** becomes **Ms. Moretti**. N10 is the only portrait in chef's whites, and she's
   The Copper Spoon's head chef.
-- **Ms. Sullivan** becomes **Ms. Elena Vasquez**. N27 wears a work uniform, which suits Brightwater
+- **Ms. Sullivan** becomes **Ms. Vasquez**. N27 wears a work uniform, which suits Brightwater
   Linen's dispatch lead.
 
 The old 3D spares, Parker and Sullivan, aren't used.
@@ -53,13 +80,13 @@ The old 3D spares, Parker and Sullivan, aren't used.
 |---|---|---|---|
 | Mr. Ortiz | Westbridge Produce, warehouse manager | Z33 | Canvas work jacket; brisk and fair |
 | Mrs. Becker | Keystone Foods, operations manager | Z53 | Navy blazer and brooch; organised and exacting |
-| Ms. Sofia Moretti | The Copper Spoon Catering Co., head chef | N10 | Chef's whites |
-| Mr. Daniel Sawyer | Sawyer Lumber & Building Supply, owner | N12 | Flannel and beard: a straight-talking tradesman |
-| Mrs. Natalie Chen | Star Laundry, manager | N16 | Neat blazer; calm and precise |
-| Ms. Elena Vasquez | Brightwater Linen, dispatch lead | N27 | Work uniform, ponytail; always on the move |
+| Ms. Moretti | The Copper Spoon Catering Co., head chef | N10 | Chef's whites |
+| Mr. Sawyer | Sawyer Lumber & Building Supply, owner | N12 | Flannel and beard: a straight-talking tradesman |
+| Mrs. Chen | Star Laundry, manager | N16 | Neat blazer; calm and precise |
+| Ms. Vasquez | Brightwater Linen, dispatch lead | N27 | Work uniform, ponytail; always on the move |
 | Ms. Parker | Lakeside Event Rentals, event planner | Z10 | Big smile, bright blouse; cheerful and energetic |
 | Mr. Hayes | Junction Freight & Parcel, hub supervisor | Z32 | Glasses, quilted vest; steady and practical |
-| Mrs. Evelyn Bennett | Town Hall, town clerk | N3 | Pearls and cardigan; courteous and careful |
+| Mrs. Bennett | Town Hall, town clerk | N3 | Pearls and cardigan; courteous and careful |
 | Mr. Dawson | Westbridge Travel Center, manager | Z37 | Canvas vest over denim: a former long-haul driver |
 | Mr. Delgado | Precision Auto Spa, owner | Z35 | Sharp and well kept: a perfectionist about cars |
 
@@ -71,20 +98,20 @@ Six women and five men, of mixed ages and backgrounds.
 |---|---|---|---|---|---|---|---|---|---|
 | N1 | `customer_kim.png` | Woman, long dark wavy hair, olive shirt, canvas apron | Mrs. Kim (Maplewood) | | | | | Retired | Realistic remake of Maplewood's Mrs. Kim (9 Birch Ct): reserved for the Maplewood swap |
 | N2 | `openart-01-carlos-hernandez_1797653112115_40294954.png` | Man, greying hair, beard, canvas vest, green shirt | Carlos Hernandez (file name) | | | | | Retired |  |
-| N3 | `openart-01-evelyn-bennett_1797652587769_ef179f4c.png` | Older woman, grey bob, pearl earrings, cream cardigan | **Mrs. Evelyn Bennett** | Town Hall | Town clerk | Westbridge: the Commons | Retired: never uploaded | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_bennett.png` |
+| N3 | `openart-01-evelyn-bennett_1797652587769_ef179f4c.png` | Older woman, grey bob, pearl earrings, cream cardigan | **Mrs. Bennett** | Town Hall | Town clerk | Westbridge: the Commons | Retired: never uploaded | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_bennett.png` |
 | N4 | `openart-01-victoria-sterling_1797652712856_357faeac.png` | Woman, blonde waves, black blazer | Victoria Sterling (file name) | | | | | Retired |  |
 | N5 | `openart-02-alexander-grant_1797652712890_0e1cba76.png` | Man, close-cropped hair, charcoal suit, white shirt | Alexander Grant (file name) | | | | | Retired | Maplewood already has a Grant (7 Birch Ct): a candidate for that swap, or use another surname |
 | N6 | `openart-02-marcus-coleman_1797652587618_c2df33d5.png` | Man, shaved head, grey beard, black polo | Marcus Coleman (file name) | | | | | Retired |  |
 | N7 | `openart-02-marisol-vega_1797653112206_13cca0f8.png` | Woman, curly hair, denim work shirt | Marisol Vega (file name) | | | | | Retired |  |
 | N8 | `openart-03-olivia-park_1797652712821_e8761405.png` | Woman, glasses, dark bob, burgundy blazer | Olivia Park (file name) | | | | | Retired |  |
 | N9 | `openart-03-rafael-santiago_1797653112258_7d9bdfa7.png` | Older man, grey hair, moustache, denim work shirt | Rafael Santiago (file name) | | | | | Retired |  |
-| N10 | `openart-03-sofia-moretti_1797652587607_a83232f8.png` | Woman, dark hair pinned up, chef's whites, apron | **Ms. Sofia Moretti (was Ms. Laurent)** | The Copper Spoon Catering Co. | Head chef | Westbridge: Commerce Park | `rbxassetid://79358542227196` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_moretti.png` |
+| N10 | `openart-03-sofia-moretti_1797652587607_a83232f8.png` | Woman, dark hair pinned up, chef's whites, apron | **Ms. Moretti (was Ms. Laurent)** | The Copper Spoon Catering Co. | Head chef | Westbridge: Commerce Park | `rbxassetid://79358542227196` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_moretti.png` |
 | N11 | `openart-04-daniela-morales_1797653112206_a55eff3a.png` | Woman, dark shoulder-length hair, charcoal blazer, burgundy top | Daniela Morales (file name) | | | | | Retired |  |
-| N12 | `openart-04-daniel-sawyer_1797652587766_59b20521.png` | Man, tousled hair, grey beard, green plaid flannel | **Mr. Daniel Sawyer** | Sawyer Lumber & Building Supply | Owner | Westbridge: Commerce Park | `rbxassetid://118464197064583` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_sawyer.png` |
+| N12 | `openart-04-daniel-sawyer_1797652587766_59b20521.png` | Man, tousled hair, grey beard, green plaid flannel | **Mr. Sawyer** | Sawyer Lumber & Building Supply | Owner | Westbridge: Commerce Park | `rbxassetid://118464197064583` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_sawyer.png` |
 | N13 | `openart-04-malcolm-hayes_1797652712967_f843359d.png` | Man, swept grey hair, grey beard, navy suit and tie | Malcolm Hayes (file name) | | | | | Retired | Its file says Malcolm Hayes, but Hayes is taken (Junction Freight): use another surname |
 | N14 | `openart-05-isabella-romano_1797652712960_d4b5b3f0.png` | Woman, auburn curls, rust blouse | Isabella Romano (file name) | | | | | Retired |  |
 | N15 | `openart-05-luis-castillo_1797653112345_ca2b65cd.png` | Man, short hair, beard, olive field jacket | Luis Castillo (file name) | | | | | Retired |  |
-| N16 | `openart-05-natalie-chen_1797652587573_7114dac2.png` | Woman, black bob, cream blazer, sage blouse | **Mrs. Natalie Chen** | Star Laundry | Manager | Westbridge: Commerce Park | `rbxassetid://78379222132775` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_chen.png` |
+| N16 | `openart-05-natalie-chen_1797652587573_7114dac2.png` | Woman, black bob, cream blazer, sage blouse | **Mrs. Chen** | Star Laundry | Manager | Westbridge: Commerce Park | `rbxassetid://78379222132775` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_chen.png` |
 | N17 | `openart-06-carmen-navarro_1797653112118_3fa29435.png` | Woman, brown bob, cream blazer | Carmen Navarro (file name) | | | | | Retired |  |
 | N18 | `openart-06-derek-sullivan_1797652712874_ea5a609d.png` | Man, reddish-brown hair, beard, tan canvas jacket | Derek Sullivan (file name) | | | | | Retired | Its file says Derek Sullivan; the surname is free again since Brightwater's contact is now Ms. Vasquez |
 | N19 | `openart-06-gabriel-mendoza_1797652587657_83a4ca6e.png` | Man, dark hair, stubble, green polo | Gabriel Mendoza (file name) | | | | | Retired |  |
@@ -95,7 +122,7 @@ Six women and five men, of mixed ages and backgrounds.
 | N24 | `openart-08-tiana-brooks_1797653112119_dec9833d.png` | Woman, curly hair up, dark jacket, blue shirt | Tiana Brooks (file name) | | | | | Retired | Maplewood already has a Brooks (18 Oak Ln): a candidate for that swap, or use another surname |
 | N25 | `openart-08-vincent-rossi_1797652712882_8cca7a44.png` | Man, greying hair, navy blazer, dark shirt | Vincent Rossi (file name) | | | | | Retired |  |
 | N26 | `openart-09-amelia-brooks_1797652588255_477891fd.png` | Woman, blonde side braid, overalls | Amelia Brooks (file name) | | | | | Retired | Maplewood already has a Brooks (18 Oak Ln): a candidate for that swap, or use another surname |
-| N27 | `openart-09-elena-vasquez_1797652712930_a8175f50.png` | Woman, dark ponytail, dark work shirt with blue panels | **Ms. Elena Vasquez (was Ms. Sullivan)** | Brightwater Linen | Dispatch lead | Westbridge: Commerce Park | `rbxassetid://113856989870421` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_vasquez.png` |
+| N27 | `openart-09-elena-vasquez_1797652712930_a8175f50.png` | Woman, dark ponytail, dark work shirt with blue panels | **Ms. Vasquez (was Ms. Sullivan)** | Brightwater Linen | Dispatch lead | Westbridge: Commerce Park | `rbxassetid://113856989870421` (retired: not to be used) | Retired (was cast for Level 11) | Upload copy `Portrait Uploads/customer_vasquez.png` |
 | N28 | `openart-09-patrick-oconnor_1797653112173_cd61b4ed.png` | Older man, red-grey beard, plaid shirt, brown vest | Patrick O'Connor (file name) | | | | | Retired |  |
 | N29 | `openart-10-ingrid-fischer_1797653112189_2b6ae354.png` | Woman, glasses, blonde bob, green blazer | Ingrid Fischer (file name) | | | | | Retired |  |
 | N30 | `openart-10-theodore-whitmore_1797652712822_83ebc17b.png` | Older man, white hair and beard, tweed jacket | Theodore Whitmore (file name) | | | | | Retired |  |
