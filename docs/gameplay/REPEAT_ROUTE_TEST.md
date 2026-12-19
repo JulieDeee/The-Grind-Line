@@ -13,7 +13,7 @@ play. Riding the same route several times and reading the same places each lap t
 | Run | Who | Where | When |
 |---|---|---|---|
 | 1 | Executive Development | Studio, a playtest (one player, then stopped) | With the next coordinated save |
-| 2 | Julie | Your phone, Grind Line Test version 86 | When you test the publication, in its own sitting, and **before the first version-6 build is published** (it has no date: it waits for Gameplay's verification and your approval). After that, version 86 refuses your save |
+| 2 | Julie | Your phone, Grind Line Test version 87 (published 2026-12-19) | When you test the publication, in its own sitting, and **before the first version-6 build is published** (it has no date: it waits for Gameplay's verification and your approval). After that, version 87 refuses your save |
 | 3 | Executive Development | Studio | When building stops for the content freeze |
 | 4 | Julie | Your phone, the newest Grind Line Test build | When building stops for the content freeze |
 
@@ -52,7 +52,7 @@ in chat, or go to the Roblox menu → Settings → Developer Console → Open.
 ## Before you start
 
 1. **Fully close Roblox, then join a new server.** The test starts from a fresh join, so don't run
-   it in the middle of another session. If you also do the version 86 script, do this before it or
+   it in the middle of another session. If you also do the version 87 script, do this before it or
    after it, rejoining in between.
 2. **Same conditions every lap:**
    - Do Not Disturb on, other apps closed, battery saver off, not charging;

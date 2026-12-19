@@ -1,19 +1,35 @@
-# Integrated mobile playtest: Grind Line Test, version 86
+# Integrated mobile playtest: Grind Line Test, version 87
 
-Prepared by Quality Assurance, 2026-12-18. **Not run yet.** This is your script for the first phone
-session on the private Grind Line Test publication of Studio version 86. It takes about 55 to 60
-minutes, and you do it alone on one phone. Steps marked "if there's time" or "optional" can go.
+Prepared by Quality Assurance, 2026-12-18; moved to version 87 on 2026-12-19. **Not run yet.** This
+is your script for the first full phone session on the private Grind Line Test publication of
+Studio version 87. It takes about 65 minutes, or 70 with the steps marked "if there's time" or
+"optional", which can go. You do it alone on one phone. (The file keeps its version 86 name, so
+links to it still work.)
 
-**What version 86 adds since your last publication** (after version 70; the full list is in
-Executive Development's publication record):
-- **Motor Row, all seven businesses:** Auto Service, the Precision Auto Spa, Economy Motors and
-  Premier Automotive are new, and every site's vehicles have their colours. The red planning film
-  is hidden, and Premier's PREMIER lettering is now SemiBold.
-- **Fashion:** the F07.3 clothing repairs ("Wear it now", the hair choice, the cap fit), preloading
-  that scales with the catalog, and the ten lighter Threads meshes.
-- **Department 12:** 71 wallpapers (22 free, 22 cash, 27 Robux), the Robux icon in prices instead
-  of "R$", and the floating street labels set aside.
-- **Transportation & Logistics:** the paint masks and the tow cab without its roof fairing.
+**What's new since your last full phone session** (version 70; the full lists are in Executive
+Development's publication records):
+- **In version 86:**
+  - **Motor Row, all seven businesses:** Auto Service, the Precision Auto Spa, Economy Motors and
+    Premier Automotive are new, and every site's vehicles have their colours. The red planning
+    film is hidden, and Premier's PREMIER lettering is now SemiBold.
+  - **Fashion:** the F07.3 clothing repairs ("Wear it now", the hair choice, the cap fit),
+    preloading that scales with the catalog, and the ten lighter Threads meshes.
+  - **Department 12:** 71 wallpapers (22 free, 22 cash, 27 Robux), the Robux icon in prices
+    instead of "R$", and the floating street labels set aside.
+  - **Transportation & Logistics:** the paint masks and the tow cab without its roof fairing.
+- **In version 87 (published 2026-12-19):**
+  - **The Part R fix** (87ef918): the whole outfit goes on again, and the Wardrobe says Wearing
+    only for what's on your character. Section 8 is its retest.
+  - **The floating bicycle (Q-T6):** the bike parks only on the ground near you, never on a
+    vehicle, and can't be ridden or fetched while you're seated (V1, V5 and V6).
+  - **Town Hall (Q-T5):** its lights, hung signs and ramp landing (T7).
+  - **Star Laundry (Q-T4):** its doors opened, and less furniture in the way (C2).
+  - **Maple Creek Trail (Q-T1):** its trees moved back from the path, none removed (T6).
+  - **The planning labels (Q-T10)** over Westbridge's unbuilt sites are hidden in play (T5).
+  - **The Enterprise Center**, built and waiting for your review (T8).
+  - Westbridge's district list for Maps (D1), and Sedan A and SUV B in the vehicle library: neither
+    shows on the phone yet.
+  - **No new save format:** your save stays on version 5.
 
 **What this session is for:** finding the phone's limits before more is built (roadmap section 13,
 risk 5). No Motor Row building has ever been read on a phone, and the Commerce Park buildings have
@@ -40,22 +56,21 @@ These are the checks QA expects are most likely to fail:
    copy. The icon checks (W4, W5) are the ones that count here.
 5. **R2 and R6, clothing on a slow connection.** The see-through torso from F07.2 couldn't be
    forced in Studio. A phone on mobile data is where it would show.
-   - **Update, 2026-12-19:** clothing has since failed on your phone in version 86, for a cause
-     Fashion found (section 8). Part R is retested on the build with the fix.
+   - **Update, 2026-12-19:** clothing failed on your phone in version 86, for a cause Fashion
+     found. The fix is in version 87, and section 8 is its retest, with R12 added.
 
 ## Before you start (5 minutes, not counted)
 
-1. **Publish version 86** to Grind Line Test only (File → Publish to Roblox). Executive
-   Development gives you the published version number. Never publish the live game.
+1. **Version 87 is published** to Grind Line Test (you did it on 2026-12-19). Never publish the
+   live game.
    - **Before the save format changes:** do this session, and the repeat-route test on version
-     86, before the first build with the level cap (data version 6) is published to Grind Line
+     87, before the first build with the level cap (data version 6) is published to Grind Line
      Test. That publication has no date: it waits for Gameplay's verification and your approval.
-   - Your first join on that build moves your save to version 6, and version 86 then refuses it.
-     Nothing is lost, but version 86 can't be tested on your phone after that.
+   - Your first join on that build moves your save to version 6, and version 87 then refuses it.
+     Nothing is lost, but version 87 can't be tested on your phone after that.
 2. **Join a new server.** Servers that were already running keep the old version, and the
-   driving testers' list is only read when a server starts. You can tell you're on the new
-   version when the Wallpapers app reads "… of 71" (W1), and PREMIER on Premier's monument is
-   bold (M7).
+   driving testers' list is only read when a server starts. You can tell you're on version 87
+   when there are no floating planning labels over Westbridge's unbuilt sites (T5).
 3. **Prepare the phone:**
    - Turn on Do Not Disturb, because a real phone call slows Roblox down by itself.
    - Close other apps and turn off battery saver.
@@ -108,10 +123,12 @@ These are the checks QA expects are most likely to fail:
 4. **J-L4. The log checks** (master checklist L1 and L2). Open the Developer Console (`/console`
    in chat) and its Log. Look at the Server log, then the Client log, using the search box for
    `50 character` and then `Removed invalid attribute`.
-   - **Good:** neither phrase appears in either log.
-   - **On version 86, expect them:** Roblox now refuses attribute strings over 50 characters, and
-     that's what broke clothing on this build (section 8). If they appear, screenshot them: each
-     line names its attribute.
+   - **Good on version 87:**
+     - **L1:** no "exceeds 50 character limit" at all. Any line is a finding: screenshot it.
+     - **L2:** "Removed invalid attribute" lines are expected for these names only, which their
+       owners shorten at their next turns: Motor Row's CM…, TC… and FloodPole pieces, the
+       academy's cones and trucks, the dogs, and MaterialService's GL_SW… and GL_TradeMulch.
+       Any other name is a finding: screenshot it, because each line names its attribute.
    - The "Removed invalid attribute" lines come when the server starts. If the Server log doesn't go
      back that far, write "log too short": the Studio playtest checks it for sure.
 
@@ -120,7 +137,7 @@ These are the checks QA expects are most likely to fail:
 | J-L1 | Cold join: move, furniture, outfit, first call (O19) | | | |
 | J-L2 | Reading 1 taken | | | |
 | J-L3 | Furniture and clothing textures appear (5.7) | | | |
-| J-L4 | Logs: no "exceeds 50 character limit", no "Removed invalid attribute" (L1, L2) | | | |
+| J-L4 | Logs: no "exceeds 50 character limit"; "Removed invalid attribute" only for the known names (L1, L2) | | | |
 
 ## 2. The phone and its apps (about 7 minutes)
 
@@ -189,10 +206,11 @@ job, the ride and the drive. The result goes in section 8.
 | J4 | Main Street: walkers, residents and traffic (O5) | | | |
 | J5 | The trail from inside the apartment (O20) | | | |
 
-## 4. Travel to Westbridge (about 4 minutes, on the bike)
+## 4. Travel to Westbridge (about 6 minutes on the bike, 9 with T6 and T8)
 
 Ride from Main Street up Maple Ave and over the town line onto Westbridge Boulevard, in the
-right-hand bike lane, then on to Gateway Drive.
+right-hand bike lane, then on to Gateway Drive. From there, go on up the Boulevard to Town Hall
+(T7), then back to Gateway Drive for Commerce Park.
 
 1. **T1. The town line** (Q-W1, Q-W6). Take reading 4 there.
    - **Good:** one continuous street, with no step, gap or bump and nothing to catch on. The lawn
@@ -207,10 +225,33 @@ right-hand bike lane, then on to Gateway Drive.
    - **Good:** the bike never turns sharply on its own.
    - **If it does:** a "Bike turn recorded" notice appears. Type `/console` in chat, open Log →
      Client, and screenshot the `[BikeTurn]` lines. Note what your other thumb was doing.
-5. **T5. The floating labels** (Q-W5).
-   - **Good:** there are no Maple Creek, Maple Creek Trail, Commerce Park or Commerce Park Service
-     Road labels. The labels over the unfinished districts still show, as expected.
-6. At the Boulevard and Gateway Drive, take reading 5.
+5. **T5. The floating labels** (Q-W5, Q-T10).
+   - **Good:** no floating labels anywhere. The Maple Creek, Maple Creek Trail, Commerce Park and
+     Service Road labels are gone (Q-W5), and since version 87 so are the planning labels over
+     the unbuilt sites (Q-T10). Street-name signs and building signs stay.
+6. **T6. Maple Creek Trail, if there's time** (Q-T1). It runs beside the creek and passes the
+   bridge. Ride along it for about a minute, then back the other way.
+   - **Good:**
+     - the trees stand back from the path, and no branch or leaves hang into the riding path;
+     - no tree blocks your view as the camera follows you;
+     - nothing to catch on;
+     - it still looks like a natural, planted greenway.
+7. At the Boulevard and Gateway Drive, take reading 5.
+8. **T7. Town Hall** (Q-T5; Mrs. Bennett's path). Ride on up the Boulevard to Town Hall, on the
+   Commons by Commons Lake (you rode past it on December 17). Get off at the front steps and walk
+   in.
+   - **Good:**
+     - reception, municipal services, records and the corridors are evenly and warmly lit;
+     - the directional sign no longer blocks the door behind the Town Hall sign;
+     - the reception sign is properly mounted, and the ramp and its landing are easy to walk;
+     - every door works, and nothing is in the way of walking in.
+9. **T8. The Enterprise Center, if there's time** (for your review). It stands at the north end of
+   the Boulevard, facing down it. Ride up to the turning circle in front of it, then back to
+   Gateway Drive.
+   - **Look for:** the limestone podium, the glass tower between limestone fins, and the lantern
+     crown with its bronze spire (picture 28, as you approved it).
+   - **Good:** the frame rate stays steady as it comes into view. Write the Mem and the FPS in the
+     notes.
 
 | # | Check | Pass / Fail | Notes | Device |
 |---|---|---|---|---|
@@ -218,7 +259,10 @@ right-hand bike lane, then on to Gateway Drive.
 | T2 | Nothing pops in close by (Q2, P3) | | | |
 | T3 | Street-name signs readable (Q-W2) | | | |
 | T4 | No hard left turns on the bike (Q-B2) | | | |
-| T5 | Floating labels gone where finished (Q-W5) | | | |
+| T5 | No floating labels anywhere (Q-W5, Q-T10) | | | |
+| T6 | Maple Creek Trail: trees back from the path, both ways (Q-T1), if there's time | | | |
+| T7 | Town Hall: lit evenly, signs, ramp, doors (Q-T5) | | | |
+| T8 | The Enterprise Center: your review; Mem and FPS in notes, if there's time | | | |
 
 ## 5. Commerce Park (about 11 minutes)
 
@@ -234,8 +278,11 @@ behind).
 1. **C1. Gateway Drive's west end** (Q-W3).
    - **Good:** it looks finished: the sidewalk runs round the end, with the sign and the trees,
      and there's no bare road edge.
-2. **C2. Star Laundry.** Take reading 6 on the wash floor, where the GPU was highest on December
-   17.
+2. **C2. Star Laundry** (Q-T4; Mrs. Chen's path). Take reading 6 on the wash floor, where the GPU
+   was highest on December 17. Then walk every walkway, through every door, and between the
+   machines and the staging.
+   - **Good:** nothing to squeeze past or catch on anywhere (the doors were opened and furniture
+     taken out in version 87).
 3. **C3. Brightwater Linen.**
 4. **C4. WB Produce.**
 5. **C5. Keystone Foods.**
@@ -257,7 +304,7 @@ behind).
 | # | Check | Pass / Fail | Notes | Device |
 |---|---|---|---|---|
 | C1 | Gateway Drive's west end (Q-W3) | | | |
-| C2 | Star Laundry (Q1) | | | |
+| C2 | Star Laundry (Q1), and walking room everywhere (Q-T4) | | | |
 | C3 | Brightwater Linen (Q1) | | | |
 | C4 | WB Produce (Q1) | | | |
 | C5 | Keystone Foods (Q1) | | | |
@@ -326,15 +373,18 @@ driveways, and the vehicles looking right (not grey, not floating).
 There are no checklist rows for Motor Row on a phone yet. QA adds these eight rows to the master
 checklist with your results.
 
-## 7. Vehicles (about 5 minutes)
+## 7. Vehicles (about 6 minutes)
 
-The bike was checked on the ride (T4). This section is the work pickup, through the test panel.
-Your account is on the testers' list, so **Drive test** shows at the top right. If it doesn't, note
-that and skip V2 to V4.
+The bike's steering was checked on the ride (T4). This section is the work pickup, through the test
+panel, and the bike beside it (Q-T6). Come here on the bike. Your account is on the testers' list,
+so **Drive test** shows at the top right. If it doesn't, note that and skip V1 to V6.
 
-1. **V1. Spawning.** At the Travel Center's truck parking, where the ground is open, tap Drive test
-   → Spawn beside you: Work Pickup. Then walk to the driver's door and tap Drive.
-   - **Good:** it's parked on level ground. Drive is easy to tap.
+1. **V1. Spawning, and getting in from the bike** (Q-T6). At the Travel Center's truck parking,
+   where the ground is open, tap Drive test → Spawn beside you: Work Pickup. Then ride the bike
+   right up to the driver's door and tap Drive. In version 86 this could leave the bike parked on
+   the cab's roof.
+   - **Good:** the pickup is parked on level ground, and Drive is easy to tap. You get off the bike
+     and into the pickup, and the bike stands on the ground beside it.
    - Don't use Test sites to get here. It moves you instantly, which skips the loading you're
      checking.
 2. **V2. Driving.** Drive along the Loop (east) at the limit, through a junction slowly, and back
@@ -343,6 +393,8 @@ that and skip V2 to V4.
      - The steering slider, Gas and Brake feel right, and nothing covers them.
      - The ◀ ▶ Lights Horn Reset buttons and Get out are reachable with a thumb.
      - Corners and braking feel as approved.
+     - As you drive off, the bike stays where you left it. It never floats, or rides along with
+       the pickup.
    - Take reading 12 while driving, from the readout's **frame** figure (16.7 ms is 60 FPS).
 3. **V3. A call while driving** (stay on duty; if no call comes in a couple of minutes, mark it
    "–").
@@ -351,66 +403,78 @@ that and skip V2 to V4.
 4. **V4. The readout** after the drive.
    - **Good:** corrections 0, server stops 0, control fixes 0. A few stalls on mobile data are
      fine.
-5. **V5.** Tap Get out, then Drive test → Remove.
+5. **V5. The bike while you're seated** (Q-T6). Still in the driver's seat, open the phone's
+   Garage and try to ride or fetch the bike.
+   - **Good:** it says "Get out of the vehicle first", and the bike doesn't move.
+6. **V6. Back on the bike.** Tap Get out, then Drive test → Remove. Walk to the bike and ride off.
+   - **Good:** the bike is on the ground where you left it, and getting on works as usual.
 
 | # | Check | Pass / Fail | Notes | Device |
 |---|---|---|---|---|
-| V1 | Spawn and get in | | | |
-| V2 | Driving the Loop and backing into a space; reading 12 | | | |
+| V1 | Spawn, and get in from the bike: the bike stays on the ground (Q-T6) | | | |
+| V2 | Driving the Loop and backing into a space; the bike stays put; reading 12 | | | |
 | V3 | A call while driving: the slim bar | | | |
 | V4 | Readout: corrections, server stops and control fixes all 0 | | | |
-| V5 | Get out and Remove | | | |
+| V5 | Seated: "Get out of the vehicle first" for the bike (Q-T6) | | | |
+| V6 | Get out, Remove, and back on the bike (Q-T6) | | | |
 
-## 8. Clothing, Part R (about 6 minutes)
+## 8. Clothing, Part R (about 8 minutes)
 
 Fashion's checks after the F07.3 repairs (master checklist, Part R). R7 needs a second player, and
 R10 is already done: you approved the ten meshes, and they're in version 80.
 
-**Already failed on version 86 (2026-12-19).** You saw clothing fail on your phone, and Fashion
-found the cause: Roblox now refuses attribute strings over 50 characters. Fashion leads the fix.
-These checks are done again on the Grind Line Test build with the fix, so this section can wait
-for it: on version 86 it would only repeat what you've seen. If you do it now, end with **R-log**:
-look at both logs again, as in J-L4.
+**This is the retest of the version 86 failure (fixed in version 87).** On version 86 your outfit
+didn't go on, and the Wardrobe still said Wearing. Fashion found the cause: the outfit was written
+as a list longer than Roblox's new 50-character limit, so dressing stopped before any piece went
+on. Version 87 writes it in a short code, and the Wardrobe and Shopping say "✓ Wearing" only for
+what's actually on your character. Do the whole section, starting with R12.
 
-1. **R1. Buy a Threads top** you don't own, in Shopping's Clothing tab.
+1. **R12. A whole outfit first.** Put on a cap, sunglasses, a top, the vest, jeans, runners, the
+   backpack and the watch. Then open the Wardrobe, and look at both logs as in J-L4.
+   - **Good:**
+     - every piece is on your character, and the Wardrobe says "✓ Wearing" for each;
+     - if a saved piece isn't on, the Wardrobe says so and offers **Put on again**, which puts it
+       back;
+     - no "exceeds 50 character limit" in either log (L1).
+2. **R1. Buy a Threads top** you don't own, in Shopping's Clothing tab.
    - **Good:** buying doesn't put it on. The purchase card offers **Wear it now**: tapping it puts
      the top on, and Done leaves your clothes as they were.
-2. **R2. Wear a top over your own avatar's clothes**, then tap My own avatar in the Wardrobe.
+3. **R2. Wear a top over your own avatar's clothes**, then tap My own avatar in the Wardrobe.
    - **Good:** the whole top shows at once, arms included, with no see-through torso. Your own
      clothes come back.
-3. **R3. Tap Wear on several pieces quickly.**
+4. **R3. Tap Wear on several pieces quickly.**
    - **Good:** "One moment: still changing your outfit", then one complete outfit.
-4. **R4. Only with a realistic (modern) avatar:** open a classic top or pants. Otherwise mark it
-   "–".
+5. **R4. Only with a realistic (modern) avatar:** open a classic top or pants. Otherwise mark it
+   "–". Your own avatar isn't one: Fashion checked that its body takes classic tops and pants.
    - **Good:** "Can't show on your avatar", with no try-on, buy or wear. Owned ones stay in the
-     Wardrobe as "Can't show here". 3D pieces still work.
-5. **R5. Hats.** Try the cap, the beanie and, if you have it, the Professional Cap. Switch between
+     Wardrobe as "Saved, can't show here", with Take off only. 3D pieces still work.
+6. **R5. Hats.** Try the cap, the beanie and, if you have it, the Professional Cap. Switch between
    Hide my hair and Keep my hair, then take the hat off.
    - **Good:** the brim sits above your eyes, both hair choices work, and your hair comes back
      exactly.
-6. **R6. On mobile data:** done at the end, in X1.
-7. **R8. Reset your character** (Roblox menu → Reset Character).
-   - **Good:** your outfit comes back.
-8. **R9. The backpack and vest** you've worn since section 3, on the bike, in the pickup and on
+7. **R6. On mobile data:** done at the end, in X1.
+8. **R8. Reset your character** (Roblox menu → Reset Character).
+   - **Good:** your whole outfit comes back, and the Wardrobe still says "✓ Wearing" for each piece.
+9. **R9. The backpack and vest** you've worn since section 3, on the bike, in the pickup and on
    the job.
    - **Good:** nothing gets in the way, and nothing pokes through the seat.
-9. **The ten lighter meshes:** while you're dressed, look closely at the cap, beanie, sunglasses,
-   vest, backpack, watch and runners.
-   - **Good:** each sits and faces as before. The slight softening on the watch, beanie and Elite
-     Runners was accepted.
+10. **R11. The ten lighter meshes:** while you're dressed, look closely at the cap, beanie,
+    sunglasses, vest, backpack, watch and runners.
+    - **Good:** each sits and faces as before. The slight softening on the watch, beanie and Elite
+      Runners was accepted.
 
 | # | Check | Pass / Fail | Notes | Device |
 |---|---|---|---|---|
+| R12 | A whole outfit on, "✓ Wearing" for each; no "exceeds 50 character limit" (L1) | | | |
 | R1 | Wear it now after buying | | | |
 | R2 | A whole top, no see-through; My own avatar | | | |
 | R3 | Several Wear taps: one complete outfit | | | |
 | R4 | Modern avatar: "Can't show on your avatar" | | | |
 | R5 | Hats and the hair choice | | | |
 | R6 | On mobile data (in X1) | | | |
-| R8 | Reset keeps the outfit | | | |
+| R8 | Reset brings the whole outfit back | | | |
 | R9 | Backpack and vest on the bike, the pickup and a job | | | |
-| R-mesh | The ten lighter meshes look and sit right | | | |
-| R-log | After the clothing checks: still no "exceeds 50 character limit" in either log (L1) | | | |
+| R11 | The ten lighter meshes look and sit right | | | |
 
 ## 9. Wallpapers and prices (about 5 minutes)
 
@@ -562,6 +626,9 @@ work it checks is finished, not on a day. This is QA's part, as a short plan for
 
 QA reads the fixing department's report and pictures straight away. Each correction is then checked
 on the phone in the next phone session, and again in the freeze phone pass.
+
+**In version 87:** Q-T4 (C2), Q-T5 (T7) and Q-T6 (V1, V5 and V6) are in this script, and so are
+Q-T1 (T6) and Q-T10 (T5). Q-T9 isn't in version 87.
 - **Q-T5, Town Hall** (World; Mrs. Bennett's path). Walk in on foot.
   - Reception, municipal services, records and the corridors are evenly and warmly lit.
   - The world's lighting is unchanged, and Town Hall has 16 lights at most, none casting shadows.
@@ -590,7 +657,7 @@ on the phone in the next phone session, and again in the freeze phone pass.
 **At the first version-6 publication: saved progress past Level 10** (roadmap risk 7).
 - This runs at the first Grind Line Test publication with the level cap (data version 6). That
   publication needs Gameplay's verification and your approval, and has no date.
-- Your version 86 tests (this script and the repeat-route test) come before it.
+- Your version 87 tests (this script and the repeat-route test) come before it.
 - Your first join on that build is the only real test of moving your own save from version 5 to 6.
   Studio can't show it, because Studio works on its own copy of each save.
 - **Before publishing:**
@@ -623,7 +690,7 @@ on the phone in the next phone session, and again in the freeze phone pass.
 3. **Each later level** is checked the same way once it works end to end: Gameplay first, then you.
 
 **When building stops (the content freeze):** the repeat-route test again, in Studio (Executive
-Development) and on your phone, compared with the version 86 runs (REPEAT_ROUTE_TEST.md).
+Development) and on your phone, compared with the version 87 runs (REPEAT_ROUTE_TEST.md).
 
 **At the content freeze:**
 1. **The freeze save.** Executive Development makes one coordinated save, and QA records its

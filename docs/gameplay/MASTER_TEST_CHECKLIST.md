@@ -46,6 +46,10 @@ one saved in the place is removed when the game loads. Every playtest from now o
 
 - Each result says which build it was, and whether it was Studio or published.
 - A line that does appear is copied whole into the notes: it names the attribute.
+- **Known in version 87 (Grind Line Test, 2026-12-19):** L1 should be clean. L2 still shows
+  "Removed invalid attribute" for Motor Row's CM…, TC… and FloodPole pieces, the academy's cones
+  and trucks, the dogs, and MaterialService's GL_SW… and GL_TradeMulch. Their owners shorten them
+  at their next turns. Any other name is a new finding.
 - Executive Development scans the place for strings over 50 characters at its next Studio turn and
   sends each owner its list.
 
@@ -1131,8 +1135,10 @@ not allowed to delay Motor Row.
 "Not for your avatar". Shoes, sunglasses, the Canvas Backpack and the Watch showed as worn in the
 Wardrobe but weren't on your character. Fashion leads the fix, and Gameplay supports. Fashion found
 the cause: Roblox now refuses attribute strings over 50 characters (the log checks L1 and L2 at the
-top). R1 to R9, R11 and R12 are retested on the Grind Line Test build with the fix. **The fix is
-built and checked in Studio (R-C below); it waits for the next save and a publication.**
+top). R1 to R9, R11 and R12 are retested on the Grind Line Test build with the fix. **The fix
+(87ef918, checked in Studio: R-C below) is in version 87, which you published to Grind Line Test on
+2026-12-19. Retest now:** section 8 of [MOBILE_PLAYTEST_V86.md](MOBILE_PLAYTEST_V86.md), which now
+covers version 87.
 
 **Ready to test (2026-12-19):** Julie published Grind Line Test version 86, which has everything below.
 - The clothing repairs (saved in version 76).
