@@ -255,7 +255,9 @@ standards agreed with Residential.
     - blocky, Rthro and slim bodies;
     - three modern PBR bodies.
   - **Not testable in Studio:** rejoining and two players. Julie's phone re-test covers them (R7).
-- **Saved in version 87 (2026-12-19), waiting for Julie to publish.**
+- **Published to Grind Line Test by Julie (2026-12-19), from version 87.** The Studio hold is lifted.
+  Next: Julie re-tests Part R on her phone.
+- **Version 87 (2026-12-19):**
   - **Checked before saving:** all 208 game scripts match disk, and a smoke playtest had no script
     errors.
   - **Also in version 87:**
@@ -265,7 +267,7 @@ standards agreed with Residential.
     - Sedan A and SUV B in the library (not placed until she approves them);
     - World's and T&L's shortened texts.
   - **Not in it:** no version-6 save code, so players' saves are unaffected.
-  - **Studio is held** until Julie publishes. Then she re-tests Part R on her phone, with the new
+  - **The re-test:** Part R on her phone, with the new
     check R12 and the log checks L1 and L2. L2 still shows the "Removed invalid attribute" lines
     that are left: Motor Row's, the academy's, the dogs' and a few materials'. Their owners shorten
     them at their next turns.
