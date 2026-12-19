@@ -677,6 +677,56 @@ function DrivingService.ridesOf(owner: Player): { Ride }
 	return list
 end
 
+-- (Level 11, the vehicle safety rule: docs/gameplay/VEHICLE_SAFETY_RULE.md) Every vehicle out in the
+-- world, seated or parked, as a fresh read-only record: changing one changes nothing here. `cframe`
+-- and `size` are the whole model's box (GetBoundingBox), so a longer vehicle, or a trailer in the
+-- same model later, is covered without any change. A handful of rides, so once a second is cheap.
+export type RideView = {
+	model: Model,
+	root: BasePart,
+	id: string, -- the library model (Config/Vehicles.DRIVEN)
+	kind: Vehicles.Kind,
+	class: Vehicles.Class,
+	owner: Player,
+	test: boolean, -- a tester's vehicle (the Drive test panel)
+	driven: boolean, -- someone is in the driver's seat
+	seated: boolean, -- someone is in any seat
+	moving: boolean, -- faster than walking pace
+	cframe: CFrame,
+	size: Vector3,
+}
+
+function DrivingService.rides(): { RideView }
+	local list: { RideView } = {}
+	for model, ride in rides do
+		if model.Parent then
+			local seated = false
+			for _, seat in ride.seats do
+				if seat.Occupant then
+					seated = true
+					break
+				end
+			end
+			local cframe, size = model:GetBoundingBox()
+			table.insert(list, {
+				model = model,
+				root = ride.root,
+				id = ride.id,
+				kind = ride.driven.kind,
+				class = ride.driven.class,
+				owner = ride.owner,
+				test = ride.test,
+				driven = ride.driver ~= nil,
+				seated = seated,
+				moving = not ride.root.Anchored and ride.root.AssemblyLinearVelocity.Magnitude > 4,
+				cframe = cframe,
+				size = size,
+			})
+		end
+	end
+	return list
+end
+
 -- A door prompt: the owner drives or sits; anyone else asks the owner first.
 function DrivingService.enter(player: Player, ride: Ride, index: number)
 	if not rides[ride.model] or type(index) ~= "number" then

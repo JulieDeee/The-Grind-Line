@@ -10487,6 +10487,25 @@ test("driving: getting in and the bike's mounting never fail on a player's full 
 	ok(role ~= nil and controls ~= nil and shown ~= nil and role > controls and role > shown, "after the controls are on")
 end)
 
+test("driving: the vehicle safety rule's list of rides is read-only and complete", function()
+	local fs = require("@lune/fs")
+	local driving = fs.readFile("src/server/Services/DrivingService.luau")
+	local body = driving:match("function DrivingService%.rides%(%): { RideView }(.-)\nend\n")
+	ok(body ~= nil, "DrivingService.rides() is there")
+	-- fresh records, never the service's own table or rides
+	eq((body :: string):find("return rides", 1, true), nil, "never hands out its own table")
+	eq((body :: string):find("table.insert(list, ride)", 1, true), nil, "never hands out a Ride itself")
+	for _, field in { "model", "root", "id", "kind", "class", "owner", "test", "driven", "seated", "moving", "cframe", "size" } do
+		ok((body :: string):find("\t\t\t\t" .. field .. " = ", 1, true) ~= nil, `each record has {field}`)
+	end
+	ok((body :: string):find("model:GetBoundingBox()", 1, true) ~= nil, "the whole model's box")
+	ok((body :: string):find("if model.Parent then", 1, true) ~= nil, "only vehicles still in the world")
+	-- it only reads: nothing is written while listing
+	for _, write in { ":SetAttribute(", ".Anchored =", ":Destroy(", "rides[", "seatedIn[" } do
+		eq((body :: string):find(write, 1, true), nil, `listing never does {write}`)
+	end
+end)
+
 test("driving: steering eases in, settles, comes back smoothly when let go", function()
 	local s = Chassis.new()
 	Chassis.step(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, 1 / 60)
