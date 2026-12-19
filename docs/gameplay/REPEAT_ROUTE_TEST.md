@@ -1,6 +1,7 @@
 # Repeat-route test: normal loading or steady memory growth? (Q-T11)
 
-Prepared by Quality Assurance, 2026-12-19, for roadmap section 13, Q-T11. **Not run yet.**
+Prepared by Quality Assurance, 2026-12-19, for roadmap section 13, Q-T11. **Run 1 (Studio) is done:
+normal loading** (see "Results" at the end). Runs 2–4 aren't run yet.
 
 **Why:** on your phone, memory read about 1,035 to 1,475 MB and ping 31 to 35 ms. One reading can't
 say whether that's the game loading what's around you, or memory that keeps growing the longer you
@@ -12,7 +13,7 @@ play. Riding the same route several times and reading the same places each lap t
 
 | Run | Who | Where | When |
 |---|---|---|---|
-| 1 | Executive Development | Studio, a playtest (one player, then stopped) | With the next coordinated save |
+| 1 | Executive Development | Studio, a playtest (one player, then stopped) | ✅ Done 2026-12-19, before saving version 91 |
 | 2 | Julie | Your phone, Grind Line Test version 87 (published 2026-12-19) | When you test the publication, in its own sitting, and **before the first version-6 build is published** (it has no date: it waits for Gameplay's verification and your approval). After that, version 87 refuses your save |
 | 3 | Executive Development | Studio | When building stops for the content freeze |
 | 4 | Julie | Your phone, the newest Grind Line Test build | When building stops for the content freeze |
@@ -83,16 +84,19 @@ the street. Stand in the same spot and face the same way every time.
 4. **Point B, the truck parking.** Stop where the rigs park. Stay on the bike and stand still for
    10 seconds, then take reading B.
 5. **Off the bike, into the pickup (about 1½ minutes).**
-   1. Get off the bike.
+   1. Get off the bike. The truck parking is all asphalt, so the bike goes back to the Garage and
+      the game says "No room to park here: it's back in the Garage". That's correct (Executive
+      Development's Studio run found it).
    2. Tap Drive test → Spawn beside you: Work Pickup, then walk to the driver's door and tap
       Drive.
    3. Drive out onto the Loop (east) toward Gateway Drive. Turn round where it's safe, and drive
       back to the truck parking. Note the readout's **frame** figure on the straight.
    4. Park near your bike and tap Get out.
-   5. **Look at your bike:** it should stand parked on the ground where you left it. It shouldn't
-      float or follow the pickup (Q-T6).
+   5. **Look for your bike:** it's in the Garage, not left standing in the truck parking. Nothing
+      of it should float or follow the pickup (Q-T6).
    6. Tap Drive test → Remove.
-6. **Back on the bike and home (about 1½ minutes).** Tap 🚲 and Ride. Ride the Loop to Gateway
+6. **Back on the bike and home (about 1½ minutes).** Tap 🚲 and Ride, to bring it out of the
+   Garage and ride it. Ride the Loop to Gateway
    Drive and Gateway Drive back to the Boulevard. Cross the town line, go down Maple Ave and Main
    Street, and return to point A.
 7. **Point A.** Get off the bike and stand still in the same spot for 10 seconds. Take reading A
@@ -184,3 +188,47 @@ such as textures, meshes or the Luau heap. That's where the investigation starts
 **For the Studio runs (Executive Development):** use the same route, points and fields, read from
 the client side of the playtest. Studio's frame times on this PC are low and only compare Studio
 runs with each other. Stop the playtest afterwards.
+
+## Results
+
+### Run 1, Studio (Executive Development, 2026-12-19, before saving version 91)
+
+The figures are in [WESTBRIDGE_PERFORMANCE_GUIDE.md](../world/WESTBRIDGE_PERFORMANCE_GUIDE.md),
+"Repeat-route test, Studio run 1". QA compared the laps by this plan's rules.
+
+**QA's reading: normal loading.** Nothing rises every lap at both points.
+- **The server's count at point A was 77,037 after laps 2, 3 and 4:** identical. That's the
+  strongest sign, because it's the whole world, with nothing streaming in or out.
+- **The pickup:** each spawn added 96 instances, and Remove took all 96 away, every lap.
+- **Point A, laps 2–4:**
+  - the Lua heap went 1,029, 1,112, 1,036 MB: up and down, no direction;
+  - parts stayed at 401, and textures went 247, 237, 237;
+  - the client's instances went 82,730, 79,634, 81,824: streaming, no direction.
+- **Lap 0 to lap 4, by category:** within a few MB each (the Lua heap +2, textures +3, mesh parts
+  +2, GUI −5). The total change is about +5 MB over four laps.
+- **Lap 1 against lap 0** rose only a little (the Lua heap +38, textures +5). In Studio much of
+  the place is already near the start point, so the first lap adds less than on a phone.
+
+**Two small things to watch in run 3, not leaks by this plan's rule:**
+1. **Mesh parts at point A went 47, 48, 49 on laps 2, 3 and 4:** +1 MB a lap. Point B stayed at
+   47, so it doesn't meet the rule ("point B does the same"). The figure is in whole MB, so one MB
+   is the smallest step it can show. Run 3 reads mesh parts at both points again.
+2. **The Lua heap at point B went 1,021, 1,057, 1,086 MB on laps 1, 3 and 4** (lap 2's reading was
+   lost). Point A's heap came back to its lap 0 level (1,036 against 1,034), and the heap swung
+   between 1,003 and 1,112 MB along the way. So it reads as garbage collection timing, not
+   something kept. With lap 2 lost, B has only three readings.
+
+**What run 1 didn't exercise** (from its own list of differences):
+- **The pickup wasn't driven.** It was spawned and removed. Getting in builds the driving
+  controls' parts on the player's screen, and getting out removes them. That per-lap work wasn't
+  tested. Runs 2–4 drive it every lap.
+- **The ride was scripted**, moving the character along the same roads. A real ride, and real
+  riding physics, come in the phone runs.
+- **Frame times, ping and Studio's total memory** say nothing here: Studio ran behind other
+  windows, and the total includes the editor and is trimmed by Windows.
+
+**For run 3 (Studio, at the content freeze):**
+- drive the pickup each lap;
+- take point B's reading every lap;
+- read mesh parts and the client's instances at A and B, standing still 10 seconds first.
+- The route is corrected above: at the truck parking the bike goes back to the Garage, by design.
