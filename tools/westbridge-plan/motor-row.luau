@@ -240,11 +240,11 @@ p.text(260, -770, "Commerce Way", 12, 'fill="#ffffff" font-weight="700"')
 p.text(583, -688, "Westbridge Loop (east side)", 10.5, 'fill="#ffffff" font-weight="700"', -90)
 p.text(583, -822, "Westbridge Loop", 10.5, 'fill="#ffffff" font-weight="700"', -90)
 
--- The Eastgate Connector (later): Gateway's east end out to x 760, then south to Brookhaven Road
+-- The Eastgate Connector (later): Gateway's east end out to x 760, then south to Cedarbrook Road
 local LATER = 'fill-opacity="0.38" stroke="#2f3236" stroke-width="1.2" stroke-dasharray="6 5"'
 p.poly({ { 594, -451 }, { 742, -451 }, { 760, -440 }, { 772, -410 }, { 776, ZS }, { 744, ZS }, { 740, -410 }, { 728, -419 }, { 594, -419 } }, C.asphalt, LATER)
 p.text(660, -435, "Eastgate Connector (later)", 11, 'fill="#ffffff" font-weight="700"')
-p.text(752, -392, "to Brookhaven Road", 9, 'fill="#ffffff" font-weight="600"', -80)
+p.text(752, -392, "to Cedarbrook Road", 9, 'fill="#ffffff" font-weight="600"', -80)
 p.line({ { 700, ZN }, { 700, ZS } }, "#2f3236", 1.4, 'stroke-dasharray="10 6"')
 p.label(737, -640, "today's world edge (x 700)", 10, "600", -90)
 

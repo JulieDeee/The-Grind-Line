@@ -1,5 +1,16 @@
 # Maplewood vs Westbridge earnings (Milestone 12.3)
 
+> **Partly superseded (Julie, 2026-12-19 evening):**
+> - **Removed completely:** the travel allowance and the new-customer bonus.
+> - **Pay:** jobs have fixed payments, balanced on the work, its difficulty and typical travel time,
+>   with delivery driving counted in the pay. The quality tips stay.
+> - **XP:** XP is set independently of pay, and Level 11 to 12 needs 3,000 XP.
+> - **The jobs:** the commercial jobs move to Level 12.
+> - **Final numbers** come from playtests.
+>
+> The current rules are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md), section
+> 0. This comparison is kept as history and as a starting point for the measured balance.
+
 **State:** **$125 per minute of work provisionally approved 2026-12-15** (Level 11 job pay about
 $190–500). The target is about 50% more an hour than average Maplewood play, counting travel,
 waiting, work and quality tips. Individual payments are finalized only after the real job times

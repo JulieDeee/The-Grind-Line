@@ -386,7 +386,7 @@ local function conceptSheet()
 	local sw = {
 		{ C.red, "Junction red", "the brand: fascia band, dock frames, signs" },
 		{ C.graphite, "Graphite", "office frames, plinth trim, canopies" },
-		{ C.steel, "Steel grey", "ribbed cladding (Keystone's material, lighter)" },
+		{ C.steel, "Steel grey", "ribbed cladding (Harvest's material, lighter)" },
 		{ C.white, "White", "lettering, van and truck bodies" },
 		{ C.plinth, "Concrete", "the 3.6-high precast plinth" },
 		{ C.yellow, "Safety yellow", "dock and yard markings only, never the brand" },
@@ -399,7 +399,7 @@ local function conceptSheet()
 	end
 	sh.lines(cx0, y0 + 236, {
 		"No neighbour uses red as its brand: Lakeside is plum, Brightwater teal,",
-		"Sawyer ochre and slate, the academy green, Keystone gold, the Copper",
+		"Sawyer ochre and slate, the academy green, Harvest gold, the Copper",
 		"Spoon copper. Star Laundry's red star sits on cobalt and buff brick.",
 		"Glass: the office's two street faces, floor to ceiling, in graphite frames.",
 	}, 12, 17, 'fill="#333"')
@@ -726,7 +726,7 @@ local function layoutSheet()
 	sh.lines(40, 1206, {
 		"1 Freight in: pups and box trucks at docks 1–2. 2 Parcels onto the induction belt. 3 The sorter (the Level 11 parcel sort: the right parcel into the right zone lane).",
 		"4 Each zone lane fills its cages for a round. 5 Load-out: cages roll out to the van stands A–B, the counter window C (cars, cargo bikes) and the parcel counter (customers).",
-		"6 Pallets for Commerce Park and other towns cross the floor to the outbound docks 3–4 (Lakeside's event kits, Keystone's overflow, Sawyer's special orders). Racking for stored goods.",
+		"6 Pallets for Commerce Park and other towns cross the floor to the outbound docks 3–4 (Lakeside's event kits, Harvest's overflow, Sawyer's special orders). Racking for stored goods.",
 		"Forklifts stay inside: the dock area, the racking aisle and the pallet lanes, out of the sort and the courier bays. The overhead walkway runs above the sorter (seen, not used).",
 	}, 12, 18, 'fill="#333"')
 
@@ -766,7 +766,7 @@ local function layoutSheet()
 		"• Goods in for everyone: Commerce Park and the Maplewood shops.",
 		"• Spoke & Pedal (Mr. Cooper): parts parcels by cargo bike (Level 11).",
 		"• Lakeside: new stock in; event kits for other towns cross-docked.",
-		"• Keystone, WB Produce: dry goods and overflow storage (not chilled).",
+		"• Harvest, WB Produce: dry goods and overflow storage (not chilled).",
 		"• Sawyer: special orders; the open strip shared across the arm.",
 		"• The academy: its Class A graduates drive the pup shuttle from",
 		"  the freight terminal at the district's edge.",

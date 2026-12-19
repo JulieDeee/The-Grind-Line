@@ -315,7 +315,7 @@ function WB.ripples(part, flow)
 end
 
 -- (12.3 review) The recreational trail sign, the standard for Maple Creek Trail and its extensions
--- (Brookhaven too): two square dark-walnut posts with gabled caps, the dark green board with cream
+-- (Cedarbrook too): two square dark-walnut posts with gabled caps, the dark green board with cream
 -- lettering mounted between them in a walnut frame. at = the ground under its middle; alongZ = the
 -- board runs along Z (lettered on both faces, read from +X and -X), else along X.
 local WALNUT = { color = rgb(72, 50, 34), finish = Build.Finish.Wood }

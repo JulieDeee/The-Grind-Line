@@ -44,7 +44,7 @@ Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
 
 Westbridge Residential is the step after the studio. A flat is the first move, a townhome is a
 proper house on a shared courtyard, and a small home has its own garden and driveway on the
-crescent, which makes it the top of Westbridge. Brookhaven, later, is the step after that.
+crescent, which makes it the top of Westbridge. Cedarbrook, later, is the step after that.
 
 Every home is one of four floor plans, so one Premium Home Design Kit fits every home of its type.
 Each repeat has its own colours: eight brick colours round the townhome rows, nine siding colours
@@ -336,10 +336,10 @@ edit to `Config/Lifestyle` (the studio's type and district), which goes in separ
   - prices, buying and renting (the housing plan);
   - the park and the corner shop (World Development, site 30).
 
-## 10. Brookhaven: planning sizes for World Development
+## 10. Cedarbrook: planning sizes for World Development
 
-World Development asked for these by Monday December 21, to lay out Brookhaven's lots. They are
-planning sizes only: Brookhaven's homes are designed later, with the same swappable-interior
+World Development asked for these by Monday December 21, to lay out Cedarbrook's lots. They are
+planning sizes only: Cedarbrook's homes are designed later, with the same swappable-interior
 standard (section 4).
 
 | Type | Planning count | Lot | Home | What else is on the lot |

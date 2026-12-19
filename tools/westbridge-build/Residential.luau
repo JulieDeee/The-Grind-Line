@@ -1115,7 +1115,8 @@ end
 --   the closet) and Bedroom 2 (13 x 14.2). The front door is in the wall to the core.
 --   The core (lx 37-51): the lobby behind the glass entrance, open to the roof behind the tall
 --   window; on each upper floor a landing with both flats' front doors and a glass guard over the
---   lobby; a U stair (20 steps of 0.58 a storey, flights 3.6 wide) and the lift, its doors closed.
+--   lobby; a U stair (20 steps of 0.58 a storey, flights 3.6 wide); no lift (stairs only, Julie
+--   2026-12-19), a closed service space beside the stair.
 local AP = {
 	W = 88, D = 37, CORE = { 37, 51 },
 	BRICK = 0.5, INNER = 1.0,
@@ -1151,7 +1152,7 @@ local APLook = {
 	concrete = { color = rgb(176, 172, 164), finish = Build.Finish.Concrete },
 	charcoal = { color = rgb(74, 76, 80), finish = Build.Finish.Concrete }, -- the core's panels
 	dark = { color = rgb(43, 43, 45), finish = Build.Finish.Metal }, -- the canopy, the sign
-	steel = { color = rgb(184, 188, 192), finish = Build.Finish.Metal }, -- the lift's doors
+	steel = { color = rgb(184, 188, 192), finish = Build.Finish.Metal },
 	bronze = { color = rgb(92, 78, 60), finish = Build.Finish.Metal }, -- the post boxes
 	lamp = { color = rgb(255, 228, 186), finish = { material = Enum.Material.Neon }, collide = false, shadow = false },
 }
@@ -1445,7 +1446,7 @@ local function apBikeRoom(parent)
 end
 
 -- The core: the charcoal panels front and back (the entrance, the tall window, the stair's
--- windows), the lobby, the landings and their guards, the stair, the lift, the canopy and its sign.
+-- windows), the lobby, the landings and their guards, the stair, the service space, the canopy and its sign.
 local function apCore(parent, hb)
 	local core = WB.model(parent, "Core")
 	local F, D = AP.F, AP.D
@@ -1552,7 +1553,7 @@ local function apCore(parent, hb)
 	end
 
 	-- the stair: flight A up beside the wall to the east flats, the half landing, flight B back
-	-- beside the lift; the spine between the flights; closed in under the ground floor's flights
+	-- beside the service space; the spine between the flights; closed in under the ground floor's flights
 	local stair = WB.model(core, "Stair")
 	for s = 1, 2 do
 		local _, A = Stairs.flight(stair, "FlightA" .. s, {
@@ -1568,27 +1569,11 @@ local function apCore(parent, hb)
 	hb.rect(stair, "Spine", 47.0, 23, 47.4, 32, F[1], apCeil(3), Look.plaster)
 	hb.rect(stair, "UnderStair", 43.4, 22.8, 47.0, 23.0, F[1], F[1] + 5.8, Look.plaster)
 
-	-- the lift: its shaft (front wall with a door on each floor, side and back walls), the doors
-	-- closed, a call button and the floor's number over each
-	local lift = WB.model(core, "Lift")
-	local holes = {}
-	for s = 1, 3 do table.insert(holes, { 38.6, 41.8, F[s], F[s] + AP.DOOR.h }) end
-	gridWall(hb, lift, "Shaft", "x", c0, 43.4, 23.0, 23.4, y0, apCeil(3), holes, Look.plaster)
-	hb.rect(lift, "Shaft", 43.0, 23.4, 43.4, D - 1.0, y0, apCeil(3), Look.plaster)
-	hb.rect(lift, "Shaft", c0, 30.0, 43.0, 30.4, y0, apCeil(3), Look.plaster)
-	for s = 1, 3 do
-		local y = F[s]
-		local fl = hb.face(40.2, 23.0, hb.front, y)
-		Build.box(lift, "LiftDoor", fl, V(-1.6, 0, -0.3), V(-0.02, AP.DOOR.h, -0.18), APLook.steel)
-		Build.box(lift, "LiftDoor", fl, V(0.02, 0, -0.3), V(1.6, AP.DOOR.h, -0.18), APLook.steel)
-		Build.box(lift, "LiftFrame", fl, V(-1.85, 0, 0), V(-1.6, AP.DOOR.h + 0.25, 0.08), APLook.steel)
-		Build.box(lift, "LiftFrame", fl, V(1.6, 0, 0), V(1.85, AP.DOOR.h + 0.25, 0.08), APLook.steel)
-		Build.box(lift, "LiftFrame", fl, V(-1.6, AP.DOOR.h, 0), V(1.6, AP.DOOR.h + 0.25, 0.08), APLook.steel)
-		Build.box(lift, "CallButton", fl, V(2.3, 3.6, 0), V(2.7, 4.6, 0.06), APLook.steel)
-		local ind = Build.box(lift, "Indicator", fl, V(-0.5, AP.DOOR.h + 0.5, 0), V(0.5, AP.DOOR.h + 1.2, 0.06), APLook.dark)
-		WB.signText(ind, Enum.NormalId.Back, tostring(s), Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.SemiBold), rgb(255, 196, 120), 40)
-	end
-	hb.rect(lift, "Overrun", c0, 23.0, 43.4, 30.4, AP.ROOF, AP.ROOF + 3.0, APLook.charcoal)
+	-- no lift (Julie, 2026-12-19: stairs only): beside the stair, behind the lobby and the landings,
+	-- a closed service space for the risers and meters, plain walls on every floor
+	local store = WB.model(core, "ServiceSpace")
+	hb.rect(store, "Wall", c0, 23.0, 43.4, 23.4, y0, apCeil(3), Look.plaster)
+	hb.rect(store, "Wall", 43.0, 23.4, 43.4, D - 1.0, y0, apCeil(3), Look.plaster)
 	return core
 end
 
@@ -1828,7 +1813,6 @@ local function checkApartments(out)
 			{ "entrance to the foot of the stair", P(44, 2.2), P(49.2, 22.4) },
 			{ "lobby to A1's door", P(44, 10), P(37.8, 18.7) },
 			{ "lobby to the bike room's door", P(44, 10), P(50.2, 18.7) },
-			{ "lobby to the lift", P(44, 10), P(40.2, 22.2) },
 		},
 		{ { "landing to flight A's foot", P(40, 19), P(49.2, 22.4) }, { "flight B's head to A2's door", P(45.2, 22.4), P(37.8, 18.7) } },
 		{ { "landing to A4's door", P(45.2, 22.4), P(37.8, 18.7) }, { "landing to A5's door", P(45.2, 22.4), P(50.2, 18.7) } },

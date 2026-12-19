@@ -1,7 +1,7 @@
 # Future property development backlog
 
 Decisions and designs saved for when players can buy private property (later levels, Westbridge
-and Brookhaven). Nothing here is built. The roadmap's housing plan
+and Cedarbrook). Nothing here is built. The roadmap's housing plan
 ([MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md), "Where the player lives") still
 needs its own approved plan; these entries feed into it.
 

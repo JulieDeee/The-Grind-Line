@@ -424,7 +424,7 @@ local function conceptSheet()
 	local mx = 520
 	sh.text(mx, by, "Materials", 15, 'font-weight="700"')
 	local mats = {
-		{ "url(#rib)", "Ribbed metal panels, dove grey", "warehouse walls (Keystone's ribbed cladding material, lighter)" },
+		{ "url(#rib)", "Ribbed metal panels, dove grey", "warehouse walls (Harvest's ribbed cladding material, lighter)" },
 		{ C.white, "Smooth render, warm white", "the front block; a graphite plinth" },
 		{ "url(#ribP)", "Plum standing-seam metal", "parapets and the staff-yard screen" },
 		{ "url(#fabric)", "White marquee fabric on plum masts", "the canopy and the tent yard's frame tent" },

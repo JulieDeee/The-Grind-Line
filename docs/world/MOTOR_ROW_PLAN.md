@@ -61,7 +61,7 @@ east side of the Westbridge Loop.
 - The block starts at x 204, just clear of the Commons' east path and lamps (x 202).
 - The strip east of the Loop is open ground today. It lies just outside the old district line
   (x 600); today's world edge is at x 700.
-- **Kept as they are:** the Brookhaven reserve (x 760 onward), the Commons and every existing
+- **Kept as they are:** the Cedarbrook reserve (x 760 onward), the Commons and every existing
   tree.
 - The Westbridge Loop's east side has no sidewalks today. The plan adds one on each side (5 wide,
   like the others).
@@ -312,7 +312,7 @@ three dealerships must not look alike.
 ## 10. Not changing
 
 - Gameplay, payouts, XP and progression.
-- The Commons, Commerce Park, the Brookhaven reserve and every existing tree.
+- The Commons, Commerce Park, the Cedarbrook reserve and every existing tree.
 - The streets, except the new sidewalks, the driveways, the corner treatments and the markings
   above.
 
@@ -592,7 +592,7 @@ themselves for the jobs to come.
   - the accessible parking sign.
 - **Vehicles** (235 parts), from the vehicle library only (`VehicleKit.luau`), all parked props:
   - three sleeper rigs (the sleeper tractor and 53-ft dry van, approved 2026-12-17), drawn up to
-    the front of their lanes: a white one in P1, a blue one in P2, and a red one with the Keystone
+    the front of their lanes: a white one in P1, a blue one in P2, and a red one with the Harvest
     Foods livery in P6;
   - the standard pickup at a car pump.
 
@@ -705,7 +705,7 @@ neighbouring sites are finished. Changed in version 59 at your request:
   white:** it's the academy's model, one textured mesh with no paint panels, so the red waits in
   its `PaintWanted` until Transportation & Logistics has a masked day cab
   (`06-commercial-motors-day-cab.jpg`). The same rerun gave the Travel Center's rigs their colours
-  (white, blue, and Keystone's red), Collision & Recovery's tow trucks the cab without the roof
+  (white, blue, and Harvest's red), Collision & Recovery's tow trucks the cab without the roof
   fairing (8.25 high), and Auto Service the masked work pickup. Economy Motors' and Premier's paint
   workaround came out, as VK.paint now does it (their colours checked identical).
 - **The planting stays as approved.** The lighter look-alikes and the new landscaping standard are
@@ -1226,7 +1226,7 @@ counter, and the lift's arms under the pickup.
 4. **The five new pieces are in the shared library** (`ServerStorage.GrindLineAssets`, saved since
    version 67): `AlignmentRack`, `TyreChanger`, `WheelBalancer`, `TyreRack`, `OilDrainCart`.
    ASSET_LIBRARY.md now lists them for Motor Row's other businesses, the training facilities and
-   Brookhaven.
+   Cedarbrook.
 5. **Collision & Recovery's readings** are on the list for the next coordinated performance audit
    (WESTBRIDGE_PERFORMANCE_GUIDE.md): read several times in one playtest, with the town line beside
    them, to find which holds and why.
@@ -1312,7 +1312,7 @@ staff room.
   tunnel, one at a vacuum).
 
 **New for the library** (built from parts, for car washes and fuel stations to come, the training
-facilities and Brookhaven):
+facilities and Cedarbrook):
 - the pay station;
 - the vacuum station (arch, hose and canister);
 - the tunnel's equipment (the wash arches, side brushes, the dryers, the conveyor's guide rail).
@@ -1899,7 +1899,7 @@ everything. Customers' cars stand in the other customer spaces, and the people's
 9. Check that the red maple doesn't block the sign, drivers' view or people on foot.
 10. The turntable podium and the lit plinth go into the shared library.
 11. The vehicle meshes' optimization is coordinated with Transportation & Logistics.
-12. Premier Automotive becomes the reference for Brookhaven's luxury commercial buildings.
+12. Premier Automotive becomes the reference for Cedarbrook's luxury commercial buildings.
 13. Then the final Motor Row audit: no new construction or decoration during it, and the
     noncritical improvements go on the QA backlog.
 
@@ -1958,8 +1958,8 @@ Vehicles). The approved look and layout, with your ten instructions:
 9. **Vehicle meshes with Transportation & Logistics:** told what the cars cost here (below) and that
    the swap to the premium models is a one-word change; the paint masks are theirs (version 83 to
    their slot).
-10. **The reference for Brookhaven's luxury commercial buildings:** recorded in
-    MASTER_DEVELOPMENT_ROADMAP.md's Brookhaven section (7), with what to carry over.
+10. **The reference for Cedarbrook's luxury commercial buildings:** recorded in
+    MASTER_DEVELOPMENT_ROADMAP.md's Cedarbrook section (7), with what to carry over.
 
 **Workstations and zones (35, for the jobs to come):**
 

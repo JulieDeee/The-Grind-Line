@@ -3547,7 +3547,7 @@
 <text x="360.0" y="282.0" font-size="11" font-weight="700" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="4" paint-order="stroke">Linear Park buffer</text>
 <text x="520.0" y="499.0" font-size="14" font-weight="700" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="4" paint-order="stroke">Greenbelt and Maple Creek</text>
 <text x="520.0" y="516.0" font-size="13" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="3" paint-order="stroke">landscaped transition</text>
-<text x="1072.0" y="428.0" font-size="24" font-weight="700" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="4" paint-order="stroke">Reserved: Brookhaven</text>
+<text x="1072.0" y="428.0" font-size="24" font-weight="700" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="4" paint-order="stroke">Reserved: Cedarbrook</text>
 <text x="1072.0" y="445.0" font-size="13" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="3" paint-order="stroke">Levels 21–30 · about 1,240 × 1,660 · lake, estates, golf</text>
 <text x="108.0" y="428.0" font-size="16" font-weight="700" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="4" paint-order="stroke">Kept open</text>
 <text x="108.0" y="445.0" font-size="13" text-anchor="middle" fill="#1d1d1d" stroke="#ffffff" stroke-width="3" paint-order="stroke">Belmont and Rosewood Hills (beyond Level 30)</text>
@@ -3558,7 +3558,7 @@
 <text x="360.0" y="227.2" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(0 360.0 227.2)">Market Street</text>
 <text x="680.0" y="111.2" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(0 680.0 111.2)">North Avenue</text>
 <text x="280.8" y="204.0" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(-90 280.8 204.0)">Westbridge Loop (trucks)</text>
-<text x="728.0" y="642.4" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(0 728.0 642.4)">Brookhaven Road (later)</text>
+<text x="728.0" y="642.4" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(0 728.0 642.4)">Cedarbrook Road (later)</text>
 <text x="831.2" y="544.0" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(90 831.2 544.0)">Eastgate Connector (later)</text>
 <text x="368.0" y="523.2" font-size="12" font-style="italic" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(0 368.0 523.2)">Maple Creek Trail (bikes)</text>
 <g transform="translate(20,768)"><rect width="200" height="8" fill="#222"/><rect width="100" height="8" fill="#fff" stroke="#222"/><text y="-6" font-size="13" fill="#111">0</text><text x="200" y="-6" font-size="13" text-anchor="end" fill="#111">500 studs (bike about 19 s, walking about 31 s)</text></g>

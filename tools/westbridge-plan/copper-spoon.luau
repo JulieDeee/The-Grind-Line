@@ -306,7 +306,7 @@ local function conceptSheet()
 		sh.text(x + 74, y + 15, sw[1] .. "  " .. sw[3], 12.5, 'font-weight="700" fill="#1d1d1d"')
 		sh.text(x + 74, y + 33, sw[4], 11, 'fill="#555"')
 	end
-	sh.text(20, my + 16 + 4 * 54 + 16, "Distinct from the neighbours: Keystone navy, gold and red brick; WB Produce green and red; Brightwater white and teal; Star Laundry buff, cobalt and a red star.", 11, 'fill="#555"')
+	sh.text(20, my + 16 + 4 * 54 + 16, "Distinct from the neighbours: Harvest navy, gold and red brick; WB Produce green and red; Brightwater white and teal; Star Laundry buff, cobalt and a red star.", 11, 'fill="#555"')
 
 	local mx = 760
 	sh.text(mx, my, "Materials", 15, 'font-weight="700"')
@@ -476,9 +476,9 @@ local function layoutSheet()
 	R(-452, -749, -412, -656, C.apron)
 	for _, z in { -729, -709, -689, -669 } do sp.line({ { -452, z }, { -412, z } }, "#8a8e94", 0.6) end
 	R(-452, -656, -412, -650, "#8fb86a")
-	R(-552, -650, -412, Z1, "#c7c2b6") -- Keystone beyond
+	R(-552, -650, -412, Z1, "#c7c2b6") -- Harvest beyond
 	R(-522, -660.7, -474, -650, "#6b5a3e", 'opacity="0.55"')
-	sp.text(-482, -644.5, "Keystone Foods (site 31) beyond: maples on its north bed", 11, 'fill="#333"')
+	sp.text(-482, -644.5, "Harvest Foods (site 31) beyond: maples on its north bed", 11, 'fill="#333"')
 	-- the terrace and forecourt
 	R(-534, -747.5, -500, -733.5, C.paver, 'stroke="#b5ab96" stroke-width="0.8"')
 	R(-532, -746, -514, -736, "none", 'stroke="#222326" stroke-width="1.2" stroke-dasharray="3 2"')
@@ -530,13 +530,13 @@ local function layoutSheet()
 	sh.add(string.format('<g transform="translate(20,%d)"><rect width="150" height="6" fill="#fff" stroke="#222"/><rect width="75" height="6" fill="#222"/><text x="150" y="-4" font-size="11" text-anchor="end">50 studs</text></g>', by))
 	sh.lines(20, by + 26, {
 		"· Building 80 × 54 (x −532..−452, z −732..−678): 17 to Commerce Way's sidewalk,",
-		"   20 to the parking walkway, 22 to Keystone's planting.",
+		"   20 to the parking walkway, 22 to Harvest's planting.",
 		"· The van court canopy stands on the apron (22 deep, leaving 18 to the Service Road);",
 		"   supplier trucks back up to the receiving door beside it.",
 		"· Optional, your call: move the accessible parking space from the lot's south end",
 		"   to opposite the entrance (a change to the approved lot).",
 		"· Planting for approval: two small dogwoods on the terrace, clipped bays at the door,",
-		"   herb beds. Nothing removed; Keystone's maples stay as they are.",
+		"   herb beds. Nothing removed; Harvest's maples stay as they are.",
 	}, 11.5, 18, 'fill="#333"')
 
 	-- Suppliers map (world), 1.15 px per stud ------------------------------------------------------
@@ -557,7 +557,7 @@ local function layoutSheet()
 		mp.text((x0 + x1) / 2, (z0 + z1) / 2, name, 10.5, string.format('fill="%s" font-weight="700"', tc or "#ffffff"))
 	end
 	biz(-552, -563, -452, -470, "#3f7d3a", "WB Produce")
-	biz(-552, -650, -452, -556, "#26364f", "Keystone Foods")
+	biz(-552, -650, -452, -556, "#26364f", "Harvest Foods")
 	biz(-348, -642, -250, -552, "#e9f2f2", "Brightwater Linen", "#1f6f72")
 	biz(-348, -540, -250, -462, "#d8c39a", "Star Laundry", "#203a8f")
 	biz(BX0, BZ0, BX0 + BW, BZ0 + BD, C.copper, "The Copper Spoon")
@@ -573,7 +573,7 @@ local function layoutSheet()
 	local ly = 108 + (MZ1 - MZ0) * MS + 22
 	sh.lines(mx0, ly, {
 		"Green: fresh produce from WB Produce (about 170 studs by the Service Road).",
-		"Navy: wholesale food from Keystone Foods, next door (about 90).",
+		"Navy: wholesale food from Harvest Foods, next door (about 90).",
 		"Teal: table linens from Brightwater Linen, across the Service Road (about 110);",
 		"   soiled table linen goes back the same way in bags (washed at Star Laundry).",
 		"Copper: catering vans out to events (Town Hall, the Commons, the Community",

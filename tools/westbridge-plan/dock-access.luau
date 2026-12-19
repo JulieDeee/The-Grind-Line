@@ -44,7 +44,7 @@ end
 
 local out = {}
 print("Paving needed in front of a dock face to back in (sight side, both neighbours docked)")
--- Commerce Park's Service Road docks: doors 13 apart (WB Produce, Keystone, Star Laundry, Brightwater)
+-- Commerce Park's Service Road docks: doors 13 apart (WB Produce, Harvest, Star Laundry, Brightwater)
 for _, vkey in { "box", "pup", "city", "wb67" } do
 	for _, nkey in { "box", "pup" } do
 		local obs = { dockedRect(nkey, -13, "the truck at the next dock"), dockedRect(nkey, 13, "the truck at the next dock") }

@@ -103,7 +103,7 @@ roadmap (levels 11–20); pay, XP, prices and job details still need your approv
 | 10 | Commercial logistics and warehousing | Commerce Park (east) | Logistics | Parcel sorting, Spoke & Pedal (Mr. Cooper) parcels | 11+ | 150 × 54 × 32, 6 + 2 docks | truck court, car park |
 | 11 | Car dealership | Motor Row | Retail (vehicles) | Personal vehicles (prices need approval) | 11+ | 85 × 50 × 18 | display lot 90 × 140 |
 | 12 | Commercial vehicle dealer | Motor Row | Retail (vehicles) | Cargo vans; more capacity | 13, 18 | 90 × 55 × 20 | van lot 65 × 140 |
-| 13 | Auto service and detailing | Motor Row | Service | Detailing gigs (luxury detailing grows in Brookhaven) | 12 | 105 × 65 × 16 | service yard 175 × 72 |
+| 13 | Auto service and detailing | Motor Row | Service | Detailing gigs (luxury detailing grows in Cedarbrook) | 12 | 105 × 65 × 16 | service yard 175 × 72 |
 | 14 | Fuel station and car wash | Motor Row | Service | Scenery and small jobs | 12 | kiosk 50 × 30 × 8, canopy 80 × 40 | forecourt 155 × 137 |
 | 15 | Bridge Square | Downtown | Public square | Social hub, outdoor dining, events | any | 158 × 112 | fountain, 18 tables |
 | 16 | Westbridge Enterprise Center | Downtown | Career and training | Career guidance and training; business milestone | 14, 20 | 110 × 65 × 150 (spire 190) | forecourt 120 × 25 |

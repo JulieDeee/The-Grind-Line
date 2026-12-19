@@ -6,7 +6,7 @@ section 2. No interior is built yet. Who is seen through a glass-front home is a
 [GLASS_FRONT_INTERIORS_PROPOSAL.md](GLASS_FRONT_INTERIORS_PROPOSAL.md), for Julie to decide.
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
-built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Brookhaven
+built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
 home, and the studio when it gets a Design Kit.
 
 **Read with:** [WESTBRIDGE_RESIDENTIAL_PLAN.md](WESTBRIDGE_RESIDENTIAL_PLAN.md) (the homes, floor

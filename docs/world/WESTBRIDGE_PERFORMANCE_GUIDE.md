@@ -38,7 +38,7 @@ inside its warehouse.
 |---|---|---|
 | Service Road, the docks | −400, 8, −665 | −400, 6, −540 (south down the road between the two rows) |
 | Commerce Park from above | −250, 80, −520 | −400, 0, −640 |
-| Keystone warehouse | −462, 7, −600 | −530, 6, −606 |
+| Harvest warehouse | −462, 7, −600 | −530, 6, −606 |
 | Brightwater entrance | −224, 7, −603 | −290, 6, −603 |
 | Brightwater warehouse | −279, 7, −600 | −330, 6, −606 |
 | Star Laundry entrance | −262, 7, −446 | −262, 6, −480 (north from Gateway Drive to the office front) |
@@ -406,7 +406,7 @@ corrections session; the counts are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORR
 |---|---|---|---|---|
 | Service Road, the docks | 981,666 | 225 | 457 | 228 (version 49) |
 | Commerce Park from above | 2,590,232 | 639 | 497 | 602 (version 49) |
-| Keystone warehouse | 150,846 | **109** | 352 | 140 (version 43) |
+| Harvest warehouse | 150,846 | **109** | 352 | 140 (version 43) |
 | Brightwater entrance | 354,114 | 261 | 580 | 282 (version 48) |
 | Brightwater warehouse | 198,689 | **241** | 0 in this run | 277 (version 43) |
 | Star Laundry entrance | 1,181,915 | 297 | 0 in this run | 307 (version 43) |
@@ -432,7 +432,7 @@ corrections session; the counts are in [WAREHOUSE_CORRECTIONS.md](WAREHOUSE_CORR
 | Town line from Maplewood | 6,618,728 | 644 | 668 | 571 (version 49) |
 | Gateway Drive's west end | 689,802 | 63 | 367 | 64 (version 49) |
 
-- **The warehouse views are all lower** than their last readings: Keystone −31, Brightwater −36,
+- **The warehouse views are all lower** than their last readings: Harvest −31, Brightwater −36,
   Star Laundry's wash floor −29, Sawyer −11, Lakeside −40. The wash floor's 65.8k triangles show
   the barrier's moved opening doesn't let the Service Road draw through (it once added 570k).
 - **The town line** read 644, then 524 and 590 in a second playtest with nothing changed: it varies
@@ -720,7 +720,7 @@ views; without shadows, then the shadow pass; lettering is the UI pass):
 |---|---|---|---|---|---|
 | Service Road, the docks | 1,010,186 | 282 (104) | 14.7M | 618 | 266 (98) |
 | Commerce Park from above | 1,745,742 | **614 (185)** | 10.9M | 616 | 466 (129) |
-| Keystone warehouse | 160,354 | 140 (62) | 3.9M | 428 | 64 (13) |
+| Harvest warehouse | 160,354 | 140 (62) | 3.9M | 428 | 64 (13) |
 | Brightwater entrance | 365,480 | 292 (182) | 11.4M | 730 | 225 (125) |
 | Brightwater warehouse | 211,904 | 277 (168) | 9.0M | 615 | 210 (113) |
 | Star Laundry entrance | 1,195,826 | 307 (161) | 0 in this run | — | 279 (133) |
@@ -750,7 +750,7 @@ views; without shadows, then the shadow pass; lettering is the UI pass):
   them its lettering; its warehouse, seen through the roof lights, and its showroom 13 each, the
   site 6), the academy about 93. No single part of Lakeside stands out.
 - **Lettering in far views rose, all of it the academy's.** Views of other buildings gained 10–57
-  lettering draw calls although those buildings haven't changed (the Keystone warehouse 13 → 62,
+  lettering draw calls although those buildings haven't changed (the Harvest warehouse 13 → 62,
   the Copper Spoon kitchen hall 26 → 75, the Sawyer timber shed 16 → 55). Turning the academy's
   lettering off in the playtest brings each back exactly to its version 42 number; Lakeside's
   lettering adds none there (14 at Brightwater's entrance, its neighbour, as the distance rule
@@ -797,7 +797,7 @@ no limits, new rule again, to check the session didn't drift):
 |---|---|---|
 | Service Road, the docks | 266 (98) | 266 (98) |
 | Commerce Park from above | 502 (163) | **466 (129)** |
-| Keystone warehouse | 64 (13) | 64 (13) |
+| Harvest warehouse | 64 (13) | 64 (13) |
 | Brightwater entrance | 249 (149) | **225 (125)** |
 | Brightwater warehouse | 227 (129) | **210 (113)** |
 | Star Laundry entrance | 315 (170) | **279 (133)** |
@@ -833,7 +833,7 @@ no limits, new rule again, to check the session didn't drift):
     Copper Spoon's tasting and events boards, Sawyer's inbound and outbound boards, aisle signs)
     were still 3 to 12 pixels tall there, so they could blink off through a window.
   - Tracing lines of sight out of each room to stop closed-in signs early missed narrow doorways
-    (Keystone's freezer sign showed 4.5 pixels tall through the cold dock's strip curtain), and the
+    (Harvest's freezer sign showed 4.5 pixels tall through the cold dock's strip curtain), and the
     thorough version took about four minutes per rebuild.
 - **Each new building** gets the same rule, so the saving grows as Commerce Park fills: from far
   away, its small labels are never drawn.
@@ -874,7 +874,7 @@ same build, saved again after the clearance check.
 |---|---|---|---|---|
 | Service Road, the docks | 1,005,701 | 269 | 13.3M | 480 |
 | Commerce Park from above | 939,392 | 477 | 9.0M | 519 |
-| Keystone warehouse | 133,426 | 65 | 3.5M | 480 |
+| Harvest warehouse | 133,426 | 65 | 3.5M | 480 |
 | Brightwater entrance | 328,310 | 249 | 9.4M | 583 |
 | Brightwater warehouse | 194,557 | 226 | 7.2M | 532 |
 | Star Laundry entrance | 1,191,319 | 295 | 10.7M | 593 |
@@ -955,7 +955,7 @@ physical device is still outstanding.
 |---|---|---|---|---|
 | Service Road, the docks | 998,971 | 266 | 9.5M | 293 |
 | Commerce Park from above | 729,515 | 413 | 8.7M | 480 |
-| Keystone warehouse | 133,425 | 64 | 3.1M | 423 |
+| Harvest warehouse | 133,425 | 64 | 3.1M | 423 |
 | Brightwater entrance | 327,210 | 208 | 9.1M | 603 |
 | Brightwater warehouse | 193,430 | 186 | 0 in this run | — |
 | Star Laundry entrance | 1,194,195 | 274 | 10.5M | 692 |
@@ -1051,7 +1051,7 @@ the phone check (the Developer Console's Memory tab on your phone) does that, an
 |---|---|---|---|---|
 | Service Road, the docks | 1,003,177 | 271 | 13.4M | 628 |
 | Commerce Park from above | 733,306 | 413 | 8.7M | 544 |
-| Keystone warehouse | 133,425 | 64 | 3.1M | 419 |
+| Harvest warehouse | 133,425 | 64 | 3.1M | 419 |
 | Brightwater entrance | 327,202 | 207 | 9.1M | 601 |
 | Brightwater warehouse | 193,430 | 187 | 6.9M | 483 |
 | Star Laundry entrance | 1,194,175 | 274 | 10.5M | 688 |
@@ -1124,7 +1124,7 @@ casting a shadow).
 - **The two dogwoods are 424 parts** (212 each, the existing StoreDogwood model you approved).
   Without them the outside is 927 parts, at the top of the 600–900 budget. The inside is within
   800–1,200.
-- WB Produce, Keystone Foods, Brightwater Linen and Star Laundry are unchanged.
+- WB Produce, Harvest Foods, Brightwater Linen and Star Laundry are unchanged.
 
 **Rendering** (Studio playtest in a fresh session; triangles and draw calls without shadows, then
 the shadow pass):
@@ -1133,7 +1133,7 @@ the shadow pass):
 |---|---|---|---|---|
 | Service Road, the docks | 1,005,913 | 275 | 13.8M | 597 |
 | Commerce Park from above | 734,889 | 410 | 8.7M | 478 |
-| Keystone warehouse | 133,425 | 63 | 3.1M | 421 |
+| Harvest warehouse | 133,425 | 63 | 3.1M | 421 |
 | Brightwater entrance | 327,190 | 205 | 0 in this run | — |
 | Brightwater warehouse | 193,430 | 182 | 6.9M | 485 |
 | Star Laundry entrance | 1,190,187 | 253 | 10.4M | 560 |
@@ -1239,7 +1239,7 @@ moved through the fixed views, with Star Laundry's four views last.
 | Commerce Park | 6,700 (+1,612) | 677 | 137 (+24) | 0 |
 | Star Laundry | 1,609 (1,020 outside, 589 inside) | 290 (277 of them the garden's plants and birches) | 24 | 0 |
 
-WB Produce, Keystone Foods and Brightwater Linen are unchanged.
+WB Produce, Harvest Foods and Brightwater Linen are unchanged.
 
 **Rendering** (Studio playtest; triangles and draw calls without shadows, then the shadow pass):
 
@@ -1247,14 +1247,14 @@ WB Produce, Keystone Foods and Brightwater Linen are unchanged.
 |---|---|---|---|---|
 | Service Road, the docks | 998,801 | 264 | 12.7M | 410 |
 | Commerce Park from above | 653,461 | 334 | 8.1M | 405 |
-| Keystone warehouse | 127,289 | 59 | 0 in this run (2.5M in the run before) | — |
+| Harvest warehouse | 127,289 | 59 | 0 in this run (2.5M in the run before) | — |
 | Brightwater entrance | 326,478 | 184 | 8.5M | 455 |
 | Brightwater warehouse | 192,299 | 160 | 6.3M | 399 |
 | Star Laundry entrance | 1,189,478 | 233 | 9.8M | 478 |
 | Star Laundry wash floor | 70,967 | 126 | 6.7M | 426 |
 
 - **Shadow figures vary from run to run.** The shadow map isn't redrawn every frame, so a view
-  can read 0 in one run and millions in the next (the Keystone warehouse and the view from above
+  can read 0 in one run and millions in the next (the Harvest warehouse and the view from above
   swapped between the two runs today). Compare the other columns.
 - **A see-through fixed before the review.** In the first measurement the Service Road view was
   1,541,461 triangles and 377 draw calls. Star Laundry's barrier wall had an opening for each
@@ -1298,7 +1298,7 @@ puffs a second each). Shown for your approval with the building.
 
 **On your phone:** not measured yet; due at the next phone check.
 
-### Version 29 (2026-12-16): WB Produce, Keystone Foods and Brightwater Linen built
+### Version 29 (2026-12-16): WB Produce, Harvest Foods and Brightwater Linen built
 
 **Geometry:**
 
@@ -1308,7 +1308,7 @@ puffs a second each). Shown for your approval with the building.
 | Westbridge | 11,132 | — | 193 | **0** |
 | Commerce Park | 5,088 | — | 113 | 0 |
 | WB Produce | 1,476 | 73 | 22 | 0 |
-| Keystone Foods | 1,595 (727 outside, 868 inside) | 54 | 26 | 0 |
+| Harvest Foods | 1,595 (727 outside, 868 inside) | 54 | 26 | 0 |
 | Brightwater Linen | 1,284 (626 outside, 658 inside) | 86 | 28 | 0 |
 
 **Rendering** (Studio playtest; triangles and draw calls without shadows, then the shadow pass):
@@ -1317,7 +1317,7 @@ puffs a second each). Shown for your approval with the building.
 |---|---|---|---|---|
 | Service Road, the docks | 950,023 | 204 | 12.2M | 397 |
 | Commerce Park from above | 640,486 | 323 | — (none drawn from that height) | — |
-| Keystone warehouse | 127,289 | 59 | 2.5M | 316 |
+| Harvest warehouse | 127,289 | 59 | 2.5M | 316 |
 | Brightwater entrance | 253,461 | 160 | 7.5M | 394 |
 | Brightwater warehouse | 189,818 | 155 | 5.4M | 373 |
 

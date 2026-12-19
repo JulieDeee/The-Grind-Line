@@ -163,7 +163,7 @@ local function root()
 		DisplaysReservedFor = RESERVED,
 		ServesPickups = false,
 		PickupsSoldAt = "Commercial Motors",
-		ArchitecturalReference = "Brookhaven luxury commercial",
+		ArchitecturalReference = "Cedarbrook luxury commercial",
 	})
 end
 

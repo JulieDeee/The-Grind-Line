@@ -419,8 +419,8 @@ local function conceptSheet()
 		sh.text(x + 74, y + 15, sw[1] .. "  " .. sw[3], 12.5, 'font-weight="700" fill="#1d1d1d"')
 		sh.text(x + 74, y + 33, sw[4], 10.5, 'fill="#555"')
 	end
-	sh.text(20, my + 16 + 4 * 54 + 14, "Distinct from the neighbours: Keystone navy, gold and red brick; WB Produce green; Brightwater white and teal; Star Laundry buff, cobalt and red;", 11, 'fill="#555"')
-	sh.text(20, my + 16 + 4 * 54 + 30, "the Copper Spoon ivory, copper and wine. The ochre is deeper and browner than Keystone's gold, and it avoids the real chains' orange, blue and red.", 11, 'fill="#555"')
+	sh.text(20, my + 16 + 4 * 54 + 14, "Distinct from the neighbours: Harvest navy, gold and red brick; WB Produce green; Brightwater white and teal; Star Laundry buff, cobalt and red;", 11, 'fill="#555"')
+	sh.text(20, my + 16 + 4 * 54 + 30, "the Copper Spoon ivory, copper and wine. The ochre is deeper and browner than Harvest's gold, and it avoids the real chains' orange, blue and red.", 11, 'fill="#555"')
 
 	local mx = 790
 	sh.text(mx, my, "Materials", 15, 'font-weight="700"')

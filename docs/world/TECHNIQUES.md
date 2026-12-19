@@ -244,7 +244,7 @@ One raised bed per side, with a single sandstone border (Cobblestone, 198,164,12
 - **The recreational trail-sign standard (`WB.trailSign`):** two square dark-walnut posts (0.7
   thick) with gabled caps, a walnut top and bottom rail, and the dark green board (30, 56, 44)
   with cream serif lettering (244, 236, 214) mounted between the posts, clear of the lettering.
-  Use it for Maple Creek Trail and every trail after it, Brookhaven's included.
+  Use it for Maple Creek Trail and every trail after it, Cedarbrook's included.
 - **Street lamps:** dark cast iron everywhere (the StreetLamp's own texture tinted 40, 40, 42);
   the bronze finish is for the bridge's lanterns alone (`WB.lamp(..., true)`).
 - **Asphalt:** Westbridge roads use `GL_RoadAsphalt1` at (146, 146, 148): fine aggregate, almost

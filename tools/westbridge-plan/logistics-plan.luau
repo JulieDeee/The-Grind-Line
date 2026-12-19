@@ -113,7 +113,7 @@ P.DESTINATIONS = {
 	{ lane = 5, name = "DOWNTOWN", kind = "Destination" },
 	{ lane = 6, name = "RESIDENTIAL HOMES", kind = "Destination" },
 	{ lane = 7, name = "OTHER TOWNS", kind = "Destination" },
-	{ lane = 8, name = "SPARE", kind = "Spare" }, -- for Brookhaven, Wellington, Crownridge and later towns
+	{ lane = 8, name = "SPARE", kind = "Spare" }, -- for Cedarbrook, Wellington, Crownridge and later towns
 	{ lane = 9, name = "SPARE", kind = "Spare" },
 	{ lane = 10, name = "COLLECTIONS", kind = "Collection" }, -- for the counter and the lockers (nearest them)
 }

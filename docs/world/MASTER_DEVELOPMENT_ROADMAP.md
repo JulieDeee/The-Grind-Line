@@ -18,6 +18,256 @@ Every item below carries one of these labels:
 
 ## 0. How we work now, and the work list (Julie, 2026-12-19)
 
+### Julie's directive, 2026-12-19 (evening): the current decisions (Confirmed)
+
+Julie confirmed these after reviewing the daily briefing, this roadmap, the residential plan, the
+interior standard, the home catalog and the Level 11 job inventory. **Where anything else in this
+roadmap disagrees, this list wins.**
+
+**Direction**
+- **The goal:** a polished, fully playable Levels 1–30 private alpha, then the public launch when the
+  game is ready. Work is completion-based. Nothing approved is cut for a date.
+- **Gameplay progression is the immediate priority:** the world is largely built and now has to be
+  playable. World, Residential, T&L, Interior Design and UI/UX carry on alongside.
+- **Integration:** as departments finish, their work goes into Studio, is checked and saved at safe
+  checkpoints, then published to Grind Line Test. Executive Development tells Julie when a build is
+  ready to publish.
+
+**Level 11 (Westbridge) and Level 12 (commercial services)**
+- **Level 11 is Maplewood's mechanics at a larger scale, for higher pay.**
+  - The jobs:
+    - sweeping;
+    - lawn mowing;
+    - residential and commercial cleaning;
+    - pressure washing;
+    - leaf blowing;
+    - dog walking and group dog walking;
+    - deliveries;
+    - window cleaning;
+    - fence painting;
+    - vehicle washing;
+    - gardening and grounds maintenance.
+  - Existing systems, equipment and mechanics are reused.
+  - It's not a delivery simulator: offers are balanced across the categories.
+- **Level 12 gets the specialised commercial jobs:** the commercial supplier, warehouse, catering,
+  event and business delivery jobs.
+  - Working systems keep working; only their level requirements change.
+  - **Gameplay reconciles the inventory:** it lists 15 jobs, the branch has 16. Gameplay is sending
+    the current list with each job's level.
+- **Kept in the roadmap, order and unlocks to be reviewed with their plans:**
+  - sorting;
+  - order picking;
+  - packing;
+  - barcode scanning;
+  - restocking;
+  - quality inspection;
+  - machine operation;
+  - food preparation;
+  - equipment handling.
+
+**Progression rules (permanent)**
+- **Levels 1–10 stay easy and rewarding.** From Level 11, progression is more substantial.
+- **XP:** Level 11 to 12 needs **3,000 XP** (was 1,800).
+- **Removed completely:** the travel allowance, and the new-customer bonus ($50 and 25 XP).
+- **Pay:** fixed payments per job, balanced on the work, its difficulty and typical travel time.
+  Delivery driving is part of the job's pay. The quality tips stay.
+- **XP and cash are set independently.** XP is never worked out as a percentage of pay.
+- **Final numbers:** pay, XP and progression times are measured in playtests before the final
+  balance.
+- **Rolling six-level eligibility:** offers come only from the player's level and the five below it.
+  - For example: Level 5 gets 1–5, 11 gets 6–11, 20 gets 15–20, 60 gets 55–60.
+  - It's configurable and applies automatically as levels are added.
+  - Every window is checked for job variety, customers and multiplayer capacity.
+- **Gameplay assesses, without delaying the core work:**
+  - active assignments when a player levels up;
+  - older customer relationships;
+  - weighting toward newly unlocked jobs.
+
+**Player data**
+- **Order:** the Studio save copy is finished and verified before any version-6 code. Until Julie
+  approves the publication, the version-6 code runs only in Studio.
+- **Before any build with the new save format is published, it's demonstrated that:**
+  - existing saves migrate successfully;
+  - the original is protected if a migration fails;
+  - cash, XP, reputation, skills, inventory, equipment, vehicles, clothing and property are kept;
+  - no reward or possession is duplicated;
+  - repeated joins and server shutdowns are safe;
+  - a recovery procedure is documented and tested;
+  - rollback safeguards are in place.
+- **Also stated:**
+  - banked XP stays;
+  - the tester shortcut never overwrites real progress;
+  - **no new-format publication without Julie's explicit approval.**
+- **Before Julie's playtest:** once Level 11 is in, Gameplay tests the whole progression and jobs,
+  fixes what it finds and finalises the economy.
+
+**Names** (internal ids and saved keys stay where changing them is risky)
+- **Cedarbrook:** Brookhaven is renamed.
+- **Harvest Foods:** Keystone Foods is renamed (internally `Keystone`).
+- **Wallet:** the Bank app is renamed (internally `Bank`).
+
+Signs, branding, phone screens, introductions, Maps, configuration, plans and marketing are all
+updated.
+
+**Westbridge homes**
+- **The plan is approved:** 16 townhomes, 10 apartments in two buildings and 9 detached houses, 35
+  in all. The layouts, architecture, addresses, landscaping and World's four street adjustments stay
+  approved.
+- **Townhomes:** they grow to **19 × 32 to restore the en-suite**, subject to the measured prototype.
+- **Apartments:** stairs only, with no working lifts. They're finished properly, not left as
+  greyboxes.
+- **The detached house gets a refined floor plan:**
+  - a double bed with comfortable room in the main bedroom;
+  - a sofa, TV and coffee table in the living room;
+  - dining, preferably for four;
+  - a dedicated fridge place;
+  - **a functional dressing room**;
+  - the study, den, driveway and private garden kept.
+- **Prototypes first:** one of each type is built and measured before copies. If performance is a
+  problem, the prototypes and shared assets are optimised first.
+- **Owned homes keep their address, GPS directions, furniture, decorations and ownership across
+  servers.** Several players may own the same address, with no limit on how many homes are
+  available.
+- **Still under review:** prices, unlock levels, buying, renting and moving, with the housing
+  economy and ownership plan.
+
+**Interior Design: all seven decisions approved**
+1. **Interiors stay private** to their owners and authorised guests. **Homes with floor-to-ceiling
+   windows show the owner's real interior** to people looking in: their furniture, decorations,
+   finishes and Design Kits, never a generic stand-in.
+2. **Furniture:** each piece placed is bought separately, and stays owned and reusable.
+3. **Walls and floors:** Roblox's own materials, in custom colours.
+4. **Single beds:** one added to each of the three collections.
+5. **Paint and flooring:** bought with in-game cash, room by room.
+6. **The standard package:** standard walls and floors, a kitchen, a bathroom, laundry, lights and
+   blinds. Furniture moves with the player.
+7. **Design Kits:**
+   - preview before buying;
+   - switch between owned compatible kits for free;
+   - restore your own interior;
+   - several kits per compatible floor plan.
+
+**Requested:** a technical proposal on whose interior shows through a glass-front home when
+several players own the address, with distance-based loading and optimised assets.
+
+**Still under review:** more collections, the catalog expansion, premium designs and their prices.
+The three collections and their prices are unchanged.
+
+**Transportation & Logistics**
+- **Sedan A and SUV B are the approved designs.** Their final visual and performance results come
+  to Julie before they replace any displayed vehicle.
+- **localhost:34999:** the MCP permission is already configured. If the asset helper still fails, T&L
+  finds the real cause and reports what needs correcting. Julie isn't asked to configure it again.
+- **Kept:**
+  - interchangeable wheels;
+  - paint masks;
+  - future premium finishes;
+  - matching parked and drivable models;
+  - the performance targets;
+  - the commercial library;
+  - the forklift and pallet jack;
+  - the academy;
+  - Class B and Class A;
+  - fuel and fleet storage;
+  - transport careers.
+- **Reviewed at their milestones:** buying, prices, running costs, unlocks and courses.
+- **The referral scooter** stays in the backlog.
+
+**World**
+- **The Enterprise Center** goes to Julie for visual review when ready.
+- **Commitments kept:**
+  - three Maple Creek Trail bridges;
+  - the trail's connections and the link to the Commons;
+  - natural edge buffers;
+  - Downtown;
+  - the Business District;
+  - Cedarbrook's blueprint and roads;
+  - the trail's extension into Cedarbrook.
+- **The possible farmland near Hartwell Hardware and at the end of Westbridge is preserved.**
+  Nothing else is built there.
+- **Visual quality, environmental shadows and landscaping stay.** Performance problems are
+  investigated before any visual cut is proposed.
+
+**Fashion, QA and performance**
+- **Julie's phone tests on version 87:**
+  - Part R and R12;
+  - rejoining and reset;
+  - the Wardrobe's states;
+  - the bike;
+  - the Westbridge corrections;
+  - L1, L2 and the joining logs.
+- **Clothing rules:** clothing shows as equipped only when it's visible, and players can't buy
+  clothing they can't wear.
+- **On hold until the clothing system is verified:** the blazer trial and the catalog expansion.
+  Modern-avatar compatibility and 3D layered clothing come to Julie separately once Part R passes.
+- **Attributes:** the attribute issue isn't resolved by the clothing fix. Departments carry on, and
+  the remaining warnings are verified.
+- **Performance:**
+  - the repeat-route memory and frame-time baseline is completed;
+  - the mobile, multiplayer, persistence, security, commercial driving and warehouse clearance
+    checks stay open;
+  - **reliable phone measurements come before large numbers of new homes are copied.**
+
+**UI/UX & Phone**
+- The premium redesign continues, with the Wallet name.
+- With Gameplay, the travel allowance and bonus come out of call cards, Messages and earnings.
+- The phone reflects the new Level 11–12 progression, the eligibility rule, introductions and future
+  home and vehicle unlocks.
+- Ringtones, premium wallpapers and future customisation stay in the roadmap.
+
+**Portraits and creative assets**
+- **Maplewood's existing customer and resident portraits are approved for continued use** and
+  aren't replaced.
+- **Excluded:** any asset that was moderated or isn't cleared stays out.
+- **The 11 new Westbridge portraits** are assigned and checked in the game, matching the revised
+  Level 11–12 inventory and the Harvest Foods name.
+- **Tracked, including work done outside Claude's sessions:**
+  - new portraits;
+  - premium phone icons;
+  - wallpapers;
+  - seasonal assets;
+  - interior concepts;
+  - marketing art.
+
+**Business & Economy (Department 05)**
+- **Business ownership is a Level 30 launch requirement:** one reusable framework for every
+  profession.
+- **Status and proposed design:** [BUSINESS_FRAMEWORK_PLAN.md](../business/BUSINESS_FRAMEWORK_PLAN.md).
+  It covers:
+  - registration and licensing;
+  - startup costs and finances;
+  - contracts and recurring contracts;
+  - employees and wages;
+  - equipment and vehicles;
+  - managers;
+  - several locations.
+- **Not yet approved:** details, costs, automation and unlocks.
+
+**Marketing and launch**
+- The monetization and store-page proposals continue, with no unapproved Robux products or prices.
+- **Careers never need Robux.** Premium purchases are mainly lifestyle, personalisation and cosmetic.
+- **The launch requirements stay:**
+  - audience eligibility;
+  - ratings;
+  - data deletion;
+  - purchase verification;
+  - referral eligibility.
+
+  Roblox's current rules are checked before each launch action.
+- **No public launch is authorised.**
+
+**How progress is reported:** approved work → in development → done outside Studio → in Studio →
+tested → saved (version) → published to Grind Line Test → complete and verified.
+
+**Superseded on 2026-12-19 (kept below only as history):**
+- the travel allowance;
+- the new-customer bonus;
+- the earlier Level 11 job structure, with the commercial jobs at Level 11;
+- 1,800 XP from Level 11 to 12;
+- the names Brookhaven, Keystone Foods and Bank;
+- redoing Maplewood's portraits;
+- Residential's recommendations to keep the townhomes 19 × 30 and merge the dressing room.
+
 ### The direction (Confirmed)
 
 - **Milestones are reached by finishing, not by date.**
@@ -39,6 +289,9 @@ Every item below carries one of these labels:
 
 - **The jobs:** all 15 jobs in [LEVEL_11_JOB_INVENTORY.md](../gameplay/LEVEL_11_JOB_INVENTORY.md)
   are approved. Earnings and XP stay provisional until playtesting.
+  **Revised the same evening:** Level 11 keeps Maplewood's kinds of work at a larger scale, and the
+  specialised commercial jobs move to Level 12 (the directive above). Gameplay is reconciling the
+  list.
   - The warehouse sweep, pressure washing and exterior detailing must not be dropped.
 - **More service jobs:** Westbridge must not feel like a delivery simulator. Gameplay adds commercial
   service jobs wherever existing mechanics, equipment and workstations can be reused, assessing:
@@ -55,15 +308,15 @@ Every item below carries one of these labels:
 - **Job mix:** the incoming-call selection must stop deliveries dominating the general pool. It gives
   a balance of maintenance, cleaning, automotive, logistics and business work. Preferred work stays
   for players who choose logistics or another category.
-- **Economy, all subject to playtesting:**
-  - the $125 per minute work rate;
-  - delivery driving counted as paid work time;
-  - travel allowances from Maplewood, without paying the delivery leg twice;
+- **Economy, all subject to playtesting** (revised the same evening: see the directive above):
+  - fixed payments per job, with delivery driving part of the pay (the $125-a-minute rate is only a
+    starting point);
   - the existing quality-based tips;
-  - the one-time $50 and 25 XP bonus for each new customer;
   - Standard equipment compatibility and the existing Professional equipment benefits;
-  - the approved XP requirements.
-  - Allowances and bonuses must not be farmable by accepting and abandoning jobs.
+  - 3,000 XP from Level 11 to 12.
+  - ~~travel allowances from Maplewood~~ and ~~the one-time $50 and 25 XP new-customer bonus~~:
+    **removed completely** (Julie, 2026-12-19 evening).
+  - No reward may be farmable by accepting and abandoning jobs.
 - **Customers:** the names and roles are approved; names may change to match a portrait. The
   introduction system is approved, and missed or declined calls never stop a player meeting a new
   customer for good.
@@ -77,13 +330,14 @@ Every item below carries one of these labels:
 - **Save protection:** Studio's own save copy is approved, subject to verification. The migration,
   backup and recovery safeguards stay. **The new save format is not published until it's verified
   and Julie approves the publication.**
-- **Portraits (revised the same day):** after Roblox moderated one of the photorealistic library's
-  portraits, **Julie is having every customer and resident portrait redone.** Nothing on file is
-  uploaded or used. The Level 11 casting (names, roles, businesses) in
-  [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md) stands.
-  **Julie made the 11 Level 11 portraits, and they were uploaded on 2026-12-19 with no errors**
-  (ids in the register; Gameplay sets them in `Config/NPCs`). Customers are only ever Mr., Mrs. or
-  Ms. and a surname. Maplewood's residents are still to be redone by Julie.
+- **Portraits (final, 2026-12-19 evening):**
+  - **Maplewood's existing customer and resident portraits are approved** and stay. Nothing
+    replaces them.
+  - **Julie made the 11 Level 11 portraits,** and they were uploaded on 2026-12-19 with no errors.
+    The ids are in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md), and
+    Gameplay sets them in `Config/NPCs`.
+  - **Stays retired:** the photorealistic library, including the moderated asset.
+  - Customers are only ever Mr., Mrs. or Ms. and a surname.
 
 ### Westbridge homes (Confirmed 2026-12-19; approved to start immediately)
 
@@ -137,8 +391,9 @@ Every item below carries one of these labels:
 - **Version 86 published to Grind Line Test** by Julie (2026-12-19). Studio is open again, with a
   priority queue instead of dated slots (`next-coordinated-save.md`).
 - **The Studio save copy** is built and tested off Studio (Gameplay, branch `gameplay/level11`).
-- **The Level 11 contacts are cast** (names, roles, businesses). The 84-portrait library they were
-  cast from is retired: Julie is having all portraits redone.
+- **The Level 11 contacts are cast** (names, roles, businesses), and Julie's 11 portraits for them
+  are uploaded. The 84-portrait photorealistic library stays retired. Maplewood's own portraits stay
+  (Julie, 2026-12-19 evening).
 - **The floating bicycle (Q-T6) is fixed and tested in Studio** (T&L, a3cc09c):
   - the bike parks only on ground near the rider's feet, never on a vehicle;
   - there's no Ride or Retrieve while seated;
@@ -157,10 +412,13 @@ Every item below carries one of these labels:
 ### Resolved: asset uploads paused (2026-12-19)
 
 **Cleared the same day:** Julie's account is clear, and uploads have resumed for every department.
-**Julie's rule:** every customer and resident portrait is being redone. **None of the portraits on
-file is uploaded or used:** not `customers/`, `customers/New Customers/` or
-`customers/Portrait Uploads/`. The 7 that were uploaded aren't used either. Until the new set
-exists, the phone shows initials. The record of what happened:
+**Julie's rule (final, 2026-12-19 evening):**
+- **Used:** Maplewood's existing portraits, already in the game, and Julie's 11 new Level 11
+  portraits.
+- **Not used:** the photorealistic library (`customers/Portrait Uploads/` and the 7 uploaded from
+  it, including the moderated one).
+
+The record of what happened:
 
 - **What happened:** while uploading the 11 portraits, 7 went through. Then Roblox refused the rest
   with HTTP 403 "User is moderated", so Julie's account picked up a moderation action partway
@@ -186,8 +444,10 @@ exists, the phone shows initials. The record of what happened:
 | The Studio save copy in Studio, verified | Gameplay | **Built and tested** on the branch; goes in first. Studio's API access is off (Julie's setting), so no Studio play can touch a real save; it's checked on its in-memory path now (Executive Development's call, 2026-12-19). The copy-from-real-save check comes before any version-6 publication, and Julie decides then how it's run |
 | The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check. **Gated to run only in Studio** until Julie approves the version-6 publication, so a Grind Line Test publication in the meantime stays on the current save format |
 | Westbridge's district entry (D1) | World | **Published** (version 87) |
-| Calls (D2): travel and bonus lines | Gameplay, Dept 12 | **The call card's fields are built** on the branch; the code that fills them comes next |
-| The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
+| Calls (D2): the call card | Gameplay, Dept 12 | **Revised 2026-12-19 (evening):** the travel and bonus lines come out (both removed completely); the card shows the fixed pay |
+| The reconciled Level 11 and Level 12 job list | Gameplay | Gameplay is sending it (the inventory says 15, the branch has 16) |
+| The job sites and markers for Level 11's jobs, then Level 12's | Gameplay | The reconciled list |
+| 3,000 XP from Level 11 to 12, and the rolling six-level eligibility | Gameplay, Dept 12 | Confirmed 2026-12-19 (evening) |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
 | Contacts for the Westbridge customers | Gameplay, Dept 12 | The 11 portraits are uploaded (ids in the register); Gameplay sets them at its Studio turn |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
@@ -200,7 +460,7 @@ exists, the phone shows initials. The record of what happened:
 | The Enterprise Center | The name "Westbridge Enterprise Center"; the turning circle at the boulevard's end (56 across, as in the plan since 9825c39; the first-drawn 48 fails the van's clearance); the future hotel's west wall at x 72; registration and licensing at the Center (site 25 keeps the business bank and co-working) | World |
 | A tester-only shortcut to start at Level 10 or 11 in Grind Line Test | Yes, never touching real progress; built with Level 11 | Gameplay |
 | Movement validation's timing | After the private playtests, before Level 11 goes public | Gameplay (later) |
-| Westbridge's four Maps places | As proposed; Brookhaven hidden until built | World, Dept 12 |
+| Westbridge's four Maps places | As proposed; Cedarbrook hidden until built | World, Dept 12 |
 | The Business District | Outer walls now, without waiting for Business Development | World |
 
 **Interior Design** started its session on 2026-12-19 (`local_2b6cfa43`): first, the swappable-interior
@@ -281,40 +541,37 @@ standards agreed with Residential.
 
 ### Ready for Julie's decision now
 
-**Interior Design's seven decisions** (from the swappable-interior standard, agreed with
-Residential in 6594960; details in [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md)
-section 7). No interior is built until they're decided. The recommendation for each is to approve:
+**Decided 2026-12-19 (evening), in Julie's directive above:**
+- Interior Design's seven decisions: all approved, with the glass-front homes showing the owner's
+  real interior.
+- Residential's two:
+  - the townhome grows to 19 × 32 to restore its en-suite, subject to the prototype;
+  - the detached house keeps a functional dressing room and a double bed in a refined plan (not the
+    recommended merge).
 
-| # | Decision | Recommendation |
-|---|---|---|
-| 1 | Where a home's inside is drawn | Only on the owner's own screen; others see closed blinds |
-| 2 | A second bed for a second bedroom | Buy each piece you place (the alternative: one purchase covers every room) |
-| 3 | Walls and floors in Roblox's own materials, any colour | Approve (no uploads needed) |
-| 4 | A new single bed in all three collections, for the townhome's third bedroom | Approve |
-| 5 | Paint and flooring for cash, chosen per room | Approve |
-| 6 | A new home comes with plain walls and floors, a kitchen, a bathroom, laundry, lights and blinds; your furniture moves with you | Approve |
-| 7 | Design Kits: one per home type, preview first, switch free, back to your own design in one tap | Approve |
-
-**Residential's two decisions** (floor plans:
-[picture 32](westbridge/32-residential-floor-plans.svg); the courtyard:
-[picture 30](westbridge/30-residential-site-plan.svg)). The first home of each type is built and
-measured as recommended either way. The copies wait on the answers.
-
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| 8 | The townhome's en-suite (the real staircase took its room) | **A:** stay 19 × 30: three bedrooms, one bathroom with laundry, a WC downstairs; the courtyard stays 34 wide, with 6-deep front gardens. **B:** grow to 19 × 32 and get the en-suite back; the courtyard narrows to about 30 and the gardens to 5 | **A**: it keeps the courtyard and gardens Julie asked for; a bathroom plus a WC is normal for this size |
-| 9 | The small home's dressing room | **A:** join it to the upstairs bathroom (11 × 8.6); bedroom 1 takes the double bed with room to walk, but has no space for a wardrobe beside it. **B:** keep it, opening from bedroom 1; then bedroom 1 only fits a single bed. **C:** keep it, opening from the bathroom; then the bathroom gets a shower, not a bath | **A** (already in the plan) |
+**Coming to Julie when ready (nothing to decide yet):**
+- **The Enterprise Center,** for visual review (World).
+- **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
+  vehicle (T&L).
+- **The glass-front interior proposal:** whose interior shows when several players own the address
+  (Interior Design).
+- **The detached house's refined floor plan and the 19 × 32 townhome's measurements** (Residential).
+- **The reconciled Level 11 and Level 12 job list,** and Gameplay's notes on eligibility (Gameplay).
+- **Modern avatars and 3D layered clothing,** once Part R passes (Fashion).
+- **Business & Economy's framework plan** (seven decisions, none urgent):
+  [BUSINESS_FRAMEWORK_PLAN.md](../business/BUSINESS_FRAMEWORK_PLAN.md).
+- **Also:**
+  - the edge buffer (World's packet);
+  - the Cedarbrook blueprint;
+  - Downtown's businesses;
+  - Marketing's launch decisions;
+  - the final looks of Economy Motors, Auto Service, Junction and Town Hall.
 
 **Approved 2026-12-19:** the Enterprise Center's concept
 ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower
-between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. All its
-decisions are now answered, and World builds it. **Also chosen 2026-12-19:** Sedan A and SUV B for the
-vehicle library (T&L, 6532046). T&L builds them in Studio after Fashion's clothing turn. The paint
-masks need Studio's assistant allowlist to accept the asset helper again, which is Julie's setting.
-
-Coming when ready: the edge buffer (World's packet), the
-Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
-Economy Motors, Auto Service, Junction and Town Hall.
+between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. World
+has built it (version 87). **Also approved:** Sedan A and SUV B as the library's designs (T&L,
+6532046; built in the library in version 87, with their paint masks uploaded).
 
 ## 1. Public launch (Confirmed)
 
@@ -336,15 +593,15 @@ Economy Motors, Auto Service, Junction and Town Hall.
 |---|---|---|---|
 | Maplewood | 1–10 | Neighborhood Hustler | **Built** (Milestones 1–7) |
 | Westbridge | 11–20 | Independent Entrepreneur | **Confirmed** district; design **Proposed** |
-| Brookhaven | 21–30 | Established Business Owner | **Confirmed** district (single word, like Maplewood and Westbridge); design **Proposed** |
+| Cedarbrook | 21–30 | Established Business Owner | **Confirmed** district (single word, like Maplewood and Westbridge); design **Proposed** |
 | Belmont | not set | possibly corporate wealth and sophisticated business | **Confirmed** reserved name; identity **Documentation only** |
 | Rosewood Hills | not set | possibly exclusive estates and elite wealth | **Confirmed** reserved name; identity **Documentation only** |
 
 Don't give Belmont or Rosewood Hills level ranges yet.
 
 **Maple Creek Valley** (recorded 2026-12-17; a planning consideration only): a future agricultural
-district between Westbridge and Brookhaven, with farms, a dairy, plant nurseries, greenhouses,
-agricultural equipment, and farmland to buy or lease. It would supply Westbridge Produce, Keystone
+district between Westbridge and Cedarbrook, with farms, a dairy, plant nurseries, greenhouses,
+agricultural equipment, and farmland to buy or lease. It would supply Westbridge Produce, Harvest
 Foods, restaurants, catering, florists and landscaping businesses. **No land is set aside and
 nothing is built until you review the wider world map.** No level range yet.
 **Julie, 2026-12-19:** the land for a proposed farming operation **near Hartwell Hardware and the
@@ -431,7 +688,7 @@ built). Its cargo and route design is for any vehicle, not only bicycles.
 **Still open before launch (kept documented through Westbridge construction):** movement validation (security, SECURITY_REVIEW.md section 4; Server Authority stays off); persistence and shutdown checks (O8, O9) and the accumulated-XP save update; multiplayer checks (B3, O6, O15); Maplewood phone performance (B1). See [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md) section 9.
 - **Where:** north of Maplewood on Maple Ave's line, 1,200 × 940 studs, entered over Maple Creek by Westbridge Bridge.
 - **Areas:** Westbridge Commons at the gateway, Commerce Park (the first Level 11 work), Motor Row, Downtown Westbridge, the Business District and Westbridge Residential.
-- **Brookhaven** is reserved to the east.
+- **Cedarbrook** is reserved to the east.
 - **Homes** are built for interchangeable premium interiors.
 - No construction before you approve the layout.
 
@@ -439,6 +696,8 @@ The commercial district. Players get there through the relationships they alread
 own customers introduce the bigger work. It isn't a separate pile of new jobs.
 
 ### Level 11: commercial pickups and deliveries from Maplewood's businesses
+
+**Superseded 2026-12-19 (evening):** these supplier pickups and business deliveries are now Level 12's commercial services. Level 11 is Maplewood's kinds of work at a larger scale (the directive in section 0).
 
 | Business | Who asks | Examples |
 |---|---|---|
@@ -475,6 +734,8 @@ commercial transport worth buying.
 Once Motor Row is approved, **gameplay and world construction go ahead side by side.** Each level is
 developed, playtested and approved before the next one starts.
 
+**Revised 2026-12-19 (evening):** Level 11 and Level 12 are now as in the directive in section 0. The specialised commercial jobs are Level 12's, and the systems listed under Level 12 below stay in the roadmap, with their order and unlocks reviewed with their plans.
+
 - **Level 11, Commercial Services.** Maplewood's systems at commercial scale:
   - the work: sweeping, mowing, garden clean-up, grounds clean-up, leaf blowing, window cleaning,
     pressure washing, vehicle washing, interior cleaning, fence painting;
@@ -505,7 +766,7 @@ developed, playtested and approved before the next one starts.
 The seven businesses (Economy Motors, Premier Automotive, Westbridge Commercial Motors, Westbridge
 Auto Service, Precision Auto Spa, Motor Row Collision & Recovery, the Westbridge Travel Center),
 with the strip east of the Loop for Commercial Motors and the Spa. No rental center.
-- The Brookhaven reserve, the Commons, every existing tree and the Commerce Way extension corridor
+- The Cedarbrook reserve, the Commons, every existing tree and the Commerce Way extension corridor
   are kept.
 - The Travel Center has **7 truck parking lanes and 2 diesel lanes**.
 - Commercial Motors shows one of each kind of commercial vehicle.
@@ -540,7 +801,7 @@ The plan: [MOTOR_ROW_PLAN.md](MOTOR_ROW_PLAN.md).
 | **A commercial fleet yard** | storage for player-owned trucks and trailers: gated truck and trailer parking, trucking company offices, fleet spaces to rent, security lighting, dispatch | **reserved** north of Commerce Way on the Loop's east side (99 × 238); surveyed and kept free, **not built yet** |
 | **A future freight terminal** | staging for loading, unloading and dispatch | at a district's edge (section 8, transportation careers) |
 
-More truck parking near Brookhaven and other towns comes later. **Vehicle storage** (Proposed): with
+More truck parking near Cedarbrook and other towns comes later. **Vehicle storage** (Proposed): with
 36 players a server can't show every owned vehicle, so vehicles and inactive fleets wait in storage
 and only the one a player takes out appears (VEHICLE_LIBRARY.md section 5). The design and its limits
 need your approval.
@@ -564,7 +825,7 @@ The vehicle side of this is in [VEHICLE_LIBRARY.md](VEHICLE_LIBRARY.md) section 
 
 ### A connected world (Proposed)
 
-Maplewood, Westbridge and Brookhaven should join up, with players travelling between them by their
+Maplewood, Westbridge and Cedarbrook should join up, with players travelling between them by their
 own transport, as far as technical limits and performance allow. The plan includes:
 - connected roads, sidewalks and bicycle-friendly routes;
 - district entrance signs and landscaped transitions;
@@ -662,7 +923,7 @@ each change to an approved building is reported to you first and made only with 
   the minor corrections (walkways, staging, equipment parking) and the larger changes approved
   2026-12-18, saved in Grind Line Test version 58.
   - Produce's racks re-laid with two 15.5 aisles.
-  - Keystone's top rack level taken off, and its cold store raised inside the approved building.
+  - Harvest's top rack level taken off, and its cold store raised inside the approved building.
   - Star Laundry's outgoing docks worked by pallet jack, its forklift parked between docks 2 and 3;
     the hand-wash door moved.
   - Sawyer's rack 2 removed, all its stock kept.
@@ -673,7 +934,7 @@ each change to an approved building is reported to you first and made only with 
     lights added; every warehouse view draws less than at its last reading (PerfViews,
     2026-12-18).
   - Kept for gameplay testing ([MASTER_TEST_CHECKLIST.md](../gameplay/MASTER_TEST_CHECKLIST.md),
-    Q-F): Keystone's cold-store aisles, Sawyer's rack 1 and drywall stack, Star Laundry's jack at
+    Q-F): Harvest's cold-store aisles, Sawyer's rack 1 and drywall stack, Star Laundry's jack at
     the wrapper.
 
 **Approved for exploration (2026-12-17), not built:** tight steering, a slow precision-driving
@@ -692,7 +953,7 @@ real forklift experience to finish an assignment.
 "Vocational training and certification").
 
 **One training system for every warehouse** (confirmed 2026-12-16): the same course and credential
-unlock the forklift at WB Produce, Keystone Foods and every later Commerce Park warehouse. No
+unlock the forklift at WB Produce, Harvest Foods and every later Commerce Park warehouse. No
 business gets a training system of its own.
 
 ### Linen and laundry partnership (Confirmed 2026-12-16; documentation only, not built)
@@ -853,7 +1114,7 @@ changes, approved), [16-transport-academy-yard.svg](westbridge/16-transport-acad
 - **Unchanged:** one forklift course and one Certified Forklift Operator credential; no new
   gameplay; pay, XP, Maplewood and Server Authority as they are.
 
-## 7. Brookhaven, levels 21–30 (Proposed)
+## 7. Cedarbrook, levels 21–30 (Proposed)
 
 The third district, and the last one needed for the public launch.
 - **Mood:** prosperity, established business ownership and better-paying customers. It's clearly
@@ -877,7 +1138,7 @@ The third district, and the last one needed for the public launch.
     management;
   - high-value deliveries and recurring residential contracts.
 - **Maple Creek Trail extension (Confirmed requirement, added 2026-12-16; not built yet):** extend
-  Maple Creek Trail from Westbridge into Brookhaven, creating a continuous scenic recreational
+  Maple Creek Trail from Westbridge into Cedarbrook, creating a continuous scenic recreational
   cycling and pedestrian network. The trail passes through:
   - parks and greenbelts;
   - lakes and waterfronts;
@@ -890,7 +1151,7 @@ The third district, and the last one needed for the public launch.
   dark-walnut posts with gabled caps; the dark green board with cream lettering mounted between
   them; TECHNIQUES.md). **Connection point reserved in Westbridge:** the trail's east end (x 580,
   z −335 to −327, on the greenbelt south of Maple Creek) heads straight east along the creek toward
-  the Brookhaven reserve (x 760 onward). The strip from x 580 to 760 along the creek is kept free of
+  the Cedarbrook reserve (x 760 onward). The strip from x 580 to 760 along the creek is kept free of
   buildings, and the trail's west end (x −580) is kept open the same way for later districts.
 - **The architectural reference for its luxury commercial buildings (Confirmed, the user's
   direction 2026-12-18):** Premier Automotive on Motor Row (MOTOR_ROW_PLAN.md, Step 7; built in
@@ -898,11 +1159,11 @@ The third district, and the last one needed for the public launch.
   white roof blade over a shadow gap, the low black granite monument sign, the quiet planting round
   a single red maple, and inside, polished stone, walnut, warm light that casts no shadows, and a
   lounge apart from the sales floor. Its lit display plinth and turntable podium are in the shared
-  library for Brookhaven's dealerships and premium shops.
+  library for Cedarbrook's dealerships and premium shops.
 
-| Level | Major opportunity (Proposed; set in Brookhaven's own design plan) |
+| Level | Major opportunity (Proposed; set in Cedarbrook's own design plan) |
 |---|---|
-| 21 | Brookhaven access |
+| 21 | Cedarbrook access |
 | 22 | Premium property maintenance |
 | 23 | Luxury automotive detailing |
 | 24 | Private event service contracts |
@@ -917,8 +1178,8 @@ The third district, and the last one needed for the public launch.
 1. A basic Maplewood studio.
 2. Working for neighborhood customers.
 3. A business in Westbridge.
-4. Servicing premium Brookhaven properties.
-5. Eventually a better home in Brookhaven itself.
+4. Servicing premium Cedarbrook properties.
+5. Eventually a better home in Cedarbrook itself.
 
 **Decided 2026-12-13:** home invitations and visits come with **private property**, as a benefit
 of owning it. The starter apartment stays personal: furniture and decoration only. The saved design
@@ -998,6 +1259,8 @@ vocational training, including:
 
 ### Business ownership (Confirmed as a launch requirement; design Proposed)
 
+**Department 05's status and proposed framework (2026-12-19):** [BUSINESS_FRAMEWORK_PLAN.md](../business/BUSINESS_FRAMEWORK_PLAN.md).
+
 - **First businesses** grow out of work already done:
   - landscaping;
   - residential and commercial cleaning;
@@ -1045,7 +1308,7 @@ What's already planned for it (documentation only, nothing built):
   doesn't grow for them.
 - **Routes between towns are planned for the 53-ft highway rig.** Highway rigs end at a freight
   terminal at a district's edge, and pups, box trucks and vans make the trips into town, so no
-  district has to be rebuilt. The Eastgate Connector and Brookhaven Road are designed for it from
+  district has to be rebuilt. The Eastgate Connector and Cedarbrook Road are designed for it from
   the start.
 - **Site 10's cross-dock** is already planned as the natural home for a player's courier business; its
   docks should face an off-street truck court (TRANSPORT_ACADEMY_PLAN.md section 4).
@@ -1088,7 +1351,7 @@ Complete, professionally coordinated interiors, sold for **Robux only**. Nothing
 - **Owned for good:** a purchased collection is permanently owned. It can be reapplied, or switched with another owned collection, at no extra charge.
 - **Where:** a **Design Collections** section in the future Home app.
 - **Cash options stay.** The cash furniture and decorating options (HOME_CATALOG.md) remain. Premium collections are cosmetic only: no career or financial advantage.
-- **Architecture:** Westbridge and Brookhaven homes must be built so a complete interior can be swapped in. That means named furniture spots per room, paintable wall and floor surfaces, and kitchen and bathroom fixtures that can be exchanged. Maplewood's homes would need the same before they get collections.
+- **Architecture:** Westbridge and Cedarbrook homes must be built so a complete interior can be swapped in. That means named furniture spots per room, paintable wall and floor surfaces, and kitchen and bathroom fixtures that can be exchanged. Maplewood's homes would need the same before they get collections.
 - **Fits the Robux framework** ([ROBUX_FRAMEWORK.md](../gameplay/ROBUX_FRAMEWORK.md)): cosmetic, shows exactly what you get, the cash route stays, and nothing owned is taken away. Each purchase is recorded once in the save, so switching back costs nothing and a restored save keeps it.
 - **Needs approval:** pricing and each individual design collection.
 
@@ -1218,17 +1481,17 @@ Several sessions share one Studio and one repository. So that no one's work is o
 | 9 | Professional skills and career foundation | Development complete and approved 2026-12-13 ([MILESTONE_9_CLOSEOUT.md](../gameplay/MILESTONE_9_CLOSEOUT.md)); Studio tests with one and two players passed; published-game, phone and second-player wall checks open: skill levels 1 to 10 (recognition only, extensible past 10), free Training Center courses, permanent certifications, career guidance, a reusable center architecture for Westbridge; advanced assignments deferred to Westbridge. Done: 9.1 skill levels, 9.2 Training Center courses, 9.3 the Certification Office, 9.4 career guidance and the reusable center architecture, 9.5 testing and closeout ([MILESTONE_9_PLAN.md](../gameplay/MILESTONE_9_PLAN.md)) |
 | 10 | Economic balancing and retention review | Approved with revisions 2026-12-13 ([MILESTONE_10_PLAN.md](../gameplay/MILESTONE_10_PLAN.md)): measure real play first; the 1,345 XP curve, payouts and prices unchanged; course focus, Featured Skill of the Day and Weekly Goals approved; Welcome Back and Preferred Work to be proposed; the Westbridge economic framework. **Approved as development complete 2026-12-13** ([MILESTONE_10_CLOSEOUT.md](../gameplay/MILESTONE_10_CLOSEOUT.md)): 10.1 analytics and the economy model, 10.2 course focus, 10.3 Featured Skill of the Day, 10.4 Weekly Goals, 10.5 the Westbridge economic framework (`Config/Economy`, no gameplay), the Robux framework and the security review, 10.6 testing (one and two players in Studio passed; the two-player event check is an accepted limitation; published-game and phone checks open). Welcome Back deferred until after Westbridge; Preferred Work approved and built (about 50% of eligible calls, a course first) |
 | 11 | **Maplewood Internal Readiness** (was "Launch preparation"): movement validation, streaming, performance, persistence and the district and vehicle architecture, before Westbridge | Approved 2026-12-13. **Closeout approved 2026-12-15** ([MILESTONE_11_CLOSEOUT.md](../gameplay/MILESTONE_11_CLOSEOUT.md)): Server Authority off (movement pull-back, bug B2), new stable Maplewood baseline (place version 527). Phone performance, multiplayer, persistence and shutdown checks are still open |
-| 12.1 | **Westbridge Master Blueprint**: planning only, no construction | **Approved 2026-12-15** ([WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md)): north of Maplewood, 1,200 × 940 (subject to greybox testing), skyline moved behind Westbridge, Maple Creek and the bridge, the six districts, Brookhaven east, the west kept for Belmont and Rosewood Hills, all street names |
+| 12.1 | **Westbridge Master Blueprint**: planning only, no construction | **Approved 2026-12-15** ([WESTBRIDGE_MASTER_BLUEPRINT.md](WESTBRIDGE_MASTER_BLUEPRINT.md)): north of Maplewood, 1,200 × 940 (subject to greybox testing), skyline moved behind Westbridge, Maple Creek and the bridge, the six districts, Cedarbrook east, the west kept for Belmont and Rosewood Hills, all street names |
 | 12.2 | **Westbridge Greybox**: roads, sidewalks, bike lanes, creek, bridge, district boundaries and 30 numbered sites as simple blocks, in the testing copy (Grind Line Test) only | **Approved 2026-12-15** ([WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md)): layout, Gateway Drive move, Enterprise Center landmark, Bridge Square, Commons Lake and loop, the six moved trees, all names, 1,200 × 940. The 30-site inventory is provisional (each building reviewed in its phase). Phone performance stays open until measured. Streaming test run in Studio 2026-12-15 (Grind Line Test only). On the phone, today's setting A (3,000 / 3,000) beat setting C (400 / 800): about 5–8% less memory, shorter frames, no freezes. **Setting A approved and kept; investigation closed; stand-ins removed; clean greybox saved as Grind Line Test version 20** ([WESTBRIDGE_STREAMING_TEST.md](WESTBRIDGE_STREAMING_TEST.md)) |
-| 12.3 | **Westbridge Commons and Commerce Park construction plan**: buildings, interiors, Level 11 work, pay, XP, travel allowances and customer introductions | **Approved with conditions 2026-12-15** ([MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)). Each business gets its own architectural identity. **Produce Distribution is the first commercial benchmark**, with screenshots for your approval before the other commercial buildings. The Commons infrastructure and the benchmark start once the streaming results are accepted. Level 11 economy: XP thresholds and the accumulated-XP rule approved; **$125 per work minute (job pay about $190–500) provisionally approved**, aiming at about 50% more an hour than average Maplewood play; individual payments are final after the real Creator Hub job times ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)). The clothing wholesaler, bicycle parts supplier and printer are kept on new sites 33–35 |
+| 12.3 | **Westbridge Commons and Commerce Park construction plan**: buildings, interiors, Level 11 work, pay, XP, travel allowances and customer introductions | (The travel allowance was removed on 2026-12-19, and the commercial jobs moved to Level 12.) **Approved with conditions 2026-12-15** ([MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md)). Each business gets its own architectural identity. **Produce Distribution is the first commercial benchmark**, with screenshots for your approval before the other commercial buildings. The Commons infrastructure and the benchmark start once the streaming results are accepted. Level 11 economy: XP thresholds and the accumulated-XP rule approved; **$125 per work minute (job pay about $190–500) provisionally approved**, aiming at about 50% more an hour than average Maplewood play; individual payments are final after the real Creator Hub job times ([WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md)). The clothing wholesaler, bicycle parts supplier and printer are kept on new sites 33–35 |
 | 12.3a | Westbridge Commons infrastructure | Built (Grind Line Test version 21): lake, cycling loop, event lawn and bandstand, club plaza, paths, planting, crosswalks, Town Hall. Three weeping willows added at the lake after the review (version 24). **Version 25:** the lake reshaped inside the same basin (curved corners, points and coves), reeds and grasses along about 35% of the shore, muted blue-green water with fainter ripples (for review) |
 | 12.3b | Westbridge Bridge and entrance | Built (version 22). After the 12.3 review (version 24): the bridge kept as approved; the creek banks planted with purple, white and pink drifts, grasses and rocks; eight willows on the creek's north bank; the bridge median paved in dressed stone; street lamps dark iron, with bronze kept for the bridge alone; smoother, less cracked asphalt; water option 2 with a softer ripple; the Maple Creek Trail sign rebuilt as the **recreational trail-sign standard**. **Version 25 (for review):** the creek reshaped with gentle bends and varying width, grass clusters along about 35% of the banks, trees on both sides with open spaces, a landscaped buffer before Commerce Park, muted blue-green water; the trail curves with the creek; roads in the approved warm charcoal asphalt |
 | 12.3c | Commerce Park infrastructure (roads, Service Road, aprons, parking) | Built (version 23); roads widened for trucks; neutral grey aprons and painted accessible stalls after the review. Room for future traffic lights and turning lanes checked and reserved without road rebuilding (UPGRADE_BACKLOG.md) |
 | 12.3d | Produce Distribution: the detailed commercial benchmark (exterior, signage, docks, accessible interior, landscaping, pickup area) | **Approved 2026-12-16 as WB Produce** (version 24): architecture, branding (green with the red apple), grey concrete loading area, solid concrete dock face, courier and bicycle pickup entrance, numbered bays, dock seals, signals, safety rails and bollards. The quality benchmark for Commerce Park; **every later business gets its own name, architecture, branding and colours**. **Interior approved 2026-12-16**, then refined: grey industrial concrete floor, printed produce cartons on slatted pallets, the shared forklift and pallet jack (to become operational later, section 6), a hanging RECEPTION sign, and the forklift parked in a marked bay. Aisles, staging lanes and docks checked against the warehouse standard. The Enterprise Center's training annex was reserved as site 16a (section 8); released 2026-12-16 for the Transportation & Logistics Academy (site 36) |
-| 12.3f | The other seven Commerce Park buildings | Creek, trail and lake approved 2026-12-16. **Keystone Foods** (site 31, wholesale food distribution) built in versions 26–28 and **approved 2026-12-16** as the quality benchmark: charcoal ribbed-metal warehouse on a red brick base, navy band with a gold keystone, sawtooth roof, two-storey brick office block with will call, four docks (one for cold goods) and a fleet door, freezer and cooler, racking with aisles 13 wide, finished offices upstairs, aisle signs for order picking, 1,595 parts and 26 lights. **Brightwater Linen** (site 32, linen rental, supply and distribution) built in version 29 and **approved as built 2026-12-16**: white precast panels, a silver barrel-vault roof with teal arches and skylights, a loading court with three docks (soiled in, clean out) and a van door, linen racking with aisle signs, a two-storey glass entrance, 1,284 parts and 28 lights. No washing at Brightwater: site 6, the commercial laundry, processes its linen (section 6, "Linen and laundry partnership"). **Star Laundry** (site 6, the commercial laundry processing plant, Brightwater's partner) built in version 30 and **approved and complete 2026-12-16** (approval checks for clearance, clean/soiled separation, the transfer runs and station labels in version 31; the steam approved and culled beyond 300 studs): a buff-brick daylight factory with cobalt steel windows, a clerestory monitor and steam stacks, a red-star brand and a vertical LAUNDRY blade sign; three docks (soiled in, clean out) and a linen transfer door facing Brightwater; a barrier wall between the soiled and clean sides with four pass-through washers, five dryers, a flatwork ironer, folding and packing; a two-storey front office with the drop-off counter; 1,609 parts and 24 lights. **The Copper Spoon Catering Co.** (site 7, an upscale catering company rather than another warehouse): concept approved 2026-12-16 and built in version 32; the architecture, exterior, landscaping, identity and copper roof approved as built, and your refinements made in versions 34–36 and your final corrections in versions 37–38, **approved and complete 2026-12-16** (version 38, tag `checkpoint-12-3-copper-spoon-approved`; the visual quality benchmark for Westbridge's hospitality businesses; the approved place setting at all 14 places, its five tableware models shared for future restaurants, hospitality businesses and event venues; the final corrections: one trial place setting with new generated stemware and cutlery, shown before it is copied; the dinnerware display on separate stands; upholstered conference chairs, a framed screen and menu samples in the meeting room; lockers with doors, neutral flooring, a new table and bench and a compact kitchenette in the staff room. The refinements: the van's livery on both sides, the tasting room's place settings and plated dishes, the event studio's ivory wall and raised cakes, plain and decorated cakes and cupcakes ready for the future baking jobs, the truck turning paths, the meeting room and staff room aisles): an ivory limestone front house under a copper mansard (the tasting room, lobby, event design studio and offices upstairs) and a charcoal-brick kitchen hall (the pastry kitchen with cake and cupcake decorating stations, plating, dispatch, the main kitchen with one cooking island, the dish room, stores and receiving), a covered van court with a catering van in its livery, the terrace, dogwoods, bay trees and herb garden; the accessible parking space moved opposite the entrance; every workstation labelled, with timers on the equipment that runs by itself; 2,435 parts (424 of them the two dogwoods) and 17 lights; the dogwoods and landscaping kept until the district-wide performance pass; the phone test outstanding. **Sawyer Lumber & Building Supply** (site 9, the builders' merchant): concept approved 2026-12-16 (name, branding, Roboto Condensed Bold, colours, architecture, site layout and landscaping), built in version 39, **approved and complete 2026-12-16** (version 40, tag `checkpoint-12-3-sawyer-approved`): a cedar-clad showroom and warehouse on a split-face block base under a slate roof, the timber shed over a one-way drive-through lane for pickups with trailers, two docks in a truck well off the Service Road, the outdoor yard with the landscaping bays; plumbing, electrical, building materials and contractor supplies each with recognizable products, the contractor counter with a reusable Today's Orders whiteboard, the equipment rental counter, pallet racking and staging lanes; your refinement pass (the sign visible from Commerce Way, the box truck level on its pad, the forklift setback at the racks, drywall and insulation stacks, natural heaps with a reddish wood-chip mulch) and final text fixes on the packaging; vehicle, trailer, overhead and forklift clearances checked (the 30- and 35-long box trucks use dock 2); its trade products, loose-material piles, textures and the whiteboard saved as shared assets for the construction, electrical, plumbing, landscaping and property-maintenance work to come (ASSET_LIBRARY.md); 1,865 parts and 15 lights, none casting a shadow; the phone test outstanding. **Lettering draw distances** (approved 2026-12-16) set across Westbridge in version 42: every sign's lettering stops drawing once it's about 2 pixels tall, too small to read, and the business names and big signs keep no limit; 2,767 → 2,627 draw calls across the fixed views, memory unchanged (tag `checkpoint-12-3-sign-distances`). **Lakeside Event Rentals** (site 8, event equipment rental): concept approved 2026-12-17 (pictures 18–19), built in version 43, finished and corrected in versions 45 and 46, **approved as built 2026-12-17** (version 46, tag `checkpoint-12-3-lakeside-approved`): a ribbed warehouse with a plum parapet and a warm-white front block under a marquee canopy; the wedding, celebration and corporate displays, the fabric samples wall, reception, will-call and the upstairs planning studio; three docks, the van door, staging lanes, returns and washing (Brightwater's linen pickup), tent care, repairs and racks; the box truck and van in its livery. Your final corrections: the stair rebuilt with handrails and glass guards, now with the **shared stair builder** for every future building (`Stairs.luau`); softer light on the wedding display and the planning studio; the staged kit moved off the dock plates and the forklift parked clear of the repair bench. Final approval: the front maple at 70% so the whole sign shows from both directions; the wedding display's smooth ivory tablecloth kept and a smooth black added for corporate events and evening celebrations, both saved as the kit's linen options. Its 30 event pieces and 8 complete event setups are saved for every town (ASSET_LIBRARY.md). Texture memory rose 200 → 258 MB (Studio), from the finishing pass's new generated pieces and photographs (recorded; no optimisation pass now); the "Removed invalid attribute" warnings are builder notes only, on the technical cleanup list. Version history: 43 built, 44 not either building session's save, 45 the joint save with the academy, 46 approved. The phone test is outstanding. **Junction Freight & Parcel** (site 10, commercial logistics and warehousing): concept approved for construction 2026-12-17 (pictures 20–21) with operational requirements, **built in version 48 for your review** (tag `checkpoint-12-3-junction`). It is the regional freight and parcel hub: a steel-grey ribbed hub with a red parapet band and a two-storey glass office, a 96-deep truck court with four docks (1–2 inbound, 3–4 outbound) with levelers, bumpers, seals, chocks and signal lights, and separate truck and courier entrances. The ground floor is a distribution hub: the public parcel counter, receiving and inspection, the induction conveyor and sorter, ten destination lanes (Motor Row included, two spare for Brookhaven, Wellington and Crownridge), high racks, the pallet cross-dock, courier bays A–C, the drivers' check-in, an exception area and a WC. Upstairs are the control room over the sort floor, the manager's office, breakroom, training room, WC and lift, with the shared stair builder. Junction's own fleet is parked in its livery. Checked before and as built: every dock with its neighbours occupied, the strip shared with Sawyer, 23 of 23 forklift movements, and a real character through every route and up the drivers' steps. 2,320 parts and 16 lights, none casting a shadow; its reusable equipment is saved to the asset library. No gameplay. The phone test is outstanding. Found while checking it: Sawyer's, Star Laundry's and Lakeside's truck wells fill with grass in play (MILESTONE_12_3_PLAN.md section 10, decision 9). **Version 49 (2026-12-17), the Westbridge corrections after the phone playtest** (tag `checkpoint-12-3-westbridge-corrections`): street-name signs in Maplewood's style at seven corners and the road end; Gateway Drive's west end finished with a sidewalk, a sign and planting, ready to extend later; Maplewood's sidewalks, road and centre line carried into Westbridge's at the town line, with the lawn level to the line and the pine by the lamp moved to the greenbelt; the floating labels for Maple Creek and Commerce Park put away; concrete, not lawn, in front of every dock (decision 9 resolved in the grass service, no building changed); Junction's targeted correction pass (the courier sign, the monument maple, the control-room door, room signs, charcoal carpet, and the kick strips across its office doorways); and the academy's truck bay lit with high bays (its own session). Draw calls level or lower in every fixed view; Westbridge 23,936 parts and 320 lights, none casting a shadow. The phone check is outstanding (testing checklist Q-W). Each next design shown to you first. Progress per building: the building completion checklist in [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md) (section 8). Performance is measured at each checkpoint with [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md) |
+| 12.3f | The other seven Commerce Park buildings | Creek, trail and lake approved 2026-12-16. **Harvest Foods** (site 31, wholesale food distribution) built in versions 26–28 and **approved 2026-12-16** as the quality benchmark: charcoal ribbed-metal warehouse on a red brick base, navy band with a gold keystone, sawtooth roof, two-storey brick office block with will call, four docks (one for cold goods) and a fleet door, freezer and cooler, racking with aisles 13 wide, finished offices upstairs, aisle signs for order picking, 1,595 parts and 26 lights. **Brightwater Linen** (site 32, linen rental, supply and distribution) built in version 29 and **approved as built 2026-12-16**: white precast panels, a silver barrel-vault roof with teal arches and skylights, a loading court with three docks (soiled in, clean out) and a van door, linen racking with aisle signs, a two-storey glass entrance, 1,284 parts and 28 lights. No washing at Brightwater: site 6, the commercial laundry, processes its linen (section 6, "Linen and laundry partnership"). **Star Laundry** (site 6, the commercial laundry processing plant, Brightwater's partner) built in version 30 and **approved and complete 2026-12-16** (approval checks for clearance, clean/soiled separation, the transfer runs and station labels in version 31; the steam approved and culled beyond 300 studs): a buff-brick daylight factory with cobalt steel windows, a clerestory monitor and steam stacks, a red-star brand and a vertical LAUNDRY blade sign; three docks (soiled in, clean out) and a linen transfer door facing Brightwater; a barrier wall between the soiled and clean sides with four pass-through washers, five dryers, a flatwork ironer, folding and packing; a two-storey front office with the drop-off counter; 1,609 parts and 24 lights. **The Copper Spoon Catering Co.** (site 7, an upscale catering company rather than another warehouse): concept approved 2026-12-16 and built in version 32; the architecture, exterior, landscaping, identity and copper roof approved as built, and your refinements made in versions 34–36 and your final corrections in versions 37–38, **approved and complete 2026-12-16** (version 38, tag `checkpoint-12-3-copper-spoon-approved`; the visual quality benchmark for Westbridge's hospitality businesses; the approved place setting at all 14 places, its five tableware models shared for future restaurants, hospitality businesses and event venues; the final corrections: one trial place setting with new generated stemware and cutlery, shown before it is copied; the dinnerware display on separate stands; upholstered conference chairs, a framed screen and menu samples in the meeting room; lockers with doors, neutral flooring, a new table and bench and a compact kitchenette in the staff room. The refinements: the van's livery on both sides, the tasting room's place settings and plated dishes, the event studio's ivory wall and raised cakes, plain and decorated cakes and cupcakes ready for the future baking jobs, the truck turning paths, the meeting room and staff room aisles): an ivory limestone front house under a copper mansard (the tasting room, lobby, event design studio and offices upstairs) and a charcoal-brick kitchen hall (the pastry kitchen with cake and cupcake decorating stations, plating, dispatch, the main kitchen with one cooking island, the dish room, stores and receiving), a covered van court with a catering van in its livery, the terrace, dogwoods, bay trees and herb garden; the accessible parking space moved opposite the entrance; every workstation labelled, with timers on the equipment that runs by itself; 2,435 parts (424 of them the two dogwoods) and 17 lights; the dogwoods and landscaping kept until the district-wide performance pass; the phone test outstanding. **Sawyer Lumber & Building Supply** (site 9, the builders' merchant): concept approved 2026-12-16 (name, branding, Roboto Condensed Bold, colours, architecture, site layout and landscaping), built in version 39, **approved and complete 2026-12-16** (version 40, tag `checkpoint-12-3-sawyer-approved`): a cedar-clad showroom and warehouse on a split-face block base under a slate roof, the timber shed over a one-way drive-through lane for pickups with trailers, two docks in a truck well off the Service Road, the outdoor yard with the landscaping bays; plumbing, electrical, building materials and contractor supplies each with recognizable products, the contractor counter with a reusable Today's Orders whiteboard, the equipment rental counter, pallet racking and staging lanes; your refinement pass (the sign visible from Commerce Way, the box truck level on its pad, the forklift setback at the racks, drywall and insulation stacks, natural heaps with a reddish wood-chip mulch) and final text fixes on the packaging; vehicle, trailer, overhead and forklift clearances checked (the 30- and 35-long box trucks use dock 2); its trade products, loose-material piles, textures and the whiteboard saved as shared assets for the construction, electrical, plumbing, landscaping and property-maintenance work to come (ASSET_LIBRARY.md); 1,865 parts and 15 lights, none casting a shadow; the phone test outstanding. **Lettering draw distances** (approved 2026-12-16) set across Westbridge in version 42: every sign's lettering stops drawing once it's about 2 pixels tall, too small to read, and the business names and big signs keep no limit; 2,767 → 2,627 draw calls across the fixed views, memory unchanged (tag `checkpoint-12-3-sign-distances`). **Lakeside Event Rentals** (site 8, event equipment rental): concept approved 2026-12-17 (pictures 18–19), built in version 43, finished and corrected in versions 45 and 46, **approved as built 2026-12-17** (version 46, tag `checkpoint-12-3-lakeside-approved`): a ribbed warehouse with a plum parapet and a warm-white front block under a marquee canopy; the wedding, celebration and corporate displays, the fabric samples wall, reception, will-call and the upstairs planning studio; three docks, the van door, staging lanes, returns and washing (Brightwater's linen pickup), tent care, repairs and racks; the box truck and van in its livery. Your final corrections: the stair rebuilt with handrails and glass guards, now with the **shared stair builder** for every future building (`Stairs.luau`); softer light on the wedding display and the planning studio; the staged kit moved off the dock plates and the forklift parked clear of the repair bench. Final approval: the front maple at 70% so the whole sign shows from both directions; the wedding display's smooth ivory tablecloth kept and a smooth black added for corporate events and evening celebrations, both saved as the kit's linen options. Its 30 event pieces and 8 complete event setups are saved for every town (ASSET_LIBRARY.md). Texture memory rose 200 → 258 MB (Studio), from the finishing pass's new generated pieces and photographs (recorded; no optimisation pass now); the "Removed invalid attribute" warnings are builder notes only, on the technical cleanup list. Version history: 43 built, 44 not either building session's save, 45 the joint save with the academy, 46 approved. The phone test is outstanding. **Junction Freight & Parcel** (site 10, commercial logistics and warehousing): concept approved for construction 2026-12-17 (pictures 20–21) with operational requirements, **built in version 48 for your review** (tag `checkpoint-12-3-junction`). It is the regional freight and parcel hub: a steel-grey ribbed hub with a red parapet band and a two-storey glass office, a 96-deep truck court with four docks (1–2 inbound, 3–4 outbound) with levelers, bumpers, seals, chocks and signal lights, and separate truck and courier entrances. The ground floor is a distribution hub: the public parcel counter, receiving and inspection, the induction conveyor and sorter, ten destination lanes (Motor Row included, two spare for Cedarbrook, Wellington and Crownridge), high racks, the pallet cross-dock, courier bays A–C, the drivers' check-in, an exception area and a WC. Upstairs are the control room over the sort floor, the manager's office, breakroom, training room, WC and lift, with the shared stair builder. Junction's own fleet is parked in its livery. Checked before and as built: every dock with its neighbours occupied, the strip shared with Sawyer, 23 of 23 forklift movements, and a real character through every route and up the drivers' steps. 2,320 parts and 16 lights, none casting a shadow; its reusable equipment is saved to the asset library. No gameplay. The phone test is outstanding. Found while checking it: Sawyer's, Star Laundry's and Lakeside's truck wells fill with grass in play (MILESTONE_12_3_PLAN.md section 10, decision 9). **Version 49 (2026-12-17), the Westbridge corrections after the phone playtest** (tag `checkpoint-12-3-westbridge-corrections`): street-name signs in Maplewood's style at seven corners and the road end; Gateway Drive's west end finished with a sidewalk, a sign and planting, ready to extend later; Maplewood's sidewalks, road and centre line carried into Westbridge's at the town line, with the lawn level to the line and the pine by the lamp moved to the greenbelt; the floating labels for Maple Creek and Commerce Park put away; concrete, not lawn, in front of every dock (decision 9 resolved in the grass service, no building changed); Junction's targeted correction pass (the courier sign, the monument maple, the control-room door, room signs, charcoal carpet, and the kick strips across its office doorways); and the academy's truck bay lit with high bays (its own session). Draw calls level or lower in every fixed view; Westbridge 23,936 parts and 320 lights, none casting a shadow. The phone check is outstanding (testing checklist Q-W). Each next design shown to you first. Progress per building: the building completion checklist in [MILESTONE_12_3_PLAN.md](MILESTONE_12_3_PLAN.md) (section 8). Performance is measured at each checkpoint with [WESTBRIDGE_PERFORMANCE_GUIDE.md](WESTBRIDGE_PERFORMANCE_GUIDE.md) |
 | 12.4 | **Motor Row**: the seven businesses, the Travel Center and the vehicles they need | **Approved in principle 2026-12-17; the seven architectural concepts approved 2026-12-17** with refinements ([MOTOR_ROW_PLAN.md](MOTOR_ROW_PLAN.md) section 9). **The revised site plan (picture 22), the divided truck entrance (picture 24) and the clearance checks approved 2026-12-17**: 7 truck parking lanes and 2 diesel lanes, every lane in and out for every truck, no tandem spaces counted; Commercial Motors with one of each commercial vehicle and every bay checked; the fleet yard reserved (not built); the future junction's signals, the trucks' turning phase and the keep-clear box; the corner's truck apron out to radius 40 and Gateway Drive's eastbound stop line 54 back. **Construction started**, one business at a time, each sent for your review (section 12 has the order). **Version 54: the street works built for your review** (tag `checkpoint-12-4-motor-row-streets`): the old greybox sites set aside, sidewalks on both sides of the Loop's east side, the Travel Center's corner with its red-brown mountable truck apron, the crossing over the Loop with curb ramps, the two stop lines moved, three street-name signs; checked for pedestrians (no gaps or steps on the walking route), trucks and cars (every turn fits; the game's box truck keeps 5.3 from the sidewalk, its pup 2.5) and the look. The street works approved 2026-12-17. **The second crossing, at Commerce Way** (approved 2026-12-17; built, saved with the Travel Center): curb ramps at both ends, the Loop's northbound stop line set back behind it, checked for pedestrians and vans. Found, for your decision: the Commerce Way corner is square and was never checked for trucks; box trucks and tow trucks can't turn right out of Commerce Way there (proposal in section 12). The corrected box truck keeps 5.3 from the sidewalk at the Gateway Drive corner. **The Westbridge Travel Center: built in version 56 (tag `checkpoint-12-4-travel-center`; section 12, step 1), approved 2026-12-18, closed out in version 57**: the site, both fuel canopies, the timber-and-stone lodge with a working interior (the store, the drivers' lounge and laundry, three showers, restrooms, office and stock room, 12 working doors), seven flood poles, the monument, price sign (--.--, no prices), lane board and route signs, three parked sleeper rigs (P1, P2 and P6; the other lanes stay free for players) and a pickup from the vehicle library; 1,678 parts and 15 lights, none casting shadows; eight new realistic store fixtures in the asset store; checked for people on foot (every room and stall) and trucks. Closed out: staff can reach behind every counter, round all the shelves and inside every restroom and shower; the lane board is 16.2 over the lanes (the tallest truck is 13.5); four truck lanes, both diesel lanes and three of the four car pump sides stay free; 23 reusable fixtures, signs and fuel pieces saved to the asset store; the future fuel system recorded (section 6, "Fuel"). **Westbridge Commercial Motors: built in version 58 for your review** (tag `checkpoint-12-4-commercial-motors`; section 12, step 2): one driveway off the Loop, the apron and three 14 × 16 truck bays, four customer spaces with the accessible one, the brick showroom with its glazed corner and navy fascia, the navy steel truck shop, a working interior (the sales floor and lounge, office, accessible restroom, staff room, service and parts counter; the shop's benches, tool chests, column lifts and the light-duty bay's two-post lift), two flood poles, the pylon, and the nine approved commercial vehicles on show in fleet white (the cargo van left out); 1,161 parts and 14 lights, none casting shadows; four new realistic shop props in the asset store; checked: staff reach all 37 workstations and fixtures, nothing raised in the trucks' way, 16.25 clear under the doors (the tallest truck is 13.5), every truck in and out of its bays with the others occupied. **Reviewed 2026-12-18**: the layout, interiors, bays, display arrangement and landscaping approved, performance accepted; **version 59** restyled the showroom in light gray masonry with a slim yellow band under the navy fascia (for final approval), took the greybox's purple lines off the finished frontages, checked the accessible route (the space to the doors works; a fix for the walk past the curb ramp is proposed), recorded the vehicles' colour mix for when the paint masks exist, and set the landscaping standard ([LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md); lighter planting look-alikes investigated, nothing replaced). **Version 59 and the revised exterior approved 2026-12-18: Commercial Motors is architecturally complete.** **Version 61** (2026-12-18, as approved): Commercial Motors' accessible ramp moved into the hatched aisle (the walk to the doors flat, with a level landing); the lighter ornamental grass swapped in at the Travel Center and Commercial Motors, clump for clump (before and after recorded; the landscaping standard now applies to every commercial, residential and public-space development; a lighter boxwood proposed, waiting for your decision on the upload); **the Commerce Way corner rounded to 20**, the crossing moved to z −738, the stop lines set back, the Travel Center's truck exit shortened, checked with the box truck and flatbed tow truck as built (both turns fit, the Travel Center's lanes and parking unchanged, the walk and bicycle lane carried round the curve). **Motor Row Collision & Recovery: built in version 61 for your review** (section 12, step 3): a glass-fronted reception with a flat accessible entrance, three repair bays with 10 × 10 doors, a paint booth, the mixing room, parts store and recovery equipment room, a tow dispatch office, restroom and staff room, a fenced recovery yard with two 13 × 33 tow-truck spaces (two white flatbed tow trucks) and five spaces for damaged cars; 42 workstations named for inspections, diagnostics, repairs, bodywork, painting, towing and recovery (no gameplay); 1,486 parts and 16 lights, none casting shadows; planting 136,242 triangles of its 200,000 budget; checked: the tow trucks in from both directions with one reverse and out forwards, cars into every bay and the booth, wheelchair routes to the reception, the low counter and the restroom, staff reach all 53 workstations and fixtures. **Next: Westbridge Auto Service** (step 4), shown to you first |
 | 12.4 onward | Westbridge construction and gameplay, levels 11–20, area by area and level by level | Proposed |
-| Later | Brookhaven development, levels 21–30 | Proposed; numbers set with its plan |
+| Later | Cedarbrook development, levels 21–30 | Proposed; numbers set with its plan |
 | Final | Integrated testing, optimization, monetization and public launch preparation | Proposed |
 
 **Immediate priorities (Confirmed 2026-12-17), in order:**
@@ -1347,7 +1610,7 @@ reports" below once they arrive.
 
 | What | Owner → for | Needed by | Where it stands |
 |---|---|---|---|
-| D1 Districts: Westbridge's places, area and order, for the phone's Maps and status bar | World Development → Department 12 | **Dec 26** | **World Development: ready Dec 22.** Westbridge's four Maps places for Julie on Dec 21; Brookhaven hidden until built |
+| D1 Districts: Westbridge's places, area and order, for the phone's Maps and status bar | World Development → Department 12 | **Dec 26** | **World Development: ready Dec 22.** Westbridge's four Maps places for Julie on Dec 21; Cedarbrook hidden until built |
 | D4 Homes: each home's type and district, for the Home app | Residential Development → Department 12 | **Dec 25** | **Residential: ready Dec 20.** It covers the studio, the only home for January 8 |
 | D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | **Gameplay's fields Dec 20; World's shop paths Dec 24.** World adds one named marker at each business's door (a short Studio slot, Dec 23), because the counters' markers all share one name |
 | D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | **Gameplay: fields Dec 22.** Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval (Dec 23)** |
@@ -1368,13 +1631,13 @@ reports" below once they arrive.
 | Dec 19 | Gameplay sends Julie the Level 11 job inventory; World Development starts the Enterprise Center |
 | Dec 20 | **Julie: the January 8 scope**, the Enterprise Center's name and concept, the D4 fields. D4 and D5's fields in |
 | Dec 21 | **Julie's first approval batch:** the Level 11 jobs, Westbridge customers' names and introductions, the Maps places. Gameplay's job-spot list to World Development |
-| Dec 22 | **Julie:** the tester shortcut, movement validation's timing, the 35 properties; phone readings from this publication. D1 and D2 in; Westbridge's district entry; Garage ready on the phone; Brookhaven blueprint and Residential plan sent for review |
-| Dec 23 | **Julie:** the new-customer bonus, the Brookhaven blueprint, the Westbridge homes plan and whether they're in, buying and moving kept out. Job spots and door markers in (Studio) |
+| Dec 22 | **Julie:** the tester shortcut, movement validation's timing, the 35 properties; phone readings from this publication. D1 and D2 in; Westbridge's district entry; Garage ready on the phone; Cedarbrook blueprint and Residential plan sent for review |
+| Dec 23 | **Julie:** the new-customer bonus, the Cedarbrook blueprint, the Westbridge homes plan and whether they're in, buying and moving kept out. Job spots and door markers in (Studio) |
 | Dec 24 | **Julie:** who builds interiors. World's shop paths in |
 | Dec 24–26 | Holidays: code only, no playtests or reviews on Dec 24–25 |
 | Dec 26–27 | **Julie:** Downtown's businesses, the Commercial tier (confirm none), walkers and traffic, the portraits, the Business District's outer walls. Enterprise Center finished; Bridge Square and Market Street; homes' outsides begin |
 | Dec 28–29 | **Julie:** the Level 12 job list, the final pay. Restaurant row; the shops and bank |
-| Dec 30 | Level 11 complete; Westbridge customers in; one-player test. Brookhaven greybox |
+| Dec 30 | Level 11 complete; Westbridge customers in; one-player test. Cedarbrook greybox |
 | Dec 31–Jan 1 | Holidays: Level 12 code only |
 | Jan 2 | Level 12 complete; unbuilt sites tidied (**Julie: how they look**); the last phone readings of building |
 | **Jan 3** | **Building stops** (world and homes). Final pay in. Field names frozen. Final performance report |
@@ -1386,7 +1649,7 @@ reports" below once they arrive.
 ### Schedule risks besides Department 12's (Executive Development, 2026-12-18)
 
 1. **Levels 11–30 have almost no gameplay yet.** Westbridge has its buildings and workstations,
-   but no Level 11 job exists, the level cap is 10, and Brookhaven (Levels 21–30) has no
+   but no Level 11 job exists, the level cap is 10, and Cedarbrook (Levels 21–30) has no
    buildings at all. Twenty levels of jobs, customers and unlocks in 21 days isn't realistic.
    **Julie's decision is needed by December 20**, the earliest date any department needs it.
    Executive Development first proposed Levels 11–15. **The department reports show 11–12 is what's
@@ -1439,9 +1702,9 @@ repository.
 
 | Department | Built and approved | Proposed for January 8 | After January 8 |
 |---|---|---|---|
-| **World Development** | Westbridge: 3 of 6 areas (the Commons and bridge, Commerce Park and the academy, Motor Row). Downtown, the Business District and Westbridge Residential are greybox. Brookhaven: reserved land only | D1 (Dec 22), the shop paths (Dec 24) and the job spots. The Enterprise Center (Dec 26). Downtown's core: Bridge Square, Market Street, Restaurant row, the shops and bank (Dec 26–29). The Business District's first premises, as outer walls with one fitted unit (Jan 2, **at risk**). Brookhaven's blueprint (Dec 22) and a greybox reached by the Eastgate Connector (Dec 30). Unbuilt sites tidied (Jan 2) | Brookhaven's construction (a first area about Jan 20), the office towers, the hotel and the rest of the Business District (Jan 9–16), Westbridge Residential's surroundings, walkers and traffic |
-| **Gameplay Development** | Levels 1–10 (testing still open: real pacing, saving when published, two players, phones). For Level 11, approved so far: the XP thresholds, banked XP, the travel allowance and the introductions' order | **Levels 11 and 12**: about 12 Level 11 job types and 4 bigger Level 12 jobs, for about 9 Westbridge customers, on foot or by bicycle, in Commerce Park, the Commons and part of Motor Row. The cap at Level 12 for the playtest. D5's fields (Dec 20), D2's (Dec 22). A tester-only level shortcut, if approved | Levels 13–30: vehicle buying, courses and credentials, the Commercial tier, businesses and employees, Brookhaven's jobs |
-| **Residential Development** | Maplewood's 12 homes (8 houses, 4 flats): 11 lived in by customers, plus the player's studio. Westbridge Residential: greybox (16 townhomes, 9 small homes, 2 apartment blocks) | D4 (Dec 20). Finished outsides for the townhomes and small homes, with gardens and closed doors, nothing for sale (Dec 26–Jan 2), **only if** Julie approves the plan by Dec 23 | Interiors (Jan 11–29), buying and moving (plan Jan 3; built Jan 11–22 after approval), Brookhaven's homes (February) |
+| **World Development** | Westbridge: 3 of 6 areas (the Commons and bridge, Commerce Park and the academy, Motor Row). Downtown, the Business District and Westbridge Residential are greybox. Cedarbrook: reserved land only | D1 (Dec 22), the shop paths (Dec 24) and the job spots. The Enterprise Center (Dec 26). Downtown's core: Bridge Square, Market Street, Restaurant row, the shops and bank (Dec 26–29). The Business District's first premises, as outer walls with one fitted unit (Jan 2, **at risk**). Cedarbrook's blueprint (Dec 22) and a greybox reached by the Eastgate Connector (Dec 30). Unbuilt sites tidied (Jan 2) | Cedarbrook's construction (a first area about Jan 20), the office towers, the hotel and the rest of the Business District (Jan 9–16), Westbridge Residential's surroundings, walkers and traffic |
+| **Gameplay Development** | Levels 1–10 (testing still open: real pacing, saving when published, two players, phones). For Level 11, approved so far: the XP thresholds, banked XP, the travel allowance and the introductions' order | **Levels 11 and 12**: about 12 Level 11 job types and 4 bigger Level 12 jobs, for about 9 Westbridge customers, on foot or by bicycle, in Commerce Park, the Commons and part of Motor Row. The cap at Level 12 for the playtest. D5's fields (Dec 20), D2's (Dec 22). A tester-only level shortcut, if approved | Levels 13–30: vehicle buying, courses and credentials, the Commercial tier, businesses and employees, Cedarbrook's jobs |
+| **Residential Development** | Maplewood's 12 homes (8 houses, 4 flats): 11 lived in by customers, plus the player's studio. Westbridge Residential: greybox (16 townhomes, 9 small homes, 2 apartment blocks) | D4 (Dec 20). Finished outsides for the townhomes and small homes, with gardens and closed doors, nothing for sale (Dec 26–Jan 2), **only if** Julie approves the plan by Dec 23 | Interiors (Jan 11–29), buying and moving (plan Jan 3; built Jan 11–22 after approval), Cedarbrook's homes (February) |
 
 ### The recommended scope for January 8 (for Julie's decision by December 20)
 
@@ -1450,14 +1713,14 @@ From the three reports, Executive Development recommends:
    tester-only shortcut to start at Level 10 or 11. No Commercial tier, credentials, vehicle
    buying, businesses or employees yet.
 2. **The world:** Westbridge's three built areas, plus the Enterprise Center and Downtown's core,
-   and the Business District's first premises if time allows. **Brookhaven:** an approved blueprint
+   and the Business District's first premises if time allows. **Cedarbrook:** an approved blueprint
    and a greybox only. Unbuilt sites shown as plain lawn behind finished streets.
 3. **Homes:** the studio in the Home app (D4). Westbridge's townhome and small-home outsides only if
    the plan is approved by December 23. No buying, moving or interiors.
 4. **The phone:** every app ready for Levels 11–30, showing what the departments add (Department
    12's plan).
 
-**What this means for the Level 30 launch** (section 12): Levels 13–30 and Brookhaven become the
+**What this means for the Level 30 launch** (section 12): Levels 13–30 and Cedarbrook become the
 work for January and February, after the playtest. The launch date isn't set, so nothing is moved.
 
 ### Julie's decisions, in date order (from all departments)
@@ -1472,7 +1735,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 20** | D4: the homes' type and district fields | Approve as proposed |
 | **Dec 21** | The Level 11 job inventory (sent Dec 19) | The deliveries, 3–4 service jobs, event setup, the Spa's car wash |
 | **Dec 21** | About 9 Westbridge customers' names, and the introductions' wording | Plain business names, one contact each |
-| **Dec 21** | Westbridge's four Maps places | As proposed; Brookhaven hidden until built |
+| **Dec 21** | Westbridge's four Maps places | As proposed; Cedarbrook hidden until built |
 | **Dec 22** | How playtesters reach Level 11 | A tester-only shortcut, never touching real progress |
 | **Dec 22** | Movement validation's timing | After the private playtest, before Level 11 goes live |
 | **Dec 22** | What the "35 purchasable properties" are | Residential's plan (WESTBRIDGE_RESIDENTIAL_PLAN.md, 3f2787f): Westbridge Residential's 16 townhomes, 10 flats in two apartment blocks and 9 small homes |
@@ -1480,7 +1743,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 22** | Import the lighter boxwood (File → Import 3D) | Now, so Downtown is planted with it |
 | **Dec 22** | Final looks: Economy Motors, Auto Service, Junction, Town Hall (Premier is approved) | Not blocking |
 | **Dec 23** | The new-customer bonus ($50 and 25 XP, once per customer) | Approve as proposed |
-| **Dec 23** | The Brookhaven blueprint; Maplewood's east tree line | Approve the blueprint; leave Maplewood's edge as it is |
+| **Dec 23** | The Cedarbrook blueprint; Maplewood's east tree line | Approve the blueprint; leave Maplewood's edge as it is |
 | **Dec 23** | The Westbridge homes plan, and whether their outsides go in for January 8 | Residential's plan (3f2787f), with three pictures and eight decisions. The homes are bigger than the greybox (townhomes 19 × 30 on three storeys, small homes 32 × 24 on two), so they're bigger inside than the studio |
 | **Dec 23** | Keep buying and moving homes out of January 8 | Yes |
 | **Dec 24** | Who builds interiors: start Interior Design, or give the standard to Residential | — |
@@ -1493,7 +1756,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 28** | The Level 12 job list | Multi-stop routes, event tear-down, parcel rounds |
 | **Dec 29** | Final pay per job | Send the job-time screenshot, or play on the model's numbers, marked provisional |
 | **Jan 2** | How unbuilt sites look | Hide the labels and films; plain lawn behind finished streets |
-| After | The housing plan (Jan 3); Brookhaven's homes (by Jan 8); a streaming re-test (Jan 9) | — |
+| After | The housing plan (Jan 3); Cedarbrook's homes (by Jan 8); a streaming re-test (Jan 9) | — |
 
 **Proposed (Executive Development):** to keep this manageable, Executive Development sends these as
 **one approval batch each on December 20, 21, 23 and 27**, each with the pictures and one
@@ -1892,5 +2155,5 @@ Julie approves is listed here, with:
 | Red paintable day cab | 2026-12-18: a future T&L replacement; the white one stays meanwhile | — | T&L | VEHICLE_LIBRARY.md; UPGRADE_BACKLOG.md "Motor Row follow-ups" | Waiting for the next library approval |
 | **Launch monetization proposal** | 2026-12-19: a comprehensive proposal is due **January 22**, under the monetization principle in section 12. It covers premium wallpapers, personalized ringtones, premium clothing and outfit collections, the Premium Home Design Kits, exclusive furniture collections, vehicle paint finishes, custom wheels, extra saved outfits, extra saved interior designs, and other cosmetic and lifestyle purchases. For each product: name and description, Robux price, level, one-time or repeatable, development needs, department, time, expected appeal, launch priority. **No products, prices or Creator Hub changes without Julie's approval** | Every price and product; which ones make launch | Marketing & Monetization, with Fashion & Lifestyle, Interior Design (no session: Julie forwards), Residential, T&L and UI/UX | `docs/gameplay/LAUNCH_MONETIZATION_PROPOSAL.md` | **Draft 0 done 2026-12-19 (5e35c00):** 10 product lines (17 products). The ceiling per player rises from 135 Robux to about 2,210 with priority 1 and about 3,540 with priorities 1 and 2: ceilings, not forecasts. About 4 shared days first (one purchase path, one "Buy with Robux" screen, Robux analytics, pass checks). Julie's 8 decisions by Jan 22; questionnaires to the departments with them, answers by Jan 14 (Interior Design's go through Executive Development to Julie); revised Jan 15–21; **delivered Jan 22**. The referral requirements written up by Jan 22 and re-checked on launch day. No Studio time |
 | **Store page and launch marketing** | 2026-12-19: plan the game description, the icon, six promotional thumbnails, a launch trailer storyboard, the brand positioning and the player acquisition strategy, using the OpenArt production workflow (`docs/gameplay/WALLPAPER_PROMPTS.md`). The story: from humble beginnings to career success, business ownership and an upgraded lifestyle | All of it | Marketing & Monetization | To come | Acknowledged 2026-12-19: the store page pack on disk by Dec 21 (positioning, description, icon, six thumbnail prompts at Roblox sizes, trailer storyboard, acquisition strategy). Images when Julie has time after Jan 8; final once the Levels 1–30 look is settled (about Jan 28). No Studio time |
-| **Names that match other brands** | Marketing & Monetization's naming check, 2026-12-19 (STORE_PAGE_AND_LAUNCH_MARKETING.md, section 8) | **Brookhaven:** also the name of one of Roblox's most-played games. Kept out of marketing (recommended); does the district keep the name? Best decided before the Brookhaven blueprint and blockout (Dec 30), since it appears 89 times. **Keystone Foods:** also a real food company. Kept out of marketing images (recommended); does the business keep it? | Julie | — | Proposed for the Dec 27 batch |
+| **Names that match other brands** | **Decided 2026-12-19 (evening):** Brookhaven is renamed **Cedarbrook**, Keystone Foods **Harvest Foods**, and the Bank app **Wallet**. Internal ids and saved keys stay where changing them is risky | — | World, Gameplay, UI/UX & Phone, T&L, Marketing | Section 0 | The docs renamed 2026-12-19. The signs, phone and config change at each department's next Studio turn |
 | Premium Home Design Kits | 2026-12-15: a future Robux-only monetization feature | Everything; documentation only | Interior Design (no session), Residential | Section 8 above | Not started |

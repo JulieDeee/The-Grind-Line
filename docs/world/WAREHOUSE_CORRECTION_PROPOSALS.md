@@ -25,13 +25,13 @@ and nothing loads or unloads the racks.
 
 They will matter when forklift work is built. The roadmap says Produce's forklift becomes fully
 operational for warehouse assignments. The same course and credential then unlock the forklift at
-Keystone Foods and every later Commerce Park warehouse. Brightwater unloads the laundry's clean
+Harvest Foods and every later Commerce Park warehouse. Brightwater unloads the laundry's clean
 linen with its forklift and puts it away in its racks.
 
-So the racks at Produce, Keystone and Brightwater need to work for a player on a phone. Two kinds of
+So the racks at Produce, Harvest and Brightwater need to work for a player on a phone. Two kinds of
 change:
 - **Small (stock, lights and shelf levels only):** B3, L3 and W4, with B2 accepted as built.
-- **Larger (racks re-laid, a room raised, a door moved):** P4–P6 at Produce, K4–K6 at Keystone and
+- **Larger (racks re-laid, a room raised, a door moved):** P4–P6 at Produce, K4–K6 at Harvest and
   S3 at Star Laundry.
 
 Every change is a rebuild of one section (Interior or Warehouse), compared part for part. No shell,
@@ -42,14 +42,14 @@ roof, tree or landscaping changes. Each goes into a coordinated save, with Motor
 | # | Building | Finding | Recommended | Cost |
 |---|---|---|---|---|
 | P4–P6 | Westbridge Produce | Rack aisles 10.9 (a forklift can't turn into a place at all); room over loads 0.31; lights 3.7 over the top beam, and the roof joists too low for any light position to meet 8.5 with today's four levels | **Re-lay the racks:** run 3 made single, two aisles of **15.5**, three load levels at the 6.1 standard, loads to 4.4, standard pallets. The lights stay as they are (10.7 over the new top beam) | Rack places 280 → 168. About −60 parts |
-| K4, K6 | Keystone Foods | Top level 5.4 under the joists, 4.6 under the girders; lights 4.5 over the top beam; room over loads 0.36; aisles 12.9 | **Take off the top load level** (beams at 7.0 and 13.2 kept), loads to 4.5, standard pallets. **Keep the 12.9 aisles** (workable) | Rack places 192 → 144. About +10 parts |
-| K5 | Keystone Foods | Cold-store ceiling 4.8 over its top beam; drip pans 1.9 over it; room over the cooler's loads 0.24 | **Raise the cold store's walls and ceiling** from 16.0 to 23.4, rehang the evaporators, drip pans and lights; loads to 3.5, standard pallets | Refrigeration moves up 6.7. Capacity kept. About +20 parts |
+| K4, K6 | Harvest Foods | Top level 5.4 under the joists, 4.6 under the girders; lights 4.5 over the top beam; room over loads 0.36; aisles 12.9 | **Take off the top load level** (beams at 7.0 and 13.2 kept), loads to 4.5, standard pallets. **Keep the 12.9 aisles** (workable) | Rack places 192 → 144. About +10 parts |
+| K5 | Harvest Foods | Cold-store ceiling 4.8 over its top beam; drip pans 1.9 over it; room over the cooler's loads 0.24 | **Raise the cold store's walls and ceiling** from 16.0 to 23.4, rehang the evaporators, drip pans and lights; loads to 3.5, standard pallets | Refrigeration moves up 6.7. Capacity kept. About +20 parts |
 | S3 | Star Laundry | Lanes 9.8–11.4 deep before the machines (13 asked); the hand-wash door and the south staff door open beside the dock lanes | **Work the clean-out docks with a pallet jack** (the forklift replaced); **move the hand-wash door, sink and sign 13 east** in the barrier, with walkways on both sides; **the south staff door becomes an emergency exit** | About −45 parts. A triangle check at the barrier |
 | W4 | Sawyer Lumber | Rack 2 (one bay, by the yard door) can't be reached: the pickup cage stands 3.0 in front of it. It holds an insulation pallet and two drywall pallets | **Remove rack 2**; its drywall and insulation go into rack 1 in place of three plain loads | About −15 parts |
 | L3 | Lakeside Event Rentals | Lights 6.1 over the top beam; they sit flush under the roof and can't go higher | **Lower the shelf levels** from every 6.0 to every 5.0: the tallest items (3.8) keep 0.6, the top beam 9.0 under the lights | Nothing else changes |
 | B2 | Brightwater Linen | Door 1's lane 8.7 deep before the soiled-linen room's wall | **Accept:** dock 1 is the cart dock into the soiled-linen room. No forklift goes in there, which also keeps soiled linen and clean stock apart | None |
 | B3 | Brightwater Linen | Room over loads 0.28; lights 7.1 over the top beam; aisles 12.9 | **Cap the loads at 3.9; raise the six aisle lights 1.6** (8.7 over the top beam). **Keep the 12.9 aisles** | Lights moved, none added. About +30 parts with A1's pallets |
-| A1 | Produce, Keystone, Brightwater, Sawyer | The old pallet direction: each bay holds one 8.2 pallet slab (drawn as two 4.0 pallets about 0.2 apart) with two loads | **Restock the racks the standard way:** two separate 3.4-wide pallets per bay, 0.6 apart, each with its own load. Done in the same rebuilds as above | Counted in each building |
+| A1 | Produce, Harvest, Brightwater, Sawyer | The old pallet direction: each bay holds one 8.2 pallet slab (drawn as two 4.0 pallets about 0.2 apart) with two loads | **Restock the racks the standard way:** two separate 3.4-wide pallets per bay, 0.6 apart, each with its own load. Done in the same rebuilds as above | Counted in each building |
 
 Lakeside's racks hold event gear and tent pallets on wire decks, not pallets in rack places, and
 Star Laundry has no racks. So A1 leaves them as they are. Lakeside's tent pallets get checked when
@@ -57,7 +57,7 @@ L3 lowers the levels.
 
 **Overall:**
 - The recommended set is about −60 parts.
-- No light is added or removed. Brightwater's six aisle lights and Keystone's two cold-store lights
+- No light is added or removed. Brightwater's six aisle lights and Harvest's two cold-store lights
   are moved.
 
 ## 1. Westbridge Produce (P4, P5, P6)
@@ -109,7 +109,7 @@ L3 lowers the levels.
 the docks and the floor. This goes against the roadmap, which makes Produce the first warehouse for
 forklift work.
 
-## 2. Keystone Foods (K4, K5, K6)
+## 2. Harvest Foods (K4, K5, K6)
 
 **Main racks today:**
 - Four runs, x −516..−480, 4 bays: single (z −641..−637), double, double, single (z −582..−578).
@@ -257,7 +257,7 @@ rebuilt. The south door stays in the wall, so the outside doesn't change.
 - Raise the six aisle lights 1.6: lenses at 20.7, 8.7 over the top beam, the fittings still 3.9
   under the lowest rib. Their hangers get shorter. The lights over the docks, packing and the
   walkway stay.
-- Keep the 12.9 aisles (workable, as at Keystone).
+- Keep the 12.9 aisles (workable, as at Harvest).
 - **Cost:** no parts change for the lights; A1's separate pallets add about 30.
 
 **Alternative:** re-space the beams to the 6.1 standard (6.9 and 13.0, loads up to 4.4), with the
@@ -280,7 +280,7 @@ and 0.6 from the uprights, each with its own load.
 1. **The small ones:** B3 (loads, lights and pallets), L3 and W4. B2 gets marked decided.
 2. **The larger ones, building by building, with A1:**
    - Produce (P4–P6);
-   - Keystone (K4, K6, K5);
+   - Harvest (K4, K6, K5);
    - Star Laundry (S3), with the triangle check at the barrier.
 3. **For each:**
    - one section rebuilt and compared part for part;

@@ -3,7 +3,7 @@
 -- Westbridge Loop and the world's west edge (x -698..-594, z -876..-460). Approved 2026-12-16 and
 -- 2026-12-17 (docs/world/TRANSPORT_ACADEMY_PLAN.md, pictures 15 to 17;
 -- tools/westbridge-plan/academy-layout.luau holds the approved geometry); construction go-ahead
--- 2026-12-17. The design as built is shown with the build for review (as Keystone's, Linen's and the
+-- 2026-12-17. The design as built is shown with the build for review (as Harvest's, Linen's and the
 -- laundry's were):
 --   one building on the quiet north end: the academy (two storeys, x -695..-647, z -876..-832) and
 --   the training warehouse (x -695..-647, z -832..-780) with two docks on its south face;

@@ -72,7 +72,7 @@ open and uncluttered. All ten of your instructions are covered in MOTOR_ROW_PLAN
 - **The red maple:** clear of the sign, the walk, the aisle and drivers' view.
 - **The library:** the podium and the plinth are in it.
 - **Transportation & Logistics:** told what the cars cost and given its Studio slot.
-- **Brookhaven:** Premier Automotive is recorded as the reference for its luxury commercial
+- **Cedarbrook:** Premier Automotive is recorded as the reference for its luxury commercial
   buildings.
 
 ## 2. Roads and intersections

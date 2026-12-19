@@ -92,7 +92,7 @@ local function inFillet(f, x: number, z: number): boolean
 end
 
 local APRONS = {
-	R(-452, -412, -749, -456), -- the west column's loading aprons (WB Produce, Keystone, Copper Spoon)
+	R(-452, -412, -749, -456), -- the west column's loading aprons (WB Produce, Harvest, Copper Spoon)
 	R(-388, -348, -749, -456), -- the east column's (Star Laundry, Brightwater, site 8)
 	R(-452, -412, -844, -816), -- Sawyer's truck well
 	R(-388, -205, -831, -791), -- site 10's apron (planned)

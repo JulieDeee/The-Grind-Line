@@ -1,5 +1,5 @@
 --!nocheck
--- (Milestone 12.3f) Keystone Foods: wholesale food distribution on plot 31 (the Service Road, the
+-- (Milestone 12.3f) Harvest Foods: wholesale food distribution on plot 31 (the Service Road, the
 -- middle plot row, behind WB Produce). A food-service distributor supplying restaurants, caterers
 -- and the market with dry goods, chilled and frozen food, with its own identity (12.3 review: every
 -- Commerce Park business has its own name, architecture and colours):
@@ -90,7 +90,7 @@ local FABRIC = { color = rgb(46, 62, 98), finish = Build.Finish.Fabric }
 local MESH = { color = rgb(70, 74, 78), finish = Build.Finish.Metal, transparency = 0.7 }
 local GHOST = { transparency = 1, collide = false, shadow = false }
 local NEON = { color = rgb(255, 244, 224), finish = { material = Enum.Material.Neon }, shadow = false }
--- printed Keystone cartons and stretch-wrapped loads (MaterialService GL_KF*, shared by every load)
+-- printed Harvest cartons and stretch-wrapped loads (MaterialService GL_KF*, shared by every load)
 local function carton(variant)
 	return { color = rgb(255, 255, 255), finish = { material = Enum.Material.Cardboard, variant = variant } }
 end
@@ -113,7 +113,7 @@ local function root()
 	local wb = workspace:FindFirstChild("Westbridge") or Build.model(workspace, "Westbridge")
 	local cp = wb:FindFirstChild("CommercePark") or Build.model(wb, "CommercePark", { Area = "Commerce Park" })
 	return cp:FindFirstChild("KeystoneFoods") or Build.model(cp, "KeystoneFoods", {
-		Business = "Keystone Foods",
+		Business = "Harvest Foods",
 		Site = 31,
 		SiteName = "Wholesale food distribution",
 		PlannedJobType = "FoodDistribution", -- inert until a later milestone (never JobType)
@@ -332,7 +332,7 @@ function KF.site()
 		WB.signText(b, Enum.NormalId.Left, text, SANS, WHITE_TEXT, 40)
 	end
 	postSign(V(WELL.x1 - 2.5, 0, WELL.z0 - 3.5), "RECEIVING\nDocks 1-4")
-	postSign(V(WELL.x1 - 2.5, 0, FLEET.z1 + 7), "KEYSTONE FLEET\nGround-level door")
+	postSign(V(WELL.x1 - 2.5, 0, FLEET.z1 + 7), "HARVEST FLEET\nGround-level door")
 	return m
 end
 
@@ -422,12 +422,12 @@ function KF.shell()
 	local function letters(x0, z0, x1, z1, y0, y1, face, text, pps)
 		WB.signText(WB.rect(signs, "Letters", x0, z0, x1, z1, y0, y1, GHOST), face, text, SERIF, WHITE_TEXT, pps or 24)
 	end
-	letters(B.x1 + 0.22, -632, B.x1 + 0.24, -601, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Right, "KEYSTONE FOODS") -- reads south to north, after the keystone
+	letters(B.x1 + 0.22, -632, B.x1 + 0.24, -601, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Right, "HARVEST FOODS") -- reads south to north, after the keystone
 	keystone(signs, V(B.x1 + 0.2, BAND_Y + 1.8, -597.5), V(1, 0, 0), V(0, 0, -1), 2.6, 2.9, 0.4)
-	letters(B.x0 - 0.24, -631, B.x0 - 0.22, -600, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Left, "KEYSTONE FOODS") -- reads north to south, after the keystone
+	letters(B.x0 - 0.24, -631, B.x0 - 0.22, -600, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Left, "HARVEST FOODS") -- reads north to south, after the keystone
 	keystone(signs, V(B.x0 - 0.2, BAND_Y + 1.8, -635), V(-1, 0, 0), V(0, 0, 1), 2.6, 2.9, 0.4)
 	-- and on the north face, to the Maple Creek Trail: reads east to west, after the keystone
-	letters(-517.5, B.z0 - 0.24, -486.5, B.z0 - 0.22, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Front, "KEYSTONE FOODS")
+	letters(-517.5, B.z0 - 0.24, -486.5, B.z0 - 0.22, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Front, "HARVEST FOODS")
 	keystone(signs, V(-482.5, BAND_Y + 1.8, B.z0 - 0.2), V(0, 0, -1), V(-1, 0, 0), 2.6, 2.9, 0.4)
 	-- the office block: red brick, limestone base, string course, lintels with keystones and coping
 	local fb = WB.model(m, "OfficeBlock")
@@ -485,11 +485,11 @@ function KF.shell()
 	local board = WB.rect(fb, "SignBoard", B.x0 - 0.6, -591, B.x0 - 0.1, -571, FTOP + 0.6, FTOP + 3.6, NAVY)
 	WB.rect(fb, "SignFrame", B.x0 - 0.5, -591.2, B.x0 - 0.15, -570.8, FTOP + 0.4, FTOP + 3.8, GOLD)
 	board.Name = "SignBoard"
-	WB.signText(WB.rect(fb, "Letters", B.x0 - 0.64, -587, B.x0 - 0.62, -572, FTOP + 0.9, FTOP + 3.3, GHOST), Enum.NormalId.Left, "KEYSTONE FOODS", SERIF, WHITE_TEXT, 24)
+	WB.signText(WB.rect(fb, "Letters", B.x0 - 0.64, -587, B.x0 - 0.62, -572, FTOP + 0.9, FTOP + 3.3, GHOST), Enum.NormalId.Left, "HARVEST FOODS", SERIF, WHITE_TEXT, 24)
 	keystone(fb, V(B.x0 - 0.6, FTOP + 2.1, -589.2), V(-1, 0, 0), V(0, 0, 1), 1.8, 2.0, 0.25)
 	for _, z in { -588, -574 } do WB.rect(fb, "SignStay", B.x0 + 0.2, z - 0.1, B.x0 + 1.6, z + 0.1, FTOP, FTOP + 3.2, DARK) end
 	local sb = WB.rect(fb, "SouthSign", -546, B.z1 + 0.1, -527, B.z1 + 0.4, 16.8, 18.6, NAVY)
-	WB.signText(sb, Enum.NormalId.Back, "KEYSTONE FOODS  ·  WHOLESALE", SERIF, WHITE_TEXT, 40)
+	WB.signText(sb, Enum.NormalId.Back, "HARVEST FOODS  ·  WHOLESALE", SERIF, WHITE_TEXT, 40)
 	return m
 end
 
@@ -562,7 +562,7 @@ function KF.docks()
 	Build.part(fl, "Ramp", V(FLEET.z1 - FLEET.z0 + 2, FLOOR - APRON_Y, 6), CFrame.new(B.x1 + 3, APRON_Y + (FLOOR - APRON_Y) / 2, (FLEET.z0 + FLEET.z1) / 2) * CFrame.Angles(0, -math.pi / 2, 0), { class = "WedgePart", color = CONCRETE.color, finish = CONCRETE.finish })
 	for _, z in { FLEET.z0 - 1.2, FLEET.z1 + 1.2 } do bollard(fl, B.x1 + 1.0, z, APRON_Y) end
 	local fs = onFace(fl, east, "Sign", FLEET.z0 + 0.5, FLEET.z1 - 0.5, 13.6, 15.2, 0, 0.2, NAVY)
-	WB.signText(fs, Enum.NormalId.Right, "KEYSTONE FLEET", SANS, WHITE_TEXT, 40)
+	WB.signText(fs, Enum.NormalId.Right, "HARVEST FLEET", SANS, WHITE_TEXT, 40)
 	return m
 end
 
@@ -815,7 +815,7 @@ function KF.interior()
 	WB.rect(rc, "Monitor", -525.9, -577.4, -525.75, -575.4, 4.4, 5.8, DARK)
 	K.chair(rc, V(-524, FLOOR, -576.3), V(-1, 0, 0), FABRIC, DARK)
 	local wsign = WB.rect(rc, "WallSign", FRONT.x1 - 1.2, -581.4, FRONT.x1 - 1.1, -572.4, 6.0, 8.2, NAVY) -- clear of the door at -572
-	WB.signText(WB.rect(rc, "WallLetters", FRONT.x1 - 1.24, -578.9, FRONT.x1 - 1.22, -572.9, 6.3, 7.9, GHOST), Enum.NormalId.Left, "KEYSTONE FOODS", SERIF, WHITE_TEXT, 30)
+	WB.signText(WB.rect(rc, "WallLetters", FRONT.x1 - 1.24, -578.9, FRONT.x1 - 1.22, -572.9, 6.3, 7.9, GHOST), Enum.NormalId.Left, "HARVEST FOODS", SERIF, WHITE_TEXT, 30)
 	wsign.Name = "WallSign"
 	keystone(rc, V(FRONT.x1 - 1.2, 7.1, -580.0), V(-1, 0, 0), V(0, 0, 1), 1.4, 1.6, 0.12)
 	for _, z in { -575, -572.5, -570 } do K.chair(rc, V(-549.6, FLOOR, z), V(1, 0, 0), FABRIC, DARK) end

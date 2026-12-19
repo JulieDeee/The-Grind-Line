@@ -133,7 +133,7 @@ and just after the swap, with only the swap and Commercial Motors' ramp changed 
 ## The lighter boxwood: approved, the town's standard boxwood (2026-12-18)
 
 **Approved** by the user (2026-12-18): "The visual difference is minimal." It becomes **the
-standard boxwood for all future development, Brookhaven included**, and replaces all 834 copies
+standard boxwood for all future development, Cedarbrook included**, and replaces all 834 copies
 in the place, each keeping its place, turn, size, colour, texture and the beds' density.
 
 **The import file:** `assets/landscaping/BoxwoodLow.obj` (1,500 triangles), made by

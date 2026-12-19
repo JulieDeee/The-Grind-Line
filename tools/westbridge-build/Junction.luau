@@ -116,7 +116,7 @@ local OF = {
 -- The sort lanes' destinations, from the north (lane 1) to the counter's end (lane 10): one table, so
 -- a destination can be renamed, added or moved by changing it here and rebuilding Sort (each lane's
 -- sign and its Destination attribute come from it). Kept the same as P.DESTINATIONS in the plan.
--- Brookhaven, Wellington, Crownridge and later towns take the spare lanes (or OTHER TOWNS' place).
+-- Cedarbrook, Wellington, Crownridge and later towns take the spare lanes (or OTHER TOWNS' place).
 local DESTINATIONS = {
 	{ lane = 1, name = "MAPLEWOOD", kind = "Destination" },
 	{ lane = 2, name = "WESTBRIDGE COMMONS", kind = "Destination" },
@@ -195,7 +195,7 @@ local function root()
 		Business = "Junction Freight & Parcel",
 		Site = 10,
 		SiteName = "Commercial logistics and warehousing",
-		Suppliers = "Freight terminal; Keystone and WB Produce overflow",
+		Suppliers = "Freight terminal; Harvest and WB Produce overflow",
 		PlannedJobType = "FreightParcel", -- inert until a later milestone (never JobType)
 		PlannedAddress = "Commerce Way and the Service Road",
 		Ownable = false, -- a branded business; player courier businesses rent bays (later)

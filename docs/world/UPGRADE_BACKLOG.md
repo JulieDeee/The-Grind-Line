@@ -304,7 +304,7 @@ stay exactly as they are until this is approved. When it comes back, the plan is
 - **The Copper Spoon's stair (2026-12-17):** the one walkable stair built before the shared stair
   builder (`Stairs.luau`, README): 16 solid oak blocks stacked from the floor, each step 0.6 deep
   (the standard is at least 1.0), one handrail. Rebuild it with `Stairs.flight` when you approve a
-  refresh; until then it stays as approved. WB Produce's, Keystone's, Brightwater's and Star
+  refresh; until then it stays as approved. WB Produce's, Harvest's, Brightwater's and Star
   Laundry's upper floors are seen through windows only, with no stair.
 
 ## Technical cleanup (2026-12-17)

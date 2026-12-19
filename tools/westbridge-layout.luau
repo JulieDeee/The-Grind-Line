@@ -15,7 +15,7 @@ L.areas = {
 	{ label = "Westbridge Residential", sub = "townhomes · apartments", x0 = -600, x1 = -200, z0 = -1360, z1 = -910, color = "#f6c344" },
 	{ label = "Linear Park buffer", x0 = -600, x1 = -200, z0 = -910, z1 = -880, color = "#4caf50", opacity = 0.6, size = 11 },
 	{ label = "Greenbelt and Maple Creek", sub = "landscaped transition", x0 = -600, x1 = 600, z0 = -420, z1 = -285, color = "#66bb6a", opacity = 0.35, size = 14 },
-	{ label = "Reserved: Brookhaven", sub = "Levels 21–30 · about 1,240 × 1,660 · lake, estates, golf", x0 = 760, x1 = 2000, z0 = -1360, z1 = 300, color = "#9575cd", opacity = 0.18, stroke = "#5e35b1", dash = "14 8", size = 24 },
+	{ label = "Reserved: Cedarbrook", sub = "Levels 21–30 · about 1,240 × 1,660 · lake, estates, golf", x0 = 760, x1 = 2000, z0 = -1360, z1 = 300, color = "#9575cd", opacity = 0.18, stroke = "#5e35b1", dash = "14 8", size = 24 },
 	{ label = "Kept open", sub = "Belmont and Rosewood Hills (beyond Level 30)", x0 = -1300, x1 = -760, z0 = -1360, z1 = 300, color = "#9e9e9e", opacity = 0.12, stroke = "#757575", dash = "6 6", size = 16 },
 	{ label = "Distant skyline moves back here (your decision)", x0 = -900, x1 = 900, z0 = -1600, z1 = -1500, color = "#90a4ae", opacity = 0.35, size = 13 },
 }
@@ -31,7 +31,7 @@ L.roads = {
 	{ label = "Market Street", path = { { -580, -1040 }, { 580, -1040 } }, width = 28, lx = -400, lz = -1052 },
 	{ label = "North Avenue", path = { { -580, -1330 }, { 580, -1330 } }, width = 28, lx = 400, lz = -1342 },
 	{ label = "Westbridge Loop (trucks)", path = { { -580, -440 }, { -580, -1330 }, { 580, -1330 }, { 580, -440 }, { -580, -440 } }, width = 20, color = "#5d4037", lx = -598, lz = -1110, rot = -90 },
-	{ label = "Brookhaven Road (later)", path = { { 242, 0 }, { 760, 0 } }, width = 28, dash = "18 10", lx = 520, lz = -14 },
+	{ label = "Cedarbrook Road (later)", path = { { 242, 0 }, { 760, 0 } }, width = 28, dash = "18 10", lx = 520, lz = -14 },
 	{ label = "Eastgate Connector (later)", path = { { 580, -500 }, { 760, -500 }, { 760, 0 } }, width = 24, dash = "18 10", lx = 778, lz = -260, rot = 90 },
 	{ label = "Maple Creek Trail (bikes)", path = { { -580, -325 }, { 580, -325 } }, width = 8, color = "#2e7d32", dash = "10 6", lx = -380, lz = -312 },
 }

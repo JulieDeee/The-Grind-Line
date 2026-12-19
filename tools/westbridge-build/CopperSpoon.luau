@@ -128,7 +128,7 @@ local function root()
 		Business = "The Copper Spoon Catering Co.",
 		Site = 7,
 		SiteName = "Catering company",
-		Suppliers = "WB Produce, Keystone Foods, Brightwater Linen", -- produce, wholesale food, table linen
+		Suppliers = "WB Produce, Harvest Foods, Brightwater Linen", -- produce, wholesale food, table linen
 		PlannedJobType = "CateringService", -- inert until a later milestone (never JobType)
 		PlannedAddress = "Commerce Way and the Service Road",
 		Ownable = true, -- business ownership comes later
@@ -1595,7 +1595,7 @@ function CS.kitchen()
 		text(dsp, Enum.NormalId.Front, d[2], SANS, rgb(120, 230, 140), 40)
 	end
 
-	-- receiving: Brightwater's linen cage, the receiving desk, the scale, a Keystone pallet being
+	-- receiving: Brightwater's linen cage, the receiving desk, the scale, a Harvest pallet being
 	-- checked in, WB Produce crates, the pallet jack
 	local rv = WB.model(m, "Receiving")
 	local lc = station(WB.model(rv, "LinenCage"), "LinenCage", 1, "Receiving", { Partner = "Brightwater Linen" })
@@ -1613,7 +1613,7 @@ function CS.kitchen()
 	R(sc, "Post", 73.9, 52.4, 74.1, 52.6, FLOOR, FLOOR + 4.2, BLACK)
 	local sdp = R(sc, "Readout", 73.7, 52.2, 74.3, 52.8, FLOOR + 4.2, FLOOR + 5.0, BLACK)
 	text(sdp, Enum.NormalId.Left, "58 lb", SANS, rgb(90, 230, 120), 40)
-	local pal = station(WB.model(rv, "Staging"), "PalletStaging", 1, "Receiving", { Supplier = "Keystone Foods" })
+	local pal = station(WB.model(rv, "Staging"), "PalletStaging", 1, "Receiving", { Supplier = "Harvest Foods" })
 	K.pallet(pal, CFrame.new(P(74, FLOOR, 45.7)))
 	local cases = { { color = rgb(38, 54, 79), finish = { material = Enum.Material.Cardboard } }, { color = rgb(176, 136, 96), finish = { material = Enum.Material.Cardboard } } }
 	for k = 0, 3 do

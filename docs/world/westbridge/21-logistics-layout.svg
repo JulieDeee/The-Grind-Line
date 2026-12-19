@@ -320,7 +320,7 @@
 <text x="129.3" y="1021.2" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="800">6</text>
 <text x="40.0" y="1206.0" font-size="12" fill="#333">1 Freight in: pups and box trucks at docks 1–2. 2 Parcels onto the induction belt. 3 The sorter (the Level 11 parcel sort: the right parcel into the right zone lane).</text>
 <text x="40.0" y="1224.0" font-size="12" fill="#333">4 Each zone lane fills its cages for a round. 5 Load-out: cages roll out to the van stands A–B, the counter window C (cars, cargo bikes) and the parcel counter (customers).</text>
-<text x="40.0" y="1242.0" font-size="12" fill="#333">6 Pallets for Commerce Park and other towns cross the floor to the outbound docks 3–4 (Lakeside's event kits, Keystone's overflow, Sawyer's special orders). Racking for stored goods.</text>
+<text x="40.0" y="1242.0" font-size="12" fill="#333">6 Pallets for Commerce Park and other towns cross the floor to the outbound docks 3–4 (Lakeside's event kits, Harvest's overflow, Sawyer's special orders). Racking for stored goods.</text>
 <text x="40.0" y="1260.0" font-size="12" fill="#333">Forklifts stay inside: the dock area, the racking aisle and the pallet lanes, out of the sort and the courier bays. The overhead walkway runs above the sorter (seen, not used).</text>
 <text x="1010.0" y="680.0" font-size="15" fill="#1d1d1d" font-weight="700">3 · The office's upper floor (at 11)</text>
 <rect x="1038.8" y="718.8" width="230.4" height="158.4" fill="#FAFAF8" stroke="#2F3236" stroke-width="2"/>
@@ -350,7 +350,7 @@
 <text x="1010.0" y="998.0" font-size="11.5" fill="#333">• Goods in for everyone: Commerce Park and the Maplewood shops.</text>
 <text x="1010.0" y="1014.0" font-size="11.5" fill="#333">• Spoke &amp; Pedal (Mr. Cooper): parts parcels by cargo bike (Level 11).</text>
 <text x="1010.0" y="1030.0" font-size="11.5" fill="#333">• Lakeside: new stock in; event kits for other towns cross-docked.</text>
-<text x="1010.0" y="1046.0" font-size="11.5" fill="#333">• Keystone, WB Produce: dry goods and overflow storage (not chilled).</text>
+<text x="1010.0" y="1046.0" font-size="11.5" fill="#333">• Harvest, WB Produce: dry goods and overflow storage (not chilled).</text>
 <text x="1010.0" y="1062.0" font-size="11.5" fill="#333">• Sawyer: special orders; the open strip shared across the arm.</text>
 <text x="1010.0" y="1078.0" font-size="11.5" fill="#333">• The academy: its Class A graduates drive the pup shuttle from</text>
 <text x="1010.0" y="1094.0" font-size="11.5" fill="#333">  the freight terminal at the district's edge.</text>

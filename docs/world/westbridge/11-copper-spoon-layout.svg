@@ -31,7 +31,7 @@
 <rect x="458.0" y="444.0" width="120.0" height="18.0" fill="#8fb86a" />
 <rect x="158.0" y="462.0" width="420.0" height="30.0" fill="#c7c2b6" />
 <rect x="248.0" y="429.9" width="144.0" height="32.1" fill="#6b5a3e" opacity="0.55"/>
-<text x="368.0" y="478.5" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#333">Keystone Foods (site 31) beyond: maples on its north bed</text>
+<text x="368.0" y="478.5" font-size="11" text-anchor="middle" dominant-baseline="central" fill="#333">Harvest Foods (site 31) beyond: maples on its north bed</text>
 <rect x="212.0" y="169.5" width="102.0" height="42.0" fill="#CFC6B4" stroke="#b5ab96" stroke-width="0.8"/>
 <rect x="218.0" y="174.0" width="54.0" height="30.0" fill="none" stroke="#222326" stroke-width="1.2" stroke-dasharray="3 2"/>
 <circle cx="233.0" cy="186.0" r="5.4" fill="#6B4A33" />
@@ -83,13 +83,13 @@
 <g transform="translate(650,138)"><polygon points="0,-16 7,5 0,0 -7,5" fill="#222"/><text y="18" font-size="12" font-weight="700" text-anchor="middle">N</text></g>
 <g transform="translate(20,510)"><rect width="150" height="6" fill="#fff" stroke="#222"/><rect width="75" height="6" fill="#222"/><text x="150" y="-4" font-size="11" text-anchor="end">50 studs</text></g>
 <text x="20.0" y="536.0" font-size="11.5" fill="#333">· Building 80 × 54 (x −532..−452, z −732..−678): 17 to Commerce Way's sidewalk,</text>
-<text x="20.0" y="554.0" font-size="11.5" fill="#333">   20 to the parking walkway, 22 to Keystone's planting.</text>
+<text x="20.0" y="554.0" font-size="11.5" fill="#333">   20 to the parking walkway, 22 to Harvest's planting.</text>
 <text x="20.0" y="572.0" font-size="11.5" fill="#333">· The van court canopy stands on the apron (22 deep, leaving 18 to the Service Road);</text>
 <text x="20.0" y="590.0" font-size="11.5" fill="#333">   supplier trucks back up to the receiving door beside it.</text>
 <text x="20.0" y="608.0" font-size="11.5" fill="#333">· Optional, your call: move the accessible parking space from the lot's south end</text>
 <text x="20.0" y="626.0" font-size="11.5" fill="#333">   to opposite the entrance (a change to the approved lot).</text>
 <text x="20.0" y="644.0" font-size="11.5" fill="#333">· Planting for approval: two small dogwoods on the terrace, clipped bays at the door,</text>
-<text x="20.0" y="662.0" font-size="11.5" fill="#333">   herb beds. Nothing removed; Keystone's maples stay as they are.</text>
+<text x="20.0" y="662.0" font-size="11.5" fill="#333">   herb beds. Nothing removed; Harvest's maples stay as they are.</text>
 <text x="714.0" y="96.0" font-size="15" font-weight="700">Suppliers and routes</text>
 <rect x="714.0" y="108.0" width="454.2" height="414.0" fill="#7BA05B" />
 <rect x="714.0" y="124.1" width="454.2" height="36.8" fill="#6F6F73" />
@@ -101,7 +101,7 @@
 <rect x="780.7" y="380.6" width="115.0" height="106.9" fill="#3f7d3a" stroke="#333" stroke-width="0.8"/>
 <text x="838.2" y="434.0" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">WB Produce</text>
 <rect x="780.7" y="280.5" width="115.0" height="108.1" fill="#26364f" stroke="#333" stroke-width="0.8"/>
-<text x="838.2" y="334.6" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Keystone Foods</text>
+<text x="838.2" y="334.6" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">Harvest Foods</text>
 <rect x="1015.3" y="289.7" width="112.7" height="103.5" fill="#e9f2f2" stroke="#333" stroke-width="0.8"/>
 <text x="1071.7" y="341.5" font-size="10.5" text-anchor="middle" dominant-baseline="central" fill="#1f6f72" font-weight="700">Brightwater Linen</text>
 <rect x="1015.3" y="407.0" width="112.7" height="89.7" fill="#d8c39a" stroke="#333" stroke-width="0.8"/>
@@ -117,7 +117,7 @@
 <polyline points="921.0,188.5 950.9,188.5 950.9,151.7 1036.0,151.7" fill="none" stroke="#B8622A" stroke-width="2.80" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ah-out)"/>
 <text x="1070.5" y="142.5" font-size="10" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-weight="700">to events</text>
 <text x="714.0" y="544.0" font-size="11.5" fill="#333">Green: fresh produce from WB Produce (about 170 studs by the Service Road).</text>
-<text x="714.0" y="561.0" font-size="11.5" fill="#333">Navy: wholesale food from Keystone Foods, next door (about 90).</text>
+<text x="714.0" y="561.0" font-size="11.5" fill="#333">Navy: wholesale food from Harvest Foods, next door (about 90).</text>
 <text x="714.0" y="578.0" font-size="11.5" fill="#333">Teal: table linens from Brightwater Linen, across the Service Road (about 110);</text>
 <text x="714.0" y="595.0" font-size="11.5" fill="#333">   soiled table linen goes back the same way in bags (washed at Star Laundry).</text>
 <text x="714.0" y="612.0" font-size="11.5" fill="#333">Copper: catering vans out to events (Town Hall, the Commons, the Community</text>

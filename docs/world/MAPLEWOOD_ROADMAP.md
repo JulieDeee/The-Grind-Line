@@ -2,7 +2,7 @@
 
 The aim is to finish Maplewood (Phase 1, levels 1–10) as a real-looking neighborhood and bring the career loop to life: answer calls, do jobs, earn, buy upgrades, see your life improve.
 
-**The long view (2026-12-12):** The Grind Line launches publicly at **Level 30**, not after Maplewood. The three launch districts are Maplewood (1–10), Westbridge (11–20) and Brookhaven (21–30); Belmont and Rosewood Hills are reserved for later. Districts, systems, pacing targets and the launch readiness list are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md). Maplewood is the introduction to the game, and its checkpoint marks the first district done, not a public release.
+**The long view (2026-12-12):** The Grind Line launches publicly at **Level 30**, not after Maplewood. The three launch districts are Maplewood (1–10), Westbridge (11–20) and Cedarbrook (21–30); Belmont and Rosewood Hills are reserved for later. Districts, systems, pacing targets and the launch readiness list are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md). Maplewood is the introduction to the game, and its checkpoint marks the first district done, not a public release.
 
 How we work:
 - Each district is built with the best methods from [TECHNIQUES.md](TECHNIQUES.md) and the parts in [ASSET_LIBRARY.md](ASSET_LIBRARY.md).
@@ -60,7 +60,7 @@ The job and economy part of that plan was approved on 2026-12-09 and built as Mi
 | 10 | **Economic balancing and retention.** A balance pass on pay, prices and progression, and reasons to come back. | To be planned. | |
 | 11 | **Maplewood Internal Readiness** (renamed 2026-12-12; was "Launch preparation"). Exploit tests (remote spam, teleporting, wrong job IDs), save and migration tests, a mobile check and a "first 15 minutes" playtest, so the first district is finished and solid. Not a public release. | The test checklist passes, and the first 15 minutes feel good. | `maplewood-v1` |
 | 12 onward | **Westbridge** (levels 11–20). Milestone numbers set when its plan is approved ([MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md)). | To be planned. | |
-| Later | **Brookhaven** (levels 21–30). Numbers set with its plan. | To be planned. | |
+| Later | **Cedarbrook** (levels 21–30). Numbers set with its plan. | To be planned. | |
 | Final | **Integrated testing, optimization, monetization and public launch preparation** (Level 30). | Launch criteria to be approved. | |
 
 The day and night cycle stays deferred. Development order updated 2026-12-11: the focus now is
@@ -92,7 +92,7 @@ built or playable, and nothing in the game presents it as available. At level 10
 message mentions Westbridge only as news. Its proposed level-by-level plan, the customers who
 introduce it (Mr. Russo, Miss Harper, Mr. Cooper, Mr. Wilson, Mr. Collins), the connected-world
 plan and the commercial vehicles are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md),
-along with **Brookhaven** (levels 21–30, the third launch district) and the reserved names
+along with **Cedarbrook** (levels 21–30, the third launch district) and the reserved names
 **Belmont** and **Rosewood Hills**.
 
 **How it's introduced:** Maplewood's own businesses start trading with it through supplier pickups
@@ -117,7 +117,7 @@ still add regular XP at level 10 (kept in `TotalXP`; the HUD shows "Level 10 · 
 carry-over (banked XP may count towards the first level of the next district, never further) is to
 be decided before Westbridge progression is built.
 
-The proposed level 11–20 (Westbridge) and 21–30 (Brookhaven) progressions, the commercial vehicles,
+The proposed level 11–20 (Westbridge) and 21–30 (Cedarbrook) progressions, the commercial vehicles,
 businesses, employees and managers are in [MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md).
 
 ## Long term: community activities and fitness

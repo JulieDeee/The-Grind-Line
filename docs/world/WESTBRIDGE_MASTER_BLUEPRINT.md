@@ -5,7 +5,7 @@
 - moving the distant skyline behind Westbridge while keeping Maplewood's atmosphere;
 - Maple Creek, Westbridge Bridge and the landscaped entrance;
 - the six district locations;
-- Brookhaven reserved to the east, and the west kept open for Belmont and Rosewood Hills;
+- Cedarbrook reserved to the east, and the west kept open for Belmont and Rosewood Hills;
 - all the proposed street names.
 
 **Next: the greybox (Milestone 12.2), built in the testing copy:** [WESTBRIDGE_GREYBOX.md](WESTBRIDGE_GREYBOX.md).
@@ -19,7 +19,7 @@ inventory to be approved.
 |---|---|---|
 | 1 | [1-maplewood-aerial.svg](westbridge/1-maplewood-aerial.svg) | Maplewood from above: the town square, tree line and lots |
 | 2 | [2-surroundings-aerial.svg](westbridge/2-surroundings-aerial.svg) | Maplewood and all the land around it, with today's distant skyline |
-| 3 | [3-westbridge-master-layout.svg](westbridge/3-westbridge-master-layout.svg) | **The proposed master layout**: Westbridge, the roads, the Brookhaven reserve and the land kept open |
+| 3 | [3-westbridge-master-layout.svg](westbridge/3-westbridge-master-layout.svg) | **The proposed master layout**: Westbridge, the roads, the Cedarbrook reserve and the land kept open |
 | 4 | [4-westbridge-layout-detail.svg](westbridge/4-westbridge-layout-detail.svg) | Westbridge close up, with the numbered building sites (section 5) |
 
 - Studio view north from Maplewood's edge, showing the open ground where Westbridge would go: `captures/m12_blueprint/north_open_ground_from_maplewood.jpg` (not committed).
@@ -43,7 +43,7 @@ inventory to be approved.
 **Proposed: directly north of Maplewood**, reached by continuing Maple Ave.
 - **Maple Ave already runs out that way.** It's the road the Park and the Community Center face, and DISTRICT_ARCHITECTURE.md recommended this direction.
 - **Downtown can be the city on the horizon.** The skyline that has always been in view becomes a place you can reach. The old backdrop moves back behind it (your decision, section 10).
-- **East stays free for Brookhaven,** the wealthier district, with room for a lake and estates. West stays open for Belmont and Rosewood Hills after Level 30.
+- **East stays free for Cedarbrook,** the wealthier district, with room for a lake and estates. West stays open for Belmont and Rosewood Hills after Level 30.
 
 | | Proposed |
 |---|---|
@@ -64,8 +64,8 @@ inventory to be approved.
 | **North Avenue** | east–west at z −1,330 | 28 | the northern edge: towers, hotel, corporate campus |
 | **Westbridge Loop** | around the edge (x ±580) | 20 | trucks and vans reach every loading dock without crossing Downtown |
 | **Maple Creek Trail** | along the creek (z −325) | 8 | bikes and walkers; the Bicycle Club's route between the districts |
-| **Brookhaven Road** (later) | Main Street's east end, out to x 760 | 28 | Brookhaven's road from Maplewood. It stays closed (tree line) until Brookhaven |
-| **Eastgate Connector** (later) | Gateway Drive's east end, out to x 760 and down to Brookhaven Road | 24 | links Westbridge and Brookhaven without passing through Maplewood |
+| **Cedarbrook Road** (later) | Main Street's east end, out to x 760 | 28 | Cedarbrook's road from Maplewood. It stays closed (tree line) until Cedarbrook |
+| **Eastgate Connector** (later) | Gateway Drive's east end, out to x 760 and down to Cedarbrook Road | 24 | links Westbridge and Cedarbrook without passing through Maplewood |
 
 **Trucks (added 2026-12-16; see [TRANSPORT_ACADEMY_PLAN.md](TRANSPORT_ACADEMY_PLAN.md) sections 3
 and 6):**
@@ -73,7 +73,7 @@ and 6):**
   vehicle, approved 2026-12-17; it replaced a 33-ft trailer), box trucks and vans. Commerce Park's
   corners A (15), B (15) and C (20), gate 2's (12) and site 10's (20) are approved for rounding
   (picture 17) and are being built with the academy.
-- **Between towns:** the Eastgate Connector and Brookhaven Road are designed for the 53-ft highway
+- **Between towns:** the Eastgate Connector and Cedarbrook Road are designed for the 53-ft highway
   tractor-trailer from the start. Every junction and the entrance to a future freight terminal at
   a district's edge are checked for it before they're built.
 - **Highway rigs** end at that terminal and don't enter the districts, so no district is rebuilt
@@ -111,7 +111,7 @@ Numbers match picture 4. The sizes are planning figures; each one is settled whe
 | 10 | Commercial logistics and warehousing | Commerce Park | −296, −833 | Parcels; Spoke & Pedal (Mr. Cooper) |
 | 11 | Car dealership | Motor Row | 300, −580 | Personal vehicles |
 | 12 | Commercial vehicle dealer | Motor Row | 500, −580 | Cargo vans (13), more capacity (18) |
-| 13 | Auto service and detailing | Motor Row | 300, −700 | Detailing work; luxury detailing grows in Brookhaven |
+| 13 | Auto service and detailing | Motor Row | 300, −700 | Detailing work; luxury detailing grows in Cedarbrook |
 | 14 | Fuel station and car wash | Motor Row | 500, −700 | Scenery and small jobs |
 | 15 | Bridge Square | Downtown | 70, −1,010 | Central plaza on Market Street |
 | 16 | Westbridge Enterprise Center | Downtown | −110, −960 | Career guidance and training (14) |
@@ -156,7 +156,7 @@ Distances are by road: up Maple Ave and Westbridge Boulevard, then across. Speed
 | Motor Row → Business District | 410 | 26 s | 16 s | 10 s |
 | Residential → Downtown | 570 | 36 s | 22 s | 14 s |
 | Westbridge corner to corner | 2,050 | 128 s | 79 s | 51 s |
-| Maplewood crossroads → Brookhaven entrance (later) | 1,200 | 75 s | 46 s | 30 s |
+| Maplewood crossroads → Cedarbrook entrance (later) | 1,200 | 75 s | 46 s | 30 s |
 
 **What this means for play:**
 - **Maplewood to the Westbridge Commons** takes under half a minute by bicycle, and the first Westbridge work (Commerce Park) takes under a minute.
@@ -164,13 +164,35 @@ Distances are by road: up Maple Ave and Westbridge Boulevard, then across. Speed
 - **Delivery targets** already follow the route length.
 - **Vans:** a full run across Westbridge is under a minute, which is what makes them worth buying (13).
 
-## 7. Brookhaven and beyond
+## 7. Cedarbrook and beyond
 
-- **Reserved for Brookhaven (Levels 21–30):** east of Maplewood and Westbridge, x 760 to 2,000, z −1,360 to 300. That's about **1,240 × 1,660 studs**, room for upscale homes with pools, a lake and walking trails, golf and a country club, and premium shops.
-  - It's reached by **Brookhaven Road** (from Maplewood's Main Street) and the **Eastgate Connector** (from Westbridge's Gateway Drive), both later.
+- **Reserved for Cedarbrook (Levels 21–30):** east of Maplewood and Westbridge, x 760 to 2,000, z −1,360 to 300. That's about **1,240 × 1,660 studs**, room for upscale homes with pools, a lake and walking trails, golf and a country club, and premium shops.
+  - It's reached by **Cedarbrook Road** (from Maplewood's Main Street) and the **Eastgate Connector** (from Westbridge's Gateway Drive), both later.
   - Nothing is built or opened now: Maplewood's east tree line stays.
 - **Kept open for later (beyond Level 30):** the land west of Maplewood (x −1,300 to −760) for Belmont and Rosewood Hills. Nothing is planned there yet.
 - **The distant skyline** moves back to about z −1,500 or further, so it stays "the city beyond" behind Westbridge's own towers (your decision).
+
+### Julie's directive, 2026-12-19 (evening)
+
+- **Renamed.**
+  - **Brookhaven is now Cedarbrook** (Levels 21–30) everywhere in World's plans and pictures. That includes Cedarbrook Road and the reserve.
+  - **Keystone Foods is now Harvest Foods** (site 31); World's plans use "Harvest" for short.
+  - **Internal ids keep the old names**, because renaming them is risky. They are the `KeystoneFoods` model and `PlaceId`, the builder `Keystone.luau` (`kit.Keystone`), the `GL_KF*` carton materials and the trucks' livery key. The architectural keystones on other buildings are keystones, not the brand, and are unchanged.
+- **Farmland kept free.** The possible farming land near Hartwell Hardware and at the end of Westbridge has nothing else built on it, and nothing may block future farming there.
+  - **World's reading, for Julie to confirm with Q-T7's overhead map:**
+    - The land east of Maplewood: from its east tree line (x about 312, which is Hartwell's side of town) to Cedarbrook's edge (x 760), between the greenbelt's line (z −285) and z 300.
+    - The strip at Westbridge's east end, between the Loop (x 600) and Cedarbrook (x 760), z −1,360 to −420. This is the "Maple Creek Valley" between Westbridge and Cedarbrook.
+  - Cedarbrook Road (z 0) and the Eastgate Connector (x 760) still cross or edge that land, later. They are roads farms can use, not buildings.
+  - Q-T7's edge buffer stays light there: open ground, with no woodland or banks that would have to come out for fields.
+- **Commitments that stay:**
+  - the three Maple Creek Trail bridges;
+  - the trail's connections and its link to the Commons;
+  - safe, natural district edge buffers;
+  - Downtown's businesses, shops, restaurants and public spaces;
+  - the Business District;
+  - Cedarbrook's blueprint and roads;
+  - the trail's extension into Cedarbrook.
+- **Standards:** today's visual quality, environmental shadows and landscaping standards stay. A performance problem is investigated before any visual reduction is proposed.
 
 ## 8. Residential properties and premium interiors (Confirmed requirement)
 
@@ -183,7 +205,7 @@ Westbridge Residential is the first district built after the Premium Home Design
   - bathroom fixtures, light fittings, window treatments and picture hooks.
 
   A collection replaces them as a set and can switch back, with nothing permanent changed.
-- **The same rules carry on to Brookhaven homes.**
+- **The same rules carry on to Cedarbrook homes.**
 - **Building them now isn't in scope.** This is a constraint on how Westbridge homes are built in 12.2 onward.
 
 ## 9. Technical and performance notes
@@ -207,7 +229,7 @@ Westbridge Residential is the first district built after the Premium Home Design
 3. **The distant skyline:** move it back behind Westbridge (recommended), or remove it.
 4. **Maple Creek and Westbridge Bridge** as the entrance (recommended), or a plain landscaped greenbelt with no water.
 5. **Where each area sits** (section 4), especially Commerce Park closest to Maplewood, so the first Level 11 trips are short.
-6. **Brookhaven to the east** (recommended), keeping the west open for Belmont and Rosewood Hills.
+6. **Cedarbrook to the east** (recommended), keeping the west open for Belmont and Rosewood Hills.
 7. **Names:** Westbridge Boulevard, Gateway Drive, Commerce Way, Market Street, North Avenue, Maple Creek, Bridge Square. Change any you like.
 
 ## 11. After approval

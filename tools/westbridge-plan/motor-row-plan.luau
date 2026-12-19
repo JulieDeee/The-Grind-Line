@@ -21,7 +21,7 @@ P.LOOP_EAST = R(572, 594, -754, -451, "Loop East")
 P.LOOP_EAST_N = R(572, 594, -1029, -786, "Loop East (north)")
 P.WALK_GATEWAY = R(30, 572, -456, -451) -- Gateway's north sidewalk
 P.WALK_COMMERCE = R(30, 572, -754, -749) -- Commerce Way's south sidewalk
--- (later) the Eastgate Connector: Gateway's east end out to x 760, then south to Brookhaven Road:
+-- (later) the Eastgate Connector: Gateway's east end out to x 760, then south to Cedarbrook Road:
 -- two 12 lanes (the blueprint's 24) in line with Gateway's travel lanes, and 4 shoulders where
 -- Gateway has its bike lanes, so its kerbs line up with Gateway's
 P.CONNECTOR = R(594, 760, -451, -419, "the Eastgate Connector (later)")

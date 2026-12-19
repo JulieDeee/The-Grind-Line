@@ -14,7 +14,7 @@ local VIEWS = {
 	-- { name, camera position, look at }
 	{ "Service Road, the docks", Vector3.new(-400, 8, -665), Vector3.new(-400, 6, -540) },
 	{ "Commerce Park from above", Vector3.new(-250, 80, -520), Vector3.new(-400, 0, -640) },
-	{ "Keystone warehouse", Vector3.new(-462, 7, -600), Vector3.new(-530, 6, -606) },
+	{ "Harvest warehouse", Vector3.new(-462, 7, -600), Vector3.new(-530, 6, -606) },
 	{ "Brightwater entrance", Vector3.new(-224, 7, -603), Vector3.new(-290, 6, -603) },
 	{ "Brightwater warehouse", Vector3.new(-279, 7, -600), Vector3.new(-330, 6, -606) },
 	{ "Star Laundry entrance", Vector3.new(-262, 7, -446), Vector3.new(-262, 6, -480) },

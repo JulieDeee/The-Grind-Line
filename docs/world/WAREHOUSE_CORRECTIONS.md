@@ -1,7 +1,7 @@
 # Warehouse corrections: the consolidated checklist
 
 **Started 2026-12-17.** One list for every correction to the warehouses built before the
-warehouse standard ([WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md)): Westbridge Produce, Keystone
+warehouse standard ([WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md)): Westbridge Produce, Harvest
 Foods, Star Laundry, Sawyer Lumber, Lakeside Event Rentals and Brightwater Linen, with Junction
 Freight & Parcel and the academy for completeness. The findings are the standard's audit (section 5).
 
@@ -19,7 +19,7 @@ Freight & Parcel and the academy for completeness. The findings are the standard
   up Motor Row.
 
 **What you approved (2026-12-18):** every larger change, as recommended, with these conditions:
-- Keystone Foods: the approved exterior is kept when the cold store's walls and ceiling go up, and
+- Harvest Foods: the approved exterior is kept when the cold store's walls and ceiling go up, and
   the moved refrigeration units and lights keep enough clearance.
 - Star Laundry: forklifts stay where they are practical; pallet jacks work the outgoing docks.
 - Sawyer Lumber: all the existing stock is kept when the racks are consolidated.
@@ -59,9 +59,9 @@ session edits that building's builder. The Motor Row session keeps this list.
 | P1 | Westbridge Produce (`Produce.luau`) | Marked walkways: green, step-free, 0.6 from forklift lanes and staging lines, zebra stripes where they cross a forklift route | **Done** in Grind Line Test (Interior rebuilt): walkways from the west staff door along the front block's wall to the sorting line and from the north staff door along the north wall, 0.6 or more off the lanes, with zebra bars where forklifts cross. The front walk runs along the end of the south rack aisle (tied to P4). Saved in version 56 |
 | P2 | Westbridge Produce | Door 4's lane is only 5.0 deep before the sorting area. Move the sorting area's loose equipment (tables, carts, pallets) back to give the lane 13. If fixed fit-out is in the way, it becomes a proposal | **Done** (Interior rebuilt): the floor scale was all that stood in door 4's lane; it now stands beside the sorting table and the lane is clear for its full 13. Saved in version 56 |
 | P3 | Westbridge Produce | Mark the staging positions in front of each door (two pallets, off the leveler) and the forklift bay (it already parks 0.95 clear of the lanes) | **Done** (Interior rebuilt): two marked places in each lane, 1.0 off the levelers, the loads in them; the pallet jack in a marked spot between docks 1 and 2, 0.65 from both lanes' lines (it stood in the cross aisle). **Finding:** the forklift bay between docks 2 and 3 is only 4.0 between the lane lines, and the parked forklift overlaps both by 0.1 (the 0.95 was measured to the levelers). **Accepted as it is (2026-12-17):** it doesn't get in the way of play (0.95 from the levelers, 1.05 from the doors). Saved in version 56 |
-| K1 | Keystone Foods (`Keystone.luau`) | The parked forklift's rear corner is 0.65 inside door 1's lane: park it in a marked bay clear of every lane and aisle | **Done** (Interior rebuilt): a marked bay between dock 4's lane and the fleet bay, the forklift 1.15 inside its lines and 0.85 from the wall, both doors clear, its sign on the east wall; the old bay's floor is clear. Saved in version 56 |
-| K2 | Keystone Foods | Marked walkways | **Done** (Interior rebuilt): green walkways from the north staff door down the passage by the cold store and the office block to the south walkway (zebra bars across the three aisles' ends and the way into the cold store), a branch to the office's warehouse door, and a crossing of the cross aisle to the fleet bay. Saved in version 56 |
-| K3 | Keystone Foods | Marked staging positions in front of each door | **Done** (Interior rebuilt): two marked places in each lane, 1.0 off the levelers; the loads of docks 2 and 3 in them. Saved in version 56 |
+| K1 | Harvest Foods (`Keystone.luau`) | The parked forklift's rear corner is 0.65 inside door 1's lane: park it in a marked bay clear of every lane and aisle | **Done** (Interior rebuilt): a marked bay between dock 4's lane and the fleet bay, the forklift 1.15 inside its lines and 0.85 from the wall, both doors clear, its sign on the east wall; the old bay's floor is clear. Saved in version 56 |
+| K2 | Harvest Foods | Marked walkways | **Done** (Interior rebuilt): green walkways from the north staff door down the passage by the cold store and the office block to the south walkway (zebra bars across the three aisles' ends and the way into the cold store), a branch to the office's warehouse door, and a crossing of the cross aisle to the fleet bay. Saved in version 56 |
+| K3 | Harvest Foods | Marked staging positions in front of each door | **Done** (Interior rebuilt): two marked places in each lane, 1.0 off the levelers; the loads of docks 2 and 3 in them. Saved in version 56 |
 | S1 | Star Laundry (`Laundry.luau`) | A pallet and a linen cart stand on the levelers of doors 2 and 3: move them into marked staging positions off the levelers | **Done** (Interior rebuilt): the pallet and the cart at docks 2 and 3 in marked places, 0.6 and 0.9 off the levelers and inside the lane lines; both doors clear. Saved in version 56 |
 | S2 | Star Laundry | Marked walkways, and marked cart staging for each door | **Done** where it fits (Interior rebuilt): marked places in all three lanes; green walkways from the office door through folding and between the dryers and the ironer, and on the soiled side between the sorting tables and the washers; the forklift 0.1 east, 0.5 inside its bay's line. **Finding:** the two staff doors by the docks (the hand-wash door in the barrier and the south staff door) open beside the dock lanes, and the only way to them is the forklift's 4-wide way east of the lanes, so no walkway can reach them 0.6 off the lanes: a layout change, proposed with S3. Saved in version 56 |
 | W1 | Sawyer Lumber (`Sawyer.luau`) | The forklift is parked 3.05 from rack 1's face, inside its working aisle: give it a marked bay clear of the aisle, the lanes and the walkway | **Done** (Warehouse rebuilt): a marked bay between the two dock doors, the forklift 0.55 inside both lanes' lines and 0.6 from the wall, its sign on the east wall; rack 1's aisle holds only its stock. Saved in version 56 |
@@ -93,15 +93,15 @@ saved in version 58.
 | P4 | Westbridge Produce | Rack aisles 10.9, too narrow for a forklift to turn into a place (needs about 11.4 with the old pallets, 12.0 with the standard ones, 15.5 for new buildings) | **Done** (Interior rebuilt): the racks re-laid, run 3 made single, two aisles of **15.5**; 168 places (56 a level, was 280) |
 | P5 | Westbridge Produce | Room over loads 0.31 (0.6 asked): the beam levels | **Done**: beams at 6.9 and 13.0, uprights 18.2, loads up to 4.4; 0.60–0.71 over every load |
 | P6 | Westbridge Produce | The lights over the middle of the aisles hang 3.6 over the top beam (8.5 asked) | **Done** (with P4): the lights unchanged, their lenses at 23.7, **10.7** over the new top beam |
-| K4 | Keystone Foods | The top rack level is 5.4 from the top beam to the joists: a tall load needs about 5.45 to be lifted in, the backrest 5.35 | **Done** (Interior rebuilt): the top load level taken off; beams at 7.0 and 13.2, uprights 18.5, loads up to 4.5; 144 places (48 a level, was 192); 0.60–0.97 over every load |
-| K5 | Keystone Foods | The cold store: its ceiling is 4.8 over its top beam (the backrest doesn't fit), and its two drip pans hang 1.9 over that beam in front of the north-end bays (refrigeration) | **Done**: the cold store's walls and ceiling raised to 23.4 (ceiling underside 22.8) inside the building; the building's walls, cladding and window band unchanged (the west band's glass now shows the white cold-store lining). Evaporators 20.2–22.7, drip pans from 19.9: **8.7** over the cold racks' top beam (11.2), 4.7 over the highest stored load. The cold lights at 22.7. Cold racks: beams 6.0 and 11.2, uprights 15.5, loads up to 3.5, 0.64–0.82 over every load. **Finding** (pre-existing, for gameplay testing, Q-F1): the cold store's aisles are 10.3 (freezer) and 9.5 (cooler), not the 20.7 audited: a dividing wall splits the room, and a forklift can't turn into those places |
-| K6 | Keystone Foods | Main aisles 12.9 (workable, under 15.5); room over loads 0.24; the lights 4.4 over the top beam | **Done** (settled by K4): the lights 10.7 over the new top beam (8.7 for the three lenses at the front); the 12.9 aisles kept |
+| K4 | Harvest Foods | The top rack level is 5.4 from the top beam to the joists: a tall load needs about 5.45 to be lifted in, the backrest 5.35 | **Done** (Interior rebuilt): the top load level taken off; beams at 7.0 and 13.2, uprights 18.5, loads up to 4.5; 144 places (48 a level, was 192); 0.60–0.97 over every load |
+| K5 | Harvest Foods | The cold store: its ceiling is 4.8 over its top beam (the backrest doesn't fit), and its two drip pans hang 1.9 over that beam in front of the north-end bays (refrigeration) | **Done**: the cold store's walls and ceiling raised to 23.4 (ceiling underside 22.8) inside the building; the building's walls, cladding and window band unchanged (the west band's glass now shows the white cold-store lining). Evaporators 20.2–22.7, drip pans from 19.9: **8.7** over the cold racks' top beam (11.2), 4.7 over the highest stored load. The cold lights at 22.7. Cold racks: beams 6.0 and 11.2, uprights 15.5, loads up to 3.5, 0.64–0.82 over every load. **Finding** (pre-existing, for gameplay testing, Q-F1): the cold store's aisles are 10.3 (freezer) and 9.5 (cooler), not the 20.7 audited: a dividing wall splits the room, and a forklift can't turn into those places |
+| K6 | Harvest Foods | Main aisles 12.9 (workable, under 15.5); room over loads 0.24; the lights 4.4 over the top beam | **Done** (settled by K4): the lights 10.7 over the new top beam (8.7 for the three lenses at the front); the 12.9 aisles kept |
 | S3 | Star Laundry | The lanes are 9.8–11.4 deep before the machines (13 asked) | **Done** (Interior rebuilt): the outgoing docks worked by **pallet jack**, in a marked spot at the north end of the way east of the lanes, 0.7 from the lane line. **The forklift is kept** (your condition), in a new marked bay between docks 2 and 3, with its forks to the pier between the doors (the lane lines are its sides, 3.9 in 4.0, as at Produce) and its sign on the pier. Its old bay by the south wall is now the floor the jack turns on at the stretch wrapper: parked there, the forklift stood where the jack's operator stands. With docks 2 and 3 clear of staged loads, it can line up at either door to unload supplies. With loads staged there, it waits. **The hand-wash door** moved to x −301.5..−298.5, just east of the last washer (the proposal said x −333..−330), because the jack needs the whole way east of the lanes to turn. Walkways on both sides reach the new spot 0.6 or more from any lane. The sink and sign moved with it. **The south staff door** is an emergency exit, signed |
 | W4 | Sawyer Lumber | Rack 2 (one bay by the yard door) can't be reached by a forklift: 2.0 to the wall, 2.9 to the pickup cage. It is empty today | **Done** (Warehouse rebuilt): rack 2 removed and **all the stock kept**. Rack 1 has standard pallets, every place filled: its eleven bag pallets (cement, plaster, mortar) and rack 2's insulation, loads up to 4.2. Rack 2's two drywall lifts are too long for a standard place, so they're block-stacked two high on the floor by the yard door (marked `FloorStack`), and a forklift takes them out through that door. Signs updated. **Finding** (for gameplay testing, Q-F3): the stack is reachable but tight. The alternative, drywall in rack 1, would push out four bag pallets |
 | L3 | Lakeside Event Rentals | The lights over the storage aisle are 6.1 over the top beam (8.5 asked) | **Done** (Warehouse rebuilt): shelf decks at 5.8, 10.8 and 15.8, uprights 19.9 (were 22); the lights **9.1** over the top deck; every item kept (the highest at 19.55) |
 | B2 | Brightwater Linen | Door 1's lane is 8.7 deep before the soiled-linen room | **Decided**: accepted as built; dock 1 stays the cart dock into the soiled-linen room, and no forklift goes in. Unchanged |
 | B3 | Brightwater Linen | Aisles 12.9; room over loads 0.28; the lights 7.0 over the top beam | **Done** (Interior rebuilt): loads capped at 3.9, the six aisle lights raised 1.6 (lenses at 20.7, **8.7** over the top beam 12.0); 0.62–0.91 over every load; the 12.9 aisles kept |
-| A1 | All six | The old pallet direction: two 4.0 pallets a bay, about 0.2 apart (the standard asks 0.6, the pallets turned) | **Done**: two separate standard pallets in every bay, 0.6 apart, at Produce, Keystone (main racks and cold store), Brightwater and Sawyer's rack 1. Lakeside's decks and Star Laundry (no racks) as they are |
+| A1 | All six | The old pallet direction: two 4.0 pallets a bay, about 0.2 apart (the standard asks 0.6, the pallets turned) | **Done**: two separate standard pallets in every bay, 0.6 apart, at Produce, Harvest (main racks and cold store), Brightwater and Sawyer's rack 1. Lakeside's decks and Star Laundry (no racks) as they are |
 
 ## Checks after the changes (2026-12-18)
 
@@ -116,9 +116,9 @@ drawn closed, so each side was walked separately.
 | Where | Result |
 |---|---|
 | Produce | 168 places, aisles 15.5: turning in **1.49** clear, the push 0.35. Passes |
-| Keystone, main racks | 144 places, aisles 12.9: 0.44 and 0.35. Workable (as approved) |
+| Harvest, main racks | 144 places, aisles 12.9: 0.44 and 0.35. Workable (as approved) |
 | Brightwater | 72 places, aisles 12.9: 0.44 and 0.35. Workable (as approved) |
-| Keystone, cold store | Aisles 10.3 and 9.5: no turn in (−0.50). Pre-existing, Q-F1 |
+| Harvest, cold store | Aisles 10.3 and 9.5: no turn in (−0.50). Pre-existing, Q-F1 |
 | Sawyer, rack 1 | Aisle 14.1. Nine of the twelve places are reached (0.35), but the turns sweep 0.8 over the walkway east of the aisle. The south place on each level can't be turned into (−0.49): the run ends at the wall with no 3.2 beyond it. Pre-existing, Q-F2 |
 | Sawyer, drywall stack | Up the lane by the yard door, a reversing quarter turn (0.81), under the stack (0.20), out loaded through the 9-wide yard door (0.30, about 0.4 a side in the door). Tight, Q-F3 |
 | Star Laundry, pallet jack | A wrapped pallet from the stretch wrapper to dock 3's place keeps **0.90** all the way, and to dock 2's **0.48**, both turning on the old forklift bay's floor. With the forklift parked in its new bay between docks 2 and 3: **0.30** or more to dock 3, 0.45 to dock 2. From the places it runs straight onto the trucks. With the forklift in its old bay, the jack's operator couldn't stand behind the wrapper at all |
@@ -136,7 +136,7 @@ service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at t
   (29.1).
 - Sawyer: the walkway to the pickup cage gate (10.7, straight); the gate to the yard door past the
   drywall stack (17.1).
-- Produce: the front walk end to end (67.0, straight) and into both aisles. Keystone: into the
+- Produce: the front walk end to end (67.0, straight) and into both aisles. Harvest: into the
   freezer and the cooler.
 - Every dock lane is clear of the new parts: the racks stand on their old footprints, the jack's
   spot is 0.7 off the lane line, and no staged place moved.
@@ -146,13 +146,13 @@ service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at t
 | Building | Section rebuilt | Parts before → after | Building now | Lights |
 |---|---|---|---|---|
 | Westbridge Produce | Interior | 857 → 783 (−74) | 1,435 | 22 |
-| Keystone Foods | Interior | 944 → 969 (+25) | 1,696 | 26 |
+| Harvest Foods | Interior | 944 → 969 (+25) | 1,696 | 26 |
 | Star Laundry | Interior | 600 → 619 (+19) | 1,639 | 24 |
 | Sawyer Lumber | Warehouse | 245 → 242 (−3) | 1,957 | 15 |
 | Lakeside Event Rentals | Warehouse | 432 → 432 | 2,015 | 14 |
 | Brightwater Linen | Interior | 679 → 720 (+41) | 1,346 | 28 |
 
-- +8 parts in all. No light added or taken away (Keystone's and Brightwater's moved).
+- +8 parts in all. No light added or taken away (Harvest's and Brightwater's moved).
 - Commerce Park: 18,093 parts (2,475 meshes) and 240 lights. Westbridge, with Motor Row's Commercial
   Motors: 27,500 (5,390) and 349. The whole map: 41,297 and 478 (the 43 casting shadows are all in
   Maplewood).
@@ -161,7 +161,7 @@ service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at t
 
   | View | Triangles | Draw calls | Last reading |
   |---|---|---|---|
-  | Keystone warehouse | 150,846 | 109 | 140 (version 43) |
+  | Harvest warehouse | 150,846 | 109 | 140 (version 43) |
   | Brightwater warehouse | 198,689 | 241 | 277 (version 43) |
   | Star Laundry wash floor | 65,805 | 162 | 191 (version 43) |
   | Star Laundry entrance | 1,181,915 | 297 | 307 (version 43) |
@@ -174,7 +174,7 @@ service points: `ForkliftBay` (now between docks 2 and 3) and `PalletJack` (at t
   has no inside view (its interior lost 74 parts). The full run is in the performance guide.
 
 **5. Overhead now** (the lowest light or ceiling above the top beam; 8.5 asked): Produce 10.7;
-Keystone 10.7 (8.7 under the three front lenses); the cold store 8.7 (drip pans); Brightwater 8.7;
+Harvest 10.7 (8.7 under the three front lenses); the cold store 8.7 (drip pans); Brightwater 8.7;
 Lakeside 9.1. Sawyer's rack 1 has 6.2 to the roof deck, its high bays hanging over the aisle rather
 than the rack. Pre-existing, Q-F4.
 

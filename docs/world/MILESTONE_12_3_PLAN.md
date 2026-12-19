@@ -2,7 +2,7 @@
 
 **State: APPROVED WITH CONDITIONS (2026-12-15).** Built in Grind Line Test so far (version 42,
 2026-12-17): 12.3a the Commons, 12.3b the bridge and entrance, 12.3c Commerce Park's
-infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Keystone
+infrastructure, 12.3d **WB Produce**, the approved commercial benchmark, and in 12.3f **Harvest
 Foods**, **Brightwater Linen** and **Star Laundry** (all approved, below; Grind Line Test version
 31 has Star Laundry's approval checks) and site 7, **The Copper Spoon Catering Co.**, **approved and complete** (built in version
 32, refined in versions 34–36, final corrections in versions 37–38; the visual quality benchmark for
@@ -32,7 +32,7 @@ Produce interior was approved the same day, then refined:
   sides in groups, with open lawn between. A landscaped buffer of trees and shrubs separates the
   Commerce Park buildings from the trail.
 - **The Maple Creek Trail** curves with the creek (always at least 6.8 from the bank) to its
-  Brookhaven ends at x ±580. Its benches, flower beds at the benches and trail signs, and all 12 path
+  Cedarbrook ends at x ±580. Its benches, flower beds at the benches and trail signs, and all 12 path
   lights are kept.
 - **The lake** has a more organic outline inside the same basin, so no usable ground is lost:
   wide curved corners, points and coves. Reeds and grasses stand in clusters along about 35% of the
@@ -43,7 +43,7 @@ Produce interior was approved the same day, then refined:
 
 The creek, trail and lake rework was approved on 2026-12-16.
 
-**Keystone Foods, site 31 (versions 26 and 27, 2026-12-16, shown for review).** A wholesale food
+**Harvest Foods, site 31 (versions 26 and 27, 2026-12-16, shown for review).** A wholesale food
 distributor supplying restaurants, caterers and the market with dry goods, chilled and frozen food.
 Its own name, brand and architecture:
 - **The warehouse:** charcoal ribbed metal over a red brick base, a deep navy band with the name in
@@ -54,7 +54,7 @@ Its own name, brand and architecture:
   keystone over the door, and the name on the parapet.
 - **Loading:** four truck docks in a truck well off the Service Road (dock 3 for cold goods; docks
   2 and 3 open with strip curtains), a dock canopy, and a ground-level fleet door for its own vans.
-- **Inside:** four rack runs of printed Keystone cartons and wrapped loads with aisles 13 wide, a
+- **Inside:** four rack runs of printed Harvest cartons and wrapped loads with aisles 13 wide, a
   freezer and a cooler with strip curtains, lined with insulated panels all round, holding
   stretch-wrapped loads with a cool frosted tint, a staging lane at every dock, an order-assembly lane,
   a marked forklift bay with the shared forklift, and the fleet bay with the pallet jack.
@@ -83,7 +83,7 @@ done the same day (Grind Line Test version 28):
 - **Reserved for gameplay** (inert markers, like the service points): the three picking aisles,
   the forklift bay, order assembly, the freezer, the cooler and the cold staging area. The forklift
   bay, staging lanes, order assembly and the rack layout stay as built.
-- **The front maples** (between Keystone and WB Produce) were shrunk to fit the planted strip:
+- **The front maples** (between Harvest and WB Produce) were shrunk to fit the planted strip:
   their crowns reached through the south wall into the fleet bay. Now 0.45 and 0.39 of a full tree,
   both clear of the brick.
 
@@ -117,7 +117,7 @@ MASTER_DEVELOPMENT_ROADMAP.md, "Linen and laundry partnership".
 - **Its own look:** white precast concrete panels with fine reveals on a charcoal plinth; a silver
   barrel-vault roof with three skylights along the crown, its arched ends and gutters in deep teal;
   tall slot windows; a lower-case "brightwater" wordmark and a teal wave badge. Palette: white,
-  deep teal, sea glass, light timber. Unlike WB Produce's flat roof and Keystone's sawtooth roof
+  deep teal, sea glass, light timber. Unlike WB Produce's flat roof and Harvest's sawtooth roof
   and brick.
 - **Loading:** a loading court recessed under the west arch, with three docks in a truck well
   (dock 1 takes soiled returns, docks 2 and 3 send clean linen out), soft shelters and strip
@@ -130,7 +130,7 @@ MASTER_DEVELOPMENT_ROADMAP.md, "Linen and laundry partnership".
   car park; the linen counter and a dressed table display, offices, and a meeting room upstairs.
   Layered planting beds, a monument sign, bike hoops and a bench, oaks and maples.
 - **Reused:** the Commerce Park kit (walls, racking, forklift, pallet jack, bollards, lights,
-  chairs, bike hoops) and Keystone's ribbed cladding for the roof. New: four linen images.
+  chairs, bike hoops) and Harvest's ribbed cladding for the roof. New: four linen images.
 
 **Functional checks (2026-12-16):**
 
@@ -164,9 +164,9 @@ its own customers (Threads' garments, the Community Center's towels).
   wash floor; two stainless steam stacks over the boiler room. "STAR LAUNDRY" in white on cobalt
   sign boards with a red star, and a heritage vertical LAUNDRY blade sign on the Gateway Drive
   corner. Palette: buff brick, cobalt, white, a red star. Lettering in a condensed bold face, unlike
-  Keystone's serif and Brightwater's rounded letters.
+  Harvest's serif and Brightwater's rounded letters.
 - **The brick:** Roblox's own brick in a buff colour. The shared foundation brick has a red
-  pattern and read as red brick, too close to Keystone.
+  pattern and read as red brick, too close to Harvest.
 - **Loading:** three docks in a truck well off the Service Road (dock 1 "SOILED IN", closed
   between loads; docks 2 and 3 "CLEAN OUT", open behind strip curtains), dock canopies, and the
   north **LINEN TRANSFER** door facing Brightwater's van lane, for the linen going between the two
@@ -330,7 +330,7 @@ warehouse. Pictures 10–12 (table below) show the concept.
 - wine #6E2034 as the brand accent, walnut #6B4A33, black steel #222326;
 - stainless #C9CDD1 inside the kitchen, herb green #5F7A4A in the planting.
 
-None of these is used by the neighbours (Keystone navy/gold/red brick, WB Produce green/red,
+None of these is used by the neighbours (Harvest navy/gold/red brick, WB Produce green/red,
 Brightwater white/teal, Star Laundry buff/cobalt/red).
 
 *Signage:*
@@ -368,7 +368,7 @@ head chef's office (with a window over the kitchen), admin, an archive and a kit
 
 *Suppliers:*
 - **WB Produce:** fresh produce, about 170 studs by the Service Road.
-- **Keystone Foods:** wholesale food, next door, about 90.
+- **Harvest Foods:** wholesale food, next door, about 90.
 - **Brightwater Linen:** table linens, across the Service Road, about 110. Soiled linen goes back
   in bags, to be washed at Star Laundry.
 - All three deliver to the one receiving door.
@@ -383,7 +383,7 @@ head chef's office (with a window over the kitchen), admin, an archive and a kit
 
 *Changes from the plan's brief, needing your approval:*
 - **Footprint:** 80 × 54 (x −532..−452, z −732..−678) instead of the greybox's 70 × 50. That
-  leaves 17 to Commerce Way's sidewalk, 20 to the parking walkway and 22 to Keystone's planting.
+  leaves 17 to Commerce Way's sidewalk, 20 to the parking walkway and 22 to Harvest's planting.
 - **Height:** the front house is 30 at the roof ridge (the brief said 22); the kitchen hall is 21
   (25 at the roof light).
 - **The van court canopy** stands on the west apron (22 deep, leaving 18 to the Service Road).
@@ -442,7 +442,7 @@ neighbouring buildings and landscaping untouched.
   - the equipment store;
   - the staff room with lockers, a time clock, a hand-wash and a staff WC;
   - the dry store, the walk-in cooler (WB Produce crates) and the freezer;
-  - receiving, with Brightwater's linen cage, the scale and a Keystone pallet.
+  - receiving, with Brightwater's linen cage, the scale and a Harvest pallet.
 - **Upstairs:** the owner's office, the meeting room, events and sales with a mood board, the head
   chef's office, admin, the archive and a kitchenette, off a landing at the top of the stair.
 - **The van court:** three stalls under the walnut-slat ceiling and copper fascia. A catering van
@@ -841,7 +841,7 @@ east. That left no room for trucks to back onto docks, so the store moves east a
 - split-face block #A8A195, galvanised steel #A9B0B4, cream #F2E8D0;
 - the stock itself: pine #E3C690 and brick red #A04A36.
 
-The ochre is deeper and browner than Keystone's gold, and the palette avoids the real chains'
+The ochre is deeper and browner than Harvest's gold, and the palette avoids the real chains'
 orange, blue and red.
 
 *Signage:*
@@ -997,7 +997,7 @@ Brightwater Linen (the linen) it makes a three-way events partnership.
 *Architecture:*
 - **The warehouse** (west, on the Service Road): 64 × 64, a parapet at 28 and 24 clear inside
   (the warehouse standard asks for 23.9 over the aisles). Dove-grey ribbed metal panels (the
-  ribbed cladding material of Keystone's warehouse, in a lighter colour), a plum standing-seam parapet with a champagne coping, a
+  ribbed cladding material of Harvest's warehouse, in a lighter colour), a plum standing-seam parapet with a champagne coping, a
   band of high windows, and the name on a warm-white panel facing Commerce Way.
 - **The front block** (east, on the Commerce Way corner): 38 × 52, two storeys (upper floor at
   11). Smooth warm-white render on a graphite plinth and a plum band between the floors. Full-height
@@ -1383,7 +1383,7 @@ Pallets for other businesses are cross-docked to box trucks, and some goods are 
 *Architecture (picture 20):*
 - **The hub:** 66 × 60, a parapet at 32 and 28 clear inside: the tallest building in Commerce Park.
   The truck court takes the room the greybox gave the building, so its footprint is smaller than
-  Keystone's. Steel-grey ribbed cladding (Keystone's material, lighter) on a 3.6-high concrete
+  Harvest's. Steel-grey ribbed cladding (Harvest's material, lighter) on a 3.6-high concrete
   plinth, a red parapet band, a band of high windows, and the name on the street face and on the
   dock face (toward the Service Road).
 - **The office:** two storeys (upper floor at 11) in the hub's south-east corner, glazed floor to
@@ -1442,7 +1442,7 @@ the academy's simulator):*
 5. **Load-out:** cages roll out to van stands A–B, the counter window C (cars, cargo bikes) and the
    parcel counter (customers collecting).
 6. **Pallets** for Commerce Park and other towns cross the floor to the outbound docks 3–4
-   (Lakeside's event kits for other towns, Keystone's overflow, Sawyer's special orders).
+   (Lakeside's event kits for other towns, Harvest's overflow, Sawyer's special orders).
 
 Also on the plan:
 - high racking for stored goods, two rows either side of a 13-wide aisle open to the dock area;
@@ -1467,7 +1467,7 @@ no pay, XP or progression changes now):
 - goods in for every Commerce Park business and the Maplewood shops;
 - Spoke & Pedal (Mr. Cooper): parts parcels by cargo bike (Level 11);
 - Lakeside: new stock in, event kits for venues in other towns cross-docked;
-- Keystone and WB Produce: dry goods and overflow storage (nothing chilled);
+- Harvest and WB Produce: dry goods and overflow storage (nothing chilled);
 - Sawyer: special orders, and the open strip across the arm;
 - the academy: its Class A graduates drive the pup shuttle from the freight terminal;
 - a player's courier business (15): rents a courier bay and a stand.
@@ -1519,7 +1519,7 @@ COURIER LANE · KEEP CLEAR across the court's north end, and a safety rail along
 - freight receiving and inspection, inbound and outbound staging, the pallet cross-dock lanes;
 - the induction conveyor and scan arch, the sorter, and ten destination lanes with roll cages:
   Maplewood, Westbridge Commons, Commerce Park, Motor Row, Downtown, Residential homes, Other
-  towns, two spare lanes (Brookhaven, Wellington and Crownridge take them, from one table in the
+  towns, two spare lanes (Cedarbrook, Wellington and Crownridge take them, from one table in the
   builder), and Collections;
 - the high racks (four levels, a 16-wide aisle), the forklift bay, and pallet jack parking between
   the docks;
@@ -1807,9 +1807,9 @@ pallet jack are decorative today. They will become drivable later (MASTER_DEVELO
 | **Staging lane** in front of each dock door | 9 wide, 13 deep, marked in yellow |
 | **Dock doors** | 9 × 10.8 (the forklift and a loaded pallet fit) |
 | **Forklift parking bay** | Marked, out of the aisles and lanes; forklift work will start and end there |
-| **Overhead** (since Keystone Foods) | Lights and fittings over aisles at least 23.9 up (a raised mast at the top beam level), clear of girders |
-| **Aisle signs** (since Keystone Foods) | Numbered at both ends of every picking aisle, hung above 17 |
-| **Dock shelters** (since Keystone Foods) | Soft, not solid, so a truck backs onto the bumpers |
+| **Overhead** (since Harvest Foods) | Lights and fittings over aisles at least 23.9 up (a raised mast at the top beam level), clear of girders |
+| **Aisle signs** (since Harvest Foods) | Numbered at both ends of every picking aisle, hung above 17 |
+| **Dock shelters** (since Harvest Foods) | Soft, not solid, so a truck backs onto the bumpers |
 
 **Provisional minimum standard (2026-12-17):** measured at the academy's training warehouse, in
 [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md). For new buildings it replaces the pallet, aisle and
@@ -1857,7 +1857,7 @@ course is taught at the Westbridge Transportation & Logistics Academy (site 36, 
 - **Vehicles and cargo:** bicycle with Standard boxes (11), van (13), box truck pallets (18).
 
 ### 31. Wholesale food distribution
-- **Built as Keystone Foods, approved 2026-12-16:** see the top of this plan.
+- **Built as Harvest Foods, approved 2026-12-16:** see the top of this plan.
 - **Future gameplay** (each part needs its own approval): wholesale order picking, pallet
   staging, forklift loading and unloading, dry goods deliveries, refrigerated and frozen food
   deliveries, restaurant and catering supply routes, and inventory replenishment.
@@ -2163,14 +2163,14 @@ call or message at a time:
   inside Commerce Park's 2,207. Up from 6,725 Westbridge parts at version 24, almost all of it the
   creek's new banks and planting; the light count is unchanged.
 - **Checkpoint, version 27 (2026-12-16):** Westbridge 9,802 parts and 165 lights; the whole map
-  23,633 parts and 294 lights. Keystone Foods is 1,555 parts (723 outside, 832 inside, within the
+  23,633 parts and 294 lights. Harvest Foods is 1,555 parts (723 outside, 832 inside, within the
   budget above) and 26 lights; Commerce Park 3,761.
-- **Checkpoint, version 28 (2026-12-16), Keystone approved:** Westbridge 9,842 parts and 165
-  lights; the whole map 23,673 parts and 294 lights. Keystone Foods is 1,595 parts (727 outside,
+- **Checkpoint, version 28 (2026-12-16), Harvest approved:** Westbridge 9,842 parts and 165
+  lights; the whole map 23,673 parts and 294 lights. Harvest Foods is 1,595 parts (727 outside,
   868 inside) and 26 lights; Commerce Park 3,801. The follow-ups added 40 parts and no lights.
 - **Checkpoint, version 29 (2026-12-16), Brightwater Linen built:** Westbridge 11,132 parts and
   193 lights; the whole map 24,961 parts and 322 lights. Brightwater Linen is 1,284 parts (626
-  outside, 658 inside) and 28 lights, a fifth fewer parts than Keystone; Commerce Park 5,088.
+  outside, 658 inside) and 28 lights, a fifth fewer parts than Harvest; Commerce Park 5,088.
 - **Version 29, full measurement (2026-12-16):** draw calls 59–323 without shadows at the fixed
   views (about 600 is the reference point); the Service Road view about 950,000 triangles; none
   of Westbridge's 193 lights casts a shadow. Details in
@@ -2276,7 +2276,7 @@ call or message at a time:
   - **Draw calls** (one playtest, shadows apart): the Lakeside entrance 437, its warehouse 288, its
     showroom 249. **From above about 605** (466 at version 42), just over the 600 reference point:
     Lakeside adds about 57 (14 of them its lettering), the academy about 93.
-  - **Lettering in far views:** draw calls rose in views of other buildings (the Keystone warehouse
+  - **Lettering in far views:** draw calls rose in views of other buildings (the Harvest warehouse
     13 → 62, the Copper Spoon kitchen hall 26 → 75). All of it is the academy's lettering, which
     follows the distance rule exactly: its big ground words and liveries have no limit by the rule,
     and its other limits reach past those views. Lakeside's adds none there. The academy session
@@ -2443,7 +2443,7 @@ device and stays open for every building until then.
 | Site | Business | Concept | Built | Corrections | Approved | Performance | Checkpoint tag | Phone test |
 |---|---|---|---|---|---|---|---|---|
 | 5 | WB Produce (produce distribution) | The benchmark | Version 23–24 | Interior, version 25 | Yes (the warehouse benchmark) | Version 29 | `checkpoint-12-3d-wb-produce` | Outstanding |
-| 31 | Keystone Foods (wholesale food) | Shown with the build | Version 26 | Versions 27–28 | Yes, version 28 | Version 29 | `checkpoint-12-3-keystone-approved` | Outstanding |
+| 31 | Harvest Foods (wholesale food) | Shown with the build | Version 26 | Versions 27–28 | Yes, version 28 | Version 29 | `checkpoint-12-3-keystone-approved` | Outstanding |
 | 32 | Brightwater Linen (linen supply) | Shown with the build | Version 29 | None needed | Yes, as built | Version 29 | `checkpoint-12-3-linen-approved` | Outstanding |
 | 6 | Star Laundry (commercial laundry) | Shown with the build | Version 30 | Version 31 | Yes, version 31 | Versions 30–31 | `checkpoint-12-3-laundry-approved` | Outstanding |
 | 7 | The Copper Spoon Catering Co. | Approved | Version 32 | Versions 34–38 | **Yes, version 38** (the hospitality benchmark) | Version 38 | `checkpoint-12-3-copper-spoon-approved` | Outstanding |

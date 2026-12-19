@@ -1385,7 +1385,7 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- The master asset library: the new car-wash pieces built from parts, for the automotive
--- businesses, training facilities and Brookhaven to come.
+-- businesses, training facilities and Cedarbrook to come.
 --   require(kit.AutoSpa).saveLibrary(game.ServerStorage.GrindLineAssets)
 -- Each copy: its pivot at the base centre (the tunnel's pieces keep their Pivot part, the axis they
 -- turn about), moved to the origin, the facing it has on site kept; `Source`, `LibraryKind`,

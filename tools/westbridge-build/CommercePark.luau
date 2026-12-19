@@ -59,7 +59,7 @@ local WALK_X = { { LOOP_W[2], SERVICE.x0 }, { SERVICE.x1, -30 }, { 30, LOOP_E[1]
 local AISLE = { -218, -205 } -- the east parking aisle, Gateway Drive to Commerce Way
 
 -- (12.3f) Each business gets its own name and brand when it is built (12.3 review), so the
--- greybox labels say what it is, not a name. Built: site 31, Keystone Foods (Keystone.luau); site 32,
+-- greybox labels say what it is, not a name. Built: site 31, Harvest Foods (Keystone.luau); site 32,
 -- Brightwater Linen (Linen.luau); site 6, Star Laundry (Laundry.luau); site 7, The Copper Spoon Catering
 -- Co. (CopperSpoon.luau).
 local MARKERS = {
