@@ -2719,7 +2719,49 @@ function JobService.Init()
 	scanSites()
 end
 
+-- (Q-T8, 2026-12-19) Every server starts with Maplewood's garden beds planted: each Gardening site
+-- gets the job's own finished flowers, laid out and drawn exactly as a finished Gardening job leaves
+-- them (tall at the back, low in front, watered), and kept like any finished work. The next
+-- Gardening job there clears and replants them as before: its spots are laid out afresh when the
+-- player arrives, so the job's pay, work and cells don't change. Nothing is placed in the world
+-- (the flowers are drawn on each screen, as for a finished job).
+local function plantGardens()
+	local gear = Gear.tune(Jobs.Gardening, {})
+	for id, site in sites do
+		if site.jobType ~= "Gardening" or kept[id] then
+			continue
+		end
+		local job: Job = {
+			callId = "",
+			npcId = "",
+			jobId = "Gardening",
+			siteId = id,
+			phase = "Travel",
+			acceptedAt = 0,
+			spots = {},
+			normals = {},
+			extras = {},
+			steps = {},
+			counts = {},
+			earned = {},
+			measured = {},
+			step = 1,
+			stepStartedAt = 0,
+			cleared = {},
+			gear = gear,
+		} :: any
+		startWork(job, site)
+		local done = workInfo(job)
+		done.cleared = {}
+		for index in job.spots do
+			table.insert(done.cleared, index)
+		end
+		kept[id] = done
+	end
+end
+
 function JobService.Start()
+	plantGardens() -- (Q-T8) before anyone can ask for the finished work (GetWork)
 	Players.PlayerRemoving:Connect(JobService.dropFor)
 	-- (Milestone 7A) A player leaving mid-route is paid for what they delivered before their save
 	-- is written and released (dropFor runs again on PlayerRemoving and finds nothing).
