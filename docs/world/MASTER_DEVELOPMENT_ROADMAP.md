@@ -255,8 +255,20 @@ standards agreed with Residential.
     - blocky, Rthro and slim bodies;
     - three modern PBR bodies.
   - **Not testable in Studio:** rejoining and two players. Julie's phone re-test covers them (R7).
-- **Next:** Executive Development saves the place after T&L's car turn. Julie publishes to Grind Line
-  Test and re-tests Part R on her phone, with the new check R12 and the log checks L1 and L2.
+- **Saved in version 87 (2026-12-19), waiting for Julie to publish.**
+  - **Checked before saving:** all 208 game scripts match disk, and a smoke playtest had no script
+    errors.
+  - **Also in version 87:**
+    - the bike fix (Q-T6);
+    - D1 and Q-T1, Q-T4, Q-T5 and Q-T10;
+    - the Enterprise Center, built and waiting for Julie's review;
+    - Sedan A and SUV B in the library (not placed until she approves them);
+    - World's and T&L's shortened texts.
+  - **Not in it:** no version-6 save code, so players' saves are unaffected.
+  - **Studio is held** until Julie publishes. Then she re-tests Part R on her phone, with the new
+    check R12 and the log checks L1 and L2. L2 still shows the "Removed invalid attribute" lines
+    that are left: Motor Row's, the academy's, the dogs' and a few materials'. Their owners shorten
+    them at their next turns.
 - **Julie's decision, after Part R passes (not a blocker):** classic 2D tops and pants can't show on
   modern PBR bodies. Fashion tried; they draw scrambled. The shop refuses them honestly before
   purchase. Supporting those bodies needs 3D layered versions, the same technology as the blazer
