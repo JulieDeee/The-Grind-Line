@@ -442,7 +442,7 @@ The record of what happened:
 |---|---|---|
 | Messages (D5) | Gameplay, Dept 12 | **Built and tested** on `gameplay/level11` (300 tests); goes in at Gameplay's Studio turn |
 | The Studio save copy in Studio, verified | Gameplay | **Built and tested** on the branch; goes in first. Studio's API access is off (Julie's setting), so no Studio play can touch a real save; it's checked on its in-memory path now (Executive Development's call, 2026-12-19). The copy-from-real-save check comes before any version-6 publication, and Julie decides then how it's run |
-| The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check. **Gated to run only in Studio** until Julie approves the version-6 publication, so a Grind Line Test publication in the meantime stays on the current save format |
+| The level cap and banked XP (levels to 12) | Gameplay | **Built and tested** on the branch; after the save copy's check. **Gated to run only in Studio** until Julie approves the version-6 publication, so a Grind Line Test publication in the meantime stays on the current save format. **The gate is in Studio and on main** (5a87a40): `V6_APPROVED = false` in `Config/Levels` and `Data/Migrations`. A test shows a published server stays at Level 10 and save version 5, and 312 tests pass |
 | Westbridge's district entry (D1) | World | **Published** (version 87) |
 | Calls (D2): the call card | Gameplay, Dept 12 | **Revised 2026-12-19 (evening):** the travel and bonus lines come out (both removed completely); the card shows the fixed pay |
 | The reconciled Level 11 and Level 12 job list | Gameplay | Gameplay is sending it (the inventory says 15, the branch has 16) |
