@@ -1525,6 +1525,21 @@ the bicycle):
   - Julie gave World no earlier farming request either.
 - **Transportation & Logistics:** the code read today; the bug reproduced in its first slot; fixed
   by Dec 23, ahead of the sedan and SUV. The bike's controls and the driving are unchanged.
+  - **The likely cause, found in the code** (shared notes, `tl-qt6-floating-bike.md`):
+    - getting off parks the bike at the first spot a downward ray calls ground;
+    - the library vehicles' collision boxes don't answer that ray or the clearance test, so a bike
+      could be parked inside a pickup or on a raised surface, and left hanging when that moved;
+    - nothing compared the spot's height with the rider's feet;
+    - the Garage's Ride and Retrieve still worked while seated in the pickup, and Ride would weld
+      the bike to the seated rider, so it travelled with the truck.
+  - **The fix, drafted and tested off Studio (294 tests pass):**
+    - a bike parks only on ground within 2 studs of the rider's feet, clear of every motor vehicle;
+    - no riding or Retrieve while seated;
+    - a separate `Driving` state for motor vehicles, apart from the bike's `Riding`.
+  - **The bike's cleanup (Q-T11):** the server cleans up properly. One small leak on the phone side,
+    a listener added each time a parked bike streamed back in, is fixed. It can't explain
+    1–1.5 GB.
+  - **Booked first in T&L's slot after the publication,** ahead of the sedan and SUV.
 - **QA:** the repeat-route test sheet is done: `docs/gameplay/REPEAT_ROUTE_TEST.md` (commit 3a3afea).
   - **The route:** a lap of about 5–6 minutes by bike, from Maplewood Apartments to the Travel
     Center's truck parking and back. It includes a dismount, the Work Pickup out and back, and a
