@@ -1,0 +1,149 @@
+# The vehicle safety rule for Level 11 work areas (Gameplay, with T&L, 2026-12-19)
+
+**For:** Julie, through Executive Development; T&L for the driving side.
+
+**Julie (2026-12-19):** "Proceed with developing the vehicle safety rule." "Account for both
+today's available vehicles and future commercial vans and trucks. We should not have to redesign
+this system when commercial driving becomes available." "Release held assignments once their work
+areas have been verified as safe."
+
+**What it's for:** the 34 Level 11 assignments held because their work areas are, or will be,
+vehicle ground ([WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), section 4).
+These are Commerce Park's truck wells, dock aprons, van lanes and courts, and the academy's court,
+yard, car park and fleet. Nothing is built yet. This is the design, for Julie and T&L to check.
+
+## What moves today, and later (T&L's facts, 2026-12-19)
+
+- **Today:**
+  - players ride bicycles (VehicleService);
+  - testers drive the work pickup (DrivingService, the Drive test panel);
+  - Level 11 deliveries are by bicycle only (`Config/Deliveries`);
+  - Commerce Park's vans and box trucks, and the academy's fleet, are parked props;
+  - Westbridge has no traffic.
+- **Later:** players drive commercial vans and trucks through T&L's driving framework (the same
+  DrivingService as the pickup). Truck deliveries dock in the wells, and the academy's courses
+  run on its court, lanes, pad and docks.
+- **The server already knows every vehicle that can move:** DrivingService has each ride and who's
+  seated in it, VehicleService each ridden bike. The vehicle library gives each base model a
+  `kind` (Bicycle, Pickup, and later Van, BoxTruck, DayCab) and a `class` (Personal,
+  Commercial).
+
+## The rule in one line
+
+A work area on vehicle ground is **busy** while a vehicle is in it or has booked it. A busy area
+is never offered as a call, and a job already under way there **pauses**, never fails, until the
+area is clear. A delivery or course never waits for a cleaning job.
+
+## The parts
+
+### 1. Vehicle zones (config, `Config/VehicleZones`)
+
+Every piece of vehicle ground is a named box: x0..x1, z0..z1 and a height range. The boxes come
+from the builders' coordinates in World's, Executive Development's and T&L's audits. Each zone
+has:
+- **`uses`:** what it's for: a dock, a drive, a lane, a car park aisle, a course;
+- **`kinds`:** the vehicle kinds that may use it, now and later. A truck well: Bicycle, Van,
+  BoxTruck, DayCab. The academy's skills pad: Pickup, Van, BoxTruck, DayCab;
+- **`margin`:** how far around the box still counts, 3 studs unless T&L sets another.
+
+T&L checks each zone's box and kinds. That's the "verified as safe" step for the zone (section 4).
+
+### 2. Each held assignment names its zones
+
+Each of the 34 assignments' work areas lists the zones it overlaps. **The tests work the overlap
+out from the boxes.** An assignment whose area touches a zone can't leave its zones unlisted, so a
+zone can't be forgotten.
+
+### 3. Busy: presence and bookings (server, `VehicleSafety`)
+
+A zone is busy when either:
+- **Presence:** a vehicle stands or moves inside its box plus margin. The server checks each
+  second, and at once when a vehicle gets in or out:
+  - every ride DrivingService holds, seated or parked (a parked truck in a well blocks it too);
+  - every bike VehicleService has someone riding, at its rider's position.
+
+  This covers today's bikes and pickups, and any van or truck later, with no change: they're all
+  DrivingService rides.
+- **Booking:** a job that will bring a vehicle in books the zone first, from when it's accepted
+  until the vehicle has left. `VehicleSafety.book(zone, player)` and `release(zone, player)`, the
+  way JobService reserves properties today. Nothing books today. When truck deliveries and the
+  academy's courses are built, their jobs call `book` for their dock or course zones: that's the
+  one line they add, and nothing in this rule changes.
+
+Nothing goes on the Player. The busy state stays on the server, and the worker hears about a pause
+through the job's own messages (no new replicated player data, per the attribute budget's rule).
+
+### 4. What a busy zone does
+
+- **Calls:** CallService doesn't offer a held assignment while any of its zones is busy, the same
+  check as a property already in use (`available`). The six-level window's fallback just finds
+  other work.
+- **A job under way:**
+  - **It pauses.** The job's targets in that area stop counting, the area's marker shows a pause,
+    and the worker is told, for example: "A van is coming into the court. The wash waits until
+    it's clear."
+  - **It resumes** by itself when the zone has been clear for 5 seconds.
+  - Paused time doesn't count against the job's timing measures.
+  - **Never a failure or a penalty:** a pause never cancels, fails or costs a star.
+  - **A long pause** (proposal for Julie): after 2 minutes paused, the worker may hand the job back
+    with no star lost, for the work done so far or none (her call). Nothing else changes about pay.
+- **The vehicle side** (T&L's, later): a driver entering a zone where someone is working could get
+  a warning, or a walking-pace limit. That's T&L's call. The worker's job pausing comes first, and
+  doesn't depend on it.
+
+### 5. Releasing a held assignment
+
+Julie: "Release held assignments once their work areas have been verified as safe." Each one is
+released, one at a time, when:
+1. its zones are listed, and T&L has checked them (boxes and kinds);
+2. in Studio, its work area is walked with a character: the targets keep the zone's margin around
+   any drop point, dock door, gate or lane the vehicles need;
+3. in Studio, a bike, and the pickup where it can reach, drives in while the job runs: the job
+   pauses and the call stops being offered. It drives out: the job resumes;
+4. its time is measured with the pauses left out, and its pay and XP go to Julie with the rest of
+   its wave.
+
+Released is a field on the assignment, so the tests can hold that nothing unreleased is offered.
+
+## Today's and tomorrow's vehicles, side by side
+
+| | Today | When commercial driving comes |
+|---|---|---|
+| What makes a zone busy | a ridden bike, a tester's pickup, any parked ride | the same, plus every van and truck, which are DrivingService rides |
+| Bookings | none | truck deliveries book their dock; the academy's courses book their lanes and pad |
+| What changes in this rule | — | nothing: new zones or kinds go in the config, and new jobs call `book` |
+
+## Can some held jobs go earlier? (Executive Development's question)
+
+Yes. Presence alone, a pause while a bike or pickup is in the area, is the whole rule for today's
+vehicles, and it's the same code later. So no held job has to wait for commercial driving. Each
+waits only for its zones and its Studio check (section 5).
+
+**Proposed order:**
+1. Build the zones, presence, the pause and the call check, with the bookings' functions in place
+   but unused.
+2. Release first the held jobs where only bikes ever come today:
+   - Commerce Park's dock aprons, van lanes and courts, and Junction's rear lane and truck court,
+     since bike deliveries dock there;
+   - the academy's warehouse and car park.
+3. Release next the ones where testers drive today: the academy's court sections and the pine
+   needles (the Drive test panel's "yard" and "skills pad" sites).
+4. Release last the detailing ones: the academy's fleet, the three vans and Sawyer's pickup. Those
+   also need their `Vehicle` attribute and a reach check.
+
+## What T&L is asked for
+
+1. **Check the zones:** each zone's box, kinds and margin, starting with the academy's (from your
+   audit) and Commerce Park's wells and lanes.
+2. **A read-only list of rides:** something like `DrivingService.rides()`, each ride's root part,
+   kind and whether someone is seated. `rideOf` and `ridesOf` work per player today. A bike's place
+   comes from `VehicleService.isRiding` and the rider's character, which is enough.
+3. **Later, when vans and trucks drive:** their jobs call `VehicleSafety.book` for their dock or
+   course zone. Decide on the vehicle side's warning or speed limit in an active work zone (your
+   call).
+
+## For Julie
+
+- **Approve the long-pause rule** (section 4): after 2 minutes paused, the job can be handed back
+  without losing a star. Also say whether the work done so far is paid.
+- Nothing else here changes pay, XP, prices, customers or unlocks.

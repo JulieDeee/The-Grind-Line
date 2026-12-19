@@ -1,33 +1,63 @@
-# Westbridge Level 11: the assignment inventory (Gameplay, 2026-12-19, late)
+# Westbridge Level 11: the consolidated assignment inventory (Gameplay, 2026-12-19, late)
 
-**For:** Julie, through Executive Development.
+**For:** Julie, through Executive Development. This is the one inventory she asked for on
+2026-12-19: Commerce Park, Motor Row, the municipal places and the CDL Academy together.
 
 **Built from:**
 - World's audit, [LEVEL_11_WORK_AREAS.md](../world/LEVEL_11_WORK_AREAS.md). This uses its second
   version (5ccddcf), with each area's extent, height, open area, keep-outs and conflicts. The first
   version (265e219) is replaced.
 - Executive Development's [MOTOR_ROW_LEVEL11_JOB_AUDIT.md](../world/MOTOR_ROW_LEVEL11_JOB_AUDIT.md).
+- T&L's [ACADEMY_LEVEL11_WORK_AREAS.md](../world/ACADEMY_LEVEL11_WORK_AREAS.md) (08e196e), and
+  T&L's answer on the boulevard medians (nothing drives on them).
 - The method, [WESTBRIDGE_LEVEL11_PROPERTY_AUDIT.md](WESTBRIDGE_LEVEL11_PROPERTY_AUDIT.md).
 
-T&L's academy audit isn't in yet, so it isn't counted. Nothing is built. Customers, pay and XP are
-proposals for Julie.
+**No double-counting:** World's audit leaves the academy to T&L, and none of World's or Motor Row's
+areas lies on the academy's site (x −698..−594, z −876..−460). Each place is counted once, in the
+area it's listed under below.
+
+Nothing is built. Customers, pay and XP are proposals for Julie.
 
 ## The headline
 
-| | Count |
-|---|---|
-| Unique job mechanics | **7**, all existing, plus Town Hall's document delivery (the one exception) |
-| New mechanics needed | **none** |
-| Today's Level 11 assignments | 8 |
-| New assignments that pass the workload rule | **103**: 85 firm, and 18 that wait on a Studio check |
-| Level 11 assignments in all | **111**, or 93 if every check fails |
-| More, once the vehicle rule is built (section 4) | 24, on truck wells, van lanes and courts, and the medians |
-| If the Enterprise Center is included | 6 more |
-| Properties | 19: Commerce Park's 8, Motor Row's 7, Town Hall, the Commons, the Entrance and trail, Motor Row's walk |
-| Customers | **17**: today's 7, the 4 Level 12 customers brought in at 11, and 6 new (18 with the Enterprise Center) |
-| The most at once | about **105**, one player at each work area, once each assignment has its own area (section 4); some areas share ground and wait for each other |
+**Status words:**
+- **Confirmed:** the area is set from the builders' own coordinates and passes the workload rule.
+  Like every area, it's walked with a character when its marker is placed (section 6).
+- **Studio check (C):** it waits on one named check in Studio (a window's reach, a vehicle's
+  attribute, the leaves under trees, a measured time). If the check fails, it goes to the reserve.
+- **Vehicle rule (V):** its area is, or will be, vehicle ground: docks, drives, lanes, or the
+  academy's training yard. It's released when the vehicle safety rule
+  ([VEHICLE_SAFETY_RULE.md](VEHICLE_SAFETY_RULE.md)) covers it and its area is checked as safe.
 
-That's above Julie's 60–85 planning estimate. It isn't padded:
+| | Commerce Park | Motor Row | Municipal | CDL Academy | **In all** |
+|---|---|---|---|---|---|
+| Properties | 8 | 7 | 5 | 1 | **21** |
+| New assignments | 63 | 40 | 31 | 17 | **151** |
+| Confirmed | 33 | 24 | 29 | 4 | **90** |
+| Studio check (C) | 7 | 16 | 2 | 2 | **27** |
+| Vehicle rule (V) | 23 | — | — | 11 (3 also need a check) | **34** |
+
+- **Unique mechanics: 7**, all existing (section 1), plus Town Hall's document delivery. **No new
+  mechanic is needed**, the academy included.
+- **Today's Level 11 assignments:** 8, so **159** Level 11 assignments in all. If every check
+  failed and nothing were released, 98.
+- **If the Enterprise Center is included:** 6 more, all confirmed.
+- **Municipal** is Town Hall, the Commons, the Entrance and Maple Creek Trail, Motor Row's public
+  walk and the boulevard medians.
+- **Customers:** **18**: today's 7, the 4 Level 12 customers brought in at 11, and 7 new (19 with
+  the Enterprise Center). Section 3.
+- **The most at once:** about 150, one player at each work area. Some areas share ground and wait
+  for each other.
+
+**What changed since the first version (8f88dd8):**
+- **The academy** is in: 17 assignments from T&L's 21 areas (section 2).
+- **Big properties are split into manageable jobs**, as Julie asked (section 2, "How big properties
+  are split"). Economy Motors' 13 cars are 7 detailing jobs of two cars, not two rows. Premier's 6
+  display cars are 3 jobs.
+- **The boulevard medians are released:** T&L confirmed nothing drives on them. They're one
+  confirmed mowing job, kept 3 studs back from each median's ends.
+
+That's well above Julie's first 60–85 planning estimate. It isn't padded:
 - each one passes the workload rule below;
 - rooms too small on their own are merged with their neighbour, or held in a reserve list.
 
@@ -51,15 +81,18 @@ shortest approved jobs.
 
 ## 1. The mechanics, and where each is reused
 
+The counts are the 117 confirmed and Studio-check assignments. The 34 held for the vehicle rule are
+in section 4.
+
 | Mechanic | Today's Level 11 job | New assignments | Where |
 |---|---|---|---|
-| Floor sweeping | Mr. Hayes's warehouse | 18 | Commerce Park's warehouses and plants, Town Hall, Motor Row's showrooms, shops and halls |
-| Window cleaning | Mrs. Becker's storefront | 12 (all need the pane test) | Commerce Park's glass fronts, Motor Row |
+| Floor sweeping | Mr. Hayes's warehouse | 20 | Commerce Park's warehouses and plants, Town Hall, Motor Row's showrooms, shops and halls, the academy's two floors |
+| Window cleaning | Mrs. Becker's storefront | 13 (all need the pane test) | Commerce Park's glass fronts, Motor Row, the academy's front |
 | Leaf blowing | Mr. Ortiz's frontage | 19 | forecourts, plazas, gardens, the lake path, the trail, Motor Row |
-| Pressure washing | Mr. Dawson's forecourt | 19 | service yards, car parks, the plaza, the bridge, Motor Row's aprons and lanes |
-| Lawn mowing | Mrs. Bennett's lawn | 12 | Star Laundry, Lakeside, the Commons, the Travel Center |
-| Grounds and yard cleanup | Mr. Sawyer's lane | 19 | car parks, yards, the plaza, the lake path, the trail, Motor Row's yards |
-| Vehicle detailing | Mr. Delgado's car | 4 | Lakeside's box truck, Economy Motors' rows, Premier's display cars |
+| Pressure washing | Mr. Dawson's forecourt | 21 | service yards, car parks, the plaza, the bridge, Motor Row's aprons and lanes, the academy's covered walk and securement station |
+| Lawn mowing | Mrs. Bennett's lawn | 13 | Star Laundry, Lakeside, the Commons, the Travel Center, the boulevard medians |
+| Grounds and yard cleanup | Mr. Sawyer's lane | 20 | car parks, yards, the plaza, the lake path, the trail, Motor Row's yards, the academy's frontage walk |
+| Vehicle detailing | Mr. Delgado's car | 11 | Lakeside's box truck, Economy Motors' cars (7), Premier's display cars (3) |
 
 ## 2. Assignments, by property
 
@@ -132,6 +165,7 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | **The Entrance and Maple Creek Trail** (the parks customer) | ①–④ trail cleanup, four sections | ~25 each | 105 s each | 4 assignments |
 | | ⑤ trail leaves **C** | ~165 | 150 s | as the lake path |
 | | ⑥ bridge sidewalks wash | ~74 | 105 s | |
+| **The boulevard medians** (the parks customer) | World's ⑦: mowing the 5 planted medians (one job), each kept 3 studs back from its ends | ~388 | 135 s | released: T&L confirmed nothing drives on them. The ends stay clear because people cross and vehicles turn at the gaps. If Westbridge gets traffic later, T&L checks again |
 
 ### Motor Row
 
@@ -146,12 +180,57 @@ detailing needs.
 | **Motor Row Collision & Recovery** (new manager) | the reception windows **C**; the body shop sweep (never the paint booth); the apron and lane wash; the recovery yard cleanup; leaves | 5 |
 | **Westbridge Auto Service** (new manager) | the service hall sweep; the office windows **C**; the yard and drive wash; the yard cleanup | 4 |
 | **Precision Auto Spa** (Mr. Delgado) | the pay lanes and vacuum bays' wash (the pay-lane queue kept clear); the detailing building's sweep; leaves | 3 |
-| **Economy Motors** (new manager) | detailing, the east row **C** and the west row **C**; the pavilion windows **C**; the sales floor sweep; the lot's wash (the turning area kept clear) | 5 |
-| **Premier Automotive** (new manager) | the showroom glass **C** (full height: it may be over the 12-stud limit); the floor sweep; the display plaza wash (round the people's way and the turntable); the display cars' detailing **C**; leaves | 5 |
+| **Economy Motors** (new manager) | detailing the 13 cars on show in pairs of neighbours, 7 jobs **C** (six of two cars and one of one); the pavilion windows **C**; the sales floor sweep; the lot's wash (the turning area kept clear) | 10 |
+| **Premier Automotive** (new manager) | the showroom glass **C** (full height: it may be over the 12-stud limit); the floor sweep; the display plaza wash (round the people's way and the turntable); detailing the 6 display cars in 3 pairs **C** (the 4 on show as two pairs, the 2 plinth cars as one, with a reach check on the plinths); leaves | 7 |
 | **Motor Row's public walk** (the parks customer) | leaf blowing along the walk | 1 |
 
-Economy Motors' and Premier's detailing points are set in Studio, each nearer its own car than the
-next one. Detailing takes the nearest vehicle to its point.
+Each detailing job has one point per car, set in Studio nearer its own car than any other.
+Detailing takes the nearest vehicle to its point.
+
+### How big properties are split (Julie, 2026-12-19)
+
+Julie asked for manageable jobs on big properties, "for example, washing Economy Motors' 13
+display vehicles could be divided into smaller assignments". The rules:
+- **No job is over about 5 minutes.** A bigger area is split into sections of neighbouring ground,
+  each its own job.
+- **Detailing is one or two vehicles a job.** Mr. Delgado's approved detail is one car in 150 s, so
+  two neighbours make about 5 minutes. If the Studio measure puts a pair over 5 minutes, it becomes
+  two single-car jobs. Economy Motors: 7 jobs; Premier: 3; the academy's fleet: 3.
+- **Washing, mowing and leaves are split into sections:**
+  - Sawyer's car park wash, in halves;
+  - the Commons' plaza wash in 4 sections and its event lawn in 8;
+  - the academy's truck court wash in 5.
+- **Motor Row is sized by the Studio count.** Its audit gives sizes, not targets. Any of its washes
+  over 5 minutes is split the same way when it's measured, so Motor Row's count may grow. The
+  Travel Center's diesel lanes are the most likely.
+- **Why it helps:** several players can work one property at once, calls rotate between more
+  jobs, and no call asks for a quarter of an hour on one task.
+
+### The Transportation & Logistics Academy (site 36)
+
+From T&L's audit (its row numbers ①–㉑). There's no customer today: the academy isn't a business.
+It needs one new customer, its director or facilities manager (section 3). T&L's 21 areas make 17
+jobs: rooms too small alone are merged, and three go to the reserve.
+
+| Assignment | Targets | Time | Status and notes |
+|---|---|---|---|
+| ①+②+③ ground floor sweep: the lobby, the briefing room, the break room and corridor (one job) | ~106 | 75 s | **confirmed**. Each room alone is under 30 s |
+| ⑤+⑥+⑦ first floor sweep: both classrooms, the offices, the corridor and the lounge (one job) | ~117 | 90 s | **confirmed** |
+| ⑬ covered walk wash | ~90 | 120 s | **confirmed** |
+| ⑲ securement station wash | ~198 | 270 s | **confirmed**, kept to x −623 and east, clear of the inspection lane |
+| ⑧ front glass, either side of the entrance, its transom and one window | ~84 | 135 s | **C**: the pane test (about 190 of glass) |
+| ⑯ frontage walk cleanup, the south part | ~13 | about 55 s by targets | **C**: a 280-stud strip, so walking adds time the targets don't show. Measure it; under 70 s, it goes to the reserve |
+| ⑩+⑪+⑫ warehouse sweep: the racks, the staging lanes and the van bay (one job) | ~104 | 75 s | **V**: the staging lanes are by the docks, and vans will drive in at the van bay's door once the courses run |
+| ⑭+⑮+⑰ car park cleanup: both rows and the north walk (one job) | ~29 | 120 s | **V**: it crosses the car park's aisle and gate 1's mouth. Each row alone is about 55 s |
+| ⑱ pine needles under the 24 pines | ~179 | 165 s | **V**: the skills pad's west edge, where testers drive today |
+| ⑳ truck court wash, in 5 sections | ~178 each | 240 s each | **V**: gate 2's turns and the docks' approach. 5 jobs |
+| ㉑ fleet detailing, in 3 pairs: the vans, the box trucks, the day cabs with pups | 2 vehicles each | to measure | **V and C**: the fleet will move once the courses run. The check: each vehicle carries `Vehicle` (detailing takes any vehicle that does), and a player reaches the box trucks' and cabs' tops. 3 jobs |
+
+**Two players at once:** the ground floor against the first floor, the warehouse against the car
+park, and the walks against the securement station (T&L's pairs).
+
+**Markers:** the academy's builder is T&L's. Gameplay's markers go in its own marker folder, or
+through T&L, and never touch the academy. The academy keeps `PlannedJobType` only.
 
 ### If Julie includes it: the Enterprise Center (a building manager)
 
@@ -175,7 +254,14 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 - Star Laundry's office; Lakeside's showroom;
 - Town Hall's records room, and its forecourt cleanup (just under, at about 69 s);
 - the bandstand and pavilion sweeps, which are about 50 s even together;
-- the Enterprise Center's circle walk.
+- the Enterprise Center's circle walk;
+- the academy's frontage walk, south part, if its measure is under 70 s.
+
+**The academy's others:**
+- the restrooms (only if house cleaning's targets fit, as at the Travel Center);
+- the north windows, worked from the Linear Park, until the park is built;
+- the glazed corner (0.8 to 26.6) and the warehouse's high windows (22.6 to 25.6), over the 12-stud
+  limit.
 
 **Not with today's vehicles:**
 - Harvest Foods' truck, once one is parked there;
@@ -196,8 +282,11 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 |---|---|
 | **Today's Level 11** (7) | Mr. Ortiz, Mrs. Becker, Mr. Sawyer, Mr. Hayes, Mrs. Bennett, Mr. Dawson, Mr. Delgado |
 | **Level 12's four, brought in at Level 11** (proposed) | Ms. Moretti (The Copper Spoon), Mrs. Chen (Star Laundry), Ms. Vasquez (Brightwater Linen), Ms. Parker (Lakeside) |
-| **New** (6) | a parks customer for the Commons, the trail and Motor Row's walk; managers for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier |
+| **New** (7) | a parks customer for the Commons, the trail, Motor Row's walk and the boulevard medians; managers for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier; the academy's director or facilities manager |
 | **If the Enterprise Center is included** | its building manager |
+
+None of the new ones is named yet. Executive Development is drafting the list for Julie's
+portraits.
 
 **Why bring Level 12's four in at 11:**
 - Their businesses have the maintenance Julie wants at Level 11, and her rule keeps it there.
@@ -210,7 +299,7 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 - **The alternative:** a second manager at each business, which means four more new customers.
 
 **The parks customer rather than Mrs. Bennett:**
-- The Commons, the trail and the walk have 27 assignments. Calls skip the last caller when someone
+- The Commons, the trail, the walk and the medians have 28 assignments. Calls skip the last caller when someone
   else has the same work, so spreading the work across more customers keeps calls varied.
 - World's audit leaves this open: Mrs. Bennett for all three, or one new customer each.
 
@@ -235,12 +324,13 @@ initials until then.
    - The same assignment doesn't ring twice in a row, and Maplewood's work in the window isn't
      crowded out.
    - The six-level window, its fallback and Preferred Work work as they do now.
-3. **The vehicle rule** (for the 24 held back).
+3. **The vehicle rule** (for the 34 held back). Julie approved developing it on 2026-12-19; the
+   design is [VEHICLE_SAFETY_RULE.md](VEHICLE_SAFETY_RULE.md), with T&L.
    - Commerce Park's truck wells are where today's Level 11 deliveries dock. Its van lanes, van
      courts and aprons are drives too.
    - A job there needs a rule that it never runs while a vehicle uses the area, and never blocks a
      delivery.
-   - Until then, these wait:
+   - Until then, these wait. **Commerce Park (23):**
      - the seven dock aprons' washes (12 assignments, in halves);
      - the Copper Spoon's van court;
      - Brightwater's van lane and Lakeside's van apron (2 each, in halves);
@@ -251,8 +341,10 @@ initials until then.
        World took it back out of their builders (35826da), so they carry none on disk or in Studio.
        When the rule lands, World puts it back (one line in each of the three builders, and a set
        in Studio at a World turn). Roofs don't block detailing, which casts only onto the
-       vehicle's own parts. The box truck and the pickup already carry `Vehicle`;
-     - the boulevard medians (T&L's answer).
+       vehicle's own parts. The box truck and the pickup already carry `Vehicle`.
+   - **The academy (11):** the warehouse sweep, the car park cleanup, the pine needles, the truck
+     court's 5 washes and the fleet's 3 detailing jobs (section 2).
+   - **Released:** the boulevard medians. T&L confirmed nothing drives on them (section 2).
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
    field names.
@@ -268,10 +360,12 @@ initials until then.
    - that's 27, plus their **C** items once checked.
 3. **Wave B,** after Julie's answers in section 3:
    - Level 12's four properties;
-   - the parks customer's Commons and trail;
+   - the parks customer's Commons, trail, walk and medians;
    - Motor Row's five managers;
+   - the academy's 6 confirmed and checked jobs, with its new customer;
    - the Enterprise Center, if she wants it.
-4. **Wave C:** the 24 on drives and docks, once the vehicle rule is in.
+4. **Wave C:** the 34 on drives, docks and the academy's yard, once the vehicle rule is in. Each is
+   released when its area is checked as safe under the rule.
 5. **For each wave:**
    - place the areas;
    - measure each job's time in Studio with a character;
@@ -296,6 +390,8 @@ initials until then.
   - the drive aisles, the Spa's queue, Premier's people's way and Economy Motors' turning area
     (Motor Row's section 13).
 
-**T&L:**
-- the academy's audit;
-- whether anything drives on the boulevard medians.
+- **The academy:** each area walked clear of gate 2 and the court, the inspection lane, the return
+  lane, the skills pad's coned lanes, and the docks and staging lanes (T&L's list).
+
+**From T&L (answered 2026-12-19):** the academy's audit (08e196e), and nothing drives on the
+boulevard medians.
