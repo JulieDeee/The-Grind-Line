@@ -491,26 +491,29 @@ plans. The table and notes above are measured against them.
   - upstairs, a dressing room over the front door (7.2 × 7), two bedrooms (11 × 14.6), a bathroom
     (11 × 9) and a study (11 × 9).
 
-**Open, for Residential (the evening plans):**
+Interior Design measured them, and Residential changed its plan data (commit 60b9e70):
 
-18. **TH-1 Bedroom3's single-bed spot** (lx 7–18 × lz 25.6–31, 11 × 5.4) is smaller than the single
-    bed (up to 5.5 × 11.5). A 6 × 12 spot at lx 6–18 × lz 25–31 still clears the door's area and
-    the desk, and leaves 2.8 beside the bed.
-19. **TH-1's en-suite set places**, as Residential asked:
+18. **TH-1 Bedroom3's single-bed spot** was 11 × 5.4, smaller than the single bed (up to
+    5.5 × 11.5). It's now 6 × 12, at lx 6–18 × lz 25–31. It clears the door's area and the desk,
+    and leaves 2.8 beside the bed.
+19. **TH-1's en-suite set places:**
     - `EnSuite.Shower` at lx 3.4–7.4 × lz 1–5, under the frosted window;
     - `EnSuite.Toilet` at lx 1–3 × lz 1–4.4;
     - `EnSuite.Basin` at lx 5.3–7.4 × lz 5.6–8.6, on the right partition;
-    - the 4 × 4 inside the door (lx 1.3–5.3 × lz 5.4–9.4) kept clear.
-20. **SH-1's dressing room:** one spot per piece instead of one "wardrobes" spot, each at lz 1–3:
-    `Dressing.Wardrobe1` at lx 12.4–14.5, `Dressing.DressingTable` at lx 14.5–17.5 under the
-    window, and `Dressing.Wardrobe2` at lx 17.5–19.6.
-21. **TH-1's living room now has room for an armchair** (lx 5–10.2 × lz 6.6–11.8, beside the walk
-    to the hall). It also has room for a bookshelf or a side table on the party wall
-    (lx 16.4–18 × lz 7–11.4). These are places to add if Residential agrees.
+    - the 4 × 4 inside the door (lx 1.3–5.3 × lz 5.4–9.4) kept clear. The door (lx 1.8–4.8,
+      opening in) swings inside it.
+20. **SH-1's dressing room** has one spot per piece, each at lz 1–3: `Dressing.Wardrobe1` at
+    lx 12.4–14.5, `Dressing.DressingTable` at lx 14.5–17.5 under the window, and
+    `Dressing.Wardrobe2` at lx 17.5–19.6.
+21. **TH-1's living room has room for an armchair** (lx 5–10.2 × lz 6.6–11.8, beside the walk to
+    the hall), and for a bookshelf or a side table on the party wall (lx 16.4–18 × lz 7–11.4).
+    Residential adds them to `Config/HomePlans` as spots. They're all in today's catalog, so they
+    don't wait for the catalog review.
 
-The double-bed spots in TH-1's main bedroom and SH-1's bedrooms are exactly the longest bed's
-length. They pass. TH-1's could reach lz 1.3–14 at no cost, which leaves room for a longer bed
-later.
+TH-1's main-bed spot runs lz 1.3–14 in `Config/HomePlans`, leaving room for a longer bed later.
+SH-1's bed spots are exactly the longest bed's length, and they pass.
+
+Nothing is open between Interior Design and Residential.
 
 `Config/HomePlans` is Residential's to write, in a claimed Studio turn (it's a `src/` file). It's
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
