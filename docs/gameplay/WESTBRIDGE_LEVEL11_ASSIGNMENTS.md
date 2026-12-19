@@ -128,7 +128,7 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | | ⑤ car park wash, in two halves | ~167 each | 225 s each | two assignments |
 | | ⑧ car park cleanup | ~21 | 90 s | shares the car park with the washes |
 | | ⑨ yard and staff lot cleanup | ~21 | 90 s | with today's lane, three players for Mr. Sawyer at once |
-| **Junction Freight & Parcel** (Mr. Hayes) | ② windows **C** | 90 | 150 s | |
+| **Junction Freight & Parcel** (Mr. Hayes) | ② windows **C**: 6 panes, the office's south curtain wall and the drivers' window | ~82 | 135 s | proposal for Julie: about $280 and 115 XP, measured first. The 4 panes on the office's east face (x −226) stand in the courier lane and wait for its release (Executive Development, under Julie's vehicle rule, 2026-12-19). At the release, they rejoin this job or become a small one of their own, with pay and XP for Julie either way |
 | | ③ forecourt leaves | ~83 | 75 s | the rest of Junction is on its lanes and docks (section 4) |
 | **Star Laundry** (Mrs. Chen) | ①+② plant sweep, clean and soiled sides (one job) | ~131 | 90 s | |
 | | ④ windows **C** | 90 | 150 s | |
@@ -348,6 +348,13 @@ initials until then.
    - **The academy (11):** the warehouse sweep, the car park cleanup, the pine needles, the truck
      court's 5 washes and the fleet's 3 detailing jobs (section 2).
    - **Released:** the boulevard medians. T&L confirmed nothing drives on them (section 2).
+   - **Also under the rule** (Executive Development, under Julie's vehicle rule, 2026-12-19):
+     - **today's Sawyer lane cleanup** (Mr. Sawyer's approved job) lies in Sawyer's drive-through
+       lane. Once T&L checks the lane's zone, it pauses while any ridden bike or driven vehicle is
+       in the lane, and resumes 5 s after. Nothing else about it changes;
+     - **Junction's 4 east-face window panes** wait for the courier lane's release (section 2).
+   - The zones are drafted in `Config/VehicleZones` (branch `gameplay/vehicle-safety`) and wait for
+     T&L's check.
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
    field names.
