@@ -404,19 +404,20 @@ Residential answered these too:
 14. **The flats' living room:** the sofa under Window1, facing the TV on the back partition
     (note i), with a coffee table between them.
 
-**Open, for Residential (the spots in its plan data):**
+Interior Design then checked the spots in the plan data, and Residential changed them (commit
+5e07fbd):
 
-15. **Spots smaller than the pieces.** In TH-1, SH-1 and the flats the sofa spot is 3.6 deep, the
-    TV spot 5.4 long (SH-1's 7 × 1.6) and the coffee table's 4 × 2.8. The catalog's pieces need the
-    studio's spot sizes: sofa 5.2 × 10.6, TV 2.1 × 8, coffee table 3 × 5. For example, in TH-1 the
-    sofa at lz 1.2–6.4, the table at lz 6.6–9.6 and the TV at lx 8.7–16.7, lz 9.8–11.9; in the
-    flats, the same depths from the front wall, with the TV 8 long on the back partition.
-16. **SH-1's living room:** the TV spot (lz 3–10) reaches across the hall door (lz 1.3–4.3), so it
-    moves beyond the door's area (lz 4.8–12.8). The coffee-table spot goes (note e). The dining
-    table is 1.4 from the fridge, on the way to the back door; against the left wall (lx 1–6,
-    lz 13.2–17) it's 3.0 from the fridge and 2.8 from the run, with the sofa at lz 2.2–12.8.
-17. **SH-1's bed spots** (the Den, Bedroom 1, Bedroom 2) are 8.7 wide, leaving 2.3 where the door
-    opens onto the walk; point 11 needs 2.5. An 8.5-wide spot still holds the 8.2-wide bed.
+15. **Every spot is at least the catalog's size:** sofa 5.2 × 10.6, TV 2.1 × 8, coffee table 3 × 5.
+    In TH-1 the sofa is at lz 1.2–6.4, the table at lz 6.6–9.6 and the TV at lx 8.7–16.7,
+    lz 9.8–11.9. The flats have the same depths from the front wall, with the TV 8 long on the
+    back partition.
+16. **SH-1's living room:** the TV is beyond the hall door's area (lz 4.8–12.8). There's no
+    coffee-table spot (note e). The sofa is at lz 2.2–12.8, and the dining table is against the
+    left wall (lx 1–6, lz 13.2–17), 3.0 from the fridge and 2.8 from the run.
+17. **SH-1's bed spots** (the Den, Bedroom 1, Bedroom 2) are 8.5 wide, leaving 2.5 where the door
+    opens onto the walk (point 11). They still hold the 8.2-wide bed.
+
+Nothing is open between Interior Design and Residential.
 
 `Config/HomePlans` is Residential's to write, in a claimed Studio turn (it's a `src/` file). It's
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
