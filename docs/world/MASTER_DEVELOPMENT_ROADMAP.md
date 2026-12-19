@@ -492,6 +492,10 @@ standards agreed with Residential.
 - **For everyone:**
   - QA's log check L3 looks for "Attribute total payload exceeds 1024 bytes" in every playtest.
   - Gameplay owns the Player's attribute budget, and its InventoryService Equip_ writes are already refused on a full save.
+  - **Also live in version 87** (found by Dept 12): PlayerDataService.update rewrites the Player's attributes after every change. On a full Player that can throw, so a job completion or a purchase stops after its data change has already been applied.
+    - **The Robux wallpaper receipt:** goes through it. It can't grant twice, but it may never be acknowledged.
+    - **The fix:** Gameplay makes those writes unable to throw, first in its next Studio turn.
+  - **The phone:** writes nothing on the Player.
   - Every department has the rule (Executive Development, 2026-12-19).
 - **Julie on version 87 until then:** skip the pickup steps. If she's stuck, Reset Character gets her out.
 - **Not yet reproduced:** Gas and Brake missing from the screen entirely. It needs her screenshot, and whether a keyboard or controller was connected.
