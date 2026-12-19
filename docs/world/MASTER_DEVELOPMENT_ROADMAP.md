@@ -1170,13 +1170,13 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 21** | Westbridge's four Maps places | As proposed; Brookhaven hidden until built |
 | **Dec 22** | How playtesters reach Level 11 | A tester-only shortcut, never touching real progress |
 | **Dec 22** | Movement validation's timing | After the private playtest, before Level 11 goes live |
-| **Dec 22** | What the "35 purchasable properties" are | Probably Westbridge Residential's homes, with the number of flats set to make 35 (Maplewood's 12 are all lived in) |
+| **Dec 22** | What the "35 purchasable properties" are | Residential's plan (WESTBRIDGE_RESIDENTIAL_PLAN.md, 3f2787f): Westbridge Residential's 16 townhomes, 10 flats in two apartment blocks and 9 small homes |
 | **Dec 22** | Phone readings after this publication: Motor Row, Commerce Park, the town line | Needed before Downtown's size is set |
 | **Dec 22** | Import the lighter boxwood (File → Import 3D) | Now, so Downtown is planted with it |
 | **Dec 22** | Final looks: Economy Motors, Auto Service, Junction, Town Hall (Premier is approved) | Not blocking |
 | **Dec 23** | The new-customer bonus ($50 and 25 XP, once per customer) | Approve as proposed |
 | **Dec 23** | The Brookhaven blueprint; Maplewood's east tree line | Approve the blueprint; leave Maplewood's edge as it is |
-| **Dec 23** | The Westbridge homes plan, and whether their outsides go in for January 8 | — |
+| **Dec 23** | The Westbridge homes plan, and whether their outsides go in for January 8 | Residential's plan (3f2787f), with three pictures and eight decisions. The homes are bigger than the greybox (townhomes 19 × 30 on three storeys, small homes 32 × 24 on two), so they're bigger inside than the studio |
 | **Dec 23** | Keep buying and moving homes out of January 8 | Yes |
 | **Dec 24** | Who builds interiors: start Interior Design, or give the standard to Residential | — |
 | **Dec 26** | Downtown's restaurants, shops and bank: names and identities | — |
@@ -1221,6 +1221,18 @@ recommendation per item.
   and the disk copy is checked against Studio after each edit (December 19–20).
 - **Unbuilt areas in the playtest:** greybox blocks and floating labels. Julie decides how they
   look by January 2.
+- **The homes' part budget (Residential, 2026-12-19):**
+  - the 35 homes add about 16,000 parts to Westbridge;
+  - each home type is measured as soon as it's built (December 27, 29 and 31);
+  - the apartment blocks are built last, so they can stay greybox for January 8 if the phone
+    readings run high.
+- **The save-version step (Gameplay, 2026-12-19):**
+  - the level cap moves saves to a new data version on December 21;
+  - Studio playtests share Grind Line Test's data store, so Julie's own save moves too;
+  - version 86 then won't load it (safely: nothing is lost) until the next Grind Line Test
+    publication;
+  - **so Julie's phone tests of version 86 come before December 21.** This also makes the
+    December 31 interim publication more useful.
 
 ### Immediate focus (Julie, 2026-12-19)
 
