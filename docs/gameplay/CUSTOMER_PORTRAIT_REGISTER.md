@@ -65,7 +65,7 @@ approved for continued use (Julie, 2026-12-19, evening). They are not replaced.
 - **Checked against the profiles** by Executive Development before upload: each one matches its look and role, with no logos or lettering.
 - **Uploaded 2026-12-19, late** by Executive Development through Studio, the same way as the 11: Mr. Turner first as the test image, then two batches of three, with no errors. A local server served only these seven files.
 - **Verified the same evening:** every id is an Image asset, and Roblox serves each one's thumbnail as the full portrait, not a placeholder. It does that only once an image has passed review.
-- **Next:** Gameplay sets each id as the customer's `portrait` in `Config/NPCs` (`rbxassetid://<id>`), replacing the initials.
+- **Next:** none of the seven is in `Config/NPCs` yet. Each record goes in with its customer's first jobs in the Level 11 expansion build, after Julie approves those jobs' pay and XP. Gameplay sets the verified portrait (`rbxassetid://<id>`) from the start, so these customers never show initials.
 
 **About the seven:**
 - **Surnames:** checked against every customer and draft name already in use. None repeats one.
