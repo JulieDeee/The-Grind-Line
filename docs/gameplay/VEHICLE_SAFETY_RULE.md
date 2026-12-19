@@ -22,8 +22,25 @@ yet):
   A zone counts as clear only after 5 s clear. It has `isBusy`, `anyBusy`, `onChange`, `book` and
   `release`. If the list has a problem, every zone counts as busy. Nothing goes on the Player.
   With no zones listed, it does nothing.
-- Tests: 322 pass. Still to build: the zones themselves, the call check, the pause in each job, and
-  the first releases (section 5).
+- **The draft zones** (80869e2), 24 for T&L's check, none checked yet:
+  - the academy's 10: gate 2 with corner G, the court, the inspection and return lanes, the skills
+    pad, the shed's bays, the van bay, the dock floor's staging lanes, the car park aisle and gate 1;
+  - Commerce Park's 14: the seven truck wells, each with its side of the Service Road, plus
+    Junction's truck court, rear lane and courier lane, the Copper Spoon's van court, Lakeside's van
+    apron, Brightwater's van lane and Sawyer's lane.
+  - A box beside a wall or the academy's fence stops 3.5 short of it, so its margin ends outside
+    and never reaches the floor or walk beyond.
+  - A test holds every held work area to at least one zone, and 11 confirmed neighbours clear of all
+    of them.
+- **Two findings from the draft:**
+  - **Today's Sawyer lane cleanup** (Mr. Sawyer's approved job) is in Sawyer's lane. Nothing drives
+    there today: Sawyer's pickup is a parked prop. Proposal: bring it under the rule once the lane's
+    zone is checked, so it pauses while any vehicle is in the lane. Nothing about its pay changes.
+  - **Junction's windows:** the 4 panes on the office's east face (x −226) stand in the courier
+    lane. Proposal: leave them out until that lane is released. The other 6 panes, about 186 of
+    glass, are about 82 spots and 136 s, still a whole job.
+- Tests: 323 pass. Still to build: T&L's check of the zones, the call check, the pause in each job,
+  and the first releases (section 5).
 - **When it can go into Studio:** after the driving fix is published. `DrivingService.rides()` is
   on disk only, on purpose: Studio keeps the driving fix's DrivingService so the fix publishes with
   nothing from Level 11 (Julie). T&L puts the new DrivingService into Studio then, or says yes to
@@ -93,7 +110,7 @@ A zone is busy when either:
   This covers today's bikes and pickups, and any van or truck later, with no change: they're all
   DrivingService rides.
 - **Booking:** a job that will bring a vehicle in books the zone first, from when it's accepted
-  until the vehicle has left. `VehicleSafety.book(zone, player)` and `release(zone, player)`, the
+  until the vehicle has left. `VehicleSafetyService.book(zone, player)` and `release(zone, player)`, the
   way JobService reserves properties today. Nothing books today. When truck deliveries and the
   academy's courses are built, their jobs call `book` for their dock or course zones: that's the
   one line they add, and nothing in this rule changes.
