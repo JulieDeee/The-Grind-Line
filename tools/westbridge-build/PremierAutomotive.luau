@@ -981,15 +981,9 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
+	-- (VK.paint colours the Sedan's and the SUV's plain untextured panels itself since version 84;
+	-- until then this builder painted them here, as Economy Motors did)
 	VK.paint(v, s.paint)
-	-- (as at Economy Motors: the Sedan's and the SUV's panels are plain untextured meshes, which
-	-- VK.paint leaves as they are, so they're painted here from the library's palette)
-	local c = VK.PAINT[s.paint]
-	for _, d in v:GetDescendants() do
-		if c and d:IsA("MeshPart") and d:GetAttribute("Paint") and d.TextureID == "" and not d:FindFirstChildWhichIsA("SurfaceAppearance") and not d:GetAttribute("PaintBase") then
-			d.Color = Color3.new(c.X, c.Y, c.Z)
-		end
-	end
 	v.Name = s.kind
 	v:SetAttribute("Vehicle", s.kind)
 	v:SetAttribute("LibraryModel", s.model)

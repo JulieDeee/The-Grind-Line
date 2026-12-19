@@ -698,6 +698,16 @@ neighbouring sites are finished. Changed in version 59 at your request:
   Only painted body panels take colour: never headlights, grilles, glass, mirrors, tyres or trim.
   Both the Travel Center's and Commercial Motors' Vehicles sections will be rebuilt once
   Transportation & Logistics has the masked bodies.
+
+  **Done in version 85 (2026-12-18), once the masks were in the library (version 84):** the mix
+  above is on every vehicle but one, its glass, lights, grilles and tyres untouched
+  (`captures/motor-row-complete/03-commercial-motors-approved-colours.jpg`). **The day cab stays
+  white:** it's the academy's model, one textured mesh with no paint panels, so the red waits in
+  its `PaintWanted` until Transportation & Logistics has a masked day cab
+  (`06-commercial-motors-day-cab.jpg`). The same rerun gave the Travel Center's rigs their colours
+  (white, blue, and Keystone's red), Collision & Recovery's tow trucks the cab without the roof
+  fairing (8.25 high), and Auto Service the masked work pickup. Economy Motors' and Premier's paint
+  workaround came out, as VK.paint now does it (their colours checked identical).
 - **The planting stays as approved.** The lighter look-alikes and the new landscaping standard are
   in [LANDSCAPING_STANDARD.md](LANDSCAPING_STANDARD.md). In version 59 nothing was replaced; in
   version 61 the lighter grass replaced the old clump for clump, as you approved.

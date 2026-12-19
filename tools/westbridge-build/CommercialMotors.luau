@@ -67,17 +67,20 @@ local NOSE_X = 603.5 -- the display spaces start here (the pad's west 4.5 is a w
 
 -- One of each commercial vehicle on show (motor-row-plan.luau's CM.SHOW, rows rebalanced to fit
 -- the lot): each space is the vehicle's length and 1.5 at each end, the vehicles facing the Loop.
--- `model` is the library's; `standIn` an approved body shown until `model` is approved.
+-- `model` is the library's; `standIn` an approved body shown until `model` is approved. `paint` is
+-- the approved colour mix (2026-12-18, for when the paint masks exist; the masks arrived in version
+-- 84): only painted body panels take it, never lights, grilles, glass, mirrors, tyres or trim. A
+-- body without a mask yet stays white (VK.paint keeps the colour in `PaintWanted`).
 local SHOW = {
-	{ row = 1, kind = "Box truck", model = "BoxTruck", len = 30.8 },
-	{ row = 1, kind = "Refrigerated box truck", model = "RefrigeratedBoxTruck", len = 30.8 },
-	{ row = 1, kind = "Day cab tractor", model = "AcademyDayCab", len = 16.3 },
-	{ row = 2, kind = "Sleeper tractor", model = "SleeperTractor", len = 26 },
-	{ row = 2, kind = "28-ft pup trailer", model = "AcademyPup", len = 28.1 },
-	{ row = 2, kind = "Utility truck", model = "UtilityTruck", len = 22.3 },
-	{ row = 3, kind = "Courier van", model = "CourierVan", len = 17 },
-	{ row = 3, kind = "Work pickup", model = "WorkPickup", len = 21.1 },
-	{ row = 3, kind = "Heavy-duty pickup", model = "HeavyDutyPickup", len = 21.1 },
+	{ row = 1, kind = "Box truck", model = "BoxTruck", len = 30.8, paint = "White" },
+	{ row = 1, kind = "Refrigerated box truck", model = "RefrigeratedBoxTruck", len = 30.8, paint = "White" },
+	{ row = 1, kind = "Day cab tractor", model = "AcademyDayCab", len = 16.3, paint = "Red" },
+	{ row = 2, kind = "Sleeper tractor", model = "SleeperTractor", len = 26, paint = "Blue" },
+	{ row = 2, kind = "28-ft pup trailer", model = "AcademyPup", len = 28.1, paint = "White" },
+	{ row = 2, kind = "Utility truck", model = "UtilityTruck", len = 22.3, paint = "White" },
+	{ row = 3, kind = "Courier van", model = "CourierVan", len = 17, paint = "Silver" },
+	{ row = 3, kind = "Work pickup", model = "WorkPickup", len = 21.1, paint = "Charcoal" },
+	{ row = 3, kind = "Heavy-duty pickup", model = "HeavyDutyPickup", len = 21.1, paint = "Blue" },
 }
 -- The library models approved for show (VEHICLE_LIBRARY.md section 14: all nine, 2026-12-18; the
 -- traffic cargo van was rejected from the collection). A space whose model is not listed stays
@@ -1192,7 +1195,23 @@ local function showVehicle(parent, s, name)
 			d:Destroy()
 		end
 	end
-	if s.paint then VK.paint(v, s.paint) end
+	if s.paint then
+		local paintable = false
+		for _, d in v:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("Paint") then
+				paintable = true
+				break
+			end
+		end
+		if paintable then
+			VK.paint(v, s.paint)
+		elseif s.paint ~= "White" then
+			-- (the academy's day cab is one textured mesh with no paint panels: it stays as the
+			-- academy made it, white, and the approved colour waits in PaintWanted, as VK.paint keeps
+			-- it for a body without a mask)
+			v:SetAttribute("PaintWanted", s.paint)
+		end
+	end
 	-- its front (the pivot's -Z) to the Loop, its lowest point on the pad, centred in its space
 	local at = V(s.cx, 0, s.cz)
 	v:PivotTo(CFrame.lookAt(at, at + V(-1, 0, 0)))

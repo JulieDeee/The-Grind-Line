@@ -7,10 +7,12 @@ last of the completed planning markers. Noncritical improvements are listed for 
 (section 10), not done.
 
 - **Studio:** Grind Line Test, **version 83** (Premier Automotive built in version 82; the
-  planning film hidden in version 83). Not published.
-- **Git checkpoint:** tag `checkpoint-12-4-motor-row-complete` on main.
-- **Pictures:** `captures/motor-row-complete/` (the district from above, both ways) and each
-  business's folder (section 1).
+  planning film hidden in version 83). Not published. Since then: version 84, Transportation &
+  Logistics' paint masks; **version 85**, every site's vehicles rerun with them (section 9, item 4).
+- **Git checkpoint:** tag `checkpoint-12-4-motor-row-complete` on main (the audit); the version 85
+  vehicles follow it on main.
+- **Pictures:** `captures/motor-row-complete/`: the district from above, both ways (1, 2), and the
+  vehicles' colours in version 85 (3 to 6). Each business's own folder is listed in section 1.
 - **The details** of each business are in [MOTOR_ROW_PLAN.md](MOTOR_ROW_PLAN.md), section 12
   (Steps 1 to 7), and its gameplay rules in section 13.
 
@@ -220,10 +222,16 @@ Nothing in Motor Row works as a job yet. Before it can:
    prices or customers are set.
 2. **Driving and the driving tests,** to check the four close clearances (section 4).
 3. **The premium sedan and the premium SUV** (Transportation & Logistics; VEHICLE_LIBRARY.md's
-   next passenger models). Premier's 7 stand-ins change with a one-word edit to the builder.
-4. **The paint masks** (Transportation & Logistics, in Studio now). Then the Travel Center's and
-   Commercial Motors' vehicles take their approved colours, and the paint workaround at Economy
-   Motors and Premier comes off.
+   next passenger models). Premier's 7 stand-ins change with a one-word edit to the builder. **The
+   lighter parked sedan and SUV are blocked** (2026-12-18): the traffic sedan's and SUV's meshes
+   came from another creator and can't be read to merge. Julie chooses between our own sedan and
+   SUV, lighter copies of the traffic cars, or leaving them as they are (VEHICLE_LIBRARY.md,
+   section 14).
+4. **The paint masks: done** (version 84; the vehicles rerun in version 85). The Travel Center's
+   and Commercial Motors' vehicles have their approved colours, the tow trucks their cab without
+   the fairing, and the paint workaround at Economy Motors and Premier is gone. **Still waiting:**
+   Commercial Motors' day cab is the academy's one-mesh model with no paint panels, so it stays
+   white and its red waits for a masked day cab (Transportation & Logistics).
 5. **Section 13's rules for the gameplay** (MOTOR_ROW_PLAN.md):
    - the Spa's queue (2 a lane) and its detailing aisle;
    - Economy Motors' turning area;

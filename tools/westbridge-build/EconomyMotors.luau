@@ -1151,18 +1151,10 @@ local function placeVehicle(parent, s)
 	v:PivotTo(CFrame.lookAt(V(at.X, 0, at.Z), V(at.X, 0, at.Z) + s.facing))
 	local cf, size = v:GetBoundingBox()
 	v:PivotTo(v:GetPivot() + V(at.X - cf.Position.X, at.Y - (cf.Position.Y - size.Y / 2), at.Z - cf.Position.Z))
-	if s.paint then
-		VK.paint(v, s.paint)
-		-- (the Sedan's and the SUV's panels are plain untextured meshes, which VK.paint leaves as they
-		-- are: painted here as Maplewood's traffic paints them, the panel's own colour, from the
-		-- library's palette; glass, lights, tyres and trim aren't Paint parts, so keep their colours)
-		local c = VK.PAINT[s.paint]
-		for _, d in v:GetDescendants() do
-			if c and d:IsA("MeshPart") and d:GetAttribute("Paint") and d.TextureID == "" and not d:FindFirstChildWhichIsA("SurfaceAppearance") and not d:GetAttribute("PaintBase") then
-				d.Color = Color3.new(c.X, c.Y, c.Z)
-			end
-		end
-	end
+	-- (VK.paint colours the Sedan's and the SUV's plain untextured panels itself since version 84,
+	-- as Maplewood's traffic paints them; glass, lights, tyres and trim aren't Paint parts, so keep
+	-- their colours. Until then this builder painted those panels here.)
+	if s.paint then VK.paint(v, s.paint) end
 	v.Name = s.model
 	v:SetAttribute("Vehicle", s.kind)
 	v:SetAttribute("Role", s.role)
