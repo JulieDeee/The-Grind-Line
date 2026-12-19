@@ -176,10 +176,10 @@ Your 2-player test passed 7 of 8 rows, with both saves unchanged. It found two s
 
 ## H. The first Westbridge townhome's planting (Residential, 2026-12-19, late)
 
-**What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/` (being saved).
+**What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/`: the dogwood before and the garden now, the front with its window boxes, and the courtyard beds before and now. Two fresh ones (the front as it is now, and the back from Market Street) are coming.
 
 | # | The question | Recommendation |
 |---|---|---|
 | H1 | **The approved window boxes are heavy:** about 71,000 triangles of planting per townhome, against 30,000 for a house lot. That's about 1.1 million across all 16 townhomes. **The options:** (a) keep them, and swap in the lighter flower clumps already on the landscaping backlog (same look, about 33,000 a home); (b) two clumps per box; (c) boxes on one floor only. | **(a):** keep the look and wait for the lighter clumps. The townhome isn't copied to the other 15 lots until you decide. |
-| H2 | **The dogwood in the townhome's front garden** covered the front door and window and grew into the brick, so Residential took it out. Your rule: no tree is removed without your approval. | **Move it** to a spot in the garden clear of the door, rather than lose it, keeping 2–5 trees per lot. |
+| H2 | **The dogwood in the townhome's front garden** covered the front door, the stoop and the living-room window, and grew into the brick, so Residential took it out. It was Residential's own addition: the approved plan gives the townhomes no trees of their own, only the shared courtyard's six. No tree fits on a townhome lot (the front garden is 5 studs deep, and the dogwood is 19 wide). | **Make one or two of the courtyard's six trees dogwoods**, in the middle of the lawn about 6 studs clear of the gardens, doors and windows. The courtyard isn't built yet, so the dogwood just moves to where it has room. |
 | H3 | **The apartment courtyard beds** came to about 450,000 triangles, more than twice a site's budget. Residential spaced the plants out (to about 121,000 a block). Every tree stays. | **Approve the spacing**, if the pictures still look full enough to you. |
