@@ -711,6 +711,18 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Residential's turn (slot 4, 2026-12-19, late; ef933c8 and e279a8a, in Studio, not published).**
+- **D4:** Studio 1A shows "Studio, Maplewood".
+- **The first townhome:** 19 × 32 with the en-suite; 548 parts, no lights.
+- **Apartments A:** five flats with stairs only; 1,391 parts, 9 lights, none casting shadows.
+- **Checks passed:** stairs and headroom, every room reachable, walked as the existing player, no errors or attribute warnings.
+- **The busiest views:** 167,000 triangles and 86 draw calls (limits 800,000 and 600). A phone check comes next.
+- **For Julie (approval request part H):**
+  - the townhome's window boxes are heavy (about 71,000 triangles a home);
+  - the dogwood was taken out of the townhome's front garden;
+  - the apartment beds were spaced out (trees kept).
+  The townhome isn't copied to the other 15 lots until she answers.
+
 **Gameplay's second turn (slot 2a, 2026-12-19, late; 6228b12 and 86323b6, in Studio, not published).**
 - **Purchases (QA's G1–G5):** pass on a full save. Granted once, only after the save holds them; retries and doubled receipts never grant twice; leaving mid-receipt or mid-purchase loses nothing.
 - **Jobs and settings (G6–G8):** a full save completes jobs (each paid once, one reached Level 12) and switches all settings and invite choices without snapping back.

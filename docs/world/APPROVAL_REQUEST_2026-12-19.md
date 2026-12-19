@@ -6,9 +6,10 @@ One request, as Julie asked, covering:
 - **C.** Interior Design's four glass-front decisions;
 - **E.** how a real Robux purchase gets tested before any publication;
 - **F.** four clothing-fit questions from Fashion's avatar tests (added 2026-12-19, late);
-- **G.** when T&L fixes the two small driving faults from the 2-player run (added 2026-12-19, late).
+- **G.** when T&L fixes the two small driving faults from the 2-player run (added 2026-12-19, late);
+- **H.** the first Westbridge townhome's planting (Residential, added 2026-12-19, late).
 
-**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F and G.
+**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F, G and H.
 
 **D** lists the new customers' names for her portraits. Each part gives the recommendation
 first. Nothing here is built, and nothing is published.
@@ -172,3 +173,13 @@ Your 2-player test passed 7 of 8 rows, with both saves unchanged. It found two s
 - **G2:** after riding the bike to a vehicle and getting in, the bike button stays on "Get off", so the first tap does nothing. It came in with version 87's bike change.
 
 **Recommendation:** fix both after the driving fix is published. T&L fixes them now with a test each, and keeps them out of Studio until after publication, so the release isn't delayed. **The other option:** put them in this release, with a short recheck first.
+
+## H. The first Westbridge townhome's planting (Residential, 2026-12-19, late)
+
+**What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/` (being saved).
+
+| # | The question | Recommendation |
+|---|---|---|
+| H1 | **The approved window boxes are heavy:** about 71,000 triangles of planting per townhome, against 30,000 for a house lot. That's about 1.1 million across all 16 townhomes. **The options:** (a) keep them, and swap in the lighter flower clumps already on the landscaping backlog (same look, about 33,000 a home); (b) two clumps per box; (c) boxes on one floor only. | **(a):** keep the look and wait for the lighter clumps. The townhome isn't copied to the other 15 lots until you decide. |
+| H2 | **The dogwood in the townhome's front garden** covered the front door and window and grew into the brick, so Residential took it out. Your rule: no tree is removed without your approval. | **Move it** to a spot in the garden clear of the door, rather than lose it, keeping 2–5 trees per lot. |
+| H3 | **The apartment courtyard beds** came to about 450,000 triangles, more than twice a site's budget. Residential spaced the plants out (to about 121,000 a block). Every tree stays. | **Approve the spacing**, if the pictures still look full enough to you. |
