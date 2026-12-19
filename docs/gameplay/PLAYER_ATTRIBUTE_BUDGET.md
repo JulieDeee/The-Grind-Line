@@ -33,7 +33,10 @@ Both big groups were never read:
   itself (Phase 5.4).
 - **`SkillXP_`:** the Skills app asks the server (`GetSkills`, `SkillsUpdate`).
 
-## The fix (in Studio at Gameplay's next turn)
+## The fix (in Studio and on main since 2026-12-19: 8f463f1)
+
+Julie approved this separate repair on 2026-12-19. It is published on its own, apart from Levels 11
+and 12 and from the driving fix.
 
 - **`Equip_` and `SkillXP_` are no longer written.** That frees about 730 bytes, and nothing that
   reads the Player changes.
@@ -44,7 +47,15 @@ Both big groups were never read:
     attributes after every change, and on a full Player that used to stop a job completion or a
     purchase after its data change had landed.
 - **Nothing was moved to a child Folder.** Nothing reads the two groups, so stopping them is
-  simpler than moving them.
+  simpler than moving them. Moving them would also have cost the same network traffic: a Player's
+  children replicate to every client, just as its attributes do (Julie: "Do not simply move
+  excessive data elsewhere without considering replication and performance").
+
+**Measured in Studio** (2026-12-19, a well-used save: Level 10 or 11, a pro item in every tool
+slot, every skill): 19 attributes on the Player, about 430 bytes by Roblox's own count and 486 by
+the estimate. No `Equip_` or `SkillXP_`, and no "Attribute total payload" line. Julie asked for the
+figure again once T&L's `DrivingRole` guard and Fashion's changes are in Studio too; Gameplay
+measures it then, on the server and on the player's own copy.
 
 ## The budget now
 
@@ -74,11 +85,17 @@ Both big groups were never read:
    string's longest value, and whether the server or the player's own screen writes it. A script
    that writes an unlisted name fails the tests, and so does a name built from a pattern (like
    `Equip_{slot}`).
-2. **A new one needs Gameplay's agreement** and room under the budget. Ask through Executive
-   Development.
+2. **New replicated player data must be reviewed by Gameplay before being introduced** (Julie,
+   2026-12-19: an ongoing requirement). That means any new attribute on the Player, and also any new
+   Folder, value or other child under the Player, its character or its backpack, since those
+   replicate to every client too. Ask through Executive Development, with what it holds, its
+   largest size, how often it changes and who reads it. A new attribute also needs room under the
+   budget.
 3. **Only small, player-wide values go on the Player:** money, level, settings, a mode the HUD or
    phone shows. Anything about one job, home, interior, vehicle or item goes on that thing's own
-   instance (Interiors' standard: at most 512 bytes per instance), or in a remote.
+   instance (Interiors' standard: at most 512 bytes per instance), or in a remote sent only to the
+   players who need it. Moving data off the Player into a child doesn't make it cheaper: think about
+   who receives it and how often.
 4. **Never write an attribute in the middle of a step** that must finish (getting in, completing a
    job, a purchase). Write it last, or through `PlayerAttributes.set` or a `pcall`, so a refusal
    can't stop the step.
@@ -87,9 +104,8 @@ Both big groups were never read:
 
 ## Notes for the other owners
 
-- **T&L:** `DrivingController` sets `DrivingRole` on the player's own screen without a `pcall`.
-  With the room freed it fits, but a `pcall` (as `VehicleService` has for `Riding`) would make it
-  safe whatever else changes.
+- **T&L:** `DrivingController` now sets `DrivingRole` last in getting in, in a `pcall` (78b515c),
+  so a full Player can't stop it.
 - **Fashion:** the five `ThreadsJoin…` diagnostics are 171 bytes of a player's own copy. They're
   listed, so they're fine; when Part R's checks are finished, removing them frees the room.
 
