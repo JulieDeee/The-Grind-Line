@@ -295,6 +295,16 @@ section 7). No interior is built until they're decided. The recommendation for e
 | 6 | A new home comes with plain walls and floors, a kitchen, a bathroom, laundry, lights and blinds; your furniture moves with you | Approve |
 | 7 | Design Kits: one per home type, preview first, switch free, back to your own design in one tap | Approve |
 
+**Residential's two decisions** (floor plans:
+[picture 32](westbridge/32-residential-floor-plans.svg); the courtyard:
+[picture 30](westbridge/30-residential-site-plan.svg)). The first home of each type is built and
+measured as recommended either way. The copies wait on the answers.
+
+| # | Decision | Options | Recommendation |
+|---|---|---|---|
+| 8 | The townhome's en-suite (the real staircase took its room) | **A:** stay 19 × 30: three bedrooms, one bathroom with laundry, a WC downstairs; the courtyard stays 34 wide, with 6-deep front gardens. **B:** grow to 19 × 32 and get the en-suite back; the courtyard narrows to about 30 and the gardens to 5 | **A**: it keeps the courtyard and gardens Julie asked for; a bathroom plus a WC is normal for this size |
+| 9 | The small home's dressing room | **A:** join it to the upstairs bathroom (11 × 8.6); bedroom 1 takes the double bed with room to walk, but has no space for a wardrobe beside it. **B:** keep it, opening from bedroom 1; then bedroom 1 only fits a single bed. **C:** keep it, opening from the bathroom; then the bathroom gets a shower, not a bath | **A** (already in the plan) |
+
 **Approved 2026-12-19:** the Enterprise Center's concept
 ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower
 between limestone fins, a lantern crown with a bronze spire; 150 high, with the spire to 190. All its
