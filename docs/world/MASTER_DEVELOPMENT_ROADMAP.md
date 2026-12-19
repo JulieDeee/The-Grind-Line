@@ -1283,6 +1283,25 @@ comes up (section 14).
   after the December 30 test, so Julie plays Level 11 on her phone a week before the playtest. It
   would follow the same publication checks as version 86.
 
+**Gameplay's update (2026-12-19, evening):**
+- **The code starts today:** no Level 11 code had started before. The level cap and banked XP
+  begin off Studio, in Gameplay's own git worktree (branch `gameplay/level11`, outside the shared
+  checkout, so Rojo never sees it). Its 294 tests pass there. At each Studio turn the changed files
+  are copied into `src/`, checked disk = Studio and committed with explicit paths.
+- **First pieces:** D5 (Messages) for December 20, the level cap and banked XP for December 21, D2
+  (Calls) for December 22.
+- **The dates hold** (Level 11 Dec 30, Level 12 Jan 2) if Julie approves the inventory on Dec 21,
+  D1 arrives Dec 22 and the portraits arrive Dec 27.
+- **The pace (the approved model):**
+  - Level 10 to 11 (1,400 XP): Maplewood work at about $4,660 an hour, roughly 45–60 minutes;
+  - Level 11 to 12 (1,800 XP): about $7,240 an hour, **about 40 minutes** (tips give no XP). The
+    plan's 35–45 minutes is intended (approved December 15);
+  - **a fresh tester needs about 78 minutes to Level 10, then about 1 hour 40 minutes more to
+    Level 12.** That's why the tester shortcut (December 22) matters.
+- **Open: who makes the 9 new customer portraits** by December 27. Nobody is assigned. For Julie.
+- **Gameplay's own work, planned:** JobService looks only in Maplewood's fixed job folders today,
+  and has to find Westbridge's job sites too.
+
 **Schedule margin:** Gameplay needs 13–15 working days, and there are 13 before January 4. It only
 fits if the December 20–23 approvals come on time: each day's delay costs about a day of Level 12.
 
@@ -1469,6 +1488,19 @@ the bicycle):
 | **By January 2** | World | The safe edges, if approved. The full buffer after January 8, unless it's small |
 | **January 2** | World | The labels (Q-T10), item W15 as planned; earlier if a turn frees |
 | **January 3** | Executive Development, QA | The repeat-route test again after the freeze, to compare |
+
+**Acknowledged (2026-12-19):**
+- **World Development:**
+  - Dec 20, read only: the edges, Town Hall and the flower beds located, with pictures;
+  - Dec 21: Town Hall first, then the trail trees and Star Laundry, with one closing playtest;
+  - Dec 23: the collision and vegetation findings;
+  - Dec 24: the flower beds (or Dec 26);
+  - Dec 27: the edge proposal;
+  - Jan 2: the labels, and the safe edges if approved. The Business District's premises give way
+    first if that day overflows.
+  - Julie gave World no earlier farming request either.
+- **Transportation & Logistics:** the code read today; the bug reproduced in its first slot; fixed
+  by Dec 23, ahead of the sedan and SUV. The bike's controls and the driving are unchanged.
 
 ## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
 
