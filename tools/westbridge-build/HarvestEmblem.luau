@@ -1,8 +1,9 @@
 --!strict
--- (World Development, 2026-12-19) Harvest Foods' brand mark, proposed in place of the gold keystone it
--- kept from its old name, Keystone Foods (Julie renamed it 2026-12-19 and asked for the branding to
--- follow). Plain Luau, no Roblox types: tools/westbridge-plan/harvest-emblem.luau draws it for Julie
--- (picture 33), and Keystone.luau will build the chosen one from the same numbers.
+-- (World Development, 2026-12-19) Harvest Foods' brand mark, in place of the gold keystone it kept
+-- from its old name, Keystone Foods (Julie renamed it 2026-12-19 and asked for the branding to
+-- follow). Two designs were drawn for her (picture 33, tools/westbridge-plan/harvest-emblem.luau);
+-- she chose A, the single ear (2026-12-19). Plain Luau, no Roblox types; Keystone.luau builds
+-- DESIGNS[1] from these numbers. It lives in ServerStorage.WestbridgeKit beside Keystone.
 --
 -- Each design is a list of flat blocks on the wall, in studs for the band's 2.9-tall mark (the
 -- keystone's slot, 2.6 wide): u along the wall (to the viewer's right), v up, centred on the slot;

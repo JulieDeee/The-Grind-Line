@@ -47,7 +47,8 @@ The creek, trail and lake rework was approved on 2026-12-16.
 distributor supplying restaurants, caterers and the market with dry goods, chilled and frozen food.
 Its own name, brand and architecture:
 - **The warehouse:** charcoal ribbed metal over a red brick base, a deep navy band with the name in
-  white serif letters and a gold keystone, and a sawtooth roof with north-facing windows.
+  white serif letters and a gold keystone (a gold ear of wheat since 2026-12-19: Julie's choice A,
+  picture 33), and a sawtooth roof with north-facing windows.
   Daylight strips in dark frames high on three walls.
 - **The office block:** two storeys of red brick facing the car park, with limestone lintels and
   keystones, a brick entrance portal under a navy canopy ("ENTRANCE · WILL CALL"), the big gold

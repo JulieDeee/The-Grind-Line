@@ -4,7 +4,7 @@
 -- and the market with dry goods, chilled and frozen food, with its own identity (12.3 review: every
 -- Commerce Park business has its own name, architecture and colours):
 --   a warehouse in charcoal ribbed metal over a red brick base, a deep navy band with the name and
---   the gold keystone, a north-light sawtooth roof; a two-storey red brick office block with
+--   the gold ear of wheat (the brand mark, Julie's choice A), a north-light sawtooth roof; a two-storey red brick office block with
 --   limestone keystone lintels, its entrance and will-call counter facing the car park; four truck
 --   docks in a truck well off the Service Road (dock 3 for the cold store) and a ground-level fleet
 --   door; a fenced refrigeration yard behind.
@@ -27,6 +27,7 @@ local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local Scene = require(script.Parent.Scene)
 local K = require(script.Parent.CPKit) -- the shared Commerce Park kit
+local Emblem = require(script.Parent.HarvestEmblem) -- the brand mark's blocks
 
 local KF = {}
 local V, rgb, L = WB.V, WB.rgb, WB.Look
@@ -182,26 +183,28 @@ local function window(parent, f, h, look)
 	onFace(parent, f, "Keystone", mid - 0.45, mid + 0.45, h[4] - 0.2, h[4] + 1.2, 0, 0.35, CAP)
 end
 
--- The brand mark: a gold keystone, wide at the top, on a wall facing `n` (a unit vector out of the
--- wall), `right` along the wall to the viewer's right; centre `at` on the wall's face.
-local function keystone(parent, at, n, right, w, h, depth, look)
-	local m = WB.model(parent, "Keystone")
+-- The brand mark (Julie chose A, 2026-12-19, picture 33): a single gold ear of wheat, the blocks of
+-- HarvestEmblem.luau laid flat on a wall facing `n` (a unit vector out of the wall), `right` along the
+-- wall to the viewer's right; centre `at` on the wall's face, `h` the mark's height and `depth` how far
+-- it stands out. (Until then it was a gold keystone, kept from the old name, Keystone Foods: `_w` is
+-- that keystone's width, unused now, so the six calls keep their numbers.) The blocks stand out
+-- 0, 0.02 or 0.04 less in turn, so where grains overlap their faces never fight.
+local EAR = Emblem.DESIGNS[1]
+assert(EAR.key == "Ear", "Harvest Foods: HarvestEmblem's first design isn't the ear")
+local function emblem(parent, at, n, right, _w, h, depth, look)
+	local m = WB.model(parent, "Emblem", { Design = EAR.key })
 	look = look or GOLD
 	local up = V(0, 1, 0)
-	local c = at + n * (depth / 2)
-	local core = Build.part(m, "Core", V(0.64 * w, h, depth), CFrame.fromMatrix(c, right, up, n), look)
-	local d = 0.18 * w
-	for _, s in { 1, -1 } do -- the two sloping sides (wedges), right then left
-		local pos = c + right * (s * 0.41 * w)
-		local cf
-		if s == 1 then
-			cf = CFrame.fromMatrix(pos, -n, -up, -right)
-		else
-			cf = CFrame.fromMatrix(pos, n, -up, right)
-		end
-		Build.part(m, "Side", V(depth, h, d), cf, { class = "WedgePart", color = look.color, finish = look.finish, reflectance = look.reflectance })
+	local s = h / Emblem.HEIGHT
+	for i, b in EAR.blocks do
+		local a = math.rad(b.a)
+		local bx = right * math.cos(a) + up * math.sin(a) -- the block's width, turned a anticlockwise as seen
+		local by = up * math.cos(a) - right * math.sin(a)
+		local d = math.max(depth - 0.02 * (i % 3), 0.05)
+		local pos = at + right * (b.u * s) + up * (b.v * s) + n * (d / 2)
+		Build.part(m, b.name, V(b.w * s, b.h * s, d), CFrame.fromMatrix(pos, bx, by, n), look)
 	end
-	return m, core
+	return m
 end
 
 local function bollard(parent, x, z, y)
@@ -422,13 +425,13 @@ function KF.shell()
 	local function letters(x0, z0, x1, z1, y0, y1, face, text, pps)
 		WB.signText(WB.rect(signs, "Letters", x0, z0, x1, z1, y0, y1, GHOST), face, text, SERIF, WHITE_TEXT, pps or 24)
 	end
-	letters(B.x1 + 0.22, -632, B.x1 + 0.24, -601, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Right, "HARVEST FOODS") -- reads south to north, after the keystone
-	keystone(signs, V(B.x1 + 0.2, BAND_Y + 1.8, -597.5), V(1, 0, 0), V(0, 0, -1), 2.6, 2.9, 0.4)
-	letters(B.x0 - 0.24, -631, B.x0 - 0.22, -600, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Left, "HARVEST FOODS") -- reads north to south, after the keystone
-	keystone(signs, V(B.x0 - 0.2, BAND_Y + 1.8, -635), V(-1, 0, 0), V(0, 0, 1), 2.6, 2.9, 0.4)
-	-- and on the north face, to the Maple Creek Trail: reads east to west, after the keystone
+	letters(B.x1 + 0.22, -632, B.x1 + 0.24, -601, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Right, "HARVEST FOODS") -- reads south to north, after the ear of wheat
+	emblem(signs, V(B.x1 + 0.2, BAND_Y + 1.8, -597.5), V(1, 0, 0), V(0, 0, -1), 2.6, 2.9, 0.4)
+	letters(B.x0 - 0.24, -631, B.x0 - 0.22, -600, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Left, "HARVEST FOODS") -- reads north to south, after the ear of wheat
+	emblem(signs, V(B.x0 - 0.2, BAND_Y + 1.8, -635), V(-1, 0, 0), V(0, 0, 1), 2.6, 2.9, 0.4)
+	-- and on the north face, to the Maple Creek Trail: reads east to west, after the ear of wheat
 	letters(-517.5, B.z0 - 0.24, -486.5, B.z0 - 0.22, BAND_Y + 0.5, TOP - 0.5, Enum.NormalId.Front, "HARVEST FOODS")
-	keystone(signs, V(-482.5, BAND_Y + 1.8, B.z0 - 0.2), V(0, 0, -1), V(-1, 0, 0), 2.6, 2.9, 0.4)
+	emblem(signs, V(-482.5, BAND_Y + 1.8, B.z0 - 0.2), V(0, 0, -1), V(-1, 0, 0), 2.6, 2.9, 0.4)
 	-- the office block: red brick, limestone base, string course, lintels with keystones and coping
 	local fb = WB.model(m, "OfficeBlock")
 	local west = { runsX = false, t = B.x0, out = -1 }
@@ -480,13 +483,13 @@ function KF.shell()
 	local dl = WB.rect(pt, "Downlight", B.x0 - 2.2, -582, B.x0 - 1.4, -580, 10.1, 10.2, NEON)
 	light(dl, Enum.NormalId.Bottom, 1.2, 14)
 	dl:AddTag("WestbridgeNightLight")
-	keystone(pt, V(B.x0, 12.5, -581), V(-1, 0, 0), V(0, 0, 1), 2.6, 3.0, 0.5)
+	emblem(pt, V(B.x0, 12.5, -581), V(-1, 0, 0), V(0, 0, 1), 2.6, 3.0, 0.5)
 	-- the name on the office block's parapet, facing the car park, and a smaller one to the south
 	local board = WB.rect(fb, "SignBoard", B.x0 - 0.6, -591, B.x0 - 0.1, -571, FTOP + 0.6, FTOP + 3.6, NAVY)
 	WB.rect(fb, "SignFrame", B.x0 - 0.5, -591.2, B.x0 - 0.15, -570.8, FTOP + 0.4, FTOP + 3.8, GOLD)
 	board.Name = "SignBoard"
 	WB.signText(WB.rect(fb, "Letters", B.x0 - 0.64, -587, B.x0 - 0.62, -572, FTOP + 0.9, FTOP + 3.3, GHOST), Enum.NormalId.Left, "HARVEST FOODS", SERIF, WHITE_TEXT, 24)
-	keystone(fb, V(B.x0 - 0.6, FTOP + 2.1, -589.2), V(-1, 0, 0), V(0, 0, 1), 1.8, 2.0, 0.25)
+	emblem(fb, V(B.x0 - 0.6, FTOP + 2.1, -589.2), V(-1, 0, 0), V(0, 0, 1), 1.8, 2.0, 0.25)
 	for _, z in { -588, -574 } do WB.rect(fb, "SignStay", B.x0 + 0.2, z - 0.1, B.x0 + 1.6, z + 0.1, FTOP, FTOP + 3.2, DARK) end
 	local sb = WB.rect(fb, "SouthSign", -546, B.z1 + 0.1, -527, B.z1 + 0.4, 16.8, 18.6, NAVY)
 	WB.signText(sb, Enum.NormalId.Back, "HARVEST FOODS  ·  WHOLESALE", SERIF, WHITE_TEXT, 40)
@@ -817,7 +820,7 @@ function KF.interior()
 	local wsign = WB.rect(rc, "WallSign", FRONT.x1 - 1.2, -581.4, FRONT.x1 - 1.1, -572.4, 6.0, 8.2, NAVY) -- clear of the door at -572
 	WB.signText(WB.rect(rc, "WallLetters", FRONT.x1 - 1.24, -578.9, FRONT.x1 - 1.22, -572.9, 6.3, 7.9, GHOST), Enum.NormalId.Left, "HARVEST FOODS", SERIF, WHITE_TEXT, 30)
 	wsign.Name = "WallSign"
-	keystone(rc, V(FRONT.x1 - 1.2, 7.1, -580.0), V(-1, 0, 0), V(0, 0, 1), 1.4, 1.6, 0.12)
+	emblem(rc, V(FRONT.x1 - 1.2, 7.1, -580.0), V(-1, 0, 0), V(0, 0, 1), 1.4, 1.6, 0.12)
 	for _, z in { -575, -572.5, -570 } do K.chair(rc, V(-549.6, FLOOR, z), V(1, 0, 0), FABRIC, DARK) end
 	WB.rect(rc, "Display", -539, -569.4, -533, -567.2, FLOOR, 1.8, WOOD)
 	WB.rect(rc, "DisplayStep", -538.2, -568.6, -533.8, -567.2, 1.8, 2.8, WOOD)
@@ -869,11 +872,34 @@ function KF.interior()
 	return m
 end
 
+----------------------------------------------------------------------------------------------------
+-- Emblem (2026-12-19): the gold keystones already in the place swapped for the ear of wheat, each in
+-- its own frame (read from its Core), so nothing else is rebuilt. Shell and Interior draw the ear
+-- themselves when next run, so this is needed once. The window lintels' keystones (Parts) stay.
+----------------------------------------------------------------------------------------------------
+function KF.emblems()
+	local r = root()
+	local n = 0
+	for _, d in r:GetDescendants() do
+		local core = d:IsA("Model") and d.Name == "Keystone" and d:FindFirstChild("Core")
+		if core then
+			local cf, s = core.CFrame, core.Size
+			local out = cf.ZVector -- the core was built facing out of its wall along its Z
+			emblem(d.Parent, cf.Position - out * (s.Z / 2), out, cf.XVector, s.X / 0.64, s.Y, s.Z)
+			d:Destroy()
+			n += 1
+		end
+	end
+	print(string.format("[Harvest Foods] %d gold keystones swapped for the ear of wheat", n))
+	return nil
+end
+
 local SECTIONS = {
 	Site = KF.site,
 	Shell = KF.shell,
 	Docks = KF.docks,
 	Interior = KF.interior,
+	Emblem = KF.emblems,
 }
 
 function KF.build(name)
