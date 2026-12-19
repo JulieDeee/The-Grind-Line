@@ -331,6 +331,26 @@ once nothing needs them. No obsolete copy stays in the world.
 | **Box truck, 18.5 long** (`BoxTruck`) | Short for its width and height (18.5 × 8.9 × 11.5) | **Replaced at both and archived.**<br>- **Sawyer:** the corrected 26-ft box truck, plain white (a supplier's), backed onto dock 2 with its rear at the bumpers and its front wheels up the well's ramp (picture 11). It is 3.8 under the dock canopy, and its floor 0.31 below the dock.<br>- **Lakeside:** the corrected truck in Lakeside's approved livery, redrawn for the longer, taller box: the plum band with the range and the champagne pinstripe along the whole box, LAKESIDE / EVENT RENTALS centred and larger, the cab's doors plum (pictures 13 and 14). It stands where the old one did on dock 3, 7.0 under the canopy, its floor 0.32 below the dock, tyres on the pad and the ramp (0.01–0.02).<br>No copy is left in the world, and no builder names the old model |
 | **Parked sedan, 95 parts** (`Sedan`) | Twice the phone budget; never placed | **Archived.** The one reference left is the benchmark house's driveway car in `src/kit/Scene.luau`, which is run only by hand and skips the car when the model is missing. That file is Maplewood's and was not changed |
 
+### The archive's notes in full (shortened in Studio 2026-12-19)
+
+Roblox refuses attribute texts over 50 characters (since 2026-12-19), so the archive's notes were
+shortened in Studio. Here they are in full, with the short text each now has.
+
+| Where in `ServerStorage.RetiredAssets` | Attribute | In full | Now |
+|---|---|---|---|
+| (the folder) | About | Retired and superseded library models (docs/world/VEHICLE_LIBRARY.md section 6). No builder uses them; kept until every reference is checked, then they can be deleted. | Retired models; see VEHICLE_LIBRARY.md section 6 |
+| AcademyBoxTruck_Original | Superseded | 2026-12-17: GrindLineAssets.AcademyBoxTruck's cargo box made 1.25 times as tall (approved: realistic proportions). Kept to restore it if needed. | 2026-12-17: box made 1.25x taller; kept to restore |
+| AcademyBoxTruck_Original | Made | 2026-12-17: Studio mesh generation, segmented; cargo box lengthened to 26 | Generated 2026-12-17, segmented, box 26 long |
+| Sedan | Retired | 2026-12-17 (approved): 95 parts (93 meshes, 79 colliding), twice the phone budget; never placed | 2026-12-17: 95 parts, twice the phone budget |
+| Sedan | ReplacedBy | the game's sedan (ReplicatedStorage.Vehicles.Sedan) | ReplicatedStorage.Vehicles.Sedan |
+| Sedan | ReferencesChecked | src/kit/Scene.luau (the benchmark house's driveway car, run only by hand): it skips the car when the model is missing | src/kit/Scene.luau skips it when it's missing |
+| PickupTruck | Retired | 2026-12-17 (approved): 12 long, about 40% short, oversized wheels | 2026-12-17: 12 long, 40% short, oversized wheels |
+| PickupTruck | ReplacedBy | the game's pickup (ReplicatedStorage.Vehicles.Pickup), placed by Sawyer.luau in Sawyer's colours | ReplicatedStorage.Vehicles.Pickup (Sawyer.luau) |
+| PickupTruck (and a piece in it) | FirstUsed | Sawyer Lumber & Building Supply, Westbridge (Milestone 12.3) | Sawyer Lumber & Building Supply (Milestone 12.3) |
+| BoxTruck | Retired | 2026-12-17: the 18.5-long box truck prop, short for its width and height (approved retirement) | 2026-12-17: 18.5 long, short for width and height |
+| BoxTruck | ReplacedBy | GrindLineAssets.AcademyBoxTruck (the corrected 26-ft box truck) | GrindLineAssets.AcademyBoxTruck (26 ft) |
+| BoxTruck | ReferencesChecked | 2026-12-17: Sawyer and Lakeside rebuilt with AcademyBoxTruck; no copy left in Workspace; no builder names it | 2026-12-17: Sawyer, Lakeside rebuilt; none left |
+
 ## 7. Motor Row's approved spaces and doors, checked (2026-12-17)
 
 **Approved:**
