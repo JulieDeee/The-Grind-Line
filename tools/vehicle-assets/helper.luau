@@ -12,6 +12,7 @@
 --   POST /glb?name=N&part=I&of=K           part I of a JSON text (below); then writes N.glb
 --   GET  /N.png or /N.glb                  serves a written file
 --   GET  /ping                             answers "ok"
+--   GET  /tool/N.luau                      serves tools/vehicle-perf/N.luau (the measuring scripts)
 -- The JSON for a GLB: { "meshes": [ { "name": "...", "positions": [x, y, z, ...],
 --   "normals": [...], "uvs": [u, v, ...], "indices": [a, b, c, ...] }, ... ] }, one node each.
 -- Names are kept, so each mesh comes back as a MeshPart of that name. Units don't matter: the
@@ -196,6 +197,11 @@ net.serve(PORT, function(request)
 	if request.method == "GET" then
 		if path == "/ping" then
 			return { status = 200, body = "ok" }
+		end
+		-- the measuring scripts, so Studio runs exactly the committed text (tools/vehicle-perf)
+		local tool = string.match(path, "^/tool/([%w_%-]+)%.luau$")
+		if tool and fs.isFile(`tools/vehicle-perf/{tool}.luau`) then
+			return { status = 200, headers = { ["Content-Type"] = "text/plain" }, body = fs.readFile(`tools/vehicle-perf/{tool}.luau`) }
 		end
 		local file = string.match(path, "^/([%w_%-]+%.png)$") or string.match(path, "^/([%w_%-]+%.glb)$")
 		if file and fs.isFile(`{OUT}/{file}`) then

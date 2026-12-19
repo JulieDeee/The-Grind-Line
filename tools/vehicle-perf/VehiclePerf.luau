@@ -13,8 +13,9 @@
 -- Counts that need no playtest are in counts.luau (Edit).
 --
 -- Each vehicle: one copy, then a row of 20 copies, against the same view empty. Triangles and draw
--- calls from SceneAnalysisService (shadows apart); CPU and GPU frame times averaged over 64 frames
--- from the MicroProfiler (LibMP); memory by category. One vehicle's own frame time is too small to
+-- calls from SceneAnalysisService (shadows apart; in empty sky a vehicle casts no shadow pass, so
+-- shadows show in the Motor Row views); frame, render CPU and render GPU times averaged over 64 frames
+-- from Roblox's frame statistics (see frameTimes); memory by category. One vehicle's own frame time is too small to
 -- read alone, so the frame times are for 20 copies, divided by 20.
 
 local VP = {}
@@ -106,45 +107,27 @@ end
 local sas = game:GetService("SceneAnalysisService")
 local Stats = game:GetService("Stats")
 
-local LibMP
-local function frameTimes(): (number, number, number)
-	LibMP = LibMP or require("@rbx/LibMP")
-	LibMP.Control:SetFrameLimit(256)
-	LibMP.Control:EnableProfiler(true)
-	LibMP.Control:EnableCapture(true)
-	local n = 0
+-- Frame times over 64 frames, from Roblox's own frame statistics (Stats.FrameTime and the render
+-- thread's CPU and GPU times, the figures the MicroProfiler and the performance stats show). The
+-- MicroProfiler itself was tried first: on this laptop it records no GPU timings and holds only
+-- about 14 frames per read. Returns the frame, render CPU and render GPU times in ms, and frames.
+local function frameTimes(): (number, number, number, number)
+	local n, ft, cpu, gpu = 0, 0, 0, 0
 	local c = game:GetService("RunService").RenderStepped:Connect(function()
 		n += 1
+		if n > 4 then -- skip the first frames after a change of view
+			ft += Stats.FrameTime
+			cpu += Stats.RenderCPUFrameTime
+			gpu += Stats.RenderGPUFrameTime
+		end
 	end)
-	while n < FRAMES + 6 do
+	local t0 = os.clock()
+	while n < FRAMES + 4 and os.clock() - t0 < 40 do
 		task.wait()
 	end
 	c:Disconnect()
-	local s = LibMP.Session.OpenFromBuffer(LibMP.Control:CaptureToBufferSync())
-	local g = s:FetchGlobalDesc()
-	local hi = s:GetFrameIdMax() - 1 -- the last frame may still be open
-	local lo = math.max(s:GetFrameIdMin(), hi - FRAMES + 1)
-	local cpu = 0
-	for id = lo, hi do
-		local f = s:FetchFrameDesc(id)
-		cpu += (f.TickEndCpu - f.TickStartCpu) * g.TickToMsCpu
-	end
-	local frames = hi - lo + 1
-	-- the GPU's own work: its top-level scopes, summed (the frames' GPU bounds can be too broad)
-	local gpu = -1
-	pcall(function()
-		local it = s:CreateLogIterator()
-		it:Configure({ SkipEvents = true, ThreadIds = { s:GetThreadIdGpu() }, StartFrameId = lo, EndFrameId = hi })
-		local st = it:GetState()
-		local total = 0
-		while it:Step() do
-			if st:IsExit() and not st:ThreadStackWasOverflowed() and not st:ThreadStackIsUnderflowed() and st:ThreadStackDepth() == 0 then
-				total += st:Timestamp() - it:GetCurrentThreadStackElement(0):EnterTimestamp()
-			end
-		end
-		gpu = total * g.TickToMsGpu / frames
-	end)
-	return cpu / frames, gpu, frames
+	local k = math.max(n - 4, 1)
+	return ft / k * 1000, cpu / k * 1000, gpu / k * 1000, k
 end
 
 local function memory(): { [string]: number }
@@ -158,7 +141,7 @@ end
 -- one reading of the current view
 local function read(withTimes: boolean)
 	task.wait(SETTLE)
-	local r = { tri = -1, dc = -1, stri = -1, sdc = -1, cpu = -1, gpu = -1, frames = 0 }
+	local r = { tri = -1, dc = -1, stri = -1, sdc = -1, ft = -1, cpu = -1, gpu = -1, frames = 0 }
 	local ok, t = pcall(function()
 		return sas:GetTriangleCompositionAsync()
 	end)
@@ -172,7 +155,7 @@ local function read(withTimes: boolean)
 		r.tri, r.dc, r.stri, r.sdc = t.Sizes.Triangles - st, t.Sizes.Drawcalls - sd, st, sd
 	end
 	if withTimes then
-		r.cpu, r.gpu, r.frames = frameTimes()
+		r.ft, r.cpu, r.gpu, r.frames = frameTimes()
 	end
 	r.mem = memory()
 	return r
@@ -234,16 +217,17 @@ function VP.vehicle(name: string): string
 		local v = (b[k] - a[k]) / per
 		return if math.abs(v) >= 100 then string.format("%.0f", v) else string.format("%.2f", v)
 	end
+	-- memory: the categories that grow with copies (the total moves by tens of MB on its own)
 	local mem = {}
-	for _, tag in { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "Total" } do
-		table.insert(mem, string.format("%s %.2f", tag, (r20.mem[tag] - e20.mem[tag]) / 20))
+	for _, tag in { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture" } do
+		table.insert(mem, string.format("%s %.3f", tag, (r20.mem[tag] - e20.mem[tag]) / 20))
 	end
 	return string.format(
-		"%s | one copy: %s triangles, %s draw calls; shadows %s / %s | 20 copies, each: %s triangles, %s draw calls; shadows %s / %s; CPU %s ms, GPU %s ms (%d and %d frames; empty view CPU %.1f, GPU %.1f) | memory each (MB): %s",
+		"%s | one copy: %s triangles, %s draw calls | 20 copies, each: %s triangles, %s draw calls; frame %s ms, render CPU %s ms, render GPU %s ms (empty view: frame %.1f, CPU %.1f, GPU %.1f; %d and %d frames) | memory each (MB): %s",
 		name,
-		d(e1, r1, "tri", 1), d(e1, r1, "dc", 1), d(e1, r1, "stri", 1), d(e1, r1, "sdc", 1),
-		d(e20, r20, "tri", 20), d(e20, r20, "dc", 20), d(e20, r20, "stri", 20), d(e20, r20, "sdc", 20),
-		d(e20, r20, "cpu", 20), d(e20, r20, "gpu", 20), e20.frames, r20.frames, e20.cpu, e20.gpu,
+		d(e1, r1, "tri", 1), d(e1, r1, "dc", 1),
+		d(e20, r20, "tri", 20), d(e20, r20, "dc", 20),
+		d(e20, r20, "ft", 20), d(e20, r20, "cpu", 20), d(e20, r20, "gpu", 20), e20.ft, e20.cpu, e20.gpu, e20.frames, r20.frames,
 		table.concat(mem, ", ")
 	)
 end
@@ -257,7 +241,7 @@ function VP.views(from: number, to: number): string
 		local v = VP.VIEWS[i]
 		camera.CFrame = CFrame.lookAt(v[2], v[3])
 		local r = read(true)
-		table.insert(out, string.format("%d %s | %d triangles, %d draw calls | shadows %d / %d | CPU %.1f ms, GPU %.1f ms (%d frames)", i, v[1], r.tri, r.dc, r.stri, r.sdc, r.cpu, r.gpu, r.frames))
+		table.insert(out, string.format("%d %s | %d triangles, %d draw calls | shadows %d / %d | frame %.1f ms, render CPU %.1f ms, render GPU %.1f ms (%d frames)", i, v[1], r.tri, r.dc, r.stri, r.sdc, r.ft, r.cpu, r.gpu, r.frames))
 	end
 	camera.CameraType, camera.CFrame = oldType, oldCF
 	return table.concat(out, "\n")
