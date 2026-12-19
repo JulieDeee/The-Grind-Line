@@ -19,6 +19,11 @@ Executive Development's publication record):
 risk 5). No Motor Row building has ever been read on a phone, and the Commerce Park buildings have
 only been ridden past.
 
+**Also on this publication: the repeat-route test** ([REPEAT_ROUTE_TEST.md](REPEAT_ROUTE_TEST.md),
+roadmap Q-T11). You ride the same route 4 or 5 times to tell normal loading from memory that keeps
+growing. It takes about 25 to 30 minutes, in its own sitting from a fresh join. Do it before or
+after this script, never in the middle.
+
 ## If you run short of time, don't skip these
 
 These are the checks QA expects are most likely to fail:
@@ -54,7 +59,9 @@ These are the checks QA expects are most likely to fail:
    top shows Mem, CPU, GPU and Ping.
    - **FPS:** if the bar has no FPS figure, work it out as 1000 ÷ the larger of CPU and GPU. For
      example, CPU 25 ms gives 40 FPS.
-   - For a memory cross-check, type `/console` in chat and open the Memory tab.
+   - For a memory cross-check, open the Developer Console and its Memory tab. Type `/console` in
+     chat, or go to the Roblox menu → Settings → Developer Console → Open. The console shows memory
+     and ping, but not frame times: those come from the Performance Stats bar.
 6. **Have ready:**
    - a stopwatch on another device or a watch;
    - the phone's screenshot button, for anything odd;
@@ -526,6 +533,38 @@ This is QA's part, as a short plan for approval.
    - World and Residential Development: their buildings.
 4. Write a shorter phone script for January 5: the new content, plus a retest of this session's
    failures and of the heaviest views.
+
+**As each correction on Level 11's path is saved (December 20 onward; roadmap section 13):**
+
+QA reads the fixing department's report and pictures straight away. Each correction is then checked
+on the phone in the next phone session, and again in the January 5 phone pass.
+- **Q-T5, Town Hall** (World, December 21; Mrs. Bennett's path). Walk in on foot.
+  - Reception, municipal services, records and the corridors are evenly and warmly lit.
+  - The world's lighting is unchanged, and Town Hall has 16 lights at most, none casting shadows.
+  - The directional sign no longer blocks the door behind the Town Hall sign, and the reception
+    sign is properly mounted.
+  - Every door works, and nothing is in the way of walking in.
+- **Q-T6, the floating bicycle** (Transportation & Logistics, by December 23). Get off the bike
+  and into a pickup several times.
+  - The bike stays on the ground where you left it. It never floats, and never follows or attaches
+    to the pickup.
+  - Getting back on works, and the bike is removed when you leave the game.
+  - The diagnostics name the bicycle's states apart from the motor vehicle's.
+  - The bike's handling and the driving are unchanged.
+  - The repeat-route laps cover it as well.
+- **Q-T9, Express Wash's lit trim** (Executive Development, December 20; Mr. Delgado's path).
+  Look from the Loop.
+  - The blue neon outline and the teal surround read as one smooth line, with no breaks at the
+    joints or where the arc meets the posts.
+  - The Auto Spa still has 16 lights, none casting shadows.
+- **Q-T4, Star Laundry's walking clearance** (World, December 21; Mrs. Chen's path).
+  - Walk every walkway, through every door, and between the machines and the staging, with nothing
+    to squeeze past or catch on.
+  - Each piece taken out is in `ServerStorage.GreyboxReplaced`, listed with pictures from before
+    and after.
+
+**January 3 (after building stops):** the repeat-route test again, in Studio (Executive
+Development) and on your phone, compared with the December runs (REPEAT_ROUTE_TEST.md).
 
 **January 5 (the freeze):**
 1. **The freeze save.** Executive Development makes one coordinated save, and QA records its
