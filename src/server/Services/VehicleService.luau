@@ -738,13 +738,18 @@ local function mount(player: Player, s: State, vehicle: Vehicles.Vehicle): boole
 	s.model = body
 	s.vehicleId = vehicle.id
 	s.riding = true
-	player:SetAttribute("Riding", true)
 	s.jump = { usePower = humanoid.UseJumpPower, power = humanoid.JumpPower, height = humanoid.JumpHeight }
 	if not vehicle.canJump then
 		humanoid.JumpPower = 0
 		humanoid.JumpHeight = 0
 	end
 	MovementService.setVehicleSpeed(player, vehicle.speed, vehicle.limit)
+	-- Last, and never fatal (2026-12-19): a player's attributes share 1024 bytes, and on a well-used
+	-- save Roblox refuses a new one. Mounting is complete either way.
+	local ok, err = pcall(player.SetAttribute, player, "Riding", true)
+	if not ok then
+		warn(`[Vehicles] {player.Name}: couldn't set Riding ({err})`)
+	end
 	return true
 end
 

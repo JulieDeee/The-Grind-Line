@@ -5196,8 +5196,8 @@ test("vehicles: parking only somewhere safe", function()
 				"bike: not brought seated",
 			},
 			{ vsrc, "GetPartBoundsInBox%(box, size %+", "bike: motor vehicles found round the spot" },
-			{ dsrc, 'player:SetAttribute%("Driving", ride%.id%)', "driving: Driving set when seated" },
-			{ dsrc, 'player:SetAttribute%("Driving", nil%)', "driving: Driving cleared on leaving" },
+			-- (the Driving and DrivingSeat attributes were removed 2026-12-19: see "getting in and the
+			-- bike's mounting never fail on a player's full attributes")
 			{
 				dsrc,
 				"if VehicleService%.isRiding%(player%) then%s+VehicleService%.getOff%(player%)",
@@ -9914,6 +9914,23 @@ test("driving: Get out stops it in either gear, reversing too", function()
 	local fwdT = stopsFrom("Drive", PICKUP.topSpeed)
 	eq(fwdT < 8, true, `stops from top speed within 8 s (took {fwdT})`)
 	eq(select(2, Chassis.stopping({ speed = 0, steer = 0, gear = "Drive", held = 0 })), 1, "the brake in drive, as before")
+end)
+
+-- (2026-12-19, the cause of Julie's report) A player's attributes share 1024 bytes, and on a
+-- well-used save Roblox refuses a new one. Getting in wrote two (version 87's Q-T6), and the refusal
+-- stopped it halfway: seated, jumping off, no controls sent, no way out.
+test("driving: getting in and the bike's mounting never fail on a player's full attributes", function()
+	local fs = require("@lune/fs")
+	local driving = fs.readFile("src/server/Services/DrivingService.luau")
+	eq(driving:find("player:SetAttribute", 1, true), nil, "DrivingService writes no attribute on the player")
+	local vehicles = fs.readFile("src/server/Services/VehicleService.luau")
+	local mount = vehicles:match("s%.riding = true(.-)return true")
+	ok(mount ~= nil, "found the end of mounting")
+	local guarded = (mount :: string):find('pcall(player.SetAttribute, player, "Riding", true)', 1, true)
+	local setSpeed = (mount :: string):find("MovementService.setVehicleSpeed", 1, true)
+	ok(guarded ~= nil, "the bike's Riding is set in a pcall")
+	ok(setSpeed ~= nil and guarded ~= nil and guarded > setSpeed, "after everything else in mounting")
+	eq((mount :: string):find('player:SetAttribute("Riding"', 1, true), nil, "no unguarded Riding write")
 end)
 
 test("driving: steering eases in, settles, comes back smoothly when let go", function()
