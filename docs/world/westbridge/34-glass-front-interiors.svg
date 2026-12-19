@@ -1,0 +1,298 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1318" viewBox="0 0 1640 1318" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9ef"/><stop offset="1" stop-color="#f7f9fa"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff3c4" stop-opacity="0.95"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  <pattern id="folds" width="14" height="20" patternUnits="userSpaceOnUse"><rect width="14" height="20" fill="#d9d3c4"/><rect x="10" width="4" height="20" fill="#c4bba8"/></pattern>
+  <pattern id="sage" width="16" height="20" patternUnits="userSpaceOnUse"><rect width="16" height="20" fill="#7f9370"/><rect x="11" width="5" height="20" fill="#93a684"/></pattern>
+  <pattern id="slats" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" fill="#ece5d6"/><rect y="5" width="10" height="1" fill="#cfc6b4"/></pattern>
+  <pattern id="brick" width="24" height="8" patternUnits="userSpaceOnUse"><rect width="24" height="8" fill="#d4b98f"/><rect y="7" width="24" height="1" fill="#c2a57a"/><rect x="11" width="1" height="7" fill="#c2a57a"/></pattern>
+  <clipPath id="glass"><rect x="24" y="36" width="352" height="104"/><rect x="24" y="160" width="352" height="128"/></clipPath>
+  <g id="person"><circle cx="0" cy="-27" r="5.5"/><rect x="-6.5" y="-20" width="13" height="20" rx="5.5"/></g>
+  <g id="street">
+    <rect x="-24" y="-24" width="448" height="356" fill="url(#sky)"/>
+    <rect x="-24" y="300" width="448" height="10" fill="#9cc47a"/>
+    <rect x="-24" y="310" width="448" height="22" fill="#d8cfbf"/>
+  </g>
+  <g id="shell">
+    <rect x="-6" y="0" width="412" height="12" fill="#4a4a50"/>
+    <rect x="0" y="12" width="400" height="288" fill="#e8e2d6" stroke="#8c857a" stroke-width="1"/>
+    <rect x="0" y="140" width="400" height="20" fill="#d6cebe"/>
+    <rect x="0" y="288" width="400" height="12" fill="#8c857a"/>
+  </g>
+  <g id="frames">
+    <g fill="#b9d0d6" fill-opacity="0.22"><rect x="24" y="36" width="352" height="104"/><rect x="24" y="160" width="352" height="128"/></g>
+    <g stroke="#ffffff" stroke-opacity="0.45" stroke-width="3"><line x1="40" y1="132" x2="78" y2="44"/><line x1="54" y1="136" x2="86" y2="64"/><line x1="226" y1="282" x2="266" y2="172"/></g>
+    <g fill="none" stroke="#2f3e52" stroke-width="3.5"><rect x="24" y="36" width="352" height="104"/><rect x="24" y="160" width="352" height="128"/></g>
+    <g stroke="#2f3e52" stroke-width="2.5"><line x1="112" y1="36" x2="112" y2="140"/><line x1="200" y1="36" x2="200" y2="140"/><line x1="288" y1="36" x2="288" y2="140"/><line x1="112" y1="160" x2="112" y2="288"/><line x1="200" y1="160" x2="200" y2="288"/><line x1="288" y1="160" x2="288" y2="288"/></g>
+    <rect x="294" y="214" width="4" height="22" fill="#2f3e52"/>
+  </g>
+</defs>
+<rect width="1640" height="1318" fill="#ffffff"/>
+<text x="24" y="34" font-size="22" font-weight="800" fill="#1d1d1d">34 · Glass-front homes: whose interior is seen (for your approval)</text>
+<text x="24" y="56" font-size="13" fill="#555">Several players can own one address. One owner's real interior shows through the glass at a time; each owner and their guests always see their own. Four decisions, each recommended. A diagram, not a render.</text>
+
+<!-- Panel 1: who is shown -->
+<g transform="translate(24,72)">
+  <rect width="788" height="450" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+  <text x="14" y="24" font-size="15" font-weight="700" fill="#1d1d1d">1 · Who is shown: the owner who is at home</text>
+  <rect x="616" y="10" width="158" height="22" rx="11" fill="#e3f1e6" stroke="#2e7d4f"/><text x="695" y="25.5" font-size="12" font-weight="700" fill="#2e7d4f" text-anchor="middle">Recommend: approve</text>
+  <g transform="translate(32,60)">
+    <use href="#street"/>
+    <use href="#shell"/>
+    <g clip-path="url(#glass)">
+      <rect x="24" y="36" width="352" height="104" fill="#efe3cc"/>
+      <rect x="24" y="120" width="352" height="20" fill="#c9a27a"/>
+      <circle cx="104" cy="96" r="26" fill="url(#glow)"/><circle cx="296" cy="96" r="26" fill="url(#glow)"/>
+      <rect x="92" y="104" width="24" height="18" fill="#8a6a4a"/><rect x="284" y="104" width="24" height="18" fill="#8a6a4a"/>
+      <rect x="99" y="92" width="10" height="12" fill="#f6e3a8"/><rect x="291" y="92" width="10" height="12" fill="#f6e3a8"/>
+      <rect x="128" y="70" width="144" height="36" rx="8" fill="#e9e2d2" stroke="#b9b4aa" stroke-width="1.5"/>
+      <rect x="120" y="100" width="160" height="22" rx="4" fill="#f2f2f2" stroke="#b9b4aa"/>
+      <rect x="120" y="110" width="160" height="12" fill="#8a9a7b"/>
+      <rect x="140" y="94" width="44" height="10" rx="4" fill="#ffffff" stroke="#d8cfbf"/><rect x="216" y="94" width="44" height="10" rx="4" fill="#ffffff" stroke="#d8cfbf"/>
+      <rect x="332" y="104" width="18" height="16" fill="#c9a77c"/><circle cx="341" cy="96" r="10" fill="#6f8f5a"/><circle cx="334" cy="88" r="7" fill="#7fa066"/><circle cx="348" cy="86" r="7" fill="#7fa066"/>
+      <rect x="24" y="160" width="352" height="128" fill="#f3e6c8"/>
+      <rect x="24" y="258" width="352" height="4" fill="#e4dcc6"/>
+      <rect x="24" y="262" width="352" height="26" fill="#c9a27a"/>
+      <rect x="38" y="176" width="48" height="86" fill="#8a6a4a"/>
+      <g stroke="#6e5238" stroke-width="2"><line x1="38" y1="197" x2="86" y2="197"/><line x1="38" y1="218" x2="86" y2="218"/><line x1="38" y1="239" x2="86" y2="239"/></g>
+      <g fill="#5a7d9a"><rect x="42" y="182" width="6" height="14"/><rect x="58" y="224" width="6" height="14"/><rect x="66" y="245" width="7" height="16"/></g>
+      <g fill="#d9a441"><rect x="49" y="184" width="5" height="12"/><rect x="44" y="203" width="7" height="14"/><rect x="74" y="226" width="5" height="12"/></g>
+      <g fill="#8a9a7b"><rect x="56" y="181" width="7" height="15"/><rect x="53" y="205" width="6" height="12"/><rect x="44" y="246" width="6" height="15"/></g>
+      <rect x="168" y="180" width="64" height="36" fill="#8a9a7b" stroke="#5a3b2a" stroke-width="3"/><polyline points="172,212 190,194 202,204 214,190 228,212" fill="none" stroke="#e9e2d2" stroke-width="2"/>
+      <circle cx="334" cy="196" r="40" fill="url(#glow)"/>
+      <line x1="334" y1="204" x2="334" y2="262" stroke="#3a3a3a" stroke-width="2.5"/><polygon points="320,204 348,204 342,186 326,186" fill="#f6e3a8" stroke="#c9a24a" stroke-width="1"/><rect x="326" y="259" width="16" height="4" fill="#3a3a3a"/>
+      <ellipse cx="200" cy="276" rx="92" ry="8" fill="#d9a441" fill-opacity="0.85"/>
+      <rect x="116" y="222" width="168" height="30" rx="7" fill="#5a7d9a"/>
+      <rect x="108" y="244" width="184" height="20" rx="6" fill="#4d6d88"/>
+      <rect x="100" y="232" width="18" height="34" rx="6" fill="#4d6d88"/><rect x="282" y="232" width="18" height="34" rx="6" fill="#4d6d88"/>
+      <rect x="130" y="228" width="34" height="18" rx="5" fill="#d9a441"/><rect x="236" y="228" width="34" height="18" rx="5" fill="#e9e2d2"/>
+      <use href="#person" transform="translate(312,262)" fill="#2f3e52"/>
+    </g>
+    <use href="#frames"/>
+    <g font-size="11" font-weight="700" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d">
+      <text x="200" y="56">their bedroom</text>
+      <text x="270" y="176">their living room</text>
+      <text x="306" y="226">owner at home</text>
+    </g>
+    <line x1="410" y1="296" x2="318" y2="236" stroke="#555" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <use href="#person" transform="translate(412,326)" fill="#555"/>
+    <text x="412" y="344" font-size="10.5" text-anchor="middle" fill="#555">passer-by</text>
+  </g>
+  <g font-size="11.5" fill="#1d1d1d">
+    <rect x="472" y="48" width="302" height="44" rx="5" fill="#dce8f5" stroke="#2F6FB0"/>
+    <text x="482" y="66" font-weight="700">1. An owner of the address is at home</text><text x="482" y="83">→ they're shown (the first one home, if several)</text>
+    <rect x="472" y="106" width="302" height="44" rx="5" fill="#dce8f5" stroke="#2F6FB0"/>
+    <text x="482" y="124" font-weight="700">2. Nobody at home → the last owner shown</text><text x="482" y="141">stays, for as long as they're on the server</text>
+    <rect x="472" y="164" width="302" height="44" rx="5" fill="#dce8f5" stroke="#2F6FB0"/>
+    <text x="482" y="182" font-weight="700">3. Nobody shown yet, or they left the server</text><text x="482" y="199">→ the owner on the server longest</text>
+    <rect x="472" y="222" width="302" height="44" rx="5" fill="#f2f2f2" stroke="#b9b4aa"/>
+    <text x="482" y="240" font-weight="700">No owner of the address on the server</text><text x="482" y="257">→ curtains drawn, lights off (panel 2)</text>
+  </g>
+  <g fill="#555"><path d="M623 93 v8 h-4 l5 5 l5 -5 h-4 v-8 z"/><path d="M623 151 v8 h-4 l5 5 l5 -5 h-4 v-8 z"/><path d="M623 209 v8 h-4 l5 5 l5 -5 h-4 v-8 z"/></g>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="472" y="288">Owners and their guests always see their own</text>
+    <text x="472" y="305">interior, inside and through the glass.</text>
+    <text x="472" y="327">Inside a home, each screen shows only the</text>
+    <text x="472" y="344">people of the household it draws, so nobody</text>
+    <text x="472" y="361">appears standing in another owner's sofa.</text>
+    <text x="472" y="383" font-weight="700">It changes only when an owner comes home to</text>
+    <text x="472" y="400" font-weight="700">an empty house, or the shown owner leaves.</text>
+  </g>
+  <text x="14" y="420" font-size="12" fill="#1d1d1d">Passers-by see one real owner's furniture, finishes and kit, never a stand-in.</text>
+  <text x="14" y="437" font-size="12" fill="#555">The server keeps who is shown and who is at home; nothing goes on the Player's attributes.</text>
+</g>
+
+<!-- Panel 2: no owner on the server -->
+<g transform="translate(828,72)">
+  <rect width="788" height="450" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+  <text x="14" y="24" font-size="15" font-weight="700" fill="#1d1d1d">2 · No owner of the address on this server</text>
+  <rect x="616" y="10" width="158" height="22" rx="11" fill="#e3f1e6" stroke="#2e7d4f"/><text x="695" y="25.5" font-size="12" font-weight="700" fill="#2e7d4f" text-anchor="middle">Recommend: approve</text>
+  <g transform="translate(32,60)">
+    <use href="#street"/>
+    <use href="#shell"/>
+    <g clip-path="url(#glass)">
+      <rect x="24" y="36" width="352" height="104" fill="url(#folds)"/>
+      <rect x="24" y="160" width="352" height="128" fill="url(#folds)"/>
+      <rect x="24" y="36" width="352" height="104" fill="#2f3e52" fill-opacity="0.34"/>
+      <rect x="24" y="160" width="352" height="128" fill="#2f3e52" fill-opacity="0.34"/>
+      <rect x="24" y="36" width="352" height="4" fill="#8c857a"/><rect x="24" y="160" width="352" height="4" fill="#8c857a"/>
+    </g>
+    <use href="#frames"/>
+    <g font-size="11" font-weight="700" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d">
+      <text x="200" y="92">the home's own plain curtains</text>
+      <text x="200" y="230">lights off</text>
+    </g>
+    <use href="#person" transform="translate(412,326)" fill="#555"/>
+    <text x="412" y="344" font-size="10.5" text-anchor="middle" fill="#555">passer-by</text>
+  </g>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="472" y="62">Nobody who owns this address is in the</text>
+    <text x="472" y="79">game on this server, so nobody is shown.</text>
+    <text x="472" y="105">The home's plain curtains are drawn and its</text>
+    <text x="472" y="122">lights are off: it reads as nobody home.</text>
+    <text x="472" y="148" font-weight="700">It never shows generic furniture, and never</text>
+    <text x="472" y="165" font-weight="700">shows the home of someone who isn't in the</text>
+    <text x="472" y="182" font-weight="700">game with you.</text>
+    <text x="472" y="212" fill="#555">Could come later: showing an absent owner's</text>
+    <text x="472" y="229" fill="#555">home from another server. That needs a shared</text>
+    <text x="472" y="246" fill="#555">store for each address, so it isn't proposed</text>
+    <text x="472" y="263" fill="#555">now.</text>
+  </g>
+  <rect x="472" y="290" width="302" height="62" rx="5" fill="#f2f2f2" stroke="#b9b4aa"/>
+  <g font-size="11.5" fill="#1d1d1d">
+    <text x="482" y="310" font-weight="700">As soon as an owner joins this server,</text>
+    <text x="482" y="327">their home shows through the glass</text>
+    <text x="482" y="344">(panel 1).</text>
+  </g>
+  <text x="14" y="420" font-size="12" fill="#1d1d1d">The curtains are part of the shell: Residential gives each glass-front home a set for "nobody home".</text>
+  <text x="14" y="437" font-size="12" fill="#555">Nothing is read from other servers: a shown owner is always on this server, so their save is already loaded.</text>
+</g>
+
+<!-- Panel 3: the shown owner draws their curtains -->
+<g transform="translate(24,538)">
+  <rect width="788" height="450" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+  <text x="14" y="24" font-size="15" font-weight="700" fill="#1d1d1d">3 · The shown owner can draw their own curtains</text>
+  <rect x="616" y="10" width="158" height="22" rx="11" fill="#e3f1e6" stroke="#2e7d4f"/><text x="695" y="25.5" font-size="12" font-weight="700" fill="#2e7d4f" text-anchor="middle">Recommend: approve</text>
+  <g transform="translate(32,60)">
+    <use href="#street"/>
+    <use href="#shell"/>
+    <g clip-path="url(#glass)">
+      <rect x="24" y="36" width="352" height="104" fill="#f6e3a8"/>
+      <rect x="24" y="160" width="352" height="128" fill="#f6e3a8"/>
+      <rect x="24" y="40" width="174" height="96" fill="url(#sage)"/><rect x="202" y="40" width="174" height="96" fill="url(#sage)"/>
+      <rect x="24" y="164" width="174" height="120" fill="url(#sage)"/><rect x="202" y="164" width="174" height="120" fill="url(#sage)"/>
+      <rect x="24" y="36" width="352" height="4" fill="#5a3b2a"/><rect x="24" y="160" width="352" height="4" fill="#5a3b2a"/>
+    </g>
+    <use href="#frames"/>
+    <g font-size="11" font-weight="700" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d">
+      <text x="200" y="92">the owner's own curtains</text>
+      <text x="200" y="228">lit from inside</text>
+    </g>
+    <use href="#person" transform="translate(412,326)" fill="#555"/>
+    <text x="412" y="344" font-size="10.5" text-anchor="middle" fill="#555">passer-by</text>
+  </g>
+  <g transform="translate(472,44)">
+    <rect width="134" height="244" rx="18" fill="#1d1d1d"/>
+    <rect x="7" y="10" width="120" height="224" rx="12" fill="#f7f9fa"/>
+    <rect x="7" y="10" width="120" height="34" rx="12" fill="#26354a"/><rect x="7" y="30" width="120" height="14" fill="#26354a"/>
+    <text x="67" y="33" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Home</text>
+    <text x="16" y="64" font-size="10" fill="#555">This home</text>
+    <rect x="14" y="70" width="106" height="52" rx="7" fill="#ffffff" stroke="#c9ccd1"/>
+    <text x="21" y="90" font-size="10.5" font-weight="700" fill="#1d1d1d">Draw the curtains</text>
+    <rect x="84" y="99" width="30" height="16" rx="8" fill="#2e7d4f"/><circle cx="106" cy="107" r="6" fill="#ffffff"/>
+    <text x="21" y="111" font-size="8.5" fill="#555">On</text>
+    <text x="16" y="138" font-size="8.5" fill="#555">Passers-by see your</text>
+    <text x="16" y="149" font-size="8.5" fill="#555">curtains, not the room.</text>
+    <rect x="14" y="160" width="106" height="26" rx="7" fill="#ffffff" stroke="#e0e2e5"/><text x="21" y="177" font-size="9.5" fill="#888">Paint and floors ›</text>
+    <rect x="14" y="192" width="106" height="26" rx="7" fill="#ffffff" stroke="#e0e2e5"/><text x="21" y="209" font-size="9.5" fill="#888">Design Kits ›</text>
+  </g>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="622" y="60">From the Home app, the</text>
+    <text x="622" y="77">shown owner can draw</text>
+    <text x="622" y="94">their curtains.</text>
+    <text x="622" y="122">Passers-by then see the</text>
+    <text x="622" y="139">owner's real curtains:</text>
+    <text x="622" y="156">not a stand-in, and</text>
+    <text x="622" y="173">not the room.</text>
+    <text x="622" y="201" font-weight="700">Glass-front owners keep</text>
+    <text x="622" y="218" font-weight="700">a way to be private.</text>
+  </g>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="472" y="318">The curtains are their own window choice, or their kit's,</text>
+    <text x="472" y="335">so the home still shows the owner's real design.</text>
+    <text x="472" y="363" fill="#555">Owners who aren't shown, and their guests, see their</text>
+    <text x="472" y="380" fill="#555">own home as usual.</text>
+  </g>
+  <text x="14" y="420" font-size="12" fill="#1d1d1d">Before they buy, the shop tells the player that a glass-front home's furniture can be seen from the street.</text>
+  <text x="14" y="437" font-size="12" fill="#555">The toggle is Department 12's, in the Home app. A kit preview is never shown to anyone else.</text>
+</g>
+
+<!-- Panel 4: the flats' balcony doors -->
+<g transform="translate(828,538)">
+  <rect width="788" height="450" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+  <text x="14" y="24" font-size="15" font-weight="700" fill="#1d1d1d">4 · The flats' glass balcony doors keep their blind</text>
+  <rect x="616" y="10" width="158" height="22" rx="11" fill="#e3f1e6" stroke="#2e7d4f"/><text x="695" y="25.5" font-size="12" font-weight="700" fill="#2e7d4f" text-anchor="middle">Recommend: approve</text>
+  <g transform="translate(32,60)">
+    <rect x="-24" y="-24" width="448" height="356" fill="url(#sky)"/>
+    <rect x="0" y="0" width="400" height="332" fill="url(#brick)"/>
+    <rect x="0" y="146" width="400" height="8" fill="#8c857a"/>
+    <g stroke="#1d1d1d" stroke-width="3">
+      <rect x="24" y="30" width="120" height="74" fill="url(#slats)"/>
+      <rect x="160" y="18" width="46" height="128" fill="url(#slats)"/>
+      <rect x="232" y="30" width="144" height="74" fill="url(#slats)"/>
+      <rect x="24" y="184" width="120" height="74" fill="url(#slats)"/>
+      <rect x="160" y="172" width="46" height="128" fill="url(#slats)"/>
+      <rect x="232" y="184" width="144" height="74" fill="url(#slats)"/>
+    </g>
+    <line x1="195" y1="70" x2="195" y2="94" stroke="#1d1d1d" stroke-width="2.5"/><line x1="195" y1="224" x2="195" y2="248" stroke="#1d1d1d" stroke-width="2.5"/>
+    <g>
+      <rect x="70" y="112" width="270" height="34" fill="#b9d0d6" fill-opacity="0.5" stroke="#4a4a50" stroke-width="1.5"/>
+      <rect x="68" y="108" width="274" height="5" fill="#4a4a50"/>
+      <rect x="64" y="146" width="282" height="8" fill="#6f6a62"/>
+      <rect x="70" y="266" width="270" height="34" fill="#b9d0d6" fill-opacity="0.5" stroke="#4a4a50" stroke-width="1.5"/>
+      <rect x="68" y="262" width="274" height="5" fill="#4a4a50"/>
+      <rect x="64" y="300" width="282" height="8" fill="#6f6a62"/>
+    </g>
+    <rect x="152" y="10" width="62" height="140" fill="none" stroke="#d9822b" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <g font-size="11" font-weight="700" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d">
+      <text x="183" y="8">balcony door, blind down</text>
+      <text x="84" y="70">living-room window</text>
+      <text x="304" y="70">wide window</text>
+    </g>
+    <rect x="262" y="-22" width="134" height="20" rx="10" fill="#dce8f5" stroke="#2F6FB0"/>
+    <text x="329" y="-8" font-size="11" font-weight="800" fill="#2F6FB0" text-anchor="middle">STANDARD HOME</text>
+    <text x="0" y="-8" font-size="10.5" fill="#555">Two upper floors of a flats block</text>
+  </g>
+  <line x1="246" y1="76" x2="464" y2="76" stroke="#d9822b" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="472" y="80" font-weight="700">The balcony door is floor-to-ceiling</text>
+    <text x="472" y="97">glass, but narrow (3.6 wide), upstairs,</text>
+    <text x="472" y="114">and it already has its own blind.</text>
+    <text x="472" y="144" font-weight="700">So the flats stay standard homes:</text>
+    <text x="472" y="161">only the owner and their guests see</text>
+    <text x="472" y="178">inside.</text>
+    <text x="472" y="208">Glass fronts are for homes designed</text>
+    <text x="472" y="225">around them. None of the 35 approved</text>
+    <text x="472" y="242">Westbridge homes has one.</text>
+  </g>
+  <text x="14" y="420" font-size="12" fill="#1d1d1d">Every window of a flat keeps its blind for everyone but the owner and their guests, as in picture 31.</text>
+  <text x="14" y="437" font-size="12" fill="#555">A balcony's own spots (a bistro set, planters) are drawn only for the owner and their guests too.</text>
+</g>
+
+<!-- Inset: what a passer-by's screen draws -->
+<g transform="translate(24,1004)">
+  <rect width="1592" height="290" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+  <text x="14" y="24" font-size="15" font-weight="700" fill="#1d1d1d">For information: what a passer-by's screen draws near glass-front homes</text>
+  <circle cx="176" cy="158" r="120" fill="#dce8f5" fill-opacity="0.7" stroke="#2F6FB0" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <circle cx="176" cy="158" r="32" fill="#f6e3a8" stroke="#d9a441" stroke-width="1.5"/>
+  <g font-size="10.5" font-weight="700" text-anchor="middle" fill="#2F6FB0"><text x="176" y="54">about 150 studs</text></g>
+  <g font-size="10.5" font-weight="700" text-anchor="middle" fill="#a8741a"><text x="176" y="121">about 40 studs</text></g>
+  <use href="#person" transform="translate(176,170) scale(0.8)" fill="#2f3e52"/>
+  <g stroke="#2f3e52" stroke-width="1.2">
+    <rect x="190" y="138" width="16" height="16" fill="#f3e6c8"/>
+    <rect x="240" y="96" width="16" height="16" fill="#e8e2d6"/>
+    <rect x="96" y="206" width="16" height="16" fill="#e8e2d6"/>
+    <rect x="266" y="214" width="16" height="16" fill="#ffffff" stroke="#8c857a" stroke-dasharray="3 2"/>
+    <rect x="316" y="256" width="16" height="16" fill="#ffffff" stroke="#8c857a" stroke-dasharray="3 2"/>
+  </g>
+  <g stroke="#2F6FB0" stroke-width="3"><line x1="190" y1="154" x2="206" y2="154"/><line x1="240" y1="112" x2="256" y2="112"/><line x1="96" y1="222" x2="112" y2="222"/><line x1="266" y1="230" x2="282" y2="230"/><line x1="316" y1="272" x2="332" y2="272"/></g>
+  <g font-size="10.5" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#1d1d1d">
+    <text x="212" y="146">full detail</text>
+    <text x="262" y="104">big pieces</text>
+    <text x="90" y="218" text-anchor="end">big pieces</text>
+    <text x="288" y="226">4th nearest: not drawn</text>
+    <text x="338" y="268">beyond 150: tint only</text>
+  </g>
+  <g font-size="12" fill="#1d1d1d">
+    <text x="470" y="54"><tspan font-weight="700">Near, within about 40 studs:</tspan> the rooms behind the glass in full: walls, floors, the kitchen, every piece and decoration, glowing lamp shades.</text>
+    <text x="470" y="82"><tspan font-weight="700">Far, 40 to about 150:</tspan> walls and floors, the kitchen run and the big pieces only (sofa, bed, TV, dining table, armchair, bookshelf).</text>
+    <text x="470" y="99">No decorations or small pieces, and a warm glow in the window instead of lights.</text>
+    <text x="470" y="127"><tspan font-weight="700">Beyond 150:</tspan> nothing. The glass is tinted warm if an owner is shown, dark if nobody is.</text>
+    <text x="470" y="155"><tspan font-weight="700">At most three other homes at once:</tspan> the nearest three, and only one of them near.</text>
+    <text x="470" y="183"><tspan font-weight="700">Only the rooms behind the glass:</tspan> back rooms, bathrooms and rooms without a glass front are never drawn for passers-by.</text>
+    <text x="470" y="211"><tspan font-weight="700">No flicker:</tspan> each step is cleared a little further out than it's drawn (about 55 and 170).</text>
+    <text x="470" y="239"><tspan font-weight="700">Never sent to a passer-by:</tspan> a kit preview, the back rooms, money, storage, receipts or the owner's name.</text>
+  </g>
+  <text x="470" y="272" font-size="11" fill="#555">The rings are to scale. The near step keeps to the standard's room budget with at most 2 lights; the far step to 40 parts, no lights and 30,000 triangles a home.</text>
+</g>
+</svg>

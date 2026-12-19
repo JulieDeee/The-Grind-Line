@@ -5,6 +5,9 @@ Nothing is built. It follows Julie's decision 1 in
 [SWAPPABLE_INTERIOR_STANDARD.md](SWAPPABLE_INTERIOR_STANDARD.md) (section 7) and uses that
 standard's names.
 
+**Picture:** [34 · Glass-front homes](westbridge/34-glass-front-interiors.svg) shows the four
+decisions (section 8), one panel each, and what a passer-by's screen draws by distance (section 4).
+
 ## The question
 
 Every player owns their home for good, at its real address, and the game runs many servers at once.
