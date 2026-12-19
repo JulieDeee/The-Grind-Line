@@ -1200,8 +1200,10 @@ every site again before any swap if a size changes):
    Each candidate is limited to about 12,000 triangles (the stand-ins have 13,200 to 13,700). At
    least three visually distinct sedans and three SUVs go to you, as pictures from the same views,
    beside the stand-ins. **You choose.** They're labelled **Sedan A, B and C** and **SUV A, B and C**.
-2. **Scaled to size:** one scale for the whole car (nothing stretched), the largest that stays
-   within the sizes above.
+2. **Scaled to size, rescaled to real proportions** (changed 2026-12-19, below). The generator
+   makes cars short for their width, so each is lengthened to the size above, as the sleeper
+   tractor and the work pickup were. It's made taller by 40% of the lengthening and stays within
+   the width. The wheels stay round.
 3. **The pieces, in `GrindLineAssets.VehicleParts`:**
    - `<Kind>Body`, `<Kind>Glass`, `<Kind>HeadLamps`, `<Kind>TailLamps`;
    - `<Kind>Wheel`: one wheel, placed four times, the right side turned half round. The four are
@@ -1245,24 +1247,62 @@ finished and optimized, the same process becomes the standard for future vehicle
 first in the queue after it). This is the vehicle library's own work, apart from the Westbridge
 gameplay.
 
-**Held, 2026-12-19: Roblox refuses uploads from the account.**
-- **What happened:** the first attempt to generate the six candidates failed. Roblox answered "User
-  is moderated" (HTTP 403). The other departments' uploads failed the same way, and nothing was
-  added to the place.
-- **Until the account is clear:** no uploads, no generating and no imports. Executive Development
-  gives the all-clear.
-- **No interim cars:** none from plain parts (the blocky look you ruled out), and no reuse of the
-  traffic cars' meshes. Those belong to another creator.
-- **Ready for the turn after the all-clear** (in `VehicleKit`, on disk; Studio's copy is updated
-  in that turn):
-  - `VK.carStats` measures each candidate at the library's size: size, scale, wheelbase, track,
-    wheel size, parts and triangles;
-  - `VK.lineUp` sets each kind's three candidates in a row beside today's car and the work pickup,
-    labelled, and gives the camera views: front, rear and three-quarter of the row; then, nose to
-    tail, the side of each and a close-up;
-  - `VK.carPieces`, `VK.carSource`, `VK.car` and `VK.saveCars` build the chosen ones.
-- **Wheels:** the four are told apart by where they are (front is -Z, left is -X), not by the
-  generator's names, so a left and right swapped by the generator can't mirror them.
+**The upload hold, 2026-12-19:**
+- **What happened:** the first attempt to generate the candidates failed with Roblox's "User is
+  moderated" (HTTP 403). Nothing was added to the place.
+- **Lifted:** the account was cleared the same day.
+- **No interim cars:** none from plain parts, and no reuse of the traffic cars' meshes.
+
+### The candidates (made 2026-12-19, waiting for your choice)
+
+**Pictures:** `captures/vehicle-library/car-candidates/`.
+- **Two sheets:** `Sedan-candidates.jpg` and `SUV-candidates.jpg`.
+- **Each sheet:**
+  - front, rear and both three-quarter views of the row;
+  - the line nose to tail, then each car's side and a close-up;
+  - today's car and the work pickup alongside.
+- **Paint:** all white, as generated. Paint comes with the paint mask, after your choice.
+
+**What the generator does:**
+- **Short cars:** every car came out about 1.65 times as long as it is wide; a real car is about
+  2.4. Asking for real proportions in the prompt changed nothing (one more sedan was tried).
+- **The fix:** each is rescaled as the sleeper tractor was. It's lengthened to the library's
+  length, made taller by 40% of that, and keeps its width. The wheels keep their round shape.
+- **Lamps named backwards:** Sedan B's rear lamps came out named "headlights", so it was placed
+  backwards. It now carries `LightsSwapped`, and the kit turns it round.
+
+**At the library's size** (length × width with mirrors × height, in studs):
+
+| | Generated | Stretched (long, tall) | At the library's size | Wheelbase | Wheel | Triangles |
+|---|---|---|---|---|---|---|
+| **Sedan A**: modern family sedan | 10.72 × 6.40 × 3.95 | 1.46, 1.18 | 15.60 × 6.40 × 4.67 | 10.03 | 2.12 | 11,442 |
+| **Sedan B**: classic three-box sedan | 11.65 × 6.40 × 4.26 | 1.34, 1.14 | 15.60 × 6.40 × 4.84 | 9.42 | 2.31 | 10,768 |
+| **Sedan C**: sporty fastback sedan | 10.34 × 6.40 × 4.17 | 1.51, 1.20 | 15.60 × 6.40 × 5.01 | 10.10 | 2.44 | 11,370 |
+| Today's sedan (stand-in) | | | 15.65 × 6.46 × 5.16 | | | 13,200 to 13,700 |
+| **SUV A**: modern crossover | 13.10 × 7.30 × 6.26 | 1.21, 1.04 | 15.80 × 7.30 × 6.50 | 10.26 | 2.79 | 11,512 |
+| **SUV B**: three-row family SUV | 12.58 × 7.30 × 5.85 | 1.26, 1.10 | 15.80 × 7.30 × 6.45 | 10.10 | 2.58 | 11,392 |
+| **SUV C**: premium SUV | 11.45 × 7.30 × 5.49 | 1.38, 1.15 | 15.80 × 7.30 × 6.32 | 10.39 | 2.80 | 11,634 |
+| Today's SUV (stand-in) | | | 15.87 × 7.38 × 6.58 | | | 13,200 to 13,700 |
+
+- **Each candidate as generated:** 8 mesh parts (body, windows, two lamp parts, four wheels), each
+  with its own texture.
+- **Once built:** the four wheels become one mesh placed four times. The expected count is about 10
+  parts and 6 to 10 draw calls, measured after the build.
+
+**Two spares, not shown:**
+- **A fastback sedan:** too like Sedan C, and taller.
+- **A boxy off-roader:** it would have needed stretching 1.83 times, and one window drew blank.
+
+**Kept in Studio:** the eight generated models, in `ServerStorage.TL_CarCandidates`. The two
+chosen ones move to `GrindLineAssets.VehicleSources`; the rest can then be deleted.
+
+**Open for the build:**
+- **The block:** Studio's assistant now refuses requests to `localhost` ("not in the Assistant
+  HTTP allowlist").
+- **What it stops:** the asset helper can't receive the paint masks or the original files
+  (`VK.saveImage`, `VK.saveMeshes`).
+- **The way round:** the kit itself went into Studio directly, checked by its sum.
+- **To settle before the build:** another way to save the files.
 
 ### The red paintable day cab (a future asset replacement)
 

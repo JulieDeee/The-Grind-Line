@@ -1631,7 +1631,8 @@ end
 -- Our own sedan and SUV (decided 2026-12-18, VEHICLE_LIBRARY.md section 16): the foundation of the
 -- game's passenger cars, in place of the traffic cars' stand-ins (another creator's meshes, which
 -- can't be read or merged). Each is one car from Studio's generator, made in its parts (the
--- generator's own segmentation, VK.CAR_PARTS), scaled to the size the sites were built for.
+-- generator's own segmentation, VK.CAR_PARTS), rescaled to real proportions at the size the sites
+-- were built for (see carFrame).
 -- Candidates first (the user's rule: at least three looks each, labelled Sedan A, B and C and SUV
 -- A, B and C, chosen by the user):
 --   VK.carStats(kind, gen)     a candidate's measurements at the library's size: its size, scale,
@@ -1689,12 +1690,22 @@ local function texOf(p)
 end
 
 -- The generated car's frame: from its own space to the car's (its front to -Z, the ground at 0, the
--- middle over the origin) and one scale for all three axes, the most that keeps it within `size`
--- (nothing is stretched). The headlights say where its front is.
+-- middle over the origin). The generator makes cars short for their width (about 1.65 times as
+-- long as wide; real ones are about 2.4), so, as the sleeper tractor and the work pickup were, each
+-- is rescaled to real proportions: as long as `size` allows, as wide as it allows (never wider than
+-- the lengthening), and taller by VK.CAR_LIFT of the lengthening (within `size`). The wheels stay
+-- round: they take the height's scale. The headlights say where its front is (the generator
+-- sometimes names the lamps the wrong way round: such a candidate gets the attribute
+-- `LightsSwapped`, once its pictures show it backwards).
+-- Returns { scale (the three scales), size (the car's), place(point), mount(part), partSize(part) }.
+VK.CAR_LIFT = 0.4
 local function carFrame(gen, size)
 	local cf, box = gen:GetBoundingBox()
 	local head, tail = findPart(gen, "head"), findPart(gen, "tail")
 	assert(head and tail, "the candidate has no headlights or taillights part (VK.CAR_PARTS)")
+	if gen:GetAttribute("LightsSwapped") then
+		head, tail = tail, head
+	end
 	local f = cf:VectorToObjectSpace(head.Position - tail.Position)
 	local turn
 	if math.abs(f.X) > math.abs(f.Z) then
@@ -1704,14 +1715,25 @@ local function carFrame(gen, size)
 	end
 	local b = turn:VectorToWorldSpace(box)
 	b = V(math.abs(b.X), math.abs(b.Y), math.abs(b.Z))
-	local k = math.min(size.X / b.X, size.Y / b.Y, size.Z / b.Z)
-	local function place(p)
-		return turn:VectorToWorldSpace(cf:PointToObjectSpace(p)) * k + V(0, b.Y * k / 2, 0)
+	local kz = size.Z / b.Z
+	local K = V(math.min(size.X / b.X, kz), math.min(size.Y / b.Y, 1 + (kz - 1) * VK.CAR_LIFT), kz)
+	local fr = { scale = K, size = b * K }
+	local function rel(p)
+		return turn * (cf.Rotation:Inverse() * p.CFrame.Rotation)
 	end
-	local function mount(p)
-		return CFrame.new(place(p.Position)) * turn * (cf.Rotation:Inverse() * p.CFrame.Rotation)
+	function fr.place(p)
+		return turn:VectorToWorldSpace(cf:PointToObjectSpace(p)) * K + V(0, b.Y * K.Y / 2, 0)
 	end
-	return place, mount, k, b * k
+	function fr.mount(p)
+		return CFrame.new(fr.place(p.Position)) * rel(p)
+	end
+	-- (the generator's parts are square to the car, so each axis of a part takes one of the scales)
+	function fr.partSize(p)
+		local k = if string.find(string.lower(p.Name), "wheel", 1, true) then V(K.X, K.Y, K.Y) else K
+		local s = rel(p):VectorToObjectSpace(k)
+		return p.Size * V(math.abs(s.X), math.abs(s.Y), math.abs(s.Z))
+	end
+	return fr
 end
 
 -- The four wheels by where they are (the generator's own left and right can be either way round):
@@ -1751,8 +1773,9 @@ local function triangles(p)
 end
 
 function VK.carStats(kind, gen)
-	local place, _, k, size = carFrame(gen, VK.CAR[kind].size)
-	local w = carWheels(gen, place)
+	local fr = carFrame(gen, VK.CAR[kind].size)
+	local size, k = fr.size, fr.scale
+	local w = carWheels(gen, fr.place)
 	local parts, tris, texes = 0, 0, {}
 	local per = {}
 	for _, d in gen:GetDescendants() do
@@ -1771,16 +1794,17 @@ function VK.carStats(kind, gen)
 	for _ in texes do
 		nTex += 1
 	end
-	local wheel = w.FL.part
+	local wheel = fr.partSize(w.FL.part)
 	return {
 		kind = kind,
-		scale = k,
+		stretch = string.format("%.2f long, %.2f wide, %.2f tall", k.Z, k.X, k.Y),
+		generated = string.format("%.2f x %.2f x %.2f", size.Z / k.Z, size.X / k.X, size.Y / k.Y),
 		length = size.Z,
 		width = size.X,
 		height = size.Y,
 		wheelbase = ((w.RL.at.Z + w.RR.at.Z) - (w.FL.at.Z + w.FR.at.Z)) / 2,
 		track = ((w.FR.at.X - w.FL.at.X) + (w.RR.at.X - w.RL.at.X)) / 2,
-		wheelDiameter = math.max(wheel.Size.Y, wheel.Size.Z) * k,
+		wheelDiameter = math.max(wheel.Y, wheel.Z),
 		parts = parts,
 		triangles = tris,
 		textures = nTex,
@@ -1788,9 +1812,9 @@ function VK.carStats(kind, gen)
 	}
 end
 
--- A copy of a car at `cf` (its pivot on the ground under its middle), scaled to the library's size.
+-- A copy of a car at `cf` (its pivot on the ground under its middle), at the library's size.
 local function carCopy(kind, gen, cf)
-	local _, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local fr = carFrame(gen, VK.CAR[kind].size)
 	local m = Instance.new("Model")
 	for _, d in gen:GetDescendants() do
 		if d:IsA("MeshPart") then
@@ -1800,8 +1824,8 @@ local function carCopy(kind, gen, cf)
 					c:Destroy()
 				end
 			end
-			q.Size = d.Size * k
-			q.CFrame = cf * mount(d)
+			q.Size = fr.partSize(d)
+			q.CFrame = cf * fr.mount(d)
 			q.Parent = m
 		end
 	end
@@ -1821,8 +1845,8 @@ local function label(m, text, y)
 	a.CFrame = CFrame.new(cf.X, y, cf.Z)
 	a.Parent = m
 	local g = Instance.new("BillboardGui")
-	g.Size = UDim2.fromScale(9, 2.2)
-	g.AlwaysOnTop = true
+	g.Size = UDim2.fromScale(6.5, 1.6)
+	g.AlwaysOnTop = false -- (Studio's pictures leave out labels drawn on top)
 	g.LightInfluence = 0
 	g.Parent = a
 	local t = Instance.new("TextLabel")
@@ -1907,7 +1931,7 @@ function VK.lineUp(kind, list, at, layout)
 		end
 		local mid = at.Position + V(0, 2.6, 0)
 		local half = n * gap / 2 + 3
-		local d = half / 1.165 * 1.1 -- (the viewport shows about 49 degrees either side)
+		local d = half / 0.93 * 1.1 -- (Studio's pictures show about 43 degrees either side)
 		v("front", at:PointToWorldSpace(V(0, 5, -d)), mid)
 		v("rear", at:PointToWorldSpace(V(0, 5, d)), mid)
 		v("three-quarter front", at:PointToWorldSpace(V(-d * 0.55, 7, -d * 0.85)), mid)
@@ -1929,7 +1953,7 @@ function VK.lineUp(kind, list, at, layout)
 			v(`{c.name}: side`, centre + at:VectorToWorldSpace(V(0, 1.5, 15)), centre)
 		end
 		local half = (n - 1) * step / 2 + 11
-		v("side, all", at:PointToWorldSpace(V(0, 5, half / 1.165 * 1.05)), at.Position + V(0, 2.6, 0))
+		v("side, all", at:PointToWorldSpace(V(0, 5, half / 0.93 * 1.05)), at.Position + V(0, 2.6, 0))
 	end
 	folder.Parent = workspace
 	return views
@@ -1944,11 +1968,11 @@ end
 
 -- Makes the pieces in VP from the chosen generated car (see above).
 function VK.carPieces(VP, kind, gen, mask, boxes)
-	local place, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local fr = carFrame(gen, VK.CAR[kind].size)
 	local body = findPart(gen, "body")
 	local bodyTex, bodySA = texOf(body)
 	if not mask then
-		local img = VK.paintMask(body.MeshId, bodyTex, body.Size * k / body.MeshSize, mount(body), boxes or {})
+		local img = VK.paintMask(body.MeshId, bodyTex, fr.partSize(body) / body.MeshSize, fr.mount(body), boxes or {})
 		local answer = VK.saveImage(img, `Mask{kind}Body`)
 		img:Destroy()
 		return answer
@@ -1957,8 +1981,8 @@ function VK.carPieces(VP, kind, gen, mask, boxes)
 	local function keep(p, name)
 		local q = prop(p:Clone())
 		q.Name = kind .. name
-		q.Size = p.Size * k
-		q.CFrame = mount(p)
+		q.Size = fr.partSize(p)
+		q.CFrame = fr.mount(p)
 		q.CastShadow = true
 		q:SetAttribute("Mount", q.CFrame)
 		local old = VP:FindFirstChild(q.Name)
@@ -1986,9 +2010,10 @@ function VK.carPieces(VP, kind, gen, mask, boxes)
 	sa.ColorMapContent = Content.fromUri(mask)
 	sa.Parent = b
 	keep(findPart(gen, "window"), "Glass")
-	keep(findPart(gen, "headlight"), "HeadLamps")
-	keep(findPart(gen, "taillight"), "TailLamps")
-	local w4 = carWheels(gen, place)
+	local swapped = gen:GetAttribute("LightsSwapped")
+	keep(findPart(gen, if swapped then "taillight" else "headlight"), "HeadLamps")
+	keep(findPart(gen, if swapped then "headlight" else "taillight"), "TailLamps")
+	local w4 = carWheels(gen, fr.place)
 	local w = keep(w4.FL.part, "Wheel")
 	w:SetAttribute("Hub", w4.FL.at)
 	w:SetAttribute("WheelStyle", "Standard")
@@ -2025,7 +2050,7 @@ end
 -- The chosen car's original files (see above).
 function VK.carSource(kind, gen)
 	local AS = game:GetService("AssetService")
-	local _, mount, k = carFrame(gen, VK.CAR[kind].size)
+	local fr = carFrame(gen, VK.CAR[kind].size)
 	local groups, ems, texes, sent = {}, {}, {}, {}
 	for _, d in gen:GetDescendants() do
 		if d:IsA("MeshPart") then
@@ -2036,7 +2061,7 @@ function VK.carSource(kind, gen)
 				local p = em:GetPosition(v)
 				lo, hi = lo:Min(p), hi:Max(p)
 			end
-			table.insert(groups, { name = d.Name, pieces = { { em = em, scale = d.Size * k / (hi - lo), cf = mount(d), origin = (lo + hi) / 2 } } })
+			table.insert(groups, { name = d.Name, pieces = { { em = em, scale = fr.partSize(d) / (hi - lo), cf = fr.mount(d), origin = (lo + hi) / 2 } } })
 			local t = texOf(d)
 			if t and not texes[t] then
 				texes[t] = true
