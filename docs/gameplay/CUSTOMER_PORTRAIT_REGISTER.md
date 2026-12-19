@@ -15,7 +15,7 @@ ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never 
 | # | File | Customer | Business, role | Look | Asset ID |
 |---|---|---|---|---|---|
 | 5 | `openart-image_1797690782710_8e88a678_1797690782786_db016ed0.png` | **Mr. Ortiz** | Westbridge Produce, warehouse manager | Dark hair, beard, green polo | 136379213647585 |
-| 11 | `openart-wr3NqOLYwbetB5XYbAc62_ZxI4rTD4_1797690790588_9584ade0.png` | **Mrs. Becker** | Keystone Foods, operations manager | Blonde, glasses, navy blazer | 111928550106367 |
+| 11 | `openart-wr3NqOLYwbetB5XYbAc62_ZxI4rTD4_1797690790588_9584ade0.png` | **Mrs. Becker** | Harvest Foods (formerly Keystone Foods), operations manager | Blonde, glasses, navy blazer | 111928550106367 |
 | 2 | `openart-2HUOJuOCw0VuwlgmwF96_QbBVu2mD_1797690790844_65d0d46c.png` | **Ms. Moretti** | The Copper Spoon Catering Co., head chef | Chef's whites, hair pinned up | 71059082753638 |
 | 1 | `openart-17kMC4qKgNe1Qjvx5vCc4_kt46Sixw_1797690796321_a9242209.png` | **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | Beard, red plaid flannel | 109451657438329 |
 | 10 | `openart-KrKYeFqBrtxR9n_gtg7ax_JF5ieRl6_1797690794864_8c8b5cdd.png` | **Mrs. Chen** | Star Laundry, manager | Black bob, dark blazer, lilac blouse | 73481481813686 |
@@ -26,6 +26,41 @@ ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never 
 | 6 | `openart-image_1797690784529_a95742f5_1797690784588_651eb428.png` | **Mr. Dawson** | Westbridge Travel Center, manager | Greying hair and beard, green work shirt | 108141066703651 |
 | 8 | `openart-image_1797690785029_67c2d186_1797690785149_49c95d9c.png` | **Mr. Delgado** | Precision Auto Spa, owner | Dark hair, beard, black polo with teal trim | 120743905155581 |
 
+## Proposed: the new Level 11 customers (for Julie's portraits; the names need her OK)
+
+Julie asked for one list of the five Motor Row managers and the CDL Academy's customer, to make their
+portraits in OpenArt (2026-12-19, late). Drafted by Executive Development, which built Motor Row, and
+from T&L's academy audit. **Every name, age and look is a proposal.** Contacts show initials until the
+portraits are in.
+
+- **Surnames:** checked against every customer and draft name already in use, and none repeats one.
+- **Initials:** none of the six shares a first letter with any existing customer, so their initials
+  stand apart in Contacts. Only the optional Ms. Tran would share one, with Mr. Turner.
+- **Looks:** chosen to stand apart from the current 11 (several of whom have beards, blazers or
+  ponytails).
+- **The style for all of them:** the current set's. Soft 3D, a neutral grey background, square 1024 ×
+  1024, head and shoulders, work clothes for the role. No logos or lettering on the clothes.
+
+| # | Customer | Business, role | Age | Personality, and how they sound on a call | Proposed appearance |
+|---|---|---|---|---|---|
+| 1 | **Mr. Turner** | Westbridge Commercial Motors, general manager | about 52 | A former fleet mechanic who knows trucks inside out. Practical and plain-spoken: "The truck shop floor's a mess after the week we've had. Can you sort it?" | Black man, short grey-flecked hair, clean-shaven, a warm half-smile. Navy polo with a thin yellow stripe at the collar (the dealership's navy and yellow), reading glasses tucked in the placket |
+| 2 | **Ms. Jensen** | Motor Row Collision & Recovery, shop manager | about 40 | Calm under pressure. She runs the tow dispatch and the paint booth's schedule, and is precise and quick: "Yard's full and the bay apron needs washing before the next tow comes in." | White woman, dark brown hair in a single braid over one shoulder, a few freckles. Charcoal work shirt with an orange safety stripe across the chest |
+| 3 | **Mr. Ellis** | Westbridge Auto Service, service manager | about 61 | Old-school and friendly. He knows every regular by their car, is chatty and never hurried: "Morning! The service hall could do with a proper sweep, if you've got the time." | Hispanic man, silver hair combed back, a neat silver moustache, laugh lines. Bottle-green work shirt with a plain cream name patch (the shop's green bay doors and cream lettering) |
+| 4 | **Ms. Young** | Economy Motors, sales manager | about 33 | Upbeat and energetic, always closing a deal. Keen to keep the lot looking its best: "We've got buyers coming at noon, and the east row needs washing!" | South Asian woman, long dark hair in a sleek low bun, small gold studs, a big smile. Bright cobalt-blue polo |
+| 5 | **Mr. Quinn** | Premier Automotive, general manager | about 46 | Polished, courteous and exacting about presentation. Quietly particular: "The showroom glass must be spotless before this afternoon's handover. Thank you." | White man, dark hair neatly styled and greying at the temples, clean-shaven. Charcoal suit, a white open-collar shirt, no tie |
+| 6 | **Mrs. Ingram** | The Transportation & Logistics Academy, facilities manager | about 55 | A former long-haul driver and driving instructor. Safety first, encouraging and organised: "The training warehouse needs sweeping. Stay clear of the court; it's a working yard." | Black woman, short natural grey hair, round tortoiseshell glasses. Dark green fleece jacket over a collared shirt, with a plain lanyard |
+
+**Why the academy's customer is its facilities manager:** the role that calls about cleaning, rather than
+its director. That keeps the director free for the courses T&L builds later.
+
+**Only if Julie says yes to a parks customer** (question 2 in the approval request):
+
+| # | Customer | Role | Age | Personality | Proposed appearance |
+|---|---|---|---|---|---|
+| 7 | **Ms. Tran** | Westbridge's parks supervisor (Town Hall's parks department), for the Commons, Maple Creek Trail and Motor Row's walk | about 38 | Cheerful and outdoorsy, proud of the Commons: "The event lawn took a beating at the weekend. Could you give it a mow?" | Vietnamese woman, shoulder-length black hair tucked behind her ears, a sunny expression. Olive-green parks jacket with a small plain leaf badge |
+
+**If the Enterprise Center's grounds are included** (question 4), it would need a building manager as
+well. Executive Development recommends leaving them out for now, so no profile is drafted.
 ## History: the retired photorealistic library
 
 > **RETIRED (Julie, 2026-12-19): do not upload or use any portrait listed here.** After Roblox
@@ -83,7 +118,7 @@ The old 3D spares, Parker and Sullivan, aren't used.
 | Contact | Business, role | Portrait | Why it fits |
 |---|---|---|---|
 | Mr. Ortiz | Westbridge Produce, warehouse manager | Z33 | Canvas work jacket; brisk and fair |
-| Mrs. Becker | Keystone Foods, operations manager | Z53 | Navy blazer and brooch; organised and exacting |
+| Mrs. Becker | Harvest Foods (formerly Keystone Foods), operations manager | Z53 | Navy blazer and brooch; organised and exacting |
 | Ms. Moretti | The Copper Spoon Catering Co., head chef | N10 | Chef's whites |
 | Mr. Sawyer | Sawyer Lumber & Building Supply, owner | N12 | Flannel and beard: a straight-talking tradesman |
 | Mrs. Chen | Star Laundry, manager | N16 | Neat blazer; calm and precise |
