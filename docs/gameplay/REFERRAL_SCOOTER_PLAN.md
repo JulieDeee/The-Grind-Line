@@ -126,9 +126,14 @@ It works in Grind Line Test only, never in the live game.
 - whether the scooter is earned;
 - the chosen colour, saved by the server (the phone only asks for a change);
 - the invited friend's "joined with" display name;
-- a way to mark the Shopping item as a reward with no price. `Config/Items` has no such field
-  today, and the phone must never show a price for it. Gameplay and Department 12 agree who adds
-  it.
+- a way to mark the Shopping item as a reward with no price. **Gameplay adds it; Department 12
+  only shows it** (agreed 2026-12-19). It's a third `currency` value in `Config/Items`, "Referral",
+  beside "Cash" and "Robux", with `Items.priceText` showing "Referral reward · not for sale". It has
+  to be Gameplay's because today a price of 0 means free and owned by everyone, and the purchase
+  path must refuse it.
+
+Gameplay and Department 12 fix the names in the January 9–12 spec. The colour is new: the bike has
+none today.
 
 **Total:** about **21½ working days** of work. With work running side by side, it's about
 **3 weeks** from start to Julie's final approval.
