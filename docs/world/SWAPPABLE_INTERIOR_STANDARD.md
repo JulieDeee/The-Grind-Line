@@ -101,7 +101,7 @@ A slot's full name is `<Room>.<Slot>`, e.g. `Kitchen.CeilingLight1`, `Bedroom2.B
 | Room | its plain use | `Living`, `Kitchen`, `Dining`, `Hall`, `Landing`, `Bedroom1`–`Bedroom3`, `Bathroom`, `EnSuite`, `WC`, `Study`, `Den`, `Dressing`, `Laundry`, `Balcony`. `Bedroom1` is the main bedroom. An open-plan room takes its main use and lists the others (`Living` with uses Living, Kitchen, Dining) |
 | Surface | `Wall<Side>[n]`, `Floor`, `Ceiling`, `Tiles<Side>`, `Splashback` | `WallFront`, `WallBack2` (a second face on the back), `TilesLeft` |
 | Light point | `CeilingLight<n>`, `Pendant<n>`, `WallLight<n>` | `CeilingLight1` |
-| Set place (fixed fittings) | `Kitchen` (the run), `Fridge`, `Toilet`, `Basin`, `Bath`, `Shower`, `Laundry` | `Bathroom.Shower` |
+| Set place (fixed fittings) | `Kitchen` (the run), `Fridge`, `Toilet`, `Basin`, `Bath`, `Shower`, `Laundry` (with a closet's doors) | `Bathroom.Shower` |
 | Window | `Window<n>` | `Living.Window1` |
 | Furniture spot | `<Kind>[n]` | `Sofa`, `Bed`, `SideTable2` |
 | Decoration place | `Picture<n>` (a wall), `Tabletop<n>` | `Living.Picture1` |
@@ -284,9 +284,9 @@ studio's does.
 | SH-1 Bedroom 1 (11 × 13) | — | — | — | ✓ | ✓ | ✓ | — | ✗ f | ~ |
 | SH-1 Den, Bedroom 2 (11 × 13) | ~ g | ~ g | ✓ | ~ h | ✓ | ✓ | — | ~ h | ~ |
 | SH-1 Study, with a bed (11 × 8.6) | — | — | — | ✓ | ✓ | ✓ | — | ✗ d | ~ |
-| **AP-1, AP-2** Living, kitchen, dining (35 × 15, 34 × 16) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
-| AP Bedroom 1 (13 × 20, 13 × 24) | — | — | — | ✓ | ✓ | ✓ | — | ✓ | ✓ |
-| AP Bedroom 2 (13 × 12, 12 × 16) | — | — | — | ✓ | ✓ | ✓ | — | ✓ | ~ |
+| **AP-1, AP-2** Living, kitchen, dining (35 × 14.6, 34 × 15.6) | ✓ i | ✓ i | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
+| AP Bedroom1 (13 × 20, 13 × 24) | — | — | — | ✓ | ✓ | ✓ | — | ✓ j | ✓ |
+| AP Bedroom2 (13 × 14.2, 12 × 18.2) | — | — | — | ✓ | ✓ | ✓ | — | ✓ j | ✓ |
 | **Studio** (26 × 33) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 - **a.** TH-1's sofa stands under the front window, facing the TV on the stair partition. The sofa,
@@ -312,15 +312,32 @@ studio's does.
 - **h.** In the Den or Bedroom 2, the double bed lies along the room with its headboard on the back
   partition, 2.8 from the door wall. The door opens onto that walk beside the bed (finding 11). An
   armchair fits only without the bed.
+- **i.** The flats' living room has a front of windows and the balcony door, and a window in the end
+  wall. So the TV goes on the back partition, which is solid from the end wall to x 24. The sofa
+  stands under Window1, facing it, with the balcony door's area kept clear (finding 14). A sofa
+  facing the balcony would leave the TV no wall. The dining table stands near the kitchen, with
+  the way from the hall to the balcony between them.
+- **j.** Bedroom1's headboard is on the back wall, with 4.3 to walk on the window side. Bedroom2's
+  is on the hall wall, and its door opens onto the 4.3 walk beside it (3.3 in AP-2). No bed has a
+  window behind its headboard.
 - **The kitchens:** TH-1's run (lx 1–8.6) and SH-1's (lx 1–7.4), each under its back window, hold
   two 3-wide units and a filler: the sink and the hob. So the tall fridge needs its own set place,
   `Kitchen.Fridge`:
   - TH-1: on the stair partition opposite the run (about lx 8–11), keeping a 2.6 aisle and the way
     to the back door;
   - SH-1: on the hall wall (about lz 14–17), clear of the TV and the back door's area.
+  - The flats' run, along the wall to the core (13 long), holds four units and a filler, the
+    fridge among them. It needs to be 3.2 deep, not 2.6 (finding 12).
+- **The flats' laundry closet** (4.0 × 4.2 clear, a cased opening 3.0 wide with no door) takes a
+  stacked washer and dryer in a `Laundry.Laundry` set place 3.2 deep at its back. The closet doors
+  come with the laundry set, so a kit can style them (finding 13).
+- **Balconies and A1's terrace** can take a spot or two (a bistro set, planters). They're drawn
+  only on the owner's screen, like the rest of the interior, so other players see the balcony
+  empty.
 - **Bathrooms:** a full bath is 8.5 long. Interior Design makes the baths 3.6 wide.
-  - TH-1's bathroom (17 × 8.8, with the laundry) takes one along the back wall, and so do SH-1's
-    bath and laundry room (11 × 8.6) and the flats'.
+  - TH-1's bathroom (17 × 8.8, with the laundry) takes one along the back wall, and so does SH-1's
+    bath and laundry room (11 × 8.6).
+  - The flats' L-shaped bathroom (8.2 × 9.6, or 8.2 × 13.6 in AP-2) takes one along its left wall.
   - SH-1's upstairs bathroom (6.4 × 8.6, door in the middle of a side) takes one along the far wall,
     leaving 2.8 inside the door.
   - TH-1's WC under the stair (5.3 × 3.6, a 3.0 door, 7.2 to 8.6 high) takes a toilet and a small
@@ -332,7 +349,7 @@ studio's does.
   They're Interior Design's to make now that this standard is agreed, as uploads in claimed Studio
   turns, each collection approved by Julie.
 - **Heights:** the bookshelf is 8.6 high and the floor lamp 7.2, so ceilings need 9.5 clear. TH-1's
-  rooms are 10.4 clear; SH-1's are 9.7 downstairs and 10.2 upstairs.
+  rooms are 10.4 clear; SH-1's are 9.7 downstairs and 10.2 upstairs; the flats' are 11.0.
 
 ### Findings, and Residential's answers (agreed 2026-12-19)
 
@@ -375,6 +392,21 @@ measured the plan's data (`tools/westbridge-plan/residential.luau`) and Resident
 11. **Door areas beside a bed:** where a door opens onto the walk beside a bed, that walk (at least
     2.5) serves as the door's clear area instead of 4 × 4. Furniture never collides, so this is
     only about looks. Proposed by Interior Design, for SH-1's Den and Bedroom 2.
+
+- **The flats, refined (2026-12-19):** the front door opens into a hall that is open to the
+  kitchen at one end. Off the hall are Bedroom1 (13 × 20; 13 × 24 in AP-2), a laundry closet
+  (4.0 × 4.2), an L-shaped bathroom and Bedroom2 (13 × 14.2; 12 × 18.2). The living room is
+  35 × 14.6 (34 × 15.6), and its balcony door is Window2, with its own blind. Ceilings are 11.0
+  clear. The east flats are mirrored.
+
+**Open, for Residential (the flats):**
+
+12. **The kitchen run is 2.6 deep;** the standard's runs are 3.2 (x 32.8–36). That still leaves 3.8
+    between the run and the dining table.
+13. **The laundry closet:** agreed with no door of its own, since the laundry set brings the
+    closet doors. Its set place needs to be 3.2 deep (z 22.8–26) for a real washer, not 2.6.
+14. **The living room's sofa and TV:** the sofa under Window1, facing the TV on the back partition
+    (note i), instead of the sofa on the partition facing the balcony.
 
 `Config/HomePlans` is Residential's to write, in a claimed Studio turn (it's a `src/` file). It's
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
