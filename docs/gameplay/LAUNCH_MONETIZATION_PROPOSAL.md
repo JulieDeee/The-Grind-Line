@@ -1,7 +1,9 @@
 # Launch monetization proposal
 
 Marketing & Monetization. **Draft 0, 2026-12-19, written from the repository only.** The departments'
-answers (due January 14) turn it into the proposal Julie receives on **January 22**.
+answers, given at a quiet moment in their work, turn it into the proposal. It goes to Julie **when
+it's ready**. Since 2026-12-19 the work runs on milestones, not dates, so nothing here is tied to a
+calendar day; launch-day items count from the launch.
 
 **Answers received so far** (in the shared notes), folded into the products and into section 3:
 - Fashion & Lifestyle (2026-12-19, `marketing-answers-fashion.md`): products 3 and 10a;
@@ -208,8 +210,8 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
     the studio would need a retrofit;
   - Department 12's "Design Collections" section in the Home app, with a preview;
   - each kit's content.
-- **At launch:** one **studio kit** (P2), but only if someone owns interiors by mid-January.
-  Westbridge's interiors are scheduled January 11–29, so its kits are P3.
+- **At launch:** one **studio kit** (P2), but only if someone owns interiors well before launch.
+  Westbridge's interiors are a later milestone, so its kits are P3.
 
 **5. Exclusive furniture collection**
 - **What:** a fourth collection for the studio's existing 10 spots and 2 decoration places, Robux
@@ -297,7 +299,7 @@ answers (due January 14) turn it into the proposal Julie receives on **January 2
 **Two cautions:**
 - **Real purchases can only be tested in the public game.** The products live in The Grind Line's
   universe. Studio's test purchases cover the code. The first real purchase is a launch-day check
-  (status report, M4).
+  (status report, M4), on the day the game goes public, before any purchase is promoted.
 - **Roblox shows "Listed" products and passes outside the game.** Products are Listed only once
   each one's name, icon and description are final.
 
@@ -323,7 +325,7 @@ Prices are reviewed only with that data, and only with Julie's approval.
 
 ---
 
-## 5. What draft 1 needs (the questionnaires, answers by January 14)
+## 5. What draft 1 needs (the questionnaires, answered at a quiet moment)
 
 | From | The question |
 |---|---|
@@ -331,14 +333,14 @@ Prices are reviewed only with that data, and only with Julie's approval.
 | **Residential Development** | A studio Design Kit: can its walls and floor be made swappable without redoing approved work? Furniture until Interior Design opens: you, or wait? Home visits at launch? |
 | **Transportation & Logistics** | Will players own drivable cars at launch, and from which level? Paint finishes on the masks: feasible, and how long? Wheel swaps on the sedan and SUV? |
 | **UI/UX & Phone (Department 12)** | **Answered 2026-12-19** (products 1, 2, 8, 10b, 10c and F2) |
-| **Gameplay Development** | F1–F5: are the days right? (Answer after January 8.) |
+| **Gameplay Development** | F1–F5: are the days right? (Asked once Gameplay's current milestone is done; Executive Development says when.) |
 | **Interior Design** (no session; Executive Development forwards) | Who makes the furniture collection and the kits, and when could the swappable-interior standard exist? |
 
 The questionnaires are in the shared notes: `marketing-monetization-questionnaires.md`.
 
 ---
 
-## 6. Julie's decisions, by January 22 and after
+## 6. Julie's decisions, when the proposal is ready
 
 1. **The launch list:** which P1 and P2 products, and how many of each.
 2. **Every price**, starting from the proposals in 2.1.

@@ -87,8 +87,11 @@ on December 20–23. There's no pink anywhere.
 - **In OpenArt prompts,** name the colour and add its value, for example "emerald green
   (#3DDC97)". The generator may not match it exactly, so Julie checks the result beside the phone.
 - **Captures:** the game shows the old green (`#10B981`) until the new kit is in, about
-  December 24–31. Captures for the thumbnails and the trailer come after January 8, so they'll
-  show the new colours.
+  December 24–31. Captures for the thumbnails and the trailer come once the Levels 1–30 look is
+  settled (section 9), so they'll show the new colours.
+- **Characters' portraits:** where a thumbnail or the trailer shows a customer's portrait (T1, and
+  the trailer's first shot), it's from Julie's photorealistic portrait library: head and
+  shoulders on a grey background, the game's standard for customers since 2026-12-19.
 
 ---
 
@@ -264,13 +267,31 @@ The Grind Line's own content (jobs, a town, no violence) should rate Minimal. Bu
 steps, every other channel below would reach only players aged 16 and over.
 
 **This goes on the pre-launch checklist** (Julie, with Executive Development). The route is decided
-**by January 22**, because two months of Premium is a long lead time.
+**early**, because it sets the earliest day players under 16 can be reached:
+- the Premium or Plus route needs two months in a row of it on Julie's account before the
+  questionnaire;
+- the refundable 1,000 Robux fee doesn't wait;
+- either way, the 16+ trial (100 engaged plays in 60 days and a safety review) comes after launch.
 
 ### 7.2 The plan
 
+**The launch countdown.** Since 2026-12-19 the launch is a milestone, not a date: it moves if the
+game needs it to. Everything launch-related counts from the day the game goes public (L), so it
+moves with it. Executive Development names L once it's set.
+
+| When | What | Who |
+|---|---|---|
+| **Before L − 7** | Icon, thumbnails and description final; the audience route (7.1) done or under way; the products for launch made and checked in Studio (monetization proposal, F6 and F7) | Julie, Marketing |
+| **L − 7 at the latest** | Off-platform featuring requested (Roblox asks for 7 days). The Opening Day event created, so Notify Me runs for a week | Julie |
+| **L − 3** | The icon, thumbnails and the event's thumbnail uploaded (moderation takes up to 48 hours, plus a day spare) | Julie |
+| **L − 1** | Executive Development checks the [check] lines and the products against the launch build | Executive Development |
+| **L** | Public. Update U1. **The purchase check:** one real Robux purchase in the public game before any purchase is promoted (monetization proposal, section 3's cautions). The referral check (scooter doc, section 9) | Julie, Executive Development |
+| **L + 1** | Banner day at the earliest: the game has been live a day (scooter doc, D1 = A) | Julie, Executive Development, Marketing |
+| **L + 3** | The first ads at the earliest; the second update text (one every 3 days) | Julie |
+
 | Phase | What | Who |
 |---|---|---|
-| **Before launch** (from late January) | Store page ready and moderated: icon, thumbnails, description. Upload at least 2 days early (asset moderation takes up to 48 hours). An **"Opening Day" Experience Event** with its own thumbnail, so players can tap Notify Me. Off-platform featuring requested at least 7 days ahead. A Roblox group for the game, if Julie wants one, so playtesters can follow it. Three update texts written (7.3) | Julie, Marketing |
+| **Before launch** (the countdown above) | Store page ready and moderated: icon, thumbnails, description. Upload at least 2 days early (asset moderation takes up to 48 hours). An **"Opening Day" Experience Event** with its own thumbnail, so players can tap Notify Me. Off-platform featuring requested at least 7 days ahead. A Roblox group for the game, if Julie wants one, so playtesters can follow it. Three update texts written (7.3) | Julie, Marketing |
 | **Launch week** | **Day 0:** public. No ads for the first 3 days, so organic numbers are clean. Thumbnail personalization on. **Day 1:** the scooter's banner, event and post (scooter doc). **Every 3 days:** one update announcement. **Daily:** the store page's numbers | Julie, Executive Development, Marketing |
 | **Weeks 2–4** | **Ads Manager test:** a small budget (Julie's), goal "Only longer plays" (and "Kids and Select" if eligible), 3–5 creatives made from the thumbnails. Compared with organic before spending more. Two short gameplay clips a week on social, if Julie posts any | Julie (budget, posting), Marketing (creatives, copy) |
 | **After the first month** | Content updates as Experience Events. New thumbnails tested with each update, as Roblox recommends. Creators (small Roblox video makers) only with Julie's approval, and any paid arrangement disclosed | Julie, Marketing |
@@ -315,16 +336,18 @@ generated text, as the wallpapers were checked.
 
 ---
 
-## 9. Julie's decisions, with dates
+## 9. Julie's decisions, in the order they're needed
 
-| By | Decision |
+Marketing brings each one when it's ready, not on a set date.
+
+| When it's needed | Decision |
 |---|---|
-| **January 22** | The audience route (7.1): the refundable 1,000 Robux fee, or Premium or Plus for two months. Then the questionnaire |
-| **January 22** | The brand position, the line and the description draft (sections 2 and 3) |
-| **January 22** | The icon concept (I-A, I-B or I-C) |
-| **January 22** | Brookhaven and Keystone Foods in marketing (section 8) |
-| **About January 28** (once the Levels 1–30 look is settled) | The six thumbnails' scenes. Julie captures and generates them |
-| **One week before launch** | The Opening Day event, a Roblox group or not, and the update texts |
+| **Early** (it sets when players under 16 can be reached) | The audience route (7.1): the refundable 1,000 Robux fee, or Premium or Plus for two months. Then the questionnaire |
+| **With the monetization proposal** | The brand position, the line and the description draft (sections 2 and 3) |
+| **With the monetization proposal** | The icon concept (I-A, I-B or I-C) |
+| **With Julie's naming decisions** (Executive Development) | Brookhaven and Keystone Foods in marketing (section 8) |
+| **Once the Levels 1–30 look is settled** | The six thumbnails' scenes. Julie captures and generates them |
+| **L − 7** (7.2) | The Opening Day event, a Roblox group or not, and the update texts |
 | **After launch week** | Whether to spend on Ads Manager, and how much |
 
 ---
@@ -336,7 +359,8 @@ generated text, as the wallpapers were checked.
   - adds the audience route and the store-page items to the pre-launch checklist;
   - names the launch date when it's set.
 - **Julie:**
-  - the captures, the OpenArt images and the trailer recording, at her pace after January 8;
+  - the captures, the OpenArt images and the trailer recording, at her pace once the Levels 1–30
+    look is settled;
   - every Creator Hub step.
 - **World Development and T&L:** where Brookhaven and Keystone Foods would be renamed, if Julie
   decides to.

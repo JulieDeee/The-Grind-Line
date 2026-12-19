@@ -37,9 +37,12 @@ What it's based on:
   - One test fixture names a $900 "Scooter".
 - **The analytics funnel (section 8):** two funnels and five events, within the referral analytics
   Julie approved (C12). Sent to Gameplay on 2026-12-19. Gameplay confirms or changes it in its
-  January 9–12 spec (C15).
-- **Estimate:** 2 working days, as the plan says. About ½ day is done here on disk; 1½ days remain
-  from January 9. Julie's Creator Hub time: **about 40 minutes** over three sittings (section 11).
+  scooter spec, once the scooter's planning reopens (C15, C16).
+- **Estimate:** 2 working days, as the plan says. About ½ day is done here on disk; 1½ days remain,
+  once the scooter's planning reopens. Julie's Creator Hub time: **about 40 minutes** over three
+  sittings (section 11).
+- **Milestones, not dates** (Julie, 2026-12-19): each step below waits for the step or decision it
+  depends on, and the launch-day steps count from the launch.
 
 ---
 
@@ -116,8 +119,8 @@ It gives no size or format.
 - **How it's made:** a polished render of T&L's approved model, taken in Studio, in line with
   Julie's realistic-look standard.
   - A generated picture is used only if it matches the model exactly.
-  - Julie picks the design from candidates A, B and C on January 9–12 (C10), and T&L builds it on
-    January 12–16. The render is taken after Julie approves the built scooter (about January 26).
+  - Julie picks the design from candidates A, B and C once the scooter's planning reopens (C10),
+    and T&L builds it after that. The render is taken after Julie approves the built scooter.
   - Executive Development takes it in a Studio turn. Marketing checks it against this brief.
 - **Never in it:**
   - text, numbers, prices, the Robux icon or the word "free";
@@ -297,7 +300,7 @@ vehicle skins as a possible product. A paid scooter skin would put the Robux ico
 that "can't be bought", and players would read it as a price. The four colours stay free, from the
 vehicle library's paint list (C9).
 
-### 7.4 The final pass (January 21–23, with QA, in Grind Line Test with the test switch)
+### 7.4 The final pass (once the scooter is built and before its referral screens switch on, with QA, in Grind Line Test with the test switch)
 
 **Every screen state, at 0, 3, 9 and 10 friends:**
 - the Garage;
@@ -325,8 +328,8 @@ I'll ask QA to add these lines to its test plan once the wording is approved.
 **Status:**
 - Julie approved referral analytics on 2026-12-19 (C12). Gameplay has half a day for the events in
   its seven.
-- This design was sent to Gameplay on 2026-12-19. Gameplay confirms or changes it in its January
-  9–12 spec, not before (C15).
+- This design was sent to Gameplay on 2026-12-19. Gameplay confirms or changes it in its scooter
+  spec, not before the scooter's planning reopens (C15, C16).
 - Gameplay builds it, in the same style as its Levels funnel (`Util/Metrics`,
   `Server/MetricsService`).
 
@@ -419,9 +422,9 @@ What follows is the reasoning, kept for the record.
 | **A (recommended)** | The scooter's referral screens switch on **with the banner**, the day after launch: the Garage card's progress, Shopping's Invite button, People's progress line. The scooter's Garage card can show "Coming soon" on day one | No invite is wasted. The store line and posts go out the same day |
 | B | Everything switches on at launch, as the plan says now | Simpler, but day-one invites may not count, and the first complaints come on launch day |
 
-**A is decided.** Gameplay's January 9–12 spec builds the switch-on.
+**A is decided.** Gameplay's scooter spec builds the switch-on.
 
-**What gets confirmed before launch** (Marketing and Executive Development, written by January 22,
+**What gets confirmed before launch** (Marketing and Executive Development, written before launch,
 checked again on launch day):
 - the game is public and has been live at least a day;
 - it meets the Community Standards;
@@ -435,20 +438,20 @@ questionnaire reaches only age-checked players aged 16 and over (`STORE_PAGE_AND
 
 ---
 
-## 10. Julie's decisions, with dates
+## 10. Julie's decisions, in the order they're needed
 
-| # | Decision | Recommended | Needed by |
+| # | Decision | Recommended | Needed before |
 |---|---|---|---|
 | D1 | When the scooter's referral screens switch on (section 9) | **Decided 2026-12-19: A**, inactive until Roblox's referral system is eligible and working | Done |
-| D2 | No Robux product for the scooter, not even colours (7.3) | Yes | **January 9** |
-| D3 | P12: drop "ride free"; no scooter in the friend's notification | Yes | **January 9** (with P12) |
-| D4 | The friend's notification string and the inviter's prompt line (section 3) | N-A, and the prompt line in 3.2 | **January 12**: Department 12 builds the invite from January 16 |
-| D5 | The in-game wording (section 4) | As written | **January 12** |
-| D6 | The banner: name, description, reward limit, dates (section 2) | "Electric Scooter", the long description, limit 1 | **January 21** |
-| D7 | The store page line and the posts (sections 5, 6), and posting on banner day | S-A, both posts | **January 21** |
-| D8 | The banner image (2.1) | A render of the approved scooter | **About January 26**, with the look approval |
+| D2 | No Robux product for the scooter, not even colours (7.3) | Yes | **Gameplay's scooter spec**, when the scooter's planning reopens |
+| D3 | P12: drop "ride free"; no scooter in the friend's notification | Yes | **Gameplay's scooter spec** (with P12) |
+| D4 | The friend's notification string and the inviter's prompt line (section 3) | N-A, and the prompt line in 3.2 | **Department 12 builds the invite** |
+| D5 | The in-game wording (section 4) | As written | **Department 12 builds the screens** |
+| D6 | The banner: name, description, reward limit, dates (section 2) | "Electric Scooter", the long description, limit 1 | **Banner day** (the day after launch at the earliest) |
+| D7 | The store page line and the posts (sections 5, 6), and posting on banner day | S-A, both posts | **Banner day** |
+| D8 | The banner image (2.1) | A render of the approved scooter | **Banner day**; it comes with the built scooter's look approval |
 
-**If Julie changes P1–P10 after January 12,** sections 1–6 are reworded the same day.
+**If Julie changes P1–P10 after D4 and D5 are approved,** sections 1–6 are reworded the same day.
 
 ---
 
@@ -456,7 +459,7 @@ questionnaire reaches only age-checked players aged 16 and over (`STORE_PAGE_AND
 
 | When | What | Time |
 |---|---|---|
-| **January 12–16**, once D4 is approved | Create the notification string **FriendInvite** in **both** The Grind Line and Grind Line Test (Engagement → Notifications → Create a Notification String). Copy each one's asset id (⋯ → Copy Asset ID) and send both to Executive Development. If Creator Hub won't take it before the game is public, the phone uses Roblox's default text until launch | 10 min |
+| **Once D4 is approved** | Create the notification string **FriendInvite** in **both** The Grind Line and Grind Line Test (Engagement → Notifications → Create a Notification String). Copy each one's asset id (⋯ → Copy Asset ID) and send both to Executive Development. If Creator Hub won't take it before the game is public, the phone uses Roblox's default text until launch | 10 min |
 | **Banner day** (the day after the game goes public) | Engagement → Referral Rewards → Add Reward Details: the icon, name, dates, description and limit from section 2. Check the preview. Save, then Publish. Executive Development checks it against section 1 first | 15 min |
 | **Banner day**, after the first real referral counts | Add the store line to the game's description. Post the update | 15 min |
 
@@ -478,16 +481,17 @@ It's Julie's own Creator Hub step, already on the roadmap's mandatory pre-launch
 ## 12. Estimate and schedule
 
 **2 working days** in all, as the plan says. About **½ day is done** on disk today (these drafts,
-the buy-check and the funnel proposal). **1½ days remain**, all from January 9:
+the buy-check and the funnel proposal). **1½ days remain**, all once the scooter's planning
+reopens:
 
 | When | Work | Days |
 |---|---|---|
 | 2026-12-19 | Drafts, buy-check, funnel proposal (this document) | ½ (done) |
-| **January 9–12** | Final wording once P1–P10 are decided; the funnel fixed with Gameplay; the buy-check lines handed to QA's test plan | ½ |
-| **January 16–23** | Check Department 12's screens against section 4; the banner image against 2.1; the final buy-check pass with QA (7.4) | ½ |
+| **When the scooter's planning reopens** (C16) | Final wording once P1–P10 are decided; the funnel fixed with Gameplay; the buy-check lines handed to QA's test plan | ½ |
+| **Once Department 12's screens and the built scooter exist** | Check the screens against section 4; the banner image against 2.1; the final buy-check pass with QA (7.4) | ½ |
 | **Public launch, then banner day** | Banner check with Executive Development before Julie publishes; store line and posts | ½ |
 
-Nothing here needs Studio, and nothing delays January 8.
+Nothing here needs Studio, and nothing holds up the launch or the milestone before it.
 
 ---
 
