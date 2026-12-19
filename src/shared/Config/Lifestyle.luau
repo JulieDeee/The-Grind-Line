@@ -52,6 +52,8 @@ export type Home = {
 	id: string,
 	name: string,
 	address: string,
+	homeType: ("Studio" | "Apartment" | "Townhouse" | "House")?, -- shown on the home's card
+	district: string?, -- a Config/Districts name (default: Maplewood)
 	path: { string }, -- from Workspace to the home's model
 	floor: string, -- the floor part, which positions are measured from
 	bounds: { minX: number, maxX: number, minZ: number, maxZ: number },
@@ -134,6 +136,8 @@ Lifestyle.HOMES = {
 		id = "Studio1A",
 		name = "Your studio",
 		address = "Maplewood Apts 1A",
+		homeType = "Studio",
+		district = "Maplewood",
 		path = { "Map", "Apartment", "StudioUnit" },
 		floor = "Floor",
 		-- the floor inside the baseboard caps (0.35 studs off each wall; the walls' faces are at
