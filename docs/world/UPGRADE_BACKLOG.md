@@ -381,3 +381,7 @@ one word each to use them, then rerun their Vehicles sections):
   and the accessible-parking sign, and the `Crossing` note on the driveways, are over 50
   characters. So they're dropped at start-up, with the other "Removed invalid attribute" lines
   (Technical cleanup, above). No game code reads them. Shorten them with that cleanup.
+
+## Asking former customers for work (Julie, 2026-12-19; future gameplay, not now)
+
+With the six-level job window, a player's earliest customers stop calling. Julie wants a later feature that lets a player **ask a previously unlocked customer for work** themselves, from Contacts. It mustn't delay the current Level 11 and 12 work. Owner: Gameplay, with UI/UX & Phone.

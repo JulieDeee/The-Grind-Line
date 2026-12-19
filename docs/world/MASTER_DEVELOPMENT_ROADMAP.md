@@ -450,6 +450,8 @@ The record of what happened:
 | 3,000 XP from Level 11 to 12, and the rolling six-level eligibility | Gameplay, Dept 12 | Confirmed 2026-12-19 (evening) |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
 | Contacts for the Westbridge customers | Gameplay, Dept 12 | The 11 portraits are uploaded (ids in the register); Gameplay sets them at its Studio turn |
+| **More Level 11 jobs** (Julie, 2026-12-19): eight assignments aren't enough for Westbridge. Existing mechanics are reused at every suitable property, with many kinds of work per customer, rotating calls, several players per property and bigger jobs at bigger places. Her estimate is 60–85 assignments, not a quota | **Audit:** Gameplay leads. World does Commerce Park, Town Hall, the Commons and others; Executive Development does Motor Row; T&L the academy | The approved 17 go in first; the audit runs alongside, off Studio. The report gives seven counts: mechanics, assignments, businesses and customers, most at once, reused mechanics, properties needing markers, new mechanics |
+| **Avatar compatibility** (Julie, 2026-12-19): her real avatar differs from Studio's test character | Fashion leads, with QA's test matrix (standard R15, realistic, slender, blocky, already in layered clothing) | No change to her avatar or the game's avatar settings without approval. Prove a settings change would fix it before recommending one |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
 
 ### Approved by Julie, 2026-12-19 ("Approve all", as recommended)
@@ -462,11 +464,33 @@ The record of what happened:
 | Movement validation's timing | After the private playtests, before Level 11 goes public | Gameplay (later) |
 | Westbridge's four Maps places | As proposed; Cedarbrook hidden until built | World, Dept 12 |
 | The Business District | Outer walls now, without waiting for Business Development | World |
+| **Later on 2026-12-19:** Level 11 and 12's jobs | The 17-job inventory: Level 11 commercial maintenance, Level 12 logistics and services; Town Hall documents stay at Level 11; the three revised introductions | Gameplay, Dept 12 |
+| The six-level job window | Approved **including Maplewood**, on these conditions: unlocked customers stay in Contacts; relationships, stars, skills and job history are kept; an active assignment is never interrupted by a level-up; a fallback when the window has too few jobs; preferred work is kept. Asking old customers for work goes to the backlog | Gameplay, Dept 12 |
+| Pay after the travel allowance | **No automatic raise.** Measure first: earnings and XP per hour, travel and waiting time, Standard against Professional equipment, walking against the bike, level progression time, job availability in multiplayer. Westbridge must pay noticeably better than Maplewood. Results and recommendations come after playtesting | Gameplay, QA |
+| The Enterprise Center | The concept (limestone podium, glass tower, lantern crown, bronze spire) was already approved: **proceed with construction** | World |
+| Harvest Foods | Officially renamed (her directive); consistent on signs, Maps, Contacts, Messages, job cards and config | World, Gameplay, Dept 12; QA checks |
+| Harvest Foods' emblem | A, the single ear of wheat | World |
 
 **Interior Design** started its session on 2026-12-19 (`local_2b6cfa43`): first, the swappable-interior
 standards agreed with Residential.
 
 ### URGENT: the driving test regression (Julie, 2026-12-19)
+
+**Julie's test requirements (later the same day):** the tests reproduce a real player with an existing save and owned vehicles, not only a blank Studio profile, and her data is preserved.
+- **They cover:**
+  - the bike and the pickup;
+  - spawning and retrieval;
+  - getting in and out;
+  - steering, acceleration, braking and reversing;
+  - sudden steering changes;
+  - driving while using the phone;
+  - owned vehicles and saved equipment;
+  - reset and rejoin;
+  - multiplayer driving;
+  - physical phone controls.
+- **How:** with Studio's API access off, each Studio play sets up an existing player through the game's own grant paths. What needs her real save or a real phone is checked on Grind Line Test.
+- **Before any publication:** the cause, the fix and the results are reported.
+- **Gameplay's changes are ruled out:** none is in version 87, and none touches driving.
 
 In Julie's latest playtest, she couldn't get out of the vehicle, and the gas and brake controls were missing.
 - **Who:** T&L and QA investigate jointly, with T&L leading. T&L takes the next Studio turn, ahead of the queue.
@@ -580,7 +604,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**Gameplay's reconciled Level 11 and 12 jobs** (branch `gameplay/reconcile`, 9354d5a; not in
+**Gameplay's reconciled Level 11 and 12 jobs: APPROVED by Julie (2026-12-19, late; the approval table above)** (branch `gameplay/reconcile`, 9354d5a; not in
 Studio yet; 313 tests pass). There are **17 jobs**: the inventory's 15 plus Mr. Sawyer's yard
 cleanup and Mrs. Bennett's Town Hall lawn, both added during the build. The levels are proposed.
 Pay and XP stay as in the game until the playtest measures them.
@@ -629,7 +653,7 @@ Pay and XP stay as in the game until the playtest measures them.
   XP a job). The playtest measures it, and any raise is Julie's call.
 
 **Coming to Julie when ready (nothing to decide yet):**
-- **The Enterprise Center: sent to Julie for visual review on 2026-12-19,** 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
+- **The Enterprise Center: approved; World proceeds with construction (Julie, 2026-12-19).** Sent for review on 2026-12-19, 9 views in `captures/enterprise-center/` (World, 8490eec). The floating planning labels in them show only in Studio's edit view.
 - **Sedan A and SUV B's final visual and performance results,** before they replace any displayed
   vehicle (T&L).
 - **The glass-front interior proposal:** whose interior shows when several players own the address
