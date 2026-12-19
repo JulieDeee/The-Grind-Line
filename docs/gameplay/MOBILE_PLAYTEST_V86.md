@@ -658,28 +658,25 @@ Q-T1 (T6) and Q-T10 (T5). Q-T9 isn't in version 87.
 - This runs at the first Grind Line Test publication with the level cap (data version 6). That
   publication needs Gameplay's verification and your approval, and has no date.
 - Your version 87 tests (this script and the repeat-route test) come before it.
-- Your first join on that build is the only real test of moving your own save from version 5 to 6.
-  Studio can't show it, because Studio works on its own copy of each save.
-- **Before publishing:**
-  - Write down your level, XP, cash, stars and what you own: the Garage, the Wardrobe, Home and the
-    wallpapers.
-  - Executive Development notes which version is live, as the last rollback point.
-- **At publishing:** shut down the old servers (Creator Hub → the game → ⋯ → Shut Down All
-  Servers), so nobody lands on a version 5 server with a moved save.
-- **First join:**
-  - Everything you wrote down is unchanged, nothing is doubled, and you're not sent out.
-  - XP earned past Level 10's old cap counts toward Level 11.
-- Join with a fresh save too.
-- **No rollback after this.** Once saves are on version 6, older builds can't load them. A failure
-  here is fixed forward, so it's checked before any other phone test on that build.
+- **The full check is in [SAVE_FORMAT_V6_CHECK.md](SAVE_FORMAT_V6_CHECK.md).** It covers your seven
+  safeguards: the migration, protection on failure, everything preserved, no duplicates, repeated
+  joins and shutdowns, the recovery procedure, and rollback.
+  - **Part A:** Gameplay's automated tests.
+  - **Part B:** a Studio rehearsal on a fresh copy of your save.
+  - **Part C:** your phone on publication day: what you write down first, shutting down the old
+    servers, then rejoins, a reset, a full shutdown and a second device.
+  - **Parts D and E:** the recovery procedure and the rollback decision, both settled before you
+    approve the publication.
+- **No rollback by republishing alone.** Once saves are on version 6, older builds can't load them,
+  so a failure here is fixed forward. That's why it's checked before any other phone test on that
+  build.
 
 **Level 11, once it works end to end:**
 1. **Gameplay tests it first,** in Studio, from Level 10 to a finished Level 11 job and its pay.
    QA reads Gameplay's report and pictures before anything goes to your phone.
 2. **Then you, on your phone,** when Executive Development asks you to play it, on the Grind Line
-   Test build it names. Level 11 needs the
-   level cap, so that build is version 6 or later: if it's the first one, the save-move check above
-   comes first.
+   Test build it names. Level 11 needs the level cap, so that build is version 6 or later: if it's
+   the first one, the save-move check above comes first.
    - You reach Level 11, and it unlocks what Gameplay's report says it unlocks.
    - A Level 11 call, from accepting it to the job's pay, works with the controls you use in
      Maplewood.

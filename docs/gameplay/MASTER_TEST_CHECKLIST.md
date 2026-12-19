@@ -50,6 +50,21 @@ one saved in the place is removed when the game loads. Every playtest from now o
   "Removed invalid attribute" for Motor Row's CM…, TC… and FloodPole pieces, the academy's cones
   and trucks, the dogs, and MaterialService's GL_SW… and GL_TradeMulch. Their owners shorten them
   at their next turns. Any other name is a new finding.
+
+**L2 stays open until every group below is cleared and checked** (your direction, 2026-12-19: fixing
+clothing didn't resolve the attribute issue). Each group is ticked only when two things are true:
+- Executive Development's scan shows the group empty after its owner's turn.
+- L2 shows none of its lines, in Studio's Output at Play start and then on the phone, on the next
+  Grind Line Test build.
+
+Owners as in the scan (`attribute-scan-2026-12-19.md` in the shared notes):
+
+| Group still showing in version 87 | Owner | Cleared in version | Scan empty | L2 clean in Studio | L2 clean on the phone |
+|---|---|---|---|---|---|
+| Motor Row's CM… and TC… pieces (ServerStorage.GrindLineAssets) and FloodPole | Executive Development | | ⏳ | ⏳ | ⏳ |
+| The academy's cones and trucks | Transportation & Logistics | | ⏳ | ⏳ | ⏳ |
+| The dogs (ReplicatedStorage.Dogs) | Gameplay Development | | ⏳ | ⏳ | ⏳ |
+| MaterialService's GL_SW… and GL_TradeMulch | Not named in the scan (MaterialService wasn't scanned): Executive Development to name the owner | | ⏳ | ⏳ | ⏳ |
 - Executive Development scans the place for strings over 50 characters at its next Studio turn and
   sends each owner its list.
 
@@ -1075,6 +1090,7 @@ The Device Simulator and Studio never stand in for these.
 | Q-W3 | **The road end at Gateway Drive's west end (version 49)** | Looks finished: the sidewalk round the end, the sign and the planted trees; no bare road edge | ⏳ |
 | Q-W4 | **Loading docks in play (version 49):** WB Produce, Keystone, Brightwater, Star Laundry, Sawyer, Lakeside and Junction | Concrete in front of every dock and in every truck well; no lawn | ⏳ |
 | Q-W5 | **The floating labels (version 49)** | No Maple Creek, Maple Creek Trail, Commerce Park or Commerce Park Service Road labels; the labels over the unfinished districts still show | ⏳ |
+| Q-H1 | **The three home prototypes, before any copies** (townhome 1, small home 1, apartment block A): the phone baseline, then each prototype at the same spots ([HOME_PROTOTYPES_MEASURING.md](HOME_PROTOTYPES_MEASURING.md)) | Memory and frame time read at H1 to H6, F1 and F2, with draw calls from Studio. 30 FPS or better, and no clear drop from the baseline. You decide on copying from these | ⏳ Not built yet |
 | Q-W6 | **Across the lawns and the bike lanes (version 51):** walk from Maplewood's back lawns north into Westbridge's greenbelt at a few places; ride a bicycle from Maple Ave into the boulevard's east bike lane and back out of the west one | No invisible wall on the lawns; Maplewood's side walls and the world's edges still hold. The dashed green lane leads out along the curb into the solid lane, with a bicycle and arrow in each lane; the trees by the entrance sway gently in place | ⏳ |
 
 ### Q-D. Rules for the commercial delivery gameplay (respect these when it's built)
