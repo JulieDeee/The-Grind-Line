@@ -287,8 +287,12 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 
 Julie approved the seven names and profiles on 2026-12-19. They're in
 [CUSTOMER_PORTRAIT_REGISTER.md](CUSTOMER_PORTRAIT_REGISTER.md), Part 1, "Approved: the seven new
-customers". Julie: "Continue using initials until the portraits are uploaded and verified." So
-Contacts shows each one's initials until their portrait is uploaded and verified.
+customers". Julie: "Continue using initials until the portraits are uploaded and verified."
+- **Their portraits are uploaded and verified** (Executive Development, 2026-12-19; the register's
+  Part 1, 48b61fd).
+- **None of the seven is in `Config/NPCs` yet.** Each one's record goes in with their first jobs, in
+  the expansion build (section 5), and carries its verified portrait from the start. So no initials
+  are ever shown for them.
 
 **Why bring Level 12's four in at 11:**
 - Their businesses have the maintenance Julie wants at Level 11, and her rule keeps it there.
@@ -352,9 +356,19 @@ initials until then.
      - **today's Sawyer lane cleanup** (Mr. Sawyer's approved job) lies in Sawyer's drive-through
        lane. Once T&L checks the lane's zone, it pauses while any ridden bike or driven vehicle is
        in the lane, and resumes 5 s after. Nothing else about it changes;
-     - **Junction's 4 east-face window panes** wait for the courier lane's release (section 2).
-   - The zones are drafted in `Config/VehicleZones` (branch `gameplay/vehicle-safety`) and wait for
-     T&L's check.
+     - **Junction's 4 east-face window panes** wait for the courier lane's release (section 2);
+     - **Star Laundry's transfer yard wash** (Mrs. Chen, ⑥) adjoins Brightwater's van lane: its
+       north edge (z −544) is the lane's south edge. T&L's answer on what divides them decides it:
+       - **open paving:** the wash comes under the van lane's zone. It pauses while a ridden bike or
+         driven vehicle is in the lane, and resumes 5 s after. Nothing else about it changes;
+       - **a wall or curb:** the lane's zone stops 3.5 short of it, and the wash stays a free job.
+   - **Parked rides** (T&L's design point, Executive Development, under Julie's vehicle rule,
+     2026-12-19): a ride counts while someone is seated in it. A parked, empty one counts only in a
+     dock zone, except the academy's fleet shed, where the parked fleet is what's washed. So a
+     parked car or a tester's pickup never pauses a car park, court or lane job.
+   - **The zones:** 27 in `Config/VehicleZones` (branch `gameplay/vehicle-safety`, bfb2ff0). T&L
+     checked them against the builders on disk, and 26 are marked checked. Brightwater's van lane
+     waits for T&L's answer on the transfer yard.
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
    field names.
