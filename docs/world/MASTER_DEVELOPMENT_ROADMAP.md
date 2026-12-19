@@ -1119,6 +1119,8 @@ work for January and February, after the playtest. The launch date isn't set, so
 |---|---|---|
 | **Dec 20** | The January 8 scope (above) | As recommended above |
 | **Dec 20** | The Enterprise Center's name and concept | Keep "Westbridge Enterprise Center" |
+| **Dec 20** | Three changes the Enterprise Center needs (ENTERPRISE_CENTER_PLAN.md): a turning circle at the boulevard's end; the future hotel's west wall moved from x 60 to x 72; registration and licensing at the Center, with site 25 keeping the business bank and co-working | World Development: approve all three |
+| **Dec 20** | Publish the freeze build to Grind Line Test on January 5, not January 6, so fixes get two days (MOBILE_PLAYTEST_V86.md) | QA: yes |
 | **Dec 20** | D4: the homes' type and district fields | Approve as proposed |
 | **Dec 21** | The Level 11 job inventory (sent Dec 19) | The deliveries, 3–4 service jobs, event setup, the Spa's car wash |
 | **Dec 21** | About 9 Westbridge customers' names, and the introductions' wording | Plain business names, one contact each |
@@ -1162,7 +1164,8 @@ recommendation per item.
   - Transportation & Logistics needs one straight after this publication.
 
   Executive Development books them in `next-coordinated-save.md`. Code is written and tested off
-  Studio first.
+  Studio first. **The order was confirmed on 2026-12-19:** one session in Studio at a time, turns
+  claimed on one line in that note, playtests at the end of a turn, one coordinated save a day.
 - **Phones:** not measured since December 17, before Junction and all of Motor Row (about 12,500
   more parts). With streaming at 3,000, every phone keeps all of Westbridge loaded. If memory
   passes about 1,200 MB, Downtown gets smaller (Julie's call). Readings are needed from this
