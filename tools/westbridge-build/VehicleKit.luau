@@ -28,6 +28,7 @@
 --                              tow truck's cab, VP.TowCab)
 --   VK.saveImage(img, name)    sends a picture to the helper (assets/vehicles/<name>.png)
 --   VK.saveMeshes(name, groups)  sends meshes to the helper (assets/vehicles/<name>.glb)
+--   VK.parkedCar(name, ids)   ParkedSedan / ParkedSUV: the traffic cars merged, in two steps
 --   VK.saveLibrary(A)          saves SleeperTractor, DryVan53, SleeperRig53, BoxTruck,
 --                              RefrigeratedBoxTruck, CourierVan, HeavyDutyPickup, WorkPickup,
 --                              UtilityTruck and FlatbedTowTruck
@@ -1405,7 +1406,7 @@ local BOX_FACES = {
 	{ Vector3.yAxis, Vector3.zAxis, Vector3.xAxis }, { -Vector3.yAxis, Vector3.zAxis, -Vector3.xAxis },
 	{ Vector3.zAxis, Vector3.xAxis, Vector3.yAxis }, { -Vector3.zAxis, Vector3.xAxis, -Vector3.yAxis },
 }
-function VK.saveMeshes(name, groups)
+function VK.saveMeshes(name, groups, dry)
 	local meshes, boxes = {}, {}
 	for _, g in groups do
 		local P, N, U, I = {}, {}, {}, {}
@@ -1437,11 +1438,11 @@ function VK.saveMeshes(name, groups)
 					end
 				end
 			else
-				local em, s = pc.em, pc.scale
+				local em, s, o = pc.em, pc.scale, pc.origin or Vector3.zero
 				for _, f in em:GetFaces() do
 					local vs, ns, us = em:GetFaceVertices(f), em:GetFaceNormals(f), em:GetFaceUVs(f)
 					for c = 1, 3 do
-						local p = cf * (em:GetPosition(vs[c]) * s)
+						local p = cf * ((em:GetPosition(vs[c]) - o) * s)
 						local n = ns and ns[c] and em:GetNormal(ns[c])
 						n = if n then cf:VectorToWorldSpace(n / s).Unit else Vector3.yAxis
 						corner(p, n, if us and us[c] then em:GetUV(us[c]) else Vector2.zero)
@@ -1458,11 +1459,169 @@ function VK.saveMeshes(name, groups)
 			P[k], P[k + 1], P[k + 2] = centre.X - P[k], P[k + 1] - centre.Y, centre.Z - P[k + 2]
 			N[k], N[k + 2] = -N[k], -N[k + 2]
 		end
-		boxes[g.name] = { centre = centre, size = hi - lo }
+		boxes[g.name] = { centre = centre, size = hi - lo, triangles = #I // 3 }
 		table.insert(meshes, { name = g.name, positions = P, normals = N, uvs = U, indices = I })
+	end
+	if dry then
+		return boxes, "not sent"
 	end
 	local H = game:GetService("HttpService")
 	return boxes, post(`/glb?name={name}`, H:JSONEncode({ meshes = meshes }))
+end
+
+-- The parked cars (approved 2026-12-18): ParkedSedan and ParkedSUV in GrindLineAssets, merged copies
+-- of the traffic Sedan and SUV (ReplicatedStorage.Vehicles) for parked spots only; moving traffic
+-- keeps its own. The body's plain pieces that look alike (the same material, colour, transparency,
+-- reflectance and shadow, and the same Paint attribute) become one MeshPart each: all the paint
+-- panels one `Paint` part, all the glass one `Glass` part, and so on. Kept as they are: the wheels,
+-- every lamp (Neon, Brake or "light" in the name), the signals, the root, textured pieces and any
+-- piece with no look-alike. The same size, pivot, attributes and colours; no welds (parked cars are
+-- anchored). Two steps, as the masks:
+--   VK.parkedCar(name)        sends the merged meshes to the helper as <name>.glb; returns them
+--   VK.parkedCar(name, ids)   with the uploaded meshes' ids ({ Paint = "rbxassetid://...", ... })
+--                             returns the parked model, unparented
+VK.PARKED = { ParkedSedan = "Sedan", ParkedSUV = "SUV" }
+
+local function isLamp(p)
+	return p.Material == Enum.Material.Neon or p:GetAttribute("Brake") ~= nil or string.find(string.lower(p.Name), "light") ~= nil
+end
+
+local function groupName(list, used)
+	local function all(word)
+		for _, p in list do
+			if not string.find(string.lower(p.Name), word, 1, true) then
+				return false
+			end
+		end
+		return true
+	end
+	local n = if list[1]:GetAttribute("Paint") then "Paint"
+		elseif all("glass") then "Glass"
+		elseif all("mirror_trim") then "MirrorTrims"
+		elseif all("mirror") then "Mirrors"
+		elseif all("door_int") then "DoorInteriors"
+		else "Interior"
+	local k, out = 1, n
+	while used[out] do
+		k += 1
+		out = n .. k
+	end
+	used[out] = true
+	return out
+end
+
+local function parkedGroups(src)
+	local byLook, order = {}, {}
+	for _, d in src:WaitForChild("Body"):GetDescendants() do
+		if d:IsA("MeshPart") and d.TextureID == "" and not d:FindFirstChildWhichIsA("SurfaceAppearance") and not isLamp(d) then
+			local k = string.format("%s|%s|%.3f|%.3f|%s|%s", d.Material.Name, d.Color:ToHex(), d.Transparency, d.Reflectance, tostring(d.CastShadow), tostring(d:GetAttribute("Paint")))
+			if not byLook[k] then
+				byLook[k] = {}
+				table.insert(order, k)
+			end
+			table.insert(byLook[k], d)
+		end
+	end
+	local groups, used = {}, {}
+	for _, k in order do
+		local list = byLook[k]
+		if #list >= 2 then
+			table.sort(list, function(a, b)
+				return a:GetFullName() < b:GetFullName()
+			end)
+			table.insert(groups, { name = groupName(list, used), parts = list })
+		end
+	end
+	return groups
+end
+
+local function parkedPieces(src, groups)
+	local AS = game:GetService("AssetService")
+	local frame = src:GetPivot()
+	local out = {}
+	for _, g in groups do
+		local pcs = {}
+		for _, p in g.parts do
+			local em = AS:CreateEditableMeshAsync(Content.fromUri(p.MeshId))
+			local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+			for _, v in em:GetVertices() do
+				local q = em:GetPosition(v)
+				lo, hi = lo:Min(q), hi:Max(q)
+			end
+			table.insert(pcs, { em = em, scale = p.Size / (hi - lo), cf = frame:ToObjectSpace(p.CFrame), origin = (lo + hi) / 2 })
+		end
+		table.insert(out, { name = g.name, pieces = pcs })
+	end
+	return out
+end
+
+function VK.parkedCar(name, ids)
+	local src = game:GetService("ReplicatedStorage"):WaitForChild("Vehicles"):WaitForChild(VK.PARKED[name])
+	local groups = parkedGroups(src)
+	local pcs = parkedPieces(src, groups)
+	local boxes, answer = VK.saveMeshes(name, pcs, ids ~= nil)
+	for _, g in pcs do
+		for _, pc in g.pieces do
+			pc.em:Destroy()
+		end
+	end
+	if not ids then
+		local made = {}
+		for _, g in groups do
+			table.insert(made, `{g.name}: {#g.parts} pieces, {boxes[g.name].triangles} triangles`)
+		end
+		return `{name}.glb: {answer}\n` .. table.concat(made, "\n")
+	end
+	local AS = game:GetService("AssetService")
+	local frame = src:GetPivot()
+	local m = src:Clone()
+	local merged = {}
+	for _, g in groups do
+		for _, p in g.parts do
+			merged[string.sub(p:GetFullName(), #src:GetFullName() + 2)] = true
+		end
+	end
+	for _, d in m:GetDescendants() do
+		if d.Parent and merged[string.sub(d:GetFullName(), #m:GetFullName() + 2)] and d:IsA("BasePart") then
+			d:Destroy()
+		end
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("LuaSourceContainer") or d:IsA("Seat") or d:IsA("VehicleSeat") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanTouch = false
+		end
+	end
+	for _, d in m:WaitForChild("Body"):GetChildren() do
+		if d:IsA("Model") and #d:GetChildren() == 0 then
+			d:Destroy() -- a door whose pieces were all merged
+		end
+	end
+	for _, g in groups do
+		local id = assert(ids[g.name], `no uploaded mesh for {g.name}`)
+		local rep = g.parts[1]
+		local box = boxes[g.name]
+		local mp = prop(AS:CreateMeshPartAsync(Content.fromUri(id), { CollisionFidelity = Enum.CollisionFidelity.Box }))
+		mp.Name = g.name
+		mp.Material = rep.Material
+		mp.MaterialVariant = rep.MaterialVariant
+		mp.Color = rep.Color
+		mp.Transparency = rep.Transparency
+		mp.Reflectance = rep.Reflectance
+		mp.CastShadow = rep.CastShadow
+		mp.Size = box.size
+		mp.CFrame = frame * CFrame.new(box.centre)
+		for k, v in rep:GetAttributes() do
+			mp:SetAttribute(k, v)
+		end
+		mp:SetAttribute("Merged", #g.parts)
+		mp.Parent = m.Body
+	end
+	m.Name = name
+	m:SetAttribute("ParkedOf", VK.PARKED[name])
+	return m
 end
 
 -- Saves the base models into the asset store (A = ServerStorage.GrindLineAssets).

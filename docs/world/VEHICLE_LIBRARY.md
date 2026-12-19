@@ -886,6 +886,23 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   site uses these two, through `VehicleKit`, with a colour picked per spot. Collision & Recovery
   is the first to switch: its 4 sedans and 2 SUVs move to the new names when the Motor Row
   session reruns its yard.
+- **Blocked, 2026-12-18: the traffic cars' meshes can't be read.** Merging means reading each
+  piece's mesh in Studio (`AssetService:CreateEditableMeshAsync`), and Roblox only lets scripts
+  read meshes the game's owner has rights to. The traffic cars came from another creator:
+  - **the Sedan:** 13 of its 40 meshes can't be read, among them all 7 paint panels and the tyres;
+  - **the SUV:** none of its 46 meshes can be read.
+  No Studio setting changes this, and copying another creator's meshes into new uploads isn't an
+  option. `VK.parkedCar` is written and ready (it merges by look: one `Paint` part, one `Glass`
+  part and so on), and works for any car whose meshes the game's owner has rights to. Nothing was
+  built or uploaded.
+- **Your choices** (for your decision):
+  1. **Our own sedan and SUV** for the library, made like the other library vehicles (Studio's
+     generator, with paint masks), then merged. The best saving, but a new look: pictures for your
+     approval first. Traffic could later use them too, with your approval.
+  2. **Lighter copies of the traffic cars:** the same pieces with their 48 to 54 welds removed
+     (parked cars are anchored), and the Sedan's readable pieces merged (glass, mirrors, interior).
+     About half the instances; draw calls drop only on the Sedan (about 39 to 32), not on the SUV.
+  3. **Leave the traffic copies** on the lots as they are.
 
 **Before-and-after measurements (asked for 2026-12-18).**
 - **When:**
