@@ -21,7 +21,7 @@ Pictures (drawn by `tools/westbridge-plan/enterprise-center.luau`; run
 |---|---|---|
 | 1 | **The name** | Keep "Westbridge Enterprise Center" |
 | 2 | **The concept** (picture 28): a limestone podium, a glass tower between limestone fins, and a lantern crown with a bronze spire. 150 high with a spire to 190, the size the greybox approved | Approve |
-| 3 | **A turning circle at the boulevard's end** (picture 29, section 3). This changes the approved greybox: the boulevard now runs into the forecourt with nowhere for a car to turn | Approve |
+| 3 | **A turning circle at the boulevard's end, 56 across** (picture 29, section 3). This changes the approved greybox: the boulevard now runs into the forecourt with nowhere for a car to turn. Checked on disk (2026-12-19): the game's van needs 54.6 to turn round, so the boulevard's kerbs flare out 4 each side over its last 16 studs. As first drawn, 48 across, the van ran 2.3 over the kerb | Approve |
 | 4 | **The hotel's west wall moves from x 60 to x 72** so the walk on the Center's east side is 17 wide like the west one. The hotel isn't designed yet; it keeps 113 of its 125 width | Approve |
 | 5 | **Desk 4 overlaps site 25** (business services: registrar, business bank, co-working). Business Development has no session, so this is your call | Registration and licensing here, where `Config/CareerCenters` already puts them; site 25 keeps the business bank and co-working |
 
@@ -59,15 +59,30 @@ the forecourt paved with Bridge Square's warm pavers.
 
 ## 3. The site
 
-**The turning circle.** It is centred at (0, −1,192), in the boulevard's last 48 studs.
-- The asphalt's outer radius is 24, the boulevard's half width, so the circle is as wide as the
-  boulevard and its kerbs don't move.
-- Its sidewalk runs to radius 30, the line of the boulevard's own sidewalks.
+**The turning circle.** It is centred at (0, −1,188), at the boulevard's end.
+- The asphalt's outer radius is 28. The boulevard's kerbs (x ±24) flare out to ±28 between
+  z −1,150 and −1,166, so the game's van can turn round (below). The circle's north edge stays at
+  z −1,216, the forecourt's kerb.
+- Its sidewalk flares the same way, from the boulevard's ±30 to radius 34.
 - The island has radius 10, low beds, and a low limestone and bronze monument (16 × 2).
 - Traffic comes in northbound on the east side, goes round anticlockwise seen from above, and
   leaves southbound on the west side.
-- The median now ends at z −1,166.
+- The bike lanes end at z −1,166, before the flare; the median ends at z −1,158.
 - It is for cars and vans. Box trucks use North Avenue.
+
+**Turning round, checked on disk** (`tools/westbridge-plan/enterprise-circle-check.luau`: each
+vehicle's own size and steering, driven half way round at the lock that keeps it farthest from both
+kerbs):
+
+| Vehicle | Body's widest swing | Room to the outer kerb (28) | Inner wheel | Room to the island (10) |
+|---|---|---|---|---|
+| Sedan (planned, 16.0 × 6.2) | 23.9 | 4.1 | 14.1 | 4.1 |
+| SUV (planned, 16.6 × 6.6) | 24.2 | 3.8 | 13.8 | 3.8 |
+| Van (19.7 × 8.7) | 26.3 | 1.7 | 12.5 | 2.5 |
+| Van as built (19.9 × 8.7) | 25.9 | 2.1 | 12.0 | 2.0 |
+
+As first drawn (outer radius 24, centre z −1,192), the sedan kept 1.9 and the SUV 0.5, and the van
+ran 2.3 over the kerb (1.9 as built). The van needs an outer radius of 27.3.
 
 **Drop-off.** Cars stop at the forecourt kerb on the circle's north side. The two places either
 side of the kerb ramp (x 0) are accessible.
@@ -187,7 +202,8 @@ opens it by changing its status in `Config/CareerCenters`.
 ## 8. The checks
 
 **Before building (on disk):**
-- the car, SUV and van turning round the circle against its 24 outer and 10 island radii;
+- the car, SUV and van turning round the circle against its 28 outer and 10 island radii (done
+  2026-12-19, section 3; the first drawing's 24 was too tight for the van);
 - the van pulling into and out of the lay-by;
 - the step-free route from the drop-off to every desk;
 - the view from the bridge.

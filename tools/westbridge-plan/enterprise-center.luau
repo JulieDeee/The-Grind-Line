@@ -318,32 +318,34 @@ do
 	p.label(128, -1270, "hotel and event venue, later", 10, 'fill="' .. C.grey .. '"')
 	p.label(128, -1258, "(its west wall moves to x 72)", 10, 'fill="' .. C.grey .. '"')
 
-	-- the boulevard and the turning circle (outer radius 24 = the boulevard's half width)
-	p.rect(-30, -1192, 30, -1150, C.walk)
-	p.circle(0, -1192, 30, C.walk)
-	p.rect(-24, -1192, 24, -1150, C.asphalt)
-	p.circle(0, -1192, 24, C.asphalt)
-	p.rect(-24, -1178, -20, -1150, C.bike) p.rect(20, -1178, 24, -1150, C.bike)
-	p.rect(-3, -1166, 3, -1150, C.lawn)
-	p.circle(0, -1192, 10, C.lawn, 'stroke="' .. C.lime .. '" stroke-width="3"')
-	p.rect(-8, -1193, 8, -1191, C.lime, 'stroke="' .. C.bronze .. '" stroke-width="1"')
-	p.label(0, -1186, "monument", 9)
-	p.arc(0, -1192, 17, 20, 160, "#ffffff", 1.4, 'stroke-dasharray="6 5"')
-	p.arc(0, -1192, 17, 200, 340, "#ffffff", 1.4, 'stroke-dasharray="6 5"')
+	-- the boulevard and the turning circle. (2026-12-19) Outer radius 28, centred at (0, -1188): the
+	-- game's van needs 27.3 to turn round (enterprise-circle-check.luau; it overran the drawn 24 by
+	-- 2.3). The kerbs flare out 4 over the last 16 studs; the north kerb stays at z -1216
+	p.poly({ { -30, -1150 }, { 30, -1150 }, { 34, -1166 }, { 34, -1188 }, { -34, -1188 }, { -34, -1166 } }, C.walk)
+	p.circle(0, -1188, 34, C.walk)
+	p.poly({ { -24, -1150 }, { 24, -1150 }, { 28, -1166 }, { 28, -1188 }, { -28, -1188 }, { -28, -1166 } }, C.asphalt)
+	p.circle(0, -1188, 28, C.asphalt)
+	p.rect(-24, -1166, -20, -1150, C.bike) p.rect(20, -1166, 24, -1150, C.bike)
+	p.rect(-3, -1158, 3, -1150, C.lawn)
+	p.circle(0, -1188, 10, C.lawn, 'stroke="' .. C.lime .. '" stroke-width="3"')
+	p.rect(-8, -1189, 8, -1187, C.lime, 'stroke="' .. C.bronze .. '" stroke-width="1"')
+	p.label(0, -1182, "monument", 9)
+	p.arc(0, -1188, 19, 20, 160, "#ffffff", 1.4, 'stroke-dasharray="6 5"')
+	p.arc(0, -1188, 19, 200, 340, "#ffffff", 1.4, 'stroke-dasharray="6 5"')
 	-- direction arrows: in on the east (northbound), round anticlockwise as seen from above, out on the west
 	p.line({ { 12, -1152 }, { 12, -1172 } }, "#ffffff", 2, 'marker-end="url(#ah)"')
 	p.line({ { -12, -1172 }, { -12, -1152 } }, "#ffffff", 2, 'marker-end="url(#ah)"')
 	s.add('<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/></marker></defs>')
 	-- drop-off at the forecourt kerb: two accessible places either side of the kerb ramp
-	p.arc(0, -1192, 20.5, 245, 263, C.access, 7 * 2.8, 'opacity="0.55"')
-	p.arc(0, -1192, 20.5, 277, 295, C.access, 7 * 2.8, 'opacity="0.55"')
+	p.arc(0, -1188, 24.5, 248, 264, C.access, 7 * 2.8, 'opacity="0.55"')
+	p.arc(0, -1188, 24.5, 276, 292, C.access, 7 * 2.8, 'opacity="0.55"')
 	p.rect(-2.5, -1217, 2.5, -1213.5, "#f2c230")
 	p.label(-44, -1205, "drop-off: 2 accessible places", 10, 'fill="' .. C.access .. '"')
 	p.label(-44, -1198, "and a kerb ramp (yellow)", 10, 'fill="' .. C.access .. '"')
 	p.label(0, -1158, "Westbridge Boulevard", 12, 'fill="#ffffff" stroke="#3a3d41" font-style="italic"')
-	p.label(50, -1196, "turning circle", 11, 'font-weight="700"')
-	p.label(50, -1189, "cars and vans; trucks", 10, 'fill="' .. C.grey .. '"')
-	p.label(50, -1183, "use North Avenue", 10, 'fill="' .. C.grey .. '"')
+	p.label(58, -1196, "turning circle", 11, 'font-weight="700"')
+	p.label(58, -1189, "cars and vans; trucks", 10, 'fill="' .. C.grey .. '"')
+	p.label(58, -1183, "use North Avenue", 10, 'fill="' .. C.grey .. '"')
 
 	-- the forecourt, side walks and the building
 	p.rect(-60, -1240, 60, -1215, C.paving)
@@ -382,8 +384,9 @@ do
 		"The boulevard ends in a turning circle",
 		"round a low monument. Today it runs into",
 		"the forecourt with no way for a car to turn.",
-		"The circle is as wide as the boulevard (48),",
-		"so its kerbs don't move.",
+		"The circle is 56 across: the kerbs flare out",
+		"4 each side, so the game's van can turn",
+		"round (it needs 54.6; checked on disk).",
 		"",
 		"Drop-off at the forecourt kerb, the two",
 		"places nearest the kerb ramp accessible.",
