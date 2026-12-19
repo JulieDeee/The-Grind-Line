@@ -251,6 +251,27 @@ local function groundAt(x: number, z: number): number
 	return if hit then hit.Position.Y else 0
 end
 
+-- (Level 11) The job a job works like (Config/Jobs `like`): how its sites are found and its
+-- special rules. Maplewood's jobs work like themselves.
+local function worksLike(jobId: string): string
+	local def = Jobs[jobId]
+	return if def and def.like then def.like else jobId
+end
+
+-- Every customer and job of theirs that works like `base`: Maplewood's own job, and Westbridge's
+-- commercial versions of it.
+local function customersFor(base: string): { { npc: NPCs.NPCDef, jobId: string } }
+	local out = {}
+	for _, npc in NPCs do
+		for _, jobId in npc.jobs do
+			if worksLike(jobId) == base then
+				table.insert(out, { npc = npc, jobId = jobId })
+			end
+		end
+	end
+	return out
+end
+
 -- Window cleaning --------------------------------------------------------------------------------
 
 -- The building a customer's windows are on: a house (by its Address) or one in Config/Windows.
@@ -353,7 +374,7 @@ end
 -- the building's entrance, else its middle.
 local function frontOf(building: Instance, address: string): Vector3
 	for _, site in sites do
-		if site.address == address and site.jobType ~= "WindowCleaning" and site.parts[1] then
+		if site.address == address and worksLike(site.jobType) ~= "WindowCleaning" and site.parts[1] then
 			return site.parts[1].Position
 		end
 	end
@@ -372,10 +393,11 @@ end
 -- A window cleaning site for each customer who wants one: a marker on the ground in front of the
 -- building's front window (the pin and the arrival point), and the panes to clean.
 local function addWindowSites(markers: Folder)
-	for _, npc in NPCs do
-		local key = `{npc.address}|WindowCleaning`
+	for _, entry in customersFor("WindowCleaning") do
+		local npc, jobId = entry.npc, entry.jobId
+		local key = `{npc.address}|{jobId}`
 		local building = buildingFor(npc.address)
-		if not table.find(npc.jobs, "WindowCleaning") or siteByAddress[key] or not building then
+		if siteByAddress[key] or not building then
 			continue
 		end
 		local panes = windowPanes(building)
@@ -396,10 +418,10 @@ local function addWindowSites(markers: Folder)
 		marker.Size = Vector3.new(4, 0.2, 4)
 		marker.Position = panes[1].stand
 		marker.Parent = markers
-		local id = `{npc.address}:WindowCleaning`
+		local id = `{npc.address}:{jobId}`
 		sites[id] = {
 			id = id,
-			jobType = "WindowCleaning",
+			jobType = jobId,
 			address = npc.address,
 			property = npc.address,
 			parts = { marker },
@@ -524,9 +546,10 @@ end
 -- mowing site's parts), elsewhere invisible markers over the place's areas. Either way with the
 -- piles the leaves go to.
 local function addLeafSites(markers: Folder)
-	for _, npc in NPCs do
-		local key = `{npc.address}|LeafBlowing`
-		if not table.find(npc.jobs, "LeafBlowing") or siteByAddress[key] then
+	for _, entry in customersFor("LeafBlowing") do
+		local npc, jobId = entry.npc, entry.jobId
+		local key = `{npc.address}|{jobId}`
+		if siteByAddress[key] then
 			continue
 		end
 		local parts: { BasePart } = {}
@@ -574,10 +597,10 @@ local function addLeafSites(markers: Folder)
 				table.insert(piles, Vector3.new(pile[1], top, pile[2]))
 			end
 		end
-		local id = `{npc.address}:LeafBlowing`
+		local id = `{npc.address}:{jobId}`
 		sites[id] = {
 			id = id,
-			jobType = "LeafBlowing",
+			jobType = jobId,
 			address = npc.address,
 			property = property,
 			parts = parts,
@@ -629,10 +652,11 @@ end
 -- at the floor's height. The floor is its own work area (`property`), inside the customer's place
 -- (`around`), so the people there still keep clear of it.
 local function addFloorSites(markers: Folder)
-	for _, npc in NPCs do
+	for _, entry in customersFor("FloorSweeping") do
+		local npc, jobId = entry.npc, entry.jobId
 		local place = Floors.PLACES[npc.address]
-		local key = `{npc.address}|FloorSweeping`
-		if not (place and table.find(npc.jobs, "FloorSweeping")) or siteByAddress[key] then
+		local key = `{npc.address}|{jobId}`
+		if not place or siteByAddress[key] then
 			continue
 		end
 		local parts: { BasePart } = {}
@@ -649,10 +673,10 @@ local function addFloorSites(markers: Folder)
 			marker.Parent = markers
 			table.insert(parts, marker)
 		end
-		local id = `{npc.address}:FloorSweeping`
+		local id = `{npc.address}:{jobId}`
 		sites[id] = {
 			id = id,
-			jobType = "FloorSweeping",
+			jobType = jobId,
 			address = npc.address,
 			property = Floors.property(npc.address),
 			around = npc.address,
@@ -669,10 +693,11 @@ end
 -- markers there. Each place is its own work area (Mrs. Foster's park paths and playground are two),
 -- so it doesn't hold the leaf blowing, mowing or washing there; the first free one is offered.
 local function addGroundsSites(markers: Folder)
-	for _, npc in NPCs do
+	for _, entry in customersFor("GroundsCleanup") do
+		local npc, jobId = entry.npc, entry.jobId
 		local places = Grounds.PLACES[npc.address]
-		local key = `{npc.address}|GroundsCleanup`
-		if not (places and table.find(npc.jobs, "GroundsCleanup")) or siteByAddress[key] then
+		local key = `{npc.address}|{jobId}`
+		if not places or siteByAddress[key] then
 			continue
 		end
 		local ids = {}
@@ -691,10 +716,10 @@ local function addGroundsSites(markers: Folder)
 				marker.Parent = markers
 				table.insert(parts, marker)
 			end
-			local id = `{npc.address}:GroundsCleanup:{n}`
+			local id = `{npc.address}:{jobId}:{n}`
 			sites[id] = {
 				id = id,
-				jobType = "GroundsCleanup",
+				jobType = jobId,
 				address = npc.address,
 				property = place.name,
 				coverage = place.coverage,
@@ -744,9 +769,10 @@ end
 local function addWashSites(markers: Folder)
 	local map = Workspace:FindFirstChild("Map")
 	local houses = map and map:FindFirstChild("Houses")
-	for _, npc in NPCs do
-		local key = `{npc.address}|PressureWashing`
-		if not table.find(npc.jobs, "PressureWashing") or siteByAddress[key] then
+	for _, entry in customersFor("PressureWashing") do
+		local npc, jobId = entry.npc, entry.jobId
+		local key = `{npc.address}|{jobId}`
+		if siteByAddress[key] then
 			continue
 		end
 		local parts: { BasePart } = {}
@@ -785,10 +811,10 @@ local function addWashSites(markers: Folder)
 		if #parts == 0 then
 			continue
 		end
-		local id = `{npc.address}:PressureWashing`
+		local id = `{npc.address}:{jobId}`
 		sites[id] = {
 			id = id,
-			jobType = "PressureWashing",
+			jobType = jobId,
 			address = npc.address,
 			property = property,
 			parts = parts,
@@ -1502,12 +1528,12 @@ end
 local function startWork(job: Job, site: Site)
 	local def = Jobs[job.jobId]
 	job.phase = "Working"
-	if job.jobId == "LeafBlowing" then
+	if worksLike(job.jobId) == "LeafBlowing" then
 		-- Leaf blowing's minimum depends on the place: a shop sidewalk has far fewer leaves than a
 		-- house lawn (Config/Leaves). The job's own minSeconds is the smallest of them.
 		local place = Leaves.PLACES[site.address]
 		job.minSeconds = if place then place.minSeconds else Leaves.HOUSE_MIN_SECONDS
-	elseif job.jobId == "GroundsCleanup" then
+	elseif worksLike(job.jobId) == "GroundsCleanup" then
 		-- Grounds cleanup's too: the playground has far less litter than the park's paths (Config/Grounds).
 		job.minSeconds = site.minSeconds
 	end

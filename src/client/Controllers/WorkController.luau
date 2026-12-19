@@ -1045,7 +1045,9 @@ local function makeSpot(w: Work, index: number): Instance?
 			index,
 			Images.FloorDust,
 			1.9,
-			if w.jobId == "FloorSweeping" then Color3.fromRGB(70, 66, 62) else nil
+			if (Jobs[w.jobId] and Jobs[w.jobId].like or w.jobId) == "FloorSweeping"
+				then Color3.fromRGB(70, 66, 62)
+				else nil
 		)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)

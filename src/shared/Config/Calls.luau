@@ -38,6 +38,13 @@ export type CallInfo = {
 	pack: { string }?,
 	-- (Milestone 7A) A delivery route: how many packages (its pay goes by this, DogWalks.terms).
 	packages: number?,
+	-- (D2, Level 11) Dollars of travel allowance this call pays, paid with the job on completion
+	-- only: getting there from Maplewood (approved rule: $6 per 100 studs of road at bicycle speed).
+	-- Nil for a job in Maplewood. A delivery's own leg is paid as work time, not travel.
+	travel: number?,
+	-- (D2, Level 11) The one-time first-job bonus for a new customer, if this call carries it. Paid
+	-- with the job on completion only, once per customer ever.
+	newCustomer: { cash: number, xp: number }?,
 }
 
 export type CallState = {
@@ -66,15 +73,39 @@ function Calls.familyOf(jobId: string): string
 	return Calls.FAMILIES[jobId] or jobId
 end
 
+-- (Level 11, Julie 2026-12-19: Westbridge must not feel like a delivery simulator) From this
+-- level on, while other work is on offer, every delivery together (single orders and routes,
+-- Maplewood's and Westbridge's) gets at most this share of the job-first pick. Each delivery job
+-- keeps its equal part of that share. Below it nothing changes: Maplewood's calls are as approved
+-- (deliveries 20–33% of them from Level 2, measured from the roster).
+-- Preferred Work and course focus still lean to deliveries: they narrow the offers first, and
+-- when every offer left is a delivery nothing is scaled.
+Calls.DELIVERY_SHARE_MAX = 0.3
+Calls.DELIVERY_CAP_FROM_LEVEL = 11
+
+-- Is this job a delivery (Config/Jobs: its first step goes to a door or counter)?
+function Calls.isDelivery(job: any): boolean
+	local first = type(job) == "table" and type(job.steps) == "table" and job.steps[1]
+	return type(first) == "table" and first.route == "Delivery"
+end
+
+-- The delivery cap for a player at this level, or nil below DELIVERY_CAP_FROM_LEVEL.
+function Calls.deliveryShareFor(level: number): number?
+	return if level >= Calls.DELIVERY_CAP_FROM_LEVEL then Calls.DELIVERY_SHARE_MAX else nil
+end
+
 -- Job-first: picks a job type, then a customer who wants it. Job types offered in the last two
 -- calls (`recentJobs`, newest first) get a smaller chance when there are others; the last caller is
 -- skipped when another customer wants the same job, and a job only the last caller wants is skipped
 -- when there are other jobs (so nobody calls twice in a row while someone else could call). `random()` returns a number in [0, 1).
+-- (Level 11) `cap`, if given: every job `cap.isDelivery` says is a delivery shares at most
+-- `cap.share` of the pick while anything else has a chance (Calls.deliveryShareFor).
 function Calls.pickOffer(
 	offers: { Offer },
 	recentJobs: { string },
 	lastCallerId: string?,
-	random: () -> number
+	random: () -> number,
+	cap: { share: number, isDelivery: (jobId: string) -> boolean }?
 ): Offer?
 	if #offers == 0 then
 		return nil
@@ -129,6 +160,27 @@ function Calls.pickOffer(
 		end
 		weights[i] = w
 		total += w
+	end
+	if cap then
+		local delivery, other = 0, 0
+		for i, jobId in jobIds do
+			if cap.isDelivery(jobId) then
+				delivery += weights[i]
+			else
+				other += weights[i]
+			end
+		end
+		if delivery > 0 and other > 0 and delivery / (delivery + other) > cap.share then
+			-- scale the deliveries down so they hold exactly `share` of the total
+			local scale = cap.share * other / ((1 - cap.share) * delivery)
+			total = other
+			for i, jobId in jobIds do
+				if cap.isDelivery(jobId) then
+					weights[i] *= scale
+					total += weights[i]
+				end
+			end
+		end
 	end
 	local roll = random() * total
 	local chosen = jobIds[#jobIds]

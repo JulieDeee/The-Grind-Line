@@ -24,6 +24,9 @@ export type Sender = {
 	name: string,
 	npc: string?, -- Config/NPCs id: who writes for it (and their portrait)
 	place: string?, -- the Main Street shop (Workspace.MainStreet child), for Directions
+	-- (D5, Level 11) the shop's instance from Workspace, for Directions to a shop outside Main
+	-- Street, e.g. { "Westbridge", "CommercePark", "Keystone" }. Without it: MainStreet[place].
+	path: { string }?,
 }
 
 export type Place = {
@@ -108,9 +111,16 @@ Messages.PLACES = {
 Messages.BUTTONS =
 	{ OpenApp = true, Directions = true, Product = true, Contact = true } :: { [string]: boolean }
 
--- Apps a button may open.
-Messages.BUTTON_APPS =
-	{ Shopping = true, Community = true, Contacts = true, Garage = true, Skills = true } :: { [string]: boolean }
+-- Apps a button may open. (D5, Level 11) Bank (shown as the Wallet) and Home too.
+Messages.BUTTON_APPS = {
+	Shopping = true,
+	Community = true,
+	Contacts = true,
+	Garage = true,
+	Skills = true,
+	Bank = true,
+	Home = true,
+} :: { [string]: boolean }
 
 -- Retention: saved messages, newest first. Past CAP, the oldest routine message goes first
 -- (thank-yous, shop news, community); introductions (`keep`) go only if nothing else can.

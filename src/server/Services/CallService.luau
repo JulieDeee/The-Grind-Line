@@ -262,9 +262,19 @@ local function offerNext(player: Player, s: State)
 	local course = courseId and QualConfig.courseById[courseId]
 	local focus, share = Calls.focusFor(course and course.skill, s.preferred)
 	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share)
+	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
+	local deliveryShare = Calls.deliveryShareFor(ProgressionService.getLevel(player))
+	local cap = if deliveryShare
+		then {
+			share = deliveryShare,
+			isDelivery = function(jobId: string): boolean
+				return Calls.isDelivery(Jobs[jobId])
+			end,
+		}
+		else nil
 	local pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
 		return rng:NextNumber()
-	end)
+	end, cap)
 	if not pick then
 		s.nextAt = os.clock() + Calls.IDLE_GAP_SECONDS
 		return

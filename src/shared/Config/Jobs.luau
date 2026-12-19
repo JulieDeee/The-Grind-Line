@@ -138,6 +138,11 @@ export type PackSize = {
 
 export type JobDef = {
 	id: string,
+	-- (Level 11) The Maplewood job this one works like, e.g. "WindowCleaning" for a commercial
+	-- storefront's windows: its sites are found the same way (Config/Windows, Leaves, Floors,
+	-- Grounds) and its special rules apply. Its own id keeps its own name, pay, XP and call.
+	-- Nil: it is its own kind of job.
+	like: string?,
 	displayName: string,
 	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
 	work: string,
