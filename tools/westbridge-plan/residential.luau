@@ -819,6 +819,7 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 		if r.name then
 			local cx, cz = (r[1] + r[3]) / 2, (r[2] + r[4]) / 2
 			local labelZ = if r.lz then r[2] + r.lz else cz
+			if r.lx then cx = r[1] + r.lx end
 			v.label(cx, labelZ - (if r.size == false then 0 else 4.2 / k * 3), r.name, 9.5, 'fill="' .. C.ink .. '" font-weight="600"')
 			if r.size ~= false then
 				v.label(cx, labelZ + 3.6 / k * 3, string.format("%g × %g", r[3] - r[1], r[4] - r[2]), 8.5, 'fill="' .. C.grey .. '"')
@@ -840,7 +841,7 @@ local TH1 = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 18, 12, name = "Living room" }, { 1, 12, 5, 20.2, name = "Hall", size = false, lz = 2 },
+				{ 1, 1, 18, 12, name = "Living room", lx = 3.9, lz = 6.5 }, { 1, 12, 5, 20.2, name = "Hall", size = false, lz = 2 },
 				{ 5.1, 12.4, 10.4, 16, name = "WC", size = false }, { 10.6, 12.4, 14, 16, kind = "core" },
 				{ 5, 16.2, 14, 19.8, kind = "stair", axis = "x" }, { 14, 12.4, 18, 19.8, kind = "stair", treads = false },
 				{ 1, 20.2, 18, 29, name = "Kitchen and dining" },
@@ -849,7 +850,7 @@ local TH1 = {
 			doors = { { 3.3, 6.9, wall = "front" }, { 12.1, 15.7, wall = "back" } },
 			innerDoors = { { 12.5, 15.5, x = 5 } },
 			spots = {
-				{ 7.4, 1.2, 18, 4.8, name = "sofa" }, { 10.0, 10.3, 15.4, 11.9, name = "TV" }, { 10.7, 5.8, 14.7, 8.6, name = "table" },
+				{ 7.4, 1.2, 18.0, 6.4, name = "sofa" }, { 8.7, 9.8, 16.7, 11.9, name = "TV" }, { 10.2, 6.6, 15.2, 9.6, name = "table" },
 				{ 12.6, 20.7, 17.6, 24.9, name = "dining" }, { 1.0, 25.8, 8.6, 29, name = "kitchen" }, { 8.0, 20.2, 11.0, 23.2, name = "fridge" },
 			},
 		},
@@ -904,8 +905,8 @@ local SH1 = {
 			doors = { { 14.3, 17.7, wall = "front" }, { 7.6, 11.0, wall = "back" } },
 			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 6, 9, x = 19.8 }, { 14.6, 17.6, x = 19.8 } },
 			spots = {
-				{ 1.2, 1.6, 4.8, 12.2, name = "sofa" }, { 10.2, 3.0, 11.8, 10.0, name = "TV" }, { 5.6, 5.0, 8.6, 9.0, name = "table" },
-				{ 22.3, 1.2, 31, 13.9, name = "bed" }, { 2.6, 12.8, 7.6, 16.6, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
+				{ 1.2, 2.2, 6.4, 12.8, name = "sofa" }, { 9.7, 4.8, 11.8, 12.8, name = "TV" },
+				{ 22.5, 1.2, 31, 13.9, name = "bed" }, { 1.0, 13.2, 6.0, 17.0, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
 				{ 9.0, 14.0, 12.0, 17.0, name = "fridge" },
 			},
 		},
@@ -922,7 +923,7 @@ local SH1 = {
 				{ 4, 10, wall = "left" }, { 17, 20, wall = "left" }, { 4, 10, wall = "right" }, { 16, 20, wall = "right" },
 			},
 			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 1.3, 4.3, x = 19.8 }, { 17.6, 20.6, x = 12.2 }, { 14.6, 17.6, x = 19.8 } },
-			spots = { { 1.0, 1.2, 9.7, 13.9, name = "bed" }, { 22.3, 1.2, 31, 13.9, name = "bed" }, { 21.0, 19.6, 28.0, 23, name = "desk" } },
+			spots = { { 1.0, 1.2, 9.5, 13.9, name = "bed" }, { 22.5, 1.2, 31, 13.9, name = "bed" }, { 21.0, 19.6, 28.0, 23, name = "desk" } },
 		},
 	},
 }
@@ -954,7 +955,7 @@ local AP1 = {
 				{ 24, 36, z = 15.8, open = true }, { 16.9, 19.9, x = 14.2 }, { 15.0, 18.0, z = 21.6 }, { 19.2, 22.2, z = 21.6 }, { 23.6, 26.6, z = 21.6 },
 			},
 			spots = {
-				{ 1.6, 1.2, 12.2, 4.8, name = "sofa" }, { 4.9, 6.2, 8.9, 9.0, name = "table" }, { 4.2, 14.0, 9.6, 15.6, name = "TV" },
+				{ 1.6, 1.2, 12.2, 6.4, name = "sofa" }, { 4.4, 6.6, 9.4, 9.6, name = "table" }, { 2.9, 13.5, 10.9, 15.6, name = "TV" },
 				{ 24.0, 5.5, 29.0, 10.5, name = "dining" }, { 32.8, 2.0, 36.0, 15.0, name = "kitchen" },
 				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 22.8, 18.4, 26.0, name = "laundry" },
 			},
@@ -982,7 +983,7 @@ local AP2 = {
 				{ 24, 35, z = 16.8, open = true }, { 17.9, 20.9, x = 14.2 }, { 15.0, 18.0, z = 22.6 }, { 19.2, 22.2, z = 22.6 }, { 23.4, 26.4, z = 22.6 },
 			},
 			spots = {
-				{ 1.6, 1.2, 12.2, 4.8, name = "sofa" }, { 4.9, 6.6, 8.9, 9.4, name = "table" }, { 4.2, 15.0, 9.6, 16.6, name = "TV" },
+				{ 1.6, 1.2, 12.2, 6.4, name = "sofa" }, { 4.4, 6.6, 9.4, 9.6, name = "table" }, { 2.9, 14.5, 10.9, 16.6, name = "TV" },
 				{ 23.0, 5.5, 28.0, 10.5, name = "dining" }, { 31.8, 2.0, 35.0, 16.0, name = "kitchen" },
 				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 23.8, 18.4, 27.0, name = "laundry" },
 			},
