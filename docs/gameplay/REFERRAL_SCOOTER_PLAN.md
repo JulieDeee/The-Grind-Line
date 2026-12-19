@@ -87,6 +87,7 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 | P10 | **A welcome gift for the invited friend** | **None at launch**, to keep the economy as it is. The friend sees a "You joined with [display name]" welcome. (Roblox suggests rewarding both sides; Julie can add one later) |
 | P11 | **What's saved** | Each invited player's own record notes that they came through a referral and whether it has counted. The inviter's record holds only their count. Both records are keyed by the player's own user id, so the right-to-be-forgotten tool works |
 | P12 | **The invite message and banner** (Marketing & Monetization) | Banner: "Invite 10 friends, ride free: earn the Electric Scooter". Friend's notification: "{displayName} wants you to start your grind in {experienceName}!" (wording for Julie's approval) |
+| P14 | **Choosing a colour in the Garage** | **Colour swatches** (included in the 3 days). Previewing each colour live on the 3D model adds half a day for Department 12 |
 | P13 | **Measuring it** | Count invites sent, friends who join, friends who reach Level 4, and scooters earned (Roblox's analytics), so Julie can see whether it works |
 
 **Effects of the confirmed decisions, for Julie's awareness (not proposals to change them):**
@@ -105,7 +106,7 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 |---|---|---|---|
 | **03 Transportation & Logistics** | The scooter spec. The model in the vehicle library: deck, stem, handlebar, two wheels, lights and paintable surfaces, kept light. The `Config/Vehicles` entry ("Carried", standing rider, speed 28, limit 32). Standing ride and stopped poses, and an electric hum. Fit checks: parking, doors, ramps, the phone's controls | Julie's approval of P5–P8 and the pictures | **5 working days** (spec ½; model 2; ride, poses and sound 1½; checks 1) |
 | **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only (what it must do is below the table). Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id | **5 working days** (spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½) |
-| **12 UI/UX & Phone** | Garage: the locked card with progress, then the owned scooter and its colours. Shopping: "Referral reward · not for sale" with an Invite button. People: the Invite button using the approved message. The "Scooter earned" card and the friend's welcome card. Every screen on phones | Gameplay's field names; Marketing's wording; T&L's pictures | **3 working days** |
+| **12 UI/UX & Phone** | Garage: the locked card with progress, then the owned scooter and its colours. Shopping: "Referral reward · not for sale" with an Invite button. People: the Invite button using the approved message. The "Scooter earned" card and the friend's welcome card. Every screen on phones | Gameplay's field names; Marketing's wording; T&L's pictures | **3 working days** (3½ with a live colour preview, P14; Department 12's estimate, 2026-12-19) |
 | **Marketing & Monetization** (no session; message below) | Banner text and image. The notification string. The store page's mention. Launch posts. A check that nothing suggests the scooter can be bought. The analytics funnel (P13) with Gameplay | Julie's approval of P12 | **2 working days**, plus about 30 minutes of Julie's Creator Hub steps |
 | **09 Quality Assurance** | The test plan. A Studio pass with the test switch. A two-player pass in Grind Line Test, covering every phone screen state. A retest after fixes. The first real referral checked on launch day | Everything above; movement validation, for the speed-limit check | **3½ working days** (plan ½; Studio 1; Grind Line Test 1; retest ½; launch day ½; QA's estimate, 2026-12-19) |
 | **00 Executive Development** | Coordination, Studio turns, saves, the publication with the switch on at launch, and the roadmap | — | **1 working day** spread across the work |
@@ -119,6 +120,15 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
    be reached quickly.
 
 It works in Grind Line Test only, never in the live game.
+
+**What Gameplay's field names must cover** (Department 12, 2026-12-19):
+- the player's referral count, and the goal (10);
+- whether the scooter is earned;
+- the chosen colour, saved by the server (the phone only asks for a change);
+- the invited friend's "joined with" display name;
+- a way to mark the Shopping item as a reward with no price. `Config/Items` has no such field
+  today, and the phone must never show a price for it. Gameplay and Department 12 agree who adds
+  it.
 
 **Total:** about **19½ working days** of work. With work running side by side, it's about
 **3 weeks** from start to Julie's final approval.
