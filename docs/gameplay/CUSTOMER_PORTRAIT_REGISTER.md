@@ -9,21 +9,22 @@ ids here. **Names:** customers are always Mr., Mrs. or Ms. and a surname, never 
 - **The files:** `customers/New Customers/`, which now holds only this set. Julie removed the retired
   library from it. The style is soft 3D on a grey background, square 1024 by 1024, head and shoulders.
 - **Matched by Executive Development** from clothing and role; Julie can swap any pair.
-- **Upload:** one test image first, then the rest in small batches, stopping at the first error.
+- **Uploaded 2026-12-19** by Executive Development: one test image, then three batches, with no errors.
+  Gameplay sets each id as the customer's `portrait` in `Config/NPCs` (`rbxassetid://<id>`).
 
 | # | File | Customer | Business, role | Look | Asset ID |
 |---|---|---|---|---|---|
-| 5 | `openart-image_1797690782710_8e88a678_1797690782786_db016ed0.png` | **Mr. Ortiz** | Westbridge Produce, warehouse manager | Dark hair, beard, green polo | upload pending |
-| 11 | `openart-wr3NqOLYwbetB5XYbAc62_ZxI4rTD4_1797690790588_9584ade0.png` | **Mrs. Becker** | Keystone Foods, operations manager | Blonde, glasses, navy blazer | upload pending |
-| 2 | `openart-2HUOJuOCw0VuwlgmwF96_QbBVu2mD_1797690790844_65d0d46c.png` | **Ms. Moretti** | The Copper Spoon Catering Co., head chef | Chef's whites, hair pinned up | upload pending |
-| 1 | `openart-17kMC4qKgNe1Qjvx5vCc4_kt46Sixw_1797690796321_a9242209.png` | **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | Beard, red plaid flannel | upload pending |
-| 10 | `openart-KrKYeFqBrtxR9n_gtg7ax_JF5ieRl6_1797690794864_8c8b5cdd.png` | **Mrs. Chen** | Star Laundry, manager | Black bob, dark blazer, lilac blouse | upload pending |
-| 3 | `openart-aJqwAYnTWMZWFreB_GCoj_ySRSFnpI_1797690794814_b4fff138.png` | **Ms. Vasquez** | Brightwater Linen, dispatch lead | Ponytail, teal zip jacket | upload pending |
-| 9 | `openart-image_1797690786678_cde88c8a_1797690786936_8feea23b.png` | **Ms. Parker** | Lakeside Event Rentals, event planner | Red hair, cardigan, pink blouse | upload pending |
-| 7 | `openart-image_1797690784706_72f2913d_1797690784910_7309e0ee.png` | **Mr. Hayes** | Junction Freight & Parcel, hub supervisor | Glasses, grey beard, navy quilted vest | upload pending |
-| 4 | `openart-h4WZ38y4U_4SQIH9uvz-__6nh3aiZz_1797690816971_672b1338.png` | **Mrs. Bennett** | Town Hall, town clerk | Grey curls, pearls, burgundy blazer | upload pending |
-| 6 | `openart-image_1797690784529_a95742f5_1797690784588_651eb428.png` | **Mr. Dawson** | Westbridge Travel Center, manager | Greying hair and beard, green work shirt | upload pending |
-| 8 | `openart-image_1797690785029_67c2d186_1797690785149_49c95d9c.png` | **Mr. Delgado** | Precision Auto Spa, owner | Dark hair, beard, black polo with teal trim | upload pending |
+| 5 | `openart-image_1797690782710_8e88a678_1797690782786_db016ed0.png` | **Mr. Ortiz** | Westbridge Produce, warehouse manager | Dark hair, beard, green polo | 136379213647585 |
+| 11 | `openart-wr3NqOLYwbetB5XYbAc62_ZxI4rTD4_1797690790588_9584ade0.png` | **Mrs. Becker** | Keystone Foods, operations manager | Blonde, glasses, navy blazer | 111928550106367 |
+| 2 | `openart-2HUOJuOCw0VuwlgmwF96_QbBVu2mD_1797690790844_65d0d46c.png` | **Ms. Moretti** | The Copper Spoon Catering Co., head chef | Chef's whites, hair pinned up | 71059082753638 |
+| 1 | `openart-17kMC4qKgNe1Qjvx5vCc4_kt46Sixw_1797690796321_a9242209.png` | **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | Beard, red plaid flannel | 109451657438329 |
+| 10 | `openart-KrKYeFqBrtxR9n_gtg7ax_JF5ieRl6_1797690794864_8c8b5cdd.png` | **Mrs. Chen** | Star Laundry, manager | Black bob, dark blazer, lilac blouse | 73481481813686 |
+| 3 | `openart-aJqwAYnTWMZWFreB_GCoj_ySRSFnpI_1797690794814_b4fff138.png` | **Ms. Vasquez** | Brightwater Linen, dispatch lead | Ponytail, teal zip jacket | 114465086556244 |
+| 9 | `openart-image_1797690786678_cde88c8a_1797690786936_8feea23b.png` | **Ms. Parker** | Lakeside Event Rentals, event planner | Red hair, cardigan, pink blouse | 102089332060133 |
+| 7 | `openart-image_1797690784706_72f2913d_1797690784910_7309e0ee.png` | **Mr. Hayes** | Junction Freight & Parcel, hub supervisor | Glasses, grey beard, navy quilted vest | 73813278289023 |
+| 4 | `openart-h4WZ38y4U_4SQIH9uvz-__6nh3aiZz_1797690816971_672b1338.png` | **Mrs. Bennett** | Town Hall, town clerk | Grey curls, pearls, burgundy blazer | 115632929263425 |
+| 6 | `openart-image_1797690784529_a95742f5_1797690784588_651eb428.png` | **Mr. Dawson** | Westbridge Travel Center, manager | Greying hair and beard, green work shirt | 108141066703651 |
+| 8 | `openart-image_1797690785029_67c2d186_1797690785149_49c95d9c.png` | **Mr. Delgado** | Precision Auto Spa, owner | Dark hair, beard, black polo with teal trim | 120743905155581 |
 
 ## History: the retired photorealistic library
 
