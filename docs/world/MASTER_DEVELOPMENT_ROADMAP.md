@@ -608,6 +608,14 @@ the office windows (they're architecture).
 Studio yet; 313 tests pass). There are **17 jobs**: the inventory's 15 plus Mr. Sawyer's yard
 cleanup and Mrs. Bennett's Town Hall lawn, both added during the build. The levels are proposed.
 Pay and XP stay as in the game until the playtest measures them.
+
+**The window's fallback, built for Julie's condition** (bd76599, 316 tests; proposed detail, for her to see in the playtest):
+- **Too few jobs:** if fewer than 3 different jobs are free in the window, the nearest level below it comes back, a whole level at a time, until there are 3.
+- **Preferred work:** when a preferred skill or course has nothing in the window, its nearest older work comes back too. Without this, Animal Care would quietly stop working from Level 10, and Automotive Care at 9–10.
+- **Limits:** it never offers work above the player's level or work not yet unlocked. It never writes the save.
+- **Calls under way:** a ringing call, a job in progress or a call-back never goes through the window.
+
+**Gameplay's sizing rate for the expansion's figures:** about $125 and 50 XP per estimated minute. This is a proposal: every figure goes to Julie.
 - **Level 11, 8 jobs:**
   - storefront windows (Mrs. Becker);
   - frontage leaves (Mr. Ortiz);
