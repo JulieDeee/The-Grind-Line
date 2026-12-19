@@ -33,6 +33,22 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
+## Every playtest, in Studio or published: the two log checks (from 2026-12-19)
+
+Roblox now refuses any attribute string over 50 characters, on every instance (found by Fashion,
+2026-12-19; it's what broke clothing in Part R). Setting a longer one throws an error, and a longer
+one saved in the place is removed when the game loads. Every playtest from now on checks both:
+
+| # | Check | Where to look | Expected |
+|---|---|---|---|
+| L1 | No "exceeds 50 character limit" errors | Studio: the Output window, for the whole playtest. Published or on a phone: the Developer Console (`/console` in chat) → Log, both Server and Client | None |
+| L2 | No "Removed invalid attribute" warnings | Studio: the Output window as Play starts. Published or on a phone: the Developer Console → Log → Server | None |
+
+- Each result says which build it was, and whether it was Studio or published.
+- A line that does appear is copied whole into the notes: it names the attribute.
+- Executive Development scans the place for strings over 50 characters at its next Studio turn and
+  sends each owner its list.
+
 ## Consolidated status (Phase 7.6, 2026-12-12): Milestones 3 to 7
 
 **Milestone 7 approved as development complete (2026-12-12).** Baseline: commit 7ec9eec, place
@@ -1110,6 +1126,12 @@ not allowed to delay Motor Row.
 | Q-G1 | **Curb ramps, town-wide:** make the town's usual curb ramp gentler, so every crossing meets the accessible-route limit new sites are held to | The usual ramp (0.6 up over 4) rises 0.12 between half-stud spots; new accessible routes are held to 0.08 (Commercial Motors' and Collision & Recovery's ramps meet it). Found at the Commerce Way crossing (MOTOR_ROW_PLAN.md, the corner). The fix: longer ramps (about 0.6 over 6) wherever the walks allow, checked with the wheelchair route check at each crossing | ⏳ |
 
 ## Part R: F07.3 clothing repairs (2026-12-18)
+
+**❌ Failed on your phone in version 86 (2026-12-19; roadmap, top priority).** Tops and pants said
+"Not for your avatar". Shoes, sunglasses, the Canvas Backpack and the Watch showed as worn in the
+Wardrobe but weren't on your character. Fashion leads the fix, and Gameplay supports. Fashion found
+the cause: Roblox now refuses attribute strings over 50 characters (the log checks L1 and L2 at the
+top). R1 to R9 and R11 are retested on the Grind Line Test build with the fix.
 
 **Ready to test (2026-12-19):** Julie published Grind Line Test version 86, which has everything below.
 - The clothing repairs (saved in version 76).

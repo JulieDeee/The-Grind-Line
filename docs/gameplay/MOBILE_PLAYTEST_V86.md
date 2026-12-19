@@ -40,6 +40,8 @@ These are the checks QA expects are most likely to fail:
    copy. The icon checks (W4, W5) are the ones that count here.
 5. **R2 and R6, clothing on a slow connection.** The see-through torso from F07.2 couldn't be
    forced in Studio. A phone on mobile data is where it would show.
+   - **Update, 2026-12-19:** clothing has since failed on your phone in version 86, for a cause
+     Fashion found (section 8). Part R is retested on the build with the fix.
 
 ## Before you start (5 minutes, not counted)
 
@@ -82,7 +84,7 @@ These are the checks QA expects are most likely to fail:
 - The numbers in brackets, such as (5.8), are the master testing checklist's rows. QA copies your
   results there.
 
-## 1. Joining and loading (about 4 minutes)
+## 1. Joining and loading (about 5 minutes)
 
 1. **J-L1. Cold join.** Close the Roblox app fully. Start the stopwatch as you tap Play, and note
    the time at each of these:
@@ -103,12 +105,22 @@ These are the checks QA expects are most likely to fail:
    1 in the readings sheet (section 11).
 3. **J-L3. Textures.** Look at your furniture and clothing (5.7).
    - **Good:** every texture appears within a few seconds. Nothing stays grey or blank.
+4. **J-L4. The log checks** (master checklist L1 and L2). Open the Developer Console (`/console`
+   in chat) and its Log. Look at the Server log, then the Client log, using the search box for
+   `50 character` and then `Removed invalid attribute`.
+   - **Good:** neither phrase appears in either log.
+   - **On version 86, expect them:** Roblox now refuses attribute strings over 50 characters, and
+     that's what broke clothing on this build (section 8). If they appear, screenshot them: each
+     line names its attribute.
+   - The "Removed invalid attribute" lines come when the server starts. If the Server log doesn't go
+     back that far, write "log too short": the Studio playtest checks it for sure.
 
 | # | Check | Pass / Fail | Notes | Device |
 |---|---|---|---|---|
 | J-L1 | Cold join: move, furniture, outfit, first call (O19) | | | |
 | J-L2 | Reading 1 taken | | | |
 | J-L3 | Furniture and clothing textures appear (5.7) | | | |
+| J-L4 | Logs: no "exceeds 50 character limit", no "Removed invalid attribute" (L1, L2) | | | |
 
 ## 2. The phone and its apps (about 7 minutes)
 
@@ -354,6 +366,12 @@ that and skip V2 to V4.
 Fashion's checks after the F07.3 repairs (master checklist, Part R). R7 needs a second player, and
 R10 is already done: you approved the ten meshes, and they're in version 80.
 
+**Already failed on version 86 (2026-12-19).** You saw clothing fail on your phone, and Fashion
+found the cause: Roblox now refuses attribute strings over 50 characters. Fashion leads the fix.
+These checks are done again on the Grind Line Test build with the fix, so this section can wait
+for it: on version 86 it would only repeat what you've seen. If you do it now, end with **R-log**:
+look at both logs again, as in J-L4.
+
 1. **R1. Buy a Threads top** you don't own, in Shopping's Clothing tab.
    - **Good:** buying doesn't put it on. The purchase card offers **Wear it now**: tapping it puts
      the top on, and Done leaves your clothes as they were.
@@ -392,6 +410,7 @@ R10 is already done: you approved the ten meshes, and they're in version 80.
 | R8 | Reset keeps the outfit | | | |
 | R9 | Backpack and vest on the bike, the pickup and a job | | | |
 | R-mesh | The ten lighter meshes look and sit right | | | |
+| R-log | After the clothing checks: still no "exceeds 50 character limit" in either log (L1) | | | |
 
 ## 9. Wallpapers and prices (about 5 minutes)
 
@@ -613,6 +632,8 @@ Development) and on your phone, compared with the version 86 runs (REPEAT_ROUTE_
    - `lune run tests/run.luau` passes.
    - Every game script and Westbridge builder in Studio matches the repository.
    - No test objects are left in the place.
+   - No attribute string longer than 50 characters on any instance (the same scan Executive
+     Development runs).
    - Lights casting shadows and each district's part count are unchanged, or explained.
    - The testers' list is still set.
 3. **One Studio playtest** (one player, then stopped):
@@ -621,6 +642,8 @@ Development) and on your phone, compared with the version 86 runs (REPEAT_ROUTE_
      starts from what your phone has. Studio results and phone results come from separate saves,
      and each is reported as one or the other;
    - spawn, the first call, every app opening, no script errors;
+   - the log checks (master checklist L1 and L2): no "Removed invalid attribute" in the Output as
+     Play starts, and no "exceeds 50 character limit" during the playtest;
    - the new content's Studio checks;
    - PerfViews for any new building.
 4. **A two-player check:** you and a second player, or Studio's two-player test (Part B). Cover
