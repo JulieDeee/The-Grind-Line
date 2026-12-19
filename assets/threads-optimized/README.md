@@ -1,7 +1,8 @@
 # Threads 3D pieces: optimized meshes (F07.3)
 
-Reduced versions of the ten Threads 3D meshes, made 2026-12-18. **Not uploaded.** They replace nothing until Julie
-approves the upload.
+Reduced versions of the ten Threads 3D meshes, made 2026-12-18. **Uploaded and in the game** since
+2026-12-18 (version 80). Department 07 approved them in F07.4 and adopted their budgets as its standard
+(docs/gameplay/CLOTHING_DESIGNS.md, "Production standards").
 
 - **Source:** Studio's Export Selection of the live meshes. The designs were not regenerated, only simplified.
 - **Method:** [tools/f073_reduce_meshes.py](../../tools/f073_reduce_meshes.py) in Blender 5.3.
