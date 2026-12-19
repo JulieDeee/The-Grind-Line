@@ -84,6 +84,78 @@ same tag.
 
 ## Results
 
+### Repeat-route test, Studio run 1 (2026-12-19, version 91; roadmap Q-T11)
+
+Run by Executive Development in one Studio playtest, before saving version 91. The route, points
+and steps are QA's (docs/gameplay/REPEAT_ROUTE_TEST.md). A Studio run is compared only with another
+Studio run (run 3, at the content freeze), never with a phone run.
+
+**Result: normal loading. Nothing piles up lap after lap.**
+- **Server:** the instance count at point A was **77,037 after laps 2, 3 and 4**, identical each
+  time, with one vehicle in the world (the parked bike).
+- **The pickup:** each spawn added **96 instances**, and Remove took **all 96** away (+0 after
+  every lap).
+- **Client:** the instance counts move with streaming, up and down, with no direction:
+  - at B: 77,990, 78,027, 77,990;
+  - at A: 79,334, 82,730, 79,634, 81,824.
+- **Memory by category, lap 0 → lap 4:**
+
+  | Category | Lap 0 | Lap 4 |
+  |---|---|---|
+  | Lua heap | 1,034 | 1,036 |
+  | Parts | 401 | 401 |
+  | Scripts | 285 | 285 |
+  | Textures | 234 | 237 |
+  | Instances | 182 | 183 |
+  | GUI | 73 | 68 |
+  | Graphics parts | 54 | 54 |
+  | Mesh parts | 47 | 49 |
+  | Terrain | 46 | 47 |
+  | Sounds | 37 | 38 |
+
+  The Lua heap moved between 1,003 and 1,112 MB along the way, with no direction (garbage
+  collection).
+
+**Point A (Maplewood Apartments' sidewalk), MB:**
+
+| Lap | Clock | Lua heap | Parts | Textures | Mesh parts | Client instances | Server instances |
+|---|---|---|---|---|---|---|---|
+| 0 | 17:05 | 1,034 | 401 | 234 | 47 | 80,405 | |
+| 1 | 17:23 | 1,072 | 400 | 239 | 47 | 79,334 | |
+| 2 | 17:40 | 1,029 | 401 | 247 | 47 | 82,730 | 77,037 |
+| 3 | 17:47 | 1,112 | 401 | 237 | 48 | 79,634 | 77,037 |
+| 4 | 17:55 | 1,036 | 401 | 237 | 49 | 81,824 | 77,037 |
+
+**Point B (the Travel Center's truck apron, x 440, z -475), MB:**
+
+| Lap | Clock | Lua heap | Parts | Textures | Mesh parts | Client instances |
+|---|---|---|---|---|---|---|
+| 1 | 17:20 | 1,021 | 400 | 234 | 47 | 77,990 |
+| 2 | | *(lost: the tool call timed out)* | | | | |
+| 3 | 17:45 | 1,057 | 399 | 237 | 47 | 78,027 |
+| 4 | 17:52 | 1,086 | 400 | 236 | 47 | 77,990 |
+
+**What Studio's figures can't tell:**
+- **Total memory** (the whole Studio process: the editor, the server and the client together) swung
+  from 1,263 to 3,657 MB. Windows trims a background program's memory, so the total isn't
+  comparable lap to lap. The categories above are.
+- **Frame times** were 90–140 ms, because Studio ran behind other windows. There was one 5-second
+  stall at A1. They say nothing about the game. **Ping** was 1–4 ms (all on this PC).
+
+**How this run differed from the phone script:**
+- **Riding:** a script rode the route by moving the character between waypoints on the same roads.
+  The bike rides as part of the character.
+- **Point B:** on the truck apron. The game won't park a bike there: "No room to park here: it's
+  back in the Garage". At point A the bike stays parked.
+- **The pickup:** spawned beside the player and removed, but not driven. Its frame figure is
+  standing still.
+- **The save:** Studio starts a blank save, since API access is off. The testers' panel gave it
+  Level 12 and the Cruiser Bicycle, and the player went off duty.
+- **The route-check lap:** a first lap, not counted, found that my way into the truck parking
+  went through the store. The counted laps go in by Gateway Drive's truck entrance.
+- **The bike-turn diagnostic:** it logged the script's turns (entries #1–#62 in that playtest's
+  log). They aren't real riding.
+
 ### Motor Row complete: Premier Automotive and the whole district (2026-12-18, version 82)
 
 Read by the Motor Row session in its own playtest (stopped before the save), every Motor Row view

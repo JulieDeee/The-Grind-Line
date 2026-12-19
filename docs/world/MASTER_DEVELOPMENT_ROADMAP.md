@@ -711,6 +711,14 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Executive Development's turn (slot 5, 2026-12-19, late) and the coordinated save: version 91 (not published).**
+- **Saved in version 91:** every department's late-evening work listed for the save. Before saving, 227 of 229 scripts matched disk. The two exceptions were expected: T&L's read-only `rides()` is held on disk on purpose, and one command-bar measuring script isn't a kit module.
+- **Express Wash's lit trim (Q-T9):** the 22 joint caps are on the built arch; the outline reads as one line.
+- **Long attributes:** 143 copies shortened (Motor Row's businesses, the Travel Center and Commercial Motors library pieces, and the two sign copies at the Enterprise Center). A scan of the whole place (164,534 instances) finds no game attribute over 50 characters, and Play starts with no "Removed invalid attribute" line. That was the last failure in Gameplay's G9.
+- **Markers for Gameplay's jobs:** Commercial Motors' 9 spec stands are no longer taken for cars by detailing, and Premier's vehicle door and key cabinet are left out of window cleaning.
+- **The repeat-route test, Studio run 1 (Q-T11):** normal loading, no leak. Four laps of QA's route: the server's instance count at Maplewood was identical after every lap, each pickup's 96 instances were all removed, and memory by category stayed flat. Figures in WESTBRIDGE_PERFORMANCE_GUIDE.md.
+- **Next in Studio:** Gameplay's window fix.
+
 **Residential's turn (slot 4, 2026-12-19, late; ef933c8 and e279a8a, in Studio, not published).**
 - **D4:** Studio 1A shows "Studio, Maplewood".
 - **The first townhome:** 19 × 32 with the en-suite; 548 parts, no lights.
@@ -2401,7 +2409,7 @@ lots):
   - the arc met the side posts at about 37°, 0.1 stud apart.
 - **The fix:** a round cap at every joint, so the outline reads as one line. It's in `AutoSpa.luau`
   as of 2026-12-19: 22 small parts, no lights.
-- **Applied in Studio** in Executive Development's first turn.
+- **Applied in Studio** in Executive Development's slot 5 and saved in version 91 (2026-12-19, late).
 
 **Q-T10. Planning labels** (World Development, its item W15):
 - hide the floating development labels in normal play;
@@ -2421,6 +2429,10 @@ the bicycle):
   each lap. Memory that levels off is normal loading; memory that keeps climbing is a leak.
 - **Findings first.** Any cut to visuals, trees, shadows or graphics quality needs Julie's approval
   (the standing rule). Tree-line shadows stay on.
+
+- **Studio run 1 (Executive Development, 2026-12-19, version 91): normal loading, no leak.** The server's
+  instance count at Maplewood was identical after laps 2–4, the pickup leaves nothing behind, and every memory category
+  stayed flat from lap 0 to lap 4. Figures in WESTBRIDGE_PERFORMANCE_GUIDE.md. QA compares the laps; Julie's phone run is run 2.
 
 **How it joins the earlier corrections:**
 - **Q-T1 to Q-T4:** the trail's trees, the bridges, the connections and Star Laundry.

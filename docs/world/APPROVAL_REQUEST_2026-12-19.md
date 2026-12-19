@@ -177,7 +177,7 @@ Your 2-player test passed 7 of 8 rows, with both saves unchanged. It found two s
 
 ## H. The first Westbridge townhome's planting (Residential, 2026-12-19, late)
 
-**What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/`: the dogwood before and the garden now, the front with its window boxes, and the courtyard beds before and now. Two fresh ones (the front as it is now, and the back from Market Street) are coming.
+**What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/`: the dogwood before and the garden now, the front with its window boxes, and the courtyard beds before and now. Also the front as it is now (`townhome-1-front-window-boxes-now.jpg`, and `-close`) and the back from Market Street (`townhome-1-back-from-market-street.jpg`). The back has no window boxes.
 
 | # | The question | Recommendation |
 |---|---|---|
