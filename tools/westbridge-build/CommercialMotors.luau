@@ -1129,8 +1129,9 @@ local function pylon(parent)
 end
 
 -- A spec stand at the side of a vehicle on show: a post and a tilted card (the vehicle's kind).
+-- Its label is `Shows`, never `Vehicle`: JobService's detailing takes any model with `Vehicle` as a car.
 local function specStand(parent, x, z, facing, title, line)
-	local m = WB.model(parent, "SpecStand", { Vehicle = title })
+	local m = WB.model(parent, "SpecStand", { Shows = title })
 	WB.disc(m, "Foot", V(x, 0, z), 0.45, WALKY, WALKY + 0.08, DARK)
 	WB.disc(m, "Post", V(x, 0, z), 0.07, WALKY + 0.08, WALKY + 3.0, STEEL)
 	local c = V(x, WALKY + 3.35, z) + facing * 0.05
