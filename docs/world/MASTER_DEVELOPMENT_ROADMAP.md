@@ -679,18 +679,25 @@ Pay and XP stay as in the game until the playtest measures them.
 - **Pay note:** no amount was raised to replace the removed travel allowance (about $50–65 and 20–25
   XP a job). The playtest measures it, and any raise is Julie's call.
 
-**The Level 11 expansion: four questions** (Gameplay, [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), 682c439; nothing built).
+**The Level 11 expansion: four questions** (Gameplay, [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md), 8f88dd8, redone on World's second audit 5ccddcf; nothing built).
 
 **The inventory:**
-- **The count:** 94 new Level 11 assignments on top of today's 8, so 102.
-  - 76 are firm; 18 wait on read-only Studio checks. Even if every check fails, it's 84.
-  - Each has at least about 75 seconds of real work. Smaller areas are merged or held in reserve.
+- **The count:** 103 new Level 11 assignments on top of today's 8, so 111.
+  - 85 are firm; 18 wait on read-only Studio checks. Even if every check fails, it's 93.
+  - Each has at least about 75 seconds of real work. Rooms too small on their own are merged into one job per business, or held in reserve.
+  - **By mechanic:** sweeping 18, windows 12, leaves 19, washing 19, mowing 12, cleanup 19, detailing 4.
+  - **Held back:** 21 more, at Commerce Park's truck wells and van lanes and on the medians.
+    - **Why:** a player on foot could be where a truck backs in for a delivery.
+    - **What they wait for:** a rule that a job never runs while a vehicle uses its area and never blocks a delivery.
+    - **Who builds it:** Gameplay, with T&L. It's code, not a new mechanic.
+  - **The Enterprise Center:** 6 more, if Julie includes it.
 - **The mechanics:** the 7 existing ones; none is new. Town Hall's documents stay the one exception.
 - **Properties and customers:** 19 properties, 17 customers.
-- **Most at once:** about 100 players, one per work area.
+- **Most at once:** about 105 players, one per work area.
 - **All at Level 11,** per Julie's rule, in two waves:
-  - **Wave A:** 28 assignments at today's customers, needing no new ones.
+  - **Wave A:** 27 assignments at today's customers, needing no new ones.
   - **Wave B:** after these answers.
+  - **Wave C:** the 21, after the vehicle rule.
 - **Not counted:** the academy's part, still to come from T&L.
 
 **The questions:**
