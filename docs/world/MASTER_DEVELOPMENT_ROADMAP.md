@@ -1048,7 +1048,7 @@ reports" below once they arrive.
 | D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | **Gameplay's fields Dec 20; World's shop paths Dec 24.** World adds one named marker at each business's door (a short Studio slot, Dec 23), because the counters' markers all share one name |
 | D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | **Gameplay: fields Dec 22.** Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval (Dec 23)** |
 | D3 Credentials | Gameplay Development (shape confirmed 2026-12-18); Transportation & Logistics | No date | Gameplay recommends none for January 8. Ships with no entries by design; they come with the academy's courses, whose **design needs Julie's approval** |
-| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | **Gameplay: Dec 30**, for about 9 Westbridge customers. **Names by Dec 21 and about 7 portraits by Dec 27 need Julie** (Parker and Sullivan cover two) |
+| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | **Gameplay: Dec 30**, for about 9 Westbridge customers. **Names by Dec 21 need Julie.** **Julie makes the 9 new portraits, by Dec 27** (confirmed 2026-12-19; Parker and Sullivan cover two) |
 | L4 Garage: owning cars and trucks | Transportation & Logistics | Phone ready Dec 22 | Only the bicycle can be owned. **Prices, levels, buying and the next driving phase need Julie's approval** |
 | L7 Inventory: the Commercial equipment tier | Gameplay Development | Phone ready Dec 31 | Gameplay recommends **no Commercial tier for January 8** (Julie to confirm by Dec 26) |
 | Level 11 itself: jobs, the level cap above 10 | Gameplay Development | Before any Westbridge play | **Level 11 complete Dec 30; Level 12 Jan 2**, capped at 12 for the playtest. Needs Julie's job list and names by Dec 21, and World Development's Westbridge district entry by Dec 22 |
@@ -1183,7 +1183,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 26** | Downtown's restaurants, shops and bank: names and identities | — |
 | **Dec 26** | The Commercial tier for January 8 | Not for January 8 |
 | **Dec 26** | Westbridge walkers and traffic | Defer |
-| **Dec 27** | About 7 new customer portraits | — |
+| **Dec 27** | 9 new customer portraits | **Julie makes them** (confirmed 2026-12-19). Their style is still to settle |
 | **Dec 27** | The Business District: outer walls now, or wait for Business Development | Outer walls now |
 | **Dec 27** | The new sedan and SUV (Transportation & Logistics' pictures) | — |
 | **Dec 28** | The Level 12 job list | Multi-stop routes, event tear-down, parcel rounds |
@@ -1293,7 +1293,7 @@ comes up (section 14).
 | Dec 22 | A tester-only level shortcut in Grind Line Test | Yes |
 | Dec 22 | Movement validation after the playtest, before Level 11 goes live | Yes |
 | Dec 23 | The new-customer bonus ($50 and 25 XP, once per customer) | Yes |
-| Dec 27 | 9 new customer portraits (Parker and Sullivan cover two) | Julie makes or approves them |
+| Dec 27 | 9 new customer portraits (Parker and Sullivan cover two) | **Julie makes them** (confirmed 2026-12-19) |
 | Dec 28 | The Level 12 job list | Multi-stop rounds, event tear-down |
 | Dec 29 | Final pay: a screenshot of Creator Hub's job-time dashboard, or the model's numbers marked provisional | The screenshot |
 
@@ -1338,7 +1338,15 @@ comes up (section 14).
     plan's 35–45 minutes is intended (approved December 15);
   - **a fresh tester needs about 78 minutes to Level 10, then about 1 hour 40 minutes more to
     Level 12.** That's why the tester shortcut (December 22) matters.
-- **Open: who makes the 9 new customer portraits** by December 27. Nobody is assigned. For Julie.
+- **Settled (2026-12-19): Julie makes the 9 new customer portraits**, by December 27: Mr. Ortiz,
+  Mrs. Becker, Ms. Laurent, Mr. Sawyer, Mrs. Chen, Mr. Hayes and Mrs. Bennett first, then Mr. Dawson
+  and Mr. Delgado (Motor Row). Names may still change on December 21.
+  - **Open: their style.** The 18 portraits in the game are soft 3D-animated, head and shoulders,
+    square, on outdoor backgrounds. A set of 30 made on December 18 (the `customers/New Customers`
+    folder, not in git) is photo-realistic on a plain grey backdrop, and includes a realistic
+    Mrs. Kim. Four of its names match the draft customers (Bennett, Sawyer, Hayes, Chen).
+  - **Delivery:** the pictures go in the `customers` folder as `customer_<surname>.png`. Executive
+    Development uploads them and gives Gameplay the image ids for Contacts.
 - **Gameplay's own work, planned:** JobService looks only in Maplewood's fixed job folders today,
   and has to find Westbridge's job sites too.
 
