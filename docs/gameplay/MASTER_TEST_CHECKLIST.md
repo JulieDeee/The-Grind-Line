@@ -1273,7 +1273,7 @@ would have to be 3D (layered) pieces: your decision, the blazer trial's technolo
 
 | Check (Studio, the real player character each time) | Result |
 |---|---|
-| Your own avatar, all 8 slots (cap, sunglasses, hoodie, vest, jeans, runners, backpack, watch) | ✅ All on and visible, front and back. Your layered skate shoes set aside under the runners and back after; dreads under the cap; your chain kept. Captures `partR_julie_full_outfit_front/back` |
+| Studio's signed-in account (not your phone avatar; corrected 2026-12-19 with Fashion), all 8 slots (cap, sunglasses, hoodie, vest, jeans, runners, backpack, watch) | ✅ All on and visible, front and back. Its layered skate shoes set aside under the runners and back after; dreads under the cap; its chain kept. Captures `partR_julie_full_outfit_front/back` (despite the name, they show Studio's account). Your phone avatar is A0 in R-D |
 | The same, reset | ✅ Back on in 5.6–7.2 s, all 8. Every 3D piece held to the body, fully visible on your screen |
 | Wardrobe and Shopping | ✅ "✓ Wearing" for all 8. With the backpack taken off the body behind the game's back: "⚠ 1 saved piece isn't showing", the backpack row says so, **Put on again** put it back |
 | Blocky body (all-zero R15) | ✅ All 8, classic hoodie and jeans drawn properly |
@@ -1305,38 +1305,65 @@ A two-player Studio run (Part B, where you press Start) can come before R7 if yo
 
 ### R-D. The avatar compatibility matrix (your direction, 2026-12-19 late; Fashion leads)
 
-**Why.** Your real avatar differs from the character in Studio's tests, which may be why clothing
-passed in Studio but failed on your phone. So every avatar type below is tested as a real player
-would join with it.
+**Why.** Your real avatar differs from the character in Studio's tests. Studio plays as its own
+signed-in account, a blocky ROBLOX Boy body in classic shirt and pants with layered hair and
+layered shoes, and no layered top or pants. Your phone avatar is very different (A0). That may be
+why clothing passed in Studio but failed on your phone. So every avatar type below is tested as a
+real player would join with it.
 
 **Your rule.** Players never have to give up their own Roblox look to use the Wardrobe. For every
 avatar:
 - nothing of their own is removed for good;
-- the 3D pieces fit;
+- the 3D pieces fit, **visible from outside**;
 - anything that can't fit their body is said before they pay;
 - no avatar needs changing on Roblox first.
 
 A row that breaks one of these is a defect, not an accepted limitation.
 
-**How each avatar is put on in Studio** (Fashion confirms the method):
-- The character is loaded as that avatar, so the game's own join dressing runs, as when a player
-  joins. One way is `player:LoadCharacterWithHumanoidDescription(description)` from the server.
-- **A0 (your own)** uses the published look of the account you play on your phone. Its user id is
-  used in the play only, never written in docs.
-- Studio and Grind Line Test share the same Game Settings → Avatar (body type, scales, any
-  overrides). Fashion checks that once.
+**"On" means visible from outside** (agreed with Fashion). A Threads piece that's attached but
+hidden by the avatar's own clothes counts as **not on**, in K3, K4 and the Wardrobe's "✓ Wearing".
+Today the Wardrobe checks attachment, not sight.
 
-**The avatars:**
+**How each avatar is put on in Studio** (the method Part R used):
+- The server loads the character as that avatar with
+  `player:LoadCharacterWithHumanoidDescription(description)`.
+- That runs the respawn dressing, not the join dressing. Both use the same `Dresser.dress()`, but
+  K1 at a real join is only proven on your phone.
+- **A0 (your own)** comes from `Players:GetHumanoidDescriptionFromUserId` at play time. The account
+  you play on your phone is used in the play only, and its id is never written down.
+- Roblox may not apply the game's Avatar Settings to a loaded description exactly as at a real
+  join. So A0 in Studio is close but not exact, and **your phone run is the authority**.
 
-| # | Avatar | Examples |
+**Game Settings → Avatar** (checked by Fashion, 2026-12-19):
+- **One set for the experience.** Studio playtests of this place and Grind Line Test use the same
+  settings, so they can't explain a Studio-versus-phone difference.
+- **What they could change:** they can only treat avatars differently from Roblox's defaults:
+  - clamping slim or short scales (Body → Build: Custom Build);
+  - removing clothing or accessories (Clothing or Accessories → Custom Limit);
+  - replacing parts or clothing (Appearance, Custom Clothing, Custom Accessories).
+- **Read-only check:** in a playtest, Studio's account matched its published avatar exactly (the
+  same body parts, head and scales), and there's no StarterCharacter.
+- **For you to look at once** (scripts can't read these), in File → Avatar Settings:
+  - the Preset in the top bar ("Player Choice" means avatars aren't changed);
+  - the ⋯ menu: R15 Only, or R15 and R6;
+  - Body: Scale, Appearance, Build;
+  - Clothing: Clothing Scale, Custom Clothing;
+  - Accessories: Accessory Scale, Custom Accessories.
+- Your avatar sits at the bottom of Roblox's default ranges (width 0.70, height 0.90), so a
+  narrower Custom Build would change it.
+
+**The avatars** (named by Fashion):
+
+| # | Avatar | Which |
 |---|---|---|
-| A0 | Your own, exactly as on your phone | Your phone account's published look |
-| A1 | Standard R15 | The default blocky body (all-zero scales), and a classic package body |
-| A2 | Realistic human-style (PBR skin) | Roblox's 2022+ base bodies (such as Base Body Harper or Parker), with a dynamic head; a realistic Marketplace body |
-| A3 | Realistic proportions without a PBR skin | An Rthro bundle at full Rthro scale (such as Dennis) |
-| A4 | Slender | Full slender proportions with a narrow width; a slender Marketplace body |
+| A0 | Your own, exactly as on your phone | A slim Marketplace body (a "syaa cleo girl" bundle, custom skin tone) with a large dynamic head; height 0.90, width 0.70, depth 0.85. A layered full outfit filed as pants, with a crop top and sneakers built in. Over it, a layered cropped sweater and layered long hair; under it, classic shirt and pants |
+| A1 | Standard R15 | Studio's account (the ROBLOX Boy package), and the all-zero blocky body |
+| A2 | Realistic human-style (PBR skin) | Base Body Parker, Base Body Harper, and the Marketplace's Anime Girl |
+| A3 | Realistic proportions without a PBR skin | Rthro Dennis (outfit 605) and Lindsey (607) |
+| A4 | Slender | Your body (A0's), and a standard body at width 0.70 and height 0.90 |
 | A5 | Blockier | The widest and shortest scales; a blocky Marketplace body |
-| A6 | Already wearing layered clothing | Its own layered jacket or shirt, pants or a skirt, and shoes. Once on a classic body (A1), once on a PBR body (A2) |
+| A6 | Already wearing layered clothing | Each case on its own: **(i)** one layered item covering several slots, like your outfit; **(ii)** long layered sleeves over the wrist; **(iii)** layered shoes; **(iv)** layered hair under a hat |
+| A7 | Unusually large dynamic heads | For the caps, the beanie and the sunglasses |
 
 **The checks, for each avatar:**
 
@@ -1344,32 +1371,52 @@ A row that breaks one of these is a defect, not an accepted limitation.
 |---|---|---|
 | K1 | Join, before wearing anything | Your own look is complete: nothing missing, nothing hidden |
 | K2 | Open a classic top and classic pants | Either they show properly when worn, or "Can't show on your avatar" before you can try on, buy or wear. Your own clothes stay on |
-| K3 | Wear each 3D piece: the three caps, the beanie, sunglasses, vest, backpack, watch, the three runners | Each is on, sized to this body and visible front and back. Brims sit above the eyes, and nothing pokes through |
-| K4 | Wear a whole outfit, then open the Wardrobe | Every piece is on you, and "✓ Wearing" shows only for what's on |
+| K3 | Wear each 3D piece: the three caps, the beanie, sunglasses, vest, backpack, watch, the three runners | Each is **visible from outside**, sized to this body, front and back. Brims sit above the eyes, and nothing pokes through. A piece hidden by the avatar's own clothes counts as not on |
+| K4 | Wear a whole outfit, then open the Wardrobe | Every piece is visible from outside, and "✓ Wearing" shows only for those. A piece hidden by the avatar's own clothes counts as not on |
 | K5 | My own avatar, then take each piece off | Your own look is back exactly: clothes, layered pieces, shoes, hair, accessories, face, skin and body |
 | K6 | A cap with Hide my hair, then Keep my hair, then hat off | Both choices work, and your hair comes back exactly |
 | K7 | Reset, then rejoin (rejoin on Grind Line Test only) | The outfit comes back after each |
 | K8 | A second player looks at you (2 players) | They see the same outfit, with nothing missing |
 | K9 | Walk, ride the bike and sit in the pickup, dressed | Nothing in the way, nothing pokes through the seat |
 
-**For your decision once the matrix runs:** classic tops and pants can't show on PBR bodies (A2,
-A6 on A2). That was found in Part R-C, and setting the skin aside scrambles them. Those players
-keep their own look, but can't wear a Threads top or pants. 3D (layered) tops and pants would give
-them some, using the blazer trial's technology. Your rule may call for that; your choice.
+**A likely failure, from Fashion's code reading (2026-12-19), to confirm or rule out with A0 in
+Fashion's next Studio turn.** Three pieces don't set aside the avatar's own 3D clothing that covers
+them:
+- the vest (its slot sets nothing aside);
+- the watch (the same);
+- the runners (they set aside only pieces filed as shoes, not shoes built into an outfit).
 
-**Results** (S = Studio, P = phone; write the failing K numbers in Notes):
+On your avatar these would sit under your own outfit, sweater and sneakers, while the Wardrobe says
+"✓ Wearing". Studio's account has no 3D top, and its shoes are separate items, so all three showed
+there.
+
+**For your decisions once the matrix runs:**
+1. **Classic tops and pants on PBR bodies** (A2, and A6 on A2). They can't show: that was found in
+   Part R-C, and setting the skin aside scrambles them. Those players keep their own look, but
+   can't wear a Threads top or pants. 3D (layered) tops and pants would give them some, using the
+   blazer trial's technology. Your rule may call for that; your choice.
+   - F07.5 has the options and costs: https://claude.ai/artifact/CxU1cy8Whwbjb5tYWoviZH. It's a
+     private draft; Executive Development puts it to you once Part R passes.
+2. **When a Threads piece needs to set aside one of your own items that covers more than its
+   slot** (from A0 and A6 (i)). For example, the runners against an outfit with sneakers, pants
+   and a top built in. Either the whole outfit is set aside while they're worn, or the runners say
+   they can't show over that outfit.
+
+**Results** (write the failing K numbers in Notes):
 
 | # | Studio K1–K9 | Phone K1–K9 | Notes |
 |---|---|---|---|
-| A0 | ⏳ | ⏳ | |
+| A0 | ⏳ (close, not exact) | ⏳ (the authority) | |
 | A1 | ⏳ | ⏳ (a second account, if you have one) | |
 | A2 | ⏳ | ⏳ (a second account, if you have one) | |
 | A3 | ⏳ | – | |
-| A4 | ⏳ | – | |
+| A4 | ⏳ | ⏳ (your own, in A0) | |
 | A5 | ⏳ | – | |
-| A6 | ⏳ | ⏳ (a second account, if you have one) | |
+| A6 (i)–(iv) | ⏳ | ⏳ ((i) and (iv) on your own, in A0) | |
+| A7 | ⏳ | ⏳ (your own, in A0) | |
 
-**Agreed with Fashion:** ⏳ (sent 2026-12-19).
+**Agreed with Fashion:** ✅ 2026-12-19, with Fashion's changes (the method, the Studio account,
+Avatar Settings, the named avatars, A6's four cases, A7, and "visible from outside").
 
 ## Part E: deferred
 

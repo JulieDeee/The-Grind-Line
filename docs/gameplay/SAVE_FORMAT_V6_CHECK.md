@@ -58,6 +58,7 @@ QA ticks each one against the test's name.
 | A7 | A version 6 save on a version 5 server | Refused, with the data untouched | ⏳ |
 | A8 | The switch | `V6_APPROVED` agrees in `Migrations` and `Config/Levels` | ⏳ |
 | A9 | A step that fails part way | The load stops, the player is sent out with "Your progress is safe", and nothing half-moved is saved | ⏳ (see the note) |
+| A10 | A missing step, and A1's eight totals run through the all-or-nothing update | A missing step changes nothing and ends the session like A9. Each total changes only `DataVersion` and `UnleveledXP` | ⏳ (on gameplay/reconcile, 875875d) |
 
 **Note on A9 (a question for Gameplay).** Today `onPlayerAdded` calls `Migrations.run` without a
 `pcall`. If a step threw an error, the session would stay open with the player in the game but not
@@ -65,14 +66,17 @@ loaded, until the server closes.
 - The version 6 step can't throw: it only sets one number from `TotalXP`.
 - If it were interrupted, `DataVersion` would still read 5, so the step would simply run again.
 - So this isn't a risk for this move. Whether to guard later steps is Gameplay's call.
-- **Answered by Gameplay** (on gameplay/reconcile, 875875d, not yet on main). The update now runs
-  all or nothing, inside a `pcall`:
-  - a failed step leaves the save exactly as it was loaded;
-  - the session ends, and the player is sent out with "We couldn't load your Grind Line save. Your
-    progress is safe";
+- **Answered by Gameplay** (on gameplay/reconcile, 875875d, not yet on main). Gameplay found the
+  real risk while building it: the update used to change the open save in place, with nothing
+  catching a failing step. So an error could leave it half updated, and ProfileStore's autosave
+  could then store that. It now runs all or nothing, inside a `pcall`:
+  - the steps run on a copy, and the save takes the result only when every step has finished;
+  - a failed step leaves the save exactly as it was loaded, and the session ends with it unchanged;
+  - the player is sent out with "We couldn't load your Grind Line save. Your progress is safe";
   - a save from a newer server still gets "This server is out of date".
 
-  Its tests are on that branch. A9 is ticked once they pass on main.
+  It reaches published servers at the next publication. On a save already at the current version
+  it does nothing. Its tests (A9, A10) are on that branch, and are ticked once they pass on main.
 
 ## Part B: the Studio rehearsal (Gameplay or QA, in a booked Studio turn)
 
@@ -88,20 +92,26 @@ tested only on Grind Line Test (Part C).
 1. **A version 5 save to rehearse on: Gameplay's version 5 start** (built on its branch
    gameplay/reconcile, 875875d; in Studio after Gameplay's next Studio turn).
    - Before Play, in Edit mode: `game.ServerStorage:SetAttribute("StudioV5Start", "xp=…")`, with
-     `cash=…` and `stars=…` if wanted. A bare number is the total XP.
-   - The play opens on a version 5 save holding a little of everything a player keeps: skills,
-     finished jobs, owned and equipped items (the bicycle and the Professional leaf blower), worn
-     clothing, a furnished home, a contact and an achievement.
-   - The 5→6 move runs at load, and the output prints what changed.
+     `cash=…` and `stars=…` if wanted (your written-down figures). A bare number is the total XP.
+     The value stays under 50 characters.
+   - The play opens on a version 5 save, with `DataVersion` 5 and no `UnleveledXP`. It holds:
+     - the XP, cash and stars given;
+     - 60 finished jobs and four skills' XP;
+     - the Cruiser Bicycle and a Professional leaf blower, owned and equipped;
+     - a piece of clothing, owned and worn;
+     - Mrs. Henderson as a customer, with 3 jobs.
+   - The real load path then runs (the 5→6 move, then the template fill), as on a published
+     server.
    - Run it once for each of A1's totals, and once with the XP you write down from your phone (Part
      C, step 1).
    - Clear it afterwards: `SetAttribute("StudioV5Start", nil)`. It never applies to a tester's
      save, and the published game never reads it.
    - **Until it's in Studio, Part B can't run.** Part A's tests stand for S1 and S3, and the result
      says so.
-2. **Before and after (S1, S3).** Print the version 5 save as it was made, then after joining
-   (version 6). Compare every field.
-   - **Good:** only `DataVersion` and `UnleveledXP` differ.
+2. **Before and after (S1, S3).** The output compares every field for you.
+   - **Good:** `[V5Start] moved to version 6: DataVersion: 5 -> 6; UnleveledXP: nil -> N. Level L, x
+     of y`, then "nothing else changed".
+   - **A failure:** a warning listing every other field that changed, by its path.
    - The level, the XP toward the next one and the Level 11 unlocks match the rule.
 3. **Within one play (part of S5).** Reset the character twice, then wait one autosave.
    - **Good:** still version 6, `UnleveledXP` the same, and cash, items and XP unchanged.
@@ -112,7 +122,7 @@ tested only on Grind Line Test (Part C).
 5. **A forced load failure (S2).** The version 5 start with `fail` (for example
    `"xp=4000,fail"`) makes the move fail on purpose.
    - **Good:** you're sent out with "We couldn't load your Grind Line save. Your progress is safe",
-     and you never play on an empty save. The output says the save was left as it was.
+     and you never play on an empty save. The output says the save is "exactly as it was".
    - Until it's in Studio, A7, A9 and the code review stand for this, and the result says so.
 6. **Results** go in the table at the end, marked "Studio, a version 5 save made in the play".
 
@@ -127,7 +137,7 @@ tested only on Grind Line Test (Part C).
 3. **Gameplay confirms:**
    - `V6_APPROVED` is on in both places;
    - `Config/Levels` has 3,000 XP from Level 11 to 12;
-   - Lune passes, and A1 to A9 are ticked;
+   - Lune passes, and A1 to A10 are ticked;
    - Part B passed;
    - the recovery procedure (Part D) is written, and the rollback decision (Part E) is made.
 4. **You approve** the publication, having seen 1 to 3.
@@ -160,8 +170,13 @@ Gameplay writes it, and QA checks that it covers each of these points:
    version 6 server, it moves again.
 4. **Proving it worked.** How to check the save is back before telling the player to rejoin.
 5. **Rehearsed once,** never on a player's own save, and QA records the result. Studio's in-memory
-   saves keep no earlier versions, so Studio can't rehearse it. It needs a save on Grind Line Test
-   that's no player's own, such as a tester save (`Tester_Player_<id>`). Gameplay confirms where.
+   saves keep no earlier versions, so Studio can't rehearse it.
+   - **Where (confirmed by Gameplay):** a tester's test save, `Tester_Player_<id>`, on Grind Line
+     Test. It's a real data store entry there, so it has version history.
+   - The tester's real save isn't opened while they use it.
+   - The tester must be on ServerStorage's LevelTesters list for Grind Line Test.
+   - Gameplay writes steps 1 to 4 after its Studio turn, checking how long Roblox keeps versions
+     against the current Roblox docs.
 
 ## Part E: rollback (decided before publishing)
 
@@ -182,7 +197,7 @@ check before it's approved.
 
 | # | Where (Lune, Studio, or phone and build) | Result | Notes |
 |---|---|---|---|
-| A1–A9 | Lune | | |
+| A1–A10 | Lune | | |
 | B1–B3, B5 | Studio, a version 5 save made in the play (B4 is C9) | | |
 | C1–C9 | Phone, Grind Line Test version … | | |
 | D | Recovery rehearsed on a save that's no player's own (Grind Line Test) | | |
