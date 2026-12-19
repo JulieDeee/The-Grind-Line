@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The 2-player driving run (Julie started it; T&L drove both players in Studio, 2026-12-19, late).** Seven rows pass: asking, allowing and refusing a ride, passenger seat controls, parking, lights and horn, the bike. Both saves were unchanged, with no warnings. Two small faults, affecting testers only today:
+- **Finding 1 (M4):** a passenger can get out while the vehicle is moving. Only the passenger's screen checks the speed, and the server doesn't check again.
+- **Finding 2 (M7):** after riding the bike to the pickup and getting in, the bike button stays on "Get off", so the first tap does nothing. It predates today's changes.
+- **T&L's proposal:** server-side fixes with tests, kept out of Studio until after the driving fix is published. Julie decides whether instead they go into this release.
+- **Not judged:** smoothness, since the windows ran at 2–6 frames a second. It stays on Julie's Grind Line Test list, with her phone run.
+
 **Levels 11 and 12: in Studio and tested (Gameplay, 2026-12-19, late; 91c0d94 and 8f463f1; not published).** Studio matched main for all 22 modules. Version 6 runs only in Studio (V6_APPROVED = false).
 - **The progression:** levels go to 12. From 10 to 11 takes 1,400 XP, and from 11 to 12 takes 3,000.
 - **The jobs:** Level 11 offers 8 Westbridge jobs, and Level 12 adds 9.
