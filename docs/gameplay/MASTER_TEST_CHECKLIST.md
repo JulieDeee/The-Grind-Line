@@ -33,6 +33,30 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19)
+
+In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
+It isn't known whether that was on your phone (version 87) or in Studio.
+- **Transportation & Logistics leads the fix; QA checks it.**
+- **The retest:** [DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md). It covers getting in
+  and out; gas, brake and steering; driving outside the test panel; the test panel's start, restart
+  and cancel; desktop and touch; and your save. It runs in Studio on a desktop, in Studio's phone
+  emulator, and on your phone.
+- **QA's code read:**
+  - the bike fix Q-T6 (a3cc09c) is the only change since version 86 to any driving file;
+  - its two new lines in getting in come before the server tells your screen to show the controls,
+    which matches both symptoms.
+- **Not resolved until the Studio retest passes** (your direction). Then the phone run on the next
+  Grind Line Test publication closes it.
+
+| Item | Desktop (Studio) | Emulator (Studio) | Your phone |
+|---|---|---|---|
+| Getting in and out (E1–E6) | ⏳ | ⏳ | ⏳ |
+| Gas, brake, steering and the buttons (C1–C7) | ⏳ | ⏳ | ⏳ |
+| The bike and seats outside the test (N1–N2) | ⏳ | ⏳ | ⏳ |
+| The test panel: start, restart, cancel (T1–T9) | ⏳ | ⏳ | ⏳ |
+| Your save unchanged (I1–I3) | ⏳ | ⏳ | ⏳ |
+
 ## Every playtest, in Studio or published: the two log checks (from 2026-12-19)
 
 Roblox now refuses any attribute string over 50 characters, on every instance (found by Fashion,

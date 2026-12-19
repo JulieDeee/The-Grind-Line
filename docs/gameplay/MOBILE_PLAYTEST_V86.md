@@ -379,6 +379,13 @@ The bike's steering was checked on the ride (T4). This section is the work picku
 panel, and the bike beside it (Q-T6). Come here on the bike. Your account is on the testers' list,
 so **Drive test** shows at the top right. If it doesn't, note that and skip V1 to V6.
 
+**Open regression (2026-12-19):** after getting in, you may find no Gas or Brake and no way out.
+That's the open driving regression, and its fix has its own retest:
+[DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md). If it happens on version 87:
+- note it against V1;
+- use the Roblox menu → Reset Character to get out;
+- skip V2 to V6.
+
 1. **V1. Spawning, and getting in from the bike** (Q-T6). At the Travel Center's truck parking,
    where the ground is open, tap Drive test → Spawn beside you: Work Pickup. Then ride the bike
    right up to the driver's door and tap Drive. In version 86 this could leave the bike parked on
