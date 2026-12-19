@@ -559,6 +559,7 @@ SH.HOMES = {
 -- Willow Crescent's middle line (as the plan has it): asphalt 8 each side, then a sidewalk of 5
 SH.CRES = { { -470, -1051 }, { -495, -1110 }, { -495, -1185 }, { -462, -1230 }, { -400, -1256 }, { -325, -1250 }, { -272, -1211 }, { -258, -1155 }, { -275, -1095 }, { -310, -1051 } }
 SH.CRES_EDGE = 13
+SH.WALKTOP = 0.8 -- the sidewalks' top (World, 2026-12-19: 0.8 on every Westbridge street)
 -- The windows, as picture 32 places them: { wall, a0, a1 (lx on the front and back, lz on the
 -- sides), sill and height above the floor, storey, room, n }; lights: a pair or a triple. The
 -- open-plan room's blinds are all Living's (the standard's section 2).
@@ -1035,8 +1036,21 @@ local function smallHome(parent, n)
 	for k = 1, 6 do -- in strips, each to the sidewalk (which curves in front of some homes)
 		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.max(edges[k - 1], edges[k]), -13 + 58 * k / 6, 35, G - 0.1, G + 0.1, WB.Look.lawn)
 	end
-	h.rect(lot, "Walk", SH.FRONT - 2, toSidewalk(home, SH.FRONT), SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
-	h.rect(lot, "Driveway", -12, toSidewalk(home, -7), -2, 16, G + 0.1, G + 0.22, { color = rgb(176, 172, 164), finish = Build.Finish.Concrete })
+	-- the front walk and the driveway run to the sidewalk's back edge, their last 6 rising to its top
+	-- (0.8, World's: level across the driveway's kerb cut), so neither ends in a step
+	local function rampUp(name, lx0, lx1, edge, top, look)
+		local hgt = SH.WALKTOP - top
+		local mid = h.P((lx0 + lx1) / 2, top + hgt / 2, edge + 3)
+		local p = table.clone(look)
+		p.class = "WedgePart"
+		Build.part(lot, name, V(lx1 - lx0, hgt, 6), CFrame.fromMatrix(mid, up:Cross(h.front), up, h.front), p)
+	end
+	local concrete = { color = rgb(176, 172, 164), finish = Build.Finish.Concrete }
+	local walkEdge, driveEdge = toSidewalk(home, SH.FRONT), toSidewalk(home, -7)
+	h.rect(lot, "Walk", SH.FRONT - 2, walkEdge, SH.FRONT + 2, -(PD + 3), G + 0.1, G + 0.2, WB.Look.pavers)
+	rampUp("WalkRamp", SH.FRONT - 2, SH.FRONT + 2, walkEdge, G + 0.2, WB.Look.pavers)
+	h.rect(lot, "Driveway", -12, driveEdge, -2, 16, G + 0.1, G + 0.22, concrete)
+	rampUp("DrivewayRamp", -12, -2, driveEdge, G + 0.22, concrete)
 	h.rect(lot, "GatePath", -5.6, 16, -2.4, D, G + 0.1, G + 0.2, WB.Look.pavers)
 	for _, bx in { 7.2, 24.8 } do
 		WB.bed(lot, h.P(bx, 0, -6.6), { { -3, 0, 1.3 }, { 0, 0, 1.5 }, { 3, 0, 1.3 } }, n * 19 + math.floor(bx), true, nil, G + 0.1)
@@ -1591,6 +1605,11 @@ local function apGrounds(parent, hb)
 	Build.part(g, "Ramp", V(10, rise, run), CFrame.new(rc) * CFrame.Angles(0, math.atan2(-hb.front.X, -hb.front.Z), 0), { class = "WedgePart", color = WB.Look.pavers.color, finish = WB.Look.pavers.finish })
 	hb.rect(g, "Landing", 36, -22, 52, -18, 0.25, 0.32, WB.Look.pavers)
 	hb.rect(g, "Walk", 0, -21.5, 36, -17.5, 0.25, 0.32, WB.Look.pavers) -- west, to Linden Court
+	do -- its last 6 rise to the sidewalk's top (0.8, 1 in 12.5), so the join has no step
+		local hgt = SH.WALKTOP - 0.32
+		local west = (hb.P(0, 0, 0) - hb.P(1, 0, 0)).Unit
+		Build.part(g, "WalkRamp", V(4, hgt, 6), CFrame.fromMatrix(hb.P(3, 0.32 + hgt / 2, -19.5), Vector3.yAxis:Cross(west), Vector3.yAxis, west), { class = "WedgePart", color = WB.Look.pavers.color, finish = WB.Look.pavers.finish })
+	end
 	hb.rect(g, "Walk", 42, -34, 46, -22, 0.25, 0.32, WB.Look.pavers) -- south, into the courtyard
 	-- beds: beside the ramp, between the terrace, the forecourt and the bike room, and in front of
 	-- the bike room's glazing
