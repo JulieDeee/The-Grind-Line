@@ -80,7 +80,8 @@ local function view(s, ox, oy, a0, b0, k, flipB)
 	end
 	function v.label(a, b, str, size, extra)
 		local look = extra or ('fill="' .. C.ink .. '"')
-		local halo = if string.find(look, "stroke=", 1, true) then 'stroke-width="3" paint-order="stroke"' else 'stroke="#ffffff" stroke-width="3" paint-order="stroke"'
+		local hw = if (size or 11) < 6.5 then math.floor(size * 4) / 10 else 3 -- a thinner halo round small text
+		local halo = if string.find(look, "stroke=", 1, true) then 'stroke-width="' .. hw .. '" paint-order="stroke"' else 'stroke="#ffffff" stroke-width="' .. hw .. '" paint-order="stroke"'
 		s.add(string.format('<text x="%s" y="%s" font-size="%s" text-anchor="middle" dominant-baseline="central" %s %s>%s</text>', f1(v.px(a)), f1(v.py(b)), tostring(size or 11), halo, look, esc(str)))
 	end
 	return v
@@ -823,14 +824,16 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 	end
 	for _, sp in floor.spots or {} do
 		v.rect(sp[1], sp[2], sp[3], sp[4], "#dce8f5", 'stroke="' .. C.spot .. '" stroke-width="1" stroke-dasharray="3 2" opacity="0.9"')
-		v.label((sp[1] + sp[3]) / 2, (sp[2] + sp[4]) / 2, sp.name, 8, 'fill="' .. C.spot .. '"')
+		-- the name shrinks to fit a narrow spot (a wardrobe, a basin)
+		local font = math.clamp((sp[3] - sp[1]) * k / (#sp.name * 0.56), 4.5, 8)
+		v.label((sp[1] + sp[3]) / 2, (sp[2] + sp[4]) / 2, sp.name, font, 'fill="' .. C.spot .. '"')
 	end
 	for _, r in floor.rooms do
 		if r.name then
 			local cx, cz = (r[1] + r[3]) / 2, (r[2] + r[4]) / 2
 			local labelZ = if r.lz then r[2] + r.lz else cz
 			if r.lx then cx = r[1] + r.lx end
-			v.label(cx, labelZ - (if r.size == false then 0 else 4.2 / k * 3), r.name, 9.5, 'fill="' .. C.ink .. '" font-weight="600"')
+			v.label(cx, labelZ - (if r.size == false then 0 else 4.2 / k * 3), r.name, r.font or 9.5, 'fill="' .. C.ink .. '" font-weight="600"')
 			if r.size ~= false then
 				v.label(cx, labelZ + 3.6 / k * 3, string.format("%g × %g", r[3] - r[1], r[4] - r[2]), 8.5, 'fill="' .. C.grey .. '"')
 			end
@@ -881,15 +884,19 @@ local TH1 = {
 		{
 			title = "Second floor",
 			rooms = {
-				{ 1, 1, 18, 14, name = "Main bedroom", size = false, lx = 4.9, lz = 11.6 }, { 1, 1, 7.4, 9.4, name = "En-suite", partition = true },
+				{ 1, 1, 18, 14, name = "Main bedroom", size = false, lx = 4.9, lz = 11.6 }, { 1, 1, 7.4, 9.4, name = "En-suite", partition = true, size = false, font = 7.5, lx = 2.7, lz = 7.2 },
 				{ 1, 14.4, 5, 21.8, name = "Landing", size = false },
 				{ 5, 14.4, 14, 18, kind = "stair", axis = "x" }, { 5, 18.2, 14, 21.8, kind = "stair", treads = false },
 				{ 14, 14.4, 18, 21.8, kind = "stair", treads = false },
-				{ 1, 22.2, 18, 31, name = "Bedroom 3 or study", lz = 3.3 },
+				{ 1, 22.2, 18, 31, name = "Bedroom 3 or study", lz = 2.7 },
 			},
 			windows = { { 2.8, 7.4, wall = "front" }, { 11.6, 16.2, wall = "front" }, { 2.8, 7.4, wall = "back" }, { 11.6, 16.2, wall = "back" } },
 			innerDoors = { { 1.2, 4.8, z = 14.2 }, { 1.2, 4.8, z = 22 }, { 1.8, 4.8, z = 9.6 } },
-			spots = { { 9.8, 2.5, 18, 14, name = "bed" }, { 7.0, 25.6, 18, 31, name = "single bed" }, { 1.2, 27.0, 5.6, 30.8, name = "desk" } },
+			spots = {
+				{ 9.8, 2.5, 18, 14, name = "bed" }, { 6.0, 25.0, 18.0, 31.0, name = "single bed" }, { 1.2, 27.0, 5.6, 30.8, name = "desk" },
+				-- the en-suite's set places (Interior Design, 2026-12-19, point 19)
+				{ 3.4, 1.0, 7.4, 5.0, name = "shower" }, { 1.0, 1.0, 3.0, 4.4, name = "toilet" }, { 5.3, 5.6, 7.4, 8.6, name = "basin" },
+			},
 		},
 	},
 }
@@ -943,7 +950,8 @@ local SH1 = {
 			innerDoors = { { 4.6, 7.6, x = 12.2 }, { 16.4, 19.4, z = 8.2 }, { 9, 12, x = 19.8 }, { 17, 20, x = 19.8 }, { 21.8, 24.8, x = 12.2 } },
 			spots = {
 				{ 1.0, 4.1, 9.5, 15.6, name = "bed" }, { 22.5, 4.1, 31, 15.6, name = "bed" }, { 21.0, 21.6, 28.0, 25, name = "desk" },
-				{ 12.4, 1.0, 19.6, 3.0, name = "wardrobes" },
+				-- the dressing room, a piece a spot (Interior Design, 2026-12-19, point 20)
+				{ 12.4, 1.0, 14.5, 3.0, name = "W" }, { 14.5, 1.0, 17.5, 3.0, name = "table" }, { 17.5, 1.0, 19.6, 3.0, name = "W" },
 			},
 		},
 	},
@@ -1087,9 +1095,10 @@ do
 		"hall to a landing at the back.",
 		"",
 		"Upstairs, over the front door:",
-		"the dressing room, between the",
-		"gallery and Bedroom 1. Both",
-		"bedrooms take a double bed with",
+		"the dressing room (W: a wardrobe",
+		"each side of the dressing table),",
+		"between the gallery and Bedroom 1.",
+		"Both bedrooms take a double bed with",
 		"room to walk at its side and foot.",
 		"",
 		"Downstairs: the living room on",

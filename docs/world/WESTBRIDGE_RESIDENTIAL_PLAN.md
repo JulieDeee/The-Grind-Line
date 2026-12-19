@@ -227,8 +227,10 @@ measured prototype**: the extra 2 make the front rooms 13 deep. Picture 32 shows
   - the main bedroom at the front (17 × 13), the double bed's headboard on the stair wall;
   - **its en-suite**, a shower room (6.4 × 8.4) in the front left corner, entered from the
     bedroom beside the landing door. It takes the left front window, so that window is
-    **frosted** (the glass fronts show the owner's interior to others);
-  - Bedroom 3 or a study at the back (17 × 8.8, a single bed).
+    **frosted** (the glass fronts show the owner's interior to others). Interior Design placed a
+    4 × 4 shower under that window, the toilet in the corner beside it and a basin on the
+    bedroom side (the standard's section 5, point 19);
+  - Bedroom 3 or a study at the back (17 × 8.8): a single bed (as long as a double) and a desk.
 - **The street and the courtyard:** the backs stay where they are (Market Street and the Linear
   Park), so each row is 2 deeper towards the courtyard. With the front gardens at 5 (from 6), the
   courtyard is 152 × 32 (from 34). Keeping the gardens at 6 would make it 30. The courtyard's
