@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" font-family="Segoe UI, Arial, sans-serif"><rect width="1600" height="1200" fill="#ffffff"/><text x="24" y="34" font-size="22" font-weight="800" fill="#1d1d1d">28 · Westbridge Enterprise Center: the concept (for your approval)</text><text x="24" y="56" font-size="13" fill="#555">Site 16, at the head of Westbridge Boulevard. The south front, drawn to size from the forecourt. Planning only: nothing is built.</text><rect x="24" y="72" width="952" height="1110" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+<text x="38.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">The south front, from the forecourt</text>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9ef"/><stop offset="1" stop-color="#f7f9fa"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93b4b7"/><stop offset="1" stop-color="#6b9195"/></linearGradient><linearGradient id="lan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e6bd"/><stop offset="1" stop-color="#e8c47e"/></linearGradient></defs>
+<rect x="30" y="104" width="940" height="1006" fill="url(#sky)"/>
+<rect x="40.0" y="980.0" width="110.0" height="130.0" fill="none" stroke="#8a8d92" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="95.0" y="960.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">infill (16a, released)</text>
+<rect x="850.0" y="760.0" width="110.0" height="350.0" fill="none" stroke="#8a8d92" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="905.0" y="740.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">hotel (later)</text>
+<rect x="40.0" y="1110.0" width="920.0" height="10.0" fill="#d8cdb4" />
+<rect x="225.0" y="1100.0" width="550.0" height="10.0" fill="#3B3D42" />
+<rect x="225.0" y="930.0" width="550.0" height="170.0" fill="#D6CEBE" />
+<rect x="231.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="231.5,1035.0 268.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="250.0,1100.0 250.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="236.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="281.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="281.5,1035.0 318.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="300.0,1100.0 300.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="286.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="331.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="331.5,1035.0 368.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="350.0,1100.0 350.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="336.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="381.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="381.5,1035.0 418.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="400.0,1100.0 400.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="386.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="431.5" y="1005.0" width="37.0" height="95.0" fill="url(#gl)" stroke="#5E4A33" stroke-width="1.6"/>
+<rect x="436.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="481.5" y="1005.0" width="37.0" height="95.0" fill="url(#gl)" stroke="#5E4A33" stroke-width="1.6"/>
+<rect x="486.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="531.5" y="1005.0" width="37.0" height="95.0" fill="url(#gl)" stroke="#5E4A33" stroke-width="1.6"/>
+<rect x="536.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="581.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="581.5,1035.0 618.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="600.0,1100.0 600.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="586.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="631.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="631.5,1035.0 668.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="650.0,1100.0 650.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="636.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="681.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="681.5,1035.0 718.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="700.0,1100.0 700.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="686.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="731.5" y="1005.0" width="37.0" height="95.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="731.5,1035.0 768.5,1035.0" fill="none" stroke="#5E4A33" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="750.0,1100.0 750.0,1005.0" fill="none" stroke="#5E4A33" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="736.0" y="942.0" width="28.0" height="20.0" fill="#5F8589" stroke="#5E4A33" stroke-width="1.2"/>
+<rect x="216.0" y="1000.0" width="18.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="268.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="318.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="368.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="418.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="468.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="518.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="568.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="618.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="668.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="718.5" y="1000.0" width="13.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="766.0" y="1000.0" width="18.0" height="100.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="425.0" y="1005.0" width="150.0" height="95.0" fill="none" stroke="#5E4A33" stroke-width="2.4"/>
+<rect x="435.0" y="1050.0" width="40.0" height="50.0" fill="#a9c3c5" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="455.0,1100.0 455.0,1050.0" fill="none" stroke="#5E4A33" stroke-width="1.0" stroke-linejoin="round" />
+<rect x="525.0" y="1050.0" width="40.0" height="50.0" fill="#a9c3c5" stroke="#5E4A33" stroke-width="1.6"/>
+<polyline points="545.0,1100.0 545.0,1050.0" fill="none" stroke="#5E4A33" stroke-width="1.0" stroke-linejoin="round" />
+<rect x="395.0" y="1034.0" width="210.0" height="8.0" fill="#5E4A33" />
+<rect x="395.0" y="1042.0" width="210.0" height="2.0" fill="#3a2e20" />
+<rect x="225.0" y="965.0" width="550.0" height="35.0" fill="#D6CEBE" />
+<polyline points="225.0,1000.0 775.0,1000.0" fill="none" stroke="#C2B79F" stroke-width="1.2" stroke-linejoin="round" />
+<text x="500.0" y="992.0" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="3" fill="#5E4A33" font-family="Merriweather, Georgia, serif">WESTBRIDGE ENTERPRISE CENTER</text>
+<rect x="217.5" y="930.0" width="565.0" height="10.0" fill="#C2B79F" />
+<rect x="225.0" y="940.0" width="550.0" height="2.0" fill="#a99d84" />
+<rect x="325.0" y="460.0" width="350.0" height="470.0" fill="url(#gl)" />
+<rect x="325.0" y="867.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="819.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="807.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="759.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="747.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="699.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="687.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="639.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="627.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="579.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="567.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="519.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="325.0" y="507.5" width="350.0" height="5.0" fill="#5E4A33" opacity="0.85"/>
+<rect x="335.0" y="459.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="335.0" y="922.5" width="330.0" height="2.5" fill="#f6e8c6" opacity="0.45"/>
+<rect x="425.0" y="775.0" width="100.0" height="30.0" fill="#e7e1d3" opacity="0.55"/>
+<rect x="425.0" y="595.0" width="100.0" height="30.0" fill="#e7e1d3" opacity="0.55"/>
+<rect x="525.0" y="655.0" width="100.0" height="30.0" fill="#e7e1d3" opacity="0.55"/>
+<rect x="371.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="421.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="471.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="521.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="571.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="621.0" y="460.0" width="8.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="325.0" y="460.0" width="15.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="660.0" y="460.0" width="15.0" height="470.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.6"/>
+<rect x="317.5" y="447.5" width="365.0" height="12.5" fill="#C2B79F" />
+<rect x="375.0" y="370.0" width="250.0" height="77.5" fill="url(#lan)" />
+<rect x="372.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="397.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="422.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="447.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="472.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="497.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="522.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="547.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="572.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="597.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="622.0" y="370.0" width="6.0" height="77.5" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.5"/>
+<rect x="367.5" y="360.0" width="265.0" height="10.0" fill="#C2B79F" />
+<rect x="475.0" y="330.0" width="50.0" height="30.0" fill="#5E4A33" />
+<rect x="482.5" y="290.0" width="35.0" height="40.0" fill="#F2D9A0" stroke="#5E4A33" stroke-width="1.4"/>
+<polygon points="489.0,290.0 511.0,290.0 500.0,160.0" fill="#5E4A33" />
+<rect x="340.0" y="1099.0" width="80.0" height="11.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.8"/>
+<circle cx="347.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="358.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="369.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="380.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="391.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="402.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<rect x="580.0" y="1099.0" width="80.0" height="11.0" fill="#D6CEBE" stroke="#C2B79F" stroke-width="0.8"/>
+<circle cx="587.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="598.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="609.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="620.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="631.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="642.5" cy="1097.0" r="5.5" fill="#4f7a3b" />
+<circle cx="512.5" cy="1085.0" r="2.8" fill="#33363b" />
+<rect x="509.5" y="1088.0" width="6.0" height="10.0" fill="#33363b" />
+<rect x="510.0" y="1098.0" width="2.0" height="12.0" fill="#33363b" />
+<rect x="513.0" y="1098.0" width="2.0" height="12.0" fill="#33363b" />
+<circle cx="470.0" cy="1085.0" r="2.8" fill="#33363b" />
+<rect x="467.0" y="1088.0" width="6.0" height="10.0" fill="#33363b" />
+<rect x="467.5" y="1098.0" width="2.0" height="12.0" fill="#33363b" />
+<rect x="470.5" y="1098.0" width="2.0" height="12.0" fill="#33363b" />
+<circle cx="597.5" cy="1104.8" r="5.2" fill="none" stroke="#33363b" stroke-width="1.4"/>
+<circle cx="616.5" cy="1104.8" r="5.2" fill="none" stroke="#33363b" stroke-width="1.4"/>
+<polyline points="597.5,1104.8 606.0,1097.0 616.5,1104.8" fill="none" stroke="#33363b" stroke-width="1.4" stroke-linejoin="round" />
+<polyline points="250.0,1110.0 250.0,1070.0" fill="none" stroke="#6b5a3e" stroke-width="2.0" stroke-linejoin="round" opacity="0.7"/>
+<circle cx="250.0" cy="1040.0" r="32.5" fill="none" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="310.0,1110.0 310.0,1070.0" fill="none" stroke="#6b5a3e" stroke-width="2.0" stroke-linejoin="round" opacity="0.7"/>
+<circle cx="310.0" cy="1040.0" r="32.5" fill="none" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="690.0,1110.0 690.0,1070.0" fill="none" stroke="#6b5a3e" stroke-width="2.0" stroke-linejoin="round" opacity="0.7"/>
+<circle cx="690.0" cy="1040.0" r="32.5" fill="none" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="750.0,1110.0 750.0,1070.0" fill="none" stroke="#6b5a3e" stroke-width="2.0" stroke-linejoin="round" opacity="0.7"/>
+<circle cx="750.0" cy="1040.0" r="32.5" fill="none" stroke="#3f6b32" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="180.0,1110.0 180.0,160.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<polyline points="174.0,1110.0 186.0,1110.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<text x="170.0" y="1110.0" font-size="11" text-anchor="end" dominant-baseline="central" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">0</text>
+<polyline points="174.0,930.0 186.0,930.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<text x="170.0" y="930.0" font-size="11" text-anchor="end" dominant-baseline="central" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">36: the podium, 3 storeys</text>
+<polyline points="174.0,450.0 186.0,450.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<text x="170.0" y="450.0" font-size="11" text-anchor="end" dominant-baseline="central" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">132: 8 office floors</text>
+<polyline points="174.0,360.0 186.0,360.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<text x="170.0" y="360.0" font-size="11" text-anchor="end" dominant-baseline="central" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">150: the lantern crown</text>
+<polyline points="174.0,160.0 186.0,160.0" fill="none" stroke="#555" stroke-width="1.0" stroke-linejoin="round" />
+<text x="170.0" y="160.0" font-size="11" text-anchor="end" dominant-baseline="central" fill="#555" stroke="#ffffff" stroke-width="3" paint-order="stroke">190: the spire</text>
+<text x="500.0" y="1136.0" font-size="11" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">110 wide at the podium · the tower 70 × 45 · the crown 50 × 30 · studs</text>
+<text x="740.0" y="690.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">office floors seen</text>
+<text x="740.0" y="703.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">through the glass</text>
+<text x="740.0" y="716.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">only (closed)</text>
+<text x="500.0" y="900.0" font-size="10" text-anchor="middle" dominant-baseline="central" stroke="#ffffff" stroke-width="3" paint-order="stroke" fill="#555">the name keeps no draw limit</text>
+<rect x="996" y="72" width="580" height="400" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+<text x="1010.0" y="96.0" font-size="15" font-weight="700" fill="#1d1d1d">Seen from Westbridge Bridge, about 880 studs south</text>
+<rect x="1006" y="106" width="560" height="356" fill="url(#sky)"/>
+<polygon points="1006,462 1566,462 1286,290" fill="#9BC277"/>
+<polygon points="1110,462 1462,462 1286,290" fill="#c9ccd1"/>
+<polygon points="1130,462 1442,462 1286,290" fill="#6f6f73"/>
+<polygon points="1276,462 1296,462 1286,290" fill="#8fb86a"/>
+<line x1="1068.0" y1="462.0" x2="1068.0" y2="421.2" stroke="#6b5a3e" stroke-width="4.2"/>
+<circle cx="1068.0" cy="407.6" r="34.0" fill="#3f6b32" opacity="0.95"/>
+<line x1="1504.0" y1="462.0" x2="1504.0" y2="421.2" stroke="#6b5a3e" stroke-width="4.2"/>
+<circle cx="1504.0" cy="407.6" r="34.0" fill="#3f6b32" opacity="0.95"/>
+<line x1="1117.0" y1="421.9" x2="1117.0" y2="389.5" stroke="#6b5a3e" stroke-width="3.4"/>
+<circle cx="1117.0" cy="378.7" r="27.0" fill="#3f6b32" opacity="0.95"/>
+<line x1="1455.0" y1="421.9" x2="1455.0" y2="389.5" stroke="#6b5a3e" stroke-width="3.4"/>
+<circle cx="1455.0" cy="378.7" r="27.0" fill="#3f6b32" opacity="0.95"/>
+<line x1="1147.6" y1="396.8" x2="1147.6" y2="369.7" stroke="#6b5a3e" stroke-width="2.8"/>
+<circle cx="1147.6" cy="360.6" r="22.6" fill="#3f6b32" opacity="0.95"/>
+<line x1="1424.4" y1="396.8" x2="1424.4" y2="369.7" stroke="#6b5a3e" stroke-width="2.8"/>
+<circle cx="1424.4" cy="360.6" r="22.6" fill="#3f6b32" opacity="0.95"/>
+<line x1="1173.7" y1="375.4" x2="1173.7" y2="352.8" stroke="#6b5a3e" stroke-width="2.4"/>
+<circle cx="1173.7" cy="345.2" r="18.9" fill="#3f6b32" opacity="0.95"/>
+<line x1="1398.3" y1="375.4" x2="1398.3" y2="352.8" stroke="#6b5a3e" stroke-width="2.4"/>
+<circle cx="1398.3" cy="345.2" r="18.9" fill="#3f6b32" opacity="0.95"/>
+<line x1="1197.3" y1="356.1" x2="1197.3" y2="337.5" stroke="#6b5a3e" stroke-width="1.9"/>
+<circle cx="1197.3" cy="331.3" r="15.5" fill="#3f6b32" opacity="0.95"/>
+<line x1="1374.7" y1="356.1" x2="1374.7" y2="337.5" stroke="#6b5a3e" stroke-width="1.9"/>
+<circle cx="1374.7" cy="331.3" r="15.5" fill="#3f6b32" opacity="0.95"/>
+<line x1="1219.1" y1="338.2" x2="1219.1" y2="323.3" stroke="#6b5a3e" stroke-width="1.6"/>
+<circle cx="1219.1" cy="318.4" r="12.4" fill="#3f6b32" opacity="0.95"/>
+<line x1="1352.9" y1="338.2" x2="1352.9" y2="323.3" stroke="#6b5a3e" stroke-width="1.6"/>
+<circle cx="1352.9" cy="318.4" r="12.4" fill="#3f6b32" opacity="0.95"/>
+<line x1="1239.7" y1="321.4" x2="1239.7" y2="310.0" stroke="#6b5a3e" stroke-width="1.2"/>
+<circle cx="1239.7" cy="306.2" r="9.5" fill="#3f6b32" opacity="0.95"/>
+<line x1="1332.3" y1="321.4" x2="1332.3" y2="310.0" stroke="#6b5a3e" stroke-width="1.2"/>
+<circle cx="1332.3" cy="306.2" r="9.5" fill="#3f6b32" opacity="0.95"/>
+<line x1="1259.3" y1="305.3" x2="1259.3" y2="297.3" stroke="#6b5a3e" stroke-width="1.0"/>
+<circle cx="1259.3" cy="294.7" r="6.7" fill="#3f6b32" opacity="0.95"/>
+<line x1="1312.7" y1="305.3" x2="1312.7" y2="297.3" stroke="#6b5a3e" stroke-width="1.0"/>
+<circle cx="1312.7" cy="294.7" r="6.7" fill="#3f6b32" opacity="0.95"/>
+<rect x="1136" y="194" width="62" height="96" fill="#d9dbde" stroke="#8a8d92" stroke-dasharray="5 3"/>
+<rect x="1374" y="186" width="62" height="104" fill="#d9dbde" stroke="#8a8d92" stroke-dasharray="5 3"/>
+<rect x="1251.9" y="267.7" width="68.2" height="22.3" fill="#D6CEBE" />
+<rect x="1264.3" y="209.4" width="43.4" height="58.3" fill="url(#gl)" />
+<rect x="1264.3" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1270.5" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1276.7" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1282.9" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1289.1" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1295.3" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1301.5" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1306.7" y="209.4" width="1.0" height="58.3" fill="#D6CEBE" />
+<rect x="1263.4" y="207.8" width="45.3" height="1.6" fill="#C2B79F" />
+<rect x="1270.5" y="198.2" width="31.0" height="9.6" fill="url(#lan)" />
+<rect x="1269.6" y="197.0" width="32.9" height="1.2" fill="#C2B79F" />
+<rect x="1282.9" y="193.3" width="6.2" height="3.7" fill="#5E4A33" />
+<polygon points="1284.6,193.3 1287.4,193.3 1286.0,172.2" fill="#5E4A33"/>
+<text x="1010.0" y="448.0" font-size="11" fill="#ffffff" stroke="#3a3d41" stroke-width="2.4" paint-order="stroke">The boulevard runs on the Center's axis: its spire stands straight ahead from the bridge.</text>
+<rect x="996" y="488" width="580" height="250" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+<text x="1010.0" y="512.0" font-size="15" font-weight="700" fill="#1d1d1d">Materials and colours</text>
+<rect x="1012" y="524" width="56" height="50" fill="#D6CEBE" stroke="#9aa0a6"/>
+<text x="1078.0" y="544.0" font-size="13" font-weight="700" fill="#1d1d1d">Limestone</text>
+<text x="1078.0" y="562.0" font-size="11" fill="#555">Town Hall's, warm (214, 206, 190)</text>
+<rect x="1296" y="524" width="56" height="50" fill="#3B3D42" stroke="#9aa0a6"/>
+<text x="1362.0" y="544.0" font-size="13" font-weight="700" fill="#1d1d1d">Charcoal granite</text>
+<text x="1362.0" y="562.0" font-size="11" fill="#555">the base course</text>
+<rect x="1012" y="590" width="56" height="50" fill="#5E4A33" stroke="#9aa0a6"/>
+<text x="1078.0" y="610.0" font-size="13" font-weight="700" fill="#1d1d1d">Dark bronze</text>
+<text x="1078.0" y="628.0" font-size="11" fill="#555">frames, the canopy, letters, spire</text>
+<rect x="1296" y="590" width="56" height="50" fill="#7FA2A6" stroke="#9aa0a6"/>
+<text x="1362.0" y="610.0" font-size="13" font-weight="700" fill="#1d1d1d">Blue-green glass</text>
+<text x="1362.0" y="628.0" font-size="11" fill="#555">calm, not a mirror, like the water</text>
+<rect x="1012" y="656" width="56" height="50" fill="#F2D9A0" stroke="#9aa0a6"/>
+<text x="1078.0" y="676.0" font-size="13" font-weight="700" fill="#1d1d1d">Lantern glass</text>
+<text x="1078.0" y="694.0" font-size="11" fill="#555">glows by its material: no lights</text>
+<rect x="1296" y="656" width="56" height="50" fill="#d8cdb4" stroke="#9aa0a6"/>
+<text x="1362.0" y="676.0" font-size="13" font-weight="700" fill="#1d1d1d">Forecourt paving</text>
+<text x="1362.0" y="694.0" font-size="11" fill="#555">Bridge Square's warm pavers</text>
+<text x="1012.0" y="726.0" font-size="11" fill="#555">Lettering: Merriweather Bold, as Town Hall, so Westbridge's civic buildings share one face.</text>
+<rect x="996" y="754" width="580" height="428" fill="#ffffff" stroke="#c9ccd1" stroke-width="1.5" rx="6"/>
+<text x="1010.0" y="778.0" font-size="15" font-weight="700" fill="#1d1d1d">The idea, and what it costs</text>
+<text x="1012.0" y="790.0" font-size="12" fill="#1d1d1d">Civic at the bottom, like Town Hall; modern above, like Premier Automotive.</text>
+<text x="1012.0" y="807.0" font-size="12" fill="#1d1d1d">A three-storey limestone podium the street can use, a glass tower between</text>
+<text x="1012.0" y="824.0" font-size="12" fill="#1d1d1d">limestone fins, and a lantern crown with a bronze spire: the city's front door,</text>
+<text x="1012.0" y="841.0" font-size="12" fill="#1d1d1d">seen from the bridge, and the tallest building in Westbridge.</text>
+<text x="1012.0" y="870.0" font-size="12" fill="#1d1d1d">Inside (picture 29): a three-storey atrium and six desks on one step-free floor,</text>
+<text x="1012.0" y="887.0" font-size="12" fill="#1d1d1d">inert until Gameplay opens the center (Config/CareerCenters says Planned).</text>
+<text x="1012.0" y="904.0" font-size="12" fill="#1d1d1d">Upper floors are seen through the glass only, as at WB Produce and Town Hall.</text>
+<text x="1012.0" y="940.0" font-size="12" fill="#1d1d1d">Budget (the Westbridge standard):</text>
+<text x="1012.0" y="957.0" font-size="12" fill="#1d1d1d">·  parts: at most 2,000. The whole tower shell is about 120: each glass face is</text>
+<text x="1012.0" y="974.0" font-size="12" fill="#1d1d1d">   one piece, and every fin, floor line and ledge runs its full width or height.</text>
+<text x="1012.0" y="991.0" font-size="12" fill="#1d1d1d">·  lights: at most 16, none casting shadows; the lantern and spire glow by material.</text>
+<text x="1012.0" y="1008.0" font-size="12" fill="#1d1d1d">·  planting: at most 200,000 triangles (about 105,000 planned), lighter boxwood</text>
+<text x="1012.0" y="1025.0" font-size="12" fill="#1d1d1d">   and grass; eight maples, trees not counted.</text>
+<text x="1012.0" y="1042.0" font-size="12" fill="#1d1d1d">·  no new generated meshes planned: desks, chairs and boards from the library.</text>
+<text x="1012.0" y="1059.0" font-size="12" fill="#1d1d1d">·  four new fixed views: the bridge, the town line, Market Street, the forecourt.</text>
+<text x="1012.0" y="1090.0" font-size="12" fill="#1d1d1d">Levels it serves later: 14 (courses and guidance), 15–19 (registration,</text>
+<text x="1012.0" y="1107.0" font-size="12" fill="#1d1d1d">licensing, recruitment, contracts), 20 (the business milestone).</text>
+<text x="1012.0" y="1135.0" font-size="12" font-weight="700" fill="#1d1d1d">On January 8: a landmark you can walk into. No new gameplay, pay or XP.</text></svg>
