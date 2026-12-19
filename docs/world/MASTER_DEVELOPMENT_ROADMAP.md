@@ -721,7 +721,11 @@ the office windows (they're architecture).
   - **The server's payload:** about 430 of 1,024 bytes, by Roblox's count.
   - **Not yet:** QA's full-limit job and purchase rows (G6–G8), in Gameplay's slot 2a.
 - **Not checked:** real touch, two players, rejoining.
-- **Text fixes in slot 2a,** under Julie's naming rule: Ms. Shah, Ms. Reed and Ms. Harper (were Priya Shah, Miss Reed and Miss Harper), and the "… is done" line.
+- **Text fixes in slot 2a (gameplay/receipt-hooks, 96bdefc),** under Julie's naming rule:
+  - Ms. Shah, Ms. Reed and Ms. Harper (were Priya Shah, Miss Reed and Miss Harper);
+  - 21 Maplewood call lines where a customer named themself without a title, now titled ("Mr. Wilson here"). If Julie prefers bare surnames there, they come out;
+  - the reward card's title is now the job's own name ("Mrs. Becker's storefront windows");
+  - a naming test now covers every customer.
 
 **Gameplay's reconciled Level 11 and 12 jobs: APPROVED by Julie (2026-12-19, late; the approval table above)** (branch `gameplay/reconcile`, 9354d5a; not in
 Studio yet; 313 tests pass). There are **17 jobs**: the inventory's 15 plus Mr. Sawyer's yard
