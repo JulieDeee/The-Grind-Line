@@ -55,6 +55,9 @@ local VIEWS = {
 	{ "Economy Motors from Gateway", Vector3.new(362, 7, -440), Vector3.new(318, 5, -520) }, -- since its build
 	{ "Economy Motors sales floor", Vector3.new(327.5, 8, -575), Vector3.new(350, 3.5, -586) },
 	{ "Economy Motors prep bay", Vector3.new(296, 8, -566), Vector3.new(295, 3.5, -590) },
+	{ "Premier Automotive from Gateway", Vector3.new(200, 7, -438), Vector3.new(250, 6, -540) }, -- since its build
+	{ "Premier Automotive showroom", Vector3.new(276, 8, -556), Vector3.new(240, 3.5, -575) },
+	{ "Premier Automotive lounge", Vector3.new(226.5, 7.5, -556), Vector3.new(214, 3, -576) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

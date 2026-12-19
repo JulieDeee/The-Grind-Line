@@ -84,6 +84,68 @@ same tag.
 
 ## Results
 
+### Motor Row complete: Premier Automotive and the whole district (2026-12-18, version 82)
+
+Read by the Motor Row session in its own playtest (stopped before the save), every Motor Row view
+in `PerfViews.luau`, letting each view settle before reading it. New: Premier Automotive from Gateway
+Drive, its showroom and its lounge. This is the district's audit reading, with all seven
+businesses built.
+
+| Area | Parts | Lights | Casting shadows |
+|---|---|---|---|
+| Westbridge Travel Center | 1,707 | 15 | 0 |
+| Westbridge Commercial Motors | 1,161 | 14 | 0 |
+| Motor Row Collision & Recovery | 1,584 | 16 | 0 |
+| Westbridge Auto Service | 1,373 | 16 | 0 |
+| Precision Auto Spa | 1,355 | 16 | 0 |
+| Economy Motors | 1,560 | 16 | 0 |
+| Premier Automotive | 1,052 (628 without its 8 cars) | 16 | 0 |
+| The streets and the Commerce Way crossing | 562 | 0 | 0 |
+| **Motor Row in all** | **10,354** | **109** | **0** |
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Travel Center store front | 213,848 | 165 | 11.48M | 677 |
+| Travel Center store | 530,979 | 259 | 11.90M | 675 |
+| Commercial Motors from the Loop | 178,321 | 141 | 4.70M | 608 |
+| Commercial Motors truck shop | 28,930 | 29 | 1.73M | 450 |
+| Collision & Recovery from Commerce Way | 1,048,174 | 406 | 19.04M | 685 |
+| Collision & Recovery repair bays | 58,755 | 170 | 17.58M | 947 |
+| Collision & Recovery yard | 838,036 | 316 | 15.60M | 1,068 |
+| Auto Service from Commerce Way | 4,910,694 | 406 | 19.77M | 690 |
+| Auto Service repair bays | 107,831 | 209 | 12.32M | 633 |
+| Auto Service yard | 2,574,749 | 415 | 14.39M | 811 |
+| Auto Spa from the Loop | 705,956 | 164 | 7.38M | 1,072 |
+| Auto Spa wash tunnel | 96,737 | 89 | 13.27M | 1,173 |
+| Auto Spa detailing bays | 270,436 | 203 | 0 (see below) | 0 |
+| Economy Motors from Gateway | 3,263,856 | 710 | 17.53M | 794 |
+| Economy Motors sales floor | 527,961 | 303 | 16.78M | 1,272 |
+| Economy Motors prep bay | 24,511 | 136 | 12.34M | 887 |
+| **Premier Automotive from Gateway** | **1,666,525** | **541** | **14.91M** | **883** |
+| **Premier Automotive showroom** | **3,688,170** | **458** | **15.21M** | **937** |
+| **Premier Automotive lounge** | **346,765** | **177** | **14.18M** | **913** |
+
+- **What the Premier showroom's view is made of** (parts hidden on the player's side only, then
+  put back; nothing saved): with all 8 cars hidden, 3,657,263 (the two plinth cars about 25,000);
+  with the interior hidden, 3,607,601 (Premier's interior about 80,000). The rest, about 3.5M, is
+  the town seen through the full-height glass: the Commons' trees and Westbridge beyond. Hiding
+  the building itself raised the count (6.0M), as more of the town came into view. The site, lot
+  and signs made a negligible difference.
+- **From Gateway Drive** the 8 cars are about 100,000 of 1.67M (1,562,991 with them hidden).
+- **Economy Motors from Gateway** read 3.26M and 710 here, against 3.13M to 3.14M and 616 to 650
+  in version 77: the same view, now with Premier built beside it and its glass, cars and lights
+  in the frame.
+- **Auto Service from Commerce Way** (4.91M) is the district's heaviest view, as in version 67: it
+  looks west down Commerce Way over the town and the Commons' trees.
+- **The Auto Spa detailing view's 0 shadow triangles** is odd (the other indoor views read 1.7M to
+  17.6M). On the list for the next coordinated performance audit, with Collision & Recovery's.
+- Client memory 3,043 MB in Studio (with the editor): Lua heap 1,017, graphics textures 202,
+  physics parts 359, graphics mesh parts 42, graphics parts 50, terrain 40, GUI 63. 92,641
+  instances on the client.
+- 558 lights streamed in, 43 casting shadows, none of them Motor Row's.
+- **The shadow pass** is the sun's: the tree lines stay on.
+- **Nothing was changed** to make these readings.
+
 ### Motor Row: Economy Motors (2026-12-18, versions 76 and 77)
 
 Read by the Motor Row session in its own playtests (stopped), each view twice, settling 2 seconds

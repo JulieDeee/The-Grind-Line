@@ -261,3 +261,30 @@ with all the others.
   0.8 into the first display spaces and 0.6 onto the walk.
 - **Its share in its views** (hidden on the player's side only): from Gateway Drive, as first
   planted, 393,000 of 3.28M triangles; spaced, the view fell by about 140,000 (3.13M to 3.14M).
+
+## Premier Automotive's planting (2026-12-18, version 82)
+
+Planted to the approved design: quiet, premium and mostly low, so every car on show can be seen. No
+new assets. The boxwood is today's until the lighter boxwood is imported.
+
+| Plant | Copies | Triangles each | In all |
+|---|---|---|---|
+| `Boxwood` | 19 | 2,996 | 56,924 |
+| `ParkGrassLow` | 28 | 1,494 | 41,832 |
+| **Planting** | | | **98,756: 49% of the 200,000 budget** |
+| **With the lighter boxwood** (19 × 1,500) | | | **70,332 (35%)** |
+| `StoreMaple` (not counted: a tree) | 1 | | |
+
+- **The sign bed** (granite-edged, at the west end of the frontage): the red maple behind the
+  granite monument sign and 7 low grasses. The maple is the library's `StoreMaple` at 0.43 (about 9
+  high, its crown about 13 across), its outer leaves tinted deep red (196, 70, 58) on this copy
+  only. It stands inside its bed. No leaf or branch is over the walk, the first display space, the
+  aisle or the sign. Its crown starts 6.0 behind the sign, which is 5.1 high. Only its trunk is
+  solid.
+- **The frontage:** 19 clipped boxwood, one every 2, kept low (0.78 to 0.84) so the cars on show
+  stand clear above them, with grasses in front along the sidewalk.
+- **The bed by the lane and the strip east of the showroom:** grasses only; the strip is lawn with
+  4 grasses.
+- **Its share in the views:** not read on its own. Hiding Premier's Site, Lot and Signs together
+  (the planting with them; on the player's side only) made a negligible difference to the
+  showroom's view.

@@ -590,6 +590,13 @@ The third district, and the last one needed for the public launch.
   z −335 to −327, on the greenbelt south of Maple Creek) heads straight east along the creek toward
   the Brookhaven reserve (x 760 onward). The strip from x 580 to 760 along the creek is kept free of
   buildings, and the trail's west end (x −580) is kept open the same way for later districts.
+- **The architectural reference for its luxury commercial buildings (Confirmed, the user's
+  direction 2026-12-18):** Premier Automotive on Motor Row (MOTOR_ROW_PLAN.md, Step 7; built in
+  version 82). Its full-height glass in slim charcoal frames, the travertine end wall, the floating
+  white roof blade over a shadow gap, the low black granite monument sign, the quiet planting round
+  a single red maple, and inside, polished stone, walnut, warm light that casts no shadows, and a
+  lounge apart from the sales floor. Its lit display plinth and turntable podium are in the shared
+  library for Brookhaven's dealerships and premium shops.
 
 | Level | Major opportunity (Proposed; set in Brookhaven's own design plan) |
 |---|---|

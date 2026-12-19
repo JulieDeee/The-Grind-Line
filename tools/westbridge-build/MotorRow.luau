@@ -428,7 +428,7 @@ end
 -- { key, the whole line's centre (x, z), runs along X, the spans cleared along it }
 local CLEARED = {
 	{ "Boundary east (x 600)", 599.5, -890, false, { { -754, -566 }, { -566, -456 } } }, -- Commercial Motors' frontage, to the crossing's landing; the Auto Spa's (2026-12-18)
-	{ "Boundary north (z -414)", 400, -413.5, true, { { 285, 361 }, { 361, 600 } } }, -- Economy Motors' frontage (2026-12-18); the Travel Center and its corner
+	{ "Boundary north (z -414)", 400, -413.5, true, { { 200, 285 }, { 285, 361 }, { 361, 600 } } }, -- Premier Automotive's frontage (from the district's west end, x 200) and Economy Motors' (2026-12-18); the Travel Center and its corner
 }
 
 function MR.boundaries()
@@ -491,7 +491,15 @@ function MR.boundaries()
 			end
 		end
 	end
-	print(string.format("[MotorRow] Boundaries: %d lines set aside whole, %d pieces put back beside unbuilt land", lines, pieces))
+	-- the district's plate (the planning film over all of Motor Row), hidden now its seven businesses
+	-- are built (2026-12-18), as Entrance hides the Commons', Commerce Park's and the Greenbelt's: the
+	-- part stays (its District attribute), its transparency kept in GreyboxTransparency
+	local plate = districts:FindFirstChild("Motor Row")
+	if plate and plate.Transparency < 1 then
+		plate:SetAttribute("GreyboxTransparency", plate.Transparency)
+		plate.Transparency = 1
+	end
+	print(string.format("[MotorRow] Boundaries: %d lines set aside whole, %d pieces put back beside unbuilt land; the district's plate hidden", lines, pieces))
 	return nil
 end
 

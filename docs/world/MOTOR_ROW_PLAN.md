@@ -1901,6 +1901,98 @@ everything. Customers' cars stand in the other customer spaces, and the people's
 - **The kerb ramp is set 0.5 inside the accessible space's hatched aisle,** so a car parked in the
   accessible space has room to leave.
 
+**Built (versions 82 and 83, 2026-12-18), for your review:** `PremierAutomotive.luau`, in
+`Workspace.Westbridge.MotorRow.PremierAutomotive` (sections Site, Building, Interior, Lot, Signs,
+Vehicles). The approved look and layout, with your ten instructions:
+1. **Warm, sophisticated light inside, within the budget.** Every light is warm white; 16 in all,
+   none casting shadows: the roof blade's downlight over the doors; inside 13 (a spot over each
+   plinth, one over the handover bay, the hall's 2, the lounge's middle pendant, and one each in
+   the staff room, the 2 restrooms, the 2 finance offices, the manager's office and the keys and
+   parts room); the lot's 2 flood poles. The three linear lights in the hall's ceiling, the
+   plinths' edges, the lounge's cove and the coffee bar's shelf glow by their material, not by
+   lights.
+2. **A lounge unlike Economy Motors' waiting area.** It's in the travertine end: a walnut floor, a
+   lower ceiling with a warm glowing cove along its edge, a sofa facing the hall and two armchairs
+   on a rug round a walnut and marble table, three glowing pendants over the table, a walnut coffee
+   bar with a marble top and a backlit shelf, plants, the tall slot window and its own door to the
+   walk. Economy Motors' is a row of chairs on the sales floor.
+3. **A spacious, uncluttered hall.** Only the two plinths, reception by the doors and the three
+   sales desks down the east glass; the handover bay is a slate inset in the floor with a brass
+   border and HANDOVER in brass, not a fitting. The back wall's feature is a band of walnut slats
+   along its top, the whole width of the hall, above the doors and windows.
+4. **The displays are reserved for premium cars and SUVs** (`ReservedFor` on the 4 display spaces,
+   the turntable and the 2 plinths; `Fits` = "Car, SUV" there and on the customer spaces and the
+   handover bay). The premium models aren't in the library yet, so the library's sedan and SUV
+   stand in, in dark paints (7 of the 8 carry `StandIn`; the customer's car doesn't). All 8 are
+   `Parked`. When the premium models arrive, the builder's two-line `MODELS` table changes and the
+   Vehicles section is run again.
+5. **The turntable is ready to turn, and doesn't.** `TurntablePodium`: `RotationReady` = true,
+   `Rotating` = false, `DegreesPerSecond` = 0, its `Axis` and pivot set at the platter's centre
+   (253, −538.5); the car on it carries the `OnTurntable` tag, so later the platter and the car turn
+   together.
+6. **Vehicles reach the showroom, the podium and the handover bay without crossing people's
+   routes or occupied spaces** (`premier-access-studio.luau`, part 3, boxes 0.3 to 6 above the
+   surface, parked cars left out): the lane, the aisle, the ramp, the plaza to the vehicle door
+   and the turntable, the handover bay and the hall to the plinths are clear of everything solid
+   but the surfaces and the destinations themselves. Staff use the ramp at the aisle's west end
+   and never cross the people's way to the doors. A row of 6 stainless bollards along its west
+   edge (4.3 clear between them: a wheelchair passes, a car doesn't) keeps cars off it.
+7. **The red maple blocks nothing** (measured with rays down and up through its crown): its leaves
+   and branches are within x 208.75 to 221.75, z −479.0 to −466.25, from 1.4 to 9.0 up, inside its
+   bed. None over the walk, display space 1, the aisle or the sign; the crown starts 6.0 behind
+   the sign's back, and the sign is 5.1 high. Only its trunk is solid. Drivers on the driveway are
+   about 48 away from it, and it stands 1.6 clear of the aisle.
+8. **In the shared library** (`ServerStorage.GrindLineAssets`): `TurntablePodium` (39 parts, 20.9
+   across, 0.4 high, no lights) and `DisplayPlinth` (4 parts, 20 × 10 × 0.3, no lights). Both are
+   listed in ASSET_LIBRARY.md.
+9. **Vehicle meshes with Transportation & Logistics:** told what the cars cost here (below) and that
+   the swap to the premium models is a one-word change; the paint masks are theirs (version 83 to
+   their slot).
+10. **The reference for Brookhaven's luxury commercial buildings:** recorded in
+    MASTER_DEVELOPMENT_ROADMAP.md's Brookhaven section (7), with what to carry over.
+
+**Workstations and zones (35, for the jobs to come):**
+
+| Future job | Workstations |
+|---|---|
+| Selling | ReceptionDesk (with a low counter), SalesDesk 1–3, Lounge, CoffeeBar, TestDriveStart |
+| The displays | DisplaySpace 1–4, DisplayPlinth 1–2, TurntablePodium |
+| The offices | FinanceOffice 1–2, SalesManager, Keys, PartsStore |
+| Handing over | HandoverBay, VehicleDoor |
+| The lot | CustomerSpace 1–6 (6 accessible), PeoplesWay, Crossing, Walk, Ramp, PlazaRamp |
+| The building | Restroom 1–2 (accessible), StaffRoom |
+
+**Checks:**
+- **Staff reach:** all 34 workstations and furniture pieces to stand beside (11 workstations, 23
+  pieces), through every door.
+- **Wheelchair routes:** from the accessible space's aisle, Gateway Drive's sidewalk on both sides
+  of the driveway and the west walk's far end, all 10 places: the plaza at the doors, inside the
+  doors, reception's low counter, a sales desk, the handover bay, the lounge, the coffee bar, both
+  restrooms and a finance office. No step on the way (the largest rise 0.042). From the accessible
+  space it's 51 to inside the main doors.
+- **Parts:** 1,052, 424 of them in the 8 cars. Motor Row 10,354, 109 lights; none casting shadows.
+- **Performance** (WESTBRIDGE_PERFORMANCE_GUIDE.md): from Gateway Drive 1.67M triangles and 541
+  draw calls; the showroom 3.69M and 458; the lounge 0.35M and 177. The showroom's count is the
+  town seen through the glass: Premier's own interior is about 80,000, and its 8 cars about
+  100,000 in all.
+
+**Changed while building** (the same rooms and pieces):
+- **The walnut slats** were first 20 full-height slats behind the plinths; they covered two office
+  doors and three windows, so they're now a band along the top of the whole back wall.
+- **The bollards** were first 8, 2.9 apart: too narrow for a wheelchair. Now 6, 4.3 apart.
+
+**The purple district line** along Gateway Drive opposite the lot (x 200 to 285) is off, by the
+procedure agreed for finished sites, so the whole north line is now clear. **The district's red
+planning film** (`WestbridgeGreybox.Districts["Motor Row"]`) is hidden (version 83), as the
+Commons' and Commerce Park's are; the part stays.
+
+**Pictures** (`captures/premier-automotive/`): 1 from Gateway Drive; 2 from above; 3 the monument
+sign and the red maple; 4 the plaza and the turntable; 5 the showroom and the plinths; 6 the
+handover bay and the lounge; 7 the customer lounge; 8 the accessible space; 9 the monument sign up
+close.
+
+**Next:** the final Motor Row audit (Step 8): [MOTOR_ROW_COMPLETION.md](MOTOR_ROW_COMPLETION.md).
+
 ## 13. Requirements for the gameplay to come
 
 Set as each business is approved. Nothing here is built yet: these are the rules the gameplay
@@ -1930,7 +2022,11 @@ must keep when it comes, and the checks to make once vehicles can be driven.
   `Axis`, and never while a car drives on or off.
 - **The people's way to the doors** (`PeoplesWay`, x 266 to 285 across the plaza) is kept clear:
   staff cars never cross it, and use the ramp at the aisle's west end.
-- **The plaza, the vehicle door and the plinths** are staff only. Plinth 1 is reached past plinth
+- **The plaza, the vehicle door and the plinths** are staff only for cars. Plinth 1 is reached past plinth
   2's car, with 4 or 5 changes of direction.
+- **Staff cars give way to people on the plaza.** Customers from spaces 1 to 5 walk across the
+  plaza to the people's way, where staff cars drive to the turntable and the vehicle door. A staff
+  car moves there only when no one is walking in its path. The bollards along the people's way
+  (4.3 apart) let a wheelchair through and keep cars out.
 - **For the driving tests:** the premium SUV pulls into the accessible space 0.7 from the kerb
   ramp's edge in the simulator, under the usual 0.8. Check it when cars can be driven.
