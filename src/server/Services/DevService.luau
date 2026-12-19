@@ -93,6 +93,13 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			`Disconnect cleanup ran. Stars before {stars}, after {ReputationService.getStars(player)}`
 		)
 	end,
+	-- (Level 11) Studio plays on a copy of the real save (PlayerDataService, Data/SaveKeys). This
+	-- makes the next play copy the real save again, so Studio matches the published game.
+	RecopySave = function(player)
+		if PlayerDataService.studioRecopy(player) then
+			report(player, "Fresh copy: stop and play again to start from the real save")
+		end
+	end,
 	SetLevel = function(player, level)
 		if type(level) ~= "number" then
 			return

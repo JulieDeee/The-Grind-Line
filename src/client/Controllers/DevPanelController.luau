@@ -276,6 +276,8 @@ function DevPanelController.Start()
 	row({
 		{ text = "Who can call?", color = C.Navy3, onTap = send("Offers") },
 		{ text = "Reset my data", color = C.Navy3, onTap = send("Reset") },
+		-- (Level 11) Studio plays on a copy of the real save; this copies it again next play
+		{ text = "Fresh copy", color = C.Navy3, onTap = send("RecopySave") },
 	})
 
 	local reportLabel = Instance.new("TextLabel")

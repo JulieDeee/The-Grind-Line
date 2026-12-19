@@ -9,9 +9,13 @@
 --   * Data saved by a newer server version is never touched by an older server.
 --   * In Studio without "Enable Studio Access to API Services", ProfileStore uses an
 --     in-memory mock store automatically (data resets when the test session ends).
+--   * (Level 11, 2026-12-19) Studio never writes a real save. It plays as the developer's own
+--     account, so it opens its own copy of each save, made from the real one, which it only reads
+--     (Data/SaveKeys). The published game opens the real saves, as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
@@ -22,12 +26,13 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Invites = require(ReplicatedStorage.Shared.Util.Invites)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
+local SaveKeys = require(script.Parent.Parent.Data.SaveKeys)
 local Template = require(script.Parent.Parent.Data.Template)
 
 export type PlayerData = Template.PlayerData
 
 local STORE_NAME = "PlayerData"
-local KEY_PREFIX = "Player_"
+local IS_STUDIO = RunService:IsStudio()
 
 local MSG_LOAD_FAILED =
 	"We couldn't load your Grind Line save. Your progress is safe — please rejoin in a moment."
@@ -89,8 +94,32 @@ local function publishAttributes(player: Player, data: PlayerData)
 	end
 end
 
+-- (Level 11) Studio only: fills a fresh (or asked-for) Studio copy from the player's real save,
+-- which is only read. True when the copy is ready to use; false if the real save couldn't be read,
+-- so the copy is never played on template data and filled wrongly later.
+local function fillStudioCopy(player: Player, profile: any): boolean
+	if not SaveKeys.needsCopy(profile.Data) then
+		return true
+	end
+	local ok, real = pcall(function()
+		return store:GetAsync(SaveKeys.real(player.UserId))
+	end)
+	if not ok then
+		warn(`[PlayerDataService] Studio: couldn't read the real save to copy it: {real}`)
+		return false
+	end
+	if real ~= nil and type(real.Data) == "table" then
+		SaveKeys.fill(profile.Data, real.Data, os.time())
+		print(`[PlayerDataService] Studio: playing on a copy of the real save (it's never written)`)
+	else
+		profile.Data.StudioRecopy = nil
+		print("[PlayerDataService] Studio: no real save to copy; a new Studio save")
+	end
+	return true
+end
+
 local function onPlayerAdded(player: Player)
-	local profile = store:StartSessionAsync(KEY_PREFIX .. player.UserId, {
+	local profile = store:StartSessionAsync(SaveKeys.session(player.UserId, IS_STUDIO), {
 		-- Stop retrying if the player leaves while we're waiting for the session lock.
 		Cancel = function()
 			return player.Parent ~= Players
@@ -101,6 +130,12 @@ local function onPlayerAdded(player: Player)
 		if player.Parent == Players then
 			player:Kick(MSG_LOAD_FAILED)
 		end
+		return
+	end
+
+	if IS_STUDIO and not fillStudioCopy(player, profile) then
+		profile:EndSession()
+		player:Kick(MSG_LOAD_FAILED)
 		return
 	end
 
@@ -276,6 +311,17 @@ function PlayerDataService.confirmSaved(player: Player, check: (saved: any) -> b
 		end
 	end
 	return false
+end
+
+-- (Level 11) Studio only, for the dev panel's "Fresh copy": the next Studio play copies the real
+-- save again (the real save is still only read). True if it was asked for.
+function PlayerDataService.studioRecopy(player: Player): boolean
+	local profile = profiles[player]
+	if not IS_STUDIO or not profile then
+		return false
+	end
+	profile.Data.StudioRecopy = true
+	return true
 end
 
 -- Runs callback for each player whose data finishes loading (including ones already loaded).
