@@ -1,12 +1,12 @@
 # Westbridge Enterprise Center (site 16)
 
 **State:**
-- **Concept: for your approval, December 20** (pictures 28 and 29). Nothing is built. The greybox's
-  block (approved 2026-12-15) still stands at the head of the boulevard.
-- **Name:** "Westbridge Enterprise Center" is still provisional in `Config/CareerCenters`
+- **Concept: approved 2026-12-19** (pictures 28 and 29), with every decision below.
+- **Name:** "Westbridge Enterprise Center", approved. It is in `Config/CareerCenters`
   (`WestbridgeEnterpriseCenter`, tier Advanced, status Planned).
-- **Building:** Tuesday December 22 and Wednesday December 23 in Grind Line Test, if Studio slots
-  are confirmed. Corrections Saturday December 26, after your review.
+- **Builder: written** (`tools/westbridge-build/EnterpriseCenter.luau`, 2026-12-19). Nothing is built
+  in Studio yet: the build takes World Development's next Studio turn. Where the builder differs
+  from the pictures is listed in section 10.
 
 Pictures (drawn by `tools/westbridge-plan/enterprise-center.luau`; run
 `lune run tools/westbridge-plan/enterprise-center` from the repository root):
@@ -46,7 +46,7 @@ Heights are in studs above the forecourt.
 |---|---|---|
 | Base course | 0–2 | Charcoal granite |
 | Podium | 2–36 | Limestone, Town Hall's colour (214, 206, 190). 11 bays of 10 with piers between them |
-| Entrance | 2–21 | The middle 3 bays are glass, with two 8-wide sliding doors. A bronze canopy at 13.6–15.2 |
+| Entrance | 2–21 | The middle 3 bays are glass, with two sliding doors 8.4 wide. A bronze canopy at 13.6–15.2 |
 | Frieze | 22–29 | WESTBRIDGE ENTERPRISE CENTER in bronze letters |
 | Gallery windows and cornice | 29.6–36 | A row of windows, then the cornice |
 | Tower | 36–130 | 70 × 45, set back. Blue-green glass (calm, not a mirror, like the water) between limestone fins at x ±5, ±15 and ±25. Corner piers, and bronze floor lines every 12 |
@@ -88,11 +88,29 @@ ran 2.3 over the kerb (1.9 as built). The van needs an outer radius of 27.3.
 side of the kerb ramp (x 0) are accessible.
 
 **Deliveries.**
-- Vans use a lay-by on North Avenue, 40 × 10 (x 9 to 49, z −1,319 to −1,309). The game's van is
-  8.7 × 19.7. The van crosses the bike lane to pull in, and the bike lane keeps its line.
+- Vans use a lay-by on North Avenue, 40 × 10 (x 9 to 49, z −1,319 to −1,309), with a taper at each
+  end: 44 long at the west end (from x −35) and 6 at the east (to x 55, the building's corner). The
+  game's van is 8.7 × 19.7. The van crosses the bike lane to pull in, and the bike lane keeps its
+  line (dashed across the lay-by's mouth).
+- **The tapers are a correction (checked on disk 2026-12-19,
+  `tools/westbridge-plan/enterprise-layby-check.luau`).** As first drawn, with square ends, the van
+  could not get in: at every lock its front tyres met the bay's west end. The check drives the van
+  in from North Avenue's eastbound lane and out again, at every lock from 8% to 100%, and needs its
+  tyres to stay on the asphalt (0.5 clear of each kerb) and its body clear of the building's back
+  wall. The kerb is 0.6 high, so the body may pass over it, as a real van's does.
+
+  | Lay-by | Pulling in | Pulling out |
+  |---|---|---|
+  | As first drawn, square ends | No fit, at any lock | 38% lock, tyres 1.04 clear, body 3.8 from the wall |
+  | The shortest that fits: a 42 taper at the west, none at the east | 10% lock, tyres 0.58 clear, body 3.3 from the wall | — |
+  | **As built: 44 at the west, 6 at the east** | **10% lock, tyres 0.58 clear, body 3.3 from the wall** | **26 to 28% lock, tyres 1.04 clear, body 3.8 from the wall** |
+
+  Keeping the whole body behind the kerb fails for any taper up to 80: a van's front swings 1 to 2
+  studs over the kerb as it straightens, as it does in a real lay-by. The 6 at the east end lets it
+  pull out without a hard lock and ends at the building's corner.
 - North Avenue's sidewalk is taken round behind the lay-by, 4 wide for its 40 studs, to the
-  service door (x 26 to 32 on the back wall). The 9 studs behind the building are kept for this.
-- The staff door (x −34 to −28) has its own short path out to the sidewalk.
+  service door (x 27 to 33 on the back wall). The 9 studs behind the building are kept for this.
+- The staff door (x −33 to −27) has its own short path out to the sidewalk.
 - Box trucks don't come to the Center.
 
 **Walks.** A 17-wide paved walk runs down each side from the forecourt to North Avenue:
@@ -117,7 +135,7 @@ as at WB Produce and Town Hall.
 
 | Space | Where | What's there |
 |---|---|---|
-| Vestibule | x −12 to 12, z −1,240 to −1,248 | The two sliding doors |
+| Vestibule | x −14 to 14, z −1,240 to −1,248 | The two sliding doors |
 | Atrium | x −24 to 24, z −1,248 to −1,290, three storeys high | The welcome desk, two lounges, and a hanging light sculpture. Galleries above on three sides are offices, closed for now |
 | Lifts | x −14 to 14 at the back | Scenery: the doors don't open |
 | West wing, **Careers and training** | x −55 to −24 | Desk 1 career guidance: three advisers' desks facing north, the advisers by the front glass. Desk 2: the certification counter along the west wall. Desk 3: a classroom for 12 facing the board, the instructor's desk at its east end. At the back, a stair to the closed gallery and a store |
@@ -204,7 +222,8 @@ opens it by changing its status in `Config/CareerCenters`.
 **Before building (on disk):**
 - the car, SUV and van turning round the circle against its 28 outer and 10 island radii (done
   2026-12-19, section 3; the first drawing's 24 was too tight for the van);
-- the van pulling into and out of the lay-by;
+- the van pulling into and out of the lay-by (done 2026-12-19, section 3: square ends didn't let it in,
+  so the lay-by has tapers);
 - the step-free route from the drop-off to every desk;
 - the view from the bridge.
 
@@ -239,3 +258,27 @@ opens it by changing its status in `Config/CareerCenters`.
   - the upper floors' insides, the galleries and working lifts;
   - staff at the desks;
   - the office towers, the hotel and the infill around it (January 9 on).
+
+## 10. As built: where the builder differs from the pictures
+
+Small changes made while writing the builder, so the rules in section 4 hold and the pieces fit:
+- **The vestibule** is x −14 to 14 (drawn ±12), so its side walls stand behind the piers and clear
+  the doors. Its ceiling is at 16 (the rule), with the atrium's clerestory above it at 17 to 21.
+- **The two sliding doors** are 8.4 wide each (the rule is 8): slimmer bronze frames.
+- **The lounges** stand at x ±15 (drawn ±18), so the openings into the wings stay clear.
+- **The classroom's opening** is centred at z −1,284.5, the middle of its wall.
+- **The back doors** are centred in their bays: the staff door x −33 to −27, the service door
+  x 27 to 33 (drawn a stud to the side of each).
+- **Recruitment's service point** stands on the jobs board's face (x 53.1 to 53.7), as the board
+  is on the east wall.
+- **The atrium's plants** keep off the free wall: two by the south wall, two between the side
+  openings.
+- **The galleries** are scenery, seen from the atrium: their slab, glass balustrade and office
+  fronts. Nothing up there can be reached.
+- **Lights: 15**, none casting shadows. The restrooms are closed, so they don't get the one planned.
+- **The training annex's greybox (site 16a)** is trimmed to x −72 with its training yard, clear of
+  the west walk. Its covered link to the Center (x −70 to −55) stood across the walk and is moved to
+  `ServerStorage.GreyboxReplaced/Downtown`, not deleted. When the annex is designed, its link can
+  cross the walk as a canopy.
+- **The boulevard's builder** (`Entrance.luau`) now stops its asphalt at z −1,150 and its bike lanes
+  and edge lines at −1,166, so rebuilding the boulevard keeps the circle's flare.

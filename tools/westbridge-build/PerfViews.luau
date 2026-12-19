@@ -58,6 +58,11 @@ local VIEWS = {
 	{ "Premier Automotive from Gateway", Vector3.new(200, 7, -438), Vector3.new(250, 6, -540) }, -- since its build
 	{ "Premier Automotive showroom", Vector3.new(276, 8, -556), Vector3.new(240, 3.5, -575) },
 	{ "Premier Automotive lounge", Vector3.new(226.5, 7.5, -556), Vector3.new(214, 3, -576) },
+	-- the Enterprise Center (Downtown, since its build): the tallest building, seen down the boulevard
+	{ "Enterprise Center from the bridge", Vector3.new(0, 9, -362), Vector3.new(0, 80, -1272) },
+	{ "Enterprise Center from the town line", Vector3.new(10, 7, -250), Vector3.new(0, 90, -1272) },
+	{ "Enterprise Center from Market Street", Vector3.new(0, 7, -1040), Vector3.new(0, 40, -1272) },
+	{ "Enterprise Center forecourt", Vector3.new(0, 7, -1205), Vector3.new(0, 9, -1250) },
 }
 local SETTLE = 1.5 -- seconds for each view to draw before reading it
 local MEMORY_TAGS = { "Instances", "PhysicsParts", "GraphicsMeshParts", "GraphicsParts", "GraphicsTexture", "GraphicsTerrain", "LuaHeap", "Gui" }

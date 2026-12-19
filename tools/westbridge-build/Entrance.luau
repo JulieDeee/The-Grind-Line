@@ -84,6 +84,11 @@ local STREETS = { { -451, -419 }, { -786, -754 }, { -1051, -1029 } }
 -- TownLine carries Maplewood's sidewalks on into these
 local WALKZONES = { { -456, -414 }, { -791, -749 }, { -1056, -1024 }, { -279, -242 } }
 local PAINT_FROM = -283 -- (2026-12-17) the bike lanes and edge lines start after the town line's taper
+-- (2026-12-19) where the boulevard meets the Enterprise Center's turning circle: its asphalt stops at
+-- z -1150, where the circle's flare begins, and its bike lanes and edge lines at -1166, before the
+-- flare (EnterpriseCenter.luau builds the circle; docs/world/ENTERPRISE_CENTER_PLAN.md section 3)
+local BLVD_END = -1150
+local PAINT_END = -1166
 local MEDIANS = { -- { z0, z1, planted }
 	{ -408, -380, true }, -- north of the bridge
 	{ -380, -341, false }, -- on the bridge: paved
@@ -884,11 +889,11 @@ function Entrance.boulevard()
 		end
 	end
 	local road = WB.model(m, "Road")
-	for _, p in gaps(-1215, -243, STREETS) do
+	for _, p in gaps(BLVD_END, -243, STREETS) do
 		WB.rect(road, "Asphalt", -24, p[1], 24, p[2], 0, ROAD_Y, L.asphalt)
 	end
 	local paint = WB.model(m, "Paint")
-	for _, p in gaps(-1215, PAINT_FROM, CROSSINGS) do
+	for _, p in gaps(PAINT_END, PAINT_FROM, CROSSINGS) do
 		for _, s in { -1, 1 } do
 			WB.rect(paint, "BikeLane", math.min(s * 20, s * 24), p[1], math.max(s * 20, s * 24), p[2], ROAD_Y, ROAD_Y + 0.02, BIKE_GREEN)
 			WB.rect(paint, "EdgeLine", s * 19.8 - 0.18, p[1], s * 19.8 + 0.18, p[2], ROAD_Y, ROAD_Y + 0.03, L.paint)
