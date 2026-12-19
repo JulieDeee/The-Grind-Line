@@ -215,6 +215,18 @@ isn't set, so the scooter only has to be ready by then.
 
 **Marketing & Monetization:** Julie had Executive Development start its session on 2026-12-19, with
 the message below as its first assignment.
+- **Its drafts are done:** `docs/gameplay/REFERRAL_SCOOTER_MARKETING.md` (commit eb3c3a2). Estimate
+  2 days; ½ done, 1½ from January 9.
+- **Its decisions for Julie:**
+  - **D1–D3 by January 9:**
+    - the referral screens switch on with the banner, the day after launch, because day-one
+      invites may not count;
+    - no Robux product for the scooter;
+    - "ride free" dropped from P12.
+  - **D4–D5 by January 12.**
+  - **D6–D7 by January 21.**
+  - **D8 about January 26.**
+- **Julie's Creator Hub time:** about 40 minutes, in three sittings.
 
 **For Julie to forward to Marketing & Monetization** (no session exists):
 
