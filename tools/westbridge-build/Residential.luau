@@ -120,6 +120,26 @@ local function rod(parent, name, a, b, s, look)
 	return Build.part(parent, name, V(s, s, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), look)
 end
 
+-- A spaced bed (docs/world/LANDSCAPING_STANDARD.md, rule 5): mulch discs as WB.bed lays them
+-- ({ dx, dz, r } from `at`, world offsets), and only the plants listed ({ kind, dx, dz, scale }),
+-- with mulch between them, so a bed keeps to the planting budget (WB.bed fills every 1.25)
+local function spacedBed(parent, at, discs, plants, seed, y)
+	local b = WB.model(parent, "Bed")
+	local r = Random.new(seed)
+	local x0, x1, z0, z1 = math.huge, -math.huge, math.huge, -math.huge
+	for _, d in discs do
+		local c = at + V(d[1], 0, d[2])
+		WB.disc(b, "Mulch", c, d[3], y, y + 0.3, WB.Look.mulch)
+		x0, x1 = math.min(x0, c.X - d[3]), math.max(x1, c.X + d[3])
+		z0, z1 = math.min(z0, c.Z - d[3]), math.max(z1, c.Z + d[3])
+	end
+	WB.noGrass(b, x0 - 0.5, z0 - 0.5, x1 + 0.5, z1 + 0.5)
+	for _, p in plants do
+		Scene.place(b, p[1], CFrame.new(at.X + p[2], y + 0.3, at.Z + p[3]) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), p[4] or 1)
+	end
+	return b
+end
+
 -- A plain iron railing from a to b (points at its foot, level), `height` tall: top and bottom rails
 -- and bars every half stud, merged into one piece that players can't walk through.
 local function ironRail(parent, a, b, height)
@@ -467,7 +487,11 @@ local function townhome(parent, row, i)
 	end
 	ironRail(yard, h.P(0.15, 1.12, -4.8), h.P(sL - 0.4, 1.12, -4.8), 1.5)
 	ironRail(yard, h.P(sR + 0.4, 1.12, -4.8), h.P(W - 0.15, 1.12, -4.8), 1.5)
-	WB.bed(yard, h.P(sR + 5.9, 0, -2.4), { { -3.2, 0, 1.4 }, { 0, 0, 1.6 }, { 3.2, 0, 1.4 } }, number * 17, true, "StoreDogwood", 0.02)
+	-- a spaced bed under the living room window, no tree: the library's dogwood (19 wide at the bed's
+	-- scale) filled the 5-deep garden, hid the door and the window and reached into the brick. Grass
+	-- either side of a salvia, 7,000 triangles (a full WB.bed here was 28,000)
+	spacedBed(yard, h.P(sR + 5.9, 0, -2.4), { { -3.2, 0, 1.4 }, { 0, 0, 1.6 }, { 3.2, 0, 1.4 } },
+		{ { "ParkGrassLow", -3.4, 0, 1.0 }, { "ParkSalvia", 0, 0, 1.0 }, { "ParkGrassLow", 3.4, 0, 1.0 } }, number * 17, 0.02)
 	-- low boxwoods along the garden's sides (its right side always; the row's first home its left too)
 	local sides = { W - 0.6 }
 	if (row == "north" and i == 1) or (row == "south" and i == 8) then table.insert(sides, 0.6) end
@@ -510,7 +534,8 @@ local function townhome(parent, row, i)
 	h.rect(terrace, "Planter", 1.0, T1 - 1.6, 9.5, T1 - 0.4, F[1], F[1] + 1.0, Look.planter)
 	local r = Random.new(number * 13)
 	for p = 0, 3 do
-		local kind = ({ "Boxwood", "ParkGrass", "ParkHydrangea", "ParkSalvia" })[(p + number) % 4 + 1]
+		-- one boxwood and three of the lighter grass (7,500 triangles; it was 15,000)
+		local kind = ({ "Boxwood", "ParkGrassLow", "ParkGrassLow", "ParkGrassLow" })[(p + number) % 4 + 1]
 		Scene.place(terrace, kind, CFrame.new(h.P(2.0 + p * 2.2, F[1] + 1.0, T1 - 1.0)) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), 0.9)
 	end
 	return m
@@ -1614,14 +1639,25 @@ local function apGrounds(parent, hb)
 		Build.part(g, "WalkRamp", V(4, hgt, 6), CFrame.fromMatrix(hb.P(3, 0.32 + hgt / 2, -19.5), Vector3.yAxis:Cross(west), Vector3.yAxis, west), { class = "WedgePart", color = WB.Look.pavers.color, finish = WB.Look.pavers.finish })
 	end
 	hb.rect(g, "Walk", 42, -34, 46, -22, 0.25, 0.32, WB.Look.pavers) -- south, into the courtyard
-	-- beds: beside the ramp, between the terrace, the forecourt and the bike room, and in front of
-	-- the bike room's glazing
-	WB.bed(g, hb.P(36.5, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, 701, false, nil, 0.25)
-	WB.bed(g, hb.P(51.5, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, 702, false, nil, 0.25)
-	WB.bed(g, hb.P(32, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, 703, true, nil, 0.25)
-	WB.bed(g, hb.P(56, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, 704, true, nil, 0.25)
-	WB.bed(g, hb.P(72, 0, -3), { { -10, 0, 2.4 }, { -5, 0, 2.6 }, { 0, 0, 2.6 }, { 5, 0, 2.6 }, { 10, 0, 2.4 } }, 705, true, nil, 0.25)
-	WB.bed(g, hb.P(16, 0, -8), { { -9, 0, 1.8 }, { -3, 0, 2.0 }, { 3, 0, 2.0 }, { 9, 0, 1.8 } }, 706, true, nil, 0.25)
+	-- beds, spaced to the planting budget (the landscaping standard: the flowers at the entrance, the
+	-- lighter grass 2.5 to 3 apart with mulch between elsewhere): beside the ramp, between the
+	-- terrace, the forecourt and the bike room, in front of the bike room's glazing and of A1's terrace.
+	-- As first planted with WB.bed they came to about 400,000 triangles, twice a site's whole budget
+	for k, bx in { 36.5, 51.5 } do
+		spacedBed(g, hb.P(bx, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, {
+			{ "ParkAlyssum", 0, -3.6, 1.5 }, { "ParkGrassLow", 1.0, -1.8, 1.0 }, { "ParkSalvia", 0, 0, 1.1 },
+			{ "ParkGrassLow", -1.0, 1.8, 1.0 }, { "ParkAlyssum", 0, 3.6, 1.5 },
+		}, 700 + k, 0.25)
+	end
+	for k, bx in { 32, 56 } do
+		spacedBed(g, hb.P(bx, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, { { "Boxwood", 0, -1, 1.0 }, { "ParkGrassLow", 0, 1.3, 1.0 } }, 702 + k, 0.25)
+	end
+	local grass = {}
+	for k = 0, 8 do table.insert(grass, { "ParkGrassLow", -11.2 + k * 2.8, 0, 1.0 }) end
+	spacedBed(g, hb.P(72, 0, -3), { { -10, 0, 2.4 }, { -5, 0, 2.6 }, { 0, 0, 2.6 }, { 5, 0, 2.6 }, { 10, 0, 2.4 } }, grass, 705, 0.25)
+	grass = {}
+	for k = 0, 7 do table.insert(grass, { "ParkGrassLow", -9.8 + k * 2.8, 0, 1.0 }) end
+	spacedBed(g, hb.P(16, 0, -8), { { -9, 0, 1.8 }, { -3, 0, 2.0 }, { 3, 0, 2.0 }, { 9, 0, 1.8 } }, grass, 706, 0.25)
 	-- two of the courtyard's trees (picture 30) and two lamps on the walks (no shadows)
 	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 1.0, 711, 0.25)
 	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.9, 712, 0.25)
