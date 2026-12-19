@@ -147,3 +147,105 @@ the editor):
 
 Roblox doesn't give scripts the graphics card's own memory, so "graphics" here is the client's
 graphics categories.
+
+## After (2026-12-18, Grind Line Test after version 85)
+
+**What changed between the two sets:**
+- **Done:**
+  - the paint masks on the library's six bodies (each body swapped one for one: a Part with a mesh
+    became a MeshPart with its mask);
+  - the tow truck's cab without its roof fairing;
+  - the sedan and SUV paint fix;
+  - the Motor Row session's reruns: colours at Commercial Motors, the masked sleeper rigs, the tow
+    trucks' new cab, and the paint workaround taken out at Economy Motors and Premier.
+- **Not done:**
+  - **the parked sedan and SUV:** blocked, because the traffic cars' meshes belong to another
+    creator and can't be read (VEHICLE_LIBRARY.md section 14). Your choice is open;
+  - **the merging of the library vehicles' own pieces:** waits for that choice.
+- **Premier Automotive** was built between the two sets (versions 82 and 83). For a fair
+  comparison it was hidden on the client during the "after" views. Its counts are given apart.
+
+**Counts (Edit):**
+- Every vehicle has the same instances and parts as before. The masks swapped pieces, they didn't
+  add any.
+- Motor Row without Premier is unchanged: 14,890 instances, 9,302 parts, 48 vehicles.
+- **Premier Automotive** (new): 1,864 instances, 1,052 parts, 8 vehicles (4 sedans and 4 SUVs:
+  912 instances, 424 parts).
+- **All of Motor Row now:** 16,754 instances, 10,354 parts, 56 vehicles.
+
+**Each vehicle, draw calls before → after** (one copy; triangles unchanged unless given):
+
+| Vehicle | One copy | Each of 20 copies | Note |
+|---|---|---|---|
+| Traffic Sedan | 39 → 39 | 7.35 → 7.35 | unchanged (no parked copy) |
+| Traffic SUV | 47 → 45 | 8.00 → 8.00 | unchanged model; the reading varies by 2 |
+| Traffic Pickup | 40 → 40 | 5.85 → 5.80 | unchanged |
+| Traffic Van | 26 → 26 | 2.95 → 3.00 | unchanged |
+| AcademyFleetVan | 28 → 28 | 4.35 → 4.30 | unchanged |
+| WorkPickup | 8 → 9 | 0.45 → 0.45 | masked cab and bed |
+| HeavyDutyPickup | 10 → 10 | 0.50 → 0.55 | masked cab and bed |
+| UtilityTruck | 11 → 11 | 0.55 → 0.55 | masked cab |
+| CourierVan | 6 → 6 | 0.25 → 0.30 | masked body |
+| BoxTruck | 10 → 11 | 0.45 → 0.50 | masked cab |
+| RefrigeratedBoxTruck | 10 → 11 | 0.55 → 0.55 | masked cab |
+| FlatbedTowTruck | 14 → 14 | 0.70 → 0.70 | new cab: 8,106 → 8,032 triangles |
+| SleeperTractor | 6 → 6 | 0.25 → 0.30 | masked body |
+| SleeperRig53 | 13 → 13 | 0.65 → 0.65 | masked body |
+
+- **The masks cost about one draw call on some vehicles,** for the masked body's picture. Repeated
+  copies of a vehicle still share it, so 20 copies cost the same as before.
+- **Memory per copy** is unchanged within the readings' noise (the largest category, physics, 0.0
+  to 0.15 MB a copy both times).
+
+**Motor Row's views, before → after** (Premier hidden; the same 17 views):
+
+| View | Triangles | Draw calls | Shadow triangles | Shadow draw calls |
+|---|---|---|---|---|
+| Town line from Maplewood | 6,470,269 → 6,467,731 | 799 → 796 | 20,672,048 → 20,646,996 | 773 → 774 |
+| Travel Center store front | 215,276 → 215,265 | 169 → 169 | 0 → 11,015,553 | 0 → 734 |
+| Travel Center store | 530,990 → 530,830 | 258 → 257 | 10,888,474 → 10,830,686 | 740 → 742 |
+| Commercial Motors from the Loop | 178,893 → 178,882 | 143 → 143 | 4,628,460 → 4,548,828 | 621 → 623 |
+| Commercial Motors truck shop | 28,930 → 28,931 | 29 → 30 | 0 → 0 | 0 → 0 |
+| Collision & Recovery from Commerce Way | 1,048,130 → 1,048,030 | 403 → 402 | 18,691,187 → 18,642,559 | 882 → 883 |
+| Collision & Recovery repair bays | 58,695 → 58,683 | 169 → 168 | 17,188,817 → 17,121,247 | 1,114 → 1,116 |
+| Collision & Recovery yard | 838,308 → 823,371 | 317 → 319 | 15,165,492 → 15,089,606 | 1,218 → 1,220 |
+| Auto Service from Commerce Way | 4,912,422 → 4,912,419 | 414 → 414 | 19,396,880 → 19,348,240 | 838 → 839 |
+| Auto Service repair bays | 107,831 → 107,819 | 209 → 208 | 12,247,598 → 12,229,586 | 750 → 750 |
+| Auto Service yard | 4,933,236 → 4,933,224 | 501 → 500 | 14,180,062 → 14,162,050 | 909 → 909 |
+| Auto Spa from the Loop | 706,228 → 706,216 | 165 → 164 | 7,362,390 → 7,308,346 | 1,077 → 1,077 |
+| Auto Spa wash tunnel | 96,737 → 96,725 | 89 → 88 | 13,142,769 → 13,103,311 | 1,174 → 1,174 |
+| Auto Spa detailing bays | 270,572 → 270,584 | 204 → 203 | 7,324,318 → 7,072,618 | 807 → 808 |
+| Economy Motors from Gateway | 3,147,938 → 3,147,853 | 685 → 685 | 17,006,612 → 16,978,388 | 794 → 794 |
+| Economy Motors sales floor | 527,962 → 523,172 | 304 → 303 | 16,310,699 → 16,235,205 | 1,263 → 1,265 |
+| Economy Motors prep bay | 20,869 → 20,857 | 135 → 134 | 11,992,734 → 11,964,214 | 867 → 867 |
+
+- **The same within a few draw calls everywhere,** as expected: the masks swapped bodies one for
+  one, and the big change (the parked sedan and SUV) didn't happen.
+- **The Collision & Recovery yard** has about 15,000 fewer triangles (the tow trucks' new cab).
+- **The Travel Center store front** showed no shadow pass in the "before" set. That reading was
+  wrong: it has one, as every other outdoor view does.
+- **With Premier shown,** Economy Motors from Gateway is 3,264,597 triangles and 713 draw calls
+  (Premier adds about 117,000 triangles and 28 draw calls to that view).
+
+**Frame times can't be compared this time.** In the "after" run every view was slower, by 2 to 42
+ms, including views where nothing changed (the town line: 98 → 141 ms; Economy Motors' prep bay:
+45 → 46 ms). The laptop itself was slower during this run (the empty-sky view alone moved between
+22 and 41 ms). The draw calls and triangles above are the reliable comparison.
+
+| View | Frame before → after |
+|---|---|
+| Town line from Maplewood | 98.1 → 140.8 ms |
+| Collision & Recovery yard | 57.4 → 83.0 ms |
+| Auto Service yard | 93.8 → 94.7 ms |
+| Economy Motors from Gateway | 84.1 → 86.6 ms |
+| Economy Motors prep bay | 44.6 → 45.8 ms |
+
+**Memory, all of the client:** total 1,612 → 1,242 MB (Studio's total moves with the editor);
+graphics 300 → 291 MB (textures 210 → 201, meshes 42 → 42, parts 49 → 49); physics 356 → 369 MB
+(Premier's parts); instances on the client 93,186 → 95,438 (Premier's 1,864, and the views'
+streaming).
+
+**In short:** the masks and the tow truck's new cab cost nothing measurable, and they bring
+colours without tinted glass or lamps. The saving this work was meant to bring is the parked sedan
+and SUV. It waits for your choice: our own sedan and SUV, lighter copies of the traffic cars, or
+leaving them as they are.
