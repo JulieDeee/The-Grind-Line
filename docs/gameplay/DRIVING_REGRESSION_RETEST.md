@@ -4,8 +4,13 @@
 on your phone (Grind Line Test version 87) or in Studio, so this retest covers both.
 - **Transportation & Logistics leads the fix.** QA wrote this retest and records the results.
 - **Nothing here is marked resolved until the Studio retest passes** (your direction): on a
-  desktop and in Studio's phone emulator. Then your phone, on the next Grind Line Test publication.
+  desktop, in Studio's phone emulator, and on Studio's 2-player local server. Then your phone, on
+  the next Grind Line Test publication.
+- **Before any publication,** T&L reports the cause, the fix and the Studio results (your
+  direction, 2026-12-19 late).
 - **Your direction:** restore what worked, with no unnecessary changes to the driving mechanics.
+- **The retest plays as a real player with an existing save,** not only a blank Studio profile,
+  and your own save is never put at risk (your direction, 2026-12-19 late).
 
 **What you saw:**
 - you can't get out of the vehicle;
@@ -40,16 +45,29 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
 
    T&L confirms or rules out both suspects in Studio.
 
-**Three of your checks have nothing built to test yet** (for you to confirm):
-- **Normal driving outside the driving test:** no motor vehicle can be driven outside the testers'
-  Drive test panel yet. Only that panel makes a driveable vehicle. Outside it, there's the bicycle.
-  N1 and N2 cover the bike, and the seats a second player can use.
-- **Driving test completion, cancellation and restarting:** the Drive test panel has no "complete".
-  It has Spawn, Reset, Remove, the test sites and obstacles. T1 to T7 test starting, restarting
-  and cancelling with those.
-- **The driver's licence:** there's no driver's licence or driving certification in the game's code
-  or data. I1 checks that driving changes nothing in your save. If you meant something else, tell
-  Executive Development and QA adds it.
+## What the retest covers (your list, 2026-12-19 late)
+
+| Your item | Checks |
+|---|---|
+| The bicycle and the pickup | B1–B6 (the bike), P1–P6 (the pickup) |
+| Spawning and retrieval | B1, B2, B5 (the Garage's Ride here, Bring here, Store and Retrieve); P1–P5 (the Drive test panel) |
+| Getting in and out | E1–E5 |
+| Steering, acceleration, braking and reversing | C1–C6 |
+| Unexpected steering and sudden direction changes | U1–U7 |
+| Driving while using the phone | F1–F5 |
+| Existing ownership and saved equipment | S1, O1–O4, I1 |
+| Reset and rejoin | R1–R5 |
+| Multiplayer driving | M1–M8, on Studio's 2-player local server |
+| Physical mobile controls | H1–H5, on your phone |
+| Your save kept safe | I1–I3 |
+
+**Not in the game, so nothing to set up:**
+- **An owned pickup.** Only the bicycle can be owned (bought in Shopping, kept in the Garage). The
+  work pickup comes only from the testers' Drive test panel, and it never touches the inventory,
+  the Garage, money or XP. An owned pickup would be a new feature: T&L, through Executive
+  Development.
+- **A driver's licence, and a driving test to complete.** Neither exists in the code or data. The
+  "driving test" is the Drive test panel: Spawn, Reset, Remove, the test sites and obstacles.
 
 ## Before the retest
 
@@ -57,117 +75,191 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
    no change to the handling.
 2. `lune run tests/run.luau` passes, including the work pickup's locked handling test (cdcb8ff).
 3. Every changed script in Studio matches the repository (checksums).
-4. **In Studio, the save is a new one, not yours.** Studio's API access is off (your setting,
-   which stays off), so every Studio play starts from a new in-memory save, and "Fresh copy" has
-   nothing to copy. None of your phone's vehicles, Garage or Wardrobe are in Studio. Set up what
-   the checks need at the start of each play:
-   - **The bike (E2, N1, N2):** it needs Level 5. Use the DEV panel's "Level +" until you're Level 5
-     or higher. Then, in the client's command bar:
-     `require(game.ReplicatedStorage.Shared.Net).event("DevAction"):FireServer("GiveItem", "CruiserBicycle")`.
-   - **The Drive test panel:** in Studio it shows for every player, with no testers' list needed.
-   - **Your save (I1):** once that's set up, write down this play's cash, XP, level, stars, Garage
-     and Wardrobe. I1 compares against those.
-
-   Checks of your own save (I2, T9, and anything from your phone's Garage) are done only on Grind
-   Line Test. There's no driver's licence or drive-test record in the game to set up.
-5. **The three runs:**
+4. **Your own save is never at risk.**
+   - Studio's API access is off (your setting, which stays off), so Studio never reads or writes
+     your save. Every Studio play starts from a new in-memory save, gone when the play stops.
+   - On Grind Line Test, test vehicles never touch the inventory, the Garage, money or XP. I1 and
+     I2 check that against what you write down first.
+5. **In Studio, each play starts as an existing player** (S1), through the game's own paths:
+   - **When Gameplay's version 5 start reaches Studio** (on its branch gameplay/reconcile,
+     875875d): before Play, in Edit mode, run
+     `game.ServerStorage:SetAttribute("StudioV5Start", "xp=2000,cash=5000")`.
+     - The play opens on a saved version 5 player at Level 10 that already owns the bicycle and
+       the Professional leaf blower, with skills, finished jobs, worn clothing and a furnished
+       home.
+     - The save update runs at load, as it will for every real player.
+     - Clear the attribute afterwards: `SetAttribute("StudioV5Start", nil)`.
+   - **Then, or until then, in the client's command bar**, the DEV actions (Studio only) give
+     the rest:
+     ```lua
+     local e = require(game.ReplicatedStorage.Shared.Net).event("DevAction")
+     e:FireServer("SetLevel", 10)
+     task.wait(0.6)
+     e:FireServer("SetCash", 5000)
+     for _, id in { "CruiserBicycle", "FrontCargoBasket", "RearRackPanniers", "ProGardeningKit",
+         "WideDeckMower", "CarDetailingKit", "MultiDogLeash", "ProSqueegee", "ProLeafBlower",
+         "ProVacuum", "ProPaintbrush", "ProPressureWasher" } do
+         task.wait(0.6)
+         e:FireServer("GiveItem", id)
+     end
+     ```
+     The DEV actions take about two a second, so the waits keep any from being dropped.
+   - The Drive test panel shows for every player in Studio, with no testers' list needed.
+6. **The four runs:**
    - **Desktop:** Studio Play, no emulator.
    - **Emulator:** Studio's Device Emulator, set to a phone.
-   - **Phone:** your phone, on Grind Line Test after the fix is published. Fresh join, Drive test
-     at the top right.
-   Each check below is done in all three, unless it says otherwise.
-6. **Keep the output or the Developer Console's Server log open.** After every get-in, the
+   - **2 players:** Studio's local server with 2 players (Test → Clients and Servers). You press
+     Start, and T&L drives both players.
+   - **Phone:** your phone, on Grind Line Test after the fix is published, on your real save.
+     Before starting, write down your cash, XP, level, stars, Garage and Wardrobe, and what's
+     equipped.
+
+   A row's Where column says which runs it needs.
+7. **Keep the output or the Developer Console's Server log open.** After every get-in, the
    `[Driving] … in seat …` line must appear, with no error from DrivingService or VehicleService.
-7. **At join, before anything else:**
+8. **At join, before anything else:**
    - the client log has no error from DrivingController;
    - in Studio, `game.ReplicatedStorage:FindFirstChild("DrivingInputs")` in the client's command
      bar finds the folder. The controls' setup only adds it once it has finished.
 
 ## The checks
 
-### Getting in and out (your first item)
+Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** your phone.
 
-| # | Do | Expected |
-|---|---|---|
-| E1 | Drive test → Spawn beside you: Work Pickup. Walk to the driver's door and tap Drive (desktop: the prompt's key) | You're in the driver's seat, the driving controls appear (C1 or C2), and the output has `[Driving] … in seat 1` |
-| E2 | Ride the bike right up to the driver's door and tap Drive (the Q-T6 path) | You're off the bike, it stands on the ground beside the pickup, and you're seated with the controls showing |
-| E3 | Stopped: tap **Get out** (desktop: F) | You're standing beside the door on clear ground, the controls are gone, and jumping works again. On a touch screen the thumbstick is back; the camera follows you again |
-| E4 | Moving slowly: tap Get out | The pickup comes to a stop, then you're out, as before |
-| E5 | Get back in, then out again, five times | The same every time, with nothing left behind: no stuck seat, no duplicate controls |
-| E6 | Optional, two players (Studio's two-player test, or a second person on the phone): the second player takes the passenger seat, then gets out | The passenger sees only Get out, and both get out cleanly |
+### Setting up and ownership
 
-### The controls (your second and fifth items)
+| # | Where | Do | Expected |
+|---|---|---|---|
+| S1 | D, Em, 2P | Set up the existing player (before the retest, step 5) | Level 10. The Garage has the bike with the basket and panniers on it. Every Professional tool is owned and equipped. The cash shows. Write it all down for I1 |
+| O1 | all | After the pickup checks, open the Garage | The bike and its basket and panniers are still owned and on |
+| O2 | all | Get into the pickup from the bike (E2), get out, then ride again | The bike still has its basket and panniers, and rides as before |
+| O3 | all | After driving, take a job that uses a Professional tool | The Professional tool comes out, not the Standard one |
+| O4 | all | Get in and out wearing a whole outfit | The outfit is still on, and the Wardrobe says "✓ Wearing" for every piece |
 
-| # | Do | Expected |
-|---|---|---|
-| C1 | **Touch** (emulator and phone): look at the screen once seated | Gas and Brake at the bottom right, the steering slider, the buttons (◀ ▶, Lights, Horn, Reset) and Get out at the top right. All reachable, and nothing covers them: not the phone, not the Drive test or Test saves buttons |
-| C2 | **Desktop:** look at the screen once seated | The keys hint: "W gas · S brake (hold to reverse) · A D steer · F get out · H horn · L lights · Q E signals · X hazards · R reset". There are no on-screen pedals on a desktop: that's by design |
-| C3 | Drive the Loop at the limit, through a junction, and back into a space | Gas, brake, reverse and steering work. The handling feels as you approved it (the locked handling test also passes) |
-| C4 | Horn, lights, both signals, hazards; Reset when stopped | Each works |
-| C5 | While seated, try the thumbstick and jump (touch) | Neither moves you. Both come back when you get out |
-| C6 | Wait for a call while driving (on duty) | The slim bar at the top, with Answer and Decline. The controls stay visible and work |
-| C7 | The drive readout after a drive | Corrections 0, server stops 0, control fixes 0. A few stalls on mobile data are fine |
+### The bicycle
 
-### Outside the driving test (your third item)
+| # | Where | Do | Expected |
+|---|---|---|---|
+| B1 | all | Garage → Ride here | The bike comes out beside you, and you're riding |
+| B2 | all | Walk away from the parked bike, then Garage → Bring here | The bike comes to you and parks beside you, on the ground |
+| B3 | all | Ride around the block: steer, brake, a curb | As in version 86 |
+| B4 | all | Dismount (or the Get off button) | It parks on level ground beside you, never on a vehicle or in the air |
+| B5 | all | Garage → Store, then Retrieve | It goes back to the Garage, then comes out beside you |
+| B6 | all | Seated in the pickup, try Ride here or Bring here | "Get out of the vehicle first", and the bike doesn't move (Q-T6, as intended) |
 
-| # | Do | Expected |
-|---|---|---|
-| N1 | Ride the bike as usual (the Garage's Ride, get on and off) | It works as in version 86, with no "Get out of the vehicle first" unless you're seated |
-| N2 | While seated in the pickup, try to ride or fetch the bike from the Garage | "Get out of the vehicle first", and the bike doesn't move (Q-T6, as intended) |
+### The pickup: spawning, retrieval and the panel
 
-### The Drive test panel: starting, restarting, cancelling (your fourth item)
+| # | Where | Do | Expected |
+|---|---|---|---|
+| P1 | all | Drive test → Spawn beside you: Work Pickup | It appears beside you, upright, on clear ground |
+| P2 | all | Seated and stopped: Reset (upright, clear spot) | It's set upright on a clear spot. You're either still seated with the controls, or out beside it, never seated without them |
+| P3 | all | Remove while seated (cancel) | You're put out beside where it was, the controls are gone, and jumping works |
+| P4 | all | Spawn again after Remove (restart), and spawn while one is already out (switch) | A new pickup each time, the old one gone, and E1 works |
+| P5 | all | A test site, then get in there | You arrive, and E1 and E3 work there |
+| P6 | all | Park an obstacle beside you, then Clear obstacles | Both work, and you can't drive an obstacle |
 
-| # | Do | Expected |
-|---|---|---|
-| T1 | Open Drive test | The panel opens. Its buttons work, and they're hidden while you drive |
-| T2 | Seated and stopped: Reset (upright, clear spot) | The pickup is set upright on a clear spot. You're either still seated with the controls, or out beside it, never seated without them |
-| T3 | Remove while seated (cancel) | You're put out beside where it was, the controls are gone, and jumping works |
-| T4 | Spawn again after Remove (restart) | A new pickup, and E1 works again |
-| T5 | Spawn a vehicle while one is already out (switch) | The old one goes and the new one comes, and getting in works |
-| T6 | A test site, then get in there | You arrive, and E1 and E3 work there |
-| T7 | Seated: Roblox menu → Reset Character | After the respawn the controls are gone and normal play is back. The pickup is free to get into again |
-| T8 | Park an obstacle beside you, then Clear obstacles | Both work, and you can't drive an obstacle |
-| T9 | Leave the game with a test vehicle out, then rejoin (phone only) | The vehicle is gone, and nothing about it is in your save |
+### Getting in and out
 
-### Your save (your sixth item)
+| # | Where | Do | Expected |
+|---|---|---|---|
+| E1 | all | Walk to the driver's door and tap Drive (desktop: the prompt's key) | You're in the driver's seat, the driving controls appear (C1 or C2), and the output has `[Driving] … in seat 1` |
+| E2 | all | Ride the bike right up to the driver's door and tap Drive (the Q-T6 path) | You're off the bike, it stands on the ground beside the pickup, and you're seated with the controls showing |
+| E3 | all | Stopped: tap **Get out** (desktop: F) | You're standing beside the door on clear ground, the controls are gone, and jumping works again. On a touch screen the thumbstick is back; the camera follows you again |
+| E4 | all | Moving slowly: tap Get out | The pickup comes to a stop, then you're out, as before |
+| E5 | all | Get back in, then out again, five times | The same every time, with nothing left behind: no stuck seat, no duplicate controls |
 
-| # | Do | Expected |
-|---|---|---|
-| I1 | After T1 to T9, compare with what you wrote down (before the retest, step 4) | Cash, XP, level, stars, the Garage and the Wardrobe unchanged. Test vehicles never touch the inventory, the Garage, money or XP |
-| I2 | Phone only: leave and rejoin | The same again after rejoining |
-| I3 | The logs (master checklist L1 and L2) | No "exceeds 50 character limit"; "Removed invalid attribute" only for the known names |
+### Steering, acceleration, braking and reversing
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| C1 | Em, Ph | Look at the screen once seated | Gas and Brake at the bottom right, the steering slider, the buttons (◀ ▶, Lights, Horn, Reset) and Get out at the top right. All reachable, and nothing covers them: not the phone, not the Drive test or Test saves buttons |
+| C2 | D | Look at the screen once seated | The keys hint: "W gas · S brake (hold to reverse) · A D steer · F get out · H horn · L lights · Q E signals · X hazards · R reset". There are no on-screen pedals on a desktop: that's by design |
+| C3 | all | Pull away gently, then hard, up to the limit on the Loop | It speeds up smoothly to its top speed, with no jump |
+| C4 | all | Brake from the limit to a stop, then hold Brake | It stops in a straight line, then reverses slowly |
+| C5 | all | Back into a parking space, then drive out | Reversing and steering in reverse work. The handling feels as you approved it |
+| C6 | all | Horn, lights, both signals, hazards; Reset when stopped | Each works |
+
+### Unexpected steering and sudden direction changes
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| U1 | all | At speed, let go of the steering | It goes straight. The slider returns to the middle, with no drift either way |
+| U2 | all | At speed, swing the steering full left to full right and back, quickly | It turns as asked each way, with no spin, flip or sudden snap |
+| U3 | all | Driving forward, hold Brake until it reverses, then Gas again | Each change is smooth: no jump, no lurch sideways |
+| U4 | Em, Ph | While steering, drag a finger on the open screen to look around | The camera turns. The steering doesn't change |
+| U5 | Em, Ph | While driving, tap the phone's button or the call strip | The steering and speed don't jump |
+| U6 | all | Drive over a curb and through a junction at the limit | It stays on course, with no sudden turn |
+| U7 | all | The drive readout afterwards | Corrections 0, server stops 0, control fixes 0. A few stalls on mobile data are fine |
+
+### Driving while using the phone
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| F1 | all | On duty, wait for a call while driving | It rings as the slim strip at the top, with Answer and Decline. The controls stay visible and work |
+| F2 | all | Answer from the strip | The pin and trail to the job come up, and the controls still work |
+| F3 | all | Decline a call from the strip | It's declined, and nothing else changes |
+| F4 | all | While driving, open the phone, then close it | Note what the pickup does while the phone is open. Once it's closed, every control is back and works |
+| F5 | all | Get out while a call is ringing | The phone comes up for the call |
+
+### Reset and rejoin
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| R1 | all | Seated: Roblox menu → Reset Character | After the respawn the controls are gone and normal play is back. The pickup is free to get into again |
+| R2 | all | Riding the bike: Reset Character | The bike parks where you were, or goes back to the Garage. It's still owned, with its basket and panniers |
+| R3 | Ph | Leave with a test pickup out, then rejoin | The pickup is gone, and nothing about it is in your save |
+| R4 | Ph | Leave after riding, then rejoin | The bike is in the Garage with its equipment. Everything else is as you wrote it down |
+| R5 | Ph | After rejoining, spawn the pickup and get in | E1 and E3 work the first time |
+
+### Multiplayer driving
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| M1 | 2P | Player 2 taps Get in at a passenger door of player 1's pickup | Player 1 gets a ride request. Player 2 sees "Asked … for a ride" |
+| M2 | 2P | Player 1 says yes | Player 2 is in the passenger seat and sees only Get out (desktop: F) |
+| M3 | 2P | Player 1 says no to another request | Player 2 sees "… said no this time" |
+| M4 | 2P | Player 1 drives with player 2 aboard | Player 2's view follows smoothly. Both get out cleanly when stopped. Player 2 moving: "Wait until it stops" |
+| M5 | 2P | Player 2 tries the driver's door | "Only its owner drives it" |
+| M6 | 2P | Player 2 watches player 1 drive past, then stands in its way | Smooth, with the wheels turning, the lamps and the horn. It passes through player 2 without pushing them |
+| M7 | 2P | Both ride bikes side by side, then one gets into the pickup from the bike | Both bikes ride normally. The bike left behind parks on the ground |
+| M8 | 2P | Player 1 gets out while player 2 is a passenger | The pickup parks. Player 2 can get out with Get out |
+
+### Physical mobile controls (your real touch, on your phone)
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| H1 | Ph | Hold Gas with one thumb and steer with the other, at the same time | Both work together |
+| H2 | Ph | Holding Gas, slide your thumb off the button | The gas stops: no stuck pedal |
+| H3 | Ph | Lift both thumbs at speed | It slows to a stop, and the steering returns to the middle |
+| H4 | Ph | Tap each button quickly with your thumb | Each tap lands on the button meant. Nothing hits the phone, Drive test or Test saves buttons by mistake |
+| H5 | Ph | Seated, turn the phone the other way up, if your phone allows it | The controls lay themselves out again and keep working |
+
+### Your save
+
+| # | Where | Do | Expected |
+|---|---|---|---|
+| I1 | all | At the end, compare with what you wrote down (S1, or before starting on the phone) | Cash, XP, level, stars, the Garage, the Wardrobe and what's equipped unchanged, apart from pay from any job you did. Test vehicles never touch the inventory, the Garage, money or XP |
+| I2 | Ph | Leave and rejoin | The same again after rejoining |
+| I3 | all | The logs (master checklist L1 and L2) | No "exceeds 50 character limit"; "Removed invalid attribute" only for the known names |
 
 ## Results
 
-**Only when every Studio row passes** does the regression go to "fixed in Studio, waiting for the
-phone". It's marked resolved only after the phone run too.
+**Only when every Studio row passes** (desktop, emulator and 2 players) does the regression go to
+"fixed in Studio, waiting for the phone". It's marked resolved only after the phone run too.
 
-| # | Desktop (Studio) | Emulator (Studio) | Phone (Grind Line Test, version …) | Notes |
-|---|---|---|---|---|
-| E1 | | | | |
-| E2 | | | | |
-| E3 | | | | |
-| E4 | | | | |
-| E5 | | | | |
-| E6 | | | | |
-| C1 | – | | | |
-| C2 | | – | – | |
-| C3 | | | | |
-| C4 | | | | |
-| C5 | – | | | |
-| C6 | | | | |
-| C7 | | | | |
-| N1 | | | | |
-| N2 | | | | |
-| T1 | | | | |
-| T2 | | | | |
-| T3 | | | | |
-| T4 | | | | |
-| T5 | | | | |
-| T6 | | | | |
-| T7 | | | | |
-| T8 | | | | |
-| T9 | – | – | | |
-| I1 | | | | |
-| I2 | – | – | | |
-| I3 | | | | |
+| Group | Desktop | Emulator | 2 players | Phone (Grind Line Test, version …) | Notes |
+|---|---|---|---|---|---|
+| S1, O1–O4 Ownership | | | | | |
+| B1–B6 The bicycle | | | | | |
+| P1–P6 The pickup | | | | | |
+| E1–E5 In and out | | | | | |
+| C1–C6 Driving | | | | | |
+| U1–U7 Unexpected steering | | | | | |
+| F1–F5 The phone | | | | | |
+| R1–R2 Reset | | | | | |
+| R3–R5 Rejoin | – | – | – | | |
+| M1–M8 Multiplayer | – | – | | | |
+| H1–H5 Real touch | – | – | – | | |
+| I1–I3 Your save | | | | | |
+
+Write the failing row's number and what happened in Notes.

@@ -38,24 +38,36 @@ what's left.
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
 - **Transportation & Logistics leads the fix; QA checks it.**
-- **The retest:** [DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md). It covers getting in
-  and out; gas, brake and steering; driving outside the test panel; the test panel's start, restart
-  and cancel; desktop and touch; and your save. It runs in Studio on a desktop, in Studio's phone
-  emulator, and on your phone.
-- **QA's code read:**
-  - the bike fix Q-T6 (a3cc09c) is the only change since version 86 to any driving file;
-  - its two new lines in getting in come before the server tells your screen to show the controls,
-    which matches both symptoms.
+- **The retest:** [DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md), played as an
+  existing player (your direction, 2026-12-19 late).
+  - **In Studio,** each play is set up through the game's own paths: Level 10, the bike with its
+    basket and panniers, every Professional tool, and cash. Gameplay's version 5 start, once it's
+    in Studio, makes it a saved version 5 player.
+  - **Runs:** a desktop, the phone emulator, and the 2-player local server.
+  - **On your phone, on Grind Line Test:** what needs your real save and real touch.
+  - **Your own save** is never touched in Studio, and is checked unchanged on the phone.
+- **QA's code read:** two suspects, which T&L confirms or rules out in Studio:
+  - the bike fix Q-T6 (a3cc09c), the only change since version 86 to any driving file;
+  - the driving controls failing to start at join.
+- **Before any publication,** T&L reports the cause, the fix and the results.
 - **Not resolved until the Studio retest passes** (your direction). Then the phone run on the next
   Grind Line Test publication closes it.
+- **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
+  driving test to complete.
 
-| Item | Desktop (Studio) | Emulator (Studio) | Your phone |
-|---|---|---|---|
-| Getting in and out (E1–E6) | ⏳ | ⏳ | ⏳ |
-| Gas, brake, steering and the buttons (C1–C7) | ⏳ | ⏳ | ⏳ |
-| The bike and seats outside the test (N1–N2) | ⏳ | ⏳ | ⏳ |
-| The test panel: start, restart, cancel (T1–T9) | ⏳ | ⏳ | ⏳ |
-| Your save unchanged (I1–I3) | ⏳ | ⏳ | ⏳ |
+| Item | Desktop | Emulator | 2 players | Your phone |
+|---|---|---|---|---|
+| Existing ownership and equipment (S1, O1–O4) | ⏳ | ⏳ | ⏳ | ⏳ |
+| The bicycle: ride, bring, store, retrieve (B1–B6) | ⏳ | ⏳ | ⏳ | ⏳ |
+| The pickup: spawn, reset, remove, sites (P1–P6) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Getting in and out (E1–E5) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Steering, gas, brake, reversing (C1–C6) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Unexpected steering, sudden direction changes (U1–U7) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Driving while using the phone (F1–F5) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Reset (R1–R2) and rejoin (R3–R5, phone only) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Multiplayer driving (M1–M8) | – | – | ⏳ | ⏳ |
+| Real touch on your phone (H1–H5) | – | – | – | ⏳ |
+| Your save kept safe (I1–I3) | ⏳ | ⏳ | ⏳ | ⏳ |
 
 ## Every playtest, in Studio or published: the two log checks (from 2026-12-19)
 
@@ -1169,6 +1181,30 @@ not allowed to delay Motor Row.
 |---|---|---|---|
 | Q-G1 | **Curb ramps, town-wide:** make the town's usual curb ramp gentler, so every crossing meets the accessible-route limit new sites are held to | The usual ramp (0.6 up over 4) rises 0.12 between half-stud spots; new accessible routes are held to 0.08 (Commercial Motors' and Collision & Recovery's ramps meet it). Found at the Commerce Way crossing (MOTOR_ROW_PLAN.md, the corner). The fix: longer ramps (about 0.6 over 6) wherever the walks allow, checked with the wheelchair route check at each crossing | ⏳ |
 
+### Q-I. Harvest Foods: one name everywhere (your direction, 2026-12-19 late)
+
+After Gameplay's integration, the name is Harvest Foods on the signs, Maps, Contacts, Messages, job
+cards and the gameplay config, with no "Keystone" visible to players anywhere. Keystone Foods was
+the old name, changed on 2026-12-19.
+
+**QA's baseline, from the code only (2026-12-19).** The place itself (its signs) needs a Studio
+turn.
+
+| Where | Still says Keystone Foods to players | Status |
+|---|---|---|
+| main | Mrs. Becker's contact (address, place, her two call lines); Mr. Ortiz's message and its directions button; Messages' place name; both job cards' pickup ("Keystone Foods' counter") | ❌ until the integration lands |
+| Gameplay's branch gameplay/reconcile (9354d5a) | Nothing. Only internal names are left: the place id `KeystoneFoods` (Messages, the directions target, Windows' model path) and code comments | ✅ in the code; checked again on main after the merge |
+
+**The checks, once the integration is on main and in Studio:**
+
+| # | Where | Check | Expected | Status |
+|---|---|---|---|---|
+| HF1 | Code | `git grep -niE "keystone" -- src` | Only internal ids and comments. No string a player can see | ⏳ |
+| HF2 | Studio (whoever has the turn) | Search the place for "keystone" in any text a player can see: Text on labels, buttons and signs (SurfaceGui, BillboardGui), prompts' ObjectText and ActionText, and any model whose name is shown | None. The building's internal model name `KeystoneFoods` is fine while nothing shows it | ⏳ |
+| HF3 | Studio, then phone | The building's sign and brand mark | "Harvest Foods" with the wheat ear you chose (emblem A), and no gold keystone | ⏳ |
+| HF4 | Studio at Level 11 (DEV panel), then your phone once Level 11 is published | Contacts: Mrs. Becker. Messages: Mr. Ortiz's introduction and its directions button. Her calls. Both job cards. Maps, if it lists the business | "Harvest Foods" every time; the button says "Directions to Harvest Foods" | ⏳ |
+| HF5 | Config | `Config/NPCs`, `Messages`, `MessageTexts`, `Jobs`, `Windows`, `Groceries` | Every player-facing name reads Harvest Foods | ⏳ |
+
 ## Part R: F07.3 clothing repairs (2026-12-18)
 
 **❌ Failed on your phone in version 86 (2026-12-19; roadmap, top priority).** Tops and pants said
@@ -1266,6 +1302,74 @@ would have to be 3D (layered) pieces: your decision, the blazer trial's technolo
 | R12 | Phone, once the Part R fix is published | Wear a whole outfit: a cap, sunglasses, a top, the vest, jeans, runners, the backpack and the watch. Then open the Wardrobe | Every piece is on your character and the Wardrobe says "✓ Wearing" for each. In the Developer Console: no "exceeds 50 character limit" (L1) | ⏳ |
 
 A two-player Studio run (Part B, where you press Start) can come before R7 if you want it.
+
+### R-D. The avatar compatibility matrix (your direction, 2026-12-19 late; Fashion leads)
+
+**Why.** Your real avatar differs from the character in Studio's tests, which may be why clothing
+passed in Studio but failed on your phone. So every avatar type below is tested as a real player
+would join with it.
+
+**Your rule.** Players never have to give up their own Roblox look to use the Wardrobe. For every
+avatar:
+- nothing of their own is removed for good;
+- the 3D pieces fit;
+- anything that can't fit their body is said before they pay;
+- no avatar needs changing on Roblox first.
+
+A row that breaks one of these is a defect, not an accepted limitation.
+
+**How each avatar is put on in Studio** (Fashion confirms the method):
+- The character is loaded as that avatar, so the game's own join dressing runs, as when a player
+  joins. One way is `player:LoadCharacterWithHumanoidDescription(description)` from the server.
+- **A0 (your own)** uses the published look of the account you play on your phone. Its user id is
+  used in the play only, never written in docs.
+- Studio and Grind Line Test share the same Game Settings → Avatar (body type, scales, any
+  overrides). Fashion checks that once.
+
+**The avatars:**
+
+| # | Avatar | Examples |
+|---|---|---|
+| A0 | Your own, exactly as on your phone | Your phone account's published look |
+| A1 | Standard R15 | The default blocky body (all-zero scales), and a classic package body |
+| A2 | Realistic human-style (PBR skin) | Roblox's 2022+ base bodies (such as Base Body Harper or Parker), with a dynamic head; a realistic Marketplace body |
+| A3 | Realistic proportions without a PBR skin | An Rthro bundle at full Rthro scale (such as Dennis) |
+| A4 | Slender | Full slender proportions with a narrow width; a slender Marketplace body |
+| A5 | Blockier | The widest and shortest scales; a blocky Marketplace body |
+| A6 | Already wearing layered clothing | Its own layered jacket or shirt, pants or a skirt, and shoes. Once on a classic body (A1), once on a PBR body (A2) |
+
+**The checks, for each avatar:**
+
+| # | Do | Expected |
+|---|---|---|
+| K1 | Join, before wearing anything | Your own look is complete: nothing missing, nothing hidden |
+| K2 | Open a classic top and classic pants | Either they show properly when worn, or "Can't show on your avatar" before you can try on, buy or wear. Your own clothes stay on |
+| K3 | Wear each 3D piece: the three caps, the beanie, sunglasses, vest, backpack, watch, the three runners | Each is on, sized to this body and visible front and back. Brims sit above the eyes, and nothing pokes through |
+| K4 | Wear a whole outfit, then open the Wardrobe | Every piece is on you, and "✓ Wearing" shows only for what's on |
+| K5 | My own avatar, then take each piece off | Your own look is back exactly: clothes, layered pieces, shoes, hair, accessories, face, skin and body |
+| K6 | A cap with Hide my hair, then Keep my hair, then hat off | Both choices work, and your hair comes back exactly |
+| K7 | Reset, then rejoin (rejoin on Grind Line Test only) | The outfit comes back after each |
+| K8 | A second player looks at you (2 players) | They see the same outfit, with nothing missing |
+| K9 | Walk, ride the bike and sit in the pickup, dressed | Nothing in the way, nothing pokes through the seat |
+
+**For your decision once the matrix runs:** classic tops and pants can't show on PBR bodies (A2,
+A6 on A2). That was found in Part R-C, and setting the skin aside scrambles them. Those players
+keep their own look, but can't wear a Threads top or pants. 3D (layered) tops and pants would give
+them some, using the blazer trial's technology. Your rule may call for that; your choice.
+
+**Results** (S = Studio, P = phone; write the failing K numbers in Notes):
+
+| # | Studio K1–K9 | Phone K1–K9 | Notes |
+|---|---|---|---|
+| A0 | ⏳ | ⏳ | |
+| A1 | ⏳ | ⏳ (a second account, if you have one) | |
+| A2 | ⏳ | ⏳ (a second account, if you have one) | |
+| A3 | ⏳ | – | |
+| A4 | ⏳ | – | |
+| A5 | ⏳ | – | |
+| A6 | ⏳ | ⏳ (a second account, if you have one) | |
+
+**Agreed with Fashion:** ⏳ (sent 2026-12-19).
 
 ## Part E: deferred
 
