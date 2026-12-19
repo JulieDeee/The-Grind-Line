@@ -712,7 +712,7 @@ the office windows (they're architecture).
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
 **Fashion's turn (slot 2, 2026-12-19, late; 7518f07, in Studio, not published).**
-- **Julie's avatar, by sight:** the cap, sunglasses, vest, watch and backpack show over her own layered outfit. The runners can't show over its built-in sneakers, so they're no longer put on or sold to her, and the phone says why before anyone pays.
+- **Julie's avatar, by sight:** the cap, sunglasses, watch and backpack show over her own layered outfit. The vest shows, but her own crop top is drawn over its chest (corrected by Fashion; part F4). The runners can't show over its built-in sneakers, so they're no longer put on or sold to her, and the phone says why before anyone pays.
 - **"✓ Wearing"** now means the piece shows.
 - **Her clothes stay on:** nothing of a player's own is removed.
 - **The three 1,024-byte repairs:** done.

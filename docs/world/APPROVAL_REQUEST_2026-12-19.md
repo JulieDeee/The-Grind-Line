@@ -146,19 +146,19 @@ about 430 of the 1,024 bytes. The final figure comes after every department's ch
 ## F. Clothing fit on players' own avatars (Fashion, 2026-12-19, late)
 
 **What Fashion built and checked in Studio (7518f07, not published):**
-- **Your avatar:** the Threads cap, sunglasses, vest, watch and backpack all show over your own layered outfit.
+- **Your avatar:** the Threads cap, sunglasses, watch and backpack show cleanly over your own layered outfit. The vest shows too, but your black crop top is drawn over its chest (F4). Pictures: `a0_julie_front_v87_today.jpg` (what you have now), `a0_julie_front_with_fix.jpg` (the fix), `q4_julie_croptop_through_vest.jpg`.
 - **The runners:** they can't show over your outfit's built-in sneakers. So the game no longer puts them on, and it doesn't sell them to you. Before anyone pays, the phone says: "Your own outfit covers your feet, so these wouldn't show. Your own clothes stay on."
 - **"✓ Wearing"** now means the piece actually shows.
 - **Your clothes stay on:** nothing of a player's own is removed, as you ruled.
 
-**Your decisions:** four cases from the avatar tests, none built. Pictures in `captures/f07_5/`.
+**Your decisions:** four cases from the avatar tests, none built. Pictures in `captures/f07_5/`, named for each question (q1 to q4).
 
 | # | The case | The options | Recommendation |
 |---|---|---|---|
 | F1 | **Classic hoodie and jeans on some Marketplace bodies.** A body with its own texture layout (e.g. the "Anime Girl" bundle) takes them, and the Wardrobe says Wearing, but they don't show: bare legs, odd patches. A script can't tell these bodies apart. Other Marketplace bodies show classic clothing fine. | (a) refuse classic pieces on every non-Roblox body, which also refuses bodies where they work; or (b) accept that a few show wrong | **(b)**: keep them on sale. The free try-on before buying lets the player see it first. Refusing every Marketplace body would take working clothes from many players. |
-| F2 | **Runners on blocky bodies.** They sit mostly inside the lower legs, and only a strip or the toe tips show. | (a) fit them to the lower leg's footprint; or (b) refuse them there | **(a), with F3 as one shoe-fit job.** Until it's built, refuse them on those bodies, with the reason before paying, as for covered feet. |
-| F3 | **Runners on tall, heel-shaped feet** (your own body without your clothes). They show, but look bulky, and the toes poke out at the front. | (a) a lower, wider shoe; or (b) refuse them there | **(a)**, in the same shoe-fit job as F2, and refused with the reason until then. |
-| F4 | **The vest over a layered top.** The red layered tank top in two Roblox bundles shows through the vest's chest or neckline. | (a) size the vest out from the player's own top; or (b) accept some poke-through | **(a)**: size it out. Until then the vest stays on sale, since it mostly shows correctly. |
+| F2 | **Runners on blocky bodies.** They sit mostly inside the lower legs, so only a strip (Roblox's plain default body) or the toe tips (a Marketplace blocky body) show. The plain blocky body is Roblox's default, which many new players have, and the Everyday Runners are the starter shoe. | (a) fit them to the lower leg's footprint; or (b) refuse them there | **(a), with F3 as one shoe-fit job.** **Meanwhile:** keep selling them on blocky bodies as "visible but poor" rather than refuse the starter shoe to many new players. Runners a player already owns always stay owned. |
+| F3 | **Runners on tall, heel-shaped feet** (your own body without your clothes). They show, but look bulky, and the toes poke out at the front. In your current outfit, your own sneakers already cover them. | (a) a lower, wider shoe; or (b) refuse them there | **(a)**, in the same shoe-fit job as F2. Any refusal would come from a measured rule, never body names, so it lifts once the fitted shoe exists. |
+| F4 | **The vest over a layered top.** Your own black crop top shows through the vest's chest, and so does the red tank top in two Roblox bundles (at the chest or the neckline). | (a) size the vest out from the player's own top; or (b) accept some poke-through | **(a)**: size it out. Until then the vest stays on sale, since it mostly shows correctly. |
 
 **Still yours, as before:** letting a player choose to set their own outfit aside (your decision 6 in F07.5) stays a design. Nothing is built without your approval.
 
