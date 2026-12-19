@@ -2003,6 +2003,31 @@ close.
 
 **Next:** the final Motor Row audit (Step 8): [MOTOR_ROW_COMPLETION.md](MOTOR_ROW_COMPLETION.md).
 
+**Visually approved (2026-12-18).** Julie: "Premier Automotive is visually approved. I particularly
+like the showroom, wood accent wall, premium lounge and overall architectural identity." The four
+minor items:
+1. **PREMIER disappearing from the monument sign: found and fixed.** It was the lettering's
+   weight, not the draw distance (the sign keeps its lettering to 880 studs). PREMIER was set in
+   Montserrat **Light**. From the street at a distance or at an angle, its strokes became thinner
+   than a pixel on screen, so the word broke up ("PREMIEI") and faded. AUTOMOTIVE, already
+   SemiBold, stayed whole. PREMIER is now **SemiBold** on both faces of the sign, matching
+   AUTOMOTIVE. Medium was tried first and was better, but SemiBold was the only weight whole in
+   every view. Same colours and same layout.
+2. **The travertine wall's PREMIER: more contrast.** It was a mid bronze (92, 78, 60) in the Light
+   weight, faint on the stone. Now it's the showroom frames' charcoal (43, 45, 49), in SemiBold.
+3. **The planning-marker cleanup: complete.** Checked again after the sign work: nothing from the
+   greybox is visible inside Motor Row (x 200 to 600, z −770 to −420). The red film is hidden, and
+   the sites, stop lines and north line are set aside (version 83). The two pieces of the east line
+   at x 600 stay on purpose, beside the unbuilt Business District and the corner, until those
+   neighbours are finished (World Development).
+4. **The boxwood optimization stays open** as a performance task until the lighter boxwood is
+   imported (UPGRADE_BACKLOG.md, "Motor Row follow-ups").
+
+Built with `PremierAutomotive.build("Signs")`; Motor Row is unchanged at 10,354 parts and 109
+lights, none casting shadows. **Pictures** (`captures/premier-automotive/`): 10 before, from up
+Gateway Drive (PREMIER broken up); 11 and 12 after, the same view and from across the street;
+13 the travertine lettering in charcoal; 14 before, close up.
+
 ## 13. Requirements for the gameplay to come
 
 Set as each business is approved. Nothing here is built yet: these are the rules the gameplay

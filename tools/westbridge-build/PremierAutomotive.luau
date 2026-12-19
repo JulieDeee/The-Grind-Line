@@ -917,7 +917,10 @@ end
 
 ----------------------------------------------------------------------------------------------------
 -- Signs: the black granite monument (PREMIER in white, AUTOMOTIVE in stone grey), PREMIER on the
--- travertine end, the accessible space's sign.
+-- travertine end, the accessible space's sign. The outside lettering is SemiBold (2026-12-18, after
+-- Julie's review): in the Light weight PREMIER's strokes went thinner than a pixel from the street
+-- at a distance or an angle, and the word broke up ("PREMIEI") and faded. The travertine's is the
+-- showroom frames' charcoal, for contrast (it was a mid bronze, 92/78/60, faint on the stone).
 ----------------------------------------------------------------------------------------------------
 function PA.signs()
 	local m = section("Signs")
@@ -925,10 +928,10 @@ function PA.signs()
 	R(mo, "Footing", SIGN.x0 - 0.3, SIGN.z0 - 0.3, SIGN.x1 + 0.3, SIGN.z1 + 0.3, 0, 0.7, CONC)
 	local s = R(mo, "Granite", SIGN.x0, SIGN.z0, SIGN.x1, SIGN.z1, 0.7, 5.1, GRANITE)
 	R(mo, "Cap", SIGN.x0 - 0.1, SIGN.z0 - 0.1, SIGN.x1 + 0.1, SIGN.z1 + 0.1, 5.1, 5.2, { color = rgb(201, 205, 210), finish = { material = Enum.Material.Marble } })
-	words(s, FACE.S, { { "PREMIER", WHITE_T, 0.2, 0.62, x0 = 0.08, x1 = 0.92, font = BRAND }, { "AUTOMOTIVE", rgb(201, 205, 210), 0.68, 0.86, x0 = 0.22, x1 = 0.78, font = SIGNF } }, 40, BRAND)
-	words(s, FACE.N, { { "PREMIER", WHITE_T, 0.3, 0.7, x0 = 0.12, x1 = 0.88, font = BRAND } }, 30, BRAND)
+	words(s, FACE.S, { { "PREMIER", WHITE_T, 0.2, 0.62, x0 = 0.08, x1 = 0.92, font = SIGNF }, { "AUTOMOTIVE", rgb(201, 205, 210), 0.68, 0.86, x0 = 0.22, x1 = 0.78, font = SIGNF } }, 40, SIGNF)
+	words(s, FACE.N, { { "PREMIER", WHITE_T, 0.3, 0.7, x0 = 0.12, x1 = 0.88, font = SIGNF } }, 30, SIGNF)
 	local lt = K.onFace(m, FS, "Lettering", SR.x0 + 1.5, TRAV_X - 1.5, 13.6, 16.4, 0, 0.04, { color = TRAV.color, finish = TRAV.finish, collide = false })
-	words(lt, FACE.S, { { "PREMIER", rgb(92, 78, 60), 0.1, 0.9, font = BRAND } }, 30, BRAND)
+	words(lt, FACE.S, { { "PREMIER", CHARM.color, 0.1, 0.9, font = SIGNF } }, 30, SIGNF)
 	lib(m, "TCSignAccessibleParking", V(ACCESS_X + 0.6, WALKY, CUST_Z[1] - 0.6), V(0, 0, 1), "solid")
 	print("[PremierAutomotive] Signs: the monument, PREMIER on the travertine, the accessible sign")
 	return m

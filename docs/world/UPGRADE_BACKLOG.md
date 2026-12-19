@@ -330,3 +330,54 @@ Not urgent and not visible to players; for a quiet day, each with your approval.
   smooth). Left as approved; switch them to the smooth black if you'd like them to match.
 - **Phone testing:** every Commerce Park building's check on a physical phone stays outstanding
   (MASTER_TEST_CHECKLIST.md, Q1).
+
+## Motor Row follow-ups (tracked separately from 2026-12-18)
+
+Julie, 2026-12-18: "Motor Row construction is now considered complete. Remaining vehicle
+replacements, landscaping optimization and noncritical corrections should be tracked separately."
+None of these holds up Westbridge gameplay. The completion report is
+[MOTOR_ROW_COMPLETION.md](MOTOR_ROW_COMPLETION.md).
+
+**Vehicle replacements** (Transportation & Logistics builds them; the Motor Row builders change
+one word each to use them, then rerun their Vehicles sections):
+- **A red, paintable day cab** for Commercial Motors. The academy's day cab is one textured mesh
+  with no paint panels, so it shows white; Julie accepted white for now. Its red waits in
+  `PaintWanted`.
+- **Our own sedan and SUV** (Julie's choice, 2026-12-18, over lighter copies of the traffic cars):
+  - original models with lightweight geometry and no unnecessary mesh pieces;
+  - wheels, glass, lights and paintable body panels as separate parts;
+  - consistent sizes and collision shapes;
+  - they must fit the parking spaces, dealership displays, repair bays and car wash (today's
+    stand-ins: sedan 15.65 long, SUV 15.87; stalls 9 wide);
+  - one shared model for driving, with a lighter static variant for displays and parked cars.
+
+  **The existing sedan and SUV stay** until the replacements are built and approved. Pictures go
+  to Julie first.
+- **Premier's premium sedan and SUV:** its seven stand-ins change with a one-word edit to the
+  builder.
+
+**Landscaping optimization:**
+- **The lighter boxwood** stays an outstanding performance task until the asset is imported
+  (Julie, 2026-12-18). With it:
+  - Travel Center planting 234% → 132% of its budget;
+  - Economy Motors 130% → 92%;
+  - Premier 49% → 35%.
+
+  LANDSCAPING_STANDARD.md has the figures.
+- **The Travel Center's planting** would still be over budget. Spacing it out is a visual change,
+  for Julie's approval.
+
+**Noncritical corrections:**
+- **Two performance readings to repeat** at the next coordinated audit: the Auto Spa's detailing
+  view (it read 0 shadow triangles), and Collision & Recovery's views.
+- **Auto Service's frontage plants** lean up to 1.3 over the back of Commerce Way's sidewalk.
+  Their leaves have no collision. Set them back if they read as crowding.
+- **The other districts' floating planning labels** show over Motor Row's views. They're for World
+  Development (session started 2026-12-18), as each district is finished.
+- **The two pieces of the east boundary line** at x 600 come off when the Business District and
+  the corner north of Gateway Drive are finished.
+- **Motor Row's long builder notes** (found in the version 86 smoke test). The `About` notes on
+  Commercial Motors' tool chest, air compressor and truck tyres, the Travel Center's flood poles
+  and the accessible-parking sign, and the `Crossing` note on the driveways, are over 50
+  characters. So they're dropped at start-up, with the other "Removed invalid attribute" lines
+  (Technical cleanup, above). No game code reads them. Shorten them with that cleanup.

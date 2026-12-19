@@ -6,9 +6,21 @@ added during it. The one change was planned: the district's red planning film wa
 last of the completed planning markers. Noncritical improvements are listed for the QA backlog
 (section 10), not done.
 
+**Motor Row construction is complete** (Julie, 2026-12-18): Premier Automotive is visually
+approved, its four minor items are done (MOTOR_ROW_PLAN.md, "Visually approved"), and the vehicle
+updates are approved, with the white day cab accepted for now. The vehicle replacements, the
+landscaping optimization and the noncritical corrections are tracked separately, in
+[UPGRADE_BACKLOG.md](UPGRADE_BACKLOG.md), "Motor Row follow-ups". The vehicles' "after"
+measurements are in [VEHICLE_PERF_MEASUREMENTS.md](VEHICLE_PERF_MEASUREMENTS.md) (Transportation &
+Logistics, version 85): part counts unchanged, draw calls the same within a few in all 17 views,
+about 15,000 fewer triangles in the tow yard.
+
 - **Studio:** Grind Line Test, **version 83** (Premier Automotive built in version 82; the
   planning film hidden in version 83). Not published. Since then: version 84, Transportation &
-  Logistics' paint masks; **version 85**, every site's vehicles rerun with them (section 9, item 4).
+  Logistics' paint masks; **version 85**, every site's vehicles rerun with them (section 9, item 4);
+  **version 86**, Premier's sign lettering after your visual approval (SemiBold PREMIER, charcoal on
+  the travertine). Version 86 passed the regression and smoke tests (294 tests; every game script
+  and all 30 Westbridge builders in Studio match the repository; a playtest with no script errors).
 - **Git checkpoint:** tag `checkpoint-12-4-motor-row-complete` on main (the audit); the version 85
   vehicles follow it on main.
 - **Pictures:** `captures/motor-row-complete/`: the district from above, both ways (1, 2), and the
@@ -247,9 +259,9 @@ Nothing in Motor Row works as a job yet. Before it can:
 
 ## 10. QA backlog (noncritical; documented, not done)
 
-1. **Premier's monument sign:** PREMIER, in thin Montserrat Light, drops out in some wide views
-   from far up Gateway Drive. It reads clearly from the sidewalk and the driveway. A heavier
-   weight would hold it at a distance; that's a visual change, for your approval.
+1. **Premier's monument sign: done** (2026-12-18, at your request). PREMIER was in thin Montserrat
+   Light and broke up in wide views from up Gateway Drive; it's SemiBold now, whole in every view
+   tried. The travertine wall's PREMIER is charcoal now, for contrast.
 2. **The Travel Center's planting** is 234% of the budget: it was planted before the budget was
    set. It would be 132% with the lighter boxwood. Spacing it out further would be a visual
    change, for your approval.
@@ -267,5 +279,6 @@ Nothing in Motor Row works as a job yet. Before it can:
 7. **The old note about Auto Service's yard line reaching Premier's lot** is closed. Measured as
    built, nothing of Auto Service's reaches north of its own lot.
 
-**Motor Row's planned construction is complete**, subject to your final verification of Economy
-Motors and Premier Automotive, and your final look at Auto Service.
+**Motor Row's construction is complete** (your decision, 2026-12-18). What's left of this list,
+with the vehicle replacements and the boxwood, is now tracked in UPGRADE_BACKLOG.md, "Motor Row
+follow-ups".

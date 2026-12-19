@@ -968,3 +968,112 @@ These must be in place, playable and working together before the public launch:
 Not every possible business, vehicle, property or cosmetic is needed: complete, reusable systems
 with enough content to show the progression. Final content counts, monetization and launch
 acceptance criteria will be approved separately.
+
+## 13. The January 8 private playtest, Levels 1–30: dependencies and schedule risks (Proposed 2026-12-18; the date is Confirmed)
+
+**The date stays January 8, 2027** (Julie, 2026-12-18). It's a private playtest of Levels 1–30 on
+Grind Line Test. On December 18 that left 21 days. Department 12 (UI/UX & Phone) found
+dependencies between departments that threaten it. Its fallback plan protects the phone: every app
+keeps working as it does for Levels 1–10 if no new content arrives. As Julie put it, it "cannot
+compensate for missing gameplay content."
+
+### Who is working (2026-12-18)
+
+| Department | Session | Focus now |
+|---|---|---|
+| Executive Development | Yes (the Motor Row session) | Motor Row done; this roadmap; coordinated saves; the Grind Line Test publication |
+| World Development | **Started 2026-12-18** | From December 19: the Enterprise Center, downtown, the business district and the remaining public spaces |
+| Gameplay Development | **Started 2026-12-18** | From December 19: implementing Level 11 |
+| Residential Development | **Started 2026-12-18** | Westbridge's homes; the Home app's data |
+| Transportation & Logistics | Yes | The vehicle library: our own sedan and SUV, the red day cab; the academy |
+| Fashion & Lifestyle | Yes | 22 clothing items for January 8; the blazer trial |
+| UI/UX & Phone (12) | Yes | The nine apps ready for Levels 11–30 (December 22 to 31) |
+| Business Development | **No** | Co-owns Westbridge's customers (Contacts) and business ownership (Level 15 on) |
+| Quality Assurance | **No** | The testing checklist, phone tests and playtests |
+| Interior Design | **No** | Interiors for homes |
+
+Each new department writes its status, its outstanding Level 11–30 deliverables, what it needs
+from the others and its dates in the shared notes. They're summarized under "Department
+reports" below once they arrive.
+
+### The dependencies (from Department 12's list, PHONE_LEVEL_11_30_DATA.md)
+
+| What | Owner → for | Needed by | Where it stands |
+|---|---|---|---|
+| D1 Districts: Westbridge's places, area and order, for the phone's Maps and status bar | World Development → Department 12 | **Dec 26** | Not started: `Config/Districts` has only Maplewood |
+| D4 Homes: each home's type and district, for the Home app | Residential Development → Department 12 | **Dec 25** | Not started: one home (the studio) |
+| D5 Messages: shop paths for Directions; Wallet and Home buttons | Gameplay Development (World Development for the shops) → Department 12 | **Dec 26** | Not started |
+| D2 The call: travel allowance and new-customer bonus on the call card | Gameplay Development → Department 12 | **Dec 28** | Not started. Travel ($6 per 100 studs) was approved 2026-12-15; pay is provisional; **the bonus needs Julie's approval** |
+| D3 Credentials | Gameplay Development (confirm the shape); Transportation & Logistics | No date | Ships with no entries by design; they come with the academy's courses, whose **design needs Julie's approval** |
+| L3 Contacts: Westbridge customers | Gameplay Development; Business Development | Content by about Dec 30 | Not started. **New names and portraits need Julie's approval** |
+| L4 Garage: owning cars and trucks | Transportation & Logistics | Phone ready Dec 22 | Only the bicycle can be owned. **Prices, levels, buying and the next driving phase need Julie's approval** |
+| L7 Inventory: the Commercial equipment tier | Gameplay Development | Phone ready Dec 31 | **Needs Julie's approval** |
+| Level 11 itself: jobs, the level cap above 10 | Gameplay Development | Before any Westbridge play | Not built: `Levels.MAX_LEVEL` is 10; the Level 11 thresholds (1,400 and 1,800 XP) were approved 2026-12-15 |
+| Field names on the phone's side | Any owner → Department 12 (through Executive Development) | **Jan 3** | Open |
+
+### Key dates
+
+| Date | What |
+|---|---|
+| Dec 19 | World Development and Gameplay Development start their new focus; the department reports come in |
+| Dec 22 | Garage ready on the phone. **Proposed:** Julie decides the January 8 scope (risk 1) |
+| Dec 25 | D4 homes |
+| Dec 26 | D1 districts and D5 messages |
+| Dec 28 | D2 the call |
+| Dec 30–31 | The phone's Maps, Grind Line, Contacts and Inventory ready |
+| Jan 3 | Last day for field-name changes |
+| **Proposed:** Jan 5 | Content freeze: one coordinated save; QA's full checklist and a phone pass |
+| **Proposed:** Jan 6 | The release candidate published to Grind Line Test; Jan 7 for fixes only |
+| Jan 8 | The private playtest |
+
+### Schedule risks besides Department 12's (Executive Development, 2026-12-18)
+
+1. **Levels 11–30 have almost no gameplay yet.** Westbridge has its buildings and workstations,
+   but no Level 11 job exists, the level cap is 10, and Brookhaven (Levels 21–30) has no
+   buildings at all. Twenty levels of jobs, customers and unlocks in 21 days isn't realistic.
+   **Julie's decision is needed by December 22:** the minimum the playtest must show. A proposal
+   for that decision: Levels 11–15 playable in Westbridge (commercial pickups and deliveries,
+   Westbridge customers, the travel allowance), with Levels 16–30 left for later playtests. No
+   placeholder content either way.
+2. **Approvals are the bottleneck.** About ten decisions sit with Julie before content can go in:
+   - pay and the new-customer bonus;
+   - Westbridge customers' names and portraits;
+   - the Commercial tier;
+   - the academy's courses;
+   - vehicle prices and buying, and the next driving phase;
+   - Westbridge's homes;
+   - the Enterprise Center concept;
+   - the sedan and SUV pictures.
+
+   **Proposed:** one approval batch every second day, each department sending its items to
+   Executive Development to put together.
+3. **Holidays.** December 24–26 and December 31–January 1 fall inside the window. Approvals and
+   playtests on those days need planning.
+4. **One Studio for every department.** Saves are coordinated one at a time, and a playtest stops
+   everyone's building. With six or seven departments building, Studio time becomes scarce.
+   **Proposed:** a daily integration save at a fixed time; builder scripts in the repository, as
+   now; playtests booked in the shared notes.
+5. **Phones.** Westbridge is heavy, and every Commerce Park and Motor Row building's check on a
+   physical phone is still outstanding. The Enterprise Center, downtown and the homes add more.
+   **The integrated mobile playtest after this publication** should run soon, to find limits
+   before more is built. The lighter boxwood is still waiting to be imported.
+6. **Security before higher-value contracts.** The simpler server-side movement validation is
+   required before higher-value commercial contracts (SECURITY_REVIEW.md). If Level 11 pays more
+   than Maplewood, it is needed first. **Proposed:** Gameplay Development schedules it with
+   Level 11.
+7. **Saved progress past Level 10.** Raising the cap touches every player's saved XP and level.
+   This needs a test on Grind Line Test's data before the playtest (QA).
+8. **No sessions for QA, Business Development or Interior Design.**
+   - QA is needed for the January 5 checklist pass and the mobile playtests.
+   - Business Development co-owns Westbridge's customers.
+
+   **Proposed:** start QA now for the mobile playtest; start Business Development once Julie
+   decides the scope.
+9. **Fashion's blazer trial** (one day, one test upload) waits for Julie's Part R checks, which
+   come after this Grind Line Test publication. The ten optimized meshes are already in (version
+   80). The six pilot items in the 22-item scope depend on how the trial goes.
+
+### Department reports
+
+*(To come: World Development, Gameplay Development and Residential Development, 2026-12-18 and
+19.)*
