@@ -1178,3 +1178,18 @@ recommendation per item.
   and the disk copy is checked against Studio after each edit (December 19–20).
 - **Unbuilt areas in the playtest:** greybox blocks and floating labels. Julie decides how they
   look by January 2.
+
+## 14. Feature tracker: approved features and open decisions (Executive Development, from 2026-12-19)
+
+Since 2026-12-19, Executive Development is the project's central coordinator. Every new feature
+Julie approves is listed here, with:
+- her confirmed decisions, kept apart from the proposed details that still need her approval;
+- the departments involved;
+- where its plan is.
+
+| Feature | Confirmed by Julie | Open decisions (proposed) | Departments | Plan | Status |
+|---|---|---|---|---|---|
+| **Referral-Exclusive Electric Scooter** | 2026-12-19: a stand-up electric kick scooter (not a Vespa or a moped); from Level 1; top speed 28 studs/s; earned only through 10 successful friend referrals; never sold for cash or Robux; for the public launch, without delaying January 8 | P1–P13: what counts as a referral (a new player reaching Level 4), once per friend, 3 a day, counts while offline, how it rides, owning it, look and colours, name, where it's shown, no gift for the friend, saved data, banner wording, measuring. **Needed by January 9** | T&L, Gameplay, UI/UX & Phone, Marketing & Monetization (no session: Julie forwards), QA | `docs/gameplay/REFERRAL_SCOOTER_PLAN.md` | Planned. Work starts January 9; about 3 weeks; on at the public launch |
+| Our own sedan and SUV | 2026-12-18: original, light models, with independent wheels, glass and lights, paintable bodies, consistent sizes, shared driveable and display versions; the current ones stay until approved | The pictures (candidates A–C) | T&L; Executive Development reruns Motor Row's vehicles | `docs/world/VEHICLE_LIBRARY.md` section 16 | First Studio slot after the publication |
+| Red paintable day cab | 2026-12-18: a future T&L replacement; the white one stays meanwhile | — | T&L | VEHICLE_LIBRARY.md; UPGRADE_BACKLOG.md "Motor Row follow-ups" | Waiting for the next library approval |
+| Premium Home Design Kits | 2026-12-15: a future Robux-only monetization feature | Everything; documentation only | Interior Design (no session), Residential | Section 8 above | Not started |
