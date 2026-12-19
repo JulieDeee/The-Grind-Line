@@ -482,13 +482,23 @@ standards agreed with Residential.
   - A blank Studio save hides it. That's why Julie's existing-player direction found it.
 - **A second, older bug** with the same symptoms is also fixed: Get out while reversing held the reverse pedal (51598f9, in the code since M1).
 - **Both fixes are in Studio,** waiting for the next save, not published.
-- **Passed in Studio as an existing player:** every group T&L covered on desktop.
-- **Still to run before "fixed in Studio":**
-  - QA's stress test S2, which fills the player's attributes to the limit;
-  - five desktop rows;
-  - the emulator's rows on this save;
-  - the 2-player run, which needs Julie to press Start.
-- **Then:** her phone on Grind Line Test.
+- **Fully checked in Studio** (T&L's third turn, 2026-12-19 late; tl-driving-regression-results.md). Every row passed on a full-attribute save, on desktop and the phone emulator:
+  - lamps and horn;
+  - Gas straight after Get out;
+  - curbs and junctions at the limit;
+  - getting in from the bike;
+  - five in-and-outs by tap;
+  - the panel's Reset, Remove and Spawn;
+  - tapping the phone while driving.
+
+  The save's figures were unchanged.
+- **Left for Julie:**
+  - real two-thumb touch on her phone;
+  - the 2-player run (she presses Start);
+  - rejoining her real save on Grind Line Test.
+- **Two small decisions for her** (neither new in version 87):
+  - **Obstacles:** the test panel's obstacle is the tester's own parked pickup, so it can be driven. Leave it, or lock obstacles? Executive Development recommends leaving it, since it's testers only.
+  - **The bike's message:** getting into the pickup from the bike sends the bike back to the Garage when there's no safe spot by the door, but the "it's back in the Garage" message is dropped. T&L can show it with a one-line fix. Executive Development recommends it.
 - **For everyone:**
   - QA's log check L3 looks for "Attribute total payload exceeds 1024 bytes" in every playtest.
   - Gameplay owns the Player's attribute budget, and its InventoryService Equip_ writes are already refused on a full save.
