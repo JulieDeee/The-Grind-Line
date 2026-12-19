@@ -476,6 +476,25 @@ standards agreed with Residential.
 
 ### URGENT: the driving test regression (Julie, 2026-12-19)
 
+**Status: fixed in Studio, not yet resolved** (T&L 51598f9; QA 9da914e).
+- **The cause:** pressing "Get out" while reversing held the brake, and in reverse the brake is the
+  reverse pedal. So the pickup kept reversing: the driver couldn't get out, and Gas and Brake did
+  nothing. It has been in the code since M1, not new in version 87.
+- **The fix:** one line and a small function; the handling is unchanged. 313 tests pass. It's in
+  Studio, waiting for the next save, not published.
+- **Passed in Studio** (desktop and the phone emulator): getting in and out (including the exact
+  case), the controls, the test panel, reset, and the bike after getting out.
+- **Still to run in Studio:**
+  - the existing-player setup;
+  - the Garage's bike actions;
+  - sudden steering;
+  - driving while using the phone;
+  - reset while riding;
+  - the 2-player run, which needs Julie to press Start.
+- **Then:** her phone on Grind Line Test.
+- **Not yet reproduced:** Gas and Brake missing from the screen entirely. It needs her screenshot,
+  and whether a keyboard or controller was connected.
+
 **Julie's test requirements (later the same day):** the tests reproduce a real player with an existing save and owned vehicles, not only a blank Studio profile, and her data is preserved.
 - **They cover:**
   - the bike and the pickup;
