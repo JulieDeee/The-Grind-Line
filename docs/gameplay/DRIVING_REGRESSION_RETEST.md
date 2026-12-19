@@ -57,8 +57,19 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
    no change to the handling.
 2. `lune run tests/run.luau` passes, including the work pickup's locked handling test (cdcb8ff).
 3. Every changed script in Studio matches the repository (checksums).
-4. **In Studio:** make a fresh copy of your save first, with the Studio-only "Fresh copy". Then
-   write down your cash, XP, level, stars, Garage and Wardrobe (for I1).
+4. **In Studio, the save is a new one, not yours.** Studio's API access is off (your setting,
+   which stays off), so every Studio play starts from a new in-memory save, and "Fresh copy" has
+   nothing to copy. None of your phone's vehicles, Garage or Wardrobe are in Studio. Set up what
+   the checks need at the start of each play:
+   - **The bike (E2, N1, N2):** it needs Level 5. Use the DEV panel's "Level +" until you're Level 5
+     or higher. Then, in the client's command bar:
+     `require(game.ReplicatedStorage.Shared.Net).event("DevAction"):FireServer("GiveItem", "CruiserBicycle")`.
+   - **The Drive test panel:** in Studio it shows for every player, with no testers' list needed.
+   - **Your save (I1):** once that's set up, write down this play's cash, XP, level, stars, Garage
+     and Wardrobe. I1 compares against those.
+
+   Checks of your own save (I2, T9, and anything from your phone's Garage) are done only on Grind
+   Line Test. There's no driver's licence or drive-test record in the game to set up.
 5. **The three runs:**
    - **Desktop:** Studio Play, no emulator.
    - **Emulator:** Studio's Device Emulator, set to a phone.

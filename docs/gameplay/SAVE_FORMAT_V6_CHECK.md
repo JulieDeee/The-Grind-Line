@@ -17,14 +17,16 @@ Read from the code on main (`src/server/Data/Migrations.luau`, `PlayerDataServic
   - XP earned past Level 10 (which starts at 1,345) counts toward Level 11, up to its full 1,400.
   - With 2,745 or more in all, you're at Level 11 with 0 of the 3,000 to Level 12. That's the
     roadmap's rule since 2026-12-19 (section 0). The code on main still reads 1,800 (`Config/Levels`
-    and the comment in `Migrations`), so Gameplay changes it before this publication. The move
+    and the comment in `Migrations`). Gameplay has 3,000 on its branch gameplay/reconcile
+    (9354d5a), and it reaches main after Gameplay's next Studio turn. Check that before this
+    publication. The move
     itself doesn't depend on that figure.
   - XP beyond that is kept in your lifetime total (profile and achievements), not in the level.
 - **New players** start at version 6, with nothing set aside.
 - **It's switched off outside Studio until you approve it.** `V6_APPROVED` is false in
   `Migrations` and in `Config/Levels`, and a test checks the two agree. Grind Line Test and the
-  live game stay on version 5 with levels to 10. Studio already runs version 6, on its own copy of
-  each save (`Studio_Player_<id>`), and never writes the real one.
+  live game stay on version 5 with levels to 10. Studio already runs version 6 and never writes the
+  real save. With API access off, Studio's save is a new in-memory one each play.
 - **No way back.** Version 87, or any version 5 build, refuses a version 6 save. It sends the player
   out with "This server is out of date. Please rejoin to get the latest version."
 
@@ -66,27 +68,38 @@ loaded, until the server closes.
 
 ## Part B: the Studio rehearsal (Gameplay or QA, in a booked Studio turn)
 
-Studio runs version 6 already, on its own copy of each save. This is the closest thing to the real
-move: your real save, copied.
+Studio runs version 6 already. **What Studio can't do** (corrected 2026-12-19, from Gameplay):
+- Studio's API access is off (your setting, which stays off), so Studio can't read your real save.
+  "Fresh copy" answers "no real save to copy; a new Studio save".
+- Every Studio play starts from a new in-memory save, which is gone when the play stops.
+- A new save starts at version 6, so a plain Studio play never runs the 5→6 move.
 
-1. **A fresh copy.** Make a fresh Studio copy of your save with Gameplay's Studio-only command. The
-   output must say it's "playing on a copy of the real save". Your real `Player_<id>` must still read
-   `DataVersion` 5, checked with a read-only read before and after.
-2. **Before and after (S1, S3).** Print the copy as it was copied (version 5), then after joining
+So the rehearsal needs a version 5 save made inside the play. Saves that last between plays are
+tested only on Grind Line Test (Part C).
+
+1. **A version 5 save to rehearse on.**
+   - Gameplay adds a Studio-only start that opens the play on a version 5 save, then lets the
+     5→6 move run at load.
+   - The save uses the figures you write down from your phone (Part C, step 1), or A1's totals.
+   - **Until that start exists, Part B can't run.** Part A's tests stand for S1 and S3, and the
+     result says so.
+2. **Before and after (S1, S3).** Print the version 5 save as it was made, then after joining
    (version 6). Compare every field.
    - **Good:** only `DataVersion` and `UnleveledXP` differ.
    - The level, the XP toward the next one and the Level 11 unlocks match the rule.
-3. **Repeated joins (S4, S5).** Stop and play three times, then reset the character once.
-   - **Good:** still version 6, `UnleveledXP` the same, and cash, items and XP unchanged each time.
-4. **The tester saves.** Open the testers' shortcut (a test save at Level 10, then at Level 11),
-   then go back to your own save.
-   - **Good:** your own copy is untouched by the test saves, and they're untouched by it.
+3. **Within one play (part of S5).** Reset the character twice, then wait one autosave.
+   - **Good:** still version 6, `UnleveledXP` the same, and cash, items and XP unchanged.
+   - Stopping and playing again starts a new save, so it checks nothing here. Repeated joins and
+     shutdowns (S4, S5) are tested on Grind Line Test, in Part C.
+4. **The tester saves, in the same play.** Open the testers' shortcut (a test save at Level 10, then
+   at Level 11), then go back to your own save.
+   - **Good:** the play's own save is untouched by the test saves, and they're untouched by it.
 5. **A forced load failure (S2).** If Gameplay has a Studio-only switch that makes the load fail
    (the scooter plan's C14 asks for one), use it.
    - **Good:** you're sent out with "We couldn't load your Grind Line save. Your progress is safe",
-     you never play on an empty save, and the copy is unchanged afterwards.
+     you never play on an empty save, and the version 5 save is unchanged afterwards.
    - Without the switch, A7, A9 and the code review stand for this, and the result says so.
-6. **Results** go in the table at the end, marked "Studio, the copy".
+6. **Results** go in the table at the end, marked "Studio, a version 5 save made in the play".
 
 ## Part C: publication day (Grind Line Test only)
 
@@ -130,7 +143,9 @@ Gameplay writes it, and QA checks that it covers each of these points:
 3. **The steps** to put one player's save back to its last version 5 copy. When they next join a
    version 6 server, it moves again.
 4. **Proving it worked.** How to check the save is back before telling the player to rejoin.
-5. **Rehearsed once,** on the Studio copy, never on a real save. QA records the result.
+5. **Rehearsed once,** never on a player's own save, and QA records the result. Studio's in-memory
+   saves keep no earlier versions, so Studio can't rehearse it. It needs a save on Grind Line Test
+   that's no player's own, such as a tester save (`Tester_Player_<id>`). Gameplay confirms where.
 
 ## Part E: rollback (decided before publishing)
 
@@ -149,10 +164,10 @@ check before it's approved.
 
 ## Results
 
-| # | Where (Studio copy, or phone and build) | Result | Notes |
+| # | Where (Lune, Studio, or phone and build) | Result | Notes |
 |---|---|---|---|
 | A1–A9 | Lune | | |
-| B1–B5 | Studio, the copy | | |
+| B1–B5 | Studio, a version 5 save made in the play | | |
 | C1–C8 | Phone, Grind Line Test version … | | |
-| D | Recovery rehearsed on the Studio copy | | |
+| D | Recovery rehearsed on a save that's no player's own (Grind Line Test) | | |
 | E | Rollback decision | | |

@@ -669,7 +669,8 @@ Q-T1 (T6) and Q-T10 (T5). Q-T9 isn't in version 87.
   safeguards: the migration, protection on failure, everything preserved, no duplicates, repeated
   joins and shutdowns, the recovery procedure, and rollback.
   - **Part A:** Gameplay's automated tests.
-  - **Part B:** a Studio rehearsal on a fresh copy of your save.
+  - **Part B:** a Studio rehearsal on a version 5 save made in the play. Studio can't read your
+    save, and Gameplay's Studio-only start for it isn't built yet.
   - **Part C:** your phone on publication day: what you write down first, shutting down the old
     servers, then rejoins, a reset, a full shutdown and a second device.
   - **Parts D and E:** the recovery procedure and the rollback decision, both settled before you
@@ -710,10 +711,11 @@ Development) and on your phone, compared with the version 87 runs (REPEAT_ROUTE_
    - Lights casting shadows and each district's part count are unchanged, or explained.
    - The testers' list is still set.
 3. **One Studio playtest** (one player, then stopped):
-   - **Studio has its own copy of each save** (`Studio_Player_<id>`). Nothing done in Studio
-     reaches your phone. Make a fresh copy first, with Gameplay's Studio-only command, so Studio
-     starts from what your phone has. Studio results and phone results come from separate saves,
-     and each is reported as one or the other;
+   - **Studio never uses your save.** With API access off (your setting), every Studio play starts
+     from a new in-memory save that's gone when the play stops. Nothing done in Studio reaches your
+     phone. Set up what a check needs in the play, with the DEV panel. Anything that needs your
+     own save is checked on Grind Line Test. Studio results and phone results come from separate
+     saves, and each is reported as one or the other;
    - spawn, the first call, every app opening, no script errors;
    - the log checks (master checklist L1 and L2): no "Removed invalid attribute" in the Output as
      Play starts, and no "exceeds 50 character limit" during the playtest;
