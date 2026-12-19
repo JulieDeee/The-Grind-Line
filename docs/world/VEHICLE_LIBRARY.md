@@ -1298,21 +1298,75 @@ They become `Sedan`, `SUV`, `ParkedSedan` and `ParkedSUV` through the build abov
 - **A boxy off-roader:** it would have needed stretching 1.83 times, and one window drew blank.
 
 **Kept in Studio:** the eight generated models, in `ServerStorage.TL_CarCandidates`. The two
-chosen ones move to `GrindLineAssets.VehicleSources`; the rest can then be deleted.
+chosen ones are copied into `GrindLineAssets.VehicleSources` (done at the build); the rest are
+deleted once you approve the finished pair.
 
-**Open for the build:**
-- **The block:** Studio's assistant now refuses requests to `localhost` ("not in the Assistant
-  HTTP allowlist").
-- **What it stops:** the asset helper can't receive the paint masks or the original files
-  (`VK.saveImage`, `VK.saveMeshes`).
-- **The way round:** the kit itself went into Studio directly, checked by its sum.
-- **The fix:** you add `localhost:34999` again in Studio's MCP Permissions tab (it was allowed on
-  2026-12-18, so the setting seems to have been reset).
-- **If it's still refused at the build:** the cars are built without masks
-  (`VK.carPieces(VP, kind, gen, false)`). They stay white, with the colour asked for kept in
-  `PaintWanted`, as the day cab does. The generated models are kept in
-  `GrindLineAssets.VehicleSources`. The masks and the original files follow once the helper can be
-  reached; only the two bodies change then.
+**The localhost block (2026-12-19):** for a while Studio's assistant refused `localhost:34999`
+("not in the Assistant HTTP allowlist"), which the asset helper needs. It was allowed again before
+the build. If it's ever refused again, `VK.carPieces(VP, kind, gen, false)` builds a car without its
+mask: it stays white, with the colour asked for kept in `PaintWanted`, until the mask is added.
+
+### The build (2026-12-19, waiting for your approval)
+
+Sedan A and SUV B were built into the library in one Edit-only Studio turn. **Nothing in the place
+uses them yet:** Motor Row and Maplewood still have today's cars until you approve this pair.
+
+**What's in the library** (`ServerStorage.GrindLineAssets`):
+- **The models:** `Sedan` and `SUV` (ready for driving later: invisible collision boxes, wheels
+  split per side, measurements as attributes, `Operational` false), and `ParkedSedan` and
+  `ParkedSUV`. Each Parked model is built from the same pieces, so parked and drivable look the
+  same.
+- **The pieces** (`VehicleParts`): `SedanBody`, `SedanGlass`, `SedanHeadLamps`, `SedanTailLamps`,
+  `SedanWheel`, and the same five for the SUV. The four wheels are one mesh, placed four times
+  (each wheel keeps its hub point, for a wheel swap later).
+- **Paint:** each body has its paint mask, so only the bodywork takes the colour. The glass,
+  lamps, wheels, grille, trim and plates keep their own look. Masks: `MaskSedanBody`
+  (rbxassetid://121171968508029) and `MaskSUVBody` (rbxassetid://77970829843285), both approved by
+  moderation.
+- **The originals:** the two generated models, unchanged, in `GrindLineAssets.VehicleSources`
+  (`SedanGenerated`, `SUVGenerated`). Their files are in `assets/vehicles`: `SedanSource.glb` and
+  `SUVSource.glb` (every part as built, the wheels before they were merged), the eight textures of
+  each (`SedanTexture*.png`, `SUVTexture*.png`), and the two masks.
+- **Later finishes:** each body carries `Finish` "Standard" and each wheel `WheelStyle` "Standard",
+  ready for premium paint and other wheels. Neither is built.
+
+**Measured** (one copy each; today's from `VEHICLE_PERF_MEASUREMENTS.md`):
+
+| | Size (L × W with mirrors × H) | Wheelbase | Instances | Parts | Meshes | Triangles | Draw calls |
+|---|---|---|---|---|---|---|---|
+| **New sedan** (`Sedan`) | 15.60 × 6.40 × 4.66 | 10.03 | 12 | 10 | 8 | 11,192 | about 5 (estimated) |
+| `ParkedSedan` | the same | 10.03 | 11 | 10 | 8 | 11,192 | about 5 (estimated) |
+| Today's sedan | 15.65 × 6.44 × 4.66 | 9.28 | 106 | 49 | 40 | 13,746 | 39 (measured) |
+| **New SUV** (`SUV`) | 15.80 × 7.30 × 6.45 | 10.10 | 12 | 10 | 8 | 11,414 | about 5 (estimated) |
+| `ParkedSUV` | the same | 10.10 | 11 | 10 | 8 | 11,414 | about 5 (estimated) |
+| Today's SUV | 15.87 × 7.38 × 6.58 | | 118 | 55 | 46 | 13,205 | 47 (measured) |
+
+- **Parts:** the 10 are the 8 visible meshes (body, glass, two lamp parts, four wheels) and two
+  invisible collision boxes. The drivable model has one more instance than the parked one.
+- **Draw calls:** an estimate from the five different mesh-and-texture pairs (the four wheels
+  share one). They'll be measured with Studio's frame stats in Motor Row's after-measurements.
+- **Fit:** both are within today's cars' sizes, so they fit every space today's cars use (parking
+  spaces, service bays, car washes, dealer displays).
+
+**Pictures:** `captures/vehicle-library/car-build/`, and all fourteen on one sheet,
+`Sedan-and-SUV-for-approval.jpg`:
+- each car in the seven paints (White, Silver, Charcoal, Red, Blue, Green, Burgundy), from the
+  front and three-quarter;
+- both beside today's sedan and SUV and the work pickup: front, rear, both three-quarter views and
+  the sides;
+- close-ups of each, front and rear.
+
+**Seen in the pictures:**
+- **Close up:** the generated textures are rough in places, mostly round the front bumpers. From
+  normal play distance they read well.
+- **The SUV:** it has a small antenna on its rear roof.
+- **Silver:** the kit's Silver is very light, close to White.
+
+**After your approval:**
+1. **Motor Row:** today's sedans and SUVs swapped for `ParkedSedan` and `ParkedSUV`, then measured
+   again. This goes through the Motor Row session.
+2. **Clean-up:** the six unchosen candidates are deleted from `ServerStorage.TL_CarCandidates`.
+3. **Unchanged:** Maplewood's moving traffic stays as it is, and no other vehicle becomes drivable.
 
 ### The red paintable day cab (a future asset replacement)
 
