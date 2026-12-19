@@ -895,7 +895,7 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   option. `VK.parkedCar` is written and ready (it merges by look: one `Paint` part, one `Glass`
   part and so on), and works for any car whose meshes the game's owner has rights to. Nothing was
   built or uploaded.
-- **Your choices** (for your decision):
+- **Decided 2026-12-18: our own sedan and SUV** (option 1, section 16). The choices were:
   1. **Our own sedan and SUV** for the library, made like the other library vehicles (Studio's
      generator, with paint masks), then merged. The best saving, but a new look: pictures for your
      approval first. Traffic could later use them too, with your approval.
@@ -1127,3 +1127,82 @@ parts, as real ones are steel. `VK.towTruck` builds it:
   the fairing met the roof (picture 39).
 - Placing the trucks belongs to the Motor Row session, which reruns Collision & Recovery's
   Vehicles section whenever the library copy changes.
+
+## 16. Our own sedan and SUV, and the red day cab (decided 2026-12-18)
+
+### Your decisions (2026-12-18, through the Motor Row session)
+
+- **The Motor Row vehicle updates are approved** (the masks, the tow trucks' new cab, the colours,
+  and the paint workaround taken out).
+- **The white day cab is acceptable for now.** The red paintable day cab is recorded as a future
+  asset replacement (below).
+- **The sedan and SUV:** you chose **our own optimized models**, "so we have full control over
+  performance, paint, customization and future gameplay". The traffic sedan and SUV stay in place
+  until their replacements are developed and approved. This mustn't delay Westbridge gameplay
+  development.
+
+### What the new sedan and SUV must do (your six requirements)
+
+1. **Original models:** made for the game (Studio's generator, as every library vehicle), with
+   no piece taken from another creator's car. Wheels included.
+2. **Lightweight:** few pieces and no unneeded mesh pieces.
+3. **Independent wheels, glass, lights and paintable body.** Each is its own part, so paint
+   never reaches the glass or the lamps, and the lamps can light up.
+4. **Consistent dimensions and collision:** fixed sizes (below), recorded as attributes, with
+   invisible collision boxes, as every library vehicle has.
+5. **They fit everywhere the stand-ins go:** parking spaces, the dealers' displays, the repair
+   bays and the car wash.
+6. **One shared model, two variants:** a driveable-ready base model, and an optimized static copy
+   for parked and display spots.
+
+### The plan (for your approval with the pictures)
+
+**Sizes: within the stand-ins'**, so every site fits as built (the Motor Row session checks
+every site again before any swap if a size changes):
+
+| | Sedan | SUV |
+|---|---|---|
+| The stand-in today (measured, with mirrors) | 15.65 × 6.46 × 5.16 | 15.87 × 7.38 × 6.58 |
+| Target | 15.6 × 6.4 × 5.1 at most | 15.8 × 7.3 × 6.5 at most |
+| Wheelbase and wheel radius (as the stand-in) | 9.27, 1.13 | 9.61, 1.35 |
+| Must fit | 9-wide customer stalls; the Auto Service bays; the Auto Spa's express tunnel and vacuum spaces | the same, and Premier's plinths and turntable |
+
+**How each is made** (one generated body, split into its parts):
+1. **The body:** a realistic sedan or SUV from Studio's generator, the best of several, scaled
+   per axis to the target size.
+2. **Split into parts:** the body's own mesh is cut by its faces into:
+   - the paintable body;
+   - the glass (the window faces);
+   - the lamps (head, tail and signal faces);
+   - the four wheels, each on its own.
+
+   Each piece is saved through the helper and uploaded, as the tow truck's cab was. They're the
+   owner's own meshes, so they can be read, merged and changed later.
+3. **Paint:** the body gets a paint mask, as the library's other bodies, so trim, grille and
+   plates keep their colours. The glass and lamps are separate parts, so paint can't reach them.
+4. **Collision and attachments:** invisible collision boxes (the body and the cabin), the seat
+   attachments, and the measurements as attributes (`Length`, `Width`, `Height`, `Wheelbase`,
+   `WheelRadius`), as the work pickup has.
+5. **The two variants:**
+   - `GrindLineAssets.Sedan` and `GrindLineAssets.SUV`: the base models, ready for driving
+     later (driving them needs your approval of that phase);
+   - `GrindLineAssets.ParkedSedan` and `GrindLineAssets.ParkedSUV`: the same parts, anchored,
+     with no seat or driving attachments. The Motor Row sites change one word in their MODELS
+     tables to use them.
+6. **Pictures for your approval:** each car from the front three-quarter, the side and the rear,
+   in two or three colours, beside the stand-in it replaces. **Nothing is replaced before you
+   approve.**
+
+**Expected saving** (to be measured): a sedan or SUV of about 10 parts and about 10 draw calls,
+against 39 to 47 for the stand-ins. Motor Row has 31 of them, and Premier 8 more.
+
+**When:** after the Grind Line Test publication (Studio is held until it's done). This is the
+vehicle library's own work, apart from the Westbridge gameplay.
+
+### The red paintable day cab (a future asset replacement)
+
+- **Now:** Commercial Motors' `AcademyDayCab` is one textured body with no paint mask. It stays
+  **white**, and the builder records the approved red in `PaintWanted`. You accepted this for now.
+- **Later:** a paint mask for the day cab's body, made like the other masks. Then Commercial
+  Motors' Vehicles section is rerun with the red. The academy's day cab rigs keep the same model,
+  so they gain the paint too.
