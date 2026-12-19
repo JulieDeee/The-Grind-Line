@@ -154,7 +154,7 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | **Town Hall** (Mrs. Bennett) | ①+② lobby and municipal hall sweep (one job, at y 2.6) | ~139 | 105 s | |
 | | ④ forecourt leaves | ~189 | 165 s | |
 | | ⑤ portico deck and ramp wash | ~68 | 90 s | apart from the forecourt's leaves |
-| **Westbridge Commons** (a new parks customer) | event lawn mowing: 8 sections | ~560 each | 195 s each | 8 assignments. The 2 under Ms. Parker's event layout use her EventSetup property, so they're never mowed during an event |
+| **Westbridge Commons** (Ms. Tran) | event lawn mowing: 8 sections | ~560 each | 195 s each | 8 assignments. The 2 under Ms. Parker's event layout use her EventSetup property, so they're never mowed during an event |
 | | ⑧ gravel ring cleanup | ~26 | 105 s | also held during an event |
 | | ⑨ club plaza leaves, east half, in two sections | ~274 each | 240 s each | 2 assignments |
 | | ⑩ club plaza wash, west half, in 30 × 30 sections | ~176 each | 240 s each | 4 assignments |
@@ -162,10 +162,10 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | | ⑭+⑮ south green mowing, both sides of the Town Hall walk (one job) | ~438 | 165 s | |
 | | ⑯ lake path cleanup | ~33 | 135 s | |
 | | ⑰ lake path leaves **C** | ~168 | 150 s | the leaves' raycast under the trees |
-| **The Entrance and Maple Creek Trail** (the parks customer) | ①–④ trail cleanup, four sections | ~25 each | 105 s each | 4 assignments |
+| **The Entrance and Maple Creek Trail** (Ms. Tran) | ①–④ trail cleanup, four sections | ~25 each | 105 s each | 4 assignments |
 | | ⑤ trail leaves **C** | ~165 | 150 s | as the lake path |
 | | ⑥ bridge sidewalks wash | ~74 | 105 s | |
-| **The boulevard medians** (the parks customer) | World's ⑦: mowing the 5 planted medians (one job), each kept 3 studs back from its ends | ~388 | 135 s | released: T&L confirmed nothing drives on them. The ends stay clear because people cross and vehicles turn at the gaps. If Westbridge gets traffic later, T&L checks again |
+| **The boulevard medians** (Ms. Tran) | World's ⑦: mowing the 5 planted medians (one job), each kept 3 studs back from its ends | ~388 | 135 s | released: T&L confirmed nothing drives on them. The ends stay clear because people cross and vehicles turn at the gaps. If Westbridge gets traffic later, T&L checks again |
 
 ### Motor Row
 
@@ -176,13 +176,13 @@ detailing needs.
 | Property (customer) | New assignments | Count |
 |---|---|---|
 | **Westbridge Travel Center** (Mr. Dawson) | the diesel lanes' wash (the largest); the store's sweep; the store's front windows **C** (the coolers' glass is inside, so it doesn't count); mowing the lot-line and curve lawns; leaves and needles; the truck-parking cleanup | 6 |
-| **Westbridge Commercial Motors** (new manager) | the showroom windows **C**; the showroom sweep; the truck shop sweep; the service apron wash; leaves | 5 |
-| **Motor Row Collision & Recovery** (new manager) | the reception windows **C**; the body shop sweep (never the paint booth); the apron and lane wash; the recovery yard cleanup; leaves | 5 |
-| **Westbridge Auto Service** (new manager) | the service hall sweep; the office windows **C**; the yard and drive wash; the yard cleanup | 4 |
+| **Westbridge Commercial Motors** (Mr. Turner) | the showroom windows **C**; the showroom sweep; the truck shop sweep; the service apron wash; leaves | 5 |
+| **Motor Row Collision & Recovery** (Ms. Jensen) | the reception windows **C**; the body shop sweep (never the paint booth); the apron and lane wash; the recovery yard cleanup; leaves | 5 |
+| **Westbridge Auto Service** (Mr. Ellis) | the service hall sweep; the office windows **C**; the yard and drive wash; the yard cleanup | 4 |
 | **Precision Auto Spa** (Mr. Delgado) | the pay lanes and vacuum bays' wash (the pay-lane queue kept clear); the detailing building's sweep; leaves | 3 |
-| **Economy Motors** (new manager) | detailing the 13 cars on show in pairs of neighbours, 7 jobs **C** (six of two cars and one of one); the pavilion windows **C**; the sales floor sweep; the lot's wash (the turning area kept clear) | 10 |
-| **Premier Automotive** (new manager) | the showroom glass **C** (full height: it may be over the 12-stud limit); the floor sweep; the display plaza wash (round the people's way and the turntable); detailing the 6 display cars in 3 pairs **C** (the 4 on show as two pairs, the 2 plinth cars as one, with a reach check on the plinths); leaves | 7 |
-| **Motor Row's public walk** (the parks customer) | leaf blowing along the walk | 1 |
+| **Economy Motors** (Ms. Young) | detailing the 13 cars on show in pairs of neighbours, 7 jobs **C** (six of two cars and one of one); the pavilion windows **C**; the sales floor sweep; the lot's wash (the turning area kept clear) | 10 |
+| **Premier Automotive** (Mr. Quinn) | the showroom glass **C** (full height: it may be over the 12-stud limit); the floor sweep; the display plaza wash (round the people's way and the turntable); detailing the 6 display cars in 3 pairs **C** (the 4 on show as two pairs, the 2 plinth cars as one, with a reach check on the plinths); leaves | 7 |
+| **Motor Row's public walk** (Ms. Tran) | leaf blowing along the walk | 1 |
 
 Each detailing job has one point per car, set in Studio nearer its own car than any other.
 Detailing takes the nearest vehicle to its point.
@@ -209,7 +209,7 @@ display vehicles could be divided into smaller assignments". The rules:
 ### The Transportation & Logistics Academy (site 36)
 
 From T&L's audit (its row numbers ①–㉑). There's no customer today: the academy isn't a business.
-It needs one new customer, its director or facilities manager (section 3). T&L's 21 areas make 17
+Its customer is Mrs. Ingram, the academy's facilities manager (approved, section 3). T&L's 21 areas make 17
 jobs: rooms too small alone are merged, and three go to the reserve.
 
 | Assignment | Targets | Time | Status and notes |
@@ -282,13 +282,13 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 |---|---|
 | **Today's Level 11** (7) | Mr. Ortiz, Mrs. Becker, Mr. Sawyer, Mr. Hayes, Mrs. Bennett, Mr. Dawson, Mr. Delgado |
 | **Level 12's four, brought in at Level 11** (proposed) | Ms. Moretti (The Copper Spoon), Mrs. Chen (Star Laundry), Ms. Vasquez (Brightwater Linen), Ms. Parker (Lakeside) |
-| **New** (7) | a parks customer for the Commons, the trail, Motor Row's walk and the boulevard medians; managers for Commercial Motors, Collision & Recovery, Auto Service, Economy Motors and Premier; the academy's director or facilities manager |
+| **New** (7, approved by Julie on 2026-12-19) | Ms. Tran, Westbridge's parks supervisor (the Commons, the trail, Motor Row's walk and the boulevard medians); Mr. Turner (Commercial Motors); Ms. Jensen (Collision & Recovery); Mr. Ellis (Auto Service); Ms. Young (Economy Motors); Mr. Quinn (Premier); Mrs. Ingram, the academy's facilities manager |
 | **If the Enterprise Center is included** | its building manager |
 
-Proposed names, waiting for Julie's OK, are in
-[CUSTOMER_PORTRAIT_REGISTER.md](CUSTOMER_PORTRAIT_REGISTER.md), "Proposed": Mr. Turner, Ms. Jensen,
-Mr. Ellis, Ms. Young, Mr. Quinn, Mrs. Ingram (the academy), and Ms. Tran (the parks customer, only
-if Julie chooses one). Until she answers, the game keeps "new manager" and initials.
+Julie approved the seven names and profiles on 2026-12-19. They're in
+[CUSTOMER_PORTRAIT_REGISTER.md](CUSTOMER_PORTRAIT_REGISTER.md), Part 1, "Approved: the seven new
+customers". Julie: "Continue using initials until the portraits are uploaded and verified." So
+Contacts shows each one's initials until their portrait is uploaded and verified.
 
 **Why bring Level 12's four in at 11:**
 - Their businesses have the maintenance Julie wants at Level 11, and her rule keeps it there.
@@ -300,10 +300,11 @@ if Julie chooses one). Until she answers, the game keeps "new manager" and initi
   than new names.
 - **The alternative:** a second manager at each business, which means four more new customers.
 
-**The parks customer rather than Mrs. Bennett:**
+**Ms. Tran rather than Mrs. Bennett** (approved: Julie, 2026-12-19, "a dedicated parks supervisor
+makes sense given the number of public spaces and landscaping opportunities throughout
+Westbridge"):
 - The Commons, the trail, the walk and the medians have 28 assignments. Calls skip the last caller when someone
   else has the same work, so spreading the work across more customers keeps calls varied.
-- World's audit leaves this open: Mrs. Bennett for all three, or one new customer each.
 
 New customers need a name (Mr., Mrs. or Ms. plus a surname) and Julie's portrait. Contacts show
 initials until then.
@@ -360,12 +361,12 @@ initials until then.
    - the firm assignments at today's customers' properties: Produce, Harvest Foods, Sawyer,
      Junction, Town Hall, the Travel Center and the Spa;
    - that's 27, plus their **C** items once checked.
-3. **Wave B,** after Julie's answers in section 3:
-   - Level 12's four properties;
-   - the parks customer's Commons, trail, walk and medians;
-   - Motor Row's five managers;
-   - the academy's 6 confirmed and checked jobs, with its new customer;
-   - the Enterprise Center, if she wants it.
+3. **Wave B,** the new customers' work:
+   - approved on 2026-12-19: Ms. Tran's Commons, trail, walk and medians; Motor Row's five
+     managers; Mrs. Ingram's 6 confirmed and checked academy jobs;
+   - still waiting on Julie: Level 12's four properties at Level 11 (her A1), and the Enterprise
+     Center (A4);
+   - each job's pay and XP go to Julie before it's offered, as always.
 4. **Wave C:** the 34 on drives, docks and the academy's yard, once the vehicle rule is in. Each is
    released when its area is checked as safe under the rule.
 5. **For each wave:**
