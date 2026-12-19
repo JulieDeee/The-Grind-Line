@@ -1164,6 +1164,7 @@ work for January and February, after the playtest. The launch date isn't set, so
 | **Dec 20** | The Enterprise Center's name and concept | Keep "Westbridge Enterprise Center" |
 | **Dec 20** | Three changes the Enterprise Center needs (ENTERPRISE_CENTER_PLAN.md): a turning circle at the boulevard's end; the future hotel's west wall moved from x 60 to x 72; registration and licensing at the Center, with site 25 keeping the business bank and co-working | World Development: approve all three |
 | **Dec 20** | Publish the freeze build to Grind Line Test on January 5, not January 6, so fixes get two days (MOBILE_PLAYTEST_V86.md) | QA: yes |
+| **Dec 20** | **The Grind Line Test publications before January 8** (Executive Development's proposal, 2026-12-19). Julie publishes each one from Studio after the usual checks: **Dec 31**, Level 11 on her phone, after the Dec 30 test; **Jan 3, evening**, once building stops, because Department 12's P12.2 device tests on her phone (Jan 4–5) need both its sessions' work published by the morning of Jan 4, and Studio progress no longer reaches her phone save from Dec 21; **Jan 5**, the freeze build with the fixes | All three |
 | **Dec 20** | D4: the homes' type and district fields | Approve as proposed |
 | **Dec 21** | The Level 11 job inventory (sent Dec 19) | The deliveries, 3–4 service jobs, event setup, the Spa's car wash |
 | **Dec 21** | About 9 Westbridge customers' names, and the introductions' wording | Plain business names, one contact each |
