@@ -556,8 +556,11 @@ SH.HOMES = {
 	{ c = { -218, -1215 }, f = { -1, 0 }, s = -1, trees = 3 },
 	{ c = { -218, -1150 }, f = { -1, 0 }, s = -1, trees = 5 },
 }
--- Willow Crescent's middle line (as the plan has it): asphalt 8 each side, then a sidewalk of 5
-SH.CRES = { { -470, -1051 }, { -495, -1110 }, { -495, -1185 }, { -462, -1230 }, { -400, -1256 }, { -325, -1250 }, { -272, -1211 }, { -258, -1155 }, { -275, -1095 }, { -310, -1051 } }
+-- Willow Crescent's middle line: as World builds it (WestbridgeKit.WillowCrescent, WC.LINE: the plan's
+-- straight runs joined by bends of radius 60), or the plan's points until that module is in the kit.
+-- Asphalt 8 each side, then a sidewalk of 5
+local crescent = script.Parent and script.Parent:FindFirstChild("WillowCrescent")
+SH.CRES = if crescent then require(crescent).LINE else { { -470, -1051 }, { -495, -1110 }, { -495, -1185 }, { -462, -1230 }, { -400, -1256 }, { -325, -1250 }, { -272, -1211 }, { -258, -1155 }, { -275, -1095 }, { -310, -1051 } }
 SH.CRES_EDGE = 13
 SH.WALKTOP = 0.8 -- the sidewalks' top (World, 2026-12-19: 0.8 on every Westbridge street)
 -- The windows, as picture 32 places them: { wall, a0, a1 (lx on the front and back, lz on the
