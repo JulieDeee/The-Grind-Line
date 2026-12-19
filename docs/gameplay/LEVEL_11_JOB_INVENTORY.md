@@ -15,7 +15,8 @@
 
 1. **The January 8 job set** (section 2): 15 job types for 11 Westbridge customers. Ten come from the
    12.3 plan; five are the new service jobs.
-2. **The customers' names and roles** (section 4), and who gets the two spare portraits.
+2. **The customers' names and roles** (section 4). (Approved 2026-12-19, with titles and surnames
+   only; Julie's new portraits set the same day.)
 3. **The introduction wording** (section 5).
 4. **The new-customer bonus:** $50 and 25 XP on the first job for each new customer.
 5. **How the travel allowance reads** (section 1): the delivery leg is paid as work time, as in the
@@ -106,38 +107,39 @@ customers let 11 more players work at the same moment.
 | Motor Row's own trades: fuel, sales, repairs, towing, training | December 17 | New systems, and vehicles that can be bought and driven: Level 13 and later |
 | Anything with a forklift, van or truck | Roadmap | Needs the driving framework past the work pickup, prices and buying, and the academy's courses |
 
-## 4. The Westbridge customers (draft names for your approval)
+## 4. The Westbridge customers (approved 2026-12-19)
 
-One contact for each business. Each line below says how they come across, to guide the portrait.
-Business names are as built; you can rename any of them.
+One contact for each business. Names and roles approved by Julie on 2026-12-19. Two then took the
+surnames of her existing characters, as she allowed: **Ms. Laurent is now Ms. Moretti** and
+**Ms. Sullivan is now Ms. Vasquez**. A customer is only ever addressed as Mr., Mrs. or Ms. and their
+surname, never by first name (Julie, 2026-12-19). Business names are as built.
 
-| Customer | Business, role | How they come across | Portrait | Jobs |
-|---|---|---|---|---|
-| **Mr. Ortiz** | Westbridge Produce, warehouse manager | An early riser, brisk and fair, proud of fresh produce | New | 1, 12 |
-| **Mrs. Becker** | Keystone Foods, operations manager | Organised and exacting, with a dry sense of humour | New | 2, 3, 11 |
-| **Ms. Laurent** | The Copper Spoon, head chef | Warm, particular about presentation, always busy | New | 4 |
-| **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | A straight-talking tradesman, generous with advice | New | 5 |
-| **Mrs. Chen** | Star Laundry, manager | Calm and precise; nothing leaves the plant creased | New | 6 |
-| **Ms. Sullivan** | Brightwater Linen, dispatch lead | Friendly and quick, always on the move | **Sullivan** (curly brown hair, teal zip jacket: Brightwater's teal) | 7 |
-| **Ms. Parker** | Lakeside Event Rentals, event planner | Cheerful and energetic, full of ideas | **Parker** (red ponytail, freckles, pink sweater) | 10 |
-| **Mr. Hayes** | Junction Freight & Parcel, hub supervisor | Steady and practical, runs to the minute | New | 8, 13 |
-| **Mrs. Bennett** | Town Hall, the town clerk | Courteous and careful, knows everyone in town | New | 9 |
-| **Mr. Dawson** | Westbridge Travel Center, manager | Easygoing, a former long-haul driver | New | 14 |
-| **Mr. Delgado** | Precision Auto Spa, owner | A perfectionist about cars, quick to praise good work | New | 15 |
+| Customer | Business, role | How they come across | Jobs |
+|---|---|---|---|
+| **Mr. Ortiz** | Westbridge Produce, warehouse manager | An early riser, brisk and fair, proud of fresh produce | 1, 12 |
+| **Mrs. Becker** | Keystone Foods, operations manager | Organised and exacting, with a dry sense of humour | 2, 3, 11 |
+| **Ms. Moretti** (was Ms. Laurent) | The Copper Spoon, head chef | Warm, particular about presentation, always busy | 4 |
+| **Mr. Sawyer** | Sawyer Lumber & Building Supply, owner | A straight-talking tradesman, generous with advice | 5, yard cleanup |
+| **Mrs. Chen** | Star Laundry, manager | Calm and precise; nothing leaves the plant creased | 6 |
+| **Ms. Vasquez** (was Ms. Sullivan) | Brightwater Linen, dispatch lead | Friendly and quick, always on the move | 7 |
+| **Ms. Parker** | Lakeside Event Rentals, event planner | Cheerful and energetic, full of ideas | 10 |
+| **Mr. Hayes** | Junction Freight & Parcel, hub supervisor | Steady and practical, runs to the minute | 8, 13 |
+| **Mrs. Bennett** | Town Hall, the town clerk | Courteous and careful, knows everyone in town | 9, Town Hall lawn |
+| **Mr. Dawson** | Westbridge Travel Center, manager | Easygoing, a former long-haul driver | 14 |
+| **Mr. Delgado** | Precision Auto Spa, owner | A perfectionist about cars, quick to praise good work | 15 |
 
-- **Portraits:** two of the spares, already uploaded, fit as shown, so **9 new portraits are
-  needed**. The 7 Commerce Park and Commons contacts come first; the two at Motor Row can follow.
-- **Needed by December 27** for Contacts on December 30.
+- **Portraits:** Julie's new set of 11, uploaded 2026-12-19 and listed with their asset ids in
+  `CUSTOMER_PORTRAIT_REGISTER.md`. None of the older pictures on file is used.
 - **When they call:** from Level 11, once their introduction has arrived (section 5), with no stars
   needed beyond the player's Maplewood record.
 - **Business Development** co-owns these customers. It has no session yet, so this draft goes to it
   when it opens.
 
-## 5. The introductions (wording for your approval)
+## 5. The introductions (approved 2026-12-19)
 
 When a player reaches Level 11:
-- **Mr. Collins** sends a welcome. It uses the "New district" message type, already in the game and
-  switched off.
+- **Mr. Collins** sends a welcome, in Julie's words. It uses the "New district" message type,
+  switched on for it.
 - **Maplewood's owners** introduce the first Westbridge customers, one at a time, a few minutes
   apart, as Maplewood's introductions come now.
 - **The Westbridge businesses** introduce the rest after the player's first job for them.
@@ -146,21 +148,25 @@ Each message has a Directions button to the business.
 
 | Order | From | Introduces | Message |
 |---|---|---|---|
-| Welcome | Mr. Collins (Community Center) | Westbridge | "You've outgrown Maplewood's odd jobs. Westbridge's businesses are looking for people they can count on, and they've heard about you. Watch your messages." |
+| Welcome | Mr. Collins (Community Center) | Westbridge | "Congratulations! You've built a great reputation here in Maplewood. Businesses across Westbridge are looking for reliable people like you, and I've been putting in a good word. Keep an eye on your phone — new opportunities are coming your way." |
 | 1 | Mr. Russo (Maple Market) | Mr. Ortiz, Westbridge Produce | "My produce comes from Westbridge Produce, over the bridge. Mr. Ortiz needs a reliable courier, and I told them about you." |
 | 2 | Mr. Wilson (Hartwell Hardware) | Mr. Sawyer, Sawyer Lumber | "My trade supplier, Sawyer Lumber in Commerce Park, is short-handed. Mr. Sawyer could use you. Want the work?" |
 | 3 | Miss Harper (Threads) | Mrs. Chen, Star Laundry | "Star Laundry presses my stock. Mrs. Chen needs someone to collect it from the shop." |
 | 4 | Mr. Collins (Community Center) | Ms. Parker, Lakeside Event Rentals, and Mrs. Bennett, Town Hall | "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals needs help setting up, and Mrs. Bennett at Town Hall has papers to carry." |
 | 5 | Mr. Cooper (Spoke & Pedal) | Mr. Hayes, Junction Freight & Parcel | "My parts come through Junction Freight & Parcel. Mr. Hayes is looking for help." |
 | then | Mr. Ortiz | Mrs. Becker, Keystone Foods | "Keystone Foods next door supplies the same shops we do. I've put your name forward with Mrs. Becker." |
-| then | Mrs. Chen | Ms. Sullivan, Brightwater Linen | "We wash Brightwater Linen's tablecloths. Ms. Sullivan needs deliveries done." |
-| then | Ms. Parker | Ms. Laurent, The Copper Spoon | "The Copper Spoon caters our events. Ms. Laurent needs trays carried." |
+| then | Mrs. Chen | Ms. Vasquez, Brightwater Linen | "We wash Brightwater Linen's tablecloths. Ms. Vasquez needs deliveries done." |
+| then | Ms. Parker | Ms. Moretti, The Copper Spoon | "The Copper Spoon caters our events. Ms. Moretti needs trays carried." |
 | then | Mr. Hayes | Mr. Dawson, Westbridge Travel Center | "Our drivers fuel up at the Westbridge Travel Center. Mr. Dawson wants the forecourt kept clean." |
 | then | Priya Shah (14 Oak Ln, a car wash customer) | Mr. Delgado, Precision Auto Spa | "Precision Auto Spa on Motor Row gives my car its proper clean. Mr. Delgado is hiring help." |
 
 Notes:
-- The order of the first five is the one approved on 2026-12-15. The Travel Center and the Spa are
-  new, so their introducers are proposals too.
+- The order of the first five is the one approved on 2026-12-15; the rest came with the
+  introduction system's approval on 2026-12-19.
+- As built: one introduction every 3 minutes after the welcome. One that waits on a first job
+  ("then") is sent anyway 20 minutes after the customer it waits on was introduced, so a missed or
+  declined call never stops a player meeting anyone. Priya Shah's waits on nothing. Introductions
+  arrive during a job too (only the badge changes). The timing is proposed for the playtest.
 - Message 1 says "them", so the text doesn't depend on Mr. Ortiz's portrait. Any wording can
   change.
 

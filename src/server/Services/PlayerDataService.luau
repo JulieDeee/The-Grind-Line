@@ -12,6 +12,9 @@
 --   * (Level 11, 2026-12-19) Studio never writes a real save. It plays as the developer's own
 --     account, so it opens its own copy of each save, made from the real one, which it only reads
 --     (Data/SaveKeys). The published game opens the real saves, as before.
+--   * (Level 11, the testers' shortcut, 2026-12-19) A listed tester in Grind Line Test (or anyone in
+--     Studio) who chose a test save plays one that starts at Level 10 or 11 (TesterSaveService,
+--     Data/TesterStart). Their own save isn't opened at all meanwhile. Nobody else is affected.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +23,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local ProfileStore = require(ServerStorage:WaitForChild("ServerPackages"):WaitForChild("ProfileStore"))
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
+local Items = require(ReplicatedStorage.Shared.Config.Items)
+local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -28,6 +33,8 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
 local SaveKeys = require(script.Parent.Parent.Data.SaveKeys)
 local Template = require(script.Parent.Parent.Data.Template)
+local TesterStart = require(script.Parent.Parent.Data.TesterStart)
+local TesterSaveService = require(script.Parent.TesterSaveService)
 
 export type PlayerData = Template.PlayerData
 
@@ -118,8 +125,28 @@ local function fillStudioCopy(player: Player, profile: any): boolean
 	return true
 end
 
+-- (Level 11) A new test save's start (Data/TesterStart).
+local function startTestSave(profile: any, choice: TesterStart.Choice)
+	local slots = {}
+	for _, id in TesterStart.ITEMS do
+		local item = Items.get(id)
+		if item then
+			slots[id] = item.slot
+		end
+	end
+	TesterStart.fill(
+		profile.Data,
+		choice,
+		{ template = Template :: any, xpToNext = Levels.XP_TO_NEXT, npcs = NPCs :: any, slots = slots },
+		os.time()
+	)
+end
+
 local function onPlayerAdded(player: Player)
-	local profile = store:StartSessionAsync(SaveKeys.session(player.UserId, IS_STUDIO), {
+	-- (Level 11) a listed tester's test save, if they chose one; nil (their own save) for everyone
+	-- else, and always in the live game
+	local tester = TesterSaveService.choiceFor(player)
+	local profile = store:StartSessionAsync(SaveKeys.session(player.UserId, IS_STUDIO, tester ~= nil), {
 		-- Stop retrying if the player leaves while we're waiting for the session lock.
 		Cancel = function()
 			return player.Parent ~= Players
@@ -133,7 +160,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	if IS_STUDIO and not fillStudioCopy(player, profile) then
+	if IS_STUDIO and tester == nil and not fillStudioCopy(player, profile) then
 		profile:EndSession()
 		player:Kick(MSG_LOAD_FAILED)
 		return
@@ -149,6 +176,10 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	profile:Reconcile() -- fills in any fields added to Template since this save was made
+	local freshTest = tester ~= nil and TesterStart.needsStart(profile.Data, tester)
+	if tester and freshTest then
+		startTestSave(profile, tester)
+	end
 
 	-- (Milestone 11.6) The last save, however it comes (leaving, a shutdown, or another server
 	-- taking the save): what's owed is settled first, while the save is still open, so it's in this
@@ -186,6 +217,7 @@ local function onPlayerAdded(player: Player)
 
 	publishAttributes(player, data)
 	player:SetAttribute("DataLoaded", true)
+	TesterSaveService.opened(player, tester, freshTest)
 
 	for _, callback in loadedCallbacks do
 		task.spawn(callback, player, data)

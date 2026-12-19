@@ -135,6 +135,13 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Server -> client: (state) the panel's state, sent only to testers: { vehicles, sites, current,
 	-- model, obstacles, message }.
 	DriveTestUpdate = "RemoteEvent",
+	-- (Level 11) Client -> server: the testers' save shortcut (TesterSaveService), testers only and
+	-- only in Grind Line Test or Studio; refused for anyone else. (action, arg): "Hello", "New"
+	-- (level), "Continue", "Own".
+	TesterSave = "RemoteEvent",
+	-- Server -> client: (state) the shortcut's state, sent only to testers: { test, level?, levels,
+	-- studio, message? }.
+	TesterSaveUpdate = "RemoteEvent",
 	-- Server -> client: level unlocks (UnlockService, Util/Unlocks). ("State", { badges = { [appId]
 	-- = count } }) the phone apps with new things in them; ("Card", { from, to, count, entries =
 	-- { Unlocks.Entry }, nextLevel?, nextName? }) a level-up (or "New in Maplewood" when from ==
