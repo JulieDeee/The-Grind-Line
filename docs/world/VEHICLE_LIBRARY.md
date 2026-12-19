@@ -874,8 +874,11 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   - Maplewood's town line, the Travel Center, Commercial Motors and Collision & Recovery;
   - per view: instances, triangles, draw calls (shadows apart), memory (total, graphics and GPU),
     the main thread's CPU time and the GPU time, averaged over 64 frames from the MicroProfiler.
-- **Where they go:** a table in this section, and the Motor Row views in
+- **Where they go:** [VEHICLE_PERF_MEASUREMENTS.md](VEHICLE_PERF_MEASUREMENTS.md), made with
+  `tools/vehicle-perf/` (the same scripts for both sets), and the Motor Row views in
   WESTBRIDGE_PERFORMANCE_GUIDE.md through the Motor Row session.
+- **Started 2026-12-18** after your approval of the pickup and of this work: the counts are taken;
+  the playtest measurements wait for a free Studio slot.
 - **A caution:** on this laptop Studio's playtest is held back by the graphics chip, at about 100 ms
   a frame. The numbers compare before with after; they aren't phone frame rates. Your phone test
   is the real check.
