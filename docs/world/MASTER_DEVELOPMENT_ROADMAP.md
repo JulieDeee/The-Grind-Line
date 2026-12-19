@@ -77,10 +77,11 @@ Every item below carries one of these labels:
 - **Save protection:** Studio's own save copy is approved, subject to verification. The migration,
   backup and recovery safeguards stay. **The new save format is not published until it's verified
   and Julie approves the publication.**
-- **Portraits:** Julie's photorealistic library (grey background, head and shoulders) is the
-  standard for all customers. Maplewood's will be swapped later. The 11 Level 11 contacts are cast
-  in [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md). Portraits are no
-  longer a blocker.
+- **Portraits (revised the same day):** after Roblox moderated one of the photorealistic library's
+  portraits, **Julie is having every customer and resident portrait redone.** Nothing on file is
+  uploaded or used. The Level 11 casting (names, roles, businesses) in
+  [CUSTOMER_PORTRAIT_REGISTER.md](../gameplay/CUSTOMER_PORTRAIT_REGISTER.md) stands; the phone
+  shows initials until the new pictures exist. Portraits don't hold up Level 11.
 
 ### Westbridge homes (Confirmed 2026-12-19; approved to start immediately)
 
@@ -125,8 +126,8 @@ Every item below carries one of these labels:
 - **Version 86 published to Grind Line Test** by Julie (2026-12-19). Studio is open again, with a
   priority queue instead of dated slots (`next-coordinated-save.md`).
 - **The Studio save copy** is built and tested off Studio (Gameplay, branch `gameplay/level11`).
-- **The portrait library is registered (84 found)** and the 11 Level 11 contacts are cast. Their
-  square upload copies are in `customers/Portrait Uploads/`.
+- **The Level 11 contacts are cast** (names, roles, businesses). The 84-portrait library they were
+  cast from is retired: Julie is having all portraits redone.
 - **The floating bicycle (Q-T6) is fixed and tested in Studio** (T&L, a3cc09c):
   - the bike parks only on ground near the rider's feet, never on a vehicle;
   - there's no Ride or Retrieve while seated;
@@ -134,7 +135,13 @@ Every item below carries one of these labels:
   - 20 on/off cycles leave nothing behind.
   The phone check comes at the next publication.
 
-### Blocker: asset uploads paused (2026-12-19)
+### Resolved: asset uploads paused (2026-12-19)
+
+**Cleared the same day:** Julie's account is clear, and uploads have resumed for every department.
+**Julie's rule:** every customer and resident portrait is being redone. **None of the portraits on
+file is uploaded or used:** not `customers/`, `customers/New Customers/` or
+`customers/Portrait Uploads/`. The 7 that were uploaded aren't used either. Until the new set
+exists, the phone shows initials. The record of what happened:
 
 - **What happened:** while uploading the 11 portraits, 7 went through. Then Roblox refused the rest
   with HTTP 403 "User is moderated", so Julie's account picked up a moderation action partway
@@ -163,7 +170,7 @@ Every item below carries one of these labels:
 | Calls (D2): travel and bonus lines | Gameplay, Dept 12 | **The call card's fields are built** on the branch; the code that fills them comes next |
 | The job sites and markers: the 15 jobs and the added service jobs | Gameplay | D1 |
 | The call balance, the abandon-and-retry guard, missed-call recovery | Gameplay | — |
-| Contacts with the new portraits | Gameplay, Dept 12 | **Blocked:** 7 of 11 uploaded; uploads paused (below) |
+| Contacts for the Westbridge customers | Gameplay, Dept 12 | Initials until Julie's redone portraits exist; Level 11 doesn't wait for them |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
 
 ### Approved by Julie, 2026-12-19 ("Approve all", as recommended)
