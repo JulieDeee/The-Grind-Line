@@ -1306,7 +1306,13 @@ chosen ones move to `GrindLineAssets.VehicleSources`; the rest can then be delet
 - **What it stops:** the asset helper can't receive the paint masks or the original files
   (`VK.saveImage`, `VK.saveMeshes`).
 - **The way round:** the kit itself went into Studio directly, checked by its sum.
-- **To settle before the build:** another way to save the files.
+- **The fix:** you add `localhost:34999` again in Studio's MCP Permissions tab (it was allowed on
+  2026-12-18, so the setting seems to have been reset).
+- **If it's still refused at the build:** the cars are built without masks
+  (`VK.carPieces(VP, kind, gen, false)`). They stay white, with the colour asked for kept in
+  `PaintWanted`, as the day cab does. The generated models are kept in
+  `GrindLineAssets.VehicleSources`. The masks and the original files follow once the helper can be
+  reached; only the two bodies change then.
 
 ### The red paintable day cab (a future asset replacement)
 

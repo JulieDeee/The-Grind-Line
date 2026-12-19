@@ -1966,12 +1966,14 @@ function VK.clearLineUp()
 	end
 end
 
--- Makes the pieces in VP from the chosen generated car (see above).
+-- Makes the pieces in VP from the chosen generated car (see above). `mask` false makes them without
+-- a mask (when the helper can't be reached): the body shows its own picture and stays white
+-- (VK.paint's rule) until this is run again with the mask.
 function VK.carPieces(VP, kind, gen, mask, boxes)
 	local fr = carFrame(gen, VK.CAR[kind].size)
 	local body = findPart(gen, "body")
 	local bodyTex, bodySA = texOf(body)
-	if not mask then
+	if mask == nil then
 		local img = VK.paintMask(body.MeshId, bodyTex, fr.partSize(body) / body.MeshSize, fr.mount(body), boxes or {})
 		local answer = VK.saveImage(img, `Mask{kind}Body`)
 		img:Destroy()
@@ -1997,18 +1999,22 @@ function VK.carPieces(VP, kind, gen, mask, boxes)
 	b:SetAttribute("Paint", true)
 	b:SetAttribute("Mesh", body.MeshId)
 	b:SetAttribute("Texture", bodyTex)
-	b:SetAttribute("PaintMask", mask)
+	b:SetAttribute("PaintMask", mask or nil)
 	b:SetAttribute("Finish", "Standard")
 	for _, d in b:GetChildren() do
 		if d:IsA("SurfaceAppearance") then
 			d:Destroy()
 		end
 	end
-	b.TextureID = ""
-	local sa = if bodySA then bodySA:Clone() else Instance.new("SurfaceAppearance")
-	sa.AlphaMode = Enum.AlphaMode.TintMask
-	sa.ColorMapContent = Content.fromUri(mask)
-	sa.Parent = b
+	if mask then
+		b.TextureID = ""
+		local sa = if bodySA then bodySA:Clone() else Instance.new("SurfaceAppearance")
+		sa.AlphaMode = Enum.AlphaMode.TintMask
+		sa.ColorMapContent = Content.fromUri(mask)
+		sa.Parent = b
+	else
+		b.TextureID = bodyTex
+	end
 	keep(findPart(gen, "window"), "Glass")
 	local swapped = gen:GetAttribute("LightsSwapped")
 	keep(findPart(gen, if swapped then "taillight" else "headlight"), "HeadLamps")
