@@ -220,24 +220,28 @@ local function roomDoor(parent, f, w, hh, t, hinge)
 end
 
 ----------------------------------------------------------------------------------------------------
--- TH-1, the townhome: 19 x 30, three storeys
+-- TH-1, the townhome: 19 x 32, three storeys
 ----------------------------------------------------------------------------------------------------
 -- Refined 2026-12-19 for the stair standard (plan section 2): the stair is a U across the middle,
--- 19 risers a storey (0.579) on goings of 1.0, between partitions at lz 12.0-12.4 and 19.8-20.2.
--- Each flight is 3.6 wide (3.0 between its handrails), so the front rooms are 17 x 11 (a double bed
--- with 2.5 to walk beside it) and the back rooms 17 x 8.8.
+-- 19 risers a storey (0.579) on goings of 1.0, between partitions at lz 14.0-14.4 and 21.8-22.2.
+-- Each flight is 3.6 wide (3.0 between its handrails). Julie grew the home to 19 x 32 (2026-12-19,
+-- evening) to restore the en-suite, so the front rooms are 17 x 13 and the back rooms 17 x 8.8.
 --   Ground: living room (front), hall, WC under the stair, kitchen and dining (back), back door to
 --   a raised terrace level with the kitchen floor.
 --   First: Bedroom 2 (front), hall, bathroom with laundry (back).
---   Second: main bedroom (front), landing, Bedroom 3 or a study (back; a single bed).
+--   Second: main bedroom (front) with its en-suite in the front left corner, landing, Bedroom 3 or
+--   a study (back; a single bed).
 local TH = {
-	W = 19, D = 30,
+	W = 19, D = 32,
 	BRICK = 0.5, INNER = 1.0, -- brick outside, a plaster lining inside it: the inner faces stand 1.0 in
 	F = { 2.4, 13.4, 24.4 }, -- the storeys' floor tops (11 apart; a stoop up to the first)
 	SLAB = 0.6, BOARD = 0.1, -- the floor slabs (their underside is the ceiling) and the oak on them
 	ROOF = 35.4, PARAPET = 38.4,
-	FP = { 12.0, 12.4 }, BP = { 19.8, 20.2 }, -- the partitions in front of and behind the stair
-	SPINE = { 16.0, 16.2 }, -- between the stair's two flights (each 3.6 wide)
+	FP = { 14.0, 14.4 }, BP = { 21.8, 22.2 }, -- the partitions in front of and behind the stair
+	SPINE = { 18.0, 18.2 }, -- between the stair's two flights (each 3.6 wide)
+	-- the main bedroom's en-suite, a shower room inside lx 1-7.4 x lz 1-9.4 (partitions 0.4 beyond),
+	-- its door in its back wall beside the landing door
+	ENSUITE = { 1.0, 1.0, 7.4, 9.4, door = { 1.8, 4.8 } },
 	WCDOOR = 3.0, -- the WC is 3.6 across, so its door is narrower
 	HALL = 5, -- the hall is lx 1-5; flight A starts at lx 5
 	LANDING = 14, -- the half landing, lx 14-18
@@ -250,7 +254,7 @@ local TH = {
 TH.FRONT = {
 	{ door = { 3.3, 6.9 }, { 10.2, 17.6, 2.4, 8.4, "Living", 1 } },
 	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom2", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom2", 2 } },
-	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom1", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom1", 2 } },
+	{ { 2.8, 7.4, 2.6, 8.6, "EnSuite", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bedroom1", 1 } },
 }
 TH.BACK = {
 	{ door = { 12.1, 15.7 }, { 2.8, 7.4, 3.8, 8.6, "Kitchen", 1 } }, -- the sill clears the kitchen counter
@@ -258,11 +262,11 @@ TH.BACK = {
 	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom3", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom3", 2 } },
 }
 TH.ROWS = {
-	-- the north row faces south (front z -990, back -1,020): homes 1-8 from the west end
-	north = function(i) return { x0 = -566 + (i - 1) * TH.W, z0 = -990, sx = 1, sz = -1 } end,
-	-- the south row faces north (front -944, back -914): homes 9-16 from the west end; a home's lx 0
+	-- the north row faces south (front z -988, back -1,020): homes 1-8 from the west end
+	north = function(i) return { x0 = -566 + (i - 1) * TH.W, z0 = -988, sx = 1, sz = -1 } end,
+	-- the south row faces north (front -946, back -914): homes 9-16 from the west end; a home's lx 0
 	-- (its left as seen from the courtyard) is its east side
-	south = function(i) return { x0 = -547 + (i - 1) * TH.W, z0 = -944, sx = -1, sz = 1 } end,
+	south = function(i) return { x0 = -547 + (i - 1) * TH.W, z0 = -946, sx = -1, sz = 1 } end,
 }
 
 -- the openings of one storey's front or back wall, in the wall's terms ({ lx0, lx1, y0, y1 })
@@ -394,6 +398,14 @@ local function townhome(parent, row, i)
 	local wcDoor = { FP[2] + 0.1, FP[2] + 0.1 + TH.WCDOOR }
 	wall(h, inner, "Partition", "z", FP[2], SP[1], TH.HALL - 0.1, TH.HALL + 0.1, F[1], ceil(1), { { wcDoor[1], wcDoor[2], F[1], F[1] + RD.h } }, Look.plaster)
 	roomDoor(inner, h.face(TH.HALL + 0.1, (wcDoor[1] + wcDoor[2]) / 2, h.right, F[1]), TH.WCDOOR, RD.h, 0.2, 1)
+	-- the main bedroom's en-suite: its side wall to the bedroom, and its back wall with a door that
+	-- opens in, on the same side as the landing door's hinge
+	do
+		local ES, y, cy = TH.ENSUITE, F[3], ceil(3)
+		h.rect(inner, "Partition", ES[3], IN, ES[3] + 0.4, ES[4] + 0.4, y, cy, Look.plaster)
+		wall(h, inner, "Partition", "x", IN, ES[3], ES[4], ES[4] + 0.4, y, cy, { { ES.door[1], ES.door[2], y, y + RD.h } }, Look.plaster)
+		roomDoor(inner, h.face((ES.door[1] + ES.door[2]) / 2, ES[4], h.front, y), ES.door[2] - ES.door[1], RD.h, 0.4, -1)
+	end
 
 	-- the stair, storey by storey: flight A up the back band to the half landing, flight B back along
 	-- the front band, the spine between them; on the top floor a glass guard over flight A's well
@@ -440,24 +452,25 @@ local function townhome(parent, row, i)
 			rod(yard, "Baluster", at(lz, 0), at(lz, rail), 0.08, Look.iron)
 		end
 	end
-	h.rect(yard, "Lawn", 0, -5.6, sL, -0.1, 0, 0.3, WB.Look.lawn)
-	h.rect(yard, "Lawn", sR, -5.6, W, -0.1, 0, 0.3, WB.Look.lawn)
-	h.rect(yard, "Path", sL, -6.0, sR, -4.4, 0, 0.32, WB.Look.pavers)
-	h.rect(yard, "DwarfWall", 0, -6.0, sL - 0.4, -5.6, 0, 1.0, B)
-	h.rect(yard, "DwarfWall", sR + 0.4, -6.0, W, -5.6, 0, 1.0, B)
-	h.rect(yard, "Coping", 0, -6.05, sL - 0.4, -5.55, 1.0, 1.12, Look.stone)
-	h.rect(yard, "Coping", sR + 0.4, -6.05, W, -5.55, 1.0, 1.12, Look.stone)
+	-- (5 deep since the home grew to 32: it was 6)
+	h.rect(yard, "Lawn", 0, -4.6, sL, -0.1, 0, 0.3, WB.Look.lawn)
+	h.rect(yard, "Lawn", sR, -4.6, W, -0.1, 0, 0.3, WB.Look.lawn)
+	h.rect(yard, "Path", sL, -5.0, sR, -4.4, 0, 0.32, WB.Look.pavers)
+	h.rect(yard, "DwarfWall", 0, -5.0, sL - 0.4, -4.6, 0, 1.0, B)
+	h.rect(yard, "DwarfWall", sR + 0.4, -5.0, W, -4.6, 0, 1.0, B)
+	h.rect(yard, "Coping", 0, -5.05, sL - 0.4, -4.55, 1.0, 1.12, Look.stone)
+	h.rect(yard, "Coping", sR + 0.4, -5.05, W, -4.55, 1.0, 1.12, Look.stone)
 	for _, x in { sL - 0.4, sR } do
-		h.rect(yard, "GatePier", x, -6.15, x + 0.4, -5.45, 0, 1.9, Look.stone)
+		h.rect(yard, "GatePier", x, -5.15, x + 0.4, -4.45, 0, 1.9, Look.stone)
 	end
-	ironRail(yard, h.P(0.15, 1.12, -5.8), h.P(sL - 0.4, 1.12, -5.8), 1.5)
-	ironRail(yard, h.P(sR + 0.4, 1.12, -5.8), h.P(W - 0.15, 1.12, -5.8), 1.5)
-	WB.bed(yard, h.P(sR + 5.9, 0, -2.9), { { -3.2, 0, 1.4 }, { 0, 0, 1.7 }, { 3.2, 0, 1.4 } }, number * 17, true, "StoreDogwood", 0.02)
+	ironRail(yard, h.P(0.15, 1.12, -4.8), h.P(sL - 0.4, 1.12, -4.8), 1.5)
+	ironRail(yard, h.P(sR + 0.4, 1.12, -4.8), h.P(W - 0.15, 1.12, -4.8), 1.5)
+	WB.bed(yard, h.P(sR + 5.9, 0, -2.4), { { -3.2, 0, 1.4 }, { 0, 0, 1.6 }, { 3.2, 0, 1.4 } }, number * 17, true, "StoreDogwood", 0.02)
 	-- low boxwoods along the garden's sides (its right side always; the row's first home its left too)
 	local sides = { W - 0.6 }
 	if (row == "north" and i == 1) or (row == "south" and i == 8) then table.insert(sides, 0.6) end
 	for _, lx in sides do
-		for _, lz in { -4.8, -2.9, -1.0 } do
+		for _, lz in { -3.9, -2.4, -0.9 } do
 			Scene.place(yard, "Boxwood", CFrame.new(h.P(lx, 0.3, lz)) * CFrame.Angles(0, number + lz, 0), 1.0)
 		end
 	end
@@ -1848,9 +1861,9 @@ function Residential.check()
 	local x0, x1 = math.min(h.X(0), h.X(TH.W)), math.max(h.X(0), h.X(TH.W))
 	local z0, z1 = math.min(h.Z(0), h.Z(TH.D)), math.max(h.Z(0), h.Z(TH.D))
 	local routes = {
-		{ { "front door to the back door", P(5.1, 2), P(13.9, 28) }, { "hall to the WC", P(3, 14), P(7.5, 14.2) }, { "living room to flight A", P(9, 6), P(4.2, 18.5) } },
-		{ { "hall to Bedroom 2", P(3, 17), P(9, 6) }, { "hall to the bathroom", P(3, 14), P(9, 25) }, { "flight B's head to flight A's foot", P(5.6, 14.2), P(4.2, 18.0) } },
-		{ { "landing to the main bedroom", P(3, 17), P(9, 6) }, { "landing to Bedroom 3", P(3, 14), P(9, 25) } },
+		{ { "front door to the back door", P(5.1, 2), P(13.9, 30) }, { "hall to the WC", P(3, 16), P(7.5, 16.2) }, { "living room to flight A", P(9, 6), P(4.2, 20.5) } },
+		{ { "hall to Bedroom 2", P(3, 19), P(9, 6) }, { "hall to the bathroom", P(3, 16), P(9, 27) }, { "flight B's head to flight A's foot", P(5.6, 16.2), P(4.2, 20.0) } },
+		{ { "landing to the main bedroom", P(3, 19), P(9, 6) }, { "main bedroom to the en-suite", P(8.8, 12), P(4, 5) }, { "landing to Bedroom 3", P(3, 16), P(9, 27) } },
 	}
 	for s = 1, 3 do
 		table.insert(out, "Floor " .. (s - 1) .. ":")
