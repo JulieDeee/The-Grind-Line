@@ -13,6 +13,7 @@
 --   GET  /N.png or /N.glb                  serves a written file
 --   GET  /ping                             answers "ok"
 --   GET  /tool/N.luau                      serves tools/vehicle-perf/N.luau (the measuring scripts)
+--   GET  /kit/VehicleKit.luau              serves tools/westbridge-build/VehicleKit.luau
 -- The JSON for a GLB: { "meshes": [ { "name": "...", "positions": [x, y, z, ...],
 --   "normals": [...], "uvs": [u, v, ...], "indices": [a, b, c, ...] }, ... ] }, one node each.
 -- Names are kept, so each mesh comes back as a MeshPart of that name. Units don't matter: the
@@ -202,6 +203,10 @@ net.serve(PORT, function(request)
 		local tool = string.match(path, "^/tool/([%w_%-]+)%.luau$")
 		if tool and fs.isFile(`tools/vehicle-perf/{tool}.luau`) then
 			return { status = 200, headers = { ["Content-Type"] = "text/plain" }, body = fs.readFile(`tools/vehicle-perf/{tool}.luau`) }
+		end
+		-- the vehicle kit, so Studio's copy is exactly the file on disk
+		if path == "/kit/VehicleKit.luau" then
+			return { status = 200, headers = { ["Content-Type"] = "text/plain" }, body = fs.readFile("tools/westbridge-build/VehicleKit.luau") }
 		end
 		local file = string.match(path, "^/([%w_%-]+%.png)$") or string.match(path, "^/([%w_%-]+%.glb)$")
 		if file and fs.isFile(`{OUT}/{file}`) then

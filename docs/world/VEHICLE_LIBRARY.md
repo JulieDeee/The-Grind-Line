@@ -9,10 +9,11 @@ coordinated save, which the Motor Row session makes):
   **out of the active collection**. The lifted traffic pickup is kept as a **future premium
   lifestyle vehicle**, not the work truck;
 - the heavy-duty pickup's rear fenders reshaped to blend into the bed (section 14);
-- **paint that keeps lights, glass, plates and trim** (section 3, standard 13): built and
-  previewed. It can't be saved yet: Studio won't upload the five mask textures from here (section
-  14, "Paint masks");
-- checklist item 4 (section 8): **the flatbed tow truck built**, and your corrections made: the deck is dark steel with painted edges, and its moving parts are ready for towing. The cab without its roof fairing, with the light bar on its roof, is made and previewed, and waits for the same upload as the paint masks (section 15).
+- **paint that keeps lights, glass, plates and trim** (section 3, standard 13): **uploaded and in
+  the library, 2026-12-18** (section 14, "Paint masks"). Every library vehicle now takes any of
+  the seven colours, and the world's copies take them when the Motor Row session reruns its
+  Vehicles sections;
+- checklist item 4 (section 8): **the flatbed tow truck built**, and your corrections made: the deck is dark steel with painted edges, and its moving parts are ready for towing. The cab without its roof fairing, with the light bar on its roof, is **uploaded and in the library, 2026-12-18** (section 15).
 
 Earlier work (saved in versions 56 and 57):
 - the 26-ft box truck corrected (section 4), and every copy replaced: the academy's two, Junction's
@@ -131,7 +132,7 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Keystone Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
 | **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center (P1, P2, P6) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
 | **Commercial Motors' vehicles** (`GrindLineAssets.BoxTruck`, `RefrigeratedBoxTruck`, `CourierVan`, `HeavyDutyPickup`, `WorkPickup`, `UtilityTruck`; `VehicleKit.luau`) | Light and medium commercial | **Approved 2026-12-18** (section 14). Static display at Commercial Motors (placed in version 58, unpainted until the masks) | section 14 | section 14 | 11–75 | 7 paint colours | Motor Row's spaces and doors | Paint masks saved (section 14) |
-| **Flatbed tow truck** (`GrindLineAssets.FlatbedTowTruck`, `VK.towTruck`) | Medium commercial | **Built 2026-12-18; your corrections made** (section 15), except the cab without its fairing and the paint, which wait for uploads. White for now. For Collision & Recovery's yard | 29.85 × 8.5 (9.5 with mirrors) × 10.3 (8.25 with the new cab); deck 21 long, 4.05 up | as the box truck: wheelbase 19.94, turn 36.0 | 64 / 6 / 4 | 7 paint colours, once the masks exist | section 15 | the uploads (section 14) |
+| **Flatbed tow truck** (`GrindLineAssets.FlatbedTowTruck`, `VK.towTruck`) | Medium commercial | **Built 2026-12-18; your corrections made** (section 15), the cab without its fairing and the paint masks included (uploaded 2026-12-18). For Collision & Recovery's yard | 29.85 × 8.5 (9.5 with mirrors) × 8.25; deck 21 long, 4.05 up | as the box truck: wheelbase 19.94, turn 36.0 | 64 / 6 / 4 | 7 paint colours | section 15 | — |
 | Flatbed deck (`GrindLineAssets.AcademyFlatbedDeck`) | Heavy commercial | Existing, static training prop (cargo securement) | 33.06 × 9.6 × 9.6 on landing legs | no wheels | 86 / 0 / 65 | — | — | The start of the flatbed trailer: 48 long, wheels, and under the 80-part budget |
 | **Forklift** (`GrindLineAssets.AcademyForklift`, built by `CPKit.forklift`) | Equipment | **Approved model.** Parked props (11 in 8 buildings) | 10.85 × 3.9 × 7.9 (mast lowered); overhead guard 7.1 | **wheelbase 4.35**, wheels 1.9 and 1.5 across; pivots beside the drive axle, swing 6.2–6.5 | 60 / 0 / 60 | per business (recoloured) | WAREHOUSE_STANDARD.md (aisles, racks, staging, the pup) | The mast must extend; one collision box; propane tank or battery (it parks at a charger) |
 | **Pallet jack** (`GrindLineAssets.AcademyPalletJack`, `CPKit.palletJack`) | Equipment | Approved model. Parked props (9) | 6.12 × 2.40 × 4.76; forks 4.2 long | — | 12 / 0 / 12 | per business | the box truck at the academy's dock 1: 0.75 off its walls | — |
@@ -157,7 +158,7 @@ starts from, so the family keeps one look.
 | Compact courier van | Light commercial | **1** and **2** | 17 × 7.0 × 7.0 | 11.0, 20 | **built 2026-12-17** (section 14): a new compact body, as the cargo van is too wide to shorten | Commercial Motors; Junction; Level 13 |
 | Refrigerated box truck | Medium commercial | **1** | 31.5 × 8.8 × as the corrected box truck | 19.94, 36 | **built 2026-12-17** (section 14): the box truck with a refrigeration unit above the cab, so its length stays 30.81 | Commercial Motors; Keystone Foods |
 | Liftgate box truck | Medium commercial | **1** (Commercial Motors may show it) and **3** | the box truck + a fold-under liftgate (about 1 longer) | 19.94, 36 | the box truck | deliveries where there is no dock (section 4) |
-| Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | **built 2026-12-18; your corrections 2026-12-18** (section 15): the box truck's chassis, its cab without the roof fairing (once uploaded) and a 21-long dark steel deck, 29.85 × 8.5 × 8.25 | towing and recovery |
+| Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | **built 2026-12-18; your corrections 2026-12-18** (section 15): the box truck's chassis, its cab without the roof fairing and a 21-long dark steel deck, 29.85 × 8.5 × 8.25 | towing and recovery |
 | Premium lifestyle pickup | Light commercial | 4 | 20.15 × 7.64 × 7.23 (as built) | 12.27, 22 | the lifted traffic pickup (kept for this, 2026-12-18) | later: a premium personal pickup (not set) |
 | Sleeper tractor | Heavy commercial | **1** | 26 × 8.5 (9.5 with mirrors) × 13.5 | 19.5, 41 | **built 2026-12-17** (section 12): a new generated body, as the day cab was too short to stretch | Commercial Motors; parked rigs at the Travel Center |
 | 48-ft dry van trailer | Heavy commercial | 4 | 48 × 8.5 × 13.5, floor 4.3–4.6 | kingpin to axles 41 | the pup's box, lengthened, tandem axles | later routes |
@@ -447,9 +448,11 @@ business waits for your review of the one before, and nothing holds up construct
      heavy-duty pickup takes the larger 11 × 24 space (section 7);
    - **placed on the lot** by the Motor Row session, saved in version 58 (2026-12-18), now with you
      for review;
-   - left: the paint masks, once they can be uploaded (section 14), then colours on the lot.
+   - left: colours on the lot. The paint masks are in the library (2026-12-18); the lot takes
+     them when the Motor Row session reruns its Vehicles section.
 4. **Motor Row Collision & Recovery:** **the 2 flatbed tow trucks**, parked in the fenced yard:
-   **built 2026-12-18, corrected 2026-12-18** (section 15); the cab without its fairing and the paint wait for uploads.
+   **built 2026-12-18, corrected 2026-12-18** (section 15); the cab without its fairing and the paint masks are in the library (2026-12-18),
+   and reach the yard when the Motor Row session reruns its Vehicles section.
 5. **Auto Service and the Spa:** customer cars in the bays and the wash tunnel:
    - **the compact car**, the sedan, **the premium SUV**;
    - its bay doors are 10 × 10 (approved 2026-12-17, replacing the concept's 7.2-wide doors, which
@@ -688,8 +691,8 @@ library.
 - each space is the vehicle's length plus 3, and 13 wide. The pad lies wholly south of every truck
   move, so nothing stands in a walkway or a drive. The traffic van and pickup aren't used;
 - **unpainted (factory white) for now:** without the paint masks a colour would tint the lights and
-  glass too. When the masks are uploaded, the Motor Row session rebuilds the lot's Vehicles section
-  and adds colours.
+  glass too. The masks are in the library since 2026-12-18; the Motor Row session rebuilds the
+  lot's Vehicles section and adds colours.
 
 The approvals (the rows as first planned):
 
@@ -746,7 +749,35 @@ with the bed: their top runs level with the bed's top (4.26 up), they taper back
 side at both ends, and their colour is matched to the bed's paint. Still 8.4 wide over the
 fenders. Picture 33: the pickup from the side.
 
-### Paint masks (built 2026-12-18; waiting to be uploaded)
+### Paint masks (built 2026-12-18; uploaded and in the library 2026-12-18)
+
+**Done, 2026-12-18.** The six masks and the tow truck's new cab are uploaded (as images, and the cab
+as a model, owned by the game's owner), and the bodies in `GrindLineAssets.VehicleParts` are
+MeshParts with their masks. The library models were rebuilt with them: the same parts, names,
+attachments, sizes and pivots as before, checked one by one, except the tow truck, which is 2
+lower without its roof fairing, as you asked. At white they look exactly as before. The world's
+copies change when the Motor Row session reruns its Vehicles sections.
+
+| Body | Mask (image) |
+|---|---|
+| `CourierBody` | rbxassetid://138735241336628 |
+| `WorkCab` | rbxassetid://133054478254868 |
+| `WorkBed` | rbxassetid://124035606040644 |
+| `SleeperBody` | rbxassetid://79187903251001 |
+| `BoxCab` | rbxassetid://100713912836200 |
+| `TowCab` | rbxassetid://89308493420870, on its own mesh rbxassetid://113590559917313 |
+
+- **Checked in Studio:** a red courier van, work pickup, box truck and tow truck, and a blue
+  heavy-duty pickup and sleeper tractor. Glass, lamps, plates, grilles and trim keep their colours.
+- **One correction on the way:** Roblox turns every GLB mesh half round when it imports it (a GLB
+  faces +Z, Roblox -Z). The tow cab's first upload came back facing backwards. `VK.saveMeshes`
+  now writes meshes turned half round, so they come back as they were; checked point by point.
+  The first cab upload and its mask (rbxassetid://131272952671464, rbxassetid://91356666426399)
+  aren't used.
+- **The files** are in `assets/vehicles` (PNG pictures and the cab's GLB), so they can be uploaded
+  again or reused.
+
+*The rest of this section is the history, kept for the record.*
 
 **The problem.** A generated body is one mesh with one picture (its texture). The paint tinted the
 whole picture, so on a blue van the headlights, the number plate and the white windscreen
@@ -802,13 +833,13 @@ Checked again later on 2026-12-18: the upload functions still answer "not availa
 Studio's own segmenting tool now fails too ("Asset upload failed"), so nothing new can be saved
 as a mesh or a picture from this session until one of the two settings above is on.
 
-**Meanwhile, no paint tints glass (2026-12-18, your rule, for every vehicle).** `VK.paint` now
-checks the bodies first. If any painted body has no mask yet, the whole vehicle stays factory
+**No paint tints glass (2026-12-18, your rule, for every vehicle).** `VK.paint` checks the
+bodies first. If any painted body has no mask yet, the whole vehicle stays factory
 white (cab, deck and trim together, so the parts match), and the colour asked for is kept in the
 model's `PaintWanted` attribute. Once the masks exist, rebuilding the vehicle gives it that
 colour. So a coloured vehicle can't be made with tinted windows or lamps, wherever it is built.
 
-### Merging static body pieces, and the parked cars (approved 2026-12-18; waits for your pickup approval)
+### Merging static body pieces, and the parked cars (approved 2026-12-18; started 2026-12-18)
 
 **Your decisions.**
 - Relayed by the Motor Row session: "Coordinate with Transportation & Logistics to consolidate
@@ -906,13 +937,13 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
     and tyres aren't Paint parts, so they keep their colours.
   - **What it changes:** nothing anyone can see. Only Economy Motors paints sedans and SUVs, and it
     already gives them the same colours; its workaround can then come out.
-  - **Done on disk 2026-12-18** after your approval (`VK.paint`'s fourth case). It reaches Studio
-    with the next copy of `VehicleKit`, and the world when the builders rerun.
+  - **Done 2026-12-18** after your approval (`VK.paint`'s fourth case), and in Studio the same
+    day with the paint masks. It reaches the world when the builders rerun.
 - **The upload route, built 2026-12-18:** `tools/vehicle-assets/helper.luau` takes what Studio
   makes and writes it in `assets/vehicles`: masks as PNG files (`VK.saveImage`) and merged meshes
   as GLB files (`VK.saveMeshes`). `open_cloud_invoke` uploads them from there with the Assets API.
   `VK.maskPieces` now works in two steps: send the masks, then remake the bodies with the uploads'
-  ids. Tested on this computer; the first real upload waits for a Studio slot.
+  ids. Used for the paint masks on 2026-12-18.
 
 **Not an option here:** Roblox's SLIM stand-ins only replace models that have streamed out, and
 the 3,000-stud streaming minimum keeps Motor Row loaded from Maplewood.
@@ -1013,8 +1044,8 @@ for a service body. Both run on the traffic van's wheels, made larger, with dual
 
 **Commercial Motors' collection is complete and approved** (2026-12-18): nine vehicles for its
 three rows, the cargo van left out. Placing them on the lot belongs to the Motor Row session's
-builder (`CM.SHOW`); it has the list, the sizes and the spaces (2026-12-18). Left: the paint masks,
-once they can be uploaded.
+builder (`CM.SHOW`); it has the list, the sizes and the spaces (2026-12-18). The paint masks are in
+the library since 2026-12-18; left: the lot's rerun with colours.
 
 ## 15. Collision & Recovery's flatbed tow truck (built 2026-12-18; your corrections 2026-12-18)
 
@@ -1026,8 +1057,8 @@ a white one. Your corrections are in pictures 39 to 41.
 
 | You asked | Done |
 |---|---|
-| The red paint tinted the windscreen, side windows and headlights; they must keep their colours, on every vehicle | **Waiting for the upload permission** (section 14, Paint masks). Meanwhile `VK.paint` keeps any vehicle without its masks white, so none can be made with tinted glass or lamps |
-| Remove the roof fairing inherited from the box truck | **Made and previewed (pictures 39 and 40); saved once uploads work.** `VK.towCabMesh` takes the fairing off the box truck's cab: everything above the roof line comes down onto it, so the cab has a flat roof. The changed cab has to be uploaded to be kept, so the library copy keeps the fairing until then (picture 41) |
+| The red paint tinted the windscreen, side windows and headlights; they must keep their colours, on every vehicle | **Done 2026-12-18:** the masks are uploaded and in the library (section 14, Paint masks) |
+| Remove the roof fairing inherited from the box truck | **Done 2026-12-18** (uploaded and in the library). Made and previewed in pictures 39 and 40. `VK.towCabMesh` takes the fairing off the box truck's cab: everything above the roof line comes down onto it, so the cab has a flat roof. Picture 41 showed the library copy before the upload |
 | The amber light directly above the cab | **With the new cab:** on the roof, over the cab's middle (picture 39). Until then it stays on the fairing's top edge |
 | The deck surface dark charcoal or textured steel, with painted outer edges | **Done.** The deck and its sloped tail are dark charcoal diamond-plate steel; the side rails and the headboard take the paint |
 | Keep the winch, the cab screen, the toolboxes and the wheel lift | **Kept**, unchanged |
@@ -1037,7 +1068,7 @@ a white one. Your corrections are in pictures 39 to 41.
 
 **How it's made.** It's the approved box truck's chassis, frame and wheels with a deck in place of
 the box, so it shares the box truck's look, measurements and turning. The cab is the box truck's
-with its roof fairing taken off (`VP.TowCab`, once uploaded). The deck and its equipment are
+with its roof fairing taken off (`VP.TowCab`, uploaded 2026-12-18). The deck and its equipment are
 parts, as real ones are steel. `VK.towTruck` builds it:
 - **the deck:** 21 long (19.3 flat and a 1.7 sloped tail with its roller), 8.5 wide, 4.05 up (the
   box truck's floor is 4.07). Dark diamond-plate steel with painted side rails and stake pockets,

@@ -1451,8 +1451,12 @@ function VK.saveMeshes(name, groups)
 			task.wait()
 		end
 		local centre = (lo + hi) / 2
-		for k = 1, #P, 3 do -- centred on its box, as the upload will be
-			P[k], P[k + 1], P[k + 2] = P[k] - centre.X, P[k + 1] - centre.Y, P[k + 2] - centre.Z
+		-- Centred on its box, as the upload will be, and turned half round: a GLB's front is +Z and
+		-- Roblox's is -Z, so the import turns every mesh half round (found 2026-12-18 with the tow
+		-- cab, which came back facing backwards). Turned here, it comes back as it was in Studio.
+		for k = 1, #P, 3 do
+			P[k], P[k + 1], P[k + 2] = centre.X - P[k], P[k + 1] - centre.Y, centre.Z - P[k + 2]
+			N[k], N[k + 2] = -N[k], -N[k + 2]
 		end
 		boxes[g.name] = { centre = centre, size = hi - lo }
 		table.insert(meshes, { name = g.name, positions = P, normals = N, uvs = U, indices = I })
