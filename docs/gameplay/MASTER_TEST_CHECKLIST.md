@@ -33,7 +33,7 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
-## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio, retest as an existing player passed
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; the 2-player run and your phone are left
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
@@ -69,29 +69,35 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   - **Your own save** is never touched in Studio, and is checked unchanged on the phone.
 - **Before any publication,** T&L reports the cause, the fix and the results. All three are now
   reported.
-- **Not resolved until the Studio retest passes** (your direction). The desktop run as an existing
-  player passed every group it covered. Still to run in Studio:
-  - S2, P6, C6, E7, U6 and U7 on the desktop;
-  - the emulator's remaining rows;
-  - the 2-player run (you press Start).
+- **Not resolved until the Studio retest passes** (your direction). Every one-player Studio row
+  now passes or is explained, on the desktop and the phone emulator, as an existing player with
+  the player's attributes full. Still to run:
+  - **in Studio:** the 2-player run (M1–M8). You press Start, and T&L drives both players;
+  - **on your phone,** after you publish: real touch (H1–H5, and U4, which needs two fingers),
+    rejoining on your real save (R3–R5, I2), and a job with a Professional tool (O3).
 
-  Then the phone run on the next Grind Line Test publication closes it.
+  Then it's resolved.
+- **Two small findings from the retest** (neither blocks it; details in the retest):
+  - getting into the pickup from the bike sends the bike back to the Garage when there's no safe
+    spot (as intended), but you aren't told. T&L has offered a one-line fix;
+  - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button
+    (Gameplay's).
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
 | Item | Desktop | Emulator | 2 players | Your phone |
 |---|---|---|---|---|
-| Existing ownership and equipment (S1–S2, O1–O4) | ✅ S1, O1–O4; S2 ⏳ | ⏳ | ⏳ | ⏳ |
-| The bicycle: ride, bring, store, retrieve (B1–B6) | ✅ | ⏳ | ⏳ | ⏳ |
-| The pickup: spawn, reset, remove, sites (P1–P6) | ✅ P1–P5; P6 ⏳ | partly ✅ (P1, P5) | ⏳ | ⏳ |
-| Getting in and out, with the causes (E1–E7) | ✅ E1–E6; E7 ⏳ | partly ✅ (E1, E3, E4, E6) | ⏳ | ⏳ |
-| Steering, gas, brake, reversing (C1–C6) | ✅ C2–C5; C6 ⏳ | ✅ C1, C3–C5; C6 ⏳ | ⏳ | ⏳ |
-| Unexpected steering, sudden direction changes (U1–U7) | ✅ U1–U3; U6–U7 ⏳ | ⏳ | ⏳ | ⏳ |
-| Driving while using the phone (F1–F5) | ✅ | ⏳ | ⏳ | ⏳ |
-| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1–R2 | ⏳ | ⏳ | ⏳ |
+| Existing ownership and equipment (S1–S2, O1–O4) | ✅ (O3 partly: a job is for the phone) | – (desktop stands) | ⏳ | ⏳ |
+| The bicycle: ride, bring, store, retrieve (B1–B6) | ✅ | – (rode and got off) | ⏳ | ⏳ |
+| The pickup: spawn, reset, remove, sites (P1–P6) | ✅ (P6 corrected: an obstacle is your own pickup) | ✅ P1–P5 | ⏳ | ⏳ |
+| Getting in and out, with the causes (E1–E7) | ✅ | ✅ E1–E6 (E2: finding 1) | ⏳ | ⏳ |
+| Steering, gas, brake, reversing (C1–C6) | ✅ C2–C6 | ✅ C1, C3–C5 | ⏳ | ⏳ |
+| Unexpected steering, sudden direction changes (U1–U7) | ✅ U1–U3, U6, U7 | ✅ U5 | ⏳ | ⏳ (with U4) |
+| Driving while using the phone (F1–F5) | ✅ | – (desktop stands) | ⏳ | ⏳ |
+| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1–R2 | – (desktop stands) | ⏳ | ⏳ |
 | Multiplayer driving (M1–M8) | – | – | ⏳ | ⏳ |
 | Real touch on your phone (H1–H5) | – | – | – | ⏳ |
-| Your save kept safe (I1–I3) | ✅ I1; ❌ I3 (L3: Inventory's `Equip_`, not driving) | ⏳ | ⏳ | ⏳ |
+| Your save kept safe (I1–I3) | ✅ I1; I3: no driving errors (L3's `Equip_` refusals are tracked in L3) | ✅ I1 | ⏳ | ⏳ |
 
 ## Every playtest, in Studio or published: the three log checks (from 2026-12-19)
 
