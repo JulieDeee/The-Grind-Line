@@ -372,7 +372,9 @@ real phone.
    - E1 and E3 on the desktop and the emulator: get in by walking up and by the prompt, drive, get
      out;
    - S2 with the screen side filled too (before the retest, step 9);
-   - F1 and F2: a call while driving.
+   - F1 and F2: a call while driving;
+   - finding 2's recheck, in the same seat on the emulator (iPhone, landscape): no Test saves
+     button while seated, so Reset can be tapped; the button back after getting out.
 2. **The 2-player run (M1–M8).** You press Start (Test → Clients and Servers, 2 players), and T&L
    drives both. It can run in the same turn as step 1.
 
@@ -384,6 +386,6 @@ After both, it's "fixed in Studio, waiting for the phone".
 |---|---|---|---|
 | 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ⏳ Approved by you (2026-12-19, late). T&L adds it in its next turn and re-runs E2 on the emulator in the same turn: the message shows when the bike goes back to the Garage |
 | 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | Fixed on main (78b515c; QA read it), not yet in Studio. Rechecked by "Next in Studio", step 1 |
-| 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | Fixed on Gameplay's branch (gameplay/reconcile, 474f975; QA read it), not yet in Studio. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
+| 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | **In Studio** (Gameplay, 2026-12-19 late: TesterController, blob a33651d21f75; on main in 91c0d94; QA read it), waiting for Executive Development's next save. Gameplay checked it in Play by setting DrivingRole by hand, not in a real seat. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
 
 Write the failing row's number and what happened in Notes.

@@ -80,8 +80,8 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
    while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
    print("QA fill (server): a new attribute was refused after", n)
    ```
-   - With the fix, a well-used save leaves about 470 bytes free. The fill takes them, so every new
-     attribute is refused: the worst case.
+   - With the fix, a well-used save uses about 486 of the 1,024 bytes (Gameplay's measure in Studio,
+     19 attributes). The fill takes the rest, so every new attribute is refused: the worst case.
    - The filler isn't saved, and the play's save is gone when it stops.
 3. **Keep the Output open** for the log checks (master checklist L1–L3).
    - "[PlayerAttributes] … wasn't set" is expected at most once per attribute, and is fine.

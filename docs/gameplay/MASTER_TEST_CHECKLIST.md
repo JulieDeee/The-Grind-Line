@@ -100,8 +100,8 @@ It isn't known whether that was on your phone (version 87) or in Studio.
     spot (as intended), but you aren't told. You approved the message, and T&L adds it in its next
     turn;
   - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button. Gameplay
-    has fixed it on its branch (474f975: hidden while you're in a vehicle). It's rechecked on the
-    emulator once it's in Studio.
+    has fixed it (hidden while you're in a vehicle). It's in Studio, waiting for the next save. It's
+    rechecked on the emulator in a real seat, with the driving recheck.
   - QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
     T&L now sets it last, in a pcall (78b515c, on main), and it's rechecked in Studio first.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
@@ -138,7 +138,7 @@ Every playtest from now on checks all three:
 |---|---|---|---|
 | L1 | No "exceeds 50 character limit" errors | Studio: the Output window, for the whole playtest. Published or on a phone: the Developer Console (`/console` in chat) → Log, both Server and Client | None |
 | L2 | No "Removed invalid attribute" warnings | Studio: the Output window as Play starts. Published or on a phone: the Developer Console → Log → Server | None |
-| L3 | No "Attribute total payload exceeds 1024 bytes" errors | The same places as L1, for the whole playtest. Studio checks need an existing player's setup: a blank Studio save is far below the limit and hides it | None. **Known, 2026-12-19:** on T&L's existing-player save, Inventory's `Equip_` writes were refused (the tools other players see on you). That's open with Executive Development for every department |
+| L3 | No "Attribute total payload exceeds 1024 bytes" errors | The same places as L1, for the whole playtest. Studio checks need an existing player's setup: a blank Studio save is far below the limit and hides it | None. **Known, 2026-12-19:** on T&L's existing-player save, Inventory's `Equip_` writes were refused. **In Studio since late 2026-12-19:** Gameplay's fix (8f463f1) stops `Equip_` and `SkillXP_` (nothing read them). A well-used save (`"xp=4000 full"`) now has 19 Player attributes, about 486 of the 1,024 bytes, and no L3 line (Gameplay's measure). Not published yet, and every department still keeps to the budget ([PLAYER_ATTRIBUTE_BUDGET.md](PLAYER_ATTRIBUTE_BUDGET.md)) |
 
 - Each result says which build it was, and whether it was Studio or published.
 - A line that does appear is copied whole into the notes: it names the attribute.
