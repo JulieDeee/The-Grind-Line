@@ -891,6 +891,16 @@ of Motor Row in place that view reads 616 to 742 draw calls, against the ~600 gu
   3. the parked sedan and SUV;
   4. the Motor Row session reruns its three Vehicles sections;
   5. the "after" measurements, then your review.
+- **Found 2026-12-18, fixed with step 2:** `VK.paint` does nothing to the Sedan's and the SUV's
+  panels, yet still sets the model's Paint attribute to the colour asked for.
+  - **Why:** the panels are plain untextured MeshParts (no SurfaceAppearance, SpecialMesh or
+    PaintBase), and VK.paint handles only those three kinds.
+  - **Today:** Maplewood's traffic sets those parts' colour directly. Economy Motors does the same
+    in its own builder after VK.paint (found by the Motor Row session).
+  - **The fix:** a fourth case in VK.paint, colouring untextured Paint parts directly. Glass, lamps
+    and tyres aren't Paint parts, so they keep their colours.
+  - **What it changes:** nothing anyone can see. Only Economy Motors paints sedans and SUVs, and it
+    already gives them the same colours; its workaround can then come out.
 
 **Not an option here:** Roblox's SLIM stand-ins only replace models that have streamed out, and
 the 3,000-stud streaming minimum keeps Motor Row loaded from Maplewood.
