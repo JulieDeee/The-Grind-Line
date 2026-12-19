@@ -128,20 +128,23 @@ style is the current set's: soft 3D, a grey background, 1024 × 1024, head and s
 purchase code (QA's rows G1–G9). They don't cover a real Roblox purchase prompt, or rejoining as the
 same player.
 
-**Why Studio's own test purchases probably won't work:** Studio's place belongs to Grind Line Test's
-game, while the wallpapers are sold as products of the live game. Gameplay confirms this at its next
-Studio turn, without buying anything.
+**Done in Studio (Gameplay, 2026-12-19, late; rows G1–G8 on a full save, all pass):**
+- Receipts granted once, only after the save holds them, with one message.
+- Retries and doubled receipts never grant twice.
+- Leaving mid-receipt or mid-purchase loses nothing and grants nothing twice.
+- A full save still completes jobs and changes settings.
+
+**New since this request was written:** Studio's own test purchase DOES open for a live wallpaper. Gameplay tapped Buy on Amp Stack's button, and Studio showed its sheet: "This is a test purchase. Your account will not be charged." Gameplay closed the sheet without tapping its Buy, so it isn't known yet whether the test purchase completes.
 
 | # | Option | What it means |
 |---|---|---|
-| E1 | **Test copies of the wallpaper products in Grind Line Test's game** (recommended) | Julie creates them in Creator Hub (nobody else does), at the same prices. Studio's own test purchases of them are then free, so the whole purchase flow can be tested before anything reaches the live game. Her own purchases on Grind Line Test would spend real Robux, so they're optional |
+| E0 | **Tap Buy on Studio's test sheet** (new, recommended first) | Studio says the account won't be charged, and nothing is created in Creator Hub. If the receipt arrives, the real prompt-to-grant flow is tested. If it doesn't, go to E1. Rejoining as the same player still can't be tested in Studio |
+| E1 | **Test copies of the wallpaper products in Grind Line Test's game** | Julie creates them in Creator Hub (nobody else does), at the same prices. Studio's own test purchases of them are then free, so the whole purchase flow can be tested before anything reaches the live game. Her own purchases on Grind Line Test would spend real Robux, so they're optional |
 | E2 | **Check purchases on the live game after publishing** | Nothing new in Creator Hub. But the real purchase checks come only after the repair is live, so a problem would reach players first |
 
-**Recommendation: E1.** It's the only way to see a real purchase work before players can buy.
-Nothing is created or changed in Creator Hub without Julie.
+**Recommendation: E0 first**, at Gameplay's next Studio turn: it costs nothing and changes nothing. **Then E1 only if E0's receipt doesn't arrive.** Nothing is created or changed in Creator Hub without Julie, and nobody taps Buy until she says so.
 
-**Measured so far** (QA, by Roblox's own count): a well-used save carries 19 player attributes,
-about 430 of the 1,024 bytes. The final figure comes after every department's change is in Studio.
+**The final measure** (Gameplay, after T&L's and Fashion's changes, by Roblox's own count): the server's Player carries 17 attributes, about 375 of the 1,024 bytes. The worst case allowed by the list is 444 bytes on the server and 474 on the player's own copy, leaving 452 of the 896-byte budget.
 
 ## F. Clothing fit on players' own avatars (Fashion, 2026-12-19, late)
 

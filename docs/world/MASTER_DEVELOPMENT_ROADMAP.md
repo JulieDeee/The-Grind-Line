@@ -573,7 +573,7 @@ standards agreed with Residential.
     - **The fix:** Gameplay makes those writes unable to throw, first in its next Studio turn.
   - **Gameplay's fix** (499f723 on gameplay/reconcile, 319 tests; not in Studio yet):
     - **What filled the Player:** a full save came to about 1,281 bytes. Two groups nothing read were most of it: `Equip_` (460) and `SkillXP_` (268). They're no longer written.
-    - **After it:** the worst case is 553 bytes on the server and 754 on a player's own copy.
+    - **After it:** the worst case is 553 bytes on the server and 754 on a player's own copy. **Final, after Fashion's deletions (Gameplay, slot 2a):** 444 on the server and 474 on the own copy, so 452 of the 896 are left. A full save measures 17 attributes, about 375 bytes on the server.
     - **No more refused writes stopping anything:** Player writes go through `Util/PlayerAttributes.set`, which can't throw. So a job completion or a purchase can no longer stop midway.
     - **The budget is in code,** with a test that fails on any unlisted name or a worst case over 896 bytes.
     - **The rule** is in [PLAYER_ATTRIBUTE_BUDGET.md](../gameplay/PLAYER_ATTRIBUTE_BUDGET.md) (ff907b9): a new Player attribute needs Gameplay's agreement through Executive Development.
@@ -710,6 +710,16 @@ the office windows (they're architecture).
 - **Still to rename:**
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
+
+**Gameplay's second turn (slot 2a, 2026-12-19, late; 6228b12 and 86323b6, in Studio, not published).**
+- **Purchases (QA's G1–G5):** pass on a full save. Granted once, only after the save holds them; retries and doubled receipts never grant twice; leaving mid-receipt or mid-purchase loses nothing.
+- **Jobs and settings (G6–G8):** a full save completes jobs (each paid once, one reached Level 12) and switches all settings and invite choices without snapping back.
+- **Fixed during the turn:** a resent receipt naming only the id used to pick the next unowned wallpaper. It now resends for the same player and product.
+- **G9:** fails only on L2, from map attributes over 50 characters (Motor Row's group and kit copies in its buildings). Executive Development fixes them in slot 5.
+- **Studio's test purchase sheet** opens for a live wallpaper ("Your account will not be charged"). Buy wasn't tapped, so this goes to Julie as option E0.
+- **Portraits:** the Westbridge portraits show in Contacts (Mr. Ortiz's, Mrs. Becker's).
+- **Text fixes:** the naming fixes and the reward card's job title are in.
+- **The window fix** (JobService finds each pane's outdoor side) is on gameplay/window-sides. It goes in after Executive Development's save, with a read-only check first.
 
 **Fashion's turn (slot 2, 2026-12-19, late; 7518f07, in Studio, not published).**
 - **Julie's avatar, by sight:** the cap, sunglasses, watch and backpack show over her own layered outfit. The vest shows, but her own crop top is drawn over its chest (corrected by Fashion; part F4). The runners can't show over its built-in sneakers, so they're no longer put on or sold to her, and the phone says why before anyone pays.

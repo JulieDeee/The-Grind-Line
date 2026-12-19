@@ -42,7 +42,7 @@ approved for continued use (Julie, 2026-12-19, evening). They are not replaced.
 - **The files:** `customers/New Customers/`, which holds only Part 1 portraits.
 - **Matched by Executive Development** from clothing and role. Julie can swap any pair.
 - **Uploaded 2026-12-19** by Executive Development: one test image, then three batches, with no
-  errors. Gameplay sets each id as the customer's `portrait` in `Config/NPCs`
+  errors. **Seen in the game:** Gameplay's slot 2a playtest showed them in Contacts (Mr. Ortiz's and Mrs. Becker's, 2026-12-19, late). Gameplay sets each id as the customer's `portrait` in `Config/NPCs`
   (`rbxassetid://<id>`).
 | # | File | Customer | Business, role | Look | Asset ID |
 |---|---|---|---|---|---|
