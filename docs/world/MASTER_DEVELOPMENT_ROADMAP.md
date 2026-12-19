@@ -195,9 +195,37 @@ exists, the phone shows initials. The record of what happened:
 **Interior Design** started its session on 2026-12-19 (`local_2b6cfa43`): first, the swappable-interior
 standards agreed with Residential.
 
+### Top priority: clothing fails on Julie's phone (Part R failed, 2026-12-19)
+
+- **What Julie saw in version 86, on her phone:**
+  - tops and pants say "Not for your avatar" (classic clothing can't show on her body);
+  - shoes, sunglasses, the Canvas Backpack and the Watch show as equipped in the wardrobe but
+    aren't visible on her character.
+- **Who:** Fashion & Lifestyle leads and Gameplay supports (equip state on server and client, and
+  persistence).
+- **What gets investigated:** the whole system, not item by item:
+  - body compatibility, and classic versus layered clothing;
+  - attachment points;
+  - whether equipped items are actually applied;
+  - whether Shopping and Wardrobe show the truth;
+  - conflicts with players' own Roblox items;
+  - rejoining and resetting;
+  - a regression from the background loading or the optimized meshes (F07.3).
+  - Everything is tested on several avatar body types and compared with the last working version.
+- **Julie's rules:**
+  - an item counts as equipped only when it's visible on the character;
+  - players never buy clothing they can't wear;
+  - no catalog expansion and no layered blazer trial until this is fixed.
+- **Studio:** first in the queue after the current turn. Then it's re-tested on Julie's phone after a
+  Grind Line Test publication.
+
 ### Ready for Julie's decision now
 
-Nothing is waiting. Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
+| Decision | Recommendation | Unblocks |
+|---|---|---|
+| The Enterprise Center's concept ([picture 28](westbridge/28-enterprise-center-concept.svg)): a limestone podium, a glass tower between limestone fins, a lantern crown with a bronze spire; 150 high, the spire to 190 (the greybox's approved size). Left out of the batch Julie approved earlier | Approve | World's Enterprise Center builder |
+
+Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
 Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
 Economy Motors, Auto Service, Junction and Town Hall.
 
