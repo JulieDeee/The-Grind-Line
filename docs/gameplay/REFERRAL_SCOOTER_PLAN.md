@@ -105,7 +105,7 @@ Each has a recommendation. None changes Levels 1–30, pay or prices.
 | Department | What it delivers | Needs first | Estimate |
 |---|---|---|---|
 | **03 Transportation & Logistics** | The scooter spec. The model in the vehicle library: deck, stem, handlebar, two wheels, lights and paintable surfaces, kept light. The `Config/Vehicles` entry ("Carried", standing rider, speed 28, limit 32). Standing ride and stopped poses, and an electric hum. Fit checks: parking, doors, ramps, the phone's controls | Julie's approval of P5–P8 and the pictures | **5 working days** (spec ½; model 2, including the three candidates; ride, poses and sound 1½; checks 1). T&L's notes: the rider's pose is bicycle-only today, so a standing rider is a new branch beside the bike's, which stays as it is. If the pose needs more tuning on phones, it takes 2 days and the checks ½ |
-| **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only (what it must do is below the table). Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id (`ElectricScooter`) | **6 working days** (Gameplay's estimate, 2026-12-19). The first 5: spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½. The sixth day covers: crediting an inviter who's online on another server (the game has no messages between servers today) ½; the P13 analytics events ½; a server check that it can never be bought, and the friend's "joined with" name, under ½ |
+| **04 Gameplay Development** | The referral rules on the server: reading who invited each new player, the Level 4 check, once per friend, 3 a day, credit while offline. The saved records (P11). Granting the scooter at 10. A test switch for Grind Line Test only (what it must do is below the table). Lune tests | Julie's approval of P1–P4, P6, P10 and P11; T&L's vehicle id (`ElectricScooter`) | **7 working days** (Gameplay's estimate, 2026-12-19). The first 5: spec ½; referral rules and saving 2; the reward 1; test switch and tests 1; fixes ½. The sixth day covers: crediting an inviter who's online on another server (the game has no messages between servers today) ½; the P13 analytics events ½; a server check that it can never be bought, and the friend's "joined with" name, under ½. The seventh day is QA's test switch: tester-only chat commands that work only in Grind Line Test and only for listed testers; a Lune test proving it does nothing anywhere else; and the forced save failure, built into the referral records' writer (the main save isn't forced to fail; R7 only needs the referral records) |
 | **12 UI/UX & Phone** | Garage: the locked card with progress, then the owned scooter and its colours. Shopping: "Referral reward · not for sale" with an Invite button. People: the Invite button using the approved message. The "Scooter earned" card and the friend's welcome card. Every screen on phones | Gameplay's field names; Marketing's wording; T&L's pictures | **3 working days** (3½ with a live colour preview, P14; Department 12's estimate, 2026-12-19) |
 | **Marketing & Monetization** (no session; message below) | Banner text and image. The notification string. The store page's mention. Launch posts. A check that nothing suggests the scooter can be bought. The analytics funnel (P13) with Gameplay | Julie's approval of P12 | **2 working days**, plus about 30 minutes of Julie's Creator Hub steps |
 | **09 Quality Assurance** | The test plan. A Studio pass with the test switch. A two-player pass in Grind Line Test, covering every phone screen state. A retest after fixes. The first real referral checked on launch day | Everything above; movement validation, for the speed-limit check | **3½ working days** (plan ½; Studio 1; Grind Line Test 1; retest ½; launch day ½; QA's estimate, 2026-12-19) |
@@ -130,7 +130,7 @@ It works in Grind Line Test only, never in the live game.
   today, and the phone must never show a price for it. Gameplay and Department 12 agree who adds
   it.
 
-**Total:** about **20½ working days** of work. With work running side by side, it's about
+**Total:** about **21½ working days** of work. With work running side by side, it's about
 **3 weeks** from start to Julie's final approval.
 
 ---
@@ -190,7 +190,7 @@ isn't set, so the scooter only has to be ready by then.
   - Transportation & Logistics: 5 days;
   - UI/UX & Phone: 3 days, or 3½ with a live colour preview;
   - Quality Assurance: 3½ days;
-  - Gameplay Development: 6 days.
+  - Gameplay Development: 7 days.
 
 **Marketing & Monetization:** Julie had Executive Development start its session on 2026-12-19, with
 the message below as its first assignment.
