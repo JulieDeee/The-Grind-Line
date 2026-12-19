@@ -32,13 +32,15 @@ yet):
     and never reaches the floor or walk beyond.
   - A test holds every held work area to at least one zone, and 11 confirmed neighbours clear of all
     of them.
-- **Two findings from the draft:**
+- **Two findings from the draft, decided** (Executive Development, under Julie's vehicle rule,
+  2026-12-19; in the inventory, 52e4753):
   - **Today's Sawyer lane cleanup** (Mr. Sawyer's approved job) is in Sawyer's lane. Nothing drives
-    there today: Sawyer's pickup is a parked prop. Proposal: bring it under the rule once the lane's
-    zone is checked, so it pauses while any vehicle is in the lane. Nothing about its pay changes.
+    there today: Sawyer's pickup is a parked prop. Once the lane's zone is checked, the job pauses
+    while any ridden bike or driven vehicle is in the lane, and resumes 5 s after. Nothing else
+    about it changes.
   - **Junction's windows:** the 4 panes on the office's east face (x −226) stand in the courier
-    lane. Proposal: leave them out until that lane is released. The other 6 panes, about 186 of
-    glass, are about 82 spots and 136 s, still a whole job.
+    lane, so they wait for its release. The job is the other 6 panes for now: about 186 of glass,
+    82 spots and 135 s. At the release, the 4 rejoin it or become a small job of their own.
 - Tests: 323 pass. Still to build: T&L's check of the zones, the call check, the pause in each job,
   and the first releases (section 5).
 - **When it can go into Studio:** after the driving fix is published. `DrivingService.rides()` is
