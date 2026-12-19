@@ -37,7 +37,7 @@ Academy is T&L's.
 
 | Place | Floors | Walks, forecourts, plazas | Roads, truck wells, aprons, lots, yards | Lawns |
 |---|---|---|---|---|
-| Commerce Park | 0.8 | 0.8 | 0.2 | about 0.1 (the ground is 0) |
+| Commerce Park | 0.8 | 0.8 | 0.2 | Star Laundry's front lawn is ground grass at 0; Lakeside's lawns are a lawn part at **0.30** (measured in Studio) |
 | Town Hall | 2.6 | forecourt 0.8 | | 0.12 |
 | The Commons | bandstand 2.6 | plaza 0.8; lake path 0.35; cycling loop 0.3; gravel ring 0.2 | | event lawn 0.12 |
 | The trail | | trail 0.3; bridge sidewalks 0.8 | | |
@@ -252,7 +252,7 @@ x −284..−246. The front is north, on the forecourt.
 | ⑤★ | Leaf blowing | the forecourt pavers, x −284..−238, z −749..−728, at 0.8 | about 970; 2 maples (−285.5, −737) and (−242.6, −670); the bed (x −248.5..−240.5, z −739..−731) | the bed | — |
 | ⑥★ | Pressure wash | the van apron, x −388..−348, z −749..−709, at 0.2 | about 1,600 | LakesideVan at about (−360, −718) | **the van to and from its door** |
 | ⑦ | Dock apron wash | the truck well, x −388..−348, z −709..−663 | about 1,840 | the box truck at dock 3 | **trucks at the 3 docks** |
-| ⑧★ | Mowing | the tent-yard lawn, x −348..−284, z −749..−730, and the side lawn, x −246..−238, z −728..−676 | about 1,630 | the tents on show (the yard x −346..−290, z −747..−730), the hedge (z −657.4) | — |
+| ⑧★ | Mowing | the tent-yard lawn, x −348..−284, z −749..−730, and the side lawn, x −246..−238, z −728..−676, both at **y 0.30** (the lawn part's top) | about 1,630 | the tents on show (the yard x −346..−290, z −747..−730), the hedge (z −657.4) | — |
 | ⑨ | Staff yard cleanup | the staff yard (x −284..−240, z −676..−656) and the rear strip (x −348..−284, z −664..−656) | about 1,390 | the dumpster (x −276.5..−270.5, z −663..−659) | — |
 | ⑩ | Lot cleanup | the east lot's stalls, x −234..−218, z −749..−656 | about 1,490 | — | **the east aisle** |
 | ⑪ | Truck or van wash (if fleet) | the box truck at dock 3 (`Vehicle` "26-ft box truck", Lakeside livery), or LakesideVan (no `Vehicle` yet) | one vehicle | — | the van door |
@@ -381,3 +381,172 @@ The podium is x −55..55, z −1305..−1240. Everything is at 0.8.
    - the boulevard.
 8. **The builders are World's.** If an area needs a marker part on a building, it goes through
    World, or into Gameplay's own marker folder without touching the building.
+
+## Studio checks (2026-12-19, late)
+
+*World's Studio turn (slot 3), read-only: nothing in the place was changed by these checks. Each
+check ran JobService's own rules on the place as it stands. The scripts are in the shared notes
+folder, `world-l11-checks/`.*
+
+### 1. Windows: the job reads World's and Motor Row's glass the wrong way round (Gameplay to decide)
+
+**What happens:**
+- The window job takes a glass part's **back face** (−LookVector) as the outdoor side, and wants the
+  pane thin along its own z.
+- Maplewood's house kit and Town Hall turn each pane to fit that, so they work.
+- Every pane at Commerce Park, the Enterprise Center and Motor Row is an **unrotated box**. Not one is
+  turned. So the job:
+  - **drops every pane facing east or west** (it's thick along z);
+  - **reads every pane facing north as facing south**, so it stands the player **inside** the
+    building to clean it;
+  - gets south-facing panes right, by chance. That's why Harvest Foods' live StorefrontWindows job
+    works: its three office panes face south. The office block's west panes, on the entrance
+    side, are dropped.
+
+**Two ways to fix it:**
+- **a. JobService finds the outdoor side itself** (recommended). It takes the pane's thinnest axis,
+  then the side with open sky above, or a level line of sight out of the building.
+  - That's one change, and it covers every builder and every future town.
+  - It needs a re-check on Maplewood's houses before it goes live.
+- **b. World and Executive Development turn every pane** in their builders and in the place. That's
+  hundreds of panes across two departments.
+
+**Counts by building:**
+- **Read correctly** is what each building offers with the outdoor side read as in (a), and all the
+  job's other rules unchanged: stand 2.5 to 5 out, ±1.2 to the side, top at most 12 above the stand,
+  middle at least 2, 1.5-stud spots.
+- **Today** is what the job takes as it stands.
+- One job cleans the nearest panes, up to 90 spots.
+- Paths are under `Workspace.Westbridge`.
+
+| Building | Read correctly: panes, spots (by face) | Today, as the job reads it |
+|---|---|---|
+| `CommercePark.Produce` | 8 panes, 161 spots (south 6/104, west 2/57) | 6/104, the south ones only |
+| `CommercePark.KeystoneFoods` (Harvest Foods) | 5, 80 (south 3/48, west 2/32), all on `Shell.OfficeBlock` | 3/48, the south ones only |
+| `CommercePark.CopperSpoon` | 9, 128 (north 5/80, west 4/48) | 8/143: north panes, all **cleaned from inside** |
+| `CommercePark.SawyerLumber` | 1, 9 (the gatehouse, south) | the same |
+| `CommercePark.JunctionFreight` | 12, 146 (east 6/78, south 6/68) | 6/68, the south ones only |
+| `CommercePark.StarLaundry` | 6, 104 (north 1/16, east 4/72, south 1/16) | 2/32: the south one, and the north one **from inside** |
+| `CommercePark.BrightwaterLinen` | 5, 119 (east 5/119) | 3/21: north panes, all **cleaned from inside**; the five east panes are dropped |
+| `CommercePark.LakesideEventRentals` | 10, 182 (north 3/118, east 4/48, south 3/16) | 6/134: the 3 south, and the 3 north **from inside** |
+| `Commons.TownHall` | 3, 54 (south 3/54; the other 35 are over the 12 limit) | the same (its panes are turned) |
+| `Downtown.EnterpriseCenter` | **0**: every bay is over the limit | 0 |
+| `MotorRow.TravelCenter` | 10, 251 (north 3/3, east 2/40, south 2/120, west 3/88) | 5/123: the 2 south, and the 3 north **from inside** |
+| `MotorRow.AutoSpa` | 13, 171 (north 3/79, west 10/92) | 3/79: the 3 north, **from inside** |
+| `MotorRow.AutoService` | 5, 50 (north 1/8, east 2/24, west 2/18) | 0 |
+| `MotorRow.CollisionRecovery` | 5, 84 (north 1/42, west 4/42) | 1/36: the north one, **from inside** |
+| `MotorRow.CommercialMotors` | 6, 185 (north 1/12, south 3/105, west 2/68) | 4/117: the 3 south, and the north one **from inside** |
+| `MotorRow.EconomyMotors` | 5, 144 (north 1/6, east 2/42, south 2/96) | 3/102: the 2 south, and the north one **from inside** |
+| `MotorRow.PremierAutomotive` | **no window panes in reach.** What the job finds is the vehicle door's glass (3 panes, 36 spots) and a key cabinet's | 4/38, the same door and cabinet |
+
+The counts leave out glass inside vehicles and glass with a room on both sides: booths, partitions,
+cabinets.
+
+### 2. Vehicles: whether each carries `Vehicle`, its pivot and size
+
+**Lakeside's box truck** carries `Vehicle` = "26-ft box truck". Its pivot is (−364.6, 2.9, −699.0),
+at dock 3, and it measures 9.6 × 12.5 × 30.8 (12.5 tall).
+
+**Commerce Park's other vehicles:**
+
+| Vehicle | `Vehicle` | Pivot | Size |
+|---|---|---|---|
+| Sawyer's pickup | "Standard pickup" | (−526.4, 0.2, −859.0), in the lane | 7.9 × 7.7 × 20.1 |
+| Sawyer's box truck | "26-ft box truck" | (−436.0, 2.8, −837.0), at dock 2 | 12.5 tall |
+| Junction's box truck | "26-ft box truck" | (−308.5, 3.7, −824.0), at dock 3 | 12.6 tall |
+| Junction's day cab and pup | carries it | (−312.9, 4.9, −853.0), at dock 1 | 15.3 tall |
+| The Copper Spoon's `CateringVan` | **none** | (−441.0, 0.7, −733.2) | 8.7 × 7.8 × 19.9 |
+| Lakeside's `LakesideVan` | **none** | (−359.5, 0.7, −718.0) | the same |
+| Junction's `Van1` | **none** | (−221.2, 0.2, −850.0) | the same |
+
+The vans stay without it until the vehicle rule, as agreed. Sawyer's utility trailer and Junction's
+cargo bikes don't carry it either.
+
+**Motor Row:** every car and truck carries `Vehicle`.
+- **The Travel Center**, looked at in Studio rather than taken from disk: SleeperRig1, 2 and 6 (13.5
+  tall, 73.5 long) and its pickup at (557.5, 0.2, −542.4). No other vehicle stands there.
+- **The display and service cars:**
+
+| Business | Cars |
+|---|---|
+| Economy Motors | 8 sedans, 7 SUVs |
+| Premier Automotive | 4 sedans, 4 SUVs |
+| Collision & Recovery | 4 sedans, 2 SUVs, 2 flatbed tow trucks |
+| Auto Service | 3 sedans, 2 SUVs, 1 work pickup |
+| The Auto Spa | 3 sedans, 2 SUVs |
+| Commercial Motors | 9 trucks and vans |
+
+- **Sizes:** sedans 6.5 × 5.2 × 15.6; SUVs 7.4 × 6.6 × 15.9.
+
+**A catch at Commercial Motors (Executive Development's building):**
+- Its nine `SpecStand` signs also carry `Vehicle` ("BOX TRUCK" and so on).
+- One stands within 12 studs of eight of the nine vehicles there (all but the sleeper tractor).
+- Detailing takes the nearest model carrying `Vehicle` within 12 studs of its point, so a point
+  that isn't right at the vehicle could pick a sign.
+- Either the stands' attribute gets another name, or each job's point goes at its vehicle's pivot.
+
+### 3. Leaves and washing: the marker's height
+
+**The problem:**
+- The job puts a leaf or wash area's marker at the ground under the area's **centre**, found by a
+  ray down from y 8.
+- Where the centre falls on a tree, furniture or a gap, the whole area is set at the wrong height,
+  and its leaves float or its cells drop.
+- **Fix:** give each area its own y in the config, as the mowing areas already have.
+
+**The areas set at the wrong height:**
+
+| Area | Its centre lands on | Marker | Effect | Use y |
+|---|---|---|---|---|
+| Harvest Foods' side strip | the maple's leaves | 7.70 | 184 of 250 leaves float | 0.8 |
+| Star Laundry's lawn (east half) | a birch trunk | 5.59 | 161 of 162 float | 0 (ground) |
+| The Copper Spoon terrace | a dining set | 4.07 | 101 of 107 float | 0.8 |
+| The Commons plaza wash (x 30..60) | a planter's catmint | 3.81 | 332 of 361 float | 0.8 |
+| Town Hall's forecourt | the portico deck | 2.60 | furniture on the forecourt isn't kept out; 25 leaves land on the deck or walls | 0.8 (keep the portico out) |
+| The trail (x 32..180) | a gap in the trail at x 106 (the creek ground) | 0 | 164 of 296 cells dropped under the surface | 0.3 |
+
+**The areas that work:**
+- the Produce forecourt;
+- the Copper Spoon's walks;
+- Sawyer's forecourt;
+- Star Laundry's plaza and walk;
+- Lakeside's forecourt;
+- both lake path sides;
+- every wash area apart from the plaza.
+
+**The leaf ray under trees:** with the marker at the right height, the ray from 2.5 above it lands
+on the paving.
+- On the lake path's south side, 178 of 204 land on the path and 20 on the ground past its ends.
+- None land in the trees' leaves or the willows' fronds.
+- On the east side, 4 land on a tree's base.
+
+**Junction's dock apron:** its centre is in the truck well at −3, and the ramps drop 242 cells. It's
+held for the vehicle rule anyway.
+
+### 4. The Commons' clear lawns (mowing, 2-stud cells)
+
+| Area | Cells clear | Dropped, and what by |
+|---|---|---|
+| Event lawn, the two north sections (z −658..−625) | 501 each | 77, the bandstand plinth |
+| Event lawn, z −625..−592 | 547 each | 31: plinth, steps, beds |
+| Event lawn, z −592..−559 and −559..−526 | 578 each | none |
+| South green, west of the Town Hall walk | 74 | 31: beds, bench pads |
+| South green, east of it | 306 | 30: beds, bench pads |
+
+**Elsewhere:**
+- Star Laundry's front lawn (y 0) keeps 324 cells.
+- **Lakeside's lawns drop every cell at y 0.1:** their lawn part's top is 0.30. They need y 0.3.
+
+### 5. Lakeside's staff-yard screen
+
+- **At the south end** (z −675.4), a player passes.
+- **At the north end**, a screen post blocks the way.
+
+So Gameplay's merged cleanup of the staff yard and the east lot works, through the south gap.
+
+### 6. Attribute sizes (Executive Development's 1,024-byte note)
+
+- **Scanned:** 53,769 instances under `Workspace.Westbridge`.
+- **The largest** carries about 535 bytes, about half the limit: Motor Row's `CMToolChest` and
+  `CMAirCompressor` (13 attributes each), at Auto Service, Collision & Recovery and Commercial Motors.
+- Nothing of World's is near it.
