@@ -4,9 +4,9 @@
 - **Concept: approved 2026-12-19** (pictures 28 and 29), with every decision below.
 - **Name:** "Westbridge Enterprise Center", approved. It is in `Config/CareerCenters`
   (`WestbridgeEnterpriseCenter`, tier Advanced, status Planned).
-- **Builder: written** (`tools/westbridge-build/EnterpriseCenter.luau`, 2026-12-19). Nothing is built
-  in Studio yet: the build takes World Development's next Studio turn. Where the builder differs
-  from the pictures is listed in section 10.
+- **Built in Studio** (2026-12-19, `tools/westbridge-build/EnterpriseCenter.luau`), waiting for the
+  coordinated save and Julie's review. Where the builder differs from the pictures is in section
+  10; what the checks found is in section 11.
 
 Pictures (drawn by `tools/westbridge-plan/enterprise-center.luau`; run
 `lune run tools/westbridge-plan/enterprise-center` from the repository root):
@@ -282,3 +282,33 @@ Small changes made while writing the builder, so the rules in section 4 hold and
   cross the walk as a canopy.
 - **The boulevard's builder** (`Entrance.luau`) now stops its asphalt at z −1,150 and its bike lanes
   and edge lines at −1,166, so rebuilding the boulevard keeps the circle's flare.
+- **The interview booths** stand against recruitment's north wall (z −1,275.8 to −1,269.8), so the
+  way in from the opening past their open fronts is 7.6 wide. With them 1.8 further south, as first
+  written, the walking survey measured 5.4.
+- **The accessible-parking signs** face the drop-off bays (the library sign's lettering is on the
+  side its pivot faces away from).
+
+## 11. Built in Studio: what the checks found (2026-12-19)
+
+- **Counts:** 976 parts (budget 2,000), 128 of them library meshes; 15 lights (16 allowed), none
+  casting shadows. By section: building 343, inside 375, forecourt and walks 105, circle 119,
+  lay-by 34.
+- **Service points:** all nine, 8 wide and 6 high, `PlaceId` "EnterpriseCenter" and their
+  `Service`, no `JobType`; no prompts appear (the Center stays Planned).
+- **Greybox:** site 16 and its forecourt are in `ServerStorage.GreyboxReplaced/Downtown`, with the
+  annex's link. The hotel's block is trimmed to x 72, the annex's to −72.
+- **Walking (the survey, from the top of the kerb ramp):** every desk and the welcome desk is
+  reachable step-free. The narrowest place on each route is 6.0, at the turn through the 10-wide
+  openings off the atrium, between the lounge sofas and the walls; to the welcome desk 6.8, at the
+  entrance doors. In the playtest a player walked from the forecourt through the doors to the
+  registration counter.
+- **Views:** the four fixed views are taken. From the town line and Market Street the tower, its
+  lantern crown and the spire close the end of the boulevard. From the bridge the crown and spire
+  rise over the boulevard's first median tree, which hides the tower's lower half. (The Edit
+  viewport draws at its lowest quality and leaves distant parts out; the far views were taken in
+  the playtest.)
+- **Frame rate:** Studio was throttled during the playtest (8 fps looking at the empty sky), so no
+  absolute figure was taken. On the Center's forecourt and at the registration counter it was no
+  lower than at the empty sky (10–11 fps).
+- **Not checked yet:** driving round the circle and into the lay-by in the game (the on-disk turning
+  checks in section 3 stand).

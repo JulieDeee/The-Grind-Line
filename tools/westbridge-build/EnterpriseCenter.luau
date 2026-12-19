@@ -730,17 +730,19 @@ local function eastWing(m)
 		R(d5, "Notice", IN.x1 - 0.33, z, IN.x1 - 0.3, z + 1.7, y, y + 2.2, PAPER)
 	end
 	servicePoint(d5, IN.x1 - 0.9, -1273, IN.x1 - 0.3, -1265, "EmployeeRecruitment")
+	-- (the booths stand against the room's north wall, so the way in from the opening past their open
+	-- fronts is 7.6 wide: the survey measured 5.4 with them 1.8 further south)
 	for i, b in { { 28, 35 }, { 37, 44 } } do
 		local bo = WB.model(d5, "InterviewBooth")
-		R(bo, "Glass", b[1], -1274, b[2], -1273.8, Y0, Y0 + 8, GLASS)
-		R(bo, "Glass", b[1], -1273.8, b[1] + 0.2, -1268, Y0, Y0 + 8, GLASS)
-		R(bo, "Glass", b[2] - 0.2, -1273.8, b[2], -1268, Y0, Y0 + 8, GLASS)
-		R(bo, "Rail", b[1], -1274, b[2], -1268, Y0 + 8, Y0 + 8.25, BRONZE).CanCollide = false
+		R(bo, "Glass", b[1], -1275.8, b[2], -1275.6, Y0, Y0 + 8, GLASS)
+		R(bo, "Glass", b[1], -1275.6, b[1] + 0.2, -1269.8, Y0, Y0 + 8, GLASS)
+		R(bo, "Glass", b[2] - 0.2, -1275.6, b[2], -1269.8, Y0, Y0 + 8, GLASS)
+		R(bo, "Rail", b[1], -1275.8, b[2], -1269.8, Y0 + 8, Y0 + 8.25, BRONZE).CanCollide = false
 		local cx = (b[1] + b[2]) / 2
-		desk(bo, cx - 2, -1272.4, cx + 2, -1270.6, 3.0)
-		chair(bo, cx, -1273.2, V(0, 0, 1))
-		chair(bo, cx, -1269.6, V(0, 0, -1))
-		local lab = R(bo, "Label", b[1] + 0.21, -1272.5, b[1] + 0.24, -1269.5, Y0 + 6.2, Y0 + 7, GHOST)
+		desk(bo, cx - 2, -1274.2, cx + 2, -1272.4, 3.0)
+		chair(bo, cx, -1275.0, V(0, 0, 1))
+		chair(bo, cx, -1271.4, V(0, 0, -1))
+		local lab = R(bo, "Label", b[1] + 0.21, -1274.3, b[1] + 0.24, -1271.3, Y0 + 6.2, Y0 + 7, GHOST)
 		words(lab, FACE.E, { { "INTERVIEW " .. i, INK, 0, 1 } }, 40)
 	end
 	pendant(d5, 40, -1266, CEIL, true)
@@ -820,9 +822,10 @@ local function forecourt(m)
 	end
 	-- 12 bike spaces: six hoops at the east end of the front wall
 	for i = 0, 5 do K.bikeHoop(f, V(41.5 + i * 2.6, Y0, -1232.5)) end
-	-- the drop-off's accessible-parking signs
+	-- the drop-off's accessible-parking signs, their lettering toward the bays (the library sign's
+	-- lettering is on the side its pivot faces away from)
 	for _, sx in { -1, 1 } do
-		H.prop(f, "TCSignAccessibleParking", V(sx * 6.2, Y0, -1216.6), V(0, 0, 1), nil, "solid")
+		H.prop(f, "TCSignAccessibleParking", V(sx * 6.2, Y0, -1216.6), V(0, 0, -1), nil, "solid")
 	end
 	-- four maples on the forecourt in tree grates
 	local t = WB.model(f, "Trees")

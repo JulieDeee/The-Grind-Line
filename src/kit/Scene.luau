@@ -324,7 +324,8 @@ function Scene.build(options: Options?): Model
 		old:Destroy()
 	end
 	local env = Build.model(workspace, "EnvironmentTest", {
-		Note = "Art benchmark scene, kept apart from the neighborhood (Workspace.Map). Rebuild with GrindLineKit.Scene.",
+		-- (attribute text is 50 characters at most: kept apart from Workspace.Map, the neighborhood)
+		Note = "Art benchmark scene; rebuild with Scene.build",
 	})
 	local origin = Scene.Origin
 	local lot = Lot.build(env, origin, { address = "1 Benchmark Way", lotId = "BenchmarkLot" })

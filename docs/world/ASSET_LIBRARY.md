@@ -39,7 +39,9 @@ Cloning the kit gets around Roblox's module cache, so edits show up straight awa
 ## Asset store (`ServerStorage.GrindLineAssets`)
 
 The `About` and `Item` texts on the saved models are short: Roblox refuses attribute text over
-50 characters since 2026-12-19. The descriptions in this table are the full ones.
+50 characters since 2026-12-19. The descriptions in this table are the full ones. The exact
+wording of every long attribute text World Development's pieces carried before, beside its short
+text now, is in [ASSET_ATTRIBUTE_TEXTS.md](ASSET_ATTRIBUTE_TEXTS.md).
 
 | Group | Assets | Notes |
 |---|---|---|
