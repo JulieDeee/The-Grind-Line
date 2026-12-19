@@ -23,7 +23,7 @@ local BOUNDARY = -600 -- Westbridge's district line (the greybox's boundary kerb
 -- Commerce Park's plots (MILESTONE_12_3_PLAN.md section 3); state as of 2026-12-16
 local PLOTS = {
 	{ n = "5", name = "WB Produce", x0 = -572, x1 = -412, z0 = -550, z1 = -456, state = "built" },
-	{ n = "31", name = "Keystone Foods", x0 = -572, x1 = -412, z0 = -650, z1 = -556, state = "built" },
+	{ n = "31", name = "Harvest Foods", x0 = -572, x1 = -412, z0 = -650, z1 = -556, state = "built" },
 	{ n = "7", name = "The Copper Spoon", x0 = -572, x1 = -412, z0 = -754, z1 = -656, state = "built" },
 	{ n = "9", name = "Sawyer Lumber (being built)", x0 = -572, x1 = -412, z0 = -880, z1 = -791, state = "building" },
 	{ n = "6", name = "Star Laundry", x0 = -388, x1 = -205, z0 = -550, z1 = -456, state = "built" },
@@ -512,7 +512,7 @@ do
 			{ "Westbridge Loop (east),", "Gateway Drive" },
 			{ "Far from homes", "" },
 			{ "About 1,200 by road, across", "the boulevard: not adjacent" },
-			{ "Nothing, but it is where the road", "to Brookhaven will leave" },
+			{ "Nothing, but it is where the road", "to Cedarbrook will leave" },
 			{ "Not near Commerce Park's", "warehouses" },
 		} },
 		{ C.annex, {

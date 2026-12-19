@@ -613,10 +613,10 @@ Rechecked 2026-12-17 with the pup:
 | 33-ft trailer (before) | 83 (87; 93 with 33-ft trailers beside it) | 73 | 47.1 |
 | Highway rig, 53-ft trailer | 103 (109; 115 with highway rigs beside it) | 99 | 75.1 |
 
-### The Service Road's docks (WB Produce, Keystone, Star Laundry, Brightwater)
+### The Service Road's docks (WB Produce, Harvest, Star Laundry, Brightwater)
 
 - **What's there:** a 40-deep apron (Brightwater 51) and the 24-wide Service Road, 64 in all. The
-  dock opposite is 104 away (WB Produce and Star Laundry) or 115 (Keystone and Brightwater).
+  dock opposite is 104 away (WB Produce and Star Laundry) or 115 (Harvest and Brightwater).
 - **Box trucks:** park inside the apron. Backing in between two docked trucks, they swing about 8
   over the opposite apron. That's how the street works today.
 - **Pups** can back in when the dock opposite is empty. While backing they use 16–22 of the
@@ -747,7 +747,7 @@ This is so highway rigs can come later without rebuilding any district:
    edge.** There, goods move across the dock to pups, box trucks and vans for the trip into
    town. The built districts never have to take highway rigs.
 3. **The roads not yet built are designed for it from the start.** The Eastgate Connector and
-   Brookhaven Road (both later) get every junction, and the terminal's entrance, checked for the
+   Cedarbrook Road (both later) get every junction, and the terminal's entrance, checked for the
    53-ft rig with the same check as section 3, before they're built. Rounded corners cost nothing
    on new roads.
 4. **The terminal** (its place is for later):
@@ -852,7 +852,7 @@ This is so highway rigs can come later without rebuilding any district:
 |---|---|---|
 | **A. West of Westbridge Loop (site 36)** | 104 × 416 | **Approved 2026-12-16** |
 | B. Site 8's plot (event equipment rental) | 192 × 98 | Too small, and a planned business would have to move |
-| C. The east edge beside Motor Row | 104 × 300 | About 1,200 by road from Commerce Park, where the road to Brookhaven will leave |
+| C. The east edge beside Motor Row | 104 × 300 | About 1,200 by road from Commerce Park, where the road to Cedarbrook will leave |
 | The training annex (site 16a) | 75 × 74 | No room for trucks; released |
 
 ## 12. Construction (built 2026-12-17, Grind Line Test version 43; corrected and completed 2026-12-17 for final approval, version 45)

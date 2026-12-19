@@ -25,7 +25,7 @@ Earlier work (saved in versions 56 and 57):
 - the development direction you approved (variety, order of work, playable-ready models, what each
   new family records) in section 11;
 - the development checklist (section 8) under way: items 1 and 2 done. The **sleeper tractor, the
-  53-ft dry van, the Keystone Foods livery and the seven paint colours are approved** (2026-12-17,
+  53-ft dry van, the Harvest Foods livery and the seven paint colours are approved** (2026-12-17,
   section 12), with the box truck's corrections. Three display rigs are parked at the Travel Center
   (P1, P2 and P6, the Motor Row session's Vehicles section). Item 3, Commercial Motors: all ten
   vehicles built (section 14), approved 2026-12-18 as above;
@@ -82,7 +82,7 @@ cab, a realistic height) without lifting the floor out of line.
 | Where | Door (wide × high) | Leveler width |
 |---|---|---|
 | The Commerce Park standard, built at the academy | 9 × 10.8 | 7.2 |
-| The older buildings: WB Produce, Keystone Foods, Brightwater Linen, Star Laundry, Sawyer | 9 × 10 | 7.2 |
+| The older buildings: WB Produce, Harvest Foods, Brightwater Linen, Star Laundry, Sawyer | 9 × 10 | 7.2 |
 | Junction Freight & Parcel | 8.4 × 10.6 (roller doors) | 6.6 |
 | Lakeside Event Rentals | 8.4 × 10.6 (roller doors) | 8.0 |
 
@@ -129,7 +129,7 @@ radius at full lock, as the truck simulator uses it (`tools/westbridge-plan/truc
 | **28-ft pup trailer** (`GrindLineAssets.AcademyPup`) | Heavy commercial | Approved model, as part of the rig | 28.05 × 8.80 × 13.50; **floor 4.5 above the ground** | kingpin 3 from the front, kingpin to axle 21.45 | 39 / 2 / 38 | — | the pup at the academy's dock 2: forklift 0.50 off the walls, mast 0.85 under the roof | Rear doors that open, an inside surface (the mesh is one-sided from inside) |
 | **Day cab + 28-ft pup** (`GrindLineAssets.AcademyFleetRig`) | Heavy commercial | **Approved (Class A).** Parked props (3: the academy 2, Junction 1) | 39.55 long | turn 30.5 as built | 46 / 3 / 40 | the academy, Junction | truck-sim `pup` as built, the academy's yard, corners A/B/C/G, the Travel Center at 40.5 | One collision box per unit |
 | **Sleeper tractor** (`GrindLineAssets.SleeperTractor`, built by `VehicleKit.luau`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center; Commercial Motors | 26.0 × 8.1 (8.84 with mirrors) × 13.5 | wheelbase 17.29 to the tandem's centre, overhangs 4.39 front / 2.16 rear, wheels 3.44 across, separate per side; turn 36.4 | 10 / 8 / 2 | 7 paint colours | truck-sim `sleeper53` at the Travel Center | — |
-| **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Keystone Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Keystone Foods | with the tractor | Rear doors that open (as the pup's) |
+| **53-ft dry van** (`GrindLineAssets.DryVan53`) | Heavy commercial | **Approved 2026-12-17** (section 12), with the Harvest Foods livery | 53.0 × 8.5 × 13.5; **floor 4.5** | kingpin 3 from the front, kingpin to the tandem's centre 45.5, axles 4.1 apart | 50 / 5 / 1 | plain white; Harvest Foods | with the tractor | Rear doors that open (as the pup's) |
 | **Sleeper rig** (`GrindLineAssets.SleeperRig53`) | Heavy commercial | **Approved 2026-12-17** (section 12). Display rigs at the Travel Center (P1, P2, P6) | 73.5 long, as the WB-67 | turn 36.4 | 60 / 13 / 3 | any tractor paint with any trailer | truck-sim `sleeper53` at the Travel Center | — |
 | **Commercial Motors' vehicles** (`GrindLineAssets.BoxTruck`, `RefrigeratedBoxTruck`, `CourierVan`, `HeavyDutyPickup`, `WorkPickup`, `UtilityTruck`; `VehicleKit.luau`) | Light and medium commercial | **Approved 2026-12-18** (section 14). Static display at Commercial Motors (placed in version 58, unpainted until the masks) | section 14 | section 14 | 11–75 | 7 paint colours | Motor Row's spaces and doors | Paint masks saved (section 14) |
 | **Flatbed tow truck** (`GrindLineAssets.FlatbedTowTruck`, `VK.towTruck`) | Medium commercial | **Built 2026-12-18; your corrections made** (section 15), the cab without its fairing and the paint masks included (uploaded 2026-12-18). For Collision & Recovery's yard | 29.85 × 8.5 (9.5 with mirrors) × 8.25; deck 21 long, 4.05 up | as the box truck: wheelbase 19.94, turn 36.0 | 64 / 6 / 4 | 7 paint colours | section 15 | — |
@@ -156,7 +156,7 @@ starts from, so the family keeps one look.
 | Heavy-duty pickup | Light commercial | **1** | 21.5 × 8.0 (dual rear wheels) × 6.8 | 14.0, 24 | **built 2026-12-17** (section 14): a new crew-cab body shared with the utility truck, as the traffic pickup is a lifted off-road model | Commercial Motors |
 | Utility (service-body) truck | Light commercial | **1** | 21 × 8.0 × 7.5 | 13.5, 24 | **built 2026-12-17** (section 14): the heavy-duty pickup's cab with a service body | Commercial Motors, Auto Service |
 | Compact courier van | Light commercial | **1** and **2** | 17 × 7.0 × 7.0 | 11.0, 20 | **built 2026-12-17** (section 14): a new compact body, as the cargo van is too wide to shorten | Commercial Motors; Junction; Level 13 |
-| Refrigerated box truck | Medium commercial | **1** | 31.5 × 8.8 × as the corrected box truck | 19.94, 36 | **built 2026-12-17** (section 14): the box truck with a refrigeration unit above the cab, so its length stays 30.81 | Commercial Motors; Keystone Foods |
+| Refrigerated box truck | Medium commercial | **1** | 31.5 × 8.8 × as the corrected box truck | 19.94, 36 | **built 2026-12-17** (section 14): the box truck with a refrigeration unit above the cab, so its length stays 30.81 | Commercial Motors; Harvest Foods |
 | Liftgate box truck | Medium commercial | **1** (Commercial Motors may show it) and **3** | the box truck + a fold-under liftgate (about 1 longer) | 19.94, 36 | the box truck | deliveries where there is no dock (section 4) |
 | Flatbed (rollback) tow truck | Medium commercial | **1** (Collision & Recovery, 2 trucks) | 30 × 8.5 × 9.5, deck 21 long | 19, 36 | **built 2026-12-18; your corrections 2026-12-18** (section 15): the box truck's chassis, its cab without the roof fairing and a 21-long dark steel deck, 29.85 × 8.5 × 8.25 | towing and recovery |
 | Premium lifestyle pickup | Light commercial | 4 | 20.15 × 7.64 × 7.23 (as built) | 12.27, 22 | the lifted traffic pickup (kept for this, 2026-12-18) | later: a premium personal pickup (not set) |
@@ -434,7 +434,7 @@ business waits for your review of the one before, and nothing holds up construct
    - until the new models exist: the approved day cab and 28-ft pup in one truck lane, and the
      approved pickup at a car pump;
    - new: **the sleeper tractor and the 53-ft dry van**, for parked rigs: **approved 2026-12-17**
-     (section 12). Three display rigs (white, blue, and red with the Keystone Foods van) replace
+     (section 12). Three display rigs (white, blue, and red with the Harvest Foods van) replace
      the day cab stand-in, in lanes P1, P2 and P6 (the Motor Row session's Vehicles section). P3,
      P4, P5, P7 and both diesel lanes stay free for players: the lanes rigs can enter from both
      directions.
@@ -573,14 +573,14 @@ Row's construction. **This library is the source of every vehicle in The Grind L
 
 ## 12. The sleeper tractor and the 53-ft dry van (approved 2026-12-17)
 
-**Approved:** the sleeper tractor, the 53-ft dry van, the Keystone Foods livery and the seven paint
+**Approved:** the sleeper tractor, the 53-ft dry van, the Harvest Foods livery and the seven paint
 colours, as built and shown below. The black panels behind the sleeper and the fifth wheel's place
 are accepted as they are; no more cosmetic work is wanted on them now.
 
 **Pictures 16–20** in `captures/vehicle-library/`:
 - 16: the tractor's side (in green);
 - 17: both rigs beside the approved day cab rig and box truck;
-- 18: the Keystone Foods rig's side;
+- 18: the Harvest Foods rig's side;
 - 19: three of the paint colours;
 - 20: the rear.
 
@@ -607,7 +607,7 @@ are accepted as they are; no more cosmetic work is wanted on them now.
 | Turning | 36.4: the front axle at full lock, at the WB-67's angle (28.4°) | follows the tractor | truck-sim `sleeper53`: every Travel Center lane, as the WB-67 (below) |
 | Wheels | 6 parts: steer left and right, two drive axles (duals) left and right; 3.44 across | 4 parts (duals) | — |
 | Seat and coupling | `DriverSeat` attachment (left side, 6.4 up); `FifthWheel` (4.25 up) | `KingpinPoint` (4.25 up, 3 from the front) | coupled by them |
-| Colours and liveries | 7 paints: White, Silver, Charcoal, Red, Burgundy, Blue, Green (`VK.paint`) | plain white; a company livery is one lettering card and one painted band a side (`VK.livery`). The first is Keystone Foods | any tractor with any trailer |
+| Colours and liveries | 7 paints: White, Silver, Charcoal, Red, Burgundy, Blue, Green (`VK.paint`) | plain white; a company livery is one lettering card and one painted band a side (`VK.livery`). The first is Harvest Foods | any tractor with any trailer |
 | Use in the game | parked rigs at the Travel Center; Commercial Motors' display (a 13 × 29 space); later Class A work (not set) | the Travel Center; later freight routes (not set) | — |
 | Status | static display and parked prop; playable-ready; `Operational` false | the same | the same |
 
@@ -988,7 +988,7 @@ because the generator made a whole small truck instead of the unit.
 | Wheels | 4 parts: steer left and right (2.94 across), duals left and right (3.12) | the same |
 | Seat | `DriverSeat` (left side, 4.6 up) | the same |
 | Colours and liveries | the seven cab paints; the approved liveries' cards fit it as before | the same; the unit white with a blue badge |
-| Use in the game | Commercial Motors' display; deliveries later (not set) | Commercial Motors; refrigerated food deliveries later, such as Keystone Foods' fleet (not set) |
+| Use in the game | Commercial Motors' display; deliveries later (not set) | Commercial Motors; refrigerated food deliveries later, such as Harvest Foods' fleet (not set) |
 | Status | static display; playable-ready; `Operational` false | the same |
 | How it fits | as the approved truck: docks, the 14 × 16 shop doors (3.5 overhead), the 14 × 35 display space | the same |
 
@@ -1301,10 +1301,20 @@ They become `Sedan`, `SUV`, `ParkedSedan` and `ParkedSUV` through the build abov
 chosen ones are copied into `GrindLineAssets.VehicleSources` (done at the build); the rest are
 deleted once you approve the finished pair.
 
-**The localhost block (2026-12-19):** for a while Studio's assistant refused `localhost:34999`
-("not in the Assistant HTTP allowlist"), which the asset helper needs. It was allowed again before
-the build. If it's ever refused again, `VK.carPieces(VP, kind, gen, false)` builds a car without its
-mask: it stays white, with the colour asked for kept in `PaintWanted`, until the mask is added.
+**The localhost refusals (cause found 2026-12-19):** your setting for `localhost:34999` was in
+place all along, and nothing needs changing. From the session's own record of every helper call:
+- **In Edit on 2026-12-19,** the helper answered all day before and after. Only two calls were
+  refused ("not in the Assistant HTTP allowlist"), one minute apart. They came about half an hour
+  after Roblox began refusing uploads ("User is moderated"), and four minutes after the account was
+  cleared. Nothing was changed before the next calls worked again. So the refusal came from Studio
+  while the account came back, most likely, and it cleared by itself.
+- **By design, not a fault:**
+  - other ports (34996 to 34998, tried on 2026-12-17 and 18) aren't on the list;
+  - Play's server view never has the assistant's internet access ("Assistant HTTP permissions are
+    not configured"), so helper calls run in Edit only.
+- **If it's refused again:** wait a few minutes and try once more in Edit. If it's still refused,
+  `VK.carPieces(VP, kind, gen, false)` builds a car without its mask. It stays white, with the
+  colour asked for kept in `PaintWanted`, until the mask is added. You aren't asked to set it again.
 
 ### The build (2026-12-19, waiting for your approval)
 
