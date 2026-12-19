@@ -166,20 +166,23 @@ Every item below carries one of these labels:
 | Contacts with the new portraits | Gameplay, Dept 12 | **Blocked:** 7 of 11 uploaded; uploads paused (below) |
 | Gameplay's end-to-end test, then Julie's playtest | Gameplay, Julie | All of the above |
 
+### Approved by Julie, 2026-12-19 ("Approve all", as recommended)
+
+| Decision | Approved | Goes to |
+|---|---|---|
+| D4: the homes' type and district fields in `Config/Lifestyle` | As proposed | Residential, next Studio turn |
+| The Enterprise Center | The name "Westbridge Enterprise Center"; the turning circle at the boulevard's end; the future hotel's west wall at x 72; registration and licensing at the Center (site 25 keeps the business bank and co-working) | World |
+| A tester-only shortcut to start at Level 10 or 11 in Grind Line Test | Yes, never touching real progress; built with Level 11 | Gameplay |
+| Movement validation's timing | After the private playtests, before Level 11 goes public | Gameplay (later) |
+| Westbridge's four Maps places | As proposed; Brookhaven hidden until built | World, Dept 12 |
+| The Business District | Outer walls now, without waiting for Business Development | World |
+
+**Interior Design** started its session on 2026-12-19 (`local_2b6cfa43`): first, the swappable-interior
+standards agreed with Residential.
+
 ### Ready for Julie's decision now
 
-These came with recommendations and are only waiting on Julie:
-
-| Decision | Recommendation | Unblocks |
-|---|---|---|
-| D4: the homes' type and district fields | Approve as proposed | Residential's edit, ready to go in |
-| The Enterprise Center: its name, plus the turning circle, the hotel wall at x 72, and registration and licensing at the Center | Approve all three | World's Enterprise Center |
-| A tester-only shortcut to start at Level 10 or 11, never touching real progress | Yes | Testing Level 11 without the ~3-hour climb |
-| Movement validation's timing | After the private playtests, before Level 11 goes public | Planning only |
-| Westbridge's four Maps places | As proposed; Brookhaven hidden until built | Dept 12's Maps |
-| The Business District: outer walls now, or wait for Business Development | Outer walls now | World |
-
-Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
+Nothing is waiting. Coming when ready: the edge buffer (World's packet), the new sedan and SUV (T&L's pictures), the
 Brookhaven blueprint, Downtown's businesses, Marketing's ten launch decisions, and the final looks of
 Economy Motors, Auto Service, Junction and Town Hall.
 
