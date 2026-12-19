@@ -225,7 +225,10 @@ straight stair of 18 steps needs that much plus room at each end. So:
   - living, kitchen and dining are one room, 11 × 22, with the back door;
   - the den (11 × 13) and the bath and laundry (11 × 8.6) are across the hall.
 - **First floor:**
-  - Bedroom 1 (11 × 13), with a dressing room behind it, and the bathroom;
+  - Bedroom 1 (11 × 13) and the bathroom behind it (11 × 8.6, with two frosted windows). **The
+    approved dressing room is joined to the bathroom:** a door into it from Bedroom 1 left no place
+    for the double bed (8.2 wide, 11.5 long) that cleared both doors, and a door from the bathroom
+    left no wall for a full bath. For Julie to confirm;
   - Bedroom 2 (11 × 13) and the study (11 × 8.6).
 - **Three designs, three homes each,** each home its own colour (picture 31):
   - **Craftsman:** tapered columns on stone piers, a shingled gable with a window, a glazed door.

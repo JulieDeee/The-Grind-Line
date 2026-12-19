@@ -850,7 +850,7 @@ local TH1 = {
 			innerDoors = { { 12.5, 15.5, x = 5 } },
 			spots = {
 				{ 7.4, 1.2, 18, 4.8, name = "sofa" }, { 10.0, 10.3, 15.4, 11.9, name = "TV" }, { 10.7, 5.8, 14.7, 8.6, name = "table" },
-				{ 12.5, 20.4, 17.5, 24.1, name = "dining" }, { 1.0, 25.8, 8.6, 29, name = "kitchen" },
+				{ 12.6, 20.7, 17.6, 24.9, name = "dining" }, { 1.0, 25.8, 8.6, 29, name = "kitchen" }, { 8.0, 20.2, 11.0, 23.2, name = "fridge" },
 			},
 		},
 		{
@@ -905,13 +905,14 @@ local SH1 = {
 			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 6, 9, x = 19.8 }, { 14.6, 17.6, x = 19.8 } },
 			spots = {
 				{ 1.2, 1.6, 4.8, 12.2, name = "sofa" }, { 10.2, 3.0, 11.8, 10.0, name = "TV" }, { 5.6, 5.0, 8.6, 9.0, name = "table" },
-				{ 22.3, 1.2, 31, 13.9, name = "bed" }, { 3.5, 13.6, 9.5, 17.6, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
+				{ 22.3, 1.2, 31, 13.9, name = "bed" }, { 2.6, 12.8, 7.6, 16.6, name = "dining" }, { 1.0, 19.8, 7.4, 23, name = "kitchen" },
+				{ 9.0, 14.0, 12.0, 17.0, name = "fridge" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 12, 14, name = "Bedroom 1" }, { 1, 14.4, 5.2, 23, name = "Dressing", size = false }, { 5.6, 14.4, 12, 23, name = "Bathroom" },
+				{ 1, 1, 12, 14, name = "Bedroom 1" }, { 1, 14.4, 12, 23, name = "Bathroom" },
 				{ 12.4, 1, 19.6, 4.4, name = "Landing", size = false }, { 12.4, 4.4, 16, 17.4, kind = "stair", axis = "z" },
 				{ 16, 4.4, 19.6, 17.4, size = false }, { 12.4, 17.4, 19.6, 23, size = false },
 				{ 20, 1, 31, 14, name = "Bedroom 2" }, { 20, 14.4, 31, 23, name = "Study" },
@@ -920,7 +921,7 @@ local SH1 = {
 				{ 3, 10, wall = "front" }, { 14.5, 17.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 7, 10, wall = "back" }, { 22, 29, wall = "back" },
 				{ 4, 10, wall = "left" }, { 17, 20, wall = "left" }, { 4, 10, wall = "right" }, { 16, 20, wall = "right" },
 			},
-			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 1.3, 4.3, x = 19.8 }, { 17.6, 20.6, x = 12.2 }, { 14.6, 17.6, x = 19.8 }, { 1.6, 4.6, z = 14.2 } },
+			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 1.3, 4.3, x = 19.8 }, { 17.6, 20.6, x = 12.2 }, { 14.6, 17.6, x = 19.8 } },
 			spots = { { 1.0, 1.2, 9.7, 13.9, name = "bed" }, { 22.3, 1.2, 31, 13.9, name = "bed" }, { 21.0, 19.6, 28.0, 23, name = "desk" } },
 		},
 	},
@@ -940,7 +941,7 @@ local AP1 = {
 		{
 			title = "AP-1: one flat (block A, 37 × 37)",
 			rooms = {
-				{ 1, 1, 36, 15.6, name = "Living, kitchen and dining" }, { 14.4, 16, 36, 21.4, name = "Hall", size = false },
+				{ 1, 1, 36, 15.6, name = "Living, kitchen and dining", lz = 10.3 }, { 14.4, 16, 36, 21.4, name = "Hall", size = false },
 				{ 1, 16, 14, 36, name = "Bedroom 1", lz = 3.5 }, { 14.4, 21.8, 18.4, 26.0 },
 				{ 18.8, 21.8, 22.6, 26.9 }, { 14.4, 26.4, 22.6, 36, name = "Bathroom" }, { 23, 21.8, 36, 36, name = "Bedroom 2", lz = 10 },
 			},
@@ -953,8 +954,9 @@ local AP1 = {
 				{ 24, 36, z = 15.8, open = true }, { 16.9, 19.9, x = 14.2 }, { 15.0, 18.0, z = 21.6 }, { 19.2, 22.2, z = 21.6 }, { 23.6, 26.6, z = 21.6 },
 			},
 			spots = {
-				{ 2.4, 10.4, 13.0, 15.6, name = "sofa" }, { 24.0, 5.5, 29.0, 10.5, name = "dining" }, { 33.4, 2.0, 36.0, 15.0, name = "kitchen" },
-				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 23.4, 18.4, 26.0, name = "laundry" },
+				{ 1.6, 1.2, 12.2, 4.8, name = "sofa" }, { 4.9, 6.2, 8.9, 9.0, name = "table" }, { 4.2, 14.0, 9.6, 15.6, name = "TV" },
+				{ 24.0, 5.5, 29.0, 10.5, name = "dining" }, { 32.8, 2.0, 36.0, 15.0, name = "kitchen" },
+				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 22.8, 18.4, 26.0, name = "laundry" },
 			},
 		},
 	},
@@ -967,7 +969,7 @@ local AP2 = {
 		{
 			title = "AP-2: one flat (block B, 36 × 42)",
 			rooms = {
-				{ 1, 1, 35, 16.6, name = "Living, kitchen and dining" }, { 14.4, 17, 35, 22.4, name = "Hall", size = false },
+				{ 1, 1, 35, 16.6, name = "Living, kitchen and dining", lz = 10.3 }, { 14.4, 17, 35, 22.4, name = "Hall", size = false },
 				{ 1, 17, 14, 41, name = "Bedroom 1", lz = 5 }, { 14.4, 22.8, 18.4, 27.0 },
 				{ 18.8, 22.8, 22.6, 27.9 }, { 14.4, 27.4, 22.6, 41, name = "Bathroom" }, { 23, 22.8, 35, 41, name = "Bedroom 2", lz = 15 },
 			},
@@ -980,8 +982,9 @@ local AP2 = {
 				{ 24, 35, z = 16.8, open = true }, { 17.9, 20.9, x = 14.2 }, { 15.0, 18.0, z = 22.6 }, { 19.2, 22.2, z = 22.6 }, { 23.4, 26.4, z = 22.6 },
 			},
 			spots = {
-				{ 2.4, 11.4, 13.0, 16.6, name = "sofa" }, { 23.0, 5.5, 28.0, 10.5, name = "dining" }, { 32.4, 2.0, 35.0, 16.0, name = "kitchen" },
-				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 24.4, 18.4, 27.0, name = "laundry" },
+				{ 1.6, 1.2, 12.2, 4.8, name = "sofa" }, { 4.9, 6.6, 8.9, 9.4, name = "table" }, { 4.2, 15.0, 9.6, 16.6, name = "TV" },
+				{ 23.0, 5.5, 28.0, 10.5, name = "dining" }, { 31.8, 2.0, 35.0, 16.0, name = "kitchen" },
+				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 23.8, 18.4, 27.0, name = "laundry" },
 			},
 		},
 	},

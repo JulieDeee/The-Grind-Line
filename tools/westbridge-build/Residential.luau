@@ -510,7 +510,8 @@ end
 -- hall's right (lx 16.2-19.6) to two steps up to a landing across the back of the hall (lz 19.4-23);
 -- the main flight up the hall's left, back towards the front, to a landing over the front door;
 -- upstairs a gallery beside the stairwell. Left: living, kitchen and dining, one room. Right: the
--- den, and the bath and laundry. Upstairs: Bedroom 1 with a dressing room behind it, the bathroom,
+-- den, and the bath and laundry. Upstairs: Bedroom 1, the bathroom behind it (11 x 8.6: the dressing
+-- room joined to it, since with its door no place for the double bed cleared both doors),
 -- Bedroom 2, the study.
 --
 -- Each home is built square to the world, its front facing -Z, round its own middle, and then
@@ -574,7 +575,7 @@ SH.WINDOWS = {
 	{ "left", 3.0, 9.0, 2.0, 5.4, 1, "Living", 2 },
 	{ "left", 15.0, 19.0, 2.0, 5.4, 1, "Living", 3 },
 	{ "left", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom1", 2 },
-	{ "left", 17.0, 20.0, 3.0, 4.4, 2, "Dressing", 1 },
+	{ "left", 17.0, 20.0, 3.0, 4.4, 2, "Bathroom", 2, frosted = true },
 	{ "right", 4.0, 10.0, 2.0, 5.4, 1, "Den", 2 },
 	{ "right", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom2", 2 },
 	{ "right", 16.0, 20.0, 2.4, 5.6, 2, "Study", 2 },
@@ -903,8 +904,7 @@ local function smallHome(parent, n)
 	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F1, CEIL, { dop(1.3, F1), dop(14.6, F1) }, Look.plaster)
 	h.rect(inner, "Partition", HL[4], SP[1], W - WL, SP[2], F0, low, Look.plaster)
 	h.rect(inner, "Partition", HL[4], SP[1], W - WL, SP[2], F1, CEIL, Look.plaster)
-	wall(h, inner, "Partition", "x", WL, HL[1], SP[1], SP[2], F1, CEIL, { dop(1.6, F1) }, Look.plaster)
-	h.rect(inner, "Partition", 5.2, SP[2], 5.6, D - WL, F1, CEIL, Look.plaster)
+	h.rect(inner, "Partition", WL, SP[1], HL[1], SP[2], F1, CEIL, Look.plaster)
 	h.rect(inner, "CorridorWall", LN[1], 5.4, LN[2], 19.4, F0, low, Look.plaster)
 	-- the doorways: { the partition's face, the opening's middle (lz), the room's way, the floor,
 	-- the way the open leaf folds (nil: the cased opening into the living room) }
@@ -916,8 +916,6 @@ local function smallHome(parent, n)
 		local f = h.face(q[1], q[2], q[3], q[4])
 		roomDoor(inner, f, RD.w, RD.h, HL[2] - HL[1], if q[5] then hingeTowards(f, q[5]) else nil)
 	end
-	local fDress = h.face(3.1, SP[2], h.back, F1) -- Bedroom 1 to its dressing room
-	roomDoor(inner, fDress, RD.w, RD.h, SP[2] - SP[1], hingeTowards(fDress, -h.right))
 
 	-- the stair: two steps up the corridor to the landing across the back of the hall, the main flight
 	-- up the hall's left to the front landing; upstairs a glass guard along the gallery and across
@@ -1765,7 +1763,7 @@ local function checkSmallHome(out)
 			{ "landing to the gallery", P(14, 2.6), P(17.9, 12) },
 			{ "gallery to the study", P(17.9, 8), P(26, 19) },
 			{ "gallery to the bathroom", P(17.9, 12), P(9, 19) },
-			{ "Bedroom 1 to the dressing room", P(6, 10), P(3, 19) },
+			{ "bathroom, its door to the side window", P(10, 19), P(2.5, 18.5) },
 		},
 	}
 	for s, y in { SH.F0, SH.F1 } do
