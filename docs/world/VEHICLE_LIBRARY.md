@@ -1198,7 +1198,7 @@ every site again before any swap if a size changes):
 
    Each candidate is limited to about 12,000 triangles (the stand-ins have 13,200 to 13,700). At
    least three visually distinct sedans and three SUVs go to you, as pictures from the same views,
-   beside the stand-ins. **You choose.**
+   beside the stand-ins. **You choose.** They're labelled **Sedan A, B and C** and **SUV A, B and C**.
 2. **Scaled to size:** one scale for the whole car (nothing stretched), the largest that stays
    within the sizes above.
 3. **The pieces, in `GrindLineAssets.VehicleParts`:**
@@ -1236,6 +1236,9 @@ every site again before any swap if a size changes):
 
 **Expected saving** (to be measured): a sedan or SUV of about 10 parts and 6 to 10 draw calls,
 against 39 to 47 for the stand-ins. Motor Row has 31 of them, and Premier 8 more.
+
+**Approved 2026-12-19:** this plan, with no further requirements. Once these two cars are
+finished and optimized, the same process becomes the standard for future vehicles.
 
 **When:** after the Grind Line Test publication (Studio is held until it's done; this slot is
 first in the queue after it). This is the vehicle library's own work, apart from the Westbridge
