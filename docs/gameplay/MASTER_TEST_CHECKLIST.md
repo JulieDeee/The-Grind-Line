@@ -54,7 +54,7 @@ separately from Levels 11 and 12. The check is in
   save, a resend, two at once, and leaving partway. They go into Studio at Gameplay's next turn.
 - **Not resolved until the Studio rows pass, then yours.** No publication is authorized by it.
 
-## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; the 2-player run and your phone are left
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio; only the 2-player run and your phone are left
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
@@ -92,23 +92,22 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   reported.
 - **Not resolved until the Studio retest passes** (your direction). Every one-player Studio row
   now passes or is explained, on the desktop and the phone emulator, as an existing player with
-  the player's attributes full. Still to run:
-  - **in Studio:** a short recheck once T&L's guard for the screen's own `DrivingRole` write
-    (78b515c, finding 3) is in Studio: getting in and out, the full-attributes test, and a call
-    while driving. Then the 2-player run (M1–M8). You press Start, and T&L drives both players;
+  the player's attributes full. That includes the recheck after the last two driving fixes (T&L,
+  2026-12-19 late). Still to run:
+  - **in Studio:** the 2-player run (M1–M8). Studio is held for it. You press Start, and T&L drives
+    both players; Executive Development has your steps;
   - **on your phone,** after you publish: real touch (H1–H5, and U4, which needs two fingers),
     rejoining on your real save (R3–R5, I2), and a job with a Professional tool (O3).
 
   Then it's resolved.
 - **Three small findings from the retest** (details in the retest):
-  - getting into the pickup from the bike sends the bike back to the Garage when there's no safe
-    spot (as intended), but you aren't told. You approved the message, and T&L adds it in its next
-    turn;
-  - testers only: on an iPhone in landscape, "Test saves" covers the drive Reset button. Gameplay
-    has fixed it (hidden while you're in a vehicle). It's in Studio, waiting for the next save. It's
-    rechecked on the emulator in a real seat, with the driving recheck.
-  - QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
-    T&L now sets it last, in a pcall (78b515c, on main), and it's rechecked in Studio first.
+  - ✅ getting into the pickup from the bike now tells you when the bike goes back to the Garage
+    (you approved it; T&L, c575e8d, in Studio, rechecked on the emulator);
+  - testers only: on an iPhone in landscape, "Test saves" covered the drive Reset button. Gameplay
+    has fixed it (hidden while you're in a vehicle), in Studio. A look in a real seat is still to
+    do, in the 2-player run or on your phone;
+  - ✅ QA's own finding: the screen set `DrivingRole` before turning on the controls, unguarded.
+    T&L now sets it last, in a pcall (78b515c, in Studio, rechecked).
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
@@ -135,7 +134,8 @@ one saved in the place is removed when the game loads.
 All of an instance's attributes together may also hold only 1,024 bytes, about each name plus its
 value plus 10. Past that, Roblox refuses any new one (found by T&L, 2026-12-19; it's what broke
 getting into the pickup). A player with a well-used save is already near it. A refused write in
-the middle of a step stops that step there.
+the middle of a step stops that step there. Only the server applies it: a screen's own copy of the
+Player took 200 attributes in T&L's test (2026-12-19 late), so L3 shows in the Server log.
 
 Every playtest from now on checks all three:
 

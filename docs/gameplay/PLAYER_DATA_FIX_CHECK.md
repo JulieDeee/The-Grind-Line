@@ -83,7 +83,7 @@ confirms a Roblox purchase prompt, in Studio or on a phone.
    local p = game.Players:GetPlayers()[1]
    local n = 0
    while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
-   print("QA fill (server): a new attribute was refused after", n)
+   print(if n < 60 then `QA fill (server): refused after {n} more` else "QA fill (server): no refusal by 60")
    ```
    - With the fix, a well-used save (`"xp=4000 full"`) has 19 Player attributes: about 430 bytes by
      Roblox's own count (486 by the budget's estimate), so about 600 bytes are free (Gameplay, in

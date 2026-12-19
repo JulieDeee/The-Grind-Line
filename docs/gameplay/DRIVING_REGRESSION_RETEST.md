@@ -1,14 +1,15 @@
 # Driving regression: can't get out, no gas or brake (2026-12-19)
 
 **Status: ❌ OPEN: the cause is found and fixed in Studio, and every one-player Studio row passes
-or is explained** (as an existing player, with the player's attributes full). Still to run:
-- in Studio: a short recheck once T&L's guard for the screen's own write (78b515c) is in Studio,
-  and the 2-player run (M1–M8). You press Start, and T&L drives both players;
+or is explained** (as an existing player, with the player's attributes full), including the
+recheck after the last two driving fixes (T&L, Slot 1a, 2026-12-19 late). Still to run:
+- in Studio: the 2-player run (M1–M8). Studio is held for it. You press Start, and T&L drives both
+  players; Executive Development has your steps;
 - your phone, once you publish the fix: real touch (H1–H5 and U4), rejoining on your real save
   (R3–R5, I2), a job with a Professional tool (O3), and the rows marked "all".
 
-Three small findings came out of the retest. Only the third changed the driving code, and it
-gets its Studio recheck first (see "Findings" below).
+Three small findings came out of the retest. Two are fixed and rechecked in Studio; the third is
+in Studio and waits for a look in a real seat (see "Findings" below).
 
 T&L's fix is 32f3b1f, plus 51598f9 for a second, older bug. Neither is published yet. Found by you
 in a playtest on 2026-12-19. It isn't yet known whether that was on your phone (Grind Line Test
@@ -103,6 +104,9 @@ version 87) or in Studio, so this retest covers both.
      - the testers' "Test saves" button stays on screen (finding 2's fix uses it too).
 
      None of them stops you driving.
+   - **Rechecked in Studio (Slot 1a):** the screen's own copy of the Player never refused, even at
+     200 attributes (about 7,000 bytes). Only the server applies the 1,024-byte limit, so this
+     write couldn't have failed. The guard costs nothing and stays.
 
 ## What the retest covers (your list, 2026-12-19 late)
 
@@ -187,14 +191,14 @@ version 87) or in Studio, so this retest covers both.
      local p = game.Players:GetPlayers()[1]
      local n = 0
      while n < 60 and pcall(p.SetAttribute, p, "QAFill" .. n, "xxxxxxxxxx") do n += 1 end
-     print("QA fill (server): a new attribute was refused after", n)
+     print(if n < 60 then `QA fill (server): refused after {n} more` else "QA fill (server): no refusal by 60")
      ```
    - Then on the screen (the Client view's command bar):
      ```lua
      local p = game.Players.LocalPlayer
      local n = 0
      while n < 60 and pcall(p.SetAttribute, p, "QAFillC" .. n, "xxxxxxxxxx") do n += 1 end
-     print("QA fill (screen): a new attribute was refused after", n)
+     print(if n < 60 then `QA fill (screen): refused after {n} more` else "QA fill (screen): no refusal by 60")
      ```
    - The cap of 60 (about 1,700 bytes) keeps each loop from running for ever. If one reaches 60,
      that side doesn't apply the limit: note it.
@@ -353,10 +357,10 @@ real phone.
 
 | Group | Desktop | Emulator | 2 players | Phone (Grind Line Test, version …) | Notes |
 |---|---|---|---|---|---|
-| S1–S2, O1–O4 Ownership | ✅ S1, S2, O1, O2, O4; O3 partly | – (desktop stands) | ⏳ | ⏳ | **S2:** every row played with the attributes full. The screen's own `DrivingRole` write went through each time (the controls came up), so the screen didn't refuse it. The screen-side fill in step 9 wasn't run separately. **O:** the bike kept its basket and panniers (capacity 4) through riding, getting in, resetting and riding again; the outfit stayed at 7 pieces. **O3:** the Professional tools stayed equipped after driving; doing a job with one is for the phone run |
+| S1–S2, O1–O4 Ownership | ✅ S1, S2, O1, O2, O4; O3 partly | – (desktop stands) | ⏳ | ⏳ | **S2:** every row played with the attributes full. The screen's own `DrivingRole` write went through each time (the controls came up), so the screen didn't refuse it. In Slot 1a, after 78b515c, both sides were filled: the server refused after 21 more, and the screen's copy never refused (200 attributes). Everything still worked. **O:** the bike kept its basket and panniers (capacity 4) through riding, getting in, resetting and riding again; the outfit stayed at 7 pieces. **O3:** the Professional tools stayed equipped after driving; doing a job with one is for the phone run |
 | B1–B6 The bicycle | ✅ | – (rode and got off on the first run) | ⏳ | ⏳ | Get off: parked upright on the ground. Bring here: parked 5 studs away, on the ground. B6: "Get out of the vehicle first" |
 | P1–P6 The pickup | ✅ | ✅ P1–P5 | ⏳ | ⏳ | The old pickup went when a new one spawned, and getting into the new one worked. Sites: Maplewood, LoopWest, the Boulevard. **P6:** parking and clearing work, and an obstacle can be driven by its owner, as the panel was built (the row is corrected) |
-| E1–E7 In and out | ✅ | ✅ E1–E6 | ⏳ | ⏳ | E1 failed before the fix, on this save, and passed after. E6: stopped and out within 1 s. E7: at −12 and −4.8, nothing left held. **E2 on the emulator:** the bike went back to the Garage, because the road beside the door isn't a safe spot (Q-T6, as intended). But the message saying so is dropped (finding 1) |
+| E1–E7 In and out | ✅ | ✅ E1–E6 | ⏳ | ⏳ | E1 failed before the fix, on this save, and passed after. Slot 1a: E1 and E3 again on both, and E2 twice on the emulator, with the Garage message (finding 1). E6: stopped and out within 1 s. E7: at −12 and −4.8, nothing left held. **E2 on the emulator:** the bike went back to the Garage, because the road beside the door isn't a safe spot (Q-T6, as intended). But the message saying so is dropped (finding 1) |
 | C1–C6 Driving | ✅ C2–C6 | ✅ C1, C3–C5 | ⏳ | ⏳ (C1 with a screenshot) | Pulled away to 43 studs/s; braked to a stop in a straight line; reversed at 12; out of reverse with Gas, smoothly. C6: H, L, Q, E, X and R. **C1 for testers:** "Test saves" covers the drive Reset button on the iPhone in landscape (finding 2) |
 | U1–U7 Unexpected steering | ✅ U1–U3, U6, U7 | ✅ U5 | ⏳ | ⏳ (with U4) | U1: straight, 0.5° in 1.2 s. U2: no spin or snap, upright 0.994 or more. U3: no jump. U6: at 50 studs/s over three curbs and two junctions, the heading moved 0.33° at most and it drifted 0.46 studs. U7: corrections 0, server stops 0, control fixes 0, stalls 4 at 6 fps. U5: the heading never moved. U4 needs two fingers: phone only |
 | F1–F5 The phone | ✅ | – (desktop stands; the phone run checks the strip on a phone screen) | ⏳ | ⏳ | F3: no change to money. F4: the phone opened with P mid-drive and closed, and the controls still worked |
@@ -367,25 +371,31 @@ real phone.
 | I1–I3 Your save | ✅ I1; I3 ✅ for driving | ✅ I1 | ⏳ | ⏳ | I1, at the end of the third run: Level 10, $5,000, 1,345 XP, 0 stars, the same 13 items owned and 14 equipped, 7 pieces worn, and the bike still fitted. Studio never touched your save. **I3:** no driving errors. But Inventory's `Equip_` writes are refused at the limit (master checklist L3), which is tracked there with Executive Development for every department. This regression doesn't wait on it |
 
 **Next in Studio:**
-1. **Once T&L's 78b515c is in Studio** (T&L checks disk = Studio), a short recheck as the
-   existing player. 78b515c changed how the controls start, so this one recheck is required:
-   - E1 and E3 on the desktop and the emulator: get in by walking up and by the prompt, drive, get
-     out;
-   - S2 with the screen side filled too (before the retest, step 9);
-   - F1 and F2: a call while driving;
-   - finding 2's recheck, in the same seat on the emulator (iPhone, landscape): no Test saves
-     button while seated, so Reset can be tapped; the button back after getting out.
+1. ✅ **The recheck after 78b515c and c575e8d** (T&L, Slot 1a, 2026-12-19 late; Studio = disk for
+   both; 315 tests pass), as the existing player:
+   - **Desktop:** E1 and E3 pass. **S2** passes with both sides full: the server took 21 more
+     attributes before refusing, and the screen's copy never refused (200 attributes, about
+     7,000 bytes). Getting in, driving, getting out, and the bike on and off all worked, with no
+     warnings of either kind. **F1:** the call rang as the strip within about a second, with the
+     phone closed and the controls on. **F2:** Answer was accepted, the pin and trail came up, and
+     it still drove.
+   - **Emulator, by touch:** E1 and E3 pass. **E2 passes twice:** on the Boulevard the bike
+     parked on the median's edge (no message due, none shown); on the skills pad, all asphalt, it
+     went to the Garage with "No room to park here: it's back in the Garage", still fitted.
+   - **I1:** unchanged on both runs. **Logs:** no driving, bike or attribute warnings or errors.
+   - **Not reported:** finding 2's look in a real seat (no Test saves button while seated). It
+     can be done in the 2-player run or on your phone.
 2. **The 2-player run (M1–M8).** You press Start (Test → Clients and Servers, 2 players), and T&L
-   drives both. It can run in the same turn as step 1.
+   drives both.
 
-After both, it's "fixed in Studio, waiting for the phone".
+After it, it's "fixed in Studio, waiting for the phone".
 
 ## Findings from the retest
 
 | # | Finding | Owner | Status |
 |---|---|---|---|
-| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ⏳ Approved by you (2026-12-19, late). T&L adds it in its next turn and re-runs E2 on the emulator in the same turn: the message shows when the bike goes back to the Garage |
-| 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | Fixed on main (78b515c; QA read it), not yet in Studio. Rechecked by "Next in Studio", step 1 |
+| 1 | When you get into the pickup from the bike and there's no safe spot beside you, the bike goes back to the Garage (Q-T6, as intended), but the "back in the Garage" message is dropped at that moment, so you aren't told where it went. The safe-parking rule came with Q-T6 (version 87); the message itself is older | T&L | ✅ Approved by you (2026-12-19, late). Fixed in Studio (c575e8d; QA read it): getting in from the bike passes on the bike's message. E2 passed twice on the emulator, with "No room to park here: it's back in the Garage" where nowhere was safe |
+| 3 | The screen set `DrivingRole` before turning on the controls, unguarded: on a fuller save it could have left a driver with no controls, like the main bug (QA's code read) | T&L | ✅ Fixed in Studio (78b515c; QA read it) and rechecked ("Next in Studio", step 1). The screen's copy turned out never to apply the limit, so this write couldn't have failed; the guard stays as insurance |
 | 2 | Testers only: on an iPhone in landscape, the "Test saves" button covers the drive controls' Reset button | Gameplay | **In Studio** (Gameplay, 2026-12-19 late: TesterController, blob a33651d21f75; on main in 91c0d94; QA read it), waiting for Executive Development's next save. Gameplay checked it in Play by setting DrivingRole by hand, not in a real seat. While you're in a vehicle, as driver or passenger, the button and its panel hide; they come back when you get out, with the panel closed. **Recheck on the emulator once it's in Studio:** (a) open the Test saves panel, then get into the pickup: the panel closes, no button shows, and Reset can be tapped; (b) get out: the button is back and the panel stays closed; (c) the bike doesn't hide it, by design, so check the button covers nothing you need while riding. ⏳ |
 
 Write the failing row's number and what happened in Notes.
