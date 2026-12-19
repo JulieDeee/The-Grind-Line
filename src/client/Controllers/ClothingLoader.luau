@@ -286,8 +286,8 @@ function ClothingLoader.Start()
 					loading = true
 				end
 			end
-			if not loading and #failed == 0 then
-				break
+			if not loading and (#failed == 0 or retries >= 4) then
+				break -- all in, or tried enough: the rest stays off rather than holding everyone up
 			end
 			if not loading and retries < 4 then
 				retries += 1
