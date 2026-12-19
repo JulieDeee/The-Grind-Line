@@ -9893,6 +9893,29 @@ test("driving: full lock runs the front axle on the model's turning circle (as t
 	near(select(2, Chassis.circles(PICKUP)), 21.43, "pickup rear axle circle", 0.01)
 end)
 
+-- (2026-12-19, Julie's report: couldn't get out, the pedals did nothing) "Get out" holds the stop
+-- pedal until the vehicle has stopped. In reverse that pedal is the gas: holding the brake there drove
+-- it backwards at full reverse speed for good.
+test("driving: Get out stops it in either gear, reversing too", function()
+	local function stopsFrom(gear: Chassis.Gear, speed: number): (number, Chassis.Gear)
+		local s = { speed = speed, steer = 0, gear = gear, held = 0, gas = 0, brake = 0 }
+		for i = 1, 60 * 8 do
+			local gas, brake = Chassis.stopping(s)
+			Chassis.step(PICKUP, s, { gas = gas, brake = brake, steer = 0 }, 1 / 60)
+			if math.abs(s.speed) < 1 then
+				return i / 60, s.gear
+			end
+		end
+		return math.huge, s.gear
+	end
+	local backT, backGear = stopsFrom("Reverse", -PICKUP.reverseSpeed)
+	eq(backT < 3, true, `stops from full reverse within 3 s (took {backT})`)
+	eq(backGear, "Reverse", "still in reverse when it stops: it never pulls away forward")
+	local fwdT = stopsFrom("Drive", PICKUP.topSpeed)
+	eq(fwdT < 8, true, `stops from top speed within 8 s (took {fwdT})`)
+	eq(select(2, Chassis.stopping({ speed = 0, steer = 0, gear = "Drive", held = 0 })), 1, "the brake in drive, as before")
+end)
+
 test("driving: steering eases in, settles, comes back smoothly when let go", function()
 	local s = Chassis.new()
 	Chassis.step(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, 1 / 60)

@@ -199,6 +199,17 @@ function Chassis.step(h: Handling, s: State, input: Input, dt: number): State
 	return s
 end
 
+-- The pedals that bring it to a stop in the gear it's in (gas, brake): "Get out" holds these until it
+-- has stopped. In reverse the pedals swap over (above), so there the stop pedal is the gas. (Fixed
+-- 2026-12-19: holding the brake in reverse drove it backwards at full reverse speed for good, so it
+-- never stopped and the driver couldn't get out.)
+function Chassis.stopping(s: State): (number, number)
+	if s.gear == "Reverse" then
+		return 1, 0
+	end
+	return 0, 1
+end
+
 -- The front wheels' angle (radians, + right).
 function Chassis.angle(h: Handling, s: State): number
 	return s.steer * Chassis.maxAngle(h)

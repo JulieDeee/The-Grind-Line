@@ -908,7 +908,8 @@ local function drive(b: Body, dt: number)
 		touch = touchScreen,
 	}
 	if exiting then
-		input.gas, input.brake = 0, 1
+		-- (2026-12-19) the stop pedal for the gear it's in: in reverse that's the gas
+		input.gas, input.brake = Chassis.stopping(state)
 	end
 	-- gently brake for a person or a bike right in front, at low speed
 	local now = os.clock()
