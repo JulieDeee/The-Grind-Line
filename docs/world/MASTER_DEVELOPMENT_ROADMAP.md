@@ -466,6 +466,21 @@ The record of what happened:
 **Interior Design** started its session on 2026-12-19 (`local_2b6cfa43`): first, the swappable-interior
 standards agreed with Residential.
 
+### URGENT: the driving test regression (Julie, 2026-12-19)
+
+In Julie's latest playtest, she couldn't get out of the vehicle, and the gas and brake controls were missing.
+- **Who:** T&L and QA investigate jointly, with T&L leading. T&L takes the next Studio turn, ahead of the queue.
+- **First suspect** (not a diagnosis): a3cc09c, T&L's bike fix (Q-T6, in version 87), which changed seat occupancy in `VehicleController`, `DrivingService` and `VehicleService`. Gameplay's Studio-only changes since version 87 are checked too.
+- **Julie's checks:**
+  - getting in and out;
+  - the phone's gas, brake and steering;
+  - normal driving outside the test;
+  - finishing, cancelling and restarting the test;
+  - phone and desktop;
+  - licence progression and player data.
+- **The fix:** restore what worked, with no unnecessary changes to the driving.
+- **Not resolved until it's retested in Studio.**
+
 ### Top priority: clothing fails on Julie's phone (Part R failed, 2026-12-19)
 
 - **What Julie saw in version 86, on her phone:**
@@ -559,7 +574,7 @@ the office windows (they're architecture).
 | **A** | A single ear of wheat, 1.1 × 2.9 | 42 | **A**: clearest at sign distance, cleanest beside the serif letters, lightest |
 | **B** | A sheaf of three tied ears, 2.6 × 2.9 (about the keystone's size) | 144 | |
 
-Nothing changes in Studio until Julie picks. World then builds it at its next Studio turn.
+**Julie chose A, the single ear of wheat (2026-12-19).** World builds it at its next Studio turn, with the sign renames.
 
 **Coming to Julie when ready (nothing to decide yet):**
 - **The Enterprise Center,** for visual review (World).
