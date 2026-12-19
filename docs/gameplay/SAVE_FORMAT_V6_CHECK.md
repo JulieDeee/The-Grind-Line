@@ -91,9 +91,8 @@ tested only on Grind Line Test (Part C).
    - **Good:** still version 6, `UnleveledXP` the same, and cash, items and XP unchanged.
    - Stopping and playing again starts a new save, so it checks nothing here. Repeated joins and
      shutdowns (S4, S5) are tested on Grind Line Test, in Part C.
-4. **The tester saves, in the same play.** Open the testers' shortcut (a test save at Level 10, then
-   at Level 11), then go back to your own save.
-   - **Good:** the play's own save is untouched by the test saves, and they're untouched by it.
+4. **The tester saves: not in Studio.** They're kept in their own DataStore, and switching rejoins
+   you. Neither works in Studio with API access off. They're checked on Grind Line Test, in C9.
 5. **A forced load failure (S2).** If Gameplay has a Studio-only switch that makes the load fail
    (the scooter plan's C14 asks for one), use it.
    - **Good:** you're sent out with "We couldn't load your Grind Line save. Your progress is safe",
@@ -133,6 +132,7 @@ test on this build):
 | C6 | Join on a second device (a computer) while you're in on the phone | The phone says "Your save was opened on another server". Nothing is doubled on either device | S2, S4, S5 |
 | C7 | A fresh save: a second account joining for the first time (your son's, or a new one) | It starts at version 6 at Level 1, with nothing set aside | S1 |
 | C8 | The log checks (master checklist L1 and L2), and the server log for "Refusing to use data" or "DataStore error" | None of those lines | S2 |
+| C9 | Open the testers' shortcut: a test save at Level 10, then one at Level 11. Then go back to your own save | Each test save opens at its level. Your own save is just as you wrote it down, and the test saves are untouched by it | S3, S4 |
 
 ## Part D: the recovery procedure (written before publishing)
 
@@ -167,7 +167,7 @@ check before it's approved.
 | # | Where (Lune, Studio, or phone and build) | Result | Notes |
 |---|---|---|---|
 | A1–A9 | Lune | | |
-| B1–B5 | Studio, a version 5 save made in the play | | |
-| C1–C8 | Phone, Grind Line Test version … | | |
+| B1–B3, B5 | Studio, a version 5 save made in the play (B4 is C9) | | |
+| C1–C9 | Phone, Grind Line Test version … | | |
 | D | Recovery rehearsed on a save that's no player's own (Grind Line Test) | | |
 | E | Rollback decision | | |
