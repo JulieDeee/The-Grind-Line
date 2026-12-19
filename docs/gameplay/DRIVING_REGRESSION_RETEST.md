@@ -1,7 +1,33 @@
 # Driving regression: can't get out, no gas or brake (2026-12-19)
 
-**Status: ❌ OPEN.** Found by you in a playtest on 2026-12-19. It isn't yet known whether that was
-on your phone (Grind Line Test version 87) or in Studio, so this retest covers both.
+**Status: ❌ OPEN: the cause is found and fixed in Studio, and the core Studio rows pass. The rest
+of the Studio rows, and your phone, are still to run** (T&L, 51598f9, 2026-12-19; not yet
+published). Found by you in a playtest on 2026-12-19. It isn't yet known whether that was on your
+phone (Grind Line Test version 87) or in Studio, so this retest covers both.
+
+## The cause and the fix (T&L, 51598f9; QA read the change)
+
+- **The cause: "Get out" pressed while reversing.** Getting out holds the stop pedal until the
+  pickup has stopped, then gets you out. It always held the brake. In reverse the brake is the
+  reverse pedal, so the pickup reversed at full reverse speed for good. Then:
+  - it never stopped, so you never got out;
+  - while getting out holds the pedal, your own Gas and Brake are ignored.
+- **T&L reproduced it in Studio before the fix:** reversing, then F. The pickup held reverse for
+  6 seconds and more, and Gas did nothing.
+- **Not new in version 87.** It's been in the code since the pickup first drove (M1, d0d254e,
+  2026-12-18), and only shows when Get out is pressed while backing up.
+- **The fix:** getting out holds the pedal that stops it in the gear it's in (the gas in reverse,
+  the brake in drive). That's one line in DrivingController and a small function in Chassis.
+  - QA checked that the gear only changes after a held stop, so getting out fires first.
+  - There's a new test: from full reverse it stops in under 3 seconds, still in reverse. 313 tests
+    pass, including the pickup's locked handling test.
+  - Nothing else changed: no handling, controls, seats or panel.
+- **QA's two suspects below are ruled out** by T&L in Studio. `[Driving] … in seat 1` printed after
+  every get-in, and at join there was no DrivingController error, with DrivingInputs present.
+- **Still open: whether your Gas and Brake were literally not on screen.** If so, that isn't
+  reproduced. They show in Studio's phone emulator, but only when Roblox reports touch as your
+  main input; a keyboard or controller connected to the phone hides them (since M1). A screenshot
+  from your next phone test settles it (row C1).
 - **Transportation & Logistics leads the fix.** QA wrote this retest and records the results.
 - **Nothing here is marked resolved until the Studio retest passes** (your direction): on a
   desktop, in Studio's phone emulator, and on Studio's 2-player local server. Then your phone, on
@@ -16,7 +42,7 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
 - you can't get out of the vehicle;
 - when you try to drive, the gas and brake controls are missing.
 
-## What QA found in the code (read only, 2026-12-19)
+## What QA found in the code (read only, 2026-12-19; both suspects since ruled out)
 
 1. **What changed since version 86.** Only one change in version 87 touches a driving file: the
    bike fix, Q-T6 (a3cc09c). The later changes Studio has (the Studio save copy, the level cap, the
@@ -51,7 +77,7 @@ on your phone (Grind Line Test version 87) or in Studio, so this retest covers b
 |---|---|
 | The bicycle and the pickup | B1–B6 (the bike), P1–P6 (the pickup) |
 | Spawning and retrieval | B1, B2, B5 (the Garage's Ride here, Bring here, Store and Retrieve); P1–P5 (the Drive test panel) |
-| Getting in and out | E1–E5 |
+| Getting in and out | E1–E7 (E6 and E7: the cause) |
 | Steering, acceleration, braking and reversing | C1–C6 |
 | Unexpected steering and sudden direction changes | U1–U7 |
 | Driving while using the phone | F1–F5 |
@@ -167,12 +193,14 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | E3 | all | Stopped: tap **Get out** (desktop: F) | You're standing beside the door on clear ground, the controls are gone, and jumping works again. On a touch screen the thumbstick is back; the camera follows you again |
 | E4 | all | Moving slowly: tap Get out | The pickup comes to a stop, then you're out, as before |
 | E5 | all | Get back in, then out again, five times | The same every time, with nothing left behind: no stuck seat, no duplicate controls |
+| E6 | all | **The cause:** reverse at full reverse speed, then tap Get out (desktop: F) | It stops within about a second, without lurching forward, and you're out beside the door |
+| E7 | all | Reverse slowly, tap Get out, then press Gas straight away | It still stops and you get out. Nothing is left held |
 
 ### Steering, acceleration, braking and reversing
 
 | # | Where | Do | Expected |
 |---|---|---|---|
-| C1 | Em, Ph | Look at the screen once seated | Gas and Brake at the bottom right, the steering slider, the buttons (◀ ▶, Lights, Horn, Reset) and Get out at the top right. All reachable, and nothing covers them: not the phone, not the Drive test or Test saves buttons |
+| C1 | Em, Ph | Look at the screen once seated | Gas and Brake at the bottom right, the steering slider, the buttons (◀ ▶, Lights, Horn, Reset) and Get out at the top right. All reachable, and nothing covers them: not the phone, not the Drive test or Test saves buttons. **On your phone, take a screenshot.** If Gas and Brake aren't there, note whether a keyboard or controller is connected |
 | C2 | D | Look at the screen once seated | The keys hint: "W gas · S brake (hold to reverse) · A D steer · F get out · H horn · L lights · Q E signals · X hazards · R reset". There are no on-screen pedals on a desktop: that's by design |
 | C3 | all | Pull away gently, then hard, up to the limit on the Loop | It speeds up smoothly to its top speed, with no jump |
 | C4 | all | Brake from the limit to a stop, then hold Brake | It stops in a straight line, then reverses slowly |
@@ -247,19 +275,27 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 **Only when every Studio row passes** (desktop, emulator and 2 players) does the regression go to
 "fixed in Studio, waiting for the phone". It's marked resolved only after the phone run too.
 
+**T&L's Studio run, 2026-12-19 evening, with the fix (51598f9).** The emulator was an iPhone 17
+Pro, in landscape. It played on a new Studio save with only the bike given (DEV panel, Level 5),
+not yet as the existing player in S1. Details: T&L's note `tl-driving-regression-results.md`, in
+the shared notes.
+
 | Group | Desktop | Emulator | 2 players | Phone (Grind Line Test, version …) | Notes |
 |---|---|---|---|---|---|
-| S1, O1–O4 Ownership | | | | | |
-| B1–B6 The bicycle | | | | | |
-| P1–P6 The pickup | | | | | |
-| E1–E5 In and out | | | | | |
-| C1–C6 Driving | | | | | |
-| U1–U7 Unexpected steering | | | | | |
-| F1–F5 The phone | | | | | |
-| R1–R2 Reset | | | | | |
-| R3–R5 Rejoin | – | – | – | | |
-| M1–M8 Multiplayer | – | – | | | |
-| H1–H5 Real touch | – | – | – | | |
-| I1–I3 Your save | | | | | |
+| S1, O1–O4 Ownership | ⏳ | ⏳ | ⏳ | ⏳ | Not run: this play wasn't set up as an existing player |
+| B1–B6 The bicycle | B6 ✅; Ride and Get off ✅; the rest ⏳ | Ride and Get off ✅; the rest ⏳ | ⏳ | ⏳ | B6: "Get out of the vehicle first". After getting out, the bike rode and parked (E2: on the ground, 17 studs off). The Garage's Bring here, Store and Retrieve weren't run |
+| P1–P6 The pickup | P1–P5 ✅; P6 ⏳ | P1 ✅, P5 ✅; the rest ⏳ | ⏳ | ⏳ | P2: still seated with the controls. P5: Maplewood |
+| E1–E7 In and out | E1–E6 ✅; E7 ⏳ | E1, E3, E4, E6 ✅; E2, E5, E7 ⏳ | ⏳ | ⏳ | E6 (the cause): stopped and out within 1 s; on the emulator, by tapping. E5: 5 of 5 |
+| C1–C6 Driving | C2 ✅; C3–C5 ✅ (W, S, D); C6 ⏳ | C1 ✅; C3–C5 ✅ (tapped); C6 ⏳ | ⏳ | ⏳ (C1 with a screenshot) | Emulator: the slider held right turned it 15° in 1.6 s at 10 studs/s. C3 at the limit and C5's parking space weren't named |
+| U1–U7 Unexpected steering | ⏳ | ⏳ | ⏳ | ⏳ | Not run |
+| F1–F5 The phone | ⏳ | ⏳ | ⏳ | ⏳ | Not run |
+| R1–R2 Reset | R1 ✅; R2 ⏳ | ⏳ | ⏳ | ⏳ | R1: the controls went, the pickup parked and was free, back in, driven, out |
+| R3–R5 Rejoin | – | – | – | ⏳ | |
+| M1–M8 Multiplayer | – | – | ⏳ | ⏳ | Needs you to press Start |
+| H1–H5 Real touch | – | – | – | ⏳ | |
+| I1–I3 Your save | I1 partly ✅; I3 ✅ | I1 partly ✅ | ⏳ | ⏳ | I1: level and cash unchanged by driving, and no driving code reads or writes the save. The Garage and Wardrobe wait for S1. I3: no driving errors; "Removed invalid attribute" only for the known texts |
+
+**Next in Studio:** S1 (as an existing player), then the ⏳ Studio rows above, then the 2-player
+run. After that it's "fixed in Studio, waiting for the phone".
 
 Write the failing row's number and what happened in Notes.

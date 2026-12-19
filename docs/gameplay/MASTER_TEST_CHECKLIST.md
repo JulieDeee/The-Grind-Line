@@ -33,11 +33,23 @@ Who does each test:
 The checkpoint tag `checkpoint-upgrades` is made once Parts B, C and D are done or you accept
 what's left.
 
-## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19)
+## ❌ OPEN, URGENT: driving regression (found by you, 2026-12-19): fixed in Studio, retest partly passed
 
 In your playtest, you couldn't get out of the vehicle, and the gas and brake controls were missing.
 It isn't known whether that was on your phone (version 87) or in Studio.
 - **Transportation & Logistics leads the fix; QA checks it.**
+- **The cause (T&L, 51598f9; QA read the change):** "Get out" pressed while reversing.
+  - Getting out held the brake until the pickup stopped. In reverse, the brake is the reverse
+    pedal, so it reversed for good: you couldn't get out, and your own Gas and Brake were
+    ignored.
+  - It's been in the code since the pickup first drove (M1), so it isn't new in version 87.
+  - The fix holds the pedal that stops it in the gear it's in. Nothing else changed, and 313
+    tests pass.
+  - It's in Studio, listed for the next save, and not yet published.
+- **QA's two suspects** (the bike fix, and the controls failing at join) are ruled out.
+- **Still open: whether Gas and Brake were literally not on screen.** That isn't reproduced. They
+  hide when a keyboard or controller is connected to the phone. A screenshot from your next phone
+  test settles it.
 - **The retest:** [DRIVING_REGRESSION_RETEST.md](DRIVING_REGRESSION_RETEST.md), played as an
   existing player (your direction, 2026-12-19 late).
   - **In Studio,** each play is set up through the game's own paths: Level 10, the bike with its
@@ -46,28 +58,27 @@ It isn't known whether that was on your phone (version 87) or in Studio.
   - **Runs:** a desktop, the phone emulator, and the 2-player local server.
   - **On your phone, on Grind Line Test:** what needs your real save and real touch.
   - **Your own save** is never touched in Studio, and is checked unchanged on the phone.
-- **QA's code read:** two suspects, which T&L confirms or rules out in Studio:
-  - the bike fix Q-T6 (a3cc09c), the only change since version 86 to any driving file;
-  - the driving controls failing to start at join.
-- **Before any publication,** T&L reports the cause, the fix and the results.
-- **Not resolved until the Studio retest passes** (your direction). Then the phone run on the next
-  Grind Line Test publication closes it.
+- **Before any publication,** T&L reports the cause, the fix and the results. The cause and fix
+  are reported; the results so far are below.
+- **Not resolved until the Studio retest passes** (your direction). T&L's first run passed the
+  core rows, but it wasn't yet set up as an existing player, and several groups weren't run. Then
+  the phone run on the next Grind Line Test publication closes it.
 - **Not in the game:** an owned pickup (only the bike can be owned), a driver's licence, and a
   driving test to complete.
 
 | Item | Desktop | Emulator | 2 players | Your phone |
 |---|---|---|---|---|
 | Existing ownership and equipment (S1, O1–O4) | ⏳ | ⏳ | ⏳ | ⏳ |
-| The bicycle: ride, bring, store, retrieve (B1–B6) | ⏳ | ⏳ | ⏳ | ⏳ |
-| The pickup: spawn, reset, remove, sites (P1–P6) | ⏳ | ⏳ | ⏳ | ⏳ |
-| Getting in and out (E1–E5) | ⏳ | ⏳ | ⏳ | ⏳ |
-| Steering, gas, brake, reversing (C1–C6) | ⏳ | ⏳ | ⏳ | ⏳ |
+| The bicycle: ride, bring, store, retrieve (B1–B6) | partly ✅ (B6; ride and get off) | partly ✅ (ride and get off) | ⏳ | ⏳ |
+| The pickup: spawn, reset, remove, sites (P1–P6) | ✅ P1–P5; P6 ⏳ | partly ✅ (P1, P5) | ⏳ | ⏳ |
+| Getting in and out, with the cause (E1–E7) | ✅ E1–E6; E7 ⏳ | partly ✅ (E1, E3, E4, E6) | ⏳ | ⏳ |
+| Steering, gas, brake, reversing (C1–C6) | ✅ C2–C5; C6 ⏳ | ✅ C1, C3–C5; C6 ⏳ | ⏳ | ⏳ |
 | Unexpected steering, sudden direction changes (U1–U7) | ⏳ | ⏳ | ⏳ | ⏳ |
 | Driving while using the phone (F1–F5) | ⏳ | ⏳ | ⏳ | ⏳ |
-| Reset (R1–R2) and rejoin (R3–R5, phone only) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Reset (R1–R2) and rejoin (R3–R5, phone only) | ✅ R1; R2 ⏳ | ⏳ | ⏳ | ⏳ |
 | Multiplayer driving (M1–M8) | – | – | ⏳ | ⏳ |
 | Real touch on your phone (H1–H5) | – | – | – | ⏳ |
-| Your save kept safe (I1–I3) | ⏳ | ⏳ | ⏳ | ⏳ |
+| Your save kept safe (I1–I3) | partly ✅ (level, cash, logs) | partly ✅ (level, cash) | ⏳ | ⏳ |
 
 ## Every playtest, in Studio or published: the two log checks (from 2026-12-19)
 
