@@ -69,7 +69,7 @@ cornice and a parapet. Each has a stoop with iron rails, a railed front garden a
 three storeys, about 38 high, instead of 48.
 - Warm buff brick over a darker ground storey, black window frames, a flat roof behind a low
   parapet.
-- A charcoal core in the middle of each block: the stair with its tall window, the lift, and
+- A charcoal core in the middle of each block: the lobby with its tall window, the stair, the lift, and
   glass entrance doors under a canopy reading LINDEN COURT APARTMENTS (the name is proposed).
 - Two flats a floor, one each side of the core. On the ground floor, one flat's place holds the
   lobby and the bike room, so each block has five flats.
@@ -233,6 +233,31 @@ straight stair of 18 steps needs that much plus room at each end. So:
   - **Cottage:** slim posts with brackets, window boxes, a little gable over the steps, a
     board-and-batten gable.
   - Each home also has its own planting, and a fenced back garden with a patio.
+
+### The flats and the core, refined (2026-12-19)
+
+The approved sizes and rooms stay (AP-1 37 × 37, AP-2 36 × 42). What changed, for the laundry
+closet, real character sizes and furniture (picture 32):
+- **The storey is 11.6** (floors at 1.2, 12.8 and 24.4; the roof at 36.0, the parapet to 37.6), so
+  the core's stair is 20 steps of 0.58 a storey. The block's height is as approved.
+- **The front door opens into a hall** that is open to the kitchen at its right end. Off the hall:
+  - Bedroom 1 (13 × 20, or 13 × 24 in AP-2): the bed's headboard on the back wall, the window
+    beside it in the block's end wall;
+  - **a laundry closet, 4.2 × 4.2 clear** (Interior Design asked for at least 3.5 × 3.5);
+  - the bathroom (8.2 × 9.6, or 8.2 × 13.6), through a short entry;
+  - Bedroom 2 (13 × 14.2, or 12 × 18.2): the headboard on the hall wall, the window at the
+    bed's foot, 4.3 (3.3) to walk beside the bed.
+- **Doors:** 3.0 inside, 3.6 for the front door and the balcony's glazed door. Every door's
+  casing stands clear of the walls beside it.
+- **The core** (14 wide in block A, 13 in block B):
+  - the lobby behind the glass entrance, open to the roof behind the tall window;
+  - on each upper floor, a landing with both flats' front doors and a glass guard over the lobby;
+  - the stair, a U with flights 3.6 wide and a half landing 4 deep, and the lift beside it.
+- **The lift:** built with its doors closed. A working lift would be a Gameplay feature, for
+  Julie to decide.
+- **The fronts** (picture 31): a stone band at the first floor, the balcony door between the
+  living-room window and the wide window, and two warm lights under the canopy. Flat A1 has a
+  walled terrace.
 
 ## 5. The budget (measured at each checkpoint)
 

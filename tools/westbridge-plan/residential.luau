@@ -607,14 +607,19 @@ local function smallHome(e, x0, colour, mirror, style)
 end
 
 local function apartmentBlockA(e)
+	-- (refined 2026-12-19, as tools/westbridge-build/Residential.luau builds it) floors at 1.2, 12.8 and
+	-- 24.4 (storeys of 11.6, so the core's stair is 20 steps of 0.58), the roof at 36.0; each flat's
+	-- front has its living-room window, a glazed door to the balcony and a wide window; the east
+	-- flats are the west ones mirrored
 	local W = 88
 	local brick, frame = "#c9a77c", "#2b2b2b"
 	e.rect(0, 0, W, 1.2, C.stoneDark)
-	e.rect(0, 1.2, W, 35.6, brick)
-	e.rect(0, 1.2, W, 13.4, "#b48f62") -- a darker ground storey
-	e.rect(-0.3, 35.6, W + 0.3, 36.8, "#3a3a3a") -- the parapet's cap
-	e.rect(0, 36.8, W, 37.6, "#3a3a3a")
-	-- the core: charcoal panels with the stair's tall window, the entrance and its canopy
+	e.rect(0, 1.2, W, 36.0, brick)
+	e.rect(0, 1.2, W, 12.2, "#b48f62") -- a darker ground storey, to a stone band at the first floor
+	e.rect(0, 12.2, W, 12.9, "#d8cfbf")
+	e.rect(-0.3, 36.0, W + 0.3, 37.0, brick)
+	e.rect(-0.4, 37.0, W + 0.4, 37.6, "#d8cfbf") -- the parapet's coping
+	-- the core: charcoal panels with the tall window over the lobby, the entrance and its canopy
 	e.rect(37, 1.2, 51, 37.6, "#4a4c50")
 	e.rect(40, 14.6, 48, 33.8, C.glassDeep, 'stroke="' .. frame .. '" stroke-width="1.6"')
 	for yy = 18.6, 30, 4.2 do e.line({ { 40, yy }, { 48, yy } }, frame, 1) end
@@ -623,30 +628,39 @@ local function apartmentBlockA(e)
 	e.rect(36, 10.8, 52, 11.8, "#2b2b2b") -- the canopy
 	e.rect(38.6, 12.0, 49.4, 13.2, "#2b2b2b")
 	e.label(44, 12.6, "LINDEN COURT APARTMENTS", 7, 'fill="#ffffff" stroke="#2b2b2b" font-weight="700"')
-	-- flats: big living-room windows at the front, a balcony on each upper flat
-	for _, fx in { 0, 51 } do
-		for f, y0 in { 1.2, 13.4, 24.6 } do
+	for _, x in { 38.2, 49.8 } do e.circle(x, 10.3, 0.35, "#f6e3a8") end -- the canopy's warm lights
+	-- flats: the living-room window, the balcony door, the wide window; a balcony on each upper flat
+	for side = 1, 2 do
+		local function X(lx) return if side == 1 then lx else W - lx end
+		local function R(a, y0, b, y1, fill, extra) e.rect(math.min(X(a), X(b)), y0, math.max(X(a), X(b)), y1, fill, extra) end
+		for f, y0 in { 1.2, 12.8, 24.4 } do
 			local ground = f == 1
-			if ground and fx == 51 then
+			if ground and side == 2 then
 				-- the bike room: a glazed front with double doors
-				e.rect(fx + 4, 2.0, fx + 33, 10.6, C.glass, 'stroke="' .. frame .. '" stroke-width="1.6"')
-				for k = 1, 4 do e.line({ { fx + 4 + k * 5.8, 2.0 }, { fx + 4 + k * 5.8, 10.6 } }, frame, 1) end
-				e.label(fx + 18.5, 11.8, "bikes", 7, 'fill="#ffffff" stroke="#6a5030"')
+				R(4, 2.0, 33, 10.6, C.glass, 'stroke="' .. frame .. '" stroke-width="1.6"')
+				for k = 1, 4 do e.line({ { X(4 + k * 5.8), 2.0 }, { X(4 + k * 5.8), 10.6 } }, frame, 1) end
+				e.label(X(18.5), 11.8, "bikes", 7, 'fill="#ffffff" stroke="#6a5030"')
 			else
-				window(e, fx + 3.0, y0 + 2.6, fx + 12.4, y0 + 9.4, frame, "#e9e2d2")
-				window(e, fx + 15.6, y0 + 2.6, fx + 33.0, y0 + 9.4, frame, "#e9e2d2")
-				e.line({ { fx + 21.4, y0 + 2.6 }, { fx + 21.4, y0 + 9.4 } }, frame, 1.2)
-				e.line({ { fx + 27.2, y0 + 2.6 }, { fx + 27.2, y0 + 9.4 } }, frame, 1.2)
-				if not ground then
-					e.rect(fx + 8, y0 - 0.4, fx + 30, y0 + 0.2, "#3a3a3a") -- balcony slab
-					e.rect(fx + 8, y0 + 0.2, fx + 30, y0 + 3.6, "#b9d0d6", 'opacity="0.55" stroke="#2b2b2b" stroke-width="1"')
-					e.line({ { fx + 8, y0 + 3.6 }, { fx + 30, y0 + 3.6 } }, "#2b2b2b", 1.4)
+				window(e, math.min(X(2.0), X(11.4)), y0 + 2.6, math.max(X(2.0), X(11.4)), y0 + 9.4, frame, "#e9e2d2")
+				window(e, math.min(X(17.8), X(30.0)), y0 + 2.6, math.max(X(17.8), X(30.0)), y0 + 9.4, frame, "#e9e2d2")
+				e.line({ { X(21.9), y0 + 2.6 }, { X(21.9), y0 + 9.4 } }, frame, 1.2)
+				e.line({ { X(25.9), y0 + 2.6 }, { X(25.9), y0 + 9.4 } }, frame, 1.2)
+				R(12.8, y0, 16.4, y0 + 8.0, C.glass, 'stroke="' .. frame .. '" stroke-width="1.6"') -- the glazed door
+				e.line({ { X(14.6), y0 }, { X(14.6), y0 + 8.0 } }, frame, 1)
+				R(12.4, y0 + 8.0, 16.8, y0 + 8.8, "#e9e2d2")
+				if ground then -- A1's terrace: a low wall and planting
+					R(2.0, 0, 30.0, 2.4, "#b48f62")
+					R(1.8, 2.4, 30.2, 2.8, "#d8cfbf")
+				else
+					R(8, y0 - 0.4, 30, y0 + 0.2, "#3a3a3a") -- the balcony's slab
+					R(8, y0 + 0.2, 30, y0 + 3.6, "#b9d0d6", 'opacity="0.55" stroke="#2b2b2b" stroke-width="1"')
+					e.line({ { X(8), y0 + 3.6 }, { X(30), y0 + 3.6 } }, "#2b2b2b", 1.4)
 				end
 			end
 		end
 	end
 	-- the floor lines
-	for _, yy in { 13.4, 24.6 } do
+	for _, yy in { 24.4 } do
 		e.line({ { 0, yy }, { 37, yy } }, "#8f7350", 0.8)
 		e.line({ { 51, yy }, { W, yy } }, "#8f7350", 0.8)
 	end
@@ -691,9 +705,9 @@ do
 	a.rect(-2, -1.2, 90, 0, C.paving)
 	apartmentBlockA(a)
 	s.lines(40, 1092, {
-		"Three storeys: warm buff brick over a darker ground storey, black window frames, a balcony with a glass rail for each upper flat.",
-		"The middle core in charcoal panels: the stair's tall window, glass entrance doors, a canopy with the building's name (proposed).",
-		"Ground floor: the accessible flat on one side, the bike room behind glass on the other. Flat roof behind a low parapet.",
+		"Three storeys: warm buff brick over a darker ground storey and a stone band, black window frames, a glazed door to a balcony for each upper flat.",
+		"The middle core in charcoal panels: the lobby's tall window (the lobby is open to the roof), glass doors, a canopy with the name and warm lights.",
+		"Ground floor: the step-free flat with a walled terrace on one side, the bike room behind glass on the other. Flat roof behind a parapet.",
 		"Block B's entrance faces the residents' parking.",
 	}, 11, 15, 'fill="' .. C.grey .. '"')
 
@@ -781,8 +795,9 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 	end
 	-- doors inside the home: d.z, a doorway along x in a partition at that z; d.x, along z at that x
 	for _, d in floor.innerDoors or {} do
-		if d.z then v.rect(d[1], d.z - 0.3, d[2], d.z + 0.3, "#c9a27a")
-		else v.rect(d.x - 0.3, d[1], d.x + 0.3, d[2], "#c9a27a") end
+		local fill = if d.open then C.room else "#c9a27a"
+		if d.z then v.rect(d[1], d.z - 0.3, d[2], d.z + 0.3, fill)
+		else v.rect(d.x - 0.3, d[1], d.x + 0.3, d[2], fill) end
 	end
 	for _, w in floor.windows or {} do
 		if w.wall == "front" then v.rect(w[1], -0.2, w[2], 1.0, C.glass)
@@ -911,21 +926,35 @@ local SH1 = {
 	},
 }
 
+-- The flats (refined 2026-12-19 for the standard, as tools/westbridge-build/Residential.luau builds
+-- them). The front door from the core's landing opens into the hall, which is open to the kitchen at
+-- its right end. Off the hall: Bedroom 1 (13 wide, the bed's headboard on the back wall, the window
+-- beside it in the block's end wall), a laundry closet (4.2 x 4.2 clear), the bathroom through a
+-- short entry, and Bedroom 2 (the headboard on the hall wall, the window at the bed's foot). A
+-- glazed door (3.6) opens onto the balcony. Every door is 3.0 (3.6 for the front and balcony doors)
+-- with its casing clear of the walls round it.
 local AP1 = {
 	w = 37, d = 37,
-	extra = { { 8, -6, 30, 0, "#e6edf0", name = "balcony" }, { 37, 14, 42, 26, C.core } },
+	extra = { { 8, -6, 30, 0, "#e6edf0", name = "balcony" }, { 37, 16, 42, 23, C.core } },
 	floors = {
 		{
 			title = "AP-1: one flat (block A, 37 × 37)",
 			rooms = {
-				{ 1, 1, 36, 16, name = "Living, kitchen and dining" }, { 14, 16, 36, 24, name = "Hall", size = false },
-				{ 1, 16, 14, 36, name = "Bedroom 1" }, { 14, 24, 23, 36, name = "Bathroom", size = false }, { 23, 24, 36, 36, name = "Bedroom 2" },
+				{ 1, 1, 36, 15.6, name = "Living, kitchen and dining" }, { 14.4, 16, 36, 21.4, name = "Hall", size = false },
+				{ 1, 16, 14, 36, name = "Bedroom 1", lz = 3.5 }, { 14.4, 21.8, 18.6, 26.0 },
+				{ 19.0, 21.8, 22.6, 26.9 }, { 14.4, 26.4, 22.6, 36, name = "Bathroom" }, { 23, 21.8, 36, 36, name = "Bedroom 2", lz = 10 },
 			},
-			windows = { { 2, 13, wall = "front" }, { 16, 30, wall = "front" }, { 3, 11, wall = "back" }, { 25, 33, wall = "back" }, { 16.5, 20.5, wall = "back" } },
-			doors = { { 18, 21.6, wall = "right" }, { 13.2, 15.6, wall = "front" } },
+			windows = {
+				{ 2, 11.4, wall = "front" }, { 17.8, 30, wall = "front" }, { 16.5, 20.5, wall = "back" }, { 25, 33, wall = "back" },
+				{ 4, 12, wall = "left" }, { 24, 32, wall = "left" },
+			},
+			doors = { { 16.9, 20.5, wall = "right" }, { 12.8, 16.4, wall = "front" } },
+			innerDoors = {
+				{ 24, 36, z = 15.8, open = true }, { 16.9, 19.9, x = 14.2 }, { 15.0, 18.0, z = 21.6 }, { 19.3, 22.3, z = 21.6 }, { 23.6, 26.6, z = 21.6 },
+			},
 			spots = {
-				{ 2.0, 3.0, 7.2, 13.6, name = "sofa" }, { 24.0, 6.0, 29.0, 11.0, name = "dining" }, { 33.4, 2.0, 36.0, 15.0, name = "kitchen" },
-				{ 2.6, 18.6, 11.3, 31.3, name = "bed" }, { 23.3, 25.4, 36.0, 34.1, name = "bed" },
+				{ 2.4, 10.4, 13.0, 15.6, name = "sofa" }, { 24.0, 5.5, 29.0, 10.5, name = "dining" }, { 33.4, 2.0, 36.0, 15.0, name = "kitchen" },
+				{ 5.3, 23.3, 14.0, 36.0, name = "bed" }, { 27.3, 21.8, 36.0, 34.5, name = "bed" }, { 14.4, 23.4, 18.6, 26.0, name = "laundry" },
 			},
 		},
 	},
@@ -933,20 +962,54 @@ local AP1 = {
 
 local AP2 = {
 	w = 36, d = 42,
-	extra = { { 7, -6, 29, 0, "#e6edf0", name = "balcony" }, { 36, 17, 41, 29, C.core } },
+	extra = { { 7, -6, 29, 0, "#e6edf0", name = "balcony" }, { 36, 17, 41, 24, C.core } },
 	floors = {
 		{
 			title = "AP-2: one flat (block B, 36 × 42)",
 			rooms = {
-				{ 1, 1, 35, 17, name = "Living, kitchen and dining" }, { 14, 17, 35, 25, name = "Hall", size = false },
-				{ 1, 17, 14, 41, name = "Bedroom 1" }, { 14, 25, 23, 41, name = "Bathroom", size = false }, { 23, 25, 35, 41, name = "Bedroom 2" },
+				{ 1, 1, 35, 16.6, name = "Living, kitchen and dining" }, { 14.4, 17, 35, 22.4, name = "Hall", size = false },
+				{ 1, 17, 14, 41, name = "Bedroom 1", lz = 5 }, { 14.4, 22.8, 18.6, 27.0 },
+				{ 19.0, 22.8, 22.6, 27.9 }, { 14.4, 27.4, 22.6, 41, name = "Bathroom" }, { 23, 22.8, 35, 41, name = "Bedroom 2", lz = 15 },
 			},
-			windows = { { 2, 13, wall = "front" }, { 16, 30, wall = "front" }, { 3, 11, wall = "back" }, { 25, 33, wall = "back" }, { 16.5, 20.5, wall = "back" } },
-			doors = { { 19, 22.6, wall = "right" }, { 12.6, 15.0, wall = "front" } },
+			windows = {
+				{ 2, 11.4, wall = "front" }, { 17.8, 29, wall = "front" }, { 16.5, 20.5, wall = "back" }, { 25, 33, wall = "back" },
+				{ 4, 12, wall = "left" }, { 28, 36, wall = "left" },
+			},
+			doors = { { 17.9, 21.5, wall = "right" }, { 12.8, 16.4, wall = "front" } },
+			innerDoors = {
+				{ 24, 35, z = 16.8, open = true }, { 17.9, 20.9, x = 14.2 }, { 15.0, 18.0, z = 22.6 }, { 19.3, 22.3, z = 22.6 }, { 23.4, 26.4, z = 22.6 },
+			},
 			spots = {
-				{ 2.0, 3.0, 7.2, 13.6, name = "sofa" }, { 23.0, 6.0, 28.0, 11.0, name = "dining" }, { 32.4, 2.0, 35.0, 16.0, name = "kitchen" },
-				{ 2.6, 19.6, 11.3, 32.3, name = "bed" }, { 24.6, 27.0, 33.3, 39.7, name = "bed" },
+				{ 2.4, 11.4, 13.0, 16.6, name = "sofa" }, { 23.0, 5.5, 28.0, 10.5, name = "dining" }, { 32.4, 2.0, 35.0, 16.0, name = "kitchen" },
+				{ 5.3, 28.3, 14.0, 41.0, name = "bed" }, { 26.3, 22.8, 35.0, 35.5, name = "bed" }, { 14.4, 24.4, 18.6, 27.0, name = "laundry" },
 			},
+		},
+	},
+}
+
+-- Block A's core, 14 wide between the two flats (block B's is 13 wide and 42 deep, the same way
+-- round): the lobby behind the glass entrance, open to the roof behind the tall window; each upper
+-- floor's landing has both flats' doors and a glass guard over the lobby; the stair is a U (20 steps
+-- of 0.58 a storey, flights 3.6 wide, a half landing 4 deep); the lift beside it.
+local COREA = {
+	w = 14, d = 37,
+	floors = {
+		{
+			title = "Core: ground",
+			rooms = {
+				{ 0, 1, 14, 23, name = "Lobby", size = false }, { 6, 23, 9.6, 32, kind = "stair", axis = "z" }, { 10, 23, 13.6, 32, kind = "stair", axis = "z" },
+				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 30, name = "Lift", size = false, kind = "core" }, { 0.4, 30.4, 5.6, 36, kind = "core" },
+			},
+			doors = { { 2, 12, wall = "front" }, { 16.9, 20.5, wall = "left" }, { 16.9, 20.5, wall = "right" } },
+		},
+		{
+			title = "Core: upper",
+			rooms = {
+				{ 0, 1, 14, 16, kind = "stair", treads = false, name = "Open", size = false }, { 0, 16, 14, 23, name = "Landing", size = false },
+				{ 6, 23, 9.6, 32, kind = "stair", axis = "z" }, { 10, 23, 13.6, 32, kind = "stair", axis = "z" },
+				{ 6, 32, 13.6, 36, kind = "stair", treads = false }, { 0.4, 24, 5.6, 30, name = "Lift", size = false, kind = "core" }, { 0.4, 30.4, 5.6, 36, kind = "core" },
+			},
+			doors = { { 16.9, 20.5, wall = "left" }, { 16.9, 20.5, wall = "right" } },
 		},
 	},
 }
@@ -1015,7 +1078,9 @@ do
 	floorPlan(s, 60, 520, 8.2, AP1, AP1.floors[1], AP1.floors[1].title)
 	floorPlan(s, 440, 520, 8.2, AP2, AP2.floors[1], AP2.floors[1].title)
 	floorPlan(s, 860, 486, 8.2, STUDIO, STUDIO.floors[1], STUDIO.floors[1].title)
-	s.lines(1110, 470, {
+	floorPlan(s, 1100, 500, 5.0, COREA, COREA.floors[1], COREA.floors[1].title)
+	floorPlan(s, 1100, 720, 5.0, COREA, COREA.floors[2], COREA.floors[2].title)
+	s.lines(1190, 470, {
 		"Grey, beside each flat: the core it opens onto.",
 		"Light blue, in front: the balcony (upper flats).",
 		"Flats A1 and B1 are on the ground floor, step-free",
@@ -1030,6 +1095,12 @@ do
 		"Each type is a clear step from the studio. The flat is",
 		"the first step; the small home's own garden and drive",
 		"are what make it the top of Westbridge.",
+		"",
+		"Beside the studio: block A's core (refined). The lobby",
+		"is open to the roof behind the tall window. Each floor's",
+		"landing has both flats' doors, the stair (a U, 20 steps a",
+		"storey, each flight 3.6 wide) and the lift. Each flat now has",
+		"a laundry closet (4.2 × 4.2) off its hall.",
 	}, 12, 18)
 
 	-- the standard
