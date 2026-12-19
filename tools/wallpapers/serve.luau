@@ -4,10 +4,12 @@
 --   http://localhost:34999/F11_BlueHour.jpg
 --   http://localhost:34999/thumbs/F11_BlueHour.jpg
 -- Run from the project folder: lune run tools/wallpapers/serve   (tools/wallpapers/prepare.ps1 makes them)
+-- If another program already uses 34999, give another port: lune run tools/wallpapers/serve 35099
 local fs = require("@lune/fs")
 local net = require("@lune/net")
+local process = require("@lune/process")
 
-local PORT = 34999
+local PORT = tonumber(process.args[1]) or 34999
 
 net.serve(PORT, function(request)
 	local folder, name = request.path:match("^/(thumbs/)([%w_%-]+%.jpg)$")

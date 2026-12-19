@@ -158,6 +158,29 @@ test("cash formatting", function()
 	eq(Format.cash(49.6), "$50")
 end)
 
+test("Robux prices use Roblox's Robux icon, never R$ (Julie, 2026-12-18)", function()
+	local icon = utf8.char(0xE002)
+	eq(Format.ROBUX_ICON, icon, "U+E002, drawn by Roblox's fonts")
+	eq(Format.robux(5), `{icon} 5`)
+	eq(Format.robux(150), `{icon} 150`)
+	eq(Format.robux(1500), `{icon} 1,500`)
+	-- every place a Robux price is shown goes through Format.robux
+	local fs = require("@lune/fs")
+	local SHOWN = {
+		"src/shared/Config/Wallpapers.luau",
+		"src/shared/Config/Items.luau",
+		"src/client/Controllers/WallpaperApp.luau",
+		"src/client/Controllers/UnlockController.luau",
+	}
+	for _, path in SHOWN do
+		for line in fs.readFile(path):gmatch("[^\n]+") do
+			if not line:match("^%s*%-%-") then
+				eq(line:find("R$", 1, true), nil, `{path}: {line}`)
+			end
+		end
+	end
+end)
+
 -- RateLimiter ----------------------------------------------------------------
 test("rate limiter allows a burst then blocks, then refills", function()
 	local now = 0
@@ -2964,7 +2987,7 @@ test("a Robux item can't be bought with cash", function()
 	-- None are listed yet; the user plans some (2026-12-11).
 	local robux = table.clone(Items.get("ProGardeningKit") :: any)
 	robux.currency = "Robux"
-	eq(Items.priceText(robux), "R$ 150", "shown in Robux")
+	eq(Items.priceText(robux), `{utf8.char(0xE002)} 150`, "shown in Robux, with the Robux icon")
 	local data = newSave(1000)
 	local ok, reason = Inventory.buy(data, robux, true, 1)
 	eq(ok, false, "refused")
@@ -5100,6 +5123,8 @@ test("threads: clothing loading scales with the catalog (F07.3)", function()
 	local loader = fs.readFile("src/client/Controllers/ClothingLoader.luau")
 	eq(loader:find("ClothingPlan.atJoin(content, worn, owned)", 1, true) ~= nil, true, "own outfit first when big")
 	eq(loader:find('GetAttributeChangedSignal("ThreadsWearing")', 1, true) ~= nil, true, "others' outfits load")
+	eq(loader:find("loadQuietly(plan.soon)", 1, true) ~= nil, true, "owned pieces load in the background")
+	eq(loader:find("ContentProvider.RequestQueueSize > ClothingLoader.QUIET_QUEUE", 1, true) ~= nil, true, "after the game's own downloads")
 	local service = fs.readFile("src/server/Services/WardrobeService.luau")
 	eq(service:find('character:SetAttribute("ThreadsWearing"', 1, true) ~= nil, true, "each character lists its outfit")
 	eq(service:find('what == "Mine"', 1, true) ~= nil, true, "the screen can ask for its own outfit")
@@ -5123,8 +5148,6 @@ test("threads: bought like any item, worn from the purchase card, cosmetic only,
 	eq(data.Cash, 55, "not charged twice")
 	eq(data.Inventory.Equipped[runners.slot], nil, "never a tool")
 	local poor = { Cash = 10, Inventory = { Items = {}, Equipped = {}, JobEquipped = {} } }
-	eq(loader:find("loadQuietly(plan.soon)", 1, true) ~= nil, true, "owned pieces load in the background")
-	eq(loader:find("ContentProvider.RequestQueueSize > ClothingLoader.QUIET_QUEUE", 1, true) ~= nil, true, "after the game's own downloads")
 	eq((Inventory.buy(poor, runners, true, 0)), false, "cash checked")
 	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
 	-- (F07.3) not put on by buying: the purchase card's "Wear it now" loads it first
@@ -8397,10 +8420,10 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 end)
 
 -- Phone wallpapers (2026-12-13) -------------------------------------------------
-test("wallpapers: 11 free, 10 cash, 15 Robux, unique ids, pictures, thumbnails and products", function()
-	eq(#Wallpapers.ofKind("Free"), 11, "free")
-	eq(#Wallpapers.ofKind("Cash"), 10, "cash")
-	eq(#Wallpapers.ofKind("Robux"), 15, "Robux")
+test("wallpapers: 22 free, 22 cash, 27 Robux, unique ids, pictures, thumbnails and products", function()
+	eq(#Wallpapers.ofKind("Free"), 22, "free")
+	eq(#Wallpapers.ofKind("Cash"), 22, "cash")
+	eq(#Wallpapers.ofKind("Robux"), 27, "Robux")
 	local ids, images, products = {}, {}, {}
 	for _, w in Wallpapers.LIST do
 		assert(not ids[w.id], `duplicate id {w.id}`)
@@ -8439,7 +8462,7 @@ test("wallpapers: 11 free, 10 cash, 15 Robux, unique ids, pictures, thumbnails a
 	eq(Wallpapers.get(5), nil, "not a string")
 	eq(Wallpapers.CASH_PRICE, 300, "the user's price")
 	eq(Wallpapers.priceText(Wallpapers.get("PaintSplash")), "$300", "cash price text")
-	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), "R$ 5", "Robux price text")
+	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), `{utf8.char(0xE002)} 5`, "Robux price text")
 	eq(Wallpapers.priceText(Wallpapers.get("SprayWall")), "Free", "free price text")
 end)
 
@@ -8580,17 +8603,99 @@ test("wallpapers: themes filter, and unpriced designs stay hidden", function()
 	end
 	eq(table.find(themes, "Fantasy"), nil, "no free fantasy wallpaper, so no chip")
 	eq(#Wallpapers.themesIn({}), 0, "nothing, no themes")
-	-- unpriced designs: unique ids that aren't in LIST, two pictures each, never usable
+	-- designs not in the shop yet: unique ids that aren't in LIST, two pictures each, never usable
+	-- (empty again: the 12 Julie made Robux on 2026-12-18 got their developer products that day)
+	eq(#Wallpapers.PENDING, 0, "nothing waits")
+	local pictures = {}
+	for _, w in Wallpapers.LIST do
+		pictures[w.image] = w.id
+		pictures[w.thumb] = w.id
+	end
+	local designIds = {}
 	for _, d in Wallpapers.PENDING do
 		eq(Wallpapers.get(d.id), nil, `{d.id} is not for sale or use`)
-		assert(not seen[d.id], `duplicate design {d.id}`)
-		seen[d.id] = true
+		assert(not designIds[d.id], `duplicate design {d.id}`)
+		designIds[d.id] = true
+		assert(d.name ~= "" and d.id:match("^%w+$"), `{d.id} name`)
 		assert(d.image:match("^rbxassetid://%d+$"), `{d.id} picture`)
 		assert(d.thumb:match("^rbxassetid://%d+$") and d.thumb ~= d.image, `{d.id} thumbnail`)
+		for _, picture in { d.image, d.thumb } do
+			assert(not pictures[picture], `{d.id} shares a picture with {pictures[picture]}`)
+			pictures[picture] = d.id
+		end
+		assert(#d.themes > 0, `{d.id} has a theme`)
 		for _, theme in d.themes do
 			assert(table.find(Wallpapers.THEMES, theme), `{d.id}: unknown theme {theme}`)
 		end
 	end
+	-- held back (brand logos and a face; a camera brand's stripe) or removed by Julie: never in the
+	-- shop and never waiting
+	for _, id in { "SneakerCollage", "InstantCamera", "SneakerSplash", "SleepyKitten", "ArtSupplies" } do
+		eq(designIds[id], nil, `{id} is not waiting`)
+		eq(Wallpapers.get(id), nil, `{id} is not in the shop`)
+	end
+	-- Julie's prices for the 2026-12-18 batch: 11 free, 12 cash and 12 Robux, all in the shop
+	local split = {
+		Free = {
+			"PastelGarden",
+			"MountainTrail",
+			"WaveShapes",
+			"DesertDunes",
+			"BotanicalLeaves",
+			"BoldShapes",
+			"LakeCabin",
+			"RainyCity",
+			"MoonlitSea",
+			"MistyForest",
+			"SeaCliffs",
+		},
+		Cash = {
+			"SkateSunset",
+			"SpaceFloat",
+			"RedPanda",
+			"SunsetCourt",
+			"Mixtape",
+			"SeaTurtle",
+			"DinoValley",
+			"PastelRainbow",
+			"KoiPond",
+			"OceanSunset",
+			"MountainDreamer",
+			"NightCourt",
+		},
+	}
+	for kind, ids in split do
+		for _, id in ids do
+			local w = Wallpapers.get(id)
+			eq(w and w.kind, kind, `{id} is {kind}`)
+		end
+	end
+	-- the 12 Robux ones and the developer products made for them on 2026-12-18 (receipts depend on them)
+	local ROBUX = {
+		PixelKingdom = 3747852885,
+		MoonlitForest = 3747852887,
+		HoverCity = 3747852892,
+		CrystalCave = 3747852894,
+		NightCarnival = 3747852899,
+		NeonHeadphones = 3747852904,
+		CyberCity = 3747852990,
+		MountainRoad = 3747852996,
+		NorthernLights = 3747853005,
+		LightTrails = 3747853011,
+		CoastCruiser = 3747853021,
+		CozyDesk = 3747853026,
+	}
+	local robuxCount = 0
+	for id, product in ROBUX do
+		robuxCount += 1
+		local w = Wallpapers.get(id)
+		eq(w and w.kind, "Robux", `{id} is Robux`)
+		eq(w and w.productId, product, `{id} product`)
+		eq(Wallpapers.forProduct(product), w, `{id} found by its product`)
+	end
+	eq(robuxCount, 12, "12 Robux")
+	-- 36 before the batch, 35 added: 71 in the shop
+	eq(#Wallpapers.LIST, 71, "71 wallpapers in the shop")
 end)
 
 test("wallpapers: the screen can move into Shopping › Phone Studio as it is", function()

@@ -14,6 +14,16 @@ function Format.cash(amount: number): string
 	return (if amount < 0 and whole > 0 then "-$" else "$") .. withCommas
 end
 
+-- Roblox's own Robux icon. It is a character (U+E002) that Roblox's fonts draw, Builder Sans
+-- included. Julie chose it over "R$" for every Robux price on 2026-12-18.
+Format.ROBUX_ICON = utf8.char(0xE002)
+
+-- A Robux price: 5 -> "<icon> 5", 1500 -> "<icon> 1,500".
+function Format.robux(amount: number): string
+	local digits = Format.cash(math.abs(amount)):sub(2)
+	return `{Format.ROBUX_ICON} {digits}`
+end
+
 -- Phone clock from minutes after midnight, 12-hour without AM/PM: 581 -> "9:41", 870 -> "2:30",
 -- 0 -> "12:00".
 function Format.clock(minutesAfterMidnight: number): string

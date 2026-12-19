@@ -6,10 +6,14 @@
 -- Every job tool has a free Standard entry (price 0, owned by everyone), so no job ever needs a
 -- purchase. A slot is one kind of tool (Mower, Leash, ...): a player uses one item per slot.
 -- Buying is checked on the server (InventoryService); the client only ever sends an item id.
--- No Roblox APIs (it requires only Config/Lifestyle), so it can be unit-tested with Lune.
+-- No Roblox APIs (it requires only Config/Lifestyle and Util/Format), so it can be unit-tested with
+-- Lune.
 
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
 local Lifestyle = if script then require(script.Parent.Lifestyle) else (require :: any)("./Lifestyle")
+local Format = if script
+	then require(script.Parent.Parent.Util.Format)
+	else (require :: any)("../Util/Format")
 
 export type Category =
 	"Equipment"
@@ -500,12 +504,12 @@ function Items.isRobux(item: ItemDef): boolean
 	return item.currency == "Robux"
 end
 
--- The price as shown in Shopping: "$150", "Free", or "R$ 99" for a Robux item.
+-- The price as shown in Shopping: "$150", "Free", or "<Robux icon> 99" for a Robux item.
 function Items.priceText(item: ItemDef): string
 	if item.price == 0 then
 		return "Free"
 	elseif Items.isRobux(item) then
-		return `R$ {item.price}`
+		return Format.robux(item.price)
 	end
 	local s = tostring(math.floor(item.price))
 	while true do

@@ -26,6 +26,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -378,7 +379,7 @@ local function list(body: Instance)
 				sectionNote(
 					body,
 					order,
-					`R$ {Wallpapers.ROBUX_PRICE} each, through Roblox. Buy once, keep it.`
+					`{Format.robux(Wallpapers.ROBUX_PRICE)} each, through Roblox. Buy once, keep it.`
 				)
 				order += 1
 			end
@@ -516,7 +517,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 	elseif owns(w) then
 		status = if w.kind == "Free" then "Free for everyone" else "You own this"
 	elseif w.kind == "Robux" then
-		status = `R$ {w.price} through Roblox · buy once, keep it`
+		status = `{Wallpapers.priceText(w)} through Roblox · buy once, keep it`
 	else
 		status = `{Wallpapers.priceText(w)} from your Bank · buy once, keep it`
 	end
@@ -539,7 +540,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 			act("Use", w)
 		end)
 	elseif w.kind == "Robux" then
-		bigButton(body, 4, `Buy for R$ {w.price}`, C.Navy, ROBUX_GOLD, function()
+		bigButton(body, 4, `Buy for {Wallpapers.priceText(w)}`, C.Navy, ROBUX_GOLD, function()
 			act("Buy", w)
 		end)
 	else

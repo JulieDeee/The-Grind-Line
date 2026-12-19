@@ -17,7 +17,12 @@
 -- Themes: every wallpaper has one or more from THEMES; the Wallpapers app filters by them.
 -- PENDING: new designs uploaded but not given a price yet (Julie decides free, cash or Robux). They
 -- are never shown or usable (Wallpapers.get doesn't know them); a priced one moves into LIST.
--- No requires and no Roblox APIs, so it can be unit-tested with Lune.
+-- No Roblox APIs (it requires only Util/Format), so it can be unit-tested with Lune.
+
+-- (in Roblox by instance; in Lune, which has no `script`, by path)
+local Format = if script
+	then require(script.Parent.Parent.Util.Format)
+	else (require :: any)("../Util/Format")
 
 export type Kind = "Free" | "Cash" | "Robux"
 
@@ -140,6 +145,18 @@ local LIST: { Wallpaper } = {
 	free("BunnyCloud", "Bunny Cloud", 84526910932558, 114370900812426, { "Animals" }),
 	free("PuppyPile", "Puppy Pile", 97525351698495, 137086012289974, { "Animals" }),
 	free("SprayWall", "Spray Wall", 136056095338097, 126160131103187, { "Street art" }),
+	-- the new designs of 2026-12-18, priced by Julie the same day
+	free("PastelGarden", "Pastel Garden", 133263594199300, 123835758683576, { "Nature" }),
+	free("MountainTrail", "Mountain Trail", 78801117425422, 75157064194736, { "Nature" }),
+	free("WaveShapes", "Wave Shapes", 118844084566552, 127472783671395, { "Abstract" }),
+	free("DesertDunes", "Desert Dunes", 87726462684739, 125687470564793, { "Nature" }),
+	free("BotanicalLeaves", "Botanical Leaves", 126880006286676, 135373008710712, { "Nature" }),
+	free("BoldShapes", "Bold Shapes", 90367598724924, 134930240606193, { "Abstract" }),
+	free("LakeCabin", "Lake Cabin", 111566397440935, 108969945879026, { "Nature" }),
+	free("RainyCity", "Rainy City", 109526619519384, 132659370444134, { "City" }),
+	free("MoonlitSea", "Moonlit Sea", 115988768439273, 130378410955611, { "Nature" }),
+	free("MistyForest", "Misty Forest", 131869002787944, 76354222081845, { "Nature" }),
+	free("SeaCliffs", "Sea Cliffs", 90712971123430, 78680397535436, { "Nature" }),
 
 	cash("PaintSplash", "Paint Splash", 135417079744898, 75262467883812, { "Abstract" }),
 	cash("SkatePark", "Skate Park", 82522660699764, 106272122457265, { "Street art", "Sports" }),
@@ -151,6 +168,19 @@ local LIST: { Wallpaper } = {
 	cash("DragonStorm", "Dragon Storm", 105265712554508, 80705930819153, { "Fantasy" }),
 	cash("DirtBikeJump", "Dirt Bike Jump", 87143939623034, 138187056959753, { "Vehicles", "Sports" }),
 	cash("Astronaut", "Astronaut", 93810239887501, 94734486262354, { "Space" }),
+	-- the new designs of 2026-12-18, priced by Julie the same day
+	cash("SkateSunset", "Skate Sunset", 132152591658938, 135584440254971, { "Sports", "City" }),
+	cash("SpaceFloat", "Space Float", 97498845947064, 88373650720769, { "Space" }),
+	cash("RedPanda", "Red Panda", 95083459917920, 100796974556284, { "Animals", "Nature" }),
+	cash("SunsetCourt", "Sunset Court", 104025219354793, 92138438114473, { "Sports", "City" }),
+	cash("Mixtape", "Mixtape", 100619256952942, 113695069202659, { "Music" }),
+	cash("SeaTurtle", "Sea Turtle", 83664758488045, 135491949651320, { "Animals", "Nature" }),
+	cash("DinoValley", "Dino Valley", 124434978174234, 77611425523973, { "Animals", "Nature" }),
+	cash("PastelRainbow", "Pastel Rainbow", 119921867203678, 124607075652691, { "Fantasy" }),
+	cash("KoiPond", "Koi Pond", 124772078710054, 112719145587653, { "Animals", "Nature" }),
+	cash("OceanSunset", "Ocean Sunset", 70480176794765, 70678500682384, { "Nature", "Sports" }),
+	cash("MountainDreamer", "Mountain Dreamer", 122447528394161, 95688406616046, { "Abstract", "Nature" }),
+	cash("NightCourt", "Night Court", 81060170397275, 116635409759842, { "Sports" }),
 
 	robux("VinylFire", "Vinyl Fire", 83720137408362, 125516490778736, { "Music" }, 3745422413),
 	robux("AutobahnBlur", "Autobahn Blur", 84990997498825, 105578490769500, { "Vehicles" }, 3745422553),
@@ -167,6 +197,54 @@ local LIST: { Wallpaper } = {
 	robux("ChromeWave", "Chrome Wave", 104576708725397, 93714247173699, { "Abstract" }, 3745422909),
 	robux("PaintPour", "Paint Pour", 134189949109836, 118657001422854, { "Abstract" }, 3745422917),
 	robux("StageLights", "Stage Lights", 100467451819229, 78367491403535, { "Music" }, 3745422923),
+	-- the new designs of 2026-12-18, priced by Julie the same day (products made 2026-12-18)
+	robux(
+		"PixelKingdom",
+		"Pixel Kingdom",
+		73348628140093,
+		88148631816814,
+		{ "Gaming", "Fantasy" },
+		3747852885
+	),
+	robux(
+		"MoonlitForest",
+		"Moonlit Forest",
+		72876820549897,
+		95724566526098,
+		{ "Nature", "Fantasy" },
+		3747852887
+	),
+	robux("HoverCity", "Hover City", 101588883947132, 84700173274936, { "City", "Fantasy" }, 3747852892),
+	robux("CrystalCave", "Crystal Cave", 72850923732410, 86987601360366, { "Fantasy", "Nature" }, 3747852894),
+	robux("NightCarnival", "Night Carnival", 98441916854602, 114516441979458, { "City" }, 3747852899),
+	robux("NeonHeadphones", "Neon Headphones", 79470948502161, 71567118691484, { "Music" }, 3747852904),
+	robux("CyberCity", "Cyber City", 121334839688935, 122129057092175, { "City" }, 3747852990),
+	robux(
+		"MountainRoad",
+		"Mountain Road",
+		96418371486787,
+		126045154226697,
+		{ "Nature", "Vehicles" },
+		3747852996
+	),
+	robux(
+		"NorthernLights",
+		"Northern Lights",
+		100034591897057,
+		91009494420265,
+		{ "Nature", "Space" },
+		3747853005
+	),
+	robux("LightTrails", "Light Trails", 130485877279246, 77939364368067, { "City", "Abstract" }, 3747853011),
+	robux(
+		"CoastCruiser",
+		"Coast Cruiser",
+		131582695756293,
+		110349287806323,
+		{ "Vehicles", "Nature" },
+		3747853021
+	),
+	robux("CozyDesk", "Cozy Desk", 93742049556181, 124773462224472, { "City" }, 3747853026),
 }
 
 Wallpapers.LIST = LIST
@@ -174,7 +252,10 @@ Wallpapers.LIST = LIST
 -- New designs uploaded but not priced yet, one per line:
 --   { id = "SummerLake", name = "Summer Lake", image = "rbxassetid://…", thumb = "rbxassetid://…",
 --     themes = { "Nature" } },
--- Never shown and never usable until Julie gives them a price and they move into LIST.
+-- Never shown and never usable until Julie gives them a price and they move into LIST as free(...),
+-- cash(...) or robux(..., product) (a Robux one once its developer product exists).
+-- Left out of the 2026-12-18 batch (wallpapers/new, N01–N40): N21 and N29 (brand marks), and N11,
+-- N12 and N16 (removed by Julie: a famous sneaker's shape, letter-like marks).
 Wallpapers.PENDING = {} :: { Design }
 
 local byId: { [string]: Wallpaper } = {}
@@ -245,12 +326,12 @@ function Wallpapers.themesIn(list: { Wallpaper }): { string }
 	return out
 end
 
--- "Free", "$300" or "R$ 5".
+-- "Free", "$300" or "<Robux icon> 5".
 function Wallpapers.priceText(w: Wallpaper): string
 	if w.kind == "Free" then
 		return "Free"
 	elseif w.kind == "Robux" then
-		return `R$ {w.price}`
+		return Format.robux(w.price)
 	end
 	local s = tostring(math.floor(w.price))
 	while true do

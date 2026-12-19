@@ -197,7 +197,8 @@ changes.
 2. Run `& tools/wallpapers/prepare.ps1` in PowerShell. For each picture it writes
    `wallpapers/upload/<name>.jpg` (576×1024) and `wallpapers/upload/thumbs/<name>.jpg` (216×384).
    It skips pictures already done; `-Force` redoes them.
-3. Run `lune run tools/wallpapers/serve` (it serves those files on localhost:34999), and upload
+3. Run `lune run tools/wallpapers/serve` (it serves those files on localhost:34999; if another
+   program already uses that port, add another, e.g. `lune run tools/wallpapers/serve 35099`), and upload
    each full picture and each thumbnail with Studio's image upload. Keep both ids, then stop the
    server.
 4. Add each one to `Wallpapers.PENDING` with its name, both ids and its themes. A design there is
@@ -218,3 +219,73 @@ changes.
 - No errors in the output.
 
 **Not tested yet:** the app on a real phone.
+
+## The 35 new designs (uploaded and priced 2026-12-18)
+
+You put 40 designs in `wallpapers/new/` (1296×2304, OpenArt). Each was checked before upload
+against the rules at the top of this page.
+
+- **Names:** each file now has a plain name, `N01_SkateSunset` to `N40_SeaCliffs`.
+  `wallpapers/new/ORIGINAL_NAMES.txt` lists each one's OpenArt file name.
+- **Uploaded:** 38 designs, each as a 576×1024 picture and a 216×384 thumbnail. All 76 pictures
+  were approved by Roblox moderation the same day.
+- **Sheet:** `wallpapers/NEW_DESIGNS_SHEET.jpg` shows the 35 with their numbers and names.
+
+**Your prices (2026-12-18):**
+
+- **Free (11), in the shop:** Pastel Garden, Mountain Trail, Wave Shapes, Desert Dunes,
+  Botanical Leaves, Bold Shapes, Lake Cabin, Rainy City, Moonlit Sea, Misty Forest, Sea Cliffs.
+- **Cash, $300 (12), in the shop:** Skate Sunset, Space Float, Red Panda, Sunset Court, Mixtape,
+  Sea Turtle, Dino Valley, Pastel Rainbow, Koi Pond, Ocean Sunset, Mountain Dreamer, Night Court.
+- **Robux, R$ 5 (12), in the shop:** Pixel Kingdom, Moonlit Forest, Hover City, Crystal Cave,
+  Night Carnival, Neon Headphones, Cyber City, Mountain Road, Northern Lights, Light Trails,
+  Coast Cruiser, Cozy Desk.
+
+The shop now has 71: 22 free, 22 cash, 27 Robux. `Wallpapers.PENDING` is empty again.
+
+**Developer products for the 12** (made 2026-12-18, R$ 5 each, on sale). Each icon is a 512×512
+square crop of the design, like the first 15, from `wallpapers/upload/icons/N*.jpg`.
+
+| Wallpaper | Product | Icon asset |
+|---|---|---|
+| Pixel Kingdom | 3747852885 | 138886544027469 |
+| Moonlit Forest | 3747852887 | 74526981329220 |
+| Hover City | 3747852892 | 123732770863714 |
+| Crystal Cave | 3747852894 | 100285318368968 |
+| Night Carnival | 3747852899 | 139056634724728 |
+| Neon Headphones | 3747852904 | 75982888117606 |
+| Cyber City | 3747852990 | 122261940359147 |
+| Mountain Road | 3747852996 | 102631843626250 |
+| Northern Lights | 3747853005 | 80708833133895 |
+| Light Trails | 3747853011 | 78059083239151 |
+| Coast Cruiser | 3747853021 | 96416766970821 |
+| Cozy Desk | 3747853026 | 78969006985430 |
+
+The products are in The Grind Line's universe (10782431348). Open Cloud only reaches the universe
+of the place open in Studio, so making or changing a product needs The Grind Line open there, not
+Grind Line Test.
+
+**Left out** (files in `wallpapers/new/held/`):
+
+- **N21 Sneaker Collage:** not uploaded. One sneaker shows a sportswear brand's logo, another
+  copies a famous brand's sneaker, and there is a real person's face in the collage.
+- **N29 Instant Camera:** not uploaded. The camera has the rainbow stripe that is a camera
+  brand's trademark.
+- **N11 Sneaker Splash, N12 Sleepy Kitten and N16 Art Supplies:** removed by you on 2026-12-18.
+  They are uploaded but not used anywhere: a sneaker shaped like a well-known basketball shoe,
+  and letter-like marks. Their prepared copies are in `wallpapers/upload/held/`.
+
+**Themes given** (change any you like):
+
+| Theme | Designs |
+|---|---|
+| Nature | 19 of them: the landscapes, sea, forest and flower designs |
+| Animals | Red Panda, Sea Turtle, Dino Valley, Koi Pond |
+| City | Skate Sunset, Sunset Court, Hover City, Night Carnival, Cyber City, Light Trails, Rainy City, Cozy Desk |
+| Sports | Skate Sunset, Sunset Court, Ocean Sunset, Night Court |
+| Fantasy | Pixel Kingdom, Moonlit Forest, Hover City, Crystal Cave, Pastel Rainbow |
+| Abstract | Wave Shapes, Mountain Dreamer, Bold Shapes, Light Trails |
+| Music | Mixtape, Neon Headphones |
+| Space | Space Float, Northern Lights |
+| Vehicles | Mountain Road, Coast Cruiser |
+| Gaming | Pixel Kingdom |

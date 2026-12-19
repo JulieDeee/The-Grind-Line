@@ -140,7 +140,7 @@ local function row(parent: Instance, order: number, e: Unlocks.Entry, width: num
 	local priceColor = C.Muted
 	if e.price then
 		local note, canAfford = Unlocks.affordText(e, cash())
-		local price = if e.currency == "Robux" then `R$ {e.price}` else Format.cash(e.price)
+		local price = if e.currency == "Robux" then Format.robux(e.price) else Format.cash(e.price)
 		priceLine = if note then `{price}  ·  {note}` else price
 		priceColor = if canAfford then C.Emerald else C.Gold
 	end
