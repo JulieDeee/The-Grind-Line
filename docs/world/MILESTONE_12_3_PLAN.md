@@ -1646,7 +1646,9 @@ distribution contracts.
 
 **Level 11 economy (section 5): provisionally approved.**
 - **What's approved:** the XP thresholds (1,400 and 1,800) and the accumulated-XP handling
-  (approved 2026-12-15), the $6 per 100 studs travel allowance and the customer introductions.
+  (approved 2026-12-15), ~~the $6 per 100 studs travel allowance~~ and the customer introductions.
+  - **Since replaced (Julie, 2026-12-19, evening):** the travel allowance is **removed completely**,
+    and Level 11 to 12 needs 3,000 XP. See the note at the top of section 5.
 - **Pay (provisionally approved 2026-12-15):** **$125 per minute of work**, so Level 11 job pay is
   about **$190–500**. The target is about 50% more an hour than average Maplewood play, counting
   travel, waiting, work and quality tips
@@ -2036,6 +2038,16 @@ relationships players already have.
 
 ## 5. Level 11 proposal (for separate approval)
 
+> **Superseded in part (2026-12-19, evening). Don't build the economy from this section.** Julie's
+> permanent progression rules are in the roadmap
+> ([MASTER_DEVELOPMENT_ROADMAP.md](MASTER_DEVELOPMENT_ROADMAP.md), "Progression rules"):
+> - **Removed completely:** the travel allowance, and the new-customer bonus ($50 and 25 XP). The game
+>   pays neither, and a test holds it there.
+> - **Pay:** fixed payments per job. The delivery driving is part of the job's pay.
+> - **XP:** Level 11 to 12 needs 3,000 XP, and XP is set apart from pay (never a share of it).
+> - The figures below are kept as the history of the proposal.
+>   [WESTBRIDGE_EARNINGS_COMPARISON.md](WESTBRIDGE_EARNINGS_COMPARISON.md) has the current ones.
+
 ### Reaching and opening Westbridge
 - **The bridge is open to everyone** (to explore, ride and see the Commons). **Westbridge customers
   call from Level 11** (Config/Districts `unlockLevel = 11`).
@@ -2067,7 +2079,8 @@ relationships players already have.
 - Final per-job amounts wait for the real job times from Creator Hub Analytics.
 - The cargo factor is ×1.0 for Standard packages; Large ×1.15 and Bulky ×1.3 come later.
 
-**Travel allowance (new, Proposed):**
+**~~Travel allowance (new, Proposed)~~: removed completely (Julie, 2026-12-19, evening).** The game
+pays no travel allowance. What follows is the old proposal, kept as history only.
 - **Rate:** $6 for every 100 studs of the road route, worked out at bicycle speed. It's paid the
   same whether the player walks or rides, so a bicycle (or later a car) saves time, not money.
 - **The delivery leg** (pickup to drop-off) is always paid this way.
@@ -2081,7 +2094,11 @@ relationships players already have.
 
 **XP:** about **0.4 XP per $1**, Maplewood's ratio.
 
-| Assignment (Level 11) | From → to | Time (bike) | Work pay | Travel allowance (from Maplewood) | Total | XP | Skill |
+The old proposal's table follows. Its travel allowance column and the totals that include it were
+**never paid** (the allowance is removed). Its XP follows the old 0.4 XP per $1 rule, which no longer
+applies.
+
+| Assignment (Level 11) | From → to | Time (bike) | Work pay | ~~Travel allowance (from Maplewood)~~ (removed) | ~~Total~~ | XP | Skill |
 |---|---|---|---|---|---|---|---|
 | Market restock (Produce) | dock → Maple Market | 2.5 min | $315 | $65 | **$380** | 150 | Logistics |
 | Cold-room sort (Produce) | inside | 3 min | $375 | $65 | **$440** | 175 | Logistics |
@@ -2100,7 +2117,8 @@ relationships players already have.
 | Town Hall documents | Town Hall ⇄ Community Center | 2 min | $250 | $0 | **$250** | 100 | Logistics |
 
 **What it adds up to:**
-- **Work pay about $190–500 a job** (provisionally approved), plus the travel allowance.
+- **Work pay about $190–500 a job** (provisionally approved), ~~plus the travel allowance~~ (removed
+  completely).
 - About **$7,100 an hour** working job to job in Westbridge (bike, 95% quality), about **50% more**
   than average Maplewood play on the same footing ($4,659). See the earnings comparison.
 - Maplewood's five best jobs still pay more per minute of work; they're 5 of its 23 job types.
@@ -2120,8 +2138,9 @@ call or message at a time:
 | 5 | **Mr. Cooper** (Spoke & Pedal) | Commercial logistics | "My parts come through the depot. They're looking for help." |
 | then | the Westbridge businesses themselves | Wholesale food (from Produce), Linen supply (from the laundry), Catering (from Event rental) | — |
 
-- The **first job for each new customer** carries a one-time "new customer" bonus: **$50 and 25
-  XP** (Proposed).
+- ~~The **first job for each new customer** carries a one-time "new customer" bonus: **$50 and 25
+  XP** (Proposed).~~ **Removed completely** (Julie, 2026-12-19, evening): the game pays no
+  new-customer bonus.
 - **New customer names and portraits need your approval.** The spare Parker and Sullivan portraits
   can be used. Business names follow your plain-name preference, for example "Westbridge Produce",
   "Westbridge Laundry".
@@ -2486,8 +2505,11 @@ built, the counts, where it differs from the plan, and the open crosswalk questi
    - the clothing wholesaler, bicycle parts supplier and printer leaving Commerce Park.
 3. **Each business's design and role** (section 3).
 4. **The visual direction** (section 6 and picture 9).
-5. **Separately: the Level 11 numbers** (section 5): XP 1,400 and 1,800, pay per job, the travel
-   allowance, the new-customer bonus.
+5. **Separately: the Level 11 numbers** (section 5): XP 1,400 and 1,800, pay per job, ~~the travel
+   allowance, the new-customer bonus~~.
+   - **Decided since (Julie, 2026-12-19, evening):** the allowance and the bonus are removed
+     completely. Pay is fixed per job, and Level 11 to 12 needs 3,000 XP. See the roadmap's
+     progression rules.
 6. **Separately: the introductions:** the order, the drafts, and new names and portraits.
 7. **Westbridge open to everyone to explore, with work from Level 11.**
 8. **Commerce Park's streets for the academy's tractor-trailers: decided 2026-12-16, confirmed for
