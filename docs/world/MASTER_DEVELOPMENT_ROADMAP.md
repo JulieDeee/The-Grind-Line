@@ -1195,9 +1195,9 @@ In this order:
    publishes; Executive Development coordinates).
 3. The sedan and SUV (Transportation & Logistics).
 4. The Enterprise Center's construction (World Development).
-5. "Maplewood residential development", in Julie's words (Residential Development). Residential's
-   current plan is Westbridge Residential's homes. Whether Julie means Maplewood itself is being
-   confirmed with her (2026-12-19).
+5. Residential development (Residential Development): **Westbridge Residential's homes**, which
+   Julie confirmed on 2026-12-19 (she first wrote "Maplewood residential development"). That's
+   Residential's current plan: the townhomes, small homes and apartment blocks on sites 27–29.
 6. The outstanding Westbridge QA corrections from Julie's playtesting (below; World Development).
 
 The scooter is planned, with no more discussion before January 9 unless a critical dependency
