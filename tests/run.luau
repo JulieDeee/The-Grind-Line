@@ -9931,6 +9931,16 @@ test("driving: getting in and the bike's mounting never fail on a player's full 
 	ok(guarded ~= nil, "the bike's Riding is set in a pcall")
 	ok(setSpeed ~= nil and guarded ~= nil and guarded > setSpeed, "after everything else in mounting")
 	eq((mount :: string):find('player:SetAttribute("Riding"', 1, true), nil, "no unguarded Riding write")
+	-- the screen's own copy: DrivingRole is set in a pcall, after the controls are on
+	local controller = fs.readFile("src/client/Controllers/DrivingController.luau")
+	eq(controller:find('player:SetAttribute("DrivingRole"', 1, true), nil, "no unguarded DrivingRole write")
+	local begin = controller:match("local function begin%(.-\nend\n")
+	ok(begin ~= nil, "found begin")
+	local role = (begin :: string):find('pcall(player.SetAttribute, player, "DrivingRole", kind)', 1, true)
+	local controls = (begin :: string):find("context.Enabled = true", 1, true)
+	local shown = (begin :: string):find("gui.Enabled = true", 1, true)
+	ok(role ~= nil, "DrivingRole is set in a pcall")
+	ok(role ~= nil and controls ~= nil and shown ~= nil and role > controls and role > shown, "after the controls are on")
 end)
 
 test("driving: steering eases in, settles, comes back smoothly when let go", function()

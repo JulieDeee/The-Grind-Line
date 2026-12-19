@@ -783,8 +783,6 @@ local function begin(kind: string, model: Model)
 		return
 	end
 	role = kind
-	-- (the phone rings as a strip at the top while the player drives, clear of the controls)
-	player:SetAttribute("DrivingRole", kind)
 	current = b
 	state = Chassis.new()
 	exiting = false
@@ -816,6 +814,14 @@ local function begin(kind: string, model: Model)
 	end
 	gui.Enabled = true
 	layout()
+	-- (the phone rings as a strip at the top while the player drives, clear of the controls.) Set
+	-- last and in a pcall: a Player's attributes share 1,024 bytes, and a refused write mid-way
+	-- left a driver with no controls (the version 87 regression, 2026-12-19). If it's refused, the
+	-- controls still work; only a ringing call opens the phone instead of the strip.
+	local set, why = pcall(player.SetAttribute, player, "DrivingRole", kind)
+	if not set then
+		warn(`DrivingController: the player's DrivingRole wasn't set ({why})`)
+	end
 end
 
 local function finish()
@@ -823,7 +829,7 @@ local function finish()
 		return
 	end
 	role = nil
-	player:SetAttribute("DrivingRole", nil)
+	pcall(player.SetAttribute, player, "DrivingRole", nil)
 	current = nil
 	dropRig()
 	context.Enabled = false
