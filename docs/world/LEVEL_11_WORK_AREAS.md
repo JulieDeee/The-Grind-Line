@@ -1,470 +1,383 @@
-# Level 11 work areas: World Development's audit (2026-12-19)
+# Level 11 work areas: Commerce Park, the Commons and Westbridge's other finished properties
 
-**For:** Gameplay, which leads the Level 11 job audit, and Executive Development. Julie asked for
-it: "Eight individual assignments are not sufficient for the size of Westbridge."
+*World Development, for Gameplay, 2026-12-19, late.*
+
+**What this is:**
+- Gameplay leads the Westbridge Level 11 property audit. Julie: "Eight individual assignments are
+  not sufficient for the size of Westbridge."
+- This is World's part of it. It follows Gameplay's method
+  ([WESTBRIDGE_LEVEL11_PROPERTY_AUDIT.md](../gameplay/WESTBRIDGE_LEVEL11_PROPERTY_AUDIT.md),
+  section 1) and is laid out like Executive's
+  [MOTOR_ROW_LEVEL11_JOB_AUDIT.md](MOTOR_ROW_LEVEL11_JOB_AUDIT.md).
+- Every area is taken from the builders in `tools/westbridge-build/`, which Studio was built from.
+- No Studio time was used, and nothing is added to the buildings: Gameplay places the markers and
+  measures the times.
+- Pay, XP and new customers stay Julie's.
 
 **Covered here:**
 - the eight Commerce Park businesses;
-- Town Hall, Westbridge Commons, and the Entrance with Maple Creek Trail;
-- the Enterprise Center.
+- the Commons: Town Hall, the bandstand and event lawn, the club plaza, the green and its walks;
+- two other finished places: the Entrance with Maple Creek Trail, and the Enterprise Center.
 
-Executive audits Motor Row. Transportation & Logistics answers for the CDL Academy.
+**Not covered:** Bridge Square, the neighbourhood park and the corner shop are still greybox. The
+Academy is T&L's.
 
-**What this is:** planning only. It lists where the existing job types could find work at each
-property, how big each area is, and what each would need. Nothing is built, and nothing here sets
-pay, XP or customers: those stay Julie's to approve. Every job here reuses a mechanic that already
-exists; none needs a new system.
+**How to read the rows:**
+- **Areas:** each area is x0..x1, z0..z1 at the height of its floor or ground. North is −z.
+- **Workload:** the open area (floor, lawn or paving), panes for windows, and the trees and beds
+  for leaves.
+- **Keep out:** what to leave out of the area.
+- **Conflicts:** drives, docks and turns that must stay clear. Either the area keeps off them, or
+  the job pauses while a vehicle moves (Motor Row's rule).
+- **★** marks the ones I'd pick first: a good size and clear of drives. The rest are extra,
+  smaller, or have a drive conflict.
+- **Markers:** every area here needs one, apart from the six existing jobs.
 
-**How it was measured:** the numbers come from the builders on disk (`tools/westbridge-build/`),
-which are what Studio was built from. North is −z. Floors are at 0.8 unless stated.
+## Heights
 
-## 1. How the job types find work (what decides the numbers)
+| Place | Floors | Walks, forecourts, plazas | Roads, truck wells, aprons, lots, yards | Lawns |
+|---|---|---|---|---|
+| Commerce Park | 0.8 | 0.8 | 0.2 | about 0.1 (the ground is 0) |
+| Town Hall | 2.6 | forecourt 0.8 | | 0.12 |
+| The Commons | bandstand 2.6 | plaza 0.8; lake path 0.35; cycling loop 0.3; gravel ring 0.2 | | event lawn 0.12 |
+| The trail | | trail 0.3; bridge sidewalks 0.8 | | |
+| Enterprise Center | 0.8 (one level, step-free: floor, forecourt and walks) | 0.8 | | |
 
-**Work areas are config, not world markers.** Every Westbridge work site is set up from config,
-keyed by the customer's address. The server then makes its own invisible markers. The config is
-Gameplay's:
+## Rules for the whole of Commerce Park
 
-| Config | What it holds |
-|---|---|
-| `Floors.PLACES` | sweeping |
-| `Windows.BUILDINGS` | window cleaning |
-| `Leaves.PLACES` | leaf blowing and pressure washing |
-| `Grounds.PLACES` | litter and yard cleanup |
-| `WorkSites` | mowing, detailing and event setup |
+1. **Docks and the Service Road.**
+   - Each warehouse has a truck well along its dock face. The west column is x −452..−412 and the
+     east column x −388..−348, either side of the Service Road (x −412..−388, with its turning
+     circle at the north end, z −856).
+   - Delivery trucks back onto the docks there, including today's Level 11 deliveries.
+   - A wash there pauses while a truck moves. Inside, every area keeps clear of the dock lanes: the
+     13 or so inside each dock door.
+2. **The car parks.**
+   - The west lots (x −572..−556) are head-in stalls straight off the Loop (x −594..−572), the
+     trucks' road. The east lots (x −234..−218) open onto their aisle (x −218..−205).
+   - Cleanup works the stalls and walkways, never the Loop or the aisle.
+3. **Staff stations.**
+   - Keep out every counter's staff side and every `Station`: racking, machines, desks.
+   - The `ServicePoint` boxes are invisible and don't block the dust layout, so they need a
+     keep-out of their own.
+4. **Van courts and lanes are drives:**
+   - the Copper Spoon's van court;
+   - Junction's courier lane, rear lane and truck court;
+   - Lakeside's van apron;
+   - Brightwater's van lane;
+   - Sawyer's drive-through lane.
 
-So a new assignment needs a config entry, a customer and a job entry, but no new marker parts.
-`PlannedJobType` on the buildings does nothing.
+**Windows:** only ground-floor panes the job can reach are counted. Today it takes parts named
+`Glass` or `TransomGlass` whose top is no more than 12 above where the player stands
+(`Windows.MAX_TOP`). Doors (`DoorLeaf`, `DoorGlass`, `Leaf`) and `Transom` and `Fanlight` aren't
+counted. The building path is the model under `Workspace.Westbridge`.
 
-**Only two job types read the building itself:**
-- **Window cleaning** takes only parts that meet all of these:
-  - named `Glass` or `TransomGlass`, with Glass material;
-  - upright, with the back face outdoors;
-  - a clear standing box 2.5 to 5 studs out;
-  - a top no more than **12 studs above where the player stands**.
-  - Parts named `DoorLeaf`, `DoorGlass`, `Leaf`, `Transom` or `Fanlight` are skipped.
-- **Detailing** needs a Model with a **`Vehicle` attribute** within 12 studs of the configured
-  point.
+**Vehicles:** none of these properties has a Sedan or SUV standing. What stands there is fleet:
+- a pickup and two box trucks, which carry `Vehicle`;
+- three vans, which don't.
 
-**Targets per area.** These are the most the job lays out, before the cells clutter blocks:
+So vehicle washing here depends on Gameplay's check that the mechanic takes them. Those rows are
+marked "if fleet".
 
-| Job | Cell | Coverage | Targets |
-|---|---|---|---|
-| Sweeping | 2.4 | 0.4 | area × 0.069 |
-| Windows | 1.5 on the glass | 1 | glass area ÷ 2.25, at most 90 |
-| Leaf blowing | 2 | 0.55 | area × 0.14, and needs a pile |
-| Pressure washing | 1.6 | 0.45 | area × 0.18 |
-| Mowing | 2 | 1 | area ÷ 4 |
-| Litter and yard cleanup | 4 | the place's own (Sawyer's is 0.18) | area ÷ 16 × coverage |
+## Summary
 
-For scale, today's eight assignments hold about 160 to 600 targets each, apart from cleanup and
-event setup.
+| Property | Customer today (their jobs) | Possible assignments | ★ first | Two players at once? |
+|---|---|---|---|---|
+| WB Produce (5) | Mr. Ortiz (MarketRestock, FrontageLeaves) | 7 + 1 existing | 3 | Yes: warehouse, front hall, glass and lot are apart |
+| Harvest Foods (31) | Mrs. Becker (DryGoodsRun, KitchenSupply, StorefrontWindows; her address still reads "Keystone Foods") | 7 + 1 existing | 3 | Yes |
+| The Copper Spoon (7) | Ms. Moretti (CateringDrop) | 9 (1 if fleet) | 5 | Yes: kitchen, front house and yard are apart |
+| Sawyer Lumber (9) | Mr. Sawyer (HartwellRestock, YardCleanup) | 10 (1 if fleet) + 1 existing | 4 | Yes: store, warehouse, forecourt and yard |
+| Junction Freight & Parcel (10) | Mr. Hayes (ShopParcels, WarehouseSweep) | 8 (1 if fleet) + 1 existing | 3 | Yes: hub, office glass, lanes |
+| Star Laundry (6) | Mrs. Chen (GarmentCollection) | 9 | 5 | Yes: clean side against soiled side |
+| Brightwater Linen (32) | Ms. Vasquez (LinenDelivery) | 7 | 3 | Yes |
+| Lakeside Event Rentals (8) | Ms. Parker (EventSetup, on the Commons) | 11 (1 if fleet) | 6 | Yes: warehouse against showroom |
+| Town Hall (2) | Mrs. Bennett (TownHallDocuments, TownHallLawn) | 6 + 1 existing | 4 | Yes: lobby against the hall and the lawn |
+| The Commons (3, 4, the green) | none: Mrs. Bennett, as the town's, or a new customer | 17 | 14 | Yes: every section and place is apart |
+| The Entrance and trail (1) | none: as the Commons | 7 (1 if nothing drives the boulevard) | 6 | Yes: four trail sections |
+| The Enterprise Center (16) | none: a new manager, or Mrs. Bennett; and the level is to decide (it opens at 14–20) | 8 | 4 | Yes |
 
-**Two players at once.** Nothing is claimed target by target: each player's job has its own
-spots, and the server locks whole properties.
-- **One lock per customer address**, shared by **window cleaning, leaf blowing and pressure
-  washing**. A customer has one of those three going at a time. Leaf blowing and washing also
-  **share the same `Leaves.PLACES` areas**.
-- **One floor lock per address**, for sweeping. It runs alongside the address jobs.
-- **One lock per named place** (cleanup) or **per WorkSites property** (mowing, detailing, event
-  setup). A customer can have several, and each is a separate slot.
+**Customers:**
+- Every Commerce Park business already has its Level 11 customer, so it needs no new one.
+- The Commons, the trail and the Center need a customer each, or Mrs. Bennett for all three.
 
-So one property, with one customer, can have these running together:
-- one address job;
-- one sweep;
-- one player in each cleanup place;
-- one player at each mowing section or vehicle.
+**In all:** about 106 possible assignments, plus the 6 existing jobs on these properties. My ★ first
+set is about 60. With Motor Row's 41, that's well past the 60 to 85 estimate. Gameplay picks.
 
-**Two players never share one area.**
+## Commerce Park
 
-## 2. Summary
+### WB Produce: `Westbridge/CommercePark/Produce`
 
-Each figure is my estimate of the targets once clutter is taken out. ✗ means not suitable as
-built. "Now" marks one of today's eight.
+Mr. Ortiz. The building is x −552..−452, z −544..−468, with the front on Gateway Drive (south).
 
-| Property | Warehouse sweep | Interior sweep | Windows | Leaves | Wash | Mowing | Cleanup | Detailing |
-|---|---|---|---|---|---|---|---|---|
-| WB Produce | ~170 | ~50 (alt.) | 90 | now | ~210 | ✗ | ~21 | ✗ |
-| Harvest Foods | ~150 | ~45 (alt.) | now | ~150 | ~110 | ✗ | ~24 | ✗ (later) |
-| The Copper Spoon | ✗ | kitchen ~65, front ~35 (alt.) | ~78 | ~100 | ~200 | ✗ | ~20 | van* |
-| Sawyer Lumber | store and warehouse ~120 | (in that) | ✗ | ~180 | ~160 | ~130 | now + 2 places | pickup |
-| Junction Freight | now | ✗ | 90 | ~80 | ~160 | ✗ | 2–3 places, 15–37 each | van* |
-| Star Laundry | plant ~125 | office ~30 (alt.) | 90 | ~140 | ~140 | ~300 | ~25 | ✗ |
-| Brightwater Linen | ~120 | ✗ (small) | 90 | ~60 | ~135 | ✗ | ~20 | ✗ |
-| Lakeside Event Rentals | ~100 | showroom ~75 (alt.) | 90 | ~130 | ~125 | ~250 | 2 places, ~16 each | box truck, van* |
-| Town Hall | | ~135 | ✗ (12-stud limit) | ~185 | ~250 | now | ~14–29 | ✗ |
-| Westbridge Commons | | shelters ~60 | ✗ | ~165 | ~160 | 6–8 sections of ~560–750 | 5 places, 25–34 each | ✗ |
-| Entrance and trail | | ✗ | ✗ | ~160 | ~70 | medians ~400 (traffic?) | 4 places, ~20 each | ✗ |
-| Enterprise Center | | ~135 | ✗ (glass too tall) | ~200 | ~220 | ✗ | 2–3 places | ✗ |
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Warehouse sweep A | the racked half, x −544..−481, z −544..−490, at 0.8 | 2 aisles of 15.6 × 63 (about 1,970) | the 3 rack runs | — |
+| ② | Warehouse sweep B | the cross aisle and staging, x −481..−453, z −544..−490, at 0.8 | about 1,510 | forklift (−460, −516.5), pallet jack, the sorting tables, conveyor and scale (x −479..−467, z −498..−490), floor loads | the dock lanes x −466..−453, at the 4 docks z −536 / −523 / −510 / −497 |
+| ③ | Front hall sweep | the order-pickup hall, x −528..−491, z −490..−469, at 0.8 | about 760 | the counter (x −525..−497) and its staff side; the offices west of x −528 | — |
+| ④★ | Windows | south: 3 windows (x −538..−530, −526..−516, −503..−493; 2.8 to 9.4) and the corner curtain wall (x −552..−540, 0.8 to 10.4); west: the curtain wall's return (z −480..−468.6) and 1 window (z −489..−485) | about 430 of glass, so the 90-spot cap applies | the door leaves | the walkway on the west |
+| ⑤★ | Pressure wash | the forecourt pavers, x −552..−452, z −468..−456, at 0.8 | 1,200 | the planters (x −539..−529, −526..−516) and the bed (x −482..−456) | Gateway Drive's sidewalk beyond. **The same area as FrontageLeaves** |
+| ⑥ | Dock apron wash | the truck well, x −452..−412, z −544..−489, at 0.2 | about 2,200 | — | **trucks at the 4 docks** |
+| ⑦ | Lot cleanup | the west lot's stalls, x −572..−556, z −550..−456, and the walkway (x −556..−552) | about 1,880 | the accessible stall's sign | **the Loop** |
 
-\* The van needs a `Vehicle` attribute first (see section 4).
+- Existing: FrontageLeaves, on the forecourt (⑤'s area).
+- Not suitable: mowing (mulch beds only) and vehicles (only the forklift and pallet jack).
 
-"(alt.)" marks a second floor at the same address. A customer has one floor, so it's either that
-area or this one, or one entry holding both.
+### Harvest Foods: `Westbridge/CommercePark/KeystoneFoods`
 
-**Count:** about **75 new assignments** are possible on World's properties. Six of today's eight are
-on these properties too, making about 81 in all. That is before Motor Row (Executive's) and the
-Academy (T&L's), so the planning estimate of 60 to 85 is well within reach. Gameplay picks which.
+Mrs. Becker. The building is x −552..−452, z −642..−566, with the entrance on the west (car park)
+face.
 
-## 3. Property by property
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Warehouse sweep A | the pick aisles, x −516..−480, z −637..−582, at 0.8 | 3 aisles of 13 × 36 (about 1,400) | the rack runs at z −624..−616 and −603..−595, and the outer two | — |
+| ② | Warehouse sweep B | the cross aisle, x −480..−453, z −642..−566 | about 1,700 after the bays | the forklift bay, the fleet bay (z −583..−571), order assembly (x −516..−480, z −577..−572); the cold store (x −551..−521, z −641..−611) is not in this audit | the dock lanes x −466..−453, at the 4 docks z −634 / −621 / −608 / −595 |
+| ③ | Front of house sweep | the tile floor, x −551..−521, z −596..−567 | about 870 | the will-call counter (x −549..−533 at z −591), the reception desk and chairs | — |
+| ④★ | Leaf blowing | the south strip, x −552..−452, z −566..−556: the bike pad, the staff walk and the front beds | about 1,000; 2 maples (−505 and −470, at z −559.5); the beds at x −537..−521 and −517..−493; WB Produce's 3 maples just south | the bike racks | the walkway at x −552 (pile there and at x −455) |
+| ⑤★ | Pressure wash | the back service strip: the walk (x −552..−452, z −646..−642), the bin pad (x −470..−452, z −650..−646) and the refrigeration yard (x −550..−526, z −653..−646) | about 690 | the two condensers, the dumpster | — |
+| ⑥ | Dock apron wash | the truck well, x −452..−412, z −642..−587, at 0.2 | about 2,200 | — | **trucks at the 4 docks** |
+| ⑦ | Lot cleanup | the west lot's stalls, x −572..−556, z −656..−556 | about 1,600 | — | **the Loop** |
 
-Coordinates are x0..x1, z0..z1.
+- Existing: StorefrontWindows, on `.../KeystoneFoods/Shell/OfficeBlock`.
+- Not suitable: mowing.
+- Vehicles: not yet. The fleet bay inside is empty; a Harvest Foods truck could stand there later.
 
-**Where each item comes from:**
-- areas come from the builders;
-- "targets" are the rules above, less my estimate for clutter;
-- "config" is the entry Gameplay would add;
-- "two at once" says what can run alongside.
+### The Copper Spoon: `Westbridge/CommercePark/CopperSpoon`
 
-### WB Produce (site 5, Produce.luau)
+Ms. Moretti. The building is x −532..−452, z −732..−678: the front house in the west 24, the
+kitchen hall east of it.
 
-Mr. Ortiz's FrontageLeaves is there now, on the forecourt.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Kitchen sweep | the main kitchen, x −507.6..−464.2, z −715.9..−696.2, at 0.8 | about 860 | the ranges, prep tables, hoods' footprints and every `Station` | — |
+| ② | Back of house sweep | storage (x −497.9..−468.2, z −695.9..−679.1), receiving (x −467.9..−453.1, the same z) and dispatch (x −463.9..−453.1, z −730.9..−716.2) | about 910 | the shelving, the pallet jack; the walk-in cooler and freezer | the four east service doors and their ramps |
+| ③★ | Front of house sweep | the tasting room (x −531..−508.5, z −731..−712.2) and the lobby | about 710 | the tasting tables, the reception desk | — |
+| ④★ | Windows | west (the car park side): 4 windows, 3.4 wide, from 2 to 11, at z −728, −720, −689 and −682; north (Commerce Way): 2 windows, 3 wide, at x −528.5 and −511.5 | 6 panes, about 176 of glass (about 78 spots) | the entrance and terrace doors | the walkway on the west |
+| ⑤★ | Leaf blowing | the terrace (x −536..−500, z −747.5..−732), the entry walk (x −552..−536, z −707..−701) and the staff path (x −552..−502, z −668..−664) | about 890; 2 dogwoods (−540.5, −742) and (−497.5, −742.5); the herb garden's six raised beds; the herb strip | the pergola's posts, 3 dining sets, the pots | — |
+| ⑥★ | Pressure wash | the service yard, x −476..−452, z −678..−660, at 0.2 | about 430 | the walled bin enclosure (x −470..−455, z −674..−662), dumpster, recycling, food-waste bin, oil drum | the service doors |
+| ⑦ | Van court wash | the covered van court, x −452..−430, z −740..−696, at 0.2 (roof at 12) | about 970 | the van in stall 1 | **the vans' three stalls** |
+| ⑧ | Lot cleanup | the west lot's stalls, x −572..−556, z −749..−656, and the bike pad (x −521..−511, z −675..−668) | about 1,560 | — | **the Loop** |
+| ⑨ | Van wash (if fleet) | CateringVan, at (−441, −733.2) in stall 1 | one van | — | under the van court's roof: the top may not be reachable |
 
-- **Warehouse sweep:**
-  - Two rack aisles, 15.6 × 63 each, plus the cross aisle and staging, x −481..−453, z −544..−490.
-    That's about 3,480 open, up to about 240 spots.
-  - One aisle plus the cross aisle gives about 170, Junction's size.
-  - Keep out the forklift (−460, −516.5) and the sorting tables (x −479..−467, z −498..−490).
-  - Config: `Floors`, y 0.8.
-- **Front of house** (the alternative floor): the order-pickup hall, about 36 × 21, around the
-  counter at x −525..−497. About 50.
-- **Windows:**
-  - The glass that qualifies:
-    - three south windows, 8, 10 and 10 wide, from 2.8 to 9.4;
-    - the corner curtain wall, 12 wide on the south and 11.4 on the west, from 0.8 to 10.4;
-    - a west window 4 wide.
-  - That's about 430 of glass, so the 90 cap applies.
-  - Config: `Windows.BUILDINGS`.
-  - It shares Mr. Ortiz's address lock with his leaves.
-- **Pressure washing:** the forecourt, x −552..−452, z −468..−456, about 210.
-  - It's the same `Leaves` area as FrontageLeaves, so this is a second assignment on the same
-    paving, at a different time.
-- **Cleanup:**
-  - The west car park, x −572..−556, z −550..−456, plus the service walk and bin pad along
-    z −550..−544.
-  - About 1,850 at 0.18, about 21 pieces. A named place of its own.
-- **Not suitable:** mowing (no lawn) and detailing (only a forklift and a pallet jack).
+- Not suitable: mowing (no lawn).
+- The kitchen's six north windows have their heads at 13.2, just over the limit.
 
-### Harvest Foods (site 31, Keystone.luau; id KeystoneFoods)
+### Sawyer Lumber & Building Supply: `Westbridge/CommercePark/SawyerLumber`
 
-Mrs. Becker's StorefrontWindows is there now.
+Mr. Sawyer. The store is x −516..−452, z −854..−810: the showroom west of x −482, the warehouse
+east of it. The timber shed and the yard are north.
 
-- **Warehouse sweep:**
-  - Three aisles of 13 × 36, plus the cross aisle at x −480..−453, z −642..−566, less the
-    forklift and fleet bays. About 3,150 open, about 150 after clutter.
-  - Keep the cold store out (x −551..−521, z −641..−611).
-  - Config: `Floors`, y 0.8.
-- **Front of house** (the alternative floor): about 30 × 29, with the will-call counter and the
-  reception desk. About 45.
-- **Leaf blowing:**
-  - The side strip it shares with WB Produce's back, x −552..−452, z −566..−555: the bike pad,
-    the staff walk and the front beds. Produce's three maples stand beside it.
-  - About 1,100, about 150 leaves. Pile at the walkway end, x −552.
-- **Pressure washing:**
-  - The back service strip: the walk at z −646..−642, the bin pad and the refrigeration yard.
-    About 640, about 110.
-  - If both leaves and washing are given to Mrs. Becker, both use both strips (the shared
-    `Leaves` entry).
-- **Cleanup:** the west car park, x −572..−556, z −656..−556, plus the back walk. About 24.
-- **Detailing:** not suitable yet. The fleet bay is empty. A Harvest Foods truck could be
-  parked there later (T&L has the livery).
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Warehouse sweep | x −481.5..−453, z −853..−811, at 0.8 | about 850 after clutter | rack 1 (x −481.5..−477.5, z −829..−811), the pickup cage (z −846..−834), the drywall stack (x −476.9..−473.6, z −850.6..−842.4), the forklift bay, the parcel shelf | the staging lanes at docks z −823 and −837 (x −465.4..−453) |
+| ②★ | Store sweep | the showroom, x −515..−482.5, z −848..−811 | about 850 after clutter | 3 gondolas (x −507.4, −500 and −492.6, z −844..−825), the plumbing wall bays, the contractor counter (z −846..−830), the rental counter (z −821.6..−813), 2 checkouts (x −499.4, −495.2) | — |
+| ③ | Timber shed sweep | the open shed, x −564..−520, z −880..−844, at 0.2, between its lumber racks | about 640 | the racks | the yard forklift |
+| ④★ | Leaf blowing | the forecourt pavers, x −528..−452, z −810..−791, at 0.8 | about 1,440; 2 maples (−522, −797) and (−540, −796), 2 porch planters | the planters | — |
+| ⑤ | Pressure wash | the car park, x −572..−528, z −844..−802, at 0.2 (8 stalls) | about 1,850 | the accessible signs | where cars turn into the stalls |
+| ⑥ | Dock apron wash | the truck well, x −452..−412, z −844..−816, at 0.2 | about 1,120 | the box truck at dock 2 | **trucks at docks z −823 and −837** |
+| ⑦ | Mowing | the frontage lawn, x −572..−528, z −801.4..−791, and the verge, x −432..−417, z −880..−870 | about 610 | the boxwoods | — |
+| ⑧★ | Car park cleanup | the car park, as ⑤ | about 1,850 | — | as ⑤ |
+| ⑨ | Yard cleanup | the outdoor yard (x −520..−432, z −880..−870) and the staff lot (x −452..−412, z −816..−791) | about 1,880 | the yard stock, the bin pad's cedar screen | the yard forklift |
+| ⑩ | Pickup wash (if fleet) | the Sawyer pickup (`Vehicle` "Standard pickup") in the lane, its rear at x −536.5, with its utility trailer | one pickup | — | **the lane** |
 
-### The Copper Spoon (site 7, CopperSpoon.luau)
+- Existing: YardCleanup ("Sawyer Lumber yard"), the lane at x −572..−417, z −870..−854.
+- Windows: not suitable. The south windows' heads are at 15 (14.2 above the forecourt), and the
+  entrance glass is named `Leaf` and `Transom`.
 
-Gameplay knows which customer, if any, it has at Level 11.
+### Junction Freight & Parcel: `Westbridge/CommercePark/JunctionFreight`
 
-- **Kitchen sweep:**
-  - The main kitchen, x −507.6..−464.2, z −715.9..−696.2 (about 43 × 20).
-  - Storage, x −497.9..−468.2, z −695.9..−679.1.
-  - Receiving, x −467.9..−453.1 over the same z.
-  - About 1,620 in all, about 65 after the ranges, tables and shelving.
-- **Front of house** (the alternative floor): the tasting room, about 22.5 × 18.9, and the lobby,
-  about 18.5 × 15.7. About 35.
-- **Windows:**
-  - The glass that qualifies:
-    - the front house's four west windows, 3.4 wide, from 2 to 11;
-    - its two north windows, 3 wide, from 2 to 11.
-  - About 176 of glass, about 78 spots.
-  - The kitchen's six north windows have their heads at 13.2, about 0.4 over the 12-stud limit,
-    so they don't count.
-- **Leaf blowing:**
-  - The terrace, x −536..−500, z −747.5..−732 (the pergola and dining sets block cells).
-  - The entry walk, x −552..−536, z −707..−701.
-  - The staff path, x −552..−502, z −668..−664.
-  - About 100, with a pile by each area.
-- **Pressure washing:**
-  - The service yard, x −476..−452, z −678..−660, round the walled bin enclosure.
-  - The covered van court's floor, x −452..−430, z −740..−696.
-  - About 200 in all.
-- **Cleanup:** the west car park, x −572..−556, z −749..−656. About 20.
-- **Detailing:**
-  - CateringVan at (−441, −733.2) in van stall 1.
-  - It needs a `Vehicle` attribute: the builder sets only Livery and Operational.
-  - It stands under the van court's roof (12 high), which may block the raycasts onto its top.
-    Check in Studio, or set the work point on the open apron.
-- **Not suitable:** mowing (herb beds, no lawn).
+Mr. Hayes. The hub is x −292..−226, z −860..−800. The office is in its south-east corner, x −258..−226,
+z −822..−800.
 
-### Sawyer Lumber & Building Supply (site 9, Sawyer.luau)
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ① | Hub sweep, south | x −291..−258, z −822..−801, at 0.8 (south of WarehouseSweep's area) | about 690 | the forklift bay (x −273..−260.5, z −811..−804.1), the staging and receiving bays | **the dock aisle**, x −285..−271, the full depth |
+| ②★ | Windows | the office's south curtain wall (1.0 to 10.2): 1 panel at x −253..−248 and 4 between x −242 and −226; its east face: 1 panel at z −815..−813 and 3 between z −809.4 and −800; the drivers' window (x −286.2..−283.4) | 10 panes, about 310 of glass, so the 90-spot cap applies | the entrance's sliding leaves; the frosted and spandrel panels | the courier lane on the east |
+| ③ | Leaf blowing | the forecourt pavers, x −292..−226, z −800..−791, at 0.8 | about 590; the maple in its tree pit (−259.5, −794.6); the hedge's 4 trees along z −793.1, x −366..−293 | the parcel lockers, the bike hoops | — |
+| ④★ | Dock apron wash | the truck well, x −332..−292, z −860..−795, at 0.2 | about 2,600 (half: z −860..−828) | the day cab and pup at dock 1, the box truck at dock 3 | **trucks at the 4 docks** |
+| ⑤★ | Rear lane cleanup | x −388..−207, z −878..−860, at 0.2 | about 3,260 | the hedge (z −879) and its 6 trees | **the rear lane** (vans and trucks) |
+| ⑥ | Courier lane cleanup | x −226..−207, z −860..−791 | about 1,310 | stands A, B and C | **the courier vans** |
+| ⑦ | Truck court cleanup | x −388..−332, z −860..−806 | about 3,020 | — | **trucks turning** |
+| ⑧ | Van wash (if fleet) | the van at stand A (x about −221, tail at z −840.1); also the box truck at dock 3 | one van | — | under the courier canopy (13 high, x −226..−215.5): the top may not be reachable |
 
-Mr. Sawyer's YardCleanup is there now, in the lane: x −572..−417, z −870..−854, about 28 pieces.
+- Existing: WarehouseSweep, x −291..−227, z −859..−822.
+- Not suitable: interior sweeping (the lobby is about 21 × 5) and mowing.
 
-- **Store and warehouse sweep** (one entry, two areas):
-  - The warehouse, x −481.5..−453, z −853..−811, round rack 1, the pickup cage, the drywall stack
-    and the forklift bay.
-  - The showroom's aisles, x −515..−482.5, z −848..−811, round the three gondolas and the counters.
-  - About 120.
-- **Timber shed** (the alternative floor): x −564..−520, z −880..−844, between the lumber racks.
-  About 45.
-- **Windows:** not suitable as built.
-  - The south windows' heads are at 15, 14.2 above the forecourt.
-  - The entrance glass is named `Leaf` and `Transom`.
-  - Only the gatehouse booth's small panes qualify.
-- **Leaf blowing:**
-  - The forecourt pavers, x −528..−452, z −810..−791. About 180, with a pile at the east end.
-  - It runs alongside YardCleanup, because cleanup is locked by its place name.
-- **Pressure washing:**
-  - The same forecourt, or half the car park (x −572..−528, z −844..−823). About 160.
-  - It shares the `Leaves` entry with the leaf job.
-- **Mowing:** about 135 cells: a short job, a quarter of Town Hall's.
-  - The frontage lawn, x −572..−528, z −801.4..−791, round its boxwoods.
-  - The verge, x −432..−417, z −880..−870.
-  - Config: a `WorkSites` area, with its own property.
-- **More cleanup places**, each a separate slot, so up to three players for Mr. Sawyer at once:
-  - the car park, x −572..−528, z −844..−802, about 21;
-  - the outdoor yard (x −520..−432, z −880..−870) and the staff lot (x −452..−412, z −816..−791),
-    about 21.
-- **Detailing:**
-  - **Ready.** The Sawyer pickup already carries `Vehicle` = "Standard pickup". It stands in the
-    lane with its utility trailer, its rear at x −536.5.
-  - There's also a box truck at dock 2 (`Vehicle` "26-ft box truck").
+### Star Laundry: `Westbridge/CommercePark/StarLaundry`
 
-### Junction Freight & Parcel (site 10, Junction.luau)
+Mrs. Chen. The plant is x −348..−248, z −530..−478. The office is in the east 20, and the front is
+on Gateway Drive.
 
-Mr. Hayes's WarehouseSweep is there now: x −291..−227, z −859..−822.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Plant sweep, clean side | x −347..−268, z −510..−479, at 0.8 | about 1,200 after the machines | 4 washers, 5 dryers, the ironer (x −330..−306), the fold and pack tables, the wrapper, the carts, the forklift (−340.55, −497.5); the builder's walking-room survey (Laundry.luau, lines 959 to 1038) gives the aisles | — |
+| ② | Plant sweep, soiled side | x −347..−290, z −530..−510 | about 700 | the soiled carts and sorting; the boiler room (x −290..−268) is staff-only | the transfer doors |
+| ③ | Office sweep | x −268..−249, z −510..−479 | about 590 | the drop-off counter | — |
+| ④★ | Windows | south: the office window (x −266.3..−259.7); north: 1 (x −256.3..−249.9); east: 4 (z −527.6..−521.4 and three 7.4 wide), all from 3.2 to 8.8 | 6 windows, about 230 of glass, so the 90-spot cap applies | the entrance (`DoorGlass`); the hall's 7 tall south windows (head 17.2) don't count | — |
+| ⑤★ | Leaf blowing | the front garden, x −348..−246, z −478..−456: the lawn, the plaza (x −268..−246, z −478..−470) and the walks | about 2,240; 4 birches (−332, −310 and −288 at z −466; −263, −464); the front bed (x −340..−270, 4.4 deep) | the bench, the bike hoops, the monument (x −248..−238, z −463..−460) | Gateway Drive's sidewalk |
+| ⑥★ | Pressure wash | the transfer yard, x −348..−300, z −544..−530, and the bin pad (x −298..−286, z −541..−530), at 0.2 | about 800 | the dumpster | the carts' route to the docks |
+| ⑦ | Dock apron wash | the truck well, x −387..−348, z −527..−481 | about 1,790 | — | **trucks at the 3 docks** |
+| ⑧★ | Mowing | the front lawn, x −342..−270, z −473.6..−456 (ground grass, no lawn part) | about 1,270 | the 3 birches, the bed's edge, the staff walk (x −347..−342) | — |
+| ⑨ | Lot cleanup | the east lot's stalls, x −234..−218, z −550..−456 | about 1,500 | — | **the east aisle** |
 
-- **Windows:** about 310 of glass, so the 90 cap applies.
-  - The office's south curtain wall, from 1.0 to 10.2: clear panels at x −253..−248 and four
-    between x −242 and −226.
-  - The east face's clear panels.
-  - The drivers' window.
-  - It runs alongside the sweep: different locks.
-- **Leaf blowing:** the forecourt pavers, x −292..−226, z −800..−791, round the tree pit. About 80.
-- **Pressure washing:**
-  - The dock apron (the truck well), x −332..−292. The north half, z −860..−828, gives about 160,
-    less the day cab and pup at dock 1.
-  - If this is in the same `Leaves` entry as the forecourt, the leaf job covers the apron too.
-- **Cleanup**, each a separate slot:
-  - the rear lane, x −388..−207, z −878..−860, about 24 to 37 depending on coverage;
-  - the courier lane, x −226..−207, z −860..−791, about 15;
-  - the truck court, x −388..−332, z −860..−806, about 34.
-- **Detailing:**
-  - The van at stand A (x about −221) is the right vehicle. It needs a `Vehicle` attribute: the
-    builder sets Livery, Fleet and Operational.
-  - It stands under the courier canopy (x −226..−215.5), which may block the raycasts onto its
-    top: check in Studio.
-- **Not suitable:**
-  - interior sweeping, because the lobby is only about 21 × 5;
-  - mowing.
+- Not suitable: vehicles.
 
-### Star Laundry (site 6, Laundry.luau)
+### Brightwater Linen: `Westbridge/CommercePark/BrightwaterLinen`
 
-- **Plant sweep:**
-  - The clean side, x −347..−268, z −510..−479, round 4 washers, 5 dryers, the ironer and the
-    tables: about 80.
-  - The soiled side, x −347..−290, z −530..−510: about 45.
-  - The builder's walking-room survey (Laundry.luau, lines 959 to 1038) gives measured aisles.
-  - Config: `Floors`, y 0.8.
-- **Office** (the alternative floor): x −268..−249, z −510..−479, round the drop-off counter.
-  About 30.
-- **Windows:**
-  - The glass that qualifies, all from 3.2 to 8.8 and about 230 of glass in all, so the 90 cap
-    applies:
-    - the office's south window, x −266.3..−259.7;
-    - the north window;
-    - the east face's four windows.
-  - The hall's seven south windows (head 17.2) and the entrance (`DoorGlass`) don't count.
-- **Leaf blowing:**
-  - The front plaza (x −268..−246, z −478..−470), its walk, and the east half of the front lawn.
-  - About 140, with a pile by the plaza.
-- **Pressure washing:**
-  - The transfer yard, x −348..−300, z −544..−530, and the bin pad.
-  - About 140, sharing the `Leaves` entry.
-- **Mowing:**
-  - The front lawn on Gateway Drive, x −342..−270, z −473.6..−456, round three birches and the
-    bench. About 300 cells.
-  - It's the default ground grass, with no lawn part. `WorkSites` uses coordinates, so that's
-    fine.
-- **Cleanup:** the east lot, x −234..−218, z −550..−456, and the transfer yard. About 25.
-- **Not suitable:** detailing.
+Ms. Vasquez. The hall is x −348..−256, z −630..−576. The front block is in the east 16, with the
+loading court under the arch on the west.
 
-### Brightwater Linen (site 32, Linen.luau)
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Hall sweep A | the rack aisles, x −309..−282, z −630..−576, at 0.8 | 2 aisles of 13 × 27 (about 700) | the rack runs | — |
+| ② | Hall sweep B | the cross aisle (x −321..−309) and the dispatch lanes | about 900 | the soiled room (x −336..−321, z −629..−609), the pack tables, the forklift (−314.75, −627) | the loading court (x −348..−337) |
+| ③★ | Windows | east: the curtain wall (z −612..−594, from 0.8 to 10.2), less the door (z −605..−601), and 2 ribbon windows (z −627..−616 and −590..−579, from 3.0 to 8.6) | about 6 panes, about 255 of glass, so the 90-spot cap applies | the door leaves; the tall slot windows don't count | the plaza |
+| ④ | Leaf blowing | the plaza (x −256..−238, z −612..−594), its beds, and the south mulch strip (x −296..−262, z −570..−560) | about 650; 2 maples on the plaza (−246, −621) and (−246, −585), 2 on the south strip | the beds | — |
+| ⑤★ | Pressure wash | the van lane, x −348..−300, z −576..−544, at 0.2 | about 1,540 | — | **the fleet vans** (wash one half at a time) |
+| ⑥ | Dock apron wash | the truck well, x −376..−337, at docks z −616, −603 and −590 | about 1,800 | — | **trucks** |
+| ⑦ | Lot and rear cleanup | the east lot's stalls (x −234..−218, z −656..−556), the rear walk (z −634..−630) and the bin pad (x −330..−316, z −640..−634) | about 2,000 | — | **the east aisle** |
 
-- **Hall sweep:**
-  - The hall, x −337..−272, z −630..−576. That's two rack aisles of 13 × 27, the cross aisle
-    (x −321..−309) and the dispatch lanes.
-  - Keep the soiled room out.
-  - About 120.
-- **Windows:**
-  - The glass that qualifies, about 255 of glass in all, so the 90 cap applies:
-    - the east curtain wall, z −612..−594, from 0.8 to 10.2, less the door;
-    - the two ribbon windows, from 3.0 to 8.6.
-  - The tall slot windows (up to 15.0) don't count.
-- **Leaf blowing:** the plaza, x −256..−238, z −612..−594, with its beds and the south walk.
-  About 60.
-- **Pressure washing:** half the van lane (x −348..−300, z −576..−544), or the plaza. About 135.
-- **Cleanup:** the east lot, x −234..−218, z −656..−556, and the back walk. About 20.
-- **Not suitable:**
-  - the lobby sweep, because the lobby is only about 15 × 18;
-  - mowing;
-  - detailing.
+- Not suitable: the lobby sweep (about 15 × 18), mowing and vehicles.
 
-### Lakeside Event Rentals (site 8, EventRental.luau)
+### Lakeside Event Rentals: `Westbridge/CommercePark/LakesideEventRentals`
 
-Ms. Parker's EventSetup is there now, on the Commons event lawn.
+Ms. Parker. The plot is x −348..−238, z −749..−656: the warehouse x −348..−284, the showroom block
+x −284..−246. The front is north, on the forecourt.
 
-- **Warehouse sweep:**
-  - The warehouse, x −347..−285, z −727..−665. That's the 13-wide aisle between the crate and tent
-    racks, the staging lanes at x −347..−335, and the main aisle.
-  - Keep out the wash bay, tent care, repairs and the forklift bay.
-  - About 100.
-- **Showroom** (the alternative floor): the oak floor, x −284..−247, z −727..−677, round the
-  displays and desks. About 75.
-- **Windows:** about 400 of glass, so the 90 cap applies. It's a real storefront, like Harvest
-  Foods'.
-  - The north face, x −283..−269.3 and −262.7..−247, from 0.8 to 10.
-  - The east face's three windows.
-  - The south window.
-- **Leaf blowing:** the forecourt pavers, x −284..−238, z −749..−728. About 130.
-- **Pressure washing:** half the van apron (x −388..−348, z −749..−729) or the forecourt. About 125.
-- **Mowing:** about 250 cells.
-  - The tent-yard lawn, x −348..−284, z −749..−730, less where tents stand.
-  - The side lawn, x −246..−238, z −728..−676.
-- **Cleanup**, each a separate slot:
-  - the staff yard (x −284..−240, z −676..−656) with the rear strip, about 16;
-  - the east lot, x −234..−218, z −749..−656, about 17.
-- **Detailing:**
-  - **Ready:** the box truck at dock 3 (`Vehicle` "26-ft box truck", Lakeside livery).
-  - The LakesideVan, at about (−360, −718) on the open apron, needs a `Vehicle` attribute.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Warehouse sweep A | the main aisle between the crate and tent racks, x −330..−317, z −727..−665, with the main walkway (z −700..−698.6), at 0.8 | about 900 | the chair stacks, the carts | — |
+| ② | Warehouse sweep B | the staging lanes and van bay, x −347..−335, z −727..−665 | about 740 | the wash bay (x −334..−314, z −686..−665), tent care, repairs, the forklift bay (x −297..−286, z −692..−681) | the van door and the staging lanes |
+| ③★ | Showroom sweep | the oak floor, x −284..−247, z −727..−677 | about 1,100 after the displays | the displays, the reception desk, the consultation desks, the will-call counter | — |
+| ④★ | Windows | north (the storefront): x −283..−269.3 and −262.7..−247, from 0.8 to 10; east: z −727..−724 and −718..−712 (from 0.8 to 10) and z −684..−679 (3.5 to 8); south: x −256..−250 (3.5 to 8) | about 400 of glass, so the 90-spot cap applies; a real storefront, like Harvest Foods' | the entrance leaves | the forecourt |
+| ⑤★ | Leaf blowing | the forecourt pavers, x −284..−238, z −749..−728, at 0.8 | about 970; 2 maples (−285.5, −737) and (−242.6, −670); the bed (x −248.5..−240.5, z −739..−731) | the bed | — |
+| ⑥★ | Pressure wash | the van apron, x −388..−348, z −749..−709, at 0.2 | about 1,600 | LakesideVan at about (−360, −718) | **the van to and from its door** |
+| ⑦ | Dock apron wash | the truck well, x −388..−348, z −709..−663 | about 1,840 | the box truck at dock 3 | **trucks at the 3 docks** |
+| ⑧★ | Mowing | the tent-yard lawn, x −348..−284, z −749..−730, and the side lawn, x −246..−238, z −728..−676 | about 1,630 | the tents on show (the yard x −346..−290, z −747..−730), the hedge (z −657.4) | — |
+| ⑨ | Staff yard cleanup | the staff yard (x −284..−240, z −676..−656) and the rear strip (x −348..−284, z −664..−656) | about 1,390 | the dumpster (x −276.5..−270.5, z −663..−659) | — |
+| ⑩ | Lot cleanup | the east lot's stalls, x −234..−218, z −749..−656 | about 1,490 | — | **the east aisle** |
+| ⑪ | Truck or van wash (if fleet) | the box truck at dock 3 (`Vehicle` "26-ft box truck", Lakeside livery), or LakesideVan (no `Vehicle` yet) | one vehicle | — | the van door |
 
-### Town Hall (TownHall.luau)
+- Existing: Ms. Parker's EventSetup is on the Commons event lawn.
 
-Mrs. Bennett's TownHallLawn is there now.
+## The Commons
 
-- **Interior sweep:**
-  - The marble floor, x −185..−100, z −506..−470, at **y 2.6**. That's the lobby (about 34 × 34)
-    and the municipal hall (about 23.5 × 34), round the counters and 7 benches. About 135.
-  - The records room (shelves) is optional.
-  - The pendants are 12.8 above the floor, so there's headroom.
-  - It runs alongside the lawn: different locks.
-- **Windows:** not suitable as built.
-  - The 20 ground-floor windows have their heads at 15.0: 14.2 above the forecourt and 12.4 above
-    the portico deck.
-  - Five front ones stand behind raised beds, with no room to stand.
-- **Leaf blowing:** the brick forecourt (x −186.5..−98.5, z −470..−456) and the walk to the lake
-  path. About 185.
-- **Pressure washing:**
-  - The same forecourt, the portico deck (30.8 × 7 at 2.6) and the ramp. About 250.
-  - It shares the `Leaves` entry.
-- **Cleanup:** the forecourt, the walk and the back stoop. About 14 to 29.
-  - Keep it off the lawn, or a cleaner and a mower share the grass. The code allows it, but it
-    looks odd.
-- **Not suitable:** detailing.
+### Town Hall: `Westbridge/Commons/TownHall`
 
-### Westbridge Commons (Commons.luau)
+Mrs. Bennett. The hall is x −185..−100, z −506..−470, floor at 2.6. Partitions at x −160 and −125
+make three rooms.
 
-There's no business here. Its customer, perhaps Town Hall's as the municipal client, is Gameplay's
-and Julie's to choose. The Commons' size suits the per-place locks: mowing sections and cleanup
-places, each a separate slot.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Lobby sweep | x −160..−125, z −505..−471, at 2.6 | about 1,190 | the reception counter (12 × 2.4), 2 benches, the directory | the doors |
+| ②★ | Municipal hall sweep | x −125..−101, z −505..−471 | about 820 | the 20-long counter with its glass screens, 5 benches | — |
+| ③ | Records room sweep | x −184..−160, z −505..−471 | about 500 between the shelves | the two 22.5-long shelves, the 8-long counter | TownHallDocuments' counter |
+| ④★ | Leaf blowing | the brick forecourt (x −186.5..−98.5, z −470..−456, at 0.8) and the walk | about 1,350; the lawn's oak (−76, −490) and blossom (−54, −470); 2 front beds of boxwood and hydrangea, 2 dogwood beds by the walk | the flagpole base (−168.5, −460.5), 2 corner lamps | Gateway Drive's sidewalk |
+| ⑤ | Pressure wash | the portico deck (30.8 × 7, at 2.6), the ramp (18 × 5.4) and its landing (8 × 10) | about 380 | the columns, the ramp's rails | the doors |
+| ⑥★ | Grounds cleanup | the forecourt, the walk to the lake path, the back stoop | about 1,450 | the flagpole, the lamps | keep it off the lawn while it's mowed |
 
-- **Mowing:** the EventLawn is 136 × 132, about 4,490 cells, far too big for one job.
-  - Split it into 6 to 8 sections of about 68 × 33 to 68 × 44: about 560 to 750 cells each, near
-    Town Hall's 600.
-  - Each section gets its own property, so 6 to 8 players can mow at once.
-  - Ms. Parker's EventSetup lays out 40 chairs and 5 tables on part of this lawn (property
-    "Westbridge Commons event lawn"). The section under that layout could use the same
-    property, so nobody mows round the chairs.
-  - The green between Town Hall and the lake, and the grass round the lake, need a Studio survey
-    to pick clear rectangles (World can do it).
-- **Cleanup**, each a separate slot:
-  - the plaza's west half, x 30..110, z −505..−456, about 29;
-  - the plaza's east half, x 110..190, about 29;
-  - the lake path, about 6 × 485, as several rectangles, about 27;
-  - round the bandstand and the club pavilion;
-  - the event lawn at a low coverage, about 34.
-- **Leaf blowing:**
-  - A stretch of the lake path near the 9 trees and 3 willows, about 6 × 200. About 165, with
-    piles at the bench pads.
-  - The raycast for leaves starts at y 8. Check in Studio that low branches don't catch it.
-- **Pressure washing:** a section of the plaza pavers, about 30 × 30, about 160.
-  - The 12.3 plan already lists plaza and path cleaning as Level 11 work (MILESTONE_12_3_PLAN.md,
-    line 1739).
-  - If one customer has both leaves and washing, the `Leaves` areas are shared, so give them to
-    different customers or accept the combined area.
-- **Shelter sweep:** about 60 in all (small).
-  - The bandstand's floor: an octagon 25 across, at 2.6.
-  - The club pavilion: 30 × 16, round 2 picnic tables.
-- **Not suitable:** windows (none) and detailing.
+- Existing: TownHallLawn (x −97.5..−38, z −506..−457) and TownHallDocuments.
+- Windows: not suitable as built.
+  - The 20 ground-floor windows (8 front, 8 back, 2 at each end) have their heads at 15.0: 14.2
+    above the forecourt, over the 12 limit.
+  - Five front ones stand behind raised beds 4.2 deep.
 
-### The Entrance and Maple Creek Trail (Entrance.luau)
+### The bandstand and event lawn (site 3)
 
-Like the Commons, a municipal customer.
+The event lawn is x 42..178, z −658..−526, top 0.12, inside a 4-wide gravel ring at 0.2. The
+bandstand is at (110, −634): an octagon 25 across, with its steps to z −615.5. Ms. Parker's event
+layout lays chairs over x 97..123, z −612..−599 and tables at z −594.
 
-- **Cleanup:** the trail is 8 wide and runs from x 32 to 580 on each side.
-  - Make four sections of about 274 × 8 (west outer, west inner, east inner, east outer).
-  - About 20 each. Each section has 1 or 2 of the 8 benches. Four slots.
-- **Leaf blowing:** a trail stretch under the creek willows and the grove, about 148 × 8, about 160.
-  Raycast check as above.
-- **Pressure washing:** the bridge's two sidewalks, 6 × 34 each. About 70.
-- **Mowing:**
-  - The boulevard's 5 planted medians, 5 wide and about 340 long in all. About 400 cells, round 13
-    oaks and their beds.
-  - They're in the middle of the boulevard, so only if nothing drives there. That's T&L's to
-    confirm.
-- **Not suitable:** sweeping, windows and detailing.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①–⑥★ | Mowing, 6 sections | the lawn in 2 columns (x 42..110, 110..178) by 4 rows (z −658..−625, −625..−592, −592..−559, −559..−526); the 6 sections outside the row z −625..−592 | about 2,240 each (about 560 cells, near Town Hall's lawn) | the bandstand and its steps and beds (x 97.5..122.5, z −646.5..−615.5), in the two north sections | — |
+| (with EventSetup) | Mowing, the 2 sections at z −625..−592 | the same | about 2,240 each | as above | **the event layout.** Give these EventSetup's property ("Westbridge Commons event lawn") so they're never mowed during an event |
+| ⑦ | Bandstand sweep | the octagon's floor, at 2.6 | about 490 | the railings | — |
+| ⑧ | Lawn and gravel cleanup | the gravel ring (4 wide, about 570 long), and the lawn at a low coverage | about 2,280 of gravel | the bandstand | not during an event |
 
-### The Enterprise Center (EnterpriseCenter.luau)
+### The club plaza (site 4)
 
-It opens for Levels 14 to 20, so whether Level 11 players work its grounds first is Gameplay's and
-Julie's call.
+The Pavers plaza is x 30..190, z −505..−456, at 0.8.
 
-- **Interior sweep:** the marble atrium, 48 × 42, round the welcome desk, two lounges and four
-  plants, and the lift lobby, 28 × 13.6. About 135.
-- **Windows:** not suitable. Every bay is one pane from 2.0 to 21.0.
-- **Leaf blowing:** half the forecourt (120 × 25), round the 8 maples in grates, the planters and
-  the benches. About 200.
-- **Pressure washing:** a side walk (17 × 74), or the forecourt. About 220.
-- **Cleanup**, two or three places, each a separate slot:
-  - the forecourt;
-  - the two side walks;
-  - the walk round the turning circle.
-- **Not suitable:** mowing (no lawn) and detailing.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ⑨★ | Leaf blowing | the plaza's east half, x 110..190 | about 3,920; 4 trees in raised planters (2 oak, 2 maple), 2 dogwoods, the centre bed | the planters, 6 benches, the drinking fountain (139, −463), the notice board (139, −497), 12 bike racks, 8 power posts | — |
+| ⑩★ | Pressure wash | the plaza's west half, x 30..110 (about 30 × 30 at a time) | about 3,920 | the club pavilion (30 × 16), the start and finish arch at x 62 | the PlazaWalk to the loop |
+| ⑪ | Pavilion sweep | the club pavilion, 30 × 16, at 0.8 | about 480 | 2 picnic tables | — |
+| ⑫★, ⑬★ | Plaza cleanup, west and east halves | x 30..110 and 110..190 | about 3,920 each | as ⑨ and ⑩ | — |
 
-## 4. To check or decide before these are built
+### The green and its walks
 
-**Studio checks (World can do these in its next Studio turn, read-only):**
-1. **The window panes.**
-   - Run Windows' own pane test on each building listed. It checks names, facing, standing room
-     and the 12-stud limit.
-   - Send Gameplay the exact spot counts and the `Windows.BUILDINGS` paths.
-   - Each path needs a `Door`, `Entrance`, `Portico` or `FrontDoor` under it, or "front" falls
-     back to the model's pivot.
-2. **The vans' `Vehicle` attribute.**
-   - The Copper Spoon, Lakeside and Junction vans are clones of the game's van, and their builders
-     don't set one.
-   - If the source model has none, World adds it at a Studio turn (one attribute each), so the
-     detailing job finds them.
-3. **The covered vehicles.** Check whether the van court's roof (12) at the Copper Spoon and
-   Junction's courier canopy block the raycasts onto the vans' tops.
-4. **The leaf raycast under trees** (it starts at y 8), on the lake path and the trail.
-5. **A survey of the Commons' clear lawns** for more mowing sections.
+The lake is x −175..−45, z −655..−540. The lake path runs 6 wide round it at 0.35. The cycling loop
+(6 wide, at 0.3) runs round the whole Commons, its south side at z −518..−512.
 
-**Gameplay's calls:**
-- Which business has a Level 11 customer. New customers need Julie's approval.
-- Whether to raise `Windows.MAX_TOP` from 12 to about 14.5. That's a tuning change, not a new
-  system. It would let these windows in:
-  - Town Hall's;
-  - Sawyer's south windows;
-  - the Copper Spoon's kitchen windows.
-- The leaves and washing pairing at each address, since they share areas and a lock.
-- The Enterprise Center's level.
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ⑭★, ⑮★ | Mowing, the south green, in 2 sections either side of the Town Hall walk (x −142.5) | x −175..−145 and −140..−45, z −533..−519 | about 420 and 1,330 | 5 trees (x −180 to −62, at z −524 to −528), the benches | the cycling loop just south |
+| ⑯★ | Lake path cleanup | the path's ring, 6 out from the lake's edge, as 4 rectangles | about 2,900 | 4 benches, the timber deck (10 × 22), the bollards | — |
+| ⑰★ | Lake path leaves | the path's south and east sides | about 1,200; the 5 trees by Town Hall, the birch at the north-east corner, 3 willows on the shore | the benches, the deck | — |
 
-**T&L:** whether anything drives on the boulevard, before the medians are mowed.
+- The cycling loop itself is left out, because cyclists use it.
+
+## Other finished properties
+
+### The Entrance and Maple Creek Trail (site 1, Entrance.luau)
+
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①–④★ | Trail cleanup, 4 sections | the trail (z −335..−327, at 0.3): x −580..−306, −306..−32, 32..306 and 306..580 | about 2,190 each | the 8 benches (x ±70, ±190, ±330, ±470) and their flowers, the bollards | cyclists (the trail is shared) |
+| ⑤★ | Trail leaves | a stretch under the creek willows and the grove, for example x 32..180 | about 1,180; 11 willows and 43 grove trees along the creek | the benches | cyclists |
+| ⑥★ | Bridge wash | the bridge's two sidewalks, x ±24..±30, z −374..−340, at 0.8 | about 410 | the 6 bronze lamps, the 4 plaques | the boulevard's traffic lane beside them |
+| ⑦ | Median mowing (if nothing drives) | the boulevard's 5 planted medians, 5 wide, about 340 long in all | about 1,700 | 13 oaks with boxwood and salvia | **the boulevard**: only if T&L confirms nothing drives there |
+
+### The Enterprise Center (site 16): `Westbridge/Downtown/EnterpriseCenter`
+
+The podium is x −55..55, z −1305..−1240. Everything is at 0.8.
+
+| # | Work | Area | Workload | Keep out | Conflicts |
+|---|---|---|---|---|---|
+| ①★ | Atrium sweep | the marble atrium (x −24..24, z −1290..−1248), the vestibule (x −14..14, to z −1241) and the lift lobby (x −14..14, z −1304..−1290.4) | about 2,400 | the welcome desk (16 × 3), 2 lounges (4 sofas, rugs), 4 plants; the vestibule's 2 mats | the entrance doors |
+| ②, ③ | Wing sweeps, west and east | the carpeted wings, x −54..−24 and 24..54 (three rooms each, through 10-wide openings) | about 1,200 each | the classroom's 12 desks and chairs, the counters, the meeting table and 8 chairs, the 2 glass booths, 3 desks with 9 chairs | staff stations |
+| ④★ | Leaf blowing | the forecourt's west half, x −60..−2.5, z −1240..−1215 | about 1,440; 4 of the 8 maples in grates; the west planter (16 × 4, boxwood and grass) | the benches, the bike hoops, the lamp | the kerb ramp, the drop-off bays |
+| ⑤★ | Pressure wash | a side walk, x −72..−55 or 55..72, z −1314..−1240 | about 1,260 | 2 tree pits each | North Avenue's sidewalk at the end |
+| ⑥★ | Forecourt cleanup | the forecourt, x −60..60, z −1240..−1215 | about 3,000 | as ④ | the drop-off bays |
+| ⑦ | Walks cleanup | both side walks and the back walks (90 × 4, 20 × 9) | about 3,040 | the tree pits | the back doors |
+| ⑧ | Circle walk cleanup | the walk round the turning circle (6 wide, outside the kerb at radius 28) | about 1,170 | the island (its monument and beds) | **the circle and the lay-by** |
+
+- Windows: not suitable. Every bay is one pane from 2.0 to 21.0.
+- Not suitable: mowing (no lawn) and vehicles.
+
+## For Gameplay's report
+
+1. **Mechanics:** all seven existing ones. No new mechanic is needed.
+   - Vehicle washing here is fleet only: a pickup, two box trucks and three vans. Its rows depend
+     on whether the mechanic takes them.
+2. **Customers:**
+   - Commerce Park's 8 and Town Hall already have theirs: Mr. Ortiz, Mrs. Becker, Ms. Moretti,
+     Mr. Sawyer, Mr. Hayes, Mrs. Chen, Ms. Vasquez, Ms. Parker and Mrs. Bennett.
+   - The Commons, the trail and the Enterprise Center need a customer each, or Mrs. Bennett for
+     all three.
+3. **Markers:** every row above apart from the 6 existing jobs.
+4. **Biggest jobs:**
+   - the Commons' 6 to 8 mowing sections;
+   - the 4 trail sections;
+   - Sawyer's store and warehouse;
+   - Harvest Foods' and WB Produce's warehouses;
+   - Star Laundry's front lawn;
+   - Lakeside's lawns.
+5. **Separate at once:** nearly every property has three or more areas far enough apart. The
+   Commons has 14 ★ areas on its own.
+6. **Window rule:**
+   - Town Hall's 20 windows, Sawyer's south windows and the Copper Spoon's kitchen windows are
+     just over the 12-stud limit.
+   - If Gameplay raised `Windows.MAX_TOP` to about 14.5, they would count. That's a tuning call,
+     not a new mechanic.
+   - The Enterprise Center's single-pane bays (to 21) wouldn't count either way.
+7. **Studio check before building:** walk each area with a character, keeping clear of:
+   - the docks and the Service Road;
+   - the Loop and the east aisle;
+   - the van courts and lanes;
+   - the event layout;
+   - the cycling loop;
+   - the boulevard.
+8. **The builders are World's.** If an area needs a marker part on a building, it goes through
+   World, or into Gameplay's own marker folder without touching the building.
