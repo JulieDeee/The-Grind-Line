@@ -1,8 +1,9 @@
 # Swappable interiors: the technical standard
 
-**State:** agreed by Residential Development and Interior Design, 2026-12-19. Residential is
-building the townhome shell to section 2. No interior is built yet. Julie's decisions on it are in
-section 7.
+**State:** agreed by Residential Development and Interior Design, 2026-12-19. Julie approved its
+seven decisions the same evening (section 7). Residential is building the townhome shell to
+section 2. No interior is built yet. Who is seen through a glass-front home is a separate proposal,
+[GLASS_FRONT_INTERIORS_PROPOSAL.md](GLASS_FRONT_INTERIORS_PROPOSAL.md), for Julie to decide.
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Brookhaven
@@ -21,24 +22,33 @@ A home has three layers:
 |---|---|---|---|
 | **The shell** | Outside walls, roof, floors, partition walls, stairs, doors, windows, the blinds | Residential | The shared world: everyone sees it |
 | **The frame** | Where everything inside goes: the rooms, their surfaces, light points, kitchen and bathroom places, window places, furniture spots and decoration places | Residential (the positions) | Data only, in `Config/HomePlans` |
-| **The interior** | What fills the frame: wall and floor finishes, kitchens, bathrooms, lights, window treatments, furniture, decorations | Interior Design | **Drawn on the owner's screen only** |
+| **The interior** | What fills the frame: wall and floor finishes, kitchens, bathrooms, lights, window treatments, furniture, decorations | Interior Design | **Drawn on each screen that may see it**, from its owner's record, never in the shared world |
 
-The interior is drawn the way the studio's furniture is drawn today (`HomeController`): on the
-owner's own screen, with no collision, never in the shared world. That gives three things at once:
-- **Private:** nobody else sees inside. From the street, other players see the shell's blinds.
-- **Cheap:** the shared world carries 35 shells, not 35 interiors. Each player's screen draws one
-  interior, their own, and only while they're near it.
+The interior is drawn the way the studio's furniture is drawn today (`HomeController`): on a
+player's own screen, with no collision, never in the shared world. Each screen draws a home's
+interior from one owner's record:
+- the player's own home, from their own record;
+- a home they're visiting as an authorised guest, from the host's record;
+- a glass-front home they're near, from the record of the owner shown there (the proposal).
+
+That gives three things at once:
+- **Private:** a standard home's inside is seen only by its owner and their guests. From the
+  street, everyone else sees the shell's blinds. Homes with floor-to-ceiling windows show their
+  owner's real interior to players looking in, never a generic stand-in (Julie, 2026-12-19).
+- **Cheap:** the shared world carries 35 shells, not 35 interiors. A screen draws its own interior
+  and a host's only while it's near them, plus a lighter version of the nearest glass-front homes.
 - **Swappable:** a Design Kit or a package only ever fills the frame. It can't touch the shell, so
   it can't change the outside or the floor plan.
 
-It also works whatever the housing plan decides: two players who live at the same address on one
-server each see their own interior, as two players in the studio see their own furniture today.
+Several players can own the same address, and two of them can be on one server. Each sees their
+own interior, as two players in the studio see their own furniture today, and each screen shows
+inside a home only the people of the household it draws (the proposal, section 3).
 
 ## 1. Who owns what
 
 | Residential | Interior Design | Others (proposed; Executive Development assigns) |
 |---|---|---|
-| The shell and its names and tags (section 2) | `Config/Interiors`: finishes, sets, light fittings, window treatments, packages and kits | **Gameplay:** the save fields and their migration (section 3), and the kit receipts (Marketing's F1) |
+| The shell and its names and tags (section 2) | `Config/Interiors`: finishes, sets, light fittings, window treatments, packages and kits | **Gameplay:** the save fields and their migration (section 3), furniture copies, the kit receipts (Marketing's F1), and the server's part of who is shown at a glass front (the proposal) |
 | `Config/HomePlans`: rooms, surfaces, light points, set places, windows, spots, decoration places, kept-clear areas | Kit and package furniture and decorations (props in `Config/Props`) | **Department 12:** the Home app's screens (rooms, paint and floors, Design Collections with a preview) |
 | Addresses and home ids | The code that draws the interior (`InteriorController`, `Util/InteriorRecord`) and its Lune tests | **Fashion & Lifestyle:** the agreed edit that adds `kind`, `room` and `storey` to a spot in `Config/Lifestyle` |
 | Keeping the frame inside each home's measured budget | Keeping each interior inside the budget (section 4) | |
@@ -74,7 +84,7 @@ any piece that isn't symmetrical needs a mirrored copy, named with an `M` on the
 
 | What | Name | Tag | Attributes |
 |---|---|---|---|
-| The home | its home id, e.g. `LindenCourt01`, `WillowCrescent7`, `LindenApartmentsA3` | `Home` | `HomeId`, `Plan` (`TH1`, `SH1`, `AP1`, `AP2`), `Mirrored`, `Address` (e.g. `1 Linden Court`) |
+| The home | its home id, e.g. `LindenCourt01`, `WillowCrescent7`, `LindenApartmentsA3` | `Home` | `HomeId`, `Plan` (`TH1`, `SH1`, `AP1`, `AP2`), `Mirrored`, `Address` (e.g. `1 Linden Court`), `GlassFront` (true only for a home with floor-to-ceiling windows and no blinds on them) |
 | Each storey's floor | `Floor0` (ground), `Floor1`, `Floor2`, in a `Floors` model | `HomeFloor` | `Storey` |
 | Each window's blind | `Blind.<Room>.Window<n>`, e.g. `Blind.Living.Window1` | `HomeBlind` | `Room`, `Window` |
 | The front door | `Door.Front` | `HomeDoor` | |
@@ -83,12 +93,14 @@ any piece that isn't symmetrical needs a mirrored copy, named with an `M` on the
 Every townhome has `Mirrored` false: the south row is turned round, not mirrored. Both outside
 doors stay shut until buying exists. Room doors are open frames.
 
-- The `Floors` model streams as **PersistentPerPlayer**, and the server keeps it loaded for the
-  home's owner, so the owner's screen always has the floors it measures from.
+- The `Floors` model streams as **PersistentPerPlayer**, and the server keeps it loaded for each
+  player whose screen draws the home (its owners, their guests, and passers-by near a glass
+  front), so those screens always have the floors they measure from.
 - Partition walls are plain structure and collide. Nothing inside paints them: the interior covers
   them with its own surfaces.
-- The owner's screen hides its own home's blinds while it draws the interior, so the owner sees in
-  and out. Everyone else always sees the blinds.
+- A screen that draws a home's interior hides that home's blinds, so its owner and their guests see
+  in and out. Everyone else sees the blinds. A glass-front home's windows have no blinds; it has
+  curtains for when nobody is shown (the proposal).
 - Home ids never change once anyone has lived in the home (they're save keys, like item ids).
 
 ### In the frame (`Config/HomePlans`, by Residential)
@@ -114,7 +126,8 @@ Each entry carries what it needs and nothing more:
 - **light point:** id, kind, x, y, z;
 - **set place, spot:** id, kind, x, z, w, d, faceX, faceZ (the studio's spot fields), plus height
   for a set;
-- **window:** id, x, z, width, sill and head heights, facing;
+- **window:** id, x, z, width, sill and head heights, facing, and `showsInside` (true for a
+  floor-to-ceiling window with no blind, whose room passers-by see);
 - **decoration place:** the studio's fields (id, kind, x, z, height, faceX, faceZ);
 - **kept clear:** a rectangle inside every door (at least 4 × 4, or the room's whole width where it's
   narrower, as in TH-1's WC: 3.6 × 4) and the walkways (at least 3 wide;
@@ -125,11 +138,13 @@ A spot's **kind** is what furniture matches: any sofa goes in any `Sofa` spot. T
 keep their ids (`Sofa`, `TV`, `Bed`…, room `Studio`); their kind is their id, so no saved layout
 changes.
 
-### In the interior (drawn on the owner's screen, by Interior Design)
+### In the interior (drawn on each screen, by Interior Design)
 
-A local folder, `Workspace.MyInterior`, never sent to anyone, holds one folder per room. Every part
-in it is anchored, with collision, touch and queries off, so jobs, raycasts and movement never see
-it.
+A local folder, `Workspace.Interiors`, never sent to anyone, holds one folder for each home the
+screen draws, named by its home id, with an `Owner` attribute (whose record it is: a user id).
+A screen draws at most one interior for each home. Each home's folder holds one folder per room.
+Every part in it is anchored, with collision, touch and queries off, so jobs, raycasts and movement
+never see it.
 
 | What | Name | Tag | Attributes |
 |---|---|---|---|
@@ -140,8 +155,10 @@ it.
 | Furniture | the item id | `InteriorFurniture` | `Room`, `Spot` |
 | Decoration | the item id | `InteriorDecor` | `Room`, `Place` |
 
-The interior is drawn when its owner comes within about 60 studs of the home, and cleared beyond
-about 90, so it costs nothing while they're elsewhere.
+A player's own interior, and a host's while they visit, are drawn when the player comes within
+about 60 studs of the home and cleared beyond about 90, so they cost nothing while the player is
+elsewhere. A glass-front home seen from outside is drawn lighter: only the rooms behind its glass,
+in two steps by distance (the proposal, section 4).
 
 ### Attributes: 50 characters at most
 
@@ -161,10 +178,10 @@ The Lune checks (section 6) test every id and every attribute the builder or the
 
 ### Stored
 
-- **Finishes** (`Config/Interiors`): a name, a Roblox material and a colour. Paint is Plaster,
-  flooring WoodPlanks, Carpet or CeramicTiles, and so on. Roblox's own materials look real and need
-  **no uploads**. A finish with its own texture (a wallpaper pattern, say) is an upload, made in a
-  claimed Studio turn once this standard is agreed.
+- **Finishes** (`Config/Interiors`): a name, a Roblox material and a colour of our own (decision 3).
+  Paint is Plaster, flooring WoodPlanks, Carpet or CeramicTiles, and so on, each in a range of
+  named colours. Roblox's own materials look real and need **no uploads**. A finish with its own
+  texture (a wallpaper pattern, say) is an upload, made in a claimed Studio turn.
 - **Sets, light fittings, window treatments, kit furniture and decorations** are props in
   `Config/Props`, kept on the server and sent to a player's screen only when needed, exactly like
   today's furniture.
@@ -174,29 +191,34 @@ The Lune checks (section 6) test every id and every attribute the builder or the
 - **A package** is a whole interior for one plan: a finish for each surface group (with any room's
   own changes), a choice for every set place, light point and window, and, for a kit, a piece for
   every spot and decoration place.
-  - **The standard package** comes free with every home of its plan: plain walls and floors, a
-    kitchen, a bathroom, laundry, lights and blinds. No furniture: the player's own furniture moves
-    in with them.
-  - **Cash packages:** finish sets (for example warm neutral walls with oak floors), if Julie wants
-    them (decision 5).
+  - **The standard package** comes free with every home of its plan: standard walls and floors, a
+    kitchen, a bathroom, laundry, lights and blinds (decision 6). No furniture: the player's own
+    furniture moves in with them.
+  - **Paint and flooring** are bought with cash, one room at a time, so each room can differ
+    (decision 5). Each purchase is one entry in the home's `Changes`.
   - **A Premium Home Design Kit** is the same shape with a Robux price and every spot filled. A kit
     is made for one plan, so a TH-1 kit fits all 16 townhomes, and an SH-1 kit fits every small
-    home, mirrored or not.
+    home, mirrored or not. **Each plan can have any number of kits** (decision 7): a kit is one
+    entry in `Config/Interiors` naming its plan, so adding one changes nothing else.
 
 ### Applied
 
 1. The player picks a package or a kit in the Home app. Before buying, they can preview a kit in
-   their own home, on their screen only, as Shopping previews furniture today.
+   their own home, on their screen only, as Shopping previews furniture today. Guests and
+   passers-by go on seeing the saved interior during a preview.
 2. The server checks it: the player owns it, and it's made for this home's plan.
-3. The server writes the home's record (below) and sends it to the player's screen.
+3. The server writes the home's record (below) and sends it to the player's screen, and the public
+   view to any guest's screen, and to passers-by if this owner is the one shown at a glass front.
 4. The screen draws it. The shell is never touched.
 
-Switching between owned kits, or back, is free and as often as the player likes.
+Switching between owned kits that fit the home is free and as often as the player likes, and so is
+going back to their own design (decision 7).
 
 ### Saved (a proposal for Gameplay, who owns the save)
 
 Kept per player and per home, keyed by home id, so it carries across servers. Only the server reads
-and writes it; the client gets its own.
+and writes it. A player's screen gets their own record; other screens get only its public view
+(below).
 
 ```
 Homes = {
@@ -212,6 +234,11 @@ Homes = {
 }
 ```
 
+- **Buying furniture** (decision 2): each piece is bought separately, so a second bed for a second
+  bedroom is a second purchase. Bought furniture stays owned and can stand in any home the player
+  owns. Today `Inventory.canBuy` refuses a piece already owned and `HomeLayout` stands a piece in
+  one place, so the save needs a count of copies per piece, and a piece may stand in as many
+  places as copies owned. That's Gameplay's change, with Fashion & Lifestyle's `HomeLayout`.
 - **Buying a kit** records it once in `Kits`. Its furniture and decorations are owned with it and
   never sold alone; they can stand in any home the player owns.
 - **Applying a kit** sets `Look` to the kit, clears `Changes`, and puts the kit's pieces in the
@@ -221,17 +248,22 @@ Homes = {
   (`Living` before `Den`, `Bedroom1` before the others), as `HomeLayout.carry` already does for
   decorations. What doesn't fit stays owned, in storage.
 - **Several saved designs per home** (Marketing's Designer Plus) can grow out of `Previous` later.
-- **Home visits** (a later feature) need no change: the server sends the host's record to the
-  visitor's screen, which draws it the same way.
+- **The public view** is all another screen ever gets: the home id, `Look`, `Changes`, the item in
+  each spot and decoration place, and the owner's display name. Never cash, storage, receipts,
+  prices or other homes. It's what the property backlog's visit design already sends a guest.
+- **Authorised guests** (decision 1, with the visit feature): the server sends the host's public
+  view to the guest's screen, which draws it the same way as the host's own. Nothing new is saved.
 - These are new save fields, so they need Gameplay's migration step and version bump, and under
   Julie's rule nothing with the new save format is published until it's verified and she approves.
 - A home's record is small (a TH-1 with every room changed is about 3 KB).
 
 ## 4. The budget
 
-The shared world carries only the shells, which Residential measures. The interior is extra on one
-screen only, the owner's, and only near the home. So it doesn't multiply by 35, but it does add to
-whatever the owner sees through the windows.
+The shared world carries only the shells, which Residential measures. An interior is extra only on
+the screens that draw it (the owner's, their guests'), and only near the home. So it doesn't
+multiply by 35, but it does add to whatever those players see through the windows. A glass-front
+home adds a lighter version to passers-by's screens, with its own limits (the proposal,
+section 4).
 
 **Per room** (most parts are single meshes, like today's furniture):
 
@@ -335,8 +367,8 @@ studio's does.
   stacked washer and dryer in a `Laundry.Laundry` set place 3.2 deep at its back (z 22.8–26;
   23.8–27 in AP-2). The closet doors come with the laundry set, so a kit can style them.
 - **Balconies and A1's terrace** can take a spot or two (a bistro set, planters). They're drawn
-  only on the owner's screen, like the rest of the interior, so other players see the balcony
-  empty.
+  only for the owner and their guests, like the rest of the interior, so other players see the
+  balcony empty.
 - **Bathrooms:** a full bath is 8.5 long. Interior Design makes the baths 3.6 wide.
   - TH-1's bathroom (17 × 8.8, with the laundry) takes one along the back wall, and so does SH-1's
     bath and laundry room (11 × 8.6).
@@ -345,11 +377,13 @@ studio's does.
     side) takes one along the end wall, with room for a shower.
   - TH-1's WC under the stair (5.3 × 3.6, a 3.0 door, 7.2 to 8.6 high) takes a toilet and a small
     basin. TH-1 has no en-suite now (below).
-- **Not in the catalog yet** (needed for homes with more rooms): single bed, nightstand, chest of
-  drawers, wardrobe, desk and chair (the studio's desk is part of the map), dining table for four,
-  bar stools, the kitchen modules, bathroom and laundry sets, window treatments and light fittings.
-  They're Interior Design's to make now that this standard is agreed, as uploads in claimed Studio
-  turns, each collection approved by Julie.
+- **Not in the catalog yet:** Interior Design makes them as uploads in claimed Studio turns.
+  - **Approved (2026-12-19):** a single bed in each of the three collections (decision 4). The
+    standard package's kitchen modules, bathroom and laundry sets, light fittings and blinds
+    (decision 6).
+  - **Waiting for Julie's review of the catalog expansion:** nightstand, chest of drawers, wardrobe,
+    desk and chair (the studio's desk is part of the map), dining table for four, bar stools,
+    curtains and other window treatments. The three collections and their prices stay as they are.
 - **Heights:** the bookshelf is 8.6 high and the floor lamp 7.2, so ceilings need 9.5 clear. TH-1's
   rooms are 10.4 clear; SH-1's are 9.7 downstairs and 10.2 upstairs; the flats' are 11.0.
 
@@ -419,6 +453,12 @@ Interior Design then checked the spots in the plan data, and Residential changed
 
 Nothing is open between Interior Design and Residential.
 
+**Coming from Residential (Julie, 2026-12-19):** TH-1 may grow to 19 × 32, to give the en-suite
+back. SH-1 gets a refined plan with a dressing room, a fridge place, a double bed and dining for
+four. This section is measured again against each new plan when Residential sends it. A dining for
+four needs the table for four, which waits for the catalog review; until then the spot takes the
+table for two.
+
 `Config/HomePlans` is Residential's to write, in a claimed Studio turn (it's a `src/` file). It's
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
 first.
@@ -436,29 +476,35 @@ first.
 
 **In Studio (at the end of a turn, never while another session builds):**
 - the interior draws inside the shell, with no surface showing through to the outside;
-- other players see the blinds; the owner sees in and out;
+- other players see the blinds; the owner and their guests see in and out; at a glass front,
+  passers-by see the shown owner's rooms behind the glass and nobody else's (the proposal);
 - walking every room, door, stair and walkway on a phone-sized screen;
 - the measurements in section 4.
 
-## 7. Decisions for Julie
+## 7. Julie's decisions (approved 2026-12-19)
 
-Residential has agreed everything else. Interior Design brings these to Julie as one list, through
-Executive Development, each with a recommendation:
-1. Interiors drawn on the owner's screen only (others see the blinds).
-2. A second bed for a second bedroom: bought again, or one purchase covers every bedroom.
-3. Walls and floors from Roblox's own materials, with no uploads.
-4. A new single bed, in all three collections, for the townhome's third bedroom and the small
-   home's study.
-5. Cash paint and flooring, per room.
-6. What a new home comes with (the standard package, no furniture).
-7. Kits: one plan each, switching free, one earlier design kept.
+1. **Private interiors:** a standard home is seen inside only by its owners and their authorised
+   guests; everyone else sees the blinds. A home with floor-to-ceiling windows shows players
+   looking in its owner's actual furniture, decorations, finishes and kit, never a generic
+   stand-in. Who is shown when several owners of that address are on one server is the proposal's
+   question.
+2. **Furniture:** each piece is bought separately. Bought furniture stays owned and reusable.
+3. **Walls and floors:** Roblox's own materials, in our own colours.
+4. **Single beds:** one added to each of the three collections.
+5. **Paint and flooring:** bought with cash, each room on its own.
+6. **The standard package:** standard walls and floors, a kitchen, a bathroom, laundry, lights and
+   blinds. The player's furniture moves with them.
+7. **Design Kits:** preview before buying, switch between owned kits that fit the home without
+   paying again, and go back to your own interior. Each plan can have several kits.
 
-Residential brings its own: whether the townhome grows to 19 × 32 to get the en-suite back.
+Still under Julie's review: more furniture collections, the catalog expansion, single premium
+designs and their prices.
 
 ## 8. Not in this standard
 
 - Prices, levels, buying, renting and moving (the housing plan).
 - Which kits and collections are made, and their prices (Julie approves each).
-- Home visits, and several saved designs per home (later features this standard already allows).
+- The visit feature itself (invitations, doors, limits: the property backlog's design), and several
+  saved designs per home. This standard already allows both.
 - Maplewood's houses: they're customers' homes. The studio keeps today's furniture system; a studio
   kit adds its frame to `Config/HomePlans` without changing the map.
