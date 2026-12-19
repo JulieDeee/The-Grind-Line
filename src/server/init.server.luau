@@ -43,6 +43,7 @@ local SERVICE_ORDER = {
 	"PedestrianService",
 	"TrafficService",
 	"DoorwayService",
+	"PlanningLabelService", -- (Q-T10: the greybox's floating labels off in play, kept in edit view)
 }
 
 Net.createAll()
