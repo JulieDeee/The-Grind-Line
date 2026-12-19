@@ -83,22 +83,10 @@ function InventoryService.onBought(fn: (Player, Items.ItemDef) -> ())
 	table.insert(bought, fn)
 end
 
--- Other players' screens draw the right tool from these (Phase 5.4): Equip_<slot> = item id,
--- set only when it isn't the Standard one.
-local function publish(player: Player)
-	local data = PlayerDataService.get(player)
-	if not data then
-		return
-	end
-	for _, slot in SLOTS do
-		local id = Inventory.equipped(data, slot, nil, lookup, standardId(slot))
-		local item = id and Items.get(id)
-		player:SetAttribute(`Equip_{slot}`, if item and not Items.isStandard(item) then id else nil)
-	end
-end
-
+-- (2026-12-19) No Equip_<slot> attributes on the Player any more. Nothing read them (other players
+-- see the tool itself, Phase 5.4), and on a well-used save they took about 460 of the Player's
+-- 1,024 bytes, so Roblox refused them and later writes (Util/PlayerAttributes).
 local function send(player: Player)
-	publish(player)
 	Net.event("InventoryUpdate"):FireClient(player, InventoryService.snapshot(player))
 end
 
@@ -367,10 +355,6 @@ function InventoryService.Start()
 		end
 		return InventoryService.snapshot(player)
 	end
-
-	PlayerDataService.onLoaded(function(player)
-		publish(player)
-	end)
 end
 
 return InventoryService

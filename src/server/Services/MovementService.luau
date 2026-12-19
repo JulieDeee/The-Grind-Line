@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Movement = require(ReplicatedStorage.Shared.Util.Movement)
+local PlayerAttributes = require(ReplicatedStorage.Shared.Util.PlayerAttributes)
 local VehicleRules = require(ReplicatedStorage.Shared.Util.VehicleRules)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -34,8 +35,9 @@ end
 -- Puts the right speed on the player's character (if it has one).
 function MovementService.refresh(player: Player)
 	local speed, from = MovementService.speedOf(player)
-	player:SetAttribute("WalkSpeed", speed)
-	player:SetAttribute("WalkSpeedFrom", from)
+	-- (2026-12-19) through PlayerAttributes.set, so a full Player can't stop the speed being applied
+	PlayerAttributes.set(player, "WalkSpeed", speed)
+	PlayerAttributes.set(player, "WalkSpeedFrom", from)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.WalkSpeed ~= speed then

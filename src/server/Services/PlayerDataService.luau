@@ -26,9 +26,9 @@ local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
-local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Invites = require(ReplicatedStorage.Shared.Util.Invites)
+local PlayerAttributes = require(ReplicatedStorage.Shared.Util.PlayerAttributes)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local Migrations = require(script.Parent.Parent.Data.Migrations)
 local SaveKeys = require(script.Parent.Parent.Data.SaveKeys)
@@ -72,33 +72,33 @@ local function beforeRelease(player: Player)
 	end
 end
 
+-- (2026-12-19) Every write goes through PlayerAttributes.set, which can't throw: on a full Player
+-- a refused write used to stop the job completion or purchase that called `update`, after its data
+-- change had landed. Each name is in Util/PlayerAttributes' budget. (No SkillXP_ attributes since
+-- 2026-12-19: nothing read them, as the Skills app asks the server, and they cost about 270 bytes.)
 local function publishAttributes(player: Player, data: PlayerData)
 	local info = Levels.ofData(data)
-	player:SetAttribute("Cash", data.Cash)
-	player:SetAttribute("Level", info.level)
-	player:SetAttribute("XPIntoLevel", info.xpIntoLevel)
-	player:SetAttribute("XPForNext", info.xpForNext)
+	local set = PlayerAttributes.set
+	set(player, "Cash", data.Cash)
+	set(player, "Level", info.level)
+	set(player, "XPIntoLevel", info.xpIntoLevel)
+	set(player, "XPForNext", info.xpForNext)
 	-- Set last: the client HUD refreshes the level display when TotalXP changes.
-	player:SetAttribute("TotalXP", data.TotalXP)
-	player:SetAttribute("Stars", data.Stars)
-	player:SetAttribute("Vibrate", data.Settings.Vibrate)
-	player:SetAttribute("EventReminders", data.Settings.EventReminders ~= false)
+	set(player, "TotalXP", data.TotalXP)
+	set(player, "Stars", data.Stars)
+	set(player, "Vibrate", data.Settings.Vibrate)
+	set(player, "EventReminders", data.Settings.EventReminders ~= false)
 	-- (7B) the phone's layout settings
-	player:SetAttribute("RotatePortrait", data.Settings.RotatePortrait ~= false)
-	player:SetAttribute("PhoneExpanded", data.Settings.PhoneExpanded == true)
+	set(player, "RotatePortrait", data.Settings.RotatePortrait ~= false)
+	set(player, "PhoneExpanded", data.Settings.PhoneExpanded == true)
 	-- (Milestone 8) who can invite me, and career earnings on my profile
-	player:SetAttribute("InviteFrom", Invites.setting(data.Settings.InviteFrom))
-	player:SetAttribute("ShowEarnings", data.Settings.ShowEarnings == true)
+	set(player, "InviteFrom", Invites.setting(data.Settings.InviteFrom))
+	set(player, "ShowEarnings", data.Settings.ShowEarnings == true)
 	-- Fitness (Milestone 5A.3): the level first, as MovementService picks up the speed when
 	-- FitnessXP changes.
 	local fitnessXp = data.Fitness and data.Fitness.XP or 0
-	player:SetAttribute("FitnessLevel", Fitness.fromXp(fitnessXp).level)
-	player:SetAttribute("FitnessXP", fitnessXp)
-	-- Professional skill experience, one attribute per skill (SkillXP_Landscaping ...), for the
-	-- Skills app. Unknown ids in a save are kept in the save but not shown.
-	for _, skill in Skills.LIST do
-		player:SetAttribute(`SkillXP_{skill.id}`, data.SkillXP[skill.id] or 0)
-	end
+	set(player, "FitnessLevel", Fitness.fromXp(fitnessXp).level)
+	set(player, "FitnessXP", fitnessXp)
 end
 
 -- (Level 11) Studio only: fills a fresh (or asked-for) Studio copy from the player's real save,
@@ -216,7 +216,7 @@ local function onPlayerAdded(player: Player)
 	data.LastJoinTime = now
 
 	publishAttributes(player, data)
-	player:SetAttribute("DataLoaded", true)
+	PlayerAttributes.set(player, "DataLoaded", true)
 	TesterSaveService.opened(player, tester, freshTest)
 
 	for _, callback in loadedCallbacks do
@@ -313,7 +313,12 @@ function PlayerDataService.update(player: Player, mutator: (data: PlayerData) ->
 		return false
 	end
 	mutator(profile.Data)
-	publishAttributes(player, profile.Data)
+	-- (2026-12-19) The change has landed, so nothing after it may stop the caller (a job completion,
+	-- a purchase, a Robux receipt): the attributes are refreshed under a pcall, on top of `set`.
+	local ok, err = pcall(publishAttributes, player, profile.Data)
+	if not ok then
+		warn(`[PlayerDataService] {player.Name}: attributes not refreshed ({err})`)
+	end
 	return true
 end
 

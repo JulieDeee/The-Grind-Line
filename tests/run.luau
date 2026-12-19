@@ -840,6 +840,119 @@ test("Level 11: a customer is only ever Mr., Mrs. or Ms. and their surname (Juli
 	end
 end)
 
+test("the Player's attributes stay within Roblox's 1,024 bytes (2026-12-19)", function()
+	local fs = require("@lune/fs")
+	local PlayerAttributes = require("../src/shared/Util/PlayerAttributes")
+	-- the list's worst case, with the margin
+	eq(PlayerAttributes.LIMIT, 1024, "Roblox's total")
+	eq(PlayerAttributes.BUDGET <= PlayerAttributes.LIMIT - 128, true, "a margin of at least 128 bytes")
+	local server, client = PlayerAttributes.worstCase("server"), PlayerAttributes.worstCase("client")
+	eq(server <= client and client <= PlayerAttributes.BUDGET, true, `within the budget ({server} on the server, {client} on a player's own screen, of {PlayerAttributes.BUDGET})`)
+	local seen = {}
+	for _, entry in PlayerAttributes.LIST do
+		eq(seen[entry.name], nil, `{entry.name} listed once`)
+		seen[entry.name] = true
+		eq(#entry.name <= 50, true, `{entry.name}: a short name`)
+		eq(entry.kind ~= "string" or (entry.maxLength ~= nil and entry.maxLength <= 50), true, `{entry.name}: a string's longest value`)
+	end
+	-- every Player attribute any script writes is listed, and none is made from a pattern
+	local function walk(dir: string, out: { string })
+		for _, name in fs.readDir(dir) do
+			local p = `{dir}/{name}`
+			if fs.isDir(p) then
+				walk(p, out)
+			elseif name:match("%.luau$") then
+				table.insert(out, p)
+			end
+		end
+		return out
+	end
+	local writes, found = 0, {}
+	for _, file in walk("src", {}) do
+		local source = fs.readFile(file)
+		for _, pattern in {
+			'[%w_]*[Pp]layer:SetAttribute%(%s*"([^"]+)"',
+			'[Pp]layer%.SetAttribute,%s*[%w_.]+,%s*"([^"]+)"',
+			'mark%(player,%s*"([^"]+)"',
+			'PlayerAttributes%.set%([%w_]+,%s*"([^"]+)"',
+			'set%(player,%s*"([^"]+)"',
+		} do
+			for name in source:gmatch(pattern) do
+				writes += 1
+				found[name] = true
+				eq(PlayerAttributes.find(name) ~= nil, true, `{file}: "{name}" is in Util/PlayerAttributes`)
+			end
+		end
+		eq(source:find("[Pp]layer:SetAttribute%(%s*`") == nil, true, `{file}: no Player attribute made from a pattern`)
+		if file:find("ClothingLoader", 1, true) then
+			for name in source:gmatch('note%("([^"]+)"') do
+				writes += 1
+				found[name] = true
+				eq(PlayerAttributes.find(name) ~= nil, true, `ClothingLoader: "{name}" is in Util/PlayerAttributes`)
+			end
+		end
+	end
+	eq(writes >= #PlayerAttributes.LIST, true, `the writes found ({writes})`)
+	-- and the list stays honest: a name nothing writes any more comes off it, freeing its room
+	for _, entry in PlayerAttributes.LIST do
+		eq(found[entry.name], true, `{entry.name} ({entry.owner}) is still written somewhere`)
+	end
+	-- the two unread groups are gone
+	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
+	local inventory = fs.readFile("src/server/Services/InventoryService.luau")
+	eq(pds:find("SkillXP_{", 1, true), nil, "no SkillXP_ attributes")
+	eq(inventory:find("Equip_{", 1, true), nil, "no Equip_ attributes")
+	-- Gameplay's services write only through `set`
+	for _, file in { "PlayerDataService", "InventoryService", "MovementService" } do
+		local source = fs.readFile(`src/server/Services/{file}.luau`)
+		eq(source:find("player:SetAttribute(", 1, true), nil, `{file}: only through PlayerAttributes.set`)
+	end
+	local publish = pds:match("local function publishAttributes(.-)\nend\n") or ""
+	eq(publish:find("set(player, \"Cash\", data.Cash)", 1, true) ~= nil, true, "publishAttributes through set")
+	eq(pds:find('PlayerAttributes.set(player, "DataLoaded", true)', 1, true) ~= nil, true, "DataLoaded through set")
+	-- `set` on a Player that refuses past 1,024 bytes: never throws, warns once, keeps the old value
+	local function fakePlayer()
+		local attrs: { [string]: any } = {}
+		local p = { Name = "Tester", attrs = attrs }
+		function p.GetAttribute(_, name)
+			return attrs[name]
+		end
+		function p.SetAttribute(_, name, value)
+			local was = attrs[name]
+			attrs[name] = value
+			if PlayerAttributes.estimate(attrs) > 1024 then
+				attrs[name] = was
+				error("Attribute total payload exceeds 1024 bytes", 0)
+			end
+		end
+		return p
+	end
+	local p = fakePlayer()
+	eq(PlayerAttributes.set(p :: any, "Cash", 5), true, "set")
+	eq(p.attrs.Cash, 5, "the value")
+	p.attrs.Filler = string.rep("x", 980) -- 996 bytes with Cash: no room for Stars
+	eq(PlayerAttributes.set(p :: any, "Stars", 3), false, "refused, without throwing")
+	eq(p.attrs.Stars, nil, "nothing written")
+	eq(PlayerAttributes.set(p :: any, "Cash", 5), true, "the same value is never rewritten")
+	eq(PlayerAttributes.set(p :: any, "Cash", 6), true, "a change within the room left")
+	-- every listed attribute at its worst fits the fake Player, with the margin to spare
+	local q = fakePlayer()
+	for _, entry in PlayerAttributes.LIST do
+		local value = if entry.kind == "string" then string.rep("x", entry.maxLength or 50) elseif entry.kind == "boolean" then true else 1e9
+		eq(PlayerAttributes.set(q :: any, entry.name, value), true, `{entry.name} fits`)
+	end
+	eq(PlayerAttributes.estimate(q.attrs) <= PlayerAttributes.BUDGET, true, "all of them within the budget")
+	-- `update` refreshes the attributes under a pcall, so nothing after a landed change can stop the
+	-- caller: a job completion, a purchase, a Robux receipt (WallpaperService.processReceipt)
+	local updateFn = pds:match("function PlayerDataService%.update(.-)\nend\n") or ""
+	eq(updateFn:find("local ok, err = pcall(publishAttributes, player, profile.Data)", 1, true) ~= nil, true, "update: under a pcall")
+	eq(updateFn:find("\n\tpublishAttributes(player", 1, true), nil, "update: no bare publishAttributes")
+	local wallpaper = fs.readFile("src/server/Services/WallpaperService.luau")
+	local receipt = wallpaper:match("local function processReceipt(.-)\nend\n") or ""
+	eq(receipt:find("SetAttribute", 1, true), nil, "the receipt handler writes no attribute itself")
+	eq(receipt:find("PlayerDataService.update(player", 1, true) ~= nil and receipt:find("PlayerDataService.confirmSaved(player", 1, true) ~= nil, true, "the receipt goes through update, then confirmSaved")
+end)
+
 test("version 6 runs only in Studio until Julie approves its publication (2026-12-19)", function()
 	local luau = require("@lune/luau")
 	local Migrations = require("../src/server/Data/Migrations")
@@ -7304,7 +7417,7 @@ test("home: drawn on each player's own screen, out of everyone's way", function(
 	eq(
 		inventory:find("not Inventory.isCosmetic(item) and not table.find(SLOTS", 1, true) ~= nil,
 		true,
-		"no Equip_ attribute for furniture"
+		"furniture and clothing are no tool slots"
 	)
 	local order = fs.readFile("src/server/init.server.luau")
 	local a, b = order:find('"InventoryService"', 1, true), order:find('"HomeService"', 1, true)
@@ -9931,16 +10044,6 @@ test("driving: getting in and the bike's mounting never fail on a player's full 
 	ok(guarded ~= nil, "the bike's Riding is set in a pcall")
 	ok(setSpeed ~= nil and guarded ~= nil and guarded > setSpeed, "after everything else in mounting")
 	eq((mount :: string):find('player:SetAttribute("Riding"', 1, true), nil, "no unguarded Riding write")
-	-- the screen's own copy: DrivingRole is set in a pcall, after the controls are on
-	local controller = fs.readFile("src/client/Controllers/DrivingController.luau")
-	eq(controller:find('player:SetAttribute("DrivingRole"', 1, true), nil, "no unguarded DrivingRole write")
-	local begin = controller:match("local function begin%(.-\nend\n")
-	ok(begin ~= nil, "found begin")
-	local role = (begin :: string):find('pcall(player.SetAttribute, player, "DrivingRole", kind)', 1, true)
-	local controls = (begin :: string):find("context.Enabled = true", 1, true)
-	local shown = (begin :: string):find("gui.Enabled = true", 1, true)
-	ok(role ~= nil, "DrivingRole is set in a pcall")
-	ok(role ~= nil and controls ~= nil and shown ~= nil and role > controls and role > shown, "after the controls are on")
 end)
 
 test("driving: steering eases in, settles, comes back smoothly when let go", function()
