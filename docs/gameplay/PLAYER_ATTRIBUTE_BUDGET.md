@@ -14,7 +14,9 @@ Gameplay keeps this budget (Executive Development, 2026-12-19). The list itself 
 - A string is also refused over 50 characters (a separate limit).
 - **Only the server applies the 1,024 bytes** (T&L's stress test, 2026-12-19). A player's own
   screen copy of its Player never refuses: T&L set 200 attributes there, about 7,000 bytes, and
-  every one was taken. So the server's attributes are the budget that matters.
+  every one was taken. On the same existing player, the server refused after 21 more (QA's
+  recheck, f04c398), which fits the room the measure below leaves. So the server's attributes are
+  the budget that matters.
 - Every player's screen sees the server's attributes on a Player. An attribute a player's own
   screen sets on itself is never replicated, and the server never sees it. It costs only that
   screen's memory, so it's still kept small and counted below for performance, not for the limit.
