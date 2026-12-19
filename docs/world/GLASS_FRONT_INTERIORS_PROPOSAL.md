@@ -119,6 +119,11 @@ passers-by.
 - **A kit preview is never sent.** Passers-by and guests go on seeing the saved interior.
 - **Nothing is read from other servers.** The shown owner is always on this server, so their save
   is already loaded. The public view is about 3 KB at most.
+- **Nothing goes on the Player's attributes.** Who is at home, the shown owner and the guests stay
+  in the server's memory, and reach screens in messages. A well-used save already fills the
+  Player's 1,024 bytes of attributes (QA and T&L, 2026-12-19), so nothing is added there unless
+  Gameplay makes room. The home's own attributes stay well under the standard's 512 bytes, and
+  none is written in the middle of a change of shown owner.
 - **Owners are told before they buy:** a glass-front home in the shop says that its furniture can
   be seen from the street.
 

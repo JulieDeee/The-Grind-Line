@@ -160,17 +160,32 @@ about 60 studs of the home and cleared beyond about 90, so they cost nothing whi
 elsewhere. A glass-front home seen from outside is drawn lighter: only the rooms behind its glass,
 in two steps by distance (the proposal, section 4).
 
-### Attributes: 50 characters at most
+### Attributes: 50 characters each, 1,024 bytes per instance
 
-Roblox refuses any attribute string over 50 characters, on every instance: SetAttribute throws,
-and saved strings over 50 are removed when the place loads (Fashion found this, 2026-12-19). So,
-in the shell and in the interior:
+Roblox sets two limits on attributes, on every instance:
+- **A string is 50 characters at most.** SetAttribute throws, and saved strings over 50 are removed
+  when the place loads (Fashion found this, 2026-12-19).
+- **An instance's attributes share 1,024 bytes in all.** Each costs about its name, plus its value,
+  plus 10 bytes. Past the total, SetAttribute throws "Attribute total payload exceeds 1024 bytes".
+  A well-used save already fills the Player: version 87's driving broke on it (QA and T&L,
+  2026-12-19).
+
+So, in the shell and in the interior:
 - every attribute string is **50 characters or fewer**: ids, names, addresses, finishes, choices;
 - ids are kept shorter still, so a full name (`<Room>.<Slot>`) or a save key always fits: a home id
   at most 24, a kit, package, finish or piece id at most 32;
+- **no instance carries more than 512 bytes of attributes**, half the limit. Today's largest are the
+  home (`HomeId`, `Plan`, `Mirrored`, `Address`, `GlassFront`: about 140) and a surface (`Room`,
+  `Group`, `Finish`: about 100);
 - **no lists or descriptions in attributes:** a room's uses, a kit's contents, the "look" text and
   anything else long stays in `Config/HomePlans`, `Config/Interiors` or the docs, and an attribute
-  only names the entry.
+  only names the entry;
+- **nothing about homes or interiors goes on the Player's attributes.** Who owns which home, the
+  look applied, the shown owner at a glass front and the guests stay in the server's memory and
+  the save, and reach screens in messages. Gameplay owns the Player's budget, and only it can make
+  room there;
+- **no attribute is written in the middle of a step that must finish**, such as applying a kit or
+  moving home. The save is written first, and the screen's local tags after.
 
 The Lune checks (section 6) test every id and every attribute the builder or the interior writes.
 
@@ -528,13 +543,18 @@ first.
 - no spot or set overlaps another, a kept-clear area or a wall (a rug may lie under furniture);
 - each plan's fullest kit is inside section 4's counts;
 - `Config/HomePlans` and the shell builder agree (the same rooms, windows and storeys);
-- no id is longer than section 2 allows, and no attribute string is over 50 characters.
+- no id is longer than section 2 allows, no attribute string is over 50 characters, and no instance's
+  attributes add up to more than 512 bytes (name + value + 10 each), so none comes near Roblox's
+  1,024.
 
-**In Studio (at the end of a turn, never while another session builds):**
+**In Studio (at the end of a turn, never while another session builds), as an existing player:**
+a save with furniture, a kit and more than one home, not a blank profile:
 - the interior draws inside the shell, with no surface showing through to the outside;
 - other players see the blinds; the owner and their guests see in and out; at a glass front,
   passers-by see the shown owner's rooms behind the glass and nobody else's (the proposal);
 - walking every room, door, stair and walkway on a phone-sized screen;
+- applying a kit, moving home and visiting write no attribute to the Player, and none past
+  512 bytes on any instance;
 - the measurements in section 4.
 
 ## 7. Julie's decisions (approved 2026-12-19)
