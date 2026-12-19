@@ -12,8 +12,12 @@ Gameplay keeps this budget (Executive Development, 2026-12-19). The list itself 
   after it never runs. That stopped version 87's driving halfway through getting in, on a well-used
   save.
 - A string is also refused over 50 characters (a separate limit).
+- **Only the server applies the 1,024 bytes** (T&L's stress test, 2026-12-19). A player's own
+  screen copy of its Player never refuses: T&L set 200 attributes there, about 7,000 bytes, and
+  every one was taken. So the server's attributes are the budget that matters.
 - Every player's screen sees the server's attributes on a Player. An attribute a player's own
-  screen sets on itself is never replicated, but it counts against that player's copy.
+  screen sets on itself is never replicated, and the server never sees it. It costs only that
+  screen's memory, so it's still kept small and counted below for performance, not for the limit.
 
 ## What was on the Player (before 2026-12-19)
 
@@ -55,7 +59,8 @@ and 12 and from the driving fix.
 slot, every skill): 19 attributes on the Player, about 430 bytes by Roblox's own count and 486 by
 the estimate. No `Equip_` or `SkillXP_`, and no "Attribute total payload" line. Julie asked for the
 figure again once T&L's `DrivingRole` guard and Fashion's changes are in Studio too; Gameplay
-measures it then, on the server and on the player's own copy.
+measures it then. The server's figure is the one held to the limit. The player's own copy is
+given too, for performance.
 
 ## The budget now
 
@@ -65,13 +70,17 @@ measures it then, on the server and on the player's own copy.
 | Gameplay: MovementService | WalkSpeed, WalkSpeedFrom | server | 57 |
 | T&L: VehicleService | Riding | server | 17 |
 | Fashion: WardrobeService | ThreadsLeftOff, ThreadsScreenWait | server | 109 |
-| **Every screen sees** | | | **553** |
+| **The server's attributes: every screen sees them, and the limit applies** | | | **553** |
 | T&L: DrivingController | DrivingRole | own screen | 30 |
 | Fashion: ClothingLoader | ThreadsJoinMode, ThreadsJoinPieces, ThreadsJoinSeconds, ThreadsJoinRetried, ThreadsJoinFailed | own screen | 171 |
-| **A player's own copy** | | | **754** |
+| **A player's own copy, for performance only** | | | **754** |
 
-- **The budget is 896 bytes.** The last 128 of the 1,024 are a margin, because the cost is an
-  estimate. Room left: **142 bytes**, about four more numbers or booleans.
+- **The budget is 896 bytes, for the server's attributes.** The last 128 of the 1,024 are a
+  margin, because the cost is an estimate. Room left: **343 bytes**, about ten more numbers or
+  booleans.
+- **The own-screen ones** aren't held to the limit, since nothing refuses them (T&L). They're kept
+  listed and small, because every attribute is something that screen holds and watches. The tests
+  still hold the stricter sum, 754 within 896, which costs nothing today.
 - **Who reads them:** the phone (Department 12) reads PlayerDataService's money, level and six
   settings, and also FitnessXP, WalkSpeed, WalkSpeedFrom and DrivingRole. The phone writes nothing
   on the Player. Renaming or moving any of these needs Department 12 to follow (and Dept 03 to
@@ -106,8 +115,9 @@ measures it then, on the server and on the player's own copy.
 
 - **T&L:** `DrivingController` now sets `DrivingRole` last in getting in, in a `pcall` (78b515c),
   so a full Player can't stop it.
-- **Fashion:** the five `ThreadsJoin…` diagnostics are 171 bytes of a player's own copy. They're
-  listed, so they're fine; when Part R's checks are finished, removing them frees the room.
+- **Fashion:** the five `ThreadsJoin…` diagnostics are 171 bytes of a player's own copy. Being
+  own-screen, they don't count against the server's limit. They're listed, so they're fine; remove
+  them when Part R's checks are finished, as test diagnostics (rule 5).
 
 ## How it's checked
 
@@ -120,5 +130,6 @@ measures it then, on the server and on the player's own copy.
   - `game.ServerStorage:SetAttribute("StudioV5Start", "xp=4000 full")` before Play. That starts on
     a version 5 save with a pro item in every tool slot and XP in every skill.
   - During Play, a server check copies the Player's attributes onto a Folder and finds the room
-    left by Roblox's own count. That gives the real payload, not the estimate.
+    left by Roblox's own count. That gives the real payload, not the estimate. The player's own
+    copy is counted by adding up its attributes, since it never refuses.
   - QA's log check L3 ("Attribute total payload exceeds 1024 bytes") runs for the whole playtest.
