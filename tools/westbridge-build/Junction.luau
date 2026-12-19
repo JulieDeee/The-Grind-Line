@@ -1962,6 +1962,7 @@ local function van(parent, x, tailZ, facing, n)
 	local rear = cf.Position.Z - facing.Z * size.Z / 2
 	v:PivotTo(v:GetPivot() + V(0, 0, tailZ - rear))
 	v.Name = "Van" .. n
+	v:SetAttribute("Vehicle", "Delivery van") -- (Level 11) its kind: vehicle detailing takes any Vehicle model
 	v:SetAttribute("Livery", "Junction")
 	v:SetAttribute("Fleet", "Junction")
 	v:SetAttribute("Operational", false)

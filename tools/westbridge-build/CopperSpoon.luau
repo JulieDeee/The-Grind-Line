@@ -739,6 +739,7 @@ function CS.service()
 		local c = V(-441.0, APRON_Y + 0.5, VANS[1])
 		van:PivotTo(CFrame.lookAt(c, c + V(1, 0, 0))) -- its front (the cab) east, toward the road
 		van.Name = "CateringVan"
+		van:SetAttribute("Vehicle", "Delivery van") -- (Level 11) its kind: vehicle detailing takes any Vehicle model
 		van:SetAttribute("Livery", "The Copper Spoon")
 		van:SetAttribute("Operational", false)
 		van.Parent = vc
