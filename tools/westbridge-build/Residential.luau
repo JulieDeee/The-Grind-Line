@@ -7,6 +7,8 @@
 -- triangles, draw calls, memory, lights, the phone), the reusable pieces optimised, and only then
 -- the copies. So each home is built on its own, under Workspace.Westbridge.Residential:
 --   Residential.build("Site")      -- sets the greybox's north townhome block, small home 1 and block A aside
+--   Residential.build("Site", { Townhome = true, Apartments = true }) -- only those two (small home 1
+--                                  -- waits for Julie's answer on its size)
 --   Residential.build("Townhome")  -- LindenCourt01 (TH-1), the north row's west end
 --   Residential.build("SmallHome") -- WillowCrescent1 (SH-1, the craftsman), the crescent's first
 --   Residential.build("Apartments") -- Linden Court Apartments block A: five AP-1 flats, the core, the
@@ -1659,18 +1661,19 @@ local function residentialRoot()
 	return root:FindFirstChild("Residential") or WB.model(root, "Residential")
 end
 
-function Residential.build(section)
+function Residential.build(section, only)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
 	local res = residentialRoot()
 	if section == "Site" then
 		-- the greybox's north townhome block (its volume, roof and party walls), small home 1's
 		-- volume and roof, and apartment block A's volume and roof; the courtyard lots, the parking,
-		-- the south townhome block, block B and the other homes stay until theirs are built
+		-- the south townhome block, block B and the other homes stay until theirs are built. only (a set
+		-- such as { Townhome = true, Apartments = true }) limits it to those prototypes' greybox
 		local n = 0
 		local c1 = SH.HOMES[1].c
 		local o = AP.ORIGIN
 		for _, f in workspace:GetDescendants() do
-			if f.Name == "28 Apartments" and (f:IsA("Folder") or f:IsA("Model")) then
+			if f.Name == "28 Apartments" and (not only or only.Apartments) and (f:IsA("Folder") or f:IsA("Model")) then
 				for _, c in f:GetChildren() do
 					local p = c:IsA("BasePart") and c.Position
 					if p and (c.Name == "Volume" or c.Name == "Roof") and p.X > o.x0 and p.X < o.x0 + AP.W and p.Z < o.z0 and p.Z > o.z0 - AP.D then
@@ -1679,14 +1682,14 @@ function Residential.build(section)
 					end
 				end
 			end
-			if f.Name == "27 Townhomes" and (f:IsA("Folder") or f:IsA("Model")) then
+			if f.Name == "27 Townhomes" and (not only or only.Townhome) and (f:IsA("Folder") or f:IsA("Model")) then
 				for _, c in f:GetChildren() do
 					if c:IsA("BasePart") and (c.Name == "Volume" or c.Name == "Roof" or c.Name == "Party wall") and c.Position.Z < -1000 then
 						WB.setAside(c, "Residential")
 						n += 1
 					end
 				end
-			elseif f.Name == "29 Small homes" and (f:IsA("Folder") or f:IsA("Model")) then
+			elseif f.Name == "29 Small homes" and (not only or only.SmallHome) and (f:IsA("Folder") or f:IsA("Model")) then
 				for _, c in f:GetChildren() do
 					if c:IsA("BasePart") and (c.Name == "Home SH-1" or c.Name == "Roof") and math.abs(c.Position.X - c1[1]) < 20 and math.abs(c.Position.Z - c1[2]) < 20 then
 						WB.setAside(c, "Residential")
