@@ -690,15 +690,21 @@ WESTBRIDGE_RESIDENTIAL_PLAN.md section 4).
   - a separate living room with a sofa, TV and coffee table;
   - a kitchen with a table for four and a fridge place;
   - the den, study, bathroom, driveway and fenced garden kept.
-- **The garden** moves back 2 and keeps its size. World is checking the lots.
+- **The garden** moves back 2 and keeps its size.
 - **What waits on it:** the detached-house prototype.
+
+**With it, the lot fix** (Residential 80a8a79, [picture 30](westbridge/30-residential-site-plan.svg); plan section 3).
+- **The problem:** World found that in the approved site plan, the back gardens of detached homes 5, 6 and 7 cross North Avenue's south sidewalk by up to 4. It needs fixing at either size.
+- **The fix:** move those homes forward on their lots, towards the crescent. Driveways and kerb cuts stay; only the front lawns shorten.
+  - **At 32 × 26:** homes 1–3 forward 2, 5 forward 5, 6 forward 3, 7 forward 4.5. Homes 5 and 6 get gardens 8 deep instead of 10.
+  - **At 32 × 24:** only homes 5, 6 and 7 move (5, 3 and 2.4), and every garden stays 10 deep.
+- **After it:** every fence is at least 1 inside the street. The shortest front lawns (homes 5, 6 and 9) are 10–11 from porch to sidewalk.
 
 Also done:
 - the townhome at 19 × 32 with its en-suite (94c518f);
 - apartments with stairs only.
 
-**Correction:** with 5-deep front gardens, the townhome courtyard is 32 wide, not 30. World is
-agreeing it.
+**Correction, agreed with World:** with 5-deep front gardens, the townhome courtyard is 32 wide, not 30.
 
 **Coming to Julie when ready (nothing to decide yet):**
 - **The Enterprise Center: approved (Julie, 2026-12-19). Its construction is complete for this phase** (World: built to the approved plan in version 87; the sedan and SUV clear its circle, 468e7ec). **Still open:**
