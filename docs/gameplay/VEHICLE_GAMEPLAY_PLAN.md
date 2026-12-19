@@ -1,8 +1,10 @@
 # Vehicle Gameplay Development Plan
 
 **Status: approved 2026-12-18 for M0 and M1** (your decisions below). **M0 and M1 are built and
-tested in Studio** ([the development report](VEHICLE_GAMEPLAY_M0_M1_REPORT.md)). The other vehicles
-wait for your own phone test of the work pickup.
+tested in Studio** ([the development report](VEHICLE_GAMEPLAY_M0_M1_REPORT.md)). **The work
+pickup's driving and handling were approved on 2026-12-18 as the standard**, after your phone test
+of Grind Line Test version 70; the settings are locked by a test. No other vehicle is converted
+to driving until you approve the next phase.
 - **Measured:** read from Grind Line Test after version 58 on 2026-12-18.
 - **Proposed:** a recommendation or a starting figure. Where your decisions below differ, they win.
 
@@ -200,7 +202,8 @@ Gravity is real.
 - **Each vehicle's own character** (your rule, 2026-12-18): speed, acceleration, braking and
   steering sensitivity are separate figures in each vehicle's `handling` (`Config/Vehicles`; each
   one explained in `Util/Chassis`). `lune run tools/drive-check/handling <vehicle>` prints how a
-  vehicle drives with its figures. The work pickup's are in the M0/M1 report's follow-up 7.
+  vehicle drives with its figures. The work pickup's are in the M0/M1 report's follow-ups 7 and 8,
+  approved 2026-12-18 as the standard.
 - **Weight and handling:** heavier vehicles take longer to gather speed, stop and change steering.
   Each vehicle has its own figures (a loaded truck later a little more).
 - **Ground and suspension:** a ray from each wheel finds the road every frame. The body follows
@@ -221,7 +224,7 @@ is about 30 mph.
 
 | Vehicle | Top speed | Reverse | 0 to top | Turning circle (measured) |
 |---|---|---|---|---|
-| Work pickup | **50 studs/s (about 34 mph)**, retuned 2026-12-18 after your phone test (was 60) | **12** (was 15) | about 5 s | 25.3 |
+| Work pickup | **50 studs/s (about 34 mph)**, retuned 2026-12-18 after your phone test (was 60); **approved as the standard** the same day | **12** (was 15) | about 5 s | 25.3 |
 | Cars | 60–70 | 15 | 4–5 s | 17–19 (library targets) |
 | Courier van | 55 | 15 | 6 s | 20.4 |
 | Box trucks | 50 | 12 | 9 s | 36.0 |

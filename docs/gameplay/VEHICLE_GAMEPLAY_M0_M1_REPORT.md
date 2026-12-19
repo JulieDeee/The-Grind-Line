@@ -6,7 +6,9 @@ for are [below](#follow-ups-after-your-review-2026-12-18). Your first phone test
 drives well, but was easy to lose control at speed, so the handling was retuned (follow-up 7).
 After the second, the turning circle was too wide, so the steering was loosened (follow-up 8).
 Your third phone test (Grind Line Test version 70): "much better. the speed and turning radius
-work so much better". No other vehicle is converted until you approve. The plan is
+work so much better". **You then approved the pickup's driving and handling as the standard
+(2026-12-18)**; a test locks the settings. The lamp and seat pictures were sent to you again for
+review. No other vehicle is converted until you approve the next phase. The plan is
 [VEHICLE_GAMEPLAY_PLAN.md](VEHICLE_GAMEPLAY_PLAN.md).
 
 Nothing here touches pay, XP, money, the Garage, saved vehicles, jobs, Maplewood, the bicycle or

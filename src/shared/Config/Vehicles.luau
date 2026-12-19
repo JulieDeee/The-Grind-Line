@@ -249,6 +249,8 @@ Vehicles.DRIVEN = {
 		-- Retuned 2026-12-18 after your phone test ("easy to lose control"): slower, a gentler start,
 		-- steering that eases off progressively at speed, a finer middle on the slider. Its steering
 		-- was then loosened the same day after your second test ("the turning radius is really bad").
+		-- APPROVED 2026-12-18 as the standard work pickup, after your phone test of Grind Line Test
+		-- version 70. Don't change these without your approval (tests/run.luau locks them).
 		handling = {
 			wheelbase = 13.44,
 			turnRadius = 25.3,

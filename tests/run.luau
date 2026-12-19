@@ -8699,6 +8699,39 @@ end)
 
 local PICKUP = (Vehicles.DRIVEN.WorkPickup :: any).handling :: Chassis.Handling
 
+test("driving: the work pickup's approved standard is locked (the user's approval, 2026-12-18)", function()
+	-- Approved after the user's phone test of Grind Line Test version 70. Changing any of these
+	-- needs the user's approval first; then update this list with the date.
+	local approved = {
+		wheelbase = 13.44,
+		turnRadius = 25.3,
+		topSpeed = 50,
+		reverseSpeed = 12,
+		accelTime = 5,
+		launch = 1.1,
+		throttleRamp = 0.3,
+		brakeDecel = 26,
+		brakeRamp = 0.15,
+		coastDecel = 5,
+		steerTime = 0.45,
+		touchSteerTime = 0.6,
+		returnTime = 0.35,
+		steerCurve = 1.3,
+		cornerGrip = 30,
+		reverseHold = 0.35,
+	}
+	local h = PICKUP :: any
+	for key, v in approved do
+		eq(h[key], v, `the approved {key}`)
+	end
+	for key in h do
+		eq(approved[key] ~= nil, true, `{key} is new: add it to the approved list once the user approves it`)
+	end
+	eq((Vehicles.DRIVEN.WorkPickup :: any).limit, 62, "the server's limit, 50 + 12")
+	eq(Chassis.DEADZONE, 0.05, "the slider's dead zone")
+	eq(Chassis.SETTLE, 0.06, "the steering's settling")
+end)
+
 -- Drives a chassis for `seconds` with fixed pedals, 60 frames a second; returns the state.
 local function driveFor(h: Chassis.Handling, s: Chassis.State, input: Chassis.Input, seconds: number): Chassis.State
 	for _ = 1, math.floor(seconds * 60 + 0.5) do
