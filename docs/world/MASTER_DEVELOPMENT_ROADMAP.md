@@ -557,7 +557,16 @@ standards agreed with Residential.
   (Interior Design).
 - **The detached house's refined floor plan and the 19 × 32 townhome's measurements** (Residential).
 - **The reconciled Level 11 and Level 12 job list,** and Gameplay's notes on eligibility (Gameplay).
-- **Modern avatars and 3D layered clothing,** once Part R passes (Fashion).
+- **Modern avatars and 3D layered clothing,** once Part R passes (Fashion). The proposal is ready:
+  "F07.5 – Modern Avatar Compatibility: Options for Tops and Pants" (a Claude Doc,
+  https://claude.ai/artifact/CxU1cy8Whwbjb5tYWoviZH).
+  - **What it covers:** six of the 16 Threads pieces (the five classic tops and the jeans), four
+    options, and five decisions.
+  - **Recommendation:** option C. The six pieces get 3D layered versions, worn only on modern bodies
+    that can't show classic clothing.
+  - **Steps:** a body-type count, then the blazer trial, then a hoodie-and-jeans pilot, then the rest.
+  - **Cost:** about 9 days and about 13 uploads, each approved by Julie. No Robux.
+  - **Until then:** "Can't show on your avatar" stays.
 - **Business & Economy's framework plan** (seven decisions, none urgent):
   [BUSINESS_FRAMEWORK_PLAN.md](../business/BUSINESS_FRAMEWORK_PLAN.md).
 - **Also:**
