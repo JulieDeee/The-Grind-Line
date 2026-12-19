@@ -21,7 +21,7 @@ proposals for Julie.
 | Today's Level 11 assignments | 8 |
 | New assignments that pass the workload rule | **103**: 85 firm, and 18 that wait on a Studio check |
 | Level 11 assignments in all | **111**, or 93 if every check fails |
-| More, once the vehicle rule is built (section 4) | 21, on truck wells, van lanes and the medians |
+| More, once the vehicle rule is built (section 4) | 24, on truck wells, van lanes and courts, and the medians |
 | If the Enterprise Center is included | 6 more |
 | Properties | 19: Commerce Park's 8, Motor Row's 7, Town Hall, the Commons, the Entrance and trail, Motor Row's walk |
 | Customers | **17**: today's 7, the 4 Level 12 customers brought in at 11, and 6 new (18 with the Enterprise Center) |
@@ -111,8 +111,8 @@ Coordinates, keep-outs and conflicts are in World's audit, by its row numbers (�
 | | ④ windows **C** | 90 | 150 s | |
 | | ⑤ forecourt leaves | ~136 | 120 s | |
 | | ⑧ tent-yard and side lawn mowing | ~408 | 150 s | |
-| | ⑨+⑩ staff yard and east lot cleanup (one job) | ~33 | 135 s | |
-| | ⑪ box truck detailing, at dock 3 **C** | 1 | to measure | bigger than a car |
+| | ⑨+⑩ staff yard and east lot cleanup (one job) | ~33 | 135 s | a 6.2-high screen stands between them. If World's Studio walk finds a player can't pass its end gaps, this becomes the east lot alone (~17, 75 s) and the staff yard goes to reserve; the count is the same |
+| | ⑪ box truck detailing, at dock 3 **C** | 1 | to measure | bigger than a car: the check is whether a player reaches its top |
 
 ### The Commons, Town Hall and the trail
 
@@ -178,7 +178,6 @@ Its glass is one pane from 2 to 21 studs, so there are no window jobs.
 - the Enterprise Center's circle walk.
 
 **Not with today's vehicles:**
-- the Copper Spoon's and Junction's vans: they have no `Vehicle` attribute, and they're under roofs;
 - Harvest Foods' truck, once one is parked there;
 - Commercial Motors' display-row wash (pressure washing doesn't wash vehicles);
 - Collision's handover wash and Auto Service's ready line (they need parked cars);
@@ -236,7 +235,7 @@ initials until then.
    - The same assignment doesn't ring twice in a row, and Maplewood's work in the window isn't
      crowded out.
    - The six-level window, its fallback and Preferred Work work as they do now.
-3. **The vehicle rule** (for the 21 held back).
+3. **The vehicle rule** (for the 24 held back).
    - Commerce Park's truck wells are where today's Level 11 deliveries dock. Its van lanes, van
      courts and aprons are drives too.
    - A job there needs a rule that it never runs while a vehicle uses the area, and never blocks a
@@ -247,6 +246,10 @@ initials until then.
      - Brightwater's van lane and Lakeside's van apron (2 each, in halves);
      - Junction's rear lane and truck court;
      - Sawyer's pickup in its lane;
+     - the three delivery vans' detailing, at the Copper Spoon's van court, Junction's courier
+       stand and Lakeside's apron. They carry `Vehicle` = "Delivery van" from World's turn (0d338a3),
+       and roofs don't block detailing, which casts only onto the vehicle's own parts. But they
+       stand where the vans drive;
      - the boulevard medians (T&L's answer).
    - Gameplay designs this rule with T&L, who own driving.
 4. **Where the job is:** each call carries its own `place` and `district`. Department 12 has the
@@ -266,7 +269,7 @@ initials until then.
    - the parks customer's Commons and trail;
    - Motor Row's five managers;
    - the Enterprise Center, if she wants it.
-4. **Wave C:** the 21 on drives and docks, once the vehicle rule is in.
+4. **Wave C:** the 24 on drives and docks, once the vehicle rule is in.
 5. **For each wave:**
    - place the areas;
    - measure each job's time in Studio with a character;
@@ -278,8 +281,9 @@ initials until then.
 
 - **The window pane test** on each building, with spot counts and paths. World's buildings'
   paths are in its audit. Executive Development agreed to Motor Row's being tested too.
-- **The `Vehicle` attribute** on Lakeside's box truck and Motor Row's cars, as they stand in
-  Studio. Detailing takes any value, so only its presence matters. The Travel Center's module in
+- **The `Vehicle` attribute** on Lakeside's box truck, the three vans and Motor Row's cars, as they
+  stand in Studio, with each one's size (for reach on a tall vehicle). World's scripts are ready
+  (`world-l11-checks/` in the shared notes). Detailing takes any value, so only its presence matters. The Travel Center's module in
   Studio differs from disk.
 - **The leaf raycast under trees**, on the lake path and the trail.
 - **Every work area walked with a character**, clear of:
