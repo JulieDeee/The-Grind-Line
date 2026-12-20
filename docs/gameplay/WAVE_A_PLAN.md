@@ -4,7 +4,13 @@
 World. Wave A is 27 assignments at today's 7 businesses, with no new customers. **Each job's pay
 and XP go to her as one list once timed.**
 
-**State:** planning. Nothing in `src/` has changed for Wave A yet.
+**State (2026-12-20):**
+- **Checkpoint 1 is built** on `gameplay/wave-a-cp1` (31006c7): the groundwork for floors, leaves
+  and washes, and 8 jobs (#1, 3, 5, 7, 11, 16, 17 and 18). 355 tests pass.
+  - All 8 are `pending`: no call offers them until Julie approves their pay and XP.
+  - It isn't in Studio yet. Next: the timing turn, then QA.
+- **The checkpoints** and every job's status are in
+  [LEVEL_11_12_JOB_INVENTORY.md](LEVEL_11_12_JOB_INVENTORY.md) §6.
 
 **Sources:**
 - the assignments: [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](WESTBRIDGE_LEVEL11_ASSIGNMENTS.md)
@@ -43,6 +49,7 @@ business has nowhere of its own to be, and couldn't run beside the first.
 4. **The call lines:** each assignment's call names its area, in the existing style.
 5. **Tests:**
    - every site playable today is built exactly as now (same areas, same lock);
+   - (built) none of today's jobs has an area of its own, so each keeps its address's place;
    - every Wave A job has its own area;
    - no two areas overlap unless they're in the same-ground table;
    - same-ground jobs never run at once;
@@ -100,6 +107,22 @@ and a Studio count.
 - The Travel Center's store windows wait for the Studio count.
 - Their pay and XP join the same list.
 
+**As built in checkpoint 1 (31006c7):**
+- **The areas:** `Floors.BY_JOB`, `Leaves.BY_JOB` and `Leaves.WASH_BY_JOB`, read through
+  `Floors.placeFor`, `Leaves.placeFor` and `Leaves.washFor`. The leaf minimum and the guide's floor
+  check read them too.
+- **The locks:** a job with its own area doesn't get a separate `lock` field. Its site's `property`
+  (what `reserve` and `isFree` lock) is its `ground` if it names one, or otherwise its own name
+  (`{address} · {jobId}`).
+  - Its `around` is the address, so the guide and the at-the-customer checks work as for floors.
+  - Mr. Ortiz's wash names the ground "Westbridge Produce", which is FrontageLeaves's lock.
+- **Where the job is:** the job's own work words name its area, for example "a sweep of the racked
+  aisles". The call card and the pin already show them, so no new field is needed.
+- **Pending jobs:** a `pending` field. `CallService.offersFor` skips them; RingJob (Studio only)
+  still rings them, for timing.
+- **Still to come, with checkpoint 2:** the lot cleanups' and the lawns' own areas, and Sawyer's
+  shared car park ground.
+
 ## 3. World's answers (2026-12-20, commit 0ada81a)
 
 **The entrance tags** are in the builders. They go into the place at World's next Studio turn,
@@ -117,9 +140,12 @@ before the timing turn.
   can't route through it, so the guide shows its straight line until the player opens it. From
   just inside, both floors route fine.
 - **Sawyer:** the planner at the guide's radius (1.75) can't pass the 4-stud doorway between the
-  showroom and the warehouse (x −482, z −833.5..−829.5). A player can, so World puts a
-  PathfindingLink through it in the same Studio turn. The guide's radius stays as it is
-  everywhere.
+  showroom and the warehouse (x −482, z −833.5..−829.5).
+  - **The link was tried and taken back out** (World, slot 12b; a0ace1f). The contractor counter
+    stands in front of the doorway, leaving about 1.6 behind it, so a player (2 wide) can't pass
+    either.
+  - So #10 waits for Julie's choice, through Executive Development: shorten the counter, or split
+    #10 into two sweeps.
 - **Sawyer's car park ⑤** splits at z −823, along the middle of the east–west aisle. The crossing
   at x −532..−528 falls in both halves.
 - **The audit is current after slot 8:** no area, keep-out or height changed.
