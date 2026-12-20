@@ -13,6 +13,8 @@
 --   the courier lane (one way north from Commerce Way, out west along the rear lane): the canopy over
 --   stands A and B (vans), stand C (cars and cargo bikes) at the counter's pickup window.
 --   the forecourt: the monument, the parcel lockers, bicycle parking, trees; the planted strip.
+--   the staff entrance (Julie's L5, 2026-12-19): the south wall's second bay, 4.5 clear, onto the
+--   walkway behind the rail; the hall's way in on foot, tagged WorkEntrance for the route guide.
 -- Inside (P.BUILD in tools/westbridge-plan/logistics-plan.luau is the layout):
 --   Docks     the dock aisle, the pallet jacks between the docks, the drivers' check-in room.
 --   Warehouse receiving and inspection, outbound lanes (the cross-dock), the high racks (16 aisle,
@@ -87,6 +89,7 @@ local CHECKWALK = { x0 = -260.5, x1 = -258, z0 = -827.5, z1 = -801 }
 local JACKS = { { x0 = -291, x1 = -285, z0 = -847.7, z1 = -845.3 }, { x0 = -291, x1 = -285, z0 = -818.7, z1 = -816.3 } }
 local DOCKOFFICE = { x0 = -291, x1 = -283, z0 = -805.5, z1 = -801 }
 local DRIVERSTEPS = { x0 = -303, x1 = -292, z0 = -798.6, z1 = -795.2 } -- 3.0 between the guard and the wall
+local STAFFDOOR = { x0 = -271.3, x1 = -266.2 } -- the staff entrance in the south wall's second bay (4.5 clear)
 local PARCEL = { x0 = -249.4, x1 = -227, z0 = -859, z1 = -822 }
 -- outside
 local COURT = { x0 = -388, z0 = -860, z1 = -795 }
@@ -838,6 +841,7 @@ function JN.shell()
 	local CL0, CL1 = 23, 26
 	local hN = { { H.x0 + 2, H.x1 - 2, CL0, CL1 }, { -283, -280, FLOOR, DOORTOP }, { -231, -228, FLOOR, DOORTOP } }
 	local hS = { { -291.0, -287.4, FLOOR, DOORTOP }, { -286.2, -283.4, 3.6, 7.2 }, { OFFICE.x0, H.x1, 0, OFFICE.top } }
+	table.insert(hS, { STAFFDOOR.x0, STAFFDOOR.x1, FLOOR, DOORTOP })
 	for i = 0, 3 do table.insert(hS, { H.x0 + 2 + i * 8.6, H.x0 + 8.6 + i * 8.6, CL0, CL1 }) end
 	local hW = {}
 	for _, d in DOCKS do table.insert(hW, { d.z - DOOR, d.z + DOOR, 0, DOCKTOP }) end
@@ -888,6 +892,24 @@ function JN.shell()
 	glazing(hb, fS, -286.2, -283.4, 3.6, 7.2, 0)
 	local db = onFace(hb, fS, "DriversBand", -291.4, -281.4, DOORTOP + 0.3, DOORTOP + 1.5, 0, 0.15, RED)
 	words(db, FACE.S, { { "DRIVERS  ·  CHECK IN", WHITE_T, 0.14, 0.86, font = BRAND } }, 40)
+	-- the staff entrance (Julie's L5, 2026-12-19): the hall's way in on foot. 4.5 clear in its frame,
+	-- onto the walkway behind the rail (the forklift bay stays behind the rail); the leaf stands open
+	-- outward, hinged on the east side: inward it would meet the rail, hinged west the monument's
+	-- plinth; east it stands 1.9 clear of the parcel lockers. Tagged WorkEntrance: the pivot is the
+	-- doorway's middle at floor level, facing out; Site is the Floors place it leads to.
+	local SD = STAFFDOOR
+	local se = WB.model(hb, "StaffEntrance")
+	glazing(se, fS, SD.x0, SD.x1, FLOOR, DOORTOP, 0, true)
+	R(se, "DoorLeaf", SD.x1 - 0.42, H.z1, SD.x1 - 0.3, H.z1 + 4.4, FLOOR, DOORTOP - 0.3, { color = GRAPH_C, finish = Build.Finish.Metal, collide = false })
+	local sv = R(se, "DoorVision", SD.x1 - 0.44, H.z1 + 1.6, SD.x1 - 0.28, H.z1 + 2.8, 4.4, 7.4, GLASS)
+	sv.CanCollide = false
+	local sb = onFace(se, fS, "StaffBand", SD.x0 - 0.8, SD.x1 + 0.8, DOORTOP + 0.3, DOORTOP + 1.5, 0, 0.15, RED)
+	words(sb, FACE.S, { { "STAFF ENTRANCE", WHITE_T, 0.14, 0.86, font = BRAND } }, 40)
+	local mid = V((SD.x0 + SD.x1) / 2, FLOOR, H.z1 - 0.5)
+	se.WorldPivot = CFrame.lookAt(mid, mid + OUT.S)
+	se:SetAttribute("Site", "Junction Freight & Parcel")
+	se:SetAttribute("Label", "staff entrance")
+	se:AddTag("WorkEntrance")
 	-- the load-out doors to the courier stands (A1, A2 rolled up; B1, B2 closed), their numbers
 	for _, d in LOADOUT do
 		local z0, z1 = d.z - 2.6, d.z + 2.6
@@ -1254,7 +1276,8 @@ function JN.warehouse()
 	} do
 		R(wk, "Walkway", w[1], w[2], w[3], w[4], fy, fy + 0.03, GREENP)
 	end
-	floorWords(wk, V(0, 0, -1), { { at = V(-272, 0, -802.4), w = 7, h = 1.4, text = "WALKWAY" } }, fy)
+	-- (west of the staff entrance's doorway, x -271.3..-266.2)
+	floorWords(wk, V(0, 0, -1), { { at = V(-277, 0, -802.4), w = 7, h = 1.4, text = "WALKWAY" } }, fy)
 	floorWords(wk, V(1, 0, 0), {
 		{ at = V(-259.25, 0, -815), w = 6, h = 1.3, text = "WALKWAY" },
 		{ at = V(-266, 0, -846.2), w = 9, h = 2.2, text = "FORKLIFTS ONLY" },
