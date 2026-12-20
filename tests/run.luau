@@ -3294,6 +3294,13 @@ test("what customers say", function()
 					if job then
 						local filled = template:gsub("{work}", job.work)
 						eq(filled:find("your an? ") == nil, true, `{id}: "{filled}"`)
+						if job.work:find("[^s]s$") then
+							eq(
+								template:find("{work} is ", 1, true),
+								nil,
+								`{id}: "{template}" with "{job.work}"`
+							)
+						end
 						if job.done:find("[^s]s$") then
 							for _, verb in { " was ", " is ", " looks ", " still looks " } do
 								eq(
