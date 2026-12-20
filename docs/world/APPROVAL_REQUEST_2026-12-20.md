@@ -43,6 +43,15 @@ until she answers. The inventory itself is
 | 8 | **Two new window jobs:** Town Hall's 3 reachable panes, and the Spa's 13 panes (Mr. Delgado) | **Yes, both** | Existing customers and the existing mechanic. Gameplay sizes them against the 5-minute limit |
 | 9 | **The icon packs' save field:** the pack in use, the packs owned, and the Robux receipts | **Yes** | Gameplay checked it's safe for existing saves (it's added to old saves without a version change). Robux packs go through the one receipt handler the wallpapers use |
 
+## Decided by Julie (2026-12-20)
+
+All nine decisions are answered in her directive,
+[DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md](DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md):
+- **Approved:** 1, 3 (plus more light inside Sawyer's), 5, 6 (with a bigger Level 12 expansion), 7, 8 and 9.
+- **Approved with safeguards:** 4. The worker is paid in proportion to verified work only: nothing
+  for waiting, no tip or completion star, and no double payment. Partial XP is reviewed separately.
+- **Deferred:** 2.
+
 ## What happens next
 
 - Checkpoint 1's 8 jobs are timed in Studio and QA-tested. Their pay and XP come to her as one short

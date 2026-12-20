@@ -711,6 +711,37 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The Level 11–12 expansion: Julie's directive (2026-12-20).**
+- **Her words, verbatim:** [DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md](DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md). It answers [APPROVAL_REQUEST_2026-12-20.md](APPROVAL_REQUEST_2026-12-20.md).
+- **Decided:**
+  - Ms. Moretti, Mrs. Chen, Ms. Vasquez and Ms. Parker move to Level 11 for maintenance.
+  - The Enterprise Center's grounds are deferred.
+  - Sawyer's counter is shortened, and the store gets more light.
+  - The long pause is approved, with her safeguards. Partial XP is reviewed separately.
+  - The five Motor Row washes are held.
+  - The 4 Level 12 jobs and Mrs. Bennett's wording fix are approved.
+  - The Town Hall and Spa window jobs are approved.
+  - The icon packs' save field is approved.
+- **New work:**
+  - the XP curve rises from Level 7 (250, 500, 750, 1,500, 3,000), with no demotion;
+  - one pay and XP framework from measured play;
+  - 15 Level 11 bicycle deliveries and 15 Level 12 courier rounds;
+  - 32 Level 12 operations jobs;
+  - a large call-variety simulation.
+- **Her targets:** about 177 Level 11 and 60 Level 12 jobs, after duplicates are removed.
+- **Her new standing rules:**
+  - minor grammar fixes don't need her approval;
+  - jobs priced by the approved framework go in without asking her; only exceptions come to her;
+  - no travel allowance or new-customer bonus.
+- **Who does what:**
+  - Gameplay leads the inventory and the report;
+  - World does Sawyer's store and the property review;
+  - T&L does vehicle safety and the bicycle routes;
+  - QA does the call simulation, the XP move and the job tests;
+  - UI/UX & Phone does the icon packs.
+- **Studio order:** 12a, then Gameplay's checkpoint 1 timing (12h), then QA's pass of all 25 jobs (12j), then Residential (12g), then Sawyer's store (12i).
+- **Found:** levels are worked out from total XP (`Levels.ofData`), so the new curve as written would move a Level 11 player back to Level 10. Gameplay designs the move that keeps each player's level before anything changes.
+
 **The phone redesign: approved, now UI/UX & Phone's main work (Julie, 2026-12-20).**
 - **Her words:** "we have already approved the new phone look what is left to approve to get it fixed?"
 - **Taken as approving every open redesign decision:** 6, 11 (option A), 12, 13 and 14. Where a decision has a sub-choice, UI/UX & Phone uses its own recommendation and reports it. The IconPacks save field stays a separate decision, because it changes the save.
