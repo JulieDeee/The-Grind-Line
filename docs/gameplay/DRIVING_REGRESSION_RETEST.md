@@ -280,7 +280,7 @@ Where: **D** desktop, **Em** emulator, **2P** the 2-player local server, **Ph** 
 | U4 | Ph | While steering, drag a finger on the open screen to look around (two fingers at once, so not on Studio's emulator, which has one pointer) | The camera turns. The steering doesn't change |
 | U5 | Em, Ph | While driving, tap the phone's button or the call strip | The steering and speed don't jump |
 | U6 | all | Drive over a curb and through a junction at the limit | It stays on course, with no sudden turn |
-| U7 | all | The drive readout afterwards | Corrections 0, server stops 0, control fixes 0. A few stalls on mobile data are fine |
+| U7 | all | The drive readout at the end of the drive, before you get out (it shows only while you're seated, in the strip under the driving controls) | Corrections 0, stops 0, fixes 0. A few stalls on mobile data are fine |
 
 ### Driving while using the phone
 

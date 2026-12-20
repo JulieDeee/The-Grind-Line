@@ -415,8 +415,9 @@ refused. Tapping Get out while reversing does the same.
    "–").
    - **Good:** a slim bar at the top shows the caller, the pay and the job, with Answer and
      Decline. The phone stays down and you keep control.
-4. **V4. The readout** after the drive.
-   - **Good:** corrections 0, server stops 0, control fixes 0. A few stalls on mobile data are
+4. **V4. The readout** at the end of the drive, before you get out. It shows only while you're seated,
+   in the strip under the driving controls.
+   - **Good:** corrections 0, stops 0, fixes 0. A few stalls on mobile data are
      fine.
 5. **V5. The bike while you're seated** (Q-T6). Still in the driver's seat, open the phone's
    Garage and try to ride or fetch the bike.
@@ -429,7 +430,7 @@ refused. Tapping Get out while reversing does the same.
 | V1 | Spawn, and get in from the bike: the bike stays on the ground (Q-T6) | | | |
 | V2 | Driving the Loop and backing into a space; the bike stays put; reading 12 | | | |
 | V3 | A call while driving: the slim bar | | | |
-| V4 | Readout: corrections, server stops and control fixes all 0 | | | |
+| V4 | Readout: corrections, stops and fixes all 0 | | | |
 | V5 | Seated: "Get out of the vehicle first" for the bike (Q-T6) | | | |
 | V6 | Get out, Remove, and back on the bike (Q-T6) | | | |
 

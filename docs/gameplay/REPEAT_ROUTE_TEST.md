@@ -47,7 +47,8 @@ in chat, or go to the Roblox menu → Settings → Developer Console → Open.
   There's no "Stats" tab for your own device: "Server Stats" is the server's.
 - Close the console before riding on.
 
-**3. The drive test readout**, while you drive the pickup. Its **frame** figure is the frame time
+**3. The drive test readout**, while you drive the pickup. It shows only while you're seated, in the
+strip under the driving controls. Its **frame** figure is the frame time
 (16.7 ms is 60 FPS, 33 ms is 30 FPS).
 
 ## Before you start
@@ -132,7 +133,7 @@ Console's Memory tab again, as on lap 0.
 
 **Each lap:**
 
-| Lap | Pickup readout: frame (ms) | Readout: corrections, server stops | Bike on the ground while you drove? | Pickup gone after Remove? | Phone warm? | Notes |
+| Lap | Pickup readout: frame (ms) | Readout: corrections, stops | Bike on the ground while you drove? | Pickup gone after Remove? | Phone warm? | Notes |
 |---|---|---|---|---|---|---|
 | 1 | | | | | | |
 | 2 | | | | | | |
