@@ -90,6 +90,7 @@ any piece that isn't symmetrical needs a mirrored copy, named with an `M` on the
 | The home | its home id, e.g. `LindenCourt01`, `WillowCrescent7`, `LindenApartmentsA3` | `Home` | `HomeId`, `Plan` (`TH1`, `SH1`, `AP1`, `AP2`), `Mirrored`, `Address` (e.g. `1 Linden Court`), `GlassFront` (true only for a home with floor-to-ceiling windows and no blinds on them) |
 | Each storey's floor | `Floor0` (ground), `Floor1`, `Floor2`, in a `Floors` model | `HomeFloor` | `Storey` |
 | Each window's blind | `Blind.<Room>.Window<n>`, e.g. `Blind.Living.Window1` | `HomeBlind` | `Room`, `Window` |
+| The blind's cassette and bottom bar | `BlindHeadRail.<Room>.Window<n>`, `BlindBottomBar.<Room>.Window<n>` | `HomeBlindRail` | `Room`, `Window` |
 | The front door | `Door.Front` | `HomeDoor` | |
 | A back door (TH-1's, to its terrace) | `Door.Back` | | |
 
@@ -101,13 +102,15 @@ doors stay shut until buying exists. Room doors are open frames.
   front), so those screens always have the floors they measure from.
 - Partition walls are plain structure and collide. Nothing inside paints them: the interior covers
   them with its own surfaces.
-- A screen that draws a home's interior hides that home's blinds, so its owner and their guests see
-  in and out. Everyone else sees the blinds. A glass-front home's windows have no blinds; it has
+- A screen that draws a home's interior hides that home's blinds (each `HomeBlind` cloth and its
+  `HomeBlindRail` cassette and bar), so its owner and their guests see in and out. Everyone else
+  sees the blinds. A glass-front home's windows have no blinds; it has
   curtains for when nobody is shown (the proposal).
 - **The shell's blind is one layer per window, never a blind and a curtain** (Julie's review,
   2026-12-20). It reads as a real fabric roller blind: a head rail and a bottom bar, fully drawn,
-  so nothing of the room shows. Its colour comes from a few neutral cloths, varied from home to
-  home along a street. Inside, the window treatment is the owner's and part of the interior: the
+  so nothing of the room shows. Its cloth is one of four neutrals (cream, linen grey, oatmeal,
+  off-white), changing from home to home along each row and from flat to flat. Inside, the window
+  treatment is the owner's and part of the interior: the
   standard package's blinds (approved), or curtains once Julie approves them in the catalog review
   (section 5). The interior's blinds are drawn raised and the curtains open, so the owner and their
   guests see out.
