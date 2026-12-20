@@ -74,6 +74,13 @@ The framework is [PAY_XP_FRAMEWORK.md](../gameplay/PAY_XP_FRAMEWORK.md). Its too
 | 3 | **Partial XP after a two-minute vehicle block** (decision 4's separate review) | **Approve, with the four conditions** | XP in proportion to the verified work, only if the server saw the area blocked for the full two minutes, the vehicle wasn't the player's own or a party member's, at least a quarter of the work was done, and only once per customer an hour. Until she decides, a returned job gives no XP |
 | 4 | **The five Robux icon pack products** (UI/UX & Phone) | **Create them** | Neon Nights, Cosmic Dreams and Midnight Carbon at 10 Robux, Rose Gold Society at 15 and Royal Prestige at 20, each named "… icon pack", with "Phone app icons for The Grind Line." and its own approved icon as the picture. They're made in The Grind Line's experience like the wallpapers. Buying still waits for her purchase-test decision (approval request E) |
 
+**Decided by Julie (2026-12-20),** verbatim in [APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md](APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md):
+1. **The framework: approved,** with cash-economy monitoring added (earnings an hour, standard against upgraded gear, bike deliveries against maintenance, tips, and buying power).
+2. **Level 11 → 12 stays at 3,000.** No threshold goes up without her approval.
+3. **Partial XP: approved,** with her conditions. The once-per-customer-an-hour limit stays for now. Watch for legitimate repeated blocks, and review whether server-checked tracking can replace the hourly limit.
+4. **The five Robux products: approved.** Purchases stay disabled until purchase testing is done and approved. Ten more packs are in production, priced separately.
+5. **Checkpoint 1: all eight approved** at the figures below. Complete QA, check every job can be reached by a call and passes vehicle safety, then save the build for her to publish.
+
 **Checkpoint 1's 8 jobs under the framework** (from the measured times; they stay unoffered until she approves):
 
 | Job | Time | Pay · XP |

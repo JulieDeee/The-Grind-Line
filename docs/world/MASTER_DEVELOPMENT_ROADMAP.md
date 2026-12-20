@@ -711,6 +711,17 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Pay, XP and checkpoint 1: Julie's approvals (2026-12-20).**
+- **Her words, verbatim:** [APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md](APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md).
+- **The pay and XP framework is approved:** $125 a measured minute, 70 XP a minute with 25 s for the call, +10% a factor up to +30%, and Westbridge at least 10% ahead of Maplewood's best.
+  - The 17 playable jobs get the new XP.
+  - Jobs that follow the framework need no approval; only big exceptions go to her.
+  - Gameplay also monitors the cash economy.
+- **Level 11 → 12 stays at 3,000 XP.** No threshold goes up without her. Players keep their levels and progress.
+- **Partial XP after a two-minute vehicle block is approved,** with her conditions and the hourly limit for now. It's monitored, and server-checked tracking is reviewed as a replacement.
+- **The five Robux icon pack products are approved.** Purchases stay disabled until purchase testing is approved. Ten more packs come later.
+- **Checkpoint 1's 8 jobs are approved at $2,155 and 1,435 XP in all.** Next: QA, call reachability and vehicle safety, then a saved build for her to publish.
+
 **The Level 11–12 expansion: Julie's directive (2026-12-20).**
 - **Her words, verbatim:** [DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md](DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md). It answers [APPROVAL_REQUEST_2026-12-20.md](APPROVAL_REQUEST_2026-12-20.md).
 - **Decided:**
