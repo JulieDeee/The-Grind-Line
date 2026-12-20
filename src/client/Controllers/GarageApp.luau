@@ -8,6 +8,12 @@
 -- Built for every kind of vehicle in Config/Vehicles (bicycles now; motorcycles, cars, pickups,
 -- luxury and commercial vehicles later): nothing here is about the bicycle in particular.
 --
+-- (Levels 11–30, L4; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) Department 03's fields word and
+-- group it: `mount` words the buttons (a bicycle is ridden, a car or truck driven), `class` groups
+-- the vehicles (Personal, Commercial) once a player owns more than personal ones, and a vehicle
+-- with an approved level that isn't on sale yet shows as a locked card, with no price. Only what
+-- players own (Vehicles.LIST) is read, never the test drives. With the bicycle alone, it's as before.
+--
 -- Nothing is decided here. Buttons send VehicleAction to the server (VehicleService), which checks
 -- everything again; the vehicles' whereabouts and the reasons come from its view (GetVehicles,
 -- VehicleUpdate). Ownership is the inventory the server sends (ShopApps).
@@ -324,8 +330,22 @@ local function summary(parent: Instance, order: number, count: number, value: nu
 	stat(0.5, Format.cash(value), "collection value")
 end
 
-local function statusPill(parent: Instance, order: number, status: Garage.Status)
+-- A heading over a group of vehicles ("Commercial vehicles"), drawn like the phone's section titles.
+local function heading(parent: Instance, order: number, title: string)
+	text({
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, 18),
+		Text = string.upper(title),
+		TextColor3 = INK_MUTED,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = parent,
+	})
+end
+
+local function statusPill(parent: Instance, order: number, status: Garage.Status, vehicle: Vehicles.Vehicle)
 	local look = STATUS_LOOK[status]
+	local icon = if status == "Riding" then Garage.icon(vehicle.kind) else look.icon
 	local pill = make("Frame", {
 		Name = "Status",
 		LayoutOrder = order,
@@ -337,7 +357,7 @@ local function statusPill(parent: Instance, order: number, status: Garage.Status
 	text({
 		Size = UDim2.fromScale(0, 1),
 		AutomaticSize = Enum.AutomaticSize.X,
-		Text = `{look.icon}  {Garage.STATUS_TEXT[status]}`,
+		Text = `{icon}  {Garage.statusText(status, Garage.mountOf(vehicle))}`,
 		TextColor3 = look.ink,
 		Font = Theme.Fonts.Bold,
 		TextSize = 13,
@@ -359,7 +379,10 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 		TextSize = 12,
 	})
 	local status = Garage.status(view, vehicle.id)
-	statusPill(f, 4, status)
+	local mount = Garage.mountOf(vehicle)
+	local words = Garage.words(mount)
+	local noun = Garage.noun(vehicle.kind)
+	statusPill(f, 4, status, vehicle)
 
 	local facts = make("Frame", {
 		LayoutOrder = 5,
@@ -375,7 +398,7 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 	})
 
 	-- The buttons that fit where it is now: the main one full width, the rest side by side.
-	local actions = Garage.actions(view, vehicle.id)
+	local actions = Garage.actions(view, vehicle.id, mount)
 	local main = actions[1]
 	if main then
 		button(f, 7, main.label, if main.enabled then "primary" else "disabled", function()
@@ -414,7 +437,7 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 		line(
 			f,
 			10,
-			"Ride here brings it out beside you, outdoors.",
+			`{words.rideHere} brings it out beside you, outdoors.`,
 			{ TextColor3 = INK_MUTED, TextSize = 12 }
 		)
 	end
@@ -498,7 +521,7 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 				TextSize = 12,
 			}
 		)
-		local name = "Your bike"
+		local name = `Your {noun}`
 		if far and NavigationController.directionsTo() == name then
 			button(f, 12, "Stop directions", "outline", function()
 				NavigationController.setDirections(nil)
@@ -506,9 +529,9 @@ local function vehicleCard(parent: Instance, order: number, vehicle: Vehicles.Ve
 				ctx.renderApp()
 			end)
 		elseif far then
-			button(f, 12, "📍  Directions to your bike", "outline", function()
+			button(f, 12, `📍  Directions to your {noun}`, "outline", function()
 				NavigationController.setDirections(at, name, Vehicles.PARK.reach)
-				ctx.showToast("Follow the gold trail to your bike")
+				ctx.showToast(`Follow the gold trail to your {noun}`)
 				task.delay(0.6, ctx.close)
 			end)
 		end
@@ -619,6 +642,49 @@ local function welcome(parent: Instance)
 	end
 end
 
+-- (L4) A vehicle with an approved level that isn't on sale yet: its name, its kind and the level,
+-- with no price, picture or button.
+local function upcomingCard(parent: Instance, order: number, u: Garage.Upcoming)
+	local f = whiteCard(parent, order, 4)
+	f.Name = `Coming{u.id}`
+	line(f, 1, `{Garage.icon(u.kind)}  {u.name}`, { Font = Theme.Fonts.Heavy, TextSize = 15 })
+	line(
+		f,
+		2,
+		Vehicles.KIND_NAME[u.kind :: Vehicles.Kind] or u.kind,
+		{ TextColor3 = INK_MUTED, TextSize = 12 }
+	)
+	local pill = make("Frame", {
+		Name = "Lock",
+		LayoutOrder = 3,
+		Size = UDim2.fromOffset(0, 26),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = LINE,
+		Parent = f,
+	}, { corner(13), padding(10, 0) })
+	text({
+		Size = UDim2.fromScale(0, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = Garage.upcomingText(u),
+		TextColor3 = INK_MUTED,
+		Font = Theme.Fonts.Bold,
+		TextSize = 13,
+		Parent = pill,
+	})
+end
+
+-- (L4) The coming vehicles, after the player's own; nothing while there are none.
+local function upcoming(body: Instance, order: number, owned: { [string]: any })
+	local coming = Garage.upcoming(Vehicles.LIST, Items.get :: any, owned, ctx.level())
+	if #coming == 0 then
+		return
+	end
+	heading(body, order, "Coming later")
+	for i, u in coming do
+		upcomingCard(body, order + i, u)
+	end
+end
+
 local function garage(body: Instance)
 	local owned, loaded = ShopApps.owned()
 	if not loaded then
@@ -629,19 +695,34 @@ local function garage(body: Instance)
 	if c.count == 0 then
 		welcome(body)
 		shopCard(body, 2, true)
+		upcoming(body, 200, owned)
 		return
 	end
 	summary(body, 1, c.count, c.value)
 	if not viewLoaded then
 		ctx.card(body, 2, "Checking where your vehicles are…", nil)
 	end
-	for i, id in c.ids do
-		local vehicle = Vehicles.get(id)
-		if vehicle then
-			vehicleCard(body, 2 + i, vehicle, owned[id])
+	-- (L4) by class; one group without a heading while every vehicle is personal
+	local order = 2
+	local groups = Garage.groups(c.ids, function(id: string): string?
+		local v = Vehicles.get(id)
+		return v and v.class
+	end)
+	for _, group in groups do
+		if group.heading then
+			order += 1
+			heading(body, order, group.heading)
+		end
+		for _, id in group.ids do
+			local vehicle = Vehicles.get(id)
+			if vehicle then
+				order += 1
+				vehicleCard(body, order, vehicle, owned[id])
+			end
 		end
 	end
 	shopCard(body, 100, false)
+	upcoming(body, 200, owned)
 end
 
 ----------------------------------------------------------------------------------------------------

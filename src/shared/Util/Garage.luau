@@ -43,6 +43,157 @@ Garage.STATUS_TEXT = {
 	Stored = "In the Garage",
 } :: { [Status]: string }
 
+----------------------------------------------------------------------------------------------------
+-- Levels 11–30 (docs/gameplay/PHONE_LEVEL_11_30_DATA.md, L4): every field below comes from
+-- Config/Vehicles and Config/Items as Department 03 sets it. With only the Cruiser Bicycle, the
+-- Garage reads exactly as it did before.
+----------------------------------------------------------------------------------------------------
+
+export type Mount = "Carried" | "Seated"
+
+-- How a vehicle is used, by its `mount`: a bicycle is ridden (Carried); a car or a truck is driven
+-- (Seated). A vehicle without `mount` counts as Seated (Department 03, 2026-12-18).
+export type Words = {
+	ride: string, -- getting on beside it
+	rideHere: string, -- bringing it out and getting on
+	getOff: string,
+	riding: string, -- the status while in use
+}
+
+Garage.WORDS = {
+	Carried = { ride = "Ride", rideHere = "Ride here", getOff = "Dismount", riding = "Riding now" },
+	Seated = { ride = "Drive", rideHere = "Drive here", getOff = "Get out", riding = "Driving now" },
+} :: { [Mount]: Words }
+
+function Garage.mountOf(vehicle: { mount: string? }?): Mount
+	return if vehicle and vehicle.mount == "Carried" then "Carried" else "Seated"
+end
+
+function Garage.words(mount: string?): Words
+	return Garage.WORDS[mount :: Mount] or Garage.WORDS.Seated
+end
+
+-- What a vehicle is called in a sentence ("Directions to your bike"), by its Config/Vehicles kind.
+Garage.NOUN = {
+	Bicycle = "bike",
+	Motorcycle = "motorcycle",
+	Car = "car",
+	Pickup = "pickup",
+	Luxury = "car",
+} :: { [string]: string }
+
+function Garage.noun(kind: string?): string
+	return kind and Garage.NOUN[kind] or "vehicle"
+end
+
+-- The picture on the status pill and a coming vehicle's card, by kind.
+Garage.ICON = {
+	Bicycle = "🚲",
+	Motorcycle = "🏍️",
+	Car = "🚗",
+	Pickup = "🛻",
+	Luxury = "🚘",
+	Commercial = "🚚",
+} :: { [string]: string }
+
+function Garage.icon(kind: string?): string
+	return kind and Garage.ICON[kind] or "🚗"
+end
+
+-- The status pill's words: "Riding now" on a bicycle, "Driving now" in a car.
+function Garage.statusText(status: Status, mount: string?): string
+	if status == "Riding" then
+		return Garage.words(mount).riding
+	end
+	return Garage.STATUS_TEXT[status]
+end
+
+-- Config/Vehicles' classes, in the Garage's order, with their headings.
+Garage.CLASSES = {
+	{ id = "Personal", name = "Personal vehicles" },
+	{ id = "Commercial", name = "Commercial vehicles" },
+}
+
+export type Group = { class: string, heading: string?, ids: { string } }
+
+-- The owned vehicles (`ids`, in the Garage's order) grouped by class. While every one is Personal
+-- there's one group and no heading, as before; otherwise Personal comes first, then Commercial,
+-- then any other class, each under its heading.
+function Garage.groups(ids: { string }, classOf: (id: string) -> string?): { Group }
+	local byClass: { [string]: { string } } = {}
+	local order: { string } = {}
+	for _, id in ids do
+		local class = classOf(id) or "Personal"
+		if not byClass[class] then
+			byClass[class] = {}
+			table.insert(order, class)
+		end
+		table.insert(byClass[class], id)
+	end
+	if #order == 0 then
+		return {}
+	elseif #order == 1 and order[1] == "Personal" then
+		return { { class = "Personal", heading = nil, ids = byClass.Personal } }
+	end
+	local out: { Group } = {}
+	local named: { [string]: boolean } = {}
+	for _, c in Garage.CLASSES do
+		named[c.id] = true
+		if byClass[c.id] then
+			table.insert(out, { class = c.id, heading = c.name, ids = byClass[c.id] })
+		end
+	end
+	for _, class in order do
+		if not named[class] then
+			table.insert(out, { class = class, heading = `{class} vehicles`, ids = byClass[class] })
+		end
+	end
+	return out
+end
+
+-- (Julie, 2026-12-19) A vehicle that isn't on sale yet but has an approved level shows as a locked
+-- card: its name, its kind and "🔒 Level N", never a price or a Buy button. Without a level,
+-- nothing shows. Only Config/Vehicles' LIST is read (what players own), never DRIVEN.
+export type Upcoming = { id: string, name: string, kind: string, level: number, reached: boolean }
+export type CatalogLike = {
+	id: string,
+	name: string,
+	available: boolean?,
+	requires: { level: number? }?,
+}
+
+function Garage.upcoming(
+	vehicles: { { id: string, kind: string } },
+	items: (id: string) -> CatalogLike?,
+	owned: { [string]: any },
+	level: number
+): { Upcoming }
+	local out: { Upcoming } = {}
+	for _, v in vehicles do
+		local item = items(v.id)
+		local need = item and item.requires and item.requires.level
+		if item and not owned[v.id] and item.available ~= true and type(need) == "number" then
+			table.insert(
+				out,
+				{ id = v.id, name = item.name, kind = v.kind, level = need, reached = level >= need }
+			)
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.level ~= b.level then
+			return a.level < b.level
+		end
+		return a.name < b.name
+	end)
+	return out
+end
+
+-- The pill on a coming vehicle's card: "🔒 Level 14", or "Coming soon" once the level is reached
+-- but it isn't on sale yet.
+function Garage.upcomingText(u: Upcoming): string
+	return if u.reached then "Coming soon" else `🔒 Level {u.level}`
+end
+
 -- An empty View, for before the server has answered.
 function Garage.emptyView(): View
 	return { owned = {}, out = nil, riding = false, near = false, why = {}, cargo = {} }
@@ -127,19 +278,21 @@ function Garage.status(view: View, vehicleId: string): Status
 	return "Stored"
 end
 
--- The buttons for one vehicle, in order. Disabled ones carry the reason.
-function Garage.actions(view: View, vehicleId: string): { Action }
+-- The buttons for one vehicle, in order. Disabled ones carry the reason. `mount` words them (L4:
+-- Garage.mountOf(vehicle)); left out, they're a bicycle's, as before.
+function Garage.actions(view: View, vehicleId: string, mount: string?): { Action }
 	local status = Garage.status(view, vehicleId)
 	local why = (view.why or {})[vehicleId] or {}
+	local words = if mount == nil then Garage.WORDS.Carried else Garage.words(mount)
 	if status == "Riding" then
 		return {
-			{ id = "GetOff", label = "Dismount", enabled = true, primary = true },
+			{ id = "GetOff", label = words.getOff, enabled = true, primary = true },
 			{ id = "PutAway", label = "Store", enabled = true },
 		}
 	end
 	local ride: Action = {
 		id = "Ride",
-		label = if status == "Parked" and view.near then "Ride" else "Ride here",
+		label = if status == "Parked" and view.near then words.ride else words.rideHere,
 		enabled = why.ride == nil,
 		why = why.ride,
 		primary = true,

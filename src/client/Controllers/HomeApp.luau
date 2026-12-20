@@ -13,13 +13,21 @@
 --
 -- Nothing is decided here: HomeAction goes to the server (HomeService), which checks everything;
 -- the layout comes back as HomeUpdate (HomeController draws it in your home).
+--
+-- (Levels 11–30, L6; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) Residential Development's fields
+-- (D4) show on each home's card: its type and its district. Properties lists the player's own
+-- homes (the first home and the one they live in), never every home in Config/Lifestyle, and a
+-- home with an approved level shows as a locked card with no price (Util/HomeView). Buying and
+-- moving are Residential's feature, with its own approval; "More homes" keeps its words till then.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
+local HomeView = require(ReplicatedStorage.Shared.Util.HomeView)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local HomeController = require(script.Parent.HomeController)
@@ -331,12 +339,14 @@ local function residence(body: Instance, order: number)
 	local f = whiteCard(body, order, 4)
 	line(f, 1, `🏠  {h.name}`, { Font = Theme.Fonts.Heavy, TextSize = 18 })
 	line(f, 2, `{h.address}  ·  Current residence`, { TextColor3 = BROWN_DARK, Font = Theme.Fonts.Bold })
-	line(
-		f,
-		3,
-		"A shared building: your furniture shows on your screen, and others see their own.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
-	)
+	if HomeView.shared(h) then
+		line(
+			f,
+			3,
+			"A shared building: your furniture shows on your screen, and others see their own.",
+			{ TextColor3 = INK_MUTED, TextSize = 12 }
+		)
+	end
 	local name = "Your home"
 	if HomeController.isHome() then
 		line(f, 4, "✓ You're home", { TextColor3 = C.EmeraldDark, Font = Theme.Fonts.Bold })
@@ -472,12 +482,7 @@ local function floorPlan(body: Instance, order: number, decorations: boolean)
 			ctx.scrollTop()
 		end)
 	end
-	line(
-		card,
-		3,
-		"Gold: the front door. Grey: the studio's own furniture. Tap a place to furnish it.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
-	)
+	line(card, 3, HomeView.planKey(h), { TextColor3 = INK_MUTED, TextSize = 12 })
 end
 
 -- One row per place: its name, what's in it, and how many pieces you own for it.
@@ -554,12 +559,7 @@ local function myHome(body: Instance)
 	end
 	local f = whiteCard(body, 50, 6)
 	line(f, 1, "Restore the original furniture", { Font = Theme.Fonts.Heavy })
-	line(
-		f,
-		2,
-		"Puts every piece away (you keep them all) and brings back the studio's own bed and rug.",
-		{ TextColor3 = INK_MUTED, TextSize = 12 }
-	)
+	line(f, 2, HomeView.restoreText(h), { TextColor3 = INK_MUTED, TextSize = 12 })
 	local armed = os.clock() - state.confirmRestore < 4
 	button(f, 3, if armed then "Tap again to restore" else "Restore original", "outline", function()
 		if os.clock() - state.confirmRestore < 4 then
@@ -595,12 +595,15 @@ end
 
 local function properties(body: Instance)
 	local snap = HomeController.snapshot()
+	local currentId = snap and snap.current or Lifestyle.FIRST_HOME
 	local order = 1
-	for _, h in Lifestyle.HOMES do
-		local current = (snap and snap.current or Lifestyle.FIRST_HOME) == h.id
+	-- (L6) the player's own homes only, each with its type (D4) and district
+	local mine = HomeView.owned(Lifestyle.HOMES :: any, Lifestyle.FIRST_HOME, currentId)
+	for _, h in mine do
+		local current = currentId == h.id
 		local f = whiteCard(body, order, 4)
 		line(f, 1, `🏠  {h.name}`, { Font = Theme.Fonts.Heavy, TextSize = 17 })
-		line(f, 2, h.address, { TextColor3 = INK_MUTED })
+		line(f, 2, `{h.address}  ·  {HomeView.districtName(h, Districts.HOME)}`, { TextColor3 = INK_MUTED })
 		local row = make("Frame", {
 			LayoutOrder = 3,
 			Size = UDim2.new(1, 0, 0, 26),
@@ -610,16 +613,39 @@ local function properties(body: Instance)
 		if current then
 			pill(row, 1, "Current residence", "Placed")
 		end
-		pill(row, 2, "Studio", "Locked")
+		pill(row, 2, HomeView.typeName(h), "Locked")
 		line(
 			f,
 			4,
-			`{#h.spots} furniture spots  ·  {#h.decor} decoration places`,
+			`{#(h :: any).spots} furniture spots  ·  {#(h :: any).decor} decoration places`,
 			{ TextColor3 = INK_MUTED, TextSize = 12 }
 		)
 		order += 1
 	end
-	local more = whiteCard(body, 50, 4)
+	-- (L6) homes with an approved level the player doesn't have: locked, never a price or a Buy button
+	local coming = HomeView.upcoming(Lifestyle.HOMES :: any, mine, ctx.level())
+	if #coming > 0 then
+		ctx.sectionTitle(body, 100, "Coming later")
+		for i, u in coming do
+			local f = whiteCard(body, 100 + i, 4)
+			f.Name = `Coming{u.home.id}`
+			line(f, 1, `🏠  {u.home.name}`, { Font = Theme.Fonts.Heavy, TextSize = 15 })
+			line(
+				f,
+				2,
+				`{HomeView.typeName(u.home)}  ·  {HomeView.districtName(u.home, Districts.HOME)}`,
+				{ TextColor3 = INK_MUTED, TextSize = 12 }
+			)
+			local row = make("Frame", {
+				LayoutOrder = 3,
+				Size = UDim2.new(1, 0, 0, 26),
+				BackgroundTransparency = 1,
+				Parent = f,
+			}, { list(6, true) })
+			pill(row, 1, HomeView.upcomingText(u), if u.reached then "ComingSoon" else "Locked")
+		end
+	end
+	local more = whiteCard(body, 1000, 4)
 	line(more, 1, "More homes", { Font = Theme.Fonts.Heavy })
 	line(
 		more,
@@ -685,7 +711,7 @@ local function pieceCard(parent: Instance, order: number, item: any, placeId: st
 					ctx.showToast(`Previewing the {fullName(item)} for a minute`)
 					task.delay(0.6, ctx.close)
 				else
-					ctx.showToast("Previewing in your studio for a minute: head home to see it")
+					ctx.showToast(HomeView.previewAway(home()))
 					ctx.renderApp()
 				end
 			end))

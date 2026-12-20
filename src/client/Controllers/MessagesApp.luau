@@ -6,19 +6,29 @@
 --
 -- Nothing is decided here: MessageService sends the inbox (GetMessages, MessagesUpdate) and marks
 -- messages read (MessageAction). No replies, no typing, no job offers (those stay on Grind Line).
+--
+-- (Levels 11–30, L8; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) Senders from any district show like
+-- Maplewood's, with their own portrait and place (Config/NPCs). The app's own lines name the
+-- districts the player has reached and the sender's district, from config (Util/MessagesView).
+-- (D5) A button may open the Wallet (Bank) or Home once Config/Messages lists them, and Directions
+-- reach a shop outside Main Street by its sender entry's `path`.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
 local Messages = require(ReplicatedStorage.Shared.Config.Messages)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Inbox = require(ReplicatedStorage.Shared.Util.Inbox)
+local MessagesView = require(ReplicatedStorage.Shared.Util.MessagesView)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local NavigationController = require(script.Parent.NavigationController)
 
+local player = Players.LocalPlayer
 local C = Theme.Colors
 
 -- Sky blue: the app's own accent (Config/Apps color).
@@ -103,9 +113,29 @@ end
 -- Buttons on messages
 ----------------------------------------------------------------------------------------------------
 
+-- Where an instance is: a part's position, or a model's pivot.
+local function positionOf(node: Instance?): Vector3?
+	if node and node:IsA("BasePart") then
+		return node.Position
+	elseif node and node:IsA("Model") then
+		return node:GetPivot().Position
+	end
+	return nil
+end
+
 local function placeTarget(id: string): (Vector3?, string?, number?)
 	local place = (Messages.PLACES :: any)[id]
 	if not place then
+		-- (D5) a shop with no PLACES entry: its sender entry's path (default MainStreet[place])
+		local path, name = MessagesView.shopPath(Messages.SHOPS :: any, id)
+		local node: Instance? = if path then Workspace else nil
+		for _, step in path or {} do
+			node = node and node:FindFirstChild(step)
+		end
+		local at = positionOf(node)
+		if at then
+			return at, name, 10
+		end
 		return nil
 	end
 	if place.at then
@@ -189,7 +219,7 @@ local function emptyState(body: Instance)
 		LayoutOrder = 3,
 		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = "Maplewood's residents, shops and the Community Center write to you here as you work around town.",
+		Text = MessagesView.emptyText(MessagesView.reached(Districts, player:GetAttribute("Level") or 1)),
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
@@ -450,7 +480,7 @@ local function threadScreen(body: Instance, from: string)
 	text({
 		LayoutOrder = order + 1,
 		Size = UDim2.new(1, 0, 0, 30),
-		Text = "Messages from Maplewood can't be replied to.",
+		Text = MessagesView.footer(Districts.districtOf(npc and npc.district)),
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 12,
@@ -493,7 +523,7 @@ function MessagesApp.init(context: { [string]: any })
 		elseif fresh > 0 and Messages.NOTIFY.phoneToast and ctx.isOpen() then
 			-- a quiet note on the phone only (no sound, no pop-up over the game)
 			local latest = box.List[1]
-			ctx.showToast(`💬  New message from {if latest then nameOf(latest.From) else "Maplewood"}`)
+			ctx.showToast(`💬  New message from {if latest then nameOf(latest.From) else Districts.HOME}`)
 		end
 	end)
 	task.spawn(function()

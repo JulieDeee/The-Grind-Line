@@ -1,6 +1,6 @@
 --!strict
--- The phone's Skills app (Milestone 7.5; docs/gameplay/MILESTONE_7_PLAN.md). Opens at level 10 with
--- Maplewood Professional. Three tabs:
+-- The phone's Skills app (Milestone 7.5; docs/gameplay/MILESTONE_7_PLAN.md). Opens with the first
+-- career milestone (Config/Apps, Config/Milestones). Three tabs:
 --   * Overview: the player's level and recognition, their total professional experience, their
 --     strongest skills and their work history (all from the save, via the server).
 --   * My Skills: every skill in Config/Skills, even at 0 XP, with its level (Milestone 9.1,
@@ -13,13 +13,23 @@
 -- Read only: ProfessionalService sends the history (GetSkills, and SkillsUpdate after every finished
 -- job or career change). Nothing here changes skill XP, which only finished jobs give; the one
 -- button that changes anything is "Drop this course" (CareerAction, checked on the server).
+--
+-- (Levels 11–30, L5; docs/gameplay/PHONE_LEVEL_11_30_DATA.md) No level number or district name is
+-- typed in here: the milestones, districts, skill levels and course numbers come from config
+-- (Util/SkillsView). The credentials (D3, Config/Qualifications kind "Credential") show on the
+-- Career tab under their tier, held or not held, as recognition only. There are none yet, so the
+-- Advanced tier stays hidden and the app reads as before.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CareerCenters = require(ReplicatedStorage.Shared.Config.CareerCenters)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Milestones = require(ReplicatedStorage.Shared.Config.Milestones)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Qualifications = require(ReplicatedStorage.Shared.Config.Qualifications)
+local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
+local SkillsView = require(ReplicatedStorage.Shared.Util.SkillsView)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Theme.Colors
@@ -243,23 +253,27 @@ local function strongest(): { any }
 	return list
 end
 
+-- (L5) The recognition at this level, from Config/Milestones and Config/Districts.
+local function recognition(level: number): SkillsView.Recognition
+	return SkillsView.recognition(level, Milestones.LIST, Districts)
+end
+
 local function overview(body: Instance)
 	local s = view.summary
 	local level = view.level or 1
 
 	-- recognition
-	local reached = level >= 10
+	local r = recognition(level)
+	local reached = r.reached ~= nil
 	local badge = card(body, 2, "Recognition", if reached then GREEN else C.White)
 	line(badge, 1, {
-		Text = if reached then "🎓  MAPLEWOOD PROFESSIONAL" else "🎓  YOUR PROFESSIONAL EXPERIENCE",
+		Text = r.title,
 		Font = F.Heavy,
 		TextSize = 13,
 		TextColor3 = if reached then GOLD else INK,
 	})
 	line(badge, 2, {
-		Text = if reached
-			then `Level {level}  ·  Recognized by Maplewood for your work`
-			else `Level {level}  ·  Maplewood Professional at level 10`,
+		Text = r.line,
 		TextColor3 = if reached then CREAM else INK_MUTED,
 		TextSize = 13,
 	})
@@ -476,8 +490,7 @@ local function mySkills(body: Instance)
 	featuredCard(body, 2)
 	local note = card(body, 3, "About", ORANGE_LIGHT)
 	line(note, 1, {
-		Text = "Every skill has its own level, from 1 to 10, and grows with every job that uses it. The "
-			.. "bar shows the way to the next level. Tap a skill for its jobs and record.",
+		Text = SkillsView.levelsNote(#SkillLevels.thresholds()),
 		TextColor3 = ORANGE_DARK,
 		TextSize = 12,
 	})
@@ -488,22 +501,24 @@ end
 
 local function career(body: Instance)
 	local level = view.level or 1
-	local now = card(body, 2, "SoFar", if level >= 10 then GREEN else C.White)
+	local r = recognition(level)
+	local reached = r.reached ~= nil
+	local now = card(body, 2, "SoFar", if reached then GREEN else C.White)
 	line(now, 1, {
 		Text = "YOUR CAREER SO FAR",
 		Font = F.Heavy,
 		TextSize = 12,
-		TextColor3 = if level >= 10 then GOLD else INK_MUTED,
+		TextColor3 = if reached then GOLD else INK_MUTED,
 	})
 	line(now, 2, {
-		Text = if level >= 10 then "Maplewood Professional" else `Level {level} in Maplewood`,
+		Text = r.career,
 		Font = F.Heavy,
 		TextSize = 18,
-		TextColor3 = if level >= 10 then CREAM else INK,
+		TextColor3 = if reached then CREAM else INK,
 	})
 	line(now, 3, {
 		Text = "You don't have to choose a profession. Every job you finish keeps building the skills it uses.",
-		TextColor3 = if level >= 10 then CREAM else INK_MUTED,
+		TextColor3 = if reached then CREAM else INK_MUTED,
 		TextSize = 12,
 	})
 
@@ -590,12 +605,14 @@ local function career(body: Instance)
 			Net.event("CareerAction"):FireServer("Drop")
 		end)
 	else
-		line(train, 2, {
-			Text = "Free courses at the Community Center's Training Center (north wing), once a skill is at "
-				.. "level 3. A course is your next 3 assignments in that skill at 85% or better.",
-			TextColor3 = INK_MUTED,
-			TextSize = 12,
-		})
+		local note = SkillsView.courseNote(Qualifications.COURSES, Qualifications.TIERS[1].id)
+		if note then
+			line(train, 2, {
+				Text = note,
+				TextColor3 = INK_MUTED,
+				TextSize = 12,
+			})
+		end
 	end
 	local trained = {}
 	for _, id in held.trained or {} do
@@ -621,17 +638,64 @@ local function career(body: Instance)
 			)
 		end
 	end
-	line(certs, 20, {
-		Text = if shown > 0
-			then "Permanent: no fee, no expiry. Shown on your profile and the Certification Office wall."
-			else "Get certified at the Community Center's Certification Office (south wing): a skill at "
-				.. "level 5, its course finished, and 90% or better over your recent work in it (at least 5 "
-				.. "rated assignments). Free and permanent.",
-		TextColor3 = INK_MUTED,
-		TextSize = 12,
-	})
+	local certText = if shown > 0
+		then "Permanent: no fee, no expiry. Shown on your profile and the Certification Office wall."
+		else SkillsView.certNote(Qualifications.CERTIFICATIONS, Qualifications.TIERS[1].id)
+	if certText then
+		line(certs, 20, {
+			Text = certText,
+			TextColor3 = INK_MUTED,
+			TextSize = 12,
+		})
+	end
 
-	local later = card(body, 6, "Later")
+	-- (L5, D3) the credentials, one card per tier that has any, held or not held. Recognition only:
+	-- a credential never opens or closes a job or a vehicle.
+	local tierCards = SkillsView.credentialCards(
+		(Qualifications :: any).CREDENTIALS,
+		Qualifications.TIERS,
+		held.certified,
+		function(id: string): string?
+			local center = CareerCenters.byId[id]
+			return center and center.name
+		end
+	)
+	for i, t in tierCards do
+		local box = card(body, 5 + i, `Credentials{t.tier}`)
+		heading(box, 1, `{string.upper(t.name)} CREDENTIALS`)
+		for j, row in t.rows do
+			local holder = make("Frame", {
+				Name = row.id,
+				LayoutOrder = 1 + j,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundColor3 = if row.held then ORANGE_LIGHT else C.OffWhite,
+				Parent = box,
+			}, {
+				corner(10),
+				make("UIPadding", {
+					PaddingLeft = UDim.new(0, 10),
+					PaddingRight = UDim.new(0, 10),
+					PaddingTop = UDim.new(0, 6),
+					PaddingBottom = UDim.new(0, 8),
+				}),
+				make("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder }),
+			})
+			line(holder, 1, { Text = `🪪  {row.name}`, Font = F.Bold, TextSize = 14 })
+			if row.detail then
+				line(holder, 2, { Text = row.detail, TextColor3 = INK_MUTED, TextSize = 12 })
+			end
+			line(holder, 3, {
+				Name = "Held",
+				Text = if row.held then "✓  Held" else "Not held yet",
+				Font = F.Bold,
+				TextSize = 12,
+				TextColor3 = if row.held then ORANGE_DARK else INK_MUTED,
+			})
+		end
+	end
+
+	local later = card(body, 6 + #tierCards, "Later")
 	heading(later, 1, "LATER IN YOUR CAREER")
 	line(later, 2, {
 		Text = "Advanced training, specialized certifications, business registration and commercial work are "

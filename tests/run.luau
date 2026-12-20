@@ -13526,6 +13526,502 @@ do
 	end)
 end
 
+
+-- Phone Levels 11–30: L4 Garage, L5 Skills, L6 Home and L8 Messages (UI/UX & Phone, second session;
+-- docs/gameplay/PHONE_LEVEL_11_30_DATA.md). Sample entries come from tests/fixtures only. ----------
+do
+	local PhoneFixtures = require("./fixtures/phone_levels_11_30")
+	local SkillsView = require("../src/shared/Util/SkillsView")
+	local HomeView = require("../src/shared/Util/HomeView")
+	local MessagesView = require("../src/shared/Util/MessagesView")
+	local fx = PhoneFixtures
+
+	local function labelsOf(actions): string
+		local out = {}
+		for _, a in actions do
+			table.insert(out, a.label .. (if a.enabled then "" else "(off)"))
+		end
+		return table.concat(out, ",")
+	end
+
+	-- a Garage view with this vehicle out (or stored), ridden or near
+	local function viewWith(id: string, out: boolean, riding: boolean, near: boolean)
+		local v = Garage.emptyView()
+		v.owned = { id }
+		v.out = if out then id else nil
+		v.riding = riding
+		v.near = near
+		v.why = { [id] = {} }
+		return v
+	end
+
+	local function eachStatus(id: string, mount: string?): string
+		local all = {}
+		for _, s in { { false, false, false }, { true, false, false }, { true, false, true }, { true, true, false } } do
+			table.insert(all, labelsOf(Garage.actions(viewWith(id, s[1], s[2], s[3]), id, mount)))
+		end
+		return table.concat(all, " | ")
+	end
+
+	test("phone L4 Garage: with the bicycle alone, it reads as before", function()
+		local bike = Vehicles.get("CruiserBicycle") :: any
+		eq(Garage.mountOf(bike), "Carried", "the bicycle is ridden")
+		eq(
+			eachStatus("CruiserBicycle", Garage.mountOf(bike)),
+			"Ride here,Retrieve | Ride here,Bring here,Store | Ride,Bring here,Store | Dismount,Store",
+			"today's buttons"
+		)
+		eq(eachStatus("CruiserBicycle", Garage.mountOf(bike)), eachStatus("CruiserBicycle", nil), "same as before")
+		eq(Garage.statusText("Riding", "Carried"), "Riding now", "riding")
+		eq(Garage.statusText("Parked", "Carried"), "Parked outside", "parked")
+		eq(Garage.statusText("Stored", "Seated"), "In the Garage", "stored")
+		eq(Garage.noun(bike.kind), "bike", "Directions to your bike")
+		eq(Garage.icon(bike.kind), "🚲", "the riding pill's icon")
+		local groups = Garage.groups({ "CruiserBicycle" }, function(id)
+			return (Vehicles.get(id) :: any).class
+		end)
+		eq(#groups, 1, "one group")
+		eq(groups[1].heading, nil, "no heading while every vehicle is personal")
+		eq(#Garage.groups({}, function()
+			return nil
+		end), 0, "no vehicles, no groups")
+		for level = 1, 60 do
+			eq(#Garage.upcoming(Vehicles.LIST, Items.get :: any, {}, level), 0, `nothing coming at Level {level}`)
+		end
+		local src = require("@lune/fs").readFile("src/client/Controllers/GarageApp.luau")
+		ok(src:find("Garage.actions(view, vehicle.id, mount)", 1, true) ~= nil, "the card words its buttons by mount")
+		ok(src:find("Garage.groups(c.ids", 1, true) ~= nil, "the cards are grouped by class")
+		ok(src:find("Vehicles.DRIVEN", 1, true) == nil, "the Garage never reads DRIVEN")
+	end)
+
+	test("phone L4 Garage: a car or truck is driven, and a vehicle without mount too", function()
+		local byId = {}
+		for _, v in fx.garage.vehicles do
+			byId[v.id] = v
+		end
+		for _, id in { "FixtureCompactCar", "FixtureBoxTruck", "FixturePickup" } do
+			local mount = Garage.mountOf(byId[id])
+			eq(mount, "Seated", `{id} is driven`)
+			eq(
+				eachStatus(id, mount),
+				"Drive here,Retrieve | Drive here,Bring here,Store | Drive,Bring here,Store | Get out,Store",
+				`{id}'s buttons`
+			)
+			eq(Garage.statusText("Riding", mount), "Driving now", `{id}: driving now`)
+		end
+		eq(Garage.mountOf(byId.FixtureCargoBike), "Carried", "a second bicycle is ridden")
+		eq(Garage.mountOf(nil), "Seated", "nothing known: Seated")
+		eq(Garage.noun("Car"), "car", "your car")
+		eq(Garage.noun("Pickup"), "pickup", "your pickup")
+		eq(Garage.noun("Commercial"), "vehicle", "your vehicle")
+		eq(Garage.noun(nil), "vehicle", "no kind")
+		for kind in Vehicles.KIND_NAME do
+			eq(type(Garage.icon(kind)), "string", `an icon for {kind}`)
+		end
+		-- a disabled reason still shows on the Seated words
+		local v = viewWith("FixtureCompactCar", false, false, false)
+		v.why = { FixtureCompactCar = { ride = "Indoors", bring = "Indoors" } }
+		eq(labelsOf(Garage.actions(v, "FixtureCompactCar", "Seated")), "Drive here(off),Retrieve(off)", "off")
+		eq(Garage.reason(Garage.actions(v, "FixtureCompactCar", "Seated")), "Indoors", "the reason")
+	end)
+
+	test("phone L4 Garage: grouped by class once more than personal vehicles are owned", function()
+		local byId = {}
+		for _, v in fx.garage.vehicles do
+			byId[v.id] = v
+		end
+		local classOf = function(id)
+			return byId[id] and byId[id].class
+		end
+		local personal = Garage.groups({ "CruiserBicycle", "FixtureCompactCar" }, classOf)
+		eq(#personal, 1, "two personal vehicles: one group")
+		eq(personal[1].heading, nil, "and no heading")
+		eq(table.concat(personal[1].ids, ","), "CruiserBicycle,FixtureCompactCar", "in the Garage's order")
+		local mixed = Garage.groups({ "FixtureBoxTruck", "CruiserBicycle", "FixturePickup", "FixtureCompactCar" }, classOf)
+		eq(#mixed, 2, "personal and commercial")
+		eq(mixed[1].heading, "Personal vehicles", "personal first")
+		eq(table.concat(mixed[1].ids, ","), "CruiserBicycle,FixtureCompactCar", "personal ones")
+		eq(mixed[2].heading, "Commercial vehicles", "then commercial")
+		eq(table.concat(mixed[2].ids, ","), "FixtureBoxTruck,FixturePickup", "commercial ones")
+		local only = Garage.groups({ "FixtureBoxTruck" }, classOf)
+		eq(#only, 1, "a commercial vehicle alone")
+		eq(only[1].heading, "Commercial vehicles", "keeps its heading")
+		local odd = Garage.groups({ "CruiserBicycle", "X" }, function(id)
+			return if id == "X" then "Fleet" else "Personal"
+		end)
+		eq(odd[2].heading, "Fleet vehicles", "a class the Garage doesn't know comes last")
+		for _, c in Garage.CLASSES do
+			eq(c.id == "Personal" or c.id == "Commercial", true, `{c.id} is a Config/Vehicles class`)
+		end
+	end)
+
+	test("phone L4 Garage: a vehicle with an approved level is locked, never with a price", function()
+		local items = function(id)
+			return fx.garage.items[id]
+		end
+		local owned = { CruiserBicycle = { price = 300 }, FixtureCompactCar = { price = 9000 } }
+		for level = 1, 60 do
+			local list = Garage.upcoming(fx.garage.vehicles, items, owned, level)
+			eq(#list, 2, `two coming at Level {level}`)
+			eq(list[1].id, "FixtureCargoVan", "by level: the van first")
+			eq(list[2].id, "FixtureLuxurySedan", "then the sedan")
+			eq(Garage.upcomingText(list[1]), if level >= 14 then "Coming soon" else "🔒 Level 14", `van at {level}`)
+			eq(Garage.upcomingText(list[2]), if level >= 60 then "Coming soon" else "🔒 Level 60", `sedan at {level}`)
+			for _, u in list do
+				eq((u :: any).price, nil, "no price")
+				eq(u.id ~= "FixtureNoLevelCoupe", true, "no level: not shown")
+				eq(owned[u.id], nil, "never one the player owns")
+			end
+		end
+		-- the collection is what's owned from LIST, never a test drive
+		local c = Garage.collection(fx.garage.vehicles, items :: any, {
+			CruiserBicycle = { price = 300 },
+			FixtureBoxTruck = { price = 40000 },
+			[fx.garage.driven] = { price = 1 },
+		})
+		eq(c.count, 2, "two owned")
+		eq(c.value, 40300, "their value")
+		eq(table.concat(c.ids, ","), "CruiserBicycle,FixtureBoxTruck", "in LIST's order, no test drive")
+		local src = require("@lune/fs").readFile("src/client/Controllers/GarageApp.luau")
+		local coming = src:match("local function upcomingCard.-\nend\n")
+		ok(coming ~= nil, "the coming card is found")
+		ok((coming :: string):find("price", 1, true) == nil, "the coming card shows no price")
+		ok((coming :: string):find("button(", 1, true) == nil, "and no button")
+	end)
+
+	-- today's recognition lines, as they were typed into the Skills app before L5
+	local function todayRecognition(level: number)
+		local reached = level >= 10
+		return {
+			title = if reached then "🎓  MAPLEWOOD PROFESSIONAL" else "🎓  YOUR PROFESSIONAL EXPERIENCE",
+			line = if reached
+				then `Level {level}  ·  Recognized by Maplewood for your work`
+				else `Level {level}  ·  Maplewood Professional at level 10`,
+			career = if reached then "Maplewood Professional" else `Level {level} in Maplewood`,
+		}
+	end
+
+	test("phone L5 Skills: with today's config every line reads as before", function()
+		for level = 1, 10 do
+			local r = SkillsView.recognition(level, Milestones.LIST, Districts)
+			local was = todayRecognition(level)
+			eq(r.title, was.title, `title at Level {level}`)
+			eq(r.line, was.line, `line at Level {level}`)
+			eq(r.career, was.career, `career at Level {level}`)
+			eq(r.reached ~= nil, level >= 10, `green from the milestone at {level}`)
+		end
+		eq(
+			SkillsView.levelsNote(#SkillLevels.thresholds()),
+			"Every skill has its own level, from 1 to 10, and grows with every job that uses it. The "
+				.. "bar shows the way to the next level. Tap a skill for its jobs and record.",
+			"the levels' range"
+		)
+		eq(
+			SkillsView.courseNote(QualConfig.COURSES, QualConfig.TIERS[1].id),
+			"Free courses at the Community Center's Training Center (north wing), once a skill is at "
+				.. "level 3. A course is your next 3 assignments in that skill at 85% or better.",
+			"the course line"
+		)
+		eq(
+			SkillsView.certNote(QualConfig.CERTIFICATIONS, QualConfig.TIERS[1].id),
+			"Get certified at the Community Center's Certification Office (south wing): a skill at "
+				.. "level 5, its course finished, and 90% or better over your recent work in it (at least 5 "
+				.. "rated assignments). Free and permanent.",
+			"the certificate line"
+		)
+		eq(SkillsView.courseNote(QualConfig.COURSES, "Advanced"), nil, "no advanced course yet")
+		local cards = SkillsView.credentialCards((QualConfig :: any).CREDENTIALS, QualConfig.TIERS, {}, function()
+			return nil
+		end)
+		eq(#cards, 0, "no credentials yet: the Advanced tier stays hidden")
+		-- past Level 10 with today's config: still Maplewood Professional, now in Westbridge
+		for level = 11, 60 do
+			local r = SkillsView.recognition(level, Milestones.LIST, Districts)
+			eq(r.title, "🎓  MAPLEWOOD PROFESSIONAL", `title at {level}`)
+			eq(r.line, `Level {level}  ·  Recognized by Maplewood for your work`, `line at {level}`)
+			eq(r.career, "Maplewood Professional", `career at {level}`)
+		end
+	end)
+
+	test("phone L5 Skills: milestones and districts up to Level 60", function()
+		local d = fx.districts
+		for level = 1, 60 do
+			local expected = if level >= 60
+				then "FixtureSummit"
+				elseif level >= 31 then "FixtureHarbor"
+				elseif level >= 21 then "FixtureHills"
+				elseif level >= 11 then "Westbridge"
+				else "Maplewood"
+			eq(SkillsView.districtAt(d, level), expected, `the district at Level {level}`)
+			local r = SkillsView.recognition(level, fx.skills.milestones, d)
+			local reached = if level >= 60
+				then "Fixture Summit Milestone"
+				elseif level >= 20 then "Fixture Westbridge Milestone"
+				elseif level >= 10 then "Maplewood Professional"
+				else nil
+			eq(r.reached and r.reached.name, reached, `reached at {level}`)
+			local nextName = if level < 10
+				then "Maplewood Professional"
+				elseif level < 20 then "Fixture Westbridge Milestone"
+				elseif level < 60 then "Fixture Summit Milestone"
+				else nil
+			eq(r.next and r.next.name, nextName, `next at {level}`)
+			if reached then
+				eq(r.career, reached, `career at {level}`)
+				eq(r.title, `🎓  {string.upper(reached)}`, `title at {level}`)
+			else
+				eq(r.career, `Level {level} in Maplewood`, `career at {level}`)
+				eq(r.line, `Level {level}  ·  Maplewood Professional at level 10`, `line at {level}`)
+			end
+		end
+		eq(SkillsView.recognition(25, fx.skills.milestones, d).line, "Level 25  ·  Recognized by Westbridge for your work", "by its district")
+		eq(SkillsView.recognition(60, fx.skills.milestones, d).line, "Level 60  ·  Recognized by FixtureSummit for your work", "Level 60")
+		eq(SkillsView.recognition(5, {}, d).line, "Level 5", "no milestones at all")
+		eq(SkillsView.districtAt({}, 5), nil, "no districts")
+		eq(SkillsView.recognition(5, {}, {}).career, "Level 5", "no district to name")
+		local order = {}
+		for _, x in SkillsView.districtList(d) do
+			table.insert(order, x.name)
+		end
+		eq(table.concat(order, ","), table.concat(fx.districtOrder, ","), "the phone's order")
+		eq(
+			SkillsView.levelsNote(#fx.skills.thresholds),
+			"Every skill has its own level, from 1 to 15, and grows with every job that uses it. The "
+				.. "bar shows the way to the next level. Tap a skill for its jobs and record.",
+			"more skill levels"
+		)
+	end)
+
+	test("phone L5 Skills: credentials under their tier, held or not held", function()
+		local centers = function(id: string): string?
+			return fx.skills.centers[id]
+		end
+		local cards = SkillsView.credentialCards(fx.skills.credentials, QualConfig.TIERS, { "ClassB", "LandscapingCertified" }, centers)
+		eq(#cards, 2, "the Foundation and Advanced tiers")
+		eq(cards[1].tier, "Foundation", "lowest tier first")
+		eq(cards[1].name, "Foundation", "its name")
+		eq(#cards[1].rows, 1, "one foundation credential")
+		eq(cards[1].rows[1].detail, nil, "no vehicle, no center: no detail")
+		eq(cards[2].tier, "Advanced", "then Advanced")
+		eq(#cards[2].rows, 3, "the academy's three; a course is never a credential")
+		local rows = cards[2].rows
+		eq(rows[1].id .. rows[2].id .. rows[3].id, "ForkliftOperatorClassBClassA", "in list order")
+		eq(rows[1].held, false, "not held")
+		eq(rows[2].held, true, "held: the server's Certified[id]")
+		eq(rows[3].held, false, "not held")
+		eq(rows[1].detail, "Forklift", "a center the phone can't name is left out")
+		eq(rows[3].detail, "Day cab with a 28-ft pup  ·  Fixture Enterprise Center", "the vehicle and the center")
+		for _, card in cards do
+			for _, row in card.rows do
+				eq(row.id ~= "FixtureNoTier", true, "a tier that isn't in TIERS isn't shown")
+			end
+		end
+		eq(#SkillsView.credentialCards(nil, QualConfig.TIERS, nil, centers), 0, "none: no cards")
+		eq(#SkillsView.credentialCards({ { id = 1 } } :: any, QualConfig.TIERS, nil, centers), 0, "junk is skipped")
+		local src = require("@lune/fs").readFile("src/client/Controllers/SkillsApp.luau")
+		ok(src:find("(Qualifications :: any).CREDENTIALS", 1, true) ~= nil, "Skills reads the credentials")
+		ok(src:find("held.certified", 1, true) ~= nil, "held, from the server's certified list")
+	end)
+
+	test("phone L6 Home: the studio reads as before, with its type and district", function()
+		local studio = Lifestyle.HOMES[Lifestyle.FIRST_HOME] :: any
+		eq(HomeView.typeName(studio), "Studio", "D4: its type")
+		eq(HomeView.districtName(studio, Districts.HOME), "Maplewood", "D4: its district")
+		eq(HomeView.shared(studio), true, "a shared building")
+		eq(
+			HomeView.restoreText(studio),
+			"Puts every piece away (you keep them all) and brings back the studio's own bed and rug.",
+			"the Restore line"
+		)
+		eq(
+			HomeView.planKey(studio),
+			"Gold: the front door. Grey: the studio's own furniture. Tap a place to furnish it.",
+			"the floor plan's key"
+		)
+		eq(HomeView.previewAway(studio), "Previewing in your studio for a minute: head home to see it", "preview")
+		local mine = HomeView.owned(Lifestyle.HOMES :: any, Lifestyle.FIRST_HOME, nil)
+		eq(#mine, 1, "one home")
+		eq(mine[1].id, Lifestyle.FIRST_HOME, "the studio")
+		eq(#HomeView.owned(Lifestyle.HOMES :: any, Lifestyle.FIRST_HOME, Lifestyle.FIRST_HOME), 1, "not twice")
+		for level = 1, 60 do
+			eq(#HomeView.upcoming(Lifestyle.HOMES :: any, mine, level), 0, `nothing coming at Level {level}`)
+		end
+		local src = require("@lune/fs").readFile("src/client/Controllers/HomeApp.luau")
+		ok(src:find("for _, h in Lifestyle.HOMES do", 1, true) == nil, "Properties never lists every home")
+		ok(src:find("HomeView.owned(", 1, true) ~= nil, "it lists the player's own")
+		ok(
+			src:find("New places to live will be listed here in a future update. Everything you own moves with you.", 1, true) ~= nil,
+			"More homes keeps its words"
+		)
+	end)
+
+	test("phone L6 Home: only the player's homes are theirs; homes with a level show locked", function()
+		local homes = table.clone(Lifestyle.HOMES :: any)
+		for id, h in fx.home.homes do
+			homes[id] = h
+		end
+		local mine = HomeView.owned(homes, Lifestyle.FIRST_HOME, nil)
+		eq(#mine, 1, "only the studio, however many homes there are")
+		local moved = HomeView.owned(homes, Lifestyle.FIRST_HOME, "FixtureApartment")
+		eq(#moved, 2, "the studio and where they live")
+		eq(moved[2].id, "FixtureApartment", "the current home second")
+		eq(#HomeView.owned(homes, Lifestyle.FIRST_HOME, "Nowhere"), 1, "an unknown current home is left out")
+		for level = 1, 60 do
+			local list = HomeView.upcoming(homes, mine, level)
+			eq(#list, 3, `three coming at Level {level}`)
+			eq(list[1].home.id .. list[2].home.id .. list[3].home.id, "FixtureTownhouseFixtureHouseFixtureSummitHouse", "by level")
+			eq(HomeView.upcomingText(list[1]), if level >= 14 then "Coming soon" else "🔒 Level 14", `townhouse at {level}`)
+			eq(HomeView.upcomingText(list[3]), if level >= 60 then "Coming soon" else "🔒 Level 60", `level 60 home at {level}`)
+			for _, u in list do
+				eq((u :: any).price, nil, "no price")
+				eq(u.home.id ~= "FixtureApartment" and u.home.id ~= "FixtureBare", true, "no level: not shown")
+			end
+		end
+		local livingThere = HomeView.upcoming(homes, HomeView.owned(homes, Lifestyle.FIRST_HOME, "FixtureTownhouse"), 20)
+		eq(#livingThere, 2, "the home they live in is never coming")
+		local town = fx.home.homes.FixtureTownhouse :: any
+		eq(table.concat(HomeView.labels(town, Districts.HOME), ","), "Townhouse,Westbridge", "type and district")
+		eq(HomeView.shared(town), false, "a townhouse is a home of one's own")
+		eq(HomeView.shared(fx.home.homes.FixtureApartment :: any), true, "an apartment is shared")
+		eq(
+			HomeView.restoreText(town),
+			"Puts every piece away (you keep them all) and brings back the townhouse's own bed, desk and rug.",
+			"its own pieces"
+		)
+		eq(HomeView.restoreText(fx.home.homes.FixtureHouse :: any), "Puts every piece away (you keep them all).", "none")
+		eq(
+			HomeView.planKey(fx.home.homes.FixtureHouse :: any),
+			"Gold: the front door. Grey: the house's own furniture. Tap a place to furnish it.",
+			"a house's key"
+		)
+		local bare = fx.home.homes.FixtureBare :: any
+		eq(table.concat(HomeView.labels(bare, Districts.HOME), ","), "Studio,Maplewood", "without D4: as before")
+		eq(HomeView.districtName(fx.home.homes.FixtureSummitHouse :: any, Districts.HOME), "FixtureSummit", "Level 60's")
+	end)
+
+	test("phone L8 Messages: the inbox names the districts the player has reached", function()
+		local today = "Maplewood's residents, shops and the Community Center write to you here as you work around town."
+		for level = 1, 10 do
+			local names = MessagesView.reached(Districts, level)
+			eq(table.concat(names, ","), "Maplewood", `Level {level}`)
+			eq(MessagesView.emptyText(names), today, `as before at Level {level}`)
+		end
+		for level = 11, 60 do
+			eq(table.concat(MessagesView.reached(Districts, level), ","), "Maplewood,Westbridge", `Level {level}`)
+		end
+		eq(
+			MessagesView.emptyText(MessagesView.reached(Districts, 11)),
+			"Residents, shops and businesses in Maplewood and Westbridge write to you here as you work around town.",
+			"two districts"
+		)
+		for level = 1, 60 do
+			local expected = {}
+			for _, name in fx.districtOrder do
+				if fx.districts[name].unlockLevel <= level then
+					table.insert(expected, name)
+				end
+			end
+			eq(table.concat(MessagesView.reached(fx.districts, level), ","), table.concat(expected, ","), `samples at {level}`)
+		end
+		eq(
+			MessagesView.joined(MessagesView.reached(fx.districts, 60)),
+			"Maplewood, Westbridge, FixtureHills, FixtureSummit and FixtureHarbor",
+			"five, in the phone's order"
+		)
+		eq(MessagesView.joined({}), "", "none")
+		eq(MessagesView.emptyText({}), "Residents, shops and the Community Center write to you here as you work around town.", "none reached")
+		eq(MessagesView.footer(Districts.districtOf(nil)), "Messages from Maplewood can't be replied to.", "as before")
+		eq(MessagesView.footer(Districts.districtOf("Westbridge")), "Messages from Westbridge can't be replied to.", "Westbridge")
+		eq(MessagesView.footer(nil), "These messages can't be replied to.", "no district")
+	end)
+
+	test("phone L8 Messages: Directions reach a shop by its path; the Wallet and Home buttons", function()
+		local shops = fx.messages.shops
+		local path, name = MessagesView.shopPath(shops, "FixtureWarehouseShop")
+		eq(table.concat(path :: { string }, "/"), "Westbridge/CommercePark/FixtureSupply", "D5: its path")
+		eq(name, "Fixture Supply", "and its name")
+		path = MessagesView.shopPath(shops, "FixtureMainStreetShop")
+		eq(table.concat(path :: { string }, "/"), "MainStreet/FixtureBooks", "without a path: MainStreet[place]")
+		eq(MessagesView.shopPath(shops, "FixtureNowhere"), nil, "neither: nil")
+		eq(MessagesView.shopPath(shops, "Unknown"), nil, "unknown: nil")
+		-- every shop the game has today is reached as before (a PLACES entry, or its own path)
+		for id, shop in MessagesConfig.SHOPS do
+			local known = (MessagesConfig.PLACES :: any)[id] ~= nil or MessagesView.shopPath(MessagesConfig.SHOPS :: any, id) ~= nil
+			ok(known or shop.place == nil, `{id}: Directions as before`)
+		end
+		eq(MessagesConfig.BUTTON_APPS.Bank, true, "D5: a button may open the Wallet")
+		eq(MessagesConfig.BUTTON_APPS.Home, true, "D5: and Home")
+		local src = require("@lune/fs").readFile("src/client/Controllers/MessagesApp.luau")
+		ok(src:find('b.Kind == "OpenApp" and Messages.BUTTON_APPS[b.Target]', 1, true) ~= nil, "buttons follow BUTTON_APPS")
+		ok(src:find("MessagesView.shopPath(Messages.SHOPS", 1, true) ~= nil, "Directions fall back to the shop's path")
+		ok(src:find("(Messages.PLACES :: any)[id]", 1, true) ~= nil, "PLACES first, as before")
+	end)
+
+	test("phone L4–L8: no level number or district name is typed into the four apps", function()
+		local fs = require("@lune/fs")
+		local files = {
+			"src/client/Controllers/GarageApp.luau",
+			"src/client/Controllers/SkillsApp.luau",
+			"src/client/Controllers/HomeApp.luau",
+			"src/client/Controllers/MessagesApp.luau",
+			"src/shared/Util/Garage.luau",
+			"src/shared/Util/SkillsView.luau",
+			"src/shared/Util/HomeView.luau",
+			"src/shared/Util/MessagesView.luau",
+		}
+		local names = { "Cedarbrook", "Brookhaven" }
+		for name in Districts do
+			table.insert(names, name)
+		end
+		for _, file in files do
+			local code = {}
+			for line in string.gmatch(fs.readFile(file), "[^\n]+") do
+				local bare = line:gsub("%-%-.*$", "")
+				table.insert(code, bare)
+			end
+			local text = table.concat(code, "\n")
+			for _, name in names do
+				eq(text:find(name, 1, true), nil, `{file}: "{name}" comes from config`)
+			end
+			eq(text:match("[Ll]evel %d"), nil, `{file}: no level number in its text`)
+			eq(text:match("[Ll]evel[%w%.%(%)]*%s*[<>]=?%s*%d"), nil, `{file}: no level compared with a number`)
+		end
+	end)
+
+	test("phone L4–L8: sample entries live only in the test fixture", function()
+		local fs = require("@lune/fs")
+		local ids = {}
+		local function collect(t: any)
+			for k, v in t do
+				if type(k) == "string" and k:match("^Fixture") then
+					ids[k] = true
+				end
+				if type(v) == "string" and v:match("^Fixture") then
+					ids[v] = true
+				elseif type(v) == "table" then
+					collect(v)
+				end
+			end
+		end
+		collect(fx)
+		ok(next(ids) ~= nil, "the fixture has sample ids")
+		local function scan(dir: string)
+			for _, name in fs.readDir(dir) do
+				local path = `{dir}/{name}`
+				if fs.isDir(path) then
+					scan(path)
+				elseif name:match("%.luau$") then
+					local text = fs.readFile(path)
+					for id in ids do
+						eq(text:find(id, 1, true), nil, `{path} holds the sample "{id}"`)
+					end
+				end
+			end
+		end
+		scan("src")
+	end)
+end
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")
