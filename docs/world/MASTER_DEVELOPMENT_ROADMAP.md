@@ -711,6 +711,17 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie's Level 11 phone playtest (version 94, 2026-12-19, late): too little Westbridge, a Level 11 acceptance issue.**
+- **What she found:** about 50 calls, about 41 from Maplewood and 9 from Westbridge. The 9 were only 4 different jobs (Junction's sweep 3, Sawyer's yard cleanup 3, Harvest Foods' windows 2, the Travel Center's wash 1). She expected about 180 Level 11 jobs.
+- **Already known from the documents:** only 8 Level 11 Westbridge jobs are built. The 151 new assignments in [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md) are the expansion inventory, and nothing in it is built yet. Gameplay confirms this against the code.
+- **Working (her positive findings):** Level 11 reached by normal play, the 3,000 XP bar, Westbridge calls with the new portraits, jobs accepted and completed, cash, XP and stars rising, call history, navigation markers.
+- **Assigned (investigate and propose first; nothing changes until she approves):**
+  - **Gameplay:** the real catalogue, why Maplewood dominates, why jobs repeat, her 30/70 split and rotation ideas, and the order for building the expansion.
+  - **QA:** a simulator on the real selection code, with 1,000+ calls per Level 11 profile and a 50-call session like hers, before and after; then the next phone playtest's requirements.
+  - **UI/UX & Phone:** the diagnostics overlap, Mr. Sawyer's clipped business name, truncated instructions, repeated customers in call history, and the badge at 14.
+- **Her limits:** no changes to XP, pay, customer availability, unlock requirements or the save format to compensate; no publication without her approval.
+- **Next:** one consolidated response for her from Executive Development.
+
 **Levels 11 and 12 for Grind Line Test (Gameplay's slot 7, 2026-12-19, late; 30e9c90 and 3cc718e): saved as version 94. Julie published version 94 to Grind Line Test (2026-12-19, late) and is playing Levels 11 and 12 to look for issues.**
 - **Julie's decisions:** publish Levels 11 and 12 so she can play them and look for issues; no Level 12 test start ("you can leave it at the 3000 xp i want to test it how others will see it / play it").
 - **What's on:** version 6 outside Studio: levels to 12, the banked-XP rule and the six-level call window. The testers' shortcut (test saves at Level 10 or 11) is open to Julie's tester account. No pay, XP rates or prices changed; the Level 11 pay figures stay provisional.
