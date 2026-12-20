@@ -4,6 +4,9 @@
 seven decisions the same evening (section 7). Residential is building the townhome shell to
 section 2. No interior is built yet. Who is seen through a glass-front home is a separate proposal,
 [GLASS_FRONT_INTERIORS_PROPOSAL.md](GLASS_FRONT_INTERIORS_PROPOSAL.md), for Julie to decide.
+On 2026-12-20 Julie reviewed the townhome and flat prototypes. She asked for blinds or curtains in
+the windows, optional outdoor furniture, and wider doors, halls and stairs. Sections 2, 5 and 6
+follow her review.
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
@@ -101,6 +104,13 @@ doors stay shut until buying exists. Room doors are open frames.
 - A screen that draws a home's interior hides that home's blinds, so its owner and their guests see
   in and out. Everyone else sees the blinds. A glass-front home's windows have no blinds; it has
   curtains for when nobody is shown (the proposal).
+- **The shell's blind is one layer per window, never a blind and a curtain** (Julie's review,
+  2026-12-20). It reads as a real fabric roller blind: a head rail and a bottom bar, fully drawn,
+  so nothing of the room shows. Its colour comes from a few neutral cloths, varied from home to
+  home along a street. Inside, the window treatment is the owner's and part of the interior: the
+  standard package's blinds (approved), or curtains once Julie approves them in the catalog review
+  (section 5). The interior's blinds are drawn raised and the curtains open, so the owner and their
+  guests see out.
 - Home ids never change once anyone has lived in the home (they're save keys, like item ids).
 
 ### In the frame (`Config/HomePlans`, by Residential)
@@ -110,13 +120,13 @@ A slot's full name is `<Room>.<Slot>`, e.g. `Kitchen.CeilingLight1`, `Bedroom2.B
 | What | Room or slot name | Examples |
 |---|---|---|
 | Plan | `TH1`, `SH1`, `AP1`, `AP2`, `Studio` | |
-| Room | its plain use | `Living`, `Kitchen`, `Dining`, `Hall`, `Landing`, `Bedroom1`–`Bedroom3`, `Bathroom`, `EnSuite`, `WC`, `Study`, `Den`, `Dressing`, `Laundry`, `Balcony`. `Bedroom1` is the main bedroom. An open-plan room takes its main use and lists the others (`Living` with uses Living, Kitchen, Dining) |
+| Room | its plain use | `Living`, `Kitchen`, `Dining`, `Hall`, `Landing`, `Bedroom1`–`Bedroom3`, `Bathroom`, `EnSuite`, `WC`, `Study`, `Den`, `Dressing`, `Laundry`, `Balcony`, `Terrace`. `Bedroom1` is the main bedroom. An open-plan room takes its main use and lists the others (`Living` with uses Living, Kitchen, Dining) |
 | Surface | `Wall<Side>[n]`, `Floor`, `Ceiling`, `Tiles<Side>`, `Splashback` | `WallFront`, `WallBack2` (a second face on the back), `TilesLeft` |
 | Light point | `CeilingLight<n>`, `Pendant<n>`, `WallLight<n>` | `CeilingLight1` |
 | Set place (fixed fittings) | `Kitchen` (the run), `Fridge`, `Toilet`, `Basin`, `Bath`, `Shower`, `Laundry` (with a closet's doors) | `Bathroom.Shower` |
 | Window | `Window<n>` | `Living.Window1` |
 | Furniture spot | `<Kind>[n]` | `Sofa`, `Bed`, `SideTable2` |
-| Decoration place | `Picture<n>` (a wall), `Tabletop<n>` | `Living.Picture1` |
+| Decoration place | `Picture<n>` (a wall), `Tabletop<n>`, `Planter<n>` (a floor place outside: a planter or the lantern) | `Living.Picture1`, `Terrace.Planter1` |
 
 Each entry carries what it needs and nothing more:
 - **room:** id, storey, uses, its rectangle, ceiling height;
@@ -129,10 +139,12 @@ Each entry carries what it needs and nothing more:
 - **window:** id, x, z, width, sill and head heights, facing, and `showsInside` (true for a
   floor-to-ceiling window with no blind, whose room passers-by see);
 - **decoration place:** the studio's fields (id, kind, x, z, height, faceX, faceZ);
-- **kept clear:** a rectangle inside every door (at least 4 × 4, or the room's whole width where it's
-  narrower, as in TH-1's WC: 3.6 × 4) and the walkways (at least 3 wide;
-  2 beside a bed). No spot or set overlaps one. Furniture never collides, so nobody can get stuck.
-  These are for the look of the room and for the camera.
+- **kept clear:** a rectangle inside every door, 4 deep and the door's width plus 0.5 on each side
+  (4 × 4 for a 3-wide door, 4.5 × 4 for 3.5, 5 × 4 for a 4-wide front door), or the room's whole
+  width where it's narrower, as in TH-1's WC. Also the walkways: at least 3 wide, 3.5 on the way
+  from one door of a room to another (as wide as Julie's widest inside door), and 2 beside a bed.
+  No spot or set overlaps one. Furniture never collides, so nobody can get stuck. These are for
+  the look of the room and for the camera, and the avatar test in section 6 has the last word.
 
 A spot's **kind** is what furniture matches: any sofa goes in any `Sofa` spot. The studio's spots
 keep their ids (`Sofa`, `TV`, `Bed`…, room `Studio`); their kind is their id, so no saved layout
@@ -398,9 +410,11 @@ as the studio's does.
 - **The flats' laundry closet** (4.0 × 4.2 clear, a cased opening 3.0 wide with no door) takes a
   stacked washer and dryer in a `Laundry.Laundry` set place 3.2 deep at its back (z 22.8–26;
   23.8–27 in AP-2). The closet doors come with the laundry set, so a kit can style them.
-- **Balconies and A1's terrace** can take a spot or two (a bistro set, planters). They're drawn
-  only for the owner and their guests, like the rest of the interior, so other players see the
-  balcony empty.
+- **Terraces and balconies** take optional outdoor pieces, each bought separately like the furniture
+  inside (Julie's review, 2026-12-20). Nothing outdoors comes with a home. Like the rest of the
+  interior, they're drawn only for the owner and their guests. Other players see the bare terrace
+  or balcony: its paving, wall or rail and any planting built into the shell. See "Outdoor pieces"
+  below.
 - **The sets' sizes** (Interior Design's): a bath 8.5 × 3.6, a shower 4 × 4, a toilet 2.0 × 3.4,
   a basin on its vanity 3.0 × 2.1, the stacked washer and dryer 4 × 3.2, kitchen units 3 wide and
   3.2 deep, the fridge 3 × 3.
@@ -426,6 +440,76 @@ as the studio's does.
   - **Waiting for Julie's review of the catalog expansion:** nightstand, chest of drawers, wardrobe,
     desk and chair (the studio's desk is part of the map), dining table for four, bar stools,
     curtains and other window treatments. The three collections and their prices stay as they are.
+  - **Asked for by Julie (2026-12-20), with the pieces, looks and prices for her to approve:** the
+    outdoor pieces below.
+
+### Outdoor pieces (proposed, 2026-12-20)
+
+Seven pieces, each in all three collections at one price, at the catalog's scale (about 5 studs a
+metre). Sizes are width along the front × height × depth; spots are width × depth.
+
+| Piece | Size | Spot or place | Proposed price |
+|---|---|---|---|
+| Bench, two seats | 6.0 × 4.0 × 2.6 | `Bench`, 6.4 × 3.0 | $150 |
+| Lounge chair | 3.4 × 3.4 × 3.4 | `LoungeChair`, 3.6 × 3.6 | $120 |
+| Side table | 2.0 × 2.2 × 2.0 | `PatioTable`, 2.4 × 2.4, beside a seat | $50 |
+| Bistro set: a round table, a chair at each side | 6.0 × 4.0 × 3.0 | `BistroSet`, 6.4 × 3.4, with 3 to walk in front | $180 |
+| Trough planter: shrubs and grasses | 4.0 × 3.2 × 1.6 | a `Planter` place 4.4 × 2.4 | $60 |
+| Tall planter: a pot with a small olive tree | 2.2 × 6.0 × 2.2 | a `Planter` place 2.4 × 2.4 or larger | $70 |
+| Lantern: a candle glow, with no light | 1.2 × 2.6 × 1.2 | a `Planter` place 2.4 × 2.4 or larger | $40 |
+
+- **Looks:** Modern Comfort in white aluminium and light teak, with cream cushions and pale
+  concrete planters. Urban Living in black steel and dark teak, with charcoal cushions and black
+  planters. Natural Retreat in woven rattan and natural wood, with sage cushions and terracotta
+  planters.
+- **Prices** follow the nearest indoor piece: the lounge chair is the armchair's price, the bistro
+  set the dining table for two's, and the lantern a wall print's. One collection's seven pieces
+  come to $670, all three to $2,010. Levels are Gameplay's to set.
+- **Limits:** each piece keeps to section 4's per-piece limits. The lantern glows by its material,
+  with no light, so it costs nothing from the light budget. A home's outdoor pieces count in its
+  budget like any other piece.
+- **TH-1's terrace** is the 19 × 4 strip behind the house, with the back door in the middle. A piece
+  against the house wall leaves 0.2 to 1.6 in front of it, too little to walk past, so every piece
+  is reached straight from the back door's area:
+  - left of the door's area, touching it: a `Bench` (x 5.0–11.4, z 32.2–35.2), or a `LoungeChair`
+    in its place (x 7.8–11.4, z 32.2–35.8), whichever Residential prefers;
+  - then a `PatioTable` (x 2.6–5.0) and a `Planter` place at the end (x 0.2–2.6);
+  - right of the door's area: a `Planter` place (x 16.4–18.8).
+  These are in the plan's outside coordinates, with today's back door (x 12.1–15.7, its area
+  x 11.6–16.2). They assume 4 clear of paving; any planting or wall inside the strip comes off
+  that. The bistro set doesn't fit there: its far chair can't be reached.
+- **A1's terrace** takes the bistro set if it's at least 7 deep (the set's 3.4 against a wall and 3
+  in front), plus a bench or lounge chair and planters.
+- **The upper flats' balconies** (22 × 6 outside, about 5.6 clear) take a bench or lounge chair with
+  a side table, and planters at the ends, either side of the balcony door's area. The bistro set
+  fits only tightly, with about 2 in front.
+
+### Julie's scale review (2026-12-20)
+
+Julie found the doors and halls too narrow for avatars. Her targets for the shells (Residential's):
+inside doors 3 to 3.5 clear, front doors about 4 × 7–8, halls about 4, stairs 4 to 5. Residential
+measures the new shells in Studio with the catalog's furniture and sends the new spots. Interior
+Design checks them before they go into `Config/HomePlans`, and this section's tables are measured
+again then. From today's spots, the changes for the interior are:
+- **TH-1's living room** (13 to about 11.8 deep): the sofa, coffee table and TV stand in one row
+  from the front window, and that row needs about 12 (the sofa's 5.2, 1.0 to sit, the table's 3.0,
+  0.6, the TV's 2.1, and 0.2 off the wall). At 11.8 deep it no longer fits front to back. Interior
+  Design proposes a new arrangement from the measured room.
+- **TH-1's main bedroom:** the bed's spot becomes exactly 11.5 long, which passes as now. The 2.0
+  walk beside it doesn't change.
+- **TH-1's Bedroom 2:** the walk between the bed and the door wall goes from 4.3 to about 3.1, still
+  at least 3.
+- **TH-1's en-suite** (8.4 to about 7.2 deep): point 19's places no longer fit. The door's area
+  would overlap the shower and the toilet, so Interior Design places the sets again from the
+  measured room.
+- **The flats:** the bathroom widens for a 3.6 door, and the bath along its left wall still fits.
+  Bedroom 2 narrows. AP-2's walk beside its bed is 3.3 and must stay at least 2.5 (point 11), so
+  it can give up at most 0.8. AP-1's is 4.3.
+- **Door heights:** the catalog's tallest pieces are the bookshelf (8.6) and the floor lamp (7.2).
+  With door heads at 7 to 8, a bookshelf stands taller than the doors. A head of about 9 reads
+  right where the ceiling allows: TH-1 has 10.4 clear and the flats 11.0, but SH-1's 9.7
+  downstairs is tight. This is a look for Residential and Julie, not a fit rule.
+- **Halls** have no spots. Their width is tested with the avatars and the camera (section 6).
 - **Heights:** the bookshelf is 8.6 high and the floor lamp 7.2, so ceilings need 9.5 clear. TH-1's
   rooms are 10.4 clear; SH-1's are 9.7 downstairs and 10.2 upstairs; the flats' are 11.0.
 
@@ -553,6 +637,12 @@ a save with furniture, a kit and more than one home, not a blank profile:
 - other players see the blinds; the owner and their guests see in and out; at a glass front,
   passers-by see the shown owner's rooms behind the glass and nobody else's (the proposal);
 - walking every room, door, stair and walkway on a phone-sized screen;
+- **with several avatar sizes** (Julie, 2026-12-20): the smallest body the avatar settings allow
+  (height 0.9, width 0.7), a default body, the largest (height 1.05, width 1, body type 1), and a
+  wide bundle body wearing layered clothing. Each goes through every door, hall and stair without
+  snagging. Each walks every way between the furniture without passing through a piece, and stands
+  beside each bed and at the sofa, the basin and the hob. The camera keeps the avatar in view in
+  every room and hall;
 - applying a kit, moving home and visiting write no attribute to the Player, and none past
   512 bytes on any instance;
 - the measurements in section 4.
