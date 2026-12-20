@@ -120,7 +120,15 @@ Mr. Hayes rang, so Mrs. Bennett was known before him. The one exception would be
 - Town Hall's job sites missing from the place as published, and added or fixed since;
 - a script in the published place that doesn't match the commit (a sync that dropped an edit).
 
-**For Gameplay:** compare version 94 as published (the place's version history, read-only) with Studio's place today, for Town Hall's two sites and for CallService, MessageService and MessageTexts.
+**Comparing version 94 as published: Gameplay can't do it read-only** (2026-12-20). Studio's API access is off. Version History restores a version into the open place, which would replace what's open now. Downloading a version's file needs Julie's own sign-in. What Gameplay could check read-only:
+- since 62c722a, CallService, MessageService, MessageTexts, Messages and MessageRules changed only in 4bce8cb;
+- Town Hall's builder (tools/westbridge-build/TownHall.luau) and the Community Center's (src/kit/CommunityCenter.luau) haven't changed;
+- in Studio's place today, both of Mrs. Bennett's sites are built and her calls run end to end;
+- version 94's save note records Studio = disk only for that slot's three modules (Migrations, Levels, TesterStart). The call and message modules were last recorded at version 91's save, so a difference in the published place between those saves can't be ruled out.
+
+**QA's view:** the next build tests this directly, because her documents run must be her first Level 11 call. If it rings, version 94's place doesn't matter any more. If it doesn't, comparing version 94 needs a separate copy of the place, opened by Julie or Executive Development (their call). The reads that matter, with Gameplay's script:
+- the Source hashes of CallService, MessageService, MessageTexts and MessageRules against 62c722a;
+- whether Workspace has CommunityCenter.CenterBlock.Lobby.ServicePoint and Town Hall's lawn and reception parts.
 
 **For Julie, still open:** in Messages, is Mr. Collins's introduction of Mrs. Bennett there ("Mrs. Bennett at Town Hall has papers to carry…")? Is Ms. Shah's introduction of Mr. Delgado there? If Mrs. Bennett's is there, she was known and her jobs should have rung, which points at the published place.
 
@@ -270,7 +278,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 | FC5 calls wait for her introduction | ❌ 0% | ✅ 100% |
 
 **On a save like Julie's (4bce8cb):**
-- her introduction comes within seconds of joining, past the 2-minute quiet start, and her documents run rings 10 seconds after it, in every run, with no other call before it;
+- her introduction comes about 12 seconds after she joins, at the first call attempt (10 seconds after spawning), past the 2-minute quiet start. Her documents run rings 10 seconds after it, in every run, with no other call before it;
 - played her way, 50 calls give 34 Westbridge calls (30 to 39), every Westbridge job and every Westbridge customer in every session, against 17 calls and 41% of sessions on version 94.
 
 **Gameplay's figure, checked** (results section 6, a save like Julie's with every call declined, 20,000 calls): Westbridge 70%, Mrs. Bennett 25.6% of Westbridge's calls and the other six 12.0–12.7%, on Gameplay's Studio save. Gameplay's simulation gave 69.8%, 25.7% and 12.1–12.5%. Her 12 of 32 in the Studio Play is chance. Westbridge's balance holds, live offers included: in one pick on a settled save she has 1.75× Westbridge's average, from her two jobs.
@@ -298,7 +306,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
   - **a save like Julie's** (Gameplay's description): Level 11, the welcome already sent, every Level 11 Westbridge customer introduced but Mrs. Bennett (no introduction, no contact), Mr. Ortiz's, Mr. Sawyer's and Mr. Hayes's jobs done, and the documents run never done. The run starts the moment she joins, so the 2-minute quiet start applies. Accepting everything, answered her way, and declining or missing the documents run once (FC-E, FC-F, FC-H, FC-I);
   - a settled save that has done the documents run, which the rule leaves alone.
 - The save's `Stats.ByJob` is what the rule reads. A job finished in a run counts through the real `ContactService.recordJob`, and the introductions come from the commit's own `MessageTexts` and `Config/Messages`.
-- **A level-up during a run isn't needed.** On 4bce8cb the Level change only starts messages for the player (`startFor`, 3 seconds after). The welcome and Mrs. Bennett's introduction then come the same way as for a player who joins at Level 11 without them, which the runs FC-A to FC-D cover: the welcome, her introduction 30 seconds later (`firstGapSeconds`), then her call.
+- **A level-up during a run isn't needed** (Gameplay confirmed it). The Level change only opens Messages (at Level 5), and the rules read the level, never XP. The Westbridge welcome comes from MessageService's tick, or from the first call's request on 4bce8cb (`westbridgeNow`). The welcome and Mrs. Bennett's introduction then come the same way as for a player who joins at Level 11 without them, which the runs FC-A to FC-D cover: the welcome, her introduction 30 seconds later (`firstGapSeconds`), then her call.
 
 ## 3. Requirements for Julie's next phone playtest
 
