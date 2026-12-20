@@ -748,3 +748,70 @@ unchanged, and so is each one's personality.
   then they have only Level 12 work, and an introduction at 11 would lead to no call.
 - Ms. Vasquez's lines needed no change.
 
+
+## 9. Level 11's bicycle deliveries (Julie's directive, section 3)
+
+**Built on disk, all pending** (branch `gameplay/bike-deliveries`, f5b3670; not on main or in
+Studio yet). Nothing rings until each route is measured in Studio and priced by the framework
+(section 7) once Julie approves it.
+
+- **The mechanic:** the existing single delivery (one Drop step, like Mr. Wilson's and today's
+  Westbridge deliveries). Nothing new to build or learn.
+- **The size:** one Standard package each, carried as a box, a bag, a lunch bag or a document box.
+  No cargo or item is needed. T&L's limit is one Standard package a stop and at most 4 units on a
+  bike.
+- **The places:** World's spots (expansion section A). T&L checked every ride against the vehicle
+  zones: all clear, nothing in the place moves.
+- **Customers:** the business that sends it.
+  - Ms. Moretti, Mrs. Chen and Ms. Vasquez stay at Level 12 until their deliveries are approved.
+    Until then they have no Level 11 work that rings, and an introduction would lead to no call.
+- **Also done:** ShopParcels and Junction's Directions move to the parcel counter's COLLECT
+  station (T&L: the old pickup window is inside the courier lane's vehicle zone).
+
+| # | Job | Customer | Pickup → destination | Carried as | Estimate · price by the framework |
+|---|---|---|---|---|---|
+| 1 | `ProduceOrder`, Fresh Produce Order | Mr. Ortiz | Westbridge Produce → Maple Market | Box | 150 s · $315 · 205 |
+| 2 | `KitchenIngredients` | Mrs. Becker | Harvest Foods → The Copper Spoon's lobby desk | Box | 45 s · $95 · 80 |
+| 3 | `LunchAutoService`, Staff Lunch | Ms. Moretti | The Copper Spoon → Westbridge Auto Service | Lunch bag | 75 s · $155 · 115 |
+| 4 | `LunchTownHall`, Staff Lunch | Ms. Moretti | The Copper Spoon → Town Hall | Lunch bag | 60 s · $125 · 100 |
+| 5 | `UniformsPremier`, Staff Uniforms | Mrs. Chen | Star Laundry → Premier Automotive | Bag | 60 s · $125 · 100 |
+| 6 | `ApronsCopperSpoon`, Clean Aprons | Mrs. Chen | Star Laundry → The Copper Spoon | Bag | 60 s · $125 · 100 |
+| 7 | `TowelOrder` | Ms. Vasquez | Brightwater Linen → the Travel Center | Bag | 75 s · $155 · 115 |
+| 8 | `HardwareAutoService`, Hardware Order | Mr. Sawyer | Sawyer Lumber → Westbridge Auto Service | Box | 75 s · $155 · 115 |
+| 9 | `AcademySupplies`, Maintenance Supplies | Mr. Sawyer | Sawyer Lumber → the T&L Academy | Box | 45 s · $95 · 80 |
+| 10 | `ParcelEconomy` | Mr. Hayes | Junction Freight → Economy Motors | Box | 75 s · $155 · 115 |
+| 11 | `ParcelPremier` | Mr. Hayes | Junction Freight → Premier Automotive | Box | 75 s · $155 · 115 |
+| 12 | `OfficeParcel` | Mr. Hayes | Junction Freight → Town Hall | Box | 60 s · $125 · 100 |
+| 13 | `EventSupplies` | Mr. Hayes | Junction Freight → Lakeside Event Rentals | Box | 45 s · $95 · 80 |
+| 14 | `AcademyDocuments` | Mrs. Bennett | Town Hall → the T&L Academy | Document box | 75 s · $155 · 115 |
+| 15 | `CommunityNotices` | Mrs. Bennett | Town Hall → the Community Center | Document box | 120 s · $250 · 170 |
+
+The estimates come from the distances: the ride at the bicycle's 26 studs a second, plus the walk
+at each counter. **They are not measurements.** Gameplay measures each route in Studio the way
+the game times a delivery (pathfinding) at its next Play turn, then prices it.
+
+**For Julie, once they're measured:**
+1. **Short rides.** Westbridge's businesses are close together, so by bike three of these come to
+   about 45 s: Harvest Foods → The Copper Spoon, Sawyer → the academy, and Junction → Lakeside.
+   The framework's floor is 70 s. Gameplay will give her the measured times and the options.
+2. **Two of her 15 are on the same routes as Level 12 jobs:** Produce → Maple Market is
+   `MarketRestock`, and Harvest Foods → The Copper Spoon is `KitchenSupply`. Nothing live has
+   changed. Gameplay's recommendation is to replace those two Level 12 jobs with her Level 12
+   rounds (section 4's produce round and kitchen supply round), so no route is offered at two
+   levels.
+3. **What the calls do with all 15** (QA's simulator, with the 15 switched on and the three
+   customers at Level 11, as they would be once approved):
+   - Westbridge keeps its 70% of Level 11 calls.
+   - Deliveries go from 11.8% to 25.5% of Level 11 calls, under her 30% cap. Level 12 is
+     unchanged at 24.5%.
+   - Each new delivery rings about 9–18 times in 1,000 calls.
+   - Preferred Work Logistics gets Westbridge work: 70% of its calls instead of 42.5%.
+   - No job or customer repeats more than before.
+   - **QA's checks are sized for today's 19 jobs and 8 customers**, so four of them can't hold with
+     34 and 11:
+     - a 50-call session can't ring all 34 jobs (R3);
+     - every customer is met by 38 minutes, not 35 (R9);
+     - every customer in 9 of 10 fifty-call sessions (R12);
+     - 20 calls per 1,000 for every job (R1).
+
+     Gameplay has asked QA for figures that fit the larger inventory, for Julie to approve.
