@@ -954,8 +954,8 @@ function SW.shell()
 	local m = section("Shell")
 	-- the floor slab: polished in the showroom, plain in the warehouse
 	local fl = WB.model(m, "Floor")
-	WB.rect(fl, "Showroom", STORE.x0, STORE.z0, SPLIT, STORE.z1, 0, FLOOR, FLOORS)
-	WB.rect(fl, "Warehouse", SPLIT, STORE.z0, YARDDOOR[1], STORE.z1, 0, FLOOR, FLOORW)
+	local showFloor = WB.rect(fl, "Showroom", STORE.x0, STORE.z0, SPLIT, STORE.z1, 0, FLOOR, FLOORS)
+	local whFloor = WB.rect(fl, "Warehouse", SPLIT, STORE.z0, YARDDOOR[1], STORE.z1, 0, FLOOR, FLOORW)
 	WB.rect(fl, "Warehouse", YARDDOOR[2], STORE.z0, STORE.x1, STORE.z1, 0, FLOOR, FLOORW)
 	WB.rect(fl, "Warehouse", YARDDOOR[1], STORE.z0 + 5, YARDDOOR[2], STORE.z1, 0, FLOOR, FLOORW)
 	-- the yard door's sill at the lane's level, a ramp up to the floor inside (nothing sticks out
@@ -988,6 +988,23 @@ function SW.shell()
 		WB.triangle(wl, "Gable", V(x, EAVE, STORE.z0), V(x, EAVE, STORE.z1), V(x, RIDGE + 0.2, RZ), 1.0, CEDAR)
 	end
 	wall(wl, "Partition", false, INNER.z0, INNER.z1, SPLIT - 0.5, SPLIT + 0.5, FLOOR, EAVE, { { -833.5, -829.5, FLOOR, 9.0 }, { -844, -838, 3.4, 6.6 } }, LINING)
+	-- (Wave A, 2026-12-20) a route link through the partition's doorway (4.0 wide, the pickup cage
+	-- and a rack upright just past it): a player walks it, but the route guide's planner (radius
+	-- 1.75) found no way through and went round outside. Unlabelled, so the guide uses it at
+	-- normal cost; each end on the floor, 2 clear of the partition
+	local function linkEnd(part, name, at)
+		local a = Instance.new("Attachment")
+		a.Name = name
+		a.Parent = part
+		a.WorldPosition = at
+		return a
+	end
+	local link = Instance.new("PathfindingLink")
+	link.Name = "DoorwayLink"
+	link.Attachment0 = linkEnd(showFloor, "DoorwayLinkShowroom", V(SPLIT - 2.5, FLOOR, -831.5))
+	link.Attachment1 = linkEnd(whFloor, "DoorwayLinkWarehouse", V(SPLIT + 2.5, FLOOR, -831.5))
+	link.IsBidirectional = true
+	link.Parent = wl
 
 	-- the roof: slate standing seam over a pale timber lining, roof lights in both slopes, a ridge
 	-- cap; glulam rafters and tie beams inside
