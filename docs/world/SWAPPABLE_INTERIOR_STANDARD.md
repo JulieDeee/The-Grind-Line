@@ -144,8 +144,8 @@ Each entry carries what it needs and nothing more:
 - **decoration place:** the studio's fields (id, kind, x, z, height, faceX, faceZ);
 - **kept clear:** a rectangle inside every door, 4 deep and the door's width plus 0.5 on each side
   (4 × 4 for a 3-wide door, 4.5 × 4 for 3.5, 5 × 4 for a 4-wide front door), or the room's whole
-  width where it's narrower. A door that opens out (TH-1's WC) needs only 1.8 clear in front of
-  what faces it. Also the walkways: at least 3 wide, 3.5 on the way
+  width where it's narrower. A door that opens out needs only 1.8 clear in front of what faces
+  it. Also the walkways: at least 3 wide, 3.5 on the way
   from one door of a room to another (as wide as Julie's widest inside door), and 2 beside a bed.
   No spot or set overlaps one. Furniture never collides, so nobody can get stuck. These are for
   the look of the room and for the camera, and the avatar test in section 6 has the last word.
@@ -374,8 +374,9 @@ as the studio's does.
     If a seated avatar's feet reach into the table, the table leaves the row: turned along the room
     at lx 5.5–8.5 × lz 6.3–11.3, in place of the side table. That leaves 4.5 between the sofa and
     the TV.
-  - The sofa needs the front door's area to end at lx 7.4. The front door, now 4.2 wide at
-    lx 3.0–7.2, would reach 7.7, so it moves 0.3 left (lx 2.7–6.9).
+  - The sofa needs the front door's area to end at lx 7.4, so the 4.2-wide front door is at
+    lx 2.7–6.9, 0.3 left of its first place. The stoop and the front windows above it moved with
+    it.
 - **b.** TH-1's table for two goes at the kitchen's right end, by the stair partition (lx 12.6–17.6,
   lz 22.7–26.9). That keeps it clear of the back door's area. The way from the hall to the back
   door passes 4.0 clear between the run's end and the table. Along the kitchen run it would leave
@@ -450,11 +451,15 @@ as the studio's does.
     lx 1.4–4.8) takes a shower in the front-right corner under the window, the toilet in the
     front-left corner and the basin on the right partition (point 19). The door's area is
     lx 1–5.3 × lz 4.6–8.6, 4 deep, so the shower is a 4 × 3.6 tray (lz 1–4.6) to stay clear of it.
-  - TH-1's WC under the stair (5.3 × 4.2, a 3.4 door, 7.2 to 8.6 high) is too short for a door
-    opening in: the door's area would take 4 of its 5.3, leaving 1.3 for a 3.4-deep toilet. So its
-    door opens out into the hall, folding against the WC's wall. Inside, the toilet stands on the
-    back wall facing the door (lx 7.0–10.4), with 1.9 in front. The cloakroom basin goes in the
-    back corner beside it (lx 9.2–10.4 × lz 13.2–14.4), with the toilet at lz 14.6–16.6.
+  - TH-1's WC under the stair runs on under flight B to an end wall at lx 12.6, into what was a
+    closed space: 7.5 × 4.2 (lx 5.1–12.6 × lz 13.2–17.4). At 5.3 long, a door opening in left only
+    1.3 for the toilet, and a door opening out had nowhere to go in the hall. Its 3.4 door opens in,
+    with the door's area at lx 5.1–9.1:
+    - `WC.Toilet` at lx 9.2–12.6 × lz 14.6–16.6, facing the door;
+    - `WC.Basin`, the cloakroom basin, at lx 11.4–12.6 × lz 13.2–14.4 in the far front corner. It's
+      reached along the 1.4 beside the toilet.
+    The headroom under the flight is about 7.9 at the toilet's front, 6.7 at the basin and 6.0 at
+    the end wall. Residential checks it in Studio with the largest avatar standing at the basin.
 - **SH-1's dressing room** (7.2 × 7, over the front door, between Bedroom 1 and the gallery) takes a
   wardrobe on each side of the front window and a dressing table under it, each in its own spot
   (point 20). The wardrobes are 2.1 wide and 2 deep: a single-door wardrobe, made to that size if
@@ -534,14 +539,15 @@ Studio):
 - AP-2 follows when block B is built.
 
 Interior Design checked them against this standard:
-- **TH-1's living room** (11.8 deep): a new arrangement, note **a**. The front door moves 0.3 left,
+- **TH-1's living room** (11.8 deep): a new arrangement, note **a**. The front door moved 0.3 left,
   to lx 2.7–6.9, so its area clears the sofa.
 - **TH-1's main bedroom:** the bed passes at exactly 11.5, with its 2.0 walk. Its side table, floor
   lamp and bookshelf no longer fit (note **c**).
 - **TH-1's Bedroom 2:** the bed leaves 3.1 to the door wall. The bookshelf moves to the bed's foot
   (note **c**).
 - **TH-1's en-suite** (6.4 × 7.6): point 19 holds, with the shower a 4 × 3.6 tray.
-- **TH-1's WC:** its door opens out, so the toilet fits (the bathrooms, above).
+- **TH-1's WC:** it runs on under the stair, so the toilet fits with its door opening in (the
+  bathrooms, above).
 - **TH-1's kitchen, Bedroom 3 and terrace:** unchanged, and clear of the new doors' areas.
 - **AP-1:**
   - Every door's area and walkway is clear.
