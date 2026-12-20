@@ -54,74 +54,74 @@
 <polyline points="149.2,996.2 193.8,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="155.3" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="171.5" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">1</text>
-<rect x="193.8" y="909.2" width="44.7" height="75.2" fill="#c9a77c" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="193.8" y="909.2" width="44.7" height="75.2" fill="#7b5038" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="194.5" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="193.8" y="984.4" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="193.8,996.2 238.5,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="199.9" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="216.1" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">2</text>
-<rect x="238.5" y="909.2" width="44.7" height="75.2" fill="#7d4b3a" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="238.5" y="909.2" width="44.7" height="75.2" fill="#c9a77c" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="239.2" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="238.5" y="984.4" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="238.5,996.2 283.1,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="244.6" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="260.8" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">3</text>
-<rect x="283.1" y="909.2" width="44.6" height="75.2" fill="#e4dcc6" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="283.1" y="909.2" width="44.6" height="75.2" fill="#56575b" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="283.8" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="283.1" y="984.4" width="44.6" height="11.8" fill="#9cc47a" />
 <polyline points="283.1,996.2 327.8,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="289.2" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="305.4" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">4</text>
-<rect x="327.8" y="909.2" width="44.7" height="75.2" fill="#843d30" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="327.8" y="909.2" width="44.7" height="75.2" fill="#b8693f" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="328.5" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="327.8" y="984.4" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="327.8,996.2 372.4,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="333.9" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="350.1" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">5</text>
-<rect x="372.4" y="909.2" width="44.6" height="75.2" fill="#8b8680" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="372.4" y="909.2" width="44.6" height="75.2" fill="#e4dcc6" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="373.1" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="372.4" y="984.4" width="44.6" height="11.8" fill="#9cc47a" />
 <polyline points="372.4,996.2 417.1,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="378.5" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="394.7" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">6</text>
-<rect x="417.1" y="909.2" width="44.6" height="75.2" fill="#a8603f" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="417.1" y="909.2" width="44.6" height="75.2" fill="#6d2a2c" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="417.8" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="417.1" y="984.4" width="44.6" height="11.8" fill="#9cc47a" />
 <polyline points="417.1,996.2 461.7,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="423.2" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="439.4" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">7</text>
-<rect x="461.7" y="909.2" width="44.7" height="75.2" fill="#a9b39a" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="461.7" y="909.2" width="44.7" height="75.2" fill="#8f8a84" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="462.4" y="909.2" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="461.7" y="984.4" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="461.7,996.2 506.4,996.2" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="467.8" y="984.4" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="484.0" y="946.8" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">8</text>
 <rect x="149.2" y="899.8" width="357.2" height="9.4" fill="#4f7d3c" />
-<rect x="149.2" y="1083.1" width="44.7" height="75.2" fill="#e4dcc6" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="149.2" y="1083.1" width="44.7" height="75.2" fill="#56575b" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="149.9" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="149.2" y="1071.3" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="149.2,1071.3 193.8,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="155.3" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="171.5" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">9</text>
-<rect x="193.8" y="1083.1" width="44.7" height="75.2" fill="#843d30" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="193.8" y="1083.1" width="44.7" height="75.2" fill="#b8693f" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="194.5" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="193.8" y="1071.3" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="193.8,1071.3 238.5,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="199.9" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="216.1" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">10</text>
-<rect x="238.5" y="1083.1" width="44.7" height="75.2" fill="#8b8680" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="238.5" y="1083.1" width="44.7" height="75.2" fill="#e4dcc6" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="239.2" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="238.5" y="1071.3" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="238.5,1071.3 283.1,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="244.6" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="260.8" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">11</text>
-<rect x="283.1" y="1083.1" width="44.6" height="75.2" fill="#a8603f" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="283.1" y="1083.1" width="44.6" height="75.2" fill="#6d2a2c" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="283.8" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="283.1" y="1071.3" width="44.6" height="11.8" fill="#9cc47a" />
 <polyline points="283.1,1071.3 327.8,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="289.2" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="305.4" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">12</text>
-<rect x="327.8" y="1083.1" width="44.7" height="75.2" fill="#a9b39a" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="327.8" y="1083.1" width="44.7" height="75.2" fill="#8f8a84" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="328.5" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="327.8" y="1071.3" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="327.8,1071.3 372.4,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
@@ -133,13 +133,13 @@
 <polyline points="372.4,1071.3 417.1,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="378.5" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="394.7" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">14</text>
-<rect x="417.1" y="1083.1" width="44.6" height="75.2" fill="#c9a77c" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="417.1" y="1083.1" width="44.6" height="75.2" fill="#7b5038" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="417.8" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="417.1" y="1071.3" width="44.6" height="11.8" fill="#9cc47a" />
 <polyline points="417.1,1071.3 461.7,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="423.2" y="1073.7" width="9.4" height="9.4" fill="#d6cebe" />
 <text x="439.4" y="1120.7" font-size="9" text-anchor="middle" dominant-baseline="central" stroke-width="3" paint-order="stroke" fill="#ffffff" stroke="#333">15</text>
-<rect x="461.7" y="1083.1" width="44.7" height="75.2" fill="#7d4b3a" stroke="#4a3a30" stroke-width="0.8"/>
+<rect x="461.7" y="1083.1" width="44.7" height="75.2" fill="#c9a77c" stroke="#4a3a30" stroke-width="0.8"/>
 <rect x="462.4" y="1155.0" width="43.2" height="3.3" fill="#4a4a50" opacity="0.45"/>
 <rect x="461.7" y="1071.3" width="44.7" height="11.8" fill="#9cc47a" />
 <polyline points="461.7,1071.3 506.4,1071.3" fill="none" stroke="#2b2b2b" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />

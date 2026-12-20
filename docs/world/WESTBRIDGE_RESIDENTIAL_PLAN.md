@@ -314,6 +314,63 @@ closet, real character sizes and furniture (picture 32):
   living-room window and the wide window, and two warm lights under the canopy. Flat A1 has a
   walled terrace.
 
+### Your prototype review and scale review (2026-12-20)
+
+You reviewed the townhome and apartment prototypes and asked for wider doors, halls and stairs
+before anything is copied. Your targets: inside doors 3 to 3.5 clear, front doors about 4 × 7–8,
+halls about 4, stairs 4 to 5. **They fit inside 19 × 32**, so the townhome keeps its approved
+size, and the flats keep 37 × 37. Picture 32 shows the new plans.
+
+| | Before | Now |
+|---|---|---|
+| Townhome stairs | 3.6 a flight | **4.2** (3.6 between the handrails) |
+| Townhome front door | 3.6 × 7.4 | **4.2 × 7.8**, 0.3 further left so the sofa fits; the windows above follow |
+| Townhome back door | 3.6 × 7.4, solid | **3.8 × 7.8, glazed** (frosted, for privacy) |
+| Townhome room doors | 3.6 (3.2 clear) | 3.6 (3.2 clear), unchanged |
+| Townhome WC and en-suite doors | 3.0 (2.6 clear) | **3.4 (3.0 clear)**: a 3.6 door's frame would run into their walls |
+| Townhome halls | 4.0 | 4.0 (3.9 on the ground floor) |
+| Townhome front rooms | 17 × 13 | **17 × 11.8** (the wider stairs take 1.2) |
+| Townhome en-suite | 6.4 × 8.4 | **6.4 × 7.6** (a 4 × 3.6 shower, the toilet and the basin fit) |
+| Townhome WC | 5.3 × 4.2 | **7.5 × 4.2**, further under the stair: the toilet now fits facing the door |
+| Flats' stairs | 3.6 a flight | **4.4** (the closed service space beside them gave up 1.6) |
+| Flats' front doors | 3.6 × 7.6 | **4.2 × 7.8** |
+| Flats' room doors | 3.0 (2.6 clear) | **3.6 (3.2 clear)** |
+| Flats' laundry opening | 3.0 | 3.2 (3.0 clear) |
+| Flats' bathroom | its way in 3.8 wide | **4.4 wide**; Bedroom 2 12.4 wide (13 before) |
+| The block's entrance | double glass doors, 5.4 × 7.7 | unchanged |
+
+- **Two players in one home:** players pass through each other (your decision of 2026-12-12), so a
+  visitor never blocks a door, hall or stair.
+- **The living room** (11.8 deep): Interior Design has arranged it for that depth. The sofa sits
+  under the front window, the coffee table in front of it and the TV on the stair wall, with a side
+  table by the walk from the front door. There's no armchair.
+
+Your refinements, built with the same pieces and materials:
+- **Townhomes:** a deeper stepped cornice (0.95 proud, returned round the row's ends), a
+  corbelled brick band under it and a brick band at the top floor, deeper stone sills (0.62
+  proud), and your eight brick and door pairs round the rows. At the back: a small wall light by
+  the back door (no shadow), the glazed back door, privacy dividers between the terraces (a brick
+  base with a dark slatted screen), and the whole terrace paving left clear for the owner's own
+  outdoor furniture (the planter now stands on the parapet). The terrace can't grow: the lot ends
+  at Market Street's sidewalk (north row) and the Linear Park (south row).
+- **Apartments:** a subtle stone cornice under the coping, and the six beds joined into two long
+  borders, one each side of the entrance (the same plants and one more grass, about 1,500
+  triangles).
+- **Window boxes:** all four stay on every townhome. World Development made lighter phlox
+  (1,466 triangles) and catmint candidates; no lighter alyssum matched, so today's stays.
+
+**Built and checked in Studio (2026-12-20, slot 12g; not saved yet):**
+- **The row:** north homes 1 to 4 stand joined, with the first four of your pairs (red/navy,
+  brown/green, sandstone/charcoal, charcoal/deep red). The shared red brick texture turned every
+  colour red, so the townhomes now use Roblox's own brick, tinted: all eight colours show true.
+  The flats keep their red brick.
+- **Avatars:** stand-ins 4.8, 5.2 and 6.3 tall in Edit; in Play, a real avatar 6.9 tall and 3.6
+  across (hair and a layered top) walked in at the front door, along the hall, into the WC, up and
+  down both stairs on every floor, and into Bedroom 2, the main bedroom and the en-suite. It never
+  caught on anything. At the WC basin, the stair above clears its head by about 1.
+- **Not done yet:** the phone emulator, a backpack, and the window boxes' lighter clumps in place
+  (only compared side by side on home 2, then put back).
+
 ## 5. The budget (measured at each checkpoint)
 
 | Item | Plan |

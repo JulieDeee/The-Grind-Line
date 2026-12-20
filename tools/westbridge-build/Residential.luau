@@ -42,9 +42,28 @@ local function hex(s)
 	return Color3.fromRGB(tonumber(s:sub(2, 3), 16), tonumber(s:sub(4, 5), 16), tonumber(s:sub(6, 7), 16))
 end
 
--- The looks (picture 31): eight brick colours and eight door colours round the townhome rows.
-local BRICK = { "#9c4a3a", "#c9a77c", "#7d4b3a", "#e4dcc6", "#843d30", "#8b8680", "#a8603f", "#a9b39a" }
-local DOOR = { "#1f3a5f", "#2f5a3a", "#222222", "#6b2228", "#2f6f73", "#c59a2b", "#4f6475", "#5a3b2a" }
+-- The looks: Julie's eight brick and door pairs (2026-12-20), round the townhome rows in this order.
+-- One shared brick material in each colour, so the variety costs no meshes or textures.
+local BRICK = {
+	"#9c4a3a", -- classic red
+	"#7b5038", -- warm brown
+	"#c9a77c", -- sandstone
+	"#56575b", -- charcoal
+	"#b8693f", -- terracotta
+	"#e4dcc6", -- cream
+	"#6d2a2c", -- burgundy
+	"#8f8a84", -- weathered grey
+}
+local DOOR = {
+	"#1f3a5f", -- navy blue
+	"#2f5a3a", -- forest green
+	"#36383b", -- charcoal
+	"#7a1f24", -- deep red
+	"#4f6475", -- slate blue
+	"#7f9475", -- sage green
+	"#1b1b1d", -- black
+	"#1d3557", -- deep blue
+}
 local Look = {
 	stone = { color = rgb(214, 206, 190), finish = { material = Enum.Material.Limestone } }, -- cast stone
 	base = { color = rgb(112, 108, 104), finish = { material = Enum.Material.Slate } }, -- the base course
@@ -55,6 +74,7 @@ local Look = {
 	oak = { color = rgb(190, 152, 108), finish = Build.Finish.Hardwood },
 	roof = { color = rgb(58, 60, 64), finish = { material = Enum.Material.Asphalt } },
 	blind = { color = rgb(236, 228, 210), finish = Build.Finish.Fabric, shadow = false },
+	blindRail = { color = rgb(238, 236, 230), finish = Build.Finish.Paint, shadow = false }, -- its cassette and bar
 	glass = { color = rgb(176, 196, 206), finish = Build.Finish.Glass, transparency = 0.2, reflectance = 0.2, shadow = false },
 	frosted = { color = rgb(222, 230, 234), finish = Build.Finish.Glass, transparency = 0.45, shadow = false },
 	planter = { color = rgb(34, 36, 38), finish = Build.Finish.Metal },
@@ -65,6 +85,12 @@ local Look = {
 }
 local function brick(c)
 	return { color = hex(c), finish = Build.Finish.Brick }
+end
+-- The townhomes' brick: Roblox's own brick, tinted. The shared GL_FoundationBrick variant has a red
+-- map, so tinting it turned sandstone, cream, charcoal and grey into reds (seen in Studio, 2026-12-20);
+-- the plain material shows Julie's eight colours true, one shared material for every home.
+local function townBrick(c)
+	return { color = hex(c), finish = { material = Enum.Material.Brick } }
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -140,6 +166,32 @@ local function spacedBed(parent, at, discs, plants, seed, y)
 	return b
 end
 
+-- A long border along plan points { lx, lz, radius }: overlapping mulch discs every 1.8 or so, their
+-- size eased between the points and nudged either side of the line so the edge isn't ruled; one
+-- spacedBed a stretch, so each keeps a tight no-grass box. plants: { kind, lx, lz, scale } in plan.
+local function border(parent, f, pts, plants, seed, y)
+	local r = Random.new(seed)
+	local beds = {}
+	for k = 1, #pts - 1 do
+		local a, b = pts[k], pts[k + 1]
+		local A, B = f.P(a[1], 0, a[2]), f.P(b[1], 0, b[2])
+		local n = math.max(1, math.ceil((B - A).Magnitude / 1.8))
+		local side = (B - A).Unit:Cross(Vector3.yAxis)
+		local discs = {}
+		for j = (if k == 1 then 0 else 1), n do
+			local t = j / n
+			local c = A:Lerp(B, t) + side * (if j == n and k < #pts - 1 then 0 else r:NextNumber(-0.3, 0.3))
+			table.insert(discs, { c.X, c.Z, a[3] + (b[3] - a[3]) * t + r:NextNumber(-0.2, 0.15) })
+		end
+		table.insert(beds, spacedBed(parent, Vector3.zero, discs, {}, seed + k, y))
+	end
+	for _, p in plants do
+		local at = f.P(p[2], 0, p[3])
+		Scene.place(beds[1], p[1], CFrame.new(at.X, y + 0.3, at.Z) * CFrame.Angles(0, r:NextNumber(0, math.pi * 2), 0), p[4] or 1)
+	end
+	return beds
+end
+
 -- A plain iron railing from a to b (points at its foot, level), `height` tall: top and bottom rails
 -- and bars every half stud, merged into one piece that players can't walk through.
 local function ironRail(parent, a, b, height)
@@ -162,6 +214,32 @@ end
 -- black-painted frame set into the brick, the sashes' meeting rail, mullions on a wide window, the
 -- glass, a cast-stone lintel and sill, and the blind inside. The blind is the standard's
 -- `Blind.<Room>.Window<n>` (tag HomeBlind): everyone but the home's owner sees it drawn.
+-- The shell's blind in a window (Interior Design, 2026-12-20): a fabric roller blind, fully drawn,
+-- read from outside as a real one: the cloth (Blind.<Room>.Window<n>, tagged HomeBlind, as the
+-- standard names it), the cassette at its head and the weighted bar at its foot (each
+-- BlindHeadRail / BlindBottomBar.<Room>.Window<n>, tagged HomeBlindRail with the same Room and
+-- Window, so the interior hides all three together). The cloth is one of a few neutrals, changing
+-- from home to home along a street: each home sets blindCloth before its windows are built.
+-- Face frame: +Z out of the wall; the cloth's back is at z, a little inside the glass.
+local BLINDS = { rgb(236, 228, 210), rgb(222, 218, 208), rgb(212, 202, 186), rgb(243, 241, 235) }
+local blindCloth = BLINDS[1]
+local function rollerBlind(m, f, x0, x1, y0, y1, z, room, n)
+	local id = room .. ".Window" .. n
+	local cloth = Build.box(m, "Blind." .. id, f, V(x0, y0 + 0.14, z - 0.06), V(x1, y1 - 0.3, z), { color = blindCloth, finish = Look.blind.finish, shadow = false })
+	cloth.CanCollide = false
+	cloth:AddTag("HomeBlind")
+	cloth:SetAttribute("Room", room)
+	cloth:SetAttribute("Window", n)
+	for _, r in { { "BlindHeadRail", y1 - 0.3, y1, z - 0.22, z + 0.02 }, { "BlindBottomBar", y0, y0 + 0.14, z - 0.12, z } } do
+		local p = Build.box(m, r[1] .. "." .. id, f, V(x0, r[2], r[4]), V(x1, r[3], r[5]), Look.blindRail)
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p:AddTag("HomeBlindRail")
+		p:SetAttribute("Room", room)
+		p:SetAttribute("Window", n)
+	end
+	return cloth
+end
+
 local function window(parent, f, w, hh, room, n, frosted)
 	local m = WB.model(parent, if room then "Window." .. room .. "." .. n else "Window")
 	local b, z0, z1 = 0.22, -0.45, -0.2
@@ -181,13 +259,10 @@ local function window(parent, f, w, hh, room, n, frosted)
 	end
 	Build.box(m, "Glass", f, V(-w / 2 + b, b + 0.1, -0.36), V(w / 2 - b, hh - b, -0.32), if frosted then Look.frosted else Look.glass)
 	Build.box(m, "Lintel", f, V(-w / 2 - 0.4, hh, 0), V(w / 2 + 0.4, hh + 0.8, 0.12), Look.stone)
-	Build.box(m, "Sill", f, V(-w / 2 - 0.25, -0.3, -0.5), V(w / 2 + 0.25, 0.06, 0.32), Look.stone)
+	-- a deep stone sill (Julie, 2026-12-20: "deeper, more defined window sills"), 0.62 proud
+	Build.box(m, "Sill", f, V(-w / 2 - 0.3, -0.45, -0.5), V(w / 2 + 0.3, 0.06, 0.62), Look.stone)
 	if room then -- (none in a home's common parts, such as the flats' bike room)
-		local blind = Build.box(m, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.08, 0.45, -0.86), V(w / 2 - 0.08, hh - 0.04, -0.8), Look.blind)
-		blind.CanCollide = false
-		blind:AddTag("HomeBlind")
-		blind:SetAttribute("Room", room)
-		blind:SetAttribute("Window", n)
+		rollerBlind(m, f, -w / 2 + 0.08, w / 2 - 0.08, 0.45, hh - 0.04, -0.8, room, n)
 	end
 	return m
 end
@@ -241,13 +316,65 @@ local function roomDoor(parent, f, w, hh, t, hinge)
 	return m
 end
 
+-- The back door to the terrace (Julie, 2026-12-20: "a rear door with glass panels, subject to
+-- residential privacy requirements"): a glazed door in the door colour, kept shut, its glass
+-- frosted so the kitchen stays private; a cream casing outside, jambs and head through the wall.
+-- Face frame as Pieces.door's: +Z out of the wall, the wall at z -wallT..0.
+local function backDoor(parent, f, w, hh, wallT, accent)
+	local m = WB.model(parent, "Door.Back")
+	local paint = { color = accent, finish = Build.Finish.Paint }
+	local cream = { color = Look.cream, finish = Build.Finish.Paint }
+	local function add(list, name, a, b, look) table.insert(list, Build.box(nil, name, f, a, b, look)) end
+	local trim = {}
+	add(trim, "CasingL", V(-w / 2 - 0.4, 0, 0), V(-w / 2, hh + 0.4, 0.12), cream)
+	add(trim, "CasingR", V(w / 2, 0, 0), V(w / 2 + 0.4, hh + 0.4, 0.12), cream)
+	add(trim, "CasingT", V(-w / 2, hh, 0), V(w / 2, hh + 0.4, 0.12), cream)
+	add(trim, "JambL", V(-w / 2, 0, -wallT), V(-w / 2 + 0.12, hh, 0), cream)
+	add(trim, "JambR", V(w / 2 - 0.12, 0, -wallT), V(w / 2, hh, 0), cream)
+	add(trim, "Head", V(-w / 2 + 0.12, hh - 0.12, -wallT), V(w / 2 - 0.12, hh, 0), cream)
+	Build.merge(m, "Trim", trim, true)
+	local x0, x1, zf, zb = -w / 2 + 0.2, w / 2 - 0.2, -0.3, -0.66
+	local leaf = {}
+	add(leaf, "StileL", V(x0, 0.1, zb), V(x0 + 0.45, hh - 0.2, zf), paint)
+	add(leaf, "StileR", V(x1 - 0.45, 0.1, zb), V(x1, hh - 0.2, zf), paint)
+	add(leaf, "BottomRail", V(x0 + 0.45, 0.1, zb), V(x1 - 0.45, 2.6, zf), paint)
+	add(leaf, "TopRail", V(x0 + 0.45, hh - 0.65, zb), V(x1 - 0.45, hh - 0.2, zf), paint)
+	add(leaf, "GlazingBar", V(-0.08, 2.6, zb + 0.1), V(0.08, hh - 0.65, zf - 0.1), paint)
+	Build.merge(m, "Leaf", leaf, true)
+	Build.box(m, "Glass", f, V(x0 + 0.45, 2.6, -0.5), V(x1 - 0.45, hh - 0.65, -0.46), Look.frosted)
+	Build.box(m, "Handle", f, V(x1 - 0.85, 3.4, -0.3), V(x1 - 0.7, 4.0, -0.15), Look.brass)
+	Build.box(m, "Threshold", f, V(-w / 2, 0, -wallT), V(w / 2, 0.1, 0.3), Look.brass)
+	return m
+end
+
+-- A small outdoor wall light: a black plate and a frosted lamp, its light casting no shadow.
+local function wallLight(parent, cf)
+	local m = WB.model(parent, "WallLight")
+	Build.part(m, "Plate", V(0.5, 0.9, 0.08), cf, Look.iron)
+	local p = Build.part(m, "Lamp", V(0.34, 0.6, 0.34), cf * CFrame.new(0, 0, 0.25), { color = rgb(255, 232, 196), finish = { material = Enum.Material.Neon }, collide = false, shadow = false })
+	local l = Instance.new("PointLight")
+	l.Color, l.Brightness, l.Range, l.Shadows = rgb(255, 214, 160), 0.6, 12, false
+	l.Parent = p
+	return m
+end
+
 ----------------------------------------------------------------------------------------------------
 -- TH-1, the townhome: 19 x 32, three storeys
 ----------------------------------------------------------------------------------------------------
 -- Refined 2026-12-19 for the stair standard (plan section 2): the stair is a U across the middle,
--- 19 risers a storey (0.579) on goings of 1.0, between partitions at lz 14.0-14.4 and 21.8-22.2.
--- Each flight is 3.6 wide (3.0 between its handrails). Julie grew the home to 19 x 32 (2026-12-19,
--- evening) to restore the en-suite, so the front rooms are 17 x 13 and the back rooms 17 x 8.8.
+-- 19 risers a storey (0.579) on goings of 1.0. Julie grew the home to 19 x 32 (2026-12-19, evening)
+-- to restore the en-suite.
+-- Scale review (Julie, 2026-12-20: interior doorways 3-3.5 clear, front entrances about 4 x 7-8, halls
+-- about 4, stairs 4-5): each flight is now 4.2 wide (3.6 before), between partitions at lz 12.8-13.2
+-- and 21.8-22.2, so the front rooms are 17 x 11.8 (13 before) and the back rooms stay 17 x 8.8.
+-- Every room door is 3.6 (3.2 clear past its jambs and open leaf), its 0.4 casings clear of the walls
+-- beside it; the WC's and en-suite's are 3.4 (3.0 clear; 2.6 before), as a 3.6 door's casings would run
+-- into their walls. The front door is 4.2 x 7.8 and the back door 3.8 x 7.8 (3.6 x 7.4 before), and
+-- the hall stays 4 wide. Interior Design's check of the furniture (2026-12-20): the front door sits at
+-- lx 2.7-6.9, so its area (0.5 a side) clears the sofa's place, with the windows above it moved to
+-- match; the WC runs on under flight B to lx 12.6 (5.3 long before), so the toilet faces its door with
+-- the door's 4-deep area clear (the toilet could not fit in 5.3 behind a door opening in, and a door
+-- opening out would stand across the hall or the stair's foot).
 --   Ground: living room (front), hall, WC under the stair, kitchen and dining (back), back door to
 --   a raised terrace level with the kitchen floor.
 --   First: Bedroom 2 (front), hall, bathroom with laundry (back).
@@ -259,27 +386,32 @@ local TH = {
 	F = { 2.4, 13.4, 24.4 }, -- the storeys' floor tops (11 apart; a stoop up to the first)
 	SLAB = 0.6, BOARD = 0.1, -- the floor slabs (their underside is the ceiling) and the oak on them
 	ROOF = 35.4, PARAPET = 38.4,
-	FP = { 14.0, 14.4 }, BP = { 21.8, 22.2 }, -- the partitions in front of and behind the stair
-	SPINE = { 18.0, 18.2 }, -- between the stair's two flights (each 3.6 wide)
-	-- the main bedroom's en-suite, a shower room inside lx 1-7.4 x lz 1-9.4 (partitions 0.4 beyond),
-	-- its door in its back wall beside the landing door
-	ENSUITE = { 1.0, 1.0, 7.4, 9.4, door = { 1.8, 4.8 } },
-	WCDOOR = 3.0, -- the WC is 3.6 across, so its door is narrower
+	FP = { 12.8, 13.2 }, BP = { 21.8, 22.2 }, -- the partitions in front of and behind the stair
+	SPINE = { 17.4, 17.6 }, -- between the stair's two flights (each 4.2 wide)
+	-- the main bedroom's en-suite, a shower room inside lx 1-7.4 x lz 1-8.6 (partitions 0.4 beyond),
+	-- its door in its back wall beside the landing door; the landing door's leaf, open, stops 0.5
+	-- short of that wall
+	ENSUITE = { 1.0, 1.0, 7.4, 8.6, door = { 1.4, 4.8 } },
+	WCDOOR = 3.4, -- the WC under flight B is 4.2 across: its casings fill it exactly
+	WCEND = 12.6, -- the WC's end wall (lx 12.6-12.8), where flight B's underside is about 6.0 up
 	HALL = 5, -- the hall is lx 1-5; flight A starts at lx 5
 	LANDING = 14, -- the half landing, lx 14-18
 	RISE = 11 / 19,
-	DOOR = { w = 3.6, h = 7.4 }, -- the front and back doors
+	DOOR = { w = 4.2, h = 7.8 }, -- the front door (3.96 between the jambs)
+	-- the glazed back door: 3.8 (3.56 between the jambs), leaving its area (0.5 each side) a 2.4 planter place on
+	-- its right and a bench, side table and planter on its left (Interior Design's terrace places)
+	BACKDOOR = { w = 3.8, h = 7.8 },
 	ROOMDOOR = { w = 3.6, h = 7.6 }, -- Stairs.STD's doorway
 }
 -- Each storey's openings in the front and back walls: windows { lx0, lx1, sill, head (above the
 -- floor), room, n } and the doors { lx0, lx1 }. Upper windows line up over the door and window below.
 TH.FRONT = {
-	{ door = { 3.3, 6.9 }, { 10.2, 17.6, 2.4, 8.4, "Living", 1 } },
-	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom2", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom2", 2 } },
-	{ { 2.8, 7.4, 2.6, 8.6, "EnSuite", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bedroom1", 1 } },
+	{ door = { 2.7, 6.9 }, { 10.2, 17.6, 2.4, 8.4, "Living", 1 } },
+	{ { 2.5, 7.1, 2.6, 8.6, "Bedroom2", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom2", 2 } },
+	{ { 2.5, 7.1, 2.6, 8.6, "EnSuite", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bedroom1", 1 } },
 }
 TH.BACK = {
-	{ door = { 12.1, 15.7 }, { 2.8, 7.4, 3.8, 8.6, "Kitchen", 1 } }, -- the sill clears the kitchen counter
+	{ door = { 12.0, 15.8 }, { 2.8, 7.4, 3.8, 8.6, "Kitchen", 1 } }, -- the sill clears the kitchen counter
 	{ { 2.8, 7.4, 2.6, 8.6, "Bathroom", 1, frosted = true }, { 11.6, 16.2, 2.6, 8.6, "Bathroom", 2, frosted = true } },
 	{ { 2.8, 7.4, 2.6, 8.6, "Bedroom3", 1 }, { 11.6, 16.2, 2.6, 8.6, "Bedroom3", 2 } },
 }
@@ -299,16 +431,22 @@ local function openingsOf(list, y)
 	return ops
 end
 
-local function townhome(parent, row, i)
+local function townhome(parent, row, i, n)
 	local number = if row == "north" then i else 8 + i
 	local id = string.format("LindenCourt%02d", number)
 	local h = frameOf(TH.ROWS[row](i))
 	local W, D, F, BR, IN = TH.W, TH.D, TH.F, TH.BRICK, TH.INNER
 	local FP, BP, SP = TH.FP, TH.BP, TH.SPINE
 	local look = (i - 1 + (if row == "north" then 0 else 3)) % #BRICK + 1 -- as picture 30 colours them
-	local B = brick(BRICK[look])
+	local B = townBrick(BRICK[look])
 	local accent = hex(DOOR[look])
 	local function ceil(s) return (if s < 3 then F[s + 1] else TH.ROOF) - TH.SLAB end
+	blindCloth = BLINDS[(number - 1) % #BLINDS + 1]
+	-- the row's open ends, with n of its homes built (8 when it's whole): the north row's lx W side
+	-- meets home i + 1, the south row's meets home i - 1
+	n = n or 8
+	local leftOpen = if row == "north" then i == 1 else i == n
+	local rightOpen = if row == "north" then i == n else i == 1
 
 	local m = WB.model(parent, id, {
 		HomeId = id, Plan = "TH1", Mirrored = false, Address = number .. " Linden Court",
@@ -339,16 +477,40 @@ local function townhome(parent, row, i)
 	end
 	h.rect(shell, "PartyWall", 0, BR, BR, D - BR, F[1] - 0.1, TH.PARAPET, B)
 	h.rect(shell, "PartyWall", W - BR, BR, W, D - BR, F[1] - 0.1, TH.PARAPET, B)
-	-- cast stone: a string course over the ground floor, the cornice, and the parapet's coping
+	-- cast stone: a string course over the ground floor; under the parapet a stepped cornice (Julie,
+	-- 2026-12-20: "a slightly more pronounced roof cornice"): a frieze, a bed moulding and the corona
+	-- standing 0.95 proud, front and back, returned round a row's open ends; the parapet's coping.
+	-- Brick detailing in the wall's own brick: a corbelled band under the frieze and a band at the top
+	-- floor's level, each a little proud.
+	local P = TH.PARAPET
+	local tiers = {
+		{ "CorbelBand", 0.14, P - 2.45, P - 2.05, B },
+		{ "Frieze", 0.18, P - 1.95, P - 1.0, Look.stone },
+		{ "CorniceBed", 0.5, P - 1.0, P - 0.65, Look.stone },
+		{ "Cornice", 0.95, P - 0.65, P, Look.stone },
+	}
+	local openEnds = {}
+	if leftOpen then table.insert(openEnds, 0) end
+	if rightOpen then table.insert(openEnds, W) end
+	for _, t in tiers do
+		h.rect(shell, t[1], 0, -t[2], W, 0, t[3], t[4], t[5])
+		h.rect(shell, t[1], 0, D, W, D + t[2], t[3], t[4], t[5])
+		for _, e in openEnds do
+			local a, b = if e == 0 then -t[2] else W, if e == 0 then 0 else W + t[2]
+			h.rect(shell, t[1], a, -t[2], b, D + t[2], t[3], t[4], t[5])
+		end
+	end
 	for _, at in { { -0.15, 0 }, { D, D + 0.15 } } do
 		h.rect(shell, "StringCourse", 0, at[1], W, at[2], F[2] - 0.55, F[2] - 0.05, Look.stone)
+		h.rect(shell, "BrickBand", 0, at[1] + 0.03, W, at[2] - 0.03, F[3] - 0.45, F[3] - 0.05, B)
 	end
-	h.rect(shell, "Cornice", 0, -0.45, W, 0, TH.PARAPET - 0.9, TH.PARAPET, Look.stone)
-	h.rect(shell, "Cornice", 0, D, W, D + 0.45, TH.PARAPET - 0.9, TH.PARAPET, Look.stone)
-	h.rect(shell, "Coping", 0, -0.5, W, BR + 0.1, TH.PARAPET, TH.PARAPET + 0.25, Look.stone)
-	h.rect(shell, "Coping", 0, D - BR - 0.1, W, D + 0.5, TH.PARAPET, TH.PARAPET + 0.25, Look.stone)
+	h.rect(shell, "Coping", 0, -1.05, W, BR + 0.1, P, P + 0.25, Look.stone)
+	h.rect(shell, "Coping", 0, D - BR - 0.1, W, D + 1.05, P, P + 0.25, Look.stone)
 	h.rect(shell, "Coping", 0, BR + 0.1, BR + 0.1, D - BR - 0.1, TH.PARAPET, TH.PARAPET + 0.25, Look.stone)
 	h.rect(shell, "Coping", W - BR - 0.1, BR + 0.1, W, D - BR - 0.1, TH.PARAPET, TH.PARAPET + 0.25, Look.stone)
+	for _, e in openEnds do -- over the cornice's return
+		h.rect(shell, "Coping", if e == 0 then -1.05 else W, -1.05, if e == 0 then 0 else W + 1.05, D + 1.05, P, P + 0.25, Look.stone)
+	end
 	-- the roof: its slab (the top floor's ceiling) and a flat covering behind the parapet
 	h.rect(shell, "RoofSlab", BR, BR, W - BR, D - BR, TH.ROOF - TH.SLAB, TH.ROOF, Look.ceiling)
 	h.rect(shell, "Roof", BR, BR, W - BR, D - BR, TH.ROOF, TH.ROOF + 0.1, Look.roof)
@@ -389,14 +551,18 @@ local function townhome(parent, row, i)
 	local front = shutDoor(shell, fd, TH.DOOR.w, TH.DOOR.h, IN, accent, "Door.Front")
 	if front then front:AddTag("HomeDoor") end
 	local bx = (TH.BACK[1].door[1] + TH.BACK[1].door[2]) / 2
-	shutDoor(shell, h.face(bx, D, h.back, F[1]), TH.DOOR.w, TH.DOOR.h, IN, accent, "Door.Back")
+	local bd = h.face(bx, D, h.back, F[1])
+	backDoor(shell, bd, TH.BACKDOOR.w, TH.BACKDOOR.h, IN, accent)
 	-- the front door's stone hood on two brackets, the house number and a lantern
-	Build.box(shell, "DoorHood", fd, V(-3.1, 8.45, 0), V(3.1, 8.8, 1.3), Look.stone)
-	for _, x in { -2.9, 2.9 } do
-		Build.box(shell, "HoodBracket", fd, V(x - 0.15, 7.5, 0), V(x + 0.15, 8.45, 1.1), Look.stone)
+	local hood = TH.DOOR.h + 1.05
+	Build.box(shell, "DoorHood", fd, V(-3.4, hood, 0), V(3.4, hood + 0.35, 1.3), Look.stone)
+	for _, x in { -3.2, 3.2 } do
+		Build.box(shell, "HoodBracket", fd, V(x - 0.15, hood - 0.95, 0), V(x + 0.15, hood, 1.1), Look.stone)
 	end
-	Home.number(shell, fd, 3.7, 6.4, tostring(number), 0.02)
-	Scene.place(shell, "Lantern", fd * CFrame.new(-3.75, 6.6, 0.5))
+	Home.number(shell, fd, 4.0, 6.8, tostring(number), 0.02)
+	Scene.place(shell, "Lantern", fd * CFrame.new(-4.05, 6.9, 0.5))
+	-- at the back, a small wall light beside the back door (Julie, 2026-12-20), casting no shadow
+	wallLight(shell, bd * CFrame.new(TH.BACKDOOR.w / 2 + 0.8, 6.6, 0.08))
 
 	-- the partitions: on the ground floor only round the stair and the WC (the hall is open to the
 	-- living room and the kitchen); above, the hall's walls with a door to each room
@@ -408,16 +574,16 @@ local function townhome(parent, row, i)
 			h.rect(inner, "Partition", TH.HALL - 0.1, FP[1], W - IN, FP[2], y, cy, Look.plaster)
 			h.rect(inner, "Partition", TH.HALL, BP[1], W - IN, BP[2], y, cy, Look.plaster)
 		else
-			local door = { { 1.2, 1.2 + RD.w, y, y + RD.h } }
+			local door = { { 1.4, 1.4 + RD.w, y, y + RD.h } }
 			wall(h, inner, "Partition", "x", IN, W - IN, FP[1], FP[2], y, cy, door, Look.plaster)
 			wall(h, inner, "Partition", "x", IN, W - IN, BP[1], BP[2], y, cy, door, Look.plaster)
-			local dx = 1.2 + RD.w / 2
+			local dx = 1.4 + RD.w / 2
 			roomDoor(inner, h.face(dx, FP[1], h.front, y), RD.w, RD.h, FP[2] - FP[1], -1)
 			roomDoor(inner, h.face(dx, BP[2], h.back, y), RD.w, RD.h, BP[2] - BP[1], 1)
 		end
 	end
 	-- the WC under flight B: its wall to the hall, with a door, and its end wall under the flight
-	local wcDoor = { FP[2] + 0.1, FP[2] + 0.1 + TH.WCDOOR }
+	local wcDoor = { FP[2] + 0.4, FP[2] + 0.4 + TH.WCDOOR }
 	wall(h, inner, "Partition", "z", FP[2], SP[1], TH.HALL - 0.1, TH.HALL + 0.1, F[1], ceil(1), { { wcDoor[1], wcDoor[2], F[1], F[1] + RD.h } }, Look.plaster)
 	roomDoor(inner, h.face(TH.HALL + 0.1, (wcDoor[1] + wcDoor[2]) / 2, h.right, F[1]), TH.WCDOOR, RD.h, 0.2, 1)
 	-- the main bedroom's en-suite: its side wall to the bedroom, and its back wall with a door that
@@ -449,7 +615,7 @@ local function townhome(parent, row, i)
 			risers = 9, rise = TH.RISE, going = 1.0, sides = { "wall", "wall" }, under = "open",
 		})
 		if s == 1 then -- the WC's end wall, up to the flight's underside
-			h.rect(stair, "WCEndWall", 10.4, FP[2], 10.6, SP[1], F[1], Bf.underside(h.X(10.5)), Look.plaster)
+			h.rect(stair, "WCEndWall", TH.WCEND, FP[2], TH.WCEND + 0.2, SP[1], F[1], Bf.underside(h.X(TH.WCEND + 0.1)), Look.plaster)
 		end
 	end
 	h.rect(stair, "Spine", TH.HALL, SP[1], TH.LANDING, SP[2], F[1], ceil(3), Look.plaster)
@@ -460,7 +626,7 @@ local function townhome(parent, row, i)
 
 	-- outside, the front: the stoop, the railed front garden, window boxes
 	local yard = WB.model(m, "Garden")
-	local sL, sR = fx - 2.4, fx + 2.4
+	local sL, sR = fx - 2.8, fx + 2.8 -- 5.6 wide for the 4.2 door: 5.3 between the rails
 	for k = 1, 4 do -- four steps of 0.6 on goings of 1.0, the last the platform at the door
 		h.rect(yard, "Step", sL, -(4.4 - (k - 1)), sR, -0.1, (k - 1) * 0.6, k * 0.6, Look.stone)
 	end
@@ -490,11 +656,11 @@ local function townhome(parent, row, i)
 	-- a spaced bed under the living room window, no tree: the library's dogwood (19 wide at the bed's
 	-- scale) filled the 5-deep garden, hid the door and the window and reached into the brick. Grass
 	-- either side of a salvia, 7,000 triangles (a full WB.bed here was 28,000)
-	spacedBed(yard, h.P(sR + 5.9, 0, -2.4), { { -3.2, 0, 1.4 }, { 0, 0, 1.6 }, { 3.2, 0, 1.4 } },
+	spacedBed(yard, h.P(sR + 5.8, 0, -2.4), { { -3.2, 0, 1.4 }, { 0, 0, 1.6 }, { 3.2, 0, 1.4 } },
 		{ { "ParkGrassLow", -3.4, 0, 1.0 }, { "ParkSalvia", 0, 0, 1.0 }, { "ParkGrassLow", 3.4, 0, 1.0 } }, number * 17, 0.02)
 	-- low boxwoods along the garden's sides (its right side always; the row's first home its left too)
 	local sides = { W - 0.6 }
-	if (row == "north" and i == 1) or (row == "south" and i == 8) then table.insert(sides, 0.6) end
+	if leftOpen then table.insert(sides, 0.6) end
 	for _, lx in sides do
 		for _, lz in { -3.9, -2.4, -0.9 } do
 			Scene.place(yard, "Boxwood", CFrame.new(h.P(lx, 0.3, lz)) * CFrame.Angles(0, number + lz, 0), 1.0)
@@ -505,38 +671,57 @@ local function townhome(parent, row, i)
 		for k, o in ipairs(TH.FRONT[s]) do
 			local f = h.face((o[1] + o[2]) / 2, 0, h.front, F[s] + o[3])
 			local w = o[2] - o[1]
-			Build.box(yard, "WindowBox", f, V(-w / 2, -1.3, 0.34), V(w / 2, -0.32, 1.2), Look.planter)
+			-- (hung under the deeper sill)
+			Build.box(yard, "WindowBox", f, V(-w / 2, -1.45, 0.66), V(w / 2, -0.47, 1.5), Look.planter)
 			for _, x in { -w / 2 + 0.6, w / 2 - 0.6 } do
-				Build.box(yard, "BoxBracket", f, V(x - 0.05, -1.9, 0), V(x + 0.05, -1.3, 0.9), Look.iron)
+				Build.box(yard, "BoxBracket", f, V(x - 0.05, -2.05, 0), V(x + 0.05, -1.45, 1.2), Look.iron)
 			end
 			local r = Random.new(number * 31 + s * 7 + k)
 			for p = 0, 2 do
 				local kind = ({ "ParkAlyssum", "ParkPhlox", "ParkCatmint" })[(p + s + k) % 3 + 1]
-				local cf = f * CFrame.new(-w / 2 + 0.8 + p * (w - 1.6) / 2, -0.32, 0.77)
+				local cf = f * CFrame.new(-w / 2 + 0.8 + p * (w - 1.6) / 2, -0.47, 1.08)
 				Scene.place(yard, kind, CFrame.new(cf.Position) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), if kind == "ParkAlyssum" then 1.3 else 0.85)
 			end
 		end
 	end
 
-	-- outside, the back: a terrace level with the kitchen floor, walled to the street or the park,
-	-- with a privacy wall each side and a planter; the back door opens onto it
+	-- outside, the back: a terrace level with the kitchen floor, walled to the street or the park.
+	-- The lot ends 4 behind the home (Market Street's sidewalk; the Linear Park), so the terrace gains
+	-- its room inside (Julie, 2026-12-20): the planter sits on the parapet, leaving the whole paving
+	-- (W x 3.6) clear for the owner's own outdoor furniture, which is bought, never built in (its
+	-- places are in the plan data). A privacy divider between neighbours: a brick base and piers with
+	-- a dark slatted screen, 6 above the paving, on the party line. Each home builds the one on its
+	-- right; at the row's ends they stand inside the lot. So a mid-row terrace's paving is clear from
+	-- lx 0.2 to 18.8 (0.4 to 18.8 or 0.2 to 18.6 at the ends), 3.6 deep.
 	local terrace = WB.model(m, "Terrace")
 	local T0, T1 = D, D + 4 -- the strip behind the home
-	h.rect(terrace, "TerraceWall", 0, T0, W, T1, 0, F[1] - 0.1, B)
-	h.rect(terrace, "Paving", 0.4, T0, W - 0.4, T1 - 0.4, F[1] - 0.1, F[1], WB.Look.pavers)
-	h.rect(terrace, "Parapet", 0, T1 - 0.4, W, T1, F[1] - 0.1, F[1] + 1.2, B)
-	h.rect(terrace, "Coping", 0, T1 - 0.5, W, T1 + 0.1, F[1] + 1.2, F[1] + 1.4, Look.stone)
-	ironRail(terrace, h.P(0.4, F[1] + 1.4, T1 - 0.2), h.P(W - 0.4, F[1] + 1.4, T1 - 0.2), rail - 1.4)
-	for _, x in { 0, W - 0.4 } do
-		h.rect(terrace, "PrivacyWall", x, T0, x + 0.4, T1 - 0.5, F[1] - 0.1, F[1] + 2.7, B)
-		h.rect(terrace, "Coping", x, T0, x + 0.4, T1 - 0.5, F[1] + 2.7, F[1] + 2.9, Look.stone) -- flush: the neighbour's meets it
-	end
-	h.rect(terrace, "Planter", 1.0, T1 - 1.6, 9.5, T1 - 0.4, F[1], F[1] + 1.0, Look.planter)
+	local tf = F[1] -- the terrace floor, level with the kitchen's
+	h.rect(terrace, "TerraceWall", 0, T0, W, T1, 0, tf - 0.1, B)
+	h.rect(terrace, "Paving", 0, T0, W, T1 - 0.4, tf - 0.1, tf, WB.Look.pavers)
+	h.rect(terrace, "Parapet", 0, T1 - 0.4, W, T1, tf - 0.1, tf + 1.2, B)
+	h.rect(terrace, "Coping", 0, T1 - 0.85, W, T1 + 0.1, tf + 1.2, tf + 1.4, Look.stone)
+	ironRail(terrace, h.P(0.4, tf + 1.4, T1 - 0.05), h.P(W - 0.4, tf + 1.4, T1 - 0.05), rail - 1.4)
+	h.rect(terrace, "Planter", 1.0, T1 - 0.8, 9.5, T1 - 0.2, tf + 1.4, tf + 2.0, Look.planter)
 	local r = Random.new(number * 13)
 	for p = 0, 3 do
 		-- one boxwood and three of the lighter grass (7,500 triangles; it was 15,000)
 		local kind = ({ "Boxwood", "ParkGrassLow", "ParkGrassLow", "ParkGrassLow" })[(p + number) % 4 + 1]
-		Scene.place(terrace, kind, CFrame.new(h.P(2.0 + p * 2.2, F[1] + 1.0, T1 - 1.0)) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), 0.9)
+		Scene.place(terrace, kind, CFrame.new(h.P(2.0 + p * 2.2, tf + 2.0, T1 - 0.5)) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), 0.75)
+	end
+	local dividers = { if rightOpen then W - 0.2 else W }
+	if leftOpen then table.insert(dividers, 0.2) end
+	local timber = { color = rgb(58, 46, 38), finish = Build.Finish.Hardwood }
+	for _, x in dividers do
+		h.rect(terrace, "DividerBase", x - 0.2, T0, x + 0.2, T1 - 0.4, tf, tf + 1.2, B)
+		h.rect(terrace, "DividerCoping", x - 0.25, T0, x + 0.25, T1 - 0.4, tf + 1.2, tf + 1.35, Look.stone)
+		h.rect(terrace, "DividerPier", x - 0.25, T1 - 1.1, x + 0.25, T1 - 0.4, tf + 1.35, tf + 6.0, B)
+		local slats = {}
+		for k = 0, 7 do
+			local y = tf + 1.55 + k * 0.56
+			table.insert(slats, h.rect(nil, "Slat", x - 0.08, T0 + 0.05, x + 0.08, T1 - 1.1, y, y + 0.42, timber))
+		end
+		table.insert(slats, h.rect(nil, "Post", x - 0.12, T0 + 0.05, x + 0.12, T0 + 0.35, tf + 1.35, tf + 6.0, timber))
+		Build.merge(terrace, "DividerScreen", slats, true)
 	end
 	return m
 end
@@ -1165,9 +1350,13 @@ local AP = {
 	BAND = { 11.6, 12.3 }, -- the stone band over the ground storey
 	SLAB = 0.6, BOARD = 0.1,
 	RISE = 11.6 / 20,
-	DOOR = { w = 3.6, h = 7.6 }, -- a flat's front door, in the wall to the core
-	ENTRY = { 16.9, 20.5 }, -- where it stands along that wall (plan z)
-	ROOMDOOR = { w = 3.0, h = 7.6 },
+	-- the scale review (Julie, 2026-12-20): front doors about 4 x 7-8, room doors 3-3.5 clear, stairs
+	-- 4-5 wide (each core flight is 4.4; it was 3.6)
+	DOOR = { w = 4.2, h = 7.8 }, -- a flat's front door, in the wall to the core (3.96 between the jambs)
+	ENTRY = { 16.6, 20.8 }, -- where it stands along that wall (plan z)
+	ROOMDOOR = { w = 3.6, h = 7.6 }, -- 3.2 clear past the jambs and the open leaf (3.0 before)
+	CLOSET = 3.2, -- the laundry closet's cased opening (no leaf: 2.96 clear), its casings the closet's width
+	STAIR = { B = { 41.8, 46.2 }, SPINE = { 46.2, 46.6 }, A = { 46.6, 51 } }, -- the core's flights (plan x)
 	BALCONY = { 8, 30, 6 }, -- plan x 8-30, 6 deep (the upper flats)
 	TERRACE = { 2, 30, 6 }, -- A1's
 	ORIGIN = { x0 = -388, z0 = -985, sx = 1, sz = -1 },
@@ -1273,11 +1462,7 @@ local function glazedDoor(parent, f, w, hh, room, n)
 	for _, x in { -0.4, 0.4 } do
 		Build.box(m, "Handle", f, V(x - 0.06, 3.3, -0.2), V(x + 0.06, 4.4, -0.08), Look.brass)
 	end
-	local blind = Build.box(m, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.08, 0.45, -0.86), V(w / 2 - 0.08, hh - 0.04, -0.8), Look.blind)
-	blind.CanCollide = false
-	blind:AddTag("HomeBlind")
-	blind:SetAttribute("Room", room)
-	blind:SetAttribute("Window", n)
+	rollerBlind(m, f, -w / 2 + 0.08, w / 2 - 0.08, 0.45, hh - 0.04, -0.8, room, n)
 	return m
 end
 
@@ -1319,6 +1504,7 @@ end
 -- doors, and its balcony (A1: the terrace). The brick outside is the block's (apExterior).
 local function apFlat(parent, id, s, side)
 	local hf = apFrame(side)
+	blindCloth = BLINDS[(s * 2 + side) % #BLINDS + 1]
 	local F, y, cy = AP.F, AP.F[s], apCeil(s)
 	local IN, BR = AP.INNER, AP.BRICK
 	local m = WB.model(parent, "LindenApartments" .. id, {
@@ -1359,24 +1545,26 @@ local function apFlat(parent, id, s, side)
 	local fd = hf.face(37, (AP.ENTRY[1] + AP.ENTRY[2]) / 2, hf.right, y)
 	local door = shutDoor(shell, fd, AP.DOOR.w, AP.DOOR.h, 1.0, hex(AP.FLATDOOR), "Door.Front")
 	if door then door:AddTag("HomeDoor") end
-	Home.number(shell, fd, if side == 1 then 3.4 else -3.4, 5.6, id, 0.02)
+	Home.number(shell, fd, if side == 1 then 3.7 else -3.7, 5.6, id, 0.02)
 
-	-- the partitions (plaster, floor to ceiling) and the room doors, standing open
+	-- the partitions (plaster, floor to ceiling) and the room doors, standing open. The hall is 5.4
+	-- deep. Behind it: the laundry closet (4.0 x 4.2), the bathroom (its way in 4.4 wide: 3.8 before, too
+	-- narrow for a 3.6 door with its casings) and Bedroom 2 (12.4 x 14.2; 13 before).
 	local P = WB.model(m, "Partitions")
 	local RD = AP.ROOMDOOR
-	local function dop(a) return { a, a + RD.w, y, y + RD.h } end
+	local function dop(a, w) return { a, a + (w or RD.w), y, y + RD.h } end
 	wall(hf, P, "Partition", "x", IN, 24, 15.6, 16.0, y, cy, nil, Look.plaster) -- living / Bedroom 1 and the hall
 	wall(hf, P, "Partition", "z", 16.0, AP.D - IN, 14.0, 14.4, y, cy, { dop(16.9) }, Look.plaster) -- Bedroom 1
-	wall(hf, P, "Partition", "x", 14.4, 36, 21.4, 21.8, y, cy, { dop(15.0), dop(19.2), dop(23.6) }, Look.plaster) -- the hall's back
+	wall(hf, P, "Partition", "x", 14.4, 36, 21.4, 21.8, y, cy, { dop(14.8, AP.CLOSET), dop(19.2), dop(24.0) }, Look.plaster) -- the hall's back
 	wall(hf, P, "Partition", "z", 21.8, 26.4, 18.4, 18.8, y, cy, nil, Look.plaster) -- the laundry closet's side
 	wall(hf, P, "Partition", "x", 14.4, 18.4, 26.0, 26.4, y, cy, nil, Look.plaster) -- and its back
-	wall(hf, P, "Partition", "z", 21.8, AP.D - IN, 22.6, 23.0, y, cy, nil, Look.plaster) -- bathroom / Bedroom 2
+	wall(hf, P, "Partition", "z", 21.8, AP.D - IN, 23.2, 23.6, y, cy, nil, Look.plaster) -- bathroom / Bedroom 2
 	local f1 = hf.face(14.0, 16.9 + RD.w / 2, -hf.right, y)
 	roomDoor(P, f1, RD.w, RD.h, 0.4, hingeTowards(f1, hf.front)) -- Bedroom 1
-	roomDoor(P, hf.face(15.0 + RD.w / 2, 21.8, hf.back, y), RD.w, RD.h, 0.4, nil) -- the laundry closet: a cased opening
+	roomDoor(P, hf.face(14.8 + AP.CLOSET / 2, 21.8, hf.back, y), AP.CLOSET, RD.h, 0.4, nil) -- the laundry closet: a cased opening
 	local f2 = hf.face(19.2 + RD.w / 2, 21.8, hf.back, y)
 	roomDoor(P, f2, RD.w, RD.h, 0.4, hingeTowards(f2, hf.right)) -- the bathroom
-	local f3 = hf.face(23.6 + RD.w / 2, 21.8, hf.back, y)
+	local f3 = hf.face(24.0 + RD.w / 2, 21.8, hf.back, y)
 	roomDoor(P, f3, RD.w, RD.h, 0.4, hingeTowards(f3, -hf.right)) -- Bedroom 2
 
 	if s > 1 then
@@ -1419,14 +1607,24 @@ local function apExterior(parent, hb)
 			wall(hf, ext, "Brick", "x", 0, 37, D - BR, D, y0, y1, apOpenings(AP.BACK, F[s]), B)
 			wall(hf, ext, "Brick", "z", BR, D - BR, 0, BR, y0, y1, apOpenings(AP.END, F[s]), B)
 		end
-		-- the band (through the brick, a little proud) and the parapet's coping
+		-- the band (through the brick, a little proud), and at the top a subtle stone cornice (Julie,
+		-- 2026-12-20: "a subtle roof cap or cornice"): a fascia band 0.2 proud and a cap 0.45 proud,
+		-- round the front, back and end; the coping over it
 		local p = 0.15
 		hf.rect(ext, "Band", -p, -p, 37, BR, AP.BAND[1], AP.BAND[2], Look.stone)
 		hf.rect(ext, "Band", -p, D - BR, 37, D + p, AP.BAND[1], AP.BAND[2], Look.stone)
 		hf.rect(ext, "Band", -p, BR, BR, D - BR, AP.BAND[1], AP.BAND[2], Look.stone)
-		hf.rect(ext, "Coping", -p, -p, 37, BR + p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
-		hf.rect(ext, "Coping", -p, D - BR - p, 37, D + p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
-		hf.rect(ext, "Coping", -p, BR + p, BR + p, D - BR - p, AP.PARAPET, AP.PARAPET + 0.35, Look.stone)
+		local P = AP.PARAPET
+		for _, t in { { "CorniceBand", 0.2, P - 1.35, P - 0.55 }, { "Cornice", 0.45, P - 0.55, P } } do
+			local c = t[2]
+			hf.rect(ext, t[1], -c, -c, 37, 0, t[3], t[4], Look.stone)
+			hf.rect(ext, t[1], -c, D, 37, D + c, t[3], t[4], Look.stone)
+			hf.rect(ext, t[1], -c, 0, 0, D, t[3], t[4], Look.stone)
+		end
+		local q = 0.55
+		hf.rect(ext, "Coping", -q, -q, 37, BR + p, P, P + 0.35, Look.stone)
+		hf.rect(ext, "Coping", -q, D - BR - p, 37, D + q, P, P + 0.35, Look.stone)
+		hf.rect(ext, "Coping", -q, BR + p, BR + p, D - BR - p, P, P + 0.35, Look.stone)
 	end
 	hb.rect(ext, "RoofSlab", BR, BR, W - BR, D - BR, AP.ROOF - AP.SLAB, AP.ROOF, Look.ceiling)
 	hb.rect(ext, "Roof", BR, BR, W - BR, D - BR, AP.ROOF, AP.ROOF + 0.1, Look.roof)
@@ -1491,6 +1689,7 @@ local function apCore(parent, hb)
 	local core = WB.model(parent, "Core")
 	local F, D = AP.F, AP.D
 	local c0, c1 = AP.CORE[1], AP.CORE[2]
+	local ST = AP.STAIR -- 4.4-wide flights; the service space beside them gave up 1.6 (now 4.4 wide)
 	local y0 = F[1] - AP.BOARD
 	local ENT = { 39, 49, y0, 10.2 }
 	local TALL = { 40, 48, 14.6, 33.8 }
@@ -1587,7 +1786,7 @@ local function apCore(parent, hb)
 	end
 	do
 		local y = F[3]
-		local g0, g1, gz = hb.X(47.4), hb.X(c1), hb.Z(22.9)
+		local g0, g1, gz = hb.X(ST.A[1]), hb.X(c1), hb.Z(22.9)
 		Build.part(core, "Guard", V(math.abs(g1 - g0), rail - 0.2, 0.08), CFrame.new((g0 + g1) / 2, y + 0.1 + (rail - 0.2) / 2, gz), Stairs.Look.glass)
 		rod(core, "Handrail", V(g0, y + rail, gz), V(g1, y + rail, gz), Stairs.STD.railSize, Stairs.Look.rail)
 	end
@@ -1597,23 +1796,23 @@ local function apCore(parent, hb)
 	local stair = WB.model(core, "Stair")
 	for s = 1, 2 do
 		local _, A = Stairs.flight(stair, "FlightA" .. s, {
-			axis = "Z", dir = hb.sz, at = hb.Z(23), from = hb.X(47.4), to = hb.X(c1), y = F[s],
+			axis = "Z", dir = hb.sz, at = hb.Z(23), from = hb.X(ST.A[1]), to = hb.X(c1), y = F[s],
 			risers = 10, rise = AP.RISE, going = 1.0, sides = { "wall", "wall" }, under = if s == 1 then "closed" else "open",
 		})
-		Stairs.landing(stair, "Landing" .. s, hb.X(43.4), hb.Z(32), hb.X(c1), hb.Z(D - 1.0), A.top)
+		Stairs.landing(stair, "Landing" .. s, hb.X(ST.B[1]), hb.Z(32), hb.X(c1), hb.Z(D - 1.0), A.top)
 		Stairs.flight(stair, "FlightB" .. s, {
-			axis = "Z", dir = -hb.sz, at = hb.Z(32), from = hb.X(43.4), to = hb.X(47.0), y = A.top,
+			axis = "Z", dir = -hb.sz, at = hb.Z(32), from = hb.X(ST.B[1]), to = hb.X(ST.B[2]), y = A.top,
 			risers = 10, rise = AP.RISE, going = 1.0, sides = { "wall", "wall" }, under = if s == 1 then "closed" else "open",
 		})
 	end
-	hb.rect(stair, "Spine", 47.0, 23, 47.4, 32, F[1], apCeil(3), Look.plaster)
-	hb.rect(stair, "UnderStair", 43.4, 22.8, 47.0, 23.0, F[1], F[1] + 5.8, Look.plaster)
+	hb.rect(stair, "Spine", ST.SPINE[1], 23, ST.SPINE[2], 32, F[1], apCeil(3), Look.plaster)
+	hb.rect(stair, "UnderStair", ST.B[1], 22.8, ST.B[2], 23.0, F[1], F[1] + 5.8, Look.plaster)
 
 	-- no lift (Julie, 2026-12-19: stairs only): beside the stair, behind the lobby and the landings,
 	-- a closed service space for the risers and meters, plain walls on every floor
 	local store = WB.model(core, "ServiceSpace")
-	hb.rect(store, "Wall", c0, 23.0, 43.4, 23.4, y0, apCeil(3), Look.plaster)
-	hb.rect(store, "Wall", 43.0, 23.4, 43.4, D - 1.0, y0, apCeil(3), Look.plaster)
+	hb.rect(store, "Wall", c0, 23.0, ST.B[1], 23.4, y0, apCeil(3), Look.plaster)
+	hb.rect(store, "Wall", ST.B[1] - 0.4, 23.4, ST.B[1], D - 1.0, y0, apCeil(3), Look.plaster)
 	return core
 end
 
@@ -1643,21 +1842,27 @@ local function apGrounds(parent, hb)
 	-- lighter grass 2.5 to 3 apart with mulch between elsewhere): beside the ramp, between the
 	-- terrace, the forecourt and the bike room, in front of the bike room's glazing and of A1's terrace.
 	-- As first planted with WB.bed they came to about 400,000 triangles, twice a site's whole budget
-	for k, bx in { 36.5, 51.5 } do
-		spacedBed(g, hb.P(bx, 0, -12), { { 0, -3.5, 2.2 }, { 0, 0, 2.4 }, { 0, 3.5, 2.2 } }, {
-			{ "ParkAlyssum", 0, -3.6, 1.5 }, { "ParkGrassLow", 1.0, -1.8, 1.0 }, { "ParkSalvia", 0, 0, 1.1 },
-			{ "ParkGrassLow", -1.0, 1.8, 1.0 }, { "ParkAlyssum", 0, 3.6, 1.5 },
-		}, 700 + k, 0.25)
-	end
-	for k, bx in { 32, 56 } do
-		spacedBed(g, hb.P(bx, 0, -3), { { 0, -1, 1.7 }, { 0, 1.2, 1.6 } }, { { "Boxwood", 0, -1, 1.0 }, { "ParkGrassLow", 0, 1.3, 1.0 } }, 702 + k, 0.25)
-	end
-	local grass = {}
-	for k = 0, 8 do table.insert(grass, { "ParkGrassLow", -11.2 + k * 2.8, 0, 1.0 }) end
-	spacedBed(g, hb.P(72, 0, -3), { { -10, 0, 2.4 }, { -5, 0, 2.6 }, { 0, 0, 2.6 }, { 5, 0, 2.6 }, { 10, 0, 2.4 } }, grass, 705, 0.25)
-	grass = {}
-	for k = 0, 7 do table.insert(grass, { "ParkGrassLow", -9.8 + k * 2.8, 0, 1.0 }) end
-	spacedBed(g, hb.P(16, 0, -8), { { -9, 0, 1.8 }, { -3, 0, 2.0 }, { 3, 0, 2.0 }, { 9, 0, 1.8 } }, grass, 706, 0.25)
+	-- two long borders (Julie, 2026-12-20: "longer, natural borders instead of isolated islands"),
+	-- one each side of the entrance: beside the ramp, round the forecourt's corner and along the
+	-- front, joining what were six beds. The same plants and one more grass (about 1,500 triangles)
+	-- (Block A's planting was 121,270), staggered front and back of the border's line
+	local grassW = {}
+	for k = 0, 8 do table.insert(grassW, { "ParkGrassLow", 4.6 + k * 2.75, -8.2 + (if k % 2 == 0 then 0.6 else -0.5), 1.0 }) end
+	for _, p in {
+		{ "Boxwood", 31.4, -6.2, 1.0 }, { "ParkGrassLow", 32.2, -2.0, 1.0 }, { "ParkGrassLow", 34.2, -8.7, 1.0 },
+		{ "ParkAlyssum", 36.6, -10.2, 1.5 }, { "ParkGrassLow", 37.4, -12.0, 1.0 }, { "ParkSalvia", 36.4, -13.6, 1.1 },
+		{ "ParkAlyssum", 36.8, -15.3, 1.5 },
+	} do table.insert(grassW, p) end
+	border(g, hb, { { 3.6, -8.4, 1.7 }, { 12, -8.3, 2.0 }, { 21, -8.1, 1.95 }, { 29.5, -7.9, 1.9 }, { 33.2, -8.8, 1.8 }, { 36.5, -11.0, 2.1 }, { 36.6, -15.6, 2.0 } }, grassW, 706, 0.25)
+	border(g, hb, { { 31.4, -7.4, 1.5 }, { 32.0, -1.6, 1.55 } }, {}, 707, 0.25) -- the arm up to the wall, by the forecourt
+	local grassE = {}
+	for k = 0, 8 do table.insert(grassE, { "ParkGrassLow", 61.2 + k * 2.75, -3.0 + (if k % 2 == 0 then -0.6 else 0.5), 1.0 }) end
+	for _, p in {
+		{ "ParkAlyssum", 51.4, -15.3, 1.5 }, { "ParkSalvia", 51.6, -13.6, 1.1 }, { "ParkGrassLow", 50.8, -12.0, 1.0 },
+		{ "ParkAlyssum", 51.6, -10.2, 1.5 }, { "ParkGrassLow", 54.0, -7.8, 1.0 }, { "Boxwood", 56.6, -4.6, 1.0 },
+		{ "ParkGrassLow", 58.6, -2.4, 1.0 },
+	} do table.insert(grassE, p) end
+	border(g, hb, { { 51.5, -15.6, 2.0 }, { 51.5, -11.0, 2.1 }, { 54.8, -8.0, 1.8 }, { 57.6, -4.0, 1.8 }, { 64, -3.0, 2.3 }, { 74, -3.0, 2.5 }, { 83.6, -3.2, 2.2 } }, grassE, 705, 0.25)
 	-- two of the courtyard's trees (picture 30) and two lamps on the walks (no shadows)
 	WB.tree(g, "StoreMaple", hb.X(8), hb.Z(-25), 1.0, 711, 0.25)
 	WB.tree(g, "StoreOak", hb.X(72), hb.Z(-20), 0.9, 712, 0.25)
@@ -1740,6 +1945,19 @@ function Residential.build(section, only)
 		local old = th:FindFirstChild("LindenCourt01")
 		if old then old:Destroy() end
 		return WB.finish(townhome(th, "north", 1))
+	elseif section == "TownhomeRow" then
+		-- the north row's first `only` homes (4 if not given), joined, for Julie to see a connected row
+		-- before the other homes are built (her review, 2026-12-20); the last built home's far end is
+		-- finished as the row's end until its neighbour is built
+		local th = res:FindFirstChild("Townhomes") or WB.model(res, "Townhomes")
+		local n = only or 4
+		local built = {}
+		for i = 1, n do
+			local old = th:FindFirstChild(string.format("LindenCourt%02d", i))
+			if old then old:Destroy() end
+			table.insert(built, WB.finish(townhome(th, "north", i, n)))
+		end
+		return built
 	elseif section == "SmallHome" then
 		local sh = res:FindFirstChild("SmallHomes") or WB.model(res, "SmallHomes")
 		local old = sh:FindFirstChild("WillowCrescent1")
@@ -1900,7 +2118,7 @@ function Residential.check()
 	local x0, x1 = math.min(h.X(0), h.X(TH.W)), math.max(h.X(0), h.X(TH.W))
 	local z0, z1 = math.min(h.Z(0), h.Z(TH.D)), math.max(h.Z(0), h.Z(TH.D))
 	local routes = {
-		{ { "front door to the back door", P(5.1, 2), P(13.9, 30) }, { "hall to the WC", P(3, 16), P(7.5, 16.2) }, { "living room to flight A", P(9, 6), P(4.2, 20.5) } },
+		{ { "front door to the back door", P(4.8, 2), P(13.9, 30) }, { "hall to the WC", P(3, 16), P(8.5, 15.4) }, { "living room to flight A", P(9, 6), P(4.2, 20.5) } },
 		{ { "hall to Bedroom 2", P(3, 19), P(9, 6) }, { "hall to the bathroom", P(3, 16), P(9, 27) }, { "flight B's head to flight A's foot", P(5.6, 16.2), P(4.2, 20.0) } },
 		{ { "landing to the main bedroom", P(3, 19), P(9, 6) }, { "main bedroom to the en-suite", P(8.8, 12), P(4, 5) }, { "landing to Bedroom 3", P(3, 16), P(9, 27) } },
 	}
