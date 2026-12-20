@@ -711,6 +711,13 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Levels 11 and 12 for Grind Line Test (Gameplay's slot 7, 2026-12-19, late; 30e9c90 and 3cc718e): saved as version 94, for Julie to publish.**
+- **Julie's decisions:** publish Levels 11 and 12 so she can play them and look for issues; no Level 12 test start ("you can leave it at the 3000 xp i want to test it how others will see it / play it").
+- **What's on:** version 6 outside Studio: levels to 12, the banked-XP rule and the six-level call window. The testers' shortcut (test saves at Level 10 or 11) is open to Julie's tester account. No pay, XP rates or prices changed; the Level 11 pay figures stay provisional.
+- **Checked in Studio as a real player:** a version-5 save at Level 10 moved to version 6 with nothing else changed and earned its way into Level 11; Level 11 and 12 jobs rang and paid the card; 17 attributes, about 299 bytes; a clean log. 325 tests pass.
+- **What it means for saves:** once a save opens on this build it's version 6, and version 92 or older can't open it ("This server is out of date"), so fixes go forward. The shortcut's test saves never touch a player's own save, though their numbers can show on Grind Line Test's leaderboards.
+- **Follow-up (Gameplay):** the metrics' on-join step stops at Level 10, so a player who joins already at 11 or 12 isn't counted at that step.
+
 **Gameplay's window fix (slot 6, 2026-12-19, late; e5ddc1c): saved as version 92. Julie published version 92 to Grind Line Test (2026-12-19, late).** It carries everything saved in versions 91 and 92; saves stay on version 5 with levels to 10. Julie then asked for Levels 11 and 12 in Grind Line Test (her approval of version 6's publication): Gameplay turns version 6 on and checks it, Executive Development saves, Julie publishes.
 - **What changed:** the window job now works out each pane's outdoor side itself. A side is outdoors if there's open sky within 7.5 studs past the glass, so panes under awnings and canopies count. Vehicle glass and anything marked `NotWindow` are left out. No pay, XP or prices changed.
 - **The read-only check:** Maplewood's 13 window buildings come out the same as before. Westbridge matches World's pane list on 16 of 17 buildings.
