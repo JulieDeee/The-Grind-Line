@@ -711,6 +711,20 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Job times: Julie's decision (2026-12-20).**
+- **What she found** (version 105): "everyone of the leaf blowing jobs i have finished before the timer in westbridge".
+- **What Gameplay measured** (game time, arrival to reward; gameplay-job-times-2026-12-20.md in the group notes):
+  - the five Westbridge leaf jobs take 20–50 s against 75–240 s on their calls (Frontage 40 s of 150, Harvest strip 32 of 150, Sawyer 50 of 240, Junction 20 of 75, Town Hall 44 of 75);
+  - per real minute they pay 1.7–4.8 times the framework's $125, with XP high by the same factor;
+  - most other Westbridge jobs and Maplewood's LeafBlowing (34 s of 90) are short too;
+  - the cause: slot 12h scaled each job to a reference job's approved time, and those approved times were never timed in seconds.
+- **Confirmed by Julie:** "Yes, add work": jobs that finish too early keep her approved pay and XP and get more real work, so each takes the time on its call.
+- **Implementation (Gameplay's proposal, as put to her):**
+  - new work from existing mechanics: bag the leaf piles, carry the bags to the property's bin, and more ground on the same property (World);
+  - every job measured again in game time once its work is built;
+  - a job that still can't reach its call time comes back to her with pay and XP at its measured time, as an exception.
+- **Next:** Gameplay times every other job (Maplewood's, the deliveries, EventSetup) and drafts the work plan; World fixed the 7 Harvest strip leaves that couldn't be cleared (main d519deb).
+
 **The Career screen's next-steps fix, saved as version 105 for Julie's publication (Executive Development, 2026-12-20). Julie published version 105 to Grind Line Test (2026-12-20).**
 - **What:** Skills → Career → Your next steps suggests only jobs open at the player's level (Gameplay, 33b72bc). At Level 10 it named a Level 11 Westbridge job; now it names Garden Cleanup. QA passed it at Levels 1, 5, 10, 11 and 12.
 - **Julie's own checks so far:** her level after the XP table change passes (Level 11 before, jobs since, now Level 12). A save across a rejoin and job times are still open.
