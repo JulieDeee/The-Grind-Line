@@ -64,7 +64,7 @@ stand-in character's position, which follows the district the player is in.
 
 In the 1,000-call profiles, that's **40–48%**.
 
-### 1.2 Julie's session: chance explains all of it but Mrs. Bennett
+### 1.2 Julie's session: chance explains all of it but Mrs. Bennett, and version 94's code can't explain her
 
 **What her screenshots added** (Gameplay's reading, captures/level-11-playtest-2026-12-19/, not in git):
 - Mr. Ortiz did ring: she did his leaves twice. That makes **11 Westbridge calls from 5 jobs**.
@@ -105,13 +105,20 @@ Mr. Hayes rang, so Mrs. Bennett was known before him. The one exception would be
 - **After a job for her** (her lawn, then her documents run): unchanged.
 - **`JobService.isFree` can't hold her back for a player on their own.** Only a player holds a property, and the holder counts as free for itself (`JobService.luau` 2474; QA checked that version 94's is the same).
 
-**So two suspects are left:**
-- **Her save:** one that met some of Westbridge's customers in an earlier version, in another order, so Mrs. Bennett may never have been introduced. In version 94's code alone, Mr. Hayes couldn't have come without her. The Messages check below settles it.
-- **Another player on her server,** holding Town Hall's properties.
+**Julie's answer: "there is no one else playing but myself."** So another player is ruled out, and her save was the one suspect left.
 
-**For Julie, on her phone now:**
-- In Messages, is Mr. Collins's introduction of Mrs. Bennett there ("Mrs. Bennett at Town Hall has papers to carry…")? Is Ms. Shah's introduction of Mr. Delgado there?
-- Was anyone else on her server during the playtest?
+**But on version 94's code, her save can't explain it either.** QA ran a save like hers (results section 4, FC-E): every Level 11 Westbridge customer met but Mrs. Bennett, whose introduction was never recorded.
+- Her introduction is delivered at the first message check due, in every run. In the game that's 2 to 3 minutes after joining (the first 2 minutes are quiet). The runs start after that, so it came at about 30 seconds.
+- She then calls in 97% of 30-call runs (FC-E), and in 98% answered her way (FC-F).
+- Whatever her save held, Mrs. Bennett was either known (and calls) or introduced within a minute (and calls). CallService and MessageService read the same Contacts and introductions.
+
+**So what's left is outside the commit:** the published version 94 differing from 62c722a or from Studio's place today. For example:
+- Town Hall's job sites missing from the place as published, and added or fixed since;
+- a script in the published place that doesn't match the commit (a sync that dropped an edit).
+
+**For Gameplay:** compare version 94 as published (the place's version history, read-only) with Studio's place today, for Town Hall's two sites and for CallService, MessageService and MessageTexts.
+
+**For Julie, still open:** in Messages, is Mr. Collins's introduction of Mrs. Bennett there ("Mrs. Bennett at Town Hall has papers to carry…")? Is Ms. Shah's introduction of Mr. Delgado there? If Mrs. Bennett's is there, she was known and her jobs should have rung, which points at the published place.
 
 **Still open:** how many of her ~50 calls came after she reached Level 11? Her screenshots show Level 11 throughout (810 to 1,135 XP), so probably most.
 
@@ -227,20 +234,29 @@ CallService never reads where the player is. With the same random numbers, 200 c
 
 ## 2. Before and after
 
-**Not run yet:** Gameplay hasn't proposed its rules yet. When it has, QA runs the same profiles on its commit and adds the "after" column here:
+**Julie approved the rules** (2026-12-19, late; [LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md](../world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md), L1 and L2):
+- Westbridge 70% at Levels 11–12, with the ramp;
+- the rotation;
+- the customer balance: no customer above twice their district's average;
+- Mrs. Bennett's documents run first, for every Level 11 player who hasn't done it.
 
-`lune run tools/call-sim/run -- --rev <Gameplay's commit> --out docs/gameplay/call-sim/RESULTS_<name>.md`
+**"Before" is version 94** ([call-sim/RESULTS_V94.md](call-sim/RESULTS_V94.md)). The results' section 5 checks every requirement below; version 94 passes 8 of 17. That's expected: its pick has none of the new rules.
 
-**Reading the comparison:**
-- **If the fix only makes Mrs. Bennett's jobs ring,** today's pick already gives about 42% Westbridge (S1), and 33% played Julie's way (S5).
-- **Julie's 70% (a proposal, not approved) needs the pick itself to change.** Today, the share follows from the number of different jobs on each side.
-- **Gameplay's pick** will be one pure function in Config/Calls, with the session's memory passed in. CallService calls it, so the simulator drives it through CallService as it does today. If it needs anything new from the player's save or the server, the stand-ins in `tools/call-sim/harness.luau` get it first.
-- **Gameplay's first-call proposal (4f):** while a Level 11 player has never finished Mrs. Bennett's documents run, it's the next call once she's introduced. If it's declined or missed, it comes back once after two other calls. Her introduction moves first, 30 seconds after the welcome. The simulator is ready for it:
-  - the save's `Stats.ByJob` is there. A player new to Level 11 has never done a Westbridge job; a settled save has done each one twice, so the rule leaves it alone;
-  - a job finished in a run counts through the real `ContactService.recordJob` and `Stats.ByJob`;
-  - the introductions come from the commit's own `MessageTexts` and `Config/Messages`;
-  - the session's count of rings is to be kept in CallService, as `recentJobs` is, and the simulator runs CallService as it is.
-  - QA will add two checks: the first call after her introduction is her documents run, and after a decline or a miss it comes back once, no more.
+| Version 94 ("before") | |
+|---|---|
+| **Pass** | R1 (fewest rings 30), R4 (same job back to back at most 1.3%), R5, R7, R8, R10, FC2 (a save like hers is introduced, then called), FC4 |
+| **Fail** | R2: 41–67% Westbridge, against 70%. R3: 61%, 69% and 41% of sessions with every job. R6: only because of R2. R9: first Westbridge call at 13 minutes. R11: Mr. Collins at 5.6× Maplewood's average. 3 in 10: 45% and 29% of sessions. R12: 69% and 50%. FC1: the documents run is the first call after her introduction in 6% of runs. FC3: it comes back as the third call in 5–7% |
+
+**"After":** when Gameplay's commit arrives (piece 3 of the response's order), QA runs `lune run tools/call-sim/run -- --rev <commit> --out docs/gameplay/call-sim/RESULTS_<name>.md` and puts both columns here.
+
+**What the simulator covers for the new rules:**
+- Gameplay's pick is to be one function in Config/Calls, called by CallService with the session's memory passed in. The simulator runs CallService as it is, so the pick runs as written. Anything new it needs from the save or the server goes into the stand-ins (`tools/call-sim/harness.luau`) first.
+- **The first call** (section 4 of the results, runs FC-A to FC-G):
+  - a player new to Level 11 who accepts everything, who declines or misses the documents run once, or declines it twice;
+  - **a save like Julie's:** every Level 11 Westbridge customer met but Mrs. Bennett, never introduced, with the jobs her screenshots show done. Accepting everything, and answered her way;
+  - a settled save that has done the documents run, which the rule leaves alone.
+- The save's `Stats.ByJob` is what the rule reads. A job finished in a run counts through the real `ContactService.recordJob`, and the introductions come from the commit's own `MessageTexts` and `Config/Messages`.
+- **Not covered:** the welcome "the moment a player reaches Level 11". The simulator's player starts at Level 11 and doesn't level up. QA reads Gameplay's commit to see how it's triggered, and adds a level-up to the stand-ins if it's needed.
 
 ## 3. Requirements for Julie's next phone playtest
 
@@ -251,22 +267,27 @@ CallService never reads where the player is. With the same random numbers, 200 c
 - The server's Output must have no `… offers <job> but <place> has no <job> site`, `no counter for …` or `no car for …` warning for a Westbridge job.
 - **Mrs. Bennett:** done in Studio (Gameplay, 5c5b9ae). Her two jobs are offered once she's introduced, after 39 declined calls and after a job for her. What's left is why they never rang for Julie: her save or another player (section 1.2).
 
-**2. The simulator, run on the build's own revision** (`lune run tools/call-sim/run -- --rev <commit>`):
+**2. The simulator, run on the build's own revision** (`lune run tools/call-sim/run -- --rev <commit>`). The results' section 5 checks each of these and marks it pass or fail:
 
 | # | Check | Pass |
 |---|---|---|
-| R1 | Every built Westbridge job rings | Each Level 11 Westbridge job rings at least 20 times in each 1,000-call profile. In section 1's table, every one reads "yes" |
-| R2 | District share | Westbridge's share of calls is within 5 points of the share Julie approves, in every 1,000-call profile except the course and Preferred Work ones (P8, P9). The 70% in her report is a proposed starting point, not an approved figure |
-| R3 | Variety in 50 calls (sessions S1, S4 and S5) | Every built Westbridge job rings, in at least 9 sessions of 10 (today 61% in S1, 69% in S4 and 41% played Julie's way, S5). The busiest Westbridge job gets at most twice the average, in at least 9 sessions of 10 (today 71%, 76% and 60%). With 8 jobs, some repeats are expected (section 1.3) |
-| R4 | No back-to-back repeats | The same job twice in a row: under 2% of calls. The same customer twice in a row: never (as today) |
-| R5 | Maplewood stays | Every Maplewood job that can ring at Level 11 rings at least once in 1,000 calls, and Maplewood keeps at least the share Julie approves |
-| R6 | No profile left out | No bike, a bike with no cargo, a course or Preferred Work: each still gets Westbridge calls within R2. Each course and preferred skill still leans about half its calls to that skill |
-| R7 | Answers don't game it | Declining Maplewood calls (P6, P11) gives the same share of rings as accepting everything (P1, P10), within 3 points. Missing or declining a call never stops a customer calling |
-| R8 | Location | As Julie decides. If calls don't depend on where the player stands, the "where the player stands" check reads "identical". If they do, the effect is the one she approves |
-| R9 | New to Westbridge | A player who has just reached Level 11 has met all 7 customers within 35 minutes (today about 31). Their first Westbridge call comes within 10 minutes on average (today about 13). The introductions' timing is Julie's to approve |
-| R10 | Clean runs | The report ends with no warnings from the game's code, and section 1 says QA's reasons agree with `offersFor` |
-| R11 | Customer balance | No customer takes more of the calls than the share Julie approves, in any 1,000-call profile (today Mr. Collins 17–21%; with Mrs. Foster 28–37% in 50-call sessions). QA suggests: no customer more than 3 times in any 10 calls in a row (today up to 5). Both figures are Julie's to approve |
-| R12 | Every customer calls | In 50-call sessions, every Level 11 Westbridge customer calls, in at least 9 sessions of 10 accepting everything (S1) and played Julie's way (S5). Today 69% and 50%; Mr. Delgado alone misses in 12% of S5. QA's suggestion, for Julie to approve |
+| R1 | Every built Westbridge job rings | Each Level 11 Westbridge job rings at least 20 times in each Level 11 1,000-call profile |
+| R2 | District share | Westbridge within 5 points of **70%** (approved, L1) in every 1,000-call profile except the course and Preferred Work ones (P8, P9). Level 12 (P13) included: the 70% is for Levels 11–12 |
+| R3 | Variety in 50 calls | In at least 9 sessions of 10 (S1, S4 and S5): every built Westbridge job rings, and the busiest Westbridge job gets at most twice the average. With 8 jobs, some repeats are expected (section 1.3) |
+| R4 | No back-to-back repeats | The same job twice in a row: under 2% of calls. The same customer twice in a row: never |
+| R5 | Maplewood stays | Every Maplewood job that can ring rings at least once in each profile, and Maplewood keeps at least 25% (30% approved, less 5 points) |
+| R6 | No profile left out | No bike, or a bike with no cargo (P2, P3): within R2. The Cleaning course (P8) and Preferred Work Landscaping (P9): about half the calls (40–60%) for that skill |
+| R7 | Answers don't game it | Declining every Maplewood call (P6, P11) moves Westbridge's share by 3 points at most, against accepting everything (P1, P10) |
+| R8 | Location | Julie kept it out: the "where the player stands" check reads "identical" |
+| R9 | New to Westbridge | A player who has just reached Level 11 (S1) meets all 7 customers within 35 minutes on average, and gets a first Westbridge call within 10 |
+| R10 | Clean runs | No warnings from the game's code, and QA's reasons agree with `offersFor` |
+| R11 | Customer balance | No customer above **twice their district's average** (approved, L1), in any 1,000-call profile. A share measured in 1,000 calls is good to about 10%, so the check allows up to 2.2× |
+| 3 in 10 | Calls close together | No customer more than 3 times in any 10 calls in a row, in at least 9 sessions of 10 (S1, S5). QA's check of what the balance gives |
+| R12 | Every customer calls | Every Level 11 Westbridge customer calls, in at least 9 sessions of 10 (S1, S5) |
+| FC1 | The first call (L2) | The first call after Mrs. Bennett's introduction is her documents run, in every run: for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F) |
+| FC2 | A save like Julie's | Mrs. Bennett's introduction comes, and before her first call (FC-E) |
+| FC3 | Declined or missed | It comes back once, as the third call after (FC-B, FC-C). After a second decline, it isn't forced again (FC-D: back as the third call in under half the runs) |
+| FC4 | Done already | A save that has done the documents run is left alone: its first call is the documents run in under 20% of runs (FC-G) |
 
 **3. Then:** Julie approves the build to publish, as always.
 
@@ -276,7 +297,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 - Mr. Collins's about Mrs. Bennett ("Mrs. Bennett at Town Hall has papers to carry…");
 - Ms. Shah's about Mr. Delgado ("Precision Auto Spa on Motor Row gives my car its proper clean…").
 
-Also: was anyone else on your server during that playtest? Both answers tell Gameplay where to look (section 1.2).
+If Mrs. Bennett's is there, she was known and her jobs should have rung: that tells Gameplay to look at the published place (section 1.2). Your other answer is in: no one else was playing.
 
 **Before you start:**
 - Write down the time you reach Level 11. Only calls after it count. Last time, some of the ~50 calls may have come before Level 11.

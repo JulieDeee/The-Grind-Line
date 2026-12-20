@@ -171,3 +171,51 @@ An existing player who has just reached Level 11: every Maplewood customer known
 | S6. Julie's way, every Maplewood call declined | 28.7% | 52.0% | 21.9% | 34.6% | 4.0 | 6 | 28 (100.0%) |
 | S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 68.3% | 77.5% | 23.1% | 36.7% | 4.0 | 8 | 27 (100.0%) |
 
+## 4. The first Level 11 call: Mrs. Bennett's documents run (500 runs of 30 calls each)
+
+Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents run (TownHallDocuments), for every Level 11 player who hasn't done it, her own save included. Her introduction comes first. If the run is declined or missed, it comes back once after two other calls; after a second decline it joins the rotation at twice the chance. A save that has done it is left alone.
+
+| # | Run | Mrs. Bennett known by the end | She called (in the run's calls) | Her introduction before her first call | The first call after her introduction is the documents run | Seconds from her introduction to it (mean, max) | The run's very first call is the documents run | Introduced at (minutes, mean) |
+|---|---|---|---|---|---|---|---|---|
+| FC-A | Just reached Level 11, accepts every call | 100.0% | 97.8% | 100.0% | 5.6% | 108 (at most 302) | 0.0% | 9.5 |
+| FC-B | Just reached Level 11, declines the documents run the first time | 100.0% | 97.2% | 100.0% | 8.8% | 111 (at most 284) | 0.0% | 9.5 |
+| FC-C | Just reached Level 11, misses the documents run the first time | 100.0% | 96.8% | 100.0% | 9.0% | 114 (at most 311) | 0.0% | 9.5 |
+| FC-D | Just reached Level 11, declines the documents run twice | 100.0% | 97.0% | 100.0% | 7.0% | 85 (at most 252) | 0.0% | 9.5 |
+| FC-E | A save like Julie's (everyone met but Mrs. Bennett, never introduced), accepts every call | 100.0% | 96.8% | 100.0% | 6.4% | 178 (at most 290) | 0.4% | 0.5 |
+| FC-F | A save like Julie's, answered her way | 100.0% | 98.4% | 100.0% | 6.0% | 151 (at most 323) | 1.0% | 0.5 |
+| FC-G | Settled save (the documents run done twice), accepts every call | 100.0% | 97.2% | 100.0% | – | – | 5.6% | – |
+
+**Declined or missed:** when the documents run comes back.
+
+| # | Run | Runs where it was declined or missed the first time | It rang again as the third call after (two other calls between) | It rang again within 3 calls | Declined twice | After the second decline, it rang again as the third call after |
+|---|---|---|---|---|---|---|
+| FC-B | Just reached Level 11, declines the documents run the first time | 402 | 6.5% | 9.5% | 0 | – |
+| FC-C | Just reached Level 11, misses the documents run the first time | 389 | 4.9% | 7.7% | 0 | – |
+| FC-D | Just reached Level 11, declines the documents run twice | 386 | 4.7% | 6.7% | 209 | 4.3% |
+
+## 5. The requirements, checked
+
+Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. A customer's share is measured in 1,000 calls, so the balance check allows 10% for sampling (up to 2.2× the district's average).
+
+**8 of 17 pass.**
+
+| # | Requirement | Result | Measured |
+|---|---|---|---|
+| R1 | Every built Westbridge job rings (at least 20 times in each Level 11 1,000-call profile) | ✅ pass | fewest: 30 (TownHallDocuments in P9) |
+| R2 | Westbridge's share within 5 points of 70% (every profile but P8, P9) | ❌ fail | 41% (P7) to 67% (P13) |
+| R3 | In 9 of 10 fifty-call sessions (S1, S4, S5): every built Westbridge job rings, and the busiest gets at most twice the average | ❌ fail | S1: 61% and 71%; S4: 69% and 76%; S5: 41% and 60% |
+| R4 | The same job twice in a row under 2% of calls; the same customer twice in a row never | ✅ pass | same job at most 1.3%; same customer 0 times |
+| R5 | Every Maplewood job that can ring rings; Maplewood keeps at least 25% | ✅ pass | lowest Maplewood share 33% (P13); every Maplewood job rang |
+| R6 | No bike or no cargo (P2, P3) within R2; the Cleaning course (P8) and Preferred Work Landscaping (P9) give about half their calls (40–60%) to the skill | ❌ fail | P2 48%, P3 46%; Cleaning 48% of P8's calls (45% in P1); Landscaping 51% of P9's (32% in P1) |
+| R7 | Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10) | ✅ pass | -1.4 and -1.2 points |
+| R8 | Where the player stands changes nothing (Julie kept it so) | ✅ pass | identical, call for call |
+| R9 | Just reached Level 11 (S1): every Level 11 Westbridge customer met within 35 minutes on average; the first Westbridge call within 10 | ❌ fail | met by 31 min (100% of sessions); first call at 13 min |
+| R10 | No warnings from the game's code; QA's reasons agree with offersFor | ✅ pass | 0 warnings; reasons agree: yes |
+| R11 | No customer above twice their district's average (measured: at most 2.2×) | ❌ fail | highest 5.63× (Collins in P9, Maplewood) |
+| R12 | Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 69%, S5 50% |
+| 3 in 10 | No customer more than 3 times in any 10 calls in a row, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 45%, S5 29% |
+| FC1 | The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run | ❌ fail | FC-A 6%, FC-E 6%, FC-F 6% |
+| FC2 | A save like Julie's gets Mrs. Bennett's introduction, before her first call (FC-E) | ✅ pass | introduced in 100% of runs; before her first call in 100% |
+| FC3 | Declined or missed, it comes back once, after two other calls (FC-B, FC-C); after a second decline it isn't forced again (FC-D) | ❌ fail | FC-B 6%; FC-C 5%; after a second decline, as the third call again in 4% (FC-D) |
+| FC4 | A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%) | ✅ pass | 6% of runs |
+

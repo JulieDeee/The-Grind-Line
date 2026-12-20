@@ -159,6 +159,28 @@ local function save(o)
 			data.Contacts[id] = { unlocked = true, jobsDone = done, byJob = byJob, metAt = EPOCH - 86400, lastJob = NPCs[id].jobs[1] }
 		end
 	end
+	if o.westbridge == "hers" then
+		-- like Julie's save (Executive Development, after her playtest): the welcome and every Level
+		-- 11 introduction but Mrs. Bennett's, the jobs her screenshots show done, and no introduction
+		-- of Mrs. Bennett ever recorded
+		data.MessageState.Milestones[(L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id] = EPOCH
+			- 86400
+		local done = { Ortiz = { FrontageLeaves = 2 }, Sawyer = { YardCleanup = 1 }, Hayes = { WarehouseSweep = 1 } }
+		for _, id in westbridgeAt(o.level or LEVEL) do
+			if id ~= "Bennett" then
+				data.MessageState.Intros[id] = EPOCH - 7200
+				if done[id] then
+					local n = 0
+					for jobId, c in done[id] do
+						n += c
+						data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + c
+					end
+					data.Contacts[id] = { unlocked = true, jobsDone = n, byJob = table.clone(done[id]), metAt = EPOCH - 7200, lastJob = NPCs[id].jobs[1] }
+				end
+			end
+		end
+		data.MessageState.LastIntro = EPOCH - 3600
+	end
 	local items = data.Inventory.Items
 	if o.cargo ~= 0 then
 		items.CruiserBicycle = 1
@@ -194,6 +216,35 @@ local POLICIES = {
 	end,
 	declineAll = function()
 		return "Decline"
+	end,
+	-- the first-call checks (Mrs. Bennett's documents run, Julie's decision L2): the documents run
+	-- declined or missed the first time (or the first two times) it rings; everything else taken
+	declineDocs1 = function(w, call)
+		if call.jobId == "TownHallDocuments" then
+			w.docsSeen = (w.docsSeen or 0) + 1
+			if w.docsSeen <= 1 then
+				return "Decline"
+			end
+		end
+		return "Accept"
+	end,
+	missDocs1 = function(w, call)
+		if call.jobId == "TownHallDocuments" then
+			w.docsSeen = (w.docsSeen or 0) + 1
+			if w.docsSeen <= 1 then
+				return "Miss"
+			end
+		end
+		return "Accept"
+	end,
+	declineDocs2 = function(w, call)
+		if call.jobId == "TownHallDocuments" then
+			w.docsSeen = (w.docsSeen or 0) + 1
+			if w.docsSeen <= 2 then
+				return "Decline"
+			end
+		end
+		return "Accept"
 	end,
 	-- Julie's way in her screenshots (captures/level-11-playtest-2026-12-19): every Westbridge call
 	-- taken, Maplewood declined again and again, about one Maplewood call in ten taken.
@@ -490,6 +541,8 @@ local PROFILES = {
 	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
 
+-- what the requirements (section 5) read from the sections before
+local CHECK = {}
 local header = if REV then `rules at {REV}` else "today's rules (working tree)"
 out(`# Call-selection simulation: {header}`)
 out()
@@ -526,6 +579,7 @@ do
 	end
 	out("## 1. What can ring at Level 11 (a settled save, everyone free)")
 	out()
+	CHECK.agree = agree
 	out(`Customer jobs in Config/NPCs: {#rows}. CallService.offersFor gives {nOffers} offers; QA's reasons below agree with it: {if agree then "yes" else "NO"}.`)
 	out()
 	out(`Different jobs that can ring: **{n(kinds)}**: {n(mwKinds)} Maplewood, {n(wbKinds)} Westbridge. CallService picks a job first, each with the same chance (Calls.pickOffer), so Westbridge's share is about {n(wbKinds)} in {n(kinds)} = {pct(n(wbKinds), n(kinds))}, before the last-two-jobs rule and the delivery cap.`)
@@ -602,6 +656,7 @@ do
 			same = false
 		end
 	end
+	CHECK.locationSame = same
 	out(`**Where the player stands:** with the same random numbers, 200 calls started in Maplewood and 200 started in Westbridge were {if same then "**identical, call for call**" else "different"}. CallService never reads the player's position; only the ride to each job (timing) changes.`)
 	out()
 end
@@ -719,7 +774,7 @@ local function sessions(o, n)
 		bennettAt = {},
 		delgadoAt = {},
 	}
-	local k = { three = 0, allRang = 0, balanced = 0, noBennett = 0, noDelgado = 0, neither = 0, hers = 0, metN = 0, everyone = 0 }
+	local k = { three = 0, allRang = 0, balanced = 0, noBennett = 0, noDelgado = 0, neither = 0, hers = 0, metN = 0, everyone = 0, in10 = 0 }
 	local nCanCall = 0
 	for _ in canCall do
 		nCanCall += 1
@@ -738,6 +793,9 @@ local function sessions(o, n)
 		table.insert(c.topTwo, s.topTwo / s.n)
 		table.insert(c.collinsFoster, ((s.customers.Collins or 0) + (s.customers.Foster or 0)) / s.n)
 		table.insert(c.maxIn10, s.maxIn10)
+		if s.maxIn10 <= 3 then
+			k.in10 += 1
+		end
 		if s.wbMaxSame >= 3 then
 			k.three += 1
 		end
@@ -807,6 +865,7 @@ local function sessions(o, n)
 		topTwo = mean(c.topTwo),
 		collinsFoster = mean(c.collinsFoster),
 		maxIn10 = mean(c.maxIn10),
+		in10 = k.in10 / n,
 		bennettAfter = mean(c.bennettAt),
 		delgadoAfter = mean(c.delgadoAt),
 		three = k.three / n,
@@ -874,16 +933,431 @@ for _, v in results do
 end
 out()
 
+-- 4. The first Level 11 call: Mrs. Bennett's documents run (Julie's decision L2, Gameplay's 4B)
+local FC_RUNS = math.max(50, math.floor(SESSIONS / 4))
+local FC_CALLS = 30
+out(`## 4. The first Level 11 call: Mrs. Bennett's documents run ({FC_RUNS} runs of {FC_CALLS} calls each)`)
+out()
+out("Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents run (TownHallDocuments), for every Level 11 player who hasn't done it, her own save included. Her introduction comes first. If the run is declined or missed, it comes back once after two other calls; after a second decline it joins the rotation at twice the chance. A save that has done it is left alone.")
+out()
+CHECK.fcWarnings = {}
+local DOCS = "TownHallDocuments"
+local FC_KINDS = {
+	{ key = "FC-A", label = "Just reached Level 11, accepts every call", o = { westbridge = "new", cargo = 4, policy = "accept" } },
+	{ key = "FC-B", label = "Just reached Level 11, declines the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "declineDocs1" } },
+	{ key = "FC-C", label = "Just reached Level 11, misses the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "missDocs1" } },
+	{ key = "FC-D", label = "Just reached Level 11, declines the documents run twice", o = { westbridge = "new", cargo = 4, policy = "declineDocs2" } },
+	{ key = "FC-E", label = "A save like Julie's (everyone met but Mrs. Bennett, never introduced), accepts every call", o = { westbridge = "hers", cargo = 4, policy = "accept" } },
+	{ key = "FC-F", label = "A save like Julie's, answered her way", o = { westbridge = "hers", cargo = 4, policy = "julie" } },
+	{ key = "FC-G", label = "Settled save (the documents run done twice), accepts every call", o = { westbridge = "settled", cargo = 4, policy = "accept" } },
+}
+local fc = {}
+for i, kind in FC_KINDS do
+	local t = {
+		runs = FC_RUNS,
+		introduced = 0, -- Mrs. Bennett introduced (or already known) by the end of the run
+		called = 0, -- she called at least once
+		introFirst = 0, -- her introduction came before her first call
+		firstIsDocs = 0, -- the first call after her introduction was the documents run
+		firstOfRunIsDocs = 0, -- the run's first call was the documents run
+		wait = {}, -- seconds from her introduction to the documents run, when it was the next call
+		introAt = {}, -- minutes, when introduced during the run
+		declined = 0, -- runs where the documents run was declined or missed the first time
+		backThird = 0, -- ... and rang again as the third call after (two other calls between)
+		backWithin3 = 0, -- ... and rang again within the next 3 calls
+		declined2 = 0, -- runs where it was declined twice
+		forcedAfter2 = 0, -- ... and rang again as the third call after the second decline
+	}
+	for run_ = 1, FC_RUNS do
+		local o = table.clone(kind.o)
+		o.seed = 90000 + i * 10000 + run_
+		o.calls = FC_CALLS
+		local r = run(o)
+		for _, w in r.world.warnings do
+			CHECK.fcWarnings[w] = true
+		end
+		local introAt
+		for _, intro in r.world.intros do
+			if intro.npcId == "Bennett" then
+				introAt = intro.at
+			end
+		end
+		local known = introAt ~= nil or o.westbridge == "settled"
+		if known then
+			t.introduced += 1
+		end
+		if introAt then
+			table.insert(t.introAt, introAt / 60)
+		end
+		if r.log[1] and r.log[1].jobId == DOCS then
+			t.firstOfRunIsDocs += 1
+		end
+		local firstFromHer
+		for idx, e in r.log do
+			if e.npcId == "Bennett" then
+				firstFromHer = idx
+				break
+			end
+		end
+		if firstFromHer then
+			t.called += 1
+			if (introAt and introAt <= r.log[firstFromHer].t) or (introAt == nil and known) then
+				t.introFirst += 1
+			end
+		end
+		if introAt then
+			for _, e in r.log do
+				if e.t >= introAt then
+					if e.jobId == DOCS then
+						t.firstIsDocs += 1
+						table.insert(t.wait, e.t - introAt)
+					end
+					break
+				end
+			end
+		end
+		-- declined or missed: when does it come back?
+		local docsIdx = {}
+		for idx, e in r.log do
+			if e.jobId == DOCS then
+				table.insert(docsIdx, idx)
+			end
+		end
+		local first = docsIdx[1] and r.log[docsIdx[1]]
+		if first and first.action ~= "Accept" then
+			t.declined += 1
+			local nextIdx = docsIdx[2]
+			if nextIdx == docsIdx[1] + 3 then
+				t.backThird += 1
+			end
+			if nextIdx and nextIdx <= docsIdx[1] + 3 then
+				t.backWithin3 += 1
+			end
+			local second = docsIdx[2] and r.log[docsIdx[2]]
+			if second and second.action ~= "Accept" then
+				t.declined2 += 1
+				if docsIdx[3] == docsIdx[2] + 3 then
+					t.forcedAfter2 += 1
+				end
+			end
+		end
+	end
+	fc[kind.key] = t
+	t.label = kind.label
+end
+local function share(a, b)
+	return if b > 0 then string.format("%.1f%%", 100 * a / b) else "–"
+end
+local function stat(list)
+	if #list == 0 then
+		return "–"
+	end
+	local sum, hi = 0, 0
+	for _, v in list do
+		sum += v
+		hi = math.max(hi, v)
+	end
+	return string.format("%.0f (at most %.0f)", sum / #list, hi)
+end
+out("| # | Run | Mrs. Bennett known by the end | She called (in the run's calls) | Her introduction before her first call | The first call after her introduction is the documents run | Seconds from her introduction to it (mean, max) | The run's very first call is the documents run | Introduced at (minutes, mean) |")
+out("|---|---|---|---|---|---|---|---|---|")
+for _, kind in FC_KINDS do
+	local t = fc[kind.key]
+	local introMean = "–"
+	if #t.introAt > 0 then
+		local sum = 0
+		for _, v in t.introAt do
+			sum += v
+		end
+		introMean = string.format("%.1f", sum / #t.introAt)
+	end
+	out(
+		`| {kind.key} | {t.label} | {share(t.introduced, t.runs)} | {share(t.called, t.runs)} | {share(t.introFirst, t.called)} | {share(t.firstIsDocs, #t.introAt)} | {stat(t.wait)} | {share(t.firstOfRunIsDocs, t.runs)} | {introMean} |`
+	)
+end
+out()
+out("**Declined or missed:** when the documents run comes back.")
+out()
+out("| # | Run | Runs where it was declined or missed the first time | It rang again as the third call after (two other calls between) | It rang again within 3 calls | Declined twice | After the second decline, it rang again as the third call after |")
+out("|---|---|---|---|---|---|---|")
+for _, key in { "FC-B", "FC-C", "FC-D" } do
+	local t = fc[key]
+	out(`| {key} | {t.label} | {t.declined} | {share(t.backThird, t.declined)} | {share(t.backWithin3, t.declined)} | {t.declined2} | {share(t.forcedAfter2, t.declined2)} |`)
+end
+out()
+CHECK.fc = fc
+
 local warnings = {}
 for _, d in detail do
 	for _, w in d.r.world.warnings do
 		warnings[w] = true
 	end
 end
+for w in CHECK.fcWarnings do
+	warnings[w] = true
+end
 if next(warnings) then
 	out("**Warnings from the game's code during the runs:**")
 	for _, w in sortedKeys(warnings) do
 		out("- " .. w)
+	end
+	out()
+end
+
+-- 5. The requirements (CALL_SELECTION_SIMULATION.md section 3), with Julie's approved figures
+-- (docs/world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md, L1 and L2)
+do
+	local TARGET = 70 -- Westbridge's share at Levels 11-12, approved (L1)
+	local BALANCE = 2 -- no customer above twice their district's average chance, approved (L1)
+	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
+	out("## 5. The requirements, checked")
+	out()
+	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. A customer's share is measured in 1,000 calls, so the balance check allows 10% for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
+	out()
+	local rows = {}
+	local function check(id, what, pass, value)
+		table.insert(rows, { id = id, what = what, pass = pass, value = value })
+	end
+	local byKey = {}
+	for _, d in detail do
+		byKey[d.p.key] = d
+	end
+	local function wbShare(key)
+		local d = byKey[key]
+		return 100 * d.s.wb / d.s.n
+	end
+	-- what can ring in each profile (its own save, settled, so every customer it reaches is known)
+	local canRing = {}
+	for _, d in detail do
+		local o = table.clone(d.p)
+		o.seed, o.calls, o.westbridge = 1, 1, "settled"
+		local rr = run(o)
+		local rws = eligibility(rr.world)
+		local mw, wb = {}, {}
+		for _, row in rws do
+			if not row.why then
+				if row.wb then
+					wb[row.jobId] = true
+				else
+					mw[row.jobId] = true
+				end
+			end
+		end
+		canRing[d.p.key] = { mw = mw, wb = wb }
+	end
+
+	-- R1: every built Westbridge job rings at least 20 times in each 1,000-call profile
+	do
+		local worst, where, ok = math.huge, "", true
+		for _, d in detail do
+			if (d.p.level or LEVEL) ~= LEVEL then
+				continue -- Level 11's jobs; P13 (Level 12) is shown in section 2
+			end
+			for jobId in canRing[d.p.key].wb do
+				local c = d.s.wbJobs[jobId] or 0
+				if c < worst then
+					worst, where = c, `{jobId} in {d.p.key}`
+				end
+				if c < 20 then
+					ok = false
+				end
+			end
+		end
+		check("R1", "Every built Westbridge job rings (at least 20 times in each Level 11 1,000-call profile)", ok, `fewest: {worst} ({where})`)
+	end
+	-- R2: Westbridge within 5 points of 70% in every profile but the course and Preferred Work ones
+	do
+		local ok, lo, hi, loK, hiK = true, math.huge, -math.huge, "", ""
+		for _, d in detail do
+			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+				local v = wbShare(d.p.key)
+				if v < lo then
+					lo, loK = v, d.p.key
+				end
+				if v > hi then
+					hi, hiK = v, d.p.key
+				end
+				if math.abs(v - TARGET) > 5 then
+					ok = false
+				end
+			end
+		end
+		check("R2", `Westbridge's share within 5 points of {TARGET}% (every profile but P8, P9)`, ok, string.format("%.0f%% (%s) to %.0f%% (%s)", lo, loK, hi, hiK))
+	end
+	-- R3: variety in 50 calls
+	do
+		local ok, parts = true, {}
+		for _, idx in { 1, 4, 5 } do
+			local r = results[idx].r
+			if r.allRang < 0.9 or r.balanced < 0.9 then
+				ok = false
+			end
+			table.insert(parts, string.format("S%d: %.0f%% and %.0f%%", idx, 100 * r.allRang, 100 * r.balanced))
+		end
+		check("R3", "In 9 of 10 fifty-call sessions (S1, S4, S5): every built Westbridge job rings, and the busiest gets at most twice the average", ok, table.concat(parts, "; "))
+	end
+	-- R4: no back-to-back repeats
+	do
+		local ok, worstJob, worstCust = true, 0, 0
+		for _, d in detail do
+			worstJob = math.max(worstJob, d.s.sameJobAsLast / d.s.n)
+			worstCust = math.max(worstCust, d.s.sameCustomerAsLast)
+		end
+		ok = worstJob < 0.02 and worstCust == 0
+		check("R4", "The same job twice in a row under 2% of calls; the same customer twice in a row never", ok, string.format("same job at most %.1f%%; same customer %d times", 100 * worstJob, worstCust))
+	end
+	-- R5: Maplewood stays: every Maplewood job that can ring rings at least once, and Maplewood keeps 25% or more
+	do
+		local ok, missing, lowest, lowK = true, {}, math.huge, ""
+		for _, d in detail do
+			for jobId in canRing[d.p.key].mw do
+				if (d.s.mwJobs[jobId] or 0) == 0 then
+					ok = false
+					table.insert(missing, `{jobId} ({d.p.key})`)
+				end
+			end
+			if d.p.key ~= "P8" and d.p.key ~= "P9" then
+				local mwShare = 100 - wbShare(d.p.key)
+				if mwShare < lowest then
+					lowest, lowK = mwShare, d.p.key
+				end
+				if mwShare < 100 - TARGET - 5 then
+					ok = false
+				end
+			end
+		end
+		check("R5", `Every Maplewood job that can ring rings; Maplewood keeps at least {100 - TARGET - 5}%`, ok, string.format("lowest Maplewood share %.0f%% (%s); %s", lowest, lowK, if #missing > 0 then "never rang: " .. table.concat(missing, ", ") else "every Maplewood job rang"))
+	end
+	-- R6: no profile left out: no cargo within R2; a course and Preferred Work lean about half to their skill
+	do
+		local function skillShare(key, skill)
+			local d, n = byKey[key], 0
+			for _, e in d.r.log do
+				local job = Jobs[e.jobId]
+				local gives = job and job.skills and job.skills[skill]
+				if type(gives) == "number" and gives > 0 then
+					n += 1
+				end
+			end
+			return 100 * n / #d.r.log
+		end
+		local cleaning, cleaningBase = skillShare("P8", "Cleaning"), skillShare("P1", "Cleaning")
+		local land, landBase = skillShare("P9", "Landscaping"), skillShare("P1", "Landscaping")
+		local ok = math.abs(wbShare("P2") - TARGET) <= 5 and math.abs(wbShare("P3") - TARGET) <= 5 and cleaning >= 40 and cleaning <= 60 and land >= 40 and land <= 60
+		check(
+			"R6",
+			"No bike or no cargo (P2, P3) within R2; the Cleaning course (P8) and Preferred Work Landscaping (P9) give about half their calls (40–60%) to the skill",
+			ok,
+			string.format("P2 %.0f%%, P3 %.0f%%; Cleaning %.0f%% of P8's calls (%.0f%% in P1); Landscaping %.0f%% of P9's (%.0f%% in P1)", wbShare("P2"), wbShare("P3"), cleaning, cleaningBase, land, landBase)
+		)
+	end
+	-- R7: declining doesn't game it
+	do
+		local a, b = wbShare("P6") - wbShare("P1"), wbShare("P11") - wbShare("P10")
+		check("R7", "Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10)", math.abs(a) <= 3 and math.abs(b) <= 3, string.format("%+.1f and %+.1f points", a, b))
+	end
+	-- R8: location
+	check("R8", "Where the player stands changes nothing (Julie kept it so)", CHECK.locationSame == true, if CHECK.locationSame then "identical, call for call" else "different")
+	-- R9: a new Level 11 player meets everyone within 35 minutes; first Westbridge call within 10
+	do
+		local r = results[1].r
+		check("R9", "Just reached Level 11 (S1): every Level 11 Westbridge customer met within 35 minutes on average; the first Westbridge call within 10", r.metAll <= 35 and r.firstWB <= 10 and r.metShare >= 0.99, string.format("met by %.0f min (%.0f%% of sessions); first call at %.0f min", r.metAll, 100 * r.metShare, r.firstWB))
+	end
+	-- R10: clean runs
+	do
+		local n = 0
+		for _ in warnings do
+			n += 1
+		end
+		for _ in CHECK.fcWarnings or {} do
+			n += 1
+		end
+		check("R10", "No warnings from the game's code; QA's reasons agree with offersFor", n == 0 and CHECK.agree == true, `{n} warnings; reasons agree: {if CHECK.agree then "yes" else "no"}`)
+	end
+	-- R11: no customer above twice their district's average
+	do
+		local ok, worst, where = true, 0, ""
+		for _, d in detail do
+			local byDistrict = {}
+			for id, c in d.s.customers do
+				local k = if isWB(id) then "Westbridge" else "Maplewood"
+				byDistrict[k] = byDistrict[k] or { total = 0, n = 0, list = {} }
+				byDistrict[k].total += c
+				byDistrict[k].n += 1
+				table.insert(byDistrict[k].list, { id = id, c = c })
+			end
+			for k, v in byDistrict do
+				local avg = v.total / v.n
+				for _, e in v.list do
+					local ratio = e.c / avg
+					if ratio > worst then
+						worst, where = ratio, `{e.id} in {d.p.key}, {k}`
+					end
+					if ratio > BALANCE * SAMPLING then
+						ok = false
+					end
+				end
+			end
+		end
+		check("R11", `No customer above twice their district's average (measured: at most {BALANCE * SAMPLING}×)`, ok, string.format("highest %.2f× (%s)", worst, where))
+	end
+	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
+	do
+		local a, b = results[1].r.everyone, results[5].r.everyone
+		check("R12", "Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5)", a >= 0.9 and b >= 0.9, string.format("S1 %.0f%%, S5 %.0f%%", 100 * a, 100 * b))
+	end
+	-- the "3 in 10" check: no customer more than 3 times in any 10 calls in a row, in 9 of 10 sessions
+	do
+		local parts, ok = {}, true
+		for _, idx in { 1, 5 } do
+			local v = results[idx].r.in10
+			if v < 0.9 then
+				ok = false
+			end
+			table.insert(parts, string.format("S%d %.0f%%", idx, 100 * v))
+		end
+		check("3 in 10", "No customer more than 3 times in any 10 calls in a row, in 9 of 10 fifty-call sessions (S1, S5)", ok, table.concat(parts, ", "))
+	end
+	-- the first call (L2)
+	do
+		local f = CHECK.fc
+		local function r(a, b)
+			return if b > 0 then a / b else 0
+		end
+		local a = f["FC-A"]
+		check("FC1", "The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run", r(a.firstIsDocs, #a.introAt) >= 0.999 and r(f["FC-E"].firstIsDocs, #f["FC-E"].introAt) >= 0.999 and r(f["FC-F"].firstIsDocs, #f["FC-F"].introAt) >= 0.999, string.format("FC-A %.0f%%, FC-E %.0f%%, FC-F %.0f%%", 100 * r(a.firstIsDocs, #a.introAt), 100 * r(f["FC-E"].firstIsDocs, #f["FC-E"].introAt), 100 * r(f["FC-F"].firstIsDocs, #f["FC-F"].introAt)))
+		local e = f["FC-E"]
+		check("FC2", "A save like Julie's gets Mrs. Bennett's introduction, before her first call (FC-E)", r(e.introduced, e.runs) >= 0.999 and r(e.introFirst, e.called) >= 0.999, string.format("introduced in %.0f%% of runs; before her first call in %.0f%%", 100 * r(e.introduced, e.runs), 100 * r(e.introFirst, e.called)))
+		local ok, parts = true, {}
+		for _, key in { "FC-B", "FC-C" } do
+			local t = f[key]
+			if r(t.backThird, t.declined) < 0.999 then
+				ok = false
+			end
+			table.insert(parts, string.format("%s %.0f%%", key, 100 * r(t.backThird, t.declined)))
+		end
+		local d = f["FC-D"]
+		table.insert(parts, string.format("after a second decline, as the third call again in %.0f%% (FC-D)", 100 * r(d.forcedAfter2, d.declined2)))
+		if r(d.forcedAfter2, d.declined2) > 0.5 then
+			ok = false
+		end
+		check("FC3", "Declined or missed, it comes back once, after two other calls (FC-B, FC-C); after a second decline it isn't forced again (FC-D)", ok, table.concat(parts, "; "))
+		local g = f["FC-G"]
+		check("FC4", "A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%)", r(g.firstOfRunIsDocs, g.runs) < 0.2, string.format("%.0f%% of runs", 100 * r(g.firstOfRunIsDocs, g.runs)))
+	end
+
+	local passed = 0
+	for _, row in rows do
+		if row.pass then
+			passed += 1
+		end
+	end
+	out(`**{passed} of {#rows} pass.**`)
+	out()
+	out("| # | Requirement | Result | Measured |")
+	out("|---|---|---|---|")
+	for _, row in rows do
+		out(`| {row.id} | {row.what} | {if row.pass then "✅ pass" else "❌ fail"} | {row.value} |`)
 	end
 	out()
 end
