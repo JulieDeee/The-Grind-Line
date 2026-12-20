@@ -3,8 +3,10 @@
 **For:** Julie, through Executive Development, after her Level 11 phone playtest on version 94
 (about 50 calls: about 41 from Maplewood, 9 from Westbridge, only 4 different Westbridge jobs).
 
-**State: investigation only. Nothing is changed.** Every rule and figure in sections 4 and 5 is
-a **proposal** for her decision. Her limits stand: no change to XP, pay, customer availability,
+**State (2026-12-20): approved and built.** Julie approved the rules, her first call, the
+document box and leading inside (2026-12-19, late: "approve all"). They're built in commit
+4bce8cb (section 11). Sections 1 to 10 are kept as the investigation was written: there, every
+rule and figure in sections 4 and 5 was a **proposal** for her decision. Her limits stand: no change to XP, pay, customer availability,
 unlock requirements or the save format to compensate, and no publication without her approval.
 
 **How it was checked:**
@@ -558,3 +560,89 @@ the player's side, with the guide's settings and its 5 tries.
 - **Whose:** `NavigationController` and `HudController` are Gameplay's. Department 12 lays out
   fix 3's card, and Gameplay reviews it. The entrance points come from the buildings: Gameplay
   reads them where a door is tagged, and World places any that aren't.
+
+## 11. Built (Gameplay, slot 9, 2026-12-20, commit 4bce8cb)
+
+Julie's approvals (2026-12-19, late), as Executive Development passed them on: L1, L2, L3 and L6.
+Everything is from Level 11, so nothing below Level 11 changes. Pay, XP, prices, unlocks and the
+save format are unchanged.
+
+### L1, the call rules (`Config/Calls.pickCall`)
+
+The draw is job first, then customer:
+- each job family takes an equal share, split among its jobs, then among their customers;
+- a job never done is twice as likely;
+- a job finished in the last 8 calls is a quarter as likely;
+- the same kind of work as the last call is half as likely;
+- an assignment rung in the last calls is less likely: never on the next call, a quarter as likely
+  for the two calls after, then half for three more;
+- a customer from the last 3 calls is half as likely, and never twice running;
+- within each district, no customer gets more than twice the district's average;
+- the 30/70 Maplewood/Westbridge split, ramped in over Westbridge's first 4 job families.
+
+If every weight is 0, the softer rules alone decide. There's one random roll.
+
+| Measured | Result |
+|---|---|
+| Lune, 300 sessions of 50 calls with today's customers | Westbridge 70.0% of calls; all 8 Westbridge assignments in all 300 sessions; never the same assignment twice in a row; the busiest customer Mrs. Bennett at 15.1% of all calls; Mr. Collins 3.5% |
+| Lune, a save like Julie's, 40,000 calls, all declined | Westbridge 69.8%; of Westbridge calls Mrs. Bennett 25.7% (cap 28.6%), each other customer 12.1–12.5% |
+| Studio Play, the same save, 44 calls, all declined | 33 Westbridge; no repeats in a row; Mrs. Bennett 12 of 32, leaving out her forced first ring. That's about 1.5 sd high for 32 calls, and QA re-checks the cap on this save with the live offers |
+
+### L2, Mrs. Bennett's documents run first (`Calls.FIRST_CALL`, `CallService`, `MessageService`, `MessageRules`)
+
+- **Who gets it:** every Level 11 player whose `Stats.ByJob.TownHallDocuments` is 0, partway
+  players included.
+- **Her introduction:** if it was never sent, Mr. Collins's introduction of her goes at once, past
+  the join quiet and the gap. That covers a save like Julie's, which met Mr. Hayes and later
+  customers but never had her introduction. Her introduction now leads the Westbridge
+  introductions; for a new arrival it comes 30 s after the welcome.
+- **Her call:** it rings once the introduction is 10 s old. If no introduction comes within 60 s,
+  normal calls carry on. A missed or declined first call comes back after two other calls, at
+  most twice in all. After that she's rung by the normal rules, where a never-done job counts
+  double.
+- **Studio Play, a save like Julie's:** her introduction came 0.9 s after calls resumed, and her
+  call 9.5 s later.
+
+### L3, the document box
+
+- The papers are carried in `Props.DocumentBox`: a lidded cardboard box with a white label,
+  generated in Studio (2026-12-20, 1.25 × 0.84 × 0.86).
+- The package in hand is now the job's own order (`EquipmentService.give`'s order). Before, it was
+  the one the step's tool named, so the Box tool put Hartwell's box in the player's hands.
+- No other job looks different: every other delivery's own package (Config/Groceries) is already
+  the one its tool picks.
+- Studio Play: the documents run carries the DocumentBox.
+
+### L6, leading inside (`JobService`, `NavigationController`, `HudController`)
+
+- **The work named on the way:**
+  - the pin reads "Mr. Hayes  ·  floor sweep  ·  10 m";
+  - the card reads "📍 20 m  ·  Junction Freight & Parcel  ·  a floor sweep, inside".
+- **An entrance step at a `WorkEntrance`-tagged doorway:**
+  - Junction's staff entrance (World's slot 8, the model's Site and Label attributes) is the
+    only one so far;
+  - the pin reads "Junction Freight & Parcel  ·  staff entrance";
+  - within 5 studs of the doorway, or once on the floor, the guide moves on to the floor;
+  - without a tag the guide goes straight to the floor, as before.
+- **Arrival on the floor itself:** an indoor floor site counts as arrived only once the player is
+  standing in it.
+- **Then the nearest dirt:** once working, if the nearest dust is more than 24 studs away, the
+  guide points to it ("Dusty floor"). It lets go within 16 studs.
+- **The Junction route re-check (Studio Play, the guide's own planner settings):** the staff
+  entrance and Mr. Hayes's sweep are both reached from:
+  - Commerce Way, at the door, 120 studs west and 120 studs east;
+  - the drivers' forecourt;
+  - the office entrance forecourt.
+
+  The doorway to the sweep pin is reached as well.
+
+### Checks and what's next
+
+- **Checks:** 349 tests pass. Studio matches disk for all 12 modules (listed under "Next save" in
+  the shared save note).
+- **Next:**
+  - QA runs R1–R12 on 4bce8cb;
+  - Department 12's fix 3 (the card) and fix 7 (the pin-label fade) build on this version, and
+    Gameplay reviews them (L8);
+  - the phone layout of the longer pin and card words isn't checked yet;
+  - Executive Development saves in slot 12.
