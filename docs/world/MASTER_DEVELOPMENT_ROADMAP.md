@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**The Level 11 playtest fixes, saved as version 97 for Julie's publication (Executive Development, 2026-12-20).** Version 96 was a checkpoint before the place switch for the product prices, not for publication.
+**The Level 11 playtest fixes, saved as version 97 for Julie's publication (Executive Development, 2026-12-20). Julie published version 97 to Grind Line Test (2026-12-20).** Version 96 was a checkpoint before the place switch for the product prices, not for publication.
 - **In it:**
   - T&L's driving readout, moved and shortened;
   - Junction's staff entrance and the Commerce Park sidewalk and bike lane (World);
