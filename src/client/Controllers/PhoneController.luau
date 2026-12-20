@@ -19,7 +19,6 @@
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local TextService = game:GetService("TextService")
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -49,6 +48,7 @@ local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local Skills = require(ReplicatedStorage.Shared.Config.Skills)
 local HomeController = require(script.Parent.HomeController)
+local Badges = require(script.Parent.Parent.Phone.Badges)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -97,13 +97,9 @@ local vibrate = false
 local ringModeIcons: { TextButton } = {}
 local toggleVibrate: () -> () -- set below, once the pieces it uses exist
 local badges: { [string]: number } = {}
--- New things an app holds since the last level-up (UnlockService): shown on the same badge as the
--- app's own count, and cleared when the app is opened.
+-- New things an app holds since the last level-up (UnlockService): a dot on the app's badge (a
+-- number shows only for things waiting; P12.2 decision 5, Phone/Badges), cleared when it's opened.
 local unlockBadges: { [string]: number } = {}
-
-local function badgeCount(appId: string): number
-	return (badges[appId] or 0) + (unlockBadges[appId] or 0)
-end
 
 -- Bank payments from the server, newest first (see EconomyService).
 type Payment = { amount: number, reason: string, time: number }
@@ -126,14 +122,10 @@ type ContactRecord = {
 local contacts: { [string]: ContactRecord } = {}
 local ring = { id = nil :: string?, autoOpened = false } -- the call on screen right now
 
--- The Grind Line app's badge counts missed calls the player hasn't looked at yet.
+-- The Grind Line app's badge counts missed calls that still need the player (Phone/Badges): not
+-- looked at, not called back, and not followed by an answered call from the same customer.
 local function refreshCallBadge()
-	local n = 0
-	for _, c in calls.recent do
-		if c.status == "Missed" and not c.calledBack and not seenMissed[c.id] then
-			n += 1
-		end
-	end
+	local n = Badges.missed(calls.recent, seenMissed)
 	if (badges.GrindLine or 0) ~= n then
 		PhoneController.SetBadge("GrindLine", n)
 	end
@@ -292,26 +284,32 @@ local function homeBar(parent: Instance, color: Color3, onTap: () -> ()): TextBu
 	return hit
 end
 
-local function badgeDot(parent: Instance, count: number)
-	if count <= 0 then
+-- An app's badge (P12.2 decision 5, Phone/Badges): a number for things waiting ("9+" above nine),
+-- a dot for something newly unlocked, nothing otherwise.
+local function badgeDot(parent: Instance, waiting: number, unlocks: number)
+	local kind, label = Badges.look(waiting, unlocks)
+	if kind == "None" then
 		return
 	end
+	local dot = kind == "Dot"
 	make("Frame", {
 		Name = "Badge",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(1, -4, 0, 4),
-		Size = UDim2.fromOffset(20, 20),
+		Size = UDim2.fromOffset(if dot then 12 else 20, if dot then 12 else 20),
 		BackgroundColor3 = C.Danger,
 		ZIndex = 4,
 		Parent = parent,
 	}, {
-		corner(10),
-		text({
-			Size = UDim2.fromScale(1, 1),
-			Text = tostring(count),
-			TextSize = 12,
-			ZIndex = 4,
-		}),
+		corner(if dot then 6 else 10),
+		if dot
+			then nil
+			else text({
+				Size = UDim2.fromScale(1, 1),
+				Text = label,
+				TextSize = 12,
+				ZIndex = 4,
+			}),
 	})
 end
 
@@ -1158,7 +1156,7 @@ local function appIcon(app: Apps.AppDef, size: number, parent: Instance, interac
 		TextColor3 = C.White,
 		Parent = parent,
 	}, { corner(math.floor(size * 0.29)) })
-	badgeDot(icon, badgeCount(app.id))
+	badgeDot(icon, badges[app.id] or 0, unlockBadges[app.id] or 0)
 	if interactive then
 		(icon :: TextButton).Activated:Connect(function()
 			openApp(app.id)
@@ -1211,17 +1209,14 @@ local function refreshHome()
 			d.LayoutOrder = i
 		end
 	end
-	-- The touch-screen phone button shows the total of all badges.
+	-- The touch-screen phone button: everything waiting across the apps as one number ("9+" above
+	-- nine), or a dot when only something new is unlocked (P12.2 decision 5, Phone/Badges).
 	if ui.buttonBadge then
-		local total = 0
-		for _, n in badges do
-			total += n
-		end
-		for _, n in unlockBadges do
-			total += n
-		end
-		ui.buttonBadge.Visible = total > 0
-		ui.buttonBadgeText.Text = tostring(total)
+		local kind, label = Badges.total(badges, unlockBadges)
+		local dot = kind == "Dot"
+		ui.buttonBadge.Visible = kind ~= "None"
+		ui.buttonBadge.Size = UDim2.fromOffset(if dot then 12 else 22, if dot then 12 else 22)
+		ui.buttonBadgeText.Text = label
 	end
 end
 
@@ -1234,13 +1229,16 @@ local function refreshWidget()
 end
 
 local function refreshClock()
-	local t = Format.clock(Lighting:GetMinutesAfterMidnight())
+	-- The player's own local time, as a real phone shows it (Julie, 2026-12-19, L9). The game world's
+	-- time of day never moves, so the clock used to read 3:36 all day.
+	local now = os.date("*t")
+	local t = Format.clock(now.hour * 60 + now.min)
 	for _, l in clockLabels do
 		l.Text = t
 	end
 	if ui.bigClock then
 		ui.bigClock.Text = t
-		ui.date.Text = `{WEEKDAYS[os.date("*t").wday]}  ·  Maplewood  ·  ☀ 72°`
+		ui.date.Text = `{WEEKDAYS[now.wday]}  ·  Maplewood  ·  ☀ 72°`
 	end
 end
 
@@ -1598,11 +1596,13 @@ local function buildCallView(screen: Instance)
 	})
 	ui.callPlace = text({
 		Name = "Place",
-		Size = UDim2.new(1, 0, 0, 18),
+		Size = UDim2.new(1, -32, 0, 18),
 		Text = "",
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
+		TextWrapped = true, -- (Level 11 fix 2) a long business name takes a second line
 		TextTransparency = 0.25,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = view,
 	})
 	ui.callQuote = text({
@@ -1747,6 +1747,18 @@ layoutCall = function(wide: boolean)
 	local extra = if nameHeight > 22 then 16 else 0
 	ui.callPay.Position = UDim2.fromOffset(14, 32 + extra)
 	ui.callStats.Position = UDim2.fromOffset(14, 74 + extra)
+	-- (Level 11 fix 2) The caller's place wraps to a second line when it must (the longest,
+	-- "Sawyer Lumber & Building Supply, Commerce Park", needs about 320 px on one line); the quote and
+	-- the job card move down by that line.
+	local placeWidth = if wide then 0.36 * width - 16 else width - 32
+	local placeHeight = TextService:GetTextSize(
+		ui.callPlace.Text,
+		ui.callPlace.TextSize,
+		ui.callPlace.Font,
+		Vector2.new(math.max(placeWidth, 40), 1000)
+	).Y
+	local placeExtra = if placeHeight > 20 then 16 else 0
+	local bottom = if wide then -30 elseif state.h < 560 then -26 else -40
 	if wide then
 		ui.callLabel.Position = UDim2.fromOffset(0, 44)
 		ui.callLabel.Size = UDim2.new(0.36, 0, 0, 16)
@@ -1755,8 +1767,8 @@ layoutCall = function(wide: boolean)
 		ui.callFace.TextSize = 24
 		ui.callName.Position = UDim2.fromOffset(0, 134)
 		ui.callName.Size = UDim2.new(0.36, 0, 0, 30)
-		ui.callPlace.Position = UDim2.fromOffset(0, 164)
-		ui.callPlace.Size = UDim2.new(0.36, 0, 0, 18)
+		ui.callPlace.Position = UDim2.fromOffset(8, 164)
+		ui.callPlace.Size = UDim2.new(0.36, -16, 0, 18 + placeExtra)
 		ui.callQuote.Visible = false
 		ui.callCard.Position = UDim2.new(0.34, 0, 0, 46)
 		ui.callCard.Size = UDim2.new(0.37, 0, 0, 104 + extra)
@@ -1775,9 +1787,13 @@ layoutCall = function(wide: boolean)
 		local y = top + 24 + faceSize + 10
 		ui.callName.Position = UDim2.fromOffset(0, y)
 		ui.callName.Size = UDim2.new(1, 0, 0, 30)
-		ui.callPlace.Position = UDim2.fromOffset(0, y + 30)
-		ui.callPlace.Size = UDim2.new(1, 0, 0, 18)
-		local quote = not compact or state.h >= 495
+		ui.callPlace.Position = UDim2.fromOffset(16, y + 30)
+		ui.callPlace.Size = UDim2.new(1, -32, 0, 18 + placeExtra)
+		y += placeExtra
+		-- The quote goes when there's no room for it: the job card must end above Decline and
+		-- Answer (92 tall, standing on `bottom`).
+		local buttonsTop = state.h + bottom - 92
+		local quote = (not compact or state.h >= 495) and y + 120 + 104 + extra <= buttonsTop - 6
 		ui.callQuote.Visible = quote
 		ui.callQuote.Position = UDim2.fromOffset(24, y + 58)
 		ui.callCard.Position = UDim2.fromOffset(16, if quote then y + 120 else y + 56)
@@ -1785,7 +1801,6 @@ layoutCall = function(wide: boolean)
 		ui.callTag.Visible = true
 		ui.callJob.Size = UDim2.new(1, -112, 0, 38)
 	end
-	local bottom = if wide then -30 elseif state.h < 560 then -26 else -40
 	ui.declineButton.Parent.Position = UDim2.new(if wide then 0.79 else 0.27, 0, 1, bottom)
 	ui.answerButton.Parent.Position = UDim2.new(if wide then 0.92 else 0.73, 0, 1, bottom)
 end

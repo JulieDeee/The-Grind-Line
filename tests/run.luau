@@ -11916,7 +11916,7 @@ do
 	-- Apps join this list as they move onto the kit.
 	test("phone kit: tokens only, no file sets its own colours, text sizes or corners", function()
 		local fs = require("@lune/fs")
-		for _, file in { "Kit", "Nav", "Store", "Notices" } do
+		for _, file in { "Kit", "Nav", "Store", "Notices", "Badges" } do
 			local source = fs.readFile(`src/client/Phone/{file}.luau`)
 			for line in source:gmatch("[^\n]+") do
 				local code = line:gsub("%-%-.*$", "")
@@ -11926,6 +11926,171 @@ do
 				assert(not code:find("CornerRadius%s*=%s*UDim%.new%(%s*0%s*,%s*%d"), `{file}: {line}`)
 			end
 		end
+	end)
+end
+
+-- The phone's badges (Level 11 playtest fix 5, P12.2 decision 5) -----------------------------
+do
+	local Badges = require("../src/client/Phone/Badges")
+
+	test("badges: a number for things waiting, a dot for new unlocks, 9+ above nine", function()
+		local function shows(waiting, unlocks, kind, label)
+			local k, l = Badges.look(waiting, unlocks)
+			eq(k, kind, `{waiting} waiting, {unlocks} unlocks: kind`)
+			eq(l, label, `{waiting} waiting, {unlocks} unlocks: label`)
+		end
+		shows(0, 0, "None", "")
+		shows(1, 0, "Number", "1")
+		shows(9, 0, "Number", "9")
+		shows(10, 0, "Number", "9+")
+		shows(14, 0, "Number", "9+")
+		shows(0, 1, "Dot", "")
+		shows(0, 6, "Dot", "") -- Level 10's six unlocks: one dot, never "6"
+		shows(2, 5, "Number", "2") -- unlocks never add to the number
+	end)
+
+	test("badges: the phone button sums what's waiting across the apps", function()
+		local k, l = Badges.total({ GrindLine = 1, Messages = 3 }, { Home = 3, Shopping = 2 })
+		eq(k, "Number", "kind")
+		eq(l, "4", "calls and messages only")
+		k, l = Badges.total({}, { Skills = 1 })
+		eq(k, "Dot", "only unlocks: a dot")
+		k, l = Badges.total({ GrindLine = 0, Messages = 0 }, {})
+		eq(k, "None", "nothing")
+		k, l = Badges.total({ Messages = 12 }, { Home = 3 })
+		eq(l, "9+", "the playtest's 14 would read 9+")
+	end)
+
+	test("badges: which missed calls still count", function()
+		local function call(id, npc, status, calledBack)
+			return { id = id, npcId = npc, status = status, calledBack = calledBack }
+		end
+		-- newest first, as the server sends it
+		eq(Badges.missed({ call("1", "hayes", "Declined") }, {}), 0, "a declined call never counts")
+		eq(Badges.missed({ call("1", "hayes", "Missed") }, {}), 1, "a call that rang out counts")
+		eq(Badges.missed({ call("1", "hayes", "Missed", true) }, {}), 0, "called back")
+		eq(Badges.missed({ call("1", "hayes", "Missed") }, { ["1"] = true }), 0, "looked at")
+		for _, answered in { "Accepted", "Finished", "NotFinished" } do
+			eq(
+				Badges.missed({ call("2", "hayes", answered), call("1", "hayes", "Missed") }, {}),
+				0,
+				`a later {answered} call from the same customer`
+			)
+		end
+		eq(
+			Badges.missed({ call("2", "bennett", "Finished"), call("1", "hayes", "Missed") }, {}),
+			1,
+			"a later call from someone else doesn't clear it"
+		)
+		eq(
+			Badges.missed({ call("2", "hayes", "Missed"), call("1", "hayes", "Finished") }, {}),
+			1,
+			"an earlier answered call doesn't clear a newer missed one"
+		)
+		eq(
+			Badges.missed({ call("3", "hayes", "Missed"), call("2", "hayes", "Missed") }, {}),
+			2,
+			"two missed calls from one customer are two"
+		)
+	end)
+
+	-- A long Level 11 session, played event by event (accepts, declines, calls that ring out during
+	-- a ride, call-backs, Grind Line opened, messages arriving and read). The expected counts are
+	-- kept by hand as things happen; the phone's are worked out from the server's recent list.
+	test("badges: a 50-call session keeps every count right", function()
+		local MAX_RECENT = require("../src/shared/Config/Calls").MAX_RECENT
+		local npcs = { "hayes", "bennett", "sawyer", "ortiz", "kim", "lane" }
+		local recent, seen = {}, {}
+		local pending: { [string]: string } = {} -- missed call id -> customer, still waiting
+		local unread, unlocks = 0, { Home = 3, Shopping = 2, Skills = 1 }
+		local seed = 11
+		local function roll(n)
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed % n + 1
+		end
+		local function add(c)
+			table.insert(recent, 1, c)
+			while #recent > MAX_RECENT do
+				local gone = table.remove(recent)
+				pending[gone.id] = nil
+			end
+		end
+		local function answered(npc)
+			for id, who in pending do
+				if who == npc then
+					pending[id] = nil
+				end
+			end
+		end
+		local function check(step)
+			local want = 0
+			for _ in pending do
+				want += 1
+			end
+			local got = Badges.missed(recent, seen)
+			eq(got, want, `step {step}: missed calls`)
+			local k, l = Badges.total({ GrindLine = got, Messages = unread }, unlocks)
+			local waiting = want + unread
+			if waiting > 9 then
+				eq(l, "9+", `step {step}: button`)
+			elseif waiting > 0 then
+				eq(l, tostring(waiting), `step {step}: button`)
+			else
+				eq(k, if next(unlocks) then "Dot" else "None", `step {step}: button`)
+			end
+		end
+		local maxWaiting = 0
+		for i = 1, 50 do
+			local npc = npcs[roll(#npcs)]
+			local id = tostring(i)
+			local r = roll(10)
+			if r <= 4 then -- accepted and finished
+				add({ id = id, npcId = npc, status = if roll(4) == 1 then "NotFinished" else "Finished" })
+				answered(npc)
+				unread += 1 -- the customer's thank-you
+			elseif r <= 7 then -- declined: never counts, no message
+				add({ id = id, npcId = npc, status = "Declined" })
+			else -- rang out (often mid-ride)
+				add({ id = id, npcId = npc, status = "Missed" })
+				pending[id] = npc
+			end
+			check(`{i} (call)`)
+			if i % 3 == 0 then -- a Westbridge message every few calls
+				unread += 1
+			end
+			if i % 7 == 0 then -- the player calls back the newest missed call
+				for _, c in recent do
+					if c.status == "Missed" and not c.calledBack then
+						c.calledBack = true
+						pending[c.id] = nil
+						add({ id = `{id}b`, npcId = c.npcId, status = "Accepted" })
+						answered(c.npcId)
+						break
+					end
+				end
+			end
+			if i % 11 == 0 then -- opens Grind Line: every missed call is seen
+				for _, c in recent do
+					if c.status == "Missed" then
+						seen[c.id] = true
+						pending[c.id] = nil
+					end
+				end
+			end
+			if i % 13 == 0 then -- reads the messages
+				unread = 0
+			end
+			if i == 20 then -- opens Home, Shopping and Skills: the unlock dots clear
+				unlocks = {}
+			end
+			check(`{i} (after)`)
+			local waiting = 0
+			for _ in pending do
+				waiting += 1
+			end
+			maxWaiting = math.max(maxWaiting, waiting + unread)
+		end
+		assert(maxWaiting > 9, "the session reaches 9+ at least once")
 	end)
 end
 

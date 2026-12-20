@@ -37,6 +37,7 @@ local REPATH_MOVED = 5 -- with no route: try again once the player has moved thi
 local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
 local NUDGE = 3.5 -- studs: when no route is found, how far out the start and end are tried again
 local PIN_HEIGHT = 9
+local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over the HUD, and back
 -- PathfindingService costs per material (1 = normal): see computeRoute.
 local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5 }
 
@@ -299,7 +300,9 @@ local function buildGuide(info: JobInfo)
 	guide = {
 		folder = folder,
 		ring = ring,
+		anchor = anchor,
 		label = tag,
+		labelFade = 0, -- 0 shown, 1 faded out (fix 7)
 		dots = dots,
 		at = {}, -- where each shown dot is (nil: hidden)
 		beam = beam,
@@ -511,7 +514,51 @@ function NavigationController.onDirectionsChanged(listener: () -> ())
 	table.insert(directionsListeners, listener)
 end
 
-local function update()
+-- (Level 11 fix 7, Department 12) Whether the pin's label lies over the HUD's left column (cash,
+-- level, bike) or the assignment card. Both are in screen pixels: WorldToScreenPoint and the HUD's
+-- AbsolutePosition leave out the same top-bar inset.
+local hudGui: ScreenGui? = nil
+local function overHud(g: { [string]: any }): boolean
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return false
+	end
+	if not hudGui or not hudGui.Parent then
+		local playerGui = player:FindFirstChildOfClass("PlayerGui")
+		hudGui = if playerGui then playerGui:FindFirstChild("Hud") :: ScreenGui? else nil
+	end
+	local gui = hudGui
+	if not gui or not gui.Enabled then
+		return false
+	end
+	local p, onScreen = camera:WorldToScreenPoint(g.anchor.Position)
+	if not onScreen then
+		return false
+	end
+	-- the billboard (220 x 90) is centred on the pin; its label starts 50 px down, 26 tall
+	local tag = g.label :: TextLabel
+	local w = if tag.AbsoluteSize.X > 0 then tag.AbsoluteSize.X else 220
+	local left, top = p.X - w / 2, p.Y + 5
+	local right, bottom = left + w, top + 26
+	local function hits(o: Instance?): boolean
+		if not o or not o:IsA("GuiObject") or not o.Visible then
+			return false
+		end
+		local a, s = o.AbsolutePosition, o.AbsoluteSize
+		return left < a.X + s.X and right > a.X and top < a.Y + s.Y and bottom > a.Y
+	end
+	local column = gui:FindFirstChild("TopLeft")
+	if column then
+		for _, child in column:GetChildren() do
+			if hits(child) then
+				return true
+			end
+		end
+	end
+	return hits(gui:FindFirstChild("JobTracker"))
+end
+
+local function update(dt: number)
 	local g = guide
 	local current = job
 	if not g or not current then
@@ -547,6 +594,16 @@ local function update()
 		name = `{name}  ·  {work}`
 	end
 	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`
+	-- (Level 11 fix 7) the label fades while it lies over the HUD; the pin, ring and trail stay
+	local fade = if overHud(g) then 1 else 0
+	if g.labelFade ~= fade then
+		local step = math.min(1, (tonumber(dt) or 0) * LABEL_FADE)
+		g.labelFade = if math.abs(fade - g.labelFade) <= step
+			then fade
+			else g.labelFade + math.sign(fade - g.labelFade) * step
+		g.label.TextTransparency = g.labelFade
+		g.label.BackgroundTransparency = 0.15 + 0.85 * g.labelFade
+	end
 	-- an upstairs apartment: at its door, the guide moves on to the room; the door glows when close
 	local door = current.door
 	if typeof(door) == "Vector3" then

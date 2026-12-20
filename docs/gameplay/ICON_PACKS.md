@@ -128,6 +128,39 @@ Shopping opens there.
     `Wallpapers`. It's added through Reconcile's defaults, so there's no save-format change. Free
     packs aren't stored: everyone owns them. Cash and Robux packs go in `Owned`; Robux receipts go in
     `Receipts`.
+  - **Gameplay reviewed it (2026-12-20): safe, with one must-fix and some conditions.** It goes to
+    Julie as one small decision (a new save field). Nothing is built before her answer.
+    - **Reconcile:** safe on version 6 saves. It adds the missing table and touches nothing else, so
+      no DataVersion change is needed. New test saves and Studio's copy of the live save get it the
+      same way, and a version 94 server leaves it alone.
+      - Studio only: add "IconPacks" to the expected lines of the version 5 rehearsal log
+        (`V5Start.differences`), as DataVersion and UnleveledXP are.
+    - **Must-fix, receipts:** WallpaperService's `ProcessReceipt` stays the game's only one.
+      - It routes by product: a wallpaper first, then a pack, else the unknown-product answer as
+        now.
+      - Each grant runs in its own `PlayerDataService.update`, and checks its own table's
+        `Receipts` before answering PurchaseGranted.
+    - **The pack grant follows WallpaperSave.grant's rules:**
+      - once per purchase id;
+      - `Receipts` capped at 100, oldest first out;
+      - an already-owned pack keeps its first entry, and the receipt is still recorded;
+      - broken fields are repaired;
+      - Free packs are never stored;
+      - `Current` falls back to Standard when unknown or not owned.
+      - Best done by letting WallpaperSave take the table's name, not by copying it.
+    - **Cash packs:** the checks, the payment, ownership and the Bank entry happen in one update, as
+      WallpaperService.buy does.
+    - **The phone reads packs the way it reads wallpapers:** a Get request and an update event,
+      never Player attributes.
+    - **QA:** StudioReceipt needs a `pack=<id>` word. G2d's "not a wallpaper" product must be
+      neither a wallpaper nor a pack.
+    - **Tests to add:**
+      - the Template default;
+      - Reconcile on a version 6 save without the table;
+      - a fresh test save has it;
+      - broken values are repaired;
+      - receipt routing, and no product id that's both a wallpaper and a pack;
+      - the cap.
 
 ## When it's built
 

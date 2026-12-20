@@ -365,18 +365,35 @@ local function buildHud()
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = tracker,
 	})
+	-- (Level 11 fix 3, Department 12) The instruction wraps instead of being cut off, and the tip
+	-- hint has its own smaller, muted line under it; the card grows to fit both.
 	local trackerStatus = label({
 		LayoutOrder = 3,
 		Size = UDim2.new(1, 0, 0, 18),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = "",
 		Font = Theme.Fonts.Medium,
 		TextSize = 13,
 		TextColor3 = C.OffWhite,
-		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextWrapped = true,
+		Parent = tracker,
+	})
+	local trackerHint = label({
+		Name = "Hint",
+		LayoutOrder = 4,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = "",
+		Font = Theme.Fonts.Medium,
+		TextSize = 12,
+		TextColor3 = C.OffWhite,
+		TextTransparency = 0.35,
+		TextWrapped = true,
+		Visible = false,
 		Parent = tracker,
 	})
 	local progressBack = Instance.new("Frame")
-	progressBack.LayoutOrder = 4
+	progressBack.LayoutOrder = 5
 	progressBack.Size = UDim2.new(1, 0, 0, 8)
 	progressBack.BackgroundColor3 = C.White
 	progressBack.BackgroundTransparency = 0.85
@@ -402,7 +419,7 @@ local function buildHud()
 	-- Next step / Finish job (once the step's minimum is cleared) and Quit.
 	local actions = Instance.new("Frame")
 	actions.Name = "Actions"
-	actions.LayoutOrder = 5
+	actions.LayoutOrder = 6
 	actions.BackgroundTransparency = 1
 	actions.Size = UDim2.new(1, 0, 0, 34)
 	actions.Parent = tracker
@@ -671,6 +688,7 @@ local function buildHud()
 		trackerPay = trackerPay,
 		trackerName = trackerName,
 		trackerStatus = trackerStatus,
+		trackerHint = trackerHint,
 		progressBack = progressBack,
 		progressFill = progressFill,
 		minTick = minTick,
@@ -780,6 +798,13 @@ end
 
 function HudController.Start()
 	local hud = buildHud()
+
+	-- (Level 11 fix 3) The card's instruction, and the tip hint on its own line under it (none: hidden).
+	local function setStatus(line: string, hint: string?)
+		hud.trackerStatus.Text = line
+		hud.trackerHint.Text = hint or ""
+		hud.trackerHint.Visible = hint ~= nil and hint ~= ""
+	end
 
 	-- Cash counts up/down smoothly to the new value.
 	local shownCash = Instance.new("NumberValue")
@@ -953,11 +978,16 @@ function HudController.Start()
 				then `{cleared} of {needed}`
 				else `stop {math.min(cleared + 1, needed)} of {needed}`)
 			else `{math.floor(fraction * 100)}%`
-		hud.trackerStatus.Text = if fraction >= 1 and step >= #steps
-			then "Finishing up…"
-			elseif packages then `{what}  ·  {hint}  ·  {done}`
-			elseif canMoveOn then `{what}  ·  {done}  ·  {hint}`
-			else `{what}  ·  {done}`
+		-- (Level 11 fix 3) line 1 is the step and its progress; line 2 the hint, where one was shown
+		if fraction >= 1 and step >= #steps then
+			setStatus("Finishing up…")
+		elseif packages then
+			setStatus(`{what}  ·  {hint}`, done)
+		elseif canMoveOn then
+			setStatus(`{what}  ·  {done}`, hint)
+		else
+			setStatus(`{what}  ·  {done}`)
+		end
 	end
 	Net.event("JobProgress").OnClientEvent
 		:Connect(
@@ -1100,7 +1130,7 @@ function HudController.Start()
 			else
 				lastStep = 0
 				hud.moveOnButton.Visible = false
-				hud.trackerStatus.Text = `📍 {headTo(current)}{workWords(current)}`
+				setStatus(`📍 {headTo(current)}{workWords(current)}`)
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
@@ -1161,13 +1191,15 @@ function HudController.Start()
 				-- (a counter on the way is a stop too: the Main Street route)
 				local stops = tonumber(current.needed) or packages
 				local reached = tonumber(current.clearedCount) or done
-				hud.trackerStatus.Text =
+				setStatus(
 					`Stop {math.min(reached + 1, stops)} of {stops}  ·  {current.place}  ·  {remaining} {if remaining
 							== 1
 						then "package"
-						else "packages"}  ·  {tip}`
+						else "packages"}`,
+					tip
+				)
 			else
-				hud.trackerStatus.Text = `Deliver to {current.place}  ·  {tip}`
+				setStatus(`Deliver to {current.place}`, tip)
 			end
 			return
 		elseif current.phase ~= "Travel" then
@@ -1181,7 +1213,7 @@ function HudController.Start()
 		-- (L6) the distance first, so the part that changes as the player moves is never cut off
 		-- (Department 12's fix 3 lays the card out): "📍 121 m · Junction Freight & Parcel · a floor
 		-- sweep, inside"
-		hud.trackerStatus.Text = `📍 {Format.distance(distance)}  ·  {headTo(current)}{workWords(current)}`
+		setStatus(`📍 {Format.distance(distance)}  ·  {headTo(current)}{workWords(current)}`)
 	end)
 end
 
