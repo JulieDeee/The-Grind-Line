@@ -224,11 +224,11 @@ Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no
 | R4 | The same job twice in a row under 2% of calls; the same customer twice in a row never | ✅ pass | same job at most 1.3%; same customer 0 times |
 | R5 | Every Maplewood job that can ring rings; Maplewood keeps at least 25% | ✅ pass | lowest Maplewood share 33% (P13); every Maplewood job rang |
 | R6 | No bike or no cargo (P2, P3) within R2; the Cleaning course (P8) and Preferred Work Landscaping (P9) give about half their calls (40–60%) to the skill | ❌ fail | P2 48%, P3 46%; Cleaning 48% of P8's calls (45% in P1); Landscaping 51% of P9's (32% in P1) |
-| R7 | Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10) | ✅ pass | -1.4 and -1.2 points |
+| R7 | Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10, 4000 calls each) | ✅ pass | -0.7 and -1.4 points |
 | R8 | Where the player stands changes nothing (Julie kept it so) | ✅ pass | identical, call for call |
 | R9 | Just reached Level 11 (S1): every Level 11 Westbridge customer met within 35 minutes on average; the first Westbridge call within 10 | ❌ fail | met by 31 min (100% of sessions); first call at 13 min |
 | R10 | No warnings from the game's code; QA's reasons agree with offersFor | ✅ pass | 0 warnings; reasons agree: yes |
-| R11 | No customer above twice their district's average (measured: at most 2.2×) | ❌ fail | highest 5.63× (Collins in P9, Maplewood) |
+| R11 | No customer above twice their district's average (measured: at most 2.2×) | ❌ fail | highest 5.63× (Collins in P9, Maplewood); without a course or Preferred Work 5.45× (Collins in P3, Maplewood) |
 | R12 | Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 69%, S5 50% |
 | 3 in 10 | No customer more than 3 times in any 10 calls in a row, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 45%, S5 29% |
 | FC1 | The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run | ❌ fail | FC-A 6%, FC-E 7%, FC-F 6% |
@@ -236,4 +236,17 @@ Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no
 | FC3 | Declined or missed, it comes back once, after two other calls (FC-B, FC-C, and on a save like Julie's FC-H, FC-I); after a second decline it isn't forced again (FC-D) | ❌ fail | FC-B 6%; FC-C 5%; FC-H 4%; FC-I 5%; after a second decline, as the third call again in 4% (FC-D) |
 | FC5 | On a save like Julie's, no call rings before Mrs. Bennett's introduction, unless 60 seconds have passed (FC-E, FC-F) | ❌ fail | FC-E 0%, FC-F 0% of runs |
 | FC4 | A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%) | ✅ pass | 6% of runs |
+
+## 6. A save like Julie's, every call declined (20000 calls each)
+
+Gameplay's Studio Play and its own simulation of this save gave Westbridge 69.8%, Mrs. Bennett 25.7% of Westbridge's calls, and each other Westbridge customer 12.1–12.5%. The customer balance holds each customer to twice their district's average: for Westbridge's 7, 2/7 = 28.6% of its calls.
+
+| Save | Westbridge share | Mrs. Bennett's share of Westbridge's calls | The other six (lowest–highest) | Highest customer against their district's average | Documents run forced (rings in the first 10 calls) |
+|---|---|---|---|---|---|
+| Julie's known jobs (Mr. Ortiz's leaves twice, Mr. Sawyer's yard, Mr. Hayes's sweep) | 44% | 23.8% | 12.2–13.1% | 5.14× (Collins) | 1 |
+| Gameplay's Studio save (the six others met, one job each) | 45% | 24.3% | 12.1–13.3% | 5.09× (Collins) | 0 |
+
+## 7. The customer balance in one pick (exact, no sampling)
+
+This commit has no `Calls.pickCall` (the pick before Julie's L1): nothing to sweep.
 

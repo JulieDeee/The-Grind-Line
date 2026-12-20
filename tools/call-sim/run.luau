@@ -166,6 +166,16 @@ local function save(o)
 		data.MessageState.Milestones[(L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id] = EPOCH
 			- 86400
 		local done = { Ortiz = { FrontageLeaves = 2 }, Sawyer = { YardCleanup = 1 }, Hayes = { WarehouseSweep = 1 } }
+		if o.hers == "gameplay" then
+			-- Gameplay's Studio Play save: the six other Level 11 Westbridge customers met, one job each
+			done = {}
+			for _, id in westbridgeAt(o.level or LEVEL) do
+				local jobId = NPCs[id].jobs[1]
+				if id ~= "Bennett" and Jobs[jobId] and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
+					done[id] = { [jobId] = 1 }
+				end
+			end
+		end
 		for _, id in westbridgeAt(o.level or LEVEL) do
 			if id ~= "Bennett" then
 				data.MessageState.Intros[id] = EPOCH - 7200
@@ -1286,8 +1296,26 @@ do
 	end
 	-- R7: declining doesn't game it
 	do
-		local a, b = wbShare("P6") - wbShare("P1"), wbShare("P11") - wbShare("P10")
-		check("R7", "Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10)", math.abs(a) <= 3 and math.abs(b) <= 3, string.format("%+.1f and %+.1f points", a, b))
+		-- 1,000 calls measure a share to about ±1.5 points, so the difference of two to about ±2:
+		-- too coarse for 3 points. R7 runs its four profiles again at 4,000 calls (±1 point).
+		local R7_CALLS = if QUICK then CALLS else math.max(CALLS, 4000)
+		local function share(key)
+			if R7_CALLS == CALLS then
+				return wbShare(key)
+			end
+			local o = table.clone(byKey[key].p)
+			o.seed = 7000 + tonumber(string.sub(key, 2))
+			o.calls = R7_CALLS
+			local s = stats(run(o).log)
+			return 100 * s.wb / s.n
+		end
+		local a, b = share("P6") - share("P1"), share("P11") - share("P10")
+		check(
+			"R7",
+			`Declining every Maplewood call changes Westbridge's share by 3 points at most (P6 against P1, P11 against P10, {R7_CALLS} calls each)`,
+			math.abs(a) <= 3 and math.abs(b) <= 3,
+			string.format("%+.1f and %+.1f points", a, b)
+		)
 	end
 	-- R8: location
 	check("R8", "Where the player stands changes nothing (Julie kept it so)", CHECK.locationSame == true, if CHECK.locationSame then "identical, call for call" else "different")
@@ -1310,7 +1338,11 @@ do
 	-- R11: no customer above twice their district's average
 	do
 		local ok, worst, where = true, 0, ""
+		-- the same without a course or Preferred Work (P8, P9 hand half their calls to one skill's
+		-- jobs, and so to the customers who have them)
+		local plainWorst, plainWhere = 0, ""
 		for _, d in detail do
+			local plain = d.p.course == nil and d.p.preferred == nil
 			local byDistrict = {}
 			for id, c in d.s.customers do
 				local k = if isWB(id) then "Westbridge" else "Maplewood"
@@ -1326,13 +1358,21 @@ do
 					if ratio > worst then
 						worst, where = ratio, `{e.id} in {d.p.key}, {k}`
 					end
+					if plain and ratio > plainWorst then
+						plainWorst, plainWhere = ratio, `{e.id} in {d.p.key}, {k}`
+					end
 					if ratio > BALANCE * SAMPLING then
 						ok = false
 					end
 				end
 			end
 		end
-		check("R11", `No customer above twice their district's average (measured: at most {BALANCE * SAMPLING}×)`, ok, string.format("highest %.2f× (%s)", worst, where))
+		check(
+			"R11",
+			`No customer above twice their district's average (measured: at most {BALANCE * SAMPLING}×)`,
+			ok,
+			string.format("highest %.2f× (%s); without a course or Preferred Work %.2f× (%s)", worst, where, plainWorst, plainWhere)
+		)
 	end
 	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
 	do
@@ -1398,6 +1438,142 @@ do
 		out(`| {row.id} | {row.what} | {if row.pass then "✅ pass" else "❌ fail"} | {row.value} |`)
 	end
 	out()
+end
+
+-- 6. Gameplay's figure: a save like Julie's with every call declined (its Studio Play and its own
+-- Lune run of that save: Westbridge 69.8%, Mrs. Bennett 25.7% of Westbridge calls, the others
+-- 12.1-12.5%, against a cap of 2/7 = 28.6%)
+do
+	local N = if QUICK then 2000 else 20000
+	out(`## 6. A save like Julie's, every call declined ({N} calls each)`)
+	out()
+	out("Gameplay's Studio Play and its own simulation of this save gave Westbridge 69.8%, Mrs. Bennett 25.7% of Westbridge's calls, and each other Westbridge customer 12.1–12.5%. The customer balance holds each customer to twice their district's average: for Westbridge's 7, 2/7 = 28.6% of its calls.")
+	out()
+	out("| Save | Westbridge share | Mrs. Bennett's share of Westbridge's calls | The other six (lowest–highest) | Highest customer against their district's average | Documents run forced (rings in the first 10 calls) |")
+	out("|---|---|---|---|---|---|")
+	for i, v in { { label = "Julie's known jobs (Mr. Ortiz's leaves twice, Mr. Sawyer's yard, Mr. Hayes's sweep)", hers = "julie" }, { label = "Gameplay's Studio save (the six others met, one job each)", hers = "gameplay" } } do
+		local r = run({ seed = 70000 + i, calls = N, westbridge = "hers", hers = v.hers, cargo = 4, policy = "declineAll", joinedAgo = 0 })
+		local s = stats(r.log)
+		local wbBy, wbTotal = {}, 0
+		local byDistrict = {}
+		for id, c in s.customers do
+			local k = if isWB(id) then "Westbridge" else "Maplewood"
+			byDistrict[k] = byDistrict[k] or { total = 0, n = 0 }
+			byDistrict[k].total += c
+			byDistrict[k].n += 1
+			if isWB(id) then
+				wbBy[id] = c
+				wbTotal += c
+			end
+		end
+		local worst, where = 0, ""
+		for id, c in s.customers do
+			local d = byDistrict[if isWB(id) then "Westbridge" else "Maplewood"]
+			local ratio = c / (d.total / d.n)
+			if ratio > worst then
+				worst, where = ratio, id
+			end
+		end
+		local lo, hi = math.huge, 0
+		for id, c in wbBy do
+			if id ~= "Bennett" then
+				lo, hi = math.min(lo, c / wbTotal), math.max(hi, c / wbTotal)
+			end
+		end
+		local forced = 0
+		for k = 1, math.min(10, #r.log) do
+			if r.log[k].jobId == "TownHallDocuments" then
+				forced += 1
+			end
+		end
+		out(
+			string.format(
+				"| %s | %s | %.1f%% | %.1f–%.1f%% | %.2f× (%s) | %d |",
+				v.label,
+				pct(s.wb, s.n),
+				100 * (wbBy.Bennett or 0) / math.max(1, wbTotal),
+				100 * lo,
+				100 * hi,
+				worst,
+				where,
+				forced
+			)
+		)
+	end
+	out()
+end
+
+-- 7. The customer balance in one pick, exactly: Calls.pickCall's chance for each customer on a
+-- settled save, found by sweeping its one random roll (no sampling)
+do
+	out("## 7. The customer balance in one pick (exact, no sampling)")
+	out()
+	if type(Calls.pickCall) ~= "function" then
+		out("This commit has no `Calls.pickCall` (the pick before Julie's L1): nothing to sweep.")
+		out()
+	else
+		local world = Harness.newWorld(L, { seed = 1, level = LEVEL, stars = 3, data = save({ westbridge = "settled", cargo = 4 }), joinedAgo = 1800 })
+		local offers = world.CallService.offersFor(world.player, nil)
+		local byJob = world.data.Stats.ByJob
+		local share = Calls.deliveryShareFor(LEVEL)
+		local N = if QUICK then 20000 else 100000
+		local function chances(recent)
+			local c = {}
+			for k = 0, N - 1 do
+				local pick = Calls.pickCall(offers, {
+					level = LEVEL,
+					recent = recent,
+					finished = {},
+					done = function(jobId: string): number
+						return tonumber(byJob[jobId]) or 0
+					end,
+					districtOf = districtOf,
+					mechanicOf = function(jobId: string): string
+						return Calls.mechanic(jobId, Jobs[jobId])
+					end,
+					random = function()
+						return (k + 0.5) / N
+					end,
+					cap = if share
+						then {
+							share = share,
+							isDelivery = function(jobId: string): boolean
+								return Calls.isDelivery(Jobs[jobId])
+							end,
+						}
+						else nil,
+				})
+				if pick then
+					c[pick.npcId] = (c[pick.npcId] or 0) + 1 / N
+				end
+			end
+			return c
+		end
+		out("A settled save (everyone met, every job done), the session's first call, everyone free. Each customer's chance, and against their district's average customer (the customers with a chance). Julie's balance: at most 2×.")
+		out()
+		out("| District | Customers with a chance | Highest (chance of the call, against the average) | Second | Lowest |")
+		out("|---|---|---|---|---|")
+		local c = chances({})
+		local byD = {}
+		for id, p in c do
+			local d = districtOf(id)
+			byD[d] = byD[d] or { total = 0, list = {} }
+			byD[d].total += p
+			table.insert(byD[d].list, { id = id, p = p })
+		end
+		for _, d in sortedKeys(byD) do
+			local v = byD[d]
+			table.sort(v.list, function(a, b)
+				return if a.p ~= b.p then a.p > b.p else a.id < b.id
+			end)
+			local avg = v.total / #v.list
+			local function cell(e)
+				return string.format("%s %.1f%%, %.2f×", e.id, 100 * e.p, e.p / avg)
+			end
+			out(`| {d} | {#v.list} | {cell(v.list[1])} | {if v.list[2] then cell(v.list[2]) else "–"} | {cell(v.list[#v.list])} |`)
+		end
+		out()
+	end
 end
 
 local text = table.concat(lines, "\n")
