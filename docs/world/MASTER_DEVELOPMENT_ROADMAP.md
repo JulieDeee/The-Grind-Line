@@ -711,11 +711,11 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**The phone's Level 11–30 support, saved as version 103 for Julie's publication (Executive Development, 2026-12-20).**
+**The phone's Level 11–30 support, saved as version 103 for Julie's publication (Executive Development, 2026-12-20). Julie published version 103 to Grind Line Test (2026-12-20).**
 - **Julie's yes to the merge:** "Yes, merge it" (2026-12-20). The second UI/UX & Phone session's Garage, Skills, Home and Messages work is on main as 304a10d; 388 tests pass.
 - **QA:** review and Play pass both passed. Levels 1–10 read as before, apart from the bike's "Get off" and Home's district on the Properties card. Future vehicles and homes show only "🔒 Level N", and none is announced yet.
 - **Found, already live, for the next build:** Skills suggests a Westbridge job to a Level 10 player (Gameplay).
-- **Next:** Julie publishes version 103 with "shut down all servers".
+- **Next:** Gameplay's Skills fix for the next build. Julie's own checks on Grind Line Test: her level after the XP table change, a save across a rejoin, and job times.
 
 **The fix build, saved as version 101 for Julie's publication (Executive Development, 2026-12-20). Julie published version 101 to Grind Line Test (2026-12-20).**
 - **The problem on the published build (version 100):** Mr. Delgado's Exterior Detail at Precision Auto Spa had nothing to clean and paid in full after 30 seconds. The Spa's library car couldn't be hit by the job's rays (World found it; QA confirmed the effect from the code).
