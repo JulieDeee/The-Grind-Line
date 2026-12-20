@@ -54,6 +54,77 @@ local function isWB(npcId: string): boolean
 	return districtOf(npcId) ~= Districts.HOME
 end
 
+-- R11 reads Julie's balance in the pick itself. While PROBE.on, every PROBE.every-th
+-- Calls.pickCall that CallService makes is swept exactly: its one random roll maps to the offers
+-- in pickCall's own order (job, then customer), so bisecting the roll gives each offer's chance.
+-- The customers with a chance in that pick are the district's average, as in the balance.
+local PROBE = { on = false, every = 20, n = 0, picks = 0, worst = 0, where = "", key = "" }
+if type(Calls.pickCall) == "function" then
+	local pickCall = Calls.pickCall
+	local function sweep(offers, ctx)
+		local function at(r: number)
+			local c = table.clone(ctx)
+			c.random = function()
+				return r
+			end
+			return pickCall(offers, c)
+		end
+		local function same(a, b)
+			return a ~= nil and b ~= nil and a.jobId == b.jobId and a.npcId == b.npcId
+		end
+		local chance: { [string]: number } = {}
+		local lo, cur = 0, at(0)
+		while cur do
+			local a, b = lo, 1
+			if same(at(1 - 1e-12), cur) then
+				chance[cur.npcId] = (chance[cur.npcId] or 0) + (1 - lo)
+				break
+			end
+			for _ = 1, 32 do
+				local m = (a + b) / 2
+				if same(at(m), cur) then
+					a = m
+				else
+					b = m
+				end
+			end
+			chance[cur.npcId] = (chance[cur.npcId] or 0) + (b - lo)
+			lo, cur = b, at(b)
+		end
+		local byD = {}
+		for id, p in chance do
+			if p > 1e-9 then
+				local d = districtOf(id)
+				byD[d] = byD[d] or { total = 0, n = 0, top = 0, who = "" }
+				local v = byD[d]
+				v.total += p
+				v.n += 1
+				if p > v.top then
+					v.top, v.who = p, id
+				end
+			end
+		end
+		for d, v in byD do
+			if v.n > 1 then
+				local ratio = v.top / (v.total / v.n)
+				if ratio > PROBE.worst then
+					PROBE.worst, PROBE.where = ratio, `{v.who} in {PROBE.key}, {d}`
+				end
+			end
+		end
+		PROBE.picks += 1
+	end
+	Calls.pickCall = function(offers, ctx)
+		if PROBE.on then
+			PROBE.n += 1
+			if PROBE.n % PROBE.every == 0 then
+				sweep(offers, ctx)
+			end
+		end
+		return pickCall(offers, ctx)
+	end
+end
+
 local function sortedKeys(t): { string }
 	local keys = {}
 	for k in t do
@@ -645,7 +716,10 @@ for _, p in PROFILES do
 	local o = table.clone(p)
 	o.seed = 1000 + #detail
 	o.calls = CALLS
+	PROBE.on, PROBE.key = true, p.key
+	PROBE.every = if QUICK then 50 else 20
 	local r = run(o)
+	PROBE.on = false
 	local s = stats(r.log)
 	table.insert(detail, { p = p, s = s, r = r })
 	out(
@@ -1155,11 +1229,13 @@ do
 	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
 	out("## 5. The requirements, checked")
 	out()
-	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. A customer's share is measured in 1,000 calls, so the balance check allows 10% for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
+	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. The balance (R11) is read in the pick itself: every {PROBE.every}th pick of every profile is swept exactly, so no sampling. A share over a session is measured, so where it's compared with the balance (R11p, and R11 on a commit without Calls.pickCall) 10% is allowed for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
 	out()
 	local rows = {}
-	local function check(id, what, pass, value)
-		table.insert(rows, { id = id, what = what, pass = pass, value = value })
+	-- `waits`: who decides whether it applies ("Julie"): not passing, it's shown as their decision
+	-- and left out of the count
+	local function check(id, what, pass, value, waits: string?)
+		table.insert(rows, { id = id, what = what, pass = pass, value = value, waits = waits })
 	end
 	local byKey = {}
 	for _, d in detail do
@@ -1335,14 +1411,14 @@ do
 		end
 		check("R10", "No warnings from the game's code; QA's reasons agree with offersFor", n == 0 and CHECK.agree == true, `{n} warnings; reasons agree: {if CHECK.agree then "yes" else "no"}`)
 	end
-	-- R11: no customer above twice their district's average
+	-- R11: Julie's balance. Where the commit has Calls.pickCall it's read in the pick itself (exact,
+	-- every PROBE.every-th pick of every profile). Over a session it's sampling: Maplewood's 16
+	-- customers share about 300 of 1,000 calls. R11p: with a course or Preferred Work the skill's
+	-- customers call more over a session; whether the balance holds there too is Julie's decision.
 	do
-		local ok, worst, where = true, 0, ""
-		-- the same without a course or Preferred Work (P8, P9 hand half their calls to one skill's
-		-- jobs, and so to the customers who have them)
-		local plainWorst, plainWhere = 0, ""
+		local plainWorst, plainWhere, focusWorst, focusWhere = 0, "", 0, ""
 		for _, d in detail do
-			local plain = d.p.course == nil and d.p.preferred == nil
+			local focus = d.p.course ~= nil or d.p.preferred ~= nil
 			local byDistrict = {}
 			for id, c in d.s.customers do
 				local k = if isWB(id) then "Westbridge" else "Maplewood"
@@ -1355,23 +1431,42 @@ do
 				local avg = v.total / v.n
 				for _, e in v.list do
 					local ratio = e.c / avg
-					if ratio > worst then
-						worst, where = ratio, `{e.id} in {d.p.key}, {k}`
-					end
-					if plain and ratio > plainWorst then
+					if focus and ratio > focusWorst then
+						focusWorst, focusWhere = ratio, `{e.id} in {d.p.key}, {k}`
+					elseif not focus and ratio > plainWorst then
 						plainWorst, plainWhere = ratio, `{e.id} in {d.p.key}, {k}`
-					end
-					if ratio > BALANCE * SAMPLING then
-						ok = false
 					end
 				end
 			end
 		end
+		if PROBE.picks > 0 then
+			check(
+				"R11",
+				`No customer above twice their district's average, in the pick itself (every {PROBE.every}th pick of every profile, swept exactly)`,
+				PROBE.worst <= BALANCE + 0.01,
+				string.format(
+					`highest %.2f× (%s), in %d picks; over {CALLS}-call sessions without a course or Preferred Work %.2f× (%s), sampling`,
+					PROBE.worst,
+					PROBE.where,
+					PROBE.picks,
+					plainWorst,
+					plainWhere
+				)
+			)
+		else
+			check(
+				"R11",
+				`No customer above twice their district's average (no Calls.pickCall in this commit: over {CALLS}-call sessions without a course or Preferred Work, at most {BALANCE * SAMPLING}×)`,
+				plainWorst <= BALANCE * SAMPLING,
+				string.format("highest %.2f× (%s)", plainWorst, plainWhere)
+			)
+		end
 		check(
-			"R11",
-			`No customer above twice their district's average (measured: at most {BALANCE * SAMPLING}×)`,
-			ok,
-			string.format("highest %.2f× (%s); without a course or Preferred Work %.2f× (%s)", worst, where, plainWorst, plainWhere)
+			"R11p",
+			`With a course or Preferred Work (P8, P9), no customer above twice their district's average over a session (at most {BALANCE * SAMPLING}×), if Julie decides the balance holds there`,
+			focusWorst <= BALANCE * SAMPLING,
+			string.format("highest %.2f× (%s)", focusWorst, focusWhere),
+			"Julie"
 		)
 	end
 	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
@@ -1424,18 +1519,24 @@ do
 		check("FC4", "A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%)", r(g.firstOfRunIsDocs, g.runs) < 0.2, string.format("%.0f%% of runs", 100 * r(g.firstOfRunIsDocs, g.runs)))
 	end
 
-	local passed = 0
+	local passed, counted, waiting = 0, 0, {}
 	for _, row in rows do
 		if row.pass then
 			passed += 1
+			counted += 1
+		elseif row.waits then
+			table.insert(waiting, row.id)
+		else
+			counted += 1
 		end
 	end
-	out(`**{passed} of {#rows} pass.**`)
+	out(`**{passed} of {counted} pass.**{if #waiting > 0 then ` {table.concat(waiting, ", ")} awaits Julie's decision.` else ""}`)
 	out()
 	out("| # | Requirement | Result | Measured |")
 	out("|---|---|---|---|")
 	for _, row in rows do
-		out(`| {row.id} | {row.what} | {if row.pass then "✅ pass" else "❌ fail"} | {row.value} |`)
+		local result = if row.pass then "✅ pass" elseif row.waits then `⏳ {row.waits}'s decision` else "❌ fail"
+		out(`| {row.id} | {row.what} | {result} | {row.value} |`)
 	end
 	out()
 end

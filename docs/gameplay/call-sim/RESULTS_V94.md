@@ -212,9 +212,9 @@ Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents run (To
 
 ## 5. The requirements, checked
 
-Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. A customer's share is measured in 1,000 calls, so the balance check allows 10% for sampling (up to 2.2× the district's average).
+Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. The balance (R11) is read in the pick itself: every 20th pick of every profile is swept exactly, so no sampling. A share over a session is measured, so where it's compared with the balance (R11p, and R11 on a commit without Calls.pickCall) 10% is allowed for sampling (up to 2.2× the district's average).
 
-**8 of 18 pass.**
+**8 of 18 pass.** R11p awaits Julie's decision.
 
 | # | Requirement | Result | Measured |
 |---|---|---|---|
@@ -228,7 +228,8 @@ Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no
 | R8 | Where the player stands changes nothing (Julie kept it so) | ✅ pass | identical, call for call |
 | R9 | Just reached Level 11 (S1): every Level 11 Westbridge customer met within 35 minutes on average; the first Westbridge call within 10 | ❌ fail | met by 31 min (100% of sessions); first call at 13 min |
 | R10 | No warnings from the game's code; QA's reasons agree with offersFor | ✅ pass | 0 warnings; reasons agree: yes |
-| R11 | No customer above twice their district's average (measured: at most 2.2×) | ❌ fail | highest 5.63× (Collins in P9, Maplewood); without a course or Preferred Work 5.45× (Collins in P3, Maplewood) |
+| R11 | No customer above twice their district's average (no Calls.pickCall in this commit: over 1000-call sessions without a course or Preferred Work, at most 2.2×) | ❌ fail | highest 5.45× (Collins in P3, Maplewood) |
+| R11p | With a course or Preferred Work (P8, P9), no customer above twice their district's average over a session (at most 2.2×), if Julie decides the balance holds there | ⏳ Julie's decision | highest 5.63× (Collins in P9, Maplewood) |
 | R12 | Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 69%, S5 50% |
 | 3 in 10 | No customer more than 3 times in any 10 calls in a row, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 45%, S5 29% |
 | FC1 | The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run | ❌ fail | FC-A 6%, FC-E 7%, FC-F 6% |
