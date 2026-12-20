@@ -10588,12 +10588,32 @@ test("course focus 10.2: about half of calls build the course's skill, the rest 
 		end
 	end
 	eq(#Calls.focusOffers(noCar, "AutomotiveCare", Jobs, 0.1), #noCar, "no car wash free: all offers")
+	-- (QA, 2026-12-20) never the same customer twice in a row: when only the last caller has the
+	-- skill's work, all offers stay; anyone else's work in the skill is still chosen
+	local car = { jobId = "CarWash", npcId = "Delgado", siteId = "car" }
+	local mixed = { car, { jobId = "LeafBlowing", npcId = "Kim", siteId = "leaves" } }
+	eq(Calls.focusOffers(mixed, "AutomotiveCare", Jobs, 0.1)[1], car, "his work, when he didn't call last")
+	eq(#Calls.focusOffers(mixed, "AutomotiveCare", Jobs, 0.1, nil, "Kim"), 1, "someone else called last")
+	eq(
+		#Calls.focusOffers(mixed, "AutomotiveCare", Jobs, 0.1, nil, "Delgado"),
+		2,
+		"he called last: all offers"
+	)
+	eq(#Calls.focusOffers(mixed, "AutomotiveCare", Jobs, 0.9, nil, "Delgado"), 1, "the other side as before")
+	eq(#Calls.focusOffers(mixed, "AutomotiveCare", Jobs, 0.9, nil, "Kim"), 2, "either side: all offers")
+	local twoCars = { car, { jobId = "CarWash", npcId = "Grant", siteId = "car2" }, mixed[2] }
+	eq(
+		#Calls.focusOffers(twoCars, "AutomotiveCare", Jobs, 0.1, nil, "Delgado"),
+		2,
+		"another car still focused"
+	)
 	-- only offers that passed every call rule are chosen from
 	for _, o in Calls.focusOffers(offers, "AnimalCare", Jobs, 0.1) do
 		eq(table.find(offers, o) ~= nil, true, "chosen from the allowed offers")
 	end
 	local service = require("@lune/fs").readFile("src/server/Services/CallService.luau")
 	eq(service:find("Calls.focusOffers(offers", 1, true) ~= nil, true, "the call picker uses it")
+	eq(service:find("share, s.lastCaller)", 1, true) ~= nil, true, "with the last caller")
 	eq(
 		service:find("local offers, fallback = CallService.offersFor(player, focus)", 1, true) ~= nil,
 		true,

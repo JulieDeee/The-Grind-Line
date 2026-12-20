@@ -740,12 +740,16 @@ Calls.COURSE_FOCUS_SHARE = 0.5
 -- (roll >= share). Every offer already passed every call rule (level, customer, reservation, cargo);
 -- this only chooses among them. If either side has nothing free right now, all offers stay, so focus
 -- never stops a call ringing. `jobs` is Config/Jobs.
+-- (QA's call variety run, 2026-12-20) Focus never makes the same customer call twice in a row: if
+-- everyone on the chosen side is `lastCallerId` (Mr. Delgado alone has Automotive Care work in
+-- Level 11's window), all offers stay, and the pick passes the last caller over as usual.
 function Calls.focusOffers(
 	offers: { Offer },
 	skill: string?,
 	jobs: { [string]: any },
 	roll: number,
-	share: number?
+	share: number?,
+	lastCallerId: string?
 ): { Offer }
 	if not skill then
 		return offers
@@ -763,7 +767,16 @@ function Calls.focusOffers(
 	if #inSkill == 0 or #other == 0 then
 		return offers
 	end
-	return if roll < (share or Calls.COURSE_FOCUS_SHARE) then inSkill else other
+	local side = if roll < (share or Calls.COURSE_FOCUS_SHARE) then inSkill else other
+	if lastCallerId then
+		for _, offer in side do
+			if offer.npcId ~= lastCallerId then
+				return side
+			end
+		end
+		return offers
+	end
+	return side
 end
 
 -- (Preferred Work, approved 2026-12-13) an optional setting in the Grind Line app: about this

@@ -413,7 +413,7 @@ local function offerNext(player: Player, s: State)
 	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
-	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share)
+	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share, s.lastCaller)
 	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
 	local level = ProgressionService.getLevel(player)
 	local deliveryShare = Calls.deliveryShareFor(level)
