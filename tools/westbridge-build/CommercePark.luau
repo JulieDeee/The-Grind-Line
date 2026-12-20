@@ -51,8 +51,13 @@ local GAPS = { { -556, -550 }, { -656, -650 } } -- between the plot rows
 -- (12.3, approved with The Copper Spoon) the west lot's accessible stall by plot row, where it isn't the
 -- south end: row 3's is opposite The Copper Spoon's entrance (the stall from z -710 to -701)
 local ACCESSIBLE_W = { [3] = -701 }
-local WALK_BANDS = { -- { z0, z1, on the Commerce Park side }
-	{ GATEWAY[1] - 5, GATEWAY[1], true }, { GATEWAY[2], GATEWAY[2] + 5 },
+-- The Service Road meets Gateway Drive from the north only, so Gateway's south side runs straight on
+-- past it (2026-12-19, Julie's playtest: the walk and bike lane in front of the Commerce Park sign
+-- were cut as if the road crossed). Its gap is filled with a piece of its own, which leaves the
+-- pieces either side as they were.
+local SERVICE_GAP = { SERVICE.x0, SERVICE.x1 }
+local WALK_BANDS = { -- { z0, z1, on the Commerce Park side, carried past the Service Road }
+	{ GATEWAY[1] - 5, GATEWAY[1], true }, { GATEWAY[2], GATEWAY[2] + 5, false, true },
 	{ COMMERCE[2], COMMERCE[2] + 5, true }, { COMMERCE[1] - 5, COMMERCE[1] },
 }
 local WALK_X = { { LOOP_W[2], SERVICE.x0 }, { SERVICE.x1, -30 }, { 30, LOOP_E[1] } }
@@ -226,7 +231,7 @@ end
 ----------------------------------------------------------------------------------------------------
 -- Roads
 ----------------------------------------------------------------------------------------------------
-local function major(parent, name, z)
+local function major(parent, name, z, southThrough)
 	local z0, z1 = z[1], z[2]
 	local m = WB.model(parent, name)
 	WB.rect(m, "Asphalt", LOOP_W[1], z0, LOOP_E[2], z1, 0, Y, L.asphalt)
@@ -239,6 +244,13 @@ local function major(parent, name, z)
 		paintRect(m, "EdgeLine", a, z1 - 4.38, b, z1 - 4.02)
 		paintRect(m, "CenterLine", a, zc - 0.55, b, zc - 0.25, L.yellow)
 		paintRect(m, "CenterLine", a, zc + 0.25, b, zc + 0.55, L.yellow)
+	end
+	if southThrough then
+		-- the south (eastbound) bike lane and edge line carried past the Service Road's end, solid:
+		-- nothing turns across them there
+		local a, b = X_CUTS[2][1], X_CUTS[2][2]
+		WB.rect(m, "BikeLane", a, z1 - 4, b, z1, Y, Y + 0.02, BIKE_GREEN)
+		paintRect(m, "EdgeLine", a, z1 - 4.38, b, z1 - 4.02)
 	end
 	return m
 end
@@ -267,7 +279,7 @@ function CP.roads()
 			end
 		end
 	end
-	major(m, "GatewayDrive", GATEWAY)
+	major(m, "GatewayDrive", GATEWAY, true)
 	major(m, "CommerceWay", COMMERCE)
 	local circle = V((SERVICE.x0 + SERVICE.x1) / 2, 0, SERVICE.zEnd)
 	local service = minor(m, "ServiceRoad", SERVICE.x0, SERVICE.x1, gaps(SERVICE.zEnd, GATEWAY[1], CROSS_Z), 12, SERVICE.zEnd + SERVICE.r)
@@ -346,6 +358,7 @@ function CP.walks()
 				WB.rect(m, "Sidewalk", p[1], z0, p[2], z1, 0, 0.8, L.walk)
 			end
 		end
+		if band[4] then WB.rect(m, "Sidewalk", SERVICE_GAP[1], z0, SERVICE_GAP[2], z1, 0, 0.8, L.walk) end
 		if driveway then
 			WB.rect(m, "Driveway", AISLE[1] - 2, z0, AISLE[2] + 2, z1, 0, Y, L.walk)
 			ramp(m, AISLE[1] - 1, (z0 + z1) / 2, z1 - z0, 2, V(-1, 0, 0))
