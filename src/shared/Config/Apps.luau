@@ -26,7 +26,7 @@ local LIST: { AppDef } = {
 		unlockLevel = 1,
 		dock = true,
 	},
-	{ id = "Bank", name = "Bank", icon = "💰", color = { 245, 184, 61 }, unlockLevel = 1, dock = true },
+	{ id = "Bank", name = "Wallet", icon = "💰", color = { 245, 184, 61 }, unlockLevel = 1, dock = true },
 	{ id = "Maps", name = "Maps", icon = "🗺️", color = { 59, 130, 246 }, unlockLevel = 1, dock = true },
 	{
 		id = "Contacts",

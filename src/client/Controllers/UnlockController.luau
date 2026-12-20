@@ -614,7 +614,7 @@ local function renderMilestone(card: Card)
 		2,
 		"Career earnings",
 		Format.cash(s.earnings or 0),
-		`Pay and tips. Bank now: {Format.cash(s.bank or 0)}`
+		`Pay and tips. Wallet now: {Format.cash(s.bank or 0)}`
 	)
 	tile(grid, 3, "Tips earned", Format.cash(s.tips or 0))
 	tile(grid, 4, "Average quality", quality, qualityNote)

@@ -367,7 +367,7 @@ local function earningsSwitch(parent: Instance, order: number)
 	label({ LayoutOrder = 1, Text = "💵  Show career earnings", TextSize = 14, Parent = row })
 	label({
 		LayoutOrder = 2,
-		Text = "On your profile. Your cash and Bank are never shown.",
+		Text = "On your profile. Your Wallet is never shown.",
 		TextColor3 = INK_MUTED,
 		Font = Theme.Fonts.Medium,
 		TextSize = 12,
@@ -608,7 +608,7 @@ local function profilePage(body: Instance, userId: number)
 			body,
 			40,
 			"This is what other players see",
-			"Your cash, Bank, belongings and home layout are never shown."
+			"Your Wallet, belongings and home layout are never shown."
 				.. (if card.career.earnings then "" else " Career earnings are hidden.")
 		)
 	else

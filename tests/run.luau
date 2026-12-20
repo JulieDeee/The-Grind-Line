@@ -10879,6 +10879,487 @@ test("driving: a trailer settles in behind its tractor on a steady turn (for M7)
 	near(ph, th, "in line again after a straight", 1e-3)
 end)
 
+-- The phone kit (P12.2 step 1) ---------------------------------------------------------------
+do
+	local Tokens = require("../src/client/Phone/Tokens")
+	local Nav = require("../src/client/Phone/Nav")
+	local Store = require("../src/client/Phone/Store")
+	local Notices = require("../src/client/Phone/Notices")
+
+	test("phone kit: text sizes match PhoneLayout, Hero is 34, nothing under Min", function()
+		for name, size in PhoneLayout.TEXT do
+			eq(Tokens.TEXT[name].size, size, `{name} size`)
+		end
+		eq(Tokens.TEXT.Hero.size, 34, "Hero")
+		for name, style in Tokens.TEXT do
+			assert(style.size >= PhoneLayout.TEXT.Min, `{name} is under Min`)
+			assert(string.find(style.font, "^BuilderSans") ~= nil, `{name} is Builder Sans`)
+		end
+	end)
+
+	test("phone kit: the approved colours (P12.2 tokens and the Shopping design)", function()
+		local function rgb(c, r, g, b, what)
+			eq(c[1], r, `{what} red`)
+			eq(c[2], g, `{what} green`)
+			eq(c[3], b, `{what} blue`)
+		end
+		local C = Tokens.COLORS
+		rgb(C.Shell, 15, 27, 45, "shell")
+		rgb(C.ShellRaised, 23, 42, 69, "shell raised")
+		rgb(C.Page, 244, 246, 248, "page")
+		rgb(C.InkMuted, 81, 98, 122, "ink muted")
+		rgb(C.Money, 16, 185, 129, "money")
+		rgb(C.Gold, 245, 184, 61, "gold")
+		rgb(C.Danger, 239, 68, 68, "danger")
+		rgb(C.Charcoal, 0x1B, 0x1C, 0x21, "charcoal")
+		rgb(C.AccentOnDark, 0x7A, 0xA2, 0xFF, "accent on charcoal")
+		-- no pink anywhere (Julie, 2026-12-18): no colour with red high, green low and blue high
+		for name, c in C do
+			assert(not (c[1] > 200 and c[2] < 140 and c[3] > 140), `{name} is pink`)
+		end
+		eq(Tokens.surface("Dark").page, C.Charcoal, "dark page")
+		eq(Tokens.surface(nil).page, C.Page, "light by default")
+	end)
+
+	test("phone kit: corners, gaps and touch targets", function()
+		eq(Tokens.CORNER.Button, 12, "button")
+		eq(Tokens.CORNER.Card, 16, "card")
+		eq(Tokens.SCREEN_SIDE, 16, "screen side")
+		eq(Tokens.BETWEEN_CARDS, 12, "between cards")
+		eq(Tokens.target(24), 44, "an icon keeps a 44 px target")
+		eq(Tokens.target(52), 52, "bigger stays")
+		eq(Tokens.MOTION.Slide, 0.28, "the approved slide")
+	end)
+
+	test("phone kit: buttons, every variant and state", function()
+		local accent = { 79, 143, 249 }
+		local p = Tokens.button("Primary", "Normal", accent)
+		eq(p.fill, accent, "primary fill")
+		eq(p.active, true, "primary takes taps")
+		local pressed = Tokens.button("Primary", "Pressed", accent)
+		assert(pressed.fill[1] < accent[1] and pressed.fill[3] < accent[3], "pressed is darker")
+		local off = Tokens.button("Primary", "Disabled", accent)
+		eq(off.active, false, "disabled takes no taps")
+		assert(off.transparency > 0, "disabled fades")
+		local busy = Tokens.button("Secondary", "Busy", accent)
+		eq(busy.active, false, "busy takes no taps")
+		eq(busy.label, "…", "busy label")
+		eq(Tokens.button("Outline", nil, accent).stroke, accent, "outline")
+		eq(Tokens.button("Quiet", nil, accent).fill, nil, "quiet has no fill")
+		eq(Tokens.button("Danger").fill, Tokens.COLORS.Danger, "danger")
+		eq(Tokens.button("Primary").fill, Tokens.COLORS.Money, "Buy is emerald by default")
+		local dark = Tokens.button("Secondary", nil, accent, Tokens.surface("Dark"))
+		assert(dark.fill[1] < 120, "a secondary button on charcoal stays dark")
+	end)
+
+	test("phone kit: pills carry a word, prices use the game's formats", function()
+		for _, kind in { "Free", "Owned", "Equipped", "Locked", "Cash", "Robux", "New" } do
+			local look = Tokens.pill(kind, 5, Format.cash, Format.robux)
+			assert(#look.text > 0, `{kind} has a word`)
+		end
+		eq(Tokens.pill("Locked", 12).text, "Level 12", "locked")
+		eq(Tokens.pill("Cash", 1250, Format.cash).text, Format.cash(1250), "cash")
+		local robux = Tokens.pill("Robux", 99, Format.cash, Format.robux).text
+		eq(robux, Format.robux(99), "robux")
+		assert(string.find(robux, "R$", 1, true) == nil, "never R$")
+	end)
+
+	test("phone kit: badges cap at 9+", function()
+		eq(Tokens.badgeText(0), nil, "none")
+		eq(Tokens.badgeText(3), "3", "three")
+		eq(Tokens.badgeText(9), "9", "nine")
+		eq(Tokens.badgeText(37), "9+", "capped")
+	end)
+
+	test("phone kit: grids are two across, three in Expanded", function()
+		eq(Tokens.columns("Portrait"), 2, "portrait")
+		eq(Tokens.columns("Desktop"), 2, "desktop")
+		eq(Tokens.columns("Expanded"), 3, "expanded")
+		eq(Tokens.cellWidth(268, 2), 128, "two in 268")
+	end)
+
+	test("phone kit: navigation opens routes and Back goes home at the first screen", function()
+		local nav = Nav.new()
+		eq(nav:route(), nil, "home")
+		nav:open("Shopping/PhoneStudio/Ringtones", { id = "Classic" })
+		eq(nav.app, "Shopping", "app")
+		eq(nav:route(), "Shopping/PhoneStudio/Ringtones", "route")
+		eq(nav:top().params.id, "Classic", "params on the last screen")
+		eq(nav:back(), true, "back pops")
+		eq(nav:route(), "Shopping/PhoneStudio", "one up")
+		eq(nav:back(), true, "back pops again")
+		eq(nav:back(), false, "at the first screen")
+		nav:push("Product", { id = "Rake" })
+		eq(nav:route(), "Shopping/Product", "pushed")
+		nav:open("Wallet")
+		eq(nav:route(), "Wallet", "opening replaces the stack")
+		nav:home()
+		eq(nav.app, nil, "home again")
+		nav:push("Ignored")
+		eq(nav:route(), nil, "nothing to push on the home screen")
+	end)
+
+	test("phone kit: stores tell listeners, and hidden apps redraw once when shown", function()
+		local wallet = Store.new(100)
+		local seen = {}
+		local stop = wallet:subscribe(function(v)
+			table.insert(seen, v)
+		end)
+		wallet:set(150)
+		wallet:update(function(v)
+			return v + 50
+		end)
+		eq(#seen, 2, "told twice")
+		eq(wallet:get(), 200, "value")
+		stop()
+		wallet:set(10)
+		eq(#seen, 2, "stopped")
+
+		local calls = Store.new({})
+		local draws = 0
+		local watch = Store.watch({ wallet, calls }, false, function()
+			draws += 1
+		end)
+		wallet:set(1)
+		calls:set({ 1 })
+		wallet:set(2)
+		eq(draws, 0, "hidden: no drawing")
+		eq(watch.dirty(), true, "marked dirty")
+		watch.shown()
+		eq(draws, 1, "one redraw when shown")
+		wallet:set(3)
+		eq(draws, 2, "shown: draws at once")
+		watch.hidden()
+		watch.shown()
+		eq(draws, 2, "nothing changed: no redraw")
+		watch.stop()
+		wallet:set(4)
+		eq(draws, 2, "stopped")
+	end)
+
+	test("phone kit: notices wait while the phone rings, in order, without repeats", function()
+		local q = Notices.new(3)
+		q:hold(true)
+		q:push({ text = "New message from Mrs. Carter" })
+		q:push({ text = "Invitation from a friend" })
+		q:push({ text = "New message from Mrs. Carter" })
+		eq(q:take(), nil, "held while it rings")
+		q:push({ text = "Ringer on", now = true })
+		eq(q:take().text, "Ringer on", "the player's own tap shows at once")
+		eq(q:take(), nil, "the rest still wait")
+		q:hold(false)
+		eq(q:take().text, "New message from Mrs. Carter", "first in order")
+		eq(q:take().text, "Invitation from a friend", "then the next")
+		eq(q:take(), nil, "no repeat")
+		q:hold(true)
+		for i = 1, 5 do
+			q:push({ text = `Notice {i}` })
+		end
+		eq(q:size(), 3, "only the newest few are kept")
+		q:hold(false)
+		eq(q:take().text, "Notice 3", "the oldest were dropped")
+	end)
+
+	test("phone kit: portraits keep the initials fallback Contacts and calls use", function()
+		eq(Tokens.initials("Mrs. Carter"), "C", "titles skipped")
+		eq(Tokens.initials("Dana Ortiz"), "DO", "two initials")
+		eq(Tokens.initials("Mary Ann Lee"), "MA", "at most two")
+		-- the same colour as PhoneController's portraitColor for the same id
+		local id = "carter"
+		local sum = 0
+		for i = 1, #id do
+			sum += string.byte(id, i)
+		end
+		eq(Tokens.portraitColor(id), Tokens.PORTRAIT[sum % 4 + 1], "colour by id")
+	end)
+
+	-- The components, built off Studio with Lune's Roblox classes. Taps are recorded so the tests
+	-- can press them.
+	local roblox = require("@lune/roblox")
+	local handlers = {}
+	local env = {
+		Instance = roblox.Instance,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Enum = roblox.Enum,
+		ColorSequence = roblox.ColorSequence,
+		connect = function(inst, event, fn)
+			handlers[inst] = handlers[inst] or {}
+			handlers[inst][event] = fn
+		end,
+	}
+	local function tap(inst)
+		local h = handlers[inst]
+		assert(h and h.Activated, `{inst.Name} isn't tappable`)
+		h.Activated()
+	end
+	local Kit = require("../src/client/Phone/Kit")
+	local function rgbOf(c)
+		return { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
+	end
+	local function same(c, want, what)
+		local got = rgbOf(c)
+		assert(
+			got[1] == want[1] and got[2] == want[2] and got[3] == want[3],
+			`{what}: {table.concat(got, ",")}`
+		)
+	end
+	-- Every tap target the kit built under `root` is at least 44 px tall (and wide, if fixed).
+	local function targets(root)
+		for _, d in root:GetDescendants() do
+			if d:IsA("GuiButton") and d.Active and handlers[d] and handlers[d].Activated then
+				local s = d.Size
+				if s.Y.Scale == 0 and d.AutomaticSize ~= roblox.Enum.AutomaticSize.Y then
+					assert(s.Y.Offset >= 44, `{d.Name} is {s.Y.Offset} px tall`)
+				end
+				if s.X.Scale == 0 and d.AutomaticSize ~= roblox.Enum.AutomaticSize.X then
+					assert(s.X.Offset >= 44, `{d.Name} is {s.X.Offset} px wide`)
+				end
+			end
+		end
+	end
+	local function fonts(root)
+		for _, d in root:GetDescendants() do
+			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+				assert(d.TextSize >= PhoneLayout.TEXT.Min, `{d.Name} text is {d.TextSize}`)
+			end
+		end
+	end
+
+	test("phone kit: a page's header, back and body", function()
+		local kit = Kit.new(env, { accent = { 85, 201, 251 } })
+		local screen = roblox.Instance.new("Frame")
+		local went = 0
+		local page = kit.scaffold(screen, {
+			title = "Messages",
+			icon = "✉️",
+			back = function()
+				went += 1
+			end,
+			action = { text = "New", onTap = function() end },
+		})
+		eq(page.header.Parent, page.root, "header")
+		eq(page.body.ClassName, "ScrollingFrame", "body scrolls")
+		eq(page.header.Title.Text, "Messages", "title")
+		page.setTitle("Inbox")
+		eq(page.header.Title.Text, "Inbox", "title changes")
+		tap(page.header.Back)
+		eq(went, 1, "back")
+		same(page.root.BackgroundColor3, Tokens.COLORS.Page, "light page")
+		page.onLayout({ kind = "Expanded" })
+		eq(page.header.Visible, false, "Expanded moves the header to the rail")
+		page.onLayout({ kind = "Portrait" })
+		eq(page.header.Visible, true, "and back")
+		targets(page.root)
+		fonts(page.root)
+	end)
+
+	test("phone kit: buttons paint every state and only Normal ones answer", function()
+		local kit = Kit.new(env, { accent = { 79, 143, 249 } })
+		local holder = roblox.Instance.new("Frame")
+		local taps = 0
+		local b = kit.button(holder, {
+			text = "Buy",
+			onTap = function()
+				taps += 1
+			end,
+		})
+		eq(b.root.Size.Y.Offset, 44, "44 px tall")
+		same(b.root.BackgroundColor3, { 79, 143, 249 }, "primary in the app colour")
+		tap(b.root)
+		eq(taps, 1, "tapped")
+		b.setState("Busy")
+		eq(b.root.Text, "…", "busy")
+		tap(b.root)
+		eq(taps, 1, "busy ignores taps")
+		b.setState("Disabled")
+		eq(b.root.Active, false, "disabled")
+		tap(b.root)
+		eq(taps, 1, "disabled ignores taps")
+		b.setState("Normal")
+		eq(b.root.Text, "Buy", "label back")
+		local outline = kit.button(holder, { text = "Details", variant = "Outline" })
+		eq(outline.root.BackgroundTransparency, 1, "outline has no fill")
+		eq(outline.root:FindFirstChildOfClass("UIStroke").Enabled, true, "outline stroke")
+	end)
+
+	test("phone kit: tabs select in the app colour, on charcoal in the dark", function()
+		local kit = Kit.new(env, { accent = { 79, 143, 249 } })
+		local holder = roblox.Instance.new("Frame")
+		local picked
+		local tabs = kit.tabs(holder, {
+			items = { "All", "Free", "Owned" },
+			selected = 1,
+			onSelect = function(i)
+				picked = i
+			end,
+		})
+		eq(tabs.root.Size.Y.Offset, 44, "tabs are full targets")
+		tap(tabs.root.Owned)
+		eq(picked, 3, "picked")
+		eq(tabs.root.Owned:GetAttribute("Selected"), true, "selected")
+		eq(tabs.root.All:GetAttribute("Selected"), false, "others not")
+		same(tabs.root.Owned.Fill.BackgroundColor3, { 79, 143, 249 }, "app colour")
+		local darkTabs = kit.variant({ surface = "Dark" }).tabs(holder, { items = { "A", "B" } })
+		same(darkTabs.root.A.Fill.BackgroundColor3, Tokens.COLORS.AccentOnDark, "accent on charcoal")
+	end)
+
+	test("phone kit: rows, pills, badges and portraits", function()
+		local kit = Kit.new(env)
+		local holder = roblox.Instance.new("Frame")
+		local opened = false
+		local row = kit.row(holder, {
+			title = "Mrs. Carter",
+			subtitle = "Oak Ln · 3 jobs",
+			avatar = { name = "Mrs. Carter", id = "carter" },
+			chevron = true,
+			onTap = function()
+				opened = true
+			end,
+		})
+		eq(row.Portrait.Text, "C", "initials without a picture")
+		eq(row.Portrait:FindFirstChild("Photo"), nil, "no photo")
+		tap(row)
+		eq(opened, true, "row opens")
+		local pictured = kit.avatar(holder, { name = "Dana Ortiz", id = "dana", portrait = "rbxassetid://1" })
+		eq(pictured.Text, "", "a picture hides the initials")
+		eq(pictured.Photo.Image, "rbxassetid://1", "photo")
+		-- Studio's sample screen (2026-12-19): the portrait was square with a border
+		eq(row.Portrait:FindFirstChildOfClass("UICorner") ~= nil, true, "the portrait is round")
+		eq(row.Portrait.BorderSizePixel, 0, "no border")
+		eq(row.BorderSizePixel, 0, "no border on the row either")
+
+		local robux = kit.pill(holder, { kind = "Robux", value = 99 })
+		eq(robux.Label.Text, Format.robux(99), "robux pill")
+		local locked = kit.pill(holder, { kind = "Locked", value = 12 })
+		eq(locked.Label.Text, "Level 12", "locked has a word")
+		eq(locked.Icon.Text, "🔒", "and an icon")
+
+		local icon = roblox.Instance.new("Frame")
+		eq(kit.badge(icon, { count = 0 }), nil, "no badge at 0")
+		eq(kit.badge(icon, { count = 37 }).Count.Text, "9+", "capped")
+		eq(kit.badge(icon, { dot = true }).Size.X.Offset, 10, "dot")
+		fonts(holder)
+		targets(holder)
+	end)
+
+	test("phone kit: empty categories are never shown; grids are 2 or 3 across", function()
+		local kit = Kit.new(env, { surface = "Dark", accent = { 79, 143, 249 } })
+		local holder = roblox.Instance.new("Frame")
+		local grid = kit.grid(holder, { columns = Tokens.columns("Expanded") })
+		eq(grid:GetAttribute("Columns"), 3, "three in Expanded")
+		eq(kit.categoryBlock(grid, { title = "Ringtones", count = 0 }), nil, "empty: not shown")
+		local block = kit.categoryBlock(grid, { title = "Wallpapers", count = 71, onTap = function() end })
+		eq(block.Caption.Count.Text, "71 items", "count")
+		eq(kit.categoryBlock(grid, { title = "Bikes", count = 1 }).Caption.Count.Text, "1 item", "one")
+		local tile = kit.productTile(grid, {
+			title = "Pro Rake",
+			icon = "🧹",
+			tier = "PRO",
+			pill = { kind = "Cash", value = 350 },
+		})
+		eq(tile.Title.Text, "Pro Rake", "tile name")
+		eq(tile.Pill.Label.Text, Format.cash(350), "price")
+		eq(tile.Picture.Tier:FindFirstChildOfClass("TextLabel").Text, "PRO", "tier tag")
+		-- Studio's sample screen (2026-12-19): the cells had no height, and the charcoal came out black
+		local aspect = grid:FindFirstChildOfClass("UIGridLayout"):FindFirstChildOfClass("UIAspectRatioConstraint")
+		eq(aspect.DominantAxis, roblox.Enum.DominantAxis.Width, "a cell's height follows its width")
+		eq(aspect.AspectType, roblox.Enum.AspectType.ScaleWithParentSize, "from the cell's width")
+		local page = kit.scaffold(holder, { title = "Shopping" })
+		same(page.root.BackgroundColor3, Tokens.COLORS.White, "white under the gradient (it multiplies)")
+		local gradient = page.root:FindFirstChildOfClass("UIGradient")
+		same(gradient.Color.Keypoints[1].Value, Tokens.COLORS.Charcoal, "charcoal at the top")
+		same(gradient.Color.Keypoints[2].Value, Tokens.COLORS.CharcoalDeep, "deeper at the bottom")
+		fonts(holder)
+	end)
+
+	test("phone kit: the sheet confirms or cancels, with cost and balance", function()
+		local kit = Kit.new(env)
+		local screen = roblox.Instance.new("Frame")
+		local bought, cancelled = 0, 0
+		local sheet = kit.sheet(screen, {
+			title = "Buy Pro Rake?",
+			cost = Format.cash(350),
+			balance = Format.cash(1200),
+			confirm = {
+				text = "Buy",
+				onTap = function()
+					bought += 1
+				end,
+			},
+			onCancel = function()
+				cancelled += 1
+			end,
+		})
+		eq(sheet.panel.Cost.Value.Text, Format.cash(350), "cost")
+		eq(sheet.panel.Balance.Value.Text, Format.cash(1200), "balance")
+		tap(sheet.panel.Buttons.Confirm)
+		eq(bought, 1, "confirmed")
+		eq(sheet.root.Parent, nil, "closed")
+		local again = kit.sheet(screen, {
+			title = "Sure?",
+			confirm = { text = "Yes" },
+			onCancel = function()
+				cancelled += 1
+			end,
+		})
+		tap(again.root)
+		eq(cancelled, 1, "tapping outside cancels")
+		targets(screen)
+	end)
+
+	test("phone kit: banner, balance hero and empty state", function()
+		local kit = Kit.new(env)
+		local holder = roblox.Instance.new("Frame")
+		local opened = false
+		local banner = kit.banner(holder, {
+			icon = "✉️",
+			title = "New message",
+			line = "Mrs. Carter",
+			onTap = function()
+				opened = true
+			end,
+		})
+		tap(banner)
+		eq(opened, true, "banner opens its app")
+		same(banner.BackgroundColor3, Tokens.COLORS.ShellRaised, "banner on navy 2")
+		local hero =
+			kit.balanceHero(holder, { label = "Wallet", amount = Format.cash(1200), line = "Level 4" })
+		eq(hero.Amount.TextSize, 34, "Hero size")
+		same(hero.BackgroundColor3, Tokens.COLORS.Shell, "dark card")
+		local empty = kit.emptyState(
+			holder,
+			{
+				icon = "📭",
+				line = "No messages yet",
+				action = { text = "Open Maps", onTap = function() end },
+			}
+		)
+		eq(empty.Line.Text, "No messages yet", "line")
+		eq(empty.Action.ClassName, "TextButton", "one action")
+		fonts(holder)
+		targets(holder)
+	end)
+
+	-- (P12.2 rule) Colours, text sizes and corners come from the kit: no kit file sets its own.
+	-- Apps join this list as they move onto the kit.
+	test("phone kit: tokens only, no file sets its own colours, text sizes or corners", function()
+		local fs = require("@lune/fs")
+		for _, file in { "Kit", "Nav", "Store", "Notices" } do
+			local source = fs.readFile(`src/client/Phone/{file}.luau`)
+			for line in source:gmatch("[^\n]+") do
+				local code = line:gsub("%-%-.*$", "")
+				assert(not code:find("Color3%.fromRGB%(%s*%d"), `{file}: {line}`)
+				assert(not code:find("Color3%.new%(%s*%d"), `{file}: {line}`)
+				assert(not code:find("TextSize%s*=%s*%d"), `{file}: {line}`)
+				assert(not code:find("CornerRadius%s*=%s*UDim%.new%(%s*0%s*,%s*%d"), `{file}: {line}`)
+			end
+		end
+	end)
+end
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	error("tests failed")

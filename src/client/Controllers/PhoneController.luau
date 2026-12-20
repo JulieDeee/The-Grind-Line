@@ -1948,7 +1948,7 @@ local function build()
 	text({
 		Position = UDim2.fromOffset(14, 9),
 		Size = UDim2.new(1, -28, 0, 14),
-		Text = "BANK",
+		Text = "WALLET",
 		TextSize = 12,
 		TextTransparency = 0.25,
 		TextXAlignment = Enum.TextXAlignment.Left,

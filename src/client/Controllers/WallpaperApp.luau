@@ -372,7 +372,7 @@ local function list(body: Instance)
 				sectionNote(
 					body,
 					order,
-					`{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each, from your Bank.`
+					`{Wallpapers.priceText(Wallpapers.ofKind("Cash")[1])} each, from your Wallet.`
 				)
 				order += 1
 			elseif section.kind == "Robux" then
@@ -519,7 +519,7 @@ local function detail(body: Instance, w: Wallpapers.Wallpaper)
 	elseif w.kind == "Robux" then
 		status = `{Wallpapers.priceText(w)} through Roblox · buy once, keep it`
 	else
-		status = `{Wallpapers.priceText(w)} from your Bank · buy once, keep it`
+		status = `{Wallpapers.priceText(w)} from your Wallet · buy once, keep it`
 	end
 	text({
 		LayoutOrder = 2,

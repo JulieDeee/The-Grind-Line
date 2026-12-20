@@ -927,7 +927,7 @@ drawSheet = function()
 				else `{Items.fullName(item)} is yours.`,
 			{ TextColor3 = INK_MUTED }
 		)
-		line(panel, 4, "Your Bank shows the payment.", { TextColor3 = INK_MUTED, TextSize = 12 })
+		line(panel, 4, "Your Wallet shows the payment.", { TextColor3 = INK_MUTED, TextSize = 12 })
 		local buttons = make("Frame", {
 			LayoutOrder = 5,
 			Size = UDim2.new(1, 0, 0, 46),

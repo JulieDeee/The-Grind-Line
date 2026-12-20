@@ -295,7 +295,7 @@ local function overview(body: Instance)
 		3,
 		"Career earnings",
 		Format.cash(s.earnings),
-		`Pay and tips from every job. Your Bank balance now is {Format.cash(s.bank)}.`
+		`Pay and tips from every job. Your Wallet balance now is {Format.cash(s.bank)}.`
 	)
 	stat(history, 4, "Tips earned", Format.cash(s.tips))
 	stat(
