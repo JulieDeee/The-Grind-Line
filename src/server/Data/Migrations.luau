@@ -7,6 +7,8 @@
 --   1. Bump CURRENT_VERSION.
 --   2. Add STEPS[old] = function(data) ... end that converts version old -> old + 1.
 --   3. Never edit or remove an existing step once it has shipped.
+-- One update runs without a version: the curve move (2026-12-20, `moveCurve` below), once per save,
+-- after the steps. It is keyed on the field it adds (CurveCreditXP), which new saves start with.
 
 local Migrations = {}
 
@@ -108,7 +110,9 @@ function Migrations.run(
 	if version > current then
 		return false, `data version {version} is newer than server version {current}`
 	end
-	if version == current then
+	-- the curve move runs on version 6 saves (it reads the Westbridge step's UnleveledXP)
+	local curve = current >= 6 and Migrations.needsCurveMove(data)
+	if version == current and not curve then
 		data.DataVersion = version
 		return true, nil
 	end
@@ -123,6 +127,9 @@ function Migrations.run(
 			step(work)
 			version += 1
 			work.DataVersion = version
+		end
+		if curve then
+			Migrations.moveCurve(work)
 		end
 	end)
 	if not ok then
@@ -262,6 +269,62 @@ Migrations.LEVEL_11_STARTS_AT = 2745
 Migrations.STEPS[5] = function(data: any)
 	local total = if type(data.TotalXP) == "number" then math.max(0, math.floor(data.TotalXP)) else 0
 	data.UnleveledXP = math.max(0, total - Migrations.LEVEL_11_STARTS_AT)
+end
+
+-- The level curve before Julie's change of 2026-12-20, and her curve
+-- (docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2). XP from level n to n + 1,
+-- levels to 12. Copied on purpose, like LEVEL_11_STARTS_AT: a later change to Config/Levels must
+-- not change what the curve move credited. (A test checks CURVE_AFTER is today's curve.)
+Migrations.CURVE_BEFORE = { 25, 60, 90, 120, 150, 180, 210, 240, 270, 1400, 3000 }
+Migrations.CURVE_AFTER = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
+
+-- The leveling XP at which `level` starts on `curve`.
+function Migrations.startOn(curve: { number }, level: number): number
+	local total = 0
+	for n = 1, math.clamp(math.floor(level), 1, #curve + 1) - 1 do
+		total += curve[n]
+	end
+	return total
+end
+
+-- The level an amount of leveling XP reaches on `curve` (levels 1 to #curve + 1).
+function Migrations.levelOn(curve: { number }, xp: number): number
+	local remaining = math.max(0, math.floor(xp))
+	local level = 1
+	while level <= #curve and remaining >= curve[level] do
+		remaining -= curve[level]
+		level += 1
+	end
+	return level
+end
+
+-- Whether a save has yet to have the curve move (no CurveCreditXP: saved before it).
+function Migrations.needsCurveMove(data: any): boolean
+	return type(data) == "table" and type(data.CurveCreditXP) ~= "number"
+end
+
+-- The curve move (2026-12-20). Julie: "Preserve existing player levels and earned progression
+-- when implementing these changes." Her curve needs more XP for every level from 8 on, so a save
+-- made on the curve before would show a lower level (8 at 835 XP is Level 7 on hers). Instead each
+-- player keeps the level they had and the XP they had into it: CurveCreditXP is the difference
+-- between where that level starts on her curve and where it started before (0 for Levels 1 to 7,
+-- 40 for 8, 300 for 9, 780 for 10, 880 for 11 and 12), and Config/Levels.levelXp adds it to the
+-- leveling XP. So Level 9 with 150 of 270 becomes Level 9 with 150 of 750; Level 11 with 1,200 of
+-- 3,000 stays exactly that. XP earned from then on counts in full on her curve.
+-- Leveling XP only: TotalXP, UnleveledXP, cash, skills and everything else are untouched, and
+-- nothing is added to the lifetime total. It runs once per save, after the version steps (so a
+-- version 5 save gets the Westbridge step's set-aside first), and the credit is saved with the
+-- save; a save that has CurveCreditXP is never credited again, and new players start with 0
+-- (Data/Template), on Julie's curve from the start. No new DataVersion.
+function Migrations.moveCurve(data: any)
+	if not Migrations.needsCurveMove(data) then
+		return
+	end
+	local total = if type(data.TotalXP) == "number" then math.max(0, math.floor(data.TotalXP)) else 0
+	local aside = if type(data.UnleveledXP) == "number" then math.max(0, math.floor(data.UnleveledXP)) else 0
+	local level = Migrations.levelOn(Migrations.CURVE_BEFORE, math.max(0, total - aside))
+	data.CurveCreditXP = Migrations.startOn(Migrations.CURVE_AFTER, level)
+		- Migrations.startOn(Migrations.CURVE_BEFORE, level)
 end
 
 return Migrations

@@ -33,6 +33,11 @@ export type PlayerData = {
 	-- aside past the start of Level 11 (Migrations step 5 -> 6). A player's level comes from
 	-- TotalXP less this (Config/Levels.ofData). Never changed after that step, except by DevService.
 	UnleveledXP: number,
+	-- (2026-12-20) Leveling XP the curve move credited (Migrations.moveCurve), so a player keeps the
+	-- level, and the XP into it, they had on the curve before Julie's. Config/Levels.ofData adds it;
+	-- it's never in TotalXP. 0 for new players, set once for saves made before, never changed after
+	-- except by DevService.
+	CurveCreditXP: number,
 	-- Professional skill experience (Config/Skills): skill id -> total, from finished jobs. Separate
 	-- from TotalXP; a skill appears the first time it is earned.
 	SkillXP: { [string]: number },
@@ -172,6 +177,7 @@ local Template: PlayerData = {
 	Cash = 0,
 	TotalXP = 0,
 	UnleveledXP = 0,
+	CurveCreditXP = 0,
 	SkillXP = {},
 	SkillStats = {},
 	Stars = 0,

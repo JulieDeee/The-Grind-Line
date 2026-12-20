@@ -249,6 +249,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 		PlayerDataService.update(player, function(data)
 			data.TotalXP = xpForLevel(math.floor(level))
 			data.UnleveledXP = 0 -- (Level 11) so the level is exactly the one asked for
+			data.CurveCreditXP = 0 -- (2026-12-20) on today's curve
 		end)
 	end,
 	-- Sets cash directly (no Bank entry), for testing purchases.
@@ -477,6 +478,7 @@ local ACTIONS: { [string]: (player: Player, arg: unknown) -> () } = {
 			data.Cash = 0
 			data.TotalXP = 0
 			data.UnleveledXP = 0
+			data.CurveCreditXP = 0
 			data.Stars = 0
 			for key, value in data.Stats do
 				if type(value) == "number" then

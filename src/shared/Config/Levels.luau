@@ -1,15 +1,19 @@
 --!strict
 -- The level curve: Maplewood (levels 1–10), then Westbridge (Level 11 on).
 -- XP_TO_NEXT[n] = XP needed to go from level n to level n + 1.
--- Maplewood's part is tuned so the first job (25 XP) levels the player up, and level 10 takes
--- roughly 90 minutes. Westbridge's steps (approved 2026-12-15, docs/world/MILESTONE_12_3_PLAN.md
--- section 5): 1,400 XP from 10 to 11 (about an hour at Level 10's pace). From 11 to 12, 3,000 XP
--- (Julie, 2026-12-19 evening: from Level 11 progression is more substantial).
+-- Julie's curve (2026-12-20, docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2,
+-- "the following table supersedes previous XP progression requirements"): the early levels stay
+-- easy (the first job, 25 XP, levels the player up; 1 to 7 unchanged), and from Level 7 the steps
+-- grow as players prepare for Westbridge: 250, 500, 750, then 1,500 from 10 to 11 and 3,000 from
+-- 11 to 12 (kept, approvals of 2026-12-20). Her words: "Do not increase the XP thresholds without
+-- my approval." Before it, 7 to 11 was 210, 240, 270 and 1,400 (Data/Migrations keeps that curve).
 --
 -- Leveling XP and lifetime XP (Level 11, the banked-XP rule): the save keeps one lifetime total,
 -- TotalXP, which only ever grows. A player's leveling XP is that total less `UnleveledXP`, the XP
 -- the Westbridge save update set aside (Data/Migrations step 5 -> 6): XP earned past Level 10
--- before Westbridge opened counts toward Level 11 up to the full 1,400, and never further. Read a
+-- before Westbridge opened counts toward Level 11 up to the full 1,400, and never further. Plus
+-- `CurveCreditXP`, what the curve move credited (Data/Migrations.moveCurve, 2026-12-20): a player
+-- who reached a level on the curve before keeps that level and the XP they had into it. Read a
 -- player's level with `Levels.ofData(data)`, never `fromTotalXp(data.TotalXP)`.
 --
 -- This module has no requires and, apart from the version-6 gate's Studio check below, no Roblox
@@ -38,10 +42,10 @@ Levels.XP_TO_NEXT = {
 	120, -- 4 -> 5
 	150, -- 5 -> 6
 	180, -- 6 -> 7
-	210, -- 7 -> 8
-	240, -- 8 -> 9
-	270, -- 9 -> 10
-	1400, -- 10 -> 11 (Westbridge)
+	250, -- 7 -> 8 (Julie, 2026-12-20; was 210)
+	500, -- 8 -> 9 (was 240)
+	750, -- 9 -> 10 (was 270)
+	1500, -- 10 -> 11, Westbridge (was 1,400)
 	3000, -- 11 -> 12
 }
 
@@ -67,7 +71,7 @@ function Levels.fromTotalXp(totalXp: number): LevelInfo
 	return { level = Levels.MAX_LEVEL, xpIntoLevel = remaining, xpForNext = 0, isMax = true }
 end
 
--- The leveling XP at which `level` starts (1 -> 0, 2 -> 25, 10 -> 1,345, 11 -> 2,745).
+-- The leveling XP at which `level` starts (1 -> 0, 2 -> 25, 10 -> 2,125, 11 -> 3,625, 12 -> 6,625).
 function Levels.xpToReach(level: number): number
 	local total = 0
 	for n = 1, math.clamp(math.floor(level), 1, Levels.MAX_LEVEL) - 1 do
@@ -85,11 +89,16 @@ function Levels.curveTo(maxLevel: number): { number }
 	return out
 end
 
--- A player's leveling XP: their lifetime TotalXP less the XP set aside by the Westbridge update.
+-- A player's leveling XP: their lifetime TotalXP less the XP set aside by the Westbridge update,
+-- plus what the curve move credited. The credit is leveling XP only: TotalXP (the lifetime total)
+-- never includes it.
 function Levels.levelXp(data: any): number
 	local total = if type(data) == "table" and type(data.TotalXP) == "number" then data.TotalXP else 0
 	local aside = if type(data) == "table" and type(data.UnleveledXP) == "number" then data.UnleveledXP else 0
-	return math.max(0, math.floor(total) - math.max(0, math.floor(aside)))
+	local credit = if type(data) == "table" and type(data.CurveCreditXP) == "number"
+		then data.CurveCreditXP
+		else 0
+	return math.max(0, math.floor(total) - math.max(0, math.floor(aside))) + math.max(0, math.floor(credit))
 end
 
 -- A player's level, from their save.

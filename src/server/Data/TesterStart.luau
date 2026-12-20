@@ -138,6 +138,7 @@ function TesterStart.fill(target: { [any]: any }, choice: Choice, ctx: Context, 
 	local data = target :: any
 	data.TotalXP = TesterStart.xpFor(ctx.xpToNext, level)
 	data.UnleveledXP = 0
+	data.CurveCreditXP = 0 -- a new save on today's curve: the level is exactly the one chosen
 	data.Cash = start.cash
 	local ids = {}
 	for id, npc in ctx.npcs do

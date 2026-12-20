@@ -275,8 +275,13 @@ local function onPlayerAdded(player: Player)
 		local changed = V5Start.differences(before, profile.Data)
 		local expected, other = {}, {}
 		for _, line in changed do
-			-- (IconPacks: Reconcile adds the table, 2026-12-20)
-			if line:match("^DataVersion:") or line:match("^UnleveledXP:") or line:match("^IconPacks:") then
+			-- (IconPacks: Reconcile adds the table, 2026-12-20; CurveCreditXP: the curve move, 2026-12-20)
+			if
+				line:match("^DataVersion:")
+				or line:match("^UnleveledXP:")
+				or line:match("^IconPacks:")
+				or line:match("^CurveCreditXP:")
+			then
 				table.insert(expected, line)
 			else
 				table.insert(other, line)

@@ -90,8 +90,8 @@ export type Context = {
 
 -- Fills an open Studio save (`target`, the profile's Data) as a version 5 save: everything in it is
 -- removed, the template copied in, and then what a version 5 save had. A version 5 save never had
--- UnleveledXP (the update adds it) or IconPacks (Reconcile adds it, 2026-12-20), so they're left
--- out.
+-- UnleveledXP (the update adds it), IconPacks (Reconcile adds it, 2026-12-20) or CurveCreditXP (the
+-- curve move adds it, 2026-12-20), so they're left out.
 function V5Start.fill(target: { [any]: any }, spec: Spec, ctx: Context, now: number)
 	for k in target do
 		target[k] = nil
@@ -103,6 +103,7 @@ function V5Start.fill(target: { [any]: any }, spec: Spec, ctx: Context, now: num
 	data.DataVersion = 5
 	data.UnleveledXP = nil
 	data.IconPacks = nil
+	data.CurveCreditXP = nil
 	data.TotalXP = spec.xp
 	data.Cash = spec.cash
 	data.Stars = spec.stars

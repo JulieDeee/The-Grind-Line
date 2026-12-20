@@ -136,23 +136,34 @@ test("negative or fractional XP is handled", function()
 end)
 
 -- Level 11: Westbridge's steps and the banked-XP rule (MILESTONE_12_3_PLAN.md section 5) ---------
-test("Level 11: the approved Westbridge steps (1,400 to Level 11, 3,000 to Level 12)", function()
-	eq(Levels.XP_TO_NEXT[10], 1400, "10 -> 11")
-	eq(Levels.XP_TO_NEXT[11], 3000, "11 -> 12 (Julie, 2026-12-19 evening)")
+test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7; 1 to 7 unchanged", function()
+	-- docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2, exactly
+	local julie = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
+	eq(#Levels.XP_TO_NEXT, #julie, "eleven steps, to Level 12")
+	for n, xp in julie do
+		eq(Levels.XP_TO_NEXT[n], xp, `{n} -> {n + 1}`)
+		eq(Migrations.CURVE_AFTER[n], xp, `the curve move's copy, {n} -> {n + 1}`)
+	end
+	for n = 1, 6 do
+		eq(Migrations.CURVE_BEFORE[n], julie[n], `{n} -> {n + 1} as it was`)
+	end
 	eq(Levels.xpToReach(1), 0, "level 1 starts at 0")
 	eq(Levels.xpToReach(2), 25, "level 2")
-	eq(Levels.xpToReach(10), 1345, "Maplewood's 1,345")
-	eq(Levels.xpToReach(11), 2745, "Level 11 at 2,745")
-	eq(Levels.xpToReach(12), 5745, "Level 12 at 5,745")
-	local ten = Levels.fromTotalXp(1345)
+	eq(Levels.xpToReach(7), 625, "Level 7 at 625, as before")
+	eq(Levels.xpToReach(8), 875, "Level 8 at 875")
+	eq(Levels.xpToReach(9), 1375, "Level 9 at 1,375")
+	eq(Levels.xpToReach(10), 2125, "Maplewood's 2,125")
+	eq(Levels.xpToReach(11), 3625, "Level 11 at 3,625")
+	eq(Levels.xpToReach(12), 6625, "Level 12 at 6,625")
+	local ten = Levels.fromTotalXp(2125)
 	eq(ten.level, 10, "Level 10")
-	eq(ten.xpForNext, 1400, "Level 10's bar is out of 1,400 now")
-	eq(ten.isMax, false, "Level 10 is no longer the cap")
-	eq(Levels.fromTotalXp(2744).level, 10, "one short of Level 11")
-	eq(Levels.fromTotalXp(2745).level, 11, "Level 11")
-	eq(Levels.fromTotalXp(2745).xpForNext, 3000, "out of 3,000")
-	eq(Levels.fromTotalXp(5744).level, 11, "one short of Level 12")
-	eq(Levels.fromTotalXp(5745).level, 12, "Level 12")
+	eq(ten.xpForNext, 1500, "Level 10's bar is out of 1,500")
+	eq(ten.isMax, false, "Level 10 is not the cap")
+	eq(Levels.fromTotalXp(3624).level, 10, "one short of Level 11")
+	eq(Levels.fromTotalXp(3625).level, 11, "Level 11")
+	eq(Levels.fromTotalXp(3625).xpForNext, 3000, "out of 3,000")
+	eq(Levels.fromTotalXp(6624).level, 11, "one short of Level 12")
+	eq(Levels.fromTotalXp(6625).level, 12, "Level 12")
 	-- Maplewood's pacing models stop at 10
 	local maplewood = Levels.curveTo(Levels.MAPLEWOOD_MAX_LEVEL)
 	eq(#maplewood, 9, "nine Maplewood steps")
@@ -160,7 +171,7 @@ test("Level 11: the approved Westbridge steps (1,400 to Level 11, 3,000 to Level
 	for _, n in maplewood do
 		sum += n
 	end
-	eq(sum, 1345, "Maplewood's curve unchanged")
+	eq(sum, 2125, "Maplewood's curve: Julie's")
 end)
 
 test("Level 11: leveling XP is the lifetime total less what was set aside", function()
@@ -171,11 +182,21 @@ test("Level 11: leveling XP is the lifetime total less what was set aside", func
 	eq(Levels.levelXp({}), 0, "no XP")
 	eq(Levels.levelXp(nil), 0, "no save")
 	eq(Levels.levelXp({ TotalXP = "x", UnleveledXP = "y" } :: any), 0, "bad values")
-	eq(Levels.ofData({ TotalXP = 3000, UnleveledXP = 255 }).level, 11, "the level comes from it")
+	eq(Levels.ofData({ TotalXP = 3880, UnleveledXP = 255 }).level, 11, "the level comes from it")
+	-- (2026-12-20) plus what the curve move credited
+	eq(Levels.levelXp({ TotalXP = 1000, UnleveledXP = 0, CurveCreditXP = 300 }), 1300, "plus the credit")
+	eq(Levels.levelXp({ TotalXP = 3000, UnleveledXP = 255, CurveCreditXP = 880 }), 3625, "both")
+	eq(Levels.levelXp({ TotalXP = 100, UnleveledXP = 400, CurveCreditXP = 40 }), 40, "the credit on its own")
+	eq(Levels.levelXp({ TotalXP = 500, CurveCreditXP = -40 }), 500, "a negative credit is ignored")
+	eq(Levels.levelXp({ TotalXP = 500, CurveCreditXP = "x" } :: any), 500, "a bad credit is ignored")
+	eq(Levels.levelXp({ TotalXP = 500, CurveCreditXP = 40.9 }), 540, "fractions rounded down")
+	eq(Levels.ofData({ TotalXP = 3000, UnleveledXP = 255, CurveCreditXP = 880 }).level, 11, "Level 11 kept")
 end)
 
 test("Level 11: banked XP, the one-time save update (5 -> 6)", function()
-	eq(Migrations.LEVEL_11_STARTS_AT, Levels.xpToReach(11), "the step's copy matches today's curve")
+	-- (2026-12-20) the step keeps the curve it shipped with; the curve move then puts the level on Julie's
+	eq(Migrations.LEVEL_11_STARTS_AT, 2745, "the step's copy is unchanged")
+	eq(Migrations.startOn(Migrations.CURVE_BEFORE, 11), 2745, "Level 11's start on the curve it shipped with")
 	local function migrated(totalXp: any): any
 		local data = { DataVersion = 5, TotalXP = totalXp, Cash = 77, SkillXP = { Cleaning = 40 } }
 		local ok, msg = Migrations.run(data)
@@ -193,7 +214,7 @@ test("Level 11: banked XP, the one-time save update (5 -> 6)", function()
 	local some = migrated(1345 + 600)
 	eq(some.UnleveledXP, 0, "all of it counts")
 	eq(Levels.ofData(some).level, 10, "still Level 10")
-	eq(Levels.ofData(some).xpIntoLevel, 600, "600 of 1,400 done")
+	eq(Levels.ofData(some).xpIntoLevel, 600, "600 done (of Julie's 1,500 since 2026-12-20)")
 	-- exactly 1,400 past Level 10: Level 11 at once, nothing set aside
 	local exact = migrated(2745)
 	eq(exact.UnleveledXP, 0, "nothing set aside")
@@ -212,14 +233,120 @@ test("Level 11: banked XP, the one-time save update (5 -> 6)", function()
 	lots.TotalXP += 1500
 	eq(Levels.ofData(lots).level, 12, "Level 12 after 3,000 more")
 	-- runs once: loading again changes nothing
-	local before = lots.UnleveledXP
+	local before, credit = lots.UnleveledXP, lots.CurveCreditXP
 	eq((Migrations.run(lots)), true, "loads again")
 	eq(lots.UnleveledXP, before, "not set aside twice")
+	eq(lots.CurveCreditXP, credit, "not credited twice")
 	-- odd saves
 	eq(migrated(nil).UnleveledXP, 0, "no TotalXP")
 	eq(migrated("abc").UnleveledXP, 0, "a bad TotalXP")
 	eq(migrated(2800.7).UnleveledXP, 55, "fractions rounded down")
 	eq(migrated(-20).UnleveledXP, 0, "negative")
+end)
+
+-- (2026-12-20) Julie: "Preserve existing player levels and earned progression when implementing these
+-- changes." The curve move: every save made on the curve before keeps its level and the XP into it.
+test("Julie's curve: the curve move keeps every level and the XP into it, once, and nothing else", function()
+	local BEFORE = Migrations.CURVE_BEFORE
+	local function oldLevel(xp: number): (number, number)
+		local level = Migrations.levelOn(BEFORE, xp)
+		return level, xp - Migrations.startOn(BEFORE, level)
+	end
+	local CREDIT = { 0, 0, 0, 0, 0, 0, 0, 40, 300, 780, 880, 880 }
+	local count = 0
+	for level = 1, 12 do
+		local start = Migrations.startOn(BEFORE, level)
+		local width = BEFORE[level] or 5000
+		for _, into in { 0, 1, width // 2, width - 1, 2999 } do
+			if into < width then
+				for _, aside in { 0, 600 } do
+					local data = {
+						DataVersion = 6,
+						TotalXP = start + into + aside,
+						UnleveledXP = aside,
+						Cash = 77,
+						SkillXP = { Cleaning = 40 },
+					}
+					local wasLevel, wasInto = oldLevel(Levels.levelXp(data))
+					eq(wasLevel == level and wasInto == into, true, `L{level} {into}: the save before`)
+					eq((Migrations.run(data)), true, `L{level} {into}: updated`)
+					local info = Levels.ofData(data)
+					eq(info.level, level, `L{level} {into}: the same level`)
+					eq(info.xpIntoLevel, into, `L{level} {into}: the same XP into it`)
+					eq(data.CurveCreditXP, CREDIT[level], `L{level}: the credit`)
+					eq(data.TotalXP, start + into + aside, "the lifetime total untouched")
+					eq(data.UnleveledXP, aside, "the set-aside untouched")
+					eq(
+						data.Cash == 77 and data.SkillXP.Cleaning == 40 and data.DataVersion == 6,
+						true,
+						"the rest"
+					)
+					-- XP earned from now counts in full on Julie's curve
+					if not info.isMax then
+						data.TotalXP += info.xpForNext - info.xpIntoLevel
+						eq(
+							Levels.ofData(data).level,
+							level + 1,
+							`L{level} {into}: levels up on Julie's curve`
+						)
+						eq(Levels.ofData(data).xpForNext, Levels.XP_TO_NEXT[level + 1] or 0, "the next step")
+					end
+					-- once: loading again changes nothing
+					local credit = data.CurveCreditXP
+					data.TotalXP += 123
+					eq((Migrations.run(data)), true, "loads again")
+					eq(data.CurveCreditXP, credit, "never credited again")
+					count += 1
+				end
+			end
+		end
+	end
+	eq(count, 100, "every level, 4 or 5 points in each, with and without XP set aside")
+	-- a version 5 save: the Westbridge step first (its set-aside as shipped), then the move
+	local v5 = { DataVersion = 5, TotalXP = 3345 }
+	eq((Migrations.run(v5)), true, "a version 5 save")
+	eq(
+		v5.DataVersion == 6 and v5.UnleveledXP == 600 and v5.CurveCreditXP == 880,
+		true,
+		"set aside, then credited"
+	)
+	eq(Levels.ofData(v5).level == 11 and Levels.ofData(v5).xpIntoLevel == 0, true, "Level 11, 0 of 3,000")
+	local v5b = { DataVersion = 5, TotalXP = 900 }
+	eq((Migrations.run(v5b)), true, "a version 5 save at Level 8")
+	eq(Levels.ofData(v5b).level == 8 and Levels.ofData(v5b).xpIntoLevel == 65, true, "Level 8, 65 of 500")
+	-- new players start on Julie's curve, with nothing credited (the template: the next test)
+	local new = { DataVersion = Migrations.CURRENT_VERSION, TotalXP = 1200, CurveCreditXP = 0 }
+	eq((Migrations.run(new)), true, "a new player's save")
+	eq(new.CurveCreditXP, 0, "nothing credited")
+	eq(
+		Levels.ofData(new).level == 8 and Levels.ofData(new).xpIntoLevel == 325,
+		true,
+		"1,200 XP: Level 8, 325 of 500"
+	)
+	eq(Migrations.levelOn(BEFORE, 1200), 9, "(Level 9 on the curve before)")
+	-- a save without a TotalXP, or with a bad one
+	local bare = { DataVersion = 6 }
+	eq((Migrations.run(bare)), true, "no XP")
+	eq(bare.CurveCreditXP, 0, "nothing to credit")
+	local odd: any = { DataVersion = 6, TotalXP = "x", CurveCreditXP = "y" }
+	eq((Migrations.run(odd)), true, "bad values")
+	eq(odd.CurveCreditXP, 0, "a bad credit is set once, from the XP")
+	-- all or nothing: a failing step leaves no credit either
+	local failing = { DataVersion = 5, TotalXP = 3345 }
+	local steps = table.clone(Migrations.STEPS)
+	steps[5] = function()
+		error("stop")
+	end
+	eq((Migrations.run(failing, steps)), false, "refused")
+	eq(
+		failing.CurveCreditXP == nil and failing.UnleveledXP == nil and failing.DataVersion == 5,
+		true,
+		"as it was"
+	)
+	-- only on version 6 saves: an update that stops at an earlier version doesn't run it
+	local early = { DataVersion = 1, TotalXP = 3345 }
+	eq((Migrations.run(early, Migrations.STEPS, 3)), true, "to version 3")
+	eq(early.CurveCreditXP, nil, "not before the Westbridge step")
 end)
 
 test("Level 11: every level read uses leveling XP, and new saves start with nothing set aside", function()
@@ -235,9 +362,18 @@ test("Level 11: every level read uses leveling XP, and new saves start with noth
 	end
 	local template = fs.readFile("src/server/Data/Template.luau")
 	eq(template:find("UnleveledXP = 0,", 1, true) ~= nil, true, "new players: nothing set aside")
+	eq(
+		template:find("CurveCreditXP = 0,", 1, true) ~= nil,
+		true,
+		"new players: nothing credited (2026-12-20)"
+	)
 	local dev = fs.readFile("src/server/Services/DevService.luau")
 	local _, resets = dev:gsub("data%.UnleveledXP = 0", "")
 	eq(resets, 2, "DevService's SetLevel and Reset clear it")
+	local _, credits = dev:gsub("data%.CurveCreditXP = 0", "")
+	eq(credits, 2, "and the curve credit")
+	local tester = fs.readFile("src/server/Data/TesterStart.luau")
+	eq(tester:find("data.CurveCreditXP = 0", 1, true) ~= nil, true, "a tester start: nothing credited")
 	local Metrics = require("../src/shared/Util/Metrics")
 	eq(Metrics.MAX_FUNNEL_LEVEL, Levels.MAX_LEVEL, "the Levels funnel reaches the top level")
 end)
@@ -2154,7 +2290,9 @@ test("Studio's version 5 start: the 5 -> 6 update runs on it and changes nothing
 			achievement = "FirstJob",
 		}
 	end
-	-- QA's A1 totals: each moves to version 6 with only the version and the XP set aside changed
+	-- QA's A1 totals: each moves to version 6 with only the version, the XP set aside and (2026-12-20)
+	-- the curve move's credit changed
+	local CREDIT = { 0, 0, 0, 0, 0, 0, 0, 40, 300, 780, 880, 880 }
 	for _, xp in { 0, 1344, 1345, 2744, 2745, 2746, 5745, 50000 } do
 		local data = {}
 		V5Start.fill(data, V5Start.parse(`xp={xp}`) :: any, context(), 1000000)
@@ -2163,12 +2301,18 @@ test("Studio's version 5 start: the 5 -> 6 update runs on it and changes nothing
 		local before = V5Start.deepCopy(data)
 		eq((Migrations.run(data)), true, `{xp}: updated`)
 		local changed = V5Start.differences(before, data)
-		local set = math.max(0, xp - Levels.xpToReach(11))
-		local want = { "DataVersion: 5 -> 6", `UnleveledXP: nil -> {set}` }
+		local set = math.max(0, xp - Migrations.LEVEL_11_STARTS_AT)
+		local was = math.min(Migrations.levelOn(Migrations.CURVE_BEFORE, xp), 11)
+		local want =
+			{ "DataVersion: 5 -> 6", `UnleveledXP: nil -> {set}`, `CurveCreditXP: nil -> {CREDIT[was]}` }
 		table.sort(want)
-		eq(table.concat(changed, " | "), table.concat(want, " | "), `{xp}: only the version and the XP set aside`)
+		eq(
+			table.concat(changed, " | "),
+			table.concat(want, " | "),
+			`{xp}: only the version, the XP set aside and the credit`
+		)
 		local info = Levels.ofData(data)
-		eq(info.level, math.min(Levels.fromTotalXp(xp).level, 11), `{xp}: never past Level 11 from old XP`)
+		eq(info.level, was, `{xp}: the level it had, never past Level 11 from old XP`)
 	end
 	-- "fail": the update stops half way and the save is exactly as it was
 	local data = {}
@@ -2196,7 +2340,11 @@ test("Studio's version 5 start: the 5 -> 6 update runs on it and changes nothing
 	eq(data.SkillXP.Landscaping, 600, "full: a sample skill's XP kept")
 	before = V5Start.deepCopy(data)
 	eq((Migrations.run(data)), true, "full: updated")
-	eq(table.concat(V5Start.differences(before, data), " | "), "DataVersion: 5 -> 6 | UnleveledXP: nil -> 1255", "full: only the version and the XP set aside")
+	eq(
+		table.concat(V5Start.differences(before, data), " | "),
+		"CurveCreditXP: nil -> 880 | DataVersion: 5 -> 6 | UnleveledXP: nil -> 1255",
+		"full: only the version, the XP set aside and the credit"
+	)
 	local pdsFull = fs.readFile("src/server/Services/PlayerDataService.luau")
 	eq(pdsFull:find("and not Inventory.isCosmetic(item)\n\t\t\t\tand not Inventory.isFitted(item)", 1, true) ~= nil, true, "full: tools by Data/Inventory's rule")
 	-- the differences say where and what
@@ -8878,21 +9026,24 @@ end
 
 test("pacing: something new about every 10 minutes to level 10 (the success measure)", function()
 	-- 60 s between jobs (the next call, answering, getting there, the reward card); 90 s for a slower player
+	-- (2026-12-20) all the way to level 10 on Julie's curve, which takes longer than 90 minutes now
 	for _, overhead in { 60, 90 } do
-		local r = plannedPacing("Balanced", overhead)
-		local untilT = math.min(r.levelAt[10] or 90 * 60, 90 * 60)
-		local gap, from = Pacing.longestGap(r.events, untilT)
+		local r = plannedPacing("Balanced", overhead, 160 * 60)
+		eq(r.levelAt[10] ~= nil, true, `{overhead} s a job: level 10 reached`)
+		local gap, from = Pacing.longestGap(r.events, r.levelAt[10])
 		eq(
 			gap <= 10 * 60,
 			true,
 			`{overhead} s a job: the longest wait is {Pacing.clock(gap)} from {Pacing.clock(from)}`
 		)
 	end
-	local r = plannedPacing("Balanced", 60)
+	local r = plannedPacing("Balanced", 60, 160 * 60)
+	-- Julie's curve (2026-12-20) makes Levels 7 to 10 more substantial: with today's Maplewood XP,
+	-- level 10 at 115:07 (80:41 on the curve before, inside Milestone 7's 70 to 100 minutes)
 	eq(
-		r.levelAt[10] ~= nil and r.levelAt[10] > 70 * 60 and r.levelAt[10] < 100 * 60,
+		r.levelAt[10] ~= nil and r.levelAt[10] > 100 * 60 and r.levelAt[10] < 130 * 60,
 		true,
-		"level 10 in about 70 to 100 minutes"
+		`level 10 in about 100 to 130 minutes on Julie's curve ({Pacing.clock(r.levelAt[10] or 0)})`
 	)
 	local firstLifestyle
 	for _, e in r.events do
@@ -8916,9 +9067,11 @@ test("pacing: something new about every 10 minutes to level 10 (the success meas
 end)
 
 test("pacing: lifestyle purchases never change career progress", function()
-	local none = plannedPacing("None", 60)
+	-- (2026-12-20) long enough to reach level 10 on Julie's curve
+	local none = plannedPacing("None", 60, 160 * 60)
+	eq(none.levelAt[10] ~= nil, true, "level 10 reached")
 	for _, policy in { "Balanced", "LifestyleFirst" } do
-		local r = plannedPacing(policy, 60)
+		local r = plannedPacing(policy, 60, 160 * 60)
 		for lv = 2, 10 do
 			eq(r.levelAt[lv], none.levelAt[lv], `{policy}: level {lv} at the same moment`)
 		end
@@ -10779,12 +10932,19 @@ test("economy model 10.1: the audit's tables from the real configs, and its rule
 			)} earned`
 		)
 	end
-	-- the audit's figures (2026-12-13), so the model stays the one the decisions were made on
-	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
+	-- the audit's figures (2026-12-13), so the model stays the one the decisions were made on. The
+	-- audit used the curve before Julie's (2026-12-20), so these run on that curve (Data/Migrations'
+	-- copy); today's curve is printed above and checked after.
+	local auditConfig = table.clone(config)
+	auditConfig.xpToNext = Migrations.CURVE_BEFORE
+	local audit = EconomyModel.toLevels(auditConfig, EconomyModel.PROFILES[2])
 	-- (2026-12-15: 80:05 before the two Community Center gardening estimates were shortened to what
 	-- the B2 logs measured; pay and XP unchanged)
-	eq(EconomyModel.clock(mid[10].seconds), "77:53", "Intermediate: Level 10 at 77:53")
-	eq(math.floor(mid[10].cash), 3355, "Intermediate: $3,355 earned by Level 10")
+	eq(EconomyModel.clock(audit[10].seconds), "77:53", "Intermediate: Level 10 at 77:53")
+	eq(math.floor(audit[10].cash), 3355, "Intermediate: $3,355 earned by Level 10")
+	-- Julie's curve (2026-12-20), with today's Maplewood pay and XP: Level 10 takes longer
+	local mid = EconomyModel.toLevels(config, EconomyModel.PROFILES[2])
+	eq(EconomyModel.clock(mid[10].seconds), "113:31", "Intermediate on Julie's curve: Level 10 at 113:31")
 	eq(#EconomyModel.openAt(config, 10), 23, "23 job types by Level 10")
 	-- better players earn more and level faster; nobody reaches Level 10 without playing
 	local b, e =
@@ -11717,9 +11877,14 @@ test("icon packs: the save field — the template, older saves, test saves and t
 	eq((Migrations.run(v5)), true, "updated")
 	reconcile(v5, Template)
 	local lines = V5Start.differences(v5Before, v5)
-	eq(table.concat(lines, " | "), `DataVersion: 5 -> 6 | IconPacks: nil -> \{…\} | UnleveledXP: nil -> {math.max(0, 4000 - Levels.xpToReach(11))}`, "the three expected lines")
+	eq(
+		table.concat(lines, " | "),
+		`CurveCreditXP: nil -> 880 | DataVersion: 5 -> 6 | IconPacks: nil -> \{…\} | UnleveledXP: nil -> {4000 - Migrations.LEVEL_11_STARTS_AT}`,
+		"the four expected lines (the curve move's credit, 2026-12-20)"
+	)
 	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
 	eq(pds:find('or line:match("^IconPacks:")', 1, true) ~= nil, true, "PlayerDataService counts it as expected")
+	eq(pds:find('or line:match("^CurveCreditXP:")', 1, true) ~= nil, true, "the credit too")
 	eq(pds:find("profile:Reconcile()", 1, true) ~= nil, true, "every save is reconciled as it loads")
 end)
 
