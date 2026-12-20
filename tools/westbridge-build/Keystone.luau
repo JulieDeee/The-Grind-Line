@@ -867,7 +867,9 @@ function KF.interior()
 	servicePoint(-466, -584, -454, -570, "Fleet")
 	-- reserved for later gameplay: order picking, forklift work, order assembly, cold storage and staging
 	for i, z in { -630.5, -609.5, -588.5 } do servicePoint(-516, z - 6, -480, z + 6, "PickAisle" .. i) end
-	servicePoint(-480, -641, -466.3, -637, "ForkliftBay")
+	-- (2026-12-20) where correction K1 moved the forklift: between Deliveries and the fleet bay (it
+	-- was still at the bay's old place, x -480..-466.3, z -641..-637)
+	servicePoint(-466, DOCKS[4] + 5, -454, FLEET.z0 - 1, "ForkliftBay")
 	servicePoint(-516, -577.2, -480, -572, "OrderAssembly")
 	servicePoint(COLD.x0, COLD.z0, COLD.split, COLD.z1, "Freezer")
 	servicePoint(COLD.split, COLD.z0, COLD.x1, COLD.z1, "Cooler")
