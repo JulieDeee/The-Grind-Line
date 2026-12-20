@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**Gameplay's window fix (slot 6, 2026-12-19, late; e5ddc1c): saved as version 92, not published.**
+**Gameplay's window fix (slot 6, 2026-12-19, late; e5ddc1c): saved as version 92. Julie published version 92 to Grind Line Test (2026-12-19, late).** It carries everything saved in versions 91 and 92; saves stay on version 5 with levels to 10. Julie then asked for Levels 11 and 12 in Grind Line Test (her approval of version 6's publication): Gameplay turns version 6 on and checks it, Executive Development saves, Julie publishes.
 - **What changed:** the window job now works out each pane's outdoor side itself. A side is outdoors if there's open sky within 7.5 studs past the glass, so panes under awnings and canopies count. Vehicle glass and anything marked `NotWindow` are left out. No pay, XP or prices changed.
 - **The read-only check:** Maplewood's 13 window buildings come out the same as before. Westbridge matches World's pane list on 16 of 17 buildings.
 - **The exception, Lakeside:** 9 panes instead of 10. The pane under the 26-stud marquee has no open sky in reach on either side, so it's left out rather than cleaned from inside.
