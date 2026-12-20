@@ -164,9 +164,9 @@ Fixtures.home = {
 			id = "FixtureTownhouse",
 			name = "Fixture Townhome 3",
 			address = "3 Fixture Row",
-			homeType = "Townhouse",
+			homeType = "Townhome",
 			district = "Westbridge",
-			unlockLevel = 14,
+			level = 14,
 			spots = {
 				{ id = "Bed", replaces = "Bed" },
 				{ id = "Desk", replaces = "Desk" },
@@ -179,7 +179,7 @@ Fixtures.home = {
 			address = "9 Fixture Lane",
 			homeType = "House",
 			district = "FixtureHills",
-			unlockLevel = 22,
+			level = 22,
 			spots = {},
 		},
 		FixtureSummitHouse = {
@@ -188,7 +188,7 @@ Fixtures.home = {
 			address = "1 Fixture Peak",
 			homeType = "House",
 			district = "FixtureSummit",
-			unlockLevel = 60,
+			level = 60,
 			spots = {},
 		},
 		-- no level: never shown to a player who doesn't live there

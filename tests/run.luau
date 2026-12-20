@@ -13880,12 +13880,12 @@ do
 		local livingThere = HomeView.upcoming(homes, HomeView.owned(homes, Lifestyle.FIRST_HOME, "FixtureTownhouse"), 20)
 		eq(#livingThere, 2, "the home they live in is never coming")
 		local town = fx.home.homes.FixtureTownhouse :: any
-		eq(table.concat(HomeView.labels(town, Districts.HOME), ","), "Townhouse,Westbridge", "type and district")
-		eq(HomeView.shared(town), false, "a townhouse is a home of one's own")
+		eq(table.concat(HomeView.labels(town, Districts.HOME), ","), "Townhome,Westbridge", "type and district")
+		eq(HomeView.shared(town), false, "a townhome is a home of one's own")
 		eq(HomeView.shared(fx.home.homes.FixtureApartment :: any), true, "an apartment is shared")
 		eq(
 			HomeView.restoreText(town),
-			"Puts every piece away (you keep them all) and brings back the townhouse's own bed, desk and rug.",
+			"Puts every piece away (you keep them all) and brings back the townhome's own bed, desk and rug.",
 			"its own pieces"
 		)
 		eq(HomeView.restoreText(fx.home.homes.FixtureHouse :: any), "Puts every piece away (you keep them all).", "none")
@@ -13897,6 +13897,13 @@ do
 		local bare = fx.home.homes.FixtureBare :: any
 		eq(table.concat(HomeView.labels(bare, Districts.HOME), ","), "Studio,Maplewood", "without D4: as before")
 		eq(HomeView.districtName(fx.home.homes.FixtureSummitHouse :: any, Districts.HOME), "FixtureSummit", "Level 60's")
+		-- Residential (2026-12-20): a home's level is `level`, like Lifestyle's bought things; the old
+		-- name `unlockLevel` is never read, and a price never shows.
+		local oldName = { FixtureOldName = { id = "FixtureOldName", name = "Fixture Old Name", unlockLevel = 14 } }
+		eq(#HomeView.upcoming(oldName :: any, {}, 1), 0, "unlockLevel is not a home's level")
+		local priced = { FixturePriced = { id = "FixturePriced", name = "Fixture Priced", level = 14, price = 900 } }
+		local p = HomeView.upcoming(priced :: any, {}, 1)
+		eq(#p == 1 and HomeView.upcomingText(p[1]), "🔒 Level 14", "the level, never the price")
 	end)
 
 	test("phone L8 Messages: the inbox names the districts the player has reached", function()

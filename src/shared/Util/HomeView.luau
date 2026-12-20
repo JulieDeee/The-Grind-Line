@@ -5,7 +5,8 @@
 --     them a home is a "Studio" in the first district, as before;
 --   * the player's own homes: the first home and the one they live in. Any other home in the list
 --     isn't theirs, so it's never shown as theirs;
---   * (Julie, 2026-12-19) a home with an approved level (`unlockLevel`) that the player doesn't
+--   * (Julie, 2026-12-19) a home with an approved level (`level`, as Lifestyle's bought things
+--     have; the name is provisional until Julie approves the housing plan) that the player doesn't
 --     have shows as a locked card, "🔒 Level N", never with a price or a Buy button. Without a
 --     level nothing shows: buying and moving are Residential Development's feature, with its own
 --     approval, and "More homes" keeps its words until then.
@@ -23,11 +24,11 @@ export type HomeLike = {
 	address: string?,
 	homeType: string?,
 	district: string?,
-	unlockLevel: number?,
+	level: number?,
 	spots: { SpotLike }?,
 }
 
--- "Studio", "Apartment", "Townhouse" or "House" (without a type: "Studio", as before).
+-- "Studio", "Apartment", "Townhome" or "House" (without a type: "Studio", as before).
 function HomeView.typeName(home: HomeLike): string
 	return if type(home.homeType) == "string" and home.homeType ~= "" then home.homeType else "Studio"
 end
@@ -76,7 +77,7 @@ function HomeView.upcoming(
 	end
 	local out: { Upcoming } = {}
 	for id, h in homes do
-		local need = h.unlockLevel
+		local need = h.level
 		if not mine[id] and type(need) == "number" then
 			table.insert(out, { home = h, level = need, reached = level >= need })
 		end
