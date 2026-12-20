@@ -326,7 +326,9 @@ end
 
 -- (Level 11, L2) The first Level 11 call (Calls.FIRST_CALL). True if it rang, or if calls are
 -- waiting for its customer's introduction (at most waitSeconds); false: the normal pick goes on.
-local function firstCall(player: Player, s: State, data: any): boolean
+-- Returns whether the call was handled here (her call rang, or calls wait for her introduction),
+-- and whether her assignment is held out of the normal pick until its return is due (QA's FC3).
+local function firstCall(player: Player, s: State, data: any): (boolean, boolean)
 	local first = Calls.FIRST_CALL
 	local level = ProgressionService.getLevel(player)
 	local byJob = data and data.Stats and data.Stats.ByJob or {}
@@ -337,7 +339,7 @@ local function firstCall(player: Player, s: State, data: any): boolean
 	local intros = data and type(data.MessageState) == "table" and data.MessageState.Intros
 	local introducedAt = type(intros) == "table" and tonumber(intros[first.npcId]) or nil
 	local now = os.clock()
-	local step = Calls.firstCallStep({
+	local args: Calls.FirstCallArgs = {
 		level = level,
 		doneCount = doneCount,
 		rings = s.firstRings,
@@ -345,13 +347,16 @@ local function firstCall(player: Player, s: State, data: any): boolean
 		known = knows(player, first.npcId),
 		introAge = if introducedAt then os.time() - introducedAt else nil,
 		waited = if s.firstWaitFrom then now - s.firstWaitFrom else 0,
-	})
+	}
+	local step = Calls.firstCallStep(args)
 	if step == "wait" then
 		s.firstWaitFrom = s.firstWaitFrom or now
 		s.nextAt = now + 1 -- look again in a second
-		return true
+		return true, false
 	elseif step ~= "ring" then
-		return false -- the normal pick (after the wait: hers comes once she's introduced)
+		-- the normal pick (after the wait: hers comes once she's introduced); between her two rings,
+		-- without hers
+		return false, Calls.firstCallHeld(args)
 	end
 	local job = Jobs[first.jobId]
 	if
@@ -359,14 +364,14 @@ local function firstCall(player: Player, s: State, data: any): boolean
 		or level < job.unlockLevel
 		or not customerCalls(player, first.npcId, first.jobId, level, ReputationService.getStars(player))
 	then
-		return false
+		return false, false
 	end
 	local offer = available(player, first.npcId, first.jobId)
 	if not offer then
-		return false -- her property is taken: the normal pick this time, hers at the next free moment
+		return false, false -- her property is taken: the normal pick this time, hers when it's free
 	end
 	ring(player, s, offer.npcId, offer.jobId, offer.siteId, false)
-	return s.ringing ~= nil
+	return s.ringing ~= nil, false
 end
 
 local function offerNext(player: Player, s: State)
@@ -394,8 +399,12 @@ local function offerNext(player: Player, s: State)
 		end
 	end
 	-- (Level 11, L2) the first Level 11 call comes before any pick
-	if firstCall(player, s, data) then
+	local handled, held = firstCall(player, s, data)
+	if handled then
 		return
+	end
+	if held then
+		offers = Calls.withoutFirstCall(offers) -- (QA's FC3) back after two other calls, not sooner
 	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.

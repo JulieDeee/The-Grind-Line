@@ -989,9 +989,29 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 			return p.npcId == npcId
 		end
 	end
-	-- 9 job types: Collins 5/9, the others 1/9 each; average 9/45 = 0.2 → at most 0.4 of 0.8
+	-- (QA's R11) 5 customers: Mr. Collins cut so he's twice the average after the cut, not before:
+	-- with the 4 others at 1, he's at 2·4 ÷ (5 − 2) = 8/3, so 8/3 of 20/3, 2/5 of the calls
 	local c = share(busy, ctx, by("collins"))
-	eq(near(c, (2 * (1 / 5)) / ((2 * (1 / 5)) + 4 / 9)), true, `Mr. Collins at most twice the average ({c})`)
+	eq(near(c, 2 / 5), true, `Mr. Collins twice the average, once cut ({c})`)
+	-- the limit itself: nobody over; one over; two over (cut together); never with two customers
+	eq(Calls.balanceLimit({ a = 1, b = 1, c = 1 }, 2), nil, "nobody over: no limit")
+	eq(near(Calls.balanceLimit({ a = 5, b = 1, c = 1, d = 1, e = 1 }, 2) :: number, 8 / 3), true, "one over")
+	local two = { a = 6, b = 6, c = 1, d = 1, e = 1, f = 1, g = 1, h = 1 }
+	local limit = Calls.balanceLimit(two, 2) :: number
+	eq(near(limit, 2 * 6 / (8 - 4)), true, `two over, cut together ({limit})`)
+	eq(near(limit / ((2 * limit + 6) / 8), 2), true, "each exactly twice the average after the cut")
+	eq(Calls.balanceLimit({ a = 9, b = 1 }, 2), nil, "two customers: nobody can be over twice")
+	-- QA's Maplewood case: 16 customers, two big ones, 8 with only the shared wash
+	local mapleWeights: { [string]: number } = { collins = 9, foster = 9 }
+	for i = 1, 6 do
+		mapleWeights[`m{i}`] = 3
+	end
+	for i = 1, 8 do
+		mapleWeights[`w{i}`] = 0.5
+	end
+	local mapleLimit = Calls.balanceLimit(mapleWeights, 2) :: number
+	local mapleSum = 2 * mapleLimit + 6 * 3 + 8 * 0.5
+	eq(near(mapleLimit / (mapleSum / 16), 2), true, "Maplewood's two biggest at twice the average, not above")
 	-- the delivery cap holds within each district
 	ctx.cap = {
 		share = 0.3,
@@ -1007,6 +1027,31 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 		table.insert(deliv, o(`W{i}`, `n{i}`))
 	end
 	eq(near(share(deliv, ctx, is("D1")) * 6, 0.3), true, "deliveries 30% of calls")
+	-- (QA's R11) the balance holds after the cap too: a customer with 5 jobs, 4 delivery customers,
+	-- 3 others. Both can hold: he ends at twice the average, deliveries at 30%.
+	local isDeliv = function(p: Calls.Offer): boolean
+		return p.jobId:sub(1, 1) == "D"
+	end
+	local both = {}
+	for i = 1, 5 do
+		table.insert(both, o(`W{i}`, "big"))
+	end
+	for i = 1, 4 do
+		table.insert(both, o(`D{i}`, `d{i}`))
+	end
+	for i = 1, 3 do
+		table.insert(both, o(`N{i}`, `n{i}`))
+	end
+	local bigShare = share(both, ctx, by("big"))
+	eq(near(share(both, ctx, isDeliv), 0.3), true, "deliveries still 30%")
+	eq(bigShare * 8 <= 2.02, true, `his share at most twice the average with the cap ({bigShare * 8}×)`)
+	-- where both can't hold (one customer without deliveries, two small delivery customers), the
+	-- cap comes last and holds
+	local clash = { o("D1", "d1"), o("D2", "d2") }
+	for i = 1, 10 do
+		table.insert(clash, o(`W{i}`, "big"))
+	end
+	eq(near(share(clash, ctx, isDeliv), 0.3), true, "the delivery cap holds over the balance")
 	ctx.cap = nil
 	-- the same roll picks the same call, whatever order the offers came in
 	local a, b = with(5), with(5)
@@ -1170,6 +1215,38 @@ test("Level 11 (L2): Mrs. Bennett's documents run first, her introduction before
 	eq(step({ rings = 2, callsSince = 9 }), nil, "never a third time in a session")
 	eq(step({ doneCount = 1 }), nil, "done: the rotation")
 	eq(step({ level = 12 }), nil, "not at Level 12")
+	-- (QA's FC3) between her two rings, hers stays out of the normal pick, so it comes back after
+	-- two other calls and never sooner
+	local function held(over: { [string]: any }): boolean
+		local a: any = { level = 11, doneCount = 0, rings = 0, callsSince = 0, known = true, waited = 0 }
+		for k, v in over do
+			a[k] = v
+		end
+		return Calls.firstCallHeld(a)
+	end
+	eq(held({ rings = 1, callsSince = 0 }), true, "declined: held")
+	eq(held({ rings = 1, callsSince = first.again - 1 }), true, "one call on: still held")
+	eq(held({ rings = 1, callsSince = first.again }), false, "its return is due: not held")
+	eq(held({}), false, "before it first rings: not held (it rings first anyway)")
+	eq(held({ rings = 2, callsSince = 0 }), false, "after its second ring: the rotation (never done ×2)")
+	eq(held({ rings = 1, doneCount = 1 }), false, "done: not held")
+	eq(held({ rings = 1, level = 12 }), false, "not at Level 12")
+	local offers = {
+		{ npcId = "Bennett", jobId = "TownHallDocuments", siteId = "a" },
+		{ npcId = "Bennett", jobId = "TownHallLawn", siteId = "b" },
+		{ npcId = "Hayes", jobId = "WarehouseSweep", siteId = "c" },
+	}
+	local without = Calls.withoutFirstCall(offers)
+	eq(#without, 2, "only the documents run left out")
+	eq(without[1].jobId ~= first.jobId and without[2].jobId ~= first.jobId, true, "her other work stays")
+	local alone = Calls.withoutFirstCall({ offers[1] })
+	eq(#alone, 1, "nothing else on offer: a call still comes")
+	-- CallService takes it out before the focus and the pick
+	local svc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	local heldAt = svc:find("offers = Calls.withoutFirstCall(offers)", 1, true)
+	local focusAt = svc:find("offers = Calls.focusOffers(offers", 1, true)
+	eq(heldAt ~= nil and focusAt ~= nil and heldAt < focusAt, true, "CallService holds it before the pick")
+	eq(svc:find("return false, Calls.firstCallHeld(args)", 1, true) ~= nil, true, "from the same args")
 	-- the messages: the welcome, then hers 30 s later, the others 3 minutes apart
 	local f = MessagesConfig.FREQUENCY
 	eq(f.westbridge.firstGapSeconds, 30, "30 seconds after the welcome")
@@ -1256,7 +1333,7 @@ test("Level 11 (L2): Mrs. Bennett's documents run first, her introduction before
 		"MessageService knows when her run is still to come"
 	)
 	local offerAt = csrc:find("local function offerNext", 1, true) :: number
-	local firstAt = csrc:find("if firstCall(player, s, data) then", offerAt, true)
+	local firstAt = csrc:find("local handled, held = firstCall(player, s, data)", offerAt, true)
 	local focusAt = csrc:find("offers = Calls.focusOffers(offers", offerAt, true)
 	eq(firstAt ~= nil and focusAt ~= nil and firstAt < focusAt, true, "before any pick")
 	eq(csrc:find("JobService.isFree", 1, true) ~= nil, true, "only at a free site (available)")

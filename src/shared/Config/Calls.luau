@@ -376,6 +376,41 @@ Calls.NEVER_DONE_WEIGHT = 2 -- a job the player has never finished (the saved St
 -- The customer balance: within a district, no customer above this many times the average
 -- customer's chance (their own offers are scaled down to it).
 Calls.CUSTOMER_MAX = 2
+-- At most this many rounds of the balance and the delivery cap, each district (see pickCall).
+Calls.BALANCE_ROUNDS = 8
+
+-- (QA's R11, 2026-12-20) The customer balance's limit: the chance `c` the biggest customers are cut
+-- to so that, once cut, nobody is above `most` times the new average. With the k biggest cut to c,
+-- the average is (U + k·c) ÷ n (U: the others' total, n: customers with a chance), so
+-- c = most·U ÷ (n − most·k), for the smallest k that leaves the next customer at or under c.
+-- nil: nobody is over. (Cutting to `most` × the average before the cut left them above it.)
+function Calls.balanceLimit(byCustomer: { [string]: number }, most: number): number?
+	local sizes: { number } = {}
+	local rest = 0
+	for _, w in byCustomer do
+		if w > 0 then
+			table.insert(sizes, w)
+			rest += w
+		end
+	end
+	table.sort(sizes, function(a, b)
+		return a > b
+	end)
+	local n = #sizes
+	for k = 0, n - 1 do
+		local room = n - most * k
+		if room <= 0 then
+			return nil
+		end
+		local c = most * rest / room
+		if sizes[k + 1] <= c then
+			return if k == 0 then nil else c
+		end
+		rest -= sizes[k + 1]
+	end
+	return nil
+end
+
 -- Julie's split at Levels 11–12: Westbridge's share of calls, ramped by how many Westbridge jobs
 -- can ring now (with fewer than `rampJobs`, share × jobs ÷ rampJobs, so the first customer
 -- introduced doesn't get 70% of calls). If one side has nothing, the other gets the call.
@@ -483,44 +518,58 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 		districts[d] = districts[d] or {}
 		table.insert(districts[d], i)
 	end
-	for _, members in districts do
+	-- (QA's R11, 2026-12-20) The balance is cut to its exact limit (Calls.balanceLimit), and taken
+	-- again after the delivery cap, which can lift the other customers above it.
+	local function balance(members: { number })
 		local byCustomer: { [string]: number } = {}
-		local sum, customers = 0, 0
 		for _, i in members do
-			local npcId = list[i].npcId
 			if weights[i] > 0 then
-				if not byCustomer[npcId] then
-					customers += 1
-				end
+				local npcId = list[i].npcId
 				byCustomer[npcId] = (byCustomer[npcId] or 0) + weights[i]
-				sum += weights[i]
 			end
 		end
-		if customers > 1 then
-			local most = Calls.CUSTOMER_MAX * sum / customers
+		local limit = Calls.balanceLimit(byCustomer, Calls.CUSTOMER_MAX)
+		if limit then
 			for _, i in members do
 				local own = byCustomer[list[i].npcId]
-				if own and own > most then
-					weights[i] *= most / own
+				if own and own > limit then
+					weights[i] *= limit / own
 				end
 			end
 		end
-		if ctx.cap then
-			local delivery, other = 0, 0
-			for _, i in members do
-				if ctx.cap.isDelivery(list[i].jobId) then
-					delivery += weights[i]
-				else
-					other += weights[i]
-				end
+	end
+	-- Whether the delivery cap cut anything.
+	local function capDeliveries(members: { number }): boolean
+		local cap = ctx.cap
+		if not cap then
+			return false
+		end
+		local delivery, other = 0, 0
+		for _, i in members do
+			if cap.isDelivery(list[i].jobId) then
+				delivery += weights[i]
+			else
+				other += weights[i]
 			end
-			if delivery > 0 and other > 0 and delivery / (delivery + other) > ctx.cap.share then
-				local scale = ctx.cap.share * other / ((1 - ctx.cap.share) * delivery)
-				for _, i in members do
-					if ctx.cap.isDelivery(list[i].jobId) then
-						weights[i] *= scale
-					end
-				end
+		end
+		if delivery <= 0 or other <= 0 or delivery / (delivery + other) <= cap.share + 1e-9 then
+			return false
+		end
+		local scale = cap.share * other / ((1 - cap.share) * delivery)
+		for _, i in members do
+			if cap.isDelivery(list[i].jobId) then
+				weights[i] *= scale
+			end
+		end
+		return true
+	end
+	-- The two settle together in a few rounds. Where they can't both hold (one big customer without
+	-- deliveries beside small delivery customers), the delivery cap comes last and holds.
+	for _, members in districts do
+		for _ = 1, Calls.BALANCE_ROUNDS do
+			balance(members)
+			if not capDeliveries(members) then
+				break
 			end
 		end
 	end
@@ -620,6 +669,29 @@ function Calls.firstCallStep(a: FirstCallArgs): ("ring" | "wait")?
 		return if a.waited < first.waitSeconds then "wait" else nil
 	end
 	return "ring"
+end
+
+-- (QA's FC3, 2026-12-20) Between its two rings the first call stays out of the normal pick, so a
+-- declined or missed one comes back as planned, after two other calls, and never sooner.
+function Calls.firstCallHeld(a: FirstCallArgs): boolean
+	local first = Calls.FIRST_CALL
+	return Calls.firstCallPending(a.level, a.doneCount)
+		and a.rings > 0
+		and a.rings < first.rings
+		and a.callsSince < first.again
+end
+
+-- The offers without the first call's assignment, while it's held; the offers as they are if
+-- nothing else is left, so a call still comes.
+function Calls.withoutFirstCall(offers: { Offer }): { Offer }
+	local first = Calls.FIRST_CALL
+	local out = {}
+	for _, offer in offers do
+		if not (offer.npcId == first.npcId and offer.jobId == first.jobId) then
+			table.insert(out, offer)
+		end
+	end
+	return if #out > 0 then out else offers
 end
 
 -- How long to wait for the next call after a quit. `quitTimes` are when the player quit (os.clock

@@ -646,3 +646,50 @@ If every weight is 0, the softer rules alone decide. There's one random roll.
     Gameplay reviews them (L8);
   - the phone layout of the longer pin and card words isn't checked yet;
   - Executive Development saves in slot 12.
+
+### QA's R11 and FC3 (Gameplay, 2026-12-20, branch `gameplay/level11-r11-fc3`)
+
+QA's run on 4bce8cb (`docs/gameplay/call-sim/RESULTS_4BCE8CB.md`) passed 16 of 18 checks. These
+two fixes make the approved rules do what they say. Pay, XP, unlocks and the save are unchanged.
+
+- **R11, the customer balance (`Calls.balanceLimit`):**
+  - **Before:** the biggest customers were cut to twice the average worked out *before* the cut.
+    Cutting them lowers the average, so they ended above twice it. In Maplewood, Mr. Collins and
+    Mrs. Foster reached 2.72× in one pick.
+  - **Now:** they're cut to the exact limit. With the k biggest cut to c, the average is
+    (U + k·c) ÷ n, so c = 2U ÷ (n − 2k): the smallest k that leaves the next customer at or under
+    c. With two customers, nobody can be over twice the average, so there's no limit.
+  - **The delivery cap:** it can lift the other customers back above the limit, so the two are
+    taken in turn, at most `Calls.BALANCE_ROUNDS` (8) rounds a district. Where both can't hold
+    (one big customer without deliveries beside small delivery customers), the delivery cap comes
+    last and holds, as before.
+- **FC3, the documents run back early (`Calls.firstCallHeld`, `Calls.withoutFirstCall`):**
+  - **Before:** between her two rings, the normal pick could still choose it, which happened in
+    2–6% of runs. That ring counted as her second, so the planned return never came.
+  - **Now:** while it's held, CallService takes it out of the offers before the focus and the
+    pick. Her lawn job stays in. If nothing else is on offer, a call still comes.
+
+| QA's simulator on this branch | 4bce8cb | Now |
+|---|---|---|
+| One pick, a settled save: Maplewood's biggest customer | 2.72× | 2.00× |
+| R11 without a course or Preferred Work, 1,000 calls a profile | 3.25× | 2.47× (Mrs. Foster, P12) |
+| The same, 4,000 calls a profile (less sampling noise) | — | 2.19×, within QA's 2.2× |
+| R11 with Preferred Work Landscaping (P9), as Julie allows | 6.67× | 6.75× (1,000 calls), 6.64× (4,000) |
+| FC3, back after two other calls (FC-B, C, H, I) | 94–98% | 100% |
+| The other 16 checks, 1,000 calls a profile | pass | pass |
+
+- **Preferred Work and courses (R11p): Julie, 2026-12-20, "Yes, call more"**
+  (docs/world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md, d758ff5).
+  - With either on, about half the calls are narrowed to that work's jobs before the pick. The
+    customers who do it may call more than twice their district's average: Mr. Collins reaches
+    about 6.75× Maplewood's with Preferred Work Landscaping.
+  - Within those focused picks, they're still balanced among themselves (twice their own
+    average), so one customer can't take every focused call. Executive Development confirmed
+    that's the question she answered. With neither on, the district limit holds.
+- **The 2.47× at 1,000 calls is sampling noise.** P12 has about 270 Maplewood calls among 16
+  customers, and R11 takes the highest of them all. The rule allows about 2.04× there, because
+  the last caller's chance is 0 for the next pick, leaving 15 customers.
+- **Checks:** 353 tests pass, with new ones for the exact limit, two customers cut together, the
+  cap with the balance, the cap holding where both can't, and the hold. **QA: 18 of 18**
+  (bd8d969, `docs/gameplay/call-sim/RESULTS_8C9C71A.md`), with the balance measured in the picks
+  themselves: 2.00× at most (4bce8cb: up to 3.96×).
