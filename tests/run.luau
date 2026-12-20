@@ -13673,6 +13673,28 @@ do
 				eq(owned[u.id], nil, "never one the player owns")
 			end
 		end
+		-- (T&L, 2026-12-20) a level and not on sale isn't enough: only an announced vehicle shows
+		local quiet = { { id = "FixtureQuietVan", kind = "Van" }, { id = "FixtureNoVan", kind = "Van" } }
+		local quietItems = function(id): any
+			if id == "FixtureQuietVan" then
+				return { id = id, name = "Fixture Quiet Van", available = false, requires = { level = 14 } }
+			elseif id == "FixtureNoVan" then
+				return { id = id, name = "Fixture No Van", available = false, announced = false, requires = { level = 14 } }
+			end
+			return nil
+		end
+		for level = 1, 60 do
+			eq(#Garage.upcoming(quiet, quietItems, {}, level), 0, `not announced: nothing at Level {level}`)
+		end
+		local yes = Garage.upcoming(quiet, function(id): any
+			local item = quietItems(id)
+			if item and id == "FixtureQuietVan" then
+				item = table.clone(item)
+				item.announced = true
+			end
+			return item
+		end, {}, 1)
+		eq(#yes == 1 and yes[1].id, "FixtureQuietVan", "once announced, it shows")
 		-- the collection is what's owned from LIST, never a test drive
 		local c = Garage.collection(fx.garage.vehicles, items :: any, {
 			CruiserBicycle = { price = 300 },

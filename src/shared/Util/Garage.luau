@@ -151,14 +151,17 @@ function Garage.groups(ids: { string }, classOf: (id: string) -> string?): { Gro
 	return out
 end
 
--- (Julie, 2026-12-19) A vehicle that isn't on sale yet but has an approved level shows as a locked
--- card: its name, its kind and "🔒 Level N", never a price or a Buy button. Without a level,
--- nothing shows. Only Config/Vehicles' LIST is read (what players own), never DRIVEN.
+-- (Julie, 2026-12-19) A vehicle that isn't on sale yet, has an approved level and that Julie has
+-- agreed to announce (Config/Items `announced = true`, T&L 2026-12-20) shows as a locked card: its
+-- name, its kind and "🔒 Level N", never a price or a Buy button. Without a level, or not announced,
+-- nothing shows: an entry can be priced or tested before anyone sees it. Only Config/Vehicles' LIST
+-- is read (what players own), never DRIVEN.
 export type Upcoming = { id: string, name: string, kind: string, level: number, reached: boolean }
 export type CatalogLike = {
 	id: string,
 	name: string,
 	available: boolean?,
+	announced: boolean?, -- (T&L) set once Julie approves announcing it; until then nothing shows
 	requires: { level: number? }?,
 }
 
@@ -172,7 +175,13 @@ function Garage.upcoming(
 	for _, v in vehicles do
 		local item = items(v.id)
 		local need = item and item.requires and item.requires.level
-		if item and not owned[v.id] and item.available ~= true and type(need) == "number" then
+		if
+			item
+			and not owned[v.id]
+			and item.available ~= true
+			and item.announced == true
+			and type(need) == "number"
+		then
 			table.insert(
 				out,
 				{ id = v.id, name = item.name, kind = v.kind, level = need, reached = level >= need }

@@ -81,6 +81,7 @@ Fixtures.garage = {
 			name = "Fixture Cargo Van",
 			price = 0,
 			available = false,
+			announced = true,
 			requires = { level = 14 },
 		},
 		FixtureLuxurySedan = {
@@ -88,6 +89,7 @@ Fixtures.garage = {
 			name = "Fixture Luxury Sedan",
 			price = 0,
 			available = false,
+			announced = true,
 			requires = { level = 60 },
 		},
 		FixtureNoLevelCoupe = {
