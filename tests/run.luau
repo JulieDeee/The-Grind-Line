@@ -919,7 +919,7 @@ test("Level 11: Studio plays on its own copy of a save and never writes the real
 end)
 
 -- Reputation -----------------------------------------------------------------
-test("Level 11: the testers' shortcut opens a Level 10, 11 or 12 test save, never the tester's own", function()
+test("Level 11: the testers' shortcut opens a Level 10 or 11 test save, never the tester's own", function()
 	local SaveKeys = require("../src/server/Data/SaveKeys")
 	local TesterStart = require("../src/server/Data/TesterStart")
 	-- the keys: a test save never shares a key with a real save or Studio's copy
@@ -940,8 +940,7 @@ test("Level 11: the testers' shortcut opens a Level 10, 11 or 12 test save, neve
 	eq(TesterStart.isListed("1111111111,2222222222,3333333333,4444444444" .. "," .. "5555555555", 5555555555), true, "an id in a later part")
 	-- a stored choice, checked
 	eq(TesterStart.choice({ mode = "Test", level = 11, startId = 5 }).level, 11, "a good choice")
-	eq(TesterStart.choice({ mode = "Test", level = 12, startId = 5 }).level, 12, "Level 12 too (2026-12-19 late)")
-	eq(TesterStart.choice({ mode = "Test", level = 13, startId = 5 }), nil, "only Level 10, 11 or 12")
+	eq(TesterStart.choice({ mode = "Test", level = 12, startId = 5 }), nil, "only Level 10 or 11")
 	eq(TesterStart.choice({ mode = "Hack", level = 11, startId = 5 }), nil, "only Test or Own")
 	eq(TesterStart.choice({ mode = "Test", level = 11 }), nil, "needs its start")
 	eq(TesterStart.choice("Test"), nil, "not a table")
@@ -1504,14 +1503,9 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	eq(studioCalls.WINDOW, true, "Studio: the window")
 	eq(liveCalls.inWindow(1, 10), false, "published: Level 10's calls are from Levels 5–10")
 	eq(liveCalls.belowWindow(1, 10), true, "published: Level 1's work is below Level 10's window")
-	-- the testers' shortcut: Levels 10, 11 and 12 where the server has them
+	-- the testers' shortcut: Levels 10 and 11 where the server has them (never 12: Julie plays it)
 	eq(table.concat(TesterStart.levelsUpTo(10), ","), "10", "a server to Level 10: only Level 10")
-	eq(
-		table.concat(TesterStart.levelsUpTo(liveLevels.MAX_LEVEL), ","),
-		"10,11,12",
-		"published: 10, 11 and 12"
-	)
-	eq(TesterStart.xpFor(Levels.XP_TO_NEXT, 12), 5745, "a Level 12 test save starts at 5,745 XP")
+	eq(table.concat(TesterStart.levelsUpTo(liveLevels.MAX_LEVEL), ","), "10,11", "published: 10 and 11")
 	local service = require("@lune/fs").readFile("src/server/Services/TesterSaveService.luau")
 	eq(service:find("TesterStart.levelsUpTo(Levels.MAX_LEVEL)", 1, true) ~= nil, true, "the panel's levels")
 	eq(
