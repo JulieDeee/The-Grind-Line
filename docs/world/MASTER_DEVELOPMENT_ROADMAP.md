@@ -711,6 +711,22 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie's priority (2026-12-20): expand the playable Level 11 and Level 12 jobs, with playable checkpoints as development proceeds.**
+- **Her words:** "Today's primary development priority is expanding the playable Level 11 and Level 12 job inventories so I can continue playtesting while development proceeds." "Do not wait until the entire Level 11–12 inventory is complete before providing playable checkpoints."
+- **Also confirmed by her:** "The Wallet rename has been verified throughout the game and is complete."
+- **Gameplay leads.** World, T&L and QA give it their parts.
+  - **First, Wave A** (27 assignments) in tested checkpoints. Each batch's pay and XP go to her for approval with its build.
+  - **In parallel,** one consolidated inventory, docs/gameplay/LEVEL_11_12_JOB_INVENTORY.md. It has her eight fields per job and reconciles, without double-counting:
+    - the 17 approved;
+    - the 27 Wave A;
+    - the 103 (later 151) identified;
+    - the 24 (in 35) vehicle-rule jobs;
+    - every other audit.
+  - It answers her five questions: Level 11's total, Level 12's total, playable now, buildable now, and which need development or approval.
+- **The call-distribution fixes:** done and published in version 97; QA is re-checking the saved code.
+- **Other departments** continue their approved work in parallel. All safeguards stay.
+- **The brief:** level-11-12-job-inventory-brief-2026-12-20.md in the shared notes.
+
 **The Level 11 playtest fixes, saved as version 97 for Julie's publication (Executive Development, 2026-12-20). Julie published version 97 to Grind Line Test (2026-12-20).** Version 96 was a checkpoint before the place switch for the product prices, not for publication.
 - **In it:**
   - T&L's driving readout, moved and shortened;
