@@ -407,6 +407,7 @@ a flat, then a townhome, then a small home.
 |---|---|---|---|
 | World Development | Asks A to D (section 3); the streets' final line and width | **Answered 2026-12-19**: all four agreed, with the lines and widths in section 3 | — |
 | World Development | The planting budget for the district | Before the gardens are planted | 30,000 triangles a lot, as in the landscaping standard |
+| Fashion & Lifestyle, Department 12 | One name for the townhome's type: the phone's new Home view (branch claude/lucid-mendel-8106c1) expects "Townhome", `Config/Lifestyle`'s `homeType` says "Townhouse" (QA, via Executive Development, 2026-12-20). `Config/Economy` also has a "Townhouse" property | When the first townhome joins the game's home list | The townhome isn't added until the names match |
 
 Gameplay needs nothing from this plan for the first build. Fashion & Lifestyle has agreed the D4
 edit to `Config/Lifestyle` (the studio's type and district), which goes in separately.
