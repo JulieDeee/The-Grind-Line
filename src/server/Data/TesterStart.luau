@@ -1,6 +1,7 @@
 --!strict
--- The testers' shortcut (Level 11, approved by Julie 2026-12-19): a test save that starts at Level 10
--- or 11, so a playtest of Westbridge doesn't need the climb from Level 1 (about 2 hours 20 minutes).
+-- The testers' shortcut (Level 11, approved by Julie 2026-12-19): a test save that starts at Level 10,
+-- 11 or 12, so a playtest of Westbridge doesn't need the climb from Level 1 (about 2 hours 20 minutes),
+-- or Level 12's work the 3,000 XP from Level 11 (Executive Development, 2026-12-19 late).
 -- TesterSaveService decides who may use it and keeps each tester's choice; PlayerDataService opens
 -- the test save (Data/SaveKeys "Tester_Player_<id>") in place of the tester's own, which isn't opened
 -- at all meanwhile. No requires and no Roblox APIs (Lune tests).
@@ -19,13 +20,16 @@
 local TesterStart = {}
 
 -- The levels a test save can start at.
-TesterStart.LEVELS = { 10, 11 }
+TesterStart.LEVELS = { 10, 11, 12 }
 
 -- A typical player arriving at the level, from the Maplewood pacing (Config/Levels: about 1,345 XP
--- by Level 10, 2,745 by 11, at 25 to 60 XP a job). Test saves only; nothing in the game pays these.
+-- by Level 10, 2,745 by 11, at 25 to 60 XP a job). Level 12 (5,745 XP): Level 11's work is about
+-- 125 XP and $315 a job (docs/gameplay/LEVEL_11_JOB_INVENTORY.md, provisional), so about 24 jobs
+-- more, and the cash kept as at Level 11. Test saves only; nothing in the game pays these.
 TesterStart.START = {
 	[10] = { jobs = 35, cash = 1500 },
 	[11] = { jobs = 65, cash = 3000 },
+	[12] = { jobs = 90, cash = 8000 },
 } :: { [number]: { jobs: number, cash: number } }
 
 -- Owned from the start (Config/Items ids).
@@ -65,8 +69,7 @@ end
 
 TesterStart.isLevel = isLevel
 
--- The test levels a server can open: those up to its highest level (Config/Levels.MAX_LEVEL, 10
--- until version 6 is published).
+-- The test levels a server can open: those up to its highest level (Config/Levels.MAX_LEVEL).
 function TesterStart.levelsUpTo(maxLevel: number): { number }
 	local out = {}
 	for _, level in TesterStart.LEVELS do

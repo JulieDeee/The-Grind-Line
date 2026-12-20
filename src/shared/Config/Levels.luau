@@ -18,11 +18,11 @@
 local Levels = {}
 
 -- (Executive Development, 2026-12-19) Version 6, the save format with levels to 12 and the
--- banked-XP rule, runs only in Studio until Julie approves its publication. A Grind Line Test or
--- live server stays on version 5 with levels to 10, exactly as before, so a publication in the
--- meantime never moves a real save. Once she approves, set V6_APPROVED to true here AND in
--- Data/Migrations (a test checks they agree).
-Levels.V6_APPROVED = false
+-- banked-XP rule, ran only in Studio until Julie approved its publication. (Julie, 2026-12-19
+-- late: "publish level 11 and 12".) It's approved, so every server runs it: a version 5 save
+-- moves to version 6 when it opens, and a version 5 build then refuses it (Data/Migrations).
+-- V6_APPROVED is set here AND in Data/Migrations (a test checks they agree).
+Levels.V6_APPROVED = true
 Levels.V6 = Levels.V6_APPROVED or typeof(game) ~= "Instance" or game:GetService("RunService"):IsStudio()
 
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.

@@ -919,7 +919,7 @@ test("Level 11: Studio plays on its own copy of a save and never writes the real
 end)
 
 -- Reputation -----------------------------------------------------------------
-test("Level 11: the testers' shortcut opens a Level 10 or 11 test save, never the tester's own", function()
+test("Level 11: the testers' shortcut opens a Level 10, 11 or 12 test save, never the tester's own", function()
 	local SaveKeys = require("../src/server/Data/SaveKeys")
 	local TesterStart = require("../src/server/Data/TesterStart")
 	-- the keys: a test save never shares a key with a real save or Studio's copy
@@ -940,7 +940,8 @@ test("Level 11: the testers' shortcut opens a Level 10 or 11 test save, never th
 	eq(TesterStart.isListed("1111111111,2222222222,3333333333,4444444444" .. "," .. "5555555555", 5555555555), true, "an id in a later part")
 	-- a stored choice, checked
 	eq(TesterStart.choice({ mode = "Test", level = 11, startId = 5 }).level, 11, "a good choice")
-	eq(TesterStart.choice({ mode = "Test", level = 12, startId = 5 }), nil, "only Level 10 or 11")
+	eq(TesterStart.choice({ mode = "Test", level = 12, startId = 5 }).level, 12, "Level 12 too (2026-12-19 late)")
+	eq(TesterStart.choice({ mode = "Test", level = 13, startId = 5 }), nil, "only Level 10, 11 or 12")
 	eq(TesterStart.choice({ mode = "Hack", level = 11, startId = 5 }), nil, "only Test or Own")
 	eq(TesterStart.choice({ mode = "Test", level = 11 }), nil, "needs its start")
 	eq(TesterStart.choice("Test"), nil, "not a table")
@@ -1422,23 +1423,26 @@ test("the Player's attributes stay within Roblox's 1,024 bytes (2026-12-19)", fu
 	eq(receipt:find("PlayerDataService.update(player", 1, true) ~= nil and receipt:find("PlayerDataService.confirmSaved(player", 1, true) ~= nil, true, "the receipt goes through update, then confirmSaved")
 end)
 
-test("version 6 runs only in Studio until Julie approves its publication (2026-12-19)", function()
+test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")', function()
 	local luau = require("@lune/luau")
 	local Migrations = require("../src/server/Data/Migrations")
 	local TesterStart = require("../src/server/Data/TesterStart")
-	eq(Levels.V6_APPROVED, false, "not approved yet (Config/Levels)")
-	eq(Migrations.V6_APPROVED, false, "not approved yet (Data/Migrations)")
-	eq(Levels.V6, true, "Lune runs as version 6 (no game)")
+	eq(Levels.V6_APPROVED, true, "approved (Config/Levels)")
+	eq(Migrations.V6_APPROVED, true, "approved (Data/Migrations)")
+	eq(Levels.V6, true, "Lune runs as version 6")
 	eq(Levels.MAX_LEVEL, 12, "Lune: levels to 12")
 	eq(Migrations.CURRENT_VERSION, 6, "Lune: version 6")
-	-- each module run as a Roblox server would run it: in Studio, and published
-	local function load(path: string, isStudio: boolean): any
+	-- each module run as a Roblox server would run it: in Studio, and published. `old` runs it as
+	-- the last version 5 build did (V6_APPROVED false), for what an older server does.
+	local function load(path: string, isStudio: boolean, old: boolean?): any
 		local game = {
 			GetService = function(_, name)
 				assert(name == "RunService", "only RunService")
-				return { IsStudio = function()
-					return isStudio
-				end }
+				return {
+					IsStudio = function()
+						return isStudio
+					end,
+				}
 			end,
 		}
 		local env = {
@@ -1448,47 +1452,73 @@ test("version 6 runs only in Studio until Julie approves its publication (2026-1
 			end,
 		}
 		local source = require("@lune/fs").readFile(path)
+		if old then
+			local swapped, n = source:gsub("%.V6_APPROVED = true", ".V6_APPROVED = false")
+			assert(n == 1, "one switch")
+			source = swapped
+		end
 		return luau.load(source, { debugName = path, environment = env })()
 	end
 	local studioLevels = load("src/shared/Config/Levels.luau", true)
 	local liveLevels = load("src/shared/Config/Levels.luau", false)
 	local studioMigrations = load("src/server/Data/Migrations.luau", true)
 	local liveMigrations = load("src/server/Data/Migrations.luau", false)
+	local oldMigrations = load("src/server/Data/Migrations.luau", false, true)
 	eq(studioLevels.MAX_LEVEL, 12, "Studio: levels to 12")
 	eq(studioMigrations.CURRENT_VERSION, 6, "Studio: version 6")
-	eq(liveLevels.MAX_LEVEL, 10, "published: levels to 10, as before")
-	eq(liveMigrations.CURRENT_VERSION, 5, "published: version 5, as before")
-	-- a published server leaves a version-5 save on version 5 (no banked-XP step), and still
-	-- refuses nothing it could read before
+	eq(liveLevels.MAX_LEVEL, 12, "published: levels to 12, as in Studio")
+	eq(liveMigrations.CURRENT_VERSION, 6, "published: version 6, as in Studio")
+	eq(oldMigrations.CURRENT_VERSION, 5, "the last version 5 build: version 5")
+	-- a published server moves a version 5 save to version 6 (the banked-XP rule)
 	local save = { DataVersion = 5, TotalXP = 4000 }
-	local ok = liveMigrations.run(save)
-	eq(ok, true, "a version-5 save loads on a published server")
-	eq(save.DataVersion, 5, "and stays on version 5")
-	eq(save.UnleveledXP, nil, "nothing set aside")
-	eq(liveLevels.ofData(save).level, 10, "Level 10 at most, keeping its extra XP")
-	eq(liveLevels.ofData(save).isMax, true, "the top level")
-	-- the testers' shortcut offers Level 11 only where it exists
-	eq(table.concat(TesterStart.levelsUpTo(10), ","), "10", "published: only Level 10")
-	-- the six-level window comes with version 6: published, Maplewood's calls stay as they are
+	eq(liveMigrations.run(save), true, "a version 5 save loads on a published server")
+	eq(save.DataVersion, 6, "and moves to version 6")
+	eq(liveLevels.ofData(save).level, 11, "4,000 XP: Level 11")
+	eq(liveLevels.ofData(save).xpIntoLevel, 0, "at its start: past Level 10 counts up to the full 1,400")
+	-- once moved, the last version 5 build refuses it, and changes nothing
+	local moved = { DataVersion = 6, TotalXP = 4000, UnleveledXP = save.UnleveledXP }
+	local ok, message = oldMigrations.run(moved)
+	eq(ok, false, "a version 5 build refuses a version 6 save")
+	eq(
+		(message or ""):find("is newer than server version", 1, true) ~= nil,
+		true,
+		"as newer (the player is told the server is out of date)"
+	)
+	eq(moved.DataVersion, 6, "the save is left as it was")
+	eq(moved.UnleveledXP, save.UnleveledXP, "nothing in it changed")
+	-- the six-level window: published as in Studio
 	local callsSource = require("@lune/fs").readFile("src/shared/Config/Calls.luau")
-	local liveCalls = luau.load(
-		(callsSource:gsub("local Levels = if script then require%(script%.Parent%.Levels%) else %(require :: any%)%(\"%./Levels\"%)", "local Levels = ...")),
-		{ debugName = "Calls" }
-	)(liveLevels)
-	local studioCalls = luau.load(
-		(callsSource:gsub("local Levels = if script then require%(script%.Parent%.Levels%) else %(require :: any%)%(\"%./Levels\"%)", "local Levels = ...")),
-		{ debugName = "Calls" }
-	)(studioLevels)
-	eq(liveCalls.WINDOW, false, "published: no window")
-	eq(liveCalls.inWindow(1, 10), true, "published: Level 1's work still rings at Level 10")
+	local function calls(levels: any): any
+		return luau.load(
+			(
+				callsSource:gsub(
+					'local Levels = if script then require%(script%.Parent%.Levels%) else %(require :: any%)%("%./Levels"%)',
+					"local Levels = ..."
+				)
+			),
+			{ debugName = "Calls" }
+		)(levels)
+	end
+	local liveCalls, studioCalls = calls(liveLevels), calls(studioLevels)
+	eq(liveCalls.WINDOW, true, "published: the window")
 	eq(studioCalls.WINDOW, true, "Studio: the window")
-	eq(studioCalls.inWindow(1, 10), false, "Studio: Level 10's calls are from Levels 5–10")
-	eq(liveCalls.belowWindow(1, 10), false, "published: nothing is below a window, so no fallback")
-	eq(studioCalls.belowWindow(1, 10), true, "Studio: Level 1's work is below Level 10's window")
-	eq(table.concat(TesterStart.levelsUpTo(12), ","), "10,11", "Studio: 10 and 11")
+	eq(liveCalls.inWindow(1, 10), false, "published: Level 10's calls are from Levels 5–10")
+	eq(liveCalls.belowWindow(1, 10), true, "published: Level 1's work is below Level 10's window")
+	-- the testers' shortcut: Levels 10, 11 and 12 where the server has them
+	eq(table.concat(TesterStart.levelsUpTo(10), ","), "10", "a server to Level 10: only Level 10")
+	eq(
+		table.concat(TesterStart.levelsUpTo(liveLevels.MAX_LEVEL), ","),
+		"10,11,12",
+		"published: 10, 11 and 12"
+	)
+	eq(TesterStart.xpFor(Levels.XP_TO_NEXT, 12), 5745, "a Level 12 test save starts at 5,745 XP")
 	local service = require("@lune/fs").readFile("src/server/Services/TesterSaveService.luau")
 	eq(service:find("TesterStart.levelsUpTo(Levels.MAX_LEVEL)", 1, true) ~= nil, true, "the panel's levels")
-	eq(service:find("or (level :: number) > Levels.MAX_LEVEL then", 1, true) ~= nil, true, "New refuses a level above it")
+	eq(
+		service:find("or (level :: number) > Levels.MAX_LEVEL then", 1, true) ~= nil,
+		true,
+		"New refuses a level above it"
+	)
 end)
 
 test("finish +1, not finished -1, never below 0", function()
