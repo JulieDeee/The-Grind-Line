@@ -59,6 +59,15 @@ end
 -- in pickCall's own order (job, then customer), so bisecting the roll gives each offer's chance.
 -- The customers with a chance in that pick are the district's average, as in the balance.
 local PROBE = { on = false, every = 20, n = 0, picks = 0, worst = 0, where = "", key = "" }
+-- (Wave A) Jobs that are built but whose pay and XP wait for Julie (Config/Jobs `pending`):
+-- CallService never offers them. W1 counts every offer and every call of one, over the whole run.
+local PENDING: { [string]: boolean } = {}
+for id, job in Jobs do
+	if type(job) == "table" and job.pending then
+		PENDING[id] = true
+	end
+end
+local PENDING_SEEN = { picks = 0, offers = 0, rung = 0 }
 if type(Calls.pickCall) == "function" then
 	local pickCall = Calls.pickCall
 	local function sweep(offers, ctx)
@@ -115,6 +124,12 @@ if type(Calls.pickCall) == "function" then
 		PROBE.picks += 1
 	end
 	Calls.pickCall = function(offers, ctx)
+		PENDING_SEEN.picks += 1
+		for _, offer in offers do
+			if PENDING[offer.jobId] then
+				PENDING_SEEN.offers += 1
+			end
+		end
 		if PROBE.on then
 			PROBE.n += 1
 			if PROBE.n % PROBE.every == 0 then
@@ -221,7 +236,7 @@ local function save(o)
 			data.MessageState.Intros[id] = EPOCH - 86400
 			local byJob, done = {}, 0
 			for _, jobId in NPCs[id].jobs do
-				if Jobs[jobId] and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
+				if Jobs[jobId] and not Jobs[jobId].pending and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
 					byJob[jobId] = 2
 					done += 2
 					data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + 2
@@ -242,7 +257,7 @@ local function save(o)
 			done = {}
 			for _, id in westbridgeAt(o.level or LEVEL) do
 				local jobId = NPCs[id].jobs[1]
-				if id ~= "Bennett" and Jobs[jobId] and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
+				if id ~= "Bennett" and Jobs[jobId] and not Jobs[jobId].pending and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
 					done[id] = { [jobId] = 1 }
 				end
 			end
@@ -435,7 +450,9 @@ local function eligibility(world)
 			local starter = starterOk and job.starter == true
 			local offerLevel = Calls.offerLevel(job.unlockLevel, npc.levelRequired, Districts.districtOf(npc.district) == Districts.HOME and job.starter == true)
 			local why
-			if not open then
+			if job.pending then
+				why = "pending: its pay and XP wait for Julie"
+			elseif not open then
 				why = "district not open"
 			elseif level < job.unlockLevel then
 				why = "job above the player's level"
@@ -512,6 +529,9 @@ local function stats(log)
 	local runJob, runCustomer, noWB = 0, 0, 0
 	for i, e in log do
 		local prev = log[i - 1]
+		if PENDING[e.jobId] then
+			PENDING_SEEN.rung += 1
+		end
 		if e.wb then
 			s.wb += 1
 			s.wbJobs[e.jobId] = (s.wbJobs[e.jobId] or 0) + 1
@@ -764,7 +784,7 @@ local wbJobIds = {}
 local jobOwner: { [string]: string } = {}
 for _, id in westbridgeAt(LEVEL) do
 	for _, j in NPCs[id].jobs do
-		if Jobs[j].unlockLevel <= LEVEL then
+		if Jobs[j].unlockLevel <= LEVEL and not Jobs[j].pending then
 			table.insert(wbJobIds, j)
 			jobOwner[j] = id
 		end
@@ -1518,6 +1538,16 @@ do
 		check("FC5", "On a save like Julie's, no call rings before Mrs. Bennett's introduction, unless 60 seconds have passed (FC-E, FC-F)", quiet("FC-E") >= 0.999 and quiet("FC-F") >= 0.999, string.format("FC-E %.0f%%, FC-F %.0f%% of runs", 100 * quiet("FC-E"), 100 * quiet("FC-F")))
 		local g = f["FC-G"]
 		check("FC4", "A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%)", r(g.firstOfRunIsDocs, g.runs) < 0.2, string.format("%.0f%% of runs", 100 * r(g.firstOfRunIsDocs, g.runs)))
+	end
+	-- W1 (Wave A): a pending job is never offered or rung, in any run of this simulation. Only on a
+	-- commit that has pending jobs, so older results keep their count.
+	if next(PENDING) then
+		local names = {}
+		for id in PENDING do
+			table.insert(names, id)
+		end
+		table.sort(names)
+		check("W1", `Nothing pending is ever offered or rung ({#names} pending: {table.concat(names, ", ")})`, PENDING_SEEN.offers == 0 and PENDING_SEEN.rung == 0, `{PENDING_SEEN.offers} offers of one in {PENDING_SEEN.picks} picks; {PENDING_SEEN.rung} calls of one rung`)
 	end
 
 	local passed, counted, waiting = 0, 0, {}
