@@ -279,6 +279,17 @@ function Harness.newWorld(L, opts)
 		Character = character,
 		CharacterAdded = signal(),
 	}
+	local attributeSignals = {}
+	function player:GetAttribute(name: string)
+		if name == "Level" then
+			return world.level
+		end
+		return nil
+	end
+	function player:GetAttributeChangedSignal(name: string)
+		attributeSignals[name] = attributeSignals[name] or signal()
+		return attributeSignals[name]
+	end
 	world.player = player
 
 	-- Net: what the server sends the phone, and the phone's actions.
@@ -322,6 +333,7 @@ function Harness.newWorld(L, opts)
 	function Players:GetPlayers()
 		return { player }
 	end
+	player.Parent = Players
 	local RunService = {}
 	function RunService:IsStudio()
 		return false
@@ -348,25 +360,106 @@ function Harness.newWorld(L, opts)
 		return s
 	end
 
-	-- task: CallService's loop runs as a coroutine that the run resumes every 0.25 s.
-	local loops = {}
-	local task = {
+	-- task: a small scheduler on the simulated clock. task.wait(t) sleeps until clock + t, and the
+	-- run resumes each sleeper when its time comes (CallService's loop every 0.25 s, MessageService's
+	-- every 60). task.delay runs a function at its time. Each is tagged with the service that
+	-- started it, so a run can skip CallService's idle steps during a job but not MessageService's.
+	local sleepers = {} -- { co, wake, seq, tag }, in the order they started
+	local delays = {} -- { at, fn, args, seq, tag }
+	local bySleeper = {}
+	local seq = 0
+	world.spawnTag = nil
+	local function resume(co, ...)
+		local ok, problem = coroutine.resume(co, ...)
+		if not ok then
+			error(problem)
+		end
+	end
+	local task
+	task = {
 		spawn = function(fn, ...)
-			local co = coroutine.create(fn)
-			table.insert(loops, co)
-			local ok, problem = coroutine.resume(co, ...)
-			if not ok then
-				error(problem)
-			end
+			local co = if type(fn) == "thread" then fn else coroutine.create(fn)
+			seq += 1
+			local rec = { co = co, wake = nil, seq = seq, tag = world.spawnTag }
+			bySleeper[co] = rec
+			table.insert(sleepers, rec)
+			resume(co, ...)
 			return co
 		end,
 		wait = function(t: number?)
+			local co = coroutine.running()
+			local rec = bySleeper[co]
+			if not rec then
+				error("[call-sim] task.wait outside a task.spawn")
+			end
+			rec.wake = world.clock + (t or 0)
 			coroutine.yield()
 			return t or 0
 		end,
-		delay = function() end,
-		defer = function() end,
+		delay = function(t: number, fn, ...)
+			seq += 1
+			table.insert(delays, { at = world.clock + (t or 0), fn = fn, args = table.pack(...), seq = seq, tag = world.spawnTag })
+		end,
+		defer = function(fn, ...)
+			return task.delay(0, fn, ...)
+		end,
 	}
+	-- Runs what's due now: the delayed functions, then the sleepers whose time has come.
+	local function runDue()
+		if #delays > 0 then
+			local due, keep = {}, {}
+			for _, d in delays do
+				table.insert(if d.at <= world.clock + 1e-9 then due else keep, d)
+			end
+			if #due > 0 then
+				delays = keep
+				table.sort(due, function(a, b)
+					return a.seq < b.seq
+				end)
+				for _, d in due do
+					local before = world.spawnTag
+					world.spawnTag = d.tag
+					task.spawn(d.fn, table.unpack(d.args, 1, d.args.n))
+					world.spawnTag = before
+				end
+			end
+		end
+		local due = {}
+		for _, rec in sleepers do
+			if rec.wake and rec.wake <= world.clock + 1e-9 then
+				table.insert(due, rec)
+			end
+		end
+		for _, rec in due do
+			rec.wake = nil
+			if coroutine.status(rec.co) == "suspended" then
+				resume(rec.co)
+			end
+		end
+		-- drop the finished ones
+		local alive = {}
+		for _, rec in sleepers do
+			if coroutine.status(rec.co) ~= "dead" then
+				table.insert(alive, rec)
+			else
+				bySleeper[rec.co] = nil
+			end
+		end
+		sleepers = alive
+	end
+	-- The next time anything other than CallService's 0.25 s loop is due (a run skips to it).
+	function world.nextEvent(): number
+		local t = math.huge
+		for _, d in delays do
+			t = math.min(t, d.at)
+		end
+		for _, rec in sleepers do
+			if rec.wake and rec.tag ~= "CallService" then
+				t = math.min(t, rec.wake)
+			end
+		end
+		return t
+	end
 	local globals = {
 		game = game,
 		task = task,
@@ -387,8 +480,9 @@ function Harness.newWorld(L, opts)
 	function PlayerDataService.get(_p)
 		return world.data
 	end
+	world.loaded = {}
 	function PlayerDataService.onLoaded(cb)
-		world.onLoaded = cb
+		table.insert(world.loaded, cb)
 	end
 	function PlayerDataService.update(_p, fn)
 		fn(world.data)
@@ -400,6 +494,10 @@ function Harness.newWorld(L, opts)
 	local JobService = {}
 	function JobService.onEnded(cb)
 		world.onEnded = cb
+	end
+	world.completed = {}
+	function JobService.onCompleted(cb)
+		table.insert(world.completed, cb)
 	end
 	-- Every customer's job has a site (the map's, in the game) unless the run says otherwise. The
 	-- property is the customer's address: one job there at a time.
@@ -504,55 +602,64 @@ function Harness.newWorld(L, opts)
 	world.JobService = JobService
 	local CallService = L.server("CallService", stand, globals)
 	world.CallService = CallService
+	stand.CallService = CallService
+	world.spawnTag = "CallService"
 	CallService.Start()
-	world.onLoaded(player, world.data)
-	world.loops = loops
+	for _, cb in world.loaded do
+		cb(player, world.data)
+	end
+	world.spawnTag = nil
 
-	-- Westbridge's welcome and introductions, as MessageService's tick sends them (every 60 s).
+	-- MessageService itself: Westbridge's welcome and introductions, thank-yous and the rest, on
+	-- its own 60-second tick. Its first tick comes at `messageTickAt`; the player joined
+	-- `joinedAgo` seconds before the run (the 2-minute quiet start after joining counts from then).
+	stand.EventService = {
+		isTakingPart = function()
+			return false
+		end,
+	}
 	local MessageRules = L.shared("src/shared/Util/MessageRules.luau")
-	local Messages = L.shared("src/shared/Config/Messages.luau")
-	local MessageTexts = L.shared("src/shared/Config/MessageTexts.luau")
-	local Districts = L.shared("src/shared/Config/Districts.luau")
 	world.data.MessageState = MessageRules.cleanState(world.data.MessageState)
-	world.joinedAt = world.epoch + (opts.joinedAgo and -opts.joinedAgo or 0)
-	world.nextMessageTick = opts.messageTickAt or 30
+	local MessageService = L.server("MessageService", stand, globals)
+	world.MessageService = MessageService
+	local firstLoaded = #world.loaded
+	world.spawnTag = "MessageService"
+	world.clock = (opts.messageTickAt or 30) - 60
+	MessageService.Start()
+	world.clock = -(opts.joinedAgo or 0)
+	for i = firstLoaded + 1, #world.loaded do
+		world.loaded[i](player, world.data)
+	end
+	world.clock = 0
+	world.spawnTag = nil
+
+	-- Westbridge's introductions as they're delivered (QA's record, from the save)
+	local Districts = L.shared("src/shared/Config/Districts.luau")
 	world.intros = {}
-	local function messageTick()
-		local data = world.data
-		local state = data.MessageState
-		if not state.Started then
+	local lastIntro = world.data.MessageState.LastIntro
+	local recorded = {}
+	for id in world.data.MessageState.Intros do
+		recorded[id] = true
+	end
+	local function noteIntros()
+		local state = world.data.MessageState
+		if state.LastIntro == lastIntro then
 			return
 		end
-		local contacts = data.Contacts
-		local now = math.floor(world.epoch + world.clock)
-		local wb = Districts.Westbridge
-		local m = MessageRules.westbridgeDue({
-			config = Messages,
-			texts = MessageTexts,
-			level = world.level,
-			unlockLevel = if wb then wb.unlockLevel else math.huge,
-			known = function(npcId: string): boolean
-				return contacts[npcId] ~= nil or state.Intros[npcId] ~= nil
-			end,
-			jobsDone = function(npcId: string): number
-				local c = contacts[npcId]
-				return if type(c) == "table" and type(c.jobsDone) == "number" then c.jobsDone else 0
-			end,
-			levelOf = function(npcId: string): number
-				local npc = NPCs[npcId]
-				return if npc then npc.levelRequired else math.huge
-			end,
-			joinedAt = world.joinedAt,
-			now = now,
-			state = state,
-		})
-		if m then
-			MessageRules.remember(state, m, now)
-			if m.about then
-				for _, id in m.about do
-					table.insert(world.intros, { npcId = id, at = world.clock })
+		lastIntro = state.LastIntro
+		local fresh = {}
+		for id, at in state.Intros do
+			if not recorded[id] and at == lastIntro then
+				recorded[id] = true
+				local npc = NPCs[id]
+				if npc and Districts.districtOf(npc.district) ~= Districts.HOME then
+					table.insert(fresh, id)
 				end
 			end
+		end
+		table.sort(fresh)
+		for _, id in fresh do
+			table.insert(world.intros, { npcId = id, at = world.clock })
 		end
 	end
 
@@ -562,10 +669,6 @@ function Harness.newWorld(L, opts)
 		while world.clock < stop - 1e-9 do
 			current = world
 			world.clock += 0.25
-			if world.clock >= world.nextMessageTick then
-				messageTick()
-				world.nextMessageTick += 60
-			end
 			if world.job and world.job.endsAt and world.clock >= world.job.endsAt then
 				world.finishJob()
 			end
@@ -576,14 +679,8 @@ function Harness.newWorld(L, opts)
 					world.handlers.CallAction(player, p.action, p.id)
 				end
 			end
-			for _, co in loops do
-				if coroutine.status(co) == "suspended" then
-					local ok, problem = coroutine.resume(co)
-					if not ok then
-						error(problem)
-					end
-				end
-			end
+			runDue()
+			noteIntros()
 		end
 	end
 
@@ -612,6 +709,9 @@ function Harness.newWorld(L, opts)
 		JobService.release(player, call.siteId)
 		if world.onJobEnd then
 			world.onJobEnd(world, call)
+		end
+		for _, cb in world.completed do
+			cb(player, { npcId = call.npcId, jobId = call.jobId, quality = 1 })
 		end
 		world.onEnded(player, true, "Finished")
 	end

@@ -314,7 +314,7 @@ local function run(o)
 	while #log < o.calls do
 		if world.job and world.job.endsAt then
 			-- nothing rings during a job: skip to its end (or the next message tick)
-			local nextT = math.min(world.job.endsAt, world.nextMessageTick)
+			local nextT = math.min(world.job.endsAt, world.nextEvent())
 			if nextT > world.clock + 0.5 then
 				world.clock = math.floor((nextT - 0.25) * 4) / 4
 			end
@@ -942,14 +942,17 @@ out("Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents ru
 out()
 CHECK.fcWarnings = {}
 local DOCS = "TownHallDocuments"
+local WELCOME_ID = (L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id
 local FC_KINDS = {
 	{ key = "FC-A", label = "Just reached Level 11, accepts every call", o = { westbridge = "new", cargo = 4, policy = "accept" } },
 	{ key = "FC-B", label = "Just reached Level 11, declines the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "declineDocs1" } },
 	{ key = "FC-C", label = "Just reached Level 11, misses the documents run the first time", o = { westbridge = "new", cargo = 4, policy = "missDocs1" } },
 	{ key = "FC-D", label = "Just reached Level 11, declines the documents run twice", o = { westbridge = "new", cargo = 4, policy = "declineDocs2" } },
-	{ key = "FC-E", label = "A save like Julie's (everyone met but Mrs. Bennett, never introduced), accepts every call", o = { westbridge = "hers", cargo = 4, policy = "accept" } },
-	{ key = "FC-F", label = "A save like Julie's, answered her way", o = { westbridge = "hers", cargo = 4, policy = "julie" } },
+	{ key = "FC-E", label = "A save like Julie's (everyone met but Mrs. Bennett, never introduced), from the moment she joins, accepts every call", o = { westbridge = "hers", cargo = 4, policy = "accept", joinedAgo = 0 } },
+	{ key = "FC-F", label = "A save like Julie's, from the moment she joins, answered her way", o = { westbridge = "hers", cargo = 4, policy = "julie", joinedAgo = 0 } },
 	{ key = "FC-G", label = "Settled save (the documents run done twice), accepts every call", o = { westbridge = "settled", cargo = 4, policy = "accept" } },
+	{ key = "FC-H", label = "A save like Julie's, from the moment she joins, declines the documents run the first time", o = { westbridge = "hers", cargo = 4, policy = "declineDocs1", joinedAgo = 0 } },
+	{ key = "FC-I", label = "A save like Julie's, from the moment she joins, misses the documents run the first time", o = { westbridge = "hers", cargo = 4, policy = "missDocs1", joinedAgo = 0 } },
 }
 local fc = {}
 for i, kind in FC_KINDS do
@@ -962,6 +965,9 @@ for i, kind in FC_KINDS do
 		firstOfRunIsDocs = 0, -- the run's first call was the documents run
 		wait = {}, -- seconds from her introduction to the documents run, when it was the next call
 		introAt = {}, -- minutes, when introduced during the run
+		welcomeGap = {}, -- seconds from the welcome to her introduction, when both came in the run
+		quietOk = 0, -- runs where no call rang before her introduction, unless 60 s had passed
+		quietRuns = 0, -- runs where she was introduced during the run
 		declined = 0, -- runs where the documents run was declined or missed the first time
 		backThird = 0, -- ... and rang again as the third call after (two other calls between)
 		backWithin3 = 0, -- ... and rang again within the next 3 calls
@@ -988,6 +994,22 @@ for i, kind in FC_KINDS do
 		end
 		if introAt then
 			table.insert(t.introAt, introAt / 60)
+		end
+		if introAt then
+			t.quietRuns += 1
+			local ok = true
+			for _, e in r.log do
+				if e.t < introAt and e.t < 60 then
+					ok = false
+				end
+			end
+			if ok then
+				t.quietOk += 1
+			end
+			local welcomeAt = r.world.data.MessageState.Milestones[WELCOME_ID]
+			if type(welcomeAt) == "number" and welcomeAt >= EPOCH then
+				table.insert(t.welcomeGap, introAt - (welcomeAt - EPOCH))
+			end
 		end
 		if r.log[1] and r.log[1].jobId == DOCS then
 			t.firstOfRunIsDocs += 1
@@ -1080,9 +1102,20 @@ out("**Declined or missed:** when the documents run comes back.")
 out()
 out("| # | Run | Runs where it was declined or missed the first time | It rang again as the third call after (two other calls between) | It rang again within 3 calls | Declined twice | After the second decline, it rang again as the third call after |")
 out("|---|---|---|---|---|---|---|")
-for _, key in { "FC-B", "FC-C", "FC-D" } do
+for _, key in { "FC-B", "FC-C", "FC-D", "FC-H", "FC-I" } do
 	local t = fc[key]
 	out(`| {key} | {t.label} | {t.declined} | {share(t.backThird, t.declined)} | {share(t.backWithin3, t.declined)} | {t.declined2} | {share(t.forcedAfter2, t.declined2)} |`)
+end
+out()
+out("**Her introduction and the start of the session:** how long after the welcome her introduction comes, and whether calls wait for it. On a save like Julie's the run starts the moment she joins, so the 2-minute quiet start applies.")
+out()
+out("| # | Run | The welcome to her introduction (seconds, mean and most) | No call rang before her introduction, unless 60 seconds had passed |")
+out("|---|---|---|---|")
+for _, kind in FC_KINDS do
+	local t = fc[kind.key]
+	if t.quietRuns > 0 then
+		out(`| {kind.key} | {t.label} | {stat(t.welcomeGap)} | {share(t.quietOk, t.quietRuns)} |`)
+	end
 end
 out()
 CHECK.fc = fc
@@ -1329,7 +1362,7 @@ do
 		local e = f["FC-E"]
 		check("FC2", "A save like Julie's gets Mrs. Bennett's introduction, before her first call (FC-E)", r(e.introduced, e.runs) >= 0.999 and r(e.introFirst, e.called) >= 0.999, string.format("introduced in %.0f%% of runs; before her first call in %.0f%%", 100 * r(e.introduced, e.runs), 100 * r(e.introFirst, e.called)))
 		local ok, parts = true, {}
-		for _, key in { "FC-B", "FC-C" } do
+		for _, key in { "FC-B", "FC-C", "FC-H", "FC-I" } do
 			local t = f[key]
 			if r(t.backThird, t.declined) < 0.999 then
 				ok = false
@@ -1341,7 +1374,12 @@ do
 		if r(d.forcedAfter2, d.declined2) > 0.5 then
 			ok = false
 		end
-		check("FC3", "Declined or missed, it comes back once, after two other calls (FC-B, FC-C); after a second decline it isn't forced again (FC-D)", ok, table.concat(parts, "; "))
+		check("FC3", "Declined or missed, it comes back once, after two other calls (FC-B, FC-C, and on a save like Julie's FC-H, FC-I); after a second decline it isn't forced again (FC-D)", ok, table.concat(parts, "; "))
+		local function quiet(key)
+			local t = f[key]
+			return r(t.quietOk, t.quietRuns)
+		end
+		check("FC5", "On a save like Julie's, no call rings before Mrs. Bennett's introduction, unless 60 seconds have passed (FC-E, FC-F)", quiet("FC-E") >= 0.999 and quiet("FC-F") >= 0.999, string.format("FC-E %.0f%%, FC-F %.0f%% of runs", 100 * quiet("FC-E"), 100 * quiet("FC-F")))
 		local g = f["FC-G"]
 		check("FC4", "A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%)", r(g.firstOfRunIsDocs, g.runs) < 0.2, string.format("%.0f%% of runs", 100 * r(g.firstOfRunIsDocs, g.runs)))
 	end

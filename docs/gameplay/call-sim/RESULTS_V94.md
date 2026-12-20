@@ -155,8 +155,8 @@ An existing player who has just reached Level 11: every Maplewood customer known
 | S2. Accepts every call, on the Cleaning course | 0.3% | 46 | 7.6% | 44 | 0.0% | 0.0% | 72.9% |
 | S3. Mixed answers (70% accept, 20% decline, 10% missed) | 0.2% | 45 | 6.2% | 42 | 0.0% | 0.0% | 67.2% |
 | S4. Settled save (everyone met), accepts every call | 0.1% | 50 | 4.3% | 50 | 0.0% | 0.0% | 76.8% |
-| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 0.7% | 37 | 12.2% | 33 | 0.1% | 0.0% | 50.3% |
-| S6. Julie's way, every Maplewood call declined | 1.1% | 33 | 18.9% | 27 | 0.1% | 0.1% | 37.8% |
+| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 0.7% | 37 | 12.2% | 33 | 0.1% | 0.0% | 50.2% |
+| S6. Julie's way, every Maplewood call declined | 1.1% | 33 | 18.8% | 27 | 0.1% | 0.1% | 37.9% |
 | S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 100.0% | 37 | 100.0% | 31 | 100.0% | 39.0% | 68.3% |
 
 **Variety, customers and timing:** ("built": the Level 11 Westbridge jobs the session lets ring)
@@ -165,10 +165,10 @@ An existing player who has just reached Level 11: every Maplewood customer known
 |---|---|---|---|---|---|---|---|
 | S1. Accepts every call | 60.6% | 71.4% | 19.2% | 29.4% | 3.6 | 13 | 31 (100.0%) |
 | S2. Accepts every call, on the Cleaning course | 61.1% | 70.5% | 18.6% | 27.7% | 3.5 | 13 | 30 (100.0%) |
-| S3. Mixed answers (70% accept, 20% decline, 10% missed) | 58.0% | 73.4% | 19.3% | 29.8% | 3.6 | 12 | 31 (100.0%) |
+| S3. Mixed answers (70% accept, 20% decline, 10% missed) | 58.0% | 73.5% | 19.3% | 29.8% | 3.6 | 12 | 31 (100.0%) |
 | S4. Settled save (everyone met), accepts every call | 68.8% | 75.6% | 18.3% | 27.6% | 3.6 | 3 | – (already met) |
-| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 40.8% | 59.6% | 20.9% | 32.7% | 3.8 | 8 | 29 (100.0%) |
-| S6. Julie's way, every Maplewood call declined | 28.7% | 52.0% | 21.9% | 34.6% | 4.0 | 6 | 28 (100.0%) |
+| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 40.7% | 59.5% | 20.9% | 32.7% | 3.8 | 8 | 29 (100.0%) |
+| S6. Julie's way, every Maplewood call declined | 28.8% | 52.1% | 21.9% | 34.6% | 4.0 | 6 | 28 (100.0%) |
 | S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 68.3% | 77.5% | 23.1% | 36.7% | 4.0 | 8 | 27 (100.0%) |
 
 ## 4. The first Level 11 call: Mrs. Bennett's documents run (500 runs of 30 calls each)
@@ -178,12 +178,14 @@ Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents run (To
 | # | Run | Mrs. Bennett known by the end | She called (in the run's calls) | Her introduction before her first call | The first call after her introduction is the documents run | Seconds from her introduction to it (mean, max) | The run's very first call is the documents run | Introduced at (minutes, mean) |
 |---|---|---|---|---|---|---|---|---|
 | FC-A | Just reached Level 11, accepts every call | 100.0% | 97.8% | 100.0% | 5.6% | 108 (at most 302) | 0.0% | 9.5 |
-| FC-B | Just reached Level 11, declines the documents run the first time | 100.0% | 97.2% | 100.0% | 8.8% | 111 (at most 284) | 0.0% | 9.5 |
+| FC-B | Just reached Level 11, declines the documents run the first time | 100.0% | 97.2% | 100.0% | 8.6% | 113 (at most 284) | 0.0% | 9.5 |
 | FC-C | Just reached Level 11, misses the documents run the first time | 100.0% | 96.8% | 100.0% | 9.0% | 114 (at most 311) | 0.0% | 9.5 |
-| FC-D | Just reached Level 11, declines the documents run twice | 100.0% | 97.0% | 100.0% | 7.0% | 85 (at most 252) | 0.0% | 9.5 |
-| FC-E | A save like Julie's (everyone met but Mrs. Bennett, never introduced), accepts every call | 100.0% | 96.8% | 100.0% | 6.4% | 178 (at most 290) | 0.4% | 0.5 |
-| FC-F | A save like Julie's, answered her way | 100.0% | 98.4% | 100.0% | 6.0% | 151 (at most 323) | 1.0% | 0.5 |
+| FC-D | Just reached Level 11, declines the documents run twice | 100.0% | 97.2% | 100.0% | 7.0% | 85 (at most 252) | 0.0% | 9.5 |
+| FC-E | A save like Julie's (everyone met but Mrs. Bennett, never introduced), from the moment she joins, accepts every call | 100.0% | 96.6% | 100.0% | 7.4% | 122 (at most 330) | 0.0% | 2.5 |
+| FC-F | A save like Julie's, from the moment she joins, answered her way | 100.0% | 98.2% | 100.0% | 6.4% | 136 (at most 266) | 0.0% | 2.5 |
 | FC-G | Settled save (the documents run done twice), accepts every call | 100.0% | 97.2% | 100.0% | – | – | 5.6% | – |
+| FC-H | A save like Julie's, from the moment she joins, declines the documents run the first time | 100.0% | 97.8% | 100.0% | 7.8% | 128 (at most 278) | 0.0% | 2.5 |
+| FC-I | A save like Julie's, from the moment she joins, misses the documents run the first time | 100.0% | 97.8% | 100.0% | 5.2% | 118 (at most 283) | 0.0% | 2.5 |
 
 **Declined or missed:** when the documents run comes back.
 
@@ -191,13 +193,28 @@ Julie approved (L2): the first Level 11 call is Mrs. Bennett's documents run (To
 |---|---|---|---|---|---|---|
 | FC-B | Just reached Level 11, declines the documents run the first time | 402 | 6.5% | 9.5% | 0 | – |
 | FC-C | Just reached Level 11, misses the documents run the first time | 389 | 4.9% | 7.7% | 0 | – |
-| FC-D | Just reached Level 11, declines the documents run twice | 386 | 4.7% | 6.7% | 209 | 4.3% |
+| FC-D | Just reached Level 11, declines the documents run twice | 387 | 4.7% | 6.7% | 210 | 4.3% |
+| FC-H | A save like Julie's, from the moment she joins, declines the documents run the first time | 411 | 4.4% | 7.5% | 0 | – |
+| FC-I | A save like Julie's, from the moment she joins, misses the documents run the first time | 411 | 4.9% | 7.5% | 0 | – |
+
+**Her introduction and the start of the session:** how long after the welcome her introduction comes, and whether calls wait for it. On a save like Julie's the run starts the moment she joins, so the 2-minute quiet start applies.
+
+| # | Run | The welcome to her introduction (seconds, mean and most) | No call rang before her introduction, unless 60 seconds had passed |
+|---|---|---|---|
+| FC-A | Just reached Level 11, accepts every call | 540 (at most 540) | 0.0% |
+| FC-B | Just reached Level 11, declines the documents run the first time | 540 (at most 540) | 0.0% |
+| FC-C | Just reached Level 11, misses the documents run the first time | 540 (at most 540) | 0.0% |
+| FC-D | Just reached Level 11, declines the documents run twice | 540 (at most 540) | 0.0% |
+| FC-E | A save like Julie's (everyone met but Mrs. Bennett, never introduced), from the moment she joins, accepts every call | – | 0.0% |
+| FC-F | A save like Julie's, from the moment she joins, answered her way | – | 0.0% |
+| FC-H | A save like Julie's, from the moment she joins, declines the documents run the first time | – | 0.0% |
+| FC-I | A save like Julie's, from the moment she joins, misses the documents run the first time | – | 0.0% |
 
 ## 5. The requirements, checked
 
 Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. A customer's share is measured in 1,000 calls, so the balance check allows 10% for sampling (up to 2.2× the district's average).
 
-**8 of 17 pass.**
+**8 of 18 pass.**
 
 | # | Requirement | Result | Measured |
 |---|---|---|---|
@@ -214,8 +231,9 @@ Julie's approved figures (L1, L2): Westbridge 70% of calls at Levels 11–12; no
 | R11 | No customer above twice their district's average (measured: at most 2.2×) | ❌ fail | highest 5.63× (Collins in P9, Maplewood) |
 | R12 | Every Level 11 Westbridge customer calls, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 69%, S5 50% |
 | 3 in 10 | No customer more than 3 times in any 10 calls in a row, in 9 of 10 fifty-call sessions (S1, S5) | ❌ fail | S1 45%, S5 29% |
-| FC1 | The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run | ❌ fail | FC-A 6%, FC-E 6%, FC-F 6% |
+| FC1 | The first call after Mrs. Bennett's introduction is her documents run, for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F), in every run | ❌ fail | FC-A 6%, FC-E 7%, FC-F 6% |
 | FC2 | A save like Julie's gets Mrs. Bennett's introduction, before her first call (FC-E) | ✅ pass | introduced in 100% of runs; before her first call in 100% |
-| FC3 | Declined or missed, it comes back once, after two other calls (FC-B, FC-C); after a second decline it isn't forced again (FC-D) | ❌ fail | FC-B 6%; FC-C 5%; after a second decline, as the third call again in 4% (FC-D) |
+| FC3 | Declined or missed, it comes back once, after two other calls (FC-B, FC-C, and on a save like Julie's FC-H, FC-I); after a second decline it isn't forced again (FC-D) | ❌ fail | FC-B 6%; FC-C 5%; FC-H 4%; FC-I 5%; after a second decline, as the third call again in 4% (FC-D) |
+| FC5 | On a save like Julie's, no call rings before Mrs. Bennett's introduction, unless 60 seconds have passed (FC-E, FC-F) | ❌ fail | FC-E 0%, FC-F 0% of runs |
 | FC4 | A save that has done the documents run is left alone: its first call is rarely the documents run (FC-G, under 20%) | ✅ pass | 6% of runs |
 
