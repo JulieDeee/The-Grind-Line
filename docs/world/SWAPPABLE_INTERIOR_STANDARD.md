@@ -374,6 +374,13 @@ as the studio's does.
     If a seated avatar's feet reach into the table, the table leaves the row: turned along the room
     at lx 5.5–8.5 × lz 6.3–11.3, in place of the side table. That leaves 4.5 between the sofa and
     the TV.
+  - **Measured in Studio** (Residential, 2026-12-20, townhome 1 in Grind Line Test):
+    - the Modern Comfort sofa stood at lx 7.5–17.9 × lz 1.1–6.1;
+    - its coffee table at lz 7.5–9.9, leaving 1.4 to sit;
+    - the side table at lx 5.0–7.6 × lz 6.2–8.8.
+    All fitted, and the way from the front door to the hall stayed clear. Still to measure, with the
+    interior: the TV, the deepest coffee table (Natural Retreat's, 3.0, the tightest at 1.1) and an
+    avatar seated on the sofa.
   - The sofa needs the front door's area to end at lx 7.4, so the 4.2-wide front door is at
     lx 2.7–6.9, 0.3 left of its first place. The stoop and the front windows above it moved with
     it.
@@ -452,14 +459,18 @@ as the studio's does.
     front-left corner and the basin on the right partition (point 19). The door's area is
     lx 1–5.3 × lz 4.6–8.6, 4 deep, so the shower is a 4 × 3.6 tray (lz 1–4.6) to stay clear of it.
   - TH-1's WC under the stair runs on under flight B to an end wall at lx 12.6, into what was a
-    closed space: 7.5 × 4.2 (lx 5.1–12.6 × lz 13.2–17.4). At 5.3 long, a door opening in left only
-    1.3 for the toilet, and a door opening out had nowhere to go in the hall. Its 3.4 door opens in,
-    with the door's area at lx 5.1–9.1:
+    closed space: 7.4 × 4.2 as built (lx 5.2–12.6 × lz 13.2–17.4). At 5.3 long, a door opening in
+    left only 1.3 for the toilet, and a door opening out had nowhere to go in the hall. Its 3.4 door
+    opens in, with the door's area at lx 5.2–9.2:
     - `WC.Toilet` at lx 9.2–12.6 × lz 14.6–16.6, facing the door;
     - `WC.Basin`, the cloakroom basin, at lx 11.4–12.6 × lz 13.2–14.4 in the far front corner. It's
       reached along the 1.4 beside the toilet.
-    The headroom under the flight is about 7.9 at the toilet's front, 6.7 at the basin and 6.0 at
-    the end wall. Residential checks it in Studio with the largest avatar standing at the basin.
+    - Measured in Studio (2026-12-20): 7.25 clear under the flight where you stand at the basin
+      (lx 10.4), and 6.0 to 6.7 over the basin itself. A 6.9-tall avatar had about 1 to spare.
+    - The WC has no window, so it's dark without the interior. The standard package gives it one
+      light, the bathroom budget's one: `WC.CeilingLight1`, a small flush light on the flight's
+      underside over the door's area (about lx 7.2, lz 15.3). It's a warm white point light, range
+      about 10, with no shadow. Residential marks the light point in the frame.
 - **SH-1's dressing room** (7.2 × 7, over the front door, between Bedroom 1 and the gallery) takes a
   wardrobe on each side of the front window and a dressing table under it, each in its own spot
   (point 20). The wardrobes are 2.1 wide and 2 deep: a single-door wardrobe, made to that size if
