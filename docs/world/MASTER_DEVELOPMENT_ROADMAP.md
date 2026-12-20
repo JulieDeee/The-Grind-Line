@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**Checkpoint 1's build: published by Julie to Grind Line Test (2026-12-20).**
+**Checkpoint 1's build: published by Julie to Grind Line Test, with all servers shut down (2026-12-20).**
 - **In it:**
   - checkpoint 1's 8 Westbridge jobs at her figures, ringing through real calls;
   - the framework's XP on the 17 playable jobs, the call rotation and the 3-in-10 customer limit;
