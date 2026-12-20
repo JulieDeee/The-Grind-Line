@@ -22,7 +22,7 @@ Shopping opens there.
 | Neon Nights | 10 Robux |
 | Cosmic Dreams | 10 Robux |
 | Midnight Carbon | 10 Robux |
-| Champagne Society | 15 Robux |
+| Rose Gold Society (was Champagne Society) | 15 Robux |
 | Royal Prestige | 20 Robux |
 
 - **Free** packs are owned by everyone. **Game cash** packs are bought in the shop the way Cash
@@ -64,6 +64,43 @@ Shopping opens there.
   people are plain figures, and the cars have no badges.
 - The sheet layout works too. A future pack can come as a sheet in the same order or as the 11 files
   below.
+
+## Uploaded to Roblox (2026-12-20)
+
+- **All 143 icons are uploaded,** 11 per pack, in slot 12a. Moderation approved every one, and none
+  was refused. Julie approved the upload folder in Studio first.
+  - Order: Sugar Pop first, with all 11 checked, then the other 12 packs one at a time.
+  - **The gear (`<Pack>_Settings.png`) is kept back,** so none of the 13 gears is uploaded.
+- **How:** Open Cloud's Assets API, as Image assets owned by Julie's account. Each asset is named
+  "Icon pack <Pack> - <App>", with the description "A phone app icon for The Grind Line." Each
+  upload's result was read back with its moderation state.
+- **Rose Gold Society (Julie renamed it from Champagne Society on 2026-12-20):** Roblox's text filter
+  hid the names of its 11 images (they show as "####"); only the word "Champagne" was filtered.
+  - The pictures themselves were approved. They're rose-gold metal on marble and satin, with no
+    bottles or glasses. Julie kept the artwork and the price of 15 Robux.
+  - The 11 uploaded images stay as they are (Julie: "no additional uploads are necessary"). Its
+    files on disk keep the old name, `assets\Icon Packs\sliced\ChampagneSociety\ChampagneSociety_<App>.png`;
+    in the game the pack's id is `RoseGoldSociety`.
+- **The 13 gears** (`<Pack>_Settings.png`) stay in the creative asset library for later use, not
+  uploaded (Julie, 2026-12-20).
+- **Not in the game yet:** nothing reads these ids until the packs are built (step 4), and nothing is
+  on sale. The upload log is in Department 12's scratchpad; this list is the record.
+
+The image ids, by pack (`rbxassetid://` + the number):
+
+- **Sugar Pop** (`SugarPop`): Grind Line 119065269432647, Wallet 103051933664312, Maps 140290551161155, Contacts 88383447862015, Shopping 127891621644048, Inventory 84106142319434, Home 130787969934487, Community 119767195547476, Messages 95503550405686, Garage 84657220973621, Skills 137342841081762
+- **Retro Remix** (`RetroRemix`): Grind Line 112848397931086, Wallet 97787704749116, Maps 97345987364523, Contacts 94494553081979, Shopping 127725057449307, Inventory 135303382612232, Home 133225885674046, Community 94003158604097, Messages 125180281198298, Garage 133956126197881, Skills 101783984422421
+- **Wild Terrain** (`WildTerrain`): Grind Line 119160929273329, Wallet 71025753146657, Maps 115986282329934, Contacts 126164682895327, Shopping 85794118844616, Inventory 91692466531826, Home 115174966935965, Community 114068294683049, Messages 107692026997649, Garage 83361189744316, Skills 95825540657941
+- **Coastal Escape** (`CoastalEscape`): Grind Line 92046730211573, Wallet 102396272877046, Maps 113838907700121, Contacts 77916806700339, Shopping 78203765451818, Inventory 122755585027184, Home 118632436869681, Community 97040360052001, Messages 140058971197288, Garage 71603328851736, Skills 93607141787633
+- **Botanical Bliss** (`BotanicalBliss`): Grind Line 134111827716040, Wallet 134899842604240, Maps 99234735468465, Contacts 74652293003029, Shopping 96035522362315, Inventory 99767142820088, Home 129720501158069, Community 79047540846592, Messages 99385004690282, Garage 104708569185561, Skills 85030377512937
+- **Street Edition** (`StreetEdition`): Grind Line 100834454446404, Wallet 82568034900638, Maps 115489638108206, Contacts 104495753841658, Shopping 117312571898219, Inventory 114612994931818, Home 86593552369551, Community 85291789445544, Messages 111341405771851, Garage 78346444058191, Skills 117012937976547
+- **Pixel Overdrive** (`PixelOverdrive`): Grind Line 126012451964721, Wallet 110296874281357, Maps 121478167931457, Contacts 111741153092753, Shopping 77606048726071, Inventory 84165795579395, Home 77603396502017, Community 108076287141384, Messages 139745857024978, Garage 100916519279328, Skills 91736936848267
+- **Turbo X** (`TurboX`): Grind Line 76439684721332, Wallet 116810335686107, Maps 94358741908132, Contacts 106861472583091, Shopping 137693178487237, Inventory 80702819960287, Home 126726886416727, Community 133101284021397, Messages 84865587201009, Garage 88928565649471, Skills 130035640794015
+- **Neon Nights** (`NeonNights`): Grind Line 136950228258991, Wallet 96099245735046, Maps 122897094151155, Contacts 96748072432801, Shopping 88301812230307, Inventory 121712685113455, Home 102647277006630, Community 129980992621927, Messages 90837377017147, Garage 91068557417735, Skills 93285973744783
+- **Cosmic Dreams** (`CosmicDreams`): Grind Line 85462660392298, Wallet 138405089342186, Maps 139732931450422, Contacts 136254002798689, Shopping 115929185371941, Inventory 101430315516207, Home 104058541698911, Community 124581894091792, Messages 106335358406440, Garage 128483088606280, Skills 95165874276779
+- **Midnight Carbon** (`MidnightCarbon`): Grind Line 105730654865421, Wallet 76582562756100, Maps 135986014437808, Contacts 126683889969137, Shopping 127824882881122, Inventory 86227196595842, Home 104411798465269, Community 79895338953361, Messages 91347818636098, Garage 134888238717721, Skills 100340917512082
+- **Rose Gold Society** (`RoseGoldSociety`; files `ChampagneSociety`): Grind Line 117700983106988, Wallet 91130805362403, Maps 133123237620877, Contacts 133805887608549, Shopping 113501284903440, Inventory 72570658773711, Home 111171220567633, Community 104687749066062, Messages 103999305940420, Garage 78207106837700, Skills 104380569179012
+- **Royal Prestige** (`RoyalPrestige`): Grind Line 97550825930452, Wallet 96375438664147, Maps 126602170260396, Contacts 79802375370153, Shopping 105525415158535, Inventory 115962502874880, Home 135117206816143, Community 81193232061724, Messages 75792268945171, Garage 92015730586502, Skills 115017705475468
 
 ## The files to make for each pack
 
@@ -128,8 +165,12 @@ Shopping opens there.
     `Wallpapers`. It's added through Reconcile's defaults, so there's no save-format change. Free
     packs aren't stored: everyone owns them. Cash and Robux packs go in `Owned`; Robux receipts go in
     `Receipts`.
-  - **Gameplay reviewed it (2026-12-20): safe, with one must-fix and some conditions.** It goes to
-    Julie as one small decision (a new save field). Nothing is built before her answer.
+  - **Gameplay reviewed it (2026-12-20): safe, with one must-fix and some conditions.**
+  - **Julie approved it (2026-12-20, decision 9):** "Proceed with the Icon Pack save structure,
+    including active selection, permanent ownership and Robux receipt handling." She asked for the
+    shared receipt handler, protected existing saves, and checks of persistence, duplicate receipts,
+    older saves and the player-data attribute limits; all 13 packs from Level 1 at their approved
+    prices. Department 12 builds it with Gameplay, and QA tests it.
     - **Reconcile:** safe on version 6 saves. It adds the missing table and touches nothing else, so
       no DataVersion change is needed. New test saves and Studio's copy of the live save get it the
       same way, and a version 94 server leaves it alone.
