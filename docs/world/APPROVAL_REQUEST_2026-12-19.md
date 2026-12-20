@@ -11,7 +11,7 @@ One request, as Julie asked, covering:
 
 **Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F, G and H.
 
-**Added (2026-12-19, late): the Level 11 playtest decisions L1–L11** and two questions about her save, in [LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md](LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md). A1 and A4 there open the expansion's Wave B.
+**Added (2026-12-19, late): the Level 11 playtest decisions L1–L11** and two questions about her save, in [LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md](LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md). A1 and A4 there open the expansion's Wave B. **Decided the same night:** all approved, L5 as the staff entrance; icon packs at 20 Robux and the Robux wallpapers at 10 Robux are added.
 
 **D** lists the new customers' names for her portraits. Each part gives the recommendation
 first. Nothing here is built, and nothing is published.

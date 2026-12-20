@@ -16,6 +16,16 @@ section 9. Nothing is published. Everything under "Decisions" is a recommendatio
 
 Her screenshots are in captures/level-11-playtest-2026-12-19/, kept out of git.
 
+**Decided by Julie (2026-12-19, late): "approve all. staff entrance works better and yes we have
+agreed to the new phone design."**
+- L1–L4 and L6–L11 approved as recommended.
+- L5: **the staff entrance**, not the bench.
+- The new phone design: agreed.
+- **New, her decisions:**
+  - icon packs for sale at 20 Robux; she uploads their art;
+  - the Robux wallpapers go from 5 to 10 Robux.
+- Her answer to question 2: "there is no one else playing but myself". Her save is the one suspect
+  left for Mrs. Bennett's silence. Question 1, the Messages check, is still open.
 ## 1. How many Level 11 Westbridge jobs are playable: 8
 
 - **The 8 jobs:** 7 customers at 7 businesses, one job each, except Mrs. Bennett, who has two (the
