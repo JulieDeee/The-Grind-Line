@@ -62,8 +62,28 @@ Maplewood jobs that can ring: CenterGardening, FencePainting, GroundsGardening, 
 | P9 | Settled: Preferred Work Landscaping | 40% (398 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 24% | 2 | 1 | 12 | 16 |
 | P10 | Just reached Level 11 (Westbridge's introductions start now), accepts every call | 42% (425 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 21% | 3 | 1 | 11 | 17 |
 | P11 | Just reached Level 11, declines every Maplewood call | 41% (413 of 1000) | 19 (11 + 8) | 23 (7) | 0% | 18% | 2 | 1 | 14 | 35 |
+| P12 | Just reached Level 11, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined) | 44% (440 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 20% | 2 | 1 | 10 | 30 |
+| P13 | Settled at Level 12 (for Gameplay's figure; everyone met) | 67% (667 of 1000) | 23 (6 + 17) | 25 (11) | 0% | 15% | 2 | 1 | 5 | 15 |
 
 **Where the player stands:** with the same random numbers, 200 calls started in Maplewood and 200 started in Westbridge were **identical, call for call**. CallService never reads the player's position; only the ride to each job (timing) changes.
+
+**Customers:** who calls most (Gameplay asked for the busiest customer's share and the longest run of one customer).
+
+| # | Busiest customer | Second | The two together | Most calls from one customer in any 10 in a row | Longest run, same customer |
+|---|---|---|---|---|---|
+| P1 | Collins 18% | Bennett 10% | 28% | 5 | 1 |
+| P2 | Collins 18% | Bennett 12% | 29% | 4 | 1 |
+| P3 | Collins 20% | Bennett 12% | 31% | 4 | 1 |
+| P4 | Collins 17% | Bennett 14% | 31% | 5 | 1 |
+| P5 | Collins 19% | Foster 10% | 29% | 5 | 1 |
+| P6 | Collins 18% | Bennett 11% | 29% | 4 | 1 |
+| P7 | Collins 19% | Bennett 12% | 31% | 5 | 1 |
+| P8 | Collins 18% | Foster 11% | 29% | 5 | 1 |
+| P9 | Collins 21% | Foster 18% | 39% | 5 | 1 |
+| P10 | Collins 18% | Foster 10% | 28% | 5 | 1 |
+| P11 | Collins 18% | Foster 11% | 30% | 5 | 1 |
+| P12 | Collins 18% | Bennett 10% | 28% | 5 | 1 |
+| P13 | Becker 10% | Collins 8% | 19% | 4 | 1 |
 
 **Westbridge calls by job** (calls in each 1,000-call profile):
 
@@ -80,6 +100,8 @@ Maplewood jobs that can ring: CenterGardening, FencePainting, GroundsGardening, 
 | P9 | 42 | 43 | 75 | 40 | 30 | 85 | 43 | 40 |
 | P10 | 57 | 68 | 57 | 60 | 37 | 48 | 48 | 50 |
 | P11 | 64 | 48 | 43 | 44 | 59 | 47 | 49 | 59 |
+| P12 | 62 | 55 | 46 | 53 | 54 | 45 | 57 | 68 |
+| P13 | 37 | 65 | 54 | 49 | 33 | 50 | 44 | 46 |
 
 **P1, calls by job:** WindowCleaning 67, LeafBlowing 65, ExteriorDetail 62, HouseCleaning 60, FencePainting 58, FrontageLeaves 58, ForecourtWash 57, TownHallLawn 57, YardCleanup 56, WarehouseSweep 55, HomeCleaning 54, StorefrontWindows 53, PressureWashing 52, GroundsMowing 50, GroundsGardening 46, TownHallDocuments 43, CenterGardening 41, MixedRoute 34, HardwareRoute 32.
 
@@ -98,34 +120,54 @@ Maplewood jobs that can ring: CenterGardening, FencePainting, GroundsGardening, 
 | P9 | 1000 | 40% | 3670 |
 | P10 | 1000 | 42% | 3528 |
 | P11 | 413 | 100% | 1722 |
+| P12 | 492 | 89% | 2010 |
+| P13 | 1000 | 67% | 3951 |
 
 **P10, Westbridge introductions:** Ortiz at 3 min, Sawyer at 6 min, Bennett at 9 min, Hayes at 12 min, Delgado at 15 min, Becker at 23 min, Dawson at 32 min.
 
 **P11, Westbridge introductions:** Ortiz at 4 min, Sawyer at 7 min, Bennett at 10 min, Hayes at 13 min, Becker at 16 min, Delgado at 19 min, Dawson at 33 min.
 
+**P12, Westbridge introductions:** Ortiz at 3 min, Sawyer at 6 min, Bennett at 9 min, Hayes at 12 min, Becker at 15 min, Delgado at 18 min, Dawson at 32 min.
+
 ## 3. 2000 sessions of 50 calls, like Julie's
 
-An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers.
+An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers (her routes were on: screenshot 01).
 
-| Session | Westbridge calls of 50 (mean; 10th–90th percentile) | Different Westbridge jobs (mean) | Westbridge calls repeating a job already offered (mean) | A Westbridge job offered 3 or more times | 9 or fewer Westbridge calls | 4 or fewer different Westbridge jobs | No call for Ortiz, Bennett or Delgado | Both: 9 or fewer, and only her 4 jobs | Minutes (mean) |
-|---|---|---|---|---|---|---|---|---|---|
-| S1. Accepts every call | 20.3 (16–24) | 7.5 | 12.7 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 171 |
-| S2. Accepts every call, on the Cleaning course | 20.4 (16–24) | 7.5 | 12.9 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 169 |
-| S3. Accepts every call, Preferred Work Cleaning | 20.4 (16–24) | 7.5 | 12.9 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 169 |
-| S4. Mixed answers | 19.8 (16–24) | 7.5 | 12.3 | 99.7% | 0.0% | 0.0% | 0.0% | 0.0% | 128 |
-| S5. Settled save (everyone met), accepts every call | 22.2 (18–26) | 7.7 | 14.5 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 175 |
-| S6. As S1, if Ortiz's leaves, Bennett's two jobs and Delgado's detail had no site | 12.6 (9–16) | 3.9 | 8.8 | 99.5% | 12.0% | 100.0% | 100.0% | 12.0% | 157 |
+**Julie's session** (her report and her 9 screenshots): about 50 calls, 11 of them Westbridge's from 5 jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, Mr. Ortiz's leaves 2, the Travel Center's wash 1). None from Mrs. Bennett or Mr. Delgado. Maplewood declined again and again, a few taken.
 
-**Variety and timing in the same sessions** ("built": the Level 11 Westbridge jobs the session lets ring):
+**Westbridge in 50 calls:**
 
-| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |
-|---|---|---|---|---|
-| S1. Accepts every call | 60.6% | 71.4% | 13 | 31 (100.0%) |
-| S2. Accepts every call, on the Cleaning course | 61.1% | 70.5% | 13 | 30 (100.0%) |
-| S3. Accepts every call, Preferred Work Cleaning | 61.1% | 70.5% | 13 | 30 (100.0%) |
-| S4. Mixed answers | 58.0% | 73.4% | 12 | 31 (100.0%) |
-| S5. Settled save (everyone met), accepts every call | 68.8% | 75.6% | 3 | – (already met) |
-| S6. As S1, if Ortiz's leaves, Bennett's two jobs and Delgado's detail had no site | 89.3% | 95.6% | 20 | 30 (100.0%) |
+| Session | Westbridge calls of 50 (mean; 10th–90th percentile) | Different Westbridge jobs (mean) | Westbridge calls repeating a job already offered (mean) | A Westbridge job offered 3 or more times | Minutes (mean) |
+|---|---|---|---|---|---|
+| S1. Accepts every call | 20.3 (16–24) | 7.5 | 12.7 | 99.9% | 171 |
+| S2. Accepts every call, on the Cleaning course | 20.4 (16–24) | 7.5 | 12.9 | 99.9% | 169 |
+| S3. Mixed answers (70% accept, 20% decline, 10% missed) | 19.8 (16–24) | 7.5 | 12.3 | 99.7% | 128 |
+| S4. Settled save (everyone met), accepts every call | 22.2 (18–26) | 7.7 | 14.5 | 100.0% | 175 |
+| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 16.6 (12–21) | 7.2 | 9.4 | 97.2% | 83 |
+| S6. Julie's way, every Maplewood call declined | 14.8 (10–19) | 6.8 | 7.9 | 93.8% | 67 |
+| S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 12.4 (8–16) | 4.6 | 7.7 | 96.2% | 70 |
 
-Julie's session: about 41 Maplewood and 9 Westbridge calls, 4 different Westbridge jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, the Travel Center's wash 1), none from Mr. Ortiz, Mrs. Bennett or Mr. Delgado.
+**The customers Julie never heard from:** how often a session has no call from them, and how many calls came after each was introduced (the calls they could have had).
+
+| Session | No call from Mrs. Bennett | Calls after her introduction (mean) | No call from Mr. Delgado | Calls after his introduction (mean) | Neither called | Neither called, and 11 or fewer Westbridge calls (like hers) | Every Westbridge customer who can call did |
+|---|---|---|---|---|---|---|---|
+| S1. Accepts every call | 0.2% | 46 | 5.9% | 44 | 0.0% | 0.0% | 69.2% |
+| S2. Accepts every call, on the Cleaning course | 0.3% | 46 | 7.6% | 44 | 0.0% | 0.0% | 72.9% |
+| S3. Mixed answers (70% accept, 20% decline, 10% missed) | 0.2% | 45 | 6.2% | 42 | 0.0% | 0.0% | 67.2% |
+| S4. Settled save (everyone met), accepts every call | 0.1% | 50 | 4.3% | 50 | 0.0% | 0.0% | 76.8% |
+| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 0.7% | 37 | 12.2% | 33 | 0.1% | 0.0% | 50.3% |
+| S6. Julie's way, every Maplewood call declined | 1.1% | 33 | 18.9% | 27 | 0.1% | 0.1% | 37.8% |
+| S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 100.0% | 37 | 100.0% | 31 | 100.0% | 39.0% | 68.3% |
+
+**Variety, customers and timing:** ("built": the Level 11 Westbridge jobs the session lets ring)
+
+| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | Busiest customer's share (mean) | Mr. Collins and Mrs. Foster together (mean) | Most calls from one customer in any 10 in a row (mean) | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |
+|---|---|---|---|---|---|---|---|
+| S1. Accepts every call | 60.6% | 71.4% | 19.2% | 29.4% | 3.6 | 13 | 31 (100.0%) |
+| S2. Accepts every call, on the Cleaning course | 61.1% | 70.5% | 18.6% | 27.7% | 3.5 | 13 | 30 (100.0%) |
+| S3. Mixed answers (70% accept, 20% decline, 10% missed) | 58.0% | 73.4% | 19.3% | 29.8% | 3.6 | 12 | 31 (100.0%) |
+| S4. Settled save (everyone met), accepts every call | 68.8% | 75.6% | 18.3% | 27.6% | 3.6 | 3 | – (already met) |
+| S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined | 40.8% | 59.6% | 20.9% | 32.7% | 3.8 | 8 | 29 (100.0%) |
+| S6. Julie's way, every Maplewood call declined | 28.7% | 52.0% | 21.9% | 34.6% | 4.0 | 6 | 28 (100.0%) |
+| S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site | 68.3% | 77.5% | 23.1% | 36.7% | 4.0 | 8 | 27 (100.0%) |
 

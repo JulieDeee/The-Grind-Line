@@ -131,7 +131,7 @@ local function save(o)
 	-- a well-used Maplewood save: every Maplewood customer the level reaches is a contact
 	for _, id in CUSTOMERS do
 		local npc = NPCs[id]
-		if not isWB(id) and npc.levelRequired <= LEVEL then
+		if not isWB(id) and npc.levelRequired <= (o.level or LEVEL) then
 			data.Contacts[id] = { unlocked = true, jobsDone = 6, byJob = {}, metAt = EPOCH - 86400 * 7, lastJob = npc.jobs[1] }
 			data.MessageState.Intros[id] = 0
 			for _, jobId in npc.jobs do
@@ -143,7 +143,7 @@ local function save(o)
 	if o.westbridge == "settled" then
 		data.MessageState.Milestones[(L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id] = EPOCH
 			- 86400
-		for _, id in westbridgeAt(LEVEL) do
+		for _, id in westbridgeAt(o.level or LEVEL) do
 			data.MessageState.Intros[id] = EPOCH - 86400
 			data.Contacts[id] = { unlocked = true, jobsDone = 2, byJob = {}, metAt = EPOCH - 86400, lastJob = NPCs[id].jobs[1] }
 		end
@@ -184,6 +184,14 @@ local POLICIES = {
 	declineAll = function()
 		return "Decline"
 	end,
+	-- Julie's way in her screenshots (captures/level-11-playtest-2026-12-19): every Westbridge call
+	-- taken, Maplewood declined again and again, about one Maplewood call in ten taken.
+	julie = function(_, call, rand)
+		if isWB(call.npcId) then
+			return "Accept"
+		end
+		return if rand() < 0.1 then "Accept" else "Decline"
+	end,
 }
 
 -- How long a job takes: its estimated time, a little more or less, plus the ride there (longer
@@ -213,7 +221,7 @@ local function run(o)
 	local world
 	world = Harness.newWorld(L, {
 		seed = o.seed,
-		level = LEVEL,
+		level = o.level or LEVEL,
 		stars = o.stars or 3,
 		data = save(o),
 		noSite = o.noSite,
@@ -381,7 +389,7 @@ local function stats(log)
 			end
 		end
 		s.jobs[e.jobId] = (s.jobs[e.jobId] or 0) + 1
-		s.customers[e.npcId] = true
+		s.customers[e.npcId] = (s.customers[e.npcId] or 0) + 1
 		s.places[NPCs[e.npcId].address] = true
 		s.pairs[`{e.npcId}|{e.jobId}`] = true
 		if prev and prev.jobId == e.jobId then
@@ -419,6 +427,27 @@ local function stats(log)
 	s.nJobs, s.nWBJobs, s.nMWJobs = count(s.jobs), count(s.wbJobs), count(s.mwJobs)
 	s.nCustomers, s.nWBCustomers, s.nPairs = count(s.customers), count(s.wbCustomers), count(s.pairs)
 	s.nPlaces = count(s.places)
+	-- the customers who call most: the busiest one's share, the top two's, and the most calls from
+	-- one customer in any 10 calls in a row
+	local ranked = {}
+	for id, c in s.customers do
+		table.insert(ranked, { id = id, c = c })
+	end
+	table.sort(ranked, function(a, b)
+		return if a.c == b.c then a.id < b.id else a.c > b.c
+	end)
+	s.ranked = ranked
+	s.busiest = ranked[1]
+	s.topTwo = (ranked[1] and ranked[1].c or 0) + (ranked[2] and ranked[2].c or 0)
+	s.maxIn10 = 0
+	for i = 1, #log do
+		local inWindow = {}
+		for k = i, math.min(#log, i + 9) do
+			local id = log[k].npcId
+			inWindow[id] = (inWindow[id] or 0) + 1
+			s.maxIn10 = math.max(s.maxIn10, inWindow[id])
+		end
+	end
 	s.wbMaxSame = 0
 	for _, c in s.wbJobs do
 		s.wbMaxSame = math.max(s.wbMaxSame, c)
@@ -446,6 +475,8 @@ local PROFILES = {
 	{ key = "P9", label = "Settled: Preferred Work Landscaping", westbridge = "settled", cargo = 4, policy = "accept", preferred = "Landscaping" },
 	{ key = "P10", label = "Just reached Level 11 (Westbridge's introductions start now), accepts every call", westbridge = "new", cargo = 4, policy = "accept" },
 	{ key = "P11", label = "Just reached Level 11, declines every Maplewood call", westbridge = "new", cargo = 4, policy = "declineMaplewood" },
+	{ key = "P12", label = "Just reached Level 11, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", westbridge = "new", cargo = 4, policy = "julie" },
+	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
 
 local header = if REV then `rules at {REV}` else "today's rules (working tree)"
@@ -563,6 +594,19 @@ do
 	out(`**Where the player stands:** with the same random numbers, 200 calls started in Maplewood and 200 started in Westbridge were {if same then "**identical, call for call**" else "different"}. CallService never reads the player's position; only the ride to each job (timing) changes.`)
 	out()
 end
+-- the customers who call most, per profile
+out("**Customers:** who calls most (Gameplay asked for the busiest customer's share and the longest run of one customer).")
+out()
+out("| # | Busiest customer | Second | The two together | Most calls from one customer in any 10 in a row | Longest run, same customer |")
+out("|---|---|---|---|---|---|")
+for _, d in detail do
+	local s = d.s
+	local a, b = s.ranked[1], s.ranked[2]
+	out(
+		`| {d.p.key} | {a and `{a.id} {pct(a.c, s.n)}` or "–"} | {b and `{b.id} {pct(b.c, s.n)}` or "–"} | {pct(s.topTwo, s.n)} | {s.maxIn10} | {s.longestCustomer} |`
+	)
+end
+out()
 -- per-profile Westbridge breakdown
 out("**Westbridge calls by job** (calls in each 1,000-call profile):")
 out()
@@ -628,22 +672,46 @@ end
 -- 3. 50-call sessions like Julie's
 out(`## 3. {SESSIONS} sessions of 50 calls, like Julie's`)
 out()
-out("An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers.")
+out("An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers (her routes were on: screenshot 01).")
 out()
-local JULIE_SET = { WarehouseSweep = true, YardCleanup = true, StorefrontWindows = true, ForecourtWash = true }
+out("**Julie's session** (her report and her 9 screenshots): about 50 calls, 11 of them Westbridge's from 5 jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, Mr. Ortiz's leaves 2, the Travel Center's wash 1). None from Mrs. Bennett or Mr. Delgado. Maplewood declined again and again, a few taken.")
+out()
 local function p1(x: number): string
 	return string.format("%.1f%%", 100 * x)
 end
+local function mean(t)
+	local sum = 0
+	for _, v in t do
+		sum += v
+	end
+	return if #t > 0 then sum / #t else 0
+end
 local function sessions(o, n)
-	local wbCounts, uniq = {}, {}
-	local le9, le4, exact, none4, minutes = 0, 0, 0, 0, 0
-	local repeats, three, hers = 0, 0, 0
-	local allRang, balanced, firstWB, firstN, metAll, metN = 0, 0, 0, 0, 0, 0
-	local buildable = 0
+	local buildable, canCall = 0, {}
 	for _, j in wbJobIds do
 		if not (o.noSite and o.noSite[`{jobOwner[j]}|{j}`]) then
 			buildable += 1
+			canCall[jobOwner[j]] = true
 		end
+	end
+	local wbCounts = {}
+	local c = {
+		uniq = {},
+		repeats = {},
+		minutes = {},
+		firstWB = {},
+		metAll = {},
+		busiest = {},
+		topTwo = {},
+		collinsFoster = {},
+		maxIn10 = {},
+		bennettAt = {},
+		delgadoAt = {},
+	}
+	local k = { three = 0, allRang = 0, balanced = 0, noBennett = 0, noDelgado = 0, neither = 0, hers = 0, metN = 0, everyone = 0 }
+	local nCanCall = 0
+	for _ in canCall do
+		nCanCall += 1
 	end
 	for i = 1, n do
 		local oo = table.clone(o)
@@ -651,97 +719,109 @@ local function sessions(o, n)
 		oo.calls = 50
 		local r = run(oo)
 		local s = stats(r.log)
-		minutes += r.minutes
 		table.insert(wbCounts, s.wb)
-		table.insert(uniq, s.nWBJobs)
-		if s.wb <= 9 then
-			le9 += 1
+		table.insert(c.uniq, s.nWBJobs)
+		table.insert(c.repeats, s.wb - s.nWBJobs)
+		table.insert(c.minutes, r.minutes)
+		table.insert(c.busiest, s.busiest.c / s.n)
+		table.insert(c.topTwo, s.topTwo / s.n)
+		table.insert(c.collinsFoster, ((s.customers.Collins or 0) + (s.customers.Foster or 0)) / s.n)
+		table.insert(c.maxIn10, s.maxIn10)
+		if s.wbMaxSame >= 3 then
+			k.three += 1
 		end
-		repeats += s.wb - s.nWBJobs
+		if s.nWBCustomers >= nCanCall then
+			k.everyone += 1
+		end
 		if s.nWBJobs >= buildable then
-			allRang += 1
+			k.allRang += 1
 		end
 		if s.wb == 0 or s.wbMaxSame <= 2 * s.wb / buildable then
-			balanced += 1
+			k.balanced += 1
 		end
 		for _, e in r.log do
 			if e.wb then
-				firstWB += e.t / 60
-				firstN += 1
+				table.insert(c.firstWB, e.t / 60)
 				break
 			end
 		end
 		if #r.world.intros >= #westbridgeAt(LEVEL) then
-			metAll += r.world.intros[#r.world.intros].at / 60
-			metN += 1
+			table.insert(c.metAll, r.world.intros[#r.world.intros].at / 60)
+			k.metN += 1
 		end
-		if s.wbMaxSame >= 3 then
-			three += 1
+		-- Mrs. Bennett and Mr. Delgado: did they call, and how many calls came after their
+		-- introduction (the calls they could have had)?
+		local calledB, calledD = (s.customers.Bennett or 0) > 0, (s.customers.Delgado or 0) > 0
+		if not calledB then
+			k.noBennett += 1
 		end
-		if s.nWBJobs <= 4 then
-			le4 += 1
+		if not calledD then
+			k.noDelgado += 1
 		end
-		local onlyHers, others = true, false
-		for j in s.wbJobs do
-			if not JULIE_SET[j] then
-				onlyHers = false
-				others = true
+		if not calledB and not calledD then
+			k.neither += 1
+			if s.wb <= 11 then
+				k.hers += 1
 			end
 		end
-		if onlyHers then
-			exact += 1
+		local introAt = {}
+		for _, intro in r.world.intros do
+			introAt[intro.npcId] = intro.at
 		end
-		if not others and s.wb <= 9 then
-			hers += 1
-		end
-		if not others then
-			none4 += 1
+		for who, list in { Bennett = c.bennettAt, Delgado = c.delgadoAt } do
+			local after = 0
+			for _, e in r.log do
+				if introAt[who] and e.t > introAt[who] then
+					after += 1
+				end
+			end
+			if o.westbridge == "settled" then
+				after = #r.log
+			end
+			table.insert(list, after)
 		end
 	end
 	table.sort(wbCounts)
-	table.sort(uniq)
-	local function mean(t)
-		local sum = 0
-		for _, v in t do
-			sum += v
-		end
-		return sum / #t
-	end
 	return {
 		wbMean = mean(wbCounts),
 		wbP10 = wbCounts[math.max(1, math.floor(n * 0.1))],
 		wbP90 = wbCounts[math.max(1, math.floor(n * 0.9))],
-		uniqMean = mean(uniq),
-		le9 = le9 / n,
-		le4 = le4 / n,
-		none4 = none4 / n,
-		repeats = repeats / n,
-		three = three / n,
-		hers = hers / n,
-		allRang = allRang / n,
-		balanced = balanced / n,
-		firstWB = if firstN > 0 then firstWB / firstN else 0,
-		metAll = if metN > 0 then metAll / metN else 0,
-		metShare = metN / n,
-		minutes = minutes / n,
+		uniq = mean(c.uniq),
+		repeats = mean(c.repeats),
+		minutes = mean(c.minutes),
+		firstWB = mean(c.firstWB),
+		metAll = mean(c.metAll),
+		metShare = k.metN / n,
+		busiest = mean(c.busiest),
+		topTwo = mean(c.topTwo),
+		collinsFoster = mean(c.collinsFoster),
+		maxIn10 = mean(c.maxIn10),
+		bennettAfter = mean(c.bennettAt),
+		delgadoAfter = mean(c.delgadoAt),
+		three = k.three / n,
+		allRang = k.allRang / n,
+		balanced = k.balanced / n,
+		noBennett = k.noBennett / n,
+		noDelgado = k.noDelgado / n,
+		neither = k.neither / n,
+		everyone = k.everyone / n,
+		hers = k.hers / n,
 	}
 end
-out("| Session | Westbridge calls of 50 (mean; 10th–90th percentile) | Different Westbridge jobs (mean) | Westbridge calls repeating a job already offered (mean) | A Westbridge job offered 3 or more times | 9 or fewer Westbridge calls | 4 or fewer different Westbridge jobs | No call for Ortiz, Bennett or Delgado | Both: 9 or fewer, and only her 4 jobs | Minutes (mean) |")
-out("|---|---|---|---|---|---|---|---|---|---|")
 local SESSION_KINDS = {
 	{ label = "S1. Accepts every call", o = { westbridge = "new", cargo = 4, policy = "accept" } },
 	{ label = "S2. Accepts every call, on the Cleaning course", o = { westbridge = "new", cargo = 4, policy = "accept", course = "Cleaning" } },
-	{ label = "S3. Accepts every call, Preferred Work Cleaning", o = { westbridge = "new", cargo = 4, policy = "accept", preferred = "Cleaning" } },
-	{ label = "S4. Mixed answers", o = { westbridge = "new", cargo = 4, policy = "mixed" } },
-	{ label = "S5. Settled save (everyone met), accepts every call", o = { westbridge = "settled", cargo = 4, policy = "accept" } },
+	{ label = "S3. Mixed answers (70% accept, 20% decline, 10% missed)", o = { westbridge = "new", cargo = 4, policy = "mixed" } },
+	{ label = "S4. Settled save (everyone met), accepts every call", o = { westbridge = "settled", cargo = 4, policy = "accept" } },
+	{ label = "S5. Julie's way: Westbridge taken, 9 in 10 Maplewood calls declined", o = { westbridge = "new", cargo = 4, policy = "julie" } },
+	{ label = "S6. Julie's way, every Maplewood call declined", o = { westbridge = "new", cargo = 4, policy = "declineMaplewood" } },
 	{
-		label = "S6. As S1, if Ortiz's leaves, Bennett's two jobs and Delgado's detail had no site",
+		label = "S7. Julie's way, if Mrs. Bennett's two jobs and Mr. Delgado's detail had no site",
 		o = {
 			westbridge = "new",
 			cargo = 4,
-			policy = "accept",
+			policy = "julie",
 			noSite = {
-				["Ortiz|FrontageLeaves"] = true,
 				["Bennett|TownHallDocuments"] = true,
 				["Bennett|TownHallLawn"] = true,
 				["Delgado|ExteriorDetail"] = true,
@@ -749,27 +829,38 @@ local SESSION_KINDS = {
 		},
 	},
 }
-local variety = {}
-for _, k in SESSION_KINDS do
-	local r = sessions(k.o, SESSIONS)
-	table.insert(variety, { label = k.label, r = r })
-	out(
-		`| {k.label} | {string.format("%.1f", r.wbMean)} ({r.wbP10}–{r.wbP90}) | {string.format("%.1f", r.uniqMean)} | {string.format("%.1f", r.repeats)} | {p1(r.three)} | {p1(r.le9)} | {p1(r.le4)} | {p1(r.none4)} | {p1(r.hers)} | {string.format("%.0f", r.minutes)} |`
-	)
+local results = {}
+for _, kind in SESSION_KINDS do
+	table.insert(results, { label = kind.label, r = sessions(kind.o, SESSIONS) })
+end
+out("**Westbridge in 50 calls:**")
+out()
+out("| Session | Westbridge calls of 50 (mean; 10th–90th percentile) | Different Westbridge jobs (mean) | Westbridge calls repeating a job already offered (mean) | A Westbridge job offered 3 or more times | Minutes (mean) |")
+out("|---|---|---|---|---|---|")
+for _, v in results do
+	local r = v.r
+	out(`| {v.label} | {string.format("%.1f", r.wbMean)} ({r.wbP10}–{r.wbP90}) | {string.format("%.1f", r.uniq)} | {string.format("%.1f", r.repeats)} | {p1(r.three)} | {string.format("%.0f", r.minutes)} |`)
 end
 out()
-out("**Variety and timing in the same sessions** (\"built\": the Level 11 Westbridge jobs the session lets ring):")
+out("**The customers Julie never heard from:** how often a session has no call from them, and how many calls came after each was introduced (the calls they could have had).")
 out()
-out("| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |")
-out("|---|---|---|---|---|")
-for _, v in variety do
+out("| Session | No call from Mrs. Bennett | Calls after her introduction (mean) | No call from Mr. Delgado | Calls after his introduction (mean) | Neither called | Neither called, and 11 or fewer Westbridge calls (like hers) | Every Westbridge customer who can call did |")
+out("|---|---|---|---|---|---|---|---|")
+for _, v in results do
+	local r = v.r
+	out(`| {v.label} | {p1(r.noBennett)} | {string.format("%.0f", r.bennettAfter)} | {p1(r.noDelgado)} | {string.format("%.0f", r.delgadoAfter)} | {p1(r.neither)} | {p1(r.hers)} | {p1(r.everyone)} |`)
+end
+out()
+out("**Variety, customers and timing:** (\"built\": the Level 11 Westbridge jobs the session lets ring)")
+out()
+out("| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | Busiest customer's share (mean) | Mr. Collins and Mrs. Foster together (mean) | Most calls from one customer in any 10 in a row (mean) | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |")
+out("|---|---|---|---|---|---|---|---|")
+for _, v in results do
 	local r = v.r
 	out(
-		`| {v.label} | {p1(r.allRang)} | {p1(r.balanced)} | {string.format("%.0f", r.firstWB)} | {if r.metShare == 0 then "– (already met)" else `{string.format("%.0f", r.metAll)} ({p1(r.metShare)})`} |`
+		`| {v.label} | {p1(r.allRang)} | {p1(r.balanced)} | {p1(r.busiest)} | {p1(r.collinsFoster)} | {string.format("%.1f", r.maxIn10)} | {string.format("%.0f", r.firstWB)} | {if r.metShare == 0 then "– (already met)" else `{string.format("%.0f", r.metAll)} ({p1(r.metShare)})`} |`
 	)
 end
-out()
-out("Julie's session: about 41 Maplewood and 9 Westbridge calls, 4 different Westbridge jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, the Travel Center's wash 1), none from Mr. Ortiz, Mrs. Bennett or Mr. Delgado.")
 out()
 
 local warnings = {}
