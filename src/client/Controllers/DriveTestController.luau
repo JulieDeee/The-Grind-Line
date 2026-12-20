@@ -2,11 +2,14 @@
 -- The private driving test panel and readout (Vehicle Gameplay M0; docs/gameplay/VEHICLE_GAMEPLAY_PLAN.md,
 -- section 6). It appears only once the server says this player is a tester (DriveTestService):
 -- Studio, or a listed tester in Grind Line Test. Everyone else never sees or builds it.
--- The readout: speed and limit, who moves the vehicle, ping, corrections, frame time.
+-- The readout: speed and limit, who moves the vehicle, frame time, ping, corrections, server stops,
+-- control fixes, stalls. Only while seated in a vehicle (driver or passenger), in the strip under the
+-- drive controls (Julie, 2026-12-19: it covered the assignment card at the top middle).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 
@@ -16,11 +19,19 @@ local player = Players.LocalPlayer
 
 local MPH = 3600 / 5280 -- studs/s to mph at the plan's scale, 1 stud to 1 ft (44 studs/s is 30 mph)
 
+-- Where the readout goes (UI/UX & Phone, 2026-12-19). The top middle is the HUD's assignment card and
+-- the driving call strip. On a phone: the strip under the steer slider and the pedals, which start 36
+-- above the bottom; at most 400 wide, so a 667-wide phone keeps its phone button clear. With a keyboard
+-- or a gamepad: over DrivingController's keys hint (1, -10, 24 high).
+local TOUCH_AT, KEYS_AT = UDim2.new(0.5, 0, 1, -4), UDim2.new(0.5, 0, 1, -40)
+local TOUCH_MAX, KEYS_MAX = Vector2.new(400, 28), Vector2.new(560, 28)
+
 local gui: ScreenGui? = nil
 local panel: Frame
 local list: ScrollingFrame
 local message: TextLabel
 local readout: TextLabel
+local readoutMax: UISizeConstraint
 local toggle: TextButton
 local built = false
 local lastData: any = nil
@@ -125,26 +136,27 @@ local function build()
 		panel.Visible = not panel.Visible
 	end)
 
-	-- the readout, top middle, always on for testers
+	-- the readout: hidden until the tester sits in a vehicle, then bottom middle (TOUCH_AT, KEYS_AT)
 	readout = Instance.new("TextLabel")
 	readout.Name = "Readout"
-	readout.AnchorPoint = Vector2.new(0.5, 0)
-	readout.Position = UDim2.new(0.5, 0, 0, 8)
-	readout.Size = UDim2.new(1, -420, 0, 56) -- clear of the HUD at the left and Get out at the right
-	local most = Instance.new("UISizeConstraint")
-	most.MaxSize = Vector2.new(560, 56)
-	most.Parent = readout
+	readout.Visible = false
+	readout.AnchorPoint = Vector2.new(0.5, 1)
+	readout.Position = TOUCH_AT
+	readout.Size = UDim2.new(1, -16, 0, 28)
+	readoutMax = Instance.new("UISizeConstraint")
+	readoutMax.MaxSize = TOUCH_MAX
+	readoutMax.Parent = readout
 	readout.BackgroundColor3 = Color3.fromRGB(16, 18, 20)
 	readout.BackgroundTransparency = 0.3
 	readout.TextColor3 = Color3.fromRGB(230, 240, 230)
 	readout.Font = Enum.Font.Code
 	readout.TextScaled = true
 	local text = Instance.new("UITextSizeConstraint")
-	text.MaxTextSize = 13
+	text.MaxTextSize = 12
 	text.MinTextSize = 7
 	text.Parent = readout
 	readout.Parent = screen
-	corner(readout, 8)
+	corner(readout, 6)
 end
 
 local function fill(data: any)
@@ -217,34 +229,40 @@ function DriveTestController.Start()
 		end
 		acc = 0
 		local status, model, role = Driving.status()
-		local ping = math.floor(player:GetNetworkPing() * 1000 + 0.5)
-		local frame = string.format("%.1f ms", status.frameMs)
+		-- only while seated in a vehicle: on foot and on the bike, nothing on screen
+		local seated = model ~= nil and role ~= nil
+		readout.Visible = seated
 		if not model or not role then
-			readout.Text = `Not in a vehicle · ping {ping} ms · frame {frame}`
 			return
 		end
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		readout.Position = if touch then TOUCH_AT else KEYS_AT
+		readoutMax.MaxSize = if touch then TOUCH_MAX else KEYS_MAX
+		local ping = math.floor(player:GetNetworkPing() * 1000 + 0.5)
 		local stops = (model:GetAttribute("Stops") :: number?) or 0
 		local fixes = (model:GetAttribute("Fixes") :: number?) or 0
 		local stalls = (model:GetAttribute("Stalls") :: number?) or 0
 		local root = model.PrimaryPart
 		local who = if root and root.Anchored
-			then "nothing (parked)"
-			elseif role == "Driver" then (if status.owned then "this device" else "the server (waiting)")
-			else "the driver's device"
+			then "parked"
+			elseif role == "Driver" then (if status.owned then "moved by this device" else "moved by the server")
+			else "moved by the driver"
+		-- two short lines, so the text stays readable in a 400-wide strip ("stops" are the server's
+		-- stops, "fixes" the control fixes)
 		readout.Text = string.format(
-			"%s · %s · %.0f mph (%.0f studs/s) · limit %d studs/s · moved by %s\nping %d ms · corrections %d · server stops %d · stalls %d · control fixes %d · frame %s",
+			"%s · %s · %.0f mph · %.0f/%d studs/s · %s\nframe %.1f ms · ping %d ms · corrections %d · stops %d · fixes %d · stalls %d",
 			status.id,
 			role,
 			math.abs(status.speed) * MPH,
 			math.abs(status.speed),
 			status.limit,
 			who,
+			status.frameMs,
 			ping,
 			status.snaps,
 			stops,
-			stalls,
 			fixes,
-			frame
+			stalls
 		)
 	end)
 	-- asking is harmless for non-testers: the server ignores them and never answers

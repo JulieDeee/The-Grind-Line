@@ -10703,6 +10703,33 @@ test("driving: the vehicle safety rule's list of rides is read-only and complete
 	end
 end)
 
+test("driving: the testers' readout shows only while seated, in the strip under the drive controls", function()
+	local fs = require("@lune/fs")
+	local src = fs.readFile("src/client/Controllers/DriveTestController.luau")
+	local drive = fs.readFile("src/client/Controllers/DrivingController.luau")
+	-- (Julie, 2026-12-19) it covered the assignment card at the top middle. UI/UX & Phone's place: on a
+	-- phone the strip under the steer slider and the pedals, with a keyboard over the keys hint
+	ok(src:find("local TOUCH_AT, KEYS_AT = UDim2.new(0.5, 0, 1, -4), UDim2.new(0.5, 0, 1, -40)", 1, true) ~= nil, "bottom middle")
+	ok(src:find("local TOUCH_MAX, KEYS_MAX = Vector2.new(400, 28), Vector2.new(560, 28)", 1, true) ~= nil, "at most 400 x 28 on a phone")
+	ok(src:find("readout.AnchorPoint = Vector2.new(0.5, 1)", 1, true) ~= nil, "anchored at its bottom")
+	ok(src:find("readout.Position = if touch then TOUCH_AT else KEYS_AT", 1, true) ~= nil, "placed for the controls in use")
+	eq(src:find("readout.Position = UDim2.new(0.5, 0, 0,", 1, true), nil, "never at the top middle")
+	-- the controls it fits under: the slider and the pedals from 36 up, the keys hint 24 high at 10 up
+	ok(drive:find("slider.Position = UDim2.new(0, 28, 1, -36)", 1, true) ~= nil, "the steer slider starts 36 up")
+	ok(drive:find("gasPedal.Position = UDim2.new(1, -28 - shift, 1, -36)", 1, true) ~= nil, "the gas pedal starts 36 up")
+	ok(drive:find("brakePedal.Position = UDim2.new(1, -136 - shift, 1, -36)", 1, true) ~= nil, "the brake starts 36 up")
+	ok(drive:find("keysHint.Position = UDim2.new(0.5, 0, 1, -10)", 1, true) ~= nil, "the keys hint at 10 up")
+	ok(drive:find("keysHint.Size = UDim2.fromOffset(720, 24)", 1, true) ~= nil, "the keys hint 24 high")
+	-- hidden until seated in a vehicle: nothing on foot or on the bike, and no on/off button
+	ok(src:find("readout.Visible = false", 1, true) ~= nil, "hidden when built")
+	ok(src:find("readout.Visible = seated", 1, true) ~= nil, "shown only while seated")
+	eq(src:find("Not in a vehicle", 1, true), nil, "no line on foot")
+	-- the readings the test steps use are all still there
+	for _, word in { "frame %.1f ms", "ping %d ms", "corrections %d", "stops %d", "fixes %d", "stalls %d", "studs/s" } do
+		ok(src:find(word, 1, true) ~= nil, `shows {word}`)
+	end
+end)
+
 test("driving: steering eases in, settles, comes back smoothly when let go", function()
 	local s = Chassis.new()
 	Chassis.step(PICKUP, s, { gas = 0, brake = 0, steer = 1 }, 1 / 60)
