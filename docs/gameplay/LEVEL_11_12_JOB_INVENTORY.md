@@ -21,8 +21,9 @@ Development wrote it with World Development, Transportation & Logistics (T&L) an
 - **Julie's records:**
   - LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md and APPROVAL_REQUEST_2026-12-19.md;
   - MASTER_DEVELOPMENT_ROADMAP.md and MASTER_TEST_CHECKLIST.md (Q-F).
-- **QA:** the call simulator's 18 of 18 (bd8d969). QA's own part hadn't arrived when this was
-  written.
+- **QA:** the call simulator's 18 of 18 (bd8d969), and QA's part of this inventory
+  (inventory-qa-2026-12-20.md, in Executive Development's shared notes): the 17 jobs' testing
+  record, checkpoint 1's test plan, and the simulator for each checkpoint.
 
 ---
 
@@ -241,13 +242,25 @@ Each source's jobs are counted once, at the first source in this table that hold
   - QA's call simulator passes 18 of 18 on the call rules (bd8d969, on 8c9c71a, now in main
     6b222da).
   - Julie is playing them in Grind Line Test (version 97).
-  - QA's per-job results aren't in this version: their part hadn't arrived.
+  - **QA's record of each (each row's status):**
+    - **End to end somewhere** (accepted, worked, finished, paid): 11 of the 17.
+    - **On Julie's phone:** 5, all on version 94. She stayed at Level 11, so no Level 12 job was
+      offered to her.
+    - **No end-to-end run is recorded for 6 Level 12 deliveries:** DryGoodsRun, KitchenSupply,
+      HartwellRestock, GarmentCollection, LinenDelivery and ShopParcels.
+    - **On version 97's code, no job has a recorded end-to-end run.** Version 97 changes every
+      Level 11 job's calls and how its work is shown, and the Level 12 deliveries' package code.
+    - **QA recommends:** Julie's version 97 playtest, and one Studio pass of all 17 end to end on
+      version 97's code (a Studio turn: Executive Development's call).
 - **Testing of checkpoint 1's 8:** 355 tests pass on 31006c7. One new test checks:
   - each job has its own area and its own lock;
   - jobs on different grounds never overlap;
   - today's places and locks are unchanged;
   - nothing pending is offered.
-  - Studio timing and QA follow.
+  - Studio timing and QA follow. QA's plan for it: each job rung, guided, worked to the end and
+    quit partway; two players side by side at one address; the shared-ground lock; each indoor
+    way in; today's areas unchanged in the place; vehicle ground; performance on the phone
+    emulator.
 - **IDs:** each is the property plus World's row number. "MR" numbers are from Executive Development's
   Motor Row audit. Academy numbers are T&L's.
 
@@ -255,14 +268,14 @@ Each source's jobs are counted once, at the first source in this table that hold
 
 | ID | Customer, business | Work location | Mechanic · level | Equip. | Existing / new | Pay · XP | Status | Dependencies, safety |
 |---|---|---|---|---|---|---|---|---|
-| `StorefrontWindows` | Mrs. Becker, Harvest Foods | ground-floor windows of `KeystoneFoods/Shell/OfficeBlock`; outdoor | Windows · 11 | Window tools | Existing | $315 · 125 (150 s) | Playable | The window-side fix (e5ddc1c, version 92): 5 panes, 80 spots (south 3, west 2), all laid out from outside in Play |
-| `FrontageLeaves` | Mr. Ortiz, Westbridge Produce | forecourt pavers, x −552..−452, z −468..−456, y 0.8 (World's ⑤ area); outdoor | Leaves · 11 | Blower | Existing | $315 · 125 (150 s) | Playable | Same ground as Produce ⑤'s wash (WA#3): its work area stays the address, which the wash shares, so never both at once (31006c7). Gateway Drive's sidewalk is beyond |
-| `WarehouseSweep` | Mr. Hayes, Junction Freight & Parcel | sort floor, x −291..−227, z −859..−822; indoor | Sweep · 11 | Broom | Existing | $250 · 100 (120 s) | Playable | The way in: Junction's staff entrance (World, slot 8, saved in version 96), walked in Play |
-| `ForecourtWash` | Mr. Dawson, Westbridge Travel Center | the car fuel forecourt: x 516.5..526.5 and 530.5..548.5, z −556..−530 (`Config/Leaves`), clear of the pump islands; outdoor | Wash · 11 | Pressure washer | Existing | $375 · 150 (180 s) | Playable | Motor Row's rule: keep off the drive aisles, or pause while a car moves. No vehicle zone yet (T&L hasn't asked for one: only bikes pass) |
-| `ExteriorDetail` | Mr. Delgado, Precision Auto Spa | the SUV backed into detailing bay 1, pin (654, 0.25, −516) (`Config/WorkSites`); indoor | Detail · 11 | Car wash kit | Existing | $315 · 125 (150 s) | Playable | Detailing takes the nearest model carrying `Vehicle` within 12 studs of its point (`JobService.workCar`). Wave A #26's sweep keeps bay 1's work zone out |
-| `YardCleanup` | Mr. Sawyer, Sawyer Lumber | the drive-through lane, x −572..−417, z −870..−854; outdoor | Cleanup · 11 | Trash bag | Existing | $250 · 100 (120 s) | Playable | **Vehicle ground.** Under the rule it pauses while a ridden bike or driven vehicle is in the lane (zone CP_Sawyer_Lane, checked by T&L). The pause isn't built yet |
-| `TownHallLawn` | Mrs. Bennett, Westbridge Town Hall | x −97.5..−38, z −506..−457, y 0.12; outdoor | Mow · 11 | Mower | Existing | $440 · 175 (210 s) | Playable | Town Hall ⑥'s cleanup (in the reserve) would have to keep off the lawn while it's mowed |
-| `TownHallDocuments` | Mrs. Bennett, Westbridge Town Hall | papers from the Community Center's lobby (Maplewood) to Town Hall | Delivery · 11 | Box (document box) | Existing | $250 · 100 (120 s) | Playable | The first Level 11 call for anyone who hasn't done it (L2, 4bce8cb). It stays out of the normal pick between its two rings (6b222da). **Wording:** Mrs. Bennett's introduction reads "speaks highly of your a document run" (her line's "your {work}" with this job's work words): a customer-record fix for Julie |
+| `StorefrontWindows` | Mrs. Becker, Harvest Foods | ground-floor windows of `KeystoneFoods/Shell/OfficeBlock`; outdoor | Windows · 11 | Window tools | Existing | $315 · 125 (150 s) | Playable · end to end: Studio (v91, slot 2a); Julie's phone, v94, 2×. Not re-run since the window-side fix | The window-side fix (e5ddc1c, version 92): 5 panes, 80 spots (south 3, west 2), all laid out from outside in Play |
+| `FrontageLeaves` | Mr. Ortiz, Westbridge Produce | forecourt pavers, x −552..−452, z −468..−456, y 0.8 (World's ⑤ area); outdoor | Leaves · 11 | Blower | Existing | $315 · 125 (150 s) | Playable · end to end: Studio (slot 2a); Julie's phone, v94, 2× | Same ground as Produce ⑤'s wash (WA#3): its work area stays the address, which the wash shares, so never both at once (31006c7). Gateway Drive's sidewalk is beyond |
+| `WarehouseSweep` | Mr. Hayes, Junction Freight & Parcel | sort floor, x −291..−227, z −859..−822; indoor | Sweep · 11 | Broom | Existing | $250 · 100 (120 s) | Playable · end to end: Studio (slot 7); Julie's phone, v94, 3×. Version 97's new guide not run to the finish | The way in: Junction's staff entrance (World, slot 8, saved in version 96), walked in Play |
+| `ForecourtWash` | Mr. Dawson, Westbridge Travel Center | the car fuel forecourt: x 516.5..526.5 and 530.5..548.5, z −556..−530 (`Config/Leaves`), clear of the pump islands; outdoor | Wash · 11 | Pressure washer | Existing | $375 · 150 (180 s) | Playable · end to end: Studio (slot 2a, slot 7); Julie's phone, v94, 1× | Motor Row's rule: keep off the drive aisles, or pause while a car moves. No vehicle zone yet (T&L hasn't asked for one: only bikes pass) |
+| `ExteriorDetail` | Mr. Delgado, Precision Auto Spa | the SUV backed into detailing bay 1, pin (654, 0.25, −516) (`Config/WorkSites`); indoor | Detail · 11 | Car wash kit | Existing | $315 · 125 (150 s) | Playable · end to end: Studio (v91). Never offered to Julie on v94 | Detailing takes the nearest model carrying `Vehicle` within 12 studs of its point (`JobService.workCar`). Wave A #26's sweep keeps bay 1's work zone out |
+| `YardCleanup` | Mr. Sawyer, Sawyer Lumber | the drive-through lane, x −572..−417, z −870..−854; outdoor | Cleanup · 11 | Trash bag | Existing | $250 · 100 (120 s) | Playable · end to end: Julie's phone, v94, 3×. No Studio run recorded | **Vehicle ground.** Under the rule it pauses while a ridden bike or driven vehicle is in the lane (zone CP_Sawyer_Lane, checked by T&L). The pause isn't built yet |
+| `TownHallLawn` | Mrs. Bennett, Westbridge Town Hall | x −97.5..−38, z −506..−457, y 0.12; outdoor | Mow · 11 | Mower | Existing | $440 · 175 (210 s) | Playable · end to end: Studio (5c5b9ae), pay not recorded. Never rang for Julie on v94 | Town Hall ⑥'s cleanup (in the reserve) would have to keep off the lawn while it's mowed |
+| `TownHallDocuments` | Mrs. Bennett, Westbridge Town Hall | papers from the Community Center's lobby (Maplewood) to Town Hall | Delivery · 11 | Box (document box) | Existing | $250 · 100 (120 s) | Playable · end to end: Studio (5c5b9ae), pay not recorded. Never offered to Julie on v94 | The first Level 11 call for anyone who hasn't done it (L2, 4bce8cb). It stays out of the normal pick between its two rings (6b222da). **Wording:** Mrs. Bennett's introduction reads "speaks highly of your a document run" (her line's "your {work}" with this job's work words): a customer-record fix for Julie |
 
 ### Level 11: Commerce Park (63 jobs in 58 rows; the 12 dock-apron jobs are in 7 rows, one per well)
 
@@ -514,15 +527,15 @@ Ms. Parker and Ms. Moretti call only from Level 12.
 
 | ID | Customer, business | Work location | Mechanic · level | Equip. | Existing / new | Pay · XP | Status | Dependencies, safety |
 |---|---|---|---|---|---|---|---|---|
-| `MarketRestock` | Mr. Ortiz, Westbridge Produce | Westbridge Produce's counter → Maple Market's counter | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `DryGoodsRun` | Mrs. Becker, Harvest Foods | Harvest Foods' counter → Maple Market | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `KitchenSupply` | Mrs. Becker, Harvest Foods | Harvest Foods' counter → The Copper Spoon, next door | Delivery · 12 | Box | Existing | $190 · 75 (90 s) | Playable at 12 | — |
-| `CateringDrop` | Ms. Moretti, The Copper Spoon | The Copper Spoon's kitchen → Town Hall or the bandstand | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `HartwellRestock` | Mr. Sawyer, Sawyer Lumber | Sawyer Lumber's checkout → Hartwell Hardware | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `GarmentCollection` | Mrs. Chen, Star Laundry | Threads' counter (Maplewood) → Star Laundry | Delivery · 12 | Bag | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `LinenDelivery` | Ms. Vasquez, Brightwater Linen | Brightwater Linen's counter → the Community Center (or Town Hall) | Delivery · 12 | Bag | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `ShopParcels` | Mr. Hayes, Junction Freight & Parcel | Junction Freight's pickup window → Spoke & Pedal | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 | — |
-| `EventSetup` | Ms. Parker, Lakeside Event Rentals | chairs and tables set out on marks on the Commons event lawn (chairs x 97..123, z −612..−599; tables at z −594); outdoor | Setup · 12 | Hands | Existing (its own Setup steps) | $500 · 200 (240 s) | Playable at 12 | During an event, its layout holds the 2 event-lawn mowing sections and the gravel ring |
+| `MarketRestock` | Mr. Ortiz, Westbridge Produce | Westbridge Produce's counter → Maple Market's counter | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · end to end: Studio (v91, before the reconciliation); none since | — |
+| `DryGoodsRun` | Mrs. Becker, Harvest Foods | Harvest Foods' counter → Maple Market | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
+| `KitchenSupply` | Mrs. Becker, Harvest Foods | Harvest Foods' counter → The Copper Spoon, next door | Delivery · 12 | Box | Existing | $190 · 75 (90 s) | Playable at 12 · no end-to-end run recorded | — |
+| `CateringDrop` | Ms. Moretti, The Copper Spoon | The Copper Spoon's kitchen → Town Hall or the bandstand | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · end to end: Studio (slot 7, at Level 12) | — |
+| `HartwellRestock` | Mr. Sawyer, Sawyer Lumber | Sawyer Lumber's checkout → Hartwell Hardware | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
+| `GarmentCollection` | Mrs. Chen, Star Laundry | Threads' counter (Maplewood) → Star Laundry | Delivery · 12 | Bag | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
+| `LinenDelivery` | Ms. Vasquez, Brightwater Linen | Brightwater Linen's counter → the Community Center (or Town Hall) | Delivery · 12 | Bag | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
+| `ShopParcels` | Mr. Hayes, Junction Freight & Parcel | Junction Freight's pickup window → Spoke & Pedal | Delivery · 12 | Box | Existing | $315 · 125 (150 s) | Playable at 12 · no end-to-end run recorded | — |
+| `EventSetup` | Ms. Parker, Lakeside Event Rentals | chairs and tables set out on marks on the Commons event lawn (chairs x 97..123, z −612..−599; tables at z −594); outdoor | Setup · 12 | Hands | Existing (its own Setup steps) | $500 · 200 (240 s) | Playable at 12 · end to end: Studio (v91, before the reconciliation); none since | During an event, its layout holds the 2 event-lawn mowing sections and the gravel ring |
 
 ---
 
@@ -632,9 +645,14 @@ Ms. Parker and Ms. Moretti call only from Level 12.
    Julie holds them.
 
 **For QA:**
-1. Each built job's testing status. QA's part hadn't arrived when this was written.
-2. Checkpoint 1 (31006c7): the call simulator, the sites' locks, and the areas against World's
-   rows.
+1. Checkpoint 1 (31006c7), by QA's plan: after Gameplay's timing turn and before the pay list.
+2. The call simulator on each checkpoint's commit. R3 (every built Westbridge job in 9 of 10
+   fifty-call sessions) was set when Westbridge had 8 jobs: if it fails only for the count, QA
+   proposes a new figure to Executive Development.
+3. The documents run's way in (Gameplay's answer to QA): the entrance step is for floor sites
+   only. The drop, Town Hall's reception (−142.5, 2.6, −478.15), is 7.7 studs behind the front
+   door, on its centre line, so the guide's line points through the door. QA checks it in play;
+   if it fails, deliveries with an indoor drop get the entrance step too (the guide only).
 
 **For Gameplay:**
 1. Academy ⑩+⑪+⑫ and the Spa's reception need a height per area in `Config/Floors`.
