@@ -1313,7 +1313,24 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		true,
 		"the dust guide turns on further out than it turns off"
 	)
-	-- every way in World tags names a floor place (Config/Floors), so the guide finds it
+	-- every way in World tags names a customer's address (Config/NPCs), so a job's site matches it.
+	-- A tag is set directly (Junction) or through WB.workEntrance(parent, at, out, site, label)
+	-- (World, 0ada81a). Junction's is a floor place; Wave A's floors come with the groundwork.
+	local addresses: { [string]: boolean } = {}
+	for _, npc in NPCs do
+		if type(npc) == "table" and type(npc.address) == "string" then
+			addresses[npc.address] = true
+		end
+	end
+	local waysIn: { [string]: boolean } = {}
+	local function wayIn(file: string, site: string?)
+		eq(
+			site ~= nil and addresses[site] == true,
+			true,
+			`{file}: the way in to {site} is a customer's address`
+		)
+		waysIn[site or "?"] = true
+	end
 	for _, file in fs.readDir("tools/westbridge-build") do
 		if file:match("%.luau$") then
 			local src = fs.readFile(`tools/westbridge-build/{file}`)
@@ -1324,19 +1341,26 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 					break
 				end
 				local before = src:sub(math.max(1, tagAt - 400), tagAt)
-				local site = nil
-				for s in before:gmatch('SetAttribute%("Site", "([^"]+)"%)') do
-					site = s
+				-- the helper's own body: its Site comes from each call, read below
+				if not before:find("function WB.workEntrance(", 1, true) then
+					local site = nil
+					for s in before:gmatch('SetAttribute%("Site", "([^"]+)"%)') do
+						site = s
+					end
+					wayIn(file, site)
 				end
-				eq(
-					site ~= nil and Floors.PLACES[site] ~= nil,
-					true,
-					`{file}: the way in to {site} is a floor place`
-				)
 				at = tagAt + 1
+			end
+			for line in src:gmatch("[^\n]+") do
+				local call = line:find("WB.workEntrance(", 1, true)
+				if call and not line:find("function WB.workEntrance(", 1, true) then
+					wayIn(file, line:match('"([^"]+)", "[^"]+"%)%s*$'))
+				end
 			end
 		end
 	end
+	eq(waysIn["Junction Freight & Parcel"], true, "Junction's staff entrance is tagged")
+	eq(Floors.PLACES["Junction Freight & Parcel"] ~= nil, true, "Junction's way in is a floor place")
 	-- the guide: the way in first, unless the player is on the floor already, then the floor
 	eq(nav:find('and typeof(info.entrance) == "Vector3"', 1, true) ~= nil, true, "the guide reads the way in")
 	eq(nav:find("and not onFloor(info)", 1, true) ~= nil, true, "not from the floor itself")
