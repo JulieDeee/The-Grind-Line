@@ -186,7 +186,20 @@ end
 -- Status pills and badges
 ----------------------------------------------------------------------------------------------------
 
-export type PillKind = "Free" | "Owned" | "Equipped" | "Locked" | "Cash" | "Robux" | "New"
+-- The last five are a call's result in the Grind Line app's history (Level 11 playtest fix 4).
+export type PillKind =
+	"Free"
+	| "Owned"
+	| "Equipped"
+	| "Locked"
+	| "Cash"
+	| "Robux"
+	| "New"
+	| "Done"
+	| "Unfinished"
+	| "Missed"
+	| "Declined"
+	| "Active"
 
 export type PillLook = { text: string, fill: RGB, ink: RGB, icon: string? }
 
@@ -218,6 +231,21 @@ function Tokens.pill(
 	elseif kind == "Robux" then
 		local n = value or 0
 		return { text = if robux then robux(n) else tostring(n), fill = C.Ink, ink = C.White }
+	elseif kind == "Done" then
+		return {
+			text = "Done",
+			fill = Tokens.tint(C.Money),
+			ink = Tokens.mix(C.Money, { 0, 0, 0 }, 0.3),
+			icon = "✓",
+		}
+	elseif kind == "Unfinished" then
+		return { text = "Part done", fill = Tokens.tint(C.Gold), ink = Tokens.mix(C.Gold, { 0, 0, 0 }, 0.45) }
+	elseif kind == "Missed" then
+		return { text = "Missed", fill = C.Danger, ink = C.White }
+	elseif kind == "Declined" then
+		return { text = "Declined", fill = Tokens.mix(C.InkMuted, C.White, 0.85), ink = C.InkMuted }
+	elseif kind == "Active" then
+		return { text = "In progress", fill = C.Ink, ink = C.White }
 	end
 	return { text = "New", fill = C.NewDot, ink = C.White }
 end

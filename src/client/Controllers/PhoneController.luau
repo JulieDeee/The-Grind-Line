@@ -46,9 +46,11 @@ local HomeApp = require(script.Parent.HomeApp)
 local MessagesApp = require(script.Parent.MessagesApp)
 local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
-local Skills = require(ReplicatedStorage.Shared.Config.Skills)
+local GrindLineApp = require(script.Parent.GrindLineApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
+local Notices = require(script.Parent.Parent.Phone.Notices)
+local Shell = require(script.Parent.Parent.Phone.Shell)
 
 local player = Players.LocalPlayer
 local C = Theme.Colors
@@ -121,6 +123,14 @@ type ContactRecord = {
 }
 local contacts: { [string]: ContactRecord } = {}
 local ring = { id = nil :: string?, autoOpened = false } -- the call on screen right now
+
+-- (P12.2 step 1) The apps, all in one shape (Phone/Shell): opening one, drawing it, Back and home
+-- go through the shell rather than through each app by name.
+local shell = Shell.new()
+-- (P12.2 defect 1) Every notice goes through one queue (Phone/Notices). While the call screen is
+-- up, notices wait (a notice already showing is put away), so none covers Answer and Decline; the
+-- player's own taps still answer at once.
+local notices = Notices.new()
 
 -- The Grind Line app's badge counts missed calls that still need the player (Phone/Badges): not
 -- looked at, not called back, and not followed by an answered call from the same customer.
@@ -606,251 +616,11 @@ local function contactRow(
 	end
 end
 
--- One recent call: who and when on the left; "Call back" (missed or declined) or the pay on the right.
-local function callRow(parent: Instance, order: number, call: CallInfo, now: number, busy: boolean)
-	local npc, job = NPCs[call.npcId], Jobs[call.jobId]
-	if not npc or not job then
-		return
-	end
-	local row = make("Frame", {
-		Name = "Call",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 52),
-		BackgroundColor3 = C.White,
-		Parent = parent,
-	}, {
-		corner(14),
-		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 10) }),
-	})
-	text({
-		Position = UDim2.fromOffset(0, 9),
-		Size = UDim2.new(1, -96, 0, 18),
-		Text = npc.displayName,
-		TextColor3 = if call.status == "Missed" then C.Danger else C.Navy,
-		TextSize = 14,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
-	})
-	text({
-		Position = UDim2.fromOffset(0, 28),
-		Size = UDim2.new(1, -96, 0, 14),
-		Text = `{Calls.statusLabel(call.status)} · {Format.ago(now - call.time)}`,
-		TextColor3 = INK_MUTED,
-		Font = Theme.Fonts.Medium,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Parent = row,
-	})
-	if Calls.canCallBack(call) and not busy then
-		local button = make("TextButton", {
-			Name = "CallBack",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.fromScale(1, 0.5),
-			Size = UDim2.fromOffset(98, 34),
-			BackgroundColor3 = C.Emerald,
-			Text = "📞 Call back",
-			TextColor3 = C.White,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-			Parent = row,
-		}, { corner(17) })
-		button.Activated:Connect(function()
-			button.Active = false
-			button.Text = "Calling…"
-			Net.event("CallAction"):FireServer("CallBack", call.id)
-		end)
-	else
-		text({
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.fromScale(1, 0.5),
-			Size = UDim2.fromOffset(80, 20),
-			Text = Format.cash((DogWalks.terms(job, if call.pack then #call.pack else call.packages))),
-			TextColor3 = if call.status == "Finished" then C.EmeraldDark else INK_MUTED,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 15,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			Parent = row,
-		})
-	end
-end
-
--- Defined further down (the duty switch uses them).
+-- Defined further down (the apps use them).
 local showToast: (message: string, now: boolean?) -> ()
 local renderApp: () -> ()
-
--- On duty / off duty: a card with a switch at the top of the Grind Line app. Off duty, no calls
--- ring (CallService); a job already taken carries on.
-local function dutyCard(parent: Instance, order: number)
-	local off = calls.offDuty == true
-	local c = card(
-		parent,
-		order,
-		if off then "Off duty" else "On duty",
-		if calls.paused
-			then `Calls paused while you're at the {calls.paused}. They come back when it ends or you leave.`
-			elseif off then "No new calls until you switch back on. A job you have taken carries on."
-			else "Customers can call you with jobs. Switch off to take a break."
-	)
-	for _, child in c:GetChildren() do
-		if child:IsA("TextLabel") then
-			child.Size = UDim2.new(1, -58, child.Size.Y.Scale, child.Size.Y.Offset)
-		end
-		if child:IsA("TextLabel") and child.LayoutOrder == 1 then
-			child.TextColor3 = if off then INK_MUTED else C.EmeraldDark
-		end
-	end
-	-- The card stacks its text in a list; the switch rides on a zero-height row at the top, so it
-	-- sits on the right beside the text.
-	local row = make("Frame", {
-		Name = "SwitchRow",
-		LayoutOrder = 0,
-		Size = UDim2.fromScale(1, 0),
-		BackgroundTransparency = 1,
-		Parent = c,
-	})
-	local switch = make("TextButton", {
-		Name = "DutySwitch",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 0, 0, 6),
-		Size = UDim2.fromOffset(56, 32),
-		BackgroundColor3 = if off then Color3.fromRGB(196, 204, 216) else C.Emerald,
-		AutoButtonColor = false,
-		Text = "",
-		Parent = row,
-	}, { corner(16) })
-	make("Frame", {
-		Name = "Knob",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(if off then 0 else 1, if off then 16 else -16, 0.5, 0),
-		Size = UDim2.fromOffset(26, 26),
-		BackgroundColor3 = C.White,
-		Parent = switch,
-	}, { corner(13) })
-	switch.Activated:Connect(function()
-		local goingOff = not (calls.offDuty == true)
-		calls.offDuty = goingOff
-		Net.event("CallAction"):FireServer("Duty", if goingOff then "Off" else "On")
-		showToast(if goingOff then "Off duty: no new calls" else "On duty: customers can call you")
-		renderApp()
-	end)
-end
-
--- (Preferred Work, approved 2026-12-13) an optional card under the duty switch: any available
--- work (the default) or one of the seven skills. About half of calls then lean to that skill
--- (CallService, Calls.focusFor); a training course comes first. Free to change at any time; saved.
-local function preferredCard(parent: Instance, order: number)
-	local chosen: any = nil
-	for _, skill in Skills.LIST do
-		if skill.id == calls.preferred then
-			chosen = skill
-		end
-	end
-	local c = card(
-		parent,
-		order,
-		if chosen then `Preferred work: {chosen.icon} {chosen.name}` else "Preferred work: any",
-		if chosen and chosen.id == "CustomerService"
-			then "Every job builds Customer Service, so calls stay as they are. A training course comes first."
-			elseif
-				chosen
-			then "About half of your calls lean to this work when it's available. A training course comes first. Change it any time."
-			else "Optional. Pick a skill and about half of your calls lean to it. Pay and XP don't change."
-	)
-	local grid = make("Frame", {
-		Name = "PreferredChoices",
-		LayoutOrder = 3,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		Parent = c,
-	}, {
-		make("UIPadding", { PaddingTop = UDim.new(0, 6) }),
-		make("UIGridLayout", {
-			CellSize = UDim2.new(0.5, -3, 0, 30),
-			CellPadding = UDim2.fromOffset(6, 6),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-	local choices = { { id = "Any", label = "Any work" } }
-	for _, skill in Skills.LIST do
-		-- ("Property Maintenance" doesn't fit a half-width button)
-		local name = if skill.id == "PropertyMaintenance" then "Maintenance" else skill.name
-		table.insert(choices, { id = skill.id, label = `{skill.icon} {name}` })
-	end
-	for i, choice in choices do
-		local on = (calls.preferred or "Any") == choice.id
-		local button = make("TextButton", {
-			Name = choice.id,
-			LayoutOrder = i,
-			BackgroundColor3 = if on then C.Emerald else Color3.fromRGB(232, 237, 244),
-			AutoButtonColor = not on,
-			Text = choice.label,
-			TextColor3 = if on then C.White else C.Navy,
-			Font = Theme.Fonts.Bold,
-			TextSize = 12,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Parent = grid,
-		}, { corner(15) })
-		button.Activated:Connect(function()
-			if on then
-				return
-			end
-			calls.preferred = if choice.id == "Any" then nil else choice.id
-			Net.event("CallAction"):FireServer("Prefer", choice.id)
-			showToast(if choice.id == "Any" then "Preferred work: any" else `Preferred work: {choice.label}`)
-			renderApp()
-		end)
-	end
-end
-
 local customersScreen: (body: Instance) -> ()
 local APP_SCREENS: { [string]: (body: Instance) -> () } = {
-	GrindLine = function(body)
-		local order = 0
-		local function nextOrder(): number
-			order += 1
-			return order
-		end
-		dutyCard(body, nextOrder())
-		preferredCard(body, nextOrder())
-		local active = calls.active
-		local activeNpc, activeJob = active and NPCs[active.npcId], active and Jobs[active.jobId]
-		if activeNpc and activeJob then
-			sectionTitle(body, nextOrder(), "Current job")
-			darkCard(
-				body,
-				nextOrder(),
-				`{activeJob.displayName}  ·  {Format.cash(
-					(DogWalks.terms(activeJob, if active.pack then #active.pack else active.packages))
-				)}`,
-				`{activeNpc.displayName} is expecting you at {activeNpc.place}.`
-			)
-		end
-		sectionTitle(body, nextOrder(), "Recent calls")
-		if #calls.recent == 0 then
-			card(
-				body,
-				nextOrder(),
-				"No calls yet",
-				"Customers in Maplewood will call you here when they need a hand. Keep your phone handy."
-			)
-		else
-			local now = Workspace:GetServerTimeNow()
-			local busy = calls.ringing ~= nil or calls.active ~= nil
-			for _, call in calls.recent do
-				callRow(body, nextOrder(), call, now, busy)
-			end
-		end
-		darkCard(
-			body,
-			nextOrder(),
-			`Reputation  {stars()} ★`,
-			"Finish jobs to earn stars. Quitting a job costs one."
-		)
-	end,
-
 	Bank = function(body)
 		local balance = card(body, 1, "Balance")
 		text({
@@ -947,36 +717,50 @@ local function positions(): (UDim2, UDim2)
 	return UDim2.new(1, -MARGIN, 1, -(state.h * s + MARGIN)), UDim2.new(1, -MARGIN, 1, -PEEK * s)
 end
 
-function showToast(message: string, now: boolean?)
-	-- (7B) While a call rings, a notice (a new message, say) waits until the call is over rather
-	-- than covering Decline and Answer; the player's own taps (the bell) still answer at once.
-	if not now and ui.callView and ui.callView.Visible then
-		ui.heldToast = message
-		if not ui.toastWaiting then
-			ui.toastWaiting = true
-			task.spawn(function()
-				while ui.callView.Visible do
-					task.wait(0.25)
-				end
-				ui.toastWaiting = false
-				local held = ui.heldToast
-				ui.heldToast = nil
-				if held then
-					showToast(held)
-				end
-			end)
-		end
+-- Shows the next notice from the queue, if one may show now. A notice stays 2 s; one that comes
+-- while another shows replaces it, as before. Notices held through a call come out one after
+-- another when it ends.
+local function nextToast()
+	local notice = notices:take()
+	if not notice then
 		return
 	end
-	ui.toastText.Text = message
+	ui.toastText.Text = notice.text
 	ui.toast.Visible = true
 	local token = {}
 	ui.toastToken = token
+	ui.toastNow = notice.now == true
 	task.delay(2, function()
 		if ui.toastToken == token then
 			ui.toast.Visible = false
+			ui.toastToken = nil
+			nextToast()
 		end
 	end)
+end
+
+function showToast(message: string, now: boolean?)
+	notices:push({ text = message, now = now })
+	nextToast()
+end
+
+-- (P12.2 defect 1) The call screen came up (true) or went (false). A notice showing as a call
+-- starts is put away, so nothing covers Decline and Answer, and comes back after the call. The
+-- player's own (an answer to their tap, already seen) is only put away, so it never shows twice
+-- (T&L's review, 2026-12-20).
+local function holdToasts(held: boolean)
+	notices:hold(held)
+	if held then
+		if ui.toast and ui.toast.Visible and ui.toastToken then
+			ui.toast.Visible = false
+			ui.toastToken = nil
+			if not ui.toastNow then
+				notices:push({ text = ui.toastText.Text })
+			end
+		end
+	elseif not ui.toastToken then
+		nextToast()
+	end
 end
 
 local function shake(target: GuiObject)
@@ -1059,7 +843,7 @@ end
 
 local function goHome()
 	state.appId = nil
-	ShopApps.reset()
+	shell:home() -- (Shopping starts at its catalog next time)
 	local view = ui.appView
 	placeControls()
 	TweenService:Create(view, SLIDE, { Position = UDim2.fromScale(1, 0) }):Play()
@@ -1077,10 +861,7 @@ function renderApp()
 			child:Destroy()
 		end
 	end
-	local build = state.appId and APP_SCREENS[state.appId]
-	if build then
-		build(ui.appBody)
-	elseif state.appId then
+	if state.appId and not shell:draw(ui.appBody) then
 		-- An app whose screen comes in a later milestone (Messages, the Garage: Milestone 6).
 		card(ui.appBody, 1, "Coming soon", "This app is being built. Check back after the next update.")
 	end
@@ -1101,23 +882,8 @@ local function openApp(id: string)
 		return
 	end
 	state.appId = id
-	ShopApps.reset()
-	CommunityApp.reset()
-	PeopleApp.reset()
-	if id == "Garage" then
-		GarageApp.reset() -- asks where the vehicles are now
-	end
-	if id == "Home" then
-		HomeApp.reset()
-	end
-	MessagesApp.reset()
-	SkillsApp.reset(id) -- (7.5) the Overview, with the latest history
-	if id == "Wallpapers" then
-		WallpaperApp.reset() -- the list, not the last picture looked at
-	end
-	if id == "GrindLine" then
-		markCallsSeen()
-	end
+	-- Each app starts where it should (the resets are registered with the shell in Start).
+	shell:show(id)
 	if unlockBadges[id] then
 		-- its new things have been seen
 		unlockBadges[id] = nil
@@ -1260,6 +1026,7 @@ local function hideCall()
 	if ui.callView then
 		ui.callView.Visible = false
 		ui.ringtone:Stop()
+		holdToasts(false)
 	end
 	if ui.driveCall then
 		ui.driveCall.Visible = false
@@ -1425,6 +1192,9 @@ local function showCall(call: CallInfo)
 	ui.callStats.Text = `⚡ {xp} XP     ⏱ {jobTime(seconds)}     🧤 {gearText(job)}`
 	ui.answerButton.Text = if call.isCallBack then "✓" else "📞"
 	ui.answerLabel.Text = if call.isCallBack then "Accept" else "Answer"
+	if not ui.callView.Visible then
+		holdToasts(true)
+	end
 	ui.callView.Visible = true
 	layoutCall(state.layout ~= nil and state.layout.kind == "Expanded") -- (7B) room for a long job name
 	if not ui.driveCall then
@@ -2091,8 +1861,9 @@ local function build()
 	})
 	ui.back = back
 	back.Activated:Connect(function()
-		-- Shopping goes back from a product to the catalog; everything else goes home.
-		if ShopApps.back(state.appId) or HomeApp.back(state.appId) or MessagesApp.back(state.appId) then
+		-- The open app goes back a screen if it can (Shopping's product to its catalog, a Grind
+		-- Line customer to the list); at its first screen the phone goes home.
+		if shell:back() then
 			renderApp()
 		else
 			goHome()
@@ -2811,6 +2582,34 @@ end
 
 function PhoneController.Start()
 	build()
+	-- (P12.2 step 1) The apps PhoneController still draws itself: the Wallet (until step 5), Maps
+	-- and Contacts.
+	for appId, screen in APP_SCREENS do
+		shell:add({ id = appId, draw = screen })
+	end
+	-- The Grind Line app (its own module since P12.2 step 1, with the call history of fix 4).
+	GrindLineApp.init({
+		make = make,
+		text = text,
+		corner = corner,
+		card = card,
+		sectionTitle = sectionTitle,
+		darkCard = darkCard,
+		showToast = showToast,
+		renderApp = renderApp,
+		stars = stars,
+		markCallsSeen = markCallsSeen,
+		calls = function()
+			return calls
+		end,
+		payments = function()
+			return payments
+		end,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+	})
+	shell:add(GrindLineApp.app)
 	-- Shopping and Inventory (Milestone 5.2) live in their own module and draw with these helpers.
 	ShopApps.init({
 		make = make,
@@ -2848,9 +2647,13 @@ function PhoneController.Start()
 			end
 		end,
 	})
-	for appId, screen in ShopApps.screens do
-		APP_SCREENS[appId] = screen
+	-- Shopping and Inventory: Shopping starts at its catalog each time it opens or the phone goes home.
+	for appId in ShopApps.screens do
+		shell:add(Shell.legacy(appId, ShopApps, { resetOnHide = true }))
 	end
+	shell:everyOpen(function()
+		ShopApps.reset()
+	end)
 	-- The Community app (Milestone 5A.4) lives in its own module too.
 	CommunityApp.init({
 		make = make,
@@ -2877,9 +2680,12 @@ function PhoneController.Start()
 			renderApp()
 		end,
 	})
-	for appId, screen in CommunityApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in CommunityApp.screens do
+		shell:add(Shell.legacy(appId, CommunityApp))
 	end
+	shell:everyOpen(function()
+		CommunityApp.reset()
+	end)
 	-- Contacts' People tab (Milestone 8).
 	PeopleApp.init({
 		make = make,
@@ -2896,6 +2702,9 @@ function PhoneController.Start()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
 	})
+	shell:everyOpen(function()
+		PeopleApp.reset()
+	end)
 	-- The Garage (Milestone 6.3) too.
 	GarageApp.init({
 		make = make,
@@ -2917,8 +2726,8 @@ function PhoneController.Start()
 			return state.appId
 		end,
 	})
-	for appId, screen in GarageApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in GarageApp.screens do
+		shell:add(Shell.legacy(appId, GarageApp, { resetOnShow = true })) -- asks where the vehicles are now
 	end
 	-- The Home app (Milestone 7.2).
 	HomeApp.init({
@@ -2941,8 +2750,8 @@ function PhoneController.Start()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
 	})
-	for appId, screen in HomeApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in HomeApp.screens do
+		shell:add(Shell.legacy(appId, HomeApp, { resetOnShow = true }))
 	end
 	-- The Messages app (Milestone 7.4).
 	MessagesApp.init({
@@ -2970,9 +2779,12 @@ function PhoneController.Start()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
 	})
-	for appId, screen in MessagesApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in MessagesApp.screens do
+		shell:add(Shell.legacy(appId, MessagesApp))
 	end
+	shell:everyOpen(function()
+		MessagesApp.reset()
+	end)
 	-- The Skills app (Milestone 7.5).
 	SkillsApp.init({
 		make = make,
@@ -2986,9 +2798,12 @@ function PhoneController.Start()
 			ui.appBody.CanvasPosition = Vector2.zero
 		end,
 	})
-	for appId, screen in SkillsApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in SkillsApp.screens do
+		shell:add(Shell.legacy(appId, SkillsApp))
 	end
+	shell:everyOpen(function(appId: string)
+		SkillsApp.reset(appId) -- (7.5) the Overview, with the latest history
+	end)
 	-- The Wallpapers app (2026-12-13).
 	WallpaperApp.init({
 		make = make,
@@ -3010,8 +2825,8 @@ function PhoneController.Start()
 			end
 		end,
 	})
-	for appId, screen in WallpaperApp.screens do
-		APP_SCREENS[appId] = screen
+	for appId in WallpaperApp.screens do
+		shell:add(Shell.legacy(appId, WallpaperApp, { resetOnShow = true })) -- the list, not the last picture
 	end
 	Net.event("VehicleUpdate").OnClientEvent:Connect(function(raw: unknown)
 		if GarageApp.setView(raw) and state.appId == "Garage" then
@@ -3070,7 +2885,8 @@ function PhoneController.Start()
 			end
 		end
 		payments = clean
-		if state.appId == "Bank" then
+		-- (the Grind Line's history shows what each job paid)
+		if state.appId == "Bank" or state.appId == "GrindLine" then
 			renderApp()
 		end
 	end

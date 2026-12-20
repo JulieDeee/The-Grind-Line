@@ -653,7 +653,8 @@ function KitModule.new(env: Env?, options: Options?): any
 
 	-- A list row: an icon or portrait, two lines, then a value, a button or a chevron.
 	-- props: title, subtitle, value, valueColor (RGB), icon, avatar ({ name, id, portrait }),
-	--   button ({ text, variant, onTap }), pill ({ kind, value }), chevron, onTap, order
+	--   button ({ text, variant, onTap }), pill ({ kind, value }), chevron, onTap, order,
+	--   alert (the title in red: a missed call that still needs the player)
 	function kit.row(parent: any, props: { [string]: any }): any
 		local root = make(if props.onTap then "TextButton" else "Frame", {
 			Name = props.name or "Row",
@@ -709,7 +710,12 @@ function KitModule.new(env: Env?, options: Options?): any
 			LayoutOrder = 2,
 			Parent = root,
 		}, { list(2) })
-		text("Title", { Name = "Title", Text = props.title or "", LayoutOrder = 1, Parent = middle })
+		local title =
+			text("Title", { Name = "Title", Text = props.title or "", LayoutOrder = 1, Parent = middle })
+		if props.alert then
+			title.TextColor3 = color(C.Danger)
+			root:SetAttribute("Alert", true)
+		end
 		if props.subtitle then
 			text("Min", {
 				Name = "Subtitle",
@@ -720,12 +726,23 @@ function KitModule.new(env: Env?, options: Options?): any
 			})
 		end
 		if props.button then
-			kit.button(root, {
+			-- busyText: once tapped, the button shows it and waits (the server's answer redraws the row)
+			local spec = props.button
+			local button: Button
+			button = kit.button(root, {
 				name = "RowButton",
-				text = props.button.text,
-				variant = props.button.variant or "Secondary",
+				text = spec.text,
+				variant = spec.variant or "Secondary",
 				width = E.UDim.new(0, 96),
-				onTap = props.button.onTap,
+				onTap = if spec.onTap
+					then function()
+						if spec.busyText then
+							button.setText(spec.busyText)
+							button.setState("Disabled")
+						end
+						spec.onTap()
+					end
+					else nil,
 				order = 3,
 			})
 		elseif props.pill then

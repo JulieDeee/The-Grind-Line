@@ -10632,7 +10632,8 @@ test("preferred work: optional, about half of calls, a course first, saved, free
 	end
 	local template = fs.readFile("src/server/Data/Template.luau")
 	eq(template:find('PreferredWork = "",', 1, true) ~= nil, true, "defaults to any available work")
-	local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+	-- (P12.2 step 1: the Grind Line app has its own module)
+	local phone = fs.readFile("src/client/Controllers/GrindLineApp.luau")
 	eq(phone:find("preferredCard(body, nextOrder())", 1, true) ~= nil, true, "in the Grind Line app")
 end)
 
@@ -12264,7 +12265,7 @@ do
 	-- Apps join this list as they move onto the kit.
 	test("phone kit: tokens only, no file sets its own colours, text sizes or corners", function()
 		local fs = require("@lune/fs")
-		for _, file in { "Kit", "Nav", "Store", "Notices", "Badges" } do
+		for _, file in { "Kit", "Nav", "Store", "Notices", "Badges", "Shell", "CallHistory" } do
 			local source = fs.readFile(`src/client/Phone/{file}.luau`)
 			for line in source:gmatch("[^\n]+") do
 				local code = line:gsub("%-%-.*$", "")
@@ -12488,6 +12489,420 @@ test("pin label: its text shrinks with the HUD on phones, the rest of the pin st
 		"the label still ends with the distance"
 	)
 end)
+
+
+-- The phone's app contract and the Grind Line call history (P12.2 step 1; Level 11 fix 4) -------
+do
+	local Shell = require("../src/client/Phone/Shell")
+	local CallHistory = require("../src/client/Phone/CallHistory")
+	local Tokens = require("../src/client/Phone/Tokens")
+
+	test("phone shell: opening runs the every-open resets, hides the last app, then shows", function()
+		local log = {}
+		local shell = Shell.new()
+		shell:add({
+			id = "A",
+			show = function(route)
+				table.insert(log, `show A {#route}`)
+			end,
+			hide = function()
+				table.insert(log, "hide A")
+			end,
+			draw = function()
+				table.insert(log, "draw A")
+			end,
+		})
+		shell:add({ id = "B", draw = function() end })
+		shell:everyOpen(function(id)
+			table.insert(log, `reset {id}`)
+		end)
+		eq(shell:show("A"), true, "A opens")
+		eq(table.concat(log, ","), "reset A,show A 0", "hooks, then the app's own show")
+		table.clear(log)
+		eq(shell:draw("body"), true, "A draws")
+		eq(log[1], "draw A", "draw goes to the open app")
+		table.clear(log)
+		shell:show("B")
+		eq(table.concat(log, ","), "hide A,reset B", "the last app hides first")
+		table.clear(log)
+		-- an app with no screen yet still opens and the resets still run ("Coming soon")
+		eq(shell:show("Soon"), false, "unregistered")
+		eq(shell.open, "Soon", "open anyway")
+		eq(table.concat(log, ","), "reset Soon", "resets still run")
+		eq(shell:draw("body"), false, "nothing to draw")
+		eq(shell:back(), false, "Back goes home")
+		shell:home()
+		eq(shell.open, nil, "home")
+	end)
+
+	test("phone shell: the old app modules keep their screens, resets and Back", function()
+		local resets, backs = {}, {}
+		local module = {
+			screens = { Shopping = function() end, Inventory = function() end },
+			reset = function(id)
+				table.insert(resets, id or "?")
+			end,
+			back = function(id)
+				table.insert(backs, id)
+				return id == "Shopping"
+			end,
+		}
+		local shell = Shell.new()
+		shell:add(Shell.legacy("Shopping", module, { resetOnHide = true }))
+		shell:add(Shell.legacy("Inventory", module))
+		shell:add(Shell.legacy("Garage", { screens = { Garage = function() end }, reset = function()
+			table.insert(resets, "Garage")
+		end }, { resetOnShow = true }))
+		shell:show("Shopping")
+		eq(#resets, 0, "no reset on show unless asked")
+		eq(shell:back(), true, "Shopping's back is asked with its own id")
+		eq(backs[1], "Shopping", "its id")
+		shell:show("Inventory")
+		eq(resets[1], "Shopping", "Shopping resets when it hides")
+		eq(shell:back(), false, "Inventory at its first screen")
+		shell:show("Garage")
+		eq(resets[2], "Garage", "the Garage resets as it opens")
+		eq(shell:get("Garage") ~= nil, true, "registered")
+	end)
+
+	-- Today's opening rules, as PhoneController's openApp had them before the shell: every open
+	-- resets Shopping, Community, People, Messages and Skills(id); the Garage, Home and Wallpapers
+	-- reset only for themselves; the Grind Line marks its missed calls seen.
+	test("phone shell: opening any app resets exactly what openApp reset before", function()
+		local log = {}
+		local function mod(name, ids)
+			local screens = {}
+			for _, id in ids do
+				screens[id] = function() end
+			end
+			return {
+				screens = screens,
+				reset = function(id)
+					table.insert(log, if name == "Skills" then `Skills:{id}` else name)
+				end,
+			}
+		end
+		local shop, community, garage = mod("Shop", { "Shopping", "Inventory" }), mod("Community", { "Community" }), mod("Garage", { "Garage" })
+		local home, messages, skills = mod("Home", { "Home" }), mod("Messages", { "Messages" }), mod("Skills", { "Skills" })
+		local wallpapers = mod("Wallpapers", { "Wallpapers" })
+		local shell = Shell.new()
+		for _, id in { "Bank", "Maps", "Contacts" } do
+			shell:add({ id = id, draw = function() end })
+		end
+		shell:add({
+			id = "GrindLine",
+			show = function()
+				table.insert(log, "seen")
+			end,
+		})
+		for id in shop.screens do
+			shell:add(Shell.legacy(id, shop, { resetOnHide = true }))
+		end
+		shell:everyOpen(function()
+			shop.reset()
+		end)
+		shell:add(Shell.legacy("Community", community))
+		shell:everyOpen(function()
+			community.reset()
+		end)
+		shell:everyOpen(function()
+			table.insert(log, "People")
+		end)
+		shell:add(Shell.legacy("Garage", garage, { resetOnShow = true }))
+		shell:add(Shell.legacy("Home", home, { resetOnShow = true }))
+		shell:add(Shell.legacy("Messages", messages))
+		shell:everyOpen(function()
+			messages.reset()
+		end)
+		shell:add(Shell.legacy("Skills", skills))
+		shell:everyOpen(function(id)
+			skills.reset(id)
+		end)
+		shell:add(Shell.legacy("Wallpapers", wallpapers, { resetOnShow = true }))
+		local function before(id)
+			local out = { "Shop", "Community", "People" }
+			if id == "Garage" then
+				table.insert(out, "Garage")
+			end
+			if id == "Home" then
+				table.insert(out, "Home")
+			end
+			table.insert(out, "Messages")
+			table.insert(out, `Skills:{id}`)
+			if id == "Wallpapers" then
+				table.insert(out, "Wallpapers")
+			end
+			if id == "GrindLine" then
+				table.insert(out, "seen")
+			end
+			table.sort(out)
+			return table.concat(out, ",")
+		end
+		for _, id in
+			{ "GrindLine", "Bank", "Maps", "Contacts", "Shopping", "Inventory", "Home", "Community", "Messages", "Garage", "Skills", "Wallpapers", "Business" }
+		do
+			shell:home()
+			table.clear(log)
+			shell:show(id)
+			-- (going home from Shopping resets it too, as goHome did; that is outside this open)
+			table.sort(log)
+			eq(table.concat(log, ","), before(id), id)
+		end
+	end)
+
+	-- Recent calls, newest first, as the server sends them.
+	local function call(id, npcId, jobId, status, time, calledBack)
+		return { id = id, npcId = npcId, jobId = jobId, status = status, time = time, calledBack = calledBack }
+	end
+	local recent = {
+		call("c7", "foster", "sweep", "Missed", 700),
+		call("c6", "collins", "sweep", "Finished", 600),
+		call("c5", "foster", "sweep", "Declined", 500),
+		call("c4", "russo", "lawn", "Missed", 400, true),
+		call("c3", "collins", "sweep", "Finished", 300),
+		call("c2", "russo", "lawn", "Finished", 200),
+		call("c1", "nguyen", "route", "NotFinished", 100),
+	}
+
+	test("call history: one row per customer, newest first, with its own calls", function()
+		local customers = CallHistory.group(recent)
+		eq(#customers, 4, "four customers")
+		eq(customers[1].npcId, "foster", "newest first")
+		eq(customers[2].npcId, "collins", "then Collins")
+		eq(#customers[1].calls, 2, "Mrs. Foster called twice")
+		eq(customers[1].calls[1].id, "c7", "her calls newest first")
+		eq(customers[1].latest.id, "c7", "latest")
+		eq(#customers[2].calls, 2, "Collins twice")
+		eq(customers[4].npcId, "nguyen", "oldest last")
+	end)
+
+	test("call history: one Call back per customer, only while the newest call allows it", function()
+		local customers = CallHistory.group(recent)
+		eq(customers[1].callBack and customers[1].callBack.id, "c7", "Foster: her newest, missed")
+		eq(customers[2].callBack, nil, "Collins: his newest was done")
+		eq(customers[3].callBack, nil, "Russo: already called back")
+		-- a declined newest call can be called back too (Calls.canCallBack)
+		local declined = CallHistory.group({ call("d1", "davis", "sweep", "Declined", 10) })
+		eq(declined[1].callBack and declined[1].callBack.id, "d1", "declined")
+		eq(declined[1].needsPlayer, false, "a declined call never needs the player")
+	end)
+
+	test("call history: the Missed tab holds the missed calls still waiting", function()
+		local customers = CallHistory.group(recent)
+		local missed = CallHistory.missed(customers)
+		eq(#missed, 1, "only Mrs. Foster")
+		eq(missed[1].npcId, "foster", "Foster")
+		-- answered after the miss: no longer waiting
+		local later = CallHistory.group({
+			call("b", "wilson", "sweep", "Finished", 20),
+			call("a", "wilson", "sweep", "Missed", 10),
+		})
+		eq(later[1].needsPlayer, false, "answered since")
+		eq(#CallHistory.missed(later), 0, "none waiting")
+	end)
+
+	test("call history: a finished job shows what was actually paid, tip included", function()
+		local payments = {
+			{ amount = 45, reason = "Tip: Mr. Collins", time = 652 },
+			{ amount = 250, reason = "Job: Floor sweep", time = 650 },
+			{ amount = -80, reason = "Shop: Gloves", time = 500 },
+			{ amount = 250, reason = "Job: Floor sweep", time = 350 },
+			{ amount = 30, reason = "Tip: Mr. Russo", time = 999 }, -- far later: not this job's tip
+			{ amount = 300, reason = "Job: Lawn mowing", time = 260 },
+			{ amount = 120, reason = "Job: Parcel route (3 of 5)", time = 150 },
+		}
+		local jobs = { sweep = "Floor sweep", lawn = "Lawn mowing", route = "Parcel route" }
+		local npcs = { collins = "Mr. Collins", russo = "Mr. Russo", foster = "Mrs. Foster", nguyen = "Mr. Nguyen" }
+		local paid = CallHistory.paid(recent, payments, function(id)
+			return jobs[id]
+		end, function(id)
+			return npcs[id]
+		end)
+		eq(paid.c6, 295, "Collins' second sweep: $250 and his $45 tip")
+		eq(paid.c3, 250, "his first sweep: its own payment, no tip")
+		eq(paid.c2, 300, "Russo's lawn: the tip 739 s later isn't this job's")
+		eq(paid.c1, 120, "a part-done route: what the route paid")
+		eq(paid.c7, nil, "a missed call paid nothing")
+		-- a payment that dropped out of the last 25: nothing found, the base pay shows instead
+		local none = CallHistory.paid({ call("x", "collins", "sweep", "Finished", 5) }, {}, function(id)
+			return jobs[id]
+		end, function(id)
+			return npcs[id]
+		end)
+		eq(none.x, nil, "no payment, no amount")
+	end)
+
+	test("phone kit: a call's result pill carries a word", function()
+		for _, status in { "Finished", "NotFinished", "Missed", "Declined", "Accepted", "Ringing" } do
+			local look = Tokens.pill(CallHistory.pillFor(status) :: any)
+			assert(#look.text > 0 and look.text ~= "New", `{status} has its own word`)
+		end
+		eq(Tokens.pill("Missed").text, "Missed", "missed")
+		eq(Tokens.pill("Done").text, "Done", "done")
+	end)
+
+	-- The screen, built with the kit off Studio.
+	local roblox = require("@lune/roblox")
+	local handlers = {}
+	local env = {
+		Instance = roblox.Instance,
+		Color3 = roblox.Color3,
+		UDim = roblox.UDim,
+		UDim2 = roblox.UDim2,
+		Vector2 = roblox.Vector2,
+		Enum = roblox.Enum,
+		ColorSequence = roblox.ColorSequence,
+		connect = function(inst, event, fn)
+			handlers[inst] = handlers[inst] or {}
+			handlers[inst][event] = fn
+		end,
+	}
+	local function tap(inst)
+		local h = handlers[inst]
+		assert(h and h.Activated, `{inst.Name} isn't tappable`)
+		h.Activated()
+	end
+	local Kit = require("../src/client/Phone/Kit")
+	local look = {
+		name = function(id)
+			return ({ foster = "Mrs. Foster", collins = "Mr. Collins", russo = "Mr. Russo", nguyen = "Mr. Nguyen" })[id]
+				or id
+		end,
+		place = function(id)
+			return if id == "foster" then "Oak Ln" else nil
+		end,
+		portrait = function()
+			return nil
+		end,
+		job = function(id)
+			return ({ sweep = "Floor sweep", lawn = "Lawn mowing", route = "Parcel route" })[id] or id
+		end,
+		basePay = function()
+			return 250
+		end,
+		ago = function(s)
+			return `{s}s ago`
+		end,
+		cash = Format.cash,
+	}
+	local function rows(body, name)
+		local list = {}
+		for _, child in body:GetChildren() do
+			if child.Name == name then
+				table.insert(list, child)
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		return list
+	end
+	local function build(view, act)
+		local kit = Kit.new(env, { accent = { 61, 220, 151 } })
+		local body = roblox.Instance.new("ScrollingFrame")
+		local base = {
+			tab = 1,
+			recent = recent,
+			paid = { c6 = 295 },
+			busy = false,
+			now = 1000,
+			emptyLine = "Customers will call you here.",
+		}
+		for k, v in view do
+			base[k] = v
+		end
+		local last = CallHistory.draw(kit, body, 2, base, look, act or {
+			onTab = function() end,
+			onOpen = function() end,
+			onCallBack = function() end,
+		})
+		return body, last
+	end
+
+	test("call history screen: All lists each customer once, missed ones in red with Call back", function()
+		local opened, calledBack = nil, nil
+		local body, last = build({}, {
+			onTab = function() end,
+			onOpen = function(id)
+				opened = id
+			end,
+			onCallBack = function(id)
+				calledBack = id
+			end,
+		})
+		local list = rows(body, "Customer")
+		eq(#list, 4, "four rows")
+		assert(list[1].LayoutOrder > 2, "after what the app drew above")
+		assert(last >= list[#list].LayoutOrder, "returns the next order")
+		eq(list[1]:GetAttribute("Alert"), true, "Mrs. Foster in red")
+		eq(list[2]:GetAttribute("Alert"), nil, "Collins not")
+		local fosterButton = list[1]:FindFirstChild("RowButton")
+		assert(fosterButton, "Foster has Call back")
+		eq(list[2]:FindFirstChild("RowButton"), nil, "one Call back per customer, only where allowed")
+		local lines = list[1]:FindFirstChild("Lines")
+		local sub = lines and lines:FindFirstChild("Subtitle")
+		assert(sub and sub.Text:find("Oak Ln", 1, true) and sub.Text:find("2 calls", 1, true), "job, place, calls")
+		local collinsSub = list[2]:FindFirstChild("Lines"):FindFirstChild("Subtitle")
+		assert(collinsSub.Text:find(Format.cash(295), 1, true), "what was actually paid")
+		tap(fosterButton)
+		eq(calledBack, "c7", "calls back her newest call")
+		eq(fosterButton.Text, "Calling…", "and says so")
+		eq(fosterButton.Active, false, "once")
+		tap(list[2])
+		eq(opened, "collins", "a row opens that customer's calls")
+		local tabs = body:FindFirstChild("HistoryTabs")
+		assert(tabs and tabs:FindFirstChild("Missed (1)"), "the Missed tab counts the waiting customers")
+	end)
+
+	test("call history screen: no Call back while a call rings or a job is under way", function()
+		local body = build({ busy = true })
+		for _, row in rows(body, "Customer") do
+			eq(row:FindFirstChild("RowButton"), nil, row.Name)
+			assert(row:FindFirstChild("Trailing"), "the result pill instead")
+		end
+	end)
+
+	test("call history screen: the Missed tab, and an empty one", function()
+		local body = build({ tab = 2 })
+		eq(#rows(body, "Customer"), 1, "Mrs. Foster only")
+		local empty = build({ tab = 2, recent = { recent[2] } })
+		eq(#rows(empty, "Customer"), 0, "no rows")
+		assert(empty:FindFirstChild("Empty"), "says there are none")
+	end)
+
+	test("call history screen: one customer's calls, with the paid amount and one Call back", function()
+		local body = build({ selected = "collins" })
+		local calls = rows(body, "Call")
+		eq(#calls, 2, "his two calls")
+		eq(calls[1]:FindFirstChild("Value").Text, Format.cash(295), "the newest: actually paid")
+		eq(calls[2]:FindFirstChild("Value").Text, Format.cash(250), "no payment found: the base pay")
+		eq(body:FindFirstChild("CallBack"), nil, "nothing to call back")
+		local foster = build({ selected = "foster" })
+		assert(foster:FindFirstChild("CallBack"), "Foster's Call back at the top")
+		eq(#rows(foster, "Call"), 2, "her two calls")
+		-- a customer whose calls all dropped out of the last 20 falls back to the list
+		local gone = build({ selected = "nobody" })
+		eq(#rows(gone, "Customer"), 4, "the list")
+	end)
+
+	test("phone: the Grind Line app names no district and PhoneController asks the shell", function()
+		local fs = require("@lune/fs")
+		local app = fs.readFile("src/client/Controllers/GrindLineApp.luau")
+		assert(not app:find("Maplewood", 1, true), "no district name in the app")
+		local phone = fs.readFile("src/client/Controllers/PhoneController.luau")
+		assert(not phone:find("GrindLine = function(body)", 1, true), "the Grind Line moved out")
+		assert(phone:find("shell:show(id)", 1, true), "openApp asks the shell")
+		assert(phone:find("if shell:back() then", 1, true), "Back asks the shell")
+		assert(not phone:find("ShopApps.back(state.appId)", 1, true), "no Back by app name")
+		assert(not phone:find("ui.heldToast", 1, true), "notices go through the queue")
+		assert(phone:find("holdToasts(true)", 1, true) and phone:find("holdToasts(false)", 1, true), "held through calls")
+		-- (T&L's review) a notice put away by a call comes back after it, but the player's own
+		-- (already seen) doesn't show twice
+		local hold = phone:match("local function holdToasts%(held: boolean%)(.-)\nend\n") or ""
+		assert(hold:find("if not ui.toastNow then\n\t\t\t\tnotices:push({ text = ui.toastText.Text })", 1, true), "own notices aren't put back")
+		assert(phone:find("ui.toastNow = notice.now == true", 1, true), "the showing notice remembers whose it is")
+	end)
+end
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
