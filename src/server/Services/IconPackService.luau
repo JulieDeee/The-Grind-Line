@@ -6,7 +6,8 @@
 --   * "Buy" a Cash pack: the checks, the payment, the ownership and the Wallet entry happen in one
 --     PlayerDataService.update, so it lands whole or not at all; a second tap finds it owned. It
 --     isn't put on the phone: the player taps Use.
---   * "Buy" a Robux pack: if the player doesn't own it, the server asks Roblox to show the pack's
+--   * "Buy" a Robux pack (only once Config/IconPacks.ROBUX_ON_SALE is on: off until Julie approves
+--     purchase testing): if the player doesn't own it, the server asks Roblox to show the pack's
 --     developer product. Roblox's receipt goes to WallpaperService's receipt handler (the game's
 --     only one), which hands a pack's receipt to IconPackService.grantReceipt.
 -- Saved in the player's save (Template.IconPacks), never as Player attributes.
@@ -107,7 +108,8 @@ function IconPackService.buy(player: Player, id: unknown): Result
 			return { ok = false, message = refusal(PackSave.REASONS.Owned, p, data) }
 		end
 		local productId = p.productId
-		if not productId then
+		-- (Julie, 2026-12-20) no Roblox purchase window until she approves purchase testing
+		if not productId or not IconPacks.ROBUX_ON_SALE then
 			return { ok = false, message = "This icon pack is coming soon" }
 		end
 		local ok = pcall(function()

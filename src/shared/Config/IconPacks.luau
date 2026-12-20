@@ -42,6 +42,13 @@ IconPacks.DEFAULT = "Standard"
 -- What a purchase is called in the Wallet.
 IconPacks.PURCHASE_LABEL = "Icon Pack Purchase"
 
+-- Robux packs are OFF SALE until Julie approves purchase testing (2026-12-20: "Purchases must
+-- remain disabled until the required purchase testing is completed and approved."). While false,
+-- Buy on a Robux pack opens no Roblox purchase window, even when its developer product exists: it
+-- says the pack is coming soon. A receipt that arrives anyway is still granted by the shared
+-- receipt handler, so a paid purchase is never lost. Free and game-cash packs aren't affected.
+IconPacks.ROBUX_ON_SALE = false
+
 -- The apps a pack draws, in the order the shop shows them (Config/Apps ids; Bank is the Wallet).
 IconPacks.APPS = {
 	"GrindLine",
@@ -57,9 +64,9 @@ IconPacks.APPS = {
 	"Skills",
 }
 
--- Each Robux pack's developer product, made in Creator Hub at the pack's price in the place switch
--- to The Grind Line (Executive Development confirms each with Julie first). A Robux pack with no
--- product here can't be bought yet: the shop shows it, and Buy says it's coming soon.
+-- Each Robux pack's developer product, made in The Grind Line's experience at the pack's price
+-- (Julie approves each first). A Robux pack with no product here can't be bought: the shop shows
+-- it, and Buy says it's coming soon. (Buying also waits for ROBUX_ON_SALE.)
 local PRODUCTS: { [string]: number } = {}
 
 local function pack(id: string, name: string, kind: Kind, price: number, icons: { [string]: number }): Pack

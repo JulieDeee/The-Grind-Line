@@ -30,6 +30,36 @@ Shopping opens there.
   has passed the checks.
 - Robux purchases wait for Julie's purchase-test decision (approval request E).
 
+## The second 10 packs (Julie, 2026-12-20)
+
+Julie added 10 more collections to `assets/Icon Packs/` with her proposed prices. She wants more free
+and game-cash packs, so players personalize their phones early.
+
+| Pack | Price |
+|---|---|
+| Comic Rush | Free |
+| Matcha Mood | Free |
+| Sunset Boulevard | $300 game cash |
+| Arctic Frost | $400 game cash |
+| Heavy Duty | $500 game cash |
+| Blueprint | $500 game cash |
+| Holo Wave | 10 Robux |
+| Moonlight Club | 10 Robux |
+| Heritage Club | 15 Robux |
+| Emerald Empire | 20 Robux |
+
+- With them, the shop has Standard and 5 free packs, 9 for game cash and 9 for Robux.
+- **Sliced (2026-12-20)** with `tools/iconpacks/Slice-IconPacks.ps1`, in the same sheet layout. The
+  Moonlight Club sheet's file is named `monlightclub_grindline.png`; the pack's id is `MoonlightClub`.
+- **Checked (2026-12-20):** every icon, and at full size the 10 cars and the 10 wallet cards. There
+  are no words, numbers, logos, badges or faces.
+  - Some cars have a luxury or truck look (Emerald Empire, Heritage Club, Heavy Duty, Blueprint), but
+    none carries a maker's badge, lettering or mascot. Their emblems are the pack's own: a gem, a
+    crescent moon, or an abstract gold ornament (Heritage Club). That's the same rule the first 13
+    passed.
+- **Not uploaded yet.** Their four Robux developer products wait for Julie's go-ahead: her approval
+  of 2026-12-20 covered the first five only.
+
 ## What a pack is
 
 - A full set of the phone's **11 app icons** in one style.
@@ -101,6 +131,44 @@ The image ids, by pack (`rbxassetid://` + the number):
 - **Midnight Carbon** (`MidnightCarbon`): Grind Line 105730654865421, Wallet 76582562756100, Maps 135986014437808, Contacts 126683889969137, Shopping 127824882881122, Inventory 86227196595842, Home 104411798465269, Community 79895338953361, Messages 91347818636098, Garage 134888238717721, Skills 100340917512082
 - **Rose Gold Society** (`RoseGoldSociety`; files `ChampagneSociety`): Grind Line 117700983106988, Wallet 91130805362403, Maps 133123237620877, Contacts 133805887608549, Shopping 113501284903440, Inventory 72570658773711, Home 111171220567633, Community 104687749066062, Messages 103999305940420, Garage 78207106837700, Skills 104380569179012
 - **Royal Prestige** (`RoyalPrestige`): Grind Line 97550825930452, Wallet 96375438664147, Maps 126602170260396, Contacts 79802375370153, Shopping 105525415158535, Inventory 115962502874880, Home 135117206816143, Community 81193232061724, Messages 75792268945171, Garage 92015730586502, Skills 115017705475468
+
+Standard's own icons (Julie approved them on 2026-12-18) were uploaded in slot 12l on 2026-12-20, all
+approved by moderation. They go into Config/IconPacks with step 2, and the test that checks the list
+above will then check them too:
+
+| App | Image id |
+|---|---|
+| Grind Line | 136981978853556 |
+| Wallet | 102217446772101 |
+| Maps | 90923495367236 |
+| Contacts | 97408585288429 |
+| Shopping | 94911313841092 |
+| Inventory | 116458525510924 |
+| Home | 121043484350385 |
+| Community | 136460172666528 |
+| Messages | 92368208224827 |
+| Garage | 133183515732881 |
+| Skills | 95496196884562 |
+
+## The five Robux developer products (Julie approved them on 2026-12-20)
+
+- **Not made yet.** In slot 12l, Open Cloud could only reach the experience open in Studio (Grind
+  Line Test). The Grind Line answered 403 "Resources not authorized", and no permission was changed.
+  Julie makes them in Creator Hub, in The Grind Line's experience, like the wallpapers.
+
+| Product name | Price | Description | Picture |
+|---|---|---|---|
+| Neon Nights icon pack | 10 Robux | Phone app icons for The Grind Line. | `assets\Icon Packs\sliced\NeonNights\NeonNights_GrindLine.png` |
+| Cosmic Dreams icon pack | 10 Robux | Phone app icons for The Grind Line. | `assets\Icon Packs\sliced\CosmicDreams\CosmicDreams_GrindLine.png` |
+| Midnight Carbon icon pack | 10 Robux | Phone app icons for The Grind Line. | `assets\Icon Packs\sliced\MidnightCarbon\MidnightCarbon_GrindLine.png` |
+| Rose Gold Society icon pack | 15 Robux | Phone app icons for The Grind Line. | `assets\Icon Packs\sliced\ChampagneSociety\ChampagneSociety_GrindLine.png` |
+| Royal Prestige icon pack | 20 Robux | Phone app icons for The Grind Line. | `assets\Icon Packs\sliced\RoyalPrestige\RoyalPrestige_GrindLine.png` |
+
+- **Recommended: make them off sale** ("Item for sale" off) at their prices. Developer products can't
+  be deleted, and Julie wants purchases disabled until purchase testing is approved. The game's own
+  switch is off as well: `Config/IconPacks.ROBUX_ON_SALE = false` means Buy on a Robux pack opens no
+  Roblox window, whatever products exist. When Julie approves purchase testing, both go on.
+- Each product's id goes into `PRODUCTS` in `Config/IconPacks`, with its own Studio turn and test run.
 
 ## The files to make for each pack
 

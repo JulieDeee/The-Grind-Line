@@ -11744,6 +11744,14 @@ test("icon packs: the shared receipt handler, the service, and no Player attribu
 	eq(upd ~= nil and paid ~= nil and logged ~= nil and closed ~= nil, true, "found")
 	eq(upd < paid and paid < logged and logged < closed, true, "all in one update")
 	eq(buy:find('return { ok = false, message = "This icon pack is coming soon" }', 1, true) ~= nil, true, "no product yet: no prompt")
+	-- (Julie, 2026-12-20) Robux packs stay off sale until she approves purchase testing: no
+	-- purchase window can open, whatever products exist
+	eq(IconPacks.ROBUX_ON_SALE, false, "Robux packs are off sale")
+	local gate = buy:find("if not productId or not IconPacks.ROBUX_ON_SALE then", 1, true)
+	local prompt = buy:find("MarketplaceService:PromptProductPurchase(player, productId)", 1, true)
+	eq(gate ~= nil and prompt ~= nil and gate < prompt, true, "the off-sale check comes before the only prompt")
+	local _, prompts = svc:gsub("PromptProductPurchase", "")
+	eq(prompts, 1, "one prompt in the service")
 	eq(svc:find('WallpaperSave.forTable("IconPacks", { useOnBuy = false })', 1, true) ~= nil, true, "the wallpapers' rules")
 	-- nothing as Player attributes (Roblox: 1,024 bytes per instance, 50 characters a string)
 	for _, path in { "src/server/Services/IconPackService.luau", "src/shared/Config/IconPacks.luau", "src/server/Data/WallpaperSave.luau" } do

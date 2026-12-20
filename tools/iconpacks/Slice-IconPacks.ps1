@@ -159,6 +159,11 @@ $names = @{
 	"pixeloverdrive" = "PixelOverdrive"; "turbox" = "TurboX"; "neonnights" = "NeonNights"
 	"cosmicdreams" = "CosmicDreams"; "midnightcarbon" = "MidnightCarbon"
 	"champagnesociety" = "ChampagneSociety"; "royalprestige" = "RoyalPrestige"
+	# the second set of 10 (Julie, 2026-12-20); "monlightclub" is the Moonlight Club sheet's file name
+	"holowave" = "HoloWave"; "comicrush" = "ComicRush"; "emeraldempire" = "EmeraldEmpire"
+	"arcticfrost" = "ArcticFrost"; "matchamood" = "MatchaMood"; "heavyduty" = "HeavyDuty"
+	"heritageclub" = "HeritageClub"; "sunsetboulevard" = "SunsetBoulevard"; "monlightclub" = "MoonlightClub"
+	"blueprint" = "Blueprint"
 }
 $src = (Resolve-Path $Source).Path
 New-Item -ItemType Directory -Force $Out | Out-Null
