@@ -254,7 +254,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 
 **"Before" is version 94** ([call-sim/RESULTS_V94.md](call-sim/RESULTS_V94.md)). **"After" is Gameplay's slot 9, 4bce8cb** (L1 and L2, on main and in Studio; [call-sim/RESULTS_4BCE8CB.md](call-sim/RESULTS_4BCE8CB.md)), and **Gameplay's fix for QA's R11 and FC3 findings, 8c9c71a**. The fix is on the branch `gameplay/level11-r11-fc3`, not on main or in Studio yet ([call-sim/RESULTS_8C9C71A.md](call-sim/RESULTS_8C9C71A.md)). All three come from the same simulator with the same seeds. Each results file's section 5 checks every requirement in section 3A.
 
-**Version 94 passes 8 of 18, 4bce8cb 16 of 18, and the fix 18 of 18.** R11p, the balance with a course or Preferred Work, waits for Julie's decision on all three.
+**Version 94 passes 8 of 18, 4bce8cb 16 of 18, and the fix 18 of 18.** With a course or Preferred Work, Julie decided the customers who do that work may call more (below).
 
 | # | Version 94 | 4bce8cb | 8c9c71a (the fix) |
 |---|---|---|---|
@@ -268,8 +268,8 @@ CallService never reads where the player is. With the same random numbers, 200 c
 | R8 location | ✅ identical | ✅ identical | ✅ identical |
 | R9 new to Westbridge | ❌ first call at 13 min | ✅ first call at 1 min, everyone met by 26 | ✅ the same |
 | R10 clean runs | ✅ | ✅ | ✅ |
-| R11 customer balance, in the pick | ❌ 5.45× over a session (no balance) | ❌ up to 3.96× in a pick | ✅ 2.00× at most, in 649 picks |
-| R11p with a course or Preferred Work | ⏳ 5.63× | ⏳ 6.67× | ⏳ 6.75× |
+| R11 customer balance, in the pick | ❌ 5.45× over a session (no balance) | ❌ up to 3.96× in a pick | ✅ 2.00× at most, in 549 picks |
+| With a course or Preferred Work (shown only; R6 judges it) | 5.63× | 6.67× | 6.75× |
 | 3 in 10 | ❌ 45%, 29% | ✅ 96%, 96% | ✅ 95%, 94% |
 | R12 every customer calls | ❌ 69%, 50% | ✅ 100%, 100% | ✅ 100%, 100% |
 | FC1 the documents run first | ❌ 6–7% | ✅ 100% | ✅ 100% |
@@ -299,11 +299,14 @@ CallService never reads where the player is. With the same random numbers, 200 c
    - **The fix:** `Calls.firstCallHeld` keeps it out of the offers between its two rings; her lawn job stays in.
    - **Measured:** back as the third call in 100% of runs.
 
-**R11p, for Julie (through Executive Development):** with Preferred Work Landscaping (P9), Mr. Collins has 6.75× Maplewood's average over a session. The focus hands half the calls to landscaping jobs, and he and Mrs. Foster have most of Maplewood's. The balance holds in each pick, but among the few customers with those jobs. Does the balance hold with Preferred Work or a course on, or may the customers with that work call more? Nothing else waits on it.
+**With Preferred Work or a course: Julie's decision, 2026-12-20, "Yes, call more"** ([LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md](../world/LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md), d758ff5):
+- The customers who do that work may call more than twice their district's average. With Preferred Work Landscaping (P9), Mr. Collins has 6.75× Maplewood's average over a session, because half the calls go to landscaping jobs.
+- R11 therefore counts only the profiles without a course or Preferred Work.
+- The course and Preferred Work profiles (P8, P9) are judged by R6 instead: 40–60% of their calls for the skill (48% and 50% on the fix).
 
 **QA's changes to the checks:**
 - **R7:** 1,000 calls measure a share to about ±1.5 points, so the difference between two profiles to about ±2, which is too coarse for a 3-point limit. R7 now runs its four profiles again at 4,000 calls each.
-- **R11:** it now reads the balance in the pick itself, as Gameplay suggested: every 20th pick of every profile, swept exactly. Over a 1,000-call session, the share of a customer among 16 is too coarse for 2×.
+- **R11:** it now reads the balance in the pick itself, as Gameplay suggested: every 20th pick of every profile without a course or Preferred Work, swept exactly. Over a 1,000-call session, the share of a customer among 16 is too coarse for 2×.
 
 **What the simulator covers for the new rules:**
 - Gameplay's pick is to be one function in Config/Calls, called by CallService with the session's memory passed in. The simulator runs CallService as it is, so the pick runs as written. Anything new it needs from the save or the server goes into the stand-ins (`tools/call-sim/harness.luau`) first.
@@ -337,8 +340,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 | R8 | Location | Julie kept it out: the "where the player stands" check reads "identical" |
 | R9 | New to Westbridge | A player who has just reached Level 11 (S1) meets all 7 customers within 35 minutes on average, and gets a first Westbridge call within 10 |
 | R10 | Clean runs | No warnings from the game's code, and QA's reasons agree with `offersFor` |
-| R11 | Customer balance | No customer above **twice their district's average** (approved, L1), read in the pick itself: every 20th pick of every 1,000-call profile is swept exactly (its one random roll bisected), against the average of the district's customers with a chance in that pick. No sampling. On a commit without `Calls.pickCall` (version 94), the share over each 1,000-call profile without a course or Preferred Work, up to 2.2× |
-| R11p | The balance with a course or Preferred Work | **Julie's decision:** with a course or Preferred Work the skill's customers call more over a session, because half the calls go to that skill's jobs. If Julie decides the balance holds there too: no customer above 2.2× their district's average over P8's and P9's sessions. Until she decides it's shown as waiting and left out of the count |
+| R11 | Customer balance | No customer above **twice their district's average** (approved, L1), read in the pick itself: every 20th pick of every 1,000-call profile without a course or Preferred Work is swept exactly (its one random roll bisected), against the average of the district's customers with a chance in that pick. No sampling. On a commit without `Calls.pickCall` (version 94), the share over each 1,000-call profile without a course or Preferred Work, up to 2.2×. With a course or Preferred Work on, the customers who do that work may call more (Julie, 2026-12-20): R6 judges P8 and P9 |
 | 3 in 10 | Calls close together | No customer more than 3 times in any 10 calls in a row, in at least 9 sessions of 10 (S1, S5). QA's check of what the balance gives |
 | R12 | Every customer calls | Every Level 11 Westbridge customer calls, in at least 9 sessions of 10 (S1, S5) |
 | FC1 | The first call (L2) | The first call after Mrs. Bennett's introduction is her documents run, in every run: for a player new to Level 11 (FC-A) and a save like Julie's (FC-E, FC-F) |

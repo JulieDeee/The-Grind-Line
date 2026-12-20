@@ -716,7 +716,7 @@ for _, p in PROFILES do
 	local o = table.clone(p)
 	o.seed = 1000 + #detail
 	o.calls = CALLS
-	PROBE.on, PROBE.key = true, p.key
+	PROBE.on, PROBE.key = p.course == nil and p.preferred == nil, p.key -- R11: Julie's balance without a course or Preferred Work
 	PROBE.every = if QUICK then 50 else 20
 	local r = run(o)
 	PROBE.on = false
@@ -1229,7 +1229,7 @@ do
 	local SAMPLING = 1.1 -- 1,000 calls measure a chance to within about 10%
 	out("## 5. The requirements, checked")
 	out()
-	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. The balance (R11) is read in the pick itself: every {PROBE.every}th pick of every profile is swept exactly, so no sampling. A share over a session is measured, so where it's compared with the balance (R11p, and R11 on a commit without Calls.pickCall) 10% is allowed for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
+	out(`Julie's approved figures (L1, L2): Westbridge {TARGET}% of calls at Levels 11–12; no customer above twice their district's average; the documents run first. The balance (R11) is read in the pick itself: every {PROBE.every}th pick of every profile without a course or Preferred Work is swept exactly, so no sampling (with either on, Julie decided the customers who do that work may call more, 2026-12-20; R6 judges those profiles). On a commit without Calls.pickCall, R11 compares the share over each session, allowing 10% for sampling (up to {BALANCE * SAMPLING}× the district's average).`)
 	out()
 	local rows = {}
 	-- `waits`: who decides whether it applies ("Julie"): not passing, it's shown as their decision
@@ -1411,10 +1411,12 @@ do
 		end
 		check("R10", "No warnings from the game's code; QA's reasons agree with offersFor", n == 0 and CHECK.agree == true, `{n} warnings; reasons agree: {if CHECK.agree then "yes" else "no"}`)
 	end
-	-- R11: Julie's balance. Where the commit has Calls.pickCall it's read in the pick itself (exact,
-	-- every PROBE.every-th pick of every profile). Over a session it's sampling: Maplewood's 16
-	-- customers share about 300 of 1,000 calls. R11p: with a course or Preferred Work the skill's
-	-- customers call more over a session; whether the balance holds there too is Julie's decision.
+	-- R11: Julie's balance, in the profiles without a course or Preferred Work. Where the commit has
+	-- Calls.pickCall it's read in the pick itself (exact, every PROBE.every-th pick of those
+	-- profiles). Over a session it's sampling: Maplewood's 16 customers share about 300 of 1,000
+	-- calls. With a course or Preferred Work (P8, P9), Julie decided (2026-12-20, "Yes, call more")
+	-- that the customers who do that work may call more: R6's 40-60% judges those profiles, and
+	-- their highest share is only shown here.
 	do
 		local plainWorst, plainWhere, focusWorst, focusWhere = 0, "", 0, ""
 		for _, d in detail do
@@ -1439,18 +1441,24 @@ do
 				end
 			end
 		end
+		local focusNote = string.format(
+			"with a course or Preferred Work (judged by R6, Julie's decision) %.2f× (%s)",
+			focusWorst,
+			focusWhere
+		)
 		if PROBE.picks > 0 then
 			check(
 				"R11",
-				`No customer above twice their district's average, in the pick itself (every {PROBE.every}th pick of every profile, swept exactly)`,
+				`No customer above twice their district's average, in the pick itself (every {PROBE.every}th pick of every profile without a course or Preferred Work, swept exactly)`,
 				PROBE.worst <= BALANCE + 0.01,
 				string.format(
-					`highest %.2f× (%s), in %d picks; over {CALLS}-call sessions without a course or Preferred Work %.2f× (%s), sampling`,
+					`highest %.2f× (%s), in %d picks; over {CALLS}-call sessions %.2f× (%s), sampling; %s`,
 					PROBE.worst,
 					PROBE.where,
 					PROBE.picks,
 					plainWorst,
-					plainWhere
+					plainWhere,
+					focusNote
 				)
 			)
 		else
@@ -1458,16 +1466,9 @@ do
 				"R11",
 				`No customer above twice their district's average (no Calls.pickCall in this commit: over {CALLS}-call sessions without a course or Preferred Work, at most {BALANCE * SAMPLING}×)`,
 				plainWorst <= BALANCE * SAMPLING,
-				string.format("highest %.2f× (%s)", plainWorst, plainWhere)
+				string.format("highest %.2f× (%s); %s", plainWorst, plainWhere, focusNote)
 			)
 		end
-		check(
-			"R11p",
-			`With a course or Preferred Work (P8, P9), no customer above twice their district's average over a session (at most {BALANCE * SAMPLING}×), if Julie decides the balance holds there`,
-			focusWorst <= BALANCE * SAMPLING,
-			string.format("highest %.2f× (%s)", focusWorst, focusWhere),
-			"Julie"
-		)
 	end
 	-- R12: every Westbridge customer calls, in 9 of 10 sessions (S1 and S5)
 	do
