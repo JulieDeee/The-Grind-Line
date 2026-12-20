@@ -711,6 +711,17 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The Level 11 playtest fixes, saved as version 97 for Julie's publication (Executive Development, 2026-12-20).** Version 96 was a checkpoint before the place switch for the product prices, not for publication.
+- **In it:**
+  - T&L's driving readout, moved and shortened;
+  - Junction's staff entrance and the Commerce Park sidewalk and bike lane (World);
+  - the call rules: the 30/70 split, rotation, the customer balance, and Mrs. Bennett's documents run as the first Level 11 call, back as the third call after a decline (Gameplay; QA 18 of 18);
+  - the phone fixes: the local clock, numbered badges, Mr. Sawyer's place line, wrapped instructions, the pin label (UI/UX & Phone);
+  - the Robux wallpapers at 10 Robux, matching the 27 products Julie allowed to change.
+- **Her decisions recorded:** icon pack prices (13 packs, from Level 1), the wallpapers at 10 Robux, and "Yes, call more" for Preferred Work and courses (R11p).
+- **Studio = disk** before saving, except the known holds: T&L's DrivingService `rides()`, World's markers and Sawyer's route link (slot 12b).
+- **Next:** Julie publishes version 97. Then World's entrance markers (12b), UI/UX & Phone's icon uploads (12a), and Wave A.
+
 **Julie's Level 11 phone playtest (version 94, 2026-12-19, late): too little Westbridge, a Level 11 acceptance issue.**
 - **What she found:** about 50 calls, about 41 from Maplewood and 9 from Westbridge. The 9 were only 4 different jobs (Junction's sweep 3, Sawyer's yard cleanup 3, Harvest Foods' windows 2, the Travel Center's wash 1). She expected about 180 Level 11 jobs.
 - **Already known from the documents:** only 8 Level 11 Westbridge jobs are built. The 151 new assignments in [WESTBRIDGE_LEVEL11_ASSIGNMENTS.md](../gameplay/WESTBRIDGE_LEVEL11_ASSIGNMENTS.md) are the expansion inventory, and nothing in it is built yet. Gameplay confirms this against the code.
