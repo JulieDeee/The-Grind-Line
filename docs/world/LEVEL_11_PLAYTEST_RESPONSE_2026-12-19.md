@@ -31,6 +31,8 @@ agreed to the new phone design."**
   - **Decided (2026-12-20): the Robux wallpapers go to 10 Robux** ("Change to 10"), all 27 of them, in UI/UX & Phone's window (slot 11).
 - Her answer to question 2: "there is no one else playing but myself". Her save is the one suspect
   left for Mrs. Bennett's silence. Question 1, the Messages check, is still open.
+- **The balance with Preferred Work or a course (R11p), decided 2026-12-20: "Yes, call more".** With Preferred Work or a course on, the customers who do that work may call more than twice their district's average (with Preferred Work Landscaping, Mr. Collins about 6.75×). With neither on, the twice-the-average limit in L1 stays.
+
 ## 1. How many Level 11 Westbridge jobs are playable: 8
 
 - **The 8 jobs:** 7 customers at 7 businesses, one job each, except Mrs. Bennett, who has two (the
