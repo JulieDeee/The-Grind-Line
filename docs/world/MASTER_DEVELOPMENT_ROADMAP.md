@@ -723,6 +723,12 @@ the office windows (they're architecture).
 - **Her 9 screenshots:** captures/level-11-playtest-2026-12-19/ (kept out of git).
 - **Her limits:** no changes to XP, pay, customer availability, unlock requirements or the save format to compensate; no publication without her approval.
 - **Next:** one consolidated response for her from Executive Development.
+- **Julie's further notes (2026-12-19, late):**
+  - **Her decision:** "The first call to get for level 11 should be a courier job from the community center to the town hall", "a friendly introduction to WestBridge". The job exists: Mrs. Bennett's Town Hall Documents (the Community Center's lobby to Town Hall, Level 11, $250, 100 XP). Gameplay proposes how it becomes the first call; pay, XP and the unlock stay.
+  - **Navigation (Gameplay):** a straight yellow line instead of the dots at times (screenshots 01, 05, 08), and at Junction the guide stopped at the building, so she had to find the sweep inside herself.
+  - **World:** the sidewalk and bike lane in front of the Commerce Park sign are missing.
+  - **She asked when the phone's new look goes in:** UI/UX & Phone reports what's built, what's left and what needs her.
+  - **Her verdict:** "i will say that i loved it. I was excited when i got the new call."
 
 **Levels 11 and 12 for Grind Line Test (Gameplay's slot 7, 2026-12-19, late; 30e9c90 and 3cc718e): saved as version 94. Julie published version 94 to Grind Line Test (2026-12-19, late) and is playing Levels 11 and 12 to look for issues.**
 - **Julie's decisions:** publish Levels 11 and 12 so she can play them and look for issues; no Level 12 test start ("you can leave it at the 3000 xp i want to test it how others will see it / play it").
