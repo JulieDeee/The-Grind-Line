@@ -141,7 +141,8 @@ Each entry carries what it needs and nothing more:
 - **decoration place:** the studio's fields (id, kind, x, z, height, faceX, faceZ);
 - **kept clear:** a rectangle inside every door, 4 deep and the door's width plus 0.5 on each side
   (4 × 4 for a 3-wide door, 4.5 × 4 for 3.5, 5 × 4 for a 4-wide front door), or the room's whole
-  width where it's narrower, as in TH-1's WC. Also the walkways: at least 3 wide, 3.5 on the way
+  width where it's narrower. A door that opens out (TH-1's WC) needs only 1.8 clear in front of
+  what faces it. Also the walkways: at least 3 wide, 3.5 on the way
   from one door of a room to another (as wide as Julie's widest inside door), and 2 beside a bed.
   No spot or set overlaps one. Furniture never collides, so nobody can get stuck. These are for
   the look of the room and for the camera, and the avatar test in section 6 has the last word.
@@ -325,10 +326,12 @@ section 4).
 
 ## 5. Which furniture fits which rooms
 
-The plans are Residential's of the evening of 2026-12-19, none yet built in Studio:
-- TH-1 at 19 × 32, approved by Julie subject to the measured prototype;
+The plans are Residential's of the evening of 2026-12-19, with Julie's scale review of 2026-12-20
+for TH-1 and AP-1 (wider doors and stairs, measured in Studio next):
+- TH-1 at 19 × 32, approved by Julie subject to the measured prototype; its front rooms are now
+  17 × 11.8;
 - SH-1 at 32 × 26, proposed and waiting for Julie;
-- the flats as refined.
+- the flats as refined, AP-1's Bedroom 2 now 12.4 wide.
 
 The sizes are measured again once each shell is built. The 36 pieces are at the studio's sizes
 (HOME_CATALOG.md): the double beds are up to 8.2 × 11.5 and the rug 12 × 11. "Fits" means at full
@@ -339,10 +342,10 @@ as the studio's does.
 
 | Room (size) | Sofa | TV | Coffee table | Armchair | Side table, floor lamp | Bookshelf | Dining | Double bed | Rug |
 |---|---|---|---|---|---|---|---|---|---|
-| **TH-1** Living (17 × 13) | ✓ | ✓ | ✓ | ✓ a | ~ a | ~ a | — | — | ~ 0.9 size |
+| **TH-1** Living (17 × 11.8) | ✓ a | ✓ a | ~ a | ✗ a | ✓ a | ~ a | — | — | ~ 0.85 size |
 | TH-1 Kitchen, with dining (17 × 8.8) | — | — | — | — | — | — | ✓ b, for two | — | — |
-| TH-1 Bedroom2 (17 × 13) | — | — | — | ✗ c | ✓ | ✓ c | — | ✓ c | ✓ |
-| TH-1 Bedroom1, with the en-suite (17 × 13) | — | — | — | ✗ c | ✓ c | ~ c | — | ✓ c | ~ 0.9 size |
+| TH-1 Bedroom2 (17 × 11.8) | — | — | — | ✗ c | ✓ c | ✓ c | — | ✓ c | ✓ |
+| TH-1 Bedroom1, with the en-suite (17 × 11.8) | — | — | — | ✗ c | ✗ c | ✗ c | — | ✓ c | ~ 0.9 size |
 | TH-1 Bedroom3, with study (17 × 8.8) | — | — | — | ~ d | ~ d | ~ d | — | ✗ d | ~ |
 | **SH-1** Living (11 × 12) | ✓ e | ✓ e | ✓ e | ✗ e | ✓ e | ✗ e | — | — | ~ 0.9 size |
 | SH-1 Kitchen and dining (11 × 11.6) | — | — | — | — | — | — | ✓ e, for four | — | — |
@@ -351,25 +354,39 @@ as the studio's does.
 | SH-1 Study (11 × 9) | — | — | — | ✓ | ✓ | ✓ | — | ✗ d | ~ |
 | **AP-1, AP-2** Living, kitchen, dining (35 × 14.6, 34 × 15.6) | ✓ i | ✓ i | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
 | AP Bedroom1 (13 × 20, 13 × 24) | — | — | — | ✓ | ✓ | ✓ | — | ✓ j | ✓ |
-| AP Bedroom2 (13 × 14.2, 12 × 18.2) | — | — | — | ✓ | ✓ | ✓ | — | ✓ j | ✓ |
+| AP Bedroom2 (12.4 × 14.2, 12 × 18.2) | — | — | — | ✓ | ✓ | ✓ | — | ✓ j | ✓ |
 | **Studio** (26 × 33) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-- **a.** TH-1's sofa stands under the front window, facing the TV on the stair partition, with the
-  coffee table between them (lz 7.8–10.8). The walk from the front door to the hall runs down the
-  left side (lx 1–5). The armchair fits beside that walk, next to the coffee table (point 21). The
-  party wall beside the coffee table takes the bookshelf or a side table or floor lamp, not both.
-  The rug lies at 0.9 size, clear of the front door's area.
+- **a.** TH-1's living room at 11.8 deep (Julie's scale review):
+  - Sofa at lx 7.4–18 × lz 1.0–6.2, under the front window, facing the TV.
+  - Coffee table at lx 10.2–15.2 × lz 7.2–10.2.
+  - TV on the stair partition, at lx 8.7–16.7 × lz 10.7–12.8.
+  - Side table or floor lamp at the sofa's left end, beside the walk: lx 5.0–7.6 × lz 6.2–8.8.
+  - Bookshelf, if wanted, on the party wall between the sofa and the TV: lx 16.4–18 × lz 6.3–10.7.
+  - The way from the front door to the hall runs down the left side, lx 1–5.
+  - The rug lies at about 0.85 size under the table, clear of both door areas.
+  - There's no room left for the armchair.
+  - The row is tight. With the real pieces there's 1.1 to 1.4 between the sofa and the table (the
+    studio has 2.9), and 0.5 to 0.9 from the table to the TV. The avatar test (section 6) decides.
+    If a seated avatar's feet reach into the table, the table leaves the row: turned along the room
+    at lx 5.5–8.5 × lz 6.3–11.3, in place of the side table. That leaves 4.5 between the sofa and
+    the TV.
+  - The sofa needs the front door's area to end at lx 7.4. The front door, now 4.2 wide at
+    lx 3.0–7.2, would reach 7.7, so it moves 0.3 left (lx 2.7–6.9).
 - **b.** TH-1's table for two goes at the kitchen's right end, by the stair partition (lx 12.6–17.6,
   lz 22.7–26.9). That keeps it clear of the back door's area. The way from the hall to the back
   door passes 4.0 clear between the run's end and the table. Along the kitchen run it would leave
   too little room: the catalog's tables are 3.1 to 3.8 deep with their chairs.
 - **c.** In Bedroom2 the bed lies along the front wall with its headboard on the party wall,
-  leaving 4.3 to the door wall; the bookshelf on the stair wall still leaves 2.7 beside the bed.
-  In the main bedroom the en-suite takes the front-left corner, so the bed's headboard is on the
-  stair wall, the bed against the party wall, with a 2.0 walk beside it (lx 7.8–9.8). Its spot is
-  exactly the longest bed (8.2 × 11.5). A side table or floor lamp goes in the corner by the
-  en-suite's door; the bookshelf fits on the stair wall only tightly. Neither room takes the
-  armchair beside the bed.
+  leaving 3.1 to the door wall. The door (lx 1.4–5.0) opens onto that walk (point 11). A side
+  table goes beside the headboard at the walk's end (lx 15.4–18). The bookshelf moves from the
+  stair wall, where it would leave only 1.5 beside the bed, to the left wall at the bed's foot
+  (lx 1–2.6 × lz 2–6.4), leaving 2.7 at the foot. In the main bedroom the en-suite takes the
+  front-left corner, so the bed's headboard is on the stair wall, the bed against the party wall,
+  with a 2.0 walk beside it (lx 7.8–9.8). Its spot is exactly the longest bed (8.2 × 11.5,
+  lz 1.3–12.8). Between the room door's area (to lx 5.5) and that walk only 2.3 is left, so
+  neither the side table (2.6) nor the floor lamp (2.4) fits, nor the bookshelf. A nightstand of
+  about 2 × 2, in the catalog review, would fit that corner. Neither room takes the armchair.
 - **d.** An 8.6- to 9-deep room takes the double bed (8.2 wide) only wall to wall, with no way
   round it. The **single bed** is made as long as the double beds (up to 5.5 × 11.5, spot 6 × 12).
   It fits TH-1's Bedroom3 (point 18), which then has room for little else; the armchair, side
@@ -397,7 +414,8 @@ as the studio's does.
   facing the balcony would leave the TV no wall. The dining table stands near the kitchen, with
   the way from the hall to the balcony between them.
 - **j.** Bedroom1's headboard is on the back wall, with 4.3 to walk on the window side. Bedroom2's
-  is on the hall wall, and its door opens onto the 4.3 walk beside it (3.3 in AP-2). No bed has a
+  is on the hall wall, and its door opens onto the walk beside it: 4.2 in AP-1, whose bed spot
+  is now exactly the bed's 8.2 width, and 3.3 in AP-2 until block B is refined. No bed has a
   window behind its headboard.
 - **The kitchens:** TH-1's run (lx 1–8.6) and SH-1's (lx 1–8), each along its back wall, hold two
   3-wide units and a filler: the sink and the hob. So the tall fridge needs its own set place,
@@ -415,20 +433,25 @@ as the studio's does.
   interior, they're drawn only for the owner and their guests. Other players see the bare terrace
   or balcony: its paving, wall or rail and any planting built into the shell. See "Outdoor pieces"
   below.
-- **The sets' sizes** (Interior Design's): a bath 8.5 × 3.6, a shower 4 × 4, a toilet 2.0 × 3.4,
-  a basin on its vanity 3.0 × 2.1, the stacked washer and dryer 4 × 3.2, kitchen units 3 wide and
-  3.2 deep, the fridge 3 × 3.
+- **The sets' sizes** (Interior Design's): a bath 8.5 × 3.6, a shower 4 × 4 (4 × 3.6 in TH-1's
+  en-suite), a toilet 2.0 × 3.4, a basin on its vanity 3.0 × 2.1, a cloakroom basin 1.2 × 1.0, the
+  stacked washer and dryer 4 × 3.2, kitchen units 3 wide and 3.2 deep, the fridge 3 × 3.
 - **Bathrooms:**
   - TH-1's bathroom (17 × 8.8, with the laundry) takes a bath along the back wall, and so does
     SH-1's bath and laundry room (11 × 10.6).
-  - The flats' L-shaped bathroom (8.2 × 9.6, or 8.2 × 13.6 in AP-2) takes one along its left wall.
+  - The flats' L-shaped bathroom (8.8 × 9.6 in AP-1, 8.2 × 13.6 in AP-2) takes one along its left
+    wall.
   - SH-1's upstairs bathroom (11 × 9) has its door from the top landing at its back right, so the
     bath goes along the left wall or the front partition, clear of the door's area.
-  - TH-1's en-suite (6.4 × 8.4, a frosted front window, its door in the back partition) takes a
-    shower in the front-right corner under the window, the toilet in the front-left corner and the
-    basin on the right partition, with the 4 × 4 inside the door kept clear (point 19).
-  - TH-1's WC under the stair (5.3 × 3.6, a 3.0 door, 7.2 to 8.6 high) takes a toilet and a small
-    basin.
+  - TH-1's en-suite (6.4 × 7.6, a frosted front window, its 3.4 door in the back partition at
+    lx 1.4–4.8) takes a shower in the front-right corner under the window, the toilet in the
+    front-left corner and the basin on the right partition (point 19). The door's area is
+    lx 1–5.3 × lz 4.6–8.6, 4 deep, so the shower is a 4 × 3.6 tray (lz 1–4.6) to stay clear of it.
+  - TH-1's WC under the stair (5.3 × 4.2, a 3.4 door, 7.2 to 8.6 high) is too short for a door
+    opening in: the door's area would take 4 of its 5.3, leaving 1.3 for a 3.4-deep toilet. So its
+    door opens out into the hall, folding against the WC's wall. Inside, the toilet stands on the
+    back wall facing the door (lx 7.0–10.4), with 1.9 in front. The cloakroom basin goes in the
+    back corner beside it (lx 9.2–10.4 × lz 13.2–14.4), with the toilet at lz 14.6–16.6.
 - **SH-1's dressing room** (7.2 × 7, over the front door, between Bedroom 1 and the gallery) takes a
   wardrobe on each side of the front window and a dressing table under it, each in its own spot
   (point 20). The wardrobes are 2.1 wide and 2 deep: a single-door wardrobe, made to that size if
@@ -455,8 +478,8 @@ metre). Sizes are width along the front × height × depth; spots are width × d
 | Side table | 2.0 × 2.2 × 2.0 | `PatioTable`, 2.4 × 2.4, beside a seat | $50 |
 | Bistro set: a round table, a chair at each side | 6.0 × 4.0 × 3.0 | `BistroSet`, 6.4 × 3.4, with 3 to walk in front | $180 |
 | Trough planter: shrubs and grasses | 4.0 × 3.2 × 1.6 | a `Planter` place 4.4 × 2.4 | $60 |
-| Tall planter: a pot with a small olive tree | 2.2 × 6.0 × 2.2 | a `Planter` place 2.4 × 2.4 or larger | $70 |
-| Lantern: a candle glow, with no light | 1.2 × 2.6 × 1.2 | a `Planter` place 2.4 × 2.4 or larger | $40 |
+| Tall planter: a pot with a small olive tree | 2.2 × 6.0 × 2.2 | a `Planter` place 2.3 × 2.3 or larger | $70 |
+| Lantern: a candle glow, with no light | 1.2 × 2.6 × 1.2 | a `Planter` place 2.3 × 2.3 or larger | $40 |
 
 - **Looks:** Modern Comfort in white aluminium and light teak, with cream cushions and pale
   concrete planters. Urban Living in black steel and dark teak, with charcoal cushions and black
@@ -468,16 +491,18 @@ metre). Sizes are width along the front × height × depth; spots are width × d
 - **Limits:** each piece keeps to section 4's per-piece limits. The lantern glows by its material,
   with no light, so it costs nothing from the light budget. A home's outdoor pieces count in its
   budget like any other piece.
-- **TH-1's terrace** is the 19 × 4 strip behind the house, with the back door in the middle. A piece
-  against the house wall leaves 0.2 to 1.6 in front of it, too little to walk past, so every piece
-  is reached straight from the back door's area:
-  - left of the door's area, touching it: a `Bench` (x 5.0–11.4, z 32.2–35.2), or a `LoungeChair`
-    in its place (x 7.8–11.4, z 32.2–35.8), whichever Residential prefers;
-  - then a `PatioTable` (x 2.6–5.0) and a `Planter` place at the end (x 0.2–2.6);
-  - right of the door's area: a `Planter` place (x 16.4–18.8).
-  These are in the plan's outside coordinates, with today's back door (x 12.1–15.7, its area
-  x 11.6–16.2). They assume 4 clear of paving; any planting or wall inside the strip comes off
-  that. The bistro set doesn't fit there: its far chair can't be reached.
+- **TH-1's terrace** is paved 18.6 × 3.6 behind the house (x 0.2–18.8, z 32.0–35.6). A parapet
+  takes the rest of the 4, and privacy dividers 6 high stand on the party lines. The back door,
+  3.8 wide and frosted, is in the middle (x 12.0–15.8, its area x 11.5–16.3). A piece against the
+  house wall leaves too little in front to walk past, so every piece is reached straight from the
+  door's area. Residential's places (2026-12-20), in the plan's outside coordinates:
+  - left of the door's area, touching it: a `Bench` at x 5.1–11.5, z 32.2–35.2. A lounge chair
+    would fit only at exactly the paving's 3.6, so the bench is the place there;
+  - then a `PatioTable` at x 2.7–5.1 and a `Planter` place at x 0.2–2.7, each at z 32.4–34.8;
+  - right of the door's area: a `Planter` place at x 16.3–18.8, z 32.4–34.8.
+  The end homes lose 0.2 at their open end, so their end planter place is 2.3 wide. The tall planter
+  (2.2) and the lantern still fit it. The bistro set doesn't fit the terrace: its far chair can't
+  be reached.
 - **A1's terrace** takes the bistro set if it's at least 7 deep (the set's 3.4 against a wall and 3
   in front), plus a bench or lounge chair and planters.
 - **The upper flats' balconies** (22 × 6 outside, about 5.6 clear) take a bench or lounge chair with
@@ -488,23 +513,42 @@ metre). Sizes are width along the front × height × depth; spots are width × d
 
 Julie found the doors and halls too narrow for avatars. Her targets for the shells (Residential's):
 inside doors 3 to 3.5 clear, front doors about 4 × 7–8, halls about 4, stairs 4 to 5. Residential
-measures the new shells in Studio with the catalog's furniture and sends the new spots. Interior
-Design checks them before they go into `Config/HomePlans`, and this section's tables are measured
-again then. From today's spots, the changes for the interior are:
-- **TH-1's living room** (13 to about 11.8 deep): the sofa, coffee table and TV stand in one row
-  from the front window, and that row needs about 12 (the sofa's 5.2, 1.0 to sit, the table's 3.0,
-  0.6, the TV's 2.1, and 0.2 off the wall). At 11.8 deep it no longer fits front to back. Interior
-  Design proposes a new arrangement from the measured room.
-- **TH-1's main bedroom:** the bed's spot becomes exactly 11.5 long, which passes as now. The 2.0
-  walk beside it doesn't change.
-- **TH-1's Bedroom 2:** the walk between the bed and the door wall goes from 4.3 to about 3.1, still
-  at least 3.
-- **TH-1's en-suite** (8.4 to about 7.2 deep): point 19's places no longer fit. The door's area
-  would overlap the shower and the toilet, so Interior Design places the sets again from the
-  measured room.
-- **The flats:** the bathroom widens for a 3.6 door, and the bath along its left wall still fits.
-  Bedroom 2 narrows. AP-2's walk beside its bed is 3.3 and must stay at least 2.5 (point 11), so
-  it can give up at most 0.8. AP-1's is 4.3.
+measures the new shells in Studio with the catalog's furniture. Interior Design checks the spots
+before they go into `Config/HomePlans`.
+
+Residential's new TH-1 and AP-1 (2026-12-20, in its plan data and builder, to be measured in
+Studio):
+- **TH-1:**
+  - stair flights 4.2; partitions at lz 12.8–13.2 and 21.8–22.2, so the front rooms are 17 × 11.8
+    and the back rooms stay 17 × 8.8; halls 4.0;
+  - the front door 4.2 wide; room doors 3.6, at lx 1.4–5.0 in both partitions upstairs; the WC's and
+    en-suite's 3.4; the back door 3.8, glazed and frosted.
+- **AP-1:**
+  - the front door 4.2 × 7.8, room doors 3.6, the laundry's cased opening 3.2;
+  - the bathroom's way in 4.4 wide and its main part 8.8 × 9.6;
+  - Bedroom 2 12.4 × 14.2;
+  - core stairs 4.4.
+- AP-2 follows when block B is built.
+
+Interior Design checked them against this standard:
+- **TH-1's living room** (11.8 deep): a new arrangement, note **a**. The front door moves 0.3 left,
+  to lx 2.7–6.9, so its area clears the sofa.
+- **TH-1's main bedroom:** the bed passes at exactly 11.5, with its 2.0 walk. Its side table, floor
+  lamp and bookshelf no longer fit (note **c**).
+- **TH-1's Bedroom 2:** the bed leaves 3.1 to the door wall. The bookshelf moves to the bed's foot
+  (note **c**).
+- **TH-1's en-suite** (6.4 × 7.6): point 19 holds, with the shower a 4 × 3.6 tray.
+- **TH-1's WC:** its door opens out, so the toilet fits (the bathrooms, above).
+- **TH-1's kitchen, Bedroom 3 and terrace:** unchanged, and clear of the new doors' areas.
+- **AP-1:**
+  - Every door's area and walkway is clear.
+  - The bath still fits along the bathroom's left wall.
+  - Bedroom 2's door opens onto the 4.2 walk beside the bed (point 11).
+  - The way from the hall to the balcony stays wider than 3.5.
+- **AP-2:** its Bedroom 2 walk is 3.3 and must stay at least 2.5 (point 11), so it can give up at
+  most 0.8 when block B is refined.
+- **Players pass through each other** (Julie, 2026-12-12), so a second person never blocks a door or
+  stair. It's only how it looks.
 - **Door heights:** the catalog's tallest pieces are the bookshelf (8.6) and the floor lamp (7.2).
   With door heads at 7 to 8, a bookshelf stands taller than the doors. A head of about 9 reads
   right where the ceiling allows: TH-1 has 10.4 clear and the flats 11.0, but SH-1's 9.7
@@ -596,11 +640,12 @@ Interior Design measured them, and Residential changed its plan data (commit 60b
     5.5 × 11.5). It's now 6 × 12, at lx 6–18 × lz 25–31. It clears the door's area and the desk,
     and leaves 2.8 beside the bed.
 19. **TH-1's en-suite set places:**
-    - `EnSuite.Shower` at lx 3.4–7.4 × lz 1–5, under the frosted window;
+    - `EnSuite.Shower` at lx 3.4–7.4 × lz 1–4.6, a 4 × 3.6 tray under the frosted window (lz 1–5
+      before the en-suite became 7.6 deep in Julie's scale review);
     - `EnSuite.Toilet` at lx 1–3 × lz 1–4.4;
     - `EnSuite.Basin` at lx 5.3–7.4 × lz 5.6–8.6, on the right partition;
-    - the 4 × 4 inside the door (lx 1.3–5.3 × lz 5.4–9.4) kept clear. The door (lx 1.8–4.8,
-      opening in) swings inside it.
+    - the door's area kept clear: lx 1–5.3 × lz 4.6–8.6, for the 3.4 door at lx 1.4–4.8, opening
+      in.
 20. **SH-1's dressing room** has one spot per piece, each at lz 1–3: `Dressing.Wardrobe1` at
     lx 12.4–14.5, `Dressing.DressingTable` at lx 14.5–17.5 under the window, and
     `Dressing.Wardrobe2` at lx 17.5–19.6.
