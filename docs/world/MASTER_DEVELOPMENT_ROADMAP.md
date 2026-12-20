@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**Levels 11 and 12 for Grind Line Test (Gameplay's slot 7, 2026-12-19, late; 30e9c90 and 3cc718e): saved as version 94, for Julie to publish.**
+**Levels 11 and 12 for Grind Line Test (Gameplay's slot 7, 2026-12-19, late; 30e9c90 and 3cc718e): saved as version 94. Julie published version 94 to Grind Line Test (2026-12-19, late) and is playing Levels 11 and 12 to look for issues.**
 - **Julie's decisions:** publish Levels 11 and 12 so she can play them and look for issues; no Level 12 test start ("you can leave it at the 3000 xp i want to test it how others will see it / play it").
 - **What's on:** version 6 outside Studio: levels to 12, the banked-XP rule and the six-level call window. The testers' shortcut (test saves at Level 10 or 11) is open to Julie's tester account. No pay, XP rates or prices changed; the Level 11 pay figures stay provisional.
 - **Checked in Studio as a real player:** a version-5 save at Level 10 moved to version 6 with nothing else changed and earned its way into Level 11; Level 11 and 12 jobs rang and paid the card; 17 attributes, about 299 bytes; a clean log. 325 tests pass.
