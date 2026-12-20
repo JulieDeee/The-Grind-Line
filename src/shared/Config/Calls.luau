@@ -394,29 +394,33 @@ Calls.BALANCE_ROUNDS = 8
 -- the average is (U + k·c) ÷ n (U: the others' total, n: customers with a chance), so
 -- c = most·U ÷ (n − most·k), for the smallest k that leaves the next customer at or under c.
 -- nil: nobody is over. (Cutting to `most` × the average before the cut left them above it.)
+-- (QA's R11 on f71d286, 2026-12-20) U is summed from the smallest customer up, never as the total
+-- less the biggest: late in a long session the rotation leaves some chances 16 orders of magnitude
+-- under the biggest, and the subtraction left only the total's rounding, so the cut missed.
 function Calls.balanceLimit(byCustomer: { [string]: number }, most: number): number?
 	local sizes: { number } = {}
-	local rest = 0
 	for _, w in byCustomer do
 		if w > 0 then
 			table.insert(sizes, w)
-			rest += w
 		end
 	end
 	table.sort(sizes, function(a, b)
 		return a > b
 	end)
 	local n = #sizes
+	local rest: { number } = table.create(n + 1, 0) -- rest[k]: sizes[k..n], the smallest added first
+	for i = n, 1, -1 do
+		rest[i] = rest[i + 1] + sizes[i]
+	end
 	for k = 0, n - 1 do
 		local room = n - most * k
 		if room <= 0 then
 			return nil
 		end
-		local c = most * rest / room
+		local c = most * rest[k + 1] / room
 		if sizes[k + 1] <= c then
 			return if k == 0 then nil else c
 		end
-		rest -= sizes[k + 1]
 	end
 	return nil
 end

@@ -1457,6 +1457,23 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	local mapleLimit = Calls.balanceLimit(mapleWeights, 2) :: number
 	local mapleSum = 2 * mapleLimit + 6 * 3 + 8 * 0.5
 	eq(near(mapleLimit / (mapleSum / 16), 2), true, "Maplewood's two biggest at twice the average, not above")
+	-- (QA's R11 on f71d286) late in a 1,000-call session: Mr. Collins and Mr. Foster near 1, the 14
+	-- others on jobs rung 34 times more (0.35^34). The others' total is summed, not left over.
+	local u = 0.35 ^ 34
+	local late: { [string]: number } =
+		{ collins = 2.3, foster = 1.175, alvarez = 0.777 * u, grant = 0.777 * u }
+	for i, w in { 0.5, 0.5, 0.277, 0.277, 0.027, 0.027, 0.027, 0.027, 0.027, 0.027, 0.027, 0.027 } do
+		late[`m{i}`] = w * u
+	end
+	local lateLimit = Calls.balanceLimit(late, 2) :: number
+	local lateSum, lateTop = 0, 0
+	for _, w in late do
+		local cut = math.min(w, lateLimit)
+		lateSum += cut
+		lateTop = math.max(lateTop, cut)
+	end
+	local lateRatio = lateTop / (lateSum / 16)
+	eq(near(lateRatio, 2), true, `chances 16 orders apart: the biggest at twice the average ({lateRatio})`)
 	-- the delivery cap holds within each district
 	ctx.cap = {
 		share = 0.3,
