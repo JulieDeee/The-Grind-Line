@@ -1561,22 +1561,44 @@ local function layoutCarSpots(site: Site, work: Jobs.Step): ({ Vector3 }, { Vect
 		table.insert(normals, hit.Normal)
 	end
 	local hx, hy, hz = size.X / 2, size.Y / 2, size.Z / 2
-	-- Both sides, from above the wheels' middle up to the windows.
-	for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
-		for y = -hy + 1, hy - 0.6, gap * 0.8 do
-			for _, side in { -1, 1 } do
-				cast(
-					cf * Vector3.new(side * (hx + 2), y, z),
-					cf:VectorToWorldSpace(Vector3.new(-side * (hx + 2), 0, 0))
-				)
-			end
+	-- (2026-12-20, World's check at Precision Auto Spa) A library car's body takes no queries
+	-- (CanQuery false, like every vehicle in the library), and a ray only hits parts that do, so no
+	-- spot was found: the body takes queries while the rays are cast, then goes back, as Junction's
+	-- livery builder does. Nothing yields in between.
+	local queried: { BasePart } = {}
+	for _, p in body do
+		if not p.CanQuery then
+			p.CanQuery = true
+			table.insert(queried, p)
 		end
 	end
-	-- The top: hood, roof and trunk.
-	for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
-		for x = -hx + 0.8, hx - 0.8, gap do
-			cast(cf * Vector3.new(x, hy + 2, z), cf:VectorToWorldSpace(Vector3.new(0, -(size.Y + 2), 0)))
+	local ok, problem = pcall(function()
+		-- Both sides, from above the wheels' middle up to the windows.
+		for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
+			for y = -hy + 1, hy - 0.6, gap * 0.8 do
+				for _, side in { -1, 1 } do
+					cast(
+						cf * Vector3.new(side * (hx + 2), y, z),
+						cf:VectorToWorldSpace(Vector3.new(-side * (hx + 2), 0, 0))
+					)
+				end
+			end
 		end
+		-- The top: hood, roof and trunk.
+		for z = -hz + gap * 0.75, hz - gap * 0.5, gap do
+			for x = -hx + 0.8, hx - 0.8, gap do
+				cast(cf * Vector3.new(x, hy + 2, z), cf:VectorToWorldSpace(Vector3.new(0, -(size.Y + 2), 0)))
+			end
+		end
+	end)
+	for _, p in queried do
+		p.CanQuery = false
+	end
+	if not ok then
+		error(problem, 0)
+	end
+	if #cells == 0 then
+		warn(`[JobService] no spots on the car at {site.address}`)
 	end
 	local spots, faces = {}, {}
 	for _, index in Grid.pick(#cells, work.coverage, random) do

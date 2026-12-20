@@ -1834,6 +1834,23 @@ test("Level 11 (L2): Mrs. Bennett's documents run first, her introduction before
 	eq(Groceries.ORDERS.HardwareDelivery.carry, "HartwellBox", "Hartwell's orders keep their box")
 end)
 
+test("Precision Auto Spa (World's check, 2026-12-20): a library car's body takes the rays", function()
+	local fs = require("@lune/fs")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	local a = js:find("local function layoutCarSpots", 1, true) :: number
+	local b = js:find("\nend\n", a, true) :: number
+	local body = js:sub(a, b)
+	local on = body:find("p.CanQuery = true", 1, true)
+	local first = body:find("\t\t\t\t\tcast(\n", 1, true) -- the first ray (not `local function cast(`)
+	local back = body:find("p.CanQuery = false", 1, true)
+	local last = body:find("cast(cf * Vector3.new(x, hy + 2, z)", 1, true)
+	eq(on ~= nil and first ~= nil and on < first, true, "queries on before the first ray")
+	eq(back ~= nil and last ~= nil and back > last, true, "and back off after the last")
+	eq(body:find("if not p.CanQuery then", 1, true) ~= nil, true, "only the parts that had them off")
+	eq(body:find("pcall(function()", 1, true) ~= nil, true, "put back even if a cast fails")
+	eq(body:find("task.wait", 1, true) == nil and body:find(":Wait()", 1, true) == nil, true, "no yield")
+end)
+
 test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named on the way", function()
 	local fs = require("@lune/fs")
 	local js = fs.readFile("src/server/Services/JobService.luau")
