@@ -154,7 +154,8 @@ export type CredentialRow = { id: string, name: string, detail: string?, held: b
 export type TierCard = { tier: string, name: string, rows: { CredentialRow } }
 
 -- The credentials, one card per tier in Qualifications.TIERS order, each listed as held or not.
--- `held` holds the ids the server counts as held (the player's Certified[id], as the shape says).
+-- `held` holds the ids of the credentials the player holds: the server's `career.credentials`, a list of
+-- its own next to `trained` and `certified` (Gameplay, 2026-12-20). Missing means none held.
 -- A tier with no credential has no card, so the Advanced tier stays hidden while it's empty.
 -- `centerName` names a center id (Config/CareerCenters), or nil when it isn't known.
 function SkillsView.credentialCards(

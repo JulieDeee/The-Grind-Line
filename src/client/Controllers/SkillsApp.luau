@@ -654,7 +654,7 @@ local function career(body: Instance)
 	local tierCards = SkillsView.credentialCards(
 		(Qualifications :: any).CREDENTIALS,
 		Qualifications.TIERS,
-		held.certified,
+		held.credentials, -- (Gameplay, 2026-12-20) its own list of ids held; none yet means none held
 		function(id: string): string?
 			local center = CareerCenters.byId[id]
 			return center and center.name

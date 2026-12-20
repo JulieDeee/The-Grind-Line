@@ -13829,7 +13829,7 @@ do
 		local rows = cards[2].rows
 		eq(rows[1].id .. rows[2].id .. rows[3].id, "ForkliftOperatorClassBClassA", "in list order")
 		eq(rows[1].held, false, "not held")
-		eq(rows[2].held, true, "held: the server's Certified[id]")
+		eq(rows[2].held, true, "held: in the server's career.credentials")
 		eq(rows[3].held, false, "not held")
 		eq(rows[1].detail, "Forklift", "a center the phone can't name is left out")
 		eq(rows[3].detail, "Day cab with a 28-ft pup  ·  Fixture Enterprise Center", "the vehicle and the center")
@@ -13842,7 +13842,17 @@ do
 		eq(#SkillsView.credentialCards({ { id = 1 } } :: any, QualConfig.TIERS, nil, centers), 0, "junk is skipped")
 		local src = require("@lune/fs").readFile("src/client/Controllers/SkillsApp.luau")
 		ok(src:find("(Qualifications :: any).CREDENTIALS", 1, true) ~= nil, "Skills reads the credentials")
-		ok(src:find("held.certified", 1, true) ~= nil, "held, from the server's certified list")
+		ok(
+			src:find("Qualifications.TIERS,\n\t\theld.credentials,", 1, true) ~= nil,
+			"held, from the server's own credentials list (Gameplay), never the certificates list"
+		)
+		-- before the server sends its credentials list (none in config yet), none is held
+		local certOnly = SkillsView.credentialCards(fx.skills.credentials, QualConfig.TIERS, nil, centers)
+		for _, card in certOnly do
+			for _, row in card.rows do
+				eq(row.held, false, `{row.id}: no credentials list, not held`)
+			end
+		end
 	end)
 
 	test("phone L6 Home: the studio reads as before, with its type and district", function()
