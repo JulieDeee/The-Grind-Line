@@ -3265,7 +3265,7 @@ test("what customers say", function()
 		Dialogue.lineFor(NPCs.Rivera, "Gardening", { jobsDone = 2, lastJob = "Gardening" }, Jobs, function(n)
 			return n
 		end):sub(1, 40),
-		"Hello again! The garden still looks love",
+		"Hello again! The garden came out lovely.",
 		"{last} starting a sentence gets a capital"
 	)
 	-- Every customer, job and history fills in completely.
@@ -3279,6 +3279,30 @@ test("what customers say", function()
 						end)
 						eq(line:find("{", 1, true), nil, `{id} {jobId} line is filled in: {line}`)
 						eq(line:sub(1, 1) == line:sub(1, 1):upper(), true, `{id} line starts with a capital`)
+					end
+				end
+			end
+		end
+	end
+	-- (2026-12-20) Every line reads right with every one of the customer's jobs: no "your a
+	-- document run", and no "was" or "looks" after plural words ("the papers was handled").
+	for id, npc in NPCs do
+		for _, list in npc.lines do
+			for _, template in list do
+				for _, jobId in npc.jobs do
+					local job = Jobs[jobId]
+					if job then
+						local filled = template:gsub("{work}", job.work)
+						eq(filled:find("your an? ") == nil, true, `{id}: "{filled}"`)
+						if job.done:find("[^s]s$") then
+							for _, verb in { " was ", " is ", " looks ", " still looks " } do
+								eq(
+									template:find("{last}" .. verb, 1, true),
+									nil,
+									`{id}: "{template}" after "{job.done}"`
+								)
+							end
+						end
 					end
 				end
 			end

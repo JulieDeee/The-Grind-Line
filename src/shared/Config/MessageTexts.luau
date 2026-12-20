@@ -379,27 +379,27 @@ MessageTexts.WESTBRIDGE_INTROS = {
 	{
 		from = "Harper",
 		about = { "Chen" },
-		text = "Star Laundry presses my stock. Mrs. Chen needs someone to collect it from the shop.",
+		text = "Star Laundry presses my stock. Mrs. Chen could use a reliable hand at the plant.",
 		button = directions("Star Laundry", "StarLaundry"),
 	},
 	{
 		from = "Collins",
 		about = { "Parker" },
-		text = "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals needs help setting up.",
+		text = "We're holding an event on the Commons. Ms. Parker at Lakeside Event Rentals could use a hand getting ready.",
 		button = directions("Lakeside Event Rentals", "LakesideEventRentals"),
 	},
 	{
 		from = "Chen",
 		about = { "Vasquez" },
 		after = "Chen",
-		text = "We wash Brightwater Linen's tablecloths. Ms. Vasquez needs deliveries done.",
+		text = "We wash Brightwater Linen's tablecloths. Ms. Vasquez could use a hand there.",
 		button = directions("Brightwater Linen", "BrightwaterLinen"),
 	},
 	{
 		from = "Parker",
 		about = { "Moretti" },
 		after = "Parker",
-		text = "The Copper Spoon caters our events. Ms. Moretti needs trays carried.",
+		text = "The Copper Spoon caters our events. Ms. Moretti could use a hand in the kitchen.",
 		button = directions("The Copper Spoon", "CopperSpoon"),
 	},
 } :: { WestbridgeIntro }

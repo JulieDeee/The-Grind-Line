@@ -279,7 +279,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Hi, it's Ms. Rivera again! I still smile every time I see {last}. {need}",
-				"Hello again! {last} still looks lovely. {need}",
+				"Hello again! {last} came out lovely. {need}",
 			},
 			regular = {
 				"It's Ms. Rivera! You always make my week easier. {need}",
@@ -405,7 +405,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Hey, it's Ms. Kim! {last} looked amazing in my photos. {need}",
-				"Hey again! {last} still looks great. {need}",
+				"Hey again! You did great with {last}. {need}",
 			},
 			regular = {
 				"Hey! My favorite helper. {need}",
@@ -610,7 +610,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Mr. Cooper again! {last} looked sharp. {need}",
-				"Hey! {last} still looks great. {need}",
+				"Hey! You did great with {last}. {need}",
 			},
 			regular = {
 				"Hey, it's Mr. Cooper. You're the best on the block. {need}",
@@ -644,12 +644,12 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 2,
 		lines = {
 			first = {
-				"Hello! This is Ms. Harper at Threads. I'm told your {work} is excellent. {need}",
+				"Hello! This is Ms. Harper at Threads. I'm told you're excellent at {work}. {need}",
 				"Hi, Ms. Harper from Threads. I need someone careful for {work}. {need}",
 			},
 			returning = {
 				"Ms. Harper again. Customers complimented {last}. {need}",
-				"Hello again! {last} was just right. {need}",
+				"Hello again! You got {last} just right. {need}",
 			},
 			regular = {
 				"It's Ms. Harper. I won't trust anyone else with the shop now. {need}",
@@ -832,7 +832,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Hi, this is Mr. Ortiz at Westbridge Produce. I need help with {work}. {need}",
 			},
 			returning = {
-				"Mr. Ortiz again. {last} was right on time. {need}",
+				"Mr. Ortiz again. You were right on time with {last}. {need}",
 				"Good to hear you're free! After {last}, you're my first call. {need}",
 			},
 			regular = {
@@ -881,7 +881,7 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Mrs. Becker. {last} went exactly to schedule, which almost never happens. {need}",
-				"You again, and I'm glad. {last} was well done. {need}",
+				"You again, and I'm glad. You did a fine job on {last}. {need}",
 			},
 			regular = {
 				"Mrs. Becker here. You're on my list of people who get things right. {need}",
@@ -923,11 +923,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Ms. Moretti again! {last} arrived looking perfect. {need}",
-				"It's me again. After {last}, I wouldn't trust anyone else with my trays. {need}",
+				"It's me again. After {last}, you're the only one I trust around my kitchen. {need}",
 			},
 			regular = {
 				"Ms. Moretti here, a little out of breath as usual. {need}",
-				"My favourite courier! {need}",
+				"My favourite pair of hands! {need}",
 			},
 		},
 		needs = {
@@ -993,11 +993,11 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			returning = {
 				"Mrs. Chen again. {last} came in without a crease. {need}",
-				"Hello again. {last} was handled with care. {need}",
+				"Hello again. You handled {last} with care. {need}",
 			},
 			regular = {
-				"Mrs. Chen here. I know my garments are safe with you. {need}",
-				"It's Mrs. Chen. Another collection, if you have time. {need}",
+				"Mrs. Chen here. I know the plant is in good hands with you. {need}",
+				"It's Mrs. Chen. Another job for you, if you have time. {need}",
 			},
 		},
 		needs = {
@@ -1063,7 +1063,7 @@ local NPCs: { [string]: NPCDef } = {
 				"It's me! After {last}, I have so many ideas for you. {need}",
 			},
 			regular = {
-				"Ms. Parker here, with another event! {need}",
+				"Ms. Parker here, with another idea! {need}",
 				"Hi, it's Ms. Parker. You make my events look easy. {need}",
 			},
 		},
@@ -1092,7 +1092,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Mr. Hayes here, at the Junction hub. I need someone for {work}. {need}",
 			},
 			returning = {
-				"Mr. Hayes again. {last} was on the minute. {need}",
+				"Mr. Hayes again. You were on the minute with {last}. {need}",
 				"Mr. Hayes. {last} kept the whole hub on schedule. {need}",
 			},
 			regular = {
@@ -1122,11 +1122,11 @@ local NPCs: { [string]: NPCDef } = {
 		starsRequired = 0,
 		lines = {
 			first = {
-				"Good afternoon, this is Mrs. Bennett, the town clerk. Mr. Collins speaks highly of your {work}. {need}",
+				"Good afternoon, this is Mrs. Bennett, the town clerk. Mr. Collins speaks highly of your work. {need}",
 				"Hello, Mrs. Bennett at Westbridge Town Hall. I'd be grateful for help with {work}. {need}",
 			},
 			returning = {
-				"Mrs. Bennett again. {last} was handled beautifully. {need}",
+				"Mrs. Bennett again. You handled {last} beautifully. {need}",
 				"Hello again. The mayor noticed {last}. {need}",
 			},
 			regular = {
