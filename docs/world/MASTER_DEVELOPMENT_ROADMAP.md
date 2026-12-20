@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Icon packs: Julie confirmed the 10 new packs' prices (2026-12-20, sent by her to UI/UX & Phone).**
+- **Her table, verbatim:** Holo Wave, Robux, 10 · Comic Rush, Free · Emerald Empire, Robux, 20 · Arctic Frost, game cash, $400 · Matcha Mood, Free · Heavy Duty, game cash, $500 · Heritage Club, Robux, 15 · Sunset Boulevard, game cash, $300 · Moonlight Club, Robux, 10 · Blueprint, game cash, $500. The same as her first list in [ICON_PACKS.md](../gameplay/ICON_PACKS.md).
+- **Next (UI/UX & Phone):** upload the 110 icons (11 a pack, no gears) in a Studio turn, then the 10 packs in Config/IconPacks with tests. The free and cash packs work once the shop screen exists; the 4 Robux packs show "coming soon".
+- **Not yet approved:** creating developer products for the 4 new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire). Her approval of the first five named them as products to create; these wait for the same.
+- **The first five products:** Julie asked why the departments couldn't make them. UI/UX & Phone can, from a second Studio window with The Grind Line open, off sale, if she opens it; otherwise she makes them in Creator Hub.
+
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
 - **Her report, verbatim:** [PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md). She reached Level 11, then Level 12 MAX, through play.
 - **Her points:**
