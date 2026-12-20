@@ -1066,6 +1066,8 @@ function SW.shell()
 	local mid = (ENTRY[1] + ENTRY[2]) / 2
 	onFace(po, FS, "Leaf", ENTRY[1] + 0.3, mid - 1.4, FLOOR, ENTRY[3] - 0.15, -0.5, -0.45, LEAF)
 	onFace(po, FS, "Leaf", mid + 1.4, ENTRY[2] - 0.3, FLOOR, ENTRY[3] - 0.15, -0.55, -0.5, LEAF)
+	-- (Wave A, 2026-12-20) the store and warehouse sweep's way in for the route guide
+	WB.workEntrance(po, V(mid, FLOOR, STORE.z1 - 0.5), V(0, 0, 1), "Sawyer Lumber", "store entrance")
 	onFace(po, FS, "Mat", ENTRY[1] - 0.5, ENTRY[2] + 0.5, FLOOR, FLOOR + 0.04, 0, 3.0, { color = rgb(48, 50, 52), finish = { material = Enum.Material.Fabric }, collide = false })
 	local pl = WB.rect(po, "PorchLight", cx - 1.2, PORCH.z0 + 2.5, cx + 1.2, PORCH.z0 + 3.5, PORCH.gable - 0.5, PORCH.gable - 0.3, NEON)
 	pl:AddTag("WestbridgeNightLight")

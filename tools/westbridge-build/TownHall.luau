@@ -516,6 +516,9 @@ function TownHall.build()
 	local m = Build.model(commons, "TownHall", { PlaceId = "TownHall", NoGrass = true })
 	local house = Home.build(m, ORIGIN, TownHall.Plan, COLORS)
 	house.Name = "Building"
+	-- (Wave A, 2026-12-20) the lobby sweep's way in for the route guide: the front door (the game's
+	-- door prompt opens it)
+	WB.workEntrance(house:FindFirstChild("FrontWall") or house, V(CX, FLOOR0, FRONT_Z - 0.5), V(0, 0, 1), "Westbridge Town Hall", "front door")
 	toBrick(house)
 	task.wait()
 	trim(m)

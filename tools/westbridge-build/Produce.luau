@@ -542,6 +542,9 @@ function Produce.shell()
 	for _, x in { door[1] - 2.9, door[2] - 0.1 } do -- the sliding doors, open behind the fixed glass
 		WB.rect(cw, "DoorLeaf", x, B.z1 - 1.0, x + 3.0, B.z1 - 0.85, FLOOR, door[4], { color = GLASS.color, finish = GLASS.finish, transparency = 0.55, collide = false })
 	end
+	-- (Wave A, 2026-12-20) the warehouse sweeps' way in for the route guide: these doors, through
+	-- reception and the order-pickup hall (the staff doors are built closed)
+	WB.workEntrance(cw, V((door[1] + door[2]) / 2, FLOOR, B.z1 - 0.5), V(0, 0, 1), "Westbridge Produce", "main entrance")
 	-- the entrance canopy, lettered, with a downlight for evenings
 	WB.rect(cw, "Canopy", B.x0 + 0.5, B.z1, -540.5, B.z1 + 4, 10.6, 11.0, DARKGREEN)
 	local cf = WB.rect(cw, "CanopyFascia", B.x0 + 0.5, B.z1 + 3.8, -540.5, B.z1 + 4.1, 10.2, 11.2, GREEN)

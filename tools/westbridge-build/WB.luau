@@ -44,6 +44,21 @@ function WB.model(parent, name, attrs)
 	return Build.model(parent, name, attrs)
 end
 
+-- (Wave A, 2026-12-20) A doorway the route guide leads to before indoor work: an empty model, its
+-- pivot at the doorway's middle at floor level, facing out (`out`), tagged WorkEntrance. Site is
+-- the customer's address (Config/NPCs, Config/Floors), Label the guide's words ("main entrance").
+-- Junction's staff entrance carries the same tag on its own door model.
+function WB.workEntrance(parent, at, out, site, label)
+	local m = Instance.new("Model")
+	m.Name = "WorkEntrance"
+	m.WorldPivot = CFrame.lookAt(at, at + out)
+	m:SetAttribute("Site", site)
+	m:SetAttribute("Label", label)
+	m:AddTag("WorkEntrance")
+	m.Parent = parent
+	return m
+end
+
 -- An invisible world-aligned marker: GrassService keeps blades off it (for when Westbridge gets
 -- terrain grass in 12.3h).
 function WB.noGrass(parent, x0, z0, x1, z1)

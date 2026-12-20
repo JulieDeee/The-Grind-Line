@@ -469,6 +469,9 @@ function KF.shell()
 	for _, z in { door[1] + 0.2, door[2] - 3.2 } do
 		WB.rect(fb, "DoorLeaf", B.x0 + 0.85, z, B.x0 + 1.0, z + 3.0, FLOOR, door[4] - 0.3, { color = GLASS.color, finish = GLASS.finish, transparency = 0.55, collide = false })
 	end
+	-- (Wave A, 2026-12-20) the warehouse sweeps' way in for the route guide: these doors, through
+	-- the front of house (the staff doors are built closed)
+	WB.workEntrance(fb, V(B.x0 + 0.5, FLOOR, (door[1] + door[2]) / 2), V(-1, 0, 0), "Harvest Foods", "main entrance")
 	-- the entrance portal: brick pilasters, a limestone head, the navy canopy lettered, and the great
 	-- gold keystone above it
 	local pt = WB.model(fb, "Portal")
