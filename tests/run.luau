@@ -586,7 +586,7 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	end
 	-- Event setup (job 10): like planting, a mark for every piece, each step its own
 	local setup = Jobs.EventSetup
-	eq(setup.pay == 500 and setup.xp == 200, true, "Event setup: $500 and 200 XP")
+	eq(setup.pay == 500 and setup.xp == 340, true, "Event setup: $500 and 340 XP (the framework)")
 	local event
 	for _, site in WorkSites.LIST do
 		if site.jobId == "EventSetup" then
@@ -631,10 +631,11 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	for jobId, pay in PAY do
 		eq(Jobs[jobId] and Jobs[jobId].pay, pay, `{jobId} pays ${pay}`)
 	end
-	-- XP is each job's own number (provisional until the playtest), never worked out from pay
+	-- XP is each job's own number, never worked out from pay: since 2026-12-20 the framework's
+	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
-		MarketRestock = 125, KitchenSupply = 75, GarmentCollection = 125, TownHallDocuments = 100,
-		WarehouseSweep = 100, ForecourtWash = 150, ExteriorDetail = 125,
+		MarketRestock = 205, KitchenSupply = 135, GarmentCollection = 205, TownHallDocuments = 170,
+		WarehouseSweep = 170, ForecourtWash = 240, ExteriorDetail = 225,
 	}
 	for jobId, xp in XP do
 		eq(Jobs[jobId].xp, xp, `{jobId}: {xp} XP`)
@@ -647,13 +648,13 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		MarketRestock = 12, DryGoodsRun = 12, KitchenSupply = 12, CateringDrop = 12,
 		HartwellRestock = 12, GarmentCollection = 12, LinenDelivery = 12, ShopParcels = 12,
 		EventSetup = 12,
-	}
-	-- (Wave A) Jobs built but pending Julie's approval of their pay and XP: none offered yet.
-	local PENDING = {
+		-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 		ProduceRackSweep = 11, ProduceForecourtWash = 11, HarvestAisleSweep = 11, HarvestStripLeaves = 11,
 		SawyerForecourtLeaves = 11, JunctionForecourtLeaves = 11, TownHallSweep = 11,
 		TownHallForecourtLeaves = 11,
 	}
+	-- Jobs built but pending Julie's approval of their pay and XP: none offered yet.
+	local PENDING = {}
 	local n, nPending = 0, 0
 	for jobId, job in Jobs do
 		if job.unlockLevel >= 11 and job.pending then
@@ -664,8 +665,8 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			eq(job.unlockLevel, LEVEL[jobId], `{jobId}: Level {LEVEL[jobId]}`)
 		end
 	end
-	eq(n, 17, "17 Westbridge jobs: the inventory's 15, the yard cleanup and the Town Hall lawn")
-	eq(nPending, 8, "Wave A checkpoint 1: 8 jobs pending Julie's approval")
+	eq(n, 25, "25 Westbridge jobs: the inventory's 15, the yard, the lawn and checkpoint 1's 8")
+	eq(nPending, 0, "nothing pending")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -719,14 +720,26 @@ end)
 test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pending offered", function()
 	-- (Julie 2026-12-19 late, L4: Wave A) the first eight, from docs/gameplay/WAVE_A_PLAN.md
 	local CP1 = {
-		ProduceRackSweep = { npc = "Ortiz", like = "FloorSweeping", seconds = 105 },
-		ProduceForecourtWash = { npc = "Ortiz", like = "PressureWashing", seconds = 300 },
-		HarvestAisleSweep = { npc = "Becker", like = "FloorSweeping", seconds = 75 },
-		HarvestStripLeaves = { npc = "Becker", like = "LeafBlowing", seconds = 120 },
-		SawyerForecourtLeaves = { npc = "Sawyer", like = "LeafBlowing", seconds = 180 },
-		JunctionForecourtLeaves = { npc = "Hayes", like = "LeafBlowing", seconds = 75 },
-		TownHallSweep = { npc = "Bennett", like = "FloorSweeping", seconds = 105 },
-		TownHallForecourtLeaves = { npc = "Bennett", like = "LeafBlowing", seconds = 165 },
+		ProduceRackSweep = { npc = "Ortiz", like = "FloorSweeping", seconds = 135, pay = 280, xp = 185 },
+		ProduceForecourtWash = {
+			npc = "Ortiz",
+			like = "PressureWashing",
+			seconds = 195,
+			pay = 405,
+			xp = 255,
+		},
+		HarvestAisleSweep = { npc = "Becker", like = "FloorSweeping", seconds = 90, pay = 190, xp = 135 },
+		HarvestStripLeaves = { npc = "Becker", like = "LeafBlowing", seconds = 150, pay = 315, xp = 205 },
+		SawyerForecourtLeaves = { npc = "Sawyer", like = "LeafBlowing", seconds = 240, pay = 500, xp = 310 },
+		JunctionForecourtLeaves = { npc = "Hayes", like = "LeafBlowing", seconds = 75, pay = 155, xp = 115 },
+		TownHallSweep = { npc = "Bennett", like = "FloorSweeping", seconds = 75, pay = 155, xp = 115 },
+		TownHallForecourtLeaves = {
+			npc = "Bennett",
+			like = "LeafBlowing",
+			seconds = 75,
+			pay = 155,
+			xp = 115,
+		},
 	}
 	local TABLE =
 		{ FloorSweeping = Floors.BY_JOB, LeafBlowing = Leaves.BY_JOB, PressureWashing = Leaves.WASH_BY_JOB }
@@ -743,14 +756,16 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 		local job = Jobs[jobId]
 		eq(job ~= nil, true, `{jobId} is a job`)
 		eq(job.like, want.like, `{jobId} works like {want.like}`)
-		eq(job.pending, true, `{jobId}: pending Julie's approval of its pay and XP`)
+		eq(job.pending, nil, `{jobId}: approved by Julie (2026-12-20), so calls offer it`)
 		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
 		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
 		eq(TABLE[want.like][jobId] ~= nil, true, `{jobId} has its own area`)
-		eq(job.estimatedSeconds, want.seconds, `{jobId}: the plan's {want.seconds} s`)
-		-- estimates at Level 11's approved rate (about $125 and 50 XP a minute) until Julie approves
-		eq(math.abs(job.pay - want.seconds * 125 / 60) <= 5, true, `{jobId}: \${job.pay} at the rate`)
-		eq(math.abs(job.xp - want.seconds * 50 / 60) <= 5, true, `{jobId}: {job.xp} XP at the rate`)
+		eq(job.estimatedSeconds, want.seconds, `{jobId}: measured at {want.seconds} s (slot 12h)`)
+		-- Julie's figures (2026-12-20), which are the framework's: $125 a minute, 70 XP a minute + 25 s
+		eq(job.pay, want.pay, `{jobId}: \${want.pay}`)
+		eq(job.xp, want.xp, `{jobId}: {want.xp} XP`)
+		eq(want.pay, math.floor(125 * want.seconds / 60 / 5 + 0.5) * 5, `{jobId}: pay by the framework`)
+		eq(want.xp, math.floor(70 * (want.seconds + 25) / 60 / 5 + 0.5) * 5, `{jobId}: XP by the framework`)
 		eq(job.work ~= Jobs[want.like].work, true, `{jobId}: the call names its area ("{job.work}")`)
 		eq(MessageTexts.FAMILY[jobId], MessageTexts.FAMILY[want.like], `{jobId}: {want.like}'s thank-you`)
 		local npc = NPCs[want.npc]
@@ -801,7 +816,7 @@ test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pendi
 		end
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			if job and not job.pending then
+			if job and not job.pending and not CP1[jobId] then
 				local floor, ownFloor = Floors.placeFor(jobId, npc.address)
 				local leaves, ownLeaves = Leaves.placeFor(jobId, npc.address)
 				local wash, ownWash = Leaves.washFor(jobId, npc.address)
@@ -1367,11 +1382,13 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	for _ in wbJobs do
 		nWB += 1
 	end
-	eq(nWB, 8, "8 Westbridge assignments at Level 11 today")
+	-- today's 8 and checkpoint 1's 8 (approved by Julie, 2026-12-20)
+	eq(nWB, 16, "16 Westbridge assignments at Level 11 today")
 	math.randomseed(11)
 	local rand = math.random
 	local sessions, calls = 300, 50
 	local westbridge, total, allEight, repeats = 0, 0, 0, 0
+	local ringsIn: { [string]: number } = {} -- the sessions each Westbridge job rang in
 	local byCustomer: { [string]: number } = {}
 	for _ = 1, sessions do
 		local done: { [string]: number } = {}
@@ -1428,14 +1445,25 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 		for _ in rung do
 			n += 1
 		end
-		if n == 8 then
+		if n == nWB then
 			allEight += 1
+		end
+		for key in wbJobs do
+			if rung[key] then
+				ringsIn[key] = (ringsIn[key] or 0) + 1
+			end
 		end
 	end
 	local wbShare = westbridge / total
 	eq(repeats, 0, "never the same assignment twice in a row")
 	eq(wbShare > 0.67 and wbShare < 0.73, true, `Westbridge {math.floor(wbShare * 1000) / 10}% of calls`)
-	eq(allEight / sessions >= 0.9, true, `all 8 ring in a 50-call session: {allEight} of {sessions}`)
+	-- (2026-12-20) each Westbridge job rings in 9 of 10 fifty-call sessions. All of them together in
+	-- one session was the check while there were 8 (187 of 300 sessions with 16; it can only fall as
+	-- the inventory grows), so it's printed, and QA's R3 is the one to decide
+	for key in wbJobs do
+		local share = (ringsIn[key] or 0) / sessions
+		eq(share >= 0.9, true, `{key} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)
+	end
 	local top, topShare = "", 0
 	for npcId, n in byCustomer do
 		if n / total > topShare then
@@ -1445,8 +1473,9 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	eq(topShare < 0.2, true, `the busiest customer, {top}, {math.floor(topShare * 1000) / 10}%`)
 	print(
 		string.format(
-			"    L1 at Level 11: Westbridge %.1f%%, all 8 in %d of %d sessions, busiest %s %.1f%%, Mr. Collins %.1f%%",
+			"    L1 at Level 11: Westbridge %.1f%%, all %d in %d of %d sessions, busiest %s %.1f%%, Mr. Collins %.1f%%",
 			wbShare * 100,
+			nWB,
 			allEight,
 			sessions,
 			top,

@@ -848,7 +848,7 @@ local NPCs: { [string]: NPCDef } = {
 			FrontageLeaves = {
 				"The front walk and the forecourt are covered in leaves before the buyers come.",
 			},
-			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			ProduceRackSweep = { "The racked aisles in the warehouse are dusty, and the pickers start soon." },
 			ProduceForecourtWash = {
 				"The forecourt pavers are stained from the delivery carts. They need a proper wash.",
@@ -893,7 +893,7 @@ local NPCs: { [string]: NPCDef } = {
 				"Maple Market's order of flour, rice and canned goods is at our will-call counter.",
 			},
 			KitchenSupply = { "The Copper Spoon next door needs their kitchen order before the lunch rush." },
-			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			HarvestAisleSweep = {
 				"The pick aisles in our warehouse need sweeping before the evening orders.",
 			},
@@ -967,7 +967,7 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			HartwellRestock = { "Hartwell Hardware's restock is boxed up at our checkout." },
 			YardCleanup = { "The yard is full of offcuts and scrap after a big week. It needs picking up." },
-			-- (Wave A) pending Julie's approval of its pay and XP (Config/Jobs)
+			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			SawyerForecourtLeaves = {
 				"The forecourt out front is buried in leaves, and contractors are pulling in.",
 			},
@@ -1103,7 +1103,7 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			ShopParcels = { "Spoke & Pedal's parts parcels are at our pickup window." },
 			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
-			-- (Wave A) pending Julie's approval of its pay and XP (Config/Jobs)
+			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
 		},
 	},
@@ -1139,7 +1139,7 @@ local NPCs: { [string]: NPCDef } = {
 				"The Community Center has papers for the council meeting. Please bring them to our reception.",
 			},
 			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
-			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			-- (Wave A, checkpoint 1) approved by Julie, 2026-12-20
 			TownHallSweep = { "The lobby and the municipal hall need a sweep before the doors open." },
 			TownHallForecourtLeaves = {
 				"Leaves have blown all over the brick forecourt, and visitors are due.",
