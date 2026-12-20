@@ -16,9 +16,9 @@ unlock requirements or the save format to compensate, and no publication without
 
 ## The short answer
 
-1. **Playable Level 11 Westbridge jobs today: 8**, from 7 customers at 7 businesses. Each customer
-   has exactly one Level 11 job. The "about 180" is mostly the expansion inventory, which isn't
-   built (section 1).
+1. **Playable Level 11 Westbridge jobs today: 8**, from 7 customers at 7 businesses. Mrs. Bennett
+   has two (the documents run and the lawn), the others one each. The "about 180" is mostly the
+   expansion inventory, which isn't built (section 1).
 2. **Why Maplewood dominates:**
    - Calls pick a **job type** first, every type with the same chance. At Level 11 Maplewood has
      9 to 11 job types in the window and Westbridge 8, so Westbridge can't pass about 47%.
@@ -28,13 +28,20 @@ unlock requirements or the save format to compensate, and no publication without
 3. **Why the same 4 repeated:**
    - The pick remembers only the last 2 job types and the last caller.
    - Nothing looks at finished jobs, declined calls, businesses or mechanics.
-   - With one job per customer, a returning customer always means the same job.
+   - With one job per customer (Mrs. Bennett aside), a returning customer always means the same
+     job.
    - On the Maplewood side, **Mr. Collins and Mrs. Foster get about 28% of all Level 11 calls**
      between them. They're the only Maplewood customers left in the window for five job types.
      Her screenshots show it: they're declined again and again within minutes.
 4. **Her 30/70 split works as a rule**, and a variety rule needs **no new save field**. But with 8
    jobs, a bigger Westbridge share means the same 8 come round more often. Real variety needs the
    expansion's Wave A first (section 5).
+5. **Her first call, Mrs. Bennett's documents run, can ring first** without any new save field:
+   her introduction moves first, and her call rings next, once more if declined (4f).
+6. **The straight yellow line at Junction is a fault in the building:** the only way in on foot is
+   a 3-stud door the route planner can't pass. World can widen it or add route links. The
+   Hartwell Hardware case didn't reproduce in Studio. The guide could also lead inside and say what
+   the work is before arrival (section 10).
 
 ## 1. The real catalogue
 
@@ -248,6 +255,88 @@ and 4b.
   available, and she ruled that out as a fix. So they stay unless she decides otherwise.
 - With the ramp (4a), they mostly set how fast the 70% arrives.
 
+**f. The first Level 11 call: Mrs. Bennett's Town Hall Documents (Julie's direction; how, for her
+approval).**
+
+Her words: "The first call to get for level 11 should be a courier job from the community center
+to the town hall. Its almost like a friendly introduction to WestBridge."
+
+- **The job exists:** `TownHallDocuments` (`Config/Jobs.luau` 1286). Its papers are picked up in
+  Maplewood's Community Center lobby and taken over the bridge to Town Hall's reception
+  (`Config/Groceries.luau` 171). It's Level 11, $250 and 100 XP. **Pay, XP and the unlock stay as
+  they are.**
+- **Why it never rang for her:** today it's one of 8 Westbridge jobs, its customer is the third to
+  be introduced (at least 9 minutes after the welcome), and it's a delivery, so it shares the 30%
+  delivery cap. Nothing puts it first.
+
+The proposal, step by step:
+1. **Her introduction comes first.**
+   - Mrs. Bennett's introduction (from Mr. Collins: "Mrs. Bennett at Town Hall has papers to
+     carry…") moves to the top of `WESTBRIDGE_INTROS`.
+   - It follows the welcome 30 seconds later, not after the usual 3 minutes. The others keep the
+     3-minute gap, counted from hers.
+   - The new order: Mrs. Bennett, Mr. Ortiz, Mr. Sawyer, Mr. Hayes, Mr. Becker (after Mr. Ortiz),
+     Mr. Dawson (after Mr. Hayes), Mr. Delgado. None of the "after" links involves her, so nobody
+     waits on her call.
+   - This changes when a customer becomes available, which Julie ruled out as a compensation. Here
+     it's her own direction, so it's hers to approve.
+2. **The welcome comes at once on reaching Level 11.**
+   - Today the welcome waits for the message check, once a minute, and for the 2-minute quiet
+     start after joining. Meanwhile Maplewood calls ring.
+   - Proposed: it's sent the moment the player reaches Level 11, and for a player who joins at
+     Level 11 without it, with the session's first call.
+   - Everything else about messages stays: one at a time, and none during a job, as today.
+3. **Her call rings next.**
+   - While a Level 11 player has never finished the documents run, the next call is hers,
+     in place of the pick. It rings at the normal moment: 5–12 seconds after a job ends, or the
+     first call after joining. Never during a job.
+   - Until she's introduced (the 30 seconds after the welcome), calls wait, at most 60 seconds.
+     After that the normal calls carry on, so nothing ever stalls.
+   - If her Town Hall site is taken (another player on it), the normal pick runs and hers comes at
+     the next free moment.
+   - It's chosen outside the pick, so the split, the ramp, the delivery cap and the customer
+     balance start from the call after it. It counts in the recent lists, so it won't ring twice
+     in a row (4b rule 1).
+4. **If she's declined or missed:**
+   - Julie's rule holds: a missed call never blocks a customer. The normal calls carry on straight
+     away, with today's gaps (20 seconds after a decline, 45 after a miss).
+   - Her call can be called back from Recent calls, like any call.
+   - It's offered once more, after two other calls. After a second decline or miss
+     it joins the normal rotation, where "never done" (4b rule 4) keeps it twice as likely. It's
+     never put first a third time in a session.
+5. **Players already partway through Level 11** (Julie's own save at 1,035 XP, anyone on version
+   94):
+   - The rule is "a Level 11 player who has never finished the documents run". It reads the
+     saved `Stats.ByJob`, so it works for existing saves with **no new save field**. "Offered this
+     session" is kept only for the play session, as Recent calls are.
+   - If Mrs. Bennett is already introduced, her documents run is the first call of their next
+     session.
+   - If she isn't yet, her introduction is the next one due, ahead of anyone still waiting.
+   - **Recommended:** the same rule for everyone, so a player who missed it still gets Westbridge's
+     welcome run.
+   - **The alternative, for Julie:** only for players with no Westbridge job done yet. Her own
+     save would then not get it.
+   - A player who declines it every time gets it first in each new session until they do it once.
+6. **Level 12: not included.** At Level 12 the new work is Level 12's own. A Level 12 player who
+   never did the run gets it through the normal rotation, at twice the chance.
+7. **How it fits the ramp and the balance:**
+   - For the first 3 minutes Mrs. Bennett is the only Westbridge customer known. The ramp gives
+     Westbridge 70% × 2 jobs ÷ 4 = 35% of the calls after her first one.
+   - The customer balance can't hold down a district's only customer: the average is herself.
+     What stops her ringing back to back is rules 1, 2 and 5: never the same assignment twice
+     running, recent offers weighted down, and half the chance for 3 calls after each of hers.
+     In practice her lawn comes within the next few calls, and both slow down.
+   - Mr. Ortiz arrives 3 minutes later, and the share rises as each customer is introduced.
+8. **What it needs:**
+   - `Config/MessageTexts` (the order) and `Config/Messages` (the 30-second gap);
+     `MessageRules.westbridgeDue` (the first introduction's shorter gap) and `MessageService`
+     (sending the welcome on reaching Level 11).
+   - In `CallService`, a first-call step before the pick, with its session count. Tests.
+   - No pay, XP, unlock or save change.
+9. **One prop for Julie to look at:** the papers are carried in a Hartwell Hardware box
+   (`Config/Groceries.luau` 173, `carry = "HartwellBox"`). A document box or envelope folder would
+   suit Town Hall's papers. It's a small, separate prop change, and hers to decide.
+
 ## 5. The real fix for variety: building the expansion
 
 Rules spread calls over what exists. With 8 jobs that's 7 customers and 7 businesses, whatever the
@@ -307,6 +396,10 @@ Each wave can be published on its own, with her approval.
 | 5 | Wave A: 27 assignments, measured, pay and XP to Julie | Gameplay, World | Several turns |
 | 6 | Wave B: the new customers' records, lines and work | Gameplay; ED for anything portrait-related; T&L for the academy | Several turns, after A1 and A4 |
 | 7 | Wave C: the vehicle rule, then its 35 | Gameplay with T&L | Several turns |
+| 8 | The first Level 11 call (4f), once Julie approves | Gameplay | About one turn, then one Studio turn; can go with piece 2 |
+| 9 | Junction's way in (10b): wider doors or route links | World; Gameplay re-runs the route check | Small |
+| 10 | The guide: the work named on the way, an entrance step, arrival on the floor, pointing to the work (10e) | Gameplay (`NavigationController`, `HudController`); Department 12 lays out the card (fix 3) | About one turn, then one Studio turn |
+| 11 | The guide's state on the test readout (10c) | T&L's readout, with a line from Gameplay | Small |
 
 No dates: each piece starts when the one before it, or its approval, is done.
 
@@ -356,6 +449,112 @@ No dates: each piece starts when the one before it, or its approval, is done.
     she'd get about 1 in 4 Westbridge calls, so 11 Westbridge calls without her happens about 4%
     of the time.
   - Mr. Delgado is introduced last, so he may simply have come late.
-  - QA's 50-call reproduction, with her timing, settles whether Mrs. Bennett's absence is chance
-    or a fault. If it looks like a fault, a read-only Studio check of her lawn and documents
-    calls comes next.
+  - **QA's reproduction** (2,000 sessions played her way, on the real `CallService`): she never
+    calls in 0.7% of them, 1.1% with every Maplewood call declined. So her silence is unlikely to
+    be chance. Mr. Delgado's is: 12–19%.
+  - **The Studio check (2026-12-19 late, read-only Play, at her level and stars, 227):**
+    - **Introduced:** both her jobs are on offer, her sites are free, and on a single pick she's
+      the second most likely caller (14.9%, after Mr. Collins's 25.2%).
+    - **After 39 real calls, all declined:** she rang twice (her lawn). Nothing changed in her
+      offers or sites.
+    - **After finishing a job for her** (each of her two): the same.
+    - Her documents run didn't ring in those 39. It's a delivery, so it shares the 30% delivery
+      cap with Maplewood's deliveries. Rung by hand it works.
+  - **So the code and the Studio place work.** What's left is outside them:
+    - her save: whether Mr. Collins's introduction of Mrs. Bennett is in her Messages (QA asked
+      her through Executive Development);
+    - or another player on the same server holding Town Hall's property all session (only a
+      player can hold one; `JobService.isFree`).
+  - The first-call proposal (4f) makes her documents run ring first either way.
+
+## 10. Navigation, from her play (findings and proposals, not approved)
+
+Her words: "a couple of times i got the straight yellow line instead of the dots". And at
+Junction: "i was pointed to the direction of what i had to do once i got there but … it did not
+bring me inside so i went in and then saw that i had to sweep. I was a little confused."
+
+**a. When the guide falls back to the straight line.**
+- The guide runs on the player's own device (`NavigationController`). It asks Roblox's route
+  planner for a walking route for a figure 3.5 studs wide and 5 high, preferring paths to grass
+  and roads (lines 293–305).
+- If there's no route, it tries 4 more times with the start or the end moved 3.5 studs (lines
+  312–335). If all of those fail, it shows the straight line, and tries again each time the
+  player moves 5 studs (lines 549–560).
+- **So the straight line isn't chance or lag.** It means the planner finds no way for a 3.5-stud
+  figure to reach the pin. At a given place it happens every time.
+
+Checked in Studio (2026-12-19 late, read-only Play, nothing saved). The routes were planned on
+the player's side, with the guide's settings and its 5 tries.
+
+**b. Junction (screenshots 05 and 08): a fault in the building, every time.**
+- From Commerce Way, the courier entrance and the drivers' forecourt, there's **no route to Mr.
+  Hayes's sweep pin**. That holds even for a figure 2 studs wide, so changing the guide's setting
+  wouldn't help.
+- The pin itself is fine: from inside the hall the route is found at once.
+- **The ways in, one by one:**
+
+  | Way in | What stops the route |
+  |---|---|
+  | The drivers' door (south front, x −291 to −287.4) | 3.0 studs clear between its frames. A character fits, but the route planner can't pass a gap that narrow. |
+  | The check-in room behind it | Its doorway into the hall is also 3.0 studs, with a counter 3.8 studs from the wall. |
+  | The office entrance (x −248 to −242) | Open, but the lobby is closed off from the staff side by the parcel counter. |
+  | Load-out doors A1 and A2 (east) | Rolled up, but the Junction vans parked at stand A stand in front of them. |
+  | Load-out doors B1 and B2 | Closed. |
+- So the only way in on foot is a 3-stud door the planner can't use. The straight line is all it
+  can show, from anywhere.
+- **The fix is World's, one of two:**
+  - widen the drivers' door and the check-in room's doorway to about 4.5 studs clear;
+  - or keep them, and add route links (Roblox's `PathfindingLink`) through both, from the
+    forecourt to the hall.
+  - Gameplay re-runs this check after either.
+- The same check should run on each indoor work area as it's built, starting with Wave A.
+
+**c. Hartwell Hardware's counter (screenshot 01): not reproduced.**
+- From Maple Market's and Threads's counters, the guide draws dots to it.
+- So it does from Main Street's sidewalk, 4 to 12 studs from the shopfronts and up to 60 studs
+  west of the door, where she was walking.
+- East of x 227 Main Street ends in grass beyond the town's edge, and from there there's no route,
+  but she wasn't there.
+- **What Studio doesn't have:**
+  - what was moving on the sidewalk at that moment;
+  - what her phone had loaded.
+- **Proposed, cheap:** show the guide's state on the test readout that's already on screen in her
+  screenshots, for example "route: none (NoPath)". Each time a tester sees the straight line, the
+  readout says why. This would be T&L's readout, with a line from `NavigationController`.
+
+**d. The first call's own route: works.**
+- From Maple Market's counter to the Community Center's lobby: dots.
+- From the lobby to Town Hall's reception, 399 studs: dots.
+- In Play her call rang, its guide led to "the Community Center's lobby", and it finished.
+
+**e. Leading into the work area, and saying what the job is.**
+- **Today, on the way:**
+  - The card says "📍 Head to Junction Freight & Parcel · 121 m": the place, not the work.
+  - The pin says "Mr. Hayes · 121 m".
+  - The job's own words are in its config (`work = "a floor sweep"`, `done = "the sort floor"`),
+    but only the phone call uses them.
+- **Today, on arrival:**
+  - A floor job counts as arrived within 1.5 studs of its floor area (`JobService.hasArrived`,
+    line 1385). Junction's area is the whole hall, so that's at the wall, for example at a
+    load-out door.
+  - The guide then stops, and the dirt spots appear inside.
+- **Proposal:**
+  1. **Say the work on the way:** "📍 121 m · Junction Freight & Parcel · a floor sweep, inside".
+     This goes on fix 3's card: Department 12's layout, with Gameplay's words. The pin would read
+     "Mr. Hayes · floor sweep · 121 m".
+  2. **An entrance step for indoor work:**
+     - Upstairs apartments already have one (`aim`, `NavigationController` line 110): the guide
+       leads to the unit's door, then into the room.
+     - The same would go to each indoor work area (`Config/Floors`, and indoor counters): an
+       entrance point, which the guide leads to first ("Junction Freight & Parcel · drivers'
+       door"), then on inside.
+     - It also keeps the dots outdoors when the inside has no route. At Junction that's only half
+       the answer: the inside leg needs World's fix (10b) to show dots too.
+  3. **Arrive on the floor, not at the wall:** a floor job counts as arrived once the player is
+     inside the area, so the guide carries them through the door.
+  4. **Then point to the work:** after arrival, if no dirt spot is within about 20 studs, the
+     guide points to the nearest one. Window cleaning already does this for missed glass ("Dirty
+     glass", `JobService` line 2209).
+- **Whose:** `NavigationController` and `HudController` are Gameplay's. Department 12 lays out
+  fix 3's card, and Gameplay reviews it. The entrance points come from the buildings: Gameplay
+  reads them where a door is tagged, and World places any that aren't.
