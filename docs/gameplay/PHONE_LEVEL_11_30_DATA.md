@@ -4,6 +4,10 @@
 nine apps"). The shapes below are **proposals** for each owning department to review. Nothing here
 is in the game yet.
 
+**Dates (2026-12-19):** milestones are now reached when the work is done, not by date (Julie,
+through Executive Development). The "needed by" dates below are the order and a target pace, not
+deadlines. Each answer comes to Department 12 when its department finishes it.
+
 ## The rules (Julie, 2026-12-18)
 
 - **Every field below is optional.** When it's missing, the phone does exactly what it does today,
@@ -15,10 +19,10 @@ is in the game yet.
   (`tests/fixtures/phone_levels_11_30.luau`), never in `src`.
 - **No new mechanics, prices, purchases, unlocks or saved fields.** Buying a home, a vehicle
   dealership, business assets and the Commercial equipment tier each need their own approval.
-- **Ready for Level 60.** No phone file holds a level number or a district name. The only
-  exception is Maplewood's five Maps places, kept as today's text until World Development moves
-  them into `Config/Districts`. The tests run each app with levels up to 60, three or more
-  districts, and district unlock levels up to 60.
+- **Ready for Level 60.** No phone file holds a level number or a district name. Maplewood's five
+  Maps places moved into `Config/Districts` on 2026-12-19 (D1), so there is no exception left. The
+  tests run each app with levels up to 60, three or more districts, and district unlock levels
+  up to 60.
 - **Renaming a field is fine.** If an owner prefers other names, tell Department 12 (through
   Executive Development) before January 3. It's a small change on the phone's side.
 
@@ -49,7 +53,17 @@ Store), and "Seated" (a car or truck) gives Drive and Get out. A vehicle without
 
 ## Outstanding dependencies: the proposed shapes
 
-### D1. Districts: World Development, needed by December 26 (for L1 Maps)
+### D1. Districts: World Development (for L1 Maps). DELIVERED 2026-12-19
+
+**Delivered as proposed** in commit 7165d87, and in Studio:
+- `order`, `area` and `places` for Maplewood (order 1) and Westbridge (order 2).
+- Maplewood keeps its five places word for word.
+- Westbridge has four places, shown from Level 11: Westbridge Commons, Commerce Park, Motor Row
+  and the Transportation & Logistics Academy. Julie approved them on 2026-12-19.
+- Cedarbrook (renamed from Brookhaven on 2026-12-19) has no entry, and stays hidden until it's
+  built. Its Maps entries use the name Cedarbrook.
+- World Development's note: `area` is the ground a player can stand on, for the status bar. Lawns
+  keep their own grass zones.
 
 `Config/Districts`, added to each district's entry:
 
@@ -77,22 +91,75 @@ export type MapPlace = {
   ("grass by area", DISTRICT_ARCHITECTURE.md) needs each district's area too, so one field can
   serve both.
 
-### D2. The call: Gameplay Development, needed by December 28 (for L2 Grind Line)
+### D2. The call: Gameplay Development (for L2 Grind Line). REVISED 2026-12-19
 
-`Config/Calls` `CallInfo`, set by `CallService` on each call:
+**Superseded (2026-12-19):** this section's earlier proposal (the `travel` and `newCustomer` fields
+and the 1,400 and 1,800 XP figures). The current rules are in MASTER_DEVELOPMENT_ROADMAP.md section
+0, which wins wherever anything here disagrees.
 
-```lua
--- added to CallInfo:
-	travel: number?, -- dollars of travel allowance this call pays (approved rule: $6 per 100 studs)
-	newCustomer: { cash: number, xp: number }?, -- the one-time first-job bonus, if this call has it
-```
+**Julie's directive (2026-12-19, evening):** the travel allowance and the new-customer bonus are
+removed completely. Jobs pay a fixed payment, plus the quality tips, which stay. So the call card
+adds no money lines, and `CallInfo` needs no `travel` or `newCustomer` field. The phone never
+showed either one: they were only in this proposal.
 
-- **With them:** the call card adds "+$65 travel" and "New customer +$50 · +25 XP" under the pay.
-  The district comes from the caller's `Config/NPCs` `district`.
-- **Without them:** the call card is exactly as today.
-- The travel allowance and the introductions were approved on 2026-12-15. Pay ($125 a working
-  minute) is provisional, and the new-customer bonus ($50 and 25 XP) is still proposed. The
-  amounts are Gameplay Development's; the phone only shows what the call carries.
+What the phone shows for Levels 11–30:
+- **The call card:** pay, XP, time and gear, as today.
+  - The district comes from the caller's `Config/NPCs` `district`.
+  - Westbridge customers' calls look like Maplewood's. Level 11 is Maplewood's jobs at a larger
+    scale; Level 12 brings the commercial jobs.
+- **Rolling job eligibility:** customers call for jobs from the player's level and the five levels
+  below it. The server already decides which calls ring, so the phone only describes the rule,
+  for example "Customers call you for jobs from Level 6 to Level 11".
+  - **Delivered by Gameplay Development (2026-12-19).** It's on branch `gameplay/reconcile`
+    (9354d5a) and reaches Studio and main at Gameplay's next Studio turn.
+    - `Calls.LEVELS_BELOW = 5`.
+    - `Calls.WINDOW`: true only where the new progression runs. It equals `Levels.V6`, so it's
+      true in Studio only until Julie approves version 6's publication.
+  - **The phone describes the span only while `Calls.WINDOW` is true.** Published servers keep
+    Maplewood's calls unchanged, so the phone says nothing new there.
+  - The span is accurate: an offer's level is the higher of its job's and its customer's.
+- **Level 12** holds nine commercial jobs. Four customers (Mrs. Chen, Ms. Vasquez, Ms. Parker and
+  Ms. Moretti) call from Level 12 and are introduced then.
+- **Gameplay's checks (2026-12-19):**
+  - No travel or bonus wording is left in the call, the payment lines, the reward card,
+    `Config/MessageTexts` or `Config/NPCs`, and a test checks it.
+  - No player-facing "Bank" is left in Gameplay's texts.
+  - Mrs. Becker's place and lines say Harvest Foods. The Directions target id stays
+    "KeystoneFoods", so D5 needs nothing.
+- **Julie approved (2026-12-19, late):** Gameplay's 17-job Level 11 and 12 list (Town Hall
+  documents at Level 11), the revised introductions, and the six-level window, Maplewood included.
+  The phone's side of her conditions:
+  - **Previously met customers stay in Contacts.** The Customers tab lists every customer the
+    server's Contacts record holds, with no level filter, so nobody drops out when the window
+    moves. Relationships, stars, skills and job history are the server's records; the phone only
+    shows them.
+  - **Preferred work is kept.** The phone lists every skill and never clears the saved choice.
+  - **No assignment is interrupted, and the fallback when the window has too few jobs:** both are
+    Gameplay's server rules.
+  - **The fallback (Gameplay, 2026-12-19; branch `gameplay/reconcile`, bd76599):** it can bring back
+    work from below the window, never above the player's level and never work they haven't
+    unlocked. It comes on when fewer than 3 different jobs are free in the window, or when the
+    player's course or Preferred Work skill has nothing in the window (Animal Care from Level 10).
+    - The flag: `fallback = true` on `Calls.CallState` (sent with `CallUpdate`) while the last
+      offers were widened, nil otherwise.
+    - **The phone describes the span only when `Calls.WINDOW` is true and `fallback` is nil.**
+      Otherwise it says nothing about the span.
+- **Later (backlog, no work now):** asking a previously met customer for work, from Contacts.
+- **Coming later: many places per customer.** Level 11 may grow from 8 assignments to about 60–85
+  across Westbridge's properties, with the same mechanics.
+  - The call card must show the offer's own place, not one place per customer. Today it shows the
+    caller's `NPCs` `place`, one string.
+  - Contacts should show the customer's own place and, at most, a count of the places worked.
+  - **Agreed with Gameplay (2026-12-19):** optional `place: string?` and `district: string?` on
+    `Calls.CallInfo` (the ringing, active and recent calls; offers never reach the phone). For
+    example, "Westbridge Travel Center: diesel lanes". They're set only when the work area isn't
+    the customer's own place; otherwise nil, and the card shows the customer's place as today.
+    Contacts keep `NPCs.place`. Gameplay adds them with the Level 11 expansion and tells
+    Department 12 when they're in.
+- **Customer introductions:** already in `Config/Messages` (the `NewCustomer` kind, "Introduction").
+  They stay, with no bonus.
+- **Levels and XP:** the phone reads `Config/Levels` (`MAX_LEVEL`, `XP_TO_NEXT`). The 3,000 XP from
+  Level 11 to 12 shows with no phone change.
 
 ### D3. Credentials: Gameplay Development and Department 03 (for L5 Skills)
 
@@ -152,6 +219,19 @@ export type Credential = {
 - **Out of scope:** listing homes for sale, and buying or moving, are Residential Development's
   feature with its own approval. Until then "More homes" keeps today's text.
 
+### Future home and vehicle unlocks (Julie, 2026-12-19)
+
+The phone shows what's coming the way the home screen already shows a locked app with its
+unlock level.
+- **A home or vehicle with an approved level** in its department's config (`Config/Lifestyle`,
+  `Config/Vehicles` and `Config/Items`) shows as a locked card with a word and an icon, for example
+  "🔒 Level 14", in the Home app or the Garage. It never shows a price or a Buy button until its
+  price and buying are approved.
+- **Without an approved level**, nothing shows. That's how it is today, because no Westbridge
+  home and no vehicle beyond the Cruiser Bicycle has one yet.
+- **Not a phone decision:** which homes and vehicles unlock, and at what level. Those stay with
+  Residential Development and Department 03.
+
 ### D5. Messages: Gameplay Development (World Development for the shops), needed by December 26 (for L8)
 
 `Config/Messages`:
@@ -182,8 +262,8 @@ when that entry exists in the game. Only the phone column is Department 12's.
 
 | Area | Phone ready (Department 12) | Content in the game | Content owner | Session open? |
 |---|---|---|---|---|
-| L1 Maps and status bar | Dec 30 | No: `Config/Districts` has only Maplewood. Westbridge is built only in Grind Line Test; Brookhaven is proposed | World Development | No |
-| L2 Grind Line call card | Dec 30 | No: no Level 11 jobs in `Config/Jobs`, and `Levels.MAX_LEVEL` is 10 (the Level 11 XP thresholds, 1,400 and 1,800, were approved 2026-12-15). The call doesn't carry travel or the bonus yet | Gameplay Development | No |
+| L1 Maps and status bar | Dec 30 | Partly: Westbridge's entry and its four approved places are in `Config/Districts` (D1, 7165d87). Westbridge itself is built only in Grind Line Test, and Cedarbrook (once Brookhaven) is hidden until it's built | World Development | Yes |
+| L2 Grind Line call card | Dec 30 | No: no Level 11 or 12 jobs in `Config/Jobs`, and `Levels.MAX_LEVEL` is 10. Gameplay's level cap (3,000 XP from Level 11 to 12) is on its branch. No travel allowance or new-customer bonus (removed 2026-12-19) | Gameplay Development | Yes |
 | L3 Contacts | Dec 30 | No: no Westbridge customers in `Config/NPCs`; new names and portraits need Julie's approval | Gameplay Development; Business Development | No |
 | L4 Garage | Dec 22 | Partly: only the Cruiser Bicycle can be owned. Commercial Motors' models are approved; prices, levels and buying are not. Fields confirmed by Department 03 on 2026-12-18 | Department 03 | Yes |
 | L5 Skills | Dec 24 | No, by design: the credentials come with the academy's courses, whose design waits for Julie's approval (Department 03, 2026-12-18) | Gameplay Development; Department 03 | Department 03 only |
