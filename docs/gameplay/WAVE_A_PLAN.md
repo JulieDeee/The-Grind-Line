@@ -71,11 +71,11 @@ business has nowhere of its own to be, and couldn't run beside the first.
 | 9 | Mrs. Becker | Harvest Foods | ⑦ west lot cleanup | ~18 | 75 s | |
 | 10 | Mr. Sawyer | Sawyer Lumber | ①+② warehouse and store sweep | ~118 | 90 s | indoor |
 | 11 | Mr. Sawyer | Sawyer Lumber | ④ forecourt leaves | ~202 | 180 s | |
-| 12 | Mr. Sawyer | Sawyer Lumber | ⑤ car park wash, first half | ~167 | 225 s | same ground as 13 and 14; World names the halves |
-| 13 | Mr. Sawyer | Sawyer Lumber | ⑤ car park wash, second half | ~167 | 225 s | same ground as 12 and 14 |
+| 12 | Mr. Sawyer | Sawyer Lumber | ⑤ car park wash, north half (z −844..−823) | ~167 | 225 s | same ground as 13 and 14 |
+| 13 | Mr. Sawyer | Sawyer Lumber | ⑤ car park wash, south half (z −823..−802) | ~167 | 225 s | same ground as 12 and 14 |
 | 14 | Mr. Sawyer | Sawyer Lumber | ⑧ car park cleanup | ~21 | 90 s | same ground as 12 and 13 |
 | 15 | Mr. Sawyer | Sawyer Lumber | ⑨ yard and staff lot cleanup | ~21 | 90 s | |
-| 16 | Mr. Hayes | Junction Freight & Parcel | ③ forecourt leaves | ~83 | 75 s | World confirms it's clear of the new staff entrance's walkway (slot 8) |
+| 16 | Mr. Hayes | Junction Freight & Parcel | ③ forecourt leaves | ~83 | 75 s | clear of the staff entrance's walkway (World); only the open door leaf, which doesn't collide, lies in the area |
 | 17 | Mrs. Bennett | Town Hall | ①+② lobby and municipal hall sweep, at y 2.6 | ~139 | 105 s | indoor |
 | 18 | Mrs. Bennett | Town Hall | ④ forecourt leaves | ~189 | 165 s | its own `y` 0.8, the portico kept out |
 | 19 | Mrs. Bennett | Town Hall | ⑤ portico deck and ramp wash | ~68 | 90 s | apart from 18 |
@@ -100,7 +100,31 @@ and a Studio count.
 - The Travel Center's store windows wait for the Studio count.
 - Their pay and XP join the same list.
 
-## 3. Who does what
+## 3. World's answers (2026-12-20, commit 0ada81a)
+
+**The entrance tags** are in the builders. They go into the place at World's next Studio turn,
+before the timing turn.
+
+| Site (the address, exactly as in Config/NPCs; Gameplay's Floors keys use the same strings) | Label | Pivot, facing out |
+|---|---|---|
+| Westbridge Produce | main entrance | (−546, 0.8, −468.5), +Z |
+| Harvest Foods | main entrance | (−551.5, 0.8, −581), −X (the car park) |
+| Sawyer Lumber | store entrance | (−504, 0.8, −810.5), +Z (the porch) |
+| Westbridge Town Hall | front door | (−142.5, 2.6, −470.5), +Z (the portico) |
+
+- **Produce and Harvest Foods use their main entrances:** their staff doors are built closed.
+- **Town Hall's front door is a working door** (the game's prompt). While it's shut the planner
+  can't route through it, so the guide shows its straight line until the player opens it. From
+  just inside, both floors route fine.
+- **Sawyer:** the planner at the guide's radius (1.75) can't pass the 4-stud doorway between the
+  showroom and the warehouse (x −482, z −833.5..−829.5). A player can, so World puts a
+  PathfindingLink through it in the same Studio turn. The guide's radius stays as it is
+  everywhere.
+- **Sawyer's car park ⑤** splits at z −823, along the middle of the east–west aisle. The crossing
+  at x −532..−528 falls in both halves.
+- **The audit is current after slot 8:** no area, keep-out or height changed.
+
+## 4. Who does what
 
 | Step | Who | Needs |
 |---|---|---|
