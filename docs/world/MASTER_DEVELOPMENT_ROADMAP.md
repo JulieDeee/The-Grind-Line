@@ -711,6 +711,18 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Checkpoint 1's build: published by Julie to Grind Line Test (2026-12-20).**
+- **In it:**
+  - checkpoint 1's 8 Westbridge jobs at her figures, ringing through real calls;
+  - the framework's XP on the 17 playable jobs, the call rotation and the 3-in-10 customer limit;
+  - UI/UX & Phone's step 1 (call history with All and Missed, Call back, the notice fix) and the icon packs' save field;
+  - her XP curve from Level 7, with the move that keeps every player's level (Gameplay, 12o), and QA's R11 balance fix;
+  - Sawyer's shorter counter and brighter store (World, 12i) and Residential's first townhomes and apartment block A (12g).
+- **Checked:** QA's combined pass on version 99, and each later turn by its department in Studio. The last three were in Studio when she published, so they went in with it.
+- **Before it:** Studio froze in a long Play (about 9 GB). Julie restarted it at version 97, and each department put its work back from git and checked it.
+- **For the next build:** the detailing cars give the job no spots to clean (World's finding; Gameplay fixes it).
+- **Next:** QA's checks on Grind Line Test (the curve's move on a real join, a save across a rejoin), UI/UX & Phone's second session (12k), and her playtest.
+
 **Pay, XP and checkpoint 1: Julie's approvals (2026-12-20).**
 - **Her words, verbatim:** [APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md](APPROVALS_2026-12-20_PAY_XP_CHECKPOINT1.md).
 - **The pay and XP framework is approved:** $125 a measured minute, 70 XP a minute with 25 s for the call, +10% a factor up to +30%, and Westbridge at least 10% ahead of Maplewood's best.
