@@ -718,7 +718,9 @@ the office windows (they're architecture).
 - **Assigned (investigate and propose first; nothing changes until she approves):**
   - **Gameplay:** the real catalogue, why Maplewood dominates, why jobs repeat, her 30/70 split and rotation ideas, and the order for building the expansion.
   - **QA:** a simulator on the real selection code, with 1,000+ calls per Level 11 profile and a 50-call session like hers, before and after; then the next phone playtest's requirements.
-  - **UI/UX & Phone:** the diagnostics overlap, Mr. Sawyer's clipped business name, truncated instructions, repeated customers in call history, and the badge at 14.
+  - **UI/UX & Phone:** Mr. Sawyer's clipped business name, truncated instructions, repeated customers in call history, and the badge at 14.
+  - **T&L:** the overlapping diagnostics are its driving test readout (DriveTestController, "always on for testers", and Julie is on DriveTesters). T&L proposes hiding or moving it, with UI/UX & Phone saying where it can sit.
+- **Her 9 screenshots:** captures/level-11-playtest-2026-12-19/ (kept out of git).
 - **Her limits:** no changes to XP, pay, customer availability, unlock requirements or the save format to compensate; no publication without her approval.
 - **Next:** one consolidated response for her from Executive Development.
 
