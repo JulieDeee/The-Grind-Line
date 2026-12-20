@@ -29,6 +29,9 @@ unlock requirements or the save format to compensate, and no publication without
    - The pick remembers only the last 2 job types and the last caller.
    - Nothing looks at finished jobs, declined calls, businesses or mechanics.
    - With one job per customer, a returning customer always means the same job.
+   - On the Maplewood side, **Mr. Collins and Mrs. Foster get about 28% of all Level 11 calls**
+     between them. They're the only Maplewood customers left in the window for five job types.
+     Her screenshots show it: they're declined again and again within minutes.
 4. **Her 30/70 split works as a rule**, and a variety rule needs **no new save field**. But with 8
    jobs, a bigger Westbridge share means the same 8 come round more often. Real variety needs the
    expansion's Wave A first (section 5).
@@ -56,7 +59,9 @@ one has a job site in Studio (the Play check: `JobService.siteFor` gives a site 
     code reads `requiredItem` at all.
   - The only vehicle-dependent calls at Level 11 are Maplewood's delivery routes (`HardwareRoute`,
     `MixedRoute`). They need cargo room (`packagesFor`, `CallService.luau` 123). In the Play check
-    neither was offered to a player without enough cargo.
+    neither was offered to a player without enough cargo. Julie's session had them (screenshot 01:
+    a 6-stop route with a stop at the Hartwell Hardware counter, $225), so for her Maplewood had
+    11 job types, the two routes sharing one chance.
 - **Held back:**
   - **by level:** the 9 Level 12 jobs, and the 4 Level 12 customers' introductions, which wait for
     Level 12 (`MessageRules.westbridgeDue`: "a Level 12 customer waits for Level 12");
@@ -110,10 +115,28 @@ first, each with weight 1 (`Calls.luau` 294), then a customer who wants it.
   - all 7: **47%**.
 - **In a simulated 50-call session played her way** (Westbridge taken, Maplewood declined):
   about **28%** Westbridge on average, with about 6.7 different Westbridge jobs.
-- **Her 18% and 4 jobs are at the low end.** A likely reason: some of her 50 calls came before
-  she reached Level 11. One thing the code can't explain: Mr. Ortiz and Mrs. Bennett are
-  introduced *before* Mr. Hayes, yet never appear in her list. Her call history (missed or
-  declined calls from them) would settle it. QA's 50-call session should check it.
+- **Her 18% is at the low end.** Likely reasons: some of her 50 calls came before she reached
+  Level 11, and the routes were on for her, which takes Westbridge's ceiling from about 47% to
+  about 45%.
+- **Her screenshots** (captures/level-11-playtest-2026-12-19/, not in git) add to her list:
+  - **Mr. Ortiz rang and she did his frontage leaves twice** ($315 each, 13 and 2 minutes before
+    screenshots 02–04). With him, she had 5 different Westbridge jobs.
+  - In the 13 minutes those screenshots cover, about 16 calls came. 2 were Westbridge's (both
+    Mr. Ortiz) and about 14 Maplewood's, of which about 9 were declined.
+  - Only Mrs. Bennett and Mr. Delgado never appear.
+
+**e. Two Maplewood customers take over a quarter of the calls.**
+- In the Level 11 window (6–11), most Maplewood customers are Levels 2–5. So their work counts
+  only where the job itself is Level 6 or more, such as pressure washing (14 customers want it).
+- Mr. Collins and Mrs. Foster are Level 6, so all their work is in the window:
+  - Mr. Collins has 6 job types: grounds gardening, leaves, windows, pressure washing, mowing
+    and centre gardening;
+  - Mrs. Foster has 4.
+- For five of those job types they're the only Maplewood callers. Each job type has the same
+  chance, so they collect them.
+- **Today, all 7 Westbridge customers known, routes on** (20,000 calls simulated on
+  `Calls.pickOffer`): Mr. Collins **17.7%** of all calls, Mrs. Foster **9.8%**.
+- Declining them doesn't help (2d): the last caller is skipped only for the very next call.
 
 **c. Where the player stands doesn't matter.** Nothing in `offersFor` or `offerNext`
 (`CallService.luau` 267, 293) reads the player's position or district.
@@ -145,6 +168,7 @@ What today's pick takes into account:
 **So the same 4 came back because:**
 1. for much of her session only a few Westbridge customers were known;
 2. each has exactly one Level 11 job, so any repeat customer is a repeat job;
+2a. on the Maplewood side, Mr. Collins and Mrs. Foster come back so often because of 2e;
 3. after two other calls, a job has its full chance again, however often it was just done;
 4. having done a job already never makes it less likely.
 
@@ -188,6 +212,20 @@ What today's pick takes into account:
    the last call has half the chance. This matters once the expansion gives a business several
    jobs of the same kind.
 7. **District-aware, not exclusive:** 4a's split.
+7a. **Customer balance:** within a district, no customer gets more than twice the average
+    customer's chance. Their own offers are scaled down to that. Prototype, all 7 known:
+
+    | | Mr. Collins | Mrs. Foster | Mrs. Bennett |
+    |---|---|---|---|
+    | Today | 17.7% | 9.8% | 10.7% |
+    | The proposal | 9.5% | 4.7% | 16.4% |
+    | The proposal with this balance | 5.0% | 4.7% | 15.7% |
+
+    - Mrs. Bennett is the only Westbridge customer with two Level 11 jobs. With 70% shared by 7
+      customers she stays near 16% until the expansion gives the others more work, or a
+      stricter balance makes customers equal.
+    - The balance matters more as the expansion lands: Wave A gives today's customers several jobs
+      each.
 8. **Callbacks kept:** a missed or declined call can still be called back once from Recent calls.
    It isn't affected by any weight.
 9. **Declining isn't punished:** a declined call counts as "offered" (rule 2), never as "finished"
@@ -305,12 +343,19 @@ No dates: each piece starts when the one before it, or its approval, is done.
   - with and without cargo room;
   - Preferred Work set to a Westbridge skill;
   - accepting everything;
-  - declining all Maplewood (her way).
+  - declining Maplewood again and again (her way, as her screenshots show), routes on, a
+    bicycle for part of it.
 - **When the proposal is built:** QA drives the new pick function the same way. It will be one
   pure function in `Config/Calls`, with the session memory passed in, like `recentJobs` today.
 
 ## 9. Open question
 
-- **Mr. Ortiz, Mrs. Bennett and Mr. Delgado:** did they ring and get declined or missed in her
-  session? Mr. Ortiz and Mrs. Bennett are introduced before Mr. Hayes, whose sweep she did 3
-  times. Her call history, or QA's 50-call reproduction, settles whether that's chance or a fault.
+- **Mr. Ortiz is answered:** he rang, and she did his job twice (screenshots 02–04).
+- **Mrs. Bennett and Mr. Delgado** never appear.
+  - Mrs. Bennett is introduced before Mr. Hayes, whose sweep she did 3 times. With all 7 known,
+    she'd get about 1 in 4 Westbridge calls, so 11 Westbridge calls without her happens about 4%
+    of the time.
+  - Mr. Delgado is introduced last, so he may simply have come late.
+  - QA's 50-call reproduction, with her timing, settles whether Mrs. Bennett's absence is chance
+    or a fault. If it looks like a fault, a read-only Studio check of her lawn and documents
+    calls comes next.
