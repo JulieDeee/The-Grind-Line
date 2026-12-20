@@ -679,7 +679,25 @@ Ms. Parker and Ms. Moretti call only from Level 12.
 
 | Checkpoint | Jobs | Where it stands |
 |---|---|---|
-| **1** | #1, 3, 5, 7, 11, 16, 17, 18 (8): Mr. Ortiz's racked aisles and forecourt wash; Mrs. Becker's pick aisles and side strip; Mr. Sawyer's, Mr. Hayes's and Mrs. Bennett's forecourt leaves; Mrs. Bennett's lobby and hall | Built (31006c7, `gameplay/wave-a-cp1`), with the groundwork: each job its own area and lock. 355 tests pass. Next: timed in Studio, QA-tested, then pay and XP to Julie |
+| **1** | #1, 3, 5, 7, 11, 16, 17, 18 (8): Mr. Ortiz's racked aisles and forecourt wash; Mrs. Becker's pick aisles and side strip; Mr. Sawyer's, Mr. Hayes's and Mrs. Bennett's forecourt leaves; Mrs. Bennett's lobby and hall | On main (40eaec1) and in Grind Line Test (slot 12h), with the groundwork: each job its own area and lock. Measured in slot 12h; 355 tests pass. Next: QA's 12j, then priced by the framework (section 7) once Julie approves it |
 | **2** | #2, 4, 6, 8, 9, 12, 13, 14, 15, 19 (10), and Mr. Ortiz's windows and Junction's south windows (2) | Not built. #2 and #6 are measured first, then merged or held |
 | **3** | #21, 22, 23 A, 23 B, 25 A, 25 B, 26, 27 (8), and the Travel Center's store windows (1) | Not built. Areas: c4a7960. The two `WorkEntrance` tags go into the place first |
 | **Waiting** | #10 (Julie: the counter); #20 A and B, #24 A and B (the vehicle rule) | — |
+
+---
+
+## 7. The pay and XP framework (the report's item 7)
+
+**Proposed, for Julie's one approval:** [PAY_XP_FRAMEWORK.md](PAY_XP_FRAMEWORK.md), with its
+tool, `tools/pay-xp/framework`.
+- **Pay** stays $125 a measured minute. The 17 playable jobs keep their pay.
+- **XP** becomes 70 a minute of the job, counting 25 s for its call and handover, plus 10% for
+  each factor (steps, gear, a qualification).
+- **The check:** every Westbridge job beats the best Maplewood job a Level 11 player is offered
+  (home cleaning, 61 XP a minute all in) by at least 10%. Today's 50 a minute doesn't, and doesn't
+  even beat Maplewood's average.
+- **Her one decision:** Level 11 to 12 takes about 46 minutes of play instead of about 69. If it
+  should last as long as today, raise 11 → 12, rather than give Westbridge less XP than Maplewood.
+- **Decision 4's partial XP:** the recommendation is in the framework's rule 7. A returned job
+  gives no XP until she decides.
+
