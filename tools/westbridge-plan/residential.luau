@@ -829,6 +829,10 @@ local function floorPlan(s, ox, oy, k, plan, floor, title)
 		local font = math.clamp((sp[3] - sp[1]) * k / (#sp.name * 0.56), 4.5, 8)
 		v.label((sp[1] + sp[3]) / 2, (sp[2] + sp[4]) / 2, sp.name, font, 'fill="' .. C.spot .. '"')
 	end
+	-- light points: a warm dot where the fitting goes
+	for _, l in floor.lights or {} do
+		v.circle(l.x, l.z, 0.45, "#f6e3a8", 'stroke="#b8872e" stroke-width="1"')
+	end
 	for _, r in floor.rooms do
 		if r.name then
 			local cx, cz = (r[1] + r[3]) / 2, (r[2] + r[4]) / 2
@@ -880,6 +884,11 @@ local TH1 = {
 				{ 5.1, 32.2, 11.5, 35.2, name = "bench" }, { 2.7, 32.4, 5.1, 34.8, name = "side table" },
 				{ 0.2, 32.4, 2.7, 34.8, name = "planter" }, { 16.3, 32.4, 18.8, 34.8, name = "planter" },
 			},
+			-- light points, for Config/HomePlans (the interior standard): x, z on the plan, y above the
+			-- floor. The WC has no window, so the standard package's one flush light goes on flight B's
+			-- underside over the door's area (Interior Design, 2026-12-20). The underside is 7.94 up at
+			-- lx 9.2 and climbs 0.58 a stud toward the hall (measured in Studio, 2026-12-20): 9.1 here.
+			lights = { { id = "WC.CeilingLight1", kind = "CeilingLight", x = 7.2, y = 9.1, z = 15.3 } },
 		},
 		{
 			title = "First floor",
@@ -1083,7 +1092,7 @@ local STUDIO = {
 
 do
 	local s = sheet(1640, 1280, "32 · Westbridge Residential: the floor plans (for your approval)",
-		"One plan per home type, so one Premium Home Design Kit fits every home of its type. Fronts at the top. Blue: furniture spots, at the game's furniture sizes.")
+		"One plan per home type, so one Premium Home Design Kit fits every home of its type. Fronts at the top. Blue: furniture spots, at the game's furniture sizes. Yellow dot: a light point.")
 	local k = 7.2
 	-- TH-1: three floors
 	panel(s, 24, 72, 760, 330, "TH-1 townhome · 19 × 32 · three storeys · 16 homes · about 1,820 in all")

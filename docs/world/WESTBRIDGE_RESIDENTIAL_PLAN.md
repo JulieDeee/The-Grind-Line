@@ -368,6 +368,10 @@ Your refinements, built with the same pieces and materials:
   across (hair and a layered top) walked in at the front door, along the hall, into the WC, up and
   down both stairs on every floor, and into Bedroom 2, the main bedroom and the en-suite. It never
   caught on anything. At the WC basin, the stair above clears its head by about 1.
+- **The WC's light:** it has no window, so Interior Design's standard package gives it one small
+  flush light under the stair, over the door's area. Its place is marked in the plans
+  (`WC.CeilingLight1`, the yellow dot in picture 32), ready for Config/HomePlans. Nothing is
+  added to the world until the interiors are built.
 - **Not done yet:** the phone emulator, a backpack, and the window boxes' lighter clumps in place
   (only compared side by side on home 2, then put back).
 
