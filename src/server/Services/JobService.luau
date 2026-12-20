@@ -48,6 +48,7 @@
 --     own beds and lawns, built with them in Studio (src/kit/Park.luau, CommunityCenter.luau). The
 --     same work as at a house, over more ground; the lawns leave out anything marked NoGrass.
 
+local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -123,6 +124,9 @@ type Site = {
 	piles: { Vector3 }?, -- leaf blowing: where the leaves are blown to (on the ground)
 	unit: Instance?, -- house cleaning: the apartment (its furniture is dusted)
 	floorY: number?, -- an apartment or a floor to sweep: its height (arriving means being on it)
+	-- (Level 11, L6) work inside a building (a floor to sweep): arriving means standing on the floor
+	-- itself, and the guide leads to the building's way in first (a "WorkEntrance", entranceFor)
+	indoor: boolean?,
 	fence: Instance?, -- fence painting: the lot's picket fence
 	-- A work area inside a customer's place (a shop floor): the property the people there keep clear
 	-- of while it's worked, as if the job were at their property.
@@ -163,6 +167,8 @@ type Job = {
 	spots: { Vector3 }, -- where the work is (grass cells, weeds, mud), on top of the site
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	guiding: boolean?, -- the guide is leading to dirty glass left (window cleaning)
+	-- (Level 11, L6) a floor: the dust the guide leads to, while no dust is near (farDirt)
+	dirtLead: number?,
 	extras: { Instance }, -- things set out for the job (the soap bucket), removed when it ends
 	steps: { Steps.Range }, -- which spots belong to each step, and how many each step needs
 	counts: { number }, -- spots cleared in each step (with leftovers tidied away when moving on)
@@ -839,6 +845,7 @@ local function addFloorSites(markers: Folder)
 			target = Vector3.zero,
 			floorY = place.y,
 			keepOut = place.keepOut,
+			indoor = true,
 		}
 		siteByAddress[key] = id
 	end
@@ -1398,8 +1405,9 @@ local function hasArrived(player: Player, site: Site): boolean
 		local c = p.Position
 		local d =
 			Geometry.distanceToRect(pos.X, pos.Z, c.X - half.X, c.Z - half.Z, c.X + half.X, c.Z + half.Z)
-		-- (in an apartment: in the living room itself, not the hall outside its wall)
-		if d <= (if site.floorY then 1.5 else ARRIVE_DISTANCE) then
+		-- (in an apartment: in the living room itself, not the hall outside its wall; (Level 11, L6)
+		-- a floor to sweep: on the floor, so the guide carries the player in through the door)
+		if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then
 			return true
 		end
 	end
@@ -2148,6 +2156,57 @@ local function missedGlass(player: Player, job: Job): number?
 	return best
 end
 
+-- (Level 11, Julie 2026-12-19 late, L6) A floor to sweep: on the floor, when no dust is near,
+-- the guide leads to the nearest left (on once it's more than DIRT_FAR studs away, off again within
+-- DIRT_NEAR), so a big floor like Junction's hall never leaves the player looking for the work.
+local DIRT_FAR, DIRT_NEAR = 24, 16
+local function farDirt(player: Player, job: Job): number?
+	local site = sites[job.siteId]
+	local range = job.steps[job.step]
+	if job.phase ~= "Working" or not site or not site.indoor or not range then
+		return nil
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return job.dirtLead
+	end
+	local at = root.Position
+	local best, bestDistance = nil, math.huge
+	for i = range.first, range.last do
+		if not job.cleared[i] then
+			local spot = job.spots[i]
+			local distance = Vector3.new(spot.X - at.X, 0, spot.Z - at.Z).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = i, distance
+			end
+		end
+	end
+	if not best or bestDistance <= DIRT_NEAR then
+		return nil -- swept, or dust close by
+	end
+	if job.dirtLead and not job.cleared[job.dirtLead] then
+		return job.dirtLead -- keep leading to the same dust until some is close
+	end
+	return if job.dirtLead or bestDistance > DIRT_FAR then best else nil
+end
+
+-- (Level 11, L6) A building's way in for work inside it: a model or part World tags
+-- "WorkEntrance", its Site attribute the place's address (Config/Floors), its pivot the doorway's
+-- middle at floor level, facing out. The guide leads just outside it, named by its Label.
+local function entranceFor(address: string): (Vector3?, string?)
+	for _, entrance in CollectionService:GetTagged("WorkEntrance") do
+		if entrance:GetAttribute("Site") == address and entrance:IsDescendantOf(Workspace) then
+			local pivot = if entrance:IsA("PVInstance") then (entrance :: PVInstance):GetPivot() else nil
+			if pivot then
+				local label = entrance:GetAttribute("Label")
+				return pivot.Position + pivot.LookVector * 1.5, if type(label) == "string" then label else nil
+			end
+		end
+	end
+	return nil, nil
+end
+
 -- Where to stand to clean the glass patch `index`: out from the glass, on the ground.
 local function standingPlace(job: Job, index: number): Vector3
 	local spot = job.spots[index]
@@ -2199,7 +2258,16 @@ local function send(player: Player, message: string?)
 		-- order the pin names the counter.
 		local stop = if job.phase == "Working" and isWalk(job) then nextStop(job) else nil
 		local missed = if stop then nil else missedGlass(player, job)
+		-- (Level 11, L6) a floor: the dust the guide leads to (farDirt), if any
+		local dirt = if stop or missed then nil else job.dirtLead
+		if dirt and job.cleared[dirt] then
+			dirt = nil -- just swept: the next is found on the next tick
+		end
 		local pickupName = if job.phase == "Travel" then Jobs[job.jobId].pickupName else nil
+		local entrance, entranceName = nil, nil
+		if job.phase == "Travel" and site.indoor then
+			entrance, entranceName = entranceFor(site.address)
+		end
 		local step, cleared, total, minimum = progress(job)
 		Net.event("JobUpdate"):FireClient(player, {
 			callId = job.callId,
@@ -2209,12 +2277,20 @@ local function send(player: Player, message: string?)
 			target = if stop
 				then job.spots[stop]
 				elseif missed then standingPlace(job, missed)
+				elseif dirt then job.spots[dirt]
 				else site.target,
-			leading = stop ~= nil or missed ~= nil,
+			leading = stop ~= nil or missed ~= nil or dirt ~= nil,
 			stopName = if stop and job.stopNames
 				then job.stopNames[stop]
 				elseif missed then "Dirty glass"
+				elseif dirt then "Dusty floor"
 				else pickupName,
+			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
+			-- the building's way in, where the guide leads first
+			work = Jobs[job.jobId].work,
+			inside = site.indoor,
+			entrance = entrance,
+			entranceName = entranceName,
 			-- A grocery order: where it goes, and the seconds left for the full tip (the job card
 			-- counts down).
 			place = if job.phase == "Working" then job.dropOff else nil,
@@ -2395,18 +2471,19 @@ local function moveLoad(player: Player, job: Job)
 		end
 	end
 	-- What it looks like: the bag in hand while any package is, and the loaded ones on the bike.
-	local carried, onBike = 0, {}
+	local carried, onBike, inHand = 0, {}, nil
 	for k = 1, #job.spots do
 		local parcel = parcels[parcelAt[k]]
 		if parcel and parcel.state == "Carried" then
 			carried += 1
+			inHand = inHand or parcel.pickup
 		elseif parcel and parcel.state == "Loaded" then
 			local order = Groceries.ORDERS[parcel.pickup]
 			table.insert(onBike, if order then order.carry else "ShoppingBag")
 		end
 	end
 	if carried > 0 and not job.holding then
-		EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0)
+		EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0, inHand)
 		job.holding = true
 	elseif carried == 0 and job.holding then
 		EquipmentService.take(player)
@@ -3069,7 +3146,7 @@ local function moveBag(player: Player, job: Job)
 		showOnBike(player, { if order then order.carry else "ShoppingBag" })
 	else
 		if job.holding == false then
-			EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0)
+			EquipmentService.give(player, Jobs[job.jobId].steps[1].tool, 0, job.jobId)
 			job.holding = true
 		end
 		showOnBike(player, {})
@@ -3250,7 +3327,8 @@ function JobService.Start()
 						EquipmentService.give(
 							player,
 							first.tool,
-							aheadOf(job, math.min(job.step, #job.steps))
+							aheadOf(job, math.min(job.step, #job.steps)),
+							job.jobId -- (L3) a delivery's own package; other jobs have no order
 						)
 						if jobs[player] ~= job then
 							continue -- quit or left while the tool was being made
@@ -3271,6 +3349,12 @@ function JobService.Start()
 						Net.event("WorkUpdate"):FireAllClients(player.UserId, workInfo(job))
 						send(player)
 					elseif job.phase == "Working" then
+						-- (Level 11, L6) on a big floor, the guide points to the nearest dust
+						local lead = farDirt(player, job)
+						if lead ~= job.dirtLead then
+							job.dirtLead = lead
+							send(player)
+						end
 						finishIfDone(player, job)
 					end
 				end

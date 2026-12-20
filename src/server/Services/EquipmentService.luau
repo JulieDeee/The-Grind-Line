@@ -44,7 +44,7 @@ local STEEL = Color3.fromRGB(190, 194, 200)
 local WOOD = Color3.fromRGB(150, 98, 52)
 local CAN = Color3.fromRGB(64, 150, 120)
 
-type Holding = { tool: Jobs.Tool, ahead: number }
+type Holding = { tool: Jobs.Tool, ahead: number, order: string? }
 local current: { [Player]: Holding } = {}
 type Dog = NPCs.Dog?
 -- The dogs each player is walking, by slot: 1 is the customer's, more on a group walk.
@@ -499,10 +499,15 @@ end
 -- An order carried in front with both arms, hands at its lower sides: a grocery bag, a Hartwell
 -- box or a Threads bag (Config/Groceries.ORDERS, by the step's tool). Like the rake it hangs on a
 -- joint each screen moves (a little bob with each step), and the hands follow it.
+-- (Level 11, L3) The job's own order, when JobService names it, so the package in hand is the one
+-- on the bike: Mrs. Bennett's papers in their document box, not a Hartwell box.
 local CARRIED = { Bags = "GroceryDelivery", Box = "HardwareDelivery", ShoppingBag = "ThreadsDelivery" }
 
-local function carryOrder(model: Model, root: BasePart, humanoid: Humanoid, tool: string)
-	local order = Groceries.ORDERS[CARRIED[tool] or "GroceryDelivery"]
+local function carryOrder(model: Model, root: BasePart, humanoid: Humanoid, tool: string, orderId: string?)
+	local own = orderId and Groceries.ORDERS[orderId]
+	local order = if own and Props[own.carry]
+		then own
+		else Groceries.ORDERS[CARRIED[tool] or "GroceryDelivery"]
 	local size = Props[order.carry].size * order.scale
 	local at = root.CFrame * CFrame.new(0, 0.1, -(0.75 + size.Z / 2))
 	local holder = part(model, "Holder", Vector3.new(0.2, 0.2, 0.2), at, STEEL)
@@ -1173,7 +1178,7 @@ local function build(player: Player)
 	elseif holding.tool == "Washer" or holding.tool == "Squeegee" then
 		windowPole(model, root, humanoid, holding.tool)
 	elseif CARRIED[holding.tool] then
-		carryOrder(model, root, humanoid, holding.tool)
+		carryOrder(model, root, humanoid, holding.tool, holding.order)
 	elseif holding.tool == "Blower" then
 		blower(model, root, humanoid)
 	elseif holding.tool == "Broom" then
@@ -1198,9 +1203,10 @@ local function build(player: Player)
 	applyDog(player)
 end
 
--- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake).
-function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number)
-	current[player] = { tool = tool, ahead = ahead }
+-- Hands the player a tool (`ahead`: how far in front of them it works, for the mower and rake;
+-- `order`: for a carried package, the Config/Groceries.ORDERS id whose package it is).
+function EquipmentService.give(player: Player, tool: Jobs.Tool, ahead: number, order: string?)
+	current[player] = { tool = tool, ahead = ahead, order = order }
 	build(player)
 end
 

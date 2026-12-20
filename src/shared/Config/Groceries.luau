@@ -170,7 +170,7 @@ Groceries.ORDERS = {
 	},
 	TownHallDocuments = { -- Mrs. Bennett: papers from the Community Center to Town Hall
 		counter = { "CommunityCenter", "CenterBlock", "Lobby", "ServicePoint" },
-		carry = "HartwellBox",
+		carry = "DocumentBox", -- (Julie, 2026-12-19 late, L3) papers in a document box
 		scale = 1,
 		slots = 3,
 		drops = { { name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } } },

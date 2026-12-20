@@ -12,6 +12,11 @@
 --   * Job-first: a job type is picked from the ones the player's level unlocks (the last two offered
 --     less often), then a customer who wants it: their level and star requirements met and their
 --     property free (JobService reserves it while ringing). See Calls.pickOffer.
+--   * (Level 11, Julie 2026-12-19 late, L1) From Level 11 on, Calls.pickCall instead: the rotation
+--     (this session's calls rung and finished, jobs never done), the customer balance and, at
+--     Levels 11–12, her 30/70 district split with its ramp.
+--   * (L2) The first Level 11 call is Mrs. Bennett's documents run (Calls.FIRST_CALL), with her
+--     introduction sent first (MessageService, through CallService.setIntroducer).
 --   * Quitting a job: the normal wait, longer when the player keeps quitting (Calls.gapAfterQuit).
 --   * (Milestone 10.2) On a training course, about half of calls are for jobs that build its skill
 --     and half are other work (Calls.focusOffers), chosen among the offers every rule allows.
@@ -69,6 +74,17 @@ type State = {
 	preferred: string?,
 	-- (2026-12-19) the last offers came partly from below the six-level window (Calls.widen)
 	fallback: boolean?,
+	-- (Level 11, L1) this session's calls for Calls.pickCall: the calls rung, newest first (the last
+	-- few), how many have rung, and when (callCount) each assignment was last finished
+	calls: { Calls.Rung },
+	callCount: number,
+	finishedAt: { [string]: number },
+	-- (Level 11, L2) the first Level 11 call (Calls.FIRST_CALL): how often it has rung this
+	-- session, at which callCount it last rang, and since when calls have waited for its
+	-- customer's introduction
+	firstRings: number,
+	firstAt: number,
+	firstWaitFrom: number?,
 }
 
 local CallService = {}
@@ -184,6 +200,16 @@ local function ring(
 	while #s.recentJobs > #Calls.RECENT_JOB_WEIGHTS do
 		table.remove(s.recentJobs)
 	end
+	-- (Level 11) every call rung counts, whether it's accepted, declined or missed
+	s.callCount += 1
+	table.insert(s.calls, 1, { jobId = jobId, npcId = npcId })
+	while #s.calls > #Calls.RECENT_CALL_WEIGHTS do
+		table.remove(s.calls)
+	end
+	if npcId == Calls.FIRST_CALL.npcId and jobId == Calls.FIRST_CALL.jobId then
+		s.firstRings += 1
+		s.firstAt = s.callCount
+	end
 	-- The customer is in the player's Contacts from their first call on.
 	ContactService.introduce(player, npcId)
 	send(player)
@@ -290,6 +316,59 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 	end, focus, Jobs)
 end
 
+-- (Level 11, L2) Sends Westbridge's welcome or an introduction now, if one is due
+-- (MessageService sets it: MessageService needs CallService, so not the other way round).
+local introduceNow: ((player: Player) -> ())? = nil
+
+function CallService.setIntroducer(fn: (player: Player) -> ())
+	introduceNow = fn
+end
+
+-- (Level 11, L2) The first Level 11 call (Calls.FIRST_CALL). True if it rang, or if calls are
+-- waiting for its customer's introduction (at most waitSeconds); false: the normal pick goes on.
+local function firstCall(player: Player, s: State, data: any): boolean
+	local first = Calls.FIRST_CALL
+	local level = ProgressionService.getLevel(player)
+	local byJob = data and data.Stats and data.Stats.ByJob or {}
+	local doneCount = tonumber(byJob[first.jobId]) or 0
+	if Calls.firstCallPending(level, doneCount) and not knows(player, first.npcId) and introduceNow then
+		introduceNow(player) -- her introduction first (the welcome before it, if it hasn't come)
+	end
+	local intros = data and type(data.MessageState) == "table" and data.MessageState.Intros
+	local introducedAt = type(intros) == "table" and tonumber(intros[first.npcId]) or nil
+	local now = os.clock()
+	local step = Calls.firstCallStep({
+		level = level,
+		doneCount = doneCount,
+		rings = s.firstRings,
+		callsSince = s.callCount - s.firstAt,
+		known = knows(player, first.npcId),
+		introAge = if introducedAt then os.time() - introducedAt else nil,
+		waited = if s.firstWaitFrom then now - s.firstWaitFrom else 0,
+	})
+	if step == "wait" then
+		s.firstWaitFrom = s.firstWaitFrom or now
+		s.nextAt = now + 1 -- look again in a second
+		return true
+	elseif step ~= "ring" then
+		return false -- the normal pick (after the wait: hers comes once she's introduced)
+	end
+	local job = Jobs[first.jobId]
+	if
+		not job
+		or level < job.unlockLevel
+		or not customerCalls(player, first.npcId, first.jobId, level, ReputationService.getStars(player))
+	then
+		return false
+	end
+	local offer = available(player, first.npcId, first.jobId)
+	if not offer then
+		return false -- her property is taken: the normal pick this time, hers at the next free moment
+	end
+	ring(player, s, offer.npcId, offer.jobId, offer.siteId, false)
+	return s.ringing ~= nil
+end
+
 local function offerNext(player: Player, s: State)
 	-- (Milestone 10.2) Course focus: on a course, about half of calls build its skill.
 	-- (Preferred Work) otherwise about half lean to the player's preferred skill, if they chose one.
@@ -314,11 +393,16 @@ local function offerNext(player: Player, s: State)
 			)
 		end
 	end
+	-- (Level 11, L2) the first Level 11 call comes before any pick
+	if firstCall(player, s, data) then
+		return
+	end
 	-- Even a brand-new player's first call is from whoever has starter work free (2026-12-11);
 	-- it used to always be Mrs. Henderson's garden.
 	offers = Calls.focusOffers(offers, focus, Jobs, rng:NextNumber(), share)
 	-- (Level 11) from Westbridge on, deliveries together are at most a share of calls
-	local deliveryShare = Calls.deliveryShareFor(ProgressionService.getLevel(player))
+	local level = ProgressionService.getLevel(player)
+	local deliveryShare = Calls.deliveryShareFor(level)
 	local cap = if deliveryShare
 		then {
 			share = deliveryShare,
@@ -327,9 +411,38 @@ local function offerNext(player: Player, s: State)
 			end,
 		}
 		else nil
-	local pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
-		return rng:NextNumber()
-	end, cap)
+	local pick
+	if level >= Calls.RULES_FROM_LEVEL then
+		-- (Level 11, L1) the rotation, the customer balance and Julie's district split
+		local byJob = data and data.Stats and data.Stats.ByJob or {}
+		local finished = {}
+		for key, at in s.finishedAt do
+			finished[key] = s.callCount - at
+		end
+		pick = Calls.pickCall(offers, {
+			level = level,
+			recent = s.calls,
+			finished = finished,
+			done = function(jobId: string): number
+				return tonumber(byJob[jobId]) or 0
+			end,
+			districtOf = function(npcId: string): string
+				local npc = NPCs[npcId]
+				return Districts.districtOf(npc and npc.district)
+			end,
+			mechanicOf = function(jobId: string): string
+				return Calls.mechanic(jobId, Jobs[jobId])
+			end,
+			random = function()
+				return rng:NextNumber()
+			end,
+			cap = cap,
+		})
+	else
+		pick = Calls.pickOffer(offers, s.recentJobs, s.lastCaller, function()
+			return rng:NextNumber()
+		end, cap)
+	end
 	if not pick then
 		s.nextAt = os.clock() + Calls.IDLE_GAP_SECONDS
 		return
@@ -483,6 +596,9 @@ local function endAssignment(player: Player, finished: boolean, reason: string)
 		return
 	end
 	s.active.status = if finished then "Finished" else "NotFinished"
+	if finished then
+		s.finishedAt[Calls.key(s.active.npcId, s.active.jobId)] = s.callCount -- (Level 11, L1)
+	end
 	s.active = nil
 	local now = os.clock()
 	local gap = rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
@@ -522,6 +638,11 @@ function CallService.Start()
 			firstCall = true,
 			offDuty = false,
 			preferred = if Skills.isSkill(saved) then saved else nil,
+			calls = {},
+			callCount = 0,
+			finishedAt = {},
+			firstRings = 0,
+			firstAt = 0,
 		}
 		send(player)
 	end)

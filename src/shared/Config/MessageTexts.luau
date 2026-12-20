@@ -320,6 +320,14 @@ end
 
 MessageTexts.WESTBRIDGE_INTROS = {
 	-- Level 11
+	-- (Julie, 2026-12-19 late, L2) Mrs. Bennett first: her documents run is the first Level 11 call
+	-- (Config/Calls FIRST_CALL), "almost like a friendly introduction to WestBridge".
+	{
+		from = "Collins",
+		about = { "Bennett" },
+		text = "Mrs. Bennett at Town Hall has papers to carry and a lawn to keep. I've told Town Hall you're the one to call.",
+		button = directions("Town Hall", "TownHall"),
+	},
 	{
 		from = "Russo",
 		about = { "Ortiz" },
@@ -331,12 +339,6 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		about = { "Sawyer" },
 		text = "My trade supplier, Sawyer Lumber in Commerce Park, is short-handed. Mr. Sawyer could use you. Want the work?",
 		button = directions("Sawyer Lumber", "SawyerLumber"),
-	},
-	{
-		from = "Collins",
-		about = { "Bennett" },
-		text = "Mrs. Bennett at Town Hall has papers to carry and a lawn to keep. I've told Town Hall you're the one to call.",
-		button = directions("Town Hall", "TownHall"),
 	},
 	{
 		from = "Cooper",

@@ -166,7 +166,9 @@ Messages.FREQUENCY = {
 	-- (Level 11) Westbridge's welcome and introductions (MessageRules.westbridgeDue): one every 3
 	-- minutes from the welcome on; one that waits on a first job is due anyway 20 minutes after
 	-- that customer was introduced. Proposed with the Level 11 build, for the playtest.
-	westbridge = { gapSeconds = 180, fallbackSeconds = 1200 },
+	-- (Julie, 2026-12-19 late, L2) The first Level 11 call's customer, Mrs. Bennett, is introduced
+	-- firstGapSeconds after the welcome while her call is still to come.
+	westbridge = { gapSeconds = 180, fallbackSeconds = 1200, firstGapSeconds = 30 },
 	-- Shop news: each product at most once, never one the player owns; one every 30 min at most, the
 	-- same shop at most once an hour.
 	shop = { gapSeconds = 1800, perShopSeconds = 3600 },

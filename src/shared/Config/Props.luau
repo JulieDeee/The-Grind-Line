@@ -176,6 +176,10 @@ local Props: { [string]: Prop } = {
 	-- boutique shopping bag (handles up, +Y) for Threads'. Carried in both hands, left on the doorstep.
 	HartwellBox = single("HartwellBox", 118764021968948, 75279987229671, Vector3.new(1.2017, 0.8089, 1.2)),
 	ThreadsBag = single("ThreadsBag", 135291844760033, 96048140766583, Vector3.new(0.8142, 1.0777, 0.5)),
+	-- (Level 11, Julie 2026-12-19 late, L3) Mrs. Bennett's papers: a light brown cardboard archive
+	-- box with a fitted lid and a blank white label on the front, not Hartwell's taped box
+	-- (generated 2026-12-20).
+	DocumentBox = single("DocumentBox", 76996206326493, 95687281601923, Vector3.new(1.25, 0.8387, 0.857)),
 	-- Bicycle cargo (Milestone 7A, 2026-12-12), at the size they're fitted to the Cruiser Bicycle: a
 	-- black steel wire front basket, and a black rear rack with two green canvas panniers hanging at
 	-- its sides (x). Drawn on the bike (VehicleService) and in Shopping's pictures.

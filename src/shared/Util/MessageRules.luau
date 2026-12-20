@@ -448,6 +448,10 @@ export type WestbridgeArgs = {
 	joinedAt: number,
 	now: number,
 	state: State,
+	-- (Level 11, L2) the customer of the first Level 11 call (Config/Calls FIRST_CALL), while that
+	-- call is still to come: their introduction comes FREQUENCY.westbridge.firstGapSeconds after
+	-- the welcome, and neither waits for the quiet after joining
+	firstCall: string?,
 }
 
 -- (Level 11, the system approved 2026-12-19) The Westbridge message due now, if any: Mr. Collins's
@@ -457,9 +461,19 @@ export type WestbridgeArgs = {
 -- introduced for fallbackSeconds, so missed or declined calls never stop a player meeting anyone;
 -- while it waits, the ones after it still come. Westbridge's customers call only once introduced
 -- (CallService), and MessageService doesn't hold these during a job.
+-- (Level 11, Julie 2026-12-19 late, L2) While the first Level 11 call is still to come
+-- (`firstCall`), the welcome and that customer's introduction don't wait for the quiet after
+-- joining, and the introduction comes firstGapSeconds after the welcome. A save that met later
+-- customers but never had hers gets it at once.
 function MessageRules.westbridgeDue(a: WestbridgeArgs): Outgoing?
 	local f = a.config.FREQUENCY
-	if a.level < a.unlockLevel or a.state.Started == nil or a.now - a.joinedAt < f.joinQuietSeconds then
+	if a.level < a.unlockLevel or a.state.Started == nil then
+		return nil
+	end
+	-- (L2) the first call's customer, if they still need introducing
+	local first = if a.firstCall and not a.known(a.firstCall) then a.firstCall else nil
+	local quiet = a.now - a.joinedAt < f.joinQuietSeconds
+	if quiet and not first then
 		return nil
 	end
 	local welcome = a.texts.WESTBRIDGE_WELCOME
@@ -474,9 +488,7 @@ function MessageRules.westbridgeDue(a: WestbridgeArgs): Outgoing?
 		}
 	end
 	local w = f.westbridge
-	if since(math.max(a.state.LastIntro or 0, welcomedAt), a.now) < w.gapSeconds then
-		return nil
-	end
+	local waited = since(math.max(a.state.LastIntro or 0, welcomedAt), a.now)
 	for _, entry in a.texts.WESTBRIDGE_INTROS do
 		local pending, ready = false, true
 		for _, id in entry.about do
@@ -495,6 +507,10 @@ function MessageRules.westbridgeDue(a: WestbridgeArgs): Outgoing?
 			if since(if introduced ~= nil then introduced else welcomedAt, a.now) < w.fallbackSeconds then
 				continue -- not yet: the next one may be due
 			end
+		end
+		local isFirst = first ~= nil and table.find(entry.about, first) ~= nil
+		if (quiet and not isFirst) or waited < (if isFirst then w.firstGapSeconds else w.gapSeconds) then
+			return nil -- one at a time, a gap apart
 		end
 		return {
 			kind = "NewCustomer",

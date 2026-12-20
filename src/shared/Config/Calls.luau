@@ -356,6 +356,272 @@ function Calls.pickOffer(
 	return candidates[math.clamp(math.floor(random() * #candidates) + 1, 1, #candidates)]
 end
 
+-- (Level 11, Julie 2026-12-19 late: "approve all", L1) The call rules from Level 11 on
+-- (docs/gameplay/LEVEL_11_CALL_VARIETY.md 4a, 4b; Calls.pickCall). Below it, Maplewood's calls stay
+-- as approved (Calls.pickOffer).
+Calls.RULES_FROM_LEVEL = 11
+-- The calls rung this session (accepted, declined or missed), newest first: an assignment's chance
+-- by how far back it rang. The last one never comes straight back while anything else can.
+Calls.RECENT_CALL_WEIGHTS = { 0, 0.25, 0.25, 0.5, 0.5, 0.5 }
+-- A customer who called in the last few calls has half the chance; the last caller none, while
+-- anyone else can call.
+Calls.RECENT_CUSTOMER_CALLS = 3
+Calls.RECENT_CUSTOMER_WEIGHT = 0.5
+Calls.SAME_MECHANIC_WEIGHT = 0.5 -- the last call's kind of work (Calls.mechanic)
+-- An assignment finished this session: a quarter of its chance for the next 8 calls. A decline or
+-- a miss counts as offered (above), never as finished.
+Calls.FINISHED_CALLS = 8
+Calls.FINISHED_WEIGHT = 0.25
+Calls.NEVER_DONE_WEIGHT = 2 -- a job the player has never finished (the saved Stats.ByJob)
+-- The customer balance: within a district, no customer above this many times the average
+-- customer's chance (their own offers are scaled down to it).
+Calls.CUSTOMER_MAX = 2
+-- Julie's split at Levels 11–12: Westbridge's share of calls, ramped by how many Westbridge jobs
+-- can ring now (with fewer than `rampJobs`, share × jobs ÷ rampJobs, so the first customer
+-- introduced doesn't get 70% of calls). If one side has nothing, the other gets the call.
+Calls.DISTRICT_SPLIT = { district = "Westbridge", share = 0.7, rampJobs = 4, fromLevel = 11, toLevel = 12 }
+
+-- One call rung this session.
+export type Rung = { jobId: string, npcId: string }
+
+-- What the pick needs to know about the session and the player.
+export type PickContext = {
+	level: number,
+	recent: { Rung }, -- the calls rung this session, newest first (the last 6 are enough)
+	finished: { [string]: number }, -- Calls.key -> calls rung since it was finished this session
+	done: (jobId: string) -> number, -- times the player has ever finished this job (Stats.ByJob)
+	districtOf: (npcId: string) -> string, -- the customer's district (Config/Districts.districtOf)
+	mechanicOf: (jobId: string) -> string, -- the job's kind of work (Calls.mechanic)
+	random: () -> number, -- a number in [0, 1)
+	-- the delivery cap (Calls.deliveryShareFor), within each district
+	cap: { share: number, isDelivery: (jobId: string) -> boolean }?,
+}
+
+-- An assignment: a job at a customer.
+function Calls.key(npcId: string, jobId: string): string
+	return `{npcId}|{jobId}`
+end
+
+-- A job's kind of work: every delivery is one, a Westbridge job is the Maplewood job it works like
+-- (Config/Jobs `like`), anything else is its own job type (a delivery family is one).
+function Calls.mechanic(jobId: string, job: any): string
+	if Calls.isDelivery(job) then
+		return "Delivery"
+	end
+	return if type(job) == "table" and type(job.like) == "string" then job.like else Calls.familyOf(jobId)
+end
+
+-- Is Julie's district split on at this level?
+function Calls.splitFor(level: number): typeof(Calls.DISTRICT_SPLIT)?
+	local split = Calls.DISTRICT_SPLIT
+	return if level >= split.fromLevel and level <= split.toLevel then split else nil
+end
+
+-- (L1) Picks the next call from Level 11 on: an assignment weighed by the rotation (the calls rung
+-- and finished this session, what the player has never done), then the customer balance and the
+-- delivery cap within each district, then Julie's district split. Pure: QA drives it as it is.
+function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
+	if #offers == 0 then
+		return nil
+	end
+	local list = table.clone(offers)
+	table.sort(list, function(a, b) -- stable order, so the same roll always picks the same offer
+		if a.jobId ~= b.jobId then
+			return a.jobId < b.jobId
+		end
+		return a.npcId < b.npcId
+	end)
+	-- Job-first, as before: each job type (a family together) one share, split among its customers.
+	local perJob: { [string]: number } = {}
+	for _, offer in list do
+		perJob[offer.jobId] = (perJob[offer.jobId] or 0) + 1
+	end
+	local familySize: { [string]: number } = {}
+	for jobId in perJob do
+		local family = Calls.familyOf(jobId)
+		familySize[family] = (familySize[family] or 0) + 1
+	end
+	local last = ctx.recent[1]
+	local weights, soft = {}, {}
+	local total = 0
+	for i, offer in list do
+		local w = 1 / familySize[Calls.familyOf(offer.jobId)] / perJob[offer.jobId]
+		if ctx.done(offer.jobId) < 1 then
+			w *= Calls.NEVER_DONE_WEIGHT
+		end
+		local since = ctx.finished[Calls.key(offer.npcId, offer.jobId)]
+		if since and since < Calls.FINISHED_CALLS then
+			w *= Calls.FINISHED_WEIGHT
+		end
+		if last and ctx.mechanicOf(offer.jobId) == ctx.mechanicOf(last.jobId) then
+			w *= Calls.SAME_MECHANIC_WEIGHT
+		end
+		soft[i] = w -- if only the last caller has work, they may call again
+		for n = 1, math.min(#ctx.recent, #Calls.RECENT_CALL_WEIGHTS) do
+			local rung = ctx.recent[n]
+			if rung.jobId == offer.jobId and rung.npcId == offer.npcId then
+				w *= Calls.RECENT_CALL_WEIGHTS[n]
+				break
+			end
+		end
+		for n = 1, math.min(#ctx.recent, Calls.RECENT_CUSTOMER_CALLS) do
+			if ctx.recent[n].npcId == offer.npcId then
+				w *= if n == 1 then 0 else Calls.RECENT_CUSTOMER_WEIGHT
+				break
+			end
+		end
+		weights[i] = w
+		total += w
+	end
+	if total <= 0 then
+		weights = soft
+	end
+	-- Within each district: the customer balance, then the delivery cap.
+	local districts: { [string]: { number } } = {}
+	for i, offer in list do
+		local d = ctx.districtOf(offer.npcId)
+		districts[d] = districts[d] or {}
+		table.insert(districts[d], i)
+	end
+	for _, members in districts do
+		local byCustomer: { [string]: number } = {}
+		local sum, customers = 0, 0
+		for _, i in members do
+			local npcId = list[i].npcId
+			if weights[i] > 0 then
+				if not byCustomer[npcId] then
+					customers += 1
+				end
+				byCustomer[npcId] = (byCustomer[npcId] or 0) + weights[i]
+				sum += weights[i]
+			end
+		end
+		if customers > 1 then
+			local most = Calls.CUSTOMER_MAX * sum / customers
+			for _, i in members do
+				local own = byCustomer[list[i].npcId]
+				if own and own > most then
+					weights[i] *= most / own
+				end
+			end
+		end
+		if ctx.cap then
+			local delivery, other = 0, 0
+			for _, i in members do
+				if ctx.cap.isDelivery(list[i].jobId) then
+					delivery += weights[i]
+				else
+					other += weights[i]
+				end
+			end
+			if delivery > 0 and other > 0 and delivery / (delivery + other) > ctx.cap.share then
+				local scale = ctx.cap.share * other / ((1 - ctx.cap.share) * delivery)
+				for _, i in members do
+					if ctx.cap.isDelivery(list[i].jobId) then
+						weights[i] *= scale
+					end
+				end
+			end
+		end
+	end
+	-- Julie's split, with its ramp.
+	local split = Calls.splitFor(ctx.level)
+	if split then
+		local inside, outside = 0, 0
+		local jobs: { [string]: boolean } = {}
+		local jobCount = 0
+		for i, offer in list do
+			if ctx.districtOf(offer.npcId) == split.district then
+				inside += weights[i]
+				local family = Calls.familyOf(offer.jobId)
+				if weights[i] > 0 and not jobs[family] then
+					jobs[family] = true
+					jobCount += 1
+				end
+			else
+				outside += weights[i]
+			end
+		end
+		if inside > 0 and outside > 0 then
+			local share = split.share * math.min(1, jobCount / split.rampJobs)
+			for i, offer in list do
+				if ctx.districtOf(offer.npcId) == split.district then
+					weights[i] *= share / inside
+				else
+					weights[i] *= (1 - share) / outside
+				end
+			end
+		end
+	end
+	total = 0
+	for _, w in weights do
+		total += w
+	end
+	local roll = ctx.random() * total
+	for i, offer in list do
+		roll -= weights[i]
+		if roll < 0 then
+			return offer
+		end
+	end
+	for i = #list, 1, -1 do -- rounding ran the roll past the end: the last one with a chance
+		if weights[i] > 0 then
+			return list[i]
+		end
+	end
+	return list[#list]
+end
+
+-- (Level 11, Julie 2026-12-19 late, L2) The first Level 11 call: Mrs. Bennett's Town Hall
+-- Documents run, "almost like a friendly introduction to WestBridge". While a Level 11 player has
+-- never finished it (the saved Stats.ByJob, so saves partway through Level 11 get it too), it's
+-- the next call once she's introduced; MessageRules.westbridgeDue sends her introduction first.
+-- At most `rings` times a session, the second after `again` other calls; after that it's in the
+-- rotation at twice the chance (never done). Calls wait at most `waitSeconds` for her
+-- introduction, then carry on. Its pay, XP and unlock are the job's own.
+-- Her call rings at least `afterIntroSeconds` after her introduction, so it's read first.
+Calls.FIRST_CALL = {
+	level = 11,
+	npcId = "Bennett",
+	jobId = "TownHallDocuments",
+	rings = 2,
+	again = 2,
+	waitSeconds = 60,
+	afterIntroSeconds = 10,
+}
+
+-- Is the first Level 11 call still to come for this player (`doneCount`: times they've finished
+-- it)?
+function Calls.firstCallPending(level: number, doneCount: number): boolean
+	return level == Calls.FIRST_CALL.level and doneCount < 1
+end
+
+export type FirstCallArgs = {
+	level: number,
+	doneCount: number, -- times the player has finished the first call's job (Stats.ByJob)
+	rings: number, -- times it has rung this session
+	callsSince: number, -- calls rung since it last rang
+	known: boolean, -- its customer is introduced or in Contacts
+	introAge: number?, -- seconds since its customer's introduction, if introduced by message
+	waited: number, -- seconds calls have waited for it this session
+}
+
+-- What the next call is, for the first Level 11 call: "ring" (her call, if her property is free),
+-- "wait" (for her introduction, a second at a time), or nil (the normal pick).
+function Calls.firstCallStep(a: FirstCallArgs): ("ring" | "wait")?
+	local first = Calls.FIRST_CALL
+	if not Calls.firstCallPending(a.level, a.doneCount) or a.rings >= first.rings then
+		return nil -- done, or offered twice this session: in the rotation now (never done, ×2)
+	end
+	if a.rings > 0 and a.callsSince < first.again then
+		return nil -- declined or missed: once more after two other calls
+	end
+	if not a.known or (a.introAge ~= nil and a.introAge < first.afterIntroSeconds) then
+		return if a.waited < first.waitSeconds then "wait" else nil
+	end
+	return "ring"
+end
+
 -- How long to wait for the next call after a quit. `quitTimes` are when the player quit (os.clock
 -- times, this one included).
 function Calls.gapAfterQuit(quitTimes: { number }, now: number, normalGap: number): number

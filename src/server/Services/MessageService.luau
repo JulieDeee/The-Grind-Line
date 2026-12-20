@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Apps = require(ReplicatedStorage.Shared.Config.Apps)
+local Calls = require(ReplicatedStorage.Shared.Config.Calls)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Events = require(ReplicatedStorage.Shared.Config.Events)
 local Items = require(ReplicatedStorage.Shared.Config.Items)
@@ -31,6 +32,7 @@ local ProgressionService = require(script.Parent.ProgressionService)
 local ReputationService = require(script.Parent.ReputationService)
 local JobService = require(script.Parent.JobService)
 local EventService = require(script.Parent.EventService)
+local CallService = require(script.Parent.CallService)
 
 local MessageService = {}
 
@@ -260,6 +262,11 @@ local function westbridgeArgs(
 ): MessageRules.WestbridgeArgs
 	local contacts = if type(data.Contacts) == "table" then data.Contacts else {}
 	local westbridge = Districts.Westbridge
+	local level = ProgressionService.getLevel(player)
+	local byJob = if type(data.Stats) == "table" and type(data.Stats.ByJob) == "table"
+		then data.Stats.ByJob
+		else {}
+	local first = Calls.FIRST_CALL
 	return {
 		config = Messages,
 		texts = MessageTexts,
@@ -281,7 +288,28 @@ local function westbridgeArgs(
 		joinedAt = joinedAt[player] or now,
 		now = now,
 		state = state,
+		-- (Level 11, L2) Mrs. Bennett's documents run is still to come
+		firstCall = if Calls.firstCallPending(level, tonumber(byJob[first.jobId]) or 0)
+			then first.npcId
+			else nil,
 	}
+end
+
+-- (Level 11, L2) Sends Westbridge's welcome or introduction now, if one is due: the first Level 11
+-- call asks for it (CallService.setIntroducer) rather than wait for the next tick.
+local function westbridgeNow(player: Player)
+	local data = PlayerDataService.get(player)
+	if not data or ProgressionService.getLevel(player) < unlockLevel() then
+		return
+	end
+	local state = MessageRules.cleanState((data :: any).MessageState)
+	if not state.Started then
+		return
+	end
+	local m = MessageRules.westbridgeDue(westbridgeArgs(player, data, state, os.time()))
+	if m and deliver(player, m) then
+		MessageService.send(player)
+	end
 end
 
 -- Sends the routine message due now, if any.
@@ -420,6 +448,7 @@ end
 
 function MessageService.Start()
 	JobService.onCompleted(onCompleted)
+	CallService.setIntroducer(westbridgeNow) -- (Level 11, L2)
 
 	local readLimiter = RateLimiter.new(10, 3)
 	Net.func("GetMessages").OnServerInvoke = function(player: Player)

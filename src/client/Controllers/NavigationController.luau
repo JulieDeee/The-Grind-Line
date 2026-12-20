@@ -9,6 +9,9 @@
 -- checkpoint. A job always comes first: the two never happen together, but a job's guide wins.
 -- Directions (Milestone 5A.4, the Community app's Get Directions) lead to a place the player
 -- picked; they come last (a job, then a run, then directions) and stop on arrival.
+-- (Level 11, Julie 2026-12-19 late, L6) Work inside a building: the guide leads to the building's
+-- way in first (the server's `entrance`, World's "WorkEntrance" tag), then on to the floor, and the
+-- pin names the work on the way ("Mr. Hayes · floor sweep · 121 m").
 
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
@@ -16,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Floors = require(ReplicatedStorage.Shared.Config.Floors)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -52,6 +56,12 @@ type JobInfo = {
 	door: Vector3?,
 	doorModel: Instance?,
 	atDoor: boolean?, -- this guide leads to the door, not yet the room
+	-- (Level 11, L6) the work ("a floor sweep"), whether it's inside, and the building's way in
+	work: string?,
+	inside: boolean?,
+	entrance: Vector3?,
+	entranceName: string?,
+	atEntrance: boolean?, -- this guide leads to the way in, not yet the floor
 }
 
 local job: JobInfo? = nil -- what the guide shows: the job's, or else the event's
@@ -107,8 +117,45 @@ local doorPassed: string? = nil -- the job (its call id) whose unit door the pla
 local DOOR_REACHED = 7 -- studs from the spot inside the unit's door
 local DOOR_GLOW = 22 -- studs: the door is highlighted this close
 
+local entrancePassed: string? = nil -- the job (its call id) whose way in the player has reached
+local ENTRANCE_REACHED = 5 -- studs from the spot just outside the way in
+
+-- (Level 11, L6) Is the player on the floor of this job's place (Config/Floors) already?
+local function onFloor(info: JobInfo): boolean
+	local place = Floors.PLACES[info.address]
+	local root = rootPart()
+	if not place or not root then
+		return false
+	end
+	local at = root.Position
+	return math.abs(at.Y - 3 - place.y) <= 4 and Floors.within(place.areas, at.X, at.Z)
+end
+
+-- The pin's words for the work: "a floor sweep" -> "floor sweep".
+local function shortWork(work: unknown): string?
+	if type(work) ~= "string" or work == "" then
+		return nil
+	end
+	return (string.gsub(work, "^an? ", ""))
+end
+
 -- Heading to an upstairs apartment, the guide leads to the unit's door first, then the room.
+-- (Level 11, L6) Heading to work inside a building, it leads to the way in first, then the floor
+-- (not if the player is on the floor already).
 local function aim(info: JobInfo?): JobInfo?
+	if
+		info
+		and info.phase == "Travel"
+		and typeof(info.entrance) == "Vector3"
+		and (info.callId or "") ~= entrancePassed
+		and not onFloor(info)
+	then
+		local copy = table.clone(info)
+		copy.target = info.entrance :: Vector3
+		copy.atEntrance = true
+		copy.stopName = `{info.address}  ·  {info.entranceName or "entrance"}`
+		return copy
+	end
 	if
 		info
 		and info.phase == "Travel"
@@ -483,10 +530,21 @@ local function update()
 		NavigationController.setDirections(nil) -- arrived
 		return
 	end
+	-- (Level 11, L6) at the way in, the guide moves on to the floor
+	if current.atEntrance and (flatDistance <= ENTRANCE_REACHED or onFloor(current)) then
+		entrancePassed = current.callId or ""
+		show(jobInfo or eventInfo or placeInfo)
+		return
+	end
 	local npc = NPCs[current.npcId]
 	local name = current.stopName or (if npc then npc.displayName else current.address)
 	if type(current.unitLabel) == "string" and not current.stopName then
 		name = `{name}  ·  {current.unitLabel}`
+	end
+	-- (Level 11, L6) on the way to a job, the pin names the work: "Mr. Hayes · floor sweep · 121 m"
+	local work = if current.phase == "Travel" and not current.atEntrance then shortWork(current.work) else nil
+	if work then
+		name = `{name}  ·  {work}`
 	end
 	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`
 	-- an upstairs apartment: at its door, the guide moves on to the room; the door glows when close

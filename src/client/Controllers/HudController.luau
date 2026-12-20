@@ -770,6 +770,14 @@ local function headTo(current: any): string
 	return current.address
 end
 
+-- (Level 11, Julie 2026-12-19 late, L6) The work, named on the way: "  ·  a floor sweep, inside".
+local function workWords(current: any): string
+	if type(current.work) ~= "string" or current.work == "" then
+		return ""
+	end
+	return `  ·  {current.work}{if current.inside == true then ", inside" else ""}`
+end
+
 function HudController.Start()
 	local hud = buildHud()
 
@@ -1092,7 +1100,7 @@ function HudController.Start()
 			else
 				lastStep = 0
 				hud.moveOnButton.Visible = false
-				hud.trackerStatus.Text = `📍 Head to {headTo(current)}`
+				hud.trackerStatus.Text = `📍 {headTo(current)}{workWords(current)}`
 			end
 			hud.tracker.Visible = true
 			hud.toast.Visible = false
@@ -1170,7 +1178,10 @@ function HudController.Start()
 		local distance = if root
 			then Vector3.new(current.target.X - root.Position.X, 0, current.target.Z - root.Position.Z).Magnitude
 			else 0
-		hud.trackerStatus.Text = `📍 Head to {headTo(current)}  ·  {Format.distance(distance)}`
+		-- (L6) the distance first, so the part that changes as the player moves is never cut off
+		-- (Department 12's fix 3 lays the card out): "📍 121 m · Junction Freight & Parcel · a floor
+		-- sweep, inside"
+		hud.trackerStatus.Text = `📍 {Format.distance(distance)}  ·  {headTo(current)}{workWords(current)}`
 	end)
 end
 

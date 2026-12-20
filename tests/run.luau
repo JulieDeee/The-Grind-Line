@@ -744,8 +744,8 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 	end
 	eq(
 		table.concat(order, ","),
-		"Ortiz,Sawyer,Bennett,Hayes,Delgado,Becker,Dawson",
-		"Level 11's customers met, none blocked by a missed call"
+		"Bennett,Ortiz,Sawyer,Hayes,Delgado,Becker,Dawson",
+		"Level 11's customers met, Mrs. Bennett first (L2), none blocked by a missed call"
 	)
 	eq(state.Intros.Collins, nil, "the sender isn't the one introduced")
 	now += f.westbridge.fallbackSeconds * 2
@@ -773,12 +773,11 @@ test("Level 11: Westbridge's welcome, then one introduction at a time; a missed 
 	MessageRules.remember(state, MessageRules.westbridgeDue(args()) :: any, now)
 	now += gap
 	MessageRules.remember(state, MessageRules.westbridgeDue(args()) :: any, now)
+	eq(state.Intros.Bennett, now, "Mrs. Bennett first")
+	now += gap
+	MessageRules.remember(state, MessageRules.westbridgeDue(args()) :: any, now)
 	eq(state.Intros.Ortiz, now, "Mr. Ortiz")
 	done.Ortiz = 1
-	now += gap
-	local next = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
-	eq(table.concat(next.about :: { string }, "+"), "Bennett", "Mr. Sawyer already known: Mrs. Bennett next")
-	MessageRules.remember(state, next, now)
 	local order2 = {}
 	for _ = 1, 4 do
 		now += gap
@@ -843,11 +842,530 @@ test("Level 11: deliveries can't dominate calls (at most DELIVERY_SHARE_MAX from
 	eq(shareOf(onlyDeliveries, cap), 1, "Preferred Work on deliveries: every call still rings")
 	eq(shareOf({ mixed[10], mixed[11] }, cap), 0, "no deliveries on offer: nothing to scale")
 	local csrc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
-	eq(csrc:find("Calls.deliveryShareFor(ProgressionService.getLevel(player))", 1, true) ~= nil, true, "CallService caps")
+	eq(csrc:find("local deliveryShare = Calls.deliveryShareFor(level)", 1, true) ~= nil, true, "CallService caps")
+	eq(csrc:find("cap = cap,", 1, true) ~= nil, true, "the cap goes to the Level 11 pick")
 	eq(csrc:find("end, cap)", 1, true) ~= nil, true, "the cap goes to the pick")
 	local focusAt = csrc:find("Calls.focusOffers(offers", 1, true)
 	local pickAt = csrc:find("Calls.pickOffer(offers", 1, true)
 	eq(focusAt ~= nil and pickAt ~= nil and focusAt < pickAt, true, "focus narrows first, so preferred work keeps its lean")
+end)
+
+test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time", function()
+	-- one roll per pick: swept evenly, the share of picks that pass `want`
+	local function share(offers: { Calls.Offer }, ctx: any, want: (Calls.Offer) -> boolean): number
+		local n, hits = 4000, 0
+		for i = 0, n - 1 do
+			ctx.random = function()
+				return (i + 0.5) / n
+			end
+			local pick = Calls.pickCall(offers, ctx)
+			if pick and want(pick) then
+				hits += 1
+			end
+		end
+		return hits / n
+	end
+	local district: { [string]: string } = {}
+	local function ctxFor(level: number?): any
+		return {
+			level = level or 11,
+			recent = {},
+			finished = {},
+			done = function()
+				return 1
+			end,
+			districtOf = function(npcId: string): string
+				return district[npcId] or "Maplewood"
+			end,
+			mechanicOf = function(jobId: string): string
+				return jobId
+			end,
+			random = function()
+				return 0
+			end,
+		}
+	end
+	local function o(jobId: string, npcId: string, wb: boolean?): Calls.Offer
+		if wb then
+			district[npcId] = "Westbridge"
+		end
+		return { jobId = jobId, npcId = npcId, siteId = `{npcId}:{jobId}` }
+	end
+	local function isWB(p: Calls.Offer): boolean
+		return district[p.npcId] == "Westbridge"
+	end
+	local function near(a: number, b: number): boolean
+		return math.abs(a - b) < 0.003
+	end
+	eq(Calls.pickCall({}, ctxFor()), nil, "nothing to offer")
+	-- Julie's split: Westbridge 70% once 4 of its jobs can ring, whatever Maplewood has
+	local maple = {}
+	for i = 1, 12 do
+		table.insert(maple, o(`M{i}`, `m{i}`))
+	end
+	local function with(n: number): { Calls.Offer }
+		local list = table.clone(maple)
+		for i = 1, n do
+			table.insert(list, o(`W{i}`, `w{i}`, true))
+		end
+		return list
+	end
+	eq(near(share(with(5), ctxFor(), isWB), 0.7), true, "5 Westbridge jobs: 70%")
+	eq(near(share(with(4), ctxFor(), isWB), 0.7), true, "4: 70%")
+	eq(near(share(with(2), ctxFor(), isWB), 0.35), true, "the ramp: 2 jobs, 35%")
+	eq(near(share(with(1), ctxFor(), isWB), 0.175), true, "1 job, 17.5% (not 70% for one customer)")
+	eq(share(with(0), ctxFor(), isWB), 0, "none: every call from Maplewood")
+	eq(
+		share({ o("W1", "w1", true), o("W2", "w2", true) }, ctxFor(), isWB),
+		1,
+		"nothing in Maplewood: Westbridge"
+	)
+	eq(near(share(with(4), ctxFor(12), isWB), 0.7), true, "Level 12 too")
+	eq(near(share(with(4), ctxFor(13), isWB), 4 / 16), true, "from Level 13: no split (job-first)")
+	-- one customer's two jobs count as two of the ramp's four
+	local two = table.clone(maple)
+	table.insert(two, o("W1", "w1", true))
+	table.insert(two, o("W2", "w1", true))
+	eq(near(share(two, ctxFor(), isWB), 0.35), true, "the ramp counts jobs, not customers")
+	-- the rotation: never the same assignment twice in a row, the last 6 weighted down
+	local three = { o("A", "a"), o("B", "b"), o("C", "c") }
+	local ctx = ctxFor(13)
+	local function is(jobId: string): (Calls.Offer) -> boolean
+		return function(p)
+			return p.jobId == jobId
+		end
+	end
+	eq(near(share(three, ctx, is("A")), 1 / 3), true, "nothing recent: even")
+	ctx.recent = { { jobId = "A", npcId = "a" } }
+	eq(share(three, ctx, is("A")), 0, "never twice in a row")
+	eq(Calls.pickCall({ three[1] }, ctx), three[1], "unless it's the only call")
+	ctx.recent = { { jobId = "B", npcId = "b" }, { jobId = "A", npcId = "a" } }
+	-- A at 0.25, and its customer called 2 calls back (a half): 0.125; B (the last caller) 0; C 1
+	eq(near(share(three, ctx, is("A")), 0.125 / 1.125), true, "two calls back: a quarter, the rules together")
+	ctx.recent = {
+		{ jobId = "X", npcId = "x" },
+		{ jobId = "Y", npcId = "y" },
+		{ jobId = "Z", npcId = "z" },
+		{ jobId = "A", npcId = "a" },
+	}
+	eq(near(share(three, ctx, is("A")), 0.5 / 2.5), true, "four back: a half")
+	ctx.recent = {}
+	for i = 1, 6 do
+		table.insert(ctx.recent, { jobId = `X{i}`, npcId = `x{i}` })
+	end
+	table.insert(ctx.recent, { jobId = "A", npcId = "a" })
+	eq(near(share(three, ctx, is("A")), 1 / 3), true, "seven back: forgotten")
+	-- the last caller: none while anyone else can call; a customer in the last 3 calls, a half
+	local mix = { o("A", "a"), o("B", "a"), o("C", "c") }
+	ctx.recent = { { jobId = "Q", npcId = "a" } }
+	eq(share(mix, ctx, is("C")), 1, "the last caller doesn't call straight back")
+	ctx.recent = { { jobId = "Q", npcId = "q" }, { jobId = "R", npcId = "a" } }
+	eq(near(share(mix, ctx, is("C")), 1 / 2), true, "a customer two calls back: half each job")
+	-- the last call's kind of work at half
+	ctx.recent = { { jobId = "C", npcId = "q" } }
+	eq(near(share(three, ctx, is("C")), 0.5 / 2.5), true, "the same kind of work: a half")
+	-- finished this session: a quarter for 8 calls; never done: double
+	ctx.recent = {}
+	ctx.finished = { [Calls.key("a", "A")] = 3 }
+	eq(near(share(three, ctx, is("A")), 0.25 / 2.25), true, "finished 3 calls ago: a quarter")
+	ctx.finished = { [Calls.key("a", "A")] = 8 }
+	eq(near(share(three, ctx, is("A")), 1 / 3), true, "8 calls on: back to normal")
+	ctx.finished = {}
+	ctx.done = function(jobId: string): number
+		return if jobId == "A" then 0 else 3
+	end
+	eq(near(share(three, ctx, is("A")), 2 / 4), true, "never done: double")
+	ctx.done = function()
+		return 1
+	end
+	-- the customer balance: Mr. Collins with 5 jobs is held to twice the average customer
+	local busy =
+		{ o("J1", "collins"), o("J2", "collins"), o("J3", "collins"), o("J4", "collins"), o("J5", "collins") }
+	for i = 1, 4 do
+		table.insert(busy, o(`K{i}`, `k{i}`))
+	end
+	local function by(npcId: string): (Calls.Offer) -> boolean
+		return function(p)
+			return p.npcId == npcId
+		end
+	end
+	-- 9 job types: Collins 5/9, the others 1/9 each; average 9/45 = 0.2 → at most 0.4 of 0.8
+	local c = share(busy, ctx, by("collins"))
+	eq(near(c, (2 * (1 / 5)) / ((2 * (1 / 5)) + 4 / 9)), true, `Mr. Collins at most twice the average ({c})`)
+	-- the delivery cap holds within each district
+	ctx.cap = {
+		share = 0.3,
+		isDelivery = function(jobId: string): boolean
+			return jobId:sub(1, 1) == "D"
+		end,
+	}
+	local deliv = {}
+	for i = 1, 6 do
+		table.insert(deliv, o(`D{i}`, `d{i}`))
+	end
+	for i = 1, 2 do
+		table.insert(deliv, o(`W{i}`, `n{i}`))
+	end
+	eq(near(share(deliv, ctx, is("D1")) * 6, 0.3), true, "deliveries 30% of calls")
+	ctx.cap = nil
+	-- the same roll picks the same call, whatever order the offers came in
+	local a, b = with(5), with(5)
+	table.sort(b, function(x, y)
+		return x.npcId > y.npcId
+	end)
+	local fixedCtx = ctxFor()
+	fixedCtx.random = function()
+		return 0.42
+	end
+	eq((Calls.pickCall(a, fixedCtx) :: any).siteId, (Calls.pickCall(b, fixedCtx) :: any).siteId, "stable")
+	-- kinds of work: every delivery is one; a Westbridge job is the job it works like
+	eq(Calls.mechanic("TownHallDocuments", Jobs.TownHallDocuments), "Delivery", "a delivery")
+	eq(Calls.mechanic("WarehouseSweep", Jobs.WarehouseSweep), Jobs.WarehouseSweep.like, "works like")
+	eq(Calls.mechanic("LawnMowing", Jobs.LawnMowing), "LawnMowing", "a Maplewood job")
+	-- CallService: the new rules from Level 11, Maplewood's as approved below it
+	local csrc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	eq(csrc:find("if level >= Calls.RULES_FROM_LEVEL then", 1, true) ~= nil, true, "from Level 11")
+	eq(csrc:find("pick = Calls.pickCall(offers, {", 1, true) ~= nil, true, "Calls.pickCall")
+	eq(csrc:find("pick = Calls.pickOffer(offers, s.recentJobs", 1, true) ~= nil, true, "pickOffer below it")
+	eq(
+		csrc:find("s.finishedAt[Calls.key(s.active.npcId, s.active.jobId)] = s.callCount", 1, true) ~= nil,
+		true,
+		"finished"
+	)
+end)
+
+test("Level 11 (L1): a Level 11 session with today's customers (all known, every site free)", function()
+	-- today's offers: each customer's jobs up to Level 11 (Maplewood's six-level window aside)
+	local offers = {}
+	local wbJobs = {}
+	for npcId, npc in NPCs do
+		if type(npc) == "table" and npc.id == npcId and npc.levelRequired <= 11 then
+			for _, jobId in npc.jobs do
+				local job = Jobs[jobId]
+				if job and job.unlockLevel <= 11 and (npc.district == nil or job.unlockLevel == 11) then
+					table.insert(offers, { jobId = jobId, npcId = npcId, siteId = `{npcId}:{jobId}` })
+					if npc.district then
+						wbJobs[Calls.key(npcId, jobId)] = true
+					end
+				end
+			end
+		end
+	end
+	local nWB = 0
+	for _ in wbJobs do
+		nWB += 1
+	end
+	eq(nWB, 8, "8 Westbridge assignments at Level 11 today")
+	math.randomseed(11)
+	local rand = math.random
+	local sessions, calls = 300, 50
+	local westbridge, total, allEight, repeats = 0, 0, 0, 0
+	local byCustomer: { [string]: number } = {}
+	for _ = 1, sessions do
+		local done: { [string]: number } = {}
+		local recent, finishedAt, count = {}, {}, 0
+		local rung: { [string]: boolean } = {}
+		for _ = 1, calls do
+			local finished = {}
+			for key, at in finishedAt do
+				finished[key] = count - at
+			end
+			local pick = Calls.pickCall(offers, {
+				level = 11,
+				recent = recent,
+				finished = finished,
+				done = function(jobId)
+					return done[jobId] or 0
+				end,
+				districtOf = function(npcId)
+					return Districts.districtOf(NPCs[npcId].district)
+				end,
+				mechanicOf = function(jobId)
+					return Calls.mechanic(jobId, Jobs[jobId])
+				end,
+				random = rand,
+				cap = {
+					share = Calls.deliveryShareFor(11) :: number,
+					isDelivery = function(jobId)
+						return Calls.isDelivery(Jobs[jobId])
+					end,
+				},
+			}) :: Calls.Offer
+			count += 1
+			total += 1
+			if recent[1] and recent[1].jobId == pick.jobId and recent[1].npcId == pick.npcId then
+				repeats += 1
+			end
+			table.insert(recent, 1, { jobId = pick.jobId, npcId = pick.npcId })
+			if #recent > 6 then
+				table.remove(recent)
+			end
+			local key = Calls.key(pick.npcId, pick.jobId)
+			if wbJobs[key] then
+				westbridge += 1
+				rung[key] = true
+			end
+			byCustomer[pick.npcId] = (byCustomer[pick.npcId] or 0) + 1
+			-- every other call accepted and finished
+			if rand() < 0.5 then
+				done[pick.jobId] = (done[pick.jobId] or 0) + 1
+				finishedAt[key] = count
+			end
+		end
+		local n = 0
+		for _ in rung do
+			n += 1
+		end
+		if n == 8 then
+			allEight += 1
+		end
+	end
+	local wbShare = westbridge / total
+	eq(repeats, 0, "never the same assignment twice in a row")
+	eq(wbShare > 0.67 and wbShare < 0.73, true, `Westbridge {math.floor(wbShare * 1000) / 10}% of calls`)
+	eq(allEight / sessions >= 0.9, true, `all 8 ring in a 50-call session: {allEight} of {sessions}`)
+	local top, topShare = "", 0
+	for npcId, n in byCustomer do
+		if n / total > topShare then
+			top, topShare = npcId, n / total
+		end
+	end
+	eq(topShare < 0.2, true, `the busiest customer, {top}, {math.floor(topShare * 1000) / 10}%`)
+	print(
+		string.format(
+			"    L1 at Level 11: Westbridge %.1f%%, all 8 in %d of %d sessions, busiest %s %.1f%%, Mr. Collins %.1f%%",
+			wbShare * 100,
+			allEight,
+			sessions,
+			top,
+			topShare * 100,
+			(byCustomer.Collins or 0) / total * 100
+		)
+	)
+end)
+
+test("Level 11 (L2): Mrs. Bennett's documents run first, her introduction before it", function()
+	local first = Calls.FIRST_CALL
+	eq(first.npcId == "Bennett" and first.jobId == "TownHallDocuments", true, "her documents run")
+	eq(Jobs.TownHallDocuments.unlockLevel, 11, "a Level 11 job")
+	eq(table.find(NPCs.Bennett.jobs, first.jobId) ~= nil, true, "hers")
+	eq(Calls.firstCallPending(11, 0), true, "at Level 11, never done")
+	eq(Calls.firstCallPending(11, 1), false, "done once: never again")
+	eq(Calls.firstCallPending(10, 0) or Calls.firstCallPending(12, 0), false, "Level 11 only")
+	local function step(over: { [string]: any }): string?
+		local a: any = { level = 11, doneCount = 0, rings = 0, callsSince = 0, known = true, waited = 0 }
+		for k, v in over do
+			a[k] = v
+		end
+		return Calls.firstCallStep(a)
+	end
+	eq(step({}), "ring", "known: her call is next")
+	eq(step({ known = false }), "wait", "not introduced yet: calls wait")
+	eq(step({ known = false, waited = first.waitSeconds }), nil, "at most 60 s, then the normal pick")
+	eq(step({ introAge = 2 }), "wait", "introduced 2 s ago: her message is read first")
+	eq(step({ introAge = first.afterIntroSeconds }), "ring", "then her call")
+	eq(step({ introAge = 2, waited = first.waitSeconds }), nil, "still never more than 60 s")
+	eq(step({ rings = 1, callsSince = 1 }), nil, "declined or missed: not straight back")
+	eq(step({ rings = 1, callsSince = first.again }), "ring", "once more after two other calls")
+	eq(step({ rings = 2, callsSince = 9 }), nil, "never a third time in a session")
+	eq(step({ doneCount = 1 }), nil, "done: the rotation")
+	eq(step({ level = 12 }), nil, "not at Level 12")
+	-- the messages: the welcome, then hers 30 s later, the others 3 minutes apart
+	local f = MessagesConfig.FREQUENCY
+	eq(f.westbridge.firstGapSeconds, 30, "30 seconds after the welcome")
+	eq(MessageTexts.WESTBRIDGE_INTROS[1].about[1], "Bennett", "hers is first in the chain")
+	local state = MessageRules.emptyState()
+	state.Started = 1
+	local now, joined = 500000, 500000 - 5
+	local contacts: { [string]: boolean } = {}
+	local firstCall: string? = "Bennett"
+	local function args(): MessageRules.WestbridgeArgs
+		return {
+			config = MessagesConfig,
+			texts = MessageTexts,
+			level = 11,
+			unlockLevel = Districts.Westbridge.unlockLevel,
+			known = function(id)
+				return contacts[id] == true or state.Intros[id] ~= nil
+			end,
+			jobsDone = function()
+				return 0
+			end,
+			levelOf = function(id)
+				return NPCs[id].levelRequired
+			end,
+			joinedAt = joined,
+			now = now,
+			state = state,
+			firstCall = firstCall,
+		}
+	end
+	-- reaching Level 11 (or joining at it without the welcome): the welcome at once, quiet or not
+	local m = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
+	eq(m and m.kind, "District", "the welcome at once")
+	MessageRules.remember(state, m, now)
+	now += 29
+	eq(MessageRules.westbridgeDue(args()), nil, "29 s: not yet")
+	now += 1
+	m = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
+	eq(m and m.about and m.about[1], "Bennett", "30 s after the welcome: Mrs. Bennett")
+	MessageRules.remember(state, m, now)
+	firstCall = nil -- her call is under way
+	now += f.westbridge.gapSeconds - 1
+	eq(MessageRules.westbridgeDue(args()), nil, "the others keep their 3-minute gaps")
+	joined = 0
+	now += 1
+	m = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
+	eq(m and m.about and m.about[1], "Ortiz", "then Mr. Ortiz")
+	-- a save like Julie's: Level 11 for a while, the welcome long ago, Mr. Hayes and later
+	-- customers met (introduced or called), Mrs. Bennett's introduction never had
+	state = MessageRules.emptyState()
+	state.Started = 1
+	now = 900000
+	state.Milestones.WestbridgeWelcome = now - 86400
+	state.Intros.Ortiz, state.Intros.Sawyer, state.Intros.Hayes = now - 80000, now - 79000, now - 78000
+	contacts = { Becker = true, Dawson = true, Delgado = true }
+	state.LastIntro = now - 78000
+	joined = now - 3
+	firstCall = "Bennett"
+	m = MessageRules.westbridgeDue(args()) :: MessageRules.Outgoing
+	eq(m and m.about and m.about[1], "Bennett", "her save: Mrs. Bennett's introduction at once")
+	eq(m.from, "Collins", "from Mr. Collins")
+	MessageRules.remember(state, m, now)
+	eq(state.Intros.Bennett, now, "remembered: she calls from now on")
+	eq(MessageRules.westbridgeDue(args()), nil, "nothing else in the quiet start")
+	-- once she's known (or the run's done), the quiet start holds again for everything else
+	firstCall = nil
+	state = MessageRules.emptyState()
+	state.Started = 1
+	eq(MessageRules.westbridgeDue(args()), nil, "no first call pending: the quiet start as before")
+	-- the services: her introduction is asked for before her call, without a require loop
+	local fs = require("@lune/fs")
+	local csrc = fs.readFile("src/server/Services/CallService.luau")
+	local msrc = fs.readFile("src/server/Services/MessageService.luau")
+	eq(
+		csrc:find("require(script.Parent.MessageService)", 1, true),
+		nil,
+		"CallService doesn't require MessageService"
+	)
+	eq(msrc:find("CallService.setIntroducer(westbridgeNow)", 1, true) ~= nil, true, "MessageService sends it")
+	eq(
+		msrc:find("firstCall = if Calls.firstCallPending(level, tonumber(byJob[first.jobId]) or 0)", 1, true)
+			~= nil,
+		true,
+		"MessageService knows when her run is still to come"
+	)
+	local offerAt = csrc:find("local function offerNext", 1, true) :: number
+	local firstAt = csrc:find("if firstCall(player, s, data) then", offerAt, true)
+	local focusAt = csrc:find("offers = Calls.focusOffers(offers", offerAt, true)
+	eq(firstAt ~= nil and focusAt ~= nil and firstAt < focusAt, true, "before any pick")
+	eq(csrc:find("JobService.isFree", 1, true) ~= nil, true, "only at a free site (available)")
+	-- (L3) her papers are carried in a document box, not Hartwell's taped box
+	eq(Groceries.ORDERS.TownHallDocuments.carry, "DocumentBox", "a document box")
+	local props = fs.readFile("src/shared/Config/Props.luau")
+	eq(
+		props:find('DocumentBox = single("DocumentBox", ', 1, true) ~= nil,
+		true,
+		"a prop every screen can draw"
+	)
+	eq(Groceries.ORDERS.HardwareDelivery.carry, "HartwellBox", "Hartwell's orders keep their box")
+end)
+
+test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named on the way", function()
+	local fs = require("@lune/fs")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	local nav = fs.readFile("src/client/Controllers/NavigationController.luau")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	-- every job has its work in words: the card and the pin name it on the way
+	for id, job in Jobs do
+		if type(job) == "table" and job.steps then
+			eq(type(job.work) == "string" and #job.work > 0, true, `{id} has its work in words`)
+		end
+	end
+	eq(Jobs.WarehouseSweep.work, "a floor sweep", "Mr. Hayes's floor sweep")
+	local short = (string.gsub(Jobs.WarehouseSweep.work, "^an? ", ""))
+	eq(short, "floor sweep", "the pin's words")
+	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
+	-- the server: a floor is inside; arriving means standing on it; the update names the work and
+	-- the building's way in
+	eq(js:find("keepOut = place.keepOut,\n\t\t\tindoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(
+		js:find(
+			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
+			1,
+			true
+		) ~= nil,
+		true,
+		"on the floor"
+	)
+	eq(js:find("work = Jobs[job.jobId].work,", 1, true) ~= nil, true, "the work words go to the guide")
+	eq(
+		js:find('CollectionService:GetTagged("WorkEntrance")', 1, true) ~= nil,
+		true,
+		"the way in: World's tag"
+	)
+	eq(js:find('entrance:GetAttribute("Site") == address', 1, true) ~= nil, true, "matched by its Site")
+	eq(js:find('elseif dirt then "Dusty floor"', 1, true) ~= nil, true, "then the nearest dust")
+	local far = tonumber(js:match("local DIRT_FAR, DIRT_NEAR = (%d+), %d+"))
+	local near = tonumber(js:match("local DIRT_FAR, DIRT_NEAR = %d+, (%d+)"))
+	eq(
+		far ~= nil and near ~= nil and far > near,
+		true,
+		"the dust guide turns on further out than it turns off"
+	)
+	-- every way in World tags names a floor place (Config/Floors), so the guide finds it
+	for _, file in fs.readDir("tools/westbridge-build") do
+		if file:match("%.luau$") then
+			local src = fs.readFile(`tools/westbridge-build/{file}`)
+			local at = 1
+			while true do
+				local tagAt = src:find(':AddTag("WorkEntrance")', at, true)
+				if not tagAt then
+					break
+				end
+				local before = src:sub(math.max(1, tagAt - 400), tagAt)
+				local site = nil
+				for s in before:gmatch('SetAttribute%("Site", "([^"]+)"%)') do
+					site = s
+				end
+				eq(
+					site ~= nil and Floors.PLACES[site] ~= nil,
+					true,
+					`{file}: the way in to {site} is a floor place`
+				)
+				at = tagAt + 1
+			end
+		end
+	end
+	-- the guide: the way in first, unless the player is on the floor already, then the floor
+	eq(nav:find('and typeof(info.entrance) == "Vector3"', 1, true) ~= nil, true, "the guide reads the way in")
+	eq(nav:find("and not onFloor(info)", 1, true) ~= nil, true, "not from the floor itself")
+	eq(
+		nav:find(
+			"if current.atEntrance and (flatDistance <= ENTRANCE_REACHED or onFloor(current)) then",
+			1,
+			true
+		) ~= nil,
+		true,
+		"then the floor"
+	)
+	eq(
+		nav:find(
+			'if current.phase == "Travel" and not current.atEntrance then shortWork(current.work)',
+			1,
+			true
+		) ~= nil,
+		true,
+		"the pin names the work"
+	)
+	-- the card: the distance first, then the place and the work
+	eq(
+		hud:find("`📍 {Format.distance(distance)}  ·  {headTo(current)}{workWords(current)}`", 1, true)
+			~= nil,
+		true,
+		"the card"
+	)
+	eq(hud:find("📍 Head to", 1, true), nil, "no more 'Head to' cut off before the distance")
 end)
 
 test("Level 11: a job may work like a Maplewood job (Config/Jobs like), its sites found the same way", function()
