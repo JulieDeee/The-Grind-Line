@@ -711,12 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**The fix build, saved as version 101 for Julie's publication (Executive Development, 2026-12-20).**
+**The fix build, saved as version 101 for Julie's publication (Executive Development, 2026-12-20). Julie published version 101 to Grind Line Test (2026-12-20).**
 - **The problem on the published build (version 100):** Mr. Delgado's Exterior Detail at Precision Auto Spa had nothing to clean and paid in full after 30 seconds. The Spa's library car couldn't be hit by the job's rays (World found it; QA confirmed the effect from the code).
 - **The fix (Gameplay, 486c15f):** the car's body takes the rays only while the spots are laid out.
 - **QA's check: pass.** 60 spots on arrival; nothing finishes without washing; a real wash paid $315 + $32 at 96%; the cars are put back; Maplewood's car wash is unchanged.
 - **Not in it:** the phone's Level 11–30 work (the second UI/UX & Phone session), tested in Studio and set back until QA has checked it and Julie says yes to merging it.
-- **Next:** Julie publishes version 101 with "shut down all servers".
+- **Next:** QA checks the phone's Level 11–30 work, then it goes to Julie for her yes to the merge. Her own checks on Grind Line Test: her level after the XP table change, a save across a rejoin, and job times.
 
 **Checkpoint 1's build: published by Julie to Grind Line Test, with all servers shut down (2026-12-20).**
 - **In it:**
