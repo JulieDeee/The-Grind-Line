@@ -52,6 +52,41 @@ All nine decisions are answered in her directive,
   for waiting, no tip or completion star, and no double payment. Partial XP is reviewed separately.
 - **Deferred:** 2.
 
+## Part 2: the pay and XP framework (Gameplay, main 6357cdd)
+
+The framework is [PAY_XP_FRAMEWORK.md](../gameplay/PAY_XP_FRAMEWORK.md). Its tool reran clean for Executive Development (`lune run tools/pay-xp/framework`).
+
+**Why it's needed.** Today a Level 11 player earns more XP a minute by repeating Maplewood's best jobs than by doing Westbridge work, which her directive rules out:
+
+| | XP a minute, all in |
+|---|---|
+| Maplewood: home cleaning | 61 |
+| Maplewood: pressure washing | 58.5 |
+| Maplewood: fence painting | 58 |
+| Westbridge today | 42–45 |
+
+"All in" counts waiting for the call, answering it, travel and the reward card.
+
+| # | Decision | Recommendation | What it means |
+|---|---|---|---|
+| 1 | **The framework** | **Approve** | **Pay stays $125 a measured minute**, so the 17 playable jobs keep their pay. **XP becomes 70 a minute of the job**, counting 25 s for the call and reward card, plus 10% for each harder factor (several steps or stops, extra gear such as a bike's cargo, a qualification), at most +30%. Every Westbridge job must beat Maplewood's best by at least 10%, and the tool refuses any that doesn't. The lowest today is 14% ahead. **The 17 playable jobs get more XP** (for example, the Travel Center wash goes from 150 to 240). Maplewood never changes. Equipment makes work faster but never changes a job's pay or XP. Once approved, every job priced this way goes in without asking her. Only exceptions come to her |
+| 2 | **Level 11 → 12 length** | **Raise it to 4,500 XP** | With more XP a job, the 3,000 in her new table takes about 46 minutes of play instead of about 69. 4,500 keeps Level 11 about as long as before, while it fills with new work. Keeping 3,000 makes Level 11 quicker |
+| 3 | **Partial XP after a two-minute vehicle block** (decision 4's separate review) | **Approve, with the four conditions** | XP in proportion to the verified work, only if the server saw the area blocked for the full two minutes, the vehicle wasn't the player's own or a party member's, at least a quarter of the work was done, and only once per customer an hour. Until she decides, a returned job gives no XP |
+| 4 | **The five Robux icon pack products** (UI/UX & Phone) | **Create them** | Neon Nights, Cosmic Dreams and Midnight Carbon at 10 Robux, Rose Gold Society at 15 and Royal Prestige at 20, each named "… icon pack", with "Phone app icons for The Grind Line." and its own approved icon as the picture. They're made in The Grind Line's experience like the wallpapers. Buying still waits for her purchase-test decision (approval request E) |
+
+**Checkpoint 1's 8 jobs under the framework** (from the measured times; they stay unoffered until she approves):
+
+| Job | Time | Pay · XP |
+|---|---|---|
+| Mr. Ortiz, racked aisles sweep | 135 s | $280 · 185 |
+| Mr. Ortiz, forecourt wash | 195 s | $405 · 255 |
+| Mrs. Becker, pick aisles sweep | 90 s | $190 · 135 |
+| Mrs. Becker, side strip leaves | 150 s | $315 · 205 |
+| Mr. Sawyer, forecourt leaves | 240 s | $500 · 310 |
+| Mr. Hayes, forecourt leaves | 75 s | $155 · 115 |
+| Mrs. Bennett, lobby and hall sweep | 75 s | $155 · 115 |
+| Mrs. Bennett, forecourt leaves | 75 s | $155 · 115 |
+
 ## What happens next
 
 - Checkpoint 1's 8 jobs are timed in Studio and QA-tested. Their pay and XP come to her as one short
