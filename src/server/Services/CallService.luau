@@ -324,6 +324,32 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 	end, focus, Jobs)
 end
 
+-- (QA, 2026-12-20) The jobs a customer would call this player about at their level, by offersFor's
+-- rules for the job and the customer (approved, unlocked, the customer's district open, introduced,
+-- their own level and stars), whether or not the property is free this minute: job id -> true.
+-- Skills → Career's "Your next steps" names one of these first (Util/WorkHistory.openJobsFor).
+-- The six-level window isn't checked here: it only chooses what rings (offersFor), and older work
+-- still rings when the window is short (Calls.widen).
+function CallService.callableJobs(player: Player): { [string]: boolean }
+	local level = ProgressionService.getLevel(player)
+	local stars = ReputationService.getStars(player)
+	local out = {}
+	for npcId, npc in NPCs do
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			if
+				job
+				and not job.pending
+				and level >= job.unlockLevel
+				and customerCalls(player, npcId, jobId, level, stars)
+			then
+				out[jobId] = true
+			end
+		end
+	end
+	return out
+end
+
 -- (Level 11, L2) Sends Westbridge's welcome or an introduction now, if one is due
 -- (MessageService sets it: MessageService needs CallService, so not the other way round).
 local introduceNow: ((player: Player) -> ())? = nil

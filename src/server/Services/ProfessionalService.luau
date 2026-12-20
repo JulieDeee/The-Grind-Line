@@ -27,6 +27,7 @@ local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local SkillLevels = require(ReplicatedStorage.Shared.Util.SkillLevels)
 local WorkHistory = require(ReplicatedStorage.Shared.Util.WorkHistory)
 local AchievementService = require(script.Parent.AchievementService)
+local CallService = require(script.Parent.CallService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local MessageService = require(script.Parent.MessageService)
@@ -117,9 +118,14 @@ local function viewFor(player: Player)
 		certified = Qualifications.held(data, "Certified", QualConfig.certificationById),
 	}
 	-- (Milestone 9.4) career guidance from the player's own record (suggestions only)
+	-- (QA, 2026-12-20) Only jobs open at the player's level are named, the ones a customer would
+	-- call about now first; a skill with none open yet isn't suggested. (The Skills app's own
+	-- job list, `jobTypes`, still shows every job that builds the skill.)
+	local level = levelOf(data)
+	local callable = CallService.callableJobs(player)
 	local jobsFor = {}
 	for _, s in view.skills do
-		jobsFor[s.id] = s.jobTypes
+		jobsFor[s.id] = WorkHistory.openJobsFor(s.id, Jobs, level, callable)
 	end
 	local guidance = Qualifications.nextSteps(data, {
 		skills = Skills.LIST,

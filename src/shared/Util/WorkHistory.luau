@@ -100,6 +100,41 @@ function WorkHistory.jobsFor(skillId: string, jobs: { [string]: any }): { string
 	return out
 end
 
+-- (QA, 2026-12-20) The names of the jobs that give this skill and are open at this level: unlocked
+-- (`unlockLevel` at most the level) and not awaiting Julie's approval (`pending`). The ones a
+-- customer would call the player about now (`callable`, job id -> true) come first, then the
+-- rest, each A to Z. A job above the player's level is never named, so Skills → Career's "Your
+-- next steps" never suggests Westbridge's work to a Level 10 player. A name shared by several
+-- jobs comes once, first if any of them can be called.
+function WorkHistory.openJobsFor(
+	skillId: string,
+	jobs: { [string]: any },
+	level: number,
+	callable: { [string]: boolean }?
+): { string }
+	local named: { [string]: boolean } = {} -- name -> callable now
+	for id, job in jobs do
+		if
+			type(job) == "table"
+			and type(job.displayName) == "string"
+			and not job.pending
+			and (type(job.unlockLevel) ~= "number" or job.unlockLevel <= level)
+			and gives(job, skillId)
+		then
+			local now = callable ~= nil and callable[id] == true
+			named[job.displayName] = named[job.displayName] == true or now
+		end
+	end
+	local now, later = {}, {}
+	for name, isNow in named do
+		table.insert(if isNow then now else later, name)
+	end
+	table.sort(now)
+	table.sort(later)
+	table.move(later, 1, #later, #now + 1, now)
+	return now
+end
+
 local function average(rec: any): (number?, number)
 	local rated = count(rec.rated)
 	if rated <= 0 then

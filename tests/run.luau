@@ -10552,6 +10552,122 @@ test("guidance 9.4: next steps from the player's own record, never restricting",
 	eq(SkillLevels.xpFor(5), 1750, "xpFor")
 end)
 
+test("next steps (QA, 2026-12-20): only a job open at the player's level is named", function()
+	-- QA's case on 304a10d: a Level 10 player with nothing tried read "Jobs like Forecourt Leaf
+	-- Clearing build it", Westbridge's Level 11 work
+	local at10 = WorkHistory.openJobsFor("Landscaping", Jobs, 10)
+	eq(table.find(at10, "Forecourt Leaf Clearing"), nil, "no Westbridge job at Level 10")
+	assert(table.find(at10, "Garden Cleanup") and table.find(at10, "Leaf Blowing"), "Maplewood's are named")
+	assert(
+		table.find(WorkHistory.openJobsFor("Landscaping", Jobs, 11), "Forecourt Leaf Clearing"),
+		"open from Level 11"
+	)
+	-- never a job above the level or awaiting Julie's approval, for any skill at any level
+	local function openAt(name: string, level: number): boolean
+		for _, job in Jobs do
+			if
+				type(job) == "table"
+				and job.displayName == name
+				and not job.pending
+				and type(job.unlockLevel) == "number"
+				and job.unlockLevel <= level
+			then
+				return true
+			end
+		end
+		return false
+	end
+	for level = 1, 12 do
+		for _, skill in Skills.LIST do
+			for _, name in WorkHistory.openJobsFor(skill.id, Jobs, level) do
+				assert(openAt(name, level), `{name} named for {skill.id} at Level {level}`)
+			end
+		end
+	end
+	-- the ones a customer would call about now first, then the rest, each A to Z, each name once
+	local made = {
+		A = { displayName = "Alpha", unlockLevel = 1, skills = { Landscaping = 1 } },
+		B = { displayName = "Bravo", unlockLevel = 1, skills = { Landscaping = 1 } },
+		C = { displayName = "Charlie", unlockLevel = 1, skills = { Landscaping = 1 } },
+		C2 = { displayName = "Charlie", unlockLevel = 1, skills = { Landscaping = 1 } },
+		D = { displayName = "Delta", unlockLevel = 3, skills = { Landscaping = 1 } },
+		E = { displayName = "Echo", unlockLevel = 1, pending = true, skills = { Landscaping = 1 } },
+		F = { displayName = "Foxtrot", unlockLevel = 1, skills = { Cleaning = 1 } },
+	}
+	local open2 = WorkHistory.openJobsFor("Landscaping", made, 2)
+	eq(table.concat(open2, ","), "Alpha,Bravo,Charlie", "open, A to Z")
+	eq(
+		table.concat(WorkHistory.openJobsFor("Landscaping", made, 2, { C2 = true, B = true, D = true }), ","),
+		"Bravo,Charlie,Alpha",
+		"callable first; a locked one never, even if called"
+	)
+	eq(
+		table.concat(WorkHistory.openJobsFor("Landscaping", made, 3, { D = true }), ","),
+		"Delta,Alpha,Bravo,Charlie",
+		"Delta from Level 3"
+	)
+	-- a skill with no open job is skipped: the next one not tried yet is suggested instead
+	local function guidance(jobsFor)
+		return QualRules.nextSteps({}, {
+			skills = Skills.LIST,
+			courses = QualConfig.COURSES,
+			certs = QualConfig.CERTIFICATIONS,
+			xpOf = function()
+				return 0
+			end,
+			levelOf = function(n)
+				return SkillLevels.levelFor(n)
+			end,
+			xpFor = function(level)
+				return SkillLevels.xpFor(level)
+			end,
+			jobsFor = jobsFor,
+			shared = "CustomerService",
+		}, 4)
+	end
+	local function tryStep(g)
+		for _, step in g.steps do
+			if step.kind == "Try" then
+				return step
+			end
+		end
+		return nil
+	end
+	local skipped = tryStep(guidance({ Landscaping = {}, AnimalCare = { "Dog Walking" } }))
+	eq(skipped and skipped.skill, "AnimalCare", "Landscaping had none open")
+	eq(tryStep(guidance({ Landscaping = {} })), nil, "no locked job is ever named")
+	-- QA's save at Level 10: the suggestion is Maplewood's
+	local jobsFor = {}
+	for _, skill in Skills.LIST do
+		jobsFor[skill.id] = WorkHistory.openJobsFor(skill.id, Jobs, 10)
+	end
+	local step = tryStep(guidance(jobsFor))
+	assert(step and step.skill == "Landscaping", "Landscaping is still the one to try")
+	eq(step.text:find("Forecourt", 1, true), nil, `no Westbridge job: {step.text}`)
+	-- the server passes the open jobs, by the call rules, not every job that builds the skill
+	local fs = require("@lune/fs")
+	local service = fs.readFile("src/server/Services/ProfessionalService.luau")
+	assert(
+		service:find("jobsFor[s.id] = WorkHistory.openJobsFor(s.id, Jobs, level, callable)", 1, true),
+		"ProfessionalService names open jobs"
+	)
+	eq(service:find("jobsFor[s.id] = s.jobTypes", 1, true), nil, "not every job")
+	local calls = fs.readFile("src/server/Services/CallService.luau")
+	local from = calls:find("function CallService.callableJobs", 1, true)
+	assert(from, "CallService.callableJobs")
+	local body = calls:sub(from, calls:find("\nend\n", from, true))
+	for _, rule in
+		{
+			"not job.pending",
+			"level >= job.unlockLevel",
+			"customerCalls(player, npcId, jobId, level, stars)",
+		}
+	do
+		assert(body:find(rule, 1, true), `callableJobs checks {rule}, as offersFor does`)
+	end
+	eq(body:find("Calls.inWindow", 1, true), nil, "the window still only chooses what rings")
+end)
+
 test("centers 9.4: Maplewood open, Westbridge planned only", function()
 	local maplewood = CareerCenters.byId.MaplewoodCommunityCenter
 	eq(maplewood.status, "Open", "Maplewood open")
