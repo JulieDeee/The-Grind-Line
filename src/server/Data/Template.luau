@@ -149,6 +149,14 @@ export type PlayerData = {
 		Owned: { [string]: { boughtAt: number, price: number, currency: string } },
 		Receipts: { string },
 	},
+	-- Phone icon packs (2026-12-20, Julie's decision 9; Config/IconPacks, Data/WallpaperSave's
+	-- forTable): the same shape as Wallpapers. "" = Standard. Free packs are never listed. Added by
+	-- Reconcile to older saves; no DataVersion change.
+	IconPacks: {
+		Current: string,
+		Owned: { [string]: { boughtAt: number, price: number, currency: string } },
+		Receipts: { string },
+	},
 }
 
 export type EventStats = {
@@ -231,6 +239,7 @@ local Template: PlayerData = {
 	LastSeenTime = 0,
 	Goals = { Week = "", Progress = {}, Done = {}, Seen = {}, Completed = false, Weeks = 0, Rewards = {} },
 	Wallpapers = { Current = "", Owned = {}, Receipts = {} },
+	IconPacks = { Current = "", Owned = {}, Receipts = {} },
 }
 
 return Template

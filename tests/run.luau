@@ -2434,6 +2434,7 @@ test("Robux prices use Roblox's Robux icon, never R$ (Julie, 2026-12-18)", funct
 	local fs = require("@lune/fs")
 	local SHOWN = {
 		"src/shared/Config/Wallpapers.luau",
+		"src/shared/Config/IconPacks.luau",
 		"src/shared/Config/Items.luau",
 		"src/client/Controllers/WallpaperApp.luau",
 		"src/client/Controllers/UnlockController.luau",
@@ -11350,6 +11351,303 @@ test("the save template has wallpapers", function()
 			end
 		end
 	end
+end)
+
+-- Icon packs (2026-12-20, Julie's decision 9) ---------------------------------------------
+
+local IconPacks = require("../src/shared/Config/IconPacks")
+local PackV5Start = require("../src/server/Data/V5Start")
+local PackSave = WallpaperSave.forTable("IconPacks", { useOnBuy = false })
+
+local function packLookup(id: string)
+	return IconPacks.get(id)
+end
+
+test("icon packs: Standard and Julie's 13 packs, their prices, and the 143 uploaded icons", function()
+	eq(#IconPacks.LIST, 14, "Standard and 13 packs")
+	local standard = IconPacks.LIST[1]
+	eq(standard.id == IconPacks.DEFAULT and standard.kind == "Free" and standard.price == 0, true, "Standard first, free")
+	-- Julie's prices (2026-12-20); Rose Gold Society was Champagne Society
+	local PRICES = {
+		SugarPop = "Free 0",
+		RetroRemix = "Free 0",
+		WildTerrain = "Free 0",
+		CoastalEscape = "Cash 300",
+		BotanicalBliss = "Cash 300",
+		StreetEdition = "Cash 400",
+		PixelOverdrive = "Cash 500",
+		TurboX = "Cash 750",
+		NeonNights = "Robux 10",
+		CosmicDreams = "Robux 10",
+		MidnightCarbon = "Robux 10",
+		RoseGoldSociety = "Robux 15",
+		RoyalPrestige = "Robux 20",
+	}
+	local seen = {}
+	for i = 2, #IconPacks.LIST do
+		local p = IconPacks.LIST[i]
+		eq(`{p.kind} {p.price}`, PRICES[p.id], `{p.id}'s price`)
+		seen[p.id] = true
+		local count = 0
+		for app, image in p.icons do
+			count += 1
+			eq(table.find(IconPacks.APPS, app) ~= nil, true, `{p.id}: {app} is one of the 11`)
+			eq(image:match("^rbxassetid://%d+$") ~= nil, true, `{p.id}: {app}'s picture`)
+		end
+		eq(count, 11, `{p.id}: 11 icons`)
+		eq(p.name:find("Champagne", 1, true), nil, `{p.id}: Julie's rename`)
+	end
+	for id in PRICES do
+		eq(seen[id], true, `{id} listed`)
+	end
+	eq(IconPacks.get("RoseGoldSociety").name, "Rose Gold Society", "the new name")
+	eq(IconPacks.get("ChampagneSociety"), nil, "the old id never shipped")
+	for _, app in IconPacks.APPS do
+		eq(Apps.get(app) ~= nil, true, `{app} is an app`)
+	end
+	eq(#IconPacks.ofKind("Free"), 4, "Standard and three free packs")
+	eq(#IconPacks.ofKind("Cash"), 5, "five for game cash")
+	eq(#IconPacks.ofKind("Robux"), 5, "five for Robux")
+	eq(IconPacks.get(5), nil, "not a string")
+	eq(IconPacks.get("Nope"), nil, "unknown")
+	eq(IconPacks.priceText(IconPacks.get("SugarPop")), "Free")
+	eq(IconPacks.priceText(IconPacks.get("TurboX")), "$750")
+	eq(IconPacks.priceText(IconPacks.get("RoseGoldSociety")), `{utf8.char(0xE002)} 15`, "the Robux icon")
+	-- every id is the one uploaded and recorded in docs/gameplay/ICON_PACKS.md (slot 12a)
+	local doc = fs.readFile("docs/gameplay/ICON_PACKS.md")
+	local DOC_APPS = {
+		["Grind Line"] = "GrindLine",
+		Wallet = "Bank",
+		Maps = "Maps",
+		Contacts = "Contacts",
+		Shopping = "Shopping",
+		Inventory = "Inventory",
+		Home = "Home",
+		Community = "Community",
+		Messages = "Messages",
+		Garage = "Garage",
+		Skills = "Skills",
+	}
+	local all, checked = {}, 0
+	for id, rest in doc:gmatch("\n%- %*%*[^*]+%*%* %(`(%w+)`[^)]*%): ([^\n]+)") do
+		local p = IconPacks.get(id) :: any
+		eq(p ~= nil, true, `{id} from the doc`)
+		for name, n in rest:gmatch("([%a ]+) (%d+)") do
+			name = name:gsub("^%s+", "")
+			eq(p.icons[DOC_APPS[name]], `rbxassetid://{n}`, `{id}: {name}`)
+			eq(all[n], nil, `{n} used once`)
+			all[n] = true
+			checked += 1
+		end
+	end
+	eq(checked, 143, "all 143 checked against the doc")
+	-- the one lookup the phone uses: the pack's own, else Standard's, else nil (built-in)
+	eq(IconPacks.icon("NeonNights", "Garage"), IconPacks.get("NeonNights").icons.Garage, "the pack's own")
+	eq(IconPacks.icon("NeonNights", "Wallpapers"), standard.icons.Wallpapers, "an app the pack lacks: Standard's")
+	eq(IconPacks.icon("Gone", "Maps"), standard.icons.Maps, "an unknown pack: Standard")
+	eq(IconPacks.icon(nil, "Maps"), standard.icons.Maps, "none: Standard")
+	-- products: none made yet; a pack's product is never a wallpaper's
+	for _, p in IconPacks.LIST do
+		if p.kind ~= "Robux" then
+			eq(p.productId, nil, `{p.id}: only Robux packs have products`)
+		elseif p.productId then
+			eq(Wallpapers.forProduct(p.productId), nil, `{p.id}'s product isn't a wallpaper's`)
+			eq(IconPacks.forProduct(p.productId), p, `{p.id} by product`)
+		end
+	end
+	for _, w in Wallpapers.LIST do
+		if w.productId then
+			eq(IconPacks.forProduct(w.productId), nil, `{w.id}'s product isn't a pack's`)
+		end
+	end
+	eq(IconPacks.forProduct("123"), nil, "not a number")
+end)
+
+test("icon packs: bought with cash, used, never twice, and never put on by buying", function()
+	local data: any = { Cash = 299 }
+	eq(PackSave.current(data, packLookup, IconPacks.DEFAULT), "Standard", "no table: Standard")
+	eq(type(data.IconPacks), "table", "the table is made")
+	eq(data.Wallpapers, nil, "the wallpapers' table isn't touched")
+	eq((PackSave.select(data, IconPacks.get("SugarPop"))), true, "a free pack, any time")
+	eq(PackSave.current(data, packLookup, IconPacks.DEFAULT), "SugarPop")
+	local coastal = IconPacks.get("CoastalEscape")
+	eq(PackSave.owns(data, coastal), false, "not owned yet")
+	eq(select(2, PackSave.select(data, coastal)), "NotOwned", "can't use it before buying")
+	eq(select(2, PackSave.buy(data, coastal, 1)), "Funds", "$1 short")
+	eq(data.Cash, 299, "nothing taken")
+	data.Cash = 1000
+	eq((PackSave.buy(data, coastal, 42)), true, "bought")
+	eq(data.Cash, 700, "$300 taken")
+	local entry = data.IconPacks.Owned.CoastalEscape
+	eq(entry.boughtAt == 42 and entry.price == 300 and entry.currency == "Cash", true, "recorded")
+	eq(PackSave.current(data, packLookup, IconPacks.DEFAULT), "SugarPop", "not put on: the player taps Use")
+	eq(select(2, PackSave.buy(data, coastal, 43)), "Owned", "never twice")
+	eq(data.Cash, 700, "nothing taken the second time")
+	eq(select(2, PackSave.buy(data, IconPacks.get("WildTerrain"), 1)), "NotForSale", "free")
+	eq(select(2, PackSave.buy(data, IconPacks.get("NeonNights"), 1)), "NotForSale", "Robux: through Roblox only")
+	eq(select(2, PackSave.buy(data, nil, 1)), "Unknown")
+	eq((PackSave.select(data, coastal)), true, "Use")
+	eq(PackSave.current(data, packLookup, IconPacks.DEFAULT), "CoastalEscape")
+	eq((PackSave.select(data, IconPacks.get("Standard"))), true, "back to Standard, free")
+	eq(PackSave.owns(data, coastal), true, "and still owned")
+	eq(data.IconPacks.Owned.SugarPop, nil, "free packs are never listed")
+	eq(data.Wallpapers, nil, "still no wallpapers' table")
+	-- a wallpaper purchase never touches the packs
+	local both: any = { Cash = 1000, IconPacks = { Current = "SugarPop", Owned = {}, Receipts = {} } }
+	WallpaperSave.buy(both, Wallpapers.get("PaintSplash"), 1)
+	eq(both.IconPacks.Current == "SugarPop" and next(both.IconPacks.Owned) == nil, true, "packs untouched")
+	-- broken or old values are repaired, and fall back to Standard
+	local broken: any = { Cash = 0 / 0, IconPacks = "x" }
+	eq(PackSave.current(broken, packLookup, IconPacks.DEFAULT), "Standard", "a broken table")
+	eq(type(broken.IconPacks.Owned) == "table" and type(broken.IconPacks.Receipts) == "table", true, "rebuilt")
+	eq(select(2, PackSave.buy(broken, coastal, 1)), "Funds", "NaN cash is refused")
+	broken.IconPacks = { Current = 7, Owned = 5, Receipts = "y" }
+	eq(PackSave.current(broken, packLookup, IconPacks.DEFAULT), "Standard", "broken fields")
+	eq(broken.IconPacks.Current == "" and type(broken.IconPacks.Owned) == "table", true, "repaired")
+	broken.IconPacks.Current = "ChampagneSociety"
+	eq(PackSave.current(broken, packLookup, IconPacks.DEFAULT), "Standard", "an unknown pack")
+	broken.IconPacks.Current = "TurboX"
+	eq(PackSave.current(broken, packLookup, IconPacks.DEFAULT), "Standard", "a pack not owned")
+end)
+
+test("icon packs: a Robux receipt grants once, is capped, and is kept apart from the wallpapers'", function()
+	local data: any = { Cash = 0 }
+	local rose = IconPacks.get("RoseGoldSociety") :: any
+	eq(PackSave.grant(data, rose, "p1", 10), true, "granted")
+	local entry = data.IconPacks.Owned.RoseGoldSociety
+	eq(entry.currency == "Robux" and entry.price == 15 and entry.boughtAt == 10, true, "recorded")
+	eq(data.IconPacks.Current, "", "not put on by itself")
+	eq(PackSave.receiptSeen(data, "p1"), true)
+	eq(PackSave.grant(data, rose, "p1", 11), false, "the same receipt again: never twice")
+	eq(PackSave.grant(data, rose, "p2", 12), true, "another receipt for a pack already owned is recorded")
+	eq(data.IconPacks.Owned.RoseGoldSociety.boughtAt, 10, "and the first entry kept")
+	eq(PackSave.grant(data, IconPacks.get("SugarPop") :: any, "p3", 13), true, "a free pack's receipt is recorded")
+	eq(data.IconPacks.Owned.SugarPop, nil, "but a free pack is never listed")
+	eq(data.Cash, 0, "no cash involved")
+	eq(WallpaperSave.receiptSeen(data, "p1"), false, "the wallpapers' receipts are their own")
+	eq(type(data.Wallpapers), "table", "(reading made the wallpapers' table)")
+	WallpaperSave.grant(data, Wallpapers.get("ChromeWave") :: any, "w1", 14)
+	eq(PackSave.receiptSeen(data, "w1"), false, "and the packs' theirs")
+	for i = 1, PackSave.MAX_RECEIPTS + 5 do
+		PackSave.grant(data, rose, `q{i}`, 15)
+	end
+	eq(#data.IconPacks.Receipts, PackSave.MAX_RECEIPTS, "capped at 100")
+	eq(PackSave.receiptSeen(data, "p1"), false, "oldest out first")
+	eq(PackSave.receiptSeen(data, `q{PackSave.MAX_RECEIPTS + 5}`), true, "newest kept")
+	eq(PackSave.MAX_RECEIPTS, 100)
+	eq(PackSave.TABLE == "IconPacks" and WallpaperSave.TABLE == "Wallpapers", true, "each its own table")
+end)
+
+-- ProfileStore 1.0.3's own ReconcileTable (ServerPackages isn't in git), which PlayerDataService's
+-- profile:Reconcile() runs on every save as it loads.
+local function reconcile(target: any, template: any)
+	for k, v in template do
+		if type(k) == "string" then
+			if target[k] == nil then
+				target[k] = if type(v) == "table" then PackV5Start.deepCopy(v) else v
+			elseif type(target[k]) == "table" and type(v) == "table" then
+				reconcile(target[k], v)
+			end
+		end
+	end
+end
+
+
+test("icon packs: the save field — the template, older saves, test saves and the version 5 rehearsal", function()
+	local V5Start = PackV5Start
+	local TesterStart = require("../src/server/Data/TesterStart")
+	local text = fs.readFile("src/server/Data/Template.luau")
+	eq(text:find('IconPacks = { Current = "", Owned = {}, Receipts = {} },', 1, true) ~= nil, true, "the template's field")
+	local Template = require("@lune/luau").load(text, {
+		debugName = "Template",
+		environment = {
+			script = { Parent = { Migrations = Migrations } },
+			require = function(m)
+				return m
+			end,
+		},
+	})()
+	eq(Template.DataVersion, 6, "no DataVersion change")
+	eq(Template.IconPacks.Current == "" and next(Template.IconPacks.Owned) == nil and next(Template.IconPacks.Receipts) == nil, true, "empty")
+	-- a version 6 save from before (no IconPacks): Reconcile adds the table and changes nothing else
+	local old: any = V5Start.deepCopy(Template)
+	old.IconPacks = nil
+	old.Cash, old.TotalXP, old.Stars = 4321, 3000, 20
+	old.Wallpapers = { Current = "PaintSplash", Owned = { PaintSplash = { boughtAt = 5, price = 300, currency = "Cash" } }, Receipts = { "w9" } }
+	local before = V5Start.deepCopy(old)
+	reconcile(old, Template)
+	eq(table.concat(V5Start.differences(before, old), " | "), "IconPacks: nil -> {…}", "only the new table")
+	eq(old.IconPacks.Current, "", "Standard")
+	eq(old.Wallpapers.Current == "PaintSplash" and old.Wallpapers.Receipts[1] == "w9", true, "the wallpapers kept")
+	eq(PackSave.current(old, packLookup, IconPacks.DEFAULT), "Standard")
+	eq(old.IconPacks ~= Template.IconPacks and old.IconPacks.Owned ~= Template.IconPacks.Owned, true, "nothing shared with the template")
+	-- a save that has packs keeps them
+	old.IconPacks.Owned.TurboX = { boughtAt = 7, price = 750, currency = "Cash" }
+	old.IconPacks.Current = "TurboX"
+	reconcile(old, Template)
+	eq(old.IconPacks.Current == "TurboX" and old.IconPacks.Owned.TurboX.price == 750, true, "kept as it was")
+	eq(next(Template.IconPacks.Owned), nil, "the template is never changed")
+	-- a new test save starts from the template, so it has the table
+	local save: any = { Cash = 1 }
+	local c = { mode = "Test", level = 11, startId = 3 }
+	TesterStart.fill(save, c, { template = Template, xpToNext = Levels.XP_TO_NEXT, npcs = NPCs, slots = {} }, 1000)
+	eq(type(save.IconPacks) == "table" and save.IconPacks.Current == "", true, "a fresh test save has it")
+	-- the version 5 rehearsal: a version 5 save never had it; Reconcile's line is expected
+	local v5: any = {}
+	V5Start.fill(v5, V5Start.parse("xp=4000") :: any, { template = Template, slots = {} }, 1000000)
+	eq(v5.IconPacks, nil, "a version 5 save has no IconPacks")
+	local v5Before = V5Start.deepCopy(v5)
+	eq((Migrations.run(v5)), true, "updated")
+	reconcile(v5, Template)
+	local lines = V5Start.differences(v5Before, v5)
+	eq(table.concat(lines, " | "), `DataVersion: 5 -> 6 | IconPacks: nil -> \{…\} | UnleveledXP: nil -> {math.max(0, 4000 - Levels.xpToReach(11))}`, "the three expected lines")
+	local pds = fs.readFile("src/server/Services/PlayerDataService.luau")
+	eq(pds:find('or line:match("^IconPacks:")', 1, true) ~= nil, true, "PlayerDataService counts it as expected")
+	eq(pds:find("profile:Reconcile()", 1, true) ~= nil, true, "every save is reconciled as it loads")
+end)
+
+test("icon packs: the shared receipt handler, the service, and no Player attributes", function()
+	local ws = fs.readFile("src/server/Services/WallpaperService.luau")
+	local sale = ws:match("local function saleFor%(productId: unknown%): Sale%?(.-)\nend\n") or ""
+	local wAt = sale:find("Wallpapers.forProduct(productId)", 1, true)
+	local pAt = sale:find("IconPacks.forProduct(productId)", 1, true)
+	eq(wAt ~= nil and pAt ~= nil and wAt < pAt, true, "a wallpaper first, then a pack")
+	eq(sale:find("saver = IconPackService.SAVE", 1, true) ~= nil, true, "a pack's grant uses the packs' table")
+	local handler = ws:match("local function processReceipt%(receipt%): Enum.ProductPurchaseDecision(.-)\nend\n") or ""
+	eq(handler:find("warn(`[WallpaperService] a receipt for an unknown product", 1, true) ~= nil, true, "unknown: as before")
+	eq(handler:find("granted = saver.grant(data, item, purchaseId, os.time())", 1, true) ~= nil, true, "each grant in its own update")
+	eq(handler:find("local s = savedData[saver.TABLE]", 1, true) ~= nil, true, "confirmed against its own table's Receipts")
+	-- the service: the checks, the payment, ownership and the Wallet entry in one update
+	local svc = fs.readFile("src/server/Services/IconPackService.luau")
+	local buy = svc:match("function IconPackService.buy%(player: Player, id: unknown%): Result(.-)\nend\n") or ""
+	local upd = buy:find("PlayerDataService.update(player, function(d)", 1, true)
+	local paid = buy:find("PackSave.buy(d, p, os.time())", 1, true)
+	local logged = buy:find("EconomyService.logTransaction(", 1, true)
+	local closed = buy:find("\tend)\n", upd or 1, true)
+	eq(upd ~= nil and paid ~= nil and logged ~= nil and closed ~= nil, true, "found")
+	eq(upd < paid and paid < logged and logged < closed, true, "all in one update")
+	eq(buy:find('return { ok = false, message = "This icon pack is coming soon" }', 1, true) ~= nil, true, "no product yet: no prompt")
+	eq(svc:find('WallpaperSave.forTable("IconPacks", { useOnBuy = false })', 1, true) ~= nil, true, "the wallpapers' rules")
+	-- nothing as Player attributes (Roblox: 1,024 bytes per instance, 50 characters a string)
+	for _, path in { "src/server/Services/IconPackService.luau", "src/shared/Config/IconPacks.luau", "src/server/Data/WallpaperSave.luau" } do
+		eq(fs.readFile(path):find("SetAttribute", 1, true), nil, `{path} writes no attributes`)
+	end
+	-- started, with its three remotes
+	local init = fs.readFile("src/server/init.server.luau")
+	eq(init:find('\t"IconPackService",', 1, true) ~= nil, true, "the service starts")
+	local net = fs.readFile("src/shared/Net.luau")
+	for _, remote in { 'IconPackAction = "RemoteFunction"', 'IconPackUpdate = "RemoteEvent"', 'GetIconPacks = "RemoteFunction"' } do
+		eq(net:find(remote, 1, true) ~= nil, true, remote)
+	end
+	-- QA's made-up receipts: pack=<id>, and G2d's product is neither a wallpaper nor a pack
+	local StudioReceipt = require("../src/server/Data/StudioReceipt")
+	local s = StudioReceipt.parse("id=k1 pack=NeonNights") :: any
+	eq(s.id == "k1" and s.pack == "NeonNights", true, "pack=")
+	eq(StudioReceipt.parse("pack=NeonNights product=1"), nil, "one of them")
+	eq(StudioReceipt.parse("wallpaper=VinylFire pack=NeonNights"), nil, "one of them, again")
+	local dev = fs.readFile("src/server/Services/DevService.luau")
+	eq(dev:find('name = spec.product, "neither a wallpaper nor an icon pack"', 1, true) ~= nil, true, "G2d's name")
+	eq(dev:find("IconPackService.SAVE.receiptSeen(data, id)", 1, true) ~= nil, true, "a pack's receipt is checked on leaving too")
 end)
 
 -- Performance pass (2026-12-14) ----------------------------------------------------

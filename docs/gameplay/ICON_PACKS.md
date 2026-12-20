@@ -171,6 +171,19 @@ The image ids, by pack (`rbxassetid://` + the number):
     shared receipt handler, protected existing saves, and checks of persistence, duplicate receipts,
     older saves and the player-data attribute limits; all 13 packs from Level 1 at their approved
     prices. Department 12 builds it with Gameplay, and QA tests it.
+  - **Built on disk (2026-12-20, branch `phone/iconpacks`), for Gameplay's review:**
+    - `Config/IconPacks`: Standard and the 13 packs at Julie's prices, with the 143 uploaded ids
+      (checked against this page by a test). `IconPacks.icon(pack, app)` is the one lookup the phone
+      uses; a missing icon falls back to Standard's.
+    - `Data/WallpaperSave` takes the table's name: `WallpaperSave.forTable("IconPacks", { useOnBuy =
+      false })`. The wallpapers' own rules are unchanged (the module is still the Wallpapers table).
+    - `IconPackService`: `IconPackAction` ("Use", "Buy"), `GetIconPacks` and `IconPackUpdate`. A Cash
+      purchase is one update with the Wallet entry ("Icon Pack Purchase: <name>"). A Robux pack with
+      no developer product yet answers "coming soon" and opens no prompt.
+    - `WallpaperService.processReceipt` routes: a wallpaper, then a pack, else unknown as before.
+    - `Template.IconPacks`, the version 5 rehearsal's expected line, StudioReceipt's `pack=<id>`.
+    - Nothing on the phone shows packs yet: that's P12.2 step 4 (Phone Studio). The five developer
+      products come after the review; their ids go in `Config/IconPacks`'s `PRODUCTS`.
     - **Reconcile:** safe on version 6 saves. It adds the missing table and touches nothing else, so
       no DataVersion change is needed. New test saves and Studio's copy of the live save get it the
       same way, and a version 94 server leaves it alone.

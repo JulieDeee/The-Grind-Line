@@ -11,18 +11,23 @@
 --     and only reports the purchase as granted once that save is on the DataStore (ProfileStore's
 --     developer product guide). If the player leaves first, Roblox sends the receipt again on
 --     their next visit.
--- This is the only script that sets MarketplaceService.ProcessReceipt.
+-- This is the only script that sets MarketplaceService.ProcessReceipt: the game's shared receipt
+-- handler. Since 2026-12-20 it routes each receipt by its product: a wallpaper first, then an icon
+-- pack (IconPackService, Julie's decision 9), else it answers as for an unknown product. Each grant
+-- runs in its own PlayerDataService.update and is confirmed against its own table's Receipts.
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local IconPacks = require(ReplicatedStorage.Shared.Config.IconPacks)
 local Wallpapers = require(ReplicatedStorage.Shared.Config.Wallpapers)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
 local WallpaperSave = require(script.Parent.Parent.Data.WallpaperSave)
 local EconomyService = require(script.Parent.EconomyService)
+local IconPackService = require(script.Parent.IconPackService)
 local MetricsService = require(script.Parent.MetricsService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
 
@@ -139,13 +144,46 @@ function WallpaperService.buy(player: Player, id: unknown): Result
 	return { ok = true }
 end
 
--- Roblox's receipt for a developer product (only wallpapers are sold for Robux).
+-- What a receipt is for: the item, its table's save rules, and what the player is told.
+type Sale = {
+	item: WallpaperSave.WallpaperLike,
+	saver: WallpaperSave.Saver,
+	tell: (player: Player) -> (),
+}
+
+-- Routes a product: a wallpaper first, then an icon pack, else nil (an unknown product).
+local function saleFor(productId: unknown): Sale?
+	local w = Wallpapers.forProduct(productId)
+	if w then
+		return {
+			item = w,
+			saver = WallpaperSave,
+			tell = function(player: Player)
+				send(player, `{w.name} is yours. It's on your phone now.`)
+			end,
+		}
+	end
+	local p = IconPacks.forProduct(productId)
+	if p then
+		return {
+			item = p,
+			saver = IconPackService.SAVE,
+			tell = function(player: Player)
+				IconPackService.send(player, `{p.name} is yours. Tap Use to put it on your phone.`)
+			end,
+		}
+	end
+	return nil
+end
+
+-- Roblox's receipt for a developer product (wallpapers and icon packs are sold for Robux).
 local function processReceipt(receipt): Enum.ProductPurchaseDecision
-	local w = Wallpapers.forProduct(receipt.ProductId)
-	if not w then
+	local sale = saleFor(receipt.ProductId)
+	if not sale then
 		warn(`[WallpaperService] a receipt for an unknown product {receipt.ProductId}`)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
+	local item, saver = sale.item, sale.saver
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	if not player then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
@@ -156,16 +194,16 @@ local function processReceipt(receipt): Enum.ProductPurchaseDecision
 	local purchaseId = tostring(receipt.PurchaseId)
 	local granted = false
 	local updated = PlayerDataService.update(player, function(data)
-		granted = WallpaperSave.grant(data, w, purchaseId, os.time())
+		granted = saver.grant(data, item, purchaseId, os.time())
 	end)
 	if not updated then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	if granted then
-		send(player, `{w.name} is yours. It's on your phone now.`)
+		sale.tell(player)
 	end
 	local saved = PlayerDataService.confirmSaved(player, function(savedData)
-		local s = savedData.Wallpapers
+		local s = savedData[saver.TABLE]
 		return type(s) == "table"
 			and type(s.Receipts) == "table"
 			and table.find(s.Receipts, purchaseId) ~= nil

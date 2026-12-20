@@ -12,7 +12,10 @@
 --       id=<text>         the purchase id (the same id again resends it, for the same player and
 --                         product it was first sent for: G2b, G3a)
 --       wallpaper=<id>    a wallpaper by its id
---       product=<number>  a developer product by number (one that isn't a wallpaper: G2d)
+--       pack=<id>         an icon pack by its id (2026-12-20; a Robux pack once its developer
+--                         product is listed in Config/IconPacks)
+--       product=<number>  a developer product by number (one that's neither a wallpaper nor an
+--                         icon pack: G2d)
 --       user=<number>     the receipt's PlayerId (someone who isn't in the server: G2c)
 --       twice             the same receipt twice at once (G3b)
 --       leave             the player leaves 1 s after it's sent (G4; with StudioSaveFail on, that's
@@ -37,6 +40,7 @@ StudioReceipt.ID_MAX = 40
 export type Spec = {
 	id: string?,
 	wallpaper: string?,
+	pack: string?,
 	product: number?,
 	user: number?,
 	twice: boolean,
@@ -61,6 +65,8 @@ function StudioReceipt.parse(value: unknown): (Spec?, string?)
 				spec.id = rest
 			elseif key == "wallpaper" then
 				spec.wallpaper = rest
+			elseif key == "pack" then
+				spec.pack = rest
 			elseif key == "product" or key == "user" then
 				local n = tonumber(rest)
 				if not n or n ~= math.floor(n) or n <= 0 then
@@ -84,8 +90,11 @@ function StudioReceipt.parse(value: unknown): (Spec?, string?)
 			return nil, `"{word}": unknown`
 		end
 	end
-	if spec.wallpaper and spec.product then
-		return nil, "wallpaper= or product=, not both"
+	local picked = (if spec.wallpaper then 1 else 0)
+		+ (if spec.pack then 1 else 0)
+		+ (if spec.product then 1 else 0)
+	if picked > 1 then
+		return nil, "one of wallpaper=, pack= or product="
 	end
 	return spec, nil
 end

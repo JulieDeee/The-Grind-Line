@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Fitness = require(ReplicatedStorage.Shared.Config.Fitness)
+local IconPacks = require(ReplicatedStorage.Shared.Config.IconPacks)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local Levels = require(ReplicatedStorage.Shared.Config.Levels)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
@@ -24,6 +25,7 @@ local CareerService = require(script.Parent.CareerService)
 local ContactService = require(script.Parent.ContactService)
 local EconomyService = require(script.Parent.EconomyService)
 local EventService = require(script.Parent.EventService)
+local IconPackService = require(script.Parent.IconPackService)
 local InventoryService = require(script.Parent.InventoryService)
 local JobService = require(script.Parent.JobService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
@@ -67,7 +69,8 @@ local function sendReceipt(value: unknown)
 		return
 	end
 	local target = Players:GetPlayerByUserId(userId)
-	local product: number?, name = spec.product, "not a wallpaper"
+	local product: number?, name = spec.product, "neither a wallpaper nor an icon pack"
+	local spent = Wallpapers.ROBUX_PRICE
 	if spec.wallpaper then
 		local w = Wallpapers.get(spec.wallpaper)
 		if not w or not w.productId then
@@ -75,11 +78,24 @@ local function sendReceipt(value: unknown)
 			return
 		end
 		product, name = w.productId, w.name
+	elseif spec.pack then
+		local p = IconPacks.get(spec.pack)
+		if not p or p.kind ~= "Robux" then
+			warn(`[StudioReceipt] "{spec.pack}" isn't a Robux icon pack`)
+			return
+		elseif not p.productId then
+			warn(`[StudioReceipt] {p.name} has no developer product yet (Config/IconPacks)`)
+			return
+		end
+		product, name, spent = p.productId, p.name, p.price
 	elseif product or earlier then
 		product = product or (earlier :: any).product
 		local w = Wallpapers.forProduct(product :: number)
+		local p = IconPacks.forProduct(product :: number)
 		if w then
 			name = w.name
+		elseif p then
+			name, spent = p.name, p.price
 		end
 	else
 		local data = if target then PlayerDataService.get(target) else nil
@@ -103,7 +119,7 @@ local function sendReceipt(value: unknown)
 		PlayerId = userId,
 		ProductId = product,
 		PurchaseId = id,
-		CurrencySpent = Wallpapers.ROBUX_PRICE,
+		CurrencySpent = spent,
 		CurrencyType = Enum.CurrencyType.Robux,
 		PlaceIdWherePurchased = game.PlaceId,
 	}
@@ -153,7 +169,8 @@ local function receiptsOnLeaving(player: Player)
 	end
 	local data = PlayerDataService.get(player)
 	for id in waiting do
-		local held = data ~= nil and WallpaperSave.receiptSeen(data, id)
+		local held = data ~= nil
+			and (WallpaperSave.receiptSeen(data, id) or IconPackService.SAVE.receiptSeen(data, id))
 		print(
 			`[StudioReceipt] {id}: still waiting when {player.Name} left; the save released now {if held
 				then "holds the grant"

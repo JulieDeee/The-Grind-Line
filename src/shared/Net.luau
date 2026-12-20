@@ -90,6 +90,15 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	WallpaperUpdate = "RemoteEvent",
 	-- Client asks once on join: the same.
 	GetWallpapers = "RemoteFunction",
+	-- Phone icon packs (2026-12-20; Config/IconPacks, IconPackService). Client -> server: ("Use",
+	-- id) put an owned or free pack on the phone; ("Buy", id) buy a Cash one, or for a Robux one,
+	-- ask Roblox to show its purchase prompt (the shared receipt handler grants it). Returns { ok,
+	-- message? }.
+	IconPackAction = "RemoteFunction",
+	-- Server -> client: { current = id, owned = { [id] = true }, message? } after every change.
+	IconPackUpdate = "RemoteEvent",
+	-- Client asks once on join: the same.
+	GetIconPacks = "RemoteFunction",
 	-- Server -> client: community events (Milestone 5A, EventService). ({ EventView }) each event's
 	-- phase and times plus this player's own part in it; sent on each change. ("Reminder", eventId)
 	-- before one starts; ("Reward", { eventId, fitnessXp, playerXp, level, leveledUp }) after a
