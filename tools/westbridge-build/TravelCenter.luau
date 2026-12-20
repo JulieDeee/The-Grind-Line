@@ -836,6 +836,9 @@ function TC.store()
 		glazing(wn, FN, x - 0.8, x + 0.8, 8.8, 10.8, 0, FROST)
 	end
 	glassDoors(wn, FS, ENTRY[1], ENTRY[2], ENTRY[3], ENTRY[4])
+	-- Wave A (Level 11): the store sweep's entrance, just inside the front doors, facing out (the
+	-- WorkEntrance tag Gameplay's route guide leads to first; an empty model, nothing visible)
+	WB.workEntrance(wn, V((ENTRY[1] + ENTRY[2]) / 2, FLOOR, PORCH_Z - 0.5), V(0, 0, 1), "Westbridge Travel Center", "front doors")
 	glassDoors(wn, FW, DRIVERS[1], DRIVERS[2], DRIVERS[3])
 	door(wn, true, BACKDOOR[1], BACKDOOR[2], b.z0 + 0.5, FLOOR, BACKDOOR[3], { color = rgb(92, 100, 94), finish = Build.Finish.Metal }, "BackDoor")
 	local staff = R(wn, "StaffSign", BACKDOOR[2] + 0.4, b.z0 - 0.05, BACKDOOR[2] + 2.4, b.z0, 6.0, 7.0, { color = rgb(250, 250, 246) })
