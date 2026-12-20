@@ -711,6 +711,18 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Westbridge homes: Julie's decisions on request H, and a scale review before copying (2026-12-20, given to Residential directly).**
+- H1 to H3 are approved with refinements: see [APPROVAL_REQUEST_2026-12-19.md](APPROVAL_REQUEST_2026-12-19.md), section H.
+- **The order (Residential):**
+  1. the scale and accessibility review on the first build;
+  2. the exterior refinements;
+  3. a connected row of townhomes 1–4, shown to her before the other 12 are copied;
+  4. a revised floor plan, if 19 × 32 doesn't move comfortably.
+- **Who else:**
+  - World makes the lighter flowers, shared by every district.
+  - Interior Design plans the blinds, the patio furniture and the furniture places.
+- The small homes still wait for B1 and B2.
+
 **Julie's priority (2026-12-20): expand the playable Level 11 and Level 12 jobs, with playable checkpoints as development proceeds.**
 - **Her words:** "Today's primary development priority is expanding the playable Level 11 and Level 12 job inventories so I can continue playtesting while development proceeds." "Do not wait until the entire Level 11–12 inventory is complete before providing playable checkpoints."
 - **Also confirmed by her:** "The Wallet rename has been verified throughout the game and is complete."

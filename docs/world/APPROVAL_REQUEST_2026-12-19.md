@@ -9,7 +9,7 @@ One request, as Julie asked, covering:
 - **G.** when T&L fixes the two small driving faults from the 2-player run (added 2026-12-19, late);
 - **H.** the first Westbridge townhome's planting (Residential, added 2026-12-19, late).
 
-**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F, G and H.
+**Decided since (Julie, 2026-12-19, late):** A2, A3 and D. She approved all seven customer profiles, including Ms. Tran as parks supervisor. **Still for her:** A1, A4, B, C, E, F and G. (H was decided on 2026-12-20; see section H.)
 
 **Added (2026-12-19, late): the Level 11 playtest decisions L1–L11** and two questions about her save, in [LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md](LEVEL_11_PLAYTEST_RESPONSE_2026-12-19.md). A1 and A4 there open the expansion's Wave B. **Decided the same night:** all approved, L5 as the staff entrance; icon packs at 20 Robux and the Robux wallpapers at 10 Robux are added.
 
@@ -178,6 +178,21 @@ Your 2-player test passed 7 of 8 rows, with both saves unchanged. It found two s
 **Recommendation:** fix both after the driving fix is published. T&L fixes them now with a test each, and keeps them out of Studio until after publication, so the release isn't delayed. **The other option:** put them in this release, with a short recheck first.
 
 ## H. The first Westbridge townhome's planting (Residential, 2026-12-19, late)
+
+**Decided by Julie (2026-12-20). She gave this to Residential directly, and Residential relayed it to Executive Development.**
+- **H1, option A:** keep all four window boxes, with lighter alyssum, phlox and catmint at about 1,500 triangles each. They're shown side by side with today's before any swap, and shared with World for every district. Not reduced or made sparse.
+- **H2 and H3: approved.**
+  - The dogwood is out of the front garden, with larger ornamental trees in the courtyard, clear of walks and entrances.
+  - The spaced apartment beds are approved and both trees stay. The lighter boxwood goes in when it's available, and the lighter grass is approved.
+- **Refinements:**
+  - **Apartments:** longer natural borders, a subtle roof cap, and window blinds.
+  - **Townhomes:** a stronger cornice, deeper sills and brick detail, and eight brick-and-door pairs.
+  - **The townhome backs:** a light by the back door, a glazed back door, a larger terrace, and privacy dividers.
+  - **A connected row is shown to her before all 16 are completed.**
+- **New: a scale and accessibility review before any copying.**
+  - Targets: doorways 3–3.5 clear, entrances about 4 × 7–8, halls about 4, stairs 4–5.
+  - It's tested with several avatar sizes.
+  - A revised floor plan if 19 × 32 can't give comfortable movement.
 
 **What's built in Studio (not published):** the first townhome (19 × 32, with the en-suite) and Apartments A (five flats). Both passed the walking and performance checks. Pictures in `captures/residential-prototypes/`: the dogwood before and the garden now, the front with its window boxes, and the courtyard beds before and now. Also the front as it is now (`townhome-1-front-window-boxes-now.jpg`, and `-close`) and the back from Market Street (`townhome-1-back-from-market-street.jpg`). The back has no window boxes.
 
