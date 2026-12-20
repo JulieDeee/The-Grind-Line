@@ -1,22 +1,69 @@
 # Icon packs: what to make, and how they work in the game
 
-Julie's decision (2026-12-19, late): icon packs are for sale at **20 Robux** each, and she makes and
-uploads their art. Department 12 (UI/UX & Phone) builds the shop and the switch. This page says what
-a pack is and exactly which files to make.
+Julie's decision (2026-12-19, late): icon packs are sold in the phone, and she makes their art.
+Department 12 (UI/UX & Phone) builds the shop and the switch. This page says what a pack is and
+which files to make.
+
+## The 13 packs and their prices (Julie, 2026-12-20)
+
+Her prices replace the first "20 Robux" for every pack. All 13 are available from Level 1, since
+Shopping opens there.
+
+| Pack | Price |
+|---|---|
+| Sugar Pop | Free |
+| Retro Remix | Free |
+| Wild Terrain | Free |
+| Coastal Escape | $300 game cash |
+| Botanical Bliss | $300 game cash |
+| Street Edition | $400 game cash |
+| Pixel Overdrive | $500 game cash |
+| Turbo X | $750 game cash |
+| Neon Nights | 10 Robux |
+| Cosmic Dreams | 10 Robux |
+| Midnight Carbon | 10 Robux |
+| Champagne Society | 15 Robux |
+| Royal Prestige | 20 Robux |
+
+- **Free** packs are owned by everyone. **Game cash** packs are bought in the shop the way Cash
+  wallpapers are. **Robux** packs each get a developer product at the price above, made once the art
+  has passed the checks.
+- Robux purchases wait for Julie's purchase-test decision (approval request E).
 
 ## What a pack is
 
 - A full set of the phone's **11 app icons** in one style.
 - It changes the look of the icons only: every app, its unlock level and its badges stay the same.
-- **Bought once, kept for good**, like a Robux wallpaper.
+- **Free, or bought once and kept for good,** like a wallpaper.
 
 ## Where it's sold
 
 - **Shopping › Phone Studio**, in an **Icon packs** section beside Wallpapers.
-- Each pack shows its name, a preview of its icons, and its price as **20** with the Robux icon.
-- Buying goes through Roblox's own purchase window (one developer product per pack).
+- Each pack shows its name, a preview of its icons, and its price: "Free", the cash price, or the
+  Robux price with the Robux icon.
+- A Robux pack is bought through Roblox's own purchase window (one developer product per pack).
   - Purchases wait for Julie's purchase-test decision (approval request E). Until then, nobody taps
     Buy.
+
+## How the 13 packs arrived (2026-12-20)
+
+- **One sheet per pack** in `assets/Icon Packs/`, 1792 × 1344 PNG, named like
+  `neonnights_Grindline.png`.
+- Each sheet is a **4 × 3 grid** of rounded tiles, all 13 in this order:
+  - row 1: Grind Line, Wallet, Maps, Contacts;
+  - row 2: Shopping, Garage, Inventory, Community;
+  - row 3: Skills, a gear (no app has it yet), Home, Messages.
+- **Slicing:** `tools/iconpacks/Slice-IconPacks.ps1` finds each tile from the gaps between them. It
+  crops a square inside the drawn rounded corners and rim, and saves it at 512 × 512 as
+  `assets/Icon Packs/sliced/<Pack>/<Pack>_<App>.png`.
+  - 156 icons in all. The gear is saved as `<Pack>_Settings.png` for a future Settings app. It isn't
+    uploaded until an app uses it.
+  - Neither the sheets nor the sliced icons go into git, as with `wallpapers/`.
+- **Checked (2026-12-20):** every sheet, and the slices at full size where a brand could hide (the
+  cars, Turbo X's tyres and brake parts). There are no words, numbers, logos, badges or faces. The
+  people are plain figures, and the cars have no badges.
+- The sheet layout works too. A future pack can come as a sheet in the same order or as the 11 files
+  below.
 
 ## The files to make for each pack
 
@@ -62,8 +109,8 @@ a pack is and exactly which files to make.
   3. Department 12 adds the pack to the game.
 - **Or**, if Julie uploads them herself on Roblox (Creator Hub › Images), she sends the 11 image IDs
   with their app names. They're checked the same way.
-- **Then the pack's developer product is made at 20 Robux,** in the place switch to The Grind Line
-  (Executive Development gives the window).
+- **Then a Robux pack's developer product is made at its price,** in the place switch to The Grind
+  Line (Executive Development gives the window).
 
 ## How a player uses one
 
@@ -77,6 +124,10 @@ a pack is and exactly which files to make.
 - **Which pack is in use, and which are owned,** is saved with the player's phone settings, the way
   wallpapers are. It's new saved data, so Gameplay reviews it first (Julie's approved rule). It's kept
   in the save, never as a Player attribute.
+  - The proposed table is `IconPacks = { Current = "", Owned = {}, Receipts = {} }`, the same shape as
+    `Wallpapers`. It's added through Reconcile's defaults, so there's no save-format change. Free
+    packs aren't stored: everyone owns them. Cash and Robux packs go in `Owned`; Robux receipts go in
+    `Receipts`.
 
 ## When it's built
 
