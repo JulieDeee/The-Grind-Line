@@ -715,7 +715,7 @@ the office windows (they're architecture).
 - **Her table, verbatim:** Holo Wave, Robux, 10 · Comic Rush, Free · Emerald Empire, Robux, 20 · Arctic Frost, game cash, $400 · Matcha Mood, Free · Heavy Duty, game cash, $500 · Heritage Club, Robux, 15 · Sunset Boulevard, game cash, $300 · Moonlight Club, Robux, 10 · Blueprint, game cash, $500. The same as her first list in [ICON_PACKS.md](../gameplay/ICON_PACKS.md).
 - **Next (UI/UX & Phone):** upload the 110 icons (11 a pack, no gears) in a Studio turn, then the 10 packs in Config/IconPacks with tests. The free and cash packs work once the shop screen exists; the 4 Robux packs show "coming soon".
 - **Not yet approved:** creating developer products for the 4 new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire). Her approval of the first five named them as products to create; these wait for the same.
-- **The first five products:** Julie asked why the departments couldn't make them. UI/UX & Phone can, from a second Studio window with The Grind Line open, off sale, if she opens it; otherwise she makes them in Creator Hub.
+- **The first five products:** UI/UX & Phone could make them from a second Studio window. Julie chose to wait until she knows which experience is published; it's on section 12's pre-launch checklist.
 
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
 - **Her report, verbatim:** [PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md). She reached Level 11, then Level 12 MAX, through play.
@@ -2101,6 +2101,21 @@ or confirmed by Executive Development before the public launch:
   docs: the game's eligibility, how long it must be live, Community Standards, and whether
   first-day joins carry the referrer. **The referral campaign stays switched off until the system
   is eligible and working** (Julie, 2026-12-19). Executive Development and Marketing & Monetization.
+- [ ] **Choose the experience to publish (The Grind Line or Grind Line Test), then make the Robux
+  developer products in it** (Julie, 2026-12-20: "ok can you put this on the list to do before we
+  publish. becasue i dont know if The Grind line or Grind line test will be the main one"). A
+  developer product belongs to one experience and can't be deleted, only taken off sale, and Studio
+  must have that experience open to create one. Then the ids go into the game, then purchase
+  testing; `IconPacks.ROBUX_ON_SALE` goes on only after Julie approves that testing. UI/UX & Phone.
+  - **Icon packs:** the five approved products: Neon Nights, Cosmic Dreams and Midnight Carbon at 10
+    Robux, Rose Gold Society at 15, Royal Prestige at 20 ([ICON_PACKS.md](../gameplay/ICON_PACKS.md)).
+    The four new Robux packs (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire) join them only
+    if Julie approves creating their products.
+  - **Wallpapers:** the 27 Robux wallpaper products already exist in The Grind Line, at 10 Robux and
+    on sale ([WALLPAPER_PROMPTS.md](../gameplay/WALLPAPER_PROMPTS.md)). If Grind Line Test becomes
+    the published one, all 27 are made again there, with new ids in Config/Wallpapers, and the old
+    ones are taken off sale.
+  - Until then the Robux icon packs show "coming soon" (ca5c1e9), so testing is unaffected.
 
 **Proposed additions (Marketing & Monetization, 2026-12-19; for Julie's confirmation):**
 - [ ] **Who can see the game: Julie chooses the route by January 22.**
