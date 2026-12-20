@@ -27,7 +27,8 @@ agreed to the new phone design."**
   - **Icon packs, her prices (2026-12-20)**, replacing "20 robux". All 13 are available from Level 1. Her art is in assets/Icon Packs/, one 4 × 3 sheet per pack.
     - Free: Sugar Pop, Retro Remix, Wild Terrain.
     - Game cash: Coastal Escape $300, Botanical Bliss $300, Street Edition $400, Pixel Overdrive $500, Turbo X $750.
-    - Robux: Neon Nights 10, Cosmic Dreams 10, Midnight Carbon 10, Champagne Society 15, Royal Prestige 20.
+    - Robux: Neon Nights 10, Cosmic Dreams 10, Midnight Carbon 10, Rose Gold Society 15, Royal Prestige 20.
+    - Julie renamed Champagne Society to **Rose Gold Society** on 2026-12-20, keeping its artwork and its price of 15 Robux, because Roblox's text filter hides the word "Champagne".
   - **Decided (2026-12-20): the Robux wallpapers go to 10 Robux** ("Change to 10"), all 27 of them, in UI/UX & Phone's window (slot 11).
 - Her answer to question 2: "there is no one else playing but myself". Her save is the one suspect
   left for Mrs. Bennett's silence. Question 1, the Messages check, is still open.

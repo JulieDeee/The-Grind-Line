@@ -756,7 +756,12 @@ the office windows (they're architecture).
   - The icon packs add 1–1.5.
 - **A second phone session** is proposed for the Level 11–30 support in Garage, Skills, Home and Messages, each in its own file. Maps, the call card, Contacts and Inventory live inside PhoneController, so they stay with the main session.
 - **The icon uploads (12a) are done.** Julie fixed the folder setting. All 13 packs are up: 143 icons, every one approved by moderation; the gears weren't uploaded. The ids are in docs/gameplay/ICON_PACKS.md.
-- **For Julie:** Roblox's filter hides the word "Champagne" in "Champagne Society"; the pictures passed. The recommended new name is "Rose Gold Society".
+- **Decided by Julie (2026-12-20):**
+  - Champagne Society becomes **Rose Gold Society**, with the same artwork and 15 Robux. Roblox's filter hid "Champagne".
+  - The 143 icons are correct. The 13 settings gears stay in the creative library for later; nothing more is uploaded.
+  - The second phone session is approved and started (local_3bbbcffe-0086-440b-a295-db608d52e424) for Garage, Skills, Home and Messages.
+  - Her rules for both phone sessions: the same design standards; shared data coordinated; no conflicting edits to shared phone files; no unapproved prices, unlock levels or mechanics; built with Level 60 in mind, with Levels 1–30 working first; isolated saves for testing; Studio and integration through Executive Development.
+  - **No more session-count estimates.** Tested features come to her as they're ready.
 
 **Westbridge homes: Julie's decisions on request H, and a scale review before copying (2026-12-20, given to Residential directly).**
 - H1 to H3 are approved with refinements: see [APPROVAL_REQUEST_2026-12-19.md](APPROVAL_REQUEST_2026-12-19.md), section H.
