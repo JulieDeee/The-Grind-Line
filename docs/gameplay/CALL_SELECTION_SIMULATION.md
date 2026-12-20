@@ -99,16 +99,19 @@ In the 1,000-call profiles, that's **40–48%**.
 
 Mr. Hayes rang, so Mrs. Bennett was known before him. The one exception would be a save that met them in an earlier version with another order.
 
-**So the likely cause is in the live server:** for the whole session, her two jobs weren't "available" to CallService. That means one of:
-- `JobService.siteFor` gave no site;
-- `JobService.isFree` said the Town Hall property was taken (a reservation never released, or another site holding the same property);
-- the published place differs from Studio's.
+**Gameplay checked her calls in Studio** (read-only Play at Level 11; [LEVEL_11_CALL_VARIETY.md](LEVEL_11_CALL_VARIETY.md) section 9, main 5c5b9ae). They work:
+- **Introduced:** 35 offers, both of hers among them, both sites free. On a single pick she's the second most likely caller (14.9%, after Mr. Collins's 25.2%).
+- **After 39 real calls, all declined:** she rang twice (her lawn both times), and her offers and sites were unchanged.
+- **After a job for her** (her lawn, then her documents run): unchanged.
+- **`JobService.isFree` can't hold her back for a player on their own.** Only a player holds a property, and the holder counts as free for itself (`JobService.luau` 2474; QA checked that version 94's is the same).
 
-Gameplay's read-only Studio check found a site for every Westbridge job, which rules out a missing site in Studio's place, but not the other two.
+**So two suspects are left:**
+- **Her save:** one that met some of Westbridge's customers in an earlier version, in another order, so Mrs. Bennett may never have been introduced. In version 94's code alone, Mr. Hayes couldn't have come without her. The Messages check below settles it.
+- **Another player on her server,** holding Town Hall's properties.
 
-**For Gameplay:** check whether Mrs. Bennett's two jobs can be offered after other calls have rung and been declined, in a Play session with her introduced. The simulator can't show this: its job sites are stand-ins.
-
-**For Julie, on her phone now:** in Messages, is Mr. Collins's introduction of Mrs. Bennett there ("Mrs. Bennett at Town Hall has papers to carry…")? Is Ms. Shah's introduction of Mr. Delgado there? If Mrs. Bennett's is missing, the cause is the introductions after all, not the job sites.
+**For Julie, on her phone now:**
+- In Messages, is Mr. Collins's introduction of Mrs. Bennett there ("Mrs. Bennett at Town Hall has papers to carry…")? Is Ms. Shah's introduction of Mr. Delgado there?
+- Was anyone else on her server during the playtest?
 
 **Still open:** how many of her ~50 calls came after she reached Level 11? Her screenshots show Level 11 throughout (810 to 1,135 XP), so probably most.
 
@@ -232,6 +235,12 @@ CallService never reads where the player is. With the same random numbers, 200 c
 - **If the fix only makes Mrs. Bennett's jobs ring,** today's pick already gives about 42% Westbridge (S1), and 33% played Julie's way (S5).
 - **Julie's 70% (a proposal, not approved) needs the pick itself to change.** Today, the share follows from the number of different jobs on each side.
 - **Gameplay's pick** will be one pure function in Config/Calls, with the session's memory passed in. CallService calls it, so the simulator drives it through CallService as it does today. If it needs anything new from the player's save or the server, the stand-ins in `tools/call-sim/harness.luau` get it first.
+- **Gameplay's first-call proposal (4f):** while a Level 11 player has never finished Mrs. Bennett's documents run, it's the next call once she's introduced. If it's declined or missed, it comes back once after two other calls. Her introduction moves first, 30 seconds after the welcome. The simulator is ready for it:
+  - the save's `Stats.ByJob` is there. A player new to Level 11 has never done a Westbridge job; a settled save has done each one twice, so the rule leaves it alone;
+  - a job finished in a run counts through the real `ContactService.recordJob` and `Stats.ByJob`;
+  - the introductions come from the commit's own `MessageTexts` and `Config/Messages`;
+  - the session's count of rings is to be kept in CallService, as `recentJobs` is, and the simulator runs CallService as it is.
+  - QA will add two checks: the first call after her introduction is her documents run, and after a decline or a miss it comes back once, no more.
 
 ## 3. Requirements for Julie's next phone playtest
 
@@ -240,7 +249,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 **1. Every built Level 11 job can ring (Gameplay, in Studio)**
 - Gameplay calls `JobService.siteFor` for all 8 jobs and rings each one from the dev panel (`CallService.ringJob`). Gameplay's read-only check already found a site for every Westbridge job.
 - The server's Output must have no `… offers <job> but <place> has no <job> site`, `no counter for …` or `no car for …` warning for a Westbridge job.
-- **New:** with Mrs. Bennett introduced, her two jobs are offered (`CallService.offersFor` lists them) after a run of calls rung and declined, and after a job for her. Gameplay finds why they never rang for Julie (section 1.2) and says what it fixed.
+- **Mrs. Bennett:** done in Studio (Gameplay, 5c5b9ae). Her two jobs are offered once she's introduced, after 39 declined calls and after a job for her. What's left is why they never rang for Julie: her save or another player (section 1.2).
 
 **2. The simulator, run on the build's own revision** (`lune run tools/call-sim/run -- --rev <commit>`):
 
@@ -267,7 +276,7 @@ CallService never reads where the player is. With the same random numbers, 200 c
 - Mr. Collins's about Mrs. Bennett ("Mrs. Bennett at Town Hall has papers to carry…");
 - Ms. Shah's about Mr. Delgado ("Precision Auto Spa on Motor Row gives my car its proper clean…").
 
-Whether they're there tells Gameplay where to look (section 1.2).
+Also: was anyone else on your server during that playtest? Both answers tell Gameplay where to look (section 1.2).
 
 **Before you start:**
 - Write down the time you reach Level 11. Only calls after it count. Last time, some of the ~50 calls may have come before Level 11.

@@ -143,9 +143,20 @@ local function save(o)
 	if o.westbridge == "settled" then
 		data.MessageState.Milestones[(L.shared("src/shared/Config/MessageTexts.luau")).WESTBRIDGE_WELCOME.id] = EPOCH
 			- 86400
+		-- settled: every Westbridge job the level reaches done twice, in the contact and in
+		-- Stats.ByJob (a rule that reads finished jobs, such as Gameplay's first-call proposal 4f,
+		-- sees a player who has worked there)
 		for _, id in westbridgeAt(o.level or LEVEL) do
 			data.MessageState.Intros[id] = EPOCH - 86400
-			data.Contacts[id] = { unlocked = true, jobsDone = 2, byJob = {}, metAt = EPOCH - 86400, lastJob = NPCs[id].jobs[1] }
+			local byJob, done = {}, 0
+			for _, jobId in NPCs[id].jobs do
+				if Jobs[jobId] and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
+					byJob[jobId] = 2
+					done += 2
+					data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + 2
+				end
+			end
+			data.Contacts[id] = { unlocked = true, jobsDone = done, byJob = byJob, metAt = EPOCH - 86400, lastJob = NPCs[id].jobs[1] }
 		end
 	end
 	local items = data.Inventory.Items
