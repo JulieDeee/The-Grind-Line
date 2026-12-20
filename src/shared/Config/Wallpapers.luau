@@ -57,7 +57,8 @@ Wallpapers.DEFAULT = "BlueHour"
 -- furniture and tools, about 20 minutes of work for a new player).
 Wallpapers.CASH_PRICE = 300
 -- Robux price of every Robux wallpaper (each developer product is set to this in Creator Hub).
-Wallpapers.ROBUX_PRICE = 5
+-- 10 since 2026-12-20 (Julie: "Change to 10"); it was 5.
+Wallpapers.ROBUX_PRICE = 10
 
 -- The shop's sections, in order.
 Wallpapers.SECTIONS = {

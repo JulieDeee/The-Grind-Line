@@ -38,6 +38,7 @@ local OFF_ROUTE = 8 -- redraw when the player is this far from the trail
 local NUDGE = 3.5 -- studs: when no route is found, how far out the start and end are tried again
 local PIN_HEIGHT = 9
 local LABEL_FADE = 8 -- (Level 11 fix 7) how fast the pin's label fades out over the HUD, and back
+local TAG_TEXT = 15 -- the pin label's text size at the HUD's full scale (shrinks with it on phones)
 -- PathfindingService costs per material (1 = normal): see computeRoute.
 local PATH_COSTS = { Grass = 4, LeafyGrass = 4, Ground = 4, Mud = 4, Asphalt = 2.5 }
 
@@ -171,6 +172,26 @@ local function aim(info: JobInfo?): JobInfo?
 	return info
 end
 
+-- The HUD's ScreenGui (HudController builds it once data has loaded), found once and kept.
+local hudGui: ScreenGui? = nil
+local function findHud(): ScreenGui?
+	if not hudGui or not hudGui.Parent then
+		local playerGui = player:FindFirstChildOfClass("PlayerGui")
+		hudGui = if playerGui then playerGui:FindFirstChild("Hud") :: ScreenGui? else nil
+	end
+	return hudGui
+end
+
+-- (Level 11, Department 12, Gameplay's call 2026-12-20) The pin label's text size: smaller with the
+-- HUD on phones (Hud's UIScale, 0.72 at the smallest: 11 pt), never larger than on desktop. Only the
+-- text changes; the billboard and the label's place and height stay, so fix 7's box stays right.
+local function tagTextSize(): number
+	local gui = findHud()
+	local uiScale = if gui then gui:FindFirstChildOfClass("UIScale") else nil
+	local scale = if uiScale then uiScale.Scale else 1
+	return math.round(TAG_TEXT * math.min(scale, 1))
+end
+
 local function buildGuide(info: JobInfo)
 	clearGuide()
 	local folder = Instance.new("Folder")
@@ -257,7 +278,7 @@ local function buildGuide(info: JobInfo)
 	tag.BackgroundTransparency = 0.15
 	tag.TextColor3 = C.White
 	tag.Font = Theme.Fonts.Bold
-	tag.TextSize = 15
+	tag.TextSize = tagTextSize()
 	tag.Text = ""
 	tag.Parent = billboard
 	local tagCorner = Instance.new("UICorner")
@@ -517,17 +538,12 @@ end
 -- (Level 11 fix 7, Department 12) Whether the pin's label lies over the HUD's left column (cash,
 -- level, bike) or the assignment card. Both are in screen pixels: WorldToScreenPoint and the HUD's
 -- AbsolutePosition leave out the same top-bar inset.
-local hudGui: ScreenGui? = nil
 local function overHud(g: { [string]: any }): boolean
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return false
 	end
-	if not hudGui or not hudGui.Parent then
-		local playerGui = player:FindFirstChildOfClass("PlayerGui")
-		hudGui = if playerGui then playerGui:FindFirstChild("Hud") :: ScreenGui? else nil
-	end
-	local gui = hudGui
+	local gui = findHud()
 	if not gui or not gui.Enabled then
 		return false
 	end
@@ -594,6 +610,11 @@ local function update(dt: number)
 		name = `{name}  ·  {work}`
 	end
 	g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`
+	-- the text follows the HUD's scale, so a rotated or resized screen follows too
+	local textSize = tagTextSize()
+	if g.label.TextSize ~= textSize then
+		g.label.TextSize = textSize
+	end
 	-- (Level 11 fix 7) the label fades while it lies over the HUD; the pin, ring and trail stay
 	local fade = if overHud(g) then 1 else 0
 	if g.labelFade ~= fade then

@@ -982,7 +982,8 @@ function HudController.Start()
 		if fraction >= 1 and step >= #steps then
 			setStatus("Finishing up…")
 		elseif packages then
-			setStatus(`{what}  ·  {hint}`, done)
+			-- what to do next is an instruction, not a hint: it stays in the main line (Gameplay's L8 note)
+			setStatus(`{what}  ·  {hint}  ·  {done}`)
 		elseif canMoveOn then
 			setStatus(`{what}  ·  {done}`, hint)
 		else

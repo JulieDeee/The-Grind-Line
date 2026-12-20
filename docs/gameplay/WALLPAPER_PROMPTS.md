@@ -265,6 +265,48 @@ The products are in The Grind Line's universe (10782431348). Open Cloud only rea
 of the place open in Studio, so making or changing a product needs The Grind Line open there, not
 Grind Line Test.
 
+### Price change to 10 Robux (2026-12-20)
+
+Julie chose 10 Robux for every Robux wallpaper ("Change to 10", 2026-12-20). The earlier sections
+still say 5; that was the price until this change.
+
+- **The products:** all 27 were set to 10 through Open Cloud on 2026-12-20, after Julie allowed it
+  ("go ahead an make the change"). The universe has no other developer products.
+- **Read back the same day:** each one is at 10 Robux and still on sale. Names, descriptions and
+  icons are unchanged.
+- **The game:** `Wallpapers.ROBUX_PRICE = 10`. The shop and the dev receipt both read that value,
+  and the pinned test checks it. Icon pack prices are a separate list and didn't change.
+
+| Wallpaper | Product id | Price | On sale |
+|---|---|---|---|
+| Vinyl Fire | 3745422413 | 10 | yes |
+| Autobahn Blur | 3745422553 | 10 | yes |
+| Punk Patch | 3745422559 | 10 | yes |
+| Amp Stack | 3745422566 | 10 | yes |
+| Drip Tag | 3745422571 | 10 | yes |
+| Splash Galaxy | 3745422743 | 10 | yes |
+| Spray Can Burst | 3745422747 | 10 | yes |
+| Rooftop | 3745422752 | 10 | yes |
+| Electric Riff | 3745422758 | 10 | yes |
+| Mosh Colors | 3745422763 | 10 | yes |
+| Track Day | 3745422895 | 10 | yes |
+| Euro Night Market | 3745422903 | 10 | yes |
+| Chrome Wave | 3745422909 | 10 | yes |
+| Paint Pour | 3745422917 | 10 | yes |
+| Stage Lights | 3745422923 | 10 | yes |
+| Pixel Kingdom | 3747852885 | 10 | yes |
+| Moonlit Forest | 3747852887 | 10 | yes |
+| Hover City | 3747852892 | 10 | yes |
+| Crystal Cave | 3747852894 | 10 | yes |
+| Night Carnival | 3747852899 | 10 | yes |
+| Neon Headphones | 3747852904 | 10 | yes |
+| Cyber City | 3747852990 | 10 | yes |
+| Mountain Road | 3747852996 | 10 | yes |
+| Northern Lights | 3747853005 | 10 | yes |
+| Light Trails | 3747853011 | 10 | yes |
+| Coast Cruiser | 3747853021 | 10 | yes |
+| Cozy Desk | 3747853026 | 10 | yes |
+
 **Left out** (files in `wallpapers/new/held/`):
 
 - **N21 Sneaker Collage:** not uploaded. One sneaker shows a sportswear brand's logo, another

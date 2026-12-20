@@ -10777,7 +10777,7 @@ test("wallpapers: 22 free, 22 cash, 27 Robux, unique ids, pictures, thumbnails a
 			assert(not products[w.productId], `{w.id} shares a product`)
 			products[w.productId] = true
 			eq(Wallpapers.forProduct(w.productId), w, `{w.id} by product`)
-			eq(w.price, 5, `{w.id} costs 5 Robux`)
+			eq(w.price, 10, `{w.id} costs 10 Robux`) -- Julie's choice, 2026-12-20 (was 5)
 		else
 			eq(w.productId, nil, `{w.id} has no product`)
 			eq(w.price, if w.kind == "Free" then 0 else Wallpapers.CASH_PRICE, `{w.id} price`)
@@ -10790,7 +10790,7 @@ test("wallpapers: 22 free, 22 cash, 27 Robux, unique ids, pictures, thumbnails a
 	eq(Wallpapers.get(5), nil, "not a string")
 	eq(Wallpapers.CASH_PRICE, 300, "the user's price")
 	eq(Wallpapers.priceText(Wallpapers.get("PaintSplash")), "$300", "cash price text")
-	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), `{utf8.char(0xE002)} 5`, "Robux price text")
+	eq(Wallpapers.priceText(Wallpapers.get("ChromeWave")), `{utf8.char(0xE002)} 10`, "Robux price text")
 	eq(Wallpapers.priceText(Wallpapers.get("SprayWall")), "Free", "free price text")
 end)
 
@@ -12170,6 +12170,53 @@ do
 		assert(maxWaiting > 9, "the session reaches 9+ at least once")
 	end)
 end
+
+-- The pin label's text follows the HUD's scale (Level 11, Gameplay's call 2026-12-20) ---------
+test("pin label: its text shrinks with the HUD on phones, the rest of the pin stays", function()
+	local fs = require("@lune/fs")
+	local nav = fs.readFile("src/client/Controllers/NavigationController.luau")
+	local hudSrc = fs.readFile("src/client/Controllers/HudController.luau")
+	local full = tonumber(nav:match("local TAG_TEXT = (%d+)"))
+	eq(full, 15, "the label's desktop text size")
+	eq(
+		nav:find("return math.round(TAG_TEXT * math.min(scale, 1))", 1, true) ~= nil,
+		true,
+		"the size is the HUD's scale times 15, never above 15"
+	)
+	-- the HUD's scale on the smallest and largest screens (HudController's rescale)
+	local low, high = hudSrc:match("%* 1%.1, ([%d%.]+), ([%d%.]+)%)")
+	eq(low ~= nil and high ~= nil, true, "the HUD's scale range is found")
+	local function size(scale: number): number
+		return math.round((full :: number) * math.min(scale, 1))
+	end
+	eq(size(tonumber(low) :: number), 11, "the smallest phone (UIScale 0.72): 11 pt")
+	eq(size(1), 15, "at full scale: 15 pt")
+	eq(size(tonumber(high) :: number), 15, "a big screen (UIScale 1.15): still 15 pt")
+	-- buildGuide's pin is unchanged apart from the text size, so fix 7's box (50 px down, 26 tall) holds
+	for _, line in {
+		"billboard.Size = UDim2.fromOffset(220, 90)",
+		"tag.AnchorPoint = Vector2.new(0.5, 0)",
+		"tag.Position = UDim2.fromOffset(110, 50)",
+		"tag.Size = UDim2.fromOffset(0, 26)",
+		"tag.AutomaticSize = Enum.AutomaticSize.X",
+		"tag.TextSize = tagTextSize()",
+	} do
+		eq(nav:find(line, 1, true) ~= nil, true, `buildGuide: {line}`)
+	end
+	eq(nav:find("tag.TextSize = 15", 1, true), nil, "no fixed 15 pt left in buildGuide")
+	-- each frame the size follows the HUD, so a rotated or resized screen follows too
+	eq(
+		nav:find("local textSize = tagTextSize()\n\tif g.label.TextSize ~= textSize then", 1, true) ~= nil,
+		true,
+		"update keeps the text size in step with the HUD"
+	)
+	-- the words stay whole, the distance last
+	eq(
+		nav:find("g.label.Text = `{name}  ·  {Format.distance(flatDistance)}`", 1, true) ~= nil,
+		true,
+		"the label still ends with the distance"
+	)
+end)
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
