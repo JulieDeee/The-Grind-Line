@@ -1,0 +1,131 @@
+# Call-selection simulation: rules at 62c722a
+
+Source: 62c722a (HEAD 62c722a). Level 11. Version 6 window on: true. 1000 calls a profile; 2000 sessions of 50 calls.
+
+## 1. What can ring at Level 11 (a settled save, everyone free)
+
+Customer jobs in Config/NPCs: 112. CallService.offersFor gives 40 offers; QA's reasons below agree with it: yes.
+
+Different jobs that can ring: **19**: 11 Maplewood, 8 Westbridge. CallService picks a job first, each with the same chance (Calls.pickOffer), so Westbridge's share is about 8 in 19 = 42%, before the last-two-jobs rule and the delivery cap.
+
+| Reason | Customer jobs |
+|---|---|
+| below the six-level window | 63 |
+| can ring | 40 |
+| job above the player's level | 9 |
+
+Maplewood jobs that can ring: CenterGardening, FencePainting, GroundsGardening, GroundsMowing, HardwareRoute, HomeCleaning, HouseCleaning, LeafBlowing, MixedRoute, PressureWashing, WindowCleaning.
+
+**Westbridge, job by job:**
+
+| Customer | Job | Level | Can ring? |
+|---|---|---|---|
+| Becker (Harvest Foods) | DryGoodsRun | 12 | job above the player's level |
+| Becker (Harvest Foods) | KitchenSupply | 12 | job above the player's level |
+| Becker (Harvest Foods) | StorefrontWindows | 11 | yes |
+| Bennett (Westbridge Town Hall) | TownHallDocuments | 11 | yes |
+| Bennett (Westbridge Town Hall) | TownHallLawn | 11 | yes |
+| Chen (Star Laundry) | GarmentCollection | 12 | job above the player's level |
+| Dawson (Westbridge Travel Center) | ForecourtWash | 11 | yes |
+| Delgado (Precision Auto Spa) | ExteriorDetail | 11 | yes |
+| Hayes (Junction Freight & Parcel) | ShopParcels | 12 | job above the player's level |
+| Hayes (Junction Freight & Parcel) | WarehouseSweep | 11 | yes |
+| Moretti (The Copper Spoon) | CateringDrop | 12 | job above the player's level |
+| Ortiz (Westbridge Produce) | FrontageLeaves | 11 | yes |
+| Ortiz (Westbridge Produce) | MarketRestock | 12 | job above the player's level |
+| Parker (Lakeside Event Rentals) | EventSetup | 12 | job above the player's level |
+| Sawyer (Sawyer Lumber) | HartwellRestock | 12 | job above the player's level |
+| Sawyer (Sawyer Lumber) | YardCleanup | 11 | yes |
+| Vasquez (Brightwater Linen) | LinenDelivery | 12 | job above the player's level |
+
+**What the bike's cargo changes** (the only equipment CallService reads, through CargoService.bestCapacity):
+
+| Equipment | Cargo units | Jobs that can ring | Excluded for cargo |
+|---|---|---|---|
+| No bike | 0 | 17 | 2 |
+| Bike, nothing fitted | 0 | 17 | 2 |
+| Bike and basket | 2 | 18 | 1 |
+| Bike, basket and panniers | 4 | 19 | 0 |
+
+## 2. 1000 calls a profile
+
+| # | Profile | Westbridge share | Jobs offered (MW + WB) | Customers (WB) | Same job as the call before | Job seen in the 5 calls before | Longest run, same job | Longest run, same customer | Longest stretch with no Westbridge call | Calls an hour |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P1 | Settled at Level 11: bike with basket and panniers, accepts every call | 44% (441 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 19% | 2 | 1 | 8 | 17 |
+| P2 | Settled: no bike (no cargo), accepts every call | 48% (483 of 1000) | 17 (9 + 8) | 23 (7) | 1% | 21% | 2 | 1 | 8 | 17 |
+| P3 | Settled: bike, nothing fitted, plus the Work Pickup (car/van stand-in) | 46% (463 of 1000) | 17 (9 + 8) | 22 (7) | 1% | 21% | 2 | 1 | 10 | 17 |
+| P4 | Settled: bike with the basket only | 47% (466 of 1000) | 18 (10 + 8) | 23 (7) | 0% | 22% | 2 | 1 | 9 | 17 |
+| P5 | Settled: standing in Westbridge at the start | 44% (436 of 1000) | 19 (11 + 8) | 23 (7) | 0% | 17% | 3 | 1 | 11 | 17 |
+| P6 | Settled: declines every Maplewood call | 43% (427 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 20% | 2 | 1 | 8 | 34 |
+| P7 | Settled: mixed answers (70% accept, 20% decline, 10% missed) | 41% (411 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 20% | 2 | 1 | 14 | 22 |
+| P8 | Settled: on the Cleaning course | 44% (438 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 19% | 2 | 1 | 9 | 17 |
+| P9 | Settled: Preferred Work Landscaping | 40% (398 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 24% | 2 | 1 | 12 | 16 |
+| P10 | Just reached Level 11 (Westbridge's introductions start now), accepts every call | 42% (425 of 1000) | 19 (11 + 8) | 23 (7) | 1% | 21% | 3 | 1 | 11 | 17 |
+| P11 | Just reached Level 11, declines every Maplewood call | 41% (413 of 1000) | 19 (11 + 8) | 23 (7) | 0% | 18% | 2 | 1 | 14 | 35 |
+
+**Where the player stands:** with the same random numbers, 200 calls started in Maplewood and 200 started in Westbridge were **identical, call for call**. CallService never reads the player's position; only the ride to each job (timing) changes.
+
+**Westbridge calls by job** (calls in each 1,000-call profile):
+
+| # | ExteriorDetail | ForecourtWash | FrontageLeaves | StorefrontWindows | TownHallDocuments | TownHallLawn | WarehouseSweep | YardCleanup |
+|---|---|---|---|---|---|---|---|---|
+| P1 | 62 | 57 | 58 | 53 | 43 | 57 | 55 | 56 |
+| P2 | 60 | 65 | 49 | 68 | 62 | 56 | 61 | 62 |
+| P3 | 55 | 58 | 51 | 61 | 52 | 63 | 56 | 67 |
+| P4 | 56 | 47 | 56 | 62 | 54 | 84 | 50 | 57 |
+| P5 | 60 | 55 | 48 | 48 | 49 | 51 | 59 | 66 |
+| P6 | 49 | 53 | 50 | 47 | 51 | 57 | 65 | 55 |
+| P7 | 55 | 44 | 48 | 39 | 66 | 50 | 55 | 54 |
+| P8 | 44 | 59 | 47 | 63 | 55 | 47 | 63 | 60 |
+| P9 | 42 | 43 | 75 | 40 | 30 | 85 | 43 | 40 |
+| P10 | 57 | 68 | 57 | 60 | 37 | 48 | 48 | 50 |
+| P11 | 64 | 48 | 43 | 44 | 59 | 47 | 49 | 59 |
+
+**P1, calls by job:** WindowCleaning 67, LeafBlowing 65, ExteriorDetail 62, HouseCleaning 60, FencePainting 58, FrontageLeaves 58, ForecourtWash 57, TownHallLawn 57, YardCleanup 56, WarehouseSweep 55, HomeCleaning 54, StorefrontWindows 53, PressureWashing 52, GroundsMowing 50, GroundsGardening 46, TownHallDocuments 43, CenterGardening 41, MixedRoute 34, HardwareRoute 32.
+
+**Answers:** what each profile accepted.
+
+| # | Accepted | Westbridge share of accepted jobs | Minutes for the calls |
+|---|---|---|---|
+| P1 | 1000 | 44% | 3551 |
+| P2 | 1000 | 48% | 3601 |
+| P3 | 1000 | 46% | 3582 |
+| P4 | 1000 | 47% | 3612 |
+| P5 | 1000 | 44% | 3527 |
+| P6 | 427 | 100% | 1787 |
+| P7 | 722 | 43% | 2696 |
+| P8 | 1000 | 44% | 3552 |
+| P9 | 1000 | 40% | 3670 |
+| P10 | 1000 | 42% | 3528 |
+| P11 | 413 | 100% | 1722 |
+
+**P10, Westbridge introductions:** Ortiz at 3 min, Sawyer at 6 min, Bennett at 9 min, Hayes at 12 min, Delgado at 15 min, Becker at 23 min, Dawson at 32 min.
+
+**P11, Westbridge introductions:** Ortiz at 4 min, Sawyer at 7 min, Bennett at 10 min, Hayes at 13 min, Becker at 16 min, Delgado at 19 min, Dawson at 33 min.
+
+## 3. 2000 sessions of 50 calls, like Julie's
+
+An existing player who has just reached Level 11: every Maplewood customer known, Westbridge's welcome and introductions starting now (the real MessageRules.westbridgeDue, every 60 s), the bike with basket and panniers.
+
+| Session | Westbridge calls of 50 (mean; 10th–90th percentile) | Different Westbridge jobs (mean) | Westbridge calls repeating a job already offered (mean) | A Westbridge job offered 3 or more times | 9 or fewer Westbridge calls | 4 or fewer different Westbridge jobs | No call for Ortiz, Bennett or Delgado | Both: 9 or fewer, and only her 4 jobs | Minutes (mean) |
+|---|---|---|---|---|---|---|---|---|---|
+| S1. Accepts every call | 20.3 (16–24) | 7.5 | 12.7 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 171 |
+| S2. Accepts every call, on the Cleaning course | 20.4 (16–24) | 7.5 | 12.9 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 169 |
+| S3. Accepts every call, Preferred Work Cleaning | 20.4 (16–24) | 7.5 | 12.9 | 99.9% | 0.0% | 0.0% | 0.0% | 0.0% | 169 |
+| S4. Mixed answers | 19.8 (16–24) | 7.5 | 12.3 | 99.7% | 0.0% | 0.0% | 0.0% | 0.0% | 128 |
+| S5. Settled save (everyone met), accepts every call | 22.2 (18–26) | 7.7 | 14.5 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% | 175 |
+| S6. As S1, if Ortiz's leaves, Bennett's two jobs and Delgado's detail had no site | 12.6 (9–16) | 3.9 | 8.8 | 99.5% | 12.0% | 100.0% | 100.0% | 12.0% | 157 |
+
+**Variety and timing in the same sessions** ("built": the Level 11 Westbridge jobs the session lets ring):
+
+| Session | Every built Westbridge job rang | The busiest Westbridge job at most twice the average | First Westbridge call (minutes, mean) | Every Level 11 Westbridge customer met (minutes, mean; sessions where all were) |
+|---|---|---|---|---|
+| S1. Accepts every call | 60.6% | 71.4% | 13 | 31 (100.0%) |
+| S2. Accepts every call, on the Cleaning course | 61.1% | 70.5% | 13 | 30 (100.0%) |
+| S3. Accepts every call, Preferred Work Cleaning | 61.1% | 70.5% | 13 | 30 (100.0%) |
+| S4. Mixed answers | 58.0% | 73.4% | 12 | 31 (100.0%) |
+| S5. Settled save (everyone met), accepts every call | 68.8% | 75.6% | 3 | – (already met) |
+| S6. As S1, if Ortiz's leaves, Bennett's two jobs and Delgado's detail had no site | 89.3% | 95.6% | 20 | 30 (100.0%) |
+
+Julie's session: about 41 Maplewood and 9 Westbridge calls, 4 different Westbridge jobs (Junction's sweep 3, Sawyer's yard 3, Harvest Foods' windows 2, the Travel Center's wash 1), none from Mr. Ortiz, Mrs. Bennett or Mr. Delgado.
+
