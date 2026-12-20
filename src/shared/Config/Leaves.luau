@@ -86,10 +86,20 @@ Leaves.PLACES = {
 -- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
 -- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
 Leaves.BY_JOB = {
-	-- Harvest Foods ④: the side strip between the store and Westbridge Produce: the bike pad, the
-	-- staff walk and the front beds. Piles at the walkway (x -552) and at x -455.
+	-- Harvest Foods ④: the side strip between the store and Westbridge Produce: the bike pad and the
+	-- staff walk. Piles at the walkway (x -552) and at x -455. (2026-12-20, World, from Gameplay's
+	-- timing on version 105: 7 of 132 leaves never cleared) The two planted beds against the office
+	-- and the warehouse (x -537..-521 and -517..-493, z -566..-563.4) are left out: leaves fell on
+	-- their shrubs (up to 2.7 high) and by the office's window sills, inside the beds, where a player
+	-- walking the strip doesn't blow them.
+	-- About 119 leaves now (was 132), none in a bed.
 	HarvestStripLeaves = {
-		areas = { { x = -502, z = -561, w = 100, d = 10, y = 0.8 } },
+		areas = {
+			{ x = -502, z = -559.7, w = 100, d = 7.4, y = 0.8 }, -- the strip in front of the beds
+			{ x = -545, z = -564.7, w = 14, d = 2.6, y = 0.8 }, -- the bike pad's south edge
+			{ x = -519, z = -564.7, w = 4, d = 2.6, y = 0.8 }, -- between the beds
+			{ x = -472, z = -564.7, w = 40, d = 2.6, y = 0.8 }, -- the staff walk's south edge
+		},
 		piles = { { -549, -561 }, { -455, -561 } },
 		minSeconds = 32,
 	},
