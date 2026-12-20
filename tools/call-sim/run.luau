@@ -642,6 +642,422 @@ local PROFILES = {
 	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
 
+--------------------------------------------------------------------------------------------------
+-- (Julie's directive, 2026-12-20, section 7) --variety: the call distribution at Levels 11 and 12,
+-- with and without Preferred Work and courses, by district, customer, job, mechanic and unlock
+-- level, and every eligible job that's never offered. Only this report runs (not sections 1-7).
+if arg("--variety") ~= nil then
+	local VCALLS = tonumber(arg("--calls") or "") or (if QUICK then 500 else 4000)
+	local SKILLS = { "Landscaping", "PropertyMaintenance", "Cleaning", "AutomotiveCare", "AnimalCare", "Logistics" }
+	local vp = {}
+	for _, level in { 11, 12 } do
+		local function add(p)
+			p.level, p.westbridge, p.cargo, p.policy = level, p.westbridge or "settled", p.cargo or 4, p.policy or "accept"
+			table.insert(vp, p)
+		end
+		add({ key = `L{level}`, label = `Level {level}: settled (every customer it reaches met), bike with basket and panniers, accepts every call`, base = true })
+		add({ key = `L{level} no bike`, label = `Level {level}: settled, no bike (no cargo)`, cargo = 0 })
+		if level == 11 then
+			add({ key = "L11 Julie's way", label = "Level 11: just reached it (Westbridge's introductions start now), answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", westbridge = "new", policy = "julie" })
+		end
+		for _, s in SKILLS do
+			add({ key = `L{level} PW {s}`, label = `Level {level}: settled, Preferred Work {s}`, preferred = s, focus = s })
+		end
+		for _, s in SKILLS do
+			if courseFor(s) then
+				add({ key = `L{level} course {s}`, label = `Level {level}: settled, on the {s} course`, course = s, focus = s })
+			end
+		end
+	end
+
+	local function mechanicOf(jobId: string): string
+		local job = Jobs[jobId]
+		return (job and job.like) or jobId
+	end
+	local function offerLevelOf(npcId: string, jobId: string): number
+		local npc, job = NPCs[npcId], Jobs[jobId]
+		return Calls.offerLevel(job.unlockLevel, npc.levelRequired, Districts.districtOf(npc.district) == Districts.HOME and job.starter == true)
+	end
+	local function gives(jobId: string, skill: string): boolean
+		local job = Jobs[jobId]
+		local v = job and job.skills and job.skills[skill]
+		return type(v) == "number" and v > 0
+	end
+	local function pct(a: number, b: number): string
+		return if b > 0 then string.format("%.1f%%", 100 * a / b) else "–"
+	end
+
+	local res = {}
+	for i, p in vp do
+		local o = table.clone(p)
+		o.seed, o.calls = 9000 + i, VCALLS
+		local r = run(o)
+		local e = table.clone(p)
+		e.seed, e.calls, e.westbridge, e.policy = 1, 1, "settled", "accept"
+		local rows = eligibility(run(e).world)
+		local pairCount, jobCount, custCount, mechCount, lvlCount = {}, {}, {}, {}, {}
+		local below, belowPairs = 0, {}
+		for _, c in r.log do
+			if Calls.belowWindow(offerLevelOf(c.npcId, c.jobId), p.level) then
+				below += 1
+				local k = `{name(c.npcId)}: {c.jobId} (Level {offerLevelOf(c.npcId, c.jobId)}, ${Jobs[c.jobId].pay})`
+				belowPairs[k] = (belowPairs[k] or 0) + 1
+			end
+			pairCount[`{c.npcId}|{c.jobId}`] = (pairCount[`{c.npcId}|{c.jobId}`] or 0) + 1
+			jobCount[c.jobId] = (jobCount[c.jobId] or 0) + 1
+			custCount[c.npcId] = (custCount[c.npcId] or 0) + 1
+			local m = mechanicOf(c.jobId)
+			mechCount[m] = (mechCount[m] or 0) + 1
+			local lv = offerLevelOf(c.npcId, c.jobId)
+			lvlCount[lv] = (lvlCount[lv] or 0) + 1
+		end
+		local eligible, never, whyCount = {}, {}, {}
+		for _, row in rows do
+			local why = row.why or "can ring"
+			whyCount[why] = (whyCount[why] or 0) + 1
+			if not row.why then
+				table.insert(eligible, row)
+				if (pairCount[`{row.npcId}|{row.jobId}`] or 0) == 0 then
+					table.insert(never, `{name(row.npcId)}: {row.jobId}`)
+				end
+			end
+		end
+		local focusShare, focusBase = nil, nil
+		if p.focus then
+			local n = 0
+			for _, c in r.log do
+				if gives(c.jobId, p.focus) then
+					n += 1
+				end
+			end
+			focusShare = n / #r.log
+		end
+		res[i] = { below = below, belowPairs = belowPairs, p = p, r = r, s = stats(r.log), rows = rows, eligible = eligible, never = never, whyCount = whyCount, pairCount = pairCount, jobCount = jobCount, custCount = custCount, mechCount = mechCount, lvlCount = lvlCount, focusShare = focusShare, focusBase = focusBase }
+	end
+	local byKey = {}
+	for _, x in res do
+		byKey[x.p.key] = x
+	end
+	-- each focus profile's skill share without the focus, from the same level's base profile
+	for _, x in res do
+		if x.p.focus then
+			local base, n = byKey[`L{x.p.level}`], 0
+			for _, c in base.r.log do
+				if gives(c.jobId, x.p.focus) then
+					n += 1
+				end
+			end
+			x.focusBase = n / #base.r.log
+		end
+	end
+
+	local header = if REV then `rules at {REV}` else "today's rules (working tree)"
+	out(`# Call variety at Levels 11 and 12: {header}`)
+	out()
+	local commit = process.exec("git", { "rev-parse", "--short", REV or "HEAD" })
+	out(`Source: {if REV then REV else "working tree"} (HEAD {string.gsub(commit.stdout, "%s+$", "")}). Version 6 window on: {tostring(Calls.WINDOW)}. {VCALLS} calls a profile, {#vp} profiles: {#vp * VCALLS} calls in all. Julie's directive, 2026-12-20, section 7.`)
+	out()
+	out("**How:** QA's call simulator (tools/call-sim) runs the game's own CallService, Calls, MessageService and configs at this commit on a simulated clock, one player, with fixed seeds. \"Eligible\" is what CallService.offersFor offers on that profile's settled save (QA's reasons agree with it); \"never offered\" is an eligible customer and job that didn't ring once in the profile's calls. The six-level window and Julie's R11p rule are as built.")
+	out()
+
+	-- 1. Each profile
+	out("## 1. Each profile")
+	out()
+	out("| Profile | Westbridge | Maplewood | Jobs offered (of eligible) | Customer–job pairs offered (of eligible) | Eligible, never offered | Same job as the call before | Same customer as the call before | Job seen in the 5 calls before | Busiest customer (share of all calls) | Focus skill's share (without the focus) | From below the window (the fallback) |")
+	out("|---|---|---|---|---|---|---|---|---|---|---|---|")
+	for _, x in res do
+		local s, n = x.s, #x.r.log
+		local eligJobs, offeredJobs = {}, {}
+		for _, row in x.eligible do
+			eligJobs[row.jobId] = true
+			if (x.jobCount[row.jobId] or 0) > 0 then
+				offeredJobs[row.jobId] = true
+			end
+		end
+		local function count(t)
+			local k = 0
+			for _ in t do
+				k += 1
+			end
+			return k
+		end
+		local busiest, bc = "", 0
+		for id, c in x.custCount do
+			if c > bc or (c == bc and id < busiest) then
+				busiest, bc = id, c
+			end
+		end
+		local focus = if x.focusShare then string.format("%s %.0f%% (%.0f%%)", x.p.focus, 100 * x.focusShare, 100 * x.focusBase) else "–"
+		out(`| {x.p.key} | {pct(s.wb, n)} | {pct(n - s.wb, n)} | {count(offeredJobs)} of {count(eligJobs)} | {#x.eligible - #x.never} of {#x.eligible} | {if #x.never == 0 then "none" else table.concat(x.never, ", ")} | {pct(s.sameJobAsLast, n)} | {pct(s.sameCustomerAsLast, n)} | {pct(s.jobInLast5, n)} | {name(busiest)} {pct(bc, n)} | {focus} | {if x.below == 0 then "none" else pct(x.below, n)} |`)
+	end
+	out()
+	for _, x in res do
+		out(`- **{x.p.key}:** {x.p.label}.`)
+	end
+	out()
+
+	-- the base profiles, for the tables below
+	local cols = {}
+	for _, k in { "L11", "L11 Julie's way", "L11 no bike", "L12", "L12 no bike" } do
+		if byKey[k] then
+			table.insert(cols, byKey[k])
+		end
+	end
+	local colHead = {}
+	for _, x in cols do
+		table.insert(colHead, x.p.key)
+	end
+	local function sep(nFixed)
+		return "|" .. string.rep("---|", nFixed + #cols)
+	end
+
+	-- 2. By district and mechanic
+	out("## 2. By district and mechanic (share of all calls)")
+	out()
+	local mechs, mechDistrict = {}, {}
+	for _, x in res do
+		for _, row in x.eligible do
+			local m = mechanicOf(row.jobId)
+			if not mechs[m] then
+				mechs[m] = {}
+			end
+			mechs[m][if row.wb then "Westbridge" else "Maplewood"] = true
+		end
+	end
+	local mechList = sortedKeys(mechs)
+	table.sort(mechList, function(a, b)
+		local da = if mechs[a].Westbridge and not mechs[a].Maplewood then 2 elseif mechs[a].Westbridge then 1 else 0
+		local db = if mechs[b].Westbridge and not mechs[b].Maplewood then 2 elseif mechs[b].Westbridge then 1 else 0
+		return if da ~= db then da < db else a < b
+	end)
+	out(`| Mechanic | Where | {table.concat(colHead, " | ")} |`)
+	out(sep(2))
+	for _, m in mechList do
+		local where = if mechs[m].Westbridge and mechs[m].Maplewood then "both" elseif mechs[m].Westbridge then "Westbridge" else "Maplewood"
+		local cells = {}
+		for _, x in cols do
+			table.insert(cells, pct(x.mechCount[m] or 0, #x.r.log))
+		end
+		out(`| {m} | {where} | {table.concat(cells, " | ")} |`)
+	end
+	local wbCells, mwCells = {}, {}
+	for _, x in cols do
+		table.insert(wbCells, pct(x.s.wb, #x.r.log))
+		table.insert(mwCells, pct(#x.r.log - x.s.wb, #x.r.log))
+	end
+	out(`| **Westbridge, all** | | {table.concat(wbCells, " | ")} |`)
+	out(`| **Maplewood, all** | | {table.concat(mwCells, " | ")} |`)
+	out()
+	out("A mechanic is the job's `like` in Config/Jobs (the work it reuses), or the job itself.")
+	out()
+
+	-- 3. By unlock level
+	out("## 3. By unlock level (the level each customer's job is offered from; share of all calls)")
+	out()
+	local lvls = {}
+	for _, x in res do
+		for lv in x.lvlCount do
+			lvls[lv] = true
+		end
+		for _, row in x.eligible do
+			lvls[offerLevelOf(row.npcId, row.jobId)] = true
+		end
+	end
+	local lvList = {}
+	for lv in lvls do
+		table.insert(lvList, lv)
+	end
+	table.sort(lvList)
+	out(`| Offered from level | {table.concat(colHead, " | ")} |`)
+	out(sep(1))
+	for _, lv in lvList do
+		local cells = {}
+		for _, x in cols do
+			local nElig = 0
+			for _, row in x.eligible do
+				if offerLevelOf(row.npcId, row.jobId) == lv then
+					nElig += 1
+				end
+			end
+			table.insert(cells, if nElig == 0 then "–" else `{pct(x.lvlCount[lv] or 0, #x.r.log)} ({nElig})`)
+		end
+		out(`| {lv} | {table.concat(cells, " | ")} |`)
+	end
+	out()
+	out("In brackets: the customer–job pairs eligible from that level. The six-level window keeps the earlier levels' work.")
+	out()
+
+	-- 4. By customer
+	out("## 4. By customer (share of their district's calls, and against their district's average customer)")
+	out()
+	local custs = {}
+	for _, x in cols do
+		for _, row in x.eligible do
+			custs[row.npcId] = true
+		end
+	end
+	local custList = sortedKeys(custs)
+	table.sort(custList, function(a, b)
+		if isWB(a) ~= isWB(b) then
+			return not isWB(a)
+		end
+		return name(a) < name(b)
+	end)
+	out(`| Customer | District | {table.concat(colHead, " | ")} |`)
+	out(sep(2))
+	for _, id in custList do
+		local cells = {}
+		for _, x in cols do
+			local inD, nD = 0, 0
+			local present = {}
+			for _, row in x.eligible do
+				if isWB(row.npcId) == isWB(id) then
+					present[row.npcId] = true
+				end
+			end
+			for cid in present do
+				nD += 1
+			end
+			for cid, c in x.custCount do
+				if isWB(cid) == isWB(id) then
+					inD += c
+				end
+			end
+			local mine = x.custCount[id] or 0
+			if not present[id] then
+				table.insert(cells, "–")
+			else
+				local share = if inD > 0 then mine / inD else 0
+				table.insert(cells, string.format("%.1f%%, %.2f×", 100 * share, share * nD))
+			end
+		end
+		out(`| {name(id)} | {if isWB(id) then "Westbridge" else "Maplewood"} | {table.concat(cells, " | ")} |`)
+	end
+	out()
+	out("\"–\": not eligible on that profile (level, window or cargo).")
+	out()
+
+	-- 5. By job
+	out("## 5. By customer and job (calls per 1,000)")
+	out()
+	local pairsAll = {}
+	for _, x in res do
+		for _, row in x.eligible do
+			pairsAll[`{row.npcId}|{row.jobId}`] = row
+		end
+	end
+	local pairList = sortedKeys(pairsAll)
+	table.sort(pairList, function(a, b)
+		local ra, rb = pairsAll[a], pairsAll[b]
+		if ra.wb ~= rb.wb then
+			return not ra.wb
+		end
+		if name(ra.npcId) ~= name(rb.npcId) then
+			return name(ra.npcId) < name(rb.npcId)
+		end
+		return ra.jobId < rb.jobId
+	end)
+	out(`| Customer | Job | Mechanic | Offered from level | {table.concat(colHead, " | ")} | Fewest in a focus profile (which) |`)
+	out(sep(5))
+	for _, key in pairList do
+		local row = pairsAll[key]
+		local cells = {}
+		for _, x in cols do
+			local elig = false
+			for _, r2 in x.eligible do
+				if r2.npcId == row.npcId and r2.jobId == row.jobId then
+					elig = true
+					break
+				end
+			end
+			table.insert(cells, if elig then string.format("%.1f", 1000 * (x.pairCount[key] or 0) / #x.r.log) else "–")
+		end
+		local fewest, fewestK = math.huge, ""
+		for _, x in res do
+			if x.p.focus then
+				local elig = false
+				for _, r2 in x.eligible do
+					if r2.npcId == row.npcId and r2.jobId == row.jobId then
+						elig = true
+						break
+					end
+				end
+				if elig then
+					local v = 1000 * (x.pairCount[key] or 0) / #x.r.log
+					if v < fewest then
+						fewest, fewestK = v, x.p.key
+					end
+				end
+			end
+		end
+		out(`| {name(row.npcId)} | {row.jobId} | {mechanicOf(row.jobId)} | {offerLevelOf(row.npcId, row.jobId)} | {table.concat(cells, " | ")} | {if fewest < math.huge then string.format("%.1f (%s)", fewest, fewestK) else "–"} |`)
+	end
+	out()
+
+	-- 6. Not eligible, and why
+	out("## 6. The customer jobs that can't ring, and why (each base profile's settled save)")
+	out()
+	local whys = {}
+	for _, x in cols do
+		for w in x.whyCount do
+			whys[w] = true
+		end
+	end
+	out(`| Reason | {table.concat(colHead, " | ")} |`)
+	out(sep(1))
+	for _, w in sortedKeys(whys) do
+		local cells = {}
+		for _, x in cols do
+			table.insert(cells, tostring(x.whyCount[w] or 0))
+		end
+		out(`| {w} | {table.concat(cells, " | ")} |`)
+	end
+	out()
+	local fb = {}
+	for _, x in res do
+		if x.s.fallback > 0 then
+			table.insert(fb, `{x.p.key} {x.s.fallback}`)
+		end
+	end
+	local pendingRung, allCalls = 0, 0
+	for _, x in res do
+		for _, c in x.r.log do
+			allCalls += 1
+			if Jobs[c.jobId] and Jobs[c.jobId].pending then
+				pendingRung += 1
+			end
+		end
+	end
+	out(`**Pending jobs rung** (Config/Jobs \`pending\`: their pay and XP wait for Julie): {pendingRung} of {allCalls} calls.`)
+	out()
+	out(`**Calls shown with the fallback** (Calls.widen: work from below the window comes back when the window has fewer than {Calls.FALLBACK_MIN_JOBS} different jobs free, or none of the focus skill's work): {if #fb == 0 then "none in any profile" else table.concat(fb, ", ")}.`)
+	out()
+	for _, x in res do
+		if x.below > 0 then
+			local list = {}
+			for k, c in x.belowPairs do
+				table.insert(list, { k = k, c = c })
+			end
+			table.sort(list, function(a, b)
+				return if a.c ~= b.c then a.c > b.c else a.k < b.k
+			end)
+			local parts = {}
+			for _, e in list do
+				table.insert(parts, `{e.k} {pct(e.c, #x.r.log)}`)
+			end
+			out(`- **{x.p.key}, from below the window:** {table.concat(parts, "; ")}.`)
+		end
+	end
+	out()
+
+	local text = table.concat(lines, "\n")
+	print(text)
+	if OUT then
+		fs.writeFile(OUT, text .. "\n")
+	end
+	return
+end
+
 -- what the requirements (section 5) read from the sections before
 local CHECK = {}
 local header = if REV then `rules at {REV}` else "today's rules (working tree)"
