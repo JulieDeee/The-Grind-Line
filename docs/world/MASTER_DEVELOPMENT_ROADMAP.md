@@ -711,6 +711,21 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
+- **Her report, verbatim:** [PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md). She reached Level 11, then Level 12 MAX, through play.
+- **Her points:**
+  - Level 11 calls mostly Maplewood (section 2; the figures match her version 94 report);
+  - Mr. Delgado three times in about 10 minutes, always the same car (3);
+  - Sawyer's litter under a parked vehicle (4);
+  - sign supports across the sign faces, district-wide (5);
+  - pressure washes finish early: establish new-player and experienced-player times before changing anything (6);
+  - truncated text in the job panel on phones, and navigation checks (7);
+  - XP still shown at Level 12 MAX (8);
+  - a full job-system audit with simulations, compared with what she saw (9).
+- **Her rules (11):** causes first; no duplicate jobs, no removing Maplewood, no arbitrary payout changes, nothing harder without evidence; fix the underlying problem everywhere. One response: root causes, systems and files, fixes, validation, verified in Studio versus needs her playtest.
+- **Owners:** Gameplay (2, 3, 6, 7 navigation, 8, 9), QA (9's simulations and every check), World (4, 5 and the sign list), T&L and Executive Development (their own signs), UI/UX & Phone (7's text). In the group notes: playtest-2026-12-20-response-assignments.md.
+- **Known already:** 16 Westbridge jobs are built at Level 11 and 9 at Level 12; the about 180 is her directive's target, mostly planned, not built.
+
 **Job times: Julie's decision (2026-12-20).**
 - **What she found** (version 105): "everyone of the leaf blowing jobs i have finished before the timer in westbridge".
 - **What Gameplay measured** (game time, arrival to reward; gameplay-job-times-2026-12-20.md in the group notes):
