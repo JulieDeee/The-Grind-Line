@@ -77,6 +77,7 @@ type State = {
 	-- (Level 11, L1) this session's calls for Calls.pickCall: the calls rung, newest first (the last
 	-- few), how many have rung, and when (callCount) each assignment was last finished
 	calls: { Calls.Rung },
+	rung: { [string]: number }, -- Calls.familyOf(jobId) -> times it has rung this session
 	callCount: number,
 	finishedAt: { [string]: number },
 	-- (Level 11, L2) the first Level 11 call (Calls.FIRST_CALL): how often it has rung this
@@ -202,8 +203,10 @@ local function ring(
 	end
 	-- (Level 11) every call rung counts, whether it's accepted, declined or missed
 	s.callCount += 1
+	local family = Calls.familyOf(jobId)
+	s.rung[family] = (s.rung[family] or 0) + 1
 	table.insert(s.calls, 1, { jobId = jobId, npcId = npcId })
-	while #s.calls > #Calls.RECENT_CALL_WEIGHTS do
+	while #s.calls > Calls.SESSION_CALLS_KEPT do
 		table.remove(s.calls)
 	end
 	if npcId == Calls.FIRST_CALL.npcId and jobId == Calls.FIRST_CALL.jobId then
@@ -437,6 +440,7 @@ local function offerNext(player: Player, s: State)
 			level = level,
 			recent = s.calls,
 			finished = finished,
+			rung = s.rung,
 			done = function(jobId: string): number
 				return tonumber(byJob[jobId]) or 0
 			end,
@@ -653,6 +657,7 @@ function CallService.Start()
 			offDuty = false,
 			preferred = if Skills.isSkill(saved) then saved else nil,
 			calls = {},
+			rung = {},
 			callCount = 0,
 			finishedAt = {},
 			firstRings = 0,

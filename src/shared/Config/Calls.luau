@@ -373,6 +373,16 @@ Calls.SAME_MECHANIC_WEIGHT = 0.5 -- the last call's kind of work (Calls.mechanic
 Calls.FINISHED_CALLS = 8
 Calls.FINISHED_WEIGHT = 0.25
 Calls.NEVER_DONE_WEIGHT = 2 -- a job the player has never finished (the saved Stats.ByJob)
+-- (2026-12-20, QA's R3 and "3 in 10" with checkpoint 1's 8 live) The session's rotation: a job's
+-- chance (a family together, like the pick's shares) is multiplied by this once for each time it
+-- has rung this session more than the least-rung job on offer, so the jobs that haven't rung yet
+-- come round first and none rings far more than the rest. By job, not by customer and job, so a
+-- job several customers offer keeps its one share.
+Calls.SESSION_RING_WEIGHT = 0.35
+-- No customer more than `most` times in any `calls` calls in a row, while anyone else can call.
+Calls.CUSTOMER_IN_CALLS = { calls = 10, most = 3 }
+-- How many of the session's calls CallService keeps for the pick (the longest of the rules above).
+Calls.SESSION_CALLS_KEPT = math.max(#Calls.RECENT_CALL_WEIGHTS, Calls.CUSTOMER_IN_CALLS.calls - 1)
 -- The customer balance: within a district, no customer above this many times the average
 -- customer's chance (their own offers are scaled down to it).
 Calls.CUSTOMER_MAX = 2
@@ -424,6 +434,7 @@ export type PickContext = {
 	level: number,
 	recent: { Rung }, -- the calls rung this session, newest first (the last 6 are enough)
 	finished: { [string]: number }, -- Calls.key -> calls rung since it was finished this session
+	rung: { [string]: number }?, -- Calls.familyOf(jobId) -> times it has rung this session
 	done: (jobId: string) -> number, -- times the player has ever finished this job (Stats.ByJob)
 	districtOf: (npcId: string) -> string, -- the customer's district (Config/Districts.districtOf)
 	mechanicOf: (jobId: string) -> string, -- the job's kind of work (Calls.mechanic)
@@ -476,6 +487,11 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 		local family = Calls.familyOf(jobId)
 		familySize[family] = (familySize[family] or 0) + 1
 	end
+	-- the rotation counts from the least-rung job on offer, so the chances stay in range
+	local fewest = math.huge
+	for _, offer in list do
+		fewest = math.min(fewest, ctx.rung and ctx.rung[Calls.familyOf(offer.jobId)] or 0)
+	end
 	local last = ctx.recent[1]
 	local weights, soft = {}, {}
 	local total = 0
@@ -487,6 +503,10 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 		local since = ctx.finished[Calls.key(offer.npcId, offer.jobId)]
 		if since and since < Calls.FINISHED_CALLS then
 			w *= Calls.FINISHED_WEIGHT
+		end
+		local times = (ctx.rung and ctx.rung[Calls.familyOf(offer.jobId)] or 0) - fewest
+		if times > 0 then
+			w *= Calls.SESSION_RING_WEIGHT ^ times
 		end
 		if last and ctx.mechanicOf(offer.jobId) == ctx.mechanicOf(last.jobId) then
 			w *= Calls.SAME_MECHANIC_WEIGHT
@@ -504,6 +524,15 @@ function Calls.pickCall(offers: { Offer }, ctx: PickContext): Offer?
 				w *= if n == 1 then 0 else Calls.RECENT_CUSTOMER_WEIGHT
 				break
 			end
+		end
+		local theirs = 0
+		for n = 1, math.min(#ctx.recent, Calls.CUSTOMER_IN_CALLS.calls - 1) do
+			if ctx.recent[n].npcId == offer.npcId then
+				theirs += 1
+			end
+		end
+		if theirs >= Calls.CUSTOMER_IN_CALLS.most then
+			w = 0
 		end
 		weights[i] = w
 		total += w

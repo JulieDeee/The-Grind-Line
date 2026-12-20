@@ -693,3 +693,50 @@ two fixes make the approved rules do what they say. Pay, XP, unlocks and the sav
   cap with the balance, the cap holding where both can't, and the hold. **QA: 18 of 18**
   (bd8d969, `docs/gameplay/call-sim/RESULTS_8C9C71A.md`), with the balance measured in the picks
   themselves: 2.00× at most (4bce8cb: up to 3.96×).
+
+### Checkpoint 1 live: the session's rotation and "3 in 10" (Gameplay, 2026-12-20, branch `gameplay/12m`)
+
+With checkpoint 1's 8 live (Julie's approval, 2026-12-20), QA's simulator showed two of its checks
+failing that passed with today's 8. **R3** (every built Westbridge job rings in a 50-call session,
+and the busiest at most twice the average) fell to 51–88%. **3 in 10** (no customer more than 3
+times in any 10 calls) fell to 82–84%. Each job on its own still rang in at least 93% of sessions;
+all 16 together, in 62%.
+
+- **Why:** the draw is job first, so the 8 went where the jobs are: Mrs. Bennett has 4 of the 16,
+  Mrs. Becker and Mr. Ortiz 3 each. And nothing in a session favoured a job that hadn't rung yet:
+  CallService kept only the last 6 calls.
+- **Two rules, both in `Calls.pickCall`** (pay, XP, unlocks, customers and the save unchanged):
+  - **The session's rotation (`Calls.SESSION_RING_WEIGHT`, 0.35):** a job's chance is multiplied
+    by 0.35 for each time it has rung this session more than the least-rung job on offer.
+    CallService counts each job's rings in the session (a family together, like the draw's
+    shares). The jobs that haven't rung come round first, and none rings far more than the rest.
+    It's by job, not by customer and job: a first try by assignment gave a Maplewood job three
+    customers offer three shares, and over QA's 4,000-call runs the same job came back to back
+    six times as often (0.3% → 1.9%).
+  - **No customer more than 3 times in any 10 calls (`Calls.CUSTOMER_IN_CALLS`):** a customer who
+    has rung 3 times in the last 9 calls waits, unless nobody else can call. CallService keeps the
+    last 9 calls (`Calls.SESSION_CALLS_KEPT`).
+
+| QA's simulator (tools/call-sim) | 12m without the rules | With them |
+|---|---|---|
+| R3, sessions S1, S4, S5 | 84%/88%, 51%/72%, 83%/86% | 98%/100%, 96%/100%, 100%/98% |
+| 3 in 10, S1 and S5 | 84%, 82% | 100%, 100% |
+| R4, the same job twice in a row (worst profile) | 1.7% | 1.0% |
+| R5, every Maplewood job rings | fails (Center Gardening never in P2, P6) | passes |
+| R1, every Westbridge job 20+ times in each 1,000-call profile | fails (3) | fails (9; on main before the 8: 13) |
+| R7, declining Maplewood moves Westbridge's share | +0.0, −4.7 | +0.7, +3.3 (main before the 8: −1.7, +3.3) |
+| R2 and R6, Westbridge within 5 points of 70% in 300 calls | 66–72% | 64–74%: P3 at 193 of 300 |
+| Westbridge's share at 4,000 calls a profile (Level 11) | 69.6% | 70.3% (no bike 70.2%) |
+| The same job as the call before, 4,000 calls (Level 11) | 0.3% | 0.2% |
+| The job seen in the 5 calls before, 4,000 calls | 4.7% | 2.6% |
+| The busiest customer, Mrs. Bennett, share of all calls | 14.4% | 16.4% |
+
+- **R2 and R6 at P3 are sampling.** The split is exact on every pick, so Westbridge's share is 70%
+  by construction; 193 of 300 is 2.3 standard deviations under it, and at 4,000 calls a profile
+  every Level 11 profile without Preferred Work or a course is at 70.2–70.5%.
+- **Mrs. Bennett rises** because the rotation evens out jobs, and she has 4 of the 16: about a
+  quarter of Westbridge's calls is her share by job. Her calls stay spread out (3 in 10 holds),
+  and more customers' Level 11 jobs to come lower it.
+- **Tests:** the rules one at a time (the rotation, by job, from the least-rung job; the 3-in-10
+  wait and its fallback), and the Level 11 session test now runs the rotation as CallService
+  does: all 16 ring in 285 of 300 fifty-call sessions, and each in at least 9 of 10. 373 pass.

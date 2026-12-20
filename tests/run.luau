@@ -1255,6 +1255,38 @@ test("Level 11 (L1, Julie 2026-12-19 late): the call rules, one rule at a time",
 	ctx.done = function()
 		return 1
 	end
+	-- (2026-12-20) the session's rotation: 0.35 for each time a job has rung this session more than
+	-- the least-rung job on offer
+	ctx.rung = { A = 1 }
+	eq(near(share(three, ctx, is("A")), 0.35 / 2.35), true, "rung once this session: 0.35")
+	ctx.rung = { A = 1, B = 1 }
+	eq(near(share(three, ctx, is("C")), 1 / 1.7), true, "the one that hasn't rung comes round first")
+	ctx.rung = { A = 3, B = 3, C = 3 }
+	eq(near(share(three, ctx, is("A")), 1 / 3), true, "all rung as often: even again")
+	ctx.rung = { A = 1 }
+	local shared = { o("A", "a"), o("A", "b"), o("C", "c"), o("D", "d") }
+	eq(near(share(shared, ctx, is("A")), 0.35 / 2.35), true, "by job: two customers' same job, one share")
+	ctx.rung = nil
+	-- no customer more than 3 times in any 10 calls, while anyone else can call
+	ctx.recent = {
+		{ jobId = "X", npcId = "x" },
+		{ jobId = "Y", npcId = "y" },
+		{ jobId = "Q", npcId = "a" },
+		{ jobId = "Z", npcId = "z" },
+		{ jobId = "Q", npcId = "a" },
+		{ jobId = "W", npcId = "w" },
+		{ jobId = "Q", npcId = "a" },
+	}
+	eq(share(three, ctx, is("A")), 0, "three calls in the last 9: not a fourth in 10")
+	eq(Calls.pickCall({ three[1] }, ctx), three[1], "unless nobody else can call")
+	table.insert(ctx.recent, 1, { jobId = "V", npcId = "v" })
+	table.insert(ctx.recent, 1, { jobId = "U", npcId = "u" })
+	table.insert(ctx.recent, 1, { jobId = "T", npcId = "t" })
+	eq(share(three, ctx, is("A")) > 0, true, "once the first of the three is 10 calls back")
+	ctx.recent = {}
+	eq(Calls.SESSION_CALLS_KEPT, 9, "CallService keeps the last 9 calls")
+	local csrc = require("@lune/fs").readFile("src/server/Services/CallService.luau")
+	eq(csrc:find("rung = s.rung,", 1, true) ~= nil, true, "CallService passes the session's rings")
 	-- the customer balance: Mr. Collins with 5 jobs is held to twice the average customer
 	local busy =
 		{ o("J1", "collins"), o("J2", "collins"), o("J3", "collins"), o("J4", "collins"), o("J5", "collins") }
@@ -1394,6 +1426,7 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 		local done: { [string]: number } = {}
 		local recent, finishedAt, count = {}, {}, 0
 		local rung: { [string]: boolean } = {}
+		local rings: { [string]: number } = {} -- the session's rotation, as CallService counts it
 		for _ = 1, calls do
 			local finished = {}
 			for key, at in finishedAt do
@@ -1403,6 +1436,7 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 				level = 11,
 				recent = recent,
 				finished = finished,
+				rung = rings,
 				done = function(jobId)
 					return done[jobId] or 0
 				end,
@@ -1426,9 +1460,11 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 				repeats += 1
 			end
 			table.insert(recent, 1, { jobId = pick.jobId, npcId = pick.npcId })
-			if #recent > 6 then
+			if #recent > Calls.SESSION_CALLS_KEPT then
 				table.remove(recent)
 			end
+			local family = Calls.familyOf(pick.jobId)
+			rings[family] = (rings[family] or 0) + 1
 			local key = Calls.key(pick.npcId, pick.jobId)
 			if wbJobs[key] then
 				westbridge += 1
@@ -1457,9 +1493,10 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 	local wbShare = westbridge / total
 	eq(repeats, 0, "never the same assignment twice in a row")
 	eq(wbShare > 0.67 and wbShare < 0.73, true, `Westbridge {math.floor(wbShare * 1000) / 10}% of calls`)
-	-- (2026-12-20) each Westbridge job rings in 9 of 10 fifty-call sessions. All of them together in
-	-- one session was the check while there were 8 (187 of 300 sessions with 16; it can only fall as
-	-- the inventory grows), so it's printed, and QA's R3 is the one to decide
+	-- (2026-12-20) with checkpoint 1's 8, all 16 together rang in 187 of 300 sessions until the
+	-- session's rotation (Calls.SESSION_RING_WEIGHT, Calls.CUSTOMER_IN_CALLS); now about 285
+	eq(allEight / sessions >= 0.9, true, `all {nWB} ring in a 50-call session: {allEight} of {sessions}`)
+	-- and each on its own, which still holds as the inventory grows
 	for key in wbJobs do
 		local share = (ringsIn[key] or 0) / sessions
 		eq(share >= 0.9, true, `{key} rings in {math.floor(share * 1000) / 10}% of 50-call sessions`)
