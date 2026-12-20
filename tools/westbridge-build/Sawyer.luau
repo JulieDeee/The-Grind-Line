@@ -76,6 +76,9 @@ local PORCH = { x0 = -511, x1 = -497, z0 = -810, z1 = -802.6, beam = 13, gable =
 local INNER = { x0 = -515, x1 = -453, z0 = -853, z1 = -811 } -- inside the outer walls
 local BACKROOMS = -848 -- the office, staff room and WCs: z -853..-848
 local LIGHTS = 0 -- lights added (the budget is 16)
+-- (Decision 3, 2026-12-20) the showroom's and warehouse's 8 ceiling lights, set like Junction's
+-- high-bays (2.2, range 60, 120°) so the store isn't dark inside; the fixture by the counter a little lower
+local INSIDE_LIGHT = { brightness = 2.2, counter = 2.0, range = 60, angle = 120 }
 
 local BRAND = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 local CREAM_T = rgb(242, 232, 208)
@@ -1377,10 +1380,13 @@ function SW.showroom()
 	board(pc, "Header", INNER.x0 + 0.3, -821.4, INNER.x0 + 0.4, -811.8, 8.6, 10.0, OCHRE, { "E" }, "BATH & PLUMBING", SLATE_T, 40)
 
 	-- the contractor service counter: two terminals, the order board, the hatch to the pickup cage,
-	-- coffee for the trade; the sign above
-	local cs = counter(m, "ContractorCounter", -485.6, -484.2, -846, -830)
+	-- coffee for the trade; the sign above. (Decision 3, Julie 2026-12-20) It ends at z -835, 5 shorter
+	-- than it was built (-830), so a player walks between the showroom and the warehouse doorway
+	-- (z -833.5..-829.5): 4.0 clear at the doorway, where 1.6 was left at the counter's end. The second
+	-- terminal moved 1.8 north with it.
+	local cs = counter(m, "ContractorCounter", -485.6, -484.2, -846, -835)
 	station(cs, "ContractorDesk", 1, "Showroom")
-	for _, z in { -842.5, -834.5 } do terminal(cs, -484.9, z, 1) end
+	for _, z in { -842.5, -836.3 } do terminal(cs, -484.9, z, 1) end
 	WB.rect(cs, "Printer", -485.4, -838.8, -484.4, -837.4, FLOOR + 3.7, FLOOR + 4.4, { color = rgb(214, 214, 210) })
 	WB.rect(cs, "HatchShelf", SPLIT - 0.6, -844, SPLIT + 0.6, -838, 3.2, 3.4, BOARD)
 	-- the order board: a framed whiteboard above the terminals (clear of them from the counter) and
@@ -1392,7 +1398,7 @@ function SW.showroom()
 	board(cs, "Sign", SPLIT - 0.62, -846, SPLIT - 0.52, -830, 10.4, 12.6, SLATE, { "W" }, "CONTRACTOR SERVICES", OCHRE_T, 40)
 	WB.rect(cs, "CoffeeTable", -490.8, -847.4, -487.8, -846.2, FLOOR, FLOOR + 3.0, BOARD)
 	WB.rect(cs, "CoffeeMachine", -490.2, -847.3, -488.8, -846.5, FLOOR + 3.0, FLOOR + 4.6, DARK)
-	servicePoint(m, -491, -846, -485.7, -830, "ContractorDesk")
+	servicePoint(m, -491, -846, -485.7, -835, "ContractorDesk")
 	-- the equipment rental counter, the rental tool wall behind it, the equipment on show in front
 	local rc = counter(m, "RentalCounter", -485.6, -484.2, -821.6, -813)
 	station(rc, "RentalCounter", 1, "Showroom")
@@ -1418,11 +1424,14 @@ function SW.showroom()
 		WB.rect(co, "LanePost", x + 0.55, -819.95, x + 0.65, -819.75, FLOOR + 3.7, 8.6, DARK)
 	end
 	servicePoint(m, -500.5, -821, -493.5, -813, "Checkout")
-	-- the lights: linear fixtures on the tie beams (the showroom's five lights)
+	-- the lights: linear fixtures on the tie beams (the showroom's five lights). (Decision 3, Julie
+	-- 2026-12-20: "increase the lighting inside of sawyers as it is very dark in there") Brighter and
+	-- wider, set like Junction's high-bays, with no light added (were 1.3, or 1.1 by the counter, range 30, 80°)
 	local lt = WB.model(m, "Lights")
 	for i, p in { { -509, -841 }, { -509, -821 }, { -499.5, -841 }, { -499.5, -821 }, { -490.5, -831 } } do
 		local f = WB.rect(lt, "Fixture", p[1] - 0.3, p[2] - 3, p[1] + 0.3, p[2] + 3, 17.0, 17.4, NEON)
-		lamp(f, Enum.NormalId.Bottom, i == 5 and 1.1 or 1.3, 30)
+		local l = lamp(f, Enum.NormalId.Bottom, i == 5 and INSIDE_LIGHT.counter or INSIDE_LIGHT.brightness, INSIDE_LIGHT.range)
+		l.Angle = INSIDE_LIGHT.angle
 	end
 	return m
 end
@@ -1560,10 +1569,11 @@ function SW.warehouse()
 	end
 	for z = -831.3, -819.0, 1.0 do WB.rect(wk, "Zebra", -467.4, z - 0.25, SX0 - 0.8, z + 0.25, FLOOR + 0.02, FLOOR + 0.03, PAINT) end
 	for x = -477.0, -468.0, 1.0 do WB.rect(wk, "Zebra", x - 0.25, -831.6, x + 0.25, -829.8, FLOOR + 0.02, FLOOR + 0.03, PAINT) end
-	-- the warehouse's high-bay lights (3)
+	-- the warehouse's high-bay lights (3), brighter and wider since Decision 3 (were 1.3, range 30, 80°)
 	for _, p in { { -470, -846 }, { -470, -830 }, { -460, -821 } } do
 		local f = WB.rect(m, "HighBay", p[1] - 1, p[2] - 1, p[1] + 1, p[2] + 1, 18.0, 18.4, NEON)
-		lamp(f, Enum.NormalId.Bottom, 1.3, 30)
+		local l = lamp(f, Enum.NormalId.Bottom, INSIDE_LIGHT.brightness, INSIDE_LIGHT.range)
+		l.Angle = INSIDE_LIGHT.angle
 	end
 	servicePoint(m, STORE.x1 - 14, WELL.z0 + 1, STORE.x1 - 1, WELL.z1 - 1, "Receiving")
 	return m
