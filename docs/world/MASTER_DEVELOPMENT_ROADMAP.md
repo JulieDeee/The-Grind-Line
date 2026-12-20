@@ -746,8 +746,17 @@ the office windows (they're architecture).
 - **Her words:** "we have already approved the new phone look what is left to approve to get it fixed?"
 - **Taken as approving every open redesign decision:** 6, 11 (option A), 12, 13 and 14. Where a decision has a sub-choice, UI/UX & Phone uses its own recommendation and reports it. The IconPacks save field stays a separate decision, because it changes the save.
 - **The order:** after the icon uploads, finish step 1 (with call history), then step 2 (the home screen and icons, the first step she sees), then steps 3–5. Each step is built whole on disk and goes into Studio in one turn, not piece by piece.
-- **The remaining size,** from the 2026-12-19 plan: about 5.5–7.5 UI/UX & Phone sessions to step 2, and about 14–19 for the whole redesign with device tests. UI/UX & Phone is confirming both.
-- Julie also fixed Studio's icon upload folder setting.
+- **The remaining size, confirmed by UI/UX & Phone (2026-12-20):**
+  - about 5–6 sessions until step 2 is in her hands (the rest of step 1, about 2, then step 2, 3–4);
+  - about 14–18 for the whole redesign:
+    - step 3: 4.25–5.25;
+    - steps 4 and 5: 1–1.5 each;
+    - device tests: 1.5–2;
+    - integration: 1.5–2.
+  - The icon packs add 1–1.5.
+- **A second phone session** is proposed for the Level 11–30 support in Garage, Skills, Home and Messages, each in its own file. Maps, the call card, Contacts and Inventory live inside PhoneController, so they stay with the main session.
+- **The icon uploads (12a) are done.** Julie fixed the folder setting. All 13 packs are up: 143 icons, every one approved by moderation; the gears weren't uploaded. The ids are in docs/gameplay/ICON_PACKS.md.
+- **For Julie:** Roblox's filter hides the word "Champagne" in "Champagne Society"; the pictures passed. The recommended new name is "Rose Gold Society".
 
 **Westbridge homes: Julie's decisions on request H, and a scale review before copying (2026-12-20, given to Residential directly).**
 - H1 to H3 are approved with refinements: see [APPROVAL_REQUEST_2026-12-19.md](APPROVAL_REQUEST_2026-12-19.md), section H.
