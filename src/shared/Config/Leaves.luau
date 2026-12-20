@@ -16,7 +16,10 @@ local Leaves = {}
 -- the middle isn't it (a tree, a planter or a dining set stands there, or a gap): without it the
 -- marker goes on whatever is under the middle (World's Studio check, 2026-12-19).
 export type Area = { x: number, z: number, w: number, d: number, y: number? }
-export type Place = { areas: { Area }, piles: { { number } }, minSeconds: number } -- piles: { x, z }
+-- piles: { x, z }. (Wave A) `ground`: a job's own area (BY_JOB, WASH_BY_JOB) is its own work area;
+-- jobs that name the same ground share it, so they never run at once. A place by address keeps the
+-- address as its work area, as before.
+export type Place = { areas: { Area }, piles: { { number } }, minSeconds: number, ground: string? }
 
 -- The shortest a job can take (s), by place: a house lawn has about 200 leaves and takes 30 to 40 s;
 -- a shop sidewalk has about 40 to 70 and takes about 20 s (play-tested 2026-12-11). Each place
@@ -77,6 +80,76 @@ Leaves.PLACES = {
 		minSeconds = 60,
 	},
 } :: { [string]: Place }
+
+-- (Wave A, Julie 2026-12-19 late, L4) A job's own leaf area, by job id, so a customer can have
+-- several, each its own work area. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its
+-- row numbers), each at its own `y` (World's Studio check 3). The piles are 3 in from each end;
+-- `minSeconds` is about a quarter of the job's estimated time, as at Westbridge Produce.
+Leaves.BY_JOB = {
+	-- Harvest Foods ④: the side strip between the store and Westbridge Produce: the bike pad, the
+	-- staff walk and the front beds. Piles at the walkway (x -552) and at x -455.
+	HarvestStripLeaves = {
+		areas = { { x = -502, z = -561, w = 100, d = 10, y = 0.8 } },
+		piles = { { -549, -561 }, { -455, -561 } },
+		minSeconds = 32,
+	},
+	-- Sawyer Lumber ④: the forecourt pavers in front of the store, round the porch planters.
+	SawyerForecourtLeaves = {
+		areas = { { x = -490, z = -800.5, w = 76, d = 19, y = 0.8 } },
+		piles = { { -525, -794 }, { -455, -794 } },
+		minSeconds = 48,
+	},
+	-- Junction Freight & Parcel ③: the forecourt pavers along the hub's south face, clear of the
+	-- staff entrance's walkway (World).
+	JunctionForecourtLeaves = {
+		areas = { { x = -259, z = -795.5, w = 66, d = 9, y = 0.8 } },
+		piles = { { -289, -794 }, { -229, -794 } },
+		minSeconds = 20,
+	},
+	-- Town Hall ④: the brick forecourt. At y 0.8, so the portico deck (2.6) stays out.
+	TownHallForecourtLeaves = {
+		areas = { { x = -142.5, z = -463, w = 88, d = 14, y = 0.8 } },
+		piles = { { -183.5, -459 }, { -101.5, -459 } },
+		minSeconds = 44,
+	},
+} :: { [string]: Place }
+
+-- (Wave A) A job's own pressure-washing area, by job id, so washing no longer borrows the leaf
+-- place. Piles aren't used.
+Leaves.WASH_BY_JOB = {
+	-- Westbridge Produce ⑤: the forecourt pavers, the same ground as Mr. Ortiz's FrontageLeaves
+	-- (whose work area is the address), so the two never run at once.
+	ProduceForecourtWash = {
+		areas = { { x = -502, z = -462, w = 100, d = 12, y = 0.8 } },
+		piles = {},
+		minSeconds = 150,
+		ground = "Westbridge Produce",
+	},
+} :: { [string]: Place }
+
+-- (Wave A) The leaves a job clears: its own area (BY_JOB), or its customer's address's (PLACES), as
+-- before. The second result says it's the job's own.
+function Leaves.placeFor(jobId: string, address: string): (Place?, boolean)
+	local own = Leaves.BY_JOB[jobId]
+	if own then
+		return own, true
+	end
+	return Leaves.PLACES[address], false
+end
+
+-- (Wave A) The paving a job pressure-washes: its own area (WASH_BY_JOB), or the address's place.
+function Leaves.washFor(jobId: string, address: string): (Place?, boolean)
+	local own = Leaves.WASH_BY_JOB[jobId]
+	if own then
+		return own, true
+	end
+	return Leaves.PLACES[address], false
+end
+
+-- (Wave A) A job's own work area (what gets reserved): its `ground`, or its own name.
+function Leaves.jobProperty(jobId: string, address: string, place: Place): string
+	return place.ground or `{address} · {jobId}`
+end
 
 -- The two piles on a house's lawn: on its street edge (the side away from the house), a quarter
 -- of the way in from each end, so they sit either side of the front walk. The lawn is the box

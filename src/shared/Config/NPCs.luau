@@ -823,7 +823,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Westbridge Produce, Commerce Park",
 		personality = "Warehouse manager at Westbridge Produce; an early riser, brisk and fair, proud of fresh produce.",
-		jobs = { "FrontageLeaves", "MarketRestock" },
+		jobs = { "FrontageLeaves", "MarketRestock", "ProduceRackSweep", "ProduceForecourtWash" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -848,6 +848,11 @@ local NPCs: { [string]: NPCDef } = {
 			FrontageLeaves = {
 				"The front walk and the forecourt are covered in leaves before the buyers come.",
 			},
+			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			ProduceRackSweep = { "The racked aisles in the warehouse are dusty, and the pickers start soon." },
+			ProduceForecourtWash = {
+				"The forecourt pavers are stained from the delivery carts. They need a proper wash.",
+			},
 		},
 	},
 	Becker = {
@@ -860,7 +865,13 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Harvest Foods, Commerce Park",
 		personality = "Operations manager at Harvest Foods; organised and exacting, with a dry sense of humour.",
-		jobs = { "StorefrontWindows", "DryGoodsRun", "KitchenSupply" },
+		jobs = {
+			"StorefrontWindows",
+			"DryGoodsRun",
+			"KitchenSupply",
+			"HarvestAisleSweep",
+			"HarvestStripLeaves",
+		},
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -882,6 +893,11 @@ local NPCs: { [string]: NPCDef } = {
 				"Maple Market's order of flour, rice and canned goods is at our will-call counter.",
 			},
 			KitchenSupply = { "The Copper Spoon next door needs their kitchen order before the lunch rush." },
+			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			HarvestAisleSweep = {
+				"The pick aisles in our warehouse need sweeping before the evening orders.",
+			},
+			HarvestStripLeaves = { "The side strip by the bike pad is covered in maple leaves again." },
 			StorefrontWindows = {
 				"The office windows out front are streaked, and we have buyers visiting today.",
 			},
@@ -931,7 +947,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Sawyer Lumber & Building Supply, Commerce Park",
 		personality = "Owner of Sawyer Lumber & Building Supply; a straight-talking tradesman, generous with advice.",
-		jobs = { "YardCleanup", "HartwellRestock" },
+		jobs = { "YardCleanup", "HartwellRestock", "SawyerForecourtLeaves" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -951,6 +967,10 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			HartwellRestock = { "Hartwell Hardware's restock is boxed up at our checkout." },
 			YardCleanup = { "The yard is full of offcuts and scrap after a big week. It needs picking up." },
+			-- (Wave A) pending Julie's approval of its pay and XP (Config/Jobs)
+			SawyerForecourtLeaves = {
+				"The forecourt out front is buried in leaves, and contractors are pulling in.",
+			},
 		},
 	},
 	Chen = {
@@ -1063,7 +1083,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "CommercePark",
 		place = "Junction Freight & Parcel, Commerce Park",
 		personality = "Hub supervisor at Junction Freight & Parcel; steady and practical, runs to the minute.",
-		jobs = { "WarehouseSweep", "ShopParcels" },
+		jobs = { "WarehouseSweep", "ShopParcels", "JunctionForecourtLeaves" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1083,6 +1103,8 @@ local NPCs: { [string]: NPCDef } = {
 		needs = {
 			ShopParcels = { "Spoke & Pedal's parts parcels are at our pickup window." },
 			WarehouseSweep = { "The sort floor's walkways are dusty and covered in packing scraps." },
+			-- (Wave A) pending Julie's approval of its pay and XP (Config/Jobs)
+			JunctionForecourtLeaves = { "The forecourt by the parcel lockers is full of leaves again." },
 		},
 	},
 	Bennett = {
@@ -1095,7 +1117,7 @@ local NPCs: { [string]: NPCDef } = {
 		area = "Commons",
 		place = "Westbridge Town Hall, the Commons",
 		personality = "The town clerk at Westbridge Town Hall; courteous and careful, knows everyone in town.",
-		jobs = { "TownHallDocuments", "TownHallLawn" },
+		jobs = { "TownHallDocuments", "TownHallLawn", "TownHallSweep", "TownHallForecourtLeaves" },
 		levelRequired = 11,
 		starsRequired = 0,
 		lines = {
@@ -1117,6 +1139,11 @@ local NPCs: { [string]: NPCDef } = {
 				"The Community Center has papers for the council meeting. Please bring them to our reception.",
 			},
 			TownHallLawn = { "The Town Hall lawn needs mowing before the weekend ceremony." },
+			-- (Wave A) pending Julie's approval of their pay and XP (Config/Jobs)
+			TownHallSweep = { "The lobby and the municipal hall need a sweep before the doors open." },
+			TownHallForecourtLeaves = {
+				"Leaves have blown all over the brick forecourt, and visitors are due.",
+			},
 		},
 	},
 	Dawson = {

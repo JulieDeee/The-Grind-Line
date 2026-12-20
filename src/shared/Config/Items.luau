@@ -146,8 +146,18 @@ local DOG_JOBS = { "DogWalking", "GroupDogWalk" }
 local MOW_JOBS = { "LawnMowing", "GroundsMowing", "TownHallLawn" }
 local CAR_JOBS = { "CarWash", "ExteriorDetail" }
 local WINDOW_JOBS = { "WindowCleaning", "StorefrontWindows" }
-local BLOWER_JOBS = { "LeafBlowing", "FrontageLeaves" }
-local WASHER_JOBS = { "PressureWashing", "ForecourtWash" }
+-- (Wave A) and their own areas' jobs (Config/Jobs D)
+local BLOWER_JOBS = {
+	"LeafBlowing",
+	"FrontageLeaves",
+	"HarvestStripLeaves",
+	"SawyerForecourtLeaves",
+	"JunctionForecourtLeaves",
+	"TownHallForecourtLeaves",
+}
+local WASHER_JOBS = { "PressureWashing", "ForecourtWash", "ProduceForecourtWash" }
+local BROOM_JOBS =
+	{ "FloorSweeping", "WarehouseSweep", "ProduceRackSweep", "HarvestAisleSweep", "TownHallSweep" }
 
 local function standard(
 	slot: string,
@@ -203,7 +213,7 @@ local LIST: { ItemDef } = {
 		"WasherGunStd",
 		{ "WasherGunStd", "WasherMachineStd" }
 	),
-	standard("Broom", "Standard Push Broom", { "FloorSweeping", "WarehouseSweep" }, "BroomStd"),
+	standard("Broom", "Standard Push Broom", BROOM_JOBS, "BroomStd"),
 	standard("TrashBag", "Standard Trash Bags", { "GroundsCleanup", "YardCleanup" }, "TrashBag"),
 
 	-- Professional (approved catalog, 2026-12-11) ------------------------------------------------

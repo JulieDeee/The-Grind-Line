@@ -473,7 +473,17 @@ test("the six-level window's fallback, and Julie's requirements for the window",
 	local offersFor = cs:match("function CallService%.offersFor(.-)\nend\n") or ""
 	eq(offersFor:find("return Calls.widen(out, older, function(c)", 1, true) ~= nil, true, "offersFor widens")
 	eq(offersFor:find("return available(player, c.npcId, c.jobId)", 1, true) ~= nil, true, "only free work comes back")
-	eq(offersFor:find("level >= job.unlockLevel and customerCalls(", 1, true) ~= nil, true, "only unlocked work, only customers who call")
+	eq(offersFor:find("and level >= job.unlockLevel", 1, true) ~= nil, true, "only unlocked work")
+	eq(
+		offersFor:find("and customerCalls(player, npcId, jobId, level, stars)", 1, true) ~= nil,
+		true,
+		"only customers who call"
+	)
+	eq(
+		offersFor:find("and not job.pending", 1, true) ~= nil,
+		true,
+		"(Wave A) nothing pending Julie's approval"
+	)
 	local next = cs:match("local function offerNext(.-)\nend\n") or ""
 	local f1 = next:find("local focus, share = Calls.focusFor(", 1, true)
 	local f2 = next:find("CallService.offersFor(player, focus)", 1, true)
@@ -541,10 +551,12 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
 				eq(Windows.BUILDINGS[npc.address] ~= nil, true, `{jobId}: {npc.address}'s glass`)
-			elseif base == "LeafBlowing" or base == "PressureWashing" then
-				eq(Leaves.PLACES[npc.address] ~= nil, true, `{jobId}: {npc.address}'s place`)
+			elseif base == "LeafBlowing" then
+				eq(Leaves.placeFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s place`)
+			elseif base == "PressureWashing" then
+				eq(Leaves.washFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s paving`)
 			elseif base == "FloorSweeping" then
-				eq(Floors.PLACES[npc.address] ~= nil, true, `{jobId}: {npc.address}'s floor`)
+				eq(Floors.placeFor(jobId, npc.address) ~= nil, true, `{jobId}: {npc.address}'s floor`)
 			elseif base == "GroundsCleanup" then
 				eq(Grounds.PLACES[npc.address] ~= nil, true, `{jobId}: {npc.address}'s grounds`)
 			elseif Calls.isDelivery(job) then
@@ -636,14 +648,27 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 		HartwellRestock = 12, GarmentCollection = 12, LinenDelivery = 12, ShopParcels = 12,
 		EventSetup = 12,
 	}
-	local n = 0
+	-- (Wave A) Jobs built but pending Julie's approval of their pay and XP: none offered yet.
+	local PENDING = {
+		ProduceRackSweep = 11, ProduceForecourtWash = 11, HarvestAisleSweep = 11, HarvestStripLeaves = 11,
+		SawyerForecourtLeaves = 11, JunctionForecourtLeaves = 11, TownHallSweep = 11,
+		TownHallForecourtLeaves = 11,
+	}
+	local n, nPending = 0, 0
 	for jobId, job in Jobs do
-		if job.unlockLevel >= 11 then
+		if job.unlockLevel >= 11 and job.pending then
+			nPending += 1
+			eq(job.unlockLevel, PENDING[jobId], `{jobId} (pending): Level {PENDING[jobId]}`)
+		elseif job.unlockLevel >= 11 then
 			n += 1
 			eq(job.unlockLevel, LEVEL[jobId], `{jobId}: Level {LEVEL[jobId]}`)
 		end
 	end
 	eq(n, 17, "17 Westbridge jobs: the inventory's 15, the yard cleanup and the Town Hall lawn")
+	eq(nPending, 8, "Wave A checkpoint 1: 8 jobs pending Julie's approval")
+	for jobId in LEVEL do
+		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
+	end
 	for jobId, level in LEVEL do
 		eq(Jobs[jobId] ~= nil and Jobs[jobId].unlockLevel, level, `{jobId} exists at Level {level}`)
 	end
@@ -691,6 +716,243 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 	)
 end)
 
+test("Wave A checkpoint 1: own areas and locks, today's unchanged, nothing pending offered", function()
+	-- (Julie 2026-12-19 late, L4: Wave A) the first eight, from docs/gameplay/WAVE_A_PLAN.md
+	local CP1 = {
+		ProduceRackSweep = { npc = "Ortiz", like = "FloorSweeping", seconds = 105 },
+		ProduceForecourtWash = { npc = "Ortiz", like = "PressureWashing", seconds = 300 },
+		HarvestAisleSweep = { npc = "Becker", like = "FloorSweeping", seconds = 75 },
+		HarvestStripLeaves = { npc = "Becker", like = "LeafBlowing", seconds = 120 },
+		SawyerForecourtLeaves = { npc = "Sawyer", like = "LeafBlowing", seconds = 180 },
+		JunctionForecourtLeaves = { npc = "Hayes", like = "LeafBlowing", seconds = 75 },
+		TownHallSweep = { npc = "Bennett", like = "FloorSweeping", seconds = 105 },
+		TownHallForecourtLeaves = { npc = "Bennett", like = "LeafBlowing", seconds = 165 },
+	}
+	local TABLE =
+		{ FloorSweeping = Floors.BY_JOB, LeafBlowing = Leaves.BY_JOB, PressureWashing = Leaves.WASH_BY_JOB }
+	local function owners(jobId: string): { string }
+		local out = {}
+		for id, npc in NPCs do
+			if type(npc) == "table" and npc.id == id and table.find(npc.jobs, jobId) then
+				table.insert(out, id)
+			end
+		end
+		return out
+	end
+	for jobId, want in CP1 do
+		local job = Jobs[jobId]
+		eq(job ~= nil, true, `{jobId} is a job`)
+		eq(job.like, want.like, `{jobId} works like {want.like}`)
+		eq(job.pending, true, `{jobId}: pending Julie's approval of its pay and XP`)
+		eq(job.unlockLevel, 11, `{jobId}: Level 11`)
+		eq(table.concat(owners(jobId), ","), want.npc, `{jobId}: only {want.npc} wants it`)
+		eq(TABLE[want.like][jobId] ~= nil, true, `{jobId} has its own area`)
+		eq(job.estimatedSeconds, want.seconds, `{jobId}: the plan's {want.seconds} s`)
+		-- estimates at Level 11's approved rate (about $125 and 50 XP a minute) until Julie approves
+		eq(math.abs(job.pay - want.seconds * 125 / 60) <= 5, true, `{jobId}: \${job.pay} at the rate`)
+		eq(math.abs(job.xp - want.seconds * 50 / 60) <= 5, true, `{jobId}: {job.xp} XP at the rate`)
+		eq(job.work ~= Jobs[want.like].work, true, `{jobId}: the call names its area ("{job.work}")`)
+		eq(MessageTexts.FAMILY[jobId], MessageTexts.FAMILY[want.like], `{jobId}: {want.like}'s thank-you`)
+		local npc = NPCs[want.npc]
+		eq(npc.needs[jobId] ~= nil and #npc.needs[jobId] > 0, true, `{want.npc} says what {jobId} they need`)
+		local slots, baseSlots = {}, {}
+		for slot in Items.forJob(jobId) do
+			table.insert(slots, slot)
+		end
+		for slot in Items.forJob(want.like) do
+			table.insert(baseSlots, slot)
+		end
+		table.sort(slots)
+		table.sort(baseSlots)
+		eq(
+			#slots > 0 and table.concat(slots, ",") == table.concat(baseSlots, ","),
+			true,
+			`{jobId}: {want.like}'s tools`
+		)
+		for _, item in Items.LIST do
+			if table.find(item.jobs, want.like) then
+				eq(
+					table.find(item.jobs, jobId) ~= nil,
+					true,
+					`{item.id} helps {jobId} as it helps {want.like}`
+				)
+			end
+		end
+	end
+	-- Every job with its own area is a job of that kind, wanted by one customer
+	for kind, byJob in TABLE do
+		for jobId, place in byJob do
+			eq(Jobs[jobId] ~= nil and Jobs[jobId].like, kind, `{jobId}'s own area is for {kind}`)
+			eq(#owners(jobId), 1, `{jobId}: one customer`)
+			eq(#place.areas > 0, true, `{jobId}: an area`)
+		end
+	end
+	for jobId, place in Leaves.BY_JOB do
+		eq(#place.piles >= 1, true, `{jobId}: somewhere to pile the leaves`)
+		eq(place.minSeconds, Jobs[jobId].minSeconds, `{jobId}: its area's minimum is the job's`)
+		for _, area in place.areas do
+			eq(area.y ~= nil, true, `{jobId}: its own y (World's Studio check 3)`)
+		end
+	end
+	-- Today's jobs keep their places and locks exactly
+	for id, npc in NPCs do
+		if type(npc) ~= "table" or npc.id ~= id then
+			continue
+		end
+		for _, jobId in npc.jobs do
+			local job = Jobs[jobId]
+			if job and not job.pending then
+				local floor, ownFloor = Floors.placeFor(jobId, npc.address)
+				local leaves, ownLeaves = Leaves.placeFor(jobId, npc.address)
+				local wash, ownWash = Leaves.washFor(jobId, npc.address)
+				eq(ownFloor or ownLeaves or ownWash, false, `{id}'s {jobId}: no own area yet`)
+				eq(floor, Floors.PLACES[npc.address], `{id}'s {jobId}: the same floor`)
+				eq(leaves, Leaves.PLACES[npc.address], `{id}'s {jobId}: the same leaves`)
+				eq(wash, Leaves.PLACES[npc.address], `{id}'s {jobId}: the same paving`)
+			end
+		end
+	end
+	-- Work areas (what gets reserved): a job's own is its ground or its own name, never an address
+	local grounds: { [string]: string } = {}
+	for kind, byJob in TABLE do
+		for jobId, place in byJob do
+			local npc = NPCs[owners(jobId)[1]]
+			local ground = if kind == "FloorSweeping"
+				then Floors.jobProperty(jobId, npc.address, place)
+				else Leaves.jobProperty(jobId, npc.address, place)
+			grounds[jobId] = ground
+			eq(ground ~= Floors.property(npc.address), true, `{jobId}: not the address's floor`)
+			if place.ground == nil then
+				eq(ground ~= npc.address, true, `{jobId}: its own work area`)
+				for other, g in grounds do
+					eq(other == jobId or g ~= ground, true, `{jobId} and {other}: separate work areas`)
+				end
+			end
+		end
+	end
+	-- Mr. Ortiz's forecourt wash is the same ground as his FrontageLeaves (whose work area is the
+	-- address), so the two never run at once
+	eq(
+		grounds.ProduceForecourtWash,
+		"Westbridge Produce",
+		"the forecourt wash shares FrontageLeaves's ground"
+	)
+	eq(NPCs.Ortiz.address, "Westbridge Produce", "FrontageLeaves's work area is the address")
+	-- Outdoor areas on different grounds never overlap (the same paving would be two players' work)
+	local outdoor = {}
+	for address, place in Leaves.PLACES do
+		for _, a in place.areas do
+			table.insert(outdoor, { ground = address, a = a, name = address })
+		end
+	end
+	for _, byJob in { Leaves.BY_JOB, Leaves.WASH_BY_JOB } do
+		for jobId, place in byJob do
+			for _, a in place.areas do
+				table.insert(outdoor, { ground = grounds[jobId], a = a, name = jobId })
+			end
+		end
+	end
+	for i, p in outdoor do
+		for j = i + 1, #outdoor do
+			local q = outdoor[j]
+			if p.ground ~= q.ground then
+				local apart = math.abs(p.a.x - q.a.x) >= (p.a.w + q.a.w) / 2
+					or math.abs(p.a.z - q.a.z) >= (p.a.d + q.a.d) / 2
+				eq(apart, true, `{p.name} and {q.name} don't overlap`)
+			end
+		end
+	end
+	-- Floors on different grounds at one height never overlap
+	local floors = {}
+	for address, place in Floors.PLACES do
+		for _, a in place.areas do
+			table.insert(floors, { ground = Floors.property(address), a = a, y = place.y, name = address })
+		end
+	end
+	for jobId, place in Floors.BY_JOB do
+		for _, a in place.areas do
+			table.insert(floors, { ground = grounds[jobId], a = a, y = place.y, name = jobId })
+		end
+	end
+	for i, p in floors do
+		for j = i + 1, #floors do
+			local q = floors[j]
+			if p.ground ~= q.ground and math.abs(p.y - q.y) < 2 then
+				local apart = p.a.x1 <= q.a.x0 or q.a.x1 <= p.a.x0 or p.a.z1 <= q.a.z0 or q.a.z1 <= p.a.z0
+				eq(apart, true, `{p.name} and {q.name} floors don't overlap`)
+			end
+		end
+	end
+	-- Each keep-out lies inside its floor (a typo would leave it doing nothing)
+	for jobId, place in Floors.BY_JOB do
+		for _, k in place.keepOut do
+			local inside = false
+			for _, a in place.areas do
+				inside = inside or (k.x0 < a.x1 and a.x0 < k.x1 and k.z0 < a.z1 and a.z0 < k.z1)
+			end
+			eq(inside, true, `{jobId}: its keep-out ({k.x0}, {k.z0}) is on its floor`)
+		end
+	end
+	-- The code: the builders read the job's own area first, keep the address's lock otherwise, and
+	-- set `around` so a floor or yard still counts as at the customer's place
+	local fs = require("@lune/fs")
+	local js = fs.readFile("src/server/Services/JobService.luau")
+	eq(
+		select(
+			2,
+			js:gsub(
+				"if place and own then\n\t\t\tproperty, around = Leaves.jobProperty%(jobId, npc.address, place%), npc.address",
+				""
+			)
+		),
+		2,
+		"leaves and washes: their own lock and the place around"
+	)
+	eq(
+		js:find("local place, own = Leaves.placeFor(jobId, npc.address)", 1, true) ~= nil,
+		true,
+		"leaves: the job's own area first"
+	)
+	eq(
+		js:find("local place, own = Leaves.washFor(jobId, npc.address)", 1, true) ~= nil,
+		true,
+		"washes: the job's own paving first"
+	)
+	eq(
+		js:find("local place, own = Floors.placeFor(jobId, npc.address)", 1, true) ~= nil,
+		true,
+		"floors: the job's own floor first"
+	)
+	eq(
+		js:find(
+			"then Floors.jobProperty(jobId, npc.address, place)\n\t\t\t\telse Floors.property(npc.address),",
+			1,
+			true
+		) ~= nil,
+		true,
+		"floors: today's lock otherwise"
+	)
+	eq(
+		js:find("local place = Leaves.placeFor(job.jobId, site.address)", 1, true) ~= nil,
+		true,
+		"the leaf minimum is the job's own area's"
+	)
+	eq(js:find("Leaves.PLACES[", 1, true), nil, "nothing else reads the leaf places by address")
+	eq(js:find("Floors.PLACES[", 1, true), nil, "nothing else reads the floors by address")
+	local nav = fs.readFile("src/client/Controllers/NavigationController.luau")
+	eq(
+		nav:find("local place = Floors.placeFor(info.jobId, info.address)", 1, true) ~= nil,
+		true,
+		"the guide knows the job's own floor"
+	)
+	eq(nav:find("Floors.PLACES[", 1, true), nil, "the guide doesn't read the floors by address")
+	-- Nothing pending rings; the Studio dev panel still rings it, to time it
+	local cs = fs.readFile("src/server/Services/CallService.luau")
+	local offersFor = cs:match("function CallService%.offersFor(.-)\nend\n") or ""
+	eq(offersFor:find("and not job.pending", 1, true) ~= nil, true, "offersFor skips pending jobs")
+	local ring = cs:match("function CallService%.ringJob(.-)\nend\n") or ""
+	eq(#ring > 0 and ring:find("pending", 1, true) == nil, true, "RingJob (Studio only) still rings them")
+end)
 test("Level 11: Westbridge's welcome, then one introduction at a time; a missed call blocks none", function()
 	local f = MessagesConfig.FREQUENCY
 	local gap = f.westbridge.gapSeconds
@@ -1087,7 +1349,12 @@ test("Level 11 (L1): a Level 11 session with today's customers (all known, every
 		if type(npc) == "table" and npc.id == npcId and npc.levelRequired <= 11 then
 			for _, jobId in npc.jobs do
 				local job = Jobs[jobId]
-				if job and job.unlockLevel <= 11 and (npc.district == nil or job.unlockLevel == 11) then
+				if
+					job
+					and not job.pending -- (Wave A) not offered before Julie approves its pay
+					and job.unlockLevel <= 11
+					and (npc.district == nil or job.unlockLevel == 11)
+				then
 					table.insert(offers, { jobId = jobId, npcId = npcId, siteId = `{npcId}:{jobId}` })
 					if npc.district then
 						wbJobs[Calls.key(npcId, jobId)] = true
@@ -2852,8 +3119,12 @@ test("floor sweeping in the shops and the lobby", function()
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
 			if job and (job.like or job.id) == "FloorSweeping" then
-				wanted[npc.address] = true
-				eq(Floors.PLACES[npc.address] ~= nil, true, `{id} has a floor to sweep`)
+				-- (Wave A) a job's own floor (BY_JOB) or its customer's address's
+				local _, own = Floors.placeFor(jobId, npc.address)
+				if not own then
+					wanted[npc.address] = true
+				end
+				eq(Floors.placeFor(jobId, npc.address) ~= nil, true, `{id} has a floor to sweep ({jobId})`)
 			end
 		end
 	end

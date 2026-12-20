@@ -716,7 +716,12 @@ local function addLeafSites(markers: Folder)
 		local parts: { BasePart } = {}
 		local piles: { Vector3 } = {}
 		local property = npc.address
-		local place = Leaves.PLACES[npc.address]
+		local around: string? = nil
+		-- (Wave A) the job's own area first (its own work area, inside the customer's place)
+		local place, own = Leaves.placeFor(jobId, npc.address)
+		if place and own then
+			property, around = Leaves.jobProperty(jobId, npc.address, place), npc.address
+		end
 		if place then
 			for i, area in place.areas do
 				local marker = Instance.new("Part")
@@ -764,6 +769,7 @@ local function addLeafSites(markers: Folder)
 			jobType = jobId,
 			address = npc.address,
 			property = property,
+			around = around,
 			parts = parts,
 			target = Vector3.zero,
 			piles = piles,
@@ -815,7 +821,8 @@ end
 local function addFloorSites(markers: Folder)
 	for _, entry in customersFor("FloorSweeping") do
 		local npc, jobId = entry.npc, entry.jobId
-		local place = Floors.PLACES[npc.address]
+		-- (Wave A) the job's own floor first, then the address's, as before
+		local place, own = Floors.placeFor(jobId, npc.address)
 		local key = `{npc.address}|{jobId}`
 		if not place or siteByAddress[key] then
 			continue
@@ -839,7 +846,9 @@ local function addFloorSites(markers: Folder)
 			id = id,
 			jobType = jobId,
 			address = npc.address,
-			property = Floors.property(npc.address),
+			property = if own
+				then Floors.jobProperty(jobId, npc.address, place)
+				else Floors.property(npc.address),
 			around = npc.address,
 			parts = parts,
 			target = Vector3.zero,
@@ -939,7 +948,12 @@ local function addWashSites(markers: Folder)
 		end
 		local parts: { BasePart } = {}
 		local property = npc.address
-		local place = Leaves.PLACES[npc.address]
+		local around: string? = nil
+		-- (Wave A) the job's own paving first; otherwise the address's place, as before
+		local place, own = Leaves.washFor(jobId, npc.address)
+		if place and own then
+			property, around = Leaves.jobProperty(jobId, npc.address, place), npc.address
+		end
 		if place then
 			for i, area in place.areas do
 				local marker = Instance.new("Part")
@@ -979,6 +993,7 @@ local function addWashSites(markers: Folder)
 			jobType = jobId,
 			address = npc.address,
 			property = property,
+			around = around,
 			parts = parts,
 			target = Vector3.zero,
 		}
@@ -1890,7 +1905,7 @@ local function startWork(job: Job, site: Site)
 	if worksLike(job.jobId) == "LeafBlowing" then
 		-- Leaf blowing's minimum depends on the place: a shop sidewalk has far fewer leaves than a
 		-- house lawn (Config/Leaves). The job's own minSeconds is the smallest of them.
-		local place = Leaves.PLACES[site.address]
+		local place = Leaves.placeFor(job.jobId, site.address) -- (Wave A) the job's own area first
 		job.minSeconds = if place then place.minSeconds else Leaves.HOUSE_MIN_SECONDS
 	elseif worksLike(job.jobId) == "GroundsCleanup" then
 		-- Grounds cleanup's too: the playground has far less litter than the park's paths (Config/Grounds).

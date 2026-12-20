@@ -155,6 +155,10 @@ export type JobDef = {
 	-- A starter job: every customer who wants it calls for it from level 1 and 0 stars, before their
 	-- own level and stars would let them call about anything else.
 	starter: boolean?,
+	-- (Wave A, Julie's rule) Built, but its pay and XP await her approval: no call offers it (the
+	-- Studio dev panel's RingJob still rings it, to time it). Its pay and XP below are estimates
+	-- at Level 11's approved rate until then.
+	pending: boolean?,
 	pay: number, -- base pay; a tip comes on top for excellent work (Config/Quality)
 	xp: number,
 	-- Professional skill experience for finishing it (Config/Skills): skill id -> amount. Separate
@@ -1430,6 +1434,116 @@ Jobs.TownHallLawn = commercial("GroundsMowing", {
 	skills = { Landscaping = 175, CustomerService = 10 },
 	estimatedSeconds = 210, -- about the park's mowing area (Config/WorkSites)
 	minSeconds = 70,
+})
+
+-- D. (Wave A, checkpoint 1: Julie 2026-12-19 late, L4; docs/gameplay/WAVE_A_PLAN.md rows 1, 3, 5,
+-- 7, 11, 16, 17, 18) Today's Westbridge customers' other work, each in its own area (Config/Floors
+-- and Config/Leaves BY_JOB). All `pending`: no call offers them until Julie approves each one's
+-- pay and XP, from its time measured in Studio. Until then pay and XP are estimates from the
+-- planned time at Level 11's approved rate, about $125 and 50 XP a minute (to the nearest 5).
+Jobs.ProduceRackSweep = commercial("FloorSweeping", {
+	id = "ProduceRackSweep",
+	displayName = "Warehouse Sweep: Racked Aisles",
+	work = "a sweep of the racked aisles",
+	done = "the racked aisles",
+	order = 47,
+	pending = true,
+	pay = 220,
+	xp = 90,
+	skills = { Cleaning = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 40,
+})
+Jobs.ProduceForecourtWash = commercial("PressureWashing", {
+	id = "ProduceForecourtWash",
+	displayName = "Produce Forecourt Wash",
+	work = "pressure washing the forecourt",
+	done = "the forecourt",
+	order = 48,
+	pending = true,
+	pay = 625,
+	xp = 250,
+	skills = { PropertyMaintenance = 175, Cleaning = 75, CustomerService = 10 },
+	estimatedSeconds = 300,
+	minSeconds = 150,
+})
+Jobs.HarvestAisleSweep = commercial("FloorSweeping", {
+	id = "HarvestAisleSweep",
+	displayName = "Warehouse Sweep: Pick Aisles",
+	work = "a sweep of the pick aisles",
+	done = "the pick aisles",
+	order = 49,
+	pending = true,
+	pay = 155,
+	xp = 65,
+	skills = { Cleaning = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 30,
+})
+Jobs.HarvestStripLeaves = commercial("LeafBlowing", {
+	id = "HarvestStripLeaves",
+	displayName = "Side Strip Leaf Clearing",
+	work = "leaf clearing on the side strip",
+	done = "the side strip",
+	order = 50,
+	pending = true,
+	pay = 250,
+	xp = 100,
+	skills = { Landscaping = 100, CustomerService = 10 },
+	estimatedSeconds = 120,
+	minSeconds = 32, -- its area's (Config/Leaves BY_JOB)
+})
+Jobs.SawyerForecourtLeaves = commercial("LeafBlowing", {
+	id = "SawyerForecourtLeaves",
+	displayName = "Forecourt Leaf Clearing",
+	work = "leaf clearing on the forecourt",
+	done = "the forecourt",
+	order = 51,
+	pending = true,
+	pay = 375,
+	xp = 150,
+	skills = { Landscaping = 150, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 48,
+})
+Jobs.JunctionForecourtLeaves = commercial("LeafBlowing", {
+	id = "JunctionForecourtLeaves",
+	displayName = "Forecourt Leaf Clearing",
+	work = "leaf clearing on the forecourt",
+	done = "the forecourt",
+	order = 52,
+	pending = true,
+	pay = 155,
+	xp = 65,
+	skills = { Landscaping = 65, CustomerService = 10 },
+	estimatedSeconds = 75,
+	minSeconds = 20,
+})
+Jobs.TownHallSweep = commercial("FloorSweeping", {
+	id = "TownHallSweep",
+	displayName = "Lobby and Hall Sweep",
+	work = "floor sweeping in the lobby and hall", -- fits "your {work}" (Mrs. Bennett's lines)
+	done = "the lobby and hall",
+	order = 53,
+	pending = true,
+	pay = 220,
+	xp = 90,
+	skills = { Cleaning = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 40,
+})
+Jobs.TownHallForecourtLeaves = commercial("LeafBlowing", {
+	id = "TownHallForecourtLeaves",
+	displayName = "Forecourt Leaf Clearing",
+	work = "leaf clearing on the forecourt",
+	done = "the forecourt",
+	order = 54,
+	pending = true,
+	pay = 345,
+	xp = 140,
+	skills = { Landscaping = 140, CustomerService = 10 },
+	estimatedSeconds = 165,
+	minSeconds = 44,
 })
 
 return Jobs

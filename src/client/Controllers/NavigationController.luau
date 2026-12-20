@@ -124,7 +124,7 @@ local ENTRANCE_REACHED = 5 -- studs from the spot just outside the way in
 
 -- (Level 11, L6) Is the player on the floor of this job's place (Config/Floors) already?
 local function onFloor(info: JobInfo): boolean
-	local place = Floors.PLACES[info.address]
+	local place = Floors.placeFor(info.jobId, info.address) -- (Wave A) the job's own floor first
 	local root = rootPart()
 	if not place or not root then
 		return false

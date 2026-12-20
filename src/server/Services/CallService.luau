@@ -298,7 +298,12 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 	for npcId, npc in NPCs do
 		for _, jobId in npc.jobs do
 			local job = Jobs[jobId]
-			if job and level >= job.unlockLevel and customerCalls(player, npcId, jobId, level, stars) then
+			if
+				job
+				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
+				and level >= job.unlockLevel
+				and customerCalls(player, npcId, jobId, level, stars)
+			then
 				local offerLevel = offerLevelOf(npc, job)
 				if Calls.inWindow(offerLevel, level) then
 					local offer = available(player, npcId, jobId)

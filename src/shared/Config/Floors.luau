@@ -17,11 +17,19 @@
 local Floors = {}
 
 export type Area = { x0: number, x1: number, z0: number, z1: number }
-export type Place = { y: number, areas: { Area }, keepOut: { Area } }
+-- (Wave A) `ground`: a job's own floor (BY_JOB) is its own work area. Jobs that name the same
+-- ground share it, so they never run at once.
+export type Place = { y: number, areas: { Area }, keepOut: { Area }, ground: string? }
 
 -- How a floor's work area is named (what gets reserved).
 function Floors.property(address: string): string
 	return `{address} floor`
+end
+
+-- (Wave A) A job's own work area (what gets reserved), when it has its own place: its `ground`,
+-- or its own name.
+function Floors.jobProperty(jobId: string, address: string, place: Place): string
+	return place.ground or `{address} · {jobId}`
 end
 
 -- True if x, z is in one of these areas.
@@ -73,5 +81,55 @@ Floors.PLACES = {
 		keepOut = {},
 	},
 } :: { [string]: Place }
+
+-- (Wave A, Julie 2026-12-19 late, L4) A job's own floor, by job id. A customer can have several,
+-- one per room or half, each its own work area, so two players can sweep one building side by
+-- side. From World's audit (docs/world/LEVEL_11_WORK_AREAS.md, by its row numbers). Racks,
+-- counters and benches leave no dust under them on their own; `keepOut` is for the staff sides
+-- and the invisible ServicePoint boxes, which don't (World's rule 3).
+Floors.BY_JOB = {
+	-- Westbridge Produce ①: the racked half of the warehouse, between the three rack runs. In by
+	-- the main entrance and the order-pickup hall.
+	ProduceRackSweep = {
+		y = 0.8,
+		areas = { { x0 = -544, x1 = -481, z0 = -544, z1 = -490 } },
+		keepOut = {},
+	},
+	-- Harvest Foods ①: the three pick aisles between the rack runs (World keeps the aisles in:
+	-- they're what's swept).
+	HarvestAisleSweep = {
+		y = 0.8,
+		areas = { { x0 = -516, x1 = -480, z0 = -637, z1 = -582 } },
+		keepOut = {},
+	},
+	-- Town Hall ① and ②: the lobby and the municipal hall, one job, through the partition's door.
+	-- Kept out: behind each counter, where staff work, and the ServicePoints in front of them.
+	TownHallSweep = {
+		-- the top of the interior floor's finish (Inside.Interior.Floor, measured in Studio,
+		-- 2026-12-20): at the portico's 2.6 the layout's check above the floor met the finish
+		-- itself, so no dust was laid out
+		y = 2.65,
+		areas = {
+			{ x0 = -160, x1 = -125, z0 = -505, z1 = -471 },
+			{ x0 = -125, x1 = -101, z0 = -505, z1 = -471 },
+		},
+		keepOut = {
+			{ x0 = -149, x1 = -136, z0 = -486, z1 = -482.2 }, -- behind reception
+			{ x0 = -147.5, x1 = -137.5, z0 = -479.8, z1 = -476.5 }, -- reception's ServicePoint
+			{ x0 = -124, x1 = -102, z0 = -505, z1 = -493.2 }, -- behind the municipal counter
+			{ x0 = -123, x1 = -103, z0 = -489.6, z1 = -486 }, -- its ServicePoint
+		},
+	},
+} :: { [string]: Place }
+
+-- (Wave A) The floor a job sweeps: its own (BY_JOB), or its customer's address's (PLACES), as
+-- before.
+function Floors.placeFor(jobId: string, address: string): (Place?, boolean)
+	local own = Floors.BY_JOB[jobId]
+	if own then
+		return own, true
+	end
+	return Floors.PLACES[address], false
+end
 
 return Floors
