@@ -323,7 +323,9 @@ initials until then.
      - each assignment holds only its own area.
    - Assignments on the same ground still wait for each other: Mr. Ortiz's forecourt, Sawyer's
      car park, Star Laundry's front garden, and the Commons' plaza halves and event lawn.
-2. **Shared chances, by mechanic.**
+2. **Shared chances, by mechanic.** *(2026-12-19, late: to be replaced. Julie's Level 11 playtest
+   asks for more Westbridge, and this rule would hold it down. The proposed district share and
+   rotation are in [LEVEL_11_CALL_VARIETY.md](LEVEL_11_CALL_VARIETY.md), section 4.)*
    - A mechanic's Westbridge assignments together come up about as often as one other job, as
      deliveries do (`Calls.FAMILIES`).
    - Calls rotate between activities first, then between properties.
