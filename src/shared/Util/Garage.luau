@@ -61,7 +61,8 @@ export type Words = {
 }
 
 Garage.WORDS = {
-	Carried = { ride = "Ride", rideHere = "Ride here", getOff = "Dismount", riding = "Riding now" },
+	-- "Get off", as on the bike's own button (Executive Development, 2026-12-20; was "Dismount")
+	Carried = { ride = "Ride", rideHere = "Ride here", getOff = "Get off", riding = "Riding now" },
 	Seated = { ride = "Drive", rideHere = "Drive here", getOff = "Get out", riding = "Driving now" },
 } :: { [Mount]: Words }
 

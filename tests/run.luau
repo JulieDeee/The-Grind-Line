@@ -7308,7 +7308,7 @@ test("garage: where each vehicle is, and the buttons that fit", function()
 	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride,Bring here,Store", "parked beside you")
 	v.riding = true
 	eq(Garage.status(v, "CruiserBicycle"), "Riding", "riding")
-	eq(labels(Garage.actions(v, "CruiserBicycle")), "Dismount,Store", "riding: dismount or store")
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Get off,Store", "riding: get off or store")
 	-- reasons from the server grey out the button and show underneath
 	v.out, v.riding, v.near = nil, false, false
 	v.why = { CruiserBicycle = { ride = "Deliveries are on foot" } }
@@ -7319,10 +7319,10 @@ test("garage: where each vehicle is, and the buttons that fit", function()
 		CruiserBicycle = { ride = "Step outside to get your bike", bring = "Step outside to get your bike" },
 	}
 	eq(labels(Garage.actions(v, "CruiserBicycle")), "Ride here(off),Retrieve(off)", "indoors")
-	-- Dismount and Store are always there for a bike that's out
+	-- Get off and Store are always there for a bike that's out
 	v.why = { CruiserBicycle = { ride = "x", bring = "y" } }
 	v.out, v.riding = "CruiserBicycle", true
-	eq(labels(Garage.actions(v, "CruiserBicycle")), "Dismount,Store", "a rider can always get off")
+	eq(labels(Garage.actions(v, "CruiserBicycle")), "Get off,Store", "a rider can always get off")
 end)
 
 test("garage: the collection's count and value, and junk from the network", function()
@@ -13568,7 +13568,7 @@ do
 		eq(Garage.mountOf(bike), "Carried", "the bicycle is ridden")
 		eq(
 			eachStatus("CruiserBicycle", Garage.mountOf(bike)),
-			"Ride here,Retrieve | Ride here,Bring here,Store | Ride,Bring here,Store | Dismount,Store",
+			"Ride here,Retrieve | Ride here,Bring here,Store | Ride,Bring here,Store | Get off,Store",
 			"today's buttons"
 		)
 		eq(eachStatus("CruiserBicycle", Garage.mountOf(bike)), eachStatus("CruiserBicycle", nil), "same as before")

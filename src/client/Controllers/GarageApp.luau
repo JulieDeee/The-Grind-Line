@@ -1,7 +1,7 @@
 -- The phone's Garage app (Milestone 6.3; docs/gameplay/MILESTONE_6_PLAN.md): the player's vehicle
 -- collection. A summary (how many vehicles, what they cost in all), then a card per vehicle with its
 -- picture, name and kind, purchase price, top speed, where it is now (in the Garage, parked
--- outside, being ridden) and the buttons that fit: Ride, Retrieve, Dismount, Store. A button that
+-- outside, being ridden) and the buttons that fit: Ride, Retrieve, Get off, Store. A button that
 -- can't be used right now is greyed out with the reason underneath. Players with no vehicle yet get
 -- a welcome screen pointing to Spoke & Pedal and the Shopping app's Vehicles.
 --
