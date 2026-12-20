@@ -632,10 +632,8 @@ Ms. Parker and Ms. Moretti call only from Level 12.
 5. **The vehicle rule's long-pause rule.**
 6. **Whether to hold five Motor Row apron and drive washes** under the vehicle rule.
 7. **Level 12 is thin:** 9 jobs. Do any of the 7 ideas go ahead?
-8. **Mrs. Bennett's introduction** reads "speaks highly of your a document run".
-   - Her line says "your {work}", and TownHallDocuments' work words are "a document run".
-   - Fixing it changes a customer record, so it's hers to approve. The new Town Hall sweep's
-     words fit the line.
+8. **Mrs. Bennett's introduction** read "speaks highly of your a document run". **Fixed** (her
+   decision 7; section 8 below).
 9. **The candidates:** Town Hall's 3 reachable panes and the Spa's 13 panes. Should either be a job?
 
 **For World:**
@@ -700,4 +698,53 @@ tool, `tools/pay-xp/framework`.
   should last as long as today, raise 11 → 12, rather than give Westbridge less XP than Maplewood.
 - **Decision 4's partial XP:** the recommendation is in the framework's rule 7. A returned job
   gives no XP until she decides.
+
+---
+
+## 8. Customer wording (Julie's decisions 1 and 7)
+
+**Built on branch `gameplay/wording`** (384542a, 86943c4), with 368 tests passing. It goes into
+Grind Line Test at Gameplay's next Studio turn.
+
+**Decision 7 and her standing grammar rule:**
+- Mrs. Bennett's introduction is fixed.
+- So is every other line that broke with some job's words. `{work}` and `{last}` are filled with
+  each job's words. "Your a document run", and "was" or "looks" after plural words ("the papers
+  was handled"), read wrongly.
+- Personality and story are unchanged.
+- A new test checks every customer's lines with every one of their jobs.
+
+| Customer | Before | After |
+|---|---|---|
+| Mrs. Bennett | Mr. Collins speaks highly of your {work}. | Mr. Collins speaks highly of your work. |
+| Mrs. Bennett | {last} was handled beautifully. | You handled {last} beautifully. |
+| Ms. Harper | I'm told your {work} is excellent. | I'm told you're excellent at {work}. |
+| Ms. Harper | {last} was just right. | You got {last} just right. |
+| Ms. Rivera | {last} still looks lovely. | {last} came out lovely. |
+| Ms. Kim | {last} still looks great. | You did great with {last}. |
+| Mr. Cooper | {last} still looks great. | You did great with {last}. |
+| Mr. Ortiz | {last} was right on time. | You were right on time with {last}. |
+| Mrs. Becker | {last} was well done. | You did a fine job on {last}. |
+| Mrs. Chen | {last} was handled with care. | You handled {last} with care. |
+| Mr. Hayes | {last} was on the minute. | You were on the minute with {last}. |
+
+**Decision 1, the four customers at Level 11:** the new words fit both their Level 11 upkeep
+and their Level 12 deliveries, so nothing changes again when they move. Who refers whom is
+unchanged, and so is each one's personality.
+
+| Customer | Before | After |
+|---|---|---|
+| Mrs. Chen (Ms. Harper's referral) | Mrs. Chen needs someone to collect it from the shop. | Mrs. Chen could use a reliable hand at the plant. |
+| Ms. Parker (Mr. Collins's referral) | Ms. Parker at Lakeside Event Rentals needs help setting up. | Ms. Parker at Lakeside Event Rentals could use a hand getting ready. |
+| Ms. Vasquez (Mrs. Chen's referral) | Ms. Vasquez needs deliveries done. | Ms. Vasquez could use a hand there. |
+| Ms. Moretti (Ms. Parker's referral) | Ms. Moretti needs trays carried. | Ms. Moretti could use a hand in the kitchen. |
+| Ms. Moretti | After {last}, I wouldn't trust anyone else with my trays. | After {last}, you're the only one I trust around my kitchen. |
+| Ms. Moretti | My favourite courier! | My favourite pair of hands! |
+| Mrs. Chen | I know my garments are safe with you. | I know the plant is in good hands with you. |
+| Mrs. Chen | Another collection, if you have time. | Another job for you, if you have time. |
+| Ms. Parker | Ms. Parker here, with another event! | Ms. Parker here, with another idea! |
+
+- **Their move to Level 11 (`levelRequired` 11) comes with their first maintenance job.** Until
+  then they have only Level 12 work, and an introduction at 11 would lead to no call.
+- Ms. Vasquez's lines needed no change.
 
