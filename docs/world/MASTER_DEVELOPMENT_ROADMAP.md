@@ -711,6 +711,11 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The Career screen's next-steps fix, saved as version 105 for Julie's publication (Executive Development, 2026-12-20).**
+- **What:** Skills → Career → Your next steps suggests only jobs open at the player's level (Gameplay, 33b72bc). At Level 10 it named a Level 11 Westbridge job; now it names Garden Cleanup. QA passed it at Levels 1, 5, 10, 11 and 12.
+- **Julie's own checks so far:** her level after the XP table change passes (Level 11 before, jobs since, now Level 12). A save across a rejoin and job times are still open.
+- **Julie is the only player on Grind Line Test** (2026-12-20), so test builds need no server shutdown.
+
 **The phone's Level 11–30 support, saved as version 103 for Julie's publication (Executive Development, 2026-12-20). Julie published version 103 to Grind Line Test (2026-12-20).**
 - **Julie's yes to the merge:** "Yes, merge it" (2026-12-20). The second UI/UX & Phone session's Garage, Skills, Home and Messages work is on main as 304a10d; 388 tests pass.
 - **QA:** review and Play pass both passed. Levels 1–10 read as before, apart from the bike's "Get off" and Home's district on the Properties card. Future vehicles and homes show only "🔒 Level N", and none is announced yet.
