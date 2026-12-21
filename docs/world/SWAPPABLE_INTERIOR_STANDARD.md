@@ -725,7 +725,9 @@ SH-1's bed spots are exactly the longest bed's length, and they pass.
 **SH-1 fitted to Julie's scale targets (2026-12-20).** Residential thickened the outside walls to
 0.7, so every room starts at 0.7 and the right-hand rooms are 10.8 wide. The room doors became 3.6
 (3.4 by a corner), and the Den's and Bedroom 2's doors slide into the wall (commit b6cc79d,
-picture 32). Interior Design checked the moved spots:
+picture 32). Interior Design checked the moved spots, and Residential made these changes in its plan
+data and builder the same day (commit a61db4c; Bedroom 1's sliding door is built in its next
+Studio turn):
 
 22. **Bed spots 8.2 wide, the bed's own width**, as in AP-1. At 8.5 they left only 2.3 to walk
     beside the beds in the 10.8-wide Den and Bedroom 2, under point 11's 2.5:
