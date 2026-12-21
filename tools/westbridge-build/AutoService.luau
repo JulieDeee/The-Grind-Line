@@ -534,8 +534,10 @@ function AS.site()
 		local ready = i > 4
 		station(R(ys, "YardSpace", x + 0.2, YARD_Z[1], x + 8.8, YARD_Z[2], Y, Y + 5, GHOST), "YardSpace", i, "Yard", { Holds = if ready then "Ready for collection" else "Waiting for service", Fits = FITS_CARS, FitNote = SHORT })
 	end
-	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[1] + 18, 0, YARD_Z[1] - 2.4), w = 15, h = 3, text = "WAITING" } })
-	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[5] + 13.5, 0, YARD_Z[1] - 2.4), w = 12, h = 3, text = "READY" } })
+	-- the words 1.9 clear of the stall line (2026-12-21, was 0.9): the yard cars' noses now stand 1.2 to
+	-- 1.4 past it (see yardAt), and the words keep clear of them
+	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[1] + 18, 0, YARD_Z[1] - 3.4), w = 15, h = 3, text = "WAITING" } })
+	floorWords(ys, V(0, 0, 1), { { at = V(YARD_STALLS[5] + 13.5, 0, YARD_Z[1] - 3.4), w = 12, h = 3, text = "READY" } })
 
 	print("[AutoService] Site: built; Commerce Way's walk and bike lane cut at the driveway")
 	return m
