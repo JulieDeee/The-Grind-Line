@@ -711,6 +711,11 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Correction to the townhome re-plan (Residential, 2026-12-21): the townhome question goes back to Julie.**
+- **What was wrong:** Julie's "Re-plan them" was asked with the townhome "about 1.2 wider and 1.4 deeper". Residential found the stair's U takes about 9 of the depth on every floor in the same place, so the floor holding the bedroom and the bathroom needs about 36.5 inside: the roomy townhome is about 6.5 deeper at 7 a row (21.7 wide, the rows' length unchanged), 7.5 at 8 a row. The north row's back is against Market Street, so the depth comes out of the front gardens and the courtyard between the rows: about 13 of its 32. World: 8 a row at 20.2 wide can't fit without moving apartment block A or a road.
+- **Unchanged:** the detached house's re-plan (inside its 32 x 26, new window places), the flats keeping their outsides, and the lights and blinds.
+- **Asked again (proposed, Julie decides):** the townhomes keep today's 19 x 32 and outside with the four rooms inside (Interior Design's today's-outsides layout: living room at the front of the ground floor, kitchen behind with dining for two, master bedroom upstairs at the front, bathroom upstairs at the back; the walk survey found no tight route; 16 townhomes) — recommended by Residential and Executive Development; or the deeper townhomes (7 a row, 14 townhomes, the courtyard about 19 deep instead of 32).
+
 **Julie's decision on the homes inside (2026-12-21).**
 - **Julie, verbatim:** "Re-plan them" (asked: keep today's outsides, or re-plan the townhome and the detached house for roomy rooms; both options carried the lights and blinds, recommended).
 - **Confirmed:** the townhome (TH-1) and the detached house (SH-1) are re-planned so a master bedroom, living room, bathroom and kitchen are each at Interior Design's roomy sizes (the house gets new window places; the townhome about 1.2 wider and 1.4 deeper); the flats keep their outsides with the four rooms inside; a ceiling light in each room and the blinds raised, only on the screen of the player inside, no shadows.
