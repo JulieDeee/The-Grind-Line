@@ -372,7 +372,26 @@ level 13 and so on probably cap at 5 cars".
   - within one job, no car comes twice;
   - across calls, they rotate through the business's own cars;
   - each business has enough eligible vehicles for its highest count in the game. Today that's 3,
-    and 5 once Level 14 opens.
+    and 5 once Level 14 opens. They don't have to stand in one place (Julie, below).
+
+**Julie's answer on where the cars stand** (roadmap dd8e71b), verbatim: "maplewood stays the same.
+each place does not have to have 5 cars in it. it could be 2 here and 3 there."
+- So a job's cars can be split across spots, for example 2 in one place and 3 in another.
+- No lot needs 5 cars, and none are added for it.
+- Maplewood's car wash is unchanged.
+
+**Pass lines it adds,** in a Studio Play at each business:
+- **The cars of one job:** all different, wherever they stand. No car comes twice, including across
+  its spots.
+- **The trail:** each spot's trail leads to the next. When the cars at one spot are done, the
+  marker and trail move on to the next spot's first car, and the last car's leads to the finish.
+  There's no stop with nothing to show where to go, and no trail pointing back at a spot already
+  done.
+- **Progress:** it counts every car across all the spots, so 100% comes only with the last car at
+  the last spot.
+- **The panel:** whatever count it shows, it agrees with the cars done and left across all the spots.
+- **Riding between spots:** it's part of the measured game time that the pay and XP table is built
+  from.
 - **Pay and XP:**
   - each count's pay and XP match Gameplay's framework table for that count, which comes from each
     count's measured game time;

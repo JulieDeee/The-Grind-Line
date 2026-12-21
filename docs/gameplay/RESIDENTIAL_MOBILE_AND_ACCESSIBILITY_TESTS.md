@@ -76,16 +76,18 @@ measured cumulatively as buildings are added, not one prototype at a time.**
     that goes to Executive Development as a real blocker.
 
 **On Julie's phone** (the only step that needs her):
-- **When:** once a build with the homes is published to Grind Line Test, in her next private
-  playtest, before the other 12 townhomes are copied.
-- **What:** the spots of the 2026-12-19 method, as one short checklist from Executive Development:
-  the courtyard, Market Street, the apartments' courtyard and the Loop view, then a ride to the
-  Boulevard and back.
+- **The build:** townhomes 1 to 4 and block A are already in it. They went into her publish of
+  version 100 (12g, main eac6418) and every build since, up to version 105 (Executive Development,
+  2026-12-20). So her check doesn't wait for a new save.
+- **When:** her next private playtest, before the other 12 townhomes are copied. It's on today's
+  flowers. The lighter ones (S2) come later.
+- **What:** section 4's checklist, about 10 minutes. Executive Development gives it to her once.
 - **Good:**
-  - 30 frames a second or better at every spot, and no clear drop from her last reading there;
+  - 30 frames a second or better at every spot, and no clear drop from her last readings;
   - memory settles when she comes back;
   - nothing pops in close by.
-- **Real two-thumb movement:** she walks townhome 1 and flat A2 once (section 2.3).
+- **Real two-thumb movement:** outside, on this build. Inside townhome 1 and flat A2 only once a
+  tester can get in (section 4, part B).
 
 ## 2. Accessibility (Julie's list)
 
@@ -97,6 +99,16 @@ measured cumulatively as buildings are added, not one prototype at a time.**
   room and the bathroom.
 - **Townhomes 2 to 4:** the front door and the first stair. They're the same plan, so this checks that
   the copies match.
+
+**The outside doors stay shut.** That's the standard's "Both outside doors stay shut until buying
+exists". It was checked read only in Studio's place on 2026-12-20, nothing changed. These pieces
+collide:
+- each home's Door.Front slab (3.80 × 7.50);
+- townhome 1's Door.Back;
+- block A's EntranceGlass and EntranceFrame.
+
+Nothing in the game opens them, so nobody gets in, owner or not. In QA's Plays, the test
+character's own screen turns those pieces' collision off, in the Play only.
 
 **The avatar matrix**, from Julie's 2026-12-19 rule (realistic test conditions):
 - **Body types:**
@@ -120,7 +132,7 @@ measured cumulatively as buildings are added, not one prototype at a time.**
 |---|---|---|---|
 | 2.1 | **Avatars wearing backpacks** | Each body type with a large catalog backpack (the BackAccessory slot). Also the game's own carried things: a held tool (blower, broom), and the grocery and leaf bags in the hands. | As above. The pack doesn't push the camera into the walls in the hall, the WC or on the stairs. |
 | 2.2 | **Layered clothing and accessories** | A long layered coat, a wide layered dress or skirt, large hair, and shoulder and waist accessories, on each body type | As above, through every door and stair turn |
-| 2.3 | **Phone navigation** | **In Studio:** the iPhone 7 and iPhone 17 Pro emulators, with the touch thumbstick only (no keyboard), through every route. Tap the phone button inside, and use any prompt (doors, furniture spots) from the touch screen. **On Julie's phone:** one walk of townhome 1 and flat A2 (section 1). | Every route can be walked with the thumbstick, every prompt can be tapped, and the phone opens and closes inside. Julie reports only problems. |
+| 2.3 | **Phone navigation** | **In Studio:** the iPhone 7 and iPhone 17 Pro emulators, with the touch thumbstick only (no keyboard), through every route. Tap the phone button inside, and use any prompt (doors, furniture spots) from the touch screen. **On Julie's phone:** the outsides now, and one walk of townhome 1 and flat A2 once testers can get in (section 4). | Every route can be walked with the thumbstick, every prompt can be tapped, and the phone opens and closes inside. Julie reports only problems. |
 | 2.4 | **The camera on stairs and in small rooms** | Up and down every flight, turning at each landing, then into the WC, the en-suite, the laundry closet and the halls. On both phone sizes, at the default zoom and fully zoomed out. The camera's position is logged against the home's walls each frame. The occlusion mode is recorded. | The camera never stops inside a wall or **inside a neighbour's home**: interiors are private to their owner and guests (Julie, 2026-12-19). The character stays in view, or the camera goes cleanly to first person. No shaking back and forth at a landing. |
 | 2.5 | **Furnished interiors** | After Interior Design places the furniture in townhome 1 and flat A2 (final pieces, or same-size stand-ins), the routes are walked again with the widest avatar, a backpack and a layered coat | The approved clearances stay clear: doors 3.2 clear, the WC and en-suite 3.0, halls 3.9–4.0, stairs 3.6 between the handrails. Every room and furniture spot can be reached. The furniture doesn't trap the camera (2.4 again). Julie's rule: furniture never takes the circulation routes. |
 | 2.6 | **Two players and visitors** | **In a Play:** a second character in the players' own collision group walks each route the other way: passing on the stairs, in the halls and in the doorways. **With two real players:** Studio's two-player test (Test → Clients and Servers → 2 Players) is joined to the next two-player session that's already planned, rather than one of its own. | The players pass through each other (Julie's decision of 2026-12-12), so nobody is ever blocked. Both cameras stay out of the walls with another player close by in a small room. A visitor can walk in and out of every built home. **Visits as a feature** (owners, guests, privacy) don't exist yet. They're tested when Residential's housing plan builds them. |
@@ -136,16 +148,90 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
 | R-QA3 | QA | 20 minutes | S2, after World's flower pass |
 | R-QA4 | QA | 30 minutes | 2.5, after Interior Design's furniture is in townhome 1 and flat A2 |
 | Each building turn | Residential, with QA checking | 15–20 minutes at the end | The next stage's readings (S3, S4 …), done the same way so they add up |
-| On the phone | Julie | about 10 minutes, in a playtest she's already doing | Section 1's spots and the walk in 2.3 |
+| On the phone | Julie | about 10 minutes, in a playtest she's already doing | Section 4: part A on today's build, part B once testers can get in |
 
 - **The order:** R-QA1 and R-QA2 as soon as there's a turn: today's homes are already built. R-QA3 and
   R-QA4 when those pieces arrive.
 - **The other 12 townhomes go ahead when:** R-QA1 to R-QA4 pass, the flower pass is done, and
   Julie's phone check passes. Her list puts "Physical mobile device navigation" before the copies.
-- **So townhomes 1 to 4 and block A have to reach a published Grind Line Test build first.** That
-  build is Executive Development's: the save, and her publication. Her phone check then rides on the
-  next private playtest she does.
+- **Her phone check, part A** (outsides and readings), can be done on today's build (versions
+  100–105).
+- **Part B** (walking inside) needs a way in for testers, published to Grind Line Test (section 4).
 
 **Reported:**
 - each turn's results go to Executive Development and Residential, in QA's notes and here;
 - Julie hears only a failed test or a real blocker.
+
+## 4. Julie's phone check (as she reads it)
+
+For Executive Development to give Julie once.
+
+> **The Linden Court homes on your phone: about 10 minutes**
+>
+> This checks how the new homes run on a real phone, before the other 12 townhomes are built. It's
+> on Grind Line Test, with your own save. The homes are already in the build you have.
+>
+> **Before you start**
+> 1. Join Grind Line Test.
+> 2. Go **Off duty** in your phone, so no call rings, then put the phone away.
+> 3. Turn on **Performance Stats**: the Roblox menu → Settings → Performance Stats. The bar shows
+>    Mem, CPU, GPU and Ping.
+>
+> **At each reading:** stand still, look round slowly for 10 seconds, then write down Mem, CPU, GPU
+> and Ping. If you see orange or red bars when you tap a figure, note whether they're brief or last
+> 10 seconds or more.
+>
+> **Getting there:** ride north up Westbridge Boulevard past Gateway Drive and Commerce Way. At the
+> third cross street, **Market Street**, turn left. Ride west along it, through Downtown, to the end,
+> where it meets the Loop. The apartment block and then the row of four townhomes are on your left.
+> On the way in, watch for anything popping in close by, or a stutter as the homes come into view.
+>
+> | # | Where | Mem (MB) | CPU (ms) | GPU (ms) | Ping | Slow frames? |
+> |---|---|---|---|---|---|---|
+> | 1 | **Market Street at the Loop.** Stand at the corner and look east along Market Street, back the way you came, with the townhomes' backs on your right | | | | | |
+> | 2 | **Behind townhome 1.** On Market Street's sidewalk, behind the end townhome nearest the Loop, facing its terrace and glazed back door | | | | | |
+> | 3 | **The townhome courtyard.** Walk in from the Loop along the path between the two rows of homes. Stand on the lawn in front of townhome 1 (the first home, by the Loop), facing its front door. Then walk up to its door and along all four front gardens with the thumbstick | | | | | |
+> | 4 | **The apartment courtyard.** Walk out of the courtyard to Linden Court, cross it, and stand in the apartment courtyard facing the block's glass entrance under the LINDEN COURT APARTMENTS canopy. Then walk up the ramp to the entrance | | | | | |
+> | 5 | **Market Street beside the apartments.** Back out to Market Street, on the sidewalk beside the apartment block | | | | | |
+> | 6 | **Westbridge Boulevard at Gateway Drive.** Ride there, then read | | | | | |
+> | 7 | **Market Street at the Loop again,** as reading 1 | | | | | |
+>
+> **For comparison:**
+> - These spots haven't been read before.
+> - Your last readings in Westbridge were on December 17, riding round Commerce Park and Town Hall:
+>   - memory 1,169 to 1,211 MB, falling as you rode;
+>   - CPU 15.4 to 17.3 ms and GPU 13.2 to 15.5 ms, about 58 to 60 frames a second;
+>   - ping 33 to 34 ms.
+> - Junction and Motor Row have been added since. Your own line from then still stands: if memory
+>   passes about 1,200 MB, Downtown gets smaller (your call).
+>
+> **Good:**
+> - **Frame rate:** CPU and GPU both under 33 ms at every spot (30 frames a second or better),
+>   ideally near December 17's 58 to 60.
+> - **Slow frames:** none lasting 10 seconds or more.
+> - **Memory:** reading 7 back near reading 1, not only climbing.
+> - **Riding in:** nothing pops in close by, and no stutter as the homes come into view.
+> - **On foot:** on the garden paths, the townhome steps, the courtyard path and the apartment ramp,
+>   you never catch on anything or have to jump.
+>
+> **Send back:** the seven readings, plus anything that went wrong. Nothing else is needed.
+
+**Part B: walking inside (once a tester can get in).**
+- **Why it's separate:** the outside doors are shut for everyone in this build (section 2). So
+  Julie's own walk inside, the "Physical mobile device navigation" on her list, needs a way in for
+  testers, published to Grind Line Test.
+- **One way to do it:** her screen alone turns off the four door pieces' collision. The doors stay
+  shut for everyone else, and the blinds stay drawn.
+- **Still to decide:** who builds it, and whether it's built at all. Residential is asked; Executive
+  Development decides.
+- **Then she walks, with the thumbstick:**
+  - **townhome 1:** in at the front door, the living room, the WC, up both stairs to every floor,
+    Bedroom 2, the main bedroom, the en-suite, and out through the back door to the terrace;
+  - **flat A2:** in at block A's glass entrance, through the lobby, up the stairs to flat A2, and
+    each room and the bathroom.
+- **Good:**
+  - she never catches or gets stuck;
+  - on the stairs and in the WC, the en-suite and the bathroom, the camera never stops inside a
+    wall or shows the home next door;
+  - the phone opens and closes inside.
+- **What she sends:** problems only.
