@@ -711,6 +711,12 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The Fleet Detail fix and Mr. Ellis's yard cars, saved as version 109 for Julie's publication (Executive Development, 2026-12-21).** Version 109 is version 108 plus:
+- **The Fleet Detail** (Mr. Turner, Commercial Motors): no vehicle is more than an SUV's work, 59 spots a step instead of 107–109; pay and XP unchanged (Gameplay, 97e1a35).
+- **Mr. Ellis's Service Detail rings:** Auto Service's three yard cars stand 2 further from the fence, so there's room to work round them; the WAITING / READY words moved 1 to stay clear (Executive Development, d310a98 and e98e2a5).
+- **QA passed both in one Play** (SECTION9_AUDIT_2026-12-20.md section 17).
+- **Animal Care's focus share (Executive Development's call, 2026-12-21):** with the repeat rules, an Animal Care focus brings about 44% of calls instead of 50%, for variety. Julie's section 3 asked for fewer repeats, so no question to her; it's a note in her playtest response.
+
 **Gameplay's playtest fixes and the Motor Row detailing jobs, saved as version 108 for Julie's publication (Executive Development, 2026-12-21).** Version 108 is version 107 plus Gameplay's 12u + 12v (main 476da3a).
 - **In it:** a customer's repeat calls are limited by the clock as well as by count (section 3); targets rotate (Mrs. Foster's places, groups of window panes, the details' cars); the rarely offered pressure washes ring (section 9); no litter under vehicles (section 4); the detailing jobs: the five Motor Row managers' own details and Mr. Delgado's contract details, 2 cars at Level 11 and 3 at Level 12, pay and XP from the approved framework.
 - **QA passed it** (SECTION9_AUDIT_2026-12-20.md sections 11 to 13).
