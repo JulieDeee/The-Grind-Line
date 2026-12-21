@@ -924,15 +924,16 @@ local TH1 = {
 }
 
 -- (refined 2026-12-19, evening, for Julie's answers: a double bed and a dressing room upstairs, a
--- sofa, TV and coffee table, dining for four and a fridge place downstairs; approved at 32 x 26 on
+-- sofa and TV, dining for four and a fridge place downstairs; approved at 32 x 26 on
 -- 2026-12-20, then fitted to her scale review, as tools/westbridge-build/Residential.luau builds it)
 -- 32 x 26, two storeys. The front is as approved; the house is 2 deeper at the back. The outside
 -- walls are 0.7, so the stair (4.2) and the corridor and gallery (3.6) fit with every room its width.
 -- The stair climbs straight from the front hall to a landing at the back (18 steps of 0.578 on
 -- treads of 1.0), so upstairs the space over the front door is free: the dressing room, between the
 -- gallery and Bedroom 1. Downstairs the living room is a room of its own off the front hall; the
--- kitchen and dining open off the back hall, by the back door. Doors 3.6 (3.4 by a corner); the den's
--- and Bedroom 2's slide into the wall, clear of the bed.
+-- kitchen and dining open off the back hall, by the back door. Doors 3.6 (3.4 by a corner); the
+-- bedrooms' and the den's slide into the wall, clear of the bed. Spots as Interior Design checked them
+-- (2026-12-20, 568cda9): beds 8.2, the bed's own width; no coffee table; the desk under the window.
 local SH1 = {
 	w = 32, d = 26,
 	extra = { { 2, -5, 30, 0, "#efe9da", name = "porch" } },
@@ -944,7 +945,7 @@ local SH1 = {
 				{ 12.1, 0.7, 20.1, 4.3, name = "Hall", size = false }, { 16.5, 4.3, 20.1, 21.3, size = false },
 				{ 12.1, 4.3, 16.3, 21.3, kind = "stair", axis = "z" },
 				{ 12.1, 21.3, 20.1, 25.3, name = "Back hall", size = false },
-				{ 20.5, 0.7, 31.3, 14, name = "Den or bedroom" }, { 20.5, 14.4, 31.3, 25.3, name = "Bath and laundry" },
+				{ 20.5, 0.7, 31.3, 14, name = "Den or bedroom", lz = 1.6 }, { 20.5, 14.4, 31.3, 25.3, name = "Bath and laundry" },
 			},
 			windows = {
 				{ 3.0, 10.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 1.8, 5.8, wall = "back" }, { 23, 28, wall = "back" },
@@ -953,8 +954,9 @@ local SH1 = {
 			doors = { { 13.9, 18.1, wall = "front" }, { 14.1, 17.9, wall = "back" } },
 			innerDoors = { { 0.8, 4.2, x = 11.9, open = true }, { 21.6, 25.0, x = 11.9, open = true }, { 6.0, 9.6, x = 20.3 }, { 16.0, 19.6, x = 20.3 } },
 			spots = {
-				{ 0.9, 2.2, 6.1, 12.8, name = "sofa" }, { 6.3, 5.0, 9.3, 10.0, name = "table" }, { 9.6, 5.0, 11.7, 13.0, name = "TV" },
-				{ 22.8, 0.9, 31.3, 13.6, name = "bed" },
+				-- no coffee table: with one, 0.5-0.85 to sit (Interior Design, 2026-12-20, 568cda9)
+				{ 0.9, 2.2, 6.1, 12.8, name = "sofa" }, { 9.6, 5.0, 11.7, 13.0, name = "TV" },
+				{ 23.1, 2.5, 31.3, 14.0, name = "bed" },
 				{ 0.9, 13.6, 7.7, 18.8, name = "dining (4)" }, { 0.7, 22.1, 7.7, 25.3, name = "kitchen" }, { 0.7, 19.1, 3.7, 22.1, name = "fridge" },
 			},
 		},
@@ -974,7 +976,7 @@ local SH1 = {
 			},
 			innerDoors = { { 3.4, 7.0, x = 11.9 }, { 16.6, 20.0, z = 7.8 }, { 8.6, 12.2, x = 20.3 }, { 16.6, 20.2, x = 20.3 }, { 21.6, 25.0, x = 11.9 } },
 			spots = {
-				{ 0.7, 4.1, 9.2, 15.6, name = "bed" }, { 22.8, 4.1, 31.3, 15.6, name = "bed" }, { 21.3, 21.9, 28.3, 25.3, name = "desk" },
+				{ 0.7, 4.1, 8.9, 15.6, name = "bed" }, { 23.1, 4.1, 31.3, 15.6, name = "bed" }, { 22.0, 21.9, 29.0, 25.3, name = "desk" },
 				-- the dressing room, a piece a spot (Interior Design, 2026-12-19, point 20)
 				{ 12.3, 0.7, 14.4, 2.7, name = "W" }, { 14.5, 0.7, 17.5, 2.7, name = "table" }, { 17.6, 0.7, 19.7, 2.7, name = "W" },
 			},
@@ -1133,7 +1135,7 @@ do
 		"Downstairs: the living room on its",
 		"own; kitchen, dining for four and",
 		"the fridge by the back hall and door.",
-		"Doors 3.6; the den's and Bedroom 2's",
+		"Doors 3.6; the bedrooms' and the den's",
 		"slide into the wall, clear of the bed.",
 	}, 12, 18)
 

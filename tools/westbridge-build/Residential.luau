@@ -1172,13 +1172,15 @@ local function smallHome(parent, n)
 	h.rect(inner, "CorridorWall", LN[1], FL[1], LN[2], FL[2], F0, low, Look.plaster)
 	-- the doorways: { the partition's room-side face (lx; lz for the dressing room's), the opening's
 	-- middle, the room's way, the floor, the way the open leaf folds (nil: a cased opening; "pocket":
-	-- a sliding door, where an open leaf would stand across a double bed's place), the width, the
-	-- casings' width (narrower by a corner) }
+	-- a sliding door, where an open leaf would stand across a double bed's place or its foot, sliding
+	-- into the wall on f's +X side: towards the front on the right, the back on the left), the width,
+	-- the casings' width (narrower by a corner). Bedroom 1's slides too (Interior Design, 2026-12-20,
+	-- 568cda9): open towards the front, its leaf stood 0.4-0.7 from the bed's foot. }
 	local L, R = -h.right, h.right
 	for _, q in {
 		{ HL[1], DM.living, L, F0, nil, NW, 0.1 }, { HL[1], DM.kitchen, L, F0, nil, NW, 0.3 },
 		{ HL[4], DM.den, R, F0, "pocket", RD.w }, { HL[4], DM.laundry, R, F0, h.front, RD.w },
-		{ HL[1], DM.bedroom1, L, F1, h.front, RD.w }, { HL[1], DM.bathroom, L, F1, h.front, NW, 0.3 },
+		{ HL[1], DM.bedroom1, L, F1, "pocket", RD.w }, { HL[1], DM.bathroom, L, F1, h.front, NW, 0.3 },
 		{ HL[4], DM.bedroom2, R, F1, "pocket", RD.w }, { HL[4], DM.study, R, F1, h.front, RD.w },
 		{ WE[1], DM.dressing, h.front, F1, h.right, NW, 0.1, along = "x" },
 	} do

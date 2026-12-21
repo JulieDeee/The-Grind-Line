@@ -306,12 +306,21 @@ would leave no room to walk beside the double beds. So the outside walls are 0.7
 | Front door | 3.4 × 7.4 | **4.2 × 7.8** |
 | Back door | 3.4 × 7.4, solid | **3.8 × 7.8, glazed** (frosted), as the townhomes' |
 | Room doors | 3.0 | **3.6** (3.2 clear); 3.4 (3.0 clear) for the bathroom's and the dressing room's, by a corner |
-| The den's and Bedroom 2's doors | hinged | **sliding into the wall**: an open leaf would stand across the bed |
-| Rooms | 11 wide each side | living side 11, den side 10.8; every bed keeps 2.3 or more to walk beside it |
+| The bedrooms' and the den's doors | hinged | **sliding into the wall**: an open leaf would stand across the bed, or 0.4–0.7 from its foot (Bedroom 1) |
+| Rooms | 11 wide each side | living side 11, den side 10.8; every bed keeps 2.6 or more to walk beside it |
 
 The front hall stays 3.6 deep: the 17 goings of the straight stair and the landing take the rest of
 the house's depth. Its 8 width and the low first steps make it the widest space downstairs; the
 avatar tests will show if it's enough.
+
+**Interior Design's check of the furniture spots (2026-12-20, their standard's points 22–24):**
+- **No coffee table in the living room.** With the sofa, a table and the TV across its 11, there
+  was 0.5–0.85 to sit (the townhome has 1.1–1.4). The sofa and TV keep their places, 3.5 apart.
+- **Each bed's spot is the bed's own width, 8.2,** so the walk beside it is 2.6–2.8. The den's bed
+  stands against the back partition like the bedrooms'.
+- **Bedroom 1's door slides too,** back into the partition: hinged, its open leaf stood 0.4–0.7
+  from the bed's foot.
+- **The study's desk is centred under the back window.**
 
 ### The flats and the core, refined (2026-12-19)
 
