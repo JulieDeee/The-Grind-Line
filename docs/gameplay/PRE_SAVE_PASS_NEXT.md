@@ -19,9 +19,44 @@ Verified in Studio by measurement on 2026-12-20, read only in Edit with nothing 
 - **The wording:** both faces read as built.
 - **Colours and place:** the diff changes only thickness and post heights.
 - **Julie's two examples:** both are among the 8.
-- **The other signs:** all 13 Westbridge signs with posts pass.
+- **The other signs:** QA's first look only took signs whose supports are named "Post". It missed
+  two other T&L signs, which are still T&L's to fix (section 3):
+  - the academy's AccessibleStall sign (support named "SignPost");
+  - Junction's bay B sign.
 
-World's own three signs come in 12r.
+## 2a. World's sign supports (World's 12r; main 2773eed): PASS
+
+Verified in Studio by measurement on 2026-12-20, read only in Edit with nothing changed, plus World's
+pictures in `captures/signs/`.
+- **The modules:** Studio's Sawyer, CopperSpoon, CommercePark and Commons match the save note in
+  bytes and Adler-32. Main's files match it in bytes and sha1.
+- **Nothing crosses a face.** Every lettered face of the fixed signs was tested for any visible part
+  within 0.5 in front of it:
+  - **The Copper Spoon's driver sign:** the panel is 0.36 thick and the posts sit inside it, 0.10
+    under its top.
+  - **The accessible-parking signs:** Commerce Park's 5 and Lakeside's copy are each 0.30 thick, and
+    the post sits inside, 0.10 under the top.
+  - **Sawyer's pylon:**
+    - the posts sit inside the panel and the top, and end 0.10 under the top;
+    - "SAWYER" and "LUMBER & BUILDING SUPPLY" are clear on both faces.
+  - **Sawyer's timber shed:**
+    - "SAWYER TIMBER YARD" and the drive-through line now stand in front of the shed posts and the
+      rack uprights;
+    - the posts are behind, and the post shoes are below.
+  - **Sawyer's two parking signs:** each post stands behind the lettered front, flush with its top.
+    That's as built, and World didn't need to change them.
+- **The arch reads "START · FINISH" in full:**
+  - the banner ends at the posts' inner faces (z ±4.90), and nothing covers it;
+  - the lettering fits on both faces, at 389 and 390 of the label's 392 pixels;
+  - World's after picture shows the S and the H whole;
+  - it fills the banner almost to the posts. So seen at a sharp angle, a post can still hide the
+    edge of the first or last letter. Straight on, it reads in full.
+- **Wording and colours** are as before on every face: the diff changes no text or colour.
+- **Placement:** the signs stand where they were, with two intended changes:
+  - the two shed signs moved about 1 stud forward, onto the posts' faces;
+  - the banner is 0.3 shorter at each end.
+- **Trees:** some accessible-parking signs have a tree's leaves near the face (StoreMaple). That's
+  planting, not a support, and the after picture shows the sign clear.
 
 ## 2. The Icon packs section (UI/UX & Phone's 12q; main 5630404)
 
@@ -86,4 +121,6 @@ rejoin.
 
 - **Residential's 12t:** the owner-only test entry. The pass lines are in
   RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 5.
-- **World's 12r:** its three signs and its full sign list, checked the same way as section 1.
+- **T&L's next turn:** the academy's AccessibleStall sign, and Junction's bay B sign.
+  - The AccessibleStall sign is 0.12 thick, and its 0.24 SignPost crosses both lettered faces.
+  - Both are checked the same way as section 2a.
