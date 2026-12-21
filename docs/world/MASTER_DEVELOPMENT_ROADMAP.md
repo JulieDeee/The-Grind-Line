@@ -711,7 +711,7 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
-**The test entry for Julie's tester account and Maplewood's grass in Westbridge, saved as version 111 for Julie's publication (Executive Development, 2026-12-21).**
+**The test entry for Julie's tester account and Maplewood's grass in Westbridge, saved as version 111 for Julie's publication (Executive Development, 2026-12-21). Julie published version 111 to Grind Line Test (2026-12-21).**
 - **The test entry:** Julie's phone account isn't the game's owner, so the owner-only entry stayed off for her ("No button at all"). It's on the testers' list she approved, so the entry now switches on for the owner or a listed tester, on Grind Line Test only (Residential, 12z and 12z2; Executive Development's decision). The detached house's front door is added.
 - **The grass:** every Westbridge lawn is Maplewood's plain grass, and the three bright unfinished lawns at Linden Court and the corner park match (World, 12aa).
 - **QA passed both.** Next: Gameplay's whole Town Hall lawn and Maplewood Park's dark grass (12ab).
