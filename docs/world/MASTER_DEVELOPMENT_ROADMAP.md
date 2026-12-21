@@ -711,6 +711,10 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The homes inside: Executive Development's request to Julie (2026-12-21, Residential's 12ac with Interior Design).**
+- **Found:** no home has a light inside and every blind is drawn (Studio's Edit view hides this). Four rooms at Interior Design's roomy sizes do not fit in any home type inside today's outsides: the townhome is 17 wide inside with its stair band, the detached house's windows are spaced for rooms about 11 wide, the flat's front door is fixed by its stair core. The walk survey found no tight route in the townhome or the flats: the dark made them feel tight. Built so far: townhomes 1 to 4, apartment block A, detached house 1.
+- **Asked (proposed, Julie decides):** 1. the lights and blinds: a ceiling light in each room and the blinds raised, only on the screen of the player inside (passers-by see them drawn; at most 16 lights, none casting shadows). Recommended. 2. the room size: A, keep today's outsides, the four rooms take today's shapes joined up, the small ones with lighter furniture; or B, re-plan the townhome and the detached house (new window places; the townhomes about 1.2 wider and 1.4 deeper, so 7 a row instead of 8 unless World finds the length), the flats as A. Recommended: B, since only 6 homes are built and room to move is the goal.
+
 **The shaded grass and the wallpapers in Phone Studio, saved as version 115 for Julie's publication (Executive Development, 2026-12-21).** Gameplay's 12ab2 (the park's shaded grass reads green) and UI/UX's 12q4 (Wallpapers in Shopping › Phone Studio from Level 2, faster icon packs). QA passed both. Next in Studio: Gameplay's run club routes (12ad).
 
 **Run club routes, and a Westbridge run club (Gameplay, slot 12ad, 2026-12-21).**
