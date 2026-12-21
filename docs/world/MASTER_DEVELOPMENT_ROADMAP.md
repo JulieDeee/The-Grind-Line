@@ -738,6 +738,7 @@ the office windows (they're architecture).
   - **Confirmed:** a detailing job cleans 2 cars at Level 11, 3 at Level 12, 4 at Level 13 and 5 from Level 14 on (the cap). Fewer cars, lower pay and XP. This replaces Exterior Detail's $315 for one car.
   - **Proposed implementation:** the car count follows the player's level when the call rings; pay and XP come from the framework on each count's measured game time (a new player's and an experienced player's); Levels 13 and 14 take effect when those levels open. It applies to the Westbridge detailing jobs (Level 11 and up); Maplewood's Level 2 car wash is unchanged. Gameplay; QA checks each count.
   - **Julie, 2026-12-20, verbatim:** "maplewood stays the same. each place does not have to have 5 cars in it. it could be 2 here and 3 there." **Confirmed:** Maplewood's car wash is unchanged, and a job's cars don't all have to stand in one place: a 5-car job can be 2 cars in one spot and 3 in another, so no lot needs 5 cars and none are added for it.
+  - **Cars at another business: Julie, 2026-12-20, verbatim:** "it could be the auto spas job they were hired by the companies". **Confirmed:** a job whose cars are at other companies' lots can be Precision Auto Spa's (Mr. Delgado's), the Spa hired by those companies. **Proposed:** each manager's own-lot detailing stays as planned; Mr. Delgado also offers contract details across the companies, kept apart by the repeat rule so he doesn't take most Automotive Care calls.
 
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
 - **Her report, verbatim:** [PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md). She reached Level 11, then Level 12 MAX, through play.
@@ -2138,6 +2139,9 @@ or confirmed by Executive Development before the public launch:
     the published one, all 27 are made again there, with new ids in Config/Wallpapers, and the old
     ones are taken off sale.
   - Until then the Robux icon packs show "coming soon" (ca5c1e9), so testing is unaffected.
+
+**Added by Executive Development (2026-12-20):**
+- [ ] **Remove the owner-only test entry to the shut homes** (Residential), built so Julie can walk townhome 1 and flat A2 on her phone for her accessibility check. It works only on Grind Line Test and only for the game's owner; it comes out before launch.
 
 **Proposed additions (Marketing & Monetization, 2026-12-19; for Julie's confirmation):**
 - [ ] **Who can see the game: Julie chooses the route by January 22.**
