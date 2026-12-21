@@ -249,12 +249,14 @@ Achievements.LIST = {
 		requirement = { stat = "Certifications", count = 7, unit = "certificate", units = "certificates" },
 	},
 	-- Community (Milestone 8.2; docs/gameplay/MILESTONE_8_PLAN.md, section 6). Recognition only.
+	-- (12ad, Julie, 2026-12-21) The group is "Neighbors", no longer "Maplewood community": both
+	-- Running Clubs' runs count towards Running Mates and Community Regular. Shown only, never saved.
 	{
 		id = "CommunityRunningMates",
 		name = "Running Mates",
 		description = "Finish a Running Club run that another player finishes too.",
 		category = "Community",
-		group = "Maplewood community",
+		group = "Neighbors",
 		icon = "🤝",
 		emblem = "2",
 		rarity = "Bronze",
@@ -265,7 +267,7 @@ Achievements.LIST = {
 		name = "Community Regular",
 		description = "Finish a Running Club run and stay to the end of an Evening Social.",
 		category = "Community",
-		group = "Maplewood community",
+		group = "Neighbors",
 		icon = "🏘️",
 		emblem = "★",
 		rarity = "Bronze",
@@ -276,7 +278,7 @@ Achievements.LIST = {
 		name = "Good Neighbor",
 		description = "Stay to the end of 5 Evening Socials.",
 		category = "Community",
-		group = "Maplewood community",
+		group = "Neighbors",
 		icon = "🎶",
 		emblem = "5",
 		rarity = "Silver",
