@@ -711,6 +711,8 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**The shaded grass and the wallpapers in Phone Studio, saved as version 115 for Julie's publication (Executive Development, 2026-12-21).** Gameplay's 12ab2 (the park's shaded grass reads green) and UI/UX's 12q4 (Wallpapers in Shopping › Phone Studio from Level 2, faster icon packs). QA passed both. Next in Studio: Gameplay's run club routes (12ad).
+
 **Run club routes, and a Westbridge run club (Gameplay, slot 12ad, 2026-12-21).**
 - **Julie, verbatim:** "who is handling the run club? The maplewood run club needs 3 to 4 different routes possibly lengths and times for runs as well. also i would like to add the run club to westbridge and i would like it to be once an hour but at maplewoods 30 min mark . same thing atleast 5 different roytes with diffent lengths and times."
 - **Confirmed:** the Maplewood Running Club gets 3 to 4 routes (different lengths and times wanted), still on the hour; a Westbridge run club runs once an hour at :30, with at least 5 routes of different lengths and times. Gameplay owns the run club (Milestone 5A).
