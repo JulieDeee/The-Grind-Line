@@ -711,6 +711,13 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Julie inside the homes on version 111 (2026-12-21).** The test entry works live for her tester account.
+- **Julie, verbatim:** "the homes are pretty dark inside and one thing i noticed is it is hard to get around inside especially the detached house because the stairs are ight in front of the door"
+- **Confirmed (her report):** the homes are too dark inside; they are hard to get around, worst in the detached house, whose stairs are right in front of the front door.
+- **Found (Executive Development, from the files):** the homes have no lights inside (Maplewood's homes have a ceiling light in their rooms), and every window's blind is drawn for everyone, the person inside included. In the detached house the stair's foot starts 3.6 inside the front door and faces half the doorway.
+- **Proposed, needs Julie's approval from pictures (Residential with Interior Design, slot 12ac):** lights in each room and the blinds open for whoever is inside; a detached-house layout whose front door opens into a clear hall; a check of the townhome's and the apartments' routes. No Lighting, graphics quality or shadow changes.
+- **Maplewood Park's dark grass (Gameplay, 12ab):** the uncut grass in the big maple's full shade has always rendered near black (Lighting, the grass mesh and the trees are unchanged); it stood out because the shaded grass was the last left. Options for Julie: leave it, or lighter grass under the trees (pictures first).
+
 **The test entry for Julie's tester account and Maplewood's grass in Westbridge, saved as version 111 for Julie's publication (Executive Development, 2026-12-21). Julie published version 111 to Grind Line Test (2026-12-21).**
 - **The test entry:** Julie's phone account isn't the game's owner, so the owner-only entry stayed off for her ("No button at all"). It's on the testers' list she approved, so the entry now switches on for the owner or a listed tester, on Grind Line Test only (Residential, 12z and 12z2; Executive Development's decision). The detached house's front door is added.
 - **The grass:** every Westbridge lawn is Maplewood's plain grass, and the three bright unfinished lawns at Linden Court and the corner park match (World, 12aa).
