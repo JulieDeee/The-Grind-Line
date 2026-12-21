@@ -723,6 +723,18 @@ test("Levels 11–12: Westbridge's 11 customers, their jobs and where each is do
 			`{site.jobId} site`
 		)
 	end
+	-- (Julie, 2026-12-21) the Town Hall lawn is the whole lawn, not strips between its trees
+	for _, site in WorkSites.LIST do
+		if site.jobId == "TownHallLawn" then
+			local a = (site.areas :: { any })[1]
+			eq(
+				#(site.areas :: { any }) == 1 and a.x0 == -97.5 and a.x1 == -38 and a.z0 == -506 and a.z1 == -457,
+				true,
+				"the Town Hall lawn: one area, the whole lawn"
+			)
+		end
+	end
+	eq(Jobs.TownHallLawn.pay == 440 and Jobs.TownHallLawn.xp == 275, true, "the Town Hall lawn: $440 and 275 XP, as before")
 	-- Event setup (job 10): like planting, a mark for every piece, each step its own
 	local setup = Jobs.EventSetup
 	eq(setup.pay == 500 and setup.xp == 340, true, "Event setup: $500 and 340 XP (the framework)")

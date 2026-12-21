@@ -60,15 +60,16 @@ local function commonsEvent(): { y: number, marks: { Mark } }
 end
 
 WorkSites.LIST = {
-	-- Mrs. Bennett (Town Hall): the lawn east of the forecourt, in three strips either side of its
-	-- two trees (at x -76 and -54). Lawn top y 0.12.
+	-- Mrs. Bennett (Town Hall): the whole lawn east of the forecourt, the TownHallLawn part (60 by
+	-- 49). Lawn top y 0.12. (Julie, 2026-12-21: "for some reason the grass is in strips. its not the
+	-- whole lawn") It was three strips with bare lanes along its two lines of trees (x -79..-73 and
+	-- -57..-51); the trees' trunks keep the grass off them (JobService's head-height check), as on
+	-- any lawn. Pay and XP stay the same (Julie: "keep the rate the same").
 	{
 		address = "Westbridge Town Hall",
 		jobId = "TownHallLawn",
 		areas = {
-			{ x0 = -97.5, x1 = -79, z0 = -506, z1 = -457, y = 0.12 },
-			{ x0 = -73, x1 = -57, z0 = -506, z1 = -457, y = 0.12 },
-			{ x0 = -51, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
+			{ x0 = -97.5, x1 = -38, z0 = -506, z1 = -457, y = 0.12 },
 		},
 		property = "Westbridge Town Hall lawn",
 	},
