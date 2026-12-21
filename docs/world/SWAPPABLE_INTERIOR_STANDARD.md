@@ -127,10 +127,16 @@ doors stay shut until buying exists. Room doors are open frames.
     leaves.
   - This keeps decision 1. Today only the game's owner and listed testers can get in (the test
     entry). Once homes can be bought, the owner and their guests can.
-  - When the interior is built, `InteriorController` takes this over: the screen that draws the
-    interior hides the blinds and lights its own fittings.
+  - The switch is the first job of `InteriorController` (Interior Design's, section 1). Interior
+    Design writes it in a claimed Studio turn once Julie approves Residential's 12ac pictures,
+    which show it by day: the game has no night. Nothing of it is kept in the place before then.
+    When the interior is built, the same controller hides the blinds and lights its own fittings
+    on the screens that draw the interior.
   - **The open blinds read as raised roller blinds:** the cloth hidden, the bottom bar moved up
     under the cassette, the cassette kept.
+  - **A blind is never down on the inside player's screen.** The cloth doesn't collide, so the
+    camera slides behind it to the glass. A player standing with their back to a window then sees
+    nothing but fabric (12ac pictures 23 and 24). Raising it for the player inside ends that.
   - **The room lights** are plain flush ceiling lights in the shell, one at each light point, their
     light off until the player inside switches them on, as the shell's blind stands in for the
     window treatment:
@@ -973,7 +979,9 @@ a save with furniture, a kit and more than one home, not a blank profile:
   wide bundle body wearing layered clothing. Each goes through every door, hall and stair without
   snagging. Each walks every way between the furniture without passing through a piece, and stands
   beside each bed and at the sofa, the basin and the hob. The camera keeps the avatar in view in
-  every room and hall;
+  every room and hall. With the avatar's back to each window and each curtain, the camera never
+  gets behind fabric. The interior draws no lowered blind or closed curtain for the player
+  inside, and its open curtains hang beside the window;
 - **in the furnished rooms, with QA and Residential** (Julie's approval of 2026-12-20): the largest
   avatar wearing a backpack and other accessories, on a real phone as well as Studio's. Also the
   camera on the stairs and in the small rooms (the WC, the en-suite), and two players, an owner
