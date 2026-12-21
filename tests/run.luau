@@ -6661,6 +6661,34 @@ test("running club routes: Westbridge's roads crossed only on the painted crossw
 	end
 end)
 
+-- (12ad) Things over a path that a checkpoint's ground, found from above (EventService and
+-- EventController's groundAt), would be taken for: footprints measured in Studio, 2026-12-21, with
+-- a stud to spare. The running arch's banner frame (x 61.6..62.4, 12.5 up) stopped every Westbridge
+-- finish counting until the finish moved clear of it.
+local OVER_THE_PATHS = {
+	{ name = "the running arch (Westbridge Commons)", x = { 60.6, 63.4 }, z = { -522, -508 } },
+}
+
+test("running clubs: no checkpoint under the running arch (12ad)", function()
+	for _, entry in eachClubRoute() do
+		for i, cp in entry.route.checkpoints do
+			for _, o in OVER_THE_PATHS do
+				local under = cp.x >= o.x[1] and cp.x <= o.x[2] and cp.z >= o.z[1] and cp.z <= o.z[2]
+				eq(under, false, `{entry.route.id} checkpoint {i} under {o.name}`)
+			end
+		end
+	end
+	-- the finish is just past it, the way each route comes in, and its ring still reaches it
+	local wb = Events.byId.WestbridgeRunningClub
+	for _, r in wb.routes :: { Events.Route } do
+		local n = #r.checkpoints
+		local last, before = r.checkpoints[n], r.checkpoints[n - 1]
+		eq(last.z, -515, `{r.id} finishes on the loop path`)
+		eq(math.abs(last.x - 62) <= 3 and math.abs(last.x - 62) < r.radius, true, `{r.id} finishes at the arch`)
+		eq((last.x - 62) * (before.x - 62) < 0, true, `{r.id} finishes past the arch, not before it`)
+	end
+end)
+
 test("running club pacers: two joggers from the existing people, slower than any player", function()
 	local rc = Events.byId.RunningClub
 	local p = rc.pacers :: any

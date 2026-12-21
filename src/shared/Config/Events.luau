@@ -265,6 +265,10 @@ local RUNNING_CLUB_ROUTE: { Checkpoint } = {
 -- Commons loop path round the event lawn and the lake, Gateway Drive east-west at z -451..-419.
 -- North is -z. Westbridge has no traffic yet; `cross` names the painted crosswalk a stretch uses
 -- (Transport & Logistics' rectangles, checked by a Lune test), for when it does. No pacers yet.
+-- Each route finishes 2.5 studs past the running arch, the way it comes in: a checkpoint's ground
+-- is found from above (EventService, EventController), and the arch's banner frame, over
+-- (62, -515) at 12.5 studs up, would be taken for it, so the finish could never count (Studio
+-- Play, 2026-12-21). Its ring still reaches the arch.
 
 -- 1. Over the Bridge (about 520 studs): north up the boulevard's east sidewalk, across Gateway
 -- Drive, over the bridge, across the Maple Creek Trail crossing, back down the west sidewalk (round
@@ -295,7 +299,7 @@ local WB_BRIDGE_ROUTE: { Checkpoint } = {
 	{ x = -28.5, z = -464 },
 	{ x = -28.5, z = -516 },
 	{ x = 31.5, z = -515, cross = "LoopSouth" },
-	{ x = 62, z = -515, name = "the running arch" },
+	{ x = 64.5, z = -515, name = "the running arch" },
 }
 
 -- 2. The Commons Loop (about 1,050 studs): the whole loop path, west past Town Hall, round the west
@@ -334,7 +338,7 @@ local WB_LOOP_ROUTE: { Checkpoint } = {
 	{ x = 181.2, z = -516.8 },
 	{ x = 172, z = -515 },
 	{ x = 110, z = -515 },
-	{ x = 62, z = -515, name = "the running arch" },
+	{ x = 59.5, z = -515, name = "the running arch" },
 }
 
 -- 3. Commons East (about 630 studs, no roads): the east half of the loop round the event lawn,
@@ -360,7 +364,7 @@ local WB_EAST_ROUTE: { Checkpoint } = {
 	{ x = 28.5, z = -560 },
 	{ x = 28.5, z = -517 },
 	{ x = 31.5, z = -515 },
-	{ x = 62, z = -515, name = "the running arch" },
+	{ x = 64.5, z = -515, name = "the running arch" },
 }
 
 -- 4. Commons West (about 830 studs): across the boulevard, past Town Hall, round the west half of
@@ -392,7 +396,7 @@ local WB_WEST_ROUTE: { Checkpoint } = {
 	{ x = -28.5, z = -572 },
 	{ x = -28.5, z = -516 },
 	{ x = 31.5, z = -515, cross = "LoopSouth" },
-	{ x = 62, z = -515, name = "the running arch" },
+	{ x = 64.5, z = -515, name = "the running arch" },
 }
 
 -- 5. Town Hall and the Lake (about 750 studs): across the boulevard, past Town Hall, right round
@@ -423,7 +427,7 @@ local WB_LAKE_ROUTE: { Checkpoint } = {
 	{ x = -28.5, z = -572 },
 	{ x = -28.5, z = -516 },
 	{ x = 31.5, z = -515, cross = "LoopSouth" },
-	{ x = 62, z = -515, name = "the running arch" },
+	{ x = 64.5, z = -515, name = "the running arch" },
 }
 
 -- A route of a club: checkpoints 9 studs across, 12 up or down. Time limits: the length at 9
