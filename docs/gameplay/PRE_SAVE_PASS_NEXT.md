@@ -227,7 +227,7 @@ read only in Edit with nothing changed:
 
 ## 3. Still to come before the save
 
-Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, published to Grind Line Test. Section 7 (12ab) passes for the next save.
+Nothing from QA: 1, 1a, 1b, 2, 2a, 2b and 2c were saved in version 107, section 4 (12u + 12v) in version 108, section 5 (12x + 12y) in version 109, and section 6 (12z + 12z2 + 12aa) in version 111, published to Grind Line Test. and section 7 (12ab) in version 113, published to Grind Line Test.
 
 **After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
 should still be hers after a rejoin.
@@ -414,3 +414,5 @@ should still be hers after a rejoin.
 **Maplewood Park's dark grass:** Gameplay found the cause and made no change, so there's nothing to check.
 
 **From QA, 12ab can go in the next save.**
+
+**In version 113, published to Grind Line Test (2026-12-21):** what Julie's mowing should show is the whole Town Hall lawn in grass, including the lanes along both trees, with the job finishing as before at $440 and 275 XP.
