@@ -716,6 +716,8 @@ the office windows (they're architecture).
 - **Next (UI/UX & Phone):** upload the 110 icons (11 a pack, no gears) in a Studio turn, then the 10 packs in Config/IconPacks with tests. The free and cash packs work once the shop screen exists; the 4 Robux packs show "coming soon".
 - **Creating developer products for the 4 new Robux packs** (Holo Wave, Moonlight Club, Heritage Club, Emerald Empire): Julie, asked, said **"Not yet"** (2026-12-20). They show "coming soon" until she approves them.
 - **The Shopping page: Julie confirmed (2026-12-20):** "you can add the icon packs to the shopping page but i thought you were asking about trying to add robux to them and create IDs for them". So every pack goes into Shopping › Phone Studio's Icon packs section (ICON_PACKS.md); her "Not yet" covers only the Robux products and their ids. Free and cash packs work there; Robux packs show their price and "coming soon" until their products exist. UI/UX & Phone.
+  - **Built** (UI/UX & Phone, branch phone/phone-studio-packs, 391 tests): a Phone Studio chip in today's Shopping, the packs list and pages, Use, a one-tap cash Buy, and "Coming soon" for every Robux pack. Its layout choices are UI/UX & Phone's, within her approval.
+  - **The unlock level: Julie, 2026-12-20, "Level 2 is fine".** Her earlier record says all packs are available from Level 1; until the Shopping redesign moves Shopping to Level 1, the packs open with Shopping at Level 2.
 - **The first five products:** UI/UX & Phone could make them from a second Studio window. Julie chose to wait until she knows which experience is published; it's on section 12's pre-launch checklist.
 
 **Julie's Level 11 and 12 live playtest (2026-12-20): variety, repeats, reachable work, signs.**
