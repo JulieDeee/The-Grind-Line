@@ -857,6 +857,98 @@ What it means for each way:
   - Urban Living's TV.
   They show the walks clear, with the largest avatar walking them and the camera following.
 
+### Four rooms (proposed, 2026-12-21)
+
+Julie narrowed the brief: "they do not need so many rooms. maybe a master bedroom, living room,
+bathroom kitchen". Residential proposes each home with those four rooms at the roomy sizes, inside
+today's footprints and outsides. Bigger homes are the fallback. Until Julie approves it from the
+pictures, the plans in this section stand.
+
+Each room below is laid out with its full furniture, measured across the room (x, from its left
+as you come in) and into it (z, from the door's wall). Each may be turned or mirrored to fit a
+plan.
+
+**Living room, 18.5 × 16.5.** One door at the near left, with its area x 0–5 × z 0–5. A 5-wide
+walk runs down the left side the room's whole depth, so other doors go on that side.
+
+| Spot | x | z |
+|---|---|---|
+| Sofa, back to the far wall, facing the TV | 5.0–15.6 | 11.3–16.5 |
+| Side table or floor lamp, at the sofa's right end | 15.6–18.2 | 13.9–16.5 |
+| Coffee table, 2.9 from the sofa | 7.8–12.8 | 5.4–8.4 |
+| TV, on the door's wall, 3 from the table | 6.3–14.3 | 0–2.1 |
+| Armchair, turned to the sofa and table | 13.3–18.5 | 2.4–7.6 |
+| Bookshelf, on the right wall | 16.9–18.5 | 8.4–12.8 |
+| Rug, full size, under the table | 5.5–17.5 | 2.4–13.4 |
+
+A wall print hangs over the sofa.
+
+**Kitchen, with dining for four, 12 × 16.** One door at the near left, with its area x 0–5 ×
+z 0–5. A 5-wide walk runs down the left side to the run.
+
+| Spot | x | z |
+|---|---|---|
+| The run along the far wall: fridge, sink (under the window), hob, a unit | 0–12 | 12.8–16 |
+| Dining for four, 4.6 from the run, 3 from the door's wall | 5.0–11.8 | 3.0–8.2 |
+
+Until the catalog review, the dining spot takes the table for two (x 6.0–11.0 × z 3.1–8.1). The
+kitchen may open off the living room, its doorway joining the living room's walk.
+
+**Master bedroom, 16.5 × 17.5.** It takes the dressing room's and the study's pieces. One door at
+the near right, with its area x 11.5–16.5 × z 0–5.
+
+| Spot | x | z |
+|---|---|---|
+| Double bed, headboard on the far wall (4.15 to walk each side, 4 at its foot) | 4.15–12.35 | 6.0–17.5 |
+| Bedside table or floor lamp, left | 1.55–4.15 | 14.9–17.5 |
+| Bedside table or floor lamp, right | 12.35–14.95 | 14.9–17.5 |
+| Wardrobe 1 and Wardrobe 2, on the door's wall | 0.2–2.3, 2.4–4.5 | 0–2 |
+| Chest of drawers | 4.7–8.3 | 0–2 |
+| Dressing table or desk, its stool or chair tucked in | 8.4–11.4 | 0–2 |
+| Rug, full size, under the bed | 2.25–14.25 | 5.0–16.0 |
+
+- A wall print hangs over the bed, and no window goes behind the headboard.
+- The single bed fits the same Bed spot, as a choice.
+- The wardrobes, chest of drawers, dressing table and desk wait for Julie's catalog review. Until
+  then, their spots stand empty.
+
+**Bathroom, 12 × 10.** It's the home's one bathroom, with the laundry. One door at the near
+left, with its area x 0–5 × z 0–5.
+
+| Set place | x | z |
+|---|---|---|
+| Bath, with its shower, along the far wall | 0.2–8.7 | 6.4–10 |
+| Stacked washer and dryer, the far right corner | 8.8–12 | 6.0–10 |
+| Toilet, on the right wall, facing the room | 8.6–12 | 3.4–5.4 |
+| Basin on its vanity, the near right corner | 9.9–12 | 0.2–3.2 |
+
+The floor in front of them (x 0–8.6 × z 0–6.4, with the door's area) stays clear.
+
+**The room types that go** (no interior has been saved yet, so dropping them costs nothing):
+- the Den and `Study`: the desk goes in the master bedroom;
+- `Bedroom2` and `Bedroom3`;
+- `Dressing`: its wardrobes and dressing table go in the master bedroom;
+- `WC` and `EnSuite`: the one bathroom;
+- `Laundry` as a room or closet: the washer and dryer go in the bathroom;
+- `Dining` as a room of its own: it's part of the kitchen.
+`Bedroom1` stays the master bedroom's name, and `Living`, `Kitchen`, `Bathroom`, `Hall`,
+`Landing`, `Balcony` and `Terrace` stay. The studio keeps its own room, `Studio`.
+
+**What the catalog loses:** the shop has no room filters. It's grouped by piece and collection, so
+nothing there changes. Every one of today's 36 pieces has a spot in the four rooms. What changes:
+- the single bed (decision 4) has no second bedroom, but stays as a choice for the master bedroom;
+- the WC's cloakroom basin isn't needed;
+- the desk and chair and the dressing room's pieces (in the catalog review) go in the master
+  bedroom;
+- when the Home app lists rooms (Department 12), it lists the four, the halls and any balcony or
+  terrace. Paint and flooring are bought for those rooms (decision 5), and a Design Kit furnishes
+  those four.
+
+**Lights:**
+- two ceiling lights in the living room, two in the kitchen (one over the dining), one in the
+  bedroom with its bedside lamps, one in the bathroom, and one in each hall or landing;
+- about 9 in a home, well under every plan's budget.
+
 ## 6. The checks
 
 **On disk (Lune, before anything goes in Studio):**
