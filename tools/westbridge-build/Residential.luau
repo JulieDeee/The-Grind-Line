@@ -294,18 +294,24 @@ end
 -- opening on the face the door opens towards: jambs and head lining the opening, a casing on both
 -- faces, and the door standing open, square to the wall, on its hinge side (-1 or 1 along f's X).
 -- hinge nil: a cased opening with no door.
-local function roomDoor(parent, f, w, hh, t, hinge)
+local function roomDoor(parent, f, w, hh, t, hinge, casing)
 	local m = WB.model(parent, "RoomDoor")
 	local j = 0.12
+	local c = casing or 0.4 -- the casings' width (narrower where a door stands close to a corner)
 	local function add(name, a, b, look) return Build.box(m, name, f, a, b, look or Look.trim) end
 	add("JambL", V(-w / 2, 0, -t), V(-w / 2 + j, hh, 0))
 	add("JambR", V(w / 2 - j, 0, -t), V(w / 2, hh, 0))
 	add("Head", V(-w / 2 + j, hh - j, -t), V(w / 2 - j, hh, 0))
 	for side = 1, 2 do
 		local za, zb = if side == 1 then 0 else -t - 0.08, if side == 1 then 0.08 else -t
-		add("CasingL", V(-w / 2 - 0.4, 0, za), V(-w / 2, hh + 0.4, zb))
-		add("CasingR", V(w / 2, 0, za), V(w / 2 + 0.4, hh + 0.4, zb))
+		add("CasingL", V(-w / 2 - c, 0, za), V(-w / 2, hh + 0.4, zb))
+		add("CasingR", V(w / 2, 0, za), V(w / 2 + c, hh + 0.4, zb))
 		add("CasingT", V(-w / 2, hh, za), V(w / 2, hh + 0.4, zb))
+	end
+	if hinge == "pocket" then -- a sliding door, in the wall: its edge and pull show at one jamb
+		add("Leaf", V(w / 2 - j - 0.3, 0.08, -t / 2 - 0.08), V(w / 2 - j, hh - j - 0.05, -t / 2 + 0.08), Look.leaf)
+		add("Pull", V(w / 2 - j - 0.34, 3.2, -t / 2 - 0.05), V(w / 2 - j - 0.3, 3.6, -t / 2 + 0.05), Look.brass)
+		return m
 	end
 	if not hinge then return m end
 	local hx = hinge * (w / 2 - j)
@@ -727,17 +733,22 @@ local function townhome(parent, row, i, n)
 end
 
 ----------------------------------------------------------------------------------------------------
--- SH-1, the small home: 32 x 24, two storeys, on Willow Crescent
+-- SH-1, the small home: 32 x 26, two storeys, on Willow Crescent
 ----------------------------------------------------------------------------------------------------
--- Refined 2026-12-19 for the stair standard (plan section 4; picture 32): a storey is 10.4 (18 steps
--- of 0.578 on goings of 1.0) and the hall is 8 wide in the middle (partitions at lx 12.0-12.4 and
--- 19.6-20.0). From the front door: an entrance hall across the front (lz 1-4.4); a corridor on the
--- hall's right (lx 16.2-19.6) to two steps up to a landing across the back of the hall (lz 19.4-23);
--- the main flight up the hall's left, back towards the front, to a landing over the front door;
--- upstairs a gallery beside the stairwell. Left: living, kitchen and dining, one room. Right: the
--- den, and the bath and laundry. Upstairs: Bedroom 1, the bathroom behind it (11 x 8.6: the dressing
--- room joined to it, since with its door no place for the double bed cleared both doors),
--- Bedroom 2, the study.
+-- 32 x 26 (Julie, 2026-12-20: "Increase the detached house footprint from 32 × 24 to 32 × 26 studs.
+-- Proceed with the first detached house prototype using the previously proposed interior
+-- improvements"; plan section 4, picture 32), to her scale review's targets (inside doors 3-3.5
+-- clear, front doors about 4 x 7-8, halls about 4, stairs 4-5). The front is as approved; the house
+-- is 2 deeper at the back. The outside walls are 0.7 (siding 0.4, lining 0.3): the 1.2 the wider stair
+-- and corridor need comes out of the walls' insides, not the rooms, so every room keeps its width.
+-- From the front door: the front hall (lz 0.7-4.3); the stair (4.2 wide) climbs straight up the
+-- hall's left, 18 steps of 0.578 on goings of 1.0, to a landing across the back (lz 21.3-25.3); the
+-- corridor (3.6) runs beside it to the back hall and the back door, and upstairs the gallery beside
+-- the stairwell. Left: the living room (11 x 12.3) off the front hall, the kitchen and dining (11 x
+-- 11.9) open to the back hall. Right: the den (10.8 x 13.3) and the bath and laundry. Upstairs:
+-- Bedroom 1 (11 x 14.9) through the dressing room over the front door, the bathroom off the landing,
+-- Bedroom 2 and the study off the gallery. Where a hinged leaf, open, would stand across a double
+-- bed's place (the den, Bedroom 2), the door slides into the wall.
 --
 -- Each home is built square to the world, its front facing -Z, round its own middle, and then
 -- turned to face the crescent. Mirrored homes (the other side of their driveway, so the kitchen
@@ -746,15 +757,21 @@ end
 -- window boxes, the front door and its surround, and the gable, never a window or a room, so one
 -- SH-1 Design Kit fits all nine.
 local SH = {
-	W = 32, D = 24, WALL = 1.0, SIDING = 0.6,
+	W = 32, D = 26, WALL = 0.7, SIDING = 0.4,
 	F0 = 2.0, F1 = 12.4, TOP = 23.0, CEIL = 22.6, -- above the lot's ground
 	SLAB = 0.6, BOARD = 0.1,
-	HALL = { 12.0, 12.4, 19.6, 20.0 }, -- the hall's two partitions
-	LANE = { 16.0, 16.2 }, -- the corridor's wall, under the main flight's open side
-	SPLIT = { 14.0, 14.4 }, -- between the front rooms and the back ones
+	HALL = { 11.7, 12.1, 20.1, 20.5 }, -- the hall's two partitions
+	LANE = { 16.3, 16.5 }, -- the stair's right wall downstairs (the corridor's), its glass guard upstairs
+	FLIGHT = { 4.3, 21.3 }, -- the flight's first and top risers (lz): 17 goings of 1.0
+	WELL = { 7.6, 8.0 }, -- the dressing room's partition, where the stairwell opens upstairs
+	SPLIT = { 13.0, 13.4 }, -- the living room and the kitchen
+	RSPLIT = { 14.0, 14.4 }, -- the den and the bath and laundry
+	USPLIT = { 15.6, 16.0 }, -- upstairs, each side: the bedroom and the room behind it
 	RISE = 10.4 / 18,
-	DOOR = { w = 3.4, h = 7.4 }, FRONT = 16, BACK = 9.3, -- the doors' middles (lx)
-	ROOMDOOR = { w = 3.0, h = 7.6 },
+	DOOR = { w = 4.2, h = 7.8 }, FRONT = 16, BACK = 16, -- the doors' middles (lx)
+	BACKDOOR = { w = 3.8, h = 7.8 },
+	ROOMDOOR = { w = 3.6, h = 7.6 }, -- 3.2 clear past the jambs and the open leaf
+	NARROW = 3.4, -- a door close to a corner (the bathroom's, the dressing room's): 3.0 clear
 	PORCH = 5, COLZ = -3.9, COLH = 8.4, -- the porch's depth, its columns' line and height
 	COLUMNS = { 2.6, 11.8, 20.2, 29.4 },
 	FOOT = { craftsman = 1.0, colonial = 0.7, cottage = 0.3 }, -- half each design's column foot
@@ -767,17 +784,20 @@ SH.DOORS = { -- by design: its first, second and third home
 	cottage = { "#7a3b2e", "#2f6f73", "#c59a2b" },
 }
 SH.ROOFS = { craftsman = rgb(84, 70, 60), colonial = rgb(58, 60, 66), cottage = rgb(86, 92, 84) }
--- c: the body's middle; f the way the front faces (or a, its angle from +X towards +Z); s: the
--- driveway's side as tools/westbridge-plan/residential.luau settles it (1: the viewer's left);
--- trees: 2 to 5 a lot, front and back together
+-- c: the approved body's middle (32 x 24); f the way the front faces (or a, its angle from +X towards
+-- +Z); s: the driveway's side as tools/westbridge-plan/residential.luau settles it (1: the viewer's
+-- left); trees: 2 to 5 a lot, front and back together. fwd: how far the front wall stands forward of
+-- the approved one, so every back fence stays inside the street behind (Julie's 5B, 2026-12-20, with
+-- the 32 x 26 house; plan section 3); garden: the back garden's depth to the fence (10 unless given).
+-- The driveways stay on their lines, so World's kerb cuts don't move.
 SH.HOMES = {
-	{ c = { -548, -1092 }, f = { 1, 0 }, s = -1, trees = 3 },
-	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = 2 },
-	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = 4 },
+	{ c = { -548, -1092 }, f = { 1, 0 }, s = -1, trees = 3, fwd = 2 },
+	{ c = { -548, -1150 }, f = { 1, 0 }, s = -1, trees = 2, fwd = 2 },
+	{ c = { -548, -1208 }, f = { 1, 0 }, s = 1, trees = 4, fwd = 2 },
 	{ c = { -505, -1272 }, a = 29.5, s = 1, trees = 5 },
-	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = 3 },
-	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = 4 },
-	{ c = { -262, -1284 }, a = 127.8, s = -1, trees = 2 },
+	{ c = { -420, -1296 }, f = { 0, 1 }, s = -1, trees = 3, fwd = 5, garden = 8 },
+	{ c = { -340, -1294 }, f = { 0, 1 }, s = 1, trees = 4, fwd = 3, garden = 8 },
+	{ c = { -262, -1284 }, a = 127.8, s = -1, trees = 2, fwd = 4.5 },
 	{ c = { -218, -1215 }, f = { -1, 0 }, s = -1, trees = 3 },
 	{ c = { -218, -1150 }, f = { -1, 0 }, s = -1, trees = 5 },
 }
@@ -795,21 +815,24 @@ SH.WINDOWS = {
 	{ "front", 3.0, 10.5, 2.0, 5.4, 1, "Living", 1, lights = 3, front = true },
 	{ "front", 22.5, 28.5, 2.0, 5.4, 1, "Den", 1, front = true },
 	{ "front", 3.0, 10.0, 2.4, 5.6, 2, "Bedroom1", 1, lights = 2, front = true },
-	{ "front", 14.5, 17.5, 3.0, 4.4, 2, "Landing", 1 },
+	{ "front", 14.5, 17.5, 3.0, 4.4, 2, "Dressing", 1 },
 	{ "front", 22.5, 28.5, 2.4, 5.6, 2, "Bedroom2", 1, front = true },
-	{ "back", 1.8, 5.8, 3.8, 3.6, 1, "Living", 4 }, -- the kitchen's, over the run
+	{ "back", 1.8, 5.8, 3.8, 3.6, 1, "Kitchen", 1 }, -- over the run
 	{ "back", 23.0, 28.0, 3.6, 3.8, 1, "Laundry", 1, frosted = true },
 	{ "back", 7.0, 10.0, 3.6, 4.0, 2, "Bathroom", 1, frosted = true },
+	{ "back", 14.5, 17.5, 3.0, 4.4, 2, "Landing", 1 },
 	{ "back", 22.0, 29.0, 2.4, 5.6, 2, "Study", 1, lights = 2 },
 	{ "left", 3.0, 9.0, 2.0, 5.4, 1, "Living", 2 },
-	{ "left", 15.0, 19.0, 2.0, 5.4, 1, "Living", 3 },
+	{ "left", 14.6, 18.6, 2.0, 5.4, 1, "Kitchen", 2 }, -- by the table for four
 	{ "left", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom1", 2 },
 	{ "left", 17.0, 20.0, 3.0, 4.4, 2, "Bathroom", 2, frosted = true },
 	{ "right", 4.0, 10.0, 2.0, 5.4, 1, "Den", 2 },
 	{ "right", 4.0, 10.0, 2.4, 5.6, 2, "Bedroom2", 2 },
 	{ "right", 16.0, 20.0, 2.4, 5.6, 2, "Study", 2 },
 }
-SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 35, 28.5 }, { 17.5, 28 }, { 33, 32.5 } } -- the front's first
+-- the front's two first (lz from the front wall), then the back garden's (lz from the back wall,
+-- kept 1.5 inside the fence)
+SH.TREE_SPOTS = { { 38, -12 }, { 43, -5 }, { 35, 4.5 }, { 22, 4 }, { 33, 8.5 } }
 SH.TREE_KINDS = { "StoreMaple", "StoreDogwood", "StoreBirch", "StoreOak", "StorePine" }
 
 local function shHome(n)
@@ -817,15 +840,19 @@ local function shHome(n)
 	local f = if d.a then { math.cos(math.rad(d.a)), math.sin(math.rad(d.a)) } else d.f
 	local mirrored = d.s == -1
 	local G = 0
+	-- the body's middle: the approved front wall (12 ahead of c), fwd further, then half the depth back
+	local ahead = 12 + (d.fwd or 0) - SH.D / 2
+	local c = { d.c[1] + f[1] * ahead, d.c[2] + f[2] * ahead }
 	-- built square, the front to -Z: there the viewer's right is -X, which lx grows towards unless
 	-- the home is mirrored
 	local sx = if mirrored then 1 else -1
-	local o = { x0 = d.c[1] - sx * SH.W / 2, z0 = d.c[2] - SH.D / 2, sx = sx, sz = 1 }
-	local c3 = V(d.c[1], G, d.c[2])
+	local o = { x0 = c[1] - sx * SH.W / 2, z0 = c[2] - SH.D / 2, sx = sx, sz = 1 }
+	local c3 = V(c[1], G, c[2])
 	local turn = CFrame.new(c3) * CFrame.Angles(0, math.atan2(-f[1], -f[2]), 0) * CFrame.new(-c3)
 	return {
 		n = n, d = d, f = f, mirrored = mirrored, G = G, o = o, turn = turn,
 		style = SH.STYLES[(n - 1) % 3 + 1], k = (n - 1) // 3 + 1,
+		garden = d.garden or 10, -- the back garden's depth, to the fence
 	}
 end
 
@@ -885,7 +912,8 @@ local function shWindow(parent, f, w, hh, lights, room, n, frosted, trim)
 	if frosted and glass then
 		glass.Color, glass.Transparency, glass.Reflectance = rgb(226, 232, 236), 0.5, 0.05
 	end
-	local blind = Build.box(win, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.14, 0.3, -0.9), V(w / 2 - 0.14, hh - 0.16, -0.84), Look.blind)
+	-- the blind just inside the room's face of the wall, clear of the sashes (z -0.62 to -0.36)
+	local blind = Build.box(win, "Blind." .. room .. ".Window" .. n, f, V(-w / 2 + 0.14, 0.3, -SH.WALL - 0.08), V(w / 2 - 0.14, hh - 0.16, -SH.WALL - 0.02), Look.blind)
 	blind.CanCollide = false
 	blind:AddTag("HomeBlind")
 	blind:SetAttribute("Room", room)
@@ -963,7 +991,7 @@ local function smallHome(parent, n)
 	local G, style = home.G, home.style
 	local F0, F1, TOP, CEIL = G + SH.F0, G + SH.F1, G + SH.TOP, G + SH.CEIL
 	local W, D, WL, SD = SH.W, SH.D, SH.WALL, SH.SIDING
-	local HL, LN, SP = SH.HALL, SH.LANE, SH.SPLIT
+	local HL, LN, FL, WE = SH.HALL, SH.LANE, SH.FLIGHT, SH.WELL
 	local r = SH.RISE
 	local id = "WillowCrescent" .. n
 	local colour = hex(SH.COLOURS[n])
@@ -996,7 +1024,8 @@ local function smallHome(parent, n)
 	-- top floor's ceiling
 	h.rect(shell, "Foundation", -0.15, -0.15, W + 0.15, D + 0.15, G - 0.5, F0 - 0.1, Look.base)
 	h.rect(shell, "Boards", WL, WL, W - WL, D - WL, F0 - SH.BOARD, F0, Look.oak)
-	for _, q in { { WL, WL, W - WL, 4.4 }, { WL, 4.4, HL[2], 17.4 }, { LN[1], 4.4, W - WL, 17.4 }, { WL, 17.4, W - WL, D - WL } } do
+	-- the upper floor round the stairwell (lx HL[2]-LN[1], lz WE[2]-FL[2])
+	for _, q in { { WL, WL, W - WL, WE[2] }, { WL, WE[2], HL[2], FL[2] }, { LN[1], WE[2], W - WL, FL[2] }, { WL, FL[2], W - WL, D - WL } } do
 		h.rect(shell, "Slab", q[1], q[2], q[3], q[4], F1 - SH.SLAB, F1 - SH.BOARD, Look.ceiling)
 		h.rect(shell, "Boards", q[1], q[2], q[3], q[4], F1 - SH.BOARD, F1, Look.oak)
 	end
@@ -1010,7 +1039,7 @@ local function smallHome(parent, n)
 		table.insert(ops[w[1]][w[6]], { w[2], w[3], y + w[4], y + w[4] + w[5] })
 	end
 	table.insert(ops.front[1], { SH.FRONT - SH.DOOR.w / 2, SH.FRONT + SH.DOOR.w / 2, F0, F0 + SH.DOOR.h })
-	table.insert(ops.back[1], { SH.BACK - SH.DOOR.w / 2, SH.BACK + SH.DOOR.w / 2, F0, F0 + SH.DOOR.h })
+	table.insert(ops.back[1], { SH.BACK - SH.BACKDOOR.w / 2, SH.BACK + SH.BACKDOOR.w / 2, F0, F0 + SH.BACKDOOR.h })
 	for s = 1, 2 do
 		local y0, y1 = if s == 1 then F0 - 0.1 else F1, if s == 1 then F1 else TOP
 		local l0, l1 = if s == 1 then F0 else F1, if s == 1 then F1 - SH.SLAB else TOP
@@ -1093,89 +1122,93 @@ local function smallHome(parent, n)
 	local fd = h.face(SH.FRONT, 0, h.front, F0)
 	local front = shutDoor(shell, fd, SH.DOOR.w, SH.DOOR.h, WL, accent, "Door.Front")
 	if front then front:AddTag("HomeDoor") end
-	shutDoor(shell, h.face(SH.BACK, D, h.back, F0), SH.DOOR.w, SH.DOOR.h, WL, accent, "Door.Back")
-	Home.number(shell, fd, 3.9, 6.2, tostring(n), 0.02)
+	-- the back door glazed, its glass frosted, as the townhomes' (Julie's privacy rule)
+	backDoor(shell, h.face(SH.BACK, D, h.back, F0), SH.BACKDOOR.w, SH.BACKDOOR.h, WL, accent)
+	Home.number(shell, fd, if style == "colonial" then 4.6 else 4.3, 6.4, tostring(n), 0.02)
 	local doorGlass = { color = rgb(40, 48, 56), finish = Build.Finish.Glass, reflectance = 0.3, shadow = false }
-	if style == "colonial" then -- pilasters, a transom over the door's head, a cornice
+	if style == "colonial" then -- pilasters, a transom over the door's head, a cornice (under the porch ceiling, 9.4)
 		local S = WB.model(shell, "DoorSurround")
-		for _, x in { -2.95, 2.95 } do
-			Build.box(S, "Pilaster", fd, V(x - 0.35, 0, 0), V(x + 0.35, 8.4, 0.3), T)
+		for _, x in { -3.35, 3.35 } do
+			Build.box(S, "Pilaster", fd, V(x - 0.35, 0, 0), V(x + 0.35, 8.6, 0.3), T)
 		end
-		Build.box(S, "Frieze", fd, V(-3.4, 8.4, 0), V(3.4, 9.05, 0.1), T)
-		Build.box(S, "Transom", fd, V(-2.1, 8.47, 0.1), V(2.1, 8.98, 0.14), doorGlass)
-		for _, x in { -0.7, 0.7 } do
-			Build.box(S, "TransomBar", fd, V(x - 0.06, 8.47, 0.14), V(x + 0.06, 8.98, 0.2), T)
+		Build.box(S, "Frieze", fd, V(-3.8, 8.6, 0), V(3.8, 9.1, 0.1), T)
+		Build.box(S, "Transom", fd, V(-2.5, 8.65, 0.1), V(2.5, 9.05, 0.14), doorGlass)
+		for _, x in { -0.8, 0.8 } do
+			Build.box(S, "TransomBar", fd, V(x - 0.06, 8.65, 0.14), V(x + 0.06, 9.05, 0.2), T)
 		end
-		Build.box(S, "Cornice", fd, V(-3.6, 9.05, 0), V(3.6, 9.35, 0.55), T)
+		Build.box(S, "Cornice", fd, V(-4.0, 9.1, 0), V(4.0, 9.35, 0.55), T)
 	elseif style == "craftsman" and front then -- three lights in the door's top
 		for k = -1, 1 do
-			Build.box(front, "Light", fd, V(k * 0.92 - 0.36, 5.5, -0.31), V(k * 0.92 + 0.36, 6.75, -0.16), doorGlass)
+			Build.box(front, "Light", fd, V(k * 1.12 - 0.44, 5.9, -0.31), V(k * 1.12 + 0.44, 7.15, -0.16), doorGlass)
 		end
 	elseif front then -- the cottage: a round window, in a ring
-		local disc = fd * CFrame.new(0, 5.6, 0) * CFrame.Angles(0, math.rad(90), 0)
+		local disc = fd * CFrame.new(0, 6.0, 0) * CFrame.Angles(0, math.rad(90), 0)
 		local glass = table.clone(doorGlass)
 		glass.shape = Enum.PartType.Cylinder
 		Build.part(front, "Porthole", V(0.12, 1.7, 1.7), disc * CFrame.new(0.22, 0, 0), glass)
 		Build.part(front, "PortholeRing", V(0.08, 2.0, 2.0), disc * CFrame.new(0.25, 0, 0), { color = Look.brass.color, finish = Look.brass.finish, shape = Enum.PartType.Cylinder })
 	end
-	local lanternX = if style == "colonial" then -4.1 else -3.4
+	local lanternX = if style == "colonial" then -4.5 else -3.8
 	Scene.place(shell, "Lantern", fd * CFrame.new(lanternX, 6.4, 0.5))
 
 	-- the partitions, storey by storey (a slab's thickness short of the floor above, or up to the top
-	-- floor's ceiling): the hall's two walls, the rooms' walls, the corridor's wall under the flight
+	-- floor's ceiling): the hall's two walls, the rooms' walls, the dressing room's, the stair's right
+	-- wall downstairs (the corridor's)
 	local inner = WB.model(m, "Partitions")
-	local RD = SH.ROOMDOOR
-	local function dop(a, y) return { a, a + RD.w, y, y + RD.h } end
+	local RD, NW = SH.ROOMDOOR, SH.NARROW
 	local low = F1 - SH.SLAB
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F0, low, { dop(1.3, F0) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F1, CEIL, { dop(1.3, F1), dop(17.6, F1) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F0, low, { dop(6, F0), dop(14.6, F0) }, Look.plaster)
-	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F1, CEIL, { dop(1.3, F1), dop(14.6, F1) }, Look.plaster)
-	h.rect(inner, "Partition", HL[4], SP[1], W - WL, SP[2], F0, low, Look.plaster)
-	h.rect(inner, "Partition", HL[4], SP[1], W - WL, SP[2], F1, CEIL, Look.plaster)
-	h.rect(inner, "Partition", WL, SP[1], HL[1], SP[2], F1, CEIL, Look.plaster)
-	h.rect(inner, "CorridorWall", LN[1], 5.4, LN[2], 19.4, F0, low, Look.plaster)
-	-- the doorways: { the partition's face, the opening's middle (lz), the room's way, the floor,
-	-- the way the open leaf folds (nil: the cased opening into the living room) }
+	local function op(mid, w, y) return { mid - w / 2, mid + w / 2, y, y + RD.h } end
+	-- the doorways' middles: lz along the hall's walls, lx for the dressing room's
+	local DM = { living = 2.5, kitchen = 23.3, den = 7.8, laundry = 17.8, bedroom1 = 5.2, bathroom = 23.3, bedroom2 = 10.4, study = 18.4, dressing = 18.3 }
+	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F0, low, { op(DM.living, NW, F0), op(DM.kitchen, NW, F0) }, Look.plaster)
+	wall(h, inner, "Partition", "z", WL, D - WL, HL[1], HL[2], F1, CEIL, { op(DM.bedroom1, RD.w, F1), op(DM.bathroom, NW, F1) }, Look.plaster)
+	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F0, low, { op(DM.den, RD.w, F0), op(DM.laundry, RD.w, F0) }, Look.plaster)
+	wall(h, inner, "Partition", "z", WL, D - WL, HL[3], HL[4], F1, CEIL, { op(DM.bedroom2, RD.w, F1), op(DM.study, RD.w, F1) }, Look.plaster)
+	h.rect(inner, "Partition", WL, SH.SPLIT[1], HL[1], SH.SPLIT[2], F0, low, Look.plaster)
+	h.rect(inner, "Partition", HL[4], SH.RSPLIT[1], W - WL, SH.RSPLIT[2], F0, low, Look.plaster)
+	h.rect(inner, "Partition", WL, SH.USPLIT[1], HL[1], SH.USPLIT[2], F1, CEIL, Look.plaster)
+	h.rect(inner, "Partition", HL[4], SH.USPLIT[1], W - WL, SH.USPLIT[2], F1, CEIL, Look.plaster)
+	wall(h, inner, "Partition", "x", HL[2], HL[3], WE[1], WE[2], F1, CEIL, { op(DM.dressing, NW, F1) }, Look.plaster)
+	h.rect(inner, "CorridorWall", LN[1], FL[1], LN[2], FL[2], F0, low, Look.plaster)
+	-- the doorways: { the partition's room-side face (lx; lz for the dressing room's), the opening's
+	-- middle, the room's way, the floor, the way the open leaf folds (nil: a cased opening; "pocket":
+	-- a sliding door, where an open leaf would stand across a double bed's place), the width, the
+	-- casings' width (narrower by a corner) }
 	local L, R = -h.right, h.right
 	for _, q in {
-		{ HL[1], 2.8, L, F0, nil }, { HL[4], 7.5, R, F0, h.front }, { HL[4], 16.1, R, F0, h.back },
-		{ HL[1], 2.8, L, F1, h.front }, { HL[1], 19.1, L, F1, h.back }, { HL[4], 2.8, R, F1, h.front }, { HL[4], 16.1, R, F1, h.back },
+		{ HL[1], DM.living, L, F0, nil, NW, 0.1 }, { HL[1], DM.kitchen, L, F0, nil, NW, 0.3 },
+		{ HL[4], DM.den, R, F0, "pocket", RD.w }, { HL[4], DM.laundry, R, F0, h.front, RD.w },
+		{ HL[1], DM.bedroom1, L, F1, h.front, RD.w }, { HL[1], DM.bathroom, L, F1, h.front, NW, 0.3 },
+		{ HL[4], DM.bedroom2, R, F1, "pocket", RD.w }, { HL[4], DM.study, R, F1, h.front, RD.w },
+		{ WE[1], DM.dressing, h.front, F1, h.right, NW, 0.1, along = "x" },
 	} do
-		local f = h.face(q[1], q[2], q[3], q[4])
-		roomDoor(inner, f, RD.w, RD.h, HL[2] - HL[1], if q[5] then hingeTowards(f, q[5]) else nil)
+		local f = if q.along == "x" then h.face(q[2], q[1], q[3], q[4]) else h.face(q[1], q[2], q[3], q[4])
+		local hinge = if q[5] == nil or q[5] == "pocket" then q[5] else hingeTowards(f, q[5])
+		roomDoor(inner, f, q[6], RD.h, HL[2] - HL[1], hinge, q[7])
 	end
 
-	-- the stair: two steps up the corridor to the landing across the back of the hall, the main flight
-	-- up the hall's left to the front landing; upstairs a glass guard along the gallery and across
-	-- the back of the well
+	-- the stair: one straight flight up the hall's left, from the front hall to the landing across
+	-- the back, between the partition and the corridor's wall; the space under it closed at its top
+	-- end; upstairs a glass guard along the gallery
 	local stair = WB.model(m, "Stair")
 	local function across(lxA, kindA, lxB, kindB)
 		local xa, xb = h.X(lxA), h.X(lxB)
 		if xa < xb then return xa, xb, { kindA, kindB } end
 		return xb, xa, { kindB, kindA }
 	end
-	local m0, m1, mSides = across(HL[2], "wall", LN[1], "plain")
-	Stairs.flight(stair, "MainFlight", {
-		axis = "Z", dir = -1, at = h.Z(19.4), from = m0, to = m1, y = F0 + 2 * r,
-		risers = 16, rise = r, going = 1.0, sides = mSides, under = "open",
+	local m0, m1, mSides = across(HL[2], "wall", LN[1], "wall")
+	local _, flight = Stairs.flight(stair, "Flight", {
+		axis = "Z", dir = 1, at = h.Z(FL[1]), from = m0, to = m1, y = F0,
+		risers = 18, rise = r, going = 1.0, sides = mSides, under = "open",
 	})
-	local b0, b1, bSides = across(LN[2], "plain", HL[3], "plain")
-	Stairs.flight(stair, "Steps", {
-		axis = "Z", dir = 1, at = h.Z(18.4), from = b0, to = b1, y = F0,
-		risers = 2, rise = r, going = 1.0, sides = bSides, under = "closed",
-	})
-	h.rect(stair, "LandingBase", HL[2], 19.4, HL[3], D - WL, F0, F0 + 2 * r - Stairs.STD.tread, Stairs.Look.riser)
-	h.rect(stair, "Landing", HL[2], 19.4, HL[3], D - WL, F0 + 2 * r - Stairs.STD.tread, F0 + 2 * r, Stairs.Look.tread)
+	-- (its top into the soffit, so no sliver shows from the back hall)
+	h.rect(stair, "UnderStairEnd", HL[2], FL[2] - 0.2, LN[1], FL[2], F0, flight.underside(h.Z(FL[2])), Look.plaster)
 	local rail = Stairs.STD.rail
 	local gx = (h.X(LN[1]) + h.X(LN[2])) / 2
-	local gz0, gz1 = h.Z(4.4), h.Z(17.4)
+	local gz0, gz1 = h.Z(WE[2]), h.Z(FL[2])
 	Build.part(stair, "Guard", V(0.08, rail - 0.2, gz1 - gz0), CFrame.new(gx, F1 + 0.1 + (rail - 0.2) / 2, (gz0 + gz1) / 2), Stairs.Look.glass)
-	rod(stair, "Handrail", V(gx, F1 + rail, gz0), V(gx, F1 + rail, gz1 + 0.1), Stairs.STD.railSize, Stairs.Look.rail)
-	local wx = h.X(HL[2])
-	Build.part(stair, "Guard", V(math.abs(gx - wx), rail - 0.2, 0.08), CFrame.new((wx + gx) / 2, F1 + 0.1 + (rail - 0.2) / 2, gz1), Stairs.Look.glass)
-	rod(stair, "Handrail", V(wx, F1 + rail, gz1), V(gx, F1 + rail, gz1), Stairs.STD.railSize, Stairs.Look.rail)
-	for _, z in { gz0 + 0.15, gz1 } do
+	rod(stair, "Handrail", V(gx, F1 + rail, gz0), V(gx, F1 + rail, gz1), Stairs.STD.railSize, Stairs.Look.rail)
+	for _, z in { gz0 + 0.15, gz1 - 0.15 } do
 		Build.part(stair, "Newel", V(0.3, rail + 0.15, 0.3), CFrame.new(gx, F1 + (rail + 0.15) / 2, z), Stairs.Look.post)
 	end
 
@@ -1261,8 +1294,9 @@ local function smallHome(parent, n)
 		local lx = -13 + 58 * k / 6
 		edges[k] = toSidewalk(home, lx)
 	end
-	for k = 1, 6 do -- in strips, each to the sidewalk (which curves in front of some homes)
-		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.max(edges[k - 1], edges[k]), -13 + 58 * k / 6, 35, G - 0.1, G + 0.1, WB.Look.lawn)
+	local fenceZ = D + home.garden -- the back fence
+	for k = 1, 6 do -- in strips, each to the sidewalk (which curves in front of some homes), and 1 past the back fence
+		h.rect(lot, "Lawn", -13 + 58 * (k - 1) / 6, math.max(edges[k - 1], edges[k]), -13 + 58 * k / 6, fenceZ + 1, G - 0.1, G + 0.1, WB.Look.lawn)
 	end
 	-- the front walk and the driveway run to the sidewalk's back edge, their last 6 rising to its top
 	-- (0.8, World's: level across the driveway's kerb cut), so neither ends in a step
@@ -1283,27 +1317,30 @@ local function smallHome(parent, n)
 	for _, bx in { 7.2, 24.8 } do
 		WB.bed(lot, h.P(bx, 0, -6.6), { { -3, 0, 1.3 }, { 0, 0, 1.5 }, { 3, 0, 1.3 } }, n * 19 + math.floor(bx), true, nil, G + 0.1)
 	end
-	-- the back step: a deck at the floor's height with a railing, three steps down towards the gate
-	h.rect(lot, "StepBase", 6.6, D, 12, D + 3, G, F0 - 0.2, Look.base)
-	h.rect(lot, "StepDeck", 6.6, D, 12, D + 3, F0 - 0.2, F0, WB.Look.deck)
+	-- the back step: a deck at the floor's height under the back door (in the back wall's middle) with
+	-- a railing, three steps down on its left onto the patio, towards the gate
+	local bx0, bx1 = SH.BACK - 3.0, SH.BACK + 3.0
+	h.rect(lot, "StepBase", bx0, D, bx1, D + 3, G, F0 - 0.2, Look.base)
+	h.rect(lot, "StepDeck", bx0, D, bx1, D + 3, F0 - 0.2, F0, WB.Look.deck)
 	for k = 1, 3 do
-		h.rect(lot, "Step", 3.6 + (k - 1), D, 6.6, D + 3, G + (k - 1) * 0.5, G + k * 0.5, Look.stone)
+		h.rect(lot, "Step", bx0 - 3 + (k - 1), D, bx0, D + 3, G + (k - 1) * 0.5, G + k * 0.5, Look.stone)
 	end
-	Pieces.railing(lot, CFrame.fromMatrix(h.P(6.8, F0, D + 2.85), h.right, up), 5.0, railH, trim)
-	Pieces.railing(lot, CFrame.fromMatrix(h.P(11.85, F0, D + 0.1), h.back, up), 2.6, railH, trim)
-	h.rect(lot, "Patio", -5, D, 16, D + 8, G + 0.1, G + 0.22, WB.Look.pavers)
-	Scene.place(lot, "Lantern", h.face(12.4, D, h.back, F0) * CFrame.new(0, 6.4, 0.5))
+	Pieces.railing(lot, CFrame.fromMatrix(h.P(bx0 + 0.2, F0, D + 2.85), h.right, up), bx1 - bx0 - 0.4, railH, trim)
+	Pieces.railing(lot, CFrame.fromMatrix(h.P(bx1 - 0.15, F0, D + 0.1), h.back, up), 2.6, railH, trim)
+	h.rect(lot, "Patio", -5, D, bx0 - 3, D + 8, G + 0.1, G + 0.22, WB.Look.pavers)
+	Scene.place(lot, "Lantern", h.face(SH.BACK + SH.BACKDOOR.w / 2 + 1.2, D, h.back, F0) * CFrame.new(0, 6.4, 0.5))
 	-- the fence: cedar boards 5.6 high between posts round the back garden; the gate's way is open
 	local fence = WB.model(lot, "Fence")
 	local cedar = { color = rgb(150, 112, 78), finish = Build.Finish.Wood }
-	local posts = { { -6, D }, { -6, 29 }, { -6, 34 }, { 38, D }, { 38, 29 }, { 38, 34 }, { -2.2, D }, { -0.45, D }, { 32.45, D } }
-	for k = 1, 5 do table.insert(posts, { -6 + 44 * k / 6, 34 }) end
+	local midZ = D + 5
+	local posts = { { -6, D }, { -6, midZ }, { -6, fenceZ }, { 38, D }, { 38, midZ }, { 38, fenceZ }, { -2.2, D }, { -0.45, D }, { 32.45, D } }
+	for k = 1, 5 do table.insert(posts, { -6 + 44 * k / 6, fenceZ }) end
 	for _, p in posts do
 		h.rect(fence, "Post", p[1] - 0.2, p[2] - 0.2, p[1] + 0.2, p[2] + 0.2, G, G + 6.0, cedar)
 		h.rect(fence, "PostCap", p[1] - 0.28, p[2] - 0.28, p[1] + 0.28, p[2] + 0.28, G + 6.0, G + 6.15, cedar)
 	end
-	local bays = { { -6, D, -6, 29 }, { -6, 29, -6, 34 }, { 38, D, 38, 29 }, { 38, 29, 38, 34 }, { -2.2, D, -0.45, D }, { 32.45, D, 38, D } }
-	for k = 1, 6 do table.insert(bays, { -6 + 44 * (k - 1) / 6, 34, -6 + 44 * k / 6, 34 }) end
+	local bays = { { -6, D, -6, midZ }, { -6, midZ, -6, fenceZ }, { 38, D, 38, midZ }, { 38, midZ, 38, fenceZ }, { -2.2, D, -0.45, D }, { 32.45, D, 38, D } }
+	for k = 1, 6 do table.insert(bays, { -6 + 44 * (k - 1) / 6, fenceZ, -6 + 44 * k / 6, fenceZ }) end
 	for _, b in bays do
 		if b[2] == b[4] then -- along lx
 			h.rect(fence, "Boards", b[1] + 0.2, b[2] - 0.08, b[3] - 0.2, b[2] + 0.08, G + 0.15, G + 5.6, cedar)
@@ -1313,10 +1350,10 @@ local function smallHome(parent, n)
 			h.rect(fence, "Cap", b[1] - 0.14, b[2] + 0.2, b[1] + 0.14, b[4] - 0.2, G + 5.6, G + 5.8, cedar)
 		end
 	end
-	WB.bed(lot, h.P(24, 0, 31.6), { { -5, 0, 1.3 }, { -1.5, 0, 1.5 }, { 2, 0, 1.4 }, { 5.5, 0, 1.3 } }, n * 23, true, nil, G + 0.1)
+	WB.bed(lot, h.P(24, 0, fenceZ - 2.4), { { -5, 0, 1.3 }, { -1.5, 0, 1.5 }, { 2, 0, 1.4 }, { 5.5, 0, 1.3 } }, n * 23, true, nil, G + 0.1)
 	for k = 1, home.d.trees do
 		local s = SH.TREE_SPOTS[k]
-		local lz = if k <= 2 then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else s[2]
+		local lz = if k <= 2 then math.max(s[2], toSidewalk(home, s[1]) + 3.5) else D + math.min(s[2], home.garden - 1.5)
 		WB.tree(lot, SH.TREE_KINDS[(n + k) % #SH.TREE_KINDS + 1], h.X(s[1]), h.Z(lz), if k <= 2 then 1.0 else 0.85, n * 37 + k, G + 0.1)
 	end
 
@@ -2028,19 +2065,20 @@ local function checkSmallHome(out)
 	local a, b = P(0, 0), P(SH.W, SH.D)
 	local routes = {
 		{
-			{ "front door to the back door", P(16, 2.5), P(9.3, 22.3) },
-			{ "corridor to the den", P(17.9, 6), P(25, 7) },
-			{ "corridor to the bath and laundry", P(17.9, 10), P(25, 18) },
-			{ "corridor to the foot of the steps", P(17.9, 6), P(17.9, 17.9) },
-			{ "entrance hall to the nook", P(16, 2.5), P(14.2, 6.0) },
+			{ "front door to the back door", P(16, 2.5), P(16, 24) },
+			{ "front hall to the living room", P(16, 2.5), P(6, 6) },
+			{ "front hall to the foot of the stair", P(18, 2.5), P(14.2, 4.0) },
+			{ "corridor to the den", P(18.3, 7.8), P(25, 7.8) },
+			{ "corridor to the bath and laundry", P(18.3, 17.8), P(25, 18) },
+			{ "back hall to the kitchen", P(16, 23.3), P(6, 20) },
 		},
 		{
-			{ "landing to Bedroom 1", P(14, 2.6), P(6, 7) },
-			{ "landing to Bedroom 2", P(18, 2.6), P(26, 7) },
-			{ "landing to the gallery", P(14, 2.6), P(17.9, 12) },
-			{ "gallery to the study", P(17.9, 8), P(26, 19) },
-			{ "gallery to the bathroom", P(17.9, 12), P(9, 19) },
-			{ "bathroom, its door to the side window", P(10, 19), P(2.5, 18.5) },
+			{ "landing to the bathroom", P(14.2, 23.3), P(6, 21) },
+			{ "landing to the gallery", P(14.2, 23.3), P(18.3, 12) },
+			{ "gallery to Bedroom 2", P(18.3, 10.4), P(25, 10.4) },
+			{ "gallery to the study", P(18.3, 18.4), P(25, 20) },
+			{ "gallery to the dressing room", P(18.3, 10), P(16, 4) },
+			{ "dressing room to Bedroom 1", P(16, 4), P(6, 2.5) },
 		},
 	}
 	for s, y in { SH.F0, SH.F1 } do

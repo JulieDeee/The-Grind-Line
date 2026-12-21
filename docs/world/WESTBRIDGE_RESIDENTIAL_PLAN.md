@@ -1,14 +1,18 @@
 # Westbridge Residential: the homes (sites 27, 28 and 29)
 
-**State:**
-- **The homes plan: for your approval** (pictures 30, 31 and 32). Nothing is built. The approved
-  greybox (2026-12-15) still stands: grey blocks for the townhomes, the apartments and the small
-  homes.
-- **The 35 purchasable properties: for your decision** (decision 1). These 35 homes are Executive
-  Development's recommendation for them.
-- **Building, if you approve:** in Grind Line Test as soon as World Development has finished
-  Willow Crescent and Linden Court, in Studio turns shared with World Development (section 9).
-- **Written by** Residential Development, 2026-12-19.
+**State (2026-12-20):**
+- **Approved by Julie** (2026-12-19, then her reviews of 2026-12-20): the plan, the 35 homes, the
+  townhome row and the apartments as built, the townhomes' plain tinted brick, 19 × 32 with the new
+  clearances, the detached house at 32 × 26 and homes 5–7 moved forward. All her design decisions
+  are answered.
+- **Built in Grind Line Test** (not saved yet): townhomes 1–4 (the north row's first four) and
+  apartment block A. The detached house prototype (home 1) is drawn to 32 × 26 and her scale
+  targets, and waits for a Studio turn.
+- **Before the other 12 townhomes:** phone performance, the remaining accessibility checks (a
+  backpack, layered clothing, a phone, the camera on stairs and in small rooms, furnished rooms, two
+  players), and World Development's lighter window-box flowers. Then they're built to the approved
+  design without another review. The heavier flowers aren't copied meanwhile.
+- **Written by** Residential Development, 2026-12-19; updated 2026-12-20.
 
 Pictures (drawn by `tools/westbridge-plan/residential.luau`; run
 `lune run tools/westbridge-plan/residential` from the repository root):
@@ -59,7 +63,7 @@ Sizes are the outside walls, in studs. The studio is 26 × 33, one room (about 8
 | **Townhome, TH-1** | 16, numbered 1–16 Linden Court | 19 × 32 | 3 | about 1,820 | Living room; kitchen and dining across the back, its door onto a raised terrace; WC; a bathroom with laundry; three bedrooms (doubles at the front, the main one with an en-suite; a single or a study at the back); a stoop and a railed front garden. Refined 2026-12-19: see section 4 |
 | **Flat, AP-1** | 5 in block A (A1–A5) | 37 × 37 | 1 | about 1,370 | Open living, kitchen and dining at the front; two bedrooms; a bathroom; a balcony on the upper floors |
 | **Flat, AP-2** | 5 in block B (B1–B5) | 36 × 42 | 1 | about 1,510 | The same rooms, a little bigger |
-| **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 24 (32 × 26 proposed, section 4) | 2 | about 1,540 (1,660) | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
+| **Small home, SH-1** | 9, numbered 1–9 Willow Crescent | 32 × 26 (approved 2026-12-20; 24 before) | 2 | about 1,660 | Living room; kitchen and dining; a den or third bedroom; bath and laundry by the back door; two bedrooms, a bathroom, a dressing room and a study upstairs; a full-width porch, a driveway and a garden |
 
 **The townhomes.** Three storeys of brick: red, buff, brown, painted cream, deep red, grey,
 terracotta and painted sage, round the rows. Cast-stone lintels and sills, black sash windows, a
@@ -116,7 +120,7 @@ Each lot has:
 **The backs (World's check, 2026-12-19, evening).** Behind the lots are the Loop (homes 1–3),
 North Avenue's south sidewalk (4–7) and Downtown (8–9). The approved positions already put the back
 gardens of homes 5, 6 and 7 over North Avenue's sidewalk, by up to 4, and a 26-deep house would add
-2. **Proposed fix (for Julie, with the 32 × 26 size; World rechecked it and agrees):**
+2. **The fix (approved by Julie, 2026-12-20, with the 32 × 26 size; World rechecked it and agrees):**
 - Each home moves forward along its own front direction. Its driveway stays on the same line, so
   World's kerb cuts don't move; only the front yard gets shorter. Every back fence then stands at
   least 1 inside the street:
@@ -249,7 +253,7 @@ living room takes a sofa, a TV and a coffee table; dining, preferably for four; 
 functional dressing room; keep the study, the den, the driveway and the private garden. Joining the
 dressing room to the bathroom wasn't her choice.
 
-**Why the house grows 2 deeper (proposed, for Julie to approve).** At 32 × 24 no layout holds all of
+**Why the house grows 2 deeper (approved by Julie, 2026-12-20).** At 32 × 24 no layout holds all of
 that. Every side room is 11 wide, and a double bed (8.2 × 11.5) with its walk beside it takes all 11
 and nearly all of a 13-deep room, so a dressing room can only open off the walk's ends; there it
 cuts the bathroom or the study off from the hall. A straight stair from the front hall would free
@@ -286,6 +290,28 @@ short for the doors beside them. At 32 × 26 it all fits:
   - **Cottage:** slim posts with brackets, window boxes, a little gable over the steps, a
     board-and-batten gable.
   - Each home also has its own planting, and a fenced back garden with a patio.
+
+**Fitted to your scale review (2026-12-20).** The plan above was drawn before your targets (inside
+doors 3–3.5 clear, front doors about 4 × 7–8, halls about 4, stairs 4–5). A 4.2 stair and a 4-wide
+corridor need 1.2 more width than the middle of the house had, and taking it from the side rooms
+would leave no room to walk beside the double beds. So the outside walls are 0.7 thick instead of
+1.0 (the outside is unchanged; each room gains back the 0.3), and:
+
+| | Plan of 2026-12-19 | Now |
+|---|---|---|
+| Stair | 3.6 | **4.2**, between walls |
+| Corridor downstairs, gallery upstairs | 3.4 | **3.6** |
+| Front hall | 3.6 deep | 3.6 deep, 8 wide |
+| Landing and back hall | 3.4 deep | **4.0** deep |
+| Front door | 3.4 × 7.4 | **4.2 × 7.8** |
+| Back door | 3.4 × 7.4, solid | **3.8 × 7.8, glazed** (frosted), as the townhomes' |
+| Room doors | 3.0 | **3.6** (3.2 clear); 3.4 (3.0 clear) for the bathroom's and the dressing room's, by a corner |
+| The den's and Bedroom 2's doors | hinged | **sliding into the wall**: an open leaf would stand across the bed |
+| Rooms | 11 wide each side | living side 11, den side 10.8; every bed keeps 2.3 or more to walk beside it |
+
+The front hall stays 3.6 deep: the 17 goings of the straight stair and the landing take the rest of
+the house's depth. Its 8 width and the low first steps make it the widest space downstairs; the
+avatar tests will show if it's enough.
 
 ### The flats and the core, refined (2026-12-19)
 

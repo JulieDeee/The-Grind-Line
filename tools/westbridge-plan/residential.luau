@@ -126,13 +126,13 @@ local BLOCK_B = { x0 = -300, x1 = -215, z0 = -960, z1 = -918, core0 = -264, core
 local APT_COURT = { x0 = -388, x1 = -305, z0 = -980, z1 = -918 }
 local PARKING = { x0 = -295, x1 = -215, z0 = -1022, z1 = -965 }
 
--- Small homes (SH-1): 32 wide, 26 deep (proposed; 24 approved), two storeys, a 5-deep front porch,
+-- Small homes (SH-1): 32 wide, 26 deep (Julie, 2026-12-20; 24 before), two storeys, a 5-deep front porch,
 -- each facing the crescent. fwd: how far a home stands forward of where the approved plan put its front
 -- wall, so its back garden stays 1 inside the street behind it (World's check, 2026-12-19); garden: the
 -- back garden's depth to the fence (10 unless given).
 -- c is the approved body's centre (32 x 24); f the way the front faces (towards the street); s the
 -- driveway's side.
-local SH = { w = 32, d = 26, porch = 5 } -- 2 deeper at the back (proposed 2026-12-19, evening)
+local SH = { w = 32, d = 26, porch = 5 } -- 2 deeper at the back (approved 2026-12-20, with the moves forward)
 local HOMES = {
 	{ id = "1", c = { -548, -1092 }, f = { 1, 0 }, s = 1, fwd = 2 },
 	{ id = "2", c = { -548, -1150 }, f = { 1, 0 }, s = -1, fwd = 2 },
@@ -391,7 +391,7 @@ do
 		{ "Townhomes 1–16", "TH-1 · 19 × 32 · 3 storeys", "two rows of 8 round a shared courtyard" },
 		{ "Flats A1–A5", "AP-1 · 37 × 37 · one floor", "block A, 3 storeys, lobby on the ground floor" },
 		{ "Flats B1–B5", "AP-2 · 36 × 42 · one floor", "block B, 3 storeys, bike room on the ground floor" },
-		{ "Small homes 1–9", "SH-1 · 32 × 26 (proposed) · 2 storeys", "a porch, a driveway and a garden each" },
+		{ "Small homes 1–9", "SH-1 · 32 × 26 · 2 storeys", "a porch, a driveway and a garden each" },
 	}
 	local y = 128
 	for _, r in rows do
@@ -924,12 +924,15 @@ local TH1 = {
 }
 
 -- (refined 2026-12-19, evening, for Julie's answers: a double bed and a dressing room upstairs, a
--- sofa, TV and coffee table, dining for four and a fridge place downstairs) 32 x 26, two storeys.
--- The house is 2 deeper at the back than the approved 32 x 24; the front is unchanged. The stair
--- climbs straight from the front hall to a landing at the back (18 steps of 0.578 on treads of 1.0),
--- so upstairs the space over the front door is free: the dressing room, between the gallery and
--- Bedroom 1. Downstairs the living room is a room of its own off the front hall; the kitchen and
--- dining open off the back hall, by the back door.
+-- sofa, TV and coffee table, dining for four and a fridge place downstairs; approved at 32 x 26 on
+-- 2026-12-20, then fitted to her scale review, as tools/westbridge-build/Residential.luau builds it)
+-- 32 x 26, two storeys. The front is as approved; the house is 2 deeper at the back. The outside
+-- walls are 0.7, so the stair (4.2) and the corridor and gallery (3.6) fit with every room its width.
+-- The stair climbs straight from the front hall to a landing at the back (18 steps of 0.578 on
+-- treads of 1.0), so upstairs the space over the front door is free: the dressing room, between the
+-- gallery and Bedroom 1. Downstairs the living room is a room of its own off the front hall; the
+-- kitchen and dining open off the back hall, by the back door. Doors 3.6 (3.4 by a corner); the den's
+-- and Bedroom 2's slide into the wall, clear of the bed.
 local SH1 = {
 	w = 32, d = 26,
 	extra = { { 2, -5, 30, 0, "#efe9da", name = "porch" } },
@@ -937,43 +940,43 @@ local SH1 = {
 		{
 			title = "Ground floor",
 			rooms = {
-				{ 1, 1, 12, 13, name = "Living room", lz = 1.9 }, { 1, 13.4, 12, 25, name = "Kitchen and dining", lx = 5.6, lz = 6.9 },
-				{ 12.4, 1, 19.6, 4.6, name = "Hall", size = false }, { 16.2, 4.6, 19.6, 21.6, size = false },
-				{ 12.4, 4.6, 16, 21.6, kind = "stair", axis = "z" },
-				{ 12.4, 21.6, 19.6, 25, name = "Back hall", size = false },
-				{ 20, 1, 31, 14, name = "Den or bedroom" }, { 20, 14.4, 31, 25, name = "Bath and laundry" },
+				{ 0.7, 0.7, 11.7, 13, name = "Living room", lz = 1.9 }, { 0.7, 13.4, 11.7, 25.3, name = "Kitchen and dining", lx = 5.6, lz = 6.9 },
+				{ 12.1, 0.7, 20.1, 4.3, name = "Hall", size = false }, { 16.5, 4.3, 20.1, 21.3, size = false },
+				{ 12.1, 4.3, 16.3, 21.3, kind = "stair", axis = "z" },
+				{ 12.1, 21.3, 20.1, 25.3, name = "Back hall", size = false },
+				{ 20.5, 0.7, 31.3, 14, name = "Den or bedroom" }, { 20.5, 14.4, 31.3, 25.3, name = "Bath and laundry" },
 			},
 			windows = {
 				{ 3.0, 10.5, wall = "front" }, { 22.5, 28.5, wall = "front" }, { 1.8, 5.8, wall = "back" }, { 23, 28, wall = "back" },
 				{ 3, 9, wall = "left" }, { 14.6, 18.6, wall = "left" }, { 4, 10, wall = "right" },
 			},
-			doors = { { 14.3, 17.7, wall = "front" }, { 14.3, 17.7, wall = "back" } },
-			innerDoors = { { 1.3, 4.3, x = 12.2 }, { 21.8, 24.8, x = 12.2, open = true }, { 6, 9, x = 19.8 }, { 15.4, 18.4, x = 19.8 } },
+			doors = { { 13.9, 18.1, wall = "front" }, { 14.1, 17.9, wall = "back" } },
+			innerDoors = { { 0.8, 4.2, x = 11.9, open = true }, { 21.6, 25.0, x = 11.9, open = true }, { 6.0, 9.6, x = 20.3 }, { 16.0, 19.6, x = 20.3 } },
 			spots = {
-				{ 1.2, 2.2, 6.4, 12.8, name = "sofa" }, { 6.6, 5.0, 9.6, 10.0, name = "table" }, { 9.9, 5.0, 12.0, 13.0, name = "TV" },
-				{ 22.5, 1.2, 31, 13.9, name = "bed" },
-				{ 1.2, 13.6, 8.0, 18.8, name = "dining (4)" }, { 1.0, 21.8, 8.0, 25, name = "kitchen" }, { 1.0, 18.8, 4.0, 21.8, name = "fridge" },
+				{ 0.9, 2.2, 6.1, 12.8, name = "sofa" }, { 6.3, 5.0, 9.3, 10.0, name = "table" }, { 9.6, 5.0, 11.7, 13.0, name = "TV" },
+				{ 22.8, 0.9, 31.3, 13.6, name = "bed" },
+				{ 0.9, 13.6, 7.7, 18.8, name = "dining (4)" }, { 0.7, 22.1, 7.7, 25.3, name = "kitchen" }, { 0.7, 19.1, 3.7, 22.1, name = "fridge" },
 			},
 		},
 		{
 			title = "First floor",
 			rooms = {
-				{ 1, 1, 12, 15.6, name = "Bedroom 1" }, { 1, 16, 12, 25, name = "Bathroom" },
-				{ 12.4, 1, 19.6, 8, name = "Dressing", lz = 4.8 },
-				{ 12.4, 8.4, 16, 21.6, kind = "stair", axis = "z" }, { 16.2, 8.4, 19.6, 21.6, size = false },
-				{ 12.4, 21.6, 19.6, 25, name = "Landing", size = false },
-				{ 20, 1, 31, 15.6, name = "Bedroom 2" }, { 20, 16, 31, 25, name = "Study" },
+				{ 0.7, 0.7, 11.7, 15.6, name = "Bedroom 1" }, { 0.7, 16, 11.7, 25.3, name = "Bathroom" },
+				{ 12.1, 0.7, 20.1, 7.6, name = "Dressing", lz = 4.8 },
+				{ 12.1, 8, 16.3, 21.3, kind = "stair", axis = "z" }, { 16.5, 8, 20.1, 21.3, size = false },
+				{ 12.1, 21.3, 20.1, 25.3, name = "Landing", size = false },
+				{ 20.5, 0.7, 31.3, 15.6, name = "Bedroom 2" }, { 20.5, 16, 31.3, 25.3, name = "Study" },
 			},
 			windows = {
 				{ 3, 10, wall = "front" }, { 14.5, 17.5, wall = "front" }, { 22.5, 28.5, wall = "front" },
 				{ 7, 10, wall = "back" }, { 14.5, 17.5, wall = "back" }, { 22, 29, wall = "back" },
 				{ 4, 10, wall = "left" }, { 17, 20, wall = "left" }, { 4, 10, wall = "right" }, { 16, 20, wall = "right" },
 			},
-			innerDoors = { { 4.6, 7.6, x = 12.2 }, { 16.4, 19.4, z = 8.2 }, { 9, 12, x = 19.8 }, { 17, 20, x = 19.8 }, { 21.8, 24.8, x = 12.2 } },
+			innerDoors = { { 3.4, 7.0, x = 11.9 }, { 16.6, 20.0, z = 7.8 }, { 8.6, 12.2, x = 20.3 }, { 16.6, 20.2, x = 20.3 }, { 21.6, 25.0, x = 11.9 } },
 			spots = {
-				{ 1.0, 4.1, 9.5, 15.6, name = "bed" }, { 22.5, 4.1, 31, 15.6, name = "bed" }, { 21.0, 21.6, 28.0, 25, name = "desk" },
+				{ 0.7, 4.1, 9.2, 15.6, name = "bed" }, { 22.8, 4.1, 31.3, 15.6, name = "bed" }, { 21.3, 21.9, 28.3, 25.3, name = "desk" },
 				-- the dressing room, a piece a spot (Interior Design, 2026-12-19, point 20)
-				{ 12.4, 1.0, 14.5, 3.0, name = "W" }, { 14.5, 1.0, 17.5, 3.0, name = "table" }, { 17.5, 1.0, 19.6, 3.0, name = "W" },
+				{ 12.3, 0.7, 14.4, 2.7, name = "W" }, { 14.5, 0.7, 17.5, 2.7, name = "table" }, { 17.6, 0.7, 19.7, 2.7, name = "W" },
 			},
 		},
 	},
@@ -1114,26 +1117,24 @@ do
 		"onto a terrace for outdoor furniture.",
 	}, 12, 18)
 	-- SH-1: two floors
-	panel(s, 800, 72, 816, 330, "SH-1 small home · 32 × 26 (proposed: 2 deeper at the back) · two storeys · 9 homes · about 1,660")
+	panel(s, 800, 72, 816, 330, "SH-1 small home · 32 × 26 (2 deeper at the back) · two storeys · 9 homes · about 1,660")
 	for i, f in SH1.floors do floorPlan(s, 830 + (i - 1) * 290, 166, k, SH1, f, f.title) end
 	s.lines(1392, 128, {
-		"For Julie's answers: the stair",
-		"climbs straight from the front",
-		"hall to a landing at the back.",
+		"The stair (4.2) climbs straight",
+		"from the front hall to a landing",
+		"at the back; the corridor (3.6)",
+		"beside it, the gallery upstairs.",
 		"",
-		"Upstairs, over the front door:",
-		"the dressing room (W: a wardrobe",
-		"each side of the dressing table),",
-		"between the gallery and Bedroom 1.",
-		"Both bedrooms take a double bed with",
-		"room to walk at its side and foot.",
+		"Over the front door: the dressing",
+		"room (W: a wardrobe each side of",
+		"the dressing table), into Bedroom 1.",
+		"Both bedrooms take a double bed.",
 		"",
-		"Downstairs: the living room on",
-		"its own (sofa, TV, coffee table);",
-		"kitchen, dining for four and the",
-		"fridge by the back hall and door.",
-		"",
-		"The front doesn't change.",
+		"Downstairs: the living room on its",
+		"own; kitchen, dining for four and",
+		"the fridge by the back hall and door.",
+		"Doors 3.6; the den's and Bedroom 2's",
+		"slide into the wall, clear of the bed.",
 	}, 12, 18)
 
 	-- the flats, the studio
