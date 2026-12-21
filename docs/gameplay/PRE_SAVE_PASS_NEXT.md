@@ -20,9 +20,36 @@ Verified in Studio by measurement on 2026-12-20, read only in Edit with nothing 
 - **Colours and place:** the diff changes only thickness and post heights.
 - **Julie's two examples:** both are among the 8.
 - **The other signs:** QA's first look only took signs whose supports are named "Post". It missed
-  two other T&L signs, which are still T&L's to fix (section 3):
+  two other T&L signs, which T&L has since fixed (section 1a):
   - the academy's AccessibleStall sign (support named "SignPost");
   - Junction's bay B sign.
+
+## 1a. T&L's two other signs (main dbe168d): PASS
+
+Verified in Studio by measurement on 2026-12-21, read only in Edit with nothing changed. Studio's
+Academy and Junction match main in bytes, sum and sha1.
+- **The academy's AccessibleStall sign:**
+  - it's now 0.30 thick (2.00 × 1.80);
+  - the SignPost sits inside the panel (±0.12 within ±0.15) and stops 0.10 under its top;
+  - nothing stands in front of either lettered face.
+- **Junction's stand B sign:** nothing stands in front of its face. The rods are above it.
+- **The COURIERS fascia:**
+  - the office front's red band and mullion touch it only within 0.15 of its west end;
+  - the lettering takes 188 of the label's 378 pixels, centred, so they stay clear of it.
+- **Seen, not checked:** one courier canopy fixture stands within 0.5 in front of stand A's sign's
+  back face. Stand A wasn't changed.
+
+## 1b. T&L's driving call strip (Julie's section 7; main 0e6e775): PASS
+
+Verified in Studio on 2026-12-21, in QA's Play. DrivingRole was set to "Driver" on the client, and
+the jobs were rung with the dev panel's RingJob.
+- **A long job takes two lines and fits on both phones.**
+  - The longest job title was used (30 characters): "$280 · Warehouse Sweep: Racked Aisles".
+  - The caller line moves up. Nothing is cut, and the buttons cover nothing.
+  - The strip is 306 wide on the iPhone 7 and 345 on the iPhone 17 Pro.
+- **A short job stays on one line** at full size: "$100 · Car Wash".
+- **The phone stays down** for the call while driving.
+- **Tapping Decline** closes the strip.
 
 ## 2a. World's sign supports (World's 12r; main 2773eed): PASS
 
@@ -58,7 +85,7 @@ pictures in `captures/signs/`.
 - **Trees:** some accessible-parking signs have a tree's leaves near the face (StoreMaple). That's
   planting, not a support, and the after picture shows the sign clear.
 
-## 2. The Icon packs section (UI/UX & Phone's 12q; main 5630404)
+## 2. The Icon packs section (UI/UX & Phone's 12q; main 5630404): PASS
 
 **Already checked (2026-12-20):**
 - **The modules, verified in Studio, read only:**
@@ -87,37 +114,43 @@ pictures in `captures/signs/`.
 - **Shopping at Level 2,** by reading the code: Config/Apps unlocks Shopping at 2. Julie: "Level 2
   is fine".
 
-**In QA's Play** (iPhone 7 and iPhone 17 Pro emulators, on a realistic save):
-- **The save:** a Level 11 save with cash, an owned bike and the phone. Not a blank profile.
-- **Before Level 2:** at Level 1, Shopping is locked and the packs can't be reached. Standard is the
-  phone's own look.
+**In QA's Play, 2026-12-21: PASS.** Verified in Studio on the iPhone 7 emulator, and the list also
+on the iPhone 17 Pro. Play only, nothing saved.
+- **The save:** Studio's own new save (API access is off), with an R15 avatar. It was raised through
+  the dev actions to Level 11 with $1,000 and the Cruiser bike.
+- **Before Level 2:** at Level 1, Shopping shows its lock and "Lv 2".
 - **The list:** Shopping, then Phone Studio.
-  - The summary, then Free 6, cash 9 and Robux 9, in Julie's order.
-  - Every price as listed above. Robux prices with the Robux icon, never "R$".
-  - Every row, title and price fits both phones.
-- **Robux packs:** each page shows its price with the Robux icon and "Coming soon".
-  - Tapping it does nothing, and no Roblox purchase window opens.
-  - A Buy sent straight to the server for a Robux pack answers "coming soon", and still no window
-    opens.
-- **A cash buy:**
-  - **The pack:** one 12q didn't buy, for example Arctic Frost at $400.
-  - **The payment:** cash drops by exactly its price.
-  - **The Wallet:** it shows "Icon Pack Purchase: Arctic Frost" for −$400.
-  - **The pack's page and list:** the page says "You own this", and the list tags it Owned.
-  - **Buying it again:** refused ("You already own this icon pack").
-  - **With too little cash:** Turbo X says "Need $… more", and the cash doesn't change.
+  - First the Wallpapers row and the summary: "In use: Standard. You can use 6 of 24…".
+  - Then Free 6, cash 9 and Robux 9, in Julie's order at her prices.
+  - Robux prices show the Robux icon, with "Robux packs are coming soon.". No "R$" anywhere.
+  - On both phones, all 77 texts fit, and none is wider than its box.
+- **Robux packs:**
+  - Neon Nights' page shows "10 through Roblox · coming soon" and its 11 icons.
+  - Tapping "Coming soon" does nothing: no purchase window opens, and the cash doesn't change.
+  - A Buy sent straight to the server for Neon Nights or Emerald Empire answers "This icon pack is
+    coming soon". No purchase window opens.
+- **A cash buy (Arctic Frost, through the phone):**
+  - the cash goes from $1,000 to $600;
+  - the page says "You own this", and its button becomes "Use this icon pack";
+  - all 11 pictures load, and the list tags it Owned;
+  - the Wallet shows "Arctic Frost −$400, Icon Pack Purchase".
+  - **Buying it again:** "You already own this icon pack", and the cash stays $600.
+  - **With too little cash:** Turbo X's "Buy for $750" shows "Need $150 more", and the cash stays
+    $600.
 - **Use:**
-  - a free pack, then a bought one, change the home screen, the dock and the open app's header;
-  - at a level with apps still locked (Level 2), those keep their lock and dim look under every
-    pack;
-  - Standard brings back the built-in icons;
-  - "In use" follows the pack on the phone.
-- **The console:** no errors or warnings from the phone modules.
+  - **Sugar Pop, through the phone:** it shows "In use" and changes the header, the home screen and
+    the dock. Wallpapers keeps its own icon.
+  - **Arctic Frost at Level 2:** the 7 open apps and the 4 dock icons show exactly its pictures.
+    Community, Messages, Garage and Skills keep their lock and level, with no pack picture.
+  - **Standard:** no pack picture is left. The list shows Standard "In use", Sugar Pop Free, Arctic
+    Frost Owned and Turbo X $750, and says "You can use 7 of 24".
+- **The console:** no errors from the phone modules. The only errors came from QA's own probes, and
+  from an asset id that fails in every Play.
 
 **Julie's check on Grind Line Test:** a bought pack and the pack in use are still hers after a
 rejoin.
 
-## 2b. Residential's owner-only test entry (12t; main 9bcb2e5): the Edit part PASSES, the Play part waits
+## 2b. Residential's owner-only test entry (12t; main 9bcb2e5): PASS
 
 The pass lines are in RESIDENTIAL_MOBILE_AND_ACCESSIBILITY_TESTS.md, section 5. Done on 2026-12-20,
 read only in Edit with nothing changed:
@@ -150,17 +183,43 @@ read only in Edit with nothing changed:
   - the entrance clears.
   - Residential's pictures 05–07 in `captures/residential-12t/` show both of townhome 1's doors and
     the entrance open.
-- **Still to do in QA's Play turn** (queued after T&L on the Studio line):
-  - pass line 1 on the iPhone 7 and the iPhone 17 Pro: tap each prompt, Open and Close, and walk
-    the part B routes;
-  - the other homes' doors, the balcony doors and the bike room still block;
-  - pass line 3 on the server: every door piece still collides and stands where it did during the
-    owner's walk;
-  - no new console errors.
+- **QA's Play, 2026-12-21: PASS** on the iPhone 7 and the iPhone 17 Pro. Verified in Studio, on
+  Studio's new save with an R15 avatar. Play only, nothing saved.
+  - **Pass line 1:** the four "Test entry" prompts show. Each opens and closes with a tap on both
+    phones.
+    - **Townhome 1's front door:**
+      - shut, it stops the character;
+      - open, the slab swings 1.89 inward, and the character walks about 4.2 in;
+      - closed, it's back exactly where it was and stops the character again.
+    - **Townhome 1's back door:**
+      - open, the glass, leaf and handle swing into the kitchen;
+      - the Trim and Threshold stay solid, and the character still walks out about 4 onto the
+        terrace;
+      - closed, every piece is back, and it stops the character from the terrace.
+    - **Block A's entrance:**
+      - open, the glass, frame and both handles clear;
+      - the character walks 3.1 in, at the middle and 3.5 to either side;
+      - closed, it's back exactly and stops the character from the lobby.
+    - **Apartment A2's door:**
+      - open, the character walks about 4 in;
+      - closed, it's back exactly and stops the character from inside.
+  - **Pass line 3, on the server:** while the doors were open, the server's 711 door pieces and all
+    4,458 Residential parts kept their place and collision, with the same fingerprint as before.
+    The server has no test entry prompt and no attribute about it.
+  - **The other homes' doors, the balcony doors and the bike room:** with the four doors closed,
+    the client matches the server exactly:
+    - on every door piece;
+    - on all 4,319 Residential parts outside the grounds. The grounds' trees sway on the client
+      only.
+  - **The console:** no errors from HomeTestEntry.
+  - **Seen along the way, not failures:**
+    - an incoming call raises the phone over the prompt, and closing the phone uncovers it;
+    - a prompt low on the left sits under Roblox's touch thumbstick area. QA turned the camera to
+      bring it to the middle, as a player would. A tap there wasn't tried.
 
 ## 3. Still to come before the save
 
-- **QA's Play turn:** sections 2 and 2b.
-- **T&L's next turn:** the academy's AccessibleStall sign, and Junction's bay B sign.
-  - The AccessibleStall sign is 0.12 thick, and its 0.24 SignPost crosses both lettered faces.
-  - Both are checked the same way as section 2a.
+Nothing from QA: sections 1, 1a, 1b, 2, 2a and 2b pass.
+
+**After the save:** Julie's check on Grind Line Test (section 2). A bought pack and the pack in use
+should still be hers after a rejoin.
