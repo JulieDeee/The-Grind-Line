@@ -711,6 +711,10 @@ the office windows (they're architecture).
   - Gameplay's texts (Mrs. Becker's lines and place, job pickups, Messages); until then players see both names;
   - the six carton textures, which still print the keystone. World draws replacements with the ear and shows pictures before uploading.
 
+**Maplewood Park's shaded grass back to normal (Gameplay, slot 12ab2, 2026-12-21).**
+- **Julie, verbatim, to Gameplay:** "i think the shaded grass should go back to normal"; then, shown the before and after pictures: "Yes, use it". **Confirmed:** the uncut grass under a tree's canopy gets a shade look (lit slightly from within, saved in the place as ServerStorage.PropLooks.GrassTuftShade) so it reads green in shade, not black. The rest of the lawn, Lighting, shadows, trees, pay, XP and spots are unchanged.
+- **Next:** Gameplay lands branch gameplay/shaded-grass (a20cba1) on main and syncs it after UI/UX's 12q4; QA checks both; then the next save.
+
 **Julie's decision on wallpapers and icon packs (given to UI/UX & Phone, 2026-12-21).**
 - **Julie, verbatim:** "yes build it and start wallpaper at level 2 so we can get rid of the app and move it all over to shopping" (after her pictures of the plain Wallpapers icon and the slow icon packs).
 - **Confirmed:** faster icon-pack loading; Wallpapers unlocks at Level 2 (was Level 1, the same as Shopping); the Wallpapers app comes off the home screen and all of wallpapers moves into Shopping › Phone Studio (P12.2's plan).
