@@ -148,8 +148,13 @@ Each entry carries what it needs and nothing more:
 - **kept clear:** a rectangle inside every door, 4 deep and the door's width plus 0.5 on each side
   (4 × 4 for a 3-wide door, 4.5 × 4 for 3.5, 5 × 4 for a 4-wide front door), or the room's whole
   width where it's narrower. A door that opens out needs only 1.8 clear in front of what faces
-  it. Also the walkways: at least 3 wide, 3.5 on the way
-  from one door of a room to another (as wide as Julie's widest inside door), and 2 beside a bed.
+  it.
+  - **A door that opens onto the walk beside a bed** (point 11), sliding or swinging, has that walk
+    as its area instead of the 4-deep rectangle. The area runs from the door's wall to the bed's
+    spot, at least 2.5 wide, and along the door's width plus 0.5 on each side. The bed's spot ends
+    at the area's edge and never reaches into it.
+  - Also the walkways: at least 3 wide, 3.5 on the way from one door of a room to another (as
+    wide as Julie's widest inside door), and 2 beside a bed where no door opens onto it.
   No spot or set overlaps one. Furniture never collides, so nobody can get stuck. These are for
   the look of the room and for the camera, and the avatar test in section 6 has the last word.
 - **The approved circulation routes** (Julie, 2026-12-20: "Furniture placement must not compromise
@@ -733,6 +738,12 @@ picture 32). Interior Design checked the moved spots:
       and folded toward the front, its leaf stood at lz 3.5, 0.4 from the bed's foot. The shell's
       parts are solid, so the strip at the bed's foot, with its side table and the front window,
       had no way in.
+    - Each of the three doors opens onto its bed's walk, so its kept-clear area in
+      `Config/HomePlans` is that walk (section 2), not 4 deep:
+      - Bedroom 1: lx 8.9–11.7 × lz 2.9–7.5;
+      - Bedroom 2: lx 20.5–23.1 × lz 8.1–12.7;
+      - the Den: lx 20.5–23.1 × lz 5.5–10.1.
+      The bed spots end at these areas' edges.
 23. **The living room loses its coffee table** (note e). `Living.Table` comes out of the plan, and
     the sofa and the TV keep their spots.
 24. **The study's desk** is centred under the back window, at lx 22.0–29.0 × lz 21.9–25.3, which
