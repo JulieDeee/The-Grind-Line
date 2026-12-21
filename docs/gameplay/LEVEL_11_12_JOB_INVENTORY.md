@@ -7,6 +7,58 @@ Development wrote it with World Development, Transportation & Logistics (T&L) an
 - **"Built":** in `Config/Jobs` on main (98891fd), or on Wave A's branch, `gameplay/wave-a-cp1`
   (31006c7).
 
+**Where it stands (2026-12-21):** counted from `Config/Jobs` and `Config/NPCs` on main (f93d621),
+which is version 116, published. It's a count only: no figures are changed.
+
+**Level 11: 22 jobs are live.** A customer offers every one, and none is pending.
+- The first 8.
+- Checkpoint 1's 8.
+- Motor Row's 6 details (slots 12u and 12v).
+
+**The rows the six details cover:**
+- **Ms. Young's `LotDetail`** replaces Economy MR①'s 7 rows: pairs 1 to 6 and the single.
+- **Mr. Quinn's `ShowroomDetail`** replaces Premier MR④'s 3 rows: pairs A and B and the plinth
+  pair.
+- Those 10 C rows are now 2 jobs. Each details its lot's cars in turn: 2 at Level 11, 3 at
+  Level 12.
+- **Four have no row here.** Mr. Ellis's `ServiceDetail`, Ms. Jensen's `CollectionDetail`,
+  Mr. Turner's `FleetDetail` and Mr. Delgado's `ContractDetail` are 4 jobs on top of the 162.
+
+**Level 11: 136 of the 162 aren't live yet.** By what each waits on:
+
+| Waits on | Jobs |
+|---|---:|
+| Wave A, checkpoint 2: 10, plus Mr. Ortiz's windows and Junction's south windows | 12 |
+| Wave A, checkpoint 3: 8, plus the Travel Center's store windows | 9 |
+| Wave A #10, Sawyer's sweep: in no checkpoint yet. Julie's decision 3 shortened the counter (in the place since version 99) | 1 |
+| Wave B: the seven new customers' 51, and the four Level 12 customers' 20 (decision 1 brought them in at Level 11) | 71 |
+| A Studio check (C): Trail ⑤, Academy ⑧ and Academy ⑯ | 3 |
+| The vehicle rule (V) | 40 |
+| **In all** | **136** |
+
+- **Decision 5 holds the five Motor Row washes** until the vehicle safety system is built and
+  tested. They're still counted where they were:
+  - 4 of Wave B's 71: Commercial Motors MR④, Collision MR③, Auto Service MR③ and Economy MR④;
+  - the Spa's #25, A and B, in checkpoint 3.
+- **Not in the 162** (17 more, so 153 Level 11 jobs aren't live yet):
+  - the 15 bicycle deliveries (section 9). They're built, all pending, on
+    `gameplay/bike-deliveries` (f5b3670), not on main;
+  - decision 8's 2 window jobs, Town Hall's and the Spa's. Not built.
+- **The Enterprise Center's 6 (A4):** Julie deferred them until the building opens (decision 2).
+  They're not counted.
+
+**Level 12: 9 jobs are live:** the 8 deliveries and Event Setup.
+- **Approved, not built: 4.** Decision 6 approved the produce, parcel and linen rounds and the
+  event tear-down.
+- **Not approved: 3 of section 4's ideas.** Car-trunk orders, serving at an event, and Star
+  Laundry's small collections route.
+- **The 4 indoor tasks** still have no level.
+- **To evaluate** (her directive, sections 4 and 5): 15 courier rounds and 32 commercial operations
+  jobs. Duplicates are still to be removed. Her planning total for Level 12 is 60.
+
+**Sections 1 and 5 still read as they did before her directive** of 2026-12-20 (ece9a17). It
+settled A1 and A4, Sawyer's counter, the five washes, the Level 12 ideas and the window candidates.
+
 **Sources:**
 - **Gameplay:**
   - LEVEL_11_JOB_INVENTORY.md and WAVE_A_PLAN.md;
