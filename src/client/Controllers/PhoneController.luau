@@ -1097,21 +1097,31 @@ local function driving(): boolean
 	return player:GetAttribute("DrivingRole") == "Driver"
 end
 
+-- (Julie's playtest 2026-12-20, section 7) The strip's width (0.46 of the screen, 320 to 400) and
+-- the room its buttons and photo leave the two lines (176). 320, not 280, gives the job line 144 px
+-- on the smallest phones.
+local DRIVE_SCALE, DRIVE_MIN_W, DRIVE_MAX_W, DRIVE_SIDES = 0.46, 320, 400, 176
+
 local function buildDriveCall()
+	local size = make("UISizeConstraint", {
+		MinSize = Vector2.new(DRIVE_MIN_W, 64),
+		MaxSize = Vector2.new(DRIVE_MAX_W, 64),
+	})
 	local strip = make("Frame", {
 		Name = "DriveCall",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.new(0.46, 0, 0, 64),
+		Size = UDim2.new(DRIVE_SCALE, 0, 0, 64),
 		BackgroundColor3 = BODY,
 		Visible = false,
 		Parent = ui.gui,
 	}, {
 		corner(18),
 		make("UIStroke", { Color = C.Emerald, Thickness = 2, Transparency = 0.3 }),
-		make("UISizeConstraint", { MinSize = Vector2.new(280, 64), MaxSize = Vector2.new(400, 64) }),
+		size,
 	})
 	ui.driveCall = strip
+	ui.driveSize = size
 	ui.driveFace = text({
 		Name = "Face",
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -1128,7 +1138,7 @@ local function buildDriveCall()
 	ui.driveName = text({
 		Name = "Caller",
 		Position = UDim2.fromOffset(62, 9),
-		Size = UDim2.new(1, -176, 0, 22),
+		Size = UDim2.new(1, -DRIVE_SIDES, 0, 22),
 		Text = "",
 		Font = Theme.Fonts.Heavy,
 		TextSize = 16,
@@ -1139,13 +1149,15 @@ local function buildDriveCall()
 	ui.driveJob = text({
 		Name = "Job",
 		Position = UDim2.fromOffset(62, 33),
-		Size = UDim2.new(1, -176, 0, 20),
+		Size = UDim2.new(1, -DRIVE_SIDES, 0, 20),
 		Text = "",
 		Font = Theme.Fonts.Medium,
 		TextSize = 14,
 		TextColor3 = C.Gold,
+		TextWrapped = true, -- (section 7) a long job takes another line (layoutDriveCall)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		Parent = strip,
 	})
 	local function stripButton(name: string, x: number, color: Color3, icon: string, onTap: () -> ()): TextButton
@@ -1182,6 +1194,25 @@ local function buildDriveCall()
 	ui.driveAnswer = stripButton("Answer", -8, C.Emerald, "📞", function()
 		respond("Accept")
 	end)
+end
+
+-- (Julie's playtest 2026-12-20, section 7) The job line ("$999 · Warehouse Sweep: Racked Aisles")
+-- was cut off on phones: on the iPhone 7 it had 130 px. It now wraps, up to three lines, and the
+-- strip grows by the lines it adds (a 16 px taller strip for two); the photo and the buttons stay
+-- centred. Anything longer than three lines still ends in "…".
+local function layoutDriveCall()
+	local screen = if ui.gui then ui.gui.AbsoluteSize.X else 0
+	local width = math.clamp(DRIVE_SCALE * screen, DRIVE_MIN_W, DRIVE_MAX_W) - DRIVE_SIDES
+	local label = ui.driveJob
+	local function height(s: string): number
+		return TextService:GetTextSize(s, label.TextSize, label.Font, Vector2.new(width, 1000)).Y
+	end
+	local line = height("Ag")
+	local extra = math.clamp(height(label.Text) - line, 0, 2 * line)
+	label.Size = UDim2.new(1, -DRIVE_SIDES, 0, 20 + extra)
+	ui.driveCall.Size = UDim2.new(DRIVE_SCALE, 0, 0, 64 + extra)
+	ui.driveSize.MinSize = Vector2.new(DRIVE_MIN_W, 64 + extra)
+	ui.driveSize.MaxSize = Vector2.new(DRIVE_MAX_W, 64 + extra)
 end
 
 local function showCall(call: CallInfo)
@@ -1252,7 +1283,8 @@ local function showCall(call: CallInfo)
 		stripPhoto.Visible = false
 	end
 	ui.driveName.Text = npc.displayName
-	ui.driveJob.Text = `{ui.callPay.Text}  ·  {ui.callJob.Text}`
+	ui.driveJob.Text = `{ui.callPay.Text} · {ui.callJob.Text}`
+	layoutDriveCall()
 	ui.driveAnswer.Text = ui.answerButton.Text
 	ring.autoOpened = not state.open
 	if not state.open and not driving() then
