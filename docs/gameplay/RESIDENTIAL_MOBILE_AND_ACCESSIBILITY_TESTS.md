@@ -125,8 +125,15 @@ collide:
 - townhome 1's Door.Back;
 - block A's EntranceGlass and EntranceFrame.
 
-Nothing in the game opens them, so nobody gets in, owner or not. In QA's Plays, the test
-character's own screen turns those pieces' collision off, in the Play only.
+Nothing in the game opens them, so nobody gets in, owner or not (Residential agrees).
+- **Residential's 12g walk:** a probe set townhome 1's Door.Front slab to CanCollide false and
+  Transparency 0.6, in the Play only.
+- **From 12t:** QA's Plays use the owner-only test entry instead (section 5). It shows for any
+  player in a Studio Play. Until then, a probe does the same as Residential's, in the Play only.
+- **Left shut, outside the routes:**
+  - the flats' balcony doors (two glazed leaves). The balconies are outside only for now;
+  - the bike room's door (`Door.BikeRoom`). It's a shared space with no use yet, so it waits until
+    bikes are stored there.
 
 **How the walks are driven in Studio:**
 - **The scripted walks** use `Humanoid:MoveTo` waypoints, as Residential's did.
@@ -156,7 +163,7 @@ character's own screen turns those pieces' collision off, in the Play only.
 | 2.1 | **Avatars wearing backpacks** | Each body type with a large catalog backpack (the BackAccessory slot). Also the game's own carried things: a held tool (blower, broom), and the grocery and leaf bags in the hands. | As above. The pack doesn't push the camera into the walls in the hall, the WC or on the stairs. |
 | 2.2 | **Layered clothing and accessories** | A long layered coat, a wide layered dress or skirt, large hair, and shoulder and waist accessories, on each body type | As above, through every door and stair turn |
 | 2.3 | **Phone navigation** | **In Studio:** the iPhone 7 and iPhone 17 Pro emulators, with the touch thumbstick only (no keyboard), through every route. Tap the phone button inside, and use any prompt (doors, furniture spots) from the touch screen. **On Julie's phone:** the outsides now, and one walk of townhome 1 and flat A2 once testers can get in (section 4). | Every route can be walked with the thumbstick, every prompt can be tapped, and the phone opens and closes inside. Julie reports only problems. |
-| 2.4 | **The camera on stairs and in small rooms** | Up and down every flight, turning at each landing, then into the WC, the en-suite, the laundry closet and the halls. On both phone sizes, at the default zoom and fully zoomed out. The camera's position is logged against the home's walls each frame. The occlusion mode is recorded. | The camera never stops inside a wall or **inside a neighbour's home**: interiors are private to their owner and guests (Julie, 2026-12-19). The character stays in view, or the camera goes cleanly to first person. No shaking back and forth at a landing. |
+| 2.4 | **The camera on stairs and in small rooms** | Up and down every flight, turning at each landing, then into the WC, the en-suite, the laundry closet and the halls. Added by Residential: block A's core stair at both half landings under the tall stair window (the narrowest turn in the flats), and standing inside flat A2 at its balcony door. On both phone sizes, at the default zoom and fully zoomed out. The camera's position is logged against the home's walls each frame. The occlusion mode is recorded. | The camera never stops inside a wall or **inside a neighbour's home**: interiors are private to their owner and guests (Julie, 2026-12-19). The character stays in view, or the camera goes cleanly to first person. No shaking back and forth at a landing. |
 | 2.5 | **Furnished interiors** | After Interior Design places the furniture in townhome 1 and flat A2 (final pieces, or same-size stand-ins), the routes are walked again with the widest avatar, a backpack and a layered coat | The approved clearances stay clear: doors 3.2 clear, the WC and en-suite 3.0, halls 3.9–4.0, stairs 3.6 between the handrails. Every room and furniture spot can be reached. The furniture doesn't trap the camera (2.4 again). Julie's rule: furniture never takes the circulation routes. |
 | 2.6 | **Two players and visitors** | **In a Play:** a second character in the players' own collision group walks each route the other way: passing on the stairs, in the halls and in the doorways. **With two real players:** Studio's two-player test (Test → Clients and Servers → 2 Players) is joined to the next two-player session that's already planned, rather than one of its own. | The players pass through each other (Julie's decision of 2026-12-12), so nobody is ever blocked. Both cameras stay out of the walls with another player close by in a small room. A visitor can walk in and out of every built home. **Visits as a feature** (owners, guests, privacy) don't exist yet. They're tested when Residential's housing plan builds them. |
 
@@ -173,8 +180,12 @@ Each is a short claim on the IN STUDIO NOW line, a Play only, freed straight aft
 | Each building turn | Residential, with QA checking | 15–20 minutes at the end | The next stage's readings (S3, S4 …), done the same way so they add up |
 | On the phone | Julie | about 10 minutes, in a playtest she's already doing | Section 4: part A on today's build, part B once testers can get in |
 
+- **Agreed with Residential (2026-12-20):** QA runs R-QA1 to R-QA4 as planned. In each building
+  turn, Residential takes the next stage's readings QA's way (the same views, H6, the counts and the
+  copy test), and QA checks they add up.
 - **The order:** R-QA1 and R-QA2 as soon as there's a turn: today's homes are already built. R-QA3 and
   R-QA4 when those pieces arrive.
+- **Residential waits on S1's projection** for the part count before copying.
 - **The other 12 townhomes go ahead when:** R-QA1 to R-QA4 pass, the flower pass is done, and
   Julie's phone check passes. Her list puts "Physical mobile device navigation" before the copies.
 - **Her phone check, part A** (outsides and readings), can be done on today's build (versions
@@ -247,6 +258,8 @@ For Executive Development to give Julie once.
   (section 5).
 - **When she gets it:** Executive Development holds part A, so Julie gets one checklist, parts A and
   B together, once that build is published.
+- **Getting in:** at each of the four doors, she taps **Open** on the "Test entry" prompt. The door
+  opens on her screen only. She taps **Close** on the way out.
 - **Then she walks, with the thumbstick:**
   - **townhome 1:** in at the front door, the living room, the WC, up both stairs to every floor,
     Bedroom 2, the main bedroom, the en-suite, and out through the back door to the terrace;
@@ -261,47 +274,61 @@ For Executive Development to give Julie once.
 
 ## 5. Checking the owner-only test entry (Residential's 12t, before the save)
 
-**What it is** (Executive Development, 2026-12-20):
-- It works only on Grind Line Test, and only for the game's owner (`game.CreatorId`).
-- It covers townhome 1's outside doors (front and back), flat A2's front door, and block A's glass
-  entrance.
-- No id or name is written anywhere.
-- It comes out before launch (roadmap 8d27bf1).
+**What it is** (Executive Development and Residential, 2026-12-20):
+- **A client piece only:** no remote, no saved data, nothing on the Player.
+- **Who sees it:**
+  - on Grind Line Test, only the game's owner, checked against the game's own creator
+    (`game.CreatorId`);
+  - in a Studio Play, any player;
+  - no user id or name is written anywhere.
+- **The doors:** a prompt reading **Open**, object **"Test entry"**, on four doors: townhome 1's front
+  and back doors, block A's entrance, and flat A2's door.
+  - The front and back doors swing open on the owner's screen only.
+  - The entrance's glass goes clear and passable on that screen.
+  - **Close** puts each back.
+  - Everyone else still sees them shut.
+- **Removal:** it comes out before launch (roadmap 8d27bf1).
 
 **Read in Studio's place, read only** (2026-12-20):
-- The place belongs to a user, not a group. So `game.CreatorId` is a user's id. A group-owned place
+- The place belongs to a user, not a group, so `game.CreatorId` is a user's id. A group-owned place
   would make the check fail closed for everyone.
-- Studio's account is that owner, so **every Studio Play on Grind Line Test is the owner's**:
-  - the entry opens in QA's and Residential's own Plays too, which the accessibility turns use;
-  - a non-owner needs Studio's two-player test (its players aren't the owner), or the check called
-    with a non-owner in a Play.
+- Studio's account is that owner. As designed, the prompts show for any player in a Studio Play
+  anyway.
+- So a Studio Play can't show a non-owner being refused. That part is checked in the code, and in
+  Studio's two-player test only as "one player's open door doesn't reach the other".
 
 **Pass lines, all before the save.** Each is marked "verified in Studio" or "by reading the code".
 
-1. **The owner gets in** (Studio Play):
-   - on the owner's screen, the pieces that shut these stop blocking: townhome 1's front and back
-     doors, flat A2's front door, and block A's glass entrance;
+1. **The owner gets in** (Studio Play, both phone emulators):
+   - the four "Test entry" prompts show, and each can be tapped on the touch screen;
+   - **Open:** the front and back doors swing clear, the entrance glass goes clear and passable, and
+     flat A2's door opens. Nothing is left in the doorway to catch on;
+   - **Close:** each goes back exactly as before, and blocks again;
    - she can walk both part B routes;
    - nothing else changes on her screen: the other homes' doors (townhomes 2 to 4, flats A1 and A3
-     to A5) still block her, and no other home's interior shows.
-2. **The doors still block a non-owner:**
-   - in Studio's two-player test, if a turn can have one, each player is stopped at all four
-     places;
-   - otherwise, in a Play, the check called with a non-owner gives no entry;
-   - and by reading the code: no path opens them for anyone else.
+     to A5), the balcony doors and the bike room still block her, and no other home's interior shows.
+2. **The doors still block a non-owner** (by reading the code; a Studio Play shows the prompts to
+   anyone, as designed):
+   - outside Studio, the prompts are made only when the player is the game's creator, on Grind Line
+     Test;
+   - a non-owner gets no prompt at all, so there's nothing to open;
+   - if the check is written as a function of its inputs (Studio or not, the place, the player, the
+     creator), it's also called in a Play with a non-owner outside Studio, and gives no entry.
 3. **Nothing changes for anyone else:**
+   - in Studio's two-player test, if a turn can have one: Player1 opens all four, and Player2 still
+     sees them shut and is stopped at each;
    - on the server, throughout the owner's walk, every door piece still collides, and its look,
      tags and attributes are unchanged;
-   - the change stays on the owner's own screen. Nothing she does replicates, so every other
-     screen still sees the doors shut and the blinds drawn;
-   - no new remote lets any client ask the server to open a door;
-   - no save field changes, and no home is owned or visited;
+   - by reading the code: it's a client piece only. There's no remote, no saved data and nothing on
+     the Player. Nothing the owner does replicates, so every other screen keeps the doors shut and
+     the blinds drawn;
+   - no home is owned or visited;
    - the console shows no new errors or attribute warnings.
 4. **The gate is limited to that place and the owner** (by reading the code):
    - the owner check compares the player with `game.CreatorId`, and only for a user-owned place;
    - no user id, name or other player's detail is written in the code or the docs;
-   - it's off in any place that isn't Grind Line Test: in the live game, in another place, and in
-     an unpublished copy, where the place id is 0. When it can't tell, it stays shut;
+   - outside Studio it's off in any place that isn't Grind Line Test, including the live game. When
+     it can't tell, it stays off;
    - no client, chat command or DEV panel button can switch it on for anyone who isn't the owner,
      or anywhere outside Grind Line Test.
 5. **Easy to remove:** it sits in one place, named as a test entry, and the pre-launch list says
