@@ -379,6 +379,7 @@ should still be hers after a rejoin.
 - Westbridge's lawns against Maplewood's.
 
 **Part B, on her tester account:** her /console line should read "[HomeTestEntry] on (… you are the creator false, tester true)", with five "Test entry" prompts. Her readings come to QA.
+- **Confirmed live (Executive Development, 2026-12-21):** Julie got inside the homes on version 111 on her tester account, so the tester path works live. Her part A, B and C readings haven't come in. Her visit's new issues (the homes dark inside, the detached house's stairs blocking its front door) go to Residential as 12ac.
 
 ## 7. Gameplay's 12ab, the whole Town Hall lawn (main 02db7ef): PASS
 
