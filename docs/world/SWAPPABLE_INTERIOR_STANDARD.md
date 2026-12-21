@@ -6,7 +6,10 @@ section 2. No interior is built yet. Who is seen through a glass-front home is a
 [GLASS_FRONT_INTERIORS_PROPOSAL.md](GLASS_FRONT_INTERIORS_PROPOSAL.md), for Julie to decide.
 On 2026-12-20 Julie reviewed the townhome and flat prototypes. She asked for blinds or curtains in
 the windows, optional outdoor furniture, and wider doors, halls and stairs. Sections 2, 5 and 6
-follow her review.
+follow her review. The same day she approved the 19 × 32 townhome with its revised clearances and
+the detached house at 32 × 26
+([APPROVALS_2026-12-20_RESIDENTIAL.md](APPROVALS_2026-12-20_RESIDENTIAL.md)). Her rule for the
+interior: "Furniture placement must not compromise the approved circulation routes."
 
 **Written for:** Residential Development and Interior Design, who agree it before any interior is
 built (Julie's split of 2026-12-19, roadmap section 0). It covers every Westbridge and Cedarbrook
@@ -149,6 +152,14 @@ Each entry carries what it needs and nothing more:
   from one door of a room to another (as wide as Julie's widest inside door), and 2 beside a bed.
   No spot or set overlaps one. Furniture never collides, so nobody can get stuck. These are for
   the look of the room and for the camera, and the avatar test in section 6 has the last word.
+- **The approved circulation routes** (Julie, 2026-12-20: "Furniture placement must not compromise
+  the approved circulation routes") are these kept-clear areas and walkways, together with the
+  halls, landings and stairs, which have no spots at all. They're the same everywhere:
+  - every spot, set place, decoration place and outdoor place in the frame stays clear of them;
+  - a player places furniture only in spots, and a kit only fills the same spots, so no player's
+    choice and no kit can block a route;
+  - a spot is never enlarged into a route to fit a bigger piece. A piece that doesn't fit its spot
+    isn't offered for it.
 
 A spot's **kind** is what furniture matches: any sofa goes in any `Sofa` spot. The studio's spots
 keep their ids (`Sofa`, `TV`, `Bed`…, room `Studio`); their kind is their id, so no saved layout
@@ -331,9 +342,10 @@ section 4).
 
 The plans are Residential's of the evening of 2026-12-19, with Julie's scale review of 2026-12-20
 for TH-1 and AP-1 (wider doors and stairs, measured in Studio next):
-- TH-1 at 19 × 32, approved by Julie subject to the measured prototype; its front rooms are now
-  17 × 11.8;
-- SH-1 at 32 × 26, proposed and waiting for Julie;
+- TH-1 at 19 × 32, approved by Julie with its revised clearances (2026-12-20); its front rooms are
+  now 17 × 11.8;
+- SH-1 at 32 × 26, approved by Julie (2026-12-20). Residential builds its prototype next with the
+  proposed interior, and Interior Design checks its spots against the wider doors as for TH-1;
 - the flats as refined, AP-1's Bedroom 2 now 12.4 wide.
 
 The sizes are measured again once each shell is built. The 36 pieces are at the studio's sizes
@@ -708,6 +720,11 @@ a save with furniture, a kit and more than one home, not a blank profile:
   snagging. Each walks every way between the furniture without passing through a piece, and stands
   beside each bed and at the sofa, the basin and the hob. The camera keeps the avatar in view in
   every room and hall;
+- **in the furnished rooms, with QA and Residential** (Julie's approval of 2026-12-20): the largest
+  avatar wearing a backpack and other accessories, on a real phone as well as Studio's. Also the
+  camera on the stairs and in the small rooms (the WC, the en-suite), and two players, an owner
+  and a guest, moving through the rooms together. Players pass through each other, so this is
+  about how it looks. Every circulation route stays clear with the fullest furniture;
 - applying a kit, moving home and visiting write no attribute to the Player, and none past
   512 bytes on any instance;
 - the measurements in section 4.
