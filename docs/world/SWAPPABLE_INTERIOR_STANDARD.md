@@ -1032,6 +1032,30 @@ What the plans need for them first:
 - **Halls and landings:** 5 wide.
 - **Ceilings:** at least 9.5 clear.
 
+**TH-1 is re-planned deeper** (Julie, 2026-12-21: "Make them deeper"). It's about 21.7 wide and
+37.5 deep, 7 a row and 14 townhomes. The stair takes about 9 of the depth on every floor.
+Interior Design takes the **turned master bedroom**, which saves the extra 1 of depth over 38.5:
+- the headboard goes on the neighbour's wall, solid and without a window, the best wall for it;
+- its door goes in a corner at the bed's foot.
+
+The room is the master bedroom above, turned round, at the same 16.5 × 17.5. In the table above,
+x runs along the neighbour's wall, from the landing wall (0) to the front or back wall (16.5), and
+z runs in from the foot wall (0) to the neighbour's wall (17.5). The bed, the bedside tables and
+the rug keep their spots. Two things change:
+- **The door** is in the landing wall at the foot-wall corner, with its area x 0–5 × z 0–5. It
+  opens onto the 4.15 walk beside the bed, and the bed starts at z 6, past the door's area. A
+  swinging leaf is hinged on the corner side, so that open it lies flat against the foot wall
+  inside its own area. Otherwise it slides, as SH-1's Bedroom 1 does.
+- **Wardrobe 1 and Wardrobe 2, the chest of drawers and the dressing table** stay on the foot wall,
+  moved along it clear of the door: x 5.1–7.2 and 7.3–9.4, 9.6–13.2, and 13.3–16.3, all at z 0–2.
+  That leaves 4 between their fronts and the bed's foot.
+
+Two more things the plan needs:
+- **The windows** go in the front or back wall beside the bed (x 16.5), never in the neighbour's
+  wall.
+- **At a row's open end,** the end home's bed still goes on a neighbour's wall, with that home's
+  plan flipped if needed. If not, the end wall stays windowless behind the bed.
+
 ## 6. The checks
 
 **On disk (Lune, before anything goes in Studio):**
