@@ -1,0 +1,287 @@
+# Section 9: the call-selection simulations and the comparison with Julie's playtest (QA, 2026-12-20)
+
+This is QA's part of section 9 of Julie's report
+([PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md](../../world/PLAYTEST_2026-12-20_LEVEL_11_12_LIVE.md)): the
+simulations, compared with what she saw.
+
+Gameplay's part of the audit is separate: counts, eligibility, weights, history, cooldowns, targets
+and call-backs.
+
+**How it was run.**
+- **Tool:** QA's call simulator (tools/call-sim). It runs the game's own CallService, Calls,
+  MessageService and configs on a simulated clock, with one player and fixed seeds.
+- **Rules simulated:** today's main (7e859a1) and version 94's (62c722a), the build of her Level 11
+  playtest of 2026-12-19.
+- **Studio:** nothing was run or changed there, and there was no Play.
+
+**What's verified and what isn't.**
+- **Verified in the simulator:** the figures in sections 1 to 5 below.
+- **Verified by reading the code:** section 6's physical targets.
+- **Needs Julie's live play:** anything about her own save and settings, which the simulator can't see.
+
+**The raw results:**
+- [AUDIT_7E859A1.md](AUDIT_7E859A1.md): today's main, nine profiles, each as one run of 4,000 calls and
+  300 sessions of 50 calls.
+- [AUDIT_V94.md](AUDIT_V94.md): the same profiles on version 94's rules.
+- [VARIETY_7E859A1.md](VARIETY_7E859A1.md): today's main, 29 profiles of 4,000 calls each (every
+  Preferred Work skill and course at Levels 11 and 12), by district, customer, job and unlock level.
+
+Re-run them with:
+- `lune run tools/call-sim/run -- --rev <rev> --audit`
+- `lune run tools/call-sim/run -- --rev <rev> --variety`
+
+## The profiles
+
+All the saves are well used. Every Maplewood customer is a contact. The player has the bike with the
+basket and panniers, and stands in Maplewood at the start.
+
+| | Profile |
+|---|---|
+| A1 | Level 11, **just reached**: Westbridge's welcome and introductions start now. Accepts every call. |
+| A2 | Level 11, just reached, **answered as Julie did**: Westbridge taken, 9 in 10 Maplewood calls declined. |
+| A3 | Level 11, just reached, **Preferred Work Animal Care**, a skill with no Westbridge work. |
+| A4 | Level 11, **settled**: every Level 11 customer met. Accepts every call. |
+| A5 | Level 11, settled, Preferred Work Animal Care. |
+| A6 | Level 12, **just reached**: Level 11's customers met, Level 12's introductions start now. |
+| A7 | Level 12, settled: everyone met. |
+| A8 | Level 12, settled, answered as Julie did. |
+| A9 | Level 12, settled, **Preferred Work Automotive Care**. |
+
+## 1. District distribution
+
+Westbridge's share of all calls, over 4,000 calls:
+
+| Profile | Today (7e859a1) | Version 94 |
+|---|---|---|
+| A1 Level 11, just reached | 69.9% | 44.1% |
+| A2 Level 11, just reached, her way | 70.7% | 43.8% |
+| A3 Level 11, just reached, Animal Care | 35.5% | 22.1% |
+| A4 Level 11, settled | 70.5% | 45.2% |
+| A5 Level 11, settled, Animal Care | 35.7% | 22.2% |
+| A6 Level 12, just reached | 69.9% | 69.6% |
+| A7 Level 12, settled | 68.8% | 68.8% |
+| A8 Level 12, settled, her way | 69.9% | 69.3% |
+| A9 Level 12, Automotive Care | 80.8% | 83.9% |
+
+**What these show.**
+- **Today:** Julie's approved 70% for Westbridge holds at both levels, from the moment Level 11 is
+  reached.
+- **Version 94:** gave Westbridge about 44% at Level 11. It reached 70% only at Level 12.
+- **With Preferred Work or a course on Animal Care:** Westbridge falls to about 35%. Half the calls
+  then go to that skill, and its only work is Maplewood's dog walks from below the six-level window
+  (50% of all calls).
+- **The Preferred Work skills, settled saves (VARIETY_7E859A1.md):**
+
+  | Skill | Westbridge at Level 11 | At Level 12 |
+  |---|---|---|
+  | Animal Care | 34–36% | 34–36% |
+  | Logistics | 51% | 72% |
+  | Property Maintenance | 58% | 67–69% |
+  | Cleaning and Landscaping | 68–71% | 69–71% |
+  | Automotive Care | 80% | 80% |
+
+## 2. Unique assignments offered
+
+**Today, over 4,000 calls:**
+
+| | Jobs that rang (of eligible) | Assignments that rang (of eligible) |
+|---|---|---|
+| Level 11 | every job, 27 of 27 (16 of them Westbridge's) | 46 of 48 |
+| Level 12 | every job, 31 of 31 (25 of them Westbridge's) | 46–47 of 49 |
+
+The few assignments that never rang are in section 5.
+
+**In one sitting of 50 calls:**
+
+| | Today | Version 94 |
+|---|---|---|
+| Level 11, different Westbridge jobs | 15.9–16.0 of 16 | 7.3–7.6 of 8 |
+| Level 12, different Westbridge jobs | 22.4 of 25 | 14.6 of 17 |
+| With Preferred Work Animal Care, Level 11 | 13–14 | – |
+
+## 3. Assignment and customer frequency (today, 4,000 calls)
+
+**Westbridge jobs are even:**
+- At Level 11 (A1, A4), the most-offered job has 6.3–6.4% of Westbridge's calls and the least-offered
+  5.9–6.2%. The average is 6.25%.
+- At Level 12 (A7), the range is 2.6% (Kitchen Supply) to 4.8% (Event Setup).
+
+**Busiest customers:**
+- At Level 11, Mrs. Bennett has 17% of all calls, with four jobs. Mrs. Becker and Mr. Ortiz have 13%.
+- At Level 12, Mr. Ortiz, Mrs. Becker and Mrs. Bennett each have about 11%.
+- Without a focus skill, no customer is above twice their district's average (R11, checked in the pick
+  itself by the standard run, last on f8a93d8).
+
+**Mr. Delgado:**
+- 3.3–4.5% of all calls without a focus.
+- **32.6% with Automotive Care** (A9): he is the only Westbridge customer with that skill's work.
+  Julie's decision of 2026-12-20 lets a focus skill's customers call more.
+
+## 4. Repeats
+
+**Today, over 4,000 calls:**
+
+| Profile | The same job as the call before | The same customer as the call before | The same job with one call between | The job in the 5 calls before |
+|---|---|---|---|---|
+| A1 Level 11, just reached | 0.4% | 0% | 0.8% | 4.2% |
+| A4 Level 11, settled | 0.2% | 0% | 0.7% | 3.3% |
+| A7 Level 12, settled | 0.6% | 0% | 1.2% | 6.4% |
+| A3 Animal Care, just reached | 7.4% | 0% | 14.1% | 39.4% |
+| A9 Automotive Care | 0.1% | 0% | 16.4% | 32.2% |
+| Version 94, A1 and A4 (for comparison) | 0.8% | 0% | 3.0–3.3% | 19–20% |
+
+**In one sitting (300 sessions of 50 calls):**
+
+| Profile | A customer 3 times in 5 calls in a row | A job 3 times in 5 calls in a row | **Mr. Delgado** 3 times in 5 calls in a row |
+|---|---|---|---|
+| A1 Level 11, just reached | 12% | 1% | **0%** |
+| A4 Level 11, settled | 11% | 1% | **0%** |
+| A6 Level 12, just reached | 8% | 5% | **0%** |
+| A7 Level 12, settled | 9% | 3% | **0%** |
+| A8 Level 12, her way | 11% | 6% | **0%** |
+| A9 Automotive Care | 97% | 97% | **97%** |
+| A3 and A5, Animal Care | 24–28% | 98–99% | 0% |
+
+- **With Animal Care,** the dog walks from below the window ring 3 times in 5 calls in nearly every
+  sitting.
+- **No customer** rings twice in a row in any profile.
+- **Mr. Delgado with one call between:** 0–0.8% of his calls without a focus, 49% with Automotive Care.
+
+## 5. Eligible but never offered (today)
+
+Three Maplewood pressure washes almost never ring, although CallService offers them. The profiles
+counted are the 38 runs of 4,000 calls: the variety run's 29 and this audit's 9.
+
+| Assignment | Never rang | In the base profiles (calls in 1,000) | At 7367ced, before f71d286 and 2bb13d8 |
+|---|---|---|---|
+| **Mr. Collins's PressureWashing** (Community Center) | 30 of 38 profiles | 0.0–0.2 | 0.8–3.5 |
+| **Mrs. Foster's PressureWashing** (Maplewood Park) | 23 of 38 | 0.0 | 1.2–6.8 |
+| **Mr. Russo's PressureWashing** (Maple Market) | 6 of 38, all at Level 12 | about 4 at Level 11, 0.2 at Level 12 | – |
+
+- **Other pressure washes:** the same job at other customers rings 2–9 times in 1,000.
+- **These customers' other jobs** ring normally. Mr. Collins's leaf blowing at the same Community
+  Center rings 3 times in 1,000.
+- **What the three have in common:** they're the pressure washes whose wash place is a public
+  property's shared place (Config/Leaves `PLACES[address]`, via Leaves.washFor). The others wash a
+  house's or a shop's own.
+- QA hasn't found the rule that leaves them out. That's for Gameplay's audit: "jobs excluded by other
+  eligibility conditions".
+- **Version 94:** nothing eligible was never offered.
+
+## 6. Physical targets (by reading the code, main 7e859a1)
+
+CallService offers one work site per customer and job (JobService.siteFor: the first free slot). So in
+the simulator, a repeated assignment is a repeated target: today about 2–3% of calls have the same
+site as one of the 5 calls before. What varies inside a site comes from JobService.
+
+| Kind of work | What the job works on | The same every time? |
+|---|---|---|
+| **Exterior Detail, Precision Auto Spa** | One Vehicle model: the nearest to (654, −516) under Westbridge.MotorRow.AutoSpa.Vehicles, within 12 studs. It's chosen once, when the server starts (JobService.addWorkSites → workCar), and kept for every job. | **Yes. The Spa's other vehicles are never used.** This is section 3's "same vehicle". |
+| **Grounds cleanup, Mrs. Foster (Maplewood Park)** | Two places, the park paths and the playground (Config/Grounds). siteFor offers the first free one. | **Yes, for a player alone: always the paths.** The playground is used only while another player holds the paths. |
+| **Window cleaning** (Harvest Foods' storefront and the Maplewood shops) | The panes nearest the front, up to the step's most spots (Windows.choose, by distance). | **Yes, the same panes every time.** |
+| Car wash at a Maplewood house | The lot's one model named Car. | Yes, one car per house, by design. |
+| Leaves, lawns, litter and yard, sweeps, washes on the ground | The customer's one area. The spots are a new random pick of its open cells each job (Grid.pick at the step's coverage). | The area is the same; the layout changes. |
+| Event setup, fence painting, delivery routes | Fixed marks, boards and stops. | Yes, by design. |
+| Grocery orders with slots | The first free slot. | Yes, for a player alone; slots exist for several players at once. |
+
+**A note for section 4 (World, with Gameplay).**
+- **How a spot is kept clear today:** the yard and area layouts (layoutSpots) leave a cell out only if
+  a part that collides and isn't invisible fills a box 0.05 to 0.85 studs above the ground there. They
+  use Workspace:GetPartBoundsInBox, which skips parts with CanQuery off.
+- **Why a vehicle may not count:** a parked vehicle whose body is non-queryable, doesn't collide, or
+  sits higher than 0.85 studs doesn't block the cells under it. Litter can then be placed beneath it.
+- **The Spa's cars:** they're non-queryable outside the car steps (the 12p fix).
+- **This is a likely cause of Sawyer's litter under a vehicle, not yet confirmed.** Confirm it in
+  Studio on Sawyer's parked vehicle.
+
+## 7. Compared with Julie's observations
+
+### Section 2: about 50 Level 11 calls, about 9 Westbridge, four jobs, none from Mrs. Bennett or Mr. Delgado
+
+**Westbridge calls in 50, over 300 sessions:**
+
+| Profile | Today | Version 94 |
+|---|---|---|
+| A1 Level 11, just reached | 35.1 (lowest session 28) | 20.1 (16–24; lowest 11) |
+| A2 Level 11, her way | 35.0 (lowest 27) | 17.2 (13–22; lowest 8) |
+| A3 Level 11, Animal Care, just reached | 18.1 (14–22; lowest 9) | 10.1 (7–13) |
+| A4 Level 11, settled | 35.2 (lowest 25) | 22.0 (18–27; lowest 13) |
+| A5 Level 11, Animal Care, settled | 17.8 (13–22; lowest 6) | 11.1 (8–14) |
+
+**Her pattern, sitting by sitting:**
+
+| | Today | Version 94 |
+|---|---|---|
+| At most 4 different Westbridge jobs | **0 of 1,500 Level 11 sittings**, the Animal Care ones included (they average 13–14 different jobs) | 0% without a focus, 8–13% with Animal Care |
+| No call from Mrs. Bennett | **0% of sittings, except 1% with Animal Care.** Her Town Hall Documents is the first Level 11 call (Calls.FIRST_CALL). | 0–8% |
+| All her Westbridge jobs (Junction's sweep, Sawyer's yard, Harvest Foods' windows, the Travel Center's wash) | 4 of today's 16 Level 11 Westbridge jobs | 4 of version 94's 8: StorefrontWindows, TownHallDocuments, TownHallLawn, ForecourtWash, ExteriorDetail, WarehouseSweep, FrontageLeaves, YardCleanup |
+
+- **QA's earlier version 94 run** (RESULTS_V94.md, S7) explains the rest: if Mrs. Bennett's two jobs
+  and Mr. Delgado's had no work site, the sittings average 12.4 Westbridge calls (8–16) from 4.6
+  different jobs. That's her report.
+- **Answer: section 2 matches version 94's build, not today's.**
+  - Today, no profile reproduces it: not a fresh Level 11, not her answering, and not Preferred Work on
+    a skill with no Westbridge work (the most Maplewood-heavy setting, still 18 Westbridge calls in
+    50 from 13–14 jobs, with Mrs. Bennett always calling).
+  - The fixes that answered her version 94 report went live from version 97: the 70% split from
+    Level 11, the rotation and the customer balance. Checkpoint 1's 8 jobs came in version 100.
+
+### Section 3: her Level 12 list and Mr. Delgado three times in about 10 minutes
+
+**Her Level 12 list matches today's build.**
+- Three of its Westbridge jobs are checkpoint 1's, from version 100, and so newer than version 94:
+  Produce Forecourt Wash, Forecourt Leaf Clearing (Mr. Hayes) and Lobby and Hall Sweep.
+- Its nine Westbridge assignments are 9 of today's 25 at Level 12.
+- A Level 12 sitting today offers 22.4 different Westbridge jobs in 50 calls, so nine different jobs in
+  her first dozen or so Westbridge calls is what today's rules give.
+
+**Mr. Delgado three times in about 10 minutes, two of them with one other job between:**
+
+| Today's rules | Mr. Delgado's calls in 50 | 3 times in 5 calls in a row | With one call between |
+|---|---|---|---|
+| No focus (A6–A8) | 1.9–2.0 | **0 of 900 sittings** | 0–0.8% of his calls. Another customer always comes between, and usually more. |
+| **Automotive Care, Preferred Work or a course** (A9) | 16.9 | **97% of sittings** | 49% of his calls |
+
+- **Answer: today's rules give what she saw only if she had Automotive Care as Preferred Work or a
+  course.** If she didn't, something outside the simulator caused it, such as a call-back or rejoins.
+  That needs her setting, and if it was off, a Studio Play on her kind of save.
+- **The same car each time is in the code** (section 6), whatever her settings.
+
+**The question for Julie:** was Preferred Work or a course set during section 3, and on which skill?
+
+## 8. What the simulator doesn't see
+
+- **Call-backs:** the player chooses these outside the pick.
+- **Several short sessions:** each join waits 2 minutes before an introduction.
+- **Real job times:** it uses each call's time. Real jobs end sooner, see
+  gameplay-job-times-2026-12-20.
+- **Another player holding a property.**
+- **Anything in the map:** sites, cars and blocked spots.
+
+Those need Studio or her live play.
+
+## 9. How QA checks the section 2, 3 and 9 fixes before they're saved
+
+Against her acceptance criteria (section 10):
+
+1. **Westbridge's frequency and variety:**
+   - this audit on the fix's commit;
+   - each profile's Westbridge share within 2 points of today's;
+   - every eligible job and assignment rings in 4,000 calls (section 5's three pressure washes
+     included);
+   - nothing above twice the district's average without a focus.
+2. **Repeats:**
+   - "Mr. Delgado 3 times in 5 calls" and "a job 3 times in 5 calls" no higher than today without a
+     focus;
+   - with a focus, whatever Julie decides for a focus skill's customers (today 97% for Mr. Delgado
+     with Automotive Care, under her 2026-12-20 rule).
+3. **Vehicles at Precision Auto Spa:** in a Studio Play, three Exterior Details in a row use different
+   Spa vehicles when several are free. Each vehicle used lays out its spots and the job reaches 100%.
+   The same check goes for any other multi-target site the fix covers: Mrs. Foster's playground, and
+   window panes if rotated.
+4. **Rewards unchanged:**
+   - the tests;
+   - one Play per changed job type: pay, tip, XP and the star as approved.
+
+Each result is marked "verified in Studio", or "needs Julie's live playtest" for her own save, her
+settings, and how it feels over a long session.

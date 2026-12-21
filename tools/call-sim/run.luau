@@ -232,11 +232,13 @@ local function save(o)
 		-- settled: every Westbridge job the level reaches done twice, in the contact and in
 		-- Stats.ByJob (a rule that reads finished jobs, such as Gameplay's first-call proposal 4f,
 		-- sees a player who has worked there)
-		for _, id in westbridgeAt(o.level or LEVEL) do
+		-- (o.metUpTo: only the customers of that level and below met, e.g. 11 for a save that has
+		-- just reached Level 12, whose Level 12 introductions start now)
+		for _, id in westbridgeAt(o.metUpTo or o.level or LEVEL) do
 			data.MessageState.Intros[id] = EPOCH - 86400
 			local byJob, done = {}, 0
 			for _, jobId in NPCs[id].jobs do
-				if Jobs[jobId] and not Jobs[jobId].pending and Jobs[jobId].unlockLevel <= (o.level or LEVEL) then
+				if Jobs[jobId] and not Jobs[jobId].pending and Jobs[jobId].unlockLevel <= (o.metUpTo or o.level or LEVEL) then
 					byJob[jobId] = 2
 					done += 2
 					data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + 2
@@ -393,6 +395,7 @@ local function run(o)
 				wb = isWB(call.npcId),
 				fallback = w.fallbackShown,
 				callBack = call.isCallBack == true,
+				siteId = call.siteId,
 			}
 			table.insert(log, entry)
 			local action = policy(w, call, rand)
@@ -641,6 +644,304 @@ local PROFILES = {
 	{ key = "P12", label = "Just reached Level 11, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", westbridge = "new", cargo = 4, policy = "julie" },
 	{ key = "P13", label = "Settled at Level 12 (for Gameplay's figure; everyone met)", westbridge = "settled", cargo = 4, policy = "accept", level = 12 },
 }
+
+--------------------------------------------------------------------------------------------------
+-- (Julie's Level 11 and 12 live playtest, 2026-12-20, section 9) --audit: representative Level 11
+-- and 12 saves (just reached and settled; Preferred Work on a skill with no Westbridge work; her
+-- way of answering), each as one long run (distribution, frequency, never offered, repeats) and as
+-- 50-call sessions (what one sitting gives, like her report). "Target" is the call's work site:
+-- CallService offers one site per customer and job (JobService.siteFor, the first free slot), so a
+-- repeated assignment is a repeated target. Only this report runs.
+if arg("--audit") ~= nil then
+	local ACALLS = tonumber(arg("--calls") or "") or (if QUICK then 600 else 4000)
+	local ASESSIONS = tonumber(arg("--sessions") or "") or (if QUICK then 60 else 300)
+	local AP = {
+		{ key = "A1", label = "Level 11, just reached (Westbridge's introductions start now), accepts every call", level = 11, westbridge = "new" },
+		{ key = "A2", label = "Level 11, just reached, answered as Julie did (Westbridge taken, 9 in 10 Maplewood calls declined)", level = 11, westbridge = "new", policy = "julie" },
+		{ key = "A3", label = "Level 11, just reached, Preferred Work Animal Care (a skill with no Westbridge work)", level = 11, westbridge = "new", preferred = "AnimalCare" },
+		{ key = "A4", label = "Level 11, settled (every Level 11 customer met), accepts every call", level = 11 },
+		{ key = "A5", label = "Level 11, settled, Preferred Work Animal Care", level = 11, preferred = "AnimalCare" },
+		{ key = "A6", label = "Level 12, just reached (Level 11's customers met, Level 12's introductions start now), accepts every call", level = 12, metUpTo = 11 },
+		{ key = "A7", label = "Level 12, settled (everyone met), accepts every call", level = 12 },
+		{ key = "A8", label = "Level 12, settled, answered as Julie did", level = 12, policy = "julie" },
+		{ key = "A9", label = "Level 12, settled, Preferred Work Automotive Care", level = 12, preferred = "AutomotiveCare" },
+	}
+	for _, p in AP do
+		p.westbridge, p.cargo, p.policy = p.westbridge or "settled", 4, p.policy or "accept"
+	end
+	local function pct(a: number, b: number): string
+		return if b > 0 then string.format("%.1f%%", 100 * a / b) else "–"
+	end
+	local function offerLevelOf(npcId: string, jobId: string): number
+		local npc, job = NPCs[npcId], Jobs[jobId]
+		return Calls.offerLevel(job.unlockLevel, npc.levelRequired, Districts.districtOf(npc.district) == Districts.HOME and job.starter == true)
+	end
+	local function gives(jobId: string, skill: string): boolean
+		local job = Jobs[jobId]
+		local v = job and job.skills and job.skills[skill]
+		return type(v) == "number" and v > 0
+	end
+	-- the most of one key in any `width` calls in a row
+	local function mostInWindow(log, width: number, keyOf: (any) -> string?, only: string?): number
+		local best = 0
+		for i = 1, #log do
+			local counts = {}
+			for j = i, math.min(#log, i + width - 1) do
+				local k = keyOf(log[j])
+				if k and (only == nil or k == only) then
+					counts[k] = (counts[k] or 0) + 1
+					best = math.max(best, counts[k])
+				end
+			end
+		end
+		return best
+	end
+	local function jobKey(c)
+		return c.jobId
+	end
+	local function customerKey(c)
+		return c.npcId
+	end
+	local function percentile(list: { number }, q: number): number
+		local s = table.clone(list)
+		table.sort(s)
+		return s[math.clamp(math.floor(q * #s + 0.5), 1, #s)]
+	end
+
+	local res = {}
+	for i, p in AP do
+		local o = table.clone(p)
+		o.seed, o.calls = 7000 + i, ACALLS
+		local r = run(o)
+		local e = table.clone(p)
+		e.seed, e.calls, e.westbridge, e.metUpTo, e.policy = 1, 1, "settled", nil, "accept"
+		local rows = eligibility(run(e).world)
+		local x = { p = p, log = r.log, minutes = r.minutes, rows = rows }
+		-- the long run
+		local pairCount, jobCount, custCount, wbJobCount = {}, {}, {}, {}
+		local wb, below, sameJob, sameCust, jobGap1, jobIn5, custGap1, siteIn5, delgado, delgadoGap1 = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+		for n, c in r.log do
+			local k = `{c.npcId}|{c.jobId}`
+			pairCount[k] = (pairCount[k] or 0) + 1
+			jobCount[c.jobId] = (jobCount[c.jobId] or 0) + 1
+			custCount[c.npcId] = (custCount[c.npcId] or 0) + 1
+			if c.wb then
+				wb += 1
+				wbJobCount[c.jobId] = (wbJobCount[c.jobId] or 0) + 1
+			end
+			if Calls.belowWindow(offerLevelOf(c.npcId, c.jobId), p.level) then
+				below += 1
+			end
+			if c.npcId == "Delgado" then
+				delgado += 1
+			end
+			local p1, p2 = r.log[n - 1], r.log[n - 2]
+			if p1 and p1.jobId == c.jobId then
+				sameJob += 1
+			end
+			if p1 and p1.npcId == c.npcId then
+				sameCust += 1
+			end
+			if p2 and p2.jobId == c.jobId then
+				jobGap1 += 1
+			end
+			if p2 and p2.npcId == c.npcId then
+				custGap1 += 1
+				if c.npcId == "Delgado" then
+					delgadoGap1 += 1
+				end
+			end
+			local seenJob, seenSite = false, false
+			for b = math.max(1, n - 5), n - 1 do
+				seenJob = seenJob or r.log[b].jobId == c.jobId
+				seenSite = seenSite or (c.siteId ~= nil and r.log[b].siteId == c.siteId)
+			end
+			if seenJob then
+				jobIn5 += 1
+			end
+			if seenSite then
+				siteIn5 += 1
+			end
+		end
+		local eligible, never, wbEligibleJobs, wbFocusJobs = {}, {}, {}, 0
+		for _, row in rows do
+			if not row.why then
+				table.insert(eligible, row)
+				if (pairCount[`{row.npcId}|{row.jobId}`] or 0) == 0 then
+					table.insert(never, `{name(row.npcId)}: {row.jobId}`)
+				end
+				if isWB(row.npcId) and not wbEligibleJobs[row.jobId] then
+					wbEligibleJobs[row.jobId] = true
+					if p.preferred and gives(row.jobId, p.preferred) then
+						wbFocusJobs += 1
+					end
+				end
+			end
+		end
+		local jobsOffered, jobsEligible, pairsOffered = 0, 0, 0
+		local jobSeen = {}
+		for _, row in eligible do
+			if not jobSeen[row.jobId] then
+				jobSeen[row.jobId] = true
+				jobsEligible += 1
+				if (jobCount[row.jobId] or 0) > 0 then
+					jobsOffered += 1
+				end
+			end
+			if (pairCount[`{row.npcId}|{row.jobId}`] or 0) > 0 then
+				pairsOffered += 1
+			end
+		end
+		local wbList = {}
+		for jobId in wbEligibleJobs do
+			table.insert(wbList, { k = jobId, c = wbJobCount[jobId] or 0 })
+		end
+		table.sort(wbList, function(a, b)
+			return if a.c ~= b.c then a.c > b.c else a.k < b.k
+		end)
+		local custList = {}
+		for id, c in custCount do
+			table.insert(custList, { k = id, c = c })
+		end
+		table.sort(custList, function(a, b)
+			return if a.c ~= b.c then a.c > b.c else a.k < b.k
+		end)
+		x.long = {
+			n = #r.log, wb = wb, below = below, sameJob = sameJob, sameCust = sameCust, jobGap1 = jobGap1,
+			custGap1 = custGap1, jobIn5 = jobIn5, siteIn5 = siteIn5, delgado = delgado, delgadoGap1 = delgadoGap1,
+			jobsOffered = jobsOffered, jobsEligible = jobsEligible, pairsOffered = pairsOffered,
+			pairsEligible = #eligible, never = never, wbList = wbList, custList = custList, wbFocusJobs = wbFocusJobs,
+			callsAnHour = #r.log / math.max(r.minutes / 60, 1e-9),
+		}
+		-- 50-call sessions
+		local wbCounts, wbJobsSeen, cust3in5, job3in5, delg3in5, jobAgainGap1, delgAny = {}, 0, 0, 0, 0, 0, 0
+		local fewJobs, noBennett = 0, 0 -- her section 2: four different Westbridge jobs, none from Mrs. Bennett
+		for s = 1, ASESSIONS do
+			local so = table.clone(p)
+			so.seed, so.calls = 50000 + i * 1000 + s, 50
+			local log = run(so).log
+			local w, seen = 0, {}
+			local distinct = 0
+			local gap1 = false
+			local bennett = false
+			for n, c in log do
+				bennett = bennett or c.npcId == "Bennett"
+				if c.wb then
+					w += 1
+					if not seen[c.jobId] then
+						seen[c.jobId] = true
+						distinct += 1
+					end
+				end
+				if log[n - 2] and log[n - 2].jobId == c.jobId then
+					gap1 = true
+				end
+				if c.npcId == "Delgado" then
+					delgAny += 1
+				end
+			end
+			table.insert(wbCounts, w)
+			wbJobsSeen += distinct
+			if distinct <= 4 then
+				fewJobs += 1
+			end
+			if not bennett then
+				noBennett += 1
+			end
+			if mostInWindow(log, 5, customerKey) >= 3 then
+				cust3in5 += 1
+			end
+			if mostInWindow(log, 5, jobKey) >= 3 then
+				job3in5 += 1
+			end
+			if mostInWindow(log, 5, customerKey, "Delgado") >= 3 then
+				delg3in5 += 1
+			end
+			if gap1 then
+				jobAgainGap1 += 1
+			end
+		end
+		local sum = 0
+		for _, w in wbCounts do
+			sum += w
+		end
+		x.sessions = {
+			n = ASESSIONS, wbMean = sum / ASESSIONS, wb10 = percentile(wbCounts, 0.1), wb90 = percentile(wbCounts, 0.9),
+			wbMin = percentile(wbCounts, 0), wbJobsMean = wbJobsSeen / ASESSIONS, cust3in5 = cust3in5, job3in5 = job3in5,
+			delg3in5 = delg3in5, jobAgainGap1 = jobAgainGap1, delgPerSession = delgAny / ASESSIONS,
+			fewJobs = fewJobs, noBennett = noBennett,
+		}
+		res[i] = x
+		print(`[audit] {p.key} done`)
+	end
+
+	local header = if REV then `rules at {REV}` else "today's rules (working tree)"
+	local commit = process.exec("git", { "rev-parse", "--short", REV or "HEAD" })
+	out(`# Call selection audit at Levels 11 and 12: {header}`)
+	out()
+	out(`Source: {if REV then REV else "working tree"} (HEAD {string.gsub(commit.stdout, "%s+$", "")}). Version 6 window on: {tostring(Calls.WINDOW)}. Each profile: one run of {ACALLS} calls, and {ASESSIONS} sessions of 50 calls. Julie's Level 11 and 12 live playtest (2026-12-20), section 9.`)
+	out()
+	out("**How:** QA's call simulator (tools/call-sim) runs the game's own CallService, Calls, MessageService and configs at this commit on a simulated clock, one player, fixed seeds. \"Eligible\" is what CallService.offersFor offers on the profile's settled save. A \"target\" is the work site the call sends the player to.")
+	out()
+	out("## 1. The profiles")
+	out()
+	for _, x in res do
+		out(`- **{x.p.key}:** {x.p.label}.`)
+	end
+	out()
+	out(`## 2. District distribution and variety ({ACALLS} calls a profile)`)
+	out()
+	out("| Profile | Westbridge | Maplewood | From below the six-level window | Jobs offered (of eligible) | Customer–job assignments offered (of eligible) | Westbridge jobs eligible (with the Preferred Work skill) | Calls an hour |")
+	out("|---|---|---|---|---|---|---|---|")
+	for _, x in res do
+		local l = x.long
+		out(`| {x.p.key} | {pct(l.wb, l.n)} | {pct(l.n - l.wb, l.n)} | {pct(l.below, l.n)} | {l.jobsOffered} of {l.jobsEligible} | {l.pairsOffered} of {l.pairsEligible} | {#l.wbList}{if x.p.preferred then ` ({l.wbFocusJobs})` else ""} | {string.format("%.0f", l.callsAnHour)} |`)
+	end
+	out()
+	out("## 3. Assignment and customer frequency")
+	out()
+	out("| Profile | Most-offered Westbridge job (share of Westbridge calls) | Least-offered Westbridge job | Busiest customer (share of all calls) | Second | Mr. Delgado (share of all calls) |")
+	out("|---|---|---|---|---|---|")
+	for _, x in res do
+		local l = x.long
+		local top, low = l.wbList[1], l.wbList[#l.wbList]
+		local c1, c2 = l.custList[1], l.custList[2]
+		out(`| {x.p.key} | {top and `{top.k} {pct(top.c, l.wb)}` or "–"} | {low and `{low.k} {pct(low.c, l.wb)}` or "–"} | {c1 and `{name(c1.k)} {pct(c1.c, l.n)}` or "–"} | {c2 and `{name(c2.k)} {pct(c2.c, l.n)}` or "–"} | {pct(l.delgado, l.n)} |`)
+	end
+	out()
+	out("## 4. Repeats and targets")
+	out()
+	out("| Profile | Same job as the call before | Same customer as the call before | Same job with one call between | Same customer with one call between | Job seen in the 5 calls before | Same target (work site) in the 5 calls before | Mr. Delgado with one call between (share of his calls) |")
+	out("|---|---|---|---|---|---|---|---|")
+	for _, x in res do
+		local l = x.long
+		out(`| {x.p.key} | {pct(l.sameJob, l.n)} | {pct(l.sameCust, l.n)} | {pct(l.jobGap1, l.n)} | {pct(l.custGap1, l.n)} | {pct(l.jobIn5, l.n)} | {pct(l.siteIn5, l.n)} | {pct(l.delgadoGap1, l.delgado)} |`)
+	end
+	out()
+	out("## 5. Jobs that never appear despite being eligible")
+	out()
+	for _, x in res do
+		local l = x.long
+		out(`- **{x.p.key}:** {if #l.never == 0 then "none" else table.concat(l.never, ", ")}.`)
+	end
+	out()
+	out(`## 6. One sitting: {ASESSIONS} sessions of 50 calls`)
+	out()
+	out("| Profile | Westbridge calls of 50 (mean; 10th–90th percentile; lowest) | Different Westbridge jobs (mean) | At most 4 different Westbridge jobs | No call from Mrs. Bennett | A customer 3 times in 5 calls in a row | A job 3 times in 5 calls in a row | Mr. Delgado 3 times in 5 calls in a row | A job again with one call between | Mr. Delgado's calls a session (mean) |")
+	out("|---|---|---|---|---|---|---|---|---|---|")
+	for _, x in res do
+		local s = x.sessions
+		out(`| {x.p.key} | {string.format("%.1f", s.wbMean)} ({s.wb10}–{s.wb90}; {s.wbMin}) | {string.format("%.1f", s.wbJobsMean)} | {pct(s.fewJobs, s.n)} | {pct(s.noBennett, s.n)} | {pct(s.cust3in5, s.n)} | {pct(s.job3in5, s.n)} | {pct(s.delg3in5, s.n)} | {pct(s.jobAgainGap1, s.n)} | {string.format("%.1f", s.delgPerSession)} |`)
+	end
+	out()
+
+	local text = table.concat(lines, "\n")
+	print(text)
+	if OUT then
+		fs.writeFile(OUT, text .. "\n")
+	end
+	return
+end
 
 --------------------------------------------------------------------------------------------------
 -- (Julie's directive, 2026-12-20, section 7) --variety: the call distribution at Levels 11 and 12,
