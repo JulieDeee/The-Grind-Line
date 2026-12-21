@@ -720,6 +720,13 @@ the office windows (they're architecture).
   - **The unlock level: Julie, 2026-12-20, "Level 2 is fine".** Her earlier record says all packs are available from Level 1; until the Shopping redesign moves Shopping to Level 1, the packs open with Shopping at Level 2.
 - **The first five products:** UI/UX & Phone could make them from a second Studio window. Julie chose to wait until she knows which experience is published; it's on section 12's pre-launch checklist.
 
+**Westbridge homes: Julie's Executive Approvals (2026-12-20), all five decisions answered.**
+- **Her words, verbatim:** [APPROVALS_2026-12-20_RESIDENTIAL.md](APPROVALS_2026-12-20_RESIDENTIAL.md) (given to Residential directly).
+- **Approved:** the joined row of four townhomes and the rebuilt apartments (visual approval complete); the plain tinted brick for townhomes (apartments keep their red brick); the 19 × 32 townhome; the detached house at 32 × 26; detached homes 5–7 moved forward.
+- **Before the other 12 townhomes:** mobile performance testing, accessibility testing (backpacks, layered clothing, a physical phone, stair and small-room cameras, furnished rooms, two players and visitors) and a lighter window-box phlox and catmint, with today's flowers as the quality reference. The heavier flowers aren't copied to all 16 meanwhile. Then the 12 follow without another design approval.
+- **In parallel now:** Residential, the detached house prototype; World, the window-box flowers; QA with Residential, the phone and accessibility tests; Interior Design, furniture placement that keeps the approved routes; Executive Development, Studio access, integration, the roadmap and publication. Measure residential performance as buildings are added, not one prototype at a time.
+- **She asks to hear back only** about significant design changes, failed tests or real blockers.
+
 **Automotive Care: more jobs at the car businesses (Julie's decision, 2026-12-20).**
 - **Why:** QA's simulation (b7fc375): at Level 12 the only Automotive Care work that can ring is Mr. Delgado's Exterior Detail, so once Automotive Care is set (Julie set it halfway through her Level 12 play) every Automotive Care call is his: 3 or more in 10 minutes in 91% of sittings. QA offered two options: limit his repeats (which lowers the skill's share) or let Maplewood's car washes ring.
 - **Her decision, verbatim:** "ok so that just means we need different jobs for automotive care. there are alot of car companies im sure we can fit it quick." Neither of QA's options; new Automotive Care jobs instead.
