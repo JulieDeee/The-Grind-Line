@@ -5,11 +5,12 @@
 -- what that buys. It reads the configs and, for which jobs actually ring, QA's call report; it
 -- changes nothing.
 --
---   lune run tools/economy/monitor -- --mix <QA's call-sim --variety report> [--real]
+--   lune run tools/economy/monitor -- --mix <QA's call-sim --variety report> [--real | --new]
 --
 -- With --real, each job's time is its measured one (tools/economy/real-times, game time from
 -- arrival to the reward, 2026-12-20) instead of the time on its call: the longer of the work and
--- the job's minimum, the work scaled by each player's speed.
+-- the job's minimum, the work scaled by each player's speed. With --new, a new player's first
+-- attempt instead (tools/economy/new-player-times, an estimate built on the measured times).
 --
 -- Without --mix every live job a level offers counts the same (Westbridge 70%, Julie's share).
 -- It's a model of steady play, not a measurement: MetricsService measures real play.
@@ -24,12 +25,15 @@ local EconomyModel = require("../../src/shared/Util/EconomyModel")
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 
-local MIX, REAL
+local MIX, REAL, NEW
 for i, a in process.args do
 	if a == "--mix" then
 		MIX = process.args[i + 1]
 	elseif a == "--real" then
 		REAL = require("./real-times")
+	elseif a == "--new" then
+		NEW = true
+		REAL = require("./new-player-times")
 	end
 end
 
@@ -149,7 +153,10 @@ say("# Cash economy monitor (Gameplay)")
 say()
 say(`Mix: {if MIX then "QA's call report " .. MIX else "every live job the same (no --mix)"}. Times are each`)
 say(
-	if REAL
+	if NEW
+		then "job's new-player time (new-player-times: an estimate of a first attempt); the time around each call is the framework's (wait, answer,"
+		elseif
+			REAL
 		then "job's measured time (real-times, game time, arrival to reward); the time around each call is the framework's (wait, answer,"
 		else "job's time on its call; the time around each call is the framework's (wait, answer,"
 )
