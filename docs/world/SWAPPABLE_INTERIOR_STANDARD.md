@@ -791,6 +791,72 @@ Nothing else is open between Interior Design and Residential.
 written once each plan's first shell is built and measured, so the data and the shell agree, TH-1
 first.
 
+### Roomy rooms (proposed, 2026-12-21)
+
+Julie, comparing the homes with a popular Roblox game: "the rooms you enter are big so you have
+room to manuever". Residential proposes two ways in slot 12ac: **A**, opening up the plan inside
+today's footprints, and **B**, bigger homes. Until Julie chooses, the clearances in section 2
+stand. They're the least a room may have. These are what a roomy room has, in studs, with the
+catalog's pieces at full size:
+
+| | Today's least (section 2) | Roomy |
+|---|---|---|
+| A door's clear area | 4 deep | 5 × 5 |
+| The way between a room's doors | 3.5 | 5 |
+| Any other walk | 3 | 4 |
+| Beside a double bed | 2.5 on the side the door opens onto, 2 on the other | 4 and 3 |
+| At the bed's foot | none set | 4 |
+| Sofa to coffee table | none set (the studio has 2.9) | 2.9 |
+| Coffee table to TV | none set | 3, to walk between |
+
+The rooms that gives, inside the walls:
+
+| Room and its furniture | Roomy size |
+|---|---|
+| Living, full: sofa, coffee table, TV, side table, armchair | 18.5 × 16.5 |
+| Living, lighter: sofa, TV and side table, 5 between sofa and TV | 18.5 × 12.5 |
+| Bedroom, a double bed with a way in on both sides and a bedside table each side | 15.5 × 15.5, plus 2 for a chest or wardrobe on the foot wall |
+| Bedroom, a double bed against a wall | 12.5 × 15.5 |
+| Bedroom, a single bed against a wall | 9.5 × 15.5 |
+| Kitchen with dining for four (a 3.2 run, 4.5 to work in, the table, 3 behind its chairs) | 12 × 16 |
+| Bathroom (its fittings on the walls, 5 × 5 clear in front of them) | 10 × 10 |
+| Hall, landing, corridor (Residential's) | 5 wide, for the camera |
+
+Today's rooms against these:
+- **TH-1:**
+  - its front rooms (17 × 11.8) are 0.7 short of the lighter living room's depth and of a double
+    bed against a wall, and 1.5 short of the living room's width;
+  - its back rooms (17 × 8.8) are 0.7 short of a single bedroom, and too shallow for dining for
+    four (dining for two fits beside the run).
+- **SH-1:**
+  - its side rooms (10.8 to 11 wide) are 1.5 to 7.5 short: the living room needs 18.5, the
+    bedrooms and Den 12.5, the kitchen 12;
+  - its bath and laundry room (10.8 × 10.9) is roomy already.
+- **The flats:**
+  - the living rooms take the lighter living set roomily, and are 1.9 (AP-1) and 0.9 (AP-2) short
+    of the full one;
+  - Bedroom1 takes a double against a wall;
+  - Bedroom2 is 0.1 to 0.5 short in width and 1.3 short in length (AP-1).
+
+What it means for each way:
+- **A, inside today's footprints.** Furniture is laid out across a room's short side, so that side
+  is what has to grow: about 12.5 for the lighter sets, 15.5 to 16.5 for the full ones. Opening
+  up helps where it widens that side. Joining two rooms end to end doesn't. Where a room stays
+  under those sizes, its furniture goes down to the lighter sets:
+  - the living room with sofa, TV and side table, no coffee table or armchair;
+  - the bed against a wall with one bedside table;
+  - dining for two.
+  Section 2's least walks then stand.
+- **B, bigger homes.** Each room at least the roomy size for the furniture it's meant to hold:
+  the full living set and a double bed with a way in on both sides in the main rooms, a double
+  against a wall in the second bedrooms. Interior Design moves the spots to the new rooms and
+  checks them, as for the plans so far.
+- **Residential's pictures for Julie:** each option furnished with the deepest pieces:
+  - the Modern Comfort sofa and bed;
+  - Natural Retreat's coffee table;
+  - Urban Living's TV.
+  They show the walks clear, with the largest avatar walking them and the camera following.
+
 ## 6. The checks
 
 **On disk (Lune, before anything goes in Studio):**
