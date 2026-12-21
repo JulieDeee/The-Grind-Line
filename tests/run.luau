@@ -13366,6 +13366,43 @@ test("pin label: its text shrinks with the HUD on phones, the rest of the pin st
 	)
 end)
 
+-- The active assignment card's job and customer wrap (Julie's playtest 2026-12-20, section 7) ------
+test("assignment card: the job and the customer wrap, never cut off", function()
+	local fs = require("@lune/fs")
+	local hud = fs.readFile("src/client/Controllers/HudController.luau")
+	eq(hud:find("TextTruncate", 1, true), nil, "nothing in the HUD is cut off with an ellipsis")
+	local function block(name: string): string
+		local from = hud:find(`local {name} = `, 1, true)
+		assert(from, `{name} is built`)
+		return hud:sub(from, (hud:find("\n\tlocal ", from + 1, true) :: number))
+	end
+	local title = block("trackerName")
+	for _, line in {
+		"AutomaticSize = Enum.AutomaticSize.Y",
+		"TextWrapped = true",
+		"TextSize = TITLE_SIZE",
+	} do
+		eq(title:find(line, 1, true) ~= nil, true, `the card's title: {line}`)
+	end
+	local reward = block("rewardTitle")
+	eq(reward:find("TextWrapped = true", 1, true) ~= nil, true, "the Job complete title wraps")
+	eq(reward:find("AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil, true, "and grows")
+	-- titleLine measures with the card's own width, padding and size, and the title uses it
+	for _, line in {
+		"tracker.Size = UDim2.fromOffset(TRACKER_WIDTH, 0)",
+		"padding(tracker, TRACKER_PAD, 10)",
+		"TextService:GetTextSize(one, TITLE_SIZE, Theme.Fonts.Bold, Vector2.new(math.huge, math.huge)).X",
+		"if width <= (TRACKER_WIDTH - 2 * TRACKER_PAD) * TITLE_FIT then",
+		"local TITLE_FIT = 0.9",
+		"return `{title}\\n{who}`",
+		"titleLine(if def then def.displayName else \"Job\", if npc then npc.displayName else \"\")",
+	} do
+		eq(hud:find(line, 1, true) ~= nil, true, `HudController: {line}`)
+	end
+	-- the card grows to fit (the status line, the hint and now the title all wrap)
+	eq(hud:find("tracker.AutomaticSize = Enum.AutomaticSize.Y", 1, true) ~= nil, true, "the card grows")
+end)
+
 
 -- The phone's app contract and the Grind Line call history (P12.2 step 1; Level 11 fix 4) -------
 do

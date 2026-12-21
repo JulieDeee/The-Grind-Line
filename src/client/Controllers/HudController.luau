@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
+local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -51,6 +52,29 @@ local function label(props: { [string]: any }): TextLabel
 		(l :: any)[k] = v
 	end
 	return l
+end
+
+-- The active assignment card: its width, side padding and title size (titleLine measures with them).
+local TRACKER_WIDTH = 320
+local TRACKER_PAD = 14
+local TITLE_SIZE = 16
+-- One line only with a tenth of the width to spare: on phones the HUD is scaled down, and small text
+-- can come out a little wider than measured.
+local TITLE_FIT = 0.9
+
+-- (Julie's playtest of 2026-12-20, section 7) "Job · Customer" on one line when it fits the card,
+-- else the customer on the next line, so a name is never cut off or split; a long title wraps.
+local function titleLine(title: string, who: string): string
+	if who == "" then
+		return title
+	end
+	local one = `{title} · {who}`
+	local width =
+		TextService:GetTextSize(one, TITLE_SIZE, Theme.Fonts.Bold, Vector2.new(math.huge, math.huge)).X
+	if width <= (TRACKER_WIDTH - 2 * TRACKER_PAD) * TITLE_FIT then
+		return one
+	end
+	return `{title}\n{who}`
 end
 
 local function pill(name: string, order: number, parent: Instance): Frame
@@ -320,13 +344,13 @@ local function buildHud()
 	tracker.Name = "JobTracker"
 	tracker.AnchorPoint = Vector2.new(0.5, 0)
 	tracker.Position = UDim2.new(0.5, 0, 0, 12)
-	tracker.Size = UDim2.fromOffset(320, 0)
+	tracker.Size = UDim2.fromOffset(TRACKER_WIDTH, 0)
 	tracker.AutomaticSize = Enum.AutomaticSize.Y
 	tracker.BackgroundColor3 = C.Navy
 	tracker.BackgroundTransparency = Theme.PanelTransparency
 	tracker.Visible = false
 	corner(tracker, Theme.CornerCard)
-	padding(tracker, 14, 10)
+	padding(tracker, TRACKER_PAD, 10)
 	local trackerLayout = Instance.new("UIListLayout")
 	trackerLayout.Padding = UDim.new(0, 3)
 	trackerLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -357,12 +381,16 @@ local function buildHud()
 		TextSize = 16,
 		Parent = header,
 	})
+	-- (Julie's playtest of 2026-12-20, section 7) The job and the customer wrap instead of being cut
+	-- off; titleLine puts the customer on a line of its own when both don't fit on one.
 	local trackerName = label({
+		Name = "Title",
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = "",
-		TextSize = 16,
-		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextSize = TITLE_SIZE,
+		TextWrapped = true,
 		Parent = tracker,
 	})
 	-- (Level 11 fix 3, Department 12) The instruction wraps instead of being cut off, and the tip
@@ -577,7 +605,12 @@ local function buildHud()
 		16,
 		{ Text = "JOB COMPLETE", TextColor3 = C.Emerald, TextSize = 13, Font = Theme.Fonts.Heavy }
 	)
-	local rewardTitle = centered(2, 22, { Text = "", TextSize = 17, TextTruncate = Enum.TextTruncate.AtEnd })
+	-- (Julie's playtest of 2026-12-20, section 7) A long job name wraps instead of being cut off.
+	local rewardTitle = centered(
+		2,
+		22,
+		{ Name = "Title", Text = "", TextSize = 17, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y }
+	)
 	local rewardPay =
 		centered(3, 52, { Text = "", TextColor3 = C.Gold, TextSize = 46, Font = Theme.Fonts.Heavy })
 	-- Base pay, customer tip and quality, one line each (label left, amount right).
@@ -1117,7 +1150,7 @@ function HudController.Start()
 				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
 				else ""
 			hud.trackerName.Text =
-				`{if def then def.displayName else "Job"} · {if npc then npc.displayName else ""}`
+				titleLine(if def then def.displayName else "Job", if npc then npc.displayName else "")
 			local working = current.phase == "Working"
 			hud.progressBack.Visible = working
 			if working then
