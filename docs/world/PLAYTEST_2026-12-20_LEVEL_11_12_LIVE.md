@@ -18,6 +18,12 @@ report straight after, and this is the whole report.
   (8, plus checkpoint 1's 8) and 9 at Level 12. The about 180 is her directive's target; the rest
   are planned in the inventory, not built.
 - Sections 3 to 5 are new.
+- **Section 3, Julie's answer (2026-12-20):** asked whether she had Preferred Work or a course set
+  during her Level 12 play: "automotive care but i did half way thorugh". QA's simulations
+  (docs/gameplay/call-sim/SECTION9_AUDIT_2026-12-20.md, 6fcb6ce) show Mr. Delgado ringing three
+  times in about 10 minutes only with an Automotive Care focus, where he takes about a third of all
+  calls; with no focus it never happened in 900 sittings. The repeat she reports is the rule
+  allowing it, so the repeat fix covers a focused player too.
 
 ---
 
