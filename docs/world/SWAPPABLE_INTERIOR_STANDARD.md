@@ -94,6 +94,7 @@ any piece that isn't symmetrical needs a mirrored copy, named with an `M` on the
 | Each storey's floor | `Floor0` (ground), `Floor1`, `Floor2`, in a `Floors` model | `HomeFloor` | `Storey` |
 | Each window's blind | `Blind.<Room>.Window<n>`, e.g. `Blind.Living.Window1` | `HomeBlind` | `Room`, `Window` |
 | The blind's cassette and bottom bar | `BlindHeadRail.<Room>.Window<n>`, `BlindBottomBar.<Room>.Window<n>` | `HomeBlindRail` | `Room`, `Window` |
+| Each room's ceiling light, until the interior (proposed 2026-12-21) | `Light.<Room>.CeilingLight<n>`, its light inside, off | `HomeLight` | `Room`, `Point` |
 | The front door | `Door.Front` | `HomeDoor` | |
 | A back door (TH-1's, to its terrace) | `Door.Back` | | |
 
@@ -117,6 +118,38 @@ doors stay shut until buying exists. Room doors are open frames.
   standard package's blinds (approved), or curtains once Julie approves them in the catalog review
   (section 5). The interior's blinds are drawn raised and the curtains open, so the owner and their
   guests see out.
+- **Until the interior is built: open blinds and room lights for the player inside.** Proposed
+  2026-12-21, after Julie walked the homes on version 111: "the homes are pretty dark inside". She
+  approves the look from Residential's before-and-after pictures.
+  - The screen of a player standing inside a home opens that home's blinds and switches on its
+    room lights. It's that screen only: nothing goes to the server or the save, and everyone else
+    still sees the blinds drawn and the rooms unlit. They close and go off again when the player
+    leaves.
+  - This keeps decision 1. Today only the game's owner and listed testers can get in (the test
+    entry). Once homes can be bought, the owner and their guests can.
+  - When the interior is built, `InteriorController` takes this over: the screen that draws the
+    interior hides the blinds and lights its own fittings.
+  - **The open blinds read as raised roller blinds:** the cloth hidden, the bottom bar moved up
+    under the cassette, the cassette kept.
+  - **The room lights** are plain flush ceiling lights in the shell, one at each light point, their
+    light off until the player inside switches them on, as the shell's blind stands in for the
+    window treatment:
+    - one in each room and each hall or landing; two in a room longer than 15 (TH-1's 17-wide
+      living room, kitchen and bedrooms), but one in any bathroom; three in the flats' living room.
+      TH-1 has 16, under its 20;
+    - a round off-white diffuser about 1.6 across, flush to the ceiling, that glows softly while
+      lit;
+    - a warm white point light (about RGB 255, 233, 204), no shadow, brightness about 1.2 and range
+      14 to 18 by the room's size. Residential tunes these in its pictures, within the light budget
+      (section 4), and the rest of the budget is left for lamps;
+    - the WC's is the `WC.CeilingLight1` already marked (section 5).
+    When the interior is drawn, the standard package's fitting takes the light point and the
+    shell's light is hidden, like the blind.
+  - **Furniture doesn't light the rooms.** An empty home has to be lit too, so the ceiling lights
+    do it. The catalog's side-table lamp and floor lamp give no light today. They gain a small warm
+    one in the catalog work, with no shadow, counted in the room's budget. (A prop's light today
+    casts a shadow, set in `PropService`; the home lamps' must not.)
+  - No change to the game's Lighting, graphics quality or shadows.
 - Home ids never change once anyone has lived in the home (they're save keys, like item ids).
 
 ### In the frame (`Config/HomePlans`, by Residential)
